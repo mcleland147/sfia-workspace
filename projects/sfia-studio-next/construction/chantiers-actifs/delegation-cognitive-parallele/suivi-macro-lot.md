@@ -1,7 +1,7 @@
 # SFIA Studio Next — Suivi du macro-lot de délégation cognitive parallèle
 
-**Version :** v0.3 — 08/12/2026, Europe/Paris  
-**Statut :** CIBLE, PÉRIMÈTRE ET DÉCOUPAGE EN QUATRE CYCLES VALIDÉS PAR MORRIS / CRITICAL / NOT STARTED. Revue critique de reprise favorable sous conditions ; mandat d'exécution E1 à matérialiser dans le contrat dédié, aucun lancement effectué.  
+**Version :** v0.4 — 08/12/2026, Europe/Paris  
+**Statut :** CIBLE ET QUATRE ENSEMBLES VALIDÉS / CRITICAL / IN PROGRESS — E1 LIVRÉ AU SHA `02ceba9a`, REVUE INDÉPENDANTE `E1 — NOT READY FOR E2` ; correction bornée du checkpoint E1 demandée par Morris, contrat dédié à transmettre. E2–E4 NOT STARTED / NOT AUTHORIZED. Aucun ADOPTED.  
 **Rattachement :** R5 / ML5, entre remédiation N05 et éventuelle poursuite vers N06, sous arbitrage Morris.  
 **Référence fonctionnelle et technique unique pour ce lot :** [dossier d'architecture](dossier-architecture.md).  
 **Mode :** suivi de construction évolutif, non normatif, pas un prompt Cursor ni une Roadmap concurrente.  
@@ -23,6 +23,9 @@ Le macro-lot forme une seule unité de résultat produit. Les quatre ensembles c
 | Consolidation N05 historique | `docs/next-n05-qualification-consolidated@063199d5104beff30bf1649b660bfc7cbabb9163` |
 | Base documentaire v0.2 C | `docs/next-n05-qualification-consolidated@9bdc1fed0dfba02bc6f8ca9ab0771fc97bb688e6` |
 | Review Handoff du lot précédent | `sfia/review-handoff@92372e8aeb906173850fbf1145356de9f97532e8` |
+| Contrat documentaire E1 initial v0.3 | `docs/next-n05-qualification-consolidated@1ec7b1136ff71a37b2ebcfac6caf6ecf6dd1d8db` |
+| Candidat E1 livré, non reçu | `feat/next-parallel-cognitive-delegation@02ceba9a11035e9db1a6305df1a595f2e7dc7189` |
+| Review Handoff E1 | `sfia/review-handoff@1f07e80199e57f319b7c08e71034d833897f86d4` — blob `70143a11b15dcdbc74e8ab23707fff05929a757c` |
 
 Le dossier d'architecture porte les liens, blobs, constats de revue et limites de preuve. Ce suivi ne répète pas la totalité du dossier. Les données Git sont vérifiées le 08/12 ; le futur contrat doit reprendre les refs effectivement courantes et la réception Morris. Le dernier candidat technique n'est pas assimilé à une baseline main. Le handoff de la correction précédente est une source de preuves rapportées ; il ne valide pas à lui seul la réception. Aucun merge entre branches documentaires et techniques n'est demandé.
 
@@ -33,10 +36,10 @@ Le dossier d'architecture porte les liens, blobs, constats de revue et limites d
 | Réception du dernier lot de consultation/fiabilité | ACCEPTED BY MORRIS WITH RESERVES | 3/3 tests naturels confirmés ; réserves techniques maintenues |
 | Décision architecture C | VALIDATED BY MORRIS | [Décision du 08/12](../../../governance/decisions/2026-12-08-delegation-cognitive-parallele.md), un spécialiste dans le tour, pas de reprise autonome |
 | Macro-lot C et profil | VALIDATED — CRITICAL | Quatre ensembles, pagination Git et réserves pertinentes IN ; mandat technique requis |
-| Git/base/lane de construction | À QUALIFIER | Repo/ref/branche/HEAD/main, diff, état local, worktrees, isolation DEV/RECETTE, paths et rollback |
+| Git/base/lane de construction | GIT DISTANT VERIFIED ; LOCAL NON OBSERVÉ | Candidat E1 et handoff vérifiés ; Cursor requalifie worktrees, lanes, isolation et rollback à chaque correction |
 | Périmètre technique inverse complet | À COMPLÉTER DANS LE CONTRAT | Cursor : recherche locale des imports, appels, imports dynamiques et consommateurs, comparaison avec le dossier ; pas de cycle d'audit séparé |
 | Revue critique de reprise | FAVORABLE WITH CONDITIONS | Revue statique ChatGPT du 08/12 : courses admission/récupération, production même batch, durabilité avant contact, ref Git immuable, budget JSON, réserve et décisions ; contrôle inverse local et faisabilité à prouver E1 |
-| Contrat externe SFIA v2.6 | NOT GENERATED | Lire routing guide et execution template depuis Git courant ; un seul prompt texte brut complet sous mandat ; ne pas créer un template parallèle |
+| Contrat externe SFIA v2.6 | E1 INITIAL EXECUTED ; CORRECTION À TRANSMETTRE | Lire routing guide et execution template depuis Git courant ; un seul prompt texte brut complet sous mandat ; ne pas créer un template parallèle |
 | Droits et coûts REAL/LIVE | NO GO | Gates séparés selon ENV-01 et autorisations, aucune campagne imposée |
 
 Le preflight local inclut les sources SEF, Roadmap, décisions 04/12, 05/12, 06/12 et 08/12 (cette dernière sur branche documentaire, prioritaire pour C), conventions de nommage, ENV-01, versioning, architecture conducteur/Nora et dossier d'architecture candidat. Vérifier version exacte Agents SDK et lockfile. Recenser les consommateurs de `generateNoraReply`, `runNoraCognitiveTurn`, `buildReadOnlySpecialistTool`, `runWithProviderEmissionStoreAsync`, `bindCognitiveResourceGuard`, `reserveHttpEmission`, settlement, usage snapshots, `recordNoraProviderUsageWithHttpCorrelation`, `recordRestitutionResourceDelta`, `checkpointCognitiveWork`, `heartbeatCognitiveWork`, et journal de production. Lister les chemins nouveaux impactés et leur justification avant modification. Ne pas modifier par défaut les fichiers uniquement consultés. En cas de divergence réelle de contrat, STOP sur la partie touchée, pas de résolution arbitraire.
@@ -47,9 +50,9 @@ Le candidat 7d4e83af a livré 100 appels Git, 50 internes, 300000 caractères pa
 
 ## 2. Découpage en quatre ensembles intégrés
 
-| Ensemble | Résultat technique | Dépendances | Statut initial |
+| Ensemble | Résultat technique | Dépendances | Statut courant |
 |---|---|---|---|
-| E1 — Socle concurrent | Deux branches peuvent solliciter le fournisseur sous protection commune, avec réservations et mesures intègres | Baseline reçue et mandat de réalisation | NOT STARTED |
+| E1 — Socle concurrent | Deux branches peuvent solliciter le fournisseur sous protection commune, avec réservations et mesures intègres | Baseline reçue et mandat de réalisation | DELIVERED / PARTIALLY QUALIFIED / NOT READY FOR E2 — correction §3.5 |
 | E2 — Délégation indépendante et lecture Git | Nora lance, poursuit son raisonnement, récupère ou abandonne un spécialiste borné ; lecture textuelle Git paginée | Contrat d'exécution E1 ; intégration sur E1 | NOT STARTED |
 | E3 — Intégration au parcours Nora | Un travail unique, sources/usages/productions consolidés, propriété et continuité préservées | E1 + E2 | NOT STARTED |
 | E4 — Qualification intégrée | Candidat de code exact, DEV fonctionnel, preuves de concurrence et non-régression, handoff FULL | E1 + E2 + E3 ; tests préparés dès le début | NOT STARTED |
@@ -60,12 +63,12 @@ Chemin critique : E1 (invariants et contrat de réservation) -> E2 (exécution) 
 
 | Cycle | Type SFIA v2.6 / profil | Entrée | Exit technique avant revue / GO suivant |
 |---|---|---|---|
-| 1 — E1 | 8 Delivery / Critical : concurrence, ressources, persistance | Dernier DEV reçu 7d4e83af | Contrat d'admission stable, concurrence déterministe, garanties de ressources, faisabilité durable établie |
+| 1 — E1 | 8 Delivery / Critical : concurrence, ressources, persistance | Dernier DEV reçu 7d4e83af | Livraison initiale 02ceba9a ; correction bornée du même checkpoint avant sortie : contrat stable, protections et preuves §3.5 |
 | 2 — E2 | 8 Delivery / Critical : droits, isolation et cycle de vie | SHA E1 revu et autorisé | Lancement, nouveau raisonnement parent, récupération/abandon, pagination Git versionnée ; C non exposée en nominal |
 | 3 — E3 | 8 Delivery / Critical : autorité, persistance, production | SHA E2 revu et autorisé | Intégration complète, SDK réel sur transport substitué + PostgreSQL isolé ; non-régression cumulative |
 | 4 — E4 | 9 QA/validation + livraison DEV / Critical : intégration, isolation, preuves | SHA E3 revu et autorisé | Couverture AC01–AC12, candidat final réceptionnable, preuves techniques et limites LIVE distinctes |
 
-Un seul fil de construction cumulatif à partir de `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Nom de branche de construction proposé : `feat/next-parallel-cognitive-delegation`, à confirmer par le mandat du contrat E1 ; aucune création ni push code par cette consolidation. Ne pas merger la branche documentaire dans la branche code pour lire les sources. Un checkpoint Git distant immuable par cycle, ancêtre du suivant ; pas de rebase/force push/PR/merge intermédiaire ni branches concurrentes. Base reçue 7d4e83af = rollback global ; chaque cycle identifie également le dernier checkpoint DEV utilisable. Ne pas considérer une livraison intermédiaire comme réception C ni GO N06.
+Un seul fil de construction cumulatif à partir de `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Branche de construction effective : `feat/next-parallel-cognitive-delegation`, créée lors de E1 et publiée à `02ceba9a`. La correction repart de ce SHA sur la même branche. Aucun push code par cette consolidation. Ne pas merger la branche documentaire dans la branche code pour lire les sources. Un checkpoint Git distant immuable par cycle, ancêtre du suivant ; pas de rebase/force push/PR/merge intermédiaire ni branches concurrentes. Base reçue 7d4e83af = rollback global ; chaque cycle identifie également le dernier checkpoint DEV utilisable. Ne pas considérer une livraison intermédiaire comme réception C ni GO N06.
 
 ### 2.2 Contrôle d'exhaustivité et relecture indépendante
 
@@ -108,6 +111,98 @@ Un Runner enfant peut être admis dans un contexte propre lié au garde existant
 Tests existants à enrichir : `cognitive-resource-guard.test.ts`, `ml5-provider-emission-frontier.test.ts`, `ml5-provider-sdk-frontier.integration.test.ts`, `ml5-provider-response-continuity.test.ts`, `ml5-provider-response-usage.test.ts`, `ml5-e03-usage-accounting.test.ts`, `native-nora-integrated-reserve.integration.test.ts`. Tous chemins sous `web/tests/unit/`. Vérifier les noms réels au HEAD de construction.
 
 **Sortie E1 :** contrat stable consommable par E2, invariants de concurrence démontrés en test déterministe, aucune protection réduite, faisabilité durable établie et réserves E1 traitées ou blocage explicite ; publication exacte et revue §2.2/§6.2. Si l'admission concurrente ne peut être rendue sûre sans refonte structurante, STOP C ; ne pas construire une délégation cosmétique ou supprimer les garde-fous.
+
+### 3.4 Checkpoint E1 — livraison et revue indépendante du 08/12/2026
+
+**Statut :** livraison technique initiale, non réceptionnée. Cursor : READY FOR REVIEW — E1 CHECKPOINT. ChatGPT : E1 — NOT READY FOR E2. Morris demande la correction bornée des écarts F01–F05 avant toute autorisation E2. Il ne valide pas les preuves manquantes ni une nouvelle architecture. Les identifiants ci-dessous sont propres à la revue E1 (`E1/F01` à `E1/F05`), distincts des conditions F01–F07 de la revue de conception v0.3.
+
+| Objet | Référence / constat |
+|---|---|
+| Code | [02ceba9a](https://github.com/mcleland147/sfia-workspace/commit/02ceba9a11035e9db1a6305df1a595f2e7dc7189), parent 7d4e83af, branche distante vérifiée, 11 fichiers / +773 / -37 |
+| Diff | [7d4e83af...02ceba9a](https://github.com/mcleland147/sfia-workspace/compare/7d4e83afb91c42eef13a8162c72d16ac29a07ce1...02ceba9a11035e9db1a6305df1a595f2e7dc7189) |
+| Handoff | [1f07e801](https://github.com/mcleland147/sfia-workspace/blob/1f07e80199e57f319b7c08e71034d833897f86d4/sfia-review-handoff/latest-chatgpt-review.md), blob 70143a11b15dcdbc74e8ab23707fff05929a757c, 1379 lignes ; commit mono-fichier parent 92372e8a ; 11 blobs et sections non vides du diff confrontés au code distant |
+| DEV rapporté | 3100, PID 33423, build 9PCirq2oGo0fa568P8hpx, SHA 02ceba9a, worktree sfia-wt-next-dev-02ceba9a, login 200 / portfolio sans session 401, version 0.0.0-dev, schéma 032, lane DEV, Cursor LIVE/GitHub REAL, workspace /tmp/sfia-c12-cursor-live-ws |
+| RECETTE rapportée | 3200, PID 985, SHA 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b, inchangée ; divergence historique OUT |
+| Retour | Dernier candidat reçu Morris 7d4e83af, worktree rapporté /Users/morris/Projects/sfia-wt-next-dev-7d4e83af ; 02ceba9a est une base de correction, pas un checkpoint validé |
+| Limites | État local NON OBSERVÉ ; tests/build/smoke rapportés, non rejoués par ChatGPT ; aucun LIVE, aucune preuve de délégation nominale, pas de dispatch |
+
+Acquis à préserver : `runWithCognitiveBranch[Async]`, contextes ALS distincts avec garde partagé, holds mémoire par attemptId, plafond de deux générations, admission/règlement synchrones, refus de la troisième, protection de la réserve enfant, signal au comptage, fusion des tentatives à la fin de l'invocation, fusion monotone dans accumulateResources et delta nominal, primitives de persistance JSON sans migration. Deux transports chevauchés et 240 tokens rapportés ; ce n'est pas encore deux Runners indépendants en usage nominal. Correction de l'oracle à 1,99M favorable en principe : restitution racine admise seulement dans le reliquat de 10k sous plafond 2M, enfant refusé ; à 2M aucun contact génération. Reproduction baseline non documentée.
+
+Tests rapportés : 92 PASS (29 frontière, 14 garde, 14 comptabilité, 9 bornes de sortie, 8 politique cognitive avant commit, 4 continuité fournisseur, 5 usage fournisseur, 5 PG restitution, 3 concurrence, 1 restitution). Typecheck/build code retour 0. Suites NOT RUN : ml5-provider-sdk-frontier.integration.test.ts, native-nora-integrated-reserve.integration.test.ts, ml4c-history-tools.pg.test.ts, ml5-c15-cognitive-work.pg.test.ts, ml5-c22-restitution-cas.pg.test.ts. Les résultats ne prouvent pas les cas absents.
+
+### 3.5 Registre des écarts E1 et contrat de correction borné
+
+| ID | Criticité | État | Exigences / risques | Sortie |
+|---|---|---|---|---|
+| E1/F01 | BLOQUANT | OPEN | E1.8.D / AC06 / R4–R5 | Frontière réelle : réservation durable avant contact, refus fail-closed et reprise testés |
+| E1/F02 | BLOQUANT | OPEN | E1.8.D / AC06 / R5 | Écritures de ressources compatibles avec révision/checkpoint et propriété |
+| E1/F03 | BLOQUANT | OPEN | E1.3, E1.6, E1.8.D / AC06 / R2–R5 | Settlement durable sans fenêtre de perte ou double compte, transitions idempotentes |
+| E1/F04 | BLOQUANT | OPEN | E1.8.A/B / AC06 / R12 | Échec CAS réellement traité par appelants ; état monotone, fencing |
+| E1/F05 | MAJEUR | OPEN | E1.6 / AC05–AC06 / R3–R4 | Interface d'observation sûre et limites opposables ; clôture de mission E2/E3 distincte |
+
+**Règle de clôture :** une anomalie est OPEN jusqu'à preuve au SHA corrigé, revue indépendante et arbitrage Morris. Cursor peut proposer FIXED / PROOF PENDING / BLOCKED, jamais CLOSED par simple changement de code. Pour chaque anomalie : reproduction sur base 02ceba9a (ou constat statique justifié), cause, chemins/symboles, correction, cas positifs/négatifs, commandes et résultats, preuve, impact, dette/exit, verdict. Ce registre est la source de suivi opérationnelle ; pas de document d'anomalies parallèle. Les solutions techniques exactes restent à qualifier par Cursor sous les invariants ci-dessous.
+
+#### E1/F01 — Réservation durable non raccordée
+
+**Constat vérifié :** [frontière L3018–3076](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts#L3018-L3076) réserve en mémoire puis appelle baseFetch, sans reserveDurableEmissionHold. Les fonctions de stockage sont exercées isolément en PG. [Tour L1931–1941](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts#L1931-L1941) ne transmet pas emissionHolds ; les chemins service et intent-conduction de restitution non plus. Le type NoraGenerateInput seul ne constitue pas un raccordement. Risque : contact fournisseur sans trace opposable après crash.
+
+**Correction attendue :** raccorder ou démontrer une garantie équivalente sur le chemin effectif de la frontière, avec contexte durable propriétaire explicitement lié au travail lorsqu'il existe ; réservation mémoire atomique puis confirmation durable avant tout contact concerné. Sur false, exception, annulation ou perte de propriété pendant l'attente, ne pas contacter ; libérer uniquement ce qui est prouvé non contacté, conserver l'incertitude sinon. Recharger les holds réellement persistés dans les chemins qui portent un travail, sans fabriquer un travail pour les probes sans rattachement. Qualifier les autres consommateurs et les restitutions après effet, selon leur autorité/lease réel ; aucune extension de droit ni obligation de travail durable artificiel sur chaque appel. Pas de nouvelle couche de persistance. E3 reste propriétaire du cycle de vie complet des missions, heartbeat et reprise intégrée.
+
+**Preuves de sortie :** même harness PG isolé + vraie frontière avec transport substitué ; assertion au moment précis du contact que le hold correspondant est durable et opposable ; deux branches concurrentes et IDs distincts ; refus d'écriture/erreur/annulation avant contact = zéro génération ; crash simulé de manière fidèle entre réservation/contact/réponse/checkpoint et nouveau contexte relisant les ressources ; pas de nouveau disponible artificiel. Distinguer comptage préalable et génération, aucune consommation fictive pour un refus.
+
+#### E1/F02 — Compatibilité révision/checkpoint
+
+**Constat vérifié :** [writeResources L757–789](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts#L757-L789) incrémente revision ; [conducteur L459–480](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts#L459-L480) conserve expectedRevision ; checkpoint écrit resources en bloc. Risque statique (non reproduit) : les writes de holds invalident la révision du segment ou le checkpoint écrase des ressources plus fraîches. Exemple révision 10 -> 11/12 réservations -> 13/14 settlements ; checkpoint attendant 10.
+
+**Correction attendue :** qualifier le protocole de cohérence existant avant de brancher F01. Choisir l'adaptation minimale permettant de coordonner mutations de ressources et checkpoint sous la même autorité. Ne pas supprimer CAS, ne pas remplacer aveuglément expectedRevision par la dernière révision, ne pas écraser le JSON par un snapshot obsolète, ne pas créer un second compteur de révision/schema sans arbitrage. Préserver la protection des mutations concurrentes non liées aux ressources et la cohérence des autres états du travail. Contrôler propriétaire, état RUNNING et lease valide au point d'effet pour un travail détenu ; distinguer chemins légitimes de restitution hors lease et leur contrat d'autorité existant, ne pas inventer un ownerToken. Raccord minimal au conducteur autorisé pour le protocole de ressources, pas le cycle de vie E3.
+
+**Preuves de sortie :** PG : deux réservations/settlements concurrents pendant un segment, checkpoint réel réussi avec ressources et acquis intacts ; collision légitime de révision métier refusée ; propriétaire révoqué/lease expiré ne peuvent réserver, régler ni écraser les ressources ; perte de propriété avant contact stoppe l'émission ; pas de rebase aveugle d'un snapshot ni conflit masqué. Si impossible sans migration/ledger/refonte structurante, STOP C avant E2.
+
+#### E1/F03 — Settlement durable et disponibilité
+
+**Constat vérifié :** [cognitive-work L816–909](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts#L816-L909) peut mettre SETTLED avec deux mesures sans les incorporer aux compteurs ; durableUnsettledTokens et applyDurableEmissionHolds excluent alors ce hold. Fenêtre de perte entre mesure et checkpoint. Pas de libération durable explicite avant contact ; CONTACTED sans mesure peut inscrire UNKNOWN à tort avant settlement. Un ID dupliqué avec données différentes retourne unchanged/true ; qualifier identité et rejeu conflictuel.
+
+**Correction attendue :** contrat d'états cohérent et minimal : réservé, contacté/en cours, libéré avec non-contact prouvé, consommation connue/partielle/incertaine, incorporation durable. Noms exacts libres selon conventions. Ne jamais rendre disponible une consommation connue avant incorporation durable exacte et idempotente ; conserver une réservation conservatrice pour la partie incertaine sans inventer des tokens facturés. Une transition transitoire CONTACTED ne doit pas à elle seule empoisonner durablement l'état si le règlement complet est acquis ; une véritable incertitude antérieure ne peut pas être effacée par une mesure sans lien. Rejeu du même ID et mêmes données idempotent ; rejeu incompatible détecté/refusé ; aucune double incorporation via hold, agrégat SDK et delta du checkpoint. Ne pas modifier le ledger FinOps hors adaptation de corrélation indispensable. Un seul modèle de ressources existant, pas de nouveau moteur.
+
+**Preuves de sortie :** réserver 6000, mesurer par ex. 4000, simuler arrêt après mesure avant checkpoint puis reprise : 4000 restent opposables, aucun double compte après incorporation/rejeu ; annulation avant contact libère, erreur après contact protège l'engagement, un côté connu et l'autre inconnu restent distingués ; CONTACTED -> mesure complète ne crée pas une fausse incertitude, UNKNOWN antérieur sans rapport demeure ; mêmes ID/règlement répétés, ID conflit, ordre inversé parent/enfant ; contrôler à la fois compteurs durables, holds et disponible du garde.
+
+#### E1/F04 — Échec marqueur CAS et fencing
+
+**Constat vérifié :** [cognitive-work L653–755](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts#L653-L755), [service L5673–5685](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/service.ts#L5673-L5685), [intent-conduction L1230–1243](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/intent-conduction.ts#L1230-L1243) ignorent le booléen dans les chemins recensés. Le marqueur affecte directement l'état ; ownerToken optionnel testé en lecture mais non opposé explicitement dans le WHERE du marqueur. Nouveau test PG vérifie mauvais ownerToken, pas l'épuisement effectif de trois CAS. Le helper durable ne teste pas explicitement lease/état comme checkpoint.
+
+**Correction attendue :** recenser TOUS les appelants effectifs du marqueur et de la restitution ; traiter les false/erreurs sans prétendre avoir persisté ni poursuivre avec budget supposé certain. Fusion monotone pour les incertitudes indépendantes (incluant marqueur, delta nominal et restitution), distinction de la réconciliation d'une même tentative dûment prouvée. Pour un travail détenu, contrôle opposable propriétaire/révision/état/lease au point d'écriture et au point d'émission ; ne pas imposer arbitrairement un lease à une restitution légitime hors travail RUNNING, appliquer l'autorité réellement prévue. Si persistance impossible, arrêt/état honnête et protection durable ou autre garantie fail-closed démontrée ; pas de simple log ou erreur UI suivie d'une reprise libre. Préserver les effets métier déjà admis ; ne pas rejouer une production pour traiter un échec de comptabilité. Extension bornée de l'allowlist à service.ts et intent-conduction.ts, uniquement pour ces corrections ; autres chemins indispensables hors mandat = STOP ciblé.
+
+**Preuves de sortie :** reproduire les trois conflits CAS réels (barrières contrôlées ou hook de test existant, pas simplement mauvais token) et vérifier le comportement du consommateur ; échec d'écriture ne se transforme pas en succès ; reprise sans nouvelle émission incompatible ; mauvais propriétaire, lease expiré, changement concurrent de propriétaire ; PARTIAL puis RECONCILED, UNKNOWN/UNRECONCILED puis mesure sans lien ; restitution avec effet déjà exécuté, pas de replay effet ; distinguer cas de persistance du marqueur et mesure inconnue.
+
+#### E1/F05 — Observations enfant avant terminaison
+
+**Constat vérifié :** [frontière L2550–2607](https://github.com/mcleland147/sfia-workspace/blob/02ceba9a11035e9db1a6305df1a595f2e7dc7189/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts#L2550-L2607) ne fusionne les tentatives enfant qu'à la sortie du scope. getHttpAttemptsSnapshot ne voit que COMMITTED/UNCERTAIN du store courant. Parent en erreur avant fin enfant : snapshot potentiellement incomplet. Usage-accounting utilise ensuite ces observations pour corrélation.
+
+**Correction attendue :** stabiliser l'interface d'observation E1 (identités, états ouverts/terminaux, visibilité ou collecte garantie avant finalisation, contrat d'attente/settlement) sans construire le registre de missions, Runner indépendant ou orchestration E2/E3. Si snapshot final n'est autorisé qu'après clôture, rendre cette précondition explicite et opposable, et prouver le chemin de collecte sous erreur ; ne pas afficher un snapshot partiel comme complet. Préserver l'isolation du contexte, les mesures uniques, distinction agrégat SDK vs tentative vs corrélation. Ne pas introduire deux registres concurrents de vérité.
+
+**Preuves de sortie :** parent erreur/enfant actif, enfant erreur/parent succès, ordres inversés, tentative incertaine, collecte répétée sans double débit ; contrat et test d'interface au niveau E1. Le raccord de la clôture des missions au tour (join/cancel/abandon/heartbeat, aucune mission orpheline) reste une exigence E2/E3, avec preuve intégrée ultérieure. F05 ne peut être considéré résolu au niveau E1 que si l'interface est sûre et la dépendance restante explicitement tracée ; pas de claim de clôture fonctionnelle.
+
+### 3.6 Matrice de preuves complémentaires et exit de correction
+
+| Exigence | Revue initiale | Preuve obligatoire à compléter |
+|---|---|---|
+| E1.1 | Favorable | Contrat précis campagne/non-campagne/auxiliaires ; rejouer les cas affectés |
+| E1.2 | PARTIAL PROOF | Deux holds avec engagements cumulés incompatibles (pas seulement troisième refusée), ordre inversé, même branche refusée, réserve et plafond |
+| E1.3 | PARTIAL | Contact incertain réel au transport substitué, annulation avant contact, règlement tardif/répété, identité exacte ; F03 |
+| E1.4 | PARTIAL PROOF | Modèle/effort, comptage/fingerprint et continuité Responses concurrentes distinctes ; nesting existant et finalizationOnly inchangés |
+| E1.5 | PARTIAL PROOF | Signal réellement reçu au comptage, annulation pendant attente de persistance et après contact, aucun nouveau contact illégitime |
+| E1.6 | PARTIAL | F03/F05 : connu/partiel/inconnu, erreurs croisées, snapshot incomplet explicite, rapprochement exact sans double débit |
+| E1.7 | PROOF INCOMPLETE | Inventaire effectif et tests ciblés Web parent, embeddings, probes, qualification, restitution et campagnes concernés ; pas de nouveau chemin |
+| E1.8.A | PARTIAL | F04 : propagation nominale + restitution + marqueur, pas de promotion abusive de l'incertitude |
+| E1.8.B | INCOMPLETE | F04 : épuisement CAS et appelants, propriétaire/lease |
+| E1.8.C | Favorable sous preuve | Reproduction documentée du FAIL historique à 7d4e83af sans mutation du DEV reçu ; 1,99M racine et enfant, 2M, borne effective 10k, non-régression |
+| E1.8.D | INCOMPLETE | F01/F02/F03 : frontière + PG + checkpoint + reprise, et non helpers isolés |
+
+Rejouer les tests E1 existants affectés, dont les deux suites NOT RUN `ml5-provider-sdk-frontier.integration.test.ts` et `native-nora-integrated-reserve.integration.test.ts`. SDK 0.21.0 réel sur transport substitué, PG isolé. Rejouer dès cette correction `ml5-c15-cognitive-work.pg.test.ts`, `ml5-c22-restitution-cas.pg.test.ts` et les suites de fencing/conducteur pertinentes si elles exercent le contrat corrigé ; elles restent requises en E4. `ml4c-history-tools.pg.test.ts` reste E4 sauf impact identifié. Les tests de politique cognitive précédemment exécutés avant commit sont à rejouer au candidat final si concernés. Typecheck/build, smoke non facturable, non-régression des parcours existants ; pas de LIVE/REAL facturable. Documenter les commandes exactes, environnement, retour, nombre, SHA testé, cas non exécutés et justification. Ne pas gonfler les tests par des fixtures produit.
+
+**Ordre de correction :** F02/F03/F04 (protocole de cohérence et règlement) puis F01 (raccordement effectif, preuve intégrée), F05 (contrat d'observation et erreurs), validations cumulatives. Ce séquençage de dépendances n'impose pas de nouveaux cycles ni de nouveaux composants. Cursor intégrateur unique. Une correction ciblée du checkpoint E1, cycle 8 Delivery/implémentation, Critical / INC, sous mandat distinct ; aucun E2/E3 anticipé.
+
+**Exit :** tous les blocages F01–F04 résolus et prouvés, F05 interface E1 sûre avec dépendance E2/E3 explicitée, matrice E1 exhaustive, tests de référence applicables réellement exécutés, aucun affaiblissement des protections ni régression bloquante, synchronisation as-built factuelle et delivery-history, double publication §6.2 avec DEV exact et rollback 7d4e83af, FULL mono-cycle correction (pas append du pack initial), relecture Git ChatGPT et décision Morris. Un échec de preuve critique, une impossibilité de persistance sûre ou une modification structurante nécessaire impose NOT READY / STOP ; ne pas déplacer un blocage E1 vers E3/E4 pour obtenir READY. AC03/05/06/09/11 restent des contributions, non validation globale. Aucun GO E2 déduit.
 
 ## 4. Ensemble 2 — Délégation indépendante et lecture Git
 
@@ -210,28 +305,28 @@ La réception LIVE / GitHub REAL nécessite une autorisation adaptée. Ne pas cr
 
 ## 7. Matrice de suivi et preuves à renseigner au fil de la construction
 
-Cette matrice est initialisée avant construction, **aucun PASS n'est revendiqué**. Renseigner les preuves à chaque checkpoint, puis consolider en E4, sur la base de preuves réellement obtenues, sans réécrire la préparation initiale ni multiplier les rapports.
+Cette matrice a été initialisée avant construction ; les contributions E1 ci-dessous ne valent pas PASS global du macro-lot. Renseigner les preuves à chaque checkpoint, puis consolider en E4, sur la base de preuves réellement obtenues, sans réécrire la préparation initiale ni multiplier les rapports.
 
-| ID | Résultat à vérifier | Ensemble(s) | État initial | Preuve/condition de sortie |
+| ID | Résultat à vérifier | Ensemble(s) | État courant | Preuve/condition de sortie |
 |---|---|---|---|---|
 | AC01 | Mono-agent simple | E2/E3/E4 | NOT RUN | Direct sans délégation inutile, réception S1 |
 | AC02 | Délégation indépendante et raisonnement parent | E2/E4 | NOT RUN | Trace SDK déterministe et S2 LIVE distinct |
-| AC03 | Admission simultanée et protections | E1/E4 | NOT RUN | Requêtes en chevauchement, limites et réserve |
+| AC03 | Admission simultanée et protections | E1/E4 | E1 PARTIAL PROOF | Requêtes en chevauchement, limites et réserve |
 | AC04 | Consultation et synthèse des deux analyses | E2/E3/E4 | NOT RUN | Sources exactes, récupération, restitution S2 |
-| AC05 | Annulation/échec/abandon et fin contrôlée | E1/E2/E3 | NOT RUN | Pas de nouvelles émissions, settlement et état honnête |
-| AC06 | Usages uniques et reprise sûre | E1/E3 | NOT RUN | Agrégats, idempotence, inconnus, CAS/crash |
+| AC05 | Annulation/échec/abandon et fin contrôlée | E1/E2/E3 | E1 PARTIAL PROOF | Pas de nouvelles émissions, settlement et état honnête |
+| AC06 | Usages uniques et reprise sûre | E1/E3 | E1 INCOMPLETE — BLOCKED F01–F04 | Agrégats, idempotence, inconnus, CAS/crash |
 | AC07 | Restriction scope/droits | E2/E3 | NOT RUN | Refus et absence d'effet enfant |
 | AC08 | Travail unique et productions gouvernées | E3/E4 | NOT RUN | Checkpoint/fence, soumission avant/après, S4 |
-| AC09 | Non-régression parcours partagés | E1/E3/E4 | NOT RUN | Suite ciblée, build, réceptions pertinentes |
+| AC09 | Non-régression parcours partagés | E1/E3/E4 | E1 PARTIAL PROOF | Suite ciblée, build, réceptions pertinentes |
 | AC10 | Efficience démontrée | E4 | NOT RUN | Comparaison S3, qualité et latence |
-| AC11 | Livraison exacte, revue et isolation | E1/E2/E3/E4 | NOT RUN | SHA distant, runtime DEV, FULL, retour arrière |
+| AC11 | Livraison exacte, revue et isolation | E1/E2/E3/E4 | E1 GIT VERIFIED / RUNTIME REPORTED / CORRECTION PENDING | SHA distant, runtime DEV, FULL, retour arrière |
 | AC12 | Lecture Git paginée et versionnée | E2/E3/E4 | NOT RUN | 64k, continuation, même SHA, couverture, droits et concurrence |
 
 ### 7.1 Registre de progression
 
 | Ensemble | Statut conception | Statut réalisation | Preuves | Réserves | SHA / responsable |
 |---|---|---|---|---|---|
-| E1 | DOCUMENTED | NOT STARTED | NOT RUN | R1/R2/R4/R12/R13 à qualifier | À renseigner / Cursor |
+| E1 | VALIDATED SPEC | DELIVERED / PARTIALLY QUALIFIED / CORRECTION PENDING | Transport substitué et PG rapportés ; revue statique Git | E1/F01–F04 BLOQUANTS, F05 MAJEUR OPEN ; §3.5–3.6 | 02ceba9a / Cursor ; revue ChatGPT NOT READY FOR E2 |
 | E2 | DOCUMENTED | NOT STARTED | NOT RUN | R3/R7/R9/R11 à qualifier | À renseigner / Cursor |
 | E3 | DOCUMENTED | NOT STARTED | NOT RUN | R4/R5/R6/R8/R10/R12 à qualifier | À renseigner / Cursor |
 | E4 | DOCUMENTED | NOT STARTED | NOT RUN | R9/R11/R14/R15 selon impact | À renseigner / Cursor + ChatGPT + Morris |
@@ -264,3 +359,8 @@ Un macro-lot Critical, quatre ensembles intégrés : E1 socle concurrent, E2 dé
 ### 08/12/2026 — Arbitrage complémentaire : quatre cycles et double publication
 
 Morris valide le découpage E1→E2→E3→E4 en quatre cycles Cursor Critical sous un macro-lot unique, avec contrôles d'exhaustivité, preuves cumulatives, relecture indépendante et GO par checkpoint. Il demande la consolidation documentaire directe sur Git et la préparation du seul contrat E1. Il confirme l'obligation de publier le code exact du runtime DEV et le Review Handoff à chaque cycle de développement, ainsi que la mise à disposition du runtime DEV correspondant ; la revue confronte le rapport au code, modifié ou non. La complétude du handoff reste obligatoire. La revue critique a identifié les conditions F01–F07 reprises aux §§1.2, 3–5 : admission atomique et récupération/abandon concurrents, production dans le même batch, faisabilité durable dès E1, autorisation/version immuable Git, budget payload JSON, oracle réserve et quatre décisions applicables. Pas de changement de cible architecturale, de SEF ni de SFIA v2.6 ; aucun GO E2–E4, PR, merge, RECETTE, LIVE/REAL facturable ou adoption par cette publication. Construction NOT STARTED. La transmission du contrat E1 matérialise le mandat borné ; les autres contrats seront établis après revue du SHA réel.
+
+
+### 08/12/2026 — Livraison E1 et arbitrage de correction
+
+Candidat 02ceba9a et handoff 1f07e801 vérifiés. Revue indépendante : E1 — NOT READY FOR E2. Morris autorise la consolidation du présent suivi sur la branche documentaire et demande le contrat de correction borné E1 des cinq écarts recensés (§3.5–3.6), sans document parallèle ni changement de cible. Le mandat de construction/push DEV de correction est à matérialiser par la transmission du contrat dédié ; E2–E4 restent non autorisés. Aucune anomalie n'est clôturée par cette mise à jour. Pas de changement de Roadmap normative, SEF, décision, architecture cible, code ou runtime par ChatGPT. La Roadmap/dossier v0.3 conservent leur état historique de préparation ; le présent registre fait foi pour le checkpoint courant. R5 IN PROGRESS / ML5 OPEN / N05 ACCEPTED WITH RESERVES / N06 NOT AUTHORIZED / R6 NOT STARTED / NO RELEASE / NOT ADOPTED.
