@@ -23,6 +23,7 @@ import {
   documentRevisions,
   documents,
   integrationAuthorizations,
+  preparationProjectLinks,
   preparations,
   projectGitLinks,
   projects,
@@ -35,9 +36,7 @@ import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
 import {
-  beginCampaignEnvelope,
   ensureFrontierOpenAIClientInstalled,
-  runWithProviderEmissionStoreAsync,
   __resetFrontierOpenAIClientInstallForTests,
   __resetProviderEmissionFrontierForTests,
 } from "@/domains/conversation/provider-emission-frontier";
@@ -848,8 +847,9 @@ describe.sequential("E4-A residual integrated protections", () => {
     let parentCalls = 0;
     let childDone = false;
     let productionCallOffered = false;
+    let parentRunnerExposesProductionTool = false;
+    let childRunnerExposesProductionTool = false;
     const toolOutputs: CapturedToolOutput[] = [];
-    const contractsBefore = (await db.select({ id: technicalContracts.id }).from(technicalContracts)).length;
     try {
       const transport = (async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
@@ -858,12 +858,34 @@ describe.sequential("E4-A residual integrated protections", () => {
         }
         const raw = String(init?.body ?? "{}");
         recordToolOutputs(raw, toolOutputs);
-        const fromBody = raw.match(/msn_[0-9a-f-]{36}/i)?.[0];
-        if (fromBody) missionId = fromBody;
         const body = JSON.parse(raw) as { model?: string };
         const model = String(body.model ?? "");
+        if (raw.includes("submit_cursor_contract_production")) {
+          if (model === "gpt-6.1-terra") {
+            childRunnerExposesProductionTool = true;
+          } else if (model && !url.includes("/input_tokens")) {
+            parentRunnerExposesProductionTool = true;
+          }
+        }
+        const fromBody = raw.match(/msn_[0-9a-f-]{36}/i)?.[0];
+        if (fromBody) missionId = fromBody;
         providerHttpResponses += 1;
         if (providerHttpResponses === 1) return attachProbeResponse(model);
+        if (raw.includes("function_call_output") && raw.includes("call_recover")) {
+          return json({
+            id: "resp_parent_final_after_recover",
+            object: "response",
+            status: "completed",
+            model,
+            output: [{
+              type: "message",
+              role: "assistant",
+              content: [{ type: "output_text", text: JSON.stringify(FINAL_DOC) }],
+            }],
+            output_text: JSON.stringify(FINAL_DOC),
+            usage: { input_tokens: 50, output_tokens: 20, total_tokens: 70 },
+          });
+        }
         if (raw.includes("function_call_output") && raw.includes("call_prod_early")) {
           return json({
             id: "resp_recover_after_refusal",
@@ -957,38 +979,50 @@ describe.sequential("E4-A residual integrated protections", () => {
       }) as typeof fetch;
       await ensureFrontierOpenAIClientInstalled({ forceReinstall: true, fetch: transport, maxRetries: 0 });
       const session = await createDevTestSession("qa-c", { host: "127.0.0.1:3199" });
-      const preparation = await openOrCreatePreparation(session.pilotId);
-      const posted = await runWithProviderEmissionStoreAsync(async () => {
-        beginCampaignEnvelope({
-          campaignId: `camp_e4a_prod_${preparation.id}`,
-          maxHttpAttempts: 12,
-          maxOutputTokensPerRequest: 2048,
-          maxInputTokensPerRequest: 50_000,
-          required: false,
-        });
-        return postUserMessageAndNora(
-          session.pilotId,
-          preparation.id,
-          "Lance une mission de lecture en parallèle, puis appelle submit_cursor_contract_production avant récupérer_mission_lecture.",
-          { clientTurnKey: `qa_c_${preparation.id}` },
-        );
-      });
+      const { preparation, projectId } = await realProject(session.pilotId);
+      const projectRow = (
+        await db.select({ id: projects.id, ownerPilotId: projects.ownerPilotId }).from(projects).where(eq(projects.id, projectId))
+      )[0];
+      expect(projectRow?.id).toBe(projectId);
+      expect(projectRow?.ownerPilotId).toBe(session.pilotId);
+      const prepLink = (
+        await db
+          .select({ projectId: preparationProjectLinks.projectId })
+          .from(preparationProjectLinks)
+          .where(eq(preparationProjectLinks.preparationId, preparation.id))
+      )[0];
+      expect(prepLink?.projectId).toBe(projectId);
+      const contractsBefore = (
+        await db.select({ id: technicalContracts.id }).from(technicalContracts).where(eq(technicalContracts.projectId, projectId))
+      ).length;
+      const posted = await postUserMessageAndNora(
+        session.pilotId,
+        preparation.id,
+        "Lance une mission de lecture en parallèle, puis appelle submit_cursor_contract_production avant récupérer_mission_lecture.",
+        { clientTurnKey: `qa_c_${preparation.id}` },
+      );
+      expect(parentRunnerExposesProductionTool).toBe(true);
+      expect(childRunnerExposesProductionTool).toBe(false);
       expect(childDone).toBe(true);
       expect(missionId).toMatch(/^msn_/);
       expect(
         productionCallOffered,
         `BLOCKED: nora turn ended after launch/child without scheduling submit_cursor_contract_production (parentCalls=${parentCalls}, outputs=${toolOutputs.map((r) => r.callId).join(",") || "none"})`,
       ).toBe(true);
-      const contractsAfter = (await db.select({ id: technicalContracts.id }).from(technicalContracts)).length;
+      const contractsAfter = (
+        await db.select({ id: technicalContracts.id }).from(technicalContracts).where(eq(technicalContracts.projectId, projectId))
+      ).length;
       expect(contractsAfter).toBe(contractsBefore);
       const prodEarlyOutput = toolOutputs.find((row) => row.callId === "call_prod_early");
       expect(
         prodEarlyOutput,
         `BLOCKED: missing call_prod_early function_call_output after provider offered the tool (parentCalls=${parentCalls}, turnStatus=${posted.status}, captured=${toolOutputs.map((r) => `${r.callId}:${r.outputText.slice(0, 80)}`).join("|") || "none"})`,
       ).toBeDefined();
+      expect(prodEarlyOutput!.callId).toBe("call_prod_early");
       const refusal = decodeToolPayload(prodEarlyOutput!.outputText);
       expect(refusal.status).toBe("NOT_READY");
       expect(refusal.reason).toBe("MISSION_NOT_CONSOLIDATED");
+      expect(refusal.versionWritten).toBe(false);
       const messages = await listMessages(session.pilotId, preparation.id);
       const joined = JSON.stringify(messages);
       expect(joined).not.toMatch(/technicalContractId|"contractId"\s*:\s*"ctc_/);

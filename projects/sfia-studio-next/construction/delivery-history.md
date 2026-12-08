@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 08/12/2026 — E4-A production gouvernée en contexte projet (C strict PASS)
+
+Base `d00ccd841769f73f910a73aeaefeb60be09598d3`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integrated-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E4-A : scénario C — `realProject` (outil `submit_cursor_contract_production` exposé parent uniquement) ; `function_call_output` `call_prod_early` avec `NOT_READY` / `MISSION_NOT_CONSOLIDATED` / `versionWritten:false` ; zéro contrat sur le `projectId` ; tour COMPLETE après récupération. A strict et P4 SDK préservés. E4-B non autorisé. Handoff FULL.
+
 ## ÉTAT COURANT — 08/12/2026 — E4-A finalisation assertions (A strict / C bloqué)
 
 Base `3143f7d312202e8a47f095ed070f8f495efcff5a`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integrated-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E4-A : scénario A — chevauchement + expiration synchrone du bail + `heartbeatCognitiveWork` refusé (pas d’oracle 168/64) ; scénario C — assertion stricte `call_prod_early` / `NOT_READY` / `MISSION_NOT_CONSOLIDATED` : **BLOCKED** sur parcours produit (tour UNKNOWN après offre fournisseur, aucun `function_call_output` observé ; P4 SDK inchangé). E4-B non autorisé. Handoff FULL E4-A.
