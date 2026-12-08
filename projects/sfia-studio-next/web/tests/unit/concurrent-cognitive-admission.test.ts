@@ -10,6 +10,7 @@ import {
   createFrontierAwareFetch,
   currentCognitiveResourceGuard,
   getHttpAttemptsSnapshot,
+  observeEmissions,
   releaseProviderEmission,
   reserveHttpEmission,
   reserveProviderEmission,
@@ -254,5 +255,135 @@ describe("concurrent cognitive admission", () => {
       return currentCognitiveResourceGuard()?.measuredThisRun ?? null;
     });
     expect(uncertain).toBe(120);
+  });
+
+  it("attributes each branch once and keeps an open child collection incomplete", async () => {
+    process.env.STUDIO_LANE = "DEV";
+    process.env.OPENAI_API_KEY = TEST_KEY;
+    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = TEST_FP;
+    let entered = 0;
+    let releaseParent: () => void = () => {};
+    let releaseChild: () => void = () => {};
+    const parentHold = new Promise<void>((resolve) => {
+      releaseParent = resolve;
+    });
+    const childHold = new Promise<void>((resolve) => {
+      releaseChild = resolve;
+    });
+    let twoOpen: () => void = () => {};
+    const opened = new Promise<void>((resolve) => {
+      twoOpen = resolve;
+    });
+    const transport: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes("input_tokens")) {
+        return new Response(
+          JSON.stringify({ object: "response.input_tokens", input_tokens: 80 }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      entered += 1;
+      const mine = entered;
+      if (entered >= 2) twoOpen();
+      if (mine === 1) await parentHold;
+      else await childHold;
+      return providerResponse(mine === 1 ? "resp_parent" : "resp_child");
+    };
+    const guarded = createFrontierAwareFetch(transport);
+    const result = await runWithProviderEmissionStoreAsync(async () => {
+      bindCognitiveResourceGuard({ inputTokens: 1_000, outputTokens: 0, segmentCalls: 1 });
+      const parent = guarded("https://api.openai.com/v1/responses", {
+        method: "POST",
+        body: generationBody(),
+      });
+      const child = runWithCognitiveBranchAsync(() =>
+        guarded("https://api.openai.com/v1/responses", {
+          method: "POST",
+          body: generationBody(),
+        }),
+      );
+      await opened;
+      const whileChildOpen = observeEmissions();
+      releaseChild();
+      await child;
+      const afterChild = observeEmissions();
+      releaseParent();
+      await parent;
+      const done = observeEmissions();
+      const repeated = observeEmissions();
+      return {
+        whileChildOpen,
+        afterChild,
+        done,
+        repeated,
+        measured: currentCognitiveResourceGuard()?.measuredThisRun,
+      };
+    });
+    expect(result.whileChildOpen.collectionComplete).toBe(false);
+    expect(result.whileChildOpen.attempts).toHaveLength(2);
+    expect(result.afterChild.collectionComplete).toBe(true);
+    expect(result.afterChild.attempts.filter((item) => item.state === "COMMITTED")).toHaveLength(1);
+    expect(result.done.collectionComplete).toBe(true);
+    expect(result.done.attempts).toHaveLength(2);
+    expect(result.repeated.attempts.map((item) => item.attemptId)).toEqual(
+      result.done.attempts.map((item) => item.attemptId),
+    );
+    expect(result.measured).toBe(240);
+    const committed = result.done.attempts.filter((item) => item.state === "COMMITTED");
+    expect(committed).toHaveLength(2);
+    expect(committed.reduce((sum, item) => sum + (item.measuredInputTokens ?? 0), 0)).toBe(160);
+  });
+
+  it("keeps the parent measurement when the child call fails", async () => {
+    process.env.STUDIO_LANE = "DEV";
+    process.env.OPENAI_API_KEY = TEST_KEY;
+    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = TEST_FP;
+    let generations = 0;
+    const transport: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes("input_tokens")) {
+        return new Response(
+          JSON.stringify({ object: "response.input_tokens", input_tokens: 80 }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      generations += 1;
+      if (generations === 2) throw new Error("child transport failed");
+      return providerResponse("resp_parent");
+    };
+    const guarded = createFrontierAwareFetch(transport);
+    const result = await runWithProviderEmissionStoreAsync(async () => {
+      bindCognitiveResourceGuard({ inputTokens: 1_000, outputTokens: 0, segmentCalls: 1 });
+      const parent = await guarded("https://api.openai.com/v1/responses", {
+        method: "POST",
+        body: generationBody(),
+      });
+      const child = await runWithCognitiveBranchAsync(() =>
+        guarded("https://api.openai.com/v1/responses", {
+          method: "POST",
+          body: generationBody(),
+        }).then(
+          () => "ok" as const,
+          () => "failed" as const,
+        ),
+      );
+      const view = observeEmissions();
+      return {
+        parentStatus: parent.status,
+        child,
+        view,
+        measured: currentCognitiveResourceGuard()?.measuredThisRun,
+      };
+    });
+    expect(result.parentStatus).toBe(200);
+    expect(result.child).toBe("failed");
+    expect(result.view.collectionComplete).toBe(true);
+    expect(result.measured).toBe(120);
+    const committed = result.view.attempts.filter((item) => item.state === "COMMITTED");
+    const uncertain = result.view.attempts.filter((item) => item.state === "UNCERTAIN");
+    expect(committed).toHaveLength(1);
+    expect(committed[0]?.measuredInputTokens).toBe(80);
+    expect(uncertain).toHaveLength(1);
+    expect(uncertain[0]?.measuredInputTokens ?? 0).toBe(0);
   });
 });
