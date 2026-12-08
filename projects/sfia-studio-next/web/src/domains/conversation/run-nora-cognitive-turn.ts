@@ -10,7 +10,6 @@ import {
 } from "./cognitive-conductor";
 import {
   buildCognitivePolicy,
-  buildResourceContinuitySuspendMessage,
   resolveContinuityCognitivePolicy,
 } from "./cognitive-policy";
 import {
@@ -48,7 +47,6 @@ import { attributeConsumedProbeUsage } from "./usage-accounting";
 import { buildStudioContinuityFromWork } from "./provider-response-continuity";
 import { extractPilotProvidedPublicUrls } from "./public-web-registry";
 import {
-  composeInvestigationPartialRestitution,
   formatInvestigationContinuationContext,
   scaleSegmentCharBudget,
 } from "./investigation-continuation";
@@ -1850,10 +1848,7 @@ export async function runNoraCognitiveTurn(
           work.state.proposedCognitiveModel ?? policy.modelRequested;
         const refusedEffort =
           work.state.proposedCognitiveEffort ?? policy.effortRequested;
-        const suspendReplyText = buildResourceContinuitySuspendMessage(
-          refusedModel,
-          refusedEffort,
-        );
+        const suspendReplyText = "";
         const suspendQualification = unavailableQualification(
           "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
         );
@@ -2187,18 +2182,8 @@ export async function runNoraCognitiveTurn(
     ) {
       // S2 — explicit refusal/restitution; do not bury under generic partial template.
       content = conductor.replyText;
-    } else {
-      // A4 — restitution from durable acquis, not last provider fragment alone.
-      content = composeInvestigationPartialRestitution({
-        state: {
-          ...conductor.investigation,
-          cognitiveWorkId: conductor.work.id,
-          cognitiveRevision: conductor.work.revision,
-        },
-        production: conductor.production,
-        suspendReason: conductor.suspendReason,
-        sourceFallback: lastReply.observedToolSources,
-      });
+    } else if (!content.trim()) {
+      content = "";
     }
   }
 

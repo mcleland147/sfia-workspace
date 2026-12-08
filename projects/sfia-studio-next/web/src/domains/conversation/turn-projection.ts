@@ -13,6 +13,39 @@ import {
 
 export const TURN_PROJECTION_SCHEMA = "e05-turn-projection-v1" as const;
 
+/** System text. Never stored as Nora's reply. */
+export function interruptionActivityNotice(
+  notes: string | null | undefined,
+  hasAuthenticText: boolean,
+): string {
+  if (hasAuthenticText) {
+    return "La réponse de Nora est incomplète. Le texte affiché est le sien. Vous pouvez reprendre votre échange.";
+  }
+  const n = notes ?? "";
+  if (/PROVIDER_SCHEMA_OR_OUTPUT|QUALIFICATION_/.test(n)) {
+    return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
+  }
+  if (/max_turns|SEGMENT_MAX_TURNS/.test(n)) {
+    return "Nora a atteint le plafond de tours de sa conduite. Vous pouvez reprendre votre échange.";
+  }
+  if (/COGNITIVE_RESOURCES_UNREADABLE/.test(n)) {
+    return "Les ressources du travail n'ont pas pu être relues. Aucune nouvelle génération n'a été lancée.";
+  }
+  if (/GLOBAL_TOKEN|GLOBAL_SEGMENT|RESTITUTION_RESERVE|CAMPAIGN_ENVELOPE|RESOURCE_CONTINUITY/.test(n)) {
+    return "La limite de ressources de ce travail est atteinte. Vous pouvez reprendre votre échange.";
+  }
+  if (/timeout|ETIMEDOUT|abort/i.test(n)) {
+    return "Le délai de génération est dépassé. Vous pouvez reprendre votre échange.";
+  }
+  if (/ACCESS_DENIED|DENIED/.test(n)) {
+    return "Une source demandée n'est pas accessible. Vous pouvez reprendre votre échange.";
+  }
+  if (/PROVIDER_|transport/i.test(n)) {
+    return "Le service de Nora n'a pas fourni de réponse utilisable. Vous pouvez reprendre votre échange.";
+  }
+  return "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.";
+}
+
 export type TurnChoiceKind = "continue";
 
 export type TurnChoice = {

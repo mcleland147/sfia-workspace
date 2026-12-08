@@ -50,30 +50,14 @@ describe("A — investigation continuation / restitution", () => {
     expect(block).toMatch(/DISCOVERED/);
   });
 
-  it("honest partial distinguishes no conclusions vs acquis", () => {
+  it("does not author a Nora reply when the work stops", () => {
     const empty = createEmptyInvestigation("x");
-    const t1 = composeInvestigationPartialRestitution({
-      state: empty,
-      suspendReason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED",
-    });
-    // Product copy (as-built): honest empty acquis — no invented conclusions.
-    expect(t1).toMatch(/Aucun acquis métier consolidé/);
-    // Suspend reason may be humanized; raw code or "limite de ressources".
-    expect(t1).toMatch(/GLOBAL_TOKEN_BUDGET_EXHAUSTED|limite de ressources/i);
-
-    const rich = createEmptyInvestigation("y");
-    rich.questions = [
-      {
-        id: "q1",
-        text: "Objectif ?",
-        status: "ANSWERED",
-        importance: "DETERMINANT",
-        answerSummary: "Comparer cadrage et conception",
-      },
-    ];
-    const t2 = composeInvestigationPartialRestitution({ state: rich });
-    expect(t2).toMatch(/Comparer cadrage/);
-
+    expect(
+      composeInvestigationPartialRestitution({
+        state: empty,
+        suspendReason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED",
+      }),
+    ).toBe("");
     const interrupted = createEmptyInvestigation("web");
     interrupted.sources = [
       {
@@ -84,27 +68,19 @@ describe("A — investigation continuation / restitution", () => {
         notes: "public_web_open_page excerpt:Node.js 24 is the current LTS",
       },
     ];
-    const kept = restitutionAfterEmptyInterrupt({
-      incoming:
-        "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
-      prior: interrupted,
-    });
-    const interruptedText = composeInvestigationPartialRestitution({
-      state: interrupted,
-      suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
-    });
-    expect(interruptedText).toMatch(/sans avoir encore consolidé/);
-    expect(interruptedText).toMatch(/limite technique de génération/);
-    expect(interruptedText).not.toMatch(/Aucun acquis métier consolidé/);
-    expect(kept).toMatch(/nodejs.org\/en\/download\/current/);
-    expect(kept).toMatch(/current LTS/);
     expect(
       restitutionAfterEmptyInterrupt({
         incoming:
           "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
-        prior: createEmptyInvestigation("empty"),
+        prior: interrupted,
       }),
     ).toBeNull();
+    expect(
+      composeInvestigationPartialRestitution({
+        state: interrupted,
+        suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
+      }),
+    ).toBe("");
   });
 
   it("scales segment char budget without raising global ceilings", () => {

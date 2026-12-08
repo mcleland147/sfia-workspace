@@ -76,7 +76,10 @@ import {
   type HistoricalSourceAuthorization,
   type PendingDocumentCandidate,
 } from "@/domains/conversation/document-candidate";
-import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
+import {
+  buildCognitivePolicy,
+  selectRecentMessagesForContext,
+} from "@/domains/conversation/cognitive-policy";
 import {
   bindTurnGenerationId,
   commitTurnTerminal,
@@ -203,6 +206,7 @@ import {
   attachProducedContractReferences,
   buildTurnProjection,
   extractTurnProjectionFromResultJson,
+  interruptionActivityNotice,
   type TurnProjection,
 } from "./turn-projection";
 
@@ -527,6 +531,18 @@ export async function listMessages(pilotId: string, preparationId: string) {
         systemNotice: WITHHELD_DERIVED_RESPONSE,
       };
     }
+    if (
+      m.role === "assistant" &&
+      !m.content.trim() &&
+      (m.status === "INTERRUPTED" || m.status === "UNKNOWN" || m.status === "FAILED")
+    ) {
+      return {
+        ...m,
+        content: "",
+        systemNotice:
+          "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
+      };
+    }
     if (m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)) {
       return {
         ...m,
@@ -848,6 +864,8 @@ export type TurnResult = {
   toolCallsObserved?: number;
   d4CharsReturned?: number;
   streaming?: { attempted: boolean; delivered: boolean; notes: string | null };
+  /** System interruption text. Not Nora's reply. */
+  activityNotice?: string | null;
   knowledgeSelection?: unknown;
   /** Post-qualification preferred listing — resume hint only, not cognition of current reply. */
   knowledgeResumeHints?: unknown;
@@ -1745,9 +1763,8 @@ export async function postUserMessageAndNora(
           snapshotRef: continuity.snapshotRef,
         })
       : [];
-  const contextMessages = existing
-    .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
-    .slice(-6);
+  const recentContext = selectRecentMessagesForContext(existing, reserved.userMessageId);
+  const contextMessages = recentContext.included;
   let contractTruth = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
   if (ctx.project?.id) {
     try {
@@ -1765,8 +1782,7 @@ export async function postUserMessageAndNora(
         const row = allCurrents[0]!;
         contractTruth = [
           `Vérité contractuelle : ${identityOf(row)} empreinte ${row.fingerprint}.`,
-          "Dernier résultat propriétaire persisté pour cet objet. Le texte ci-dessous est le contrat courant, pas une annonce du fil.",
-          row.body.instructionText,
+          "Identité et version seulement. read_project_contract relit le texte exact, courant ou historique, sans l'écrire.",
         ].join("\n");
       } else if (allCurrents.length > 1) {
         const shown = allCurrents.slice(0, 8);
@@ -1786,10 +1802,17 @@ export async function postUserMessageAndNora(
   }
   const contextSnippets = [
     contractTruth,
-    "Repères récents du fil (orientation, pas le fil complet). search_conversation_history et read_conversation_messages donnent le texte intégral, y compris un message non rattaché à un sujet.",
+    "Messages récents complets, du plus ancien au plus récent. Le message courant est transmis à part. search_conversation_history et read_conversation_messages relisent un message ancien non inclus ici.",
     ...contextMessages.map(
-      (m) => `${m.role} ${m.id} #${m.ordinal}: ${m.content.slice(0, 160).replace(/\s+/g, " ")}`,
+      (m) => `${m.role} ${m.id} #${m.ordinal}: ${m.content}`,
     ),
+    ...(recentContext.omitted.length > 0
+      ? [
+          `Messages plus anciens non inclus intégralement : ${recentContext.omitted
+            .map((m) => `${m.role} ${m.id} #${m.ordinal}`)
+            .join(", ")}. Ils ne sont pas lus. Les outils d'historique les donnent en entier.`,
+        ]
+      : []),
     ...(continuity ? continuityContextSnippets(continuity) : []),
     ...readerLines,
   ];
@@ -5618,6 +5641,10 @@ export async function postUserMessageAndNora(
             carriedResources = null;
           }
         }
+        if (workId && !carriedResources) {
+          continueFailedAfterEffect = true;
+          restitutionPending = true;
+        } else {
         const continued = await cognitiveContinueFromFacts({
           userText: content,
           factsBlock,
@@ -5642,6 +5669,7 @@ export async function postUserMessageAndNora(
         } else {
           continueFailedAfterEffect = true;
           restitutionPending = true;
+        }
         }
       } catch {
         continueFailedAfterEffect = true;
@@ -5788,6 +5816,13 @@ export async function postUserMessageAndNora(
       blockingMission?.clientIntentKey ??
       clientPendingHint,
     semanticQualificationStatus: qualification.status,
+    activityNotice:
+      reply.status === "COMPLETE" && assistantContentForCommit.trim()
+        ? null
+        : interruptionActivityNotice(
+            reply.streamingNotes,
+            assistantContentForCommit.trim().length > 0,
+          ),
     preparationProjection: preparationProjectionAck,
     turnProjection: buildTurnProjection({
       messageId: ownershipLostBeforeD4 ? null : assistantId,

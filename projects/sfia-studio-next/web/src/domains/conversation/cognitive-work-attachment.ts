@@ -120,19 +120,16 @@ export function attachmentLimitQualification(input: {
   works: Array<{ id: string; status: string; objective?: string | null }>;
   kind: "technical" | "clarify";
 }): NoraTurnQualification {
-  const text =
-    input.kind === "clarify" ? ATTACHMENT_SEMANTIC_CLARIFY : ATTACHMENT_TECHNICAL_LIMIT;
   return {
     ...unavailableQualification(
       input.kind === "clarify" ? "ATTACHMENT_CLARIFY" : "ATTACHMENT_TECHNICAL",
-      text,
     ),
     status: input.kind === "clarify" ? "NEEDS_CLARIFICATION" : "UNAVAILABLE",
     schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     workDisposition: "AWAIT_PILOT",
     cognitiveWorkRelation: input.kind === "clarify" ? "CLARIFY" : undefined,
     intents: [],
-    replyDraft: text,
+    replyDraft: "",
     continueChoices: attachmentResumeChoices(input),
   };
 }

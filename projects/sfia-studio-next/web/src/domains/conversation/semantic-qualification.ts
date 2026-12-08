@@ -606,7 +606,71 @@ export const NoraTurnQualificationLiveOutputSchema =
     intentAdmissionRefusals: true,
     documentProposalIsolation: true,
     editorialProduction: true,
+    determiningQuestions: true,
+    remainingWorkItems: true,
+    contradictions: true,
+    restrictions: true,
+    acceptanceCriteria: true,
+    productionInstruction: true,
+    resourceReferences: true,
+    proposedCognitiveModel: true,
+    proposedCognitiveEffort: true,
+    investigationMode: true,
+  }).extend({
+    schemaVersion: z.literal(SEMANTIC_QUALIFICATION_SCHEMA_VERSION).optional(),
+    status: QualificationStatusSchema.optional(),
   });
+
+/**
+ * A conversational reply survives an invalid secondary object.
+ * Invalid intents and document proposals are dropped, not executed.
+ * A missing reply is not invented.
+ */
+export function acceptConversationalOutput(raw: unknown):
+  | { ok: true; value: NoraTurnQualification; droppedEffects: boolean }
+  | { ok: false; reason: string } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, reason: "NOT_OBJECT" };
+  }
+  const record = { ...(raw as Record<string, unknown>) };
+  delete record.visualComposition;
+  delete record.editorialProduction;
+  delete record.intentAdmissionRefusals;
+  delete record.documentProposalIsolation;
+  const reply = record.replyDraft;
+  if (typeof reply !== "string" || reply.length > REPLY_DRAFT_MAX_CHARS) {
+    return { ok: false, reason: "REPLY_ABSENT" };
+  }
+  let droppedEffects = false;
+  if (Array.isArray(record.intents)) {
+    const kept = [];
+    for (const item of record.intents) {
+      const parsed = QualifiedIntentItemSchema.safeParse(item);
+      if (parsed.success) kept.push(parsed.data);
+      else droppedEffects = true;
+    }
+    record.intents = kept;
+  }
+  if ("documentProposal" in record && record.documentProposal != null) {
+    const parsed = DocumentProposalSchema.safeParse(record.documentProposal);
+    if (!parsed.success) {
+      delete record.documentProposal;
+      droppedEffects = true;
+    }
+  }
+  if (!record.schemaVersion) record.schemaVersion = SEMANTIC_QUALIFICATION_SCHEMA_VERSION;
+  if (!record.status) record.status = "QUALIFIED";
+  const full = NoraTurnQualificationSchema.safeParse(record);
+  if (full.success) return { ok: true, value: full.data, droppedEffects };
+  const minimal = NoraTurnQualificationSchema.safeParse({
+    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    status: "QUALIFIED",
+    replyDraft: reply,
+    intents: [],
+  });
+  if (!minimal.success) return { ok: false, reason: "REPLY_UNUSABLE" };
+  return { ok: true, value: minimal.data, droppedEffects: true };
+}
 
 export type QualificationValidation =
   | { ok: true; value: NoraTurnQualification }

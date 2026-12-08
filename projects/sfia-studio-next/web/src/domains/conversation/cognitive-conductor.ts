@@ -21,7 +21,6 @@ import {
   type CognitiveWorkRow,
 } from "./cognitive-work";
 import {
-  composeInvestigationPartialRestitution,
   isTechnicalBoundaryNotice,
   restitutionAfterEmptyInterrupt,
 } from "./investigation-continuation";
@@ -377,10 +376,6 @@ export async function runCognitiveConductor(
       };
     }
     if (Number.isFinite(httpSlots) && httpSlots === 0 && hasReadings) {
-      replyText = composeInvestigationPartialRestitution({
-        state: investigation,
-        suspendReason: "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED",
-      });
       suspended = true;
       suspendReason = "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED";
       break;
@@ -653,20 +648,6 @@ export async function runCognitiveConductor(
     });
   }
 
-  if (
-    isTechnicalBoundaryNotice(replyText) &&
-    (investigation.sufficiency === "SUFFICIENT" ||
-      (investigation.conclusions ?? []).some((item) => item.trim().length > 0) ||
-      investigation.sources.some(
-        (source) => source.coverage === "CONSULTED" || source.coverage === "VERIFIED",
-      ))
-  ) {
-    replyText = composeInvestigationPartialRestitution({
-      state: investigation,
-      production,
-      suspendReason: suspendReason ?? "TECHNICAL_SEGMENT_BOUNDARY",
-    });
-  }
 
   if (technicalFailure) {
     const restored = restoreWorkAfterTechnicalFailure({

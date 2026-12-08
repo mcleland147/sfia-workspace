@@ -1177,9 +1177,14 @@ export async function continueAfterProjectCreated(input: {
           } catch {
             carried = null;
           }
+          if (!carried) {
+            assistantContent = reply.content.trim();
+            mission = { ...mission, restitution: "PENDING" };
+          }
         }
         const limits = carried?.resources.limits ?? [];
-        const continued = await cognitiveContinueFromFacts({
+        const continued = carried || !reply.conductor?.workId
+          ? await cognitiveContinueFromFacts({
           userText:
             mission.originalUserText ??
             "Le projet a été créé. Restitue le résultat documentaire de la même intention.",
@@ -1201,8 +1206,10 @@ export async function continueAfterProjectCreated(input: {
             projectId: input.projectId,
             preparationId: input.preparationId,
           },
-        });
+        })
+          : null;
         if (
+          continued &&
           continued.status === "COMPLETE" &&
           continued.content.trim() &&
           continued.qualification.status !== "UNAVAILABLE"

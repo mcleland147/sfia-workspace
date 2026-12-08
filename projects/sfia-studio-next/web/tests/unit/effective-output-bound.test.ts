@@ -12,6 +12,7 @@ function guard(committed: number): CognitiveResourceGuard {
     unknownUnreconciled: false,
     partialUnreconciled: false,
     restitutionSpent: false,
+    finalizationOnly: false,
     reevalNoted: false,
     maxTokens: 2_000_000,
     reevalTokens: 1_000_000,
@@ -100,5 +101,15 @@ describe("effective Responses output bound", () => {
       guard: guard(1_990_000),
     });
     expect(decided).toEqual({ ok: false, reason: "RESTITUTION_RESERVE_HELD" });
+  });
+
+  it("lets a final restitution spend the reserve without crossing 2M", () => {
+    const decided = effectiveResponsesOutputBound({
+      modelId: "gpt-6-luna",
+      nativeInput: 36,
+      explicitOutput: null,
+      guard: { ...guard(1_990_000), finalizationOnly: true },
+    });
+    expect(decided.ok).toBe(true);
   });
 });

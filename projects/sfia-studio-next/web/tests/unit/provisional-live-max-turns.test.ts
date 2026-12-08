@@ -30,44 +30,19 @@ describe("provisional LIVE SDK turn ceiling", () => {
     noteSubstitutedProviderTransport(false);
   });
 
-  it("allows 32 only for the named active DEV campaign", () => {
-    armLive();
+  it("uses 32 nominal turns without a campaign", () => {
+    expect(maxTurnsForPolicy(policy)).toBe(32);
     expect(maxTurnsForPolicy(policy, admitted)).toBe(32);
   });
 
-  it("keeps the historical ceiling when the campaign is absent", () => {
+  it("does not let the old campaign raise the test boundary", () => {
     armLive();
-    expect(maxTurnsForPolicy(policy)).toBe(8);
-  });
-
-  it("keeps the historical ceiling when the campaign is suspended", () => {
-    armLive();
-    expect(maxTurnsForPolicy(policy, { ...admitted, campaignSuspended: true })).toBe(8);
-  });
-
-  it("keeps the historical ceiling when the campaign identity differs", () => {
-    armLive();
-    expect(
-      maxTurnsForPolicy(policy, { ...admitted, campaignId: "g-live-env-test" }),
-    ).toBe(8);
-  });
-
-  it("keeps the historical ceiling outside DEV", () => {
-    armLive();
-    process.env.STUDIO_LANE = "RECETTE";
-    expect(maxTurnsForPolicy(policy, admitted)).toBe(8);
-  });
-
-  it("does not raise the ceiling from the experimental variable alone", () => {
-    process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS = "32";
-    expect(maxTurnsForPolicy(policy, admitted)).toBe(8);
-  });
-
-  it("returns to the historical ceiling when the authorization is removed", () => {
-    armLive();
-    expect(maxTurnsForPolicy(policy, admitted)).toBe(32);
-    delete process.env.SFIA_LIVE_SDK_32_CAMPAIGN;
-    expect(maxTurnsForPolicy(policy, admitted)).toBe(8);
+    const bounded = {
+      ...policy,
+      profileType: "TEST_BOUNDARY" as const,
+    };
+    expect(maxTurnsForPolicy(bounded, admitted)).toBe(8);
+    expect(maxTurnsForPolicy(bounded)).toBe(8);
   });
 
   it("refuses a LIVE qualification process that still substitutes OpenAI", () => {

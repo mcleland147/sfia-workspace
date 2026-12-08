@@ -182,9 +182,8 @@ describe("consultation coverage and provenance", () => {
       }),
     ];
     const text = composeInvestigationPartialRestitution({ state });
-    expect(text).toContain("ISO 14224");
-    expect(text).toContain("non ouverte");
-    expect(text).not.toMatch(/Lectures effectuées:[\s\S]*ISO 14224/);
+    expect(text).toBe("");
+    expect(state.sources[0]?.coverage).toBe("DISCOVERED");
   });
 
   it("merges a later partial through the investigation reply without erasing the reading", () => {

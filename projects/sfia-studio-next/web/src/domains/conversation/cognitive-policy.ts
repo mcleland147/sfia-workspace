@@ -575,10 +575,18 @@ export function substitutedProviderTransportActive(): boolean {
 export const PROVISIONAL_LIVE_SDK_MAX_TURNS_CAMPAIGN =
   "native-mono-agent-live-20261204-01";
 
+export const NOMINAL_SDK_MAX_TURNS = 32;
+
 export type SdkTurnAdmission = {
   campaignId?: string | null;
   campaignRequired?: boolean;
   campaignSuspended?: boolean;
+  /**
+   * Attachment probe and final restitution stay on a small loop.
+   * They do not inherit the nominal 32-turn conduct.
+   */
+  boundedSpecialist?: boolean;
+  specialistMaxTurns?: number;
 };
 
 function experimentalSdkTurnsRequested(): boolean {
@@ -614,14 +622,58 @@ export function maxTurnsForPolicy(
   policy: CognitivePolicy,
   admission?: SdkTurnAdmission,
 ): number {
-  const historical = Math.max(2, policy.budgets.maxProviderCalls);
-  if (!experimentalSdkTurnsRequested()) return historical;
-  // Morris 04/12: substituted-transport qualification, or one named LIVE campaign.
-  // Operational profiles stay on their historical ceilings. Any other value is ignored.
-  if (substitutedProviderTransport || provisionalLiveMaxTurnsAdmitted(admission)) {
-    return 32;
+  if (admission?.boundedSpecialist) {
+    const specialist = admission.specialistMaxTurns ?? policy.budgets.maxProviderCalls;
+    return Math.max(1, specialist);
   }
-  return historical;
+  if (policy.profileType === "TEST_BOUNDARY") {
+    return Math.max(2, policy.budgets.maxProviderCalls);
+  }
+  // Nominal conduct is 32 SDK turns for every operational profile.
+  // It is not derived from maxProviderCalls and does not use the old campaign switch.
+  return NOMINAL_SDK_MAX_TURNS;
+}
+
+/** Majoration: one token per three characters. The provider count remains authoritative. */
+export const RECENT_CONTEXT_TOKEN_ENVELOPE = 12_000;
+
+export function estimateContextTokens(text: string): number {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return Math.max(1, Math.ceil(trimmed.length / 3));
+}
+
+export function selectRecentMessagesForContext<
+  T extends { id: string; role: string; content: string; ordinal: number; status: string },
+>(
+  messages: T[],
+  currentMessageId: string,
+  envelope = RECENT_CONTEXT_TOKEN_ENVELOPE,
+): {
+  included: T[];
+  omitted: Array<{ id: string; ordinal: number; role: string }>;
+} {
+  const eligible = messages.filter(
+    (message) =>
+      message.status === "COMPLETE" &&
+      message.id !== currentMessageId &&
+      !("withheld" in message && (message as { withheld?: boolean }).withheld),
+  );
+  const picked: T[] = [];
+  const omitted: Array<{ id: string; ordinal: number; role: string }> = [];
+  let used = 0;
+  for (const message of [...eligible].reverse()) {
+    const line = `${message.role} ${message.id} #${message.ordinal}: ${message.content}`;
+    const cost = estimateContextTokens(line);
+    if (used + cost > envelope) {
+      omitted.push({ id: message.id, ordinal: message.ordinal, role: message.role });
+      continue;
+    }
+    picked.push(message);
+    used += cost;
+  }
+  picked.reverse();
+  return { included: picked, omitted };
 }
 
 /** Boot guard for a future LIVE qualification process. Does not start that process. */

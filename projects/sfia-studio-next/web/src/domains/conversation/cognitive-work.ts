@@ -602,6 +602,36 @@ export async function loadLatestCheckpoint(input: {
   };
 }
 
+/**
+ * Add a measured restitution to the same work.
+ * Null usage is unknown and is not written as zero.
+ */
+export async function recordRestitutionResourceDelta(input: {
+  pilotId: string;
+  workId: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  reasoningTokens?: number | null;
+  durationMs?: number | null;
+}): Promise<boolean> {
+  if (input.inputTokens == null && input.outputTokens == null) return false;
+  const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
+  const resources = accumulateResources(current.resources, {
+    inputTokens: input.inputTokens,
+    outputTokens: input.outputTokens,
+    reasoningTokens: input.reasoningTokens ?? undefined,
+    durationMs: input.durationMs ?? undefined,
+    limits: ["RESTITUTION_USAGE_INCLUDED"],
+  });
+  await db
+    .update(cognitiveWorks)
+    .set({ resourcesJson: JSON.stringify(resources), updatedAt: new Date() })
+    .where(
+      and(eq(cognitiveWorks.id, input.workId), eq(cognitiveWorks.ownerPilotId, input.pilotId)),
+    );
+  return true;
+}
+
 /** Accumulate global resource counters — never reset between segments. */
 export function accumulateResources(
   current: CognitiveResources,

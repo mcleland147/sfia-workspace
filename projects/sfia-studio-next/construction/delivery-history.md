@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 07/12/2026 — continuité des ressources de restitution
+## ÉTAT COURANT — 08/12/2026 — conduite cognitive et conversationnelle de Nora
+
+Base immédiate `5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Nora reste la seule autrice du texte affiché. Une conversation ordinaire peut aboutir sans valider toute la qualification métier. Le plafond nominal de la conduite est de 32 tours SDK, distinct du budget historique d'appels. Les messages récents complets tiennent dans une enveloppe de 12 000 tokens. La restitution finale peut utiliser la réserve existante, sous le plafond de 2 M. Une ressource de travail illisible n'ouvre pas une émission à zéro. RECETTE n'est pas modifiée. Réception LIVE Morris en attente.
+
+## Checkpoint — 07/12/2026 — continuité des ressources de restitution
 
 Base immédiate `7ba76ff7b577b3bfd120612db52737fd52ae704d`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
 

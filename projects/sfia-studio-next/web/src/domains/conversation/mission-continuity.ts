@@ -338,7 +338,28 @@ export async function cognitiveContinueFromFacts(input: {
   workResources?: Parameters<typeof generateNoraReply>[0]["workResources"];
   usageIdentity?: Parameters<typeof generateNoraReply>[0]["usageIdentity"];
 }): Promise<Awaited<ReturnType<typeof generateNoraReply>>> {
-  return generateNoraReply({
+  if (input.cognitiveWorkId && !input.workResources) {
+    const { unavailableQualification } = await import("./semantic-qualification");
+    const { buildCognitivePolicy } = await import("./cognitive-policy");
+    const policy = buildCognitivePolicy(input.userText);
+    return {
+      content: "",
+      status: "INTERRUPTED",
+      generationId: `restitution-unreadable-${input.cognitiveWorkId}`,
+      mode: "deterministic-fixture",
+      streamingNotes: "COGNITIVE_RESOURCES_UNREADABLE",
+      policy,
+      modelRequested: policy.modelRequested,
+      modelApplied: null,
+      effortRequested: policy.effortRequested,
+      effortApplied: null,
+      attempts: [],
+      toolCallsObserved: 0,
+      d4CharsReturned: 0,
+      qualification: unavailableQualification("COGNITIVE_RESOURCES_UNREADABLE"),
+    };
+  }
+  const result = await generateNoraReply({
     userText:
       `${input.userText}\n\n` +
       `${APPLICATIVE_FACTS_MARKER} (non négociables — ne pas les contredire)\n` +
@@ -350,7 +371,26 @@ export async function cognitiveContinueFromFacts(input: {
     segmentIndex: input.segmentIndex ?? null,
     workResources: input.workResources ?? null,
     usageIdentity: input.usageIdentity,
+    finalizationOnly: Boolean(input.cognitiveWorkId),
+    boundedSpecialist: true,
+    specialistMaxTurns: 2,
   });
+  if (
+    input.cognitiveWorkId &&
+    input.usageIdentity?.ownerPilotId &&
+    result.usage &&
+    (result.usage.inputTokens != null || result.usage.outputTokens != null)
+  ) {
+    const { recordRestitutionResourceDelta } = await import("./cognitive-work");
+    await recordRestitutionResourceDelta({
+      pilotId: input.usageIdentity.ownerPilotId,
+      workId: input.cognitiveWorkId,
+      inputTokens: result.usage.inputTokens,
+      outputTokens: result.usage.outputTokens,
+      reasoningTokens: result.usage.reasoningTokens,
+    }).catch(() => undefined);
+  }
+  return result;
 }
 
 export async function preparePublicationForMission(input: {

@@ -739,7 +739,7 @@ describe("finalization of continuation, termination and admission", () => {
     ).toBe("reevaluate");
   });
 
-  it("F09 a sufficient result is restituted instead of a bare technical notice", () => {
+  it("F09 Studio does not write the restitution when the work stops", () => {
     const text = composeInvestigationPartialRestitution({
       state: withWork(createEmptyInvestigation("régime"), {
         sufficiency: "SUFFICIENT",
@@ -749,9 +749,7 @@ describe("finalization of continuation, termination and admission", () => {
       }),
       suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
     });
-    expect(text).toContain("Résultat établi");
-    expect(text).toContain("taux réduit");
-    expect(text.startsWith("Limite technique de génération atteinte")).toBe(false);
+    expect(text).toBe("");
   });
 
   it("F10 COMPLETE plus INSUFFICIENT does not finish the work", () => {

@@ -273,6 +273,7 @@ export type CognitiveResourceGuard = {
   unknownUnreconciled: boolean;
   partialUnreconciled: boolean;
   restitutionSpent: boolean;
+  finalizationOnly: boolean;
   reevalNoted: boolean;
   maxTokens: number;
   reevalTokens: number;
@@ -1471,6 +1472,7 @@ export function bindCognitiveResourceGuard(input: {
   segmentCalls?: number | null;
   unknownUnreconciled?: boolean;
   partialUnreconciled?: boolean;
+  finalizationOnly?: boolean;
 } | null): CognitiveResourceGuard | null {
   const s = als.getStore();
   if (!s) return null;
@@ -1484,6 +1486,7 @@ export function bindCognitiveResourceGuard(input: {
     s.cognitiveGuard.segmentCalls = Math.max(s.cognitiveGuard.segmentCalls, segmentCalls);
     if (input?.unknownUnreconciled) s.cognitiveGuard.unknownUnreconciled = true;
     if (input?.partialUnreconciled) s.cognitiveGuard.partialUnreconciled = true;
+    if (input?.finalizationOnly) s.cognitiveGuard.finalizationOnly = true;
     return s.cognitiveGuard;
   }
   const guard: CognitiveResourceGuard = {
@@ -1493,6 +1496,7 @@ export function bindCognitiveResourceGuard(input: {
     unknownUnreconciled: input?.unknownUnreconciled === true,
     partialUnreconciled: input?.partialUnreconciled === true,
     restitutionSpent: false,
+    finalizationOnly: input?.finalizationOnly === true,
     reevalNoted: false,
     maxTokens: limits.maxTokens,
     reevalTokens: limits.reevalTokens,
@@ -1540,7 +1544,8 @@ function residualOutputTokens(
   if (nativeInput == null || !Number.isFinite(guard.maxTokens)) return null;
   const used = guard.committedTokens + guard.measuredThisRun;
   const remaining = guard.maxTokens - used;
-  const room = Math.floor(remaining - nativeInput - guard.reserve - 1);
+  const reserve = guard.finalizationOnly ? 0 : guard.reserve;
+  const room = Math.floor(remaining - nativeInput - reserve - 1);
   if (!Number.isFinite(room) || room <= 0) return null;
   return room;
 }
@@ -1627,8 +1632,9 @@ function admitCognitiveResourceEmission(
     : Number.POSITIVE_INFINITY;
   const inputBound = opposableTokenBound(bounds.input);
   const outputBound = opposableTokenBound(bounds.output);
-  // Already inside the reserve: no further consultation.
-  if (used > 0 && remaining <= guard.reserve) {
+  // The reserve stays closed for consultation. A real final restitution may spend it,
+  // still under the administrative ceiling, and without a further tool loop.
+  if (!guard.finalizationOnly && used > 0 && remaining <= guard.reserve) {
     guard.restitutionSpent = true;
     return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
   }
@@ -1637,9 +1643,11 @@ function admitCognitiveResourceEmission(
     if (Number.isFinite(guard.maxTokens) && used + predicted > guard.maxTokens) {
       return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
     }
-    // Anticipate the balance after this emission. Do not spend the reserve
-    // on a consultation that would leave no room for a restitution.
-    if (used > 0 && remaining - predicted <= guard.reserve) {
+    if (
+      !guard.finalizationOnly &&
+      used > 0 &&
+      remaining - predicted <= guard.reserve
+    ) {
       guard.restitutionSpent = true;
       return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
     }
@@ -1650,7 +1658,7 @@ function admitCognitiveResourceEmission(
     if (Number.isFinite(guard.maxTokens) && used + known > guard.maxTokens) {
       return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
     }
-    if (used > 0 && remaining - known <= guard.reserve) {
+    if (!guard.finalizationOnly && used > 0 && remaining - known <= guard.reserve) {
       guard.restitutionSpent = true;
       return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
     }

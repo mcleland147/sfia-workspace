@@ -45,6 +45,7 @@ import {
   NoraTurnQualificationAgentSchema,
   applyDocumentProposalIsolation,
   inspectLiveStructuredOutput,
+  acceptConversationalOutput,
   NoraTurnQualificationLiveOutputSchema,
   NoraTurnQualificationSchema,
   prepareLiveStructuredOutput,
@@ -116,6 +117,11 @@ export type NoraGenerateInput = {
     unknownUnreconciled?: boolean;
     partialUnreconciled?: boolean;
   } | null;
+  /** Final restitution may spend the existing reserve. It does not open tools. */
+  finalizationOnly?: boolean;
+  /** Probe and restitution keep a short SDK loop. */
+  boundedSpecialist?: boolean;
+  specialistMaxTurns?: number;
   segmentIndex?: number | null;
   /**
    * Identities already known for the usage row.
@@ -1127,6 +1133,21 @@ export function bindLiveStructuredOutputGuard(agent: {
           );
         }
       }
+      let salvagedRaw: unknown = null;
+      try {
+        salvagedRaw = JSON.parse(prepared);
+      } catch {
+        salvagedRaw = null;
+      }
+      const salvaged = acceptConversationalOutput(salvagedRaw);
+      if (salvaged.ok && salvaged.value.replyDraft.trim()) {
+        capture.recoveredLocallyValid = true;
+        capture.locallyValid = false;
+        capture.rule = salvaged.droppedEffects
+          ? "conversational_reply_effects_dropped"
+          : "conversational_reply_recovered";
+        return attachStudioEditorialNotes(salvaged.value, studioNotes);
+      }
       throw error;
     }
   };
@@ -1457,8 +1478,8 @@ async function runLiveWithToolsInner(
     "",
     COGNITIVE_GUIDANCE_CATALOG_BLURB,
     "",
-    "SORTIE STRUCTURÉE OBLIGATOIRE (qualification sémantique) :",
-    "- Remplis l'enveloppe typée (schemaVersion ml4c-sem-qual-v1).",
+    "SORTIE : replyDraft est la réponse au Pilote. Une conversation ordinaire n'a pas à remplir le reste.",
+    "- Les opérations (intents, documentProposal) ne sont présentes que si un effet est réellement demandé. Un champ omis n'est pas un effet.",
     "- replyDraft = texte destiné au Pilote (français, Markdown utile). Vise la concision utile (souvent ≤8k) ; plafond technique 20000. GEL E05 (19/11/2026) : n'émets PAS visualComposition — toute la substance dans replyDraft (titres, listes, tableaux Markdown si utiles). Structure textuelle libre et proportionnée à la question — pas un transcript.",
     "- goal = compréhension du TOUR courant (demande immédiate / reformulation locale), sans invention.",
     "- projectIntention = intention MÉTIER DURABLE du projet. Distincte de goal et de proposedProjectName.",
@@ -1598,6 +1619,8 @@ async function runLiveWithToolsInner(
     campaignId: activeCampaign?.campaignId ?? null,
     campaignRequired: activeCampaign?.required === true,
     campaignSuspended: activeCampaign?.suspended === true,
+    boundedSpecialist: input.boundedSpecialist === true,
+    specialistMaxTurns: input.specialistMaxTurns,
   });
   const controller = new AbortController();
   const wallTimer = setTimeout(() => controller.abort(), policy.budgets.wallClockMs);
@@ -1766,9 +1789,7 @@ async function runLiveWithToolsInner(
       if (finalOutput && typeof finalOutput === "object" && !Array.isArray(finalOutput)) {
         delete (finalOutput as { editorialProduction?: unknown }).editorialProduction;
       }
-      const validated = validateNoraTurnQualification(finalOutput, {
-        preserveServerEditorialNotes: false,
-      });
+      const validated = acceptConversationalOutput(finalOutput);
       if (validated.ok && structuredCapture && structuredCapture.editorialProduction.length > 0) {
         validated.value.editorialProduction = structuredCapture.editorialProduction;
       }
@@ -1777,6 +1798,9 @@ async function runLiveWithToolsInner(
           validated.value,
           structuredCapture?.documentProposalDetachReason,
         );
+        if (validated.droppedEffects) {
+          streamingNotes = `${streamingNotes}|QUALIFICATION_PARTIAL`;
+        }
         if (structuredCapture?.documentProposalDetachReason) {
           emitObs({
             event_name: "d3.nora.document_proposal_isolated",
@@ -2258,6 +2282,8 @@ async function runAttachmentQualification(
     campaignId: getActiveCampaignEnvelope()?.campaignId ?? null,
     campaignRequired: getActiveCampaignEnvelope()?.required === true,
     campaignSuspended: getActiveCampaignEnvelope()?.suspended === true,
+    boundedSpecialist: true,
+    specialistMaxTurns: 2,
   });
   const started = Date.now();
   const controller = new AbortController();
@@ -2823,13 +2849,14 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
             : null);
         const chain = input.continuityChain ?? null;
         bindProviderContinuityContext({ studio, chain });
-        bindCognitiveResourceGuard(
-          input.workResources ?? {
+        bindCognitiveResourceGuard({
+          ...(input.workResources ?? {
             inputTokens: 0,
             outputTokens: 0,
             segmentCalls: 0,
-          },
-        );
+          }),
+          finalizationOnly: input.finalizationOnly === true,
+        });
         if (studio) {
           const plan = planProviderContinuity({
             mode: resolveProviderContinuityMode(),

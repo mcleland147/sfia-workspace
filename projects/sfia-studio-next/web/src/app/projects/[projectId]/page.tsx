@@ -2089,6 +2089,7 @@ export default function ProjectPage() {
     effect: PilotageEffectView | undefined;
     pending: ThreadPendingTurn;
     noraMode?: string;
+    activityNotice?: string | null;
   }): boolean {
     const status = input.status.trim().toUpperCase();
     setStatus(`Nora ${String(input.noraMode ?? "durable")} · ${status}`);
@@ -2108,7 +2109,9 @@ export default function ProjectPage() {
     // Cognitive terminal without D7 — exit loop; never claim success; keep draft.
     if (status === "UNKNOWN" || status === "INTERRUPTED" || status === "FAILED") {
       setStatus(
-        "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
+        typeof input.activityNotice === "string" && input.activityNotice.trim()
+          ? input.activityNotice
+          : "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
       );
       setNoraActivity("error");
       setChoiceFrozen(false);
@@ -3658,7 +3661,9 @@ export default function ProjectPage() {
           setNoraActivity("error");
           if (shouldClearDraft) {
             setStatus(
-              "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
+              typeof j.activityNotice === "string" && j.activityNotice.trim()
+                ? j.activityNotice
+                : "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
             );
           }
         }
