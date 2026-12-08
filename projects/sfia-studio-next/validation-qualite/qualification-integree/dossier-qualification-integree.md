@@ -1,6 +1,12 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+## ÉTAT COURANT — 08/12/2026 — qualification technique C reçue, recette E4-B à réaliser avant reprise N06
+
+N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN / N06 NOT AUTHORIZED ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Morris reçoit avec réserves la construction E1–E3 et E4-A du macro-lot de délégation cognitive parallèle, candidat 8d0b6357, code fonctionnel gelé e6c42ab7, et autorise la recette naturelle E4-B en DEV (NOT RUN). Voir [suivi consolidé](../../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md), [cahier E4-B](../../construction/chantiers-actifs/delegation-cognitive-parallele/cahier-recette-e4b.md) et [rapport N05](rapport-qualification-n05-20261206.md). Ce détour ne modifie aucun oracle N01–N08 : N06/E2E05 reste la prochaine capacité prioritaire après réception E4-B et décision Morris sur les préalables. Préserver Procura et RECETTE ; intégration/livraison, mandat exact, droits, dépôt fictif dédié, ref/base/branche, workspace et GO REAL de N06 distincts. Aucune réalisation externe dans E4-B. N07/N08 suivent ; axe E après N06, D06 différé. Les réserves préexistantes restent visibles et sont qualifiées selon impact réel, sans nouvelle campagne de hardening préventive. Les checkpoints qui suivent sont historiques.
+
+## Checkpoint historique — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
 
 **N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
