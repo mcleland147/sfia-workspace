@@ -18,6 +18,7 @@ import {
   __forceCognitiveResourceCasMisses,
   mergeCheckpointResources,
   settleHoldResources,
+  durableEmissionAuthorityAllowsContact,
 } from "@/domains/conversation/cognitive-work";
 import { createHash } from "node:crypto";
 import {
@@ -856,6 +857,39 @@ describe("restitution resource accounting", () => {
       (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId)))[0]!.resourcesJson,
     ) as { inputTokens: number };
     expect(afterReplay.inputTokens).toBe(1380);
+    expect(
+      await durableEmissionAuthorityAllowsContact({
+        pilotId,
+        workId,
+        ownerToken: "owner-a",
+      }),
+    ).toBe(true);
+    await db
+      .update(cognitiveWorks)
+      .set({ ownerToken: "owner-b" })
+      .where(eq(cognitiveWorks.id, workId));
+    expect(
+      await durableEmissionAuthorityAllowsContact({
+        pilotId,
+        workId,
+        ownerToken: "owner-a",
+      }),
+    ).toBe(false);
+    await db
+      .update(cognitiveWorks)
+      .set({
+        ownerToken: "owner-a",
+        status: "RUNNING",
+        leaseUntil: new Date(Date.now() - 60_000),
+      })
+      .where(eq(cognitiveWorks.id, workId));
+    expect(
+      await durableEmissionAuthorityAllowsContact({
+        pilotId,
+        workId,
+        ownerToken: "owner-a",
+      }),
+    ).toBe(false);
     __resetProviderEmissionFrontierForTests();
   });
 });
