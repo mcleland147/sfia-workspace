@@ -11,6 +11,7 @@ import {
 import {
   accumulateResources,
   checkpointCognitiveWork,
+  durableUnsettledTokens,
   evaluateGlobalResourceEnvelope,
   getCognitiveWork,
   heartbeatCognitiveWork,
@@ -198,6 +199,7 @@ export async function runCognitiveConductor(
   let qualificationSourceRevision: number | null = null;
   let revision = work.revision;
   let resources: CognitiveResources = { ...work.resources };
+  let uncheckpointedRemainder = { inputTokens: 0, outputTokens: 0 };
   let production: CognitiveProductionState = { ...work.production };
   let investigation = evaluateContractReadiness(
     neutralizeSyntheticTechnicalQuestions(work.state),
@@ -400,12 +402,33 @@ export async function runCognitiveConductor(
     });
     segmentsRun += 1;
 
-    resources = accumulateResources(resources, {
-      ...segment.resourcesDelta,
+    const tokenRemainder = {
+      inputTokens: Math.max(0, segment.resourcesDelta?.inputTokens ?? 0),
+      outputTokens: Math.max(0, segment.resourcesDelta?.outputTokens ?? 0),
+    };
+    uncheckpointedRemainder = tokenRemainder;
+    const persistedNow = await getCognitiveWork({
+      pilotId: input.pilotId,
+      workId: work.id,
+    });
+    const { inputTokens: remainderInput, outputTokens: remainderOutput, ...metadataDelta } =
+      segment.resourcesDelta ?? {};
+    void remainderInput;
+    void remainderOutput;
+    resources = accumulateResources(persistedNow.resources, {
+      ...metadataDelta,
       segmentCalls: 1,
       durationMs: Date.now() - started,
     });
-    const afterSegment = evaluateGlobalResourceEnvelope(resources, process.env, {
+    const envelopeView = {
+      ...resources,
+      inputTokens:
+        (persistedNow.resources.inputTokens ?? 0) +
+        tokenRemainder.inputTokens +
+        durableUnsettledTokens(persistedNow.resources),
+      outputTokens: (persistedNow.resources.outputTokens ?? 0) + tokenRemainder.outputTokens,
+    };
+    const afterSegment = evaluateGlobalResourceEnvelope(envelopeView, process.env, {
       reserveForRestitution: 12_000,
       projectedNextSegmentTokens: 0,
     });
@@ -468,6 +491,7 @@ export async function runCognitiveConductor(
           : "SEGMENT_COMPLETE",
       state: investigation,
       resources,
+      tokenRemainder,
       production,
       status: resourceSuspend ? "SUSPENDED" : "RUNNING",
       interruptCause: resourceSuspend ? suspendReason : null,
@@ -478,6 +502,7 @@ export async function runCognitiveConductor(
     });
     revision = work.revision;
     resources = work.resources;
+    uncheckpointedRemainder = { inputTokens: 0, outputTokens: 0 };
 
     // RB-15/22 — segment progress as métier activity (not raw SDK dump).
     if (input.conversationId && input.turnCommandId) {
@@ -653,6 +678,7 @@ export async function runCognitiveConductor(
       cause: "TECHNICAL_FAILURE_RESOURCES",
       state: work.state,
       resources,
+      tokenRemainder: uncheckpointedRemainder,
       production: work.production,
       status: "RUNNING",
       interruptCause: restored.interruptCause,

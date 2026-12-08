@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — séparation des incorporations
+
+Base `0b6dd1b959499376a0a6a9019e35e49b6fc74ced`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-cognitive-resource-ownership`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
+
+Un appel lancé avec un contexte durable est incorporé par la frontière seule. Le conducteur n'ajoute plus l'agrégat SDK de cet appel. Le checkpoint ajoute seulement un reliquat explicite, nul par défaut : probe non consommé, ou usage d'une réponse qui n'a pas eu ce contexte. Une copie du compteur persisté n'est pas un delta. Un règlement durable refusé laisse le hold engagé et ne copie pas l'agrégat.
+
 ## ÉTAT COURANT — 08/12/2026 — simplification de l'incorporation
 
 Base `b2d756500bc77f55b42f2fade3fe5536e9834a2e`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-simplification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.

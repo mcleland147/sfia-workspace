@@ -359,6 +359,11 @@ export async function checkpointCognitiveWork(input: {
   cause: string;
   state: InvestigationState;
   resources?: CognitiveResources;
+  /**
+   * Tokens that no durable frontier settlement owns.
+   * Default zero. A copy of the persisted counters is not a delta.
+   */
+  tokenRemainder?: { inputTokens?: number | null; outputTokens?: number | null } | null;
   production?: CognitiveProductionState;
   status?: CognitiveWorkStatus;
   interruptCause?: string | null;
@@ -447,7 +452,11 @@ export async function checkpointCognitiveWork(input: {
       current.resourcesJson,
       emptyResources(),
     );
-    const resources = mergeCheckpointResources(storedResources, input.resources);
+    const resources = mergeCheckpointResources(
+      storedResources,
+      input.resources,
+      input.tokenRemainder,
+    );
     const production =
       input.production ??
       parseJson<CognitiveProductionState>(current.productionJson, emptyProduction());
@@ -1180,34 +1189,42 @@ function holdEngagedTokens(hold: DurableEmissionHold): number {
 }
 
 /**
- * Persisted counters are the consumptions already incorporated.
- * The proposed total is the conductor cumulative for this segment, including
- * provider usage. Only the surplus over the persisted total is new.
- * Historical holds are not subtracted and are not added again.
+ * Persisted counters already include frontier settlements.
+ * Only an explicit remainder is added. Historical holds are not subtracted.
+ * Proposed token totals are not a second cumulative to merge.
  */
 export function mergeCheckpointResources(
   stored: CognitiveResources,
   proposed?: CognitiveResources,
+  remainder?: { inputTokens?: number | null; outputTokens?: number | null } | null,
 ): CognitiveResources {
-  if (!proposed) return stored;
+  if (!proposed && !remainder) return stored;
   const byId = new Map<string, DurableEmissionHold>();
-  for (const hold of proposed.emissionHolds ?? []) byId.set(hold.emissionId, hold);
+  for (const hold of proposed?.emissionHolds ?? []) byId.set(hold.emissionId, hold);
   for (const hold of stored.emissionHolds ?? []) byId.set(hold.emissionId, hold);
+  const inputTokens =
+    remainder != null
+      ? (stored.inputTokens ?? 0) + Math.max(0, remainder.inputTokens ?? 0)
+      : Math.max(stored.inputTokens ?? 0, proposed?.inputTokens ?? stored.inputTokens ?? 0);
+  const outputTokens =
+    remainder != null
+      ? (stored.outputTokens ?? 0) + Math.max(0, remainder.outputTokens ?? 0)
+      : Math.max(stored.outputTokens ?? 0, proposed?.outputTokens ?? stored.outputTokens ?? 0);
   return {
-    ...proposed,
-    inputTokens: Math.max(stored.inputTokens ?? 0, proposed.inputTokens ?? 0),
-    outputTokens: Math.max(stored.outputTokens ?? 0, proposed.outputTokens ?? 0),
-    cacheTokens: Math.max(stored.cacheTokens ?? 0, proposed.cacheTokens ?? 0),
-    reasoningTokens: Math.max(stored.reasoningTokens ?? 0, proposed.reasoningTokens ?? 0),
-    segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed.segmentCalls ?? 0),
+    ...(proposed ?? stored),
+    inputTokens,
+    outputTokens,
+    cacheTokens: Math.max(stored.cacheTokens ?? 0, proposed?.cacheTokens ?? 0),
+    reasoningTokens: Math.max(stored.reasoningTokens ?? 0, proposed?.reasoningTokens ?? 0),
+    segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed?.segmentCalls ?? 0),
     usageReconciliation: mergeUsageReconciliation(
       stored.usageReconciliation,
-      proposed.usageReconciliation,
+      proposed?.usageReconciliation,
     ),
     accountedRestitutionGenerations: [
       ...new Set([
         ...(stored.accountedRestitutionGenerations ?? []),
-        ...(proposed.accountedRestitutionGenerations ?? []),
+        ...(proposed?.accountedRestitutionGenerations ?? []),
       ]),
     ],
     emissionHolds: [...byId.values()],

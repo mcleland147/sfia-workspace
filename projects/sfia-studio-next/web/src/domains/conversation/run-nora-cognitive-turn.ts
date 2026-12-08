@@ -186,6 +186,36 @@ export function carryUnconsumedProbeResources(input: {
 }
 
 /**
+ * Tokens the conductor may still add.
+ * A reply launched with durableEmission is incorporated by the frontier, not here.
+ * A probe that never had that context stays in the remainder, once.
+ */
+export function segmentTokenRemainder(input: {
+  replyUsesDurableIncorporation: boolean;
+  replyInputTokens: number | null;
+  replyOutputTokens: number | null;
+  probeAddedInputTokens: number;
+  probeAddedOutputTokens: number;
+}): { inputTokens: number | null; outputTokens: number | null } {
+  const probeIn = Math.max(0, input.probeAddedInputTokens);
+  const probeOut = Math.max(0, input.probeAddedOutputTokens);
+  if (input.replyUsesDurableIncorporation) {
+    return {
+      inputTokens: probeIn > 0 ? probeIn : null,
+      outputTokens: probeOut > 0 ? probeOut : null,
+    };
+  }
+  const replyIn = input.replyInputTokens ?? 0;
+  const replyOut = input.replyOutputTokens ?? 0;
+  return {
+    inputTokens:
+      input.replyInputTokens == null && probeIn === 0 ? null : replyIn + probeIn,
+    outputTokens:
+      input.replyOutputTokens == null && probeOut === 0 ? null : replyOut + probeOut,
+  };
+}
+
+/**
  * C18 — merge determining questions from structured qualification only.
  * Never invent ANSWERED from user prose or absence of clarifications[].
  * C24 — when a structured D8 dossier is already attached in userText, do not
@@ -1846,6 +1876,7 @@ export async function runNoraCognitiveTurn(
           },
         };
       }
+      let replyUsesDurableIncorporation = false;
       let probeCarry = carryUnconsumedProbeResources({
         workInputTokens: work.resources.inputTokens ?? 0,
         workOutputTokens: work.resources.outputTokens ?? 0,
@@ -1940,13 +1971,17 @@ export async function runNoraCognitiveTurn(
               usageReconciliationFlags(work.resources).partialUnreconciled,
             emissionHolds: work.resources.emissionHolds,
           },
-          durableEmission: work.ownerToken
-            ? {
-                pilotId: input.pilotId,
-                workId: work.id,
-                ownerToken: work.ownerToken,
-              }
-            : null,
+          durableEmission: (() => {
+            const context = work.ownerToken
+              ? {
+                  pilotId: input.pilotId,
+                  workId: work.id,
+                  ownerToken: work.ownerToken,
+                }
+              : null;
+            replyUsesDurableIncorporation = context != null;
+            return context;
+          })(),
           continuityStudio: buildStudioContinuityFromWork(
             work,
             {
@@ -2061,6 +2096,13 @@ export async function runNoraCognitiveTurn(
       // segment inside the conductor.
       const continueWork = false;
       const usage = usageFromReply(reply);
+      const remainder = segmentTokenRemainder({
+        replyUsesDurableIncorporation,
+        replyInputTokens: usage.inputTokens,
+        replyOutputTokens: usage.outputTokens,
+        probeAddedInputTokens: probeCarry.addedInputTokens,
+        probeAddedOutputTokens: probeCarry.addedOutputTokens,
+      });
       const production = documentProductionFromReply(
         work,
         reply,
@@ -2077,14 +2119,8 @@ export async function runNoraCognitiveTurn(
         technicalFailure,
         technicalBoundary,
         resourcesDelta: {
-          inputTokens:
-            usage.inputTokens == null && probeCarry.addedInputTokens === 0
-              ? null
-              : (usage.inputTokens ?? 0) + probeCarry.addedInputTokens,
-          outputTokens:
-            usage.outputTokens == null && probeCarry.addedOutputTokens === 0
-              ? null
-              : (usage.outputTokens ?? 0) + probeCarry.addedOutputTokens,
+          inputTokens: remainder.inputTokens,
+          outputTokens: remainder.outputTokens,
           reasoningTokens: usage.reasoningTokens,
           // cachedInputTokens in limits only — do not double-count in token budget
           cacheTokens: usage.cachedInputTokens,
@@ -2099,11 +2135,13 @@ export async function runNoraCognitiveTurn(
             : undefined,
           usageReconciliation: probeCarry.unknownUnreconciled
             ? "UNRECONCILED"
-            : nextUsageReconciliation(
-                undefined,
-                usage.inputTokens,
-                usage.outputTokens,
-              ),
+            : replyUsesDurableIncorporation
+              ? undefined
+              : nextUsageReconciliation(
+                  undefined,
+                  usage.inputTokens,
+                  usage.outputTokens,
+                ),
           limits: [
             ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
               ? ["COGNITIVE_USAGE_UNRECONCILED"]

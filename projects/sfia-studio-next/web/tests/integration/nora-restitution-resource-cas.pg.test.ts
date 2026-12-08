@@ -38,6 +38,13 @@ import {
 } from "@/domains/conversation/d4-read-tools";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
 import { runCognitiveConductor } from "@/domains/conversation/cognitive-conductor";
+import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
+import {
+  carryUnconsumedProbeResources,
+  runNoraCognitiveTurn,
+  segmentTokenRemainder,
+} from "@/domains/conversation/run-nora-cognitive-turn";
+import type { NoraGenerateResult } from "@/domains/conversation/nora-adapter";
 import { newId } from "@/lib/ids";
 
 async function seedWork() {
@@ -656,11 +663,17 @@ describe("restitution resource accounting", () => {
     );
     expect(resumed.inputTokens).toBe(1500);
     expect(resumed.outputTokens).toBe(400);
-    const distinct = mergeCheckpointResources(stored, {
-      segmentCalls: 1,
-      inputTokens: 1500,
-      outputTokens: 0,
-    });
+    const copiedCumulative = mergeCheckpointResources(
+      stored,
+      { segmentCalls: 1, inputTokens: 1500, outputTokens: 0 },
+      { inputTokens: 0, outputTokens: 0 },
+    );
+    expect(copiedCumulative.inputTokens).toBe(1200);
+    const distinct = mergeCheckpointResources(
+      stored,
+      { segmentCalls: 1 },
+      { inputTokens: 300, outputTokens: 0 },
+    );
     expect(distinct.inputTokens).toBe(1500);
     const same = mergeCheckpointResources(stored, {
       segmentCalls: 1,
@@ -852,7 +865,8 @@ describe("restitution resource accounting", () => {
       expectedRevision: beforeCheckpoint.revision,
       cause: "SEGMENT_COMPLETE",
       state: createEmptyInvestigation("director"),
-      resources: { segmentCalls: 1, inputTokens: 1380, outputTokens: 240 },
+      resources: { segmentCalls: 1, inputTokens: 1000, outputTokens: 200 },
+      tokenRemainder: { inputTokens: 300, outputTokens: 0 },
     });
     expect(saved.resources.inputTokens).toBe(1380);
     expect(saved.resources.outputTokens).toBe(240);
@@ -1004,7 +1018,7 @@ describe("restitution resource accounting", () => {
           replyText: "mesure nouvelle",
           investigation: createEmptyInvestigation("nouvelle"),
           continueWork: false,
-          resourcesDelta: { inputTokens: 200, outputTokens: 40 },
+          resourcesDelta: {},
         };
       },
     });
@@ -1140,5 +1154,415 @@ describe("restitution resource accounting", () => {
     expect(resources.usageReconciliation).toBe("UNRECONCILED");
     expect(row.interruptCause === "COGNITIVE_USAGE_UNRECONCILED" || resources.usageReconciliation === "UNRECONCILED").toBe(true);
     expect(row.ownerToken == null || row.ownerToken !== "").toBe(true);
+  });
+});
+
+function scriptedReply(partial: {
+  content: string;
+  inputTokens: number;
+  outputTokens: number;
+  relation?: "CONTINUE" | "INDEPENDENT";
+  proposedId?: string;
+  contacted?: boolean;
+}): NoraGenerateResult {
+  const policy = buildCognitivePolicy("mesure");
+  return {
+    content: partial.content,
+    status: "COMPLETE",
+    generationId: `gen_${partial.content}`,
+    mode: partial.contacted ? "openai-agents-sdk-live" : "deterministic-fixture",
+    policy,
+    modelRequested: policy.modelRequested,
+    modelApplied: policy.modelRequested,
+    effortRequested: policy.effortRequested,
+    effortApplied: policy.effortRequested,
+    attempts: [],
+    toolCallsObserved: 0,
+    d4CharsReturned: 0,
+    usage: { inputTokens: partial.inputTokens, outputTokens: partial.outputTokens },
+    qualification: partial.relation
+      ? ({
+          schemaVersion: "ml4c-sem-qual-v1",
+          status: "QUALIFIED",
+          goal: partial.content,
+          projectIntention: "",
+          desiredOutcome: "",
+          initialScope: "",
+          proposedProjectName: "",
+          cognitiveWorkRelation: partial.relation,
+          proposedCognitiveWorkId: partial.proposedId ?? null,
+          intents: [],
+        } as NoraGenerateResult["qualification"])
+      : null,
+  } as NoraGenerateResult;
+}
+
+async function settleNominalEmission(input: {
+  durable: { pilotId: string; workId: string; ownerToken: string };
+  inputTokens: number;
+  outputTokens: number;
+  failSettle?: boolean;
+  omitHttpUsage?: boolean;
+}) {
+  const key = "sk-test-ownership-separation-ffff";
+  process.env.STUDIO_LANE = "DEV";
+  process.env.OPENAI_API_KEY = key;
+  process.env.SFIA_OPENAI_EXPECTED_KEY_FP = createHash("sha256").update(key, "utf8").digest("hex").slice(0, 16);
+  return runWithProviderEmissionStoreAsync(async () => {
+    bindCognitiveResourceGuard({ inputTokens: 0, outputTokens: 0, segmentCalls: 0 });
+    bindDurableEmissionContext(input.durable);
+    const transport: typeof fetch = async () => {
+      if (input.failSettle) __forceCognitiveResourceCasMisses(3);
+      return new Response(
+        JSON.stringify({
+          id: "resp_owned",
+          object: "response",
+          status: "completed",
+          model: "gpt-6-luna",
+          output: [],
+          usage: input.omitHttpUsage
+            ? undefined
+            : { input_tokens: input.inputTokens, output_tokens: input.outputTokens },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+    const guarded = createFrontierAwareFetch(transport);
+    const response = await guarded("https://api.openai.com/v1/responses", {
+      method: "POST",
+      body: JSON.stringify({
+        model: "gpt-6-luna",
+        reasoning: { effort: "medium" },
+        sfia_native_input_tokens: input.inputTokens,
+        max_output_tokens: input.outputTokens,
+      }),
+    });
+    return {
+      status: response.status,
+      view: observeEmissions(),
+      partial: currentCognitiveResourceGuard()?.partialUnreconciled === true,
+    };
+  });
+}
+
+async function resourcesOf(workId: string) {
+  const row = (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId)))[0]!;
+  return {
+    row,
+    resources: JSON.parse(row.resourcesJson) as {
+      inputTokens: number;
+      outputTokens: number;
+      emissionHolds?: Array<{ phase: string; incorporated?: boolean }>;
+    },
+  };
+}
+
+describe("cognitive usage has one incorporator", () => {
+  it("keeps a durable measurement out of the conductor remainder", async () => {
+    expect(
+      segmentTokenRemainder({
+        replyUsesDurableIncorporation: true,
+        replyInputTokens: 200,
+        replyOutputTokens: 40,
+        probeAddedInputTokens: 0,
+        probeAddedOutputTokens: 0,
+      }),
+    ).toEqual({ inputTokens: null, outputTokens: null });
+    expect(
+      segmentTokenRemainder({
+        replyUsesDurableIncorporation: true,
+        replyInputTokens: 200,
+        replyOutputTokens: 40,
+        probeAddedInputTokens: 300,
+        probeAddedOutputTokens: 20,
+      }),
+    ).toEqual({ inputTokens: 300, outputTokens: 20 });
+
+    const seeded = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({
+        status: "SUSPENDED",
+        ownerToken: null,
+        leaseUntil: null,
+        resourcesJson: JSON.stringify({ segmentCalls: 1, inputTokens: 1000, outputTokens: 100 }),
+        productionJson: JSON.stringify({ kind: "NONE", status: "IDLE", parts: [] }),
+      })
+      .where(eq(cognitiveWorks.id, seeded.workId));
+    await runNoraCognitiveTurn({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      workId: seeded.workId,
+      userText: "mesure durable",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async (call) => {
+        expect(call.durableEmission?.ownerToken).toBeTruthy();
+        const settled = await settleNominalEmission({
+          durable: call.durableEmission!,
+          inputTokens: 200,
+          outputTokens: 40,
+        });
+        expect(settled.status).toBe(200);
+        expect(
+          settled.view.attempts.some(
+            (attempt) => attempt.state === "COMMITTED" && attempt.measuredInputTokens === 200,
+          ),
+        ).toBe(true);
+        return scriptedReply({ content: "durable-200", inputTokens: 900, outputTokens: 400 });
+      },
+    });
+    const after = await resourcesOf(seeded.workId);
+    expect(after.resources.inputTokens).toBe(1200);
+    expect(after.resources.outputTokens).toBe(140);
+    __resetProviderEmissionFrontierForTests();
+  });
+
+  it("adds an unconsumed probe once beside a durable emission", async () => {
+    const seeded = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({
+        status: "SUSPENDED",
+        ownerToken: null,
+        leaseUntil: null,
+        resourcesJson: JSON.stringify({ segmentCalls: 1, inputTokens: 1000, outputTokens: 100 }),
+        productionJson: JSON.stringify({ kind: "NONE", status: "IDLE", parts: [] }),
+      })
+      .where(eq(cognitiveWorks.id, seeded.workId));
+    let calls = 0;
+    await runNoraCognitiveTurn({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      userText: "probe puis segment",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async (call) => {
+        calls += 1;
+        if (!call.durableEmission) {
+          return scriptedReply({
+            content: "probe-300",
+            inputTokens: 300,
+            outputTokens: 20,
+            relation: "CONTINUE",
+            proposedId: seeded.workId,
+            contacted: true,
+          });
+        }
+        await settleNominalEmission({
+          durable: call.durableEmission,
+          inputTokens: 200,
+          outputTokens: 30,
+        });
+        return scriptedReply({ content: "segment-200", inputTokens: 200, outputTokens: 30 });
+      },
+    });
+    const unknownProbe = carryUnconsumedProbeResources({
+      workInputTokens: 1000,
+      workOutputTokens: 100,
+      workSegmentCalls: 1,
+      probeContacted: true,
+      probeConsumed: false,
+      probeInputTokens: null,
+      probeOutputTokens: null,
+    });
+    expect(unknownProbe.unknownUnreconciled).toBe(true);
+    expect(unknownProbe.addedInputTokens).toBe(0);
+    const partialProbe = carryUnconsumedProbeResources({
+      workInputTokens: 1000,
+      workOutputTokens: 100,
+      workSegmentCalls: 1,
+      probeContacted: true,
+      probeConsumed: false,
+      probeInputTokens: 300,
+      probeOutputTokens: null,
+    });
+    expect(partialProbe.partialUnreconciled).toBe(true);
+    expect(partialProbe.addedInputTokens).toBe(300);
+    expect(calls).toBe(2);
+    const after = await resourcesOf(seeded.workId);
+    expect(after.resources.inputTokens).toBe(1500);
+    expect(after.resources.outputTokens).toBe(150);
+    await runNoraCognitiveTurn({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      workId: seeded.workId,
+      userText: "sans nouvelle emission",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async () => scriptedReply({ content: "relecture", inputTokens: 300, outputTokens: 20 }),
+    });
+    const reread = await resourcesOf(seeded.workId);
+    expect(reread.resources.inputTokens).toBe(1500);
+    expect(reread.resources.outputTokens).toBe(150);
+    __resetProviderEmissionFrontierForTests();
+  });
+
+  it("incorporates a consumed probe once when it is the only reply", async () => {
+    const seeded = await seedWork();
+    await db.delete(cognitiveWorks).where(eq(cognitiveWorks.id, seeded.workId));
+    await runNoraCognitiveTurn({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      userText: "probe consomme",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async (call) => {
+        expect(call.durableEmission ?? null).toBeNull();
+        return scriptedReply({
+          content: "seul",
+          inputTokens: 120,
+          outputTokens: 30,
+          relation: "INDEPENDENT",
+          contacted: true,
+        });
+      },
+    });
+    const rows = await db
+      .select()
+      .from(cognitiveWorks)
+      .where(eq(cognitiveWorks.preparationId, seeded.preparationId));
+    const resources = JSON.parse(rows[0]!.resourcesJson) as { inputTokens: number; outputTokens: number };
+    expect(resources.inputTokens).toBe(120);
+    expect(resources.outputTokens).toBe(30);
+  });
+
+  it("resumes at 1500, adds one durable emission, and does not copy a later aggregate", async () => {
+    const seeded = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({
+        status: "SUSPENDED",
+        ownerToken: null,
+        leaseUntil: null,
+        resourcesJson: JSON.stringify({
+          segmentCalls: 1,
+          inputTokens: 1500,
+          outputTokens: 400,
+          emissionHolds: [
+            {
+              emissionId: "em_hist",
+              branchId: "root",
+              phase: "SETTLED",
+              reservedInput: 200,
+              reservedOutput: 50,
+              measuredInput: 200,
+              measuredOutput: 50,
+              incorporated: true,
+            },
+          ],
+        }),
+        productionJson: JSON.stringify({ kind: "NONE", status: "IDLE", parts: [] }),
+      })
+      .where(eq(cognitiveWorks.id, seeded.workId));
+    await runNoraCognitiveTurn({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      workId: seeded.workId,
+      userText: "nouvelle emission",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async (call) => {
+        await settleNominalEmission({
+          durable: call.durableEmission!,
+          inputTokens: 200,
+          outputTokens: 40,
+        });
+        return scriptedReply({ content: "plus-200", inputTokens: 200, outputTokens: 40 });
+      },
+    });
+    const added = await resourcesOf(seeded.workId);
+    expect(added.resources.inputTokens).toBe(1700);
+    expect(added.resources.outputTokens).toBe(440);
+    await runNoraCognitiveTurn({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      workId: seeded.workId,
+      userText: "agregat sans contact",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async () => scriptedReply({ content: "fantome", inputTokens: 200, outputTokens: 40 }),
+    });
+    const stayed = await resourcesOf(seeded.workId);
+    expect(stayed.resources.inputTokens).toBe(1700);
+    expect(stayed.resources.outputTokens).toBe(440);
+    __resetProviderEmissionFrontierForTests();
+  });
+
+  it("does not copy the SDK aggregate when durable settlement fails", async () => {
+    const seeded = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({
+        status: "SUSPENDED",
+        ownerToken: null,
+        leaseUntil: null,
+        resourcesJson: JSON.stringify({ segmentCalls: 1, inputTokens: 1000, outputTokens: 200 }),
+        productionJson: JSON.stringify({ kind: "NONE", status: "IDLE", parts: [] }),
+      })
+      .where(eq(cognitiveWorks.id, seeded.workId));
+    let observedCommitted = false;
+    await runNoraCognitiveTurn({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      workId: seeded.workId,
+      userText: "reglement refuse",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async (call) => {
+        const settled = await settleNominalEmission({
+          durable: call.durableEmission!,
+          inputTokens: 80,
+          outputTokens: 40,
+          failSettle: true,
+        });
+        observedCommitted = settled.view.attempts.some(
+          (attempt) => attempt.state === "COMMITTED" && attempt.measuredInputTokens === 80,
+        );
+        expect(settled.partial).toBe(true);
+        return scriptedReply({ content: "connu-non-incorpore", inputTokens: 80, outputTokens: 40 });
+      },
+    });
+    __forceCognitiveResourceCasMisses(0);
+    expect(observedCommitted).toBe(true);
+    const failed = await resourcesOf(seeded.workId);
+    expect(failed.resources.inputTokens).toBe(1000);
+    expect(failed.resources.outputTokens).toBe(200);
+    expect(failed.resources.emissionHolds?.some((hold) => hold.phase === "RESERVED")).toBe(true);
+    expect(failed.resources.emissionHolds?.some((hold) => hold.phase === "SETTLED")).toBe(false);
+
+    const missing = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({
+        status: "SUSPENDED",
+        ownerToken: null,
+        leaseUntil: null,
+        resourcesJson: JSON.stringify({ segmentCalls: 1, inputTokens: 1000, outputTokens: 200 }),
+        productionJson: JSON.stringify({ kind: "NONE", status: "IDLE", parts: [] }),
+      })
+      .where(eq(cognitiveWorks.id, missing.workId));
+    await runNoraCognitiveTurn({
+      pilotId: missing.pilotId,
+      preparationId: missing.preparationId,
+      workId: missing.workId,
+      userText: "mesure http absente",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async (call) => {
+        await settleNominalEmission({
+          durable: call.durableEmission!,
+          inputTokens: 80,
+          outputTokens: 40,
+          omitHttpUsage: true,
+        });
+        return scriptedReply({ content: "agregat-seul", inputTokens: 80, outputTokens: 40 });
+      },
+    });
+    const held = await resourcesOf(missing.workId);
+    expect(held.resources.inputTokens).toBe(1000);
+    expect(held.resources.outputTokens).toBe(200);
+    expect(held.resources.emissionHolds?.some((hold) => hold.phase === "SETTLED" && hold.incorporated)).toBe(false);
+    __resetProviderEmissionFrontierForTests();
   });
 });
