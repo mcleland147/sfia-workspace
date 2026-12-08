@@ -215,4 +215,20 @@ describe("specialist mission register", () => {
       result: "garde",
     });
   });
+
+  it("refuses a finished result after the parent signal if Nora has not recovered it", async () => {
+    const turn = openMissionTurn("turn-late-parent");
+    const parent = new AbortController();
+    const launched = launchSpecialistMission({
+      turn,
+      parentSignal: parent.signal,
+      start: () => Promise.resolve("déjà fini"),
+    });
+    if (!launched.ok) throw new Error("launch");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    parent.abort();
+    const recovered = await recoverSpecialistMission(turn, launched.missionId);
+    expect(recovered).toMatchObject({ ok: true, state: "CANCELLED" });
+    expect(recovered).not.toMatchObject({ result: "déjà fini" });
+  });
 });

@@ -213,6 +213,47 @@ function fitPublicationBudget<T extends Record<string, unknown>>(
   return { payload };
 }
 
+/** Fit the published JSON, including charsCharged, then debit that exact size. */
+export function publishWithinSharedChars(
+  budget: { remainingChars: number },
+  payload: Record<string, unknown>,
+): Record<string, unknown> {
+  let body = { ...payload };
+  const fitted = () => {
+    let published: Record<string, unknown> = { ...body, charsCharged: 0 };
+    for (let step = 0; step < 4; step += 1) {
+      published = { ...published, charsCharged: JSON.stringify(published).length };
+    }
+    const size = JSON.stringify(published).length;
+    if (published.charsCharged !== size) published = { ...published, charsCharged: size };
+    return published;
+  };
+  while (true) {
+    const published = fitted();
+    const size = JSON.stringify(published).length;
+    if (size <= budget.remainingChars && published.charsCharged === size) {
+      budget.remainingChars -= size;
+      return published;
+    }
+    const excerpt = typeof body.contentExcerpt === "string" ? body.contentExcerpt : "";
+    if (excerpt.length === 0) {
+      return {
+        status: "DENIED",
+        reason: "D4_TOOL_BUDGET_EXHAUSTED",
+        coverage: "DENIED",
+        charsCharged: 0,
+      };
+    }
+    const overflow = Math.max(1, size - Math.max(0, budget.remainingChars));
+    body = {
+      ...body,
+      contentExcerpt: excerpt.slice(0, Math.max(0, excerpt.length - overflow)),
+      complete: false,
+      coverage: "PARTIAL",
+    };
+  }
+}
+
 function chargeBudget(scope: D4ToolScope, payload: unknown): number {
   const size = JSON.stringify(payload).length;
   scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - size);
@@ -919,7 +960,8 @@ export async function readProjectDocumentRevision(
     complete: returnedCoverage === "COMPLETE",
     contentExcerpt: excerpt,
   };
-  const charsCharged = chargeBudget(scope, returned);
+  const published = publishWithinSharedChars(scope.budget, returned);
+  const charsCharged = Number(published.charsCharged ?? 0);
 
   emitObs({
     event_name: "d4.tool.read_project_document_revision",
@@ -947,7 +989,7 @@ export async function readProjectDocumentRevision(
     notes: excerpt.length > 0 ? boundedDocumentReadNote(excerpt) : "EXTRAIT_NON_RESTITUE",
   });
 
-  return { ...returned, charsCharged };
+  return published;
 }
 
 /**

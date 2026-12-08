@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — usages après la fin des missions
+
+La consolidation des usages attend la fermeture du registre. Un bail refusé suspend le travail sans checkpoint de l'ancien propriétaire. Une page D4 publiée ne dépasse pas le budget partagé. Une production n'est pas admise tant que la mission lancée n'est pas récupérée, ou tant que l'abandon n'est pas terminé.
+
 # Note factuelle — 08/12/2026 — mission dans le parcours nominal
 
 La conversation ordinaire propose lancer_mission_lecture, recuperer_mission_lecture et abandonner_mission_lecture. Le spécialiste synchrone reste hors de ce parcours. Le signal du tour arrête la mission. La fermeture du tour attend la fin locale et rejette un résultat tardif. Une production de contrat n'est pas enregistrée tant qu'une mission lancée n'est pas récupérée ou abandonnée. Un bail non renouvelé suspend le travail avant le segment suivant.

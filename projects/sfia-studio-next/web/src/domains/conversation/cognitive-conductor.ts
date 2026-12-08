@@ -733,6 +733,21 @@ export async function runCognitiveConductor(
   });
   const terminalInterrupt = suspendReason ?? pilotInterrupt;
 
+  if (suspendReason === "COGNITIVE_LEASE_LOST") {
+    return {
+      work: { ...work, status: "SUSPENDED", resources, production, state: investigation },
+      ownerToken,
+      resumed: opened.resumed,
+      segmentsRun,
+      replyText,
+      qualification,
+      investigation,
+      suspended: true,
+      suspendReason,
+      production,
+    };
+  }
+
   // Persist terminal investigation while ownership still holds (READY reads this state).
   work = await checkpointCognitiveWork({
     pilotId: input.pilotId,

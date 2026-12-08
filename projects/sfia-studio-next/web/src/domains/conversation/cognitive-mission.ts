@@ -29,6 +29,7 @@ type Mission = {
   result?: string;
   error?: string;
   recovered: boolean;
+  settled: boolean;
   detach: () => void;
 };
 
@@ -92,32 +93,36 @@ export function launchSpecialistMission(input: {
     controller,
     promise: Promise.resolve(""),
     recovered: false,
+    settled: false,
     detach: () => undefined,
   };
   const stop = () => {
+    if (mission.recovered) return;
     mission.state = "CANCELLED";
+    mission.result = undefined;
     mission.error = mission.error ?? "LATE_RESULT_REJECTED";
     controller.abort();
   };
   parentSignal?.addEventListener("abort", stop);
   mission.detach = () => parentSignal?.removeEventListener("abort", stop);
   let released = false;
-  const release = () => {
+  const releaseSlot = () => {
     if (released) return;
     released = true;
-    mission.detach();
+    mission.settled = true;
     bucket.active = Math.max(0, bucket.active - 1);
   };
   let started: Promise<string>;
   try {
     started = Promise.resolve(input.start(controller.signal));
   } catch (error) {
-    release();
+    mission.detach();
+    releaseSlot();
     return { ok: false, reason: error instanceof Error ? error.message : "START_FAILED" };
   }
   mission.promise = started.then(
     (text) => {
-      release();
+      releaseSlot();
       if (bucket.closed || mission.state === "CANCELLED" || controller.signal.aborted) {
         mission.state = "CANCELLED";
         mission.result = undefined;
@@ -129,7 +134,7 @@ export function launchSpecialistMission(input: {
       return text;
     },
     (error: unknown) => {
-      release();
+      releaseSlot();
       if (mission.state !== "CANCELLED") {
         mission.state = controller.signal.aborted ? "CANCELLED" : "FAILED";
       }
@@ -224,6 +229,7 @@ export async function recoverSpecialistMission(
     };
   }
   mission.recovered = true;
+  mission.detach();
   return { ok: true, state: "COMPLETED", result: mission.result };
 }
 
@@ -277,10 +283,24 @@ export async function closeTurnMissions(turn: MissionTurn): Promise<void> {
 }
 
 /** A running mission, or a finished one Nora has not recovered, is not yet a consolidated finding. */
+export function unconsolidatedProductionRefusal(turn: MissionTurn): string | null {
+  if (!missionBlocksProduction(turn)) return null;
+  return JSON.stringify({
+    status: "NOT_READY",
+    reason: "MISSION_NOT_CONSOLIDATED",
+    versionWritten: false,
+  });
+}
+
 export function missionBlocksProduction(turn: MissionTurn): boolean {
-  return listTurnMissions(turn).some(
-    (mission) => mission.state === "RUNNING" || (mission.state === "COMPLETED" && !mission.recovered),
-  );
+  const bucket = lookup(turn);
+  if (!bucket) return false;
+  for (const mission of bucket.missions.values()) {
+    if (mission.recovered) continue;
+    if (!mission.settled) return true;
+    if (mission.state === "COMPLETED") return true;
+  }
+  return false;
 }
 
 export function listTurnMissions(

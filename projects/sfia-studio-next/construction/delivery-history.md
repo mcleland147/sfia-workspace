@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — finalisation de l'intégration parallèle
+
+Base `dff7d2675b5cac13bbf3c5e51207d3ed4931cd97`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integration-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E4 non autorisé.
+
+Les usages sont lus après la fermeture des missions. Un résultat terminé mais non récupéré devient inutilisable si le signal du tour est invalidé. Une mission abandonnée bloque une production tant que sa promesse n'est pas terminée. Le bail non renouvelé n'écrit pas le checkpoint terminal. Le budget D4 débite le JSON publié, pas un texte plus grand que le disponible.
+
 ## ÉTAT COURANT — 08/12/2026 — délégation intégrée au parcours Nora
 
 Base `5b9587617f1056394aa8c792a487d3d0a769bc81`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognitive-integration`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E4 non autorisé.

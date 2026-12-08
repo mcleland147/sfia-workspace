@@ -1398,9 +1398,8 @@ async function runLiveWithToolsInner(
       !input.toolScope.operationId?.startsWith("d8-nora");
     const { buildReadOnlySpecialistTool } = await import("./cognitive-delegation");
     if (ordinaryDelegation) {
-      const { buildIndependentMissionTools, missionBlocksProduction, openMissionTurn } = await import(
-        "./cognitive-mission"
-      );
+      const { buildIndependentMissionTools, openMissionTurn, unconsolidatedProductionRefusal } =
+        await import("./cognitive-mission");
       missionTurn = openMissionTurn(
         input.toolScope.activityContext?.turnCommandId || generationId,
       );
@@ -1419,6 +1418,17 @@ async function runLiveWithToolsInner(
         parentEffort: policy.effortRequested,
         readTools,
         parentSignal,
+      }).map((item) => {
+        const named = item as { name?: string; invoke?: (...args: never[]) => Promise<unknown> };
+        if (named.name !== "lancer_mission_lecture" || typeof named.invoke !== "function") return item;
+        const invoke = named.invoke.bind(named);
+        return {
+          ...named,
+          invoke: async (...args: never[]) => {
+            sourceJournal.operations.delegation += 1;
+            return invoke(...args);
+          },
+        };
       });
       tools = [
         ...tools.map((item) => {
@@ -1430,14 +1440,8 @@ async function runLiveWithToolsInner(
           return {
             ...named,
             invoke: async (...args: never[]) => {
-              const pending = missionBlocksProduction(missionTurn!);
-              if (pending) {
-                return JSON.stringify({
-                  status: "NOT_READY",
-                  reason: "MISSION_NOT_CONSOLIDATED",
-                  versionWritten: false,
-                });
-              }
+              const refusal = unconsolidatedProductionRefusal(missionTurn!);
+              if (refusal) return refusal;
               return invoke(...args);
             },
           };
@@ -1695,6 +1699,20 @@ async function runLiveWithToolsInner(
   const controller = new AbortController();
   parentSignal.signal = controller.signal;
   const wallTimer = setTimeout(() => controller.abort(), policy.budgets.wallClockMs);
+  let stopHeartbeat: () => void = () => undefined;
+  if (input.durableEmission) {
+    const durable = input.durableEmission;
+    const { heartbeatCognitiveWork } = await import("./cognitive-work");
+    const timer = setInterval(() => {
+      void heartbeatCognitiveWork({
+        workId: durable.workId,
+        ownerToken: durable.ownerToken,
+      }).then((held) => {
+        if (!held) controller.abort();
+      });
+    }, 60_000);
+    stopHeartbeat = () => clearInterval(timer);
+  }
 
   let streamingAttempted = false;
   let streamingDelivered = false;
@@ -1792,6 +1810,10 @@ async function runLiveWithToolsInner(
         stream: false,
         signal: controller.signal,
       } as unknown as Parameters<typeof run>[2]);
+      if (missionTurn) {
+        const { closeTurnMissions } = await import("./cognitive-mission");
+        await closeTurnMissions(missionTurn);
+      }
 
       providerUsage = extractProviderUsageFromRunResult(result);
       // E03/E04 — durable FinOps observation (idempotent; never invents zeros).
@@ -1920,6 +1942,10 @@ async function runLiveWithToolsInner(
       }
       // Once run() was invoked, contact is at best UNCERTAIN — message text is NOT proof of non-send.
       // A committed HTTP attempt is proof of emission. No automatic second run().
+      if (missionTurn) {
+        const { closeTurnMissions } = await import("./cognitive-mission");
+        await closeTurnMissions(missionTurn);
+      }
       const failedEmission = summarizeFailedEmissionUsage(getHttpAttemptsSnapshot());
       const contact: "YES" | "NO" | "UNCERTAIN" =
         streamingDelivered || failedEmission.contact === "COMMITTED"
@@ -2175,6 +2201,7 @@ async function runLiveWithToolsInner(
     }
   } finally {
     clearTimeout(wallTimer);
+    stopHeartbeat();
     if (missionTurn) {
       const { closeTurnMissions } = await import("./cognitive-mission");
       await closeTurnMissions(missionTurn);
