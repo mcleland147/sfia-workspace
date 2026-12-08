@@ -1,6 +1,18 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 08/12/2026 — remédiation DEV reçue, cible C validée
+## ÉTAT COURANT — 08/12/2026 — solution C construite, E4-A reçue avec réserves, E4-B autorisée
+
+R5 IN PROGRESS ; ML5 OPEN ; N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN / N06 NOT AUTHORIZED ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Morris valide la réception technique avec réserves du macro-lot de délégation cognitive parallèle (E1/E2 reçus, construction E3 gelée, E4-A favorable avec réserves) et autorise la consolidation documentaire puis la campagne naturelle E4-B dans un nouveau chat. E4-B S1–S4 NOT RUN. N06 reste **l'objectif prioritaire** : le détour C sert le retour à N06 ; pas de nouveau développement ou hardening sans impact concret démontré sur la prochaine capacité. Aucun dispatch, GO N06, merge ou promotion implicite.
+
+Candidat [8d0b6357](https://github.com/mcleland147/sfia-workspace/commit/8d0b6357d67c8ad5968e6549900ead1e1504dfef) sur feat/next-parallel-cognitive-delegation, code fonctionnel gelé e6c42ab7 ; depuis ce SHA, tests et delivery-history uniquement. [Handoff final](https://github.com/mcleland147/sfia-workspace/blob/6d44fdda9a614ae0501e0a92e8fe9347d067f68d/sfia-review-handoff/latest-chatgpt-review.md), blob 831f71baab5b104be1e15aff0821e3468ee3550b. Git et diff E4-A vérifiés ; oracles 168/64, overlap produit, sorties D4/Git, A fencing et C production stricts au périmètre exercé ; typecheck CI/build rapportés PASS. Preuves adverses et budget mixte partiels ; réserves historiques conservées. Pas de preuve LIVE de C ni d'efficience comparative.
+
+DEV rapporté : 3100, PID 98561, BUILD_ID Ie3j_AjhjReFgflOTF8qZ, SHA 8d0b6357, lane DEV, schéma 032, login 200 ; modes effectifs et isolation à confirmer avant premier essai. RECETTE 3200 non touchée, divergence historique ouverte ; main 48314eb3 inchangée. État local NON OBSERVÉ. N06 après réception E4-B et arbitrages nécessaires (réserves, candidat, intégration/livraison RECETTE si requise, contrat/version/empreinte, dépôt fictif, droits, base/branche/workspace et GO REAL distinct). N07/N08 ensuite ; axe E après N06 ; D06 différé.
+
+Référentiel de reprise : [dossier architecture v0.4](../construction/chantiers-actifs/delegation-cognitive-parallele/dossier-architecture.md) · [suivi v0.12](../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md) · [cahier E4-B](../construction/chantiers-actifs/delegation-cognitive-parallele/cahier-recette-e4b.md) · [rapport N05](../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les checkpoints ci-dessous sont historiques ; les critères de qualification et décisions de fond restent inchangés.
+
+## Checkpoint historique — 08/12/2026 — remédiation DEV reçue, cible C validée
 
 R5 IN PROGRESS ; ML5 OPEN ; N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN / N06 NOT AUTHORIZED ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
