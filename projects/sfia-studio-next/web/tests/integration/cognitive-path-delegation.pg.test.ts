@@ -269,26 +269,32 @@ describe("integrated read-only delegation", () => {
       expect(responses.map((item) => item.role)).toEqual(
         expect.arrayContaining(["child", "parent_recover", "parent_final"]),
       );
-      expect(resources.inputTokens).toBe(156);
-      expect(resources.outputTokens).toBe(60);
+      expect(resources.inputTokens).toBe(168);
+      expect(resources.outputTokens).toBe(64);
       expect(providerHttpResponses).toBe(5);
-      const httpInput =
-        12 + 40 + 30 + 36 + 50;
-      const httpOutput = 4 + 16 + 12 + 12 + 20;
-      expect(httpInput).toBe(168);
-      expect(httpOutput).toBe(64);
       const settled = (resources.emissionHolds ?? []).filter((hold) => hold.phase === "SETTLED");
       expect(settled.length).toBeGreaterThanOrEqual(4);
+      const durableIn = settled.reduce((sum, hold) => sum + Number(hold.measuredInput ?? 0), 0);
+      const durableOut = settled.reduce((sum, hold) => sum + Number(hold.measuredOutput ?? 0), 0);
+      expect(durableIn).toBe(156);
+      expect(durableOut).toBe(60);
+      const recoverIndex = responses.findIndex((item) => item.role === "parent_recover");
+      const childIndex = responses.findIndex((item) => item.role === "child");
+      expect(childIndex).toBeGreaterThanOrEqual(0);
+      expect(recoverIndex).toBeGreaterThan(childIndex);
       const finopsRows = await db
         .select({
           inputTokens: providerUsageObservations.inputTokens,
+          outputTokens: providerUsageObservations.outputTokens,
           cognitiveWorkId: providerUsageObservations.cognitiveWorkId,
         })
         .from(providerUsageObservations)
         .where(eq(providerUsageObservations.preparationId, preparation.id));
       const probeObs = finopsRows.filter((row) => !row.cognitiveWorkId);
       const probeInput = probeObs.reduce((sum, row) => sum + Number(row.inputTokens ?? 0), 0);
+      const probeOutput = probeObs.reduce((sum, row) => sum + Number(row.outputTokens ?? 0), 0);
       expect(probeInput).toBe(12);
+      expect(probeOutput).toBe(4);
     } finally {
       Object.assign(process.env, prev);
     }

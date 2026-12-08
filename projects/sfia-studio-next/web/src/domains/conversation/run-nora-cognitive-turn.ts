@@ -135,12 +135,9 @@ function usageFromReply(reply: NoraGenerateResult): {
  * against the work. A consumed probe is left to that reply's own usage.
  * Unknown contact is not entered as zero.
  */
-/** Qual probe usage merged into the work unless frontier/SDK already owns it separately. */
-export function qualProbeUsageCarriesIntoWork(probe: NoraGenerateResult): boolean {
-  if (probe.mode !== "openai-agents-sdk-live") return true;
-  const provenance = probe.usage?.provenance;
-  if (provenance === "substituted-accounting" || provenance == null) return true;
-  return false;
+/** Unconsumed attachment probe counts once on the work via conductor remainder (§3.11). */
+export function qualProbeUsageCarriesIntoWork(_probe: NoraGenerateResult): boolean {
+  return true;
 }
 
 export function carryUnconsumedProbeResources(input: {
