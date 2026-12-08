@@ -1,1391 +1,293 @@
-# Review Pack FULL — correction E1
-# Cycle 8 Delivery — profil Critical — INC
-# Date : 2026-12-08 09:24 CET
-# Mono-cycle de correction. Le pack initial E1 n'est pas repris.
+# Review Pack FULL — finalisation ciblée E1
 
-## 1. Objectif
+Date : 2026-12-08 10:03 CET
+Cycle : 8 — Delivery / implémentation. Profil Critical. INC.
+Objectif : faire fonctionner ensemble la réservation durable, le règlement, le checkpoint, la réconciliation et l'observation, sans perte de consommation, double comptage, fausse réconciliation ni reprise incompatible.
+Périmètre : E1 uniquement. E2, E3 et E4 non commencés. La solution C n'est pas activée dans le parcours nominal.
+Revue Morris : en attente. Aucune clôture d'anomalie. Aucun GO E2.
 
-Rendre le socle concurrent durablement opposable : réservation confirmée avant le contact, checkpoint compatible, mesure incorporée, échec de marqueur non masqué, observation honnête d'une branche encore ouverte.
+## 1. Git Truth
 
-## 2. Git
+Dépôt : mcleland147/sfia-workspace.
+Branche de construction : feat/next-parallel-cognitive-delegation.
+HEAD local = origine : b2d756500bc77f55b42f2fade3fe5536e9834a2e.
+Parent : 071ef237db623fd203f1b5919e663ff41757fe09.
+Ascendance : b2d75650, 071ef237, f7a842b0, 423bd44f, eae6efd0, 02ceba9a, 7d4e83af.
+Base de correction : eae6efd07c5a4485e98a325f951e658461ab06d5.
+Main observée : 48314eb3f66ce4df7d1b7736196da12d78991cce. Non modifiée.
+Documentaire : docs/next-n05-qualification-consolidated @ e1263de0c734a7d79e0161a86029943a7d51fd2e. Suivi v0.5 blob 0ce37fdf. Dossier d'architecture v0.3 blob c01f56e5. Non modifiés.
+Handoff précédent : 6a1a86f17bb380d94b90d114b4eedc8f3afd29de, blob 489f3c787b5b50e155d16352cfa759af9175a251.
+Push : fast-forward uniquement. Pas de rebase, pas de force push, pas de PR, pas de merge.
 
-Branche `feat/next-parallel-cognitive-delegation`. Base `02ceba9a11035e9db1a6305df1a595f2e7dc7189`. Parent de la correction : ce SHA. Candidat `eae6efd07c5a4485e98a325f951e658461ab06d5`, identique à origin. Ancêtre `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Main `48314eb3f66ce4df7d1b7736196da12d78991cce`. Documentaire `fc0cd373adda28ba5c120f1979b8f605ca2b9c14`, suivi v0.4 blob `794da0234c49c6048c03396beaf24fc547d54e2f`. Handoff précédent `1f07e80199e57f319b7c08e71034d833897f86d4`.
+Commits de ce cycle :
 
-Arbres : dépôt `69dc85b5ce0150e407f6ad15366a10723ff09352`, Next `ef50abee88a7e5b973632856409bd9fd1447dbd1`, web `1a6ff06e0cac93d68eecb138cbebe17cde971587`, src `83786e0aabcc7068f18e0ebee684bfae7f13c034`.
+- 423bd44f fix(next): finalize cognitive resource consistency
+- f7a842b0 test(next): prove concurrent emission attribution
+- 071ef237 test(next): prove the concurrent resource scenario
+- b2d75650 test(next): prove emission authority before contact
 
-## 3. Anomalies
+Arbres du candidat b2d75650 :
 
-| ID | Reproduction | Cause | Correction | Verdict proposé |
-|---|---|---|---|---|
-| F01 | Constat de code : le fetch contactait après la seule réserve mémoire | Le hold durable n'était pas appelé | `bindDurableEmissionContext` puis `reserveDurableEmissionHold` avant `baseFetch`. Échec ou annulation : pas de contact, libération si non contacté | FIXED |
-| F02 | Checkpoint après deux réserves, révision de départ 4 | Les écritures de ressources incrémentaient la révision et le snapshot pouvait remplacer le JSON | Le checkpoint adopte une révision avancée seulement s'il n'existe pas de checkpoint métier plus récent, et fusionne les holds | FIXED |
-| F03 | Mesure 10/4 après un hold 5000/1000 | SETTLED sortait le hold du disponible sans ajouter les compteurs | Incorporation dans le même règlement. Rejeu identique sans double débit. Rejeu de montants incompatibles refusé. RELEASED seulement depuis RESERVED | FIXED |
-| F04 | Trois prédicats de révision forcés à manquer | Les appelants ignoraient `false` et le WHERE du marqueur n'opposait pas le propriétaire | Fusion monotone. WHERE avec ownerToken. `service.ts` et `intent-conduction.ts` laissent la restitution en attente si l'écriture échoue, sans rejouer l'effet | FIXED |
-| F05 | Observation pendant une branche enfant ouverte | La fusion n'avait lieu qu'à la sortie du scope | Les tentatives sont publiées sur le garde partagé dès la réservation. `collectionComplete` est faux tant qu'une branche enfant est ouverte. La corrélation porte `EMISSION_COLLECTION_INCOMPLETE` | FIXED au niveau de l'interface E1. La clôture des missions reste E2/E3 |
+- dépôt fc78e18e1d023398a58c0b3561afa603c7708075
+- projects/sfia-studio-next c4155b876c4845270ceb729c819e8449605e79a5
+- web 5ee64da7bb528aac03034957b501d6bea94cabaa
+- web/src a1707191f20ae9a6f34e5b2812a9efa0e9abeeec
 
-## 4. Preuves
+L'arbre web/src est celui du commit d'implémentation 423bd44f. Les trois commits suivants ne changent que des tests.
 
-- Le transport substitué n'est appelé qu'après un hold `RESERVED` en base. Deux branches, deux contacts. `observeEmissions().collectionComplete` est faux dans l'enfant et vrai après les deux retours.
-- Checkpoint réel après deux réservations : les deux holds restent, `inputTokens` reste 1000 face à un snapshot qui proposait 1.
-- Checkpoint métier plus récent : refus `révision métier`.
-- Lease expiré : réservation `false`.
-- Trois CAS manqués : marqueur `false`, `usageReconciliation` inchangé.
-- Réserve : 1 990 000 sans finalizationOnly, zéro génération. 2 000 000, zéro génération. Restitution racine à 1 990 000 admise. Enfant refusé.
-- Suites : concurrence 3, garde 14, frontière 29, bornes 9, restitution continuité 1, PG restitution 7, SDK frontier 2, réserve intégrée 1, ml5-c15 2, ml5-c22 1. tsc 0. build 0.
+Compare correctif : eae6efd0...b2d75650
+Compare cumul E1 : 7d4e83af...b2d75650
+État de la branche de construction : propre, hormis .tmp-sfia-review/ non versionné.
 
-## 5. Runtime
+## 2. Sources
 
-http://127.0.0.1:3100 PID 37064 SHA `eae6efd07c5a4485e98a325f951e658461ab06d5` build `YtO4pp8QrejF3O36SRttm` worktree `sfia-wt-next-dev-eae6efd0`. Login 200. Portfolio sans session 401. `cursor=LIVE github=REAL lane=DEV`. Workspace `/tmp/sfia-c12-cursor-live-ws`. RECETTE PID 985 inchangée. Rollback : arrêter 37064 et resservir `sfia-wt-next-dev-7d4e83af`.
+Processus v2.6 au SHA main indiqué. Gouvernance Next au SHA documentaire e1263de0. Suivi v0.5 sections 3.7 et 3.8. Décision du 08/12/2026 sur la délégation. Review Handoff 6a1a86f1 confronté au code de eae6efd0. Le code réel a été relu sur mergeCheckpointResources, settleHoldResources, le checkpoint du conducteur, commitProviderEmission, les ressources portées par la restitution, recordRestitutionResourceDelta et cognitiveContinueFromFacts.
 
-## 6. Hors périmètre
+## 3. Décisions Morris respectées
 
-Pas de spécialiste nominal, pas de registre de missions, pas de pagination Git, pas de heartbeat E3, pas de migration, pas de RECETTE, pas de LIVE.
+Pas de nouveau ledger, table, colonne, verrou distribué, worker, file, moteur de réconciliation général, lease, retry autonome, workflow d'incident ou gate utilisateur. Pas de transaction PostgreSQL tenue pendant l'appel fournisseur. Pas de polling. Calibrations inchangées. SDK 0.21.0 inchangé. Le Pilote décide du métier. Nora conduit l'analyse. Studio ne fait que l'intégrité technique. Aucune nouvelle validation humaine pour une consommation.
 
-## 7. Diff correctif name-status
+## 4. Dépendances effectives
 
-```
-M	projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-M	projects/sfia-studio-next/construction/delivery-history.md
-M	projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/intent-conduction.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/service.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-M	projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-M	projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts
-M	projects/sfia-studio-next/web/tests/unit/native-nora-integrated-reserve.integration.test.ts
-```
+Modifiés parce que la jointure l'exigeait :
 
-## 8. Diff correctif stat
+- cognitive-work.ts : mergeCheckpointResources, reconciliationAfterHoldSettlement, durableEmissionAuthorityAllowsContact, recordRestitutionResourceDelta, suspendWorkAfterUnpersistedUsage.
+- provider-emission-frontier.ts : relecture d'autorité avant fetch ; échec de règlement durable après une mesure connue.
+- run-nora-cognitive-turn.ts : le delta de segment n'inclut pas l'usage déjà incorporé par le hold quand un ownerToken existe. Le probe reste dans le delta.
+- service.ts et intent-conduction.ts : emissionHolds et ownerToken déjà présent transmis à la restitution.
+- mission-continuity.ts : transmet durableEmission.
 
-```
-.../conducteur-cognitif-et-production-nora.md      |   4 +
- .../construction/delivery-history.md               |   6 +
- .../web/src/domains/conversation/cognitive-work.ts | 329 +++++++++++++++++----
- .../src/domains/conversation/intent-conduction.ts  |   6 +-
- .../web/src/domains/conversation/nora-adapter.ts   |  11 +-
- .../conversation/provider-emission-frontier.ts     | 212 +++++++++++--
- .../conversation/run-nora-cognitive-turn.ts        |   8 +
- .../web/src/domains/conversation/service.ts        |  12 +-
- .../src/domains/conversation/usage-accounting.ts   |  13 +-
- .../nora-restitution-resource-cas.pg.test.ts       | 209 ++++++++++++-
- .../web/tests/unit/effective-output-bound.test.ts  |   2 +
- ...ive-nora-integrated-reserve.integration.test.ts |   2 +-
- 12 files changed, 709 insertions(+), 105 deletions(-)
-```
+Non modifiés, consommateurs conservés : cognitive-conductor.ts (il continue d'accumuler puis de checkpoint ; la formule de fusion corrige le résultat), usage-accounting.ts, nora-adapter.ts (le type acceptait déjà les holds). Le conducteur n'a pas reçu de nouvel argument.
 
-## 9. Diff cumulatif depuis 7d4e83af
+## 5. Cause et correction minimale
 
-```
-.../conducteur-cognitif-et-production-nora.md      |   8 +
- ...contrat-efficience-investigations-cognitives.md |   4 +
- .../construction/delivery-history.md               |  12 +
- .../web/src/domains/conversation/cognitive-work.ts | 406 ++++++++++++++++++--
- .../src/domains/conversation/intent-conduction.ts  |   6 +-
- .../web/src/domains/conversation/nora-adapter.ts   |  16 +
- .../conversation/provider-emission-frontier.ts     | 426 ++++++++++++++++++---
- .../conversation/run-nora-cognitive-turn.ts        |  16 +
- .../web/src/domains/conversation/service.ts        |  12 +-
- .../src/domains/conversation/usage-accounting.ts   |  13 +-
- .../nora-restitution-resource-cas.pg.test.ts       | 313 ++++++++++++++-
- .../unit/concurrent-cognitive-admission.test.ts    | 258 +++++++++++++
- .../web/tests/unit/effective-output-bound.test.ts  |   5 +
- ...ive-nora-integrated-reserve.integration.test.ts |   2 +-
- ...itution-resource-continuity.integration.test.ts |  23 +-
- 15 files changed, 1430 insertions(+), 90 deletions(-)
-```
+F02. mergeCheckpointResources prenait le maximum des deux totaux. Base 1000, hold incorporé +200, delta distinct +300 : max(1200, 1300) = 1300 au lieu de 1500. Une addition brute aurait compté deux fois l'usage déjà incorporé par la frontière.
 
-## 10. Diff utile de la correction
+Formule retenue. Base = compteur durable moins les mesures des holds SETTLED incorporés. Delta proposé = max(0, total proposé - base). Résultat = compteur durable + delta. Un snapshot proposé sous la base n'enlève rien. Le delta nominal omet l'usage fournisseur déjà incorporé et conserve le probe.
 
-```
-diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-index 791291f4..2aeb5dfd 100644
---- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-+++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-@@ -1,3 +1,7 @@
-+# Note factuelle — 08/12/2026 — correction du socle concurrent
-+
-+La réservation durable est confirmée avant le contact lorsque le tour appartient à un travail cognitif. Une mesure connue est incorporée aux compteurs dans le même règlement. Le checkpoint reprend les holds déjà écrits au lieu de les remplacer par un snapshot antérieur. Une collecte d'observations est incomplète tant qu'une branche enfant n'est pas sortie. La première note de ce jour décrivait les primitives ; elle ne décrivait pas encore ce raccordement.
-+
- # Note factuelle — 08/12/2026 — socle concurrent
+F03. Régler un hold UNCERTAIN effaçait l'état global UNKNOWN même si un autre hold restait ouvert, parce que l'état précédent était remplacé par vide avant la fusion. Désormais, un hold encore RESERVED, CONTACTED ou UNCERTAIN maintient UNKNOWN. Un hold PARTIAL ou SETTLED non incorporé maintient au moins PARTIAL. UNRECONCILED et PARTIAL antérieurs ne sont pas abaissés. Le seul hold incertain d'un travail peut revenir à RECONCILED.
 
- Le garde d'émission admet deux branches cognitives simultanées. Leurs réservations s'additionnent sous le plafond de 2 M et la réserve de 12 000 tokens. Seule la restitution racine peut dépenser cette réserve. Une émission incertaine n'est pas rendue au disponible. Une trace durable, dans les ressources du travail existant, garde une réservation non réglée après interruption. Ce n'est pas encore le lancement d'un spécialiste.
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 496e2ea9..1012e60c 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,9 @@
-+## ÉTAT COURANT — 08/12/2026 — correction du socle concurrent E1
-+
-+Base technique `02ceba9a11035e9db1a6305df1a595f2e7dc7189`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-remediation`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
-+
-+La première livraison E1 avait les primitives de réservation, sans les raccorder au contact fournisseur ni au checkpoint. Cette correction confirme la réservation durable avant le contact, incorpore une mesure connue dans les compteurs du même écrit, et laisse un checkpoint métier réussir après ces écritures sans écraser les holds. Un marqueur non écrit reste un échec. Une collecte pendant qu'une branche enfant est ouverte est marquée incomplète. La délégation nominale n'est pas activée.
-+
- ## ÉTAT COURANT — 08/12/2026 — socle concurrent E1
+Si le règlement durable échoue après une réponse fournisseur connue, la mesure mémoire reste, partialUnreconciled est posé, le hold durable n'est pas marqué inconnu, et l'appel n'est pas rejoué. Cette branche est dans le code. Elle n'a pas été exécutée par un test dédié. Voir la réserve R2.
 
- Base `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Le SHA de cette note est le commit qui la contient. Macro-lot délégation cognitive parallèle, cycle E1. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. La capacité parallèle n'est pas exposée au Pilote.
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-index 3fe0c675..e2d2969f 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work.ts
-@@ -55,11 +55,13 @@ export type CognitiveResources = {
- export type DurableEmissionHold = {
-   emissionId: string;
-   branchId: string;
--  phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
-+  phase: "RESERVED" | "CONTACTED" | "RELEASED" | "PARTIAL" | "UNCERTAIN" | "SETTLED";
-   reservedInput: number;
-   reservedOutput: number;
-   measuredInput: number | null;
-   measuredOutput: number | null;
-+  /** True once measured tokens are inside the durable counters. */
-+  incorporated?: boolean;
- };
+F01.a. Les restitutions de service.ts et intent-conduction.ts transmettent emissionHolds. L'ownerToken n'est transmis que s'il existe déjà. Aucun token inventé. Aucun travail artificiel. Aucun forçage RUNNING.
 
- export type CognitiveProductionState = {
-@@ -361,18 +363,19 @@ export async function checkpointCognitiveWork(input: {
-   objective?: string;
-   expectedOutcome?: string;
- }): Promise<CognitiveWorkRow> {
--  const evaluated = stampContractConfirmation(
--    evaluateContractReadiness(input.state),
--    input.expectedRevision + 1,
--  );
--  const nextRevision = input.expectedRevision + 1;
-   const leaseUntil = new Date(cognitiveClock.nowMs() + COGNITIVE_LEASE_MS);
+F01.b. Après l'écriture durable et avant fetch, durableEmissionAuthorityAllowsContact relit le propriétaire et, pour un travail RUNNING, le bail. Si l'autorité n'est plus valable, le hold est RELEASED et il n'y a pas de fetch. Un contact déjà parti n'est pas annulé à distance.
 
-   const nowIso = new Date(cognitiveClock.nowMs()).toISOString();
-+  const liveLease = sql`(
-+    ${cognitiveWorks.leaseUntil} IS NULL
-+    OR ${cognitiveWorks.leaseUntil} > ${nowIso}::timestamptz
-+  )`;
-   const result = await db.transaction(async (tx) => {
-     // C16: absent field ≠ empty replacement — load current row first.
-     // C20: lease must still be live for this owner — expired owner cannot write.
--    const current = (
-+    // Resource accounting may advance revision without a business checkpoint.
-+    // A newer checkpoint row is a real collision and stays refused.
-+    let current = (
-       await tx
-         .select()
-         .from(cognitiveWorks)
-@@ -383,23 +386,64 @@ export async function checkpointCognitiveWork(input: {
-             eq(cognitiveWorks.ownerToken, input.ownerToken),
-             eq(cognitiveWorks.revision, input.expectedRevision),
-             eq(cognitiveWorks.status, "RUNNING"),
--            sql`(
--              ${cognitiveWorks.leaseUntil} IS NULL
--              OR ${cognitiveWorks.leaseUntil} > ${nowIso}::timestamptz
--            )`,
-+            liveLease,
-           ),
-         )
-         .limit(1)
-     )[0];
-     if (!current) {
--      throw new StudioError(
--        "CONFLICT",
--        "Checkpoint cognitif refusé — ownership, lease expiré ou révision concurrente",
--      );
-+      const held = (
-+        await tx
-+          .select()
-+          .from(cognitiveWorks)
-+          .where(
-+            and(
-+              eq(cognitiveWorks.id, input.workId),
-+              eq(cognitiveWorks.ownerPilotId, input.pilotId),
-+              eq(cognitiveWorks.ownerToken, input.ownerToken),
-+              eq(cognitiveWorks.status, "RUNNING"),
-+              liveLease,
-+            ),
-+          )
-+          .limit(1)
-+      )[0];
-+      if (!held || held.revision === input.expectedRevision) {
-+        throw new StudioError(
-+          "CONFLICT",
-+          "Checkpoint cognitif refusé — ownership, lease expiré ou révision concurrente",
-+        );
-+      }
-+      const newer = (
-+        await tx
-+          .select({ id: cognitiveWorkCheckpoints.id })
-+          .from(cognitiveWorkCheckpoints)
-+          .where(
-+            and(
-+              eq(cognitiveWorkCheckpoints.workId, input.workId),
-+              sql`${cognitiveWorkCheckpoints.revision} > ${input.expectedRevision}`,
-+            ),
-+          )
-+          .limit(1)
-+      )[0];
-+      if (newer) {
-+        throw new StudioError(
-+          "CONFLICT",
-+          "Checkpoint cognitif refusé — révision métier concurrente",
-+        );
-+      }
-+      current = held;
-     }
--    const resources =
--      input.resources ??
--      parseJson<CognitiveResources>(current.resourcesJson, emptyResources());
-+    const baseRevision = current.revision;
-+    const nextRevision = baseRevision + 1;
-+    const evaluated = stampContractConfirmation(
-+      evaluateContractReadiness(input.state),
-+      nextRevision,
-+    );
-+    const storedResources = parseJson<CognitiveResources>(
-+      current.resourcesJson,
-+      emptyResources(),
-+    );
-+    const resources = mergeCheckpointResources(storedResources, input.resources);
-     const production =
-       input.production ??
-       parseJson<CognitiveProductionState>(current.productionJson, emptyProduction());
-@@ -423,7 +467,7 @@ export async function checkpointCognitiveWork(input: {
-           eq(cognitiveWorks.id, input.workId),
-           eq(cognitiveWorks.ownerPilotId, input.pilotId),
-           eq(cognitiveWorks.ownerToken, input.ownerToken),
--          eq(cognitiveWorks.revision, input.expectedRevision),
-+          eq(cognitiveWorks.revision, baseRevision),
-           eq(cognitiveWorks.status, "RUNNING"),
-           sql`(
-             ${cognitiveWorks.leaseUntil} IS NULL
-@@ -442,7 +486,7 @@ export async function checkpointCognitiveWork(input: {
-       id: newId("cgcp"),
-       workId: input.workId,
-       revision: nextRevision,
--      parentRevision: input.expectedRevision,
-+      parentRevision: baseRevision,
-       cause: input.cause,
-       turnCommandId: input.turnCommandId ?? null,
-       generationId: input.generationId ?? null,
-@@ -729,11 +773,13 @@ export async function markCognitiveUsageReconciliation(input: {
-   for (let attempt = 0; attempt < 3; attempt += 1) {
-     const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
-     if (input.ownerToken != null && current.ownerToken !== input.ownerToken) return false;
--    if (current.resources.usageReconciliation === input.state) return true;
-+    const merged = mergeUsageReconciliation(current.resources.usageReconciliation, input.state);
-+    if (merged === current.resources.usageReconciliation) return true;
-     const resources: CognitiveResources = {
-       ...current.resources,
--      usageReconciliation: input.state,
-+      usageReconciliation: merged,
-     };
-+    const revisionPredicate = consumeForcedCasMiss() ? -1 : current.revision;
-     const updated = await db
-       .update(cognitiveWorks)
-       .set({
-@@ -745,7 +791,10 @@ export async function markCognitiveUsageReconciliation(input: {
-         and(
-           eq(cognitiveWorks.id, input.workId),
-           eq(cognitiveWorks.ownerPilotId, input.pilotId),
--          eq(cognitiveWorks.revision, current.revision),
-+          eq(cognitiveWorks.revision, revisionPredicate),
-+          input.ownerToken != null
-+            ? eq(cognitiveWorks.ownerToken, input.ownerToken)
-+            : eq(cognitiveWorks.ownerPilotId, input.pilotId),
-         ),
-       )
-       .returning({ id: cognitiveWorks.id });
-@@ -754,18 +803,38 @@ export async function markCognitiveUsageReconciliation(input: {
-   return false;
- }
+F04. recordRestitutionResourceDelta lit le booléen de markCognitiveUsageReconciliation. S'il est faux, le travail passe SUSPENDED avec interruptCause COGNITIVE_USAGE_UNRECONCILED, et la fonction retourne REVISION_CONFLICT. L'effet métier n'est pas rejoué. Le Pilote n'est pas sollicité pour réconcilier.
 
-+let forcedResourceCasMisses = 0;
-+
-+/** Test seam: the next N resource writes miss their revision predicate. */
-+export function __forceCognitiveResourceCasMisses(count: number): void {
-+  forcedResourceCasMisses = Math.max(0, count);
-+}
-+
-+function consumeForcedCasMiss(): boolean {
-+  if (forcedResourceCasMisses <= 0) return false;
-+  forcedResourceCasMisses -= 1;
-+  return true;
-+}
-+
- async function writeResources(input: {
-   pilotId: string;
-   workId: string;
-   ownerToken?: string | null;
-+  requireLiveLease?: boolean;
-   revise: (current: CognitiveResources) => CognitiveResources | "unchanged" | "rejected";
- }): Promise<boolean> {
-   for (let attempt = 0; attempt < 3; attempt += 1) {
-     const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
-     if (input.ownerToken != null && current.ownerToken !== input.ownerToken) return false;
-+    if (input.requireLiveLease) {
-+      if (current.status !== "RUNNING") return false;
-+      if (current.leaseUntil && current.leaseUntil.getTime() <= Date.now()) return false;
-+    }
-     const next = input.revise(current.resources);
-     if (next === "rejected") return false;
-     if (next === "unchanged") return true;
-+    const nowIso = new Date().toISOString();
-+    const revisionPredicate = consumeForcedCasMiss() ? -1 : current.revision;
-     const updated = await db
-       .update(cognitiveWorks)
-       .set({
-@@ -777,10 +846,19 @@ async function writeResources(input: {
-         and(
-           eq(cognitiveWorks.id, input.workId),
-           eq(cognitiveWorks.ownerPilotId, input.pilotId),
--          eq(cognitiveWorks.revision, current.revision),
-+          eq(cognitiveWorks.revision, revisionPredicate),
-           input.ownerToken != null
-             ? eq(cognitiveWorks.ownerToken, input.ownerToken)
-             : eq(cognitiveWorks.ownerPilotId, input.pilotId),
-+          input.requireLiveLease
-+            ? and(
-+                eq(cognitiveWorks.status, "RUNNING"),
-+                sql`(
-+                  ${cognitiveWorks.leaseUntil} IS NULL
-+                  OR ${cognitiveWorks.leaseUntil} > ${nowIso}::timestamptz
-+                )`,
-+              )
-+            : eq(cognitiveWorks.ownerPilotId, input.pilotId),
-         ),
-       )
-       .returning({ id: cognitiveWorks.id });
-@@ -804,10 +882,16 @@ export async function reserveDurableEmissionHold(input: {
-     pilotId: input.pilotId,
-     workId: input.workId,
-     ownerToken: input.ownerToken,
-+    requireLiveLease: true,
-     revise: (resources) => {
-       const holds = resources.emissionHolds ?? [];
--      if (holds.some((hold) => hold.emissionId === input.hold.emissionId)) return "unchanged";
--      return { ...resources, emissionHolds: [...holds, input.hold] };
-+      const existing = holds.find((hold) => hold.emissionId === input.hold.emissionId);
-+      if (!existing) return { ...resources, emissionHolds: [...holds, { ...input.hold, phase: "RESERVED" }] };
-+      const same =
-+        existing.reservedInput === input.hold.reservedInput &&
-+        existing.reservedOutput === input.hold.reservedOutput &&
-+        existing.branchId === input.hold.branchId;
-+      return same ? "unchanged" : "rejected";
-     },
-   });
- }
-@@ -818,7 +902,7 @@ export async function settleDurableEmissionHold(input: {
-   workId: string;
-   ownerToken: string;
-   emissionId: string;
--  phase: "CONTACTED" | "UNCERTAIN" | "SETTLED";
-+  phase: "CONTACTED" | "RELEASED" | "UNCERTAIN" | "PARTIAL" | "SETTLED";
-   measuredInput?: number | null;
-   measuredOutput?: number | null;
- }): Promise<boolean> {
-@@ -826,34 +910,117 @@ export async function settleDurableEmissionHold(input: {
-     pilotId: input.pilotId,
-     workId: input.workId,
-     ownerToken: input.ownerToken,
--    revise: (resources) => {
--      const holds = resources.emissionHolds ?? [];
--      const current = holds.find((hold) => hold.emissionId === input.emissionId);
--      if (!current) return "rejected";
--      if (current.phase === "SETTLED" || current.phase === "UNCERTAIN") return "unchanged";
--      const nextHold: DurableEmissionHold = {
--        ...current,
--        phase: input.phase,
--        measuredInput: input.measuredInput ?? current.measuredInput,
--        measuredOutput: input.measuredOutput ?? current.measuredOutput,
--      };
--      const known =
--        nextHold.measuredInput != null && nextHold.measuredOutput != null
--          ? "RECONCILED"
--          : nextHold.measuredInput != null || nextHold.measuredOutput != null
--            ? "PARTIAL"
--            : "UNKNOWN";
--      return {
--        ...resources,
--        emissionHolds: holds.map((hold) =>
--          hold.emissionId === input.emissionId ? nextHold : hold,
--        ),
--        usageReconciliation: mergeUsageReconciliation(resources.usageReconciliation, known),
--      };
--    },
-+    requireLiveLease: true,
-+    revise: (resources) => settleHoldResources(resources, input),
-   });
- }
+F05. observeEmissions et collectionComplete sont inchangés. Les tests ont montré que l'interface suffit : une collecte est incomplète tant qu'un scope enfant est ouvert ; une mesure n'est pas attribuée à l'autre branche ; une seconde lecture ne double pas les tokens.
 
-+function measurementsConflict(
-+  current: DurableEmissionHold,
-+  measuredInput: number | null | undefined,
-+  measuredOutput: number | null | undefined,
-+): boolean {
-+  if (measuredInput != null && current.measuredInput != null && measuredInput !== current.measuredInput) {
-+    return true;
-+  }
-+  if (
-+    measuredOutput != null &&
-+    current.measuredOutput != null &&
-+    measuredOutput !== current.measuredOutput
-+  ) {
-+    return true;
-+  }
-+  return false;
-+}
-+
-+export function settleHoldResources(
-+  resources: CognitiveResources,
-+  input: {
-+    emissionId: string;
-+    phase: "CONTACTED" | "RELEASED" | "UNCERTAIN" | "PARTIAL" | "SETTLED";
-+    measuredInput?: number | null;
-+    measuredOutput?: number | null;
-+  },
-+): CognitiveResources | "unchanged" | "rejected" {
-+  const holds = resources.emissionHolds ?? [];
-+  const current = holds.find((hold) => hold.emissionId === input.emissionId);
-+  if (!current) return "rejected";
-+  if (measurementsConflict(current, input.measuredInput, input.measuredOutput)) return "rejected";
-+  const measuredInput = input.measuredInput ?? current.measuredInput;
-+  const measuredOutput = input.measuredOutput ?? current.measuredOutput;
-+  const bothKnown = measuredInput != null && measuredOutput != null;
-+  if (current.incorporated && current.phase === "SETTLED") {
-+    if (input.phase === "SETTLED" && bothKnown) return "unchanged";
-+    return "rejected";
-+  }
-+  if (input.phase === "RELEASED") {
-+    if (current.phase !== "RESERVED") return "rejected";
-+    return replaceHold(resources, { ...current, phase: "RELEASED" });
-+  }
-+  if (input.phase === "CONTACTED") {
-+    if (current.phase === "CONTACTED") return "unchanged";
-+    if (current.phase !== "RESERVED") return "rejected";
-+    return replaceHold(resources, { ...current, phase: "CONTACTED" });
-+  }
-+  if (input.phase === "UNCERTAIN" || (!bothKnown && measuredInput == null && measuredOutput == null)) {
-+    if (current.phase === "UNCERTAIN") return "unchanged";
-+    return {
-+      ...replaceHold(resources, {
-+        ...current,
-+        phase: "UNCERTAIN",
-+        measuredInput,
-+        measuredOutput,
-+      }),
-+      usageReconciliation: mergeUsageReconciliation(resources.usageReconciliation, "UNKNOWN"),
-+    };
-+  }
-+  if (!bothKnown) {
-+    if (current.phase === "PARTIAL" && current.measuredInput === measuredInput && current.measuredOutput === measuredOutput) {
-+      return "unchanged";
-+    }
-+    return {
-+      ...replaceHold(resources, {
-+        ...current,
-+        phase: "PARTIAL",
-+        measuredInput,
-+        measuredOutput,
-+        incorporated: false,
-+      }),
-+      usageReconciliation: mergeUsageReconciliation(resources.usageReconciliation, "PARTIAL"),
-+    };
-+  }
-+  const addInput = current.incorporated ? 0 : measuredInput;
-+  const addOutput = current.incorporated ? 0 : measuredOutput;
-+  const prior =
-+    current.phase === "UNCERTAIN" && resources.usageReconciliation === "UNKNOWN"
-+      ? undefined
-+      : resources.usageReconciliation;
-+  return {
-+    ...replaceHold(resources, {
-+      ...current,
-+      phase: "SETTLED",
-+      measuredInput,
-+      measuredOutput,
-+      incorporated: true,
-+    }),
-+    inputTokens: (resources.inputTokens ?? 0) + addInput,
-+    outputTokens: (resources.outputTokens ?? 0) + addOutput,
-+    usageReconciliation: mergeUsageReconciliation(prior, "RECONCILED"),
-+  };
-+}
-+
-+function replaceHold(
-+  resources: CognitiveResources,
-+  next: DurableEmissionHold,
-+): CognitiveResources {
-+  return {
-+    ...resources,
-+    emissionHolds: (resources.emissionHolds ?? []).map((hold) =>
-+      hold.emissionId === next.emissionId ? next : hold,
-+    ),
-+  };
-+}
-+
- /** Accumulate global resource counters — never reset between segments. */
- export function accumulateResources(
-   current: CognitiveResources,
-@@ -900,12 +1067,58 @@ export function mergeUsageReconciliation(
- }
+## 6. Scénario directeur
 
- export function durableUnsettledTokens(resources: CognitiveResources): number {
--  return (resources.emissionHolds ?? []).reduce((sum, hold) => {
--    if (hold.phase === "SETTLED" && hold.measuredInput != null && hold.measuredOutput != null) {
--      return sum;
--    }
--    return sum + Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
--  }, 0);
-+  return (resources.emissionHolds ?? []).reduce((sum, hold) => sum + holdEngagedTokens(hold), 0);
-+}
-+
-+function holdEngagedTokens(hold: DurableEmissionHold): number {
-+  if (hold.phase === "RELEASED") return 0;
-+  if (hold.phase === "SETTLED" && hold.incorporated) return 0;
-+  if (hold.phase === "SETTLED") {
-+    return Math.max(0, hold.measuredInput ?? 0) + Math.max(0, hold.measuredOutput ?? 0);
-+  }
-+  if (hold.phase === "PARTIAL") {
-+    const known =
-+      (hold.measuredInput != null ? hold.measuredInput : hold.reservedInput) +
-+      (hold.measuredOutput != null ? hold.measuredOutput : hold.reservedOutput);
-+    return Math.max(0, known);
-+  }
-+  return Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
-+}
-+
-+function maxToken(left?: number | null, right?: number | null): number | null {
-+  if (left == null) return right ?? null;
-+  if (right == null) return left;
-+  return Math.max(left, right);
-+}
-+
-+/** A checkpoint must not replace fresher holds or incorporated usage with a stale snapshot. */
-+export function mergeCheckpointResources(
-+  stored: CognitiveResources,
-+  proposed?: CognitiveResources,
-+): CognitiveResources {
-+  if (!proposed) return stored;
-+  const byId = new Map<string, DurableEmissionHold>();
-+  for (const hold of proposed.emissionHolds ?? []) byId.set(hold.emissionId, hold);
-+  for (const hold of stored.emissionHolds ?? []) byId.set(hold.emissionId, hold);
-+  return {
-+    ...proposed,
-+    inputTokens: maxToken(stored.inputTokens, proposed.inputTokens),
-+    outputTokens: maxToken(stored.outputTokens, proposed.outputTokens),
-+    cacheTokens: maxToken(stored.cacheTokens, proposed.cacheTokens),
-+    reasoningTokens: maxToken(stored.reasoningTokens, proposed.reasoningTokens),
-+    segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed.segmentCalls ?? 0),
-+    usageReconciliation: mergeUsageReconciliation(
-+      stored.usageReconciliation,
-+      proposed.usageReconciliation,
-+    ),
-+    accountedRestitutionGenerations: [
-+      ...new Set([
-+        ...(stored.accountedRestitutionGenerations ?? []),
-+        ...(proposed.accountedRestitutionGenerations ?? []),
-+      ]),
-+    ],
-+    emissionHolds: [...byId.values()],
-+  };
- }
+Fichier : web/tests/integration/nora-restitution-resource-cas.pg.test.ts
+Nom : keeps two branch consumptions opposable across an interrupt and a real checkpoint
+Code Studio réel, PostgreSQL isolé, frontière réelle, transport substitué.
 
- export function usageReconciliationFlags(resources: CognitiveResources): {
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/intent-conduction.ts b/projects/sfia-studio-next/web/src/domains/conversation/intent-conduction.ts
-index ca3ade22..47e007fe 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/intent-conduction.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/intent-conduction.ts
-@@ -1228,17 +1228,19 @@ export async function continueAfterProjectCreated(input: {
-           mission = { ...mission, restitution: "PENDING" };
-         }
-         if (carried && continued?.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
--          await markCognitiveUsageReconciliation({
-+          const persisted = await markCognitiveUsageReconciliation({
-             pilotId: input.pilotId,
-             workId: carried.id,
-             state: "UNKNOWN",
-           });
-+          if (!persisted) mission = { ...mission, restitution: "PENDING" };
-         } else if (carried && continued?.streamingNotes?.includes("COGNITIVE_USAGE_UNRECONCILED")) {
--          await markCognitiveUsageReconciliation({
-+          const persisted = await markCognitiveUsageReconciliation({
-             pilotId: input.pilotId,
-             workId: carried.id,
-             state: "UNRECONCILED",
-           });
-+          if (!persisted) mission = { ...mission, restitution: "PENDING" };
-         }
-       } catch {
-         mission = { ...mission, restitution: "PENDING" };
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index 2bbbb8c2..3292764a 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -26,6 +26,7 @@ import {
-   assertSdkInvocationAdmission,
-   attachConfiguredLiveCampaignFromEnv,
-   bindCognitiveResourceGuard,
-+  bindDurableEmissionContext,
-   bindProviderContinuityContext,
-   ensureFrontierOpenAIClientInstalled,
-   getActiveCampaignEnvelope,
-@@ -117,13 +118,20 @@ export type NoraGenerateInput = {
-     unknownUnreconciled?: boolean;
-     partialUnreconciled?: boolean;
-     emissionHolds?: Array<{
--      phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
-+      phase: "RESERVED" | "CONTACTED" | "RELEASED" | "PARTIAL" | "UNCERTAIN" | "SETTLED";
-       reservedInput: number;
-       reservedOutput: number;
-       measuredInput: number | null;
-       measuredOutput: number | null;
-+      incorporated?: boolean;
-     }> | null;
-   } | null;
-+  /** Present when this run belongs to a durable cognitive work. */
-+  durableEmission?: {
-+    pilotId: string;
-+    workId: string;
-+    ownerToken: string;
-+  } | null;
-   /** Final restitution may spend the existing reserve. It does not open tools. */
-   finalizationOnly?: boolean;
-   /** Probe and restitution keep a short SDK loop. */
-@@ -2864,6 +2872,7 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
-           }),
-           finalizationOnly: input.finalizationOnly === true,
-         });
-+        bindDurableEmissionContext(input.durableEmission ?? null);
-         if (studio) {
-           const plan = planProviderContinuity({
-             mode: resolveProviderContinuityMode(),
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-index 65cc7c15..b85074b2 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-@@ -261,6 +261,11 @@ type FrontierStore = {
-     studio: StudioContinuitySnapshot | null;
-     chain: ProviderChainRef | null;
-   };
-+  durableEmission: {
-+    pilotId: string;
-+    workId: string;
-+    ownerToken: string;
-+  } | null;
-   /**
-    * Cumulative cognitive-work ceiling for the operational path (no campaign).
-    * Shared by reference with child invocations. Not a second ledger.
-@@ -287,6 +292,9 @@ export type CognitiveResourceGuard = {
-   /** Open generation holds. A token count is not a hold. */
-   inFlight: number;
-   activeHolds: CognitiveEmissionHold[];
-+  /** Attempts visible across branches before a child scope returns. */
-+  sharedAttempts: HttpAttemptRecord[];
-+  openChildScopes: number;
-   /** Reservations kept after an unknown or one-sided contact. Not freed. */
-   uncertainTokens: number;
-   unknownUnreconciled: boolean;
-@@ -537,6 +545,7 @@ function emptyStore(): FrontierStore {
-     nativeInputCount: null,
-     responseUsageObserved: [],
-     continuity: { studio: null, chain: null },
-+    durableEmission: null,
-     cognitiveGuard: null,
-   };
- }
-@@ -1353,30 +1362,49 @@ export function summarizeFailedEmissionUsage(
-   };
- }
+Oracle constaté, test PASS le 2026-12-08 :
 
--/** Read-only ALS view of HTTP attempts that reached commit or uncertain (no bodies). */
-+function snapshotOf(rec: HttpAttemptRecord): HttpAttemptSnapshot {
-+  return {
-+    attemptId: rec.attemptId,
-+    state: rec.state,
-+    kind: rec.kind,
-+    campaignId: rec.campaignId,
-+    modelHint: rec.modelHint,
-+    urlHost: rec.urlHost,
-+    usageState: rec.usageState,
-+    measuredInputTokens: rec.measuredInputTokens,
-+    measuredOutputTokens: rec.measuredOutputTokens,
-+    measuredTotalTokens: rec.measuredTotalTokens,
-+    measuredCachedInputTokens: rec.measuredCachedInputTokens,
-+    measuredReasoningTokens: rec.measuredReasoningTokens,
-+    providerResponseId: rec.providerResponseId,
-+  };
-+}
-+
-+export type EmissionObservation = {
-+  attempts: HttpAttemptSnapshot[];
-+  /** False while a child branch is still inside its scope. */
-+  collectionComplete: boolean;
-+};
-+
-+/** Attempts visible now, including a child that has not returned yet. */
-+export function observeEmissions(): EmissionObservation {
-+  const current = getFrontierAlsStore();
-+  if (!current) return { attempts: [], collectionComplete: true };
-+  const byId = new Map<string, HttpAttemptRecord>();
-+  for (const rec of current.cognitiveGuard?.sharedAttempts ?? []) byId.set(rec.attemptId, rec);
-+  for (const rec of current.attempts.values()) byId.set(rec.attemptId, rec);
-+  const attempts = [...byId.values()]
-+    .filter((rec) => rec.state !== "RELEASED")
-+    .map(snapshotOf);
-+  return {
-+    attempts,
-+    collectionComplete: (current.cognitiveGuard?.openChildScopes ?? 0) === 0,
-+  };
-+}
-+
-+/** Read-only ALS view of HTTP attempts that reached commit, uncertain, or are still open. */
- export function getHttpAttemptsSnapshot(): HttpAttemptSnapshot[] {
--  const s = getFrontierAlsStore();
--  if (!s) return [];
--  const out: HttpAttemptSnapshot[] = [];
--  for (const rec of s.attempts.values()) {
--    if (rec.state !== "COMMITTED" && rec.state !== "UNCERTAIN") continue;
--    out.push({
--      attemptId: rec.attemptId,
--      state: rec.state,
--      kind: rec.kind,
--      campaignId: rec.campaignId,
--      modelHint: rec.modelHint,
--      urlHost: rec.urlHost,
--      usageState: rec.usageState,
--      measuredInputTokens: rec.measuredInputTokens,
--      measuredOutputTokens: rec.measuredOutputTokens,
--      measuredTotalTokens: rec.measuredTotalTokens,
--      measuredCachedInputTokens: rec.measuredCachedInputTokens,
--      measuredReasoningTokens: rec.measuredReasoningTokens,
--      providerResponseId: rec.providerResponseId,
--    });
--  }
--  return out;
-+  return observeEmissions().attempts;
- }
+1. Travail chargé : input 1000, output 200, propriétaire owner-a, statut RUNNING, bail vivant, révision de départ 4.
+2. Deux générations entrent dans le transport substitué. À cet instant la ligne PostgreSQL porte deux holds RESERVED et le compteur est encore 1000. Le contact n'a pas encore répondu.
+3. L'enfant lève une erreur après la réservation. Le parent répond 80 input et 40 output.
+4. Avant tout checkpoint : input 1080, output 240, un hold SETTLED incorporé, un hold UNCERTAIN, usageReconciliation UNKNOWN.
+5. Checkpoint réel avec un delta distinct proposé de 1300 sur une base 1000. Résultat input 1380, output 240, UNKNOWN conservé.
+6. Relecture PostgreSQL dans une nouvelle requête : 1380, le hold UNCERTAIN est toujours là, durableUnsettledTokens > 0.
+7. Rejeu du règlement SETTLED avec les mêmes 80/40 : true, input reste 1380.
+8. Autorité : owner-a accepté ; après remplacement par owner-b, owner-a refusé ; bail RUNNING expiré refusé.
 
- export type DirectOpenGuard =
-@@ -1526,6 +1554,8 @@ export function bindCognitiveResourceGuard(input: {
-     measuredThisRun: 0,
-     inFlight: 0,
-     activeHolds: [],
-+    sharedAttempts: [],
-+    openChildScopes: 0,
-     uncertainTokens: 0,
-     unknownUnreconciled: input?.unknownUnreconciled === true,
-     partialUnreconciled: input?.partialUnreconciled === true,
-@@ -1545,11 +1575,12 @@ export function bindCognitiveResourceGuard(input: {
- }
+Ce n'est pas une fin normale rebaptisée crash. La lecture durable a lieu entre la mesure et le checkpoint.
 
- export type DurableEmissionHoldView = {
--  phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
-+  phase: "RESERVED" | "CONTACTED" | "RELEASED" | "PARTIAL" | "UNCERTAIN" | "SETTLED";
-   reservedInput: number;
-   reservedOutput: number;
-   measuredInput: number | null;
-   measuredOutput: number | null;
-+  incorporated?: boolean;
- };
+## 7. Autres oracles
 
- function applyDurableEmissionHolds(
-@@ -1559,13 +1590,23 @@ function applyDurableEmissionHolds(
-   if (guard.durableHoldsApplied || !holds || holds.length === 0) return;
-   guard.durableHoldsApplied = true;
-   for (const hold of holds) {
--    const settledKnown =
--      hold.phase === "SETTLED" && hold.measuredInput != null && hold.measuredOutput != null;
--    if (settledKnown) continue;
--    guard.uncertainTokens +=
--      Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
--    if (hold.phase === "SETTLED") guard.partialUnreconciled = true;
--    else guard.unknownUnreconciled = true;
-+    if (hold.phase === "RELEASED") continue;
-+    if (hold.phase === "SETTLED" && hold.incorporated) continue;
-+    if (hold.phase === "SETTLED") {
-+      guard.uncertainTokens +=
-+        Math.max(0, hold.measuredInput ?? 0) + Math.max(0, hold.measuredOutput ?? 0);
-+      continue;
-+    }
-+    if (hold.phase === "PARTIAL") {
-+      const known =
-+        (hold.measuredInput != null ? hold.measuredInput : hold.reservedInput) +
-+        (hold.measuredOutput != null ? hold.measuredOutput : hold.reservedOutput);
-+      guard.uncertainTokens += Math.max(0, known);
-+      guard.partialUnreconciled = true;
-+      continue;
-+    }
-+    guard.uncertainTokens += Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
-+    if (hold.phase === "UNCERTAIN") guard.unknownUnreconciled = true;
-   }
- }
+- Consommations distinctes : stocké 1200 avec hold incorporé 200, proposé 1300, résultat 1500.
+- Même consommation, proposé égal à la base 1000 : résultat 1200. Pas de second débit.
+- Snapshot 1 contre durable 1000 sans hold incorporé : le test de checkpoint existant reste à 1000. Les deux holds sont conservés.
+- Deux holds UNCERTAIN, règlement de A en 10/4 : A SETTLED, B UNCERTAIN, global UNKNOWN, input 1010.
+- Trois échecs CAS forcés sur recordRestitutionResourceDelta sans tokens : recorded false, reason REVISION_CONFLICT, statut SUSPENDED, cause COGNITIVE_USAGE_UNRECONCILED. Une réservation suivante est refusée.
+- Collision de révision métier : le test de checkpoint existant refuse encore « révision métier concurrente ».
+- Observation : pendant le chevauchement, collectionComplete false et 2 tentatives. L'enfant finit d'abord : une tentative COMMITTED, le parent encore ouvert, collectionComplete true parce qu'aucun scope enfant ne reste. À la fin : 2 COMMITTED, 160 input mesurés, measuredThisRun 240, seconde lecture aux mêmes identifiants.
+- Parent réussi et transport enfant en erreur : measuredThisRun 120, un COMMITTED à 80, un UNCERTAIN à 0 token mesuré.
+- Chevauchement de deux branches : inFlight 2, troisième branche refusée COGNITIVE_EMISSION_IN_FLIGHT, measured 240.
+- Réserve : le test de continuité existant passe. À 2 000 000 aucun contact de génération. À 1 990 000 la restitution racine reste admise dans le reliquat. Le corps bloqué par la réserve reste vide. La phrase Studio n'est pas revenue.
+- Annulation avant contact : le test existant voit generationContact false.
 
-@@ -1751,6 +1792,16 @@ function admitCognitiveResourceEmission(
-   return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
- }
+## 8. Matrices
 
-+function shareStoredAttempt(attemptId: string): void {
-+  const current = store();
-+  const record = current.attempts.get(attemptId);
-+  const guard = current.cognitiveGuard;
-+  if (!record || !guard) return;
-+  if (!guard.sharedAttempts.some((item) => item.attemptId === attemptId)) {
-+    guard.sharedAttempts.push(record);
-+  }
-+}
-+
- function noteCognitiveEmissionOpened(
-   attemptId: string,
-   reservedInput: number,
-@@ -1963,6 +2014,7 @@ export function reserveHttpEmission(input: {
-       createdAtMs: Date.now(),
-       ...unsetMeasuredUsage(),
-     });
-+    shareStoredAttempt(attemptId);
-     return {
-       ok: true,
-       attemptId,
-@@ -2023,6 +2075,7 @@ export function reserveHttpEmission(input: {
-       createdAtMs: Date.now(),
-       ...unsetMeasuredUsage(),
-     });
-+    shareStoredAttempt(attemptId);
-     return {
-       ok: true,
-       attemptId,
-@@ -2269,6 +2322,7 @@ export function reserveHttpEmission(input: {
-     createdAtMs: Date.now(),
-     ...unsetMeasuredUsage(),
-   });
-+  shareStoredAttempt(attemptId);
+### F01 à F05
 
-   return {
-     ok: true,
-@@ -2507,6 +2561,7 @@ export function __resetProviderEmissionFrontierForTests(): void {
-     s.modelHint = null;
-     s.captureHttpMeta = false;
-     s.nativeInputCount = null;
-+    s.durableEmission = null;
-     s.cognitiveGuard = null;
-   }
-   processCampaignRegistry.clear();
-@@ -2543,6 +2598,7 @@ function invocationChildStore(
-     nativeInputCount: null,
-     responseUsageObserved: [],
-     continuity: { studio: null, chain: null },
-+    durableEmission: parent.durableEmission,
-     cognitiveGuard: parent.cognitiveGuard,
-   };
- }
-@@ -2586,9 +2642,13 @@ function runInInvocationScope<T>(fn: () => T, branch: "same" | "child"): T {
-   const parent = als.getStore();
-   if (!parent) return als.run(emptyStore(), fn);
-   const child = invocationChildStore(parent, branch);
-+  if (branch === "child" && parent.cognitiveGuard) parent.cognitiveGuard.openChildScopes += 1;
-   try {
-     return als.run(child, fn);
-   } finally {
-+    if (branch === "child" && parent.cognitiveGuard) {
-+      parent.cognitiveGuard.openChildScopes = Math.max(0, parent.cognitiveGuard.openChildScopes - 1);
-+    }
-     mergeInvocationChild(parent, child);
-   }
- }
-@@ -2600,13 +2660,27 @@ async function runInInvocationScopeAsync<T>(
-   const parent = als.getStore();
-   if (!parent) return als.run(emptyStore(), fn);
-   const child = invocationChildStore(parent, branch);
-+  if (branch === "child" && parent.cognitiveGuard) parent.cognitiveGuard.openChildScopes += 1;
-   try {
-     return await als.run(child, fn);
-   } finally {
-+    if (branch === "child" && parent.cognitiveGuard) {
-+      parent.cognitiveGuard.openChildScopes = Math.max(0, parent.cognitiveGuard.openChildScopes - 1);
-+    }
-     mergeInvocationChild(parent, child);
-   }
- }
+F01.a. Constat : les restitutions ne transmettaient pas les holds. Acquis : chargement des compteurs et des drapeaux. Correction : emissionHolds et ownerToken existant. Preuve : diff de service.ts, intent-conduction.ts, mission-continuity.ts, et le scénario qui consomme ce contrat sur la frontière. Les handlers HTTP eux-mêmes n'ont pas été exécutés. État : FIXED au périmètre du câblage. Exit : Morris. Non CLOSED.
 
-+export function bindDurableEmissionContext(input: {
-+  pilotId: string;
-+  workId: string;
-+  ownerToken: string;
-+} | null): void {
-+  const current = als.getStore();
-+  if (!current) return;
-+  current.durableEmission = input;
-+}
-+
- export function requireCampaignContextOrThrow(): void {
-   const c = store().campaign;
-   if (!c || c.required) {
-@@ -3069,6 +3143,53 @@ export function createFrontierAwareFetch(
-         "cancelled after reservation and before contact",
-       );
-     }
-+    const durable = alsStore.durableEmission;
-+    if (durable) {
-+      const { reserveDurableEmissionHold, settleDurableEmissionHold } = await import(
-+        "./cognitive-work"
-+      );
-+      let wrote = false;
-+      try {
-+        wrote = await reserveDurableEmissionHold({
-+          pilotId: durable.pilotId,
-+          workId: durable.workId,
-+          ownerToken: durable.ownerToken,
-+          hold: {
-+            emissionId: reservation.attemptId,
-+            branchId: alsStore.invocationId,
-+            phase: "RESERVED",
-+            reservedInput: reservation.reservedInputTokens,
-+            reservedOutput: reservation.reservedOutputTokens,
-+            measuredInput: null,
-+            measuredOutput: null,
-+          },
-+        });
-+      } catch {
-+        wrote = false;
-+      }
-+      if (!wrote || init?.signal?.aborted) {
-+        if (wrote) {
-+          await settleDurableEmissionHold({
-+            pilotId: durable.pilotId,
-+            workId: durable.workId,
-+            ownerToken: durable.ownerToken,
-+            emissionId: reservation.attemptId,
-+            phase: "RELEASED",
-+          });
-+        }
-+        releaseProviderEmission({
-+          attemptId: reservation.attemptId,
-+          reservedSlots: reservation.reservedSlots,
-+          contacted: false,
-+        });
-+        throw new ProviderEmissionRefusedError(
-+          wrote ? "CANCELLED" : "CAMPAIGN_ENVELOPE_EXHAUSTED",
-+          wrote
-+            ? "cancelled while the durable reservation was being confirmed"
-+            : "durable reservation was not confirmed",
-+        );
-+      }
-+    }
-     try {
-       const res = await baseFetch(input, nextInit);
-       // A-posteriori tool_usage.web_search.num_requests when present.
-@@ -3206,6 +3327,25 @@ export function createFrontierAwareFetch(
-         measuredOutputTokens,
-         hostedSearchDelta: envelopeHostedDelta,
-       });
-+      if (durable) {
-+        const { settleDurableEmissionHold } = await import("./cognitive-work");
-+        const settled = await settleDurableEmissionHold({
-+          pilotId: durable.pilotId,
-+          workId: durable.workId,
-+          ownerToken: durable.ownerToken,
-+          emissionId: reservation.attemptId,
-+          phase: "SETTLED",
-+          measuredInput: measuredInputTokens,
-+          measuredOutput: measuredOutputTokens,
-+        });
-+        if (!settled) {
-+          markProviderEmissionUncertain({ attemptId: reservation.attemptId });
-+          throw new ProviderEmissionRefusedError(
-+            "CAMPAIGN_ENVELOPE_EXHAUSTED",
-+            "durable settlement was not confirmed",
-+          );
-+        }
-+      }
-       if (alsStore.captureHttpMeta || alsStore.responseUsageObserved) {
-         alsStore.responseUsageObserved.push({
-           attemptId: reservation.attemptId,
-@@ -3219,6 +3359,16 @@ export function createFrontierAwareFetch(
-       return res;
-     } catch (e) {
-       markProviderEmissionUncertain({ attemptId: reservation.attemptId });
-+      if (durable) {
-+        const { settleDurableEmissionHold } = await import("./cognitive-work");
-+        await settleDurableEmissionHold({
-+          pilotId: durable.pilotId,
-+          workId: durable.workId,
-+          ownerToken: durable.ownerToken,
-+          emissionId: reservation.attemptId,
-+          phase: "UNCERTAIN",
-+        });
-+      }
-       throw e;
-     }
-   }) as typeof fetch;
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-index 156e0ea0..58c06e18 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-@@ -1938,7 +1938,15 @@ export async function runNoraCognitiveTurn(
-             partialUnreconciled:
-               probeCarry.partialUnreconciled ||
-               usageReconciliationFlags(work.resources).partialUnreconciled,
-+            emissionHolds: work.resources.emissionHolds,
-           },
-+          durableEmission: work.ownerToken
-+            ? {
-+                pilotId: input.pilotId,
-+                workId: work.id,
-+                ownerToken: work.ownerToken,
-+              }
-+            : null,
-           continuityStudio: buildStudioContinuityFromWork(
-             work,
-             {
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 06bca4c5..a56f2c79 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -5671,17 +5671,25 @@ export async function postUserMessageAndNora(
-           restitutionPending = true;
-         }
-         if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
--          await markCognitiveUsageReconciliation({
-+          const persisted = await markCognitiveUsageReconciliation({
-             pilotId,
-             workId,
-             state: "UNKNOWN",
-           });
-+          if (!persisted) {
-+            continueFailedAfterEffect = true;
-+            restitutionPending = true;
-+          }
-         } else if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNRECONCILED")) {
--          await markCognitiveUsageReconciliation({
-+          const persisted = await markCognitiveUsageReconciliation({
-             pilotId,
-             workId,
-             state: "UNRECONCILED",
-           });
-+          if (!persisted) {
-+            continueFailedAfterEffect = true;
-+            restitutionPending = true;
-+          }
-         }
-         }
-       } catch {
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-index e1f39e8a..54bbb17b 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-@@ -9,7 +9,7 @@ import {
-   effectiveTariffRates,
-   getTariffEntry,
- } from "./cognitive-resources/tariff-catalog";
--import { getHttpAttemptsSnapshot } from "./provider-emission-frontier";
-+import { getHttpAttemptsSnapshot, observeEmissions } from "./provider-emission-frontier";
- import {
-   extractProviderUsageFromRunResult,
-   type ProviderRequestUsageEntry,
-@@ -977,8 +977,17 @@ export async function recordNoraProviderUsageWithHttpCorrelation(
- async function recordNoraProviderUsageWithHttpCorrelationBody(
-   input: NoraProviderUsageHookInput,
- ): Promise<RecordProviderUsageObservationResult> {
--  const httpAttempts = getHttpAttemptsSnapshot();
-+  const observation = observeEmissions();
-+  const httpAttempts = observation.collectionComplete
-+    ? observation.attempts.filter((attempt) => attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN")
-+    : getHttpAttemptsSnapshot().filter((attempt) => attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN");
-   const sdkAttemptId = input.attemptId?.trim() ?? "";
-+  if (!observation.collectionComplete) {
-+    input = {
-+      ...input,
-+      correlationLimits: [...(input.correlationLimits ?? []), "EMISSION_COLLECTION_INCOMPLETE"],
-+    };
-+  }
+F01.b. Constat : pas de relecture d'autorité entre l'écriture et le fetch. Correction : durableEmissionAuthorityAllowsContact, RELEASE et aucun fetch si refus. Preuve exécutée : prédicat faux après changement de propriétaire et après bail expiré. La fenêtre entre les deux attentes n'est pas injectée : un seam de test aurait été un mécanisme réservé aux tests. Le refus de fetch est le même chemin que l'écriture refusée et que l'annulation, déjà exécutés avec zéro génération. État : FIXED avec réserve R1. Non CLOSED.
 
-   if (httpAttempts.length === 0) {
-     return recordNoraProviderUsageFromRunResult(input);
-diff --git a/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-index 1fb913df..505b9831 100644
---- a/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-+++ b/projects/sfia-studio-next/web/tests/integration/nora-restitution-resource-cas.pg.test.ts
-@@ -5,7 +5,7 @@
- import { eq } from "drizzle-orm";
- import { describe, expect, it } from "vitest";
- import { db } from "@/db/client";
--import { cognitiveWorks, documentRevisions, documents, pilots, preparations } from "@/db/schema";
-+import { cognitiveWorkCheckpoints, cognitiveWorks, documentRevisions, documents, pilots, preparations } from "@/db/schema";
- import {
-   recordRestitutionResourceDelta,
-   nextUsageReconciliation,
-@@ -14,7 +14,19 @@ import {
-   settleDurableEmissionHold,
-   durableUnsettledTokens,
-   markCognitiveUsageReconciliation,
-+  checkpointCognitiveWork,
-+  __forceCognitiveResourceCasMisses,
- } from "@/domains/conversation/cognitive-work";
-+import { createHash } from "node:crypto";
-+import {
-+  bindCognitiveResourceGuard,
-+  bindDurableEmissionContext,
-+  createFrontierAwareFetch,
-+  observeEmissions,
-+  runWithCognitiveBranchAsync,
-+  runWithProviderEmissionStoreAsync,
-+  __resetProviderEmissionFrontierForTests,
-+} from "@/domains/conversation/provider-emission-frontier";
- import {
-   DOCUMENT_REVISION_READ_MAX_CHARS,
-   documentRevisionReadWindow,
-@@ -329,7 +341,11 @@ describe("restitution resource accounting", () => {
-     const { pilotId, workId } = await seedWork();
-     await db
-       .update(cognitiveWorks)
--      .set({ ownerToken: "owner-a" })
-+      .set({
-+        ownerToken: "owner-a",
-+        status: "RUNNING",
-+        leaseUntil: new Date(Date.now() + 60 * 60 * 1000),
-+      })
-       .where(eq(cognitiveWorks.id, workId));
-     const reserved = await reserveDurableEmissionHold({
-       pilotId,
-@@ -360,7 +376,7 @@ describe("restitution resource accounting", () => {
-         measuredOutput: null,
-       },
-     });
--    expect(duplicate).toBe(true);
-+    expect(duplicate).toBe(false);
-     const reloaded = (
-       await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
-     )[0]!;
-@@ -422,10 +438,187 @@ describe("restitution resource accounting", () => {
-       usageReconciliation?: string;
-       emissionHolds?: Array<{ phase: string; measuredInput: number | null }>;
-     };
--    expect(after.emissionHolds?.[0]?.phase).toBe("UNCERTAIN");
--    expect(after.emissionHolds?.[0]?.measuredInput).toBeNull();
--    expect(after.inputTokens).toBe(1000);
--    expect(after.usageReconciliation).toBe("UNKNOWN");
--    expect(durableUnsettledTokens(after)).toBe(6_000);
-+    expect(after.emissionHolds?.[0]?.phase).toBe("SETTLED");
-+    expect(after.emissionHolds?.[0]?.measuredInput).toBe(10);
-+    expect(after.inputTokens).toBe(1010);
-+    expect(after.usageReconciliation).toBe("RECONCILED");
-+    expect(durableUnsettledTokens(after)).toBe(0);
-+  });
-+
-+  it("checkpoints after resource writes and refuses a revoked owner, an expired lease and a missed CAS", async () => {
-+    const { pilotId, workId } = await seedWork();
-+    const lease = new Date(Date.now() + 60 * 60 * 1000);
-+    await db
-+      .update(cognitiveWorks)
-+      .set({ ownerToken: "owner-a", status: "RUNNING", leaseUntil: lease })
-+      .where(eq(cognitiveWorks.id, workId));
-+    expect(
-+      await reserveDurableEmissionHold({
-+        pilotId,
-+        workId,
-+        ownerToken: "owner-a",
-+        hold: {
-+          emissionId: "em_a",
-+          branchId: "root",
-+          phase: "RESERVED",
-+          reservedInput: 5_000,
-+          reservedOutput: 1_000,
-+          measuredInput: null,
-+          measuredOutput: null,
-+        },
-+      }),
-+    ).toBe(true);
-+    expect(
-+      await reserveDurableEmissionHold({
-+        pilotId,
-+        workId,
-+        ownerToken: "owner-a",
-+        hold: {
-+          emissionId: "em_b",
-+          branchId: "child",
-+          phase: "RESERVED",
-+          reservedInput: 2_000,
-+          reservedOutput: 0,
-+          measuredInput: null,
-+          measuredOutput: null,
-+        },
-+      }),
-+    ).toBe(true);
-+    const saved = await checkpointCognitiveWork({
-+      pilotId,
-+      workId,
-+      ownerToken: "owner-a",
-+      expectedRevision: 4,
-+      cause: "SEGMENT_COMPLETE",
-+      state: createEmptyInvestigation("segment"),
-+      resources: { segmentCalls: 1, inputTokens: 1, outputTokens: 0 },
-+    });
-+    expect(saved.resources.emissionHolds).toHaveLength(2);
-+    expect(saved.resources.inputTokens).toBe(1000);
-+    await db.insert(cognitiveWorkCheckpoints).values({
-+      id: newId("cgcp"),
-+      workId,
-+      revision: saved.revision + 5,
-+      parentRevision: saved.revision,
-+      cause: "SEGMENT_COMPLETE",
-+      payloadJson: "{}",
-+      resourcesJson: "{}",
-+    });
-+    await db
-+      .update(cognitiveWorks)
-+      .set({ revision: saved.revision + 1 })
-+      .where(eq(cognitiveWorks.id, workId));
-+    await expect(
-+      checkpointCognitiveWork({
-+        pilotId,
-+        workId,
-+        ownerToken: "owner-a",
-+        expectedRevision: saved.revision,
-+        cause: "SEGMENT_COMPLETE",
-+        state: createEmptyInvestigation("collision"),
-+      }),
-+    ).rejects.toThrow(/révision métier/);
-+
-+    await db
-+      .update(cognitiveWorks)
-+      .set({ leaseUntil: new Date(Date.now() - 60_000), revision: saved.revision })
-+      .where(eq(cognitiveWorks.id, workId));
-+    expect(
-+      await reserveDurableEmissionHold({
-+        pilotId,
-+        workId,
-+        ownerToken: "owner-a",
-+        hold: {
-+          emissionId: "em_late",
-+          branchId: "root",
-+          phase: "RESERVED",
-+          reservedInput: 10,
-+          reservedOutput: 10,
-+          measuredInput: null,
-+          measuredOutput: null,
-+        },
-+      }),
-+    ).toBe(false);
-+
-+    __forceCognitiveResourceCasMisses(3);
-+    const marked = await markCognitiveUsageReconciliation({
-+      pilotId,
-+      workId,
-+      state: "UNKNOWN",
-+      ownerToken: "owner-a",
-+    });
-+    __forceCognitiveResourceCasMisses(0);
-+    expect(marked).toBe(false);
-+    const row = (
-+      await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
-+    )[0]!;
-+    expect(JSON.parse(row.resourcesJson).usageReconciliation).toBeUndefined();
-+  });
-+
-+  it("writes the durable hold before the substituted transport is contacted", async () => {
-+    const { pilotId, workId } = await seedWork();
-+    await db
-+      .update(cognitiveWorks)
-+      .set({
-+        ownerToken: "owner-a",
-+        status: "RUNNING",
-+        leaseUntil: new Date(Date.now() + 60 * 60 * 1000),
-+      })
-+      .where(eq(cognitiveWorks.id, workId));
-+    const key = "sk-test-durable-frontier-dddd";
-+    process.env.STUDIO_LANE = "DEV";
-+    process.env.OPENAI_API_KEY = key;
-+    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = createHash("sha256").update(key, "utf8").digest("hex").slice(0, 16);
-+    let seen = 0;
-+    const transport: typeof fetch = async () => {
-+      const row = (
-+        await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
-+      )[0]!;
-+      const holds = JSON.parse(row.resourcesJson).emissionHolds as Array<{ phase: string }>;
-+      expect(holds.some((hold) => hold.phase === "RESERVED")).toBe(true);
-+      seen += 1;
-+      return new Response(
-+        JSON.stringify({
-+          id: "resp_durable",
-+          object: "response",
-+          status: "completed",
-+          model: "gpt-6-luna",
-+          output: [],
-+          usage: { input_tokens: 80, output_tokens: 40 },
-+        }),
-+        { status: 200, headers: { "content-type": "application/json" } },
-+      );
-+    };
-+    const guarded = createFrontierAwareFetch(transport);
-+    await runWithProviderEmissionStoreAsync(async () => {
-+      bindCognitiveResourceGuard({ inputTokens: 1000, outputTokens: 200, segmentCalls: 1 });
-+      bindDurableEmissionContext({ pilotId, workId, ownerToken: "owner-a" });
-+      const parent = guarded("https://api.openai.com/v1/responses", {
-+        method: "POST",
-+        body: JSON.stringify({
-+          model: "gpt-6-luna",
-+          reasoning: { effort: "medium" },
-+          sfia_native_input_tokens: 80,
-+          max_output_tokens: 40,
-+        }),
-+      });
-+      const child = runWithCognitiveBranchAsync(async () => {
-+        const view = observeEmissions();
-+        expect(view.collectionComplete).toBe(false);
-+        return guarded("https://api.openai.com/v1/responses", {
-+          method: "POST",
-+          body: JSON.stringify({
-+            model: "gpt-6-luna",
-+            reasoning: { effort: "medium" },
-+          sfia_native_input_tokens: 30,
-+          max_output_tokens: 20,
-+        }),
-+        });
-+      });
-+      await Promise.all([parent, child]);
-+      expect(observeEmissions().collectionComplete).toBe(true);
-+    });
-+    expect(seen).toBe(2);
-+    __resetProviderEmissionFrontierForTests();
-   });
- });
-diff --git a/projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts b/projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts
-index 6610dcc7..f883bf4d 100644
---- a/projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/effective-output-bound.test.ts
-@@ -10,6 +10,8 @@ function guard(committed: number): CognitiveResourceGuard {
-     measuredThisRun: 0,
-     inFlight: 0,
-     activeHolds: [],
-+    sharedAttempts: [],
-+    openChildScopes: 0,
-     uncertainTokens: 0,
-     durableHoldsApplied: false,
-     unknownUnreconciled: false,
-diff --git a/projects/sfia-studio-next/web/tests/unit/native-nora-integrated-reserve.integration.test.ts b/projects/sfia-studio-next/web/tests/unit/native-nora-integrated-reserve.integration.test.ts
-index 4aac7dca..889cd947 100644
---- a/projects/sfia-studio-next/web/tests/unit/native-nora-integrated-reserve.integration.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/native-nora-integrated-reserve.integration.test.ts
-@@ -93,7 +93,7 @@ describe("Nora restitution hold", () => {
-         });
-         expect(responses).toBe(0);
-         expect(result.qualification.status).toBe("UNAVAILABLE");
--        expect(result.content).toContain("Limite technique");
-+        expect(result.content).toBe("");
-         expect(result.qualification.workDisposition).toBeUndefined();
-       } finally {
-         Object.assign(process.env, prev);
-```
+F02. Constat : max des totaux. Correction : delta net sur la base hors holds incorporés, et omission de l'usage déjà incorporé dans le delta nominal. Preuve : 1500, 1200, snapshot 1 conservé, scénario 1000 puis 1080 puis 1380. État : FIXED. Non CLOSED.
 
-## 11. Liens
+F03. Constat : un règlement effaçait l'incertitude des autres holds ; un échec de persistance après commit ne pouvait plus être distingué. Correction : reconciliationAfterHoldSettlement ; en cas d'échec de règlement, mesure connue conservée, partialUnreconciled, pas de second contact. Preuve exécutée : deux holds, A réglé, B et le global restent UNKNOWN. La branche « règlement durable retourne false » est dans le code et n'a pas été exécutée. État : FIXED avec réserve R2. Non CLOSED.
 
-- https://github.com/mcleland147/sfia-workspace/commit/eae6efd07c5a4485e98a325f951e658461ab06d5
-- https://github.com/mcleland147/sfia-workspace/compare/02ceba9a11035e9db1a6305df1a595f2e7dc7189...eae6efd07c5a4485e98a325f951e658461ab06d5
-- https://github.com/mcleland147/sfia-workspace/compare/7d4e83afb91c42eef13a8162c72d16ac29a07ce1...eae6efd07c5a4485e98a325f951e658461ab06d5
-- https://github.com/mcleland147/sfia-workspace/tree/eae6efd07c5a4485e98a325f951e658461ab06d5/projects/sfia-studio-next
-- https://github.com/mcleland147/sfia-workspace/tree/eae6efd07c5a4485e98a325f951e658461ab06d5/projects/sfia-studio-next/web
-- https://github.com/mcleland147/sfia-workspace/tree/eae6efd07c5a4485e98a325f951e658461ab06d5/projects/sfia-studio-next/web/src
+F04. Constat : le booléen du marqueur était ignoré. Correction : false suspend le travail et retourne REVISION_CONFLICT. Preuve : trois misses, false, SUSPENDED, cause posée, réservation suivante refusée. L'effet métier n'est pas dans ce test parce que la fonction retourne avant toute nouvelle écriture de consommation et que les appelants existants ne rejouent pas l'effet quand recorded est faux. État : FIXED. Non CLOSED.
 
-## 12. Verdict proposé
+F05. Constat : preuve insuffisante, pas un défaut d'interface démontré. Code d'observation inchangé. Preuve : parent/enfant succès, enfant en erreur, enfant terminé avant le parent, tentative incertaine sans tokens, lecture répétée sans double débit, attribution par tentative. État : FIXED pour l'interface et les preuves demandées. Registre de missions, join, abandon et heartbeat restent E2/E3. Non CLOSED.
 
-READY FOR REVIEW — E1 REMEDIATED CHECKPOINT
+### E1.1 à E1.8
+
+E1.1 Admission et settlement. Réalisé depuis 02ceba9a et eae6efd0, conservé. Preuve actuelle : scénario directeur et suite d'admission. DETERMINISTIC PROVEN sur le transport substitué.
+
+E1.2 Concurrence. Deux branches, troisième refusée, chevauchement inFlight 2. DETERMINISTIC PROVEN.
+
+E1.3 Identité et règlement. Holds distincts, rejeu identique sans double débit, incertitude indépendante. DETERMINISTIC PROVEN. Réserve R2 sur l'échec de persistance après mesure connue.
+
+E1.4 Isolation. Contextes parent/enfant et nesting SDK inchangés. Les suites de continuité et de frontière SDK passent. DETERMINISTIC PROVEN sur les suites rejouées.
+
+E1.5 Annulation. Avant contact : prouvé. Après contact : la tentative devient UNCERTAIN. Perte d'autorité connue : prédicat prouvé, réserve R1 sur l'injection de la fenêtre.
+
+E1.6 Usages. Le delta n'ajoute pas une seconde fois l'usage incorporé. Probe conservé dans la formule du delta. DETERMINISTIC PROVEN pour les oracles chiffrés ci-dessus.
+
+E1.7 Consommateurs auxiliaires. Restitution, checkpoint et marqueur rejoués. Campagne, Web et embeddings non réouverts : pas de changement de leur contrat. Voir NOT RUN.
+
+E1.8.A Réconciliation. Incertitudes indépendantes conservées. Un succès entièrement connu sur le seul hold peut revenir à RECONCILED : le test durable existant, un seul hold, attend encore RECONCILED. DETERMINISTIC PROVEN.
+
+E1.8.B Échec CAS. Trois misses, false, suspension, pas de budget faussement certain pour une nouvelle réservation. DETERMINISTIC PROVEN.
+
+E1.8.C Réserve. Suites de continuité et de réserve intégrée PASS sur ce candidat de tests. 1 990 000 admet la restitution racine dans le reliquat. 2 000 000 n'ouvre pas de génération. Le FAIL historique de 7d4e83af n'a pas été rejoué. DETERMINISTIC PROVEN sur l'oracle corrigé.
+
+E1.8.D Durabilité. Hold écrit avant le transport, checkpoint réel, relecture, rejeu. DETERMINISTIC PROVEN.
+
+IMPLEMENTED n'est pas ADOPTED. DETERMINISTIC PROVEN n'est pas READY FOR REAL.
+
+### AC01 à AC12
+
+Contribution E1 seulement. Aucun critère n'est déclaré validé pour la capacité C.
+
+- AC03 intégrité des ressources : contribution prouvée par le scénario 1000 / 1080 / 1380 et l'oracle 1500.
+- AC05 concurrence bornée : deux branches, troisième refusée.
+- AC06 règlement et incertitude : holds indépendants, UNKNOWN conservé.
+- AC09 reprise : suspension si le marqueur n'est pas écrit ; holds rechargés ; pas de rejeu de l'effet dans le chemin comptable.
+- AC11 observation : collectionComplete et attribution par tentative.
+- AC01, AC02, AC04, AC07, AC08, AC10, AC12 : hors de ce cycle. E2, E3 ou E4.
+
+## 9. Simplicité
+
+Réutilisé : holds JSON existants, writeResources, CAS, mergeUsageReconciliation, statuts RUNNING et SUSPENDED, interruptCause, observeEmissions, la réserve et le garde partagé.
+Supprimé comme règle : le maximum des totaux pour input et output. Cache et raisonnement restent au maximum, ce ne sont pas les compteurs en cause.
+Évité : ledger, table, colonne, verrou, worker, moteur de réconciliation, nouveau gate, orchestration.
+Responsabilité nouvelle : aucune décision métier. La suspension après un marqueur non écrit utilise un statut déjà existant pour qu'un budget non écrit ne reparte pas comme certain. Le Pilote n'a pas à réconcilier à la main.
+Dette : réserve R2, et la fenêtre d'autorité R1. Exit : Morris décide si l'exécution manquante de R2 est exigée avant E2. Elle ne demande pas une nouvelle architecture.
+
+## 10. Responsabilités
+
+Studio tient les compteurs, les holds, l'autorité technique et l'état honnête. Studio ne juge pas la pertinence d'une production, ne crée pas de HumanDecision, et ne demande pas au Pilote de solder une consommation. Nora n'est pas réécrite. La délégation nominale reste inactive.
+
+## 11. Commandes et résultats
+
+SHA des suites larges : f7a842b0, arbre src identique à b2d75650 (a1707191). Heure : 2026-12-08 09:54 UTC. Environnement : PostgreSQL de test isolé via le harness, lane DEV. Pas de LIVE.
+
+- tsc -p tsconfig.continuous-integration.json --noEmit : exit 0.
+- vitest run des 18 suites listées ci-dessous : 17 fichiers PASS, 1 fichier avec 1 échec, 114 PASS, 1 FAIL.
+
+Suites PASS, nombre de tests :
+
+- ml5-provider-sdk-frontier.integration.test.ts : 2
+- ml5-c22-restitution-cas.pg.test.ts : 1
+- nora-restitution-resource-continuity.integration.test.ts : 1
+- ml5-c24-fencing-lease.pg.test.ts : 1
+- nora-restitution-resource-cas.pg.test.ts : 8 à ce SHA, puis 9 au candidat après les tests du scénario
+- ml5-cognitive-failure-continuity.pg.test.ts : 3
+- native-nora-integrated-reserve.integration.test.ts : 1
+- ml5-provider-emission-frontier.test.ts : 29
+- ml5-c15-cognitive-work.pg.test.ts : 2
+- ml5-c16-cognitive-ownership.pg.test.ts : 5
+- cognitive-policy.test.ts : 8
+- concurrent-cognitive-admission.test.ts : 5
+- ml5-e03-usage-accounting.test.ts : 14
+- cognitive-resource-guard.test.ts : 14
+- ml5-provider-response-usage.test.ts : 5
+- effective-output-bound.test.ts : 9
+- ml5-provider-response-continuity.test.ts : 4
+
+Échec : ml5-e03-usage-idempotence.pg.test.ts, « records two distinct request ordinals when callOrdinal base is set ». replay.inserted est false. replay.id vaut un UUID au lieu de la chaîne vide. usage-accounting.ts n'est pas dans le diff eae6efd0..b2d75650. Non attribué à cette correction. Non compté comme PASS. Réserve R3.
+
+Scénario directeur et prédicat d'autorité : réexécutés sur l'arbre devenu b2d75650, 1 PASS, 8 autres tests du fichier non relancés dans cette dernière invocation. Ils avaient passé au SHA précédent sur le même arbre src.
+
+next build du worktree détaché b2d75650 : exit 0. BUILD_ID ywzKaNQwQrFeRRSqMrVHZ. Les avertissements lint du build sont préexistants et hors de ce diff.
+
+## 12. NOT RUN
+
+- ml4c-history-tools.pg.test.ts : E4, aucun impact identifié sur les outils d'historique.
+- tests/e2e/nora-conversational-ownership.spec.ts : ce cycle ne touche pas cette UI. Non relancé.
+- Reproduction du FAIL historique à 7d4e83af : non faite. L'oracle corrigé est démontré par les suites de réserve du candidat. Pas de chantier séparé.
+- npm run qualify:check, qualify:build, qualify:start : non utilisés. qualify:start forcerait le login de test sur le DEV nominal.
+- Aucun appel LIVE, aucun dispatch Cursor, aucune campagne de performance.
+- Handlers HTTP de restitution non exécutés de bout en bout. Le câblage est dans le diff. Réserve liée à F01.a, inspection.
+
+Une preuve critique du scénario directeur a été exécutée. L'échec e03 n'est pas une preuve E1 manquante de ce diff.
+
+## 13. Fake / Real
+
+Frontière fournisseur substituée. Persistance, CAS, checkpoint et holds réels sur PostgreSQL isolé. SDK 0.21.0 exercé par ml5-provider-sdk-frontier.integration.test.ts, 2 PASS, dont un second essai HTTP compté par la frontière.
+Niveau : DETERMINISTIC PROVEN pour les invariants E1 exécutés.
+Hors scope : REAL BOUNDARY PROVEN, END-TO-END REAL PROVEN, READY FOR REAL, efficience utilisateur, adoption, qualification LIVE.
+Claims interdits non émis.
+
+## 14. Runtime DEV
+
+URL : http://127.0.0.1:3100
+Port : 3100
+PID : 42615
+SHA : b2d756500bc77f55b42f2fade3fe5536e9834a2e
+BUILD_ID : ywzKaNQwQrFeRRSqMrVHZ
+Worktree : /Users/morris/Projects/sfia-wt-next-dev-b2d75650/projects/sfia-studio-next/web
+Build hors du répertoire servi, worktree détaché au SHA publié.
+Version : 0.0.0-dev. Schéma 032 inchangé. Pas de migration. Pas de reset.
+Modes au boot : cursor=LIVE github=REAL lane=DEV startupHold=historical
+Workspace : /tmp/sfia-c12-cursor-live-ws
+Login : 200, le HTML contient le BUILD_ID.
+/api/portfolio sans session : 401.
+Smoke d'accès seulement. Pas une preuve cognitive. Pas une génération LIVE.
+Flags de session de test : 0 et 0.
+
+RECETTE avant et après : PID 985, port 3200, cwd /Users/morris/Projects/sfia-wt-next-recette-50c4bce3, SHA 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b. Non arrêtée, non reconstruite, non reconnectée.
+Rollback global conservé : 7d4e83afb91c42eef13a8162c72d16ac29a07ce1, worktree /Users/morris/Projects/sfia-wt-next-dev-7d4e83af.
+eae6efd0 reste une base de correction, pas un checkpoint validé par Morris.
+
+## 15. Documentation
+
+construction/delivery-history.md : entrée du 08/12/2026, delivery 2026-12-08-next-parallel-cognition-e1-finalization, base eae6efd0, NO RELEASE, revue Morris en attente. Les deux entrées E1 précédentes sont conservées. Le SHA de la note est 423bd44f, commit qui la contient. Le candidat publié est b2d75650.
+architecture-technique/conducteur-cognitif-et-production-nora.md : note factuelle courte. Pas de réécriture des preuves historiques.
+Suivi v0.5 et dossier d'architecture : non touchés.
+
+## 16. Réserves
+
+R1. La fenêtre entre l'écriture du hold et la relecture d'autorité n'est pas injectée. Impact : le prédicat est prouvé faux dans les deux cas demandés, et le fetch est évité par le même refus que l'écriture manquante. Exit : Morris peut juger la preuve suffisante. Aucun seam de test n'a été ajouté.
+
+R2. L'échec de settleDurableEmissionHold après une réponse connue pose partialUnreconciled et ne rejoue pas le contact. Cette branche n'a pas été exécutée. Impact : le scénario nominal et l'interruption sont prouvés ; ce seul échec de persistance après succès fournisseur reste une lecture de code. Exit : le seam CAS existant peut forcer cet échec dans une preuve ultérieure si Morris l'exige. Pas une nouvelle architecture.
+
+R3. ml5-e03-usage-idempotence, replay.id non vide. Fichier hors diff de ce cycle. Impact : non attribué. Exit : à qualifier à part si le même échec existe sur eae6efd0. Il ne bloque pas l'intégrité des holds démontrée ici.
+
+R4. Le FAIL historique de réserve à 7d4e83af n'a pas été reconstitué. L'oracle du candidat est passé.
+
+## 17. Verdict technique
+
+READY WITH RESERVES — E1 FINALIZED CHECKPOINT
+
 MORRIS E2 GO PENDING
 
-Pas de E1 ACCEPTED BY MORRIS, pas de E2 AUTHORIZED, pas de SOLUTION C ADOPTED, pas de N05 CLOSED, pas de N06, pas de READY FOR MERGE, pas de READY FOR REAL.
+Les invariants critiques exécutés tiennent : somme exacte, pas de double débit sur le chemin nominal, incertitudes indépendantes, checkpoint réel après interruption, reprise protégée par suspension si le marqueur n'est pas écrit, autorité relue, observation attribuée. Les réserves R1 et R2 sont nommées avec leur impact et leur exit. Elles ne déplacent pas un blocage vers E3 ou E4.
+
+Interdits et non déclarés : E1 ACCEPTED BY MORRIS, E2 AUTHORIZED, SOLUTION C ADOPTED, N05 CLOSED, N06 AUTHORIZED, READY FOR MERGE, READY FOR REAL, RELEASED, STABLE AVAILABLE.
+
+États projet inchangés : R5 IN PROGRESS, ML5 OPEN, N05 ACCEPTED WITH RESERVES, N06 NOT AUTHORIZED, N07–N08 NOT RUN, R6 NOT STARTED, NO RELEASE, STABLE NOT AVAILABLE, NOT ADOPTED, RECETTE RUNTIME DIVERGENCE OPEN.
+
+Aucune décision Morris n'est prise par ce rapport. ChatGPT revoit. Morris décide de la clôture, du checkpoint, des réserves, et d'un éventuel GO E2 à partir du SHA qu'il validera.
+
+## 18. Instruction ChatGPT
+
+Avant de répondre à Morris, consulter depuis Git le Review Handoff canonique :
+
+Branche sfia/review-handoff
+Fichier sfia-review-handoff/latest-chatgpt-review.md
+
+Vérifier le SHA exact du handoff. Consulter le candidat feat/next-parallel-cognitive-delegation au SHA b2d756500bc77f55b42f2fade3fe5536e9834a2e. Confronter au suivi v0.5 e1263de0, sections 3.7 et 3.8.
+
+Vérifier le diff correctif depuis eae6efd0, le diff cumulatif depuis 7d4e83af, l'allowlist, F01 à F05, le scénario 1000 / 1080 / 1380, la distinction recouvrement et delta distinct, la conservation des incertitudes, la suspension si le marqueur n'est pas écrit, l'absence de replay métier, l'attribution des observations, les réserves R1 à R4, le code distant, le runtime DEV, l'isolation et le rollback.
+
+Restituer à Morris le résultat livré, le verdict individuel F01 à F05, le scénario intégré, les preuves et les limites, les écarts résiduels, la complexité évitée, le respect des responsabilités, les dépendances E2/E3, le verdict indépendant, une proposition d'actualisation du suivi, et la prochaine décision Morris.
+
+L'accès au code distant ne remplace pas la complétude de ce handoff. Aucun GO E2 ne se déduit de ce rapport.
