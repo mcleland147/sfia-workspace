@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 08/12/2026 — E4-A finalisation assertions (A strict / C bloqué)
+
+Base `3143f7d312202e8a47f095ed070f8f495efcff5a`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integrated-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E4-A : scénario A — chevauchement + expiration synchrone du bail + `heartbeatCognitiveWork` refusé (pas d’oracle 168/64) ; scénario C — assertion stricte `call_prod_early` / `NOT_READY` / `MISSION_NOT_CONSOLIDATED` : **BLOCKED** sur parcours produit (tour UNKNOWN après offre fournisseur, aucun `function_call_output` observé ; P4 SDK inchangé). E4-B non autorisé. Handoff FULL E4-A.
+
 ## ÉTAT COURANT — 08/12/2026 — E4-A qualification technique intégrée
 
 Base `b06a414284abea19f199608452416e027855a3eb`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integrated-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E4-A : assertions renforcées sur `function_call_output` D4/Git, lease pendant overlap, refus production `call_prod_early` sur parcours produit (campagne enveloppe). E4-B non autorisé. Handoff FULL E4-A.

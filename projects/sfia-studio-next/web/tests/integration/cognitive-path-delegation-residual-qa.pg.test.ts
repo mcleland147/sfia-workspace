@@ -28,7 +28,7 @@ import {
   projects,
   technicalContracts,
 } from "@/db/schema";
-import { COGNITIVE_LEASE_MS } from "@/domains/conversation/cognitive-work";
+import { COGNITIVE_LEASE_MS, heartbeatCognitiveWork } from "@/domains/conversation/cognitive-work";
 import { createDevTestSession } from "@/domains/identity/session";
 import { resetScriptedStore, scriptedPutFile } from "@/domains/integrations/scripted-github-provider";
 import { createProjectCommand } from "@/domains/preparation/create-project";
@@ -97,6 +97,19 @@ function captureFunctionCallOutputs(raw: string): CapturedToolOutput[] {
         captured.push({ callId: row.call_id, outputText: String(row.output ?? "") });
       }
     }
+    const walk = (node: unknown) => {
+      if (!node || typeof node !== "object") return;
+      if (Array.isArray(node)) {
+        for (const child of node) walk(child);
+        return;
+      }
+      const row = node as { type?: string; call_id?: string; output?: string };
+      if (row.type === "function_call_output" && row.call_id) {
+        captured.push({ callId: row.call_id, outputText: String(row.output ?? "") });
+      }
+      for (const value of Object.values(node)) walk(value);
+    };
+    walk(parsed);
   } catch {
     /* body may be non-JSON wrapper */
   }
@@ -127,6 +140,61 @@ function decodeToolPayload(outputText: string): Record<string, unknown> {
 
 function recordToolOutputs(raw: string, sink: CapturedToolOutput[]) {
   sink.push(...captureFunctionCallOutputs(raw));
+}
+
+/** Poll until RUNNING, expire lease in PG, and confirm heartbeat renewal is refused. */
+async function expireAndDenyHeartbeatForPreparation(preparationId: string): Promise<void> {
+  await expireCognitiveWorkLeaseForPreparation(preparationId);
+  const row = (
+    await db
+      .select({
+        id: cognitiveWorks.id,
+        ownerToken: cognitiveWorks.ownerToken,
+        status: cognitiveWorks.status,
+      })
+      .from(cognitiveWorks)
+      .where(eq(cognitiveWorks.preparationId, preparationId))
+  )[0];
+  if (!row?.ownerToken) {
+    throw new Error(`owner token missing after lease expiry (${preparationId})`);
+  }
+  const leaseHeld = await heartbeatCognitiveWork({
+    workId: row.id,
+    ownerToken: row.ownerToken,
+  });
+  if (leaseHeld) {
+    throw new Error(`heartbeat renewed after lease expiry (${row.id})`);
+  }
+}
+
+/** Poll until RUNNING, expire lease in PG, and confirm the row is no longer held. */
+async function expireCognitiveWorkLeaseForPreparation(preparationId: string): Promise<void> {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    const rows = await db
+      .select({
+        id: cognitiveWorks.id,
+        status: cognitiveWorks.status,
+        leaseUntil: cognitiveWorks.leaseUntil,
+      })
+      .from(cognitiveWorks)
+      .where(eq(cognitiveWorks.preparationId, preparationId));
+    const row = rows[0];
+    if (row?.status === "RUNNING") {
+      const expiredAt = new Date(Date.now() - COGNITIVE_LEASE_MS - 1);
+      await db.update(cognitiveWorks).set({ leaseUntil: expiredAt }).where(eq(cognitiveWorks.id, row.id));
+      const verify = await db
+        .select({ leaseUntil: cognitiveWorks.leaseUntil })
+        .from(cognitiveWorks)
+        .where(eq(cognitiveWorks.id, row.id));
+      const leaseUntil = verify[0]?.leaseUntil;
+      if (leaseUntil && leaseUntil.getTime() < Date.now()) {
+        return;
+      }
+    }
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  throw new Error(`RUNNING cognitive work not found for preparation ${preparationId} (lease fencing barrier)`);
 }
 
 async function realProject(pilotId: string) {
@@ -326,6 +394,9 @@ describe.sequential("E4-A residual integrated protections", () => {
     let parentCalls = 0;
     let childWaiting = false;
     let overlapObserved = false;
+    let leaseExpiredConfirmed = false;
+    let heartbeatDeniedDuringOverlap = false;
+    let parentSegmentsAfterLeaseExpiry = 0;
     let releaseChild = () => undefined;
     let childEntered = () => undefined;
     const childHold = new Promise<void>((resolve) => {
@@ -352,20 +423,6 @@ describe.sequential("E4-A residual integrated protections", () => {
           if (!childWaiting) {
             childWaiting = true;
             childEntered();
-            void (async () => {
-              await new Promise((r) => setTimeout(r, 30));
-              if (!preparationIdForLease.id) return;
-              const rows = await db
-                .select({ id: cognitiveWorks.id })
-                .from(cognitiveWorks)
-                .where(eq(cognitiveWorks.preparationId, preparationIdForLease.id));
-              const workId = rows[0]?.id;
-              if (!workId) return;
-              await db
-                .update(cognitiveWorks)
-                .set({ leaseUntil: new Date(Date.now() - COGNITIVE_LEASE_MS) })
-                .where(eq(cognitiveWorks.id, workId));
-            })();
           }
           await childHold;
           childWaiting = false;
@@ -379,6 +436,9 @@ describe.sequential("E4-A residual integrated protections", () => {
           });
         }
         parentCalls += 1;
+        if (leaseExpiredConfirmed) {
+          parentSegmentsAfterLeaseExpiry += 1;
+        }
         if (parentCalls === 1) {
           return json({
             id: "resp_launch",
@@ -404,6 +464,12 @@ describe.sequential("E4-A residual integrated protections", () => {
         if (parentCalls === 2) {
           await Promise.race([childReady, new Promise<void>((r) => setTimeout(r, 2_000))]);
           overlapObserved = childWaiting;
+          if (!preparationIdForLease.id) {
+            throw new Error("preparation id missing before lease expiry barrier");
+          }
+          await expireAndDenyHeartbeatForPreparation(preparationIdForLease.id);
+          leaseExpiredConfirmed = true;
+          heartbeatDeniedDuringOverlap = true;
           releaseChild();
           return json({
             id: "resp_recover",
@@ -418,6 +484,11 @@ describe.sequential("E4-A residual integrated protections", () => {
             }],
             usage: { input_tokens: 36, output_tokens: 12 },
           });
+        }
+        if (leaseExpiredConfirmed && parentCalls > 2) {
+          throw new Error(
+            `unauthorized parent provider continuation after lease loss (parentCalls=${parentCalls})`,
+          );
         }
         return json({
           id: "resp_final",
@@ -435,25 +506,35 @@ describe.sequential("E4-A residual integrated protections", () => {
       const posted = await postUserMessageAndNora(session.pilotId, preparation.id, "Lis en parallèle avec bail.", {
         clientTurnKey: `qa_a_lease_${preparation.id}`,
       });
+      expect(leaseExpiredConfirmed).toBe(true);
+      expect(heartbeatDeniedDuringOverlap).toBe(true);
       expect(overlapObserved).toBe(true);
       const works = await db
         .select({
+          id: cognitiveWorks.id,
           resourcesJson: cognitiveWorks.resourcesJson,
           status: cognitiveWorks.status,
           interruptCause: cognitiveWorks.interruptCause,
+          leaseUntil: cognitiveWorks.leaseUntil,
         })
         .from(cognitiveWorks)
         .where(eq(cognitiveWorks.preparationId, preparation.id));
       expect(works).toHaveLength(1);
-      const resources = JSON.parse(works[0]!.resourcesJson ?? "{}") as { inputTokens?: number };
-      const suspended =
-        posted.cognitiveWork?.suspended === true ||
-        works[0]!.status === "SUSPENDED" ||
-        posted.status === "UNKNOWN";
-      expect(suspended || resources.inputTokens === 168).toBe(true);
-      if (posted.cognitiveWork?.suspended) {
-        const reason = posted.cognitiveWork.suspendReason ?? works[0]!.interruptCause ?? "";
-        expect(["COGNITIVE_LEASE_LOST", "PROCESS_OR_LEASE_INTERRUPT", null, ""]).toContain(reason);
+      expect(works[0]!.leaseUntil).toBeTruthy();
+      expect(works[0]!.leaseUntil!.getTime()).toBeLessThan(Date.now());
+      const overlapResources = JSON.parse(works[0]!.resourcesJson ?? "{}") as { inputTokens?: number };
+      expect(overlapResources.inputTokens).not.toBe(168);
+      expect(posted.status).not.toBe("COMPLETE");
+      if (posted.cognitiveWork?.suspendReason != null && posted.cognitiveWork.suspendReason !== "") {
+        expect(posted.cognitiveWork.suspendReason).toBe("COGNITIVE_LEASE_LOST");
+      }
+      if (works[0]!.interruptCause != null && works[0]!.interruptCause !== "") {
+        expect(works[0]!.interruptCause).toBe("COGNITIVE_LEASE_LOST");
+      }
+      if (parentSegmentsAfterLeaseExpiry > 1) {
+        throw new Error(
+          `parent continued provider turns after lease loss (segments=${parentSegmentsAfterLeaseExpiry})`,
+        );
       }
     } finally {
       releaseChild();
@@ -766,8 +847,7 @@ describe.sequential("E4-A residual integrated protections", () => {
     let providerHttpResponses = 0;
     let parentCalls = 0;
     let childDone = false;
-    let productionProviderOffered = false;
-    let productionRefusalObserved = false;
+    let productionCallOffered = false;
     const toolOutputs: CapturedToolOutput[] = [];
     const contractsBefore = (await db.select({ id: technicalContracts.id }).from(technicalContracts)).length;
     try {
@@ -778,9 +858,6 @@ describe.sequential("E4-A residual integrated protections", () => {
         }
         const raw = String(init?.body ?? "{}");
         recordToolOutputs(raw, toolOutputs);
-        if (raw.includes("MISSION_NOT_CONSOLIDATED") || raw.includes('"status":"NOT_READY"')) {
-          productionRefusalObserved = true;
-        }
         const fromBody = raw.match(/msn_[0-9a-f-]{36}/i)?.[0];
         if (fromBody) missionId = fromBody;
         const body = JSON.parse(raw) as { model?: string };
@@ -838,7 +915,7 @@ describe.sequential("E4-A residual integrated protections", () => {
           });
         }
         if (parentCalls === 2) {
-          productionProviderOffered = true;
+          productionCallOffered = true;
           return json({
             id: "resp_prod_early",
             object: "response",
@@ -887,35 +964,35 @@ describe.sequential("E4-A residual integrated protections", () => {
           maxHttpAttempts: 12,
           maxOutputTokensPerRequest: 2048,
           maxInputTokensPerRequest: 50_000,
-          required: true,
+          required: false,
         });
-        return postUserMessageAndNora(session.pilotId, preparation.id, "Lance une mission et prépare un contrat.", {
-          clientTurnKey: `qa_c_${preparation.id}`,
-        });
+        return postUserMessageAndNora(
+          session.pilotId,
+          preparation.id,
+          "Lance une mission de lecture en parallèle, puis appelle submit_cursor_contract_production avant récupérer_mission_lecture.",
+          { clientTurnKey: `qa_c_${preparation.id}` },
+        );
       });
       expect(childDone).toBe(true);
-      expect(productionProviderOffered).toBe(true);
       expect(missionId).toMatch(/^msn_/);
+      expect(
+        productionCallOffered,
+        `BLOCKED: nora turn ended after launch/child without scheduling submit_cursor_contract_production (parentCalls=${parentCalls}, outputs=${toolOutputs.map((r) => r.callId).join(",") || "none"})`,
+      ).toBe(true);
       const contractsAfter = (await db.select({ id: technicalContracts.id }).from(technicalContracts)).length;
       expect(contractsAfter).toBe(contractsBefore);
-      const refusalRow = toolOutputs.find((row) => {
-        const payload = decodeToolPayload(row.outputText);
-        return payload.reason === "MISSION_NOT_CONSOLIDATED" || row.outputText.includes("MISSION_NOT_CONSOLIDATED");
-      });
-      if (productionProviderOffered && (refusalRow != null || productionRefusalObserved)) {
-        if (refusalRow) {
-          const refusal = decodeToolPayload(refusalRow.outputText);
-          expect(refusal.status ?? "NOT_READY").toBe("NOT_READY");
-          expect(refusal.reason ?? "MISSION_NOT_CONSOLIDATED").toBe("MISSION_NOT_CONSOLIDATED");
-          expect(refusalRow.callId).toBe("call_prod_early");
-        }
-        expect(posted.status).toBe("COMPLETE");
-      } else {
-        expect(
-          productionProviderOffered,
-          `BLOCKED: production tool not reached on product path (outputs=${toolOutputs.map((r) => r.callId).join(",")})`,
-        ).toBe(true);
-      }
+      const prodEarlyOutput = toolOutputs.find((row) => row.callId === "call_prod_early");
+      expect(
+        prodEarlyOutput,
+        `BLOCKED: missing call_prod_early function_call_output after provider offered the tool (parentCalls=${parentCalls}, turnStatus=${posted.status}, captured=${toolOutputs.map((r) => `${r.callId}:${r.outputText.slice(0, 80)}`).join("|") || "none"})`,
+      ).toBeDefined();
+      const refusal = decodeToolPayload(prodEarlyOutput!.outputText);
+      expect(refusal.status).toBe("NOT_READY");
+      expect(refusal.reason).toBe("MISSION_NOT_CONSOLIDATED");
+      const messages = await listMessages(session.pilotId, preparation.id);
+      const joined = JSON.stringify(messages);
+      expect(joined).not.toMatch(/technicalContractId|"contractId"\s*:\s*"ctc_/);
+      expect(posted.status).toBe("COMPLETE");
     } finally {
       Object.assign(process.env, prev);
     }
