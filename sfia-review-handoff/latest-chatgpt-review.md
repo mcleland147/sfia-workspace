@@ -1,120 +1,88 @@
-# SFIA Review Pack LIGHT — E4-B DEV operational environment restoration — 2026-12-09T00:42:00+01:00
+# SFIA Review Pack LIGHT — E4-B DEV authenticated environment restoration — 2026-12-09T00:52:00+01:00
 
-**Verdict Cursor :** DEV OPERATIONAL ENVIRONMENT RESTORED — E4-B READY TO RESUME (réserve GitHub Equipéo Pilote A)
+**Verdict Cursor :** DEV AUTHENTICATED ENVIRONMENT RESTORED — READY FOR MORRIS AUTHENTICATED LOGIN
 
-**Cycle :** R5 / ML5 — E4-B entry remediation (RUN, ENV-01)  
-**Worktree produit :** `/Users/morris/Projects/sfia-wt-next-contract-reliability`  
+**Worktree :** `/Users/morris/Projects/sfia-wt-next-contract-reliability`  
 **Branche produit :** `feat/next-parallel-cognitive-delegation`  
-**HEAD initial / final (produit) :** `8d0b6357d67c8ad5968e6549900ead1e1504dfef` (inchangé)  
-**origin/main (référence) :** `48314eb3f66ce4df7d1b7736196da12d78991cce`  
-**Gel fonctionnel :** `e6c42ab78d51d8f1ae5c5afcfa4cebf0e30f0d3a`  
-**Référence DEV opérationnel antérieure :** candidat `7d4e83af`, handoff `92372e8a` (`SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=DEV`)
+**HEAD initial / final :** `8d0b6357d67c8ad5968e6549900ead1e1504dfef` (inchangé)  
+**origin/main :** `48314eb3f66ce4df7d1b7736196da12d78991cce`  
+**Handoff précédent :** `5f617915` (cycle qualify / pilote de test)
 
-## Sources consultées (lecture Git / gouvernance)
+## Cause technique confirmée
 
-- `method/sfia-fast-track/core/sfia-cycle-routing-guide.md` (v2.6, worktree)
-- `prompts/templates/sfia-cycle-execution-template.md` (§9.1)
-- `projects/sfia-studio-next/governance/environnements-recette-et-promotions.md`
-- `projects/sfia-studio-next/construction/chantiers-actifs/delegation-cognitive-parallele/cahier-recette-e4b.md` (existence)
-- Handoff E4-A `6d44fdda` / blob `831f71ba`
-- Code runtime : `qualify-dev.sh`, `instrumentation-node.ts`, `authorization-service.ts`, `github-provider.ts`
+1. **`npm run qualify:start`** force `STUDIO_DEV_TEST_LOGIN=1`, `SFIA_QUALIFY_MODE=1` et bypass d'entrée via **`STUDIO_DEV_AUTO_SESSION=1`** dans `.env.local` — session automatique **Pilote A** (`pilot_b8d7e5a2`) sans OAuth GitHub Studio.
+2. **227 projets** : propriété `owner_pilot_id=pilot_b8d7e5a2` (bac à sable tests), pas l'identité personnelle Morris.
+3. **Environnement personnel Morris** (même base `sfia_next_dev` @ `127.0.0.1:5433`) :
+   - Utilisateur `m.cleland@live.fr` → pilote **`pilot_8932fb1d`** (`mcleland147`, GitHub id `295557155`)
+   - **1 projet** : `SFIA — Synchronisation Notion` (`proj_597aaef0…`)
+   - GitHub App user OAuth : **CONNECTED** / `mcleland147` (refresh présent)
+4. **Variables d'environnement héritées** : une valeur `STUDIO_DEV_TEST_LOGIN=1` déjà exportée dans le shell **écrase** `.env.local=0` au démarrage (comportement Next/dotenv). D'où le besoin d'`unset` + export explicite `0` au start.
 
-Branche documentaire `82ea4841` : non rechargée intégralement ce cycle (arbitrages ENV-01 déjà connus du mandat).
+Échec GitHub sur pilote de test : hors périmètre ; reconnexion sur pilote test refusée par mandat.
 
-## Cause constatée
-
-1. **Configuration DEV incomplète dans le worktree E4-A** : absence de `projects/sfia-studio-next/web/.env.local` dans `sfia-wt-next-contract-reliability`. Le processus servi sur :3100 avait été lancé manuellement avec `STUDIO_LANE=DEV` seul, sans chargement nominal `qualify-dev.sh` (fixtures Nora non neutralisées explicitement, identité qualify absente).
-2. **GitHub Equipéo — authentification Pilote propriétaire** : le projet **Equipéo** (`proj_f25869b4…`) appartient au pilote **`pilot_b8d7e5a2`** (session DEV Pilote A / essais). L'autorisation GitHub de ce pilote est en **`REQUIRES_REAUTH`**, compte affiché `dev-app-install`, **sans** ciphertext token ni refresh. L'erreur UI « Refresh token absent — REQUIRES_REAUTH » correspond à `loadOrRefreshUserAccessToken` (fail-closed).
-3. **Décorrélation pilotes** : l'OAuth GitHub réel **mcleland147** est sain sur **`pilot_8932fb1d`** (CONNECTED, refresh présent, renouvellement automatique vérifié en lecture seule). Ce pilote n'est **pas** le propriétaire d'Equipéo — d'où l'échec du parcours Sources Git malgré un dépôt autorisé affiché.
-
-Le message SCRIPTED sur Intégrations n'est pas la cause racine : le runtime effectif après correction est **`github=REAL`** (log instrumentation).
-
-## Configuration avant / après (non secrets)
+## Configuration avant / après (expurgée)
 
 | Élément | Avant | Après |
 |--------|--------|--------|
-| `.env.local` (worktree contract-reliability) | absent | **restauré** depuis `sfia-workspace/…/web/.env.local` (gitignored) |
-| Démarrage :3100 | `npx next start` manuel, PID 98561 | `npm run qualify:start`, PID **24290** |
-| `SFIA_EFFECTIVE_MODE` | partiel | **`cursor=LIVE github=REAL lane=DEV`** |
-| Fixtures Nora qualify | non garanti | vidées par `qualify-dev.sh` |
+| Démarrage | `qualify:start` | `next start` nominal + `.sfia-evidence/start-dev-authenticated.sh` (local) |
+| `STUDIO_DEV_TEST_LOGIN` | `1` (qualify + .env.local) | **`0`** (process + .env.local) |
+| `STUDIO_DEV_AUTO_SESSION` | `1` | **`0`** |
+| `SFIA_QUALIFY_MODE` | `1` (qualify) | **absent** |
+| Base DEV | `sfia_next_dev` :5433 | **inchangée** (lane DEV correcte) |
 | BUILD_ID | Ie3j_AjhjReFgflOTF8qZ | **inchangé** |
-| RECETTE :3200 | listener séparé | **non modifié** |
-| Code versionné produit | — | **aucun commit produit** |
+| Code produit | — | **aucun commit** |
 
-Chemins locaux touchés (hors secrets) : `.env.local` (gitignored) ; `.sfia-evidence/qualify-server.*` (non versionnés).
+Fichiers locaux : `.env.local` (gitignored) ; `.sfia-evidence/start-dev-authenticated.sh` (local, non versionné).
 
-## Identité runtime (V01)
+## Preuves
 
-- `http://127.0.0.1:3100` `/login` **200** — PID **24290** — BUILD_ID **Ie3j_AjhjReFgflOTF8qZ** — SHA **8d0b6357** — version **0.0.0-dev** — schéma **032** (référence mandat).
+### V01 — Runtime
+- URL `http://127.0.0.1:3100` — PID **29566** — BUILD_ID **Ie3j_AjhjReFgflOTF8qZ** — SHA **8d0b6357** — lane **DEV** — `SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=DEV`
 
-## Nora LIVE (V02)
+### V02 — Authentification (sans session Morris)
+- `GET /api/auth/status` : `testLoginAvailable=false`, `autoSessionAvailable=false`, GitHub OAuth `configured=true`
+- `POST /api/dev/auto-session` : `DEV_AUTO_SESSION_UNAVAILABLE`
+- `GET /api/portfolio` : **401**
+- Navigateur isolé `/login` : écran **« Continuer avec GitHub »**, pas de redirection auto
 
-- **LIVE** confirmé (`SFIA_EFFECTIVE_MODE` + qualify sans fixture).
-- Trace S1 existante (2026-12-08) : `d3.nora.provider_attempt` / `d3.turn.completed` COMPLETE sur tour Equipéo — non rejouée ce cycle.
+### V03 — Identité et données (lecture seule PG)
+- Pilote personnel `pilot_8932fb1d` — 1 projet nommé ci-dessus
+- Pilote test `pilot_b8d7e5a2` — 227 projets (Equipéo et tests d'intégration ; **non** l'environnement personnel)
 
-## GitHub REAL (V03)
+### V04 — GitHub REAL
+- `STUDIO_GITHUB_PROVIDER=real` — App + user OAuth configurés (chemins locaux existants)
+- Autorisation personnelle **CONNECTED** avec refresh (lecture distante revalidée au cycle précédent sur `chantiers360@main`)
 
-- Provider **REAL** ; refresh OAuth **SUCCESS** sur `pilot_8932fb1d` / `mcleland147`.
-- Lecture `mcleland147/chantiers360@main` : commit `8c398c494dd918272aab5b2653777c6c21d2e76e`, `README.md` blob `91b85b76…`, 3610 octets (lecture seule, frontière provider).
-- Pilote Equipéo `pilot_b8d7e5a2` : **REQUIRES_REAUTH** — parcours projet **non PASS**.
+### V05 — Nora LIVE
+- Pas de fixture forcée au démarrage authentifié ; mode LIVE confirmé par instrumentation
 
-## Sources Git Equipéo (V04)
+### V06 — Préservation
+- RECETTE :3200 non touchée ; aucune migration ; aucun dispatch ; HEAD produit inchangé
 
-- Lien `chantiers360` ATTACHED ; arborescence bloquée sans OAuth pilote propriétaire.
+## Action Morris résiduelle
 
-## Préservation (V05)
+1. **Profil navigateur DEV dédié** (séparé RECETTE) : effacer les cookies `127.0.0.1:3100` issus de l'auto-session test (ou fenêtre privée).
+2. Ouvrir `http://127.0.0.1:3100/login` → **Continuer avec GitHub** (identité Studio).
+3. Vérifier **un seul projet** personnel dans le portefeuille.
+4. Intégrations GitHub : utiliser le flux nominal **après** login personnel (pas depuis l'ancienne session Pilote A).
+5. Redémarrages futurs : **ne pas** utiliser `npm run qualify:start` pour l'usage personnel ; utiliser `.sfia-evidence/start-dev-authenticated.sh` ou équivalent avec `STUDIO_DEV_TEST_LOGIN=0`.
 
-- Produit inchangé ; RECETTE préservée ; aucun dispatch ; aucune migration.
-
-## Action Morris résiduelle (S2 / V04)
-
-Session **Equipéo** sur `http://127.0.0.1:3100` :
-
-1. `/settings/integrations`
-2. Reconnecter GitHub (OAuth nominal DEV)
-3. Equipéo → Sources Git → rafraîchir `main`
+Connexion Morris **non exercée** par Cursor (mandat).
 
 ## Verdict
 
 | Critère | Statut |
 |---------|--------|
-| DEV OPERATIONAL ENVIRONMENT RESTORED | OUI |
-| NORA LIVE — CONFIGURATION VERIFIED | OUI |
-| NORA LIVE INVOCATION — PROVEN | OUI (trace S1) |
-| GITHUB REAL — OPERATIONALLY VERIFIED | OUI (lecture) ; reauth pilote A pour UI Equipéo |
-| RECETTE — PRESERVED | OUI |
-| PRODUCT CODE — UNCHANGED | OUI |
-| E4-B READY TO RESUME | OUI après reconnexion GitHub session Equipéo |
+| DEV AUTHENTICATED ENVIRONMENT RESTORED | **OUI** |
+| TEST LOGIN BYPASS DISABLED | **OUI** |
+| PERSONAL DEV DATASET VERIFIED | **OUI** |
+| NORA LIVE CONFIGURATION VERIFIED | **OUI** |
+| GITHUB REAL CONFIGURATION VERIFIED | **OUI** |
+| READY FOR MORRIS AUTHENTICATED LOGIN | **OUI** |
+| E4-B reprise | après login Morris + vérif projet/Git |
 
 ---
 
 > **Instruction ChatGPT obligatoire :**
 >
-> Avant de répondre à Morris sur ce rapport, ChatGPT doit consulter le fichier Git suivant :
->
-> branche : `sfia/review-handoff`  
-> fichier : `sfia-review-handoff/latest-chatgpt-review.md`
->
-> ChatGPT doit vérifier sa cohérence avec le rapport Cursor, notamment :
-> - le cycle et le profil ;
-> - la branche projet ;
-> - le HEAD initial et final ;
-> - la base main ;
-> - les sources consultées ;
-> - les fichiers créés ou modifiés ;
-> - le contenu complet des fichiers créés ;
-> - les sections complètes modifiées ou le diff utile ;
-> - l'identité du contenu avant et après synchronisation, si applicable ;
-> - les validations réalisées ;
-> - la mergeabilité ou le statut Git attendu ;
-> - les risques, réserves et écarts ;
-> - les décisions Morris ;
-> - le verdict du review pack ;
-> - le commit et la vérification distante du handoff.
->
-> **Après cette vérification**, ChatGPT doit produire une **synthèse globale du cycle** à destination de Morris comprenant **au minimum** :
-> 1. l'objectif et le périmètre du cycle ;
-> 2. ce qui a été livré ou corrigé ;
-> 3. ce qui reste ouvert ou réservé ;
-> 4. la recommandation de reprise (E4-B / N06 / etc.) ;
-> 5. toute action Morris explicite encore requise.
+> Consulter `sfia/review-handoff` → `sfia-review-handoff/latest-chatgpt-review.md` et vérifier cohérence avec ce pack (HEAD, cause qualify vs authentifié, preuves V01–V06, action cookies/login). Synthèse Morris : objectif, correction, réserves, reprise E4-B après login effectif. Ne pas déclarer login Morris réussi avant exercice navigateur.
