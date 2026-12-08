@@ -67,8 +67,16 @@ describe("integrated read-only delegation", () => {
     delete process.env.SFIA_G_LIVE_API;
     delete process.env.SFIA_G_WEB_PUBLIC;
     const models: string[] = [];
+    const responses: Array<{ id: string; model: string; input: number; output: number; role: string }> =
+      [];
     let missionId = "";
+    let providerResponses = 0;
     let parentCalls = 0;
+    let childContacted = false;
+    let releaseChild: () => void = () => undefined;
+    const childFinished = new Promise<void>((resolve) => {
+      releaseChild = resolve;
+    });
     try {
       const transport = (async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
@@ -76,10 +84,46 @@ describe("integrated read-only delegation", () => {
           return json({ object: "response.input_tokens", input_tokens: 40 });
         }
         const raw = String(init?.body ?? "{}");
+        const fromBody = raw.match(
+          /msn_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+        )?.[0];
+        if (fromBody) missionId = fromBody;
         const body = JSON.parse(raw) as { model?: string };
         const model = String(body.model ?? "");
+        providerResponses += 1;
         models.push(model);
+        if (providerResponses === 1) {
+          return json({
+            id: "resp_attach",
+            object: "response",
+            status: "completed",
+            model,
+            output: [
+              {
+                type: "message",
+                role: "assistant",
+                content: [
+                  {
+                    type: "output_text",
+                    text: JSON.stringify({ relation: "INDEPENDENT", proposedCognitiveWorkId: null }),
+                  },
+                ],
+              },
+            ],
+            output_text: JSON.stringify({ relation: "INDEPENDENT", proposedCognitiveWorkId: null }),
+            usage: { input_tokens: 12, output_tokens: 4, total_tokens: 16 },
+          });
+        }
         if (model === "gpt-6.1-terra") {
+          childContacted = true;
+          responses.push({
+            id: "resp_child",
+            model,
+            input: 30,
+            output: 12,
+            role: "child",
+          });
+          releaseChild();
           return json({
             id: "resp_child",
             object: "response",
@@ -98,6 +142,13 @@ describe("integrated read-only delegation", () => {
         }
         parentCalls += 1;
         if (parentCalls === 1) {
+          responses.push({
+            id: "resp_parent_launch",
+            model,
+            input: 40,
+            output: 16,
+            role: "parent_launch",
+          });
           return json({
             id: "resp_parent_launch",
             object: "response",
@@ -122,8 +173,15 @@ describe("integrated read-only delegation", () => {
           });
         }
         if (parentCalls === 2) {
-          const fromOutput = raw.match(/"missionId":"([^"]+)"/)?.[1];
-          if (fromOutput) missionId = fromOutput;
+          await childFinished;
+          expect(missionId.length).toBeGreaterThan(0);
+          responses.push({
+            id: "resp_parent_recover",
+            model,
+            input: 36,
+            output: 12,
+            role: "parent_recover",
+          });
           return json({
             id: "resp_parent_recover",
             object: "response",
@@ -134,12 +192,19 @@ describe("integrated read-only delegation", () => {
                 type: "function_call",
                 call_id: "call_recover",
                 name: "recuperer_mission_lecture",
-                arguments: JSON.stringify({ missionId: missionId || "mission_pending" }),
+                arguments: JSON.stringify({ missionId }),
               },
             ],
             usage: { input_tokens: 36, output_tokens: 12, total_tokens: 48 },
           });
         }
+        responses.push({
+          id: "resp_parent_final",
+          model,
+          input: 50,
+          output: 20,
+          role: "parent_final",
+        });
         return json({
           id: "resp_parent_final",
           object: "response",
@@ -179,6 +244,7 @@ describe("integrated read-only delegation", () => {
       const works = await db
         .select({
           status: cognitiveWorks.status,
+          ownerToken: cognitiveWorks.ownerToken,
           resourcesJson: cognitiveWorks.resourcesJson,
         })
         .from(cognitiveWorks)
@@ -188,10 +254,23 @@ describe("integrated read-only delegation", () => {
       const resources = JSON.parse(works[0]?.resourcesJson ?? "{}") as {
         inputTokens?: number | null;
         outputTokens?: number | null;
+        emissionHolds?: Array<{
+          emissionId: string;
+          branchId: string;
+          phase: string;
+          measuredInput: number | null;
+          measuredOutput: number | null;
+          incorporated?: boolean;
+        }>;
       };
-      // Launch 40, child 30, recover 36, synthesis 50 — one aggregate, not twice.
-      expect(resources.inputTokens).toBe(126);
-      expect(resources.outputTokens).toBe(48);
+      expect(childContacted).toBe(true);
+      expect(missionId).toMatch(/^msn_/);
+      expect(parentCalls).toBeGreaterThanOrEqual(3);
+      expect(responses.map((item) => item.role)).toEqual(
+        expect.arrayContaining(["child", "parent_recover", "parent_final"]),
+      );
+      expect(resources.inputTokens).toBe(156);
+      expect(resources.outputTokens).toBe(60);
     } finally {
       Object.assign(process.env, prev);
     }

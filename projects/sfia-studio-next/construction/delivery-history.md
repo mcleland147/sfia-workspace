@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — complétude E3 reprise (contexte durable P1)
+
+Base `a8e31972f41760ce74606fefc38887783536d110` + correctif local `run-nora-cognitive-turn.ts`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E3 NOT READY (variantes P1, handoff FULL, non-régressions élargies en cours). E4 non autorisé.
+
+Le tour sans travail qualifie d'abord le rattachement (`attachmentQualificationOnly`) sans mission parallèle ; le conducteur ouvre le travail avant l'investigation durable. La délégation Nora ordinaire exige `durableEmission`. Oracle nominal P1 : 156 input / 60 output sur `cognitive-path-delegation.pg.test.ts`. Tentatives hors scope sur `provider-emission-frontier.ts` remises à `a8e31972`.
+
 ## ÉTAT COURANT — 08/12/2026 — qualification intégrée E3
 
 Base `e46e3bfb194e982d3d6f9b4c28adef7d2cabc9c7`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integration-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Réception E3 Morris en attente. E4 non autorisé.

@@ -1395,7 +1395,8 @@ async function runLiveWithToolsInner(
     const ordinaryDelegation =
       input.finalizationOnly !== true &&
       input.boundedSpecialist !== true &&
-      !input.toolScope.operationId?.startsWith("d8-nora");
+      !input.toolScope.operationId?.startsWith("d8-nora") &&
+      input.durableEmission != null;
     const { buildReadOnlySpecialistTool } = await import("./cognitive-delegation");
     if (ordinaryDelegation) {
       const { buildIndependentMissionTools, openMissionTurn, unconsolidatedProductionRefusal } =

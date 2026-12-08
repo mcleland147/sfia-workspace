@@ -1401,6 +1401,7 @@ describe("cognitive usage has one incorporator", () => {
   it("incorporates a consumed probe once when it is the only reply", async () => {
     const seeded = await seedWork();
     await db.delete(cognitiveWorks).where(eq(cognitiveWorks.id, seeded.workId));
+    let calls = 0;
     await runNoraCognitiveTurn({
       pilotId: seeded.pilotId,
       preparationId: seeded.preparationId,
@@ -1408,16 +1409,27 @@ describe("cognitive usage has one incorporator", () => {
       contextSnippets: [],
       maxSegmentsThisInvocation: 1,
       generateReply: async (call) => {
-        expect(call.durableEmission ?? null).toBeNull();
-        return scriptedReply({
-          content: "seul",
-          inputTokens: 120,
-          outputTokens: 30,
-          relation: "INDEPENDENT",
-          contacted: true,
+        calls += 1;
+        if (calls === 1) {
+          expect(call.durableEmission ?? null).toBeNull();
+          return scriptedReply({
+            content: "seul",
+            inputTokens: 120,
+            outputTokens: 30,
+            relation: "INDEPENDENT",
+            contacted: true,
+          });
+        }
+        expect(call.durableEmission?.ownerToken).toBeTruthy();
+        await settleNominalEmission({
+          durable: call.durableEmission!,
+          inputTokens: 0,
+          outputTokens: 0,
         });
+        return scriptedReply({ content: "seul-segment", inputTokens: 500, outputTokens: 200 });
       },
     });
+    expect(calls).toBe(2);
     const rows = await db
       .select()
       .from(cognitiveWorks)

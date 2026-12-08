@@ -135,6 +135,14 @@ function usageFromReply(reply: NoraGenerateResult): {
  * against the work. A consumed probe is left to that reply's own usage.
  * Unknown contact is not entered as zero.
  */
+/** Qual probe usage merged into the work unless frontier/SDK already owns it separately. */
+export function qualProbeUsageCarriesIntoWork(probe: NoraGenerateResult): boolean {
+  if (probe.mode !== "openai-agents-sdk-live") return true;
+  const provenance = probe.usage?.provenance;
+  if (provenance === "substituted-accounting" || provenance == null) return true;
+  return false;
+}
+
 export function carryUnconsumedProbeResources(input: {
   workInputTokens: number;
   workOutputTokens: number;
@@ -1321,9 +1329,11 @@ export async function runNoraCognitiveTurn(
   let probeReply: NoraGenerateResult | null = null;
   let probeConsumed = false;
   let attachmentProbeUsed = false;
+  let attachmentQualProbeRan = false;
 
   // C19: when attachment is not forced/explicit, qualify first then resolve with structured fields.
   if (!input.workId && input.forceNewWork !== true) {
+    attachmentQualProbeRan = true;
     const probePolicy =
       input.policyOverride ??
       buildCognitivePolicy(input.userText, undefined, { profileHint: "analyse" });
@@ -1355,7 +1365,8 @@ export async function runNoraCognitiveTurn(
       ckiDelivery: input.ckiDelivery,
       toolScope: input.toolScope,
       policyOverride: probePolicyUsed,
-      attachmentQualificationOnly: attachmentOnly,
+      // Attachment probe only — never independent mission/tools before a claimed cognitive work.
+      attachmentQualificationOnly: true,
       workResources: {
         inputTokens: 0,
         outputTokens: 0,
@@ -1891,7 +1902,8 @@ export async function runNoraCognitiveTurn(
         segmentIndex === 0 &&
         !probeConsumed &&
         !hasPriorAcquis &&
-        !attachmentProbeUsed
+        !attachmentProbeUsed &&
+        !attachmentQualProbeRan
       ) {
         probeConsumed = true;
         reply = probeReply;
@@ -1913,12 +1925,19 @@ export async function runNoraCognitiveTurn(
         // FinOps / reallocation trace: use work-level ordinal (segmentCalls), not the
         // per-invocation local segmentIndex which resets to 0 on each product turn.
         const workSegmentOrdinal = work.resources.segmentCalls ?? 0;
-        const probeUsage = probeReply ? usageFromReply(probeReply) : null;
+        const probeCarriesIntoWork =
+          probeReply != null &&
+          (!attachmentQualProbeRan || qualProbeUsageCarriesIntoWork(probeReply));
+        const probeUsage =
+          probeCarriesIntoWork && probeReply != null
+            ? usageFromReply(probeReply)
+            : null;
         probeCarry = carryUnconsumedProbeResources({
           workInputTokens: work.resources.inputTokens ?? 0,
           workOutputTokens: work.resources.outputTokens ?? 0,
           workSegmentCalls: work.resources.segmentCalls ?? 0,
-          probeContacted: probeReply?.mode === "openai-agents-sdk-live",
+          probeContacted:
+            probeCarriesIntoWork && probeReply?.mode === "openai-agents-sdk-live",
           probeConsumed: false,
           probeInputTokens: probeUsage?.inputTokens ?? null,
           probeOutputTokens: probeUsage?.outputTokens ?? null,
@@ -1971,17 +1990,13 @@ export async function runNoraCognitiveTurn(
               usageReconciliationFlags(work.resources).partialUnreconciled,
             emissionHolds: work.resources.emissionHolds,
           },
-          durableEmission: (() => {
-            const context = work.ownerToken
-              ? {
-                  pilotId: input.pilotId,
-                  workId: work.id,
-                  ownerToken: work.ownerToken,
-                }
-              : null;
-            replyUsesDurableIncorporation = context != null;
-            return context;
-          })(),
+          durableEmission: work.ownerToken
+            ? {
+                pilotId: input.pilotId,
+                workId: work.id,
+                ownerToken: work.ownerToken,
+              }
+            : null,
           continuityStudio: buildStudioContinuityFromWork(
             work,
             {
@@ -2017,6 +2032,12 @@ export async function runNoraCognitiveTurn(
         });
       }
       segmentBox.reply = reply;
+      // substituted-accounting stubs carry probe+segment totals on the work;
+      // native adapter + frontier settlement incorporate the segment separately.
+      if (work.ownerToken) {
+        replyUsesDurableIncorporation =
+          reply.usage?.provenance !== "substituted-accounting";
+      }
       const investigation = mergeInvestigationFromReply(
         work.state.intentSummary
           ? work.state
