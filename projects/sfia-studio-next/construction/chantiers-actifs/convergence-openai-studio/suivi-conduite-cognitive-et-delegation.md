@@ -1,5 +1,15 @@
 # SFIA Studio Next — Suivi de la conduite cognitive autonome et de la délégation adaptative de Nora
 
+## État courant — 08/12/2026 — prochaine capacité
+
+Morris confirme le 08/12 les trois tests naturels de réception du candidat [7d4e83af](https://github.com/mcleland147/sfia-workspace/commit/7d4e83afb91c42eef13a8162c72d16ac29a07ce1) (investigation Git, documents internes dont une révision longue, Exécuter puis Non). Réception fonctionnelle ciblée avec réserves. [Handoff 92372e8a](https://github.com/mcleland147/sfia-workspace/blob/92372e8aeb906173850fbf1145356de9f97532e8/sfia-review-handoff/latest-chatgpt-review.md), blob 03888ee59fdde6dac0f5a8b8e74b3c7d6253d593, et diff distant vérifiés. Les résultats techniques restent rapportés par Cursor, pas réexécutés par ChatGPT ; aucune preuve de dispatch ni clôture globale N05.
+
+Morris valide la solution C bornée : Nora + un seul spécialiste actif simultanément, missions successives possibles, Runners natifs Agents SDK indépendants dans le même tour, registre volatile, lecture seule et droits existants, consolidation par Nora seule, protection et persistance principale communes. Perte du résultat intermédiaire non consolidé au crash acceptée si acquis durables et consommations certaines/incertaines protégés. Pas de nouvelle DB, worker, orchestration générale, UI, mémoire, refonte D7/FinOps ni reprise autonome enfant. Approche A de confirmation inchangée ; pas de nouveau gate humain. STOP si complexité structurante non couverte.
+
+Un macro-lot Critical, quatre ensembles intégrés : E1 socle concurrent, E2 délégation indépendante et lecture Git, E3 intégration Nora, E4 qualification intégrée (code distant, runtime DEV exact, Review Pack FULL et Handoff publié, revue indépendante et réception Morris). Avant code : revue critique des deux dossiers dans un nouveau chat, contrôle des dépendances inverses locales par Cursor dans le cycle, qualification SFIA v2.6 depuis Git, branche/HEAD/base et mandat explicite. Aucun prompt Cursor ni GO technique consommé ici ; construction NOT STARTED. Après réception C, arbitrage Morris de poursuite N06 sous réserve des autres préalables.
+
+[Décision Morris](../../../governance/decisions/2026-12-08-delegation-cognitive-parallele.md) · [Dossier architecture](../../../construction/chantiers-actifs/delegation-cognitive-parallele/dossier-architecture.md) · [Suivi macro-lot](../../../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md). Le suivi C est tenu dans le dossier dédié, pas dans une matrice concurrente. Checkpoints précédents historiques.
+
 ## Réception RECETTE Morris — 05/12/2026 — Journal
 
 **RECETTE ACCEPTED WITH RESERVES — JOURNAL SEMANTIC CONSISTENCY** sur `bcb9365d`, build `yXK9mZxCEnv10DppuYQrI`. Le conducteur et les frontières D6/D7 ne changent pas. N03 n'est pas repris dans ce cycle.
