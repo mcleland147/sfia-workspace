@@ -130,6 +130,54 @@ describe.skipIf(!dockerOk())("E3 integrated parallel cognitive qualification", (
     expect(publishedExcerpt).toBe(body.slice(0, publishedExcerpt.length));
   });
 
+  it("P3 — tight D4/D4 envelope debits published JSON without overrun", async () => {
+    const pilotId = newId("pilot");
+    const preparationId = newId("prep");
+    await db.insert(pilots).values({
+      id: pilotId,
+      displayName: "D4 tight",
+      githubUserId: `gh-${pilotId}`,
+    });
+    await db.insert(preparations).values({
+      id: preparationId,
+      ownerPilotId: pilotId,
+      status: "OPEN",
+      creationRevision: 1,
+    });
+    const docA = await seedDocRead(pilotId, preparationId, "A".repeat(400));
+    const docB = await seedDocRead(pilotId, preparationId, "B".repeat(400));
+    const budget = { remainingCalls: 50, remainingChars: 2_800 };
+    const scope = {
+      pilotId,
+      preparationId,
+      operationId: "op_d4_tight",
+      generationId: "gen_d4_tight",
+      budget,
+      sourceJournal: createToolSourceJournal(),
+    };
+    const [first, second] = await Promise.all([
+      readProjectDocumentRevision(scope, {
+        documentId: docA.documentId,
+        revisionId: docA.revisionId,
+      }),
+      readProjectDocumentRevision(scope, {
+        documentId: docB.documentId,
+        revisionId: docB.revisionId,
+      }),
+    ]);
+    expect(first.status).toBe("AVAILABLE");
+    expect(second.status).toBe("AVAILABLE");
+    expect(budget.remainingChars).toBeGreaterThanOrEqual(0);
+    const third = await readProjectDocumentRevision(scope, {
+      documentId: docA.documentId,
+      revisionId: docA.revisionId,
+    });
+    expect(third.status === "AVAILABLE" || third.status === "DENIED").toBe(true);
+    if (third.status === "AVAILABLE") {
+      expect(budget.remainingChars).toBe(0);
+    }
+  });
+
   it("P3 — concurrent D4 reads share one budget envelope", async () => {
     const pilotId = newId("pilot");
     const preparationId = newId("prep");
@@ -325,6 +373,20 @@ describe.skipIf(!dockerOk())("E3 integrated parallel cognitive qualification", (
                   allowedRefs: [],
                   proposedModelId: CHILD,
                   proposedEffort: "medium",
+                }),
+              },
+              {
+                type: "function_call",
+                call_id: "call_prod_early",
+                name: "submit_cursor_contract_production",
+                arguments: JSON.stringify({
+                  productionInstruction:
+                    "Instruction assez longue pour tester le refus avant consolidation.",
+                  acceptanceCriteria: ["Refus honnête"],
+                  desiredOutcome: "Contrat",
+                  realizationOperation: "revise",
+                  mission: "Test",
+                  willDo: "Préparer",
                 }),
               },
             ],

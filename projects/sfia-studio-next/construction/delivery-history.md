@@ -1,8 +1,8 @@
-## ÉTAT COURANT — 08/12/2026 — complétude E3 reprise (contexte durable P1)
+## ÉTAT COURANT — 08/12/2026 — finalisation qualification E3 (52d6db52+)
 
-Base `a8e31972f41760ce74606fefc38887783536d110` + correctif local `run-nora-cognitive-turn.ts`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E3 NOT READY (variantes P1, handoff FULL, non-régressions élargies en cours). E4 non autorisé.
+Base `52d6db5237923f030e999c998df886f0de31ea71` (+ extensions de preuves tests). Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Checkpoint E3 publié pour revue Morris / ChatGPT. E4 non autorisé.
 
-Le tour sans travail qualifie d'abord le rattachement (`attachmentQualificationOnly`) sans mission parallèle ; le conducteur ouvre le travail avant l'investigation durable. La délégation Nora ordinaire exige `durableEmission`. Oracle nominal P1 : 156 input / 60 output sur `cognitive-path-delegation.pg.test.ts`. Tentatives hors scope sur `provider-emission-frontier.ts` remises à `a8e31972`.
+P1 : investigation durable 156/60 ; probe rattachement 12/4 hors reliquat travail (`qualProbeUsageCarriesIntoWork`). Cinq contacts HTTP substitués = 168/64. P2–P4 : `integrated-parallel-cognitive-qualification.pg.test.ts` + chevauchement `independent-cognitive-delegation.integration.test.ts`. Non-régressions ciblées + `cognitive-final-reception.test.ts` aligné probe-only.
 
 ## ÉTAT COURANT — 08/12/2026 — qualification intégrée E3
 

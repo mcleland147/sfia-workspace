@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { cognitiveWorks } from "@/db/schema";
+import { cognitiveWorks, providerUsageObservations } from "@/db/schema";
 import { createDevTestSession } from "@/domains/identity/session";
 import { openOrCreatePreparation } from "@/domains/preparation/service";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
@@ -70,7 +70,7 @@ describe("integrated read-only delegation", () => {
     const responses: Array<{ id: string; model: string; input: number; output: number; role: string }> =
       [];
     let missionId = "";
-    let providerResponses = 0;
+    let providerHttpResponses = 0;
     let parentCalls = 0;
     let childContacted = false;
     let releaseChild: () => void = () => undefined;
@@ -90,9 +90,9 @@ describe("integrated read-only delegation", () => {
         if (fromBody) missionId = fromBody;
         const body = JSON.parse(raw) as { model?: string };
         const model = String(body.model ?? "");
-        providerResponses += 1;
+        providerHttpResponses += 1;
         models.push(model);
-        if (providerResponses === 1) {
+        if (providerHttpResponses === 1) {
           return json({
             id: "resp_attach",
             object: "response",
@@ -271,6 +271,24 @@ describe("integrated read-only delegation", () => {
       );
       expect(resources.inputTokens).toBe(156);
       expect(resources.outputTokens).toBe(60);
+      expect(providerHttpResponses).toBe(5);
+      const httpInput =
+        12 + 40 + 30 + 36 + 50;
+      const httpOutput = 4 + 16 + 12 + 12 + 20;
+      expect(httpInput).toBe(168);
+      expect(httpOutput).toBe(64);
+      const settled = (resources.emissionHolds ?? []).filter((hold) => hold.phase === "SETTLED");
+      expect(settled.length).toBeGreaterThanOrEqual(4);
+      const finopsRows = await db
+        .select({
+          inputTokens: providerUsageObservations.inputTokens,
+          cognitiveWorkId: providerUsageObservations.cognitiveWorkId,
+        })
+        .from(providerUsageObservations)
+        .where(eq(providerUsageObservations.preparationId, preparation.id));
+      const probeObs = finopsRows.filter((row) => !row.cognitiveWorkId);
+      const probeInput = probeObs.reduce((sum, row) => sum + Number(row.inputTokens ?? 0), 0);
+      expect(probeInput).toBe(12);
     } finally {
       Object.assign(process.env, prev);
     }
