@@ -1,7 +1,7 @@
 # SFIA Studio Next — Dossier d'architecture : délégation cognitive parallèle de Nora
 
-**Version :** v0.3 — 08/12/2026, Europe/Paris   (complément de pilotage, cible inchangée)
-**Statut :** VALIDATED SPEC — CIBLE VALIDÉE PAR MORRIS ; revue critique de reprise requise ; IMPLEMENTATION NOT STARTED / NO BUILD GO.  
+**Version :** v0.3 — 08/12/2026, Europe/Paris (complément de pilotage, cible inchangée)  
+**Statut :** VALIDATED SPEC — CIBLE VALIDÉE PAR MORRIS ; revue critique de reprise favorable sous conditions ; IMPLEMENTATION NOT STARTED / mandat E1 à matérialiser dans le contrat dédié.  
 **Nature :** dossier de construction (contrat fonctionnel et technique de cible, revue d'architecture et impacts). Autorité : [décision du 08/12](../../../governance/decisions/2026-12-08-delegation-cognitive-parallele.md).  
 **Rattachement :** R5 IN PROGRESS / ML5 OPEN / N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN ; R6 NOT STARTED ; NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.  
 **Document compagnon :** [suivi du macro-lot](suivi-macro-lot.md).  
