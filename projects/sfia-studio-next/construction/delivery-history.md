@@ -1,8 +1,6 @@
-## ÉTAT COURANT — 08/12/2026 — finalisation qualification E3 (52d6db52+)
+## ÉTAT COURANT — 08/12/2026 — régularisation E3 probe + handoff FULL
 
-Base `52d6db5237923f030e999c998df886f0de31ea71` (+ extensions de preuves tests). Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Checkpoint E3 publié pour revue Morris / ChatGPT. E4 non autorisé.
-
-P1 : investigation durable 156/60 ; probe rattachement 12/4 hors reliquat travail (`qualProbeUsageCarriesIntoWork`). Cinq contacts HTTP substitués = 168/64. P2–P4 : `integrated-parallel-cognitive-qualification.pg.test.ts` + chevauchement `independent-cognitive-delegation.integration.test.ts`. Non-régressions ciblées + `cognitive-final-reception.test.ts` aligné probe-only.
+Base `bfcdd22d231c83f580ec353f703d9d8d03f628d4`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Reliquat travail 168/64 = probe conducteur 12/4 + incorporation durable 156/60 (§3.11). Handoff FULL republié. E4 non autorisé.
 
 ## ÉTAT COURANT — 08/12/2026 — qualification intégrée E3
 
