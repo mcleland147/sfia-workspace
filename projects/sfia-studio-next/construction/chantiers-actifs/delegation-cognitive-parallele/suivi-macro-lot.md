@@ -1,7 +1,7 @@
 # SFIA Studio Next — Suivi du macro-lot de délégation cognitive parallèle
 
-**Version :** v0.7 — 08/12/2026, Europe/Paris  
-**Statut :** CIBLE ET QUATRE ENSEMBLES VALIDÉS / CRITICAL / IN PROGRESS — E1 quatre deliveries, dernier `0b6dd1b9`, non reçu. Analyse Cycle 6 favorable sous conditions ; GO Morris pour séparation des responsabilités d'incorporation (§3.11–3.12), contrat dédié à transmettre. E1 NOT READY FOR E2 ; E2–E4 NOT STARTED / NOT AUTHORIZED. Aucun ADOPTED.  
+**Version :** v0.8 — 08/12/2026, Europe/Paris  
+**Statut :** CIBLE ET QUATRE ENSEMBLES VALIDÉS / CRITICAL / IN PROGRESS — E1 ACCEPTED WITH RESERVES BY MORRIS au candidat `496af8a3`, production identique à `f0b302d4` (§3.13). E2 AUTHORIZED / NOT STARTED, mandat à matérialiser par contrat dédié. E3–E4 NOT STARTED / NOT AUTHORIZED. Aucun ADOPTED.  
 **Rattachement :** R5 / ML5, entre remédiation N05 et éventuelle poursuite vers N06, sous arbitrage Morris.  
 **Référence fonctionnelle et technique unique pour ce lot :** [dossier d'architecture](dossier-architecture.md).  
 **Mode :** suivi de construction évolutif, non normatif, pas un prompt Cursor ni une Roadmap concurrente.  
@@ -35,6 +35,9 @@ Le macro-lot forme une seule unité de résultat produit. Les quatre ensembles c
 | Candidat simplification E1, non reçu | `feat/next-parallel-cognitive-delegation@0b6dd1b959499376a0a6a9019e35e49b6fc74ced` |
 | Handoff delivery simplification | `sfia/review-handoff@e4e2351fe110b6bef280199bc0f7427056ad7c27` — blob `0ef4074dc21ae406ad17c8811dc36b7e98de4cf1` |
 | Handoff analyse Cycle 6 | `sfia/review-handoff@1ed66c21d516ac2066dd4cb5aa19bcb041af7c0d` — blob `a3ed535d0386e76647967330629d61749078a69b` |
+| Candidat E1 reçu techniquement avec réserves | `feat/next-parallel-cognitive-delegation@496af8a3859a6c3b469c94054aa736fad8990ca5` — production identique à `f0b302d40c0c603d59603241fb4411295fbda716` |
+| Handoff séparation | `sfia/review-handoff@e3b8365797c3128c3db9916ccc7301245d200bde` — blob `f36af122d6fde3c984b9a025ac7c4d885326b15e` |
+| Handoff complément E1 | `sfia/review-handoff@43f7ba13dbefb9bad7f0ed8fe0d5a57e677ef57f` — blob `77d4d23c3a464c2fb320f915e1e6e341623885b1` |
 
 Le dossier d'architecture porte les liens, blobs, constats de revue et limites de preuve. Ce suivi ne répète pas la totalité du dossier. Les données Git sont vérifiées le 08/12 ; le futur contrat doit reprendre les refs effectivement courantes et la réception Morris. Le dernier candidat technique n'est pas assimilé à une baseline main. Le handoff de la correction précédente est une source de preuves rapportées ; il ne valide pas à lui seul la réception. Aucun merge entre branches documentaires et techniques n'est demandé.
 
@@ -48,7 +51,7 @@ Le dossier d'architecture porte les liens, blobs, constats de revue et limites d
 | Git/base/lane de construction | GIT DISTANT VERIFIED ; LOCAL NON OBSERVÉ | Candidat E1 et handoff vérifiés ; Cursor requalifie worktrees, lanes, isolation et rollback à chaque correction |
 | Périmètre technique inverse complet | À COMPLÉTER DANS LE CONTRAT | Cursor : recherche locale des imports, appels, imports dynamiques et consommateurs, comparaison avec le dossier ; pas de cycle d'audit séparé |
 | Revue critique de reprise | FAVORABLE WITH CONDITIONS | Revue statique ChatGPT du 08/12 : courses admission/récupération, production même batch, durabilité avant contact, ref Git immuable, budget JSON, réserve et décisions ; contrôle inverse local et faisabilité à prouver E1 |
-| Contrat externe SFIA v2.6 | E1 QUATRE DELIVERIES ET ANALYSE CYCLE 6 EXECUTED ; DELIVERY SÉPARATION DES RESPONSABILITÉS À TRANSMETTRE | Lire routing guide et execution template depuis Git courant ; un seul prompt texte brut complet sous mandat ; ne pas créer un template parallèle |
+| Contrat externe SFIA v2.6 | E1 ACCEPTED WITH RESERVES ; E2 GO MORRIS, CONTRAT À TRANSMETTRE | Lire routing guide et execution template depuis Git courant ; un seul prompt texte brut complet sous mandat ; ne pas créer un template parallèle |
 | Droits et coûts REAL/LIVE | NO GO | Gates séparés selon ENV-01 et autorisations, aucune campagne imposée |
 
 Le preflight local inclut les sources SEF, Roadmap, décisions 04/12, 05/12, 06/12 et 08/12 (cette dernière sur branche documentaire, prioritaire pour C), conventions de nommage, ENV-01, versioning, architecture conducteur/Nora et dossier d'architecture candidat. Vérifier version exacte Agents SDK et lockfile. Recenser les consommateurs de `generateNoraReply`, `runNoraCognitiveTurn`, `buildReadOnlySpecialistTool`, `runWithProviderEmissionStoreAsync`, `bindCognitiveResourceGuard`, `reserveHttpEmission`, settlement, usage snapshots, `recordNoraProviderUsageWithHttpCorrelation`, `recordRestitutionResourceDelta`, `checkpointCognitiveWork`, `heartbeatCognitiveWork`, et journal de production. Lister les chemins nouveaux impactés et leur justification avant modification. Ne pas modifier par défaut les fichiers uniquement consultés. En cas de divergence réelle de contrat, STOP sur la partie touchée, pas de résolution arbitraire.
@@ -61,8 +64,8 @@ Le candidat 7d4e83af a livré 100 appels Git, 50 internes, 300000 caractères pa
 
 | Ensemble | Résultat technique | Dépendances | Statut courant |
 |---|---|---|---|
-| E1 — Socle concurrent | Deux branches peuvent solliciter le fournisseur sous protection commune, avec réservations et mesures intègres | Baseline reçue et mandat de réalisation | DELIVERED / PARTIALLY QUALIFIED / NOT READY FOR E2 — séparation des responsabilités §3.11–3.12 |
-| E2 — Délégation indépendante et lecture Git | Nora lance, poursuit son raisonnement, récupère ou abandonne un spécialiste borné ; lecture textuelle Git paginée | Contrat d'exécution E1 ; intégration sur E1 | NOT STARTED |
+| E1 — Socle concurrent | Deux branches peuvent solliciter le fournisseur sous protection commune, avec réservations et mesures intègres | Baseline reçue et mandat de réalisation | ACCEPTED WITH RESERVES BY MORRIS — 496af8a3, §3.13 ; preuve déterministe bornée |
+| E2 — Délégation indépendante et lecture Git | Nora lance, poursuit son raisonnement, récupère ou abandonne un spécialiste borné ; lecture textuelle Git paginée | E1 reçu 496af8a3 ; réserves §3.13 | AUTHORIZED / NOT STARTED |
 | E3 — Intégration au parcours Nora | Un travail unique, sources/usages/productions consolidés, propriété et continuité préservées | E1 + E2 | NOT STARTED |
 | E4 — Qualification intégrée | Candidat de code exact, DEV fonctionnel, preuves de concurrence et non-régression, handoff FULL | E1 + E2 + E3 ; tests préparés dès le début | NOT STARTED |
 
@@ -72,8 +75,8 @@ Chemin critique : E1 (invariants et contrat de réservation) -> E2 (exécution) 
 
 | Cycle | Type SFIA v2.6 / profil | Entrée | Exit technique avant revue / GO suivant |
 |---|---|---|---|
-| 1 — E1 | 8 Delivery / Critical : concurrence, ressources, persistance ; analyse Cycle 6 exceptionnellement intercalée | Dernier DEV reçu 7d4e83af | Quatre deliveries 02ceba9a, eae6efd0, b2d75650, 0b6dd1b9 ; analyse statique favorable ; séparation des responsabilités et preuve de sortie §3.11–3.12 |
-| 2 — E2 | 8 Delivery / Critical : droits, isolation et cycle de vie | SHA E1 revu et autorisé | Lancement, nouveau raisonnement parent, récupération/abandon, pagination Git versionnée ; C non exposée en nominal |
+| 1 — E1 | 8 Delivery / Critical : concurrence, ressources, persistance ; analyse Cycle 6 exceptionnellement intercalée | Dernier DEV fonctionnel reçu 7d4e83af | ACCEPTED WITH RESERVES BY MORRIS — 496af8a3 ; séparation f0b302d4 et complément de preuves §3.13 |
+| 2 — E2 | 8 Delivery / Critical : droits, isolation et cycle de vie | 496af8a3, GO Morris du 08/12 | Lancement, nouveau raisonnement parent, récupération/abandon, pagination Git versionnée ; C non exposée en nominal |
 | 3 — E3 | 8 Delivery / Critical : autorité, persistance, production | SHA E2 revu et autorisé | Intégration complète, SDK réel sur transport substitué + PostgreSQL isolé ; non-régression cumulative |
 | 4 — E4 | 9 QA/validation + livraison DEV / Critical : intégration, isolation, preuves | SHA E3 revu et autorisé | Couverture AC01–AC12, candidat final réceptionnable, preuves techniques et limites LIVE distinctes |
 
@@ -379,6 +382,34 @@ QA proportionnée : une campagne intégrée ciblée, typecheck, lint applicable,
 
 Exit : les sept preuves acquises, reliquat unique et compteurs fiables, aucun invariant critique compromis, R1/R3/R4 qualifiées sans décision d'acceptation implicite, R2 nominale démontrée, code candidat distant et DEV exact, FULL handoff complet publié et relu, rollback global 7d4e83af conservé, RECETTE protégée. Si la solution ne tient pas dans le contrat minimal, STOP — MORRIS DECISION REQUIRED, aucun nouveau cycle automatique. Réception E1 et GO E2 distincts après revue indépendante. Le présent GO ne vaut ni PR, merge, promotion, release, ni ADOPTED.
 
+### 3.13 Réception E1 avec réserves et GO E2 — 08/12/2026
+
+**Décision Morris : E1 ACCEPTED WITH RESERVES / E2 AUTHORIZED.** GO explicite « consolidation sur git et go E2 » après recommandation de réception du candidat 496af8a3. Réception technique du socle au périmètre démontré, pas réception fonctionnelle globale de C. Les §3.4–3.12 sont l'historique exécuté ; ne pas relancer leurs correctifs. La séparation d'incorporation est retenue sans nouvelle architecture.
+
+| Objet | Référence / constat |
+|---|---|
+| Delivery séparation | [f0b302d4](https://github.com/mcleland147/sfia-workspace/commit/f0b302d40c0c603d59603241fb4411295fbda716), parent 0b6dd1b9 ; [diff](https://github.com/mcleland147/sfia-workspace/compare/0b6dd1b959499376a0a6a9019e35e49b6fc74ced...f0b302d40c0c603d59603241fb4411295fbda716), six fichiers, +560/-45 ; trois fichiers de comportement, deux as-built, un test |
+| Handoff delivery | [e3b83657](https://github.com/mcleland147/sfia-workspace/blob/e3b8365797c3128c3db9916ccc7301245d200bde/sfia-review-handoff/latest-chatgpt-review.md), 482 lignes, blob f36af122d6fde3c984b9a025ac7c4d885326b15e ; cinq blobs et hunks vérifiés, diff test absent mais relu directement sur Git |
+| Complément | [496af8a3](https://github.com/mcleland147/sfia-workspace/commit/496af8a3859a6c3b469c94054aa736fad8990ca5), parent f0b302d4 ; [diff](https://github.com/mcleland147/sfia-workspace/compare/f0b302d40c0c603d59603241fb4411295fbda716...496af8a3859a6c3b469c94054aa736fad8990ca5), deux fichiers de tests, +160/-0 ; aucune modification de production ; arbre web/src 82ddfd23 rapporté identique et identité confirmée par diff |
+| Handoff complément | [43f7ba13](https://github.com/mcleland147/sfia-workspace/blob/43f7ba13dbefb9bad7f0ed8fe0d5a57e677ef57f/sfia-review-handoff/latest-chatgpt-review.md), 550 lignes, blob 77d4d23c3a464c2fb320f915e1e6e341623885b1 ; deux diffs de tests du complément et trois diffs de comportement précédents vérifiés |
+| DEV rapporté | 3100, PID 53665, SHA 496af8a3, build jfC6HlKhMDP5ER0oPhEiD, worktree sfia-wt-next-dev-496af8a3, login 200 / portfolio anonyme 401, Cursor LIVE/GitHub REAL/lane DEV ; Nora mode non explicitement attesté ; schéma 032, 0.0.0-dev |
+| RECETTE rapportée | PID 985, port 3200, SHA 50c4bce322f8bdd7879dd504a0dc7873ce88ec4b, inchangée ; divergence historique OUT |
+| Retour | Checkpoint technique E1 reçu 496af8a3 (rollback immédiat E2) ; dernier DEV fonctionnel reçu 7d4e83af (rollback global C), conservé |
+
+Séparation effective : la frontière incorpore les émissions rattachées à durableEmission après règlement confirmé ; le conducteur ne réincorpore pas leur agrégat SDK ; checkpoint ajoute tokenRemainder explicitement distinct. Maximum conservé pour compatibilité des appelants à total absolu sans reliquat, pas comme rapprochement nominal. Relecture persistée avant contrôle post-segment, engagements non réglés pris en compte. P1 : 1000/100 + HTTP 200/40 malgré agrégat SDK 900/400 -> 1200/140. P2 : probe 300/20 distinct et émission 200/30 -> 1500/150 ; probe consommé 120/30 une fois. P3 : 1500/400 inchangé ; P4 : 1700/440 puis inchangé. P5 : règlement false, compteurs 1000/200, hold RESERVED, observation COMMITTED ; nouveau tour recharge holds et garde (durableHoldsApplied, uncertainTokens > 0) sans réincorporation. Mesure HTTP absente : pas de copie SDK. P6 : vraie fonction cognitiveContinueFromFacts, generate substitué, hors contexte 1040/210 une fois, durable 1000/200 inchangé ; le contexte durable fourni au test ne constitue pas un vrai règlement ou bail actif. P7 : suites ciblées rapportées vertes. Les nouveaux tests du complément (deux restitution et un scénario enrichi) rapportés PASS ; les 16 autres tests du fichier de ressources non relancés à 496af8a3, 17 PASS au delivery précédent. Décompte du delivery f0b302d4 : 90 PASS au détail listé (17 + 73), typecheck exit 0. Aucun test ni runtime réexécuté par ChatGPT ; état local NON OBSERVÉ. Niveau : DETERMINISTIC PROVEN au périmètre exercé, pas LIVE/REAL ni intégration complète Runner.
+
+| ID | Réception E1 | Suite bornée |
+|---|---|---|
+| E1/F01 | FAVORABLE / ACCEPTED WITH RESERVES | Intégration restitution durable réelle et usage par invocation E3 ; ne pas rouvrir le mécanisme E1 |
+| E1/F02 | FIXED au périmètre démontré / ACCEPTED | Préserver attribution unique ; aucune nouvelle formule |
+| E1/F03 | FAVORABLE WITH RESERVES / ACCEPTED | Incertitudes et règlement par invocation à éprouver E3 avec véritables Runners |
+| E1/F04 | FAVORABLE / ACCEPTED | Fencing/heartbeat/join et reprise intégrée E3 |
+| E1/F05 | FAVORABLE interface E1 / ACCEPTED | Corrélation par invocation et terminaison effective E2/E3 |
+
+Réserves acceptées par Morris pour passage E2 : R1 fenêtre réservation/relecture non injectée (prédicat exercé, pas de nouveau verrou) ; R2 preuve nominale et rechargement du garde obtenus, limite de transport/adaptateur substitué ; R3 FAIL replay.id préexistant rapporté sur 7d4e83af/eae6efd0/0b6dd1b9, inserted=false, exit distinct hors FinOps de C ; R4 oracle actuel 1,99M/2M PASS, historique non reconstruit. Restitution durable et corrélation des véritables Runners à consolider E3 ; couverture du scénario complet et LIVE/REAL E4 sous GO. Handoff : dernier complément couvre son propre diff de tests ; il ne reprend pas les 431 insertions de tests du delivery précédent ni ses deux notes as-built ; celles-ci sont relues à leurs références Git immuables. Écart FULL cumulatif explicitement accepté pour E1 uniquement, sans déclarer rétrospectivement une conformité FULL du delivery précédent ni affaiblir le contrat E2. Mode Nora/build exit non explicitement attestés au dernier pack, runtime rapporté. Aucune réserve déplacée en nouveau chantier E1.
+
+**GO E2 :** Cycle 8 Delivery / Critical, base exacte 496af8a3, même branche cumulative, sept travaux E2.1–E2.7 ci-dessous, test SDK natif 0.21.0 à transport substitué avec nouveau raisonnement parent pendant mission active, isolation, fences, lifecycle, pagination Git 64k versionnée. La capacité parallèle reste non exposée en nominal avant E3 ; intégrer les outils dans le périmètre nominal autorisé au moyen d'un branchement interne contrôlé/testé, sans nouvelle configuration produit ou gate humain. Préserver le comportement synchrone existant jusqu'à activation intégrée E3. E2 ne réécrit pas le socle E1 ; modifications aux interfaces E1 uniquement si dépendance directe démontrée et autorisée par contrat. Aucun nouveau mécanisme de persistance, orchestrateur, worker, UI, récursion, web enfant ou effet enfant. Contrat de sortie E2 §4.2–4.3 ; double publication code + DEV exact + FULL handoff, revue indépendante et GO E3 distincts. Aucune modification de la cible ni des budgets. Aucun GO E3/E4, N06, RECETTE, LIVE facturable, PR, merge, release ou ADOPTED.
+
 ## 4. Ensemble 2 — Délégation indépendante et lecture Git
 
 **Objectif :** Nora dispose d'un moyen de lancer un spécialiste qui ne bloque pas son prochain raisonnement, puis de récupérer le résultat ou d'abandonner la mission. Référence architecture §§2, 4, 5.4 ; AC01, AC02, AC04, AC05, AC07, AC12 ; risques R3, R7, R8, R9, R11.
@@ -489,20 +520,20 @@ Cette matrice a été initialisée avant construction ; les contributions E1 ci-
 | AC03 | Admission simultanée et protections | E1/E4 | E1 PARTIAL PROOF | Requêtes en chevauchement, limites et réserve |
 | AC04 | Consultation et synthèse des deux analyses | E2/E3/E4 | NOT RUN | Sources exactes, récupération, restitution S2 |
 | AC05 | Annulation/échec/abandon et fin contrôlée | E1/E2/E3 | E1 PARTIAL PROOF | Pas de nouvelles émissions, settlement et état honnête |
-| AC06 | Usages uniques et reprise sûre | E1/E3 | E1 PARTIALLY QUALIFIED — séparation des responsabilités à prouver ; §3.11–3.12 | Agrégats, idempotence, inconnus, CAS/crash |
+| AC06 | Usages uniques et reprise sûre | E1/E3 | E1 ACCEPTED WITH RESERVES — incorporation/reprise déterministes ; intégration E3 | Agrégats, idempotence, inconnus, CAS/crash |
 | AC07 | Restriction scope/droits | E2/E3 | NOT RUN | Refus et absence d'effet enfant |
 | AC08 | Travail unique et productions gouvernées | E3/E4 | NOT RUN | Checkpoint/fence, soumission avant/après, S4 |
 | AC09 | Non-régression parcours partagés | E1/E3/E4 | E1 PARTIAL PROOF | Suite ciblée, build, réceptions pertinentes |
 | AC10 | Efficience démontrée | E4 | NOT RUN | Comparaison S3, qualité et latence |
-| AC11 | Livraison exacte, revue et isolation | E1/E2/E3/E4 | E1 GIT VERIFIED x4 / RUNTIME REPORTED / HANDOFF CONTENT VERIFIED ; nouveau delivery pending | SHA distant, runtime DEV, FULL, retour arrière |
+| AC11 | Livraison exacte, revue et isolation | E1/E2/E3/E4 | E1 ACCEPTED WITH RESERVES — Git vérifié, runtime rapporté, écart FULL précédent accepté §3.13 | SHA distant, runtime DEV, FULL, retour arrière |
 | AC12 | Lecture Git paginée et versionnée | E2/E3/E4 | NOT RUN | 64k, continuation, même SHA, couverture, droits et concurrence |
 
 ### 7.1 Registre de progression
 
 | Ensemble | Statut conception | Statut réalisation | Preuves | Réserves | SHA / responsable |
 |---|---|---|---|---|---|
-| E1 | VALIDATED SPEC | DELIVERED / PARTIALLY QUALIFIED / RESPONSIBILITY SEPARATION PENDING | Transport substitué et PG rapportés ; quatre revues delivery et une analyse statique | F01/F02 partiels, F03/F04 favorables au périmètre exercé sous réserves, F05 favorable interface ; §3.11–3.12 | 0b6dd1b9 / analyse 1ed66c21 ; revue favorable sous conditions, E1 NOT READY FOR E2 |
-| E2 | DOCUMENTED | NOT STARTED | NOT RUN | R3/R7/R9/R11 à qualifier | À renseigner / Cursor |
+| E1 | VALIDATED SPEC | ACCEPTED WITH RESERVES BY MORRIS | DETERMINISTIC PROVEN au périmètre exercé ; PG/transport substitué rapportés, code et tests relus | F02 FIXED ; F01/F03 réserves E3 ; F04/F05 favorables ; R1–R4 et écart FULL §3.13 | 496af8a3 / 43f7ba13 ; réception technique Morris 08/12 |
+| E2 | VALIDATED SPEC | AUTHORIZED / NOT STARTED | NOT RUN | R3/R7/R9/R11 à qualifier ; E1 préservé | Base 496af8a3 / GO Morris 08/12 |
 | E3 | DOCUMENTED | NOT STARTED | NOT RUN | R4/R5/R6/R8/R10/R12 à qualifier | À renseigner / Cursor |
 | E4 | DOCUMENTED | NOT STARTED | NOT RUN | R9/R11/R14/R15 selon impact | À renseigner / Cursor + ChatGPT + Morris |
 
@@ -554,3 +585,8 @@ Candidat b2d75650 et handoff 66cb0dd0 vérifiés ; preuve du premier checkpoint 
 ### 08/12/2026 — Quatrième delivery E1, analyse Cycle 6 et GO séparation des responsabilités
 
 0b6dd1b9 et handoff e4e2351f vérifiés ; reprise historique corrigée, ambiguïté des cumuls résiduelle. Morris choisit de maintenir C sans rollback et autorise l'analyse statique ; handoff 1ed66c21 relu, cause racine et faisabilité confirmées sous conditions. GO Morris à la consolidation v0.7 et au delivery borné de séparation des responsabilités (§3.12). Trois fichiers de comportement, tests ciblés, as-built et double publication ; pas de nouveau mécanisme de rapprochement, pas de chantier FinOps, pas de modification normative. Aucun code ni test exécuté par ChatGPT, runtime local NON OBSERVÉ. E1 non reçu, E2 non autorisé, aucun PR, merge, RECETTE, LIVE facturable, release ou adoption.
+
+
+### 08/12/2026 — Réception technique E1 avec réserves et GO E2
+
+Morris accepte la réception E1 sur 496af8a3, réserves §3.13 incluses, et autorise la consolidation v0.8 et la réalisation E2 sur cette base. Code de production identique à f0b302d4, complément tests et handoff 43f7ba13 vérifiés. E1 ne sera pas rouvert par défaut ; intégration complète restitution et usages par invocation E3. Mandat E2 matérialisé par contrat dédié, même branche, double publication, DEV exact ; aucune activation parallèle nominale avant E3. Aucun code ni test exécuté par ChatGPT, runtime local NON OBSERVÉ. Aucun changement de SEF/Roadmap/décisions/dossier architecture, aucun PR, merge, RECETTE, LIVE facturable, release ou adoption.
