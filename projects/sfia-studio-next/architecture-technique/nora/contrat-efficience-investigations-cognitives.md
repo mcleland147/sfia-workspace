@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — lecture Git paginée
+
+`read_git_file` retourne au plus 64 000 caractères de texte, ou moins si la demande ou le budget restant est plus petit. La page indique l'offset suivant. Une continuation qui ne retrouve pas le même commit ou le même blob est refusée, sans mélange. Le SHA de blob n'est pas un commit. Aucune hausse de budget.
+
 # Note factuelle — 08/12/2026 — admissions simultanées
 
 E1 autorise deux générations cognitives sous les plafonds déjà arbitrés. Aucune hausse de budget. La réserve de restitution reste fermée à une branche enfant. Les états PARTIAL, UNKNOWN et UNRECONCILED ne sont pas effacés par une mesure ultérieure.

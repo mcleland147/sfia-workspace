@@ -135,6 +135,35 @@ describe("read-only specialist admission", () => {
     }));
     expect(String(bothMain)).toContain("diff");
     expect(reads).toBe(3);
+    const listing = tool({
+      name: "list_git_directory",
+      description: "list",
+      parameters: z.object({ repositoryId: z.string() }),
+      execute: async () => {
+        reads += 1;
+        return "tree";
+      },
+    });
+    const fileLimited = fenceSpecialistTool(listing, ["repo_ok:src/a.ts"]);
+    const pathless = await fileLimited.invoke?.({}, JSON.stringify({ repositoryId: "repo_ok" }));
+    expect(String(pathless)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
+    expect(reads).toBe(3);
+    const pull = tool({
+      name: "read_git_pull_request",
+      description: "pr",
+      parameters: z.object({ repositoryId: z.string(), pullNumber: z.number() }),
+      execute: async () => {
+        reads += 1;
+        return "pr";
+      },
+    });
+    const commitLimited = fenceSpecialistTool(pull, ["repo_ok@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]);
+    const wholePr = await commitLimited.invoke?.(
+      {},
+      JSON.stringify({ repositoryId: "repo_ok", pullNumber: 12 }),
+    );
+    expect(String(wholePr)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
+    expect(reads).toBe(3);
     expect(READ_ONLY_SPECIALIST_TOOL).toBe("consulter_specialiste_lecture");
   });
 

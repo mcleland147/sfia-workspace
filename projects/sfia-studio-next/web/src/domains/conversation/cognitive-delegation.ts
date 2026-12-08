@@ -152,7 +152,11 @@ function gitCallAllowed(allowedRefs: string[], repo: string, path: string, ref: 
   } else if (refScoped && path) {
     return false;
   }
-  if (!path) return true;
+  if (!path) {
+    // A file-only or unverified ref cannot authorize a pathless repository operation.
+    if (refScoped && !ref) return false;
+    return relevant.some((item) => item === repo || item.startsWith(`${repo}@`));
+  }
   return relevant.some((item) => {
     if (item === repo && !refScoped) return true;
     if (ref && item === `${repo}@${ref}`) return true;

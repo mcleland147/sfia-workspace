@@ -1390,6 +1390,8 @@ async function runLiveWithToolsInner(
       });
       tools = [...tools, ...gitTools];
     }
+    // The independent mission stays off this list until E3.
+    // The synchronous specialist remains the only nominal delegation.
     const { buildReadOnlySpecialistTool } = await import("./cognitive-delegation");
     tools = [
       ...tools,

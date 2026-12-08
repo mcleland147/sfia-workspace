@@ -71,6 +71,77 @@ function budgetExhaustedPayload() {
  * Structured read outcomes for Nora — never authority for D6/D7 publication.
  * FILE_ABSENT means path missing under a verified ref tip; it does not authorize write.
  */
+/** One textual Git page. Default and maximum, aligned with the D4 window. */
+export const GIT_FILE_READ_MAX_CHARS = 64_000;
+
+export type GitTextPage =
+  | { ok: false; status: "INVALID_REQUEST"; reason: string }
+  | {
+      ok: true;
+      excerpt: string;
+      charOffset: number;
+      charsReturned: number;
+      totalChars: number;
+      nextCharOffset: number | null;
+      coverage: "COMPLETE" | "PARTIAL";
+    };
+
+/** A continuation stays on the commit and blob already observed. */
+export function gitReadVersionContinuity(input: {
+  commitSha?: string | null;
+  blobSha?: string | null;
+  continuationCommitSha?: string;
+  expectedBlobSha?: string;
+}): "OK" | "VERSION_MOVED" | "BLOB_MISMATCH" | "VERSION_UNRESOLVED" {
+  if (input.continuationCommitSha) {
+    if (!input.commitSha) return "VERSION_UNRESOLVED";
+    if (input.continuationCommitSha.toLowerCase() !== input.commitSha.toLowerCase()) {
+      return "VERSION_MOVED";
+    }
+  }
+  if (input.expectedBlobSha) {
+    if (!input.blobSha) return "VERSION_UNRESOLVED";
+    if (input.expectedBlobSha.toLowerCase() !== input.blobSha.toLowerCase()) {
+      return "BLOB_MISMATCH";
+    }
+  }
+  return "OK";
+}
+
+/** Slice a file already read at one immutable version. Does not invent a length. */
+export function pageGitTextRead(input: {
+  content: string;
+  charOffset?: number;
+  maxChars?: number;
+  remainingChars: number;
+}): GitTextPage {
+  const offset = input.charOffset ?? 0;
+  if (!Number.isInteger(offset) || offset < 0 || offset > input.content.length) {
+    return { ok: false, status: "INVALID_REQUEST", reason: "charOffset hors du fichier" };
+  }
+  const asked = input.maxChars ?? GIT_FILE_READ_MAX_CHARS;
+  if (!Number.isInteger(asked) || asked < 1 || asked > GIT_FILE_READ_MAX_CHARS) {
+    return { ok: false, status: "INVALID_REQUEST", reason: "taille de lecture invalide" };
+  }
+  const room = Math.max(0, Math.floor(input.remainingChars));
+  if (room < 1 && offset < input.content.length) {
+    return { ok: false, status: "INVALID_REQUEST", reason: "budget de lecture insuffisant" };
+  }
+  const take = Math.min(asked, room, input.content.length - offset);
+  const excerpt = input.content.slice(offset, offset + take);
+  const next = offset + excerpt.length;
+  const done = next >= input.content.length;
+  return {
+    ok: true,
+    excerpt,
+    charOffset: offset,
+    charsReturned: excerpt.length,
+    totalChars: input.content.length,
+    nextCharOffset: done ? null : next,
+    coverage: done ? "COMPLETE" : "PARTIAL",
+  };
+}
+
 export type GitReadToolStatus =
   | "AVAILABLE"
   | "FILE_ABSENT"
@@ -314,6 +385,10 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         repositoryId: z.string(),
         path: z.string(),
         ref: z.string(),
+        charOffset: z.number().int().min(0).optional(),
+        maxChars: z.number().int().min(1).max(GIT_FILE_READ_MAX_CHARS).optional(),
+        continuationCommitSha: z.string().optional(),
+        expectedBlobSha: z.string().optional(),
       }),
       execute: async (args) => {
         if (gitCallsRemaining(scope) <= 0) {
@@ -493,12 +568,39 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             return { ...payload, charsCharged };
           }
 
-          const max = Math.min(8000, scope.budget.remainingChars);
-          const excerpt = result.content.slice(0, max);
+          const version = gitReadVersionContinuity({
+            commitSha: prov.commitSha,
+            blobSha: prov.blobSha,
+            continuationCommitSha: args.continuationCommitSha,
+            expectedBlobSha: args.expectedBlobSha,
+          });
+          if (version !== "OK") {
+            return {
+              status: "INVALID_REQUEST" as const,
+              reason: version,
+              requestedRef: args.ref,
+              commitSha: prov.commitSha,
+              blobSha: prov.blobSha,
+            };
+          }
+          const page = pageGitTextRead({
+            content: result.content,
+            charOffset: args.charOffset,
+            maxChars: args.maxChars,
+            remainingChars: scope.budget.remainingChars,
+          });
+          if (!page.ok) {
+            return { status: page.status, reason: page.reason };
+          }
+          const excerpt = page.excerpt;
           const payload = {
             status: "AVAILABLE" as const,
             contentKind: result.contentKind,
             excerpt,
+            charOffset: page.charOffset,
+            charsReturned: page.charsReturned,
+            totalChars: page.totalChars,
+            nextCharOffset: page.nextCharOffset,
             provenance: {
               owner: prov.owner,
               fullName: prov.fullName,
@@ -522,7 +624,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
                 "Use permalink only when commitShaVerified is true; otherwise state that no commit permalink is available.",
             },
             authorityReminder: result.authorityReminder,
-            coverage: (excerpt.length < result.content.length ? "PARTIAL" : "COMPLETE") as ToolCoverage,
+            coverage: page.coverage,
           };
           const charsCharged = chargeBudget(scope, payload);
           noteGitToolSource(scope, {
@@ -532,7 +634,9 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             path: args.path,
             sha: prov.commitSha,
             ranges:
-              payload.coverage === "PARTIAL" ? [`0-${excerpt.length}`] : undefined,
+              payload.coverage === "PARTIAL"
+                ? [`${page.charOffset}-${page.charOffset + page.charsReturned}`]
+                : undefined,
             notes: prov.blobSha
               ? `commit ${prov.commitSha} ; blob ${prov.blobSha}`
               : payload.coverage === "PARTIAL"

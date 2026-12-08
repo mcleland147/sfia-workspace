@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — délégation cognitive indépendante
+
+Base `496af8a3859a6c3b469c94054aa736fad8990ca5`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-independent-cognitive-delegation`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E3 non autorisé.
+
+Une mission de lecture se lance sans attendre sa conclusion. Le Runner enfant est distinct du Runner Nora. Un seul enfant est actif. Nora peut reprendre le même résultat, ou abandonner la mission. La clôture du tour refuse un résultat tardif. Le spécialiste synchrone reste le seul branchement nominal. La lecture textuelle Git retourne au plus 64 000 caractères, avec l'offset suivant et le commit déjà observé. Les calibrations E1 ne changent pas.
+
 ## ÉTAT COURANT — 08/12/2026 — séparation des incorporations
 
 Base `0b6dd1b959499376a0a6a9019e35e49b6fc74ced`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-cognitive-resource-ownership`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
