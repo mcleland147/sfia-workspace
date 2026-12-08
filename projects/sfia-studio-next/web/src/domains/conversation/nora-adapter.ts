@@ -116,6 +116,13 @@ export type NoraGenerateInput = {
     segmentCalls?: number | null;
     unknownUnreconciled?: boolean;
     partialUnreconciled?: boolean;
+    emissionHolds?: Array<{
+      phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
+      reservedInput: number;
+      reservedOutput: number;
+      measuredInput: number | null;
+      measuredOutput: number | null;
+    }> | null;
   } | null;
   /** Final restitution may spend the existing reserve. It does not open tools. */
   finalizationOnly?: boolean;

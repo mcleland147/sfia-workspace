@@ -16,6 +16,7 @@ import {
   cognitiveEnvelopeLimits,
   getCognitiveWork,
   listCognitiveWorksForPreparation,
+  nextUsageReconciliation,
   usageReconciliationFlags,
   type CognitiveProductionState,
   type CognitiveWorkRow,
@@ -2088,6 +2089,13 @@ export async function runNoraCognitiveTurn(
               reply.toolOperations.webOpen +
               reply.toolOperations.webRead
             : undefined,
+          usageReconciliation: probeCarry.unknownUnreconciled
+            ? "UNRECONCILED"
+            : nextUsageReconciliation(
+                undefined,
+                usage.inputTokens,
+                usage.outputTokens,
+              ),
           limits: [
             ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
               ? ["COGNITIVE_USAGE_UNRECONCILED"]

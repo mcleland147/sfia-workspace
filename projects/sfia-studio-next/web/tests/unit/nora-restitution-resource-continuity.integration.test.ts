@@ -115,7 +115,21 @@ describe("Nora restitution resource continuity", () => {
 
   it("holds the existing reserve and still admits one restitution when room remains", async () => {
     await withTransport(async (seen) => {
-      const held = await cognitiveContinueFromFacts({
+      const ceiling = await cognitiveContinueFromFacts({
+        userText: "Dis-moi ce qui a été enregistré.",
+        factsBlock: "document act=CREATE status=AVAILABLE documentId=doc_1 revisionNumber=1",
+        contextSnippets: [],
+        cognitiveWorkId: "cw_restitution_ceiling",
+        segmentIndex: 4,
+        workResources: { inputTokens: 2_000_000, outputTokens: 0, segmentCalls: 4 },
+      });
+      expect(seen.responses).toBe(0);
+      expect(ceiling.status).not.toBe("COMPLETE");
+      expect(ceiling.content).not.toContain("Le document est disponible.");
+
+      // 1 990 000 leaves 10 000 under the 2 000 000 ceiling.
+      // The restitution may spend the 12 000 reserve, and only that remainder.
+      const tight = await cognitiveContinueFromFacts({
         userText: "Dis-moi ce qui a été enregistré.",
         factsBlock: "document act=CREATE status=AVAILABLE documentId=doc_1 revisionNumber=1",
         contextSnippets: [],
@@ -123,9 +137,8 @@ describe("Nora restitution resource continuity", () => {
         segmentIndex: 4,
         workResources: { inputTokens: 1_990_000, outputTokens: 0, segmentCalls: 4 },
       });
-      expect(seen.responses).toBe(0);
-      expect(held.status).not.toBe("COMPLETE");
-      expect(held.content).not.toContain("Le document est disponible.");
+      expect(seen.responses).toBe(1);
+      expect(tight.content).toContain("Le document est disponible.");
 
       const room = await cognitiveContinueFromFacts({
         userText: "Dis-moi ce qui a été enregistré.",
@@ -135,7 +148,7 @@ describe("Nora restitution resource continuity", () => {
         segmentIndex: 1,
         workResources: { inputTokens: 1_000, outputTokens: 200, segmentCalls: 1 },
       });
-      expect(seen.responses).toBe(1);
+      expect(seen.responses).toBe(2);
       expect(seen.sawFacts).toBe(true);
       expect(room.status).toBe("COMPLETE");
       expect(room.content).toContain("Le document est disponible.");

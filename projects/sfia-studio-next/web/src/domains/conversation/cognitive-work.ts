@@ -45,6 +45,21 @@ export type CognitiveResources = {
   accountedRestitutionGenerations?: string[];
   /** Opposable reconciliation of the counters above. Absent means not flagged. */
   usageReconciliation?: "RECONCILED" | "UNKNOWN" | "PARTIAL" | "UNRECONCILED";
+  /**
+   * Emissions reserved before provider contact.
+   * A crash keeps an unsettled hold so the budget is not treated as free.
+   */
+  emissionHolds?: DurableEmissionHold[];
+};
+
+export type DurableEmissionHold = {
+  emissionId: string;
+  branchId: string;
+  phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
+  reservedInput: number;
+  reservedOutput: number;
+  measuredInput: number | null;
+  measuredOutput: number | null;
 };
 
 export type CognitiveProductionState = {
@@ -709,9 +724,11 @@ export async function markCognitiveUsageReconciliation(input: {
   pilotId: string;
   workId: string;
   state: "UNKNOWN" | "PARTIAL" | "UNRECONCILED" | "RECONCILED";
+  ownerToken?: string | null;
 }): Promise<boolean> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
+    if (input.ownerToken != null && current.ownerToken !== input.ownerToken) return false;
     if (current.resources.usageReconciliation === input.state) return true;
     const resources: CognitiveResources = {
       ...current.resources,
@@ -737,6 +754,106 @@ export async function markCognitiveUsageReconciliation(input: {
   return false;
 }
 
+async function writeResources(input: {
+  pilotId: string;
+  workId: string;
+  ownerToken?: string | null;
+  revise: (current: CognitiveResources) => CognitiveResources | "unchanged" | "rejected";
+}): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
+    if (input.ownerToken != null && current.ownerToken !== input.ownerToken) return false;
+    const next = input.revise(current.resources);
+    if (next === "rejected") return false;
+    if (next === "unchanged") return true;
+    const updated = await db
+      .update(cognitiveWorks)
+      .set({
+        resourcesJson: JSON.stringify(next),
+        revision: current.revision + 1,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(cognitiveWorks.id, input.workId),
+          eq(cognitiveWorks.ownerPilotId, input.pilotId),
+          eq(cognitiveWorks.revision, current.revision),
+          input.ownerToken != null
+            ? eq(cognitiveWorks.ownerToken, input.ownerToken)
+            : eq(cognitiveWorks.ownerPilotId, input.pilotId),
+        ),
+      )
+      .returning({ id: cognitiveWorks.id });
+    if (updated[0]) return true;
+  }
+  return false;
+}
+
+/**
+ * Durable reservation before provider contact.
+ * False means the hold was not written. The caller must not contact as if it were protected,
+ * and must not treat the budget as unchanged-and-safe after a contact that already happened.
+ */
+export async function reserveDurableEmissionHold(input: {
+  pilotId: string;
+  workId: string;
+  ownerToken: string;
+  hold: DurableEmissionHold;
+}): Promise<boolean> {
+  return writeResources({
+    pilotId: input.pilotId,
+    workId: input.workId,
+    ownerToken: input.ownerToken,
+    revise: (resources) => {
+      const holds = resources.emissionHolds ?? [];
+      if (holds.some((hold) => hold.emissionId === input.hold.emissionId)) return "unchanged";
+      return { ...resources, emissionHolds: [...holds, input.hold] };
+    },
+  });
+}
+
+/** Idempotent settlement. A repeated call does not add the measurement twice. */
+export async function settleDurableEmissionHold(input: {
+  pilotId: string;
+  workId: string;
+  ownerToken: string;
+  emissionId: string;
+  phase: "CONTACTED" | "UNCERTAIN" | "SETTLED";
+  measuredInput?: number | null;
+  measuredOutput?: number | null;
+}): Promise<boolean> {
+  return writeResources({
+    pilotId: input.pilotId,
+    workId: input.workId,
+    ownerToken: input.ownerToken,
+    revise: (resources) => {
+      const holds = resources.emissionHolds ?? [];
+      const current = holds.find((hold) => hold.emissionId === input.emissionId);
+      if (!current) return "rejected";
+      if (current.phase === "SETTLED" || current.phase === "UNCERTAIN") return "unchanged";
+      const nextHold: DurableEmissionHold = {
+        ...current,
+        phase: input.phase,
+        measuredInput: input.measuredInput ?? current.measuredInput,
+        measuredOutput: input.measuredOutput ?? current.measuredOutput,
+      };
+      const known =
+        nextHold.measuredInput != null && nextHold.measuredOutput != null
+          ? "RECONCILED"
+          : nextHold.measuredInput != null || nextHold.measuredOutput != null
+            ? "PARTIAL"
+            : "UNKNOWN";
+      return {
+        ...resources,
+        emissionHolds: holds.map((hold) =>
+          hold.emissionId === input.emissionId ? nextHold : hold,
+        ),
+        usageReconciliation: mergeUsageReconciliation(resources.usageReconciliation, known),
+      };
+    },
+  });
+}
+
 /** Accumulate global resource counters — never reset between segments. */
 export function accumulateResources(
   current: CognitiveResources,
@@ -757,8 +874,38 @@ export function accumulateResources(
     durationMs: (current.durationMs ?? 0) + (delta.durationMs ?? 0),
     limits: [...(current.limits ?? []), ...(delta.limits ?? [])].slice(-40),
     accountedRestitutionGenerations: current.accountedRestitutionGenerations,
-    usageReconciliation: delta.usageReconciliation ?? current.usageReconciliation,
+    usageReconciliation: mergeUsageReconciliation(
+      current.usageReconciliation,
+      delta.usageReconciliation,
+    ),
+    emissionHolds: delta.emissionHolds ?? current.emissionHolds,
   };
+}
+
+const RECONCILIATION_RANK = {
+  RECONCILED: 0,
+  PARTIAL: 1,
+  UNKNOWN: 2,
+  UNRECONCILED: 3,
+} as const;
+
+/** A later delta cannot make an unresolved usage look reconciled. */
+export function mergeUsageReconciliation(
+  current: CognitiveResources["usageReconciliation"],
+  incoming: CognitiveResources["usageReconciliation"],
+): CognitiveResources["usageReconciliation"] {
+  if (!incoming) return current;
+  if (!current) return incoming;
+  return RECONCILIATION_RANK[current] >= RECONCILIATION_RANK[incoming] ? current : incoming;
+}
+
+export function durableUnsettledTokens(resources: CognitiveResources): number {
+  return (resources.emissionHolds ?? []).reduce((sum, hold) => {
+    if (hold.phase === "SETTLED" && hold.measuredInput != null && hold.measuredOutput != null) {
+      return sum;
+    }
+    return sum + Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
+  }, 0);
 }
 
 export function usageReconciliationFlags(resources: CognitiveResources): {

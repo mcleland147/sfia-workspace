@@ -6,7 +6,15 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "@/db/client";
 import { cognitiveWorks, documentRevisions, documents, pilots, preparations } from "@/db/schema";
-import { recordRestitutionResourceDelta, nextUsageReconciliation } from "@/domains/conversation/cognitive-work";
+import {
+  recordRestitutionResourceDelta,
+  nextUsageReconciliation,
+  mergeUsageReconciliation,
+  reserveDurableEmissionHold,
+  settleDurableEmissionHold,
+  durableUnsettledTokens,
+  markCognitiveUsageReconciliation,
+} from "@/domains/conversation/cognitive-work";
 import {
   DOCUMENT_REVISION_READ_MAX_CHARS,
   documentRevisionReadWindow,
@@ -311,5 +319,113 @@ describe("restitution resource accounting", () => {
     await expect(
       readProjectDocumentRevision({ ...scope, pilotId: stranger }, { documentId, revisionId }),
     ).rejects.toThrow(/NOT_FOUND/);
+  });
+
+  it("keeps an emission hold after a crash and does not claim a refused marker write", async () => {
+    expect(mergeUsageReconciliation("PARTIAL", "RECONCILED")).toBe("PARTIAL");
+    expect(mergeUsageReconciliation("UNRECONCILED", "UNKNOWN")).toBe("UNRECONCILED");
+    expect(mergeUsageReconciliation(undefined, "RECONCILED")).toBe("RECONCILED");
+
+    const { pilotId, workId } = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({ ownerToken: "owner-a" })
+      .where(eq(cognitiveWorks.id, workId));
+    const reserved = await reserveDurableEmissionHold({
+      pilotId,
+      workId,
+      ownerToken: "owner-a",
+      hold: {
+        emissionId: "em_before_contact",
+        branchId: "child-1",
+        phase: "RESERVED",
+        reservedInput: 5_000,
+        reservedOutput: 1_000,
+        measuredInput: null,
+        measuredOutput: null,
+      },
+    });
+    expect(reserved).toBe(true);
+    const duplicate = await reserveDurableEmissionHold({
+      pilotId,
+      workId,
+      ownerToken: "owner-a",
+      hold: {
+        emissionId: "em_before_contact",
+        branchId: "child-1",
+        phase: "RESERVED",
+        reservedInput: 9_000,
+        reservedOutput: 9_000,
+        measuredInput: null,
+        measuredOutput: null,
+      },
+    });
+    expect(duplicate).toBe(true);
+    const reloaded = (
+      await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
+    )[0]!;
+    const resources = JSON.parse(reloaded.resourcesJson) as {
+      inputTokens: number;
+      emissionHolds?: Array<{ emissionId: string; reservedInput: number; phase: string }>;
+    };
+    expect(durableUnsettledTokens(resources)).toBe(6_000);
+    expect(resources.emissionHolds?.[0]?.reservedInput).toBe(5_000);
+    expect(resources.inputTokens).toBe(1000);
+
+    const wrongOwner = await settleDurableEmissionHold({
+      pilotId,
+      workId,
+      ownerToken: "owner-b",
+      emissionId: "em_before_contact",
+      phase: "SETTLED",
+      measuredInput: 10,
+      measuredOutput: 4,
+    });
+    expect(wrongOwner).toBe(false);
+    const marker = await markCognitiveUsageReconciliation({
+      pilotId,
+      workId,
+      state: "UNKNOWN",
+      ownerToken: "owner-b",
+    });
+    expect(marker).toBe(false);
+    const untouched = JSON.parse(
+      (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId)))[0]!
+        .resourcesJson,
+    ) as { usageReconciliation?: string; emissionHolds?: Array<{ phase: string }> };
+    expect(untouched.usageReconciliation).toBeUndefined();
+    expect(untouched.emissionHolds?.[0]?.phase).toBe("RESERVED");
+
+    const settled = await settleDurableEmissionHold({
+      pilotId,
+      workId,
+      ownerToken: "owner-a",
+      emissionId: "em_before_contact",
+      phase: "UNCERTAIN",
+    });
+    expect(settled).toBe(true);
+    const replay = await settleDurableEmissionHold({
+      pilotId,
+      workId,
+      ownerToken: "owner-a",
+      emissionId: "em_before_contact",
+      phase: "SETTLED",
+      measuredInput: 10,
+      measuredOutput: 4,
+    });
+    expect(replay).toBe(true);
+    const after = JSON.parse(
+      (await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId)))[0]!
+        .resourcesJson,
+    ) as {
+      inputTokens: number;
+      usageReconciliation?: string;
+      emissionHolds?: Array<{ phase: string; measuredInput: number | null }>;
+    };
+    expect(after.emissionHolds?.[0]?.phase).toBe("UNCERTAIN");
+    expect(after.emissionHolds?.[0]?.measuredInput).toBeNull();
+    expect(after.inputTokens).toBe(1000);
+    expect(after.usageReconciliation).toBe("UNKNOWN");
+    expect(durableUnsettledTokens(after)).toBe(6_000);
   });
 });

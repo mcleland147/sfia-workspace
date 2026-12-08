@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — socle concurrent
+
+Le garde d'émission admet deux branches cognitives simultanées. Leurs réservations s'additionnent sous le plafond de 2 M et la réserve de 12 000 tokens. Seule la restitution racine peut dépenser cette réserve. Une émission incertaine n'est pas rendue au disponible. Une trace durable, dans les ressources du travail existant, garde une réservation non réglée après interruption. Ce n'est pas encore le lancement d'un spécialiste.
+
 # Note factuelle — 08/12/2026 — capacité de consultation
 
 Les profils opérationnels simple, analyse et investigation partagent 100 appels Git, 50 lectures internes et 300 000 caractères pour une génération. Nora peut s'arrêter avant. Le profil de stress et les protections de tours, de contexte et de ressources ne changent pas. La lecture d'une révision interne est de 64 000 caractères par appel, avec pagination au-delà. Une mesure d'usage incomplète reste partielle et ne réconcilie pas une incertitude antérieure.

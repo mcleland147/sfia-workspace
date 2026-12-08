@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — socle concurrent E1
+
+Base `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Le SHA de cette note est le commit qui la contient. Macro-lot délégation cognitive parallèle, cycle E1. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. La capacité parallèle n'est pas exposée au Pilote.
+
+Deux branches cognitives peuvent tenir une génération en même temps, sous le même plafond, la même réserve et le même garde. Une troisième branche, ou une seconde génération sur la même branche, est refusée. Le règlement d'une requête ne libère pas l'autre. L'enfant ne dépense pas la réserve de restitution. Une réservation écrite avant le contact reste visible après relecture du travail. Un échec d'écriture du marqueur, y compris pour un propriétaire qui ne correspond pas, ne dit pas que l'état a été conservé. Les calibrations 100/50/300000, la lecture interne 64000, les 32 tours et les plafonds 1M/2M/120 restent inchangés.
+
 ## ÉTAT COURANT — 08/12/2026 — autonomie de consultation et confirmation d'exécution
 
 Base immédiate `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. N06 non autorisé. RECETTE non modifiée.

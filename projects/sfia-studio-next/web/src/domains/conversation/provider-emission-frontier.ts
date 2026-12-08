@@ -208,6 +208,8 @@ export type EmissionReservation =
     };
 
 type FrontierStore = {
+  invocationId: string;
+  invocationRole: "root" | "child";
   campaign: CampaignEnvelope | null;
   attempts: Map<string, HttpAttemptRecord>;
   /** Independent oracle: HTTP attempts that reached commit/uncertain. */
@@ -266,14 +268,33 @@ type FrontierStore = {
   cognitiveGuard: CognitiveResourceGuard | null;
 };
 
+/**
+ * Two cognitive branches may hold a generation at once.
+ * A third branch, or a second generation on the same branch, stays refused.
+ */
+export const MAX_CONCURRENT_COGNITIVE_BRANCHES = 2;
+
+export type CognitiveEmissionHold = {
+  attemptId: string;
+  branchId: string;
+  reservedInput: number;
+  reservedOutput: number;
+};
+
 export type CognitiveResourceGuard = {
   committedTokens: number;
   measuredThisRun: number;
+  /** Open generation holds. A token count is not a hold. */
   inFlight: number;
+  activeHolds: CognitiveEmissionHold[];
+  /** Reservations kept after an unknown or one-sided contact. Not freed. */
+  uncertainTokens: number;
   unknownUnreconciled: boolean;
   partialUnreconciled: boolean;
   restitutionSpent: boolean;
   finalizationOnly: boolean;
+  /** Durable crash holds are applied once so a rebind cannot double them. */
+  durableHoldsApplied: boolean;
   reevalNoted: boolean;
   maxTokens: number;
   reevalTokens: number;
@@ -494,8 +515,17 @@ export function getCampaignEnvelopeMetrics(
   };
 }
 
+let invocationSeq = 0;
+
+function nextInvocationId(role: "root" | "child"): string {
+  invocationSeq += 1;
+  return `${role}-${invocationSeq}`;
+}
+
 function emptyStore(): FrontierStore {
   return {
+    invocationId: nextInvocationId("root"),
+    invocationRole: "root",
     campaign: null,
     attempts: new Map(),
     httpEmissionsObserved: 0,
@@ -1473,6 +1503,7 @@ export function bindCognitiveResourceGuard(input: {
   unknownUnreconciled?: boolean;
   partialUnreconciled?: boolean;
   finalizationOnly?: boolean;
+  emissionHolds?: DurableEmissionHoldView[] | null;
 } | null): CognitiveResourceGuard | null {
   const s = als.getStore();
   if (!s) return null;
@@ -1486,17 +1517,21 @@ export function bindCognitiveResourceGuard(input: {
     s.cognitiveGuard.segmentCalls = Math.max(s.cognitiveGuard.segmentCalls, segmentCalls);
     if (input?.unknownUnreconciled) s.cognitiveGuard.unknownUnreconciled = true;
     if (input?.partialUnreconciled) s.cognitiveGuard.partialUnreconciled = true;
-    s.cognitiveGuard.finalizationOnly = input?.finalizationOnly === true;
+    // A child bind must not grant or revoke the parent's restitution reserve.
+    applyDurableEmissionHolds(s.cognitiveGuard, input?.emissionHolds);
     return s.cognitiveGuard;
   }
   const guard: CognitiveResourceGuard = {
     committedTokens: committed,
     measuredThisRun: 0,
     inFlight: 0,
+    activeHolds: [],
+    uncertainTokens: 0,
     unknownUnreconciled: input?.unknownUnreconciled === true,
     partialUnreconciled: input?.partialUnreconciled === true,
     restitutionSpent: false,
     finalizationOnly: input?.finalizationOnly === true,
+    durableHoldsApplied: false,
     reevalNoted: false,
     maxTokens: limits.maxTokens,
     reevalTokens: limits.reevalTokens,
@@ -1504,8 +1539,34 @@ export function bindCognitiveResourceGuard(input: {
     reserve: 12_000,
     segmentCalls,
   };
+  applyDurableEmissionHolds(guard, input?.emissionHolds);
   s.cognitiveGuard = guard;
   return guard;
+}
+
+export type DurableEmissionHoldView = {
+  phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
+  reservedInput: number;
+  reservedOutput: number;
+  measuredInput: number | null;
+  measuredOutput: number | null;
+};
+
+function applyDurableEmissionHolds(
+  guard: CognitiveResourceGuard,
+  holds: DurableEmissionHoldView[] | null | undefined,
+): void {
+  if (guard.durableHoldsApplied || !holds || holds.length === 0) return;
+  guard.durableHoldsApplied = true;
+  for (const hold of holds) {
+    const settledKnown =
+      hold.phase === "SETTLED" && hold.measuredInput != null && hold.measuredOutput != null;
+    if (settledKnown) continue;
+    guard.uncertainTokens +=
+      Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
+    if (hold.phase === "SETTLED") guard.partialUnreconciled = true;
+    else guard.unknownUnreconciled = true;
+  }
 }
 
 export function currentCognitiveResourceGuard(): CognitiveResourceGuard | null {
@@ -1537,14 +1598,29 @@ function nativeInputTokenBound(
  * Largest output the authorized envelope can still admit without spending
  * the historical restitution reserve. Not a new per-request calibration.
  */
+function heldTokens(guard: CognitiveResourceGuard): number {
+  const reserved = guard.activeHolds.reduce(
+    (sum, hold) => sum + hold.reservedInput + hold.reservedOutput,
+    0,
+  );
+  return reserved + guard.uncertainTokens;
+}
+
+function restitutionReserve(guard: CognitiveResourceGuard, role: "root" | "child"): number {
+  // Only the root restitution may spend the protected reserve, still under the ceiling.
+  if (guard.finalizationOnly && role !== "child") return 0;
+  return guard.reserve;
+}
+
 function residualOutputTokens(
   guard: CognitiveResourceGuard,
   nativeInput: number | null,
+  role: "root" | "child" = "root",
 ): number | null {
   if (nativeInput == null || !Number.isFinite(guard.maxTokens)) return null;
-  const used = guard.committedTokens + guard.measuredThisRun;
+  const used = guard.committedTokens + guard.measuredThisRun + heldTokens(guard);
   const remaining = guard.maxTokens - used;
-  const reserve = guard.finalizationOnly ? 0 : guard.reserve;
+  const reserve = restitutionReserve(guard, role);
   const room = Math.floor(remaining - nativeInput - reserve - 1);
   if (!Number.isFinite(room) || room <= 0) return null;
   return room;
@@ -1559,6 +1635,7 @@ export function effectiveResponsesOutputBound(input: {
   nativeInput: number | null;
   explicitOutput: number | null;
   guard: CognitiveResourceGuard | null;
+  invocationRole?: "root" | "child";
 }): { ok: true; tokens: number } | { ok: false; reason: string } {
   const modelId = input.modelId?.trim() ?? "";
   if (
@@ -1585,7 +1662,11 @@ export function effectiveResponsesOutputBound(input: {
   }
   const bounds = [entry.outputMaxTokens, contextRoom];
   if (input.guard) {
-    const residual = residualOutputTokens(input.guard, input.nativeInput);
+    const residual = residualOutputTokens(
+      input.guard,
+      input.nativeInput,
+      input.invocationRole ?? "root",
+    );
     if (residual == null) {
       return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
     }
@@ -1614,13 +1695,19 @@ function admitCognitiveResourceEmission(
   if (guard.partialUnreconciled) {
     return { ok: false, reason: "COGNITIVE_USAGE_PARTIAL" };
   }
-  if (guard.inFlight > 0) {
+  const branchId = store().invocationId;
+  const sameBranch = guard.activeHolds.some((hold) => hold.branchId === branchId);
+  if (sameBranch) {
+    return { ok: false, reason: "COGNITIVE_EMISSION_IN_FLIGHT" };
+  }
+  const branches = new Set(guard.activeHolds.map((hold) => hold.branchId));
+  if (branches.size >= MAX_CONCURRENT_COGNITIVE_BRANCHES) {
     return { ok: false, reason: "COGNITIVE_EMISSION_IN_FLIGHT" };
   }
   if (Number.isFinite(guard.maxSegments) && guard.segmentCalls >= guard.maxSegments) {
     return { ok: false, reason: "GLOBAL_SEGMENT_BUDGET_EXHAUSTED" };
   }
-  const used = guard.committedTokens + guard.measuredThisRun;
+  const used = guard.committedTokens + guard.measuredThisRun + heldTokens(guard);
   if (Number.isFinite(guard.maxTokens) && used >= guard.maxTokens) {
     return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
   }
@@ -1632,9 +1719,10 @@ function admitCognitiveResourceEmission(
     : Number.POSITIVE_INFINITY;
   const inputBound = opposableTokenBound(bounds.input);
   const outputBound = opposableTokenBound(bounds.output);
-  // The reserve stays closed for consultation. A real final restitution may spend it,
-  // still under the administrative ceiling, and without a further tool loop.
-  if (!guard.finalizationOnly && used > 0 && remaining <= guard.reserve) {
+  const reserve = restitutionReserve(guard, store().invocationRole);
+  // The reserve stays closed for consultation and for a child branch.
+  // A root restitution may spend it, still under the administrative ceiling.
+  if (reserve > 0 && used > 0 && remaining <= reserve) {
     guard.restitutionSpent = true;
     return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
   }
@@ -1643,11 +1731,7 @@ function admitCognitiveResourceEmission(
     if (Number.isFinite(guard.maxTokens) && used + predicted > guard.maxTokens) {
       return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
     }
-    if (
-      !guard.finalizationOnly &&
-      used > 0 &&
-      remaining - predicted <= guard.reserve
-    ) {
+    if (reserve > 0 && used > 0 && remaining - predicted <= reserve) {
       guard.restitutionSpent = true;
       return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
     }
@@ -1658,7 +1742,7 @@ function admitCognitiveResourceEmission(
     if (Number.isFinite(guard.maxTokens) && used + known > guard.maxTokens) {
       return { ok: false, reason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED" };
     }
-    if (!guard.finalizationOnly && used > 0 && remaining - known <= guard.reserve) {
+    if (reserve > 0 && used > 0 && remaining - known <= reserve) {
       guard.restitutionSpent = true;
       return { ok: false, reason: "RESTITUTION_RESERVE_HELD" };
     }
@@ -1667,13 +1751,33 @@ function admitCognitiveResourceEmission(
   return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
 }
 
-function noteCognitiveEmissionOpened(): void {
+function noteCognitiveEmissionOpened(
+  attemptId: string,
+  reservedInput: number,
+  reservedOutput: number,
+): void {
   const guard = store().cognitiveGuard;
   if (!guard) return;
-  guard.inFlight += 1;
+  if (guard.activeHolds.some((hold) => hold.attemptId === attemptId)) return;
+  guard.activeHolds.push({
+    attemptId,
+    branchId: store().invocationId,
+    reservedInput: Math.max(0, reservedInput),
+    reservedOutput: Math.max(0, reservedOutput),
+  });
+  guard.inFlight = guard.activeHolds.length;
+}
+
+function takeHold(guard: CognitiveResourceGuard, attemptId: string): CognitiveEmissionHold | null {
+  const hold = guard.activeHolds.find((item) => item.attemptId === attemptId) ?? null;
+  if (!hold) return null;
+  guard.activeHolds = guard.activeHolds.filter((item) => item.attemptId !== attemptId);
+  guard.inFlight = guard.activeHolds.length;
+  return hold;
 }
 
 function settleCognitiveEmission(
+  attemptId: string,
   measure:
     | {
         input: number | null;
@@ -1684,10 +1788,12 @@ function settleCognitiveEmission(
 ): void {
   const guard = store().cognitiveGuard;
   if (!guard) return;
-  guard.inFlight = Math.max(0, guard.inFlight - 1);
+  const hold = takeHold(guard, attemptId);
+  if (!hold) return;
   if (measure === "released") return;
   if (measure === "uncertain") {
-    // Contact may have consumed tokens. That is not a measured zero.
+    // Contact may have consumed tokens. The reservation stays engaged.
+    guard.uncertainTokens += hold.reservedInput + hold.reservedOutput;
     guard.unknownUnreconciled = true;
     return;
   }
@@ -1697,9 +1803,11 @@ function settleCognitiveEmission(
   if (outputKnown) guard.measuredThisRun += Math.max(0, measure.output ?? 0);
   if (inputKnown && outputKnown) return;
   if (!inputKnown && !outputKnown) {
+    guard.uncertainTokens += hold.reservedInput + hold.reservedOutput;
     guard.unknownUnreconciled = true;
     return;
   }
+  guard.uncertainTokens += inputKnown ? hold.reservedOutput : hold.reservedInput;
   guard.partialUnreconciled = true;
 }
 
@@ -1831,10 +1939,14 @@ export function reserveHttpEmission(input: {
         reason: cognitive.reason,
       };
     }
-    if ((input.kind ?? "http.responses") !== "http.input_tokens_count") {
-      noteCognitiveEmissionOpened();
-    }
     const attemptId = newAttemptId();
+    if ((input.kind ?? "http.responses") !== "http.input_tokens_count") {
+      noteCognitiveEmissionOpened(
+        attemptId,
+        demonstrableInputTokenBound(bodyJson) ?? 0,
+        demonstrableOutputTokenBound(bodyJson) ?? 0,
+      );
+    }
     const reservedInput = demonstrableInputTokenBound(bodyJson) ?? 0;
     const reservedOutput = demonstrableOutputTokenBound(bodyJson) ?? 0;
     store().attempts.set(attemptId, {
@@ -2132,7 +2244,8 @@ export function reserveHttpEmission(input: {
       reason: cognitive.reason,
     };
   }
-  noteCognitiveEmissionOpened();
+  const attemptId = newAttemptId();
+  noteCognitiveEmissionOpened(attemptId, inTok, outTok);
 
   campaign.httpAttemptsReserved += 1;
   if (familyBudget) {
@@ -2142,7 +2255,6 @@ export function reserveHttpEmission(input: {
   campaign.outputTokensReserved += outTok;
   persistCampaignEnvelope(campaign);
 
-  const attemptId = newAttemptId();
   store().attempts.set(attemptId, {
     attemptId,
     campaignId: campaign.campaignId,
@@ -2231,7 +2343,7 @@ export function commitProviderEmission(reservation: {
   // A token count is not a generation. Settling it would decrement another
   // slot or invent an unknown generation usage.
   if (rec.kind !== "http.input_tokens_count") {
-    settleCognitiveEmission({
+    settleCognitiveEmission(reservation.attemptId, {
       input:
         reservation.measuredInputTokens != null &&
         Number.isFinite(reservation.measuredInputTokens)
@@ -2303,7 +2415,7 @@ export function releaseProviderEmission(reservation: {
   if (rec.state !== "RESERVED") return; // cannot release consumed
   rec.state = "RELEASED";
   if (rec.kind !== "http.input_tokens_count") {
-    settleCognitiveEmission("released");
+    settleCognitiveEmission(reservation.attemptId, "released");
   }
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
@@ -2348,7 +2460,7 @@ export function markProviderEmissionUncertain(reservation: {
   if (rec.state === "RELEASED") return;
   rec.state = "UNCERTAIN";
   if (rec.kind !== "http.input_tokens_count") {
-    settleCognitiveEmission("uncertain");
+    settleCognitiveEmission(reservation.attemptId, "uncertain");
   }
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
@@ -2413,8 +2525,13 @@ export function __resetProviderEmissionFrontierForTests(): void {
  * Attempt records stay on the child so a later parent correlation
  * does not bill the child call a second time.
  */
-function invocationChildStore(parent: FrontierStore): FrontierStore {
+function invocationChildStore(
+  parent: FrontierStore,
+  branch: "same" | "child",
+): FrontierStore {
   return {
+    invocationId: branch === "child" ? nextInvocationId("child") : parent.invocationId,
+    invocationRole: branch === "child" ? "child" : parent.invocationRole,
     campaign: parent.campaign,
     attempts: new Map(),
     httpEmissionsObserved: 0,
@@ -2436,13 +2553,39 @@ function mergeInvocationChild(parent: FrontierStore, child: FrontierStore): void
   if (!parent.campaign && child.campaign) parent.campaign = child.campaign;
   parent.httpBodiesObserved.push(...child.httpBodiesObserved);
   parent.responseUsageObserved.push(...child.responseUsageObserved);
+  // Child attempts stay identifiable. Correlation rows are not a second billable sum.
+  for (const [attemptId, record] of child.attempts) {
+    if (!parent.attempts.has(attemptId)) parent.attempts.set(attemptId, record);
+  }
 }
 
 /** Root store, or a child scope when an invocation is already active. */
 export function runWithProviderEmissionStore<T>(fn: () => T): T {
+  return runInInvocationScope(fn, "same");
+}
+
+export async function runWithProviderEmissionStoreAsync<T>(
+  fn: () => Promise<T>,
+): Promise<T> {
+  return runInInvocationScopeAsync(fn, "same");
+}
+
+/**
+ * Second cognitive branch. Ordinary SDK nesting stays on the same branch
+ * and does not receive the restitution reserve.
+ */
+export function runWithCognitiveBranch<T>(fn: () => T): T {
+  return runInInvocationScope(fn, "child");
+}
+
+export async function runWithCognitiveBranchAsync<T>(fn: () => Promise<T>): Promise<T> {
+  return runInInvocationScopeAsync(fn, "child");
+}
+
+function runInInvocationScope<T>(fn: () => T, branch: "same" | "child"): T {
   const parent = als.getStore();
   if (!parent) return als.run(emptyStore(), fn);
-  const child = invocationChildStore(parent);
+  const child = invocationChildStore(parent, branch);
   try {
     return als.run(child, fn);
   } finally {
@@ -2450,12 +2593,13 @@ export function runWithProviderEmissionStore<T>(fn: () => T): T {
   }
 }
 
-export async function runWithProviderEmissionStoreAsync<T>(
+async function runInInvocationScopeAsync<T>(
   fn: () => Promise<T>,
+  branch: "same" | "child",
 ): Promise<T> {
   const parent = als.getStore();
   if (!parent) return als.run(emptyStore(), fn);
-  const child = invocationChildStore(parent);
+  const child = invocationChildStore(parent, branch);
   try {
     return await als.run(child, fn);
   } finally {
@@ -2573,6 +2717,12 @@ export function createFrontierAwareFetch(
       const fingerprint = inputCountPayloadFingerprint(countPayload);
       body = countPayload ? JSON.stringify(countPayload) : body;
       bodyJson = countPayload;
+      if (init?.signal?.aborted) {
+        throw new ProviderEmissionRefusedError(
+          "CANCELLED",
+          "cancelled before the input count is admitted",
+        );
+      }
       const reservation = reserveHttpEmission({
         kind: "http.input_tokens_count",
         url,
@@ -2681,6 +2831,7 @@ export function createFrontierAwareFetch(
           method: "POST",
           headers: init?.headers,
           body: JSON.stringify(countPayload),
+          signal: init?.signal,
         });
         if (!countRes.ok) {
           throw new ProviderEmissionRefusedError(
@@ -2773,6 +2924,7 @@ export function createFrontierAwareFetch(
           method: "POST",
           headers: init?.headers,
           body: JSON.stringify(countPayload),
+          signal: init?.signal,
         });
         if (
           !countRes.ok ||
@@ -2803,6 +2955,7 @@ export function createFrontierAwareFetch(
         nativeInput: nativeInputTokenBound(bodyJson),
         explicitOutput: demonstrableOutputTokenBound(bodyJson),
         guard: cognitiveGuard,
+        invocationRole: alsStore.invocationRole,
       });
       if (!decided.ok) {
         throw new ProviderEmissionRefusedError(
@@ -2865,6 +3018,12 @@ export function createFrontierAwareFetch(
       httpFamily === "responses"
         ? inferHostedSearchDeltaFromBody(reserveBodyJson, campaign)
         : 0;
+    if (init?.signal?.aborted) {
+      throw new ProviderEmissionRefusedError(
+        "CANCELLED",
+        "cancelled before the emission is admitted",
+      );
+    }
     const reservation = reserveHttpEmission({
       kind: emissionKind,
       url,
@@ -2899,6 +3058,17 @@ export function createFrontierAwareFetch(
       wireBody === init?.body || init == null
         ? init
         : { ...init, body: wireBody };
+    if (init?.signal?.aborted) {
+      releaseProviderEmission({
+        attemptId: reservation.attemptId,
+        reservedSlots: reservation.reservedSlots,
+        contacted: false,
+      });
+      throw new ProviderEmissionRefusedError(
+        "CANCELLED",
+        "cancelled after reservation and before contact",
+      );
+    }
     try {
       const res = await baseFetch(input, nextInit);
       // A-posteriori tool_usage.web_search.num_requests when present.
