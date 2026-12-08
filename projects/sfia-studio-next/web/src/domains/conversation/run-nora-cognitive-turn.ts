@@ -2061,6 +2061,9 @@ export async function runNoraCognitiveTurn(
       // segment inside the conductor.
       const continueWork = false;
       const usage = usageFromReply(reply);
+      // Provider measurements are incorporated by the durable hold during the call.
+      // The segment delta keeps only the probe remainder so the checkpoint does not add them twice.
+      const durableIncorporatesProviderUsage = Boolean(work.ownerToken);
       const production = documentProductionFromReply(
         work,
         reply,
@@ -2077,12 +2080,18 @@ export async function runNoraCognitiveTurn(
         technicalFailure,
         technicalBoundary,
         resourcesDelta: {
-          inputTokens:
-            usage.inputTokens == null && probeCarry.addedInputTokens === 0
+          inputTokens: durableIncorporatesProviderUsage
+            ? probeCarry.addedInputTokens > 0
+              ? probeCarry.addedInputTokens
+              : null
+            : usage.inputTokens == null && probeCarry.addedInputTokens === 0
               ? null
               : (usage.inputTokens ?? 0) + probeCarry.addedInputTokens,
-          outputTokens:
-            usage.outputTokens == null && probeCarry.addedOutputTokens === 0
+          outputTokens: durableIncorporatesProviderUsage
+            ? probeCarry.addedOutputTokens > 0
+              ? probeCarry.addedOutputTokens
+              : null
+            : usage.outputTokens == null && probeCarry.addedOutputTokens === 0
               ? null
               : (usage.outputTokens ?? 0) + probeCarry.addedOutputTokens,
           reasoningTokens: usage.reasoningTokens,

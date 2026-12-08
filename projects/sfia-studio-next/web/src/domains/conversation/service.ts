@@ -17,7 +17,12 @@ import {
 // db still used by getConversationId / listMessages
 import { newId } from "@/lib/ids";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
-import { getCognitiveWork, markCognitiveUsageReconciliation, usageReconciliationFlags } from "./cognitive-work";
+import {
+  getCognitiveWork,
+  markCognitiveUsageReconciliation,
+  usageReconciliationFlags,
+  type CognitiveResources,
+} from "./cognitive-work";
 import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
 import {
   authorizedReaderLines,
@@ -5625,17 +5630,21 @@ export async function postUserMessageAndNora(
           segmentCalls: number;
           unknownUnreconciled: boolean;
           partialUnreconciled: boolean;
+          emissionHolds?: CognitiveResources["emissionHolds"];
         } | null = null;
+        let carriedOwnerToken: string | null = null;
         if (workId) {
           try {
             const work = await getCognitiveWork({ pilotId, workId });
             const reconciliation = usageReconciliationFlags(work.resources);
+            carriedOwnerToken = work.ownerToken;
             carriedResources = {
               inputTokens: work.resources.inputTokens ?? 0,
               outputTokens: work.resources.outputTokens ?? 0,
               segmentCalls: work.resources.segmentCalls ?? 0,
               unknownUnreconciled: reconciliation.unknownUnreconciled,
               partialUnreconciled: reconciliation.partialUnreconciled,
+              emissionHolds: work.resources.emissionHolds,
             };
           } catch {
             carriedResources = null;
@@ -5652,6 +5661,10 @@ export async function postUserMessageAndNora(
           cognitiveWorkId: workId,
           segmentIndex: carriedResources?.segmentCalls ?? null,
           workResources: carriedResources,
+          durableEmission:
+            workId && carriedOwnerToken
+              ? { pilotId, workId, ownerToken: carriedOwnerToken }
+              : null,
           usageIdentity: {
             ownerPilotId: pilotId,
             projectId: ctx.project?.id ?? null,

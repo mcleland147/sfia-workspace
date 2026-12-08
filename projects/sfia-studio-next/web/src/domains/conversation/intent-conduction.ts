@@ -1205,8 +1205,17 @@ export async function continueAfterProjectCreated(input: {
                 segmentCalls: carried.resources.segmentCalls ?? 0,
                 unknownUnreconciled: reconciliation.unknownUnreconciled,
                 partialUnreconciled: reconciliation.partialUnreconciled,
+                emissionHolds: carried.resources.emissionHolds,
               }
             : null,
+          durableEmission:
+            carried?.ownerToken
+              ? {
+                  pilotId: input.pilotId,
+                  workId: carried.id,
+                  ownerToken: carried.ownerToken,
+                }
+              : null,
           usageIdentity: {
             ownerPilotId: input.pilotId,
             projectId: input.projectId,

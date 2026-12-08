@@ -712,11 +712,15 @@ export async function recordRestitutionResourceDelta(input: {
     if (accounted.includes(input.generationId) || (current.resources.limits ?? []).includes(marker)) {
       return { recorded: true, reason: "DUPLICATE" };
     }
-    await markCognitiveUsageReconciliation({
+    const marked = await markCognitiveUsageReconciliation({
       pilotId: input.pilotId,
       workId: input.workId,
       state: nextUsageReconciliation(current.resources.usageReconciliation, null, null),
     });
+    if (!marked) {
+      await suspendWorkAfterUnpersistedUsage(input.pilotId, input.workId);
+      return { recorded: false, reason: "REVISION_CONFLICT" };
+    }
     return { recorded: false, reason: "USAGE_UNKNOWN" };
   }
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -755,12 +759,25 @@ export async function recordRestitutionResourceDelta(input: {
       .returning({ id: cognitiveWorks.id });
     if (updated[0]) return { recorded: true, reason: "RECORDED" };
   }
-  await markCognitiveUsageReconciliation({
+  const marked = await markCognitiveUsageReconciliation({
     pilotId: input.pilotId,
     workId: input.workId,
     state: "UNRECONCILED",
   });
+  if (!marked) await suspendWorkAfterUnpersistedUsage(input.pilotId, input.workId);
   return { recorded: false, reason: "REVISION_CONFLICT" };
+}
+
+/** Existing status. A failed usage write must not leave the work runnable as if the budget were certain. */
+async function suspendWorkAfterUnpersistedUsage(pilotId: string, workId: string): Promise<void> {
+  await db
+    .update(cognitiveWorks)
+    .set({
+      status: "SUSPENDED",
+      interruptCause: "COGNITIVE_USAGE_UNRECONCILED",
+      updatedAt: new Date(),
+    })
+    .where(and(eq(cognitiveWorks.id, workId), eq(cognitiveWorks.ownerPilotId, pilotId)));
 }
 
 /** Flag the work without changing its counters. Retries on revision conflict. */
@@ -872,6 +889,28 @@ async function writeResources(input: {
  * False means the hold was not written. The caller must not contact as if it were protected,
  * and must not treat the budget as unchanged-and-safe after a contact that already happened.
  */
+/** Owner still matches. A live RUNNING lease must not be expired. A finished work keeps its owner check only. */
+export async function durableEmissionAuthorityAllowsContact(input: {
+  pilotId: string;
+  workId: string;
+  ownerToken: string;
+}): Promise<boolean> {
+  try {
+    const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
+    if (current.ownerToken !== input.ownerToken) return false;
+    if (
+      current.status === "RUNNING" &&
+      current.leaseUntil &&
+      current.leaseUntil.getTime() <= Date.now()
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function reserveDurableEmissionHold(input: {
   pilotId: string;
   workId: string;
@@ -991,22 +1030,47 @@ export function settleHoldResources(
   }
   const addInput = current.incorporated ? 0 : measuredInput;
   const addOutput = current.incorporated ? 0 : measuredOutput;
-  const prior =
-    current.phase === "UNCERTAIN" && resources.usageReconciliation === "UNKNOWN"
-      ? undefined
-      : resources.usageReconciliation;
+  const nextHolds = (resources.emissionHolds ?? []).map((hold) =>
+    hold.emissionId === current.emissionId
+      ? {
+          ...current,
+          phase: "SETTLED" as const,
+          measuredInput,
+          measuredOutput,
+          incorporated: true,
+        }
+      : hold,
+  );
   return {
-    ...replaceHold(resources, {
-      ...current,
-      phase: "SETTLED",
-      measuredInput,
-      measuredOutput,
-      incorporated: true,
-    }),
+    ...resources,
+    emissionHolds: nextHolds,
     inputTokens: (resources.inputTokens ?? 0) + addInput,
     outputTokens: (resources.outputTokens ?? 0) + addOutput,
-    usageReconciliation: mergeUsageReconciliation(prior, "RECONCILED"),
+    usageReconciliation: reconciliationAfterHoldSettlement(resources, nextHolds),
   };
+}
+
+/** Resolving one hold does not clear an uncertainty that still belongs to another. */
+export function reconciliationAfterHoldSettlement(
+  resources: CognitiveResources,
+  holds: DurableEmissionHold[],
+): CognitiveResources["usageReconciliation"] {
+  if (holds.some((hold) => hold.phase === "UNCERTAIN" || hold.phase === "CONTACTED" || hold.phase === "RESERVED")) {
+    return mergeUsageReconciliation(resources.usageReconciliation, "UNKNOWN");
+  }
+  if (holds.some((hold) => hold.phase === "PARTIAL" || (hold.phase === "SETTLED" && !hold.incorporated))) {
+    return mergeUsageReconciliation(resources.usageReconciliation, "PARTIAL");
+  }
+  if (resources.usageReconciliation === "UNRECONCILED" || resources.usageReconciliation === "PARTIAL") {
+    return resources.usageReconciliation;
+  }
+  if (resources.usageReconciliation === "UNKNOWN" && holds.some((hold) => hold.phase === "UNCERTAIN")) {
+    return "UNKNOWN";
+  }
+  return mergeUsageReconciliation(
+    resources.usageReconciliation === "UNKNOWN" ? undefined : resources.usageReconciliation,
+    "RECONCILED",
+  );
 }
 
 function replaceHold(
@@ -1085,13 +1149,21 @@ function holdEngagedTokens(hold: DurableEmissionHold): number {
   return Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
 }
 
-function maxToken(left?: number | null, right?: number | null): number | null {
-  if (left == null) return right ?? null;
-  if (right == null) return left;
-  return Math.max(left, right);
+function incorporatedMeasured(resources: CognitiveResources, side: "input" | "output"): number {
+  return (resources.emissionHolds ?? []).reduce((sum, hold) => {
+    if (!hold.incorporated || hold.phase !== "SETTLED") return sum;
+    const value = side === "input" ? hold.measuredInput : hold.measuredOutput;
+    return sum + Math.max(0, value ?? 0);
+  }, 0);
 }
 
-/** A checkpoint must not replace fresher holds or incorporated usage with a stale snapshot. */
+/**
+ * Durable counters already include incorporated holds.
+ * The proposed total is the baseline plus a conductor delta.
+ * That delta is added once. It is not merged by maximum, and it is not
+ * assumed to repeat the incorporated holds: callers omit usage already incorporated.
+ * A proposed total below the pre-incorporation baseline adds nothing.
+ */
 export function mergeCheckpointResources(
   stored: CognitiveResources,
   proposed?: CognitiveResources,
@@ -1100,12 +1172,16 @@ export function mergeCheckpointResources(
   const byId = new Map<string, DurableEmissionHold>();
   for (const hold of proposed.emissionHolds ?? []) byId.set(hold.emissionId, hold);
   for (const hold of stored.emissionHolds ?? []) byId.set(hold.emissionId, hold);
+  const baseInput = (stored.inputTokens ?? 0) - incorporatedMeasured(stored, "input");
+  const baseOutput = (stored.outputTokens ?? 0) - incorporatedMeasured(stored, "output");
+  const proposedInputDelta = Math.max(0, (proposed.inputTokens ?? 0) - baseInput);
+  const proposedOutputDelta = Math.max(0, (proposed.outputTokens ?? 0) - baseOutput);
   return {
     ...proposed,
-    inputTokens: maxToken(stored.inputTokens, proposed.inputTokens),
-    outputTokens: maxToken(stored.outputTokens, proposed.outputTokens),
-    cacheTokens: maxToken(stored.cacheTokens, proposed.cacheTokens),
-    reasoningTokens: maxToken(stored.reasoningTokens, proposed.reasoningTokens),
+    inputTokens: (stored.inputTokens ?? 0) + proposedInputDelta,
+    outputTokens: (stored.outputTokens ?? 0) + proposedOutputDelta,
+    cacheTokens: Math.max(stored.cacheTokens ?? 0, proposed.cacheTokens ?? 0),
+    reasoningTokens: Math.max(stored.reasoningTokens ?? 0, proposed.reasoningTokens ?? 0),
     segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed.segmentCalls ?? 0),
     usageReconciliation: mergeUsageReconciliation(
       stored.usageReconciliation,

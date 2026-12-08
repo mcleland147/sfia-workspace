@@ -16,6 +16,8 @@ import {
   markCognitiveUsageReconciliation,
   checkpointCognitiveWork,
   __forceCognitiveResourceCasMisses,
+  mergeCheckpointResources,
+  settleHoldResources,
 } from "@/domains/conversation/cognitive-work";
 import { createHash } from "node:crypto";
 import {
@@ -620,5 +622,107 @@ describe("restitution resource accounting", () => {
     });
     expect(seen).toBe(2);
     __resetProviderEmissionFrontierForTests();
+  });
+
+  it("sums distinct consumptions once each and keeps a second uncertainty", async () => {
+    const stored = {
+      segmentCalls: 1,
+      inputTokens: 1200,
+      outputTokens: 0,
+      emissionHolds: [
+        {
+          emissionId: "A",
+          branchId: "root",
+          phase: "SETTLED" as const,
+          reservedInput: 200,
+          reservedOutput: 0,
+          measuredInput: 200,
+          measuredOutput: 0,
+          incorporated: true,
+        },
+      ],
+    };
+    const distinct = mergeCheckpointResources(stored, {
+      segmentCalls: 1,
+      inputTokens: 1300,
+      outputTokens: 0,
+    });
+    expect(distinct.inputTokens).toBe(1500);
+    const same = mergeCheckpointResources(stored, {
+      segmentCalls: 1,
+      inputTokens: 1000,
+      outputTokens: 0,
+    });
+    expect(same.inputTokens).toBe(1200);
+
+    const open = settleHoldResources(
+      {
+        segmentCalls: 1,
+        inputTokens: 1000,
+        outputTokens: 0,
+        usageReconciliation: "UNKNOWN",
+        emissionHolds: [
+          {
+            emissionId: "A",
+            branchId: "root",
+            phase: "UNCERTAIN",
+            reservedInput: 10,
+            reservedOutput: 4,
+            measuredInput: null,
+            measuredOutput: null,
+          },
+          {
+            emissionId: "B",
+            branchId: "child",
+            phase: "UNCERTAIN",
+            reservedInput: 8,
+            reservedOutput: 2,
+            measuredInput: null,
+            measuredOutput: null,
+          },
+        ],
+      },
+      { emissionId: "A", phase: "SETTLED", measuredInput: 10, measuredOutput: 4 },
+    );
+    expect(open).not.toBe("unchanged");
+    expect(open).not.toBe("rejected");
+    if (open === "unchanged" || open === "rejected") return;
+    expect(open.emissionHolds?.find((hold) => hold.emissionId === "A")?.phase).toBe("SETTLED");
+    expect(open.emissionHolds?.find((hold) => hold.emissionId === "B")?.phase).toBe("UNCERTAIN");
+    expect(open.usageReconciliation).toBe("UNKNOWN");
+    expect(open.inputTokens).toBe(1010);
+
+    const { pilotId, workId } = await seedWork();
+    __forceCognitiveResourceCasMisses(3);
+    const failed = await recordRestitutionResourceDelta({
+      pilotId,
+      workId,
+      generationId: "gen_cas_miss",
+      inputTokens: null,
+      outputTokens: null,
+    });
+    __forceCognitiveResourceCasMisses(0);
+    expect(failed).toEqual({ recorded: false, reason: "REVISION_CONFLICT" });
+    const row = (
+      await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
+    )[0]!;
+    expect(row.status).toBe("SUSPENDED");
+    expect(row.interruptCause).toBe("COGNITIVE_USAGE_UNRECONCILED");
+    expect(
+      await reserveDurableEmissionHold({
+        pilotId,
+        workId,
+        ownerToken: "missing",
+        hold: {
+          emissionId: "em_after_cas",
+          branchId: "root",
+          phase: "RESERVED",
+          reservedInput: 10,
+          reservedOutput: 10,
+          measuredInput: null,
+          measuredOutput: null,
+        },
+      }),
+    ).toBe(false);
   });
 });

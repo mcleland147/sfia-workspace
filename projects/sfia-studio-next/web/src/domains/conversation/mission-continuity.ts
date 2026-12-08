@@ -337,6 +337,7 @@ export async function cognitiveContinueFromFacts(input: {
   segmentIndex?: number | null;
   workResources?: Parameters<typeof generateNoraReply>[0]["workResources"];
   usageIdentity?: Parameters<typeof generateNoraReply>[0]["usageIdentity"];
+  durableEmission?: Parameters<typeof generateNoraReply>[0]["durableEmission"];
 }): Promise<Awaited<ReturnType<typeof generateNoraReply>>> {
   if (input.cognitiveWorkId && !input.workResources) {
     const { unavailableQualification } = await import("./semantic-qualification");
@@ -371,6 +372,7 @@ export async function cognitiveContinueFromFacts(input: {
     segmentIndex: input.segmentIndex ?? null,
     workResources: input.workResources ?? null,
     usageIdentity: input.usageIdentity,
+    durableEmission: input.durableEmission ?? null,
     finalizationOnly: Boolean(input.cognitiveWorkId),
     boundedSpecialist: true,
     specialistMaxTurns: 2,

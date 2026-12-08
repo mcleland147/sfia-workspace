@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — finalisation du socle concurrent E1
+
+Base `eae6efd07c5a4485e98a325f951e658461ab06d5`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-finalization`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
+
+Le checkpoint additionne un delta distinct au compteur durable et n'additionne pas une seconde fois une consommation déjà incorporée. Le règlement d'une tentative laisse l'incertitude d'une autre tentative. Une restitution recharge les holds du travail. Une perte d'autorité avant le contact empêche la génération. Un marqueur non écrit suspend le travail au lieu de le laisser repartir comme si le budget était certain. La délégation nominale n'est pas activée.
+
 ## ÉTAT COURANT — 08/12/2026 — correction du socle concurrent E1
 
 Base technique `02ceba9a11035e9db1a6305df1a595f2e7dc7189`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-remediation`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.

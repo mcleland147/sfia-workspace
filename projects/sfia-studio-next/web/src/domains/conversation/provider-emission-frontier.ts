@@ -3167,7 +3167,15 @@ export function createFrontierAwareFetch(
       } catch {
         wrote = false;
       }
-      if (!wrote || init?.signal?.aborted) {
+      const { durableEmissionAuthorityAllowsContact } = await import("./cognitive-work");
+      const authorityAllows = wrote
+        ? await durableEmissionAuthorityAllowsContact({
+            pilotId: durable.pilotId,
+            workId: durable.workId,
+            ownerToken: durable.ownerToken,
+          })
+        : false;
+      if (!wrote || !authorityAllows || init?.signal?.aborted) {
         if (wrote) {
           await settleDurableEmissionHold({
             pilotId: durable.pilotId,
@@ -3183,10 +3191,12 @@ export function createFrontierAwareFetch(
           contacted: false,
         });
         throw new ProviderEmissionRefusedError(
-          wrote ? "CANCELLED" : "CAMPAIGN_ENVELOPE_EXHAUSTED",
-          wrote
-            ? "cancelled while the durable reservation was being confirmed"
-            : "durable reservation was not confirmed",
+          wrote && authorityAllows ? "CANCELLED" : "CAMPAIGN_ENVELOPE_EXHAUSTED",
+          !wrote
+            ? "durable reservation was not confirmed"
+            : !authorityAllows
+              ? "authority was no longer valid before contact"
+              : "cancelled while the durable reservation was being confirmed",
         );
       }
     }
@@ -3338,12 +3348,10 @@ export function createFrontierAwareFetch(
           measuredInput: measuredInputTokens,
           measuredOutput: measuredOutputTokens,
         });
-        if (!settled) {
-          markProviderEmissionUncertain({ attemptId: reservation.attemptId });
-          throw new ProviderEmissionRefusedError(
-            "CAMPAIGN_ENVELOPE_EXHAUSTED",
-            "durable settlement was not confirmed",
-          );
+        if (!settled && alsStore.cognitiveGuard) {
+          // The provider measurement stays known. The durable hold stays engaged.
+          // Do not mark the committed attempt unknown, and do not contact again.
+          alsStore.cognitiveGuard.partialUnreconciled = true;
         }
       }
       if (alsStore.captureHttpMeta || alsStore.responseUsageObserved) {

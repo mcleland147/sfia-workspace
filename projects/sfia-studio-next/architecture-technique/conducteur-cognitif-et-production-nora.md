@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — finalisation du socle concurrent
+
+Le checkpoint additionne au compteur durable le delta du conducteur qui n'est pas déjà incorporé par un hold. Une tentative réglée ne rend pas certaines les autres tentatives encore incertaines. La restitution recharge les holds. Si le marqueur d'usage ne peut pas être écrit, le travail est suspendu et la restitution reste en attente, sans rejouer l'effet. Une perte d'autorité connue avant le contact empêche la génération.
+
 # Note factuelle — 08/12/2026 — correction du socle concurrent
 
 La réservation durable est confirmée avant le contact lorsque le tour appartient à un travail cognitif. Une mesure connue est incorporée aux compteurs dans le même règlement. Le checkpoint reprend les holds déjà écrits au lieu de les remplacer par un snapshot antérieur. Une collecte d'observations est incomplète tant qu'une branche enfant n'est pas sortie. La première note de ce jour décrivait les primitives ; elle ne décrivait pas encore ce raccordement.
