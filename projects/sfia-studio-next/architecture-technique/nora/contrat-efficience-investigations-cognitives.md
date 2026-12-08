@@ -1,6 +1,10 @@
+# Note factuelle — 08/12/2026 — page Git et commit observé
+
+`read_git_file` retourne au plus 64 000 caractères, ou moins si la demande ou le JSON du résultat dépasse le budget. Atteindre la fin d'une page ne veut pas dire que le fichier entier a été lu. La couverture complète vient de l'union des plages sur le même commit. La page suivante relit ce commit, pas la branche si elle a bougé. Un SHA annoncé sans lecture préalable n'est pas une continuation. Le SHA de blob n'est pas un commit. Aucune hausse de budget.
+
 # Note factuelle — 08/12/2026 — lecture Git paginée
 
-`read_git_file` retourne au plus 64 000 caractères de texte, ou moins si la demande ou le budget restant est plus petit. La page indique l'offset suivant. Une continuation qui ne retrouve pas le même commit ou le même blob est refusée, sans mélange. Le SHA de blob n'est pas un commit. Aucune hausse de budget.
+`read_git_file` retourne au plus 64 000 caractères de texte, ou moins si la demande ou le budget restant est plus petit. La page indique l'offset suivant. La note suivante corrige la couverture et la continuation : la fin d'une page isolée n'est pas une lecture intégrale, et la suite reste sur le commit déjà observé.
 
 # Note factuelle — 08/12/2026 — admissions simultanées
 

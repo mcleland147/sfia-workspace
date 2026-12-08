@@ -1,6 +1,10 @@
+# Note factuelle — 08/12/2026 — mission de lecture raccordée
+
+Le Runner spécialiste reçoit la mission déjà admise et les outils de lecture de cette mission, pas une liste vide. Nora récupère le résultat par son propre outil, avant la fin de son tour. Le registre est celui du tour : le fermer libère les missions et les écouteurs. Un ancien identifiant ne rouvre pas le tour. L'outil n'est pas branché dans le parcours nominal. Le compteur durable n'est pas modifié.
+
 # Note factuelle — 08/12/2026 — mission de lecture indépendante
 
-Nora peut lancer un Runner spécialiste et poursuivre son propre tour. Le lancement rend une identité. La récupération rejoint la même promesse. L'abandon et la clôture du tour empêchent d'utiliser un résultat tardif. Cet outil n'est pas branché dans le parcours nominal. Le spécialiste synchrone reste en place. Le compteur durable n'est pas modifié par ce cycle.
+Nora peut lancer un Runner spécialiste et poursuivre son propre tour. Le lancement rend une identité. La récupération rejoint la même promesse. L'abandon et la clôture du tour empêchent d'utiliser un résultat tardif. Cet outil n'est pas branché dans le parcours nominal. Le spécialiste synchrone reste en place. Le compteur durable n'est pas modifié par ce cycle. La note suivante précise le raccordement des outils et la libération du registre.
 
 # Note factuelle — 08/12/2026 — une incorporation par consommation
 

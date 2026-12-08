@@ -1,9 +1,14 @@
 /**
- * Volatile mission register for one conversational turn.
- * One specialist at a time. The launch returns before the child runner finishes.
- * The child keeps its own signal: the launch tool returning does not cancel it.
+ * Mission register owned by one turn context.
+ * Closing the turn drops the register. An unknown context is not created on read.
  */
-import { Agent, run } from "@openai/agents";
+import { Agent, run, tool } from "@openai/agents";
+import { z } from "zod";
+import {
+  prepareSpecialistInvocation,
+  specialistMissionSchema,
+  type SpecialistMission,
+} from "./cognitive-delegation";
 import {
   assertSdkInvocationAdmission,
   runWithCognitiveBranchAsync,
@@ -13,13 +18,18 @@ export const SPECIALIST_MAX_TURNS = 4;
 
 export type MissionState = "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
 
+export type MissionTurn = {
+  readonly id: string;
+};
+
 type Mission = {
-  turnId: string;
   state: MissionState;
   controller: AbortController;
   promise: Promise<string>;
   result?: string;
   error?: string;
+  recovered: boolean;
+  detach: () => void;
 };
 
 type TurnBucket = {
@@ -28,59 +38,79 @@ type TurnBucket = {
   missions: Map<string, Mission>;
 };
 
-const turns = new Map<string, TurnBucket>();
-
-function bucket(turnId: string): TurnBucket {
-  let found = turns.get(turnId);
-  if (!found) {
-    found = { active: 0, closed: false, missions: new Map() };
-    turns.set(turnId, found);
-  }
-  return found;
-}
+const turns = new Map<MissionTurn, TurnBucket>();
 
 export function resetMissionRegistersForTests(): void {
   turns.clear();
 }
 
+export function missionRegisterSizeForTests(): number {
+  return turns.size;
+}
+
+export function openMissionTurn(id: string): MissionTurn {
+  const turn: MissionTurn = { id };
+  turns.set(turn, { active: 0, closed: false, missions: new Map() });
+  return turn;
+}
+
+function lookup(turn: MissionTurn): TurnBucket | undefined {
+  return turns.get(turn);
+}
+
 /**
  * Acquire the single child slot synchronously, then start work.
  * A second call before the first settles is refused. No queue.
+ * Abandon does not free the slot before the promise settles.
  */
 export function launchSpecialistMission(input: {
-  turnId: string;
+  turn: MissionTurn;
   parentSignal?: AbortSignal;
   start: (signal: AbortSignal) => Promise<string>;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
   | { ok: false; reason: string } {
-  const turn = bucket(input.turnId);
-  if (turn.closed) return { ok: false, reason: "TURN_CLOSED" };
+  const bucket = lookup(input.turn);
+  if (!bucket || bucket.closed) return { ok: false, reason: "TURN_CLOSED" };
   if (input.parentSignal?.aborted) return { ok: false, reason: "CANCELLED" };
-  if (turn.active >= 1) return { ok: false, reason: "SPECIALIST_ALREADY_ACTIVE" };
-  turn.active += 1;
+  if (bucket.active >= 1) return { ok: false, reason: "SPECIALIST_ALREADY_ACTIVE" };
+  bucket.active += 1;
   const controller = new AbortController();
-  const stop = () => controller.abort();
-  input.parentSignal?.addEventListener("abort", stop, { once: true });
   const missionId = `msn_${crypto.randomUUID()}`;
   const mission: Mission = {
-    turnId: input.turnId,
     state: "RUNNING",
     controller,
     promise: Promise.resolve(""),
+    recovered: false,
+    detach: () => undefined,
+  };
+  const stop = () => {
+    mission.state = "CANCELLED";
+    mission.error = mission.error ?? "LATE_RESULT_REJECTED";
+    controller.abort();
+  };
+  input.parentSignal?.addEventListener("abort", stop);
+  mission.detach = () => input.parentSignal?.removeEventListener("abort", stop);
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    mission.detach();
+    bucket.active = Math.max(0, bucket.active - 1);
   };
   let started: Promise<string>;
   try {
     started = Promise.resolve(input.start(controller.signal));
   } catch (error) {
-    turn.active = Math.max(0, turn.active - 1);
+    release();
     return { ok: false, reason: error instanceof Error ? error.message : "START_FAILED" };
   }
   mission.promise = started.then(
     (text) => {
-      turn.active = Math.max(0, turn.active - 1);
-      if (turn.closed || mission.state === "CANCELLED") {
+      release();
+      if (bucket.closed || mission.state === "CANCELLED" || controller.signal.aborted) {
         mission.state = "CANCELLED";
+        mission.result = undefined;
         mission.error = "LATE_RESULT_REJECTED";
         throw new Error("LATE_RESULT_REJECTED");
       }
@@ -89,52 +119,69 @@ export function launchSpecialistMission(input: {
       return text;
     },
     (error: unknown) => {
-      turn.active = Math.max(0, turn.active - 1);
+      release();
       if (mission.state !== "CANCELLED") {
         mission.state = controller.signal.aborted ? "CANCELLED" : "FAILED";
       }
+      mission.result = undefined;
       mission.error = error instanceof Error ? error.message : "FAILED";
       throw error;
     },
   );
   void mission.promise.catch(() => undefined);
-  turn.missions.set(missionId, mission);
+  bucket.missions.set(missionId, mission);
   return { ok: true, missionId, state: "RUNNING" };
 }
 
-/** Native child runner. Does not wait for the investigation to finish. */
-export function launchNativeSpecialist(input: {
-  turnId: string;
-  prompt: string;
+const SPECIALIST_INSTRUCTIONS = [
+  "Tu es un spécialiste en lecture, appelé par Nora.",
+  "Tu ne parles pas au Pilote. Tu ne décides pas. Tu ne modifies rien.",
+  "Tu n'as pas la recherche web et tu ne te délègues pas toi-même.",
+  "Tu lis seulement le périmètre reçu et tu rends des constats avec leurs références et leurs limites.",
+].join("\n");
+
+/** Admitted mission, then an independent child runner. The handle returns before the investigation ends. */
+export function launchPreparedSpecialist(input: {
+  turn: MissionTurn;
+  mission: SpecialistMission;
+  parentModelId: string;
+  parentEffort: string;
+  readTools: Array<{
+    name?: string;
+    invoke?: (runContext: unknown, input: string, details?: unknown) => Promise<unknown>;
+  }>;
   parentSignal?: AbortSignal;
-  model?: string;
-  effort?: "low" | "medium" | "high";
   maxTurns?: number;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
   | { ok: false; reason: string } {
+  const prepared = prepareSpecialistInvocation({
+    mission: input.mission,
+    parentModelId: input.parentModelId,
+    parentEffort: input.parentEffort,
+    readTools: input.readTools,
+  });
+  if (!prepared.ok) return prepared;
   const agent = new Agent({
     name: "SpecialisteLecture",
-    instructions:
-      "Tu rends des constats sourcés. Tu ne décides pas. Tu ne parles pas au Pilote.",
-    model: input.model ?? "gpt-6-luna",
-    modelSettings: { reasoning: { effort: input.effort ?? "medium" } },
-    tools: [],
+    instructions: SPECIALIST_INSTRUCTIONS,
+    model: prepared.modelId,
+    modelSettings: { reasoning: { effort: prepared.effort } },
+    tools: prepared.tools as never,
     handoffs: [],
   });
-  const effort = input.effort ?? "medium";
   return launchSpecialistMission({
-    turnId: input.turnId,
+    turn: input.turn,
     parentSignal: input.parentSignal,
     start: (signal) =>
       runWithCognitiveBranchAsync(async () => {
         const admission = assertSdkInvocationAdmission({
           kind: "nora.generate_reply",
-          modelId: input.model ?? "gpt-6-luna",
-          effort,
+          modelId: prepared.modelId,
+          effort: prepared.effort,
         });
         if (!admission.ok) throw new Error(admission.reason);
-        const result = await run(agent, input.prompt, {
+        const result = await run(agent, prepared.prompt, {
           signal,
           maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
         });
@@ -145,51 +192,121 @@ export function launchNativeSpecialist(input: {
 }
 
 export async function recoverSpecialistMission(
-  turnId: string,
+  turn: MissionTurn,
   missionId: string,
 ): Promise<
   | { ok: true; state: MissionState; result?: string; error?: string }
   | { ok: false; reason: string }
 > {
-  const mission = bucket(turnId).missions.get(missionId);
-  if (!mission || mission.turnId !== turnId) return { ok: false, reason: "UNKNOWN_MISSION" };
+  const mission = lookup(turn)?.missions.get(missionId);
+  if (!mission) return { ok: false, reason: "UNKNOWN_MISSION" };
   try {
-    const result = await mission.promise;
-    return { ok: true, state: mission.state, result };
+    await mission.promise;
   } catch {
-    return { ok: true, state: mission.state, error: mission.error };
+    /* The terminal state is on the mission. */
   }
+  if (!lookup(turn) || mission.state !== "COMPLETED" || mission.result == null) {
+    return { ok: true, state: mission.state, error: mission.error ?? "UNUSABLE" };
+  }
+  mission.recovered = true;
+  return { ok: true, state: "COMPLETED", result: mission.result };
 }
 
 export function abandonSpecialistMission(
-  turnId: string,
+  turn: MissionTurn,
   missionId: string,
 ): { ok: true; state: MissionState } | { ok: false; reason: string } {
-  const mission = bucket(turnId).missions.get(missionId);
-  if (!mission || mission.turnId !== turnId) return { ok: false, reason: "UNKNOWN_MISSION" };
+  const bucket = lookup(turn);
+  const mission = bucket?.missions.get(missionId);
+  if (!bucket || !mission) return { ok: false, reason: "UNKNOWN_MISSION" };
   if (mission.state === "RUNNING") {
     mission.state = "CANCELLED";
+    mission.error = "ABANDONED";
     mission.controller.abort();
+  } else if (mission.state === "COMPLETED") {
+    mission.state = "CANCELLED";
+    mission.result = undefined;
+    mission.error = "ABANDONED";
   }
   return { ok: true, state: mission.state };
 }
 
-/** E3 will call this when the parent turn closes. Late results stay rejected. */
-export async function closeTurnMissions(turnId: string): Promise<void> {
-  const turn = bucket(turnId);
-  turn.closed = true;
-  for (const mission of turn.missions.values()) {
+/** Stop what is still running, reject late results, then drop the turn register. */
+export async function closeTurnMissions(turn: MissionTurn): Promise<void> {
+  const bucket = lookup(turn);
+  if (!bucket || bucket.closed) return;
+  bucket.closed = true;
+  for (const mission of bucket.missions.values()) {
+    mission.detach();
     if (mission.state === "RUNNING") {
       mission.state = "CANCELLED";
+      mission.error = "LATE_RESULT_REJECTED";
       mission.controller.abort();
     }
   }
-  await Promise.all([...turn.missions.values()].map((mission) => mission.promise.catch(() => undefined)));
+  await Promise.all(
+    [...bucket.missions.values()].map((mission) => mission.promise.catch(() => undefined)),
+  );
+  turns.delete(turn);
 }
 
-export function listTurnMissions(turnId: string): Array<{ missionId: string; state: MissionState }> {
-  return [...bucket(turnId).missions.entries()].map(([missionId, mission]) => ({
+export function listTurnMissions(
+  turn: MissionTurn,
+): Array<{ missionId: string; state: MissionState; recovered: boolean }> {
+  const bucket = lookup(turn);
+  if (!bucket) return [];
+  return [...bucket.missions.entries()].map(([missionId, mission]) => ({
     missionId,
     state: mission.state,
+    recovered: mission.recovered,
   }));
+}
+
+/** Tools for the harness. They are not added to Nora's nominal tool list. */
+export function buildIndependentMissionTools(input: {
+  turn: MissionTurn;
+  parentModelId: string;
+  parentEffort: string;
+  readTools: Array<{
+    name?: string;
+    invoke?: (runContext: unknown, input: string, details?: unknown) => Promise<unknown>;
+  }>;
+  parentSignal?: AbortSignal;
+}) {
+  return [
+    tool({
+      name: "lancer_mission_lecture",
+      description:
+        "Lance une mission de lecture bornée et rend une identité tout de suite. N'attends pas la fin de l'investigation.",
+      parameters: specialistMissionSchema,
+      strict: true,
+      execute: async (params) =>
+        JSON.stringify(
+          launchPreparedSpecialist({
+            turn: input.turn,
+            mission: params as SpecialistMission,
+            parentModelId: input.parentModelId,
+            parentEffort: input.parentEffort,
+            readTools: input.readTools,
+            parentSignal: input.parentSignal,
+          }),
+        ),
+    }),
+    tool({
+      name: "recuperer_mission_lecture",
+      description: "Rejoint une mission déjà lancée. Ne la relance pas.",
+      parameters: z.object({ missionId: z.string() }),
+      strict: true,
+      execute: async ({ missionId }) =>
+        JSON.stringify(await recoverSpecialistMission(input.turn, missionId)),
+    }),
+    tool({
+      name: "abandonner_mission_lecture",
+      description: "Abandonne une mission de lecture si son résultat n'est plus utile.",
+      parameters: z.object({ missionId: z.string() }),
+      strict: true,
+      execute: async ({ missionId }) =>
+        JSON.stringify(abandonSpecialistMission(input.turn, missionId)),
+    }),
+  ];
 }

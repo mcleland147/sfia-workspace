@@ -37,6 +37,15 @@ export type GitToolScope = {
   };
   /** RB-15/23 — when set, each concrete Git observation emits LIVE activity mid-turn. */
   sourceJournal?: ToolSourceJournal | null;
+  /** Pages already read in this tool execution. Not a durable registry. */
+  gitReadObservations?: Map<string, GitReadObservation>;
+};
+
+type GitReadObservation = {
+  commitSha: string;
+  blobSha: string;
+  totalChars: number;
+  ranges: Array<{ start: number; end: number }>;
 };
 
 function gitCallsRemaining(scope: GitToolScope): number {
@@ -138,8 +147,53 @@ export function pageGitTextRead(input: {
     charsReturned: excerpt.length,
     totalChars: input.content.length,
     nextCharOffset: done ? null : next,
-    coverage: done ? "COMPLETE" : "PARTIAL",
+    // Reaching the end of this page is not a proof that the whole file was read.
+    coverage: offset === 0 && done ? "COMPLETE" : "PARTIAL",
   };
+}
+
+export function gitRangesCoverFile(
+  ranges: Array<{ start: number; end: number }>,
+  totalChars: number,
+): boolean {
+  if (totalChars <= 0) return true;
+  const sorted = [...ranges].sort((a, b) => a.start - b.start || a.end - b.end);
+  let cursor = 0;
+  for (const range of sorted) {
+    if (range.start > cursor) return false;
+    cursor = Math.max(cursor, range.end);
+  }
+  return cursor >= totalChars;
+}
+
+/** Shrink the excerpt until the serialized payload, including charsCharged, fits the budget. */
+export function fitGitTextReturn(input: {
+  remainingChars: number;
+  excerpt: string;
+  compose: (excerpt: string) => Record<string, unknown>;
+}):
+  | { ok: true; payload: Record<string, unknown>; charsCharged: number }
+  | { ok: false; reason: string } {
+  let text = input.excerpt;
+  const attempt = (value: string) => {
+    let payload: Record<string, unknown> = { ...input.compose(value), charsCharged: 0 };
+    for (let step = 0; step < 4; step += 1) {
+      payload = { ...payload, charsCharged: JSON.stringify(payload).length };
+    }
+    const size = JSON.stringify(payload).length;
+    if (payload.charsCharged !== size) payload = { ...payload, charsCharged: size };
+    return payload;
+  };
+  while (true) {
+    const payload = attempt(text);
+    const size = JSON.stringify(payload).length;
+    if (size <= input.remainingChars && payload.charsCharged === size) {
+      return { ok: true, payload, charsCharged: size };
+    }
+    if (text.length === 0) return { ok: false, reason: "budget de lecture insuffisant" };
+    const overflow = Math.max(1, size - Math.max(0, input.remainingChars));
+    text = text.slice(0, Math.max(0, text.length - overflow));
+  }
 }
 
 export type GitReadToolStatus =
@@ -394,6 +448,20 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         if (gitCallsRemaining(scope) <= 0) {
           return budgetExhaustedPayload();
         }
+        const pageOffset = args.charOffset ?? 0;
+        const observationKey = `${args.repositoryId}\n${args.path}\n${args.ref}`;
+        const prior = scope.gitReadObservations?.get(observationKey);
+        if (
+          args.continuationCommitSha &&
+          (!prior || prior.commitSha.toLowerCase() !== args.continuationCommitSha.toLowerCase())
+        ) {
+          return {
+            status: "INVALID_REQUEST" as const,
+            reason: "CONTINUITY_UNPROVEN",
+            coverage: "DENIED" as ToolCoverage,
+          };
+        }
+        const readRef = prior && pageOffset > 0 ? prior.commitSha : args.ref;
         consumeGitCall(scope);
         try {
           const result = await readGitFile({
@@ -401,7 +469,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             projectId: scope.projectId,
             repositoryId: args.repositoryId,
             path: args.path,
-            ref: args.ref,
+            ref: readRef,
           });
           const prov = result.provenance;
           const openUrl = result.openUrl;
@@ -568,80 +636,119 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             return { ...payload, charsCharged };
           }
 
-          const version = gitReadVersionContinuity({
-            commitSha: prov.commitSha,
-            blobSha: prov.blobSha,
-            continuationCommitSha: args.continuationCommitSha,
-            expectedBlobSha: args.expectedBlobSha,
-          });
-          if (version !== "OK") {
+          if (!prov.commitSha || !prov.blobSha) {
             return {
               status: "INVALID_REQUEST" as const,
-              reason: version,
-              requestedRef: args.ref,
+              reason: "VERSION_UNRESOLVED",
+              coverage: "PARTIAL" as ToolCoverage,
+            };
+          }
+          if (
+            prior &&
+            (prov.commitSha.toLowerCase() !== prior.commitSha.toLowerCase() ||
+              prov.blobSha.toLowerCase() !== prior.blobSha.toLowerCase())
+          ) {
+            return {
+              status: "INVALID_REQUEST" as const,
+              reason: "BLOB_MISMATCH",
               commitSha: prov.commitSha,
               blobSha: prov.blobSha,
+              coverage: "PARTIAL" as ToolCoverage,
+            };
+          }
+          if (
+            args.expectedBlobSha &&
+            args.expectedBlobSha.toLowerCase() !== prov.blobSha.toLowerCase()
+          ) {
+            return {
+              status: "INVALID_REQUEST" as const,
+              reason: "BLOB_MISMATCH",
+              commitSha: prov.commitSha,
+              blobSha: prov.blobSha,
+              coverage: "PARTIAL" as ToolCoverage,
             };
           }
           const page = pageGitTextRead({
             content: result.content,
-            charOffset: args.charOffset,
+            charOffset: pageOffset,
             maxChars: args.maxChars,
             remainingChars: scope.budget.remainingChars,
           });
           if (!page.ok) {
-            return { status: page.status, reason: page.reason };
+            return { status: page.status, reason: page.reason, coverage: "DENIED" as ToolCoverage };
           }
-          const excerpt = page.excerpt;
-          const payload = {
-            status: "AVAILABLE" as const,
-            contentKind: result.contentKind,
-            excerpt,
-            charOffset: page.charOffset,
-            charsReturned: page.charsReturned,
-            totalChars: page.totalChars,
-            nextCharOffset: page.nextCharOffset,
-            provenance: {
-              owner: prov.owner,
-              fullName: prov.fullName,
-              path: prov.path,
-              requestedRef: prov.requestedRef,
-              blobSha: prov.blobSha,
-              commitSha: prov.commitSha,
-              commitShaVerified: prov.commitShaVerified,
-              permalink: prov.permalink,
-              // Explicit typing for the model — never confuse identities.
-              identities: {
-                blobSha: { value: prov.blobSha, kind: "blob_content" as const },
-                commitSha: {
-                  value: prov.commitSha,
-                  kind: "commit_revision" as const,
-                  verified: prov.commitShaVerified,
+          const known = prior?.ranges ?? [];
+          const fitted = fitGitTextReturn({
+            remainingChars: scope.budget.remainingChars,
+            excerpt: page.excerpt,
+            compose: (excerpt) => {
+              const end = page.charOffset + excerpt.length;
+              const ranges = [...known, { start: page.charOffset, end }];
+              const covered = gitRangesCoverFile(ranges, page.totalChars);
+              return {
+                status: "AVAILABLE" as const,
+                contentKind: result.contentKind,
+                excerpt,
+                charOffset: page.charOffset,
+                charsReturned: excerpt.length,
+                totalChars: page.totalChars,
+                nextCharOffset: end >= page.totalChars ? null : end,
+                provenance: {
+                  owner: prov.owner,
+                  fullName: prov.fullName,
+                  path: prov.path,
+                  requestedRef: args.ref,
+                  blobSha: prov.blobSha,
+                  commitSha: prov.commitSha,
+                  commitShaVerified: prov.commitShaVerified,
+                  permalink: prov.permalink,
+                  identities: {
+                    blobSha: { value: prov.blobSha, kind: "blob_content" as const },
+                    commitSha: {
+                      value: prov.commitSha,
+                      kind: "commit_revision" as const,
+                      verified: prov.commitShaVerified,
+                    },
+                  },
+                  warning:
+                    "blobSha is a content object id — never use it in /blob/{sha}/path as if it were a commit. " +
+                    "Use permalink only when commitShaVerified is true; otherwise state that no commit permalink is available.",
                 },
-              },
-              warning:
-                "blobSha is a content object id — never use it in /blob/{sha}/path as if it were a commit. " +
-                "Use permalink only when commitShaVerified is true; otherwise state that no commit permalink is available.",
+                authorityReminder: result.authorityReminder,
+                coverage: (covered ? "COMPLETE" : "PARTIAL") as ToolCoverage,
+              };
             },
-            authorityReminder: result.authorityReminder,
-            coverage: page.coverage,
+          });
+          if (!fitted.ok) {
+            return {
+              status: "INVALID_REQUEST" as const,
+              reason: fitted.reason,
+              coverage: "DENIED" as ToolCoverage,
+            };
+          }
+          const payload = fitted.payload as {
+            coverage: ToolCoverage;
+            charOffset: number;
+            charsReturned: number;
           };
-          const charsCharged = chargeBudget(scope, payload);
+          scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - fitted.charsCharged);
+          const observedEnd = payload.charOffset + payload.charsReturned;
+          const nextRanges = [...known, { start: payload.charOffset, end: observedEnd }];
+          if (!scope.gitReadObservations) scope.gitReadObservations = new Map();
+          scope.gitReadObservations.set(observationKey, {
+            commitSha: prov.commitSha,
+            blobSha: prov.blobSha,
+            totalChars: page.totalChars,
+            ranges: nextRanges,
+          });
           noteGitToolSource(scope, {
             operation: "read_git_file",
             ref: `git-file:${args.repositoryId}:${args.path}@${args.ref}`,
             coverage: payload.coverage,
             path: args.path,
             sha: prov.commitSha,
-            ranges:
-              payload.coverage === "PARTIAL"
-                ? [`${page.charOffset}-${page.charOffset + page.charsReturned}`]
-                : undefined,
-            notes: prov.blobSha
-              ? `commit ${prov.commitSha} ; blob ${prov.blobSha}`
-              : payload.coverage === "PARTIAL"
-                ? "extrait borné"
-                : "fichier lu",
+            ranges: [`${payload.charOffset}-${observedEnd}`],
+            notes: `commit ${prov.commitSha} ; blob ${prov.blobSha}`,
           });
           emitObs({
             event_name: "d3.tool.read_git_file",
@@ -652,10 +759,10 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             meta: {
               status: "AVAILABLE",
               commit_sha_verified: prov.commitShaVerified,
-              chars_charged: charsCharged,
+              chars_charged: fitted.charsCharged,
             },
           });
-          return { ...payload, charsCharged };
+          return payload;
         } catch (e) {
           const classified = classifyReadGitFileFailure(e);
           noteGitToolSource(scope, {

@@ -107,7 +107,16 @@ function refDenied(name: string, raw: string, allowedRefs: string[]): boolean {
     return true;
   }
   if (name === "read_project_document_revision") {
-    return !allowedRefs.includes(String(parsed.documentId ?? ""));
+    const documentId = String(parsed.documentId ?? "");
+    const revisionId = parsed.revisionId == null ? "" : String(parsed.revisionId);
+    const matching = allowedRefs.filter(
+      (item) => item === documentId || item.startsWith(`${documentId}@`),
+    );
+    if (matching.length === 0) return true;
+    const revisionScoped = matching.some((item) => item.includes("@"));
+    if (!revisionScoped) return false;
+    if (!revisionId) return true;
+    return !matching.includes(`${documentId}@${revisionId}`);
   }
   if (name === "read_subject_knowledge") {
     const id = String(parsed.subjectId ?? parsed.knowledgeId ?? parsed.id ?? "");

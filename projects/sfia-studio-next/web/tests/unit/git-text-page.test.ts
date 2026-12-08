@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   GIT_FILE_READ_MAX_CHARS,
+  fitGitTextReturn,
   gitReadVersionContinuity,
   pageGitTextRead,
 } from "@/domains/conversation/git-read-tools";
@@ -24,7 +25,7 @@ describe("git text page", () => {
       remainingChars: 300_000,
     });
     expect(last.ok && last.charsReturned).toBe(36_000);
-    expect(last.ok && last.coverage).toBe("COMPLETE");
+    expect(last.ok && last.coverage).toBe("PARTIAL");
     expect(last.ok && last.nextCharOffset).toBeNull();
   });
 
@@ -60,6 +61,24 @@ describe("git text page", () => {
     expect(gitReadVersionContinuity({ commitSha: "abc", blobSha: "blob2", expectedBlobSha: "blob1" })).toBe(
       "BLOB_MISMATCH",
     );
+  });
+
+  it("fits the serialized payload, including escaped quotes, inside the budget", () => {
+    const fitted = fitGitTextReturn({
+      remainingChars: 180,
+      excerpt: `"`.repeat(500),
+      compose: (excerpt) => ({
+        status: "AVAILABLE",
+        excerpt,
+        charsReturned: excerpt.length,
+        note: "provenance et métadonnées",
+      }),
+    });
+    expect(fitted.ok).toBe(true);
+    if (!fitted.ok) return;
+    expect(JSON.stringify(fitted.payload).length).toBe(fitted.charsCharged);
+    expect(fitted.charsCharged).toBeLessThanOrEqual(180);
+    expect(String(fitted.payload.excerpt).length).toBeLessThan(500);
   });
 
   it("refuses an offset past the file and a budget that cannot return a page", () => {

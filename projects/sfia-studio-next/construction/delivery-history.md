@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — finalisation de la délégation indépendante
+
+Base `24d597a456ee7441241a0c671c901856d01abcfb`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-independent-delegation-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E3 non autorisé.
+
+Le spécialiste indépendant reçoit la mission admise et seulement les outils de lecture de cette mission. Nora récupère le résultat dans son propre Runner. Le registre appartient au tour : la fermeture le supprime, un tour inconnu n'est pas recréé, et un succès tardif après annulation n'est pas utilisable. Une page Git qui atteint la fin du fichier n'est complète que si les plages déjà lues couvrent le fichier sur le même commit. La page suivante relit ce commit, même si la branche a bougé. Le budget compte le JSON réellement rendu.
+
 ## ÉTAT COURANT — 08/12/2026 — délégation cognitive indépendante
 
 Base `496af8a3859a6c3b469c94054aa736fad8990ca5`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-independent-cognitive-delegation`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E3 non autorisé.
