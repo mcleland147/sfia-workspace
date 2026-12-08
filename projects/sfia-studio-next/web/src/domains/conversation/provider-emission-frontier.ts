@@ -261,6 +261,11 @@ type FrontierStore = {
     studio: StudioContinuitySnapshot | null;
     chain: ProviderChainRef | null;
   };
+  durableEmission: {
+    pilotId: string;
+    workId: string;
+    ownerToken: string;
+  } | null;
   /**
    * Cumulative cognitive-work ceiling for the operational path (no campaign).
    * Shared by reference with child invocations. Not a second ledger.
@@ -287,6 +292,9 @@ export type CognitiveResourceGuard = {
   /** Open generation holds. A token count is not a hold. */
   inFlight: number;
   activeHolds: CognitiveEmissionHold[];
+  /** Attempts visible across branches before a child scope returns. */
+  sharedAttempts: HttpAttemptRecord[];
+  openChildScopes: number;
   /** Reservations kept after an unknown or one-sided contact. Not freed. */
   uncertainTokens: number;
   unknownUnreconciled: boolean;
@@ -537,6 +545,7 @@ function emptyStore(): FrontierStore {
     nativeInputCount: null,
     responseUsageObserved: [],
     continuity: { studio: null, chain: null },
+    durableEmission: null,
     cognitiveGuard: null,
   };
 }
@@ -1353,30 +1362,49 @@ export function summarizeFailedEmissionUsage(
   };
 }
 
-/** Read-only ALS view of HTTP attempts that reached commit or uncertain (no bodies). */
+function snapshotOf(rec: HttpAttemptRecord): HttpAttemptSnapshot {
+  return {
+    attemptId: rec.attemptId,
+    state: rec.state,
+    kind: rec.kind,
+    campaignId: rec.campaignId,
+    modelHint: rec.modelHint,
+    urlHost: rec.urlHost,
+    usageState: rec.usageState,
+    measuredInputTokens: rec.measuredInputTokens,
+    measuredOutputTokens: rec.measuredOutputTokens,
+    measuredTotalTokens: rec.measuredTotalTokens,
+    measuredCachedInputTokens: rec.measuredCachedInputTokens,
+    measuredReasoningTokens: rec.measuredReasoningTokens,
+    providerResponseId: rec.providerResponseId,
+  };
+}
+
+export type EmissionObservation = {
+  attempts: HttpAttemptSnapshot[];
+  /** False while a child branch is still inside its scope. */
+  collectionComplete: boolean;
+};
+
+/** Attempts visible now, including a child that has not returned yet. */
+export function observeEmissions(): EmissionObservation {
+  const current = getFrontierAlsStore();
+  if (!current) return { attempts: [], collectionComplete: true };
+  const byId = new Map<string, HttpAttemptRecord>();
+  for (const rec of current.cognitiveGuard?.sharedAttempts ?? []) byId.set(rec.attemptId, rec);
+  for (const rec of current.attempts.values()) byId.set(rec.attemptId, rec);
+  const attempts = [...byId.values()]
+    .filter((rec) => rec.state !== "RELEASED")
+    .map(snapshotOf);
+  return {
+    attempts,
+    collectionComplete: (current.cognitiveGuard?.openChildScopes ?? 0) === 0,
+  };
+}
+
+/** Read-only ALS view of HTTP attempts that reached commit, uncertain, or are still open. */
 export function getHttpAttemptsSnapshot(): HttpAttemptSnapshot[] {
-  const s = getFrontierAlsStore();
-  if (!s) return [];
-  const out: HttpAttemptSnapshot[] = [];
-  for (const rec of s.attempts.values()) {
-    if (rec.state !== "COMMITTED" && rec.state !== "UNCERTAIN") continue;
-    out.push({
-      attemptId: rec.attemptId,
-      state: rec.state,
-      kind: rec.kind,
-      campaignId: rec.campaignId,
-      modelHint: rec.modelHint,
-      urlHost: rec.urlHost,
-      usageState: rec.usageState,
-      measuredInputTokens: rec.measuredInputTokens,
-      measuredOutputTokens: rec.measuredOutputTokens,
-      measuredTotalTokens: rec.measuredTotalTokens,
-      measuredCachedInputTokens: rec.measuredCachedInputTokens,
-      measuredReasoningTokens: rec.measuredReasoningTokens,
-      providerResponseId: rec.providerResponseId,
-    });
-  }
-  return out;
+  return observeEmissions().attempts;
 }
 
 export type DirectOpenGuard =
@@ -1526,6 +1554,8 @@ export function bindCognitiveResourceGuard(input: {
     measuredThisRun: 0,
     inFlight: 0,
     activeHolds: [],
+    sharedAttempts: [],
+    openChildScopes: 0,
     uncertainTokens: 0,
     unknownUnreconciled: input?.unknownUnreconciled === true,
     partialUnreconciled: input?.partialUnreconciled === true,
@@ -1545,11 +1575,12 @@ export function bindCognitiveResourceGuard(input: {
 }
 
 export type DurableEmissionHoldView = {
-  phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
+  phase: "RESERVED" | "CONTACTED" | "RELEASED" | "PARTIAL" | "UNCERTAIN" | "SETTLED";
   reservedInput: number;
   reservedOutput: number;
   measuredInput: number | null;
   measuredOutput: number | null;
+  incorporated?: boolean;
 };
 
 function applyDurableEmissionHolds(
@@ -1559,13 +1590,23 @@ function applyDurableEmissionHolds(
   if (guard.durableHoldsApplied || !holds || holds.length === 0) return;
   guard.durableHoldsApplied = true;
   for (const hold of holds) {
-    const settledKnown =
-      hold.phase === "SETTLED" && hold.measuredInput != null && hold.measuredOutput != null;
-    if (settledKnown) continue;
-    guard.uncertainTokens +=
-      Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
-    if (hold.phase === "SETTLED") guard.partialUnreconciled = true;
-    else guard.unknownUnreconciled = true;
+    if (hold.phase === "RELEASED") continue;
+    if (hold.phase === "SETTLED" && hold.incorporated) continue;
+    if (hold.phase === "SETTLED") {
+      guard.uncertainTokens +=
+        Math.max(0, hold.measuredInput ?? 0) + Math.max(0, hold.measuredOutput ?? 0);
+      continue;
+    }
+    if (hold.phase === "PARTIAL") {
+      const known =
+        (hold.measuredInput != null ? hold.measuredInput : hold.reservedInput) +
+        (hold.measuredOutput != null ? hold.measuredOutput : hold.reservedOutput);
+      guard.uncertainTokens += Math.max(0, known);
+      guard.partialUnreconciled = true;
+      continue;
+    }
+    guard.uncertainTokens += Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
+    if (hold.phase === "UNCERTAIN") guard.unknownUnreconciled = true;
   }
 }
 
@@ -1749,6 +1790,16 @@ function admitCognitiveResourceEmission(
   }
   // A missing side is not zero and does not skip the ceiling.
   return { ok: false, reason: "COGNITIVE_BOUNDS_UNAVAILABLE" };
+}
+
+function shareStoredAttempt(attemptId: string): void {
+  const current = store();
+  const record = current.attempts.get(attemptId);
+  const guard = current.cognitiveGuard;
+  if (!record || !guard) return;
+  if (!guard.sharedAttempts.some((item) => item.attemptId === attemptId)) {
+    guard.sharedAttempts.push(record);
+  }
 }
 
 function noteCognitiveEmissionOpened(
@@ -1963,6 +2014,7 @@ export function reserveHttpEmission(input: {
       createdAtMs: Date.now(),
       ...unsetMeasuredUsage(),
     });
+    shareStoredAttempt(attemptId);
     return {
       ok: true,
       attemptId,
@@ -2023,6 +2075,7 @@ export function reserveHttpEmission(input: {
       createdAtMs: Date.now(),
       ...unsetMeasuredUsage(),
     });
+    shareStoredAttempt(attemptId);
     return {
       ok: true,
       attemptId,
@@ -2269,6 +2322,7 @@ export function reserveHttpEmission(input: {
     createdAtMs: Date.now(),
     ...unsetMeasuredUsage(),
   });
+  shareStoredAttempt(attemptId);
 
   return {
     ok: true,
@@ -2507,6 +2561,7 @@ export function __resetProviderEmissionFrontierForTests(): void {
     s.modelHint = null;
     s.captureHttpMeta = false;
     s.nativeInputCount = null;
+    s.durableEmission = null;
     s.cognitiveGuard = null;
   }
   processCampaignRegistry.clear();
@@ -2543,6 +2598,7 @@ function invocationChildStore(
     nativeInputCount: null,
     responseUsageObserved: [],
     continuity: { studio: null, chain: null },
+    durableEmission: parent.durableEmission,
     cognitiveGuard: parent.cognitiveGuard,
   };
 }
@@ -2586,9 +2642,13 @@ function runInInvocationScope<T>(fn: () => T, branch: "same" | "child"): T {
   const parent = als.getStore();
   if (!parent) return als.run(emptyStore(), fn);
   const child = invocationChildStore(parent, branch);
+  if (branch === "child" && parent.cognitiveGuard) parent.cognitiveGuard.openChildScopes += 1;
   try {
     return als.run(child, fn);
   } finally {
+    if (branch === "child" && parent.cognitiveGuard) {
+      parent.cognitiveGuard.openChildScopes = Math.max(0, parent.cognitiveGuard.openChildScopes - 1);
+    }
     mergeInvocationChild(parent, child);
   }
 }
@@ -2600,11 +2660,25 @@ async function runInInvocationScopeAsync<T>(
   const parent = als.getStore();
   if (!parent) return als.run(emptyStore(), fn);
   const child = invocationChildStore(parent, branch);
+  if (branch === "child" && parent.cognitiveGuard) parent.cognitiveGuard.openChildScopes += 1;
   try {
     return await als.run(child, fn);
   } finally {
+    if (branch === "child" && parent.cognitiveGuard) {
+      parent.cognitiveGuard.openChildScopes = Math.max(0, parent.cognitiveGuard.openChildScopes - 1);
+    }
     mergeInvocationChild(parent, child);
   }
+}
+
+export function bindDurableEmissionContext(input: {
+  pilotId: string;
+  workId: string;
+  ownerToken: string;
+} | null): void {
+  const current = als.getStore();
+  if (!current) return;
+  current.durableEmission = input;
 }
 
 export function requireCampaignContextOrThrow(): void {
@@ -3069,6 +3143,53 @@ export function createFrontierAwareFetch(
         "cancelled after reservation and before contact",
       );
     }
+    const durable = alsStore.durableEmission;
+    if (durable) {
+      const { reserveDurableEmissionHold, settleDurableEmissionHold } = await import(
+        "./cognitive-work"
+      );
+      let wrote = false;
+      try {
+        wrote = await reserveDurableEmissionHold({
+          pilotId: durable.pilotId,
+          workId: durable.workId,
+          ownerToken: durable.ownerToken,
+          hold: {
+            emissionId: reservation.attemptId,
+            branchId: alsStore.invocationId,
+            phase: "RESERVED",
+            reservedInput: reservation.reservedInputTokens,
+            reservedOutput: reservation.reservedOutputTokens,
+            measuredInput: null,
+            measuredOutput: null,
+          },
+        });
+      } catch {
+        wrote = false;
+      }
+      if (!wrote || init?.signal?.aborted) {
+        if (wrote) {
+          await settleDurableEmissionHold({
+            pilotId: durable.pilotId,
+            workId: durable.workId,
+            ownerToken: durable.ownerToken,
+            emissionId: reservation.attemptId,
+            phase: "RELEASED",
+          });
+        }
+        releaseProviderEmission({
+          attemptId: reservation.attemptId,
+          reservedSlots: reservation.reservedSlots,
+          contacted: false,
+        });
+        throw new ProviderEmissionRefusedError(
+          wrote ? "CANCELLED" : "CAMPAIGN_ENVELOPE_EXHAUSTED",
+          wrote
+            ? "cancelled while the durable reservation was being confirmed"
+            : "durable reservation was not confirmed",
+        );
+      }
+    }
     try {
       const res = await baseFetch(input, nextInit);
       // A-posteriori tool_usage.web_search.num_requests when present.
@@ -3206,6 +3327,25 @@ export function createFrontierAwareFetch(
         measuredOutputTokens,
         hostedSearchDelta: envelopeHostedDelta,
       });
+      if (durable) {
+        const { settleDurableEmissionHold } = await import("./cognitive-work");
+        const settled = await settleDurableEmissionHold({
+          pilotId: durable.pilotId,
+          workId: durable.workId,
+          ownerToken: durable.ownerToken,
+          emissionId: reservation.attemptId,
+          phase: "SETTLED",
+          measuredInput: measuredInputTokens,
+          measuredOutput: measuredOutputTokens,
+        });
+        if (!settled) {
+          markProviderEmissionUncertain({ attemptId: reservation.attemptId });
+          throw new ProviderEmissionRefusedError(
+            "CAMPAIGN_ENVELOPE_EXHAUSTED",
+            "durable settlement was not confirmed",
+          );
+        }
+      }
       if (alsStore.captureHttpMeta || alsStore.responseUsageObserved) {
         alsStore.responseUsageObserved.push({
           attemptId: reservation.attemptId,
@@ -3219,6 +3359,16 @@ export function createFrontierAwareFetch(
       return res;
     } catch (e) {
       markProviderEmissionUncertain({ attemptId: reservation.attemptId });
+      if (durable) {
+        const { settleDurableEmissionHold } = await import("./cognitive-work");
+        await settleDurableEmissionHold({
+          pilotId: durable.pilotId,
+          workId: durable.workId,
+          ownerToken: durable.ownerToken,
+          emissionId: reservation.attemptId,
+          phase: "UNCERTAIN",
+        });
+      }
       throw e;
     }
   }) as typeof fetch;

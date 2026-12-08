@@ -1938,7 +1938,15 @@ export async function runNoraCognitiveTurn(
             partialUnreconciled:
               probeCarry.partialUnreconciled ||
               usageReconciliationFlags(work.resources).partialUnreconciled,
+            emissionHolds: work.resources.emissionHolds,
           },
+          durableEmission: work.ownerToken
+            ? {
+                pilotId: input.pilotId,
+                workId: work.id,
+                ownerToken: work.ownerToken,
+              }
+            : null,
           continuityStudio: buildStudioContinuityFromWork(
             work,
             {

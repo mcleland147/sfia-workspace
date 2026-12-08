@@ -5671,17 +5671,25 @@ export async function postUserMessageAndNora(
           restitutionPending = true;
         }
         if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
-          await markCognitiveUsageReconciliation({
+          const persisted = await markCognitiveUsageReconciliation({
             pilotId,
             workId,
             state: "UNKNOWN",
           });
+          if (!persisted) {
+            continueFailedAfterEffect = true;
+            restitutionPending = true;
+          }
         } else if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNRECONCILED")) {
-          await markCognitiveUsageReconciliation({
+          const persisted = await markCognitiveUsageReconciliation({
             pilotId,
             workId,
             state: "UNRECONCILED",
           });
+          if (!persisted) {
+            continueFailedAfterEffect = true;
+            restitutionPending = true;
+          }
         }
         }
       } catch {

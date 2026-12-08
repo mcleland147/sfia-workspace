@@ -1,3 +1,7 @@
+# Note factuelle — 08/12/2026 — correction du socle concurrent
+
+La réservation durable est confirmée avant le contact lorsque le tour appartient à un travail cognitif. Une mesure connue est incorporée aux compteurs dans le même règlement. Le checkpoint reprend les holds déjà écrits au lieu de les remplacer par un snapshot antérieur. Une collecte d'observations est incomplète tant qu'une branche enfant n'est pas sortie. La première note de ce jour décrivait les primitives ; elle ne décrivait pas encore ce raccordement.
+
 # Note factuelle — 08/12/2026 — socle concurrent
 
 Le garde d'émission admet deux branches cognitives simultanées. Leurs réservations s'additionnent sous le plafond de 2 M et la réserve de 12 000 tokens. Seule la restitution racine peut dépenser cette réserve. Une émission incertaine n'est pas rendue au disponible. Une trace durable, dans les ressources du travail existant, garde une réservation non réglée après interruption. Ce n'est pas encore le lancement d'un spécialiste.

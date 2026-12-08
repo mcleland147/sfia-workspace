@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — correction du socle concurrent E1
+
+Base technique `02ceba9a11035e9db1a6305df1a595f2e7dc7189`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-remediation`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+La première livraison E1 avait les primitives de réservation, sans les raccorder au contact fournisseur ni au checkpoint. Cette correction confirme la réservation durable avant le contact, incorpore une mesure connue dans les compteurs du même écrit, et laisse un checkpoint métier réussir après ces écritures sans écraser les holds. Un marqueur non écrit reste un échec. Une collecte pendant qu'une branche enfant est ouverte est marquée incomplète. La délégation nominale n'est pas activée.
+
 ## ÉTAT COURANT — 08/12/2026 — socle concurrent E1
 
 Base `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Le SHA de cette note est le commit qui la contient. Macro-lot délégation cognitive parallèle, cycle E1. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. La capacité parallèle n'est pas exposée au Pilote.

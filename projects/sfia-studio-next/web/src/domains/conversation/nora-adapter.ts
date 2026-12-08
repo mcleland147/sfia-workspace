@@ -26,6 +26,7 @@ import {
   assertSdkInvocationAdmission,
   attachConfiguredLiveCampaignFromEnv,
   bindCognitiveResourceGuard,
+  bindDurableEmissionContext,
   bindProviderContinuityContext,
   ensureFrontierOpenAIClientInstalled,
   getActiveCampaignEnvelope,
@@ -117,12 +118,19 @@ export type NoraGenerateInput = {
     unknownUnreconciled?: boolean;
     partialUnreconciled?: boolean;
     emissionHolds?: Array<{
-      phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
+      phase: "RESERVED" | "CONTACTED" | "RELEASED" | "PARTIAL" | "UNCERTAIN" | "SETTLED";
       reservedInput: number;
       reservedOutput: number;
       measuredInput: number | null;
       measuredOutput: number | null;
+      incorporated?: boolean;
     }> | null;
+  } | null;
+  /** Present when this run belongs to a durable cognitive work. */
+  durableEmission?: {
+    pilotId: string;
+    workId: string;
+    ownerToken: string;
   } | null;
   /** Final restitution may spend the existing reserve. It does not open tools. */
   finalizationOnly?: boolean;
@@ -2864,6 +2872,7 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
           }),
           finalizationOnly: input.finalizationOnly === true,
         });
+        bindDurableEmissionContext(input.durableEmission ?? null);
         if (studio) {
           const plan = planProviderContinuity({
             mode: resolveProviderContinuityMode(),

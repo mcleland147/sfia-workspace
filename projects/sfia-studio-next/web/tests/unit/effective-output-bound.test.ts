@@ -10,6 +10,8 @@ function guard(committed: number): CognitiveResourceGuard {
     measuredThisRun: 0,
     inFlight: 0,
     activeHolds: [],
+    sharedAttempts: [],
+    openChildScopes: 0,
     uncertainTokens: 0,
     durableHoldsApplied: false,
     unknownUnreconciled: false,

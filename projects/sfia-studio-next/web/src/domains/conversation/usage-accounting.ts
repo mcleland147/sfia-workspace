@@ -9,7 +9,7 @@ import {
   effectiveTariffRates,
   getTariffEntry,
 } from "./cognitive-resources/tariff-catalog";
-import { getHttpAttemptsSnapshot } from "./provider-emission-frontier";
+import { getHttpAttemptsSnapshot, observeEmissions } from "./provider-emission-frontier";
 import {
   extractProviderUsageFromRunResult,
   type ProviderRequestUsageEntry,
@@ -977,8 +977,17 @@ export async function recordNoraProviderUsageWithHttpCorrelation(
 async function recordNoraProviderUsageWithHttpCorrelationBody(
   input: NoraProviderUsageHookInput,
 ): Promise<RecordProviderUsageObservationResult> {
-  const httpAttempts = getHttpAttemptsSnapshot();
+  const observation = observeEmissions();
+  const httpAttempts = observation.collectionComplete
+    ? observation.attempts.filter((attempt) => attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN")
+    : getHttpAttemptsSnapshot().filter((attempt) => attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN");
   const sdkAttemptId = input.attemptId?.trim() ?? "";
+  if (!observation.collectionComplete) {
+    input = {
+      ...input,
+      correlationLimits: [...(input.correlationLimits ?? []), "EMISSION_COLLECTION_INCOMPLETE"],
+    };
+  }
 
   if (httpAttempts.length === 0) {
     return recordNoraProviderUsageFromRunResult(input);

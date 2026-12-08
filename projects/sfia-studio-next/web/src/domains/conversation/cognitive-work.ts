@@ -55,11 +55,13 @@ export type CognitiveResources = {
 export type DurableEmissionHold = {
   emissionId: string;
   branchId: string;
-  phase: "RESERVED" | "CONTACTED" | "UNCERTAIN" | "SETTLED";
+  phase: "RESERVED" | "CONTACTED" | "RELEASED" | "PARTIAL" | "UNCERTAIN" | "SETTLED";
   reservedInput: number;
   reservedOutput: number;
   measuredInput: number | null;
   measuredOutput: number | null;
+  /** True once measured tokens are inside the durable counters. */
+  incorporated?: boolean;
 };
 
 export type CognitiveProductionState = {
@@ -361,18 +363,19 @@ export async function checkpointCognitiveWork(input: {
   objective?: string;
   expectedOutcome?: string;
 }): Promise<CognitiveWorkRow> {
-  const evaluated = stampContractConfirmation(
-    evaluateContractReadiness(input.state),
-    input.expectedRevision + 1,
-  );
-  const nextRevision = input.expectedRevision + 1;
   const leaseUntil = new Date(cognitiveClock.nowMs() + COGNITIVE_LEASE_MS);
 
   const nowIso = new Date(cognitiveClock.nowMs()).toISOString();
+  const liveLease = sql`(
+    ${cognitiveWorks.leaseUntil} IS NULL
+    OR ${cognitiveWorks.leaseUntil} > ${nowIso}::timestamptz
+  )`;
   const result = await db.transaction(async (tx) => {
     // C16: absent field ≠ empty replacement — load current row first.
     // C20: lease must still be live for this owner — expired owner cannot write.
-    const current = (
+    // Resource accounting may advance revision without a business checkpoint.
+    // A newer checkpoint row is a real collision and stays refused.
+    let current = (
       await tx
         .select()
         .from(cognitiveWorks)
@@ -383,23 +386,64 @@ export async function checkpointCognitiveWork(input: {
             eq(cognitiveWorks.ownerToken, input.ownerToken),
             eq(cognitiveWorks.revision, input.expectedRevision),
             eq(cognitiveWorks.status, "RUNNING"),
-            sql`(
-              ${cognitiveWorks.leaseUntil} IS NULL
-              OR ${cognitiveWorks.leaseUntil} > ${nowIso}::timestamptz
-            )`,
+            liveLease,
           ),
         )
         .limit(1)
     )[0];
     if (!current) {
-      throw new StudioError(
-        "CONFLICT",
-        "Checkpoint cognitif refusé — ownership, lease expiré ou révision concurrente",
-      );
+      const held = (
+        await tx
+          .select()
+          .from(cognitiveWorks)
+          .where(
+            and(
+              eq(cognitiveWorks.id, input.workId),
+              eq(cognitiveWorks.ownerPilotId, input.pilotId),
+              eq(cognitiveWorks.ownerToken, input.ownerToken),
+              eq(cognitiveWorks.status, "RUNNING"),
+              liveLease,
+            ),
+          )
+          .limit(1)
+      )[0];
+      if (!held || held.revision === input.expectedRevision) {
+        throw new StudioError(
+          "CONFLICT",
+          "Checkpoint cognitif refusé — ownership, lease expiré ou révision concurrente",
+        );
+      }
+      const newer = (
+        await tx
+          .select({ id: cognitiveWorkCheckpoints.id })
+          .from(cognitiveWorkCheckpoints)
+          .where(
+            and(
+              eq(cognitiveWorkCheckpoints.workId, input.workId),
+              sql`${cognitiveWorkCheckpoints.revision} > ${input.expectedRevision}`,
+            ),
+          )
+          .limit(1)
+      )[0];
+      if (newer) {
+        throw new StudioError(
+          "CONFLICT",
+          "Checkpoint cognitif refusé — révision métier concurrente",
+        );
+      }
+      current = held;
     }
-    const resources =
-      input.resources ??
-      parseJson<CognitiveResources>(current.resourcesJson, emptyResources());
+    const baseRevision = current.revision;
+    const nextRevision = baseRevision + 1;
+    const evaluated = stampContractConfirmation(
+      evaluateContractReadiness(input.state),
+      nextRevision,
+    );
+    const storedResources = parseJson<CognitiveResources>(
+      current.resourcesJson,
+      emptyResources(),
+    );
+    const resources = mergeCheckpointResources(storedResources, input.resources);
     const production =
       input.production ??
       parseJson<CognitiveProductionState>(current.productionJson, emptyProduction());
@@ -423,7 +467,7 @@ export async function checkpointCognitiveWork(input: {
           eq(cognitiveWorks.id, input.workId),
           eq(cognitiveWorks.ownerPilotId, input.pilotId),
           eq(cognitiveWorks.ownerToken, input.ownerToken),
-          eq(cognitiveWorks.revision, input.expectedRevision),
+          eq(cognitiveWorks.revision, baseRevision),
           eq(cognitiveWorks.status, "RUNNING"),
           sql`(
             ${cognitiveWorks.leaseUntil} IS NULL
@@ -442,7 +486,7 @@ export async function checkpointCognitiveWork(input: {
       id: newId("cgcp"),
       workId: input.workId,
       revision: nextRevision,
-      parentRevision: input.expectedRevision,
+      parentRevision: baseRevision,
       cause: input.cause,
       turnCommandId: input.turnCommandId ?? null,
       generationId: input.generationId ?? null,
@@ -729,11 +773,13 @@ export async function markCognitiveUsageReconciliation(input: {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
     if (input.ownerToken != null && current.ownerToken !== input.ownerToken) return false;
-    if (current.resources.usageReconciliation === input.state) return true;
+    const merged = mergeUsageReconciliation(current.resources.usageReconciliation, input.state);
+    if (merged === current.resources.usageReconciliation) return true;
     const resources: CognitiveResources = {
       ...current.resources,
-      usageReconciliation: input.state,
+      usageReconciliation: merged,
     };
+    const revisionPredicate = consumeForcedCasMiss() ? -1 : current.revision;
     const updated = await db
       .update(cognitiveWorks)
       .set({
@@ -745,7 +791,10 @@ export async function markCognitiveUsageReconciliation(input: {
         and(
           eq(cognitiveWorks.id, input.workId),
           eq(cognitiveWorks.ownerPilotId, input.pilotId),
-          eq(cognitiveWorks.revision, current.revision),
+          eq(cognitiveWorks.revision, revisionPredicate),
+          input.ownerToken != null
+            ? eq(cognitiveWorks.ownerToken, input.ownerToken)
+            : eq(cognitiveWorks.ownerPilotId, input.pilotId),
         ),
       )
       .returning({ id: cognitiveWorks.id });
@@ -754,18 +803,38 @@ export async function markCognitiveUsageReconciliation(input: {
   return false;
 }
 
+let forcedResourceCasMisses = 0;
+
+/** Test seam: the next N resource writes miss their revision predicate. */
+export function __forceCognitiveResourceCasMisses(count: number): void {
+  forcedResourceCasMisses = Math.max(0, count);
+}
+
+function consumeForcedCasMiss(): boolean {
+  if (forcedResourceCasMisses <= 0) return false;
+  forcedResourceCasMisses -= 1;
+  return true;
+}
+
 async function writeResources(input: {
   pilotId: string;
   workId: string;
   ownerToken?: string | null;
+  requireLiveLease?: boolean;
   revise: (current: CognitiveResources) => CognitiveResources | "unchanged" | "rejected";
 }): Promise<boolean> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const current = await getCognitiveWork({ pilotId: input.pilotId, workId: input.workId });
     if (input.ownerToken != null && current.ownerToken !== input.ownerToken) return false;
+    if (input.requireLiveLease) {
+      if (current.status !== "RUNNING") return false;
+      if (current.leaseUntil && current.leaseUntil.getTime() <= Date.now()) return false;
+    }
     const next = input.revise(current.resources);
     if (next === "rejected") return false;
     if (next === "unchanged") return true;
+    const nowIso = new Date().toISOString();
+    const revisionPredicate = consumeForcedCasMiss() ? -1 : current.revision;
     const updated = await db
       .update(cognitiveWorks)
       .set({
@@ -777,9 +846,18 @@ async function writeResources(input: {
         and(
           eq(cognitiveWorks.id, input.workId),
           eq(cognitiveWorks.ownerPilotId, input.pilotId),
-          eq(cognitiveWorks.revision, current.revision),
+          eq(cognitiveWorks.revision, revisionPredicate),
           input.ownerToken != null
             ? eq(cognitiveWorks.ownerToken, input.ownerToken)
+            : eq(cognitiveWorks.ownerPilotId, input.pilotId),
+          input.requireLiveLease
+            ? and(
+                eq(cognitiveWorks.status, "RUNNING"),
+                sql`(
+                  ${cognitiveWorks.leaseUntil} IS NULL
+                  OR ${cognitiveWorks.leaseUntil} > ${nowIso}::timestamptz
+                )`,
+              )
             : eq(cognitiveWorks.ownerPilotId, input.pilotId),
         ),
       )
@@ -804,10 +882,16 @@ export async function reserveDurableEmissionHold(input: {
     pilotId: input.pilotId,
     workId: input.workId,
     ownerToken: input.ownerToken,
+    requireLiveLease: true,
     revise: (resources) => {
       const holds = resources.emissionHolds ?? [];
-      if (holds.some((hold) => hold.emissionId === input.hold.emissionId)) return "unchanged";
-      return { ...resources, emissionHolds: [...holds, input.hold] };
+      const existing = holds.find((hold) => hold.emissionId === input.hold.emissionId);
+      if (!existing) return { ...resources, emissionHolds: [...holds, { ...input.hold, phase: "RESERVED" }] };
+      const same =
+        existing.reservedInput === input.hold.reservedInput &&
+        existing.reservedOutput === input.hold.reservedOutput &&
+        existing.branchId === input.hold.branchId;
+      return same ? "unchanged" : "rejected";
     },
   });
 }
@@ -818,7 +902,7 @@ export async function settleDurableEmissionHold(input: {
   workId: string;
   ownerToken: string;
   emissionId: string;
-  phase: "CONTACTED" | "UNCERTAIN" | "SETTLED";
+  phase: "CONTACTED" | "RELEASED" | "UNCERTAIN" | "PARTIAL" | "SETTLED";
   measuredInput?: number | null;
   measuredOutput?: number | null;
 }): Promise<boolean> {
@@ -826,32 +910,115 @@ export async function settleDurableEmissionHold(input: {
     pilotId: input.pilotId,
     workId: input.workId,
     ownerToken: input.ownerToken,
-    revise: (resources) => {
-      const holds = resources.emissionHolds ?? [];
-      const current = holds.find((hold) => hold.emissionId === input.emissionId);
-      if (!current) return "rejected";
-      if (current.phase === "SETTLED" || current.phase === "UNCERTAIN") return "unchanged";
-      const nextHold: DurableEmissionHold = {
-        ...current,
-        phase: input.phase,
-        measuredInput: input.measuredInput ?? current.measuredInput,
-        measuredOutput: input.measuredOutput ?? current.measuredOutput,
-      };
-      const known =
-        nextHold.measuredInput != null && nextHold.measuredOutput != null
-          ? "RECONCILED"
-          : nextHold.measuredInput != null || nextHold.measuredOutput != null
-            ? "PARTIAL"
-            : "UNKNOWN";
-      return {
-        ...resources,
-        emissionHolds: holds.map((hold) =>
-          hold.emissionId === input.emissionId ? nextHold : hold,
-        ),
-        usageReconciliation: mergeUsageReconciliation(resources.usageReconciliation, known),
-      };
-    },
+    requireLiveLease: true,
+    revise: (resources) => settleHoldResources(resources, input),
   });
+}
+
+function measurementsConflict(
+  current: DurableEmissionHold,
+  measuredInput: number | null | undefined,
+  measuredOutput: number | null | undefined,
+): boolean {
+  if (measuredInput != null && current.measuredInput != null && measuredInput !== current.measuredInput) {
+    return true;
+  }
+  if (
+    measuredOutput != null &&
+    current.measuredOutput != null &&
+    measuredOutput !== current.measuredOutput
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function settleHoldResources(
+  resources: CognitiveResources,
+  input: {
+    emissionId: string;
+    phase: "CONTACTED" | "RELEASED" | "UNCERTAIN" | "PARTIAL" | "SETTLED";
+    measuredInput?: number | null;
+    measuredOutput?: number | null;
+  },
+): CognitiveResources | "unchanged" | "rejected" {
+  const holds = resources.emissionHolds ?? [];
+  const current = holds.find((hold) => hold.emissionId === input.emissionId);
+  if (!current) return "rejected";
+  if (measurementsConflict(current, input.measuredInput, input.measuredOutput)) return "rejected";
+  const measuredInput = input.measuredInput ?? current.measuredInput;
+  const measuredOutput = input.measuredOutput ?? current.measuredOutput;
+  const bothKnown = measuredInput != null && measuredOutput != null;
+  if (current.incorporated && current.phase === "SETTLED") {
+    if (input.phase === "SETTLED" && bothKnown) return "unchanged";
+    return "rejected";
+  }
+  if (input.phase === "RELEASED") {
+    if (current.phase !== "RESERVED") return "rejected";
+    return replaceHold(resources, { ...current, phase: "RELEASED" });
+  }
+  if (input.phase === "CONTACTED") {
+    if (current.phase === "CONTACTED") return "unchanged";
+    if (current.phase !== "RESERVED") return "rejected";
+    return replaceHold(resources, { ...current, phase: "CONTACTED" });
+  }
+  if (input.phase === "UNCERTAIN" || (!bothKnown && measuredInput == null && measuredOutput == null)) {
+    if (current.phase === "UNCERTAIN") return "unchanged";
+    return {
+      ...replaceHold(resources, {
+        ...current,
+        phase: "UNCERTAIN",
+        measuredInput,
+        measuredOutput,
+      }),
+      usageReconciliation: mergeUsageReconciliation(resources.usageReconciliation, "UNKNOWN"),
+    };
+  }
+  if (!bothKnown) {
+    if (current.phase === "PARTIAL" && current.measuredInput === measuredInput && current.measuredOutput === measuredOutput) {
+      return "unchanged";
+    }
+    return {
+      ...replaceHold(resources, {
+        ...current,
+        phase: "PARTIAL",
+        measuredInput,
+        measuredOutput,
+        incorporated: false,
+      }),
+      usageReconciliation: mergeUsageReconciliation(resources.usageReconciliation, "PARTIAL"),
+    };
+  }
+  const addInput = current.incorporated ? 0 : measuredInput;
+  const addOutput = current.incorporated ? 0 : measuredOutput;
+  const prior =
+    current.phase === "UNCERTAIN" && resources.usageReconciliation === "UNKNOWN"
+      ? undefined
+      : resources.usageReconciliation;
+  return {
+    ...replaceHold(resources, {
+      ...current,
+      phase: "SETTLED",
+      measuredInput,
+      measuredOutput,
+      incorporated: true,
+    }),
+    inputTokens: (resources.inputTokens ?? 0) + addInput,
+    outputTokens: (resources.outputTokens ?? 0) + addOutput,
+    usageReconciliation: mergeUsageReconciliation(prior, "RECONCILED"),
+  };
+}
+
+function replaceHold(
+  resources: CognitiveResources,
+  next: DurableEmissionHold,
+): CognitiveResources {
+  return {
+    ...resources,
+    emissionHolds: (resources.emissionHolds ?? []).map((hold) =>
+      hold.emissionId === next.emissionId ? next : hold,
+    ),
+  };
 }
 
 /** Accumulate global resource counters — never reset between segments. */
@@ -900,12 +1067,58 @@ export function mergeUsageReconciliation(
 }
 
 export function durableUnsettledTokens(resources: CognitiveResources): number {
-  return (resources.emissionHolds ?? []).reduce((sum, hold) => {
-    if (hold.phase === "SETTLED" && hold.measuredInput != null && hold.measuredOutput != null) {
-      return sum;
-    }
-    return sum + Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
-  }, 0);
+  return (resources.emissionHolds ?? []).reduce((sum, hold) => sum + holdEngagedTokens(hold), 0);
+}
+
+function holdEngagedTokens(hold: DurableEmissionHold): number {
+  if (hold.phase === "RELEASED") return 0;
+  if (hold.phase === "SETTLED" && hold.incorporated) return 0;
+  if (hold.phase === "SETTLED") {
+    return Math.max(0, hold.measuredInput ?? 0) + Math.max(0, hold.measuredOutput ?? 0);
+  }
+  if (hold.phase === "PARTIAL") {
+    const known =
+      (hold.measuredInput != null ? hold.measuredInput : hold.reservedInput) +
+      (hold.measuredOutput != null ? hold.measuredOutput : hold.reservedOutput);
+    return Math.max(0, known);
+  }
+  return Math.max(0, hold.reservedInput) + Math.max(0, hold.reservedOutput);
+}
+
+function maxToken(left?: number | null, right?: number | null): number | null {
+  if (left == null) return right ?? null;
+  if (right == null) return left;
+  return Math.max(left, right);
+}
+
+/** A checkpoint must not replace fresher holds or incorporated usage with a stale snapshot. */
+export function mergeCheckpointResources(
+  stored: CognitiveResources,
+  proposed?: CognitiveResources,
+): CognitiveResources {
+  if (!proposed) return stored;
+  const byId = new Map<string, DurableEmissionHold>();
+  for (const hold of proposed.emissionHolds ?? []) byId.set(hold.emissionId, hold);
+  for (const hold of stored.emissionHolds ?? []) byId.set(hold.emissionId, hold);
+  return {
+    ...proposed,
+    inputTokens: maxToken(stored.inputTokens, proposed.inputTokens),
+    outputTokens: maxToken(stored.outputTokens, proposed.outputTokens),
+    cacheTokens: maxToken(stored.cacheTokens, proposed.cacheTokens),
+    reasoningTokens: maxToken(stored.reasoningTokens, proposed.reasoningTokens),
+    segmentCalls: Math.max(stored.segmentCalls ?? 0, proposed.segmentCalls ?? 0),
+    usageReconciliation: mergeUsageReconciliation(
+      stored.usageReconciliation,
+      proposed.usageReconciliation,
+    ),
+    accountedRestitutionGenerations: [
+      ...new Set([
+        ...(stored.accountedRestitutionGenerations ?? []),
+        ...(proposed.accountedRestitutionGenerations ?? []),
+      ]),
+    ],
+    emissionHolds: [...byId.values()],
+  };
 }
 
 export function usageReconciliationFlags(resources: CognitiveResources): {

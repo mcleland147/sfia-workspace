@@ -5,7 +5,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { cognitiveWorks, documentRevisions, documents, pilots, preparations } from "@/db/schema";
+import { cognitiveWorkCheckpoints, cognitiveWorks, documentRevisions, documents, pilots, preparations } from "@/db/schema";
 import {
   recordRestitutionResourceDelta,
   nextUsageReconciliation,
@@ -14,7 +14,19 @@ import {
   settleDurableEmissionHold,
   durableUnsettledTokens,
   markCognitiveUsageReconciliation,
+  checkpointCognitiveWork,
+  __forceCognitiveResourceCasMisses,
 } from "@/domains/conversation/cognitive-work";
+import { createHash } from "node:crypto";
+import {
+  bindCognitiveResourceGuard,
+  bindDurableEmissionContext,
+  createFrontierAwareFetch,
+  observeEmissions,
+  runWithCognitiveBranchAsync,
+  runWithProviderEmissionStoreAsync,
+  __resetProviderEmissionFrontierForTests,
+} from "@/domains/conversation/provider-emission-frontier";
 import {
   DOCUMENT_REVISION_READ_MAX_CHARS,
   documentRevisionReadWindow,
@@ -329,7 +341,11 @@ describe("restitution resource accounting", () => {
     const { pilotId, workId } = await seedWork();
     await db
       .update(cognitiveWorks)
-      .set({ ownerToken: "owner-a" })
+      .set({
+        ownerToken: "owner-a",
+        status: "RUNNING",
+        leaseUntil: new Date(Date.now() + 60 * 60 * 1000),
+      })
       .where(eq(cognitiveWorks.id, workId));
     const reserved = await reserveDurableEmissionHold({
       pilotId,
@@ -360,7 +376,7 @@ describe("restitution resource accounting", () => {
         measuredOutput: null,
       },
     });
-    expect(duplicate).toBe(true);
+    expect(duplicate).toBe(false);
     const reloaded = (
       await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
     )[0]!;
@@ -422,10 +438,187 @@ describe("restitution resource accounting", () => {
       usageReconciliation?: string;
       emissionHolds?: Array<{ phase: string; measuredInput: number | null }>;
     };
-    expect(after.emissionHolds?.[0]?.phase).toBe("UNCERTAIN");
-    expect(after.emissionHolds?.[0]?.measuredInput).toBeNull();
-    expect(after.inputTokens).toBe(1000);
-    expect(after.usageReconciliation).toBe("UNKNOWN");
-    expect(durableUnsettledTokens(after)).toBe(6_000);
+    expect(after.emissionHolds?.[0]?.phase).toBe("SETTLED");
+    expect(after.emissionHolds?.[0]?.measuredInput).toBe(10);
+    expect(after.inputTokens).toBe(1010);
+    expect(after.usageReconciliation).toBe("RECONCILED");
+    expect(durableUnsettledTokens(after)).toBe(0);
+  });
+
+  it("checkpoints after resource writes and refuses a revoked owner, an expired lease and a missed CAS", async () => {
+    const { pilotId, workId } = await seedWork();
+    const lease = new Date(Date.now() + 60 * 60 * 1000);
+    await db
+      .update(cognitiveWorks)
+      .set({ ownerToken: "owner-a", status: "RUNNING", leaseUntil: lease })
+      .where(eq(cognitiveWorks.id, workId));
+    expect(
+      await reserveDurableEmissionHold({
+        pilotId,
+        workId,
+        ownerToken: "owner-a",
+        hold: {
+          emissionId: "em_a",
+          branchId: "root",
+          phase: "RESERVED",
+          reservedInput: 5_000,
+          reservedOutput: 1_000,
+          measuredInput: null,
+          measuredOutput: null,
+        },
+      }),
+    ).toBe(true);
+    expect(
+      await reserveDurableEmissionHold({
+        pilotId,
+        workId,
+        ownerToken: "owner-a",
+        hold: {
+          emissionId: "em_b",
+          branchId: "child",
+          phase: "RESERVED",
+          reservedInput: 2_000,
+          reservedOutput: 0,
+          measuredInput: null,
+          measuredOutput: null,
+        },
+      }),
+    ).toBe(true);
+    const saved = await checkpointCognitiveWork({
+      pilotId,
+      workId,
+      ownerToken: "owner-a",
+      expectedRevision: 4,
+      cause: "SEGMENT_COMPLETE",
+      state: createEmptyInvestigation("segment"),
+      resources: { segmentCalls: 1, inputTokens: 1, outputTokens: 0 },
+    });
+    expect(saved.resources.emissionHolds).toHaveLength(2);
+    expect(saved.resources.inputTokens).toBe(1000);
+    await db.insert(cognitiveWorkCheckpoints).values({
+      id: newId("cgcp"),
+      workId,
+      revision: saved.revision + 5,
+      parentRevision: saved.revision,
+      cause: "SEGMENT_COMPLETE",
+      payloadJson: "{}",
+      resourcesJson: "{}",
+    });
+    await db
+      .update(cognitiveWorks)
+      .set({ revision: saved.revision + 1 })
+      .where(eq(cognitiveWorks.id, workId));
+    await expect(
+      checkpointCognitiveWork({
+        pilotId,
+        workId,
+        ownerToken: "owner-a",
+        expectedRevision: saved.revision,
+        cause: "SEGMENT_COMPLETE",
+        state: createEmptyInvestigation("collision"),
+      }),
+    ).rejects.toThrow(/révision métier/);
+
+    await db
+      .update(cognitiveWorks)
+      .set({ leaseUntil: new Date(Date.now() - 60_000), revision: saved.revision })
+      .where(eq(cognitiveWorks.id, workId));
+    expect(
+      await reserveDurableEmissionHold({
+        pilotId,
+        workId,
+        ownerToken: "owner-a",
+        hold: {
+          emissionId: "em_late",
+          branchId: "root",
+          phase: "RESERVED",
+          reservedInput: 10,
+          reservedOutput: 10,
+          measuredInput: null,
+          measuredOutput: null,
+        },
+      }),
+    ).toBe(false);
+
+    __forceCognitiveResourceCasMisses(3);
+    const marked = await markCognitiveUsageReconciliation({
+      pilotId,
+      workId,
+      state: "UNKNOWN",
+      ownerToken: "owner-a",
+    });
+    __forceCognitiveResourceCasMisses(0);
+    expect(marked).toBe(false);
+    const row = (
+      await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
+    )[0]!;
+    expect(JSON.parse(row.resourcesJson).usageReconciliation).toBeUndefined();
+  });
+
+  it("writes the durable hold before the substituted transport is contacted", async () => {
+    const { pilotId, workId } = await seedWork();
+    await db
+      .update(cognitiveWorks)
+      .set({
+        ownerToken: "owner-a",
+        status: "RUNNING",
+        leaseUntil: new Date(Date.now() + 60 * 60 * 1000),
+      })
+      .where(eq(cognitiveWorks.id, workId));
+    const key = "sk-test-durable-frontier-dddd";
+    process.env.STUDIO_LANE = "DEV";
+    process.env.OPENAI_API_KEY = key;
+    process.env.SFIA_OPENAI_EXPECTED_KEY_FP = createHash("sha256").update(key, "utf8").digest("hex").slice(0, 16);
+    let seen = 0;
+    const transport: typeof fetch = async () => {
+      const row = (
+        await db.select().from(cognitiveWorks).where(eq(cognitiveWorks.id, workId))
+      )[0]!;
+      const holds = JSON.parse(row.resourcesJson).emissionHolds as Array<{ phase: string }>;
+      expect(holds.some((hold) => hold.phase === "RESERVED")).toBe(true);
+      seen += 1;
+      return new Response(
+        JSON.stringify({
+          id: "resp_durable",
+          object: "response",
+          status: "completed",
+          model: "gpt-6-luna",
+          output: [],
+          usage: { input_tokens: 80, output_tokens: 40 },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    };
+    const guarded = createFrontierAwareFetch(transport);
+    await runWithProviderEmissionStoreAsync(async () => {
+      bindCognitiveResourceGuard({ inputTokens: 1000, outputTokens: 200, segmentCalls: 1 });
+      bindDurableEmissionContext({ pilotId, workId, ownerToken: "owner-a" });
+      const parent = guarded("https://api.openai.com/v1/responses", {
+        method: "POST",
+        body: JSON.stringify({
+          model: "gpt-6-luna",
+          reasoning: { effort: "medium" },
+          sfia_native_input_tokens: 80,
+          max_output_tokens: 40,
+        }),
+      });
+      const child = runWithCognitiveBranchAsync(async () => {
+        const view = observeEmissions();
+        expect(view.collectionComplete).toBe(false);
+        return guarded("https://api.openai.com/v1/responses", {
+          method: "POST",
+          body: JSON.stringify({
+            model: "gpt-6-luna",
+            reasoning: { effort: "medium" },
+          sfia_native_input_tokens: 30,
+          max_output_tokens: 20,
+        }),
+        });
+      });
+      await Promise.all([parent, child]);
+      expect(observeEmissions().collectionComplete).toBe(true);
+    });
+    expect(seen).toBe(2);
+    __resetProviderEmissionFrontierForTests();
   });
 });

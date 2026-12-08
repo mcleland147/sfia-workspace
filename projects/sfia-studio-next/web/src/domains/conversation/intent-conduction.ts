@@ -1228,17 +1228,19 @@ export async function continueAfterProjectCreated(input: {
           mission = { ...mission, restitution: "PENDING" };
         }
         if (carried && continued?.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
-          await markCognitiveUsageReconciliation({
+          const persisted = await markCognitiveUsageReconciliation({
             pilotId: input.pilotId,
             workId: carried.id,
             state: "UNKNOWN",
           });
+          if (!persisted) mission = { ...mission, restitution: "PENDING" };
         } else if (carried && continued?.streamingNotes?.includes("COGNITIVE_USAGE_UNRECONCILED")) {
-          await markCognitiveUsageReconciliation({
+          const persisted = await markCognitiveUsageReconciliation({
             pilotId: input.pilotId,
             workId: carried.id,
             state: "UNRECONCILED",
           });
+          if (!persisted) mission = { ...mission, restitution: "PENDING" };
         }
       } catch {
         mission = { ...mission, restitution: "PENDING" };
