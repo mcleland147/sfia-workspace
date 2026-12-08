@@ -1531,6 +1531,38 @@ describe("cognitive usage has one incorporator", () => {
     expect(failed.resources.emissionHolds?.some((hold) => hold.phase === "RESERVED")).toBe(true);
     expect(failed.resources.emissionHolds?.some((hold) => hold.phase === "SETTLED")).toBe(false);
 
+    let reloadedEngagement = 0;
+    await runNoraCognitiveTurn({
+      pilotId: seeded.pilotId,
+      preparationId: seeded.preparationId,
+      workId: seeded.workId,
+      userText: "garde recharge",
+      contextSnippets: [],
+      maxSegmentsThisInvocation: 1,
+      generateReply: async (call) => {
+        const holds = call.workResources?.emissionHolds ?? [];
+        const reserved = holds.find((hold) => hold.phase === "RESERVED");
+        expect(reserved?.reservedInput).toBeGreaterThan(0);
+        await runWithProviderEmissionStoreAsync(async () => {
+          bindCognitiveResourceGuard({
+            inputTokens: call.workResources?.inputTokens ?? 0,
+            outputTokens: call.workResources?.outputTokens ?? 0,
+            segmentCalls: call.workResources?.segmentCalls ?? 0,
+            emissionHolds: holds,
+          });
+          const guard = currentCognitiveResourceGuard();
+          expect(guard?.durableHoldsApplied).toBe(true);
+          reloadedEngagement = guard?.uncertainTokens ?? 0;
+        });
+        return scriptedReply({ content: "garde-rechargee", inputTokens: 80, outputTokens: 40 });
+      },
+    });
+    expect(reloadedEngagement).toBeGreaterThan(0);
+    const afterReload = await resourcesOf(seeded.workId);
+    expect(afterReload.resources.inputTokens).toBe(1000);
+    expect(afterReload.resources.outputTokens).toBe(200);
+    expect(afterReload.resources.emissionHolds?.some((hold) => hold.phase === "RESERVED")).toBe(true);
+
     const missing = await seedWork();
     await db
       .update(cognitiveWorks)
