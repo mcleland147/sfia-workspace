@@ -741,3 +741,193 @@ ENV-01 : DEV rapporté 127.0.0.1:3100, SHA 5e7a6e1e, build 0p_v0OuygCeSLxZ9xXx7S
 ## 23. Traçabilité de la consolidation
 
 Mandat Morris du 08/12 : validation des quatre orientations et demande de consolidation/préparation dans le document de travail déjà publié. Mise à jour mono-fichier sur la branche documentaire existante à partir de eb9d30e5 ; aucun effet normatif global, aucune modification code, SEF, Roadmap, décision séparée ou main. Les choix détaillés de mise en œuvre dans §§19–22 constituent les dispositions proposées du contrat de réalisation, bornées par les quatre arbitrages et les décisions déjà applicables ; profil Critical et autorité d'exécution à consommer avec le mandat technique. Aucun nouveau choix de produit autre que les quatre arbitrages n'est déclaré validé.
+
+---
+
+# Partie IV — Consolidation de la réalisation, réception LIVE et reprise du chantier
+
+Date : 08/12/2026 — Europe/Paris. **DOCUMENTED — bilan de travail et point de reprise, non normatif.** À la demande de Morris, cette partie consolide l'ensemble des travaux conversationnels, leurs résultats et les sujets résiduels. Elle ne modifie ni les quatre arbitrages de la partie III ni les critères FNC/AC ; elle ne prononce aucune réception globale, adoption, modification des budgets ou autorisation N06. Les parties I à III restent la référence historique, diagnostique et contractuelle. La présente partie donne l'état de travail le plus récent ; les anciennes identités de runtime et les verdicts de livraison antérieurs ne décrivent pas nécessairement l'environnement actuel.
+
+## 24. Situation et sources de vérité
+
+Objectif R5/ML5 : rendre Nora réellement autonome dans ses échanges, investigations, capitalisations et préparations de réalisation, avec Studio limité aux responsabilités techniques et applicatives et le Pilote seul décisionnaire. Le projet métier utilisé pour la réception est SFIA — Synchronisation Notion ; il sert de situation d'usage réelle de Studio Next, pas de nouveau chantier de construction du connecteur.
+
+### 24.1 Références Git au moment de la consolidation
+
+| Référence | SHA distant vérifié |
+| --- | --- |
+| Dépôt | mcleland147/sfia-workspace |
+| Main | 48314eb3f66ce4df7d1b7736196da12d78991cce |
+| Candidat technique non mergé — fix/next-contract-reliability-experience | 2e488ab046abfb62a178e2fdf1a6bdf7b049bb00 |
+| Base de cette consolidation documentaire — docs/next-n05-qualification-consolidated | a8f2ab5a6600707d823fa13ee0e389afc812d5f6 |
+| Blob du contrat avant consolidation | a6f1b4c3ca9204af17649f7f7473581bef58bc7e |
+| Dernier handoff disponible — sfia/review-handoff | 0c06e33ae46e3c9ae68a3dc0e796d2b833678c64 |
+| Blob du dernier handoff | 70b95776ccf4ade3455b595028ed0c9ddb8f1abf |
+| Branche Git RECETTE protégée — fix/next-recette-operational-authority | d73083369d622f2b01e1cd879d8fe8a784e7c33f |
+
+[Contrat validé dans ses orientations et mandat de réalisation historique](https://github.com/mcleland147/sfia-workspace/blob/a8f2ab5a6600707d823fa13ee0e389afc812d5f6/projects/sfia-studio-next/construction/chantiers-actifs/analyse-conduite-cognitive-et-conversation-nora.md) · [Arbre source DEV complet](https://github.com/mcleland147/sfia-workspace/tree/2e488ab046abfb62a178e2fdf1a6bdf7b049bb00/projects/sfia-studio-next) · [Handoff dernière livraison](https://github.com/mcleland147/sfia-workspace/blob/0c06e33ae46e3c9ae68a3dc0e796d2b833678c64/sfia-review-handoff/latest-chatgpt-review.md).
+
+SEF v0.2 (blob ef85ba1e), Roadmap candidate (35fcb408), conventions de nommage (9cdd253d), décisions du 04/12 conduite native/délégation (02b7ad3b), du 05/12 exclusivité cognitive (8c59a158), du 06/12 RECETTE/autorité (34363bcb) et contrat d'efficience (53e89672) relus sur la ref documentaire. La Roadmap conserve N05 accepté avec réserves et N06 non autorisé. Les décisions candidates ne sont pas assimilées à une baseline mergée. Le routing guide et le template SFIA v2.6 ont été consultés depuis main lors de la préparation du diagnostic précédent (blobs 3315bbae et f4fdb488) ; les relire à la reprise avant un nouveau prompt. La vision fondatrice et l'architecture existante restent applicables ; les PNG de vision et les runtimes locaux ne sont pas observés directement par ChatGPT.
+
+### 24.2 Identité opérationnelle et protection des données
+
+Dernière livraison DEV rapportée par Cursor, confirmée par le handoff ci-dessus : port 3100, build IXUavwkq4cofn6jXq1Gsg, PID 11079, candidat 2e488ab0 ; version 0.0.0-dev, schéma 032, lane DEV, Nora LIVE selon le mandat et les échanges Morris, Cursor LIVE, GitHub REAL, login 200, /api/portfolio sans session 401, test login et auto-session désactivés. Arbres : dépôt 9fb5d99361b18234a2bda15c2dbd7242c9bd27af ; Next de26da0d196f0d6841f297e1b6386eceaac1fb77 ; web bf93ae971205fd461846d4cde248a49ccd2b2fcb ; web/src b5c3465c92c52d4c1563a30f31aef3dc3d63ac9f. Rollback rapporté : worktree 9961f52f, build Hakt59pGisw3LehKSjw5s. Ne pas exécuter ce rollback par défaut.
+
+RECETTE : port 3200, PID 985, SHA servi 50c4bce3 rapporté, différent de la branche protégée d7308336. Divergence antérieure au dernier lot selon Cursor, non régularisée ; aucune attribution causale à ce lot sans preuve. RECETTE RUNTIME DIVERGENCE — OPEN / SEPARATE MORRIS AUTHORIZATION REQUIRED. Toute nouvelle livraison doit constater l'isolation, sans modifier RECETTE. Aucun reset, effacement ou nettoyage des projets, documents, conversations et droits de Morris. Toutes les valeurs runtime sont à revérifier localement ; Git distant ne prouve pas l'état du processus local.
+
+## 25. Historique de l'incident et construction réalisée
+
+### 25.1 Incident initial du 07/12 — distinguer anomalie et cause racine
+
+Le Pilote demande à Nora un rappel des capacités et des perspectives de son projet de synchronisation Notion, dans la conversation conv_47b572f4. Tour vers 19h25 CET : une sonde de rattachement réussie, document consulté, dépôt découvert, génération principale interrompue ; 4 requêtes fournisseur et 101 767 tokens entrée / 6 965 sortie rapportés. Profil OPERATIONAL_PROVISIONAL analyse, plafond de 8 tours SDK. Catégorie d'arrêt PROVIDER_SCHEMA_OR_OUTPUT, puis TECHNICAL_SEGMENT_BOUNDARY ; tour UNKNOWN, assistant INTERRUPTED, travail cgw_96d45d62 suspendu. Studio remplace le contenu vide par composeInvestigationPartialRestitution.
+
+Deux causes doivent rester distinctes :
+- La rédaction de la bulle par Studio a été localisée dans le code ; le défaut de responsabilité est démontré.
+- Le rejet de sortie structurée a été catégorisé, mais son champ exact et sa couche précise (fournisseur, validation SDK, sortie inutilisable) ne sont pas observés. Ni manque de tours, ni budget global, ni durée ne sont établis comme cause. **ROOT CAUSE HISTORICAL SCHEMA REJECTION NOT ESTABLISHED.**
+
+Le diagnostic du 08/12 est [conservé au handoff 568e29e5](https://github.com/mcleland147/sfia-workspace/blob/568e29e518577a4a8bbdd613e3557e880c14a564/sfia-review-handoff/latest-chatgpt-review.md). La reprise réussie en LIVE ne démontre pas rétrospectivement la cause racine. Elle démontre une amélioration fonctionnelle sur un parcours représentatif.
+
+### 25.2 Arbitrages validés le 08/12 (partie III)
+
+A1 Nora seule rédige les réponses, y compris les clarifications et limites ; informations système distinctes. A2 réponse conversationnelle et qualification nécessaire aux opérations dissociées, sans supprimer les validations métier et l'autorité. A3 32 tours SDK nominaux communs pour la conduite principale, découplés des anciennes limites d'appels fournisseur, TEST_BOUNDARY distinct. A4 messages récents entiers dans une enveloppe maximale estimée de 12 000 tokens, outils d'historique pour les échanges anciens. Les limites 1M réévaluation / 2M administration / 120 segments / réserve finale 12 000 tokens sont conservées. Pas de nouveau moteur, registre ou persistance. Le format physique de sortie reste soumis au résultat FNC-02, pas à une prescription de technologie supplémentaire.
+
+### 25.3 Lignée de delivery et revues indépendantes
+
+| Candidat / jalon | Handoff immuable | Résultat et suites |
+| --- | --- | --- |
+| 5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75 | f20bdf4eff2def85f371fe1fbe79ece6b4040cc0 puis diagnostic 568e29e518577a4a8bbdd613e3557e880c14a564 | Candidat de départ ; corrections de restitution antérieures insuffisantes ; FAIL LIVE du 07/12, rédaction Studio et rejet de sortie. |
+| 9e4bc73dc616cdc23183eed9e54e1752fc5f31fa | 9ee279467b10c2a0b3a8ffa0f9481ab26e318c2e | Sortie allégée, récupération du texte, 32 tours, contexte enrichi, ressources et réserve finale. Revue : B01 clarification Studio encore COMPLETE ; B02 validation métier contournée ; B03 indépendance de la sortie non démontrée ; B04 comptabilisation fragile. |
+| 9961f52fdb186803a55151e770630946d8fafd22 | afd68d1c0606bdb0a749dc478ddfa4032e0979bb | Suppression de la clarification synthétique et des anciens composeurs ; réintégration de validateNoraTurnQualification ; CAS, fermeture de la réserve ; 120 tests unitaires et 7 PG rapportés PASS. Revue : signal d'usage non réconcilié non durable sur tous les chemins, idempotence liée aux 40 diagnostics, risque de refus tronqués à 12 ; navigateur timeout. |
+| 2e488ab046abfb62a178e2fdf1a6bdf7b049bb00 | 0c06e33ae46e3c9ae68a3dc0e796d2b833678c64 | usageReconciliation persisté et opposable à la reprise concernée ; accountedRestitutionGenerations indépendant des diagnostics ; dropUndiagnosedRefusals élimine les effets dont les refus sont tronqués et leurs dépendances. 14 tests unitaires et 2 PG rapportés PASS. Revue : READY FOR BOUNDED MORRIS DEV RETEST — WITH RESERVES, pas validation technique globale. |
+
+Les commits source sont accessibles sur Git et permettent une revue des fichiers modifiés ET inchangés. Les rapports Cursor des trois deliveries n'ont pas satisfait intégralement le FULL (synthèses sans tous les contenus/diffs requis). Ce défaut de handoff ne doit pas être dissimulé ; la publication source exacte permet de compléter la lecture mais ne remplace pas l'obligation FULL. Aucune preuve de test n'est revendiquée comme exécutée localement par ChatGPT.
+
+### 25.4 Acquis de code et réserves techniques
+
+- Exclusivité conversationnelle : composeurs résiduels identifiés retirés, rattachement ambigu sans réponse Studio COMPLETE ; UI système distincte. Les chemins examinés sont favorables, pas d'audit universel de toutes les entrées.
+- Sortie : enveloppe LIVE allégée mais toujours structurée ; acceptConversationalOutput préserve le texte utilisable et réutilise la validation métier ; les opérations invalides/dépendantes restent exclues ; un graphe cyclique de 13 intentions est couvert par le dernier test unitaire rapporté. La compatibilité avec tous les cas de rejet fournisseur n'est pas démontrée.
+- Conduite : 32 tours nominaux ; les limites TEST_BOUNDARY et les phases bornées sont distinctes. L'augmentation du plafond SDK ne change pas automatiquement les budgets d'outils Git/D4.
+- Contexte : messages entiers, estimation d'un token pour trois caractères ; enveloppe 12 000, message courant distinct ; lecture ancienne via outils. Le compteur fournisseur exact et la couverture exhaustive du contexte ne sont pas démontrés.
+- Ressources : refus d'une émission si travail connu mais ressources non récupérables, réserve finale uniquement, cumul restitution sur même travail, usageReconciliation et identités durables de génération. **Réserve ouverte** : au SHA 2e488ab0, recordRestitutionResourceDelta peut considérer l'usage RECONCILED alors qu'un seul compteur entrée/sortie est connu ; l'échec définitif d'écriture du marqueur n'est pas entièrement couvert. Ne pas déclarer AC09 globalement prouvé ni bloquer par principe un usage indépendant.
+- Tests documentaires : quatre échecs historiques de révision rapportés depuis 085283aa ; pas de desserrement du sceau de titre. Une V2 LIVE réussie est un acquis de comportement sur ce cas, pas l'effacement des échecs historiques.
+- Navigateur : test nora-conversational-ownership non conclu (timeout 120 s, second envoi bloqué pendant le chargement du contexte projet) ; non relancé au dernier cycle. Les enchaînements réels ci-dessous ne reproduisent pas ce blocage, sans valider le scénario automatisé.
+
+## 26. Réception LIVE Morris du 08/12 — observations
+
+Réception réalisée par le Pilote sur DEV nominal rapporté 2e488ab0. Les captures et retours Morris sont des preuves fonctionnelles visibles ; les logs, DB, usages, modèle appliqué, traces SDK et identités exactes des tours ne sont pas directement observés par ChatGPT. Ne pas inventer d'heures ni d'identifiants supplémentaires ; les retrouver dans les traces lors du diagnostic. Le scénario se déroule dans le projet SFIA — Synchronisation Notion. Le dépôt métier est mcleland147/sfia-notion-sync ; Nora indique avoir consulté main au commit 9f2bb48137dbb2af2029ffb880c19767e7a7b7b. Ces assertions de lecture sont corroborées par l'activité affichée pour les fichiers, non par une nouvelle vérification indépendante du dépôt métier.
+
+| Séquence | Demande / action du Pilote | Observation | Verdict fonctionnel borné |
+| --- | --- | --- | --- |
+| LIVE-01 | Rejouer le rappel des capacités et pistes d'évolution qui avait échoué le 07/12 | Réponse structurée et pertinente, 11 types d'objets, flux JSON/Markdown, risques d'écrasement, versions envisagées distinctes des capacités existantes ; références aux anciens messages #8, #10, #16 ; COMPLETE. | PASS — AC02 sur ce cas |
+| LIVE-02 | Approfondir les approches de protection des modifications manuelles | Cinq options comparées, recommandation progressive, pas de nouvelle consultation affichée, pas de décision implicite ; COMPLETE. | PASS — continuité cognitive |
+| LIVE-03 | Investiguer les composants du dépôt et challenger la faisabilité | 6 sources, 5 consultées : 4 fichiers Git (syncMarkdownWrite.js, syncMarkdownNotion.js, syncMarkdown.js, syncMarkdownDryRun.js) et un document. Dépôt DISCOVERED. Lectures complémentaires refusées. Analyse de non-atomicité et de divergence ; COMPLETE, activité consultation LIMITÉE. | PASS AVEC RÉSERVE — AC03 partiel |
+| LIVE-04 | Reprendre les éléments non consultés, configuration, conversion et tests | 8 sources, 7 consultées (package.json, sync-markdown-guards.test.js, sync-markdown-write.test.js, config.js, sync-markdown.test.js, convertMarkdown.js, notionBlockAdapter.js). Budget Git épuisé selon Nora ; syncMarkdownConfig.js non lu, moteur sfia-method-assets et lanceur global non examinés ; tests lus, non exécutés. Recommandations affinées ; COMPLETE. | PASS AVEC RÉSERVE — approfondissement |
+| LIVE-05 | Capitaliser les travaux dans un nouveau document de travail sans décision d'implémentation | « Analyse d'impact — Simulation comparative et protection des modifications Notion » créé, visionneuse COURANTE V1, accès depuis la conversation. Nora restitue l'effet et ses limites ; COMPLETE. | PASS visible — création AC04 |
+| LIVE-06a | Enrichir le document : trajectoire, dépendances, risques, critères, préserver l'existant | Proposition non enregistrée sur base V1, comparaison +83 / -2 lignes, bouton Conserver comme nouvelle version ; aucun enregistrement automatique ; COMPLETE. | PASS visible — proposition |
+| LIVE-06b | Cliquer Conserver comme nouvelle version | Même titre et identifiant de document, révision 2 / version courante V2, action Pilote visible, ancienne proposition expirée. V1 ultérieurement visible dans les consultations récentes. | PASS visible — conservation ; historique et intégralité du contenu non audités |
+| LIVE-07 | Préparer un contrat Cursor à partir de la V2, sans exécuter | Contrat V1 en préparation, inspectable, périmètre et exclusions affichés, aucune tentative déclarée ; tour COMPLETE. Document de référence lu partiellement ; Nora expose les arbitrages restants. | PASS AVEC RÉSERVE — préparation AC05 |
+| LIVE-08 | Cliquer Exécuter pour accéder à la confirmation Oui/Non | Morris rapporte aucune réaction, aucune fenêtre de confirmation. Pas de décision Oui/Non exercée. | **FAIL — BLOQUANT DE RÉCEPTION D7 / AC05** |
+
+Sept échanges conversationnels terminés en COMPLETE ont été observés (sans compter l'acte de conservation comme un huitième échange qualifié). Aucune récidive visible du rejet initial ni réponse synthétique Studio identifiée dans ces échanges. L'enchaînement réel des demandes fonctionne. Cela ne prouve pas la provenance technique de chaque caractère, l'exhaustivité du traitement des sources ou la résolution universelle de l'erreur historique. Le dernier échec est un blocage d'accès à la confirmation, pas un échec d'une réalisation Cursor : aucun lancement n'a été autorisé par Morris, et l'absence de dispatch est à vérifier dans les traces, pas déduite de l'absence de popup.
+
+### 26.1 Objets de référence de la réception
+
+Document : Analyse d'impact — Simulation comparative et protection des modifications Notion. Identifiant affiché doc_f40d6dad-c8ac-4423-9abe-a37e07ab1f10 ; V1 drev_f0a2211b-d1dc-4dab-a224-ffcc9b9499e7 ; V2 drev_e9a83010-57e4-4298-b547-05854eafad80. Identités relevées sur captures, à confirmer en lecture seule. La V2 est une base de réflexion, non une décision de mise en œuvre.
+
+Contrat : « Implémenter la simulation comparative et le garde-fou contre les écrasements divergents », V1 DRAFT/en préparation, inspection accessible. La mission affichée porte sur une simulation comparative en lecture seule et une protection par défaut contre les écritures divergentes dans le flux Markdown standard. Hors périmètre visible : écriture Notion réelle pendant qualification, bidirectionnel/fusion automatique, historique de référence, sfia-method-assets, autres flux et commit/push/PR/merge. Les cinq sections détaillées n'ont pas été auditées intégralement. Le contrat comporte encore des arbitrages : simple divergence ou référence persistante, blocage absolu ou dérogation explicite, niveau de revalidation et reprise. Ne pas les décider à la place du Pilote et ne pas exécuter ce contrat métier dans le chantier Studio Next.
+
+### 26.2 Qualification actualisée AC01–AC12
+
+| AC | État au 08/12 après réception bornée |
+| --- | --- |
+| AC01 | BEHAVIOR PROVEN sur les conversations naturelles exercées ; pas couverture universelle |
+| AC02 | PASS LIVE sur le rappel de l'incident ; cause racine historique non établie |
+| AC03 | PASS fonctionnel avec réserve sur les limites Git ; révocation d'accès non rejouée pendant cette réception |
+| AC04 | Création V1, proposition et conservation V2 PASS visibles ; contenu exhaustif, DB et régressions historiques non clos |
+| AC05 | Préparation et inspection PASS avec lecture partielle ; confirmation Exécuter FAIL, refus et dispatch NOT RUN |
+| AC06 | Couverture technique favorable (validation et refus tronqués) ; pas de faute LIVE forcée |
+| AC07 | Implémentation favorable et aucune fausse bulle visible sur ces tours ; toutes les familles d'interruption non réexercées |
+| AC08 | 32 tours et contexte estimé implémentés ; usages effectifs LIVE et profondeur de lecture à instruire |
+| AC09 | Partiellement vérifié ; usages partiels et échec final de réconciliation ouverts |
+| AC10 | Effet création/révision suivi de restitution observé ; interruption après effet et reprises dégradées non rejouées en LIVE |
+| AC11 | Validation technique ciblée ; non-régression transverse non exhaustive, D7 confirmation en échec |
+| AC12 | Source et handoff publiés, livraison DEV rapportée ; identité locale à revérifier, réserve FULL et RECETTE |
+
+**Verdict de reprise : CONVERSATIONAL BEHAVIOR IMPROVED — BOUNDED LIVE PATHS OBSERVED / RECEPTION NOT COMPLETE.** Aucun verdict global BEHAVIOR PROVEN ni ADOPTED.
+
+## 27. Réserves actives et diagnostic demandé
+
+Ne pas recommencer la conception des quatre arbitrages, ni rouvrir une campagne artificielle. Les deux anomalies les plus utiles à diagnostiquer maintenant sont les limites de lecture (dont le multi-agent) et l'accès à la confirmation Exécuter. Elles peuvent relever de causes indépendantes ; les traiter dans un diagnostic commun sans imposer une architecture commune.
+
+### 27.1 R-CONSULT — autonomie de consultation Git et documentaire
+
+Faits : LIVE-03 et LIVE-04 ont nécessité une reprise manuelle, avec 4 puis 7 fichiers Git consultés ; un fichier de configuration reste non lu ; LIVE-07 comporte une consultation partielle de la V2. Les fichiers consultés ne sont pas des compteurs d'appels. Le motif d'épuisement du budget Git est indiqué par Nora lors de LIVE-04, sans compteur effectif observé. La limitation de V2 est affichée par l'activité ; sa cause n'est pas établie.
+
+Vérification statique au candidat 2e488ab0 : cognitive-policy.ts, blob 9caa9ae59c1a651615ed497029ab973fc67746d7, lignes 240–269, createSharedToolBudget() et maxTurnsForPolicy().
+
+| Plafond nominal configuré | Simple | Analyse | Investigation |
+| --- | ---: | ---: | ---: |
+| SDK principal | 32 | 32 | 32 |
+| Appels outils Git | 6 | 12 | 14 |
+| Appels outils D4 | 2 | 10 | 12 |
+| Caractères retournés D4 | 100 000 | 64 000 | 48 000 |
+| Durée (secondes) | 600 | 600 | 1 800 |
+| Ancien maxProviderCalls encore présent dans la politique | 2 | 8 | 8 |
+
+Ces valeurs sont configurées, **pas observées au runtime pour les tours concernés**. Les compteurs de découverte, pagination, erreurs, retours partiels, historique et Git peuvent avoir des propriétaires et unités différents. Le fait que le budget en caractères D4 baisse avec la complexité mérite un challenge produit ; aucun nouveau chiffre n'est validé. Vérifier également l'enveloppe réelle transmise à Nora et la possibilité de lire intégralement un document avec les outils existants, sans élargir les droits. Ne pas confondre enveloppe d'historique récent, budget D4 en caractères, limite par retour, tours SDK et enveloppe globale du travail.
+
+### 27.2 R-DELEGATION — valeur réelle du multi-agent
+
+La décision du 04/12 prévoit une délégation adaptative facultative, read-only, avec Nora seule interlocutrice et consolidatrice, pas de catalogue systématique d'agents ni de nouvelle autorité. La délégation n'est pas un préalable obligatoire à chaque lecture.
+
+Vérification statique : cognitive-delegation.ts (blob c7a1268978a2dfaebf1afbb06074f1f5c35857cd) implémente buildReadOnlySpecialistTool / consulter_specialiste_lecture / SpecialisteLecture / Agent.asTool. Mission bornée : scope documents, git_read ou analysis ; allowedRefs limitées, outils filtrés, admission modèle/effort, absence de web, mutation et délégation récursive. nora-adapter.ts (blob 6ed61a1c431ab5b688f568e76d1a1055589e3f2b, lignes 1363–1395) construit les outils de lecture avec sharedToolBudget puis les transmet au spécialiste ; les outils directs restent disponibles. La clôture de budget est partagée par ces instances d'outils : la délégation ne crée pas par elle-même un budget de consultation supplémentaire. Vérifier toutes les frontières effectives avant conclusion sur l'efficience.
+
+IMPLEMENTED sur source ; disponibilité effective dans les tours, invocation, émission enfant, résultat retourné/exploité et bénéfice LIVE : NON OBSERVÉS. Le compteur onDelegated seul ne prouve pas une exécution enfant aboutie. Une preuve substituée historique ne vaut pas preuve LIVE. Le spécialiste pourrait apporter une meilleure allocation ou un contexte ciblé sans budget supplémentaire ; ne pas supposer que la mutualisation est une erreur ni prescrire la délégation systématique. Vérifier le véritable fonctionnement et l'intérêt pour le Pilote.
+
+### 27.3 R-EXEC — confirmation Exécuter silencieuse (bloquant)
+
+Dans le contrat LIVE-07, le bouton Exécuter est visible ; au clic, Morris indique qu'aucune popup Oui/Non n'apparaît. Le dernier parcours connu a déjà connu une anomalie similaire liée à une racine workspace indisponible (candidat historique db69c4e3) et des gates READY/C5 retirés par décision. **Ne pas réattribuer automatiquement cette nouvelle anomalie à l'ancienne cause.** Distinguer clic UI, requête, statut serveur, configuration, admission, état du contrat, erreur et affichage de confirmation. Aucun contournement des droits, aucun retour des gates historiques, aucun double contrôle local/Git Studio pour le mandat délégué à Cursor. Le contrat exact, sa version, HumanDecision, intégrité, propriété, STOP et idempotence restent opposables. Une confirmation Oui est le seul acte autorisant la réalisation ; la préparation de confirmation ne doit pas dispatcher.
+
+### 27.4 Autres réserves conservées
+
+| Réserve | Traitement proposé, non arbitrage |
+| --- | --- |
+| R-USAGE — usage partiel et échec définitif de réconciliation | Qualifier avec les mécanismes existants ; ne pas construire un moteur FinOps, ne pas annoncer un cumul fiable si inconnu. À instruire avant clôture selon impact réel. |
+| R-LANGUAGE — restitution trop technique | Nora expose doc_/drev_, DRAFT, NOT_EXECUTED / PROPOSAL_PENDING_CONSERVATION. Améliorer la naturalité par ses instructions et faits utiles, pas par rédaction Studio. |
+| R-HISTORY — accès à l'historique ancien | LIVE-05 signale l'absence du message #1 ; vérifier la capacité de récupération lorsque nécessaire, pas injection systématique. |
+| R-BROWSER | Timeout historique, non rejoué ; enchaînement conversationnel manuel favorable ; anomalie Exécuter distincte à qualifier. |
+| R-SCHEMA | Champ/couche de rejet historique inconnus ; pas de récidive visible sur les sept échanges ; réouvrir le diagnostic causal si récidive, sans correctifs périphériques empiriques. |
+| R-FULL | Packs de livraison incomplets malgré sources complètes ; exiger contenu FULL selon template et vérification distante. |
+| R-RECETTE | Divergence runtime, mandat séparé ; aucune action RECETTE dans le diagnostic ou correction DEV. |
+| R-DOC-HIST | Échecs historiques et conservation intégrale du contenu non démontrés ; ne pas effacer l'historique des réserves par un PASS isolé. |
+
+## 28. Diagnostic Cursor déjà préparé — état et critères de reprise
+
+Morris a demandé un seul prompt de diagnostic sur les consultations Git/D4, la délégation spécialisée et le bouton Exécuter. ChatGPT l'a préparé le 08/12 à partir du candidat 2e488ab0. **À la consolidation, la branche handoff est toujours sur 0c06e33a : aucun nouveau résultat de diagnostic publié n'a été observé.** L'exécution locale éventuelle n'est pas observable. Le prompt déjà remis à Morris relève d'un cycle Architecture technique / diagnostic, profil Standard, RUN, read-only ; aucune correction autorisée. Ne pas relancer ce cycle par défaut : d'abord récupérer et examiner son rapport si disponible.
+
+### 28.1 Contrat de diagnostic à retrouver dans le prochain handoff
+
+A — Consultations : reconstituer les tours LIVE-03/04/07 par identités et traces, profil effectif, outils, ressources, version/ref, unités, budgets initiaux/consommés/restants, motifs exacts, pagination et troncature ; distinguer lecture et découverte. Expliquer le refus Git et la lecture incomplète du document V2, ou préciser NON OBSERVÉ. Évaluer les plafonds hérités en usage nominal produit, sans les augmenter dans le diagnostic.
+
+A bis — Délégation : retrouver l'outil réellement disponible, choix Nora, mission, agent parent/enfant, modèle/effort demandé et appliqué si observables, émission fournisseur, lectures, retour et consolidation, attribution d'usage et scope ; examiner les limites SDK, outils, références, contexte et durée. Distinguer IMPLEMENTED, AVAILABLE AT RUNTIME, INVOKED, PROVIDER EXECUTION OBSERVED, RESULT RETURNED et BEHAVIOR PROVEN. Conclure à partir de faits, pas du nom de la classe ou d'un compteur. Proposer KEEP/ADAPT/REMOVE selon utilité et simplicité, sans imposer un agent par domaine.
+
+B — Exécuter : reconstruire le clic LIVE-08, handler, état, endpoint, code HTTP, contrôle bloquant, message ou erreur silencieuse, condition de rendu de popup, différences avec dernier candidat fonctionnel ; vérifier configuration workspace non secrète et états du contrat. Identifier la cause racine et son propriétaire si démontrable. Pas de clic susceptible d'écrire ni de Oui/dispatch. Si une reproduction isolée ou instrumentation mutative est indispensable, demander un mandat ultérieur. Ne pas inventer un commit fautif.
+
+Délivrable : diagnostic unique, preuves exactes code et traces expurgées, matrice des limites, chemin direct/spécialiste, chronologie confirmation, causes/hypothèses/NON OBSERVÉ, recommandations de correction et calibration argumentées, blast radius, critères de réception et arbitrages Morris. Lecture Git/PG/logs read-only uniquement, pas de nouvelle génération LIVE, mutation DB, configuration, code, migration, relance service ou push projet. Source complète du runtime déjà publiée : vérifier identité distante, signaler toute divergence sans la corriger. Review Pack FULL mono-cycle, .tmp-sfia-review/chatgpt-review.md réinitialisé ; publication L3 bornée sfia/review-handoff/latest-chatgpt-review.md en fast-forward mono-fichier, SHA/parent/blob/relecture, retour branche technique. Rapport attendu DIAGNOSTIC COMPLETE ou DIAGNOSTIC PARTIAL — EVIDENCE GAPS EXPLICIT, READY FOR MORRIS DESIGN REVIEW. ENV-01 / versioning N/A read-only avec vérification d'identité.
+
+### 28.2 Suite recommandée après rapport (aucun GO implicite)
+
+1. Refaire le Next Pre-check Git : refs main et branches candidates, SEF, Roadmap, décisions, code et preuves, puis lire le nouveau handoff intégral. Confronter les constats au code complet, y compris composants inchangés. Si le rapport est absent, reprendre à son attente ou à un diagnostic manquant ; ne pas inventer son résultat.
+2. Challenger les causes : budgets réellement opposables, valeur et limites du spécialiste, frontière de la confirmation D7. Distinguer ce qui est un défaut, un calibrage produit, une réserve de preuve ou un simple défaut de test.
+3. Proposer à Morris une complétion intégrée orientée résultat, avec arbitrages explicites : autonomie de lecture Git/D4 proportionnée à la taille et la complexité réelles ; agent spécialisé utile et vérifiable, pas obligatoire par principe ; confirmation Oui/Non fonctionnelle avec erreur explicite et sans dispatch avant décision. Intégrer R-USAGE et R-LANGUAGE seulement selon risque, dépendances et valeur, sans ouvrir de micro-lots artificiels.
+4. Après GO Morris : instancier le template SFIA v2.6 lu depuis Git, périmètre de réalisation, protections, critères de non-régression et tests proportionnés. Publication source complète du runtime exact ET Review Handoff FULL, livraison effective DEV 3100 nominale authentifiée, données préservées, rollback. Aucun GO RECETTE/PR/merge implicite.
+5. Revue indépendante ChatGPT, puis reprise manuelle Morris dans le même projet : vérifier une investigation suffisamment approfondie, lecture de la V2 ou document équivalent complet si nécessaire à la mission, continuité et naturel de restitution, accès à la confirmation version exacte et refus Non sans dispatch. Toute exécution réelle ultérieure nécessite une décision explicite et un périmètre autorisé. Ne pas rejouer toutes les campagnes si les acquis ne sont pas impactés.
+6. Consolider les preuves et les réserves avec exit ; Morris seul décide de la réception finale du chantier conversationnel et de la suite N06. Axe E après N06 ; D06 différé.
+
+## 29. Point de reprise synthétique et gouvernance
+
+R24 SUPERSEDED ; N05 ACCEPTED WITH RESERVES ; CONVERSATIONAL WORKSTREAM OPEN — LIVE RECEPTION PARTIAL ; CONSULTATION LIMITS OPEN ; SPECIALIST LIVE BEHAVIOR NOT ESTABLISHED ; EXECUTION CONFIRMATION FAIL ; HISTORICAL SCHEMA ROOT CAUSE NOT ESTABLISHED ; N06 NOT AUTHORIZED ; AXE E DEFERRED AFTER N06 ; D06 DEFERRED ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Le résultat acquis est le retour d'une conversation cognitive utile, avec approfondissement, production et révision documentaire, puis contrat inspectable. Les prochains travaux ne repartent pas de zéro : ils finalisent le fonctionnement réel des consultations et l'accès à la décision humaine, à partir de preuves causales.
+
+Mandat documentaire de Morris du 08/12 : consolider l'ensemble des travaux sur Git et préparer une reprise dans un nouveau chat. Choix de consolidation ChatGPT : ajouter la partie IV dans ce document existant, sur la branche documentaire dédiée, depuis a8f2ab5a ; mise à jour mono-fichier, D1 de suivi non normatif, aucune modification du contrat validé, de SEF, Roadmap, décisions, code, main, handoff technique ou RECETTE. Pas de décision produit supplémentaire. Le SHA de ce commit et son contrôle distant sont restitués à Morris dans le message de publication.
