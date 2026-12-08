@@ -1,129 +1,186 @@
-# Review Pack — Continuité des ressources de restitution Nora
+# Revue ChatGPT — diagnostic conduite cognitive et conversationnelle de Nora
 
-Date : 07/12/2026, 19:20 CET.
-Cycle : 8 — Delivery. Typologie : RUN correctif. Profil : Standard.
-Macro-lot : Exclusivité conversationnelle Nora. Finalisation du même lot.
-Mandat Morris : vérifier que la restitution réutilise les protections de ressources existantes. Publier le code source complet du runtime DEV, pas seulement le diff.
+Date : 08/12/2026
+Cycle : 6 — Architecture technique — Standard — RUN / analyse
+Périmètre : `projects/sfia-studio-next/`
+SHA technique : `5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75`
+Aucune modification produit. Aucun appel Nora LIVE. Aucune écriture PostgreSQL.
 
-## Git Truth
+## 1. Git Truth Check
 
-Repository mcleland147/sfia-workspace.
-Branche fix/next-contract-reliability-experience.
-HEAD de départ 7ba76ff7b577b3bfd120612db52737fd52ae704d, parent 7ba3f0da32ce85b341c1e2d4ae51691990d11a6d, aligné sur origin.
-origin/main 48314eb3f66ce4df7d1b7736196da12d78991cce.
-Docs d5684df4c72b8ea75f23f1cf2cbe8226bf44f6b9.
-RECETTE d73083369d622f2b01e1cd879d8fe8a784e7c33f.
-Handoff précédent d73229944905dda4239262f5ed05ce2685134d3a, blob 2111509b45c707cdbf623ee6b21fcb8d80dd35f8.
-Worktree de construction propre au départ. DEV servi PID 38400, build yjQkz7K96qR7t7RuvA6g4. RECETTE PID 49313.
+| Référence | Observé |
+| --- | --- |
+| Dépôt | `mcleland147/sfia-workspace` |
+| Branche technique | `fix/next-contract-reliability-experience` = `origin` = `5e7a6e1e` |
+| Parent | `7ba76ff7b577b3bfd120612db52737fd52ae704d` |
+| Base conversationnelle | `db69c4e39a87b8b9f06b7c99bb48d4e849fcb5a6` |
+| `origin/main` | `48314eb3f66ce4df7d1b7736196da12d78991cce` |
+| RECETTE code | `d73083369d622f2b01e1cd879d8fe8a784e7c33f` |
+| Handoff précédent | `f20bdf4eff2def85f371fe1fbe79ece6b4040cc0` blob `5e0366081268d11379a9ff94477f25a577b973a7` |
+| Document d'analyse | `docs/next-n05-qualification-consolidated` `eb9d30e5602d184f9e7e4d2b6ad7fa42fc319fca` parent `d5684df4` blob `ed1609c7716bc7861e76d5139c4f1bc95a7059a5` |
+| Worktree construction | propre, aligné sur origin |
 
-## Sources
+## 2. Identité runtime
 
-Routing 3315bbae4757ad42255d16cba47d9e32be2a7842. Template f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1.
-Gouvernance Next déjà citée au cycle précédent, relue pour les ressources : décisions du 04, 05 et 06 décembre, suivi du chantier, as-built.
-Handoff d7322994 lu. Les arbitrages de voix ne sont pas rouverts.
+DEV servi : PID `45639`, cwd `sfia-wt-next-dev-5e7a6e1e/.../web`, HEAD `5e7a6e1e`, build `0p_v0OuygCeSLxZ9xXx7S`, port 3100, schéma 032, lane DEV, Nora LIVE, GitHub REAL, login test et session auto désactivés. RECETTE PID `49313`, build `9wEaE4oJwCrvn1ofMhYSS`, login 200, non modifié.
 
-## Cycle de vie observé
+Le runtime servi est l'arbre déjà publié. Aucun commit artificiel.
 
-runNoraCognitiveTurn ouvre ou reprend un travail cognitif.
-Le conducteur accumule inputTokens, outputTokens et segmentCalls, puis checkpoint et libère le bail avant de rendre la main à service.ts.
-Les plafonds restent ceux du code : réévaluation 1M, plafond administratif 2M, 120 segments, réserve 12 000 tokens. Ils ne sont pas recalibrés.
-bindCognitiveResourceGuard, dans provider-emission-frontier.ts, n'agit que dans le contexte ALS de l'appel. Sans workResources, il part de zéro. La condition used > 0 est alors fausse, donc la réserve ne s'applique pas à cette émission.
-cognitiveContinueFromFacts appelait generateNoraReply sans ces compteurs. La réserve ChatGPT est confirmée pour le chemin LIVE. Le transport fixture des tests de voix ne passe pas par ce garde.
+## 3. Sources consultées
 
-La reprise après autorisation de publication est un acte Pilote ultérieur. Elle n'est pas rattachée d'office à l'ancien travail. La poursuite documentaire après création de projet, elle, reprend le travail que runNoraCognitiveTurn vient de conduire.
+Référentiel lu en entier : `construction/chantiers-actifs/analyse-conduite-cognitive-et-conversation-nora.md`.
+Code lu au SHA `5e7a6e1e` : `investigation-continuation.ts`, `run-nora-cognitive-turn.ts`, `cognitive-policy.ts`, `nora-adapter.ts`, `cognitive-work-attachment.ts`, `service.ts` (fenêtre de contexte), schéma des tables `messages`, `conversation_turn_commands`, `cognitive_works`, `provider_usage_observations`.
+PostgreSQL DEV en lecture seule. Aucune relecture du tour.
 
-## Correction
+## 4. Référentiel documentaire
 
-Le tour principal charge le travail par getCognitiveWork et transmet ses compteurs, l'identifiant, l'index de segment et l'identité d'usage.
-generateNoraReply lie le garde existant avec ces valeurs. recordNoraProviderUsageWithHttpCorrelation rattache la ligne d'usage au même travail. Aucun second registre.
-Une qualification UNAVAILABLE n'est pas adoptée comme corps de Nora. Le texte antérieur reste, restitutionPending reste le bandeau.
+Commit `eb9d30e5`, message `docs(next): document Nora cognitive conduct analysis and diagnostic`, parent `d5684df4`, blob du document `ed1609c7`. Constats C01–C09 repris comme questions, pas comme neuf chantiers.
 
-## Diff de ce cycle
+## 5. Chronologie du tour de 19h25
 
-```
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
-@@
- export async function cognitiveContinueFromFacts(input: {
-   userText: string;
-   factsBlock: string;
-   contextSnippets: string[];
-+  cognitiveWorkId?: string | null;
-+  segmentIndex?: number | null;
-+  workResources?: Parameters<typeof generateNoraReply>[0]["workResources"];
-+  usageIdentity?: Parameters<typeof generateNoraReply>[0]["usageIdentity"];
- }) {
-   return generateNoraReply({
-     ...
-+    cognitiveWorkId: input.cognitiveWorkId ?? null,
-+    segmentIndex: input.segmentIndex ?? null,
-+    workResources: input.workResources ?? null,
-+    usageIdentity: input.usageIdentity,
-   });
- }
-```
+Projet `SFIA — Synchronisation Notion` (`proj_597aaef0`). Conversation `conv_47b572f4`.
 
-service.ts charge le travail et ne retient la restitution que si le statut est COMPLETE, le texte non vide, et la qualification n'est pas UNAVAILABLE.
-intent-conduction.ts fait le même rattachement après runNoraCognitiveTurn.
-Création : web/tests/unit/nora-restitution-resource-continuity.integration.test.ts.
-Documentation : delivery-history, suivi, as-built cursor. 7 fichiers, +241 / -3.
+| Heure Paris | Fait |
+| --- | --- |
+| 19:24:21 | Message Pilote `msg_209ea8f3`, ordinal 25, COMPLETE. Demande de rappel de la solution Notion. |
+| 19:24–19:25 | Sonde de rattachement `gen_fa3b453d` : 1 368 tokens d'entrée, 478 de sortie, 1 requête fournisseur, 7,6 s, statut succeeded, modèle appliqué UNVERIFIED. |
+| 19:24–19:25 | Génération principale `gen_2b73044f` : 101 767 / 6 965 tokens, 3 239 de raisonnement, 4 requêtes fournisseur, 55,6 s, statut uncertain. |
+| 19:25:25 | Travail `cgw_96d45d62` révision 3, SUSPENDED, cause `TECHNICAL_SEGMENT_BOUNDARY`. Production `NONE` / `IDLE`. |
+| 19:25:25 | Tour `tcmd_52634a15` statut UNKNOWN, catégorie INTERRUPTED. Message assistant `msg_59e26077` statut INTERRUPTED, 719 caractères. |
 
-## Preuves
+Profil résolu : `OPERATIONAL_PROVISIONAL` / `analyse`. Modèle demandé `gpt-6-luna`, effort `medium`. Modèle et effort appliqués : `null` sur le résultat de tour, `UNVERIFIED` sur les observations d'usage. `maxTurns` dérivé du budget historique : 8. Quatre requêtes fournisseur, donc le plafond de tours n'est pas atteint.
 
-Transport substitué, frontière réelle generateNoraReply :
-- travail déjà à 1 990 000 tokens : zéro réponse HTTP, statut non COMPLETE, le texte du modèle n'est pas adopté ;
-- travail à 1 000 + 200 tokens : une seule réponse HTTP, le corps de la requête contient le marqueur de faits, statut COMPLETE.
-Les cinq tests d'exclusivité PostgreSQL restent verts.
-Typecheck CI : 0 erreur.
+Sources journalisées : document D4 `Synchronisation GitHub–Notion` CONSULTED ; dépôt Git `mcleland147/sfia-notion-sync` DISCOVERED. 36 097 caractères documentaires retournés, sous le plafond opérationnel de 64 000. Outils : 1 lecture Git, 1 lecture interne, aucune recherche web. Conclusions et questions du travail : 0.
 
-## Quatre tests documentaires
+## 6. Cause réelle
 
-Même filtre sur 085283aa et sur le travail courant :
-S06 CREATE then REVISE, B conversational REVISE, R06 oracle, B-iso-neg REVISE.
-Les quatre échouent des deux côtés. Sur 085283aa, B s'arrête déjà à documentSave.status NOT_EXECUTED au lieu de AVAILABLE.
-Qualification : échec préexistant. Le sceau de titre n'a pas été desserré. Pas de régression introduite par ce cycle. Le traitement d'une refonte documentaire reste hors mandat.
+Cause démontrée : `PROVIDER_SCHEMA_OR_OUTPUT`.
 
-## Cartographie non modifiée
+`streaming.notes` = `PROVIDER_SCHEMA_OR_OUTPUT|TECHNICAL_SEGMENT_BOUNDARY`.
+`isTechnicalSegmentBoundaryCategory` classe une sortie structurée invalide comme frontière technique, au même titre que `max_turns`. L'adaptateur renvoie alors un contenu vide et une qualification indisponible. Le conducteur, suspendu, remplace ce vide par `composeInvestigationPartialRestitution`. La phrase affichée « Une limite technique de génération a interrompu l'investigation » est la traduction de `TECHNICAL_SEGMENT_BOUNDARY` dans `humanizeSuspendReason`. Ce n'est pas l'exception fournisseur.
 
-- cognitive-conductor.ts : accumulation, réserve, clôture.
-- cognitive-work.ts : lecture getCognitiveWork, checkpoint exigeant RUNNING.
-- provider-emission-frontier.ts : bindCognitiveResourceGuard, admitCognitiveResourceEmission, réserve 12 000.
-- nora-adapter.ts : lie le garde depuis workResources, sinon zéro.
-- usage-accounting.ts : ligne d'usage corrélée au cognitiveWorkId.
-- run-nora-cognitive-turn.ts : transmet les ressources pendant les segments, puis le conducteur libère le travail.
+Ce n'est pas `MaxTurnsExceeded`. Ce n'est pas le budget de tokens (103 135 d'entrée cumulés, loin du million). Ce n'est pas le plafond documentaire ni Git. La durée totale est d'environ 64 secondes, sous les 10 minutes du profil analyse.
 
-## Candidat servi
+NON OBSERVÉ : le chemin Zod ou le champ exact rejeté par le fournisseur. Aucune prose intermédiaire de Nora n'est conservée : `production_json` est `IDLE` et l'adaptateur force le contenu à une chaîne vide avant la substitution Studio.
 
-Tip 5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75.
-Parent 7ba76ff7b577b3bfd120612db52737fd52ae704d.
-URL commit https://github.com/mcleland147/sfia-workspace/commit/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75
-Arbre Next https://github.com/mcleland147/sfia-workspace/tree/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75/projects/sfia-studio-next
-Arbre web https://github.com/mcleland147/sfia-workspace/tree/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75/projects/sfia-studio-next/web
-Arbre web/src https://github.com/mcleland147/sfia-workspace/tree/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75/projects/sfia-studio-next/web/src
-Arbre dépôt 0e72c43ad65733125315cd5bf2fa42e55d8be803.
-Arbre web 05919dc248462c718d47dabe80d4a2f1b1a690db.
-Arbre web/src d889a420f8b22e4e1ac33cb946bd95ab8818674d.
-origin/fix/next-contract-reliability-experience = 5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75.
-Build 0p_v0OuygCeSLxZ9xXx7S.
-PID 45639. cwd /Users/morris/Projects/sfia-wt-next-dev-5e7a6e1e/projects/sfia-studio-next/web. Port 3100.
-Login 200. Portefeuille 401. testLoginAvailable false. autoSessionAvailable false.
-Modes cursor=LIVE github=REAL lane=DEV. Schéma 032. Version 0.0.0-dev.
-Le commentaire HTML du login porte le même BUILD_ID.
+## 7. Appels SDK et outils
 
-## RECETTE et rollback
+Un segment propriétaire (`segmentsRun: 1`, `continueWork = false`).
+Deux générations : la sonde de rattachement, puis la boucle native.
+Quatre requêtes fournisseur sur la génération principale, plus une sur la sonde.
+Les lignes d'usage suivantes sont des corrélations HTTP sans tokens : elles ne s'additionnent pas aux 4 + 1.
+Outils observés sur le tour : 5 appels journalisés côté résultat, dont 1 Git et 1 lecture interne dans les limites d'usage.
 
-RECETTE PID 49313, login 200, SHA d7308336, build 9wEaE4oJwCrvn1ofMhYSS.
-Rollback : arrêter 45639 et servir sfia-wt-next-dev-7ba76ff7, SHA 7ba76ff7, build yjQkz7K96qR7t7RuvA6g4.
+## 8. Configuration effective
 
-## Limites
+`ml5-cog-policy-v5-provisional-v0.2-20261126`. Lane DEV. Profil analyse opérationnel provisoire. Raisons : `BUDGET_DEFAULT_ANALYSE_NO_LENGTH_ROUTING`, `RESOURCE_ADMITTED_OPERATIONAL`, `RESOURCE_CONTINUITY_DEFAULT`. L'exception expérimentale de 32 tours n'est pas active.
 
-La preuve de garde est un transport substitué, pas une formulation LIVE.
-La ligne d'usage de la restitution est rattachée par le mécanisme existant lorsque l'identifiant du travail est transmis. Le JSON de ressources du travail est déjà figé par le checkpoint terminal du conducteur, avant cet appel. Il n'est pas réécrit.
-Les quatre échecs documentaires restent ouverts, hors de ce correctif.
+## 9. Consommations observées
 
-## Statuts
+| Génération | Entrée | Sortie | Raisonnement | Requêtes | Durée | Statut |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Sonde `gen_fa3b453d` | 1 368 | 478 | 453 | 1 | 7,6 s | succeeded |
+| Principale `gen_2b73044f` | 101 767 | 6 965 | 3 239 | 4 | 55,6 s | uncertain |
+| Travail `resourcesJson` | 103 135 | 7 443 | 3 239 | 4 | 55,6 s | — |
 
-R24 SUPERSEDED BY MORRIS DECISION. N05 ACCEPTED BY MORRIS WITH RESERVES. N06 NOT AUTHORIZED. AXE E DEFERRED AFTER N06. D06 DEFERRED. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+Le total du travail égale la somme des deux générations mesurées (1 368 + 101 767 = 103 135 ; 478 + 6 965 = 7 443). Coût estimé : null. Cache : 70 049 tokens sur le travail.
 
-## Retest Morris
+## 10. Chaîne cognitive
 
-http://127.0.0.1:3100. Quelques échanges naturels. La voix reste celle de Nora. Une interruption reste un bandeau.
+Message Pilote → six extraits de 160 caractères → sonde de rattachement → travail cognitif → Agents SDK (outils Git et document) → sortie structurée invalide → adaptateur contenu vide + `TECHNICAL_SEGMENT_BOUNDARY` → conducteur suspendu, un seul segment → `composeInvestigationPartialRestitution` → message INTERRUPTED persisté → bulle Nora. Aucun second appel de restitution : le tour n'atteint pas la matérialisation d'effets.
+
+## 11. Producteurs du texte enregistré comme Nora
+
+Sur ce tour, le corps est entièrement Studio. Les chaînes « J'ai consulté des références… », « Une limite technique de génération… » et « Je n'invente pas de synthèse… » sont dans `composeInvestigationPartialRestitution` (`investigation-continuation.ts` vers 232–275). Appelants : `run-nora-cognitive-turn.ts` ligne 2192, `cognitive-conductor.ts` lignes 380 et 664, et `restitutionAfterEmptyInterrupt` ligne 192.
+
+`composeTechnicalBoundaryReply` (`nora-adapter.ts` 379–394) ne rédige plus : contenu vide. La phrase que `isTechnicalBoundaryNotice` cherche (« Limite technique de génération atteinte ») n'est plus produite par cet adaptateur. Le détecteur est donc décalé par rapport au texte réellement affiché.
+
+Autres rédacteurs encore présents, non déclenchés sur ce tour : `attachmentLimitQualification`, `buildResourceContinuitySuspendMessage`, `buildConserveOnlyQualification`. Les fixtures déterministes restent hors du chemin LIVE.
+
+## 12. Limites effectives
+
+| Limite | Valeur résolue ce tour | Frontière | A-t-elle arrêté le tour ? |
+| --- | --- | --- | --- |
+| Tours SDK / appels fournisseur historiques | 8 (analyse opérationnelle) | `maxTurnsForPolicy` | Non — 4 requêtes |
+| Appels documentaires | 10 | budget analyse | Non — 1 lecture interne |
+| Appels Git | 12 | budget analyse | Non — 1 découverte |
+| Caractères D4 | 64 000 | budget analyse | Non — 36 097 |
+| Durée | 10 min | budget analyse | Non — ~64 s |
+| Segments propriétaires | `continueWork = false` | un segment | Oui comme absence de reprise, pas comme cause initiale |
+| Enveloppe | 1 M / 2 M, réserve 12 000 | non touchée | Non |
+| Sortie structurée | schéma obligatoire | adaptateur | Oui |
+
+## 13. Calibration proposée, non décidée
+
+L'hypothèse 16–24 tours pour l'analyse n'aurait pas évité cet échec : le fournisseur a rejeté la sortie avant le plafond de 8. Augmenter `maxTurns` ne répare pas une enveloppe structurée invalide.
+
+Recommandation : traiter la sortie invalide comme un incident distinct d'une limite de tours. Conserver le plafond de tours comme protection, pas comme objectif. Ne pas relever 1 M / 2 M ni la réserve de 12 000 pour ce cas. Si Morris veut plus de marge pour les lectures utiles, le faire après que la sortie structurée d'une question de rappel réussisse dans le plafond actuel. Les fourchettes 8–12 / 16–24 / 24–32 restent des hypothèses, pas un réglage.
+
+## 14. Contexte
+
+La fenêtre récente est bien de six messages COMPLETE, 160 caractères. Le message précédent dans le fil (ordinal 24) est la proposition de contrat d'audit, pas une synthèse de la solution. Les échanges de fond sont aux ordinaux 7, 9, 17 et 23, donc hors des six derniers ou tronqués. Nora avait les outils d'historique et a plutôt ouvert un document et découvert le dépôt. Le contexte court explique la nécessité de relire ; il n'est pas la cause de l'interruption, qui survient après ces lectures.
+
+Recommandation : transmettre les messages récents complets dans une enveloppe bornée, et laisser les outils pour l'historique plus ancien. Ne pas construire un moteur de mémoire.
+
+## 15. Matrice C01–C09
+
+| Id | Statut | Constat |
+| --- | --- | --- |
+| C01 | CONFIRMED | Le corps persisté est la restitution partielle Studio. |
+| C02 | CONFIRMED | Cause : `PROVIDER_SCHEMA_OR_OUTPUT`, pas MaxTurns. Champ Zod NON OBSERVÉ. |
+| C03 | CONFIRMED | `continueWork = false` et plafonds courts coexistent. Ce tour n'a pas buté sur le plafond. |
+| C04 | PARTIALLY CONFIRMED | L'enveloppe structurée est obligatoire et a été rejetée. Le champ fautif n'est pas stocké. |
+| C05 | CONFIRMED | 6 × 160. Les échanges de fond ne sont pas dans cette fenêtre. |
+| C06 | NOT OBSERVED sur ce tour | Pas de second appel : interruption avant les effets. Le mécanisme existe dans le code. |
+| C07 | CONFIRMED dans le code | Si `getCognitiveWork` échoue, les compteurs repartent à zéro. Non déclenché ici. |
+| C08 | PARTIALLY CONFIRMED | Sur ce tour, `resourcesJson` égale la somme des deux générations. Les lignes de corrélation n'ont pas de tokens. L'écart après restitution n'est pas observable ici. |
+| C09 | CONFIRMED | Les tests au transport substitué ne montrent pas cet échec de schéma LIVE. |
+
+## 16. Responsabilités
+
+Nora devait comprendre, lire et répondre. Elle a lu, puis sa sortie finale n'a pas été admise. Studio devait protéger l'interruption. Il l'a fait, puis a rédigé la bulle à la place de Nora. Le Pilote a reçu une synthèse technique, pas un rappel.
+
+## 17. KEEP / ADAPT / REMOVE
+
+KEEP : SDK, outils, persistance, journal, autorité du Pilote, garde de ressources, contenu vide de `composeTechnicalBoundaryReply`.
+ADAPT : la qualification structurée des questions ordinaires ; la fenêtre de contexte ; le classement qui mélange schéma invalide et limite de tours.
+REMOVE (recommandé, non fait) : le remplacement du corps par `composeInvestigationPartialRestitution` sur le chemin suspendu. Conserver les sources dans le journal, pas dans la voix de Nora.
+UNKNOWN : le champ de schéma rejeté.
+
+## 18. Macro-lot proposé
+
+Un seul lot : une question de rappel reçoit la voix de Nora, ou une interruption système distincte si la sortie est invalide. Studio ne rédige plus la bulle. Les lectures restent dans le journal. La fenêtre récente porte les messages complets dans une enveloppe bornée. Les plafonds de tours ne sont pas relevés tant que cet échec de schéma n'est pas compris. Pas neuf cycles.
+
+## 19. Arbitrages Morris
+
+1. Retirer la rédaction Studio sur suspension, oui ou non.
+2. Alléger l'enveloppe structurée pour une question sans effet, oui ou non.
+3. Relever les tours SDK, seulement après preuve que le schéma passe.
+4. Taille de la fenêtre de messages récents complets.
+
+## 20. Critères d'acceptation futurs
+
+La même demande, sur ce projet, produit un rappel au nom de Nora, ou une bannière système qui nomme `PROVIDER_SCHEMA_OR_OUTPUT` sans phrase à la première personne. Le journal conserve le document CONSULTED et le dépôt DISCOVERED. Aucun second effet. Le travail n'est pas rouvert par le diagnostic.
+
+## 21. Limites des preuves
+
+Pas de rejeu. Chemin Zod absent des traces. Prose intermédiaire absente. Modèle appliqué non vérifié. Coût null. Les quatre échecs documentaires de révision restent préexistants et hors de ce tour.
+
+## 22. Source DEV complète
+
+https://github.com/mcleland147/sfia-workspace/commit/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75
+Arbre Next : `0e72c43ad65733125315cd5bf2fa42e55d8be803`
+https://github.com/mcleland147/sfia-workspace/tree/5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75/projects/sfia-studio-next
+
+## 23. RECETTE
+
+PID 49313, SHA `d7308336`, build `9wEaE4oJwCrvn1ofMhYSS`, port 3200, login 200. Aucune action.
+
+## 24. Verdict
+
+DIAGNOSTIC PARTIAL — EVIDENCE GAPS EXPLICIT.
+READY FOR MORRIS DESIGN REVIEW.
+DEV COMPLETE SOURCE REMOTE VERIFIED.
+Aucune correction réalisée. Aucune réception.
+
+N05 ACCEPTED WITH RESERVES. CONVERSATIONAL WORKSTREAM OPEN. N06 NOT AUTHORIZED. AXE E DEFERRED AFTER N06. D06 DEFERRED. R24 SUPERSEDED. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
