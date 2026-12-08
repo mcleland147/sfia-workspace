@@ -1,6 +1,6 @@
 /**
  * Product path: postUserMessageAndNora → runNoraCognitiveTurn → generateNoraReply.
- * The substituted model calls the read-only specialist. Terra medium is admitted
+ * The substituted model launches an independent read mission. Terra medium is admitted
  * and appears in the child request. PostgreSQL keeps the work. No billable call.
  */
 import { createHash } from "node:crypto";
@@ -67,13 +67,16 @@ describe("integrated read-only delegation", () => {
     delete process.env.SFIA_G_LIVE_API;
     delete process.env.SFIA_G_WEB_PUBLIC;
     const models: string[] = [];
+    let missionId = "";
+    let parentCalls = 0;
     try {
       const transport = (async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
         if (url.includes("/input_tokens")) {
           return json({ object: "response.input_tokens", input_tokens: 40 });
         }
-        const body = JSON.parse(String(init?.body ?? "{}")) as { model?: string };
+        const raw = String(init?.body ?? "{}");
+        const body = JSON.parse(raw) as { model?: string };
         const model = String(body.model ?? "");
         models.push(model);
         if (model === "gpt-6.1-terra") {
@@ -93,17 +96,18 @@ describe("integrated read-only delegation", () => {
             usage: { input_tokens: 30, output_tokens: 12, total_tokens: 42 },
           });
         }
-        if (models.filter((item) => item === "gpt-6-luna").length === 1) {
+        parentCalls += 1;
+        if (parentCalls === 1) {
           return json({
-            id: "resp_parent_call",
+            id: "resp_parent_launch",
             object: "response",
             status: "completed",
             model,
             output: [
               {
                 type: "function_call",
-                call_id: "call_specialist",
-                name: "consulter_specialiste_lecture",
+                call_id: "call_launch",
+                name: "lancer_mission_lecture",
                 arguments: JSON.stringify({
                   objective: "Lire la note autorisée",
                   expectedResult: "Un constat sourcé",
@@ -115,6 +119,25 @@ describe("integrated read-only delegation", () => {
               },
             ],
             usage: { input_tokens: 40, output_tokens: 16, total_tokens: 56 },
+          });
+        }
+        if (parentCalls === 2) {
+          const fromOutput = raw.match(/"missionId":"([^"]+)"/)?.[1];
+          if (fromOutput) missionId = fromOutput;
+          return json({
+            id: "resp_parent_recover",
+            object: "response",
+            status: "completed",
+            model,
+            output: [
+              {
+                type: "function_call",
+                call_id: "call_recover",
+                name: "recuperer_mission_lecture",
+                arguments: JSON.stringify({ missionId: missionId || "mission_pending" }),
+              },
+            ],
+            usage: { input_tokens: 36, output_tokens: 12, total_tokens: 48 },
           });
         }
         return json({
@@ -166,8 +189,8 @@ describe("integrated read-only delegation", () => {
         inputTokens?: number | null;
         outputTokens?: number | null;
       };
-      // Parent call 40, child 30, parent synthesis 50. One aggregate, not twice.
-      expect(resources.inputTokens).toBe(120);
+      // Launch 40, child 30, recover 36, synthesis 50 — one aggregate, not twice.
+      expect(resources.inputTokens).toBe(126);
       expect(resources.outputTokens).toBe(48);
     } finally {
       Object.assign(process.env, prev);

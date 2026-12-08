@@ -962,32 +962,55 @@ export async function readProjectDocumentRevision(
   };
   const published = publishWithinSharedChars(scope.budget, returned);
   const charsCharged = Number(published.charsCharged ?? 0);
+  const publishedExcerpt =
+    typeof published.contentExcerpt === "string" ? published.contentExcerpt : "";
+  const publishedDenied = published.status === "DENIED";
+  const publishedCoverage: ToolCoverage = publishedDenied
+    ? "DENIED"
+    : (published.coverage as ToolCoverage | undefined) ?? returnedCoverage;
 
   emitObs({
     event_name: "d4.tool.read_project_document_revision",
     component: "d4.read_tools",
     operation_id: scope.operationId,
     generation_id: scope.generationId,
-    outcome: "SUCCESS",
+    outcome: publishedDenied ? "DENIED" : "SUCCESS",
     resource_ref: `document:${owned.id}`,
     source_version: `v${rev.revisionNumber}`,
     meta: {
-      chars_returned: excerpt.length,
+      chars_returned: publishedExcerpt.length,
       chars_charged: charsCharged,
-      coverage: returnedCoverage,
+      coverage: publishedCoverage,
       revision_status: rev.status,
     },
   });
 
-  recordToolSource(scope.sourceJournal, {
-    kind: "D4",
-    ref: result.resource_ref,
-    title: owned.title,
-    versionOrSha: `v${rev.revisionNumber}`,
-    coverage: returnedCoverage,
-    ranges: excerpt.length > 0 ? [`c:${offset}-${offset + excerpt.length - 1}`] : undefined,
-    notes: excerpt.length > 0 ? boundedDocumentReadNote(excerpt) : "EXTRAIT_NON_RESTITUE",
-  });
+  if (publishedDenied) {
+    recordToolSource(scope.sourceJournal, {
+      kind: "D4",
+      ref: result.resource_ref,
+      title: owned.title,
+      versionOrSha: `v${rev.revisionNumber}`,
+      coverage: "DENIED",
+      notes: String(published.reason ?? "D4_TOOL_BUDGET_EXHAUSTED"),
+    });
+  } else {
+    recordToolSource(scope.sourceJournal, {
+      kind: "D4",
+      ref: result.resource_ref,
+      title: owned.title,
+      versionOrSha: `v${rev.revisionNumber}`,
+      coverage: publishedCoverage,
+      ranges:
+        publishedExcerpt.length > 0
+          ? [`c:${offset}-${offset + publishedExcerpt.length - 1}`]
+          : undefined,
+      notes:
+        publishedExcerpt.length > 0
+          ? boundedDocumentReadNote(publishedExcerpt)
+          : "EXTRAIT_NON_RESTITUE",
+    });
+  }
 
   return published;
 }

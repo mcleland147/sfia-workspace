@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 08/12/2026 — qualification intégrée E3
+
+Base `e46e3bfb194e982d3d6f9b4c28adef7d2cabc9c7`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integration-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Réception E3 Morris en attente. E4 non autorisé.
+
+La provenance D4 suit le JSON effectivement publié après `publishWithinSharedChars`. Les preuves P1–P4 rejouent le parcours nominal intégré, le conducteur sur perte de bail, le budget concurrent D4 et le refus de production avant consolidation de mission.
+
 ## ÉTAT COURANT — 08/12/2026 — finalisation de l'intégration parallèle
 
 Base `dff7d2675b5cac13bbf3c5e51207d3ed4931cd97`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integration-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E4 non autorisé.
