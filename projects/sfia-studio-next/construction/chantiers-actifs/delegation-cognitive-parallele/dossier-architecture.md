@@ -1,13 +1,21 @@
 # SFIA Studio Next — Dossier d'architecture : délégation cognitive parallèle de Nora
 
-**Version :** v0.4 — 08/12/2026, Europe/Paris (consolidation factuelle de construction, cible et critères inchangés)  
-**Statut :** VALIDATED SPEC — CIBLE VALIDÉE PAR MORRIS ; IMPLEMENTED au périmètre nominal, E1–E3 reçus avec réserves, E4-A favorable avec réserves ; E4-B recette naturelle autorisée, NOT RUN. NOT ADOPTED.  
+**Version :** v0.5 — 09/12/2026, Europe/Paris (consolidation factuelle de construction, cible et critères inchangés)  
+**Statut :** VALIDATED SPEC — IMPLEMENTED au périmètre nominal, E1–E4-A reçus avec réserves ; E4-B ACCEPTED WITH RESERVES (contenu Morris 09/12) ; réception définitive E4 après relecture documentaire. LIVE parallèle non attesté. NOT ADOPTED.
 **Nature :** dossier de construction (contrat fonctionnel et technique de cible, revue d'architecture et impacts). Autorité : [décision du 08/12](../../../governance/decisions/2026-12-08-delegation-cognitive-parallele.md).  
 **Rattachement :** R5 IN PROGRESS / ML5 OPEN / N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN ; R6 NOT STARTED ; NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED.  
 **Documents compagnons :** [suivi du macro-lot](suivi-macro-lot.md) (état, preuves, réserves) et [cahier de recette E4-B](cahier-recette-e4b.md).  
 **Autorités :** Morris arbitre et autorise ; ChatGPT prépare et revoit ; Cursor réalise et intègre ; le Pilote décide des effets métier ; Nora est l'unique interlocutrice cognitive du Pilote.
 
-## État as-built de reprise — 08/12/2026
+## État as-built et sortie de recette — 09/12/2026
+
+N05 ACCEPTED WITH RESERVES — SORTIE DE PHASE VALIDÉE PAR MORRIS ; E4-B ACCEPTED WITH RESERVES (arbitrage de contenu du 09/12) ; réception définitive E4 après relecture de cette consolidation ; N06 NOT AUTHORIZED / NOT RUN ; N07–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Le présent complément est factuel : aucun changement de cible, architecture, budget, frontière d'autorité, invariant ou critère AC. [Arbitrage Morris](../../../governance/decisions/2026-12-09-reception-delegation-parallele-sortie-n05.md) ; [handoff E4-B 0b222acc](https://github.com/mcleland147/sfia-workspace/blob/0b222accc9d4b6001143b16fdba83f8a91abcc0e/sfia-review-handoff/latest-chatgpt-review.md) ; candidat 8d0b6357, gel fonctionnel e6c42ab7, branche non mergée. E4-A démontre le chevauchement déterministe au périmètre exercé, pas LIVE. S1 réponse favorable avec segment spécialiste (utilité/chevauchement non attestés), S2 investigation multi-sources REAL favorable sans mission observée, S4 production/continuité et refus humain corroborés, mécanisme de lecture intégrale partiellement attesté. Registre des missions volatile par conception : absence de persistance non probante. AC02/03 LIVE non observés/non attestables ; AC10 NOT RUN non bloquant, AC12 LIVE non exercé. Les limites adverses restent. Voir [cahier v0.2](cahier-recette-e4b.md) et [matrice du suivi v0.13](suivi-macro-lot.md). 
+
+L'activité LIVE et FinOps relèvent d'un chantier transverse différé après qualification, pas d'une modification de cette cible. Aucune optimisation, nouvelle réalisation, intégration ou promotion autorisée. Prochaine capacité N06, après réception définitive E4, stratégie d'intégration/livraison et gates applicables. Les sections historiques qui suivent ne sont pas des états courants.
+
+## Checkpoint historique as-built — 08/12/2026
 
 Le présent complément décrit la réalisation rapportée et vérifiée statiquement ; il ne modifie aucun choix de cible, invariant, budget, frontière d'autorité ni critère AC. Les §1–9 ci-dessous préservent la conception initiale, ses risques et ses constats **à leurs refs historiques**, notamment le constat NOT STARTED et l'état synchrone de 7d4e83af. Pour l'état courant et les limites, ce complément et le suivi v0.12 priment. Les as-built techniques de la branche candidate sont à lire à leur SHA ; ne pas assimiler cette branche documentaire à une baseline intégrée.
 

@@ -1,13 +1,23 @@
 # SFIA Studio Next — Suivi du macro-lot de délégation cognitive parallèle
 
-**Version :** v0.12 — 08/12/2026, Europe/Paris  
-**Statut :** CIBLE VALIDÉE / CRITICAL — E1/E2 ACCEPTED WITH RESERVES BY MORRIS ; E3 IMPLEMENTED — CONSTRUCTION NOMINALE ACCEPTED WITH RESERVES BY MORRIS ; E4-A FAVORABLE WITH RESERVES — reçu au périmètre technique exercé ; E4-B GO MORRIS — campagne naturelle NOT RUN, contrôle d'entrée LIVE/REAL requis. N06 reste la cible prioritaire, NOT AUTHORIZED / NOT RUN. NOT ADOPTED.  
+**Version :** v0.13 — 09/12/2026, Europe/Paris  
+**Statut :** CIBLE VALIDÉE / CRITICAL — E1–E4-A reçus avec réserves ; E4-B ACCEPTED WITH RESERVES BY MORRIS (contenu) ; sortie N05 validée ; réception définitive E4 après relecture documentaire ; N06 NOT AUTHORIZED / NOT RUN ; NOT ADOPTED.
 **Rattachement :** R5 / ML5, entre remédiation N05 et éventuelle poursuite vers N06, sous arbitrage Morris.  
 **Référence fonctionnelle et technique unique pour ce lot :** [dossier d'architecture](dossier-architecture.md).  
 **Mode :** suivi de construction évolutif, non normatif, pas un prompt Cursor ni une Roadmap concurrente.  
 **Intégrateur :** Cursor sous contrat SFIA v2.6 ; Morris décide ; ChatGPT revoit indépendamment le code, la documentation et les preuves.
 
-## État de reprise — 08/12/2026 — fin de construction et passage E4-B
+## État de sortie — 09/12/2026
+
+N05 ACCEPTED WITH RESERVES — SORTIE DE PHASE VALIDÉE PAR MORRIS ; E4-B ACCEPTED WITH RESERVES (arbitrage de contenu du 09/12) ; réception définitive E4 après relecture de cette consolidation ; N06 NOT AUTHORIZED / NOT RUN ; N07–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Morris accepte la réception globale avec réserves, demande la consolidation directe de Git puis la réception définitive E4 et la stratégie d'intégration/livraison RECETTE. [Décision](../../../governance/decisions/2026-12-09-reception-delegation-parallele-sortie-n05.md) ; [handoff 0b222acc](https://github.com/mcleland147/sfia-workspace/blob/0b222accc9d4b6001143b16fdba83f8a91abcc0e/sfia-review-handoff/latest-chatgpt-review.md). Candidat 8d0b6357, gel e6c42ab7, main 48314eb3, branche documentaire non mergée. [Cahier E4-B v0.2](cahier-recette-e4b.md) : résultats détaillés, contrôle d'entrée, identités distinctes, mesures, limites et refus D6 corroboré. Les anciens checkpoints sont historiques. 
+
+E4-A : overlap déterministe démontré au périmètre exercé. S1 favorable, spécialiste Terra observé (utilité non attestée) ; S2 séquentiel, 26 fichiers Git et 1 doc, 149 s, qualité favorable ; S4 V1 préservée/V2 DRAFT et Non sans dispatch, comparaison V1/V2 favorable ; mécanisme de lecture partiellement attesté. AC10 non bloquant sur décision Morris, aucun gain causal affirmé. S2/S4 ne démontrent pas le chevauchement naturel LIVE. Registre volatile, sink obs indisponible ; absence de mission persistée non probante. AC05 et AC11 corrigés selon les exigences d'architecture. Incohérence d'heure du handoff signalée dans le cahier.
+
+Réserves §6.4 et historiques maintenues : variantes adverses, budget mixte, attachment/replay.id, isolation cookies/divergence RECETTE, modèle appliqué UNVERIFIED, preuve LIVE parallèle et pagination longue, activité contractuelle, proportionnalité S1, démarrage DEV authentifié local à pérenniser. Condition de sortie : observation pertinente ou correction ciblée si impact concret, pas de nouveau hardening préventif. Activité LIVE/FinOps : réserve transverse à cadrer après qualification intégrée, sans GO de construction. N05 sortie de phase validée avec réserves ; N06 demeure sous gate distinct (version/empreinte, droits, cible/branche/workspace, confinement, intégration/livraison RECETTE, GO REAL spécifique).
+
+## Checkpoint historique — 08/12/2026 — fin de construction et passage E4-B
 
 Morris valide la réception technique avec réserves après revue du candidat final et demande la consolidation documentaire Git ainsi que le démarrage de la recette naturelle dans un nouveau chat. Le macro-lot n'est pas clos fonctionnellement. **N06 est la cible prioritaire** (mention orale L06 : identifiant canonique N06 dans la Roadmap). Le détour C sert N06 ; aucun nouveau développement ni optimisation préventive. [Cahier de recette E4-B](cahier-recette-e4b.md) — S1–S4 NOT RUN. Les checkpoints anciens et conditions de sortie initiales sont conservés comme historique ; les arbitrages §5.5 et §6.4 priment pour l'allocation des preuves. Les critères AC01–AC12 restent inchangés.
 
@@ -688,18 +698,18 @@ Cette matrice a été initialisée avant construction ; les contributions E1 ci-
 
 | ID | Résultat à vérifier | Ensemble(s) | État courant | Preuve/condition de sortie |
 |---|---|---|---|---|
-| AC01 | Mono-agent simple | E2/E3/E4 | NOT RUN | S1 direct ; aucun spécialiste inutile ; preuve naturelle à réaliser |
-| AC02 | Délégation indépendante et raisonnement parent | E2/E4 | DETERMINISTIC PROVEN — overlap parent/enfant au parcours produit | S2 LIVE : choix naturel et récupération avant synthèse |
-| AC03 | Admission simultanée et protections | E1/E4 | PARTIAL — E1 et overlap produit, A strict | S2 chevauchement observable ; protections et limites E1 maintenues |
-| AC04 | Consultation et synthèse des deux analyses | E2/E3/E4 | PARTIAL — sorties D4/Git capturées | S2 consultation réelle, versions/couverture, synthèse fidèle |
-| AC05 | Annulation/échec/abandon et fin contrôlée | E1/E2/E3 | PARTIAL — annulations fines SDK et A strict | Variantes adverses partielles ; aucune panne forcée LIVE |
-| AC06 | Usages uniques et reprise sûre | E1/E3 | PARTIAL — nominal 168/64 et oracles E1 | Reprise et variantes adverses partielles ; S2/S4 usage honnête |
-| AC07 | Restriction scope/droits | E2/E3 | PARTIAL — scope D4/Git et C projet | S2 droits/version et aucune mutation enfant ; limites négatives |
-| AC08 | Travail unique et productions gouvernées | E3/E4 | DETERMINISTIC PROVEN — C refus nominal, P4 SDK séparé ; global PARTIAL | S4 continuité/production légitime, Non, aucun dispatch ; variantes batch partielles |
-| AC09 | Non-régression parcours partagés | E1/E3/E4 | FAVORABLE WITH RESERVES — 41 PASS à 3143f7d3 ; 30 PASS complément ; A/C strict et CI/build final | Attachment/replay historiques ; S1/S4 et autres chemins selon impact |
-| AC10 | Efficience démontrée | E4 | NOT RUN | S3 comparatif valable à qualité comparable |
-| AC11 | Livraison exacte, revue et isolation | E1/E2/E3/E4 | PARTIAL — Git/diff/handoff vérifiés, DEV exact rapporté | Modes/isolation à vérifier avant LIVE, réserves pack/lint |
-| AC12 | Lecture Git paginée et versionnée | E2/E3/E4 | PARTIAL — pagination Git 64k et version immuable E2 ; outputs produit E4-A | S2 couverture/pagination utile ; budgets mixtes bord partiels |
+| AC01 | Mono-agent simple | E2/E3/E4 | PARTIAL — S1 USER OBSERVED, REAL BOUNDARY rapporté | Réponse favorable, Terra observé ; utilité et absence de délégation inutile non démontrées |
+| AC02 | Délégation indépendante et raisonnement parent | E2/E4 | DETERMINISTIC PROVEN au périmètre exercé, global PARTIAL | LIVE non observé ; récupération et nouveau travail parent à observer sur usage pertinent |
+| AC03 | Admission simultanée et protections | E1/E4 | PARTIAL — overlap et A strict déterministes | Intervalles LIVE non attestables ; budget/protections adverses partiels |
+| AC04 | Consultation et synthèse des deux analyses | E2/E3/E4 | PASS multi-sources REAL au périmètre S2 ; global PARTIAL | Sorties enfant D4/Git E4-A substituées ; synthèse parallèle LIVE non attestée |
+| AC05 | Annulation/échec/abandon et fin contrôlée | E1/E2/E3 | PARTIAL — annulations fines SDK et A strict | Variantes adverses partielles ; refus D6 S4 distinct |
+| AC06 | Usages uniques et reprise sûre | E1/E3 | PARTIAL — nominal 168/64 et oracles E1 ; usages agrégés S2/S4 rapportés | MODEL_UNVERIFIED ; usage enfant LIVE et variantes non exhaustifs |
+| AC07 | Restriction scope/droits | E2/E3 | PARTIAL — scope D4/Git et C projet ; Git REAL autorisé S2 | Droits négatifs et absence d'effet enfant non exhaustivement prouvés LIVE |
+| AC08 | Travail unique et productions gouvernées | E3/E4 | PASS au périmètre E4-A C strict et S4 V1/V2 + refus DB ; global PARTIAL | Variantes batch et reprise conservées ; zéro dispatch après NON |
+| AC09 | Non-régression parcours partagés | E1/E3/E4 | FAVORABLE WITH RESERVES — E4-A et S1/S4 | Attachment/replay historiques ; couverture non exhaustive |
+| AC10 | Efficience démontrée | E4 | NOT RUN — non bloquant (Morris 09/12) | Fluidité qualitative favorable ; aucun gain causal mesuré |
+| AC11 | Livraison exacte, revue et isolation | E1/E2/E3/E4 | FAVORABLE WITH RESERVES — SHA/build rapportés, modes authentifiés et handoffs vérifiés | Isolation cookies, divergence RECETTE, lint et état local non exhaustifs |
+| AC12 | Lecture Git paginée et versionnée | E2/E3/E4 | PARTIAL — pagination 64k et version immuable E2, outputs E4-A ; LIVE non exercé | Lecture longue et budget mixte à observer si besoin réel |
 
 ### 7.1 Registre de progression
 
@@ -709,7 +719,7 @@ Cette matrice a été initialisée avant construction ; les contributions E1 ci-
 | E2 | VALIDATED SPEC | ACCEPTED WITH RESERVES BY MORRIS | DETERMINISTIC PROVEN au périmètre exercé ; SDK natif, outils substitués, service Git/PG séparé ; tests relus | R-E2-1–4 et exits E3 §4.6 | 5b958761 / 35269e7 ; réception technique Morris 08/12 |
 | E3 | VALIDATED SPEC | CONSTRUCTION ACCEPTED WITH RESERVES | Nominal 168/64 et overlap ; preuves intégrées complétées en E4-A | R-E3-A–C, R-E2-1–4 §6.4 | b06a4142 / 7d1d7bdf ; Morris 08/12 |
 | E4-A | VALIDATED SPEC | FAVORABLE WITH RESERVES / REÇU | A/C strict, D4/Git outputs, CI/build, 41 PASS antérieurs | §6.4 | 8d0b6357 / 6d44fdda ; Morris 08/12 |
-| E4-B | DOCUMENTED | GO MORRIS / NOT RUN | Cahier S1–S4 ; contrôles d'entrée et réception à réaliser | §6.4, AC10 NOT RUN | Morris + ChatGPT |
+| E4-B | VALIDATED SPEC | ACCEPTED WITH RESERVES (contenu Morris 09/12) ; réception définitive E4 après relecture | S1/S2/S4 favorables, S3 NOT RUN, preuves LIVE partielles | Matrice §7 et cahier v0.2 | 8d0b6357 / 0b222acc ; Morris + ChatGPT |
 
 Pour chaque checkpoint, renseigner également SHA de base et candidat distant, lien compare/arbre, SHA/blob du handoff, runtime SHA/build/PID/port, preuves et résultat de revue ChatGPT, réserves, décision Morris et prochaine capacité. Aucun statut ni SHA fictif. Le dossier architecture §7 reste le registre source des risques pour C. Les identifiants de suivi ne sont pas des noms permanents de composants produit. Les modifications de code, tests et docs factuelles sont intégrées dans le même macro-lot. Si un ensemble ne peut sortir, identifier l'invariant non satisfait, la conséquence utilisateur, la dette/condition de sortie et le gate requis. Ne pas déclarer le lot complet en additionnant des PASS locaux qui ne prouvent pas le parcours de bout en bout.
 

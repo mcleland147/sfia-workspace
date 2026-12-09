@@ -1,10 +1,46 @@
 # SFIA Studio Next — Cahier de recette E4-B : délégation cognitive parallèle de Nora
 
-**Version :** v0.1 — 08/12/2026, Europe/Paris  
-**Statut :** DOCUMENTED / CAMPAGNE AUTORISÉE PAR MORRIS — NOT RUN ; exécution naturelle par Morris après contrôle d'entrée ENV-01 et confirmation de la portée LIVE/REAL. Aucun dispatch.  
+**Version :** v0.2 — 09/12/2026, Europe/Paris  
+**Statut :** CAMPAGNE EXERCÉE — ACCEPTED WITH RESERVES BY MORRIS (contenu) ; réception définitive E4 après relecture documentaire. Preuves LIVE partielles, aucun dispatch.
 **Rattachement :** R5 / ML5 ; N05 ACCEPTED WITH RESERVES ; N06 NOT AUTHORIZED / NOT RUN ; N07–N08 NOT RUN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.  
 **Objectif prioritaire : reprendre N06.** Cette recette ferme le détour de qualification de la solution C, elle n'est pas une nouvelle trajectoire produit. Aucun nouveau chantier d'optimisation, développement ou durcissement préventif.  
 **Références :** [dossier architecture](dossier-architecture.md) (contrat cible et AC01–AC12), [suivi macro-lot](suivi-macro-lot.md) (preuves et réserves), [Roadmap](../../../governance/roadmap.md), [rapport N05](../../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md), [dossier qualification intégrée](../../../validation-qualite/qualification-integree/dossier-qualification-integree.md). Ce cahier n'est ni un contrat Cursor, ni une nouvelle doctrine, ni un gate runtime.
+
+## État de sortie — 09/12/2026 (prime sur les préparations historiques §1–5)
+
+N05 ACCEPTED WITH RESERVES — SORTIE DE PHASE VALIDÉE PAR MORRIS ; E4-B ACCEPTED WITH RESERVES (arbitrage de contenu du 09/12) ; réception définitive E4 après relecture de cette consolidation ; N06 NOT AUTHORIZED / NOT RUN ; N07–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Morris reçoit le macro-lot avec réserves, accepte de ne pas faire de la comparaison d'efficience un préalable bloquant et demande la consolidation documentaire avant réception définitive E4 et préparation de l'intégration/livraison RECETTE. [Décision du 09/12](../../../governance/decisions/2026-12-09-reception-delegation-parallele-sortie-n05.md). [Handoff E4-B 0b222acc](https://github.com/mcleland147/sfia-workspace/blob/0b222accc9d4b6001143b16fdba83f8a91abcc0e/sfia-review-handoff/latest-chatgpt-review.md), blob 72ed1f1f6e3d18837739d3cfdc116413cb66fd18. Candidat 8d0b6357, code gelé e6c42ab7 ; [E4-A 6d44fdda](https://github.com/mcleland147/sfia-workspace/blob/6d44fdda9a614ae0501e0a92e8fe9347d067f68d/sfia-review-handoff/latest-chatgpt-review.md). Aucun test rejoué, aucun dispatch.
+
+### Contrôle d'entrée et identité
+
+DEV authentifié rapporté : 3100, SHA 8d0b6357, BUILD_ID Ie3j_AjhjReFgflOTF8qZ, schéma 032, 0.0.0-dev, PID 62883 à la consolidation (29566 au rétablissement). [Handoff 794fec2f](https://github.com/mcleland147/sfia-workspace/blob/794fec2fc366aa8f271a60483078ee196d489238/sfia-review-handoff/latest-chatgpt-review.md) : Nora LIVE/GitHub REAL/Cursor LIVE configurés, test login et auto-session désactivés ; même DB DEV, identités distinctes. S1 sur Pilote test, S2/S4 sur Pilote personnel. Lecture Git utilisateur observée. Ne pas utiliser qualify:start pour l'usage personnel ; script authentifié local à pérenniser. RECETTE 3200 non touchée selon Cursor ; divergence historique et isolation cookies maintenues. État local NON OBSERVÉ par ChatGPT ; preuves PG/runtime rapportées, handoffs Git relus.
+
+### Résultats S1–S4
+
+| Scénario | Turn / operation (préfixes ; IDs complets dans handoff) | Résultat et limites | Durée DB |
+|---|---|---|---:|
+| S1 Equipéo | tcmd_aa584a12 / op_d997d6d9 | COMPLETE, 1 document CONSULTED ; fournisseur REAL rapporté, segment Terra sur Pilote de test ; utilité et chevauchement non attestés | 18 s |
+| S2 Synchronisation Notion | tcmd_7cc96e91 / op_e34e9f15 | COMPLETE ; 26 fichiers + 1 doc, dépôt DISCOVERED/LIMITED ; 33 lectures Git, 11 requêtes fournisseur ; commit cité 9f2bb48137dbb2af2029ffbf880c19767e7a7b7b ; investigation séquentielle favorable, parallèle non observé | 149 s |
+| S3 | Sans tour supplémentaire | NOT RUN / AC10 non bloquant sur décision Morris ; pas de baseline ni de gain causal inventé | — |
+| S4-A contrat | tcmd_2e3dc4dc / op_0a2eccbc | COMPLETE, DRAFT V2 supersedes V1 ; NON Morris corroboré (CURSOR_EXECUTION_REFUSAL, efx CANCELLED, zéro dispatch) | 112 s |
+| S4-B comparaison | tcmd_4ae339b6 / op_ed8a37aa | COMPLETE ; V1/V2 identifiées et comparées, texte intégral déclaré ; 0 outil observé, contexte plausible, lecture intégrale non attestable indépendamment ; aucune V3 demandée | 51 s |
+
+S2 estimation utilisateur ~120 s, DB ~149 s ; pas d'attribution causale à la délégation. Contrats S4 : V1 tctr_87479160-2b57-43a5-aa20-850787698b8f (7565 caractères), V2 tctr_73c5b0c7-0fc2-43a2-9254-48568f61f4f2 (6841). R-S4-01 retirée (clarification Morris : V1 préservée, proposition V2, pas d'exécution), R-S4-02 levée fonctionnellement, mécanisme partiel, R-S4-03 PASS utilisateur + preuve DB. Le rapport n'établit pas explicitement un comptage d'éventuelle V3 : ne pas inventer une preuve négative.
+
+| Tour | Input tokens | Output tokens | Cache input connu |
+|---|---:|---:|---:|
+| S1 | 50 652 | 835 | NON RENSEIGNÉ |
+| S2 | 799 089 | 16 863 | 680 381 |
+| S4-A | 193 359 | 15 351 | NON RENSEIGNÉ |
+| S4-B | 142 378 | 5 153 | 93 143 |
+| Total | 1 185 478 | 38 202 | 773 524 connus |
+
+Agrégats rapportés ; cache sous-ensemble des inputs, modèle appliqué UNVERIFIED, coûts non qualifiés. Sink obs indisponible. Registre mission volontairement volatile : absence de msn_* persistant non probante. Incohérence de l'en-tête 09h15 vs S4-B vers 09h47–09h48 Europe/Paris signalée, sans nouveau cycle. AC05 concerne l'annulation cognitive, pas le refus D6 ; AC11 livraison/isolation/revue, pas les versions V1/V2. AC04/07 non exhaustifs pour le parallèle LIVE.
+
+**Verdict :** S1 USER OBSERVED / PARTIAL ; S2 PASS fonctionnel / PARTIAL technique ; S3 NOT RUN non bloquant ; S4 PASS fonctionnel au périmètre exercé / corroboration technique partielle. E4-A DETERMINISTIC PROVEN au périmètre de chevauchement exercé ; LIVE parallèle NOT OBSERVED / NOT ATTESTABLE. AC12 lecture longue LIVE non exercée. Voir matrice actualisée du [suivi v0.13](suivi-macro-lot.md).
+
+Réserves historiques conservées ; activité LIVE et FinOps transverses à cadrer après qualification intégrée (décision du 09/12). Pas de hardening préventif. Prochaines étapes : réception définitive E4 après relecture, stratégie d'intégration et livraison RECETTE sous gates distincts, reprise Procura et GO REAL N06 distinct. Le contrat, l'empreinte, les droits, la cible dédiée, la base/branche/workspace, les restrictions D4 et le confinement restent opposables. Aucun GO anticipé.
 
 ## 1. Entrée et résultat attendu
 
@@ -99,4 +135,4 @@ Captures UI : preuve utilisateur, non preuve exhaustive de la DB. Corrélation d
 - N06 (E2E05) : autoriser exactement la version inspectée sous GO REAL spécifique, observer réalisation Cursor et suivi jusqu'au résultat, sans incident provoqué ni effet hors mandat. N07 : restitution/qualification D8/D9 et avis Nora distinct. N08 : continuité depuis le bilan. Axe E après N06 ; D06 différé selon le dossier de remédiation. Aucune nouvelle capacité avant N06 sans nécessité démontrée et décision Morris.
 - Clôture documentaire : mise à jour du suivi et du registre de réserves à l'issue de la campagne, pas de micro-cycle documentaire à chaque capture. Aucun statut ADOPTED, RELEASED, N05 CLOSED ou N06 PASS anticipé.
 
-**Verdict initial : E4-B NOT RUN — READY TO PREPARE / MORRIS NATURAL RECEPTION PENDING.**  
+**Verdict initial historique : E4-B NOT RUN — READY TO PREPARE / MORRIS NATURAL RECEPTION PENDING.**  
