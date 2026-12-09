@@ -1,5 +1,9 @@
 # SFIA Studio Next — Arbitrage Morris : conduite cognitive native et délégation adaptative
 
+## Complément d'arbitrage du 08/12/2026
+
+La [décision Morris du 08/12](2026-12-08-delegation-cognitive-parallele.md) prévaut sur le choix technique synchrone Agents as Tools uniquement pour la cible parallèle bornée : deux Runners natifs indépendants dans le même tour, Nora et un spécialiste actif. Les autres orientations, responsabilités et protections du 04/12 demeurent. Existant synchrone au candidat 7d4e83af ; aucun orchestrateur généralisé, aucun build GO.
+
 Date : 04/12/2026, Europe/Paris. Autorité : Morris. **VALIDATED IN CONTENT BY MORRIS — GO D2 GIT BORNÉ / NO BUILD GO.**
 
 | Référence | Valeur |

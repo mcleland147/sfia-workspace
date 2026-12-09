@@ -1,3 +1,5 @@
+# Notes factuelles d'implémentation — as-built 08/12 (candidat technique 8d0b6357)
+
 # Note factuelle — 08/12/2026 — usages après la fin des missions
 
 La consolidation des usages attend la fermeture du registre. Un bail refusé suspend le travail sans checkpoint de l'ancien propriétaire. Une page D4 publiée ne dépasse pas le budget partagé. Une production n'est pas admise tant que la mission lancée n'est pas récupérée, ou tant que l'abandon n'est pas terminé.
@@ -37,6 +39,15 @@ Le garde d'émission admet deux branches cognitives simultanées. Leurs réserva
 # Note factuelle — 08/12/2026 — capacité de consultation
 
 Les profils opérationnels simple, analyse et investigation partagent 100 appels Git, 50 lectures internes et 300 000 caractères pour une génération. Nora peut s'arrêter avant. Le profil de stress et les protections de tours, de contexte et de ressources ne changent pas. La lecture d'une révision interne est de 64 000 caractères par appel, avec pagination au-delà. Une mesure d'usage incomplète reste partielle et ne réconcilie pas une incertitude antérieure.
+
+# Note de cible historique — 08/12 — validée Morris avant as-built (branche documentaire 9f4fb6b7)
+
+# Note de cible — 08/12/2026 — délégation cognitive parallèle (validée, non implémentée)
+
+Morris valide la solution C bornée : Nora + un seul spécialiste actif simultanément, missions successives possibles, Runners natifs Agents SDK indépendants dans le même tour, registre volatile, lecture seule et droits existants, consolidation par Nora seule, protection et persistance principale communes. Perte du résultat intermédiaire non consolidé au crash acceptée si acquis durables et consommations certaines/incertaines protégés. Pas de nouvelle DB, worker, orchestration générale, UI, mémoire, refonte D7/FinOps ni reprise autonome enfant. Approche A de confirmation inchangée ; pas de nouveau gate humain. STOP si complexité structurante non couverte.
+
+La frontière de concurrence, la propriété du travail, les usages, la clôture et la production typée sont les zones à adapter. Conducteur et services métier gardent leurs responsabilités. Acquis à 7d4e83af : 100 appels Git, 50 internes, 300 000 caractères partagés sur chaque profil opérationnel, D4 défaut/max 64 000 caractères avec pagination ; 32 tours SDK, contexte récent 12 000 tokens, seuils 1M/2M/120, réserve 12 000 et TEST_BOUNDARY distinct inchangés. Usage d'un seul côté PARTIAL et incertitude antérieure conservée sur le chemin restitution ; rejeu DUPLICATE testé. Git textuel reste 8 000 caractères sans offset à ce SHA. E1 : qualifier et traiter réconciliation nominale, marqueur non écrit après conflits CAS et test réserve finalizationOnly à 1,99 M sans affaiblir les garanties ; E3 : persistance, fencing/heartbeat et continuité. E4 : rejouer ml4c-history-tools.pg.test.ts, ml5-c15-cognitive-work.pg.test.ts, ml5-c22-restitution-cas.pg.test.ts (NOT RUN) et régressions pertinentes. Reproduire les réserves sur baseline avant modification ; distinguer préexistant/régression. Autres réserves N05 et RECETTE ouvertes selon registre ; aucune clôture implicite. [Décision Morris](../governance/decisions/2026-12-08-delegation-cognitive-parallele.md) · [Dossier architecture](../construction/chantiers-actifs/delegation-cognitive-parallele/dossier-architecture.md) · [Suivi macro-lot](../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md). Les descriptions as-built historiques ne sont pas réécrites comme si C existait.
+
 
 # As-built — 06/12/2026 — le contrat n'est plus certifié par le cycle cognitif
 
