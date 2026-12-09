@@ -6,7 +6,7 @@
 
 Morris confirme la réception du macro-lot global de délégation cognitive parallèle avec les réserves identifiées et demande à ChatGPT la consolidation directe des documents Git nécessaires à la sortie N05. Il demande ensuite la réception définitive de l'ensemble E4 et la préparation de la stratégie d'intégration/livraison du candidat en RECETTE, avant reprise N06. L'acceptation de contenu ne présume pas ce dernier gate ni la validation de toutes les preuves. Aucun nouveau chantier cognitif avant N06 sans nécessité démontrée.
 
-N05 ACCEPTED WITH RESERVES — SORTIE DE PHASE VALIDÉE PAR MORRIS ; E4-B ACCEPTED WITH RESERVES (arbitrage de contenu du 09/12) ; E4 ACCEPTED WITH RESERVES BY MORRIS — macro-lot délégation parallèle réceptionné ; N05 EXIT VALIDATED WITH RESERVES ; N06 NOT AUTHORIZED / NOT RUN ; N07–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+N05 ACCEPTED WITH RESERVES — SORTIE DE PHASE VALIDÉE PAR MORRIS ; E4 ACCEPTED WITH RESERVES BY MORRIS — macro-lot réceptionné ; RECETTE CANDIDATE ACCEPTED WITH RESERVES (c664fdd9, build bSNjwhFFCJnGOdOop14uv) ; GITHUB APP RECETTE ALIGNMENT CONFIRMED (Morris + ChatGPT) ; push/PR/CI autorisés ; MERGE SUBJECT TO DISTINCT GO ; N06 NOT AUTHORIZED / NOT RUN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
 ## 2. Références et preuve
 
@@ -30,7 +30,13 @@ Morris accepte de ne pas faire de la comparaison d'efficience un préalable bloq
 
 ## 5. Trajectoire et limites du mandat
 
-**Suite et gates distincts :** E4 ACCEPTED WITH RESERVES BY MORRIS ; préparation de la stratégie d'intégration technique/documentaire (base/diff/conflits, cohérence code/doc, CI et réserves, autorisations Git) ; livraison RECETTE figée sous ENV-01 avec Procura et ses acquis préservés (isolation, identité/authentification réelle, SHA/build/schéma/rollback) ; reprise N06/E2E05 après vérification contrat/version/empreinte, mandat R32, confinement R35, droits/règles D4 applicables (R24 selon arbitrage de supersession), dépôt fictif dédié autorisé, base/ref/branche/workspace, identité Cursor et GO REAL spécifique. R07/R10 et exactitude de transmission à observer lors de N06/N07 si nécessaire ; N07 restitution/qualification D8/D9, N08 continuité, axe E après N06 et D06 différé selon décisions existantes. Aucun GO PR, merge, livraison RECETTE, exécution, publication métier ni N06 consommé.
+**Suite et gates distincts :** E4 ACCEPTED WITH RESERVES BY MORRIS. Intégration et livraison RECETTE réalisées (`c664fdd9`, build `bSNjwhFFCJnGOdOop14uv`). Qualification utilisateur et alignement GitHub App RECETTE confirmés le 09/12 (section 6). Push, PR et CI autorisés. Le merge reste un GO distinct. Reprise N06/E2E05 seulement après merge, puis vérification contrat/version/empreinte, mandat R32, confinement R35, droits/règles D4 (R24 selon arbitrage de supersession), dépôt fictif dédié, base/ref/branche/workspace, identité Cursor et GO REAL spécifique. R07/R10 à observer lors de N06/N07. Aucun merge, exécution, publication métier ni N06 consommé.
+
+## 6. Addendum — réception RECETTE et alignement GitHub App (09/12/2026, après-midi)
+
+Morris réceptionne le candidat RECETTE avec réserves après huit contrôles (configuration GitHub App, authentification Studio, portefeuille, connexion et inventaire, rattachements Procura puis retour à l'association initiale, lecture README/ROADMAP de `sfia-notion-sync`, continuité cognitive sans nouvelle réalisation, inspection du contrat d'éligibilité sans Exécuter). Aucune régression bloquante nouvelle au périmètre exercé. L'identifiant et l'empreinte exacts du contrat restent à contrôler avant N06. L'activité LIVE ne corrobore pas indépendamment la profondeur des lectures.
+
+GitHub App RECETTE `sfia-studio-next-recette`, App ID `5677465`, distincte de DEV `5670639`. Callback `http://127.0.0.1:3200/api/integrations/github/callback`. Privée. Permissions en lecture : Administration, Checks, Commit statuses, Deployments, Metadata. Lecture et écriture : Actions, Contents, Issues, Pull requests, Workflows. Dépôts sélectionnés : `mcleland147/chantiers360`, `mcleland147/sfia-notion-sync`. Preuve : confirmation Morris et revue ChatGPT des captures. Cursor ne déclare pas une vérification directe de GitHub.com. Aucune qualification d'écriture Git métier. Le référentiel DEV du 07/12 reste la base de comparaison ; cet addendum n'élargit pas la cible.
 
 Mandat documentaire : mise à jour ciblée des sources Next de pilotage, architecture factuelle, suivi/recette, qualification et remédiation sur la branche documentaire autorisée ; commit distant et relecture. Aucun changement SEF, méthode, architecture cible, code, tests, données, configuration ou historique de livraison technique.
 

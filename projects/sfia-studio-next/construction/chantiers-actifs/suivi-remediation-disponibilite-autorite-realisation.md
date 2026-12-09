@@ -54,6 +54,10 @@ Base de cette complétion : `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA d
 
 N05 ACCEPTED BY MORRIS WITH RESERVES. Macro-lot 1 reçu avec réserves. Macro-lot 2 en complétion intégrée A–D. N06 NOT AUTHORIZED. Axe E : DEFERRED TO N06/N07 QUALIFICATION. D06 : orientation validée, réalisation différée. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
+## GitHub App RECETTE — 09/12/2026
+
+Le référentiel de permissions DEV du 07/12 (App `sfia-studio-next-dev`, ID 5670639) est la base. Morris confirme l'alignement de `sfia-studio-next-recette` (ID 5677465) : application privée, callback `http://127.0.0.1:3200/api/integrations/github/callback`, lecture Administration / Checks / Commit statuses / Deployments / Metadata, lecture et écriture Actions / Contents / Issues / Pull requests / Workflows, dépôts sélectionnés `chantiers360` et `sfia-notion-sync`. Revue des captures par ChatGPT. Cursor n'a pas contrôlé GitHub.com. Aucune écriture métier qualifiée. Les credentials de lane ne sont pas recopiés.
+
 ## Findings
 
 F04 et F05 décrivent la complétion antérieure. Ils ne conditionnent plus la délégation Cursor.

@@ -1,8 +1,14 @@
-## ÉTAT COURANT — 09/12/2026 — candidat intégré N05 préparé pour RECETTE
+## ÉTAT COURANT — 09/12/2026 — RECETTE réceptionnée, publication Git autorisée, merge non consommé
 
-Base technique `8d0b6357d67c8ad5968e6549900ead1e1504dfef`. Base documentaire `9f4fb6b713c94c57ef6f37d94c4679538e98dccf`. Ancêtre commun `aa467df5a4a704340d5e4a3e260cd33167409ade`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-09-next-n05-integrated-recette`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+Delivery `2026-12-09-next-n05-integrated-recette`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA servi en RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Le SHA de cette note est le commit documentaire qui la contient : il ne remplace pas le build servi. Arbre `web/` `de725dd3f18502516b8e679cdf040cf336e13b1b`, identique à `8d0b6357` et à `c664fdd9`.
 
-E4 ACCEPTED WITH RESERVES BY MORRIS. Macro-lot délégation parallèle réceptionné. N05 EXIT VALIDATED WITH RESERVES. Arbre `web/` identique au candidat technique `de725dd3`. Branche locale `integration/next-n05-qualification`, non poussée. Alignement GitHub App RECETTE : PENDING côté Morris (réglages du 07/12 limités à DEV). Le BUILD_ID et le SHA servis figurent dans le manifeste ENV-01 du cycle, pas dans cette entrée.
+Morris réceptionne le candidat RECETTE avec réserves le 09/12/2026 après qualification utilisateur (identité Studio, portefeuille, GitHub connecté, rattachements Procura, lecture `sfia-notion-sync` README/ROADMAP, continuité Nora, inspection du contrat d'éligibilité sans exécution). GitHub App RECETTE `sfia-studio-next-recette` (App ID 5677465) alignée sur le référentiel DEV du 07/12 : privée, callbacks distincts `:3200`, neuf permissions sélectionnées plus Metadata, dépôts `chantiers360` et `sfia-notion-sync`. Confirmation Morris + ChatGPT ; Cursor n'a pas revu GitHub.com. Aucune écriture Git métier qualifiée. GO push / PR / CI. MERGE soumis à un GO distinct. N06 NOT AUTHORIZED.
+
+## Checkpoint — 09/12/2026 — candidat intégré préparé pour RECETTE (avant réception utilisateur)
+
+Base technique `8d0b6357d67c8ad5968e6549900ead1e1504dfef`. Base documentaire `9f4fb6b713c94c57ef6f37d94c4679538e98dccf`. Ancêtre commun `aa467df5a4a704340d5e4a3e260cd33167409ade`. Le SHA de cette note est le commit qui la contient (`c664fdd9`). Delivery `2026-12-09-next-n05-integrated-recette`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+E4 ACCEPTED WITH RESERVES BY MORRIS. Macro-lot délégation parallèle réceptionné. N05 EXIT VALIDATED WITH RESERVES. Arbre `web/` identique au candidat technique `de725dd3`. Au moment de cette entrée, la branche n'était pas poussée et l'alignement GitHub App RECETTE était encore PENDING. L'état courant ci-dessus prime.
 
 ## ÉTAT COURANT — 08/12/2026 — E4-A production gouvernée en contexte projet (C strict PASS)
 
