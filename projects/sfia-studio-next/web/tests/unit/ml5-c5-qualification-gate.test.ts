@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
-import { evaluateRealQualificationGate } from "@/domains/execution/cursor-authority";
+import { liveOwnerEffectPermitted } from "@/domains/execution/cursor-attempt-service";
 import {
   __resetScriptedCursorRunsForTests,
+  __setCursorApiKeyResolverForTests,
   __setLiveSdkBoundaryForTests,
   dispatchCursorRun,
 } from "@/domains/execution/cursor-sdk-adapter";
@@ -22,70 +23,12 @@ afterEach(() => {
   else process.env.SFIA_C5_QUALIFICATION_SDK = previous.sdk;
 });
 
-describe("C5 qualification gate", () => {
-  it("stays closed when only the provider mode is LIVE", () => {
-    const decision = evaluateRealQualificationGate({
-      env: { SFIA_CURSOR_EFFECT_MODE: "LIVE", STUDIO_LANE: "DEV" } as unknown as NodeJS.ProcessEnv,
-      projectId: "prj_qual",
-      repositoryFullName: "mcleland147/chantiers360",
-      workspaceCwd: "/tmp/unused",
-      restitutionFormatText: "format figé",
-      contractId: "ctr_new",
-      contractFingerprint: "fp",
-      frozen: null,
-      requireFrozen: false,
-    });
-    expect(decision.allowed).toBe(false);
-    expect(decision.reasons).toContain("QUALIFICATION_GATE_CLOSED");
-    expect(decision.reasons).toContain("CURSOR_IDENTITY_UNQUALIFIED");
-  });
-
-  it("refuses another repository, another project and a historical plan", () => {
-    const env = {
-      STUDIO_LANE: "DEV",
-      SFIA_C5_QUALIFICATION_GATE: "mcleland147/chantiers360",
-      SFIA_C5_QUALIFICATION_PROJECT_ID: "prj_qual",
-      SFIA_C5_CURSOR_IDENTITY: "cursor-identity",
-      SFIA_C5_QUALIFICATION_WORKSPACE: process.cwd(),
-    } as unknown as NodeJS.ProcessEnv;
-    const otherRepo = evaluateRealQualificationGate({
-      env,
-      projectId: "prj_qual",
-      repositoryFullName: "acme/docs-projet",
-      workspaceCwd: process.cwd(),
-      restitutionFormatText: "format figé",
-      contractId: "ctr_new",
-      contractFingerprint: "fp",
-      frozen: null,
-      requireFrozen: false,
-    });
-    expect(otherRepo.reasons).toContain("REPOSITORY_NOT_SANDBOX");
-    const otherProject = evaluateRealQualificationGate({
-      env,
-      projectId: "prj_other",
-      repositoryFullName: "mcleland147/chantiers360",
-      workspaceCwd: process.cwd(),
-      restitutionFormatText: "format figé",
-      contractId: "ctr_new",
-      contractFingerprint: "fp",
-      frozen: null,
-      requireFrozen: false,
-    });
-    expect(otherProject.reasons).toContain("QUALIFICATION_PROJECT_MISMATCH");
-    const historical = evaluateRealQualificationGate({
-      env,
-      projectId: "prj_qual",
-      repositoryFullName: "mcleland147/chantiers360",
-      workspaceCwd: process.cwd(),
-      restitutionFormatText: null,
-      contractId: "ctr_old",
-      contractFingerprint: "fp",
-      frozen: null,
-      requireFrozen: true,
-    });
-    expect(historical.allowed).toBe(false);
-    expect(historical.reasons).toContain("RESTITUTION_FORMAT_NOT_FROZEN");
-    expect(historical.reasons).toContain("QUALIFICATION_GATE_NOT_FROZEN");
+describe("owner LIVE boundary", () => {
+  it("allows a LIVE plan without a campaign record and refuses STOP or a scripted plan", () => {
+    process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
+    expect(liveOwnerEffectPermitted({ plan: { effectProviderMode: "LIVE" }, stopRequested: false })).toBe(true);
+    expect(liveOwnerEffectPermitted({ plan: { effectProviderMode: "LIVE" }, stopRequested: true })).toBe(false);
+    expect(liveOwnerEffectPermitted({ plan: { effectProviderMode: "SCRIPTED" }, stopRequested: false })).toBe(false);
   });
 
   it("does not call the provider when the gate flag is absent", async () => {
@@ -185,10 +128,10 @@ describe("C5 qualification gate", () => {
     expect(sent.provenance).toBe("SUBSTITUTE");
   });
 
-  it("refuses an authorized live send when the SDK is not armed and no substitute is installed", async () => {
+  it("refuses an authorized live send when no key and no substitute are available", async () => {
     process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
-    delete process.env.SFIA_C5_QUALIFICATION_SDK;
     __setLiveSdkBoundaryForTests(null);
+    __setCursorApiKeyResolverForTests(async () => ({ apiKey: null, source: "NONE" }));
     await expect(
       dispatchCursorRun(
         {
@@ -203,6 +146,7 @@ describe("C5 qualification gate", () => {
         },
         "LIVE",
       ),
-    ).rejects.toThrow(/LIVE_SDK_NOT_ARMED/);
+    ).rejects.toThrow(/CURSOR_SDK_UNAVAILABLE/);
+    __setCursorApiKeyResolverForTests(null);
   });
 });

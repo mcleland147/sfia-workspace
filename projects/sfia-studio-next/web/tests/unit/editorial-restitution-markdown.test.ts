@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderSafeMarkdownHtml } from "@/components/SafeMarkdown";
-import { composePilotageEffectRestitution } from "@/domains/conversation/pilotage-effect-restitution";
+import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
 import { projectActivityLabel } from "@/domains/conversation/activity-labels";
 
 describe("ordered lists stay one list across blank lines", () => {
@@ -26,22 +26,15 @@ describe("ordered lists stay one list across blank lines", () => {
   });
 });
 
-describe("decision restitution", () => {
-  it("states two recorded arbitrations once and keeps a refusal visible", () => {
-    const text = composePilotageEffectRestitution({
-      priorContent: "Voici ce que je retiens.",
-      effects: [
+describe("decision facts returned to Nora", () => {
+  it("lists each owner outcome without a Studio sentence", () => {
+    const text = applicativeFactsForNora({
+      pilotage: [
         {
           attempted: true,
           operation: "RECORD_DECISION",
           status: "APPLIED",
-          statement: "Les transferts intersites sont inclus dès le MVP.",
-        },
-        {
-          attempted: true,
-          operation: "RECORD_DECISION",
-          status: "APPLIED",
-          statement: "Le déploiement démarre par un pilote sur deux sites.",
+          decisionId: "dec_1",
         },
         {
           attempted: true,
@@ -51,76 +44,10 @@ describe("decision restitution", () => {
         },
       ],
     });
-    expect(text.match(/J'ai enregistré 2 arbitrages/g)).toHaveLength(1);
-    expect(text.match(/La décision a bien été enregistrée/g) ?? []).toHaveLength(0);
-    expect(text).toContain("transferts intersites");
-    expect(text).toContain("deux sites");
-    expect(text).toContain("Je n'ai pas pu appliquer");
-  });
-
-  it("keeps a proposal, a retention and a revision distinct from ordinary records", () => {
-    const text = composePilotageEffectRestitution({
-      priorContent: "",
-      effects: [
-        {
-          attempted: true,
-          operation: "RECORD_DECISION",
-          status: "APPLIED",
-          statement: "Formulation proposée par Nora.",
-          officialStatement: "Énoncé officiellement enregistré.",
-        },
-        {
-          attempted: true,
-          operation: "PROPOSE_TRAJECTORY",
-          status: "APPLIED",
-        },
-        {
-          attempted: true,
-          operation: "RETAIN_TRAJECTORY",
-          status: "APPLIED",
-        },
-        {
-          attempted: true,
-          operation: "REVISE_DECISION",
-          status: "APPLIED",
-          officialStatement: "Énoncé révisé par le propriétaire.",
-        },
-        {
-          attempted: true,
-          operation: "OPEN_CYCLE",
-          status: "NOT_EXECUTED",
-          reasonCode: "ADMISSION_DEPENDENCY_BLOCKED",
-        },
-      ],
-    });
-    expect(text).not.toMatch(/J'ai enregistré \d+ arbitrages/);
-    expect(text).toContain("Énoncé officiellement enregistré.");
-    expect(text).not.toContain("Formulation proposée par Nora.");
-    expect(text).toContain("proposition de trajectoire");
-    expect(text).toContain("L'orientation de trajectoire est retenue.");
-    expect(text).toContain("La décision a été révisée : Énoncé révisé par le propriétaire.");
-    expect(text).toContain("n'a pas été exécuté");
-  });
-
-  it("shows an already applied effect without turning it into a new record", () => {
-    const text = composePilotageEffectRestitution({
-      priorContent: "",
-      effects: [
-        {
-          attempted: true,
-          operation: "RECORD_DECISION",
-          status: "ALREADY_APPLIED",
-        },
-        {
-          attempted: true,
-          operation: "CLOSE_CYCLE",
-          status: "APPLIED",
-        },
-      ],
-    });
-    expect(text).toContain("déjà en place");
-    expect(text).toContain("Le cycle est maintenant clos.");
-    expect(text).not.toMatch(/arbitrages/);
+    expect(text).toContain("operation=RECORD_DECISION");
+    expect(text).toContain("decisionId=dec_1");
+    expect(text).toContain("status=REJECTED");
+    expect(text).not.toMatch(/J'ai enregistré|Résultat applicatif/);
   });
 });
 

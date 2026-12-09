@@ -9,7 +9,6 @@ import {
   resolveCognitiveWorkTerminalStatus,
   restoreWorkAfterTechnicalFailure,
 } from "@/domains/conversation/cognitive-conductor-terminal";
-import { composeInvestigationPartialRestitution } from "@/domains/conversation/investigation-continuation";
 import {
   createEmptyInvestigation,
   evaluateContractReadiness,
@@ -584,7 +583,7 @@ describe("finalization of continuation, termination and admission", () => {
     expect(built.qualification.status).toBe("UNAVAILABLE");
     expect(built.qualification.workDisposition).toBeUndefined();
     expect(built.qualification.determiningQuestions ?? []).toEqual([]);
-    expect(built.content).toContain("article 278-0 bis");
+    expect(built.content).toBe("");
     expect(built.content).not.toMatch(/seg-boundary-remaining/);
   });
 
@@ -596,7 +595,7 @@ describe("finalization of continuation, termination and admission", () => {
     expect(isTechnicalSegmentBoundaryCategory(cat.category, "")).toBe(true);
     const built = composeTechnicalBoundaryReply(["• Web · PARTIAL — page déjà lue"]);
     expect(built.qualification.status).toBe("UNAVAILABLE");
-    expect(built.content).toContain("page déjà lue");
+    expect(built.content).toBe("");
     expect(built.content).not.toMatch(/seg-boundary-remaining/);
   });
 
@@ -611,7 +610,7 @@ describe("finalization of continuation, termination and admission", () => {
       ["Lectures effectuées :", "• Document · CONSULTED — Règles"],
       ["Règles : une urgence est prise en charge le jour même."],
     );
-    expect(withExcerpt.content).toContain("une urgence est prise en charge le jour même");
+    expect(withExcerpt.content).toBe("");
     expect(withExcerpt.qualification.status).toBe("UNAVAILABLE");
   });
 
@@ -737,21 +736,6 @@ describe("finalization of continuation, termination and admission", () => {
         investigationSufficiency: "INSUFFICIENT",
       })),
     ).toBe("reevaluate");
-  });
-
-  it("F09 a sufficient result is restituted instead of a bare technical notice", () => {
-    const text = composeInvestigationPartialRestitution({
-      state: withWork(createEmptyInvestigation("régime"), {
-        sufficiency: "SUFFICIENT",
-        desiredOutcome: "réponse",
-        conclusions: ["Le taux réduit s'applique aux travaux de rénovation énergétique."],
-        sources: [{ kind: "WEB", ref: "https://example.test/loi", coverage: "CONSULTED" }],
-      }),
-      suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
-    });
-    expect(text).toContain("Résultat établi");
-    expect(text).toContain("taux réduit");
-    expect(text.startsWith("Limite technique de génération atteinte")).toBe(false);
   });
 
   it("F10 COMPLETE plus INSUFFICIENT does not finish the work", () => {
@@ -1146,13 +1130,13 @@ describe("finalization of continuation, termination and admission", () => {
     ).toBe("continue");
   });
 
-  it("F19 both effect consumers use the admission gate and the resource envelope", () => {
+  it("F19 execution admission does not reuse the cognitive wait, and the historical READY writer still does", () => {
     const root = new URL("../../src/domains/execution/", import.meta.url);
-    for (const file of ["mandate-applicability.ts", "technical-contract-server-ready.ts"]) {
-      const source = readFileSync(new URL(file, root), "utf8");
-      expect(source).toContain("investigationAdmitsContractPreparation");
-      expect(source).toContain("openCognitiveWorkAdmitsPreparation");
-      expect(source).toContain("evaluateGlobalResourceEnvelope");
-    }
+    const mandate = readFileSync(new URL("mandate-applicability.ts", root), "utf8");
+    expect(mandate).not.toContain("openCognitiveWorkAdmitsPreparation");
+    expect(mandate).not.toContain("evaluateGlobalResourceEnvelope");
+    const ready = readFileSync(new URL("technical-contract-server-ready.ts", root), "utf8");
+    expect(ready).toContain("openCognitiveWorkAdmitsPreparation");
+    expect(ready).toContain("evaluateGlobalResourceEnvelope");
   });
 });

@@ -10,7 +10,7 @@ import {
   projectStudioEffects,
   validateNoraTurnQualification,
 } from "@/domains/conversation/semantic-qualification";
-import { composePilotageEffectRestitution } from "@/domains/conversation/pilotage-effect-restitution";
+import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
 import {
   createToolSourceJournal,
   partitionTurnSources,
@@ -203,6 +203,20 @@ describe("human decision formalization", () => {
     expect(parts.consulted.map((source) => source.ref)).toEqual(["doc-regles"]);
     expect(parts.inheritedUnread.map((source) => source.kind)).toEqual(["WEB"]);
     expect(parts.discovered).toHaveLength(0);
+    const versioned = createToolSourceJournal({
+      initialSources: [
+        { kind: "GIT", ref: "git-file:repo:a.txt@main", versionOrSha: "commit-a", coverage: "PARTIAL" },
+      ],
+    });
+    recordToolSource(versioned, {
+      kind: "GIT",
+      ref: "git-file:repo:a.txt@main",
+      versionOrSha: "commit-b",
+      coverage: "PARTIAL",
+    });
+    const split = partitionTurnSources(versioned);
+    expect(split.consulted.map((source) => source.versionOrSha)).toEqual(["commit-b"]);
+    expect(split.inheritedUnread.map((source) => source.versionOrSha)).toEqual(["commit-a"]);
   });
 
   it("blocks a dependent document and a transitive publication, and keeps an independent acquis", () => {
@@ -277,10 +291,9 @@ describe("human decision formalization", () => {
     if (!tooLong.ok) expect(tooLong.reason).toBe("RECORD_DECISION_STATEMENT_UNBOUNDED");
   });
 
-  it("states a refused governance intent without confirming a decision", () => {
-    const text = composePilotageEffectRestitution({
-      priorContent: "Je prépare l'enregistrement.",
-      effects: [
+  it("returns a refused governance intent beside a recorded decision", () => {
+    const text = applicativeFactsForNora({
+      pilotage: [
         {
           attempted: false,
           operation: "RECORD_DECISION",
@@ -296,8 +309,9 @@ describe("human decision formalization", () => {
         },
       ],
     });
-    expect(text).toMatch(/n'a pas été exécutée/);
-    expect(text).toMatch(/PILOTAGE_OPERATION_REQUIRED:decision-validation-dsi/);
-    expect(text).toMatch(/bien été enregistrée/);
+    expect(text).toContain("status=NOT_EXECUTED");
+    expect(text).toContain("PILOTAGE_OPERATION_REQUIRED:decision-validation-dsi");
+    expect(text).toContain("decisionId=dec_ok");
+    expect(text).not.toMatch(/bien été enregistrée|Je prépare/);
   });
 });

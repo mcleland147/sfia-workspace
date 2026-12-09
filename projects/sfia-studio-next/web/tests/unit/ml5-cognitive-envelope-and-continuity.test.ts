@@ -4,7 +4,6 @@ import {
   COGNITIVE_DEFAULT_REEVAL_TOKENS,
   evaluateGlobalResourceEnvelope,
 } from "@/domains/conversation/cognitive-work";
-import { composeInvestigationPartialRestitution } from "@/domains/conversation/investigation-continuation";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
 import {
   continueToOpenDiscoveredWeb,

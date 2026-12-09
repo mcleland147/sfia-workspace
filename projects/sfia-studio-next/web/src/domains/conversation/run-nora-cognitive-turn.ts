@@ -10,13 +10,14 @@ import {
 } from "./cognitive-conductor";
 import {
   buildCognitivePolicy,
-  buildResourceContinuitySuspendMessage,
   resolveContinuityCognitivePolicy,
 } from "./cognitive-policy";
 import {
   cognitiveEnvelopeLimits,
   getCognitiveWork,
   listCognitiveWorksForPreparation,
+  nextUsageReconciliation,
+  usageReconciliationFlags,
   type CognitiveProductionState,
   type CognitiveWorkRow,
 } from "./cognitive-work";
@@ -48,7 +49,6 @@ import { attributeConsumedProbeUsage } from "./usage-accounting";
 import { buildStudioContinuityFromWork } from "./provider-response-continuity";
 import { extractPilotProvidedPublicUrls } from "./public-web-registry";
 import {
-  composeInvestigationPartialRestitution,
   formatInvestigationContinuationContext,
   scaleSegmentCharBudget,
 } from "./investigation-continuation";
@@ -135,6 +135,11 @@ function usageFromReply(reply: NoraGenerateResult): {
  * against the work. A consumed probe is left to that reply's own usage.
  * Unknown contact is not entered as zero.
  */
+/** Unconsumed attachment probe counts once on the work via conductor remainder (§3.11). */
+export function qualProbeUsageCarriesIntoWork(_probe: NoraGenerateResult): boolean {
+  return true;
+}
+
 export function carryUnconsumedProbeResources(input: {
   workInputTokens: number;
   workOutputTokens: number;
@@ -182,6 +187,36 @@ export function carryUnconsumedProbeResources(input: {
     addedInputTokens,
     addedOutputTokens,
     partialUnreconciled: !(inKnown && outKnown),
+  };
+}
+
+/**
+ * Tokens the conductor may still add.
+ * A reply launched with durableEmission is incorporated by the frontier, not here.
+ * A probe that never had that context stays in the remainder, once.
+ */
+export function segmentTokenRemainder(input: {
+  replyUsesDurableIncorporation: boolean;
+  replyInputTokens: number | null;
+  replyOutputTokens: number | null;
+  probeAddedInputTokens: number;
+  probeAddedOutputTokens: number;
+}): { inputTokens: number | null; outputTokens: number | null } {
+  const probeIn = Math.max(0, input.probeAddedInputTokens);
+  const probeOut = Math.max(0, input.probeAddedOutputTokens);
+  if (input.replyUsesDurableIncorporation) {
+    return {
+      inputTokens: probeIn > 0 ? probeIn : null,
+      outputTokens: probeOut > 0 ? probeOut : null,
+    };
+  }
+  const replyIn = input.replyInputTokens ?? 0;
+  const replyOut = input.replyOutputTokens ?? 0;
+  return {
+    inputTokens:
+      input.replyInputTokens == null && probeIn === 0 ? null : replyIn + probeIn,
+    outputTokens:
+      input.replyOutputTokens == null && probeOut === 0 ? null : replyOut + probeOut,
   };
 }
 
@@ -371,37 +406,13 @@ export function mergeInvestigationFromReply(
   // A document turn may carry the same field names. They stay out of the
   // investigation so a later turn cannot inherit them as a mission.
   const toolProd = reply.cursorContractProduction;
-  const prepareIntent = q?.intents?.find(
-    (i) =>
-      i.capabilityId === "d7.prepare_cursor_contract" &&
-      (i.mode === "PREPARE" || i.mode === "REQUEST_EFFECT"),
-  );
-  const productionInstruction = prepareIntent
-    ? toolProd?.productionInstruction?.trim() ||
-      prepareIntent.parameters?.productionInstruction?.trim() ||
-      q?.productionInstruction?.trim() ||
-      prior.productionInstruction ||
-      null
-    : (prior.productionInstruction ?? null);
-  const fromToolCriteria = prepareIntent
-    ? toolProd?.acceptanceCriteria?.map((c) => c.trim()).filter(Boolean)
-    : undefined;
-  const fromIntentCriteria = prepareIntent?.parameters?.acceptanceCriteria
-    ?.map((c) => c.trim())
-    .filter(Boolean);
-  const fromTopCriteria = prepareIntent
-    ? q?.acceptanceCriteria?.map((c) => c.trim()).filter(Boolean)
-    : undefined;
-  const acceptanceCriteria = prepareIntent
-    ? fromToolCriteria && fromToolCriteria.length > 0
+  const productionInstruction = toolProd?.productionInstruction?.trim() || prior.productionInstruction || null;
+  const fromToolCriteria = toolProd?.acceptanceCriteria?.map((c) => c.trim()).filter(Boolean);
+  const acceptanceCriteria =
+    fromToolCriteria && fromToolCriteria.length > 0
       ? fromToolCriteria
-      : fromIntentCriteria && fromIntentCriteria.length > 0
-        ? fromIntentCriteria
-        : fromTopCriteria && fromTopCriteria.length > 0
-          ? fromTopCriteria
-          : [...(prior.acceptanceCriteria ?? [])]
-    : [...(prior.acceptanceCriteria ?? [])];
-  const desiredFromTool = prepareIntent ? toolProd?.desiredOutcome?.trim() || "" : "";
+      : [...(prior.acceptanceCriteria ?? [])];
+  const desiredFromTool = toolProd?.desiredOutcome?.trim() || "";
 
   const profileHint: InvestigationState["profileHint"] =
     q?.cognitiveProfileHint ??
@@ -1169,9 +1180,7 @@ export function documentProductionFromReply(
   // Soft segment boundaries are conductor control messages — never document body.
   if (
     String(reply.streamingNotes || "").includes("TECHNICAL_SEGMENT_BOUNDARY") ||
-    String(reply.streamingNotes || "").includes("SEGMENT_MAX_TURNS_BOUNDARY") ||
-    /^Segment technique atteint/i.test((reply.content || "").trim()) ||
-    /^Limite technique de génération atteinte/i.test((reply.content || "").trim())
+    String(reply.streamingNotes || "").includes("SEGMENT_MAX_TURNS_BOUNDARY")
   ) {
     return work.production?.kind === "DOCUMENT" || work.production?.kind === "SYNTHESIS"
       ? { ...work.production, status: continueWork ? "IN_PROGRESS" : work.production.status }
@@ -1317,9 +1326,11 @@ export async function runNoraCognitiveTurn(
   let probeReply: NoraGenerateResult | null = null;
   let probeConsumed = false;
   let attachmentProbeUsed = false;
+  let attachmentQualProbeRan = false;
 
   // C19: when attachment is not forced/explicit, qualify first then resolve with structured fields.
   if (!input.workId && input.forceNewWork !== true) {
+    attachmentQualProbeRan = true;
     const probePolicy =
       input.policyOverride ??
       buildCognitivePolicy(input.userText, undefined, { profileHint: "analyse" });
@@ -1351,7 +1362,8 @@ export async function runNoraCognitiveTurn(
       ckiDelivery: input.ckiDelivery,
       toolScope: input.toolScope,
       policyOverride: probePolicyUsed,
-      attachmentQualificationOnly: attachmentOnly,
+      // Attachment probe only — never independent mission/tools before a claimed cognitive work.
+      attachmentQualificationOnly: true,
       workResources: {
         inputTokens: 0,
         outputTokens: 0,
@@ -1444,8 +1456,9 @@ export async function runNoraCognitiveTurn(
     });
   }
 
-  // C20: ambiguity / clarify — do not invent a new cognitive work; return AWAIT_PILOT.
-  if (attachment.needsClarify && attachmentProbeUsed) {
+  // Ambiguous attachment is a technical state and a set of choices.
+  // Studio does not write the question, and does not call the turn complete.
+  if (attachment.needsClarify) {
     const qualification = attachmentLimitQualification({
       userText: input.userText,
       works: candidates.filter(
@@ -1456,92 +1469,46 @@ export async function runNoraCognitiveTurn(
       ),
       kind: "clarify",
     });
+    const basePolicy = buildCognitivePolicy(input.userText, undefined, {
+      profileHint: "analyse",
+    });
+    const shell: NoraGenerateResult = probeReply ?? {
+      content: "",
+      status: "UNKNOWN",
+      generationId: `clarify-${input.turnCommandId ?? input.preparationId}`,
+      mode: "deterministic-fixture",
+      policy: basePolicy,
+      modelRequested: basePolicy.modelRequested,
+      modelApplied: null,
+      effortRequested: basePolicy.effortRequested,
+      effortApplied: null,
+      attempts: [],
+      toolCallsObserved: 0,
+      d4CharsReturned: 0,
+      observedToolSources: [],
+      qualification,
+    };
     return {
-      ...(probeReply as NoraGenerateResult),
-      content: qualification.replyDraft,
-      status: "COMPLETE",
+      ...shell,
+      content: "",
+      status: "UNKNOWN",
+      streamingNotes: "ATTACHMENT_CLARIFY",
       toolCallsObserved: 0,
       observedToolSources: [],
       qualification,
+      attachmentRecoveryEligible: true,
       conductor: {
         workId: "",
         revision: 0,
         segmentsRun: 0,
         resumed: false,
         suspended: false,
-        suspendReason: null,
+        suspendReason: "ATTACHMENT_CLARIFY",
         investigation: {
           ...createEmptyInvestigation(input.userText),
           remainingWork: ["CLARIFY_COGNITIVE_WORK_ATTACHMENT"],
         },
-        production: { kind: "REPLY", status: "PARTIAL", parts: [] },
-      },
-    };
-  }
-
-  if (attachment.needsClarify) {
-    const clarifyText =
-      "Plusieurs travaux cognitifs sont candidats. Précisez lequel continuer, ou confirmez une demande indépendante.";
-    const basePolicy = buildCognitivePolicy(input.userText, undefined, {
-      profileHint: "analyse",
-    });
-    const clarify: NoraGenerateResult = probeReply
-      ? {
-          ...probeReply,
-          content:
-            attachment.reason === "ATTACHMENT_UNDETERMINED"
-              ? clarifyText
-              : probeReply.content?.trim() || clarifyText,
-          status: "COMPLETE",
-        }
-      : {
-          content: clarifyText,
-          status: "COMPLETE",
-          generationId: `clarify-${Date.now()}`,
-          mode: "deterministic-fixture",
-          policy: basePolicy,
-          modelRequested: basePolicy.modelRequested,
-          modelApplied: null,
-          effortRequested: basePolicy.effortRequested,
-          effortApplied: null,
-          attempts: [],
-          toolCallsObserved: 0,
-          d4CharsReturned: 0,
-          observedToolSources: [],
-          qualification: unavailableQualification(
-            "CLARIFY_COGNITIVE_WORK_ATTACHMENT",
-            clarifyText,
-          ),
-        };
-    const q: NoraTurnQualification = {
-      ...clarify.qualification,
-      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-      status: "NEEDS_CLARIFICATION",
-      workDisposition: "AWAIT_PILOT",
-      cognitiveWorkRelation: "CLARIFY",
-      intents: [],
-      replyDraft:
-        clarify.qualification.replyDraft ||
-        clarify.content ||
-        clarifyText,
-    };
-    return {
-      ...clarify,
-      content: clarify.content,
-      qualification: q,
-      status: "COMPLETE",
-      conductor: {
-        workId: "",
-        revision: 0,
-        segmentsRun: attachment.reason === "ATTACHMENT_UNDETERMINED" ? 0 : probeReply ? 1 : 0,
-        resumed: false,
-        suspended: false,
-        suspendReason: null,
-        investigation: {
-          ...createEmptyInvestigation(input.userText),
-          remainingWork: ["CLARIFY_COGNITIVE_WORK_ATTACHMENT"],
-        },
-        production: { kind: "REPLY", status: "PARTIAL", parts: [] },
+        production: { kind: "NONE", status: "IDLE", parts: [] },
       },
     };
   }
@@ -1874,10 +1841,7 @@ export async function runNoraCognitiveTurn(
           work.state.proposedCognitiveModel ?? policy.modelRequested;
         const refusedEffort =
           work.state.proposedCognitiveEffort ?? policy.effortRequested;
-        const suspendReplyText = buildResourceContinuitySuspendMessage(
-          refusedModel,
-          refusedEffort,
-        );
+        const suspendReplyText = "";
         const suspendQualification = unavailableQualification(
           "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
         );
@@ -1920,6 +1884,7 @@ export async function runNoraCognitiveTurn(
           },
         };
       }
+      let replyUsesDurableIncorporation = false;
       let probeCarry = carryUnconsumedProbeResources({
         workInputTokens: work.resources.inputTokens ?? 0,
         workOutputTokens: work.resources.outputTokens ?? 0,
@@ -1934,7 +1899,8 @@ export async function runNoraCognitiveTurn(
         segmentIndex === 0 &&
         !probeConsumed &&
         !hasPriorAcquis &&
-        !attachmentProbeUsed
+        !attachmentProbeUsed &&
+        !attachmentQualProbeRan
       ) {
         probeConsumed = true;
         reply = probeReply;
@@ -1956,12 +1922,19 @@ export async function runNoraCognitiveTurn(
         // FinOps / reallocation trace: use work-level ordinal (segmentCalls), not the
         // per-invocation local segmentIndex which resets to 0 on each product turn.
         const workSegmentOrdinal = work.resources.segmentCalls ?? 0;
-        const probeUsage = probeReply ? usageFromReply(probeReply) : null;
+        const probeCarriesIntoWork =
+          probeReply != null &&
+          (!attachmentQualProbeRan || qualProbeUsageCarriesIntoWork(probeReply));
+        const probeUsage =
+          probeCarriesIntoWork && probeReply != null
+            ? usageFromReply(probeReply)
+            : null;
         probeCarry = carryUnconsumedProbeResources({
           workInputTokens: work.resources.inputTokens ?? 0,
           workOutputTokens: work.resources.outputTokens ?? 0,
           workSegmentCalls: work.resources.segmentCalls ?? 0,
-          probeContacted: probeReply?.mode === "openai-agents-sdk-live",
+          probeContacted:
+            probeCarriesIntoWork && probeReply?.mode === "openai-agents-sdk-live",
           probeConsumed: false,
           probeInputTokens: probeUsage?.inputTokens ?? null,
           probeOutputTokens: probeUsage?.outputTokens ?? null,
@@ -2008,9 +1981,19 @@ export async function runNoraCognitiveTurn(
             segmentCalls: probeCarry.segmentCalls,
             unknownUnreconciled:
               probeCarry.unknownUnreconciled ||
-              (work.resources.limits ?? []).includes("COGNITIVE_USAGE_UNRECONCILED"),
-            partialUnreconciled: probeCarry.partialUnreconciled,
+              usageReconciliationFlags(work.resources).unknownUnreconciled,
+            partialUnreconciled:
+              probeCarry.partialUnreconciled ||
+              usageReconciliationFlags(work.resources).partialUnreconciled,
+            emissionHolds: work.resources.emissionHolds,
           },
+          durableEmission: work.ownerToken
+            ? {
+                pilotId: input.pilotId,
+                workId: work.id,
+                ownerToken: work.ownerToken,
+              }
+            : null,
           continuityStudio: buildStudioContinuityFromWork(
             work,
             {
@@ -2046,6 +2029,12 @@ export async function runNoraCognitiveTurn(
         });
       }
       segmentBox.reply = reply;
+      // substituted-accounting stubs carry probe+segment totals on the work;
+      // native adapter + frontier settlement incorporate the segment separately.
+      if (work.ownerToken) {
+        replyUsesDurableIncorporation =
+          reply.usage?.provenance !== "substituted-accounting";
+      }
       const investigation = mergeInvestigationFromReply(
         work.state.intentSummary
           ? work.state
@@ -2125,6 +2114,13 @@ export async function runNoraCognitiveTurn(
       // segment inside the conductor.
       const continueWork = false;
       const usage = usageFromReply(reply);
+      const remainder = segmentTokenRemainder({
+        replyUsesDurableIncorporation,
+        replyInputTokens: usage.inputTokens,
+        replyOutputTokens: usage.outputTokens,
+        probeAddedInputTokens: probeCarry.addedInputTokens,
+        probeAddedOutputTokens: probeCarry.addedOutputTokens,
+      });
       const production = documentProductionFromReply(
         work,
         reply,
@@ -2141,14 +2137,8 @@ export async function runNoraCognitiveTurn(
         technicalFailure,
         technicalBoundary,
         resourcesDelta: {
-          inputTokens:
-            usage.inputTokens == null && probeCarry.addedInputTokens === 0
-              ? null
-              : (usage.inputTokens ?? 0) + probeCarry.addedInputTokens,
-          outputTokens:
-            usage.outputTokens == null && probeCarry.addedOutputTokens === 0
-              ? null
-              : (usage.outputTokens ?? 0) + probeCarry.addedOutputTokens,
+          inputTokens: remainder.inputTokens,
+          outputTokens: remainder.outputTokens,
           reasoningTokens: usage.reasoningTokens,
           // cachedInputTokens in limits only — do not double-count in token budget
           cacheTokens: usage.cachedInputTokens,
@@ -2161,6 +2151,15 @@ export async function runNoraCognitiveTurn(
               reply.toolOperations.webOpen +
               reply.toolOperations.webRead
             : undefined,
+          usageReconciliation: probeCarry.unknownUnreconciled
+            ? "UNRECONCILED"
+            : replyUsesDurableIncorporation
+              ? undefined
+              : nextUsageReconciliation(
+                  undefined,
+                  usage.inputTokens,
+                  usage.outputTokens,
+                ),
           limits: [
             ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
               ? ["COGNITIVE_USAGE_UNRECONCILED"]
@@ -2211,18 +2210,8 @@ export async function runNoraCognitiveTurn(
     ) {
       // S2 — explicit refusal/restitution; do not bury under generic partial template.
       content = conductor.replyText;
-    } else {
-      // A4 — restitution from durable acquis, not last provider fragment alone.
-      content = composeInvestigationPartialRestitution({
-        state: {
-          ...conductor.investigation,
-          cognitiveWorkId: conductor.work.id,
-          cognitiveRevision: conductor.work.revision,
-        },
-        production: conductor.production,
-        suspendReason: conductor.suspendReason,
-        sourceFallback: lastReply.observedToolSources,
-      });
+    } else if (!content.trim()) {
+      content = "";
     }
   }
 

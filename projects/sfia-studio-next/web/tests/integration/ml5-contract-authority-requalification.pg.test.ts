@@ -12,6 +12,7 @@ import { join } from "path";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { cognitiveWorks, effectAttempts, technicalContracts } from "@/db/schema";
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
 import {
@@ -73,6 +74,11 @@ async function turn(
   seeded: Awaited<ReturnType<typeof seedPilotProjectWithCognitiveFiliation>>,
   extra: Partial<Parameters<typeof bridgeNoraTurnToContractPreparation>[0]> = {},
 ) {
+  const productionInstruction =
+    extra.productionInstruction ?? "Construire une page locale autonome à partir des documents fictifs.";
+  const acceptanceCriteria = extra.acceptanceCriteria ?? ["la page s'ouvre hors ligne"];
+  const expectedResult = extra.expectedResult ?? "Une page locale autonome";
+  const mission = extra.mission ?? "Construire la page locale";
   return bridgeNoraTurnToContractPreparation({
     pilotId: seeded.pilotId,
     projectId: seeded.projectId,
@@ -82,6 +88,22 @@ async function turn(
     userText: "Préparer la réalisation locale",
     workId: seeded.cognitiveWorkId,
     workRevision: seeded.cognitiveRevision,
+    canonicalProduction: canonicalContractProduction({
+      productionInstruction,
+      acceptanceCriteria,
+      desiredOutcome: expectedResult,
+      realizationOperation: extra.realizationOperation ?? "revise",
+      mission,
+      willDo: extra.willDo ?? mission,
+      expectedResult,
+      contractKey: extra.contractKey ?? undefined,
+      applicability: extra.applicability ?? undefined,
+      originContractId: extra.originContractId ?? undefined,
+      originAttemptId: extra.originAttemptId ?? undefined,
+      interventionId: extra.interventionId ?? undefined,
+      gitNeed: extra.gitNeed ?? undefined,
+      gitEffect: extra.gitEffect ?? undefined,
+    }),
     qualification: {
       status: "QUALIFIED",
       goal: "Préparer la réalisation locale",
@@ -110,6 +132,25 @@ async function turn(
 }
 
 describe("PostgreSQL contract confirmation, authority and attachment", () => {
+  it("records version 1 when revise has no contract and refuses an explicit missing key", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation();
+    const created = await turn(seeded, { realizationOperation: "revise" });
+    expect(created.blockedReason).toBeNull();
+    expect(created.prepared?.version).toBe(1);
+    expect(created.prepared?.status).toBe("DRAFT");
+    const missing = await turn(seeded, {
+      realizationOperation: "revise",
+      contractKey: "rctr_absent",
+    });
+    expect(missing.prepared).toBeNull();
+    expect(missing.blockedReason).toMatch(/inexistante/);
+    const rows = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    expect(rows.filter((row) => row.contractKey === created.prepared?.contractKey)).toHaveLength(1);
+  });
+
   beforeAll(() => {
     if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
     process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
@@ -259,13 +300,15 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
       }),
     ).rejects.toThrow(/autre contrat/);
 
-    const confirmed = await turn(seeded, {
-      attemptPrepare: false,
-      realizationOperation: "consult",
-      applicability: "unchanged_applicable",
+    inheritedState.contractConfirmation = {
+      ...inheritedState.contractConfirmation,
+      contractId: draft.contractId,
       contractKey: draft.contractKey,
-    });
-    expect(confirmed.prepared).toBeNull();
+    };
+    await db
+      .update(cognitiveWorks)
+      .set({ stateJson: JSON.stringify(inheritedState) })
+      .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
     const snap = await loadInvestigationSnapshot({
       pilotId: seeded.pilotId,
       preparationId: seeded.preparationId,
@@ -379,17 +422,7 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
     });
     await db
       .update(technicalContracts)
-      .set({
-        readinessJson: JSON.stringify({
-          ready: true,
-          cognitiveFiliation: {
-            originRevision: seeded.cognitiveRevision,
-            qualificationRevision: seeded.cognitiveRevision + 4,
-            fingerprint: contract.fingerprint,
-            workId: seeded.cognitiveWorkId,
-          },
-        }),
-      })
+      .set({ fingerprint: "empreinte-remplacee" })
       .where(eq(technicalContracts.id, contract.contractId));
     await expect(
       dispatchCursorExecution({
@@ -397,7 +430,7 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
         projectId: seeded.projectId,
         attemptId: prepared.attemptId,
       }),
-    ).rejects.toThrow(/mandat/i);
+    ).rejects.toThrow(/modifié|empreinte|mandat/i);
     const before = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
     )[0]!;
@@ -447,17 +480,7 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
     continuityTestHooks.afterClaimBeforeRecheck = async () => {
       await db
         .update(technicalContracts)
-        .set({
-          readinessJson: JSON.stringify({
-            ready: true,
-            cognitiveFiliation: {
-              originRevision: seeded.cognitiveRevision,
-              qualificationRevision: seeded.cognitiveRevision + 7,
-              fingerprint: second.fingerprint,
-              workId: seeded.cognitiveWorkId,
-            },
-          }),
-        })
+        .set({ fingerprint: "empreinte-pendant-claim" })
         .where(eq(technicalContracts.id, second.contractId));
     };
     await expect(
@@ -466,7 +489,7 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
         projectId: seeded.projectId,
         attemptId: reserved.attemptId,
       }),
-    ).rejects.toThrow(/requalification|mandat/i);
+    ).rejects.toThrow(/modifié|empreinte|mandat|requalification/i);
     continuityTestHooks.afterClaimBeforeRecheck = null;
     const failed = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, reserved.attemptId))
@@ -475,6 +498,10 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
     expect(failed.resultJson).toContain("MANDATE_OBSOLETE_AFTER_CLAIM");
     expect(failed.resultJson).not.toContain("sendRequestedAt");
     expect(getScriptedRun(reserved.attemptId)).toBeNull();
+    await db
+      .update(technicalContracts)
+      .set({ fingerprint: second.fingerprint })
+      .where(eq(technicalContracts.id, second.contractId));
 
     const continued = await prepareCursorExecution({
       pilotId: seeded.pilotId,
@@ -570,23 +597,21 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
         }),
       })
       .where(eq(technicalContracts.id, contract.contractId));
-    await expect(
-      authorizeCursorExecution({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        attemptId: prepared.attemptId,
-        statement: "Oui sur une qualification qui n'est plus celle inspectée",
-        inspectedFingerprint: contract.fingerprint,
-        inspectedQualificationRef: inspectedRef,
-        confirmed: true,
-      }),
-    ).rejects.toThrow(/qualification a changé/);
+    const authorized = await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Oui sur le contrat inspecté, malgré une révision cognitive",
+      inspectedFingerprint: contract.fingerprint,
+      inspectedQualificationRef: inspectedRef,
+      confirmed: true,
+    });
+    expect(authorized.decisionId).toBeTruthy();
     const row = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId))
     )[0]!;
-    expect(row.status).toBe("REQUIRES_REQUALIFICATION");
-    expect(row.decisionId).toBeNull();
-    expect(getScriptedRun(prepared.attemptId)).toBeNull();
+    expect(row.status === "AUTHORIZED" || row.status === "DISPATCHED").toBe(true);
+    expect(row.decisionId).toBeTruthy();
     const current = await getTechnicalContract({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,
@@ -598,17 +623,17 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
       fingerprint: current.fingerprint,
       readiness: current.readiness,
     });
-    const again = await prepareCursorExecution({
-      pilotId: seeded.pilotId,
-      projectId: seeded.projectId,
-      contractId: contract.contractId,
-      correlationKey: newId("corr"),
-      workspaceKey: "default",
-      inspectedQualificationRef: currentRef,
-    });
-    expect(again.status).toBe("PREPARED");
-    expect(again.attemptId).not.toBe(prepared.attemptId);
-    expect(getScriptedRun(again.attemptId)).toBeNull();
+    expect(currentRef).toBe(inspectedRef);
+    await expect(
+      prepareCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        contractId: contract.contractId,
+        correlationKey: newId("corr"),
+        workspaceKey: "default",
+        inspectedQualificationRef: currentRef,
+      }),
+    ).rejects.toThrow(/seconde réalisation/);
   });
 
   it("closes a consultation without a human refusal and allows a new preparation", async () => {
@@ -734,7 +759,7 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
       .update(cognitiveWorks)
       .set({ status: "OPEN", interruptCause: "CONTINUE" })
       .where(eq(cognitiveWorks.id, seeded.cognitiveWorkId));
-    const refused = await assessTechnicalContractMandateApplicability(input);
-    expect(refused.ok).toBe(false);
+    const stillApplicable = await assessTechnicalContractMandateApplicability(input);
+    expect(stillApplicable.ok).toBe(true);
   });
 });

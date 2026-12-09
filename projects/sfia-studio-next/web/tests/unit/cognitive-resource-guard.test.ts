@@ -49,14 +49,13 @@ describe("experimental SDK turn ceiling", () => {
     noteSubstitutedProviderTransport(false);
   });
 
-  it("keeps the historical ceiling unless 32 is confined to a substituted transport", () => {
-    expect(maxTurnsForPolicy(policy)).toBe(8);
-    process.env.SFIA_EXPERIMENTAL_SDK_MAX_TURNS = "32";
-    expect(maxTurnsForPolicy(policy)).toBe(8);
+  it("uses 32 nominal turns and keeps the test boundary historical", () => {
+    expect(maxTurnsForPolicy(policy)).toBe(32);
     noteSubstitutedProviderTransport(true);
     expect(maxTurnsForPolicy(policy)).toBe(32);
-    noteSubstitutedProviderTransport(false);
-    expect(maxTurnsForPolicy(policy)).toBe(8);
+    expect(
+      maxTurnsForPolicy({ ...policy, profileType: "TEST_BOUNDARY" }),
+    ).toBe(8);
   });
 });
 

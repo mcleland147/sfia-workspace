@@ -29,6 +29,10 @@ import {
   type GitHubAppLoadedCredentials,
   parseFullName,
 } from "./github-app-config";
+import {
+  listReposAcrossInstallations,
+  listUserInstallationsForApp,
+} from "./github-app-user-oauth";
 import { classifyPublicationPath } from "./path-policy";
 import type {
   DirectoryEntry,
@@ -132,8 +136,12 @@ export class RealGitHubReadProvider implements GitHubProvider {
     this.fetchImpl = fetchImpl;
   }
 
+  /** Test seam. Production reads the sealed token of the same pilot. */
+  userTokenForTests: ((pilotId: string) => Promise<string>) | null = null;
+
   /** User-to-server token for the CONNECTED pilot — no installation substitute. */
   private async userAccessToken(pilotId: string): Promise<string> {
+    if (this.userTokenForTests) return this.userTokenForTests(pilotId);
     const auth = (
       await db
         .select()
@@ -185,56 +193,31 @@ export class RealGitHubReadProvider implements GitHubProvider {
   }
 
   /**
-   * READ token strategy: prefer installation-to-server (same as blob/ref reads),
-   * fall back to user OAuth when installation lacks PR pull permission (403/401).
-   * Mutations must keep using userAccessToken exclusively.
+   * Product reads use the pilot user token only.
+   * A denial is final: the installation token is not a fallback.
    */
   private async withReadToken<T>(
     pilotId: string,
     run: (token: string) => Promise<T>,
   ): Promise<T> {
-    try {
-      const install = await this.installationToken();
-      return await run(install);
-    } catch (e) {
-      const err = e instanceof StudioError ? e : null;
-      const status = err?.httpStatus;
-      const code = err?.code;
-      const retryable =
-        code === "ACCESS_DENIED" ||
-        status === 401 ||
-        status === 403 ||
-        (typeof err?.message === "string" && /FORBIDDEN|UNAUTHORIZED|403|401/i.test(err.message));
-      if (!retryable) throw e;
-      const user = await this.userAccessToken(pilotId);
-      return await run(user);
-    }
+    const user = await this.userAccessToken(pilotId);
+    return run(user);
   }
 
   async listInstallationRepos(
-    _pilotId: string,
+    pilotId: string,
     installationId: string,
   ): Promise<InstallationRepo[]> {
-    if (installationId !== this.creds.installationId) {
-      throw new StudioError("ACCESS_DENIED", "Installation ID hors mandat REAL READ", {
+    const token = await this.userAccessToken(pilotId);
+    const visible = await listUserInstallationsForApp(token, this.creds.appId, this.fetchImpl);
+    const match = visible.find((item) => item.id === installationId);
+    if (!match || match.suspendedAt) {
+      throw new StudioError("ACCESS_DENIED", "Installation inaccessible pour cette identité", {
         httpStatus: 403,
       });
     }
-    const token = await this.installationToken();
-    const repos = await listInstallationRepositories(token, this.fetchImpl);
-    const allow = this.creds.allowedFullNames?.length
-      ? this.creds.allowedFullNames
-      : [this.creds.allowedFullName];
-    const allowSet = new Set(allow.map((n) => n.toLowerCase()));
-    const allowed = repos.filter((r) => allowSet.has(r.fullName.toLowerCase()));
-    if (allowed.length === 0) {
-      throw new StudioError(
-        "ACCESS_DENIED",
-        `Aucun dépôt allowlist (${allow.join(", ")}) inclus dans l'installation`,
-        { httpStatus: 403 },
-      );
-    }
-    return allowed.map((r) => {
+    const repos = await listReposAcrossInstallations(token, [match], this.fetchImpl);
+    return repos.map((r) => {
       const { owner, name } = parseFullName(r.fullName);
       return {
         id: String(r.id),
@@ -247,10 +230,9 @@ export class RealGitHubReadProvider implements GitHubProvider {
   }
 
   async getRefSha(pilotId: string, fullName: string, ref: string): Promise<string> {
-    void pilotId;
-    assertAllowedRepo(this.creds, fullName);
-    const token = await this.installationToken();
-    return fetchRefSha(token, fullName, ref, this.fetchImpl);
+    return this.withReadToken(pilotId, (token) =>
+      fetchRefSha(token, fullName, ref, this.fetchImpl),
+    );
   }
 
   async getFileContent(
@@ -259,10 +241,9 @@ export class RealGitHubReadProvider implements GitHubProvider {
     path: string,
     ref: string,
   ): Promise<FileContentResult> {
-    void pilotId;
-    assertAllowedRepo(this.creds, fullName);
-    const token = await this.installationToken();
-    const file = await fetchFileContentUtf8(token, fullName, path, ref, this.fetchImpl);
+    const file = await this.withReadToken(pilotId, (token) =>
+      fetchFileContentUtf8(token, fullName, path, ref, this.fetchImpl),
+    );
     return {
       path: file.path,
       ref: file.ref,
@@ -279,17 +260,15 @@ export class RealGitHubReadProvider implements GitHubProvider {
     path: string,
     ref: string,
   ): Promise<DirectoryEntry[]> {
-    void pilotId;
-    assertAllowedRepo(this.creds, fullName);
-    const token = await this.installationToken();
-    return fetchDirectoryListing(token, fullName, path, ref, this.fetchImpl);
+    return this.withReadToken(pilotId, (token) =>
+      fetchDirectoryListing(token, fullName, path, ref, this.fetchImpl),
+    );
   }
 
   async listRefs(pilotId: string, fullName: string, refPrefix?: string) {
-    void pilotId;
-    assertAllowedRepo(this.creds, fullName);
-    const token = await this.installationToken();
-    const listed = await fetchMatchingRefs(token, fullName, refPrefix, this.fetchImpl);
+    const listed = await this.withReadToken(pilotId, (token) =>
+      fetchMatchingRefs(token, fullName, refPrefix, this.fetchImpl),
+    );
     return {
       refs: listed.refs,
       incompleteCoverage: listed.incompleteCoverage,
@@ -412,7 +391,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
     publicationMarker?: string;
     expectedHeadSha?: string;
   }): Promise<{ matches: PullRequestInfo[]; ambiguous: boolean }> {
-    assertAllowedRepo(this.creds, input.fullName);
     const listed = await this.withReadToken(input.pilotId, (token) =>
       listPullRequestsRemote({
         token,
@@ -465,7 +443,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
     incompleteCoverage: boolean;
     matchedCount: number;
   }> {
-    assertAllowedRepo(this.creds, input.fullName);
     const bound = 20;
     const listed = await this.withReadToken(input.pilotId, (token) =>
       listPullRequestsRemote({
@@ -505,7 +482,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
     incompleteCoverage: boolean;
     matchedCount: number;
   }> {
-    assertAllowedRepo(this.creds, fullName);
     return this.withReadToken(pilotId, (token) =>
       listPullRequestFilesRemote({
         token,
@@ -543,7 +519,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
     fullName: string,
     prNumber: number,
   ): Promise<PullRequestInfo> {
-    assertAllowedRepo(this.creds, fullName);
     const pr = await this.withReadToken(pilotId, (token) =>
       fetchPullRequestRemote({
         token,
@@ -570,7 +545,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
   }
 
   async getCommit(pilotId: string, fullName: string, ref: string) {
-    assertAllowedRepo(this.creds, fullName);
     return this.withReadToken(pilotId, (token) =>
       fetchCommitRemote({
         token,
@@ -583,7 +557,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
   }
 
   async compareRefs(pilotId: string, fullName: string, base: string, head: string) {
-    assertAllowedRepo(this.creds, fullName);
     return this.withReadToken(pilotId, (token) =>
       compareCommitsRemote({
         token,
@@ -597,7 +570,6 @@ export class RealGitHubReadProvider implements GitHubProvider {
   }
 
   async getCommitStatus(pilotId: string, fullName: string, ref: string) {
-    assertAllowedRepo(this.creds, fullName);
     return this.withReadToken(pilotId, (token) =>
       fetchCommitStatusRemote({
         token,

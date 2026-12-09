@@ -87,14 +87,20 @@ describe("structured output failure boundary", () => {
     expect(outcome.capture.recoveredLocallyValid).toBe(false);
   });
 
-  it("reproduces the redacted SDK rejection and keeps the field path", async () => {
+  it("keeps the reply when the qualification status is unusable", async () => {
     const outcome = await runGuarded(validBody({ status: 4 }));
+    expect(outcome.ok).toBe(true);
+    expect(outcome.capture.path).toBe("status");
+    expect(outcome.capture.recoveredLocallyValid).toBe(true);
+    const output = outcome.result?.finalOutput as { replyDraft?: string; intents?: unknown[] };
+    expect(output.replyDraft).toContain("Réponse");
+    expect(output.intents).toEqual([]);
+  });
+
+  it("still rejects a final output that has no reply", async () => {
+    const outcome = await runGuarded(validBody({ replyDraft: 4 }));
     expect(outcome.ok).toBe(false);
     expect(outcome.error).toBeInstanceOf(Error);
-    expect((outcome.error as Error).message).toBe(SDK_REDACTED_FINAL_OUTPUT_MESSAGE);
-    expect(outcome.capture.path).toBe("status");
-    expect(outcome.capture.rule).toBe("invalid_value");
-    expect(outcome.capture.sdkRedacted).toBe(false);
   });
 
   it("keeps a qualification when the provider schema sends a null assessment", async () => {
@@ -137,13 +143,13 @@ describe("structured output failure boundary", () => {
     expect(output.preparationAssessment).toBe("BASE_SUFFICIENTE");
   });
 
-  it("still rejects the turn when another field is invalid", async () => {
+  it("keeps the reply when status is invalid even if an assessment was detached", async () => {
     const outcome = await runGuarded(
       validBody({ preparationAssessment: null, status: 4 }),
     );
-    expect(outcome.ok).toBe(false);
+    expect(outcome.ok).toBe(true);
     expect(outcome.capture.path).toBe("status");
-    expect(outcome.capture.recoveredLocallyValid).toBe(false);
+    expect(outcome.capture.recoveredLocallyValid).toBe(true);
   });
 
   it("does not let a non-string preparation title fail the qualification", async () => {
@@ -315,9 +321,11 @@ describe("structured output failure boundary", () => {
       },
     };
     const refused = bindLiveStructuredOutputGuard(refusing);
-    expect(() => refusing.processFinalOutput(validBody({ status: 4 }))).toThrow(
+    const recoveredReply = refusing.processFinalOutput(validBody({ status: 4 }));
+    expect(refused.recoveredLocallyValid).toBe(true);
+    expect(validateNoraTurnQualification(recoveredReply).ok).toBe(true);
+    expect(() => refusing.processFinalOutput(validBody({ replyDraft: 4 }))).toThrow(
       SDK_REDACTED_FINAL_OUTPUT_MESSAGE,
     );
-    expect(refused.recoveredLocallyValid).toBe(false);
   });
 });

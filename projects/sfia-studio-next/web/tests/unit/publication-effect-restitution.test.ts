@@ -1,9 +1,5 @@
-import { describe, expect, it, afterEach } from "vitest";
-import {
-  composePublicationEffectRestitution,
-  publicationWriteGate,
-  stripPublicationPreEffectHedges,
-} from "@/domains/conversation/publication-effect-restitution";
+import { describe, expect, it } from "vitest";
+import { publicationWriteGate } from "@/domains/conversation/publication-effect-restitution";
 import {
   parseRevisionNumberHint,
   resolvePublicationDocumentTarget,
@@ -30,122 +26,7 @@ const docs = [
   },
 ] as never;
 
-describe("publication-effect-restitution", () => {
-  const prevProvider = process.env.STUDIO_GITHUB_PROVIDER;
-  const prevMut = process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
-
-  afterEach(() => {
-    if (prevProvider === undefined) delete process.env.STUDIO_GITHUB_PROVIDER;
-    else process.env.STUDIO_GITHUB_PROVIDER = prevProvider;
-    if (prevMut === undefined) delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
-    else process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = prevMut;
-  });
-
-  it("strips pre-effect Studio confirmation hedge", () => {
-    const raw =
-      "Je publie le document tel quel. La publication reste à confirmer par Studio.";
-    expect(stripPublicationPreEffectHedges(raw)).not.toMatch(/reste à confirmer/i);
-  });
-
-  it("WRITE-off restitution is coherent — no premature success retained", () => {
-    const out = composePublicationEffectRestitution({
-      priorContent:
-        "Je publie le document sur GitHub. La publication reste à confirmer par Studio.",
-      effect: {
-        attempted: true,
-        outcome: "REFUSED_WRITE_DISABLED",
-        reason: "STUDIO_GITHUB_ALLOW_MUTATIONS≠documentary",
-      },
-    });
-    expect(out).toMatch(/n'a pas été effectuée/i);
-    expect(out).not.toMatch(/reste à confirmer/i);
-    expect(out).not.toMatch(/Je publie/i);
-    expect(out).toMatch(/ne sont pas disponibles/i);
-  });
-
-  it("COMPLETED restitution confirms effect without inventing merge", () => {
-    const out = composePublicationEffectRestitution({
-      priorContent: "Document prêt. La publication reste à confirmer par Studio.",
-      effect: {
-        attempted: true,
-        outcome: "COMPLETED",
-        documentTitle: "Références externes",
-        revisionNumber: 2,
-        repositoryFullName: "acme/demo",
-        publicationBranch: "sfia/pub/demo",
-      },
-    });
-    expect(out).toMatch(/a été publié/i);
-    expect(out).toMatch(/révision 2/);
-    expect(out).toMatch(/Aucune fusion/i);
-    expect(out).not.toMatch(/reste à confirmer/i);
-  });
-
-  it("COMPLETED restitution includes path, commit, PR and file link (PR#19 shape)", () => {
-    const out = composePublicationEffectRestitution({
-      priorContent: "",
-      effect: {
-        attempted: true,
-        outcome: "COMPLETED",
-        documentTitle: "Références externes — Enseignements de Chantiers360",
-        revisionNumber: 2,
-        repositoryFullName: "mcleland147/chantiers360",
-        publicationBranch: "sfia/pub-3ab1e0c2eb6b7499",
-        targetPath: "references-externes-enseignements-chantiers360.md",
-        baseBranch: "main",
-        commitSha: "16f9961ef2ee6d13235e56059313f691521947fd",
-        prNumber: 19,
-        prUrl: "https://github.com/mcleland147/chantiers360/pull/19",
-        fileUrl:
-          "https://github.com/mcleland147/chantiers360/blob/16f9961ef2ee6d13235e56059313f691521947fd/references-externes-enseignements-chantiers360.md",
-        mergeObserved: false,
-      },
-    });
-    expect(out).toMatch(/a été publié/i);
-    expect(out).toMatch(/sfia\/pub-3ab1e0c2eb6b7499/);
-    expect(out).toMatch(/references-externes-enseignements-chantiers360\.md/);
-    expect(out).toMatch(/16f9961ef2ee6d13235e56059313f691521947fd/);
-    expect(out).toMatch(/PR #19/);
-    expect(out).toMatch(/github\.com\/mcleland147\/chantiers360\/pull\/19/);
-    expect(out).toMatch(/Aucune fusion vers `main`/i);
-    expect(out).not.toMatch(/fusionnée/i);
-  });
-
-  it("UNKNOWN does not announce success or definitive refusal", () => {
-    const out = composePublicationEffectRestitution({
-      priorContent: "Je publie le document sur GitHub.",
-      effect: { attempted: true, outcome: "UNKNOWN" },
-    });
-    expect(out).toMatch(/encore en vérification/i);
-    expect(out).not.toMatch(/Je publie/i);
-    expect(out).not.toMatch(/a été publié/i);
-    expect(out).not.toMatch(/n'a pas été effectuée/i);
-  });
-
-  it("null effect strips premature success claims (no false publication)", () => {
-    const out = composePublicationEffectRestitution({
-      priorContent: "Je publie le document. La publication reste à confirmer par Studio.",
-      effect: null,
-    });
-    expect(out).not.toMatch(/Je publie/i);
-    expect(out).not.toMatch(/reste à confirmer/i);
-    expect(out).not.toMatch(/a été publié/i);
-  });
-
-  it("NOT_ATTEMPTED states intention without claiming execution", () => {
-    const out = composePublicationEffectRestitution({
-      priorContent: "Je publie le document sur GitHub.",
-      effect: {
-        attempted: true,
-        outcome: "NOT_ATTEMPTED",
-        reason: "Intention reconnue — aucun effet Studio",
-      },
-    });
-    expect(out).toMatch(/Aucune publication n'a été tentée/i);
-    expect(out).not.toMatch(/Je publie/i);
-    expect(out).not.toMatch(/a été publié/i);
-  });
-
+describe("publication write gate", () => {
   it("publicationWriteGate refuses REAL without documentary + WRITE allowlist", () => {
     process.env.STUDIO_GITHUB_PROVIDER = "real";
     delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;

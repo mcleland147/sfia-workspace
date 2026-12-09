@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
 import {
   createTechnicalContract,
@@ -7,8 +8,6 @@ import {
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
 import {
   applyCommonRestitution,
-  resolveAuthorizedRestitutionDestination,
-  restitutionAuthorityGap,
   restitutionBlockedReasons,
 } from "@/domains/execution/restitution-obligations";
 import type { TechnicalContractBody } from "@/domains/execution/types";
@@ -26,15 +25,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ projectId: stri
       projectId,
       contractKey,
     });
-    const contracts = await Promise.all(
-      items.map(async (item) => {
-        const blocked = restitutionBlockedReasons(item.body);
-        const gap = await restitutionAuthorityGap({
-          pilotId: session.pilotId,
-          projectId,
-          body: item.body,
-        });
-        const reason = gap ?? blocked[0] ?? null;
+    const contracts = items.map((item) => {
+        const reason = restitutionBlockedReasons(item.body)[0] ?? null;
         return {
           ...item,
           qualificationRef: qualificationInspectionRef({
@@ -44,12 +36,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ projectId: stri
             readiness: item.readiness,
           }),
           currentApplicability: {
-            applicable: item.status === "READY" && !reason,
+            applicable: contractStatusAdmitsExecution(item.status) && !reason,
             reason,
           },
         };
-      }),
-    );
+      });
     return NextResponse.json({ contracts });
   } catch (e) {
     const mapped = studioErrorResponse(e);
@@ -95,13 +86,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
     }
 
     // Manual/API create: always DRAFT. READY only via server-side /ready route (CF-02).
-    // Obligations are rewritten canonically. A client text cannot add or remove them.
-    const destination = await resolveAuthorizedRestitutionDestination({
-      pilotId: session.pilotId,
-      projectId,
-      body: body.body,
-    });
-    const normalized = applyCommonRestitution(body.body, destination, body.contractKey);
+    // Restitution texts are canonical. The Git scope stays as submitted.
+    const normalized = applyCommonRestitution(body.body, body.contractKey);
     const result = await createTechnicalContract({
       pilotId: session.pilotId,
       projectId,

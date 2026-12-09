@@ -9,6 +9,7 @@ export type PrepMessage = {
   role: string;
   content: string;
   status: string;
+  systemNotice?: string | null;
 };
 
 export type PrepLiveActivityEvent = {
@@ -77,6 +78,18 @@ export function PreparationConversation(props: {
         ) : null}
 
         {props.messages.map((m, index) => {
+          if (m.systemNotice && !m.content.trim()) {
+            return (
+              <div
+                key={m.id}
+                className="sas-thread-status sas-thread-status-error"
+                role="status"
+                data-testid="nora-system-notice"
+              >
+                {m.systemNotice}
+              </div>
+            );
+          }
           const isNora = m.role === "assistant";
           const highlight =
             isNora &&
@@ -128,8 +141,8 @@ export function PreparationConversation(props: {
           </div>
         ) : null}
         {props.noraActivity === "error" ? (
-          <div className="sas-thread-status sas-thread-status-error" role="alert">
-            Échec de génération — votre message Pilote est conservé. Vous pouvez renvoyer.
+          <div className="sas-thread-status sas-thread-status-error" role="alert" data-testid="nora-activity-error">
+            La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.
           </div>
         ) : null}
       </div>

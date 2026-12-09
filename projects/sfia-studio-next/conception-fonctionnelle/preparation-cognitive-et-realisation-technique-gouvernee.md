@@ -1,3 +1,44 @@
+## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+
+D7 natif : Nora choisit et produit le contenu via l'opération typée `submit_cursor_contract_production`, sans seconde intention globale ni investigation obligatoire. Studio admet durablement l'opération avant écriture, vérifie la propriété du tour et le fencing transactionnel, matérialise et versionne. V1 et V2 EquipLoans observées en DEV. READY et reprise d'attente sortent du parcours nominal ; Exécuter ouvre une confirmation Oui/Non. C5 et l'armement SDK de campagne retirés du chemin nominal ; préflight MCP bloquant retiré. Autorité du Pilote sur la version exacte, mandat, droits, restrictions opposables, STOP, idempotence et restitution restent. Aucun retour à une qualification cognitive obligatoire. Procura V1 : ouverture de la confirmation, refus tracé et nouvelle proposition après refus observés en RECETTE. Aucun dispatch réel prouvé ou demandé. Les états historiques READY/C5 et les rapports restent lisibles à leur SHA ; ne pas en faire des règles actuelles.
+
+L'expérience nominale reste la consultation libre, la correction par Nora et le choix Oui/Non. Un Non est tracé comme réalisation refusée sans autorisation positive ; une nouvelle proposition sur la même V1 est possible. Le suivi affiche encore « Tentative préparée » malgré refus (anomalie). Règles de campagne historiques superseded ; administration Cursor/MCP/Git côté exploitation selon la décision du 06/12. Titres, hiérarchie, lisibilité, sources, instruction et restitution : réserves du rapport N05, solutions non arbitrées. **N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+[Rapport N05 — consolidation et registre de réserves](../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
+
+## Présentation commune — 7 décembre 2026
+
+Les engagements, les rubriques et l'instruction partagent la même hiérarchie visuelle. Nora est invitée à décrire la mission finale, pas l'acte de révision. Le contenu déjà enregistré n'est pas réécrit pour cela.
+
+## Lecture avant révision — 7 décembre 2026
+
+Nora peut découvrir le registre et relire le contrat courant avant de le réviser. La lecture n'est pas une investigation obligatoire. Studio ne choisit pas le contrat à sa place. La restitution conversationnelle du résultat applicatif reste un chantier distinct, différé par Morris après les deux macro-lots de réserves N05.
+
+## Correctif après qualification — 7 décembre 2026
+
+Nora distingue le sujet de l'intervention et la réalisation confiée. Une révision ponctuelle conserve les exigences encore applicables. Studio affiche les titres produits. Parmi plusieurs contrats, la révision vise l'id ou la clé transmis. Sans cette référence, aucune version n'est créée. Le résultat d'enregistrement reste un fait de Studio, distinct de la préparation décrite par Nora.
+
+## Socle contractuel et documentaire — 7 décembre 2026
+
+Nora choisit le titre et l'instruction technique. Le titre nomme le travail. L'instruction décrit ce que Cursor doit réaliser. Studio la conserve telle quelle, puis ajoute des repères distincts : sources consultées, lectures partielles, découvertes, sources nécessaires à la réalisation, et le besoin Git. Un besoin de Git pour lire ou travailler localement n'autorise pas une publication distante. Une source consultée n'oblige pas Cursor. Le texte affiché comme instruction exacte est le champ d'instruction, pas le contrat intégral ni les métadonnées de lancement. La rubrique des preuves lit le tableau `volets.realizationSources` lorsqu'il existe. Une version historique sans ce tableau ne reçoit pas de liste inventée.
+
+Nora peut relire les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit. L'absence d'enregistrement n'est pas la preuve qu'aucune publication n'existe. Elle propose la publication native existante lorsque le Pilote doit la décider. Aucun gate documentaire n'est ajouté avant Exécuter. Le contrôle de fraîcheur documentaire `assessDeterminingD4Dependencies` a été retiré le 07/12/2026. Une révision documentaire postérieure ne rend pas un contrat inapplicable. La version et l'empreinte du contrat restent opposables.
+
+
+
+> **Addendum normatif — 06/12/2026 (VALIDATED CONTENT, implémentation à réaliser).** [Décision Morris du 06/12/2026 — usage réel RECETTE](../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md). RECETTE est un environnement d'usage et de qualification du produit complet, avec Nora LIVE, Git REAL et Cursor LIVE disponibles durablement pour les capacités effectivement livrées. Aucun armement par scénario, dépôt de campagne, projet, contrat, tentative, identité Cursor préqualifiée ou lane DEV ne conditionne l'usage nominal. Les enveloppes de qualification spéciales restent des outils de test explicites hors parcours ordinaire. Le Pilote décide des effets via les autorisations produit applicables ; les droits effectifs, périmètres, restrictions, intégrité, isolation, STOP et idempotence restent opposables. Ce principe ne donne ni autorité automatique à Nora ni mandat de mutation externe à l'intégrateur. Nora prépare le contrat et interprète les résultats. Studio matérialise, présente la confirmation de la version exacte, transmet après décision humaine et contrôles applicatifs, supervise et restitue. Morris administre Cursor, modèles, MCP, authentifications, accès Git et autres outils hors Studio. Les besoins restent dans le contrat ; Cursor signale les indisponibilités effectives. Studio n'exige ni préqualification MCP ni identité Cursor de campagne ; une absence réelle de credentials, de workspace ou une permission refusée reste une erreur technique explicite, pas un gate de campagne. La confirmation doit pouvoir être examinée et annulée sans appel fournisseur ni décision d'exécution. La conformité des contrôles au point d'effet est maintenue. Les anciennes exigences de préflight MCP ou de qualification C5 sont historiques/superseded lorsqu'elles contredisent cet arbitrage. Le contrôle de dépendances réellement nécessaires (D4) reste une réserve distincte.
+
+## Admission durable — 6 décembre 2026
+
+Le Pilote ne voit pas d'étape supplémentaire. Studio conserve l'opération avant de l'écrire, refuse une écriture si le tour n'est plus possédé, et retrouve un contrat déjà enregistré si la réponse finale n'a pas été confirmée.
+
+## Préparation native — 6 décembre 2026
+
+Nora produit le contrat par un seul appel typé. Studio l'admet, le structure et le conserve. Le Pilote le consulte dans le fil et dans l'écran d'exécution. Il le fait évoluer en parlant à Nora. Exécuter puis confirmer est le seul engagement nominal. Une investigation peut aider Nora. Elle n'est pas une condition du contrat. Une décision seulement proposée n'autorise pas l'exécution.
+
+## Parcours d'exécution — 6 décembre 2026
+
+Nora prépare le contrat. Le Pilote le consulte et peut demander une correction dans la conversation. L'exécution part du bouton Exécuter et de la confirmation. Il n'y a plus d'étape « vérifier si le contrat est prêt » ni de reprise d'attente. Une version historique ne s'exécute pas. Une autorisation ne se reporte pas sur une version nouvelle.
 
 ## Retour dans le projet — 1er décembre 2026
 
@@ -674,7 +715,7 @@ Le **Review Handoff de chaque tentative** comprend un rapport Markdown adapté a
 
 ## 18.4. MCP Figma, Canva et autres — disponibilité et permissions
 
-Le SDK local peut utiliser les serveurs MCP pertinents pour le contrat, **mais un MCP configuré dans Figma/Canva ou dans Cursor Desktop n'est pas automatiquement une capacité accessible sur tous les runtimes**. L'exécuteur doit charger la bonne configuration et posséder une authentification valide. Le préflight vérifie disponibilité réelle, capacité et droits ; si une source obligatoire manque, STOP ou requalification.
+Le SDK local peut utiliser les serveurs MCP pertinents pour le contrat, **mais un MCP configuré dans Figma/Canva ou dans Cursor Desktop n'est pas automatiquement une capacité accessible sur tous les runtimes**. L'exécuteur doit charger la bonne configuration et posséder une authentification valide. La disponibilité et les droits des MCP de Cursor relèvent de l'exploitation ; une indisponibilité effective remontée par Cursor est restituée sans contournement du mandat.
 
 **DEV aujourd'hui** : Mac Morris, Cursor Desktop + SDK sur le même hôte/profil, éventuelle réutilisation des configurations MCP utilisateur/projet et de sessions OAuth déjà établies. **PROD visée** : serveur secondaire, configuration et authentification propres ; ne pas supposer le partage des fichiers ou sessions OAuth du Mac. Les outils MCP autorisés sont **limités au besoin du contrat** : lecture Figma ne donne pas droit à mutation Figma ; ne pas hériter silencieusement de tous les MCP personnels. Toute mutation MCP externe reste soumise à D6 et à une barrière technique effective.
 
@@ -749,7 +790,7 @@ La configuration et l'administration de l'environnement Cursor restent des respo
 
 Les outils MCP nécessaires à une mission peuvent être installés, configurés et authentifiés au préalable dans l'environnement Cursor.
 
-Au lancement, Studio doit seulement établir que les capacités indispensables à la mission sont disponibles dans l'environnement réellement utilisé par le SDK et que les droits applicables ne sont pas dépassés.
+Studio ne préqualifie pas la disponibilité des MCP administrés dans Cursor. Le contrat exprime les besoins ; Cursor utilise ses capacités effectives et signale les difficultés. Studio contrôle ses propres droits et restitue les blocages constatés.
 
 Un MCP indisponible ou bloqué par une approbation non satisfaite produit une indisponibilité ou un STOP explicite. Studio ne doit ni fabriquer une autorisation ni désactiver silencieusement les protections du SDK.
 

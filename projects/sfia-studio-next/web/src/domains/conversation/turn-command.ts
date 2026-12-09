@@ -158,6 +158,11 @@ export const turnRaceHooks: {
    * May mutate the same TX (e.g. revoke token) to force CAS miss + rollback.
    */
   insideTerminalTxAfterInsert?: (tx: FenceTx) => Promise<void>;
+  /**
+   * Runs inside the contract write transaction, before the ownership lock.
+   * A revocation here must make the fence fail and roll back the version.
+   */
+  beforeContractFence?: () => Promise<void>;
 } = {};
 
 export function turnFingerprint(content: string, binding?: string): string {
@@ -638,10 +643,43 @@ export async function findUnresolvedSiblingTurns(args: {
  * Merges into resultJson without changing status. CAS under ownerToken.
  * Does not requalify: callers must pass the already-validated envelope.
  */
+export type CanonicalContractAdmission = {
+  commandId: string;
+  fingerprint: string;
+  production: unknown;
+};
+
+function preserveDurableAdmission(
+  prev: Record<string, unknown>,
+  next: Record<string, unknown>,
+) {
+  if (prev.canonicalContractOperation !== undefined && next.canonicalContractOperation === undefined) {
+    next.canonicalContractOperation = prev.canonicalContractOperation;
+    next.canonicalContractOperationStashedAt = prev.canonicalContractOperationStashedAt;
+  }
+}
+
+export function readCanonicalContractAdmission(
+  resultJson: string | null,
+): CanonicalContractAdmission | null {
+  if (!resultJson) return null;
+  try {
+    const parsed = JSON.parse(resultJson) as { canonicalContractOperation?: CanonicalContractAdmission };
+    const admission = parsed.canonicalContractOperation;
+    if (!admission || typeof admission.commandId !== "string" || typeof admission.fingerprint !== "string") {
+      return null;
+    }
+    return admission;
+  } catch {
+    return null;
+  }
+}
+
 export async function stashTurnQualification(args: {
   commandId: string;
   ownerToken: string;
   qualificationJson: string;
+  canonicalContractOperation?: CanonicalContractAdmission | null;
 }): Promise<{ applied: boolean }> {
   return db.transaction(async (tx) => {
     await tx.execute(
@@ -679,6 +717,12 @@ export async function stashTurnQualification(args: {
     let merged: Record<string, unknown> = {
       semanticQualification: qualification,
       semanticQualificationStashedAt: new Date(turnClock.nowMs()).toISOString(),
+      ...(args.canonicalContractOperation
+        ? {
+            canonicalContractOperation: args.canonicalContractOperation,
+            canonicalContractOperationStashedAt: new Date(turnClock.nowMs()).toISOString(),
+          }
+        : {}),
     };
     if (owned.resultJson) {
       try {
@@ -859,6 +903,7 @@ export async function commitTurnTerminal(args: {
               next.semanticQualification = prev.semanticQualification;
               next.semanticQualificationStashedAt = prev.semanticQualificationStashedAt;
             }
+            preserveDurableAdmission(prev, next);
             if (
               prev.documentCommandBindings !== undefined &&
               next.documentCommandBindings === undefined
@@ -1046,6 +1091,7 @@ export async function completeTurnCommand(args: {
             next.semanticQualification = prev.semanticQualification;
             next.semanticQualificationStashedAt = prev.semanticQualificationStashedAt;
           }
+          preserveDurableAdmission(prev, next);
           if (
             prev.pendingDocumentCandidates !== undefined &&
             next.pendingDocumentCandidates === undefined

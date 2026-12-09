@@ -704,6 +704,9 @@ export function investigationAdmitsContractPreparation(
  * unknown cause, a continuation, a technical interrupt or a suspension is not.
  * Historical rows are not rewritten; they must be requalified.
  */
+export const PILOT_WAIT_NOT_ESTABLISHED =
+  "Attente du Pilote non établie — préparation refusée";
+
 export function openCognitiveWorkAdmitsPreparation(
   status: string,
   interruptCause: string | null | undefined,
@@ -715,7 +718,7 @@ export function openCognitiveWorkAdmitsPreparation(
   if (interruptCause === "AWAIT_PILOT") return { ok: true };
   return {
     ok: false,
-    reason: "Attente du Pilote non établie — préparation refusée",
+    reason: PILOT_WAIT_NOT_ESTABLISHED,
   };
 }
 

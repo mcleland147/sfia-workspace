@@ -183,6 +183,20 @@ function mergeTripleRestitution(
   };
 }
 
+export function executionRefusalRecorded(input: {
+  status?: string | null;
+  decisionId?: string | null;
+  effectConditions?: string | null;
+}): boolean {
+  if (input.status !== "CANCELLED" || !input.decisionId) return false;
+  try {
+    const parsed = JSON.parse(input.effectConditions || "null") as { kind?: string } | null;
+    return parsed?.kind === "CURSOR_EXECUTION_REFUSAL";
+  } catch {
+    return false;
+  }
+}
+
 export function attemptSituation(input: {
   status?: string | null;
   mode?: string | null;
@@ -192,8 +206,12 @@ export function attemptSituation(input: {
   runId?: string | null;
   sendRequestedAt?: string | null;
   observationState?: string | null;
+  refused?: boolean | null;
   preEffectRefusal?: { resumeOpen?: boolean; code?: string | null } | null;
 }): string {
+  if (input.refused) {
+    return "Le Pilote a refusé cette tentative. Aucune transmission n'a été engagée.";
+  }
   if (input.preEffectRefusal?.resumeOpen) {
     return input.preEffectRefusal.code === "AUTHENTICATION_REJECTED"
       ? "La réalisation n'a pas démarré. L'authentification auprès de Cursor a été refusée. Votre autorisation reste enregistrée."

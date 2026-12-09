@@ -90,8 +90,7 @@ export function buildConserveOnlyQualification(input: {
       },
     ],
     clarifications: [],
-    replyDraft:
-      "Je conserve la proposition documentaire que tu as examinée, sans la régénérer.",
+    replyDraft: "",
   };
 }
 

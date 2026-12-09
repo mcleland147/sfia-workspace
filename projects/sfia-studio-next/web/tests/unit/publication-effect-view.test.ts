@@ -3,7 +3,7 @@ import {
   buildPublicationEffectViewFromOwnerPayload,
   formatPublicationOwnerFactsSnippets,
 } from "@/domains/conversation/publication-effect-view";
-import { composePublicationEffectRestitution } from "@/domains/conversation/publication-effect-restitution";
+import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
 
 describe("publication-effect-view owner hydration", () => {
   it("hydrates PR#19 owner payload into complete COMPLETED view", () => {
@@ -36,10 +36,11 @@ describe("publication-effect-view owner hydration", () => {
     expect(view.mergeObserved).toBe(false);
     expect(view.baseBranch).toBe("main");
 
-    const text = composePublicationEffectRestitution({ priorContent: "", effect: view });
-    expect(text).toMatch(/branche `sfia\/pub-3ab1e0c2eb6b7499`/);
-    expect(text).toMatch(/PR #19/);
-    expect(text).toMatch(/Aucune fusion vers `main`/);
+    const text = applicativeFactsForNora({ publication: view });
+    expect(text).toContain("branch=sfia/pub-3ab1e0c2eb6b7499");
+    expect(text).toContain("prNumber=19");
+    expect(text).toContain("outcome=COMPLETED");
+    expect(text).not.toMatch(/a été publié|Aucune fusion/);
   });
 
   it("formats owner snippets without claiming merge from PR_OPEN", () => {

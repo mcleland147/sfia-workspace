@@ -136,25 +136,30 @@ describe("final reception checks", () => {
     const failed = reply({});
     failed.status = "UNKNOWN";
     failed.qualification = { ...failed.qualification, status: "UNAVAILABLE", goal: "" };
-    const result = await turn(async () => failed);
+    const result = await turn(async (input) => {
+      if (input?.attachmentQualificationOnly === true) return failed;
+      throw new Error("conductor must not run after failed attachment probe");
+    });
     expect(result.conductor?.workId ?? "").not.toBe(OPEN_ID);
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
-    expect(result.content).toContain("n'a été modifié");
-    expect(result.content).not.toContain("Réponse.");
-    expect(result.content.toLowerCase()).not.toContain("outil");
+    expect(result.qualification.status).toBe("UNAVAILABLE");
     expect(result.qualification.workDisposition).toBe("AWAIT_PILOT");
     expect(result.qualification.continueChoices?.some((choice) => choice.forceNewCognitiveWork === true)).toBe(true);
   });
 
   it("does not turn a clarify relation into an attachment", async () => {
-    const result = await turn(async () =>
-      reply({
-        cognitiveWorkRelation: "CLARIFY",
-        proposedCognitiveWorkId: OPEN_ID,
-      }),
-    );
+    const result = await turn(async (input) => {
+      if (input?.attachmentQualificationOnly === true) {
+        return reply({
+          cognitiveWorkRelation: "CLARIFY",
+          proposedCognitiveWorkId: OPEN_ID,
+        });
+      }
+      throw new Error("conductor must not run after clarify probe");
+    });
     expect(openOrResumeCognitiveWork).not.toHaveBeenCalled();
-    expect(result.content).toContain("indépendante");
+    expect(result.qualification.status).toBe("NEEDS_CLARIFICATION");
+    expect(result.qualification.cognitiveWorkRelation).toBe("CLARIFY");
     expect(result.qualification.continueChoices?.some((choice) => choice.cognitiveWorkId === OPEN_ID)).toBe(true);
   });
 
@@ -168,6 +173,9 @@ describe("final reception checks", () => {
         attachment: input?.attachmentQualificationOnly,
         tools: input?.policyOverride?.toolAllowlist,
       });
+      if (input?.attachmentQualificationOnly === true) {
+        return reply({ cognitiveWorkRelation: "INDEPENDENT", workDisposition: "COMPLETE" });
+      }
       return reply({ cognitiveWorkRelation: "INDEPENDENT", workDisposition: "COMPLETE" });
     });
     expect(seen[0]?.attachment).toBe(true);
@@ -181,13 +189,15 @@ describe("final reception checks", () => {
   });
 
   it("keeps an explicit continuation on the proposed work", async () => {
-    await turn(async () =>
-      reply({
+    await turn(async (input) => {
+      const payload = reply({
         cognitiveWorkRelation: "CONTINUE",
         proposedCognitiveWorkId: OPEN_ID,
         workDisposition: "CONTINUE",
-      }),
-    );
+      });
+      if (input?.attachmentQualificationOnly === true) return payload;
+      return payload;
+    });
     const calls = openOrResumeCognitiveWork.mock.calls.map(
       (call) => call[0] as { workId?: string | null; forceNew?: boolean },
     );
@@ -195,12 +205,14 @@ describe("final reception checks", () => {
   });
 
   it("opens an independent work instead of reusing the open one", async () => {
-    await turn(async () =>
-      reply({
+    await turn(async (input) => {
+      const payload = reply({
         cognitiveWorkRelation: "INDEPENDENT",
         workDisposition: "COMPLETE",
-      }),
-    );
+      });
+      if (input?.attachmentQualificationOnly === true) return payload;
+      return payload;
+    });
     const calls = openOrResumeCognitiveWork.mock.calls.map(
       (call) => call[0] as { workId?: string | null; forceNew?: boolean },
     );
@@ -222,7 +234,7 @@ describe("final reception checks", () => {
       ["Lectures effectuées :", "• Document · CONSULTED — Règles"],
       [ignored, kept].filter(Boolean),
     );
-    expect(built.content).toContain("le jour même");
+    expect(built.content).toBe("");
     expect(built.content).not.toContain("read_project_document_revision :");
     expect(built.qualification.status).toBe("UNAVAILABLE");
   });

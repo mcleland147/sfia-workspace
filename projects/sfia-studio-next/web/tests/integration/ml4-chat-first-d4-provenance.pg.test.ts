@@ -37,10 +37,7 @@ import {
 } from "@/domains/document/service";
 import { postUserMessageAndNora, listMessages } from "@/domains/conversation/service";
 import { turnRaceHooks } from "@/domains/conversation/turn-command";
-import {
-  extractContractualDocumentProposal,
-  hasCompetingTransactionalClaim,
-} from "@/domains/conversation/document-act";
+import { extractContractualDocumentProposal } from "@/domains/conversation/document-act";
 import { fixtureSemanticQualify } from "@/domains/conversation/fixture-semantic-qualify";
 import { projectStudioEffects } from "@/domains/conversation/semantic-qualification";
 import {
@@ -127,8 +124,9 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
 
     const msgs = await listMessages(pilotId, prep.id);
     const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
-    // Soft ACK — no technical "D4" / status codes; structured + PG prove AVAILABLE.
-    expect(assistant?.content).toMatch(/Résultat d'enregistrement|Nouvelle version disponible/i);
+    expect(assistant?.content).toMatch(/restitution à partir des faits reçus/);
+    expect(assistant?.content).toMatch(/status=AVAILABLE/);
+    expect(assistant?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(assistant?.content).not.toMatch(/Proposition non enregistrée/i);
     expect(assistant?.content).not.toMatch(/Aucun succès d'écriture/i);
     expect(chat.documentSave!.documentId).toBeTruthy();
@@ -161,7 +159,9 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
     expect(chat.documentSave?.documentId).toBeTruthy();
     const msgs = await listMessages(pilotId, prep.id);
     const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
-    expect(assistant?.content).toMatch(/Résultat d'enregistrement|Nouvelle version disponible/i);
+    expect(assistant?.content).toMatch(/restitution à partir des faits reçus/);
+    expect(assistant?.content).toMatch(/status=AVAILABLE/);
+    expect(assistant?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(assistant?.content).not.toMatch(/Proposition non enregistrée/i);
     expect(assistant?.content).not.toMatch(/Aucun enregistrement documentaire/i);
     expect(chat.documentSave?.status).toBe("AVAILABLE");
@@ -285,9 +285,10 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
       const msgs = await listMessages(pilotId, prep.id);
       const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
       const body = assistant?.content ?? "";
-      // Soft ACK — no technical NOT_EXECUTED / reason codes in Nora surface.
-      expect(body).toMatch(/Résultat applicatif|Aucun enregistrement documentaire/i);
-      expect(body).not.toMatch(/Nouvelle version disponible/i);
+      expect(body).toMatch(/restitution à partir des faits reçus/);
+      expect(body).toMatch(/status=NOT_EXECUTED/);
+      expect(body).toMatch(/reason=DOCUMENT_PROPOSAL_MISSING/);
+      expect(body).not.toMatch(/Nouvelle version disponible|Résultat applicatif/);
       expect(body).not.toMatch(/Statut observé: FAILED/);
       expect(body).not.toMatch(/Statut observé: AVAILABLE/);
       expect(body).not.toMatch(/enregistré avec succès/i);
@@ -376,7 +377,9 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
 
     const msgs = await listMessages(pilotId, prep.id);
     const last = msgs.filter((m) => m.role === "assistant").at(-1);
-    expect(last?.content).toMatch(/Résultat d'enregistrement|Nouvelle version disponible/i);
+    expect(last?.content).toMatch(/restitution à partir des faits reçus/);
+    expect(last?.content).toMatch(/status=AVAILABLE/);
+    expect(last?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(last?.content).not.toMatch(/Proposition non enregistrée/i);
   });
 
@@ -775,17 +778,12 @@ Aucune écriture GitHub.
 
     const msgs = await listMessages(pilotId, prep.id);
     const last = msgs.filter((m) => m.role === "assistant").at(-1)!;
-    expect(last.content).toMatch(/Résultat d'enregistrement|Nouvelle version disponible\s*:\s*v2/i);
+    expect(last.content).toMatch(/restitution à partir des faits reçus/);
+    expect(last.content).toMatch(/status=AVAILABLE/);
+    expect(last.content).toContain(`revisionNumber=2`);
+    expect(last.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(result.documentSave?.documentId).toBe(seeded.documentId);
     expect(result.documentSave?.status).toBe("AVAILABLE");
-    expect(
-      hasCompetingTransactionalClaim(last.content, {
-        act: "REVISE",
-        status: "AVAILABLE",
-        documentId: seeded.documentId,
-        revisionNumber: 2,
-      }),
-    ).toBe(false);
     expect(last.content).not.toMatch(/Proposition non enregistrée/i);
     expect(last.content).not.toMatch(/je ne peux donc pas appliquer/i);
 
@@ -938,8 +936,9 @@ s
       expect(body).not.toMatch(/enregistré avec succès/i);
       expect(body).not.toMatch(/Statut observé: AVAILABLE/);
       expect(body).not.toMatch(/Statut observé: FAILED/);
-      expect(body).toMatch(/Résultat applicatif|Aucun enregistrement documentaire/i);
-      expect(body).not.toMatch(/Nouvelle version disponible/i);
+      expect(body).toMatch(/restitution à partir des faits reçus/);
+      expect(body).toMatch(/status=NOT_EXECUTED/);
+      expect(body).not.toMatch(/Nouvelle version disponible|Résultat applicatif/);
       expect(chat.documentSave?.status).toBe("NOT_EXECUTED");
       expect(chat.documentSave?.reason).toBe("DOCUMENT_PROPOSAL_MISSING");
     } finally {
@@ -1004,8 +1003,9 @@ s
       const msgs = await listMessages(pilotId, prep.id);
       const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
       const body = assistant?.content ?? "";
-      expect(body).toMatch(/Résultat applicatif|Aucun enregistrement documentaire/i);
-      expect(body).not.toMatch(/Nouvelle version disponible/i);
+      expect(body).toMatch(/restitution à partir des faits reçus/);
+      expect(body).toMatch(/status=NOT_EXECUTED/);
+      expect(body).not.toMatch(/Nouvelle version disponible|Résultat applicatif/);
       expect(body).not.toMatch(/Statut observé: FAILED/);
       expect(body).not.toMatch(/Statut observé: AVAILABLE/);
       expect(revised.documentSave?.status).toBe("NOT_EXECUTED");

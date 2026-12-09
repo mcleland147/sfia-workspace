@@ -38,6 +38,8 @@ export type FollowupSource = {
   runId?: string | null;
   agentId?: string | null;
   authorized?: boolean | null;
+  /** Human refusal of this attempt. A cancelled status alone is not a refusal. */
+  refused?: boolean | null;
   sendRequestedAt?: string | null;
   ackReceivedAt?: string | null;
   runObservedAt?: string | null;
@@ -142,6 +144,19 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
   const reserves = [input.sdkReason, input.handoffReason, input.productionsReason, input.interpretation]
     .filter((item): item is string => Boolean(item));
 
+  if (input.refused) {
+    return view({
+      kind: "launch",
+      badge: "Refusée",
+      title: "Réalisation refusée",
+      description: "Le Pilote a refusé cette tentative. Aucune transmission n'a été engagée.",
+      headline: "Réalisation refusée",
+      situation: "Le refus est enregistré. Aucune transmission n'a été engagée.",
+      reminder: "Une nouvelle préparation peut être demandée. Elle ne réautorise pas celle-ci.",
+      action: null,
+      tone: "neutral",
+    }, availableCount, reserves);
+  }
   if (input.preEffectResume) {
     return view({
       kind: "pre_effect",
@@ -231,7 +246,7 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
       description: "L'observation est insuffisante. Cela n'établit ni la fin ni l'échec.",
       headline: "État à confirmer",
       situation: "L'observation est insuffisante. Cela n'établit ni la fin ni l'échec.",
-      reminder: "Réconcilier interroge la même tentative.",
+      reminder: "Actualiser interroge la même tentative. Cela ne crée pas d'envoi.",
       action: "reconcile",
       tone: "warn",
     }, availableCount, reserves);

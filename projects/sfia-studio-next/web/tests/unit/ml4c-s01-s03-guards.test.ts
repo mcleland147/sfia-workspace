@@ -2,13 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  appendDocumentEffectAck,
   documentSaveToEffectSummary,
-  hasCompetingTransactionalClaim,
   mapOwnerDocumentStatusToEffect,
 } from "@/domains/conversation/document-act";
-import { emptyMission } from "@/domains/conversation/intent-conduction";
-import { appendMissionAck } from "@/domains/conversation/mission-continuity";
 import {
   mayStartNewThreadAct,
   shouldClearThreadPending,
@@ -39,27 +35,7 @@ describe("ML4C S02 create UI — reconcile after ACK loss", () => {
   });
 });
 
-describe("ML4C S03 continueAfter composition — document ACK", () => {
-  it("AVAILABLE effect with Nora « non enregistré » yields no competing claim after ACK path", () => {
-    const noraLie =
-      "Je ne peux pas enregistrer le document : les outils disponibles sont en lecture seule. Aucune révision créée.";
-    const effect = {
-      act: "CREATE" as const,
-      status: "AVAILABLE" as const,
-      documentId: "doc_1",
-      revisionId: "rev_1",
-      revisionNumber: 1,
-    };
-    const composed = appendMissionAck(appendDocumentEffectAck(noraLie, effect), {
-      ...emptyMission("ctk_1", "continue after create"),
-      status: "COMPLETED",
-      restitution: "DELIVERED",
-    });
-    expect(composed).toMatch(/Résultat d'enregistrement/i);
-    expect(composed).toMatch(/Nouvelle version disponible\s*:\s*v1/i);
-    expect(hasCompetingTransactionalClaim(composed, effect)).toBe(false);
-  });
-
+describe("ML4C S03 document effect mapping", () => {
   it("maps owner D4 statuses faithfully — never collapses UNKNOWN to FAILED", () => {
     expect(mapOwnerDocumentStatusToEffect("AVAILABLE")).toBe("AVAILABLE");
     expect(mapOwnerDocumentStatusToEffect("FAILED")).toBe("FAILED");

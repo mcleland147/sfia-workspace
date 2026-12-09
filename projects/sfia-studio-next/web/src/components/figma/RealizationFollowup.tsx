@@ -295,8 +295,8 @@ export function RealizationFollowup(props: Props) {
                 {view.action === "stop" ? (
                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-stop" disabled={props.busy} onClick={() => props.onAction("stop")}>Demander STOP</button>
                 ) : null}
-                {view.action === "reconcile" ? (
-                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-reconcile" disabled={props.busy} onClick={() => props.onAction("reconcile")}>Réconcilier</button>
+                {view.action === "reconcile" || view.action === "refresh" ? (
+                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid={view.action === "refresh" ? "followup-action-refresh" : "followup-action-reconcile"} disabled={props.busy} onClick={() => props.onAction(view.action === "refresh" ? "refresh" : "reconcile")}>Actualiser</button>
                 ) : null}
                 {view.action === "resume" ? (
                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-resume" disabled={props.busy} onClick={() => props.onAction("resume")}>Reprendre la réalisation</button>
@@ -306,8 +306,8 @@ export function RealizationFollowup(props: Props) {
                 ) : null}
               </div>
               <div className="fig-followup-actions fig-followup-actions-secondary">
-                {followupCollects(view.kind) ? (
-                  <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser la collecte</button>
+                {followupCollects(view.kind) && view.action !== "refresh" && view.action !== "reconcile" ? (
+                  <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser</button>
                 ) : null}
                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
               </div>

@@ -250,7 +250,7 @@ function realAppReadConfigured(): boolean {
 }
 
 /**
- * Default SCRIPTED.
+ * SCRIPTED only when STUDIO_GITHUB_PROVIDER is explicitly scripted or simulated.
  * REAL only when STUDIO_GITHUB_PROVIDER=real AND App read credentials are present.
  * Product user paths must not set STUDIO_GITHUB_PROVIDER=real before D1/user-auth gates.
  * REAL mutations (branch/file/PR/merge) require STUDIO_GITHUB_ALLOW_MUTATIONS=documentary exactly.
@@ -262,8 +262,16 @@ function realAppReadConfigured(): boolean {
  * Used to freeze / compare attempt provenance even when REAL App is not bootable.
  */
 export function resolveConfiguredEffectProviderMode(): ProviderMode {
-  const mode = (process.env.STUDIO_GITHUB_PROVIDER ?? "scripted").toLowerCase();
-  return mode === "real" ? "REAL" : "SCRIPTED";
+  const mode = (process.env.STUDIO_GITHUB_PROVIDER ?? "").trim().toLowerCase();
+  if (mode === "scripted" || mode === "simulated") return "SCRIPTED";
+  if (mode === "real") return "REAL";
+  throw new StudioError(
+    "NOT_CONFIGURED",
+    mode
+      ? "Mode GitHub inconnu — aucun mode de qualification implicite"
+      : "Mode GitHub absent — aucun mode de qualification implicite",
+    { httpStatus: 503 },
+  );
 }
 
 export function resolveGitHubProvider(): GitHubProvider {

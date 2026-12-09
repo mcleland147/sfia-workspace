@@ -1,3 +1,58 @@
+# Notes factuelles d'implémentation — as-built 08/12 (candidat technique 8d0b6357)
+
+# Note factuelle — 08/12/2026 — usages après la fin des missions
+
+La consolidation des usages attend la fermeture du registre. Un bail refusé suspend le travail sans checkpoint de l'ancien propriétaire. Une page D4 publiée ne dépasse pas le budget partagé. Une production n'est pas admise tant que la mission lancée n'est pas récupérée, ou tant que l'abandon n'est pas terminé.
+
+# Note factuelle — 08/12/2026 — mission dans le parcours nominal
+
+La conversation ordinaire propose lancer_mission_lecture, recuperer_mission_lecture et abandonner_mission_lecture. Le spécialiste synchrone reste hors de ce parcours. Le signal du tour arrête la mission. La fermeture du tour attend la fin locale et rejette un résultat tardif. Une production de contrat n'est pas enregistrée tant qu'une mission lancée n'est pas récupérée ou abandonnée. Un bail non renouvelé suspend le travail avant le segment suivant.
+
+# Note factuelle — 08/12/2026 — mission de lecture raccordée
+
+Le Runner spécialiste reçoit la mission déjà admise et les outils de lecture de cette mission, pas une liste vide. Nora récupère le résultat par son propre outil, avant la fin de son tour. Le registre est celui du tour : le fermer libère les missions et les écouteurs. Un ancien identifiant ne rouvre pas le tour. L'outil n'est pas branché dans le parcours nominal. Le compteur durable n'est pas modifié.
+
+# Note factuelle — 08/12/2026 — mission de lecture indépendante
+
+Nora peut lancer un Runner spécialiste et poursuivre son propre tour. Le lancement rend une identité. La récupération rejoint la même promesse. L'abandon et la clôture du tour empêchent d'utiliser un résultat tardif. Cet outil n'est pas branché dans le parcours nominal. Le spécialiste synchrone reste en place. Le compteur durable n'est pas modifié par ce cycle. La note suivante précise le raccordement des outils et la libération du registre.
+
+# Note factuelle — 08/12/2026 — une incorporation par consommation
+
+La frontière incorpore les tokens d'un appel lancé avec un contexte durable, et seulement si le règlement est confirmé. Le conducteur n'ajoute pas l'agrégat SDK de cet appel. Le checkpoint ajoute un reliquat explicite, nul par défaut : le probe non consommé, ou l'usage d'une réponse émise sans ce contexte. Le maximum de deux cumuls n'est plus la règle d'incorporation. Un règlement refusé laisse l'engagement et n'écrit pas l'agrégat dans le compteur.
+
+# Note factuelle — 08/12/2026 — incorporation unique
+
+Le checkpoint ne reconstitue plus une base en soustrayant les holds déjà incorporés. Le compteur persisté reste acquis. Le cumul du segment, qui inclut l'usage fournisseur et le probe, n'est retenu que s'il dépasse ce compteur. La présence d'un propriétaire ne suffit pas à omettre une mesure. Une restitution dont la frontière durable a déjà la mesure ne la réécrit pas. Si le marqueur d'usage n'a pas pu être écrit, la reprise conserve l'état non réconcilié.
+
+# Note factuelle — 08/12/2026 — finalisation du socle concurrent
+
+Le checkpoint additionne au compteur durable le delta du conducteur qui n'est pas déjà incorporé par un hold. Une tentative réglée ne rend pas certaines les autres tentatives encore incertaines. La restitution recharge les holds. Si le marqueur d'usage ne peut pas être écrit, le travail est suspendu et la restitution reste en attente, sans rejouer l'effet. Une perte d'autorité connue avant le contact empêche la génération.
+
+# Note factuelle — 08/12/2026 — correction du socle concurrent
+
+La réservation durable est confirmée avant le contact lorsque le tour appartient à un travail cognitif. Une mesure connue est incorporée aux compteurs dans le même règlement. Le checkpoint reprend les holds déjà écrits au lieu de les remplacer par un snapshot antérieur. Une collecte d'observations est incomplète tant qu'une branche enfant n'est pas sortie. La première note de ce jour décrivait les primitives ; elle ne décrivait pas encore ce raccordement.
+
+# Note factuelle — 08/12/2026 — socle concurrent
+
+Le garde d'émission admet deux branches cognitives simultanées. Leurs réservations s'additionnent sous le plafond de 2 M et la réserve de 12 000 tokens. Seule la restitution racine peut dépenser cette réserve. Une émission incertaine n'est pas rendue au disponible. Une trace durable, dans les ressources du travail existant, garde une réservation non réglée après interruption. Ce n'est pas encore le lancement d'un spécialiste.
+
+# Note factuelle — 08/12/2026 — capacité de consultation
+
+Les profils opérationnels simple, analyse et investigation partagent 100 appels Git, 50 lectures internes et 300 000 caractères pour une génération. Nora peut s'arrêter avant. Le profil de stress et les protections de tours, de contexte et de ressources ne changent pas. La lecture d'une révision interne est de 64 000 caractères par appel, avec pagination au-delà. Une mesure d'usage incomplète reste partielle et ne réconcilie pas une incertitude antérieure.
+
+# Note de cible historique — 08/12 — validée Morris avant as-built (branche documentaire 9f4fb6b7)
+
+# Note de cible — 08/12/2026 — délégation cognitive parallèle (validée, non implémentée)
+
+Morris valide la solution C bornée : Nora + un seul spécialiste actif simultanément, missions successives possibles, Runners natifs Agents SDK indépendants dans le même tour, registre volatile, lecture seule et droits existants, consolidation par Nora seule, protection et persistance principale communes. Perte du résultat intermédiaire non consolidé au crash acceptée si acquis durables et consommations certaines/incertaines protégés. Pas de nouvelle DB, worker, orchestration générale, UI, mémoire, refonte D7/FinOps ni reprise autonome enfant. Approche A de confirmation inchangée ; pas de nouveau gate humain. STOP si complexité structurante non couverte.
+
+La frontière de concurrence, la propriété du travail, les usages, la clôture et la production typée sont les zones à adapter. Conducteur et services métier gardent leurs responsabilités. Acquis à 7d4e83af : 100 appels Git, 50 internes, 300 000 caractères partagés sur chaque profil opérationnel, D4 défaut/max 64 000 caractères avec pagination ; 32 tours SDK, contexte récent 12 000 tokens, seuils 1M/2M/120, réserve 12 000 et TEST_BOUNDARY distinct inchangés. Usage d'un seul côté PARTIAL et incertitude antérieure conservée sur le chemin restitution ; rejeu DUPLICATE testé. Git textuel reste 8 000 caractères sans offset à ce SHA. E1 : qualifier et traiter réconciliation nominale, marqueur non écrit après conflits CAS et test réserve finalizationOnly à 1,99 M sans affaiblir les garanties ; E3 : persistance, fencing/heartbeat et continuité. E4 : rejouer ml4c-history-tools.pg.test.ts, ml5-c15-cognitive-work.pg.test.ts, ml5-c22-restitution-cas.pg.test.ts (NOT RUN) et régressions pertinentes. Reproduire les réserves sur baseline avant modification ; distinguer préexistant/régression. Autres réserves N05 et RECETTE ouvertes selon registre ; aucune clôture implicite. [Décision Morris](../governance/decisions/2026-12-08-delegation-cognitive-parallele.md) · [Dossier architecture](../construction/chantiers-actifs/delegation-cognitive-parallele/dossier-architecture.md) · [Suivi macro-lot](../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md). Les descriptions as-built historiques ne sont pas réécrites comme si C existait.
+
+
+# As-built — 06/12/2026 — le contrat n'est plus certifié par le cycle cognitif
+
+La préparation enregistre un contrat. Elle ne force plus le travail en attente du Pilote. L'exécution relit la version et l'empreinte, pas la suffisance, le budget ni la révision cognitive. Les sources consultées pendant l'investigation ne sont pas devenues une nouvelle liste de dépendances. Le contrôle documentaire historique reste dans le code et n'est plus une condition d'exécution.
+
 # Arbitrage cible — 05/12/2026 — exclusivité cognitive de Nora et neutralité linguistique de Studio
 
 **VALIDATED IN CONTENT BY MORRIS.** Construction livrée après `89e6f207`. Voir [décision](../governance/decisions/2026-12-05-exclusivite-cognitive-nora.md) et [cartographie et contrat technique](nora/cartographie-et-contrat-neutralite-linguistique-studio.md).
@@ -289,7 +344,9 @@ D4 : sauvegarde/révision explicite selon contrat existant, provenance/corrélat
 
 ### 9.1 Contrat technique, intégralité et permissions
 
-As-built 05/12/2026. `contractPreparationAdmitted` n'est vrai que pour une intention `d7.prepare_cursor_contract` applicable, y compris le brouillon correctif déjà qualifié. `productionInstruction`, `acceptanceCriteria` et l'outil `submit_cursor_contract_production` remplissent la mission admise. Ils ne créent ni intervention ni contrat. Un document interne reste une intention D4 et un `documentProposal`. Les deux effets restent possibles sur le même tour lorsque les deux intentions sont présentes. Le readiness continue d'interdire READY et le dispatch sans les conditions existantes. Les champs d'un tour documentaire ne sont pas recopiés dans l'investigation comme contenu de contrat.
+As-built 06/12/2026, finition. L'appel typé est d'abord enregistré sur la commande du tour. La transaction qui crée la version relit cette admission et la propriété avant d'écrire. Une commande interrompue après cet écrit retrouve le contrat déjà persisté. Le texte précédent décrit le parcours nominal.
+
+As-built 06/12/2026. L'opération de préparation D7 est l'appel `submit_cursor_contract_production`. Studio l'admet après la qualification durable du tour, tant que le tour est possédé, puis matérialise une version. Une intention `d7.prepare_cursor_contract` sans cet appel ne crée pas de contrat. L'investigation n'est ni chargée, ni évaluée, ni sauvegardée pour cette écriture. Le corps vient de la production typée. Studio ajoute ses obligations uniformes de sécurité et de restitution. Lorsqu'un seul contrat est courant, Nora en reçoit l'identité, la version, l'empreinte et le texte intégral. Plusieurs contrats courants sont listés sans être choisis. `contractPreparationAdmitted` reste une lecture historique et n'est plus la porte d'admission. Le paragraphe du 05/12/2026 qui disait que l'outil ne crée pas le contrat est historique pour cette responsabilité. Un document interne reste une intention D4. READY n'est pas une étape du parcours. Le dispatch reste soumis à la décision humaine et aux contrôles du point d'effet. Une source consultée n'est pas devenue une dépendance d'exécution.
 
 Préparer un contrat sur demande sémantique positive, GO de préparation ou mandat correctif existant exact et borné (A03–A05). Une négation, une hypothèse ou une simple explication n'autorise ni production métier mutative ni dispatch. Un brouillon correctif peut être proposé dans un mandat existant réellement vérifié, jamais par marqueur textuel seul ; nouvelle portée, restrictions, échec répété → requalification. Aucun dispatch automatique. Préserver quatre engagements, six volets, instruction intégrale, risques/exclusions, critères spécifiques, preuves attendues, capacité/permissions/STOP/réversibilité, Git/MCP conditionnels. Le contenu est issu des acquis et du résultat utilisateur, non d'une phrase générique ou de la reprise tronquée du texte conversationnel. Supprimer plafonds arbitraires observés (24 000 caractères d'instruction, 8 critères dérivés, mission 800 chars comme limite de contenu) sans supprimer les protections de transport et de sécurité ; produire réellement plus long lorsque requis et vérifier intégralité. Un aperçu UX n'est jamais le corps transmis.
 

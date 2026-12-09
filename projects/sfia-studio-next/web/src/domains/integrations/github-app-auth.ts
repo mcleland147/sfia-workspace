@@ -250,23 +250,31 @@ export async function listInstallationRepositories(
   installationToken: string,
   fetchImpl: GitHubFetch = fetch,
 ): Promise<Array<{ id: number; fullName: string; defaultBranch: string; private: boolean }>> {
-  const raw = await ghJson<{
-    repositories: Array<{
-      id: number;
-      full_name: string;
-      default_branch: string;
-      private: boolean;
-    }>;
-  }>(fetchImpl, "/installation/repositories?per_page=100", {
-    method: "GET",
-    headers: { Authorization: `Bearer ${installationToken}` },
-  });
-  return (raw.repositories ?? []).map((r) => ({
-    id: r.id,
-    fullName: r.full_name,
-    defaultBranch: r.default_branch,
-    private: Boolean(r.private),
-  }));
+  const all: Array<{ id: number; fullName: string; defaultBranch: string; private: boolean }> = [];
+  for (let page = 1; page <= 20; page += 1) {
+    const raw = await ghJson<{
+      repositories: Array<{
+        id: number;
+        full_name: string;
+        default_branch: string;
+        private: boolean;
+      }>;
+    }>(fetchImpl, `/installation/repositories?per_page=100&page=${page}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${installationToken}` },
+    });
+    const batch = raw.repositories ?? [];
+    all.push(
+      ...batch.map((r) => ({
+        id: r.id,
+        fullName: r.full_name,
+        defaultBranch: r.default_branch,
+        private: Boolean(r.private),
+      })),
+    );
+    if (batch.length < 100) return all;
+  }
+  throw new StudioError("AMBIGUOUS", "Inventaire d'installation incomplet", { httpStatus: 409 });
 }
 
 export async function fetchRepositoryMetadata(

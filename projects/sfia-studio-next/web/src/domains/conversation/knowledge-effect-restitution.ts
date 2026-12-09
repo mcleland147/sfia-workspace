@@ -177,11 +177,6 @@ export function knowledgeEffectActivityLines(effects: TurnKnowledgeEffect[]): st
   return knowledgeEffectFactLines(effects.filter(isOperationalKnowledgeSuccess));
 }
 
-/** Failures, refusals, partials and UNKNOWN stay in the conversation. */
-export function knowledgeEffectConversationLines(effects: TurnKnowledgeEffect[]): string[] {
-  return knowledgeEffectFactLines(effects.filter((k) => !isOperationalKnowledgeSuccess(k)));
-}
-
 export type KnowledgeActivityFact = {
   summary: string;
   status: "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN";
@@ -209,14 +204,4 @@ export function knowledgeEffectActivityFacts(
       ownerRef: effect.ownerRef?.trim() || null,
     }));
   });
-}
-
-export function composeKnowledgeEffectRestitution(input: {
-  priorContent: string;
-  effects: TurnKnowledgeEffect[];
-}): string {
-  const lines = knowledgeEffectConversationLines(input.effects);
-  if (lines.length === 0) return input.priorContent;
-  const base = input.priorContent.trimEnd();
-  return base ? `${base}\n\n${lines.join("\n")}` : lines.join("\n");
 }

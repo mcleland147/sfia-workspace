@@ -1,3 +1,289 @@
+## ÉTAT COURANT — 09/12/2026 — RECETTE réceptionnée, publication Git autorisée, merge non consommé
+
+Delivery `2026-12-09-next-n05-integrated-recette`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA servi en RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Le SHA de cette note est le commit documentaire qui la contient : il ne remplace pas le build servi. Arbre `web/` `de725dd3f18502516b8e679cdf040cf336e13b1b`, identique à `8d0b6357` et à `c664fdd9`.
+
+Morris réceptionne le candidat RECETTE avec réserves le 09/12/2026 après qualification utilisateur (identité Studio, portefeuille, GitHub connecté, rattachements Procura, lecture `sfia-notion-sync` README/ROADMAP, continuité Nora, inspection du contrat d'éligibilité sans exécution). GitHub App RECETTE `sfia-studio-next-recette` (App ID 5677465) alignée sur le référentiel DEV du 07/12 : privée, callbacks distincts `:3200`, neuf permissions sélectionnées plus Metadata, dépôts `chantiers360` et `sfia-notion-sync`. Confirmation Morris + ChatGPT ; Cursor n'a pas revu GitHub.com. Aucune écriture Git métier qualifiée. GO push / PR / CI. MERGE soumis à un GO distinct. N06 NOT AUTHORIZED.
+
+## Checkpoint — 09/12/2026 — candidat intégré préparé pour RECETTE (avant réception utilisateur)
+
+Base technique `8d0b6357d67c8ad5968e6549900ead1e1504dfef`. Base documentaire `9f4fb6b713c94c57ef6f37d94c4679538e98dccf`. Ancêtre commun `aa467df5a4a704340d5e4a3e260cd33167409ade`. Le SHA de cette note est le commit qui la contient (`c664fdd9`). Delivery `2026-12-09-next-n05-integrated-recette`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+E4 ACCEPTED WITH RESERVES BY MORRIS. Macro-lot délégation parallèle réceptionné. N05 EXIT VALIDATED WITH RESERVES. Arbre `web/` identique au candidat technique `de725dd3`. Au moment de cette entrée, la branche n'était pas poussée et l'alignement GitHub App RECETTE était encore PENDING. L'état courant ci-dessus prime.
+
+## ÉTAT COURANT — 08/12/2026 — E4-A production gouvernée en contexte projet (C strict PASS)
+
+Base `d00ccd841769f73f910a73aeaefeb60be09598d3`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integrated-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E4-A : scénario C — `realProject` (outil `submit_cursor_contract_production` exposé parent uniquement) ; `function_call_output` `call_prod_early` avec `NOT_READY` / `MISSION_NOT_CONSOLIDATED` / `versionWritten:false` ; zéro contrat sur le `projectId` ; tour COMPLETE après récupération. A strict et P4 SDK préservés. E4-B non autorisé. Handoff FULL.
+
+## ÉTAT COURANT — 08/12/2026 — E4-A finalisation assertions (A strict / C bloqué)
+
+Base `3143f7d312202e8a47f095ed070f8f495efcff5a`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integrated-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E4-A : scénario A — chevauchement + expiration synchrone du bail + `heartbeatCognitiveWork` refusé (pas d’oracle 168/64) ; scénario C — assertion stricte `call_prod_early` / `NOT_READY` / `MISSION_NOT_CONSOLIDATED` : **BLOCKED** sur parcours produit (tour UNKNOWN après offre fournisseur, aucun `function_call_output` observé ; P4 SDK inchangé). E4-B non autorisé. Handoff FULL E4-A.
+
+## ÉTAT COURANT — 08/12/2026 — E4-A qualification technique intégrée
+
+Base `b06a414284abea19f199608452416e027855a3eb`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integrated-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. E4-A : assertions renforcées sur `function_call_output` D4/Git, lease pendant overlap, refus production `call_prod_early` sur parcours produit (campagne enveloppe). E4-B non autorisé. Handoff FULL E4-A.
+
+## ÉTAT COURANT — 08/12/2026 — QA résiduelle E3 scénarios A/B/C
+
+Base `e6c42ab78d51d8f1ae5c5afcfa4cebf0e30f0d3a`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Parcours produit : overlap parent/enfant (A), D4 et Git enfant (B), zéro contrat technique après tour délégation + production (C partiel ; refus complet P4 SDK). Lease continuation produit : réserve (P2 conducteur). Handoff FULL mis à jour. E4 non autorisé.
+
+## ÉTAT COURANT — 08/12/2026 — régularisation E3 probe + handoff FULL
+
+Base `bfcdd22d231c83f580ec353f703d9d8d03f628d4`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-qualification-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Reliquat travail 168/64 = probe conducteur 12/4 + incorporation durable 156/60 (§3.11). Handoff FULL republié. E4 non autorisé.
+
+## ÉTAT COURANT — 08/12/2026 — qualification intégrée E3
+
+Base `e46e3bfb194e982d3d6f9b4c28adef7d2cabc9c7`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integration-qualification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Réception E3 Morris en attente. E4 non autorisé.
+
+La provenance D4 suit le JSON effectivement publié après `publishWithinSharedChars`. Les preuves P1–P4 rejouent le parcours nominal intégré, le conducteur sur perte de bail, le budget concurrent D4 et le refus de production avant consolidation de mission.
+
+## ÉTAT COURANT — 08/12/2026 — finalisation de l'intégration parallèle
+
+Base `dff7d2675b5cac13bbf3c5e51207d3ed4931cd97`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-integration-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E4 non autorisé.
+
+Les usages sont lus après la fermeture des missions. Un résultat terminé mais non récupéré devient inutilisable si le signal du tour est invalidé. Une mission abandonnée bloque une production tant que sa promesse n'est pas terminée. Le bail non renouvelé n'écrit pas le checkpoint terminal. Le budget D4 débite le JSON publié, pas un texte plus grand que le disponible.
+
+## ÉTAT COURANT — 08/12/2026 — délégation intégrée au parcours Nora
+
+Base `5b9587617f1056394aa8c792a487d3d0a769bc81`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognitive-integration`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E4 non autorisé.
+
+Dans la conversation ordinaire, Nora lance, récupère ou abandonne une mission de lecture. Le spécialiste synchrone reste sur les parcours courts : probe, restitution, finalisation, D8. Le registre se ferme avec le tour, y compris si deux fermetures se rejoignent. Un résultat non récupéré ne devient pas une production. Le renouvellement de bail refusé arrête le segment. Deux versions d'une même référence restent distinctes.
+
+## ÉTAT COURANT — 08/12/2026 — finalisation de la délégation indépendante
+
+Base `24d597a456ee7441241a0c671c901856d01abcfb`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-independent-delegation-completion`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E3 non autorisé.
+
+Le spécialiste indépendant reçoit la mission admise et seulement les outils de lecture de cette mission. Nora récupère le résultat dans son propre Runner. Le registre appartient au tour : la fermeture le supprime, un tour inconnu n'est pas recréé, et un succès tardif après annulation n'est pas utilisable. Une page Git qui atteint la fin du fichier n'est complète que si les plages déjà lues couvrent le fichier sur le même commit. La page suivante relit ce commit, même si la branche a bougé. Le budget compte le JSON réellement rendu.
+
+## ÉTAT COURANT — 08/12/2026 — délégation cognitive indépendante
+
+Base `496af8a3859a6c3b469c94054aa736fad8990ca5`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-independent-cognitive-delegation`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente. E3 non autorisé.
+
+Une mission de lecture se lance sans attendre sa conclusion. Le Runner enfant est distinct du Runner Nora. Un seul enfant est actif. Nora peut reprendre le même résultat, ou abandonner la mission. La clôture du tour refuse un résultat tardif. Le spécialiste synchrone reste le seul branchement nominal. La lecture textuelle Git retourne au plus 64 000 caractères, avec l'offset suivant et le commit déjà observé. Les calibrations E1 ne changent pas.
+
+## ÉTAT COURANT — 08/12/2026 — séparation des incorporations
+
+Base `0b6dd1b959499376a0a6a9019e35e49b6fc74ced`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-cognitive-resource-ownership`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
+
+Un appel lancé avec un contexte durable est incorporé par la frontière seule. Le conducteur n'ajoute plus l'agrégat SDK de cet appel. Le checkpoint ajoute seulement un reliquat explicite, nul par défaut : probe non consommé, ou usage d'une réponse qui n'a pas eu ce contexte. Une copie du compteur persisté n'est pas un delta. Un règlement durable refusé laisse le hold engagé et ne copie pas l'agrégat.
+
+## ÉTAT COURANT — 08/12/2026 — simplification de l'incorporation
+
+Base `b2d756500bc77f55b42f2fade3fe5536e9834a2e`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-simplification`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
+
+Le compteur persisté est la vérité des consommations déjà incorporées. Le checkpoint conserve le maximum du compteur persisté et du cumul du segment. Il ne retire plus les holds historiques. Une reprise sans mesure nouvelle laisse 1500. Une mesure nouvelle de 200, déjà réglée par la frontière et présente dans le cumul, donne 1700. Un règlement durable refusé laisse la mesure connue sur l'observation et la réservation engagée. Une reprise valide ne l'ajoute pas une seconde fois. La cause d'un marqueur non écrit survit au changement de propriétaire.
+
+## ÉTAT COURANT — 08/12/2026 — finalisation du socle concurrent E1
+
+Base `eae6efd07c5a4485e98a325f951e658461ab06d5`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-finalization`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. Revue Morris en attente.
+
+Le checkpoint additionne un delta distinct au compteur durable et n'additionne pas une seconde fois une consommation déjà incorporée. Le règlement d'une tentative laisse l'incertitude d'une autre tentative. Une restitution recharge les holds du travail. Une perte d'autorité avant le contact empêche la génération. Un marqueur non écrit suspend le travail au lieu de le laisser repartir comme si le budget était certain. La délégation nominale n'est pas activée.
+
+## ÉTAT COURANT — 08/12/2026 — correction du socle concurrent E1
+
+Base technique `02ceba9a11035e9db1a6305df1a595f2e7dc7189`. Le SHA de cette note est le commit qui la contient. Delivery `2026-12-08-next-parallel-cognition-e1-remediation`. Version `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+La première livraison E1 avait les primitives de réservation, sans les raccorder au contact fournisseur ni au checkpoint. Cette correction confirme la réservation durable avant le contact, incorpore une mesure connue dans les compteurs du même écrit, et laisse un checkpoint métier réussir après ces écritures sans écraser les holds. Un marqueur non écrit reste un échec. Une collecte pendant qu'une branche enfant est ouverte est marquée incomplète. La délégation nominale n'est pas activée.
+
+## ÉTAT COURANT — 08/12/2026 — socle concurrent E1
+
+Base `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`. Le SHA de cette note est le commit qui la contient. Macro-lot délégation cognitive parallèle, cycle E1. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. La capacité parallèle n'est pas exposée au Pilote.
+
+Deux branches cognitives peuvent tenir une génération en même temps, sous le même plafond, la même réserve et le même garde. Une troisième branche, ou une seconde génération sur la même branche, est refusée. Le règlement d'une requête ne libère pas l'autre. L'enfant ne dépense pas la réserve de restitution. Une réservation écrite avant le contact reste visible après relecture du travail. Un échec d'écriture du marqueur, y compris pour un propriétaire qui ne correspond pas, ne dit pas que l'état a été conservé. Les calibrations 100/50/300000, la lecture interne 64000, les 32 tours et les plafonds 1M/2M/120 restent inchangés.
+
+## ÉTAT COURANT — 08/12/2026 — autonomie de consultation et confirmation d'exécution
+
+Base immédiate `2e488ab046abfb62a178e2fdf1a6bdf7b049bb00`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. N06 non autorisé. RECETTE non modifiée.
+
+Les trois profils opérationnels disposent de la même capacité de consultation : 100 appels Git, 50 lectures internes, 300 000 caractères partagés. Ce sont des plafonds disponibles, pas un objectif de consommation. Le profil de stress TEST_BOUNDARY, les 32 tours SDK, l'enveloppe de 12 000 tokens, la réserve de 12 000 tokens et les plafonds 1 M / 2 M / 120 segments restent inchangés. Une lecture de document interne retourne jusqu'à 64 000 caractères, ou moins si le Pilote ou le budget restant l'exige. Au-delà, la pagination indique la suite et ne prétend pas à une lecture intégrale. Une consommation connue d'un seul côté reste partielle. Une incertitude déjà portée par le travail n'est pas effacée par une mesure ultérieure. La racine de travail Cursor DEV reste celle déjà configurée, hors des arbres produit. Aucun dispatch réel.
+
+## ÉTAT COURANT — 08/12/2026 — intégrité des usages et des refus
+
+Base immédiate `9961f52fdb186803a55151e770630946d8fafd22`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Une restitution dont la comptabilité échoue ou reste inconnue marque le travail (`usageReconciliation`). La reprise de ce travail ne traite plus le cumul comme fiable. L'identité de génération comptée ne dépend plus de la liste de diagnostics bornée à 40. Un refus qui ne tient pas dans les douze motifs n'est pas exécuté : l'intention est retirée. RECETTE n'est pas modifiée. Réception LIVE Morris en attente.
+
+## Checkpoint — 08/12/2026 — complétion de la conduite de Nora
+
+Base immédiate `9e4bc73dc616cdc23183eed9e54e1752fc5f31fa`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Studio ne formule plus la question de rattachement. Une réponse ordinaire reste, mais une opération n'est exécutée qu'après le validateur métier existant. La consommation de restitution est écrite sous contrôle de révision, une seule fois par génération. La réserve ne reste ouverte que pour cet appel. RECETTE n'est pas modifiée. Réception LIVE Morris en attente.
+
+## Checkpoint — 08/12/2026 — conduite cognitive et conversationnelle de Nora
+
+Base immédiate `5e7a6e1e887d62dd03a1a78ae21b0eb3ddfadf75`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Nora reste la seule autrice du texte affiché. Une conversation ordinaire peut aboutir sans valider toute la qualification métier. Le plafond nominal de la conduite est de 32 tours SDK, distinct du budget historique d'appels. Les messages récents complets tiennent dans une enveloppe de 12 000 tokens. La restitution finale peut utiliser la réserve existante, sous le plafond de 2 M. Une ressource de travail illisible n'ouvre pas une émission à zéro. RECETTE n'est pas modifiée. Réception LIVE Morris en attente.
+
+## Checkpoint — 07/12/2026 — continuité des ressources de restitution
+
+Base immédiate `7ba76ff7b577b3bfd120612db52737fd52ae704d`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+La restitution des faits reste le même appel de Nora, sans outil. Elle reçoit les ressources déjà comptées sur le travail cognitif du tour, et l'émission fournisseur reste soumise au garde existant, y compris la réserve de 12 000 tokens. Les quatre échecs de révision documentaire sont déjà présents sur `085283aa`. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — exclusivité conversationnelle de Nora
+
+Base immédiate `085283aa65fc13ae2d8bc2c76ac4ccc3d5a4760c`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Le corps persisté comme réponse de Nora vient de sa production ou de la poursuite unique qui lui rend les faits du tour. Studio n'y ajoute plus d'annexe documentaire, de pilotage, de capitalisation ou de publication. Si cette poursuite n'aboutit pas, le texte antérieur de Nora reste, avec un bandeau distinct, et l'effet déjà réalisé n'est pas rejoué. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — voix conversationnelle de Nora
+
+Base immédiate `db69c4e39a87b8b9f06b7c99bb48d4e849fcb5a6`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Studio n'écrit plus de réponse à la première personne à la place de Nora. Une interruption s'affiche dans un bandeau système. Les faits d'outils restent dans le journal. La poursuite après un effet documentaire confirmé reste un appel de Nora, pas une phrase Studio. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — confirmation Exécuter
+
+Base immédiate `aa67009e62a2d73f75d04a8fa2ad089617597da5`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Le clic Exécuter affiche l'erreur de préparation à côté du bouton, puis la confirmation Oui/Non lorsque l'espace de travail configuré est disponible. Le contrat V1 Markdown n'est pas modifié. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — délégation Cursor simplifiée
+
+Base immédiate `4a6a5df5c747b8ee205ee7b4369fba4813e322f4`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Le contrat autorisé par le Pilote est transmis sans second contrôle de périmètre Git ou local. Le rattachement GitHub natif et les contrats déjà enregistrés restent. RECETTE n'est pas modifiée. La reprise du contrat Markdown local reste à Morris, sans dispatch réel dans ce cycle.
+
+## Checkpoint — 07/12/2026 — retrait effectif d'un dépôt GitHub
+
+Base immédiate `7fef61d5c91ae75578087acce93fb20c57217840`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Une lecture produit ne traite plus un ancien statut actif, ni une réponse GitHub sur un dépôt public, comme une autorisation Studio. Le rattachement et l'historique restent. RECETTE n'est pas modifiée. Le retest authentifié reste à Morris.
+
+## Checkpoint — 07/12/2026 — continuité d'origine DEV
+
+Base immédiate `701a6e9e2ff88c7f8b61d8c169d16630d3f6f00b`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+`localhost:3100` est ramené vers l'origine configurée `http://127.0.0.1:3100`. Les sessions de test restent désactivées. L'application GitHub externe n'est pas modifiée. RECETTE n'est pas modifiée. Le consentement OAuth réel reste à reprendre par Morris.
+
+## Checkpoint — 07/12/2026 — retrait R24 et mire nominale DEV
+
+Base immédiate `c1d7707068cdfd3624ef9e2fac2d0fa3ccfd20e2`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE.
+
+Le contrôle de fraîcheur documentaire des contrats est retiré. L'applicabilité reste celle de la version et de l'empreinte du contrat. La configuration DEV de qualification désactive la session de test automatique sans supprimer son implémentation. L'OAuth GitHub réel reste à qualifier par Morris. RECETTE n'est pas modifiée. N06 n'est pas autorisé.
+
+## Checkpoint — 07/12/2026 — complétion disponibilité et autorité
+
+Base immédiate `422b0ff0bbf078c9da3f3a6901b753c38ab5dbf4`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+Les lectures Git produit passent par le jeton utilisateur du Pilote. Un refus de ce jeton ne déclenche pas le jeton d'installation. L'inventaire parcourt les installations de l'application de la lane et toutes les pages de dépôts. Une sélection vide reste vide. Une lecture Git n'ajoute plus d'opérations de publication. Un mode GitHub ou Cursor absent ou inconnu n'est plus traité comme un mode de qualification. Le refus affiché vient du fait `CURSOR_EXECUTION_REFUSAL`. L'action visible de suivi est Actualiser, sur la même tentative. L'axe E et la réception D06 ne sont pas construits. RECETTE n'est pas modifiée. Une lecture seule y a observé le refus Procura `efx_6f9363e5-431d-4e09-b837-f9d9b81b3905`.
+
+## Checkpoint — 07/12/2026 — disponibilité et autorité, livraison partielle
+
+Base immédiate `4902f21a7abcff0e896206729a29cc6f724e9ee9`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+L'inventaire Git n'est plus réduit au dépôt de campagne. Une mission sans Git n'exige pas de destination. Un refus avant envoi n'est plus présenté comme une tentative préparée. L'axe E et la réception D06 ne sont pas construits. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — puces du contrat dans l'exécution
+
+Base immédiate `0718ebf7951180f9c3806527febb8e5f0ed0a4f7`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+Les listes du contrat restent des listes à l'intérieur de la surface Exécution. La police est celle déjà chargée par Studio. Une lecture paginée reste attachée à la version et à l'empreinte ouvertes. Les contrats enregistrés ne sont pas réécrits. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — grammaire visuelle du contrat
+
+Base immédiate `1f803c0a212cad446e86c9371eda27db3845421d`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+La visionneuse aligne les rubriques, les listes et l'instruction sur la typographie des quatre engagements. Les contrats déjà enregistrés ne sont pas réécrits. L'axe D reste différé. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — découverte contractuelle et livraison DEV
+
+Base immédiate `aa24112b81ceb8a0d978cb02ed8b76b233e89721`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+Nora peut lister les contrats du projet et relire une version exacte, courante ou historique, sans l'écrire. La confirmation qu'un contrat reste applicable utilise la même résolution d'identité que la révision. L'axe D reste différé par Morris. Le candidat est destiné au runtime DEV du port 3100. RECETTE n'est pas modifiée.
+
+## Checkpoint — 07/12/2026 — correctif après qualification DEV
+
+Base immédiate `8180a721ecb3dc7ea1dedae2ec01cc8cda8d4737`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucune bascule DEV. RECETTE non modifiée.
+
+Un contrat nommé par son id, parmi plusieurs, est révisé sur sa clé. Une référence absente, étrangère ou contradictoire n'écrit rien. L'ambiguïté sans référence est conservée. Le titre affiché est le titre produit. Les rubriques 4 et 5 séparent la lecture courante et le détail technique, sans changer les obligations canoniques. L'activité d'une préparation non identifiée n'est plus un succès. La réponse conversationnelle précède toujours la matérialisation.
+
+## Checkpoint — 07/12/2026 — finalisation du cycle 2 et mise à disposition DEV
+
+Base immédiate `71cf03cf631db259ba6d8caa41778bb3d1804d12`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. RECETTE non modifiée.
+
+Le badge d'activité suit l'événement durable `nora.objective`, pas la dernière étape terminée. C6 résout la révision explicitement demandée ; la publication reste bloquée tant que sa condition n'est pas qualifiée. Cette protection n'est pas levée. Le candidat est destiné au runtime DEV existant, port 3100, base `sfia_next_dev`. Le build effectif est consigné dans le Review Handoff de ce cycle.
+
+## Checkpoint — 07/12/2026 — expérience et continuité du contrat
+
+Base immédiate `8767c39ae39c7244a3adf2c8d88965d6330d70b0`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. DEV et RECETTE non remplacés.
+
+Cycle 2 : la couverture documentaire suit le texte renvoyé. Le registre distingue intervention, contrat, version et tentative. La rubrique 5 lit `volets.realizationSources` sans inventer de liste historique. Une activité terminée n'est plus affichée suspendue pour une étape annoncée non close. Comparaison Figma non produite. R24 et les preuves naturelles restent ouvertes.
+
+## Checkpoint — 07/12/2026 — reprise du socle contractuel
+
+Base immédiate `3b4dc3dd9becc520d08ed6c508676ced487408d0`. Le SHA de cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. DEV et RECETTE non remplacés.
+
+Reprise corrective : le besoin Git n'est plus confondu avec l'autorisation de publication. La branche effective de publication est restituée lorsqu'elle est enregistrée. Les sources observées du tour entrent dans le contrat natif. Le stub `opposableRealizationRestrictions` est retiré. R24 reste ouverte. La preuve naturelle Nora n'est pas produite dans cette reprise.
+
+## Checkpoint — 07/12/2026 — socle contractuel et documentaire
+
+Candidat de construction du cycle 1, branche `fix/next-contract-reliability-experience`, base `aa467df5a4a704340d5e4a3e260cd33167409ade`. Le SHA servi par cette note est le commit qui la contient. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucune promotion. DEV et RECETTE non remplacés. Le runtime RECETTE reste `d7308336`.
+
+Nora produit l'instruction technique et le titre. Studio les conserve et distingue ses repères, les sources consultées et les sources nécessaires à la réalisation. La lecture d'un document restitue ses publications enregistrées, y compris les plus anciennes. L'admission, le fencing, l'empreinte et la transmission intégrale sont conservés. R24 reste ouverte. N06 n'est pas autorisé. Le détail est dans `construction/as-built/as-built-socle-contractuel-documentaire.md`.
+
+## ÉTAT COURANT — 08/12/2026 — livraison DEV 7d4e83af reçue avec réserves / cible C validée
+
+Morris confirme le 08/12 les trois tests naturels de réception du candidat [7d4e83af](https://github.com/mcleland147/sfia-workspace/commit/7d4e83afb91c42eef13a8162c72d16ac29a07ce1) (investigation Git, documents internes dont une révision longue, Exécuter puis Non). Réception fonctionnelle ciblée avec réserves. [Handoff 92372e8a](https://github.com/mcleland147/sfia-workspace/blob/92372e8aeb906173850fbf1145356de9f97532e8/sfia-review-handoff/latest-chatgpt-review.md), blob 03888ee59fdde6dac0f5a8b8e74b3c7d6253d593, et diff distant vérifiés. Les résultats techniques restent rapportés par Cursor, pas réexécutés par ChatGPT ; aucune preuve de dispatch ni clôture globale N05.
+
+DEV rapporté : SHA 7d4e83afb91c42eef13a8162c72d16ac29a07ce1, port 3100, PID 20837, build aJbITGw3sRmXSx-k3_FQP, schéma 032, 0.0.0-dev, Nora LIVE/GitHub REAL/Cursor LIVE, lane DEV, racine /tmp/sfia-c12-cursor-live-ws rétablie. RECETTE rapportée inchangée : PID 985, port 3200, SHA 50c4bce3 ; divergence avec checkpoint du 06/12 ouverte. Main 48314eb3f66ce4df7d1b7736196da12d78991cce inchangé. État local NON OBSERVÉ.
+
+Acquis à 7d4e83af : 100 appels Git, 50 internes, 300 000 caractères partagés sur chaque profil opérationnel, D4 défaut/max 64 000 caractères avec pagination ; 32 tours SDK, contexte récent 12 000 tokens, seuils 1M/2M/120, réserve 12 000 et TEST_BOUNDARY distinct inchangés. Usage d'un seul côté PARTIAL et incertitude antérieure conservée sur le chemin restitution ; rejeu DUPLICATE testé. Git textuel reste 8 000 caractères sans offset à ce SHA.
+
+Tests Cursor rapportés : typecheck, 8 politique, 4 PostgreSQL, 6 workspace, 70 Git/investigation/frontière, build PASS ; un test réserve finalizationOnly FAIL préexistant, trois suites NOT RUN. E1 : qualifier et traiter réconciliation nominale, marqueur non écrit après conflits CAS et test réserve finalizationOnly à 1,99 M sans affaiblir les garanties ; E3 : persistance, fencing/heartbeat et continuité. E4 : rejouer ml4c-history-tools.pg.test.ts, ml5-c15-cognitive-work.pg.test.ts, ml5-c22-restitution-cas.pg.test.ts (NOT RUN) et régressions pertinentes. Reproduire les réserves sur baseline avant modification ; distinguer préexistant/régression. Autres réserves N05 et RECETTE ouvertes selon registre ; aucune clôture implicite.
+
+Un macro-lot Critical, quatre ensembles intégrés : E1 socle concurrent, E2 délégation indépendante et lecture Git, E3 intégration Nora, E4 qualification intégrée (code distant, runtime DEV exact, Review Pack FULL et Handoff publié, revue indépendante et réception Morris). Avant code : revue critique des deux dossiers dans un nouveau chat, contrôle des dépendances inverses locales par Cursor dans le cycle, qualification SFIA v2.6 depuis Git, branche/HEAD/base et mandat explicite. Aucun prompt Cursor ni GO technique consommé ici ; construction NOT STARTED. Après réception C, arbitrage Morris de poursuite N06 sous réserve des autres préalables.
+
+Consolidation documentaire seule, pas de nouvelle livraison de code. [Décision Morris](../governance/decisions/2026-12-08-delegation-cognitive-parallele.md) · [Dossier architecture](../construction/chantiers-actifs/delegation-cognitive-parallele/dossier-architecture.md) · [Suivi macro-lot](../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md). R5 IN PROGRESS ; ML5 OPEN ; N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN / N06 NOT AUTHORIZED ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## Checkpoint historique — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+
+**N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Consolidation documentaire uniquement : aucune livraison de code. Le runtime RECETTE reste le SHA d7308336, build 9wEaE4oJwCrvn1ofMhYSS, DEV f1bdbc68 conservé, selon handoff. Le commit documentaire qui porte cette note ne devient pas le SOURCE_SHA runtime. NO RELEASE.
+
+[Rapport N05 — consolidation et registre de réserves](../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
+
+## Livraison RECETTE — 06/12/2026 — usage réel sans gate de campagne
+
+Base documentaire `f9545e8c`. Le SHA servi est le commit de cette note. Lane RECETTE uniquement. Schéma 032. Version `0.0.0-dev`. NO RELEASE. Le parcours Exécuter n'exige plus le gate C5 ni un préflight MCP. Nora LIVE et Git REAL restent sur leur configuration durable, sans enveloppe de campagne au démarrage. Racine workspace RECETTE dédiée, hors `/tmp` et hors arbre produit. DEV non reconstruit. N05 non reçu. N06 non autorisé.
+
+## Complément DEV — 06/12/2026 — admission durable et fencing du contrat
+
+Parent `a97a9c57`. Objectif : persister l'opération canonique avant l'écriture, vérifier la propriété dans la transaction de version, et retrouver le contrat si le résultat terminal est perdu. Base `a97a9c57`. Le SHA servi est le commit de cette note. Lane DEV. Schéma 032. Version `0.0.0-dev`. NO RELEASE. L'opération est stockée sur la commande du tour, distincte de la qualification conversationnelle. Le verrou de propriété est pris avant le verrou de réalisation. Une perte de propriété dans cette transaction n'écrit rien. Une commande redevenue UNKNOWN après un contrat déjà commité restitue le même identifiant, la même version et la même empreinte. Une sortie finale rejetée laisse le tour UNKNOWN et conserve le contrat. `canonicalProductionFromExplicitFields` est retiré. L'investigation n'est pas évaluée pour cette écriture. Un contrat inchangé n'est annoncé que si son identité est établie. Réserve D4 ouverte : aucune nouvelle liste de dépendances, aucun effet REAL. N05 non reçu. RECETTE non modifiée. Rollback du build `d7_W6B2vH8gKBpVR0EacU` conservé avant compilation.
+
+## Complément DEV — 06/12/2026 — complétion de la production contractuelle native
+
+Parent `a83b8a7d`. Objectif : une admission, une matérialisation, une investigation facultative. Base `a83b8a7d`. Le SHA servi est le commit de cette note. Lane DEV. Schéma 032. Version `0.0.0-dev`. NO RELEASE. L'appel `submit_cursor_contract_production` est admis après `stashTurnQualification` et un second contrôle de propriété. Une intention seule, un tool invalide et une perte de propriété ne créent pas de contrat. Une enveloppe finale invalide ne retire pas un appel déjà admissible. Le rejeu de la même commande retrouve la version. L'investigation historique n'est pas recopiée dans l'instruction. Réserve D4 ouverte. N05 non reçu. RECETTE non modifiée. Rollback du build `0tbmGoHJumccwNhtpO6m_` conservé avant compilation.
+
+## Complément DEV — 06/12/2026 — production contractuelle native
+
+Parent `719bd844`. Le contrat d'architecture `23192265` est intégré à l'identique. La préparation D7 est le tool `submit_cursor_contract_production`. Une enveloppe finale invalide ne retire plus un appel valide, et une intention d'enveloppe sans tool ne crée pas de contrat. L'investigation n'est plus une condition de création. Le dernier tour EquipLoans `tcmd_36f157b8` est UNKNOWN sur `resourceReferences.0.revisionId`, instruction 916 caractères, aucun contrat. NO RELEASE. `0.0.0-dev`. N05 non reçu. RECETTE non modifiée.
+
+## Complément DEV — 06/12/2026 — première matérialisation sans contrat courant
+
+Parent `fba48593`. Tour EquipLoans `tcmd_e5753999` : qualification QUALIFIED, opération `revise`, aucune clé, aucun contrat en base, motif « Révision sans contrat courant ». Une préparation sans contrat enregistré et sans clé explicite crée maintenant la version 1. Une clé explicite absente reste refusée. Le résultat `contractPreparation` est affiché dans le fil et relu au chargement. NO RELEASE. `0.0.0-dev`. N05 non reçu. RECETTE non modifiée.
+
+## Complément DEV — 06/12/2026 — parcours d'exécution sans qualification READY
+
+Parent `6ed8f3be`. Arbitrage Morris : le contrat est inspecté puis confirmé, il n'est plus certifié par un gate READY. Un DRAFT ou une version `NEEDS_REVISION` courante peut être exécutée après la pop-up. Les boutons « Vérifier si le contrat est prêt » et « Reprendre la qualification », ainsi que les routes `ready` et `resume-wait`, sortent du parcours. Le statut READY historique reste exécutable et n'est pas réécrit. L'applicabilité au point d'effet contrôle la version, l'empreinte, l'intervention, la décision humaine, les restrictions et la restitution. Une révision cognitive ultérieure ne retire pas un contrat inchangé. Une collection structurée partiellement invalide est écartée entière, les acquis antérieurs restent. Le résultat de préparation est une projection propriétaire, pas une phrase ajoutée à la prose de Nora. NO RELEASE. `0.0.0-dev`. N05 non reçu. RECETTE non modifiée.
+
+## Complément DEV — 06/12/2026 — sortie structurée et verrou de reprise
+
+Parent local `af03c6fb`. Tour EquipLoans `tcmd_223f4ddb` : `PROVIDER_SCHEMA_OR_OUTPUT`, chemin `remainingWorkItems.1.status`, règle `invalid_value`, 36448/3880 jetons, aucun plafond. Une instruction technique de 1433 caractères était déjà captée et n'a pas été consolidée. Aucun contrat créé. Le statut hors contrat d'un item facultatif est écarté avant la validation, sans inventer de statut. La reprise d'attente prend le verrou de réalisation du projet avant de relire la version applicable. Tests de continuité PASS sur `sfia_next_e2e`. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note. N05 non reçu. RECETTE non modifiée.
+
+## Complément DEV — 06/12/2026 — continuité d'investigation EquipLoans
+
+Parent du candidat précédent `b0744e48`. Sur EquipLoans Cap 595564f0, les questions ouvertes étaient présentées sans identifiant, donc une réponse structurée avec un nouvel identifiant ne les mettait pas à jour. Une clé de contrat proposée sans ligne existante était traitée comme une mission déjà créée, d'où « prepared null » alors que l'exécution n'avait aucun contrat. La réponse annonçait un contrat sans production propriétaire. La reprise READY verrouille maintenant le contrat et le travail avant d'écrire, sur la révision évaluée. Huit tests de continuité plus le cas de clé proposée, et le contexte d'investigation, PASS sur `sfia_next_e2e`. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note. N05 non reçu. RECETTE non modifiée. Les questions RM-03 encore ouvertes restent une contradiction non arbitrée.
+
+## Complément DEV — 06/12/2026 — cohérence de la reprise READY
+
+Parent `23897a3a`. L'attente du Pilote n'est conservée que si le DRAFT reste applicable ; sinon la cause précédente est restituée. L'alignement relit l'état après le claim. Une sauvegarde technique ne transforme plus une suspension en travail ouvert. La reprise exige la version applicable, la même révision que le contrat, et une trace `INVESTIGATION_SAVE` ou `CONTINUE`. Le bouton de reprise suit `resumeAvailable`, pas le libellé. Huit tests sur `sfia_next_e2e`. NO RELEASE. `0.0.0-dev`. Le SHA servi est celui du commit de cette note. N05 non reçu. RECETTE non modifiée.
+
+## Candidat DEV — 06/12/2026 — continuité du contrat et qualification READY
+
+Branche locale `fix/next-contract-readiness-continuity`, base documentaire `984e5101`. La sauvegarde d'investigation conserve la cause d'avant le claim. Un nouveau DRAFT aligne un travail ouvert sans attente, ou en `CONTINUE`, sur `AWAIT_PILOT` avant d'enregistrer la version. Un DRAFT déjà dans cet état perdu se reprend explicitement, même révision, même empreinte, sans READY automatique. Le motif du serveur s'affiche à côté du bouton. Tests sur `sfia_next_e2e` : attente conservée, `CONTINUE` refusé puis repris, cause nulle reprise, suspension non convertie. Aucune autorisation, aucune tentative. Qualification conversationnelle non implémentée. RECETTE non modifiée. NO RELEASE. `0.0.0-dev`. Le SHA servi en DEV est celui du commit de cette note. N05 non reçu. N06 non autorisé.
+
 ## Livraison RECETTE — 06/12/2026 — convergence N04, candidat c37b3026
 
 Delivery technique figé : [candidat](https://github.com/mcleland147/sfia-workspace/commit/c37b30260abb96e2eeb40aef0be2d91d637379bb), [handoff de livraison](https://github.com/mcleland147/sfia-workspace/blob/d7bb3c036e2bfc649da36f1ad42bad969115a7ea/sfia-review-handoff/latest-chatgpt-review.md). Base main `c767ec60`, branche `fix/next-structured-output-isolation`, arbres web `007b08a2` et web/src `1fa18faf`. NO RELEASE / version technique `0.0.0-dev` / STABLE NOT AVAILABLE. RECETTE : port 3200, worktree détaché `sfia-wt-next-recette-c37b3026`, build `SOI04SIZu7eLTtxuYaeT2`, PID 99049, PostgreSQL 5434 `sfia_next_recette_ml4`, schéma 032 déjà présent ; aucun runner ni migration exécuté. Auth GitHub OAuth sans bypass : login 200, portfolio 401, test login et auto-session 403, callback non exercé. DEV même SHA, port 3100, build `ld6No00XZuQl2atvhv3_B`, PID 93958, inchangé.

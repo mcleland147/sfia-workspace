@@ -16,6 +16,7 @@ import {
   type EffectClaim,
 } from "./claim-lease";
 import { mergeAttemptProjection } from "./attempt-observation";
+import { contractStatusAdmitsExecution } from "./contract-execution-admission";
 import type { CursorLiveProjection } from "./types";
 import type { PreEffectRefusal } from "./cursor-pre-effect";
 
@@ -115,7 +116,7 @@ export async function claimCursorAttempt(
     )[0];
     if (
       !contract ||
-      contract.status !== "READY" ||
+      !contractStatusAdmitsExecution(contract.status) ||
       contract.fingerprint !== row.fingerprint ||
       latest?.version !== contract.version
     ) {

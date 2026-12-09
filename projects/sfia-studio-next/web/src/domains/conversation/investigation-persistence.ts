@@ -18,6 +18,7 @@ import {
   openOrResumeCognitiveWork,
   checkpointCognitiveWork,
   releaseCognitiveWorkLease,
+  type CognitiveWorkStatus,
 } from "./cognitive-work";
 import {
   evaluateContractReadiness,
@@ -32,6 +33,34 @@ export const LEGACY_INVESTIGATION_SNAPSHOT_KEY = SNAPSHOT_KEY;
 
 function stableStateJson(state: InvestigationState): string {
   return JSON.stringify(evaluateContractReadiness(state));
+}
+
+/**
+ * A technical save must not adopt the cause left by CLAIM.
+ * CLAIM clears interruptCause while the work is RUNNING. That clear is real
+ * for the lease, and it is not the durable situation being saved.
+ * COMPLETE has no wait. Every other durable status keeps the cause captured
+ * before the claim, including AWAIT_PILOT, CONTINUE, and a technical interrupt.
+ */
+export function technicalSaveInterruptCause(
+  durableStatus: string,
+  preClaimInterrupt: string | null,
+): string | null {
+  if (durableStatus === "COMPLETE") return null;
+  return preClaimInterrupt;
+}
+
+/** A technical save releases the claim. It does not turn a suspension or an abandonment into OPEN. */
+export function technicalSaveStatus(durableStatus: string): CognitiveWorkStatus {
+  if (
+    durableStatus === "COMPLETE" ||
+    durableStatus === "FAILED" ||
+    durableStatus === "SUSPENDED" ||
+    durableStatus === "ABANDONED"
+  ) {
+    return durableStatus;
+  }
+  return "OPEN";
 }
 
 /**
@@ -67,6 +96,7 @@ export async function saveInvestigationSnapshot(input: {
   let durableStatus: "OPEN" | "SUSPENDED" | "COMPLETE" | "FAILED" | "RUNNING" | "ABANDONED" =
     "OPEN";
   let preClaimRevision: number | null = null;
+  let preClaimInterrupt: string | null = null;
   if (input.workId) {
     const current = await getCognitiveWork({
       pilotId: input.pilotId,
@@ -80,6 +110,7 @@ export async function saveInvestigationSnapshot(input: {
     }
     durableStatus = current.status;
     preClaimRevision = current.revision;
+    preClaimInterrupt = current.interruptCause;
     // Idempotent: identical material state → keep revision, no checkpoint rewrite.
     if (stableStateJson(current.state) === nextJson) {
       return {
@@ -109,8 +140,8 @@ export async function saveInvestigationSnapshot(input: {
     await releaseCognitiveWorkLease({
       workId: opened.work.id,
       ownerToken: opened.ownerToken,
-      status: durableStatus === "COMPLETE" ? "COMPLETE" : durableStatus === "FAILED" ? "FAILED" : "OPEN",
-      interruptCause: opened.work.interruptCause,
+      status: technicalSaveStatus(durableStatus),
+      interruptCause: technicalSaveInterruptCause(durableStatus, preClaimInterrupt),
     });
     throw new StudioError(
       "CONFLICT",
@@ -122,8 +153,8 @@ export async function saveInvestigationSnapshot(input: {
     await releaseCognitiveWorkLease({
       workId: opened.work.id,
       ownerToken: opened.ownerToken,
-      status: durableStatus === "COMPLETE" ? "COMPLETE" : durableStatus === "FAILED" ? "FAILED" : "OPEN",
-      interruptCause: opened.work.interruptCause,
+      status: technicalSaveStatus(durableStatus),
+      interruptCause: technicalSaveInterruptCause(durableStatus, preClaimInterrupt),
     });
     return {
       savedAt: new Date().toISOString(),
@@ -133,12 +164,7 @@ export async function saveInvestigationSnapshot(input: {
     };
   }
   // C19: restore pre-claim terminal status — claim must not demote COMPLETE→OPEN.
-  const persistStatus =
-    durableStatus === "COMPLETE"
-      ? "COMPLETE"
-      : durableStatus === "FAILED"
-        ? "FAILED"
-        : "OPEN";
+  const persistStatus = technicalSaveStatus(durableStatus);
 
   // C19: material change → new revision + new immutable checkpoint (CAS).
   const saved = await checkpointCognitiveWork({
@@ -149,13 +175,13 @@ export async function saveInvestigationSnapshot(input: {
     cause: "INVESTIGATION_SAVE",
     state: evaluated,
     status: persistStatus,
-    interruptCause: persistStatus === "COMPLETE" ? null : opened.work.interruptCause,
+    interruptCause: technicalSaveInterruptCause(durableStatus, preClaimInterrupt),
   });
   await releaseCognitiveWorkLease({
     workId: opened.work.id,
     ownerToken: opened.ownerToken,
     status: persistStatus,
-    interruptCause: persistStatus === "COMPLETE" ? null : opened.work.interruptCause,
+    interruptCause: technicalSaveInterruptCause(durableStatus, preClaimInterrupt),
   });
 
   // Transitional diagnostic mirror — NOT authoritative for READY (C15 exit path).

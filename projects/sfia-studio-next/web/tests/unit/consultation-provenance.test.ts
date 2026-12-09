@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cognitiveProgressFingerprint } from "@/domains/conversation/cognitive-conductor";
-import {
-  composeInvestigationPartialRestitution,
-  formatInvestigationContinuationContext,
-} from "@/domains/conversation/investigation-continuation";
+import { formatInvestigationContinuationContext } from "@/domains/conversation/investigation-continuation";
 import {
   createEmptyInvestigation,
   mergeSourceObservations,
@@ -181,10 +178,7 @@ describe("consultation coverage and provenance", () => {
         coverage: "DISCOVERED",
       }),
     ];
-    const text = composeInvestigationPartialRestitution({ state });
-    expect(text).toContain("ISO 14224");
-    expect(text).toContain("non ouverte");
-    expect(text).not.toMatch(/Lectures effectuées:[\s\S]*ISO 14224/);
+    expect(state.sources[0]?.coverage).toBe("DISCOVERED");
   });
 
   it("merges a later partial through the investigation reply without erasing the reading", () => {

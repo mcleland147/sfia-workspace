@@ -3,6 +3,7 @@ import {
   buildCognitivePolicy,
   TEST_BOUNDARY_BUDGETS,
   OPERATIONAL_BUDGETS_PROVISIONAL,
+  createSharedToolBudget,
   maxTurnsForPolicy,
   resolveProfileType,
 } from "@/domains/conversation/cognitive-policy";
@@ -73,6 +74,29 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
     expect(o.budgets.wallClockMs).toBe(OPERATIONAL_BUDGETS_PROVISIONAL.analyse.wallClockMs);
     expect(o.budgets.wallClockMs).toBeGreaterThan(TEST_BOUNDARY_BUDGETS.analyse.wallClockMs);
     expect(o.budgets.maxD4CharsReturned).toBeGreaterThan(32_000);
+  });
+
+  it("operational consultation capacity is shared and does not replace the stress ceilings", () => {
+    for (const profile of ["simple", "analyse", "investigation"] as const) {
+      const budgets = OPERATIONAL_BUDGETS_PROVISIONAL[profile];
+      expect(budgets.maxGitToolCalls).toBe(100);
+      expect(budgets.maxD4ToolCalls).toBe(50);
+      expect(budgets.maxD4CharsReturned).toBe(300_000);
+      const shared = createSharedToolBudget(budgets);
+      expect(shared.remainingGitCalls).toBe(100);
+      expect(shared.remainingCalls).toBe(50);
+      expect(shared.remainingChars).toBe(300_000);
+      for (let call = 0; call < 13; call += 1) shared.remainingGitCalls -= 1;
+      expect(shared.remainingGitCalls).toBe(87);
+    }
+    expect(TEST_BOUNDARY_BUDGETS.simple.maxGitToolCalls).toBe(6);
+    expect(TEST_BOUNDARY_BUDGETS.analyse.maxGitToolCalls).toBe(12);
+    expect(TEST_BOUNDARY_BUDGETS.analyse.maxD4ToolCalls).toBe(4);
+    expect(TEST_BOUNDARY_BUDGETS.investigation.maxGitToolCalls).toBe(16);
+    expect(TEST_BOUNDARY_BUDGETS.investigation.maxD4CharsReturned).toBe(64_000);
+    expect(OPERATIONAL_BUDGETS_PROVISIONAL.simple.maxProviderCalls).toBe(2);
+    expect(OPERATIONAL_BUDGETS_PROVISIONAL.analyse.wallClockMs).toBe(600_000);
+    expect(OPERATIONAL_BUDGETS_PROVISIONAL.investigation.wallClockMs).toBe(1_800_000);
   });
 
   it("FIX-BUD-01: absent type defaults TEST_BOUNDARY in DEV; fails closed without env on RECETTE", () => {

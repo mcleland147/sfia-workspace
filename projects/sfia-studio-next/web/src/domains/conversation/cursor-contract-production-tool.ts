@@ -4,6 +4,7 @@
  * Tool observation is opposable; prose alone never creates the contract.
  */
 
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { tool } from "@openai/agents";
 
@@ -24,6 +25,8 @@ export const CursorContractProductionArgsSchema = z.object({
   acceptanceCriteria: z.array(z.string().min(3).max(2000)).min(1).max(40),
   desiredOutcome: z.string().min(3).max(2000),
   title: z.string().min(3).max(200).optional(),
+  /** Documents Cursor must be able to read. Distinct from documents Nora only consulted. */
+  realizationSources: z.array(z.string().min(3).max(500)).max(20).optional(),
   /** Work Cursor will perform. Not the act of writing the contract. */
   willDo: z.string().min(3).max(4000).optional(),
   willNotDo: z.string().min(3).max(4000).optional(),
@@ -71,11 +74,35 @@ export function createCursorContractProductionJournal(): CursorContractProductio
   return { submissions: [] };
 }
 
+/** The tool call is the only D7 preparation. An envelope intent does not replace it. */
+export function canonicalContractProduction(value: unknown): CursorContractProductionArgs | null {
+  const parsed = CursorContractProductionArgsSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+function stableCanonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableCanonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .filter((key) => record[key] !== undefined)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableCanonicalJson(record[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** Identity of one admitted tool call. The same arguments always yield the same fingerprint. */
+export function canonicalContractOperationFingerprint(value: CursorContractProductionArgs): string {
+  return createHash("sha256").update(stableCanonicalJson(value), "utf8").digest("hex");
+}
+
 export function buildCursorContractProductionTool(journal: CursorContractProductionJournal) {
   return tool({
     name: "submit_cursor_contract_production",
     description:
-      "Record the content of a technical mission for Cursor. Use it only together with intent d7.prepare_cursor_contract. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Restate the whole applicable mission, including on an enrichment, not only the delta and not the act of editing this contract. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. Set realizationOperation: revise for a new version of the current contract, new_mission for an independent mission, same_intervention for a distinct contract in the current intervention. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. This call supplies content. Studio admits a DRAFT only when the D7 intent is also present. It does not authorize and does not dispatch.",
+      "Record the technical mission for Cursor. This call is the only preparation. Do not also emit intent d7.prepare_cursor_contract. The intervention title names the subject. The contract title names the realization. Keep both titles when the same work is only enriched. productionInstruction states what Cursor must do, with the chapters you choose. On a punctual revision, keep the applicable requirements, limits, tests and sources, and add the new demand. It is not a summary of preparing this contract. realizationSources lists references Cursor must consult; documents you only read do not belong there. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Restate the whole applicable mission, including on an enrichment, not only the delta and not the act of editing this contract. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. A needed permission is not a granted permission. gitNeed says whether the mission needs Git. gitEffect=read consults or works from the repository. gitEffect=mutate changes the business repository. gitNeed=not_required means Git is not needed. Excluding a remote publication does not set gitNeed=not_required: state that exclusion in exclusions or willNotDo. An authorizable operation is not an effective authorization. When more than one contract exists, pass contractId or contractKey of the one to revise. Without that reference Studio does not choose a contract. Set realizationOperation to revise when the mission should be recorded or updated. If no contract exists yet, do not invent an identifier: Studio records version 1. An explicit key that does not exist is not turned into a new mission. Use new_mission for an independent mission and same_intervention for a distinct contract in the current intervention. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. This call captures arguments only and does not write the version. Do not tell the pilot that a version was recorded. Studio records a DRAFT after it still owns the turn. This call does not authorize or dispatch.",
     parameters: CursorContractProductionArgsSchema,
     execute: async (args: CursorContractProductionArgs) => {
       journal.submissions.push({
@@ -86,7 +113,8 @@ export function buildCursorContractProductionTool(journal: CursorContractProduct
         status: "RECORDED",
         criteriaCount: args.acceptanceCriteria.length,
         instructionChars: args.productionInstruction.length,
-        note: "Server recorded structured production. A DRAFT follows only when a D7 intent is also admitted. Not an authorization.",
+        versionWritten: false,
+        note: "Arguments captured. No version was written by this call. Studio records the contract after it still owns the turn. Not an authorization.",
       };
     },
   });

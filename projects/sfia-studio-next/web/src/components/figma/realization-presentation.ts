@@ -3,6 +3,16 @@
  * Presentation only: enums, persistence and authority stay unchanged.
  */
 
+import {
+  HANDOFF_MAX_BYTES,
+  MANIFEST_MAX_BYTES,
+  RESTITUTION_HANDOFF_HEADINGS,
+  RESTITUTION_MANIFEST_SHAPE,
+  RESTITUTION_SDK_REPORT_SHAPE,
+  SDK_REPORT_MAX_BYTES,
+  restitutionFormatMarkdown,
+} from "@/domains/execution/restitution-format";
+
 const CONTRACT_STATUS: Record<string, string> = {
   DRAFT: "En préparation",
   READY: "Prêt à réaliser",
@@ -117,6 +127,24 @@ export function registerActivityLabel(
   return text;
 }
 
+const STORED_GIT_SCOPE_DIAGNOSTICS = new Set([
+  "GIT_UNKNOWN",
+  "GIT_DESTINATION_ABSENT",
+  "GIT_DESTINATION_CONTRADICTORY",
+  "GIT_EFFECT_UNKNOWN",
+  "GIT_NOT_AUTHORIZED",
+  "GIT_BASE_SHA_INVALID",
+  "GIT_BASE_UNRESOLVED",
+  "GIT_FOLDER_RULE_INVALID",
+]);
+
+/** Stored readiness may still name a former Git gate. It no longer conditions execution. */
+export function currentExecutionDiagnostics(reasons: string[] | null | undefined): string[] {
+  return (reasons ?? []).filter(
+    (reason) => reason !== "SOURCES_INSUFFICIENT" && !STORED_GIT_SCOPE_DIAGNOSTICS.has(reason),
+  );
+}
+
 export function blockedReasonLabel(reason: string): string {
   if (reason.startsWith("UNKNOWN_RESTRICTIONS:")) {
     return "Une restriction déterminante n'est pas encore levée.";
@@ -130,15 +158,110 @@ export function gitScopeLabel(scope: {
   repositoryFullName?: string | null;
   restitutionFolderRule?: string | null;
   businessMutation?: boolean;
+  gitEffect?: "read" | "mutate" | "none" | null;
+  publicationOps?: string[] | null;
+  authorityGap?: string | null;
 } | null | undefined): string {
-  if (!scope) return "La destination Git n'est pas au contrat.";
-  if (scope.determinantUnknown) return "Le besoin Git de la mission n'est pas encore établi.";
+  if (!scope) return "Le contrat n'indique pas de dépôt.";
+  if (scope.determinantUnknown) return "Le contrat n'établit pas encore le besoin Git.";
   const name = scope.repositoryFullName?.trim();
-  if (!name) return "Le dépôt autorisé rattaché au projet n'est pas établi.";
-  const mutation = "businessMutation" in scope && scope.businessMutation;
-  return mutation
-    ? `Dépôt autorisé : ${name}. La mission modifie ce dépôt. Cursor choisit la branche et les chemins dans ce dépôt.`
-    : `Dépôt autorisé : ${name}. La mission ne modifie pas ce dépôt. La restitution est publiée dans ce dépôt.`;
+  const ops = scope.publicationOps ?? [];
+  if (!name) {
+    return scope.required
+      ? "Le contrat indique un besoin Git sans nommer de dépôt."
+      : "Le contrat n'exige pas Git.";
+  }
+  if (scope.gitEffect === "read") {
+    return `Dépôt indiqué : ${name}. Le contrat décrit une consultation.`;
+  }
+  if (scope.gitEffect === "mutate" || scope.businessMutation) {
+    return `Dépôt indiqué : ${name}. Le contrat décrit une modification.`;
+  }
+  if (ops.length > 0) {
+    return `Dépôt indiqué : ${name}. Opérations indiquées : ${ops.join(", ")}.`;
+  }
+  return `Dépôt indiqué : ${name}.`;
+}
+
+/** Reading aid for the three known restitutions. The stored sentence remains the opposable text. */
+export function restitutionReading(kind: "sdk" | "handoff" | "git"): { title: string; points: string[] } {
+  if (kind === "sdk") {
+    return {
+      title: "Rapport SDK",
+      points: [
+        "Résultat de la réalisation, avec le retour original.",
+        "Identification du projet, du contrat, de la version, de l'empreinte et de la tentative.",
+        "Réalisé, non réalisé, verdict et atteinte du résultat attendu.",
+        "Tests exécutés, échecs, tests non exécutés et motifs.",
+        "Blocages, écarts, réserves et limites des preuves.",
+        "Ne pas inventer un test, une preuve ou une publication.",
+      ],
+    };
+  }
+  if (kind === "handoff") {
+    return {
+      title: "Review Handoff produit",
+      points: [
+        "Revue détaillée proportionnée à la mission.",
+        "Objectif, périmètre, sources, travaux réalisés et non réalisés.",
+        "Fichiers, diffs, commandes, tests et preuves.",
+        "Écarts, blocages, réserves et dette.",
+        "Une rubrique absente ou non applicable est indiquée.",
+      ],
+    };
+  }
+  return {
+    title: "Productions Git",
+    points: [
+      "Productions versionnables dans le périmètre autorisé.",
+      "Référence exacte d'un artefact qui reste dans son outil.",
+      "Branche, commit et push sont autorisables, pas exécutés d'office.",
+      "Aucun autre distant, aucune branche protégée, aucune pull request, aucun merge, aucun force-push.",
+      "Le manifeste identifie chaque élément. Le rapport porte sa référence.",
+    ],
+  };
+}
+
+/** Structured reading of the current v1 format only. A different stored text is not rewritten. */
+export function restitutionFormatReading(text: string | null | undefined): {
+  sections: Array<{ title: string; points: string[] }>;
+} | null {
+  if (!text?.trim() || text.trim() !== restitutionFormatMarkdown().trim()) return null;
+  return {
+    sections: [
+      {
+        title: "Rapport SDK",
+        points: [
+          `${RESTITUTION_SDK_REPORT_SHAPE.format} ${RESTITUTION_SDK_REPORT_SHAPE.version}`,
+          "Le SDK ne garantit pas une sortie JSON native. Le retour original est conservé.",
+        ],
+      },
+      { title: "Champs obligatoires", points: [...RESTITUTION_SDK_REPORT_SHAPE.required] },
+      { title: "Champs optionnels", points: [...RESTITUTION_SDK_REPORT_SHAPE.optional] },
+      {
+        title: "Références Git",
+        points: ["repository", "branchUsed", "workSha", "handoffCommitSha", "handoffPath", "manifestPath"],
+      },
+      {
+        title: "Listes",
+        points: ["done", "notDone", "testsRun", "testsFailed", "testsNotRun", "blockers", "reserves", "limits", "absences"],
+      },
+      {
+        title: "Manifeste",
+        points: [`${RESTITUTION_MANIFEST_SHAPE.format} ${RESTITUTION_MANIFEST_SHAPE.version}`, ...RESTITUTION_MANIFEST_SHAPE.entry],
+      },
+      { title: "Review Handoff", points: [...RESTITUTION_HANDOFF_HEADINGS] },
+      {
+        title: "Limites",
+        points: [
+          `Rapport ${SDK_REPORT_MAX_BYTES} octets`,
+          `Manifeste ${MANIFEST_MAX_BYTES} octets`,
+          `Handoff ${HANDOFF_MAX_BYTES} octets`,
+          "Un dépassement refuse le texte. Il ne le tronque pas.",
+        ],
+      },
+    ],
+  };
 }
 
 /** Maps a known technical message to a sentence the Pilot can act on. */
@@ -174,10 +297,7 @@ export function presentPilotProse(raw: string | null | undefined): string {
       /claim fence invalid/gi,
       "Studio ne peut plus garantir que cette action correspond à la réalisation autorisée. La réalisation doit être arrêtée.",
     )
-    .replace(
-      /\bAMBIGUOUS\b/g,
-      "L'état de la réalisation ne peut pas encore être confirmé. Une vérification est nécessaire.",
-    )
+    .replace(/\bAMBIGUOUS\b/g, "non confirmé")
     .replace(
       /pas de rollback automatique[^.]*/gi,
       "Les modifications réalisées ne seront pas automatiquement annulées",
@@ -221,10 +341,6 @@ export function contractLaunchBlocked(body: {
   const obligations = body?.acceptance?.commonObligations;
   if (!obligations?.sdkReport || !obligations.reviewHandoff || !obligations.gitProductions) {
     return "Les obligations de restitution de cette version ne sont pas applicables.";
-  }
-  const git = body?.gitScope;
-  if (!git?.repositoryFullName || git.determinantUnknown || git.contradictory || git.authorityGap) {
-    return "Le mandat Git de cette version n'est plus applicable.";
   }
   return null;
 }

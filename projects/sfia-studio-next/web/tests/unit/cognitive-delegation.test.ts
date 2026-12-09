@@ -135,6 +135,35 @@ describe("read-only specialist admission", () => {
     }));
     expect(String(bothMain)).toContain("diff");
     expect(reads).toBe(3);
+    const listing = tool({
+      name: "list_git_directory",
+      description: "list",
+      parameters: z.object({ repositoryId: z.string() }),
+      execute: async () => {
+        reads += 1;
+        return "tree";
+      },
+    });
+    const fileLimited = fenceSpecialistTool(listing, ["repo_ok:src/a.ts"]);
+    const pathless = await fileLimited.invoke?.({}, JSON.stringify({ repositoryId: "repo_ok" }));
+    expect(String(pathless)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
+    expect(reads).toBe(3);
+    const pull = tool({
+      name: "read_git_pull_request",
+      description: "pr",
+      parameters: z.object({ repositoryId: z.string(), pullNumber: z.number() }),
+      execute: async () => {
+        reads += 1;
+        return "pr";
+      },
+    });
+    const commitLimited = fenceSpecialistTool(pull, ["repo_ok@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]);
+    const wholePr = await commitLimited.invoke?.(
+      {},
+      JSON.stringify({ repositoryId: "repo_ok", pullNumber: 12 }),
+    );
+    expect(String(wholePr)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
+    expect(reads).toBe(3);
     expect(READ_ONLY_SPECIALIST_TOOL).toBe("consulter_specialiste_lecture");
   });
 
@@ -202,5 +231,36 @@ describe("read-only specialist admission", () => {
     });
     expect(held.modelRequested).toBe("gpt-6-luna");
     expect(held.reasonCodes.some((code) => code.startsWith("RESOURCE_REFUSED_"))).toBe(true);
+  });
+
+  it("keeps a document mission on the imposed revision", async () => {
+    let reads = 0;
+    const reader = tool({
+      name: "read_project_document_revision",
+      description: "read",
+      parameters: z.object({
+        documentId: z.string(),
+        revisionId: z.string().nullable().optional(),
+      }),
+      execute: async () => {
+        reads += 1;
+        return "revision";
+      },
+    });
+    const fenced = fenceSpecialistTool(reader, ["doc_a@rev_1"]);
+    const wrong = await fenced.invoke?.(
+      {},
+      JSON.stringify({ documentId: "doc_a", revisionId: "rev_2" }),
+    );
+    expect(String(wrong)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
+    expect(reads).toBe(0);
+    const missing = await fenced.invoke?.({}, JSON.stringify({ documentId: "doc_a" }));
+    expect(String(missing)).toContain("SPECIALIST_REF_OUT_OF_SCOPE");
+    const right = await fenced.invoke?.(
+      {},
+      JSON.stringify({ documentId: "doc_a", revisionId: "rev_1" }),
+    );
+    expect(String(right)).toContain("revision");
+    expect(reads).toBe(1);
   });
 });

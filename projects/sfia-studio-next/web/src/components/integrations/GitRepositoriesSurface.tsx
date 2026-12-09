@@ -17,6 +17,7 @@ type GitSource = {
   fullName: string;
   defaultBranch: string | null;
   attachedAt: string;
+  access?: "current" | "withdrawn";
 };
 
 type AvailableRepo = {
@@ -414,21 +415,22 @@ export function GitRepositoriesSurface({ projectId, projectName }: Props) {
   // Reset provider filter when the active repository changes — not on every
   // loadRefs identity refresh (that wiped branchFilterApplied after Filtrer).
   useEffect(() => {
+    if (active?.access === "withdrawn") return;
     setBranchFilter("");
     setBranchFilterApplied("");
     void loadRefs();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: repositoryId only
-  }, [repositoryId]);
+  }, [repositoryId, active?.access]);
 
   useEffect(() => {
-    if (tab === "files" && repositoryId && branch) {
+    if (tab === "files" && repositoryId && branch && active?.access !== "withdrawn") {
       setExpandedDirs({});
       setFile(null);
       setFileError(null);
       setInfoOpen(false);
       void loadTree("");
     }
-  }, [tab, repositoryId, branch, loadTree]);
+  }, [tab, repositoryId, branch, loadTree, active?.access]);
 
   useEffect(() => {
     if (tab === "publications") void loadPublications();
@@ -841,7 +843,11 @@ export function GitRepositoriesSurface({ projectId, projectName }: Props) {
             <section className="git-repo-card" data-testid="git-repo-card">
               <div className="git-repo-card-row">
                 <p className="git-repo-fullname">{active.fullName}</p>
-                <span className="git-badge-ok">Accessible</span>
+                {active.access === "withdrawn" ? (
+                  <span className="git-badge-soft" data-testid="git-repo-withdrawn">Retiré</span>
+                ) : (
+                  <span className="git-badge-ok">Accessible</span>
+                )}
                 <div className="git-branch-wrap">
                   <button
                     type="button"

@@ -505,9 +505,8 @@ export const NoraTurnQualificationSchema = z.object({
     .optional(),
   restrictions: z.array(z.string().min(1).max(LIVE_PROSE_HARD_MAX)).max(12).optional(),
   /**
-   * Technical instruction used only when a d7.prepare_cursor_contract intent
-   * is also present. Presence alone does not admit a contract. Omission means
-   * no instruction this turn. Ceiling matches a long contract body.
+   * Historical envelope field. It does not admit a contract.
+   * The admission is submit_cursor_contract_production.
    */
   productionInstruction: z.string().min(1).max(100_000).optional(),
   /**
@@ -607,7 +606,174 @@ export const NoraTurnQualificationLiveOutputSchema =
     intentAdmissionRefusals: true,
     documentProposalIsolation: true,
     editorialProduction: true,
+    determiningQuestions: true,
+    remainingWorkItems: true,
+    contradictions: true,
+    restrictions: true,
+    acceptanceCriteria: true,
+    productionInstruction: true,
+    resourceReferences: true,
+    proposedCognitiveModel: true,
+    proposedCognitiveEffort: true,
+    investigationMode: true,
+  }).extend({
+    schemaVersion: z.literal(SEMANTIC_QUALIFICATION_SCHEMA_VERSION).optional(),
+    status: QualificationStatusSchema.optional(),
   });
+
+/**
+ * A conversational reply survives an invalid secondary object.
+ * Invalid intents and document proposals are dropped, not executed.
+ * A missing reply is not invented.
+ */
+function refusalRows(
+  refused: Map<string, string>,
+): Array<{ intentId: string; reason: string }> {
+  return [...refused.entries()]
+    .filter(([intentId]) => intentId.trim().length > 0)
+    .slice(0, 12)
+    .map(([intentId, reason]) => ({ intentId, reason: reason.slice(0, 240) }));
+}
+
+/**
+ * A truncated diagnostic list must not leave a refused intent executable.
+ * Intents whose refusal did not fit, and anything that depends on them, are removed.
+ */
+export function dropUndiagnosedRefusals(
+  q: NoraTurnQualification,
+  mustRefuse: Iterable<string>,
+): void {
+  const diagnosed = new Set((q.intentAdmissionRefusals ?? []).map((row) => row.intentId));
+  const missing = new Set<string>();
+  for (const id of mustRefuse) {
+    if (!diagnosed.has(id)) missing.add(id);
+  }
+  if (missing.size === 0) return;
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const intent of q.intents) {
+      if (missing.has(intent.id)) continue;
+      if (intent.dependsOn.some((dep) => missing.has(dep))) {
+        missing.add(intent.id);
+        grew = true;
+      }
+    }
+  }
+  q.intents = q.intents.filter((intent) => !missing.has(intent.id));
+}
+
+/** Drop intents that depend on an already refused or missing intent. Edges of the kept set stay. */
+function peelBrokenDependencies(
+  intents: QualifiedIntentItem[],
+  refused: Map<string, string>,
+): QualifiedIntentItem[] {
+  let kept = intents.filter((intent) => !refused.has(intent.id));
+  let peeling = true;
+  while (peeling) {
+    peeling = false;
+    const ids = new Set(kept.map((intent) => intent.id));
+    const next: QualifiedIntentItem[] = [];
+    for (const intent of kept) {
+      const via = intent.dependsOn.find((dep) => !ids.has(dep) || refused.has(dep));
+      if (!via) {
+        next.push(intent);
+        continue;
+      }
+      refused.set(
+        intent.id,
+        refused.has(via)
+          ? `ADMISSION_DEPENDENCY_BLOCKED:${intent.id}:depends_on:${via}`
+          : `DEPENDENCY_UNKNOWN:${via}`,
+      );
+      peeling = true;
+    }
+    kept = next;
+  }
+  return kept;
+}
+
+export function acceptConversationalOutput(raw: unknown):
+  | { ok: true; value: NoraTurnQualification; droppedEffects: boolean }
+  | { ok: false; reason: string } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, reason: "NOT_OBJECT" };
+  }
+  const record = { ...(raw as Record<string, unknown>) };
+  delete record.visualComposition;
+  delete record.editorialProduction;
+  delete record.intentAdmissionRefusals;
+  delete record.documentProposalIsolation;
+  const reply = record.replyDraft;
+  if (typeof reply !== "string" || reply.length > REPLY_DRAFT_MAX_CHARS) {
+    return { ok: false, reason: "REPLY_ABSENT" };
+  }
+  const refused = new Map<string, string>();
+  if (Array.isArray(record.intents)) {
+    const parsed: QualifiedIntentItem[] = [];
+    record.intents.forEach((item, index) => {
+      const one = QualifiedIntentItemSchema.safeParse(item);
+      if (one.success) parsed.push(one.data);
+      else {
+        const id =
+          item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string"
+            ? (item as { id: string }).id
+            : `unparsed-${index}`;
+        refused.set(id, "SCHEMA_INVALID");
+      }
+    });
+    record.intents = peelBrokenDependencies(parsed, refused);
+  }
+  if ("documentProposal" in record && record.documentProposal != null) {
+    const parsed = DocumentProposalSchema.safeParse(record.documentProposal);
+    if (!parsed.success) {
+      delete record.documentProposal;
+      refused.set("documentProposal", "DOCUMENT_PROPOSAL_INVALID");
+    }
+  }
+  if (!record.schemaVersion) record.schemaVersion = SEMANTIC_QUALIFICATION_SCHEMA_VERSION;
+  if (!record.status) record.status = "QUALIFIED";
+  record.intentAdmissionRefusals = refusalRows(refused);
+  let validated = validateNoraTurnQualification(record, {
+    preserveServerEditorialNotes: true,
+  });
+  if (!validated.ok && validated.reason === "DOCUMENT_SOURCE_AND_PROPOSAL_CONFLICT") {
+    delete record.documentProposal;
+    refused.set("documentProposal", validated.reason);
+    record.intentAdmissionRefusals = refusalRows(refused);
+    validated = validateNoraTurnQualification(record, {
+      preserveServerEditorialNotes: true,
+    });
+  }
+  if (validated.ok) {
+    dropUndiagnosedRefusals(validated.value, refused.keys());
+    return {
+      ok: true,
+      value: validated.value,
+      droppedEffects:
+        refused.size > 0 || (validated.value.intentAdmissionRefusals?.length ?? 0) > 0,
+    };
+  }
+  const kept = Array.isArray(record.intents) ? (record.intents as QualifiedIntentItem[]) : [];
+  for (const intent of kept) {
+    if (!refused.has(intent.id)) refused.set(intent.id, validated.reason);
+  }
+  record.intentAdmissionRefusals = refusalRows(refused);
+  const blocked = NoraTurnQualificationSchema.safeParse(record);
+  if (blocked.success) {
+    dropUndiagnosedRefusals(blocked.data, refused.keys());
+    return { ok: true, value: blocked.data, droppedEffects: true };
+  }
+  const replyOnly = validateNoraTurnQualification({
+    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    status: "QUALIFIED",
+    replyDraft: reply,
+    intents: [],
+    intentAdmissionRefusals: refusalRows(refused),
+  });
+  if (!replyOnly.ok) return { ok: false, reason: "REPLY_UNUSABLE" };
+  return { ok: true, value: replyOnly.value, droppedEffects: refused.size > 0 };
+}
 
 export type QualificationValidation =
   | { ok: true; value: NoraTurnQualification }
@@ -674,6 +840,23 @@ export function isolateInvalidDocumentProposal(
   return { reason: `DOCUMENT_PROPOSAL_INVALID:${path}:${code}`, detached: true };
 }
 
+const REMAINING_WORK_STATUS = new Set(["OPEN", "RESOLVED", "REPLACED", "OBSOLETE", "BLOCKED"]);
+const QUESTION_STATUS = new Set(["OPEN", "ANSWERED", "BLOCKED", "DEFERRED"]);
+
+/** Drop optional items whose enum is not the contract. Do not invent a status. */
+function retainValidLabeledItems(
+  value: unknown,
+  allowed: Set<string>,
+): { items: unknown[] | null; dropped: boolean } {
+  if (!Array.isArray(value)) return { items: null, dropped: true };
+  const items = value.filter((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    const status = (item as { status?: unknown }).status;
+    return typeof status === "string" && allowed.has(status);
+  });
+  return { items, dropped: items.length !== value.length };
+}
+
 export function prepareLiveStructuredOutput(raw: unknown): {
   value: unknown;
   detachedTitle: boolean;
@@ -712,11 +895,45 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     delete record.preparationAssessmentExplanation;
     detachedAssessment = true;
   }
+  let detachedCollections = false;
+  for (const [key, allowed] of [
+    ["remainingWorkItems", REMAINING_WORK_STATUS],
+    ["determiningQuestions", QUESTION_STATUS],
+  ] as const) {
+    if (!(key in record)) continue;
+    const kept = retainValidLabeledItems(record[key], allowed);
+    if (!kept.dropped) continue;
+    detachedCollections = true;
+    delete record[key];
+  }
+  if ("resourceReferences" in record) {
+    const refs = record.resourceReferences;
+    const valid =
+      Array.isArray(refs) &&
+      refs.every((item) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+        const row = item as Record<string, unknown>;
+        if (typeof row.label !== "string" || !row.label.trim()) return false;
+        if (row.kind !== "document" && row.kind !== "git" && row.kind !== "external") return false;
+        return ["revisionId", "resourceId", "repositoryId", "path", "ref", "commit", "href"].every(
+          (key) => row[key] === undefined || typeof row[key] === "string",
+        );
+      });
+    if (!valid) {
+      delete record.resourceReferences;
+      detachedCollections = true;
+    }
+  }
   const beforeProposal = record.documentProposal;
   const isolated = isolateInvalidDocumentProposal(record);
   const proposalChanged = record.documentProposal !== beforeProposal;
   const adjusted =
-    detachedTitle || detachedAssessment || isolated.detached || proposalChanged || detachedEditorial;
+    detachedTitle ||
+    detachedAssessment ||
+    isolated.detached ||
+    proposalChanged ||
+    detachedEditorial ||
+    detachedCollections;
   if (!adjusted) {
     return {
       value: raw,
@@ -1166,8 +1383,13 @@ export function refuseUnestablishedHumanActs(q: NoraTurnQualification): void {
     });
   }
   if (added.length === 0) return;
+  const intended = new Set([
+    ...(q.intentAdmissionRefusals ?? []).map((row) => row.intentId),
+    ...added.map((row) => row.intentId),
+  ]);
   q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...added].slice(0, 12);
   expandAdmissionDependencyBlocks(q);
+  dropUndiagnosedRefusals(q, intended);
 }
 
 /** Studio-owned reason kept on the qualification the service actually executes. */
@@ -1209,8 +1431,13 @@ export function applyDocumentProposalIsolation(
     });
   }
   if (added.length > 0) {
+    const intended = new Set([
+      ...(q.intentAdmissionRefusals ?? []).map((row) => row.intentId),
+      ...added.map((row) => row.intentId),
+    ]);
     q.intentAdmissionRefusals = [...(q.intentAdmissionRefusals ?? []), ...added].slice(0, 12);
     expandAdmissionDependencyBlocks(q);
+    dropUndiagnosedRefusals(q, intended);
   }
   return q;
 }
@@ -1234,9 +1461,7 @@ export function unavailableQualification(reason: string, replyDraft = ""): NoraT
     proposedProjectName: "",
     intents: [],
     clarifications: [reason.slice(0, LIVE_PROSE_HARD_MAX)],
-    replyDraft:
-      replyDraft ||
-      "Je ne peux pas qualifier cette intention de façon fiable pour le moment. Aucun effet n'a été engagé.",
+    replyDraft,
   };
 }
 

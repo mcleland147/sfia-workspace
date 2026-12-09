@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lte, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   authorizedRepositories,
@@ -11,13 +11,13 @@ import { newId } from "@/lib/ids";
 import { isTokenEncryptionConfigured, openSecret, sealSecret } from "@/lib/token-crypto";
 import { resolveGitHubProvider } from "./github-provider";
 import {
-  assertInstallationAuthorized,
   assertSandboxRepoInList,
+  listAuthorizedInstallations,
+  listReposAcrossInstallations,
   buildGitHubAppUserAuthorizeUrl,
   exchangeAuthorizationCode,
   fetchGitHubUserIdentity,
   isGitHubAppUserOauthConfigured,
-  listUserInstallationRepos,
   listUserInstallationsForApp,
   mintPkcePair,
   readGitHubAppUserOauthConfig,
@@ -236,11 +236,18 @@ type SeedRepo = {
   permissions: RepoPermissionSnapshot;
 };
 
+/** A refresh that observed GitHub before a newer sync must not restore withdrawn rights. */
+export function inventoryWriteApplies(existingSyncedAt: Date | null, observedAt: Date): boolean {
+  if (!existingSyncedAt) return true;
+  return existingSyncedAt.getTime() <= observedAt.getTime();
+}
+
 async function seedAuthorizedReposInTx(
   tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
   pilotId: string,
   authorizationId: string,
   repos: SeedRepo[],
+  observedAt: Date,
 ) {
   const now = new Date();
   const activeNames = new Set(repos.map((r) => r.fullName.toLowerCase()));
@@ -257,10 +264,16 @@ async function seedAuthorizedReposInTx(
     );
   for (const row of existingActive) {
     if (!activeNames.has(row.fullName.toLowerCase())) {
+      if (!inventoryWriteApplies(row.syncedAt, observedAt)) continue;
       await tx
         .update(authorizedRepositories)
         .set({ status: "REMOVED", syncedAt: now })
-        .where(eq(authorizedRepositories.id, row.id));
+        .where(
+          and(
+            eq(authorizedRepositories.id, row.id),
+            lte(authorizedRepositories.syncedAt, observedAt),
+          ),
+        );
     }
   }
 
@@ -288,7 +301,12 @@ async function seedAuthorizedReposInTx(
           permissionsJson,
           syncedAt: now,
         })
-        .where(eq(authorizedRepositories.id, existing.id));
+        .where(
+          and(
+            eq(authorizedRepositories.id, existing.id),
+            lte(authorizedRepositories.syncedAt, observedAt),
+          ),
+        );
     } else {
       await tx.insert(authorizedRepositories).values({
         id: newId("arepo"),
@@ -415,6 +433,7 @@ export async function completeGitHubAuthorization(input: {
   let githubUserId: string;
   let accountLogin: string;
   let installId: string;
+  let installationIds: string[] = [];
   let tokenFields: {
     tokenCiphertext: string | null;
     tokenNonce: string | null;
@@ -475,19 +494,21 @@ export async function completeGitHubAuthorization(input: {
       config.appId,
       input.fetchImpl,
     );
-    const install = assertInstallationAuthorized(installations, config);
-    const repos = await listUserInstallationRepos(
+    const installs = listAuthorizedInstallations(installations, config);
+    const repos = await listReposAcrossInstallations(
       tokens.accessToken,
-      install.id,
+      installs,
       input.fetchImpl,
     );
     assertSandboxRepoInList(repos, config.allowedFullName);
+    const install = installs[0]!;
 
     const sealedAccess = sealSecret(tokens.accessToken);
     const sealedRefresh = tokens.refreshToken ? sealSecret(tokens.refreshToken) : null;
     githubUserId = identity.id;
     accountLogin = identity.login;
     installId = install.id;
+    installationIds = installs.map((item) => item.id);
     tokenFields = {
       tokenCiphertext: sealedAccess.ciphertext,
       tokenNonce: sealedAccess.nonce,
@@ -520,6 +541,7 @@ export async function completeGitHubAuthorization(input: {
     }
     // Never trust client installation_id for REAL; SCRIPTED uses fixed fixture id.
     installId = "scripted-install-1";
+    installationIds = [installId];
     if (input.installationId && input.installationId !== installId) {
       // Foreign installation_id cannot authorize a different install in SCRIPTED.
       throw new StudioError("ACCESS_DENIED", "installation_id SCRIPTED non autorisé", {
@@ -595,12 +617,13 @@ export async function completeGitHubAuthorization(input: {
           flow: storedFlow === "real" ? "github_app_user_oauth" : "scripted",
           // SCRIPTED fixtures are not GitHub consent proof.
           consentProven: storedFlow === "real",
+          installationIds,
         }),
         connectedAt: now,
         createdAt: now,
         updatedAt: now,
       });
-      await seedAuthorizedReposInTx(tx, input.pilotId, authId, repoSeed);
+      await seedAuthorizedReposInTx(tx, input.pilotId, authId, repoSeed, new Date());
     });
   } catch (e) {
     if (isUniqueViolation(e)) {
@@ -615,6 +638,58 @@ export async function completeGitHubAuthorization(input: {
   }
 
   return getIntegrationStatus(input.pilotId);
+}
+
+const installationNamesInflight = new Map<string, Promise<Set<string> | null>>();
+
+/**
+ * Names currently selected for this pilot's GitHub App installations.
+ * Null means the stored authorization is not a real user OAuth grant, so the local status remains authoritative.
+ * An empty set is a valid withdrawal. A provider failure is thrown and must not be treated as a withdrawal.
+ */
+export async function listCurrentInstallationFullNames(pilotId: string): Promise<Set<string> | null> {
+  const existing = installationNamesInflight.get(pilotId);
+  if (existing) return existing;
+  const job = loadCurrentInstallationFullNames(pilotId).finally(() => {
+    installationNamesInflight.delete(pilotId);
+  });
+  installationNamesInflight.set(pilotId, job);
+  return job;
+}
+
+async function loadCurrentInstallationFullNames(pilotId: string): Promise<Set<string> | null> {
+  const auth = (
+    await db
+      .select()
+      .from(integrationAuthorizations)
+      .where(
+        and(
+          eq(integrationAuthorizations.pilotId, pilotId),
+          eq(integrationAuthorizations.status, "CONNECTED"),
+        ),
+      )
+      .orderBy(desc(integrationAuthorizations.createdAt))
+      .limit(1)
+  )[0];
+  if (!auth) return new Set();
+  let meta: { mode?: string; flow?: string } = {};
+  try {
+    meta = JSON.parse(auth.metadataJson || "{}") as { mode?: string; flow?: string };
+  } catch {
+    meta = {};
+  }
+  if (meta.mode !== "REAL_USER_OAUTH" && meta.flow !== "github_app_user_oauth") return null;
+  const accessToken = await loadOrRefreshUserAccessToken(auth);
+  const config = readGitHubAppUserOauthConfig();
+  const visible = await listUserInstallationsForApp(accessToken, config.appId);
+  let installs: ReturnType<typeof listAuthorizedInstallations> = [];
+  try {
+    installs = listAuthorizedInstallations(visible, config);
+  } catch (error) {
+    if (!(error instanceof StudioError) || error.code !== "ACCESS_DENIED") throw error;
+  }
+  const repos = await listReposAcrossInstallations(accessToken, installs);
+  return new Set(repos.map((repo) => repo.fullName.toLowerCase()));
 }
 
 /**
@@ -649,15 +724,23 @@ export async function refreshRepositories(
   }
 
   let repoSeed: SeedRepo[] = [];
+  const observedAt = new Date();
 
   if (meta.mode === "REAL_USER_OAUTH" || meta.flow === "github_app_user_oauth") {
     const accessToken = await loadOrRefreshUserAccessToken(auth, opts?.fetchImpl);
     const config = readGitHubAppUserOauthConfig();
-    const repos = await listUserInstallationRepos(
+    const visible = await listUserInstallationsForApp(
       accessToken,
-      auth.installationId,
+      config.appId,
       opts?.fetchImpl,
     );
+    let installs: ReturnType<typeof listAuthorizedInstallations> = [];
+    try {
+      installs = listAuthorizedInstallations(visible, config);
+    } catch (error) {
+      if (!(error instanceof StudioError) || error.code !== "ACCESS_DENIED") throw error;
+    }
+    const repos = await listReposAcrossInstallations(accessToken, installs, opts?.fetchImpl);
     assertSandboxRepoInList(repos, config.allowedFullName);
     repoSeed = repos.map((r) => {
       const [owner, name] = r.fullName.split("/");
@@ -686,7 +769,7 @@ export async function refreshRepositories(
   }
 
   await db.transaction(async (tx) => {
-    await seedAuthorizedReposInTx(tx, pilotId, auth.id, repoSeed);
+    await seedAuthorizedReposInTx(tx, pilotId, auth.id, repoSeed, observedAt);
     await tx
       .update(integrationAuthorizations)
       .set({ lastValidatedAt: new Date(), updatedAt: new Date() })

@@ -157,7 +157,7 @@ export function recordToolSource(
 }
 
 function sourceIdentity(source: InvestigationSourceRef): string {
-  return `${source.kind}:${source.ref}`;
+  return `${source.kind}:${source.ref}:${(source.versionOrSha ?? "").trim()}`;
 }
 
 /**

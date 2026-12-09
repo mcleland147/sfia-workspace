@@ -11,6 +11,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts } from "@/db/schema";
 import { requireStudioSession } from "@/domains/identity/session";
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import {
   authorizeCursorExecution,
@@ -152,6 +153,19 @@ describe("C5 qualification gate", () => {
       gitNeed: "required",
       gitEffect: "mutate",
       repositoryFullName: repo.fullName,
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Produire une note technique de qualification. Instruction technique assez longue.",
+        acceptanceCriteria: ["la note est publiée"],
+        desiredOutcome: "Note consultable",
+        realizationOperation: "first",
+        mission: "Produire une note technique de qualification",
+        willDo: "Publier la note",
+        expectedResult: "Note consultable",
+        expectedProofs: ["docs/qualification-c5.md"],
+        gitNeed: "required",
+        gitEffect: "mutate",
+        repositoryFullName: repo.fullName,
+      }),
     });
     const contract = await getTechnicalContract({
       pilotId: seeded.pilotId,
@@ -186,19 +200,21 @@ describe("C5 qualification gate", () => {
     __setCursorIdentityReaderForTests(() => "cursor-qualification");
   }
 
-  it("refuses a live preparation while the gate is closed", async () => {
+  it("prepares a live attempt without a campaign gate", async () => {
     const ready = await qualificationProject();
     process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
     delete process.env.SFIA_C5_QUALIFICATION_GATE;
-    await expect(
-      prepareCursorExecution({
-        pilotId: ready.seeded.pilotId,
-        projectId: ready.seeded.projectId,
-        contractId: ready.contract.id,
-        correlationKey: newId("corr"),
-        workspaceKey: "default",
-      }),
-    ).rejects.toThrow(/QUALIFICATION_GATE_CLOSED/);
+    delete process.env.SFIA_C5_QUALIFICATION_PROJECT_ID;
+    delete process.env.SFIA_C5_QUALIFICATION_CONTRACT_ID;
+    const prepared = await prepareCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      contractId: ready.contract.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    expect(prepared.status).toBe("PREPARED");
+    expect(prepared.plan.qualificationGate).toBeUndefined();
   });
 
   it("sends the integral contract once through the substitute when the gate is open", async () => {
@@ -352,9 +368,9 @@ describe("C5 qualification gate", () => {
     stopCursorLiveSupervisor(prepared.attemptId, "TEST");
   });
 
-  it("refuses another project and a second qualified attempt", async () => {
+  it("refuses a second preparatory attempt and allows another after release", async () => {
     const ready = await qualificationProject();
-    openGate(ready.seeded.projectId, ready.workspace.workspaceCwd, ready.contract.id);
+    process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
     await prepareCursorExecution({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,
@@ -362,7 +378,6 @@ describe("C5 qualification gate", () => {
       correlationKey: newId("corr"),
       workspaceKey: "default",
     });
-    process.env.SFIA_C5_QUALIFICATION_PROJECT_ID = "prj_other";
     await expect(
       prepareCursorExecution({
         pilotId: ready.seeded.pilotId,
@@ -371,21 +386,19 @@ describe("C5 qualification gate", () => {
         correlationKey: newId("corr"),
         workspaceKey: "default",
       }),
-    ).rejects.toThrow(/QUALIFICATION_PROJECT_MISMATCH/);
-    process.env.SFIA_C5_QUALIFICATION_PROJECT_ID = ready.seeded.projectId;
+    ).rejects.toThrow(/préparatoire/);
     await db
       .update(effectAttempts)
       .set({ status: "CANCELLED" })
       .where(eq(effectAttempts.projectId, ready.seeded.projectId));
-    await expect(
-      prepareCursorExecution({
-        pilotId: ready.seeded.pilotId,
-        projectId: ready.seeded.projectId,
-        contractId: ready.contract.id,
-        correlationKey: newId("corr"),
-        workspaceKey: "default",
-      }),
-    ).rejects.toThrow(/QUALIFICATION_ATTEMPT_ALREADY_BOUND/);
+    const next = await prepareCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      contractId: ready.contract.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    expect(next.status).toBe("PREPARED");
   });
 
   it("hides a JSON secret from the stop response after revocation", async () => {

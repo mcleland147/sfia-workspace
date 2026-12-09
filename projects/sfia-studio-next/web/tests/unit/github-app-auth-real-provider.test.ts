@@ -216,7 +216,7 @@ describe("github-app-auth + REAL provider (DET)", () => {
 
     await expect(
       provider.getRefSha("pilot", "mcleland147/sfia-workspace", "main"),
-    ).rejects.toThrow(/hors périmètre/);
+    ).rejects.toThrow(/CONNECTED|OAuth/);
 
     await expect(
       provider.createBranch("pilot", GITHUB_APP_ALLOWED_FULL_NAME, "x", "a".repeat(40)),
@@ -260,14 +260,19 @@ describe("github-app-auth + REAL provider (DET)", () => {
     expect(provider.getMutationCounts().mergePR).toBe(1);
   });
 
-  it("resolveGitHubProvider stays SCRIPTED by default and refuses REAL without credentials", () => {
+  it("resolveGitHubProvider requires an explicit mode and refuses REAL without credentials", () => {
+    const previous = process.env.STUDIO_GITHUB_PROVIDER;
     delete process.env.STUDIO_GITHUB_PROVIDER;
     delete process.env.GITHUB_APP_PRIVATE_KEY_PATH;
+    expect(() => resolveGitHubProvider()).toThrow(/absent/);
+    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
     expect(resolveGitHubProvider().mode).toBe("SCRIPTED");
+    process.env.STUDIO_GITHUB_PROVIDER = previous;
 
     process.env.STUDIO_GITHUB_PROVIDER = "real";
     delete process.env.GITHUB_APP_ID;
     expect(() => resolveGitHubProvider()).toThrow(/non configuré/);
+    process.env.STUDIO_GITHUB_PROVIDER = previous ?? "scripted";
   });
 
   it("rejects wrong owner on installation account", async () => {

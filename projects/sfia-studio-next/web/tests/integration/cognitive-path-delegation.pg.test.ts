@@ -1,13 +1,13 @@
 /**
  * Product path: postUserMessageAndNora → runNoraCognitiveTurn → generateNoraReply.
- * The substituted model calls the read-only specialist. Terra medium is admitted
+ * The substituted model launches an independent read mission. Terra medium is admitted
  * and appears in the child request. PostgreSQL keeps the work. No billable call.
  */
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { cognitiveWorks } from "@/db/schema";
+import { cognitiveWorks, providerUsageObservations } from "@/db/schema";
 import { createDevTestSession } from "@/domains/identity/session";
 import { openOrCreatePreparation } from "@/domains/preparation/service";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
@@ -67,16 +67,63 @@ describe("integrated read-only delegation", () => {
     delete process.env.SFIA_G_LIVE_API;
     delete process.env.SFIA_G_WEB_PUBLIC;
     const models: string[] = [];
+    const responses: Array<{ id: string; model: string; input: number; output: number; role: string }> =
+      [];
+    let missionId = "";
+    let providerHttpResponses = 0;
+    let parentCalls = 0;
+    let childContacted = false;
+    let releaseChild: () => void = () => undefined;
+    const childFinished = new Promise<void>((resolve) => {
+      releaseChild = resolve;
+    });
     try {
       const transport = (async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
         if (url.includes("/input_tokens")) {
           return json({ object: "response.input_tokens", input_tokens: 40 });
         }
-        const body = JSON.parse(String(init?.body ?? "{}")) as { model?: string };
+        const raw = String(init?.body ?? "{}");
+        const fromBody = raw.match(
+          /msn_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+        )?.[0];
+        if (fromBody) missionId = fromBody;
+        const body = JSON.parse(raw) as { model?: string };
         const model = String(body.model ?? "");
+        providerHttpResponses += 1;
         models.push(model);
+        if (providerHttpResponses === 1) {
+          return json({
+            id: "resp_attach",
+            object: "response",
+            status: "completed",
+            model,
+            output: [
+              {
+                type: "message",
+                role: "assistant",
+                content: [
+                  {
+                    type: "output_text",
+                    text: JSON.stringify({ relation: "INDEPENDENT", proposedCognitiveWorkId: null }),
+                  },
+                ],
+              },
+            ],
+            output_text: JSON.stringify({ relation: "INDEPENDENT", proposedCognitiveWorkId: null }),
+            usage: { input_tokens: 12, output_tokens: 4, total_tokens: 16 },
+          });
+        }
         if (model === "gpt-6.1-terra") {
+          childContacted = true;
+          responses.push({
+            id: "resp_child",
+            model,
+            input: 30,
+            output: 12,
+            role: "child",
+          });
+          releaseChild();
           return json({
             id: "resp_child",
             object: "response",
@@ -93,17 +140,25 @@ describe("integrated read-only delegation", () => {
             usage: { input_tokens: 30, output_tokens: 12, total_tokens: 42 },
           });
         }
-        if (models.filter((item) => item === "gpt-6-luna").length === 1) {
+        parentCalls += 1;
+        if (parentCalls === 1) {
+          responses.push({
+            id: "resp_parent_launch",
+            model,
+            input: 40,
+            output: 16,
+            role: "parent_launch",
+          });
           return json({
-            id: "resp_parent_call",
+            id: "resp_parent_launch",
             object: "response",
             status: "completed",
             model,
             output: [
               {
                 type: "function_call",
-                call_id: "call_specialist",
-                name: "consulter_specialiste_lecture",
+                call_id: "call_launch",
+                name: "lancer_mission_lecture",
                 arguments: JSON.stringify({
                   objective: "Lire la note autorisée",
                   expectedResult: "Un constat sourcé",
@@ -117,6 +172,39 @@ describe("integrated read-only delegation", () => {
             usage: { input_tokens: 40, output_tokens: 16, total_tokens: 56 },
           });
         }
+        if (parentCalls === 2) {
+          await childFinished;
+          expect(missionId.length).toBeGreaterThan(0);
+          responses.push({
+            id: "resp_parent_recover",
+            model,
+            input: 36,
+            output: 12,
+            role: "parent_recover",
+          });
+          return json({
+            id: "resp_parent_recover",
+            object: "response",
+            status: "completed",
+            model,
+            output: [
+              {
+                type: "function_call",
+                call_id: "call_recover",
+                name: "recuperer_mission_lecture",
+                arguments: JSON.stringify({ missionId }),
+              },
+            ],
+            usage: { input_tokens: 36, output_tokens: 12, total_tokens: 48 },
+          });
+        }
+        responses.push({
+          id: "resp_parent_final",
+          model,
+          input: 50,
+          output: 20,
+          role: "parent_final",
+        });
         return json({
           id: "resp_parent_final",
           object: "response",
@@ -156,6 +244,7 @@ describe("integrated read-only delegation", () => {
       const works = await db
         .select({
           status: cognitiveWorks.status,
+          ownerToken: cognitiveWorks.ownerToken,
           resourcesJson: cognitiveWorks.resourcesJson,
         })
         .from(cognitiveWorks)
@@ -165,10 +254,47 @@ describe("integrated read-only delegation", () => {
       const resources = JSON.parse(works[0]?.resourcesJson ?? "{}") as {
         inputTokens?: number | null;
         outputTokens?: number | null;
+        emissionHolds?: Array<{
+          emissionId: string;
+          branchId: string;
+          phase: string;
+          measuredInput: number | null;
+          measuredOutput: number | null;
+          incorporated?: boolean;
+        }>;
       };
-      // Parent call 40, child 30, parent synthesis 50. One aggregate, not twice.
-      expect(resources.inputTokens).toBe(120);
-      expect(resources.outputTokens).toBe(48);
+      expect(childContacted).toBe(true);
+      expect(missionId).toMatch(/^msn_/);
+      expect(parentCalls).toBeGreaterThanOrEqual(3);
+      expect(responses.map((item) => item.role)).toEqual(
+        expect.arrayContaining(["child", "parent_recover", "parent_final"]),
+      );
+      expect(resources.inputTokens).toBe(168);
+      expect(resources.outputTokens).toBe(64);
+      expect(providerHttpResponses).toBe(5);
+      const settled = (resources.emissionHolds ?? []).filter((hold) => hold.phase === "SETTLED");
+      expect(settled.length).toBeGreaterThanOrEqual(4);
+      const durableIn = settled.reduce((sum, hold) => sum + Number(hold.measuredInput ?? 0), 0);
+      const durableOut = settled.reduce((sum, hold) => sum + Number(hold.measuredOutput ?? 0), 0);
+      expect(durableIn).toBe(156);
+      expect(durableOut).toBe(60);
+      const recoverIndex = responses.findIndex((item) => item.role === "parent_recover");
+      const childIndex = responses.findIndex((item) => item.role === "child");
+      expect(childIndex).toBeGreaterThanOrEqual(0);
+      expect(recoverIndex).toBeGreaterThan(childIndex);
+      const finopsRows = await db
+        .select({
+          inputTokens: providerUsageObservations.inputTokens,
+          outputTokens: providerUsageObservations.outputTokens,
+          cognitiveWorkId: providerUsageObservations.cognitiveWorkId,
+        })
+        .from(providerUsageObservations)
+        .where(eq(providerUsageObservations.preparationId, preparation.id));
+      const probeObs = finopsRows.filter((row) => !row.cognitiveWorkId);
+      const probeInput = probeObs.reduce((sum, row) => sum + Number(row.inputTokens ?? 0), 0);
+      const probeOutput = probeObs.reduce((sum, row) => sum + Number(row.outputTokens ?? 0), 0);
+      expect(probeInput).toBe(12);
+      expect(probeOutput).toBe(4);
     } finally {
       Object.assign(process.env, prev);
     }

@@ -1,13 +1,10 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
-  authorizedRepositories,
   effectAttempts,
   cognitiveWorks,
   governanceRestrictions,
   humanDecisions,
-  integrationAuthorizations,
-  projectGitLinks,
   projects,
   realizationInterventions,
   technicalContracts,
@@ -15,20 +12,20 @@ import {
 import { insertHumanDecision } from "@/domains/decisions/service";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
-import { assertCurrentCursorAuthority, evaluateRealQualificationGate } from "./cursor-authority";
+import { assertCurrentCursorAuthority } from "./cursor-authority";
 import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
 import {
   assertLiveCursorIdentityReady,
   dispatchCursorRun,
   readLocalSdkStoreObservation,
-  readObservedCursorIdentity,
   resolveCursorAdapterMode,
   stopCursorRun,
 } from "./cursor-sdk-adapter";
 import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./cursor-pre-effect";
 import { isClaimActive, readClaim, releaseClaim, writeClaimInto } from "./claim-lease";
+import { contractStatusAdmitsExecution } from "./contract-execution-admission";
 import { continuityTestHooks, lockRealization } from "./realization-continuity";
-import { mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
+import { executionRefusalRecorded, mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
 import { restrictIncomingContent } from "./handoff-integrity";
 import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES, canonicalGitHubRepository } from "./restitution-format";
 import { sdkOriginalFromAdapterText } from "./triple-restitution";
@@ -207,12 +204,6 @@ async function commitProviderCall(input: {
         .where(eq(realizationInterventions.id, contract.interventionId))
         .for("update");
     }
-    await tx
-      .select({ id: projectGitLinks.id })
-      .from(projectGitLinks)
-      .where(and(eq(projectGitLinks.projectId, input.projectId), eq(projectGitLinks.status, "ATTACHED")))
-      .orderBy(asc(projectGitLinks.id))
-      .for("update");
     if (continuityTestHooks.duringEngagementLock) await continuityTestHooks.duringEngagementLock();
     try {
       await assertEngagementStillAuthorized(tx, {
@@ -333,7 +324,10 @@ async function assertEngagementStillAuthorized(
   if (input.plan.qualificationRef && input.plan.qualificationRef !== freshRef) {
     throw new StudioError("REQUIRES_REQUALIFICATION", "La qualification a changé au point d'engagement");
   }
-  if (input.contract.fingerprint !== input.plan.contractFingerprint || input.contract.status !== "READY") {
+  if (
+    input.contract.fingerprint !== input.plan.contractFingerprint ||
+    !contractStatusAdmitsExecution(input.contract.status)
+  ) {
     throw new StudioError("REQUIRES_REQUALIFICATION", "Le contrat applicable a changé au point d'engagement");
   }
   if (input.contract.interventionId) {
@@ -353,60 +347,13 @@ async function assertEngagementStillAuthorized(
   if (blocked.length > 0) {
     throw new StudioError("REQUIRES_REQUALIFICATION", blocked.join(", "));
   }
-  const repositoryId = body.gitScope?.repositoryId;
-  if (repositoryId) {
-    await tx
-      .select({ id: integrationAuthorizations.id })
-      .from(integrationAuthorizations)
-      .where(
-        and(
-          eq(integrationAuthorizations.pilotId, input.pilotId),
-          eq(integrationAuthorizations.status, "CONNECTED"),
-        ),
-      )
-      .orderBy(asc(integrationAuthorizations.id))
-      .for("update");
-    await tx
-      .select({ id: authorizedRepositories.id })
-      .from(authorizedRepositories)
-      .where(eq(authorizedRepositories.id, repositoryId))
-      .for("update");
-    const { readLocalGitEngagement } = await import("@/domains/integrations/resource-service");
-    const ops = body.gitScope?.publicationOps ?? [];
-    const needsWrite =
-      body.gitScope?.gitEffect === "mutate" || ops.includes("commit") || ops.includes("push");
-    const git = await readLocalGitEngagement(tx, {
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      repositoryId,
-      repositoryFullName: body.gitScope?.repositoryFullName ?? "",
-      needsWrite,
-    });
-    if (!git.ok) throw new StudioError("ACCESS_DENIED", git.reason);
-  }
   const resolved = resolveCursorAdapterMode();
   if (input.plan.effectProviderMode === "LIVE" || resolved === "LIVE") {
     if (input.plan.effectProviderMode !== "LIVE" || resolved !== "LIVE") {
       throw new StudioError("INVALID_REQUEST", "Mode divergent au point d'engagement");
     }
-    const acceptance = JSON.parse(input.contract.acceptanceJson || "{}") as {
-      commonObligations?: { restitutionFormatText?: string | null };
-    };
-    const gate = evaluateRealQualificationGate({
-      projectId: input.projectId,
-      repositoryFullName: input.plan.gitScope?.repositoryFullName ?? null,
-      workspaceCwd: input.plan.workspaceCwd,
-      restitutionFormatText: acceptance.commonObligations?.restitutionFormatText ?? null,
-      contractId: input.plan.contractId,
-      contractFingerprint: input.plan.contractFingerprint,
-      attemptId: input.attemptId,
-      observedCursorIdentity: readObservedCursorIdentity(),
-      frozen: input.plan.qualificationGate ?? null,
-      requireFrozen: true,
-      stopRequested: input.stopRequested,
-    });
-    if (!gate.allowed) {
-      throw new StudioError("INVALID_REQUEST", `Qualification réelle fermée : ${gate.reasons.join(", ")}`);
+    if (input.stopRequested) {
+      throw new StudioError("INVALID_REQUEST", "STOP opposé — aucun appel fournisseur");
     }
   }
 }
@@ -486,28 +433,23 @@ export async function prepareCursorExecution(input: {
       .limit(1)
   )[0];
   if (!contract) throw new StudioError("NOT_FOUND", "Contrat technique introuvable");
-  if (contract.status !== "READY") {
+  if (!contractStatusAdmitsExecution(contract.status)) {
     throw new StudioError(
       "INVALID_REQUEST",
-      `Contrat non prêt pour tentative: ${contract.status}`,
+      `Contrat non exécutable: ${contract.status}`,
       { exposeMessage: true },
     );
   }
-  const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+  const { restitutionBlockedReasons } = await import("./restitution-obligations");
   const restitutionBody = {
     acceptance: JSON.parse(contract.acceptanceJson || "{}"),
     gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
   } as import("./types").TechnicalContractBody;
   const restitutionGaps = restitutionBlockedReasons(restitutionBody);
-  const authorityGap = await restitutionAuthorityGap({
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    body: restitutionBody,
-  });
-  if (restitutionGaps.length > 0 || authorityGap) {
+  if (restitutionGaps.length > 0) {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",
-      `Ce contrat ne peut plus produire d'effet : ${[...restitutionGaps, authorityGap].filter(Boolean).join(", ")}. Reprenez-le avec Nora.`,
+      `Ce contrat ne peut plus produire d'effet : ${restitutionGaps.join(", ")}. Reprenez-le avec Nora.`,
       { exposeMessage: true },
     );
   }
@@ -534,85 +476,8 @@ export async function prepareCursorExecution(input: {
   const gitScope = contract.gitScopeJson
     ? (JSON.parse(contract.gitScopeJson) as CursorExecutionPlan["gitScope"])
     : null;
-  // DÉC-ML5-GIT Option A — CP-01 independent Git observations (never contract SHA echo).
-  if (gitScope?.businessMutation && gitScope.workBranch) {
-    const {
-      buildCursorGitMandateFromScope,
-      observeWorkspaceGitFacts,
-      preflightCursorGitOptionA,
-    } = await import("./cursor-git-option-a");
-    const mandate = buildCursorGitMandateFromScope(gitScope);
-    const authorized =
-      process.env.SFIA_CURSOR_GIT_AUTHORIZED_REPOS?.split(",")
-        .map((s) => s.trim())
-        .filter(Boolean) ?? [];
-    // DEV SCRIPTED: allow the declared repo name when authorized list empty and mode SCRIPTED.
-    const repos =
-      authorized.length > 0
-        ? authorized
-        : mode === "SCRIPTED" && gitScope.repositoryFullName
-          ? [gitScope.repositoryFullName]
-          : [];
-    const observations = observeWorkspaceGitFacts(
-      workspace.workspaceCwd,
-      gitScope.baseRef ?? "main",
-      gitScope.workBranch ?? "cursor/work",
-    );
-    const pre = preflightCursorGitOptionA({
-      mandate,
-      workspacePath: workspace.workspaceCwd,
-      authorizedRepos: repos,
-      observations,
-    });
-    if (!pre.ok) {
-      throw new StudioError(
-        "INVALID_REQUEST",
-        `Préflight Git Cursor option A refusé: ${pre.reason}`,
-        { exposeMessage: true },
-      );
-    }
-  }
-  // E12 / C8 A3 — MCP fail-closed: UNKNOWN blocks; SCRIPTED may simulate explicitly.
+  // MCP needs stay on the contract. Cursor reports a real absence. Studio does not inventory them first.
   const mcpRequired = input.mcpRequired ?? [];
-  if (mcpRequired.length > 0) {
-    const { assertMcpReadyForDispatch, checkRequiredMcpCapabilities } = await import(
-      "./mcp-capability-check"
-    );
-    const scriptedSimulation = mode === "SCRIPTED";
-    const mcpResults = checkRequiredMcpCapabilities(mcpRequired, process.env, {
-      scriptedSimulation,
-    });
-    const mcpGate = assertMcpReadyForDispatch(mcpResults, {
-      allowScriptedSimulation: scriptedSimulation,
-    });
-    if (!mcpGate.ok) {
-      throw new StudioError(
-        "INVALID_REQUEST",
-        `Préflight MCP refusé: ${mcpGate.reason}`,
-        { exposeMessage: true },
-      );
-    }
-  }
-  const liveGate = mode === "LIVE"
-    ? evaluateRealQualificationGate({
-        projectId: input.projectId,
-        repositoryFullName: gitScope?.repositoryFullName ?? null,
-        workspaceCwd: workspace.workspaceCwd,
-        restitutionFormatText: restitutionBody.acceptance?.commonObligations?.restitutionFormatText ?? null,
-        contractId: contract.id,
-        contractFingerprint: contract.fingerprint,
-        observedCursorIdentity: readObservedCursorIdentity(),
-        frozen: null,
-        requireFrozen: false,
-      })
-    : null;
-  if (mode === "LIVE" && !liveGate?.allowed) {
-    throw new StudioError(
-      "INVALID_REQUEST",
-      `Qualification réelle fermée : ${(liveGate?.reasons ?? ["QUALIFICATION_GATE_CLOSED"]).join(", ")}. Aucun appel fournisseur.`,
-      { exposeMessage: true },
-    );
-  }
   const modelId = (process.env.SFIA_CURSOR_MODEL_ID || "").trim() || undefined;
   const { qualificationInspectionRef } = await import("./mandate-applicability");
   const qualificationRef = qualificationInspectionRef({
@@ -641,7 +506,6 @@ export async function prepareCursorExecution(input: {
     workspaceCwd: workspace.workspaceCwd,
     workspaceKey: workspace.workspaceKey,
     effectProviderMode: mode,
-    ...(liveGate?.freeze ? { qualificationGate: liveGate.freeze } : {}),
     ...(modelId ? { modelId } : {}),
     gitScope,
     mcpRequired,
@@ -721,7 +585,7 @@ export async function prepareCursorExecution(input: {
     ) {
       throw new StudioError("CONFLICT", "Version historique — aucune tentative", { exposeMessage: true });
     }
-    if (fresh.status !== "READY" || fresh.fingerprint !== fingerprint) {
+    if (!contractStatusAdmitsExecution(fresh.status) || fresh.fingerprint !== fingerprint) {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat plus applicable à la préparation");
     }
     const freshRef = qualificationInspectionRef({
@@ -763,32 +627,6 @@ export async function prepareCursorExecution(input: {
       );
     }
     const attemptId = newId("efx");
-    if (mode === "LIVE" && plan.qualificationGate) {
-      const siblings = await tx
-        .select({ planJson: effectAttempts.planJson })
-        .from(effectAttempts)
-        .where(
-          and(
-            eq(effectAttempts.projectId, input.projectId),
-            eq(effectAttempts.kind, "CURSOR_EXECUTION"),
-          ),
-        );
-      for (const sibling of siblings) {
-        try {
-          const siblingPlan = JSON.parse(sibling.planJson) as CursorExecutionPlan;
-          if (siblingPlan.qualificationGate) {
-            throw new StudioError(
-              "CONFLICT",
-              "QUALIFICATION_ATTEMPT_ALREADY_BOUND — un seul engagement pour ce projet",
-              { exposeMessage: true },
-            );
-          }
-        } catch (error) {
-          if (error instanceof StudioError) throw error;
-        }
-      }
-      plan.qualificationGate = { ...plan.qualificationGate, attemptId };
-    }
     const now = new Date();
     await tx.insert(effectAttempts).values({
       id: attemptId,
@@ -1016,25 +854,18 @@ export async function authorizeCursorExecution(input: {
         { exposeMessage: true },
       );
     }
-    if (!contract || contract.status !== "READY") {
-      throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat non READY au moment D6");
+    if (!contract || !contractStatusAdmitsExecution(contract.status)) {
+      throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat non exécutable au moment de la confirmation");
     }
     if (contract.fingerprint !== row.fingerprint) {
       throw new StudioError("REQUIRES_REQUALIFICATION", "Contrat divergé depuis prepare");
     }
-    const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+    const { restitutionBlockedReasons } = await import("./restitution-obligations");
     const restitutionBody = {
       acceptance: JSON.parse(contract.acceptanceJson || "{}"),
       gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
     } as import("./types").TechnicalContractBody;
-    const restitutionGaps = [
-      ...restitutionBlockedReasons(restitutionBody),
-      await restitutionAuthorityGap({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        body: restitutionBody,
-      }),
-    ].filter(Boolean);
+    const restitutionGaps = restitutionBlockedReasons(restitutionBody);
     if (restitutionGaps.length > 0) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
@@ -1272,19 +1103,10 @@ export async function dispatchCursorExecution(input: {
     if (plan.effectProviderMode !== "LIVE" || resolvedMode !== "LIVE") {
       throw new StudioError("INVALID_REQUEST", "Mode divergent — aucun envoi fournisseur.", { exposeMessage: true });
     }
-    const gate = await realQualificationDecision({
-      projectId: input.projectId,
-      plan,
-      attemptId: row.id,
-      stopRequested: Boolean(live.stopRequestedAt),
-      requireFrozen: true,
-    });
-    if (!gate.allowed) {
-      throw new StudioError(
-        "INVALID_REQUEST",
-        `Qualification réelle fermée : ${gate.reasons.join(", ")}. Aucun appel fournisseur.`,
-        { exposeMessage: true },
-      );
+    if (live.stopRequestedAt) {
+      throw new StudioError("INVALID_REQUEST", "STOP opposé — aucun envoi fournisseur.", {
+        exposeMessage: true,
+      });
     }
   }
   if (plan.contractFingerprint !== row.fingerprint) {
@@ -1314,19 +1136,12 @@ export async function dispatchCursorExecution(input: {
       .limit(1)
   )[0];
   if (!contract) throw new StudioError("NOT_FOUND", "Contrat disparu");
-  const { restitutionBlockedReasons, restitutionAuthorityGap } = await import("./restitution-obligations");
+  const { restitutionBlockedReasons } = await import("./restitution-obligations");
   const dispatchBody = {
     acceptance: JSON.parse(contract.acceptanceJson || "{}"),
     gitScope: contract.gitScopeJson ? JSON.parse(contract.gitScopeJson) : null,
   } as import("./types").TechnicalContractBody;
-  const dispatchGaps = [
-    ...restitutionBlockedReasons(dispatchBody),
-    await restitutionAuthorityGap({
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      body: dispatchBody,
-    }),
-  ].filter(Boolean);
+  const dispatchGaps = restitutionBlockedReasons(dispatchBody);
   if (dispatchGaps.length > 0) {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",
@@ -1334,10 +1149,10 @@ export async function dispatchCursorExecution(input: {
       { exposeMessage: true },
     );
   }
-  if (contract.fingerprint !== row.fingerprint || contract.status !== "READY") {
+  if (contract.fingerprint !== row.fingerprint || !contractStatusAdmitsExecution(contract.status)) {
     throw new StudioError(
       "REQUIRES_REQUALIFICATION",
-      "Contrat modifié ou non READY depuis l'autorisation",
+      "Contrat modifié ou plus exécutable depuis l'autorisation",
       { exposeMessage: true },
     );
   }
@@ -1560,7 +1375,10 @@ export async function dispatchCursorExecution(input: {
         { exposeMessage: true },
       );
     }
-    if (freshContract.fingerprint !== plan.contractFingerprint || freshContract.status !== "READY") {
+    if (
+      freshContract.fingerprint !== plan.contractFingerprint ||
+      !contractStatusAdmitsExecution(freshContract.status)
+    ) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
         "Le contrat applicable a changé après le claim — aucun envoi",
@@ -1568,14 +1386,7 @@ export async function dispatchCursorExecution(input: {
       );
     }
     const freshBody = technicalContractFromRow(freshContract).body;
-    const postClaimGaps = [
-      ...restitutionBlockedReasons(freshBody),
-      await restitutionAuthorityGap({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        body: freshBody,
-      }),
-    ].filter(Boolean);
+    const postClaimGaps = restitutionBlockedReasons(freshBody);
     if (postClaimGaps.length > 0) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
@@ -1588,19 +1399,10 @@ export async function dispatchCursorExecution(input: {
       if (plan.effectProviderMode !== "LIVE" || resolvedAfterClaim !== "LIVE") {
         throw new StudioError("INVALID_REQUEST", "Mode divergent après le claim — aucun envoi", { exposeMessage: true });
       }
-      const gate = await realQualificationDecision({
-        projectId: input.projectId,
-        plan,
-        attemptId: row.id,
-        stopRequested: Boolean(parseLive(freshAttempt?.resultJson).stopRequestedAt),
-        requireFrozen: true,
-      });
-      if (!gate.allowed) {
-        throw new StudioError(
-          "INVALID_REQUEST",
-          `Qualification réelle fermée après le claim : ${gate.reasons.join(", ")}. Aucun appel fournisseur.`,
-          { exposeMessage: true },
-        );
+      if (Boolean(parseLive(freshAttempt?.resultJson).stopRequestedAt)) {
+        throw new StudioError("INVALID_REQUEST", "STOP opposé après le claim — aucun envoi", {
+          exposeMessage: true,
+        });
       }
       realEffectAuthorized = true;
     }
@@ -2036,25 +1838,6 @@ export async function requestStopCursorExecution(input: {
       stopObserved: false,
     };
   }
-  if (liveStop) {
-    const gate = await realQualificationDecision({
-      projectId: input.projectId,
-      plan,
-      attemptId: row.id,
-      stopRequested: false,
-      requireFrozen: true,
-    });
-    if (!gate.allowed) {
-      return {
-        attemptId: row.id,
-        status: row.status,
-        live,
-        limits: ["CURSOR_LIVE_STOP_FORBIDDEN", "STOP_REQUEST_PERSISTED_BEFORE_CALL"],
-        stopRequested: true as const,
-        stopObserved: false,
-      };
-    }
-  }
   const stop = await stopCursorRun({
     attemptId: row.id,
     agentId: live.agentId ?? null,
@@ -2411,14 +2194,7 @@ export async function reconcileCursorExecution(input: {
   }
 
   if (row.status === "DISPATCHED" && plan.effectProviderMode === "LIVE") {
-    const gate = await realQualificationDecision({
-      projectId: input.projectId,
-      plan,
-      attemptId: row.id,
-      stopRequested: false,
-      requireFrozen: true,
-    });
-    if (!gate.allowed || resolveCursorAdapterMode() !== "LIVE") {
+    if (!liveOwnerEffectPermitted({ plan, stopRequested: false }) || resolveCursorAdapterMode() !== "LIVE") {
       return {
         attemptId: row.id,
         status: row.status,
@@ -2486,13 +2262,27 @@ export async function reconcileCursorExecution(input: {
           : {}),
       };
       if (claim && isClaimActive(claim)) {
-        await persistCursorOwnedResult({
-          attemptId: row.id,
-          claimToken: claim.claimToken,
-          resultJson: JSON.stringify(payload),
-          status: "COMPLETED",
-          release: true,
-        });
+        try {
+          await persistCursorOwnedResult({
+            attemptId: row.id,
+            claimToken: claim.claimToken,
+            resultJson: JSON.stringify(payload),
+            status: "COMPLETED",
+            release: true,
+          });
+        } catch (error) {
+          if (!(error instanceof StudioError) || !error.message.includes("DISPATCHED perdu")) throw error;
+          const current = (
+            await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+          )[0];
+          if (!current) throw error;
+          return {
+            attemptId: row.id,
+            status: current.status,
+            live: parseLive(current.resultJson),
+            limits: parseLive(current.resultJson).limits ?? [],
+          };
+        }
       } else {
         await db
           .update(effectAttempts)
@@ -2665,47 +2455,25 @@ export async function resumeAuthorizedAttemptsWithoutEffect(): Promise<{ resumed
   return { resumed, skipped };
 }
 
-async function realQualificationDecision(input: {
-  projectId: string;
-  plan: CursorExecutionPlan;
-  attemptId: string;
+/** LIVE transmission is allowed by the stored mode and an absent STOP. A campaign record is not required. */
+export function liveOwnerEffectPermitted(input: {
+  plan: Pick<CursorExecutionPlan, "effectProviderMode">;
   stopRequested: boolean;
-  requireFrozen: boolean;
-}) {
-  const contract = (
-    await db
-      .select({ acceptanceJson: technicalContracts.acceptanceJson })
-      .from(technicalContracts)
-      .where(eq(technicalContracts.id, input.plan.contractId))
-      .limit(1)
-  )[0];
-  const acceptance = JSON.parse(contract?.acceptanceJson || "{}") as {
-    commonObligations?: { restitutionFormatText?: string | null };
-  };
-  return evaluateRealQualificationGate({
-    projectId: input.projectId,
-    repositoryFullName: input.plan.gitScope?.repositoryFullName ?? null,
-    workspaceCwd: input.plan.workspaceCwd,
-    restitutionFormatText: acceptance.commonObligations?.restitutionFormatText ?? null,
-    contractId: input.plan.contractId,
-    contractFingerprint: input.plan.contractFingerprint,
-    attemptId: input.attemptId,
-    observedCursorIdentity: readObservedCursorIdentity(),
-    frozen: input.plan.qualificationGate ?? null,
-    requireFrozen: input.requireFrozen,
-    stopRequested: input.stopRequested,
-  });
+}): boolean {
+  return (
+    input.plan.effectProviderMode === "LIVE" &&
+    resolveCursorAdapterMode() === "LIVE" &&
+    !input.stopRequested
+  );
 }
 
 export async function realQualificationAllows(
   plan: CursorExecutionPlan,
-  projectId: string,
+  _projectId: string,
   stopRequested: boolean,
-  attemptId: string,
+  _attemptId: string,
 ): Promise<boolean> {
-  return (
-    await realQualificationDecision({ projectId, plan, attemptId, stopRequested, requireFrozen: true })
-  ).allowed;
+  return liveOwnerEffectPermitted({ plan, stopRequested });
 }
 
 /** HTTP projection. Internal callers keep the unfiltered service result. */
@@ -2724,7 +2492,7 @@ async function presentLiveForConsultation(
   live: CursorLiveProjection,
   includeContent: boolean,
 ): Promise<CursorLiveProjection> {
-  const reportAccess = live.tripleRestitution?.sdk.currentAccess;
+  const reportAccess = live.tripleRestitution?.sdk?.currentAccess;
   const reportDenied =
     reportAccess === "inaccessible" || reportAccess === "unidentified" || reportAccess === "not_collected";
   const guardedReport = !reportDenied && live.reportMarkdown
@@ -2767,6 +2535,10 @@ async function presentLiveForConsultation(
     const currentAccess = !declared ? "not_collected" as const : !repository ? "unidentified" as const : "inaccessible" as const;
     return {
       ...base,
+      reportMarkdown: null,
+      sdkOriginalReport: base.sdkOriginalReport
+        ? { ...base.sdkOriginalReport, originalText: null }
+        : base.sdkOriginalReport,
       tripleRestitution: {
         ...visibleTriple,
         handoffMarkdown: null,
@@ -2853,6 +2625,7 @@ export async function getCursorAttempt(input: {
     status: row.status,
     fingerprint: row.fingerprint,
     decisionId: row.decisionId,
+    refused: executionRefusalRecorded(row),
     correlationKey: row.correlationKey,
     plan: JSON.parse(row.planJson) as CursorExecutionPlan,
     live,
@@ -2882,6 +2655,7 @@ export async function listCursorAttempts(input: {
     fingerprint: row.fingerprint,
     correlationKey: row.correlationKey,
     decisionId: row.decisionId,
+    refused: executionRefusalRecorded(row),
     plan: JSON.parse(row.planJson) as CursorExecutionPlan,
     live: await presentLiveForConsultation(input.pilotId, input.projectId, parseLive(row.resultJson), false),
     createdAt: row.createdAt.toISOString(),

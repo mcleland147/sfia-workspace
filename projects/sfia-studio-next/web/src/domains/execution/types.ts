@@ -26,6 +26,8 @@ export type ContractVolets = {
   stopConditions: string;
   proofsSources: string;
   integrity: string;
+  /** Present only when Nora named realization references. Historical volets omit it. */
+  realizationSources?: string[];
 };
 
 export type TechnicalContractBody = {

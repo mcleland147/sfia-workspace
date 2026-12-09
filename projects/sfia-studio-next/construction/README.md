@@ -1,5 +1,11 @@
 # SFIA Studio Next — R5 · Index de construction
 
+## Chantier actif — 08/12/2026
+
+R5 IN PROGRESS ; ML5 OPEN ; N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN / N06 NOT AUTHORIZED ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Remédiation consultation/fiabilité DEV reçue avec réserves ; cible C validée, construction non démarrée. [Décision Morris](../governance/decisions/2026-12-08-delegation-cognitive-parallele.md) · [Dossier architecture](../construction/chantiers-actifs/delegation-cognitive-parallele/dossier-architecture.md) · [Suivi macro-lot](../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md). Les références de préparation ML1 ci-dessous sont historiques, non un état courant.
+
 **État :** préparation documentaire candidate sur la branche `docs/next-r5-delivery-preparation-20261104` issue de `main@a0b80b9ecd64149ed51f87235ae246e197e66462` ; pas de code Next ni `VALIDATED SPEC` ML1 acquis.
 
 | Référence | Objet | Statut |

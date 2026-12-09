@@ -12,8 +12,11 @@ import { inspectedRestitutionFormat } from "@/domains/execution/restitution-form
 import {
   blockedReasonLabel,
   contractStatusLabel,
+  currentExecutionDiagnostics,
   gitScopeLabel,
   presentPilotProse,
+  restitutionFormatReading,
+  restitutionReading,
 } from "./realization-presentation";
 
 export type ContractViewerModel = {
@@ -40,6 +43,7 @@ export type ContractViewerModel = {
     stopConditions: string;
     proofsSources: string;
     integrity: string;
+    realizationSources?: string[];
   };
   instructionText: string;
   risks: string[];
@@ -67,13 +71,15 @@ export type ContractViewerModel = {
     restitutionFolderRule?: string | null;
     publicationOps?: string[];
     businessMutation?: boolean;
+    gitEffect?: "read" | "mutate" | "none" | null;
+    authorityGap?: string | null;
   } | null;
   blockedReasons?: string[];
   supersedesContractId?: string | null;
 };
 
 const VOLET_META: Array<{
-  key: keyof ContractViewerModel["volets"];
+  key: Exclude<keyof ContractViewerModel["volets"], "realizationSources">;
   label: string;
 }> = [
   { key: "mission", label: "1 · Mission et résultats" },
@@ -116,6 +122,8 @@ export function ContractViewer(props: {
   onRequestExecute?: () => void;
   requestLabel?: string;
   executeDisabled?: boolean;
+  /** Shown beside Exécuter. A failed preparation must not stay silent. */
+  actionNotice?: string | null;
   transmissionNote?: string;
 }) {
   const c = props.contract;
@@ -157,15 +165,20 @@ export function ContractViewer(props: {
           {c.historical ? " · version conservée" : " · version actuelle"}
           {c.status ? ` · ${contractStatusLabel(c.status)}` : ""}
         </p>
-        {c.blockedReasons && c.blockedReasons.length > 0 ? (
+        {currentExecutionDiagnostics(c.blockedReasons).length > 0 ? (
           <div data-testid="contract-diagnostics">
-            <p>Ce contrat ne peut pas encore être réalisé.</p>
+            <p>Des conditions techniques restent à établir avant exécution.</p>
             <ul>
-              {c.blockedReasons.map((reason) => (
+              {currentExecutionDiagnostics(c.blockedReasons).map((reason) => (
                 <li key={reason}>{blockedReasonLabel(reason)}</li>
               ))}
             </ul>
           </div>
+        ) : null}
+        {c.blockedReasons?.includes("SOURCES_INSUFFICIENT") ? (
+          <p className="fig-cv-meta" data-testid="contract-preparation-reserve">
+            La préparation ne cite aucune source consultée. Le contrat reste consultable.
+          </p>
         ) : null}
       </header>
 
@@ -230,13 +243,22 @@ export function ContractViewer(props: {
               </button>
               {open ? (
                 <div className="fig-cv-volet-body">
-                  <p>{presentPilotProse(body) || "Cette rubrique n'est pas encore établie."}</p>
-                  {body && presentPilotProse(body) !== body ? (
+                  {v.key === "stopConditions" || v.key === "capabilitiesAuthority" || v.key === "proofsSources" ? (
                     <details data-testid={`contract-volet-exact-${v.key}`}>
-                      <summary>Texte exact de la rubrique</summary>
-                      <p>{body}</p>
+                      <summary>Texte canonique de la rubrique</summary>
+                      <SafeMarkdown content={body || "Cette rubrique n'est pas encore établie."} />
                     </details>
-                  ) : null}
+                  ) : (
+                    <>
+                      <SafeMarkdown content={presentPilotProse(body) || "Cette rubrique n'est pas encore établie."} />
+                      {body && presentPilotProse(body) !== body ? (
+                        <details data-testid={`contract-volet-exact-${v.key}`}>
+                          <summary>Texte exact de la rubrique</summary>
+                          <p>{body}</p>
+                        </details>
+                      ) : null}
+                    </>
+                  )}
                   {v.key === "perimeter" ? (
                     <Lines
                       title="Exclusions"
@@ -301,33 +323,93 @@ export function ContractViewer(props: {
                         testId="contract-proofs"
                       />
                       <Lines
-                        title="Rapport SDK"
-                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.sdkReport] : []}
-                        empty="Le rapport SDK n'est pas au contrat."
-                        testId="contract-restitution-sdk"
+                        title="Sources nécessaires à Cursor"
+                        items={c.volets.realizationSources}
+                        empty="Aucune source de réalisation n'est enregistrée sur cette version."
+                        testId="contract-realization-sources"
                       />
-                      <Lines
-                        title="Review Handoff"
-                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.reviewHandoff] : []}
-                        empty="Le Review Handoff n'est pas au contrat."
-                        testId="contract-restitution-handoff"
-                      />
-                      <Lines
-                        title="Productions Git"
-                        items={c.acceptance?.commonObligations ? [c.acceptance.commonObligations.gitProductions] : []}
-                        empty="Les productions Git ne sont pas au contrat."
-                        testId="contract-restitution"
-                      />
-                      {c.acceptance?.commonObligations ? (
-                        <p data-testid="contract-restitution-format">
-                          {inspectedRestitutionFormat(c.acceptance.commonObligations.restitutionFormatText)}
+                      <p className="fig-cv-engagement-label">Restitutions</p>
+                      <p className="fig-cv-engagement-body" data-testid="contract-restitution-roles">
+                        {"Trois restitutions restent distinctes : le rapport de réalisation, la revue détaillée, et les productions Git. Elles n'élargissent pas le mandat."}
+                      </p>
+                      <details data-testid="contract-technical-details">
+                        <summary>Détails techniques</summary>
+                        <p data-testid="contract-source-limit">
+                          {"Une source consultée par Nora n'est pas une obligation de lecture pour Cursor. Une source nécessaire n'est pas une restriction opposable."}
                         </p>
-                      ) : null}
+                        {(["sdk", "handoff", "git"] as const).map((kind) => {
+                          const reading = restitutionReading(kind);
+                          const exact =
+                            kind === "sdk"
+                              ? c.acceptance?.commonObligations?.sdkReport
+                              : kind === "handoff"
+                                ? c.acceptance?.commonObligations?.reviewHandoff
+                                : c.acceptance?.commonObligations?.gitProductions;
+                          const testId =
+                            kind === "sdk"
+                              ? "contract-restitution-sdk"
+                              : kind === "handoff"
+                                ? "contract-restitution-handoff"
+                                : "contract-restitution";
+                          return (
+                            <div key={kind} data-testid={testId}>
+                              <p className="fig-cv-engagement-label">{reading.title}</p>
+                              {exact ? (
+                                <ul>
+                                  {reading.points.map((point) => (
+                                    <li key={point}>{point}</li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p>Cette restitution n&apos;est pas au contrat.</p>
+                              )}
+                              {exact ? (
+                                <details>
+                                  <summary>Texte enregistré</summary>
+                                  <p>{exact}</p>
+                                </details>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                        <div data-testid="contract-restitution-format">
+                          <p className="fig-cv-engagement-label">Format et manifeste</p>
+                          {(() => {
+                            const stored = c.acceptance?.commonObligations?.restitutionFormatText ?? "";
+                            const reading = restitutionFormatReading(stored);
+                            if (!stored.trim()) {
+                              return <p>{inspectedRestitutionFormat(stored)}</p>;
+                            }
+                            return (
+                              <>
+                                {reading ? (
+                                  reading.sections.map((section) => (
+                                    <div key={section.title}>
+                                      <p className="fig-cv-engagement-label">{section.title}</p>
+                                      <ul>
+                                        {section.points.map((point) => (
+                                          <li key={point}>{point}</li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <p>{stored}</p>
+                                )}
+                                <details>
+                                  <summary>Texte enregistré</summary>
+                                  <p>{stored}</p>
+                                </details>
+                              </>
+                            );
+                          })()}
+                        </div>
+                      </details>
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">
                         {c.gitScope?.publicationOps?.length
-                          ? `Opérations autorisables : ${c.gitScope.publicationOps.join(", ")}. Elles ne sont pas exécutées d'office. Pull request, merge et force-push sont exclus.`
-                          : "Aucune opération de publication n'est encore autorisable."}
+                          ? `Opérations indiquées : ${c.gitScope.publicationOps.join(", ")}.`
+                          : "Aucune opération Git indiquée."}
                       </p>
                     </>
                   ) : null}
@@ -357,8 +439,11 @@ export function ContractViewer(props: {
         >
           {props.instructionExpanded
             ? "Retour au contrat"
-            : `Lire l'instruction exacte de la version ${c.version}`}
+            : `Lire l'instruction technique exacte de la version ${c.version}`}
         </button>
+        <p data-testid="contract-instruction-scope">
+          {"Cette lecture est le champ d'instruction. Le contrat intégral et les métadonnées de lancement sont transmis avec elle."}
+        </p>
         <div
           className={
             props.instructionExpanded
@@ -389,6 +474,11 @@ export function ContractViewer(props: {
           {c.qualificationRef ? <p>Référence de qualification {c.qualificationRef}</p> : null}
           <p>Identité {c.contractKey}</p>
         </details>
+        {props.actionNotice ? (
+          <p role="status" data-testid="contract-action-notice" className="fig-cv-footer-note">
+            {props.actionNotice}
+          </p>
+        ) : null}
         <div className="fig-cv-footer-actions">
           <button
             type="button"

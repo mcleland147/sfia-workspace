@@ -71,16 +71,17 @@ export function projectIntegralContract(input: {
   const git = input.body.gitScope;
   const gitLines = git
     ? [
-        `Git requis : ${git.determinantUnknown ? "inconnu" : git.required ? "oui" : "non"}`,
-        `Dépôt autorisé : ${git.repositoryFullName ?? "non établi"}`,
-        `Opérations autorisables : ${(git.publicationOps ?? []).join(", ") || "non établies"}`,
-        `Modification du dépôt métier : ${git.businessMutation ? "oui" : "non"}`,
-        `Restriction de référence : ${git.baseRef ?? "aucune"}`,
-        `Restriction de branche : ${git.workBranch ?? "aucune — Cursor la choisit"}`,
-        `Restriction de SHA : ${git.baseSha ?? "aucune"}`,
-        `Restriction de chemin : ${git.restitutionFolderRule ?? "aucune — Cursor l'organise"}`,
+        `Git indiqué : ${git.determinantUnknown ? "non établi" : git.required ? "oui" : "non"}`,
+        `Dépôt indiqué : ${git.repositoryFullName?.trim() || "non indiqué"}`,
+        `Opérations indiquées : ${(git.publicationOps ?? []).join(", ") || "aucune"}`,
+        `Modification indiquée : ${git.businessMutation ? "oui" : "non"}`,
+        `Référence indiquée : ${git.baseRef?.trim() || "non indiquée"}`,
+        `Branche indiquée : ${git.workBranch?.trim() || "non indiquée"}`,
+        `SHA indiqué : ${git.baseSha?.trim() || "non indiqué"}`,
+        `Chemin indiqué : ${git.restitutionFolderRule?.trim() || "non indiqué"}`,
+        `Effet indiqué : ${git.gitEffect ?? "non indiqué"}`,
       ]
-    : ["Git : besoin non établi"];
+    : ["Git indiqué : non établi"];
   const lines = [
     `# ${input.body.title}`,
     "",
@@ -109,7 +110,9 @@ export function projectIntegralContract(input: {
     `Preuves et sources : ${input.body.volets.proofsSources}`,
     `Intégrité : ${input.body.volets.integrity}`,
     "",
-    "## Instruction",
+    "## Instruction technique exacte",
+    "",
+    "Ce chapitre est le champ d'instruction. Il n'est pas, à lui seul, le contrat intégral ni la transmission de la tentative.",
     "",
     input.body.instructionText,
     "",
@@ -220,7 +223,6 @@ export function evaluateContractReadiness(input: {
   if (!input.body.acceptance.criteria.some((criterion) => established(criterion))) {
     blockedReasons.push("CRITERIA_ABSENT");
   }
-  if (input.body.gitScope?.determinantUnknown) blockedReasons.push("GIT_UNKNOWN");
   if (!sourcesSufficient) blockedReasons.push("SOURCES_INSUFFICIENT");
   blockedReasons.push(...restitutionBlockedReasons(input.body));
   if (unknownRestrictions.length > 0) {
@@ -270,6 +272,8 @@ export async function createTechnicalContract(input: {
   /** Distinct contract being corrected. Not a version successor. */
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence | null;
+  admittedFingerprint?: string | null;
 }) {
   await assertProject(input.pilotId, input.projectId);
   assertContractBodyComplete(input.body);
@@ -308,6 +312,8 @@ export async function createTechnicalContract(input: {
     interventionObjective: input.interventionObjective,
     correctsContractId: input.correctsContractId,
     originAttemptId: input.originAttemptId,
+    turnFence: input.turnFence,
+    admittedFingerprint: input.admittedFingerprint,
   });
   return { ...stored, readiness: stored.readiness ?? readiness };
 }

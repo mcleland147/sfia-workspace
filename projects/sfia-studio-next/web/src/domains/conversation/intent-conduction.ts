@@ -19,18 +19,21 @@ import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 import { emitObs } from "@/lib/observability";
 import {
-  appendDocumentEffectAck,
   documentSaveToEffectSummary,
   extractContractualDocumentProposal,
-  hasCompetingTransactionalClaim,
   type DocumentEffectSummary,
   type QualifiedDocumentAct,
 } from "./document-act";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
+import {
+  getCognitiveWork,
+  markCognitiveUsageReconciliation,
+  usageReconciliationFlags,
+} from "./cognitive-work";
 import { TURN_RUNNING_STALE_MS, turnClock } from "./turn-command";
 import {
-  appendMissionAck,
-  composeCanonicalMissionRestitution,
+  applicativeFactsForNora,
+  cognitiveContinueFromFacts,
   type MissionOwnerActBinding,
   type MissionProjection,
   type MissionStep,
@@ -985,10 +988,31 @@ export async function continueAfterProjectCreated(input: {
   if (!pendingDoc) {
     mission = { ...mission, status: "COMPLETED", restitution: "DELIVERED" };
     generationId = `mission-continue-d2:${mission.clientIntentKey}:${input.projectId}`;
-    // E07 — métier restitution only in the thread; keep structured missionProjection for audit.
-    assistantContent =
-      "Le projet a bien été créé. Vous pouvez poursuivre dans Travail, consulter la Trajectoire " +
-      "et décider avec Nora de l'ouverture du premier cycle lorsque vous serez prêt.";
+    const factsBlock = applicativeFactsForNora({
+      pilotage: [
+        {
+          attempted: true,
+          operation: "CREATE_PROJECT",
+          status: "APPLIED",
+          reason: input.projectId,
+        },
+      ],
+    });
+    assistantContent = "";
+    try {
+      const continued = await cognitiveContinueFromFacts({
+        userText: mission.originalUserText ?? "Le projet demandé a été créé.",
+        factsBlock,
+        contextSnippets: [`projectId=${input.projectId}`],
+      });
+      if (continued.status === "COMPLETE" && continued.content.trim()) {
+        assistantContent = continued.content.trim();
+      } else {
+        mission = { ...mission, restitution: "PENDING" };
+      }
+    } catch {
+      mission = { ...mission, restitution: "PENDING" };
+    }
   } else {
     const original =
       mission.originalUserText ??
@@ -1143,20 +1167,93 @@ export async function continueAfterProjectCreated(input: {
         restitution: "CANONICAL",
       };
     }
-    const canonical = composeCanonicalMissionRestitution({
-      documentEffect,
-      restitutionNote: `Reprise automatique après création projet ${input.projectId} — même intention (${mission.clientIntentKey}).`,
-    });
-    const noraBody =
-      reply.status === "COMPLETE" && reply.content.trim() ? reply.content : canonical;
-    const withDocAck = appendDocumentEffectAck(noraBody, documentEffect);
-    assistantContent = appendMissionAck(withDocAck, mission);
-    if (hasCompetingTransactionalClaim(assistantContent, documentEffect)) {
-      // Fail-closed narration: prefer canonical + structured ACKs over competing claims.
-      assistantContent = appendMissionAck(
-        appendDocumentEffectAck(canonical, documentEffect),
-        mission,
-      );
+    const factsBlock = applicativeFactsForNora({ document: documentEffect });
+    assistantContent = "";
+    if (factsBlock.trim()) {
+      try {
+        let carried: Awaited<ReturnType<typeof getCognitiveWork>> | null = null;
+        if (reply.conductor?.workId) {
+          try {
+            carried = await getCognitiveWork({
+              pilotId: input.pilotId,
+              workId: reply.conductor.workId,
+            });
+          } catch {
+            carried = null;
+          }
+          if (!carried) {
+            assistantContent = reply.content.trim();
+            mission = { ...mission, restitution: "PENDING" };
+          }
+        }
+        const reconciliation = carried
+          ? usageReconciliationFlags(carried.resources)
+          : { unknownUnreconciled: false, partialUnreconciled: false };
+        const continued = carried || !reply.conductor?.workId
+          ? await cognitiveContinueFromFacts({
+          userText:
+            mission.originalUserText ??
+            "Le projet a été créé. Restitue le résultat documentaire de la même intention.",
+          factsBlock,
+          contextSnippets: [`projectId=${input.projectId}`],
+          cognitiveWorkId: carried?.id ?? null,
+          segmentIndex: carried?.resources.segmentCalls ?? null,
+          workResources: carried
+            ? {
+                inputTokens: carried.resources.inputTokens ?? 0,
+                outputTokens: carried.resources.outputTokens ?? 0,
+                segmentCalls: carried.resources.segmentCalls ?? 0,
+                unknownUnreconciled: reconciliation.unknownUnreconciled,
+                partialUnreconciled: reconciliation.partialUnreconciled,
+                emissionHolds: carried.resources.emissionHolds,
+              }
+            : null,
+          durableEmission:
+            carried?.ownerToken
+              ? {
+                  pilotId: input.pilotId,
+                  workId: carried.id,
+                  ownerToken: carried.ownerToken,
+                }
+              : null,
+          usageIdentity: {
+            ownerPilotId: input.pilotId,
+            projectId: input.projectId,
+            preparationId: input.preparationId,
+          },
+        })
+          : null;
+        if (
+          continued &&
+          continued.status === "COMPLETE" &&
+          continued.content.trim() &&
+          continued.qualification.status !== "UNAVAILABLE"
+        ) {
+          assistantContent = continued.content.trim();
+          if (mission.restitution === "CANONICAL") {
+            mission = { ...mission, restitution: "DELIVERED" };
+          }
+        } else {
+          mission = { ...mission, restitution: "PENDING" };
+        }
+        if (carried && continued?.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
+          const persisted = await markCognitiveUsageReconciliation({
+            pilotId: input.pilotId,
+            workId: carried.id,
+            state: "UNKNOWN",
+          });
+          if (!persisted) mission = { ...mission, restitution: "PENDING" };
+        } else if (carried && continued?.streamingNotes?.includes("COGNITIVE_USAGE_UNRECONCILED")) {
+          const persisted = await markCognitiveUsageReconciliation({
+            pilotId: input.pilotId,
+            workId: carried.id,
+            state: "UNRECONCILED",
+          });
+          if (!persisted) mission = { ...mission, restitution: "PENDING" };
+        }
+      } catch {
+        mission = { ...mission, restitution: "PENDING" };
+      }
     }
     generationId = `mission-continue-d2d4:${mission.clientIntentKey}:${input.projectId}`;
   }

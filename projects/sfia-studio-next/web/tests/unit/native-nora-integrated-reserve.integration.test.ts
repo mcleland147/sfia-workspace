@@ -93,7 +93,7 @@ describe("Nora restitution hold", () => {
         });
         expect(responses).toBe(0);
         expect(result.qualification.status).toBe("UNAVAILABLE");
-        expect(result.content).toContain("Limite technique");
+        expect(result.content).toBe("");
         expect(result.qualification.workDisposition).toBeUndefined();
       } finally {
         Object.assign(process.env, prev);

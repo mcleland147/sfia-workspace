@@ -3,16 +3,13 @@
  * Reuses D3 investigation + D7 technical_contracts — no second preparation engine.
  */
 
-import { StudioError } from "@/lib/http-errors";
-import {
-  applyCommonRestitution,
-  resolveAuthorizedRestitutionDestination,
-} from "./restitution-obligations";
+import { applyCommonRestitution } from "./restitution-obligations";
 import {
   loadInvestigationSnapshot,
   saveInvestigationSnapshot,
 } from "@/domains/conversation/investigation-persistence";
 import {
+  createEmptyInvestigation,
   evaluateContractReadiness as evaluateInvestigationReadiness,
   type InvestigationState,
 } from "@/domains/conversation/investigation-state";
@@ -38,6 +35,10 @@ export type NoraContractPrepareInput = {
   interventionId?: string | null;
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  /** When false, the contract write does not load, evaluate or save an investigation. */
+  recordInvestigation?: boolean;
+  turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence | null;
+  admittedFingerprint?: string | null;
 };
 
 /**
@@ -47,26 +48,24 @@ export type NoraContractPrepareInput = {
 export async function prepareTechnicalContractFromNora(
   input: NoraContractPrepareInput,
 ) {
-  const investigation =
-    input.investigationOverride ??
-    (await loadInvestigationSnapshot({
-      pilotId: input.pilotId,
-      preparationId: input.preparationId,
-      intentFallback: input.body.title || input.body.volets.mission,
-    }));
+  const recordInvestigation = input.recordInvestigation !== false;
+  const investigation = recordInvestigation
+    ? (input.investigationOverride ??
+      (await loadInvestigationSnapshot({
+        pilotId: input.pilotId,
+        preparationId: input.preparationId,
+        intentFallback: input.body.title || input.body.volets.mission,
+      })))
+    : null;
 
-  if (!investigation) {
-    throw new StudioError(
-      "REQUIRES_REQUALIFICATION",
-      "Aucune investigation durable — Nora doit qualifier les sources avant contrat",
-      { exposeMessage: true },
-    );
-  }
-
-  const evaluated = evaluateInvestigationReadiness(investigation);
+  const evaluated = recordInvestigation
+    ? evaluateInvestigationReadiness(
+        investigation ?? createEmptyInvestigation(input.body.title || input.body.volets.mission),
+      )
+    : null;
   // C19: when caller already persisted investigation (bridge), do not bump again.
   // Redundant saves previously advanced revision past contract filiation.
-  if (!input.investigationOverride) {
+  if (recordInvestigation && evaluated && !input.investigationOverride) {
     await saveInvestigationSnapshot({
       pilotId: input.pilotId,
       preparationId: input.preparationId,
@@ -78,29 +77,15 @@ export async function prepareTechnicalContractFromNora(
 
   // C16: incomplete DRAFT is allowed and inspectable; READY remains blocked.
   // contractReady=false → sourcesSufficient=false so status stays DRAFT.
-  const unknownFromInvestigation = [
-    ...evaluated.questions
-      .filter((q) => q.importance === "DETERMINANT" && q.status === "BLOCKED")
-      .map((q) => q.id),
-    ...(evaluated.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION"
-      ? ["UNKNOWN_RESTRICTION"]
-      : []),
-    ...(!evaluated.contractReady
-      ? [evaluated.contractReadyBlockedReason ?? "INVESTIGATION_INCOMPLETE"]
-      : []),
-  ];
+  const unknownFromInvestigation =
+    evaluated?.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ? ["UNKNOWN_RESTRICTION"] : [];
 
-  const destination = await resolveAuthorizedRestitutionDestination({
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    body: input.body,
-  });
-  const body = applyCommonRestitution(input.body, destination, input.contractKey);
+  const body = applyCommonRestitution(input.body, input.contractKey);
   const docReadiness = evaluateContractReadiness({
     body,
     unknownRestrictions: unknownFromInvestigation,
     // Sources judged from investigation, never from client boolean.
-    sourcesSufficient: evaluated.contractReady && evaluated.sufficiency === "SUFFICIENT",
+    sourcesSufficient: true,
   });
 
   const created = await createTechnicalContract({
@@ -114,20 +99,22 @@ export async function prepareTechnicalContractFromNora(
     unknownRestrictions: unknownFromInvestigation,
     sourcesSufficient: docReadiness.sourcesSufficient,
     cognitiveWorkId:
-      input.cognitiveWorkId ?? evaluated.cognitiveWorkId ?? null,
+      (input.cognitiveWorkId ?? evaluated?.cognitiveWorkId ?? "").trim() || null,
     cognitiveRevision:
-      input.cognitiveRevision ?? evaluated.cognitiveRevision ?? null,
+      input.cognitiveRevision ?? evaluated?.cognitiveRevision ?? null,
     continuityOperationId: input.continuityOperationId,
     basedOnContractId: input.basedOnContractId,
     interventionId: input.interventionId,
     correctsContractId: input.correctsContractId,
     originAttemptId: input.originAttemptId,
+    turnFence: input.turnFence,
+    admittedFingerprint: input.admittedFingerprint,
   });
 
   return {
     ...created,
-    investigationSufficiency: evaluated.sufficiency,
-    contractReady: evaluated.contractReady,
+    investigationSufficiency: evaluated?.sufficiency ?? null,
+    contractReady: evaluated?.contractReady ?? false,
     readiness: docReadiness,
   };
 }

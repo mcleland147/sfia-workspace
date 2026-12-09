@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { dispatchCursorRun } from "@/domains/execution/cursor-sdk-adapter";
-import { buildCursorGitMandateFromScope } from "@/domains/execution/cursor-git-option-a";
 import { evaluateContractReadiness, projectIntegralContract } from "@/domains/execution/technical-contract";
 import { inspectedRestitutionFormat, restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
 import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
@@ -45,7 +44,7 @@ function noraBody(): TechnicalContractBody {
 
 describe("C1 restitution obligations", () => {
   it("adds the three obligations even when Nora did not ask, and keeps her proofs", () => {
-    const enriched = applyCommonRestitution(noraBody(), null, "rctr_audit");
+    const enriched = applyCommonRestitution(noraBody(), "rctr_audit");
     expect(enriched.acceptance.criteria).toEqual(["le constat cite le fichier lu"]);
     expect(enriched.acceptance.expectedProofs).toEqual(["note Nora: capture de l'écran d'audit"]);
     expect(enriched.acceptance.commonObligations).toEqual({
@@ -53,120 +52,53 @@ describe("C1 restitution obligations", () => {
       ...COMMON_RESTITUTION_OBLIGATIONS,
       restitutionFormatText: restitutionFormatMarkdown(),
     });
-    expect(enriched.gitScope?.businessMutation).toBe(false);
-    expect(enriched.gitScope?.restitutionFolderRule).toBeNull();
-    expect(enriched.gitScope?.workBranch).toBeNull();
-    expect(enriched.gitScope?.required).toBe(false);
+    expect(enriched.gitScope).toEqual({ required: false });
   });
 
-  it("keeps a code mission as a business mutation and a complete destination ready", () => {
+  it("keeps the stated Git scope and does not add publication operations", () => {
     const source = noraBody();
     source.gitScope = {
       required: true,
       gitEffect: "mutate",
       repositoryFullName: "equipe/produit",
       workBranch: "qualif/restitution",
+      publicationOps: ["commit"],
     };
-    const enriched = applyCommonRestitution(
-      source,
-      {
-        repositoryFullName: "equipe/produit",
-        baseRef: "main",
-        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        workBranch: "qualif/restitution",
-        publicationOps: ["commit", "push"],
-        contradictory: false,
-      },
-      "rctr_code",
-    );
-    expect(enriched.gitScope?.businessMutation).toBe(true);
-    expect(enriched.gitScope?.required).toBe(true);
-    expect(enriched.gitScope?.determinantUnknown).toBe(false);
-    expect(enriched.gitScope?.workBranch).toBe("qualif/restitution");
-    expect(enriched.gitScope?.baseSha).toBeNull();
-    expect(enriched.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
+    const enriched = applyCommonRestitution(source, "rctr_code");
+    expect(enriched.gitScope).toEqual(source.gitScope);
+    expect(enriched.gitScope?.publicationOps).toEqual(["commit"]);
     expect(restitutionBlockedReasons(enriched)).toEqual([]);
-    const restricted = noraBody();
-    restricted.gitScope = {
-      required: true,
-      gitEffect: "mutate",
-      repositoryFullName: "equipe/produit",
-      baseSha: "abc123",
-    };
-    const fakeSha = applyCommonRestitution(
-      restricted,
-      {
-        repositoryFullName: "equipe/produit",
-        baseRef: "",
-        baseSha: null,
-        workBranch: null,
-        publicationOps: ["create_branch", "commit", "push"],
-        contradictory: false,
-      },
-      "rctr_code",
-    );
-    expect(restitutionBlockedReasons(fakeSha)).toContain("GIT_BASE_SHA_INVALID");
     const open = noraBody();
     open.gitScope = { required: true, gitEffect: "mutate", repositoryFullName: "equipe/produit" };
-    const withoutBranch = applyCommonRestitution(
-      open,
-      {
-        repositoryFullName: "equipe/produit",
-        baseRef: "",
-        baseSha: null,
-        workBranch: null,
-        publicationOps: ["create_branch", "commit", "push"],
-        contradictory: false,
-      },
-      "rctr_code",
-    );
-    expect(withoutBranch.gitScope?.workBranch).toBeNull();
-    expect(restitutionBlockedReasons(withoutBranch)).toEqual([]);
+    const withoutOps = applyCommonRestitution(open, "rctr_code");
+    expect(withoutOps.gitScope?.publicationOps).toBeUndefined();
+    expect(withoutOps.gitScope?.workBranch).toBeUndefined();
+    expect(restitutionBlockedReasons(withoutOps)).toEqual([]);
+    expect(evaluateContractReadiness({ body: withoutOps, sourcesSufficient: true }).ready).toBe(true);
   });
 
-  it("refuses a missing destination and a contradictory proposal", () => {
-    const missing = applyCommonRestitution(noraBody(), null, "rctr_audit");
-    expect(evaluateContractReadiness({ body: missing, sourcesSufficient: true }).ready).toBe(false);
-    expect(restitutionBlockedReasons(missing)).toContain("GIT_DESTINATION_ABSENT");
-
-    const source = noraBody();
-    source.gitScope = { required: false, repositoryFullName: "autre/depot" };
-    const conflict = applyCommonRestitution(
-      source,
-      {
-        repositoryFullName: "equipe/produit",
-        baseRef: "main",
-        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        workBranch: "qualif/restitution",
-        publicationOps: ["commit", "push"],
-        contradictory: false,
-      },
-      "rctr_audit",
-    );
-    expect(restitutionBlockedReasons(conflict)).toContain("GIT_DESTINATION_CONTRADICTORY");
-    expect(conflict.gitScope?.repositoryFullName).toBeNull();
+  it("does not refuse a contract whose Git scope names no repository", () => {
+    const needsGit = noraBody();
+    needsGit.gitScope = { required: true };
+    const kept = applyCommonRestitution(needsGit, "rctr_audit");
+    expect(kept.gitScope).toEqual({ required: true });
+    expect(restitutionBlockedReasons(kept)).toEqual([]);
+    expect(evaluateContractReadiness({ body: kept, sourcesSufficient: true }).ready).toBe(true);
+    const stated = noraBody();
+    stated.gitScope = { required: false, repositoryFullName: "autre/depot" };
+    const preserved = applyCommonRestitution(stated, "rctr_audit");
+    expect(preserved.gitScope?.repositoryFullName).toBe("autre/depot");
   });
 
-  it("keeps an unknown Git need unknown", () => {
+  it("keeps an unknown Git need unknown and executable", () => {
     const source = noraBody();
     source.gitScope = { required: false, determinantUnknown: true };
-    const enriched = applyCommonRestitution(
-      source,
-      {
-        repositoryFullName: "equipe/produit",
-        baseRef: "main",
-        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        workBranch: "qualif/restitution",
-        publicationOps: ["commit", "push"],
-        contradictory: false,
-      },
-      "rctr_audit",
-    );
-    expect(enriched.gitScope?.determinantUnknown).toBe(true);
-    expect(enriched.gitScope?.businessMutation).toBe(false);
-    expect(evaluateContractReadiness({ body: enriched, sourcesSufficient: true }).blockedReasons).toContain(
+    const enriched = applyCommonRestitution(source, "rctr_audit");
+    expect(enriched.gitScope).toEqual({ required: false, determinantUnknown: true });
+    expect(evaluateContractReadiness({ body: enriched, sourcesSufficient: true }).blockedReasons).not.toContain(
       "GIT_UNKNOWN",
     );
+    expect(evaluateContractReadiness({ body: enriched, sourcesSufficient: true }).ready).toBe(true);
   });
 
   it("does not accept a client paraphrase as the obligation", () => {
@@ -178,7 +110,7 @@ describe("C1 restitution obligations", () => {
     expect(restitutionBlockedReasons(enriched)).toContain("COMMON_OBLIGATIONS_ABSENT");
   });
 
-  it("builds a restitution mandate for an audit that does not mutate the repository", () => {
+  it("does not turn a read into publication operations", () => {
     const source = noraBody();
     source.gitScope = {
       required: true,
@@ -186,23 +118,10 @@ describe("C1 restitution obligations", () => {
       baseRef: "main",
       workBranch: "qualif/restitution",
     };
-    const enriched = applyCommonRestitution(
-      source,
-      {
-        repositoryFullName: "equipe/produit",
-        baseRef: "main",
-        baseSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        workBranch: "qualif/restitution",
-        publicationOps: ["commit", "push"],
-        contradictory: false,
-      },
-      "rctr_audit",
-    );
-    const mandate = buildCursorGitMandateFromScope(enriched.gitScope);
-    expect(mandate?.allowedOps).toEqual(["create_branch", "commit", "push"]);
-    expect(mandate?.allowPullRequest).toBe(false);
-    expect(mandate?.allowMerge).toBe(false);
-    expect(enriched.gitScope?.businessMutation).toBe(false);
+    const enriched = applyCommonRestitution(source, "rctr_audit");
+    expect(enriched.gitScope).toEqual(source.gitScope);
+    expect(enriched.gitScope?.publicationOps).toBeUndefined();
+    expect(enriched.gitScope?.businessMutation).toBeUndefined();
   });
 
   it("refuses a LIVE provider call before any SDK send", async () => {
@@ -234,7 +153,7 @@ describe("C1 restitution obligations", () => {
   });
 
   it("keeps the inspected format frozen when the current format function would differ", () => {
-    const enriched = applyCommonRestitution(noraBody(), null, "rctr_audit");
+    const enriched = applyCommonRestitution(noraBody(), "rctr_audit");
     const frozen = enriched.acceptance.commonObligations?.restitutionFormatText ?? "";
     expect(frozen).toBe(restitutionFormatMarkdown());
     const projected = projectIntegralContract({

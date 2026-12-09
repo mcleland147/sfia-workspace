@@ -28,6 +28,20 @@ export const REF_UNRESOLVED = "REF_UNRESOLVED";
 /** Prefix when NOT_FOUND cannot prove file absence (e.g. bare SHA pin). */
 export const READ_NOT_FOUND_UNQUALIFIED = "READ_NOT_FOUND_UNQUALIFIED";
 
+async function markRepositoryWithdrawn(repositoryId: string) {
+  await db
+    .update(authorizedRepositories)
+    .set({ status: "REMOVED", syncedAt: new Date() })
+    .where(
+      and(eq(authorizedRepositories.id, repositoryId), eq(authorizedRepositories.status, "ACTIVE")),
+    );
+}
+
+async function currentInstallationNames(pilotId: string): Promise<Set<string> | null> {
+  const { listCurrentInstallationFullNames } = await import("./authorization-service");
+  return listCurrentInstallationFullNames(pilotId);
+}
+
 async function gateRead(pilotId: string, projectId: string, repositoryId: string) {
   const project = (
     await db
@@ -81,89 +95,12 @@ async function gateRead(pilotId: string, projectId: string, repositoryId: string
       .limit(1)
   )[0];
   if (!repo) throw new StudioError("ACCESS_DENIED", "Dépôt inactif");
+  const selected = await currentInstallationNames(pilotId);
+  if (selected && !selected.has(repo.fullName.toLowerCase())) {
+    await markRepositoryWithdrawn(repo.id);
+    throw new StudioError("ACCESS_DENIED", "Dépôt retiré du périmètre GitHub");
+  }
   return repo;
-}
-
-type GitReader = Pick<typeof db, "select">;
-
-/**
- * Local Git facts used by listProjectGitSources and gateRead.
- * No network. The caller holds the authorization row, then the repository row.
- */
-export async function readLocalGitEngagement(
-  reader: GitReader,
-  input: {
-    pilotId: string;
-    projectId: string;
-    repositoryId: string;
-    repositoryFullName: string;
-    needsWrite: boolean;
-  },
-): Promise<{ ok: true } | { ok: false; reason: string }> {
-  const project = (
-    await reader
-      .select({ id: projects.id })
-      .from(projects)
-      .where(and(eq(projects.id, input.projectId), eq(projects.ownerPilotId, input.pilotId)))
-      .limit(1)
-  )[0];
-  if (!project) return { ok: false, reason: "Projet hors du Pilote" };
-  const repo = (
-    await reader
-      .select()
-      .from(authorizedRepositories)
-      .where(
-        and(
-          eq(authorizedRepositories.id, input.repositoryId),
-          eq(authorizedRepositories.pilotId, input.pilotId),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!repo || repo.status !== "ACTIVE" || repo.fullName !== input.repositoryFullName) {
-    return { ok: false, reason: "Dépôt inactif ou identité différente" };
-  }
-  const link = (
-    await reader
-      .select({ id: projectGitLinks.id })
-      .from(projectGitLinks)
-      .where(
-        and(
-          eq(projectGitLinks.projectId, input.projectId),
-          eq(projectGitLinks.repositoryId, input.repositoryId),
-          eq(projectGitLinks.status, "ATTACHED"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!link) return { ok: false, reason: "Dépôt non rattaché" };
-  const auth = (
-    await reader
-      .select({ id: integrationAuthorizations.id })
-      .from(integrationAuthorizations)
-      .where(
-        and(
-          eq(integrationAuthorizations.id, repo.authorizationId),
-          eq(integrationAuthorizations.pilotId, input.pilotId),
-          eq(integrationAuthorizations.status, "CONNECTED"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!auth) return { ok: false, reason: "Intégration non connectée" };
-  let contents = "unknown";
-  try {
-    const parsed = JSON.parse(repo.permissionsJson || "{}") as { contents?: unknown };
-    contents = String(parsed.contents ?? "unknown").trim().toLowerCase();
-  } catch {
-    contents = "unknown";
-  }
-  const canRead = contents === "read" || contents === "write" || contents === "admin";
-  const canWrite = contents === "write" || contents === "admin";
-  if (input.needsWrite ? !canWrite : !canRead) {
-    return { ok: false, reason: "Droits locaux insuffisants pour le mandat" };
-  }
-  return { ok: true };
 }
 
 export async function listProjectGitSources(
@@ -198,27 +135,35 @@ export async function listProjectGitSources(
     )
     .where(and(eq(projectGitLinks.projectId, projectId), eq(projectGitLinks.status, "ATTACHED")));
 
-  return rows
-    .filter((r) => r.repoStatus === "ACTIVE" && r.authStatus === "CONNECTED")
-    .map((r) => {
-      let permissions: Record<string, string> = {};
-      try {
-        const raw = JSON.parse(r.permissionsJson || "{}") as Record<string, unknown>;
-        for (const [k, v] of Object.entries(raw)) {
-          if (typeof v === "string" && v.trim()) permissions[k] = v.trim();
-        }
-      } catch {
-        permissions = {};
+  const selected = await currentInstallationNames(pilotId);
+  const visible = [];
+  for (const row of rows) {
+    const selectedNow = selected ? selected.has(row.fullName.toLowerCase()) : row.repoStatus === "ACTIVE";
+    const current = selectedNow && row.repoStatus === "ACTIVE" && row.authStatus === "CONNECTED";
+    if (!current && row.repoStatus === "ACTIVE" && selected && !selectedNow) {
+      await markRepositoryWithdrawn(row.repositoryId);
+    }
+    if (!current && row.repoStatus !== "REMOVED" && !(selected && !selectedNow)) continue;
+    let permissions: Record<string, string> = {};
+    try {
+      const raw = JSON.parse(row.permissionsJson || "{}") as Record<string, unknown>;
+      for (const [k, v] of Object.entries(raw)) {
+        if (typeof v === "string" && v.trim()) permissions[k] = v.trim();
       }
-      return {
-        linkId: r.linkId,
-        repositoryId: r.repositoryId,
-        fullName: r.fullName,
-        defaultBranch: r.defaultBranch,
-        attachedAt: r.attachedAt.toISOString(),
-        permissions,
-      };
+    } catch {
+      permissions = {};
+    }
+    visible.push({
+      linkId: row.linkId,
+      repositoryId: row.repositoryId,
+      fullName: row.fullName,
+      defaultBranch: row.defaultBranch,
+      attachedAt: row.attachedAt.toISOString(),
+      permissions,
+      access: current ? ("current" as const) : ("withdrawn" as const),
     });
+  }
+  return visible;
 }
 
 /**

@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { RealizationFollowup } from "./RealizationFollowup";
 import { mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
@@ -71,6 +72,7 @@ type AttemptRow = {
   fingerprint: string;
   correlationKey: string;
   decisionId: string | null;
+  refused?: boolean;
   live: {
     terminalStatus?: string | null;
     reportStatus?: string | null;
@@ -441,6 +443,7 @@ export function CursorRealizationSurface(props: {
   const [bilanTab, setBilanTab] = useState<BilanTab>(props.referencePreview?.tab ?? "synthese");
   const [status, setStatus] = useState("");
   const [statusExact, setStatusExact] = useState("");
+  const [executeNotice, setExecuteNotice] = useState("");
   function showPilot(raw: string | null | undefined, fallback?: string) {
     const shown = fallback ?? pilotRealizationMessage(raw);
     setStatus(shown);
@@ -655,40 +658,12 @@ export function CursorRealizationSurface(props: {
     }
   }
 
-  /** CF-02 — READY is a server-owned qualification act (not client sufficiency). */
-  async function qualifyReady(contract: ContractRow) {
-    setBusy(true);
-    setStatus("");
-    setStatusExact("");
-    try {
-      const res = await fetch(
-        `/api/projects/${props.projectId}/realization/contracts/${contract.id}/ready`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
-        },
-      );
-      const j = (await res.json().catch(() => ({}))) as {
-        status?: string;
-        error?: string;
-        message?: string;
-      };
-      if (!res.ok) {
-        showPilot(j.message ?? j.error);
-        return;
-      }
-      showPilot(null, "Le contrat est prêt à être réalisé. Vous pouvez le consulter avant de donner votre autorisation.");
-      await reload();
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function prepareFromContract(contract: ContractRow) {
     setBusy(true);
     setStatus("");
     setStatusExact("");
+    setExecuteNotice("");
     try {
       const correlationKey = `ml5-${contract.id}-${Date.now()}`;
       const res = await fetch(`/api/projects/${props.projectId}/realization/attempts/prepare`, {
@@ -708,15 +683,22 @@ export function CursorRealizationSurface(props: {
         plan?: { effectProviderMode?: string | null };
       };
       if (!res.ok || !j.attemptId) {
+        const shown = pilotRealizationMessage(j.message ?? j.error);
         showPilot(j.message ?? j.error);
+        setExecuteNotice(shown);
         return;
       }
+      setExecuteNotice("");
       setPendingAttemptId(j.attemptId);
       setPendingOrigin("fresh");
       setPendingMode(j.plan?.effectProviderMode ?? null);
       setSelectedContract(contract);
       setConfirmOpen(true);
       await reload();
+    } catch {
+      const shown = pilotRealizationMessage("");
+      showPilot("");
+      setExecuteNotice(shown);
     } finally {
       setBusy(false);
     }
@@ -848,10 +830,14 @@ export function CursorRealizationSurface(props: {
         refused?: boolean;
       };
       if (!auth.ok) {
+        const shown = pilotRealizationMessage(aj.message ?? aj.error);
         showPilot(aj.message ?? aj.error);
+        setExecuteNotice(shown);
       } else {
+        const shown = authorizationOutcome({ refused: true });
         setStatusExact("");
-        setStatus(authorizationOutcome({ refused: true }));
+        setStatus(shown);
+        setExecuteNotice(shown);
       }
       setConfirmOpen(false);
       setPendingAttemptId(null);
@@ -1140,7 +1126,7 @@ export function CursorRealizationSurface(props: {
   const selectedExecutable =
     !!selectedContract &&
     !selectedResume &&
-    selectedContract.status === "READY" &&
+    contractStatusAdmitsExecution(selectedContract.status) &&
     !selectedIsHistorical &&
     !launchBlock &&
     selectedContract.currentApplicability?.applicable !== false &&
@@ -1152,7 +1138,7 @@ export function CursorRealizationSurface(props: {
   const resumeDecision =
     selectedResume &&
     selectedContract &&
-    selectedContract.status === "READY" &&
+    contractStatusAdmitsExecution(selectedContract.status) &&
     !selectedIsHistorical &&
     !launchBlock &&
     selectedContract.currentApplicability?.applicable !== false
@@ -1227,6 +1213,7 @@ export function CursorRealizationSurface(props: {
       handoffAvailability: heroTriple?.handoff.availability,
       productionsAvailability: heroTriple?.productions.availability,
       currentAccessAuthorized: heroTriple?.sdk.currentAccess === "authorized" && heroTriple.handoff.currentAccess === "authorized" && heroTriple.productions.currentAccess === "authorized",
+      refused: followedAttempt.refused === true,
       observations: heroObservations,
       terminalObservedAt: terminalBound({
         observations: heroObservations,
@@ -1275,6 +1262,7 @@ export function CursorRealizationSurface(props: {
           handoffSha={triple?.handoff.commitSha ?? null}
           source={{
             status: followedAttempt.status,
+            refused: followedAttempt.refused === true,
             mode: followedAttempt.plan.effectProviderMode ?? null,
             runId: followedAttempt.live.runId,
             agentId: followedAttempt.live.agentId,
@@ -1524,20 +1512,16 @@ export function CursorRealizationSurface(props: {
                   <button type="button" className="btn secondary" data-testid="execution-back-to-interventions" onClick={() => setInspection(false)}>
                     Retour aux interventions
                   </button>
-                  {!selectedIsHistorical &&
-                  (selectedContract.status === "DRAFT" || selectedContract.status === "NEEDS_REVISION") ? (
-                    <button
-                      type="button"
-                      className="btn secondary"
-                      data-testid={`contract-ready-${selectedContract.id}`}
-                      disabled={busy}
-                      onClick={() => void qualifyReady(selectedContract)}
-                    >
-                      Vérifier si le contrat est prêt
-                    </button>
-                  ) : null}
-                  {launchBlock && selectedContract?.status === "READY" && !selectedIsHistorical ? (
+                  {launchBlock &&
+                  selectedContract &&
+                  contractStatusAdmitsExecution(selectedContract.status) &&
+                  !selectedIsHistorical ? (
                     <p data-testid="execution-not-applicable">{launchBlock}</p>
+                  ) : null}
+                  {executeNotice ? (
+                    <p role="status" data-testid="execution-action-notice" className="fig-cv-meta">
+                      {executeNotice}
+                    </p>
                   ) : null}
                   {selectedExecutable ? (
                     <button
@@ -1652,6 +1636,7 @@ export function CursorRealizationSurface(props: {
                               ? "Contrats sans intervention identifiée"
                               : intervention?.title || "Intervention"}
                           </span>
+                          <span className="fig-tree-meta">Intervention</span>
                           <span className="fig-tree-meta-line">
                             <span className="fig-tree-meta">
                               {intervention ? interventionStatusLabel(intervention.status) : "Rattachement non identifié"}
@@ -1704,6 +1689,7 @@ export function CursorRealizationSurface(props: {
                               <span className="fig-tree-title" title={current?.body.title || "Contrat"}>
                                 {current?.body.title || "Contrat"}
                               </span>
+                              <span className="fig-tree-meta">Contrat</span>
                               <span className="fig-tree-meta-line">
                               <span className="fig-tree-meta">
                                 {head.visibleCount === head.totalCount
@@ -1872,6 +1858,7 @@ export function CursorRealizationSurface(props: {
                   }
                   requestLabel={resumeDecision ? "Reprendre la décision" : "Exécuter"}
                   executeDisabled={busy || (!selectedExecutable && !resumeDecision)}
+                  actionNotice={executeNotice}
                   transmissionNote={contractTransmissionNote(Boolean(resumeDecision))}
                 />
               </>
@@ -1939,10 +1926,10 @@ export function CursorRealizationSurface(props: {
                       if (refused) {
                         return "Un refus a été enregistré. Cette version peut être proposée de nouveau.";
                       }
-                      if (selectedContract.status === "READY") {
-                        return "Le contrat est prêt. L'autorisation n'est pas encore donnée.";
+                      if (contractStatusAdmitsExecution(selectedContract.status)) {
+                        return "Le contrat peut être examiné. L'exécution demande une confirmation.";
                       }
-                      return "Le contrat n'est pas encore prêt à être réalisé.";
+                      return "Cette version ne peut pas être réalisée.";
                     })()}
                   </p>
                   <div className="fig-exec-filters">
@@ -1986,19 +1973,6 @@ export function CursorRealizationSurface(props: {
                         </button>
                       );
                     })()}
-                    {!selectedIsHistorical &&
-                    (selectedContract.status === "DRAFT" ||
-                      selectedContract.status === "NEEDS_REVISION") ? (
-                      <button
-                        type="button"
-                        className="btn secondary"
-                        data-testid={`contract-ready-${selectedContract.id}`}
-                        disabled={busy}
-                        onClick={() => void qualifyReady(selectedContract)}
-                      >
-                        Vérifier si le contrat est prêt
-                      </button>
-                    ) : null}
                   </div>
                 </section>
                 <section className="fig-exec-situation" data-testid="execution-attempts">
@@ -2131,6 +2105,7 @@ export function CursorRealizationSurface(props: {
                         sendRequestedAt: focusAttempt.live.sendRequestedAt,
                         observationState: focusAttempt.live.observationState,
                         preEffectRefusal: focusAttempt.live.preEffectRefusal,
+                        refused: focusAttempt.refused === true,
                       })}
                     </p>
                     {preEffectResumeOpen(focusAttempt) ? (
@@ -2159,8 +2134,8 @@ export function CursorRealizationSurface(props: {
                       </li>
                     </ul>
                     <section className="fig-followup-card" data-testid="authorized-publication">
-                      <h4>Publication autorisée</h4>
-                      <p>Mandat · {focusContract?.body.gitScope?.repositoryFullName ?? "dépôt non établi"} · {focusContract?.body.gitScope?.workBranch ?? "branche non établie"} · base {focusContract?.body.gitScope?.baseSha?.slice(0, 12) ?? "non établie"}</p>
+                      <h4>Périmètre Git du contrat</h4>
+                      <p>{focusContract?.body.gitScope?.repositoryFullName ?? "Aucun dépôt indiqué"} · {focusContract?.body.gitScope?.workBranch ?? "Branche non indiquée"} · base {focusContract?.body.gitScope?.baseSha?.slice(0, 12) ?? "non indiquée"}</p>
                       <p className="fig-followup-meta">Publication observée · {focusAttempt.live.tripleRestitution?.productions.commitSha?.slice(0, 12) ?? "non observée"}</p>
                     </section>
                     <button
@@ -2169,7 +2144,7 @@ export function CursorRealizationSurface(props: {
                       data-testid={`attempt-refresh-collection-${focusAttempt.attemptId}`}
                       onClick={() => void refreshCollection(focusAttempt.attemptId)}
                     >
-                      Actualiser la collecte
+                      Actualiser
                     </button>
                   </div>
                 ) : (
@@ -2208,7 +2183,7 @@ export function CursorRealizationSurface(props: {
                       disabled={busy}
                       onClick={() => void reconcileAttempt(focusAttempt.attemptId)}
                     >
-                      Réconcilier
+                      Actualiser
                     </button>
                   ) : null}
                   {focusAttempt.status === "DISPATCHED" ? (

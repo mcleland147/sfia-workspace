@@ -20,6 +20,7 @@ import {
   resumablePreparedAttempt,
   type DecisionAttempt,
 } from "@/components/figma/realization-presentation";
+import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import {
   type DossierComposerAttachment,
 } from "@/domains/conversation/dossier-composer-attachment";
@@ -133,6 +134,7 @@ type Msg = {
   status: string;
   /** ISO timestamp — used to keep chronological order when hydrating a deep-linked message (E06-04). */
   createdAt?: string;
+  systemNotice?: string | null;
 };
 type Doc = {
   document: { id: string; title: string };
@@ -410,6 +412,7 @@ export default function ProjectPage() {
   const [travailD6Origin, setTravailD6Origin] = useState<"fresh" | "resume" | null>(null);
   const [travailD6Mode, setTravailD6Mode] = useState<string | null>(null);
   const [travailD6Busy, setTravailD6Busy] = useState(false);
+  const [contractActionNotice, setContractActionNotice] = useState("");
   const [contractAttempts, setContractAttempts] = useState<DecisionAttempt[]>([]);
   useEffect(() => {
     if (!contractViewer) {
@@ -1109,7 +1112,7 @@ export default function ProjectPage() {
       };
       setReadyContracts(
         (j.contracts ?? [])
-          .filter((c) => c.status === "READY")
+          .filter((c) => contractStatusAdmitsExecution(c.status))
           .map((c) => ({
             id: c.id,
             contractKey: c.contractKey,
@@ -1164,7 +1167,7 @@ export default function ProjectPage() {
       setContractInstructionExpanded(false);
       setReadyContracts(
         (j.contracts ?? [])
-          .filter((c) => c.status === "READY")
+          .filter((c) => contractStatusAdmitsExecution(c.status))
           .map((c) => ({
             id: c.id,
             contractKey: c.contractKey,
@@ -1207,10 +1210,10 @@ export default function ProjectPage() {
   }
 
   async function prepareTravailD6() {
-    if (!contractViewer || contractViewer.status !== "READY" || contractViewer.historical) return;
+    if (!contractViewer || !contractStatusAdmitsExecution(contractViewer.status ?? "") || contractViewer.historical) return;
     if (contractLaunchBlocked(contractViewer)) return;
     setTravailD6Busy(true);
-    setStatus("");
+    setContractActionNotice("");
     try {
       const correlationKey = `ml5-travail-${contractViewer.contractId}-${Date.now()}`;
       const res = await fetch(
@@ -1233,12 +1236,15 @@ export default function ProjectPage() {
         plan?: { effectProviderMode?: string | null };
       };
       if (!res.ok || !j.attemptId) {
-        setStatus(pilotRealizationMessage(j.message ?? j.error));
+        setContractActionNotice(pilotRealizationMessage(j.message ?? j.error));
         return;
       }
+      setContractActionNotice("");
       setTravailD6AttemptId(j.attemptId);
       setTravailD6Origin("fresh");
       setTravailD6Mode(j.plan?.effectProviderMode ?? null);
+    } catch {
+      setContractActionNotice(pilotRealizationMessage(""));
     } finally {
       setTravailD6Busy(false);
     }
@@ -1318,7 +1324,7 @@ export default function ProjectPage() {
         decisionId?: string;
         status?: string;
       };
-      setStatus(
+      setContractActionNotice(
         auth.ok
           ? authorizationOutcome({ refused: true })
           : pilotRealizationMessage(aj.message ?? aj.error),
@@ -2083,6 +2089,7 @@ export default function ProjectPage() {
     effect: PilotageEffectView | undefined;
     pending: ThreadPendingTurn;
     noraMode?: string;
+    activityNotice?: string | null;
   }): boolean {
     const status = input.status.trim().toUpperCase();
     setStatus(`Nora ${String(input.noraMode ?? "durable")} · ${status}`);
@@ -2102,7 +2109,9 @@ export default function ProjectPage() {
     // Cognitive terminal without D7 — exit loop; never claim success; keep draft.
     if (status === "UNKNOWN" || status === "INTERRUPTED" || status === "FAILED") {
       setStatus(
-        "Réponse Nora non aboutie — historique conservé. Vous pouvez formuler une nouvelle demande. Aucune relance automatique.",
+        typeof input.activityNotice === "string" && input.activityNotice.trim()
+          ? input.activityNotice
+          : "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
       );
       setNoraActivity("error");
       setChoiceFrozen(false);
@@ -2283,7 +2292,7 @@ export default function ProjectPage() {
       if (retry.ok) {
         setMessages((j.messages as Msg[]) ?? []);
         const effect = j.pilotageEffect as PilotageEffectView | undefined;
-        const tp = parseTurnProjection(j.turnProjection);
+        const tp = withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation);
         if (tp) upsertTurnProjection(tp);
         applyCognitiveRecoveryFromDurable({
           status: String(j.status ?? ""),
@@ -3064,6 +3073,28 @@ export default function ProjectPage() {
     });
   }
 
+  function withContractPreparation(tp: TurnProjection | null, raw: unknown): TurnProjection | null {
+    if (!tp || !raw || typeof raw !== "object") return tp;
+    const value = raw as {
+      recorded?: unknown;
+      contractId?: unknown;
+      version?: unknown;
+      status?: unknown;
+      reason?: unknown;
+    };
+    if (typeof value.recorded !== "boolean") return tp;
+    return {
+      ...tp,
+      contractPreparation: {
+        recorded: value.recorded,
+        contractId: typeof value.contractId === "string" ? value.contractId : null,
+        version: typeof value.version === "number" ? value.version : null,
+        status: typeof value.status === "string" ? value.status : null,
+        reason: typeof value.reason === "string" ? value.reason : null,
+      },
+    };
+  }
+
   function upsertTurnProjection(tp: TurnProjection) {
     const focus = documentFocusRef.current;
     const relabeled: TurnProjection = {
@@ -3330,6 +3361,15 @@ export default function ProjectPage() {
         if (travailFocus === "contract" && prepared?.contractId) {
           void openContractViewer(prepared.contractId);
         }
+        const preparation = j.contractPreparation as
+          | { recorded?: boolean; reason?: string | null; version?: number | null }
+          | null
+          | undefined;
+        if (preparation && preparation.recorded === false) {
+          setStatusHint(preparation.reason || "Le contrat technique n'a pas été enregistré.");
+        } else if (preparation?.recorded && preparation.version) {
+          setStatusHint(`Contrat enregistré, version ${preparation.version}.`);
+        }
         const serverKind = (j.nextTurnKind as ThreadTurnKind | undefined) ?? "INCERTAIN";
         const independent = serverKind === "DIALOGUE_INDEPENDANT";
         const effectBlocked = Boolean(j.pendingEffectBlocked);
@@ -3589,7 +3629,7 @@ export default function ProjectPage() {
         }
         const effect = j.pilotageEffect as PilotageEffectView | undefined;
         setPilotageStatus(formatPilotageEffect(effect, Boolean(j.humanDecisionCreated)));
-        const tp = parseTurnProjection(j.turnProjection);
+        const tp = withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation);
         if (tp) upsertTurnProjection(tp);
         const shouldClearDraft =
           !effectBlocked &&
@@ -3621,7 +3661,9 @@ export default function ProjectPage() {
           setNoraActivity("error");
           if (shouldClearDraft) {
             setStatus(
-              "Réponse Nora non aboutie — historique conservé. Vous pouvez formuler une nouvelle demande. Aucune relance automatique.",
+              typeof j.activityNotice === "string" && j.activityNotice.trim()
+                ? j.activityNotice
+                : "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
             );
           }
         }
@@ -3961,6 +4003,7 @@ export default function ProjectPage() {
                 onClose={() => {
                   setContractViewer(null);
                   setContractInstructionExpanded(false);
+                  setContractActionNotice("");
                   setTravailD6AttemptId(null);
                   setTravailD6Origin(null);
                   setTravailD6Mode(null);
@@ -3970,7 +4013,7 @@ export default function ProjectPage() {
                   selectSurface("execution");
                 }}
                 onRequestExecute={
-                  contractViewer.status === "READY" &&
+                  contractStatusAdmitsExecution(contractViewer.status ?? "") &&
                   !contractViewer.historical &&
                   !contractLaunchBlocked(contractViewer) &&
                   (Boolean(
@@ -4019,8 +4062,9 @@ export default function ProjectPage() {
                   ),
                 )}
                 executeDisabled={
-                  travailD6Busy || contractViewer.status !== "READY"
+                  travailD6Busy || !contractStatusAdmitsExecution(contractViewer.status ?? "")
                 }
+                actionNotice={contractActionNotice}
               />
             ) : viewer ? (
               <TravailViewer
@@ -4642,6 +4686,7 @@ export default function ProjectPage() {
                           role: m.role,
                           content: m.content,
                           status: m.status,
+                          systemNotice: m.systemNotice,
                           createdAt:
                             typeof m.createdAt === "string"
                               ? m.createdAt

@@ -17,6 +17,12 @@ import {
 // db still used by getConversationId / listMessages
 import { newId } from "@/lib/ids";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
+import {
+  getCognitiveWork,
+  markCognitiveUsageReconciliation,
+  usageReconciliationFlags,
+  type CognitiveResources,
+} from "./cognitive-work";
 import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
 import {
   authorizedReaderLines,
@@ -58,7 +64,6 @@ import {
   contentSha256,
   resolveAssistantProposal,
   sealAndApplyDocumentCommand,
-  serializeProposalFence,
   type DocumentProposalExact,
 } from "@/domains/conversation/document-command";
 import {
@@ -76,7 +81,10 @@ import {
   type HistoricalSourceAuthorization,
   type PendingDocumentCandidate,
 } from "@/domains/conversation/document-candidate";
-import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
+import {
+  buildCognitivePolicy,
+  selectRecentMessagesForContext,
+} from "@/domains/conversation/cognitive-policy";
 import {
   bindTurnGenerationId,
   commitTurnTerminal,
@@ -99,15 +107,10 @@ import {
 import { buildNoraPilotageContext } from "@/domains/pilotage/nora-context";
 import { assertPilotTurnNotBlockedByQualification } from "@/domains/pilotage/initial-qualification";
 import {
-  composePilotageEffectRestitution,
   isTechnicalMissionAssistantContent,
   pilotageEffectActivityFacts,
-  projectMetierMissionMessage,
 } from "@/domains/conversation/pilotage-effect-restitution";
-import {
-  composeKnowledgeEffectRestitution,
-  knowledgeEffectActivityFacts,
-} from "@/domains/conversation/knowledge-effect-restitution";
+import { knowledgeEffectActivityFacts } from "@/domains/conversation/knowledge-effect-restitution";
 import {
   ambiguousPilotageEffectRecord,
   crossCapOutcomeFromCapitalisations,
@@ -124,7 +127,6 @@ import {
   type TurnKnowledgeEffect,
 } from "@/domains/conversation/pilotage-effect-aggregate";
 import {
-  appendDocumentEffectAck,
   extractContractualDocumentProposal,
   resolveHistoricalConfirmation,
   resolveReviseTarget,
@@ -167,9 +169,8 @@ import {
 } from "./s05-pending-policy";
 import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
 import {
-  appendMissionAck,
+  applicativeFactsForNora,
   cognitiveContinueFromFacts,
-  composeCanonicalMissionRestitution,
   isPublicationPathClarificationResume,
   missionCorrelationKeys,
   preparePublicationForMission,
@@ -181,7 +182,6 @@ import {
 import { admitConversationalPublicationMandate } from "./conversation-publication-authority";
 import { admitConversationalMergeMandate } from "./conversation-merge-authority";
 import {
-  composePublicationEffectRestitution,
   publicationWriteGate,
   type PublicationEffectView,
 } from "./publication-effect-restitution";
@@ -211,6 +211,7 @@ import {
   attachProducedContractReferences,
   buildTurnProjection,
   extractTurnProjectionFromResultJson,
+  interruptionActivityNotice,
   type TurnProjection,
 } from "./turn-projection";
 
@@ -527,12 +528,35 @@ export async function listMessages(pilotId: string, preparationId: string) {
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
   return rows.map((m) => {
-    if (masked.has(m.id)) return { ...m, content: WITHHELD_DERIVED_RESPONSE };
-    const projected =
-      m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)
-        ? projectMetierMissionMessage(m.content)
-        : m.content;
-    return { ...m, content: redactRestrictedText(projected, hidden) };
+    if (masked.has(m.id)) {
+      return {
+        ...m,
+        content: "",
+        withheld: true as const,
+        systemNotice: WITHHELD_DERIVED_RESPONSE,
+      };
+    }
+    if (
+      m.role === "assistant" &&
+      !m.content.trim() &&
+      (m.status === "INTERRUPTED" || m.status === "UNKNOWN" || m.status === "FAILED")
+    ) {
+      return {
+        ...m,
+        content: "",
+        systemNotice:
+          "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
+      };
+    }
+    if (m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)) {
+      return {
+        ...m,
+        content: "",
+        systemNotice:
+          "Cette entrée est un suivi de mission. Ce n'est pas une réponse de Nora.",
+      };
+    }
+    return { ...m, content: redactRestrictedText(m.content, hidden) };
   });
 }
 
@@ -696,18 +720,25 @@ export async function listTurnProjections(pilotId: string, preparationId: string
     // E07 — surface durable Studio effect alongside turnProjection (sibling in resultJson).
     let pilotageEffect: TurnResult["pilotageEffect"] = null;
     let knowledgeEffects: TurnResult["knowledgeEffects"] = undefined;
+    let contractPreparation: TurnProjection["contractPreparation"] = null;
     try {
       const parsed = JSON.parse(row.resultJson) as {
         pilotageEffect?: TurnResult["pilotageEffect"];
         knowledgeEffects?: TurnResult["knowledgeEffects"];
+        contractPreparation?: TurnProjection["contractPreparation"];
       };
       pilotageEffect = parsed.pilotageEffect ?? null;
       knowledgeEffects = Array.isArray(parsed.knowledgeEffects)
         ? parsed.knowledgeEffects
         : undefined;
+      const preparation = parsed.contractPreparation;
+      if (preparation && typeof preparation.recorded === "boolean") {
+        contractPreparation = preparation;
+      }
     } catch {
       pilotageEffect = null;
       knowledgeEffects = undefined;
+      contractPreparation = null;
     }
     out.push({
       ...proj,
@@ -716,6 +747,7 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
       pilotageEffect,
+      ...(contractPreparation ? { contractPreparation } : {}),
       ...(knowledgeEffects ? { knowledgeEffects } : {}),
     });
   }
@@ -837,6 +869,8 @@ export type TurnResult = {
   toolCallsObserved?: number;
   d4CharsReturned?: number;
   streaming?: { attempted: boolean; delivered: boolean; notes: string | null };
+  /** System interruption text. Not Nora's reply. */
+  activityNotice?: string | null;
   knowledgeSelection?: unknown;
   /** Post-qualification preferred listing — resume hint only, not cognition of current reply. */
   knowledgeResumeHints?: unknown;
@@ -897,6 +931,14 @@ export type TurnResult = {
     version: number;
     fingerprint: string;
     status: string;
+  } | null;
+  /** Owner result of a requested contract preparation. Independent of Nora's prose. */
+  contractPreparation?: {
+    recorded: boolean;
+    contractId: string | null;
+    version: number | null;
+    status: string | null;
+    reason: string | null;
   } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
@@ -1614,10 +1656,36 @@ export async function postUserMessageAndNora(
         resultJson: reserved.resultJson,
         fromJsonEffects: replayKnowledgeEffects,
       });
+      const { findPersistedContractByOperation } = await import("@/domains/execution/realization-continuity");
+      const recoveredContract = ctx.project?.id
+        ? await findPersistedContractByOperation({
+            pilotId,
+            projectId: ctx.project.id,
+            operationId: reserved.commandId,
+          })
+        : null;
       return presentReplay({
         operationId: reserved.operationId,
         requestId,
         status: reserved.status,
+        preparedContract: recoveredContract
+          ? {
+              contractId: recoveredContract.contractId,
+              contractKey: recoveredContract.contractKey,
+              version: recoveredContract.version,
+              fingerprint: recoveredContract.fingerprint,
+              status: recoveredContract.status,
+            }
+          : undefined,
+        contractPreparation: recoveredContract
+          ? {
+              recorded: true,
+              contractId: recoveredContract.contractId,
+              version: recoveredContract.version,
+              status: recoveredContract.status,
+              reason: null,
+            }
+          : undefined,
         idempotentReplay: true,
         generationId: reserved.generationId,
         userMessageId: reserved.userMessageId,
@@ -1700,14 +1768,56 @@ export async function postUserMessageAndNora(
           snapshotRef: continuity.snapshotRef,
         })
       : [];
-  const contextMessages = existing
-    .filter((m) => m.status === "COMPLETE" && m.id !== reserved.userMessageId)
-    .slice(-6);
+  const recentContext = selectRecentMessagesForContext(existing, reserved.userMessageId);
+  const contextMessages = recentContext.included;
+  let contractTruth = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
+  if (ctx.project?.id) {
+    try {
+      const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
+      const rows = await listTechnicalContracts({ pilotId, projectId: ctx.project.id });
+      const currents = new Map<string, (typeof rows)[number]>();
+      for (const row of rows) {
+        const known = currents.get(row.contractKey);
+        if (!known || row.version > known.version) currents.set(row.contractKey, row);
+      }
+      const allCurrents = [...currents.values()];
+      const identityOf = (row: (typeof allCurrents)[number]) =>
+        `titre « ${row.body.title} » intervention ${row.interventionId ?? "non établie"} clé ${row.contractKey} id ${row.id} version ${row.version} ${row.status}`;
+      if (allCurrents.length === 1) {
+        const row = allCurrents[0]!;
+        contractTruth = [
+          `Vérité contractuelle : ${identityOf(row)} empreinte ${row.fingerprint}.`,
+          "Identité et version seulement. read_project_contract relit le texte exact, courant ou historique, sans l'écrire.",
+        ].join("\n");
+      } else if (allCurrents.length > 1) {
+        const shown = allCurrents.slice(0, 8);
+        const rest = allCurrents.length - shown.length;
+        contractTruth = [
+          `Vérité contractuelle : index partiel, ${allCurrents.length} contrats courants. Ce n'est pas le registre.`,
+          shown.map(identityOf).join("\n"),
+          rest > 0 ? `${rest} autres contrats courants sont hors de cet index.` : "",
+          "list_project_contracts découvre la suite. read_project_contract relit une version exacte, courante ou historique, sans l'écrire.",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      }
+    } catch {
+      contractTruth = "Vérité contractuelle : non relue pendant ce tour.";
+    }
+  }
   const contextSnippets = [
-    "Repères récents du fil (orientation, pas le fil complet). search_conversation_history et read_conversation_messages donnent le texte intégral, y compris un message non rattaché à un sujet.",
+    contractTruth,
+    "Messages récents complets, du plus ancien au plus récent. Le message courant est transmis à part. search_conversation_history et read_conversation_messages relisent un message ancien non inclus ici.",
     ...contextMessages.map(
-      (m) => `${m.role} ${m.id} #${m.ordinal}: ${m.content.slice(0, 160).replace(/\s+/g, " ")}`,
+      (m) => `${m.role} ${m.id} #${m.ordinal}: ${m.content}`,
     ),
+    ...(recentContext.omitted.length > 0
+      ? [
+          `Messages plus anciens non inclus intégralement : ${recentContext.omitted
+            .map((m) => `${m.role} ${m.id} #${m.ordinal}`)
+            .join(", ")}. Ils ne sont pas lus. Les outils d'historique les donnent en entier.`,
+        ]
+      : []),
     ...(continuity ? continuityContextSnippets(continuity) : []),
     ...readerLines,
   ];
@@ -1733,7 +1843,7 @@ export async function postUserMessageAndNora(
     for (const turn of priorTurns) {
       if (!turn.assistantMessageId || !contextAssistantIds.has(turn.assistantMessageId)) continue;
       const visible = contextMessages.find((message) => message.id === turn.assistantMessageId);
-      if (!visible || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
+      if (!visible || ("withheld" in visible && visible.withheld) || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
       priorAttemptIds.push(...attemptIdsIntroducedByStoredTurn(turn.resultJson));
     }
   }
@@ -1771,6 +1881,9 @@ export async function postUserMessageAndNora(
         });
         if (latest) publicationOwnerSnippets.push(latest);
       }
+      publicationOwnerSnippets.push(
+        "Ces lignes sont les publications récentes seulement. read_project_document_revision restitue les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit complet. Une absence d'enregistrement n'établit pas l'absence d'une publication Git.",
+      );
     } catch {
       /* projection unavailable — Nora still has git READ tools when projectId set */
     }
@@ -1778,6 +1891,10 @@ export async function postUserMessageAndNora(
 
   let reply;
   let preparedContract: TurnResult["preparedContract"] = null;
+  let contractPreparation: TurnResult["contractPreparation"] = null;
+  let pendingContractArgs: Record<string, unknown> | null = null;
+  let admittedContractFingerprint: string | null = null;
+  let admittedContractProduction: import("./cursor-contract-production-tool").CursorContractProductionArgs | null = null;
   let cognitiveWorkMeta: TurnResult["cognitiveWork"] = null;
   try {
     // C1 — announce Nora work (ANNOUNCED ≠ OBSERVED). Best-effort; never blocks the turn.
@@ -2022,56 +2139,31 @@ export async function postUserMessageAndNora(
         // Hoisted for catch diagnostics (const inside try is invisible to catch).
         let structuredInstruction = "";
         let structuredCriteria: string[] = [];
+        let prepareRequested = false;
         try {
-          const {
-            bridgeNoraTurnToContractPreparation,
-            contractPreparationAdmitted,
-            semanticWantsCorrectiveDraft,
-          } = await import("./nora-contract-bridge");
-          // A D7 intention admits preparation. The typed tool and the
-          // structured fields only fill the admitted mission. They do not
-          // authorize a DRAFT, including on a documentary turn.
-          const wantsPrepare = contractPreparationAdmitted(reply.qualification);
-          const admittedContract = reply.qualification
-            ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
-            : undefined;
-          const intentProd = wantsPrepare
-            ? admittedContract?.parameters?.productionInstruction?.trim()
-            : "";
-          const thisTurnInstruction = wantsPrepare
-            ? reply.cursorContractProduction?.productionInstruction?.trim() ||
-              intentProd ||
-              reply.qualification?.productionInstruction?.trim() ||
-              ""
-            : "";
-          const thisTurnCriteriaRaw = wantsPrepare
-            ? (reply.cursorContractProduction?.acceptanceCriteria ??
-              admittedContract?.parameters?.acceptanceCriteria ??
-              reply.qualification?.acceptanceCriteria ??
-              [])
-            : [];
+          const { canonicalContractProduction, canonicalContractOperationFingerprint } = await import(
+            "./cursor-contract-production-tool"
+          );
+          // The typed tool is the only preparation. A final-envelope intent
+          // does not create a contract, and a failed envelope does not drop
+          // a tool call that already satisfies its own schema.
+          const canonical = canonicalContractProduction(reply.cursorContractProduction);
+          const wantsPrepare = Boolean(canonical);
+          prepareRequested = wantsPrepare;
+          if (canonical) {
+            admittedContractProduction = canonical;
+            admittedContractFingerprint = canonicalContractOperationFingerprint(canonical);
+          }
+          const thisTurnInstruction = canonical?.productionInstruction.trim() ?? "";
+          const thisTurnCriteriaRaw = canonical?.acceptanceCriteria ?? [];
           const thisTurnCriteria = Array.isArray(thisTurnCriteriaRaw)
             ? thisTurnCriteriaRaw.filter(
                 (c): c is string => typeof c === "string" && c.trim().length > 0,
               )
             : [];
           // Enrichment only after prepare is established for this turn.
-          structuredInstruction =
-            thisTurnInstruction ||
-            (wantsPrepare
-              ? turn.conductor.investigation.productionInstruction?.trim() || ""
-              : "");
-          const invCriteria = Array.isArray(turn.conductor.investigation.acceptanceCriteria)
-            ? turn.conductor.investigation.acceptanceCriteria.filter(
-                (c): c is string => typeof c === "string" && c.trim().length > 0,
-              )
-            : [];
-          structuredCriteria =
-            thisTurnCriteria.length > 0
-              ? thisTurnCriteria
-              : wantsPrepare
-                ? invCriteria
-                : [];
+          structuredInstruction = thisTurnInstruction;
+          structuredCriteria = thisTurnCriteria;
           // RB-16: contract N/A is not LIMITED — only emit prepare diagnostics when
           // a contract was actually requested (wantsPrepare). No parasite DRAFT.
           if (continuityMutationHook.beforeEffect) await continuityMutationHook.beforeEffect();
@@ -2088,20 +2180,12 @@ export async function postUserMessageAndNora(
             const observedSources = Array.isArray(reply.observedToolSources)
               ? reply.observedToolSources
               : [];
-            const prepareIntent = reply.qualification
-              ? admittedIntentByCapability(reply.qualification, "d7.prepare_cursor_contract")
-              : undefined;
             const production = reply.cursorContractProduction;
-            const parameters = prepareIntent?.parameters;
-            const operation =
-              production?.realizationOperation ??
-              parameters?.realizationOperation ??
-              null;
-            const corrective =
-              operation === "corrective" || semanticWantsCorrectiveDraft(reply.qualification);
+            const operation = production?.realizationOperation ?? null;
+            const corrective = operation === "corrective";
             const continuityUsable = continuity?.status === "authorized";
             const filiated = Boolean(continuityUsable && corrective);
-            const bridge = await bridgeNoraTurnToContractPreparation({
+            pendingContractArgs = {
               pilotId,
               projectId: ctx.project.id,
               preparationId,
@@ -2128,10 +2212,12 @@ export async function postUserMessageAndNora(
                   : structuredInstruction || null,
               acceptanceCriteria: structuredCriteria,
               realizationOperation: filiated ? "corrective" : corrective ? null : operation,
-              contractKey: production?.contractKey ?? parameters?.contractKey ?? null,
+              contractKey: production?.contractKey ?? null,
               originContractId: filiated && continuity ? continuity.contractId : null,
               originAttemptId: filiated && continuity ? continuity.attemptId : null,
               interventionId: filiated && continuity ? continuity.interventionId : null,
+              title: production?.title ?? null,
+              realizationSources: production?.realizationSources ?? null,
               willDo: production?.willDo ?? null,
               willNotDo: production?.willNotDo ?? null,
               expectedResult: production?.expectedResult ?? null,
@@ -2146,39 +2232,28 @@ export async function postUserMessageAndNora(
               stopConditions: production?.stopConditions ?? null,
               reversibilityLimits: production?.reversibilityLimits ?? null,
               applicability: production?.applicability ?? null,
-              contractId: production?.contractId ?? parameters?.contractId ?? null,
+              contractId: production?.contractId ?? null,
               gitNeed: production?.gitNeed ?? null,
               gitEffect: production?.gitEffect ?? null,
               repositoryFullName: production?.repositoryFullName ?? null,
               baseRef: production?.baseRef ?? null,
               workBranch: production?.workBranch ?? null,
-            });
-            preparedContract = bridge.prepared;
-            if (!preparedContract) {
-              try {
-                const { appendActivityEvent } = await import("./activity-projection");
-                await appendActivityEvent({
-                  conversationId: reserved.conversationId,
-                  turnCommandId: reserved.commandId,
-                  ownerPilotId: pilotId,
-                  phase: "nora.contract.prepare",
-                  nature: "OBSERVED",
-                  status: "LIMITED",
-                  summary: "Bridge contrat sans DRAFT — prepared null",
-                  detail: {
-                    blockedReason: bridge.blockedReason,
-                    intentDetected: bridge.intentDetected,
-                    instructionChars: structuredInstruction.length,
-                    criteriaCount: structuredCriteria.length,
-                  },
-                  ownerToken: reserved.ownerToken,
-                });
-              } catch {
-                /* observational */
-              }
-            }
+              canonicalProduction: canonical,
+            };
           }
         } catch (bridgeErr) {
+          if (prepareRequested) {
+            contractPreparation = {
+              recorded: false,
+              contractId: null,
+              version: null,
+              status: null,
+              reason:
+                bridgeErr instanceof Error
+                  ? bridgeErr.message.slice(0, 400)
+                  : "Préparation du contrat interrompue.",
+            };
+          }
           // C18: never swallow silently — DRAFT failure must be observable.
           try {
             const { appendActivityEvent } = await import("./activity-projection");
@@ -2191,6 +2266,7 @@ export async function postUserMessageAndNora(
               status: "FAILED",
               summary: "Échec bridge contrat DRAFT — exception propriétaire",
               detail: {
+                operation: `contract-prepare:${reserved.commandId}`,
                 errorName:
                   bridgeErr instanceof Error ? bridgeErr.name : "unknown",
                 errorMessage:
@@ -2331,7 +2407,58 @@ export async function postUserMessageAndNora(
     commandId: reserved.commandId,
     ownerToken: reserved.ownerToken,
     qualificationJson: JSON.stringify(qualification),
+    canonicalContractOperation:
+      admittedContractProduction && admittedContractFingerprint
+        ? {
+            commandId: reserved.commandId,
+            fingerprint: admittedContractFingerprint,
+            production: admittedContractProduction,
+          }
+        : null,
   });
+  if (stashed.applied && pendingContractArgs && admittedContractFingerprint && ctx.project?.id) {
+    if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
+      try {
+        const { bridgeNoraTurnToContractPreparation } = await import("./nora-contract-bridge");
+        const bridge = await bridgeNoraTurnToContractPreparation({
+          ...(pendingContractArgs as Parameters<typeof bridgeNoraTurnToContractPreparation>[0]),
+          admittedFingerprint: admittedContractFingerprint,
+          turnFence: {
+            commandId: reserved.commandId,
+            ownerToken: reserved.ownerToken,
+            beforeFenceCheck: turnRaceHooks.beforeContractFence,
+          },
+        });
+        preparedContract = bridge.prepared;
+        contractPreparation = {
+          recorded: Boolean(preparedContract?.contractId),
+          contractId: preparedContract?.contractId ?? null,
+          version: preparedContract?.version ?? null,
+          status: preparedContract?.status ?? null,
+          reason: preparedContract
+            ? null
+            : bridge.blockedReason ?? "La préparation n'a pas abouti.",
+        };
+      } catch (bridgeErr) {
+        contractPreparation = {
+          recorded: false,
+          contractId: null,
+          version: null,
+          status: null,
+          reason: bridgeErr instanceof Error ? bridgeErr.message.slice(0, 400) : "Préparation du contrat interrompue.",
+        };
+      }
+    } else {
+      contractPreparation = {
+        recorded: false,
+        contractId: null,
+        version: null,
+        status: null,
+        reason: "Propriété du tour perdue — aucune matérialisation.",
+      };
+    }
+  }
+
   if (!stashed.applied) {
     emitObs({
       event_name: "d3.turn.qualification_stash_failed",
@@ -3661,22 +3788,8 @@ export async function postUserMessageAndNora(
   ) {
     const earlyCanonical = canonicalizeDocumentProposal(qualification.documentProposal);
     if (earlyCanonical.ok) {
-      const earlyExtract = extractContractualDocumentProposal(reply.content);
-      const confront = confrontProposalWithFence(earlyCanonical.proposal, earlyExtract, {
-        sectionScoped: sectionScopedConfront,
-      });
-      // Option B — single canonical authority: documentProposal (C20).
-      // Fence is transport / rehydration only — never a competing write authority.
-      // LEGACY partial fences are historical-compatible reads, not current content authority.
       durableProposal = earlyCanonical.proposal;
       proposalAuthorityConflict = null;
-      if (confront.ok && confront.materialize) {
-        reply = {
-          ...reply,
-          content: `${reply.content.trimEnd()}\n\n${serializeProposalFence(durableProposal)}`,
-        };
-      }
-      // Divergent fence ignored for content; integrity of D4 still uses durableProposal.
     }
   }
   // Semantic qualification visible before extract/D4. Absence of obs must never invent D4.
@@ -3718,7 +3831,7 @@ export async function postUserMessageAndNora(
           commandId: reserved.commandId,
         };
         let createBlocked: string | null = null;
-        let extracted = extractContractualDocumentProposal(reply.content);
+        const extracted = extractContractualDocumentProposal(reply.content);
 
         if (qualification.documentSource?.kind === "PRIOR_ASSISTANT_MESSAGE") {
           const resolved = await resolveAssistantProposal({
@@ -3741,10 +3854,6 @@ export async function postUserMessageAndNora(
                 kind: "ASSISTANT_MESSAGE",
                 assistantMessageId: resolved.assistantMessageId,
               };
-              if (confront.materialize) {
-                reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(exact)}`;
-                extracted = extractContractualDocumentProposal(reply.content);
-              }
             }
           }
         } else if (qualification.documentProposal) {
@@ -3752,15 +3861,9 @@ export async function postUserMessageAndNora(
           if (!canonical.ok) {
             createBlocked = canonical.reason;
           } else {
-            // Canonical CREATE body = documentProposal; fence is transport only.
-            const confront = confrontProposalWithFence(canonical.proposal, extracted);
             exact = canonical.proposal;
             durableProposal = exact;
             proposalAuthorityConflict = null;
-            if (confront.ok && confront.materialize) {
-              reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(exact)}`;
-              extracted = extractContractualDocumentProposal(reply.content);
-            }
           }
         } else if (extracted.ok) {
           const canonical = canonicalizeDocumentProposal({
@@ -4174,7 +4277,7 @@ export async function postUserMessageAndNora(
                 d4Effect: documentSave?.status ?? null,
               });
             } else {
-            let extracted = extractContractualDocumentProposal(reply.content);
+            const extracted = extractContractualDocumentProposal(reply.content);
             let reviseProposalContent: string | null = null;
             let reviseBlocked: string | null = null;
             let reviseSource:
@@ -4205,28 +4308,16 @@ export async function postUserMessageAndNora(
                     kind: "ASSISTANT_MESSAGE",
                     assistantMessageId: resolved.assistantMessageId,
                   };
-                  if (confront.materialize) {
-                    reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(resolved.proposal)}`;
-                    extracted = extractContractualDocumentProposal(reply.content);
-                  }
                 }
               }
             } else if (qualification.documentProposal) {
               const canonical = canonicalizeDocumentProposal(qualification.documentProposal);
               if (!canonical.ok) reviseBlocked = canonical.reason;
               else {
-                const confront = confrontProposalWithFence(canonical.proposal, extracted, {
-                  sectionScoped: sectionScopedConfront,
-                });
                 // Single canonical authority: qualification.documentProposal.
-                // Divergent LEGACY fence must not override the proposal body.
                 reviseProposalContent = canonical.proposal.contentMarkdown;
                 durableProposal = canonical.proposal;
                 proposalAuthorityConflict = null;
-                if (confront.ok && confront.materialize) {
-                  reply.content = `${reply.content.trim()}\n\n${serializeProposalFence(canonical.proposal)}`;
-                  extracted = extractContractualDocumentProposal(reply.content);
-                }
               }
             } else if (extracted.ok) {
               reviseProposalContent = extracted.content;
@@ -4707,12 +4798,11 @@ export async function postUserMessageAndNora(
             }
           : null;
 
-  // Post-effect continuity: facts-first Continue after D4 AVAILABLE (REC-08 + ACCEPT-01).
   let missionProjection: MissionProjection | null = null;
   let continueFailedAfterEffect = false;
+  let restitutionPending = false;
   let assistantBody = reply.content;
   if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
-    assistantBody = stripContractualDocumentFences(assistantBody);
     const reviseRefused = qualification.intents.some(
       (intent) =>
         intent.capabilityId === "d4.revise_document" &&
@@ -4726,62 +4816,6 @@ export async function postUserMessageAndNora(
       status: "NOT_EXECUTED",
       reason: "DOCUMENT_PROPOSAL_INVALID",
     };
-    const notice =
-      "La production documentaire n'a pas été retenue : sa forme n'était pas recevable. Aucun document n'a été créé ou révisé.";
-    if (!assistantBody.includes(notice)) {
-      assistantBody = [assistantBody.trim(), notice].filter((part) => part.length > 0).join("\n\n");
-    }
-  }
-
-  if (
-    !ownershipLostBeforeD4 &&
-    documentEffectForAck?.status === "AVAILABLE" &&
-    documentEffectForAck.documentId &&
-    documentEffectForAck.revisionId
-  ) {
-    const factsBlock = [
-      `D4 ${documentEffectForAck.act}=${documentEffectForAck.status}`,
-      `documentId=${documentEffectForAck.documentId}`,
-      `revisionId=${documentEffectForAck.revisionId}`,
-      documentEffectForAck.revisionNumber != null
-        ? `revisionNumber=${documentEffectForAck.revisionNumber}`
-        : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
-      try {
-        const continued = await cognitiveContinueFromFacts({
-          userText: content,
-          factsBlock,
-          contextSnippets,
-          toolScope: {
-            pilotId,
-            preparationId,
-            operationId: reserved.operationId,
-            projectId: ctx.project?.id,
-          },
-        });
-        if (continued.status === "COMPLETE" && continued.content.trim()) {
-          assistantBody = continued.content;
-        } else {
-          continueFailedAfterEffect = true;
-          assistantBody = composeCanonicalMissionRestitution({
-            documentEffect: documentEffectForAck,
-            restitutionNote:
-              "Continuation cognitive incomplète — faits D4 conservés (RESTITUTION_PENDING).",
-          });
-        }
-      } catch {
-        continueFailedAfterEffect = true;
-        assistantBody = composeCanonicalMissionRestitution({
-          documentEffect: documentEffectForAck,
-          restitutionNote:
-            "Continuation cognitive indisponible — faits D4 conservés (RESTITUTION_PENDING).",
-        });
-      }
-    }
   }
 
   // Publication mission: same-turn D4 CREATE/REVISE OR publish-existing (no D4 AVAILABLE gate).
@@ -5500,42 +5534,9 @@ export async function postUserMessageAndNora(
     };
   }
 
-  // P1: never strip+reinject when concurrent fence was invalid or divergent.
-  if (
-    durableProposal &&
-    !isolatedDocumentRefusal &&
-    !ownershipLostBeforeD4 &&
-    !proposalAuthorityConflict
-  ) {
-    const narrative = stripContractualDocumentFences(assistantBody);
-    const fenced = serializeProposalFence(durableProposal);
-    assistantBody = [narrative.trimEnd(), fenced].filter((s) => s.length > 0).join("\n\n");
-  }
-
-  // E07 — post-effect métier restitution: final assistant text must match Studio outcome.
-  if (
-    !ownershipLostBeforeD4 &&
-    (pilotageEffectRecords.some(
-      (e) => e.attempted || (e.status ?? "").toUpperCase() === "NOT_EXECUTED",
-    ) ||
-      authority?.attempted)
-  ) {
-    assistantBody = composePilotageEffectRestitution({
-      priorContent: assistantBody,
-      effect: primaryPilotageEffect ?? pilotageEffectFromAuthority(authority) ?? null,
-      effects: pilotageEffectRecords.length > 0 ? pilotageEffectRecords : undefined,
-    });
-  }
-  // Option B / E3 D.3 — D4 knowledge outcomes without technical intent ids in primary copy.
-  if (!ownershipLostBeforeD4 && knowledgeEffectRecords.length > 0) {
-    assistantBody = composeKnowledgeEffectRestitution({
-      priorContent: assistantBody,
-      effects: knowledgeEffectRecords,
-    });
-  }
-
   // Operational confirmations stay in the durable activity, not the conversational body.
   // A failed append must not cancel an owner result already confirmed.
+  let activityMissedCount = 0;
   if (!ownershipLostBeforeD4) {
     const facts = [
       ...knowledgeEffectActivityFacts(knowledgeEffectRecords).map((fact) => ({
@@ -5594,42 +5595,134 @@ export async function postUserMessageAndNora(
     } catch {
       missed = facts;
     }
-    if (missed.length > 0) {
-      const note = [
-        "Certaines confirmations opérationnelles n'ont pas pu être inscrites dans l'activité.",
-        ...missed.map((fact) => fact.summary),
-      ].join("\n");
-      assistantBody = assistantBody.trim()
-        ? `${assistantBody.trimEnd()}\n\n${note}`
-        : note;
+    activityMissedCount = missed.length;
+  }
+
+  const factsBlock = ownershipLostBeforeD4
+    ? ""
+    : applicativeFactsForNora({
+        document: documentSave
+          ? {
+              act: documentSave.act ?? documentEffectForAck?.act ?? null,
+              status: documentSave.status,
+              documentId: documentSave.documentId ?? null,
+              revisionId: documentSave.revisionId ?? null,
+              revisionNumber: documentSave.revisionNumber ?? null,
+              reason: documentSave.reason ?? null,
+              idempotentReplay: documentSave.idempotentReplay ?? null,
+            }
+          : documentEffectForAck,
+        pilotage: pilotageEffectRecords,
+        knowledge: knowledgeEffectRecords,
+        publication: publicationEffectView,
+        publicationRecognizedWithoutAttempt:
+          Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+        contract: contractPreparation,
+        activityMissed: activityMissedCount,
+      });
+  if (!ownershipLostBeforeD4 && factsBlock.trim()) {
+    if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
+      try {
+        const workId = cognitiveWorkMeta?.workId ?? null;
+        let carriedResources: {
+          inputTokens: number;
+          outputTokens: number;
+          segmentCalls: number;
+          unknownUnreconciled: boolean;
+          partialUnreconciled: boolean;
+          emissionHolds?: CognitiveResources["emissionHolds"];
+        } | null = null;
+        let carriedOwnerToken: string | null = null;
+        if (workId) {
+          try {
+            const work = await getCognitiveWork({ pilotId, workId });
+            const reconciliation = usageReconciliationFlags(work.resources);
+            carriedOwnerToken = work.ownerToken;
+            carriedResources = {
+              inputTokens: work.resources.inputTokens ?? 0,
+              outputTokens: work.resources.outputTokens ?? 0,
+              segmentCalls: work.resources.segmentCalls ?? 0,
+              unknownUnreconciled: reconciliation.unknownUnreconciled,
+              partialUnreconciled: reconciliation.partialUnreconciled,
+              emissionHolds: work.resources.emissionHolds,
+            };
+          } catch {
+            carriedResources = null;
+          }
+        }
+        if (workId && !carriedResources) {
+          continueFailedAfterEffect = true;
+          restitutionPending = true;
+        } else {
+        const continued = await cognitiveContinueFromFacts({
+          userText: content,
+          factsBlock,
+          contextSnippets,
+          cognitiveWorkId: workId,
+          segmentIndex: carriedResources?.segmentCalls ?? null,
+          workResources: carriedResources,
+          durableEmission:
+            workId && carriedOwnerToken
+              ? { pilotId, workId, ownerToken: carriedOwnerToken }
+              : null,
+          usageIdentity: {
+            ownerPilotId: pilotId,
+            projectId: ctx.project?.id ?? null,
+            preparationId,
+            conversationId: reserved.conversationId,
+            turnId: reserved.commandId,
+          },
+        });
+        const restitutionUsable =
+          continued.status === "COMPLETE" &&
+          continued.content.trim().length > 0 &&
+          continued.qualification.status !== "UNAVAILABLE";
+        if (restitutionUsable) {
+          assistantBody = continued.content.trim();
+        } else {
+          continueFailedAfterEffect = true;
+          restitutionPending = true;
+        }
+        if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
+          const persisted = await markCognitiveUsageReconciliation({
+            pilotId,
+            workId,
+            state: "UNKNOWN",
+          });
+          if (!persisted) {
+            continueFailedAfterEffect = true;
+            restitutionPending = true;
+          }
+        } else if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNRECONCILED")) {
+          const persisted = await markCognitiveUsageReconciliation({
+            pilotId,
+            workId,
+            state: "UNRECONCILED",
+          });
+          if (!persisted) {
+            continueFailedAfterEffect = true;
+            restitutionPending = true;
+          }
+        }
+        }
+      } catch {
+        continueFailedAfterEffect = true;
+        restitutionPending = true;
+      }
+    } else {
+      continueFailedAfterEffect = true;
+      restitutionPending = true;
     }
   }
-
-  // E08 POST-UAT — publication outcome after Studio owners; strip pre-effect hedges.
-  if (!ownershipLostBeforeD4 && publicationEffectView?.attempted) {
-    assistantBody = composePublicationEffectRestitution({
-      priorContent: assistantBody,
-      effect: publicationEffectView,
-    });
-  } else if (!ownershipLostBeforeD4 && missionIntent.wantsPublish) {
-    // Intention recognized, no Studio publication attempt — NOT_ATTEMPTED (never success).
-    assistantBody = composePublicationEffectRestitution({
-      priorContent: assistantBody,
-      effect: {
-        attempted: true,
-        outcome: "NOT_ATTEMPTED",
-        reason:
-          "Intention de publication reconnue — aucun effet Studio n'a été lancé",
-      },
-    });
+  if (
+    continueFailedAfterEffect &&
+    missionProjection &&
+    missionProjection.restitution === "DELIVERED"
+  ) {
+    missionProjection = { ...missionProjection, restitution: "PENDING" };
   }
 
-  const assistantContentForCommit = ownershipLostBeforeD4
-    ? reply.content
-    : appendMissionAck(
-        appendDocumentEffectAck(assistantBody, documentEffectForAck),
-        missionProjection,
-      );
+  const assistantContentForCommit = ownershipLostBeforeD4 ? reply.content : assistantBody;
 
   const confirmedCapitalisations = capitalisation.capitalisations.filter(
     (c) => c.status === "AVAILABLE",
@@ -5685,6 +5778,7 @@ export async function postUserMessageAndNora(
     requestId,
     turnCommandId: reserved.commandId,
     preparedContract,
+    contractPreparation,
     cognitiveWork: cognitiveWorkMeta,
     noraMode: reply.mode,
     status: turnStatus === "COMPLETE" ? reply.status : turnStatus,
@@ -5756,6 +5850,13 @@ export async function postUserMessageAndNora(
       blockingMission?.clientIntentKey ??
       clientPendingHint,
     semanticQualificationStatus: qualification.status,
+    activityNotice:
+      reply.status === "COMPLETE" && assistantContentForCommit.trim()
+        ? null
+        : interruptionActivityNotice(
+            reply.streamingNotes,
+            assistantContentForCommit.trim().length > 0,
+          ),
     preparationProjection: preparationProjectionAck,
     turnProjection: buildTurnProjection({
       messageId: ownershipLostBeforeD4 ? null : assistantId,
@@ -5784,6 +5885,7 @@ export async function postUserMessageAndNora(
       d4CharsReturned: reply.d4CharsReturned,
       documentSave,
       visualComposition: qualification.visualComposition,
+      restitutionPending,
     }),
     realizationSelection: selectionBinding || null,
     mobilizedAttemptIds: mobilizedAttemptIds.length > 0 ? mobilizedAttemptIds : undefined,

@@ -2310,6 +2310,28 @@ function pilotUtteranceForFixtureLookup(userText: string): string {
 
 export function fixtureSemanticQualify(userText: string): NoraTurnQualification {
   assertFixtureLane();
+  const factsMarker = "### Faits applicatifs confirmés";
+  const factsAt = (userText ?? "").indexOf(factsMarker);
+  if (factsAt >= 0) {
+    const factLines = userText
+      .slice(factsAt + factsMarker.length)
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(
+        (line) =>
+          line.length > 0 &&
+          !line.startsWith("Produis ") &&
+          !line.startsWith("N'affirme") &&
+          !line.startsWith("Si des étapes"),
+      );
+    return dialogue(
+      "Restitution des faits applicatifs",
+      ["Nora (fixture FAKE, not LIVE): restitution à partir des faits reçus.", ...factLines].join(
+        "\n",
+      ),
+      ["FACTS_RESTITUTION"],
+    );
+  }
   const text = pilotUtteranceForFixtureLookup(userText);
   if (!text) return unavailableQualification("EMPTY_USER_TEXT");
   const hit = SCENARIO_TABLE.get(text);

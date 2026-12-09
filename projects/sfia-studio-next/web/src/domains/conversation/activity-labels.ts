@@ -375,6 +375,9 @@ function identityKey(ev: ActivityLabelInput & { sequence: number; nature: string
   const kind = kindFromDetail(ev.detail) || ev.phase || "step";
   const ref = (ev.sourceRef || detailString(ev.detail, "ref") || "").trim();
   const operation = detailString(ev.detail, "operation") || "";
+  if (/nora\.contract\.prepare/i.test(ev.phase || "") && operation) {
+    return `${kind}:op:${operation}`;
+  }
   // RB-23 — distinct consultations of the same source stay distinct operations.
   if (
     (ev.nature === "OBSERVED" || ev.nature === "COMPLETED") &&
@@ -829,6 +832,41 @@ export function activityReadStillApplies(input: {
     return false;
   }
   return true;
+}
+
+export type NoraActivityBadge = "En cours" | "Terminé" | "Suspendu" | "Partiel" | "Échec" | "Limite";
+
+/**
+ * Badge of the whole turn. A completed step is not a completed turn.
+ * The durable closure is the nora.objective event written from the turn result.
+ */
+export function projectNoraActivityBadge(input: {
+  active: boolean;
+  events: Array<{ phase?: string | null; nature?: string | null; status?: string | null }>;
+  groups: Array<{ state: string }>;
+}): NoraActivityBadge {
+  const objective = [...input.events].reverse().find((event) => event.phase === "nora.objective");
+  const anyFailed = input.groups.some((group) => group.state === "failed");
+  const anyLimited = input.groups.some((group) => group.state === "limited");
+  const anyCurrent = input.groups.some((group) => group.state === "current" || group.state === "pending");
+  if (input.active) {
+    if (objective?.status === "FAILED" || anyFailed) return "Échec";
+    if (objective?.status === "UNKNOWN") return "Limite";
+    if (objective?.status === "LIMITED" || anyLimited) return "Partiel";
+    return "En cours";
+  }
+  if (objective) {
+    if (objective.status === "FAILED" || anyFailed) return "Échec";
+    if (objective.status === "UNKNOWN") return "Limite";
+    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN" || anyLimited) return "Partiel";
+    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") {
+      return anyLimited ? "Partiel" : "Terminé";
+    }
+  }
+  if (anyFailed) return "Échec";
+  if (anyLimited) return "Partiel";
+  if (anyCurrent) return "Suspendu";
+  return "Terminé";
 }
 
 export type ActivityHistoryRead =

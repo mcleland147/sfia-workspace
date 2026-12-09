@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildActivityGroups,
+  projectNoraActivityBadge,
   buildActivitySteps,
   compactActivitySummary,
   formatSourceActivitySummary,
@@ -363,5 +364,136 @@ describe("activity-labels functional completion", () => {
         turnReceived: "turn_a",
       }),
     ).toBe(false);
+  });
+});
+
+describe("projectNoraActivityBadge", () => {
+  const readDone = {
+    phase: "nora.source.d4",
+    nature: "COMPLETED",
+    status: "COMPLETED",
+  };
+  const announced = {
+    phase: "nora.contract.prepare",
+    nature: "ANNOUNCED",
+    status: "RUNNING",
+  };
+  const objective = (status: string, nature = status === "COMPLETED" ? "COMPLETED" : "UNCERTAIN") => ({
+    phase: "nora.objective",
+    nature,
+    status,
+  });
+
+  it("does not close the turn because the last step is completed", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [announced, readDone],
+        groups: [{ state: "current" }, { state: "done" }],
+      }),
+    ).toBe("Suspendu");
+  });
+
+  it("closes the turn only from the durable objective event", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [announced, readDone, objective("COMPLETED")],
+        groups: [{ state: "current" }, { state: "done" }],
+      }),
+    ).toBe("Terminé");
+  });
+
+  it("keeps an active turn in progress after a completed read", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: true,
+        events: [readDone],
+        groups: [{ state: "done" }],
+      }),
+    ).toBe("En cours");
+  });
+
+  it("shows an interrupted or unknown turn without calling it finished", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [readDone, objective("LIMITED")],
+        groups: [{ state: "done" }],
+      }),
+    ).toBe("Partiel");
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [readDone, objective("UNKNOWN")],
+        groups: [{ state: "done" }],
+      }),
+    ).toBe("Limite");
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [readDone, objective("FAILED")],
+        groups: [{ state: "done" }],
+      }),
+    ).toBe("Échec");
+  });
+
+  it("keeps a limited step visible when the objective itself is complete", () => {
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [objective("COMPLETED")],
+        groups: [{ state: "limited" }],
+      }),
+    ).toBe("Partiel");
+  });
+
+  it("reconciles a contract announcement with its recorded result", () => {
+    const operation = "contract-prepare:tcmd_1";
+    const groups = buildActivityGroups([
+      {
+        sequence: 1,
+        phase: "nora.contract.prepare",
+        nature: "ANNOUNCED",
+        status: "RUNNING",
+        summary: "Nora prépare un contrat technique DRAFT",
+        detail: { operation },
+      },
+      {
+        sequence: 2,
+        phase: "nora.contract.prepare",
+        nature: "COMPLETED",
+        status: "COMPLETED",
+        summary: "Contrat DRAFT préparé",
+        sourceRef: "tctr_1",
+        detail: { operation },
+      },
+    ]);
+    const produce = groups.find((group) => group.key === "produce");
+    expect(produce?.state).toBe("done");
+    expect(produce?.details).toHaveLength(1);
+    expect(produce?.details[0]?.coverage).toBe("DONE");
+  });
+
+  it("does not present an unidentified contract as a completed production", () => {
+    const groups = buildActivityGroups([
+      {
+        sequence: 1,
+        phase: "nora.contract.prepare",
+        nature: "UNCERTAIN",
+        status: "LIMITED",
+        summary: "Contrat non identifié — aucune version écrite",
+        detail: { operation: "contract-prepare:tcmd_2" },
+      },
+    ]);
+    const produce = groups.find((group) => group.key === "produce");
+    expect(produce?.state).toBe("limited");
+    expect(
+      projectNoraActivityBadge({
+        active: false,
+        events: [{ phase: "nora.objective", nature: "COMPLETED", status: "COMPLETED" }],
+        groups,
+      }),
+    ).toBe("Partiel");
   });
 });

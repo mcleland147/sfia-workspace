@@ -1,4 +1,32 @@
+# Note factuelle — 08/12/2026 — une enveloppe pour les deux Runners
+
+Nora et le spécialiste partagent les 300 000 caractères, les 100 lectures Git et les 50 lectures internes. L'enfant n'a pas le web et ne dépense pas la réserve de restitution. Les plafonds ne changent pas.
+
+# Note factuelle — 08/12/2026 — page Git et commit observé
+
+`read_git_file` retourne au plus 64 000 caractères, ou moins si la demande ou le JSON du résultat dépasse le budget. Atteindre la fin d'une page ne veut pas dire que le fichier entier a été lu. La couverture complète vient de l'union des plages sur le même commit. La page suivante relit ce commit, pas la branche si elle a bougé. Un SHA annoncé sans lecture préalable n'est pas une continuation. Le SHA de blob n'est pas un commit. Aucune hausse de budget.
+
+# Note factuelle — 08/12/2026 — lecture Git paginée
+
+`read_git_file` retourne au plus 64 000 caractères de texte, ou moins si la demande ou le budget restant est plus petit. La page indique l'offset suivant. La note suivante corrige la couverture et la continuation : la fin d'une page isolée n'est pas une lecture intégrale, et la suite reste sur le commit déjà observé.
+
+# Note factuelle — 08/12/2026 — admissions simultanées
+
+E1 autorise deux générations cognitives sous les plafonds déjà arbitrés. Aucune hausse de budget. La réserve de restitution reste fermée à une branche enfant. Les états PARTIAL, UNKNOWN et UNRECONCILED ne sont pas effacés par une mesure ultérieure.
+
+# Note factuelle — 08/12/2026 — calibration de consultation
+
+Morris autorise, pour ce candidat DEV, 100 appels Git, 50 lectures internes et 300 000 caractères partagés sur les trois profils opérationnels, et 64 000 caractères par lecture de document interne. Les dispositions antérieures de ce contrat, y compris l'absence de hausse de budget comme objectif d'efficience, restent l'historique. Elles ne sont pas réécrites. Cette note décrit uniquement la capacité livrée.
+
 # SFIA Studio Next — Contrat de transformation : efficience des investigations cognitives
+
+## État courant — 08/12/2026 — consultation et délégation
+
+Acquis à 7d4e83af : 100 appels Git, 50 internes, 300 000 caractères partagés sur chaque profil opérationnel, D4 défaut/max 64 000 caractères avec pagination ; 32 tours SDK, contexte récent 12 000 tokens, seuils 1M/2M/120, réserve 12 000 et TEST_BOUNDARY distinct inchangés. Usage d'un seul côté PARTIAL et incertitude antérieure conservée sur le chemin restitution ; rejeu DUPLICATE testé. Git textuel reste 8 000 caractères sans offset à ce SHA. Morris confirme le 08/12 les trois tests naturels de réception du candidat [7d4e83af](https://github.com/mcleland147/sfia-workspace/commit/7d4e83afb91c42eef13a8162c72d16ac29a07ce1) (investigation Git, documents internes dont une révision longue, Exécuter puis Non). Réception fonctionnelle ciblée avec réserves. [Handoff 92372e8a](https://github.com/mcleland147/sfia-workspace/blob/92372e8aeb906173850fbf1145356de9f97532e8/sfia-review-handoff/latest-chatgpt-review.md), blob 03888ee59fdde6dac0f5a8b8e74b3c7d6253d593, et diff distant vérifiés. Les résultats techniques restent rapportés par Cursor, pas réexécutés par ChatGPT ; aucune preuve de dispatch ni clôture globale N05.
+
+Lecture Git IN C — E2 : défaut et maximum 64 000 caractères par lecture textuelle, demande plus petite respectée, offset/continuation explicites, longueur et couverture exactes, bornage sur volume partagé, SHA commit et blob distincts, continuation sur la même version vérifiée. Vérifier la capacité du service GitHub, préserver permissions et PDF/autres formats. Pas de hausse du budget global ni refonte Git. Tester court, >8k, >64k, dernière page, offset invalide, ref mobile/version, droits et concurrence E3 ; E4 vérifie le parcours réel.
+
+Morris valide la solution C bornée : Nora + un seul spécialiste actif simultanément, missions successives possibles, Runners natifs Agents SDK indépendants dans le même tour, registre volatile, lecture seule et droits existants, consolidation par Nora seule, protection et persistance principale communes. Perte du résultat intermédiaire non consolidé au crash acceptée si acquis durables et consommations certaines/incertaines protégés. Pas de nouvelle DB, worker, orchestration générale, UI, mémoire, refonte D7/FinOps ni reprise autonome enfant. Approche A de confirmation inchangée ; pas de nouveau gate humain. STOP si complexité structurante non couverte. Nora apprécie la suffisance, Studio protège accès, couverture, identité et concurrence. Exigences CT inchangées. [Décision Morris](../../governance/decisions/2026-12-08-delegation-cognitive-parallele.md) · [Dossier architecture](../../construction/chantiers-actifs/delegation-cognitive-parallele/dossier-architecture.md) · [Suivi macro-lot](../../construction/chantiers-actifs/delegation-cognitive-parallele/suivi-macro-lot.md). C non implémentée ; preuve d'efficience à produire.
 
 ## État de preuve CT-05 à CT-09 — réception et nouvelle campagne (05/12/2026)
 

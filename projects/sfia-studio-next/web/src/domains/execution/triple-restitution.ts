@@ -285,8 +285,7 @@ export async function collectTripleRestitution(input: {
     const { realQualificationAllows } = await import("./cursor-attempt-service");
     const githubMode = resolveConfiguredEffectProviderMode();
     const allowed = await realQualificationAllows(plan, input.projectId, false, row.id);
-    const repository = plan.gitScope?.repositoryFullName ?? null;
-    if (!allowed || (githubMode === "REAL" && repository !== "mcleland147/chantiers360") || (githubMode !== "SCRIPTED" && githubMode !== "REAL")) {
+    if (!allowed || (githubMode !== "SCRIPTED" && githubMode !== "REAL")) {
       return { ...refused, reason: "CURSOR_OR_GITHUB_REAL_FORBIDDEN" };
     }
   } else if (plan.effectProviderMode !== "SCRIPTED" || resolveConfiguredEffectProviderMode() !== "SCRIPTED") {

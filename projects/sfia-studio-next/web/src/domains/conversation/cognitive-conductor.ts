@@ -11,6 +11,7 @@ import {
 import {
   accumulateResources,
   checkpointCognitiveWork,
+  durableUnsettledTokens,
   evaluateGlobalResourceEnvelope,
   getCognitiveWork,
   heartbeatCognitiveWork,
@@ -20,11 +21,6 @@ import {
   type CognitiveResources,
   type CognitiveWorkRow,
 } from "./cognitive-work";
-import {
-  composeInvestigationPartialRestitution,
-  isTechnicalBoundaryNotice,
-  restitutionAfterEmptyInterrupt,
-} from "./investigation-continuation";
 import {
   evaluateContractReadiness,
   isSyntheticTechnicalQuestion,
@@ -203,6 +199,7 @@ export async function runCognitiveConductor(
   let qualificationSourceRevision: number | null = null;
   let revision = work.revision;
   let resources: CognitiveResources = { ...work.resources };
+  let uncheckpointedRemainder = { inputTokens: 0, outputTokens: 0 };
   let production: CognitiveProductionState = { ...work.production };
   let investigation = evaluateContractReadiness(
     neutralizeSyntheticTechnicalQuestions(work.state),
@@ -377,10 +374,6 @@ export async function runCognitiveConductor(
       };
     }
     if (Number.isFinite(httpSlots) && httpSlots === 0 && hasReadings) {
-      replyText = composeInvestigationPartialRestitution({
-        state: investigation,
-        suspendReason: "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED",
-      });
       suspended = true;
       suspendReason = "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED";
       break;
@@ -390,7 +383,12 @@ export async function runCognitiveConductor(
       input.resolvePolicy?.(work, i) ??
       buildCognitivePolicy(work.objective || input.objective);
 
-    await heartbeatCognitiveWork({ workId: work.id, ownerToken });
+    const leaseHeld = await heartbeatCognitiveWork({ workId: work.id, ownerToken });
+    if (!leaseHeld) {
+      suspended = true;
+      suspendReason = "COGNITIVE_LEASE_LOST";
+      break;
+    }
 
     const started = Date.now();
     const intentForThis = segmentIntent;
@@ -409,12 +407,33 @@ export async function runCognitiveConductor(
     });
     segmentsRun += 1;
 
-    resources = accumulateResources(resources, {
-      ...segment.resourcesDelta,
+    const tokenRemainder = {
+      inputTokens: Math.max(0, segment.resourcesDelta?.inputTokens ?? 0),
+      outputTokens: Math.max(0, segment.resourcesDelta?.outputTokens ?? 0),
+    };
+    uncheckpointedRemainder = tokenRemainder;
+    const persistedNow = await getCognitiveWork({
+      pilotId: input.pilotId,
+      workId: work.id,
+    });
+    const { inputTokens: remainderInput, outputTokens: remainderOutput, ...metadataDelta } =
+      segment.resourcesDelta ?? {};
+    void remainderInput;
+    void remainderOutput;
+    resources = accumulateResources(persistedNow.resources, {
+      ...metadataDelta,
       segmentCalls: 1,
       durationMs: Date.now() - started,
     });
-    const afterSegment = evaluateGlobalResourceEnvelope(resources, process.env, {
+    const envelopeView = {
+      ...resources,
+      inputTokens:
+        (persistedNow.resources.inputTokens ?? 0) +
+        tokenRemainder.inputTokens +
+        durableUnsettledTokens(persistedNow.resources),
+      outputTokens: (persistedNow.resources.outputTokens ?? 0) + tokenRemainder.outputTokens,
+    };
+    const afterSegment = evaluateGlobalResourceEnvelope(envelopeView, process.env, {
       reserveForRestitution: 12_000,
       projectedNextSegmentTokens: 0,
     });
@@ -431,21 +450,12 @@ export async function runCognitiveConductor(
     if (segment.technicalFailure) {
       technicalFailure = true;
       failedGenerationId = segment.generationId ?? null;
-      const preserved = restitutionAfterEmptyInterrupt({
-        incoming: segment.replyText || "",
-        prior: investigation,
-        suspendReason: "RESTITUTION_AFTER_INTERRUPT",
-      });
-      replyText = preserved || segment.replyText || replyText;
+      replyText = segment.replyText || replyText;
       qualification = segment.qualification ?? qualification;
       break;
     }
     investigation = evaluateContractReadiness(segment.investigation);
-    const boundaryNotice =
-      segment.technicalBoundary === true && isTechnicalBoundaryNotice(segment.replyText);
-    if (!(boundaryNotice && replyText.trim() && !isTechnicalBoundaryNotice(replyText))) {
-      replyText = segment.replyText || replyText;
-    }
+    replyText = segment.replyText || replyText;
     if (segment.qualification) qualificationSourceRevision = revision;
     qualification = segment.qualification ?? qualification;
     let continueThis = segment.continueWork;
@@ -486,6 +496,7 @@ export async function runCognitiveConductor(
           : "SEGMENT_COMPLETE",
       state: investigation,
       resources,
+      tokenRemainder,
       production,
       status: resourceSuspend ? "SUSPENDED" : "RUNNING",
       interruptCause: resourceSuspend ? suspendReason : null,
@@ -495,6 +506,8 @@ export async function runCognitiveConductor(
       expectedOutcome: investigation.desiredOutcome || work.expectedOutcome,
     });
     revision = work.revision;
+    resources = work.resources;
+    uncheckpointedRemainder = { inputTokens: 0, outputTokens: 0 };
 
     // RB-15/22 — segment progress as métier activity (not raw SDK dump).
     if (input.conversationId && input.turnCommandId) {
@@ -653,20 +666,6 @@ export async function runCognitiveConductor(
     });
   }
 
-  if (
-    isTechnicalBoundaryNotice(replyText) &&
-    (investigation.sufficiency === "SUFFICIENT" ||
-      (investigation.conclusions ?? []).some((item) => item.trim().length > 0) ||
-      investigation.sources.some(
-        (source) => source.coverage === "CONSULTED" || source.coverage === "VERIFIED",
-      ))
-  ) {
-    replyText = composeInvestigationPartialRestitution({
-      state: investigation,
-      production,
-      suspendReason: suspendReason ?? "TECHNICAL_SEGMENT_BOUNDARY",
-    });
-  }
 
   if (technicalFailure) {
     const restored = restoreWorkAfterTechnicalFailure({
@@ -684,6 +683,7 @@ export async function runCognitiveConductor(
       cause: "TECHNICAL_FAILURE_RESOURCES",
       state: work.state,
       resources,
+      tokenRemainder: uncheckpointedRemainder,
       production: work.production,
       status: "RUNNING",
       interruptCause: restored.interruptCause,
@@ -691,6 +691,7 @@ export async function runCognitiveConductor(
       generationId: failedGenerationId,
     });
     revision = work.revision;
+    resources = work.resources;
     await releaseCognitiveWorkLease({
       workId: work.id,
       ownerToken,
@@ -732,6 +733,21 @@ export async function runCognitiveConductor(
   });
   const terminalInterrupt = suspendReason ?? pilotInterrupt;
 
+  if (suspendReason === "COGNITIVE_LEASE_LOST") {
+    return {
+      work: { ...work, status: "SUSPENDED", resources, production, state: investigation },
+      ownerToken,
+      resumed: opened.resumed,
+      segmentsRun,
+      replyText,
+      qualification,
+      investigation,
+      suspended: true,
+      suspendReason,
+      production,
+    };
+  }
+
   // Persist terminal investigation while ownership still holds (READY reads this state).
   work = await checkpointCognitiveWork({
     pilotId: input.pilotId,
@@ -742,7 +758,9 @@ export async function runCognitiveConductor(
     cause: suspended
       ? suspendReason === "TECHNICAL_SEGMENT_BOUNDARY"
         ? "TECHNICAL_SEGMENT_BOUNDARY"
-        : "BUDGET"
+        : suspendReason === "COGNITIVE_LEASE_LOST"
+          ? "COGNITIVE_LEASE_LOST"
+          : "BUDGET"
       : pilotInterrupt === "CONTINUE"
         ? "CONTINUE"
         : awaitPilot
@@ -756,6 +774,7 @@ export async function runCognitiveConductor(
     turnCommandId: input.turnCommandId,
   });
   revision = work.revision;
+  resources = work.resources;
 
   await releaseCognitiveWorkLease({
     workId: work.id,

@@ -5,9 +5,7 @@ import {
   assertPublicHttpsUrl,
 } from "@/domains/conversation/public-web-search-frontier";
 import {
-  composeInvestigationPartialRestitution,
   formatInvestigationContinuationContext,
-  restitutionAfterEmptyInterrupt,
   scaleSegmentCharBudget,
 } from "@/domains/conversation/investigation-continuation";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
@@ -48,63 +46,6 @@ describe("A — investigation continuation / restitution", () => {
     expect(block).toMatch(/Cadrage Pilotage 360/);
     expect(block).toMatch(/Trois écarts/);
     expect(block).toMatch(/DISCOVERED/);
-  });
-
-  it("honest partial distinguishes no conclusions vs acquis", () => {
-    const empty = createEmptyInvestigation("x");
-    const t1 = composeInvestigationPartialRestitution({
-      state: empty,
-      suspendReason: "GLOBAL_TOKEN_BUDGET_EXHAUSTED",
-    });
-    // Product copy (as-built): honest empty acquis — no invented conclusions.
-    expect(t1).toMatch(/Aucun acquis métier consolidé/);
-    // Suspend reason may be humanized; raw code or "limite de ressources".
-    expect(t1).toMatch(/GLOBAL_TOKEN_BUDGET_EXHAUSTED|limite de ressources/i);
-
-    const rich = createEmptyInvestigation("y");
-    rich.questions = [
-      {
-        id: "q1",
-        text: "Objectif ?",
-        status: "ANSWERED",
-        importance: "DETERMINANT",
-        answerSummary: "Comparer cadrage et conception",
-      },
-    ];
-    const t2 = composeInvestigationPartialRestitution({ state: rich });
-    expect(t2).toMatch(/Comparer cadrage/);
-
-    const interrupted = createEmptyInvestigation("web");
-    interrupted.sources = [
-      {
-        kind: "WEB",
-        ref: "https://nodejs.org/en/download/current/",
-        title: "https://nodejs.org/en/download/current/",
-        coverage: "PARTIAL",
-        notes: "public_web_open_page excerpt:Node.js 24 is the current LTS",
-      },
-    ];
-    const kept = restitutionAfterEmptyInterrupt({
-      incoming:
-        "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
-      prior: interrupted,
-    });
-    const interruptedText = composeInvestigationPartialRestitution({
-      state: interrupted,
-      suspendReason: "TECHNICAL_SEGMENT_BOUNDARY",
-    });
-    expect(interruptedText).toMatch(/sans avoir encore consolidé/);
-    expect(interruptedText).toMatch(/limite technique de génération/);
-    expect(interruptedText).not.toMatch(/Aucun acquis métier consolidé/);
-    expect(kept).toMatch(/nodejs.org\/en\/download\/current/);
-    expect(kept).toMatch(/current LTS/);
-    expect(
-      restitutionAfterEmptyInterrupt({
-        incoming:
-          "Je n’ai pas pu terminer cette réponse et aucun acquis de lecture n’a été consolidé.",
-        prior: createEmptyInvestigation("empty"),
-      }),
-    ).toBeNull();
   });
 
   it("scales segment char budget without raising global ceilings", () => {

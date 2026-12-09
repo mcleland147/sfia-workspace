@@ -1,3 +1,28 @@
+## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
+
+RECETTE : candidat `d73083369d622f2b01e1cd879d8fe8a784e7c33f`, build `9wEaE4oJwCrvn1ofMhYSS`, port 3200, PID 49313, schéma 032, Nora LIVE/Git REAL/Cursor LIVE selon le [handoff final](https://github.com/mcleland147/sfia-workspace/blob/12f60dfecd524195a1c3fdb95e4a897d44d9f0ea/sfia-review-handoff/latest-chatgpt-review.md). DEV : `f1bdbc68`, build `GjCl8X5La9zB_2Rgl2eFk`, port 3100, PID 18472, préservé selon Cursor. Arbres web `286e736147b037dec1036fac0aebd356e625e488` et web/src `cbcf286a0ecf5c80526efc307adc7d47f0a9c5b6`. Main `48314eb3f66ce4df7d1b7736196da12d78991cce`. Les constats runtime/DB sont rapportés, pas directement observés par ChatGPT ; les SHA, parent, diff et handoff ont été vérifiés sur Git. La consolidation ne change aucun runtime.
+
+D7 natif : Nora choisit et produit le contenu via l'opération typée `submit_cursor_contract_production`, sans seconde intention globale ni investigation obligatoire. Studio admet durablement l'opération avant écriture, vérifie la propriété du tour et le fencing transactionnel, matérialise et versionne. V1 et V2 EquipLoans observées en DEV. READY et reprise d'attente sortent du parcours nominal ; Exécuter ouvre une confirmation Oui/Non. C5 et l'armement SDK de campagne retirés du chemin nominal ; préflight MCP bloquant retiré. Autorité du Pilote sur la version exacte, mandat, droits, restrictions opposables, STOP, idempotence et restitution restent. Aucun retour à une qualification cognitive obligatoire. Procura V1 : ouverture de la confirmation, refus tracé et nouvelle proposition après refus observés en RECETTE. Aucun dispatch réel prouvé ou demandé. Les états historiques READY/C5 et les rapports restent lisibles à leur SHA ; ne pas en faire des règles actuelles.
+
+La dernière revue confirme retrait du gate C5 et armement SDK, pas de nouveau moteur ; la préparation et la confirmation en RECETTE sont observées. Refus tracé, nouveau Oui/Non possible ; divergence du suivi « Tentative préparée ». Aucun effet REAL prouvé. Les limites de tests, provisioning et fallback, delta concurrence/masquage et D4 sont consignés dans le rapport. **N05 ACCEPTED BY MORRIS WITH RESERVES — périmètre fonctionnel exercé ; traitement des réserves OPEN avant N06.** Morris confirme le passage de N05 et demande de consolider les travaux sur Git, puis de traiter les anomalies/réserves dans un nouveau chat avant de commencer N06. Ce n'est ni une clôture sans réserve, ni un GO technique de correction, ni un GO N06. N06–N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+[Rapport N05 — consolidation et registre de réserves](../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md). Les sections et checkpoints antérieurs ci-dessous sont historiques à leurs refs ; en cas de divergence d'état, ce checkpoint prime. Aucun nouveau choix de conception ou de réalisation implicite.
+
+
+
+> **As-built — 07/12/2026, ressources de restitution.** `cognitiveContinueFromFacts` transmet les compteurs déjà persistés du travail cognitif au garde d'émission existant. Aucune nouvelle enveloppe, aucun nouveau registre. La réserve de 12 000 tokens et les plafonds 1M / 2M / 120 segments restent ceux du code.
+
+> **As-built — 07/12/2026, exclusivité de Nora.** Le corps conversationnel persisté est le texte produit par Nora, ou celui de la poursuite unique qui reçoit les faits du tour. Les anciens composeurs d'annexe ne rédigent plus cette bulle. L'activité, la carte de contrat et le document restent hors du corps. Les décisions normatives du 04/12 et du 05/12 ne sont pas réécrites.
+
+> **As-built — 07/12/2026, voix Nora.** Les replis « J'ai avancé », « Je n'ai pas pu terminer » et « Réponse structurée indisponible » ne sont plus des bulles Nora. Le contenu conversationnel vide n'affiche pas de bulle. Le bandeau dit que la réponse a été interrompue. `cognitiveContinueFromFacts` reste le retour des faits confirmés vers Nora. Les décisions normatives du 04/12 et du 05/12 ne sont pas réécrites.
+
+> **As-built — 07/12/2026, confirmation.** Un échec de préparation n'est plus silencieux : la phrase est affichée à côté d'Exécuter, dans la conversation et dans Exécution. L'absence du répertoire configuré `SFIA_CURSOR_WORKSPACE_ROOT` empêche la confirmation et n'est pas un refus de périmètre. Le contrat historique n'est pas réécrit.
+
+> **As-built — 07/12/2026.** Arbitrage Morris : le contrat inspecté est la référence unique de la réalisation déléguée. Studio ne requalifie plus son périmètre Git ou local, n'exige plus une application GitHub ni un rattachement pour Cursor, et n'ajoute plus d'opérations de publication. La décision humaine, l'empreinte, le STOP et l'envoi exact restent. Les lectures Git natives restent sous l'autorité D9. Les lignes historiques ci-dessous qui décrivent un préflight ou un mandat Git de Cursor sont datées.
+
+> **As-built — 06/12/2026.** Le parcours nominal ne consulte plus `evaluateRealQualificationGate` ni `SFIA_C5_QUALIFICATION_SDK`. Une préparation LIVE n'exige ni lane DEV, ni dépôt imposé, ni identité de campagne. Le préflight MCP ne bloque plus l'envoi. `assertCurrentCursorAuthority`, la version, l'empreinte, le STOP et le mode effectif restent. Les paragraphes historiques ci-dessous décrivent le gate retiré. Une absence réelle de clé SDK reste `CURSOR_SDK_UNAVAILABLE`.
+
+> **Écart historique — 06/12/2026, SHA f1bdbc68.** [Décision Morris du 06/12/2026 — usage réel RECETTE](../../governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md). Le gate C5 bloquait alors N05. Ce constat reste daté.
 
 ## Consultation et registre — correction C4, 2 décembre 2026
 

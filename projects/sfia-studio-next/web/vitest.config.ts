@@ -22,6 +22,7 @@ export default defineConfig({
       STUDIO_ALLOW_SCRIPTED_GITHUB: process.env.STUDIO_ALLOW_SCRIPTED_GITHUB ?? "1",
       // Neutralize operator REAL flags from .env.local during DET suites.
       STUDIO_GITHUB_PROVIDER: "scripted",
+      SFIA_CURSOR_EFFECT_MODE: "SCRIPTED",
       STUDIO_GITHUB_USER_OAUTH: "",
       STUDIO_GITHUB_ALLOW_MUTATIONS: "",
     },

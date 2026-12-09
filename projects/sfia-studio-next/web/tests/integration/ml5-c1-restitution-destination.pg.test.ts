@@ -9,12 +9,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
+import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
 import {
   authorizeCursorExecution,
   dispatchCursorExecution,
   prepareCursorExecution,
+  refuseCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
 import { readScriptedTransmission } from "@/domains/execution/cursor-sdk-adapter";
 import { continuityTestHooks } from "@/domains/execution/realization-continuity";
@@ -109,6 +111,19 @@ async function produce(
     gitNeed: git.gitNeed,
     gitEffect: git.gitEffect,
     repositoryFullName: repo.fullName,
+    canonicalProduction: canonicalContractProduction({
+      productionInstruction: `${git.mission}. Instruction technique assez longue pour le contrat.`,
+      acceptanceCriteria: ["le critère Nora reste présent"],
+      desiredOutcome: "Un résultat vérifiable",
+      realizationOperation: "first",
+      mission: git.mission,
+      willDo: git.mission,
+      expectedResult: "Un résultat vérifiable",
+      expectedProofs: [git.proof],
+      gitNeed: git.gitNeed,
+      gitEffect: git.gitEffect,
+      repositoryFullName: repo.fullName,
+    }),
   });
   expect(produced.prepared?.contractId).toBeTruthy();
   const contract = await getTechnicalContract({
@@ -141,10 +156,10 @@ describe("C1 nominal restitution destination", () => {
       expect(contract.body.acceptance.commonObligations?.reviewHandoff).toMatch(/Review Handoff/);
       expect(contract.body.acceptance.commonObligations?.gitProductions).toMatch(/Productions Git/);
       expect(contract.body.gitScope?.repositoryFullName).toBe(attached.repo.fullName);
-      expect(contract.body.gitScope?.workBranch).toBeNull();
-      expect(contract.body.gitScope?.baseSha).toBeNull();
-      expect(contract.body.gitScope?.restitutionFolderRule).toBeNull();
-      expect(contract.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
+      expect(contract.body.gitScope?.workBranch).toBeUndefined();
+      expect(contract.body.gitScope?.baseSha).toBeUndefined();
+      expect(contract.body.gitScope?.restitutionFolderRule).toBeUndefined();
+      expect(contract.body.gitScope?.publicationOps).toBeUndefined();
       expect(contract.body.gitScope?.businessMutation).toBe(git.gitEffect === "mutate");
       expect(contract.body.acceptance.commonObligations?.formatVersion).toBe("v1");
       const ready = await qualifyTechnicalContractReadyServerSide({
@@ -157,7 +172,7 @@ describe("C1 nominal restitution destination", () => {
     }
   });
 
-  it("stays DRAFT without an attached repository and refuses a detached one", async () => {
+  it("reaches READY without an attached repository and still prepares after detach", async () => {
     const seeded = await seedPilotProjectWithCognitiveFiliation("c1-absent");
     const missing = await bridgeNoraTurnToContractPreparation({
       pilotId: seeded.pilotId,
@@ -195,6 +210,17 @@ describe("C1 nominal restitution destination", () => {
       realizationOperation: "first",
       gitNeed: "not_required",
       gitEffect: "none",
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Préparer sans dépôt. Instruction technique assez longue pour le contrat.",
+        acceptanceCriteria: ["le critère Nora reste présent"],
+        desiredOutcome: "Un constat",
+        realizationOperation: "first",
+        mission: "Préparer sans dépôt",
+        willDo: "Préparer sans dépôt",
+        expectedResult: "Un constat",
+        gitNeed: "not_required",
+        gitEffect: "none",
+      }),
     });
     const draft = await getTechnicalContract({
       pilotId: seeded.pilotId,
@@ -202,15 +228,15 @@ describe("C1 nominal restitution destination", () => {
       contractId: missing.prepared!.contractId,
     });
     expect(draft.status).toBe("DRAFT");
-    expect(draft.body.gitScope?.baseSha).toBeNull();
-    await expect(
-      qualifyTechnicalContractReadyServerSide({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        contractId: draft.id,
-        preparationId: seeded.preparationId,
-      }),
-    ).rejects.toThrow(/GIT_DESTINATION_ABSENT/);
+    expect(draft.body.gitScope?.repositoryFullName).toBeUndefined();
+    expect(draft.body.gitScope?.publicationOps).toBeUndefined();
+    const ready = await qualifyTechnicalContractReadyServerSide({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: draft.id,
+      preparationId: seeded.preparationId,
+    });
+    expect(ready.status).toBe("READY");
 
     const attached = await attachedProject();
     const { seeded: readySeed, contract } = await produce(attached, {
@@ -227,18 +253,19 @@ describe("C1 nominal restitution destination", () => {
     });
     const sources = await listProjectGitSources(readySeed.pilotId, readySeed.projectId);
     await detachProjectLink(readySeed.pilotId, readySeed.projectId, sources[0]!.linkId);
-    await expect(
-      prepareCursorExecution({
-        pilotId: readySeed.pilotId,
-        projectId: readySeed.projectId,
-        contractId: contract.id,
-        correlationKey: newId("corr"),
-        workspaceKey: "default",
-      }),
-    ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
+    const prepared = await prepareCursorExecution({
+      pilotId: readySeed.pilotId,
+      projectId: readySeed.projectId,
+      contractId: contract.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    expect(prepared.attemptId).toBeTruthy();
+    expect(prepared.plan.workspaceCwd).toBeTruthy();
+    expect(prepared.plan.gitScope?.repositoryFullName).toBe(attached.repo.fullName);
   });
 
-  it("refuses a protected branch, a revoked integration, and a new effect after authorization", async () => {
+  it("keeps a stated branch and still transmits after GitHub disconnect", async () => {
     const attached = await attachedProject();
     const blocked = await bridgeNoraTurnToContractPreparation({
       pilotId: attached.seeded.pilotId,
@@ -278,20 +305,56 @@ describe("C1 nominal restitution destination", () => {
       gitEffect: "mutate",
       workBranch: "main",
       repositoryFullName: attached.repo.fullName,
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Modifier sur main. Instruction technique assez longue pour le contrat.",
+        acceptanceCriteria: ["le critère Nora reste présent"],
+        desiredOutcome: "Un résultat vérifiable",
+        realizationOperation: "first",
+        mission: "Modifier sur main",
+        willDo: "Modifier sur main",
+        expectedResult: "Un résultat vérifiable",
+        gitNeed: "required",
+        gitEffect: "mutate",
+        workBranch: "main",
+        repositoryFullName: attached.repo.fullName,
+      }),
     });
     const protectedContract = await getTechnicalContract({
       pilotId: attached.seeded.pilotId,
       projectId: attached.seeded.projectId,
       contractId: blocked.prepared!.contractId,
     });
-    await expect(
-      qualifyTechnicalContractReadyServerSide({
-        pilotId: attached.seeded.pilotId,
-        projectId: attached.seeded.projectId,
-        contractId: protectedContract.id,
-        preparationId: attached.seeded.preparationId,
-      }),
-    ).rejects.toThrow(/GIT_DESTINATION_CONTRADICTORY/);
+    const qualified = await qualifyTechnicalContractReadyServerSide({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      contractId: protectedContract.id,
+      preparationId: attached.seeded.preparationId,
+    });
+    expect(qualified.status).toBe("READY");
+    expect(protectedContract.body.gitScope?.workBranch).toBe("main");
+    const mainPrepared = await prepareCursorExecution({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      contractId: protectedContract.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId: mainPrepared.attemptId,
+      statement: "Oui, cette version",
+      inspectedFingerprint: protectedContract.fingerprint,
+      confirmed: true,
+      inspectedQualificationRef: mainPrepared.plan.qualificationRef ?? null,
+    });
+    const mainDispatched = await dispatchCursorExecution({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId: mainPrepared.attemptId,
+    });
+    expect(mainDispatched.live.transmissionText).toContain("Branche indiquée : main");
+    expect(mainDispatched.live.transmissionText).toContain("Opérations indiquées : aucune");
 
     const revokedAttachment = await attachedProject();
     const { seeded, contract } = await produce(revokedAttachment, {
@@ -328,13 +391,15 @@ describe("C1 nominal restitution destination", () => {
       inspectedQualificationRef: prepared.plan.qualificationRef ?? null,
     });
     await disconnectIntegration(seeded.pilotId);
-    await expect(
-      dispatchCursorExecution({
-        pilotId: seeded.pilotId,
-        projectId: seeded.projectId,
-        attemptId: prepared.attemptId,
-      }),
-    ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
+    const dispatched = await dispatchCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(readScriptedTransmission(prepared.attemptId)).toContain(contract.body.instructionText);
+    expect(dispatched.live.transmissionText).toContain(revokedAttachment.repo.fullName);
+    expect(dispatched.live.transmissionText).toContain("Opérations indiquées : aucune");
+    expect(dispatched.idempotent).toBe(false);
   });
 
   it("hands the integral contract to the scripted adapter for a mutation and an audit", async () => {
@@ -397,7 +462,7 @@ describe("C1 nominal restitution destination", () => {
     }
   });
 
-  it("does not call the adapter when the repository is revoked after the claim", async () => {
+  it("still transmits when the GitHub integration is disconnected after the claim", async () => {
     const attached = await attachedProject();
     const { seeded, contract } = await produce(attached, {
       gitNeed: "required",
@@ -436,16 +501,101 @@ describe("C1 nominal restitution destination", () => {
       await disconnectIntegration(seeded.pilotId);
     };
     try {
-      await expect(
-        dispatchCursorExecution({
-          pilotId: seeded.pilotId,
-          projectId: seeded.projectId,
-          attemptId: prepared.attemptId,
-        }),
-      ).rejects.toThrow(/GIT_NOT_AUTHORIZED/);
-      expect(readScriptedTransmission(prepared.attemptId)).toBeNull();
+      const dispatched = await dispatchCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+      });
+      expect(readScriptedTransmission(prepared.attemptId)).toContain(ready.fingerprint);
+      expect(dispatched.live.transmissionText).toBe(readScriptedTransmission(prepared.attemptId));
     } finally {
       continuityTestHooks.afterClaimBeforeRecheck = null;
     }
+  });
+
+  it("does not transmit when the Pilot refuses", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c1-refuse");
+    const missing = await bridgeNoraTurnToContractPreparation({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: "Produire un corpus local",
+      workId: seeded.cognitiveWorkId,
+      workRevision: seeded.cognitiveRevision,
+      qualification: {
+        status: "READY",
+        intents: [
+          {
+            id: "d7-prepare",
+            capabilityId: "d7.prepare_cursor_contract",
+            mode: "PREPARE",
+            parameters: {},
+            constraints: [],
+            dependsOn: [],
+            sourceEvidence: [],
+          },
+        ],
+        goal: "Produire un corpus local",
+        desiredOutcome: "Un dossier markdown",
+        replyDraft: "",
+      } as never,
+      observedSources: [],
+      productionInstruction: "Produire un corpus local. Instruction technique assez longue pour le contrat.",
+      acceptanceCriteria: ["le critère Nora reste présent"],
+      mission: "Produire un corpus local",
+      willDo: "Produire un corpus local",
+      expectedResult: "Un dossier markdown",
+      attemptPrepare: true,
+      realizationOperation: "first",
+      gitNeed: "not_required",
+      gitEffect: "none",
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Produire un corpus local. Instruction technique assez longue pour le contrat.",
+        acceptanceCriteria: ["le critère Nora reste présent"],
+        desiredOutcome: "Un dossier markdown",
+        realizationOperation: "first",
+        mission: "Produire un corpus local",
+        willDo: "Produire un corpus local",
+        expectedResult: "Un dossier markdown",
+        gitNeed: "not_required",
+        gitEffect: "none",
+      }),
+    });
+    await qualifyTechnicalContractReadyServerSide({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: missing.prepared!.contractId,
+      preparationId: seeded.preparationId,
+    });
+    const ready = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: missing.prepared!.contractId,
+    });
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: ready.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    const refused = await refuseCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Non",
+      inspectedFingerprint: ready.fingerprint,
+    });
+    expect(refused.status).toBe("CANCELLED");
+    expect(readScriptedTransmission(prepared.attemptId)).toBeNull();
+    await expect(
+      dispatchCursorExecution({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        attemptId: prepared.attemptId,
+      }),
+    ).rejects.toThrow(/AUTHORIZED|statut|Décision|refus/i);
   });
 });
