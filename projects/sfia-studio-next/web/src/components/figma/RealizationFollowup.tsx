@@ -259,7 +259,7 @@ export function RealizationFollowup(props: Props) {
             <h4>Périmètre Git</h4>
             {gitGroups(gitReading.rows).map((group, index, groups) => (
               <div key={group.key}>
-                {index > 0 ? <hr className="fig-followup-git-rule" /> : null}
+                {index > 0 ? <div className="fig-followup-rule fig-followup-git-rule" role="separator" /> : null}
                 {group.rows.map((row) => {
                   const glyph = row.icon === "repository" ? "github" : row.icon === "branch" ? "git-branch" : row.icon === "base" ? "git-fork" : "git-commit";
                   const size = row.icon === "repository" ? 20 : 18;
@@ -275,15 +275,17 @@ export function RealizationFollowup(props: Props) {
                     </p>
                   );
                 })}
-                {index === groups.length - 1 ? <hr className="fig-followup-git-rule" /> : null}
+                {index === groups.length - 1 ? <div className="fig-followup-rule fig-followup-git-rule" role="separator" /> : null}
               </div>
             ))}
             {repositoryLine !== props.repository ? <p className="fig-followup-meta">{repositoryLine}</p> : null}
             {gitReading.alert ? <p className="fig-followup-alert" data-testid="followup-git-alert">{gitReading.alert}</p> : null}
             <details className="fig-followup-limits" data-testid="followup-limits">
               <summary>
-                <span className="fig-followup-limit-chevron" aria-hidden="true"><ActivityGlyph name="chevron" /></span>
-                Consulter les limites
+                <span className="fig-followup-limit-line">
+                  <span className="fig-followup-limit-chevron" aria-hidden="true"><ActivityGlyph name="chevron" /></span>
+                  Consulter les limites
+                </span>
               </summary>
               <p>{limitLine}</p>
             </details>

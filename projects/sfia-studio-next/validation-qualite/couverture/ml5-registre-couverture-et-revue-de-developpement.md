@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — correction CSS du cockpit avant livraison RECETTE
+
+Les définitions CA01–CA12 du §8 ne changent pas. La correction est visuelle. Les critères LIVE restent ouverts et ne bloquent pas la mise à disposition destinée à les qualifier. L'écart C4 reste réservé à N07.
+
 ## Checkpoint — 11/12/2026 — finition graphique et matrice CA01–CA12 réalignée
 
 Les définitions du §8 de `suivi-macro-lot.md` priment. Le rattachement du checkpoint précédent, qui avait décalé plusieurs identifiants, est corrigé au §15 sans nouvelle preuve technique. CA04 et CA07 restent non éprouvés en LIVE. CA12 navigateur est observé en harness ; l'interaction cognitive LIVE reste ouverte. L'écart C4, qualification déterministe contre un oracle qui attend l'absence de D8, est antérieur à T1/T2 et réservé à N07. Il ne produit pas d'ADOPTED. Préparation RECETTE documentée, basculement non exécuté.

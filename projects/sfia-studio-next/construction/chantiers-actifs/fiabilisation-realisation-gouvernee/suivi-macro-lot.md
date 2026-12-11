@@ -403,3 +403,20 @@ S1 contrat. S2 run nominal LIVE, incluant l'observation terminale sans claim et 
 La Roadmap distante reste antérieure à A1–A13. Elle n'est pas réécrite.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; FINAL CANDIDATE SUBJECT TO REVIEW ; RECETTE DELIVERY PREPARATION ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 16. Checkpoint de correction visuelle et livraison RECETTE — 11/12/2026
+
+Morris a examiné le candidat `5ab19bb0` et refuse le rendu des séparateurs et du lien « Consulter les limites ». Les icônes sont conservées.
+
+Cause mesurée dans le navigateur DEV :
+
+- Les séparateurs étaient des `hr`. Le style natif laissait une bordure claire, `rgb(243, 245, 255)`, plus épaisse que le filet du cockpit. Le filet de référence `.fig-followup-rule` est un bloc de 1 px, fond `#2b3850`.
+- Le titre « Synthèse opérationnelle » restait à 17 px parce que `.fig-followup-card h4` l'emportait sur `.fig-followup-note-title`.
+- Le corps de la synthèse restait à 13 px par `.fig-followup-card p`, placé après la règle à 12 px.
+- `display: flex` sur `summary` sortait le marqueur natif du flux. Le navigateur montrait donc le triangle natif et le chevron, sur deux lignes.
+
+Correction : les séparateurs Git réutilisent `.fig-followup-rule`. Les titres Git et synthèse sont à 14 px / 600. Le corps de la synthèse est à 12 px / 400. Le contrôle des limites est un `summary` en bloc, avec une ligne interne en flex : un seul chevron de 12 px, libellé 12 px / 500. Styles calculés après correction : séparateurs 1 px, fond `rgb(43, 56, 80)`, sans ombre ; un seul enfant dans le summary. Captures : `cockpit-aligned-desktop.png`, `git-scope-closed.png`, `git-scope-open.png`, `cockpit-aligned-390.png`.
+
+Le GO de ce mandat autorise la livraison RECETTE du commit qui contient cette correction. L'identité servie, le BUILD_ID et le smoke sont historisés après le basculement, sans modifier le code déjà construit.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; RECETTE DELIVERY AUTHORIZED IN THIS CYCLE ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO NEW REAL DISPATCH ; NO PR ; NO MERGE ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
