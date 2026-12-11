@@ -1,162 +1,114 @@
-# Review Pack FULL — N05–N06 integrated remediation
+# Review Pack FULL — N05–N06 consolidation
 
-Date et heure : 11/12/2026, 12:40 Europe/Paris.
+Date et heure : 11/12/2026, 13:27 Europe/Paris.
 Cycle : 8 — Delivery / implémentation. Profil : Critical. Typologie : EVOL.
-Verdict de delivery : GOVERNED REALIZATION REMEDIATION — READY WITH RESERVES.
-Ce verdict porte sur le delivery DEV non commité. Il n'est pas une réception N05 ou N06, ni un READY FOR REAL.
+Verdict : GOVERNED REALIZATION CONSOLIDATION — CANDIDATE PUBLISHED WITH RESERVES.
+Ce verdict porte sur le candidat DEV publié. Il ne réceptionne ni N05 ni N06.
 
-## 1. Local Git Truth
+## 1. Git Truth
 
-Repository : `mcleland147/sfia-workspace` (`origin` GitHub).
-`origin/main` : `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`.
-Branche de construction : `fix/next-governed-realization`.
-HEAD initial et HEAD commité final : `12aaa8313ecca3c5021de3a229be304161c79b21`.
-Parent : `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`.
-Diff commité initial : un seul fichier, `suivi-macro-lot.md`, blob `d87a1c3e63a8cbe449d151b58c31d84c23215323`.
+Repository : `mcleland147/sfia-workspace`.
 Worktree : `/Users/morris/Projects/sfia-wt-next-governed-realization`.
-Le checkout `main` local historique (`4b1a0580`) et la branche `fix/next-public-web-search@d2a8325f` n'ont pas été modifiés.
-Aucun reset, stash, rebase ou commit projet. Le diff de construction est non commité, volontairement.
-`.env.local` copié depuis un environnement DEV (port 5433) est ignoré par Git. RECETTE 3200, PID 90663, n'a pas été arrêtée.
+Branche : `fix/next-governed-realization`.
+HEAD initial : `12aaa8313ecca3c5021de3a229be304161c79b21`.
+Base main : `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`.
+Le diff non commité du delivery précédent a été conservé, corrigé, puis commité.
+HEAD candidat local et distant : `90a5385c3a7c30df384849502f84c0f3c6c5868a`.
+Arbre `web/` : `437aac1c35eca8c75b981f1c876fe11f844d1f0f`.
+Push fast-forward : `12aaa831..90a5385c`.
+Lien : https://github.com/mcleland147/sfia-workspace/commit/90a5385c3a7c30df384849502f84c0f3c6c5868a
+Branche : https://github.com/mcleland147/sfia-workspace/tree/fix/next-governed-realization
+Aucun push de main, aucune PR, aucun merge, aucune promotion RECETTE.
+`.tmp-sfia-review/` et `.env.local` ne sont pas dans le commit.
 
-## 2. Sources lues
+Handoff précédent du delivery : `1fee6be97145955f93ede06ee5c31f2fdddea527`, blob `565120fa98497d92e94a97e659ff0cedd9e164c8`.
 
-Fil de suivi `suivi-macro-lot.md` intégral, blob initial `d87a1c3e`.
-Code de départ : outil Nora, pont de contrat, projection intégrale, empreinte, adaptateur SDK 1.4.2 installé dans ce worktree, observation, boot de restitution, parseur de handoff, surface de suivi, harness visuel.
-Types installés de `@cursor/sdk@1.4.2` (`package.json` du package, `agent.d.ts`, `run.d.ts`, `delta-types`, `messages.d.ts`, `tool-call-types`). Aucun appel fournisseur.
-Template SFIA §9.1 pour le bloc d'instruction. Politiques ENV et version lues via le suivi déjà consolidé. Version produit reconfirmée dans `web/package.json` : `0.0.0-dev`.
+## 2. Corrections de consolidation
 
-## 3. Matrice SDK 1.4.2
+Confidentialité : `realization-activity.ts` ne conserve plus la commande, le chemin, la recherche ni le message d'erreur. L'activité garde la catégorie, la phase, l'identifiant d'appel réel et le libellé. Un verbe Git borné peut apparaître. `git push` est « Publication déclarée », sans argument.
 
-Installé et verrouillé : 1.4.2. Lockfile non modifié. Aucune capacité 1.5.0 n'est présumée. Aucune capacité ci-dessous n'a été rejouée en REAL dans ce cycle.
+Intégrité : `persistObservedProjection` réécrit l'observation sous le verrou de la tentative. Le STOP, la transmission et les limites déjà présents ne sont pas remplacés par l'instantané d'avant l'appel. `persistCursorOwnedResult` confirme l'arrêt seulement si le statut est annulé et qu'une demande STOP existe déjà. Une observation échouée passe à indisponible sans nouvelle heure de fraîcheur.
 
-| Capacité | Disponible en 1.4.2 | Donnée exacte | Local / détaché | Exploitation retenue | Limite |
-|---|---|---|---|---|---|
-| `Agent.create` / `agent.send` | oui, types et chemin existant | `Run` | local, puis retour sans `wait` | dispatch existant | non rappelé en LIVE |
-| `onDelta` | oui | `InteractionUpdate` | pendant le send, même processus | `tool-call-started` et `tool-call-completed` seulement | texte, pensée, tokens et sortie shell ignorés |
-| `onStep` | oui | `ConversationStep` | même processus | non branché | doublerait `onDelta` |
-| `run.stream()` | oui | `SDKMessage` | attaché | non branché | second consommateur refusé |
-| `run.status` | oui | `running` / `finished` / `error` / `cancelled` | `Agent.getRun` | lecture non bloquante | fraîcheur REAL non requalifiée |
-| `run.wait()` | oui, peut être refusé | `RunResult` | `supports("wait")` peut être faux | retiré du rafraîchissement | l'échec de `wait()` ne crée plus un état |
-| `run.conversation()` | oui si supporté | `ConversationTurn[]` | reprise après redémarrage | mapping dédupliqué | pas de second flux vivant |
-| `run.cancel()` | oui | `Promise<void>` | — | la promesse n'est pas une confirmation | le statut ultérieur confirme ou non |
-| `durationMs`, `model` | oui sur le résultat | nombre / `{ id }` | quand le SDK les rend | stockés seulement s'ils sont présents | absents = non établis |
-| `Agent.getRun` | oui | handle local | `cwd` du plan | observation sans second send | pas d'appel LIVE ici |
+Phases : `started`, `completed`, `failed` sont conservées. Deux appels distincts ne sont plus fusionnés par égalité de libellé. Une reprise `conversation()` sans identifiant d'appel utilise l'ordinal du snapshot et ne prétend pas retrouver l'heure d'exécution. Une ligne peut donc réapparaître après redémarrage : limite documentée, pas une chronologie exhaustive.
 
-## 4. Contrat visuel réalisé
+Reprise : un PARTIAL ou FAILED déjà horodaté comme collecté n'est pas rejoué. Sans cet horodatage, la collecte interrompue peut reprendre. Un FAILED qui a déjà une qualification n'est pas relancé.
 
-Référence : suivi §6. Pas de nouveau Figma. Design sombre, navigation et actions existantes conservés. La surface `RealizationFollowup` est adaptée, pas remplacée.
+UX : Actualiser est en haut à droite du panneau, avec le nom accessible « Actualiser l'activité ». Les phrases pédagogiques et le bouton « Consulter le rapport » dupliqué sont retirés. Les opérations prévues s'affichent « Création de branche · Commit · Publication ». Les SHA complets restent dans la traçabilité. La branche déclarée est lue dans `branchUsed` du rapport lorsqu'il existe ; elle n'est pas déduite de la branche prévue. À 390 px, le rail n'occupe plus la hauteur du viewport. Mesure DOM : carte Git à x=40, largeur 310, rail de navigation sans boîte visible par-dessus.
 
-| Zone | Réalisation |
-|---|---|
-| En-tête | Titre d'état réel, sous-texte de situation, durée Studio seulement si les bornes existent |
-| Réalisation | Titre métier, description courte, Cursor, version, badge d'autorisation |
-| Git | Lignes séparées : besoin, effet, dépôt, opérations, base, SHA, branche mandatée ou déléguée, branche observée |
-| Limites | `<details>` « Consulter les limites ». Le jaune n'est utilisé que pour une incohérence structurée |
-| Activité | Chronologie horodatée, icône, libellé, détail court. `aria-live="polite"`. Pas de défilement forcé |
-| Restitutions | Trois lignes. La ligne entière est un bouton si elle est consultable, sinon un bloc non cliquable |
-| À retenir | Faits persistés. Pas de verdict de conformité |
-| Traçabilité | Repliée. Modèle demandé et modèle observé distincts |
-| Actions | Voir le contrat, retour au travail, STOP, actualiser, bilan |
+Nora : `operationalRealizationFacts` est ajouté au contexte de continuité autorisé ou indisponible, puis repris par `continuityContextSnippets`. Pas d'appel de modèle par événement.
 
-États exercés dans le harness visuel DEV : en cours, arrêt demandé, interrompue, échec, terminée, retour partiel. Le clic sur « Rapport Cursor » ouvre le compte rendu. À 390 px les zones passent en une colonne. Le repère Pilote existant chevauche alors le texte du périmètre Git : réserve visuelle, pas un nouveau composant.
+## 3. Validations
 
-Captures, hors Git, consultables localement :
+- `governed-realization-remediation.test.ts` : 9 tests, PASS.
+- `realization-followup.test.ts` : 9 tests, PASS.
+- `ml5-integral-transmission.test.ts` : 5 tests, PASS, lors du passage précédent de ce cycle.
+- `ml5-nora-contract-bridge.test.ts` et `ml5-c4-restitution-format.test.ts` : PASS au passage précédent.
+- `ml5-c1-restitution-destination.pg.test.ts` : 6 tests, PASS, base de test DEV réécrite vers `sfia_next_e2e`.
+- `tsc --noEmit` : aucune erreur dans `src/`. Des erreurs préexistantes restent dans des tests hors lot.
+- `git diff --check` : OK avant commit.
+- Navigateur DEV 3100, Cursor et GitHub scriptés : en cours, terminée, arrêt demandé, retour partiel, clic Rapport Cursor, largeur 390.
 
-- `.tmp-sfia-review/captures/governed-running-12.06b.png`
-- `.tmp-sfia-review/captures/governed-running-390.png`
-- `.tmp-sfia-review/captures/governed-stop-requested-12.06d.png`
-- `.tmp-sfia-review/captures/governed-interrupted-12.19.png`
-- `.tmp-sfia-review/captures/governed-failed-12.20.png`
-- `.tmp-sfia-review/captures/governed-finished-12.17.png`
-- `.tmp-sfia-review/captures/governed-partial-12.18.png`
+Captures locales, non commitées :
 
-Limite de revue : ces PNG ne sont pas dans le commit de handoff. Le texte ci-dessus décrit ce qui a été vu. Une revue pixel demande l'ouverture des fichiers locaux ou un nouveau passage navigateur.
+- `.tmp-sfia-review/captures/consolidation-running.png`
+- `.tmp-sfia-review/captures/consolidation-finished.png`
+- `.tmp-sfia-review/captures/consolidation-stop-requested.png`
+- `.tmp-sfia-review/captures/consolidation-partial.png`
+- `.tmp-sfia-review/captures/consolidation-running-390.png`
 
-## 5. Changements
+Le runtime DEV sert le worktree dont le HEAD est le candidat `90a5385c`. Il n'a pas été redémarré après le commit ; les fichiers servis sont ceux du commit.
 
-Créés :
+## 4. CA01–CA12
 
-- `projects/sfia-studio-next/web/src/domains/execution/git-mandate.ts`
-- `projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts`
-- `projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts`
-
-Modifiés : pont et schéma Nora, projection du contrat, libellé Git, adaptateur SDK, service de tentative, boot de restitution, parseur d'identité, contexte Nora, cockpit, styles, fixtures visuelles, suivi, historique de livraison, registre de couverture, deux tests existants.
-
-Responsabilités : un seul mapping de mandat, une seule grammaire d'activité, le superviseur existant, la persistance d'observations existante. Pas de second bus, pas de migration, pas de second autorisateur.
-
-Le diff utile et le contenu intégral des créations suivent en annexes.
-
-## 6. Validations
-
-SDK installé : 1.4.2.
-`npx tsc --noEmit` : aucune erreur dans `src/`. Des erreurs préexistantes restent dans des tests d'intégration hors de ce lot.
-Tests unitaires PASS : `governed-realization-remediation.test.ts` (9), `realization-followup.test.ts` (9), `ml5-integral-transmission.test.ts` (5), et les suites de non-régression du pont Nora, des obligations de restitution, de l'autorité, du format de handoff et des libellés de contrat.
-Navigateur : harness `http://127.0.0.1:3100/projects/visual-reference` sur le serveur DEV de ce worktree. Journal de démarrage : `cursor=SCRIPTED github=SCRIPTED lane=DEV`, reprise historique sautée. Clic de la ligne Rapport Cursor vérifié. RECETTE 3200 toujours en écoute.
-Non exécuté : `ml5-c1-restitution-destination.pg.test.ts` après le changement de libellé « non établies ». Le test a été adapté. Son rejeu PG n'a pas été lancé dans ce cycle.
-
-## 7. CA01–CA12
-
-| ID | Statut de ce cycle | Preuve | Limite |
-|---|---|---|---|
-| CA01 | DETERMINISTIC PROVEN sur le mapping | tests de mandat et pont existant | Nora LIVE non rejouée |
-| CA02 | DETERMINISTIC PROVEN | absence, liste vide, opérations, SHA, incohérence, empreinte historique | pas de nouveau contrat LIVE |
-| CA03 | conception préservée, texte de projection corrigé | empreinte du corps inchangée si le champ est absent | rejeu PG du texte transmis non fait |
-| CA04 | NOT RUN | — | nouveau GO REAL requis |
-| CA05 | DETERMINISTIC + BROWSER du harness | grammaire et captures | activité LIVE réelle non requalifiée |
-| CA06 | DETERMINISTIC sur les bornes | durée Studio distincte de la collecte ; `wait()` retiré | horodatage fournisseur seulement s'il est rapporté |
-| CA07 | NOT RUN en LIVE | demande, confirmation et fin naturelle distinguées dans la projection | interruption LIVE obligatoire avant réception |
-| CA08 | DETERMINISTIC + BROWSER | échec, partiel, inconnu, arrêt non confirmé | pas de panne fournisseur réelle |
-| CA09 | mécanismes existants conservés | fusion qui ne remplace pas une fin déjà établie | pas de nouveau double envoi REAL |
-| CA10 | DETERMINISTIC | `PARTIAL` déjà collecté n'est pas rejoué | pas de redémarrage du processus RECETTE |
-| CA11 | DETERMINISTIC | liste gras, absence déclarée, contradiction | le handoff Procura historique n'est pas réécrit |
-| CA12 | BROWSER OBSERVED sur le harness ; faits Nora déterministes | captures et `operationalRealizationFacts` | dialogue Nora LIVE non fait |
+| ID | Statut | Limite |
+|---|---|---|
+| CA01 | DETERMINISTIC | Nora LIVE non rejouée |
+| CA02 | DETERMINISTIC | pas de nouveau contrat LIVE |
+| CA03 | DETERMINISTIC + PG du texte transmis | pas de réception fournisseur |
+| CA04 | NOT RUN | GO REAL distinct |
+| CA05 | DETERMINISTIC + navigateur harness | activité Cursor réelle non requalifiée |
+| CA06 | DETERMINISTIC | heure fournisseur seulement si rapportée |
+| CA07 | NOT RUN en LIVE | scénario manuel préparé |
+| CA08 | DETERMINISTIC + navigateur | pas de panne fournisseur réelle |
+| CA09 | fusion sous verrou, test de conservation du STOP | pas de double envoi REAL |
+| CA10 | DETERMINISTIC, PARTIAL conclu distinct d'une collecte interrompue | pas de redémarrage RECETTE |
+| CA11 | DETERMINISTIC | handoff Procura historique non réécrit |
+| CA12 | navigateur harness + faits Nora déterministes | dialogue Nora LIVE non fait |
 
 DETERMINISTIC PROVEN n'est pas READY FOR REAL.
 
-## 8. Fake / Real
+## 5. Qualification manuelle
 
-Applicable : oui.
-Fixtures : harness visuel, adaptateur scripté, tests unitaires. Frontières réelles non exercées : Nora LIVE, Cursor SDK LIVE, GitHub REAL, PostgreSQL de ce lot, au-delà du navigateur sur données synthétiques.
-Écarts : le harness n'émet pas de vrais événements SDK ; les tests de grammaire injectent la forme typée. Le boot n'a pas été observé sur la base RECETTE.
-Entrée : le run Procura du 09/12 reste la preuve REAL historique. Ce cycle n'en ajoute pas.
-Bounded REAL proof : cycle suivant, après revue et GO. Campagne candidate inchangée : S1 contrat, S2 nominal, S3 interruption, S4 erreurs déjà déterministes, S5 boot, S6 Nora, en combinant S2 et S3 plutôt qu'en multipliant les runs.
-Claims interdits : réception N05/N06, conformité Procura, modèle servi établi, arrêt LIVE confirmé, upgrade SDK.
+Environnement : DEV 3100 de ce worktree, ou RECETTE seulement après un GO de promotion. Aucun run n'a été lancé ici.
 
-## 9. Réserves et décisions
+1. Activité réelle. Entrée : Exécution, tentative autorisée. Action : laisser Cursor travailler. Attendu : libellés fonctionnels, sans commande ni chemin. Interdit : un secret ou un argument libre. Preuve : capture de l'activité.
+2. Interruption. Action : Demander STOP pendant le run. Attendu : arrêt demandé tant que le fournisseur ne confirme pas ; interrompue seulement si le statut annulé est observé. Interdit : rollback ou second envoi. Preuve : les deux états et l'absence d'un nouvel essai.
+3. Nora. Action : demander l'avancement dans le fil. Attendu : faits Studio, pas une conformité. Interdit : une nouvelle réalisation. Preuve : la réponse.
 
-Réserves :
+Ces contrôles demandent une HumanDecision et un GO REAL distincts.
 
-1. CA04, CA05 LIVE et CA07 LIVE non produits. L'interruption LIVE reste une condition de réception, pas un PASS.
-2. Le test PG du texte « opérations non établies » n'a pas été rejoué.
-3. `run.conversation()` et la fraîcheur de `getRun` sur un run détaché réel restent à qualifier.
-4. À 390 px, le repère Pilote du shell chevauche le périmètre Git.
-5. Le diff projet n'est pas commité. C'est l'état demandé avant GO Git.
+## 6. Champs de rapport
 
-Décisions Morris requises : oui, après la revue ChatGPT. GO Git distinct, livraison RECETTE distincte, campagne REAL distincte, réception N05–N06 distincte. Aucune de ces décisions n'est prise ici.
-Proposition non appliquée : mettre à jour la Roadmap et les oracles N06 pour nommer l'interruption et le retour partiel sans les confondre avec la conformité N07.
-
-## 10. Champs de rapport
-
-1. Date et heure : 11/12/2026, 12:40 Europe/Paris.
-2. Local Git Truth Check : section 1.
-3. Fichiers lus : section 2.
-4. Actions : mandat, collecte, boot, handoff, cockpit, tests, captures, documentation.
-5. Fichiers créés / modifiés : section 5 et annexes.
-6. Diff stat : 24 fichiers suivis, +687 / −286, plus 3 fichiers non suivis.
-7. Validations : section 6.
-8. Garde-fous : pas de RECETTE, pas de LIVE, pas de migration, pas de lockfile, pas de commit projet, pas de réécriture V1/V2/V3, pas de Procura.
-9. Review pack réinitialisé : oui. Le worktree dédié n'avait pas de pack antérieur.
-10. Review pack mis à jour : oui, ce fichier, mono-cycle.
+1. Date et heure : 11/12/2026, 13:27 Europe/Paris.
+2. Local Git Truth : section 1.
+3. Fichiers lus : handoff `1fee6be9`, suivi v0.2 local, code du lot.
+4. Actions : confidentialité, verrou d'observation, phases, reprise, UX, tests, commit, push.
+5. Fichiers : 29 fichiers du commit, dont 3 créations. Annexes.
+6. Diff : commit `90a5385c`, +1780 / -336. Contre main : +2001 / -335, suivi documentaire compris.
+7. Validations : section 3.
+8. Garde-fous : pas de RECETTE, pas de LIVE, pas de secret, pas de lockfile, pas de PR.
+9. Review pack réinitialisé : oui, ce fichier remplace le pack du delivery précédent.
+10. Review pack mis à jour : oui, mono-cycle.
 11. Niveau : FULL.
 12. Complété avant rapport : confirmé.
 13. Cycle courant seul : confirmé.
-14. Ouverture : confirmé dans ce worktree.
-15. Réserves : section 9.
-16. Décisions Morris : oui, section 9.
-17. Couverture du pack : créations intégrales en annexe A ; diff utile en annexe B ; pas synthesis-only.
-18. Review Handoff : required ; justification : revue Critical indépendante ; mode publish-in-cycle ; motif local-only N/A ; push L3 borné oui ; source ce fichier ; branche `sfia/review-handoff` ; fichier `sfia-review-handoff/latest-chatgpt-review.md`. Les SHA de handoff sont complétés après publication. Retour à la branche de construction : oui si le script le fait. Cohérence HEAD projet : le code n'est pas dans `12aaa831` ; il est dans le worktree. Verdict handoff : renseigné par la publication.
-19. Verdict : GOVERNED REALIZATION REMEDIATION — READY WITH RESERVES.
-20. Fake / Real : section 8. DETERMINISTIC PROVEN n'a pas été présenté comme READY FOR REAL.
+14. Ouverture : confirmé.
+15. Réserves : CA04, CA05 LIVE, CA07 LIVE, CA12 LIVE ; corrélation imparfaite après redémarrage sans identifiant d'appel.
+16. Décisions Morris : revue du candidat, puis GO de promotion et GO REAL distincts. Aucune réception ici.
+17. Couverture : créations en annexe A, diff du commit en annexe B.
+18. Review Handoff : required, publish-in-cycle, L3 borné. Les SHA du handoff de consolidation sont vérifiés après sa publication. Branche `sfia/review-handoff`. Fichier `sfia-review-handoff/latest-chatgpt-review.md`.
+19. Verdict : GOVERNED REALIZATION CONSOLIDATION — CANDIDATE PUBLISHED WITH RESERVES.
+20. Fake / Real : harness et tests scriptés. Frontières réelles non exercées : Cursor LIVE, Nora LIVE, GitHub REAL au-delà du push de la branche Studio. Bounded REAL proof : cycle suivant.
 
 ## Instruction ChatGPT obligatoire
 
@@ -211,9 +163,9 @@ branche `sfia/review-handoff` · fichier `sfia-review-handoff/latest-chatgpt-rev
 
 ## Annexe A — fichiers créés
 
-Le contenu intégral suit, généré depuis le worktree au moment de l'assemblage.
+## Annexe B — diff du commit candidat
 
-### git-mandate.ts
+### projects/sfia-studio-next/web/src/domains/execution/git-mandate.ts
 
 ```ts
 /**
@@ -349,6 +301,13 @@ export function gitMandateProjectionLines(scope: TechnicalContractBody["gitScope
   return lines;
 }
 
+function publicationLabel(op: string): string {
+  if (op === "create_branch") return "Création de branche";
+  if (op === "commit") return "Commit";
+  if (op === "push") return "Publication";
+  return "Opération non qualifiée";
+}
+
 function branchPhrase(scope: { workBranch?: string | null; branchChoice?: BranchChoice | null }): string {
   const name = scope.workBranch?.trim() || "";
   if (scope.branchChoice === "delegated") {
@@ -399,13 +358,15 @@ export function gitMandateReading(scope: {
       ? "Opérations prévues non établies."
       : scope.publicationOps.length === 0
         ? "Aucune opération de publication prévue."
-        : `Opérations prévues : ${scope.publicationOps.join(", ")}.`;
+        : `Opérations prévues : ${scope.publicationOps.map(publicationLabel).join(" · ")}.`;
   const excluded =
     scope.excludedPublicationOps && scope.excludedPublicationOps.length > 0
       ? `Opérations exclues : ${scope.excludedPublicationOps.join(", ")}.`
       : null;
-  const base = `Base : ${scope.baseRef?.trim() || "non indiquée"}. SHA : ${scope.baseSha?.trim() || "non établi"}.`;
-  const branch = `Branche : ${branchPhrase(scope)}.`;
+  const baseName = scope.baseRef?.trim();
+  const base = baseName ? `Base : ${baseName}.` : null;
+  const branchName = branchPhrase(scope);
+  const branch = branchName === "non indiquée" ? null : `Branche prévue : ${branchName}.`;
   const known = (scope.publicationOps ?? []).filter((op): op is PublicationOperation =>
     (PUBLICATION_OPERATIONS as readonly string[]).includes(op),
   );
@@ -450,7 +411,7 @@ export function gitMandateInstructionNote(scope: TechnicalContractBody["gitScope
 }
 ```
 
-### realization-activity.ts
+### projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts
 
 ```ts
 /**
@@ -520,67 +481,76 @@ function clip(value: string, max = 140): string {
   return clean.length <= max ? clean : `${clean.slice(0, max - 1)}…`;
 }
 
-function pathDetail(value: unknown): string | null {
-  const path = text(value).replace(/\\/g, "/");
-  if (!path) return null;
-  const parts = path.split("/").filter(Boolean);
-  const tail = parts.slice(-3).join("/");
-  return clip(tail || path, 120);
+const GIT_VERBS = new Set([
+  "status",
+  "diff",
+  "log",
+  "show",
+  "add",
+  "commit",
+  "push",
+  "pull",
+  "fetch",
+  "checkout",
+  "switch",
+  "branch",
+  "rev-parse",
+  "stash",
+  "tag",
+]);
+
+/** Classifies a command without retaining its text. */
+export function commandClass(command: string): "git" | "test" | "command" {
+  const trimmed = command.trim();
+  if (/^(?:\/usr\/bin\/)?git\s+[a-z]/i.test(trimmed)) return "git";
+  if (
+    /\b(vitest|jest|pytest|phpunit)\b/i.test(trimmed) ||
+    /\b(npm|pnpm|yarn|bun)\s+(?:run\s+)?test\b/i.test(trimmed) ||
+    /\b(cargo|go)\s+test\b/i.test(trimmed)
+  ) {
+    return "test";
+  }
+  return "command";
 }
 
-export function sanitizeCommand(command: string): string {
-  return clip(
-    command
-      .replace(/(--?(?:token|password|secret|api[-_]?key|authorization)\s+)\S+/gi, "$1[retiré]")
-      .replace(/(\b(?:bearer|token|secret|password|api[-_]?key|authorization)\b\s*[:=]\s*)['"]?[^\s'"]+['"]?/gi, "$1[retiré]")
-      .replace(/\s+/g, " "),
-    120,
-  );
+function gitVerb(command: string): string | null {
+  const match = /^(?:\/usr\/bin\/)?git\s+([a-z][\w-]*)/i.exec(command.trim());
+  const verb = match?.[1]?.toLowerCase() ?? "";
+  return GIT_VERBS.has(verb) ? verb : null;
 }
 
 function toolFailed(tool: ToolShape | null | undefined): boolean {
   return tool?.result?.status === "error";
 }
 
-function errorDetail(tool: ToolShape | null | undefined): string | null {
-  const message = text(tool?.result?.error?.message);
-  if (!message) return null;
-  return clip(sanitizeCommand(message), 120);
-}
-
 function shellActivity(command: string, phase: ActivityPhase, failed: boolean): Omit<MappedActivity, "key"> {
-  const safe = sanitizeCommand(command);
-  const git = /^(?:\/usr\/bin\/)?git\s+([a-z][\w-]*)/i.exec(safe);
-  if (git) {
-    const sub = git[1]!.toLowerCase();
-    const remote = sub === "push" || sub === "fetch" || sub === "pull";
+  const kind = commandClass(command);
+  if (kind === "git") {
+    const verb = gitVerb(command);
+    const remote = verb === "push" || verb === "fetch" || verb === "pull";
     return {
       category: "git_operation",
       phase: failed ? "failed" : phase,
       label: "Opération Git",
       icon: ICONS.git_operation,
       detail: remote
-        ? `git ${sub} déclaré. Cet appel ne prouve pas une publication distante.`
-        : `git ${sub} déclaré.`,
+        ? "Publication déclarée. Elle n'est pas prouvée par cet appel."
+        : verb
+          ? `Action ${verb}.`
+          : null,
       kind: failed ? "blockage" : "activity",
-      summary: failed ? "Opération Git en échec déclaré." : "Opération Git",
+      summary: "Opération Git",
     };
   }
-  const test =
-    /\b(vitest|jest|pytest|phpunit)\b/i.test(safe) ||
-    /\b(npm|pnpm|yarn|bun)\s+(?:run\s+)?test\b/i.test(safe) ||
-    /\b(cargo|go)\s+test\b/i.test(safe);
-  if (test) {
+  if (kind === "test") {
     return {
       category: "test_execution",
       phase: failed ? "failed" : phase,
       label: "Exécution des tests",
       icon: ICONS.test_execution,
-      detail: failed
-        ? "La commande de test est en échec déclaré. Cela ne qualifie pas la suite."
-        : "Commande de test lancée. Son succès n'est pas établi.",
+      detail: "Le succès des tests n'est pas établi.",
       kind: failed ? "blockage" : "activity",
-      summary: failed ? "Exécution des tests en échec déclaré." : "Exécution des tests",
+      summary: "Exécution des tests",
     };
   }
   return {
@@ -588,28 +558,25 @@ function shellActivity(command: string, phase: ActivityPhase, failed: boolean): 
     phase: failed ? "failed" : phase,
     label: "Exécution d'une commande",
     icon: ICONS.command_execution,
-    detail: safe || "Commande non détaillée.",
+    detail: null,
     kind: failed ? "blockage" : "activity",
-    summary: failed ? "Commande en échec déclaré." : "Exécution d'une commande",
+    summary: "Exécution d'une commande",
   };
 }
 
-function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string): MappedActivity | null {
+function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string, ordinal: number): MappedActivity | null {
   const type = text(tool.type) || "unknown";
   const failed = phase === "completed" && toolFailed(tool);
   const actualPhase: ActivityPhase = failed ? "failed" : phase;
   const args = tool.args ?? {};
   let body: Omit<MappedActivity, "key">;
   if (type === "read" || type === "grep" || type === "glob" || type === "semSearch") {
-    const detail =
-      pathDetail(args.path) ||
-      clip(text(args.globPattern) || text(args.query) || text(args.pattern) || "source", 80);
     body = {
       category: "source_consultation",
       phase: actualPhase,
       label: "Consultation des sources",
       icon: ICONS.source_consultation,
-      detail,
+      detail: null,
       kind: failed ? "blockage" : "activity",
       summary: "Consultation des sources",
     };
@@ -619,7 +586,7 @@ function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string): Mapped
       phase: actualPhase,
       label: "Exploration du projet",
       icon: ICONS.project_exploration,
-      detail: pathDetail(args.path),
+      detail: null,
       kind: failed ? "blockage" : "activity",
       summary: "Exploration du projet",
     };
@@ -629,7 +596,7 @@ function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string): Mapped
       phase: actualPhase,
       label: "Création de fichier",
       icon: ICONS.file_creation,
-      detail: pathDetail(args.path),
+      detail: null,
       kind: failed ? "blockage" : "activity",
       summary: "Création de fichier",
     };
@@ -639,7 +606,7 @@ function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string): Mapped
       phase: actualPhase,
       label: type === "delete" ? "Suppression de fichier" : "Modification de fichier",
       icon: ICONS.file_modification,
-      detail: pathDetail(args.path),
+      detail: null,
       kind: failed ? "blockage" : "activity",
       summary: type === "delete" ? "Suppression de fichier" : "Modification de fichier",
     };
@@ -657,21 +624,20 @@ function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string): Mapped
     };
   }
   if (failed) {
-    const reason = errorDetail(tool);
     body = {
       ...body,
-      category: body.category === "unrecognized" ? "difficulty" : body.category,
+      category: "difficulty",
       icon: ICONS.difficulty,
       label: "Difficulté rencontrée",
       summary: "Difficulté rencontrée",
-      detail: reason ?? body.detail,
+      detail: null,
       kind: "blockage",
     };
   }
-  const token = body.detail ?? (callId || type);
+  void args;
   return {
     ...body,
-    key: `sdk:${type}:${token}:${actualPhase}:${callId || "step"}`,
+    key: callId ? `sdk:${callId}:${actualPhase}` : `sdk:replay:${type}:${actualPhase}:${ordinal}`,
   };
 }
 
@@ -682,7 +648,7 @@ export function mapInteractionUpdate(update: InteractionLike | null | undefined)
   const tool = update?.toolCall;
   if (!tool?.type) return null;
   const phase: ActivityPhase = type === "tool-call-started" ? "started" : "completed";
-  return fromTool(tool, phase, text(update?.callId));
+  return fromTool(tool, phase, text(update?.callId), 0);
 }
 
 type ConversationTurnLike = {
@@ -695,28 +661,50 @@ type ConversationTurnLike = {
 /** Recovery snapshot. A missing call id does not invent one. */
 export function mapConversationTurns(turns: ConversationTurnLike[] | null | undefined): MappedActivity[] {
   const mapped: MappedActivity[] = [];
+  let ordinal = 0;
   for (const turn of turns ?? []) {
     if (turn?.type !== "agentConversationTurn") continue;
     for (const step of turn.turn?.steps ?? []) {
+      ordinal += 1;
       if (step?.type !== "toolCall" || !step.message?.type) continue;
-      const activity = fromTool(step.message, "completed", "");
+      const activity = fromTool(step.message, "completed", "", ordinal);
       if (activity) mapped.push(activity);
     }
   }
   return mapped;
 }
 
+/** Same call and phase only. Two similar activities with different identities both stay. */
 export function dedupeActivities(items: MappedActivity[]): MappedActivity[] {
   const seen = new Set<string>();
   const out: MappedActivity[] = [];
   for (const item of items) {
-    const signature = `${item.category}|${item.phase}|${item.summary}|${item.detail ?? ""}`;
-    if (seen.has(item.key) || seen.has(signature)) continue;
+    if (seen.has(item.key)) continue;
     seen.add(item.key);
-    seen.add(signature);
     out.push(item);
   }
   return out;
+}
+
+export function cockpitSynthesis(input: {
+  terminalStatus?: string | null;
+  stopRequestedAt?: string | null;
+  stopObservedAt?: string | null;
+  observations?: Array<{ kind?: string | null; summary?: string | null; phase?: string | null }> | null;
+}): string[] {
+  if (input.stopRequestedAt && !input.stopObservedAt && input.terminalStatus !== "finished" && input.terminalStatus !== "cancelled") {
+    return ["La confirmation de l'arrêt n'est pas établie. Les effets déjà produits restent."];
+  }
+  if (input.stopObservedAt && input.terminalStatus === "cancelled") {
+    return ["Les effets déjà produits restent. Ce n'est pas un rollback."];
+  }
+  if (input.terminalStatus === "error") return ["Les effets partiels restent. Rien n'est relancé."];
+  if (input.terminalStatus === "unknown") return ["Aucune résolution n'est établie. Aucun nouvel envoi n'est lancé."];
+  const last = [...(input.observations ?? [])].reverse().find((item) => item.kind === "activity" || item.kind === "blockage");
+  if (last?.kind === "blockage") return ["Une difficulté est enregistrée."];
+  if (last?.summary && input.terminalStatus !== "finished") return [last.summary];
+  if (input.terminalStatus === "finished") return ["La conformité métier n'est pas établie."];
+  return ["Les faits enregistrés suffisent pour cette lecture."];
 }
 
 export function operationalRealizationFacts(
@@ -798,7 +786,7 @@ export function operationalRealizationFacts(
 }
 ```
 
-### governed-realization-remediation.test.ts
+### projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -810,11 +798,12 @@ import {
   publicationOpsPhrase,
 } from "@/domains/execution/git-mandate";
 import {
+  cockpitSynthesis,
+  commandClass,
   dedupeActivities,
   mapConversationTurns,
   mapInteractionUpdate,
   operationalRealizationFacts,
-  sanitizeCommand,
 } from "@/domains/execution/realization-activity";
 import { assessHandoffIdentity } from "@/domains/execution/triple-restitution";
 import { readHandoffIdentity } from "@/domains/execution/restitution-format";
@@ -931,41 +920,62 @@ describe("activity grammar", () => {
       toolCall: { type: "read", args: { path: "/repo/src/module.ts" } },
     });
     expect(read?.label).toBe("Consultation des sources");
-    expect(read?.detail).toBe("repo/src/module.ts");
+    expect(read?.detail).toBeNull();
+    expect(read?.phase).toBe("started");
     const tests = mapInteractionUpdate({
       type: "tool-call-completed",
       callId: "c2",
       toolCall: { type: "shell", args: { command: "npm test --token super-secret" }, result: { status: "success" } },
     });
     expect(tests?.category).toBe("test_execution");
-    expect(tests?.detail).toMatch(/succès n'est pas établi/);
+    expect(tests?.phase).toBe("completed");
     expect(JSON.stringify(tests)).not.toContain("super-secret");
+    expect(JSON.stringify(tests)).not.toContain("npm");
     const git = mapInteractionUpdate({
       type: "tool-call-completed",
       callId: "c3",
-      toolCall: { type: "shell", args: { command: "git push origin topic" }, result: { status: "success" } },
+      toolCall: { type: "shell", args: { command: "git push origin topic --token secret" }, result: { status: "success" } },
     });
     expect(git?.category).toBe("git_operation");
-    expect(git?.detail).toMatch(/ne prouve pas une publication/);
+    expect(git?.detail).toMatch(/pas prouvée/);
+    expect(JSON.stringify(git)).not.toContain("topic");
+    expect(JSON.stringify(git)).not.toContain("secret");
     const unknown = mapInteractionUpdate({
       type: "tool-call-started",
       callId: "c4",
-      toolCall: { type: "mcp", args: {} },
+      toolCall: { type: "mcp", args: { query: "mot de passe caché" } },
     });
     expect(unknown?.category).toBe("unrecognized");
-    expect(sanitizeCommand("curl -H 'authorization: secret'")).not.toMatch(/secret/);
+    expect(JSON.stringify(unknown)).not.toContain("mot de passe");
+    expect(commandClass("npm test --token secret")).toBe("test");
   });
 
-  it("deduplicates a replay of the same completed step", () => {
-    const live = mapInteractionUpdate({
+  it("keeps two similar calls distinct and does not invent a replay identity", () => {
+    const first = mapInteractionUpdate({
       type: "tool-call-completed",
       callId: "c1",
       toolCall: { type: "edit", args: { path: "src/a.ts" }, result: { status: "success" } },
     });
+    const second = mapInteractionUpdate({
+      type: "tool-call-completed",
+      callId: "c2",
+      toolCall: { type: "edit", args: { path: "src/a.ts" }, result: { status: "success" } },
+    });
+    expect(dedupeActivities([first!, second!])).toHaveLength(2);
     const replay = mapConversationTurns([
-      { type: "agentConversationTurn", turn: { steps: [{ type: "toolCall", message: { type: "edit", args: { path: "src/a.ts" }, result: { status: "success" } } }] } },
+      {
+        type: "agentConversationTurn",
+        turn: {
+          steps: [
+            { type: "toolCall", message: { type: "edit", args: { path: "secret/a.ts" } } },
+            { type: "toolCall", message: { type: "edit", args: { path: "secret/b.ts" } } },
+          ],
+        },
+      },
     ]);
-    expect(dedupeActivities([live!, ...replay])).toHaveLength(1);
+    expect(replay).toHaveLength(2);
+    expect(replay[0]?.key).not.toBe(replay[1]?.key);
+    expect(JSON.stringify(replay)).not.toContain("secret");
   });
 });
 
@@ -1030,6 +1040,10 @@ describe("restitution boot", () => {
     expect(restitutionBootAction({
       status: "COMPLETED",
       live: { restitutionPipelineStatus: "PARTIAL" },
+    })).toBe("collect");
+    expect(restitutionBootAction({
+      status: "FAILED",
+      live: { restitutionPipelineStatus: "FAILED", restitutionQualificationId: "rq_1" },
     })).toBe("skip");
     expect(restitutionBootAction({
       status: "COMPLETED",
@@ -1049,6 +1063,17 @@ describe("observation integrity", () => {
       { terminalStatus: "cancelled", observations: [] },
     );
     expect(merged.terminalStatus).toBe("finished");
+    const kept = mergeAttemptProjection(
+      { stopRequestedAt: "2026-12-11T10:00:00.000Z", observations: [], transmissionFingerprint: "fp" },
+      { terminalStatus: "finished", observations: [], transmissionFingerprint: undefined },
+    );
+    expect(kept.stopRequestedAt).toBe("2026-12-11T10:00:00.000Z");
+    expect(kept.transmissionFingerprint).toBe("fp");
+    expect(cockpitSynthesis({
+      stopRequestedAt: "t",
+      terminalStatus: null,
+      observations: [],
+    }).join(" ")).toMatch(/confirmation/);
     const facts = operationalRealizationFacts({ runId: "run-1", terminalStatus: null, observations: [] }, {
       requestedModelId: "composer-2.5",
     });
@@ -1059,13 +1084,11 @@ describe("observation integrity", () => {
 });
 ```
 
-## Annexe B — diff des fichiers modifiés
-
-Le diff couvre les fichiers suivis. Il n'inclut pas `.env.local` ni les captures. Les espaces en fin de ligne ont été retirés dans ce pack pour le contrôle du handoff. Le worktree reste la référence des octets.
+## Annexe B — diff du commit 90a5385c
 
 ```diff
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-index d87a1c3e..a9fed6b2 100644
+index d87a1c3e..07190b1d 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
 @@ -1,6 +1,6 @@
@@ -1076,7 +1099,7 @@ index d87a1c3e..a9fed6b2 100644
  **Rattachement :** R5 / ML5 ; qualification intégrée N05 (préparation) et N06 (réalisation).
  **Statut :** investigation revue ; orientations A1–A13 validées par Morris en conversation ; remédiation à construire et à qualifier.
  **Mode :** suivi évolutif non normatif, capitalisation des décisions déjà prises et des preuves ; ni nouvelle doctrine, ni Roadmap concurrente, ni spécification d'architecture adoptée.
-@@ -220,3 +220,21 @@ La prochaine réalisation engineering doit intégrer dans le même lot les chang
+@@ -220,3 +220,43 @@ La prochaine réalisation engineering doit intégrer dans le même lot les chang
  - Décisions A1–A13 : arbitrages explicites de Morris en conversation les 09 et 11/12, consolidés ici à sa demande. L'esquisse et le mapping des libellés sont distingués des événements réels et de l'architecture détaillée.
 
  Maintenir ce document comme fil de suivi unique : ajouter les checkpoints, SHA, preuves, réserves, arbitrages, état de recette et prochaine action sans écraser les faits historiques. La publication sur branche candidate ne vaut pas merge. Ne pas inventer de SHA, horodatage fournisseur, état local ni preuve d'exécution.
@@ -1098,11 +1121,37 @@ index d87a1c3e..a9fed6b2 100644
 +Nora reçoit ces faits opérationnels dans le contexte de continuité lorsqu'elle est sollicitée. Aucun appel de modèle par événement.
 +
 +Réserves de ce checkpoint : CA04, CA05 LIVE et CA07 LIVE non exécutés ; le test d'intégration PG du texte transmis n'a pas été rejoué dans ce cycle ; le modèle servi reste non établi tant que le SDK ne le rapporte pas ; à 390 px le repère Pilote existant chevauche le texte du périmètre Git. Prochaine action : revue ChatGPT, puis GO Git et campagne REAL distincts. N05–N06 non réceptionnés. N07 et N08 non commencés.
++
++## 12. Checkpoint de consolidation — 11/12/2026
++
++Morris valide les corrections de revue et demande la publication du candidat sur la branche dédiée, en plus du Review Handoff. Cette consigne vaut pour ce cycle. Elle ne modifie pas la méthode SFIA et n'autorise pas un push universel.
++
++Confidentialité : l'activité nominale ne conserve plus la commande, le chemin, la recherche ni le message d'erreur. Elle conserve la catégorie, la phase, l'identifiant d'appel lorsqu'il existe, et un libellé fonctionnel. Une opération Git distante déclarée ne prouve pas la publication.
++
++Intégrité : l'observation LIVE est écrite sous le verrou de la tentative. Une demande STOP ou une fin déjà établie n'est pas remplacée par l'instantané lu avant l'appel SDK. Une observation fournisseur échouée ne rafraîchit pas l'heure de fraîcheur.
++
++Reprise : un dossier PARTIAL ou FAILED déjà horodaté comme collecté n'est pas rejoué. Sans cet horodatage, la collecte interrompue peut reprendre. Une qualification déjà identifiée en échec n'est pas relancée.
++
++UX : Actualiser est en haut du panneau d'activité. Les opérations Git sont lisibles en français. Les SHA complets restent dans la traçabilité. Le bouton « Consulter le rapport » n'est plus dupliqué. À 390 px, le rail ne garde plus une hauteur de viewport. La carte Git mesurée est dans le flux.
++
++Preuves de consolidation : tests unitaires du lot, test PG `ml5-c1-restitution-destination.pg.test.ts` (6 tests), typecheck `src/` sans erreur nouvelle, captures du harness DEV.
++
++Qualification manuelle restante, sans run dans ce cycle :
++- Environnement : DEV ou RECETTE après un GO de promotion distinct. Entrée : Exécution, suivi d'une tentative autorisée.
++- Activité réelle : lancer une réalisation déjà autorisée et vérifier que les libellés n'affichent ni commande ni chemin. Interdit : un secret ou un argument libre dans l'activité.
++- Interruption : demander STOP pendant le run. Attendu : « arrêt demandé » tant que le fournisseur ne confirme pas, puis « interrompue » si le statut annulé est observé. Interdit : un rollback annoncé ou un second envoi.
++- Nora : demander l'avancement dans le fil. Attendu : les faits Studio, pas une conformité. Preuve : la réponse et l'absence de nouvel essai.
++
++CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE restent ouverts. Ils ne bloquent pas la publication du candidat.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 83070762..98f91656 100644
+index 83070762..e3e8ffdf 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,7 @@
+@@ -1,3 +1,11 @@
++## ÉTAT COURANT — 11/12/2026 — candidat N05–N06 consolidé, publication de branche autorisée
++
++Delivery consolidé sur `fix/next-governed-realization`. Version technique `0.0.0-dev`. Schéma inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA du candidat est celui du commit de ce cycle. RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Aucun dispatch réel. Aucune PR, aucun merge. N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED.
++
 +## ÉTAT COURANT — 11/12/2026 — remédiation N05–N06 en DEV, sans commit ni promotion
 +
 +Delivery non commité sur `fix/next-governed-realization`, base documentaire `12aaa8313ecca3c5021de3a229be304161c79b21`, main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Version technique `0.0.0-dev`. Schéma inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucun nouveau BUILD_ID. RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. DEV visuel 3100, Cursor SCRIPTED, aucun dispatch réel. SDK `@cursor/sdk` 1.4.2 conservé. Le SHA de cette note n'existe pas encore : le diff projet est laissé pour revue. N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED. N07 DEFERRED. N08 NOT RUN.
@@ -1111,12 +1160,16 @@ index 83070762..98f91656 100644
 
  Delivery `2026-12-09-next-n05-integrated-recette`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA servi en RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Le SHA de cette note est le commit documentaire qui la contient : il ne remplace pas le build servi. Arbre `web/` `de725dd3f18502516b8e679cdf040cf336e13b1b`, identique à `8d0b6357` et à `c664fdd9`.
 diff --git a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-index 70979d52..73c02de9 100644
+index 70979d52..4bf5599f 100644
 --- a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
 +++ b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-@@ -1,5 +1,13 @@
+@@ -1,5 +1,17 @@
  # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
++## Checkpoint — 11/12/2026 — consolidation du candidat N05–N06
++
++Le candidat consolidé corrige la confidentialité de l'activité, la concurrence STOP à la persistance, les phases d'activité et la finition UX validée par Morris. Le test PG `ml5-c1-restitution-destination` est passé (6). Les preuves LIVE CA04, CA05, CA07 et CA12 restent hors de ce cycle et sont préparées comme qualification manuelle. Publication Git de la branche dédiée autorisée. Pas de promotion RECETTE.
++
 +## Checkpoint — 11/12/2026 — remédiation intégrée N05–N06, DEV, revue non close
 +
 +N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED. N07 DEFERRED. N08 NOT RUN. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucun nouveau dispatch réel. Aucune promotion.
@@ -1148,7 +1201,7 @@ index f36abce5..f9b7d3ce 100644
                      </>
                    ) : null}
 diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-index 53f202af..9271ae17 100644
+index 53f202af..3fa74b99 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
 @@ -96,10 +96,15 @@ type AttemptRow = {
@@ -1167,7 +1220,15 @@ index 53f202af..9271ae17 100644
        source: string;
        observedAt?: string;
        mode?: string;
-@@ -159,6 +164,7 @@ type AttemptRow = {
+@@ -140,6 +145,7 @@ type AttemptRow = {
+         bounded?: boolean;
+         currentAccess?: string | null;
+         provenance?: string;
++        observedAt?: string | null;
+       };
+       handoffMarkdown?: string | null;
+       interpretation?: { conformance?: string | null } | null;
+@@ -159,11 +165,19 @@ type AttemptRow = {
      contractVersion: number;
      workspaceKey?: string;
      effectProviderMode?: string;
@@ -1175,22 +1236,36 @@ index 53f202af..9271ae17 100644
    };
    createdAt: string;
    updatedAt: string;
-@@ -1245,6 +1251,11 @@ export function CursorRealizationSurface(props: {
+ };
+
++function declaredBranch(report: string | null | undefined): string | null {
++  if (!report) return null;
++  const match = /"branchUsed"\s*:\s*"([^"\\]{1,200})"/.exec(report);
++  const value = match?.[1]?.trim();
++  return value || null;
++}
++
+ type ContractRow = {
+   id: string;
+   contractKey: string;
+@@ -1245,6 +1259,11 @@ export function CursorRealizationSurface(props: {
            projectName={props.projectName ?? "Projet"}
            interventionTitle={contract?.interventionId ? interventionTitle.get(contract.interventionId) ?? null : null}
            contractTitle={contract?.body.title ?? followedAttempt.plan.contractKey}
 +          mission={contract?.body.engagements.willDo ?? null}
 +          gitScope={contract?.body.gitScope}
-+          observedBranch={null}
++          observedBranch={declaredBranch(followedAttempt.live.sdkOriginalReport?.originalText)}
 +          requestedModelId={followedAttempt.plan.modelId ?? null}
 +          appliedModelId={followedAttempt.live.appliedModelId ?? null}
            contractKey={followedAttempt.plan.contractKey}
            contractVersion={followedAttempt.plan.contractVersion}
            modeLabel={
-@@ -1290,13 +1301,14 @@ export function CursorRealizationSurface(props: {
+@@ -1289,14 +1308,15 @@ export function CursorRealizationSurface(props: {
+             interpretation: triple?.interpretation?.conformance === "normalized" ? "variante normalisée" : null,
              reportReceivedAt: followedAttempt.live.sdkOriginalReport?.receivedAt ?? null,
              handoffCollectedAt: triple?.handoff.observedAt ?? null,
-             productionsObservedAt: null,
+-            productionsObservedAt: null,
++            productionsObservedAt: followedAttempt.live.tripleRestitution?.productions.observedAt ?? null,
 +            providerDurationMs: followedAttempt.live.providerDurationMs ?? null,
            }}
            observations={observations}
@@ -1204,7 +1279,7 @@ index 53f202af..9271ae17 100644
                availability: restitutionAvailabilityLabel(triple?.sdk.availability),
                detail: triple?.sdk.reason ?? null,
                currentAccess: triple?.sdk.currentAccess,
-@@ -1304,8 +1316,8 @@ export function CursorRealizationSurface(props: {
+@@ -1304,8 +1324,8 @@ export function CursorRealizationSurface(props: {
              },
              {
                key: "handoff",
@@ -1215,7 +1290,7 @@ index 53f202af..9271ae17 100644
                availability: restitutionAvailabilityLabel(triple?.handoff.availability),
                detail: triple?.handoff.path ?? null,
                currentAccess: triple?.handoff.currentAccess,
-@@ -1314,7 +1326,7 @@ export function CursorRealizationSurface(props: {
+@@ -1314,7 +1334,7 @@ export function CursorRealizationSurface(props: {
              {
                key: "productions",
                label: "Productions Git",
@@ -1224,7 +1299,7 @@ index 53f202af..9271ae17 100644
                availability: restitutionAvailabilityLabel(triple?.productions.availability),
                detail: triple?.productions.commitSha ? triple.productions.commitSha.slice(0, 12) : null,
                currentAccess: triple?.productions.currentAccess === "authorized" || triple?.productions.currentAccess === "inaccessible" || triple?.productions.currentAccess === "unidentified" || triple?.productions.currentAccess === "not_collected" ? triple.productions.currentAccess : null,
-@@ -2121,15 +2133,15 @@ export function CursorRealizationSurface(props: {
+@@ -2121,15 +2141,15 @@ export function CursorRealizationSurface(props: {
                      ) : null}
                      <ul className="fig-followup-restitutions">
                        <li data-testid="restitution-sdk">
@@ -1244,18 +1319,18 @@ index 53f202af..9271ae17 100644
                        </li>
                      </ul>
 diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-index faa22783..7ec38860 100644
+index faa22783..00433794 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
-@@ -1,14 +1,16 @@
+@@ -1,14 +1,15 @@
  "use client";
 
  import { SafeMarkdown } from "@/components/SafeMarkdown";
 +import { gitMandateReading } from "@/domains/execution/git-mandate";
-+import { operationalRealizationFacts } from "@/domains/execution/realization-activity";
++import { cockpitSynthesis } from "@/domains/execution/realization-activity";
  import {
+-  followupCollects,
 +  durationCaption,
-   followupCollects,
    formatFollowupTime,
    mandateRestrictionLine,
    operationalDiagnosticsOf,
@@ -1265,7 +1340,7 @@ index faa22783..7ec38860 100644
    significantFollowupEvent,
    type FollowupAction,
    type FollowupObservation,
-@@ -37,7 +39,12 @@ type Props = {
+@@ -37,7 +38,12 @@ type Props = {
    projectName: string;
    interventionCode?: string | null;
    interventionTitle: string | null;
@@ -1278,7 +1353,7 @@ index faa22783..7ec38860 100644
    contractKey: string;
    contractVersion: number;
    modeLabel: string;
-@@ -91,6 +98,48 @@ function statusTone(item: FollowupRestitution): "ready" | "partial" | "missing"
+@@ -91,6 +97,60 @@ function statusTone(item: FollowupRestitution): "ready" | "partial" | "missing"
    return "ready";
  }
 
@@ -1314,6 +1389,11 @@ index faa22783..7ec38860 100644
 +      <svg {...common}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M5.4 8.2 7.1 9.9 10.7 6.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
 +    );
 +  }
++  if (name === "refresh") {
++    return (
++      <svg {...common}><path d="M13 8a5 5 0 1 1-1.2-3.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /><path d="M13 2.8V5.2H10.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
++    );
++  }
 +  if (name === "terminal") {
 +    return (
 +      <svg {...common}><rect x="2.5" y="3.5" width="11" height="9" rx="1.4" stroke="currentColor" strokeWidth="1.4" /><path d="M5 6.5 7 8l-2 1.5M8.2 9.5H11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -1324,10 +1404,17 @@ index faa22783..7ec38860 100644
 +  );
 +}
 +
++function phaseLabel(phase: string): string {
++  if (phase === "started") return "Commencée";
++  if (phase === "completed") return "Terminée";
++  if (phase === "failed") return "Échouée";
++  return "Phase non établie";
++}
++
  function shortRef(value: string | null, empty: string): string {
    if (!value) return empty;
    return value.length > 12 ? value.slice(0, 12) : value;
-@@ -98,7 +147,7 @@ function shortRef(value: string | null, empty: string): string {
+@@ -98,7 +158,7 @@ function shortRef(value: string | null, empty: string): string {
 
  export function RealizationFollowup(props: Props) {
    const view = projectRealizationFollowup(props.source);
@@ -1336,39 +1423,33 @@ index faa22783..7ec38860 100644
    const events = projectFollowupEvents(props.source);
    const terminalObservation = [...(props.source.observations ?? [])].reverse().find((item) => item.kind === "natural_end") ?? null;
    const finishedView = view.kind === "finished_available" || view.kind === "finished_partial";
-@@ -110,7 +159,6 @@ export function RealizationFollowup(props: Props) {
+@@ -109,8 +169,6 @@ export function RealizationFollowup(props: Props) {
+         ? `Fin observée · ${formatFollowupTime(props.source.terminalObservedAt)}`
          : "Fin observée. Son instant exact n'est pas établi."
      : null;
-   const attemptRef = shortRef(props.technical.attemptId, "1");
+-  const attemptRef = shortRef(props.technical.attemptId, "1");
 -  const contractRef = shortRef(props.contractKey, "contrat");
    const limitLine = mandateRestrictionLine(props.source.mandateRestrictions);
    const diagnostics = operationalDiagnosticsOf(props.source);
    const reportItem = props.restitutions.find((item) => item.key === "report");
-@@ -120,6 +168,23 @@ export function RealizationFollowup(props: Props) {
+@@ -120,6 +178,16 @@ export function RealizationFollowup(props: Props) {
    const repositoryLine = sameRepository
      ? props.repository
      : `Autorisé ${props.authorizedRepository ?? "non établi"} · observé ${props.repository ?? "non observé"}`;
 +  const gitReading = gitMandateReading(props.gitScope);
-+  const synthesis = operationalRealizationFacts(
-+    {
-+      terminalStatus: props.source.terminalStatus,
-+      stopRequestedAt: props.source.stopRequestedAt,
-+      stopObservedAt: props.source.stopObservedAt,
-+      runId: props.source.runId,
-+      observations: props.source.observations,
-+      appliedModelId: props.appliedModelId,
-+      tripleRestitution: {
-+        sdk: { availability: props.source.sdkAvailability },
-+        handoff: { availability: props.source.handoffAvailability },
-+        productions: { availability: props.source.productionsAvailability },
-+      },
-+    },
-+    { requestedModelId: props.requestedModelId },
-+  );
++  const synthesis = cockpitSynthesis({
++    terminalStatus: props.source.terminalStatus,
++    stopRequestedAt: props.source.stopRequestedAt,
++    stopObservedAt: props.source.stopObservedAt,
++    observations: props.source.observations,
++  });
++  const refreshKind = view.action === "reconcile" || view.kind === "running" || view.kind === "blocked" || view.kind === "stop_requested"
++    ? "reconcile"
++    : "refresh";
    const gitFiles = props.productions.filter((item) => item.reason !== "SDK_NATIVE_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");
    const nativeRefs = props.productions.filter((item) => item.reason === "SDK_NATIVE_REFERENCE");
    const manifestRefs = props.productions.filter((item) => item.reason === "MANIFEST_SELF_REFERENCE" || item.reason === "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");
-@@ -128,31 +193,33 @@ export function RealizationFollowup(props: Props) {
+@@ -128,31 +196,33 @@ export function RealizationFollowup(props: Props) {
        <div className="fig-followup">
          <article className="fig-followup-panel" data-testid="followup-identity">
            <div className="fig-followup-identity-body">
@@ -1401,7 +1482,7 @@ index faa22783..7ec38860 100644
 +          <section className="fig-followup-card" data-testid="followup-git">
 +            <h4>Périmètre Git</h4>
 +            {gitReading.lines.map((line) => <p key={line}>{line}</p>)}
-+            {props.observedBranch ? <p>Branche observée : {props.observedBranch}.</p> : <p>Branche observée non établie.</p>}
++            {props.observedBranch ? <p>Branche déclarée : {props.observedBranch}.</p> : null}
 +            {repositoryLine !== props.repository ? <p>{repositoryLine}</p> : null}
 +            {gitReading.alert ? <p className="fig-followup-alert" data-testid="followup-git-alert">{gitReading.alert}</p> : null}
 +            <details className="fig-followup-limits" data-testid="followup-limits">
@@ -1416,12 +1497,28 @@ index faa22783..7ec38860 100644
            </section>
            </div>
            <div className="fig-followup-identity-foot">
-@@ -238,37 +305,60 @@ export function RealizationFollowup(props: Props) {
-               <p className="fig-followup-kicker">Tentative {attemptRef} / observations Cursor</p>
-               <h3 className="fig-followup-mission">Activité de la réalisation</h3>
-               <p className="fig-followup-meta">Derniers événements significatifs · provenance explicite</p>
+@@ -235,40 +305,74 @@ export function RealizationFollowup(props: Props) {
+           ) : null}
+           {props.panel === "activity" ? (
+             <div className="fig-followup-stack">
+-              <p className="fig-followup-kicker">Tentative {attemptRef} / observations Cursor</p>
+-              <h3 className="fig-followup-mission">Activité de la réalisation</h3>
+-              <p className="fig-followup-meta">Derniers événements significatifs · provenance explicite</p>
 -              <div className="fig-followup-activity" data-testid="followup-events">
-+              <p className="fig-followup-meta">Le suivi s&apos;actualise seul. Actualiser reste un recours.</p>
++              <div className="fig-followup-activity-head">
++                <h3 className="fig-followup-mission">Activité de la réalisation</h3>
++                <button
++                  type="button"
++                  className="fig-followup-refresh"
++                  data-testid="followup-refresh"
++                  aria-label="Actualiser l'activité"
++                  disabled={props.busy}
++                  onClick={() => props.onAction(refreshKind)}
++                >
++                  <ActivityGlyph name="refresh" />
++                  <span>Actualiser</span>
++                </button>
++              </div>
 +              <div className="fig-followup-activity" data-testid="followup-events" aria-live="polite">
                  {events.length === 0 ? <p>Aucune observation enregistrée.</p> : events.map((event, index) => (
 -                  <p className="fig-followup-event" data-significant={significantFollowupEvent(event) ? "true" : undefined} key={`${event.at ?? "none"}-${index}`}>
@@ -1432,6 +1529,7 @@ index faa22783..7ec38860 100644
 -                    <span>{event.summary}</span>
 +                    <span>
 +                      {event.summary}
++                      {event.phase ? <em className="fig-followup-event-detail">{phaseLabel(event.phase)}</em> : null}
 +                      {event.detail ? <em className="fig-followup-event-detail">{event.detail}</em> : null}
 +                    </span>
                    </p>
@@ -1496,7 +1594,7 @@ index faa22783..7ec38860 100644
                </ul>
                <div className="fig-followup-dock">
                <div className="fig-followup-trace-row">
-@@ -284,6 +374,8 @@ export function RealizationFollowup(props: Props) {
+@@ -284,6 +388,8 @@ export function RealizationFollowup(props: Props) {
                      <div><dt>Empreinte du rapport</dt><dd><code>{props.technical.fingerprint ?? "non établie"}</code></dd></div>
                      <div><dt>Commit du handoff</dt><dd><code>{props.handoffSha ?? "non établi"}</code></dd></div>
                      <div><dt>Référence du contrat</dt><dd><code>{props.contractKey}</code></dd></div>
@@ -1505,6 +1603,31 @@ index faa22783..7ec38860 100644
                      <div><dt>Restrictions de mandat</dt><dd>{limitLine}</dd></div>
                      <div><dt>Diagnostics opérationnels</dt><dd>{diagnostics.join(" · ") || "aucun"}</dd></div>
                      <div><dt>Réserves</dt><dd>{view.reserves.join(" · ") || "aucune réserve enregistrée"}</dd></div>
+@@ -295,23 +401,14 @@ export function RealizationFollowup(props: Props) {
+                 {view.action === "stop" ? (
+                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-stop" disabled={props.busy} onClick={() => props.onAction("stop")}>Demander STOP</button>
+                 ) : null}
+-                {view.action === "reconcile" || view.action === "refresh" ? (
+-                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid={view.action === "refresh" ? "followup-action-refresh" : "followup-action-reconcile"} disabled={props.busy} onClick={() => props.onAction(view.action === "refresh" ? "refresh" : "reconcile")}>Actualiser</button>
+-                ) : null}
+                 {view.action === "resume" ? (
+                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-resume" disabled={props.busy} onClick={() => props.onAction("resume")}>Reprendre la réalisation</button>
+                 ) : null}
+-                {view.action === "report" ? (
+-                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-report" disabled={props.busy || !reportItem?.consultable} onClick={() => { if (reportItem?.consultable) props.onPanel("report"); }}>Consulter le rapport</button>
+-                ) : null}
+               </div>
+               <div className="fig-followup-actions fig-followup-actions-secondary">
+-                {followupCollects(view.kind) && view.action !== "refresh" && view.action !== "reconcile" ? (
+-                  <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser</button>
+-                ) : null}
+                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
+               </div>
+-              <p className="fig-followup-observed">{view.reminder}</p>
++              {view.reminder && view.kind !== "finished_available" ? <p className="fig-followup-observed">{view.reminder}</p> : null}
+               </div>
+             </div>
+           ) : null}
 diff --git a/projects/sfia-studio-next/web/src/components/figma/VisualReferenceFrame.tsx b/projects/sfia-studio-next/web/src/components/figma/VisualReferenceFrame.tsx
 index e7b2ad58..b814c97c 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/VisualReferenceFrame.tsx
@@ -1527,29 +1650,31 @@ index e7b2ad58..b814c97c 100644
          contractKey={identity.contractKey}
          contractVersion={identity.contractVersion}
 diff --git a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-index 69fccdd3..f7d82465 100644
+index 69fccdd3..6f47dbb8 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
 +++ b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
-@@ -19,6 +19,9 @@ export type FollowupAction = "stop" | "reconcile" | "refresh" | "report" | "resu
+@@ -19,6 +19,10 @@ export type FollowupAction = "stop" | "reconcile" | "refresh" | "report" | "resu
 
  export type FollowupObservation = {
    summary: string;
 +  detail?: string | null;
 +  category?: string | null;
 +  icon?: string | null;
++  phase?: string | null;
    source?: string | null;
    observedAt?: string | null;
    mode?: string | null;
-@@ -29,6 +32,8 @@ export type FollowupEvent = {
+@@ -29,6 +33,9 @@ export type FollowupEvent = {
    at: string | null;
    source: string;
    summary: string;
 +  detail?: string | null;
 +  icon?: string | null;
++  phase?: string | null;
    significant?: boolean;
  };
 
-@@ -44,6 +49,7 @@ export type FollowupSource = {
+@@ -44,6 +51,7 @@ export type FollowupSource = {
    ackReceivedAt?: string | null;
    runObservedAt?: string | null;
    terminalObservedAt?: string | null;
@@ -1557,7 +1682,7 @@ index 69fccdd3..f7d82465 100644
    stopRequestedAt?: string | null;
    stopObservedAt?: string | null;
    terminalStatus?: string | null;
-@@ -174,15 +180,30 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
+@@ -174,15 +182,30 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
      return view({
        kind: "stopped",
        badge: "Arrêtée",
@@ -1590,7 +1715,7 @@ index 69fccdd3..f7d82465 100644
    if (input.terminalStatus === "error" || input.status === "FAILED") {
      return view({
        kind: "failed",
-@@ -212,10 +233,8 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
+@@ -212,10 +235,8 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
          ? "Le run est terminé. Studio a reçu la synthèse SDK et retrouvé les deux références Git."
          : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
        reminder: complete
@@ -1598,12 +1723,12 @@ index 69fccdd3..f7d82465 100644
 -          ? "3/3 disponibles · qualification D8/D9 au lot 3."
 -          : "3/3 collectées · l'accès courant se vérifie sur chaque ligne."
 -        : "Actualiser la collecte relit la même tentative.",
-+        ? "Les trois restitutions techniques sont collectées. Cela ne qualifie pas la conformité."
-+        : "Le retour technique est partiel. La collecte relit la même tentative.",
++        ? "La conformité reste à qualifier."
++        : "Une restitution technique manque encore.",
        action: complete ? "report" : "refresh",
        tone: complete ? "done" : "warn",
      }, availableCount, reserves);
-@@ -350,6 +369,29 @@ export function realizationDuration(input: FollowupSource): string | null {
+@@ -350,6 +371,29 @@ export function realizationDuration(input: FollowupSource): string | null {
    return observedDuration(start, end);
  }
 
@@ -1633,7 +1758,7 @@ index 69fccdd3..f7d82465 100644
  /** Contract texts already persisted. Observation codes are not accepted here. */
  export function mandateRestrictionsFromContract(body: {
    stopConditions?: string[] | null;
-@@ -381,6 +423,15 @@ export function followupCollects(kind: FollowupKind): boolean {
+@@ -381,6 +425,15 @@ export function followupCollects(kind: FollowupKind): boolean {
    return kind === "finished_available" || kind === "finished_partial" || kind === "stopped" || kind === "failed";
  }
 
@@ -1649,18 +1774,19 @@ index 69fccdd3..f7d82465 100644
  export function significantFollowupEvent(event: FollowupEvent): boolean {
    return event.significant === true || /^(Fin du run|Échec du run|Rapport original reçu|Review Handoff collecté|Productions Git observées)/.test(event.summary);
  }
-@@ -390,7 +441,9 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
+@@ -390,7 +443,10 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
      at: item.observedAt ?? null,
      source: item.source ?? "Studio",
      summary: item.summary,
 -    significant: item.kind === "natural_end",
 +    detail: item.detail ?? null,
 +    icon: item.icon ?? iconForKind(item.kind),
++    phase: item.phase ?? null,
 +    significant: item.kind === "natural_end" || item.kind === "failure" || item.kind === "stop_confirmed",
    }));
    const hasNaturalEnd = (input.observations ?? []).some((item) => item.kind === "natural_end");
    const finishedNow = input.terminalStatus === "finished" || input.status === "COMPLETED";
-@@ -418,9 +471,15 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
+@@ -418,9 +474,15 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
    if (input.productionsObservedAt) {
      events.push({ at: input.productionsObservedAt, source: "Git", summary: "Productions Git observées." });
    }
@@ -1713,7 +1839,7 @@ index 4019b0cb..7e683158 100644
 
  /** Reading aid for the three known restitutions. The stored sentence remains the opposable text. */
 diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-index 0a8edf3c..711505aa 100644
+index 0a8edf3c..21245d01 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
 +++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
 @@ -7799,8 +7799,9 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
@@ -1728,10 +1854,28 @@ index 0a8edf3c..711505aa 100644
    margin-top: 12px;
    padding: 4px 13px;
    overflow: auto;
-@@ -7808,9 +7809,31 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
+@@ -7808,9 +7809,49 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
    border-radius: 8px;
    background: #1b2639;
  }
++.fig-followup-activity-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
++.fig-followup-activity-head .fig-followup-mission { margin: 0; }
++.fig-followup-refresh {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  flex: 0 0 auto;
++  min-height: 32px;
++  padding: 0 10px;
++  border: 1px solid #2b3850;
++  border-radius: 8px;
++  background: #1b2639;
++  color: #d5dcf0;
++  font-size: 12px;
++  cursor: pointer;
++}
++.fig-followup-refresh:disabled { opacity: 0.55; cursor: default; }
++.fig-followup-refresh:focus-visible { outline: 2px solid #7477ed; outline-offset: 2px; }
 +.fig-followup-glyph { color: #8ea0c0; display: inline-flex; margin-top: 2px; }
 +.fig-followup-event[data-significant="true"] .fig-followup-glyph { color: #6cdbba; }
 +.fig-followup-event-detail { display: block; color: #a3b0c7; font-style: normal; font-size: 12px; margin-top: 2px; }
@@ -1761,7 +1905,7 @@ index 0a8edf3c..711505aa 100644
    gap: 8px;
    margin: 0;
    padding: 11px 0;
-@@ -7818,8 +7841,7 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
+@@ -7818,8 +7859,7 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
    overflow-wrap: anywhere;
  }
  .fig-followup-event:first-child { border-top: 0; }
@@ -1771,7 +1915,26 @@ index 0a8edf3c..711505aa 100644
  .fig-followup-event span:nth-child(3) { color: #f3f5ff; font-size: 13px; }
  .fig-followup-restitutions { list-style: none; margin: 8px 0 0; padding: 0; }
  .fig-cursor-realization .fig-followup-restitutions > li,
-@@ -7946,7 +7968,12 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
+@@ -7842,10 +7882,14 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
+ .fig-followup-restitution-access { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+ .fig-followup-restitution-copy strong { color: #f3f5ff; font-size: 14px; font-weight: 600; }
+ .fig-followup-restitution-copy span { color: #a3b0c7; font-size: 12px; }
+-.fig-followup-restitution-access > span { color: #a3b0c7; font-size: 12px; font-weight: 600; text-align: left; }
+-.fig-followup-restitution-access > span[data-tone="ready"] { color: #6cdbba; }
+-.fig-followup-restitution-access > span[data-tone="partial"] { color: #e6ba76; }
+-.fig-followup-restitution-access > span[data-tone="missing"] { color: #7787a4; }
++.fig-followup-restitution-row > span[data-tone],
++.fig-followup-restitution-access > span { color: #a3b0c7; font-size: 12px; font-weight: 600; text-align: right; }
++.fig-followup-restitution-access > span[data-tone="ready"],
++.fig-followup-restitution-row > span[data-tone="ready"] { color: #6cdbba; }
++.fig-followup-restitution-access > span[data-tone="partial"],
++.fig-followup-restitution-row > span[data-tone="partial"] { color: #e6ba76; }
++.fig-followup-restitution-access > span[data-tone="missing"],
++.fig-followup-restitution-row > span[data-tone="missing"] { color: #8ea0c0; }
+ .fig-followup-quiet {
+   border: 0;
+   background: transparent;
+@@ -7946,7 +7990,12 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
    .fig-followup-identity-body { min-height: auto; overflow: visible; }
  }
  @media (max-height: 860px) {
@@ -1786,9 +1949,18 @@ index 0a8edf3c..711505aa 100644
 
  .fig-cursor-realization {
 diff --git a/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts b/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts
-index 3832d7ce..6ffa578a 100644
+index 3832d7ce..5e25671c 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts
 +++ b/projects/sfia-studio-next/web/src/components/figma/visual-reference-fixtures.ts
+@@ -30,7 +30,7 @@ export function finishedReferenceSource(): FollowupSource {
+         observedAt: "2026-12-01T08:52:30.000Z",
+         source: "Git",
+         kind: "activity",
+-        summary: "Productions publiées · workSha vérifié",
++        summary: "Productions publiées",
+       },
+       {
+         observedAt: "2026-12-01T08:53:55.000Z",
 @@ -52,8 +52,8 @@ export function finishedReferenceRestitutions(): FollowupRestitution[] {
    return [
      {
@@ -1857,6 +2029,30 @@ index 3832d7ce..6ffa578a 100644
    ];
  }
 
+diff --git a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
+index 9a394b98..0c7354f7 100644
+--- a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
++++ b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
+@@ -417,6 +417,19 @@ html.studio-shell-lock body {
+     flex-direction: column;
+   }
+
++  aside.studio-shell-rail,
++  .studio-shell-rail-inner {
++    position: relative;
++    height: auto !important;
++    max-height: none !important;
++    width: 100% !important;
++    overflow: visible;
++  }
++
++  .studio-shell-rail-foot {
++    position: static;
++  }
++
+   .studio-shell-main {
+     padding: 1rem 1rem 1.25rem;
+   }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts
 index fc8a3c18..61bd4853 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts
@@ -2095,24 +2291,87 @@ index 16f53606..9348bafe 100644
  }
 
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
-index 134dd204..8a483de8 100644
+index 134dd204..74662801 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
-@@ -23,6 +23,9 @@ export type AttemptObservation = {
+@@ -23,6 +23,10 @@ export type AttemptObservation = {
    observedAt: string;
    occurredAt?: string | null;
    summary: string;
 +  detail?: string | null;
 +  category?: string | null;
 +  icon?: string | null;
++  phase?: "started" | "completed" | "failed" | null;
    mode: "SCRIPTED" | "LIVE" | "STUDIO";
  };
 
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-index 99dcb41c..369f5249 100644
+index 99dcb41c..59000251 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-@@ -1629,7 +1629,22 @@ export async function dispatchCursorExecution(input: {
+@@ -102,6 +102,61 @@ async function mergeLockedProjection(
+   });
+ }
+
++/**
++ * Persists one observation under the attempt row lock.
++ * A STOP or a terminal fact written during the provider read is not replaced
++ * by the snapshot taken before that read.
++ */
++async function persistObservedProjection(
++  attemptId: string,
++  patch: Partial<CursorLiveProjection>,
++  options?: { completeIfDispatched?: boolean },
++): Promise<{ status: string; live: CursorLiveProjection } | null> {
++  return db.transaction(async (tx) => {
++    const row = (
++      await tx
++        .select()
++        .from(effectAttempts)
++        .where(eq(effectAttempts.id, attemptId))
++        .for("update")
++        .limit(1)
++    )[0];
++    if (!row) return null;
++    const current = parseLive(row.resultJson);
++    const {
++      stopRequestedAt: _ignoredStop,
++      transmissionText: _ignoredText,
++      transmissionFingerprint: _ignoredFp,
++      limits: incomingLimits,
++      ...safePatch
++    } = patch;
++    const stopConfirmed =
++      safePatch.terminalStatus === "cancelled" && current.stopRequestedAt && !current.stopObservedAt
++        ? new Date().toISOString()
++        : undefined;
++    const live = mergeAttemptProjection(current, {
++      ...safePatch,
++      limits: [...new Set([...(current.limits ?? []), ...(incomingLimits ?? [])])],
++      ...(stopConfirmed ? { stopObservedAt: stopConfirmed } : {}),
++    });
++    const terminal =
++      live.terminalStatus === "finished" ||
++      live.terminalStatus === "error" ||
++      live.terminalStatus === "cancelled";
++    const status =
++      options?.completeIfDispatched && terminal && row.status === "DISPATCHED" ? "COMPLETED" : row.status;
++    await tx
++      .update(effectAttempts)
++      .set({
++        resultJson: JSON.stringify(live),
++        status,
++        updatedAt: new Date(),
++      })
++      .where(eq(effectAttempts.id, attemptId));
++    return { status, live };
++  });
++}
++
+ function effectAlreadyObservable(live: CursorLiveProjection): boolean {
+   return Boolean(
+     live.providerInvokedAt || live.ackReceivedAt || live.runObservedAt || live.agentId || live.runId,
+@@ -1629,7 +1684,23 @@ export async function dispatchCursorExecution(input: {
      limits: dispatched.limits,
      observationState: "current" as const,
      observationFreshAt: dispatched.runObservedAt ?? new Date().toISOString(),
@@ -2130,12 +2389,13 @@ index 99dcb41c..369f5249 100644
 +        detail: item.detail,
 +        category: item.category,
 +        icon: item.icon,
++        phase: item.phase,
 +        mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
 +      })),
        ...(dispatched.runId
          ? [
              {
-@@ -2228,15 +2243,61 @@ export async function reconcileCursorExecution(input: {
+@@ -2228,15 +2299,62 @@ export async function reconcileCursorExecution(input: {
        workspaceCwd: plan.workspaceCwd,
        realEffectAuthorized: true,
      });
@@ -2152,6 +2412,7 @@ index 99dcb41c..369f5249 100644
 +      detail: item.detail,
 +      category: item.category,
 +      icon: item.icon,
++      phase: item.phase,
 +      mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
 +    }));
 +    const terminalRows =
@@ -2204,11 +2465,75 @@ index 99dcb41c..369f5249 100644
      const terminal =
        nextLive.terminalStatus === "finished" ||
        nextLive.terminalStatus === "error" ||
+@@ -2284,19 +2402,16 @@ export async function reconcileCursorExecution(input: {
+           };
+         }
+       } else {
+-        await db
+-          .update(effectAttempts)
+-          .set({
+-            status: "COMPLETED",
+-            resultJson: JSON.stringify(payload),
+-            updatedAt: new Date(),
+-          })
+-          .where(
+-            and(
+-              eq(effectAttempts.id, row.id),
+-              eq(effectAttempts.status, "DISPATCHED"),
+-            ),
+-          );
++        const persisted = await persistObservedProjection(row.id, payload, { completeIfDispatched: true });
++        if (persisted) {
++          return {
++            attemptId: row.id,
++            status: persisted.status as "COMPLETED",
++            live: persisted.live,
++            limits: persisted.live.limits ?? [],
++            scriptedReportMarkdown: observedReport,
++          };
++        }
+       }
+       // C21 — autonomous restitution after LIVE terminal.
+       try {
+@@ -2326,24 +2441,17 @@ export async function reconcileCursorExecution(input: {
+         scriptedReportMarkdown: observedReport,
+       };
+     }
+-    // Non-terminal observation — persist activity, stay DISPATCHED.
+-    await db
+-      .update(effectAttempts)
+-      .set({
+-        resultJson: JSON.stringify(nextLive),
+-        updatedAt: new Date(),
+-      })
+-      .where(
+-        and(
+-          eq(effectAttempts.id, row.id),
+-          eq(effectAttempts.status, "DISPATCHED"),
+-        ),
+-      );
++    const failedObservation = { ...nextLive, observationState: "unavailable" as const };
++    delete failedObservation.observationFreshAt;
++    const persisted = await persistObservedProjection(
++      row.id,
++      observed.observationRead ? nextLive : failedObservation,
++    );
+     return {
+       attemptId: row.id,
+-      status: "DISPATCHED" as const,
+-      live: nextLive,
+-      limits: nextLive.limits ?? [],
++      status: (persisted?.status ?? "DISPATCHED") as "DISPATCHED",
++      live: persisted?.live ?? nextLive,
++      limits: persisted?.live.limits ?? nextLive.limits ?? [],
+     };
+   }
+
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-autonomous-restitution.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-autonomous-restitution.ts
-index 195ef1c8..2fe36a0e 100644
+index 195ef1c8..ab8376a6 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-autonomous-restitution.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-autonomous-restitution.ts
-@@ -102,6 +102,24 @@ function isTerminal(live: LiveWithRestitution, status: string): boolean {
+@@ -102,6 +102,30 @@ function isTerminal(live: LiveWithRestitution, status: string): boolean {
    return t === "finished" || t === "error" || t === "cancelled";
  }
 
@@ -2223,9 +2548,15 @@ index 195ef1c8..2fe36a0e 100644
 +}): "skip" | "collect" | "qualify" {
 +  if (!isTerminal(input.live, input.status)) return "skip";
 +  const status = input.live.restitutionPipelineStatus ?? null;
-+  if (status === "PARTIAL" || status === "COMPLETE" || status === "FAILED") return "skip";
++  const concluded = Boolean(input.live.tripleRestitution?.collectedAt || input.live.restitutionCompletedAt);
++  if (status === "COMPLETE") return "skip";
++  if (status === "PARTIAL" || status === "FAILED") {
++    if (concluded) return "skip";
++    if (status === "FAILED" && input.live.restitutionQualificationId) return "skip";
++    return "collect";
++  }
 +  if (status === "QUALIFYING" || status === "NORA") return "qualify";
-+  if (input.live.tripleRestitution?.collectedAt || input.live.restitutionCompletedAt) return "skip";
++  if (concluded) return "skip";
 +  if (status === "COLLECTING" || status === "IDLE" || status == null) return "collect";
 +  return "skip";
 +}
@@ -2233,7 +2564,7 @@ index 195ef1c8..2fe36a0e 100644
  function mintOwnerToken(): string {
    return `rst_${randomBytes(16).toString("hex")}`;
  }
-@@ -1652,27 +1670,10 @@ export async function resumeIncompleteRestitutions(): Promise<{
+@@ -1652,27 +1676,10 @@ export async function resumeIncompleteRestitutions(): Promise<{
    let resumed = 0;
    for (const row of rows) {
      const live = parseLive(row.resultJson);
@@ -2264,7 +2595,7 @@ index 195ef1c8..2fe36a0e 100644
          const r = await runAutonomousRestitutionAfterTerminal({
            pilotId: row.pilotId,
            projectId: row.projectId,
-@@ -1682,59 +1683,27 @@ export async function resumeIncompleteRestitutions(): Promise<{
+@@ -1682,59 +1689,27 @@ export async function resumeIncompleteRestitutions(): Promise<{
          if (r.ran) {
            resumed += 1;
            attemptIds.push(row.id);
@@ -2339,6 +2670,20 @@ index 195ef1c8..2fe36a0e 100644
 -  return { resumed, attemptIds, deferredNora: [...new Set(deferredNora)] };
 +  return { resumed, attemptIds, deferredNora };
  }
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
+index 2f0dff95..086232ce 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-claim.ts
+@@ -308,6 +308,9 @@ export async function persistCursorOwnedResult(input: {
+     if (previous.terminalStatus === "finished" || previous.terminalStatus === "cancelled") {
+       merged = { ...merged, terminalStatus: previous.terminalStatus };
+     }
++    if (merged.terminalStatus === "cancelled" && merged.stopRequestedAt && !previous.stopObservedAt && !merged.stopObservedAt) {
++      merged = { ...merged, stopObservedAt: new Date().toISOString() };
++    }
+     const nextClaim = input.release ? releaseClaim(extendClaim(claim)) : extendClaim(claim);
+     const nextJson = writeClaimInto(JSON.stringify(merged), nextClaim);
+     const updated = await tx
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
 index d611d6c7..fd404fab 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
@@ -2668,6 +3013,629 @@ index d611d6c7..fd404fab 100644
      limits: [
        "LIVE_SDK",
        `API_KEY_SOURCE_${keyResolved.source}`,
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/git-mandate.ts b/projects/sfia-studio-next/web/src/domains/execution/git-mandate.ts
+new file mode 100644
+index 00000000..59dff2ec
+--- /dev/null
++++ b/projects/sfia-studio-next/web/src/domains/execution/git-mandate.ts
+@@ -0,0 +1,241 @@
++/**
++ * Canonical Git mandate stated by Nora.
++ * Absence is not a prohibition. Prose never grants an operation.
++ */
++
++import type { TechnicalContractBody } from "./types";
++
++export const PUBLICATION_OPERATIONS = ["create_branch", "commit", "push"] as const;
++export type PublicationOperation = (typeof PUBLICATION_OPERATIONS)[number];
++export type BranchChoice = "imposed" | "delegated" | "unspecified";
++
++export type StatedGitMandate = {
++  gitNeed: "required" | "not_required" | "unknown";
++  gitEffect: "read" | "mutate" | "none" | null;
++  repositoryFullName: string | null;
++  baseRef: string | null;
++  workBranch: string | null;
++  /** Present only when Nora sent the field, including an empty list. */
++  publicationOps?: PublicationOperation[] | null;
++  excludedPublicationOps?: PublicationOperation[] | null;
++  branchChoice?: BranchChoice | null;
++  baseSha?: string | null;
++};
++
++function clean(value: string | null | undefined): string | null {
++  const text = value?.trim() ?? "";
++  return text || null;
++}
++
++function uniqueOps(values: PublicationOperation[] | null | undefined): PublicationOperation[] {
++  const seen = new Set<PublicationOperation>();
++  for (const value of values ?? []) {
++    if (PUBLICATION_OPERATIONS.includes(value)) seen.add(value);
++  }
++  return PUBLICATION_OPERATIONS.filter((op) => seen.has(op));
++}
++
++/** Maps an explicit Nora statement. Omitted arrays stay omitted. */
++export function gitScopeFromStatedMandate(input: StatedGitMandate): TechnicalContractBody["gitScope"] {
++  const repositoryFullName = clean(input.repositoryFullName);
++  const baseRef = clean(input.baseRef);
++  const workBranch = clean(input.workBranch);
++  const sha = clean(input.baseSha);
++  const baseSha = sha && /^[0-9a-f]{40}$/i.test(sha) ? sha.toLowerCase() : null;
++  const stated = {
++    ...(repositoryFullName ? { repositoryFullName } : {}),
++    ...(baseRef ? { baseRef } : {}),
++    ...(workBranch ? { workBranch } : {}),
++    ...(baseSha ? { baseSha } : {}),
++    ...(Array.isArray(input.publicationOps) ? { publicationOps: uniqueOps(input.publicationOps) } : {}),
++    ...(Array.isArray(input.excludedPublicationOps) && input.excludedPublicationOps.length > 0
++      ? { excludedPublicationOps: uniqueOps(input.excludedPublicationOps) }
++      : {}),
++    ...(input.branchChoice ? { branchChoice: input.branchChoice } : {}),
++  };
++  if (input.gitNeed === "unknown") {
++    return { required: false, determinantUnknown: true, ...stated };
++  }
++  if (input.gitNeed === "not_required") {
++    return { required: false, determinantUnknown: false, gitEffect: "none", businessMutation: false, ...stated };
++  }
++  if (input.gitEffect === "read" || input.gitEffect === "mutate") {
++    return {
++      required: true,
++      determinantUnknown: false,
++      gitEffect: input.gitEffect,
++      businessMutation: input.gitEffect === "mutate",
++      ...stated,
++    };
++  }
++  return { required: true, determinantUnknown: false, ...stated };
++}
++
++export function gitMandateInconsistencies(scope: TechnicalContractBody["gitScope"]): string[] {
++  if (!scope) return [];
++  const issues: string[] = [];
++  const ops = scope.publicationOps;
++  const excluded = scope.excludedPublicationOps ?? [];
++  if (ops) {
++    const overlap = ops.filter((op) => excluded.includes(op));
++    if (overlap.length > 0) {
++      issues.push(`Opération à la fois prévue et exclue : ${overlap.join(", ")}.`);
++    }
++  }
++  if (scope.branchChoice === "imposed" && !scope.workBranch?.trim()) {
++    issues.push("Une branche imposée est déclarée sans nom.");
++  }
++  if (!scope.determinantUnknown && scope.required === false && scope.gitEffect === "none") {
++    if (ops && ops.length > 0) {
++      issues.push("Git est déclaré non requis alors que des opérations sont prévues.");
++    }
++  }
++  if (scope.gitEffect === "read" && ops?.some((op) => op === "commit" || op === "push")) {
++    issues.push("L'effet déclaré est une consultation, avec une écriture ou une publication prévue.");
++  }
++  if (scope.gitEffect === "none" && ops && ops.length > 0) {
++    issues.push("L'effet déclaré est nul, avec des opérations prévues.");
++  }
++  if (scope.gitEffect === "mutate" && ops && !ops.includes("commit") && ops.includes("push")) {
++    issues.push("Une publication distante est prévue sans commit prévu.");
++  }
++  return issues;
++}
++
++export function publicationOpsPhrase(scope: TechnicalContractBody["gitScope"]): string {
++  if (!scope || scope.publicationOps === undefined) return "non établies";
++  if (scope.publicationOps.length === 0) return "aucune, explicitement";
++  return scope.publicationOps.join(", ");
++}
++
++export function gitMandateProjectionLines(scope: TechnicalContractBody["gitScope"]): string[] {
++  if (!scope) return ["Git indiqué : non établi"];
++  const need = scope.determinantUnknown ? "non établi" : scope.required ? "oui" : "non";
++  const mutation =
++    scope.businessMutation === true ? "oui" : scope.businessMutation === false ? "non" : "non établie";
++  const branch = branchPhrase(scope);
++  const lines = [
++    `Git indiqué : ${need}`,
++    `Dépôt indiqué : ${scope.repositoryFullName?.trim() || "non indiqué"}`,
++    `Opérations indiquées : ${publicationOpsPhrase(scope)}`,
++    `Opérations exclues : ${(scope.excludedPublicationOps ?? []).join(", ") || "non établies"}`,
++    `Modification indiquée : ${mutation}`,
++    `Référence indiquée : ${scope.baseRef?.trim() || "non indiquée"}`,
++    `Branche indiquée : ${branch}`,
++    `SHA indiqué : ${scope.baseSha?.trim() || "non indiqué"}`,
++    `Chemin indiqué : ${scope.restitutionFolderRule?.trim() || "non indiqué"}`,
++    `Effet indiqué : ${scope.gitEffect ?? "non indiqué"}`,
++  ];
++  const issues = gitMandateInconsistencies(scope);
++  if (issues.length > 0) lines.push(`Incohérence de mandat : ${issues.join(" ")}`);
++  return lines;
++}
++
++function publicationLabel(op: string): string {
++  if (op === "create_branch") return "Création de branche";
++  if (op === "commit") return "Commit";
++  if (op === "push") return "Publication";
++  return "Opération non qualifiée";
++}
++
++function branchPhrase(scope: { workBranch?: string | null; branchChoice?: BranchChoice | null }): string {
++  const name = scope.workBranch?.trim() || "";
++  if (scope.branchChoice === "delegated") {
++    return name ? `${name} (nom proposé, choix délégué)` : "choix délégué à l'exécuteur";
++  }
++  if (scope.branchChoice === "imposed") return name || "imposée, nom absent";
++  if (scope.branchChoice === "unspecified") return name || "non qualifiée";
++  return name || "non indiquée";
++}
++
++/** Short lines for the cockpit. They do not authorize anything. */
++export function gitMandateReading(scope: {
++  required: boolean;
++  determinantUnknown?: boolean;
++  repositoryFullName?: string | null;
++  baseRef?: string | null;
++  workBranch?: string | null;
++  baseSha?: string | null;
++  publicationOps?: readonly string[] | null;
++  excludedPublicationOps?: readonly string[] | null;
++  branchChoice?: BranchChoice | null;
++  gitEffect?: "read" | "mutate" | "none" | null;
++} | null | undefined): {
++  lines: string[];
++  alert: string | null;
++} {
++  if (!scope) {
++    return { lines: ["Besoin Git non indiqué."], alert: null };
++  }
++  const need = scope.determinantUnknown
++    ? "Besoin Git non établi."
++    : scope.required
++      ? "Git est nécessaire."
++      : "Git n'est pas nécessaire.";
++  const effect =
++    scope.gitEffect === "read"
++      ? "Effet : consultation."
++      : scope.gitEffect === "mutate"
++        ? "Effet : modification du dépôt."
++        : scope.gitEffect === "none"
++          ? "Effet : aucun."
++          : "Effet non établi.";
++  const repo = scope.repositoryFullName?.trim()
++    ? `Dépôt : ${scope.repositoryFullName.trim()}.`
++    : "Dépôt non nommé.";
++  const ops =
++    scope.publicationOps == null
++      ? "Opérations prévues non établies."
++      : scope.publicationOps.length === 0
++        ? "Aucune opération de publication prévue."
++        : `Opérations prévues : ${scope.publicationOps.map(publicationLabel).join(" · ")}.`;
++  const excluded =
++    scope.excludedPublicationOps && scope.excludedPublicationOps.length > 0
++      ? `Opérations exclues : ${scope.excludedPublicationOps.join(", ")}.`
++      : null;
++  const baseName = scope.baseRef?.trim();
++  const base = baseName ? `Base : ${baseName}.` : null;
++  const branchName = branchPhrase(scope);
++  const branch = branchName === "non indiquée" ? null : `Branche prévue : ${branchName}.`;
++  const known = (scope.publicationOps ?? []).filter((op): op is PublicationOperation =>
++    (PUBLICATION_OPERATIONS as readonly string[]).includes(op),
++  );
++  const issues = gitMandateInconsistencies({
++    required: scope.required,
++    determinantUnknown: scope.determinantUnknown,
++    repositoryFullName: scope.repositoryFullName,
++    baseRef: scope.baseRef,
++    workBranch: scope.workBranch,
++    baseSha: scope.baseSha,
++    publicationOps: scope.publicationOps == null ? undefined : known,
++    excludedPublicationOps: (scope.excludedPublicationOps ?? []).filter((op): op is PublicationOperation =>
++      (PUBLICATION_OPERATIONS as readonly string[]).includes(op),
++    ),
++    branchChoice: scope.branchChoice ?? undefined,
++    gitEffect: scope.gitEffect ?? undefined,
++  });
++  return {
++    lines: [need, effect, repo, ops, excluded, base, branch].filter((line): line is string => Boolean(line)),
++    alert: issues.length > 0 ? issues.join(" ") : null,
++  };
++}
++
++export function gitMandateInstructionNote(scope: TechnicalContractBody["gitScope"]): string | null {
++  if (!scope) return null;
++  const issues = gitMandateInconsistencies(scope);
++  const ops =
++    scope.publicationOps === undefined
++      ? "Les opérations Git prévues ne sont pas structurées. Cette absence n'interdit ni n'autorise une opération."
++      : scope.publicationOps.length === 0
++        ? "Aucune opération de publication n'est prévue. Cette liste vide est explicite."
++        : `Opérations prévues, sans être une autorisation effective : ${scope.publicationOps.join(", ")}.`;
++  const branch =
++    scope.branchChoice === "delegated"
++      ? "Le nom de branche peut être choisi par l'exécuteur. La branche prévue n'est pas la branche observée."
++      : scope.branchChoice === "imposed"
++        ? "La branche nommée est imposée. La branche réellement utilisée peut encore en différer."
++        : null;
++  return [ops, branch, issues.length ? `Incohérence à présenter au Pilote : ${issues.join(" ")}` : null]
++    .filter(Boolean)
++    .join(" ");
++}
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts b/projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts
+new file mode 100644
+index 00000000..d6252cb0
+--- /dev/null
++++ b/projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts
+@@ -0,0 +1,370 @@
++/**
++ * Deterministic activity grammar for one Cursor realization.
++ * Tool events are declarations. They are not independent proof.
++ * Thinking text, raw output and secrets are not retained.
++ */
++
++export type ActivityCategory =
++  | "source_consultation"
++  | "project_exploration"
++  | "file_creation"
++  | "file_modification"
++  | "command_execution"
++  | "test_execution"
++  | "git_operation"
++  | "difficulty"
++  | "state_change"
++  | "unrecognized";
++
++export type ActivityPhase = "started" | "completed" | "failed";
++
++export type MappedActivity = {
++  key: string;
++  category: ActivityCategory;
++  phase: ActivityPhase;
++  label: string;
++  icon: string;
++  detail: string | null;
++  kind: "activity" | "blockage";
++  summary: string;
++};
++
++type ToolShape = {
++  type?: string;
++  args?: Record<string, unknown> | null;
++  result?: { status?: string; error?: { message?: string } | null } | null;
++};
++
++export type InteractionLike = {
++  type?: string;
++  callId?: string;
++  toolCall?: ToolShape | null;
++  status?: string;
++  name?: string;
++};
++
++const ICONS: Record<ActivityCategory, string> = {
++  source_consultation: "file-search",
++  project_exploration: "search",
++  file_creation: "file-plus",
++  file_modification: "file-code",
++  command_execution: "terminal",
++  test_execution: "flask",
++  git_operation: "git-branch",
++  difficulty: "alert",
++  state_change: "activity",
++  unrecognized: "circle",
++};
++
++function text(value: unknown): string {
++  return typeof value === "string" ? value.trim() : "";
++}
++
++function clip(value: string, max = 140): string {
++  const clean = value.replace(/\s+/g, " ").trim();
++  return clean.length <= max ? clean : `${clean.slice(0, max - 1)}…`;
++}
++
++const GIT_VERBS = new Set([
++  "status",
++  "diff",
++  "log",
++  "show",
++  "add",
++  "commit",
++  "push",
++  "pull",
++  "fetch",
++  "checkout",
++  "switch",
++  "branch",
++  "rev-parse",
++  "stash",
++  "tag",
++]);
++
++/** Classifies a command without retaining its text. */
++export function commandClass(command: string): "git" | "test" | "command" {
++  const trimmed = command.trim();
++  if (/^(?:\/usr\/bin\/)?git\s+[a-z]/i.test(trimmed)) return "git";
++  if (
++    /\b(vitest|jest|pytest|phpunit)\b/i.test(trimmed) ||
++    /\b(npm|pnpm|yarn|bun)\s+(?:run\s+)?test\b/i.test(trimmed) ||
++    /\b(cargo|go)\s+test\b/i.test(trimmed)
++  ) {
++    return "test";
++  }
++  return "command";
++}
++
++function gitVerb(command: string): string | null {
++  const match = /^(?:\/usr\/bin\/)?git\s+([a-z][\w-]*)/i.exec(command.trim());
++  const verb = match?.[1]?.toLowerCase() ?? "";
++  return GIT_VERBS.has(verb) ? verb : null;
++}
++
++function toolFailed(tool: ToolShape | null | undefined): boolean {
++  return tool?.result?.status === "error";
++}
++
++function shellActivity(command: string, phase: ActivityPhase, failed: boolean): Omit<MappedActivity, "key"> {
++  const kind = commandClass(command);
++  if (kind === "git") {
++    const verb = gitVerb(command);
++    const remote = verb === "push" || verb === "fetch" || verb === "pull";
++    return {
++      category: "git_operation",
++      phase: failed ? "failed" : phase,
++      label: "Opération Git",
++      icon: ICONS.git_operation,
++      detail: remote
++        ? "Publication déclarée. Elle n'est pas prouvée par cet appel."
++        : verb
++          ? `Action ${verb}.`
++          : null,
++      kind: failed ? "blockage" : "activity",
++      summary: "Opération Git",
++    };
++  }
++  if (kind === "test") {
++    return {
++      category: "test_execution",
++      phase: failed ? "failed" : phase,
++      label: "Exécution des tests",
++      icon: ICONS.test_execution,
++      detail: "Le succès des tests n'est pas établi.",
++      kind: failed ? "blockage" : "activity",
++      summary: "Exécution des tests",
++    };
++  }
++  return {
++    category: "command_execution",
++    phase: failed ? "failed" : phase,
++    label: "Exécution d'une commande",
++    icon: ICONS.command_execution,
++    detail: null,
++    kind: failed ? "blockage" : "activity",
++    summary: "Exécution d'une commande",
++  };
++}
++
++function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string, ordinal: number): MappedActivity | null {
++  const type = text(tool.type) || "unknown";
++  const failed = phase === "completed" && toolFailed(tool);
++  const actualPhase: ActivityPhase = failed ? "failed" : phase;
++  const args = tool.args ?? {};
++  let body: Omit<MappedActivity, "key">;
++  if (type === "read" || type === "grep" || type === "glob" || type === "semSearch") {
++    body = {
++      category: "source_consultation",
++      phase: actualPhase,
++      label: "Consultation des sources",
++      icon: ICONS.source_consultation,
++      detail: null,
++      kind: failed ? "blockage" : "activity",
++      summary: "Consultation des sources",
++    };
++  } else if (type === "ls") {
++    body = {
++      category: "project_exploration",
++      phase: actualPhase,
++      label: "Exploration du projet",
++      icon: ICONS.project_exploration,
++      detail: null,
++      kind: failed ? "blockage" : "activity",
++      summary: "Exploration du projet",
++    };
++  } else if (type === "write") {
++    body = {
++      category: "file_creation",
++      phase: actualPhase,
++      label: "Création de fichier",
++      icon: ICONS.file_creation,
++      detail: null,
++      kind: failed ? "blockage" : "activity",
++      summary: "Création de fichier",
++    };
++  } else if (type === "edit" || type === "delete") {
++    body = {
++      category: "file_modification",
++      phase: actualPhase,
++      label: type === "delete" ? "Suppression de fichier" : "Modification de fichier",
++      icon: ICONS.file_modification,
++      detail: null,
++      kind: failed ? "blockage" : "activity",
++      summary: type === "delete" ? "Suppression de fichier" : "Modification de fichier",
++    };
++  } else if (type === "shell") {
++    body = shellActivity(text(args.command), actualPhase, failed);
++  } else {
++    body = {
++      category: "unrecognized",
++      phase: actualPhase,
++      label: "Événement non reconnu",
++      icon: ICONS.unrecognized,
++      detail: clip(type, 40),
++      kind: failed ? "blockage" : "activity",
++      summary: "Événement non reconnu",
++    };
++  }
++  if (failed) {
++    body = {
++      ...body,
++      category: "difficulty",
++      icon: ICONS.difficulty,
++      label: "Difficulté rencontrée",
++      summary: "Difficulté rencontrée",
++      detail: null,
++      kind: "blockage",
++    };
++  }
++  void args;
++  return {
++    ...body,
++    key: callId ? `sdk:${callId}:${actualPhase}` : `sdk:replay:${type}:${actualPhase}:${ordinal}`,
++  };
++}
++
++/** Maps one native interaction update. Text, thinking and token deltas are dropped. */
++export function mapInteractionUpdate(update: InteractionLike | null | undefined): MappedActivity | null {
++  const type = text(update?.type);
++  if (type !== "tool-call-started" && type !== "tool-call-completed") return null;
++  const tool = update?.toolCall;
++  if (!tool?.type) return null;
++  const phase: ActivityPhase = type === "tool-call-started" ? "started" : "completed";
++  return fromTool(tool, phase, text(update?.callId), 0);
++}
++
++type ConversationTurnLike = {
++  type?: string;
++  turn?: {
++    steps?: Array<{ type?: string; message?: ToolShape }>;
++  };
++};
++
++/** Recovery snapshot. A missing call id does not invent one. */
++export function mapConversationTurns(turns: ConversationTurnLike[] | null | undefined): MappedActivity[] {
++  const mapped: MappedActivity[] = [];
++  let ordinal = 0;
++  for (const turn of turns ?? []) {
++    if (turn?.type !== "agentConversationTurn") continue;
++    for (const step of turn.turn?.steps ?? []) {
++      ordinal += 1;
++      if (step?.type !== "toolCall" || !step.message?.type) continue;
++      const activity = fromTool(step.message, "completed", "", ordinal);
++      if (activity) mapped.push(activity);
++    }
++  }
++  return mapped;
++}
++
++/** Same call and phase only. Two similar activities with different identities both stay. */
++export function dedupeActivities(items: MappedActivity[]): MappedActivity[] {
++  const seen = new Set<string>();
++  const out: MappedActivity[] = [];
++  for (const item of items) {
++    if (seen.has(item.key)) continue;
++    seen.add(item.key);
++    out.push(item);
++  }
++  return out;
++}
++
++export function cockpitSynthesis(input: {
++  terminalStatus?: string | null;
++  stopRequestedAt?: string | null;
++  stopObservedAt?: string | null;
++  observations?: Array<{ kind?: string | null; summary?: string | null; phase?: string | null }> | null;
++}): string[] {
++  if (input.stopRequestedAt && !input.stopObservedAt && input.terminalStatus !== "finished" && input.terminalStatus !== "cancelled") {
++    return ["La confirmation de l'arrêt n'est pas établie. Les effets déjà produits restent."];
++  }
++  if (input.stopObservedAt && input.terminalStatus === "cancelled") {
++    return ["Les effets déjà produits restent. Ce n'est pas un rollback."];
++  }
++  if (input.terminalStatus === "error") return ["Les effets partiels restent. Rien n'est relancé."];
++  if (input.terminalStatus === "unknown") return ["Aucune résolution n'est établie. Aucun nouvel envoi n'est lancé."];
++  const last = [...(input.observations ?? [])].reverse().find((item) => item.kind === "activity" || item.kind === "blockage");
++  if (last?.kind === "blockage") return ["Une difficulté est enregistrée."];
++  if (last?.summary && input.terminalStatus !== "finished") return [last.summary];
++  if (input.terminalStatus === "finished") return ["La conformité métier n'est pas établie."];
++  return ["Les faits enregistrés suffisent pour cette lecture."];
++}
++
++export function operationalRealizationFacts(
++  live: {
++    terminalStatus?: string | null;
++    stopRequestedAt?: string | null;
++    stopObservedAt?: string | null;
++    runId?: string | null;
++    observations?: Array<{ kind?: string | null; summary?: string | null }> | null;
++    tripleRestitution?: {
++      sdk?: { availability?: string | null } | null;
++      handoff?: { availability?: string | null } | null;
++      productions?: { availability?: string | null } | null;
++    } | null;
++    appliedModelId?: string | null;
++  },
++  context?: { requestedModelId?: string | null },
++): string[] {
++  const facts: string[] = [];
++  if (live.stopRequestedAt && !live.stopObservedAt && live.terminalStatus !== "finished") {
++    facts.push("Interruption demandée. Sa confirmation n'est pas établie. Les effets déjà produits restent.");
++  } else if (live.stopObservedAt && live.terminalStatus === "cancelled") {
++    facts.push("Interruption confirmée. Ce n'est pas un rollback.");
++  } else if (live.terminalStatus === "finished") {
++    facts.push("Fin du run observée. Elle ne qualifie pas la conformité métier.");
++  } else if (live.terminalStatus === "error") {
++    facts.push("Échec terminal observé. Les effets partiels restent.");
++  } else if (live.terminalStatus === "unknown") {
++    facts.push("État fournisseur non établi. Aucun nouvel envoi n'en découle.");
++  } else if (live.runId) {
++    facts.push("Prise en charge observée.");
++  } else {
++    facts.push("Aucune prise en charge n'est encore observée.");
++  }
++  const noticed = (live.observations ?? []).filter(
++    (item) => item.kind === "activity" || item.kind === "blockage",
++  );
++  const last = noticed.at(-1);
++  if (last?.summary) {
++    facts.push(
++      last.kind === "blockage"
++        ? `Difficulté observée : ${last.summary}`
++        : `Dernière activité observée : ${last.summary}`,
++    );
++  } else if (live.runId && live.terminalStatus !== "finished") {
++    facts.push("Aucune activité d'outil n'est encore enregistrée.");
++  }
++  const triple = live.tripleRestitution;
++  if (triple) {
++    const phrase = (value: string | null | undefined) => {
++      if (!value || value === "expected" || value === "not_received" || value === "not_observed") return "non reçu";
++      if (value === "received" || value === "accessible" || value === "publication_observed") return "reçu";
++      if (value === "format_incomplete" || value === "publication_declared") return "partiel";
++      if (value === "inaccessible" || value === "rejected") return "inaccessible";
++      return "non établi";
++    };
++    const report = phrase(triple.sdk?.availability);
++    const handoff = phrase(triple.handoff?.availability);
++    const productions = phrase(triple.productions?.availability);
++    const productionsLabel = productions === "non reçu" ? "non reçues" : productions === "reçu" ? "reçues" : productions;
++    facts.push(`Restitutions techniques : rapport ${report}, handoff ${handoff}, productions ${productionsLabel}.`);
++  }
++  const requested = context?.requestedModelId?.trim() || "";
++  const applied = live.appliedModelId?.trim() || "";
++  if (requested && applied) {
++    facts.push(
++      requested === applied
++        ? `Modèle demandé et observé : ${applied}.`
++        : `Modèle demandé : ${requested}. Modèle observé : ${applied}.`,
++    );
++  } else if (requested) {
++    facts.push(`Modèle demandé : ${requested}. Modèle servi non établi.`);
++  } else if (applied) {
++    facts.push(`Modèle observé : ${applied}. Le modèle demandé n'est pas repris ici.`);
++  } else {
++    facts.push("Modèle servi non établi.");
++  }
++  return facts.slice(0, 8);
++}
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts b/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts
 index a03bf952..66c25ac3 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/restitution-format.ts
@@ -2764,7 +3732,7 @@ index 58e8a1b7..853bc094 100644
    expected: {
      attemptId: string;
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/types.ts b/projects/sfia-studio-next/web/src/domains/execution/types.ts
-index 0bda17c7..a2d66fbf 100644
+index 0bda17c7..9d622098 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/types.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/types.ts
 @@ -73,6 +73,10 @@ export type TechnicalContractBody = {
@@ -2778,13 +3746,14 @@ index 0bda17c7..a2d66fbf 100644
      /** True only when Nora stated that the mission modifies the business repository. */
      businessMutation?: boolean;
      /** Structured effect stated by Nora. Absent means the effect is not established. */
-@@ -185,8 +189,15 @@ export type CursorLiveProjection = {
+@@ -185,8 +189,16 @@ export type CursorLiveProjection = {
      observedAt: string;
      occurredAt?: string | null;
      summary: string;
 +    detail?: string | null;
 +    category?: string | null;
 +    icon?: string | null;
++    phase?: "started" | "completed" | "failed" | null;
      mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE" | "STUDIO";
    }>;
 +  /** Model id reported by the provider. Absent means it was not established. */
@@ -2816,6 +3785,305 @@ index 6c16892c..4bc6d409 100644
      expect(dispatched.idempotent).toBe(false);
    });
 
+diff --git a/projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts b/projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts
+new file mode 100644
+index 00000000..9f87e7bd
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts
+@@ -0,0 +1,293 @@
++import { describe, expect, it } from "vitest";
++import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
++import {
++  gitMandateInconsistencies,
++  gitMandateProjectionLines,
++  gitScopeFromStatedMandate,
++  publicationOpsPhrase,
++} from "@/domains/execution/git-mandate";
++import {
++  cockpitSynthesis,
++  commandClass,
++  dedupeActivities,
++  mapConversationTurns,
++  mapInteractionUpdate,
++  operationalRealizationFacts,
++} from "@/domains/execution/realization-activity";
++import { assessHandoffIdentity } from "@/domains/execution/triple-restitution";
++import { readHandoffIdentity } from "@/domains/execution/restitution-format";
++import { restitutionBootAction } from "@/domains/execution/cursor-autonomous-restitution";
++import { mergeAttemptProjection } from "@/domains/execution/attempt-observation";
++import type { TechnicalContractBody } from "@/domains/execution/types";
++
++const body = (gitScope: TechnicalContractBody["gitScope"]): TechnicalContractBody => ({
++  title: "Contrat",
++  engagements: { willDo: "faire", willNotDo: "ne pas", expectedResult: "résultat", pilotControl: "pilote" },
++  volets: {
++    mission: "mission",
++    perimeter: "périmètre",
++    capabilitiesAuthority: "capacité",
++    stopConditions: "STOP",
++    proofsSources: "preuves",
++    integrity: "intégrité",
++  },
++  instructionText: "instruction stable",
++  risks: [],
++  exclusions: [],
++  acceptance: { criteria: ["critère"], expectedProofs: ["preuve"] },
++  executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
++  stopConditions: ["STOP"],
++  reversibilityLimits: ["pas de rollback"],
++  gitScope,
++});
++
++describe("git mandate", () => {
++  it("keeps an omitted operation list distinct from an explicit empty list", () => {
++    const omitted = gitScopeFromStatedMandate({
++      gitNeed: "required",
++      gitEffect: "mutate",
++      repositoryFullName: "acme/app",
++      baseRef: "main",
++      workBranch: null,
++    });
++    const none = gitScopeFromStatedMandate({
++      gitNeed: "required",
++      gitEffect: "mutate",
++      repositoryFullName: "acme/app",
++      baseRef: "main",
++      workBranch: null,
++      publicationOps: [],
++    });
++    const published = gitScopeFromStatedMandate({
++      gitNeed: "required",
++      gitEffect: "mutate",
++      repositoryFullName: "acme/app",
++      baseRef: "main",
++      workBranch: null,
++      publicationOps: ["create_branch", "commit", "push"],
++      branchChoice: "delegated",
++    });
++    expect(omitted?.publicationOps).toBeUndefined();
++    expect(publicationOpsPhrase(omitted)).toBe("non établies");
++    expect(publicationOpsPhrase(none)).toBe("aucune, explicitement");
++    expect(published?.publicationOps).toEqual(["create_branch", "commit", "push"]);
++    expect(published?.branchChoice).toBe("delegated");
++    expect(gitMandateProjectionLines(omitted).join("\n")).toContain("Opérations indiquées : non établies");
++    expect(gitMandateProjectionLines(published).join("\n")).toContain("choix délégué");
++  });
++
++  it("does not grant a publication from a read effect and keeps the historical fingerprint", () => {
++    const read = gitScopeFromStatedMandate({
++      gitNeed: "required",
++      gitEffect: "read",
++      repositoryFullName: "acme/app",
++      baseRef: "main",
++      workBranch: null,
++      publicationOps: ["push"],
++    });
++    expect(gitMandateInconsistencies(read).join(" ")).toMatch(/consultation/);
++    const historical = body({ required: true, repositoryFullName: "acme/app", businessMutation: false });
++    const same = body({ required: true, repositoryFullName: "acme/app", businessMutation: false });
++    expect(technicalContractFingerprint(historical)).toBe(technicalContractFingerprint(same));
++    expect(technicalContractFingerprint(body({ ...historical.gitScope, publicationOps: ["commit"] }))).not.toBe(
++      technicalContractFingerprint(historical),
++    );
++  });
++
++  it("retains a full SHA and drops a short one without echoing it", () => {
++    const known = gitScopeFromStatedMandate({
++      gitNeed: "required",
++      gitEffect: "mutate",
++      repositoryFullName: "acme/app",
++      baseRef: "main",
++      workBranch: "topic",
++      branchChoice: "imposed",
++      baseSha: "a".repeat(40),
++      publicationOps: ["commit"],
++    });
++    expect(known?.baseSha).toBe("a".repeat(40));
++    const rejected = gitScopeFromStatedMandate({
++      gitNeed: "required",
++      gitEffect: "mutate",
++      repositoryFullName: "acme/app",
++      baseRef: "main",
++      workBranch: "topic",
++      baseSha: "abc",
++    });
++    expect(rejected?.baseSha).toBeUndefined();
++    expect(JSON.stringify(rejected)).not.toContain("abc");
++  });
++});
++
++describe("activity grammar", () => {
++  it("maps native tool updates and drops thinking, text and secrets", () => {
++    expect(mapInteractionUpdate({ type: "thinking-delta", text: "raisonnement secret" })).toBeNull();
++    expect(mapInteractionUpdate({ type: "text-delta", text: "brouillon" })).toBeNull();
++    const read = mapInteractionUpdate({
++      type: "tool-call-started",
++      callId: "c1",
++      toolCall: { type: "read", args: { path: "/repo/src/module.ts" } },
++    });
++    expect(read?.label).toBe("Consultation des sources");
++    expect(read?.detail).toBeNull();
++    expect(read?.phase).toBe("started");
++    const tests = mapInteractionUpdate({
++      type: "tool-call-completed",
++      callId: "c2",
++      toolCall: { type: "shell", args: { command: "npm test --token super-secret" }, result: { status: "success" } },
++    });
++    expect(tests?.category).toBe("test_execution");
++    expect(tests?.phase).toBe("completed");
++    expect(JSON.stringify(tests)).not.toContain("super-secret");
++    expect(JSON.stringify(tests)).not.toContain("npm");
++    const git = mapInteractionUpdate({
++      type: "tool-call-completed",
++      callId: "c3",
++      toolCall: { type: "shell", args: { command: "git push origin topic --token secret" }, result: { status: "success" } },
++    });
++    expect(git?.category).toBe("git_operation");
++    expect(git?.detail).toMatch(/pas prouvée/);
++    expect(JSON.stringify(git)).not.toContain("topic");
++    expect(JSON.stringify(git)).not.toContain("secret");
++    const unknown = mapInteractionUpdate({
++      type: "tool-call-started",
++      callId: "c4",
++      toolCall: { type: "mcp", args: { query: "mot de passe caché" } },
++    });
++    expect(unknown?.category).toBe("unrecognized");
++    expect(JSON.stringify(unknown)).not.toContain("mot de passe");
++    expect(commandClass("npm test --token secret")).toBe("test");
++  });
++
++  it("keeps two similar calls distinct and does not invent a replay identity", () => {
++    const first = mapInteractionUpdate({
++      type: "tool-call-completed",
++      callId: "c1",
++      toolCall: { type: "edit", args: { path: "src/a.ts" }, result: { status: "success" } },
++    });
++    const second = mapInteractionUpdate({
++      type: "tool-call-completed",
++      callId: "c2",
++      toolCall: { type: "edit", args: { path: "src/a.ts" }, result: { status: "success" } },
++    });
++    expect(dedupeActivities([first!, second!])).toHaveLength(2);
++    const replay = mapConversationTurns([
++      {
++        type: "agentConversationTurn",
++        turn: {
++          steps: [
++            { type: "toolCall", message: { type: "edit", args: { path: "secret/a.ts" } } },
++            { type: "toolCall", message: { type: "edit", args: { path: "secret/b.ts" } } },
++          ],
++        },
++      },
++    ]);
++    expect(replay).toHaveLength(2);
++    expect(replay[0]?.key).not.toBe(replay[1]?.key);
++    expect(JSON.stringify(replay)).not.toContain("secret");
++  });
++});
++
++describe("handoff identity", () => {
++  const markdown = [
++    "## Identification",
++    "",
++    "- **projectId** : `prj_example`",
++    "- **interventionId** : `itv_example`",
++    "- **contractId** : `tctr_example`",
++    "- **contractVersion** : `3`",
++    "- **contractFingerprint** : `fp`",
++    "- **attemptId** : `efx_example`",
++    "- **sdkRunId** : *(non fourni)*",
++    "- **repository** : `acme/app`",
++  ].join("\n");
++
++  it("reads a bold list and treats a declared-absent run as coherent", () => {
++    const read = readHandoffIdentity(markdown);
++    expect(read?.identity.projectId).toBe("prj_example");
++    expect(read?.identity.sdkRunId).toBeUndefined();
++    expect(read?.sdkRunDisposition).toBe("absent_declared");
++    const assessment = assessHandoffIdentity(markdown, {
++      attemptId: "efx_example",
++      projectId: "prj_example",
++      contractId: "tctr_example",
++      contractVersion: 3,
++      contractFingerprint: "fp",
++      interventionId: "itv_example",
++      runId: "run-known-by-studio",
++      repository: "acme/app",
++    });
++    expect(assessment.kind).toBe("coherent");
++    expect(assessment.reason).toBe("SDK_RUN_DECLARED_ABSENT");
++    expect(JSON.stringify(assessment)).not.toContain("run-known-by-studio");
++  });
++
++  it("rejects a contradictory bold identity", () => {
++    const duplicated = `${markdown}\n- **projectId** : prj_other`;
++    expect(readHandoffIdentity(duplicated)?.duplicateKeys).toContain("projectId");
++    expect(
++      assessHandoffIdentity(duplicated, {
++        attemptId: "efx_example",
++        projectId: "prj_example",
++        contractId: "tctr_example",
++        contractVersion: 3,
++        contractFingerprint: "fp",
++        interventionId: "itv_example",
++        runId: null,
++        repository: "acme/app",
++      }).kind,
++    ).toBe("contradictory");
++  });
++});
++
++describe("restitution boot", () => {
++  it("does not replay a collected PARTIAL dossier and still resumes an unfinished collection", () => {
++    expect(restitutionBootAction({
++      status: "COMPLETED",
++      live: { restitutionPipelineStatus: "PARTIAL", restitutionStartedAt: "t0", restitutionCompletedAt: "t1" },
++    })).toBe("skip");
++    expect(restitutionBootAction({
++      status: "COMPLETED",
++      live: { restitutionPipelineStatus: "PARTIAL" },
++    })).toBe("collect");
++    expect(restitutionBootAction({
++      status: "FAILED",
++      live: { restitutionPipelineStatus: "FAILED", restitutionQualificationId: "rq_1" },
++    })).toBe("skip");
++    expect(restitutionBootAction({
++      status: "COMPLETED",
++      live: { restitutionPipelineStatus: "COLLECTING" },
++    })).toBe("collect");
++    expect(restitutionBootAction({
++      status: "DISPATCHED",
++      live: { terminalStatus: null, restitutionPipelineStatus: null },
++    })).toBe("skip");
++  });
++});
++
++describe("observation integrity", () => {
++  it("does not replace an established natural end and does not invent a served model", () => {
++    const merged = mergeAttemptProjection(
++      { terminalStatus: "finished", observations: [] },
++      { terminalStatus: "cancelled", observations: [] },
++    );
++    expect(merged.terminalStatus).toBe("finished");
++    const kept = mergeAttemptProjection(
++      { stopRequestedAt: "2026-12-11T10:00:00.000Z", observations: [], transmissionFingerprint: "fp" },
++      { terminalStatus: "finished", observations: [], transmissionFingerprint: undefined },
++    );
++    expect(kept.stopRequestedAt).toBe("2026-12-11T10:00:00.000Z");
++    expect(kept.transmissionFingerprint).toBe("fp");
++    expect(cockpitSynthesis({
++      stopRequestedAt: "t",
++      terminalStatus: null,
++      observations: [],
++    }).join(" ")).toMatch(/confirmation/);
++    const facts = operationalRealizationFacts({ runId: "run-1", terminalStatus: null, observations: [] }, {
++      requestedModelId: "composer-2.5",
++    });
++    expect(facts.join(" ")).toMatch(/Modèle demandé : composer-2.5/);
++    expect(facts.join(" ")).toMatch(/non établi/);
++    expect(facts.join(" ")).not.toMatch(/composer-2.5.*observé/);
++  });
++});
 diff --git a/projects/sfia-studio-next/web/tests/unit/realization-followup.test.ts b/projects/sfia-studio-next/web/tests/unit/realization-followup.test.ts
 index 75352a44..7169a36b 100644
 --- a/projects/sfia-studio-next/web/tests/unit/realization-followup.test.ts
