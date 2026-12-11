@@ -503,3 +503,15 @@ La preuve traverse encore `POST /messages`, le fournisseur scripté, le service,
 Le lecteur documentaire et son test sont identiques à `3f9ab72f`. L'échec `DENIED` au lieu de `AVAILABLE` est préexistant, hors lot. CA01 et CA02 LIVE ne sont pas prononcés. RECETTE reste `02924336`.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; T1 AND T2 CORRECTED IN DEV ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 21. Checkpoint — conservation du contenu à la reprise — 11/12/2026
+
+La revue de `25bd4dbe` a montré qu'une reprise d'enregistrement remplaçait l'instruction, les critères et le résultat attendu par le texte de l'acte d'enregistrement.
+
+Une reprise simple conserve désormais la production déjà établie, dans son ensemble. L'instruction destinée à Cursor reste celle de la réalisation, pas celle de la demande d'enregistrement. `preparationContinuity=revise` applique la production complète du tour, sans figer l'ancien brouillon. `preparationContinuity=new` n'hérite rien. Un rattachement résolu différent de celui du brouillon empêche aussi le mélange, même si l'appel omet l'identifiant.
+
+La cohérence des productions antérieures couvre aussi `contractId` et `contractKey`, et refuse une intervention d'origine qui n'est plus ouverte. Le résolveur unique n'est pas dupliqué.
+
+La preuve de service vérifie l'instruction persistée, les critères, le résultat attendu, le mandat, l'empreinte du corps enregistré, une modification explicite, une autre préparation, et une clé qui pointe vers une autre intervention. CA01 et CA02 LIVE ne sont pas prononcés. La livraison RECETTE, si elle a lieu, est consignée dans le checkpoint suivant. S1 reste la reprise manuelle de Morris.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; CONTENT PRESERVED ON RESUME ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — conservation de l'instruction à la reprise
+
+La reprise d'enregistrement conserve l'instruction métier persistée, les critères et le résultat attendu. Une révision explicite et une nouvelle préparation restent distinctes. CA01 et CA02 LIVE ouverts. RECETTE non encore basculée par ce commit.
+
 ## Checkpoint — 11/12/2026 — T1 et T2, continuité cohérente, DEV
 
 Une production contradictoire ne devient pas le contexte de reprise. Le contenu n'est repris que pour la même préparation. La preuve de service couvre le refus, la résolution ensuite, la reprise Procura et la séparation de deux préparations. CA01 et CA02 LIVE restent ouverts. L'échec documentaire `DENIED` est inchangé depuis `3f9ab72f`. RECETTE reste `02924336`.

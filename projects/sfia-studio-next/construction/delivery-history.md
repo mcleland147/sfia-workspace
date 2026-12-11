@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 11/12/2026 — conservation du contenu à la reprise d'enregistrement
+
+Le commit `fix(next): preserve contract content on preparation resume` conserve l'instruction, les critères et le résultat attendu lorsqu'on reprend l'enregistrement d'un brouillon. Une révision explicite remplace le contenu. Une autre préparation n'hérite rien. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE, au moment de ce commit, sert encore `02924336`. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 11/12/2026 — finalisation T1 et T2 de la continuité contractuelle
 
 Le commit `fix(next): preserve coherent contract preparation continuity` corrige deux écarts du candidat `fb359d3d`. Une contradiction non résolue n'est plus réutilisée comme rattachement. Le contenu d'une préparation n'est repris que s'il s'agit de la même préparation. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE reste `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.

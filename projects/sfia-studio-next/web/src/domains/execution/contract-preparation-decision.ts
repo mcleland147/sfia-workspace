@@ -93,6 +93,28 @@ async function contractIntervention(
   return row.interventionId;
 }
 
+async function contractKeyIntervention(
+  pilotId: string,
+  projectId: string,
+  contractKey: string,
+): Promise<string | "missing"> {
+  const rows = await db
+    .select({ interventionId: technicalContracts.interventionId })
+    .from(technicalContracts)
+    .where(
+      and(
+        eq(technicalContracts.projectId, projectId),
+        eq(technicalContracts.pilotId, pilotId),
+        eq(technicalContracts.contractKey, contractKey),
+      ),
+    );
+  const ids = [
+    ...new Set(rows.map((row) => row.interventionId).filter((id): id is string => Boolean(id))),
+  ];
+  if (ids.length !== 1) return "missing";
+  return ids[0]!;
+}
+
 async function attemptIntervention(
   pilotId: string,
   projectId: string,
@@ -191,6 +213,30 @@ async function assessSameInterventionProduction(input: {
       input.production.originContractId,
     );
     if (found === "missing") return { kind: "contradictory" };
+    const state = await interventionState(input.pilotId, input.projectId, found);
+    if (state !== "open") return { kind: "contradictory" };
+    sources.add(found);
+  }
+  if (input.production.contractId) {
+    const found = await contractIntervention(
+      input.pilotId,
+      input.projectId,
+      input.production.contractId,
+    );
+    if (found === "missing") return { kind: "contradictory" };
+    const state = await interventionState(input.pilotId, input.projectId, found);
+    if (state !== "open") return { kind: "contradictory" };
+    sources.add(found);
+  }
+  if (input.production.contractKey) {
+    const found = await contractKeyIntervention(
+      input.pilotId,
+      input.projectId,
+      input.production.contractKey,
+    );
+    if (found === "missing") return { kind: "contradictory" };
+    const state = await interventionState(input.pilotId, input.projectId, found);
+    if (state !== "open") return { kind: "contradictory" };
     sources.add(found);
   }
   if (input.production.originAttemptId) {
@@ -447,78 +493,49 @@ function differs(left: string | null | undefined, right: string | null | undefin
 export function isSameOpenPreparation(
   current: CursorContractProductionArgs,
   prior: CursorContractProductionArgs | null,
+  resolved?: { currentInterventionId?: string | null; priorInterventionId?: string | null },
 ): prior is CursorContractProductionArgs {
   if (!prior) return false;
-  if (current.preparationContinuity === "new") return false;
+  if (current.preparationContinuity === "new" || current.preparationContinuity === "revise") {
+    return false;
+  }
   if (current.realizationOperation && current.realizationOperation !== "same_intervention") return false;
   if (prior.realizationOperation && prior.realizationOperation !== "same_intervention") return false;
   if (differs(current.interventionId, prior.interventionId)) return false;
   if (differs(current.repositoryFullName, prior.repositoryFullName)) return false;
   if (differs(current.contractKey, prior.contractKey)) return false;
+  if (differs(current.contractId, prior.contractId)) return false;
+  if (differs(resolved?.currentInterventionId, resolved?.priorInterventionId)) return false;
   return true;
 }
 
 /**
- * Resumes one coherent preparation as a whole, then applies the fields this call actually sent.
- * A repository change is a different preparation and is not merged.
- * A new base reference does not keep the previous commit SHA.
+ * A simple resume keeps the open draft as a whole.
+ * The recording call does not replace the mission, the criteria or the Git mandate.
+ * revise uses the current call as the complete new content.
+ * new, or a different resolved attachment, does not inherit.
  */
 export function consolidateResumedPreparation(input: {
   current: CursorContractProductionArgs;
   prior: CursorContractProductionArgs | null;
+  currentInterventionId?: string | null;
+  priorInterventionId?: string | null;
 }): { production: CursorContractProductionArgs; mandateNote: string | null; resumed: boolean } {
-  if (!isSameOpenPreparation(input.current, input.prior)) {
+  if (input.current.preparationContinuity === "revise") {
     return { production: input.current, mandateNote: null, resumed: false };
   }
-  const prior = input.prior;
-  const current = input.current;
-  const resumed = resumeGitMandate({ current, prior });
-  const production: CursorContractProductionArgs = {
-    ...prior,
-    productionInstruction: current.productionInstruction,
-    acceptanceCriteria: current.acceptanceCriteria,
-    desiredOutcome: current.desiredOutcome,
-    realizationOperation: current.realizationOperation ?? prior.realizationOperation,
+  if (
+    !isSameOpenPreparation(input.current, input.prior, {
+      currentInterventionId: input.currentInterventionId,
+      priorInterventionId: input.priorInterventionId,
+    })
+  ) {
+    return { production: input.current, mandateNote: null, resumed: false };
+  }
+  return {
+    production: input.prior,
+    mandateNote:
+      "Reprise d'enregistrement. Le contenu de la préparation déjà établie est conservé, y compris son instruction et son mandat.",
+    resumed: true,
   };
-  const optionalKeys = [
-    "title",
-    "realizationSources",
-    "willDo",
-    "willNotDo",
-    "expectedResult",
-    "pilotControl",
-    "mission",
-    "perimeter",
-    "exclusions",
-    "risks",
-    "expectedProofs",
-    "capabilitiesNeeded",
-    "permissionsNeeded",
-    "stopConditions",
-    "reversibilityLimits",
-    "gitNeed",
-    "gitEffect",
-    "repositoryFullName",
-    "baseRef",
-    "workBranch",
-    "branchChoice",
-    "baseSha",
-    "excludedPublicationOps",
-    "preparationContinuity",
-  ] as const;
-  for (const key of optionalKeys) {
-    if (current[key] !== undefined) {
-      production[key] = current[key] as never;
-    }
-  }
-  if (resumed.publicationOps !== undefined) production.publicationOps = resumed.publicationOps;
-  else delete production.publicationOps;
-  if (differs(current.baseRef, prior.baseRef) && current.baseSha === undefined) {
-    delete production.baseSha;
-  }
-  const excluded = new Set(production.excludedPublicationOps ?? []);
-  if (production.publicationOps && excluded.size > 0) {
-    production.publicationOps = production.publicationOps.filter((op) => !excluded.has(op));
-  }
-  return { production, mandateNote: resumed.mandateNote, resumed: true };
 }

@@ -736,6 +736,8 @@ export async function bridgeNoraTurnToContractPreparation(
     const consolidated = consolidateResumedPreparation({
       current: canonical,
       prior: prior.production,
+      currentInterventionId: attachment.interventionId,
+      priorInterventionId: prior.interventionId,
     });
     mandateNote = consolidated.mandateNote;
     if (consolidated.resumed) {
