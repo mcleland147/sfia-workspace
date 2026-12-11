@@ -1,409 +1,1777 @@
-# Review Pack FULL — Live supervision diagnosis
+# Review Pack FULL — Live supervision and contract readability
 
-Cycle 9 — QA / validation. Profil Standard. Typologie RUN / Support.
-Date du pack : 2026-12-11.
-Candidat : 0.1.0. Guidance cognitive uniquement. Aucune décision Morris n'est prise par ce pack.
+Cycle 8 — Delivery / implémentation. Profil Standard. Typologie INC.
+Date du pack : 2026-12-11 22:04 CET.
+Candidat servi : 0.0.0-dev. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-Verdict du pack :
+Verdict :
 
-**LIVE SUPERVISION ROOT CAUSE PARTIALLY ESTABLISHED — REMEDIATION PROPOSAL WITH RESERVES**
+**LIVE SUPERVISION AND CONTRACT READABILITY — RECETTE DELIVERED WITH RESERVES**
 
-La proposition n'est pas appliquée. Elle n'est pas un GO.
+CA05 LIVE n'est pas prononcé. N05 et N06 ne sont pas réceptionnés.
 
 ## 1. Git Truth
 
-| Élément | Observé |
+| Élément | Valeur |
 |---|---|
 | Dépôt | mcleland147/sfia-workspace |
 | Branche | fix/next-governed-realization |
 | Worktree | /Users/morris/Projects/sfia-wt-next-governed-realization |
-| HEAD | 27948104a287b5270caf8481454b170675664287 |
-| origin de la branche | identique au HEAD |
+| HEAD initial | 27948104a287b5270caf8481454b170675664287 |
+| HEAD final | acbf44370de6ca270ae3cdeec226cc363fe63c2b |
+| Candidat servi | 90644d31fba74abcc68dc61e348a5ca6e3edf7b0 |
+| Arbre web servi | 9aa6b6889f92334d3fc364e810a8f3e067287236 |
+| Arbre web du HEAD documentaire | identique : 9aa6b6889f92334d3fc364e810a8f3e067287236 |
 | Base origin/main | c2fd6f0551ae396d07a6e1d108a7b906b1702a43 |
-| Arbre web HEAD | 464f5aa87a51a8ad0472d898aeedbdcda175e7d2 |
-| Candidat servi | be787251a246a42300cf0feed7ebb2416587cba5 |
-| Arbre web servi | identique : 464f5aa87a51a8ad0472d898aeedbdcda175e7d2 |
-| Handoff précédent | 07b29660a3de70d6fc26438b549830061ba23af2 |
-| Blob précédent | 5d41c830148d0ee2f8713f8354315d7a508266af |
-| Index | vide |
-| Modifications suivies | aucune |
-| Non suivi | .tmp-sfia-review/ uniquement |
+| origin de la branche | acbf44370de6ca270ae3cdeec226cc363fe63c2b |
+| Handoff d'entrée | 4c0b736ce4578629e594118c559ddc0c7bcdc338 |
+| Index | vide hors de ce pack |
+| Non suivi | .tmp-sfia-review/ |
 
-Aucun reset, stash, rebase, commit projet ou push projet.
+Le commit servi est `fix(next): improve live supervision and contract readability`. Le commit documentaire suivant ne change pas l'arbre web.
 
-## 2. Sources lues
+## 2. Arbitrages
 
-Méthode : template v2.6 §8 et §9.1, routing, operating model, rules, validation checklist, CKC 04-qa-validation (guidance).
+A19 : publier les événements déjà reçus sans attendre une lecture SDK longue. Appliqué.
+A20 : le polling reste à trois secondes. Actualiser consulte les faits déjà persistés. Appliqué.
+A21 : un seul superviseur. Pas de `stream()`, pas de second canal. Appliqué.
+A22 : la stratégie d'une réalisation ultérieure couvrant CA05, CA06, CA07 et CA12 est retenue. Elle n'autorise pas de run. Aucun dispatch.
 
-Gouvernance : SEF, roadmap, naming, environnements, product versioning, décisions R4, exclusivité Nora, frontière d'autorité, réception N05.
+La lisibilité est une présentation. Le texte canonique, l'empreinte, le mandat et la transmission ne sont pas modifiés.
 
-Fonctionnel et suivi : réalisation opérationnelle gouvernée, intégration Git, résultats et preuves, dossier de qualification, rapport N05, registre ML5, delivery-history, suivi macro-lot §4–§8 et §15, §19–§22.
+## 3. Diagnostic repris
 
-Code servi, arbre identique au HEAD documentaire :
+S2, tentative `efx_9ef1f9c5`, run `run-588dd3a7`. Prise en charge `2026-12-11T18:51:56.495Z`. Trente-sept activités outil et la fin partagent `2026-12-11T18:52:47.553Z`. La cadence native des `onDelta` n'a pas été observée. La durée exacte de `conversation()` pendant S2 n'est pas établie.
 
-- web/src/domains/execution/cursor-sdk-adapter.ts
-- web/src/domains/execution/cursor-attempt-service.ts
-- web/src/domains/execution/cursor-live-supervisor.ts
-- web/src/domains/execution/realization-activity.ts
-- web/src/components/figma/CursorRealizationSurface.tsx
-- SDK installé @cursor/sdk 1.4.2, types Run.conversation et Run.stream
+## 4. Chemin avant / après
 
-La vidéo Morris n'est pas dans le workspace. Elle n'a pas été visionnée. Les horaires d'interface cités par Morris sont une preuve d'entrée, confrontée ensuite aux timestamps persistés.
+Avant : `activitiesFromHandle` drainait le tampon puis attendait `run.conversation()`. `observeLiveCursorRun` attendait aussi `Agent.getRun()`. Le tick attendait toute la réconciliation. Actualiser envoyait `POST /reconcile` et grisait le bouton.
 
-## 3. Runtime observé
+Après : le tick appelle toujours `reconcileCursorExecution`, avec `providerRead: "detach"`. La réconciliation publie d'abord le tampon, puis lance au plus une lecture fournisseur. Le tick ne l'attend pas. Un appel direct de réconciliation l'attend encore, pour les tests et la route existante. La lecture suivante ne démarre pas tant que la précédente n'est pas revenue. Le SDK 1.4.2 n'offre pas d'annulation de `getRun` : un délai de huit secondes note `PROVIDER_READ_SLOW` sans lancer un second appel et sans abandonner le premier. `conversation()` n'est appelée que pour le premier rattrapage après démarrage du processus, ou quand le statut est terminal.
 
-| Élément | Observé |
-|---|---|
-| RECETTE | PID 23565, cwd du worktree recette content-20261211, écoute 127.0.0.1:3200 |
-| BUILD_ID | MH73y3XuW4Lvw2IApDm_B |
-| SOURCE_SHA du script de démarrage | be787251a246a42300cf0feed7ebb2416587cba5 |
-| SDK | 1.4.2 dans ce worktree |
-| DEV | PID 64071 présent, port 3100 non redémarré |
-| STUDIO_LANE | RECETTE, forcé par le script et présent dans l'env |
-| STUDIO_GITHUB_PROVIDER | real |
-| SFIA_CURSOR_EFFECT_MODE | LIVE |
-| STUDIO_DEV_TEST_LOGIN | 0, reforcé par le script |
-| STUDIO_DEV_AUTO_SESSION | 0, forcé par le script |
-| Fixtures | le script retire STUDIO_FORCE_NORA_FIXTURE, STUDIO_E2E et la dictée substituée |
-| Nora | aucune clé de fournisseur simulé dans l'env RECETTE. Aucun appel Nora dans ce cycle |
-| Base | conteneur sfia-next-recette-pg, base et rôle sfia_next_recette_ml4 |
-| Table de version de schéma | absente (drizzle.__drizzle_migrations et recherche information_schema vides) |
+Ce n'est pas une couche ajoutée autour du superviseur. Le superviseur, le tampon, la déduplication par clé, la collecte terminale et la route de réconciliation restent ceux de D7.
 
-La version de schéma n'est pas un numéro relu. La ligne de tentative porte les champs de projection live du code servi. Lecture SQL en transaction READ ONLY. Aucune route de réconciliation, aucun Agent.getRun, aucun run.conversation, aucun stream, aucun redémarrage.
+## 5. Tampon
 
-## 4. Identité S2
+`holdLiveActivity` conserve l'événement jusqu'à `acknowledgeLiveActivities`, appelé après l'écriture durable. Un échec de publication laisse les clés en mémoire. Le test d'intégration le démontre. Le plafond reste 80. Au-delà, les plus anciens sortent du tampon et la limite `LIVE_ACTIVITY_BUFFER_SATURATED` est enregistrée. Il n'y a pas de promesse d'exhaustivité, ni de nouvelle table.
+
+L'heure `observedAt` d'un événement natif est l'heure de réception Studio. Une clé déjà persistée n'est pas réécrite. Un tampon vide ne crée pas de panne. La fraîcheur du statut (`observationFreshAt`) vient de la lecture fournisseur, pas d'une activité ancienne.
+
+Traces ajoutées dans le JSON déjà porté par la tentative : `lastDeltaReceivedAt`, `lastActivityPublishedAt`, `lastGetRunDurationMs`, `lastConversationDurationMs`. Pas de raisonnement, pas de commande, pas de secret.
+
+## 6. Déduplication
+
+Les événements natifs gardent `sdk:<callId>:<phase>`. Les pas de conversation du SDK 1.4.2 n'ont pas d'identifiant d'appel. Un instantané ne peut donc pas être fusionné par clé avec le natif. `complementReplayActivities` retire un pas reconstruit seulement lorsqu'un natif de même type d'outil et de même phase n'est pas encore apparié, dans l'ordre. Deux natifs du même libellé restent deux lignes. Un pas sans correspondant reste, avec la mention qu'il est reconstitué. Ce n'est pas une identité fournisseur.
+
+## 7. Terminal et restitutions
+
+La fin observée publie d'abord le tampon restant, puis le statut, puis la collecte existante. `ensureTerminalRestitution` ne rejoue pas une collecte déjà conclue. Le redémarrage RECETTE n'a pas modifié l'horodatage de S2 : `updated_at` `2026-12-11 18:52:56.794+00`, fraîcheur `2026-12-11T18:52:47.553Z`, collecte `2026-12-11T18:52:56.789Z`.
+
+## 8. Actualisation
+
+Le polling de trois secondes appelle `reload()`, trois GET. Une réponse plus ancienne qu'une réponse déjà appliquée est ignorée par un jeton. Le bouton Actualiser de l'activité et celui du suivi appellent ce même `reload`. Ils ne posent pas `busy` et n'envoient pas `POST /reconcile`. La reprise et l'actualisation des restitutions restent leurs POST.
+
+## 9. Instruction technique
+
+Contrat visuel, avant code : conserver le lecteur sombre, les volets, la bascule d'instruction et le texte canonique. Retirer de la lecture continue uniquement les lignes dont le libellé est un inventaire de sources. Laisser dans la mission une règle qui cite une source. Ne pas inventer de classement au-delà de « nécessaires » et « contexte ».
+
+Le rendu servi par le composant réel a été ouvert dans le navigateur. Replié : la mission « Évaluer plusieurs approbateurs » et la règle « Préparer n'autorise pas » sont visibles, les sources sont fermées. Déplié : la source `acme/app` apparaît, avec la mention que la lecture simplifiée ne retire rien du canonique. Le bloc « Texte canonique exact » montre le texte original, y compris la ligne de source, et propose la copie de ce texte. Les références Figma 12.02 / 12.03 / 12.14 n'ont pas été rouvertes dans un fichier Figma pendant ce cycle. Aucune fidélité pixel n'est revendiquée.
+
+Le cockpit connecté n'a pas été parcouru : le login de test DEV est désactivé. La progressivité affichée s'appuie sur `getCursorAttempt`, la fonction du GET d'une tentative, exercée avant la fin du run.
+
+## 10. Preuve avant la fin
+
+`tests/integration/live-supervision-progress.pg.test.ts` : activité dans le tampon réel, superviseur réel, persistance réelle, lecture par `getCursorAttempt`. `getRun` et `conversation()` sont retenus par une sonde qui ne remplace pas le résolveur. La première activité est lisible pendant que `getRun` n'est pas revenu. Une deuxième l'est encore. Une troisième l'est pendant que `conversation()` est retenue. Un seul `getRun` est en cours. L'heure de la première ne change pas après le rattrapage ni après la fin. Le pas reconstruit du même type n'ajoute pas une seconde ligne. Le statut reste `DISPATCHED` jusqu'à la lecture terminale. Un échec de publication laisse la clé dans le tampon, puis la publication suivante l'écrit une fois.
+
+Résultats : ce fichier, 2 tests passés. Grammaire et lecture d'instruction, passées. Superviseur C13, 3 tests passés. Porte C5 et suivi, passés dans la même campagne. `tsc --noEmit` : 115 diagnostics, le même total qu'avant, aucun dans les fichiers du lot. `npm run build` du worktree de construction : succès. Build RECETTE isolé : succès, BUILD_ID `1diAzmpupgj5IV6S0gPce`.
+
+Cinq tests de `ml5-cursor-dispatch.pg.test.ts` échouent aussi sur le code de `27948104`, dont « does not call the provider when the contract is no longer ready » et « keeps the engagement when the real document owner waits ». Ils ne sont pas introduits par ce lot.
+
+## 11. Simplification
+
+Conservé : un superviseur par tentative, le tampon, la déduplication par clé, la route de réconciliation, le polling de trois secondes, l'arrêt, l'absence de redispatch, la collecte terminale idempotente.
+Retiré du chemin chaud : l'attente de `conversation()` avant de publier le tampon, et le POST du bouton d'activité.
+Consolidé : une seule lecture fournisseur à la fois, `conversation()` réservée au rattrapage et au terminal.
+Ajouté parce que la publication durable l'exige : l'acquittement du tampon, l'appariement prudent des pas sans identifiant, et les quatre durées dans le JSON existant. Pas de table, pas de bus, pas de second moteur.
+
+## 12. Livraison RECETTE
+
+Conditions 1 à 11 satisfaites. La preuve SDK LIVE progressive reste hors de ces conditions, comme prévu.
 
 | Élément | Valeur |
 |---|---|
-| Projet | proj_5b3c6334-f42a-44cd-b157-17e50ca04256 |
-| Intervention | riv_f592bd8e-e539-4aea-82ac-68b0b88b842d |
-| Contrat | tctr_d95b5dd0-beeb-4aff-bf5a-ea14b0b9a839 version 1 |
-| Empreinte contrat | 0c04bfcb7b27087c1411b604ddcc0c6b41f741d7eee6d10781878ec9bf77fda4 |
-| Statut contrat | DRAFT, créé 2026-12-11 18:32:41Z |
-| Tentative | efx_9ef1f9c5-2619-42aa-be91-48816bf7c267 |
-| Statut tentative | COMPLETED |
-| Créée | 2026-12-11 18:51:48.722Z |
-| Mise à jour | 2026-12-11 18:52:56.794Z |
-| HumanDecision | dec_22d25eac-489d-4eda-9177-6c0a77e0d6f1 |
-| Kind / état | CURSOR_EXECUTION_MANDATE / APPLICABLE |
-| Objet | la tentative elle-même |
-| Effective | 2026-12-11 18:51:51.483Z |
-| agentId | agent-11b1d647-5a11-433e-bef7-14af19cbda01 |
-| sdkRunId | run-588dd3a7-a99b-45fc-84be-e0ebca434794 |
-| Modèle demandé | composer-2.5 |
-| Modèle appliqué | composer-2.5 |
-| Durée fournisseur | 52789 ms |
-| terminalStatus | finished |
-| Empreinte d'instruction | préfixe f4a2ab89a25d36db |
-| Texte de transmission | longueur 21602, empreinte préfixe a3f8ca88ede9c4c6 |
-| Dépôt | mcleland147/chantiers360 |
-| Base | procura/approval-eligibility-v1 @ 448529402dfb |
-| Opérations prévues | create_branch, commit, push |
-| Branche dans le plan | vide au moment du plan. La branche publiée est un effet observé ensuite |
-| Workspace | suffixe cursor/b20e361bd6cb9ca6/04301796aa5c91f6/default |
+| SHA servi | 90644d31fba74abcc68dc61e348a5ca6e3edf7b0 |
+| Arbre web | 9aa6b6889f92334d3fc364e810a8f3e067287236 |
+| BUILD_ID | 1diAzmpupgj5IV6S0gPce |
+| Worktree | /Users/morris/Projects/sfia-wt-next-recette-supervision-20261211 |
+| Processus | 86429, cwd du worktree, port 3200 |
+| Smoke | `/login` 200, `/api/portfolio` 401 |
+| SDK | 1.4.2 |
+| Lane | RECETTE, script : GitHub real, Cursor LIVE, test login 0, auto-session 0 |
+| DEV | PID 64071, `/login` 200, port 3100 |
+| Schéma | aucune migration. Pas de table de version relue |
+| Comptes | CANCELLED 2, COMPLETED 7, PREPARED 5, contrats 10, interventions 2, décisions 29, avant et après |
+| S2 | horodatages inchangés |
+| Contrats | V3 `29ae888a8bc8c56f` et V1 `0c04bfcb7b27087c`, tous deux DRAFT |
+| Retour arrière | `~/.config/sfia-studio-next/sfia-recette-backups/supervision-20261211T205915Z`, qui pointe vers `be787251` et le worktree content-20261211. Non exécuté |
 
-## 5. Consolidation S1 / S2
+Le premier `bootstrap` a répondu « Input/output error » pendant l'arrêt de l'ancien processus. Le second, port libre, a démarré le nouveau processus. Aucun rollback.
 
-### CA01
+## 13. Réserves
 
-Le contrat historique tctr_1a22778c-a73b-43b8-9376-cab07dca1867 reste en version 3, DRAFT, même intervention, empreinte 29ae888a8bc8c56f1efc8f812544f43345e97aa4d1f59b180a1435fc5721c93a.
+La cadence réelle des `onDelta` LIVE n'est pas connue. Si le SDK ne délivre les outils qu'à la fin, l'écran restera groupé et `stream()` sera un arbitrage distinct. CA03 reste limité à l'accusé. R35, R07, R10, la dette TypeScript et C4 restent. Le bouton de copie dépend du presse-papiers du navigateur. Le cockpit connecté n'a pas été cliqué dans cette session.
 
-Le contrat S2 est un autre identifiant, version 1, même intervention. Son empreinte est celle déclarée dans le handoff métier. L'instruction persistée contient le motif métier « approbateur » et ne contient pas l'acte de reprise « Reprendre l'enregistrement ». Le corps complet n'est pas recopié ici.
+## 14. Décisions Morris encore ouvertes
 
-### CA02
+Autoriser la réalisation bornée qui couvre CA05, CA06 et, si la fenêtre le permet, CA07 et CA12. S3 reste non autorisé tant que cette observation nominale n'est pas obtenue.
 
-Le mandat persisté porte le dépôt, la base, le SHA et les trois opérations. La branche distante procura/approval-eligibility-multi-candidate pointe sur 346346799f5f70df225c037428d5d5e42f315cff. La base distante procura/approval-eligibility-v1 est restée 448529402dfb239ca0863bd4c68767343924d9b2. La comparaison distante est ahead de 2 commits et 7 fichiers, tous sous procura/approval-eligibility/. Premier commit f3f6ba4fa562ba34ab15c1c4272b8f197d8e377a. Second commit 346346799f5f70df225c037428d5d5e42f315cff.
+## 15. Diff du candidat servi
 
-### CA03
+`git diff 27948104a287b5270caf8481454b170675664287..90644d31fba74abcc68dc61e348a5ca6e3edf7b0`
 
-Ordre persisté : décision 18:51:51.483Z, événement de transmission 18:51:51.546Z, providerInvokedAt 18:51:51.582Z, accusé et prise en charge 18:51:56.495Z, agent et run renseignés. Le texte envoyé est prouvé localement par sa longueur et son empreinte. L'accusé SDK prouve une prise en charge du run. Il ne prouve pas que le fournisseur a renvoyé l'empreinte du texte. La transmission intégrale côté fournisseur reste non attestée au-delà de cet accusé.
+## 16. Diff documentaire postérieur au SHA servi
 
-### CA04
+`git diff 90644d31fba74abcc68dc61e348a5ca6e3edf7b0..acbf44370de6ca270ae3cdeec226cc363fe63c2b`
 
-Run terminé, modèle demandé égal au modèle appliqué, durée fournisseur présente. Les effets Git lus à distance restent sous procura/approval-eligibility/. Le cwd observé est un workspace Cursor. R35 / A5 demeure : ce chemin n'est pas une sandbox OS, et le diff Git ne démontre pas un confinement absolu.
+L'arbre web de ce second commit est le même que celui du candidat servi.
 
-### CA11
 
-Rapport SDK présent (reportMarkdown longueur 4011, sdkOriginalReport présent, contenu non recopié). Collecte démarrée 18:52:56.017Z, terminée 18:52:56.789Z, pipeline COMPLETE. Review Handoff métier rhf_4be4d412-215d-491b-bbe9-58e245e9d060. Qualification rqual_9d3c2541-12a1-4e72-ad0f-5a8f9ead756a. Les fichiers REVIEW-HANDOFF.md et collection-manifest.json sont dans le diff distant. Aucune recollecte n'a été lancée. Ce handoff métier n'est pas le handoff engineering de ce cycle.
+```diff
+diff --git a/projects/sfia-studio-next/conception-fonctionnelle/realisation-operationnelle-gouvernee.md b/projects/sfia-studio-next/conception-fonctionnelle/realisation-operationnelle-gouvernee.md
+index 1fefa776..a149d1b5 100644
+--- a/projects/sfia-studio-next/conception-fonctionnelle/realisation-operationnelle-gouvernee.md
++++ b/projects/sfia-studio-next/conception-fonctionnelle/realisation-operationnelle-gouvernee.md
+@@ -49,6 +49,8 @@ L'expérience cible est **conversationnelle et Pilot-first** ; un cycle, une mis
+ | **Autorisation applicable** | Acte D6 du Pilote sur le contrat inspecté, version/cible/projet, validité et restrictions courantes | Droit Git ou capacité technique automatiquement disponible |
+ | **Tentative** | Identité distincte du contrat, projet/Pilote, contrat autorisé, exécuteur effectif, demande de lancement, accusés, observations/retours, état connu et inconnues | Succès, conformité, preuve LIVE ou droit de relance |
+ | **Événement / observation** | Source effective, moment ou ordre fiable, état reconnu, limitation de visibilité, rattachement à la tentative | Timeline exhaustive, pourcentage fictif, suivi commande par commande de Nora |
++
++Une activité déjà reçue est publiée sans attendre une lecture fournisseur longue. L'heure conservée est celle de sa réception par Studio. Une activité déjà persistée ne change pas d'heure. Un tampon vide n'est pas une panne. L'inspection de l'instruction replie les inventaires de sources identifiés et conserve le texte canonique intégral.
+ | **Demande d'arrêt / arrêt confirmé** | Instruction humaine opposable D6, demande transmise si supportée, observation effective de l'arrêt et effets déjà produits | Rollback ou interruption garantie par le simple clic |
+ | **Retour d'exécuteur** | Rapport, sorties, erreurs, références et résultats déclarés réellement reçus, y compris partiels | Conformité vérifiée, acceptation par le Pilote |
+ | **Contrat correctif** | Nouvelle proposition traçable issue d'écarts identifiés, avec son propre périmètre, version et futur « Exécuter » | Nouvelle tentative autorisée par le mandat précédent |
+diff --git a/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx b/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
+index f9b7d3ce..035e46bb 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/ContractViewer.tsx
+@@ -14,6 +14,7 @@ import {
+   contractStatusLabel,
+   currentExecutionDiagnostics,
+   gitScopeLabel,
++  presentInstructionReading,
+   presentPilotProse,
+   restitutionFormatReading,
+   restitutionReading,
+@@ -127,6 +128,7 @@ export function ContractViewer(props: {
+   transmissionNote?: string;
+ }) {
+   const c = props.contract;
++  const instructionReading = presentInstructionReading(c.instructionText);
+   const [openVolet, setOpenVolet] = useState<string | null>(null);
 
-### CA12
+   return (
+@@ -458,11 +460,52 @@ export function ContractViewer(props: {
+               : "contract-instruction-preview"
+           }
+         >
+-          <SafeMarkdown content={presentPilotProse(c.instructionText) || "Instruction non établie."} />
++          <SafeMarkdown content={presentPilotProse(instructionReading.mission) || "Instruction non établie."} />
+         </div>
++        {instructionReading.references.length > 0 ? (
++          <details className="fig-cv-instruction-references" data-testid="contract-instruction-references">
++            <summary>Sources et références techniques</summary>
++            <p className="fig-cv-instruction-reading-note">
++              Lecture simplifiée. Ces références restent dans le texte canonique et dans la transmission.
++            </p>
++            {instructionReading.references.some((item) => item.group === "required") ? (
++              <div data-testid="contract-instruction-references-required">
++                <p className="fig-cv-engagement-label">Sources nécessaires à la réalisation</p>
++                <ul>
++                  {instructionReading.references.filter((item) => item.group === "required").map((item) => (
++                    <li key={`${item.label}:${item.text}`}>{item.text}</li>
++                  ))}
++                </ul>
++              </div>
++            ) : null}
++            {instructionReading.references.some((item) => item.group === "context") ? (
++              <div data-testid="contract-instruction-references-context">
++                <p className="fig-cv-engagement-label">Sources de contexte</p>
++                <ul>
++                  {instructionReading.references.filter((item) => item.group === "context").map((item) => (
++                    <li key={`${item.label}:${item.text}`}><span>{item.label}</span> {item.text}</li>
++                  ))}
++                </ul>
++              </div>
++            ) : null}
++          </details>
++        ) : null}
+         {props.instructionExpanded ? (
+           <details data-testid="contract-instruction-canonical">
+             <summary>Texte canonique exact</summary>
++            <p className="fig-cv-instruction-reading-note">
++              Texte original de cette version, distinct de la lecture simplifiée.
++            </p>
++            <button
++              type="button"
++              className="fig-cv-instruction-link"
++              data-testid="contract-instruction-copy"
++              onClick={() => {
++                void navigator.clipboard?.writeText(c.instructionText).catch(() => undefined);
++              }}
++            >
++              Copier le texte canonique
++            </button>
+             <pre className="fig-contract-instruction-full">{c.instructionText}</pre>
+           </details>
+         ) : null}
+diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
+index 9cb8d30c..ed4c38c4 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
+@@ -470,12 +470,16 @@ export function CursorRealizationSurface(props: {
+     handoffId: string;
+     expectedUpdatedAt: string | null;
+   } | null>(null);
++  const reloadToken = useRef(0);
+   const reload = useCallback(async () => {
++    const token = reloadToken.current + 1;
++    reloadToken.current = token;
+     const [cRes, aRes, iRes] = await Promise.all([
+       fetch(`/api/projects/${props.projectId}/realization/contracts`),
+       fetch(`/api/projects/${props.projectId}/realization/attempts`).catch(() => null),
+       fetch(`/api/projects/${props.projectId}/realization/interventions`).catch(() => null),
+     ]);
++    if (token !== reloadToken.current) return;
+     if (cRes.ok) {
+       const j = (await cRes.json()) as { contracts?: ContractRow[] };
+       setContracts(j.contracts ?? []);
+@@ -653,26 +657,6 @@ export function CursorRealizationSurface(props: {
+     }
+   }
 
-Le retour favorable de Morris sur le cockpit est retenu comme preuve d'entrée. Aucune interaction Nora n'a été lancée. L'accompagnement conversationnel pendant le run reste non éprouvé.
+-  async function reconcileAttempt(attemptId: string) {
+-    setBusy(true);
+-    try {
+-      const res = await fetch(
+-        `/api/projects/${props.projectId}/realization/attempts/${attemptId}/reconcile`,
+-        { method: "POST" },
+-      );
+-      const j = (await res.json().catch(() => ({}))) as { error?: string; message?: string; status?: string };
+-      setStatus(
+-        res.ok
+-          ? `Réconciliation: ${j.status ?? "ok"} — pas de second dispatch`
+-          : j.message ?? j.error ?? "Réconciliation refusée",
+-      );
+-      await reload();
+-    } finally {
+-      setBusy(false);
+-    }
+-  }
+-
+-
+   async function prepareFromContract(contract: ContractRow) {
+     setBusy(true);
+     setStatus("");
+@@ -1378,7 +1362,7 @@ export function CursorRealizationSurface(props: {
+           }}
+           onAction={(action: FollowupAction) => {
+             if (action === "stop") void requestStop(followedAttempt.attemptId);
+-            if (action === "reconcile") void reconcileAttempt(followedAttempt.attemptId);
++            if (action === "consult") void reload();
+             if (action === "refresh") void refreshCollection(followedAttempt.attemptId);
+             if (action === "resume") void resumeRealization(followedAttempt.attemptId);
+           }}
+@@ -2201,8 +2185,7 @@ export function CursorRealizationSurface(props: {
+                       className="btn secondary"
+                       data-testid="cursor-reconcile"
+                       data-attempt-id={focusAttempt.attemptId}
+-                      disabled={busy}
+-                      onClick={() => void reconcileAttempt(focusAttempt.attemptId)}
++                      onClick={() => void reload()}
+                     >
+                       Actualiser
+                     </button>
+diff --git a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
+index 9bda6431..f82a3be3 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx
+@@ -231,9 +231,7 @@ export function RealizationFollowup(props: Props) {
+     handoffAvailability: props.restitutions.find((item) => item.key === "handoff")?.availability,
+     productionsAvailability: props.restitutions.find((item) => item.key === "productions")?.availability,
+   });
+-  const refreshKind = view.action === "reconcile" || view.kind === "running" || view.kind === "blocked" || view.kind === "stop_requested"
+-    ? "reconcile"
+-    : "refresh";
++  const refreshKind = "consult";
+   const gitFiles = props.productions.filter((item) => item.reason !== "SDK_NATIVE_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");
+   const nativeRefs = props.productions.filter((item) => item.reason === "SDK_NATIVE_REFERENCE");
+   const manifestRefs = props.productions.filter((item) => item.reason === "MANIFEST_SELF_REFERENCE" || item.reason === "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");
+@@ -398,7 +396,6 @@ export function RealizationFollowup(props: Props) {
+                   data-testid="followup-refresh"
+                   aria-label="Actualiser l'activité"
+                   title="Actualiser l'activité"
+-                  disabled={props.busy}
+                   onClick={() => props.onAction(refreshKind)}
+                 >
+                   <ActivityGlyph name="refresh" />
+diff --git a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
+index 953f0960..0acb9f9d 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
++++ b/projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
+@@ -15,7 +15,7 @@ export type FollowupKind =
+   | "failed"
+   | "pre_effect";
 
-## 6. Chronologie réelle
+-export type FollowupAction = "stop" | "reconcile" | "refresh" | "report" | "resume";
++export type FollowupAction = "stop" | "reconcile" | "refresh" | "consult" | "report" | "resume";
 
-Les timestamps ci-dessous sont ceux de PostgreSQL, en UTC. L'interface est en Europe/Paris, soit UTC+1 à cette date. 18:51:56Z est 19:51:56 à Paris. 18:52:47Z est 19:52:47 à Paris. Ces deux horaires coïncident avec le récit Morris. Ils ne sont pas des heures de production SDK natives.
+ export type FollowupObservation = {
+   summary: string;
+diff --git a/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts b/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
+index 7e683158..b2ca4ca9 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
++++ b/projects/sfia-studio-next/web/src/components/figma/realization-presentation.ts
+@@ -295,6 +295,45 @@ export function pilotRealizationMessage(raw: string | null | undefined): string
+   return "Cette action n'a pas pu être menée. Le motif exact reste dans les détails de diagnostic.";
+ }
 
-| Instant UTC | Provenance | Fait |
-|---|---|---|
-| 18:32:41.896 | technical_contracts.created_at | contrat V1 créé |
-| 18:51:48.722 | effect_attempts.created_at | tentative créée |
-| 18:51:51.483 | human_decisions | mandat applicable |
-| 18:51:51.520 | result_json sendRequestedAt | envoi demandé |
-| 18:51:51.546 | observation kind=transmission | texte local déclaré persisté avant l'appel |
-| 18:51:51.582 | providerInvokedAt | appel fournisseur demandé |
-| 18:51:56.495 | ackReceivedAt, runObservedAt, observation kind=takeover | prise en charge du run |
-| 18:52:47.553 | observationFreshAt et 38 observations | seul lot d'activité outil et fin observée |
-| 18:52:56.017 | restitutionStartedAt | collecte des restitutions |
-| 18:52:56.789 | restitutionCompletedAt | collecte terminée |
-| 18:52:56.794 | effect_attempts.updated_at | ligne close |
++export type InstructionReferenceGroup = "required" | "context";
++
++export type InstructionReference = {
++  group: InstructionReferenceGroup;
++  label: string;
++  text: string;
++};
++
++const INSTRUCTION_REFERENCE_LINE =
++  /^(Sources nécessaires à la réalisation|Sources consultées par Nora|Lectures partielles|Découvertes non lues)\s*:\s*(.*)$/;
++
++/**
++ * Presentation only. The stored instruction is not rewritten.
++ * A line is folded only when its label identifies a source inventory.
++ * A rule that merely mentions a source stays in the mission.
++ */
++export function presentInstructionReading(raw: string | null | undefined): {
++  mission: string;
++  references: InstructionReference[];
++} {
++  const lines = (raw ?? "").split("\n");
++  const mission: string[] = [];
++  const references: InstructionReference[] = [];
++  for (const line of lines) {
++    const match = INSTRUCTION_REFERENCE_LINE.exec(line.trim());
++    if (!match) {
++      mission.push(line);
++      continue;
++    }
++    const label = match[1] ?? "";
++    references.push({
++      group: label.startsWith("Sources nécessaires") ? "required" : "context",
++      label,
++      text: (match[2] ?? "").trim() || line.trim(),
++    });
++  }
++  return { mission: mission.join("\n").trim(), references };
++}
++
+ /** Known technical fragments the Pilot must still be able to understand. */
+ export function presentPilotProse(raw: string | null | undefined): string {
+   const text = (raw ?? "").trim();
+diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
+index 2ac8b51b..dae482cf 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
++++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
+@@ -7022,6 +7022,25 @@
+   flex-direction: column;
+   gap: 5px;
+ }
++.fig-cv-instruction-references {
++  margin-top: 8px;
++}
++.fig-cv-instruction-references summary,
++.fig-cv-instruction details summary {
++  cursor: pointer;
++  font-size: 12px;
++  font-weight: 600;
++  color: #d5deee;
++}
++.fig-cv-instruction-reading-note {
++  margin: 8px 0;
++  color: #a3b0c7;
++  font-size: 12px;
++}
++.fig-cv-instruction-references ul {
++  margin: 4px 0 8px;
++  padding-left: 18px;
++}
+ .fig-cv-instruction-link {
+   border: 0;
+   background: transparent;
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
+index b6d0e845..937c271f 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
+@@ -27,6 +27,7 @@ export type AttemptObservation = {
+   category?: string | null;
+   icon?: string | null;
+   phase?: "started" | "completed" | "failed" | null;
++  toolType?: string | null;
+   mode: "SCRIPTED" | "LIVE" | "STUDIO";
+ };
 
-Durée fournisseur déclarée : 52789 ms, proche de l'écart 18:51:56.495 → 18:52:47.553 (51,1 s). Cette proximité n'est pas une preuve que conversation() est resté ouvert pendant toute cette durée.
+@@ -112,6 +113,10 @@ export function mergeAttemptProjection(
+       patch.restitutionCollectionMode ?? previous.restitutionCollectionMode,
+     sdkOriginalReport: previous.sdkOriginalReport ?? patch.sdkOriginalReport,
+     tripleRestitution: mergeTripleRestitution(previous.tripleRestitution, patch.tripleRestitution),
++    supervisionTrace:
++      previous.supervisionTrace || patch.supervisionTrace
++        ? { ...previous.supervisionTrace, ...patch.supervisionTrace }
++        : previous.supervisionTrace,
+     observations: boundObservations(observations),
+   };
+ }
+@@ -129,6 +134,7 @@ const OBSERVATION_FACT_KEYS = [
+   "observations",
+   "reportMarkdown",
+   "sdkOriginalReport",
++  "supervisionTrace",
+ ] as const;
 
-Les 38 lignes de 18:52:47.553Z se répartissent en 37 activity et 1 natural_end. Catégories des activity : command_execution 13, file_modification 13, source_consultation 10, test_execution 1. Le natural_end porte le libellé Studio : la fin est observée par Studio, et l'instant exact du fournisseur n'est pas repris comme heure de fin.
+ /**
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
+index 4d3fb028..e83ed5db 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
+@@ -15,12 +15,17 @@ import { newId } from "@/lib/ids";
+ import { assertCurrentCursorAuthority } from "./cursor-authority";
+ import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
+ import {
++  acknowledgeLiveActivities,
+   assertLiveCursorIdentityReady,
+   dispatchCursorRun,
++  liveActivityBufferSaturated,
++  observeLiveCursorRun,
++  peekLiveActivities,
+   readLocalSdkStoreObservation,
+   resolveCursorAdapterMode,
+   stopCursorRun,
+ } from "./cursor-sdk-adapter";
++import { complementReplayActivities, type MappedActivity } from "./realization-activity";
+ import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./cursor-pre-effect";
+ import { isClaimActive, readClaim, releaseClaim, writeClaimInto } from "./claim-lease";
+ import { contractStatusAdmitsExecution } from "./contract-execution-admission";
+@@ -1735,8 +1740,9 @@ export async function dispatchCursorExecution(input: {
+         key: item.key,
+         kind: item.kind,
+         source: "SDK" as const,
+-        observedAt: dispatched.runObservedAt ?? new Date().toISOString(),
++        observedAt: item.receivedAt ?? dispatched.runObservedAt ?? new Date().toISOString(),
+         summary: item.summary,
++        toolType: item.toolType ?? null,
+         detail: item.detail,
+         category: item.category,
+         icon: item.icon,
+@@ -1806,6 +1812,9 @@ export async function dispatchCursorExecution(input: {
+     status: terminal ? "COMPLETED" : "DISPATCHED",
+     release: terminal,
+   });
++  const heldKeys = (dispatched.activities ?? []).map((item) => item.key);
++  if (dispatched.runId) acknowledgeLiveActivities(dispatched.runId, heldKeys);
++  acknowledgeLiveActivities(row.id, heldKeys);
 
-Aucune observation d'outil n'existe entre la prise en charge et ce lot. observationFreshAt n'est pas un historique : chaque observation réussie l'écrase. L'absence de valeur intermédiaire persistée ne prouve pas l'absence de ticks réussis mais vides.
+   // C13 — durable observation independent of browser/HTTP when LIVE ACK returns early.
+   // Observation only (reconcile); never a second send.
+@@ -2065,10 +2074,285 @@ export async function requestStopCursorExecution(input: {
+   };
+ }
 
-Les journaux RECETTE ne contiennent pas l'identifiant de tentative ni l'identifiant de run. La durée serveur de conversation() est NON OBSERVÉE.
++const liveProviderReads = new Map<string, Promise<void>>();
++const liveCatchUpDone = new Set<string>();
++/** Freshness bound for one provider read. The read is not cancelled and is not replaced. */
++const PROVIDER_READ_SLOW_MS = 8_000;
++let failNextBufferedPublish = false;
++
++export function __failNextBufferedPublishForTests(next: boolean): void {
++  failNextBufferedPublish = next;
++}
++
++type BufferedAttemptRow = {
++  id: string;
++  status: string;
++  planJson: string;
++  resultJson: string | null;
++};
++
++function pendingLiveActivities(attemptId: string, runId: string) {
++  const seen = new Set<string>();
++  const pending: Array<{ bufferKey: string; activity: MappedActivity; receivedAt: string }> = [];
++  for (const bufferKey of [runId, attemptId]) {
++    for (const item of peekLiveActivities(bufferKey)) {
++      if (seen.has(item.activity.key)) continue;
++      seen.add(item.activity.key);
++      pending.push({ bufferKey, activity: item.activity, receivedAt: item.receivedAt });
++    }
++  }
++  return pending;
++}
++
++/** Writes events already received. A failure leaves them in the buffer for the next tick. */
++async function publishBufferedLiveActivities(row: BufferedAttemptRow): Promise<void> {
++  const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
++  if (plan.effectProviderMode !== "LIVE" || row.status !== "DISPATCHED") return;
++  const live = parseLive(row.resultJson);
++  if (!live.runId) return;
++  if (live.terminalStatus === "finished" || live.terminalStatus === "error" || live.terminalStatus === "cancelled") {
++    return;
++  }
++  const pending = pendingLiveActivities(row.id, live.runId);
++  const saturated = liveActivityBufferSaturated(live.runId) || liveActivityBufferSaturated(row.id);
++  if (pending.length === 0 && !saturated) return;
++  if (failNextBufferedPublish) {
++    failNextBufferedPublish = false;
++    throw new Error("BUFFERED_PUBLISH_FAILED");
++  }
++  const publishedAt = new Date().toISOString();
++  const latestReceived = pending.map((item) => item.receivedAt).sort().at(-1) ?? null;
++  const persisted = await mergeLockedProjection(row.id, {
++    observations: pending.map((item) => ({
++      key: item.activity.key,
++      kind: item.activity.kind,
++      source: "SDK" as const,
++      observedAt: item.receivedAt,
++      summary: item.activity.summary,
++      detail: item.activity.detail,
++      category: item.activity.category,
++      icon: item.activity.icon,
++      phase: item.activity.phase,
++      toolType: item.activity.toolType ?? null,
++      mode: "LIVE" as const,
++    })),
++    ...(saturated
++      ? { limits: [...new Set([...(live.limits ?? []), "LIVE_ACTIVITY_BUFFER_SATURATED"])] }
++      : {}),
++    supervisionTrace: {
++      ...(latestReceived ? { lastDeltaReceivedAt: latestReceived } : {}),
++      ...(pending.length ? { lastActivityPublishedAt: publishedAt } : {}),
++    },
++  });
++  if (!persisted) return;
++  const keysByBuffer = new Map<string, string[]>();
++  for (const item of pending) {
++    const keys = keysByBuffer.get(item.bufferKey) ?? [];
++    keys.push(item.activity.key);
++    keysByBuffer.set(item.bufferKey, keys);
++  }
++  for (const [bufferKey, keys] of keysByBuffer) acknowledgeLiveActivities(bufferKey, keys);
++}
++
++async function applyLiveProviderObservation(input: {
++  pilotId: string;
++  projectId: string;
++  attemptId: string;
++  observed: Awaited<ReturnType<typeof observeLiveCursorRun>>;
++}): Promise<void> {
++  const row = (
++    await db.select().from(effectAttempts).where(eq(effectAttempts.id, input.attemptId)).limit(1)
++  )[0];
++  if (!row) return;
++  await publishBufferedLiveActivities(row);
++  const fresh = (
++    await db.select().from(effectAttempts).where(eq(effectAttempts.id, input.attemptId)).limit(1)
++  )[0];
++  if (!fresh) return;
++  const plan = JSON.parse(fresh.planJson) as CursorExecutionPlan;
++  const live = parseLive(fresh.resultJson);
++  const claim = readClaim(fresh.resultJson);
++  const observed = input.observed;
++  const observedAt = new Date().toISOString();
++  const observedMode = effectObservationMode(plan.effectProviderMode, observed.limits);
++  const replay = complementReplayActivities(
++    (live.observations ?? []).map((item) => ({ toolType: item.toolType, phase: item.phase })),
++    observed.activities ?? [],
++  );
++  const activityRows = replay.map((item) => ({
++    key: item.key,
++    kind: item.kind,
++    source: "SDK" as const,
++    observedAt,
++    summary: item.summary,
++    detail: item.detail,
++    category: item.category,
++    icon: item.icon,
++    phase: item.phase,
++    toolType: item.toolType ?? null,
++    mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
++  }));
++  const terminalRows =
++    observed.terminalStatus === "finished"
++      ? [
++          {
++            key: `natural-end:${fresh.id}`,
++            kind: "natural_end" as const,
++            source: "SDK" as const,
++            observedAt,
++            summary:
++              "Fin du run observée par Studio. L'instant exact du fournisseur n'est pas repris comme heure de fin.",
++            mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
++          },
++        ]
++      : observed.terminalStatus === "error"
++        ? [
++            {
++              key: `failure:${fresh.id}`,
++              kind: "failure" as const,
++              source: "SDK" as const,
++              observedAt,
++              summary: "Échec du run observé. Les effets partiels restent.",
++              mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
++            },
++          ]
++        : [];
++  const observedOriginal = observed.resultText
++    ? sdkOriginalFromAdapterText({
++        text: observed.resultText,
++        attemptId: fresh.id,
++        mode: effectObservationMode(plan.effectProviderMode, observed.limits),
++        agentId: live.agentId,
++        runId: live.runId,
++      })
++    : null;
++  const observedReport =
++    observedOriginal?.secretRestricted || observedOriginal?.parseStatus === "too_large"
++      ? null
++      : observed.resultText ?? null;
++  const terminal =
++    observed.terminalStatus === "finished" ||
++    observed.terminalStatus === "error" ||
++    observed.terminalStatus === "cancelled";
++  const facts = observationFacts({
++    ...(observed.terminalStatus ? { terminalStatus: observed.terminalStatus } : {}),
++    ...(observed.observationRead && observed.lastActivitySummary
++      ? { lastActivitySummary: observed.lastActivitySummary }
++      : {}),
++    limits: observed.limits ?? [],
++    ...(observed.observationRead
++      ? {
++          observationState: "current" as const,
++          observationFreshAt: observedAt,
++          observationSuspensionReason: null,
++        }
++      : { observationState: "unavailable" as const }),
++    ...(observed.appliedModelId ? { appliedModelId: observed.appliedModelId } : {}),
++    ...(typeof observed.providerDurationMs === "number"
++      ? { providerDurationMs: observed.providerDurationMs }
++      : {}),
++    supervisionTrace: {
++      ...(typeof observed.getRunDurationMs === "number"
++        ? { lastGetRunDurationMs: observed.getRunDurationMs }
++        : {}),
++      ...(typeof observed.conversationDurationMs === "number"
++        ? { lastConversationDurationMs: observed.conversationDurationMs }
++        : {}),
++    },
++    observations: [...activityRows, ...terminalRows],
++    ...(observed.resultText
++      ? { reportMarkdown: observedReport, sdkOriginalReport: observedOriginal }
++      : {}),
++  });
++  if (terminal && claim && isClaimActive(claim)) {
++    const merged = mergeAttemptProjection(live, {
++      ...facts,
++      limits: [...new Set([...(live.limits ?? []), ...(facts.limits ?? [])])],
++    });
++    try {
++      await persistCursorOwnedResult({
++        attemptId: fresh.id,
++        claimToken: claim.claimToken,
++        resultJson: JSON.stringify(merged),
++        status: "COMPLETED",
++        release: true,
++      });
++    } catch (error) {
++      if (!(error instanceof StudioError) || !error.message.includes("DISPATCHED perdu")) throw error;
++    }
++  } else {
++    await persistObservedProjection(fresh.id, facts, { completeIfDispatched: terminal });
++  }
++  try {
++    await ensureTerminalRestitution({
++      pilotId: input.pilotId,
++      projectId: input.projectId,
++      attemptId: fresh.id,
++    });
++  } catch {
++    /* collection must not break reconcile */
++  }
++  if (terminal) {
++    const { stopCursorLiveSupervisor } = await import("./cursor-live-supervisor");
++    stopCursorLiveSupervisor(fresh.id, "TERMINAL");
++  }
++}
++
++function scheduleLiveProviderRead(input: {
++  pilotId: string;
++  projectId: string;
++  attemptId: string;
++  runId: string;
++  agentId: string | null;
++  workspaceCwd: string;
++}): Promise<void> {
++  const existing = liveProviderReads.get(input.attemptId);
++  if (existing) return existing;
++  let settled = false;
++  const slowTimer = setTimeout(() => {
++    if (settled) return;
++    void noteObservationUnavailable({
++      pilotId: input.pilotId,
++      projectId: input.projectId,
++      attemptId: input.attemptId,
++      reason: "PROVIDER_READ_SLOW",
++    }).catch(() => undefined);
++  }, PROVIDER_READ_SLOW_MS);
++  const promise = (async () => {
++    try {
++      const catchUp = !liveCatchUpDone.has(input.attemptId);
++      const observed = await observeLiveCursorRun({
++        runId: input.runId,
++        agentId: input.agentId,
++        workspaceCwd: input.workspaceCwd,
++        realEffectAuthorized: true,
++        catchUp,
++      });
++      await applyLiveProviderObservation({ ...input, observed });
++      if (observed.observationRead) liveCatchUpDone.add(input.attemptId);
++    } catch {
++      await noteObservationUnavailable({
++        pilotId: input.pilotId,
++        projectId: input.projectId,
++        attemptId: input.attemptId,
++        reason: "OBSERVATION_UNAVAILABLE",
++      }).catch(() => undefined);
++    } finally {
++      settled = true;
++      clearTimeout(slowTimer);
++      liveProviderReads.delete(input.attemptId);
++    }
++  })();
++  liveProviderReads.set(input.attemptId, promise);
++  return promise;
++}
++
+ export async function reconcileCursorExecution(input: {
+   pilotId: string;
+   projectId: string;
+   attemptId: string;
++  /** Supervisor ticks return after the buffer write. A direct reconcile waits for the provider read. */
++  providerRead?: "await" | "detach";
+ }) {
+   try {
+     const { ensureLiveSupervisorsResumedOnce } = await import(
+@@ -2334,115 +2618,16 @@ export async function reconcileCursorExecution(input: {
+     liveNeedsObserve &&
+     live.runId
+   ) {
+-    const { observeLiveCursorRun } = await import("./cursor-sdk-adapter");
+-    const observed = await observeLiveCursorRun({
++    await publishBufferedLiveActivities(row);
++    const read = scheduleLiveProviderRead({
++      pilotId: input.pilotId,
++      projectId: input.projectId,
++      attemptId: row.id,
+       runId: live.runId,
+       agentId: live.agentId ?? null,
+       workspaceCwd: plan.workspaceCwd,
+-      realEffectAuthorized: true,
+     });
+-    const observedAt = new Date().toISOString();
+-    const observedMode = effectObservationMode(plan.effectProviderMode, observed.limits);
+-    const activityRows = (observed.activities ?? []).map((item) => ({
+-      key: item.key,
+-      kind: item.kind,
+-      source: "SDK" as const,
+-      observedAt,
+-      summary: item.summary,
+-      detail: item.detail,
+-      category: item.category,
+-      icon: item.icon,
+-      phase: item.phase,
+-      mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+-    }));
+-    const terminalRows =
+-      observed.terminalStatus === "finished"
+-        ? [
+-            {
+-              key: `natural-end:${row.id}`,
+-              kind: "natural_end" as const,
+-              source: "SDK" as const,
+-              observedAt,
+-              summary:
+-                "Fin du run observée par Studio. L'instant exact du fournisseur n'est pas repris comme heure de fin.",
+-              mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+-            },
+-          ]
+-        : observed.terminalStatus === "error"
+-          ? [
+-              {
+-                key: `failure:${row.id}`,
+-                kind: "failure" as const,
+-                source: "SDK" as const,
+-                observedAt,
+-                summary: "Échec du run observé. Les effets partiels restent.",
+-                mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+-              },
+-            ]
+-          : [];
+-    const observedOriginal = observed.resultText
+-      ? sdkOriginalFromAdapterText({
+-          text: observed.resultText,
+-          attemptId: row.id,
+-          mode: effectObservationMode(plan.effectProviderMode, observed.limits),
+-          agentId: live.agentId,
+-          runId: live.runId,
+-        })
+-      : null;
+-    const observedReport =
+-      observedOriginal?.secretRestricted || observedOriginal?.parseStatus === "too_large"
+-        ? null
+-        : observed.resultText ?? null;
+-    const terminal =
+-      observed.terminalStatus === "finished" ||
+-      observed.terminalStatus === "error" ||
+-      observed.terminalStatus === "cancelled";
+-    const facts = observationFacts({
+-      ...(observed.terminalStatus ? { terminalStatus: observed.terminalStatus } : {}),
+-      ...(observed.observationRead && observed.lastActivitySummary
+-        ? { lastActivitySummary: observed.lastActivitySummary }
+-        : {}),
+-      limits: observed.limits ?? [],
+-      ...(observed.observationRead
+-        ? {
+-            observationState: "current" as const,
+-            observationFreshAt: observedAt,
+-            observationSuspensionReason: null,
+-          }
+-        : { observationState: "unavailable" as const }),
+-      ...(observed.appliedModelId ? { appliedModelId: observed.appliedModelId } : {}),
+-      ...(typeof observed.providerDurationMs === "number"
+-        ? { providerDurationMs: observed.providerDurationMs }
+-        : {}),
+-      observations: [...activityRows, ...terminalRows],
+-      ...(observed.resultText
+-        ? { reportMarkdown: observedReport, sdkOriginalReport: observedOriginal }
+-        : {}),
+-    });
+-    if (terminal && claim && isClaimActive(claim)) {
+-      try {
+-        await persistCursorOwnedResult({
+-          attemptId: row.id,
+-          claimToken: claim.claimToken,
+-          resultJson: JSON.stringify(facts),
+-          status: "COMPLETED",
+-          release: true,
+-        });
+-      } catch (error) {
+-        if (!(error instanceof StudioError) || !error.message.includes("DISPATCHED perdu")) throw error;
+-      }
+-    } else {
+-      await persistObservedProjection(row.id, facts, { completeIfDispatched: terminal });
+-    }
+-    try {
+-      await ensureTerminalRestitution({
+-        pilotId: input.pilotId,
+-        projectId: input.projectId,
+-        attemptId: row.id,
+-      });
+-    } catch {
+-      /* collection must not break reconcile */
+-    }
++    if (input.providerRead !== "detach") await read;
+     const current = (
+       await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+     )[0];
+@@ -2452,7 +2637,6 @@ export async function reconcileCursorExecution(input: {
+       status: current?.status ?? row.status,
+       live: persistedLive,
+       limits: persistedLive.limits ?? [],
+-      ...(observedReport ? { scriptedReportMarkdown: observedReport } : {}),
+     };
+   }
 
-## 7. Matrice de remontée
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts
+index 2e8d1c11..0f150623 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts
+@@ -2,6 +2,8 @@
+  * C13 — durable in-process observation for LIVE Cursor attempts.
+  * Owner remains D7 (cursor-attempt-service). This is not a second orchestrator:
+  * it only calls reconcileCursorExecution (observe / no resend) until terminal.
++ * The tick publishes the buffer and returns. A provider read already in flight
++ * is not started again and is not awaited.
+  *
+  * Survives browser disconnect. Survives HTTP request end.
+  * Process restart: call resumeDispatchedLiveSupervisors() (observation only).
+@@ -86,6 +88,7 @@ async function tickOnce(entry: SupervisorEntry): Promise<void> {
+       pilotId: entry.pilotId,
+       projectId: entry.projectId,
+       attemptId: entry.attemptId,
++      providerRead: "detach",
+     });
+     entry.consecutiveFailures = 0;
+     entry.resumeAtMs = 0;
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
+index fd404fab..e66c9610 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
+@@ -273,22 +273,89 @@ export type CursorObserveResult = {
+   appliedModelId: string | null;
+   providerDurationMs: number | null;
+   observationRead: boolean;
++  getRunDurationMs?: number | null;
++  conversationDurationMs?: number | null;
+ };
 
-| Événement | Reçu SDK | Observé Studio | Persisté | Disponible API | Affiché |
-|---|---|---|---|---|---|
-| Transmission | NON OBSERVÉ | 18:51:51.546Z | même instant | ensuite, via GET | les deux premiers faits, selon Morris |
-| Prise en charge | accusé 18:51:56.495Z | même instant | même instant | ensuite | selon Morris, vers 19:51:56 Paris |
-| 37 activités outil | instant natif NON OBSERVÉ | un seul retour d'observation | toutes à 18:52:47.553Z | seulement après cette écriture | lot groupé vers 19:52:47 Paris |
-| Fin de run | durationMs fournisseur, sans horodatage d'événement | 18:52:47.553Z | même instant | même barrière | même lot |
-| Review Handoff | NON OBSERVÉ comme événement SDK | collecte 18:52:56.017Z–18:52:56.789Z | ces deux timestamps | après collecte | Morris : 19:52:51 Paris, à 4 s près |
+-const liveActivityBuffers = new Map<string, MappedActivity[]>();
++const LIVE_ACTIVITY_CAP = 80;
 
-Le polling de trois secondes lit les tentatives déjà persistées. Il ne pouvait pas afficher les 37 activités avant 18:52:47.553Z, parce qu'elles n'étaient pas en base.
+-function rememberLiveActivity(bufferKey: string, item: MappedActivity): void {
+-  const list = liveActivityBuffers.get(bufferKey) ?? [];
+-  if (list.some((existing) => existing.key === item.key)) return;
+-  list.push(item);
+-  if (list.length > 80) list.splice(0, list.length - 80);
+-  liveActivityBuffers.set(bufferKey, list);
++type HeldActivity = { activity: MappedActivity; receivedAt: string };
++type ActivityBuffer = { items: HeldActivity[]; saturated: boolean };
++
++const liveActivityBuffers = new Map<string, ActivityBuffer>();
++
++function bufferFor(bufferKey: string): ActivityBuffer {
++  let current = liveActivityBuffers.get(bufferKey);
++  if (!current) {
++    current = { items: [], saturated: false };
++    liveActivityBuffers.set(bufferKey, current);
++  }
++  return current;
++}
++
++function rememberLiveActivity(bufferKey: string, item: MappedActivity, receivedAt?: string): void {
++  const current = bufferFor(bufferKey);
++  if (current.items.some((existing) => existing.activity.key === item.key)) return;
++  current.items.push({ activity: item, receivedAt: receivedAt ?? new Date().toISOString() });
++  if (current.items.length > LIVE_ACTIVITY_CAP) {
++    current.items.splice(0, current.items.length - LIVE_ACTIVITY_CAP);
++    current.saturated = true;
++  }
++}
++
++/** Test and dispatch ingress. The buffer keeps the event until a durable ack. */
++export function holdLiveActivity(bufferKey: string, item: MappedActivity, receivedAt?: string): void {
++  rememberLiveActivity(bufferKey, item, receivedAt);
++}
++
++export function peekLiveActivities(bufferKey: string): HeldActivity[] {
++  return [...(liveActivityBuffers.get(bufferKey)?.items ?? [])];
++}
++
++export function liveActivityBufferSaturated(bufferKey: string): boolean {
++  return liveActivityBuffers.get(bufferKey)?.saturated === true;
++}
++
++export function acknowledgeLiveActivities(bufferKey: string, keys: string[]): void {
++  const current = liveActivityBuffers.get(bufferKey);
++  if (!current || keys.length === 0) return;
++  const drop = new Set(keys);
++  current.items = current.items.filter((item) => !drop.has(item.activity.key));
++  if (current.items.length === 0 && !current.saturated) liveActivityBuffers.delete(bufferKey);
++}
++
++export function relocateLiveActivities(fromKey: string, toKey: string): void {
++  if (!fromKey || fromKey === toKey) return;
++  const source = liveActivityBuffers.get(fromKey);
++  if (!source) return;
++  const target = bufferFor(toKey);
++  for (const item of source.items) {
++    if (target.items.some((existing) => existing.activity.key === item.activity.key)) continue;
++    target.items.push(item);
++  }
++  if (target.items.length > LIVE_ACTIVITY_CAP) {
++    target.items.splice(0, target.items.length - LIVE_ACTIVITY_CAP);
++    target.saturated = true;
++  }
++  if (source.saturated) target.saturated = true;
++  liveActivityBuffers.delete(fromKey);
++}
++
++export function copyLiveActivities(bufferKey: string): MappedActivity[] {
++  return peekLiveActivities(bufferKey).map((item) => ({
++    ...item.activity,
++    receivedAt: item.receivedAt,
++  }));
+ }
 
-## 8. Mécanisme lu dans le code servi
+ export function drainLiveActivities(bufferKey: string): MappedActivity[] {
+-  const list = liveActivityBuffers.get(bufferKey) ?? [];
++  const copied = copyLiveActivities(bufferKey);
+   liveActivityBuffers.delete(bufferKey);
+-  return list;
++  return copied;
++}
++
++export function __resetLiveActivityBuffersForTests(): void {
++  liveActivityBuffers.clear();
+ }
 
-activitiesFromHandle draine le tampon mémoire, puis attend run.conversation() avant de rendre les activités, y compris celles déjà drainées.
+ function readReportedModelId(model: unknown): string | null {
+@@ -310,32 +377,55 @@ function observeBase(partial: Partial<CursorObserveResult> & Pick<CursorObserveR
+     appliedModelId: partial.appliedModelId ?? null,
+     providerDurationMs: partial.providerDurationMs ?? null,
+     observationRead: partial.observationRead ?? false,
++    getRunDurationMs: partial.getRunDurationMs ?? null,
++    conversationDurationMs: partial.conversationDurationMs ?? null,
+   };
+ }
 
-```316:334:projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
-async function activitiesFromHandle(
-  run: {
-    conversation?: () => Promise<unknown>;
-    supports?: (operation: string) => boolean;
-  },
-  runId: string,
-): Promise<{ activities: MappedActivity[]; conversationLimit: string | null }> {
-  const buffered = drainLiveActivities(runId);
-  if (typeof run.conversation !== "function" || run.supports?.("conversation") === false) {
-    return { activities: dedupeActivities(buffered), conversationLimit: "CONVERSATION_UNSUPPORTED" };
-  }
-  try {
-    const turns = await run.conversation();
-    const replayed = mapConversationTurns(Array.isArray(turns) ? turns as never : []);
-    return { activities: dedupeActivities([...buffered, ...replayed]), conversationLimit: null };
-  } catch {
-    return { activities: dedupeActivities(buffered), conversationLimit: "CONVERSATION_UNAVAILABLE" };
-  }
-}
+-async function activitiesFromHandle(
+-  run: {
+-    conversation?: () => Promise<unknown>;
+-    supports?: (operation: string) => boolean;
+-  },
+-  runId: string,
+-): Promise<{ activities: MappedActivity[]; conversationLimit: string | null }> {
+-  const buffered = drainLiveActivities(runId);
++type ReadableRun = {
++  status?: unknown;
++  result?: unknown;
++  durationMs?: number;
++  model?: unknown;
++  supports?: (operation: string) => boolean;
++  conversation?: () => Promise<unknown>;
++};
++
++async function replayFromHandle(
++  run: ReadableRun,
++): Promise<{ activities: MappedActivity[]; conversationLimit: string | null; durationMs: number }> {
++  const started = Date.now();
+   if (typeof run.conversation !== "function" || run.supports?.("conversation") === false) {
+-    return { activities: dedupeActivities(buffered), conversationLimit: "CONVERSATION_UNSUPPORTED" };
++    return { activities: [], conversationLimit: "CONVERSATION_UNSUPPORTED", durationMs: 0 };
+   }
+   try {
+     const turns = await run.conversation();
+     const replayed = mapConversationTurns(Array.isArray(turns) ? turns as never : []);
+-    return { activities: dedupeActivities([...buffered, ...replayed]), conversationLimit: null };
++    return { activities: dedupeActivities(replayed), conversationLimit: null, durationMs: Date.now() - started };
+   } catch {
+-    return { activities: dedupeActivities(buffered), conversationLimit: "CONVERSATION_UNAVAILABLE" };
++    return { activities: [], conversationLimit: "CONVERSATION_UNAVAILABLE", durationMs: Date.now() - started };
+   }
+ }
+
++export type CursorProviderReadProbe = (input: { runId: string }) => Promise<{
++  status: string;
++  resultText?: string | null;
++  durationMs?: number | null;
++  model?: string | null;
++  conversation?: () => Promise<unknown>;
++}>;
++
++let providerReadProbe: CursorProviderReadProbe | null = null;
++
++/** Replaces only the provider read. Buffer, persistence and the supervisor stay real. */
++export function __setCursorProviderReadProbeForTests(next: CursorProviderReadProbe | null): void {
++  providerReadProbe = next;
++}
++
+ /**
+- * Observational LIVE reconcile — never sends a second instruction.
+- * Uses Agent.getRun + wait when a runId is known.
++ * Observational LIVE read — never sends a second instruction.
++ * Status comes from getRun. conversation() runs only for a catch-up or a terminal state.
++ * The memory buffer is not drained here: persistence acknowledges it.
+  */
+ export async function observeLiveCursorRun(input: {
+   runId: string;
+@@ -343,6 +433,7 @@ export async function observeLiveCursorRun(input: {
+   workspaceCwd: string;
+   waitMs?: number;
+   realEffectAuthorized?: boolean;
++  catchUp?: boolean;
+ }): Promise<CursorObserveResult> {
+   const resolved = resolveCursorAdapterMode();
+   if (resolved !== "SCRIPTED" && input.realEffectAuthorized !== true) {
+@@ -365,38 +456,46 @@ export async function observeLiveCursorRun(input: {
+     }
+   }
+   const limits: string[] = ["LIVE_SDK", "OBSERVE_NO_RESEND", "OBSERVE_STATUS_WITHOUT_WAIT"];
++  const readStarted = Date.now();
+   try {
+-    const keyResolved = await resolveCursorApiKey();
+-    if (!keyResolved.apiKey) {
+-      return observeBase({
+-        lastActivitySummary: "SDK_OBSERVE_NO_API_KEY",
+-        limits: [...limits, "OBSERVE_NO_API_KEY — rester DISPATCHED"],
+-      });
+-    }
+-    const { Agent } = await import("@cursor/sdk");
+-    const run = await Agent.getRun(input.runId, {
+-      runtime: "local",
+-      cwd: input.workspaceCwd,
+-      // SDK typings lag behind runtime auth options used in LIVE observe.
+-      ...({ apiKey: keyResolved.apiKey } as Record<string, unknown>),
+-    } as { runtime?: "local"; cwd?: string });
+-    if (!run) {
+-      return observeBase({
+-        lastActivitySummary: "SDK_GET_RUN_EMPTY",
+-        limits: [...limits, "GET_RUN_EMPTY — pas de terminal inventé"],
+-        activities: drainLiveActivities(input.runId),
+-      });
++    let readable: ReadableRun;
++    let keySource = "PROBE";
++    if (providerReadProbe) {
++      const probed = await providerReadProbe({ runId: input.runId });
++      readable = {
++        status: probed.status,
++        result: probed.resultText,
++        durationMs: probed.durationMs ?? undefined,
++        model: probed.model,
++        conversation: probed.conversation,
++      };
++    } else {
++      const keyResolved = await resolveCursorApiKey();
++      if (!keyResolved.apiKey) {
++        return observeBase({
++          lastActivitySummary: "SDK_OBSERVE_NO_API_KEY",
++          limits: [...limits, "OBSERVE_NO_API_KEY — rester DISPATCHED"],
++          getRunDurationMs: Date.now() - readStarted,
++        });
++      }
++      keySource = keyResolved.source;
++      const { Agent } = await import("@cursor/sdk");
++      const run = await Agent.getRun(input.runId, {
++        runtime: "local",
++        cwd: input.workspaceCwd,
++        // SDK typings lag behind runtime auth options used in LIVE observe.
++        ...({ apiKey: keyResolved.apiKey } as Record<string, unknown>),
++      } as { runtime?: "local"; cwd?: string });
++      if (!run) {
++        return observeBase({
++          lastActivitySummary: "SDK_GET_RUN_EMPTY",
++          limits: [...limits, "GET_RUN_EMPTY — pas de terminal inventé"],
++          getRunDurationMs: Date.now() - readStarted,
++        });
++      }
++      readable = run as ReadableRun;
+     }
+-    const readable = run as {
+-      status?: unknown;
+-      result?: unknown;
+-      durationMs?: number;
+-      model?: unknown;
+-      supports?: (operation: string) => boolean;
+-      conversation?: () => Promise<unknown>;
+-    };
+-    const collected = await activitiesFromHandle(readable, input.runId);
+-    if (collected.conversationLimit) limits.push(collected.conversationLimit);
++    const getRunDurationMs = Date.now() - readStarted;
+     if (readable.supports?.("wait") === false) limits.push("WAIT_UNSUPPORTED_ON_DETACHED_RUN");
+     const statusRaw = readable.status;
+     const statusNow =
+@@ -412,6 +511,16 @@ export async function observeLiveCursorRun(input: {
+       normalized === "finished" || normalized === "error" || normalized === "cancelled"
+         ? (normalized as "finished" | "error" | "cancelled")
+         : null;
++    let activities: MappedActivity[] = [];
++    let conversationDurationMs: number | null = null;
++    if (terminal || input.catchUp) {
++      const collected = await replayFromHandle(readable);
++      activities = collected.activities;
++      conversationDurationMs = collected.durationMs;
++      if (collected.conversationLimit) limits.push(collected.conversationLimit);
++    } else {
++      limits.push("CONVERSATION_DEFERRED_WHILE_RUNNING");
++    }
+     const providerDurationMs =
+       typeof readable.durationMs === "number" && Number.isFinite(readable.durationMs)
+         ? readable.durationMs
+@@ -424,21 +533,24 @@ export async function observeLiveCursorRun(input: {
+           ? `SDK_STATUS_${statusNow.toUpperCase()}`
+           : "SDK_STATUS_UNKNOWN_NON_TERMINAL",
+       resultText: typeof readable.result === "string" ? readable.result : null,
+-      limits: [...limits, `API_KEY_SOURCE_${keyResolved.source}`],
+-      activities: collected.activities,
++      limits: [...limits, `API_KEY_SOURCE_${keySource}`],
++      activities,
+       appliedModelId: readReportedModelId(readable.model),
+       providerDurationMs,
+       observationRead: true,
++      getRunDurationMs,
++      conversationDurationMs,
+     });
+   } catch (e) {
+     // Fail closed: do NOT stamp terminalStatus=unknown (would look like resolution).
++    // The buffer stays until a durable acknowledgement.
+     return observeBase({
+       lastActivitySummary: "SDK_OBSERVE_FAILED",
+       limits: [
+         ...limits,
+         `OBSERVE_FAILED:${String((e as Error)?.message ?? e).slice(0, 80)}`,
+       ],
+-      activities: drainLiveActivities(input.runId),
++      getRunDurationMs: Date.now() - readStarted,
+     });
+   }
+ }
+@@ -902,13 +1014,13 @@ export async function dispatchCursorRun(
+       if (!runObservedAt) runObservedAt = new Date().toISOString();
+       const mapped = mapInteractionUpdate(update);
+       if (!mapped) return;
+-      rememberLiveActivity(activityKey, mapped);
++      holdLiveActivity(activityKey, mapped);
+       lastActivitySummary = mapped.summary;
+     },
+   });
+   createdRunId = run.id ?? null;
+   if (createdRunId && createdRunId !== activityKey) {
+-    for (const item of drainLiveActivities(activityKey)) rememberLiveActivity(createdRunId, item);
++    relocateLiveActivities(activityKey, createdRunId);
+     activityKey = createdRunId;
+   }
+   /**
+@@ -940,7 +1052,7 @@ export async function dispatchCursorRun(
+         provenance: "SDK",
+         lastActivitySummary: lastActivitySummary ?? "SDK_CANCEL_REQUESTED_NOT_CONFIRMED",
+         resultText: null,
+-        activities: drainLiveActivities(activityKey),
++        activities: copyLiveActivities(activityKey),
+         limits: [
+           "LIVE_SDK",
+           `API_KEY_SOURCE_${keyResolved.source}`,
+@@ -966,7 +1078,7 @@ export async function dispatchCursorRun(
+       provenance: "SDK",
+       lastActivitySummary: lastActivitySummary ?? "SDK_ACK_ACCEPTED_NOT_TERMINAL",
+       resultText: null,
+-      activities: drainLiveActivities(activityKey),
++      activities: copyLiveActivities(activityKey),
+       limits: [
+         "LIVE_SDK",
+         "DISPATCH_ACCEPTED_WITHOUT_WAIT",
+@@ -997,7 +1109,7 @@ export async function dispatchCursorRun(
+     provenance: "SDK",
+     lastActivitySummary: lastActivitySummary ?? `SDK_${String(waited.status).toUpperCase()}`,
+     resultText: waitedResult,
+-    activities: drainLiveActivities(activityKey),
++    activities: copyLiveActivities(activityKey),
+     appliedModelId: readReportedModelId(waited.model),
+     providerDurationMs: typeof waited.durationMs === "number" ? waited.durationMs : null,
+     limits: [
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts b/projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts
+index 589cbb3a..1ea913d0 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/realization-activity.ts
+@@ -27,6 +27,10 @@ export type MappedActivity = {
+   detail: string | null;
+   kind: "activity" | "blockage";
+   summary: string;
++  /** Tool name from the SDK update. Absent when the update did not name one. */
++  toolType?: string;
++  /** Studio clock at native reception. Absent on a conversation snapshot. */
++  receivedAt?: string;
+ };
+
+ type ToolShape = {
+@@ -221,10 +225,44 @@ function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string, ordinal
+   void args;
+   return {
+     ...body,
++    toolType: type,
+     key: callId ? `sdk:${callId}:${actualPhase}` : `sdk:replay:${type}:${actualPhase}:${ordinal}`,
+   };
+ }
+
++/**
++ * SDK 1.4.2 conversation steps carry no call id, so a snapshot cannot be
++ * paired with a native `sdk:<callId>:<phase>` key. Replay rows are kept only
++ * when no unmatched native event of the same tool type and phase remains.
++ * Same label alone never merges two native events. Unmatched snapshot steps
++ * stay, marked as reconstructed.
++ */
++export function complementReplayActivities(
++  native: Array<{ toolType?: string | null; phase?: string | null }>,
++  replay: MappedActivity[],
++): MappedActivity[] {
++  const pool = native
++    .filter((item) => item.toolType && item.phase)
++    .map((item) => `${item.toolType}:${item.phase}`);
++  const used = new Set<number>();
++  const extra: MappedActivity[] = [];
++  for (const item of replay) {
++    const token = `${item.toolType ?? ""}:${item.phase}`;
++    const index = pool.findIndex((candidate, position) => candidate === token && !used.has(position));
++    if (index >= 0) {
++      used.add(index);
++      continue;
++    }
++    extra.push({
++      ...item,
++      detail:
++        item.detail ??
++        "Reconstitué depuis l'instantané de conversation. Le SDK n'expose pas d'identifiant d'appel dans cet instantané.",
++    });
++  }
++  return extra;
++}
++
+ /** Maps one native interaction update. Text, thinking and token deltas are dropped. */
+ export function mapInteractionUpdate(update: InteractionLike | null | undefined): MappedActivity | null {
+   const type = text(update?.type);
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/types.ts b/projects/sfia-studio-next/web/src/domains/execution/types.ts
+index 9d622098..3a97f3f7 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/types.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/types.ts
+@@ -193,8 +193,19 @@ export type CursorLiveProjection = {
+     category?: string | null;
+     icon?: string | null;
+     phase?: "started" | "completed" | "failed" | null;
++    toolType?: string | null;
+     mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE" | "STUDIO";
+   }>;
++  /**
++   * Minimal supervision timings. Reception, publication and provider-read
++   * duration stay distinct. No provider timestamp is invented.
++   */
++  supervisionTrace?: {
++    lastDeltaReceivedAt?: string | null;
++    lastActivityPublishedAt?: string | null;
++    lastGetRunDurationMs?: number | null;
++    lastConversationDurationMs?: number | null;
++  } | null;
+   /** Model id reported by the provider. Absent means it was not established. */
+   appliedModelId?: string | null;
+   /** Provider duration when the SDK reports one. It is not the Studio observation span. */
+diff --git a/projects/sfia-studio-next/web/tests/integration/live-supervision-progress.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/live-supervision-progress.pg.test.ts
+new file mode 100644
+index 00000000..a1a9c5d5
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/integration/live-supervision-progress.pg.test.ts
+@@ -0,0 +1,265 @@
++/**
++ * Progressive LIVE observation. The provider read is probed.
++ * Buffer, supervisor, persistence and the consultation projection stay real.
++ */
++import { afterEach, describe, expect, it } from "vitest";
++import { eq } from "drizzle-orm";
++import { db } from "@/db/client";
++import { effectAttempts } from "@/db/schema";
++import { getCursorAttempt, reconcileCursorExecution, __failNextBufferedPublishForTests } from "@/domains/execution/cursor-attempt-service";
++import {
++  __resetLiveActivityBuffersForTests,
++  __setCursorProviderReadProbeForTests,
++  holdLiveActivity,
++  peekLiveActivities,
++} from "@/domains/execution/cursor-sdk-adapter";
++import {
++  __tickCursorLiveSupervisorForTests,
++  ensureCursorLiveSupervisor,
++  stopCursorLiveSupervisor,
++} from "@/domains/execution/cursor-live-supervisor";
++import { mapInteractionUpdate } from "@/domains/execution/realization-activity";
++import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
++import { newId } from "@/lib/ids";
++
++const g = globalThis as { __sfiaCursorLiveSupervisorResumeOnce?: boolean };
++
++function tool(callId: string) {
++  const mapped = mapInteractionUpdate({
++    type: "tool-call-completed",
++    callId,
++    toolCall: { type: "read", args: { path: "src/a.ts" }, result: { status: "success" } },
++  });
++  if (!mapped) throw new Error("mapping failed");
++  return mapped;
++}
++
++describe("live supervision publishes before the provider read", () => {
++  const previousMode = process.env.SFIA_CURSOR_EFFECT_MODE;
++
++  afterEach(() => {
++    __setCursorProviderReadProbeForTests(null);
++    __resetLiveActivityBuffersForTests();
++    __failNextBufferedPublishForTests(false);
++    if (previousMode === undefined) delete process.env.SFIA_CURSOR_EFFECT_MODE;
++    else process.env.SFIA_CURSOR_EFFECT_MODE = previousMode;
++    delete g.__sfiaCursorLiveSupervisorResumeOnce;
++  });
++
++  it("persists tool activity before a slow getRun and a slow conversation, without a second read", async () => {
++    process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
++    g.__sfiaCursorLiveSupervisorResumeOnce = true;
++    const seeded = await seedPilotProjectWithCognitiveFiliation("supervision");
++    const attemptId = newId("efx");
++    const runId = `run-${attemptId}`;
++    let getCalls = 0;
++    let conversationCalls = 0;
++    let releaseGet: () => void = () => undefined;
++    let releaseConversation: () => void = () => undefined;
++    const getGate = new Promise<void>((resolve) => {
++      releaseGet = resolve;
++    });
++    const conversationGate = new Promise<void>((resolve) => {
++      releaseConversation = resolve;
++    });
++    __setCursorProviderReadProbeForTests(async () => {
++      getCalls += 1;
++      const call = getCalls;
++      if (call === 1) {
++        await getGate;
++        return {
++          status: "running",
++          conversation: async () => {
++            conversationCalls += 1;
++            await conversationGate;
++            return [
++              {
++                type: "agentConversationTurn",
++                turn: { steps: [{ type: "toolCall", message: { type: "read" } }] },
++              },
++            ];
++          },
++        };
++      }
++      return {
++        status: "finished",
++        durationMs: 1200,
++        conversation: async () => {
++          conversationCalls += 1;
++          return [];
++        },
++      };
++    });
++    await db.insert(effectAttempts).values({
++      id: attemptId,
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      kind: "CURSOR_EXECUTION",
++      status: "DISPATCHED",
++      correlationKey: newId("corr"),
++      fingerprint: "fp-supervision",
++      planJson: JSON.stringify({
++        kind: "CURSOR_EXECUTION",
++        contractId: "tctr_supervision",
++        contractKey: "rctr_supervision",
++        contractVersion: 1,
++        contractFingerprint: "fp",
++        instructionFingerprint: "ifp",
++        workspaceCwd: "/tmp",
++        effectProviderMode: "LIVE",
++        mcpRequired: [],
++      }),
++      resultJson: JSON.stringify({ runId, agentId: "agent-supervision" }),
++    });
++    holdLiveActivity(runId, tool("c1"));
++    holdLiveActivity("run-other", tool("other"));
++    ensureCursorLiveSupervisor({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    await waitFor(async () => {
++      const row = await getCursorAttempt({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId,
++      });
++      return row.live.observations?.some((item) => item.key === "sdk:c1:completed") === true;
++    });
++    const first = await getCursorAttempt({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    const firstRow = first.live.observations?.find((item) => item.key === "sdk:c1:completed");
++    expect(first.status).toBe("DISPATCHED");
++    expect(firstRow?.summary).toBe("Consultation des sources");
++    expect(first.live.terminalStatus ?? null).toBeNull();
++    expect(getCalls).toBe(1);
++    expect(conversationCalls).toBe(0);
++    expect(peekLiveActivities("run-other")).toHaveLength(1);
++    const receivedAt = firstRow?.observedAt;
++
++    holdLiveActivity(runId, tool("c2"));
++    await __tickCursorLiveSupervisorForTests(attemptId);
++    const second = await getCursorAttempt({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    expect(second.live.observations?.some((item) => item.key === "sdk:c2:completed")).toBe(true);
++    expect(second.live.observations?.find((item) => item.key === "sdk:c1:completed")?.observedAt).toBe(receivedAt);
++    expect(getCalls).toBe(1);
++
++    releaseGet();
++    await waitFor(() => conversationCalls === 1);
++    holdLiveActivity(runId, tool("c3"));
++    await __tickCursorLiveSupervisorForTests(attemptId);
++    const duringConversation = await getCursorAttempt({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    expect(duringConversation.live.observations?.some((item) => item.key === "sdk:c3:completed")).toBe(true);
++    expect(getCalls).toBe(1);
++    releaseConversation();
++    await waitFor(async () => {
++      const row = await getCursorAttempt({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId,
++      });
++      return typeof row.live.supervisionTrace?.lastGetRunDurationMs === "number";
++    });
++    const afterCatchUp = await getCursorAttempt({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    expect(afterCatchUp.live.observations?.some((item) => item.key.startsWith("sdk:replay:"))).toBe(false);
++    expect(afterCatchUp.live.observations?.find((item) => item.key === "sdk:c1:completed")?.observedAt).toBe(receivedAt);
++    expect(afterCatchUp.status).toBe("DISPATCHED");
++
++    stopCursorLiveSupervisor(attemptId, "TEST");
++    await reconcileCursorExecution({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    const finished = await getCursorAttempt({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    expect(finished.status).toBe("COMPLETED");
++    expect(finished.live.observations?.find((item) => item.key === "sdk:c1:completed")?.observedAt).toBe(receivedAt);
++    expect(finished.live.supervisionTrace?.lastConversationDurationMs).toEqual(expect.any(Number));
++    expect(getCalls).toBe(2);
++    stopCursorLiveSupervisor(attemptId, "TEST");
++    await db.delete(effectAttempts).where(eq(effectAttempts.id, attemptId));
++  });
++
++  it("keeps a buffered event when publication fails, then publishes it once", async () => {
++    process.env.SFIA_CURSOR_EFFECT_MODE = "LIVE";
++    g.__sfiaCursorLiveSupervisorResumeOnce = true;
++    const seeded = await seedPilotProjectWithCognitiveFiliation("supervision-retry");
++    const attemptId = newId("efx");
++    const runId = `run-${attemptId}`;
++    __setCursorProviderReadProbeForTests(async () => ({ status: "running" }));
++    await db.insert(effectAttempts).values({
++      id: attemptId,
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      kind: "CURSOR_EXECUTION",
++      status: "DISPATCHED",
++      correlationKey: newId("corr"),
++      fingerprint: "fp-retry",
++      planJson: JSON.stringify({
++        kind: "CURSOR_EXECUTION",
++        contractId: "tctr_retry",
++        contractKey: "rctr_retry",
++        contractVersion: 1,
++        contractFingerprint: "fp",
++        instructionFingerprint: "ifp",
++        workspaceCwd: "/tmp",
++        effectProviderMode: "LIVE",
++        mcpRequired: [],
++      }),
++      resultJson: JSON.stringify({ runId, agentId: "agent-retry" }),
++    });
++    holdLiveActivity(runId, tool("retry"));
++    __failNextBufferedPublishForTests(true);
++    await expect(
++      reconcileCursorExecution({
++        pilotId: seeded.pilotId,
++        projectId: seeded.projectId,
++        attemptId,
++      }),
++    ).rejects.toThrow(/BUFFERED_PUBLISH_FAILED/);
++    expect(peekLiveActivities(runId).map((item) => item.activity.key)).toEqual(["sdk:retry:completed"]);
++    await reconcileCursorExecution({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    expect(peekLiveActivities(runId)).toHaveLength(0);
++    const seen = await getCursorAttempt({
++      pilotId: seeded.pilotId,
++      projectId: seeded.projectId,
++      attemptId,
++    });
++    expect(seen.live.observations?.some((item) => item.key === "sdk:retry:completed")).toBe(true);
++    expect(seen.status).toBe("DISPATCHED");
++    stopCursorLiveSupervisor(attemptId, "TEST");
++    await db.delete(effectAttempts).where(eq(effectAttempts.id, attemptId));
++  });
++});
++
++async function waitFor(ready: () => boolean | Promise<boolean>) {
++  const deadline = Date.now() + 4_000;
++  while (Date.now() < deadline) {
++    if (await ready()) return;
++    await new Promise((resolve) => setTimeout(resolve, 20));
++  }
++  throw new Error("condition not met");
++}
+diff --git a/projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts b/projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts
+index 39365f2b..ebb67c91 100644
+--- a/projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/governed-realization-remediation.test.ts
+@@ -1,4 +1,7 @@
+ import { describe, expect, it } from "vitest";
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
+ import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
+ import {
+   gitMandateInconsistencies,
+@@ -7,9 +10,11 @@ import {
+   gitScopeFromStatedMandate,
+   publicationOpsPhrase,
+ } from "@/domains/execution/git-mandate";
++import { presentInstructionReading } from "@/components/figma/realization-presentation";
+ import {
+   cockpitSynthesis,
+   commandClass,
++  complementReplayActivities,
+   dedupeActivities,
+   mapConversationTurns,
+   mapInteractionUpdate,
+@@ -190,6 +195,81 @@ describe("activity grammar", () => {
+     expect(replay).toHaveLength(2);
+     expect(replay[0]?.key).not.toBe(replay[1]?.key);
+     expect(JSON.stringify(replay)).not.toContain("secret");
++    const covered = complementReplayActivities(
++      [{ toolType: "edit", phase: "completed" }, { toolType: "edit", phase: "completed" }],
++      replay,
++    );
++    expect(covered).toHaveLength(0);
++    const extra = complementReplayActivities([{ toolType: "edit", phase: "completed" }], replay);
++    expect(extra).toHaveLength(1);
++    expect(extra[0]?.detail).toMatch(/instantané/);
++    expect(extra[0]?.key).not.toBe(first?.key);
++  });
++});
++
++describe("instruction reading", () => {
++  it("folds labeled source lines and keeps a rule that mentions a source", () => {
++    const raw = [
++      "# Mission",
++      "Évaluer plusieurs approbateurs.",
++      "La source de vérité reste le dépôt métier.",
++      "## Repères Studio",
++      "Préparer n'autorise pas. Aucun envoi sans décision du Pilote.",
++      "Sources consultées par Nora : D4:subject:subj_example",
++      "Sources nécessaires à la réalisation : `acme/app`, branche base",
++    ].join("\n");
++    const reading = presentInstructionReading(raw);
++    expect(reading.mission).toContain("Évaluer plusieurs approbateurs.");
++    expect(reading.mission).toContain("La source de vérité reste le dépôt métier.");
++    expect(reading.mission).toContain("Préparer n'autorise pas.");
++    expect(reading.mission).not.toContain("D4:subject");
++    expect(reading.references.map((item) => item.group)).toEqual(["context", "required"]);
++    expect(raw).toContain("D4:subject:subj_example");
++    const plain = "Instruction historique sans inventaire de sources.";
++    expect(presentInstructionReading(plain)).toEqual({ mission: plain, references: [] });
++  });
++
++  it("renders the source inventory folded and keeps the canonical text exact", () => {
++    const instructionText = [
++      "# Mission",
++      "Évaluer plusieurs approbateurs.",
++      "Préparer n'autorise pas.",
++      "Sources nécessaires à la réalisation : `acme/app`",
++    ].join("\n");
++    const contract: ContractViewerModel = {
++      contractId: "tctr_view",
++      contractKey: "rctr_view",
++      version: 1,
++      fingerprint: "abc123",
++      title: "Lecture",
++      engagements: { willDo: "faire", willNotDo: "ne pas faire", expectedResult: "résultat", pilotControl: "contrôle" },
++      volets: {
++        mission: "mission",
++        perimeter: "périmètre",
++        capabilitiesAuthority: "autorité",
++        stopConditions: "arrêt",
++        proofsSources: "preuves",
++        integrity: "intégrité",
++      },
++      instructionText,
++      risks: [],
++      exclusions: [],
++    };
++    const html = renderToStaticMarkup(
++      createElement(ContractViewer, {
++        contract,
++        instructionExpanded: true,
++        onToggleInstruction: () => undefined,
++        onClose: () => undefined,
++      }),
++    );
++    expect(html).toContain("Évaluer plusieurs approbateurs.");
++    expect(html).toContain("Préparer n'autorise pas.");
++    expect(html).toContain('data-testid="contract-instruction-references"');
++    expect(html).not.toMatch(/<details[^>]*\sopen[\s>]/);
++    expect(html).toContain("Texte canonique exact");
++    expect(html).toContain(instructionText.split("\n")[0] ?? "");
++    expect(html).toContain("Sources nécessaires à la réalisation : `acme/app`");
+   });
+ });
+
+
 ```
 
-observeLiveCursorRun appelle Agent.getRun puis activitiesFromHandle avant de lire le statut. Le tampon n'est donc pas publié tant que l'instantané de conversation n'est pas revenu.
+```diff
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
+index 2f64ea4f..71cb9386 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
+@@ -527,3 +527,15 @@ Retour arrière : sauvegarde `~/.config/sfia-studio-next/sfia-recette-backups/co
+ CA01 et CA02 LIVE restent ouverts. S1 est la reprise manuelle de Morris dans la conversation Procura. S2 n'est pas autorisé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-Le service donne ensuite une seule heure Studio à tout le lot :
+ **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; RECETTE DELIVERED WITH RESERVES ; S1 REAL REPLAY PENDING ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
++
++## 23. Checkpoint — supervision progressive et lisibilité — 11/12/2026
++
++S1 est accepté avec réserves par Morris. S2 est la tentative `efx_9ef1f9c5-2619-42aa-be91-48816bf7c267`, run `run-588dd3a7-a99b-45fc-84be-e0ebca434794`, contrat `tctr_d95b5dd0-beeb-4aff-bf5a-ea14b0b9a839` version 1, empreinte `0c04bfcb7b27087c1411b604ddcc0c6b41f741d7eee6d10781878ec9bf77fda4`, intervention `riv_f592bd8e-e539-4aea-82ac-68b0b88b842d`. Le contrat historique `tctr_1a22778c-a73b-43b8-9376-cab07dca1867` reste en version 3. La réception intégrale du texte par le fournisseur n'est pas attestée au-delà de l'accusé SDK. Le cwd n'est pas une sandbox OS.
++
++Le diagnostic a montré 37 activités outil et la fin persistées ensemble à `2026-12-11T18:52:47.553Z`. La cause Studio est établie. La cadence native des `onDelta` LIVE reste non observée. A19 à A22 sont validés. La réserve de lisibilité est traitée dans le même lot, sans modifier le texte canonique.
++
++Le tampon déjà reçu est publié avant `getRun` et `conversation()`. Une lecture en cours n'est pas relancée et n'est pas annulée. `conversation()` sert au rattrapage et à l'état terminal, pas à chaque tick. L'heure d'une activité déjà persistée ne change pas. Actualiser relit les faits déjà disponibles. Les inventaires de sources identifiés sont repliés. Le texte canonique reste intégral.
++
++La preuve déterministe publie des activités avant la fin, pendant une lecture lente, sans second appel. CA05 LIVE n'est pas prononcé. Le candidat servi est `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, arbre web `9aa6b6889f92334d3fc364e810a8f3e067287236`, BUILD_ID `1diAzmpupgj5IV6S0gPce`. Le retour arrière non exécuté est `be787251`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`. S3 n'est pas autorisé. N07 et N08 restent différés.
++
++**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 ACCEPTED WITH RESERVES ; S2 OBSERVED ; CA05 LIVE QUALIFICATION PENDING ; CA06 PARTIALLY SATISFIED ; N06 RECEPTION NOT GRANTED ; S3 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 3d740bed..1af871c8 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,3 +1,7 @@
++## ÉTAT COURANT — 11/12/2026 — RECETTE sert la supervision progressive
++
++Le runtime RECETTE sert `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, arbre web `9aa6b6889f92334d3fc364e810a8f3e067287236`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-supervision-20261211`, processus 86429. Version `0.0.0-dev`. Schéma inchangé. Comptes et horodatage S2 inchangés. Smoke `/login` 200, `/api/portfolio` 401. Retour arrière non exécuté : `be787251a246a42300cf0feed7ebb2416587cba5`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`. CA05 LIVE n'est pas prononcé. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
++
+ ## ÉTAT COURANT — 11/12/2026 — RECETTE sert la conservation du contenu contractuel
 
-```2344:2357:projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-    const observedAt = new Date().toISOString();
-    const observedMode = effectObservationMode(plan.effectProviderMode, observed.limits);
-    const activityRows = (observed.activities ?? []).map((item) => ({
-      key: item.key,
-      kind: item.kind,
-      source: "SDK" as const,
-      observedAt,
-      summary: item.summary,
-      detail: item.detail,
-      category: item.category,
-      icon: item.icon,
-      phase: item.phase,
-      mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
-    }));
+ Le runtime RECETTE sert `be787251a246a42300cf0feed7ebb2416587cba5`, arbre web `464f5aa87a51a8ad0472d898aeedbdcda175e7d2`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-content-20261211`, processus 23565. Version `0.0.0-dev`. Schéma inchangé. Comptes Procura inchangés. Smoke `/login` 200, `/api/portfolio` 401. Retour arrière non exécuté : `02924336`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+diff --git a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
+index 4ec8a311..bc4b9c96 100644
+--- a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
++++ b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
+@@ -2,7 +2,7 @@
+
+ ## Checkpoint — 11/12/2026 — RECETTE MH73y3XuW4Lvw2IApDm_B
+
+-Le candidat `be787251`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`, est servi sur le port 3200. La reprise d'enregistrement conserve l'instruction. CA01 et CA02 LIVE restent à qualifier par Morris en S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.
++Le candidat `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, est servi sur le port 3200. Les activités déjà reçues sont publiées sans attendre une lecture fournisseur longue. L'instruction technique replie les inventaires de sources et conserve le texte canonique. CA05 LIVE reste à qualifier. Les définitions du §8 ne changent pas. Le paragraphe suivant reste l'état de la livraison précédente.
+
+ ## Checkpoint — 11/12/2026 — conservation de l'instruction à la reprise
+
+
 ```
-
-Le superviseur appelle cette réconciliation. Tant que runningTick est vrai, les ticks suivants sortent sans rien écrire. L'intervalle est 3000 ms. Un appel long annule donc plusieurs cycles.
-
-```78:93:projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts
-async function tickOnce(entry: SupervisorEntry): Promise<void> {
-  if (entry.stopped || entry.runningTick) return;
-  if (nowMs() < entry.resumeAtMs) return;
-  entry.runningTick = true;
-  entry.ticks += 1;
-  try {
-    const { reconcileCursorExecution } = await import("./cursor-attempt-service");
-    const result = await reconcileCursorExecution({
-      pilotId: entry.pilotId,
-      projectId: entry.projectId,
-      attemptId: entry.attemptId,
-    });
-```
-
-Le cockpit, lui, consulte déjà sans fournisseur. reload() fait trois GET. L'intervalle de trois secondes ne s'arme que pour une tentative DISPATCHED, AUTHORIZED ou AMBIGUOUS. Actualiser appelle POST .../reconcile et pose busy, ce qui grise le bouton pendant toute la réponse.
-
-mapInteractionUpdate ne conserve que tool-call-started et tool-call-completed. Les deltas de texte et de réflexion sont écartés. mapConversationTurns ne reconstruit que des toolCall en phase completed, sans heure native. La simultanéité affichée est donc l'heure d'observation Studio, pas une heure fournisseur.
-
-Le type SDK 1.4.2 expose stream() comme générateur et conversation() comme promesse d'un instantané. Le chemin d'observation n'utilise pas stream(). Aucun appel SDK n'a été fait pour mesurer la durée réelle de conversation() sur ce run.
-
-## 9. Hypothèses
-
-| Id | Statut | Fait |
-|---|---|---|
-| H1 livraison tardive SDK | NON OBSERVÉE | aucun timestamp onDelta n'est persisté. Le gel peut venir du SDK, du blocage Studio, ou des deux |
-| H2 observation bloquante | CONFIRMÉE comme code, suffisante pour le gel persisté | le tampon est rendu seulement après conversation(). Les 37 activités n'existent en base qu'à 18:52:47.553Z |
-| H3 superviseur bloqué | CONFIRMÉE comme conséquence | runningTick supprime les ticks pendant l'attente. La durée exacte du tick n'est pas journalisée |
-| H4 perte de tampon | NON CONFIRMÉE | 37 activités et la fin sont présentes. Rien ne prouve une perte. Le plafond de 80 n'est pas atteint |
-| H5 Actualiser attend le fournisseur | CONFIRMÉE comme code | le POST reconcile est le même chemin, et busy grise le bouton jusqu'à la réponse. Le récit Morris du bouton grisé puis du lot groupé correspond à cette attente. La durée du POST n'est pas dans les journaux |
-| H6 projection navigateur en retard sur la base | RÉFUTÉE comme cause principale | la base n'avait pas les activités avant 18:52:47.553Z. Le GET de trois secondes ne pouvait rien afficher de plus. Une course de réponses anciennes n'est pas exclue, et elle n'explique pas le trou en base |
-| H7 horodatage groupé | CONFIRMÉE | une seule observedAt est posée sur tout le lot. L'heure n'est pas une heure d'événement SDK |
-
-## 10. Cause et niveau de preuve
-
-Cause établie du symptôme visible : Studio ne publie pas les activités outil au fur et à mesure. Il les écrit en un lot, avec une heure unique, quand observeLiveCursorRun revient. Ce retour attend run.conversation(). Le cockpit automatique n'affiche que des lignes déjà écrites. Actualiser attend cette même lecture.
-
-Réserve : on ne sait pas si le tampon mémoire contenait déjà ces événements pendant les 51 secondes, ou si le SDK ne les a délivrés qu'à la fin. Les deux restent compatibles avec la base. La durée de conversation() sur ce run n'est pas journalisée.
-
-Ce n'est pas un défaut de polling à trois secondes. Raccourcir l'intervalle n'aurait rien affiché avant l'écriture.
-
-## 11. Fonctionnement actuel
-
-1. send enregistre onDelta dans un tampon mémoire, seulement pour les outils.
-2. Le retour de send draine ce tampon dans le résultat de dispatch. Il ne reste alors que les faits de transmission et de prise en charge.
-3. Le superviseur, toutes les trois secondes s'il n'est pas déjà occupé, appelle reconcile.
-4. reconcile appelle getRun puis conversation() avant de persister.
-5. Le GET du cockpit relit la base.
-6. Actualiser relance reconcile et bloque le bouton.
-
-Dépendance problématique : la fraîcheur affichée dépend d'un instantané SDK qui peut être long, alors que le tampon et le GET existent déjà.
-
-## 12. Cible recommandée
-
-Une seule correction, locale.
-
-A. Publier d'abord le tampon déjà reçu. activitiesFromHandle rend les activités drainées sans attendre conversation(). Leur persistance et le rafraîchissement de l'état d'observation se font dans ce retour court.
-
-B. Lire le statut du run sans attendre l'instantané. Un run encore running ne déclenche pas conversation().
-
-C. Réserver conversation() à la reprise des événements manquants et à l'état terminal : run finished, error ou cancelled, ou tampon vide alors que le statut est déjà terminal. Le résultat est fusionné et dédupliqué par la clé existante. Cette lecture ne tient pas runningTick au-delà d'une limite courte. Si elle dépasse la limite, le tick publie quand même ce qui est déjà drainé et note l'indisponibilité de l'instantané, sans inventer d'activité.
-
-D. Actualiser appelle reload(), le GET déjà utilisé par le polling. Il ne pose pas busy sur tout le cockpit. Un rattrapage fournisseur reste disponible, séparé, et n'est pas le geste de suivi ordinaire.
-
-E. Conserver l'intervalle de trois secondes. Il suffit dès que les faits sont en base.
-
-Aucun SSE, aucun WebSocket, aucun second superviseur, aucun bus, aucune table, aucun appel Nora par tick. stream() n'est pas ajouté dans cette correction. Il ne devient utile que si une preuve LIVE ultérieure montre que les onDelta d'outils n'arrivent qu'à la fin alors que le tampon est publié sans attente. Cette décision resterait un GO séparé.
-
-Les heures affichées restent des heures d'observation Studio. On ne fabrique pas d'heure fournisseur. Un lot reconstruit par conversation() reste identifiable par sa clé existante et n'est pas redaté s'il est déjà persisté.
-
-## 13. Options
-
-| Option | Décision |
-|---|---|
-| Correction minimale : ne plus attendre conversation() pour publier le tampon, et sortir Actualiser du POST lent | retenue |
-| Ajouter stream() maintenant | écartée tant que H1 n'est pas mesurée |
-| Second canal, bus, table ou superviseur | écartée. Les mécanismes existent |
-| Baisser le polling sous trois secondes | écartée. Le trou est en amont de l'affichage |
-
-La rationalisation est locale : elle retire une attente du chemin chaud. Elle n'ajoute pas de pipeline.
-
-## 14. Fichiers concernés par la proposition
-
-Aucun fichier n'est modifié dans ce cycle.
-
-Proposition ultérieure, sous GO distinct :
-
-- cursor-sdk-adapter.ts — retour du tampon avant l'instantané, instantané borné au terminal et aux manques
-- cursor-attempt-service.ts — persister le lot court, ne pas redater une clé déjà écrite
-- cursor-live-supervisor.ts — le tick reste unique, il ne reste plus bloqué par l'instantané
-- CursorRealizationSurface.tsx — Actualiser devient le GET existant
-
-Hors périmètre : design du cockpit, continuité contractuelle, N07, chantier transverse observabilité.
-
-Blast radius : le chemin d'observation LIVE et le bouton Actualiser. Le dispatch, l'autorité D6, l'unicité de tentative, l'arrêt demandé puis confirmé, l'absence de redispatch, la déduplication, la reprise au démarrage, l'état terminal et la collecte des restitutions restent ceux déjà en place. La collecte terminale continue d'être déclenchée par le statut terminal, après l'observation, et non par chaque tick.
-
-Réversibilité : le changement est local aux quatre fichiers. Revenir à l'attente de conversation() restaure le comportement actuel.
-
-Risque principal : si le SDK ne remplit le tampon qu'à la fin, la correction débloque le bouton et la fraîcheur d'état, mais les activités outil resteront groupées. C'est exactement ce que la preuve LIVE ultérieure doit distinguer. Second risque : un conversation() tardif qui réécrit des clés déjà vues. La déduplication actuelle par clé doit rester, et une clé déjà persistée ne change pas d'heure.
-
-## 15. Challenge
-
-| Cas | Attendu de la correction |
-|---|---|
-| Deltas présents dans le tampon pendant que conversation() est lent | ils sont en base avant le retour de l'instantané |
-| conversation() lent ou en erreur | le tick publie le tampon et note l'indisponibilité de l'instantané |
-| Deltas reçus pendant un tick | le tick suivant, trois secondes plus tard au plus, les draine |
-| Aucun delta pendant un intervalle | le GET n'ajoute rien, et l'état reste « aucune nouvelle activité observée », distinct d'une observation indisponible |
-| Reconnexion du navigateur | le GET relit la base. Le superviseur serveur continue |
-| Actualiser pendant le run | le GET répond sans attendre le fournisseur |
-| Fin pendant une observation | le statut terminal et le tampon sont écrits. L'instantané complète les manques une fois, puis la collecte existante part |
-| Reconstruction historique | les clés déjà présentes ne sont pas dupliquées ni redatées |
-| Collecte après la fin | inchangée, après le terminal, sans recollecte déclenchée par le tick |
-| STOP pendant le suivi | l'arrêt demandé puis confirmé reste le chemin actuel. L'observation ne relance pas |
-| Reprise au démarrage | resumeDispatchedLiveSupervisors reste une observation, sans second dispatch |
-
-Limite assumée : le test déterministe prouve le chemin Studio. Il ne prouve pas la cadence réelle des onDelta LIVE.
-
-## 16. Matrice CA proposée
-
-À inscrire plus tard dans le suivi. Non écrite dans les documents projet.
-
-| Critère | Proposition |
-|---|---|
-| CA01 | preuves d'identité, d'attache, d'empreinte et de conservation du motif métier consolidées. Le corps intégral n'est pas recopié |
-| CA02 | mandat et effets distants cohérents. Base inchangée |
-| CA03 | chaîne décision → contrat → tentative → texte local → accusé agent/run consolidée. Réception intégrale du texte par le fournisseur non attestée au-delà de l'accusé |
-| CA04 | run LIVE terminé et effets Git dans le périmètre lu. R35 maintenue |
-| CA05 | NON SATISFAIT en LIVE. Le gel est persisté |
-| CA06 | PARTIEL. Début, fin, durée fournisseur et modèle sont attestés. L'ordre interne du lot n'a pas d'heures distinctes |
-| CA07 | non repris dans ce cycle |
-| CA11 | restitutions présentes et corrélées, sans recollecte |
-| CA12 | cockpit apprécié par Morris. Accompagnement Nora pendant le run non éprouvé |
-| S1 | accepté avec réserves par Morris |
-| S2 | exécution réelle nominale observée. CA05 non satisfait |
-
-R07, R10 et R35 restent selon leurs arbitrages. Dette TypeScript et écart C4 inchangés. N07 et N08 différés. La densité des sources dans l'instruction technique reste une réserve UX non bloquante, hors implémentation. Le chantier transverse observabilité / FinOps n'est pas ouvert par ce diagnostic.
-
-## 17. Contrat de qualification proposé
-
-Cycle ultérieur, après arbitrage Morris. Aucun test n'est ajouté maintenant.
-
-Harness existants à étendre, sans nouveau runtime : tests/unit/ml5-c13-live-supervisor.test.ts et les tests unitaires de realization-activity. Le test nouveau doit émettre des activités outil avant la fin, retarder conversation(), et montrer qu'elles sont persistées et lisibles par le GET avant le terminal. Un test qui ne les voit que dans l'état terminal ne qualifie pas CA05.
-
-Scénarios A à K de la section 15. Le scénario navigateur vérifie que le polling de trois secondes affiche un événement nouveau sans clic sur Actualiser, et qu'Actualiser ne reste pas grisé le temps d'une lecture fournisseur.
-
-Délai attendu côté Studio : au plus un intervalle de superviseur plus un intervalle de GET après qu'un onDelta d'outil est dans le tampon, soit de l'ordre de six secondes une fois l'événement reçu. Ce délai n'est pas une garantie du fournisseur. Si le SDK ne délivre rien avant la fin, le critère LIVE de progressivité échoue encore, et le rapport doit le dire ainsi.
-
-Trajectoire :
-
-1. ce diagnostic
-2. revue contradictoire ChatGPT
-3. arbitrage Morris sur la correction minimale
-4. correction et qualification déterministe
-5. livraison RECETTE sous mandat distinct
-6. une réalisation LIVE bornée qui couvre CA05 et CA06, et peut couvrir CA07 et CA12 si Morris l'autorise dans ce même run
-7. S3 seulement après une observation nominale déjà obtenue. Ne pas interrompre le run qui doit prouver CA05
-8. S6 ensuite
-9. consolidation S4 / S5
-10. réception N05–N06 seulement après ces preuves
-
-S3 n'est pas autorisé par ce cycle.
-
-## 18. Checkpoint documentaire proposé
-
-À recopier plus tard dans le suivi, pas dans ce cycle.
-
-S1 accepté avec réserves par Morris. S2 observé sur efx_9ef1f9c5, run-588dd3a7, contrat tctr_d95b5dd0 V1. CA05 LIVE non satisfait : 37 activités outil et la fin partagent l'heure Studio 2026-12-11T18:52:47.553Z. CA06 partiel. CA01, CA02, CA03, CA04 et CA11 consolidés dans le handoff de diagnostic, avec les limites de transmission et de confinement. Cockpit apprécié. Réserve UX sur la densité des sources, hors implémentation. R07, R10, R35, dette TypeScript et C4 maintenus. N07 et N08 différés. Correction de supervision proposée, non appliquée : publier le tampon sans attendre conversation(), réserver l'instantané au rattrapage terminal, et faire d'Actualiser un GET.
-
-## 19. Décisions Morris demandées
-
-1. Autoriser, dans un cycle ultérieur, la correction minimale décrite en section 12.
-2. Autoriser le contrat de qualification de la section 17, y compris une preuve LIVE bornée après la correction.
-3. Confirmer que stream(), un second canal et le chantier transverse restent hors de cette correction.
-4. Choisir si la preuve LIVE ultérieure groupe CA05, CA06, CA07 et CA12, ou seulement CA05 et CA06.
-5. Laisser S3 non autorisé jusqu'après la preuve nominale.
-
-## 20. Fake / Real
-
-Applicable. Frontières : SDK, superviseur, PostgreSQL, API, navigateur, restitutions, GitHub. Entrée REAL : la tentative terminée, lue sans nouvel appel. Harness : les tests existants ont été identifiés, aucun n'a été exécuté ni ajouté. Realism gap : un test scripté ne mesure pas la cadence onDelta du SDK LIVE. Preuve REAL bornée : cycle suivant, après correction et GO. DETERMINISTIC PROVEN n'est pas READY FOR REAL. Hors scope : correction, CA05 LIVE PASS, S3, réception N06.
-
-## 21. Garde-fous
-
-Aucune implémentation. Aucun fichier projet modifié. Aucune mutation RECETTE. Aucun dispatch. Aucun appel fournisseur. Aucun secret recopié. Aucune route de réconciliation appelée. HEAD projet inchangé à la rédaction de ce pack.
-
-## 22. Verdict
-
-LIVE SUPERVISION ROOT CAUSE PARTIALLY ESTABLISHED — REMEDIATION PROPOSAL WITH RESERVES
-
-Prochaine action : revue contradictoire ChatGPT, puis arbitrage Morris. Pas de mandat de correction dans ce cycle.
