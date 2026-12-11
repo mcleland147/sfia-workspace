@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — RECETTE servie pour qualification Morris
+
+Le candidat `2aada527` est disponible sur le port 3200, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. Les définitions CA01–CA12 du §8 ne changent pas. La disponibilité RECETTE n'est pas un PASS des critères LIVE. La campagne S1–S6 reste à conduire. L'écart C4 reste réservé à N07.
+
 ## Checkpoint — 11/12/2026 — correction CSS du cockpit avant livraison RECETTE
 
 Les définitions CA01–CA12 du §8 ne changent pas. La correction est visuelle. Les critères LIVE restent ouverts et ne bloquent pas la mise à disposition destinée à les qualifier. L'écart C4 reste réservé à N07.

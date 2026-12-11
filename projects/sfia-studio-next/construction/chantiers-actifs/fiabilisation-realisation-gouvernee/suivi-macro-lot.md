@@ -419,4 +419,20 @@ Correction : les séparateurs Git réutilisent `.fig-followup-rule`. Les titres 
 
 Le GO de ce mandat autorise la livraison RECETTE du commit qui contient cette correction. L'identité servie, le BUILD_ID et le smoke sont historisés après le basculement, sans modifier le code déjà construit.
 
+Livraison effective :
+
+- candidat servi : `2aada52783fb04e147b317a0df55679d30fa8b4d`
+- arbre web : `a9a84c0949f45d32f1ac816b2886ff54764dac95`
+- BUILD_ID : `aIIdLpVuseL4pscFzyZ0Y`
+- worktree durable : `/Users/morris/Projects/sfia-wt-next-recette-governed-20261211`
+- URL : `http://127.0.0.1:3200`
+- processus : launchd `com.sfia.studio.next.recette.ml4d-ux004`, node 34351, répertoire le worktree ci-dessus
+- smoke : `/login` répond 200 ; `/api/portfolio` sans session répond 401
+- données avant et après : 13 tentatives, 0 en cours, 9 contrats, 28 décisions, 2 handoffs, une version 3, tentative `efx_4b0c0345-6836-48a7-97f0-b7842a306b76` toujours COMPLETED
+- sauvegarde du démarrage précédent : `~/.config/sfia-studio-next/sfia-recette-backups/governed-20261211T1528Z`
+- rollback non exécuté : restaurer le script et le plist sauvegardés, relancer le service, BUILD_ID attendu `bSNjwhFFCJnGOdOop14uv`
+- le build précédent `61NmwndRLiTq0Cj7v3_Oi` n'est pas servi
+
+Le contrôle visuel authentifié en RECETTE reste à Morris. Aucun test login n'a été réactivé. Aucun envoi Cursor.
+
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; RECETTE DELIVERY AUTHORIZED IN THIS CYCLE ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO NEW REAL DISPATCH ; NO PR ; NO MERGE ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

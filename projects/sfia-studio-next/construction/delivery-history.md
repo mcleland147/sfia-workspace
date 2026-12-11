@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 11/12/2026 — RECETTE livrée, candidat 2aada527
+
+Le runtime RECETTE sert `2aada52783fb04e147b317a0df55679d30fa8b4d`, arbre web `a9a84c0949f45d32f1ac816b2886ff54764dac95`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-governed-20261211`. Version `0.0.0-dev`. Schéma inchangé. Base RECETTE conservée. Smoke `/login` 200. Aucun nouveau dispatch. Le candidat précédent `c664fdd9` et son BUILD_ID `bSNjwhFFCJnGOdOop14uv` restent le retour arrière, non exécuté. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Cette note documentaire ne change pas l'arbre web servi.
+
 ## ÉTAT COURANT — 11/12/2026 — correction visuelle avant livraison RECETTE
 
 Le commit `fix(next): align cockpit styling before recette delivery` corrige les séparateurs Git, la typographie du panneau gauche et le lien des limites. Version `0.0.0-dev`. Le build `61NmwndRLiTq0Cj7v3_Oi` du candidat `5ab19bb0` n'est plus le build à livrer. RECETTE reste servie par `c664fdd9` jusqu'au basculement de ce même cycle. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
