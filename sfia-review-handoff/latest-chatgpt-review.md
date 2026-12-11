@@ -1,762 +1,409 @@
-# Review Pack FULL — Conservation du contenu et livraison RECETTE
+# Review Pack FULL — Live supervision diagnosis
 
-Cycle 8 — Delivery, avec mise à disposition RECETTE. Profil Standard. Typologie INC.
-Branche : `fix/next-governed-realization`
-HEAD de départ : `25bd4dbe62162878f85ed9933bee515822b3d5db`
-Candidat servi : `be787251a246a42300cf0feed7ebb2416587cba5`
-HEAD documentaire final : `27948104a287b5270caf8481454b170675664287`
-Arbre web servi et arbre web du HEAD documentaire : `464f5aa87a51a8ad0472d898aeedbdcda175e7d2`
-Base `origin/main` : `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`
-Message du candidat : `fix(next): preserve contract content on preparation resume`
+Cycle 9 — QA / validation. Profil Standard. Typologie RUN / Support.
+Date du pack : 2026-12-11.
+Candidat : 0.1.0. Guidance cognitive uniquement. Aucune décision Morris n'est prise par ce pack.
 
-Verdict :
-CONTRACT CONTINUITY — RECETTE DELIVERED WITH RESERVES
+Verdict du pack :
 
-Ce verdict n'est pas un LIVE PASS et ne réceptionne pas N05 ni N06.
+**LIVE SUPERVISION ROOT CAUSE PARTIALLY ESTABLISHED — REMEDIATION PROPOSAL WITH RESERVES**
+
+La proposition n'est pas appliquée. Elle n'est pas un GO.
 
 ## 1. Git Truth
 
-Dépôt `mcleland147/sfia-workspace`. Départ `25bd4dbe`, 12 commits d'avance, 0 de retard, 41 fichiers contre main. Après : origin aligné sur `27948104`. Le candidat servi est le parent `be787251`. Le commit documentaire ne change pas l'arbre `web/`.
-DEV 3100, processus 64071, non interrompu. RECETTE 3200, processus 23565.
-
-## 2. Correctif
-
-Une reprise simple conserve la production déjà établie, dans son ensemble. L'instruction, les critères, le résultat attendu, la mission, le périmètre et le mandat Git du brouillon ne sont pas remplacés par le texte de la demande d'enregistrement.
-
-`preparationContinuity=revise` utilise la production complète du tour. L'ancien brouillon n'est pas figé.
-`preparationContinuity=new`, une autre intervention, un autre dépôt, une autre clé, un autre contrat, ou un rattachement résolu différent, n'héritent pas du contenu.
-
-Les productions antérieures sont cohérentes seulement si `interventionId`, `originContractId`, `originAttemptId`, `contractId` et `contractKey` désignent au plus une intervention encore ouverte. Une contradiction n'est pas réutilisée.
-
-Les arguments admis du tour et leur empreinte ne sont pas réécrits. L'empreinte du contrat enregistré est celle du corps persisté.
-
-## 3. Preuves
-
-`contract-continuity-simplification.pg.test.ts` vert, avec les suites d'autorité, de continuité corrective et de continuité de contrat. 39 tests au total sur ces quatre fichiers.
-
-La reprise par `POST /messages` conserve l'instruction « Évaluer plusieurs approbateurs potentiels », les critères « plusieurs approbateurs sont comparés », le résultat « Une comparaison locale », le périmètre, les exclusions, les conditions d'arrêt, les opérations Git et le SHA. L'instruction ne contient pas « Reprendre l'enregistrement ». L'empreinte recalculée du corps égale l'empreinte stockée. Version 1, intervention d'éligibilité, historiques intacts, pas de tentative ni de décision humaine.
-
-Une révision explicite applique la nouvelle instruction et la base `procura/approval-eligibility-v2`, sans l'ancien SHA ni les opérations exclues.
-Une clé de contrat d'une autre intervention n'est pas reprise.
-Une autre préparation n'hérite pas du contenu.
-
-`npx tsc --noEmit` : 115 erreurs, comme sur `25bd4dbe`. Aucune dans les fichiers du lot. Pas un PASS global.
-Build de production du SHA servi : succès. BUILD_ID `MH73y3XuW4Lvw2IApDm_B`. SDK `@cursor/sdk` 1.4.2. Aucun fichier de schéma modifié depuis `02924336`.
-
-L'échec documentaire `DENIED` n'a pas été rejoué sur un worktree `3f9ab72f`. Les fichiers du lecteur et du test sont identiques à cette base. La preuve comportementale isolée manque. Réserve hors lot, non bloquante.
-
-Le harnais DEV 12.01 affiche la conversation. Le contrat persisté n'y est pas cliqué. S1 le fera en RECETTE.
-
-## 4. Livraison RECETTE
-
-Conditions du mandat satisfaites. Basculement effectué.
-
-| | |
+| Élément | Observé |
 |---|---|
-| SHA servi | `be787251a246a42300cf0feed7ebb2416587cba5` |
-| Arbre web | `464f5aa87a51a8ad0472d898aeedbdcda175e7d2` |
-| BUILD_ID | `MH73y3XuW4Lvw2IApDm_B` |
-| Worktree | `/Users/morris/Projects/sfia-wt-next-recette-content-20261211` |
-| Processus | 23565 |
-| URL | `http://127.0.0.1:3200` |
-| Lane | RECETTE |
-| GitHub | réel |
-| Cursor | LIVE |
-| Test login | désactivé |
-| Version | `0.0.0-dev` |
-| `/login` | 200 |
-| `/api/portfolio` sans session | 401 |
+| Dépôt | mcleland147/sfia-workspace |
+| Branche | fix/next-governed-realization |
+| Worktree | /Users/morris/Projects/sfia-wt-next-governed-realization |
+| HEAD | 27948104a287b5270caf8481454b170675664287 |
+| origin de la branche | identique au HEAD |
+| Base origin/main | c2fd6f0551ae396d07a6e1d108a7b906b1702a43 |
+| Arbre web HEAD | 464f5aa87a51a8ad0472d898aeedbdcda175e7d2 |
+| Candidat servi | be787251a246a42300cf0feed7ebb2416587cba5 |
+| Arbre web servi | identique : 464f5aa87a51a8ad0472d898aeedbdcda175e7d2 |
+| Handoff précédent | 07b29660a3de70d6fc26438b549830061ba23af2 |
+| Blob précédent | 5d41c830148d0ee2f8713f8354315d7a508266af |
+| Index | vide |
+| Modifications suivies | aucune |
+| Non suivi | .tmp-sfia-review/ uniquement |
 
-Avant et après : tentatives 13 (CANCELLED 2, COMPLETED 6, PREPARED 5), contrats 9, interventions 2, décisions 28, handoffs 2. `tctr_1a22778c` version 3, empreinte `29ae888a8bc8`, DRAFT. `efx_4b0c0345` COMPLETED. `riv_f592bd8e` OPEN.
+Aucun reset, stash, rebase, commit projet ou push projet.
 
-Retour arrière préparé, non exécuté : `~/.config/sfia-studio-next/sfia-recette-backups/content-20261211T181547Z`. Il restaure `02924336` et `0sXH5Cts_LeEQFCxuBhfo`.
+## 2. Sources lues
 
-Le premier `launchctl bootstrap` a renvoyé une erreur d'entrée/sortie pendant l'arrêt de l'ancien processus. Le second bootstrap a réussi. Le processus servi est celui du nouveau worktree.
+Méthode : template v2.6 §8 et §9.1, routing, operating model, rules, validation checklist, CKC 04-qa-validation (guidance).
 
-## 5. Réserves
+Gouvernance : SEF, roadmap, naming, environnements, product versioning, décisions R4, exclusivité Nora, frontière d'autorité, réception N05.
 
-S1 LIVE non fait. CA01 et CA02 LIVE ouverts. Typecheck global non vert, hors lot. Échec documentaire non rejoué sur `3f9ab72f`. Nora peut encore qualifier une reprise ou une modification de façon inexacte. Le brouillon reste inspectable et n'autorise pas l'exécution.
+Fonctionnel et suivi : réalisation opérationnelle gouvernée, intégration Git, résultats et preuves, dossier de qualification, rapport N05, registre ML5, delivery-history, suivi macro-lot §4–§8 et §15, §19–§22.
 
-## 6. Prochaine action
+Code servi, arbre identique au HEAD documentaire :
 
-Revue ChatGPT, puis reprise S1 par Morris dans la conversation Procura. S2 après inspection et GO REAL.
+- web/src/domains/execution/cursor-sdk-adapter.ts
+- web/src/domains/execution/cursor-attempt-service.ts
+- web/src/domains/execution/cursor-live-supervisor.ts
+- web/src/domains/execution/realization-activity.ts
+- web/src/components/figma/CursorRealizationSurface.tsx
+- SDK installé @cursor/sdk 1.4.2, types Run.conversation et Run.stream
 
-## 7. Régularisation documentaire
+La vidéo Morris n'est pas dans le workspace. Elle n'a pas été visionnée. Les horaires d'interface cités par Morris sont une preuve d'entrée, confrontée ensuite aux timestamps persistés.
 
-Les handoffs précédents ont régularisé les diffs techniques de `3f9ab72f..fb359d3d`. Ils n'ont pas reproduit les modifications documentaires de ce cycle ni celles de `fb359d3d..25bd4dbe`. Elles suivent. Les diffs techniques déjà publiés ne sont pas recopiés.
+## 3. Runtime observé
 
-### Documents 3f9ab72f..fb359d3d
+| Élément | Observé |
+|---|---|
+| RECETTE | PID 23565, cwd du worktree recette content-20261211, écoute 127.0.0.1:3200 |
+| BUILD_ID | MH73y3XuW4Lvw2IApDm_B |
+| SOURCE_SHA du script de démarrage | be787251a246a42300cf0feed7ebb2416587cba5 |
+| SDK | 1.4.2 dans ce worktree |
+| DEV | PID 64071 présent, port 3100 non redémarré |
+| STUDIO_LANE | RECETTE, forcé par le script et présent dans l'env |
+| STUDIO_GITHUB_PROVIDER | real |
+| SFIA_CURSOR_EFFECT_MODE | LIVE |
+| STUDIO_DEV_TEST_LOGIN | 0, reforcé par le script |
+| STUDIO_DEV_AUTO_SESSION | 0, forcé par le script |
+| Fixtures | le script retire STUDIO_FORCE_NORA_FIXTURE, STUDIO_E2E et la dictée substituée |
+| Nora | aucune clé de fournisseur simulé dans l'env RECETTE. Aucun appel Nora dans ce cycle |
+| Base | conteneur sfia-next-recette-pg, base et rôle sfia_next_recette_ml4 |
+| Table de version de schéma | absente (drizzle.__drizzle_migrations et recherche information_schema vides) |
 
-```diff
-diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-index 6a493e87..912db888 100644
---- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-+++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-@@ -167,6 +167,8 @@ Réserves non levées : lectures complémentaires LIVE et profondeur réelle des
+La version de schéma n'est pas un numéro relu. La ligne de tentative porte les champs de projection live du code servi. Lecture SQL en transaction READ ONLY. Aucune route de réconciliation, aucun Agent.getRun, aucun run.conversation, aucun stream, aucun redémarrage.
 
- > **Consolidation du 29 novembre 2026.** L'instruction reprend la mission structurée de réalisation. `new_mission` et `same_intervention` reçoivent une identité créée par Studio. `applicability=unchanged_applicable` confirme le contenu exact sans nouvelle version.
+## 4. Identité S2
 
-+> **As-built du 11 décembre 2026.** Le rattachement d'un `same_intervention` est décidé une fois par `decideSameInterventionAttachment`. La persistance exécute `attach` ou `create` et ne crée plus une intervention faute d'identifiant. Une préparation non enregistrée du même travail cognitif peut être reprise sans répéter l'identifiant ni les opérations Git déjà établies. Une liste vide inexpliquée ne les retire pas. Le résultat d'écriture reste le fait affiché.
-+
- > **Cycle 2 — 29 novembre 2026.** Le même outil `submit_cursor_contract_production` porte désormais la mission, le résultat, les exclusions et l'opération de rattachement. Ces références sont vérifiées par Studio. Une discussion, une consultation ou une investigation n'appelle pas l'écriture. Une nouvelle mission ne réutilise pas le contrat déjà porté par la préparation. Un correctif est identifié par la tentative d'origine, pas par le contrat d'origine seul.
+| Élément | Valeur |
+|---|---|
+| Projet | proj_5b3c6334-f42a-44cd-b157-17e50ca04256 |
+| Intervention | riv_f592bd8e-e539-4aea-82ac-68b0b88b842d |
+| Contrat | tctr_d95b5dd0-beeb-4aff-bf5a-ea14b0b9a839 version 1 |
+| Empreinte contrat | 0c04bfcb7b27087c1411b604ddcc0c6b41f741d7eee6d10781878ec9bf77fda4 |
+| Statut contrat | DRAFT, créé 2026-12-11 18:32:41Z |
+| Tentative | efx_9ef1f9c5-2619-42aa-be91-48816bf7c267 |
+| Statut tentative | COMPLETED |
+| Créée | 2026-12-11 18:51:48.722Z |
+| Mise à jour | 2026-12-11 18:52:56.794Z |
+| HumanDecision | dec_22d25eac-489d-4eda-9177-6c0a77e0d6f1 |
+| Kind / état | CURSOR_EXECUTION_MANDATE / APPLICABLE |
+| Objet | la tentative elle-même |
+| Effective | 2026-12-11 18:51:51.483Z |
+| agentId | agent-11b1d647-5a11-433e-bef7-14af19cbda01 |
+| sdkRunId | run-588dd3a7-a99b-45fc-84be-e0ebca434794 |
+| Modèle demandé | composer-2.5 |
+| Modèle appliqué | composer-2.5 |
+| Durée fournisseur | 52789 ms |
+| terminalStatus | finished |
+| Empreinte d'instruction | préfixe f4a2ab89a25d36db |
+| Texte de transmission | longueur 21602, empreinte préfixe a3f8ca88ede9c4c6 |
+| Dépôt | mcleland147/chantiers360 |
+| Base | procura/approval-eligibility-v1 @ 448529402dfb |
+| Opérations prévues | create_branch, commit, push |
+| Branche dans le plan | vide au moment du plan. La branche publiée est un effet observé ensuite |
+| Workspace | suffixe cursor/b20e361bd6cb9ca6/04301796aa5c91f6/default |
 
- > **Correctif du 29 novembre 2026.** Si le contrat déjà porté par la préparation a été réalisé, réservé ou laissé dans un effet incertain, le pont bloque sans créer de version. Aucune origine n'est déduite du texte. La qualification sémantique complète reste au cycle 2.
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-index e97c9776..f7393451 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-@@ -473,3 +473,17 @@ Sauvegarde : `~/.config/sfia-studio-next/sfia-recette-backups/continuity-2026121
- Le GO de livraison de ce mandat est consommé. S1 sera repris par Morris dans la conversation existante. CA01 et CA02 LIVE restent ouverts. S2 n'est pas autorisé.
+## 5. Consolidation S1 / S2
 
- **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 REAL REPLAY PENDING ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-+
-+## 19. Checkpoint — simplification de la continuité contractuelle — 11/12/2026
-+
-+Le troisième tour réel, `tcmd_b486503a-f16f-4540-9803-5dbd00c47c3a`, a encore refusé l'enregistrement après la livraison de `02924336`. Nora n'a pas répété l'identifiant. La préparation avait deux interventions ouvertes. Le diagnostic est le handoff `bc465c65`. L'étude d'option B est le handoff `1f71ad94`. Morris a validé l'option B et les arbitrages A14 à A18.
-+
-+Le fonctionnement implémenté tient en une décision. `decideSameInterventionAttachment` choisit l'intervention, ou refuse. La persistance exécute `attach` ou `create`. Elle ne crée plus une intervention seulement parce que l'identifiant est vide, sur le chemin de conversation. Une référence explicite invalide, étrangère ou close n'est pas remplacée par une autre. La mémoire de rattachement est la dernière intervention explicite admise pour `same_intervention` dans le même travail cognitif, lue sur les tours déjà enregistrés. Elle ne traverse pas un autre travail, ni une nouvelle mission. Une origine de contrat peut établir le lieu, sans devenir une filiation corrective. Une tentative seule ne choisit pas le lieu.
-+
-+Le contenu Git d'une préparation non encore enregistrée est repris quand le champ est absent. Une liste `publicationOps` vide, sans exclusion ni `applicability=changed`, ne retire pas les opérations déjà établies de cette préparation. Le contrat historique n'est pas recopié. Le fait reste visible dans `mandateNote`. Ce n'est pas une permission.
-+
-+Le bouton « Examiner le contrat préparé » n'est gardé que si l'écriture a réussi. La référence de contrat pointe vers la ligne persistée. Les autres choix de poursuite restent. Les faits applicatifs existants portent le résultat, y compris la note de mandat.
-+
-+Le service de conversation, avec un fournisseur scripté, a rejoué la forme du troisième incident : refus explicite, puis reprise sans identifiant, liste vide. Le résultat est un brouillon version 1, clé distincte, dans l'intervention nommée, opérations de publication conservées, empreinte historique intacte, sans tentative, sans décision humaine, sans intervention nouvelle. Les suites d'autorité, de continuité corrective et de continuité de contrat PostgreSQL passent. CA01 et CA02 LIVE ne sont pas prononcés. RECETTE reste `02924336`. S1 sera repris par Morris après un GO de livraison distinct.
-+
-+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; A14–A18 VALIDATED AND IMPLEMENTED IN DEV ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index b464fd88..325f693d 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 11/12/2026 — simplification de la continuité contractuelle, candidat DEV
-+
-+Le commit `refactor(next): simplify governed contract continuity` porte l'option B validée par Morris, arbitrages A14 à A18. Une décision de rattachement, une écriture qui l'exécute, reprise du mandat déjà établi pour la même préparation non enregistrée, projection alignée sur le résultat. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE reste `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA complet est celui de ce commit, reporté dans le handoff.
-+
- ## ÉTAT COURANT — 11/12/2026 — RECETTE sert le correctif de continuité 02924336
+### CA01
 
- Le runtime RECETTE sert `0292433622c2609fbbbdab8408e0cb5f4de4285d`, arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`. Version `0.0.0-dev`. Les comptes Procura sont inchangés. Smoke `/login` 200. Le candidat précédent `2aada527`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, reste le retour arrière, non exécuté. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-diff --git a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-index f55b2a91..ca621e8e 100644
---- a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-+++ b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-@@ -1,5 +1,9 @@
- # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
+Le contrat historique tctr_1a22778c-a73b-43b8-9376-cab07dca1867 reste en version 3, DRAFT, même intervention, empreinte 29ae888a8bc8c56f1efc8f812544f43345e97aa4d1f59b180a1435fc5721c93a.
 
-+## Checkpoint — 11/12/2026 — simplification de la continuité, DEV, pas de bascule
-+
-+Option B implémentée. La preuve de sortie est le passage du service de conversation scripté : reprise sans identifiant, version 1 distincte, mandat de publication conservé, projection sans bouton d'examen sur un refus. CA01 et CA02 LIVE ne sont pas un PASS. RECETTE reste `02924336`. Les définitions du §8 ne changent pas.
-+
- ## Checkpoint — 11/12/2026 — correctif de continuité livré en RECETTE
+Le contrat S2 est un autre identifiant, version 1, même intervention. Son empreinte est celle déclarée dans le handoff métier. L'instruction persistée contient le motif métier « approbateur » et ne contient pas l'acte de reprise « Reprendre l'enregistrement ». Le corps complet n'est pas recopié ici.
 
- Le candidat `02924336`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, est servi sur le port 3200. Les références contradictoires d'un même projet n'écrivent pas. Le cas cohérent enregistre un V1. CA01 et CA02 LIVE restent à qualifier par la reprise manuelle de S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.
+### CA02
+
+Le mandat persisté porte le dépôt, la base, le SHA et les trois opérations. La branche distante procura/approval-eligibility-multi-candidate pointe sur 346346799f5f70df225c037428d5d5e42f315cff. La base distante procura/approval-eligibility-v1 est restée 448529402dfb239ca0863bd4c68767343924d9b2. La comparaison distante est ahead de 2 commits et 7 fichiers, tous sous procura/approval-eligibility/. Premier commit f3f6ba4fa562ba34ab15c1c4272b8f197d8e377a. Second commit 346346799f5f70df225c037428d5d5e42f315cff.
+
+### CA03
+
+Ordre persisté : décision 18:51:51.483Z, événement de transmission 18:51:51.546Z, providerInvokedAt 18:51:51.582Z, accusé et prise en charge 18:51:56.495Z, agent et run renseignés. Le texte envoyé est prouvé localement par sa longueur et son empreinte. L'accusé SDK prouve une prise en charge du run. Il ne prouve pas que le fournisseur a renvoyé l'empreinte du texte. La transmission intégrale côté fournisseur reste non attestée au-delà de cet accusé.
+
+### CA04
+
+Run terminé, modèle demandé égal au modèle appliqué, durée fournisseur présente. Les effets Git lus à distance restent sous procura/approval-eligibility/. Le cwd observé est un workspace Cursor. R35 / A5 demeure : ce chemin n'est pas une sandbox OS, et le diff Git ne démontre pas un confinement absolu.
+
+### CA11
+
+Rapport SDK présent (reportMarkdown longueur 4011, sdkOriginalReport présent, contenu non recopié). Collecte démarrée 18:52:56.017Z, terminée 18:52:56.789Z, pipeline COMPLETE. Review Handoff métier rhf_4be4d412-215d-491b-bbe9-58e245e9d060. Qualification rqual_9d3c2541-12a1-4e72-ad0f-5a8f9ead756a. Les fichiers REVIEW-HANDOFF.md et collection-manifest.json sont dans le diff distant. Aucune recollecte n'a été lancée. Ce handoff métier n'est pas le handoff engineering de ce cycle.
+
+### CA12
+
+Le retour favorable de Morris sur le cockpit est retenu comme preuve d'entrée. Aucune interaction Nora n'a été lancée. L'accompagnement conversationnel pendant le run reste non éprouvé.
+
+## 6. Chronologie réelle
+
+Les timestamps ci-dessous sont ceux de PostgreSQL, en UTC. L'interface est en Europe/Paris, soit UTC+1 à cette date. 18:51:56Z est 19:51:56 à Paris. 18:52:47Z est 19:52:47 à Paris. Ces deux horaires coïncident avec le récit Morris. Ils ne sont pas des heures de production SDK natives.
+
+| Instant UTC | Provenance | Fait |
+|---|---|---|
+| 18:32:41.896 | technical_contracts.created_at | contrat V1 créé |
+| 18:51:48.722 | effect_attempts.created_at | tentative créée |
+| 18:51:51.483 | human_decisions | mandat applicable |
+| 18:51:51.520 | result_json sendRequestedAt | envoi demandé |
+| 18:51:51.546 | observation kind=transmission | texte local déclaré persisté avant l'appel |
+| 18:51:51.582 | providerInvokedAt | appel fournisseur demandé |
+| 18:51:56.495 | ackReceivedAt, runObservedAt, observation kind=takeover | prise en charge du run |
+| 18:52:47.553 | observationFreshAt et 38 observations | seul lot d'activité outil et fin observée |
+| 18:52:56.017 | restitutionStartedAt | collecte des restitutions |
+| 18:52:56.789 | restitutionCompletedAt | collecte terminée |
+| 18:52:56.794 | effect_attempts.updated_at | ligne close |
+
+Durée fournisseur déclarée : 52789 ms, proche de l'écart 18:51:56.495 → 18:52:47.553 (51,1 s). Cette proximité n'est pas une preuve que conversation() est resté ouvert pendant toute cette durée.
+
+Les 38 lignes de 18:52:47.553Z se répartissent en 37 activity et 1 natural_end. Catégories des activity : command_execution 13, file_modification 13, source_consultation 10, test_execution 1. Le natural_end porte le libellé Studio : la fin est observée par Studio, et l'instant exact du fournisseur n'est pas repris comme heure de fin.
+
+Aucune observation d'outil n'existe entre la prise en charge et ce lot. observationFreshAt n'est pas un historique : chaque observation réussie l'écrase. L'absence de valeur intermédiaire persistée ne prouve pas l'absence de ticks réussis mais vides.
+
+Les journaux RECETTE ne contiennent pas l'identifiant de tentative ni l'identifiant de run. La durée serveur de conversation() est NON OBSERVÉE.
+
+## 7. Matrice de remontée
+
+| Événement | Reçu SDK | Observé Studio | Persisté | Disponible API | Affiché |
+|---|---|---|---|---|---|
+| Transmission | NON OBSERVÉ | 18:51:51.546Z | même instant | ensuite, via GET | les deux premiers faits, selon Morris |
+| Prise en charge | accusé 18:51:56.495Z | même instant | même instant | ensuite | selon Morris, vers 19:51:56 Paris |
+| 37 activités outil | instant natif NON OBSERVÉ | un seul retour d'observation | toutes à 18:52:47.553Z | seulement après cette écriture | lot groupé vers 19:52:47 Paris |
+| Fin de run | durationMs fournisseur, sans horodatage d'événement | 18:52:47.553Z | même instant | même barrière | même lot |
+| Review Handoff | NON OBSERVÉ comme événement SDK | collecte 18:52:56.017Z–18:52:56.789Z | ces deux timestamps | après collecte | Morris : 19:52:51 Paris, à 4 s près |
+
+Le polling de trois secondes lit les tentatives déjà persistées. Il ne pouvait pas afficher les 37 activités avant 18:52:47.553Z, parce qu'elles n'étaient pas en base.
+
+## 8. Mécanisme lu dans le code servi
+
+activitiesFromHandle draine le tampon mémoire, puis attend run.conversation() avant de rendre les activités, y compris celles déjà drainées.
+
+```316:334:projects/sfia-studio-next/web/src/domains/execution/cursor-sdk-adapter.ts
+async function activitiesFromHandle(
+  run: {
+    conversation?: () => Promise<unknown>;
+    supports?: (operation: string) => boolean;
+  },
+  runId: string,
+): Promise<{ activities: MappedActivity[]; conversationLimit: string | null }> {
+  const buffered = drainLiveActivities(runId);
+  if (typeof run.conversation !== "function" || run.supports?.("conversation") === false) {
+    return { activities: dedupeActivities(buffered), conversationLimit: "CONVERSATION_UNSUPPORTED" };
+  }
+  try {
+    const turns = await run.conversation();
+    const replayed = mapConversationTurns(Array.isArray(turns) ? turns as never : []);
+    return { activities: dedupeActivities([...buffered, ...replayed]), conversationLimit: null };
+  } catch {
+    return { activities: dedupeActivities(buffered), conversationLimit: "CONVERSATION_UNAVAILABLE" };
+  }
+}
 ```
 
-### Documents fb359d3d..25bd4dbe
+observeLiveCursorRun appelle Agent.getRun puis activitiesFromHandle avant de lire le statut. Le tampon n'est donc pas publié tant que l'instantané de conversation n'est pas revenu.
 
-```diff
-diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-index 912db888..328f124b 100644
---- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-+++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-@@ -167,7 +167,7 @@ Réserves non levées : lectures complémentaires LIVE et profondeur réelle des
+Le service donne ensuite une seule heure Studio à tout le lot :
 
- > **Consolidation du 29 novembre 2026.** L'instruction reprend la mission structurée de réalisation. `new_mission` et `same_intervention` reçoivent une identité créée par Studio. `applicability=unchanged_applicable` confirme le contenu exact sans nouvelle version.
-
--> **As-built du 11 décembre 2026.** Le rattachement d'un `same_intervention` est décidé une fois par `decideSameInterventionAttachment`. La persistance exécute `attach` ou `create` et ne crée plus une intervention faute d'identifiant. Une préparation non enregistrée du même travail cognitif peut être reprise sans répéter l'identifiant ni les opérations Git déjà établies. Une liste vide inexpliquée ne les retire pas. Le résultat d'écriture reste le fait affiché.
-+> **As-built du 11 décembre 2026.** Le rattachement d'un `same_intervention` est décidé une fois par `decideSameInterventionAttachment`. La persistance exécute `attach` ou `create` et ne crée plus une intervention faute d'identifiant. Seule une production cohérente, non contredite, peut être reprise. `preparationContinuity=new`, une autre intervention, un autre dépôt ou une autre clé sont une autre préparation. Une liste vide inexpliquée ne retire pas les opérations de la préparation reprise. Le résultat d'écriture reste le fait affiché.
-
- > **Cycle 2 — 29 novembre 2026.** Le même outil `submit_cursor_contract_production` porte désormais la mission, le résultat, les exclusions et l'opération de rattachement. Ces références sont vérifiées par Studio. Une discussion, une consultation ou une investigation n'appelle pas l'écriture. Une nouvelle mission ne réutilise pas le contrat déjà porté par la préparation. Un correctif est identifié par la tentative d'origine, pas par le contrat d'origine seul.
-
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-index f7393451..d9f57d0b 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-@@ -487,3 +487,19 @@ Le bouton « Examiner le contrat préparé » n'est gardé que si l'écriture a
- Le service de conversation, avec un fournisseur scripté, a rejoué la forme du troisième incident : refus explicite, puis reprise sans identifiant, liste vide. Le résultat est un brouillon version 1, clé distincte, dans l'intervention nommée, opérations de publication conservées, empreinte historique intacte, sans tentative, sans décision humaine, sans intervention nouvelle. Les suites d'autorité, de continuité corrective et de continuité de contrat PostgreSQL passent. CA01 et CA02 LIVE ne sont pas prononcés. RECETTE reste `02924336`. S1 sera repris par Morris après un GO de livraison distinct.
-
- **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; A14–A18 VALIDATED AND IMPLEMENTED IN DEV ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-+
-+## 20. Checkpoint — finalisation ciblée T1 et T2 — 11/12/2026
-+
-+La revue du candidat `fb359d3d` a jugé l'architecture favorable et demandé deux corrections avant RECETTE.
-+
-+T1. Une production dont les références se contredisent n'est plus un rattachement réutilisable. Une omission au tour suivant ne la résout pas, et une référence plus ancienne n'est pas choisie à sa place. Une production cohérente dont l'écriture n'a pas abouti reste utilisable. C'est le cas des deux premiers incidents Procura : l'intervention et l'origine désignaient le même lieu, Studio n'avait pas transmis l'identifiant.
-+
-+T2. Le contenu n'est repris que si c'est la même préparation non enregistrée. Le même travail cognitif, ni la même intervention, ne suffisent pas. `preparationContinuity=new`, une autre intervention, un autre dépôt ou une autre clé ouvrent une autre préparation. Une nouvelle base ne conserve pas l'ancien SHA. `applicability=changed` ne retire plus à lui seul les opérations Git. Le retrait explicite reste `excludedPublicationOps`.
-+
-+Le résolveur unique et la séparation attach/create sont inchangés. Aucune table, aucun second moteur. Le bouton d'examen déjà filtré n'a pas été étendu à un dictionnaire de libellés. La référence de contrat reste l'action structurée.
-+
-+La preuve traverse encore `POST /messages`, le fournisseur scripté, le service, PostgreSQL et la projection. Une contradiction puis une omission n'écrivent rien. Une référence cohérente ensuite écrit. Une préparation cohérente non enregistrée, reprise avec une liste vide, produit un V1 dans la bonne intervention, avec le mandat et le périmètre établis. Une autre préparation du même travail ne reçoit pas ce contenu. Le rejeu du même tour ne crée pas un second contrat.
-+
-+Le lecteur documentaire et son test sont identiques à `3f9ab72f`. L'échec `DENIED` au lieu de `AVAILABLE` est préexistant, hors lot. CA01 et CA02 LIVE ne sont pas prononcés. RECETTE reste `02924336`.
-+
-+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; T1 AND T2 CORRECTED IN DEV ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 325f693d..9de0801b 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 11/12/2026 — finalisation T1 et T2 de la continuité contractuelle
-+
-+Le commit `fix(next): preserve coherent contract preparation continuity` corrige deux écarts du candidat `fb359d3d`. Une contradiction non résolue n'est plus réutilisée comme rattachement. Le contenu d'une préparation n'est repris que s'il s'agit de la même préparation. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE reste `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-+
- ## ÉTAT COURANT — 11/12/2026 — simplification de la continuité contractuelle, candidat DEV
-
- Le commit `refactor(next): simplify governed contract continuity` porte l'option B validée par Morris, arbitrages A14 à A18. Une décision de rattachement, une écriture qui l'exécute, reprise du mandat déjà établi pour la même préparation non enregistrée, projection alignée sur le résultat. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE reste `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA complet est celui de ce commit, reporté dans le handoff.
-diff --git a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-index ca621e8e..839e3864 100644
---- a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-+++ b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-@@ -1,5 +1,9 @@
- # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
-
-+## Checkpoint — 11/12/2026 — T1 et T2, continuité cohérente, DEV
-+
-+Une production contradictoire ne devient pas le contexte de reprise. Le contenu n'est repris que pour la même préparation. La preuve de service couvre le refus, la résolution ensuite, la reprise Procura et la séparation de deux préparations. CA01 et CA02 LIVE restent ouverts. L'échec documentaire `DENIED` est inchangé depuis `3f9ab72f`. RECETTE reste `02924336`.
-+
- ## Checkpoint — 11/12/2026 — simplification de la continuité, DEV, pas de bascule
-
- Option B implémentée. La preuve de sortie est le passage du service de conversation scripté : reprise sans identifiant, version 1 distincte, mandat de publication conservé, projection sans bouton d'examen sur un refus. CA01 et CA02 LIVE ne sont pas un PASS. RECETTE reste `02924336`. Les définitions du §8 ne changent pas.
+```2344:2357:projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
+    const observedAt = new Date().toISOString();
+    const observedMode = effectObservationMode(plan.effectProviderMode, observed.limits);
+    const activityRows = (observed.activities ?? []).map((item) => ({
+      key: item.key,
+      kind: item.kind,
+      source: "SDK" as const,
+      observedAt,
+      summary: item.summary,
+      detail: item.detail,
+      category: item.category,
+      icon: item.icon,
+      phase: item.phase,
+      mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+    }));
 ```
 
-## 8. Diff complet de ce cycle
+Le superviseur appelle cette réconciliation. Tant que runningTick est vrai, les ticks suivants sortent sans rien écrire. L'intervalle est 3000 ms. Un appel long annule donc plusieurs cycles.
 
-`25bd4dbe..27948104`, code, tests et documents.
-
-```diff
-diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-index 328f124b..db0fbe1a 100644
---- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-+++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
-@@ -167,7 +167,7 @@ Réserves non levées : lectures complémentaires LIVE et profondeur réelle des
-
- > **Consolidation du 29 novembre 2026.** L'instruction reprend la mission structurée de réalisation. `new_mission` et `same_intervention` reçoivent une identité créée par Studio. `applicability=unchanged_applicable` confirme le contenu exact sans nouvelle version.
-
--> **As-built du 11 décembre 2026.** Le rattachement d'un `same_intervention` est décidé une fois par `decideSameInterventionAttachment`. La persistance exécute `attach` ou `create` et ne crée plus une intervention faute d'identifiant. Seule une production cohérente, non contredite, peut être reprise. `preparationContinuity=new`, une autre intervention, un autre dépôt ou une autre clé sont une autre préparation. Une liste vide inexpliquée ne retire pas les opérations de la préparation reprise. Le résultat d'écriture reste le fait affiché.
-+> **As-built du 11 décembre 2026.** Le rattachement d'un `same_intervention` est décidé une fois. Une reprise d'enregistrement conserve le brouillon déjà établi, instruction comprise. `preparationContinuity=revise` remplace ce brouillon par la production complète du tour. `preparationContinuity=new`, une autre intervention, un autre dépôt, une autre clé ou un rattachement résolu différent sont une autre préparation. Une clé ou un contrat qui désigne une autre intervention n'est pas un contexte réutilisable.
-
- > **Cycle 2 — 29 novembre 2026.** Le même outil `submit_cursor_contract_production` porte désormais la mission, le résultat, les exclusions et l'opération de rattachement. Ces références sont vérifiées par Studio. Une discussion, une consultation ou une investigation n'appelle pas l'écriture. Une nouvelle mission ne réutilise pas le contrat déjà porté par la préparation. Un correctif est identifié par la tentative d'origine, pas par le contrat d'origine seul.
-
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-index d9f57d0b..2f64ea4f 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-@@ -503,3 +503,27 @@ La preuve traverse encore `POST /messages`, le fournisseur scripté, le service,
- Le lecteur documentaire et son test sont identiques à `3f9ab72f`. L'échec `DENIED` au lieu de `AVAILABLE` est préexistant, hors lot. CA01 et CA02 LIVE ne sont pas prononcés. RECETTE reste `02924336`.
-
- **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; T1 AND T2 CORRECTED IN DEV ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-+
-+## 21. Checkpoint — conservation du contenu à la reprise — 11/12/2026
-+
-+La revue de `25bd4dbe` a montré qu'une reprise d'enregistrement remplaçait l'instruction, les critères et le résultat attendu par le texte de l'acte d'enregistrement.
-+
-+Une reprise simple conserve désormais la production déjà établie, dans son ensemble. L'instruction destinée à Cursor reste celle de la réalisation, pas celle de la demande d'enregistrement. `preparationContinuity=revise` applique la production complète du tour, sans figer l'ancien brouillon. `preparationContinuity=new` n'hérite rien. Un rattachement résolu différent de celui du brouillon empêche aussi le mélange, même si l'appel omet l'identifiant.
-+
-+La cohérence des productions antérieures couvre aussi `contractId` et `contractKey`, et refuse une intervention d'origine qui n'est plus ouverte. Le résolveur unique n'est pas dupliqué.
-+
-+La preuve de service vérifie l'instruction persistée, les critères, le résultat attendu, le mandat, l'empreinte du corps enregistré, une modification explicite, une autre préparation, et une clé qui pointe vers une autre intervention. CA01 et CA02 LIVE ne sont pas prononcés. La livraison RECETTE, si elle a lieu, est consignée dans le checkpoint suivant. S1 reste la reprise manuelle de Morris.
-+
-+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; CONTENT PRESERVED ON RESUME ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-+
-+## 22. Checkpoint — livraison RECETTE — 11/12/2026
-+
-+Le candidat `be787251a246a42300cf0feed7ebb2416587cba5` est servi. Arbre web `464f5aa87a51a8ad0472d898aeedbdcda175e7d2`. BUILD_ID `MH73y3XuW4Lvw2IApDm_B`. Worktree `/Users/morris/Projects/sfia-wt-next-recette-content-20261211`. Processus 23565. Port 3200. `/login` 200. `/api/portfolio` sans session 401. Lane RECETTE, GitHub réel, Cursor LIVE, test login désactivé. SDK `@cursor/sdk` 1.4.2. Aucune migration.
-+
-+Avant et après : 13 tentatives (2 annulées, 6 terminées, 5 préparées), 9 contrats, 2 interventions, 28 décisions, 2 handoffs. Contrat `tctr_1a22778c` version 3, empreinte `29ae888a8bc8`, brouillon. Tentative `efx_4b0c0345` terminée. Intervention `riv_f592bd8e` ouverte.
-+
-+Retour arrière : sauvegarde `~/.config/sfia-studio-next/sfia-recette-backups/content-20261211T181547Z`. Elle restaure `02924336` et le BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, worktree `sfia-wt-next-recette-continuity-20261211`. Non exécuté. DEV 3100, processus 64071, inchangé.
-+
-+CA01 et CA02 LIVE restent ouverts. S1 est la reprise manuelle de Morris dans la conversation Procura. S2 n'est pas autorisé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-+
-+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; RECETTE DELIVERED WITH RESERVES ; S1 REAL REPLAY PENDING ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 9de0801b..3d740bed 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,11 @@
-+## ÉTAT COURANT — 11/12/2026 — RECETTE sert la conservation du contenu contractuel
-+
-+Le runtime RECETTE sert `be787251a246a42300cf0feed7ebb2416587cba5`, arbre web `464f5aa87a51a8ad0472d898aeedbdcda175e7d2`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-content-20261211`, processus 23565. Version `0.0.0-dev`. Schéma inchangé. Comptes Procura inchangés. Smoke `/login` 200, `/api/portfolio` 401. Retour arrière non exécuté : `02924336`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-+
-+## ÉTAT COURANT — 11/12/2026 — conservation du contenu à la reprise d'enregistrement
-+
-+Le commit `fix(next): preserve contract content on preparation resume` conserve l'instruction, les critères et le résultat attendu lorsqu'on reprend l'enregistrement d'un brouillon. Une révision explicite remplace le contenu. Une autre préparation n'hérite rien. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE, au moment de ce commit, sert encore `02924336`. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-+
- ## ÉTAT COURANT — 11/12/2026 — finalisation T1 et T2 de la continuité contractuelle
-
- Le commit `fix(next): preserve coherent contract preparation continuity` corrige deux écarts du candidat `fb359d3d`. Une contradiction non résolue n'est plus réutilisée comme rattachement. Le contenu d'une préparation n'est repris que s'il s'agit de la même préparation. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE reste `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-diff --git a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-index 839e3864..4ec8a311 100644
---- a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-+++ b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-@@ -1,5 +1,13 @@
- # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
-
-+## Checkpoint — 11/12/2026 — RECETTE MH73y3XuW4Lvw2IApDm_B
-+
-+Le candidat `be787251`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`, est servi sur le port 3200. La reprise d'enregistrement conserve l'instruction. CA01 et CA02 LIVE restent à qualifier par Morris en S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.
-+
-+## Checkpoint — 11/12/2026 — conservation de l'instruction à la reprise
-+
-+La reprise d'enregistrement conserve l'instruction métier persistée, les critères et le résultat attendu. Une révision explicite et une nouvelle préparation restent distinctes. CA01 et CA02 LIVE ouverts. RECETTE non encore basculée par ce commit.
-+
- ## Checkpoint — 11/12/2026 — T1 et T2, continuité cohérente, DEV
-
- Une production contradictoire ne devient pas le contexte de reprise. Le contenu n'est repris que pour la même préparation. La preuve de service couvre le refus, la résolution ensuite, la reprise Procura et la séparation de deux préparations. CA01 et CA02 LIVE restent ouverts. L'échec documentaire `DENIED` est inchangé depuis `3f9ab72f`. RECETTE reste `02924336`.
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts
-index 1e88d172..e8736d7a 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cursor-contract-production-tool.ts
-@@ -64,11 +64,12 @@ export const CursorContractProductionArgsSchema = z.object({
-   baseSha: z.string().min(1).max(80).optional(),
-   realizationOperation: RealizationOperationSchema.optional(),
-   /**
--   * resume continues the unrecorded draft of this work.
-+   * resume records the open draft without replacing its content.
-+   * revise sends a complete replacement of that preparation.
-    * new starts another contract, even in the same intervention.
-    * Omitted stays compatible with historical productions.
-    */
--  preparationContinuity: z.enum(["resume", "new"]).optional(),
-+  preparationContinuity: z.enum(["resume", "revise", "new"]).optional(),
-   /** References Studio must verify. They are not creation authority. */
-   contractKey: z.string().min(3).max(120).optional(),
-   contractId: z.string().min(3).max(120).optional(),
-@@ -117,7 +118,7 @@ export function buildCursorContractProductionTool(journal: CursorContractProduct
-   return tool({
-     name: "submit_cursor_contract_production",
-     description:
--      "Record the technical mission for Cursor. This call is the only preparation. Do not also emit intent d7.prepare_cursor_contract. The intervention title names the subject. The contract title names the realization. Keep both titles when the same work is only enriched. productionInstruction states what Cursor must do, with the chapters you choose. On a punctual revision, keep the applicable requirements, limits, tests and sources, and add the new demand. It is not a summary of preparing this contract. realizationSources lists references Cursor must consult; documents you only read do not belong there. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Restate the whole applicable mission, including on an enrichment, not only the delta and not the act of editing this contract. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. publicationOps lists planned Git operations and must be omitted when they are not established; an empty list means none are planned and is not inferred from prose. excludedPublicationOps lists operations explicitly excluded. branchChoice=delegated lets the executor name the branch; branchChoice=imposed requires workBranch. baseSha is a known 40-hex commit, otherwise omit it. A named branch is not the branch later observed. A needed permission is not a granted permission. gitNeed says whether the mission needs Git. gitEffect=read consults or works from the repository. gitEffect=mutate changes the business repository. gitNeed=not_required means Git is not needed. Excluding a remote publication does not set gitNeed=not_required: state that exclusion in exclusions or willNotDo. An authorizable operation is not an effective authorization. When more than one contract exists, pass contractId or contractKey of the one to revise. Without that reference Studio does not choose a contract. Set realizationOperation to revise when the mission should be recorded or updated. If no contract exists yet, do not invent an identifier: Studio records version 1. An explicit key that does not exist is not turned into a new mission. Use new_mission for an independent mission and same_intervention for a distinct contract in the current intervention. preparationContinuity=new starts another contract even in the same intervention. preparationContinuity=resume continues the unrecorded draft. Omit it when you are not making that distinction. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. This call captures arguments only and does not write the version. Do not tell the pilot that a version was recorded. Studio records a DRAFT after it still owns the turn. This call does not authorize or dispatch.",
-+      "Record the technical mission for Cursor. This call is the only preparation. Do not also emit intent d7.prepare_cursor_contract. The intervention title names the subject. The contract title names the realization. Keep both titles when the same work is only enriched. productionInstruction states what Cursor must do, with the chapters you choose. On a punctual revision, keep the applicable requirements, limits, tests and sources, and add the new demand. It is not a summary of preparing this contract. realizationSources lists references Cursor must consult; documents you only read do not belong there. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Restate the whole applicable mission, including on an enrichment, not only the delta and not the act of editing this contract. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. publicationOps lists planned Git operations and must be omitted when they are not established; an empty list means none are planned and is not inferred from prose. excludedPublicationOps lists operations explicitly excluded. branchChoice=delegated lets the executor name the branch; branchChoice=imposed requires workBranch. baseSha is a known 40-hex commit, otherwise omit it. A named branch is not the branch later observed. A needed permission is not a granted permission. gitNeed says whether the mission needs Git. gitEffect=read consults or works from the repository. gitEffect=mutate changes the business repository. gitNeed=not_required means Git is not needed. Excluding a remote publication does not set gitNeed=not_required: state that exclusion in exclusions or willNotDo. An authorizable operation is not an effective authorization. When more than one contract exists, pass contractId or contractKey of the one to revise. Without that reference Studio does not choose a contract. Set realizationOperation to revise when the mission should be recorded or updated. If no contract exists yet, do not invent an identifier: Studio records version 1. An explicit key that does not exist is not turned into a new mission. Use new_mission for an independent mission and same_intervention for a distinct contract in the current intervention. preparationContinuity=resume records the open draft and does not replace its mission. preparationContinuity=revise replaces that preparation with the complete content of this call. preparationContinuity=new starts another contract even in the same intervention. Omit it only when you are not making that distinction. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. This call captures arguments only and does not write the version. Do not tell the pilot that a version was recorded. Studio records a DRAFT after it still owns the turn. This call does not authorize or dispatch.",
-     parameters: CursorContractProductionArgsSchema,
-     execute: async (args: CursorContractProductionArgs) => {
-       journal.submissions.push({
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-index ba5efc73..e83cf864 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-@@ -736,6 +736,8 @@ export async function bridgeNoraTurnToContractPreparation(
-     const consolidated = consolidateResumedPreparation({
-       current: canonical,
-       prior: prior.production,
-+      currentInterventionId: attachment.interventionId,
-+      priorInterventionId: prior.interventionId,
-     });
-     mandateNote = consolidated.mandateNote;
-     if (consolidated.resumed) {
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/contract-preparation-decision.ts b/projects/sfia-studio-next/web/src/domains/execution/contract-preparation-decision.ts
-index 7c7f5604..844d633d 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/contract-preparation-decision.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/contract-preparation-decision.ts
-@@ -93,6 +93,28 @@ async function contractIntervention(
-   return row.interventionId;
- }
-
-+async function contractKeyIntervention(
-+  pilotId: string,
-+  projectId: string,
-+  contractKey: string,
-+): Promise<string | "missing"> {
-+  const rows = await db
-+    .select({ interventionId: technicalContracts.interventionId })
-+    .from(technicalContracts)
-+    .where(
-+      and(
-+        eq(technicalContracts.projectId, projectId),
-+        eq(technicalContracts.pilotId, pilotId),
-+        eq(technicalContracts.contractKey, contractKey),
-+      ),
-+    );
-+  const ids = [
-+    ...new Set(rows.map((row) => row.interventionId).filter((id): id is string => Boolean(id))),
-+  ];
-+  if (ids.length !== 1) return "missing";
-+  return ids[0]!;
-+}
-+
- async function attemptIntervention(
-   pilotId: string,
-   projectId: string,
-@@ -191,6 +213,30 @@ async function assessSameInterventionProduction(input: {
-       input.production.originContractId,
-     );
-     if (found === "missing") return { kind: "contradictory" };
-+    const state = await interventionState(input.pilotId, input.projectId, found);
-+    if (state !== "open") return { kind: "contradictory" };
-+    sources.add(found);
-+  }
-+  if (input.production.contractId) {
-+    const found = await contractIntervention(
-+      input.pilotId,
-+      input.projectId,
-+      input.production.contractId,
-+    );
-+    if (found === "missing") return { kind: "contradictory" };
-+    const state = await interventionState(input.pilotId, input.projectId, found);
-+    if (state !== "open") return { kind: "contradictory" };
-+    sources.add(found);
-+  }
-+  if (input.production.contractKey) {
-+    const found = await contractKeyIntervention(
-+      input.pilotId,
-+      input.projectId,
-+      input.production.contractKey,
-+    );
-+    if (found === "missing") return { kind: "contradictory" };
-+    const state = await interventionState(input.pilotId, input.projectId, found);
-+    if (state !== "open") return { kind: "contradictory" };
-     sources.add(found);
-   }
-   if (input.production.originAttemptId) {
-@@ -447,78 +493,49 @@ function differs(left: string | null | undefined, right: string | null | undefin
- export function isSameOpenPreparation(
-   current: CursorContractProductionArgs,
-   prior: CursorContractProductionArgs | null,
-+  resolved?: { currentInterventionId?: string | null; priorInterventionId?: string | null },
- ): prior is CursorContractProductionArgs {
-   if (!prior) return false;
--  if (current.preparationContinuity === "new") return false;
-+  if (current.preparationContinuity === "new" || current.preparationContinuity === "revise") {
-+    return false;
-+  }
-   if (current.realizationOperation && current.realizationOperation !== "same_intervention") return false;
-   if (prior.realizationOperation && prior.realizationOperation !== "same_intervention") return false;
-   if (differs(current.interventionId, prior.interventionId)) return false;
-   if (differs(current.repositoryFullName, prior.repositoryFullName)) return false;
-   if (differs(current.contractKey, prior.contractKey)) return false;
-+  if (differs(current.contractId, prior.contractId)) return false;
-+  if (differs(resolved?.currentInterventionId, resolved?.priorInterventionId)) return false;
-   return true;
- }
-
- /**
-- * Resumes one coherent preparation as a whole, then applies the fields this call actually sent.
-- * A repository change is a different preparation and is not merged.
-- * A new base reference does not keep the previous commit SHA.
-+ * A simple resume keeps the open draft as a whole.
-+ * The recording call does not replace the mission, the criteria or the Git mandate.
-+ * revise uses the current call as the complete new content.
-+ * new, or a different resolved attachment, does not inherit.
-  */
- export function consolidateResumedPreparation(input: {
-   current: CursorContractProductionArgs;
-   prior: CursorContractProductionArgs | null;
-+  currentInterventionId?: string | null;
-+  priorInterventionId?: string | null;
- }): { production: CursorContractProductionArgs; mandateNote: string | null; resumed: boolean } {
--  if (!isSameOpenPreparation(input.current, input.prior)) {
-+  if (input.current.preparationContinuity === "revise") {
-     return { production: input.current, mandateNote: null, resumed: false };
-   }
--  const prior = input.prior;
--  const current = input.current;
--  const resumed = resumeGitMandate({ current, prior });
--  const production: CursorContractProductionArgs = {
--    ...prior,
--    productionInstruction: current.productionInstruction,
--    acceptanceCriteria: current.acceptanceCriteria,
--    desiredOutcome: current.desiredOutcome,
--    realizationOperation: current.realizationOperation ?? prior.realizationOperation,
--  };
--  const optionalKeys = [
--    "title",
--    "realizationSources",
--    "willDo",
--    "willNotDo",
--    "expectedResult",
--    "pilotControl",
--    "mission",
--    "perimeter",
--    "exclusions",
--    "risks",
--    "expectedProofs",
--    "capabilitiesNeeded",
--    "permissionsNeeded",
--    "stopConditions",
--    "reversibilityLimits",
--    "gitNeed",
--    "gitEffect",
--    "repositoryFullName",
--    "baseRef",
--    "workBranch",
--    "branchChoice",
--    "baseSha",
--    "excludedPublicationOps",
--    "preparationContinuity",
--  ] as const;
--  for (const key of optionalKeys) {
--    if (current[key] !== undefined) {
--      production[key] = current[key] as never;
--    }
--  }
--  if (resumed.publicationOps !== undefined) production.publicationOps = resumed.publicationOps;
--  else delete production.publicationOps;
--  if (differs(current.baseRef, prior.baseRef) && current.baseSha === undefined) {
--    delete production.baseSha;
--  }
--  const excluded = new Set(production.excludedPublicationOps ?? []);
--  if (production.publicationOps && excluded.size > 0) {
--    production.publicationOps = production.publicationOps.filter((op) => !excluded.has(op));
-+  if (
-+    !isSameOpenPreparation(input.current, input.prior, {
-+      currentInterventionId: input.currentInterventionId,
-+      priorInterventionId: input.priorInterventionId,
-+    })
-+  ) {
-+    return { production: input.current, mandateNote: null, resumed: false };
-   }
--  return { production, mandateNote: resumed.mandateNote, resumed: true };
-+  return {
-+    production: input.prior,
-+    mandateNote:
-+      "Reprise d'enregistrement. Le contenu de la préparation déjà établie est conservé, y compris son instruction et son mandat.",
-+    resumed: true,
-+  };
- }
-diff --git a/projects/sfia-studio-next/web/tests/integration/contract-continuity-simplification.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/contract-continuity-simplification.pg.test.ts
-index 73f48f3e..df7642ed 100644
---- a/projects/sfia-studio-next/web/tests/integration/contract-continuity-simplification.pg.test.ts
-+++ b/projects/sfia-studio-next/web/tests/integration/contract-continuity-simplification.pg.test.ts
-@@ -41,6 +41,7 @@ import {
-   getTechnicalContract,
-   listTechnicalContracts,
- } from "@/domains/execution/technical-contract";
-+import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
- import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
- import type { TechnicalContractBody } from "@/domains/execution/types";
- import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
-@@ -231,14 +232,45 @@ describe("contract continuity simplification", () => {
-       prior,
-     });
-     expect(changed.publicationOps).toEqual(["create_branch", "commit", "push"]);
--    const priorSha = production({ baseSha: "a".repeat(40) });
--    const movedBase = consolidateResumedPreparation({
--      current: production({ baseRef: "procura/other-base", omitPublicationOps: true }),
-+    const priorSha = production({
-+      baseSha: "a".repeat(40),
-+      productionInstruction:
-+        "Évaluer plusieurs approbateurs potentiels pour une même étape de validation, sans lancer la réalisation.",
-+    });
-+    const kept = consolidateResumedPreparation({
-+      current: production({
-+        productionInstruction:
-+          "Reprendre l'enregistrement de la préparation déjà établie, sans lancer la réalisation.",
-+        publicationOps: [],
-+      }),
-+      prior: priorSha,
-+      currentInterventionId: "riv_same",
-+      priorInterventionId: "riv_same",
-+    });
-+    expect(kept.resumed).toBe(true);
-+    expect(kept.production.productionInstruction).toMatch(/Évaluer plusieurs approbateurs/);
-+    expect(kept.production.baseSha).toBe("a".repeat(40));
-+    const revised = consolidateResumedPreparation({
-+      current: production({
-+        preparationContinuity: "revise",
-+        baseRef: "procura/other-base",
-+        omitPublicationOps: true,
-+        productionInstruction: "Comparer les approbateurs sur la nouvelle base demandée.",
-+      }),
-       prior: priorSha,
-     });
--    expect(movedBase.resumed).toBe(true);
--    expect(movedBase.production.baseRef).toBe("procura/other-base");
--    expect(movedBase.production.baseSha).toBeUndefined();
-+    expect(revised.resumed).toBe(false);
-+    expect(revised.production.baseRef).toBe("procura/other-base");
-+    expect(revised.production.baseSha).toBeUndefined();
-+    expect(revised.production.productionInstruction).toMatch(/nouvelle base/);
-+    expect(
-+      consolidateResumedPreparation({
-+        current: production({ omitPublicationOps: true }),
-+        prior: priorSha,
-+        currentInterventionId: "riv_other",
-+        priorInterventionId: "riv_same",
-+      }).resumed,
-+    ).toBe(false);
-     expect(
-       isSameOpenPreparation(
-         production({
-@@ -618,7 +650,7 @@ describe("contract continuity simplification", () => {
-     );
-     expect(resumed.status, JSON.stringify(resumed.json)).toBe(200);
-     expect(resumed.json.contractPreparation?.recorded).toBe(true);
--    expect(resumed.json.contractPreparation?.mandateNote).toMatch(/conservées/);
-+    expect(resumed.json.contractPreparation?.mandateNote).toMatch(/conservé/);
-     const created = await getTechnicalContract({
-       pilotId: seeded.pilotId,
-       projectId: seeded.projectId,
-@@ -633,7 +665,12 @@ describe("contract continuity simplification", () => {
-     expect(created.body.gitScope?.repositoryFullName).toBe("mcleland147/chantiers360");
-     expect(created.body.gitScope?.baseRef).toBe("procura/approval-eligibility-v1");
-     expect(created.body.gitScope?.baseSha).toBe("ab".repeat(20));
-+    expect(created.body.instructionText).toMatch(/Évaluer plusieurs approbateurs potentiels/);
-+    expect(created.body.instructionText).not.toMatch(/Reprendre l'enregistrement de la préparation/);
-+    expect(created.body.acceptance.criteria.join(" ")).toMatch(/plusieurs approbateurs sont comparés/);
-+    expect(created.body.engagements.expectedResult).toMatch(/Une comparaison locale/);
-     expect(created.body.volets.perimeter).toMatch(/comparer plusieurs approbateurs/);
-+    expect(technicalContractFingerprint(created.body)).toBe(created.fingerprint);
-     expect(created.body.stopConditions.join(" ")).toMatch(/composant historique/);
-     expect(created.body.exclusions.join(" ")).toMatch(/contrat historique/);
-     const historical = await getTechnicalContract({
-@@ -670,6 +707,159 @@ describe("contract continuity simplification", () => {
-     expect(interventions).toHaveLength(2);
-   });
-
-+  it("applies an explicit revision without freezing the previous draft", async () => {
-+    const seeded = await seedPilotProjectWithCognitiveFiliation("revise-draft");
-+    const eligibility = await createTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      contractKey: newId("rctr"),
-+      body: contractBody("Éligibilité des approbateurs"),
-+      cognitiveWorkId: seeded.cognitiveWorkId,
-+      cognitiveRevision: seeded.cognitiveRevision,
-+    });
-+    const setupText = "Contexte avant une modification explicite du brouillon.";
-+    registerScriptedContractTurn(setupText, {
-+      production: production({ realizationOperation: "discuss", omitPublicationOps: true }),
-+    });
-+    const setup = await send(seeded.pilotId, seeded.preparationId, setupText, "turn-revise-setup");
-+    const workId = setup.json.cognitiveWork?.workId;
-+    expect(workId).toBeTruthy();
-+    const conversation = (
-+      await db.select().from(conversations).where(eq(conversations.preparationId, seeded.preparationId))
-+    )[0];
-+    await db.insert(conversationTurnCommands).values({
-+      id: newId("tcmd"),
-+      conversationId: conversation!.id,
-+      ownerPilotId: seeded.pilotId,
-+      clientTurnKey: "draft-before-revise",
-+      requestFingerprint: "draft-before-revise",
-+      operationId: newId("op"),
-+      status: "COMPLETE",
-+      resultJson: JSON.stringify({
-+        canonicalContractOperation: {
-+          commandId: "draft-before-revise",
-+          fingerprint: "draft-before-revise",
-+          production: production({
-+            interventionId: eligibility.interventionId ?? undefined,
-+            productionInstruction:
-+              "Évaluer plusieurs approbateurs potentiels pour une même étape de validation, sans lancer la réalisation.",
-+            baseSha: "ef".repeat(20),
-+          }),
-+        },
-+        contractPreparation: { recorded: false, reason: "écriture non aboutie" },
-+        cognitiveWork: { workId },
-+      }),
-+    });
-+    const reviseText = "Modifier la préparation : nouvelle base, sans publication distante.";
-+    registerScriptedContractTurn(reviseText, {
-+      production: production({
-+        preparationContinuity: "revise",
-+        interventionId: eligibility.interventionId ?? undefined,
-+        productionInstruction:
-+          "Comparer les approbateurs sur la base procura/approval-eligibility-v2, sans publication distante.",
-+        acceptanceCriteria: ["la comparaison utilise la nouvelle base"],
-+        desiredOutcome: "Une comparaison sur la nouvelle base",
-+        baseRef: "procura/approval-eligibility-v2",
-+        publicationOps: [],
-+        excludedPublicationOps: ["create_branch", "commit", "push"],
-+      }),
-+      cognitiveWorkRelation: "CONTINUE",
-+      proposedCognitiveWorkId: workId,
-+    });
-+    const revised = await send(seeded.pilotId, seeded.preparationId, reviseText, "turn-revise", workId);
-+    expect(revised.status, JSON.stringify(revised.json)).toBe(200);
-+    expect(revised.json.contractPreparation?.recorded).toBe(true);
-+    const created = await getTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: revised.json.contractPreparation!.contractId!,
-+    });
-+    expect(created.interventionId).toBe(eligibility.interventionId);
-+    expect(created.body.instructionText).toMatch(/approval-eligibility-v2/);
-+    expect(created.body.instructionText).not.toMatch(/Évaluer plusieurs approbateurs potentiels pour une même étape/);
-+    expect(created.body.gitScope?.baseRef).toBe("procura/approval-eligibility-v2");
-+    expect(created.body.gitScope?.baseSha).toBeUndefined();
-+    expect(created.body.gitScope?.publicationOps).toEqual([]);
-+    expect(technicalContractFingerprint(created.body)).toBe(created.fingerprint);
-+  });
-+
-+  it("does not resume a draft whose contract key points at another intervention", async () => {
-+    const seeded = await seedPilotProjectWithCognitiveFiliation("key-conflict");
-+    const eligibility = await createTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      contractKey: newId("rctr"),
-+      body: contractBody("Éligibilité des approbateurs"),
-+      cognitiveWorkId: seeded.cognitiveWorkId,
-+      cognitiveRevision: seeded.cognitiveRevision,
-+    });
-+    const cadrage = await createTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      contractKey: newId("rctr"),
-+      body: contractBody("Cadrage fonctionnel"),
-+      cognitiveWorkId: seeded.cognitiveWorkId,
-+      cognitiveRevision: seeded.cognitiveRevision,
-+    });
-+    const setupText = "Contexte avant une référence de clé contradictoire.";
-+    registerScriptedContractTurn(setupText, {
-+      production: production({ realizationOperation: "discuss", omitPublicationOps: true }),
-+    });
-+    const setup = await send(seeded.pilotId, seeded.preparationId, setupText, "turn-key-setup");
-+    const workId = setup.json.cognitiveWork?.workId;
-+    const conversation = (
-+      await db.select().from(conversations).where(eq(conversations.preparationId, seeded.preparationId))
-+    )[0];
-+    await db.insert(conversationTurnCommands).values({
-+      id: newId("tcmd"),
-+      conversationId: conversation!.id,
-+      ownerPilotId: seeded.pilotId,
-+      clientTurnKey: "draft-key-conflict",
-+      requestFingerprint: "draft-key-conflict",
-+      operationId: newId("op"),
-+      status: "COMPLETE",
-+      resultJson: JSON.stringify({
-+        canonicalContractOperation: {
-+          commandId: "draft-key-conflict",
-+          fingerprint: "draft-key-conflict",
-+          production: production({
-+            interventionId: eligibility.interventionId ?? undefined,
-+            contractKey: cadrage.contractKey,
-+          }),
-+        },
-+        contractPreparation: { recorded: false, reason: "écriture non aboutie" },
-+        cognitiveWork: { workId },
-+      }),
-+    });
-+    const before = await listTechnicalContracts({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+    });
-+    const resumeText = "Reprendre l'enregistrement sans répéter les références.";
-+    registerScriptedContractTurn(resumeText, {
-+      production: {
-+        productionInstruction:
-+          "Reprendre l'enregistrement de la préparation déjà établie, sans lancer la réalisation.",
-+        acceptanceCriteria: ["le brouillon reste inspectable"],
-+        desiredOutcome: "Le brouillon déjà préparé",
-+        realizationOperation: "same_intervention",
-+        publicationOps: [],
-+      },
-+      cognitiveWorkRelation: "CONTINUE",
-+      proposedCognitiveWorkId: workId,
-+    });
-+    const resumed = await send(seeded.pilotId, seeded.preparationId, resumeText, "turn-key-resume", workId);
-+    expect(resumed.json.contractPreparation?.recorded).toBe(false);
-+    const after = await listTechnicalContracts({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+    });
-+    expect(after).toHaveLength(before.length);
-+  });
-+
-   it("does not copy one preparation into another contract of the same work", async () => {
-     const seeded = await seedPilotProjectWithCognitiveFiliation("two-drafts");
-     const eligibility = await createTechnicalContract({
+```78:93:projects/sfia-studio-next/web/src/domains/execution/cursor-live-supervisor.ts
+async function tickOnce(entry: SupervisorEntry): Promise<void> {
+  if (entry.stopped || entry.runningTick) return;
+  if (nowMs() < entry.resumeAtMs) return;
+  entry.runningTick = true;
+  entry.ticks += 1;
+  try {
+    const { reconcileCursorExecution } = await import("./cursor-attempt-service");
+    const result = await reconcileCursorExecution({
+      pilotId: entry.pilotId,
+      projectId: entry.projectId,
+      attemptId: entry.attemptId,
+    });
 ```
+
+Le cockpit, lui, consulte déjà sans fournisseur. reload() fait trois GET. L'intervalle de trois secondes ne s'arme que pour une tentative DISPATCHED, AUTHORIZED ou AMBIGUOUS. Actualiser appelle POST .../reconcile et pose busy, ce qui grise le bouton pendant toute la réponse.
+
+mapInteractionUpdate ne conserve que tool-call-started et tool-call-completed. Les deltas de texte et de réflexion sont écartés. mapConversationTurns ne reconstruit que des toolCall en phase completed, sans heure native. La simultanéité affichée est donc l'heure d'observation Studio, pas une heure fournisseur.
+
+Le type SDK 1.4.2 expose stream() comme générateur et conversation() comme promesse d'un instantané. Le chemin d'observation n'utilise pas stream(). Aucun appel SDK n'a été fait pour mesurer la durée réelle de conversation() sur ce run.
+
+## 9. Hypothèses
+
+| Id | Statut | Fait |
+|---|---|---|
+| H1 livraison tardive SDK | NON OBSERVÉE | aucun timestamp onDelta n'est persisté. Le gel peut venir du SDK, du blocage Studio, ou des deux |
+| H2 observation bloquante | CONFIRMÉE comme code, suffisante pour le gel persisté | le tampon est rendu seulement après conversation(). Les 37 activités n'existent en base qu'à 18:52:47.553Z |
+| H3 superviseur bloqué | CONFIRMÉE comme conséquence | runningTick supprime les ticks pendant l'attente. La durée exacte du tick n'est pas journalisée |
+| H4 perte de tampon | NON CONFIRMÉE | 37 activités et la fin sont présentes. Rien ne prouve une perte. Le plafond de 80 n'est pas atteint |
+| H5 Actualiser attend le fournisseur | CONFIRMÉE comme code | le POST reconcile est le même chemin, et busy grise le bouton jusqu'à la réponse. Le récit Morris du bouton grisé puis du lot groupé correspond à cette attente. La durée du POST n'est pas dans les journaux |
+| H6 projection navigateur en retard sur la base | RÉFUTÉE comme cause principale | la base n'avait pas les activités avant 18:52:47.553Z. Le GET de trois secondes ne pouvait rien afficher de plus. Une course de réponses anciennes n'est pas exclue, et elle n'explique pas le trou en base |
+| H7 horodatage groupé | CONFIRMÉE | une seule observedAt est posée sur tout le lot. L'heure n'est pas une heure d'événement SDK |
+
+## 10. Cause et niveau de preuve
+
+Cause établie du symptôme visible : Studio ne publie pas les activités outil au fur et à mesure. Il les écrit en un lot, avec une heure unique, quand observeLiveCursorRun revient. Ce retour attend run.conversation(). Le cockpit automatique n'affiche que des lignes déjà écrites. Actualiser attend cette même lecture.
+
+Réserve : on ne sait pas si le tampon mémoire contenait déjà ces événements pendant les 51 secondes, ou si le SDK ne les a délivrés qu'à la fin. Les deux restent compatibles avec la base. La durée de conversation() sur ce run n'est pas journalisée.
+
+Ce n'est pas un défaut de polling à trois secondes. Raccourcir l'intervalle n'aurait rien affiché avant l'écriture.
+
+## 11. Fonctionnement actuel
+
+1. send enregistre onDelta dans un tampon mémoire, seulement pour les outils.
+2. Le retour de send draine ce tampon dans le résultat de dispatch. Il ne reste alors que les faits de transmission et de prise en charge.
+3. Le superviseur, toutes les trois secondes s'il n'est pas déjà occupé, appelle reconcile.
+4. reconcile appelle getRun puis conversation() avant de persister.
+5. Le GET du cockpit relit la base.
+6. Actualiser relance reconcile et bloque le bouton.
+
+Dépendance problématique : la fraîcheur affichée dépend d'un instantané SDK qui peut être long, alors que le tampon et le GET existent déjà.
+
+## 12. Cible recommandée
+
+Une seule correction, locale.
+
+A. Publier d'abord le tampon déjà reçu. activitiesFromHandle rend les activités drainées sans attendre conversation(). Leur persistance et le rafraîchissement de l'état d'observation se font dans ce retour court.
+
+B. Lire le statut du run sans attendre l'instantané. Un run encore running ne déclenche pas conversation().
+
+C. Réserver conversation() à la reprise des événements manquants et à l'état terminal : run finished, error ou cancelled, ou tampon vide alors que le statut est déjà terminal. Le résultat est fusionné et dédupliqué par la clé existante. Cette lecture ne tient pas runningTick au-delà d'une limite courte. Si elle dépasse la limite, le tick publie quand même ce qui est déjà drainé et note l'indisponibilité de l'instantané, sans inventer d'activité.
+
+D. Actualiser appelle reload(), le GET déjà utilisé par le polling. Il ne pose pas busy sur tout le cockpit. Un rattrapage fournisseur reste disponible, séparé, et n'est pas le geste de suivi ordinaire.
+
+E. Conserver l'intervalle de trois secondes. Il suffit dès que les faits sont en base.
+
+Aucun SSE, aucun WebSocket, aucun second superviseur, aucun bus, aucune table, aucun appel Nora par tick. stream() n'est pas ajouté dans cette correction. Il ne devient utile que si une preuve LIVE ultérieure montre que les onDelta d'outils n'arrivent qu'à la fin alors que le tampon est publié sans attente. Cette décision resterait un GO séparé.
+
+Les heures affichées restent des heures d'observation Studio. On ne fabrique pas d'heure fournisseur. Un lot reconstruit par conversation() reste identifiable par sa clé existante et n'est pas redaté s'il est déjà persisté.
+
+## 13. Options
+
+| Option | Décision |
+|---|---|
+| Correction minimale : ne plus attendre conversation() pour publier le tampon, et sortir Actualiser du POST lent | retenue |
+| Ajouter stream() maintenant | écartée tant que H1 n'est pas mesurée |
+| Second canal, bus, table ou superviseur | écartée. Les mécanismes existent |
+| Baisser le polling sous trois secondes | écartée. Le trou est en amont de l'affichage |
+
+La rationalisation est locale : elle retire une attente du chemin chaud. Elle n'ajoute pas de pipeline.
+
+## 14. Fichiers concernés par la proposition
+
+Aucun fichier n'est modifié dans ce cycle.
+
+Proposition ultérieure, sous GO distinct :
+
+- cursor-sdk-adapter.ts — retour du tampon avant l'instantané, instantané borné au terminal et aux manques
+- cursor-attempt-service.ts — persister le lot court, ne pas redater une clé déjà écrite
+- cursor-live-supervisor.ts — le tick reste unique, il ne reste plus bloqué par l'instantané
+- CursorRealizationSurface.tsx — Actualiser devient le GET existant
+
+Hors périmètre : design du cockpit, continuité contractuelle, N07, chantier transverse observabilité.
+
+Blast radius : le chemin d'observation LIVE et le bouton Actualiser. Le dispatch, l'autorité D6, l'unicité de tentative, l'arrêt demandé puis confirmé, l'absence de redispatch, la déduplication, la reprise au démarrage, l'état terminal et la collecte des restitutions restent ceux déjà en place. La collecte terminale continue d'être déclenchée par le statut terminal, après l'observation, et non par chaque tick.
+
+Réversibilité : le changement est local aux quatre fichiers. Revenir à l'attente de conversation() restaure le comportement actuel.
+
+Risque principal : si le SDK ne remplit le tampon qu'à la fin, la correction débloque le bouton et la fraîcheur d'état, mais les activités outil resteront groupées. C'est exactement ce que la preuve LIVE ultérieure doit distinguer. Second risque : un conversation() tardif qui réécrit des clés déjà vues. La déduplication actuelle par clé doit rester, et une clé déjà persistée ne change pas d'heure.
+
+## 15. Challenge
+
+| Cas | Attendu de la correction |
+|---|---|
+| Deltas présents dans le tampon pendant que conversation() est lent | ils sont en base avant le retour de l'instantané |
+| conversation() lent ou en erreur | le tick publie le tampon et note l'indisponibilité de l'instantané |
+| Deltas reçus pendant un tick | le tick suivant, trois secondes plus tard au plus, les draine |
+| Aucun delta pendant un intervalle | le GET n'ajoute rien, et l'état reste « aucune nouvelle activité observée », distinct d'une observation indisponible |
+| Reconnexion du navigateur | le GET relit la base. Le superviseur serveur continue |
+| Actualiser pendant le run | le GET répond sans attendre le fournisseur |
+| Fin pendant une observation | le statut terminal et le tampon sont écrits. L'instantané complète les manques une fois, puis la collecte existante part |
+| Reconstruction historique | les clés déjà présentes ne sont pas dupliquées ni redatées |
+| Collecte après la fin | inchangée, après le terminal, sans recollecte déclenchée par le tick |
+| STOP pendant le suivi | l'arrêt demandé puis confirmé reste le chemin actuel. L'observation ne relance pas |
+| Reprise au démarrage | resumeDispatchedLiveSupervisors reste une observation, sans second dispatch |
+
+Limite assumée : le test déterministe prouve le chemin Studio. Il ne prouve pas la cadence réelle des onDelta LIVE.
+
+## 16. Matrice CA proposée
+
+À inscrire plus tard dans le suivi. Non écrite dans les documents projet.
+
+| Critère | Proposition |
+|---|---|
+| CA01 | preuves d'identité, d'attache, d'empreinte et de conservation du motif métier consolidées. Le corps intégral n'est pas recopié |
+| CA02 | mandat et effets distants cohérents. Base inchangée |
+| CA03 | chaîne décision → contrat → tentative → texte local → accusé agent/run consolidée. Réception intégrale du texte par le fournisseur non attestée au-delà de l'accusé |
+| CA04 | run LIVE terminé et effets Git dans le périmètre lu. R35 maintenue |
+| CA05 | NON SATISFAIT en LIVE. Le gel est persisté |
+| CA06 | PARTIEL. Début, fin, durée fournisseur et modèle sont attestés. L'ordre interne du lot n'a pas d'heures distinctes |
+| CA07 | non repris dans ce cycle |
+| CA11 | restitutions présentes et corrélées, sans recollecte |
+| CA12 | cockpit apprécié par Morris. Accompagnement Nora pendant le run non éprouvé |
+| S1 | accepté avec réserves par Morris |
+| S2 | exécution réelle nominale observée. CA05 non satisfait |
+
+R07, R10 et R35 restent selon leurs arbitrages. Dette TypeScript et écart C4 inchangés. N07 et N08 différés. La densité des sources dans l'instruction technique reste une réserve UX non bloquante, hors implémentation. Le chantier transverse observabilité / FinOps n'est pas ouvert par ce diagnostic.
+
+## 17. Contrat de qualification proposé
+
+Cycle ultérieur, après arbitrage Morris. Aucun test n'est ajouté maintenant.
+
+Harness existants à étendre, sans nouveau runtime : tests/unit/ml5-c13-live-supervisor.test.ts et les tests unitaires de realization-activity. Le test nouveau doit émettre des activités outil avant la fin, retarder conversation(), et montrer qu'elles sont persistées et lisibles par le GET avant le terminal. Un test qui ne les voit que dans l'état terminal ne qualifie pas CA05.
+
+Scénarios A à K de la section 15. Le scénario navigateur vérifie que le polling de trois secondes affiche un événement nouveau sans clic sur Actualiser, et qu'Actualiser ne reste pas grisé le temps d'une lecture fournisseur.
+
+Délai attendu côté Studio : au plus un intervalle de superviseur plus un intervalle de GET après qu'un onDelta d'outil est dans le tampon, soit de l'ordre de six secondes une fois l'événement reçu. Ce délai n'est pas une garantie du fournisseur. Si le SDK ne délivre rien avant la fin, le critère LIVE de progressivité échoue encore, et le rapport doit le dire ainsi.
+
+Trajectoire :
+
+1. ce diagnostic
+2. revue contradictoire ChatGPT
+3. arbitrage Morris sur la correction minimale
+4. correction et qualification déterministe
+5. livraison RECETTE sous mandat distinct
+6. une réalisation LIVE bornée qui couvre CA05 et CA06, et peut couvrir CA07 et CA12 si Morris l'autorise dans ce même run
+7. S3 seulement après une observation nominale déjà obtenue. Ne pas interrompre le run qui doit prouver CA05
+8. S6 ensuite
+9. consolidation S4 / S5
+10. réception N05–N06 seulement après ces preuves
+
+S3 n'est pas autorisé par ce cycle.
+
+## 18. Checkpoint documentaire proposé
+
+À recopier plus tard dans le suivi, pas dans ce cycle.
+
+S1 accepté avec réserves par Morris. S2 observé sur efx_9ef1f9c5, run-588dd3a7, contrat tctr_d95b5dd0 V1. CA05 LIVE non satisfait : 37 activités outil et la fin partagent l'heure Studio 2026-12-11T18:52:47.553Z. CA06 partiel. CA01, CA02, CA03, CA04 et CA11 consolidés dans le handoff de diagnostic, avec les limites de transmission et de confinement. Cockpit apprécié. Réserve UX sur la densité des sources, hors implémentation. R07, R10, R35, dette TypeScript et C4 maintenus. N07 et N08 différés. Correction de supervision proposée, non appliquée : publier le tampon sans attendre conversation(), réserver l'instantané au rattrapage terminal, et faire d'Actualiser un GET.
+
+## 19. Décisions Morris demandées
+
+1. Autoriser, dans un cycle ultérieur, la correction minimale décrite en section 12.
+2. Autoriser le contrat de qualification de la section 17, y compris une preuve LIVE bornée après la correction.
+3. Confirmer que stream(), un second canal et le chantier transverse restent hors de cette correction.
+4. Choisir si la preuve LIVE ultérieure groupe CA05, CA06, CA07 et CA12, ou seulement CA05 et CA06.
+5. Laisser S3 non autorisé jusqu'après la preuve nominale.
+
+## 20. Fake / Real
+
+Applicable. Frontières : SDK, superviseur, PostgreSQL, API, navigateur, restitutions, GitHub. Entrée REAL : la tentative terminée, lue sans nouvel appel. Harness : les tests existants ont été identifiés, aucun n'a été exécuté ni ajouté. Realism gap : un test scripté ne mesure pas la cadence onDelta du SDK LIVE. Preuve REAL bornée : cycle suivant, après correction et GO. DETERMINISTIC PROVEN n'est pas READY FOR REAL. Hors scope : correction, CA05 LIVE PASS, S3, réception N06.
+
+## 21. Garde-fous
+
+Aucune implémentation. Aucun fichier projet modifié. Aucune mutation RECETTE. Aucun dispatch. Aucun appel fournisseur. Aucun secret recopié. Aucune route de réconciliation appelée. HEAD projet inchangé à la rédaction de ce pack.
+
+## 22. Verdict
+
+LIVE SUPERVISION ROOT CAUSE PARTIALLY ESTABLISHED — REMEDIATION PROPOSAL WITH RESERVES
+
+Prochaine action : revue contradictoire ChatGPT, puis arbitrage Morris. Pas de mandat de correction dans ce cycle.
