@@ -14,8 +14,8 @@ import {
 } from "@/domains/execution/git-mandate";
 import {
   decideSameInterventionAttachment,
+  consolidateResumedPreparation,
   loadPriorContractContext,
-  resumeGitMandate,
 } from "@/domains/execution/contract-preparation-decision";
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
 import type { TechnicalContractBody } from "@/domains/execution/types";
@@ -704,6 +704,7 @@ export async function bridgeNoraTurnToContractPreparation(
   if (operation === "same_intervention") {
     const prior = await loadPriorContractContext({
       pilotId: input.pilotId,
+      projectId: input.projectId,
       conversationId: input.conversationId,
       workId: input.workId ?? null,
       currentTurnCommandId: input.turnCommandId,
@@ -717,7 +718,8 @@ export async function bridgeNoraTurnToContractPreparation(
       originAttemptId,
       contractKeyInterventionId: attachedKey ? resolved.interventionId : null,
       preparationInterventionId: attachedKey ? null : resolved.interventionId,
-      rememberedInterventionId: prior.interventionId,
+      rememberedInterventionId: prior.unresolvedContradiction ? null : prior.interventionId,
+      unresolvedContradiction: prior.unresolvedContradiction,
     });
     if (!attachment.ok) {
       return {
@@ -731,25 +733,41 @@ export async function bridgeNoraTurnToContractPreparation(
     }
     attachedInterventionId = attachment.interventionId;
     interventionAct = "attach";
-    if (prior.production) {
-      const resumed = resumeGitMandate({ current: canonical, prior: prior.production });
-      mandateNote = resumed.mandateNote;
-      const scope = { ...(body.gitScope ?? { required: false }) };
-      if (resumed.publicationOps !== undefined) scope.publicationOps = resumed.publicationOps;
-      if (!body.gitScope?.repositoryFullName && resumed.repositoryFullName) {
-        scope.repositoryFullName = resumed.repositoryFullName;
-      }
-      if (!body.gitScope?.baseRef && resumed.baseRef) scope.baseRef = resumed.baseRef;
-      if (!body.gitScope?.workBranch && resumed.workBranch) scope.workBranch = resumed.workBranch;
-      if (!body.gitScope?.branchChoice && resumed.branchChoice) scope.branchChoice = resumed.branchChoice;
-      if (!body.gitScope?.baseSha && resumed.baseSha) scope.baseSha = resumed.baseSha;
-      if (!body.gitScope?.gitEffect && resumed.gitEffect) {
-        scope.gitEffect = resumed.gitEffect;
-        scope.businessMutation = resumed.gitEffect === "mutate";
-        if (resumed.gitNeed === "not_required") scope.required = false;
-        if (resumed.gitNeed === "required") scope.required = true;
-      }
-      body = { ...body, gitScope: scope };
+    const consolidated = consolidateResumedPreparation({
+      current: canonical,
+      prior: prior.production,
+    });
+    mandateNote = consolidated.mandateNote;
+    if (consolidated.resumed) {
+      const source = consolidated.production;
+      body = draftBodyFromInvestigation(investigation, {
+        title: source.title ?? input.title ?? undefined,
+        realizationSources: source.realizationSources ?? null,
+        instructionFromNora: source.productionInstruction,
+        businessCriteria: source.acceptanceCriteria,
+        willDo: source.willDo,
+        willNotDo: source.willNotDo,
+        expectedResult: source.expectedResult,
+        pilotControl: source.pilotControl,
+        mission: source.mission,
+        perimeter: source.perimeter,
+        productionExclusions: source.exclusions,
+        productionRisks: source.risks,
+        expectedProofs: source.expectedProofs,
+        capabilitiesNeeded: source.capabilitiesNeeded,
+        permissionsNeeded: source.permissionsNeeded,
+        stopConditions: source.stopConditions,
+        reversibilityLimits: source.reversibilityLimits,
+        gitNeed: source.gitNeed,
+        gitEffect: source.gitEffect,
+        repositoryFullName: source.repositoryFullName,
+        baseRef: source.baseRef,
+        workBranch: source.workBranch,
+        publicationOps: source.publicationOps,
+        excludedPublicationOps: source.excludedPublicationOps,
+        branchChoice: source.branchChoice,
+        baseSha: source.baseSha,
+      });
     }
   }
   if ((operation === "corrective" || correctiveIntent) && input.originContractId && !input.originAttemptId) {

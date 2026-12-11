@@ -153,23 +153,75 @@ function clarify(titles: string[]): string {
 }
 
 export type PriorContractContext = {
-  /** Last explicit intervention admitted for same_intervention in this work. */
+  /** Coherent intervention from an earlier production. Not taken from a contradiction. */
   interventionId: string | null;
-  /** Unrecorded preparation whose content may be resumed. Not a persisted contract. */
+  /**
+   * The newest relevant production contradicted itself.
+   * A later omission does not resolve it, and an older reference is not used instead.
+   */
+  unresolvedContradiction: boolean;
+  /** Coherent unrecorded draft that may be the same preparation. */
   production: CursorContractProductionArgs | null;
 };
 
+type ProductionCoherence =
+  | { kind: "coherent"; interventionId: string }
+  | { kind: "contradictory" }
+  | { kind: "omission" };
+
+async function assessSameInterventionProduction(input: {
+  pilotId: string;
+  projectId: string;
+  production: CursorContractProductionArgs;
+}): Promise<ProductionCoherence> {
+  const sources = new Set<string>();
+  if (input.production.interventionId) {
+    const state = await interventionState(
+      input.pilotId,
+      input.projectId,
+      input.production.interventionId,
+    );
+    if (state !== "open") return { kind: "contradictory" };
+    sources.add(input.production.interventionId);
+  }
+  if (input.production.originContractId) {
+    const found = await contractIntervention(
+      input.pilotId,
+      input.projectId,
+      input.production.originContractId,
+    );
+    if (found === "missing") return { kind: "contradictory" };
+    sources.add(found);
+  }
+  if (input.production.originAttemptId) {
+    const found = await attemptIntervention(
+      input.pilotId,
+      input.projectId,
+      input.production.originAttemptId,
+    );
+    if (found === "missing") return { kind: "contradictory" };
+    if (sources.size === 0) return { kind: "omission" };
+    sources.add(found);
+  }
+  if (sources.size > 1) return { kind: "contradictory" };
+  if (sources.size === 1) return { kind: "coherent", interventionId: [...sources][0]! };
+  return { kind: "omission" };
+}
+
 /**
  * Reads admitted productions already stored on this conversation.
- * Bounded to the latest turns. Does not cross another cognitive work.
+ * A coherent unrecorded draft can be resumed. A contradictory production cannot,
+ * and it hides any older reference. Bounded to the latest turns.
  */
 export async function loadPriorContractContext(input: {
   pilotId: string;
+  projectId: string;
   conversationId: string;
   workId: string | null;
   currentTurnCommandId: string;
 }): Promise<PriorContractContext> {
-  if (!input.workId) return { interventionId: null, production: null };
+  const empty = { interventionId: null, unresolvedContradiction: false, production: null };
+  if (!input.workId) return empty;
   const rows = await db
     .select({
       id: conversationTurnCommands.id,
@@ -187,44 +239,40 @@ export async function loadPriorContractContext(input: {
 
   let interventionId: string | null = null;
   let production: CursorContractProductionArgs | null = null;
-  let scalarFallback: CursorContractProductionArgs | null = null;
-  let attachmentClosed = false;
-  let contentClosed = false;
+  const recordedInterventions = new Set<string>();
+  let sawCoherent = false;
 
   for (const row of rows) {
     if (row.id === input.currentTurnCommandId) continue;
     const turn = readTurn(row.resultJson);
     if (!turn || turn.workId !== input.workId) continue;
     const operation = turn.production.realizationOperation;
-    if (operation === "new_mission" || operation === "first") {
-      attachmentClosed = true;
-      contentClosed = true;
-      break;
-    }
+    if (operation === "new_mission" || operation === "first") break;
     if (operation !== "same_intervention") continue;
-    if (!attachmentClosed && !interventionId && turn.production.interventionId) {
-      interventionId = turn.production.interventionId;
+    const coherence = await assessSameInterventionProduction({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      production: turn.production,
+    });
+    if (coherence.kind === "contradictory") {
+      if (!sawCoherent) {
+        return { interventionId: null, unresolvedContradiction: true, production: null };
+      }
+      continue;
     }
-    if (contentClosed) continue;
+    if (coherence.kind !== "coherent") continue;
+    sawCoherent = true;
+    if (!interventionId) interventionId = coherence.interventionId;
     if (turn.recorded) {
-      contentClosed = true;
+      recordedInterventions.add(coherence.interventionId);
       continue;
     }
-    const ops = turn.production.publicationOps;
-    if (Array.isArray(ops) && ops.length > 0) {
+    if (!production && !recordedInterventions.has(coherence.interventionId)) {
       production = turn.production;
-      contentClosed = true;
-      continue;
     }
-    if (Array.isArray(ops) && ops.length === 0 && turn.production.applicability === "changed") {
-      production = turn.production;
-      contentClosed = true;
-      continue;
-    }
-    if (!scalarFallback) scalarFallback = turn.production;
   }
 
-  return { interventionId, production: production ?? scalarFallback };
+  return { interventionId, unresolvedContradiction: false, production };
 }
 
 /**
@@ -243,6 +291,8 @@ export async function decideSameInterventionAttachment(input: {
   /** Single open intervention already present on this preparation. Null when several or none. */
   preparationInterventionId: string | null;
   rememberedInterventionId: string | null;
+  /** A newer omission does not clear this, and the single-intervention fallback stays closed. */
+  unresolvedContradiction?: boolean;
 }): Promise<SameInterventionAttachment> {
   const stated = input.statedInterventionId?.trim() || null;
   if (stated) {
@@ -283,6 +333,13 @@ export async function decideSameInterventionAttachment(input: {
     );
     if (refused) return { ok: false, reason: refused };
     return { ok: true, interventionId: chosen };
+  }
+
+  if (input.unresolvedContradiction) {
+    return {
+      ok: false,
+      reason: clarify(await openPreparationTitles(input.pilotId, input.projectId, input.preparationId)),
+    };
   }
 
   const remembered = input.rememberedInterventionId?.trim() || null;
@@ -354,9 +411,7 @@ export function resumeGitMandate(input: {
     prior.publicationOps.length > 0
   ) {
     const excluded = new Set(current.excludedPublicationOps ?? []);
-    const explained =
-      current.applicability === "changed" ||
-      prior.publicationOps.every((op) => excluded.has(op));
+    const explained = prior.publicationOps.every((op) => excluded.has(op));
     if (!explained) {
       publicationOps = prior.publicationOps;
       mandateNote =
@@ -376,4 +431,94 @@ export function resumeGitMandate(input: {
     baseSha: pick(current.baseSha, prior?.baseSha) ?? null,
     mandateNote,
   };
+}
+
+function differs(left: string | null | undefined, right: string | null | undefined): boolean {
+  const a = left?.trim() || "";
+  const b = right?.trim() || "";
+  return Boolean(a && b && a !== b);
+}
+
+/**
+ * Same unrecorded draft. Same cognitive work is not enough, nor is the intervention alone.
+ * preparationContinuity=new, another intervention, another repository or another contract key
+ * starts a different preparation. An omitted field does not.
+ */
+export function isSameOpenPreparation(
+  current: CursorContractProductionArgs,
+  prior: CursorContractProductionArgs | null,
+): prior is CursorContractProductionArgs {
+  if (!prior) return false;
+  if (current.preparationContinuity === "new") return false;
+  if (current.realizationOperation && current.realizationOperation !== "same_intervention") return false;
+  if (prior.realizationOperation && prior.realizationOperation !== "same_intervention") return false;
+  if (differs(current.interventionId, prior.interventionId)) return false;
+  if (differs(current.repositoryFullName, prior.repositoryFullName)) return false;
+  if (differs(current.contractKey, prior.contractKey)) return false;
+  return true;
+}
+
+/**
+ * Resumes one coherent preparation as a whole, then applies the fields this call actually sent.
+ * A repository change is a different preparation and is not merged.
+ * A new base reference does not keep the previous commit SHA.
+ */
+export function consolidateResumedPreparation(input: {
+  current: CursorContractProductionArgs;
+  prior: CursorContractProductionArgs | null;
+}): { production: CursorContractProductionArgs; mandateNote: string | null; resumed: boolean } {
+  if (!isSameOpenPreparation(input.current, input.prior)) {
+    return { production: input.current, mandateNote: null, resumed: false };
+  }
+  const prior = input.prior;
+  const current = input.current;
+  const resumed = resumeGitMandate({ current, prior });
+  const production: CursorContractProductionArgs = {
+    ...prior,
+    productionInstruction: current.productionInstruction,
+    acceptanceCriteria: current.acceptanceCriteria,
+    desiredOutcome: current.desiredOutcome,
+    realizationOperation: current.realizationOperation ?? prior.realizationOperation,
+  };
+  const optionalKeys = [
+    "title",
+    "realizationSources",
+    "willDo",
+    "willNotDo",
+    "expectedResult",
+    "pilotControl",
+    "mission",
+    "perimeter",
+    "exclusions",
+    "risks",
+    "expectedProofs",
+    "capabilitiesNeeded",
+    "permissionsNeeded",
+    "stopConditions",
+    "reversibilityLimits",
+    "gitNeed",
+    "gitEffect",
+    "repositoryFullName",
+    "baseRef",
+    "workBranch",
+    "branchChoice",
+    "baseSha",
+    "excludedPublicationOps",
+    "preparationContinuity",
+  ] as const;
+  for (const key of optionalKeys) {
+    if (current[key] !== undefined) {
+      production[key] = current[key] as never;
+    }
+  }
+  if (resumed.publicationOps !== undefined) production.publicationOps = resumed.publicationOps;
+  else delete production.publicationOps;
+  if (differs(current.baseRef, prior.baseRef) && current.baseSha === undefined) {
+    delete production.baseSha;
+  }
+  const excluded = new Set(production.excludedPublicationOps ?? []);
+  if (production.publicationOps && excluded.size > 0) {
+    production.publicationOps = production.publicationOps.filter((op) => !excluded.has(op));
+  }
+  return { production, mandateNote: resumed.mandateNote, resumed: true };
 }

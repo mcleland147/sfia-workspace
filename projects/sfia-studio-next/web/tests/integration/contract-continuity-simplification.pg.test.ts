@@ -12,7 +12,14 @@ vi.mock("@/domains/identity/session", () => ({
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, humanDecisions, realizationInterventions, technicalContracts } from "@/db/schema";
+import {
+  conversationTurnCommands,
+  conversations,
+  effectAttempts,
+  humanDecisions,
+  realizationInterventions,
+  technicalContracts,
+} from "@/db/schema";
 import { POST as postMessage } from "@/app/api/preparations/[preparationId]/messages/route";
 import {
   clearScriptedContractTurns,
@@ -24,7 +31,11 @@ import {
   bridgeNoraTurnToContractPreparation,
 } from "@/domains/conversation/nora-contract-bridge";
 import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
-import { resumeGitMandate } from "@/domains/execution/contract-preparation-decision";
+import {
+  consolidateResumedPreparation,
+  isSameOpenPreparation,
+  resumeGitMandate,
+} from "@/domains/execution/contract-preparation-decision";
 import {
   createTechnicalContract,
   getTechnicalContract,
@@ -215,6 +226,29 @@ describe("contract continuity simplification", () => {
     });
     expect(independent.publicationOps).toEqual([]);
     expect(independent.baseRef).toBe("procura/approval-eligibility-v1");
+    const changed = resumeGitMandate({
+      current: production({ publicationOps: [], applicability: "changed" }),
+      prior,
+    });
+    expect(changed.publicationOps).toEqual(["create_branch", "commit", "push"]);
+    const priorSha = production({ baseSha: "a".repeat(40) });
+    const movedBase = consolidateResumedPreparation({
+      current: production({ baseRef: "procura/other-base", omitPublicationOps: true }),
+      prior: priorSha,
+    });
+    expect(movedBase.resumed).toBe(true);
+    expect(movedBase.production.baseRef).toBe("procura/other-base");
+    expect(movedBase.production.baseSha).toBeUndefined();
+    expect(
+      isSameOpenPreparation(
+        production({
+          preparationContinuity: "new",
+          repositoryFullName: "other/repo",
+          omitPublicationOps: true,
+        }),
+        prior,
+      ),
+    ).toBe(false);
   });
 
   it("does not choose among two open interventions and does not mint one", async () => {
@@ -313,7 +347,7 @@ describe("contract continuity simplification", () => {
     expect(closed.blockedReason).toMatch(/clôturée/);
   });
 
-  it("traverses the conversation service: a refused explicit preparation is resumed without repeating the id", async () => {
+  it("does not resume a contradictory production, then accepts a coherent reference", async () => {
     const seeded = await seedPilotProjectWithCognitiveFiliation("service-resume");
     const eligibility = await createTechnicalContract({
       pilotId: seeded.pilotId,
@@ -364,9 +398,13 @@ describe("contract continuity simplification", () => {
     const workId = refused.json.cognitiveWork?.workId;
     expect(workId).toBeTruthy();
 
-    const resumeText =
-      "Reprenons l'enregistrement de ce nouveau contrat dans l'intervention existante, afin de l'examiner.";
-    registerScriptedContractTurn(resumeText, {
+    const contractsAfterRefusal = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    const omissionText =
+      "Reprenons l'enregistrement sans nouvelle référence structurée.";
+    registerScriptedContractTurn(omissionText, {
       production: production({
         interventionId: undefined,
         originContractId: undefined,
@@ -376,40 +414,78 @@ describe("contract continuity simplification", () => {
       cognitiveWorkRelation: "CONTINUE",
       proposedCognitiveWorkId: workId,
     });
-    const resumed = await send(
+    const omitted = await send(
       seeded.pilotId,
       seeded.preparationId,
-      resumeText,
-      "turn-resume",
+      omissionText,
+      "turn-omission",
       workId,
     );
-    expect(resumed.status, JSON.stringify(resumed.json)).toBe(200);
-    expect(resumed.json.contractPreparation?.recorded).toBe(true);
-    expect(resumed.json.contractPreparation?.version).toBe(1);
-    expect(resumed.json.contractPreparation?.mandateNote).toMatch(/conservées/);
-    expect(resumed.json.turnProjection?.choices?.map((choice) => choice.id)).toEqual([
+    expect(omitted.status, JSON.stringify(omitted.json)).toBe(200);
+    expect(omitted.json.contractPreparation?.recorded).toBe(false);
+    expect(omitted.json.contractPreparation?.reason).toMatch(/Intervention non établie/);
+    expect(omitted.json.turnProjection?.choices?.map((choice) => choice.id)).not.toContain(
       "examiner-contrat",
-      "preciser-perimetre",
-    ]);
+    );
+    const stillTwo = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    expect(stillTwo).toHaveLength(contractsAfterRefusal.length);
+
+    const coherentText =
+      "Le nouveau contrat est bien dans l'intervention d'éligibilité, sans l'origine du cadrage.";
+    registerScriptedContractTurn(coherentText, {
+      production: production({
+        interventionId: eligibility.interventionId ?? undefined,
+        originContractId: undefined,
+      }),
+      continueChoices: [EXAMINE, CLARIFY_CHOICE],
+      cognitiveWorkRelation: "CONTINUE",
+      proposedCognitiveWorkId: workId,
+    });
+    const recorded = await send(
+      seeded.pilotId,
+      seeded.preparationId,
+      coherentText,
+      "turn-coherent",
+      workId,
+    );
+    expect(recorded.status, JSON.stringify(recorded.json)).toBe(200);
+    expect(recorded.json.contractPreparation?.recorded).toBe(true);
+    expect(recorded.json.contractPreparation?.version).toBe(1);
+    expect(recorded.json.turnProjection?.choices?.map((choice) => choice.id)).toContain(
+      "examiner-contrat",
+    );
     expect(
-      resumed.json.turnProjection?.references?.some(
-        (ref) => ref.kind === "contract" && ref.resourceId === resumed.json.contractPreparation?.contractId,
+      recorded.json.turnProjection?.references?.some(
+        (ref) => ref.kind === "contract" && ref.resourceId === recorded.json.contractPreparation?.contractId,
       ),
     ).toBe(true);
+    const replay = await send(
+      seeded.pilotId,
+      seeded.preparationId,
+      coherentText,
+      "turn-coherent",
+      workId,
+    );
+    expect(replay.json.contractPreparation?.contractId).toBe(recorded.json.contractPreparation?.contractId);
 
     const created = await getTechnicalContract({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,
-      contractId: resumed.json.contractPreparation!.contractId!,
+      contractId: recorded.json.contractPreparation!.contractId!,
     });
     expect(created.version).toBe(1);
     expect(created.status).toBe("DRAFT");
     expect(created.contractKey).not.toBe(eligibility.contractKey);
     expect(created.interventionId).toBe(eligibility.interventionId);
     expect(created.correctsContractId).toBeNull();
-    expect(created.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
-    expect(created.body.gitScope?.baseRef).toBe("procura/approval-eligibility-v1");
-    expect(created.body.gitScope?.repositoryFullName).toBe("mcleland147/chantiers360");
+    const afterReplay = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    expect(afterReplay.filter((row) => row.contractKey === created.contractKey)).toHaveLength(1);
 
     const historical = await getTechnicalContract({
       pilotId: seeded.pilotId,
@@ -440,5 +516,241 @@ describe("contract continuity simplification", () => {
       .from(humanDecisions)
       .where(eq(humanDecisions.projectId, seeded.projectId));
     expect(decisionsAfter).toHaveLength(decisionsBefore.length);
+  });
+
+  it("resumes a coherent unrecorded preparation through the conversation service", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("procura-shape");
+    const eligibility = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Éligibilité des approbateurs"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const cadrage = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Cadrage fonctionnel"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const setupText = "Ouvrons le travail sans écrire de contrat pour l'instant.";
+    registerScriptedContractTurn(setupText, {
+      production: production({ realizationOperation: "discuss", omitPublicationOps: true }),
+    });
+    const setup = await send(seeded.pilotId, seeded.preparationId, setupText, "turn-setup");
+    expect(setup.status).toBe(200);
+    const workId = setup.json.cognitiveWork?.workId;
+    expect(workId).toBeTruthy();
+    const conversation = (
+      await db.select().from(conversations).where(eq(conversations.preparationId, seeded.preparationId))
+    )[0];
+    expect(conversation?.id).toBeTruthy();
+    const draft = production({
+      interventionId: eligibility.interventionId ?? undefined,
+      originContractId: eligibility.contractId,
+      perimeter: "comparer plusieurs approbateurs sur la même étape",
+      stopConditions: ["STOP si le composant historique est modifié"],
+      exclusions: ["ne pas réviser le contrat historique"],
+      baseSha: "ab".repeat(20),
+    });
+    await db.insert(conversationTurnCommands).values({
+      id: newId("tcmd"),
+      conversationId: conversation!.id,
+      ownerPilotId: seeded.pilotId,
+      clientTurnKey: "historical-coherent",
+      requestFingerprint: "historical-coherent",
+      operationId: newId("op"),
+      status: "COMPLETE",
+      resultJson: JSON.stringify({
+        canonicalContractOperation: {
+          commandId: "historical",
+          fingerprint: "historical",
+          production: draft,
+        },
+        contractPreparation: {
+          recorded: false,
+          contractId: null,
+          version: null,
+          status: null,
+          reason: "Intervention non établie — aucune nouvelle mission rattachée par déduction",
+        },
+        cognitiveWork: { workId },
+      }),
+    });
+    const before = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    const attemptsBefore = await db
+      .select()
+      .from(effectAttempts)
+      .where(eq(effectAttempts.projectId, seeded.projectId));
+    const decisionsBefore = await db
+      .select()
+      .from(humanDecisions)
+      .where(eq(humanDecisions.projectId, seeded.projectId));
+    const resumeText =
+      "Reprenons l'enregistrement de cette préparation, afin de l'examiner avant toute réalisation.";
+    registerScriptedContractTurn(resumeText, {
+      production: {
+        productionInstruction:
+          "Reprendre l'enregistrement de la préparation déjà établie, sans lancer la réalisation.",
+        acceptanceCriteria: ["le brouillon reste inspectable"],
+        desiredOutcome: "Le brouillon déjà préparé",
+        realizationOperation: "same_intervention",
+        publicationOps: [],
+      },
+      continueChoices: [EXAMINE],
+      cognitiveWorkRelation: "CONTINUE",
+      proposedCognitiveWorkId: workId,
+    });
+    const resumed = await send(
+      seeded.pilotId,
+      seeded.preparationId,
+      resumeText,
+      "turn-procura-resume",
+      workId,
+    );
+    expect(resumed.status, JSON.stringify(resumed.json)).toBe(200);
+    expect(resumed.json.contractPreparation?.recorded).toBe(true);
+    expect(resumed.json.contractPreparation?.mandateNote).toMatch(/conservées/);
+    const created = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: resumed.json.contractPreparation!.contractId!,
+    });
+    expect(created.version).toBe(1);
+    expect(created.status).toBe("DRAFT");
+    expect(created.interventionId).toBe(eligibility.interventionId);
+    expect(created.contractKey).not.toBe(eligibility.contractKey);
+    expect(created.correctsContractId).toBeNull();
+    expect(created.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
+    expect(created.body.gitScope?.repositoryFullName).toBe("mcleland147/chantiers360");
+    expect(created.body.gitScope?.baseRef).toBe("procura/approval-eligibility-v1");
+    expect(created.body.gitScope?.baseSha).toBe("ab".repeat(20));
+    expect(created.body.volets.perimeter).toMatch(/comparer plusieurs approbateurs/);
+    expect(created.body.stopConditions.join(" ")).toMatch(/composant historique/);
+    expect(created.body.exclusions.join(" ")).toMatch(/contrat historique/);
+    const historical = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: eligibility.contractId,
+    });
+    expect(historical.fingerprint).toBe(eligibility.fingerprint);
+    const cadrageRow = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: cadrage.contractId,
+    });
+    expect(cadrageRow.fingerprint).toBe(cadrage.fingerprint);
+    const after = await listTechnicalContracts({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+    });
+    expect(after).toHaveLength(before.length + 1);
+    const attemptsAfter = await db
+      .select()
+      .from(effectAttempts)
+      .where(eq(effectAttempts.projectId, seeded.projectId));
+    expect(attemptsAfter).toHaveLength(attemptsBefore.length);
+    const decisionsAfter = await db
+      .select()
+      .from(humanDecisions)
+      .where(eq(humanDecisions.projectId, seeded.projectId));
+    expect(decisionsAfter).toHaveLength(decisionsBefore.length);
+    const interventions = await db
+      .select()
+      .from(realizationInterventions)
+      .where(eq(realizationInterventions.projectId, seeded.projectId));
+    expect(interventions).toHaveLength(2);
+  });
+
+  it("does not copy one preparation into another contract of the same work", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("two-drafts");
+    const eligibility = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Éligibilité des approbateurs"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const cadrage = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: contractBody("Cadrage fonctionnel"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const setupText = "Préparer le contexte de deux brouillons distincts.";
+    registerScriptedContractTurn(setupText, {
+      production: production({ realizationOperation: "discuss", omitPublicationOps: true }),
+    });
+    const setup = await send(seeded.pilotId, seeded.preparationId, setupText, "turn-two-setup");
+    const workId = setup.json.cognitiveWork?.workId;
+    expect(workId).toBeTruthy();
+    const conversation = (
+      await db.select().from(conversations).where(eq(conversations.preparationId, seeded.preparationId))
+    )[0];
+    await db.insert(conversationTurnCommands).values({
+      id: newId("tcmd"),
+      conversationId: conversation!.id,
+      ownerPilotId: seeded.pilotId,
+      clientTurnKey: "draft-a",
+      requestFingerprint: "draft-a",
+      operationId: newId("op"),
+      status: "COMPLETE",
+      resultJson: JSON.stringify({
+        canonicalContractOperation: {
+          commandId: "draft-a",
+          fingerprint: "draft-a",
+          production: production({
+            interventionId: eligibility.interventionId ?? undefined,
+            perimeter: "comparer plusieurs approbateurs sur la même étape",
+            baseSha: "cd".repeat(20),
+          }),
+        },
+        contractPreparation: { recorded: false, reason: "écriture non aboutie" },
+        cognitiveWork: { workId },
+      }),
+    });
+    const otherText = "Préparer un autre contrat, dans le cadrage, sur un autre dépôt.";
+    registerScriptedContractTurn(otherText, {
+      production: {
+        productionInstruction:
+          "Préparer un contrat distinct pour le cadrage, sans reprendre le brouillon d'éligibilité.",
+        acceptanceCriteria: ["le cadrage reste un sujet séparé"],
+        desiredOutcome: "Un brouillon de cadrage",
+        realizationOperation: "same_intervention",
+        preparationContinuity: "new",
+        interventionId: cadrage.interventionId ?? undefined,
+        repositoryFullName: "other/repository",
+        gitNeed: "required",
+        gitEffect: "mutate",
+      },
+      cognitiveWorkRelation: "CONTINUE",
+      proposedCognitiveWorkId: workId,
+    });
+    const other = await send(seeded.pilotId, seeded.preparationId, otherText, "turn-other", workId);
+    expect(other.status, JSON.stringify(other.json)).toBe(200);
+    expect(other.json.contractPreparation?.recorded).toBe(true);
+    const created = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: other.json.contractPreparation!.contractId!,
+    });
+    expect(created.interventionId).toBe(cadrage.interventionId);
+    expect(created.body.gitScope?.repositoryFullName).toBe("other/repository");
+    expect(created.body.gitScope?.publicationOps).toBeUndefined();
+    expect(created.body.gitScope?.baseSha).toBeUndefined();
+    expect(created.body.volets.perimeter).not.toMatch(/comparer plusieurs approbateurs/);
   });
 });

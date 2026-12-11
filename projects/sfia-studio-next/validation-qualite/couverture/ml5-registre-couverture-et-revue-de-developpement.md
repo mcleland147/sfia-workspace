@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — T1 et T2, continuité cohérente, DEV
+
+Une production contradictoire ne devient pas le contexte de reprise. Le contenu n'est repris que pour la même préparation. La preuve de service couvre le refus, la résolution ensuite, la reprise Procura et la séparation de deux préparations. CA01 et CA02 LIVE restent ouverts. L'échec documentaire `DENIED` est inchangé depuis `3f9ab72f`. RECETTE reste `02924336`.
+
 ## Checkpoint — 11/12/2026 — simplification de la continuité, DEV, pas de bascule
 
 Option B implémentée. La preuve de sortie est le passage du service de conversation scripté : reprise sans identifiant, version 1 distincte, mandat de publication conservé, projection sans bouton d'examen sur un refus. CA01 et CA02 LIVE ne sont pas un PASS. RECETTE reste `02924336`. Les définitions du §8 ne changent pas.

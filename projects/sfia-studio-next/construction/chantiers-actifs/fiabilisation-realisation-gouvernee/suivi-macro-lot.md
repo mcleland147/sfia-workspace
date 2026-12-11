@@ -487,3 +487,19 @@ Le bouton « Examiner le contrat préparé » n'est gardé que si l'écriture a 
 Le service de conversation, avec un fournisseur scripté, a rejoué la forme du troisième incident : refus explicite, puis reprise sans identifiant, liste vide. Le résultat est un brouillon version 1, clé distincte, dans l'intervention nommée, opérations de publication conservées, empreinte historique intacte, sans tentative, sans décision humaine, sans intervention nouvelle. Les suites d'autorité, de continuité corrective et de continuité de contrat PostgreSQL passent. CA01 et CA02 LIVE ne sont pas prononcés. RECETTE reste `02924336`. S1 sera repris par Morris après un GO de livraison distinct.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; A14–A18 VALIDATED AND IMPLEMENTED IN DEV ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 20. Checkpoint — finalisation ciblée T1 et T2 — 11/12/2026
+
+La revue du candidat `fb359d3d` a jugé l'architecture favorable et demandé deux corrections avant RECETTE.
+
+T1. Une production dont les références se contredisent n'est plus un rattachement réutilisable. Une omission au tour suivant ne la résout pas, et une référence plus ancienne n'est pas choisie à sa place. Une production cohérente dont l'écriture n'a pas abouti reste utilisable. C'est le cas des deux premiers incidents Procura : l'intervention et l'origine désignaient le même lieu, Studio n'avait pas transmis l'identifiant.
+
+T2. Le contenu n'est repris que si c'est la même préparation non enregistrée. Le même travail cognitif, ni la même intervention, ne suffisent pas. `preparationContinuity=new`, une autre intervention, un autre dépôt ou une autre clé ouvrent une autre préparation. Une nouvelle base ne conserve pas l'ancien SHA. `applicability=changed` ne retire plus à lui seul les opérations Git. Le retrait explicite reste `excludedPublicationOps`.
+
+Le résolveur unique et la séparation attach/create sont inchangés. Aucune table, aucun second moteur. Le bouton d'examen déjà filtré n'a pas été étendu à un dictionnaire de libellés. La référence de contrat reste l'action structurée.
+
+La preuve traverse encore `POST /messages`, le fournisseur scripté, le service, PostgreSQL et la projection. Une contradiction puis une omission n'écrivent rien. Une référence cohérente ensuite écrit. Une préparation cohérente non enregistrée, reprise avec une liste vide, produit un V1 dans la bonne intervention, avec le mandat et le périmètre établis. Une autre préparation du même travail ne reçoit pas ce contenu. Le rejeu du même tour ne crée pas un second contrat.
+
+Le lecteur documentaire et son test sont identiques à `3f9ab72f`. L'échec `DENIED` au lieu de `AVAILABLE` est préexistant, hors lot. CA01 et CA02 LIVE ne sont pas prononcés. RECETTE reste `02924336`.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; T1 AND T2 CORRECTED IN DEV ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
