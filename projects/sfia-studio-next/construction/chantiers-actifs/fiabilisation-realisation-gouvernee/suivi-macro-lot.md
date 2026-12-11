@@ -527,3 +527,15 @@ Retour arrière : sauvegarde `~/.config/sfia-studio-next/sfia-recette-backups/co
 CA01 et CA02 LIVE restent ouverts. S1 est la reprise manuelle de Morris dans la conversation Procura. S2 n'est pas autorisé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; RECETTE DELIVERED WITH RESERVES ; S1 REAL REPLAY PENDING ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 23. Checkpoint — supervision progressive et lisibilité — 11/12/2026
+
+S1 est accepté avec réserves par Morris. S2 est la tentative `efx_9ef1f9c5-2619-42aa-be91-48816bf7c267`, run `run-588dd3a7-a99b-45fc-84be-e0ebca434794`, contrat `tctr_d95b5dd0-beeb-4aff-bf5a-ea14b0b9a839` version 1, empreinte `0c04bfcb7b27087c1411b604ddcc0c6b41f741d7eee6d10781878ec9bf77fda4`, intervention `riv_f592bd8e-e539-4aea-82ac-68b0b88b842d`. Le contrat historique `tctr_1a22778c-a73b-43b8-9376-cab07dca1867` reste en version 3. La réception intégrale du texte par le fournisseur n'est pas attestée au-delà de l'accusé SDK. Le cwd n'est pas une sandbox OS.
+
+Le diagnostic a montré 37 activités outil et la fin persistées ensemble à `2026-12-11T18:52:47.553Z`. La cause Studio est établie. La cadence native des `onDelta` LIVE reste non observée. A19 à A22 sont validés. La réserve de lisibilité est traitée dans le même lot, sans modifier le texte canonique.
+
+Le tampon déjà reçu est publié avant `getRun` et `conversation()`. Une lecture en cours n'est pas relancée et n'est pas annulée. `conversation()` sert au rattrapage et à l'état terminal, pas à chaque tick. L'heure d'une activité déjà persistée ne change pas. Actualiser relit les faits déjà disponibles. Les inventaires de sources identifiés sont repliés. Le texte canonique reste intégral.
+
+La preuve déterministe publie des activités avant la fin, pendant une lecture lente, sans second appel. CA05 LIVE n'est pas prononcé. Le candidat servi est `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, arbre web `9aa6b6889f92334d3fc364e810a8f3e067287236`, BUILD_ID `1diAzmpupgj5IV6S0gPce`. Le retour arrière non exécuté est `be787251`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`. S3 n'est pas autorisé. N07 et N08 restent différés.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 ACCEPTED WITH RESERVES ; S2 OBSERVED ; CA05 LIVE QUALIFICATION PENDING ; CA06 PARTIALLY SATISFIED ; N06 RECEPTION NOT GRANTED ; S3 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

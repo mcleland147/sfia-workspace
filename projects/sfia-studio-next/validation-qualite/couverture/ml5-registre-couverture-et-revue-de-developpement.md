@@ -2,7 +2,7 @@
 
 ## Checkpoint — 11/12/2026 — RECETTE MH73y3XuW4Lvw2IApDm_B
 
-Le candidat `be787251`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`, est servi sur le port 3200. La reprise d'enregistrement conserve l'instruction. CA01 et CA02 LIVE restent à qualifier par Morris en S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.
+Le candidat `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, est servi sur le port 3200. Les activités déjà reçues sont publiées sans attendre une lecture fournisseur longue. L'instruction technique replie les inventaires de sources et conserve le texte canonique. CA05 LIVE reste à qualifier. Les définitions du §8 ne changent pas. Le paragraphe suivant reste l'état de la livraison précédente.
 
 ## Checkpoint — 11/12/2026 — conservation de l'instruction à la reprise
 
