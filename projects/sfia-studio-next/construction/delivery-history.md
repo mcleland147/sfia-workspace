@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 11/12/2026 — RECETTE sert le correctif de continuité 02924336
+
+Le runtime RECETTE sert `0292433622c2609fbbbdab8408e0cb5f4de4285d`, arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`. Version `0.0.0-dev`. Les comptes Procura sont inchangés. Smoke `/login` 200. Le candidat précédent `2aada527`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, reste le retour arrière, non exécuté. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 11/12/2026 — continuité d'intervention, candidat DEV non livré en RECETTE
 
 Le correctif transmet la référence d'intervention explicite lors d'une nouvelle réalisation dans l'intervention existante. Version `0.0.0-dev`. RECETTE reste servie par `2aada52783fb04e147b317a0df55679d30fa8b4d`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de cette note est le commit `fix(next): preserve intervention continuity during contract preparation`.

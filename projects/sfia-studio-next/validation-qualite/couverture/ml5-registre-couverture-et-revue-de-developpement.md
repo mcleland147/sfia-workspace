@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — correctif de continuité livré en RECETTE
+
+Le candidat `02924336`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, est servi sur le port 3200. Les références contradictoires d'un même projet n'écrivent pas. Le cas cohérent enregistre un V1. CA01 et CA02 LIVE restent à qualifier par la reprise manuelle de S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.
+
 ## Checkpoint — 11/12/2026 — continuité contractuelle, CA01 réel non satisfait
 
 Deux tours RECETTE ont refusé l'enregistrement alors que l'intervention était explicitement fournie. La correction DEV conserve le refus lorsqu'aucune intervention n'est établie, et enregistre un nouveau contrat V1 lorsqu'elle l'est. CA01 et CA02 LIVE restent ouverts. S2 n'est pas autorisé. RECETTE n'est pas mise à jour par ce correctif.

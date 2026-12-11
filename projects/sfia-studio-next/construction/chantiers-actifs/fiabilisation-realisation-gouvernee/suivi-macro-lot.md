@@ -455,3 +455,21 @@ Preuve PostgreSQL : nouveau contrat V1 DRAFT dans l'intervention identifiée, ma
 CA01 n'est pas un PASS LIVE. CA02 reste à inspecter sur le contrat réel après livraison. S2 n'est pas autorisé. RECETTE n'est pas basculée.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 CONTRACT CONTINUITY FAILURE OBSERVED ; CA01 NOT SATISFIED ON THE CURRENT REAL SCENARIO ; CA02 LIVE CONTRACT VERIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 18. Checkpoint de livraison RECETTE — continuité contractuelle — 11/12/2026
+
+Deux contrôles complémentaires ont précédé le basculement.
+
+La propagation suit `continuityRefsForContractBridge`, la même fonction que le service de conversation. Pour `same_intervention`, elle transmet l'intervention nommée et n'en fait pas une filiation corrective, même si un contrat ou une tentative d'origine sont aussi nommés.
+
+Dans un même projet, un contrat, une tentative ou une clé qui désignent l'intervention A, avec un `interventionId` de l'intervention B, n'écrivent rien. Le motif est « Références incompatibles — aucune création ». Le cas cohérent, origines et intervention identiques, crée un V1 DRAFT dans cette intervention, avec la base Git `procura/approval-eligibility-v1`, sans modifier l'empreinte historique. La suite d'autorité PostgreSQL passe, 10 tests.
+
+Candidat servi : `0292433622c2609fbbbdab8408e0cb5f4de4285d`. Arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`. BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`. Worktree `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`. Processus 59032. URL `http://127.0.0.1:3200`. `/login` 200. `/api/portfolio` sans session 401. Lane RECETTE, Cursor LIVE, GitHub réel, base 5434. SDK 1.4.2.
+
+Avant et après : 13 tentatives, 0 en cours, 9 contrats, 2 interventions, 28 décisions, 2 handoffs. Intervention `riv_f592bd8e` ouverte. Contrat `tctr_1a22778c` version 3, empreinte `29ae888a8bc8`. Tentative `efx_4b0c0345` terminée. Les deux tours refusés restent COMPLETE. Aucun rejeu.
+
+Sauvegarde : `~/.config/sfia-studio-next/sfia-recette-backups/continuity-20261211T1630Z`. Rollback non exécuté. Il restaurerait `2aada527` et le BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. DEV 3100, processus 64071, inchangé.
+
+Le GO de livraison de ce mandat est consommé. S1 sera repris par Morris dans la conversation existante. CA01 et CA02 LIVE restent ouverts. S2 n'est pas autorisé.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 REAL REPLAY PENDING ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
