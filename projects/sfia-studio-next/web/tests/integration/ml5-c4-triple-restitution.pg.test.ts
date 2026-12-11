@@ -19,10 +19,14 @@ import { continuityTestHooks } from "@/domains/execution/realization-continuity"
 import {
   authorizeCursorExecution,
   dispatchCursorExecution,
+  ensureTerminalRestitution,
   getCursorAttempt,
   prepareCursorExecution,
   requestStopCursorExecution,
 } from "@/domains/execution/cursor-attempt-service";
+import { persistCursorOwnedResult } from "@/domains/execution/cursor-claim";
+import { mintClaim, writeClaimInto } from "@/domains/execution/claim-lease";
+import { observationFacts } from "@/domains/execution/attempt-observation";
 import { getRealizationHandoff } from "@/domains/execution/cursor-handoff";
 import {
   __resetScriptedCursorRunsForTests,
@@ -1115,5 +1119,106 @@ describe("C4 triple restitution", () => {
     expect(piece?.content ?? null).toBeNull();
     expect(piece?.reason).toBe("SECRET_RESTRICTED");
     expect(JSON.stringify(consulted)).not.toContain("supersecretvalue");
+  });
+
+  it("collects a terminal attempt without an active claim and does not collect twice", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1)
+    )[0]!;
+    const live = JSON.parse(row.resultJson) as CursorLiveProjection & { claim?: { releasedAt?: string | null } };
+    if (live.claim) live.claim.releasedAt = "2026-12-11T10:00:00.000Z";
+    live.terminalStatus = "finished";
+    live.runId = `run-${ready.attemptId}`;
+    live.agentId = `agent-${ready.attemptId}`;
+    live.transmissionFingerprint = "fp-kept";
+    live.transmissionText = "texte conservé";
+    live.stopRequestedAt = "2026-12-11T10:00:00.000Z";
+    await db.update(effectAttempts).set({
+      status: "COMPLETED",
+      resultJson: JSON.stringify(live),
+      updatedAt: new Date(),
+    }).where(eq(effectAttempts.id, ready.attemptId));
+    await ensureTerminalRestitution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const collected = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(collected.transmissionFingerprint).toBe("fp-kept");
+    expect(collected.stopRequestedAt).toBe("2026-12-11T10:00:00.000Z");
+    expect(collected.tripleRestitution?.collectedAt ?? collected.restitutionPipelineStatus).toBeTruthy();
+    const stamp = collected.tripleRestitution?.collectedAt ?? null;
+    const handoffs = await db.select().from(realizationHandoffs).where(eq(realizationHandoffs.attemptId, ready.attemptId));
+    await ensureTerminalRestitution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const again = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(again.tripleRestitution?.collectedAt ?? null).toBe(stamp);
+    const handoffsAgain = await db.select().from(realizationHandoffs).where(eq(realizationHandoffs.attemptId, ready.attemptId));
+    expect(handoffsAgain).toHaveLength(handoffs.length);
+  });
+
+  it("keeps a concurrent stop when a claimed observation writes only new facts", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1)
+    )[0]!;
+    const live = JSON.parse(row.resultJson) as CursorLiveProjection;
+    const claim = mintClaim(null);
+    live.runId = `run-${ready.attemptId}`;
+    live.agentId = `agent-${ready.attemptId}`;
+    live.transmissionFingerprint = "fp-kept";
+    live.transmissionText = "texte conservé";
+    live.stopRequestedAt = "2026-12-11T10:00:00.000Z";
+    live.reportMarkdown = "rapport original";
+    await db.update(effectAttempts).set({
+      status: "DISPATCHED",
+      resultJson: writeClaimInto(JSON.stringify(live), claim),
+      updatedAt: new Date(),
+    }).where(eq(effectAttempts.id, ready.attemptId));
+    const stale = {
+      ...live,
+      stopRequestedAt: null,
+      transmissionText: "remplacé",
+      transmissionFingerprint: "autre",
+      reportMarkdown: null,
+      terminalStatus: "finished" as const,
+      observations: [{ key: "natural-end:test", kind: "natural_end" as const, source: "SDK" as const, observedAt: "t", summary: "fin" }],
+    };
+    await persistCursorOwnedResult({
+      attemptId: ready.attemptId,
+      claimToken: claim.claimToken,
+      resultJson: JSON.stringify(observationFacts(stale)),
+      status: "COMPLETED",
+      release: true,
+    });
+    const stored = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(stored.terminalStatus).toBe("finished");
+    expect(stored.stopRequestedAt).toBe("2026-12-11T10:00:00.000Z");
+    expect(stored.transmissionFingerprint).toBe("fp-kept");
+    expect(stored.transmissionText).toBe("texte conservé");
+    expect(stored.reportMarkdown).toBe("rapport original");
+    expect(stored.observations?.some((item) => item.key === "natural-end:test")).toBe(true);
+    await ensureTerminalRestitution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const after = JSON.parse(
+      (await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1))[0]!.resultJson,
+    ) as CursorLiveProjection;
+    expect(after.transmissionFingerprint).toBe("fp-kept");
+    expect(after.tripleRestitution?.collectedAt ?? after.restitutionPipelineStatus).toBeTruthy();
   });
 });

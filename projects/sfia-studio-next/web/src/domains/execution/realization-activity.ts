@@ -270,24 +270,70 @@ export function dedupeActivities(items: MappedActivity[]): MappedActivity[] {
   return out;
 }
 
+function restitutionKnown(value: string | null | undefined): boolean {
+  const normalized = (value ?? "").trim().toLowerCase();
+  return (
+    normalized === "received" ||
+    normalized === "reçu" ||
+    normalized === "accessible" ||
+    normalized === "publié" ||
+    normalized === "publication_observed" ||
+    normalized === "publication distante observée"
+  );
+}
+
+function publicationEstablished(value: string | null | undefined): boolean {
+  const normalized = (value ?? "").trim().toLowerCase();
+  return normalized === "publication_observed" || normalized === "publication distante observée" || normalized === "publié";
+}
+
 export function cockpitSynthesis(input: {
   terminalStatus?: string | null;
   stopRequestedAt?: string | null;
   stopObservedAt?: string | null;
+  observationState?: string | null;
   observations?: Array<{ kind?: string | null; summary?: string | null; phase?: string | null }> | null;
+  sdkAvailability?: string | null;
+  handoffAvailability?: string | null;
+  productionsAvailability?: string | null;
 }): string[] {
   if (input.stopRequestedAt && !input.stopObservedAt && input.terminalStatus !== "finished" && input.terminalStatus !== "cancelled") {
-    return ["La confirmation de l'arrêt n'est pas établie. Les effets déjà produits restent."];
+    return ["L'arrêt est demandé. Sa confirmation n'est pas établie. Les effets déjà produits restent."];
   }
   if (input.stopObservedAt && input.terminalStatus === "cancelled") {
-    return ["Les effets déjà produits restent. Ce n'est pas un rollback."];
+    return ["L'arrêt est confirmé. Les effets déjà produits restent. Ce n'est pas un rollback."];
   }
-  if (input.terminalStatus === "error") return ["Les effets partiels restent. Rien n'est relancé."];
-  if (input.terminalStatus === "unknown") return ["Aucune résolution n'est établie. Aucun nouvel envoi n'est lancé."];
+  if (input.terminalStatus === "error") {
+    return ["La réalisation s'est arrêtée sur une erreur. Les effets partiels restent et rien n'est relancé."];
+  }
+  if (input.terminalStatus === "unknown") {
+    return ["L'état de la réalisation n'est pas établi. Aucun nouvel envoi n'est lancé."];
+  }
   const last = [...(input.observations ?? [])].reverse().find((item) => item.kind === "activity" || item.kind === "blockage");
-  if (last?.kind === "blockage") return ["Une difficulté est enregistrée."];
-  if (last?.summary && input.terminalStatus !== "finished") return [last.summary];
-  if (input.terminalStatus === "finished") return ["La conformité métier n'est pas établie."];
+  if (last?.kind === "blockage" && input.terminalStatus !== "finished") {
+    return ["Une difficulté est enregistrée. La réalisation n'est pas terminée."];
+  }
+  const sdk = restitutionKnown(input.sdkAvailability);
+  const handoff = restitutionKnown(input.handoffAvailability);
+  const published = publicationEstablished(input.productionsAvailability);
+  const anyReturn = sdk || handoff || restitutionKnown(input.productionsAvailability);
+  if (input.terminalStatus === "finished" && sdk && handoff && published) {
+    return [
+      "La réalisation est terminée. Les livrables sont publiés et les restitutions techniques sont disponibles pour analyse.",
+      "Qualification des résultats à poursuivre.",
+    ];
+  }
+  if (input.terminalStatus === "finished" && anyReturn) {
+    return ["La réalisation est terminée. Le retour technique est partiel."];
+  }
+  if (input.terminalStatus === "finished") {
+    return ["La réalisation est terminée. Les restitutions techniques ne sont pas encore établies."];
+  }
+  if (input.observationState === "unavailable") {
+    return ["L'activité est momentanément indisponible. Aucun nouvel envoi n'est lancé."];
+  }
+  if (last?.summary) return [`La réalisation est en cours. ${last.summary}`];
+  if (input.terminalStatus == null) return ["La réalisation est en cours. Aucune activité d'outil n'est encore enregistrée."];
   return ["Les faits enregistrés suffisent pour cette lecture."];
 }
 

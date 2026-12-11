@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — finalisation ciblée T1, T2 et UX1–UX4
+
+La collecte terminale ne dépend plus du claim de dispatch. L'observation n'écrit que les faits nouveaux sur l'état relu. Le cockpit conserve sa structure : rafraîchissement par icône, statuts alignés, périmètre Git en lignes, synthèse opérationnelle contextualisée. Preuves de ce cycle : tests unitaires du lot, deux tests PostgreSQL de collecte et de concurrence, navigateur DEV desktop et 390 px. CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE restent ouverts. La suite C4 historique qui attend l'absence de qualification D8 échoue déjà sur `2d617d9d` ; ce n'est pas une régression de cette finalisation. Pas de promotion RECETTE. Pas de réception N05 ou N06.
+
 ## Checkpoint — 11/12/2026 — consolidation du candidat N05–N06
 
 Le candidat consolidé corrige la confidentialité de l'activité, la concurrence STOP à la persistance, les phases d'activité et la finition UX validée par Morris. Le test PG `ml5-c1-restitution-destination` est passé (6). Les preuves LIVE CA04, CA05, CA07 et CA12 restent hors de ce cycle et sont préparées comme qualification manuelle. Publication Git de la branche dédiée autorisée. Pas de promotion RECETTE.

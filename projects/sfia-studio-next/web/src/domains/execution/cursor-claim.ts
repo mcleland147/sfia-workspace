@@ -304,6 +304,14 @@ export async function persistCursorOwnedResult(input: {
     }
     const previous = parseProjection(fresh.resultJson);
     const incoming = parseProjection(input.resultJson);
+    const previousTerminal =
+      previous.terminalStatus === "finished" ||
+      previous.terminalStatus === "cancelled" ||
+      previous.terminalStatus === "error";
+    if (previousTerminal && incoming.observationState === "unavailable") {
+      delete incoming.observationState;
+      delete incoming.observationFreshAt;
+    }
     let merged = mergeAttemptProjection(previous, incoming);
     if (previous.terminalStatus === "finished" || previous.terminalStatus === "cancelled") {
       merged = { ...merged, terminalStatus: previous.terminalStatus };

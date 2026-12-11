@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import {
   gitMandateInconsistencies,
+  gitMandatePresentation,
   gitMandateProjectionLines,
   gitScopeFromStatedMandate,
   publicationOpsPhrase,
@@ -17,7 +18,11 @@ import {
 import { assessHandoffIdentity } from "@/domains/execution/triple-restitution";
 import { readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { restitutionBootAction } from "@/domains/execution/cursor-autonomous-restitution";
-import { mergeAttemptProjection } from "@/domains/execution/attempt-observation";
+import {
+  mergeAttemptProjection,
+  observationFacts,
+  restitutionCollectionConcluded,
+} from "@/domains/execution/attempt-observation";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 
 const body = (gitScope: TechnicalContractBody["gitScope"]): TechnicalContractBody => ({
@@ -289,5 +294,125 @@ describe("observation integrity", () => {
     expect(facts.join(" ")).toMatch(/Modèle demandé : composer-2.5/);
     expect(facts.join(" ")).toMatch(/non établi/);
     expect(facts.join(" ")).not.toMatch(/composer-2.5.*observé/);
+  });
+
+  it("applies only new observation facts onto the locked state", () => {
+    const stale = {
+      stopRequestedAt: null,
+      stopObservedAt: null,
+      transmissionText: "ancien",
+      transmissionFingerprint: "ancien",
+      terminalStatus: "finished" as const,
+      reportMarkdown: null,
+      restitutionPipelineStatus: null,
+      observationState: "unavailable" as const,
+      observationFreshAt: "2099-01-01T00:00:00.000Z",
+      observations: [{ key: "late", kind: "activity" as const, source: "SDK" as const, observedAt: "t", summary: "tardif" }],
+    };
+    const facts = observationFacts(stale);
+    expect(facts).not.toHaveProperty("stopRequestedAt");
+    expect(facts).not.toHaveProperty("transmissionFingerprint");
+    expect(facts).not.toHaveProperty("restitutionPipelineStatus");
+    expect(facts.observationFreshAt).toBeNull();
+    const merged = mergeAttemptProjection(
+      {
+        stopRequestedAt: "2026-12-11T10:00:00.000Z",
+        stopObservedAt: "2026-12-11T10:01:00.000Z",
+        transmissionText: "texte",
+        transmissionFingerprint: "fp",
+        terminalStatus: "cancelled",
+        reportMarkdown: "rapport",
+        reportStatus: "RECEIVED",
+        restitutionPipelineStatus: "PARTIAL",
+        restitutionHandoffId: "rh_1",
+        observationFreshAt: "2026-12-11T09:00:00.000Z",
+        observations: [{ key: "stop", kind: "stop_requested", source: "PILOT", observedAt: "t", summary: "arrêt" }],
+      },
+      facts,
+    );
+    expect(merged.stopRequestedAt).toBe("2026-12-11T10:00:00.000Z");
+    expect(merged.stopObservedAt).toBe("2026-12-11T10:01:00.000Z");
+    expect(merged.transmissionFingerprint).toBe("fp");
+    expect(merged.transmissionText).toBe("texte");
+    expect(merged.terminalStatus).toBe("cancelled");
+    expect(merged.reportMarkdown).toBe("rapport");
+    expect(merged.reportStatus).toBe("RECEIVED");
+    expect(merged.restitutionPipelineStatus).toBe("PARTIAL");
+    expect(merged.restitutionHandoffId).toBe("rh_1");
+    expect(merged.observations?.map((item) => item.key)).toEqual(["stop", "late"]);
+  });
+
+  it("does not replay a concluded collection and resumes an unfinished one", () => {
+    expect(restitutionCollectionConcluded({ restitutionPipelineStatus: "COMPLETE" })).toBe(true);
+    expect(restitutionCollectionConcluded({
+      restitutionPipelineStatus: "PARTIAL",
+      tripleRestitution: { collectedAt: "t" },
+    })).toBe(true);
+    expect(restitutionCollectionConcluded({ restitutionPipelineStatus: "PARTIAL" })).toBe(false);
+    expect(restitutionCollectionConcluded({ restitutionPipelineStatus: "COLLECTING" })).toBe(false);
+    expect(restitutionCollectionConcluded({})).toBe(false);
+  });
+});
+
+describe("cockpit finish", () => {
+  it("names the operational synthesis from known facts", () => {
+    expect(cockpitSynthesis({
+      terminalStatus: "finished",
+      sdkAvailability: "received",
+      handoffAvailability: "accessible",
+      productionsAvailability: "publication_observed",
+    }).join(" ")).toMatch(/terminée/);
+    expect(cockpitSynthesis({
+      terminalStatus: "finished",
+      sdkAvailability: "received",
+      handoffAvailability: "accessible",
+      productionsAvailability: "publication_observed",
+    }).join(" ")).toMatch(/publiés/);
+    expect(cockpitSynthesis({
+      terminalStatus: "finished",
+      sdkAvailability: "received",
+    }).join(" ")).toMatch(/partiel/);
+    expect(cockpitSynthesis({
+      terminalStatus: "finished",
+    }).join(" ")).not.toMatch(/publiés/);
+    expect(cockpitSynthesis({
+      terminalStatus: null,
+      observationState: "unavailable",
+    }).join(" ")).toMatch(/indisponible/);
+    expect(cockpitSynthesis({
+      stopRequestedAt: "t",
+      terminalStatus: null,
+    }).join(" ")).toMatch(/confirmation/);
+  });
+
+  it("renders the git scope as structured rows without authorizing an observed branch", () => {
+    const presented = gitMandatePresentation({
+      required: true,
+      repositoryFullName: "horizon/app",
+      baseRef: "main",
+      workBranch: "qual/ex-008-v2",
+      branchChoice: "delegated",
+      gitEffect: "mutate",
+      publicationOps: ["create_branch", "commit", "push"],
+    }, null);
+    expect(presented.rows.map((row) => row.title)).toEqual([
+      "horizon/app",
+      "qual/ex-008-v2",
+      "Base : main",
+      "Création de branche · Commit · Publication",
+    ]);
+    expect(presented.rows.map((row) => row.detail)).toContain("Modification du dépôt");
+    expect(presented.rows.map((row) => row.detail)).toContain("Branche proposée · Choix délégué");
+    expect(presented.rows.map((row) => `${row.title} ${row.detail ?? ""}`).join(" ")).not.toMatch(/Git est nécessaire/);
+    const declared = gitMandatePresentation({
+      required: true,
+      repositoryFullName: "horizon/app",
+      workBranch: "qual/ex-008-v2",
+      branchChoice: "imposed",
+      gitEffect: "read",
+    }, "qual/other");
+    expect(declared.rows.some((row) => row.title === "qual/other" && row.detail === "Branche déclarée")).toBe(true);
+    expect(declared.rows.some((row) => row.title === "qual/ex-008-v2" && row.detail === "Branche imposée")).toBe(true);
+    expect(gitMandatePresentation(null).rows[0]?.title).toBe("Besoin Git non indiqué");
   });
 });

@@ -116,6 +116,53 @@ export function mergeAttemptProjection(
   };
 }
 
+const OBSERVATION_FACT_KEYS = [
+  "terminalStatus",
+  "lastActivitySummary",
+  "reportStatus",
+  "limits",
+  "observationState",
+  "observationFreshAt",
+  "observationSuspensionReason",
+  "appliedModelId",
+  "providerDurationMs",
+  "observations",
+  "reportMarkdown",
+  "sdkOriginalReport",
+] as const;
+
+/**
+ * Facts a provider read may add. Identity, STOP, transmission, restitution and
+ * timestamps already stored are absent, so a stale snapshot cannot put them back.
+ */
+export function observationFacts(patch: Partial<CursorLiveProjection>): Partial<CursorLiveProjection> {
+  const out: Partial<CursorLiveProjection> = {};
+  for (const key of OBSERVATION_FACT_KEYS) {
+    const value = patch[key];
+    if (value === undefined) continue;
+    (out as Record<string, unknown>)[key] = value;
+  }
+  if (out.observationState === "unavailable") {
+    out.observationFreshAt = null;
+  }
+  return out;
+}
+
+/** A concluded collection is not replayed. An unfinished one may resume. */
+export function restitutionCollectionConcluded(live: {
+  restitutionPipelineStatus?: string | null;
+  restitutionCompletedAt?: string | null;
+  restitutionQualificationId?: string | null;
+  tripleRestitution?: { collectedAt?: string | null } | null;
+}): boolean {
+  const status = live.restitutionPipelineStatus ?? null;
+  if (status === "COMPLETE") return true;
+  const stamped = Boolean(live.tripleRestitution?.collectedAt || live.restitutionCompletedAt);
+  if ((status === "PARTIAL" || status === "FAILED") && stamped) return true;
+  if (status === "FAILED" && live.restitutionQualificationId) return true;
+  return false;
+}
+
 const STRONG_AVAILABILITY = new Set([
   "received",
   "accessible",

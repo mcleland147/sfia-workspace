@@ -220,6 +220,78 @@ export function gitMandateReading(scope: {
   };
 }
 
+export type GitPresentationRow = {
+  icon: "repository" | "branch" | "base" | "operations";
+  title: string;
+  detail: string | null;
+};
+
+function effectDetail(effect: "read" | "mutate" | "none" | null | undefined): string | null {
+  if (effect === "read") return "Consultation";
+  if (effect === "mutate") return "Modification du dépôt";
+  if (effect === "none") return "Aucun effet Git";
+  return null;
+}
+
+/** Visual rows for the cockpit. They do not change the canonical mandate. */
+export function gitMandatePresentation(
+  scope: Parameters<typeof gitMandateReading>[0],
+  observedBranch?: string | null,
+): { rows: GitPresentationRow[]; alert: string | null } {
+  const reading = gitMandateReading(scope);
+  if (!scope) return { rows: [{ icon: "repository", title: "Besoin Git non indiqué", detail: null }], alert: null };
+  if (scope.determinantUnknown) {
+    return { rows: [{ icon: "repository", title: "Besoin Git non établi", detail: null }], alert: reading.alert };
+  }
+  if (!scope.required) {
+    return { rows: [{ icon: "repository", title: "Git n'est pas nécessaire", detail: effectDetail(scope.gitEffect) }], alert: reading.alert };
+  }
+  const rows: GitPresentationRow[] = [];
+  const repo = scope.repositoryFullName?.trim() || "Dépôt non nommé";
+  rows.push({ icon: "repository", title: repo, detail: effectDetail(scope.gitEffect) ?? "Effet non établi" });
+  const mandated = scope.workBranch?.trim() || "";
+  const observed = observedBranch?.trim() || "";
+  if (scope.branchChoice === "delegated") {
+    rows.push({
+      icon: "branch",
+      title: mandated || "Choix délégué",
+      detail: mandated ? "Branche proposée · Choix délégué" : "Nom non indiqué",
+    });
+  } else if (scope.branchChoice === "imposed") {
+    rows.push({
+      icon: "branch",
+      title: mandated || "Branche imposée",
+      detail: mandated ? "Branche imposée" : "Nom absent",
+    });
+  } else if (mandated) {
+    rows.push({ icon: "branch", title: mandated, detail: "Branche prévue" });
+  }
+  if (observed && observed !== mandated) {
+    rows.push({ icon: "branch", title: observed, detail: "Branche déclarée" });
+  } else if (observed && mandated) {
+    const branch = rows.find((row) => row.icon === "branch");
+    if (branch?.detail) branch.detail = `${branch.detail} · déclarée`;
+  }
+  const base = scope.baseRef?.trim();
+  if (base) rows.push({ icon: "base", title: `Base : ${base}`, detail: null });
+  if (scope.gitEffect !== "read" && scope.gitEffect !== "none") {
+    if (scope.publicationOps == null) {
+      rows.push({ icon: "operations", title: "Opérations non établies", detail: null });
+    } else if (scope.publicationOps.length === 0) {
+      rows.push({ icon: "operations", title: "Aucune opération de publication", detail: null });
+    } else {
+      rows.push({
+        icon: "operations",
+        title: scope.publicationOps.map(publicationLabel).join(" · "),
+        detail: scope.excludedPublicationOps && scope.excludedPublicationOps.length > 0
+          ? `Exclues : ${scope.excludedPublicationOps.join(", ")}`
+          : null,
+      });
+    }
+  }
+  return { rows, alert: reading.alert };
+}
+
 export function gitMandateInstructionNote(scope: TechnicalContractBody["gitScope"]): string | null {
   if (!scope) return null;
   const issues = gitMandateInconsistencies(scope);

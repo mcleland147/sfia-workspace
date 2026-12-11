@@ -1,7 +1,7 @@
 "use client";
 
 import { SafeMarkdown } from "@/components/SafeMarkdown";
-import { gitMandateReading } from "@/domains/execution/git-mandate";
+import { gitMandatePresentation, gitMandateReading } from "@/domains/execution/git-mandate";
 import { cockpitSynthesis } from "@/domains/execution/realization-activity";
 import {
   durationCaption,
@@ -129,6 +129,21 @@ function ActivityGlyph({ name }: { name: string }) {
       <svg {...common}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M5.4 8.2 7.1 9.9 10.7 6.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
     );
   }
+  if (name === "repository") {
+    return (
+      <svg {...common}><path d="M8 2.2 13.2 5.1v5.8L8 13.8 2.8 10.9V5.1L8 2.2Z" stroke="currentColor" strokeWidth="1.3" /><circle cx="8" cy="8" r="1.5" fill="currentColor" /></svg>
+    );
+  }
+  if (name === "base") {
+    return (
+      <svg {...common}><path d="M3 5.2 8 3l5 2.2L8 7.4 3 5.2Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /><path d="M3 8 8 10.2 13 8M3 10.8 8 13l5-2.2" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
+    );
+  }
+  if (name === "commit") {
+    return (
+      <svg {...common}><circle cx="8" cy="8" r="2.1" stroke="currentColor" strokeWidth="1.3" /><path d="M8 3.2v2.4M8 10.4v2.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>
+    );
+  }
   if (name === "refresh") {
     return (
       <svg {...common}><path d="M13 8a5 5 0 1 1-1.2-3.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /><path d="M13 2.8V5.2H10.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -178,12 +193,16 @@ export function RealizationFollowup(props: Props) {
   const repositoryLine = sameRepository
     ? props.repository
     : `Autorisé ${props.authorizedRepository ?? "non établi"} · observé ${props.repository ?? "non observé"}`;
-  const gitReading = gitMandateReading(props.gitScope);
+  const gitReading = gitMandatePresentation(props.gitScope, props.observedBranch);
   const synthesis = cockpitSynthesis({
     terminalStatus: props.source.terminalStatus,
     stopRequestedAt: props.source.stopRequestedAt,
     stopObservedAt: props.source.stopObservedAt,
+    observationState: props.source.observationState,
     observations: props.source.observations,
+    sdkAvailability: props.restitutions.find((item) => item.key === "report")?.availability,
+    handoffAvailability: props.restitutions.find((item) => item.key === "handoff")?.availability,
+    productionsAvailability: props.restitutions.find((item) => item.key === "productions")?.availability,
   });
   const refreshKind = view.action === "reconcile" || view.kind === "running" || view.kind === "blocked" || view.kind === "stop_requested"
     ? "reconcile"
@@ -211,9 +230,18 @@ export function RealizationFollowup(props: Props) {
           </section>
           <section className="fig-followup-card" data-testid="followup-git">
             <h4>Périmètre Git</h4>
-            {gitReading.lines.map((line) => <p key={line}>{line}</p>)}
-            {props.observedBranch ? <p>Branche déclarée : {props.observedBranch}.</p> : null}
-            {repositoryLine !== props.repository ? <p>{repositoryLine}</p> : null}
+            {gitReading.rows.map((row) => (
+              <p className="fig-followup-git-row" key={`${row.icon}-${row.title}`}>
+                <span className="fig-followup-glyph" data-icon={row.icon === "operations" ? "commit" : row.icon}>
+                  <ActivityGlyph name={row.icon === "operations" ? "commit" : row.icon} />
+                </span>
+                <span>
+                  <strong>{row.title}</strong>
+                  {row.detail ? <span>{row.detail}</span> : null}
+                </span>
+              </p>
+            ))}
+            {repositoryLine !== props.repository ? <p className="fig-followup-meta">{repositoryLine}</p> : null}
             {gitReading.alert ? <p className="fig-followup-alert" data-testid="followup-git-alert">{gitReading.alert}</p> : null}
             <details className="fig-followup-limits" data-testid="followup-limits">
               <summary>Consulter les limites</summary>
@@ -221,7 +249,7 @@ export function RealizationFollowup(props: Props) {
             </details>
           </section>
           <section className="fig-followup-card" data-testid="followup-reminder">
-            <h4 className="fig-followup-note-title">À retenir</h4>
+            <h4 className="fig-followup-note-title">Synthèse opérationnelle</h4>
             {synthesis.map((line) => <p key={line}>{line}</p>)}
           </section>
           </div>
@@ -312,11 +340,11 @@ export function RealizationFollowup(props: Props) {
                   className="fig-followup-refresh"
                   data-testid="followup-refresh"
                   aria-label="Actualiser l'activité"
+                  title="Actualiser l'activité"
                   disabled={props.busy}
                   onClick={() => props.onAction(refreshKind)}
                 >
                   <ActivityGlyph name="refresh" />
-                  <span>Actualiser</span>
                 </button>
               </div>
               <div className="fig-followup-activity" data-testid="followup-events" aria-live="polite">

@@ -25,7 +25,13 @@ import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./curso
 import { isClaimActive, readClaim, releaseClaim, writeClaimInto } from "./claim-lease";
 import { contractStatusAdmitsExecution } from "./contract-execution-admission";
 import { continuityTestHooks, lockRealization } from "./realization-continuity";
-import { executionRefusalRecorded, mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
+import {
+  executionRefusalRecorded,
+  mergeAttemptProjection,
+  observationFacts,
+  restitutionCollectionConcluded,
+  type AttemptObservation,
+} from "./attempt-observation";
 import { restrictIncomingContent } from "./handoff-integrity";
 import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES, canonicalGitHubRepository } from "./restitution-format";
 import { sdkOriginalFromAdapterText } from "./triple-restitution";
@@ -123,19 +129,24 @@ async function persistObservedProjection(
     )[0];
     if (!row) return null;
     const current = parseLive(row.resultJson);
-    const {
-      stopRequestedAt: _ignoredStop,
-      transmissionText: _ignoredText,
-      transmissionFingerprint: _ignoredFp,
-      limits: incomingLimits,
-      ...safePatch
-    } = patch;
+    const facts = observationFacts(patch);
+    const established =
+      current.terminalStatus === "finished" ||
+      current.terminalStatus === "cancelled" ||
+      current.terminalStatus === "error";
+    if (facts.observationState === "unavailable" && established) {
+      delete facts.observationState;
+      delete facts.observationFreshAt;
+    } else if (facts.observationState === "unavailable") {
+      facts.observationFreshAt = null;
+    }
+    const incomingLimits = facts.limits;
     const stopConfirmed =
-      safePatch.terminalStatus === "cancelled" && current.stopRequestedAt && !current.stopObservedAt
+      facts.terminalStatus === "cancelled" && current.stopRequestedAt && !current.stopObservedAt
         ? new Date().toISOString()
         : undefined;
     const live = mergeAttemptProjection(current, {
-      ...safePatch,
+      ...facts,
       limits: [...new Set([...(current.limits ?? []), ...(incomingLimits ?? [])])],
       ...(stopConfirmed ? { stopObservedAt: stopConfirmed } : {}),
     });
@@ -154,6 +165,37 @@ async function persistObservedProjection(
       })
       .where(eq(effectAttempts.id, attemptId));
     return { status, live };
+  });
+}
+
+/** Collects a terminal restitution once. A concluded collection is left as stored. */
+export async function ensureTerminalRestitution(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<void> {
+  const current = (
+    await db.select().from(effectAttempts).where(eq(effectAttempts.id, input.attemptId)).limit(1)
+  )[0];
+  if (!current) return;
+  const live = parseLive(current.resultJson);
+  const terminal =
+    live.terminalStatus === "finished" ||
+    live.terminalStatus === "error" ||
+    live.terminalStatus === "cancelled";
+  if (!terminal || restitutionCollectionConcluded(live)) return;
+  const { collectTripleRestitution } = await import("./triple-restitution");
+  await collectTripleRestitution({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+  });
+  const { runAutonomousRestitutionAfterTerminal } = await import("./cursor-autonomous-restitution");
+  await runAutonomousRestitutionAfterTerminal({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+    attachNoraCognitive: false,
   });
 }
 
@@ -2338,120 +2380,79 @@ export async function reconcileCursorExecution(input: {
               },
             ]
           : [];
-    const nextLive: CursorLiveProjection = mergeAttemptProjection(live, {
-      terminalStatus: observed.terminalStatus ?? live.terminalStatus,
-      lastActivitySummary: observed.lastActivitySummary ?? live.lastActivitySummary,
-      reportStatus: observed.terminalStatus === "finished" ? "EXPECTED" : live.reportStatus,
-      limits: [...new Set([...limits, ...(observed.limits ?? [])])],
-      ...(observed.observationRead
-        ? { observationState: "current" as const, observationFreshAt: observedAt, observationSuspensionReason: null }
+    const observedOriginal = observed.resultText
+      ? sdkOriginalFromAdapterText({
+          text: observed.resultText,
+          attemptId: row.id,
+          mode: effectObservationMode(plan.effectProviderMode, observed.limits),
+          agentId: live.agentId,
+          runId: live.runId,
+        })
+      : null;
+    const observedReport =
+      observedOriginal?.secretRestricted || observedOriginal?.parseStatus === "too_large"
+        ? null
+        : observed.resultText ?? null;
+    const terminal =
+      observed.terminalStatus === "finished" ||
+      observed.terminalStatus === "error" ||
+      observed.terminalStatus === "cancelled";
+    const facts = observationFacts({
+      ...(observed.terminalStatus ? { terminalStatus: observed.terminalStatus } : {}),
+      ...(observed.observationRead && observed.lastActivitySummary
+        ? { lastActivitySummary: observed.lastActivitySummary }
         : {}),
+      limits: observed.limits ?? [],
+      ...(observed.observationRead
+        ? {
+            observationState: "current" as const,
+            observationFreshAt: observedAt,
+            observationSuspensionReason: null,
+          }
+        : { observationState: "unavailable" as const }),
       ...(observed.appliedModelId ? { appliedModelId: observed.appliedModelId } : {}),
       ...(typeof observed.providerDurationMs === "number"
         ? { providerDurationMs: observed.providerDurationMs }
         : {}),
-      ...(observed.terminalStatus === "cancelled" && live.stopRequestedAt && !live.stopObservedAt
-        ? { stopObservedAt: observedAt }
-        : {}),
       observations: [...activityRows, ...terminalRows],
+      ...(observed.resultText
+        ? { reportMarkdown: observedReport, sdkOriginalReport: observedOriginal }
+        : {}),
     });
-    const terminal =
-      nextLive.terminalStatus === "finished" ||
-      nextLive.terminalStatus === "error" ||
-      nextLive.terminalStatus === "cancelled";
-    if (terminal) {
-      const observedOriginal = observed.resultText
-        ? sdkOriginalFromAdapterText({
-            text: observed.resultText,
-            attemptId: row.id,
-            mode: effectObservationMode(plan.effectProviderMode, observed.limits),
-            agentId: nextLive.agentId,
-            runId: nextLive.runId,
-          })
-        : null;
-      const observedReport =
-        observedOriginal?.secretRestricted || observedOriginal?.parseStatus === "too_large"
-          ? null
-          : observed.resultText ?? null;
-      const payload = {
-        ...nextLive,
-        ...(observed.resultText
-          ? { reportMarkdown: observedReport, sdkOriginalReport: observedOriginal }
-          : {}),
-      };
-      if (claim && isClaimActive(claim)) {
-        try {
-          await persistCursorOwnedResult({
-            attemptId: row.id,
-            claimToken: claim.claimToken,
-            resultJson: JSON.stringify(payload),
-            status: "COMPLETED",
-            release: true,
-          });
-        } catch (error) {
-          if (!(error instanceof StudioError) || !error.message.includes("DISPATCHED perdu")) throw error;
-          const current = (
-            await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
-          )[0];
-          if (!current) throw error;
-          return {
-            attemptId: row.id,
-            status: current.status,
-            live: parseLive(current.resultJson),
-            limits: parseLive(current.resultJson).limits ?? [],
-          };
-        }
-      } else {
-        const persisted = await persistObservedProjection(row.id, payload, { completeIfDispatched: true });
-        if (persisted) {
-          return {
-            attemptId: row.id,
-            status: persisted.status as "COMPLETED",
-            live: persisted.live,
-            limits: persisted.live.limits ?? [],
-            scriptedReportMarkdown: observedReport,
-          };
-        }
-      }
-      // C21 — autonomous restitution after LIVE terminal.
+    if (terminal && claim && isClaimActive(claim)) {
       try {
-        const { collectTripleRestitution } = await import("./triple-restitution");
-        await collectTripleRestitution({
-          pilotId: input.pilotId,
-          projectId: input.projectId,
+        await persistCursorOwnedResult({
           attemptId: row.id,
+          claimToken: claim.claimToken,
+          resultJson: JSON.stringify(facts),
+          status: "COMPLETED",
+          release: true,
         });
-        const { runAutonomousRestitutionAfterTerminal } = await import(
-          "./cursor-autonomous-restitution"
-        );
-        await runAutonomousRestitutionAfterTerminal({
-          pilotId: input.pilotId,
-          projectId: input.projectId,
-          attemptId: row.id,
-          attachNoraCognitive: false,
-        });
-      } catch {
-        /* collection must not break reconcile */
+      } catch (error) {
+        if (!(error instanceof StudioError) || !error.message.includes("DISPATCHED perdu")) throw error;
       }
-      return {
-        attemptId: row.id,
-        status: "COMPLETED" as const,
-        live: nextLive,
-        limits: nextLive.limits ?? [],
-        scriptedReportMarkdown: observedReport,
-      };
+    } else {
+      await persistObservedProjection(row.id, facts, { completeIfDispatched: terminal });
     }
-    const failedObservation = { ...nextLive, observationState: "unavailable" as const };
-    delete failedObservation.observationFreshAt;
-    const persisted = await persistObservedProjection(
-      row.id,
-      observed.observationRead ? nextLive : failedObservation,
-    );
+    try {
+      await ensureTerminalRestitution({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        attemptId: row.id,
+      });
+    } catch {
+      /* collection must not break reconcile */
+    }
+    const current = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+    )[0];
+    const persistedLive = current ? parseLive(current.resultJson) : live;
     return {
       attemptId: row.id,
-      status: (persisted?.status ?? "DISPATCHED") as "DISPATCHED",
-      live: persisted?.live ?? nextLive,
-      limits: persisted?.live.limits ?? nextLive.limits ?? [],
+      status: current?.status ?? row.status,
+      live: persistedLive,
+      limits: persistedLive.limits ?? [],
+      ...(observedReport ? { scriptedReportMarkdown: observedReport } : {}),
     };
   }
 

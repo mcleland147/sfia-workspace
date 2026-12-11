@@ -308,3 +308,36 @@ Publication : nouveau candidat de code et documentation sur la même branche dé
 Réserves conservées : CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE ; fraîcheur réelle de getRun/conversation sur run détaché ; possible réapparition d'une activité sans identifiant après redémarrage ; modèle servi non établi (A11) ; rendu final à revoir. Les réserves de preuve LIVE ne bloquent pas à elles seules la mise à disposition pour qualification. L'interruption réelle demeure un critère de réception. Aucun nouveau run ni GO REAL dans la finalisation. Après revue du candidat final : GO RECETTE distinct, puis qualification réelle sous mandats spécifiques et réception Morris.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; CANDIDATE 90a5385c REVIEWED — TARGETED CORRECTION VALIDATED, NOT IMPLEMENTED ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Roadmap main et décisions historiques inchangées ; synchronisation structurante à traiter sous mandat approprié.
+
+## 14. Checkpoint de finalisation ciblée — 11/12/2026
+
+**Mandat :** finalisation technique T1–T2 et finitions UX1–UX4 sur le candidat documentaire `2d617d9d135df936816604a22409bdfb3d7c0bb0`. DEV seulement. Aucun dispatch réel. Aucune promotion RECETTE. Version `0.0.0-dev`. SDK `@cursor/sdk` 1.4.2 inchangé.
+
+### 14.1 Corrections
+
+- T1. Les deux issues terminales de l'observation LIVE, avec claim actif et sans claim, appellent `ensureTerminalRestitution`. Une collecte déjà conclue (`COMPLETE`, ou `PARTIAL`/`FAILED` horodatée, ou `FAILED` déjà qualifiée) n'est pas rejouée. Une collecte inachevée peut reprendre. Aucun appel Nora. La réponse relit la ligne persistée.
+- T2. `observationFacts` ne transmet que les faits nouveaux. L'écriture sous verrou, avec ou sans claim, ne réinjecte pas l'instantané pré-lecture : STOP, arrêt confirmé, terminal déjà établi, transmission, rapport, restitution et horodatages restent ceux de la ligne relue. Un échec d'observation ne rafraîchit pas l'horodatage de fraîcheur.
+
+### 14.2 Finitions UX
+
+- UX1. Le rafraîchissement est un bouton icône de 32 px. Nom accessible et infobulle : « Actualiser l'activité ».
+- UX2. Les statuts et chevrons occupent la fin de la ligne, dans la zone de contenu du panneau. Les états non consultables restent lisibles.
+- UX3. Le périmètre Git est une liste de lignes icônées : dépôt et effet, branche proposée, imposée ou déclarée, base, opérations. Le mandat canonique n'est pas modifié. Une branche observée n'est pas inventée à partir de la branche prévue.
+- UX4. Le titre est « Synthèse opérationnelle ». Le texte dépend des faits : en cours, indisponible, arrêt demandé, arrêt confirmé, erreur, incertitude, retour partiel, ou fin avec publication et restitutions établies.
+
+### 14.3 Validations
+
+- Unitaires du lot : mandat, faits d'observation, synthèse, présentation Git, suivi. 22 tests passés.
+- PostgreSQL : collecte terminale sans claim, sans second passage ; observation avec claim qui conserve STOP, transmission et rapport, puis collecte. Les deux tests nouveaux passent.
+- La suite historique C4 « collects the three objects after Oui without D8 » échoue aussi sur le commit `2d617d9d`, avant ces corrections : la restitution autonome insère déjà une qualification déterministe. Dette préexistante, non traitée ici.
+- Navigateur DEV 3100, harness visuel, Cursor et GitHub scriptés. Desktop : terminée, en cours, arrêt demandé, retour partiel. Largeur 390 : terminée, sans débordement de document. Clic du rapport ouvre la lecture. Le rail mobile mesure 0×0 ; aucun élément fixe ne recouvre le périmètre Git.
+- Captures : `/var/folders/b9/5c00r70d7_l8kjth6vpfmn8m0000gn/T/cursor/screenshots/finalization-finished-desktop.png`, `finalization-running-desktop.png`, `finalization-stop-desktop.png`, `finalization-partial-desktop.png`, `finalization-finished-390.png`.
+- RECETTE 3200 non modifiée. Port 3100 inchangé de processus au moment du contrôle initial.
+
+### 14.4 Critères et réserves
+
+CA01, CA02, CA03, CA06, CA08, CA09, CA10 et CA11 restent couverts au niveau déterministe déjà établi, avec T1 et T2 en renforcement de CA06 et CA08. CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE restent ouverts. Ils ne bloquent pas ce candidat DEV.
+
+N05 et N06 ne sont pas réceptionnés. N07 reste différé. N08 n'est pas lancé. Aucune release. Le SHA du candidat est celui du commit `fix(next): finalize realization collection and cockpit` sur `fix/next-governed-realization`, reporté dans le Review Pack après publication.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; N05–N06 FINAL CANDIDATE SUBJECT TO REVIEW ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO NEW REAL DISPATCH ; NO RECETTE PROMOTION ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
