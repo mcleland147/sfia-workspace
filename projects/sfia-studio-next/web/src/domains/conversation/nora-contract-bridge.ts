@@ -22,6 +22,74 @@ import {
 import { appendActivityEvent } from "./activity-projection";
 import type { NoraTurnQualification } from "./semantic-qualification";
 
+/**
+ * What the conversation service may copy onto the bridge.
+ * A same-intervention production keeps its stated intervention and does not
+ * become a corrective filiation because an origin was also named.
+ */
+export function continuityRefsForContractBridge(input: {
+  operation: string | null;
+  productionInterventionId?: string | null;
+  filiated: boolean;
+  continuityInterventionId?: string | null;
+  continuityContractId?: string | null;
+  continuityAttemptId?: string | null;
+}): {
+  interventionId: string | null;
+  originContractId: string | null;
+  originAttemptId: string | null;
+} {
+  if (input.operation === "same_intervention") {
+    return {
+      interventionId: input.productionInterventionId ?? null,
+      originContractId: null,
+      originAttemptId: null,
+    };
+  }
+  if (input.filiated) {
+    return {
+      interventionId: input.continuityInterventionId ?? null,
+      originContractId: input.continuityContractId ?? null,
+      originAttemptId: input.continuityAttemptId ?? null,
+    };
+  }
+  return { interventionId: null, originContractId: null, originAttemptId: null };
+}
+
+async function ownedContractIntervention(
+  pilotId: string,
+  projectId: string,
+  contractId: string,
+): Promise<string | "missing"> {
+  const { getTechnicalContract } = await import("@/domains/execution/technical-contract");
+  try {
+    const found = await getTechnicalContract({ pilotId, projectId, contractId });
+    return found.interventionId ?? "missing";
+  } catch {
+    return "missing";
+  }
+}
+
+async function ownedAttemptIntervention(
+  pilotId: string,
+  projectId: string,
+  attemptId: string,
+): Promise<string | "missing"> {
+  const { db } = await import("@/db/client");
+  const { effectAttempts } = await import("@/db/schema");
+  const { eq } = await import("drizzle-orm");
+  const row = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, attemptId)).limit(1))[0];
+  if (!row || row.pilotId !== pilotId || row.projectId !== projectId) return "missing";
+  let contractId: string | null = null;
+  try {
+    contractId = (JSON.parse(row.planJson || "{}") as { contractId?: string }).contractId ?? null;
+  } catch {
+    return "missing";
+  }
+  if (!contractId) return "missing";
+  return ownedContractIntervention(pilotId, projectId, contractId);
+}
+
 /** C14 — semantic prepare signal from structured qualification (not user-text regex). */
 export function semanticWantsCursorContractPrepare(
   qualification: NoraTurnQualification | null | undefined,
@@ -650,20 +718,50 @@ export async function bridgeNoraTurnToContractPreparation(
     };
   }
   const statedIntervention = input.interventionId ?? canonical.interventionId ?? null;
-  if (
-    operation === "same_intervention" &&
-    statedIntervention &&
-    resolved.interventionId &&
-    statedIntervention !== resolved.interventionId
-  ) {
-    return {
-      intentDetected,
-      correctiveIntent,
-      investigation: null,
-      prepared: null,
-      blockedReason: "Références incompatibles — aucune création",
-      cursorRedispatch: false,
-    };
+  if (operation === "same_intervention") {
+    const determinants = new Set<string>();
+    if (statedIntervention) determinants.add(statedIntervention);
+    if (resolved.interventionId) determinants.add(resolved.interventionId);
+    const originContractId = canonical.originContractId ?? null;
+    if (originContractId) {
+      const found = await ownedContractIntervention(input.pilotId, input.projectId, originContractId);
+      if (found === "missing") {
+        return {
+          intentDetected,
+          correctiveIntent,
+          investigation: null,
+          prepared: null,
+          blockedReason: "Contrat d'origine introuvable dans ce projet — aucune création",
+          cursorRedispatch: false,
+        };
+      }
+      determinants.add(found);
+    }
+    const originAttemptId = canonical.originAttemptId ?? null;
+    if (originAttemptId) {
+      const found = await ownedAttemptIntervention(input.pilotId, input.projectId, originAttemptId);
+      if (found === "missing") {
+        return {
+          intentDetected,
+          correctiveIntent,
+          investigation: null,
+          prepared: null,
+          blockedReason: "Tentative d'origine introuvable — aucune création",
+          cursorRedispatch: false,
+        };
+      }
+      determinants.add(found);
+    }
+    if (determinants.size > 1) {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: null,
+        prepared: null,
+        blockedReason: "Références incompatibles — aucune création",
+        cursorRedispatch: false,
+      };
+    }
   }
   if (operation === "same_intervention" && !statedIntervention && !resolved.interventionId) {
     return {

@@ -2177,6 +2177,7 @@ export async function postUserMessageAndNora(
             });
           }
           if (wantsPrepare) {
+            const { continuityRefsForContractBridge } = await import("./nora-contract-bridge");
             const observedSources = Array.isArray(reply.observedToolSources)
               ? reply.observedToolSources
               : [];
@@ -2213,14 +2214,14 @@ export async function postUserMessageAndNora(
               acceptanceCriteria: structuredCriteria,
               realizationOperation: filiated ? "corrective" : corrective ? null : operation,
               contractKey: production?.contractKey ?? null,
-              originContractId: filiated && continuity ? continuity.contractId : null,
-              originAttemptId: filiated && continuity ? continuity.attemptId : null,
-              interventionId:
-                operation === "same_intervention"
-                  ? (production?.interventionId ?? null)
-                  : filiated && continuity
-                    ? continuity.interventionId
-                    : null,
+              ...continuityRefsForContractBridge({
+                operation,
+                productionInterventionId: production?.interventionId ?? null,
+                filiated,
+                continuityInterventionId: continuity?.interventionId ?? null,
+                continuityContractId: continuity?.contractId ?? null,
+                continuityAttemptId: continuity?.attemptId ?? null,
+              }),
               title: production?.title ?? null,
               realizationSources: production?.realizationSources ?? null,
               willDo: production?.willDo ?? null,
