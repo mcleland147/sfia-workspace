@@ -53,7 +53,24 @@ R24, suivi §4 : pas de retour à la fraîcheur documentaire globale, à READY/C
 
 Aucun des cinq n'a montré une décision révoquée, une restriction active, un claim invalide ou un second envoi accepté. Ces contrôles, eux, ont réussi dans le même fichier.
 
-Le refus d'empreinte, de décision et de restriction reste dans `assertCurrentCursorAuthority`. READY n'est pas redevenu un gate. `contractStatusAdmitsExecution` retourne vrai pour DRAFT, NEEDS_REVISION et READY.
+Le refus d'empreinte, de décision et de restriction reste dans `assertCurrentCursorAuthority`. READY n'est pas redevenu un gate.
+
+```2:4:projects/sfia-studio-next/web/src/domains/execution/contract-execution-admission.ts
+export function contractStatusAdmitsExecution(status: string): boolean {
+  return status === "DRAFT" || status === "NEEDS_REVISION" || status === "READY";
+}
+```
+
+```429:434:projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
+  if (
+    input.contract.fingerprint !== input.plan.contractFingerprint ||
+    !contractStatusAdmitsExecution(input.contract.status)
+  ) {
+    throw new StudioError("REQUIRES_REQUALIFICATION", "Le contrat applicable a changé au point d'engagement");
+  }
+```
+
+Un contrat passé en DRAFT reste donc admissible. L'empreinte, elle, doit encore coïncider.
 
 Traitement proposé, non appliqué : retirer ou réécrire ces cinq oracles pour qu'ils décrivent R24. Ne pas restaurer READY/C5, la fraîcheur D4 globale, ni le second contrôle Git. Ce n'est pas un obstacle au prochain GO REAL.
 
