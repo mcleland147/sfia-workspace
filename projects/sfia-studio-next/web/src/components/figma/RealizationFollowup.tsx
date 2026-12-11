@@ -287,7 +287,22 @@ export function RealizationFollowup(props: Props) {
                   Consulter les limites
                 </span>
               </summary>
-              <p>{limitLine}</p>
+              {props.source.mandateLimitGroups && props.source.mandateLimitGroups.length > 0 ? (
+                props.source.mandateLimitGroups.map((group) => (
+                  <div key={group.title}>
+                    <p className="fig-followup-limit-title">{group.title}</p>
+                    <ul className="fig-followup-limit-list">
+                      {group.items.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  </div>
+                ))
+              ) : (props.source.mandateRestrictions ?? []).filter(Boolean).length > 0 ? (
+                <ul className="fig-followup-limit-list">
+                  {(props.source.mandateRestrictions ?? []).map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              ) : (
+                <p>{limitLine}</p>
+              )}
             </details>
           </section>
           <section className="fig-followup-card" data-testid="followup-reminder">

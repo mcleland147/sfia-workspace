@@ -649,7 +649,23 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  if (operation === "same_intervention" && !input.interventionId && (resolved.ambiguous || !resolved.interventionId)) {
+  const statedIntervention = input.interventionId ?? canonical.interventionId ?? null;
+  if (
+    operation === "same_intervention" &&
+    statedIntervention &&
+    resolved.interventionId &&
+    statedIntervention !== resolved.interventionId
+  ) {
+    return {
+      intentDetected,
+      correctiveIntent,
+      investigation: null,
+      prepared: null,
+      blockedReason: "Références incompatibles — aucune création",
+      cursorRedispatch: false,
+    };
+  }
+  if (operation === "same_intervention" && !statedIntervention && !resolved.interventionId) {
     return {
       intentDetected,
       correctiveIntent,
@@ -700,7 +716,7 @@ export async function bridgeNoraTurnToContractPreparation(
     }
   }
   if (operation === "same_intervention") {
-    input = { ...input, interventionId: input.interventionId ?? resolved.interventionId };
+    input = { ...input, interventionId: statedIntervention ?? resolved.interventionId };
   }
   if (operation === "new_mission" || operation === "same_intervention") {
     input = {
@@ -741,11 +757,15 @@ export async function bridgeNoraTurnToContractPreparation(
       turnFence: input.turnFence,
       admittedFingerprint: input.admittedFingerprint,
       interventionId:
-        operation === "new_mission" || input.originContractId
+        operation === "new_mission"
           ? null
-          : (input.interventionId ?? resolved.interventionId),
-      correctsContractId: input.originContractId ?? null,
-      originAttemptId: input.originAttemptId ?? null,
+          : operation === "same_intervention"
+            ? (input.interventionId ?? resolved.interventionId)
+            : input.originContractId
+              ? null
+              : (input.interventionId ?? resolved.interventionId),
+      correctsContractId: operation === "same_intervention" ? null : (input.originContractId ?? null),
+      originAttemptId: operation === "same_intervention" ? null : (input.originAttemptId ?? null),
     });
     try {
       await appendActivityEvent({

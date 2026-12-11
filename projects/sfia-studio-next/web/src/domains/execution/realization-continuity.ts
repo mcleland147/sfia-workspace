@@ -686,7 +686,14 @@ export async function resolvePreparationContractKey(input: {
       ),
     );
   const keys = [...new Set(rows.map((row) => row.contractKey))];
-  if (keys.length > 1) return { contractKey: null, interventionId: null, ambiguous: true };
+  if (keys.length > 1) {
+    const interventions = [...new Set(rows.map((row) => row.interventionId).filter((id): id is string => Boolean(id)))];
+    return {
+      contractKey: null,
+      interventionId: interventions.length === 1 ? interventions[0]! : null,
+      ambiguous: true,
+    };
+  }
   if (keys.length === 0) return { contractKey: null, interventionId: null, ambiguous: false };
   return {
     contractKey: keys[0]!,

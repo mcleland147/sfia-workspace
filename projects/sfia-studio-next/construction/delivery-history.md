@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 11/12/2026 — continuité d'intervention, candidat DEV non livré en RECETTE
+
+Le correctif transmet la référence d'intervention explicite lors d'une nouvelle réalisation dans l'intervention existante. Version `0.0.0-dev`. RECETTE reste servie par `2aada52783fb04e147b317a0df55679d30fa8b4d`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de cette note est le commit `fix(next): preserve intervention continuity during contract preparation`.
+
 ## ÉTAT COURANT — 11/12/2026 — RECETTE livrée, candidat 2aada527
 
 Le runtime RECETTE sert `2aada52783fb04e147b317a0df55679d30fa8b4d`, arbre web `a9a84c0949f45d32f1ac816b2886ff54764dac95`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-governed-20261211`. Version `0.0.0-dev`. Schéma inchangé. Base RECETTE conservée. Smoke `/login` 200. Aucun nouveau dispatch. Le candidat précédent `c664fdd9` et son BUILD_ID `bSNjwhFFCJnGOdOop14uv` restent le retour arrière, non exécuté. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Cette note documentaire ne change pas l'arbre web servi.

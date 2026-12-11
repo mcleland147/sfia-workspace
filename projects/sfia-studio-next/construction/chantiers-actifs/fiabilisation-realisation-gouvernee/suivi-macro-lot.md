@@ -436,3 +436,22 @@ Livraison effective :
 Le contrôle visuel authentifié en RECETTE reste à Morris. Aucun test login n'a été réactivé. Aucun envoi Cursor.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; RECETTE DELIVERY AUTHORIZED IN THIS CYCLE ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO NEW REAL DISPATCH ; NO PR ; NO MERGE ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 17. Checkpoint de continuité contractuelle — 11/12/2026
+
+Morris a validé le rendu desktop en RECETTE et a engagé S1. Nora a compris deux fois une nouvelle réalisation dans l'intervention existante. Studio a refusé l'enregistrement les deux fois.
+
+Tours lus en lecture seule, conversation `conv_2ab58e41-17cd-41fe-9b87-4e7506239cb4` :
+
+- `tcmd_c00dcf60-ccc8-45a7-ba88-a6d8e94bc715`, 14:50 UTC
+- `tcmd_bd526798-851c-4760-a398-257cff209a4a`, 14:56 UTC
+
+Les deux sont COMPLETE. Les deux portent `same_intervention`, l'intervention ouverte `riv_f592bd8e-e539-4aea-82ac-68b0b88b842d` et le contrat d'origine `tctr_1a22778c-a73b-43b8-9376-cab07dca1867`. Le premier tour cite aussi la tentative `efx_4b0c0345-6836-48a7-97f0-b7842a306b76`. Le second ne la cite plus. La confirmation du Pilote n'a pas changé l'intervention structurée : elle était déjà présente. Aucun contrat ni tentative n'a été créé. La V3, empreinte `29ae888a8bc8`, reste rattachée à cette intervention. Le dépôt, la base `procura/approval-eligibility-v1`, le choix délégué et les opérations create_branch, commit, push étaient dans les arguments.
+
+Cause : `service.ts` ne transmettait `interventionId` que pour une filiation corrective. Le bridge recevait donc une intervention vide, ne la trouvait pas dans la préparation courante, et refusait toute déduction. Le contrôle de rattachement est conservé. La référence explicite de Nora est maintenant transmise, vérifiée, et ne transforme pas la nouvelle réalisation en révision. Une intervention partagée par plusieurs contrats n'est plus traitée comme une intervention inconnue. Une référence contradictoire, étrangère ou clôturée reste un refus sans écriture.
+
+Preuve PostgreSQL : nouveau contrat V1 DRAFT dans l'intervention identifiée, mandat Git de base non-main conservé, historique et nombre de tentatives inchangés, troisième contrat sans identifiant explicite lorsque l'intervention est unique, refus étranger, contradictoire et intervention clôturée. 31 tests du lot passent. Les icônes d'activité du harness mesurent toutes 16 px ; l'écart signalé n'est pas reproduit. Les limites structurées d'un contrat sont groupées ; la phrase unique du harness reste une liste sans catégorie inventée.
+
+CA01 n'est pas un PASS LIVE. CA02 reste à inspecter sur le contrat réel après livraison. S2 n'est pas autorisé. RECETTE n'est pas basculée.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 CONTRACT CONTINUITY FAILURE OBSERVED ; CA01 NOT SATISFIED ON THE CURRENT REAL SCENARIO ; CA02 LIVE CONTRACT VERIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

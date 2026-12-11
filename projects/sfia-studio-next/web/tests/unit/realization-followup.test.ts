@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { followupCollects, mandateRestrictionLine, mandateRestrictionsFromContract, observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
+import { followupCollects, mandateRestrictionGroups, mandateRestrictionLine, mandateRestrictionsFromContract, observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
 import { referenceRestitutions, referenceSource } from "@/components/figma/visual-reference-fixtures";
 import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
@@ -101,6 +101,11 @@ describe("realization follow-up projection", () => {
     })).toEqual(["Aucune publication au-delà du dépôt autorisé", "LIVE_SDK"]);
     expect(mandateRestrictionLine(mandateRestrictionsFromContract({ stopConditions: ["Aucune publication au-delà du dépôt autorisé"] }))).toBe("Aucune publication au-delà du dépôt autorisé");
     expect(mandateRestrictionLine([])).toBe("Aucune restriction de mandat distincte des diagnostics opérationnels.");
+    expect(mandateRestrictionGroups({
+      stopConditions: ["Première condition."],
+      reversibilityLimits: ["Limite applicable."],
+      gitScope: { restitutionFolderRule: "Dossier de restitution imposé." },
+    }).map((group) => group.title)).toEqual(["Conditions d'arrêt", "Restrictions Git", "Réversibilité"]);
     expect(followupCollects("running")).toBe(false);
     expect(followupCollects("finished_partial")).toBe(true);
     const led = projectFollowupEvents({

@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — continuité contractuelle, CA01 réel non satisfait
+
+Deux tours RECETTE ont refusé l'enregistrement alors que l'intervention était explicitement fournie. La correction DEV conserve le refus lorsqu'aucune intervention n'est établie, et enregistre un nouveau contrat V1 lorsqu'elle l'est. CA01 et CA02 LIVE restent ouverts. S2 n'est pas autorisé. RECETTE n'est pas mise à jour par ce correctif.
+
 ## Checkpoint — 11/12/2026 — RECETTE servie pour qualification Morris
 
 Le candidat `2aada527` est disponible sur le port 3200, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. Les définitions CA01–CA12 du §8 ne changent pas. La disponibilité RECETTE n'est pas un PASS des critères LIVE. La campagne S1–S6 reste à conduire. L'écart C4 reste réservé à N07.

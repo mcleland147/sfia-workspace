@@ -2215,7 +2215,12 @@ export async function postUserMessageAndNora(
               contractKey: production?.contractKey ?? null,
               originContractId: filiated && continuity ? continuity.contractId : null,
               originAttemptId: filiated && continuity ? continuity.attemptId : null,
-              interventionId: filiated && continuity ? continuity.interventionId : null,
+              interventionId:
+                operation === "same_intervention"
+                  ? (production?.interventionId ?? null)
+                  : filiated && continuity
+                    ? continuity.interventionId
+                    : null,
               title: production?.title ?? null,
               realizationSources: production?.realizationSources ?? null,
               willDo: production?.willDo ?? null,

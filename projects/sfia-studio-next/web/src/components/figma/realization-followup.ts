@@ -60,6 +60,8 @@ export type FollowupSource = {
   operationalDiagnostics?: string[] | null;
   /** Texts already stored on the contract. Absent means none was stated. */
   mandateRestrictions?: string[] | null;
+  /** Structured mandate limits. A flat historical list is not reclassified. */
+  mandateLimitGroups?: Array<{ title: string; items: string[] }> | null;
   /** @deprecated Operational diagnostics kept for existing callers. Not a mandate. */
   limits?: string[] | null;
   observations?: FollowupObservation[] | null;
@@ -407,6 +409,23 @@ export function mandateRestrictionsFromContract(body: {
     ...(body.reversibilityLimits ?? []),
     ...(folder ? [folder] : []),
   ].map((item) => item.trim()).filter(Boolean);
+}
+
+export function mandateRestrictionGroups(body: {
+  stopConditions?: string[] | null;
+  reversibilityLimits?: string[] | null;
+  gitScope?: { restitutionFolderRule?: string | null } | null;
+} | null | undefined): Array<{ title: string; items: string[] }> {
+  const items = (value: string[] | null | undefined) =>
+    (value ?? []).map((item) => item.trim()).filter(Boolean);
+  const groups: Array<{ title: string; items: string[] }> = [];
+  const stop = items(body?.stopConditions);
+  const folder = body?.gitScope?.restitutionFolderRule?.trim();
+  const reverse = items(body?.reversibilityLimits);
+  if (stop.length > 0) groups.push({ title: "Conditions d'arrêt", items: stop });
+  if (folder) groups.push({ title: "Restrictions Git", items: [folder] });
+  if (reverse.length > 0) groups.push({ title: "Réversibilité", items: reverse });
+  return groups;
 }
 
 /** Pilot-facing mandate line. The list is selected by provenance, not by spelling. */

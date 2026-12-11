@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { RealizationFollowup } from "./RealizationFollowup";
-import { mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
+import { mandateRestrictionGroups, mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
 import type { FollowupProduction } from "./RealizationFollowup";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
 import {
@@ -1295,6 +1295,7 @@ export function CursorRealizationSurface(props: {
             observationState: followedAttempt.live.observationState,
             operationalDiagnostics: followedAttempt.live.limits,
             mandateRestrictions: mandateRestrictionsFromContract(contract?.body),
+            mandateLimitGroups: mandateRestrictionGroups(contract?.body),
             limits: followedAttempt.live.limits,
             observations,
             preEffectResume: preEffectResumeOpen(followedAttempt),
