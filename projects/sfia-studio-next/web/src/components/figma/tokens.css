@@ -7022,6 +7022,25 @@
   flex-direction: column;
   gap: 5px;
 }
+.fig-cv-instruction-references {
+  margin-top: 8px;
+}
+.fig-cv-instruction-references summary,
+.fig-cv-instruction details summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d5deee;
+}
+.fig-cv-instruction-reading-note {
+  margin: 8px 0;
+  color: #a3b0c7;
+  font-size: 12px;
+}
+.fig-cv-instruction-references ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
 .fig-cv-instruction-link {
   border: 0;
   background: transparent;

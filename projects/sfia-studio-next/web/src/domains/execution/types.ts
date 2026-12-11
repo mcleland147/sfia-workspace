@@ -193,8 +193,19 @@ export type CursorLiveProjection = {
     category?: string | null;
     icon?: string | null;
     phase?: "started" | "completed" | "failed" | null;
+    toolType?: string | null;
     mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE" | "STUDIO";
   }>;
+  /**
+   * Minimal supervision timings. Reception, publication and provider-read
+   * duration stay distinct. No provider timestamp is invented.
+   */
+  supervisionTrace?: {
+    lastDeltaReceivedAt?: string | null;
+    lastActivityPublishedAt?: string | null;
+    lastGetRunDurationMs?: number | null;
+    lastConversationDurationMs?: number | null;
+  } | null;
   /** Model id reported by the provider. Absent means it was not established. */
   appliedModelId?: string | null;
   /** Provider duration when the SDK reports one. It is not the Studio observation span. */

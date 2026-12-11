@@ -27,6 +27,7 @@ export type AttemptObservation = {
   category?: string | null;
   icon?: string | null;
   phase?: "started" | "completed" | "failed" | null;
+  toolType?: string | null;
   mode: "SCRIPTED" | "LIVE" | "STUDIO";
 };
 
@@ -112,6 +113,10 @@ export function mergeAttemptProjection(
       patch.restitutionCollectionMode ?? previous.restitutionCollectionMode,
     sdkOriginalReport: previous.sdkOriginalReport ?? patch.sdkOriginalReport,
     tripleRestitution: mergeTripleRestitution(previous.tripleRestitution, patch.tripleRestitution),
+    supervisionTrace:
+      previous.supervisionTrace || patch.supervisionTrace
+        ? { ...previous.supervisionTrace, ...patch.supervisionTrace }
+        : previous.supervisionTrace,
     observations: boundObservations(observations),
   };
 }
@@ -129,6 +134,7 @@ const OBSERVATION_FACT_KEYS = [
   "observations",
   "reportMarkdown",
   "sdkOriginalReport",
+  "supervisionTrace",
 ] as const;
 
 /**

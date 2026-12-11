@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
 import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import {
   gitMandateInconsistencies,
@@ -7,9 +10,11 @@ import {
   gitScopeFromStatedMandate,
   publicationOpsPhrase,
 } from "@/domains/execution/git-mandate";
+import { presentInstructionReading } from "@/components/figma/realization-presentation";
 import {
   cockpitSynthesis,
   commandClass,
+  complementReplayActivities,
   dedupeActivities,
   mapConversationTurns,
   mapInteractionUpdate,
@@ -190,6 +195,81 @@ describe("activity grammar", () => {
     expect(replay).toHaveLength(2);
     expect(replay[0]?.key).not.toBe(replay[1]?.key);
     expect(JSON.stringify(replay)).not.toContain("secret");
+    const covered = complementReplayActivities(
+      [{ toolType: "edit", phase: "completed" }, { toolType: "edit", phase: "completed" }],
+      replay,
+    );
+    expect(covered).toHaveLength(0);
+    const extra = complementReplayActivities([{ toolType: "edit", phase: "completed" }], replay);
+    expect(extra).toHaveLength(1);
+    expect(extra[0]?.detail).toMatch(/instantané/);
+    expect(extra[0]?.key).not.toBe(first?.key);
+  });
+});
+
+describe("instruction reading", () => {
+  it("folds labeled source lines and keeps a rule that mentions a source", () => {
+    const raw = [
+      "# Mission",
+      "Évaluer plusieurs approbateurs.",
+      "La source de vérité reste le dépôt métier.",
+      "## Repères Studio",
+      "Préparer n'autorise pas. Aucun envoi sans décision du Pilote.",
+      "Sources consultées par Nora : D4:subject:subj_example",
+      "Sources nécessaires à la réalisation : `acme/app`, branche base",
+    ].join("\n");
+    const reading = presentInstructionReading(raw);
+    expect(reading.mission).toContain("Évaluer plusieurs approbateurs.");
+    expect(reading.mission).toContain("La source de vérité reste le dépôt métier.");
+    expect(reading.mission).toContain("Préparer n'autorise pas.");
+    expect(reading.mission).not.toContain("D4:subject");
+    expect(reading.references.map((item) => item.group)).toEqual(["context", "required"]);
+    expect(raw).toContain("D4:subject:subj_example");
+    const plain = "Instruction historique sans inventaire de sources.";
+    expect(presentInstructionReading(plain)).toEqual({ mission: plain, references: [] });
+  });
+
+  it("renders the source inventory folded and keeps the canonical text exact", () => {
+    const instructionText = [
+      "# Mission",
+      "Évaluer plusieurs approbateurs.",
+      "Préparer n'autorise pas.",
+      "Sources nécessaires à la réalisation : `acme/app`",
+    ].join("\n");
+    const contract: ContractViewerModel = {
+      contractId: "tctr_view",
+      contractKey: "rctr_view",
+      version: 1,
+      fingerprint: "abc123",
+      title: "Lecture",
+      engagements: { willDo: "faire", willNotDo: "ne pas faire", expectedResult: "résultat", pilotControl: "contrôle" },
+      volets: {
+        mission: "mission",
+        perimeter: "périmètre",
+        capabilitiesAuthority: "autorité",
+        stopConditions: "arrêt",
+        proofsSources: "preuves",
+        integrity: "intégrité",
+      },
+      instructionText,
+      risks: [],
+      exclusions: [],
+    };
+    const html = renderToStaticMarkup(
+      createElement(ContractViewer, {
+        contract,
+        instructionExpanded: true,
+        onToggleInstruction: () => undefined,
+        onClose: () => undefined,
+      }),
+    );
+    expect(html).toContain("Évaluer plusieurs approbateurs.");
+    expect(html).toContain("Préparer n'autorise pas.");
+    expect(html).toContain('data-testid="contract-instruction-references"');
+    expect(html).not.toMatch(/<details[^>]*\sopen[\s>]/);
+    expect(html).toContain("Texte canonique exact");
+    expect(html).toContain(instructionText.split("\n")[0] ?? "");
+    expect(html).toContain("Sources nécessaires à la réalisation : `acme/app`");
   });
 });
 

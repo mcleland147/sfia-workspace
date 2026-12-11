@@ -15,7 +15,7 @@ export type FollowupKind =
   | "failed"
   | "pre_effect";
 
-export type FollowupAction = "stop" | "reconcile" | "refresh" | "report" | "resume";
+export type FollowupAction = "stop" | "reconcile" | "refresh" | "consult" | "report" | "resume";
 
 export type FollowupObservation = {
   summary: string;

@@ -470,12 +470,16 @@ export function CursorRealizationSurface(props: {
     handoffId: string;
     expectedUpdatedAt: string | null;
   } | null>(null);
+  const reloadToken = useRef(0);
   const reload = useCallback(async () => {
+    const token = reloadToken.current + 1;
+    reloadToken.current = token;
     const [cRes, aRes, iRes] = await Promise.all([
       fetch(`/api/projects/${props.projectId}/realization/contracts`),
       fetch(`/api/projects/${props.projectId}/realization/attempts`).catch(() => null),
       fetch(`/api/projects/${props.projectId}/realization/interventions`).catch(() => null),
     ]);
+    if (token !== reloadToken.current) return;
     if (cRes.ok) {
       const j = (await cRes.json()) as { contracts?: ContractRow[] };
       setContracts(j.contracts ?? []);
@@ -652,26 +656,6 @@ export function CursorRealizationSurface(props: {
       setBusy(false);
     }
   }
-
-  async function reconcileAttempt(attemptId: string) {
-    setBusy(true);
-    try {
-      const res = await fetch(
-        `/api/projects/${props.projectId}/realization/attempts/${attemptId}/reconcile`,
-        { method: "POST" },
-      );
-      const j = (await res.json().catch(() => ({}))) as { error?: string; message?: string; status?: string };
-      setStatus(
-        res.ok
-          ? `Réconciliation: ${j.status ?? "ok"} — pas de second dispatch`
-          : j.message ?? j.error ?? "Réconciliation refusée",
-      );
-      await reload();
-    } finally {
-      setBusy(false);
-    }
-  }
-
 
   async function prepareFromContract(contract: ContractRow) {
     setBusy(true);
@@ -1378,7 +1362,7 @@ export function CursorRealizationSurface(props: {
           }}
           onAction={(action: FollowupAction) => {
             if (action === "stop") void requestStop(followedAttempt.attemptId);
-            if (action === "reconcile") void reconcileAttempt(followedAttempt.attemptId);
+            if (action === "consult") void reload();
             if (action === "refresh") void refreshCollection(followedAttempt.attemptId);
             if (action === "resume") void resumeRealization(followedAttempt.attemptId);
           }}
@@ -2201,8 +2185,7 @@ export function CursorRealizationSurface(props: {
                       className="btn secondary"
                       data-testid="cursor-reconcile"
                       data-attempt-id={focusAttempt.attemptId}
-                      disabled={busy}
-                      onClick={() => void reconcileAttempt(focusAttempt.attemptId)}
+                      onClick={() => void reload()}
                     >
                       Actualiser
                     </button>

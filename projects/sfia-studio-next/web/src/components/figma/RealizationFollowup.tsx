@@ -231,9 +231,7 @@ export function RealizationFollowup(props: Props) {
     handoffAvailability: props.restitutions.find((item) => item.key === "handoff")?.availability,
     productionsAvailability: props.restitutions.find((item) => item.key === "productions")?.availability,
   });
-  const refreshKind = view.action === "reconcile" || view.kind === "running" || view.kind === "blocked" || view.kind === "stop_requested"
-    ? "reconcile"
-    : "refresh";
+  const refreshKind = "consult";
   const gitFiles = props.productions.filter((item) => item.reason !== "SDK_NATIVE_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");
   const nativeRefs = props.productions.filter((item) => item.reason === "SDK_NATIVE_REFERENCE");
   const manifestRefs = props.productions.filter((item) => item.reason === "MANIFEST_SELF_REFERENCE" || item.reason === "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");
@@ -398,7 +396,6 @@ export function RealizationFollowup(props: Props) {
                   data-testid="followup-refresh"
                   aria-label="Actualiser l'activité"
                   title="Actualiser l'activité"
-                  disabled={props.busy}
                   onClick={() => props.onAction(refreshKind)}
                 >
                   <ActivityGlyph name="refresh" />

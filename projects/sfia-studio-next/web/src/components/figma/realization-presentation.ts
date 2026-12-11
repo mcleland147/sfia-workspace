@@ -295,6 +295,45 @@ export function pilotRealizationMessage(raw: string | null | undefined): string 
   return "Cette action n'a pas pu être menée. Le motif exact reste dans les détails de diagnostic.";
 }
 
+export type InstructionReferenceGroup = "required" | "context";
+
+export type InstructionReference = {
+  group: InstructionReferenceGroup;
+  label: string;
+  text: string;
+};
+
+const INSTRUCTION_REFERENCE_LINE =
+  /^(Sources nécessaires à la réalisation|Sources consultées par Nora|Lectures partielles|Découvertes non lues)\s*:\s*(.*)$/;
+
+/**
+ * Presentation only. The stored instruction is not rewritten.
+ * A line is folded only when its label identifies a source inventory.
+ * A rule that merely mentions a source stays in the mission.
+ */
+export function presentInstructionReading(raw: string | null | undefined): {
+  mission: string;
+  references: InstructionReference[];
+} {
+  const lines = (raw ?? "").split("\n");
+  const mission: string[] = [];
+  const references: InstructionReference[] = [];
+  for (const line of lines) {
+    const match = INSTRUCTION_REFERENCE_LINE.exec(line.trim());
+    if (!match) {
+      mission.push(line);
+      continue;
+    }
+    const label = match[1] ?? "";
+    references.push({
+      group: label.startsWith("Sources nécessaires") ? "required" : "context",
+      label,
+      text: (match[2] ?? "").trim() || line.trim(),
+    });
+  }
+  return { mission: mission.join("\n").trim(), references };
+}
+
 /** Known technical fragments the Pilot must still be able to understand. */
 export function presentPilotProse(raw: string | null | undefined): string {
   const text = (raw ?? "").trim();

@@ -27,6 +27,10 @@ export type MappedActivity = {
   detail: string | null;
   kind: "activity" | "blockage";
   summary: string;
+  /** Tool name from the SDK update. Absent when the update did not name one. */
+  toolType?: string;
+  /** Studio clock at native reception. Absent on a conversation snapshot. */
+  receivedAt?: string;
 };
 
 type ToolShape = {
@@ -221,8 +225,42 @@ function fromTool(tool: ToolShape, phase: ActivityPhase, callId: string, ordinal
   void args;
   return {
     ...body,
+    toolType: type,
     key: callId ? `sdk:${callId}:${actualPhase}` : `sdk:replay:${type}:${actualPhase}:${ordinal}`,
   };
+}
+
+/**
+ * SDK 1.4.2 conversation steps carry no call id, so a snapshot cannot be
+ * paired with a native `sdk:<callId>:<phase>` key. Replay rows are kept only
+ * when no unmatched native event of the same tool type and phase remains.
+ * Same label alone never merges two native events. Unmatched snapshot steps
+ * stay, marked as reconstructed.
+ */
+export function complementReplayActivities(
+  native: Array<{ toolType?: string | null; phase?: string | null }>,
+  replay: MappedActivity[],
+): MappedActivity[] {
+  const pool = native
+    .filter((item) => item.toolType && item.phase)
+    .map((item) => `${item.toolType}:${item.phase}`);
+  const used = new Set<number>();
+  const extra: MappedActivity[] = [];
+  for (const item of replay) {
+    const token = `${item.toolType ?? ""}:${item.phase}`;
+    const index = pool.findIndex((candidate, position) => candidate === token && !used.has(position));
+    if (index >= 0) {
+      used.add(index);
+      continue;
+    }
+    extra.push({
+      ...item,
+      detail:
+        item.detail ??
+        "Reconstitué depuis l'instantané de conversation. Le SDK n'expose pas d'identifiant d'appel dans cet instantané.",
+    });
+  }
+  return extra;
 }
 
 /** Maps one native interaction update. Text, thinking and token deltas are dropped. */
