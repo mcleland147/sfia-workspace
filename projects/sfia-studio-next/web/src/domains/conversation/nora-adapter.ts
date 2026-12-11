@@ -20,6 +20,7 @@ import { buildNoraGitReadTools } from "./git-read-tools";
 import { emitObs, newAttemptId } from "@/lib/observability";
 import { isStudioError } from "@/lib/http-errors";
 import { fixtureSemanticQualify } from "./fixture-semantic-qualify";
+import { scriptedContractTurnFor } from "./cursor-contract-production-tool";
 import { resolveProviderSimulatedQualification } from "./provider-simulated-qualification";
 import { extractProviderUsageFromRunResult } from "./provider-usage";
 import {
@@ -2743,7 +2744,46 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
   // fixtureSemanticQualify / UI keys. DEV-only; does not contact the provider.
   // SIM takes precedence over LIVE even when STUDIO_E2E=1 (mustUseNoraFixture already false).
   if (isDevLane() && process.env.STUDIO_NORA_SIMULATED_PROVIDER === "1") {
-    const sim = resolveProviderSimulatedQualification(input.userText);
+    const scriptedTurn = scriptedContractTurnFor(input.userText);
+    const sim =
+      resolveProviderSimulatedQualification(input.userText) ??
+      (scriptedTurn
+        ? {
+            schemaVersion: "ml4c-sem-qual-v1" as const,
+            status: "QUALIFIED" as const,
+            goal: scriptedTurn.continuation
+              ? "Restituer le résultat enregistré"
+              : "Préparer le contrat",
+            projectIntention: "",
+            desiredOutcome: "",
+            initialScope: "",
+            proposedProjectName: "",
+            clarifications: [] as string[],
+            replyDraft: scriptedTurn.continuation
+              ? "Le résultat enregistré par Studio fait foi. Aucun effet supplémentaire n'est annoncé."
+              : "La préparation est transmise. L'enregistrement est confirmé seulement par le résultat de Studio.",
+            intents: [
+              {
+                id: "sim-contract",
+                capabilityId: "d3.converse" as const,
+                mode: "EXPLAIN" as const,
+                summary: "Préparation",
+                parameters: {},
+                constraints: ["NO_EFFECT"],
+                dependsOn: [] as string[],
+                sourceEvidence: [] as string[],
+              },
+            ],
+            ...(scriptedTurn.continueChoices ? { continueChoices: scriptedTurn.continueChoices } : {}),
+            ...(scriptedTurn.cognitiveWorkRelation
+              ? { cognitiveWorkRelation: scriptedTurn.cognitiveWorkRelation }
+              : {}),
+            ...(scriptedTurn.proposedCognitiveWorkId
+              ? { proposedCognitiveWorkId: scriptedTurn.proposedCognitiveWorkId }
+              : {}),
+            workDisposition: "COMPLETE" as const,
+          }
+        : null);
     if (sim) {
       const validated = validateNoraTurnQualification(
         stripVisualCompositionForFrozenReplies(sim),
@@ -2843,9 +2883,12 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
               providerContacted: "NO",
             },
           ],
-          toolCallsObserved: 0,
+          toolCallsObserved: scriptedTurn?.production ? 1 : 0,
           d4CharsReturned: 0,
           qualification: validated.value,
+          ...(scriptedTurn?.production
+            ? { cursorContractProduction: scriptedTurn.production }
+            : {}),
         },
         input.ckiDelivery,
         true,

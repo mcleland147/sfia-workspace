@@ -473,3 +473,17 @@ Sauvegarde : `~/.config/sfia-studio-next/sfia-recette-backups/continuity-2026121
 Le GO de livraison de ce mandat est consommé. S1 sera repris par Morris dans la conversation existante. CA01 et CA02 LIVE restent ouverts. S2 n'est pas autorisé.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 REAL REPLAY PENDING ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 19. Checkpoint — simplification de la continuité contractuelle — 11/12/2026
+
+Le troisième tour réel, `tcmd_b486503a-f16f-4540-9803-5dbd00c47c3a`, a encore refusé l'enregistrement après la livraison de `02924336`. Nora n'a pas répété l'identifiant. La préparation avait deux interventions ouvertes. Le diagnostic est le handoff `bc465c65`. L'étude d'option B est le handoff `1f71ad94`. Morris a validé l'option B et les arbitrages A14 à A18.
+
+Le fonctionnement implémenté tient en une décision. `decideSameInterventionAttachment` choisit l'intervention, ou refuse. La persistance exécute `attach` ou `create`. Elle ne crée plus une intervention seulement parce que l'identifiant est vide, sur le chemin de conversation. Une référence explicite invalide, étrangère ou close n'est pas remplacée par une autre. La mémoire de rattachement est la dernière intervention explicite admise pour `same_intervention` dans le même travail cognitif, lue sur les tours déjà enregistrés. Elle ne traverse pas un autre travail, ni une nouvelle mission. Une origine de contrat peut établir le lieu, sans devenir une filiation corrective. Une tentative seule ne choisit pas le lieu.
+
+Le contenu Git d'une préparation non encore enregistrée est repris quand le champ est absent. Une liste `publicationOps` vide, sans exclusion ni `applicability=changed`, ne retire pas les opérations déjà établies de cette préparation. Le contrat historique n'est pas recopié. Le fait reste visible dans `mandateNote`. Ce n'est pas une permission.
+
+Le bouton « Examiner le contrat préparé » n'est gardé que si l'écriture a réussi. La référence de contrat pointe vers la ligne persistée. Les autres choix de poursuite restent. Les faits applicatifs existants portent le résultat, y compris la note de mandat.
+
+Le service de conversation, avec un fournisseur scripté, a rejoué la forme du troisième incident : refus explicite, puis reprise sans identifiant, liste vide. Le résultat est un brouillon version 1, clé distincte, dans l'intervention nommée, opérations de publication conservées, empreinte historique intacte, sans tentative, sans décision humaine, sans intervention nouvelle. Les suites d'autorité, de continuité corrective et de continuité de contrat PostgreSQL passent. CA01 et CA02 LIVE ne sont pas prononcés. RECETTE reste `02924336`. S1 sera repris par Morris après un GO de livraison distinct.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; A14–A18 VALIDATED AND IMPLEMENTED IN DEV ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

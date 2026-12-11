@@ -135,3 +135,65 @@ export function latestContractProduction(
   if (!journal?.submissions.length) return null;
   return journal.submissions[journal.submissions.length - 1]!;
 }
+
+/**
+ * Test-only scripted tool call. Production leaves the map empty.
+ * A continuation that appends applicative facts does not submit the tool again.
+ */
+const scriptedContractTurns = new Map<
+  string,
+  {
+    production: CursorContractProductionArgs;
+    continueChoices?: Array<{ id: string; label: string; transmitText: string }>;
+    cognitiveWorkRelation?: "CONTINUE" | "INDEPENDENT" | "CLARIFY" | "MATERIAL_CHANGE" | "UNRELATED";
+    proposedCognitiveWorkId?: string;
+  }
+>();
+
+export function registerScriptedContractTurn(
+  userText: string,
+  turn: {
+    production: CursorContractProductionArgs;
+    continueChoices?: Array<{ id: string; label: string; transmitText: string }>;
+    cognitiveWorkRelation?: "CONTINUE" | "INDEPENDENT" | "CLARIFY" | "MATERIAL_CHANGE" | "UNRELATED";
+    proposedCognitiveWorkId?: string;
+  } | null,
+) {
+  if (turn) scriptedContractTurns.set(userText, turn);
+  else scriptedContractTurns.delete(userText);
+}
+
+export function clearScriptedContractTurns() {
+  scriptedContractTurns.clear();
+}
+
+export function scriptedContractTurnFor(userText: string): {
+  production: CursorContractProductionArgs | null;
+  continueChoices?: Array<{ id: string; label: string; transmitText: string }>;
+  cognitiveWorkRelation?: "CONTINUE" | "INDEPENDENT" | "CLARIFY" | "MATERIAL_CHANGE" | "UNRELATED";
+  proposedCognitiveWorkId?: string;
+  continuation: boolean;
+} | null {
+  const exact = scriptedContractTurns.get(userText);
+  if (exact) return { ...exact, continuation: false };
+  let bestKey = "";
+  let bestTurn: (typeof scriptedContractTurns extends Map<string, infer V> ? V : never) | null = null;
+  for (const [key, turn] of scriptedContractTurns) {
+    if (!userText.startsWith(key)) continue;
+    if (key.length > bestKey.length) {
+      bestKey = key;
+      bestTurn = turn;
+    }
+  }
+  if (!bestTurn) return null;
+  if (userText.includes("Faits applicatifs confirmés")) {
+    return {
+      production: null,
+      continueChoices: bestTurn.continueChoices,
+      cognitiveWorkRelation: bestTurn.cognitiveWorkRelation,
+      proposedCognitiveWorkId: bestTurn.proposedCognitiveWorkId,
+      continuation: true,
+    };
+  }
+  return { ...bestTurn, continuation: false };
+}

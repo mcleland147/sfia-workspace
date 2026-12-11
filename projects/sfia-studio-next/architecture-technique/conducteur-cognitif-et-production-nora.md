@@ -167,6 +167,8 @@ Réserves non levées : lectures complémentaires LIVE et profondeur réelle des
 
 > **Consolidation du 29 novembre 2026.** L'instruction reprend la mission structurée de réalisation. `new_mission` et `same_intervention` reçoivent une identité créée par Studio. `applicability=unchanged_applicable` confirme le contenu exact sans nouvelle version.
 
+> **As-built du 11 décembre 2026.** Le rattachement d'un `same_intervention` est décidé une fois par `decideSameInterventionAttachment`. La persistance exécute `attach` ou `create` et ne crée plus une intervention faute d'identifiant. Une préparation non enregistrée du même travail cognitif peut être reprise sans répéter l'identifiant ni les opérations Git déjà établies. Une liste vide inexpliquée ne les retire pas. Le résultat d'écriture reste le fait affiché.
+
 > **Cycle 2 — 29 novembre 2026.** Le même outil `submit_cursor_contract_production` porte désormais la mission, le résultat, les exclusions et l'opération de rattachement. Ces références sont vérifiées par Studio. Une discussion, une consultation ou une investigation n'appelle pas l'écriture. Une nouvelle mission ne réutilise pas le contrat déjà porté par la préparation. Un correctif est identifié par la tentative d'origine, pas par le contrat d'origine seul.
 
 > **Correctif du 29 novembre 2026.** Si le contrat déjà porté par la préparation a été réalisé, réservé ou laissé dans un effet incertain, le pont bloque sans créer de version. Aucune origine n'est déduite du texte. La qualification sémantique complète reste au cycle 2.

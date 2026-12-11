@@ -12,6 +12,11 @@ import {
   type BranchChoice,
   type PublicationOperation,
 } from "@/domains/execution/git-mandate";
+import {
+  decideSameInterventionAttachment,
+  loadPriorContractContext,
+  resumeGitMandate,
+} from "@/domains/execution/contract-preparation-decision";
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
@@ -23,9 +28,9 @@ import { appendActivityEvent } from "./activity-projection";
 import type { NoraTurnQualification } from "./semantic-qualification";
 
 /**
- * What the conversation service may copy onto the bridge.
- * A same-intervention production keeps its stated intervention and does not
- * become a corrective filiation because an origin was also named.
+ * Filiation boundary, not the attachment decision.
+ * same_intervention does not become a corrective filiation.
+ * The service passes the admitted references. decideSameInterventionAttachment chooses the place.
  */
 export function continuityRefsForContractBridge(input: {
   operation: string | null;
@@ -54,40 +59,6 @@ export function continuityRefsForContractBridge(input: {
     };
   }
   return { interventionId: null, originContractId: null, originAttemptId: null };
-}
-
-async function ownedContractIntervention(
-  pilotId: string,
-  projectId: string,
-  contractId: string,
-): Promise<string | "missing"> {
-  const { getTechnicalContract } = await import("@/domains/execution/technical-contract");
-  try {
-    const found = await getTechnicalContract({ pilotId, projectId, contractId });
-    return found.interventionId ?? "missing";
-  } catch {
-    return "missing";
-  }
-}
-
-async function ownedAttemptIntervention(
-  pilotId: string,
-  projectId: string,
-  attemptId: string,
-): Promise<string | "missing"> {
-  const { db } = await import("@/db/client");
-  const { effectAttempts } = await import("@/db/schema");
-  const { eq } = await import("drizzle-orm");
-  const row = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, attemptId)).limit(1))[0];
-  if (!row || row.pilotId !== pilotId || row.projectId !== projectId) return "missing";
-  let contractId: string | null = null;
-  try {
-    contractId = (JSON.parse(row.planJson || "{}") as { contractId?: string }).contractId ?? null;
-  } catch {
-    return "missing";
-  }
-  if (!contractId) return "missing";
-  return ownedContractIntervention(pilotId, projectId, contractId);
 }
 
 /** C14 — semantic prepare signal from structured qualification (not user-text regex). */
@@ -447,6 +418,8 @@ export type NoraContractBridgeResult = {
     status: string;
   } | null;
   blockedReason: string | null;
+  /** Set when a resumed preparation kept an established Git mandate. Not a permission. */
+  mandateNote?: string | null;
   cursorRedispatch: false;
 };
 
@@ -563,7 +536,7 @@ export async function bridgeNoraTurnToContractPreparation(
   const productionInstruction = canonical.productionInstruction.trim();
   const investigation = createEmptyInvestigation(canonical.desiredOutcome);
   investigation.sources = (input.observedSources ?? []).filter((source) => source.ref?.trim());
-  const body = draftBodyFromInvestigation(investigation, {
+  let body = draftBodyFromInvestigation(investigation, {
     title: canonical.title ?? input.title ?? undefined,
     realizationSources: canonical.realizationSources ?? input.realizationSources ?? null,
     instructionFromNora: productionInstruction || undefined,
@@ -718,60 +691,66 @@ export async function bridgeNoraTurnToContractPreparation(
     };
   }
   const statedIntervention = input.interventionId ?? canonical.interventionId ?? null;
+  const originContractId = canonical.originContractId ?? input.originContractId ?? null;
+  const originAttemptId = canonical.originAttemptId ?? input.originAttemptId ?? null;
+  let mandateNote: string | null = null;
+  let attachedInterventionId: string | null = statedIntervention ?? resolved.interventionId;
+  let interventionAct: "attach" | "create" =
+    operation === "new_mission" ||
+    operation === "first" ||
+    (operation === "revise" && !resolved.contractKey && !attachedKey)
+      ? "create"
+      : "attach";
   if (operation === "same_intervention") {
-    const determinants = new Set<string>();
-    if (statedIntervention) determinants.add(statedIntervention);
-    if (resolved.interventionId) determinants.add(resolved.interventionId);
-    const originContractId = canonical.originContractId ?? null;
-    if (originContractId) {
-      const found = await ownedContractIntervention(input.pilotId, input.projectId, originContractId);
-      if (found === "missing") {
-        return {
-          intentDetected,
-          correctiveIntent,
-          investigation: null,
-          prepared: null,
-          blockedReason: "Contrat d'origine introuvable dans ce projet — aucune création",
-          cursorRedispatch: false,
-        };
-      }
-      determinants.add(found);
-    }
-    const originAttemptId = canonical.originAttemptId ?? null;
-    if (originAttemptId) {
-      const found = await ownedAttemptIntervention(input.pilotId, input.projectId, originAttemptId);
-      if (found === "missing") {
-        return {
-          intentDetected,
-          correctiveIntent,
-          investigation: null,
-          prepared: null,
-          blockedReason: "Tentative d'origine introuvable — aucune création",
-          cursorRedispatch: false,
-        };
-      }
-      determinants.add(found);
-    }
-    if (determinants.size > 1) {
+    const prior = await loadPriorContractContext({
+      pilotId: input.pilotId,
+      conversationId: input.conversationId,
+      workId: input.workId ?? null,
+      currentTurnCommandId: input.turnCommandId,
+    });
+    const attachment = await decideSameInterventionAttachment({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      preparationId: input.preparationId,
+      statedInterventionId: statedIntervention,
+      originContractId,
+      originAttemptId,
+      contractKeyInterventionId: attachedKey ? resolved.interventionId : null,
+      preparationInterventionId: attachedKey ? null : resolved.interventionId,
+      rememberedInterventionId: prior.interventionId,
+    });
+    if (!attachment.ok) {
       return {
         intentDetected,
         correctiveIntent,
         investigation: null,
         prepared: null,
-        blockedReason: "Références incompatibles — aucune création",
+        blockedReason: attachment.reason,
         cursorRedispatch: false,
       };
     }
-  }
-  if (operation === "same_intervention" && !statedIntervention && !resolved.interventionId) {
-    return {
-      intentDetected,
-      correctiveIntent,
-      investigation: null,
-      prepared: null,
-      blockedReason: "Intervention non établie — aucune nouvelle mission rattachée par déduction",
-      cursorRedispatch: false,
-    };
+    attachedInterventionId = attachment.interventionId;
+    interventionAct = "attach";
+    if (prior.production) {
+      const resumed = resumeGitMandate({ current: canonical, prior: prior.production });
+      mandateNote = resumed.mandateNote;
+      const scope = { ...(body.gitScope ?? { required: false }) };
+      if (resumed.publicationOps !== undefined) scope.publicationOps = resumed.publicationOps;
+      if (!body.gitScope?.repositoryFullName && resumed.repositoryFullName) {
+        scope.repositoryFullName = resumed.repositoryFullName;
+      }
+      if (!body.gitScope?.baseRef && resumed.baseRef) scope.baseRef = resumed.baseRef;
+      if (!body.gitScope?.workBranch && resumed.workBranch) scope.workBranch = resumed.workBranch;
+      if (!body.gitScope?.branchChoice && resumed.branchChoice) scope.branchChoice = resumed.branchChoice;
+      if (!body.gitScope?.baseSha && resumed.baseSha) scope.baseSha = resumed.baseSha;
+      if (!body.gitScope?.gitEffect && resumed.gitEffect) {
+        scope.gitEffect = resumed.gitEffect;
+        scope.businessMutation = resumed.gitEffect === "mutate";
+        if (resumed.gitNeed === "not_required") scope.required = false;
+        if (resumed.gitNeed === "required") scope.required = true;
+      }
+      body = { ...body, gitScope: scope };
+    }
   }
   if ((operation === "corrective" || correctiveIntent) && input.originContractId && !input.originAttemptId) {
     return {
@@ -813,14 +792,7 @@ export async function bridgeNoraTurnToContractPreparation(
       };
     }
   }
-  if (operation === "same_intervention") {
-    input = { ...input, interventionId: statedIntervention ?? resolved.interventionId };
-  }
   if (operation === "new_mission" || operation === "same_intervention") {
-    input = {
-      ...input,
-      interventionId: operation === "new_mission" ? null : (input.interventionId ?? resolved.interventionId),
-    };
     key = mintedKey;
   }
 
@@ -854,14 +826,15 @@ export async function bridgeNoraTurnToContractPreparation(
       continuityOperationId: input.turnCommandId,
       turnFence: input.turnFence,
       admittedFingerprint: input.admittedFingerprint,
+      interventionAct,
       interventionId:
-        operation === "new_mission"
+        operation === "new_mission" || operation === "first"
           ? null
           : operation === "same_intervention"
-            ? (input.interventionId ?? resolved.interventionId)
+            ? attachedInterventionId
             : input.originContractId
               ? null
-              : (input.interventionId ?? resolved.interventionId),
+              : attachedInterventionId,
       correctsContractId: operation === "same_intervention" ? null : (input.originContractId ?? null),
       originAttemptId: operation === "same_intervention" ? null : (input.originAttemptId ?? null),
     });
@@ -903,6 +876,7 @@ export async function bridgeNoraTurnToContractPreparation(
         status: created.status,
       },
       blockedReason: null,
+      mandateNote,
       cursorRedispatch: false,
     };
   } catch (e) {

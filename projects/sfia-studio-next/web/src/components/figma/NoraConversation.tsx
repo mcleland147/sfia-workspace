@@ -344,6 +344,9 @@ export function NoraConversation(props: {
                   {proj.contractPreparation.recorded
                     ? `Contrat enregistré, version ${proj.contractPreparation.version ?? "?"}.`
                     : `Contrat non enregistré. ${proj.contractPreparation.reason ?? "La préparation n'a pas abouti."}`}
+                  {proj.contractPreparation.mandateNote
+                    ? ` ${proj.contractPreparation.mandateNote}`
+                    : ""}
                 </p>
               ) : null}
               {proj?.restitutionPending ? (

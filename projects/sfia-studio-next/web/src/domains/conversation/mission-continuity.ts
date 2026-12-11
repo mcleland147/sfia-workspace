@@ -226,6 +226,7 @@ export function applicativeFactsForNora(input: {
     version?: number | null;
     status?: string | null;
     reason?: string | null;
+    mandateNote?: string | null;
   } | null;
   activityMissed?: number;
 }): string {
@@ -311,6 +312,7 @@ export function applicativeFactsForNora(input: {
         input.contract.version != null ? `version=${input.contract.version}` : null,
         input.contract.status ? `status=${input.contract.status}` : null,
         input.contract.reason ? `reason=${input.contract.reason}` : null,
+        input.contract.mandateNote ? `mandateNote=${input.contract.mandateNote}` : null,
       ]
         .filter(Boolean)
         .join(" "),

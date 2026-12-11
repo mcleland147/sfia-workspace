@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — simplification de la continuité, DEV, pas de bascule
+
+Option B implémentée. La preuve de sortie est le passage du service de conversation scripté : reprise sans identifiant, version 1 distincte, mandat de publication conservé, projection sans bouton d'examen sur un refus. CA01 et CA02 LIVE ne sont pas un PASS. RECETTE reste `02924336`. Les définitions du §8 ne changent pas.
+
 ## Checkpoint — 11/12/2026 — correctif de continuité livré en RECETTE
 
 Le candidat `02924336`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, est servi sur le port 3200. Les références contradictoires d'un même projet n'écrivent pas. Le cas cohérent enregistre un V1. CA01 et CA02 LIVE restent à qualifier par la reprise manuelle de S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.

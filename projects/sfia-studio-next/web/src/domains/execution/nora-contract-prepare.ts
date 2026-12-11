@@ -35,6 +35,7 @@ export type NoraContractPrepareInput = {
   interventionId?: string | null;
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  interventionAct?: "attach" | "create";
   /** When false, the contract write does not load, evaluate or save an investigation. */
   recordInvestigation?: boolean;
   turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence | null;
@@ -105,6 +106,7 @@ export async function prepareTechnicalContractFromNora(
     continuityOperationId: input.continuityOperationId,
     basedOnContractId: input.basedOnContractId,
     interventionId: input.interventionId,
+    interventionAct: input.interventionAct,
     correctsContractId: input.correctsContractId,
     originAttemptId: input.originAttemptId,
     turnFence: input.turnFence,

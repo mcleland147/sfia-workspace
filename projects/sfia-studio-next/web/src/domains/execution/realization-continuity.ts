@@ -721,6 +721,12 @@ export async function persistRealizationContractVersion(input: {
   interventionObjective?: string | null;
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  /**
+   * attach uses the resolved intervention.
+   * create opens one only for an identified first mission or new mission.
+   * Omitted keeps the historical direct-write create, outside the conversation resolver.
+   */
+  interventionAct?: "attach" | "create";
   turnFence?: TurnOwnershipFence | null;
   admittedFingerprint?: string | null;
 }): Promise<PersistedContractVersion> {
@@ -753,6 +759,7 @@ async function writeVersion(
     interventionObjective?: string | null;
     correctsContractId?: string | null;
     originAttemptId?: string | null;
+    interventionAct?: "attach" | "create";
     turnFence?: TurnOwnershipFence | null;
     admittedFingerprint?: string | null;
   },
@@ -1038,6 +1045,13 @@ async function writeVersion(
     }
 
     if (!interventionId) {
+      if (input.interventionAct === "attach") {
+        throw new StudioError(
+          "AMBIGUOUS",
+          "Intervention non décidée — aucune création implicite",
+          { exposeMessage: true },
+        );
+      }
       interventionId = newId("riv");
       const now = new Date();
       await tx.insert(realizationInterventions).values({

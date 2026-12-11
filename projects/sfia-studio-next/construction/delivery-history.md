@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 11/12/2026 — simplification de la continuité contractuelle, candidat DEV
+
+Le commit `refactor(next): simplify governed contract continuity` porte l'option B validée par Morris, arbitrages A14 à A18. Une décision de rattachement, une écriture qui l'exécute, reprise du mandat déjà établi pour la même préparation non enregistrée, projection alignée sur le résultat. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE reste `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA complet est celui de ce commit, reporté dans le handoff.
+
 ## ÉTAT COURANT — 11/12/2026 — RECETTE sert le correctif de continuité 02924336
 
 Le runtime RECETTE sert `0292433622c2609fbbbdab8408e0cb5f4de4285d`, arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`. Version `0.0.0-dev`. Les comptes Procura sont inchangés. Smoke `/login` 200. Le candidat précédent `2aada527`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, reste le retour arrière, non exécuté. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.

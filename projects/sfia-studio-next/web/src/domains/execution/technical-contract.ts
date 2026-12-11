@@ -260,6 +260,7 @@ export async function createTechnicalContract(input: {
   /** Distinct contract being corrected. Not a version successor. */
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  interventionAct?: "attach" | "create";
   turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence | null;
   admittedFingerprint?: string | null;
 }) {
@@ -296,6 +297,7 @@ export async function createTechnicalContract(input: {
     continuityOperationId: input.continuityOperationId,
     basedOnContractId: input.basedOnContractId ?? input.supersedesContractId,
     interventionId: input.interventionId,
+    interventionAct: input.interventionAct ?? (input.interventionId ? "attach" : "create"),
     interventionTitle: input.interventionTitle,
     interventionObjective: input.interventionObjective,
     correctsContractId: input.correctsContractId,

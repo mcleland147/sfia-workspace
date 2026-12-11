@@ -210,6 +210,7 @@ import {
   applyPersistedContractProvenance,
   attachProducedContractReferences,
   buildTurnProjection,
+  choicesAfterContractResult,
   extractTurnProjectionFromResultJson,
   interruptionActivityNotice,
   type TurnProjection,
@@ -939,6 +940,8 @@ export type TurnResult = {
     version: number | null;
     status: string | null;
     reason: string | null;
+    /** Established mandate kept on a resume. Not an execution permission. */
+    mandateNote?: string | null;
   } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
@@ -2177,7 +2180,6 @@ export async function postUserMessageAndNora(
             });
           }
           if (wantsPrepare) {
-            const { continuityRefsForContractBridge } = await import("./nora-contract-bridge");
             const observedSources = Array.isArray(reply.observedToolSources)
               ? reply.observedToolSources
               : [];
@@ -2214,14 +2216,13 @@ export async function postUserMessageAndNora(
               acceptanceCriteria: structuredCriteria,
               realizationOperation: filiated ? "corrective" : corrective ? null : operation,
               contractKey: production?.contractKey ?? null,
-              ...continuityRefsForContractBridge({
-                operation,
-                productionInterventionId: production?.interventionId ?? null,
-                filiated,
-                continuityInterventionId: continuity?.interventionId ?? null,
-                continuityContractId: continuity?.contractId ?? null,
-                continuityAttemptId: continuity?.attemptId ?? null,
-              }),
+              interventionId: production?.interventionId ?? null,
+              originContractId: filiated
+                ? (continuity?.contractId ?? null)
+                : (production?.originContractId ?? null),
+              originAttemptId: filiated
+                ? (continuity?.attemptId ?? null)
+                : (production?.originAttemptId ?? null),
               title: production?.title ?? null,
               realizationSources: production?.realizationSources ?? null,
               willDo: production?.willDo ?? null,
@@ -2444,6 +2445,7 @@ export async function postUserMessageAndNora(
           reason: preparedContract
             ? null
             : bridge.blockedReason ?? "La préparation n'a pas abouti.",
+          mandateNote: bridge.mandateNote ?? null,
         };
       } catch (bridgeErr) {
         contractPreparation = {
@@ -5874,7 +5876,10 @@ export async function postUserMessageAndNora(
         turnStatus !== "COMPLETE" &&
         !ownershipLostBeforeD4,
       // P1-A: never map clarifications[] → continue buttons.
-      continueChoices: continueChoicesOverride ?? qualification.continueChoices ?? null,
+      continueChoices: choicesAfterContractResult(
+        continueChoicesOverride ?? qualification.continueChoices ?? null,
+        Boolean(contractPreparation?.recorded && contractPreparation.contractId),
+      ),
       references: (qualification.resourceReferences ?? []).map((r) => ({
         kind: r.kind,
         label: r.label,
