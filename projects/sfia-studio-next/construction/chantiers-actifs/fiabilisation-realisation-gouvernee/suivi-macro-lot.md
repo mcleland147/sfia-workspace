@@ -1,0 +1,222 @@
+# SFIA Studio Next — Suivi de la fiabilisation de la réalisation gouvernée (N05–N06)
+
+**Version :** v0.1 — 11/12/2026, Europe/Paris  
+**Rattachement :** R5 / ML5 ; qualification intégrée N05 (préparation) et N06 (réalisation).  
+**Statut :** investigation revue ; orientations A1–A13 validées par Morris en conversation ; remédiation à construire et à qualifier.  
+**Mode :** suivi évolutif non normatif, capitalisation des décisions déjà prises et des preuves ; ni nouvelle doctrine, ni Roadmap concurrente, ni spécification d'architecture adoptée.  
+**Autorité :** Morris arbitre et réceptionne ; ChatGPT prépare et revoit ; Cursor réalise la technique sous SFIA v2.6. Dans Studio, le Pilote autorise les effets par HumanDecision.  
+**Mandat documentaire :** GO Morris du 11/12 pour créer et publier ce seul document sur Git, emplacement délégué à ChatGPT. Contribution directe documentaire bornée (SEF §10), sur la branche dédiée `fix/next-governed-realization` créée depuis `main@c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Aucun droit de modifier main, de créer une PR, de merger ou de promouvoir n'en découle.
+
+## 1. État courant et finalité
+
+**N05 ACCEPTED WITH RESERVES — FINALIZATION REQUIRED.** La préparation cognitive et la révision du contrat ont fonctionné ; le mandat Git présente un défaut structurel à lever. La réception historique avec réserves n'est pas annulée.
+
+**N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED.** La première réalisation a produit et publié un composant réel. Morris décide de maintenir N06 ouvert tant que la supervision, les interruptions, les états dégradés, la reprise et la qualité des informations présentées ne sont pas suffisamment éprouvés.
+
+**N07 DEFERRED UNTIL N05–N06 RECEPTION ; N08 NOT RUN.** R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Résultat utilisateur : préparer un contrat cohérent, autoriser exactement la version inspectée, suivre et comprendre le travail réellement effectué par Cursor, maîtriser les interruptions et incidents, retrouver les retours techniques corrélés et poursuivre le dialogue avec Nora sans confondre réalisation terminée et conformité métier.
+
+Les statuts Git de la [Roadmap](../../../governance/roadmap.md) et du [dossier de qualification](../../../validation-qualite/qualification-integree/dossier-qualification-integree.md) sur main datent de la sortie N05 du 09/12 et précèdent le run réel. Leur désynchronisation est identifiée ; les décisions historiques ne sont pas réécrites. Leur mise en cohérence normative sera réalisée sous mandat approprié au sein du lot, pas par ce commit mono-fichier.
+
+## 2. Chronologie et preuves de référence
+
+| Date | Fait / décision | Référence et limite |
+|---|---|---|
+| 09/12 | Réception E4 et sortie N05 avec réserves ; intégration et CI post-merge vertes | [Décision Morris](../../../governance/decisions/2026-12-09-reception-delegation-parallele-sortie-n05.md), [PR 701](https://github.com/mcleland147/sfia-workspace/pull/701), [PR 702](https://github.com/mcleland147/sfia-workspace/pull/702). Ne prouve pas une exécution REAL. |
+| 09/12 | Qualification d'entrée N06 : racine workspace temporaire absente, mandat ambigu, STOP historique | [Handoff 2c0dfec4](https://github.com/mcleland147/sfia-workspace/blob/2c0dfec4465c36a4f41502f22ccb2a30801c5fca/sfia-review-handoff/latest-chatgpt-review.md) |
+| 09/12 | Rétablissement opérationnel RECETTE, racine durable et credential disponible sans appel | [Handoff 0dec2c6a](https://github.com/mcleland147/sfia-workspace/blob/0dec2c6a76a42477ed04ccd115ea00bfca113159/sfia-review-handoff/latest-chatgpt-review.md). Réserve de complétude du diff local ; compléments partiels dans l'investigation du 11/12, copie immédiatement antérieure non retrouvée. |
+| 09/12 | Révisions V2 puis V3 du même contrat Procura via Nora ; règles métier conservées, sources internes facultatives, incohérence Git persistante | Revue des captures et corroboration DB du 11/12. Pas de modification SQL ni nouveau contrat artificiel. |
+| 09/12 | Morris accepte explicitement R32 pour ce premier essai et donne GO REAL N06 ; décision effective dans Studio | GO consommé pour la V3 et la tentative ci-dessous, non réutilisable. |
+| 09/12 | Réalisation terminée ; publications métier vérifiées indépendamment sur Git ; trois restitutions collectées | Voir §3. La conformité n'est pas réceptionnée. |
+| 11/12 | Morris demande de maintenir N06 ouvert et de finaliser N05 puis N06 avant N07 | Arbitrage de trajectoire en conversation ; remédiation intégrée et preuves complémentaires. |
+| 11/12 | Investigation Critical cycle 9, lecture seule ; revue ChatGPT favorable avec compléments | [Handoff 57ea92df](https://github.com/mcleland147/sfia-workspace/blob/57ea92df267d7309f9ac73ef779ee426c8673826/sfia-review-handoff/latest-chatgpt-review.md), blob `3eb15400f433642a7784d5dcecda530614f233ec`. Publication mono-fichier vérifiée. Aucun correctif ni nouveau dispatch. |
+| 11/12 | A6–A13 approuvés ; cockpit épuré, grammaire d'activité fonctionnelle déterministe, restitutions cliquables ; GO de construction en conversation, publication documentaire explicitement demandée | Détails §4–§8. L'architecture détaillée, le mapping exact des événements et les preuves restent à établir. |
+
+### Environnements et Git
+
+- Baseline engineering distante au 11/12 : `main@c2fd6f0551ae396d07a6e1d108a7b906b1702a43`.
+- RECETTE rapportée : port 3200, `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, arbre web `de725dd3f18502516b8e679cdf040cf336e13b1b`, build `bSNjwhFFCJnGOdOop14uv`, schéma 032, Nora LIVE/GitHub REAL/Cursor LIVE. PID 90663 lors de l'investigation, non présumé courant. DEV 3100 rapporté arrêté, DB DEV distincte ; état local NON OBSERVÉ directement par ChatGPT.
+- Ancienne branche utilisée pour l'investigation : `fix/next-public-web-search@d2a8325ff650fdfbf65626a8ef8beeeb6f867770`, 184 commits derrière main selon comparaison distante. Code analysé par Cursor depuis le worktree RECETTE. Ne pas repartir de cette ancienne branche.
+- A12 : branche dédiée issue du main vérifié, `fix/next-governed-realization` ; développement isolé en DEV, RECETTE préservée. Aucun push de code, PR, merge ou promotion sans GO adapté.
+
+## 3. Premier run Procura : preuve de référence à conserver
+
+| Objet | Référence |
+|---|---|
+| Projet | Procura — composant autonome d'éligibilité des approbateurs |
+| Contrat V1 | `tctr_d95e2453-ff21-47a6-82b1-5b9a4ffc7ddf`, historique, non exécuté |
+| Contrat V3 | `tctr_1a22778c-a73b-43b8-9376-cab07dca1867` |
+| Empreinte V3 | `29ae888a8bc8c56f1efc8f812544f43345e97aa4d1f59b180a1435fc5721c93a` |
+| HumanDecision | `dec_0a950890-60f9-46cc-ad9f-730fe5dca2aa` |
+| Tentative | `efx_4b0c0345-6836-48a7-97f0-b7842a306b76` |
+| Run SDK | `run-3c7bc88e-1e82-4f22-9bf8-3921da5f29ad` |
+| Empreinte transmission | `d7af5511d48258ab41801f27a91176d8c2c0419a377e0dca1fb6e053e89ce6e4` (texte persisté, recalcul égal ; non relu chez le fournisseur) |
+| Dépôt métier | `mcleland147/chantiers360` |
+| Base | `8c398c494dd918272aab5b2653777c6c21d2e76e` |
+| Branche | `procura/approval-eligibility-v1` |
+| Travail | [d6c0287f](https://github.com/mcleland147/chantiers360/commit/d6c0287fbd433fe82faf53ea1a794a8831eaedb2) |
+| Restitution | [44852940](https://github.com/mcleland147/chantiers360/commit/448529402dfb239ca0863bd4c68767343924d9b2) |
+| Handoff métier | [REVIEW-HANDOFF.md](https://github.com/mcleland147/chantiers360/blob/448529402dfb239ca0863bd4c68767343924d9b2/procura/approval-eligibility/REVIEW-HANDOFF.md) |
+| Manifeste | [collection-manifest.json](https://github.com/mcleland147/chantiers360/blob/448529402dfb239ca0863bd4c68767343924d9b2/procura/approval-eligibility/collection-manifest.json) |
+
+V3 : version/empreinte/autorisation et tentative corroborées par lecture DB Cursor ; deux chapitres Git contradictoires dans les 23 537 octets persistés. Horodatages UTC du 09/12 : décision 18:07:33.862, accusé 18:07:39.247, rapport 18:10:15.315, handoff 18:10:19.395, productions 18:10:35.612. Fin terminale `finished` persistée, instant de fin fournisseur non établi ; intervalle entre envoi et réception du rapport ≠ durée exacte du run.
+
+ChatGPT a vérifié la publication distante, les deux commits, 13 fichiers ajoutés exclusivement sous `procura/approval-eligibility/`, base main inchangée à la vérification. Cursor déclare 15 tests réussis, non rejoués indépendamment. Conformité du module, incohérences d'entrées métier et seuils financiers non arbitrés relèvent de N07, pas d'une correction implicite du module. Trois restitutions collectées ≠ trois restitutions conformes ou accessibles à tout instant. Le dossier historique reste intact : pas de réécriture rétroactive de mandat, preuve ou état.
+
+## 4. Registre des arbitrages Morris
+
+| ID | Décision validée en conversation | Limite / condition |
+|---|---|---|
+| A1 | Racine durable du workspace Cursor en RECETTE | Provisionnement au démarrage ; isolation des lanes. |
+| A2 | Conserver Chantiers360 pour Procura, sans isolation supplémentaire spécifique | Dépôt et périmètre explicitement autorisés ; pas d'extension arbitraire. |
+| A3 | Cursor peut créer une branche dédiée, committer, pousser et publier ses productions, rapport et manifeste dans le périmètre convenu | Sous mandat et HumanDecision distincts ; pas de main, PR, merge, déploiement, force-push ni suppression ; pas de données sensibles publiées. Nom de branche délégué. |
+| A4 | Réviser le contrat via Nora, retirer le STOP historique inapproprié | Pas de correction directe DB. Les conditions STOP légitimes et règles métier restent. |
+| A5 | Accepter le risque résiduel du cwd sans sandbox | Protections natives et restrictions existantes maintenues ; cwd ≠ sandbox. |
+| A6 | Restaurer le mandat Git structuré complet, produit explicitement par Nora | Aucun second autorisateur, aucune permission inférée depuis la prose ; cohérence des projections et empreintes. |
+| A7 | Fiabiliser la collecte SDK et l'actualisation automatique de l'expérience | Exploiter les événements réellement exposés ; pas de progression fictive ; pas de transport imposé avant vérification. |
+| A8 | Accepter les variations Markdown légitimes du handoff | Identité, contradictions, corrélation et droits restent stricts ; handoff principalement destiné à Nora. |
+| A9 | Reprise ciblée et idempotente au démarrage | Préserver dossiers et horodatages ; ne pas relancer silencieusement une analyse historique ; reprendre seulement ce qui manque réellement. |
+| A10 | Interruptions, erreurs, reprises et réponses Nora comme critères obligatoires de réception N06 | Qualifier les limites réelles du SDK, demande vs confirmation, résultats partiels, absence de doublon ; pas de rollback promis. |
+| A11 | Accepter temporairement le modèle appliqué comme non établi si fournisseur ne l'expose pas | Afficher demandé vs appliqué, ne pas inventer ; réserve tracée. |
+| A12 | Repartir du main courant pour une branche dédiée au correctif engineering | Développement DEV, RECETTE protégée ; pas de reprise de l'ancienne branche publique web. |
+| A13 | Cockpit opérationnel épuré pour le Pilote | Conserver design system et écran existant ; hiérarchiser, simplifier, enrichir les activités réelles et masquer par défaut les détails techniques. Voir §6. |
+
+A1–A5 sont les arbitrages d'entrée et de préparation ; A6–A13 ceux de remédiation. R24 : supersession maintenue selon décision antérieure ; pas de retour à la fraîcheur documentaire globale, READY/C5 ou double contrôle Git/local ; droits D4, HumanDecision et intégrité restent opposables. La réserve R32 acceptée pour un essai ne vaut pas acceptation définitive du défaut. Les arbitrages ne sont ni preuve d'implémentation, ni autorisation de nouveaux effets métier.
+
+## 5. Écarts et périmètre de remédiation
+
+Les causes sont rapportées par l'investigation du 11/12, plusieurs corroborées par ChatGPT depuis le code Git. Les nouvelles solutions précises sont candidates jusqu'à preuve et arbitrage si changement structurant.
+
+| Écart / priorité | Cause et constat | Orientation / preuve de sortie |
+|---|---|---|
+| N05-R32 — P0 | V2/V3 : `publicationOps` absent (non tableau vide) ; schéma de l'outil Nora et `gitScopeFromNora` ne le transportent pas. Ancien enrichissement supprimé le 07/12. UI et transmission indiquent « aucune » alors que prose autorise branche/commit/push. | Mandat canonique complet, explicitement produit, persistant, inspectable et transmis ; distinguer absent et interdit, aucune autorisation dérivée de la prose ; contrat historique préservé. Tests de création/révision/lecture/aucun Git/mutation locale ou publication. |
+| N06-SUP — P0 | Deux observations seulement ; `Agent.getRun` + `wait()` échoue sur run local détaché. `onDelta` ignore le contenu. Poll client conditionnel déjà présent. Fraîcheur figée ; fin non horodatée en observation ; branche/base et publication mal projetées. | Collecte native utile et réconciliation non bloquante ; état actualisé, événements ordonnés et corrélés, distinction activité réelle vs absence de nouveaux événements ; rendu navigateur sans clic ; fin observée et durée qualifiée sans inventer heure fournisseur. |
+| N06-BOOT — P0 | Boot du 11/12 : pipeline PARTIAL réentré, timestamps écrasés sans nouvelle tentative ou décision. Appel fournisseur non attesté. | Reprise ciblée selon faits et droits, préserver historique, pas de réanalyse ou recollecte injustifiée ; test redémarrage/reprise/idempotence. |
+| Cycle de vie N06 — P0 | STOP, erreurs, pertes d'accusé, double envoi et états incertains insuffisamment éprouvés en REAL. | Tests déterministes, navigateur, preuve LIVE bornée du STOP ; effet partiel conservé, état inconnu honnête, pas de redispatch ; distinguer demande/confirmation/fin naturelle concurrente. |
+| N06-HANDOFF-ID — P1 | Handoff présent, identifiants en liste Markdown gras ; parseur accepte lignes simples/tableau. `HANDOFF_IDENTITY_ABSENT` ; sdkRunId déclaré non fourni alors que Studio le connaît. | Tolérance syntaxique bornée + contrôles stricts ; identité et absence explicitement déclarée distinctes, corrélation fiable aux pièces/attempt ; pas d'exigence impossible sur une identité non transmise. Original conservé ; pas de faux COMPLETE. |
+| N06-NORA — P1, critère obligatoire | Aucun tour Nora pendant ce run ; bilan existant déterministe explicitement distinct. Contexte factuel à enrichir et usage conversationnel à éprouver. | Studio donne les faits, Nora les exploite lorsque le Pilote la sollicite ; réponses contextualisées, pas de supervision LLM par tick, pas de conformité prématurée. |
+| N06-MODEL — réserve A11 | Modèle demandé composer-2.5, modèle servi non établi. | Distinction visible et provenance ; pas d'assertion non attestée. |
+| N05-R35 / historiques | Cwd sans confinement OS prouvé ; réserves R01–R35 et N01–N04 restent traçables. | A5 maintenu ; pas de nouvelle sandbox ni clôture mécanique. Qualifier impact et exit de chaque réserve applicable avant réception. |
+
+Un seul macro-lot de finalisation N05–N06 : A contrat/autorité ; B supervision ; C états et reprise ; D réception/corrélation technique ; E accompagnement et UX. Le découpage est une organisation interne, pas cinq cycles indépendants. Responsabilités D6 autorité, D7 contrat/tentative/retours bruts, D9 faits Git, D8 qualification, D3 Nora. Conserver source de vérité unique, pas de moteur concurrent. API/DB : réutiliser les contrats et persistance existants si suffisants ; aucune migration ou nouveau bus décidé. STOP avant choix structurant non couvert.
+
+OUT : qualification de conformité N07, continuité N08, remédiation du code Procura, refonte cognitive globale, nouvelle sandbox, FinOps/observabilité transverses au-delà du suivi nécessaire, promotion STABLE. R07/R10 et conformité métier restent traçables à la frontière N06/N07.
+
+## 6. Contrat UX validé en orientation — cockpit de réalisation
+
+Morris approuve l'esquisse de ChatGPT et les précisions suivantes le 11/12. Il s'agit d'une référence d'expérience, pas d'une nouvelle page ni d'une maquette Figma pixel-perfect. Conserver les composants, tokens, navigation, design system sombre et structure générale existants ; adapter la surface de suivi (en cours, terminale, interrompue, échouée, incertaine). Les détails d'implémentation et le rendu navigateur seront revus dans ce même macro-lot.
+
+### 6.1 Hiérarchie de lecture
+
+| Zone | Contenu nominal | Détails / comportement |
+|---|---|---|
+| En-tête | État réel (« Réalisation en cours », « terminée », « arrêt demandé », etc.), titre/contextualisation lisibles | Pas de succès présumé, durée seulement si base fiable ; fraîcheur / indisponibilité explicite. |
+| Réalisation (gauche) | Nom métier de l'intervention, courte description, exécuteur, version du contrat et état d'autorisation | Présenter le périmètre Git si pertinent : dépôt, branche/base mandatées distinctes des références réellement observées ; opérations prévues, pas d'IDs bruts systématiques. |
+| Limites du mandat | Accès dépliable, libellé naturel | Conditions STOP et exclusions intactes et consultables ; ne pas afficher tout le texte en jaune. Mettre en évidence uniquement une restriction/alerte effectivement pertinente. |
+| Activité (droite) | Chronologie lisible, icônes fonctionnelles homogènes, libellés, horodatage et détail contextuel utile | Actualisation automatique, éviter défilement imposé lors d'une lecture ; états d'appel d'outil distincts du résultat, événements natifs utiles et non techniques ; pas de détails secrets ni pseudo-progression. |
+| Restitutions | Trois lignes : « Rapport Cursor » / « Compte rendu original » ; « Review Handoff » / « Dossier technique pour Nora » ; « Productions Git » / « Fichiers et livrables publiés » | Icône, statut réel et chevron. Ligne entière cliquable si consultable sous droits courants, focus clavier et sémantique accessible. Aucun lien/bouton redondant sous le statut. Inaccessible : pas de fausse interaction ; motif accessible. SHA, chemin, détails et provenance secondaires. |
+| À retenir | Synthèse opérationnelle brève, contextualisée selon l'état : ce qui est connu, effets observés, limite/action éventuelle | Pas simple répétition 3/3 ; synthèse déterministe à partir des faits, pas de verdict métier anticipé. |
+| Traçabilité technique | Repliée par défaut | Tentative, décision, contrat/version/empreinte, agent/run, instruction/transmission, horodatages, Git refs, diagnostics utiles sous droits ; pas de secrets. Permet l'investigation sans polluer le cockpit. |
+| Actions | Voir contrat, retour au travail, interruption si applicable, bilan/résultats, actualiser en secours | Réutiliser les actions existantes et leurs conditions ; pas de nouveau moteur d'autorisation ni automatisme de relance. |
+
+Les trois restitutions restent distinctes. Le Review Handoff est destiné principalement à Nora, non à une lecture systématique du Pilote. Le Pilote conserve la possibilité de consulter les pièces accessibles ; la synthèse cognitive de conformité relève de N07.
+
+### 6.2 Esquisse de référence (structure indicative)
+
+```text
+Réalisation [état réel] — [contexte projet]
+
+┌─ Réalisation ───────────────────┐  ┌─ Activité de la réalisation ─────┐
+│ Titre et description métier     │  │ icône · événement réel · heure   │
+│ Cursor · contrat · autorisation │  │ icône · événement réel · détail  │
+│ Périmètre Git si pertinent      │  │ état et actualité observables     │
+│ ▸ Consulter les limites         │  │ ...                               │
+└─────────────────────────────────┘  └───────────────────────────────────┘
+Restitutions
+  [icône] Rapport Cursor     Compte rendu original       [statut]  ›
+  [icône] Review Handoff     Dossier technique pour Nora  [statut]  ›
+  [icône] Productions Git    Fichiers et livrables        [statut]  ›
+À retenir : synthèse opérationnelle utile, pas conformité présumée.
+▸ Traçabilité technique               [Actions pertinentes / bilan]
+```
+
+Positionnement exact des zones adaptable à l'écran existant, sans réinventer le layout. Les icônes renforcent la signification, pas un décor ou un code couleur seul. Captures avant/après et pendant une réalisation en DEV exigées pour la revue visuelle ; preuve REAL ultérieure distincte. Les captures conversationnelles de référence ne sont pas ajoutées au dépôt par ce mandat.
+
+### 6.3 Grammaire d'activité — mapping candidat à formaliser
+
+| Fait reçu (si exposé par le SDK) | Libellé fonctionnel candidat | Icône sémantique indicative |
+|---|---|---|
+| Lecture/recherche de sources | Consultation des sources / exploration du projet | file-search / search |
+| Écriture/modification observée | Création de fichier / modification du composant | file-plus / file-code |
+| Commande de test identifiée | Exécution des tests | flask-conical |
+| Action Git identifiée | Opération Git | git-branch |
+| Erreur/blocage observé | Difficulté rencontrée | alert-circle |
+| Prise en charge / statut / fin observés | Réalisation prise en charge / en cours / terminée | activity / check-circle |
+| Autre événement utile ou inconnu | Libellé neutre fidèle, ou détail technique replié | selon catégorie réelle |
+
+Exemples illustratifs, pas reconstitution des trois minutes du run Procura. Traduction déterministe à partir de discriminants et données réels ; conserver provenance et corrélation ; grouper/dédupliquer sans masquer un changement significatif. Une commande de test n'établit pas le succès du test ; un appel Git ne prouve pas le push. Pas de déduction métier depuis un nom de commande ambigu. Pas de chaîne de pensée, sortie brute sensible ni stockage d'un flux intégral inutile. Si les événements manquent, afficher l'état connu, la dernière observation et la limite. Aucun événement inventé, aucun appel LLM par événement.
+
+## 7. Point technique SDK et stratégie d'intégration
+
+Vérification ChatGPT sur main : `web/package.json` déclare `@cursor/sdk ^1.4.2`, `web/package-lock.json` épingle exactement 1.4.2 (référence canonique : fichier au SHA main indiqué ci-dessus). Version effectivement installée sur la lane à relever par Cursor, pas déduite du semver.
+
+Documentation publique officielle consultée le 11/12 :
+- [Annonce SDK — 29/04/2026](https://cursor.com/changelog/sdk-release) : exemple de run local et itération `run.stream()`.
+- [Notes de version Cursor](https://prod.cursor.com/docs/release-notes) : 1.4.0 (14/11) expose notamment des mises à jour de consommation par appel modèle local via onDelta ; 1.5.0 (24/11) ajoute des mises à jour shell en cours et améliore les événements de début/fin d'étapes locales. Ce qui relève de 1.5.0 ne peut pas être présumé disponible en 1.4.2.
+- [Fiabilité SDK — 04/06/2026](https://cursor.com/changelog/sdk-updates-jun-2026) : corrélation requestId et améliorations de wait local.
+
+Les possibilités documentées ne valent pas preuve en runtime installé. Avant implémentation : relever types et exports réels de la version verrouillée ; examiner onDelta/onStep, run.stream(), statut, résultat, getRun, cancel, magasin local, identité/horodatage, comportement attaché/détaché, replay/reconnexion et fin. Produire une matrice événement/capacité/version/local/détaché/provenance/limite/mapping. Vérifier si le callback natif ou le stream suffit, éviter deux consommateurs non dédupliqués. Ne pas appeler un fournisseur ni mettre à niveau le SDK sans autorisation ; si la version verrouillée ne permet pas une capacité essentielle, présenter options/risque/compatibilité et demander arbitrage. Ne pas promettre un stream exhaustif ni une latence garantie.
+
+Point de départ existant : `web/src/domains/execution/cursor-sdk-adapter.ts` (blob `d611d6c742b8f068d33b2d52561e58835b270e95`), `cursor-attempt-service.ts`, `cursor-autonomous-restitution.ts`, `technical-contract.ts`, `technical-contract-fingerprint.ts`, `restitution-format.ts`, `web/src/domains/conversation/cursor-contract-production-tool.ts`, `nora-contract-bridge.ts`, `web/src/components/figma/ContractViewer.tsx`, `CursorRealizationSurface.tsx`, `realization-followup.ts`, `realization-presentation.ts`, `web/src/instrumentation-node.ts`. Identifier les routes, contexte Nora, tests et autres dépendances réelles avant modification. Ne pas copier l'architecture historique ni ajouter une abstraction gratuite.
+
+## 8. Contrat de réception et campagne
+
+Les critères ci-dessous consolident la direction validée par Morris ; les cas techniques détaillés et seuils doivent être formalisés par Cursor, puis revus sans réduire la cible.
+
+| ID | Critère de sortie | Preuves attendues |
+|---|---|---|
+| CA01 | Contrat préparé/révisé sans contradiction matérielle ; sources nécessaires distinguées | Tests de production/révision, contrat inspectable, versions historiques intactes, Nora LIVE à qualifier sous GO. |
+| CA02 | Mandat Git complet et fidèle : dépôt, effet, opérations, base/branche selon connaissance et liberté accordée ; absence ≠ interdiction | Schéma, persistance, UI, texte assemblé et empreinte cohérents ; aucune permission automatique. Cas lecture/sans Git/mutation/publication/ambiguïté. |
+| CA03 | Version exacte autorisée et transmise | HumanDecision, IDs, empreintes et texte persisté, corrélation à la tentative ; distinguer réception fournisseur et preuve locale. |
+| CA04 | Parcours nominal LIVE réel | Nouvelle autorisation exacte, run et effets Git observés, preuve distante au SHA et scope. Pas de réutilisation GO du 09/12. |
+| CA05 | Suivi automatique utile, sans clic répété, activité pendant la réalisation | Types SDK et mapping vérifiés, tests de collecte et navigateur, preuve LIVE d'activité significative réellement disponible ; pas d'exhaustivité supposée. |
+| CA06 | États, chronologie et données techniques fiables | Début/fin observés, exactitude des timestamps, ordre/déduplication, fraîcheur, références Git, état terminal et durée qualifiés ; écart éventuel explicitement documenté. |
+| CA07 | Interruption réellement éprouvée | Essai LIVE borné dédié après parcours nominal ; demande/arrêt observé ou non confirmé/fin naturelle/effets partiels. Une limite fournisseur exige arbitrage et exit, pas de PASS inventé. |
+| CA08 | Échec, incertitude et résultats partiels compréhensibles | Tests déterministes des états avant/après envoi, erreurs/absence de retour, navigateur ; complément REAL uniquement si nécessaire et autorisé. |
+| CA09 | Reconnexion/reprise et idempotence | Même tentative/run, pas de second send, restrictions D6 opposables, replay/double clic, tests négatifs. |
+| CA10 | Démarrage sans réécriture injustifiée des dossiers ni appel modèle historique silencieux | Test des dossiers terminaux collectés et réellement incomplets, invariants d'horodatage et compteurs d'appels. |
+| CA11 | Restitutions techniques reçues et corrélées, accessibilité et limites exactes | Handoff historique expurgé/fixture légitime de format, identités contradictoires rejetées, original préservé, SHA et droits ; distinct du verdict N07. |
+| CA12 | Accompagnement Nora et cockpit lisibles | Réponses contextualisées sur avancement/blocage/STOP/issue, faits vs déclarations ; preuve navigateur et interaction cognitive LIVE sous GO, variantes d'état et accessibilité ; captures runtime comparées au contrat UX. |
+
+Campagne candidate : S1 préparation/révision (contrat déterministe, navigateur, puis usage Nora réel) ; S2 run nominal LIVE ; S3 interruption LIVE après suivi nominal lisible ; S4 erreurs/états partiels déterministes ; S5 reprise/boot et absence de duplication ; S6 accompagnement Nora dans les états pertinents, combinable avec S2/S3. Regrouper les preuves compatibles ; deux réalisations LIVE envisagées (nominale puis STOP), davantage uniquement si besoin justifié. Les essais adverses déterministes utilisent les harness existants. Pas de panne fournisseur, perte d'ACK réelle, concurrence destructive ou nouvelle réalisation sans mandat. La décision d'élargir N06 aux interruptions modifie l'oracle initial nominal : consolider le cahier de qualification sous mandat approprié, sans réécrire l'histoire.
+
+Sortie : preuves suffisantes, corrections vérifiées, réserves requalifiées avec exit ; réception explicite Morris de N05 et N06, idéalement sans réserve. Pas de réception automatique par un rapport Cursor ou une CI verte. N07 ensuite : D8/D9 qualification des faits et conformité, analyse cognitive de Nora, décision du Pilote ; N08 continuité.
+
+## 9. Suivi opérationnel et gates
+
+| Étape | État au 11/12 | Suite |
+|---|---|---|
+| Investigation | REVUE FAVORABLE AVEC COMPLÉMENTS | Handoff 57ea92df, diagnostics ci-dessus |
+| Arbitrages A6–A13 | VALIDÉS EN CONVERSATION | Publication de ce suivi, aucun ADOPTED |
+| Construction intégrée | À ENGAGER sous contrat Cursor SFIA v2.6 | Pré-check local, vérification SDK et contrat visuel, implémentation et tests DEV ; STOP si choix structurant |
+| Revue delivery | NOT RUN | Review Pack / Handoff engineering, diff, tests, captures, impacts, docs et décision Morris |
+| Livraison RECETTE | NOT AUTHORIZED | Candidat immuable, contrôles ENV-01, rollback ; GO distinct |
+| Qualification REAL | NOT AUTHORIZED / NOT RUN pour nouveaux runs | Chaque nouveau contrat/mandat inspecté et HumanDecision spécifique |
+| Réception N05–N06 | NON ACCORDÉE pour la finalisation | Verdict et réserves explicitement arbitrés |
+| N07 / N08 | DIFFÉRÉ / NOT RUN | Suite après réception |
+| Observabilité / FinOps transverses | DIFFÉRÉ | Après qualification intégrée ; pas de second ledger |
+
+La prochaine réalisation engineering doit intégrer dans le même lot les changements de code, tests, contrat visuel, preuves, documentation as-built et suivi/delivery-history applicables. Les changements normatifs, PR, merge, promotions et effets métier restent sous gates Morris distincts. Aucune modification Procura lors des corrections Studio. Aucun nouveau choix de version SDK, schéma, moteur, modèle ou architecture validé par ce suivi.
+
+## 10. Sources et tenue du suivi
+
+- [SEF](../../../governance/SEF.md), [Roadmap](../../../governance/roadmap.md), [ENV-01](../../../governance/environnements-recette-et-promotions.md), [Product Versioning](../../../governance/product-versioning.md), [Nommage](../../../governance/product-naming-conventions.md).
+- [D7](../../../conception-fonctionnelle/realisation-operationnelle-gouvernee.md), [D8](../../../conception-fonctionnelle/resultats-et-preuves.md), [D9](../../../conception-fonctionnelle/integration-git-gouvernee.md).
+- [Contrat technique Travail avec Nora](../../../architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md), [Observabilité transverse](../../../architecture-technique/contrat-observabilite-transverse.md), [UX Travail avec Nora](../../../ux-ui/contrats-visuels/convergence-ux-ui-globale/conception-ux-travail-avec-nora.md).
+- [Rapport N05](../../../validation-qualite/qualification-integree/rapport-qualification-n05-20261206.md), [Qualification intégrée](../../../validation-qualite/qualification-integree/dossier-qualification-integree.md), [Couverture ML5](../../../validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md), [Handoff d'investigation immuable](https://github.com/mcleland147/sfia-workspace/blob/57ea92df267d7309f9ac73ef779ee426c8673826/sfia-review-handoff/latest-chatgpt-review.md).
+- [Historique des livraisons](../../delivery-history.md), [suivi précédent délégation cognitive](../delegation-cognitive-parallele/suivi-macro-lot.md). Ne pas rouvrir le macro-lot E4 pour une réserve sans impact.
+- Sources de méthode SFIA v2.6 : routing guide et template canoniques de Git ; ce fichier ne constitue pas un template parallèle.
+- Décisions A1–A13 : arbitrages explicites de Morris en conversation les 09 et 11/12, consolidés ici à sa demande. L'esquisse et le mapping des libellés sont distingués des événements réels et de l'architecture détaillée.
+
+Maintenir ce document comme fil de suivi unique : ajouter les checkpoints, SHA, preuves, réserves, arbitrages, état de recette et prochaine action sans écraser les faits historiques. La publication sur branche candidate ne vaut pas merge. Ne pas inventer de SHA, horodatage fournisseur, état local ni preuve d'exécution.
