@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — RECETTE MH73y3XuW4Lvw2IApDm_B
+
+Le candidat `be787251`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`, est servi sur le port 3200. La reprise d'enregistrement conserve l'instruction. CA01 et CA02 LIVE restent à qualifier par Morris en S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.
+
 ## Checkpoint — 11/12/2026 — conservation de l'instruction à la reprise
 
 La reprise d'enregistrement conserve l'instruction métier persistée, les critères et le résultat attendu. Une révision explicite et une nouvelle préparation restent distinctes. CA01 et CA02 LIVE ouverts. RECETTE non encore basculée par ce commit.

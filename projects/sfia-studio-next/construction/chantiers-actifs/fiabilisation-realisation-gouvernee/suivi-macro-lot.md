@@ -515,3 +515,15 @@ La cohérence des productions antérieures couvre aussi `contractId` et `contrac
 La preuve de service vérifie l'instruction persistée, les critères, le résultat attendu, le mandat, l'empreinte du corps enregistré, une modification explicite, une autre préparation, et une clé qui pointe vers une autre intervention. CA01 et CA02 LIVE ne sont pas prononcés. La livraison RECETTE, si elle a lieu, est consignée dans le checkpoint suivant. S1 reste la reprise manuelle de Morris.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; CONTENT PRESERVED ON RESUME ; S1 REAL REPLAY PENDING AFTER DELIVERY ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 22. Checkpoint — livraison RECETTE — 11/12/2026
+
+Le candidat `be787251a246a42300cf0feed7ebb2416587cba5` est servi. Arbre web `464f5aa87a51a8ad0472d898aeedbdcda175e7d2`. BUILD_ID `MH73y3XuW4Lvw2IApDm_B`. Worktree `/Users/morris/Projects/sfia-wt-next-recette-content-20261211`. Processus 23565. Port 3200. `/login` 200. `/api/portfolio` sans session 401. Lane RECETTE, GitHub réel, Cursor LIVE, test login désactivé. SDK `@cursor/sdk` 1.4.2. Aucune migration.
+
+Avant et après : 13 tentatives (2 annulées, 6 terminées, 5 préparées), 9 contrats, 2 interventions, 28 décisions, 2 handoffs. Contrat `tctr_1a22778c` version 3, empreinte `29ae888a8bc8`, brouillon. Tentative `efx_4b0c0345` terminée. Intervention `riv_f592bd8e` ouverte.
+
+Retour arrière : sauvegarde `~/.config/sfia-studio-next/sfia-recette-backups/content-20261211T181547Z`. Elle restaure `02924336` et le BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, worktree `sfia-wt-next-recette-continuity-20261211`. Non exécuté. DEV 3100, processus 64071, inchangé.
+
+CA01 et CA02 LIVE restent ouverts. S1 est la reprise manuelle de Morris dans la conversation Procura. S2 n'est pas autorisé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; RECETTE DELIVERED WITH RESERVES ; S1 REAL REPLAY PENDING ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
