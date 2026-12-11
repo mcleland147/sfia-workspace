@@ -97,61 +97,79 @@ function statusTone(item: FollowupRestitution): "ready" | "partial" | "missing" 
   return "ready";
 }
 
-function ActivityGlyph({ name }: { name: string }) {
-  const common = { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true as const };
+function ActivityGlyph({ name, size = 16 }: { name: string; size?: number }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true as const };
+  if (name === "github") {
+    return (
+      <svg {...common} viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 .5C5.73.5.7 5.53.7 11.8c0 4.99 3.24 9.22 7.73 10.71.57.1.77-.25.77-.55 0-.27-.01-.98-.02-1.93-3.15.68-3.81-1.52-3.81-1.52-.51-1.3-1.25-1.65-1.25-1.65-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.4-1.23.72-1.51-2.51-.29-5.16-1.26-5.16-5.59 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.43.11-2.99 0 0 .95-.3 3.11 1.16a10.8 10.8 0 0 1 5.66 0c2.16-1.46 3.11-1.16 3.11-1.16.61 1.56.23 2.71.11 2.99.72.79 1.16 1.8 1.16 3.03 0 4.34-2.65 5.3-5.18 5.58.41.35.77 1.04.77 2.1 0 1.52-.01 2.74-.01 3.11 0 .3.2.65.78.54A11.32 11.32 0 0 0 23.3 11.8C23.3 5.53 18.27.5 12 .5Z" />
+      </svg>
+    );
+  }
+  if (name === "git-fork") {
+    return (
+      <svg {...common}><circle cx="6" cy="6" r="2.2" stroke="currentColor" strokeWidth="1.6" /><circle cx="18" cy="6" r="2.2" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="18" r="2.2" stroke="currentColor" strokeWidth="1.6" /><path d="M6 8.2v1.3A2.5 2.5 0 0 0 8.5 12h7A2.5 2.5 0 0 0 18 9.5V8.2M12 12v3.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+    );
+  }
+  if (name === "git-commit") {
+    return (
+      <svg {...common}><circle cx="12" cy="12" r="2.4" stroke="currentColor" strokeWidth="1.6" /><path d="M3.5 12h6.1M14.4 12h6.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+    );
+  }
+  if (name === "file-text") {
+    return (
+      <svg {...common}><path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7.5L14 3Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><path d="M14 3v4.5h4.5M9 12h6M9 16h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+    );
+  }
+  if (name === "clipboard-list") {
+    return (
+      <svg {...common}><rect x="8" y="2.5" width="8" height="3.5" rx="1" stroke="currentColor" strokeWidth="1.6" /><path d="M9 4.2H7.2A1.5 1.5 0 0 0 5.7 5.7v13.1A1.5 1.5 0 0 0 7.2 20.3h9.6a1.5 1.5 0 0 0 1.5-1.5V5.7a1.5 1.5 0 0 0-1.5-1.5H15" stroke="currentColor" strokeWidth="1.6" /><path d="M9 11h.01M12 11h4M9 15.5h.01M12 15.5h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+    );
+  }
+  if (name === "chevron") {
+    return (
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.2 2.4 7.8 6 4.2 9.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    );
+  }
   if (name === "file-search" || name === "search") {
     return (
-      <svg {...common}><circle cx="7" cy="7" r="4.25" stroke="currentColor" strokeWidth="1.4" /><path d="M10.2 10.2 13 13" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+      <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.25" stroke="currentColor" strokeWidth="1.4" /><path d="M10.2 10.2 13 13" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
     );
   }
   if (name === "file-plus" || name === "file-code") {
     return (
-      <svg {...common}><path d="M4 2.5h5l3 3V13.5H4v-11Z" stroke="currentColor" strokeWidth="1.4" /><path d="M9 2.5V6h3.2" stroke="currentColor" strokeWidth="1.4" /></svg>
+      <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2.5h5l3 3V13.5H4v-11Z" stroke="currentColor" strokeWidth="1.4" /><path d="M9 2.5V6h3.2" stroke="currentColor" strokeWidth="1.4" /></svg>
     );
   }
   if (name === "flask") {
     return (
-      <svg {...common}><path d="M6.5 2.5h3M7.2 2.5v3.2L4.2 12a1.6 1.6 0 0 0 1.4 2.3h4.8A1.6 1.6 0 0 0 11.8 12L8.8 5.7V2.5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+      <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 2.5h3M7.2 2.5v3.2L4.2 12a1.6 1.6 0 0 0 1.4 2.3h4.8A1.6 1.6 0 0 0 11.8 12L8.8 5.7V2.5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
     );
   }
   if (name === "git-branch") {
     return (
-      <svg {...common}><circle cx="4.5" cy="3.5" r="1.4" stroke="currentColor" strokeWidth="1.3" /><circle cx="4.5" cy="12.5" r="1.4" stroke="currentColor" strokeWidth="1.3" /><circle cx="11.5" cy="6.5" r="1.4" stroke="currentColor" strokeWidth="1.3" /><path d="M4.5 4.9v6.2M4.5 8.2c0-1 .8-1.7 1.8-1.7H10" stroke="currentColor" strokeWidth="1.3" /></svg>
+      <svg {...common}><circle cx="6" cy="5" r="2.1" stroke="currentColor" strokeWidth="1.6" /><circle cx="6" cy="19" r="2.1" stroke="currentColor" strokeWidth="1.6" /><circle cx="18" cy="9" r="2.1" stroke="currentColor" strokeWidth="1.6" /><path d="M6 7.1v9.8M6 12.2c0-1.6 1.3-2.8 2.9-2.8H15.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
     );
   }
+  const legacy = { width: size, height: size, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true as const };
   if (name === "alert") {
     return (
-      <svg {...common}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M8 5.2v3.4M8 11h.01" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+      <svg {...legacy}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M8 5.2v3.4M8 11h.01" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
     );
   }
   if (name === "check") {
     return (
-      <svg {...common}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M5.4 8.2 7.1 9.9 10.7 6.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-    );
-  }
-  if (name === "repository") {
-    return (
-      <svg {...common}><path d="M8 2.2 13.2 5.1v5.8L8 13.8 2.8 10.9V5.1L8 2.2Z" stroke="currentColor" strokeWidth="1.3" /><circle cx="8" cy="8" r="1.5" fill="currentColor" /></svg>
-    );
-  }
-  if (name === "base") {
-    return (
-      <svg {...common}><path d="M3 5.2 8 3l5 2.2L8 7.4 3 5.2Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /><path d="M3 8 8 10.2 13 8M3 10.8 8 13l5-2.2" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
-    );
-  }
-  if (name === "commit") {
-    return (
-      <svg {...common}><circle cx="8" cy="8" r="2.1" stroke="currentColor" strokeWidth="1.3" /><path d="M8 3.2v2.4M8 10.4v2.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>
+      <svg {...legacy}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M5.4 8.2 7.1 9.9 10.7 6.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
     );
   }
   if (name === "refresh") {
     return (
-      <svg {...common}><path d="M13 8a5 5 0 1 1-1.2-3.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /><path d="M13 2.8V5.2H10.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg {...legacy}><path d="M13 8a5 5 0 1 1-1.2-3.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /><path d="M13 2.8V5.2H10.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
     );
   }
   if (name === "terminal") {
     return (
-      <svg {...common}><rect x="2.5" y="3.5" width="11" height="9" rx="1.4" stroke="currentColor" strokeWidth="1.4" /><path d="M5 6.5 7 8l-2 1.5M8.2 9.5H11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg {...legacy}><rect x="2.5" y="3.5" width="11" height="9" rx="1.4" stroke="currentColor" strokeWidth="1.4" /><path d="M5 6.5 7 8l-2 1.5M8.2 9.5H11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
     );
   }
   return (
@@ -164,6 +182,15 @@ function phaseLabel(phase: string): string {
   if (phase === "completed") return "Terminée";
   if (phase === "failed") return "Échouée";
   return "Phase non établie";
+}
+
+function gitGroups(rows: ReturnType<typeof gitMandatePresentation>["rows"]) {
+  const repository = rows.filter((row) => row.icon === "repository");
+  const references = rows.filter((row) => row.icon !== "repository");
+  return [
+    repository.length > 0 ? { key: "repository", rows: repository } : null,
+    references.length > 0 ? { key: "references", rows: references } : null,
+  ].filter((group): group is { key: string; rows: typeof rows } => group !== null);
 }
 
 function shortRef(value: string | null, empty: string): string {
@@ -230,21 +257,34 @@ export function RealizationFollowup(props: Props) {
           </section>
           <section className="fig-followup-card" data-testid="followup-git">
             <h4>Périmètre Git</h4>
-            {gitReading.rows.map((row) => (
-              <p className="fig-followup-git-row" key={`${row.icon}-${row.title}`}>
-                <span className="fig-followup-glyph" data-icon={row.icon === "operations" ? "commit" : row.icon}>
-                  <ActivityGlyph name={row.icon === "operations" ? "commit" : row.icon} />
-                </span>
-                <span>
-                  <strong>{row.title}</strong>
-                  {row.detail ? <span>{row.detail}</span> : null}
-                </span>
-              </p>
+            {gitGroups(gitReading.rows).map((group, index, groups) => (
+              <div key={group.key}>
+                {index > 0 ? <hr className="fig-followup-git-rule" /> : null}
+                {group.rows.map((row) => {
+                  const glyph = row.icon === "repository" ? "github" : row.icon === "branch" ? "git-branch" : row.icon === "base" ? "git-fork" : "git-commit";
+                  const size = row.icon === "repository" ? 20 : 18;
+                  return (
+                    <p className="fig-followup-git-row" data-icon={row.icon} key={`${row.icon}-${row.title}`}>
+                      <span className="fig-followup-glyph" data-icon={glyph}>
+                        <ActivityGlyph name={glyph} size={size} />
+                      </span>
+                      <span>
+                        <strong>{row.title}</strong>
+                        {row.detail ? <span>{row.detail}</span> : null}
+                      </span>
+                    </p>
+                  );
+                })}
+                {index === groups.length - 1 ? <hr className="fig-followup-git-rule" /> : null}
+              </div>
             ))}
             {repositoryLine !== props.repository ? <p className="fig-followup-meta">{repositoryLine}</p> : null}
             {gitReading.alert ? <p className="fig-followup-alert" data-testid="followup-git-alert">{gitReading.alert}</p> : null}
             <details className="fig-followup-limits" data-testid="followup-limits">
-              <summary>Consulter les limites</summary>
+              <summary>
+                <span className="fig-followup-limit-chevron" aria-hidden="true"><ActivityGlyph name="chevron" /></span>
+                Consulter les limites
+              </summary>
               <p>{limitLine}</p>
             </details>
           </section>
@@ -365,12 +405,12 @@ export function RealizationFollowup(props: Props) {
               <ul className="fig-followup-restitutions" data-testid="followup-restitutions">
                 {props.restitutions.map((item) => {
                   const panel = item.key === "report" ? "report" : item.key;
-                  const icon = item.key === "report" ? "file-code" : item.key === "handoff" ? "file-search" : "git-branch";
+                  const icon = item.key === "report" ? "file-text" : item.key === "handoff" ? "clipboard-list" : "git-branch";
                   if (!item.consultable) {
                     return (
                       <li key={item.key}>
                         <div className="fig-followup-restitution-row" aria-disabled="true">
-                          <ActivityGlyph name={icon} />
+                          <span className="fig-followup-restitution-glyph"><ActivityGlyph name={icon} size={18} /></span>
                           <span className="fig-followup-restitution-copy">
                             <strong>{item.label}</strong>
                             <span>{item.description}</span>
@@ -390,7 +430,7 @@ export function RealizationFollowup(props: Props) {
                         aria-label={`${item.label}. ${item.description}. ${accessLabel(item)}`}
                         onClick={() => props.onPanel(panel)}
                       >
-                        <ActivityGlyph name={icon} />
+                        <span className="fig-followup-restitution-glyph"><ActivityGlyph name={icon} size={18} /></span>
                         <span className="fig-followup-restitution-copy">
                           <strong>{item.label}</strong>
                           <span>{item.description}</span>

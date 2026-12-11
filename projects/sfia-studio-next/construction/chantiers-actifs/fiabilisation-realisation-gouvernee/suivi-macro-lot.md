@@ -341,3 +341,65 @@ CA01, CA02, CA03, CA06, CA08, CA09, CA10 et CA11 restent couverts au niveau dét
 N05 et N06 ne sont pas réceptionnés. N07 reste différé. N08 n'est pas lancé. Aucune release. Le SHA du candidat est celui du commit `fix(next): finalize realization collection and cockpit` sur `fix/next-governed-realization`, reporté dans le Review Pack après publication.
 
 **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; N05–N06 FINAL CANDIDATE SUBJECT TO REVIEW ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO NEW REAL DISPATCH ; NO RECETTE PROMOTION ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 15. Checkpoint de finition graphique et préparation RECETTE — 11/12/2026
+
+Morris confirme le rendu général du candidat `22b41f95`. Les corrections T1/T2 ont une revue favorable avec réserves de qualification. Le handoff `3fa644d3` est publié mais incomplet au sens du template : il ne contient pas les diffs des douze fichiers. Ce cycle régularise ce contenu dans le Review Pack, sans rouvrir le code T1/T2.
+
+### 15.1 Finition graphique
+
+Iconographie retenue, locale au cockpit, sans nouvelle dépendance :
+
+- dépôt : marque GitHub, 20 px, `#a3acc2` ;
+- branche : `git-branch`, 18 px, `#959cf5` ;
+- base : `git-fork`, 18 px, `#959cf5` ;
+- opérations : commit horizontal, 18 px, `#959cf5` ;
+- limites : chevron 12 px, libellé 12 px, poids 500, `#959cf5`, rotation à l'ouverture ;
+- restitutions : document, liste de dossier, branche Git, 18 px, `#959cf5`. Les couleurs de statut restent vert, ambre et neutre.
+
+Deux séparateurs `#2b3850` séparent le dépôt, les références et les limites. Un groupe absent ne laisse pas de séparateur orphelin. La synthèse, le rafraîchissement et le layout ne sont pas repris.
+
+Captures non versionnées : `cockpit-final-desktop.png`, `cockpit-limits-open-desktop.png`, `cockpit-final-390.png` dans `/var/folders/b9/5c00r70d7_l8kjth6vpfmn8m0000gn/T/cursor/screenshots/`. À 390 px le document ne déborde pas. L'avatar de compte peut recouvrir le bouton « Consulter le bilan » : réserve de shell mobile préexistante, hors de cette finition.
+
+### 15.2 Critères canoniques
+
+Le §8 reste la définition. Le rattachement du §14.4 est corrigé ici, sans créer de preuve nouvelle.
+
+| ID | Définition | Preuve existante | Niveau | Réserve |
+|---|---|---|---|---|
+| CA01 | Contrat préparé/révisé sans contradiction matérielle | Production et révision des cycles N05, contrat inspectable | Déterministe partiel | Nora LIVE non requalifié |
+| CA02 | Mandat Git complet et fidèle | Tests unitaires du mandat et empreinte stable | Déterministe | Aucune permission automatique prouvée en LIVE |
+| CA03 | Version exacte autorisée et transmise | Empreinte et texte persistés des cycles précédents | Déterministe | Réception fournisseur distincte de la preuve locale |
+| CA04 | Parcours nominal LIVE réel | Run Procura historique observé, GO du 09/12 consommé | Non repris | Nouveau run interdit dans ce cycle |
+| CA05 | Suivi automatique et activité pendant la réalisation | Collecte scriptée et navigateur harness | Déterministe | Activité LIVE significative non éprouvée |
+| CA06 | États, chronologie et données techniques | T2, ordre et déduplication | Déterministe | Fraîcheur fournisseur réelle ouverte |
+| CA07 | Interruption réellement éprouvée | Demande d'arrêt en harness seulement | Non éprouvé en LIVE | Essai dédié après S2 |
+| CA08 | Échec, incertitude et retours partiels | États harness et tests de projection | Déterministe | Complément REAL seulement sous GO |
+| CA09 | Reprise et idempotence | Boot et absence de second envoi scripté | Déterministe | Le reconcile LIVE sans claim n'est pas couvert de bout en bout |
+| CA10 | Démarrage sans réécriture injustifiée | `restitutionBootAction` unitaire | Déterministe | Pas de dossier historique réel rejoué ici |
+| CA11 | Restitutions reçues, corrélées, droits | Collecte scriptée C4, original conservé | Déterministe | Distinct du verdict N07 |
+| CA12 | Nora et cockpit lisibles | Cockpit harness de ce cycle | Navigateur scripté | Interaction cognitive LIVE ouverte |
+
+### 15.3 Écart C4
+
+Le test « collects the three objects after Oui without D8 » attend l'absence de qualification. Le pipeline autonome insère une qualification déterministe. L'échec est reproduit sur `2d617d9d`, avant T1/T2. Cette qualification ne crée pas d'ADOPTED, de HumanDecision d'acceptation ni de merge. La frontière collecte/qualification est réservée à N07. L'oracle n'est pas modifié dans ce cycle.
+
+Les tests PostgreSQL T1/T2 appellent les fonctions de persistance et `ensureTerminalRestitution`. Ils ne traversent pas `reconcileCursorExecution` en mode LIVE. Ce parcours est inscrit au scénario manuel S2. Aucun nouveau harness n'est construit. T1/T2 ne sont pas rouverts.
+
+### 15.4 Préparation RECETTE
+
+Inspection non mutante. RECETTE actuelle : processus 90663, parent `npm exec next start -H 127.0.0.1 -p 3200`, worktree `/Users/morris/Projects/sfia-wt-next-n05-integration`, HEAD `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200, base `sfia-next-recette-pg` sur 5434. DEV : processus 64071, worktree de ce candidat, port 3100, base `sfia-next-dev-pg` sur 5433. Racine de workspace Cursor RECETTE présente : `/Users/morris/.config/sfia-studio-next/recette/workspaces/cursor`. Aucun secret lu. Aucun appel fournisseur.
+
+Entre `c664fdd9` et ce candidat : `package.json`, `package-lock.json` et les dossiers de schéma comparés ne changent pas. SDK `@cursor/sdk` 1.4.2. Aucune migration indiquée par ce diff. Version `0.0.0-dev`. Les dossiers Procura historiques ne sont pas réécrits.
+
+Le build isolé et son BUILD_ID sont produits après le commit technique et reportés dans le Review Pack. Ils ne changent pas le SHA du code. Le basculement n'est pas exécuté.
+
+Rollback préparé, non exécuté : conserver le worktree `c664fdd9` et le BUILD_ID `bSNjwhFFCJnGOdOop14uv` ; ne pas remplacer `.next` de ce worktree ; redémarrer 3200 seulement sous GO, avec la commande historique ; smoke `/login` sans nouvel envoi Cursor. Pas de rollback automatique des données.
+
+### 15.5 Campagne préparée
+
+S1 contrat. S2 run nominal LIVE, incluant l'observation terminale sans claim et l'absence de second envoi. S3 interruption après S2, mandat dédié. S4 erreurs et retours partiels. S5 reprise sans duplication. S6 Nora, combinable. Le GO REAL du 09/12 est consommé. Aucun dispatch dans ce cycle.
+
+La Roadmap distante reste antérieure à A1–A13. Elle n'est pas réécrite.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; FINAL CANDIDATE SUBJECT TO REVIEW ; RECETTE DELIVERY PREPARATION ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

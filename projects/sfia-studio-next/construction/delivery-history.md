@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 11/12/2026 — finition graphique et préparation RECETTE, sans basculement
+
+Delivery de finition sur `fix/next-governed-realization`, base technique `22b41f95a7baad3770cf1f8643379cb20739af6e`, main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Version `0.0.0-dev`. Schéma inchangé par rapport à RECETTE `c664fdd9`. SDK `@cursor/sdk` 1.4.2. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de cette note est le commit `fix(next): refine realization cockpit and prepare recette candidate`. RECETTE servie inchangée : port 3200, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, processus 90663. Aucun basculement. Aucun dispatch réel. Le BUILD_ID du candidat préparé est celui du build isolé reporté dans le Review Pack, distinct du runtime actif.
+
 ## ÉTAT COURANT — 11/12/2026 — finalisation ciblée N05–N06, candidat DEV à publier
 
 Delivery de finalisation sur `fix/next-governed-realization`, base documentaire `2d617d9d135df936816604a22409bdfb3d7c0bb0`, main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Version technique `0.0.0-dev`. Schéma inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA du candidat est le commit `fix(next): finalize realization collection and cockpit`. RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Aucun dispatch réel. Aucune PR, aucun merge. T1 collecte terminale sans claim, T2 faits d'observation sous verrou, UX1 à UX4. N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED. N05–N06 FINAL CANDIDATE SUBJECT TO REVIEW.

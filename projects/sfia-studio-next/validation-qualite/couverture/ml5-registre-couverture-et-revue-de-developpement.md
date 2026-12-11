@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — finition graphique et matrice CA01–CA12 réalignée
+
+Les définitions du §8 de `suivi-macro-lot.md` priment. Le rattachement du checkpoint précédent, qui avait décalé plusieurs identifiants, est corrigé au §15 sans nouvelle preuve technique. CA04 et CA07 restent non éprouvés en LIVE. CA12 navigateur est observé en harness ; l'interaction cognitive LIVE reste ouverte. L'écart C4, qualification déterministe contre un oracle qui attend l'absence de D8, est antérieur à T1/T2 et réservé à N07. Il ne produit pas d'ADOPTED. Préparation RECETTE documentée, basculement non exécuté.
+
 ## Checkpoint — 11/12/2026 — finalisation ciblée T1, T2 et UX1–UX4
 
 La collecte terminale ne dépend plus du claim de dispatch. L'observation n'écrit que les faits nouveaux sur l'état relu. Le cockpit conserve sa structure : rafraîchissement par icône, statuts alignés, périmètre Git en lignes, synthèse opérationnelle contextualisée. Preuves de ce cycle : tests unitaires du lot, deux tests PostgreSQL de collecte et de concurrence, navigateur DEV desktop et 390 px. CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE restent ouverts. La suite C4 historique qui attend l'absence de qualification D8 échoue déjà sur `2d617d9d` ; ce n'est pas une régression de cette finalisation. Pas de promotion RECETTE. Pas de réception N05 ou N06.

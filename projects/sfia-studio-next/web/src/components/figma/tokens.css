@@ -7828,11 +7828,33 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
 .fig-followup-refresh:disabled { opacity: 0.55; cursor: default; }
 .fig-followup-refresh:focus-visible { outline: 2px solid #7477ed; outline-offset: 2px; }
 .fig-followup-glyph { color: #8ea0c0; display: inline-flex; margin-top: 2px; }
+.fig-followup-git-row[data-icon="repository"] { color: #a3acc2; }
+.fig-followup-git-row[data-icon="branch"],
+.fig-followup-git-row[data-icon="base"],
+.fig-followup-git-row[data-icon="operations"] { color: #959cf5; }
+.fig-followup-git-row .fig-followup-glyph { color: inherit; }
+.fig-followup-restitution-glyph { color: #959cf5; display: inline-flex; }
+.fig-followup-restitution-glyph svg { width: 18px; height: 18px; }
 .fig-followup-event[data-significant="true"] .fig-followup-glyph { color: #6cdbba; }
 .fig-followup-event-detail { display: block; color: #a3b0c7; font-style: normal; font-size: 12px; margin-top: 2px; }
 .fig-followup-alert { color: #e6ba76; }
-.fig-followup-limits { margin-top: 8px; color: #a3b0c7; }
-.fig-followup-limits summary { cursor: pointer; }
+.fig-followup-git-rule { border: 0; border-top: 1px solid #2b3850; margin: 12px 0 4px; }
+.fig-followup-limits { margin-top: 4px; color: #a3b0c7; }
+.fig-followup-limits summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+  color: #959cf5;
+  font-size: 12px;
+  font-weight: 500;
+  list-style: none;
+}
+.fig-followup-limits summary::-webkit-details-marker { display: none; }
+.fig-followup-limits summary::marker { content: none; }
+.fig-followup-limit-chevron { display: inline-flex; color: #959cf5; }
+.fig-followup-limits[open] .fig-followup-limit-chevron { transform: rotate(90deg); }
 .fig-followup-restitution-row {
   width: 100%;
   display: grid;
@@ -7864,8 +7886,9 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
 .fig-followup-restitutions { list-style: none; margin: 8px 0 0; padding: 0; }
 .fig-followup-git-row {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   gap: 8px;
+  align-items: start;
   margin: 10px 0 0;
 }
 .fig-followup-git-row strong { display: block; color: #f3f5ff; font-size: 13px; font-weight: 600; }
