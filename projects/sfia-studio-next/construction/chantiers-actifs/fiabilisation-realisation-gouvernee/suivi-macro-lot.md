@@ -260,3 +260,51 @@ Qualification manuelle restante, sans run dans ce cycle :
 - Nora : demander l'avancement dans le fil. Attendu : les faits Studio, pas une conformité. Preuve : la réponse et l'absence de nouvel essai.
 
 CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE restent ouverts. Ils ne bloquent pas la publication du candidat.
+
+## 13. Checkpoint de revue et finalisation ciblée — 11/12/2026
+
+**Mandat documentaire :** Morris demande explicitement à ChatGPT de consolider le suivi existant sur Git et valide les corrections de revue et les dernières finitions UX. Contribution documentaire directe bornée au présent fichier, sur `fix/next-governed-realization` à partir de `90a5385c3a7c30df384849502f84c0f3c6c5868a`. Aucun changement de code par ChatGPT ; aucun merge, PR, promotion ou GO REAL induit. Les orientations ci-dessous complètent §6 et prévalent sur les exemples visuels antérieurs lorsqu'elles diffèrent.
+
+### 13.1 Candidat consolidé et preuves
+
+- [Candidat DEV 90a5385c](https://github.com/mcleland147/sfia-workspace/commit/90a5385c3a7c30df384849502f84c0f3c6c5868a), arbre web rapporté `437aac1c35eca8c75b981f1c876fe11f844d1f0f`, base main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Avant ce checkpoint : deux commits d'avance, aucun retard, 29 fichiers dans le diff global. SHA distant et diff vérifiés par ChatGPT ; identité des fichiers locaux/runtime rapportée par Cursor, non attestée directement.
+- [Handoff du delivery initial 1fee6be9](https://github.com/mcleland147/sfia-workspace/blob/1fee6be97145955f93ede06ee5c31f2fdddea527/sfia-review-handoff/latest-chatgpt-review.md) ; [handoff de consolidation f447d9f1](https://github.com/mcleland147/sfia-workspace/blob/f447d9f19eac0164a6879d1f3f2e693e118f8254/sfia-review-handoff/latest-chatgpt-review.md), blob `8cae7af0bddb1441b359178a18f78743d204fa95`, mono-fichier vérifié. Rapport et code candidat complémentaires.
+- Acquis implémentés : mandat structuré et absence distincte de liste vide, SDK 1.4.2 inchangé, collecte d'événements natifs et reprise de conversation sans wait bloquant sur run détaché, activité nominale minimisée et phases explicites, écriture sous verrou, reprise ciblée des collectes, parseur Markdown tolérant, cockpit et contexte opérationnel Nora. Ne pas requalifier ces acquis comme LIVE PROVEN.
+- Tests rapportés : 9/9 du lot, 9/9 suivi, 6/6 PostgreSQL destination de restitution, typecheck src sans nouvelle erreur. Tests de transmission (5), bridge Nora et format restitution passés lors du passage précédent. Erreurs préexistantes dans certains tests hors lot ; ni build global ni suite globale PASS revendiqués. Aucun test rejoué par ChatGPT.
+- DEV 3100 : navigateur harness Horizon, Cursor/GitHub scriptés ; états en cours, terminé, arrêt demandé, retour partiel, clic rapport et largeur 390. Morris a examiné le rendu terminal consolidé et confirme l'amélioration générale ; nouvelles finitions ci-dessous. Capture fournie en conversation, pas d'ajout au dépôt. Ce n'est pas le run Procura. RECETTE 3200 non modifiée selon Cursor.
+
+### 13.2 Écarts restants validés pour correction
+
+| Réf. | Observation / preuve | Contrat de correction |
+|---|---|---|
+| Finalisation terminale | [cursor-attempt-service.ts, L2405–2430](https://github.com/mcleland147/sfia-workspace/blob/90a5385c3a7c30df384849502f84c0f3c6c5868a/projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts#L2405-L2430) : retour après persistance terminale sans claim actif, avant collectTripleRestitution et runAutonomousRestitutionAfterTerminal ; superviseur s'arrête sur terminal. Occurrence LIVE non éprouvée. | Faire converger les chemins terminaux vers la collecte applicable, indépendamment du claim de dispatch, selon droits et mécanismes existants ; aucune duplication, reprise légitime conservée ; pas d'appel Nora automatique historique. Test de régression effectif du chemin sans claim actif, avec et sans collecte déjà conclue. |
+| Intégrité concurrente | Même service : la projection entière issue de l'état pré-lecture fournisseur est encore transmise à la fusion sous verrou. Le verrou seul ne prouve pas l'absence de réinjection d'une valeur obsolète. | Appliquer une mise à jour des seuls faits nouveaux à l'état relu sous verrou ; préserver STOP, état terminal, autorité, transmission, rapport, restitution et horodatages. Prouver la non-régression sur concurrence représentative ; pas de deuxième moteur. |
+| UX — rafraîchissement | Capture Horizon : bouton avec icône et texte « Actualiser ». | Icône seule en haut à droite ; nom accessible et focus, infobulle si utile, état occupé ; conserver action réelle et actualisation automatique. |
+| UX — restitutions | Statuts et chevrons encore en retrait du bord droit. | Aligner les trois statuts et chevrons en fin de ligne, au bord intérieur droit du panneau ; conserver taille discrète, couleurs sémantiques, surface cliquable et droits. |
+| UX — périmètre Git | [RealizationFollowup.tsx L214–231](https://github.com/mcleland147/sfia-workspace/blob/90a5385c3a7c30df384849502f84c0f3c6c5868a/projects/sfia-studio-next/web/src/components/figma/RealizationFollowup.tsx#L214-L231) : succession de phrases produites par gitMandateReading, trop dense. | Présentation structurée par lignes et icônes : dépôt et effet en sous-libellé, branche proposée/imposée/déléguée et observée/déclarée selon preuve, base, opérations en français. Limites dépliables. Supprimer redondances, ne pas masquer une incohérence ou confondre prévu et observé. Ne pas changer le mandat canonique pour simplifier le rendu. |
+| UX — synthèse opérationnelle | « À retenir » contient seulement la non-qualification métier sur l'état terminal Horizon. | Intituler « Synthèse opérationnelle ». Court contenu déterministe contextualisé : issue, retours/effets effectivement connus, difficulté ou suite utile. Adapter à en cours/STOP/échec/incertitude/retour partiel/terminée. Pas de répétitions, verdict métier prématuré, modèle affiché ici ou appel LLM supplémentaire. |
+
+Référence UX affinée et approuvée en conversation : conserver layout, design system, panneau droit hors finitions, traçabilité repliée, restitutions cliquables. Pour le périmètre Git (exemple Horizon, non preuve réelle) :
+
+```text
+Périmètre Git
+[icône GitHub] horizon/app
+              Modification du dépôt
+[branche]     qual/ex-008-v2
+              Branche proposée · Choix délégué
+[base]        Base : main
+[commit]      Création de branche · Commit · Publication
+▸ Consulter les limites
+```
+
+La représentation reste conditionnelle aux données disponibles ; lecture seule, sans Git, mandat incomplet et restrictions doivent être fidèlement représentés. La synthèse terminale peut indiquer que les livrables sont publiés et les restitutions disponibles **seulement si ces faits sont établis**. Les données techniques restent consultables selon les droits.
+
+### 13.3 Suite et critères de sortie
+
+Morris valide la correction technique ciblée et les quatre finitions UX. Ne pas ouvrir un nouveau chantier général : une dernière passe du même macro-lot, tests de régression ciblés (dont terminal sans claim et concurrence), navigateur DEV desktop et 390 px, captures du résultat. Maintenir CA01–CA12 ; ne pas relancer toutes les suites sans raison. Les limites de qualification automatique sont traitées par contrôles manuels ultérieurs, sans masquer un défaut avéré d'autorité, d'intégrité ou de confidentialité.
+
+Publication : nouveau candidat de code et documentation sur la même branche dédiée sous mandat borné, puis handoff engineering mono-fichier sur `sfia/review-handoff`, avec SHA du candidat et vérification distante. Pas d'artefacts locaux, secrets ou données. Pas de PR, merge ni promotion implicite. La consigne Morris de publication des futurs candidats accompagne chaque mandat Git ; elle n'est pas une modification normative de SFIA.
+
+Réserves conservées : CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE ; fraîcheur réelle de getRun/conversation sur run détaché ; possible réapparition d'une activité sans identifiant après redémarrage ; modèle servi non établi (A11) ; rendu final à revoir. Les réserves de preuve LIVE ne bloquent pas à elles seules la mise à disposition pour qualification. L'interruption réelle demeure un critère de réception. Aucun nouveau run ni GO REAL dans la finalisation. Après revue du candidat final : GO RECETTE distinct, puis qualification réelle sous mandats spécifiques et réception Morris.
+
+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; CANDIDATE 90a5385c REVIEWED — TARGETED CORRECTION VALIDATED, NOT IMPLEMENTED ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Roadmap main et décisions historiques inchangées ; synchronisation structurante à traiter sous mandat approprié.
