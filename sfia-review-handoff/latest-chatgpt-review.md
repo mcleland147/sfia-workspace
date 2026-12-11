@@ -1,464 +1,174 @@
-# Review Pack FULL — livraison RECETTE de la continuité contractuelle
+# Review Pack FULL — analyse causale de la continuité contractuelle
 
-Cycle 7. Profil Standard. Date : 11/12/2026, 16:40 Europe/Paris.
+Cycle 9. Profil Standard. Typologie INC. Date : 11/12/2026, 17:05 Europe/Paris.
 
-Verdict : CONTRACT CONTINUITY — RECETTE DELIVERED WITH RESERVES.
+Verdict : ROOT CAUSE ESTABLISHED — REMEDIATION PROPOSAL READY FOR INDEPENDENT REVIEW.
 
-Pack mono-cycle. Les anciens packs ne sont pas recopiés. RECETTE sert le correctif. Aucun dispatch.
+Ce verdict ne valide pas la solution proposée. Aucun fichier projet n'a été modifié. Aucun correctif n'a été implémenté. RECETTE n'a pas été mutée.
 
-## Git Truth
+## 1. Git Truth et runtime
 
-Initial : HEAD `6f41a699beec97342330414f1a135bd6a66a2860`, arbre web `950a2ad125f5536cfd2247e6a67dac162d5a815a`, base main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Huit commits d'avance, zéro retard, 33 fichiers. RECETTE servait `2aada527`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, processus 34351.
+Branche `fix/next-governed-realization`. HEAD initial et final `3f9ab72fae38fd5912d600f71fb3692f168b58f8`. Base main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`. Statut : propre, seul non suivi `.tmp-sfia-review/`.
 
-Candidat servi : `0292433622c2609fbbbdab8408e0cb5f4de4285d`. Arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`. Lien : https://github.com/mcleland147/sfia-workspace/commit/0292433622c2609fbbbdab8408e0cb5f4de4285d
+RECETTE réellement servie pendant le troisième échange : SHA `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, worktree `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`, processus 59032, port 3200. DEV 64071 reste sur 3100.
 
-HEAD documentaire : `3f9ab72fae38fd5912d600f71fb3692f168b58f8`. Son arbre web est identique à celui du candidat servi. Lien : https://github.com/mcleland147/sfia-workspace/commit/3f9ab72fae38fd5912d600f71fb3692f168b58f8
+## 2. Sources
 
-## Contrôles complémentaires
+Code servi lu à `02924336` : `nora-contract-bridge.ts`, `service.ts`, `realization-continuity.ts`. UI lue à `3f9ab72f` : `NoraConversation.tsx`. Données lues en SELECT sur `sfia_next_recette_ml4`. Suivi §8, §17 et §18. Handoffs `07e58db4` et `2fc62069`.
 
-Propagation : `continuityRefsForContractBridge` est la fonction appelée par le service de conversation. Pour `same_intervention`, elle renvoie l'intervention nommée et des origines nulles. Le bridge lit ensuite les origines sur la production canonique, sans en faire une filiation corrective.
+## 3. Matrice des trois incidents
 
-Contradiction dans un même projet, prouvée en PostgreSQL :
+Conversation `conv_2ab58e41-17cd-41fe-9b87-4e7506239cb4`. Préparation `prep_3b6c1e37-88b1-4e9f-93a0-a3bea82c72b6`. Travail cognitif `cgw_be0e2ccf-645c-42f6-a985-76b1dcebe211`.
 
-- clé du contrat de A et intervention B : aucune écriture ;
-- contrat d'origine de A et intervention B : aucune écriture ;
-- tentative dont le contrat est en A et intervention B : aucune écriture ;
-- origines et intervention toutes en A : V1 DRAFT dans A, base `procura/approval-eligibility-v1`, empreinte historique intacte.
+Cette préparation porte deux interventions ouvertes :
 
-La suite d'autorité passe : 10/10. Les 31 tests du cycle précédent ne sont pas rejoués. C4 reste réservé à N07.
+- `riv_c191552d` — dossier de cadrage initial ;
+- `riv_f592bd8e` — composant d'éligibilité. Contrat `tctr_1a22778c`, version 3, empreinte `29ae888a8bc8`, toujours DRAFT en base. Tentative `efx_4b0c0345` terminée.
 
-## Diff du correctif servi
+| | Tour 1 | Tour 2 | Tour 3 |
+|---|---|---|---|
+| Heure UTC | 11/12 14:50 | 11/12 14:56 | 11/12 15:34 |
+| Code servi | antérieur à `6f41a699` | antérieur à `6f41a699` | `02924336` |
+| Tour | `tcmd_c00dcf60` | `tcmd_bd526798` | `tcmd_b486503a` |
+| Révision du travail | 25 | 49 | 57 |
+| Opération | `same_intervention` | `same_intervention` | `same_intervention` |
+| interventionId | présent, `riv_f592bd8e` | présent, `riv_f592bd8e` | clé absente |
+| contractId | absent | absent | absent |
+| contractKey | absent | absent | absent |
+| originContractId | présent, `tctr_1a22778c` | présent, `tctr_1a22778c` | absent |
+| originAttemptId | présent, `efx_4b0c0345` | absent | absent |
+| Persistance | aucune | aucune | aucune |
+| Motif stocké | Intervention non établie | Intervention non établie | Intervention non établie |
+| Tour | COMPLETE | COMPLETE | COMPLETE |
 
-```diff
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-index 2d869bdb..2872dbd6 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-contract-bridge.ts
-@@ -22,6 +22,74 @@ import {
- import { appendActivityEvent } from "./activity-projection";
- import type { NoraTurnQualification } from "./semantic-qualification";
+Aucun contrat créé après 15:30 UTC. Aucune tentative créée. Les deux premiers refus restent dans leur état.
 
-+/**
-+ * What the conversation service may copy onto the bridge.
-+ * A same-intervention production keeps its stated intervention and does not
-+ * become a corrective filiation because an origin was also named.
-+ */
-+export function continuityRefsForContractBridge(input: {
-+  operation: string | null;
-+  productionInterventionId?: string | null;
-+  filiated: boolean;
-+  continuityInterventionId?: string | null;
-+  continuityContractId?: string | null;
-+  continuityAttemptId?: string | null;
-+}): {
-+  interventionId: string | null;
-+  originContractId: string | null;
-+  originAttemptId: string | null;
-+} {
-+  if (input.operation === "same_intervention") {
-+    return {
-+      interventionId: input.productionInterventionId ?? null,
-+      originContractId: null,
-+      originAttemptId: null,
-+    };
-+  }
-+  if (input.filiated) {
-+    return {
-+      interventionId: input.continuityInterventionId ?? null,
-+      originContractId: input.continuityContractId ?? null,
-+      originAttemptId: input.continuityAttemptId ?? null,
-+    };
-+  }
-+  return { interventionId: null, originContractId: null, originAttemptId: null };
-+}
-+
-+async function ownedContractIntervention(
-+  pilotId: string,
-+  projectId: string,
-+  contractId: string,
-+): Promise<string | "missing"> {
-+  const { getTechnicalContract } = await import("@/domains/execution/technical-contract");
-+  try {
-+    const found = await getTechnicalContract({ pilotId, projectId, contractId });
-+    return found.interventionId ?? "missing";
-+  } catch {
-+    return "missing";
-+  }
-+}
-+
-+async function ownedAttemptIntervention(
-+  pilotId: string,
-+  projectId: string,
-+  attemptId: string,
-+): Promise<string | "missing"> {
-+  const { db } = await import("@/db/client");
-+  const { effectAttempts } = await import("@/db/schema");
-+  const { eq } = await import("drizzle-orm");
-+  const row = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, attemptId)).limit(1))[0];
-+  if (!row || row.pilotId !== pilotId || row.projectId !== projectId) return "missing";
-+  let contractId: string | null = null;
-+  try {
-+    contractId = (JSON.parse(row.planJson || "{}") as { contractId?: string }).contractId ?? null;
-+  } catch {
-+    return "missing";
-+  }
-+  if (!contractId) return "missing";
-+  return ownedContractIntervention(pilotId, projectId, contractId);
-+}
-+
- /** C14 — semantic prepare signal from structured qualification (not user-text regex). */
- export function semanticWantsCursorContractPrepare(
-   qualification: NoraTurnQualification | null | undefined,
-@@ -650,20 +718,50 @@ export async function bridgeNoraTurnToContractPreparation(
-     };
-   }
-   const statedIntervention = input.interventionId ?? canonical.interventionId ?? null;
--  if (
--    operation === "same_intervention" &&
--    statedIntervention &&
--    resolved.interventionId &&
--    statedIntervention !== resolved.interventionId
--  ) {
--    return {
--      intentDetected,
--      correctiveIntent,
--      investigation: null,
--      prepared: null,
--      blockedReason: "Références incompatibles — aucune création",
--      cursorRedispatch: false,
--    };
-+  if (operation === "same_intervention") {
-+    const determinants = new Set<string>();
-+    if (statedIntervention) determinants.add(statedIntervention);
-+    if (resolved.interventionId) determinants.add(resolved.interventionId);
-+    const originContractId = canonical.originContractId ?? null;
-+    if (originContractId) {
-+      const found = await ownedContractIntervention(input.pilotId, input.projectId, originContractId);
-+      if (found === "missing") {
-+        return {
-+          intentDetected,
-+          correctiveIntent,
-+          investigation: null,
-+          prepared: null,
-+          blockedReason: "Contrat d'origine introuvable dans ce projet — aucune création",
-+          cursorRedispatch: false,
-+        };
-+      }
-+      determinants.add(found);
-+    }
-+    const originAttemptId = canonical.originAttemptId ?? null;
-+    if (originAttemptId) {
-+      const found = await ownedAttemptIntervention(input.pilotId, input.projectId, originAttemptId);
-+      if (found === "missing") {
-+        return {
-+          intentDetected,
-+          correctiveIntent,
-+          investigation: null,
-+          prepared: null,
-+          blockedReason: "Tentative d'origine introuvable — aucune création",
-+          cursorRedispatch: false,
-+        };
-+      }
-+      determinants.add(found);
-+    }
-+    if (determinants.size > 1) {
-+      return {
-+        intentDetected,
-+        correctiveIntent,
-+        investigation: null,
-+        prepared: null,
-+        blockedReason: "Références incompatibles — aucune création",
-+        cursorRedispatch: false,
-+      };
-+    }
-   }
-   if (operation === "same_intervention" && !statedIntervention && !resolved.interventionId) {
-     return {
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 57882c52..836f53ea 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -2177,6 +2177,7 @@ export async function postUserMessageAndNora(
-             });
-           }
-           if (wantsPrepare) {
-+            const { continuityRefsForContractBridge } = await import("./nora-contract-bridge");
-             const observedSources = Array.isArray(reply.observedToolSources)
-               ? reply.observedToolSources
-               : [];
-@@ -2213,14 +2214,14 @@ export async function postUserMessageAndNora(
-               acceptanceCriteria: structuredCriteria,
-               realizationOperation: filiated ? "corrective" : corrective ? null : operation,
-               contractKey: production?.contractKey ?? null,
--              originContractId: filiated && continuity ? continuity.contractId : null,
--              originAttemptId: filiated && continuity ? continuity.attemptId : null,
--              interventionId:
--                operation === "same_intervention"
--                  ? (production?.interventionId ?? null)
--                  : filiated && continuity
--                    ? continuity.interventionId
--                    : null,
-+              ...continuityRefsForContractBridge({
-+                operation,
-+                productionInterventionId: production?.interventionId ?? null,
-+                filiated,
-+                continuityInterventionId: continuity?.interventionId ?? null,
-+                continuityContractId: continuity?.contractId ?? null,
-+                continuityAttemptId: continuity?.attemptId ?? null,
-+              }),
-               title: production?.title ?? null,
-               realizationSources: production?.realizationSources ?? null,
-               willDo: production?.willDo ?? null,
-diff --git a/projects/sfia-studio-next/web/tests/integration/ml5-contract-authority-requalification.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/ml5-contract-authority-requalification.pg.test.ts
-index 358ad9a3..a0134798 100644
---- a/projects/sfia-studio-next/web/tests/integration/ml5-contract-authority-requalification.pg.test.ts
-+++ b/projects/sfia-studio-next/web/tests/integration/ml5-contract-authority-requalification.pg.test.ts
-@@ -13,7 +13,7 @@ import { eq, sql } from "drizzle-orm";
- import { db } from "@/db/client";
- import { cognitiveWorks, effectAttempts, realizationInterventions, technicalContracts } from "@/db/schema";
- import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
--import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
-+import { bridgeNoraTurnToContractPreparation, continuityRefsForContractBridge } from "@/domains/conversation/nora-contract-bridge";
- import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
- import {
-   authorizeCursorExecution,
-@@ -267,7 +267,6 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
-         expectedResult: "Une comparaison locale",
-         interventionId: first.interventionId ?? undefined,
-         originContractId: first.contractId,
--        originAttemptId: "efx_historical",
-         gitNeed: "required",
-         gitEffect: "mutate",
-         repositoryFullName: "mcleland147/chantiers360",
-@@ -351,6 +350,139 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
-     expect(stillClosed[0]?.status).toBe("CLOSED");
-   });
+Le troisième résultat stocké a `preparedContract` null, `contractPreparation.recorded` false, `contractPreparation.contractId` null. Le drapeau `restitutionPending` n'est pas présent sur ce résultat. Le bandeau correspondant existe dans l'interface lorsqu'il est vrai ; il n'est pas démontré pour ce tour précis.
 
-+  it("refuses contradictory attachments inside one project and keeps a coherent origin", async () => {
-+    const seeded = await seedPilotProjectWithCognitiveFiliation("same-project");
-+    const first = await createTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      preparationId: seeded.preparationId,
-+      contractKey: newId("rctr"),
-+      body: body("Intervention A"),
-+      cognitiveWorkId: seeded.cognitiveWorkId,
-+      cognitiveRevision: seeded.cognitiveRevision,
-+    });
-+    const mission = await turn(seeded, {
-+      realizationOperation: "new_mission",
-+      mission: "Intervention B distincte",
-+      willDo: "Intervention B distincte",
-+    });
-+    const missionRow = await getTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: mission.prepared!.contractId,
-+    });
-+    expect(missionRow.interventionId).not.toBe(first.interventionId);
-+    const refs = continuityRefsForContractBridge({
-+      operation: "same_intervention",
-+      productionInterventionId: first.interventionId,
-+      filiated: false,
-+      continuityContractId: first.contractId,
-+      continuityAttemptId: "efx_should_not_pass",
-+    });
-+    expect(refs).toEqual({
-+      interventionId: first.interventionId,
-+      originContractId: null,
-+      originAttemptId: null,
-+    });
-+    const before = await listTechnicalContracts({ pilotId: seeded.pilotId, projectId: seeded.projectId });
-+
-+    const byKey = await turn(seeded, {
-+      realizationOperation: "same_intervention",
-+      contractKey: first.contractKey,
-+      interventionId: missionRow.interventionId,
-+    });
-+    expect(byKey.prepared).toBeNull();
-+    expect(byKey.blockedReason).toMatch(/incompatibles/);
-+
-+    const byOrigin = await turn(seeded, {
-+      realizationOperation: "same_intervention",
-+      interventionId: missionRow.interventionId,
-+      canonicalProduction: canonicalContractProduction({
-+        productionInstruction: "Préparer une réalisation distincte sans lancer les travaux.",
-+        acceptanceCriteria: ["le contrat reste un brouillon"],
-+        desiredOutcome: "Un brouillon distinct",
-+        realizationOperation: "same_intervention",
-+        mission: "Nouvelle réalisation cohérente",
-+        willDo: "Réutiliser le composant existant",
-+        expectedResult: "Un brouillon distinct",
-+        interventionId: missionRow.interventionId ?? undefined,
-+        originContractId: first.contractId,
-+      }),
-+    });
-+    expect(byOrigin.prepared).toBeNull();
-+    expect(byOrigin.blockedReason).toMatch(/incompatibles/);
-+
-+    const attemptId = newId("efx");
-+    await db.insert(effectAttempts).values({
-+      id: attemptId,
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      kind: "CURSOR_EXECUTION",
-+      status: "COMPLETED",
-+      correlationKey: newId("corr"),
-+      fingerprint: "fp-continuity",
-+      planJson: JSON.stringify({ contractId: first.contractId }),
-+      resultJson: "{}",
-+    });
-+    const byAttempt = await turn(seeded, {
-+      realizationOperation: "same_intervention",
-+      interventionId: missionRow.interventionId,
-+      canonicalProduction: canonicalContractProduction({
-+        productionInstruction: "Préparer une réalisation distincte sans lancer les travaux.",
-+        acceptanceCriteria: ["le contrat reste un brouillon"],
-+        desiredOutcome: "Un brouillon distinct",
-+        realizationOperation: "same_intervention",
-+        mission: "Nouvelle réalisation cohérente",
-+        willDo: "Réutiliser le composant existant",
-+        expectedResult: "Un brouillon distinct",
-+        interventionId: missionRow.interventionId ?? undefined,
-+        originAttemptId: attemptId,
-+      }),
-+    });
-+    expect(byAttempt.prepared).toBeNull();
-+    expect(byAttempt.blockedReason).toMatch(/incompatibles/);
-+
-+    const coherent = await turn(seeded, {
-+      realizationOperation: "same_intervention",
-+      interventionId: first.interventionId,
-+      canonicalProduction: canonicalContractProduction({
-+        productionInstruction: "Préparer une réalisation distincte sans lancer les travaux.",
-+        acceptanceCriteria: ["le contrat reste un brouillon"],
-+        desiredOutcome: "Un brouillon distinct",
-+        realizationOperation: "same_intervention",
-+        mission: "Nouvelle réalisation cohérente",
-+        willDo: "Réutiliser le composant existant",
-+        expectedResult: "Un brouillon distinct",
-+        interventionId: first.interventionId ?? undefined,
-+        originContractId: first.contractId,
-+        originAttemptId: attemptId,
-+        gitNeed: "required",
-+        gitEffect: "mutate",
-+        repositoryFullName: "mcleland147/chantiers360",
-+        baseRef: "procura/approval-eligibility-v1",
-+        branchChoice: "delegated",
-+        publicationOps: ["create_branch", "commit", "push"],
-+      }),
-+    });
-+    expect(coherent.blockedReason).toBeNull();
-+    expect(coherent.prepared?.version).toBe(1);
-+    const coherentRow = await getTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: coherent.prepared!.contractId,
-+    });
-+    expect(coherentRow.interventionId).toBe(first.interventionId);
-+    expect(coherentRow.body.gitScope?.baseRef).toBe("procura/approval-eligibility-v1");
-+    const historical = await getTechnicalContract({
-+      pilotId: seeded.pilotId,
-+      projectId: seeded.projectId,
-+      contractId: first.contractId,
-+    });
-+    expect(historical.fingerprint).toBe(first.fingerprint);
-+    const after = await listTechnicalContracts({ pilotId: seeded.pilotId, projectId: seeded.projectId });
-+    expect(after).toHaveLength(before.length + 1);
-+  });
-+
-   it("requires a confirmation of the exact contract before a later revision can be READY", async () => {
-     const seeded = await seedPilotProjectWithCognitiveFiliation();
-     const draft = await createTechnicalContract({
+Le bouton « Examiner le contrat préparé » est un choix de poursuite du travail cognitif `cgw_be0e2ccf`. Il ne porte aucun identifiant de contrat. Il ne cible ni le nouveau contrat, inexistant, ni la V3.
 
+## 4. Chaîne actuelle
+
+1. Nora appelle `submit_cursor_contract_production`. L'outil capture les arguments et écrit `versionWritten: false`.
+2. Le service admet l'appel et construit les arguments du bridge.
+3. `continuityRefsForContractBridge` ne transmet `interventionId` pour `same_intervention` que s'il est dans la production. Il met les origines à null pour ne pas créer de filiation corrective.
+4. Le bridge relit les origines sur la production canonique pour détecter une contradiction, pas pour choisir le rattachement.
+5. `resolvePreparationContractKey` lit les contrats de la préparation. Plusieurs clés et plusieurs interventions donnent `interventionId` null.
+6. Sans intervention explicite ni intervention unique résolue, le bridge refuse : « Intervention non établie — aucune nouvelle mission rattachée par déduction ».
+7. L'interface affiche ce motif sous « Contrat non enregistré ». Le tour reste COMPLETE, parce que la fin cognitive et l'écriture du contrat sont deux résultats distincts.
+
+## 5. Cause et facteurs
+
+Deux causes successives, pas une seule cause mal réparée.
+
+Tours 1 et 2. Nora fournissait `riv_f592bd8e`. Le service, avant `6f41a699`, ne copiait cette référence que pour une filiation corrective. Le bridge ne la voyait pas. Le refus était alors un défaut de propagation. Ce défaut est corrigé dans le code servi au tour 3. Ces deux tours n'ont pas été rejoués.
+
+Tour 3. Le code servi contient la propagation. Nora n'a pas émis `interventionId`, ni contrat, ni clé, ni origine. La préparation contient deux interventions ouvertes. Studio n'a donc aucun déterminant unique. Le refus est conforme au code livré. Il ne vient pas d'une projection historique : le motif est stocké sur `tcmd_b486503a`.
+
+Facteur contributif. Le troisième appel porte `publicationOps: []`, donc une absence explicite d'opérations, alors que les deux premiers portaient create_branch, commit et push. Même un rattachement réussi aurait produit un mandat Git différent. Ce n'est pas la cause du refus.
+
+## 6. Hypothèse ChatGPT
+
+Le code `02924336`, lignes 720 à 775, confirme une partie de l'hypothèse et en réfute l'application au tour 3.
+
+Confirmé dans le code. Les origines entrent dans l'ensemble des déterminants. Si cet ensemble a une seule intervention, le refus de contradiction ne part pas. Le rattachement effectif reste pourtant `statedIntervention ?? resolved.interventionId`. Une origine seule, sans intervention explicite et sans résolution de préparation, ne devient pas le rattachement. Le code peut ensuite créer une intervention nouvelle, parce que l'identifiant transmis à la persistance est vide. Ce chemin n'a pas été emprunté par le tour 3 : les origines y sont absentes.
+
+Réfuté comme cause du tour 3. Il n'y avait pas d'intervention d'origine connue et ignorée. Il n'y avait aucune référence d'identité.
+
+## 7. Limites des correctifs précédents
+
+`6f41a699` transmet l'intervention explicite. Il ne traite pas son absence. Les tests passaient parce qu'ils fournissaient l'identifiant, ou une préparation à intervention unique.
+
+`02924336` refuse les contradictions, y compris dans un même projet, et conserve le cas cohérent. Il ne choisit pas une intervention quand l'appel n'en nomme aucune et que la préparation en contient deux. Le tour 3 est exactement ce cas. Les tests ne l'ont pas joué : ils ne reprenaient pas un appel sans référence après deux appels qui en avaient une, sur une préparation à deux interventions.
+
+## 8. Comportement attendu
+
+Le Pilote ne fournit pas d'identifiant interne. Nora prépare une réalisation distincte. Studio rattache le nouveau contrat à l'intervention ouverte déjà établie dans ce travail, en version 1 brouillon, sans réviser la V3, sans nouvelle intervention, sans tentative et sans autorisation d'exécution.
+
+Si plusieurs interventions restent réellement possibles et qu'aucune n'a été établie dans le travail en cours, Studio ne choisit pas. Il demande une clarification par le titre des interventions, pas par leur identifiant.
+
+Une origine historique qui contredit l'intervention demandée n'est pas un rattachement. Une origine qui la confirme n'est pas une filiation corrective.
+
+Point à arbitrer, non décidé ici : peut-on réutiliser la dernière intervention explicite déjà admise dans le même travail cognitif lorsque l'appel suivant omet l'identifiant ?
+
+## 9. Proposition — CANDIDATE / PROPOSED, non appliquée
+
+Recommandation. Garder une seule source de vérité : une intervention ouverte, possédée par le projet et le Pilote.
+
+Ordre proposé, sans nouvelle base ni nouveau registre :
+
+1. Identifiant explicite de l'appel, s'il est ouvert et possédé.
+2. Sinon, dernière intervention explicite déjà admise pour `same_intervention` dans le même travail cognitif, si elle est encore ouverte et non contredite.
+3. Sinon, intervention unique résolue sur la préparation.
+4. Sinon, aucun écrit. Le résultat nomme les interventions ouvertes par leur titre.
+5. Une origine ou une tentative qui désigne une autre intervention reste un refus, sans filiation corrective.
+6. L'interface ne propose « Examiner le contrat préparé » que si `contractPreparation.recorded` est vrai.
+
+Cette règle 2 aurait rattaché le tour 3 à `riv_f592bd8e`, parce que les révisions 25 et 49 du même travail l'avaient déjà nommée. Elle ne choisit pas entre les deux interventions de la préparation par ancienneté.
+
+Alternative écartée comme solution principale. Se contenter d'un message plus clair et attendre que Nora renvoie l'identifiant. Le tour 3 montre qu'elle peut l'omettre après l'avoir déjà fourni. Le Pilote resterait bloqué.
+
+Alternative structurelle non recommandée. Nouveau résolveur ou registre d'interventions. La donnée nécessaire est déjà dans les résultats de tour du travail cognitif.
+
+Pseudocode proposé, non appliqué :
+
+```text
+CANDIDATE / PROPOSED
+if operation is same_intervention:
+  explicit = owned open intervention from the call, or refuse if invalid
+  inherited = latest explicit same_intervention intervention in this cognitive work
+  prepared = single open intervention of the preparation, else none
+  origins = interventions designated by origin contract and origin attempt
+  chosen = explicit or inherited or prepared
+  if origins disagree with chosen: refuse, write nothing
+  if chosen is empty: refuse with the open intervention titles, write nothing
+  else: new contract key, version 1 DRAFT, intervention = chosen
+        correctsContractId = null
+        originAttemptId = null
 ```
 
-## Diff documentaire post-livraison
+Ce que cela ne résout pas. Le mandat Git du tour 3, dont les opérations prévues sont une liste vide. Le discours libre de Nora. La reprise LIVE elle-même.
 
-```diff
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-index 1d2a52c4..e97c9776 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-@@ -455,3 +455,21 @@ Preuve PostgreSQL : nouveau contrat V1 DRAFT dans l'intervention identifiée, ma
- CA01 n'est pas un PASS LIVE. CA02 reste à inspecter sur le contrat réel après livraison. S2 n'est pas autorisé. RECETTE n'est pas basculée.
+Fichiers concernés si Morris retient la proposition : `service.ts` ou le bridge pour la lecture du travail cognitif, `nora-contract-bridge.ts` pour le choix, `NoraConversation.tsx` pour ne pas offrir l'examen d'un contrat absent. Aucune migration.
 
- **Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 CONTRACT CONTINUITY FAILURE OBSERVED ; CA01 NOT SATISFIED ON THE CURRENT REAL SCENARIO ; CA02 LIVE CONTRACT VERIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO RECETTE SWITCHOVER ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-+
-+## 18. Checkpoint de livraison RECETTE — continuité contractuelle — 11/12/2026
-+
-+Deux contrôles complémentaires ont précédé le basculement.
-+
-+La propagation suit `continuityRefsForContractBridge`, la même fonction que le service de conversation. Pour `same_intervention`, elle transmet l'intervention nommée et n'en fait pas une filiation corrective, même si un contrat ou une tentative d'origine sont aussi nommés.
-+
-+Dans un même projet, un contrat, une tentative ou une clé qui désignent l'intervention A, avec un `interventionId` de l'intervention B, n'écrivent rien. Le motif est « Références incompatibles — aucune création ». Le cas cohérent, origines et intervention identiques, crée un V1 DRAFT dans cette intervention, avec la base Git `procura/approval-eligibility-v1`, sans modifier l'empreinte historique. La suite d'autorité PostgreSQL passe, 10 tests.
-+
-+Candidat servi : `0292433622c2609fbbbdab8408e0cb5f4de4285d`. Arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`. BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`. Worktree `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`. Processus 59032. URL `http://127.0.0.1:3200`. `/login` 200. `/api/portfolio` sans session 401. Lane RECETTE, Cursor LIVE, GitHub réel, base 5434. SDK 1.4.2.
-+
-+Avant et après : 13 tentatives, 0 en cours, 9 contrats, 2 interventions, 28 décisions, 2 handoffs. Intervention `riv_f592bd8e` ouverte. Contrat `tctr_1a22778c` version 3, empreinte `29ae888a8bc8`. Tentative `efx_4b0c0345` terminée. Les deux tours refusés restent COMPLETE. Aucun rejeu.
-+
-+Sauvegarde : `~/.config/sfia-studio-next/sfia-recette-backups/continuity-20261211T1630Z`. Rollback non exécuté. Il restaurerait `2aada527` et le BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. DEV 3100, processus 64071, inchangé.
-+
-+Le GO de livraison de ce mandat est consommé. S1 sera repris par Morris dans la conversation existante. CA01 et CA02 LIVE restent ouverts. S2 n'est pas autorisé.
-+
-+**Statut :** N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS ; S1 REAL REPLAY PENDING ; CA01 AND CA02 LIVE QUALIFICATION PENDING ; NEW S2 NOT AUTHORIZED ; N07 DEFERRED ; N08 NOT RUN ; NO NEW REAL DISPATCH ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 43bb7b52..b464fd88 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 11/12/2026 — RECETTE sert le correctif de continuité 02924336
-+
-+Le runtime RECETTE sert `0292433622c2609fbbbdab8408e0cb5f4de4285d`, arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`. Version `0.0.0-dev`. Les comptes Procura sont inchangés. Smoke `/login` 200. Le candidat précédent `2aada527`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, reste le retour arrière, non exécuté. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-+
- ## ÉTAT COURANT — 11/12/2026 — continuité d'intervention, candidat DEV non livré en RECETTE
+## 10. Challenge
 
- Le correctif transmet la référence d'intervention explicite lors d'une nouvelle réalisation dans l'intervention existante. Version `0.0.0-dev`. RECETTE reste servie par `2aada52783fb04e147b317a0df55679d30fa8b4d`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de cette note est le commit `fix(next): preserve intervention continuity during contract preparation`.
-diff --git a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-index 67e3a3bc..f55b2a91 100644
---- a/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-+++ b/projects/sfia-studio-next/validation-qualite/couverture/ml5-registre-couverture-et-revue-de-developpement.md
-@@ -1,5 +1,9 @@
- # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
+| Cas | Actuel sur `02924336` | Proposé |
+|---|---|---|
+| Identifiant explicite valide | rattachement | inchangé |
+| Origine seule, cohérente | pas de rattachement, risque de nouvelle intervention | rattachement sans filiation |
+| Origines et intervention cohérentes | rattachement si l'identifiant est transmis | inchangé |
+| Contradiction dans le même projet | refus | refus |
+| Référence d'un autre projet | refus | refus |
+| Plusieurs contrats, une intervention | rattachement à cette intervention | inchangé |
+| Deux interventions, aucun identifiant, travail déjà explicite | refus | rattachement à la dernière référence du travail |
+| Deux interventions, aucune référence antérieure | refus opaque | refus avec titres |
+| Rejeu du même appel | idempotent si l'écriture a eu lieu | inchangé |
+| Intervention clôturée | refus | refus |
+| Révision, correctif, nouvelle mission | hors de ce choix | inchangés |
+| Bouton d'examen sans contrat | choix cognitif sans cible | réservé au contrat enregistré |
 
-+## Checkpoint — 11/12/2026 — correctif de continuité livré en RECETTE
-+
-+Le candidat `02924336`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, est servi sur le port 3200. Les références contradictoires d'un même projet n'écrivent pas. Le cas cohérent enregistre un V1. CA01 et CA02 LIVE restent à qualifier par la reprise manuelle de S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.
-+
- ## Checkpoint — 11/12/2026 — continuité contractuelle, CA01 réel non satisfait
+Risque résiduel. Hériter la dernière référence du travail peut être faux si le Pilote a changé d'intervention dans le même travail sans que Nora nomme la nouvelle. C'est l'arbitrage demandé. Ne pas hériter au-delà du travail cognitif.
 
- Deux tours RECETTE ont refusé l'enregistrement alors que l'intervention était explicitement fournie. La correction DEV conserve le refus lorsqu'aucune intervention n'est établie, et enregistre un nouveau contrat V1 lorsqu'elle l'est. CA01 et CA02 LIVE restent ouverts. S2 n'est pas autorisé. RECETTE n'est pas mise à jour par ce correctif.
+## 11. Validation proposée, non écrite
 
-```
+Les 31 puis 10 tests échouent à représenter le tour 3 : ils fournissent l'identifiant, ou une préparation à une seule intervention. Ils ne rejouent pas un appel sans référence après deux appels qui l'ont fournie.
 
-## Manifeste
+Oracle S1 à implémenter plus tard, pas maintenant :
 
-- delivery_id : `2026-12-11-next-contract-continuity-recette`
-- candidat_sha : `0292433622c2609fbbbdab8408e0cb5f4de4285d`
-- base main : `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`
-- branche : `fix/next-governed-realization`
-- arbre web : `0f5b0664be4f66179ab8ed24d609c23b37cef604`
-- BUILD_ID : `0sXH5Cts_LeEQFCxuBhfo`
-- version : `0.0.0-dev`
-- worktree : `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`
-- artefact : `.next` de ce worktree
-- URL : `http://127.0.0.1:3200`
-- processus : node 59032, launchd `com.sfia.studio.next.recette.ml4d-ux004`
-- script : `cd` vers le nouveau worktree, `SFIA_SOURCE_SHA=0292433622c2609fbbbdab8408e0cb5f4de4285d`
-- configuration non secrète : lane RECETTE, Cursor LIVE, GitHub réel, base 5434, test login désactivé, workspace Cursor durable inchangé
-- SDK : `@cursor/sdk` 1.4.2
-- build : `npm ci` puis `npm run build` avec l'environnement RECETTE, pas celui de DEV
-- smoke : `/login` 200, `/api/portfolio` sans session 401
-- comptes avant et après : 13 tentatives, 0 en cours, 9 contrats, 2 interventions, 28 décisions, 2 handoffs
-- V3 `tctr_1a22778c` empreinte `29ae888a8bc8`, intervention `riv_f592bd8e` ouverte, tentative `efx_4b0c0345` terminée, tours `tcmd_c00dcf60` et `tcmd_bd526798` toujours COMPLETE
-- sauvegarde : `~/.config/sfia-studio-next/sfia-recette-backups/continuity-20261211T1630Z`
-- rollback non exécuté : restaurer ces fichiers et relancer le service. SHA `2aada527`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`
-- DEV : processus 64071, port 3100, inchangé
+- un V1 brouillon existe dans `riv_f592bd8e` ;
+- la V3 et son empreinte sont intactes ;
+- aucune nouvelle intervention ;
+- aucune tentative ;
+- le résultat stocké et le bouton correspondent à ce contrat ;
+- le mandat Git n'est pas une liste vide si Nora a établi les opérations.
 
-## Suite
+Preuve manquante acceptée. Le comportement de Nora au prochain appel LIVE n'est pas démontrable ici.
 
-Morris reprend S1 dans la conversation existante. CA01 et CA02 LIVE restent ouverts jusqu'à cette reprise. S2 attend un GO REAL distinct. Aucun contrat n'a été créé à la place de Morris.
+## 12. CA01–CA12
 
-## Review Handoff
+CA01 n'est pas satisfait sur le scénario réel. CA02 ne peut pas l'être tant que le nouveau contrat n'existe pas. Les autres critères ne sont pas rejugés. S2 reste non autorisé.
 
-Source de ce fichier. Branche `sfia/review-handoff`. Fichier `sfia-review-handoff/latest-chatgpt-review.md`.
+## 13. Limites
+
+Le texte libre de Nora n'a pas été recopié. Le drapeau de restitution absente n'est pas posé sur le troisième résultat. La proposition d'héritage dans le travail cognitif attend l'arbitrage Morris.
