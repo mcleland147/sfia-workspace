@@ -96,10 +96,15 @@ type AttemptRow = {
     } | null;
     observationState?: string | null;
     observationFreshAt?: string | null;
+    appliedModelId?: string | null;
+    providerDurationMs?: number | null;
     observations?: Array<{
       key: string;
       kind?: string;
       summary: string;
+      detail?: string | null;
+      category?: string | null;
+      icon?: string | null;
       source: string;
       observedAt?: string;
       mode?: string;
@@ -140,6 +145,7 @@ type AttemptRow = {
         bounded?: boolean;
         currentAccess?: string | null;
         provenance?: string;
+        observedAt?: string | null;
       };
       handoffMarkdown?: string | null;
       interpretation?: { conformance?: string | null } | null;
@@ -159,10 +165,18 @@ type AttemptRow = {
     contractVersion: number;
     workspaceKey?: string;
     effectProviderMode?: string;
+    modelId?: string;
   };
   createdAt: string;
   updatedAt: string;
 };
+
+function declaredBranch(report: string | null | undefined): string | null {
+  if (!report) return null;
+  const match = /"branchUsed"\s*:\s*"([^"\\]{1,200})"/.exec(report);
+  const value = match?.[1]?.trim();
+  return value || null;
+}
 
 type ContractRow = {
   id: string;
@@ -1245,6 +1259,11 @@ export function CursorRealizationSurface(props: {
           projectName={props.projectName ?? "Projet"}
           interventionTitle={contract?.interventionId ? interventionTitle.get(contract.interventionId) ?? null : null}
           contractTitle={contract?.body.title ?? followedAttempt.plan.contractKey}
+          mission={contract?.body.engagements.willDo ?? null}
+          gitScope={contract?.body.gitScope}
+          observedBranch={declaredBranch(followedAttempt.live.sdkOriginalReport?.originalText)}
+          requestedModelId={followedAttempt.plan.modelId ?? null}
+          appliedModelId={followedAttempt.live.appliedModelId ?? null}
           contractKey={followedAttempt.plan.contractKey}
           contractVersion={followedAttempt.plan.contractVersion}
           modeLabel={
@@ -1289,14 +1308,15 @@ export function CursorRealizationSurface(props: {
             interpretation: triple?.interpretation?.conformance === "normalized" ? "variante normalisée" : null,
             reportReceivedAt: followedAttempt.live.sdkOriginalReport?.receivedAt ?? null,
             handoffCollectedAt: triple?.handoff.observedAt ?? null,
-            productionsObservedAt: null,
+            productionsObservedAt: followedAttempt.live.tripleRestitution?.productions.observedAt ?? null,
+            providerDurationMs: followedAttempt.live.providerDurationMs ?? null,
           }}
           observations={observations}
           restitutions={[
             {
               key: "report",
-              label: "Rapport SDK",
-              description: "Synthèse originale reçue",
+              label: "Rapport Cursor",
+              description: "Compte rendu original",
               availability: restitutionAvailabilityLabel(triple?.sdk.availability),
               detail: triple?.sdk.reason ?? null,
               currentAccess: triple?.sdk.currentAccess,
@@ -1304,8 +1324,8 @@ export function CursorRealizationSurface(props: {
             },
             {
               key: "handoff",
-              label: "Review Handoff Git",
-              description: triple?.handoff.commitSha ? `Commit ${triple.handoff.commitSha.slice(0, 12)}` : "Référence non établie",
+              label: "Review Handoff",
+              description: "Dossier technique pour Nora",
               availability: restitutionAvailabilityLabel(triple?.handoff.availability),
               detail: triple?.handoff.path ?? null,
               currentAccess: triple?.handoff.currentAccess,
@@ -1314,7 +1334,7 @@ export function CursorRealizationSurface(props: {
             {
               key: "productions",
               label: "Productions Git",
-              description: triple?.productions.commitSha ? `Travail ${triple.productions.commitSha.slice(0, 12)}` : "Référence non observée",
+              description: "Fichiers et livrables publiés",
               availability: restitutionAvailabilityLabel(triple?.productions.availability),
               detail: triple?.productions.commitSha ? triple.productions.commitSha.slice(0, 12) : null,
               currentAccess: triple?.productions.currentAccess === "authorized" || triple?.productions.currentAccess === "inaccessible" || triple?.productions.currentAccess === "unidentified" || triple?.productions.currentAccess === "not_collected" ? triple.productions.currentAccess : null,
@@ -2121,15 +2141,15 @@ export function CursorRealizationSurface(props: {
                     ) : null}
                     <ul className="fig-followup-restitutions">
                       <li data-testid="restitution-sdk">
-                        <span className="fig-followup-restitution-copy"><strong>Rapport SDK</strong><span>Synthèse originale</span></span>
+                        <span className="fig-followup-restitution-copy"><strong>Rapport Cursor</strong><span>Compte rendu original</span></span>
                         <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.sdk.availability === "received" ? "ready" : "partial"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.sdk.availability)}</span></span>
                       </li>
                       <li data-testid="restitution-handoff">
-                        <span className="fig-followup-restitution-copy"><strong>Review Handoff Git</strong><span>{focusAttempt.live.tripleRestitution?.handoff.commitSha?.slice(0, 12) ?? "Référence non établie"}</span></span>
+                        <span className="fig-followup-restitution-copy"><strong>Review Handoff</strong><span>Dossier technique pour Nora</span></span>
                         <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.handoff.currentAccess === "authorized" ? "ready" : "missing"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.handoff.availability)}</span></span>
                       </li>
                       <li data-testid="restitution-productions">
-                        <span className="fig-followup-restitution-copy"><strong>Productions Git</strong><span>{focusAttempt.live.tripleRestitution?.productions.commitSha?.slice(0, 12) ?? "Référence non observée"}</span></span>
+                        <span className="fig-followup-restitution-copy"><strong>Productions Git</strong><span>Fichiers et livrables publiés</span></span>
                         <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.productions.currentAccess === "authorized" ? "ready" : "missing"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.productions.availability)}</span></span>
                       </li>
                     </ul>

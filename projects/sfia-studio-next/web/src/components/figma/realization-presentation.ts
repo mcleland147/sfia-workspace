@@ -165,6 +165,7 @@ export function gitScopeLabel(scope: {
   if (!scope) return "Le contrat n'indique pas de dépôt.";
   if (scope.determinantUnknown) return "Le contrat n'établit pas encore le besoin Git.";
   const name = scope.repositoryFullName?.trim();
+  const opsKnown = scope.publicationOps !== undefined && scope.publicationOps !== null;
   const ops = scope.publicationOps ?? [];
   if (!name) {
     return scope.required
@@ -175,12 +176,18 @@ export function gitScopeLabel(scope: {
     return `Dépôt indiqué : ${name}. Le contrat décrit une consultation.`;
   }
   if (scope.gitEffect === "mutate" || scope.businessMutation) {
-    return `Dépôt indiqué : ${name}. Le contrat décrit une modification.`;
+    const planned = opsKnown
+      ? ops.length > 0
+        ? ` Opérations prévues : ${ops.join(", ")}.`
+        : " Aucune opération de publication n'est prévue."
+      : " Les opérations prévues ne sont pas établies.";
+    return `Dépôt indiqué : ${name}. Le contrat décrit une modification.${planned}`;
   }
   if (ops.length > 0) {
     return `Dépôt indiqué : ${name}. Opérations indiquées : ${ops.join(", ")}.`;
   }
-  return `Dépôt indiqué : ${name}.`;
+  if (!opsKnown) return `Dépôt indiqué : ${name}. Les opérations prévues ne sont pas établies.`;
+  return `Dépôt indiqué : ${name}. Aucune opération de publication n'est prévue.`;
 }
 
 /** Reading aid for the three known restitutions. The stored sentence remains the opposable text. */

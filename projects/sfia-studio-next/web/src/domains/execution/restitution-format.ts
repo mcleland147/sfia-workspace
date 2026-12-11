@@ -728,7 +728,14 @@ function rememberIdentity(
   if (key === "sdkRunId" && found.sdkRunId) disposition.sdkRun = "present";
 }
 
-/** Exact `key: value` lines or one Identification table. A repeated key with another value is a duplicate. */
+function plainIdentityToken(value: string): string {
+  return value.replace(/[`*_]/g, "").trim();
+}
+
+/**
+ * Accepts a plain `key: value` line, a bold or list line, or an Identification table.
+ * A repeated key with another value is a duplicate. Markdown emphasis is not part of the value.
+ */
 export function readHandoffIdentity(markdown: string): HandoffIdentityRead | null {
   const section = markdown.split(/^## /m).find((part) => part.startsWith("Identification"));
   if (!section) return null;
@@ -736,17 +743,22 @@ export function readHandoffIdentity(markdown: string): HandoffIdentityRead | nul
   const duplicateKeys: string[] = [];
   const disposition = { sdkRun: "omitted" as SdkRunDisposition };
   const keys = HANDOFF_IDENTITY_KEYS.join("|");
+  const linePattern = new RegExp(
+    `^(?:[-*+]\\s+)?(?:\\*\\*|__)?(${keys})(?:\\*\\*|__)?\\s*:\\s+(\\S.*)$`,
+  );
   for (const line of section.split("\n")) {
-    const match = new RegExp(`^(${keys}): (\\S.*)$`).exec(line.trim());
+    const trimmed = line.trim();
+    const match = linePattern.exec(trimmed);
     if (match) {
       rememberIdentity(found, duplicateKeys, match[1] as keyof HandoffIdentity, match[2] ?? "", disposition);
       continue;
     }
-    if (!line.trim().startsWith("|")) continue;
-    const cells = line.split("|").map((cell) => cell.trim()).filter((cell) => cell.length > 0);
+    if (!trimmed.startsWith("|")) continue;
+    const cells = trimmed.split("|").map((cell) => cell.trim()).filter((cell) => cell.length > 0);
     if (cells.length < 2 || /^[-: ]+$/.test(cells[0] ?? "")) continue;
-    if (!new RegExp(`^(${keys})$`).test(cells[0] ?? "")) continue;
-    rememberIdentity(found, duplicateKeys, cells[0] as keyof HandoffIdentity, cells[1] ?? "", disposition);
+    const key = plainIdentityToken(cells[0] ?? "");
+    if (!new RegExp(`^(${keys})$`).test(key)) continue;
+    rememberIdentity(found, duplicateKeys, key as keyof HandoffIdentity, cells[1] ?? "", disposition);
   }
   if (Object.keys(found).length === 0 && disposition.sdkRun === "omitted") return null;
   return { identity: found, duplicateKeys, sdkRunDisposition: disposition.sdkRun };

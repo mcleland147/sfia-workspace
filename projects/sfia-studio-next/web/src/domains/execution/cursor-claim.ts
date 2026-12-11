@@ -308,6 +308,9 @@ export async function persistCursorOwnedResult(input: {
     if (previous.terminalStatus === "finished" || previous.terminalStatus === "cancelled") {
       merged = { ...merged, terminalStatus: previous.terminalStatus };
     }
+    if (merged.terminalStatus === "cancelled" && merged.stopRequestedAt && !previous.stopObservedAt && !merged.stopObservedAt) {
+      merged = { ...merged, stopObservedAt: new Date().toISOString() };
+    }
     const nextClaim = input.release ? releaseClaim(extendClaim(claim)) : extendClaim(claim);
     const nextJson = writeClaimInto(JSON.stringify(merged), nextClaim);
     const updated = await tx

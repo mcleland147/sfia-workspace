@@ -417,6 +417,19 @@ html.studio-shell-lock body {
     flex-direction: column;
   }
 
+  aside.studio-shell-rail,
+  .studio-shell-rail-inner {
+    position: relative;
+    height: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    overflow: visible;
+  }
+
+  .studio-shell-rail-foot {
+    position: static;
+  }
+
   .studio-shell-main {
     padding: 1rem 1rem 1.25rem;
   }

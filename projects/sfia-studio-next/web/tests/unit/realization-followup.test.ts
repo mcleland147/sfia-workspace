@@ -93,8 +93,8 @@ describe("realization follow-up projection", () => {
       terminalStatus: "finished",
       observations: [{ kind: "failure", summary: "Ancien refus", observedAt: "2026-11-30T16:00:00Z" }],
     });
-    expect(events[0]?.summary.startsWith("Fin du run")).toBe(true);
-    expect(events.at(-1)?.summary).toBe("Ancien refus");
+    expect(events[0]?.summary).toBe("Ancien refus");
+    expect(events.at(-1)?.summary.startsWith("Fin du run")).toBe(true);
     expect(mandateRestrictionsFromContract({
       stopConditions: ["Aucune publication au-delà du dépôt autorisé"],
       reversibilityLimits: ["LIVE_SDK"],
@@ -111,8 +111,13 @@ describe("realization follow-up projection", () => {
         { kind: "natural_end", summary: "Fin observée. Son instant exact n'est pas établi.", observedAt: "2026-11-30T17:12:00Z" },
       ],
     });
-    expect(led[0]?.summary.startsWith("Fin observée")).toBe(true);
-    expect(led.at(-1)?.summary).toBe("Envoi accepté");
+    expect(led[0]?.summary).toBe("Envoi accepté");
+    expect(led.at(-1)?.summary.startsWith("Fin observée")).toBe(true);
+    expect(realizationDuration({
+      runObservedAt: "2026-11-30T17:00:00Z",
+      terminalObservedAt: "2026-11-30T17:05:00Z",
+      reportReceivedAt: "2026-11-30T17:20:00Z",
+    })).toBe("5 min");
     expect(terminalBound({
       status: "COMPLETED",
       terminalStatus: "finished",

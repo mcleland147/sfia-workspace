@@ -102,6 +102,61 @@ async function mergeLockedProjection(
   });
 }
 
+/**
+ * Persists one observation under the attempt row lock.
+ * A STOP or a terminal fact written during the provider read is not replaced
+ * by the snapshot taken before that read.
+ */
+async function persistObservedProjection(
+  attemptId: string,
+  patch: Partial<CursorLiveProjection>,
+  options?: { completeIfDispatched?: boolean },
+): Promise<{ status: string; live: CursorLiveProjection } | null> {
+  return db.transaction(async (tx) => {
+    const row = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, attemptId))
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!row) return null;
+    const current = parseLive(row.resultJson);
+    const {
+      stopRequestedAt: _ignoredStop,
+      transmissionText: _ignoredText,
+      transmissionFingerprint: _ignoredFp,
+      limits: incomingLimits,
+      ...safePatch
+    } = patch;
+    const stopConfirmed =
+      safePatch.terminalStatus === "cancelled" && current.stopRequestedAt && !current.stopObservedAt
+        ? new Date().toISOString()
+        : undefined;
+    const live = mergeAttemptProjection(current, {
+      ...safePatch,
+      limits: [...new Set([...(current.limits ?? []), ...(incomingLimits ?? [])])],
+      ...(stopConfirmed ? { stopObservedAt: stopConfirmed } : {}),
+    });
+    const terminal =
+      live.terminalStatus === "finished" ||
+      live.terminalStatus === "error" ||
+      live.terminalStatus === "cancelled";
+    const status =
+      options?.completeIfDispatched && terminal && row.status === "DISPATCHED" ? "COMPLETED" : row.status;
+    await tx
+      .update(effectAttempts)
+      .set({
+        resultJson: JSON.stringify(live),
+        status,
+        updatedAt: new Date(),
+      })
+      .where(eq(effectAttempts.id, attemptId));
+    return { status, live };
+  });
+}
+
 function effectAlreadyObservable(live: CursorLiveProjection): boolean {
   return Boolean(
     live.providerInvokedAt || live.ackReceivedAt || live.runObservedAt || live.agentId || live.runId,
@@ -1629,7 +1684,23 @@ export async function dispatchCursorExecution(input: {
     limits: dispatched.limits,
     observationState: "current" as const,
     observationFreshAt: dispatched.runObservedAt ?? new Date().toISOString(),
+    ...(dispatched.appliedModelId ? { appliedModelId: dispatched.appliedModelId } : {}),
+    ...(typeof dispatched.providerDurationMs === "number"
+      ? { providerDurationMs: dispatched.providerDurationMs }
+      : {}),
     observations: [
+      ...(dispatched.activities ?? []).map((item) => ({
+        key: item.key,
+        kind: item.kind,
+        source: "SDK" as const,
+        observedAt: dispatched.runObservedAt ?? new Date().toISOString(),
+        summary: item.summary,
+        detail: item.detail,
+        category: item.category,
+        icon: item.icon,
+        phase: item.phase,
+        mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+      })),
       ...(dispatched.runId
         ? [
             {
@@ -2228,15 +2299,62 @@ export async function reconcileCursorExecution(input: {
       workspaceCwd: plan.workspaceCwd,
       realEffectAuthorized: true,
     });
-    const nextLive: CursorLiveProjection = {
-      ...live,
+    const observedAt = new Date().toISOString();
+    const observedMode = effectObservationMode(plan.effectProviderMode, observed.limits);
+    const activityRows = (observed.activities ?? []).map((item) => ({
+      key: item.key,
+      kind: item.kind,
+      source: "SDK" as const,
+      observedAt,
+      summary: item.summary,
+      detail: item.detail,
+      category: item.category,
+      icon: item.icon,
+      phase: item.phase,
+      mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+    }));
+    const terminalRows =
+      observed.terminalStatus === "finished"
+        ? [
+            {
+              key: `natural-end:${row.id}`,
+              kind: "natural_end" as const,
+              source: "SDK" as const,
+              observedAt,
+              summary:
+                "Fin du run observée par Studio. L'instant exact du fournisseur n'est pas repris comme heure de fin.",
+              mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+            },
+          ]
+        : observed.terminalStatus === "error"
+          ? [
+              {
+                key: `failure:${row.id}`,
+                kind: "failure" as const,
+                source: "SDK" as const,
+                observedAt,
+                summary: "Échec du run observé. Les effets partiels restent.",
+                mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+              },
+            ]
+          : [];
+    const nextLive: CursorLiveProjection = mergeAttemptProjection(live, {
       terminalStatus: observed.terminalStatus ?? live.terminalStatus,
-      lastActivitySummary:
-        observed.lastActivitySummary ?? live.lastActivitySummary,
-      reportStatus:
-        observed.terminalStatus === "finished" ? "EXPECTED" : live.reportStatus,
+      lastActivitySummary: observed.lastActivitySummary ?? live.lastActivitySummary,
+      reportStatus: observed.terminalStatus === "finished" ? "EXPECTED" : live.reportStatus,
       limits: [...new Set([...limits, ...(observed.limits ?? [])])],
-    };
+      ...(observed.observationRead
+        ? { observationState: "current" as const, observationFreshAt: observedAt, observationSuspensionReason: null }
+        : {}),
+      ...(observed.appliedModelId ? { appliedModelId: observed.appliedModelId } : {}),
+      ...(typeof observed.providerDurationMs === "number"
+        ? { providerDurationMs: observed.providerDurationMs }
+        : {}),
+      ...(observed.terminalStatus === "cancelled" && live.stopRequestedAt && !live.stopObservedAt
+        ? { stopObservedAt: observedAt }
+        : {}),
+      observations: [...activityRows, ...terminalRows],
+    });
     const terminal =
       nextLive.terminalStatus === "finished" ||
       nextLive.terminalStatus === "error" ||
@@ -2284,19 +2402,16 @@ export async function reconcileCursorExecution(input: {
           };
         }
       } else {
-        await db
-          .update(effectAttempts)
-          .set({
-            status: "COMPLETED",
-            resultJson: JSON.stringify(payload),
-            updatedAt: new Date(),
-          })
-          .where(
-            and(
-              eq(effectAttempts.id, row.id),
-              eq(effectAttempts.status, "DISPATCHED"),
-            ),
-          );
+        const persisted = await persistObservedProjection(row.id, payload, { completeIfDispatched: true });
+        if (persisted) {
+          return {
+            attemptId: row.id,
+            status: persisted.status as "COMPLETED",
+            live: persisted.live,
+            limits: persisted.live.limits ?? [],
+            scriptedReportMarkdown: observedReport,
+          };
+        }
       }
       // C21 — autonomous restitution after LIVE terminal.
       try {
@@ -2326,24 +2441,17 @@ export async function reconcileCursorExecution(input: {
         scriptedReportMarkdown: observedReport,
       };
     }
-    // Non-terminal observation — persist activity, stay DISPATCHED.
-    await db
-      .update(effectAttempts)
-      .set({
-        resultJson: JSON.stringify(nextLive),
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(effectAttempts.id, row.id),
-          eq(effectAttempts.status, "DISPATCHED"),
-        ),
-      );
+    const failedObservation = { ...nextLive, observationState: "unavailable" as const };
+    delete failedObservation.observationFreshAt;
+    const persisted = await persistObservedProjection(
+      row.id,
+      observed.observationRead ? nextLive : failedObservation,
+    );
     return {
       attemptId: row.id,
-      status: "DISPATCHED" as const,
-      live: nextLive,
-      limits: nextLive.limits ?? [],
+      status: (persisted?.status ?? "DISPATCHED") as "DISPATCHED",
+      live: persisted?.live ?? nextLive,
+      limits: persisted?.live.limits ?? nextLive.limits ?? [],
     };
   }
 

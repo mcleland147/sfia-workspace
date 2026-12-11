@@ -102,6 +102,30 @@ function isTerminal(live: LiveWithRestitution, status: string): boolean {
   return t === "finished" || t === "error" || t === "cancelled";
 }
 
+/**
+ * Boot resumes only an unfinished collection or qualification step.
+ * PARTIAL, COMPLETE and FAILED are concluded. They are not replayed.
+ * A non-terminal realization stays with the live supervisor.
+ */
+export function restitutionBootAction(input: {
+  status: string;
+  live: LiveWithRestitution;
+}): "skip" | "collect" | "qualify" {
+  if (!isTerminal(input.live, input.status)) return "skip";
+  const status = input.live.restitutionPipelineStatus ?? null;
+  const concluded = Boolean(input.live.tripleRestitution?.collectedAt || input.live.restitutionCompletedAt);
+  if (status === "COMPLETE") return "skip";
+  if (status === "PARTIAL" || status === "FAILED") {
+    if (concluded) return "skip";
+    if (status === "FAILED" && input.live.restitutionQualificationId) return "skip";
+    return "collect";
+  }
+  if (status === "QUALIFYING" || status === "NORA") return "qualify";
+  if (concluded) return "skip";
+  if (status === "COLLECTING" || status === "IDLE" || status == null) return "collect";
+  return "skip";
+}
+
 function mintOwnerToken(): string {
   return `rst_${randomBytes(16).toString("hex")}`;
 }
@@ -1652,27 +1676,10 @@ export async function resumeIncompleteRestitutions(): Promise<{
   let resumed = 0;
   for (const row of rows) {
     const live = parseLive(row.resultJson);
-    if (!isTerminal(live, row.status)) continue;
-    const st = live.restitutionPipelineStatus;
-    if (st === "COMPLETE") {
-      // Complete qual but cognitive avis still missing → defer Nora only.
-      if (
-        live.restitutionQualificationId &&
-        (live.restitutionNoraKind === "NONE" ||
-          live.restitutionNoraKind === "DETERMINISTIC" ||
-          !live.restitutionNoraKind)
-      ) {
-        deferredNora.push(row.id);
-      }
-      continue;
-    }
-    if (
-      st === "QUALIFYING" ||
-      st === "NORA" ||
-      live.restitutionQualificationId
-    ) {
+    const action = restitutionBootAction({ status: row.status, live });
+    if (action === "skip") continue;
+    if (action === "qualify") {
       try {
-        // Historical dossiers already in qualification stay on that explicit path.
         const r = await runAutonomousRestitutionAfterTerminal({
           pilotId: row.pilotId,
           projectId: row.projectId,
@@ -1682,59 +1689,27 @@ export async function resumeIncompleteRestitutions(): Promise<{
         if (r.ran) {
           resumed += 1;
           attemptIds.push(row.id);
-          if (
-            r.qualificationId &&
-            (r.pipelineStatus === "COMPLETE" || r.pipelineStatus === "PARTIAL")
-          ) {
-            deferredNora.push(row.id);
-          }
         }
       } catch {
         /* boot resume must not crash */
       }
-    } else {
-      try {
-        const { collectTripleRestitution } = await import("./triple-restitution");
-        const collected = await collectTripleRestitution({
-          pilotId: row.pilotId,
-          projectId: row.projectId,
-          attemptId: row.id,
-        });
-        if (collected.ran) {
-          resumed += 1;
-          attemptIds.push(row.id);
-        }
-      } catch {
-        /* collection resume must not crash or qualify */
+      continue;
+    }
+    try {
+      const { collectTripleRestitution } = await import("./triple-restitution");
+      const collected = await collectTripleRestitution({
+        pilotId: row.pilotId,
+        projectId: row.projectId,
+        attemptId: row.id,
+      });
+      if (collected.ran) {
+        resumed += 1;
+        attemptIds.push(row.id);
       }
+    } catch {
+      /* collection resume must not crash or qualify */
     }
   }
 
-  if (
-    deferredNora.length > 0 &&
-    (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "1").trim() !== "0" &&
-    (process.env.SFIA_BOOT_DEFER_NORA || "1").trim() !== "0"
-  ) {
-    const uniq = [...new Set(deferredNora)];
-    setTimeout(() => {
-      void (async () => {
-        for (const attemptId of uniq) {
-          const row = rows.find((r) => r.id === attemptId);
-          if (!row) continue;
-          try {
-            await runAutonomousRestitutionAfterTerminal({
-              pilotId: row.pilotId,
-              projectId: row.projectId,
-              attemptId,
-              attachNoraCognitive: true,
-            });
-          } catch {
-            /* deferred Nora must not crash process */
-          }
-        }
-      })();
-    }, 2_500);
-  }
-
-  return { resumed, attemptIds, deferredNora: [...new Set(deferredNora)] };
+  return { resumed, attemptIds, deferredNora };
 }

@@ -137,6 +137,16 @@ export function VisualReferenceFrame(props: {
         projectName={identity.projectName}
         interventionCode={identity.interventionCode}
         interventionTitle={identity.interventionTitle}
+        mission="Rendre le composant d'éligibilité autonome, dans le périmètre autorisé."
+        gitScope={{
+          required: true,
+          gitEffect: "mutate",
+          repositoryFullName: identity.repository,
+          baseRef: "main",
+          workBranch: identity.branch,
+          branchChoice: "delegated",
+          publicationOps: ["create_branch", "commit", "push"],
+        }}
         contractTitle={identity.contractTitle}
         contractKey={identity.contractKey}
         contractVersion={identity.contractVersion}

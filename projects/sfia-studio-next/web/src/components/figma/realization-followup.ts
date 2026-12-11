@@ -19,6 +19,10 @@ export type FollowupAction = "stop" | "reconcile" | "refresh" | "report" | "resu
 
 export type FollowupObservation = {
   summary: string;
+  detail?: string | null;
+  category?: string | null;
+  icon?: string | null;
+  phase?: string | null;
   source?: string | null;
   observedAt?: string | null;
   mode?: string | null;
@@ -29,6 +33,9 @@ export type FollowupEvent = {
   at: string | null;
   source: string;
   summary: string;
+  detail?: string | null;
+  icon?: string | null;
+  phase?: string | null;
   significant?: boolean;
 };
 
@@ -44,6 +51,7 @@ export type FollowupSource = {
   ackReceivedAt?: string | null;
   runObservedAt?: string | null;
   terminalObservedAt?: string | null;
+  providerDurationMs?: number | null;
   stopRequestedAt?: string | null;
   stopObservedAt?: string | null;
   terminalStatus?: string | null;
@@ -174,11 +182,26 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
     return view({
       kind: "stopped",
       badge: "Arrêtée",
-      title: "Réalisation arrêtée",
+      title: "Réalisation interrompue",
       description: "L'arrêt est confirmé. Les restitutions déjà reçues restent consultables.",
       headline: "Arrêt confirmé",
-      situation: "L'arrêt est observé. Les effets déjà produits restent.",
+      situation: "L'arrêt est observé. Les effets déjà produits restent. Ce n'est pas un rollback.",
       reminder: "Un arrêt confirmé se distingue d'un refus de mandat.",
+      action: "refresh",
+      tone: "warn",
+    }, availableCount, reserves);
+  }
+  if (input.terminalStatus === "cancelled") {
+    return view({
+      kind: "confirm",
+      badge: "Non confirmé",
+      title: "Arrêt non confirmé",
+      description: "Un statut annulé est observé. La confirmation de l'interruption n'est pas établie.",
+      headline: "Arrêt non confirmé",
+      situation: input.stopRequestedAt
+        ? "La demande est enregistrée. Le fournisseur n'a pas confirmé l'arrêt."
+        : "Le fournisseur signale une annulation. Elle n'est pas une demande du Pilote.",
+      reminder: "Les effets déjà produits restent. Ce n'est pas un rollback.",
       action: "refresh",
       tone: "warn",
     }, availableCount, reserves);
@@ -212,10 +235,8 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
         ? "Le run est terminé. Studio a reçu la synthèse SDK et retrouvé les deux références Git."
         : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
       reminder: complete
-        ? input.currentAccessAuthorized === true
-          ? "3/3 disponibles · qualification D8/D9 au lot 3."
-          : "3/3 collectées · l'accès courant se vérifie sur chaque ligne."
-        : "Actualiser la collecte relit la même tentative.",
+        ? "La conformité reste à qualifier."
+        : "Une restitution technique manque encore.",
       action: complete ? "report" : "refresh",
       tone: complete ? "done" : "warn",
     }, availableCount, reserves);
@@ -350,6 +371,29 @@ export function realizationDuration(input: FollowupSource): string | null {
   return observedDuration(start, end);
 }
 
+function formatProviderDuration(durationMs: number): string {
+  const totalSeconds = Math.max(0, Math.round(durationMs / 1000));
+  if (totalSeconds < 60) return totalSeconds <= 1 ? "moins d'une minute" : `${totalSeconds} s`;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`;
+}
+
+/** Studio bounds and, when reported, the provider duration. Collection time is not an end. */
+export function durationCaption(input: FollowupSource): string | null {
+  const studio = realizationDuration(input);
+  const provider =
+    typeof input.providerDurationMs === "number" && Number.isFinite(input.providerDurationMs)
+      ? formatProviderDuration(input.providerDurationMs)
+      : null;
+  if (provider && studio) {
+    return `Durée fournisseur : ${provider}. Durée observée par Studio : ${studio}.`;
+  }
+  if (studio) return `Durée observée par Studio : ${studio}. L'heure exacte de fin fournisseur n'est pas établie.`;
+  if (provider) return `Durée fournisseur : ${provider}. Les bornes observées par Studio sont incomplètes.`;
+  return null;
+}
+
 /** Contract texts already persisted. Observation codes are not accepted here. */
 export function mandateRestrictionsFromContract(body: {
   stopConditions?: string[] | null;
@@ -381,6 +425,15 @@ export function followupCollects(kind: FollowupKind): boolean {
   return kind === "finished_available" || kind === "finished_partial" || kind === "stopped" || kind === "failed";
 }
 
+function iconForKind(kind: string | null | undefined): string {
+  if (kind === "blockage" || kind === "failure") return "alert";
+  if (kind === "natural_end" || kind === "stop_confirmed") return "check";
+  if (kind === "stop_requested" || kind === "stop_unconfirmed") return "alert";
+  if (kind === "takeover" || kind === "resume") return "activity";
+  if (kind === "observation_gap") return "circle";
+  return "activity";
+}
+
 export function significantFollowupEvent(event: FollowupEvent): boolean {
   return event.significant === true || /^(Fin du run|Échec du run|Rapport original reçu|Review Handoff collecté|Productions Git observées)/.test(event.summary);
 }
@@ -390,7 +443,10 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
     at: item.observedAt ?? null,
     source: item.source ?? "Studio",
     summary: item.summary,
-    significant: item.kind === "natural_end",
+    detail: item.detail ?? null,
+    icon: item.icon ?? iconForKind(item.kind),
+    phase: item.phase ?? null,
+    significant: item.kind === "natural_end" || item.kind === "failure" || item.kind === "stop_confirmed",
   }));
   const hasNaturalEnd = (input.observations ?? []).some((item) => item.kind === "natural_end");
   const finishedNow = input.terminalStatus === "finished" || input.status === "COMPLETED";
@@ -418,9 +474,15 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
   if (input.productionsObservedAt) {
     events.push({ at: input.productionsObservedAt, source: "Git", summary: "Productions Git observées." });
   }
-  const lead = events.filter(significantFollowupEvent);
-  const history = events.filter((event) => !significantFollowupEvent(event));
-  return [...lead, ...history];
+  return events
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) => {
+      const left = a.event.at ? Date.parse(a.event.at) : Number.POSITIVE_INFINITY;
+      const right = b.event.at ? Date.parse(b.event.at) : Number.POSITIVE_INFINITY;
+      if (left !== right) return left - right;
+      return a.index - b.index;
+    })
+    .map((item) => item.event);
 }
 
 export function formatFollowupTime(value: string | null): string {

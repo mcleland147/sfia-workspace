@@ -1,3 +1,11 @@
+## ÉTAT COURANT — 11/12/2026 — candidat N05–N06 consolidé, publication de branche autorisée
+
+Delivery consolidé sur `fix/next-governed-realization`. Version technique `0.0.0-dev`. Schéma inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA du candidat est celui du commit de ce cycle. RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Aucun dispatch réel. Aucune PR, aucun merge. N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED.
+
+## ÉTAT COURANT — 11/12/2026 — remédiation N05–N06 en DEV, sans commit ni promotion
+
+Delivery non commité sur `fix/next-governed-realization`, base documentaire `12aaa8313ecca3c5021de3a229be304161c79b21`, main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Version technique `0.0.0-dev`. Schéma inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucun nouveau BUILD_ID. RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. DEV visuel 3100, Cursor SCRIPTED, aucun dispatch réel. SDK `@cursor/sdk` 1.4.2 conservé. Le SHA de cette note n'existe pas encore : le diff projet est laissé pour revue. N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED. N07 DEFERRED. N08 NOT RUN.
+
 ## ÉTAT COURANT — 09/12/2026 — RECETTE réceptionnée ; N05 intégré sur main, CI post-merge verte
 
 Delivery `2026-12-09-next-n05-integrated-recette`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA servi en RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Le SHA de cette note est le commit documentaire qui la contient : il ne remplace pas le build servi. Arbre `web/` `de725dd3f18502516b8e679cdf040cf336e13b1b`, identique à `8d0b6357` et à `c664fdd9`.

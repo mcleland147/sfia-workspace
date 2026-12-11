@@ -15,6 +15,12 @@
 
 import { createHash } from "crypto";
 import { existsSync, readFileSync } from "fs";
+import {
+  dedupeActivities,
+  mapConversationTurns,
+  mapInteractionUpdate,
+  type MappedActivity,
+} from "./realization-activity";
 import { homedir } from "os";
 import { join } from "path";
 import { StudioError } from "@/lib/http-errors";
@@ -184,6 +190,9 @@ export type CursorDispatchResult = {
   lastActivitySummary: string | null;
   resultText: string | null;
   limits: string[];
+  activities?: MappedActivity[];
+  appliedModelId?: string | null;
+  providerDurationMs?: number | null;
 };
 
 export type CursorStopResult = {
@@ -260,7 +269,69 @@ export type CursorObserveResult = {
   lastActivitySummary: string | null;
   resultText: string | null;
   limits: string[];
+  activities: MappedActivity[];
+  appliedModelId: string | null;
+  providerDurationMs: number | null;
+  observationRead: boolean;
 };
+
+const liveActivityBuffers = new Map<string, MappedActivity[]>();
+
+function rememberLiveActivity(bufferKey: string, item: MappedActivity): void {
+  const list = liveActivityBuffers.get(bufferKey) ?? [];
+  if (list.some((existing) => existing.key === item.key)) return;
+  list.push(item);
+  if (list.length > 80) list.splice(0, list.length - 80);
+  liveActivityBuffers.set(bufferKey, list);
+}
+
+export function drainLiveActivities(bufferKey: string): MappedActivity[] {
+  const list = liveActivityBuffers.get(bufferKey) ?? [];
+  liveActivityBuffers.delete(bufferKey);
+  return list;
+}
+
+function readReportedModelId(model: unknown): string | null {
+  if (typeof model === "string" && model.trim()) return model.trim();
+  if (model && typeof model === "object" && "id" in model && typeof (model as { id?: unknown }).id === "string") {
+    const id = (model as { id: string }).id.trim();
+    return id || null;
+  }
+  return null;
+}
+
+function observeBase(partial: Partial<CursorObserveResult> & Pick<CursorObserveResult, "limits">): CursorObserveResult {
+  return {
+    terminalStatus: partial.terminalStatus ?? null,
+    lastActivitySummary: partial.lastActivitySummary ?? null,
+    resultText: partial.resultText ?? null,
+    limits: partial.limits,
+    activities: partial.activities ?? [],
+    appliedModelId: partial.appliedModelId ?? null,
+    providerDurationMs: partial.providerDurationMs ?? null,
+    observationRead: partial.observationRead ?? false,
+  };
+}
+
+async function activitiesFromHandle(
+  run: {
+    conversation?: () => Promise<unknown>;
+    supports?: (operation: string) => boolean;
+  },
+  runId: string,
+): Promise<{ activities: MappedActivity[]; conversationLimit: string | null }> {
+  const buffered = drainLiveActivities(runId);
+  if (typeof run.conversation !== "function" || run.supports?.("conversation") === false) {
+    return { activities: dedupeActivities(buffered), conversationLimit: "CONVERSATION_UNSUPPORTED" };
+  }
+  try {
+    const turns = await run.conversation();
+    const replayed = mapConversationTurns(Array.isArray(turns) ? turns as never : []);
+    return { activities: dedupeActivities([...buffered, ...replayed]), conversationLimit: null };
+  } catch {
+    return { activities: dedupeActivities(buffered), conversationLimit: "CONVERSATION_UNAVAILABLE" };
+  }
+}
 
 /**
  * Observational LIVE reconcile — never sends a second instruction.
@@ -275,36 +346,32 @@ export async function observeLiveCursorRun(input: {
 }): Promise<CursorObserveResult> {
   const resolved = resolveCursorAdapterMode();
   if (resolved !== "SCRIPTED" && input.realEffectAuthorized !== true) {
-    return {
-      terminalStatus: null,
-      lastActivitySummary: null,
-      resultText: null,
+    return observeBase({
       limits: ["CURSOR_LIVE_OBSERVATION_FORBIDDEN", "OBSERVE_NO_RESEND"],
-    };
+    });
   }
   if (resolved === "LIVE" && input.realEffectAuthorized === true) {
     if (liveSdkBoundary?.observe) {
       const observed = await liveSdkBoundary.observe({ runId: input.runId });
       const status = observed.status.toLowerCase();
       const terminal = status === "finished" || status === "error" || status === "cancelled" ? status : null;
-      return {
+      return observeBase({
         terminalStatus: terminal,
         lastActivitySummary: "LIVE_PATH_SUBSTITUTED",
         resultText: observed.resultText,
         limits: ["LIVE_PATH_SUBSTITUTED", "NOT_A_PROVIDER_PROOF", "OBSERVE_NO_RESEND"],
-      };
+        observationRead: true,
+      });
     }
   }
-  const limits: string[] = ["LIVE_SDK", "OBSERVE_NO_RESEND"];
+  const limits: string[] = ["LIVE_SDK", "OBSERVE_NO_RESEND", "OBSERVE_STATUS_WITHOUT_WAIT"];
   try {
     const keyResolved = await resolveCursorApiKey();
     if (!keyResolved.apiKey) {
-      return {
-        terminalStatus: null,
+      return observeBase({
         lastActivitySummary: "SDK_OBSERVE_NO_API_KEY",
-        resultText: null,
         limits: [...limits, "OBSERVE_NO_API_KEY — rester DISPATCHED"],
-      };
+      });
     }
     const { Agent } = await import("@cursor/sdk");
     const run = await Agent.getRun(input.runId, {
@@ -314,14 +381,24 @@ export async function observeLiveCursorRun(input: {
       ...({ apiKey: keyResolved.apiKey } as Record<string, unknown>),
     } as { runtime?: "local"; cwd?: string });
     if (!run) {
-      return {
-        terminalStatus: null,
+      return observeBase({
         lastActivitySummary: "SDK_GET_RUN_EMPTY",
-        resultText: null,
         limits: [...limits, "GET_RUN_EMPTY — pas de terminal inventé"],
-      };
+        activities: drainLiveActivities(input.runId),
+      });
     }
-    const statusRaw = run.status;
+    const readable = run as {
+      status?: unknown;
+      result?: unknown;
+      durationMs?: number;
+      model?: unknown;
+      supports?: (operation: string) => boolean;
+      conversation?: () => Promise<unknown>;
+    };
+    const collected = await activitiesFromHandle(readable, input.runId);
+    if (collected.conversationLimit) limits.push(collected.conversationLimit);
+    if (readable.supports?.("wait") === false) limits.push("WAIT_UNSUPPORTED_ON_DETACHED_RUN");
+    const statusRaw = readable.status;
     const statusNow =
       typeof statusRaw === "string"
         ? statusRaw
@@ -331,71 +408,38 @@ export async function observeLiveCursorRun(input: {
             ? String(statusRaw)
             : null;
     const normalized = (statusNow || "").toLowerCase();
-    if (
-      normalized === "finished" ||
-      normalized === "error" ||
-      normalized === "cancelled"
-    ) {
-      return {
-        terminalStatus: normalized as "finished" | "error" | "cancelled",
-        lastActivitySummary: `SDK_OBSERVED_${normalized.toUpperCase()}`,
-        resultText: typeof run.result === "string" ? run.result : null,
-        limits: [...limits, `API_KEY_SOURCE_${keyResolved.source}`],
-      };
-    }
-    // Detached runs may refuse wait() — never invent terminal from that failure.
-    if (typeof run.wait === "function") {
-      try {
-        const waited = await run.wait();
-        const wStatus = String(waited.status ?? "").toLowerCase();
-        const terminal =
-          wStatus === "finished" ||
-          wStatus === "error" ||
-          wStatus === "cancelled"
-            ? (wStatus as "finished" | "error" | "cancelled")
-            : null;
-        return {
-          terminalStatus: terminal,
-          lastActivitySummary: `SDK_WAIT_${wStatus.toUpperCase() || "EMPTY"}`,
-          resultText: typeof waited.result === "string" ? waited.result : null,
-          limits: [
-            ...limits,
-            `API_KEY_SOURCE_${keyResolved.source}`,
-            "WAIT_COMPLETED_IN_OBSERVE",
-          ],
-        };
-      } catch (waitErr) {
-        return {
-          terminalStatus: null,
-          lastActivitySummary: "SDK_WAIT_DETACHED_OR_FAILED",
-          resultText: null,
-          limits: [
-            ...limits,
-            `WAIT_FAILED:${String((waitErr as Error)?.message ?? waitErr).slice(0, 80)}`,
-            statusNow ? `LAST_STATUS_${statusNow}` : "LAST_STATUS_NONE",
-          ],
-        };
-      }
-    }
-    return {
-      terminalStatus: null,
-      lastActivitySummary: statusNow
-        ? `SDK_STATUS_${statusNow.toUpperCase()}`
-        : "SDK_STATUS_UNKNOWN_NON_TERMINAL",
-      resultText: null,
-      limits: [...limits, "NON_TERMINAL_NO_WAIT"],
-    };
+    const terminal =
+      normalized === "finished" || normalized === "error" || normalized === "cancelled"
+        ? (normalized as "finished" | "error" | "cancelled")
+        : null;
+    const providerDurationMs =
+      typeof readable.durationMs === "number" && Number.isFinite(readable.durationMs)
+        ? readable.durationMs
+        : null;
+    return observeBase({
+      terminalStatus: terminal,
+      lastActivitySummary: terminal
+        ? `SDK_OBSERVED_${terminal.toUpperCase()}`
+        : statusNow
+          ? `SDK_STATUS_${statusNow.toUpperCase()}`
+          : "SDK_STATUS_UNKNOWN_NON_TERMINAL",
+      resultText: typeof readable.result === "string" ? readable.result : null,
+      limits: [...limits, `API_KEY_SOURCE_${keyResolved.source}`],
+      activities: collected.activities,
+      appliedModelId: readReportedModelId(readable.model),
+      providerDurationMs,
+      observationRead: true,
+    });
   } catch (e) {
     // Fail closed: do NOT stamp terminalStatus=unknown (would look like resolution).
-    return {
-      terminalStatus: null,
+    return observeBase({
       lastActivitySummary: "SDK_OBSERVE_FAILED",
-      resultText: null,
       limits: [
         ...limits,
         `OBSERVE_FAILED:${String((e as Error)?.message ?? e).slice(0, 80)}`,
       ],
-    };
+      activities: drainLiveActivities(input.runId),
+    });
   }
 }
 
@@ -447,6 +491,7 @@ export function __resetScriptedCursorRunsForTests(): void {
   scriptedResultFactory = null;
   liveSdkBoundary = null;
   cursorIdentityReader = null;
+  liveActivityBuffers.clear();
 }
 
 function scriptedHoldCount(): number {
@@ -850,14 +895,22 @@ export async function dispatchCursorRun(
   let ackReceivedAt: string | null = null;
   let runObservedAt: string | null = null;
   let lastActivitySummary: string | null = null;
+  let activityKey = input.attemptId;
   const run = await agent.send(payload, {
     idempotencyKey: input.idempotencyKey,
-    onDelta: () => {
+    onDelta: ({ update }) => {
       if (!runObservedAt) runObservedAt = new Date().toISOString();
-      lastActivitySummary = "SDK_DELTA";
+      const mapped = mapInteractionUpdate(update);
+      if (!mapped) return;
+      rememberLiveActivity(activityKey, mapped);
+      lastActivitySummary = mapped.summary;
     },
   });
   createdRunId = run.id ?? null;
+  if (createdRunId && createdRunId !== activityKey) {
+    for (const item of drainLiveActivities(activityKey)) rememberLiveActivity(createdRunId, item);
+    activityKey = createdRunId;
+  }
   /**
    * C12 / T-04 — deterministic fault injection AFTER SDK send accepted.
    * DROP_ACK: throw before Studio persists agentId/runId → AMBIGUOUS + priorSend.
@@ -887,6 +940,7 @@ export async function dispatchCursorRun(
         provenance: "SDK",
         lastActivitySummary: lastActivitySummary ?? "SDK_CANCEL_REQUESTED_NOT_CONFIRMED",
         resultText: null,
+        activities: drainLiveActivities(activityKey),
         limits: [
           "LIVE_SDK",
           `API_KEY_SOURCE_${keyResolved.source}`,
@@ -912,6 +966,7 @@ export async function dispatchCursorRun(
       provenance: "SDK",
       lastActivitySummary: lastActivitySummary ?? "SDK_ACK_ACCEPTED_NOT_TERMINAL",
       resultText: null,
+      activities: drainLiveActivities(activityKey),
       limits: [
         "LIVE_SDK",
         "DISPATCH_ACCEPTED_WITHOUT_WAIT",
@@ -942,6 +997,9 @@ export async function dispatchCursorRun(
     provenance: "SDK",
     lastActivitySummary: lastActivitySummary ?? `SDK_${String(waited.status).toUpperCase()}`,
     resultText: waitedResult,
+    activities: drainLiveActivities(activityKey),
+    appliedModelId: readReportedModelId(waited.model),
+    providerDurationMs: typeof waited.durationMs === "number" ? waited.durationMs : null,
     limits: [
       "LIVE_SDK",
       `API_KEY_SOURCE_${keyResolved.source}`,

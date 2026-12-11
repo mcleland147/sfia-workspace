@@ -1,5 +1,17 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 11/12/2026 — consolidation du candidat N05–N06
+
+Le candidat consolidé corrige la confidentialité de l'activité, la concurrence STOP à la persistance, les phases d'activité et la finition UX validée par Morris. Le test PG `ml5-c1-restitution-destination` est passé (6). Les preuves LIVE CA04, CA05, CA07 et CA12 restent hors de ce cycle et sont préparées comme qualification manuelle. Publication Git de la branche dédiée autorisée. Pas de promotion RECETTE.
+
+## Checkpoint — 11/12/2026 — remédiation intégrée N05–N06, DEV, revue non close
+
+N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED. N07 DEFERRED. N08 NOT RUN. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucun nouveau dispatch réel. Aucune promotion.
+
+Construction sur `fix/next-governed-realization@12aaa831` plus le diff non commité de ce cycle. Preuves de ce cycle : tests unitaires du mandat Git, de la grammaire d'activité, du parseur de handoff, du boot PARTIAL et de la projection de suivi ; typecheck des sources sans erreur nouvelle sur `src/` ; captures navigateur du harness visuel DEV 3100 en mode scripté. CA04, CA05 LIVE et CA07 LIVE restent à produire sous GO distinct. Le registre du 09/12 ci-dessous reste l'état de sortie historique de N05 ; il n'est pas réécrit.
+
+Proposition normative, non appliquée : synchroniser la Roadmap et les oracles N06 pour distinguer fin de run, interruption demandée, interruption confirmée, retour partiel et conformité N07. Cette proposition n'est pas une décision Morris.
+
 ## État de sortie — 09/12/2026 — N05 intégré sur main, CI post-merge verte ; préparation N06 sans GO
 
 N05 ACCEPTED WITH RESERVES — SORTIE DE PHASE VALIDÉE PAR MORRIS ; E4 ACCEPTED WITH RESERVES BY MORRIS — macro-lot réceptionné ; RECETTE CANDIDATE ACCEPTED WITH RESERVES (c664fdd9, build bSNjwhFFCJnGOdOop14uv) ; GITHUB APP RECETTE ALIGNMENT CONFIRMED (Morris + ChatGPT) ; N05 INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED ; N06 NOT AUTHORIZED / NOT RUN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

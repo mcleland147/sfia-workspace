@@ -1,6 +1,6 @@
 # SFIA Studio Next — Suivi de la fiabilisation de la réalisation gouvernée (N05–N06)
 
-**Version :** v0.1 — 11/12/2026, Europe/Paris  
+**Version :** v0.2 — 11/12/2026, Europe/Paris, construction DEV
 **Rattachement :** R5 / ML5 ; qualification intégrée N05 (préparation) et N06 (réalisation).  
 **Statut :** investigation revue ; orientations A1–A13 validées par Morris en conversation ; remédiation à construire et à qualifier.  
 **Mode :** suivi évolutif non normatif, capitalisation des décisions déjà prises et des preuves ; ni nouvelle doctrine, ni Roadmap concurrente, ni spécification d'architecture adoptée.  
@@ -220,3 +220,43 @@ La prochaine réalisation engineering doit intégrer dans le même lot les chang
 - Décisions A1–A13 : arbitrages explicites de Morris en conversation les 09 et 11/12, consolidés ici à sa demande. L'esquisse et le mapping des libellés sont distingués des événements réels et de l'architecture détaillée.
 
 Maintenir ce document comme fil de suivi unique : ajouter les checkpoints, SHA, preuves, réserves, arbitrages, état de recette et prochaine action sans écraser les faits historiques. La publication sur branche candidate ne vaut pas merge. Ne pas inventer de SHA, horodatage fournisseur, état local ni preuve d'exécution.
+
+## 11. Checkpoint de construction — 11/12/2026
+
+Construction DEV sur `fix/next-governed-realization`, base `12aaa8313ecca3c5021de3a229be304161c79b21`, elle-même sur `main@c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Worktree dédié. Aucun commit projet, aucun push de code, aucune PR, aucun merge, aucune promotion. RECETTE 3200 laissée en écoute (PID historique 90663). DEV de qualification visuelle démarré sur 3100 en Cursor SCRIPTED et GitHub scripted. Version produit inchangée : `0.0.0-dev`. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+SDK installé dans ce worktree : `@cursor/sdk` 1.4.2, lockfile inchangé. Aucun appel Cursor LIVE. Les types 1.4.2 exposent `onDelta` (`InteractionUpdate`, dont `tool-call-started` et `tool-call-completed`), `run.status`, `run.conversation()`, `run.supports()`, `durationMs` et `model` lorsqu'ils sont présents. `wait()` n'est plus utilisé pour rafraîchir un run détaché. `onStep` et `run.stream()` ne sont pas un second consommateur. Les deltas de texte, de pensée, de tokens et de sortie shell ne sont pas conservés. Une commande de test ou un `git push` déclaré ne prouve ni le succès des tests ni une publication distante.
+
+Mandat Git : `publicationOps`, `excludedPublicationOps`, `branchChoice` et `baseSha` sont produits par l'outil Nora lorsqu'ils sont fournis. Une liste absente n'est plus projetée comme « aucune ». Une liste vide est une absence explicite. Les incohérences entre champs structurés sont affichées. La prose n'accorde rien. Les empreintes des corps historiques sans ces champs ne changent pas. Aucune réécriture de V1/V2/V3.
+
+Boot : un dossier `PARTIAL`, `COMPLETE` ou `FAILED` n'est pas rejoué. Le démarrage ne relance plus une analyse Nora historique. Une collecte réellement inachevée (`COLLECTING`, `IDLE` ou absente, sans horodatage de collecte) peut reprendre. Une réalisation non terminale reste au superviseur.
+
+Handoff : les lignes d'identité en liste Markdown gras sont lues. Un `sdkRunId` explicitement non fourni reste absent ; Studio ne l'invente pas. Une identité contradictoire est rejetée.
+
+Cockpit : la surface de suivi existante présente l'état, le mandat aéré, l'activité, trois restitutions cliquables si accessibles, une synthèse opérationnelle et la traçabilité repliée. Captures DEV du harness visuel, pas une exécution Procura.
+
+Nora reçoit ces faits opérationnels dans le contexte de continuité lorsqu'elle est sollicitée. Aucun appel de modèle par événement.
+
+Réserves de ce checkpoint : CA04, CA05 LIVE et CA07 LIVE non exécutés ; le test d'intégration PG du texte transmis n'a pas été rejoué dans ce cycle ; le modèle servi reste non établi tant que le SDK ne le rapporte pas ; à 390 px le repère Pilote existant chevauche le texte du périmètre Git. Prochaine action : revue ChatGPT, puis GO Git et campagne REAL distincts. N05–N06 non réceptionnés. N07 et N08 non commencés.
+
+## 12. Checkpoint de consolidation — 11/12/2026
+
+Morris valide les corrections de revue et demande la publication du candidat sur la branche dédiée, en plus du Review Handoff. Cette consigne vaut pour ce cycle. Elle ne modifie pas la méthode SFIA et n'autorise pas un push universel.
+
+Confidentialité : l'activité nominale ne conserve plus la commande, le chemin, la recherche ni le message d'erreur. Elle conserve la catégorie, la phase, l'identifiant d'appel lorsqu'il existe, et un libellé fonctionnel. Une opération Git distante déclarée ne prouve pas la publication.
+
+Intégrité : l'observation LIVE est écrite sous le verrou de la tentative. Une demande STOP ou une fin déjà établie n'est pas remplacée par l'instantané lu avant l'appel SDK. Une observation fournisseur échouée ne rafraîchit pas l'heure de fraîcheur.
+
+Reprise : un dossier PARTIAL ou FAILED déjà horodaté comme collecté n'est pas rejoué. Sans cet horodatage, la collecte interrompue peut reprendre. Une qualification déjà identifiée en échec n'est pas relancée.
+
+UX : Actualiser est en haut du panneau d'activité. Les opérations Git sont lisibles en français. Les SHA complets restent dans la traçabilité. Le bouton « Consulter le rapport » n'est plus dupliqué. À 390 px, le rail ne garde plus une hauteur de viewport. La carte Git mesurée est dans le flux.
+
+Preuves de consolidation : tests unitaires du lot, test PG `ml5-c1-restitution-destination.pg.test.ts` (6 tests), typecheck `src/` sans erreur nouvelle, captures du harness DEV.
+
+Qualification manuelle restante, sans run dans ce cycle :
+- Environnement : DEV ou RECETTE après un GO de promotion distinct. Entrée : Exécution, suivi d'une tentative autorisée.
+- Activité réelle : lancer une réalisation déjà autorisée et vérifier que les libellés n'affichent ni commande ni chemin. Interdit : un secret ou un argument libre dans l'activité.
+- Interruption : demander STOP pendant le run. Attendu : « arrêt demandé » tant que le fournisseur ne confirme pas, puis « interrompue » si le statut annulé est observé. Interdit : un rollback annoncé ou un second envoi.
+- Nora : demander l'avancement dans le fil. Attendu : les faits Studio, pas une conformité. Preuve : la réponse et l'absence de nouvel essai.
+
+CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE restent ouverts. Ils ne bloquent pas la publication du candidat.

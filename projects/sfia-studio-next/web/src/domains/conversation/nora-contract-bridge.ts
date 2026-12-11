@@ -6,6 +6,12 @@
 
 import { canonicalContractProduction } from "./cursor-contract-production-tool";
 import type { TurnOwnershipFence } from "./turn-command";
+import {
+  gitMandateInstructionNote,
+  gitScopeFromStatedMandate,
+  type BranchChoice,
+  type PublicationOperation,
+} from "@/domains/execution/git-mandate";
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
@@ -69,28 +75,12 @@ function gitScopeFromNora(input: {
   repositoryFullName: string | null;
   baseRef: string | null;
   workBranch: string | null;
+  publicationOps?: PublicationOperation[] | null;
+  excludedPublicationOps?: PublicationOperation[] | null;
+  branchChoice?: BranchChoice | null;
+  baseSha?: string | null;
 }): TechnicalContractBody["gitScope"] {
-  const stated = {
-    ...(input.repositoryFullName ? { repositoryFullName: input.repositoryFullName } : {}),
-    ...(input.baseRef ? { baseRef: input.baseRef } : {}),
-    ...(input.workBranch ? { workBranch: input.workBranch } : {}),
-  };
-  if (input.gitNeed === "unknown") {
-    return { required: false, determinantUnknown: true, ...stated };
-  }
-  if (input.gitNeed === "not_required") {
-    return { required: false, determinantUnknown: false, gitEffect: "none", businessMutation: false, ...stated };
-  }
-  if (input.gitEffect === "read" || input.gitEffect === "mutate") {
-    return {
-      required: true,
-      determinantUnknown: false,
-      gitEffect: input.gitEffect,
-      businessMutation: input.gitEffect === "mutate",
-      ...stated,
-    };
-  }
-  return { required: true, determinantUnknown: false, ...stated };
+  return gitScopeFromStatedMandate(input);
 }
 
 export function draftBodyFromInvestigation(
@@ -120,6 +110,10 @@ export function draftBodyFromInvestigation(
     repositoryFullName?: string | null;
     baseRef?: string | null;
     workBranch?: string | null;
+    publicationOps?: PublicationOperation[] | null;
+    excludedPublicationOps?: PublicationOperation[] | null;
+    branchChoice?: BranchChoice | null;
+    baseSha?: string | null;
   },
 ): TechnicalContractBody {
   const title = opts?.title?.trim() || "Contrat de réalisation";
@@ -178,6 +172,24 @@ export function draftBodyFromInvestigation(
           : statedGitEffect === "mutate"
             ? "Besoin Git : requis, avec une modification du dépôt métier déclarée. Les opérations autorisables ne sont pas exécutées d'office et ne sont pas une autorisation effective."
             : "Besoin Git : requis. L'effet sur le dépôt n'est pas qualifié. Aucune publication n'est autorisée par cette seule formulation.";
+  const statedScope = gitScopeFromNora({
+    gitNeed: statedGitNeed,
+    gitEffect: statedGitEffect,
+    repositoryFullName: opts?.repositoryFullName ?? null,
+    baseRef: opts?.baseRef ?? null,
+    workBranch: opts?.workBranch ?? null,
+    publicationOps: opts?.publicationOps,
+    excludedPublicationOps: opts?.excludedPublicationOps,
+    branchChoice: opts?.branchChoice,
+    baseSha: opts?.baseSha,
+  });
+  const rejectedSha = Boolean(opts?.baseSha?.trim()) && !statedScope?.baseSha;
+  const mandateNote = [
+    gitMandateInstructionNote(statedScope),
+    rejectedSha ? "Un SHA a été proposé dans un format non retenu. Aucune base exacte n'est établie." : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const instruction = [
     `# Instruction technique`,
     ``,
@@ -195,6 +207,7 @@ export function draftBodyFromInvestigation(
       ? `Sources nécessaires à la réalisation : ${realizationSources.join("; ")}`
       : `Sources nécessaires à la réalisation : non distinguées dans cet appel. L'instruction ci-dessus fait foi.`,
     gitLimit,
+    mandateNote,
     `Préparer n'autorise pas. Aucun envoi sans décision du Pilote.`,
     `Une perte de propriété du tour n'autorise aucun effet tardif.`,
   ]
@@ -279,13 +292,7 @@ export function draftBodyFromInvestigation(
       "Pas de rollback automatique des effets Cursor",
       ...missionReversibility,
     ],
-    gitScope: gitScopeFromNora({
-      gitNeed,
-      gitEffect: opts?.gitEffect ?? null,
-      repositoryFullName: opts?.repositoryFullName ?? null,
-      baseRef: opts?.baseRef ?? null,
-      workBranch: opts?.workBranch ?? null,
-    }),
+    gitScope: statedScope,
   };
 }
 
@@ -353,6 +360,10 @@ export type NoraContractBridgeInput = {
   repositoryFullName?: string | null;
   baseRef?: string | null;
   workBranch?: string | null;
+  publicationOps?: PublicationOperation[] | null;
+  excludedPublicationOps?: PublicationOperation[] | null;
+  branchChoice?: BranchChoice | null;
+  baseSha?: string | null;
   interventionId?: string | null;
 };
 
@@ -508,6 +519,10 @@ export async function bridgeNoraTurnToContractPreparation(
     repositoryFullName: canonical.repositoryFullName ?? input.repositoryFullName,
     baseRef: canonical.baseRef ?? input.baseRef,
     workBranch: canonical.workBranch ?? input.workBranch,
+    publicationOps: canonical.publicationOps ?? input.publicationOps,
+    excludedPublicationOps: canonical.excludedPublicationOps ?? input.excludedPublicationOps,
+    branchChoice: canonical.branchChoice ?? input.branchChoice,
+    baseSha: canonical.baseSha ?? input.baseSha,
   });
   const { resolvePreparationContractKey } = await import(
     "@/domains/execution/realization-continuity"

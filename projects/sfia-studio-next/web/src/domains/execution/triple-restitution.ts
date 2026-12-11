@@ -41,7 +41,7 @@ import type {
   TripleRestitution,
 } from "./types";
 
-function assessHandoffIdentity(
+export function assessHandoffIdentity(
   markdown: string,
   expected: {
     attemptId: string;

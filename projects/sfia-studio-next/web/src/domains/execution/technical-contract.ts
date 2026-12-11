@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { projects, technicalContracts } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
+import { gitMandateProjectionLines } from "./git-mandate";
 import type { TechnicalContractBody } from "./types";
 import {
   instructionFingerprint,
@@ -68,20 +69,7 @@ export function projectIntegralContract(input: {
   originAttemptId?: string | null;
   body: TechnicalContractBody;
 }): string {
-  const git = input.body.gitScope;
-  const gitLines = git
-    ? [
-        `Git indiqué : ${git.determinantUnknown ? "non établi" : git.required ? "oui" : "non"}`,
-        `Dépôt indiqué : ${git.repositoryFullName?.trim() || "non indiqué"}`,
-        `Opérations indiquées : ${(git.publicationOps ?? []).join(", ") || "aucune"}`,
-        `Modification indiquée : ${git.businessMutation ? "oui" : "non"}`,
-        `Référence indiquée : ${git.baseRef?.trim() || "non indiquée"}`,
-        `Branche indiquée : ${git.workBranch?.trim() || "non indiquée"}`,
-        `SHA indiqué : ${git.baseSha?.trim() || "non indiqué"}`,
-        `Chemin indiqué : ${git.restitutionFolderRule?.trim() || "non indiqué"}`,
-        `Effet indiqué : ${git.gitEffect ?? "non indiqué"}`,
-      ]
-    : ["Git indiqué : non établi"];
+  const gitLines = gitMandateProjectionLines(input.body.gitScope);
   const lines = [
     `# ${input.body.title}`,
     "",

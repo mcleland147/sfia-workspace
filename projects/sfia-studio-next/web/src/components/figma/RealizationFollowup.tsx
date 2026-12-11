@@ -1,14 +1,15 @@
 "use client";
 
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { gitMandateReading } from "@/domains/execution/git-mandate";
+import { cockpitSynthesis } from "@/domains/execution/realization-activity";
 import {
-  followupCollects,
+  durationCaption,
   formatFollowupTime,
   mandateRestrictionLine,
   operationalDiagnosticsOf,
   projectFollowupEvents,
   projectRealizationFollowup,
-  realizationDuration,
   significantFollowupEvent,
   type FollowupAction,
   type FollowupObservation,
@@ -37,7 +38,12 @@ type Props = {
   projectName: string;
   interventionCode?: string | null;
   interventionTitle: string | null;
+  mission?: string | null;
   contractTitle: string;
+  gitScope?: Parameters<typeof gitMandateReading>[0];
+  observedBranch?: string | null;
+  requestedModelId?: string | null;
+  appliedModelId?: string | null;
   contractKey: string;
   contractVersion: number;
   modeLabel: string;
@@ -91,6 +97,60 @@ function statusTone(item: FollowupRestitution): "ready" | "partial" | "missing" 
   return "ready";
 }
 
+function ActivityGlyph({ name }: { name: string }) {
+  const common = { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true as const };
+  if (name === "file-search" || name === "search") {
+    return (
+      <svg {...common}><circle cx="7" cy="7" r="4.25" stroke="currentColor" strokeWidth="1.4" /><path d="M10.2 10.2 13 13" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+    );
+  }
+  if (name === "file-plus" || name === "file-code") {
+    return (
+      <svg {...common}><path d="M4 2.5h5l3 3V13.5H4v-11Z" stroke="currentColor" strokeWidth="1.4" /><path d="M9 2.5V6h3.2" stroke="currentColor" strokeWidth="1.4" /></svg>
+    );
+  }
+  if (name === "flask") {
+    return (
+      <svg {...common}><path d="M6.5 2.5h3M7.2 2.5v3.2L4.2 12a1.6 1.6 0 0 0 1.4 2.3h4.8A1.6 1.6 0 0 0 11.8 12L8.8 5.7V2.5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+    );
+  }
+  if (name === "git-branch") {
+    return (
+      <svg {...common}><circle cx="4.5" cy="3.5" r="1.4" stroke="currentColor" strokeWidth="1.3" /><circle cx="4.5" cy="12.5" r="1.4" stroke="currentColor" strokeWidth="1.3" /><circle cx="11.5" cy="6.5" r="1.4" stroke="currentColor" strokeWidth="1.3" /><path d="M4.5 4.9v6.2M4.5 8.2c0-1 .8-1.7 1.8-1.7H10" stroke="currentColor" strokeWidth="1.3" /></svg>
+    );
+  }
+  if (name === "alert") {
+    return (
+      <svg {...common}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M8 5.2v3.4M8 11h.01" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+    );
+  }
+  if (name === "check") {
+    return (
+      <svg {...common}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M5.4 8.2 7.1 9.9 10.7 6.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    );
+  }
+  if (name === "refresh") {
+    return (
+      <svg {...common}><path d="M13 8a5 5 0 1 1-1.2-3.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /><path d="M13 2.8V5.2H10.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    );
+  }
+  if (name === "terminal") {
+    return (
+      <svg {...common}><rect x="2.5" y="3.5" width="11" height="9" rx="1.4" stroke="currentColor" strokeWidth="1.4" /><path d="M5 6.5 7 8l-2 1.5M8.2 9.5H11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    );
+  }
+  return (
+    <svg {...common}><circle cx="8" cy="8" r="5.25" stroke="currentColor" strokeWidth="1.4" /><path d="M8 5.5v2.8l1.8 1.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+  );
+}
+
+function phaseLabel(phase: string): string {
+  if (phase === "started") return "Commencée";
+  if (phase === "completed") return "Terminée";
+  if (phase === "failed") return "Échouée";
+  return "Phase non établie";
+}
+
 function shortRef(value: string | null, empty: string): string {
   if (!value) return empty;
   return value.length > 12 ? value.slice(0, 12) : value;
@@ -98,7 +158,7 @@ function shortRef(value: string | null, empty: string): string {
 
 export function RealizationFollowup(props: Props) {
   const view = projectRealizationFollowup(props.source);
-  const duration = realizationDuration(props.source);
+  const duration = durationCaption({ ...props.source, providerDurationMs: props.source.providerDurationMs });
   const events = projectFollowupEvents(props.source);
   const terminalObservation = [...(props.source.observations ?? [])].reverse().find((item) => item.kind === "natural_end") ?? null;
   const finishedView = view.kind === "finished_available" || view.kind === "finished_partial";
@@ -109,8 +169,6 @@ export function RealizationFollowup(props: Props) {
         ? `Fin observée · ${formatFollowupTime(props.source.terminalObservedAt)}`
         : "Fin observée. Son instant exact n'est pas établi."
     : null;
-  const attemptRef = shortRef(props.technical.attemptId, "1");
-  const contractRef = shortRef(props.contractKey, "contrat");
   const limitLine = mandateRestrictionLine(props.source.mandateRestrictions);
   const diagnostics = operationalDiagnosticsOf(props.source);
   const reportItem = props.restitutions.find((item) => item.key === "report");
@@ -120,6 +178,16 @@ export function RealizationFollowup(props: Props) {
   const repositoryLine = sameRepository
     ? props.repository
     : `Autorisé ${props.authorizedRepository ?? "non établi"} · observé ${props.repository ?? "non observé"}`;
+  const gitReading = gitMandateReading(props.gitScope);
+  const synthesis = cockpitSynthesis({
+    terminalStatus: props.source.terminalStatus,
+    stopRequestedAt: props.source.stopRequestedAt,
+    stopObservedAt: props.source.stopObservedAt,
+    observations: props.source.observations,
+  });
+  const refreshKind = view.action === "reconcile" || view.kind === "running" || view.kind === "blocked" || view.kind === "stop_requested"
+    ? "reconcile"
+    : "refresh";
   const gitFiles = props.productions.filter((item) => item.reason !== "SDK_NATIVE_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");
   const nativeRefs = props.productions.filter((item) => item.reason === "SDK_NATIVE_REFERENCE");
   const manifestRefs = props.productions.filter((item) => item.reason === "MANIFEST_SELF_REFERENCE" || item.reason === "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");
@@ -128,31 +196,33 @@ export function RealizationFollowup(props: Props) {
       <div className="fig-followup">
         <article className="fig-followup-panel" data-testid="followup-identity">
           <div className="fig-followup-identity-body">
-          <p className="fig-followup-kicker">{props.interventionCode ?? props.interventionTitle ?? "Intervention"} / {contractRef} / V{props.contractVersion} · Tentative {attemptRef}</p>
+          <p className="fig-followup-kicker">{view.title}</p>
           <h3 className="fig-followup-mission">{props.contractTitle}</h3>
           <p className="fig-followup-badge-row">
             <span className="fig-followup-badge" data-tone={view.tone} data-testid="followup-badge">{view.badge}</span>
           </p>
-          <p className="fig-followup-meta">
-            {props.modeLabel}
-            {duration ? `   /   Durée : ${duration}` : "   /   Durée non établie"}
-          </p>
+          <p className="fig-followup-meta">{props.interventionTitle ?? props.projectName}</p>
+          {duration ? <p className="fig-followup-meta">{duration}</p> : <p className="fig-followup-meta">Durée non établie</p>}
           <div className="fig-followup-rule" />
           <section className="fig-followup-card" data-testid="followup-situation">
-            <h4>{view.headline}</h4>
-            <p>{view.situation}</p>
+            <p>{props.mission?.trim() || view.situation}</p>
+            <p className="fig-followup-meta">Cursor · contrat V{props.contractVersion} · {view.badge}</p>
             {observedLine ? <p className="fig-followup-observed">{observedLine}</p> : null}
           </section>
-          <p className="fig-followup-kicker">Mandat et corrélation</p>
-          <section className="fig-followup-card fig-followup-mandate">
-            <p className="fig-followup-mandate-title">{props.projectName}{props.interventionTitle ? ` / ${props.interventionTitle}` : ""}</p>
-            <p className="fig-followup-mandate-contract">Contrat {contractRef} · V{props.contractVersion} · Tentative #{attemptRef}</p>
-            <p className="fig-followup-meta">{repositoryLine} · {props.branch ?? "branche non établie"} · base {shortRef(props.baseSha, "non établie")}</p>
-            <p className="fig-followup-limit">{limitLine}</p>
+          <section className="fig-followup-card" data-testid="followup-git">
+            <h4>Périmètre Git</h4>
+            {gitReading.lines.map((line) => <p key={line}>{line}</p>)}
+            {props.observedBranch ? <p>Branche déclarée : {props.observedBranch}.</p> : null}
+            {repositoryLine !== props.repository ? <p>{repositoryLine}</p> : null}
+            {gitReading.alert ? <p className="fig-followup-alert" data-testid="followup-git-alert">{gitReading.alert}</p> : null}
+            <details className="fig-followup-limits" data-testid="followup-limits">
+              <summary>Consulter les limites</summary>
+              <p>{limitLine}</p>
+            </details>
           </section>
           <section className="fig-followup-card" data-testid="followup-reminder">
             <h4 className="fig-followup-note-title">À retenir</h4>
-            <p>{view.reminder}</p>
+            {synthesis.map((line) => <p key={line}>{line}</p>)}
           </section>
           </div>
           <div className="fig-followup-identity-foot">
@@ -235,40 +305,74 @@ export function RealizationFollowup(props: Props) {
           ) : null}
           {props.panel === "activity" ? (
             <div className="fig-followup-stack">
-              <p className="fig-followup-kicker">Tentative {attemptRef} / observations Cursor</p>
-              <h3 className="fig-followup-mission">Activité de la réalisation</h3>
-              <p className="fig-followup-meta">Derniers événements significatifs · provenance explicite</p>
-              <div className="fig-followup-activity" data-testid="followup-events">
+              <div className="fig-followup-activity-head">
+                <h3 className="fig-followup-mission">Activité de la réalisation</h3>
+                <button
+                  type="button"
+                  className="fig-followup-refresh"
+                  data-testid="followup-refresh"
+                  aria-label="Actualiser l'activité"
+                  disabled={props.busy}
+                  onClick={() => props.onAction(refreshKind)}
+                >
+                  <ActivityGlyph name="refresh" />
+                  <span>Actualiser</span>
+                </button>
+              </div>
+              <div className="fig-followup-activity" data-testid="followup-events" aria-live="polite">
                 {events.length === 0 ? <p>Aucune observation enregistrée.</p> : events.map((event, index) => (
-                  <p className="fig-followup-event" data-significant={significantFollowupEvent(event) ? "true" : undefined} key={`${event.at ?? "none"}-${index}`}>
+                  <p className="fig-followup-event" data-significant={significantFollowupEvent(event) ? "true" : undefined} key={`${event.summary}-${event.at ?? "none"}-${index}`}>
+                    <span className="fig-followup-glyph" data-icon={event.icon ?? "activity"}><ActivityGlyph name={event.icon ?? "activity"} /></span>
                     <span>{formatFollowupTime(event.at)}</span>
-                    <span>{event.source}</span>
-                    <span>{event.summary}</span>
+                    <span>
+                      {event.summary}
+                      {event.phase ? <em className="fig-followup-event-detail">{phaseLabel(event.phase)}</em> : null}
+                      {event.detail ? <em className="fig-followup-event-detail">{event.detail}</em> : null}
+                    </span>
                   </p>
                 ))}
               </div>
               <p className="fig-followup-kicker">Restitution de la tentative</p>
               <p className="fig-followup-meta">Trois éléments distincts · disponibilité, pas conformité</p>
               <ul className="fig-followup-restitutions" data-testid="followup-restitutions">
-                {props.restitutions.map((item) => (
-                  <li key={item.key}>
-                    <span className="fig-followup-restitution-copy">
-                      <strong>{item.label}</strong>
-                      <span>{item.description}</span>
-                    </span>
-                    <span className="fig-followup-restitution-access">
-                      <span data-testid={`followup-restitution-${item.key}`} data-tone={statusTone(item)}>{accessLabel(item)}</span>
+                {props.restitutions.map((item) => {
+                  const panel = item.key === "report" ? "report" : item.key;
+                  const icon = item.key === "report" ? "file-code" : item.key === "handoff" ? "file-search" : "git-branch";
+                  if (!item.consultable) {
+                    return (
+                      <li key={item.key}>
+                        <div className="fig-followup-restitution-row" aria-disabled="true">
+                          <ActivityGlyph name={icon} />
+                          <span className="fig-followup-restitution-copy">
+                            <strong>{item.label}</strong>
+                            <span>{item.description}</span>
+                          </span>
+                          <span data-testid={`followup-restitution-${item.key}`} data-tone={statusTone(item)}>{accessLabel(item)}</span>
+                          <span className="fig-followup-chevron" aria-hidden="true" />
+                        </div>
+                      </li>
+                    );
+                  }
+                  return (
+                    <li key={item.key}>
                       <button
                         type="button"
-                        className="fig-followup-quiet"
-                        disabled={!item.consultable || props.busy}
-                        onClick={() => props.onPanel(item.key === "report" ? "report" : item.key)}
+                        className="fig-followup-restitution-row"
+                        disabled={props.busy}
+                        aria-label={`${item.label}. ${item.description}. ${accessLabel(item)}`}
+                        onClick={() => props.onPanel(panel)}
                       >
-                        {item.key === "report" ? "Consulter le rapport" : item.key === "handoff" ? "Ouvrir le handoff" : "Consulter les productions"}
+                        <ActivityGlyph name={icon} />
+                        <span className="fig-followup-restitution-copy">
+                          <strong>{item.label}</strong>
+                          <span>{item.description}</span>
+                        </span>
+                        <span data-testid={`followup-restitution-${item.key}`} data-tone={statusTone(item)}>{accessLabel(item)}</span>
+                        <span className="fig-followup-chevron" aria-hidden="true">›</span>
                       </button>
-                    </span>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
               <div className="fig-followup-dock">
               <div className="fig-followup-trace-row">
@@ -284,6 +388,8 @@ export function RealizationFollowup(props: Props) {
                     <div><dt>Empreinte du rapport</dt><dd><code>{props.technical.fingerprint ?? "non établie"}</code></dd></div>
                     <div><dt>Commit du handoff</dt><dd><code>{props.handoffSha ?? "non établi"}</code></dd></div>
                     <div><dt>Référence du contrat</dt><dd><code>{props.contractKey}</code></dd></div>
+                    <div><dt>Modèle demandé</dt><dd>{props.requestedModelId ?? "non établi"}</dd></div>
+                    <div><dt>Modèle observé</dt><dd>{props.appliedModelId ?? "non établi"}</dd></div>
                     <div><dt>Restrictions de mandat</dt><dd>{limitLine}</dd></div>
                     <div><dt>Diagnostics opérationnels</dt><dd>{diagnostics.join(" · ") || "aucun"}</dd></div>
                     <div><dt>Réserves</dt><dd>{view.reserves.join(" · ") || "aucune réserve enregistrée"}</dd></div>
@@ -295,23 +401,14 @@ export function RealizationFollowup(props: Props) {
                 {view.action === "stop" ? (
                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-stop" disabled={props.busy} onClick={() => props.onAction("stop")}>Demander STOP</button>
                 ) : null}
-                {view.action === "reconcile" || view.action === "refresh" ? (
-                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid={view.action === "refresh" ? "followup-action-refresh" : "followup-action-reconcile"} disabled={props.busy} onClick={() => props.onAction(view.action === "refresh" ? "refresh" : "reconcile")}>Actualiser</button>
-                ) : null}
                 {view.action === "resume" ? (
                   <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-resume" disabled={props.busy} onClick={() => props.onAction("resume")}>Reprendre la réalisation</button>
                 ) : null}
-                {view.action === "report" ? (
-                  <button type="button" className="fig-followup-button fig-followup-button-accent" data-testid="followup-action-report" disabled={props.busy || !reportItem?.consultable} onClick={() => { if (reportItem?.consultable) props.onPanel("report"); }}>Consulter le rapport</button>
-                ) : null}
               </div>
               <div className="fig-followup-actions fig-followup-actions-secondary">
-                {followupCollects(view.kind) && view.action !== "refresh" && view.action !== "reconcile" ? (
-                  <button type="button" className="fig-followup-button" data-testid="followup-action-refresh" disabled={props.busy} onClick={() => props.onAction("refresh")}>Actualiser</button>
-                ) : null}
                 <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
               </div>
-              <p className="fig-followup-observed">{view.reminder}</p>
+              {view.reminder && view.kind !== "finished_available" ? <p className="fig-followup-observed">{view.reminder}</p> : null}
               </div>
             </div>
           ) : null}

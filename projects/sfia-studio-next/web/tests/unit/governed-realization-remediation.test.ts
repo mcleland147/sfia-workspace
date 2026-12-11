@@ -1,0 +1,293 @@
+import { describe, expect, it } from "vitest";
+import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
+import {
+  gitMandateInconsistencies,
+  gitMandateProjectionLines,
+  gitScopeFromStatedMandate,
+  publicationOpsPhrase,
+} from "@/domains/execution/git-mandate";
+import {
+  cockpitSynthesis,
+  commandClass,
+  dedupeActivities,
+  mapConversationTurns,
+  mapInteractionUpdate,
+  operationalRealizationFacts,
+} from "@/domains/execution/realization-activity";
+import { assessHandoffIdentity } from "@/domains/execution/triple-restitution";
+import { readHandoffIdentity } from "@/domains/execution/restitution-format";
+import { restitutionBootAction } from "@/domains/execution/cursor-autonomous-restitution";
+import { mergeAttemptProjection } from "@/domains/execution/attempt-observation";
+import type { TechnicalContractBody } from "@/domains/execution/types";
+
+const body = (gitScope: TechnicalContractBody["gitScope"]): TechnicalContractBody => ({
+  title: "Contrat",
+  engagements: { willDo: "faire", willNotDo: "ne pas", expectedResult: "résultat", pilotControl: "pilote" },
+  volets: {
+    mission: "mission",
+    perimeter: "périmètre",
+    capabilitiesAuthority: "capacité",
+    stopConditions: "STOP",
+    proofsSources: "preuves",
+    integrity: "intégrité",
+  },
+  instructionText: "instruction stable",
+  risks: [],
+  exclusions: [],
+  acceptance: { criteria: ["critère"], expectedProofs: ["preuve"] },
+  executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
+  stopConditions: ["STOP"],
+  reversibilityLimits: ["pas de rollback"],
+  gitScope,
+});
+
+describe("git mandate", () => {
+  it("keeps an omitted operation list distinct from an explicit empty list", () => {
+    const omitted = gitScopeFromStatedMandate({
+      gitNeed: "required",
+      gitEffect: "mutate",
+      repositoryFullName: "acme/app",
+      baseRef: "main",
+      workBranch: null,
+    });
+    const none = gitScopeFromStatedMandate({
+      gitNeed: "required",
+      gitEffect: "mutate",
+      repositoryFullName: "acme/app",
+      baseRef: "main",
+      workBranch: null,
+      publicationOps: [],
+    });
+    const published = gitScopeFromStatedMandate({
+      gitNeed: "required",
+      gitEffect: "mutate",
+      repositoryFullName: "acme/app",
+      baseRef: "main",
+      workBranch: null,
+      publicationOps: ["create_branch", "commit", "push"],
+      branchChoice: "delegated",
+    });
+    expect(omitted?.publicationOps).toBeUndefined();
+    expect(publicationOpsPhrase(omitted)).toBe("non établies");
+    expect(publicationOpsPhrase(none)).toBe("aucune, explicitement");
+    expect(published?.publicationOps).toEqual(["create_branch", "commit", "push"]);
+    expect(published?.branchChoice).toBe("delegated");
+    expect(gitMandateProjectionLines(omitted).join("\n")).toContain("Opérations indiquées : non établies");
+    expect(gitMandateProjectionLines(published).join("\n")).toContain("choix délégué");
+  });
+
+  it("does not grant a publication from a read effect and keeps the historical fingerprint", () => {
+    const read = gitScopeFromStatedMandate({
+      gitNeed: "required",
+      gitEffect: "read",
+      repositoryFullName: "acme/app",
+      baseRef: "main",
+      workBranch: null,
+      publicationOps: ["push"],
+    });
+    expect(gitMandateInconsistencies(read).join(" ")).toMatch(/consultation/);
+    const historical = body({ required: true, repositoryFullName: "acme/app", businessMutation: false });
+    const same = body({ required: true, repositoryFullName: "acme/app", businessMutation: false });
+    expect(technicalContractFingerprint(historical)).toBe(technicalContractFingerprint(same));
+    expect(technicalContractFingerprint(body({ ...historical.gitScope, publicationOps: ["commit"] }))).not.toBe(
+      technicalContractFingerprint(historical),
+    );
+  });
+
+  it("retains a full SHA and drops a short one without echoing it", () => {
+    const known = gitScopeFromStatedMandate({
+      gitNeed: "required",
+      gitEffect: "mutate",
+      repositoryFullName: "acme/app",
+      baseRef: "main",
+      workBranch: "topic",
+      branchChoice: "imposed",
+      baseSha: "a".repeat(40),
+      publicationOps: ["commit"],
+    });
+    expect(known?.baseSha).toBe("a".repeat(40));
+    const rejected = gitScopeFromStatedMandate({
+      gitNeed: "required",
+      gitEffect: "mutate",
+      repositoryFullName: "acme/app",
+      baseRef: "main",
+      workBranch: "topic",
+      baseSha: "abc",
+    });
+    expect(rejected?.baseSha).toBeUndefined();
+    expect(JSON.stringify(rejected)).not.toContain("abc");
+  });
+});
+
+describe("activity grammar", () => {
+  it("maps native tool updates and drops thinking, text and secrets", () => {
+    expect(mapInteractionUpdate({ type: "thinking-delta", text: "raisonnement secret" })).toBeNull();
+    expect(mapInteractionUpdate({ type: "text-delta", text: "brouillon" })).toBeNull();
+    const read = mapInteractionUpdate({
+      type: "tool-call-started",
+      callId: "c1",
+      toolCall: { type: "read", args: { path: "/repo/src/module.ts" } },
+    });
+    expect(read?.label).toBe("Consultation des sources");
+    expect(read?.detail).toBeNull();
+    expect(read?.phase).toBe("started");
+    const tests = mapInteractionUpdate({
+      type: "tool-call-completed",
+      callId: "c2",
+      toolCall: { type: "shell", args: { command: "npm test --token super-secret" }, result: { status: "success" } },
+    });
+    expect(tests?.category).toBe("test_execution");
+    expect(tests?.phase).toBe("completed");
+    expect(JSON.stringify(tests)).not.toContain("super-secret");
+    expect(JSON.stringify(tests)).not.toContain("npm");
+    const git = mapInteractionUpdate({
+      type: "tool-call-completed",
+      callId: "c3",
+      toolCall: { type: "shell", args: { command: "git push origin topic --token secret" }, result: { status: "success" } },
+    });
+    expect(git?.category).toBe("git_operation");
+    expect(git?.detail).toMatch(/pas prouvée/);
+    expect(JSON.stringify(git)).not.toContain("topic");
+    expect(JSON.stringify(git)).not.toContain("secret");
+    const unknown = mapInteractionUpdate({
+      type: "tool-call-started",
+      callId: "c4",
+      toolCall: { type: "mcp", args: { query: "mot de passe caché" } },
+    });
+    expect(unknown?.category).toBe("unrecognized");
+    expect(JSON.stringify(unknown)).not.toContain("mot de passe");
+    expect(commandClass("npm test --token secret")).toBe("test");
+  });
+
+  it("keeps two similar calls distinct and does not invent a replay identity", () => {
+    const first = mapInteractionUpdate({
+      type: "tool-call-completed",
+      callId: "c1",
+      toolCall: { type: "edit", args: { path: "src/a.ts" }, result: { status: "success" } },
+    });
+    const second = mapInteractionUpdate({
+      type: "tool-call-completed",
+      callId: "c2",
+      toolCall: { type: "edit", args: { path: "src/a.ts" }, result: { status: "success" } },
+    });
+    expect(dedupeActivities([first!, second!])).toHaveLength(2);
+    const replay = mapConversationTurns([
+      {
+        type: "agentConversationTurn",
+        turn: {
+          steps: [
+            { type: "toolCall", message: { type: "edit", args: { path: "secret/a.ts" } } },
+            { type: "toolCall", message: { type: "edit", args: { path: "secret/b.ts" } } },
+          ],
+        },
+      },
+    ]);
+    expect(replay).toHaveLength(2);
+    expect(replay[0]?.key).not.toBe(replay[1]?.key);
+    expect(JSON.stringify(replay)).not.toContain("secret");
+  });
+});
+
+describe("handoff identity", () => {
+  const markdown = [
+    "## Identification",
+    "",
+    "- **projectId** : `prj_example`",
+    "- **interventionId** : `itv_example`",
+    "- **contractId** : `tctr_example`",
+    "- **contractVersion** : `3`",
+    "- **contractFingerprint** : `fp`",
+    "- **attemptId** : `efx_example`",
+    "- **sdkRunId** : *(non fourni)*",
+    "- **repository** : `acme/app`",
+  ].join("\n");
+
+  it("reads a bold list and treats a declared-absent run as coherent", () => {
+    const read = readHandoffIdentity(markdown);
+    expect(read?.identity.projectId).toBe("prj_example");
+    expect(read?.identity.sdkRunId).toBeUndefined();
+    expect(read?.sdkRunDisposition).toBe("absent_declared");
+    const assessment = assessHandoffIdentity(markdown, {
+      attemptId: "efx_example",
+      projectId: "prj_example",
+      contractId: "tctr_example",
+      contractVersion: 3,
+      contractFingerprint: "fp",
+      interventionId: "itv_example",
+      runId: "run-known-by-studio",
+      repository: "acme/app",
+    });
+    expect(assessment.kind).toBe("coherent");
+    expect(assessment.reason).toBe("SDK_RUN_DECLARED_ABSENT");
+    expect(JSON.stringify(assessment)).not.toContain("run-known-by-studio");
+  });
+
+  it("rejects a contradictory bold identity", () => {
+    const duplicated = `${markdown}\n- **projectId** : prj_other`;
+    expect(readHandoffIdentity(duplicated)?.duplicateKeys).toContain("projectId");
+    expect(
+      assessHandoffIdentity(duplicated, {
+        attemptId: "efx_example",
+        projectId: "prj_example",
+        contractId: "tctr_example",
+        contractVersion: 3,
+        contractFingerprint: "fp",
+        interventionId: "itv_example",
+        runId: null,
+        repository: "acme/app",
+      }).kind,
+    ).toBe("contradictory");
+  });
+});
+
+describe("restitution boot", () => {
+  it("does not replay a collected PARTIAL dossier and still resumes an unfinished collection", () => {
+    expect(restitutionBootAction({
+      status: "COMPLETED",
+      live: { restitutionPipelineStatus: "PARTIAL", restitutionStartedAt: "t0", restitutionCompletedAt: "t1" },
+    })).toBe("skip");
+    expect(restitutionBootAction({
+      status: "COMPLETED",
+      live: { restitutionPipelineStatus: "PARTIAL" },
+    })).toBe("collect");
+    expect(restitutionBootAction({
+      status: "FAILED",
+      live: { restitutionPipelineStatus: "FAILED", restitutionQualificationId: "rq_1" },
+    })).toBe("skip");
+    expect(restitutionBootAction({
+      status: "COMPLETED",
+      live: { restitutionPipelineStatus: "COLLECTING" },
+    })).toBe("collect");
+    expect(restitutionBootAction({
+      status: "DISPATCHED",
+      live: { terminalStatus: null, restitutionPipelineStatus: null },
+    })).toBe("skip");
+  });
+});
+
+describe("observation integrity", () => {
+  it("does not replace an established natural end and does not invent a served model", () => {
+    const merged = mergeAttemptProjection(
+      { terminalStatus: "finished", observations: [] },
+      { terminalStatus: "cancelled", observations: [] },
+    );
+    expect(merged.terminalStatus).toBe("finished");
+    const kept = mergeAttemptProjection(
+      { stopRequestedAt: "2026-12-11T10:00:00.000Z", observations: [], transmissionFingerprint: "fp" },
+      { terminalStatus: "finished", observations: [], transmissionFingerprint: undefined },
+    );
+    expect(kept.stopRequestedAt).toBe("2026-12-11T10:00:00.000Z");
+    expect(kept.transmissionFingerprint).toBe("fp");
+    expect(cockpitSynthesis({
+      stopRequestedAt: "t",
+      terminalStatus: null,
+      observations: [],
+    }).join(" ")).toMatch(/confirmation/);
+    const facts = operationalRealizationFacts({ runId: "run-1", terminalStatus: null, observations: [] }, {
+      requestedModelId: "composer-2.5",
+    });
+    expect(facts.join(" ")).toMatch(/Modèle demandé : composer-2.5/);
+    expect(facts.join(" ")).toMatch(/non établi/);
+    expect(facts.join(" ")).not.toMatch(/composer-2.5.*observé/);
+  });
+});

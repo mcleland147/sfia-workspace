@@ -354,7 +354,7 @@ describe("C1 nominal restitution destination", () => {
       attemptId: mainPrepared.attemptId,
     });
     expect(mainDispatched.live.transmissionText).toContain("Branche indiquée : main");
-    expect(mainDispatched.live.transmissionText).toContain("Opérations indiquées : aucune");
+    expect(mainDispatched.live.transmissionText).toContain("Opérations indiquées : non établies");
 
     const revokedAttachment = await attachedProject();
     const { seeded, contract } = await produce(revokedAttachment, {
@@ -398,7 +398,7 @@ describe("C1 nominal restitution destination", () => {
     });
     expect(readScriptedTransmission(prepared.attemptId)).toContain(contract.body.instructionText);
     expect(dispatched.live.transmissionText).toContain(revokedAttachment.repo.fullName);
-    expect(dispatched.live.transmissionText).toContain("Opérations indiquées : aucune");
+    expect(dispatched.live.transmissionText).toContain("Opérations indiquées : non établies");
     expect(dispatched.idempotent).toBe(false);
   });
 

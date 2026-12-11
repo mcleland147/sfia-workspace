@@ -6,6 +6,7 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationQualifications, technicalContracts } from "@/db/schema";
+import { operationalRealizationFacts } from "@/domains/execution/realization-activity";
 import { capitalizeAcquis } from "@/domains/knowledge/service";
 import type { TurnOwnershipFence } from "@/domains/conversation/turn-command";
 import {
@@ -66,6 +67,7 @@ export type RealizationContinuityContext = {
   criteria: ContinuityCriterion[];
   establishedGaps: ContinuityGap[];
   declarations: string[];
+  operationalFacts: string[];
 };
 
 export async function resolveRealizationContinuityContext(input: {
@@ -96,8 +98,22 @@ export async function resolveRealizationContinuityContext(input: {
     contractId?: string;
     contractVersion?: number;
     contractFingerprint?: string;
+    modelId?: string;
   };
-  type AttemptLive = { restitutionDossierVersion?: number };
+  type AttemptLive = {
+    restitutionDossierVersion?: number;
+    terminalStatus?: string | null;
+    stopRequestedAt?: string | null;
+    stopObservedAt?: string | null;
+    runId?: string | null;
+    appliedModelId?: string | null;
+    observations?: Array<{ kind?: string; summary?: string }> | null;
+    tripleRestitution?: {
+      sdk?: { availability?: string | null } | null;
+      handoff?: { availability?: string | null } | null;
+      productions?: { availability?: string | null } | null;
+    } | null;
+  };
   let plan: AttemptPlan | null = null;
   let live: AttemptLive | null = null;
   try {
@@ -180,6 +196,10 @@ export async function resolveRealizationContinuityContext(input: {
     criteria: structured.criteria,
     establishedGaps: structured.establishedGaps,
     declarations: structured.declarations,
+    operationalFacts:
+      status === "authorized" || status === "unavailable"
+        ? operationalRealizationFacts(live ?? {}, { requestedModelId: plan?.modelId ?? null })
+        : [],
   };
 }
 
@@ -365,6 +385,7 @@ function empty(
     criteria: [],
     establishedGaps: [],
     declarations: [],
+    operationalFacts: [],
   };
 }
 
@@ -414,6 +435,12 @@ export function continuityContextSnippets(context: RealizationContinuityContext)
     lines.push(`Déclaration non vérifiée : ${declaration}`);
   }
   for (const item of context.recommendations) lines.push(`Recommandation, non décidée : ${item}`);
+  lines.push("Faits opérationnels Studio, distincts de l'avis Nora et de la conformité :");
+  if (context.operationalFacts.length === 0) {
+    lines.push("Aucun fait opérationnel supplémentaire n'est enregistré.");
+  } else {
+    for (const fact of context.operationalFacts) lines.push(fact);
+  }
   return lines;
 }
 

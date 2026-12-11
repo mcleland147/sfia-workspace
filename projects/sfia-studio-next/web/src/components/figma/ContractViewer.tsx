@@ -407,9 +407,11 @@ export function ContractViewer(props: {
                       </details>
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">
-                        {c.gitScope?.publicationOps?.length
-                          ? `Opérations indiquées : ${c.gitScope.publicationOps.join(", ")}.`
-                          : "Aucune opération Git indiquée."}
+                        {c.gitScope?.publicationOps === undefined
+                          ? "Opérations prévues non établies."
+                          : c.gitScope.publicationOps.length
+                            ? `Opérations indiquées : ${c.gitScope.publicationOps.join(", ")}.`
+                            : "Aucune opération de publication prévue."}
                       </p>
                     </>
                   ) : null}

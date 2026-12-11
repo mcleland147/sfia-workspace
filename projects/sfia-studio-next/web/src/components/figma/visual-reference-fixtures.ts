@@ -30,7 +30,7 @@ export function finishedReferenceSource(): FollowupSource {
         observedAt: "2026-12-01T08:52:30.000Z",
         source: "Git",
         kind: "activity",
-        summary: "Productions publiées · workSha vérifié",
+        summary: "Productions publiées",
       },
       {
         observedAt: "2026-12-01T08:53:55.000Z",
@@ -52,8 +52,8 @@ export function finishedReferenceRestitutions(): FollowupRestitution[] {
   return [
     {
       key: "report",
-      label: "Rapport SDK",
-      description: "Synthèse originale · verdict déclaré",
+      label: "Rapport Cursor",
+      description: "Compte rendu original",
       availability: "Reçu",
       detail: null,
       currentAccess: "authorized",
@@ -61,8 +61,8 @@ export function finishedReferenceRestitutions(): FollowupRestitution[] {
     },
     {
       key: "handoff",
-      label: "Review Handoff Git",
-      description: "Dossier de tentative · commit immuable (exemple)",
+      label: "Review Handoff",
+      description: "Dossier technique pour Nora",
       availability: "Accessible",
       detail: null,
       currentAccess: "authorized",
@@ -71,7 +71,7 @@ export function finishedReferenceRestitutions(): FollowupRestitution[] {
     {
       key: "productions",
       label: "Productions Git",
-      description: "horizon/app · workSha observé (exemple)",
+      description: "Fichiers et livrables publiés",
       availability: "Publié",
       detail: null,
       currentAccess: "authorized",
@@ -111,10 +111,14 @@ export function referenceSource(state: string | null | undefined): FollowupSourc
   return finished;
 }
 
-const pendingRestitution = (key: FollowupRestitution["key"], label: string): FollowupRestitution => ({
+const pendingRestitution = (
+  key: FollowupRestitution["key"],
+  label: string,
+  description: string,
+): FollowupRestitution => ({
   key,
   label,
-  description: "Pas encore reçue",
+  description,
   availability: "Non reçue",
   detail: null,
   currentAccess: "not_collected",
@@ -128,14 +132,14 @@ export function referenceRestitutions(state: string | null | undefined): Followu
   if (state === "finished_partial" || state === "12.18" || state === "stopped" || state === "12.19" || state === "failed" || state === "12.20") {
     return [
       { ...finished[0]!, consultable: true, currentAccess: "authorized" },
-      pendingRestitution("handoff", "Review Handoff Git"),
-      pendingRestitution("productions", "Productions Git"),
+      pendingRestitution("handoff", "Review Handoff", "Dossier technique pour Nora"),
+      pendingRestitution("productions", "Productions Git", "Fichiers et livrables publiés"),
     ];
   }
   return [
-    pendingRestitution("report", "Rapport SDK"),
-    pendingRestitution("handoff", "Review Handoff Git"),
-    pendingRestitution("productions", "Productions Git"),
+    pendingRestitution("report", "Rapport Cursor", "Compte rendu original"),
+    pendingRestitution("handoff", "Review Handoff", "Dossier technique pour Nora"),
+    pendingRestitution("productions", "Productions Git", "Fichiers et livrables publiés"),
   ];
 }
 

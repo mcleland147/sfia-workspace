@@ -23,6 +23,10 @@ export type AttemptObservation = {
   observedAt: string;
   occurredAt?: string | null;
   summary: string;
+  detail?: string | null;
+  category?: string | null;
+  icon?: string | null;
+  phase?: "started" | "completed" | "failed" | null;
   mode: "SCRIPTED" | "LIVE" | "STUDIO";
 };
 
