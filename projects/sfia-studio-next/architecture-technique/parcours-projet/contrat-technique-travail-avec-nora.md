@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique intégré de réalisation : Travail avec Nora
 
+> **Cible validée par Morris — 12/12/2026 (non implémentée).** Le [contrat d'architecture V0.2](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md) fixe la simplification de D7 : Travail avec Nora et Exécution conservent leurs parcours actuels et convergent sur une confirmation unique de la version exacte, suivie de l'engagement par l'API existante. Ne pas supprimer la référence inspectée encore obligatoire dans prepare/authorize, la libération de consultation, les contrôles d'autorité au point d'effet ou la reprise sans redispatch. Le texte intégral et l'empreinte historiques restent conservés ; la projection de lancement rend le Oui applicable explicite, sans élargir le mandat. Le rapport original, les productions accessibles et le dossier de résultats restent consultables indépendamment d'un verdict métier, avec continuité Nora et historique. Cette cible précise le contrat existant sans prétendre modifier son as-built ni ouvrir un nouveau chantier UX.
+
 As-built 12/12/2026. Un contrat sans obligations communes de restitution peut être proposé à l'exécution. La confirmation humaine reste obligatoire. Le rapport original reste lisible sans production Git. Les trois rubriques restent visibles. Une pièce non prévue porte le libellé « Non prévu ». Un second contrat de la même intervention ne peut pas prendre un titre déjà porté. Les exclusions Git persistées sont affichées.
 
 | Métadonnée | Valeur |

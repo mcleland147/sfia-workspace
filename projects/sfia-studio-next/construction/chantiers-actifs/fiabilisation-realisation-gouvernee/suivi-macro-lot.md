@@ -2,7 +2,7 @@
 
 **Version :** v0.2 — 11/12/2026, Europe/Paris, construction DEV
 **Rattachement :** R5 / ML5 ; qualification intégrée N05 (préparation) et N06 (réalisation).  
-**Statut courant :** N05 finalisation avec réserves ; N06 activité progressive observée en LIVE, états/STOP et restitutions à rationaliser ; arbitrages A23–A26 validés ; voir §25.  
+**Statut courant :** N05 finalisation avec réserves ; N06 admission et supervision observées en LIVE, publication nominale non qualifiée ; simplification de la réalisation gouvernée validée en architecture, construction non autorisée ; voir §30.  
 **Mode :** suivi évolutif non normatif, capitalisation des décisions déjà prises et des preuves ; ni nouvelle doctrine, ni Roadmap concurrente, ni spécification d'architecture adoptée.  
 **Autorité :** Morris arbitre et réceptionne ; ChatGPT prépare et revoit ; Cursor réalise la technique sous SFIA v2.6. Dans Studio, le Pilote autorise les effets par HumanDecision.  
 **Mandat documentaire :** GO Morris du 11/12 pour créer et publier ce seul document sur Git, emplacement délégué à ChatGPT. Contribution directe documentaire bornée (SEF §10), sur la branche dédiée `fix/next-governed-realization` créée depuis `main@c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Aucun droit de modifier main, de créer une PR, de merger ou de promouvoir n'en découle.
@@ -736,3 +736,13 @@ Morris a autorisé un second cycle borné sur le candidat `2cd9486b`, sans rouvr
 **Limites :** la proportionnalité cognitive LIVE de Nora n'est pas prouvée par les fixtures. La collecte des futures productions, la qualification du contrat documentaire, la supervision en usage réel et CA07 LIVE restent ouvertes.
 
 **Statut :** N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. RECETTE inchangée.
+
+## 30. Checkpoint — simplification de la réalisation gouvernée — 12/12/2026
+
+RECETTE C1–C4 rapportée sur 85835e4f / BUILD_ID DT6oOOjTFvMJi3tN12JjD / port 3200, handoff 6f4df6e0. C1 admission navigateur et confirmation favorable au périmètre observé ; réalisation documentaire V2 Procura terminée à 10:43:56, rapport original consultable, supervision progressive favorable sur les observations partielles. Cursor déclare le guide préparé en non suivi sur la base, sans branche dédiée, commit ni push, faute d'autorisation comprise ; aucune publication prouvée, collecte nominale non qualifiée. HumanDecision exacte, transmission persistée et workspace NON OBSERVÉS directement par ChatGPT ; causalité complète à corroborer. S2 historique non bloquant sur décision Morris ; pas de rejeu.
+
+Morris valide le principe directeur, le macro-lot et les arbitrages de séparation des responsabilités : une confirmation du contrat exact, admission/transmission rationalisées, Git délégué distinct des effets Git directs Studio, réception factuelle distincte de l'analyse métier Nora, préservation intégrité/autorité/concurrence/STOP/reprise/historique/continuité N07. Il autorise la mise à jour documentaire directe sur la branche candidate, puis demande une revue avant préparation du mandat Cursor.
+
+Source de conception : [Contrat d'architecture V0.2](contrat-architecture-simplification-realisation.md), §§10–15 ; synchronisation des dossiers D6/D7/D8/D9, conducteur cognitif et contrat technique Travail avec Nora. Inventaire approfondi sur l'arbre web 07254288, limites de fermeture inverse explicites ; aucun changement technique. Ne pas ouvrir un nouveau chantier : un mandat intégré avec fermeture locale des dépendances avant édition, STOP si arbitrage structurant nécessaire. Qualification SFIA v2.6 Critical proposée, GO distinct attendu.
+
+**Statut :** SIMPLIFICATION ARCHITECTURE ORIENTATIONS VALIDATED BY MORRIS ; DOCUMENTATION UPDATED ; DEPENDENCY IMPACT INVENTORY PARTIALLY ESTABLISHED ; IMPLEMENTATION NOT AUTHORIZED ; N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; N07 DEFERRED ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Aucun runtime ou effet métier modifié.
