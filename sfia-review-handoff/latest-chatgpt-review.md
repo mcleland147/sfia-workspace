@@ -1,96 +1,93 @@
-# Review Pack FULL — droits courants et cohérence du dossier
+# Review Pack FULL — promotion RECETTE du candidat de simplification
 
-Cycle 8. Profil Critical. 2026-12-12, 16:23 Europe/Paris.
+Cycle 8. Profil Critical. 2026-12-12, 16:47 Europe/Paris.
 
-GO Morris : fermer les écarts résiduels de la revue de `24db0933`. Pas de nouvelle architecture. Pas de promotion RECETTE.
+GO Morris : livrer en RECETTE le SHA technique `d7ee47c5` uniquement. Pas de réalisation LIVE, pas de publication métier, pas de réception N05–N06.
 
 Verdict :
 
-**N05 N06 GOVERNED REALIZATION ACCESS CLOSURE COMPLETED — CURRENT GIT ACCESS VERIFIED — HISTORICAL CONTENT PROTECTION VERIFIED — FACTUAL DOSSIER CONSISTENCY VERIFIED — INTEGRATED NON-REGRESSION VERIFIED AT TESTED SCOPE — DEV SOURCE TREE PUBLISHED — READY FOR CHATGPT REVIEW**
+**N05 N06 GOVERNED REALIZATION SIMPLIFICATION RECETTE CANDIDATE PROMOTED — SOURCE AND BUILD IDENTIFIED — HISTORICAL DATA PRESERVED — DEV UNCHANGED — ROLLBACK AVAILABLE — READY FOR MORRIS FUNCTIONAL QUALIFICATION**
 
-Ce verdict n'est pas une réception N05–N06, ni une promotion RECETTE, ni une preuve LIVE.
+Ce verdict n'est pas RECETTE ACCEPTED, ni une réception N05–N06, ni une preuve LIVE.
 
-## Git
+## Candidat
 
 | Repère | Valeur |
 |---|---|
-| Branche | `fix/next-governed-realization` |
-| HEAD initial | `24db093330692e886310cf3f57aa116ce57482a9` |
-| HEAD final local et distant | `d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f` |
+| SHA technique servi | `d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f` |
 | Arbre web | `498edf90919d6144ff8eb0fa4159a5bbae50c6d2` |
+| HEAD documentaire distant | `b0c02117ac0b876c701a8d148b15dcb1e9829e9f` |
+| Diff documentaire | trois fichiers de suivi uniquement ; même arbre web |
 | origin/main | `c2fd6f0551ae396d07a6e1d108a7b906b1702a43` |
-| Diff | 15 fichiers, +238 / −20 |
-| RECETTE | `85835e4f`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, PID 64202, port 3200 |
-| DEV | PID 64071, `next dev`, port 3100, non redémarré |
+| Branche projet locale | `fix/next-governed-realization` encore à `d7ee47c5`, non fast-forward, runtime DEV non perturbé |
+| Code produit modifié dans ce cycle | N/A |
 
-Source : https://github.com/mcleland147/sfia-workspace/commit/d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f
+`b0c02117` n'est pas le SHA du processus.
 
-**DEV SOURCE TREE PUBLISHED — REMOTE VERIFIED.**
+## Runtime servi
 
-Aucun fichier produit nouveau. `listProjectGitSources` continue de retourner les dépôts `withdrawn`.
+| Champ | Valeur observée |
+|---|---|
+| lane | RECETTE |
+| delivery_id | `recette-ml5-d7ee47c5-20261212T154643Z` |
+| address | `http://127.0.0.1:3200` |
+| worktree | `/Users/morris/Projects/sfia-wt-next-recette-governed-simplification-20261212` |
+| cwd | `.../projects/sfia-studio-next/web` |
+| PID | 87118 |
+| mode | `next start` |
+| BUILD_ID | `ZXv-czGJ0corKYJr7uemN` |
+| product version | `0.0.0-dev` |
+| release | NO RELEASE, STABLE NOT AVAILABLE |
+| schema | colonne `human_expression_anchor` présente ; révision produit `032_human_expression_anchor` ; aucune migration entre `85835e4f` et `d7ee47c5` |
+| cursor | LIVE |
+| github | REAL |
+| lane log | `SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=RECETTE startupHold=historical` |
+| test login | `STUDIO_DEV_TEST_LOGIN=0` |
+| smoke | `/login` 200, `/api/portfolio` 401 |
+| démarrage | Ready en 917 ms. Aucune nouvelle tentative Cursor. 8 exécutions Cursor avant et après. |
 
-## Droit courant
+## Données
 
-`repositoryReadCurrentlyAllowed` :
+Sauvegarde hors Git :
 
-```ts
-return sources.some(
-  (item) => item.fullName === input.repositoryFullName && item.access === "current",
-);
-```
+`/Users/morris/Projects/sfia-recette-backups/ml5-20261212T154128Z-pre-d7ee47c5-from-85835e4f.dump`
 
-`presentLiveForConsultation` applique la même condition à `handoffSource`, `source` et `itemSource`. Une source retirée ne reçoit pas `currentAccess: "authorized"` et son fichier n'est pas relu.
+sha256 `169b39e67dd82f89e0f65986f91ce4ea59c7403b4d5aa9ed0fcb40029cddb17d`
 
-`studioRepositoryGate`, lorsque les états locaux sont attachés, actifs et connectés, confirme encore le droit par `listProjectGitSources`. Si `access` n'est pas `current`, le gate répond `not_current`. La provenance scriptée ne court-circuite pas ce retrait.
+2,5 Mo, format custom, liste lisible, 403 entrées TOC.
 
-## Payloads
+Comptes inchangés : tentatives 16, contrats 14, décisions 31, qualifications 5, projets 34, conversations 205.
 
-`readStudioQualification`, sans droit Git :
+| Identité | Après bascule |
+|---|---|
+| S2 `efx_9ef1f9c5-2619-42aa-be91-48816bf7c267` | COMPLETED, rapport 4011 caractères, empreinte `05ea83bd44ba3e81` |
+| Analyse `efx_e16e46eb-4e3c-4914-8729-05893ab85621` | COMPLETED, 20358 caractères, empreinte `1530c00cf95c1324` |
+| Procura `efx_92ecea77-dc72-4c32-8898-74d6a5102360` | COMPLETED, 2186 caractères, empreinte `79b6a8e4960b06ca`, terminal finished |
+| Contrats `tctr_cb5d9880-…` V1, `tctr_cc0e5b03-…` V2, `tctr_2ba82a8f-…` | toujours DRAFT, empreintes `9be8efbcc3dfa6f4`, `d3f18f2c8d434f17`, `e0b3d17c6e3612d0` |
 
-```ts
-verdict: null
-coverage: "FOUND"
-consulted: false
-content: "Qualification enregistrée. Le verdict et les limites dérivées ne sont pas consultables."
-```
+Le guide Procura local n'a pas été touché. Aucun dépôt métier n'a été modifié.
 
-Le texte et le champ structuré sont tous les deux vides du verdict.
+## DEV
 
-`readAttemptWorkspaceFile` conserve le refus binaire et le refus de clé privée, puis applique `restrictIncomingContent` avant `trimText`. Un secret reconnu n'est pas tronqué vers Nora.
+PID 64071 toujours sur `127.0.0.1:3100`, cwd du worktree `sfia-wt-next-governed-realization`. Base DEV : port 5433, distincte de RECETTE 5434. Les deux écoutent le même host ; l'isolation des cookies entre les ports n'est pas démontrée.
 
-## Dossier
+## Rollback
 
-`productionGap` inclut désormais `received`. Un fichier identifié mais non consultable, à côté d'un fichier accessible, laisse le dossier partiel lorsque la production est attendue. Le suivi traitait déjà `received` comme incomplet.
+Worktree et build précédents conservés :
 
-## Preuve intégrée
+`/Users/morris/Projects/sfia-wt-next-recette-contract-admission-20261212`
 
-`ml5-c4-triple-restitution.pg.test.ts`, « does not treat a withdrawn repository as a current read right ».
+SHA `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`.
 
-Le test prépare un contrat sans publication, reçoit un rapport Markdown, pose un handoff historique marqué, puis :
+Scripts copiés dans `sfia-recette-backups` avant remplacement du chemin et du SHA. Le retour consiste à restaurer ces fichiers puis à relancer le LaunchAgent `com.sfia.studio.next.recette.ml4d-ux004`. Aucune restauration de base n'est incluse.
 
-1. `listProjectGitSources` renvoie `access: "current"` et le handoff est visible.
-2. Un fichier workspace `api_key=syntheticmarker123` est refusé ; le marqueur est absent du JSON de l'outil.
-3. Le statut du dépôt passe à `REMOVED`, le lien du projet reste. `listProjectGitSources` renvoie `access: "withdrawn"`.
-4. POST dispatch, sur la tentative déjà terminée, passe par `presentCursorResultForPilot`. Le JSON ne contient pas le marqueur du handoff et contient encore « Rapport autorisé ».
-5. `readStudioQualification` a `verdict: null`. Le marqueur du verdict est absent du JSON.
-6. `readSdkOriginalReport` reste `CONSULTED`.
-7. La base conserve le marqueur du handoff.
+## Lancement
 
-## Campagne
-
-25 suites du contrat V0.2 §12. **199 PASS**. Build PASS. Navigateur authentifié : **BROWSER NOT RUN**.
-
-Suites PostgreSQL : ml5-cursor-dispatch, ml5-contract-authority-requalification, contract-continuity-simplification, contract-readiness-continuity, ml5-c1-restitution-destination, ml5-c4-triple-restitution, ml5-c21-autonomous-restitution, ml5-c22-restitution-cas, live-supervision-progress, studio-c2b-realization-analysis, studio-realization-analysis-finalization, studio-qualification-rights, ml5-qualification-requalify, ml5-c5-qualification-gate.
-
-Suites unitaires : ml5-integral-transmission, ml5-technical-contract, ml5-contract-readiness, mandate-documentary-freshness-removed, ml5-restitution-obligations, contract-admission-composition, governed-realization-remediation, ml5-cursor-claim-anti-duplicat, ml5-c13-live-supervisor, realization-dossier, realization-followup.
-
-## Registre
-
-Section 7 ajoutée. E1, E3, E4, E5, E10, R1 et E2 sont COVERAGE VERIFIED sur cette preuve. E6, E7, E8, E9, E12, R2, R4 et R5 restent couverts par les suites non rouvertes, toujours vertes.
+Le script `start-recette-ml5.sh` pointe vers le nouveau worktree et exporte `SFIA_SOURCE_SHA=d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f`. Le répertoire de travail du LaunchAgent est le même chemin. Aucun secret n'est dans ces fichiers.
 
 ## Réserves
 
-Le retrait exercé est le statut REMOVED que le service classe `withdrawn`. Un OAuth GitHub réel n'a pas été appelé. Le filtre de secret n'est pas exhaustif. Nora LIVE, Git réel, navigateur, CA07 et la réception N05–N06 restent hors de ce cycle.
+Qualité Nora LIVE non exercée. Aucune publication ni collecte Git réelle. Aucune réalisation Cursor lancée. CA07 non exécuté. Navigateur authentifié : **AUTHENTICATED BROWSER NOT RUN**. La qualification fonctionnelle reste le cycle suivant, avec Morris.
 
 ---
 
@@ -144,4 +141,4 @@ Le retrait exercé est le statut REMOVED que le service classe `withdrawn`. Un O
 
 ### PUBLICATION DEV — INSTRUCTION COMPLÉMENTAIRE MORRIS
 
-Vérifier le candidat `d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f`, le handoff et le registre section 7. Priorité : le test qui obtient réellement `access: "withdrawn"`, l'absence du verdict dans le payload, le rapport SDK conservé, le filtre workspace avant troncature, et la cohérence `received` / dossier. Compléter par Git. Un test de fonction isolée ne remplace pas cette preuve.
+Vérifier le manifeste RECETTE, le SHA technique `d7ee47c5`, l'arbre web `498edf90`, le BUILD_ID `ZXv-czGJ0corKYJr7uemN` réellement servi, la conservation des données et de DEV, le rollback, et l'absence de nouvelle réalisation. Le HEAD documentaire `b0c02117` n'est pas un nouveau candidat fonctionnel. Aucune réception N05–N06 implicite.
