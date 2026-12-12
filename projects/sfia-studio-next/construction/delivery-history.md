@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — fermeture revue ChatGPT ciblée D1–D5
+
+Le candidat DEV est publié sur `fix/next-governed-realization` au commit `639a643a70473a593611664dcc22dd37801ae918` (HEAD après fermeture des écarts de revue). Version `0.0.0-dev`. NO RELEASE. Runtime DEV : `next-server` PID 64071, port 3100, worktree web du dépôt (mode développement, non équivalent au BUILD_ID du dernier `npm run build`). RECETTE reste `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, port 3200 — inchangée. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 12/12/2026 — candidat DEV de finalisation N05–N06
 
 Le lot D1–D5 est publié sur `fix/next-governed-realization`. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, port 3200. Aucune promotion. Le SHA de ce candidat est celui du commit de ce lot. STABLE NOT AVAILABLE. NOT ADOPTED.
