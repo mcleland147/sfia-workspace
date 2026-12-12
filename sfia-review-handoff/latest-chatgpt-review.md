@@ -1,276 +1,248 @@
-# Review Pack FULL — Promotion RECETTE candidat gouvernance réalisation (D1–D5)
+# Review Pack FULL — admission à l'exécution et préparation contractuelle C1–C4
 
-Cycle 8 — Delivery / mise à disposition RECETTE uniquement. Profil Critical. Typologie RUN / DELIVERY. Jalon R5, ML5, capacités N05–N06.
+Cycle 8 — Delivery / implémentation. Profil Standard. Typologie INC / EVOL. Jalon R5, ML5, N05–N06.
 
-Date du pack : 2026-12-12, 08:20 Europe/Paris (CET).
+Date du pack : 2026-12-12, 10:07 Europe/Paris (CET).
 
-GO Morris : promotion RECETTE au SHA immuable `1b0eb3477cf0fdb851a69cdfe3adea76b875920d` (régression D1/D2 fermée, revue ChatGPT DEV avec réserves).
+GO Morris : finaliser la préparation contractuelle et l'admission à la réalisation (C1–C4 VALIDATED BY MORRIS). DEV uniquement. RECETTE non modifiée.
 
 Verdict du pack :
 
-**N05 N06 RECETTE CANDIDATE PROMOTED — SOURCE AND BUILD IDENTIFIED — HISTORICAL DATA PRESERVED — DEV UNCHANGED — READY FOR MORRIS FUNCTIONAL QUALIFICATION**
+**N05 N06 CONTRACT PREPARATION AND EXECUTION ADMISSION REMEDIATION COMPLETED — DEV QUALIFIED AT TESTED SCOPE — SOURCE TREE PUBLISHED — READY FOR CHATGPT REVIEW**
 
-Ce verdict n’implique pas : RECETTE ACCEPTED, N05 FINAL RECEPTION, N06 RECEPTION GRANTED, CA07 LIVE PASS, N07 STARTED, R6 PASS, RELEASE, STABLE, ADOPTED.
+Ce verdict n'implique pas : NORA LIVE QUALITY PROVEN, RECETTE PROMOTED, RECETTE ACCEPTED, N05 FINAL RECEPTION, N06 RECEPTION GRANTED, CA07 LIVE PASS, N07 STARTED, RELEASE, STABLE, ADOPTED.
 
-Pack mono-cycle (promotion 12/12/2026). Aucun diff produit versionné.
-
----
-
-## 1. Objectif
-
-Mettre à disposition le candidat RECETTE figé identique au commit autorisé, sur `http://127.0.0.1:3200`, sans migration, sans effet métier nouveau, en conservant la base et les réalisations historiques (S2, V2), la configuration nominale Nora LIVE / GitHub REAL / Cursor LIVE, et un retour arrière technique vers le candidat précédent.
+Pack mono-cycle. Source complet : commit `85835e4f7e8a8ba9b704168289eabbda0d274860`.
 
 ---
 
-## 2. Sources consultées (Git / locale)
-
-- Mandat Morris promotion RECETTE 12/12/2026 (contrat Cursor t28u).
-- `prompts/templates/sfia-cycle-execution-template.md` (routing §2.0.H).
-- `projects/sfia-studio-next/governance/environnements-recette-et-promotions.md` (ENV-01).
-- `projects/sfia-studio-next/governance/product-versioning.md`.
-- Handoff d’entrée distant : branche `sfia/review-handoff`, commit `afe7bd9bda6fe3868a2e2130bd99472f6d3e9480`.
-- Capital qualité entrée : 112 tests PASS (9 suites), build DEV PASS, D1 régression fermée au SHA candidat.
-
-Aucune modification des fichiers produit ou gouvernance versionnés dans ce cycle.
-
----
-
-## 3. Git Truth Check
+## 1. Git Truth Check
 
 | Élément | Observé |
 |--------|---------|
-| Dépôt | `mcleland147/sfia-workspace` |
-| Branche projet | `fix/next-governed-realization` |
-| Worktree DEV | `/Users/morris/Projects/sfia-wt-next-governed-realization` |
-| HEAD local | `1b0eb3477cf0fdb851a69cdfe3adea76b875920d` ✓ |
-| `origin/fix/next-governed-realization` | `1b0eb3477cf0fdb851a69cdfe3adea76b875920d` ✓ |
-| Arbre web `HEAD:projects/sfia-studio-next/web` | `9e24561d8fd58b41057ca76f8d14a4ff5e4da3e2` ✓ |
+| Dépôt | mcleland147/sfia-workspace |
+| Branche | `fix/next-governed-realization` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-governed-realization` |
+| HEAD initial | `1b0eb3477cf0fdb851a69cdfe3adea76b875920d` |
+| HEAD final local et distant | `85835e4f7e8a8ba9b704168289eabbda0d274860` |
+| Arbre web final | `0725428814af02a897bf7b5d72f9d8f68400cc88` |
 | `origin/main` | `c2fd6f0551ae396d07a6e1d108a7b906b1702a43` |
-| Correctif D1 (réf.) | `43135ad4edc03ff4942e829e4846e478b114087c` |
-| État worktree projet | propre ; seul untracked `.tmp-sfia-review/` |
-| Mutation Git métier | aucune (pas de commit/push branche projet) |
+| Handoff d'entrée | `c6daec3f9612204ab640369c04c9be34d913d164` |
+| État avant modification | seul untracked `.tmp-sfia-review/` |
+| Push | fast-forward `1b0eb347..85835e4f` vers `origin/fix/next-governed-realization` |
 
-SHA candidat immuable : conforme au GO.
-
----
-
-## 4. État initial DEV (préservé)
-
-| Élément | Avant / après bascule |
-|--------|------------------------|
-| SHA | `1b0eb3477cf0fdb851a69cdfe3adea76b875920d` (inchangé) |
-| Port | 3100 |
-| PID | 64071 (`next-server`, mode dev) — inchangé |
-| Base | DEV (port PostgreSQL distinct de RECETTE) |
-
-Verdict : **DEV UNCHANGED**.
+Aucune PR, aucun merge, aucun force push.
 
 ---
 
-## 5. État initial RECETTE (avant bascule)
+## 2. Sources consultées
 
-| Élément | Valeur observée |
-|--------|------------------|
-| SHA servi | `90644d31fba74abcc68dc61e348a5ca6e3edf7b0` |
-| Arbre web (build précédent) | `9aa6b6889f92334d3fc364e810a8f3e067287236` |
-| BUILD_ID | `1diAzmpupgj5IV6S0gPce` |
-| Worktree | `/Users/morris/Projects/sfia-wt-next-recette-supervision-20261211` |
-| Port / écoute | 3200 / `127.0.0.1` |
-| PID (avant arrêt) | 86429 |
-| LaunchAgent | `com.sfia.studio.next.recette.ml4d-ux004` → `start-recette-ml5.sh` |
-| PostgreSQL RECETTE | conteneur `sfia-next-recette-pg`, rôle/db `sfia_next_recette_ml4`, port hôte **5434** |
-
-Tentatives `DISPATCHED` : **0** — pas de réalisation active incompatible.
+Mandat Morris 12/12/2026. Template SFIA v2.6. Handoff de promotion RECETTE `c6daec3f`. Suivi macro-lot §28. Code local des propriétaires C1–C4 cités ci-dessous. Les blobs de méthode n'ont pas été modifiés.
 
 ---
 
-## 6. Isolation DEV / RECETTE
+## 3. Observations RECETTE d'entrée (non rouvertes hors C1–C4)
 
-| Frontière | Contrôle |
-|-----------|----------|
-| Code / build | worktree RECETTE dédié `sfia-wt-next-recette-restitution-20261212`, build production local (pas le build DEV) |
-| Ports | 3200 RECETTE vs 3100 DEV |
-| Base | RECETTE 5434 uniquement ; pas de base DEV/E2E |
-| Configuration | `~/.config/sfia-studio-next/recette/.env.local` (contenu non reproduit) |
-| Session / lane | `STUDIO_LANE=RECETTE`, `STUDIO_DEV_TEST_LOGIN=0` |
-
-Mitigation cookies même hôte : inchangée (pas de correction session dans ce cycle).
+- V2 historique : rapport SDK accessible. Non rouvert.
+- S2 multi-candidats : non bloquant par arbitrage Morris. Aucune correction spécifique.
+- Révision d'un contrat déjà réalisé : refus applicatif conservé. Aucun contournement.
+- Contrat documentaire Procura : préparation D1 favorable ; révision V2 trop large, titres dupliqués, consignes accumulées ; Exécuter absent.
 
 ---
 
-## 7. Données — sauvegarde DATA-01 (pré-bascule)
+## 4. C1 — admission frontend
 
-| Élément | Détail |
-|--------|--------|
-| Dump | `/Users/morris/Projects/sfia-recette-backups/ml5-20261212T071615Z-pre-1b0eb347-from-90644d31/sfia_next_recette_ml4.dump` |
-| SHA-256 | `131b30e4555e29436fcc7a440177597db1ba509ee84089f12d92044927b4d369` |
-| Compteurs avant | `DISPATCHED=0`, `attempts=15`, `contracts=12` |
-| Migration | aucune exécutée ; révision schéma code candidat : `032_human_expression_anchor` |
-| Restauration | non effectuée (sauvegarde de précaution uniquement) |
+**Cause confirmée.** `contractLaunchBlocked` dans `realization-presentation.ts` exigeait `acceptance.commonObligations.sdkReport`, `reviewHandoff` et `gitProductions`, sinon le message « Les obligations de restitution de cette version ne sont pas applicables. » `CursorRealizationSurface` et `page.tsx` conditionnaient Exécuter et la préparation D6 à ce helper.
 
----
+**Changement.** Helper et ses trois usages supprimés, y compris le paragraphe `execution-not-applicable`. Conservés : `contractStatusAdmitsExecution` (DRAFT, NEEDS_REVISION, READY), version historique, applicabilité, tentative déjà engagée, confirmation humaine.
 
-## 8. Contrôles préservation S2 / V2
+**Consommateurs laissés en lecture historique :** `ContractViewer` affiche encore `commonObligations` lorsqu'elles sont enregistrées ; `reviewHandoffExpectation` lit l'obligation seulement si elle est présente ; `technical-contract` les inclut dans l'empreinte si elles existent. Aucune réinjection à la préparation.
 
-### Avant bascule
+**Preuve.** `tests/unit/contract-admission-composition.test.ts` : les trois sources ne contiennent plus le helper ni le message ; `renderToStaticMarkup(ContractViewer)` avec un brouillon sans obligations montre `contract-request-execute` / « Exécuter » ; un contrat historique reste « Lecture seule ». La chaîne D1 existante (autorisation « Oui » puis transmission SCRIPTED) reste dans `contract-continuity-simplification.pg.test.ts`. Le refus « Non » reste couvert par `ml5-c1-restitution-destination.pg.test.ts`, inclus dans la campagne.
 
-| Référence | Observé |
-|-----------|---------|
-| S2 `efx_9ef1f9c5-2619-42aa-be91-48816bf7c267` | COMPLETED ; contrat `tctr_d95b5dd0-beeb-4aff-bf5a-ea14b0b9a839` v1 ; empreinte contrat préfixe `0c04bfcb7b27087c` |
-| V2 `efx_e16e46eb-4e3c-4914-8729-05893ab85621` | COMPLETED ; contrat `tctr_2ba82a8f-4057-498d-a2f7-0c7c38ed76d4` v2 |
-| Rapport V2 | longueur Markdown **20358** car. ; empreinte contenu préfixe **`1530c00cf95c1324`** (`sdkOriginalReport.contentFingerprint`) |
-| Contrat V2 v2 | empreinte préfixe `e0b3d17c6e3612d0`, statut DRAFT |
-
-### Après bascule
-
-Mêmes identifiants, statuts COMPLETED, longueur rapport et empreinte V2 inchangés. Aucune mutation métier détectée sur ces références.
+**Niveau.** Déterministe, composant réellement rendu. Navigateur authentifié : **BROWSER NOT RUN**. Le harness Playwright existant ouvre un login de test, interdit sur le DEV nominal (`STUDIO_DEV_TEST_LOGIN` non activé).
 
 ---
 
-## 9. Préparation candidat RECETTE
+## 5. C2 — préparation et révision
 
-| Étape | Résultat |
-|-------|----------|
-| Worktree | `/Users/morris/Projects/sfia-wt-next-recette-restitution-20261212` (detached `1b0eb347`) |
-| `git rev-parse HEAD` | `1b0eb3477cf0fdb851a69cdfe3adea76b875920d` |
-| Dépendances | `npm ci` (lockfile existant) |
-| Build | `npm run build` avec env RECETTE sourcé — **SUCCESS** |
-| BUILD_ID produit | `koooTZ8aPZw3SK7H5RETm` |
+**Hypothèse confirmée sur le texte model-facing, pas sur les arguments bruts de la V2 RECETTE.** La description de `submit_cursor_contract_production` demandait de restituer toute la mission et pouvait favoriser une reformulation globale. Le contenu applicable reste lisible par `read_project_contract` ; aucun second mécanisme de contexte n'a été ajouté.
 
-Ancien serveur laissé actif jusqu’à build prêt, puis bascule LaunchAgent.
+**Changement transmis au modèle** (description de l'outil et consignes du conducteur dans `nora-adapter.ts`) :
 
-Artefacts ops sauvegardés : `~/.config/sfia-studio-next/sfia-recette-backups/restitution-20261212T071615Z/` (script + plist avant mutation).
+- V1 déjà suffisante : résultat, périmètre, sources, contraintes, critères, preuves établies ; densité selon la complexité ; pas d'invention ; pas d'obligations génériques.
+- Révision : partir du contrat applicable, renvoyer le contenu consolidé complet, conserver ce qui n'est pas demandé, ne pas restructurer le hors-sujet, expliquer une évolution réellement plus large.
+
+**Preuve.** Le test lit `tool.description` réellement construit par `buildCursorContractProductionTool`. La continuité PostgreSQL scriptée crée la V2 du même contrat, conserve l'instruction de base plus « commentés en français », le dépôt, la base et `publicationOps`, et n'écrit aucune tentative. Cela ne prouve pas que Nora LIVE produira une révision proportionnée.
 
 ---
 
-## 10. Basculement RECETTE
+## 6. C3 — titres
 
-1. Script `~/.local/share/sfia-studio-next/bin/start-recette-ml5.sh` : `cd` vers nouveau worktree web ; `SFIA_SOURCE_SHA=1b0eb347…`.
-2. Plist `WorkingDirectory` aligné sur le même répertoire web.
-3. `launchctl bootout` / `bootstrap` du label `com.sfia.studio.next.recette.ml4d-ux004`.
-4. Port 3200 libéré puis réoccupé.
+**Cause confirmée.** Un seul champ `title`. La persistance avait déjà `interventionTitle`, non alimenté par Nora, d'où le repli sur le titre du contrat.
 
-| Élément | Après bascule |
-|--------|----------------|
-| PID | 15687 (`next-server` production) |
-| Mode | `npx next start -H 127.0.0.1 -p 3200` (pas `next dev`) |
-| Log démarrage | `SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=RECETTE startupHold=historical` ; Ready ~924ms |
+**Flux.** `CursorContractProductionArgsSchema.interventionTitle` → `canonical.interventionTitle` → `prepareTechnicalContractFromNora` seulement si `interventionAct === "create"` → `createTechnicalContract` → insertion `realizationInterventions.title`. Un rattachement (`revise`, `same_intervention`) passe `interventionTitle: null` : la ligne existante n'est pas mise à jour.
 
-Rollback technique **non exécuté** (bascule et smoke favorables). Plan vérifié : worktree + build `90644d31` / `1diAzmpupgj5IV6S0gPce` conservés.
+**Preuve PostgreSQL.**
 
----
+- « Intégration du composant Procura » / « Rédaction du guide d'intégration » : deux titres persistés.
+- Second contrat dans la même intervention : le titre d'intervention ne change pas, même si l'appel en propose un autre.
+- Révision V2 : les deux intitulés restent ceux de la V1.
+- Production sans `interventionTitle` : repli sur le titre du contrat.
+- Titres identiques explicites : pas de refus.
 
-## 11. Smoke technique
-
-| Contrôle | Résultat |
-|----------|----------|
-| `GET /login` | HTTP **200** |
-| `GET /api/portfolio` (sans session) | HTTP **401** |
-| Écoute | `127.0.0.1:3200` |
-| BUILD_ID servi (commentaire HTML Next) | `koooTZ8aPZw3SK7H5RETm` (cohérent avec `.next/BUILD_ID`) |
-| Contamination DEV | aucune sur port/processus DEV |
-| DB bloquante au démarrage | non observée |
-
-Pas de login de test, pas de dispatch Nora/Cursor, pas d’effet métier.
+Aucune migration. Le contrat documentaire RECETTE n'est pas réécrit.
 
 ---
 
-## 12. Configuration réelle nominale (observation)
+## 7. C4 — consignes
 
-| Provider | Configuration effective (sans preuve LIVE d’exécution) |
-|----------|--------------------------------------------------------|
-| Cursor | `SFIA_CURSOR_EFFECT_MODE=LIVE` (log `SFIA_EFFECTIVE_MODE`) |
-| GitHub | `STUDIO_GITHUB_PROVIDER=real` |
-| Nora | pas de fixture forcée (`STUDIO_FORCE_NORA_FIXTURE` unset) ; mode opérationnel RECETTE nominal |
-| Lane | `STUDIO_LANE=RECETTE`, test login désactivé |
+**Cause confirmée.** `draftBodyFromInvestigation` préfixe les garanties Studio puis étale `stopConditions` et `reversibilityLimits` de Nora, sans déduplication. Une révision qui renvoie les lignes déjà composées les double.
 
-Disponibilité configuration ≠ qualification LIVE Morris (CA07, réception N05–N06).
+**Changement.** `uniqueContractClauses` : trim, espaces repliés, comparaison insensible à la casse, conservation de la première formulation. Garanties conservées une fois :
 
----
+- « STOP demandé par le Pilote ou observé pendant la réalisation. »
+- « Perte de propriété du tour : aucun effet tardif. »
+- « Pas de rollback automatique des effets Cursor. » (texte exact sans point final, inchangé)
+- volet : « STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS. »
 
-## 13. Manifeste RECETTE (ENV-01 §6, non secret)
-
-```yaml
-lane: RECETTE
-source_repository: mcleland147/sfia-workspace
-source_branch: fix/next-governed-realization
-base_main_sha: c2fd6f0551ae396d07a6e1d108a7b906b1702a43
-candidate_sha: 1b0eb3477cf0fdb851a69cdfe3adea76b875920d
-web_tree: 9e24561d8fd58b41057ca76f8d14a4ff5e4da3e2
-build_identifier: koooTZ8aPZw3SK7H5RETm
-product_version: NOT AVAILABLE
-technical_version: 0.0.0-dev
-candidate_version: NOT AVAILABLE — NO RELEASE
-release_tag: N/A
-served_address: http://127.0.0.1:3200
-schema_revision: 032_human_expression_anchor
-test_data_revision: base RECETTE existante préservée (sfia_next_recette_ml4, port 5434) — pas de remplacement
-capabilities:
-  nora: LIVE nominal (configuration)
-  github: REAL (configuration)
-  cursor: LIVE (configuration)
-quality_evidence:
-  - Git Truth SHA/arbre conformes
-  - build production RECETTE SUCCESS
-  - smoke /login 200, /api/portfolio 401
-  - S2/V2 références préservées (lecture seule avant/après)
-  - dump pré-cutover SHA-256 consigné
-  - DEV port 3100 PID inchangé
-known_gaps:
-  - qualification fonctionnelle authentifiée Morris (DEFERRED)
-  - relecture rapport historique V2
-  - non-régression restitutions S2 sous nouveau build
-  - qualification visuelle authentifiée
-  - CA07 LIVE
-  - collecte productions futures missions (sans obligation systématique)
-  - distinction attentes métier vs Git
-rollback:
-  previous_candidate_sha: 90644d31fba74abcc68dc61e348a5ca6e3edf7b0
-  previous_build_identifier: 1diAzmpupgj5IV6S0gPce
-  previous_worktree: /Users/morris/Projects/sfia-wt-next-recette-supervision-20261211
-  procedure: restaurer script/plist sur worktree supervision + relancer LaunchAgent ml4d-ux004
-  executed: false
-review_decision: GO MORRIS PROMOTION RECETTE — FUNCTIONAL RECEPTION PENDING
-```
+La restriction « Ne pas modifier le code du composant. » reste, une seule fois, y compris si Nora la répète. Une seconde composition avec la liste déjà dédupliquée ne grandit pas. Pas de classificateur sémantique. Les instructions disent à Nora de ne pas répéter ces invariants.
 
 ---
 
-## 14. Fake / Real qualification
+## 8. Campagne
 
-Applicable : build et déploiement RECETTE réels ; frontières externes non re-testées en LIVE dans ce cycle.
+| Suite | Rôle |
+|-------|------|
+| `contract-admission-composition.test.ts` | C1 rendu, C2 description, C4 composition |
+| `ml5-integral-transmission.test.ts` | oracle d'admission obsolète retiré |
+| `realization-presentation.test.ts` | libellés |
+| `governed-realization-remediation.test.ts` | projection / mandat |
+| `realization-followup.test.ts` | suivi |
+| `contract-continuity-simplification.pg.test.ts` | continuité, D1, C3, C4 |
+| `ml5-c1-restitution-destination.pg.test.ts` | destination, refus Non |
+| `ml5-contract-authority-requalification.pg.test.ts` | autorité |
+| `ml5-cursor-dispatch.pg.test.ts` | dispatch |
+| `ml5-c4-triple-restitution.pg.test.ts` | restitution |
 
-Preuves du cycle : identité source/build servie, données historiques intactes, configuration nominale conservée, smoke technique favorable.
+**127 PASS**, 10 fichiers, séquentiel, PostgreSQL e2e, Nora simulée, Cursor SCRIPTED, GitHub SCRIPTED. `git diff --check` vide. `next build` PASS (avertissements lint historiques, aucun nouvel échec de type).
 
-Hors périmètre : nouveau dispatch LIVE, CA07, réception N05–N06, DETERMINISTIC PROVEN ≠ READY FOR REAL.
+Oracle modifié : le test unitaire qui attendait le blocage « obligations » est remplacé par l'absence de ce message. La garantie utile restante (diagnostics d'autorisation) est conservée.
 
----
-
-## 15. Fichiers produit / diff projet
-
-Fichiers produit créés ou modifiés : **aucun**.
-
-Diff projet : **aucun**.
-
-Artefacts locaux hors Git dépôt : worktree RECETTE, build `.next`, sauvegardes dump, mutations locales `start-recette-ml5.sh` et plist LaunchAgent.
-
----
-
-## 16. Réserves transférées à RECETTE Morris
-
-- Relecture rapport historique V2 sans nouveau dispatch.
-- Vérification restitutions S2 sous session authentifiée.
-- Qualification cockpit / supervision (correctif D1–D5 à valider en usage réel).
-- CA07 LIVE sous GO distinct.
-- Réserves CA07, distinction métier/Git, collecte productions futures.
+Navigateur authentifié : **NOT RUN**.
 
 ---
 
-## 17. État programme (non avancé par ce cycle)
+## 9. Simplification
 
-N05 FINALIZATION IN PROGRESS · N06 RECEPTION NOT GRANTED · N07 DEFERRED · N08 NOT RUN · R5 IN PROGRESS · ML5 OPEN · R6 NOT STARTED · NO RELEASE · STABLE NOT AVAILABLE · NOT ADOPTED.
+Retiré : le contrôle d'admission obsolète. Réutilisé : persistance `interventionTitle`, lecture de contrat, composition propriétaire, confirmation D6. Ajout minimal : un champ optionnel et une déduplication exacte. Aucun moteur de comparaison, de fusion, de patch, ni second appel cognitif. Aucune migration.
 
 ---
 
-## 18. Verdict
+## 10. Fake / Real
 
-**N05 N06 RECETTE CANDIDATE PROMOTED — SOURCE AND BUILD IDENTIFIED — HISTORICAL DATA PRESERVED — DEV UNCHANGED — READY FOR MORRIS FUNCTIONAL QUALIFICATION**
+C1 : admission frontend au périmètre rendu. C2 : instructions et continuité applicative déterministes ; qualité LIVE non prononcée. C3 : titres en PostgreSQL. C4 : composition déterministe.
+
+DETERMINISTIC PROVEN n'est pas READY FOR REAL. Aucun dispatch LIVE, aucun appel Nora LIVE, aucun Git métier.
+
+---
+
+## 11. RECETTE et DEV
+
+| | RECETTE | DEV |
+|--|---------|-----|
+| SHA servi / source | `1b0eb3477cf0fdb851a69cdfe3adea76b875920d` | worktree au commit `85835e4f` |
+| BUILD_ID | `koooTZ8aPZw3SK7H5RETm` | processus `next dev`, pas ce build |
+| Port | 3200 | 3100 |
+| PID observé après le lot | 15687 | 64071 |
+
+RECETTE non mutée. Version technique `0.0.0-dev`. NO RELEASE.
+
+Publication : https://github.com/mcleland147/sfia-workspace/commit/85835e4f7e8a8ba9b704168289eabbda0d274860
+
+**DEV SOURCE TREE PUBLISHED — REMOTE VERIFIED.**
+
+---
+
+## 12. Réserves
+
+Qualité cognitive C2 LIVE. Collecte nominale des futures productions. Qualification du contrat documentaire en usage. Supervision en usage réel. CA07 LIVE. Réception N05–N06. Preuve navigateur authentifiée.
+
+État : N05 FINALIZATION IN PROGRESS. N06 RECEPTION NOT GRANTED. N07 DEFERRED. N08 NOT RUN. R5 IN PROGRESS. ML5 OPEN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+---
+
+## 13. Diff utile
+
+`git diff --stat 1b0eb347..85835e4f` : 16 fichiers, +397 / −60.
+
+Contrôle supprimé (`realization-presentation.ts`) : la fonction `contractLaunchBlocked` qui retournait le message d'obligations non applicables.
+
+Ajout de composition (`nora-contract-bridge.ts`) : `uniqueContractClauses` appliqué aux listes `stopConditions` et `reversibilityLimits`, et `interventionTitle` transmis seulement à la création d'intervention.
+
+Le diff complet des 16 fichiers est le commit publié. Aucun fichier produit créé hors le test `contract-admission-composition.test.ts`.
+
+---
+
+## 14. Verdict
+
+**N05 N06 CONTRACT PREPARATION AND EXECUTION ADMISSION REMEDIATION COMPLETED — DEV QUALIFIED AT TESTED SCOPE — SOURCE TREE PUBLISHED — READY FOR CHATGPT REVIEW**
+
+---
+
+> **Instruction ChatGPT obligatoire :**
+>
+> Avant de répondre à Morris sur ce rapport, ChatGPT doit consulter le fichier Git suivant :
+>
+> branche : `sfia/review-handoff`
+> fichier : `sfia-review-handoff/latest-chatgpt-review.md`
+>
+> ChatGPT doit vérifier sa cohérence avec le rapport Cursor, notamment :
+> - le cycle et le profil ;
+> - la branche projet ;
+> - le HEAD initial et final ;
+> - la base main ;
+> - les sources consultées ;
+> - les fichiers créés ou modifiés ;
+> - le contenu complet des fichiers créés ;
+> - les sections complètes modifiées ou le diff utile ;
+> - l'identité du contenu avant et après synchronisation, si applicable ;
+> - les validations réalisées ;
+> - la mergeabilité ou le statut Git attendu ;
+> - les risques, réserves et écarts ;
+> - les décisions Morris ;
+> - le verdict du review pack ;
+> - le commit et la vérification distante du handoff.
+>
+> **Après cette vérification**, ChatGPT doit produire une **synthèse globale du cycle** à destination de Morris comprenant **au minimum** :
+> 1. l'objectif et le périmètre du cycle ;
+> 2. les actions et changements réellement réalisés ;
+> 3. les principaux résultats et validations ;
+> 4. les risques, réserves, écarts ou éléments non couverts ;
+> 5. la distinction entre observations, recommandations et décisions déjà validées ;
+> 6. le verdict ChatGPT ;
+> 7. la prochaine décision ou action attendue de Morris.
+>
+> La synthèse doit être compréhensible sans devoir relire l'intégralité du rapport Cursor ou du review pack, tout en restant fidèle au contenu du handoff Git.
+>
+> Elle ne doit **pas** transformer une recommandation, une hypothèse ou un résultat technique en décision validée sans GO Morris.
+>
+> Si le handoff est absent, obsolète, incohérent, incomplet ou synthesis-only, ChatGPT doit répondre :
+>
+> **REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING**
+>
+> Si Cursor annonce un handoff publié mais que le fichier distant reste ancien, absent ou incomplet, ChatGPT doit répondre :
+>
+> **REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED**
+>
+> **Le rapport Cursor seul ne remplace pas le handoff Git.** ChatGPT doit lire depuis Git :
+> branche `sfia/review-handoff` · fichier `sfia-review-handoff/latest-chatgpt-review.md`
+> (jamais le fichier racine historique comme canonique).
+
+### PUBLICATION DEV — INSTRUCTION COMPLÉMENTAIRE MORRIS
+
+ChatGPT doit vérifier le Review Handoff et le candidat source complet au SHA `85835e4f7e8a8ba9b704168289eabbda0d274860`.
+
+Priorité : tous les consommateurs de l'ancien contrôle d'admission ; préservation de l'autorité ; instructions réellement transmises à Nora ; continuité des versions ; transmission complète du titre d'intervention ; composition des consignes ; absence de réintroduction des obligations v1 ; preuve frontend ; non-régression ; simplification.
+
+Utiliser Git directement pour les fichiers non recopiés intégralement dans ce pack. Qualifier toute incomplétude du handoff selon SFIA v2.6.
