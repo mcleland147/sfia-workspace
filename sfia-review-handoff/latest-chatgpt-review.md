@@ -1,155 +1,107 @@
-# Review Pack FULL — convergence des consommateurs du dossier
+# Review Pack FULL — fermeture des anomalies de restitution
 
-Cycle 8. Profil Critical. 2026-12-12, 13:54 Europe/Paris.
+Cycle 8. Profil Critical. 2026-12-12, 16:06 Europe/Paris.
 
-GO Morris : faire converger les consommateurs du dossier de réalisation, sans nouvel arbitrage et sans promotion RECETTE.
+GO Morris : traiter E1–E12 et instruire R1–R5, sans nouvelle architecture et sans promotion RECETTE.
 
 Verdict :
 
-**N05 N06 FACTUAL DOSSIER CONSUMER CONVERGENCE COMPLETED — SDK AND GIT ACCESS BOUNDARIES PRESERVED — INTEGRATED REALIZATION PATHS VERIFIED — NON-REGRESSION VERIFIED AT TESTED SCOPE — DEV SOURCE TREE PUBLISHED — READY FOR CHATGPT REVIEW**
+**N05 N06 GOVERNED REALIZATION SIMPLIFICATION CLOSURE COMPLETED — RESIDUAL ANOMALIES CLOSED AT TESTED SCOPE — NON-REGRESSION VERIFIED AT TESTED SCOPE — DEV SOURCE TREE PUBLISHED — READY FOR CHATGPT REVIEW**
 
-Ce verdict n'implique pas RECETTE PROMOTED, RECETTE ACCEPTED, N05 FINAL RECEPTION, N06 RECEPTION GRANTED, NORA LIVE QUALITY PROVEN, GIT REAL PUBLICATION PROVEN, CA07 LIVE PASS, N07 STARTED, RELEASE, STABLE, ADOPTED.
+Ce verdict n'est pas une réception N05–N06, ni une promotion RECETTE, ni une preuve LIVE.
 
 ## Git
 
 | Repère | Valeur |
 |---|---|
 | Branche | `fix/next-governed-realization` |
-| HEAD initial | `8ef01c94985e676001a1783a8108335445f90875` |
-| HEAD final local et distant | `ef53e9811a055669b1a1921117a1f151d38fef3e` |
-| Arbre web | `3963fbd50728b4044efade4351856a4854ad3c5e` |
+| Entrée technique | `ef53e9811a055669b1a1921117a1f151d38fef3e` |
+| Registre documentaire | `aad6ff0fcca2b6bead50ab9b52ec2870d7fec8ae` |
+| HEAD final local et distant | `24db093330692e886310cf3f57aa116ce57482a9` |
+| Arbre web | `ebe32dac8b1340847d962865ba64ebf9578b82a1` |
 | origin/main | `c2fd6f0551ae396d07a6e1d108a7b906b1702a43` |
-| Diff | 25 fichiers, +805 / −89 |
-| Worktree | `/Users/morris/Projects/sfia-wt-next-governed-realization` |
-| Untracked | `.tmp-sfia-review/` seulement |
-| RECETTE | SHA `85835e4f`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, PID 64202, port 3200, non modifié |
-| DEV | PID 64071, `next dev`, port 3100, non redémarré. Le `next build` n'est pas ce processus. |
+| Diff de ce lot | 17 fichiers, +224 / −56 |
+| RECETTE | `85835e4f`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, PID 64202, port 3200 |
+| DEV | PID 64071, `next dev`, port 3100, non redémarré |
 
-Source : https://github.com/mcleland147/sfia-workspace/commit/ef53e9811a055669b1a1921117a1f151d38fef3e
+Source : https://github.com/mcleland147/sfia-workspace/commit/24db093330692e886310cf3f57aa116ce57482a9
 
 **DEV SOURCE TREE PUBLISHED — REMOTE VERIFIED.**
 
-## Matrice
+Aucun fichier créé hors documentation déjà présente. Le registre existant reçoit la section 6.
 
-| Mécanisme | Consommateur | Écart | Correction | Garantie |
-|---|---|---|---|---|
-| Attentes | pipeline, API GET/POST, interface, suivi | gitScope seul, ou aucune attente | `contractRestitutionExpectations` sur le contrat de la tentative et de sa version | obligation historique conservée ; `unknown` non satisfait |
-| Rapport | dossier | `format_incomplete` hors USABLE | `sdkOriginalReportUsable` si texte, empreinte, non rejeté | rejet et secret restent inutilisables |
-| Conclusion | pipeline | `!== expected` assimilait `unknown` à satisfait | `COMPLETE` seulement si `assessRealizationDossier` vaut `available` | collecte conclue sans rejeu d'une attente inconnue ; pièce `inaccessible` reprise |
-| Accès | `readSdkOriginalReport`, continuité | handoff et Git bloquaient le rapport | `sdkAuthorized` distinct de `contentAuthorized` | Git révoqué retire fichier et analyse ; mauvais pilote refusé |
-| Identité | fusion et lecture | clé `SHA+chemin` | dépôt canonique + SHA + chemin ; dépôt vide non inventé | pièce rejetée non fusionnée avec une pièce accessible |
+## Fermeture
 
-Aucun fichier produit nouveau. Aucune table. Aucune migration.
+| ID | Correction | Statut |
+|---|---|---|
+| E1 | Handoff et manifeste exposés seulement si le dépôt du handoff est autorisé | IMPLEMENTED |
+| E2 | POST dispatch appelle `presentCursorResultForPilot` | IMPLEMENTED |
+| E3 | Sans droit Git, critères, écarts et limites dérivées ne sont pas rendus | IMPLEMENTED |
+| E4 | `restrictIncomingContent` avant le texte de `readHeldProduction` | IMPLEMENTED |
+| E5 | `SDK_ONLY` refuse le workspace | IMPLEMENTED |
+| E6 | Rejet explicite reste `rejected` ; Markdown libre reste incomplet exploitable | COVERAGE VERIFIED |
+| E7 | Union v1 + fence par dépôt, SHA et chemin | IMPLEMENTED |
+| E8 | Deux SHA ou deux dépôts du même chemin : refus, pas le premier | IMPLEMENTED |
+| E9 | `collectedAt` ne conclut plus ; reprise `qualify` sans redispatch | COVERAGE VERIFIED |
+| E10 | Une référence inaccessible empêche la complétude | COVERAGE VERIFIED |
+| E11 | Heuristique de contenu : observation, `verified` faux | IMPLEMENTED |
+| E12 | Pas de réécriture de qualification sans avis | IMPLEMENTED |
+| R1 | Binaire ou trop grand : identifié, non consulté, pas une boucle | IMPLEMENTED |
+| R2 | Reprise bornée d'une pièce inaccessible | COVERAGE VERIFIED |
+| R3 | Pas de POST automatique à l'ouverture ; POST explicite conservé | COVERAGE VERIFIED |
+| R4 | La version factuelle du dossier entre dans le rattachement | IMPLEMENTED |
+| R5 | Le suivi voit les références individuelles | IMPLEMENTED |
 
-## Attentes et rapport — code
+## Diff utile — conclusion et cognition
 
-`realization-dossier.ts` :
+```diff
+ export function restitutionCollectionConcluded(live) {
+   if (status === "COMPLETE") return true;
+-  const stamped = Boolean(live.tripleRestitution?.collectedAt || live.restitutionCompletedAt);
+-  if ((status === "PARTIAL" || status === "FAILED") && stamped) return true;
++  if (live.restitutionCompletedAt) return true;
+   if (status === "FAILED" && live.restitutionQualificationId) return true;
+   return false;
+ }
 
-```ts
-export function sdkOriginalReportUsable(live: DossierLive): boolean {
-  const text = live.sdkOriginalReport?.originalText?.trim() ?? "";
-  const storedFp = live.sdkOriginalReport?.contentFingerprint?.trim() ?? "";
-  const triple = live.tripleRestitution?.sdk;
-  const tripleFp = triple?.contentFingerprint?.trim() ?? "";
-  const availability = triple?.availability ?? "";
-  if (!text || !storedFp) return false;
-  if (tripleFp && tripleFp !== storedFp) return false;
-  if (SDK_REJECTED.has(availability)) return false;
-  if (availability && !SDK_ORIGINAL_USABLE.has(availability)) return false;
-  if (BLOCKED_ACCESS.has(triple?.currentAccess ?? "")) return false;
-  return true;
-}
+ restitutionBootAction:
+-  if (collectedAt || completedAt) skip on PARTIAL
++  if (restitutionCompletedAt || COMPLETE) return "skip";
++  if (collectedAt && dossier not completed) return "qualify";
 
-function expectationAxis(expectation, usable) {
-  if (expectation == null) return "legacy";
-  if (expectation === "not_planned") return "satisfied";
-  if (expectation === "unknown") return "unknown";
-  return usable ? "satisfied" : "missing";
-}
+ buildVerifiedEvidenceFromWorkspace:
+-  verified = true when the token check matches
++  verified = false
++  note += "observation technique, pas une satisfaction métier"
 
-const restitutionsComplete = bothLegacy
-  ? handoffUsable && productionUsable
-  : !missing && !unknown && axisSatisfied(handoffAxis, handoffUsable) && axisSatisfied(productionsAxis, productionUsable);
-// available seulement si sdkUsable && restitutionsComplete
-// sinon, tentative établie → partial
-// limits : EXPECTATION_NOT_ESTABLISHED, EXPECTED_RESTITUTION_ABSENT, SDK_FORMAT_INCOMPLETE
+ qualification write:
+-  if (analysisAttached) skip the empty avis write
++  if (analysisAttached || !noraMarkdown) skip it
 ```
 
-`SDK_ORIGINAL_USABLE` contient `format_incomplete`. `SDK_REJECTED` contient `rejected` et `incoherent`.
-
-Le pipeline charge le contrat par identifiant, pilote et projet. Si la version persistée n'est pas `plan.contractVersion`, les deux attentes restent `unknown`. La conclusion est :
+POST dispatch :
 
 ```ts
-const pipelineStatus = concluded.availability === "available" ? "COMPLETE" : "PARTIAL";
+return NextResponse.json(
+  await presentCursorResultForPilot(session.pilotId, projectId, result),
+);
 ```
 
-`restitutionCompletedAt` est toujours posé. Une attente inconnue ne relance donc pas la collecte. Une pièce `inaccessible` reste reprise : `restitutionGitPiecesRetryNeeded` autorise un nouveau claim, et le boot reprend cette lecture. Une pièce `not_observed` ne provoque pas un rejeu à chaque démarrage.
+Le collecteur n'écrit plus `format_incomplete` quand `validation.kind` est `rejected` ou `too_large`. Les fences partent des pièces v1 du passage, plus les références antérieures, et non des seules `priorRefs`. Un fichier binaire ou trop grand reçoit `CONTENT_PRESENT_NOT_CONSULTABLE`.
 
-L'API qualification GET et POST appellent `expectationsForAttempt` puis passent les deux attentes à `assessRealizationDossier`. L'interface le faisait déjà via `contractRestitutionExpectations(contract.body)`. Le suivi traite `unknown` comme incomplet, avec le rappel « Une attente n'est pas établie », et non comme un handoff manquant.
+`readHeldProduction` refuse deux commits lisibles du même chemin. Il applique `restrictIncomingContent` et ne renvoie pas le texte si le filtre le retire.
 
-## Accès SDK et Git — code
+`presentLiveForConsultation` calcule l'autorisation du handoff sur son propre dépôt. Le markdown et le manifeste sont nuls si ce dépôt n'est pas autorisé, même si une production a un dépôt explicite.
 
-`studio-qualification.ts` :
+## Preuves
 
-```ts
-function sdkReportAuthorized(live): boolean {
-  const text = live?.sdkOriginalReport?.originalText?.trim() ?? "";
-  if (!text) return false;
-  if (report.secretRestricted || report.parseStatus === "too_large" || report.parseStatus === "rejected") return false;
-  if (sdk?.availability === "rejected" || sdk?.availability === "incoherent") return false;
-  if (access === "inaccessible" || access === "unidentified" || access === "not_collected") return false;
-  if (stored && held && stored !== held) return false;
-  return true;
-}
-```
+25 suites du contrat V0.2, **197 PASS**. Le handoff précédent annonçait 27 suites sans les nommer ; la liste exécutée est celle de l'architecture V0.2, section 12. Build `next build` PASS. Navigateur authentifié : **BROWSER NOT RUN**.
 
-Sans ligne `realizationHandoffs`, l'accès Git est calculé à part. `sdkAuthorized` peut être vrai. `readSdkOriginalReport` lit le rapport sur `sdkAuthorized`, pas sur `contentAuthorized`. `readHeldProduction` reste refusé si `contentAuthorized` est faux. Deux références accessibles du même chemin dans des dépôts différents sont refusées (`AMBIGUOUS_PRODUCTION_IDENTITY`). Une référence sans dépôt n'hérite du dépôt du mandat que s'il n'existe aucune référence explicite concurrente.
-
-`loadRealizationAnalysisForContinuity` : si le dépôt n'est plus autorisé, `contentAccess` est `restricted` et l'analyse n'est pas rendue. Le rapport SDK reste lisible par son outil. Une nouvelle analyse n'est pas attachée tant que l'accès Git de cette réalisation est `ACCESS_NOT_CURRENT`.
-
-La continuité de conversation est `authorized` dès que le rapport ou le Git est autorisé. Elle ne crée pas de qualification.
-
-## Identité
-
-```ts
-export function productionRefIdentity(item) {
-  return [
-    (item.repository ?? "").trim().toLowerCase(),
-    (item.commitSha ?? "").trim().toLowerCase(),
-    item.path ?? "",
-  ].join("\n");
-}
-```
-
-Une référence `rejected` ou `incoherent` n'est pas remplacée par une autre disponibilité de la même identité. Le collecteur compare les pièces minimales avec cette clé, dépôt compris.
-
-## Parcours intégrés
-
-PostgreSQL e2e, Cursor SCRIPTED, GitHub SCRIPTED, Nora simulée. Services, API `GET /qualification`, projection `projectRealizationFollowup`, `resolveRealizationContinuityContext`, `authorizedReaderLines`, `readSdkOriginalReport`, `readHeldProduction`.
-
-**Parcours A.** Contrat `gitNeed: not_required`, `publicationOps: []`. Rapport Markdown sans JSON, sans manifeste. Attentes `not_planned` / `not_planned`. Aucune qualification. Le handoff Git du triple reste `not_received`. La ligne interne éventuelle est supprimée avant la lecture. L'API répond `qualification: null`, `availability: available`, `qualificationState: pending`, rapport utilisable. Le suivi est `finished_available`. La continuité est `authorized`, `qualificationId` null, contrat et version de la tentative. `authorizedReaderLines` contient « Rapport Cursor consulté ». `readSdkOriginalReport` renvoie le texte. Un autre pilote est `DENIED`.
-
-**Lecture sans publication.** `gitEffect: read` et `publicationOps: []`. Les deux attentes sont `not_planned`. Le dossier API est `available`.
-
-**Parcours B.** Contrat de publication et fence `sfia-git-piece`. Aucune qualification. L'API voit le rapport utilisable, la production utilisable, la limite `EXPECTATION_NOT_ESTABLISHED` (le handoff n'est pas déclaré, donc pas satisfait), disponibilité `partial`. `readHeldProduction` lit `docs/note.md` au commit. Après `detachProjectLink`, le rapport SDK reste `CONSULTED` et le fichier est `DENIED`. Aucun nouvel envoi Cursor.
-
-## Non-régression
-
-25 suites, **196 PASS**. Build `next build` PASS, avertissements préexistants, typecheck passé. Navigateur authentifié : **BROWSER NOT RUN**. Le harness Playwright utiliserait un login de test, non activé sur DEV ni RECETTE.
-
-Oracle remplacé : le suivi ne traite plus `unknown` comme une restitution complète. Ancienne règle : absence de pièce non `expected` = satisfaite. Arbitrage : `unknown` est une attente non établie. Garantie : le dossier reste listé ; une pièce `expected` absente reste un écart.
+Oracle modifié : `PARTIAL` + `collectedAt` seul n'est plus une collecte conclue. La garantie de non-rejeu concerne `restitutionCompletedAt`. Une collecte interrompue avant le dossier reprend par `qualify`.
 
 ## Réserves
 
-Qualité Nora LIVE. Publication et collecte Git réelles. Parcours navigateur. CA07. Réception N05–N06. N07 non développé. Le support interne `realizationHandoffs` peut encore exister pour porter un texte ; il n'est pas un Review Handoff Git de Cursor. Le contenu accessible d'un fichier n'établit pas que Cursor l'a créé.
-
-## Dette
-
-| Propriétaire | Impact | Sortie |
-|---|---|---|
-| `realizationHandoffs` interne | une ligne technique peut exister sans publication Git | ne pas la présenter comme un handoff Cursor ; déjà distinguée dans le triple |
-| Boot | une pièce `not_observed` n'est pas rejouée à chaque démarrage | reprise explicite ou pièce `inaccessible` |
-| DEV 3100 | le processus n'a pas été redémarré | ne pas confondre avec le build |
+Nora LIVE, Git réel, CA07, réception N05–N06, navigateur. Le contenu lu n'établit pas que Cursor l'a produit. N07 n'est pas commencé.
 
 ---
 
@@ -203,6 +155,4 @@ Qualité Nora LIVE. Publication et collecte Git réelles. Parcours navigateur. C
 
 ### PUBLICATION DEV — INSTRUCTION COMPLÉMENTAIRE MORRIS
 
-Vérifier le handoff et le source `ef53e9811a055669b1a1921117a1f151d38fef3e`.
-
-Priorités : convergence des attentes ; rapport Markdown issu du collecteur ; séparation des droits SDK et Git ; identité dépôt/SHA/chemin ; dossier sans verdict ; continuité Nora ; non-régression. Compléter par Git.
+ChatGPT doit vérifier le handoff, le registre section 6 et le source `24db093330692e886310cf3f57aa116ce57482a9`. Vérifier E1–E12 et R1–R5, les payloads, les droits SDK et Git, l'historique, la coexistence des formats, la reprise et l'absence de satisfaction métier heuristique. Compléter par Git. Aucune réception ni promotion implicite.
