@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 12/12/2026 — continuité Nora et restitutions connues
+
+La continuation lit le contrat enregistré sans outil d'écriture. La préparation connaît le rapport SDK et le Review Handoff sans les interdire. Une conversation ordinaire identifie une réalisation existante et consulte un résultat disponible, sans verdict de conformité. Le manifeste absent n'est plus une exigence d'affichage. 130 tests ciblés PASS. Build de production PASS, BUILD_ID local `Zp-mcuqXtC9nv_8YGNAB1`, non servi. S6 / CA07 LIVE NOT RUN, différé par Morris. Réception N05–N06 non prononcée.
+
 ## Checkpoint — 12/12/2026 — droits Git courants
 
 Un dépôt `withdrawn` n'ouvre plus les contenus Git. Le rapport SDK reste consultable. Le verdict protégé n'est plus un champ structuré. Le workspace filtre avant troncature. Une référence seulement identifiée ne rend pas le dossier complet. 199 PASS sur 25 suites. Build PASS. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.

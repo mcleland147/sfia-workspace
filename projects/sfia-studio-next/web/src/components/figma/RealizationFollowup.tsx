@@ -378,12 +378,16 @@ export function RealizationFollowup(props: Props) {
                   </li>
                 ))}
               </ul>
-              <h4>Manifeste de collecte</h4>
-              <ul className="fig-followup-files">
-                {manifestRefs.length === 0 ? <li>Manifeste non distingué dans les références collectées.</li> : manifestRefs.map((item) => (
-                  <li key={item.path}><span>{item.path}</span><span>{item.reason}</span></li>
-                ))}
-              </ul>
+              {manifestRefs.length > 0 ? (
+                <>
+                  <h4>Manifeste enregistré</h4>
+                  <ul className="fig-followup-files">
+                    {manifestRefs.map((item) => (
+                      <li key={item.path}><span>{item.path}</span><span>{item.reason}</span></li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
               <h4>Référence native au rapport SDK</h4>
               <ul className="fig-followup-files">
                 {nativeRefs.length === 0 ? <li>Aucune référence native distincte des fichiers Git.</li> : nativeRefs.map((item) => (

@@ -376,7 +376,7 @@ export function ContractViewer(props: {
                           );
                         })}
                         <div data-testid="contract-restitution-format">
-                          <p className="fig-cv-engagement-label">Format et manifeste</p>
+                          <p className="fig-cv-engagement-label">Format de restitution</p>
                           {(() => {
                             const stored = c.acceptance?.commonObligations?.restitutionFormatText ?? "";
                             const reading = restitutionFormatReading(stored);

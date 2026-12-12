@@ -156,3 +156,16 @@ Références : décision du 12/12 §5, contrat d'architecture §19, handoff 067c
 | UX-01/02, S1/S4 | Corrections en code à confirmer sur parcours ; fraîcheur fournisseur non démontrée. Retests ciblés, pas de nouveau superviseur. |
 
 LECT-01/02 : plafond 64k et pagination implémentés statiquement, réserves ci-dessus. Review Pack précédent incomplet malgré publication distante conforme ; prochain pack FULL doit couvrir toutes créations et modifications, y compris tests et docs. Aucun statut de clôture anticipé.
+
+## 11. Continuité post-persistance et restitutions connues — 12/12/2026
+
+Preuves d'entrée sur `33c4cb39` : S0 PASS ; S1 PASS avec préparation des restitutions discordante ; S2 PASS avec 24-R3 ; S3 PASS Morris ; S4 et S5 comportements LIVE prouvés sur les tentatives citées au suivi §39 ; S7 PASS utilisateur, sans vérification DB indépendante. S6 / CA07 LIVE DEFERRED BY MORRIS, NOT RUN. STOP inchangé.
+
+| Entrée | Cause et correction de ce lot |
+|---|---|
+| 24-R3 | La continuation transmettait la version et n'attachait pas `read_project_contract`, parce que `generateNoraReply` n'avait pas de `toolScope`. La continuation reçoit maintenant l'identité du projet et les lecteurs existants. L'outil d'enregistrement n'est pas attaché. Le plafond reste 64 000 caractères. |
+| Préparation | La consigne disait de ne pas ajouter les obligations de restitution. Nora inventait alors des exclusions qui contredisaient le handoff matérialisé ensuite. La préparation connaît le rapport SDK et le Review Handoff comme dus, sans recopier leur texte et sans les interdire. `projectDeliverables` distingue le livrable projet. |
+| Continuité factuelle | Les lecteurs D8 exigeaient un `attemptId` déjà fourni. Une conversation ordinaire peut lister les réalisations du projet puis lire une tentative nommée. Aucune tentative n'est choisie en cas d'ambiguïté. La disponibilité n'est pas la conformité. N07 n'est pas construit. |
+| Présentation | L'absence de manifeste n'affiche plus une exigence. Un manifeste historique enregistré reste visible. Les trois rubriques restent. |
+
+Réception N05–N06 non prononcée. S4-OBS-02 reste une réserve. Aucun rejeu des réalisations S4 et S5.

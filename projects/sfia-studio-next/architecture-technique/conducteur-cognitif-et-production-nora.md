@@ -1,3 +1,7 @@
+# Note factuelle — 12/12/2026 — lecture après enregistrement
+
+La continuation qui suit un enregistrement reçoit les lecteurs de contrat du projet. Elle ne reçoit pas l'outil qui enregistre une autre version. La préparation sait que Studio ajoute le rapport SDK et le Review Handoff : elle ne recopie pas leur texte et ne les interdit pas. Une conversation ordinaire peut lister les réalisations du projet et lire un résultat déjà disponible. Cette disponibilité n'est pas une conformité.
+
 # Note factuelle — 12/12/2026 — dossier sans verdict préalable
 
 Nora peut recevoir le rapport d'une réalisation qui n'a pas encore d'avis métier. Une révocation Git ne retire pas ce rapport. Elle retire les pièces Git et l'analyse qui peut les citer. Voir le suivi §33.

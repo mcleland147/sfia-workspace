@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 12/12/2026 — corrections de continuité, réception non prononcée
+
+S0 PASS. S1 PASS avec anomalie de préparation des restitutions. S2 PASS avec anomalie de continuité post-persistance. S3 PASS fonctionnel, Morris. S4 et S5 comportements LIVE prouvés sur `33c4cb39`, non rejoués. S6 DEFERRED BY MORRIS, CA07 LIVE NOT RUN. S7 PASS, validation utilisateur de la conservation, sans vérification DB indépendante. Ce lot corrige la lecture post-persistance, la connaissance des restitutions habituelles, la découverte factuelle des réalisations et l'affichage du manifeste. Il ne qualifie pas la conformité. N05 FINALIZATION IN PROGRESS. N06 RECEPTION NOT GRANTED. N07 DEFERRED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le checkpoint du 09/12 ci-dessous reste historique.
+
 ## ÉTAT COURANT — 09/12/2026 — N05 intégré sur main, CI post-merge verte ; préparation N06 sans GO
 
 N05 ACCEPTED WITH RESERVES — SORTIE DE PHASE VALIDÉE PAR MORRIS ; E4 ACCEPTED WITH RESERVES BY MORRIS — macro-lot réceptionné ; RECETTE CANDIDATE ACCEPTED WITH RESERVES (c664fdd9, build bSNjwhFFCJnGOdOop14uv) ; GITHUB APP RECETTE ALIGNMENT CONFIRMED (Morris + ChatGPT) ; N05 INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED ; N06 NOT AUTHORIZED / NOT RUN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

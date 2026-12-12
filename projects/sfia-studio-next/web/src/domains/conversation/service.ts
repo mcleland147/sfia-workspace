@@ -5699,6 +5699,14 @@ export async function postUserMessageAndNora(
             conversationId: reserved.conversationId,
             turnId: reserved.commandId,
           },
+          consultation: ctx.project?.id
+            ? {
+                pilotId,
+                projectId: ctx.project.id,
+                preparationId,
+                operationId: reserved.commandId,
+              }
+            : null,
         });
         const restitutionUsable =
           continued.status === "COMPLETE" &&

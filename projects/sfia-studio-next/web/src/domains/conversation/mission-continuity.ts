@@ -328,7 +328,7 @@ export function applicativeFactsForNora(input: {
 
 /**
  * One continuation after the turn's operations. Reuses generateNoraReply.
- * No tools: the facts are already observed, and this call must not open a new effect.
+ * Contract reading is available. Recording another version is not.
  * When the caller still holds the same cognitive work, its already counted
  * resources bind the existing emission guard. Absent resources mean this
  * invocation is not that work.
@@ -342,6 +342,13 @@ export async function cognitiveContinueFromFacts(input: {
   workResources?: Parameters<typeof generateNoraReply>[0]["workResources"];
   usageIdentity?: Parameters<typeof generateNoraReply>[0]["usageIdentity"];
   durableEmission?: Parameters<typeof generateNoraReply>[0]["durableEmission"];
+  /** Server identities. Enables contract reading. Does not enable a new version. */
+  consultation?: {
+    pilotId: string;
+    projectId: string;
+    preparationId: string;
+    operationId: string;
+  } | null;
 }): Promise<Awaited<ReturnType<typeof generateNoraReply>>> {
   if (input.cognitiveWorkId && !input.workResources) {
     const { unavailableQualification } = await import("./semantic-qualification");
@@ -370,7 +377,7 @@ export async function cognitiveContinueFromFacts(input: {
       `${APPLICATIVE_FACTS_MARKER} (non négociables — ne pas les contredire)\n` +
       `${input.factsBlock}\n\n` +
       `Produis une restitution fidèle à ces faits. N'affirme aucun effet absent de cette liste. ` +
-      `Si contract recorded=true, la version citée est enregistrée : ne demande pas de la retransmettre et n'affirme pas qu'elle est absente. ` +
+      `Si contract recorded=true, la version citée est enregistrée : les outils de lecture peuvent l'ouvrir. Ne demande pas de la retransmettre et n'enregistre pas une autre version. ` +
       `Si des étapes restent dans l'intention, propose la suite sans réexécuter les effets confirmés.`,
     contextSnippets: input.contextSnippets,
     cognitiveWorkId: input.cognitiveWorkId ?? null,
@@ -379,8 +386,17 @@ export async function cognitiveContinueFromFacts(input: {
     usageIdentity: input.usageIdentity,
     durableEmission: input.durableEmission ?? null,
     finalizationOnly: Boolean(input.cognitiveWorkId),
+    continuationReadOnly: true,
     boundedSpecialist: true,
     specialistMaxTurns: 2,
+    toolScope: input.consultation
+      ? {
+          pilotId: input.consultation.pilotId,
+          projectId: input.consultation.projectId,
+          preparationId: input.consultation.preparationId,
+          operationId: input.consultation.operationId,
+        }
+      : undefined,
   });
   if (input.cognitiveWorkId && input.usageIdentity?.ownerPilotId) {
     const usageKnown =

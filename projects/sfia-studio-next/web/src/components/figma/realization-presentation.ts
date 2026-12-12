@@ -225,7 +225,6 @@ export function restitutionReading(kind: "sdk" | "handoff" | "git"): { title: st
       "Référence exacte d'un artefact qui reste dans son outil.",
       "Branche, commit et push sont autorisables, pas exécutés d'office.",
       "Aucun autre distant, aucune branche protégée, aucune pull request, aucun merge, aucun force-push.",
-      "Le manifeste identifie chaque élément. Le rapport porte sa référence.",
     ],
   };
 }
