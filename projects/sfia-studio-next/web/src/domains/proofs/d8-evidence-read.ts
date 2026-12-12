@@ -885,6 +885,7 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
     plan = null;
   }
   const repository =
+    held.repository?.trim() ||
     plan?.gitScope?.repositoryFullName?.trim() ||
     live.tripleRestitution?.productions?.repository?.trim() ||
     "";

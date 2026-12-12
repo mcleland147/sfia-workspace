@@ -715,21 +715,59 @@ export async function collectTripleRestitution(input: {
     }
   }
 
+  const mandateRepository = canonicalGitHubRepository(
+    plan.gitScope?.repositoryFullName ?? null,
+  ).canonical;
+  const reportRejected = sdk.availability === "rejected" || sdk.availability === "incoherent";
+  const priorRefs = prior?.productionRefs ?? [];
+  const retryable = priorRefs.some(
+    (item) => item.availability === "inaccessible" || item.availability === "not_observed",
+  );
   if (
     original?.originalText &&
     !original.secretRestricted &&
-    productionRefs.length === 0
+    !reportRejected &&
+    (priorRefs.length === 0 || retryable)
   ) {
     const pieces = parseMinimalGitPieces(original.originalText);
     if (pieces.length > 0) {
       const sources = await listProjectGitSources(input.pilotId, input.projectId);
-      const nextRefs: TripleRestitution["productionRefs"] = [];
+      const kept = priorRefs.filter(
+        (item) => item.availability !== "inaccessible" && item.availability !== "not_observed",
+      );
+      const nextRefs: NonNullable<TripleRestitution["productionRefs"]> = [...kept];
       for (const piece of pieces) {
-        const source = sources.find((item) => item.fullName === piece.repository);
+        const already = kept.find(
+          (item) => item.path === piece.path && item.commitSha === piece.commit,
+        );
+        if (already) continue;
+        const canonicalPiece = canonicalGitHubRepository(piece.repository).canonical;
+        if (!mandateRepository) {
+          nextRefs.push({
+            path: piece.path,
+            commitSha: piece.commit,
+            repository: canonicalPiece,
+            availability: "received",
+            reason: "MANDATE_REPOSITORY_UNSTATED",
+          });
+          continue;
+        }
+        if (!canonicalPiece || canonicalPiece !== mandateRepository) {
+          nextRefs.push({
+            path: piece.path,
+            commitSha: piece.commit,
+            repository: canonicalPiece,
+            availability: "rejected",
+            reason: "MANDATE_REPOSITORY_MISMATCH",
+          });
+          continue;
+        }
+        const source = sources.find((item) => item.fullName === canonicalPiece);
         if (!source) {
           nextRefs.push({
             path: piece.path,
             commitSha: piece.commit,
+            repository: canonicalPiece,
             availability: "rejected",
             reason: "REPOSITORY_NOT_AUTHORIZED",
           });
@@ -745,19 +783,21 @@ export async function collectTripleRestitution(input: {
         nextRefs.push({
           path: piece.path,
           commitSha: piece.commit,
+          repository: canonicalPiece,
           availability: pieceRead.error ? "inaccessible" : "accessible",
-          reason: pieceRead.error ?? null,
+          reason: pieceRead.error ?? "CONTENT_ACCESSIBLE_ATTRIBUTION_UNPROVEN",
         });
       }
       productionRefs = nextRefs;
-      if (nextRefs.some((item) => item.availability === "accessible")) {
+      const accessible = nextRefs.find((item) => item.availability === "accessible");
+      if (accessible) {
         productions = state("publication_observed", "GIT", {
           mode: gitMode,
-          repository: pieces[0]?.repository ?? null,
-          commitSha: pieces[0]?.commit ?? null,
-          path: pieces[0]?.path ?? null,
+          repository: accessible.repository ?? null,
+          commitSha: accessible.commitSha,
+          path: accessible.path,
           bounded: true,
-          reason: "MINIMAL_GIT_PIECE",
+          reason: "MINIMAL_GIT_PIECE_ATTRIBUTION_UNPROVEN",
         });
       }
     }

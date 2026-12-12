@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 12/12/2026 — finalisation simplification
+
+Reprise pré-effet sur les octets historiques. Collecte `sfia-git-piece` corrélée au mandat, reprisable, sans attribution inventée. Réception sans verdict métier automatique. Dossier proportionné aux attentes. 195 PASS sur 27 suites. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.
+
 ## Checkpoint — 12/12/2026 — simplification réalisation gouvernée
 
 Contrôle toujours vrai retiré. Transmission du Oui bornée au contrat confirmé. Référence Git `sfia-git-piece` vérifiée sans manifeste. Autorité Git directe Studio conservée. 192 PASS sur les suites V0.2. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée. Réception non prononcée.

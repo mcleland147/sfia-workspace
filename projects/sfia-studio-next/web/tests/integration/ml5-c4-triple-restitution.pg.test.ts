@@ -465,6 +465,54 @@ describe("C4 triple restitution", () => {
     expect(live.sdkOriginalReport?.originalText).toContain("Publication déclarée");
   });
 
+  it("collects a markdown git piece on the mandate repository and rejects another repository", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const sha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/piece", {
+      "docs/missing.md": "absent-from-second-read",
+      "docs/note.md": "guide",
+    });
+    const fence = (path: string, repository = attached.repo.fullName) =>
+      ["```sfia-git-piece", `repository: ${repository}`, `commit: ${sha}`, `path: ${path}`, "```"].join("\n");
+    __setScriptedResultFactoryForTests(
+      () => `Rapport libre.\n\n${fence("docs/absent.md")}\n\n${fence("docs/note.md")}`,
+    );
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1)
+    )[0]!;
+    const live = JSON.parse(row.resultJson) as CursorLiveProjection;
+    expect(live.sdkOriginalReport?.originalText).toContain("Rapport libre");
+    const refs = live.tripleRestitution?.productionRefs ?? [];
+    expect(refs.find((item) => item.path === "docs/note.md")?.availability).toBe("accessible");
+    expect(refs.find((item) => item.path === "docs/note.md")?.repository).toBe(attached.repo.fullName);
+    expect(refs.find((item) => item.path === "docs/note.md")?.reason).toBe(
+      "CONTENT_ACCESSIBLE_ATTRIBUTION_UNPROVEN",
+    );
+    expect(live.tripleRestitution?.productions.repository).toBe(attached.repo.fullName);
+    expect(live.tripleRestitution?.productions.path).toBe("docs/note.md");
+
+    const foreign = await readyContract(await attachedProject());
+    __setScriptedResultFactoryForTests(
+      () => `Rapport.\n\n${["```sfia-git-piece", "repository: other/repository", `commit: ${sha}`, "path: docs/note.md", "```"].join("\n")}`,
+    );
+    await dispatchCursorExecution({
+      pilotId: foreign.seeded.pilotId,
+      projectId: foreign.seeded.projectId,
+      attemptId: foreign.attemptId,
+    });
+    const foreignRow = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, foreign.attemptId)).limit(1)
+    )[0]!;
+    const foreignLive = JSON.parse(foreignRow.resultJson) as CursorLiveProjection;
+    expect(foreignLive.tripleRestitution?.productionRefs?.[0]?.reason).toBe("MANDATE_REPOSITORY_MISMATCH");
+    expect(foreignLive.tripleRestitution?.productions.availability).not.toBe("publication_observed");
+  });
+
   it("does not read Git from a non-JSON or mismatched report", async () => {
     const attached = await attachedProject();
     const ready = await readyContract(attached);

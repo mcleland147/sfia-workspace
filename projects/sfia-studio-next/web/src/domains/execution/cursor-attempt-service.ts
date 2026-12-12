@@ -1320,6 +1320,7 @@ export async function dispatchCursorExecution(input: {
   // Crash between this point and SDK ⇒ priorSendMayHaveOccurred ⇒ no blind redispatch.
   // A qualified pre-effect resume consumes its own one-shot claim and keeps the historical timestamps.
   let claimed: { claim: { claimToken: string }; sendRequestedAt: string | null } | null;
+  let historicalTransmission: string | null = null;
   if (resumeEligible) {
     if (!live.transmissionFingerprint) {
       throw new StudioError(
@@ -1329,40 +1330,17 @@ export async function dispatchCursorExecution(input: {
       );
     }
     const storedTransmission = live.transmissionText ?? "";
-    const storedMatches =
-      storedTransmission.length > 0 &&
-      transmissionFingerprint(storedTransmission) === live.transmissionFingerprint;
-    const markdown = projectIntegralContract({
-      contractId: contract.id,
-      contractKey: contract.contractKey,
-      version: contract.version,
-      fingerprint: contract.fingerprint,
-      status: contract.status,
-      interventionId: contract.interventionId,
-      correctsContractId: contract.correctsContractId,
-      originAttemptId: contract.originAttemptId,
-      body: technicalContractFromRow(contract).body,
-    });
-    const resumedText = storedMatches
-      ? storedTransmission
-      : projectCursorTransmission({
-          contractMarkdown: markdown,
-          attemptId: row.id,
-          pilotId: input.pilotId,
-          projectId: input.projectId,
-          mode: plan.effectProviderMode,
-          workspaceCwd: plan.workspaceCwd,
-          decisionId: row.decisionId,
-          qualificationRef: plan.qualificationRef ?? null,
-          executionConfirmed: true,
-        });
-    if (transmissionFingerprint(resumedText) !== live.transmissionFingerprint) {
+    if (
+      !storedTransmission ||
+      transmissionFingerprint(storedTransmission) !== live.transmissionFingerprint
+    ) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
-        "La transmission historique ne correspond plus au contrat — aucun envoi",
+        "Transmission historique absente ou incohérente — aucun envoi",
         { exposeMessage: true },
       );
     }
+    historicalTransmission = storedTransmission;
     if (plan.effectProviderMode === "LIVE") {
       try {
         await assertLiveCursorIdentityReady();
@@ -1477,29 +1455,42 @@ export async function dispatchCursorExecution(input: {
       }
       realEffectAuthorized = true;
     }
-    const markdown = projectIntegralContract({
-      contractId: freshContract.id,
-      contractKey: freshContract.contractKey,
-      version: freshContract.version,
-      fingerprint: freshContract.fingerprint,
-      status: freshContract.status,
-      interventionId: freshContract.interventionId,
-      correctsContractId: freshContract.correctsContractId,
-      originAttemptId: freshContract.originAttemptId,
-      body: freshBody,
-    });
-    transmissionText = projectCursorTransmission({
-      contractMarkdown: markdown,
-      attemptId: row.id,
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      mode: plan.effectProviderMode,
-      workspaceCwd: plan.workspaceCwd,
-      decisionId: freshAttempt?.decisionId ?? row.decisionId,
-      qualificationRef: plan.qualificationRef ?? null,
-      executionConfirmed: true,
-    });
-    transmissionFp = transmissionFingerprint(transmissionText);
+    if (historicalTransmission) {
+      const freshFp = parseLive(freshAttempt?.resultJson).transmissionFingerprint ?? "";
+      if (freshFp !== transmissionFingerprint(historicalTransmission)) {
+        throw new StudioError(
+          "REQUIRES_REQUALIFICATION",
+          "La transmission historique ne correspond plus après le claim — aucun envoi",
+          { exposeMessage: true },
+        );
+      }
+      transmissionText = historicalTransmission;
+      transmissionFp = freshFp;
+    } else {
+      const markdown = projectIntegralContract({
+        contractId: freshContract.id,
+        contractKey: freshContract.contractKey,
+        version: freshContract.version,
+        fingerprint: freshContract.fingerprint,
+        status: freshContract.status,
+        interventionId: freshContract.interventionId,
+        correctsContractId: freshContract.correctsContractId,
+        originAttemptId: freshContract.originAttemptId,
+        body: freshBody,
+      });
+      transmissionText = projectCursorTransmission({
+        contractMarkdown: markdown,
+        attemptId: row.id,
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        mode: plan.effectProviderMode,
+        workspaceCwd: plan.workspaceCwd,
+        decisionId: freshAttempt?.decisionId ?? row.decisionId,
+        qualificationRef: plan.qualificationRef ?? null,
+        executionConfirmed: true,
+      });
+      transmissionFp = transmissionFingerprint(transmissionText);
+    }
     const freshLive = parseLive(freshAttempt?.resultJson);
     await persistCursorOwnedResult({
       attemptId: row.id,
@@ -2798,9 +2789,10 @@ async function presentLiveForConsultation(
   const canonical = canonicalGitHubRepository(declared);
   const repository = canonical.canonical;
   const { listProjectGitSources, readGitFile } = await import("@/domains/integrations/resource-service");
-  const sources = repository ? await listProjectGitSources(pilotId, projectId) : [];
+  const sources = await listProjectGitSources(pilotId, projectId);
   const source = sources.find((item) => item.fullName === repository);
-  if (!source) {
+  const refsHaveRepository = (visibleTriple.productionRefs ?? []).some((item) => item.repository?.trim());
+  if (!source && !refsHaveRepository) {
     const currentAccess = !declared ? "not_collected" as const : !repository ? "unidentified" as const : "inaccessible" as const;
     return {
       ...base,
@@ -2820,15 +2812,21 @@ async function presentLiveForConsultation(
   }
   const productionRefs = [];
   for (const item of (visibleTriple.productionRefs ?? []).slice(0, 12)) {
-    if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible") {
-      productionRefs.push({ ...item, currentAccess: "authorized" as const, content: null });
+    const itemRepository = item.repository?.trim() || repository;
+    const itemSource = sources.find((candidate) => candidate.fullName === itemRepository) ?? null;
+    if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible" || !itemSource) {
+      productionRefs.push({
+        ...item,
+        currentAccess: itemSource ? ("authorized" as const) : ("unidentified" as const),
+        content: null,
+      });
       continue;
     }
     try {
       const file = await readGitFile({
         pilotId,
         projectId,
-        repositoryId: source.repositoryId,
+        repositoryId: itemSource.repositoryId,
         path: item.path,
         ref: item.commitSha,
       });
@@ -2852,8 +2850,8 @@ async function presentLiveForConsultation(
     ...base,
     tripleRestitution: {
       ...visibleTriple,
-      handoff: { ...visibleTriple.handoff, currentAccess: "authorized" },
-      productions: { ...triple.productions, currentAccess: "authorized" },
+      handoff: { ...visibleTriple.handoff, currentAccess: source ? "authorized" : "unidentified" },
+      productions: { ...triple.productions, currentAccess: source ? "authorized" : "unidentified" },
       productionRefs,
     },
   };

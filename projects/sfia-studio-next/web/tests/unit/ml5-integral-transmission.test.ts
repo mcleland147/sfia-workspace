@@ -111,6 +111,7 @@ describe("integral transmission", () => {
     });
     expect(sent.startsWith(markdown)).toBe(true);
     expect(sent).toContain("Ces métadonnées identifient la tentative");
+    expect(sent).toContain("sfia-git-piece");
     expect(sent).toContain("Le Pilote a confirmé l'exécution de cette version exacte");
     expect(sent).toContain("n'élargit pas le mandat");
     const unconfirmed = projectCursorTransmission({

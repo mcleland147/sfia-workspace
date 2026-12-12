@@ -22,7 +22,7 @@ import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult } fr
 import { createTechnicalContract } from "@/domains/execution/technical-contract";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
-import { __resetScriptedCursorRunsForTests, __setLocalSdkStoreReaderForTests, readScriptedAdapterInvocations, readScriptedDispatchCount, readScriptedIdempotentReplayCount } from "@/domains/execution/cursor-sdk-adapter";
+import { __resetScriptedCursorRunsForTests, __setLocalSdkStoreReaderForTests, readScriptedAdapterInvocations, readScriptedDispatchCount, readScriptedIdempotentReplayCount, readScriptedTransmission } from "@/domains/execution/cursor-sdk-adapter";
 import { continuityTestHooks } from "@/domains/execution/realization-continuity";
 import { insertRestriction, markDecisionState } from "@/domains/decisions/service";
 import { projectCursorTransmission, projectIntegralContract, technicalContractFromRow } from "@/domains/execution/technical-contract";
@@ -634,29 +634,14 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       workspaceCwd: string;
       qualificationRef?: string | null;
     };
-    const fingerprint = transmissionFingerprint(
-      projectCursorTransmission({
-        contractMarkdown: projectIntegralContract({
-          contractId: contract.id,
-          contractKey: contract.contractKey,
-          version: contract.version,
-          fingerprint: contract.fingerprint,
-          status: contract.status,
-          interventionId: contract.interventionId,
-          correctsContractId: contract.correctsContractId,
-          originAttemptId: contract.originAttemptId,
-          body: technicalContractFromRow(contract).body,
-        }),
-        attemptId: prep.attemptId,
-        pilotId: s.pilotId,
-        projectId: s.projectId,
-        mode: plan.effectProviderMode,
-        workspaceCwd: plan.workspaceCwd,
-        decisionId: before.decisionId,
-        qualificationRef: plan.qualificationRef ?? null,
-        executionConfirmed: true,
-      }),
-    );
+    const historicalTransmission = [
+      "Contrat historique avant le contexte de confirmation.",
+      `tentative ${prep.attemptId}`,
+      "Ces métadonnées identifient la tentative. Elles ne modifient pas la mission.",
+    ].join("\n");
+    const fingerprint = transmissionFingerprint(historicalTransmission);
+    expect(historicalTransmission).not.toContain("Le Pilote a confirmé");
+    expect(historicalTransmission).not.toContain("sfia-git-piece");
     await db
       .update(effectAttempts)
       .set({
@@ -664,6 +649,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
         resultJson: JSON.stringify({
           sendRequestedAt: "2026-11-30T16:57:02.255Z",
           providerInvokedAt: "2026-11-30T16:57:03.541Z",
+          transmissionText: historicalTransmission,
           transmissionFingerprint: fingerprint,
           terminalStatus: "error",
           preEffectRefusal: {
@@ -686,6 +672,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       attemptId: prep.attemptId,
     });
     expect(resumed.status).toBe("COMPLETED");
+    expect(readScriptedTransmission(prep.attemptId)).toBe(historicalTransmission);
     expect(readScriptedDispatchCount()).toBe(1);
     const after = (
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, prep.attemptId)).limit(1)

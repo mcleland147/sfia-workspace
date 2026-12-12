@@ -764,3 +764,15 @@ GO Morris de construction sur l'architecture V0.2 (`db5015e4`). Fast-forward doc
 **Réserves.** Qualité cognitive LIVE, publication Git réelle, collecte d'une production distante, CA07, réception N05–N06. La tentative documentaire Procura n'est pas relancée.
 
 **Statut :** N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. RECETTE inchangée.
+
+## 32. Checkpoint — finalisation de la simplification — 12/12/2026
+
+Revue ChatGPT de `7644d083` : trois écarts. GO Morris de finalisation, sans nouvel arbitrage.
+
+**Transmission.** La reprise pré-effet n'envoie plus une projection reconstruite. Les octets dont l'empreinte a été vérifiée sont ceux passés à `dispatchCursorRun`. Un texte absent ou divergent est refusé. Les nouvelles transmissions indiquent la convention `sfia-git-piece`.
+
+**Collecte.** Une fence n'est lue que si le rapport n'est pas rejeté. Le dépôt est comparé au mandat. Chaque référence conserve son dépôt. La pièce agrégée est la première accessible, pas la première déclarée. Une lecture inaccessible peut être reprise. L'accès au contenu n'est pas une preuve d'attribution.
+
+**Dossier.** Le pipeline nominal ne crée plus de qualification métier et n'applique plus l'heuristique de critères. Le dossier est disponible sans handoff ni production Git lorsque ces attentes sont `not_planned` et que le rapport est reçu. Une analyse Nora explicite peut ouvrir un support d'avis, sans verdict automatique à la réception.
+
+**Preuves.** 27 suites, 195 PASS. Navigateur authentifié NOT RUN. RECETTE non modifiée.

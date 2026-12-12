@@ -21,6 +21,46 @@ describe("realization dossier", () => {
     expect(dossier.filesCreated.state).toBe("unknown");
   });
 
+  it("treats a report-only mission as available when Git and handoff are not planned", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_report",
+      status: "COMPLETED",
+      contractId: "tctr_report",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" },
+        tripleRestitution: {
+          sdk: { availability: "received", contentFingerprint: "sha" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "not_received" },
+        },
+      },
+    });
+    expect(dossier.availability).toBe("available");
+    expect(dossier.qualification).toBe("pending");
+  });
+
+  it("keeps a partial dossier when an expected Git production is missing", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_git_missing",
+      status: "COMPLETED",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "expected",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" },
+        tripleRestitution: {
+          sdk: { availability: "received", contentFingerprint: "sha" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "not_received" },
+        },
+      },
+    });
+    expect(dossier.availability).toBe("partial");
+  });
+
   it("keeps a partial dossier when the report exists and the handoff does not", () => {
     const dossier = assessRealizationDossier({
       attemptId: "efx_partial",

@@ -20,7 +20,6 @@ import {
   realizationQualifications,
   technicalContracts,
 } from "@/db/schema";
-import { newId } from "@/lib/ids";
 import {
   buildDeterministicDossierSynthesis,
   buildNoraCognitiveAnalysisPrompt,
@@ -28,9 +27,7 @@ import {
   type CriterionEvaluation,
 } from "@/domains/proofs/cursor-qualify";
 import {
-  qualifyFromStudioFeed,
   resolveStudioRestitutionAccess,
-  studioFeedFromSources,
   type StudioRetainedObservations,
 } from "@/domains/proofs/studio-qualification";
 import {
@@ -49,10 +46,7 @@ import {
   readStudioVerificationArtifact,
   matchCriterionToVerifyId,
 } from "@/domains/proofs/studio-isolated-verify";
-import {
-  heuristicCognitiveCriterionAssessments,
-  applyCognitiveAssessmentsToEvidence,
-} from "@/domains/proofs/d8-cognitive-criterion-eval";
+import { gitProductionsExpectation, reviewHandoffExpectation } from "./git-mandate";
 import {
   ingestRealizationHandoff,
   type HandoffManifest,
@@ -1075,60 +1069,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
         attemptId: row.id,
         contractFingerprint: plan.contractFingerprint,
       });
-  limits.push(...evidence.limits);
-
-  // C24 reprise — LIVE Nora cognitive criterion assessment is nominal;
-  // heuristic is an explicitly labelled fallback only.
-  let cogAssessments = heuristicCognitiveCriterionAssessments({
-    criteria: acceptanceCriteria,
-    criterionEvidence: evidence.criterionEvidence,
-  });
-  const wantCriteriaLive =
-    !retainedBefore &&
-    input.attachNoraCognitive !== false &&
-    (process.env.SFIA_D8_COGNITIVE_CRITERIA_LIVE || "1").trim() !== "0" &&
-    (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "1").trim() !== "0";
-  if (wantCriteriaLive && contract?.preparationId && acceptanceCriteria.length > 0) {
-    try {
-      const { runLiveCognitiveCriterionAssessments } = await import(
-        "@/domains/proofs/d8-cognitive-criterion-eval"
-      );
-      const liveCog = await runLiveCognitiveCriterionAssessments({
-        pilotId: input.pilotId,
-        preparationId: contract.preparationId,
-        projectId: input.projectId,
-        attemptId: row.id,
-        contractTitle,
-        acceptanceCriteria,
-        criterionEvidence: evidence.criterionEvidence,
-        reportExcerpt: (reportMarkdown || "").slice(0, 4000),
-      });
-      if (liveCog.assessments.length > 0) {
-        cogAssessments = liveCog;
-        limits.push("D8_COGNITIVE_CRITERIA_LIVE");
-      } else {
-        limits.push(
-          ...liveCog.limits,
-          "D8_COGNITIVE_CRITERIA_FALLBACK_HEURISTIC",
-        );
-      }
-    } catch (e) {
-      limits.push(
-        `D8_COGNITIVE_LIVE_ERROR:${String((e as Error)?.message ?? e).slice(0, 80)}`,
-        "D8_COGNITIVE_CRITERIA_FALLBACK_HEURISTIC",
-      );
-    }
-  } else {
-    limits.push("D8_COGNITIVE_CRITERIA_HEURISTIC_ONLY");
-  }
-  const applied = applyCognitiveAssessmentsToEvidence({
-    criterionEvidence: evidence.criterionEvidence,
-    assessments: cogAssessments.assessments,
-  });
-  limits.push(...cogAssessments.limits, ...applied.limits);
-  if (cogAssessments.assessments.some((item) => item.judgment === "CONTRADICTS")) {
-    limits.push("COGNITIVE_CONTRADICTION_RECORDED_NON_CERTIFYING");
-  }
+  limits.push(...evidence.limits, "BUSINESS_VERDICT_DEFERRED_TO_NORA");
 
   let handoff = (
     await db
@@ -1231,7 +1172,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     };
   }
 
-  let existingQual = (
+  const existingQual = (
     await db
       .select()
       .from(realizationQualifications)
@@ -1298,6 +1239,8 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     qualificationPresent: Boolean(existingQual),
     noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown),
     handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+    handoffExpectation: reviewHandoffExpectation({ gitScope: plan.gitScope }),
+    productionsExpectation: gitProductionsExpectation(plan.gitScope),
     manifest: access.contentAuthorized ? manifest : null,
     live,
   });
@@ -1315,107 +1258,15 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     };
     live = { ...live, studioQualificationObservations: observations };
   }
-  const q = qualifyFromStudioFeed(
-    studioFeedFromSources({
-      contractFingerprint: plan.contractFingerprint,
-      acceptanceCriteria,
-      expectedProofs,
-      handoffStatus: handoff?.status ?? null,
-      reportMarkdown: (handoff?.reportMarkdown ?? reportMarkdown) || null,
-      handoffManifest: manifest,
-      observations: live.studioQualificationObservations ?? null,
-      planGitRequired: gitRequired,
-      terminalStatus: live.terminalStatus ?? null,
-      dossierContradiction: assessed.contradictions.length > 0,
-      dossierVersion,
-      workSha: assessed.workSha,
-      handoffSha: assessed.handoffSha,
-      handoffIntegrityHash: access.handoff?.integrityHash ?? null,
-      contentAuthorized: access.contentAuthorized,
-    }),
-  ).qualification;
-
-  let qualificationId = existingQual?.id ?? null;
+  const q = {
+    verdict: existingQual?.verdict ?? null,
+    criteria: [] as CriterionEvaluation[],
+    limits: ["FACTUAL_RECEPTION_NO_AUTOMATIC_BUSINESS_VERDICT"],
+    rubrics: [] as unknown[],
+  };
+  const qualificationId = existingQual?.id ?? null;
   if (!existingQual) {
-    // C24 — atomic CAS + D8 insert in one transaction.
-    const id = newId("rqual");
-    const now = new Date();
-    const liveForQual: LiveWithRestitution = {
-      ...live,
-      restitutionPipelineStatus: "QUALIFYING",
-      restitutionHandoffId: handoffId,
-      restitutionDossierVersion: dossierVersion,
-      restitutionOwnerToken: ownerToken,
-      restitutionVersion: version,
-      restitutionLeaseExpiresAt: new Date(
-        Date.now() + RESTITUTION_LEASE_MS,
-      ).toISOString(),
-    };
-    const inserted = await db.transaction(async (tx) => {
-      const cas = await tx
-        .update(effectAttempts)
-        .set({
-          resultJson: JSON.stringify(liveForQual),
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(effectAttempts.id, row.id),
-            sql`${effectAttempts.resultJson}::jsonb->>'restitutionOwnerToken' = ${ownerToken}`,
-            sql`COALESCE((${effectAttempts.resultJson}::jsonb->>'restitutionVersion')::int, 0) = ${version}`,
-            sql`(
-              NULLIF(${effectAttempts.resultJson}::jsonb->>'restitutionLeaseExpiresAt', '') IS NOT NULL
-              AND (${effectAttempts.resultJson}::jsonb->>'restitutionLeaseExpiresAt')::timestamptz > now()
-            )`,
-          ),
-        )
-        .returning({ id: effectAttempts.id });
-      if (!cas[0]) return false;
-      await tx.insert(realizationQualifications).values({
-        id,
-        attemptId: row.id,
-        projectId: input.projectId,
-        pilotId: input.pilotId,
-        handoffId: handoffId,
-        status: "QUALIFIED",
-        rubricsJson: JSON.stringify(q.rubrics),
-        verdict: q.verdict,
-        limitsJson: JSON.stringify([
-          ...q.limits,
-          "AUTONOMOUS_D8_QUALIFICATION_C22",
-          `DOSSIER_VERSION:${dossierVersion}`,
-          "D8_INSERT_ATOMIC_OWNERSHIP",
-          ...limits,
-        ]),
-        historyJson: "[]",
-        noraAnalysisMarkdown: null,
-        noraAnalysisAt: null,
-        createdAt: now,
-        updatedAt: now,
-      });
-      return true;
-    });
-    if (!inserted) {
-      return {
-        ran: true,
-        handoffId,
-        qualificationId: null,
-        handoffStatus,
-        verdict: q.verdict,
-        limits: [...limits, "OWNERSHIP_LOST_ATOMIC_D8_INSERT"],
-        pipelineStatus: "PARTIAL",
-        criteria: q.criteria,
-      };
-    }
-    qualificationId = id;
-    existingQual = (
-      await db
-        .select()
-        .from(realizationQualifications)
-        .where(eq(realizationQualifications.id, id))
-        .limit(1)
-    )[0];
-    limits.push("AUTONOMOUS_D8_INSERTED_ATOMIC");
+    limits.push("BUSINESS_QUALIFICATION_NOT_CREATED");
   } else {
     limits.push("D8_ALREADY_PRESENT");
   }
@@ -1486,16 +1337,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
       }
     }
     if (!noraMarkdown) {
-      noraMarkdown = buildDeterministicDossierSynthesis({
-        qualification: q,
-        contractTitle,
-        attemptId: row.id,
-        sourcesAccessible: manifest.sourcesConsulted,
-        dossierIncomplete: handoff?.status !== "RECEIVED",
-      });
-      limits.push(
-        "DETERMINISTIC_SYNTHESIS_AUTONOMOUS — pas un avis cognitif Nora D3",
-      );
+      limits.push("NORA_OPINION_ABSENT_NO_SYNTHESIS");
     }
     // C24 — Nora avis write atomic with ownership: single transaction,
     // CAS on noraAnalysisMarkdown IS NULL AND owner+lease+version still valid.
@@ -1583,8 +1425,19 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
   const noraDeterministicOnly = limits.some((l) =>
     /DETERMINISTIC_SYNTHESIS_AUTONOMOUS/.test(l),
   );
+  const handoffExpectation = reviewHandoffExpectation({
+    gitScope: plan.gitScope,
+  });
+  const productionsExpectation = gitProductionsExpectation(plan.gitScope);
+  const sdkPresent = Boolean((reportMarkdown || live.sdkOriginalReport?.originalText || "").trim());
+  const handoffSatisfied = handoffExpectation !== "expected" || handoffStatus === "RECEIVED";
+  const productionState = live.tripleRestitution?.productions?.availability;
+  const productionsSatisfied =
+    productionsExpectation !== "expected" ||
+    productionState === "publication_observed" ||
+    productionState === "accessible";
   const pipelineStatus: RestitutionPipelineStatus =
-    handoffStatus === "RECEIVED" && qualificationId ? "COMPLETE" : "PARTIAL";
+    sdkPresent && handoffSatisfied && productionsSatisfied ? "COMPLETE" : "PARTIAL";
   if (pipelineStatus === "COMPLETE" && noraDeterministicOnly && !noraLive) {
     // Qualification available, but cognitive avis not LIVE — honest label (not assimilation).
     limits.push(

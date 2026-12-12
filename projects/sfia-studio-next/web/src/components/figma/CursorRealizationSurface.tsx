@@ -393,12 +393,14 @@ function dossierGroups(attempts: AttemptRow[], contracts: ContractRow[]) {
   return groups;
 }
 
-function dossierAvailability(attempt: AttemptRow) {
+function dossierAvailability(attempt: AttemptRow, contract?: ContractRow) {
   return assessRealizationDossier({
     attemptId: attempt.attemptId,
     status: attempt.status,
     contractId: attempt.plan.contractId,
     contractVersion: attempt.plan.contractVersion,
+    handoffExpectation: contract ? reviewHandoffExpectation(contract.body) : undefined,
+    productionsExpectation: contract ? gitProductionsExpectation(contract.body.gitScope) : undefined,
     live: attempt.live,
   }).availability;
 }
@@ -1195,7 +1197,14 @@ export function CursorRealizationSurface(props: {
     contracts.map((contract) => contract.interventionId).filter((id): id is string => !!id),
   ).size;
   const logicalContractCount = new Set(contracts.map((contract) => contract.contractKey)).size;
-  const listedDossiers = attempts.filter((attempt) => dossierIsListed(dossierAvailability(attempt)));
+  const listedDossiers = attempts.filter((attempt) =>
+    dossierIsListed(
+      dossierAvailability(
+        attempt,
+        contracts.find((contract) => contract.id === attempt.plan.contractId),
+      ),
+    ),
+  );
   const dossierCount = listedDossiers.length;
   const interventionTitle = new Map(interventions.map((item) => [item.id, item.title]));
   const contractGroups = new Map<string, ContractRow[]>();
@@ -1670,7 +1679,12 @@ export function CursorRealizationSurface(props: {
                   const bilanCount = attempts.filter(
                     (attempt) =>
                       visibleRows.some((contract) => contract.id === attempt.plan.contractId) &&
-                      dossierIsListed(dossierAvailability(attempt)),
+                      dossierIsListed(
+                        dossierAvailability(
+                          attempt,
+                          visibleRows.find((contract) => contract.id === attempt.plan.contractId),
+                        ),
+                      ),
                   ).length;
                   return (
                   <li key={`iv-${interventionId}`} className="fig-tree-item">

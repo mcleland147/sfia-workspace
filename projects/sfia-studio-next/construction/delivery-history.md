@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — finalisation de la simplification
+
+La reprise pré-effet transmet les octets historiques vérifiés. La référence Git minimale est corrélée au mandat. Le dossier factuel ne dépend plus d'un verdict métier automatique. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.
+
 ## ÉTAT COURANT — 12/12/2026 — simplification de la réalisation gouvernée
 
 Le lot retire le contrôle d'admission sans effet, rend le Oui intelligible dans la transmission, et accepte une référence Git minimale sans manifeste. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. Aucune promotion. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.

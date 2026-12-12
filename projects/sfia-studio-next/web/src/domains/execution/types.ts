@@ -317,6 +317,7 @@ export type TripleRestitution = {
   productionRefs?: Array<{
     path: string;
     commitSha: string | null;
+    repository?: string | null;
     availability: RestitutionAvailability;
     reason?: string | null;
     historicalAvailability?: RestitutionAvailability | null;

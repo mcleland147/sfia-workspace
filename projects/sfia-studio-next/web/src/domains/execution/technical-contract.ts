@@ -191,6 +191,7 @@ export function projectCursorTransmission(input: {
     "",
     "Ces métadonnées identifient la tentative. Elles ne modifient pas la mission.",
     authority,
+    "Si un fichier a été réellement publié sur Git, indique sa référence dans un bloc ```sfia-git-piece avec exactement repository, commit (40 caractères hexadécimaux) et path. Ne déclare qu'une référence établie. Un fichier seulement local n'est pas une publication. Si aucune publication n'a eu lieu, n'ajoute pas ce bloc et signale l'impossibilité. Ce bloc ne crée aucune obligation lorsque la mission n'a pas de production Git.",
   ].join("\n");
 }
 

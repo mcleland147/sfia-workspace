@@ -213,7 +213,7 @@ describe("C21 autonomous restitution (SCRIPTED / PostgreSQL)", () => {
         .where(eq(realizationQualifications.attemptId, prep.attemptId))
         .limit(1)
     )[0];
-    expect(qualBeforeHistorical?.verdict).toBeTruthy();
+    expect(qualBeforeHistorical).toBeUndefined();
 
     const { runAutonomousRestitutionAfterTerminal } = await import(
       "@/domains/execution/cursor-autonomous-restitution"
@@ -244,12 +244,7 @@ describe("C21 autonomous restitution (SCRIPTED / PostgreSQL)", () => {
         .where(eq(realizationQualifications.attemptId, prep.attemptId))
         .limit(1)
     )[0];
-    expect(qual).toBeTruthy();
-    expect(qual!.verdict).toBeTruthy();
-    expect(qual!.noraAnalysisMarkdown || "").toMatch(
-      /SYNTHÈSE DÉTERMINISTE|ANALYSE COGNITIVE NORA|Analyse de substitution|Avis consultatif Nora/,
-    );
-    expect(qual!.limitsJson).toMatch(/AUTONOMOUS/);
+    expect(qual).toBeUndefined();
   });
 
   it("restitution is idempotent — no duplicate handoff", async () => {
@@ -294,7 +289,8 @@ describe("C21 autonomous restitution (SCRIPTED / PostgreSQL)", () => {
       attemptId: prep.attemptId,
       attachNoraCognitive: false,
     });
-    expect(first.qualificationId ?? first.ran).toBeTruthy();
+    expect(first.qualificationId ?? null).toBeNull();
+    expect(first.ran).toBe(false);
     const again = await runAutonomousRestitutionAfterTerminal({
       pilotId: seed.pilotId,
       projectId: seed.projectId,

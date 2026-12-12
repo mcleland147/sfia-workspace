@@ -8,6 +8,7 @@ import { db } from "@/db/client";
 import { effectAttempts, realizationQualifications, technicalContracts } from "@/db/schema";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { StudioError } from "@/lib/http-errors";
+import { newId } from "@/lib/ids";
 import {
   listRealizationEvidence,
   readAuthorizedContract,
@@ -463,7 +464,7 @@ export async function analyzePersistedRealization(input: {
   analysis: RealizationAnalysis | null;
   mode: string | null;
 }> {
-  const row = (
+  let row = (
     await db
       .select()
       .from(realizationQualifications)
@@ -477,7 +478,51 @@ export async function analyzePersistedRealization(input: {
       .limit(1)
   )[0];
   if (!row || row.id === "pending") {
-    return { attached: false, reason: "QUALIFICATION_ABSENT", analysis: null, mode: null };
+    const attempt = (
+      await db
+        .select()
+        .from(effectAttempts)
+        .where(
+          and(
+            eq(effectAttempts.id, input.attemptId),
+            eq(effectAttempts.projectId, input.projectId),
+            eq(effectAttempts.pilotId, input.pilotId),
+          ),
+        )
+        .limit(1)
+    )[0];
+    if (!attempt) {
+      return { attached: false, reason: "QUALIFICATION_ABSENT", analysis: null, mode: null };
+    }
+    const id = newId("rqual");
+    const snapshot = `snap_${attempt.id}`;
+    const now = new Date();
+    await db.insert(realizationQualifications).values({
+      id,
+      attemptId: attempt.id,
+      projectId: input.projectId,
+      pilotId: input.pilotId,
+      status: "RECORDED",
+      verdict: "INDETERMINATE",
+      limitsJson: JSON.stringify([
+        `STUDIO_SNAPSHOT:${snapshot}`,
+        "EXPLICIT_ANALYSIS_HOLDER_NO_BUSINESS_VERDICT",
+      ]),
+      historyJson: "[]",
+      createdAt: now,
+      updatedAt: now,
+    });
+    const created = (
+      await db
+        .select()
+        .from(realizationQualifications)
+        .where(eq(realizationQualifications.id, id))
+        .limit(1)
+    )[0];
+    if (!created) {
+      return { attached: false, reason: "QUALIFICATION_ABSENT", analysis: null, mode: null };
+    }
+    row = created;
   }
   const limits = (() => {
     try {

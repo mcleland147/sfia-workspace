@@ -318,7 +318,17 @@ describe("realization analysis finalization", () => {
       attemptId,
       attachNoraCognitive: true,
     });
-    expect(automatic.limits?.some((item) => item.includes("NORA_AVIS_SUBSTITUTE"))).toBe(true);
+    expect(automatic.limits?.some((item) => item.includes("NORA_AVIS_SUBSTITUTE")) ?? false).toBe(false);
+    const beforeOpinion = (
+      await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
+    )[0];
+    expect(beforeOpinion).toBeUndefined();
+    const firstOpinion = await analyzePersistedRealization({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId,
+    });
+    expect(firstOpinion.attached).toBe(true);
     const stored = (
       await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
     )[0]!;

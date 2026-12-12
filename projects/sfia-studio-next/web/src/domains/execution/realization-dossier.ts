@@ -109,6 +109,8 @@ export function assessRealizationDossier(input: {
   qualificationPresent?: boolean;
   noraAnalysisPresent?: boolean;
   handoffIntegrityHash?: string | null;
+  handoffExpectation?: "expected" | "not_planned" | "unknown";
+  productionsExpectation?: "expected" | "not_planned" | "unknown";
   contentAuthorized?: boolean;
   manifest?: {
     filesCreated?: string[];
@@ -163,10 +165,19 @@ export function assessRealizationDossier(input: {
     !established &&
     (input.live.restitutionPipelineStatus === "COLLECTING" ||
       input.live.restitutionPipelineStatus === "QUALIFYING");
+  const handoffSatisfied = input.handoffExpectation === "not_planned" ? true : handoffUsable;
+  const productionsSatisfied =
+    input.productionsExpectation === "not_planned" ? true : productionUsable;
+  const proportional = input.handoffExpectation != null || input.productionsExpectation != null;
   let availability: RealizationDossierAvailability = "none";
   if (forming) availability = "forming";
-  else if (established && sdkUsable && handoffUsable && productionUsable) availability = "available";
-  else if (established) availability = "partial";
+  else if (
+    established &&
+    sdkUsable &&
+    (proportional ? handoffSatisfied && productionsSatisfied : handoffUsable && productionUsable)
+  ) {
+    availability = "available";
+  } else if (established) availability = "partial";
   const knownManifest = input.manifest != null;
   const declared = factList(input.manifest?.filesDeclared, knownManifest);
   const observed = factList(input.manifest?.filesObserved, knownManifest);
