@@ -1,0 +1,38 @@
+# SFIA Studio Next — Arbitrage Morris : restitutions obligatoires et lecture progressive commune
+
+Date : 2026-12-12, Europe/Paris. Autorité : Morris.
+Statut : VALIDATED IN CONTENT BY MORRIS — D2, publication documentaire explicitement mandatée sur la branche candidate fix/next-governed-realization ; NOT MERGED / NOT IMPLEMENTED / NOT ADOPTED.
+Périmètre : R5 / ML5 / finalisation N05–N06. N07 différé.
+
+## 1. Décisions
+
+Le dernier arbitrage de Morris du 12/12 prévaut sur la piste exploratoire du rapport unifié et sur la partie de A24 rendant le Review Handoff facultatif. Conserver les trois restitutions existantes et leurs responsabilités distinctes.
+
+| Restitution | Règle |
+|---|---|
+| Rapport SDK | Obligatoire pour chaque réalisation Cursor ; compte rendu opérationnel original, reçu et conservé via le mécanisme SDK existant. |
+| Review Handoff produit | Obligatoire pour chaque réalisation Cursor ; dossier détaillé des travaux publié sur Git, distinct des livrables projet. |
+| Productions Git | Conditionnelles à la nature et au périmètre du contrat. Tout livrable projet effectivement créé ou modifié dans la mission doit être publié de manière versionnée et gouvernée selon le mandat. Une analyse sans production métier ne demande pas de publication métier artificielle. |
+
+Une publication du seul Review Handoff ne constitue pas une production Git métier. Rapport et handoff sont attendus indépendamment de la présence de productions métier. Une impossibilité technique, un échec ou une interruption peut laisser une pièce attendue absente : constater explicitement, préserver les faits accessibles, ne pas inventer de contenu ou de succès et ne pas provoquer de nouvel effet. Conserver A25 (rapport original accessible selon ses propres droits) et A26 (trois rubriques, distinctions attente/réception/accessibilité/conformité). Aucun retour à l'ancien format JSON v1 obligatoire ni au manifeste systématique. Conserver la confirmation unique de la version exacte, les droits et restrictions, les responsabilités Nora/Pilote/Studio/Cursor et les protections du lot précédent. Le mandat de publication de restitution est distinct du mandat de mutation des livrables métier ; aucun dépôt, droit, opération ou destination ne doit être inventé. Pas de seconde autorisation métier générale.
+
+Le Review Handoff engineering SFIA v2.6 reste inchangé et obligatoire selon son contrat externe.
+
+## 2. Lecture textuelle
+
+Morris valide un plafond commun et une taille nominale de 64 000 caractères par lecture des contenus textuels accessibles à Nora, avec possibilité de demander moins et poursuite progressive jusqu'à la fin sur la même identité/version/empreinte. Conserver les comportements déjà qualifiés D4 et Git ; étendre la même politique aux contrats, rapports SDK, handoffs historiques, productions détenues, fichiers workspace et autres lecteurs de contenu textuel concernés. Mutualiser la mécanique existante plutôt que créer un moteur concurrent. Les droits, restrictions et identités spécifiques des sources demeurent. Les listes, métadonnées, PDF/binaire et budgets de contexte ne sont pas assimilés à des fenêtres textuelles.
+
+La fenêtre effective est bornée par le volume demandé, le plafond, le reste du document et les ressources réellement disponibles, métadonnées comprises. Aucune augmentation des budgets globaux, modèles, efforts, délégation ou mécanisme de continuation. Nora choisit la profondeur de consultation ; accès intégral possible et limites explicites. Préserver la comptabilisation, la couverture et les acquis entre lectures ; qualifier la continuation existante sans construire N07.
+
+## 3. Pistes abandonnées
+
+Pas de fusion rapport/handoff, suppression de structures de restitution, augmentation à 250 000 caractères, campagne supplémentaire de transport SDK ou modification des plafonds d'ingestion/persistance. Pas de nouveau stockage, format obligatoire, collecteur, moteur de lecture/cognition ni doctrine de sécurité. Les limitations établies lors de l'investigation restent des faits ; elles ne justifient pas un chantier supplémentaire.
+
+## 4. Sources et suite
+
+- Base documentaire b0c02117ac0b876c701a8d148b15dcb1e9829e9f ; code d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f ; main c2fd6f0551ae396d07a6e1d108a7b906b1702a43.
+- [Investigation Critical du 12/12](https://github.com/mcleland147/sfia-workspace/blob/22dac712c812f87b65af892bfb4c7621e838fd24/sfia-review-handoff/latest-chatgpt-review.md), blob 9f44820e3b8011c0b53c1f57ce81abf726161c50 : tests de pagination et porte de taille déterministes ; transport volumineux et Nora LIVE NOT RUN ; absence de pagination D8 et limites de budget à corriger. Les conclusions de faisabilité partielle de la fusion ne sont pas un GO et la piste est abandonnée par décision Morris.
+- [Contrat d'architecture de simplification](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md), §18 : dispositions de construction bornées.
+- [Suivi du macro-lot](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md) et [registre](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md) : finalisation et preuves.
+
+Morris demande la publication documentaire et la préparation du mandat Cursor. Le mandat D3 inclura expressément la publication du code source du candidat DEV et des documents/tests associés sur la branche candidate, en plus du handoff engineering mono-fichier sur sa branche dédiée, pour permettre la revue ChatGPT au SHA réel. Aucune autorisation de PR, merge, modification main, promotion RECETTE/STABLE, release ou adoption ; gate de revue et réception distinct. Aucune intervention sur les réalisations historiques. N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; R5 IN PROGRESS ; ML5 OPEN ; NO RELEASE ; NOT ADOPTED.
