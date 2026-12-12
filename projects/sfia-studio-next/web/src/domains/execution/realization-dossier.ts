@@ -87,7 +87,37 @@ export type RealizationDossier = {
 
 const DETAINED = new Set(["received", "accessible", "publication_observed", "publication_declared", "format_incomplete"]);
 const USABLE = new Set(["received", "accessible", "publication_observed"]);
+const SDK_ORIGINAL_USABLE = new Set(["received", "accessible", "publication_observed", "format_incomplete"]);
+const SDK_REJECTED = new Set(["rejected", "incoherent"]);
 const ESTABLISHED_TERMINAL = new Set(["finished", "error", "cancelled"]);
+const BLOCKED_ACCESS = new Set(["inaccessible", "unidentified", "not_collected"]);
+
+export type RestitutionExpectation = "expected" | "not_planned" | "unknown";
+
+/** Original Markdown is usable when it is held, correlated and not rejected. v1 parsing is separate. */
+export function sdkOriginalReportUsable(live: DossierLive): boolean {
+  const text = live.sdkOriginalReport?.originalText?.trim() ?? "";
+  const storedFp = live.sdkOriginalReport?.contentFingerprint?.trim() ?? "";
+  const triple = live.tripleRestitution?.sdk;
+  const tripleFp = triple?.contentFingerprint?.trim() ?? "";
+  const availability = triple?.availability ?? "";
+  if (!text || !storedFp) return false;
+  if (tripleFp && tripleFp !== storedFp) return false;
+  if (SDK_REJECTED.has(availability)) return false;
+  if (availability && !SDK_ORIGINAL_USABLE.has(availability)) return false;
+  if (BLOCKED_ACCESS.has(triple?.currentAccess ?? "")) return false;
+  return true;
+}
+
+function expectationAxis(
+  expectation: RestitutionExpectation | undefined,
+  usable: boolean,
+): "satisfied" | "missing" | "unknown" | "legacy" {
+  if (expectation == null) return "legacy";
+  if (expectation === "not_planned") return "satisfied";
+  if (expectation === "unknown") return "unknown";
+  return usable ? "satisfied" : "missing";
+}
 
 function factList<T>(value: T[] | null | undefined, known: boolean): FactList<T> {
   if (!known || value == null) return { state: "unknown", items: [] };
@@ -109,8 +139,8 @@ export function assessRealizationDossier(input: {
   qualificationPresent?: boolean;
   noraAnalysisPresent?: boolean;
   handoffIntegrityHash?: string | null;
-  handoffExpectation?: "expected" | "not_planned" | "unknown";
-  productionsExpectation?: "expected" | "not_planned" | "unknown";
+  handoffExpectation?: RestitutionExpectation;
+  productionsExpectation?: RestitutionExpectation;
   contentAuthorized?: boolean;
   manifest?: {
     filesCreated?: string[];
@@ -143,11 +173,7 @@ export function assessRealizationDossier(input: {
   const productionDetained =
     DETAINED.has(triple?.productions?.availability ?? "") ||
     (triple?.productionRefs ?? []).some((item) => DETAINED.has(item.availability ?? ""));
-  const sdkUsable =
-    USABLE.has(triple?.sdk?.availability ?? "") &&
-    Boolean(fingerprint) &&
-    Boolean(input.live.sdkOriginalReport?.originalText || sdkAccess === "authorized") &&
-    !accessBlocks(sdkAccess);
+  const sdkUsable = sdkOriginalReportUsable(input.live);
   const handoffUsable =
     USABLE.has(triple?.handoff?.availability ?? "") &&
     Boolean(input.handoffIntegrityHash) &&
@@ -165,17 +191,19 @@ export function assessRealizationDossier(input: {
     !established &&
     (input.live.restitutionPipelineStatus === "COLLECTING" ||
       input.live.restitutionPipelineStatus === "QUALIFYING");
-  const handoffSatisfied = input.handoffExpectation === "not_planned" ? true : handoffUsable;
-  const productionsSatisfied =
-    input.productionsExpectation === "not_planned" ? true : productionUsable;
-  const proportional = input.handoffExpectation != null || input.productionsExpectation != null;
+  const handoffAxis = expectationAxis(input.handoffExpectation, handoffUsable);
+  const productionsAxis = expectationAxis(input.productionsExpectation, productionUsable);
+  const bothLegacy = handoffAxis === "legacy" && productionsAxis === "legacy";
+  const missing = handoffAxis === "missing" || productionsAxis === "missing";
+  const unknown = handoffAxis === "unknown" || productionsAxis === "unknown";
+  const axisSatisfied = (axis: ReturnType<typeof expectationAxis>, usable: boolean) =>
+    axis === "satisfied" || (axis === "legacy" && usable);
+  const restitutionsComplete = bothLegacy
+    ? handoffUsable && productionUsable
+    : !missing && !unknown && axisSatisfied(handoffAxis, handoffUsable) && axisSatisfied(productionsAxis, productionUsable);
   let availability: RealizationDossierAvailability = "none";
   if (forming) availability = "forming";
-  else if (
-    established &&
-    sdkUsable &&
-    (proportional ? handoffSatisfied && productionsSatisfied : handoffUsable && productionUsable)
-  ) {
+  else if (established && sdkUsable && restitutionsComplete) {
     availability = "available";
   } else if (established) availability = "partial";
   const knownManifest = input.manifest != null;
@@ -345,6 +373,8 @@ export function assessRealizationDossier(input: {
     limits: [
       ...(triple?.productions?.bounded ? ["GIT_COMPARISON_BOUNDED"] : []),
       ...(triple?.sdk?.availability === "format_incomplete" ? ["SDK_FORMAT_INCOMPLETE"] : []),
+      ...(unknown ? ["EXPECTATION_NOT_ESTABLISHED"] : []),
+      ...(missing ? ["EXPECTED_RESTITUTION_ABSENT"] : []),
       ...contradictions.map(() => "DECLARED_OBSERVED_DIVERGENCE"),
       ...extraLimits,
     ],

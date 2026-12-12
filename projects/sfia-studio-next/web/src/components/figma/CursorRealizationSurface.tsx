@@ -217,7 +217,8 @@ function restitutionAccessEstablished(
   currentAccess: string | null | undefined,
   expectation: "expected" | "not_planned" | "unknown",
 ): boolean {
-  if (expectation !== "expected") return true;
+  if (expectation === "not_planned") return true;
+  if (expectation === "unknown") return false;
   if (availability === "received" || availability === "format_incomplete" || availability === "accessible" || availability === "publication_observed") {
     if (currentAccess === "inaccessible" || currentAccess === "unidentified") return false;
     return true;

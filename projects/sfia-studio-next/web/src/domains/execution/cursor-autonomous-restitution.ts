@@ -38,6 +38,8 @@ import {
 } from "@/domains/proofs/realization-analysis";
 import { assessRealizationDossier } from "./realization-dossier";
 import { mergeAttemptProjection } from "./attempt-observation";
+import { contractRestitutionExpectations, type RestitutionExpectation } from "./git-mandate";
+import { technicalContractFromRow } from "./technical-contract";
 import { readConfinedWorkspaceFile } from "@/domains/proofs/d8-path-confine";
 import {
   staticEvaluateContentAgainstCriterion,
@@ -46,7 +48,6 @@ import {
   readStudioVerificationArtifact,
   matchCriterionToVerifyId,
 } from "@/domains/proofs/studio-isolated-verify";
-import { gitProductionsExpectation, reviewHandoffExpectation } from "./git-mandate";
 import {
   ingestRealizationHandoff,
   type HandoffManifest,
@@ -96,6 +97,45 @@ function isTerminal(live: LiveWithRestitution, status: string): boolean {
   return t === "finished" || t === "error" || t === "cancelled";
 }
 
+const UNKNOWN_EXPECTATIONS = {
+  handoffExpectation: "unknown" as const,
+  productionsExpectation: "unknown" as const,
+};
+
+/** Expectations of the attempt's own contract version. A different version stays unknown. */
+async function expectationsForPlan(input: {
+  pilotId: string;
+  projectId: string;
+  plan: CursorExecutionPlan;
+}): Promise<{
+  handoffExpectation: RestitutionExpectation;
+  productionsExpectation: RestitutionExpectation;
+}> {
+  if (!input.plan.contractId) return UNKNOWN_EXPECTATIONS;
+  const row = (
+    await db
+      .select()
+      .from(technicalContracts)
+      .where(
+        and(
+          eq(technicalContracts.id, input.plan.contractId),
+          eq(technicalContracts.projectId, input.projectId),
+          eq(technicalContracts.pilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!row || row.version !== input.plan.contractVersion) return UNKNOWN_EXPECTATIONS;
+  return contractRestitutionExpectations(technicalContractFromRow(row).body);
+}
+
+function transientGitReadPending(live: LiveWithRestitution): boolean {
+  const triple = live.tripleRestitution;
+  if (!triple) return false;
+  if (triple.handoff?.availability === "inaccessible") return true;
+  return (triple.productionRefs ?? []).some((item) => item.availability === "inaccessible");
+}
+
 /** Git pieces that failed a bounded read may be retried by a later collectTripleRestitution. */
 export function restitutionGitPiecesRetryNeeded(live: LiveWithRestitution): boolean {
   const triple = live.tripleRestitution;
@@ -117,6 +157,7 @@ export function restitutionBootAction(input: {
   live: LiveWithRestitution;
 }): "skip" | "collect" | "qualify" {
   if (!isTerminal(input.live, input.status)) return "skip";
+  if (transientGitReadPending(input.live)) return "collect";
   const status = input.live.restitutionPipelineStatus ?? null;
   const concluded = Boolean(input.live.tripleRestitution?.collectedAt || input.live.restitutionCompletedAt);
   if (status === "COMPLETE") return "skip";
@@ -714,11 +755,9 @@ export async function claimRestitutionPipelineAtomic(input: {
     return { claimed: false, live: {}, ownerToken: null, version: null };
   }
   const prev = parseLive(current.resultJson);
-  if (
-    prev.restitutionPipelineStatus === "COMPLETE" &&
-    prev.restitutionHandoffId &&
-    !restitutionGitPiecesRetryNeeded(prev)
-  ) {
+  const closed =
+    Boolean(prev.restitutionCompletedAt) || prev.restitutionPipelineStatus === "COMPLETE";
+  if (closed && !restitutionGitPiecesRetryNeeded(prev)) {
     return { claimed: false, live: prev, ownerToken: null, version: null };
   }
 
@@ -742,7 +781,9 @@ export async function claimRestitutionPipelineAtomic(input: {
       new Date(prev.restitutionLeaseExpiresAt as string).getTime() > Date.now();
     const busy =
       (status === "COLLECTING" || status === "QUALIFYING" || status === "NORA") && leaseOpen;
-    if ((status === "COMPLETE" && !restitutionGitPiecesRetryNeeded(prev)) || busy) {
+    const retry = restitutionGitPiecesRetryNeeded(prev);
+    const closed = Boolean(prev.restitutionCompletedAt) || status === "COMPLETE";
+    if ((closed && !retry) || busy) {
       return { claimed: false, live: prev, ownerToken: null, version: null };
     }
     const prevVersion = prev.restitutionVersion ?? 0;
@@ -1225,6 +1266,11 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
 
   const gitRequired = Boolean(plan.gitScope?.required);
   const dossierVersion = (live.restitutionDossierVersion ?? 0) + 1;
+  const expectations = await expectationsForPlan({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    plan,
+  });
   const access = await resolveStudioRestitutionAccess({
     pilotId: input.pilotId,
     projectId: input.projectId,
@@ -1239,8 +1285,8 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     qualificationPresent: Boolean(existingQual),
     noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown),
     handoffIntegrityHash: access.handoff?.integrityHash ?? null,
-    handoffExpectation: reviewHandoffExpectation({ gitScope: plan.gitScope }),
-    productionsExpectation: gitProductionsExpectation(plan.gitScope),
+    handoffExpectation: expectations.handoffExpectation,
+    productionsExpectation: expectations.productionsExpectation,
     manifest: access.contentAuthorized ? manifest : null,
     live,
   });
@@ -1425,19 +1471,27 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
   const noraDeterministicOnly = limits.some((l) =>
     /DETERMINISTIC_SYNTHESIS_AUTONOMOUS/.test(l),
   );
-  const handoffExpectation = reviewHandoffExpectation({
-    gitScope: plan.gitScope,
+  const concluded = assessRealizationDossier({
+    attemptId: row.id,
+    status: row.status,
+    contractId: plan.contractId,
+    contractVersion: plan.contractVersion,
+    contractFingerprint: plan.contractFingerprint,
+    qualificationPresent: Boolean(existingQual),
+    noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown),
+    handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+    handoffExpectation: expectations.handoffExpectation,
+    productionsExpectation: expectations.productionsExpectation,
+    live,
   });
-  const productionsExpectation = gitProductionsExpectation(plan.gitScope);
-  const sdkPresent = Boolean((reportMarkdown || live.sdkOriginalReport?.originalText || "").trim());
-  const handoffSatisfied = handoffExpectation !== "expected" || handoffStatus === "RECEIVED";
-  const productionState = live.tripleRestitution?.productions?.availability;
-  const productionsSatisfied =
-    productionsExpectation !== "expected" ||
-    productionState === "publication_observed" ||
-    productionState === "accessible";
   const pipelineStatus: RestitutionPipelineStatus =
-    sdkPresent && handoffSatisfied && productionsSatisfied ? "COMPLETE" : "PARTIAL";
+    concluded.availability === "available" ? "COMPLETE" : "PARTIAL";
+  if (concluded.limits.includes("EXPECTATION_NOT_ESTABLISHED")) {
+    limits.push("EXPECTATION_NOT_ESTABLISHED");
+  }
+  if (concluded.limits.includes("EXPECTED_RESTITUTION_ABSENT")) {
+    limits.push("EXPECTED_RESTITUTION_ABSENT");
+  }
   if (pipelineStatus === "COMPLETE" && noraDeterministicOnly && !noraLive) {
     // Qualification available, but cognitive avis not LIVE — honest label (not assimilation).
     limits.push(

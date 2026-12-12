@@ -1,3 +1,7 @@
+# Note factuelle — 12/12/2026 — dossier sans verdict préalable
+
+Nora peut recevoir le rapport d'une réalisation qui n'a pas encore d'avis métier. Une révocation Git ne retire pas ce rapport. Elle retire les pièces Git et l'analyse qui peut les citer. Voir le suivi §33.
+
 # Note factuelle — 12/12/2026 — confirmation unique
 
 Après confirmation du Pilote sur la version exacte, les opérations prévues par le contrat ne demandent pas une seconde autorisation métier. Les exclusions et les conditions d'arrêt restent. La transmission, et non une réécriture du contrat, porte cette portée.

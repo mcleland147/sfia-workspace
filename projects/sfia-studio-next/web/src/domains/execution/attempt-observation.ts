@@ -154,6 +154,19 @@ export function observationFacts(patch: Partial<CursorLiveProjection>): Partial<
   return out;
 }
 
+/** Canonical repository, immutable SHA and path. A blank repository stays blank. */
+export function productionRefIdentity(item: {
+  repository?: string | null;
+  commitSha?: string | null;
+  path?: string | null;
+}): string {
+  return [
+    (item.repository ?? "").trim().toLowerCase(),
+    (item.commitSha ?? "").trim().toLowerCase(),
+    item.path ?? "",
+  ].join("\n");
+}
+
 /** A concluded collection is not replayed. An unfinished one may resume. */
 export function restitutionCollectionConcluded(live: {
   restitutionPipelineStatus?: string | null;
@@ -200,20 +213,21 @@ function mergeProductionRefs(
   previous: TripleRestitution["productionRefs"],
   patch: TripleRestitution["productionRefs"],
 ) {
-  const keyOf = (item: { commitSha: string | null; path: string }) =>
-    `${item.commitSha ?? ""}:${item.path}`;
-  const merged = new Map((previous ?? []).map((item) => [keyOf(item), item]));
+  const merged = new Map((previous ?? []).map((item) => [productionRefIdentity(item), item]));
   for (const item of patch ?? []) {
-    const prior = merged.get(keyOf(item));
+    const prior = merged.get(productionRefIdentity(item));
     if (!prior) {
-      merged.set(keyOf(item), item);
+      merged.set(productionRefIdentity(item), item);
+      continue;
+    }
+    if (prior.availability === "rejected" || prior.availability === "incoherent") {
       continue;
     }
     const acquired = prior.availability === "accessible" || prior.availability === "publication_observed";
     if (acquired && (item.availability === "not_observed" || item.availability === "not_received")) {
       continue;
     }
-    merged.set(keyOf(item), {
+    merged.set(productionRefIdentity(item), {
       ...prior,
       ...item,
       historicalAvailability: prior.historicalAvailability ?? prior.availability,

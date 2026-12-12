@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — convergence du dossier de réalisation
+
+Les consommateurs lisent les attentes du contrat exact de la tentative. Le rapport Markdown original est consultable sans JSON v1 et sans droit Git. Les productions Git gardent le dépôt, le SHA et le chemin, et restent soumises aux droits courants. Aucun verdict métier n'est créé à la réception. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.
+
 ## ÉTAT COURANT — 12/12/2026 — finalisation de la simplification
 
 La reprise pré-effet transmet les octets historiques vérifiés. La référence Git minimale est corrélée au mandat. Le dossier factuel ne dépend plus d'un verdict métier automatique. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.

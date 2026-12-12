@@ -711,18 +711,30 @@ export async function readSdkOriginalReport(scope: D8EvidenceScope) {
     return out;
   }
   const access = await resolveStudioRestitutionAccess(scope);
-  if (!access.contentAuthorized) {
-    const out = { coverage: "DENIED" as const, reason: access.reason, content: null };
+  const live = parseAttemptLive(attempt.resultJson);
+  if (!access.sdkAuthorized) {
+    const availability = live.tripleRestitution?.sdk?.availability;
+    const restricted =
+      availability === "rejected" ||
+      availability === "incoherent" ||
+      live.sdkOriginalReport?.secretRestricted === true ||
+      live.sdkOriginalReport?.parseStatus === "too_large" ||
+      live.sdkOriginalReport?.parseStatus === "rejected";
+    const absent = !live.sdkOriginalReport?.originalText?.trim();
+    const out = {
+      coverage: (restricted ? "DENIED" : absent ? "NOT_FOUND" : "DENIED") as "DENIED" | "NOT_FOUND",
+      reason: restricted ? "SDK_CONTENT_RESTRICTED" : absent ? "SDK_REPORT_ABSENT" : access.reason,
+      content: null,
+    };
     journalD8(scope, {
       tool: "read_sdk_original_report",
       ref: scope.attemptId,
-      coverage: "DENIED",
-      notes: "repository authority refused",
+      coverage: out.coverage,
+      notes: restricted ? "sdk content restricted" : absent ? "absent" : "sdk access refused",
     });
     charge(scope, out);
     return out;
   }
-  const live = parseAttemptLive(attempt.resultJson);
   const sdkAccess = live.tripleRestitution?.sdk.currentAccess;
   if (
     sdkAccess === "inaccessible" ||
@@ -825,7 +837,31 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
     return out;
   }
   const live = parseAttemptLive(attempt.resultJson);
-  const held = (live.tripleRestitution?.productionRefs ?? []).find((ref) => ref.path === relativePath);
+  const matches = (live.tripleRestitution?.productionRefs ?? []).filter((ref) => ref.path === relativePath);
+  const explicit = matches.filter((ref) => ref.repository?.trim());
+  const readable = (items: typeof matches) =>
+    items.filter(
+      (ref) => ref.availability === "accessible" || ref.availability === "publication_observed",
+    );
+  const chosenPool = explicit.length > 0 ? explicit : matches;
+  const readableChosen = readable(chosenPool);
+  const repositories = new Set(readableChosen.map((ref) => (ref.repository ?? "").trim().toLowerCase()));
+  if (readableChosen.length > 1 && repositories.size > 1) {
+    const out = {
+      coverage: "DENIED" as const,
+      reason: "AMBIGUOUS_PRODUCTION_IDENTITY",
+      content: null,
+    };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "DENIED",
+      notes: "same path in distinct repositories",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const held = readableChosen[0] ?? chosenPool[0] ?? null;
   if (!held) {
     const out = { coverage: "NOT_FOUND" as const, reason: "PRODUCTION_NOT_IN_ATTEMPT", content: null };
     journalD8(scope, {
@@ -884,11 +920,16 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
   } catch {
     plan = null;
   }
+  const siblingRepos = new Set(
+    matches.map((ref) => ref.repository?.trim()).filter((value): value is string => Boolean(value)),
+  );
   const repository =
     held.repository?.trim() ||
-    plan?.gitScope?.repositoryFullName?.trim() ||
-    live.tripleRestitution?.productions?.repository?.trim() ||
-    "";
+    (siblingRepos.size === 0
+      ? plan?.gitScope?.repositoryFullName?.trim() ||
+        live.tripleRestitution?.productions?.repository?.trim() ||
+        ""
+      : "");
   if (!repository) {
     const out = {
       coverage: "FOUND" as const,
@@ -1122,13 +1163,13 @@ export async function readStudioQualification(scope: D8EvidenceScope) {
   const qualificationSnapshot = await refuseDivergentSnapshot(scope, "read_studio_qualification");
   if (qualificationSnapshot) return qualificationSnapshot;
   const access = await resolveStudioRestitutionAccess(scope);
-  if (!access.contentAuthorized) {
+  if (!access.sdkAuthorized && !access.contentAuthorized) {
     const out = { coverage: "DENIED" as const, reason: access.reason, content: null };
     journalD8(scope, {
       tool: "read_studio_qualification",
       ref: scope.attemptId,
       coverage: "DENIED",
-      notes: "repository authority refused",
+      notes: "attempt access refused",
     });
     charge(scope, out);
     return out;

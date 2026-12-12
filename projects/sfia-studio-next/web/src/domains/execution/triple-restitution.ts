@@ -17,7 +17,7 @@ import {
   readGitCommit,
   readGitFile,
 } from "@/domains/integrations/resource-service";
-import { mergeAttemptProjection } from "./attempt-observation";
+import { mergeAttemptProjection, productionRefIdentity } from "./attempt-observation";
 import { claimRestitutionPipelineAtomic } from "./cursor-autonomous-restitution";
 import { handoffIntegrityHash, restrictIncomingContent } from "./handoff-integrity";
 import {
@@ -737,11 +737,17 @@ export async function collectTripleRestitution(input: {
       );
       const nextRefs: NonNullable<TripleRestitution["productionRefs"]> = [...kept];
       for (const piece of pieces) {
+        const canonicalPiece = canonicalGitHubRepository(piece.repository).canonical;
         const already = kept.find(
-          (item) => item.path === piece.path && item.commitSha === piece.commit,
+          (item) =>
+            productionRefIdentity(item) ===
+            productionRefIdentity({
+              repository: canonicalPiece,
+              commitSha: piece.commit,
+              path: piece.path,
+            }),
         );
         if (already) continue;
-        const canonicalPiece = canonicalGitHubRepository(piece.repository).canonical;
         if (!mandateRepository) {
           nextRefs.push({
             path: piece.path,

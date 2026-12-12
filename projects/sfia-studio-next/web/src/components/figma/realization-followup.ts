@@ -114,6 +114,14 @@ function expectedGap(
   return plan === "expected";
 }
 
+function expectationUnresolved(
+  availability: string | null | undefined,
+  expectation: "expected" | "not_planned" | "unknown" | undefined,
+): boolean {
+  if (available(availability)) return false;
+  return expectation === "unknown";
+}
+
 function restitutionStatusLine(
   label: string,
   availability: string | null | undefined,
@@ -184,7 +192,11 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
   const handoff = available(input.handoffAvailability);
   const productions = available(input.productionsAvailability);
   const availableCount = [sdk, handoff, productions].filter(Boolean).length;
+  const expectationOpen =
+    expectationUnresolved(input.handoffAvailability, input.handoffExpectation) ||
+    expectationUnresolved(input.productionsAvailability, input.productionsExpectation);
   const expectedComplete =
+    !expectationOpen &&
     !expectedGap(input.sdkAvailability, "expected") &&
     !expectedGap(input.handoffAvailability, input.handoffExpectation) &&
     !expectedGap(input.productionsAvailability, input.productionsExpectation);
@@ -276,7 +288,9 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
       situation: `Le run est terminé. ${summary}.`,
       reminder: complete
         ? "La conformité reste à qualifier."
-        : "Une pièce attendue manque encore.",
+        : expectationOpen
+          ? "Une attente n'est pas établie. Le dossier reste consultable."
+          : "Une pièce attendue manque encore.",
       action: complete ? "report" : "refresh",
       tone: complete ? "done" : "warn",
     }, availableCount, reserves);

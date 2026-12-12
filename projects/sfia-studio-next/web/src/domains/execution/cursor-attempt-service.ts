@@ -2753,8 +2753,14 @@ async function presentLiveForConsultation(
   includeContent: boolean,
 ): Promise<CursorLiveProjection> {
   const reportAccess = live.tripleRestitution?.sdk?.currentAccess;
+  const reportAvailability = live.tripleRestitution?.sdk?.availability;
   const reportDenied =
-    reportAccess === "inaccessible" || reportAccess === "unidentified" || reportAccess === "not_collected";
+    reportAccess === "inaccessible" ||
+    reportAccess === "unidentified" ||
+    reportAccess === "not_collected" ||
+    reportAvailability === "rejected" ||
+    reportAvailability === "incoherent" ||
+    live.sdkOriginalReport?.secretRestricted === true;
   const guardedReport = !reportDenied && live.reportMarkdown
     ? restrictIncomingContent(live.reportMarkdown, SDK_REPORT_MAX_BYTES)
     : null;
@@ -2810,9 +2816,14 @@ async function presentLiveForConsultation(
       },
     };
   }
+  const explicitRepositories = new Set(
+    (visibleTriple.productionRefs ?? [])
+      .map((item) => item.repository?.trim())
+      .filter((value): value is string => Boolean(value)),
+  );
   const productionRefs = [];
   for (const item of (visibleTriple.productionRefs ?? []).slice(0, 12)) {
-    const itemRepository = item.repository?.trim() || repository;
+    const itemRepository = item.repository?.trim() || (explicitRepositories.size === 0 ? repository : "");
     const itemSource = sources.find((candidate) => candidate.fullName === itemRepository) ?? null;
     if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible" || !itemSource) {
       productionRefs.push({

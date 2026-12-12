@@ -541,7 +541,10 @@ export async function analyzePersistedRealization(input: {
     projectId: input.projectId,
     attemptId: input.attemptId,
   });
-  if (!access.contentAuthorized) {
+  if (
+    (!access.sdkAuthorized && !access.contentAuthorized) ||
+    (access.reason === "ACCESS_NOT_CURRENT" && !access.contentAuthorized)
+  ) {
     return { attached: false, reason: access.reason, analysis: null, mode: null };
   }
   const current = parseRealizationAnalysis(row.limitsJson);
@@ -633,7 +636,10 @@ export async function analyzePersistedRealization(input: {
     projectId: input.projectId,
     attemptId: input.attemptId,
   });
-  if (!accessNow.contentAuthorized) {
+  if (
+    (!accessNow.sdkAuthorized && !accessNow.contentAuthorized) ||
+    (accessNow.reason === "ACCESS_NOT_CURRENT" && !accessNow.contentAuthorized)
+  ) {
     return { attached: false, reason: accessNow.reason, analysis: null, mode: reply.mode };
   }
   const attached = await attachValidatedRealizationAnalysis({
@@ -767,7 +773,9 @@ export async function loadRealizationAnalysisForContinuity(input: {
     projectId: input.projectId,
     attemptId: input.attemptId,
   });
-  const analysis = access.contentAuthorized ? parseRealizationAnalysis(row.limitsJson) : null;
+  const gitRevoked = access.reason === "ACCESS_NOT_CURRENT" && !access.contentAuthorized;
+  const analysisVisible = access.contentAuthorized || (access.sdkAuthorized && !gitRevoked);
+  const analysis = analysisVisible ? parseRealizationAnalysis(row.limitsJson) : null;
   const limits = (() => {
     try {
       const parsed = JSON.parse(row.limitsJson || "[]") as unknown;
@@ -779,7 +787,7 @@ export async function loadRealizationAnalysisForContinuity(input: {
   const snapshotRef = snapshotFromLimits(limits);
   const stored = parseRealizationAnalysis(row.limitsJson);
   const consumable =
-    access.contentAuthorized &&
+    analysisVisible &&
     analysis &&
     analysis.snapshotRef === snapshotRef &&
     analysis.attemptId === row.attemptId &&

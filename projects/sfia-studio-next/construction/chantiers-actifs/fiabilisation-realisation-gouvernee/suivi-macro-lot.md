@@ -776,3 +776,19 @@ Revue ChatGPT de `7644d083` : trois écarts. GO Morris de finalisation, sans nou
 **Dossier.** Le pipeline nominal ne crée plus de qualification métier et n'applique plus l'heuristique de critères. Le dossier est disponible sans handoff ni production Git lorsque ces attentes sont `not_planned` et que le rapport est reçu. Une analyse Nora explicite peut ouvrir un support d'avis, sans verdict automatique à la réception.
 
 **Preuves.** 27 suites, 195 PASS. Navigateur authentifié NOT RUN. RECETTE non modifiée.
+
+## 33. Checkpoint — convergence des consommateurs du dossier — 12/12/2026
+
+Revue ChatGPT de `8ef01c94` : les consommateurs du dossier ne lisaient pas les mêmes attentes. GO Morris de convergence, sans nouvel arbitrage.
+
+**Attentes.** Le pipeline, l'API, l'interface et le suivi lisent le contrat de la tentative, version comprise. `not_planned` n'est pas une absence bloquante. `expected` manquant reste un écart. `unknown` n'est ni satisfait ni inventé ; le dossier reste consultable. Une obligation historique de handoff reste exigée.
+
+**Rapport.** Un Markdown corrélé, intègre et non rejeté est utilisable même si le parseur v1 dit `format_incomplete`. Un rapport rejeté ne le devient pas parce que son texte existe.
+
+**Accès.** Le rapport SDK dépend de l'identité, de la tentative et des restrictions de son contenu. Il ne dépend pas d'un handoff Git ni des droits Git courants. Les productions Git restent soumises à ces droits, au dépôt canonique, au SHA et au chemin. Une révocation Git retire le fichier et l'analyse qui peut le citer ; elle ne retire pas le rapport autorisé.
+
+**Identité.** Deux pièces de même chemin et même SHA dans des dépôts différents ne sont pas fusionnées. Une référence historique sans dépôt n'en reçoit pas un inventé.
+
+**Preuves.** Parcours intégrés PostgreSQL : rapport seul disponible sans qualification ; rapport et fichier Git consultés, puis fichier refusé après révocation pendant que le rapport reste lu. 25 suites, 196 PASS. Build de production à qualifier dans le même cycle. Navigateur authentifié NOT RUN. RECETTE non modifiée.
+
+**Statut :** N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; R5 IN PROGRESS ; ML5 OPEN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

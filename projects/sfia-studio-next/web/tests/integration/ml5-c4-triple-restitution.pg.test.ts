@@ -6,9 +6,13 @@ import { createHash } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { config } from "dotenv";
 config({ path: ".env.local" });
+
+vi.mock("@/domains/identity/session", () => ({
+  requireStudioSession: vi.fn(),
+}));
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -39,7 +43,16 @@ import {
   persistCollectionMerge,
   tripleRestitutionTestHooks,
 } from "@/domains/execution/triple-restitution";
+import { GET as getQualification } from "@/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route";
+import { requireStudioSession } from "@/domains/identity/session";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
+import { contractRestitutionExpectations } from "@/domains/execution/git-mandate";
+import { readHeldProduction, readSdkOriginalReport } from "@/domains/proofs/d8-evidence-read";
+import {
+  authorizedReaderLines,
+  resolveRealizationContinuityContext,
+} from "@/domains/conversation/realization-continuity-context";
+import { projectRealizationFollowup } from "@/components/figma/realization-followup";
 import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
 import {
   completeGitHubAuthorization,
@@ -109,8 +122,20 @@ async function attachedProject() {
   return { seeded, repo, baseSha: base.sha.toLowerCase(), linkId: attached.linkId };
 }
 
-async function readyContract(attached: Awaited<ReturnType<typeof attachedProject>>) {
+async function readyContract(
+  attached: Awaited<ReturnType<typeof attachedProject>>,
+  stated: {
+    gitNeed?: "required" | "not_required" | "unknown";
+    gitEffect?: "read" | "mutate" | "none" | null;
+    publicationOps?: Array<"create_branch" | "commit" | "push">;
+    includeRepository?: boolean;
+  } = {},
+) {
   const { seeded, repo } = attached;
+  const gitNeed = stated.gitNeed ?? "required";
+  const gitEffect = stated.gitEffect ?? "mutate";
+  const includeRepository = stated.includeRepository !== false;
+  const publicationOps = stated.publicationOps;
   const produced = await bridgeNoraTurnToContractPreparation({
     pilotId: seeded.pilotId,
     projectId: seeded.projectId,
@@ -146,9 +171,10 @@ async function readyContract(attached: Awaited<ReturnType<typeof attachedProject
     expectedResult: "Note consultable",
     attemptPrepare: true,
     realizationOperation: "first",
-    gitNeed: "required",
-    gitEffect: "mutate",
-    repositoryFullName: repo.fullName,
+    gitNeed,
+    gitEffect,
+    repositoryFullName: includeRepository ? repo.fullName : undefined,
+    publicationOps,
     canonicalProduction: canonicalContractProduction({
       productionInstruction: "Publier une note dans le dépôt autorisé. Instruction technique assez longue.",
       acceptanceCriteria: ["la note est publiée"],
@@ -158,9 +184,10 @@ async function readyContract(attached: Awaited<ReturnType<typeof attachedProject
       willDo: "Publier la note",
       expectedResult: "Note consultable",
       expectedProofs: ["docs/note.md"],
-      gitNeed: "required",
-      gitEffect: "mutate",
-      repositoryFullName: repo.fullName,
+      gitNeed,
+      gitEffect,
+      repositoryFullName: includeRepository ? repo.fullName : undefined,
+      publicationOps,
     }),
   });
   const contract = await getTechnicalContract({
@@ -1292,5 +1319,221 @@ describe("C4 triple restitution", () => {
     ) as CursorLiveProjection;
     expect(after.transmissionFingerprint).toBe("fp-kept");
     expect(after.tripleRestitution?.collectedAt ?? after.restitutionPipelineStatus).toBeTruthy();
+  });
+
+  it("parcours A — a markdown report is consultable without a handoff, a manifest or a verdict", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached, {
+      gitNeed: "not_required",
+      gitEffect: "none",
+      publicationOps: [],
+      includeRepository: false,
+    });
+    expect(contractRestitutionExpectations(ready.contract.body)).toEqual({
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+    });
+    const markdown = "# Analyse\n\nRapport seul. Aucune publication Git.\n";
+    __setScriptedResultFactoryForTests(() => markdown);
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const qualifications = await db
+      .select()
+      .from(realizationQualifications)
+      .where(eq(realizationQualifications.attemptId, ready.attemptId));
+    expect(qualifications).toHaveLength(0);
+    const stored = await getCursorAttempt({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(stored.live.tripleRestitution?.handoff.availability).toBe("not_received");
+    expect(stored.live.tripleRestitution?.handoff.commitSha ?? null).toBeNull();
+    expect(stored.live.tripleRestitution?.productions.availability).not.toBe("publication_observed");
+    await db.delete(realizationHandoffs).where(eq(realizationHandoffs.attemptId, ready.attemptId));
+    vi.mocked(requireStudioSession).mockResolvedValue({
+      pilotId: ready.seeded.pilotId,
+      sessionId: "parcours-a",
+      authMode: "dev",
+    } as never);
+    const response = await getQualification(new Request("http://studio.local/qualification"), {
+      params: Promise.resolve({
+        projectId: ready.seeded.projectId,
+        attemptId: ready.attemptId,
+      }),
+    });
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      status: string;
+      qualification: { verdict?: string } | null;
+      dossier: { availability: string; qualificationState: string; restitutions: { sdk: { usable: boolean } } };
+    };
+    expect(body.status).toBe("MISSING");
+    expect(body.qualification).toBeNull();
+    expect(body.dossier.availability).toBe("available");
+    expect(body.dossier.qualificationState).toBe("pending");
+    expect(body.dossier.restitutions.sdk.usable).toBe(true);
+    const followup = projectRealizationFollowup({
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "format_incomplete",
+      handoffAvailability: "not_received",
+      productionsAvailability: "not_observed",
+      ...contractRestitutionExpectations(ready.contract.body),
+    });
+    expect(followup.kind).toBe("finished_available");
+    const continuity = await resolveRealizationContinuityContext({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(continuity.status).toBe("authorized");
+    expect(continuity.qualificationId).toBeNull();
+    expect(continuity.contractId).toBe(ready.contract.id);
+    expect(continuity.contractVersion).toBe(ready.contract.version);
+    const lines = await authorizedReaderLines({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(lines.join("\n")).toContain("Rapport Cursor consulté");
+    const sdk = await readSdkOriginalReport({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+    });
+    expect(sdk.coverage).toBe("CONSULTED");
+    expect(sdk.content).toContain("Rapport seul");
+    const outsider = await readSdkOriginalReport({
+      pilotId: newId("pilot"),
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+    });
+    expect(outsider.coverage).toBe("DENIED");
+    expect(outsider.content).toBeNull();
+  });
+
+  it("does not treat a read repository without publication as a missing Git production", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached, {
+      gitNeed: "required",
+      gitEffect: "read",
+      publicationOps: [],
+    });
+    expect(contractRestitutionExpectations(ready.contract.body)).toEqual({
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+    });
+    __setScriptedResultFactoryForTests(() => "# Lecture\n\nLe dépôt est consulté. Aucune publication.\n");
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    vi.mocked(requireStudioSession).mockResolvedValue({
+      pilotId: ready.seeded.pilotId,
+      sessionId: "lecture",
+      authMode: "dev",
+    } as never);
+    const response = await getQualification(new Request("http://studio.local/qualification"), {
+      params: Promise.resolve({
+        projectId: ready.seeded.projectId,
+        attemptId: ready.attemptId,
+      }),
+    });
+    const body = (await response.json()) as { dossier: { availability: string } };
+    expect(body.dossier.availability).toBe("available");
+  });
+
+  it("parcours B — a minimal git piece stays readable after revocation of the report path", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const sha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/parcours-b", {
+      "docs/note.md": "note parcours B",
+    });
+    const markdown = [
+      "Rapport documentaire.",
+      "",
+      "```sfia-git-piece",
+      `repository: ${attached.repo.fullName}`,
+      `commit: ${sha}`,
+      "path: docs/note.md",
+      "```",
+    ].join("\n");
+    __setScriptedResultFactoryForTests(() => markdown);
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const qualifications = await db
+      .select()
+      .from(realizationQualifications)
+      .where(eq(realizationQualifications.attemptId, ready.attemptId));
+    expect(qualifications).toHaveLength(0);
+    vi.mocked(requireStudioSession).mockResolvedValue({
+      pilotId: ready.seeded.pilotId,
+      sessionId: "parcours-b",
+      authMode: "dev",
+    } as never);
+    const response = await getQualification(new Request("http://studio.local/qualification"), {
+      params: Promise.resolve({
+        projectId: ready.seeded.projectId,
+        attemptId: ready.attemptId,
+      }),
+    });
+    const body = (await response.json()) as {
+      qualification: unknown;
+      dossier: {
+        availability: string;
+        limits: string[];
+        restitutions: { productions: { usable: boolean }; sdk: { usable: boolean } };
+      };
+    };
+    expect(body.qualification).toBeNull();
+    expect(body.dossier.restitutions.sdk.usable).toBe(true);
+    expect(body.dossier.restitutions.productions.usable).toBe(true);
+    expect(body.dossier.limits).toContain("EXPECTATION_NOT_ESTABLISHED");
+    expect(body.dossier.availability).toBe("partial");
+    const scope = {
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+      budget: { remainingCalls: 4, remainingChars: 8000 },
+    };
+    const file = await readHeldProduction(scope, "docs/note.md");
+    expect(file.coverage).toBe("CONSULTED");
+    expect(file.content).toContain("note parcours B");
+    const continuity = await resolveRealizationContinuityContext({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(continuity.status).toBe("authorized");
+    expect(continuity.contractId).toBe(ready.contract.id);
+    await detachProjectLink(ready.seeded.pilotId, ready.seeded.projectId, attached.linkId);
+    const sdkAfter = await readSdkOriginalReport({
+      ...scope,
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+    });
+    expect(sdkAfter.coverage).toBe("CONSULTED");
+    expect(sdkAfter.content).toContain("Rapport documentaire");
+    const fileAfter = await readHeldProduction(
+      { ...scope, budget: { remainingCalls: 2, remainingChars: 4000 } },
+      "docs/note.md",
+    );
+    expect(fileAfter.coverage).toBe("DENIED");
+    expect(fileAfter.content).toBeNull();
+    const again = await collectTripleRestitution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(again.dispatchCalls).toBe(0);
   });
 });

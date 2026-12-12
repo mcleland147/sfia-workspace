@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 12/12/2026 — convergence des consommateurs
+
+Attentes du contrat exact partagées par le pipeline, l'API et l'interface. Rapport Markdown exploitable sans v1. Accès SDK indépendant des droits Git. Identité dépôt + SHA + chemin. Parcours A et B intégrés. 196 PASS sur 25 suites. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.
+
 ## Checkpoint — 12/12/2026 — finalisation simplification
 
 Reprise pré-effet sur les octets historiques. Collecte `sfia-git-piece` corrélée au mandat, reprisable, sans attribution inventée. Réception sans verdict métier automatique. Dossier proportionné aux attentes. 195 PASS sur 27 suites. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.

@@ -31,8 +31,11 @@ import {
 import { staticEvaluateContentAgainstCriterion } from "./studio-isolated-verify";
 
 export type StudioRestitutionAccess = {
+  /** Git handoff, manifest and productions. Not the SDK report. */
   contentAuthorized: boolean;
-  reason: "MISSING" | "AUTHORIZED" | "LOCAL_PROVENANCE" | "ORIGIN_UNDETERMINED" | "ACCESS_NOT_CURRENT";
+  /** Original SDK report. Independent of a Git handoff and of current Git rights. */
+  sdkAuthorized: boolean;
+  reason: "MISSING" | "AUTHORIZED" | "LOCAL_PROVENANCE" | "ORIGIN_UNDETERMINED" | "ACCESS_NOT_CURRENT" | "SDK_ONLY";
   repositoryDeclared: boolean;
   handoff: {
     id: string;
@@ -97,6 +100,38 @@ export function localProvenanceEstablished(input: {
   return (input.repository ?? null) === (input.mandatedRepository ?? null);
 }
 
+function sdkReportAuthorized(live: CursorLiveProjection | null): boolean {
+  const report = live?.sdkOriginalReport;
+  const text = report?.originalText?.trim() ?? "";
+  if (!text) return false;
+  if (report?.secretRestricted || report?.parseStatus === "too_large" || report?.parseStatus === "rejected") {
+    return false;
+  }
+  const sdk = live?.tripleRestitution?.sdk;
+  if (sdk?.availability === "rejected" || sdk?.availability === "incoherent") return false;
+  const access = sdk?.currentAccess;
+  if (access === "inaccessible" || access === "unidentified" || access === "not_collected") return false;
+  const stored = report?.contentFingerprint?.trim() ?? "";
+  const held = sdk?.contentFingerprint?.trim() ?? "";
+  if (stored && held && stored !== held) return false;
+  return true;
+}
+
+function deniedAccess(input: {
+  reason: StudioRestitutionAccess["reason"];
+  repositoryDeclared: boolean;
+  sdkAuthorized: boolean;
+  handoff?: StudioRestitutionAccess["handoff"];
+}): StudioRestitutionAccess {
+  return {
+    contentAuthorized: false,
+    sdkAuthorized: input.sdkAuthorized,
+    reason: input.sdkAuthorized && input.reason === "MISSING" ? "SDK_ONLY" : input.reason,
+    repositoryDeclared: input.repositoryDeclared,
+    handoff: input.handoff ?? null,
+  };
+}
+
 export async function resolveStudioRestitutionAccess(input: {
   pilotId: string;
   projectId: string;
@@ -116,13 +151,8 @@ export async function resolveStudioRestitutionAccess(input: {
       )
       .limit(1)
   )[0];
-  if (!attempt || !view.handoff) {
-    return {
-      contentAuthorized: false,
-      reason: "MISSING",
-      repositoryDeclared: false,
-      handoff: null,
-    };
+  if (!attempt) {
+    return deniedAccess({ reason: "MISSING", repositoryDeclared: false, sdkAuthorized: false });
   }
   let plan: CursorExecutionPlan | null = null;
   let live: CursorLiveProjection | null = null;
@@ -132,6 +162,41 @@ export async function resolveStudioRestitutionAccess(input: {
   } catch {
     plan = null;
     live = null;
+  }
+  const sdkAuthorized = sdkReportAuthorized(live);
+  if (!view.handoff) {
+    const repository = declaredRepository(plan, live);
+    const gate = await studioRepositoryGate({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      repositoryFullName: repository,
+    });
+    if (gate === "not_current") {
+      return deniedAccess({
+        reason: "ACCESS_NOT_CURRENT",
+        repositoryDeclared: Boolean(repository),
+        sdkAuthorized,
+      });
+    }
+    const local = localProvenanceEstablished({
+      effectProviderMode: plan?.effectProviderMode ?? null,
+      repository,
+      mandatedRepository: plan?.gitScope?.repositoryFullName ?? null,
+    });
+    if (gate === "authorized" || local) {
+      return {
+        contentAuthorized: true,
+        sdkAuthorized,
+        reason: gate === "authorized" ? "AUTHORIZED" : "LOCAL_PROVENANCE",
+        repositoryDeclared: Boolean(repository),
+        handoff: null,
+      };
+    }
+    return deniedAccess({
+      reason: "MISSING",
+      repositoryDeclared: Boolean(repository),
+      sdkAuthorized,
+    });
   }
   const repository = declaredRepository(plan, live);
   const gate = await studioRepositoryGate({
@@ -143,6 +208,7 @@ export async function resolveStudioRestitutionAccess(input: {
     const allowed = gate === "authorized" && view.currentAccess === "authorized";
     return {
       contentAuthorized: allowed,
+      sdkAuthorized,
       reason: allowed ? "AUTHORIZED" : "ACCESS_NOT_CURRENT",
       repositoryDeclared: true,
       handoff: {
@@ -162,6 +228,7 @@ export async function resolveStudioRestitutionAccess(input: {
   if (!local) {
     return {
       contentAuthorized: false,
+      sdkAuthorized,
       reason: "ORIGIN_UNDETERMINED",
       repositoryDeclared: Boolean(repository),
       handoff: {
@@ -202,6 +269,7 @@ export async function resolveStudioRestitutionAccess(input: {
   }
   return {
     contentAuthorized: true,
+    sdkAuthorized,
     reason: "LOCAL_PROVENANCE",
     repositoryDeclared: Boolean(repository),
     handoff: {
@@ -496,6 +564,8 @@ export function assessFeedDossier(input: {
   interventionId?: string | null;
   qualificationPresent?: boolean;
   noraAnalysisPresent?: boolean;
+  handoffExpectation?: "expected" | "not_planned" | "unknown";
+  productionsExpectation?: "expected" | "not_planned" | "unknown";
   access: StudioRestitutionAccess;
   live: Parameters<typeof assessRealizationDossier>[0]["live"];
 }) {
@@ -511,6 +581,8 @@ export function assessFeedDossier(input: {
     handoffIntegrityHash: input.access.contentAuthorized
       ? input.access.handoff?.integrityHash ?? null
       : null,
+    handoffExpectation: input.handoffExpectation,
+    productionsExpectation: input.productionsExpectation,
     manifest: input.access.contentAuthorized ? input.access.handoff?.manifest ?? null : null,
     live: input.live,
   });

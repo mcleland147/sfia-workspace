@@ -96,6 +96,19 @@ describe("realization follow-up projection", () => {
     });
     expect(readOnly.description).not.toMatch(/trois/);
     expect(readOnly.description).toMatch(/non prévu/i);
+    expect(readOnly.kind).toBe("finished_available");
+    const unknown = projectRealizationFollowup({
+      ...base,
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "received",
+      handoffAvailability: "not_received",
+      productionsAvailability: "not_observed",
+      handoffExpectation: "unknown",
+      productionsExpectation: "not_planned",
+    });
+    expect(unknown.kind).toBe("finished_partial");
+    expect(unknown.reminder).toMatch(/attente n'est pas établie/i);
     expect(projectRealizationFollowup({
       ...base,
       terminalStatus: "cancelled",

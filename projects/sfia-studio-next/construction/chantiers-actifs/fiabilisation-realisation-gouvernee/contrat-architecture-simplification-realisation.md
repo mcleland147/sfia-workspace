@@ -11,6 +11,8 @@
 | Handoff d'entrée | `6f4df6e0ce1ba54d99b68d026f31aa07cbece7ab` |
 | Mandat | Morris valide les arbitrages détaillés et autorise la mise à jour directe des dossiers d'architecture et spécifications associées sur la branche candidate ; revue documentaire puis GO technique distinct |
 
+As-built DEV 12/12/2026, convergence des consommateurs : le contrat exact de la tentative fixe les attentes `expected`, `not_planned` et `unknown`. Un rapport Markdown corrélé est exploitable sans JSON v1. L'accès au rapport ne dépend pas des droits Git. Une production Git reste soumise au dépôt, au SHA et au chemin qui ont été vérifiés. Aucun verdict métier n'est créé à la réception. Cette note ne modifie pas les arbitrages validés.
+
 Ce dossier est le contrat de conception de référence du macro-lot sur la branche candidate. Il trace la première analyse puis les arbitrages validés le 12/12/2026. La V0.1 reste accessible au commit 1d2d37e6. Les §10–16 consolident l'inventaire, les dispositions validées et les conditions d'entrée en construction ; ils priment sur les formulations candidates de la première analyse. Les preuves et détails techniques à vérifier ne sont pas déclarés acquis. SEF, Roadmap et décisions historiques restent inchangés. Les précisions D6–D9 sont synchronisées dans les spécifications fonctionnelles et contrats techniques du même commit, sans promotion de baseline main.
 
 ## 1. Résultat utilisateur et motivation

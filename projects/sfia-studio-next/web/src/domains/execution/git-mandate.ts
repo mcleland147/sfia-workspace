@@ -134,18 +134,33 @@ export function gitProductionsExpectation(
  * Review Handoff applicability is not the same as Git publication.
  * Historical contracts keep an explicit obligation text; new contracts default from facts.
  */
+export type RestitutionExpectation = "expected" | "not_planned" | "unknown";
+
 export function reviewHandoffExpectation(
   body: {
     acceptance?: { commonObligations?: { reviewHandoff?: string | null } | null } | null;
     gitScope?: Parameters<typeof gitArtifactExpectation>[0];
   } | null
   | undefined,
-): "expected" | "not_planned" | "unknown" {
+): RestitutionExpectation {
   if (body?.acceptance?.commonObligations?.reviewHandoff?.trim()) return "expected";
   const productions = gitArtifactExpectation(body?.gitScope);
   if (productions === "not_planned") return "not_planned";
   if (productions === "expected") return "unknown";
   return "unknown";
+}
+
+/** One reading of the exact contract body. Unknown stays unknown. */
+export function contractRestitutionExpectations(
+  body: Parameters<typeof reviewHandoffExpectation>[0],
+): {
+  handoffExpectation: RestitutionExpectation;
+  productionsExpectation: RestitutionExpectation;
+} {
+  return {
+    handoffExpectation: reviewHandoffExpectation(body),
+    productionsExpectation: gitProductionsExpectation(body?.gitScope),
+  };
 }
 
 export function publicationOpsPhrase(scope: TechnicalContractBody["gitScope"]): string {

@@ -166,14 +166,17 @@ export async function resolveRealizationContinuityContext(input: {
       input.observedQualificationId !== continuity.qualificationId,
   );
   const requalified = Boolean((observed && currentSnapshot && observed !== currentSnapshot) || qualificationDiverged);
-  const missingDossier = access.reason === "MISSING";
-  const restricted = !missingDossier && !access.contentAuthorized;
-  const analysis = !restricted && !requalified ? continuity?.analysis ?? null : null;
+  const factualOpen = access.sdkAuthorized || access.contentAuthorized;
+  const missingDossier = !factualOpen && access.reason === "MISSING";
+  const restricted = !factualOpen && !missingDossier;
+  const gitRevoked = access.reason === "ACCESS_NOT_CURRENT" && !access.contentAuthorized;
+  const analysis =
+    !restricted && !requalified && !gitRevoked ? continuity?.analysis ?? null : null;
   const status: RealizationContinuityStatus = restricted
     ? "restricted"
     : requalified
       ? "requalified"
-      : access.contentAuthorized
+      : factualOpen
         ? "authorized"
         : "unavailable";
   const structured = status === "authorized" ? await structuredReading(input, analysis) : emptyReading();

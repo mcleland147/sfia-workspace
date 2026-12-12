@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mergeAttemptProjection } from "../../src/domains/execution/attempt-observation";
 import { assessRealizationDossier, dossierIsListed } from "../../src/domains/execution/realization-dossier";
 
 const held = {
@@ -40,6 +41,91 @@ describe("realization dossier", () => {
     });
     expect(dossier.availability).toBe("available");
     expect(dossier.qualification).toBe("pending");
+  });
+
+  it("treats a correlated markdown report as usable without a v1 document", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_markdown",
+      status: "COMPLETED",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha-markdown", originalText: "# Rapport\n\nSans JSON." },
+        tripleRestitution: {
+          sdk: { availability: "format_incomplete", contentFingerprint: "sha-markdown" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "not_observed" },
+        },
+      },
+    });
+    expect(dossier.availability).toBe("available");
+    expect(dossier.restitutions.sdk.usable).toBe(true);
+    expect(dossier.limits).toContain("SDK_FORMAT_INCOMPLETE");
+    expect(dossier.qualification).toBe("pending");
+  });
+
+  it("does not treat an unknown expectation as a satisfied or invented obligation", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_unknown",
+      status: "COMPLETED",
+      handoffExpectation: "unknown",
+      productionsExpectation: "not_planned",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" },
+        tripleRestitution: {
+          sdk: { availability: "received", contentFingerprint: "sha" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "not_observed" },
+        },
+      },
+    });
+    expect(dossier.availability).toBe("partial");
+    expect(dossierIsListed(dossier.availability)).toBe(true);
+    expect(dossier.limits).toContain("EXPECTATION_NOT_ESTABLISHED");
+    expect(dossier.limits).not.toContain("EXPECTED_RESTITUTION_ABSENT");
+  });
+
+  it("does not make a rejected report usable because its text exists", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_rejected",
+      status: "COMPLETED",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha", originalText: "secret-shaped report" },
+        tripleRestitution: {
+          sdk: { availability: "rejected", contentFingerprint: "sha" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "not_observed" },
+        },
+      },
+    });
+    expect(dossier.restitutions.sdk.usable).toBe(false);
+    expect(dossier.availability).toBe("partial");
+  });
+
+  it("keeps a historical handoff obligation explicit when the handoff is absent", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_v1_handoff",
+      status: "COMPLETED",
+      handoffExpectation: "expected",
+      productionsExpectation: "not_planned",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport historique" },
+        tripleRestitution: {
+          sdk: { availability: "received", contentFingerprint: "sha" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "not_observed" },
+        },
+      },
+    });
+    expect(dossier.availability).toBe("partial");
+    expect(dossier.limits).toContain("EXPECTED_RESTITUTION_ABSENT");
+    expect(dossierIsListed(dossier.availability)).toBe(true);
   });
 
   it("keeps a partial dossier when an expected Git production is missing", () => {
@@ -225,5 +311,38 @@ describe("realization dossier", () => {
     expect(first.contractVersion).toBe(1);
     expect(second.contractVersion).toBe(2);
     expect(second.availability).toBe("partial");
+  });
+
+  it("keeps two productions of the same path and SHA distinct when the repositories differ", () => {
+    const sha = "a".repeat(40);
+    const state = {
+      sdk: { availability: "received" as const, provenance: "SDK" },
+      handoff: { availability: "not_received" as const, provenance: "GIT" },
+      productions: { availability: "not_observed" as const, provenance: "GIT" },
+    };
+    const merged = mergeAttemptProjection(
+      {
+        observations: [],
+        tripleRestitution: {
+          ...state,
+          productionRefs: [
+            { path: "docs/note.md", commitSha: sha, repository: "mandate/repo", availability: "accessible" },
+          ],
+        },
+      },
+      {
+        observations: [],
+        tripleRestitution: {
+          ...state,
+          productionRefs: [
+            { path: "docs/note.md", commitSha: sha, repository: "other/repo", availability: "rejected", reason: "MANDATE_REPOSITORY_MISMATCH" },
+          ],
+        },
+      },
+    );
+    const refs = merged.tripleRestitution?.productionRefs ?? [];
+    expect(refs).toHaveLength(2);
+    expect(refs.find((item) => item.repository === "mandate/repo")?.availability).toBe("accessible");
+    expect(refs.find((item) => item.repository === "other/repo")?.availability).toBe("rejected");
   });
 });
