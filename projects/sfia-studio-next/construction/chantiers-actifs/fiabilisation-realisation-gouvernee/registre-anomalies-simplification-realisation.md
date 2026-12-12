@@ -142,3 +142,17 @@ Sources : [décision Morris](../../../governance/decisions/2026-12-12-restitutio
 REST-01 (transport volumineux), REST-02/03 (hausse de plafond/stockage), REST-04 (fusion de contenus Git dans rapport), REST-05 (retrait de structures) : pistes de fusion abandonnées, pas de travaux correspondants. Protections existantes conservées ; les faits d'investigation ne sont pas effacés.
 
 Exit global : tests déterministes et intégrés ciblés, preuves DEV exactes, source publiée et handoff FULL, revue indépendante. Browser/REAL non exécutés explicitement réservés. RECETTE actuelle inchangée, retests et réception après GO distinct. Pas de N07, PR/merge/adoption.
+
+## 10. Revue indépendante ea1e7eb9 et arbitrage Morris — 12/12/2026
+
+Références : décision du 12/12 §5, contrat d'architecture §19, handoff 067c4b2e. Statut candidat : NOT READY FOR RECETTE / corrections ciblées requises. Pas de réouverture des sujets abandonnés.
+
+| Entrée | Écart résiduel et exit |
+|---|---|
+| LECT-03 | Bornage du payload complet non appliqué à tous les nouveaux lecteurs (contrat et synthèse sujet). Utiliser la mécanique existante avant retour, métadonnées comprises ; preuves de budget résiduel. |
+| LECT-04 | Suite D8 sans empreinte admise sur certains lecteurs ; synthèse sujet susceptible de changer de révision. Préserver identité exacte et couverture ; vérifier les chemins réels et continuité existante. |
+| S4-ARB-01 | Obligations matérialisées mais incompatibilités Git sémantiques subsistent ; nouveau choix Morris : mandat unique, Nora décide, pas de règles read/mutate/none ni seconde autorisation. Référence handoff minimale identifiable/collectée distinctement des productions ; tests de contrat/transmission/réception et historique. |
+| 24-R3 | Note applicative ajoutée mais continuation peut remplacer le message. Corriger la cause réelle dans le chemin existant et fournir preuve post-persistance ; LIVE encore NOT RUN. |
+| UX-01/02, S1/S4 | Corrections en code à confirmer sur parcours ; fraîcheur fournisseur non démontrée. Retests ciblés, pas de nouveau superviseur. |
+
+LECT-01/02 : plafond 64k et pagination implémentés statiquement, réserves ci-dessus. Review Pack précédent incomplet malgré publication distante conforme ; prochain pack FULL doit couvrir toutes créations et modifications, y compris tests et docs. Aucun statut de clôture anticipé.
