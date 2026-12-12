@@ -32,6 +32,7 @@ export type NoraContractPrepareInput = {
   continuityOperationId?: string | null;
   basedOnContractId?: string | null;
   interventionId?: string | null;
+  interventionTitle?: string | null;
   correctsContractId?: string | null;
   originAttemptId?: string | null;
   interventionAct?: "attach" | "create";
@@ -105,6 +106,7 @@ export async function prepareTechnicalContractFromNora(
     continuityOperationId: input.continuityOperationId,
     basedOnContractId: input.basedOnContractId,
     interventionId: input.interventionId,
+    interventionTitle: input.interventionAct === "create" ? input.interventionTitle : null,
     interventionAct: input.interventionAct,
     correctsContractId: input.correctsContractId,
     originAttemptId: input.originAttemptId,

@@ -1,3 +1,7 @@
+# Note factuelle — 12/12/2026 — préparation et révision de contrat
+
+La première version doit déjà être suffisante pour la mission. Une révision part du contrat applicable et ne change que la demande et ses conséquences nécessaires, tout en renvoyant le contenu consolidé complet. `interventionTitle` nomme le sujet ; `title` nomme la réalisation. Les garanties Studio d'arrêt et de non-rollback ne sont pas répétées par Nora.
+
 # Note factuelle — 12/12/2026 — restitution proportionnée
 
 Les nouvelles préparations Nora n'emportent plus les trois obligations de restitution communes. Nora indique les résultats utiles à la mission. Une obligation déjà écrite qui ne correspond pas au texte figé reste refusée. Si la continuation cognitive n'intègre pas un contrat pourtant enregistré, le tour le dit avec la version connue. L'exclusivité cognitive de Nora est inchangée.

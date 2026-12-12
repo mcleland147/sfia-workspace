@@ -122,6 +122,33 @@ function gitScopeFromNora(input: {
   return gitScopeFromStatedMandate(input);
 }
 
+export const STUDIO_STOP_GUARANTEES = [
+  "STOP demandé par le Pilote ou observé pendant la réalisation.",
+  "Perte de propriété du tour : aucun effet tardif.",
+] as const;
+
+export const STUDIO_VOLET_STOP =
+  "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS.";
+
+export const STUDIO_REVERSIBILITY_GUARANTEES = [
+  "Pas de rollback automatique des effets Cursor",
+] as const;
+
+/** Exact or whitespace-only duplicates. No semantic reading of the clause. */
+export function uniqueContractClauses(items: Array<string | null | undefined>): string[] {
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const item of items) {
+    const trimmed = item?.trim() ?? "";
+    if (!trimmed) continue;
+    const key = trimmed.replace(/\s+/g, " ").toLocaleLowerCase("fr");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    kept.push(trimmed);
+  }
+  return kept;
+}
+
 export function draftBodyFromInvestigation(
   inv: InvestigationState,
   opts?: {
@@ -291,10 +318,7 @@ export function draftBodyFromInvestigation(
         capabilityNeeds.length > 0
           ? `Besoins techniques déclarés : ${capabilityNeeds.join(", ")}. Une capacité déclarée n'est pas une permission accordée.`
           : "Aucun besoin de capacité déclaré. Une capacité configurée n'est pas une permission accordée.",
-      stopConditions: [
-        "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS.",
-        ...missionStops,
-      ].join("\n\n"),
+      stopConditions: uniqueContractClauses([STUDIO_VOLET_STOP, ...missionStops]).join("\n\n"),
       proofsSources: [
         sources
           ? `Sources consultées par Nora : ${sources}. Une consultation n'oblige pas l'exécuteur.`
@@ -322,15 +346,11 @@ export function draftBodyFromInvestigation(
       capabilities: capabilityNeeds,
       permissionsNeeded: permissionNeeds,
     },
-    stopConditions: [
-      "STOP demandé par le Pilote ou observé pendant la réalisation.",
-      "Perte de propriété du tour : aucun effet tardif.",
-      ...missionStops,
-    ],
-    reversibilityLimits: [
-      "Pas de rollback automatique des effets Cursor",
+    stopConditions: uniqueContractClauses([...STUDIO_STOP_GUARANTEES, ...missionStops]),
+    reversibilityLimits: uniqueContractClauses([
+      ...STUDIO_REVERSIBILITY_GUARANTEES,
       ...missionReversibility,
-    ],
+    ]),
     gitScope: statedScope,
   };
 }
@@ -377,6 +397,7 @@ export type NoraContractBridgeInput = {
     | "ambiguous"
     | null;
   title?: string | null;
+  interventionTitle?: string | null;
   realizationSources?: string[] | null;
   willDo?: string | null;
   willNotDo?: string | null;
@@ -847,6 +868,10 @@ export async function bridgeNoraTurnToContractPreparation(
       turnFence: input.turnFence,
       admittedFingerprint: input.admittedFingerprint,
       interventionAct,
+      interventionTitle:
+        interventionAct === "create"
+          ? (canonical.interventionTitle ?? input.interventionTitle ?? null)
+          : null,
       interventionId:
         operation === "new_mission" || operation === "first"
           ? null

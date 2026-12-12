@@ -1,6 +1,8 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 ## Réalisation opérationnelle gouvernée
 
+As-built 12/12/2026. L'absence des anciennes obligations communes de restitution n'empêche plus d'examiner et de proposer un contrat. Aucun effet n'est autorisé sans décision explicite du Pilote.
+
 | Métadonnée | Qualification |
 | --- | --- |
 | Version et date | **v0.1 — VALIDATED SPEC (Morris, 2026-11-02) — interfaces réservées**, 2026-11-02 |

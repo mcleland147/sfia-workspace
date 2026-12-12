@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — admission à l'exécution et préparation contractuelle
+
+Le lot C1–C4 retire le blocage frontend des obligations communes, distingue le titre d'intervention du titre de contrat, et déduplique les garanties Studio déjà injectées. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `1b0eb3477cf0fdb851a69cdfe3adea76b875920d`, BUILD_ID `koooTZ8aPZw3SK7H5RETm`, port 3200. Aucune promotion dans ce cycle. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.
+
 ## ÉTAT COURANT — 12/12/2026 — correction régression D1/D2
 
 Candidat DEV `43135ad4edc03ff4942e829e4846e478b114087c` : préparation Nora et création API sans injection `applyCommonRestitution`. Version `0.0.0-dev`. NO RELEASE. DEV PID 64071 port 3100 mode `next dev`. RECETTE inchangée `90644d31` port 3200. NOT ADOPTED.

@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 12/12/2026 — admission à l'exécution et préparation C1–C4
+
+Le contrôle frontend qui exigeait les anciennes obligations communes avant Exécuter est retiré. Nora peut nommer séparément l'intervention et le contrat. Une révision scriptée conserve le mandat et n'accumule pas les garanties Studio. 127 tests PASS sur 10 fichiers, build PASS. Navigateur authentifié DEV NOT RUN. Qualité cognitive LIVE non prononcée. RECETTE `1b0eb347` / `koooTZ8aPZw3SK7H5RETm` inchangée. Réception N05–N06 non prononcée.
+
 ## Checkpoint — 12/12/2026 — macro-lot D1–D5 en DEV
 
 Le rapport original n'est plus retiré faute de production Git. Une pièce non prévue s'affiche « Non prévu » et ne déclenche plus à elle seule un retour partiel. Une lecture lente ne retire plus STOP quand le run est identifié. Les nouvelles préparations Nora n'emportent plus les obligations systématiques. L'unicité du titre dans une intervention est refusée à l'écriture. Les cinq oracles R24 décrivent le comportement actuel. RECETTE n'est pas promue. CA07 LIVE n'est pas exercé. Aucune réception.

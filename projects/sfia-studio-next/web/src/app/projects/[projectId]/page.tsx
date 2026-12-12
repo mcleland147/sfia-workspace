@@ -13,7 +13,6 @@ import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
 import {
   authorizationOutcome,
   consultationDismissReleases,
-  contractLaunchBlocked,
   contractTransmissionNote,
   existingAttemptBlocksNewPreparation,
   pilotRealizationMessage,
@@ -1211,7 +1210,6 @@ export default function ProjectPage() {
 
   async function prepareTravailD6() {
     if (!contractViewer || !contractStatusAdmitsExecution(contractViewer.status ?? "") || contractViewer.historical) return;
-    if (contractLaunchBlocked(contractViewer)) return;
     setTravailD6Busy(true);
     setContractActionNotice("");
     try {
@@ -4015,7 +4013,6 @@ export default function ProjectPage() {
                 onRequestExecute={
                   contractStatusAdmitsExecution(contractViewer.status ?? "") &&
                   !contractViewer.historical &&
-                  !contractLaunchBlocked(contractViewer) &&
                   (Boolean(
                     resumablePreparedAttempt(contractAttempts, {
                       id: contractViewer.contractId,

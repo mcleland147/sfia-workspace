@@ -369,28 +369,6 @@ export function terminalLabel(status: string | null | undefined): string {
   return "État à confirmer";
 }
 
-export function contractLaunchBlocked(body: {
-  acceptance?: {
-    commonObligations?: {
-      sdkReport?: string;
-      reviewHandoff?: string;
-      gitProductions?: string;
-    } | null;
-  } | null;
-  gitScope?: {
-    repositoryFullName?: string | null;
-    determinantUnknown?: boolean;
-    contradictory?: boolean;
-    authorityGap?: string | null;
-  } | null;
-} | null | undefined): string | null {
-  const obligations = body?.acceptance?.commonObligations;
-  if (!obligations?.sdkReport || !obligations.reviewHandoff || !obligations.gitProductions) {
-    return "Les obligations de restitution de cette version ne sont pas applicables.";
-  }
-  return null;
-}
-
 export type DecisionAttempt = {
   attemptId: string;
   status: string;

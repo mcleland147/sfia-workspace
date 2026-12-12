@@ -15,7 +15,6 @@ import {
 } from "@/domains/execution/technical-contract";
 import {
   authorizationOutcome,
-  contractLaunchBlocked,
   currentExecutionDiagnostics,
 } from "@/components/figma/realization-presentation";
 import type { TechnicalContractBody } from "@/domains/execution/types";
@@ -186,14 +185,7 @@ describe("integral transmission", () => {
     expect(readScriptedIdempotentReplayCount()).toBe(1);
   });
 
-  it("does not present an incomplete contract as executable", () => {
-    expect(contractLaunchBlocked({ acceptance: { commonObligations: null }, gitScope: null })).toMatch(/obligations/);
-    expect(
-      contractLaunchBlocked({
-        acceptance: { commonObligations: { sdkReport: "a", reviewHandoff: "b", gitProductions: "c" } },
-        gitScope: null,
-      }),
-    ).toBeNull();
+  it("does not treat a missing restitution obligation as an execution diagnostic", () => {
     expect(currentExecutionDiagnostics(["GIT_DESTINATION_ABSENT", "DOCUMENT_INCOMPLETE"])).toEqual([
       "DOCUMENT_INCOMPLETE",
     ]);

@@ -22,7 +22,6 @@ import {
   attemptTone,
   authorizationOutcome,
   consultationDismissReleases,
-  contractLaunchBlocked,
   contractStatusLabel,
   contractTransmissionNote,
   currentVersionsByKey,
@@ -1161,7 +1160,6 @@ export function CursorRealizationSurface(props: {
         historical: selectedIsHistorical,
       }
     : null;
-  const launchBlock = selectedContract ? contractLaunchBlocked(selectedContract.body) : null;
   const selectedResume = selectedContract
     ? resumablePreparedAttempt(attempts, {
         id: selectedContract.id,
@@ -1174,7 +1172,6 @@ export function CursorRealizationSurface(props: {
     !selectedResume &&
     contractStatusAdmitsExecution(selectedContract.status) &&
     !selectedIsHistorical &&
-    !launchBlock &&
     selectedContract.currentApplicability?.applicable !== false &&
     !attempts.some(
       (attempt) =>
@@ -1186,7 +1183,6 @@ export function CursorRealizationSurface(props: {
     selectedContract &&
     contractStatusAdmitsExecution(selectedContract.status) &&
     !selectedIsHistorical &&
-    !launchBlock &&
     selectedContract.currentApplicability?.applicable !== false
       ? () =>
           resumePreparedDecision(
@@ -1579,12 +1575,6 @@ export function CursorRealizationSurface(props: {
                   <button type="button" className="btn secondary" data-testid="execution-back-to-interventions" onClick={() => setInspection(false)}>
                     Retour aux interventions
                   </button>
-                  {launchBlock &&
-                  selectedContract &&
-                  contractStatusAdmitsExecution(selectedContract.status) &&
-                  !selectedIsHistorical ? (
-                    <p data-testid="execution-not-applicable">{launchBlock}</p>
-                  ) : null}
                   {executeNotice ? (
                     <p role="status" data-testid="execution-action-notice" className="fig-cv-meta">
                       {executeNotice}

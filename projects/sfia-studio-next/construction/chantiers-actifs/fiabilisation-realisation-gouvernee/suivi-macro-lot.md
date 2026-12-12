@@ -716,3 +716,23 @@ Morris a autorisé un second cycle borné sur le candidat `2cd9486b`, sans rouvr
 **Preuve :** chaîne nominale PostgreSQL (bridge → persistance → READY → autorisation → transmission SCRIPTED) sans `commonObligations` ; contrat historique v1 inchangé ; campagne mandatée **112 PASS** ; build PASS.
 
 **Statut :** D1 REGRESSION CLOSED (DEV) ; RECETTE NOT PROMOTED ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; NO RELEASE ; NOT ADOPTED.
+
+## 29. Checkpoint — admission à l'exécution et préparation contractuelle — 12/12/2026
+
+**Promotion RECETTE précédente (non modifiée par ce cycle) :** candidat `1b0eb3477cf0fdb851a69cdfe3adea76b875920d`, BUILD_ID `koooTZ8aPZw3SK7H5RETm`, handoff `c6daec3f9612204ab640369c04c9be34d913d164`.
+
+**Observations RECETTE (Morris, authentifié) :** rapport V2 historique accessible ; S2 multi-candidats partiellement favorable, non bloquant, sans correction spécifique ; refus correct d'une révision d'un contrat déjà réalisé ; création nominale d'un contrat documentaire Procura (D1 favorable à la préparation) ; révision V2 restructurée au-delà de la demande, titres intervention/contrat identiques, consignes d'arrêt et de réversibilité accumulées ; bouton Exécuter absent.
+
+**Décisions Morris :** C1–C4 VALIDATED BY MORRIS.
+
+**Corrections :**
+- C1 — suppression de `contractLaunchBlocked`, qui exigeait `commonObligations` avant Exécuter. L'autorité humaine, le statut, l'historique et l'absence de tentative déjà engagée restent.
+- C2 — instructions model-facing de `submit_cursor_contract_production` et du conducteur : V1 suffisante, révision proportionnée, contenu consolidé complet. Pas de second appel Nora.
+- C3 — `interventionTitle` distinct de `title`, transmis jusqu'à la création d'intervention. Une révision ou un second contrat ne renomme pas l'intervention existante. Pas de migration.
+- C4 — déduplication exacte des garanties Studio déjà injectées (`uniqueContractClauses`). Les restrictions de mission restent.
+
+**Preuves DEV :** rendu statique du bouton Exécuter sans obligations communes ; PostgreSQL isolé pour titres, révision V2 et consignes ; campagne 10 fichiers, 127 PASS (Nora et GitHub SCRIPTED, Cursor SCRIPTED). Build PASS. Navigateur authentifié : NOT RUN — le harness existant dépend d'un login de test interdit sur le DEV nominal.
+
+**Limites :** la proportionnalité cognitive LIVE de Nora n'est pas prouvée par les fixtures. La collecte des futures productions, la qualification du contrat documentaire, la supervision en usage réel et CA07 LIVE restent ouvertes.
+
+**Statut :** N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. RECETTE inchangée.

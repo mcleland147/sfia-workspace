@@ -32,6 +32,7 @@ import {
 import { requireStudioSession } from "@/domains/identity/session";
 import {
   bridgeNoraTurnToContractPreparation,
+  STUDIO_STOP_GUARANTEES,
 } from "@/domains/conversation/nora-contract-bridge";
 import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import {
@@ -1250,5 +1251,183 @@ describe("D1 nominal Nora preparation chain", () => {
       COMMON_RESTITUTION_OBLIGATIONS.sdkReport,
     );
     expect(reviewHandoffExpectation(reread.body)).toBe("expected");
+  });
+});
+
+describe("C3 C4 titles and successive composition", () => {
+  beforeAll(() => {
+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+  });
+
+  it("persists distinct titles and a proportional revision without duplicated guarantees", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c3-titles");
+    const guide =
+      "Rédiger et publier le guide d'intégration technique, sans modifier le code du composant.";
+    const first = await bridgeTurn(
+      seeded,
+      production({
+        realizationOperation: "first",
+        interventionTitle: "Intégration du composant Procura",
+        title: "Rédaction du guide d'intégration",
+        productionInstruction: guide,
+        mission: guide,
+        willDo: guide,
+        expectedResult: "Guide publié",
+        acceptanceCriteria: ["le guide est publié"],
+        realizationSources: ["procura/approval-eligibility/composant"],
+        stopConditions: ["Ne pas modifier le code du composant."],
+        reversibilityLimits: ["Le guide publié reste dans le dépôt."],
+        repositoryFullName: "mcleland147/chantiers360",
+        baseRef: "procura/approval-eligibility-multi-candidate",
+        publicationOps: ["create_branch", "commit", "push"],
+      }),
+    );
+    expect(first.blockedReason, JSON.stringify(first)).toBeNull();
+    const stored = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: first.prepared!.contractId,
+    });
+    const intervention = (
+      await db
+        .select()
+        .from(realizationInterventions)
+        .where(eq(realizationInterventions.id, stored.interventionId!))
+    )[0];
+    expect(intervention?.title).toBe("Intégration du composant Procura");
+    expect(stored.body.title).toBe("Rédaction du guide d'intégration");
+    expect(stored.body.acceptance.commonObligations).toBeUndefined();
+    expect(stored.body.gitScope?.baseRef).toBe("procura/approval-eligibility-multi-candidate");
+
+    const second = await bridgeTurn(
+      seeded,
+      production({
+        realizationOperation: "same_intervention",
+        interventionId: stored.interventionId!,
+        interventionTitle: "Titre qui ne doit pas remplacer l'intervention",
+        title: "Annexe distincte du guide",
+        productionInstruction:
+          "Rédiger une annexe distincte, sans modifier le guide ni le code du composant.",
+        mission: "Annexe distincte",
+        willDo: "Rédiger une annexe",
+        expectedResult: "Annexe publiée",
+        acceptanceCriteria: ["l'annexe est distincte"],
+      }),
+    );
+    expect(second.blockedReason, JSON.stringify(second)).toBeNull();
+    const interventionAfterSecond = (
+      await db
+        .select()
+        .from(realizationInterventions)
+        .where(eq(realizationInterventions.id, stored.interventionId!))
+    )[0];
+    expect(interventionAfterSecond?.title).toBe("Intégration du composant Procura");
+
+    const revisedInstruction = `${guide} Les exemples d'utilisation doivent être commentés en français.`;
+    const revised = await bridgeTurn(
+      seeded,
+      production({
+        realizationOperation: "revise",
+        contractId: stored.id,
+        contractKey: stored.contractKey,
+        interventionId: stored.interventionId!,
+        interventionTitle: "Intégration du composant Procura",
+        title: "Rédaction du guide d'intégration",
+        productionInstruction: revisedInstruction,
+        mission: guide,
+        willDo: guide,
+        expectedResult: "Guide publié",
+        acceptanceCriteria: ["le guide est publié", "les exemples sont commentés en français"],
+        realizationSources: ["procura/approval-eligibility/composant"],
+        stopConditions: [
+          STUDIO_STOP_GUARANTEES[0],
+          STUDIO_STOP_GUARANTEES[1],
+          "Ne pas modifier le code du composant.",
+          "Ne pas modifier le code du composant.",
+        ],
+        reversibilityLimits: [
+          "Pas de rollback automatique des effets Cursor",
+          "Le guide publié reste dans le dépôt.",
+        ],
+        repositoryFullName: "mcleland147/chantiers360",
+        baseRef: "procura/approval-eligibility-multi-candidate",
+        publicationOps: ["create_branch", "commit", "push"],
+      }),
+    );
+    expect(revised.blockedReason, JSON.stringify(revised)).toBeNull();
+    expect(revised.prepared?.version).toBe(2);
+    expect(revised.prepared?.contractKey).toBe(stored.contractKey);
+    const v2 = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: revised.prepared!.contractId,
+    });
+    expect(v2.body.instructionText).toContain("commentés en français");
+    expect(v2.body.instructionText).toContain("sans modifier le code");
+    expect(v2.body.title).toBe("Rédaction du guide d'intégration");
+    expect(v2.body.gitScope?.repositoryFullName).toBe("mcleland147/chantiers360");
+    expect(v2.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
+    expect(v2.body.stopConditions?.filter((item) => item === STUDIO_STOP_GUARANTEES[0])).toHaveLength(1);
+    expect(v2.body.stopConditions?.filter((item) => item === "Ne pas modifier le code du composant.")).toHaveLength(1);
+    expect(v2.interventionId).toBe(stored.interventionId);
+    const attempts = await db
+      .select()
+      .from(effectAttempts)
+      .where(eq(effectAttempts.projectId, seeded.projectId));
+    expect(attempts).toHaveLength(0);
+  });
+
+  it("stays compatible when interventionTitle is omitted or equal to the contract title", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("c3-compat");
+    const omitted = await bridgeTurn(
+      seeded,
+      production({
+        realizationOperation: "first",
+        title: "Mission sans titre d'intervention séparé",
+        productionInstruction:
+          "Conserver une préparation historique qui ne distingue pas le titre d'intervention.",
+        gitNeed: "not_required",
+        gitEffect: "none",
+        publicationOps: [],
+        repositoryFullName: undefined,
+        baseRef: undefined,
+      }),
+    );
+    expect(omitted.blockedReason, JSON.stringify(omitted)).toBeNull();
+    const stored = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: omitted.prepared!.contractId,
+    });
+    const intervention = (
+      await db
+        .select()
+        .from(realizationInterventions)
+        .where(eq(realizationInterventions.id, stored.interventionId!))
+    )[0];
+    expect(intervention?.title).toBe("Mission sans titre d'intervention séparé");
+
+    const same = await bridgeTurn(
+      seeded,
+      production({
+        realizationOperation: "new_mission",
+        interventionTitle: "Même intitulé",
+        title: "Même intitulé",
+        productionInstruction: "Accepter deux titres identiques lorsque Nora les propose explicitement.",
+        gitNeed: "not_required",
+        gitEffect: "none",
+        publicationOps: [],
+        repositoryFullName: undefined,
+        baseRef: undefined,
+      }),
+    );
+    expect(same.blockedReason, JSON.stringify(same)).toBeNull();
+    const sameContract = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: same.prepared!.contractId,
+    });
+    expect(sameContract.body.title).toBe("Même intitulé");
+    expect(sameContract.interventionId).not.toBe(stored.interventionId);
   });
 });
