@@ -1,5 +1,7 @@
 # Contrat d'architecture fonctionnelle et technique — Simplification de la réalisation gouvernée
 
+> **Complément courant du 12/12 — §18.** Morris conserve les trois restitutions, impose rapport SDK et handoff, conditionne les productions métier au contrat et valide une lecture textuelle progressive commune à 64 000 caractères. Cible non implémentée ; les §§1–17 restent historiques/as-built du candidat précédent.
+
 | Repère | Valeur |
 |---|---|
 | Date | 2026-12-12 |
@@ -257,3 +259,57 @@ Registre de suivi : [registre des anomalies](registre-anomalies-simplification-r
 Dette mineure non bloquante proposée par ChatGPT : (1) helper `gitSourceAccessIsCurrent()` ajouté mais non utilisé dans le diff examiné ; propriétaire intégration Git, sortie lors d'une maintenance utile (réutilisation ou retrait après vérification des consommateurs) ; (2) journal D8 `read_studio_qualification` pouvant indiquer CONSULTED alors que le payload indique FOUND/consulted=false ; propriétaire D8, impact traçabilité, sortie alignement du journal sur la réponse et test ciblé lors d'une maintenance utile, à requalifier si impact constaté en RECETTE. Aucun correctif préventif supplémentaire demandé à ce gate.
 
 **Gate suivant :** mise à disposition RECETTE du SHA technique immuable sous ENV-01, rollback et conservation des données ; qualification N05–N06 sur usage nominal, nouveaux contrats/révisions et historique en lecture seule. Pas de promotion STABLE, pas de réception/adoption anticipée.
+
+
+## 18. Finalisation — restitutions obligatoires et lecture textuelle commune (12/12/2026)
+
+**Statut :** arbitrages Morris validés en contenu, dispositions de construction bornées à éprouver ; NOT IMPLEMENTED. Ce complément prévaut sur la partie de A24 et des §§11–17 rendant le handoff facultatif. Les sections antérieures restent la trace du candidat d7ee47c5, non réécrite rétroactivement. [Décision canonique](../../../governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md). [Investigation](https://github.com/mcleland147/sfia-workspace/blob/22dac712c812f87b65af892bfb4c7621e838fd24/sfia-review-handoff/latest-chatgpt-review.md) : preuve déterministe de pagination Git et de porte SDK, pas de test LIVE de volumétrie ; la fusion et son investigation supplémentaire sont abandonnées.
+
+### 18.1. Résultat utilisateur et frontières
+
+R5 / ML5 / finalisation N05–N06. Une mission utile, un contrat exact, une confirmation humaine, un run, trois restitutions distinctes. Nora peut exploiter les faits et consulter intégralement les contenus autorisés ; Studio ne les interprète pas à sa place. N07 complet hors périmètre. Aucun changement de modèle, d'effort, de format SDK, de plafond de réception, de persistance, de supervision ou de doctrine d'autorité. Pas de nouvelle couche, moteur, pipeline, table ni migration recherchés.
+
+### 18.2. Contrats et responsabilités
+
+| Objet | Disposition cible |
+|---|---|
+| Rapport SDK | Attendu pour toute nouvelle réalisation ; compte rendu original accessible selon droits et corrélation propres, même si handoff ou Git indisponibles. |
+| Review Handoff produit | Attendu pour toute nouvelle réalisation ; dossier Markdown détaillé proportionné à la mission, publié sur Git ; références immuables exploitées par le collecteur existant. Aucun manifeste ni JSON v1 systématique. |
+| Productions Git | Attente fondée sur les livrables projet créés/modifiés et le mandat métier exact ; aucune publication métier artificielle pour analyse seule. Une publication du handoff seul ne satisfait pas cette rubrique. |
+| Préparation | Nora définit le résultat et les effets métier, avec une destination de restitution réellement autorisable. Studio matérialise les obligations communes simples une seule fois dans la version inspectable et transmise ; pas de doublon rédactionnel ni de nouveau format figé obligatoire. |
+| Mandat et transmission | Distinguer publication du handoff et mutation des livrables dans les contrats existants : base/dépôt/branche/chemin/opérations applicables doivent être établis et opposables. Réutiliser les champs et mécanismes existants ; n'étendre un contrat de données que si nécessaire à cette séparation, avec revue de tous les consommateurs. Ne pas inventer un dépôt/droit ou traiter un mandat de consultation comme une autorisation générale d'écriture. La confirmation unique couvre les opérations exactes ; pas de seconde autorisation générale. Si aucune destination autorisable n'est établie, exposer le manque à Nora/Pilote avant effet, sans inventer une cible ni instaurer un gate de campagne. |
+| Réception | Conserver trois rubriques et les états existants : attendu, non prévu, inconnu, reçu, manquant, inaccessible, rejeté/incohérent. Pour nouvelles versions, rapport/handoff attendus ; productions non prévues si absence explicitement établie. Échec/STOP ou impossibilité de publier : absence constatée, aucun faux succès ni redispatch. Rapport original accessible indépendamment. |
+| Historique | Pas de mutation des versions, empreintes, décisions, tentatives et preuves existantes. Les attentes historiques restent celles du contrat autorisé. Une nouvelle exécution nécessitant une modification matérielle du mandat doit être autorisée sur une version applicable ; aucune révision imposée pour consulter un historique ni pour l'absence de format v1. |
+
+Ne pas réactiver COMMON_RESTITUTION_OBLIGATIONS v1 en bloc : ce texte couple manifeste, forme SDK et handoff et réintroduirait les écarts C1/C4. Séparer les invariants de restitution des exigences propres à la mission ; expliciter la portée de l'autorisation, pas de garde supplémentaire arbitraire. Dans le produit, destination du handoff issue du mandat autorisé et des mécanismes existants, pas de confusion avec la branche engineering sfia/review-handoff. Les refus/limitations des droits effectifs sont opposables. Une référence déclarée n'atteste pas une publication vérifiée.
+
+### 18.3. Politique commune de lecture textuelle
+
+Défaut et maximum 64 000 caractères. Nora peut demander moins et poursuivre par fenêtre. Préserver D4/Git déjà qualifiés : pas de changement nominal, API/provenance et budget conservés. Réutiliser leur mécanique de calcul de fenêtre et de progression pour les autres lecteurs textuels (contrat, rapport SDK, handoff, productions détenues, workspace, qualification historique, contenu de connaissance sujet et autres contenus effectivement concernés). Inventorier consommateurs direct/délégué et outils de continuité. Ne pas transformer les listes/curseurs de registre, PDF/binaires ou résumés de contexte en lecteurs textuels. Ne pas augmenter une limite de taille d'acquisition ou de persistance par confusion avec une fenêtre.
+
+Contrat de lecture : identité autorisée stable (révision, contrat/version/empreinte, dépôt/commit/blob/chemin ou snapshot de preuve selon source), position, volume demandé borné, volume retourné, longueur totale, prochaine position ou fin explicite, couverture exacte. Respecter les contrôles d'accès à chaque lecture ; divergence/révocation/position invalide → réponse explicite, aucun mélange de versions. Utiliser une convention de comptage cohérente avec l'indexation des chaînes, distinguer octets UTF-8 et caractères ; corriger le libellé byteLength erroné sans casser les consommateurs historiques. Pas de perte/duplication aux frontières, y compris Unicode. Le statut d'une dernière page n'équivaut pas à la couverture cumulée ; ne pas prétendre avoir consulté la totalité si des plages manquent.
+
+La réponse complète, métadonnées comprises, doit tenir dans le budget restant *avant* restitution. D8 charge aujourd'hui après avoir coupé à 24k et peut dépasser le restant : corriger en réutilisant le bornage existant. Défauts et max D4/Git inchangés. Conserver 300k/50/100 et les protections de contexte, tours, continuation, usage et TEST_BOUNDARY existants ; ne pas supprimer un profil technique légitime. Vérifier la poursuite entre générations avec le mécanisme existant ; si une limitation réelle persiste, documenter son impact et son exit plutôt que créer une orchestration concurrente. Nora seule choisit l'investigation ; ne pas forcer une consommation maximale ni une lecture automatique exhaustive à chaque tour.
+
+### 18.4. Impact et intégration
+
+| Zone | Propriétaires/points d'entrée | Modification bornée / invariant |
+|---|---|---|
+| Lecteurs | d4-read-tools, git-read-tools, contract-read-tools, d8-evidence-read, d8-evidence-tools-sdk, history-tools-sdk, outils sujet, nora-adapter, cognitive-policy | mutualiser politique/fenêtre si utile, étendre pagination ; préserver accès, identité, budget, usages et retours nominaux D4/Git |
+| Contrat | cursor-contract-production-tool, technical-contract, restitution-obligations, git-mandate, types et routes/consommateurs | obligations simples stables, séparer handoff et productions, version/hash exacts, pas de format v1 obligatoire ni double Oui |
+| Réception | cursor-sdk-adapter, triple-restitution, cursor-autonomous-restitution, cursor-handoff, realization-dossier, attempt-observation, restitution-format | conserver pipeline et stockage ; attentes cohérentes, publication vérifiée distincte, original indépendant et droits inchangés |
+| Continuité | realization-continuity-context, nora-adapter, lecteurs D8 | réponse post-persistance fondée sur faits réellement disponibles ; lecture complète accessible, pas de nouvelle qualification N07 |
+| UX | CursorRealizationSurface, realization-followup/presentation, RealizationFollowup, contrat inspectable, compositeur et composants Markdown | trois rubriques, cohérence des statuts, instructions structurées naturellement, compositeur utilisable, détails de suivi fidèles |
+| Données / Git | schéma existant, API, tests PG, droits Git courant et direct D9 | pas de migration, réécriture historique, mutation métier non autorisée ou changement de contrôle au point d'effet |
+
+Cette cartographie est un point de départ, pas une preuve d'exhaustivité. Cursor vérifiera les dépendances inverses avant code. En cas de besoin structurant non couvert (nouveau stockage, moteur, pivot d'autorité), STOP et décision Morris. Un seul macro-lot intégré, pas de micro-chantiers parallèles à contrats incertains.
+
+### 18.5. Corrections résiduelles et acceptation
+
+Voir registre §9. 24-R3 : diagnostiquer et corriger la restitution Nora après persistance (symptôme récurrent ; cause non prouvée). UX-01 : retirer la barre horizontale intrusive du compositeur sans supprimer le défilement utile ni dégrader focus/sélection/frappe. UX-02 : Nora structure naturellement les contenus développés ; rendu lisible, hiérarchie et styles adaptés, pas de plan obligatoire, pas de réécriture du texte canonique. S1-OBS-01/02 : attentes cohérentes avec le contrat et absence de révision artificielle. S4-OBS-01 : en-tête et transmission cohérents avec preuves, état en cours/terminal. S4-OBS-02/03 : qualifier fraîcheur/activités ; améliorer seulement ce qui est matériellement établi, pas de détail fournisseur inventé ni nouveau superviseur.
+
+Preuves minimales : tests déterministes des fenêtres 64k, demandes plus petites, cas par défaut, documents >64k, 2+ pages, fin et couverture cumulée, budget résiduel, Unicode, identité, révocation, erreurs et reprise ; D4/Git non-régression. Tests PG/intégrés nouveaux et historiques : analyse sans production métier mais handoff attendu/published, production métier publiée, pièce attendue absente/inaccessible, rapport original indépendant, refus zéro effet, confirmation unique sur version exacte, reprise sans redispatch, droits, état terminal et disponibilité. Test UI/navigateur DEV isolé selon disponibilité : compositeur, contrat et instruction lisible, trois restitutions, suivi. Mesurer à travail équivalent latence/volume/usage lorsque observables ; ne pas promettre identité de coût d'une lecture désormais plus complète. Aucun essai supplémentaire de transport SDK volumineux. Niveau déterministe ≠ LIVE ; tests navigateur/LIVE non exercés restent NOT RUN et retests RECETTE ciblés après promotion distincte.
+
+### 18.6. Livraison et gate
+
+Un seul cycle de construction Critical sous SFIA v2.6 après mandat Morris. Code, tests, docs as-built et traces cohérentes. Publier sur branche candidate le code source complet réellement utilisé par DEV, pas de livrable seulement local, preuve par SHA/arbre web et relecture distante ; pas de secrets, DB, node_modules ni build binaire. Review Pack FULL engineering et handoff mono-fichier sur branche dédiée, en plus du push projet expressément borné. Aucun merge/PR/main, promotion RECETTE/STABLE, release ou ADOPTED. Préserver le candidat RECETTE d7ee47c5 et ses données. Gate suivant : revue ChatGPT du handoff et du code Git réel, réception DEV Morris, puis autorisation de promotion et retests S1–S4 ciblés + S5/S6/S7 applicables ; CA07 réel sous GO distinct. N07 différé. Synchroniser les sources fonctionnelles/techniques impactées avec le code au sein du lot.
