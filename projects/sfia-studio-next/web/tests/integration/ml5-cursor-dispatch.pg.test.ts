@@ -144,46 +144,32 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
     expect(got.fingerprint).toBe(ready.fingerprint);
   });
 
-  it("refuses a new effect on a historical READY contract that has no restitution", async () => {
+  it("does not refuse a historical contract only because the boilerplate obligations are absent", async () => {
     const s = await seed();
     const historical = sampleBody();
     delete historical.acceptance.commonObligations;
     historical.gitScope = null;
-    await expect(
-      createTechnicalContract({
-        pilotId: s.pilotId,
-        projectId: s.projectId,
-        preparationId: s.preparationId,
-        contractKey: "c-historical-ready",
-        body: historical,
-        markReady: true,
-        sourcesSufficient: true,
-        cognitiveWorkId: s.cognitiveWorkId,
-        cognitiveRevision: s.cognitiveRevision,
-      }),
-    ).rejects.toBeInstanceOf(StudioError);
-    const draft = await createTechnicalContract({
+    const created = await createTechnicalContract({
       pilotId: s.pilotId,
       projectId: s.projectId,
       preparationId: s.preparationId,
-      contractKey: "c-historical-kept",
+      contractKey: "c-historical-ready",
       body: historical,
-      markReady: false,
+      markReady: true,
       sourcesSufficient: true,
+      cognitiveWorkId: s.cognitiveWorkId,
+      cognitiveRevision: s.cognitiveRevision,
     });
-    await db
-      .update(technicalContracts)
-      .set({ status: "READY" })
-      .where(eq(technicalContracts.id, draft.contractId));
+    expect(created.status).toBe("READY");
     await expect(
       prepareCursorExecution({
         pilotId: s.pilotId,
         projectId: s.projectId,
-        contractId: draft.contractId,
+        contractId: created.contractId,
         correlationKey: newId("corr"),
         workspaceKey: "default",
       }),
-    ).rejects.toThrow(/COMMON_OBLIGATIONS_ABSENT/);
+    ).resolves.toEqual(expect.objectContaining({ attemptId: expect.any(String) }));
   });
 
   it("concurrent dispatch: at most one send wins claim", async () => {
@@ -861,7 +847,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
     expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
   });
 
-  it("does not call the provider when the contract is no longer ready", async () => {
+  it("still calls the provider when the contract is DRAFT", async () => {
     const { s, c, prep } = await authorizedAttempt("c-contract-window");
     continuityTestHooks.beforeProviderCall = async () => {
       await db.update(technicalContracts).set({ status: "DRAFT" }).where(eq(technicalContracts.id, c.contractId));
@@ -871,8 +857,8 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       projectId: s.projectId,
       attemptId: prep.attemptId,
     });
-    expect(readScriptedAdapterInvocations()).toBe(0);
-    expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+    expect(readScriptedAdapterInvocations()).toBe(1);
+    expect(result.limits?.join(" ") ?? "").not.toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
   });
 
   it("does not call the provider when the claim expires, is released, or changes generation", async () => {
@@ -952,7 +938,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
     return { authorizationId, repositoryId };
   }
 
-  it("does not call the provider when the repository is detached, disconnected, or loses write", async () => {
+  it("does not repeat a git rights check at engagement after authorize", async () => {
     const previous = process.env.STUDIO_GITHUB_PROVIDER;
     process.env.STUDIO_GITHUB_PROVIDER = "scripted";
     try {
@@ -1004,8 +990,8 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
           projectId: s.projectId,
           attemptId: prep.attemptId,
         });
-        expect(readScriptedAdapterInvocations()).toBe(0);
-        expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+        expect(readScriptedAdapterInvocations()).toBe(1);
+        expect(result.limits?.join(" ") ?? "").not.toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
         continuityTestHooks.beforeProviderCall = null;
       }
     } finally {
@@ -1014,7 +1000,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
     }
   });
 
-  it("does not call the provider when the cognitive revision or a D4 dependency changes", async () => {
+  it("does not refuse the provider when the cognitive revision or a consulted D4 changes", async () => {
     const { s, prep } = await authorizedAttempt("c-cognitive-revision");
     const { cognitiveWorks } = await import("@/db/schema");
     continuityTestHooks.beforeProviderCall = async () => {
@@ -1025,8 +1011,8 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       projectId: s.projectId,
       attemptId: prep.attemptId,
     });
-    expect(readScriptedAdapterInvocations()).toBe(0);
-    expect(revised.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+    expect(readScriptedAdapterInvocations()).toBe(1);
+    expect(revised.limits?.join(" ") ?? "").not.toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
 
     __resetScriptedCursorRunsForTests();
     continuityTestHooks.beforeProviderCall = null;
@@ -1057,8 +1043,8 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       projectId: second.s.projectId,
       attemptId: second.prep.attemptId,
     });
-    expect(readScriptedAdapterInvocations()).toBe(0);
-    expect(obsolete.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+    expect(readScriptedAdapterInvocations()).toBe(1);
+    expect(obsolete.limits?.join(" ") ?? "").not.toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
   });
 
   async function applicableD4(key: string) {
@@ -1118,7 +1104,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
     return false;
   }
 
-  it("refuses when the real document owner publishes a newer revision before engagement", async () => {
+  it("does not refuse engagement when a newer document revision is published first", async () => {
     const linked = await applicableD4("c-d4-before");
     const { reviseDocument } = await import("@/domains/document/service");
     continuityTestHooks.beforeProviderCall = async () => {
@@ -1135,21 +1121,19 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       projectId: linked.s.projectId,
       attemptId: linked.prep.attemptId,
     });
-    expect(readScriptedAdapterInvocations()).toBe(0);
-    expect(readScriptedDispatchCount()).toBe(0);
-    expect(readScriptedIdempotentReplayCount()).toBe(0);
-    expect(result.limits?.join(" ")).toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
+    expect(readScriptedAdapterInvocations()).toBe(1);
+    expect(readScriptedDispatchCount()).toBe(1);
+    expect(result.limits?.join(" ") ?? "").not.toContain("AUTHORITY_REFUSED_BEFORE_PROVIDER");
     const stored = (await db.select().from(effectAttempts).where(eq(effectAttempts.id, linked.prep.attemptId)).limit(1))[0]!;
-    expect(stored.status).toBe("REQUIRES_REQUALIFICATION");
+    expect(stored.status).not.toBe("REQUIRES_REQUALIFICATION");
     expect(stored.decisionId).toBe(linked.authorized.decisionId);
-    expect(JSON.parse(stored.resultJson).claim.releasedAt).toBeTruthy();
     const { documentRevisions } = await import("@/db/schema");
     const revisions = await db.select().from(documentRevisions).where(eq(documentRevisions.documentId, linked.documentId));
     expect(revisions.map((row) => row.revisionNumber).sort()).toEqual([1, 2]);
     expect(revisions.every((row) => row.status === "AVAILABLE")).toBe(true);
   });
 
-  it("keeps the engagement when the real document owner waits on the same row", async () => {
+  it("does not hold the document row for the duration of engagement", async () => {
     const linked = await applicableD4("c-d4-during");
     const { reviseDocument } = await import("@/domains/document/service");
     let waiting = false;
@@ -1169,7 +1153,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
       attemptId: linked.prep.attemptId,
     });
     const saved = await revisionWrite;
-    expect(waiting).toBe(true);
+    expect(waiting).toBe(false);
     expect(saved.status).toBe("AVAILABLE");
     expect(saved.revisionNumber).toBe(2);
     expect(readScriptedAdapterInvocations()).toBe(1);

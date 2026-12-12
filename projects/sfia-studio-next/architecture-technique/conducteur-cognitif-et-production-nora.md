@@ -1,3 +1,7 @@
+# Note factuelle — 12/12/2026 — restitution proportionnée
+
+Les nouvelles préparations Nora n'emportent plus les trois obligations de restitution communes. Nora indique les résultats utiles à la mission. Une obligation déjà écrite qui ne correspond pas au texte figé reste refusée. Si la continuation cognitive n'intègre pas un contrat pourtant enregistré, le tour le dit avec la version connue. L'exclusivité cognitive de Nora est inchangée.
+
 # Notes factuelles d'implémentation — as-built 08/12 (candidat technique 8d0b6357)
 
 # Note factuelle — 08/12/2026 — usages après la fin des missions

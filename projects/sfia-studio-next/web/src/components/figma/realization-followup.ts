@@ -78,6 +78,9 @@ export type FollowupSource = {
   productionsObservedAt?: string | null;
   /** True only when each restitution's current access is authorized. */
   currentAccessAuthorized?: boolean | null;
+  /** Absent means the piece is expected. Historical callers keep that reading. */
+  handoffExpectation?: "expected" | "not_planned" | "unknown";
+  productionsExpectation?: "expected" | "not_planned" | "unknown";
 };
 
 export type RealizationFollowupView = {
@@ -99,6 +102,15 @@ const BLOCK_TEXT = /blocage constat|blocage déclaré/i;
 
 function available(value: string | null | undefined): boolean {
   return AVAILABLE.has(value ?? "");
+}
+
+function expectedGap(
+  availability: string | null | undefined,
+  expectation: "expected" | "not_planned" | "unknown" | undefined,
+): boolean {
+  if (available(availability)) return false;
+  const plan = expectation ?? "expected";
+  return plan === "expected";
 }
 
 function isBlockage(item: FollowupObservation): boolean {
@@ -151,6 +163,10 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
   const handoff = available(input.handoffAvailability);
   const productions = available(input.productionsAvailability);
   const availableCount = [sdk, handoff, productions].filter(Boolean).length;
+  const expectedComplete =
+    !expectedGap(input.sdkAvailability, "expected") &&
+    !expectedGap(input.handoffAvailability, input.handoffExpectation) &&
+    !expectedGap(input.productionsAvailability, input.productionsExpectation);
   const reserves = [input.sdkReason, input.handoffReason, input.productionsReason, input.interpretation]
     .filter((item): item is string => Boolean(item));
 
@@ -222,7 +238,7 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
     }, availableCount, reserves);
   }
   if (finished(input)) {
-    const complete = availableCount === 3;
+    const complete = expectedComplete;
     return view({
       kind: complete ? "finished_available" : "finished_partial",
       badge: complete ? "Terminée" : "Retour partiel",
@@ -256,11 +272,13 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
       tone: "warn",
     }, availableCount, reserves);
   }
+  const observationThin =
+    input.observationState === "unavailable" || input.observationState === "suspended";
+  const runKnown = Boolean(input.runId || input.ackReceivedAt || input.runObservedAt);
   if (
-    input.observationState === "unavailable" ||
-    input.observationState === "suspended" ||
     input.status === "AMBIGUOUS" ||
-    input.terminalStatus === "unknown"
+    input.terminalStatus === "unknown" ||
+    (observationThin && !runKnown)
   ) {
     return view({
       kind: "confirm",
@@ -297,7 +315,9 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
       situation: input.mode === "SCRIPTED"
         ? "La prise en charge est observée dans le mode de qualification."
         : "La prise en charge est observée.",
-      reminder: "Une activité observée n'est pas une preuve de conformité.",
+      reminder: observationThin
+        ? "L'observation est momentanément indisponible. Le dernier état établi reste une réalisation en cours."
+        : "Une activité observée n'est pas une preuve de conformité.",
       action: "stop",
       tone: "done",
     }, availableCount, reserves);

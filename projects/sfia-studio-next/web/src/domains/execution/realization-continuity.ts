@@ -1074,6 +1074,7 @@ async function writeVersion(
           .select()
           .from(realizationInterventions)
           .where(eq(realizationInterventions.id, interventionId))
+          .for("update")
           .limit(1)
       )[0];
       if (
@@ -1093,6 +1094,28 @@ async function writeVersion(
           { exposeMessage: true },
         );
       }
+    }
+
+    const siblingTitles = await tx
+      .select({
+        contractKey: technicalContracts.contractKey,
+        title: technicalContracts.title,
+        version: technicalContracts.version,
+      })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.interventionId, interventionId));
+    if (
+      duplicateContractTitle({
+        contractKey: input.contractKey,
+        title: input.body.title,
+        rows: siblingTitles,
+      })
+    ) {
+      throw new StudioError(
+        "CONFLICT",
+        "Un autre contrat de cette intervention porte déjà ce titre. Proposez un titre distinct.",
+        { exposeMessage: true },
+      );
     }
 
     const id = newId("tctr");
@@ -1145,6 +1168,26 @@ async function writeVersion(
     await rememberOperation(tx, input, stored, nature);
     return toPersisted(stored, "CREATED", true, originDossier);
   });
+}
+
+export function duplicateContractTitle(input: {
+  contractKey: string;
+  title: string;
+  rows: Array<{ contractKey: string; title: string; version: number }>;
+}): boolean {
+  const title = input.title.trim();
+  if (!title) return false;
+  const latest = new Map<string, { title: string; version: number }>();
+  for (const row of input.rows) {
+    const current = latest.get(row.contractKey);
+    if (!current || row.version > current.version) {
+      latest.set(row.contractKey, { title: row.title, version: row.version });
+    }
+  }
+  for (const [key, row] of latest) {
+    if (key !== input.contractKey && row.title.trim() === title) return true;
+  }
+  return false;
 }
 
 export async function listRealizationInterventions(input: {

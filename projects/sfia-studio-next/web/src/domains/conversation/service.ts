@@ -942,6 +942,7 @@ export type TurnResult = {
     reason: string | null;
     /** Established mandate kept on a resume. Not an execution permission. */
     mandateNote?: string | null;
+    title?: string | null;
   } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
@@ -2446,6 +2447,9 @@ export async function postUserMessageAndNora(
             ? null
             : bridge.blockedReason ?? "La préparation n'a pas abouti.",
           mandateNote: bridge.mandateNote ?? null,
+          title: typeof (pendingContractArgs as { title?: unknown }).title === "string"
+            ? (pendingContractArgs as { title: string }).title
+            : null,
         };
       } catch (bridgeErr) {
         contractPreparation = {

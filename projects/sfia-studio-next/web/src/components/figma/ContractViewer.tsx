@@ -71,6 +71,7 @@ export type ContractViewerModel = {
     baseSha?: string | null;
     restitutionFolderRule?: string | null;
     publicationOps?: string[];
+    excludedPublicationOps?: string[];
     businessMutation?: boolean;
     gitEffect?: "read" | "mutate" | "none" | null;
     authorityGap?: string | null;
@@ -414,6 +415,11 @@ export function ContractViewer(props: {
                           : c.gitScope.publicationOps.length
                             ? `Opérations indiquées : ${c.gitScope.publicationOps.join(", ")}.`
                             : "Aucune opération de publication prévue."}
+                      </p>
+                      <p data-testid="contract-git-exclusions">
+                        {c.gitScope?.excludedPublicationOps?.length
+                          ? `Opérations exclues : ${c.gitScope.excludedPublicationOps.join(", ")}.`
+                          : "Opérations exclues non établies."}
                       </p>
                     </>
                   ) : null}

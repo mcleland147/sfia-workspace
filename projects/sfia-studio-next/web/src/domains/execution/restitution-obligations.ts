@@ -54,14 +54,15 @@ export function applyCommonRestitution(
   };
 }
 
-/** Restitution format only. Git scope does not make a contract unusable. */
+/**
+ * A missing historical boilerplate is not a block. Nora states the useful results.
+ * A present obligation that is not the frozen text is still refused.
+ */
 export function restitutionBlockedReasons(body: TechnicalContractBody): string[] {
-  if (!obligationsMatchCanonical(body.acceptance.commonObligations)) {
-    return ["COMMON_OBLIGATIONS_ABSENT"];
-  }
-  if (!body.acceptance.commonObligations?.restitutionFormatText?.trim()) {
-    return ["RESTITUTION_FORMAT_NOT_FROZEN"];
-  }
+  const obligations = body.acceptance.commonObligations;
+  if (!obligations) return [];
+  if (!obligationsMatchCanonical(obligations)) return ["COMMON_OBLIGATIONS_ABSENT"];
+  if (!obligations.restitutionFormatText?.trim()) return ["RESTITUTION_FORMAT_NOT_FROZEN"];
   return [];
 }
 

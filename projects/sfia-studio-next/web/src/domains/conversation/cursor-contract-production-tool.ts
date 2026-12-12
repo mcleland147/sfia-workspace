@@ -54,8 +54,9 @@ export const CursorContractProductionArgsSchema = z.object({
   baseRef: z.string().min(1).max(200).optional(),
   workBranch: z.string().min(1).max(200).optional(),
   /**
-   * Planned Git operations. Omit the field when they are not established.
-   * An empty list is an explicit absence of planned publication, not an inference from prose.
+   * Planned Git operations. Omit the field only when they are still unknown.
+   * Send an empty list when no publication is planned. That empty list is explicit.
+   * It is not inferred from prose. Exclusions are separate and must be sent when a write is forbidden.
    */
   publicationOps: z.array(z.enum(["create_branch", "commit", "push"])).max(3).optional(),
   excludedPublicationOps: z.array(z.enum(["create_branch", "commit", "push"])).max(3).optional(),

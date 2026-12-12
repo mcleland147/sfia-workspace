@@ -119,6 +119,7 @@ export type TurnProjection = {
     status: string | null;
     reason: string | null;
     mandateNote?: string | null;
+    title?: string | null;
   } | null;
 };
 
@@ -283,6 +284,7 @@ function parseContractPreparation(raw: unknown): {
       status: typeof value.status === "string" ? value.status : null,
       reason: typeof value.reason === "string" ? value.reason : null,
       mandateNote: typeof value.mandateNote === "string" ? value.mandateNote : null,
+      title: typeof value.title === "string" ? value.title : null,
     },
   };
 }

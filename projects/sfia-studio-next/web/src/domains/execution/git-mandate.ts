@@ -102,6 +102,27 @@ export function gitMandateInconsistencies(scope: TechnicalContractBody["gitScope
   return issues;
 }
 
+const WRITE_OPS = ["create_branch", "commit", "push"] as const;
+
+/**
+ * Whether a Git artifact is planned. An observed publication stays visible
+ * even when this returns "none". A read effect alone does not decide it.
+ */
+export function gitArtifactExpectation(
+  scope: {
+    gitEffect?: "read" | "mutate" | "none" | null;
+    publicationOps?: readonly string[] | null;
+    excludedPublicationOps?: readonly string[] | null;
+  } | null | undefined,
+): "expected" | "not_planned" | "unknown" {
+  if (!scope) return "unknown";
+  if (Array.isArray(scope.publicationOps) && scope.publicationOps.length > 0) return "expected";
+  if (Array.isArray(scope.publicationOps) && scope.publicationOps.length === 0) return "not_planned";
+  const excluded = new Set(scope.excludedPublicationOps ?? []);
+  if (WRITE_OPS.every((op) => excluded.has(op))) return "not_planned";
+  return "unknown";
+}
+
 export function publicationOpsPhrase(scope: TechnicalContractBody["gitScope"]): string {
   if (!scope || scope.publicationOps === undefined) return "non établies";
   if (scope.publicationOps.length === 0) return "aucune, explicitement";
@@ -295,9 +316,12 @@ export function gitMandatePresentation(
 export function gitMandateInstructionNote(scope: TechnicalContractBody["gitScope"]): string | null {
   if (!scope) return null;
   const issues = gitMandateInconsistencies(scope);
+  const excluded = scope.excludedPublicationOps ?? [];
   const ops =
     scope.publicationOps === undefined
-      ? "Les opérations Git prévues ne sont pas structurées. Cette absence n'interdit ni n'autorise une opération."
+      ? excluded.length > 0
+        ? `Les opérations prévues ne sont pas listées. Opérations exclues : ${excluded.join(", ")}. Cette exclusion n'est pas une autorisation.`
+        : "Les opérations Git prévues ne sont pas structurées. Cette absence n'interdit ni n'autorise une opération."
       : scope.publicationOps.length === 0
         ? "Aucune opération de publication n'est prévue. Cette liste vide est explicite."
         : `Opérations prévues, sans être une autorisation effective : ${scope.publicationOps.join(", ")}.`;

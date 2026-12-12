@@ -678,3 +678,19 @@ A26 remplace explicitement l'idée antérieure ChatGPT de masquer les rubriques 
 Suite : (1) checkpoint documentaire présent ; (2) investigation T1/T2/T3 et proposition simplifiée ; (3) revue ChatGPT/arbitrage Morris puis correction, preuves d'intégration et navigateur, publication et livraison sous mandat adapté ; (4) vérification RECETTE des restitutions de lecture seule et du parcours avec publication, stabilité du cockpit et preuve CA07 avec fenêtre suffisante et GO spécifique ; privilégier récupération du retour existant et preuve déterministe si pertinentes, pas de rejeu gratuit ; (5) consolidation S4/S5 et oracles R24, arbitrage des réserves avec exit ; (6) réception explicite N05–N06 puis gates Git distincts ; (7) N07, exploitation cognitive a posteriori et qualification des résultats par rapport au contrat ; N08 différé.
 
 **État courant :** N05 ACCEPTED WITH RESERVES (historique) — FINALIZATION IN PROGRESS ; S1 ACCEPTED WITH RESERVES ; S2 NOMINAL REAL EXECUTION OBSERVED ; SUPERVISION REMEDIATION RECETTE DELIVERED ; ANALYSIS V2 REAL EXECUTION TERMINAL OBSERVED — RESTITUTION INCIDENT OPEN ; CA05 LIVE FAVORABLE WITH RESERVES (PROPOSED) ; CA06 PARTIAL ; CA07 NOT RUN ; CA11 READ-ONLY RESTITUTION OPEN ; A23–A26 VALIDATED BY MORRIS — NOT IMPLEMENTED ; CA12 LIVE COGNITIVE REQUIREMENT REMOVED FROM N06 RECEPTION SCOPE ; THREE-AXIS INVESTIGATION NEXT ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO NEW REAL DISPATCH ; NO PR ; NO MERGE ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 26. Checkpoint — macro-lot D1–D5 en DEV — 12/12/2026
+
+Morris a validé D1–D5 avec une exigence de simplification : supprimer et réutiliser, ne pas ajouter de moteur. Le lot est un candidat DEV. RECETTE reste `90644d31`. Aucune réception n'est prononcée.
+
+Retiré : le couplage qui effaçait le rapport original lorsqu'aucune production Git n'était rattachée ; l'injection systématique des obligations de restitution sur le chemin de préparation Nora ; le remplacement de « En cours » par « À confirmer » lorsqu'un run est déjà identifié. Une lecture lente ne retire plus STOP.
+
+Conservé : le superviseur, le polling, le collecteur, les trois rubriques, l'autorité D6, les contrats historiques et leurs textes. Les nouvelles préparations Nora n'emportent plus le boilerplate. Une obligation présente mais non conforme reste refusée. L'absence de boilerplate n'est plus un blocage.
+
+Ajouté, parce que la règle Morris l'exige : le refus d'un second titre identique dans la même intervention, sous le verrou de l'intervention, sans suffixe et sans réécriture. La bannière nomme la version enregistrée quand la continuation de Nora n'a pas intégré le résultat. Les exclusions Git déjà persistées sont affichées. Une pièce non prévue ne rend plus le retour partiel à elle seule. Le libellé est « Non prévu ».
+
+Les cinq oracles R24 attendent désormais le comportement actuel : DRAFT n'empêche pas l'appel, le second contrôle Git et la fraîcheur documentaire ne sont pas rétablis, le verrou documentaire n'est pas tenu. Les refus de décision, de restriction et de claim restent les tests qui les couvraient déjà.
+
+CA07 LIVE n'est pas exercé. Le navigateur authentifié DEV n'a pas été parcouru : le login de test est désactivé. Les vues sont couvertes par les tests de projection.
+
+**Statut :** N05 FINALIZATION IN PROGRESS ; D1–D5 IMPLEMENTED IN DEV ; RECETTE NOT PROMOTED ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; N07 DEFERRED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

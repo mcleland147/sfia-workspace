@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 12/12/2026 — macro-lot D1–D5 en DEV
+
+Le rapport original n'est plus retiré faute de production Git. Une pièce non prévue s'affiche « Non prévu » et ne déclenche plus à elle seule un retour partiel. Une lecture lente ne retire plus STOP quand le run est identifié. Les nouvelles préparations Nora n'emportent plus les obligations systématiques. L'unicité du titre dans une intervention est refusée à l'écriture. Les cinq oracles R24 décrivent le comportement actuel. RECETTE n'est pas promue. CA07 LIVE n'est pas exercé. Aucune réception.
+
 ## Checkpoint — 12/12/2026 — qualification LIVE V2 et arbitrages A23–A26
 
 Mise à jour factuelle sous GO Morris ; [suivi N05–N06, §25 au SHA 190f4307](https://github.com/mcleland147/sfia-workspace/blob/190f4307b8de9fe73d95f57336787cc573be3dca/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md) : source détaillée des observations, arbitrages, réserves, exits et trajectoire. Ce checkpoint précise le périmètre de réception courant ; les checkpoints précédents sont historiques. Aucune modification de code, tests, critères historiques, contrats gelés, Roadmap normative ni runtime ; aucune promotion ou réception induite.

@@ -38,6 +38,15 @@ describe("realization follow-up projection", () => {
   it("keeps transmission distinct from observed handling", () => {
     expect(projectRealizationFollowup({ ...base, sendRequestedAt: "2026-11-30T17:00:00Z" }).kind).toBe("launch");
     expect(projectRealizationFollowup({ ...base, runId: "run-1", ackReceivedAt: "2026-11-30T17:01:00Z" }).kind).toBe("running");
+    const slow = projectRealizationFollowup({
+      ...base,
+      status: "DISPATCHED",
+      runId: "run-1",
+      observationState: "unavailable",
+    });
+    expect(slow.kind).toBe("running");
+    expect(slow.action).toBe("stop");
+    expect(slow.reminder).toMatch(/momentanément indisponible/);
   });
 
   it("projects stop, confirmation, blockage, failure and the two finished forms", () => {

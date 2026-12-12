@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique intégré de réalisation : Travail avec Nora
 
+As-built 12/12/2026. Le rapport original reste lisible sans production Git. Les trois rubriques restent visibles. Une pièce non prévue porte le libellé « Non prévu ». Un second contrat de la même intervention ne peut pas prendre un titre déjà porté. Les exclusions Git persistées sont affichées.
+
 | Métadonnée | Valeur |
 |---|---|
 | Périmètre | R5 / ML4D — Ensemble 05, surface **Travail avec Nora** |

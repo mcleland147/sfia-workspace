@@ -11,6 +11,10 @@ import {
   publicationOpsPhrase,
 } from "@/domains/execution/git-mandate";
 import { presentInstructionReading } from "@/components/figma/realization-presentation";
+import { gitArtifactExpectation } from "@/domains/execution/git-mandate";
+import { duplicateContractTitle } from "@/domains/execution/realization-continuity";
+import { projectRealizationFollowup } from "@/components/figma/realization-followup";
+import { restitutionBlockedReasons } from "@/domains/execution/restitution-obligations";
 import {
   cockpitSynthesis,
   commandClass,
@@ -494,5 +498,58 @@ describe("cockpit finish", () => {
     expect(declared.rows.some((row) => row.title === "qual/other" && row.detail === "Branche déclarée")).toBe(true);
     expect(declared.rows.some((row) => row.title === "qual/ex-008-v2" && row.detail === "Branche imposée")).toBe(true);
     expect(gitMandatePresentation(null).rows[0]?.title).toBe("Besoin Git non indiqué");
+  });
+});
+
+describe("finalization rules", () => {
+  it("treats explicit exclusions as no planned git artifact and keeps a planned push", () => {
+    expect(gitArtifactExpectation({
+      gitEffect: "read",
+      excludedPublicationOps: ["create_branch", "commit", "push"],
+    })).toBe("not_planned");
+    expect(gitArtifactExpectation({ gitEffect: "read" })).toBe("unknown");
+    expect(gitArtifactExpectation({ publicationOps: [] })).toBe("not_planned");
+    expect(gitArtifactExpectation({ publicationOps: ["push"] })).toBe("expected");
+    expect(gitArtifactExpectation(null)).toBe("unknown");
+  });
+
+  it("refuses only another contract key with the same current title", () => {
+    const rows = [
+      { contractKey: "same", title: "Ancien", version: 1 },
+      { contractKey: "same", title: "Analyse", version: 2 },
+      { contractKey: "other", title: "Analyse", version: 1 },
+    ];
+    expect(duplicateContractTitle({ contractKey: "same", title: "Analyse", rows })).toBe(true);
+    expect(duplicateContractTitle({ contractKey: "other", title: "Analyse", rows })).toBe(true);
+    expect(duplicateContractTitle({ contractKey: "same", title: "Ancien", rows })).toBe(false);
+    expect(duplicateContractTitle({ contractKey: "third", title: "Autre", rows })).toBe(false);
+  });
+
+  it("does not treat a missing boilerplate as a blocked restitution", () => {
+    expect(restitutionBlockedReasons({
+      title: "t",
+      engagements: { willDo: "a", willNotDo: "b", expectedResult: "c", pilotControl: "d" },
+      volets: { mission: "m", perimeter: "p", capabilitiesAuthority: "c", stopConditions: "s", proofsSources: "ps", integrity: "i" },
+      instructionText: "instruction assez longue pour le corps",
+      risks: [],
+      exclusions: [],
+      acceptance: { criteria: ["un"], expectedProofs: [] },
+      executor: { kind: "CURSOR_SDK_LOCAL", capabilities: [], permissionsNeeded: [] },
+      stopConditions: [],
+    } as never)).toEqual([]);
+  });
+
+  it("keeps a readable report from making a read-only mission look partial", () => {
+    const view = projectRealizationFollowup({
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "format_incomplete",
+      handoffAvailability: "not_received",
+      productionsAvailability: "not_observed",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+    });
+    expect(view.kind).toBe("finished_available");
+    expect(view.badge).toBe("Terminée");
   });
 });

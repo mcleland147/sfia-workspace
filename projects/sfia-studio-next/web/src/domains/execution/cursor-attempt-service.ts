@@ -1902,7 +1902,13 @@ export async function requestStopCursorExecution(input: {
     if (!locked) throw new StudioError("NOT_FOUND", "Tentative introuvable");
     const current = parseLive(locked.resultJson);
     const currentPlan = JSON.parse(locked.planJson) as CursorExecutionPlan;
-    if (current.terminalStatus === "finished" || current.terminalStatus === "cancelled") {
+    if (
+      locked.status === "COMPLETED" ||
+      locked.status === "FAILED" ||
+      current.terminalStatus === "finished" ||
+      current.terminalStatus === "cancelled" ||
+      current.terminalStatus === "error"
+    ) {
       return { kind: "end" as const, status: locked.status, live: current, plan: currentPlan };
     }
     if (current.stopRequestedAt) {
@@ -2828,10 +2834,6 @@ async function presentLiveForConsultation(
     const currentAccess = !declared ? "not_collected" as const : !repository ? "unidentified" as const : "inaccessible" as const;
     return {
       ...base,
-      reportMarkdown: null,
-      sdkOriginalReport: base.sdkOriginalReport
-        ? { ...base.sdkOriginalReport, originalText: null }
-        : base.sdkOriginalReport,
       tripleRestitution: {
         ...visibleTriple,
         handoffMarkdown: null,

@@ -351,7 +351,9 @@ export function NoraConversation(props: {
               ) : null}
               {proj?.restitutionPending ? (
                 <div className="fig-alert" role="status" data-testid="nora-restitution-pending">
-                  {"La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange."}
+                  {proj.contractPreparation?.recorded
+                    ? `Contrat enregistré${proj.contractPreparation.version != null ? `, version ${proj.contractPreparation.version}` : ""}${proj.contractPreparation.title ? ` — ${proj.contractPreparation.title}` : ""}. La réponse de Nora n'a pas intégré ce résultat.`
+                    : "La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange."}
                 </div>
               ) : null}
               </Fragment>

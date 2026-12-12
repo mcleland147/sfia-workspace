@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — candidat DEV de finalisation N05–N06
+
+Le lot D1–D5 est publié sur `fix/next-governed-realization`. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, port 3200. Aucune promotion. Le SHA de ce candidat est celui du commit de ce lot. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 11/12/2026 — RECETTE sert la supervision progressive
 
 Le runtime RECETTE sert `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, arbre web `9aa6b6889f92334d3fc364e810a8f3e067287236`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-supervision-20261211`, processus 86429. Version `0.0.0-dev`. Schéma inchangé. Comptes et horodatage S2 inchangés. Smoke `/login` 200, `/api/portfolio` 401. Retour arrière non exécuté : `be787251a246a42300cf0feed7ebb2416587cba5`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`. CA05 LIVE n'est pas prononcé. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
