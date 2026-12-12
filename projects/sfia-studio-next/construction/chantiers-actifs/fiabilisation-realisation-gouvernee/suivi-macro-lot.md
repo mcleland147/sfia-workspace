@@ -701,8 +701,18 @@ Morris a autorisé un second cycle borné sur le candidat `2cd9486b`, sans rouvr
 
 **Restitution.** « Non prévu » et « Attente non établie » ne sont plus remplacés par « Non collecté » ni signalés comme pièce manquante dans le suivi et le cockpit. Les textes terminaux du suivi sont factuels : plus d’affirmation systématique des trois restitutions. `reviewHandoffExpectation` se distingue du mandat Git seul ; les productions Git restent sur `gitProductionsExpectation`. La synthèse cockpit reçoit les attentes établies, pas les seuls libellés UI.
 
-**Consultation et continuité.** Le rapport Markdown reste consultable sans dépôt Git (preuve C4 PostgreSQL). La bannière Nora lit le titre enregistré après bridge (`getTechnicalContract`). L’outil `submit_cursor_contract_production` documente `publicationOps` (omis / vide / renseigné). Les obligations canoniques de restitution sont réappliquées à la préparation Nora (`applyCommonRestitution`). Une re-collecte Git reste possible tant qu’une pièce est `inaccessible` ou `not_observed`, sans nouveau moteur (`restitutionGitPiecesRetryNeeded`).
+**Consultation et continuité.** Le rapport Markdown reste consultable sans dépôt Git (preuve C4 PostgreSQL). La bannière Nora lit le titre enregistré après bridge (`getTechnicalContract`). L’outil `submit_cursor_contract_production` documente `publicationOps` (omis / vide / renseigné). **Régression D1 (639a643a) :** réintroduction erronée de `applyCommonRestitution` sur la préparation Nora — corrigée au cycle suivant (§28). Une re-collecte Git reste possible tant qu’une pièce est `inaccessible` ou `not_observed`, sans nouveau moteur (`restitutionGitPiecesRetryNeeded`).
 
 **Qualification.** C4 : 19 PASS (Cursor SCRIPTED, GitHub SCRIPTED, PostgreSQL isolé). Campagne mandatée : 109 PASS (séquentiel). Build production PASS après correction de type cockpit. Navigateur authentifié DEV : NOT RUN (`STUDIO_DEV_TEST_LOGIN=0`). Runtime DEV actif : PID 64071, `next-server` sur `127.0.0.1:3100`, cwd worktree web — mode développement, distinct du dernier `npm run build` (BUILD_ID non attribué au processus dev).
 
 **Statut :** N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; CA11 relecture V2 RECETTE différée ; CA12 NOT RUN ; RECETTE NOT PROMOTED ; N07 DEFERRED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 28. Checkpoint — correction régression D1/D2 — 12/12/2026
+
+**Constat ChatGPT :** au commit `639a643a`, `nora-contract-prepare.ts` et la route API de création manuelle réinjectaient `applyCommonRestitution`, contredisant D1 validé à `2cd9486b`.
+
+**Correction :** suppression de l’injection sur `prepareTechnicalContractFromNora` et sur `POST …/realization/contracts` (hors `fromNoraInvestigation`, déjà passé par prepare). `applyCommonRestitution` / `withScriptedRestitution` restent pour fixtures et contrats historiques explicitement v1 ; `reviewHandoffExpectation` reconnaît l’obligation enregistrée sans imposer de handoff sur une préparation neuve.
+
+**Preuve :** chaîne nominale PostgreSQL (bridge → persistance → READY → autorisation → transmission SCRIPTED) sans `commonObligations` ; contrat historique v1 inchangé ; campagne mandatée **112 PASS** ; build PASS.
+
+**Statut :** D1 REGRESSION CLOSED (DEV) ; RECETTE NOT PROMOTED ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; NO RELEASE ; NOT ADOPTED.

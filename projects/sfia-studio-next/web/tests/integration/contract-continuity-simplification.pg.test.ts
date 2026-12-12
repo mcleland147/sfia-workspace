@@ -2,6 +2,9 @@
  * Option B — one attachment decision, resumed preparation, real conversation service.
  * Scripted provider. No Nora LIVE call. Isolated e2e database.
  */
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { config } from "dotenv";
 config({ path: ".env.local" });
@@ -42,7 +45,24 @@ import {
   listTechnicalContracts,
 } from "@/domains/execution/technical-contract";
 import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
-import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
+import {
+  authorizeCursorExecution,
+  dispatchCursorExecution,
+  getCursorAttempt,
+  prepareCursorExecution,
+} from "@/domains/execution/cursor-attempt-service";
+import {
+  __resetScriptedCursorRunsForTests,
+  __setScriptedResultFactoryForTests,
+  readScriptedTransmission,
+} from "@/domains/execution/cursor-sdk-adapter";
+import { reviewHandoffExpectation } from "@/domains/execution/git-mandate";
+import {
+  COMMON_RESTITUTION_OBLIGATIONS,
+  withScriptedRestitution,
+} from "@/domains/execution/restitution-obligations";
+import { qualifyTechnicalContractReadyServerSide } from "@/domains/execution/technical-contract-server-ready";
+import { projectRealizationFollowup } from "@/components/figma/realization-followup";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import { seedPilotProjectWithCognitiveFiliation } from "../helpers/cognitive-filiation-seed";
 import { newId } from "@/lib/ids";
@@ -978,5 +998,257 @@ describe("contract continuity simplification", () => {
     });
     expect(revision.version).toBe(2);
     expect(revision.interventionId).toBe(first.interventionId);
+  });
+});
+
+describe("D1 nominal Nora preparation chain", () => {
+  beforeAll(() => {
+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+    process.env.STUDIO_LANE = "DEV";
+    process.env.STUDIO_ALLOW_SCRIPTED_GITHUB = "1";
+    process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
+    process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-d1-ws-"));
+  });
+
+  afterEach(() => {
+    __resetScriptedCursorRunsForTests();
+  });
+
+  it("persists a read-only analysis without universal restitution boilerplate through transmission", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("d1-readonly");
+    const mission = "Analyser le module sans publication";
+    const produced = await bridgeNoraTurnToContractPreparation({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: mission,
+      workId: seeded.cognitiveWorkId,
+      workRevision: seeded.cognitiveRevision,
+      qualification: {
+        status: "QUALIFIED",
+        intents: [],
+        goal: mission,
+        desiredOutcome: "Note de lecture",
+        replyDraft: "",
+      } as never,
+      productionInstruction: `${mission}. Instruction technique assez longue pour le contrat de réalisation.`,
+      acceptanceCriteria: ["la note reste consultable"],
+      expectedProofs: ["note de lecture"],
+      mission,
+      willDo: mission,
+      expectedResult: "Note de lecture",
+      attemptPrepare: true,
+      realizationOperation: "first",
+      gitNeed: "not_required",
+      gitEffect: "none",
+      excludedPublicationOps: ["create_branch", "commit", "push"],
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: `${mission}. Instruction technique assez longue pour le contrat de réalisation.`,
+        acceptanceCriteria: ["la note reste consultable"],
+        desiredOutcome: "Note de lecture",
+        realizationOperation: "first",
+        title: mission,
+        mission,
+        willDo: mission,
+        expectedResult: "Note de lecture",
+        expectedProofs: ["note de lecture"],
+        gitNeed: "not_required",
+        gitEffect: "none",
+        publicationOps: [],
+        excludedPublicationOps: ["create_branch", "commit", "push"],
+      }),
+    });
+    expect(produced.blockedReason).toBeNull();
+    const stored = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: produced.prepared!.contractId,
+    });
+    expect(stored.body.acceptance.commonObligations).toBeUndefined();
+    expect(stored.body.acceptance.criteria).toContain("la note reste consultable");
+    expect(reviewHandoffExpectation(stored.body)).toBe("not_planned");
+    const ready = await qualifyTechnicalContractReadyServerSide({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: stored.id,
+      preparationId: seeded.preparationId,
+    });
+    expect(ready.status).toBe("READY");
+    const markdown = `# ${mission}\n\nContenu métier déterministe.`;
+    __setScriptedResultFactoryForTests(() => markdown);
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: stored.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Oui",
+      inspectedFingerprint: ready.fingerprint,
+      confirmed: true,
+    });
+    await dispatchCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    const payload = readScriptedTransmission(prepared.attemptId);
+    expect(payload).toContain(ready.fingerprint);
+    expect(payload).not.toMatch(/Rapport SDK v1, dans la réponse finale/);
+    const consulted = await getCursorAttempt({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(consulted.live.sdkOriginalReport?.originalText).toBe(markdown);
+    const followup = projectRealizationFollowup({
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "format_incomplete",
+      handoffAvailability: "not_received",
+      productionsAvailability: "not_observed",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+    });
+    expect(followup.kind).toBe("finished_available");
+    expect(followup.headline).not.toMatch(/trois (éléments|restitutions)/i);
+  });
+
+  it("keeps mission git expectations without injecting universal obligations", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("d1-mutate");
+    const mission = "Publier une note locale";
+    const produced = await bridgeNoraTurnToContractPreparation({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      conversationId: newId("conv"),
+      turnCommandId: newId("tcmd"),
+      userText: mission,
+      workId: seeded.cognitiveWorkId,
+      workRevision: seeded.cognitiveRevision,
+      qualification: {
+        status: "QUALIFIED",
+        intents: [],
+        goal: mission,
+        desiredOutcome: "Note publiée",
+        replyDraft: "",
+      } as never,
+      productionInstruction: `${mission}. Instruction technique assez longue pour le contrat de réalisation.`,
+      acceptanceCriteria: ["la note est publiée"],
+      expectedProofs: ["docs/note.md"],
+      mission,
+      willDo: mission,
+      expectedResult: "Note publiée",
+      attemptPrepare: true,
+      gitNeed: "required",
+      gitEffect: "mutate",
+      repositoryFullName: "mcleland147/chantiers360",
+      publicationOps: ["create_branch", "commit", "push"],
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: `${mission}. Instruction technique assez longue pour le contrat de réalisation.`,
+        acceptanceCriteria: ["la note est publiée"],
+        desiredOutcome: "Note publiée",
+        realizationOperation: "first",
+        title: mission,
+        mission,
+        willDo: mission,
+        expectedResult: "Note publiée",
+        expectedProofs: ["docs/note.md"],
+        gitNeed: "required",
+        gitEffect: "mutate",
+        repositoryFullName: "mcleland147/chantiers360",
+        publicationOps: ["create_branch", "commit", "push"],
+      }),
+    });
+    expect(produced.blockedReason, JSON.stringify(produced)).toBeNull();
+    expect(produced.prepared?.contractId).toBeTruthy();
+    const stored = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: produced.prepared!.contractId,
+    });
+    expect(stored.body.acceptance.commonObligations).toBeUndefined();
+    expect(stored.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
+    expect(reviewHandoffExpectation(stored.body)).toBe("unknown");
+    const ready = await qualifyTechnicalContractReadyServerSide({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: stored.id,
+      preparationId: seeded.preparationId,
+    });
+    __setScriptedResultFactoryForTests(({ attemptId, runId }) =>
+      JSON.stringify({
+        format: "sfia.cursor.sdk-report",
+        version: "v1",
+        projectId: seeded.projectId,
+        contractId: stored.id,
+        contractFingerprint: ready.fingerprint,
+        attemptId,
+        summary: "Note publiée.",
+        done: [],
+        notDone: [],
+        declaredVerdict: "terminé",
+        expectedResult: "note",
+        testsRun: [],
+        testsFailed: [],
+        testsNotRun: [],
+        blockers: [],
+        reserves: [],
+        limits: [],
+        sdkRunId: runId,
+      }),
+    );
+    const prepared = await prepareCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: stored.id,
+      correlationKey: newId("corr"),
+      workspaceKey: "default",
+    });
+    await authorizeCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+      statement: "Oui",
+      inspectedFingerprint: ready.fingerprint,
+      confirmed: true,
+    });
+    await dispatchCursorExecution({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      attemptId: prepared.attemptId,
+    });
+    const payload = readScriptedTransmission(prepared.attemptId);
+    expect(payload).toContain(ready.fingerprint);
+    expect(payload).not.toMatch(/Review Handoff produit v1/);
+  });
+
+  it("preserves a historical v1 contract without rewriting its fingerprint", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("d1-historical");
+    const historicalBody = withScriptedRestitution(contractBody("Contrat historique v1"));
+    const created = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: historicalBody,
+    });
+    const fp = created.fingerprint;
+    const reread = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: created.contractId,
+    });
+    expect(reread.fingerprint).toBe(fp);
+    expect(reread.body.acceptance.commonObligations?.sdkReport).toBe(
+      COMMON_RESTITUTION_OBLIGATIONS.sdkReport,
+    );
+    expect(reviewHandoffExpectation(reread.body)).toBe("expected");
   });
 });

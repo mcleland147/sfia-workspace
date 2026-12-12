@@ -4,9 +4,13 @@
 
 Le rapport original n'est plus retiré faute de production Git. Une pièce non prévue s'affiche « Non prévu » et ne déclenche plus à elle seule un retour partiel. Une lecture lente ne retire plus STOP quand le run est identifié. Les nouvelles préparations Nora n'emportent plus les obligations systématiques. L'unicité du titre dans une intervention est refusée à l'écriture. Les cinq oracles R24 décrivent le comportement actuel. RECETTE n'est pas promue. CA07 LIVE n'est pas exercé. Aucune réception.
 
+## Checkpoint — 12/12/2026 — correction régression D1/D2
+
+Régression `639a643a` : injection systématique `applyCommonRestitution` sur préparation Nora et route API — retirée. Preuve chaîne nominale PostgreSQL + 112 tests mandatés PASS + build PASS. Contrats v1 historiques conservés. RECETTE inchangée.
+
 ## Checkpoint — 12/12/2026 — fermeture ciblée revue ChatGPT (D1–D5)
 
-Corrections de présentation et d'applicabilité sans nouveau moteur : handoff vs productions Git, textes terminaux factuels, titre de bannière persisté, re-collecte des pièces Git inaccessibles, consultation Markdown (C4 + unitaires). Campagne mandatée 109 PASS ; C4 19 PASS. Build production PASS. Navigateur authentifié DEV NOT RUN. Runtime DEV : `next-server` PID 64071 sur 3100 (mode dev, non figé sur BUILD_ID de build). RECETTE inchangée. Réception non prononcée.
+Corrections de présentation et d'applicabilité sans nouveau moteur : handoff vs productions Git, textes terminaux factuels, titre de bannière persisté, re-collecte des pièces Git inaccessibles, consultation Markdown (C4 + unitaires). Campagne mandatée 109 PASS ; C4 19 PASS. Build production PASS. Navigateur authentifié DEV NOT RUN. Runtime DEV : `next-server` PID 64071 sur 3100 (mode dev, non figé sur BUILD_ID de build). RECETTE inchangée. Réception non prononcée. *Note : régression D1 introduite dans ce cycle, corrigée au checkpoint suivant.*
 
 ## Checkpoint — 12/12/2026 — qualification LIVE V2 et arbitrages A23–A26
 
