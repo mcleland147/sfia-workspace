@@ -4,7 +4,7 @@
 |---|---|
 | Date | 2026-12-12 |
 | Version documentaire | 0.2 — arbitrages détaillés validés par Morris, inventaire statique approfondi |
-| Statut | VALIDATED SPEC — orientations fonctionnelles et dispositions d'architecture validées par Morris le 12/12/2026 ; candidat non implémenté ; fermeture des dépendances avant code |
+| Statut | VALIDATED SPEC — orientations fonctionnelles et dispositions d'architecture validées par Morris le 12/12/2026 ; cible implémentée en DEV au périmètre revu ; clôture de construction avec réserves, voir §17 ; qualification RECETTE à réaliser |
 | Rattachement | R5 / ML5 / finalisation N05–N06 ; continuité N07 |
 | Source d'analyse | `85835e4f7e8a8ba9b704168289eabbda0d274860` sur `fix/next-governed-realization` |
 | Main de référence | `c2fd6f0551ae396d07a6e1d108a7b906b1702a43` |
@@ -233,3 +233,27 @@ La preuve de sortie doit démontrer les trois axes, l'absence de régression des
 ## 16. Traçabilité documentaire
 
 V0.2 : arbitrages et inventaire approfondi validés en orientation, publication directe autorisée par Morris après la première revue. Dossiers associés : architecture conducteur cognitif, contrat technique Travail avec Nora, spécifications D6/D7/D8/D9 et suivi du macro-lot. Aucun nouveau gate méthodologique ; fermeture technique de l'inventaire exigée par SEF-05 dans le lot. Main, SEF, Roadmap et décisions historiques non modifiés. Le statut de l'exhaustivité, de la dernière tentative locale, du runtime et des preuves LIVE demeure explicite. Revue du dossier puis GO de construction distinct attendus.
+
+## 17. Consolidation as-built — sortie de construction et frontières de qualification
+
+CLOTURE DE CONSTRUCTION AVEC RÉSERVES — 12/12/2026. Morris valide la consolidation documentaire et demande la préparation de la promotion RECETTE et de la reprise fonctionnelle dans un nouveau chat. Pas de preuve LIVE nouvelle, pas de réception N05–N06, pas de merge ni ADOPTED. Le registre est clos pour le suivi des corrections DEV de ce lot ; les limites de preuve restent ouvertes en qualification, et un écart observé peut rouvrir l'entrée concernée.
+
+Source technique : [d7ee47c5](https://github.com/mcleland147/sfia-workspace/commit/d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f), arbre web `498edf90919d6144ff8eb0fa4159a5bbae50c6d2` ; main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Handoff [ae1ae3c6](https://github.com/mcleland147/sfia-workspace/blob/ae1ae3c60ce456ab80bdf35f21007c4bf2ec5607/sfia-review-handoff/latest-chatgpt-review.md), blob `3228123bce21e0a0936a68603d4dd1e0279dc4de`. Revue ChatGPT favorable pour le gate de promotion RECETTE avec réserves. 199 PASS sur 25 suites (14 PostgreSQL, 11 unitaires) et build PASS rapportés par Cursor, non réexécutés par ChatGPT ; navigateur authentifié NOT RUN. RECETTE précédente rapportée `85835e4f` / BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, non observée localement.
+
+Les §§10–16 conservent les arbitrages et le contrat de conception V0.2 ; les mentions d'entrée en construction sont historiques. Cette consolidation ne modifie aucun arbitrage normatif.
+
+| Responsabilité | Fonctionnement as-built au périmètre revu |
+|---|---|
+| Nora / Pilote / engagement | Une confirmation sur version exacte ; contrôle applicatif au point d'effet, transmission explicite du Oui sur le périmètre autorisé ; pas de seconde autorisation métier générale, pas de réintroduction des obligations v1. Reprise admissible pré-effet : texte historique et empreinte conservés jusqu'à l'adaptateur ; pas de redispatch incertain. |
+| Git direct et délégué | Autorité Git directe Studio conservée ; Cursor exécute les opérations du mandat sous permissions réelles. Rapport original et références minimales sfia-git-piece si publication effective ; compatibilité v1, union par dépôt/SHA/chemin, refus de sélection ambiguë, existence distincte de provenance/conformité. |
+| Protection de consultation | Dépôt retourné ≠ droit courant ; contrôles access=current sur collecte, projection, handoff, lectures D8 et qualification. Rapport SDK autorisé indépendant des droits Git ; retrait des contenus protégés des réponses HTTP dont dispatch terminal, verdict historique null si non autorisé ; SDK_ONLY ne confère pas d'accès workspace. Filtre commun avant troncature, confinement et contrôles spécifiques conservés. Stockage historique préservé. |
+| Dossier factuel | Rapport Markdown exploitable si corrélé et non rejeté ; rejet/restrictions opposables. Attentes exactes expected/not_planned/unknown ; fichier seulement identifié non assimilé à une consultation. Collecte enregistrée distincte de conclusion via restitutionCompletedAt ; reprise bornée, pas de nouveau run. Dossier accessible sans qualification préalable, version factuelle et continuité existantes. |
+| Cognition | Aucun verdict métier automatique à réception ; observation technique de correspondance sans satisfaction heuristique ; qualification historique non réécrite sans nouvel avis. Nora interprète les faits, le Pilote décide. N07 complet hors périmètre. |
+
+Aucune nouvelle couche structurante d'autorité, deuxième collecteur/superviseur ou migration dans les corrections de fermeture. Les garanties d'engagement, STOP, idempotence, persistance et droits effectifs restent opposables. La preuve du comportement réel demeure distincte du fonctionnement statique et des tests SCRIPTED.
+
+Registre de suivi : [registre des anomalies](registre-anomalies-simplification-realisation.md) §8 ; [suivi du macro-lot](suivi-macro-lot.md) §36. Réserves de qualification : les quatre parcours intégrés demandés ne sont pas individuellement démontrés dans le dernier pack ; le nouveau test exerce REMOVED → withdrawn avec lien conservé, handoff injecté, POST dispatch réel et outils D8, mais pas toutes les variantes de manifeste/production/continuité ; OAuth GitHub réel, Nora LIVE, publication et collecte Git réelles, navigateur authentifié et CA07 restent à qualifier. Les scénarios mixtes, interruption/reprise du pipeline et changement de version factuelle disposent de preuves partielles/rapportées, pas d'une fermeture exhaustive indépendante. Filtre de secrets borné, non exhaustif. Handoff publié et vérifié mais FULL incomplet (REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING) ; revue complétée par Git. Aucune fuite réelle reproduite, aucun runtime local observé par ChatGPT.
+
+Dette mineure non bloquante proposée par ChatGPT : (1) helper `gitSourceAccessIsCurrent()` ajouté mais non utilisé dans le diff examiné ; propriétaire intégration Git, sortie lors d'une maintenance utile (réutilisation ou retrait après vérification des consommateurs) ; (2) journal D8 `read_studio_qualification` pouvant indiquer CONSULTED alors que le payload indique FOUND/consulted=false ; propriétaire D8, impact traçabilité, sortie alignement du journal sur la réponse et test ciblé lors d'une maintenance utile, à requalifier si impact constaté en RECETTE. Aucun correctif préventif supplémentaire demandé à ce gate.
+
+**Gate suivant :** mise à disposition RECETTE du SHA technique immuable sous ENV-01, rollback et conservation des données ; qualification N05–N06 sur usage nominal, nouveaux contrats/révisions et historique en lecture seule. Pas de promotion STABLE, pas de réception/adoption anticipée.
