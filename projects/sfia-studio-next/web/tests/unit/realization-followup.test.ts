@@ -84,6 +84,18 @@ describe("realization follow-up projection", () => {
       handoffAvailability: "not_received",
       productionsAvailability: "publication_observed",
     }).kind).toBe("finished_partial");
+    const readOnly = projectRealizationFollowup({
+      ...base,
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "format_incomplete",
+      handoffAvailability: "not_received",
+      productionsAvailability: "not_observed",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+    });
+    expect(readOnly.description).not.toMatch(/trois/);
+    expect(readOnly.description).toMatch(/non prévu/i);
     expect(projectRealizationFollowup({
       ...base,
       terminalStatus: "cancelled",

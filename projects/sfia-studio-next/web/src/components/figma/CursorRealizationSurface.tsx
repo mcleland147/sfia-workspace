@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { RealizationFollowup } from "./RealizationFollowup";
-import { gitArtifactExpectation } from "@/domains/execution/git-mandate";
+import { gitProductionsExpectation, reviewHandoffExpectation } from "@/domains/execution/git-mandate";
 import { mandateRestrictionGroups, mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
 import type { FollowupProduction } from "./RealizationFollowup";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
@@ -213,6 +213,36 @@ function restitutionAccessLabel(value: string | null | undefined): string {
   return "";
 }
 
+function restitutionAccessEstablished(
+  availability: string | null | undefined,
+  currentAccess: string | null | undefined,
+  expectation: "expected" | "not_planned" | "unknown",
+): boolean {
+  if (expectation !== "expected") return true;
+  if (availability === "received" || availability === "format_incomplete" || availability === "accessible" || availability === "publication_observed") {
+    if (currentAccess === "inaccessible" || currentAccess === "unidentified") return false;
+    return true;
+  }
+  return true;
+}
+
+function contractRestitutionExpectations(body: ContractRow["body"] | null | undefined) {
+  return {
+    handoffExpectation: reviewHandoffExpectation(body ?? undefined),
+    productionsExpectation: gitProductionsExpectation(body?.gitScope),
+  };
+}
+
+function rubricAccessTone(
+  label: string,
+  currentAccess: string | null | undefined,
+): "ready" | "partial" | "missing" {
+  if (label === "Non prévu") return "ready";
+  if (label === "Attente non établie") return "partial";
+  if (label === "reçu" || currentAccess === "authorized") return "ready";
+  return "missing";
+}
+
 function restitutionRubricLabel(
   value: string | undefined,
   expectation: "expected" | "not_planned" | "unknown" = "expected",
@@ -274,9 +304,9 @@ export type ResultsReferencePreview = {
 function heldPiecesForAttempt(
   attempt: AttemptRow,
   heldHandoff: string | null,
-  gitScope?: ContractViewerModel["gitScope"],
+  contractBody?: ContractRow["body"] | null,
 ): HeldPieces {
-  const artifactExpectation = gitArtifactExpectation(gitScope);
+  const { handoffExpectation, productionsExpectation } = contractRestitutionExpectations(contractBody);
   const triple = attempt.live.tripleRestitution;
   const reportText = attempt.live.sdkOriginalReport?.originalText?.trim() || null;
   const reportAccess = triple?.sdk.currentAccess ?? null;
@@ -315,7 +345,7 @@ function heldPiecesForAttempt(
       key: "handoff",
       label: "Review Handoff métier",
       identity: triple?.handoff.commitSha ? `Commit ${triple.handoff.commitSha}` : "Commit non établi",
-      availability: restitutionRubricLabel(triple?.handoff.availability, artifactExpectation),
+      availability: restitutionRubricLabel(triple?.handoff.availability, handoffExpectation),
       consultable: handoffConsultable,
       reason: handoffConsultable
         ? ""
@@ -329,7 +359,7 @@ function heldPiecesForAttempt(
       key: "productions",
       label: "Productions Git",
       identity: commitSha ? `Commit ${commitSha}` : "Commit de réalisation non établi",
-      availability: restitutionRubricLabel(triple?.productions.availability, artifactExpectation),
+      availability: restitutionRubricLabel(triple?.productions.availability, productionsExpectation),
       consultable: productionConsultable,
       reason: productionConsultable
         ? ""
@@ -1197,6 +1227,7 @@ export function CursorRealizationSurface(props: {
   const focusIntervention = focusContract?.interventionId
     ? interventionTitle.get(focusContract.interventionId) ?? null
     : null;
+  const focusRestitutionExpectations = contractRestitutionExpectations(focusContract?.body);
 
   useEffect(() => {
     productionReadToken.current += 1;
@@ -1216,6 +1247,8 @@ export function CursorRealizationSurface(props: {
     }
     const heroTriple = followedAttempt.live.tripleRestitution;
     const heroObservations = followedAttempt.live.observations ?? [];
+    const heroContract = contracts.find((item) => item.id === followedAttempt.plan.contractId)?.body ?? null;
+    const heroExpectations = contractRestitutionExpectations(heroContract);
     const projected = projectRealizationFollowup({
       status: followedAttempt.status,
       terminalStatus: followedAttempt.live.terminalStatus,
@@ -1228,9 +1261,12 @@ export function CursorRealizationSurface(props: {
       sdkAvailability: heroTriple?.sdk.availability,
       handoffAvailability: heroTriple?.handoff.availability,
       productionsAvailability: heroTriple?.productions.availability,
-      handoffExpectation: gitArtifactExpectation(contracts.find((item) => item.id === followedAttempt.plan.contractId)?.body.gitScope),
-      productionsExpectation: gitArtifactExpectation(contracts.find((item) => item.id === followedAttempt.plan.contractId)?.body.gitScope),
-      currentAccessAuthorized: heroTriple?.sdk.currentAccess === "authorized" && heroTriple.handoff.currentAccess === "authorized" && heroTriple.productions.currentAccess === "authorized",
+      handoffExpectation: heroExpectations.handoffExpectation,
+      productionsExpectation: heroExpectations.productionsExpectation,
+      currentAccessAuthorized:
+        restitutionAccessEstablished(heroTriple?.sdk.availability, heroTriple?.sdk.currentAccess, "expected") &&
+        restitutionAccessEstablished(heroTriple?.handoff.availability, heroTriple?.handoff.currentAccess, heroExpectations.handoffExpectation) &&
+        restitutionAccessEstablished(heroTriple?.productions.availability, heroTriple?.productions.currentAccess, heroExpectations.productionsExpectation),
       refused: followedAttempt.refused === true,
       observations: heroObservations,
       terminalObservedAt: terminalBound({
@@ -1250,6 +1286,7 @@ export function CursorRealizationSurface(props: {
 
   if (mode === "execution" && followedAttempt) {
     const contract = contracts.find((item) => item.id === followedAttempt.plan.contractId) ?? null;
+    const restitutionExpectations = contractRestitutionExpectations(contract?.body);
     const triple = followedAttempt.live.tripleRestitution;
     const observations = followedAttempt.live.observations ?? [];
     const repository =
@@ -1306,9 +1343,12 @@ export function CursorRealizationSurface(props: {
             sdkAvailability: triple?.sdk.availability,
             handoffAvailability: triple?.handoff.availability,
             productionsAvailability: triple?.productions.availability,
-            handoffExpectation: gitArtifactExpectation(contract?.body.gitScope),
-            productionsExpectation: gitArtifactExpectation(contract?.body.gitScope),
-            currentAccessAuthorized: triple?.sdk.currentAccess === "authorized" && triple.handoff.currentAccess === "authorized" && triple.productions.currentAccess === "authorized",
+            handoffExpectation: restitutionExpectations.handoffExpectation,
+            productionsExpectation: restitutionExpectations.productionsExpectation,
+            currentAccessAuthorized:
+              restitutionAccessEstablished(triple?.sdk.availability, triple?.sdk.currentAccess, "expected") &&
+              restitutionAccessEstablished(triple?.handoff.availability, triple?.handoff.currentAccess, restitutionExpectations.handoffExpectation) &&
+              restitutionAccessEstablished(triple?.productions.availability, triple?.productions.currentAccess, restitutionExpectations.productionsExpectation),
             sdkReason: triple?.sdk.reason,
             handoffReason: triple?.handoff.reason,
             productionsReason: triple?.productions.reason,
@@ -1333,7 +1373,7 @@ export function CursorRealizationSurface(props: {
               key: "handoff",
               label: "Review Handoff",
               description: "Dossier technique pour Nora",
-              availability: restitutionRubricLabel(triple?.handoff.availability, gitArtifactExpectation(contract?.body.gitScope)),
+              availability: restitutionRubricLabel(triple?.handoff.availability, restitutionExpectations.handoffExpectation),
               detail: triple?.handoff.path ?? null,
               currentAccess: triple?.handoff.currentAccess,
               consultable: Boolean(triple?.handoffMarkdown) && triple?.handoff.currentAccess === "authorized",
@@ -1342,7 +1382,7 @@ export function CursorRealizationSurface(props: {
               key: "productions",
               label: "Productions Git",
               description: "Fichiers et livrables publiés",
-              availability: restitutionRubricLabel(triple?.productions.availability, gitArtifactExpectation(contract?.body.gitScope)),
+              availability: restitutionRubricLabel(triple?.productions.availability, restitutionExpectations.productionsExpectation),
               detail: triple?.productions.commitSha ? triple.productions.commitSha.slice(0, 12) : null,
               currentAccess: triple?.productions.currentAccess === "authorized" || triple?.productions.currentAccess === "inaccessible" || triple?.productions.currentAccess === "unidentified" || triple?.productions.currentAccess === "not_collected" ? triple.productions.currentAccess : null,
               consultable: Boolean(triple?.productions.commitSha) && triple?.productions.currentAccess === "authorized",
@@ -2153,11 +2193,11 @@ export function CursorRealizationSurface(props: {
                       </li>
                       <li data-testid="restitution-handoff">
                         <span className="fig-followup-restitution-copy"><strong>Review Handoff</strong><span>Dossier technique pour Nora</span></span>
-                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.handoff.currentAccess === "authorized" ? "ready" : "missing"}>{restitutionRubricLabel(focusAttempt.live.tripleRestitution?.handoff.availability, gitArtifactExpectation(focusContract?.body.gitScope))}</span></span>
+                        <span className="fig-followup-restitution-access"><span data-tone={rubricAccessTone(restitutionRubricLabel(focusAttempt.live.tripleRestitution?.handoff.availability, focusRestitutionExpectations.handoffExpectation), focusAttempt.live.tripleRestitution?.handoff.currentAccess)}>{restitutionRubricLabel(focusAttempt.live.tripleRestitution?.handoff.availability, focusRestitutionExpectations.handoffExpectation)}</span></span>
                       </li>
                       <li data-testid="restitution-productions">
                         <span className="fig-followup-restitution-copy"><strong>Productions Git</strong><span>Fichiers et livrables publiés</span></span>
-                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.productions.currentAccess === "authorized" ? "ready" : "missing"}>{restitutionRubricLabel(focusAttempt.live.tripleRestitution?.productions.availability, gitArtifactExpectation(focusContract?.body.gitScope))}</span></span>
+                        <span className="fig-followup-restitution-access"><span data-tone={rubricAccessTone(restitutionRubricLabel(focusAttempt.live.tripleRestitution?.productions.availability, focusRestitutionExpectations.productionsExpectation), focusAttempt.live.tripleRestitution?.productions.currentAccess)}>{restitutionRubricLabel(focusAttempt.live.tripleRestitution?.productions.availability, focusRestitutionExpectations.productionsExpectation)}</span></span>
                       </li>
                     </ul>
                     <section className="fig-followup-card" data-testid="authorized-publication">
@@ -2358,7 +2398,7 @@ export function CursorRealizationSurface(props: {
                 }}
                 history={bilan.history}
                 heldHandoff={bilan.heldHandoff}
-                pieces={heldPiecesForAttempt(selectedAttempt, bilan.heldHandoff ?? null, focusContract?.body.gitScope)}
+                pieces={heldPiecesForAttempt(selectedAttempt, bilan.heldHandoff ?? null, focusContract?.body)}
                 productionReading={productionReading}
                 onReadProduction={(file) => {
                   const repository =

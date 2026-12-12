@@ -943,4 +943,40 @@ describe("contract continuity simplification", () => {
     expect(created.body.gitScope?.baseSha).toBeUndefined();
     expect(created.body.volets.perimeter).not.toMatch(/comparer plusieurs approbateurs/);
   });
+
+  it("refuses a duplicate title for another contract in the same intervention", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("title-unique");
+    const sharedTitle = "Évaluer plusieurs approbateurs potentiels";
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: "c-title-a",
+      body: contractBody(sharedTitle),
+    });
+    expect(first.interventionId).toBeTruthy();
+    await expect(
+      createTechnicalContract({
+        pilotId: seeded.pilotId,
+        projectId: seeded.projectId,
+        preparationId: seeded.preparationId,
+        contractKey: "c-title-b",
+        body: contractBody(sharedTitle),
+        interventionId: first.interventionId,
+        interventionAct: "attach",
+      }),
+    ).rejects.toThrow(/titre/);
+    const revision = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: first.contractKey,
+      body: contractBody(`${sharedTitle} — révision`),
+      basedOnContractId: first.contractId,
+      interventionId: first.interventionId,
+      interventionAct: "attach",
+    });
+    expect(revision.version).toBe(2);
+    expect(revision.interventionId).toBe(first.interventionId);
+  });
 });

@@ -123,6 +123,31 @@ export function gitArtifactExpectation(
   return "unknown";
 }
 
+/** Git file productions follow planned or excluded publication operations. */
+export function gitProductionsExpectation(
+  scope: Parameters<typeof gitArtifactExpectation>[0],
+): "expected" | "not_planned" | "unknown" {
+  return gitArtifactExpectation(scope);
+}
+
+/**
+ * Review Handoff applicability is not the same as Git publication.
+ * Historical contracts keep an explicit obligation text; new contracts default from facts.
+ */
+export function reviewHandoffExpectation(
+  body: {
+    acceptance?: { commonObligations?: { reviewHandoff?: string | null } | null } | null;
+    gitScope?: Parameters<typeof gitArtifactExpectation>[0];
+  } | null
+  | undefined,
+): "expected" | "not_planned" | "unknown" {
+  if (body?.acceptance?.commonObligations?.reviewHandoff?.trim()) return "expected";
+  const productions = gitArtifactExpectation(body?.gitScope);
+  if (productions === "not_planned") return "not_planned";
+  if (productions === "expected") return "unknown";
+  return "unknown";
+}
+
 export function publicationOpsPhrase(scope: TechnicalContractBody["gitScope"]): string {
   if (!scope || scope.publicationOps === undefined) return "non établies";
   if (scope.publicationOps.length === 0) return "aucune, explicitement";

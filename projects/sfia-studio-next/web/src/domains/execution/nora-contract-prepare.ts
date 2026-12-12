@@ -16,6 +16,7 @@ import {
   createTechnicalContract,
   evaluateContractReadiness,
 } from "./technical-contract";
+import { applyCommonRestitution } from "./restitution-obligations";
 import type { TechnicalContractBody } from "./types";
 
 export type NoraContractPrepareInput = {
@@ -80,7 +81,7 @@ export async function prepareTechnicalContractFromNora(
   const unknownFromInvestigation =
     evaluated?.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ? ["UNKNOWN_RESTRICTION"] : [];
 
-  const body = input.body;
+  const body = applyCommonRestitution(input.body, input.contractKey);
   const docReadiness = evaluateContractReadiness({
     body,
     unknownRestrictions: unknownFromInvestigation,

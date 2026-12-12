@@ -110,7 +110,28 @@ function expectedGap(
 ): boolean {
   if (available(availability)) return false;
   const plan = expectation ?? "expected";
+  if (plan === "not_planned" || plan === "unknown") return false;
   return plan === "expected";
+}
+
+function restitutionStatusLine(
+  label: string,
+  availability: string | null | undefined,
+  expectation: "expected" | "not_planned" | "unknown" | undefined,
+): string {
+  if (available(availability)) return `${label} : reçu`;
+  const plan = expectation ?? "expected";
+  if (plan === "not_planned") return `${label} : non prévu`;
+  if (plan === "unknown") return `${label} : attente non établie`;
+  return `${label} : manquant`;
+}
+
+function finishedRestitutionSummary(input: FollowupSource): string {
+  return [
+    restitutionStatusLine("Rapport Cursor", input.sdkAvailability, "expected"),
+    restitutionStatusLine("Review Handoff", input.handoffAvailability, input.handoffExpectation),
+    restitutionStatusLine("Productions Git", input.productionsAvailability, input.productionsExpectation),
+  ].join(". ");
 }
 
 function isBlockage(item: FollowupObservation): boolean {
@@ -239,22 +260,23 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
   }
   if (finished(input)) {
     const complete = expectedComplete;
+    const summary = finishedRestitutionSummary(input);
+    const accessNote =
+      input.currentAccessAuthorized === false && complete
+        ? " L'accès courant à une pièce attendue n'est pas établi."
+        : "";
     return view({
       kind: complete ? "finished_available" : "finished_partial",
       badge: complete ? "Terminée" : "Retour partiel",
       title: complete ? "Réalisation terminée" : "Réalisation terminée avec retour partiel",
       description: complete
-        ? input.currentAccessAuthorized === true
-          ? "La fin est observée et les trois éléments sont accessibles. La conformité reste à qualifier."
-          : "La fin est observée. Les trois restitutions sont collectées. Leur accès courant n'est pas établi."
-        : "La fin est observée. Une ou plusieurs restitutions manquent encore.",
+        ? `La fin est observée. ${summary}. La conformité reste à qualifier.${accessNote}`
+        : `La fin est observée. ${summary}.`,
       headline: complete ? "Retour technique disponible" : "Retour incomplet",
-      situation: complete
-        ? "Le run est terminé. Studio a reçu la synthèse SDK et retrouvé les deux références Git."
-        : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
+      situation: `Le run est terminé. ${summary}.`,
       reminder: complete
         ? "La conformité reste à qualifier."
-        : "Une restitution technique manque encore.",
+        : "Une pièce attendue manque encore.",
       action: complete ? "report" : "refresh",
       tone: complete ? "done" : "warn",
     }, availableCount, reserves);

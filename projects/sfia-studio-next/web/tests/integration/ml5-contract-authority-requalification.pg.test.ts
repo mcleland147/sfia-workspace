@@ -93,6 +93,7 @@ async function turn(
       acceptanceCriteria,
       desiredOutcome: expectedResult,
       realizationOperation: extra.realizationOperation ?? "revise",
+      title: mission,
       mission,
       willDo: extra.willDo ?? mission,
       expectedResult,

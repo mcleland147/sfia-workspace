@@ -694,3 +694,15 @@ Les cinq oracles R24 attendent désormais le comportement actuel : DRAFT n'empê
 CA07 LIVE n'est pas exercé. Le navigateur authentifié DEV n'a pas été parcouru : le login de test est désactivé. Les vues sont couvertes par les tests de projection.
 
 **Statut :** N05 FINALIZATION IN PROGRESS ; D1–D5 IMPLEMENTED IN DEV ; RECETTE NOT PROMOTED ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; N07 DEFERRED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 27. Checkpoint — fermeture revue ChatGPT ciblée D1–D5 — 12/12/2026
+
+Morris a autorisé un second cycle borné sur le candidat `2cd9486b`, sans rouvrir T1/T2/T3 ni les mécanismes D1–D5 déjà livrés. Objectif : fermer les dix écarts de la revue indépendante par correction dans les producteurs, projections et consommateurs existants.
+
+**Restitution.** « Non prévu » et « Attente non établie » ne sont plus remplacés par « Non collecté » ni signalés comme pièce manquante dans le suivi et le cockpit. Les textes terminaux du suivi sont factuels : plus d’affirmation systématique des trois restitutions. `reviewHandoffExpectation` se distingue du mandat Git seul ; les productions Git restent sur `gitProductionsExpectation`. La synthèse cockpit reçoit les attentes établies, pas les seuls libellés UI.
+
+**Consultation et continuité.** Le rapport Markdown reste consultable sans dépôt Git (preuve C4 PostgreSQL). La bannière Nora lit le titre enregistré après bridge (`getTechnicalContract`). L’outil `submit_cursor_contract_production` documente `publicationOps` (omis / vide / renseigné). Les obligations canoniques de restitution sont réappliquées à la préparation Nora (`applyCommonRestitution`). Une re-collecte Git reste possible tant qu’une pièce est `inaccessible` ou `not_observed`, sans nouveau moteur (`restitutionGitPiecesRetryNeeded`).
+
+**Qualification.** C4 : 19 PASS (Cursor SCRIPTED, GitHub SCRIPTED, PostgreSQL isolé). Campagne mandatée : 109 PASS (séquentiel). Build production PASS après correction de type cockpit. Navigateur authentifié DEV : NOT RUN (`STUDIO_DEV_TEST_LOGIN=0`). Runtime DEV actif : PID 64071, `next-server` sur `127.0.0.1:3100`, cwd worktree web — mode développement, distinct du dernier `npm run build` (BUILD_ID non attribué au processus dev).
+
+**Statut :** N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; CA11 relecture V2 RECETTE différée ; CA12 NOT RUN ; RECETTE NOT PROMOTED ; N07 DEFERRED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

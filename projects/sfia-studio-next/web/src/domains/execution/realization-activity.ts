@@ -316,7 +316,8 @@ function restitutionKnown(value: string | null | undefined): boolean {
     normalized === "accessible" ||
     normalized === "publié" ||
     normalized === "publication_observed" ||
-    normalized === "publication distante observée"
+    normalized === "publication distante observée" ||
+    normalized === "format_incomplete"
   );
 }
 
@@ -334,6 +335,8 @@ export function cockpitSynthesis(input: {
   sdkAvailability?: string | null;
   handoffAvailability?: string | null;
   productionsAvailability?: string | null;
+  handoffExpectation?: "expected" | "not_planned" | "unknown" | null;
+  productionsExpectation?: "expected" | "not_planned" | "unknown" | null;
 }): string[] {
   if (input.stopRequestedAt && !input.stopObservedAt && input.terminalStatus !== "finished" && input.terminalStatus !== "cancelled") {
     return ["L'arrêt est demandé. Sa confirmation n'est pas établie. Les effets déjà produits restent."];
@@ -354,15 +357,28 @@ export function cockpitSynthesis(input: {
   const sdk = restitutionKnown(input.sdkAvailability);
   const handoff = restitutionKnown(input.handoffAvailability);
   const published = publicationEstablished(input.productionsAvailability);
+  const handoffPlan = input.handoffExpectation ?? "expected";
+  const productionsPlan = input.productionsExpectation ?? "expected";
   const anyReturn = sdk || handoff || restitutionKnown(input.productionsAvailability);
-  if (input.terminalStatus === "finished" && sdk && handoff && published) {
+  if (
+    input.terminalStatus === "finished" &&
+    sdk &&
+    handoffPlan === "not_planned" &&
+    productionsPlan === "not_planned"
+  ) {
     return [
-      "La réalisation est terminée. Les livrables sont publiés et les restitutions techniques sont disponibles pour analyse.",
+      "La réalisation est terminée. Le rapport Cursor est disponible. Les pièces Git n'étaient pas attendues.",
+      "Qualification des résultats à poursuivre.",
+    ];
+  }
+  if (input.terminalStatus === "finished" && sdk && handoff && published && handoffPlan === "expected" && productionsPlan === "expected") {
+    return [
+      "La réalisation est terminée. Le rapport, le Review Handoff et les productions attendus sont disponibles.",
       "Qualification des résultats à poursuivre.",
     ];
   }
   if (input.terminalStatus === "finished" && anyReturn) {
-    return ["La réalisation est terminée. Le retour technique est partiel."];
+    return ["La réalisation est terminée. Le retour technique reflète les pièces réellement reçues."];
   }
   if (input.terminalStatus === "finished") {
     return ["La réalisation est terminée. Les restitutions techniques ne sont pas encore établies."];

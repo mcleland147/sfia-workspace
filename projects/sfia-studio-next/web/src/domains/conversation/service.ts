@@ -2438,6 +2438,20 @@ export async function postUserMessageAndNora(
           },
         });
         preparedContract = bridge.prepared;
+        let recordedTitle: string | null = null;
+        if (preparedContract?.contractId) {
+          try {
+            const { getTechnicalContract } = await import("@/domains/execution/technical-contract");
+            recordedTitle =
+              (await getTechnicalContract({
+                pilotId,
+                projectId: ctx.project.id,
+                contractId: preparedContract.contractId,
+              })).body.title?.trim() || null;
+          } catch {
+            recordedTitle = null;
+          }
+        }
         contractPreparation = {
           recorded: Boolean(preparedContract?.contractId),
           contractId: preparedContract?.contractId ?? null,
@@ -2447,9 +2461,7 @@ export async function postUserMessageAndNora(
             ? null
             : bridge.blockedReason ?? "La préparation n'a pas abouti.",
           mandateNote: bridge.mandateNote ?? null,
-          title: typeof (pendingContractArgs as { title?: unknown }).title === "string"
-            ? (pendingContractArgs as { title: string }).title
-            : null,
+          title: recordedTitle,
         };
       } catch (bridgeErr) {
         contractPreparation = {

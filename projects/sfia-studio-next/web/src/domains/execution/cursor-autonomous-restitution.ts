@@ -102,6 +102,17 @@ function isTerminal(live: LiveWithRestitution, status: string): boolean {
   return t === "finished" || t === "error" || t === "cancelled";
 }
 
+/** Git pieces that failed a bounded read may be retried by a later collectTripleRestitution. */
+export function restitutionGitPiecesRetryNeeded(live: LiveWithRestitution): boolean {
+  const triple = live.tripleRestitution;
+  if (!triple) return false;
+  const handoff = triple.handoff?.availability;
+  if (handoff === "inaccessible" || handoff === "not_observed") return true;
+  return (triple.productionRefs ?? []).some(
+    (item) => item.availability === "inaccessible" || item.availability === "not_observed",
+  );
+}
+
 /**
  * Boot resumes only an unfinished collection or qualification step.
  * PARTIAL, COMPLETE and FAILED are concluded. They are not replayed.
@@ -709,7 +720,11 @@ export async function claimRestitutionPipelineAtomic(input: {
     return { claimed: false, live: {}, ownerToken: null, version: null };
   }
   const prev = parseLive(current.resultJson);
-  if (prev.restitutionPipelineStatus === "COMPLETE" && prev.restitutionHandoffId) {
+  if (
+    prev.restitutionPipelineStatus === "COMPLETE" &&
+    prev.restitutionHandoffId &&
+    !restitutionGitPiecesRetryNeeded(prev)
+  ) {
     return { claimed: false, live: prev, ownerToken: null, version: null };
   }
 
@@ -733,7 +748,7 @@ export async function claimRestitutionPipelineAtomic(input: {
       new Date(prev.restitutionLeaseExpiresAt as string).getTime() > Date.now();
     const busy =
       (status === "COLLECTING" || status === "QUALIFYING" || status === "NORA") && leaseOpen;
-    if (status === "COMPLETE" || busy) {
+    if ((status === "COMPLETE" && !restitutionGitPiecesRetryNeeded(prev)) || busy) {
       return { claimed: false, live: prev, ownerToken: null, version: null };
     }
     const prevVersion = prev.restitutionVersion ?? 0;

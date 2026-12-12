@@ -84,6 +84,9 @@ type Props = {
 };
 
 function accessLabel(item: FollowupRestitution): string {
+  if (item.availability === "Non prévu" || item.availability === "Attente non établie") {
+    return item.availability;
+  }
   if (item.currentAccess === "inaccessible") return "Accès retiré";
   if (item.currentAccess === "unidentified") return "Non identifié";
   if (item.currentAccess === "not_collected") return "Non collecté";
@@ -91,9 +94,12 @@ function accessLabel(item: FollowupRestitution): string {
 }
 
 function statusTone(item: FollowupRestitution): "ready" | "partial" | "missing" {
-  if (item.currentAccess === "inaccessible" || item.currentAccess === "unidentified" || item.currentAccess === "not_collected") return "missing";
+  if (item.availability === "Non prévu") return "ready";
+  if (item.availability === "Attente non établie") return "partial";
+  if (item.currentAccess === "inaccessible" || item.currentAccess === "unidentified") return "missing";
+  if (item.currentAccess === "not_collected") return "missing";
   if (["non reçu", "inaccessible", "rejeté", "non observé"].includes(item.availability)) return "missing";
-  if (["format incomplet", "publication déclarée", "collecte en cours", "attendu", "incohérent"].includes(item.availability)) return "partial";
+  if (["format incomplet", "publication déclarée", "collecte en cours", "attendu", "incohérent", "reçu"].includes(item.availability)) return "partial";
   return "ready";
 }
 
@@ -227,9 +233,11 @@ export function RealizationFollowup(props: Props) {
     stopObservedAt: props.source.stopObservedAt,
     observationState: props.source.observationState,
     observations: props.source.observations,
-    sdkAvailability: props.restitutions.find((item) => item.key === "report")?.availability,
-    handoffAvailability: props.restitutions.find((item) => item.key === "handoff")?.availability,
-    productionsAvailability: props.restitutions.find((item) => item.key === "productions")?.availability,
+    sdkAvailability: props.source.sdkAvailability,
+    handoffAvailability: props.source.handoffAvailability,
+    productionsAvailability: props.source.productionsAvailability,
+    handoffExpectation: props.source.handoffExpectation,
+    productionsExpectation: props.source.productionsExpectation,
   });
   const refreshKind = "consult";
   const gitFiles = props.productions.filter((item) => item.reason !== "SDK_NATIVE_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE" && item.reason !== "MANIFEST_SELF_REFERENCE_WITHOUT_SHA");

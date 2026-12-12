@@ -11,7 +11,8 @@ import {
   publicationOpsPhrase,
 } from "@/domains/execution/git-mandate";
 import { presentInstructionReading } from "@/components/figma/realization-presentation";
-import { gitArtifactExpectation } from "@/domains/execution/git-mandate";
+import { gitArtifactExpectation, gitProductionsExpectation, reviewHandoffExpectation } from "@/domains/execution/git-mandate";
+import { COMMON_RESTITUTION_OBLIGATIONS } from "@/domains/execution/restitution-obligations";
 import { duplicateContractTitle } from "@/domains/execution/realization-continuity";
 import { projectRealizationFollowup } from "@/components/figma/realization-followup";
 import { restitutionBlockedReasons } from "@/domains/execution/restitution-obligations";
@@ -448,14 +449,14 @@ describe("cockpit finish", () => {
     }).join(" ")).toMatch(/terminée/);
     expect(cockpitSynthesis({
       terminalStatus: "finished",
-      sdkAvailability: "received",
-      handoffAvailability: "accessible",
-      productionsAvailability: "publication_observed",
-    }).join(" ")).toMatch(/publiés/);
+      sdkAvailability: "format_incomplete",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+    }).join(" ")).toMatch(/n'étaient pas attendues/);
     expect(cockpitSynthesis({
       terminalStatus: "finished",
       sdkAvailability: "received",
-    }).join(" ")).toMatch(/partiel/);
+    }).join(" ")).toMatch(/réellement reçues/);
     expect(cockpitSynthesis({
       terminalStatus: "finished",
     }).join(" ")).not.toMatch(/publiés/);
@@ -503,14 +504,20 @@ describe("cockpit finish", () => {
 
 describe("finalization rules", () => {
   it("treats explicit exclusions as no planned git artifact and keeps a planned push", () => {
-    expect(gitArtifactExpectation({
-      gitEffect: "read",
-      excludedPublicationOps: ["create_branch", "commit", "push"],
-    })).toBe("not_planned");
+    const excluded = {
+      gitEffect: "read" as const,
+      excludedPublicationOps: ["create_branch", "commit", "push"] as const,
+    };
+    expect(gitProductionsExpectation(excluded)).toBe("not_planned");
+    expect(reviewHandoffExpectation({ gitScope: excluded })).toBe("not_planned");
     expect(gitArtifactExpectation({ gitEffect: "read" })).toBe("unknown");
-    expect(gitArtifactExpectation({ publicationOps: [] })).toBe("not_planned");
-    expect(gitArtifactExpectation({ publicationOps: ["push"] })).toBe("expected");
-    expect(gitArtifactExpectation(null)).toBe("unknown");
+    expect(reviewHandoffExpectation({ gitScope: { gitEffect: "read" } })).toBe("unknown");
+    expect(gitProductionsExpectation({ publicationOps: ["push"] })).toBe("expected");
+    expect(reviewHandoffExpectation({ gitScope: { publicationOps: ["push"] } })).toBe("unknown");
+    expect(reviewHandoffExpectation({
+      acceptance: { commonObligations: COMMON_RESTITUTION_OBLIGATIONS },
+      gitScope: excluded,
+    })).toBe("expected");
   });
 
   it("refuses only another contract key with the same current title", () => {
@@ -551,5 +558,7 @@ describe("finalization rules", () => {
     });
     expect(view.kind).toBe("finished_available");
     expect(view.badge).toBe("Terminée");
+    expect(view.description).toMatch(/non prévu/);
+    expect(view.description).not.toMatch(/trois/);
   });
 });
