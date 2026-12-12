@@ -1,5 +1,7 @@
 # Registre des anomalies — fermeture de la simplification de la réalisation gouvernée
 
+**Réouverture ciblée du 12/12 — §9 :** réserves fonctionnelles S1–S4 et convergence de lecture/restitution. Les clôtures précédentes restent historiques ; aucune fermeture du nouveau périmètre anticipée.
+
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
 Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
 Référence auditée : [ef53e981](https://github.com/mcleland147/sfia-workspace/commit/ef53e9811a055669b1a1921117a1f151d38fef3e), branche `fix/next-governed-realization` ; main c2fd6f0551ae396d07a6e1d108a7b906b1702a43 ; RECETTE rapportée 85835e4f, non observée localement par ChatGPT.
@@ -117,3 +119,26 @@ Toutes les 17 entrées ont été traitées/instruites ; cette clôture ne transf
 Dette mineure non bloquante proposée par ChatGPT : (1) helper `gitSourceAccessIsCurrent()` ajouté mais non utilisé dans le diff examiné ; propriétaire intégration Git, sortie lors d'une maintenance utile (réutilisation ou retrait après vérification des consommateurs) ; (2) journal D8 `read_studio_qualification` pouvant indiquer CONSULTED alors que le payload indique FOUND/consulted=false ; propriétaire D8, impact traçabilité, sortie alignement du journal sur la réponse et test ciblé lors d'une maintenance utile, à requalifier si impact constaté en RECETTE. Aucun correctif préventif supplémentaire demandé à ce gate.
 
 **Sortie :** registre de construction clos avec réserves ; prochain gate : promotion du SHA technique revu dans RECETTE, puis qualification fonctionnelle N05–N06. Les anomalies éventuelles en RECETTE sont enregistrées avec SHA/build, attendu/observé, preuve, impact et retest ; rouvrir une entrée existante si même cause. Aucun rejeu automatique de S2, V2 ou Procura.
+
+## 9. Finalisation après S1–S4 — registre courant (12/12/2026)
+
+Sources : [décision Morris](../../../governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md), [architecture §18](contrat-architecture-simplification-realisation.md), [suivi §37](suivi-macro-lot.md), [investigation Git](https://github.com/mcleland147/sfia-workspace/blob/22dac712c812f87b65af892bfb4c7621e838fd24/sfia-review-handoff/latest-chatgpt-review.md). Référence runtime d7ee47c5 / ZXv-czGJ0corKYJr7uemN. État de toutes les entrées : OPEN / NOT IMPLEMENTED ; IDs de suivi, pas noms produit. Priorités ci-dessous proposées pour organiser la revue, pas arbitrage métier indépendant.
+
+| ID | Constat / portée | Action et exit proof |
+|---|---|---|
+| 24-R3 | S2 : contrat V2 enregistré, Nora affirme ne pas disposer du texte et demande au Pilote de le fournir. Symptôme historique récurrent, cause non établie. | Reproduire et corréler ownership, persistance, contexte et restitution ; après enregistrement, Nora dispose des faits/lecture autorisée, réponse fidèle, aucun nouvel enregistrement induit. |
+| UX-01 | Compositeur : scrollbar horizontale recouvre le placeholder et intercepte focus/clic. | Supprimer la barre intrusive, garder scroll horizontal utile, focus/caret/sélection/saisie/envoi ; vérifier navigateur DEV. |
+| UX-02 | Instructions techniques développées en blocs insuffisamment structurés. | Nora structure naturellement selon le besoin (titres, paragraphes, listes), rendu Markdown et hiérarchie fidèles, pas de template rigide ni modification du texte canonique transmis ; historique intact. |
+| S1-OBS-01 | Contrat attend rapport final mais affiche SDK non prévu. | Aligner les attentes et projections pour les nouvelles versions ; rapport/handoff attendus, productions selon mission, aucune fausse disponibilité. |
+| S1-OBS-02 | « format non figé, révision requise » discordant avec confirmation accessible. | Éliminer l'injonction injustifiée ; conserver vérification de version et protections effectives, pas de format v1 obligatoire ni révision automatique. |
+| S4-OBS-01 | Pendant run, en-tête « Contrat d'exécution » et transmission non établie malgré réalisation en cours. | Identifier projection/source de vérité ; distinguer état fournisseur, transmission attestée/non attestée et phase, afficher sans contradiction ni inventer d'attestation. |
+| S4-OBS-02 | Observation temporairement indisponible pendant le run. | Investigation ciblée des transitions/fraîcheur ; corriger seulement défaut établi ; conserver état stable et expliquer incertitude, aucun nouveau superviseur. |
+| S4-OBS-03 | Activités génériques répétées. | Améliorer si données SDK le permettent ; pas de détails inventés, pas de réarchitecture pour un libellé. |
+| LECT-01/02 | D8 sans suite, lecteurs hétérogènes. | Défaut/max 64k commun, demande inférieure, offset/progression/identité/couverture, D4/Git inchangés nominalement. |
+| LECT-03 | D8 contrôle restant >0 puis charge après retour ; dépassement résiduel possible. | Borner avant réponse, métadonnées comprises, tests négatifs et comptage exact, budgets globaux inchangés. |
+| LECT-04 | Couverture cumulée et poursuite intergénération non démontrées. | Tests reproductibles ; capitaliser sur continuation existante, annoncer limites réelles ; aucun moteur neuf. |
+| S4-ARB-01 | Nouvelle décision Morris : rapport et handoff systématiques, productions métier conditionnelles. | Une seule matérialisation des obligations, mandat handoff distinct de mutation métier, nouvelle version exacte, trois rubriques, collecte/protection existantes et non-régression historique. |
+
+REST-01 (transport volumineux), REST-02/03 (hausse de plafond/stockage), REST-04 (fusion de contenus Git dans rapport), REST-05 (retrait de structures) : pistes de fusion abandonnées, pas de travaux correspondants. Protections existantes conservées ; les faits d'investigation ne sont pas effacés.
+
+Exit global : tests déterministes et intégrés ciblés, preuves DEV exactes, source publiée et handoff FULL, revue indépendante. Browser/REAL non exécutés explicitement réservés. RECETTE actuelle inchangée, retests et réception après GO distinct. Pas de N07, PR/merge/adoption.
