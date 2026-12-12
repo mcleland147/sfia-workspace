@@ -1,14 +1,14 @@
-# Review Pack FULL — Targeted authority verification
+# Review Pack FULL — N05 N06 consolidated rationalization
 
 Cycle 9 — QA / validation. Profil Standard. Typologie RUN / Support.
-Date : 2026-12-11 23:04 CET.
-Guidance cognitive. Aucune décision Morris n'est prise ici.
+Date : 2026-12-12 05:40 CET.
+Guidance cognitive. Aucune décision Morris n'est prise par ce pack.
 
 Verdict :
 
-**AUTHORITY PRECONDITIONS VERIFIED — BOUNDED LIVE QUALIFICATION PROPOSAL READY FOR INDEPENDENT REVIEW**
+**N05 N06 INVESTIGATION PARTIALLY ESTABLISHED — REMEDIATION PROPOSAL WITH RESERVES**
 
-Ce verdict ne dit pas READY FOR REAL. Il ne lance pas la V2.
+La cause du résultat inaccessible est établie. La cause exacte du passage « À confirmer » pendant ce run ne l'est pas. La proposition n'est pas appliquée.
 
 ## 1. Git Truth
 
@@ -16,120 +16,164 @@ Ce verdict ne dit pas READY FOR REAL. Il ne lance pas la V2.
 |---|---|
 | Dépôt | mcleland147/sfia-workspace |
 | Branche | fix/next-governed-realization |
-| Worktree | /Users/morris/Projects/sfia-wt-next-governed-realization |
-| HEAD au début de la lecture | acbf44370de6ca270ae3cdeec226cc363fe63c2b |
-| Distant après fetch | 043e50c933d8b80108d5b9d00b629ad45cb1692d |
-| Alignement | fast-forward uniquement. HEAD local final identique au distant |
-| Commits documentaires repris | 3d915720ed6aea9a66f15676908691262fd987f3 (suivi) et 043e50c933d8b80108d5b9d00b629ad45cb1692d (registre) |
+| HEAD initial | 043e50c933d8b80108d5b9d00b629ad45cb1692d |
+| HEAD final | 6811609713f53c07c9765498712537a85629c4e0 |
+| Alignement | fast-forward des commits 190f4307 et 68116097, suivi et registre seulement |
 | Arbre web | 9aa6b6889f92334d3fc364e810a8f3e067287236, inchangé |
 | Base origin/main | c2fd6f0551ae396d07a6e1d108a7b906b1702a43 |
+| Avance sur main | 20 commits |
 | Candidat RECETTE | 90644d31fba74abcc68dc61e348a5ca6e3edf7b0, même arbre web |
-| Handoff d'entrée | 125b37c3474c9843b3db46e5ac8f9078d91c8861 |
+| Handoff d'entrée | 65e258a66e1f606b73be3e7822fb26ffb29df230 |
 | Index | vide |
 | Non suivi | .tmp-sfia-review/ |
 
-Aucun reset, stash, rebase, commit projet ou push projet.
+Aucun commit projet, aucun push projet, aucun reset.
 
-## 2. Runtime observé
+## 2. Runtime
 
-RECETTE : PID 86429, cwd du worktree supervision-20261211, port 3200, BUILD_ID `1diAzmpupgj5IV6S0gPce`, SHA du worktree `90644d31`. DEV : PID 64071, port 3100. Aucune route d'effet, aucun redémarrage. Lecture SQL en transaction READ ONLY sur `sfia_next_recette_ml4`. Les tests n'ont pas été rejoués : l'exécution du cycle précédent, sur cet arbre web, suffit, et deux des cinq échecs ont déjà été reproduits sur `27948104`.
+RECETTE : PID 86429, port 3200, cwd du worktree supervision-20261211, BUILD_ID `1diAzmpupgj5IV6S0gPce`, SHA `90644d31`. DEV : PID 64071, port 3100. Lecture SQL READ ONLY. Aucune route d'effet.
 
-## 3. Matrice des cinq échecs
+## 3. Tentative V2
 
-Fichier : `web/tests/integration/ml5-cursor-dispatch.pg.test.ts`.
-Exécution de référence : le même arbre que le candidat servi. Résultat du fichier : 5 échecs, 23 réussites. Les réussites du même fichier couvrent le refus avant appel quand la décision est révoquée, quand une restriction Cursor est active, quand le claim expire, est libéré ou change de génération, et l'absence de second envoi quand un accusé existe déjà.
-
-Le point d'engagement actuel, `assertEngagementStillAuthorized`, vérifie la décision D6, le pilote, le projet, l'empreinte, la qualification citée, le statut admis, l'intervention ouverte, les obligations de restitution, la cohérence LIVE et le STOP. Il n'exige pas READY. Il ne relit pas l'attachement Git, la révision cognitive, ni la fraîcheur d'un document D4. `commitProviderCall` verrouille la décision, les restrictions, le contrat, le travail cognitif et l'intervention. Il ne verrouille pas la table `documents`.
-
-R24, suivi §4 : pas de retour à la fraîcheur documentaire globale, à READY/C5, ni au double contrôle Git/local. Les droits D6, la décision humaine et l'intégrité restent opposables.
-
-| Test | Oracle | Observé | Cause | Impact | Criticité |
-|---|---|---|---|---|---|
-| does not call the provider when the contract is no longer ready | 0 appel ; limite AUTHORITY_REFUSED | 1 appel. Reproduit aussi sur 27948104 | Le test passe le contrat en DRAFT. `contractStatusAdmitsExecution` admet DRAFT, NEEDS_REVISION et READY. Ce n'est pas une rupture d'empreinte ni de décision | Aucun contournement. L'oracle est obsolète | Non bloquant |
-| does not call the provider when the repository is detached, disconnected, or loses write | 0 appel après détachement, déconnexion ou retrait du droit d'écriture | 1 appel dès la première mutation de la boucle | Le hook s'exécute avant `commitProviderCall`. Le point d'engagement ne relit pas le lien Git. R24 retire ce second contrôle | La fenêtre entre autorisation et envoi ne revalide pas le droit GitHub | Réserve connue, pas un défaut nouveau |
-| does not call the provider when the cognitive revision or a D4 dependency changes | 0 appel si la révision cognitive passe à 99, ou si la source D4 consultée n'est plus la dernière | 1 appel | Aucune comparaison de révision cognitive ni de fraîcheur D4 au point d'engagement. R24 l'interdit de la rétablir | L'oracle demande la fraîcheur globale retirée | Non bloquant au sens de R24 |
-| refuses when the real document owner publishes a newer revision before engagement | 0 appel, statut REQUIRES_REQUALIFICATION, claim libéré | 1 appel | Une nouvelle révision D4 publiée avant l'envoi n'est pas un motif de refus dans le code actuel | Même famille que la fraîcheur documentaire | Non bloquant au sens de R24 |
-| keeps the engagement when the real document owner waits on the same row | `waiting === true`, puis un seul appel | `waiting === false`. Reproduit sur 27948104 | Le test cherche un `SELECT` en attente sur `documents`. Cette prise de verrou n'existe plus dans `commitProviderCall` | Le test mesure un verrou retiré, pas une course qui autorise un mauvais contrat | Non bloquant |
-
-Aucun des cinq n'a montré une décision révoquée, une restriction active, un claim invalide ou un second envoi accepté. Ces contrôles, eux, ont réussi dans le même fichier.
-
-Le refus d'empreinte, de décision et de restriction reste dans `assertCurrentCursorAuthority`. READY n'est pas redevenu un gate.
-
-```2:4:projects/sfia-studio-next/web/src/domains/execution/contract-execution-admission.ts
-export function contractStatusAdmitsExecution(status: string): boolean {
-  return status === "DRAFT" || status === "NEEDS_REVISION" || status === "READY";
-}
-```
-
-```429:434:projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
-  if (
-    input.contract.fingerprint !== input.plan.contractFingerprint ||
-    !contractStatusAdmitsExecution(input.contract.status)
-  ) {
-    throw new StudioError("REQUIRES_REQUALIFICATION", "Le contrat applicable a changé au point d'engagement");
-  }
-```
-
-Un contrat passé en DRAFT reste donc admissible. L'empreinte, elle, doit encore coïncider.
-
-Traitement proposé, non appliqué : retirer ou réécrire ces cinq oracles pour qu'ils décrivent R24. Ne pas restaurer READY/C5, la fraîcheur D4 globale, ni le second contrôle Git. Ce n'est pas un obstacle au prochain GO REAL.
-
-## 4. Contrat V2
-
-| Élément | Valeur lue |
+| Élément | Valeur |
 |---|---|
-| Projet | proj_5b3c6334-f42a-44cd-b157-17e50ca04256 |
-| Intervention | riv_f592bd8e-e539-4aea-82ac-68b0b88b842d, OPEN |
-| Clé | rctr_tcmd_fc78e1e0-5e96-4b68-bdc1-8bf20f5158d5 |
-| V1 | tctr_54b20c1b-5498-4a7f-8f38-16933666d6ee, version 1, DRAFT, empreinte a440ec559f86b528222f8bfd46c192169a24b95c6c631976d8dd60f292f45324, créée 2026-12-11 21:17:18Z |
-| V2 | tctr_2ba82a8f-4057-498d-a2f7-0c7c38ed76d4, version 2, DRAFT, succède à la V1, même clé |
-| Empreinte V2 | e0b3d17c6e3612d0599340d8f392253e3c2c716cda7c9bcf71e83bfc9ae8b0ae |
-| Titre V2 | Analyse technique et étude de non-régression du composant d'éligibilité des approbateurs Procura |
-| Tour source | tcmd_198deb6f-9ff0-4180-9846-517be71233e2, enregistrement recorded=true, opération revise |
-| Tentatives | 0 |
-| Décision sur cette empreinte | 0 |
-| Corrige / tentative d'origine | aucun |
+| Tentative | efx_e16e46eb-4e3c-4914-8729-05893ab85621 |
+| Statut | COMPLETED |
+| Créée | 2026-12-11 22:23:46.112Z |
+| Mise à jour | 2026-12-11 22:24:43.833Z |
+| Contrat | tctr_2ba82a8f version 2 |
+| Empreinte du plan | e0b3d17c6e3612d0…, celle de la V2 |
+| Décision | dec_dbc3caef-4722-4ef8-a7e6-7dd75789a52c, CURSOR_EXECUTION_MANDATE, APPLICABLE, 22:23:47Z |
+| Agent | agent-e852c176-c87e-4720-bef5-855a6b52949e |
+| Run | run-0fd2ad9e-8e37-4606-9d16-2444392a1d33 |
+| Modèle | composer-2.5 |
+| Durée fournisseur | 50467 ms |
+| Envoi | 22:23:47.877Z |
+| Prise en charge | 22:23:52.117Z |
+| Fin observée | 22:24:43.202Z |
+| Texte transmis | 18937 caractères, empreinte préfixe 5e8092e775b7af53 |
+| Mandat du plan | gitEffect read, publicationOps absent, exclusions create_branch, commit, push |
 
-La V2 n'a pas réutilisé l'identifiant de la V1. Elle est la version 2 de la même clé, et la V1 reste en base. Le titre V1 est encore celui du contrat de réalisation multi-candidats. C'est la réserve 24-R1, non traitée ici. Les compteurs lus : 2 interventions, 4 clés de contrat, 7 lignes de version.
+Les heures d'interface 23:23–23:24 à Paris correspondent à ces instants UTC. Ce n'est pas la tentative S2 `efx_9ef1f9c5`.
 
-L'instruction V2 fait 6102 caractères. Elle mentionne l'écriture Git et l'absence d'artefact. Le corps n'est pas recopié. Les permissions demandées sont une lecture du dépôt et l'absence de permission d'écriture ou de publication. Aucune permission d'exécution n'est présumée. Ce sont des demandes du contrat, pas des droits déjà accordés.
+Activités outil persistées avec des heures distinctes à partir de 22:23:59.235Z, puis 22:24:01, 22:24:06, 22:24:08, 22:24:13, 22:24:15, 22:24:16. Sept lignes partagent 22:24:40.135Z. La fin est à 22:24:43.202Z. Dernière trace : réception 22:24:16.101Z, publication 22:24:16.144Z, getRun 6 ms, conversation 39 ms. La progressivité avant la fin est persistée. Le lot de 22:24:40 est un rattrapage proche de la fin, pas le seul lot.
 
-## 5. Mandat effectif
+## 4. Rapport original
 
-Arguments admis de Nora, tour V2 : gitNeed=required, gitEffect=read, dépôt mcleland147/chantiers360, base procura/approval-eligibility-multi-candidate, SHA 346346799f5f70df225c037428d5d5e42f315cff, publicationOps absent, excludedPublicationOps égal à create_branch, commit et push, branchChoice=unspecified, continuité revise.
+Le rapport est présent. `parseStatus=not_json`, erreur `SDK_REPORT_NOT_JSON`, `reportStatus=RECEIVED`, 20358 caractères, empreinte préfixe `1530c00cf95c1324`, reçu à 22:24:43.202Z. Le texte commence par un titre Markdown d'analyse, puis les sections Synthèse, Vérification de la révision, Architecture, Cartographie règles/tests, Cohérence, Cas limites, Recommandations, Commandes, Questions métier. Il se termine par des chapitres « Rapport SDK » et « Review Handoff » encore en Markdown, pas en JSON. Trente-quatre titres. Ce n'est pas un objet JSON. Le contenu d'analyse demandé est dans ce texte. Il n'est pas recopié ici.
 
-Le JSON persisté reprend exactement ces champs. businessMutation est false. La consolidation n'a pas retiré les exclusions. Nora a omis la liste positive et a structuré les exclusions. La phrase « Opérations prévues non établies » est la projection de cette absence, dans publicationOpsPhrase et dans ContractViewer. Elle n'est pas une permission d'écriture.
+Collecte : pipeline COMPLETE entre 22:24:43.242Z et 22:24:43.830Z. SDK `format_incomplete` / `SDK_REPORT_NOT_JSON`. Review Handoff `not_received`. Productions `not_observed`. Aucun dépôt n'est porté par ces deux états. Le plan, lui, nomme `mcleland147/chantiers360`.
 
-gitMandateProjectionLines ajoute, dans le contrat intégral transmis, la ligne des opérations exclues. gitMandateInstructionNote, inséré dans les repères de l'instruction quand la liste positive est absente, dit que cette absence n'interdit ni n'autorise une opération. Cette phrase décrit seulement la liste positive manquante. Elle ne retire pas les trois exclusions structurées. Aucun chemin lu ne transforme une liste absente en create_branch, commit ou push.
+## 5. Pourquoi le Pilote ne voit pas le résultat
 
-Réponse : la V2 peut être autorisée pour une analyse en lecture seule sans que le mandat généré accorde une écriture Git. L'autorisation, si Morris la donne dans Studio, portera cette empreinte. DRAFT est un statut admissible. Il n'existe pas encore de HumanDecision pour cette empreinte. Ce cycle n'en crée pas.
+Deux mécanismes se superposent.
 
-HEAD distant revérifié : procura/approval-eligibility-multi-candidate à 346346799f5f70df225c037428d5d5e42f315cff. La base procura/approval-eligibility-v1 est toujours 448529402dfb239ca0863bd4c68767343924d9b2.
+Le parseur exige un rapport JSON. Le texte reçu est du Markdown. `triple-restitution` pose `format_incomplete` et ne démarre pas la collecte Git, parce qu'il n'a pas de candidat interprété avec dépôt et SHA. Les états initiaux restent « non reçu » et « non observé ». La vue terminale exige trois disponibilités. Une seule est comptée. Le libellé devient « Réalisation terminée avec retour partiel ».
 
-## 6. Permissions et workspace
+La vue qui retire STOP est celle-ci.
 
-La racine de workspace RECETTE est définie et le répertoire existe. Son nom de dossier terminal est cursor. Les identifiants d'accès n'ont pas été lus.
+```259:275:projects/sfia-studio-next/web/src/components/figma/realization-followup.ts
+  if (
+    input.observationState === "unavailable" ||
+    input.observationState === "suspended" ||
+    input.status === "AMBIGUOUS" ||
+    input.terminalStatus === "unknown"
+  ) {
+    return view({
+      kind: "confirm",
+      badge: "À confirmer",
+      action: "reconcile",
+```
 
-L'identité GitHub disponible pour cette inspection a, sur mcleland147/chantiers360, les droits pull, push, admin, maintain et triage. Ce n'est pas le jeton Cursor, qui n'a pas été ouvert. La capacité technique de pousser existe pour cette identité d'inspection. Le mandat de la V2 ne l'autorise pas.
+Le bouton n'est rendu que lorsque `view.action === "stop"`.
 
-R35/A5 reste le risque résiduel accepté : le cwd n'est pas une sandbox. Le mandat et le workspace ne prouvent pas qu'une modification de fichier est impossible. Ce risque n'est pas élargi par la V2 : l'effet structuré est une consultation, et les trois opérations de publication sont exclues. Il ne dépasse pas le risque déjà accepté.
+Ensuite, la consultation retire le texte. `presentLiveForConsultation` annule `originalText` lorsque aucun dépôt de restitution n'est rattaché à une source du projet, y compris quand le rapport lui-même est déjà stocké.
 
-## 7. Préconditions avant un GO REAL
+```2821:2834:projects/sfia-studio-next/web/src/domains/execution/cursor-attempt-service.ts
+  const declared = visibleTriple.handoff.repository ?? visibleTriple.productions.repository ?? null;
+  const source = sources.find((item) => item.fullName === repository);
+  if (!source) {
+    return {
+      ...base,
+      reportMarkdown: null,
+      sdkOriginalReport: base.sdkOriginalReport
+        ? { ...base.sdkOriginalReport, originalText: null }
+        : base.sdkOriginalReport,
+```
 
-Satisfait : décision D6, empreinte, restrictions, claim, STOP et unicité restent les contrôles du point d'engagement, et les tests de ces contrôles ont réussi. La V2 est identifiable, la V1 est conservée, aucune tentative ni décision n'existe pour cette empreinte. Le mandat ne contient aucune opération d'écriture prévue et exclut les trois. Le SHA de base est celui de la branche distante actuelle.
+Ici les deux dépôts du triple sont vides. L'accès est marqué `not_collected`. Le rapport d'analyse, qui n'est pas un fichier Git, est donc effacé de la réponse API. Le cockpit n'a plus que l'étiquette « format incomplet ».
 
-Non établi, et hors de ce cycle : CA05, CA06, CA07, CA12 en LIVE. La réception intégrale du texte par le fournisseur. Le confinement OS.
+Le texte reste dans la ligne de tentative. Une consultation qui ne le retire plus le rendrait lisible sans nouvel appel Cursor et sans modifier le contrat, la décision ou l'empreinte.
 
-Pas d'obstacle matériel d'autorité au prochain GO. Le GO reste une décision Morris distincte, suivie d'une HumanDecision sur cette V2 exacte. Les cinq oracles ne doivent pas être réparés en rétablissant les contrôles retirés.
+## 6. T1 — Contrat
 
-Réserves laissées ouvertes : 24-R1 nommage, 24-R3 restitution Nora, 24-R4 qualité du titre, 24-R5 sources, 24-R6 double titre. 24-R2 est précisée : les exclusions sont structurées ; la liste positive est absente par l'appel Nora ; la phrase d'absence n'accorde pas d'écriture.
+Le titre V1 a été envoyé par Nora : « Évaluer plusieurs approbateurs potentiels pour une même étape dans Procura », opération `same_intervention`, continuité `new`, intervention `riv_f592bd8e`. Ce n'est pas une reprise de la ligne du contrat de réalisation. Studio a persisté le titre reçu. Il ne vérifie pas l'unicité dans l'intervention. La V2, continuité `revise`, porte le titre d'analyse envoyé par Nora. Le renommage fonctionne. La règle Morris se place à la persistance d'un nouveau contrat : refuser un titre déjà porté par une autre clé de la même intervention, sans suffixe et sans réécrire les versions déjà enregistrées.
 
-## 8. Fake / Real
+Le mandat V2 est celui déjà établi. Nora a omis `publicationOps` et a exclu les trois opérations d'écriture. Studio a conservé cette forme. La phrase « non établies » décrit l'absence de liste positive. Elle n'accorde pas d'écriture. Le correctif de lisibilité est d'afficher les exclusions comme le fait structuré suffisant, et de demander à l'outil, pour les prochains contrats, une liste vide explicite quand rien n'est prévu. Ne pas réécrire la V2.
 
-Applicable. Aucun appel Nora ou Cursor. Aucune tentative créée. Preuve d'entrée : S2 déjà livrée, tests déjà exécutés, lignes RECETTE lues. Preuve REAL bornée : cycle suivant, après GO Morris. DETERMINISTIC PROVEN n'est pas READY FOR REAL.
+Le tour V2 `tcmd_198deb6f` est COMPLETE, `recorded=true`, et `turnProjection.restitutionPending=true`. Le contrat est enregistré. La continuation cognitive après les faits n'a pas été jugée utilisable, et la réponse initiale de Nora a été conservée. Le motif précis de cette continuation (réponse vide, qualification indisponible, usage ou exception) n'est pas dans la ligne. La bannière actuelle dit seulement de reprendre l'échange. La cible est d'y nommer la version enregistrée et son titre, sans second appel de modèle.
 
-## 9. Verdict
+## 7. T2 — Supervision et STOP
 
-AUTHORITY PRECONDITIONS VERIFIED — BOUNDED LIVE QUALIFICATION PROPOSAL READY FOR INDEPENDENT REVIEW
+CA05 est corroboré par les heures ci-dessus. Le chantier de streaming ne se rouvre pas.
 
-Suite proposée : revue ChatGPT, puis GO REAL spécifique, HumanDecision dans Studio sur tctr_2ba82a8f version 2 et l'empreinte e0b3d17c6e3612d0599340d8f392253e3c2c716cda7c9bcf71e83bfc9ae8b0ae, ensuite CA05 et CA06, Nora CA12, et CA07 seulement sous un GO d'interruption séparé.
+La vue « À confirmer » est choisie dès que `observationState` vaut `unavailable` ou `suspended`, ou que le statut est ambigu. Son action n'est pas STOP. Le bouton « Demander STOP » n'est rendu que si l'action de la vue est `stop`, c'est-à-dire seulement pour « En cours » ou « Bloquée ». Une lecture marquée indisponible remplace donc tout l'état établi et retire l'arrêt.
+
+`noteObservationUnavailable` pose cet état, y compris après huit secondes de lecture lente. Une lecture suivante réussie le remet à `current`. La ligne finale de ce run est `current`, sans motif de suspension et sans observation de trou. Les lectures finales durent 6 ms et 39 ms. Le passage observé par Morris est compatible avec ce chemin, et il n'est pas conservé dans l'état final. Les trous d'observation ne sont pas des faits déterminants : le plafond de quarante lignes peut les avoir écartés. La cause de ce passage précis reste non observée. Le mécanisme qui retire STOP l'est.
+
+Cible : si le run est identifié et non terminal, garder « En cours » et ajouter une ligne de fraîcheur quand la lecture est lente. Laisser STOP disponible. Réserver « À confirmer » à un état vraiment non établi, pas à une lecture lente. Ne pas promettre que l'arrêt est confirmé. CA07 n'a pas été exercé : la fin naturelle est arrivée avant la demande.
+
+A23 retire l'accompagnement Nora pendant le run du périmètre de réception. Le constat historique reste : la réponse parlait de la réalisation précédente. Aucun chantier cognitif temps réel.
+
+## 8. T3 — Restitutions
+
+S2 avait une publication et un rapport exploitable pour la collecte. Les trois pièces ont été reçues. V2 est une consultation. Le rapport reçu est le résultat. Les obligations communes v1, injectées par Studio dans chaque contrat, demandent encore un rapport au schéma, un Review Handoff et des productions Git. Le texte de productions dit de ne pas inventer de commit si la mission ne modifie pas le dépôt, mais le parseur et la vue terminale traitent quand même l'absence de handoff et de production comme un manque.
+
+Cible, sans second collecteur :
+
+Nora continue de décrire le résultat utile. Cursor le produit. Studio conserve l'original et le montre dès qu'il est sûr, que le JSON soit valide ou non. Le JSON sert à l'interprétation, pas à l'accès. Les trois rubriques restent. Pour cette mission, Review Handoff et Productions Git sont « Non prévu », parce que les trois opérations d'écriture sont exclues et qu'aucun handoff de dépôt n'était une pièce attendue. « Non reçu » reste réservé à une pièce attendue absente. Une publication observée malgré l'exclusion resterait visible. Le retour partiel ne se déclenche plus pour une pièce non prévue.
+
+La récupération de cette tentative est une correction de consultation : ne plus effacer `originalText` quand le dépôt Git n'est pas collecté. Aucune réécriture du rapport, du contrat ou de la décision. Aucun nouvel envoi.
+
+Les contrats déjà enregistrés gardent leurs obligations gelées. Le changement d'injection des obligations communes ne vaut que pour les contrats futurs, et il change leur empreinte. C'est un arbitrage Morris, pas une migration.
+
+## 9. Lot intégré
+
+Un seul lot.
+
+1. Consultation : montrer le rapport original déjà stocké. Libellés « Non prévu » et « Non reçu » distincts. Le retour partiel ignore les pièces non prévues.
+2. Vue de suivi : une lecture lente ne retire pas STOP et ne remplace pas « En cours ».
+3. Contrats futurs : unicité du titre dans l'intervention à la création ; affichage des exclusions quand la liste positive est absente ; outil qui demande une liste vide explicite. Pas de réécriture historique.
+4. Bannière : nommer la version enregistrée quand la continuation Nora a échoué.
+5. Oracles des cinq tests R24 réécrits, sans rétablir READY ni la fraîcheur globale.
+
+Fichiers principaux : `cursor-attempt-service.ts` pour la consultation, `realization-followup.ts` pour l'état et STOP, `triple-restitution.ts` et `restitution-format.ts` pour ne plus exiger le JSON avant l'accès, `restitution-obligations.ts` seulement pour les futurs contrats, `contract-preparation-decision` ou la persistance pour le titre, `NoraConversation.tsx` pour la bannière, et les tests correspondants.
+
+Hors lot : streaming, second superviseur, second collecteur, N07, réécriture de la V2.
+
+Preuves : tests unitaires de la vue et de la consultation, un test PostgreSQL qui relit le rapport Markdown stocké sans dépôt Git, navigateur sur la tentative existante après livraison. CA07 reste un essai LIVE séparé. CA05 n'a pas besoin d'un nouveau run pour être consolidé. A23 retire S6 LIVE du gate.
+
+## 10. Matrice CA
+
+| Critère | État | Sortie |
+|---|---|---|
+| CA01 | Favorable, titre V1 dupliqué par Nora | Unicité à la création, sans réécriture |
+| CA02 | S2 favorable, V2 sans écriture accordée | Afficher les exclusions, liste vide pour les prochains |
+| CA03 | Décision, empreinte et transmission locale de V2 présentes | La réception intégrale fournisseur n'est pas attestée |
+| CA04 | Fin V2 observée, distincte de la qualité du retour | |
+| CA05 | Activités horodatées avant la fin | Favorable avec la réserve du lot de 22:24:40 |
+| CA06 | Partiel | L'état et la fraîcheur sont encore confondus dans la vue |
+| CA07 | Non exercé | GO d'interruption séparé |
+| CA08–CA10 | Couverture déterministe partielle | Reprendre les harness, pas une nouvelle campagne |
+| CA11 | S2 favorable, V2 illisible pour le Pilote malgré le texte stocké | Correction de consultation |
+| CA12 | Cockpit apprécié, exigence cognitive retirée par A23 | Pas de S6 bloquant |
+
+## 11. Fake / Real
+
+Applicable. Aucun appel fournisseur dans ce cycle. Entrée REAL : S2 et la tentative V2 lues en base. Preuve REAL suivante : après correction, ouvrir la tentative existante en RECETTE, puis un STOP sous GO séparé. DETERMINISTIC PROVEN n'est pas READY FOR REAL.
+
+## 12. Verdict
+
+N05 N06 INVESTIGATION PARTIALLY ESTABLISHED — REMEDIATION PROPOSAL WITH RESERVES
+
+Réserves : motif exact de la continuation Nora non stocké ; passage « À confirmer » de ce run non conservé dans l'état final ; R35 inchangé. Le résultat d'analyse est en base et la consultation le retire. C'est la correction à faire en premier.
