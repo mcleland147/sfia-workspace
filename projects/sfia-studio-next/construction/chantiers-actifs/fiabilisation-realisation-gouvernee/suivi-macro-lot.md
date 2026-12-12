@@ -1,5 +1,7 @@
 # SFIA Studio Next — Suivi de la fiabilisation de la réalisation gouvernée (N05–N06)
 
+**État courant — 12/12/2026, reprise après qualification S1–S4 :** voir §37 et la [décision Morris](../../../governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md). Les checkpoints précédents sont historiques ; RECETTE livrée, réception N05–N06 non prononcée.
+
 **Version :** v0.2 — 11/12/2026, Europe/Paris, construction DEV
 **Rattachement :** R5 / ML5 ; qualification intégrée N05 (préparation) et N06 (réalisation).  
 **Statut courant :** N05 finalisation avec réserves ; N06 admission et supervision observées en LIVE, publication nominale non qualifiée ; simplification V0.2 implémentée en DEV, clôture technique avec réserves ; candidat favorable au gate de promotion RECETTE, voir §36.  
@@ -831,3 +833,22 @@ Dette mineure non bloquante proposée par ChatGPT : (1) helper `gitSourceAccessI
 - Tracer les anomalies et les retests au SHA/build ; correction éventuelle en DEV sous mandat SFIA, nouveau candidat figé et promotion distincte. Morris arbitre la réception N05–N06, puis les gates Git et N07.
 
 **État :** N05 ACCEPTED WITH RESERVES (historique) — FINALIZATION IN PROGRESS ; SIMPLIFICATION IMPLEMENTED IN DEV — FAVORABLE FOR RECETTE PROMOTION GATE WITH RESERVES ; RECETTE NOT YET PROMOTED ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 37. Reprise RECETTE et arbitrage de finalisation — 12/12/2026
+
+**État courant :** N05 ACCEPTED WITH RESERVES (historique) — FINALIZATION IN PROGRESS ; N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+### 37.1. Références et qualification
+
+- Candidat technique RECETTE : d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f, arbre web 498edf90919d6144ff8eb0fa4159a5bbae50c6d2, BUILD_ID ZXv-czGJ0corKYJr7uemN, port 3200, schéma 032, delivery_id recette-ml5-d7ee47c5-20261212T154643Z. [Handoff de promotion](https://github.com/mcleland147/sfia-workspace/blob/c99921ec54e3e185e6c5a03b21ab3d54b92ca06a/sfia-review-handoff/latest-chatgpt-review.md) : sauvegarde et rollback disponibles rapportés, DEV 3100 préservé ; réserve procédurale bornée au cycle de promotion acceptée par Morris (pack incomplet). Aucun runtime local directement observé par ChatGPT.
+- S0 : contrôles d'entrée conformes selon Morris. S1 : préparation d'une analyse Procura, V1 suffisante, titres distincts, pas de lancement ; attentes SDK et format discordants. S2 : révision V2 ciblée, V1 conservée, réponse Nora incohérente après persistance (24-R3), deux écarts UX. S3 : confirmation/refus, V2 conservée, aucune transmission établie ; absence d'effet fournisseur non indépendamment vérifiée. S4 : exécution LIVE en lecture seule, activités et rapport original consultable observés, réserves fraîcheur/libellés ; handoff « non prévu » conforme à l'ancienne A24 mais écart à la cible nouvellement clarifiée ; aucun rejeu.
+- S5 publication métier réelle, S6 interruption réelle CA07, S7 continuité restent ouverts. Ne pas traiter une preuve historique comme couverture du prochain candidat ; retests ciblés après promotion distincte. Préserver contrats/tentatives/productions historiques, Procura et S2 ; aucun effet induit.
+- [Investigation Critical 19:09](https://github.com/mcleland147/sfia-workspace/blob/22dac712c812f87b65af892bfb4c7621e838fd24/sfia-review-handoff/latest-chatgpt-review.md), blob 9f44820e3b8011c0b53c1f57ce81abf726161c50 : 7 tests Git PASS rapportés ; fonctions de fenêtre et porte SDK éprouvées, pagination de 500k avec renouvellement artificiel du budget par appel, pas preuve de continuation réelle. D8 coupe à 24k sans suite et peut dépasser le budget résiduel. Transport réel volumineux, persistance volumineuse et Nora LIVE NOT RUN. Fusion et campagne transport abandonnées par Morris ; ne pas relancer.
+
+### 37.2. Arbitrage et macro-lot unique
+
+[Décision canonique du 12/12](../../../governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md) : rapport SDK et Review Handoff produit obligatoires ; productions Git métier conditionnées au contrat (publication des livrables réellement créés/modifiés) ; trois rubriques, séparation des mandats, pas de format v1/manifeste obligatoire. Lecture textuelle commune : défaut/max 64k, demande inférieure, pagination, droits et budget existants. Abandon de 250k et du rapport unifié. A24 est supplanté sur le caractère facultatif du handoff ; A23/A25/A26 et les autres simplifications restent opposables. Cible non implémentée.
+
+[Contrat architecture §18](contrat-architecture-simplification-realisation.md) fixe le périmètre de construction : A consultation Nora ; B restitution/mandat ; C corrections résiduelles du [registre §9](registre-anomalies-simplification-realisation.md) ; D intégration et preuves. Un macro-lot, un intégrateur Cursor ; dépendances inverses et tests communs, aucun moteur nouveau, aucun N07. Les anomalies de suivi sont corrigées uniquement si cause/impact objectivés. Les anciennes preuves ne sont pas invalidées par principe.
+
+Gate : Morris demande la documentation Git et le mandat de construction, avec publication explicite du source DEV au SHA réel sur fix/next-governed-realization en plus du handoff engineering. Code/tests/docs as-built cohérents, candidat DEV identifié et preuves, relecture distante. Revue indépendante ChatGPT, réception DEV Morris, puis GO promotion RECETTE distinct, retests ciblés et finalisation S5–S7. Pas de PR, merge, STABLE, release ou adoption ; aucun changement RECETTE au titre du mandat de construction. Les états historiques de la Roadmap restent traçables ; ce checkpoint est le suivi courant de la finalisation.
