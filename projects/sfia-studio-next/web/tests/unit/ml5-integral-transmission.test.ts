@@ -7,7 +7,7 @@ import {
   readScriptedTransmission,
   __resetScriptedCursorRunsForTests,
 } from "@/domains/execution/cursor-sdk-adapter";
-import { restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
+import { parseMinimalGitPieces, restitutionFormatMarkdown } from "@/domains/execution/restitution-format";
 import { transmissionFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import {
   projectCursorTransmission,
@@ -112,6 +112,9 @@ describe("integral transmission", () => {
     expect(sent.startsWith(markdown)).toBe(true);
     expect(sent).toContain("Ces métadonnées identifient la tentative");
     expect(sent).toContain("sfia-git-piece");
+    expect(sent).toContain("role: review-handoff");
+    expect(sent).toContain("même si aucun livrable projet n'est produit");
+    expect(sent).not.toContain("n'a pas de production Git");
     expect(sent).toContain("Le Pilote a confirmé l'exécution de cette version exacte");
     expect(sent).toContain("n'élargit pas le mandat");
     const unconfirmed = projectCursorTransmission({
@@ -127,6 +130,24 @@ describe("integral transmission", () => {
     expect(unconfirmed).toContain("Aucune confirmation d'exécution n'est établie");
     expect(unconfirmed).not.toContain("Le Pilote a confirmé");
     expect(transmissionFingerprint(sent)).not.toBe(transmissionFingerprint(markdown));
+    const report = [
+      "Rapport.",
+      "```sfia-git-piece",
+      "repository: acme/docs-projet",
+      `commit: ${"a".repeat(40)}`,
+      "path: docs/handoff.md",
+      "role: review-handoff",
+      "```",
+      "```sfia-git-piece",
+      "repository: acme/docs-projet",
+      `commit: ${"b".repeat(40)}`,
+      "path: docs/note.md",
+      "```",
+    ].join("\n");
+    expect(sent).toContain("role: review-handoff");
+    const pieces = parseMinimalGitPieces(report);
+    expect(pieces.find((piece) => piece.path === "docs/handoff.md")?.role).toBe("review-handoff");
+    expect(pieces.find((piece) => piece.path === "docs/note.md")?.role).toBe("production");
   });
 
   it("accepts only a SCRIPTED plan resolved as SCRIPTED", async () => {

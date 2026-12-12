@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — référence transmise du Review Handoff
+
+L'instruction réellement envoyée à Cursor demande la référence Git du Review Handoff avec `role: review-handoff`, y compris sans livrable projet, et des blocs distincts pour les livrables. Le collecteur existant lit ce rôle. Aucune couche de rétrocompatibilité des anciens contrats. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE observée inchangée : `d7ee47c5`, BUILD_ID `ZXv-czGJ0corKYJr7uemN`, port 3200. DEV port 3100. Cursor LIVE NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 12/12/2026 — mandat unique et collecte du handoff
 
 Nora indique les opérations Git utiles et, explicitement, si des livrables projet sont produits. Studio ne déduit plus d'interdiction depuis read, mutate ou none, ni une production métier depuis un commit ou un push. Une référence `role: review-handoff` est collectée dans la rubrique Review Handoff, pas comme livrable. La continuation cognitive reçoit l'empreinte de la version enregistrée. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE observée inchangée : `d7ee47c5`, BUILD_ID `ZXv-czGJ0corKYJr7uemN`, port 3200. DEV port 3100. Nora LIVE NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
