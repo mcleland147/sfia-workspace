@@ -107,9 +107,24 @@ describe("integral transmission", () => {
       workspaceCwd: "/tmp/ws",
       decisionId: "hdec_1",
       qualificationRef: "qual_1",
+      executionConfirmed: true,
     });
     expect(sent.startsWith(markdown)).toBe(true);
     expect(sent).toContain("Ces métadonnées identifient la tentative");
+    expect(sent).toContain("Le Pilote a confirmé l'exécution de cette version exacte");
+    expect(sent).toContain("n'élargit pas le mandat");
+    const unconfirmed = projectCursorTransmission({
+      contractMarkdown: markdown,
+      attemptId: "efx_1",
+      pilotId: "plt_1",
+      projectId: "prj_1",
+      mode: "SCRIPTED",
+      workspaceCwd: "/tmp/ws",
+      decisionId: "hdec_1",
+      qualificationRef: "qual_1",
+    });
+    expect(unconfirmed).toContain("Aucune confirmation d'exécution n'est établie");
+    expect(unconfirmed).not.toContain("Le Pilote a confirmé");
     expect(transmissionFingerprint(sent)).not.toBe(transmissionFingerprint(markdown));
   });
 

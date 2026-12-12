@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as mandate from "@/domains/execution/mandate-applicability";
+import { assertCurrentGitAuthority } from "@/domains/execution/effect-authority";
 import { technicalContractFingerprint } from "@/domains/execution/technical-contract-fingerprint";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 
@@ -34,6 +35,8 @@ function body(title: string): TechnicalContractBody {
 describe("documentary freshness is no longer a contract gate", () => {
   it("no longer exports the consulted-source freshness check", () => {
     expect("assessDeterminingD4Dependencies" in mandate).toBe(false);
+    expect("mandateCitesCurrentQualification" in mandate).toBe(false);
+    expect(typeof assertCurrentGitAuthority).toBe("function");
     expect(typeof mandate.assessTechnicalContractMandateApplicability).toBe("function");
     expect(typeof mandate.assertTechnicalContractMandateApplicable).toBe("function");
   });
@@ -47,11 +50,12 @@ describe("documentary freshness is no longer a contract gate", () => {
   });
 
   it("does not treat a cognitive revision as a second confirmation", () => {
-    expect(
-      mandate.mandateCitesCurrentQualification({
-        readiness: { cognitiveFiliation: { qualificationRevision: 3 } },
-        effectConditions: JSON.stringify({ fingerprint: "unchanged" }),
-      }).ok,
-    ).toBe(true);
+    const ref = mandate.qualificationInspectionRef({
+      contractId: "tctr",
+      version: 1,
+      fingerprint: "unchanged",
+      readiness: { cognitiveFiliation: { qualificationRevision: 3 } },
+    });
+    expect(ref).toHaveLength(64);
   });
 });

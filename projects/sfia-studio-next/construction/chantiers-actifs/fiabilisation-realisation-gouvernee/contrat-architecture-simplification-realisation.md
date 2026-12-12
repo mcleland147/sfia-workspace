@@ -125,7 +125,9 @@ SEF v0.2 (SEF-01/05/06/07/11 et §10), Roadmap (checkpoint normatif 09/12 distin
 
 N05 accepté avec réserves historiquement sur main ; finalisation en cours sur candidat. N06 réception non prononcée. N07 différé. R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
-**État du dossier :** SIMPLIFICATION ARCHITECTURE ORIENTATIONS VALIDATED — DEPENDENCY IMPACT INVENTORY PARTIALLY ESTABLISHED — IMPLEMENTATION NOT AUTHORIZED. Aucun code, données, runtime, main ou handoff modifiés par cette contribution documentaire.
+**État du dossier :** SIMPLIFICATION ARCHITECTURE ORIENTATIONS VALIDATED. L'implémentation DEV du lot est tracée au §31 du suivi. Ce paragraphe historique décrivait l'état avant le GO de construction. Aucune donnée RECETTE ni main modifiés par la conception.
+
+As-built du lot de construction : `mandateCitesCurrentQualification` retirée ; identité inspectée et `assertCurrentGitAuthority` conservées ; transmission explicite du Oui après vérification ; fence `sfia-git-piece` pour une référence dépôt/commit/chemin sans manifeste. Qualité LIVE, publication réelle et CA07 restent hors de ce lot.
 
 ## 10. Consolidation de l'inventaire — état et limites
 

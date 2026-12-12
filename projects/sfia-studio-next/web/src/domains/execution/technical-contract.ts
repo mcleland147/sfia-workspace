@@ -162,7 +162,20 @@ export function projectCursorTransmission(input: {
   workspaceCwd: string;
   decisionId: string | null;
   qualificationRef: string | null;
+  /**
+   * True only after Studio has verified the human decision for this exact version.
+   * The decision identifier alone is not that verification.
+   */
+  executionConfirmed?: boolean;
 }): string {
+  const authority = input.executionConfirmed
+    ? [
+        "Le Pilote a confirmé l'exécution de cette version exacte du contrat.",
+        "La condition d'autorisation préalable est satisfaite pour les opérations prévues par ce contrat.",
+        "Les exclusions, restrictions et conditions d'arrêt restent applicables.",
+        "Cette confirmation n'élargit pas le mandat et n'autorise aucune opération absente du contrat.",
+      ].join(" ")
+    : "Aucune confirmation d'exécution n'est établie pour cette projection. Elle n'autorise aucun effet.";
   return [
     input.contractMarkdown,
     "",
@@ -177,6 +190,7 @@ export function projectCursorTransmission(input: {
     `- Qualification : ${input.qualificationRef ?? "non citée"}`,
     "",
     "Ces métadonnées identifient la tentative. Elles ne modifient pas la mission.",
+    authority,
   ].join("\n");
 }
 

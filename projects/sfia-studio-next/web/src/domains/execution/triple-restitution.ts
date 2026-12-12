@@ -28,6 +28,7 @@ import {
   handoffHeadingGaps,
   readHandoffIdentity,
   validateManifestText,
+  parseMinimalGitPieces,
   validateSdkReportText,
   type ManifestV1,
   type SdkReportV1,
@@ -710,6 +711,54 @@ export async function collectTripleRestitution(input: {
             reason: "PUBLICATION_DECLARED_NOT_OBSERVED",
           });
         }
+      }
+    }
+  }
+
+  if (
+    original?.originalText &&
+    !original.secretRestricted &&
+    productionRefs.length === 0
+  ) {
+    const pieces = parseMinimalGitPieces(original.originalText);
+    if (pieces.length > 0) {
+      const sources = await listProjectGitSources(input.pilotId, input.projectId);
+      const nextRefs: TripleRestitution["productionRefs"] = [];
+      for (const piece of pieces) {
+        const source = sources.find((item) => item.fullName === piece.repository);
+        if (!source) {
+          nextRefs.push({
+            path: piece.path,
+            commitSha: piece.commit,
+            availability: "rejected",
+            reason: "REPOSITORY_NOT_AUTHORIZED",
+          });
+          continue;
+        }
+        const pieceRead = await readExact({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          repositoryId: source.repositoryId,
+          commitSha: piece.commit,
+          path: piece.path,
+        });
+        nextRefs.push({
+          path: piece.path,
+          commitSha: piece.commit,
+          availability: pieceRead.error ? "inaccessible" : "accessible",
+          reason: pieceRead.error ?? null,
+        });
+      }
+      productionRefs = nextRefs;
+      if (nextRefs.some((item) => item.availability === "accessible")) {
+        productions = state("publication_observed", "GIT", {
+          mode: gitMode,
+          repository: pieces[0]?.repository ?? null,
+          commitSha: pieces[0]?.commit ?? null,
+          path: pieces[0]?.path ?? null,
+          bounded: true,
+          reason: "MINIMAL_GIT_PIECE",
+        });
       }
     }
   }

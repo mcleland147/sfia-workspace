@@ -183,6 +183,27 @@ export type FormatValidation<T> =
 
 const SHA40 = /^[0-9a-f]{40}$/i;
 
+export type MinimalGitPiece = {
+  repository: string;
+  commit: string;
+  path: string;
+};
+
+/** Exact fence. No reading of surrounding prose. */
+export function parseMinimalGitPieces(text: string): MinimalGitPiece[] {
+  const pieces: MinimalGitPiece[] = [];
+  const fence = /```sfia-git-piece\r?\n([\s\S]*?)```/g;
+  for (const match of text.matchAll(fence)) {
+    const body = match[1] ?? "";
+    const repository = body.match(/^repository:\s*(\S+)\s*$/m)?.[1] ?? "";
+    const commit = body.match(/^commit:\s*([0-9a-f]{40})\s*$/im)?.[1]?.toLowerCase() ?? "";
+    const path = body.match(/^path:\s*(\S+)\s*$/m)?.[1] ?? "";
+    if (!repository || !commit || !path || path.includes("..")) continue;
+    pieces.push({ repository, commit, path });
+  }
+  return pieces;
+}
+
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;

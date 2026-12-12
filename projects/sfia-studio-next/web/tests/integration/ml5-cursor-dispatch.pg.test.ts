@@ -541,6 +541,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
         workspaceCwd: plan.workspaceCwd,
         decisionId: before.decisionId,
         qualificationRef: plan.qualificationRef ?? null,
+        executionConfirmed: true,
       }),
     );
     const originalSend = "2026-11-30T16:57:02.255Z";
@@ -653,6 +654,7 @@ describe("PostgreSQL ML5 Cursor dispatch concurrency (SCRIPTED)", () => {
         workspaceCwd: plan.workspaceCwd,
         decisionId: before.decisionId,
         qualificationRef: plan.qualificationRef ?? null,
+        executionConfirmed: true,
       }),
     );
     await db

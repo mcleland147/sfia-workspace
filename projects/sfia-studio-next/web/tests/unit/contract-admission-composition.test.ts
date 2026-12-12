@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import { parseMinimalGitPieces } from "@/domains/execution/restitution-format";
 import { buildCursorContractProductionTool } from "@/domains/conversation/cursor-contract-production-tool";
 import {
   draftBodyFromInvestigation,
@@ -132,5 +133,25 @@ describe("contract composition and model-facing instructions", () => {
     expect(again.stopConditions).toEqual(once.stopConditions);
     expect(again.reversibilityLimits).toEqual(once.reversibilityLimits);
     expect(uniqueContractClauses(["Même clause", "même   clause"])).toEqual(["Même clause"]);
+  });
+
+  it("reads only an exact git piece fence", () => {
+    const text = [
+      "Le guide est prêt.",
+      "```sfia-git-piece",
+      "repository: mcleland147/chantiers360",
+      "commit: 346346799f5f70df225c037428d5d5e42f315cff",
+      "path: procura/approval-eligibility/INTEGRATION-GUIDE.md",
+      "```",
+      "repository: ignored/prose",
+    ].join("\n");
+    expect(parseMinimalGitPieces(text)).toEqual([
+      {
+        repository: "mcleland147/chantiers360",
+        commit: "346346799f5f70df225c037428d5d5e42f315cff",
+        path: "procura/approval-eligibility/INTEGRATION-GUIDE.md",
+      },
+    ]);
+    expect(parseMinimalGitPieces("commit: abc\npath: ../secret")).toEqual([]);
   });
 });

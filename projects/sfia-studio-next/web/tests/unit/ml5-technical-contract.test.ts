@@ -79,7 +79,7 @@ describe("ML5 D — technical contract fingerprint", () => {
     expect(first).toContain("instruction exacte");
     expect(first).toContain("Ce qui sera fait : Modifier README");
     expect(first).toContain("Version : 2");
-    expect(first).toContain("Git : besoin non établi");
+    expect(first).toContain("Git indiqué : non établi");
   });
 
   it("projects proofs, needs and a required Git scope without dropping them", () => {

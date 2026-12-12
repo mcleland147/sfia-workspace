@@ -1,3 +1,7 @@
+# Note factuelle — 12/12/2026 — confirmation unique
+
+Après confirmation du Pilote sur la version exacte, les opérations prévues par le contrat ne demandent pas une seconde autorisation métier. Les exclusions et les conditions d'arrêt restent. La transmission, et non une réécriture du contrat, porte cette portée.
+
 # Note factuelle — 12/12/2026 — préparation et révision de contrat
 
 > **Cible validée par Morris — 12/12/2026, simplification de la réalisation gouvernée (candidat, non implémentée).** Voir le [contrat d'architecture V0.2](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md), §§10–15. Pour D7, Nora prépare dès V1 une mission opérationnellement suffisante à exécuter après confirmation : les formulations de préparation ne deviennent pas un second refus d'autorité après le Oui. Les révisions restent proportionnées, les titres et garanties non dupliqués, le corps et ses empreintes intègres. Studio matérialise la HumanDecision, contrôle l'intégrité, les droits et l'engagement, puis transmet explicitement le contexte autorisé sans réinterprétation cognitive. Nora conduit l'analyse métier des résultats ; les vérifications objectives et le dossier factuel de Studio restent disponibles indépendamment d'un verdict. Ne pas modifier le conducteur général ni réintroduire d'obligations v1. Le §9 décrit le cadre historique ; cette précision en fixe la cible sur le candidat, pas un as-built.

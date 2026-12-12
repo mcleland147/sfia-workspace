@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 12/12/2026 — simplification réalisation gouvernée
+
+Contrôle toujours vrai retiré. Transmission du Oui bornée au contrat confirmé. Référence Git `sfia-git-piece` vérifiée sans manifeste. Autorité Git directe Studio conservée. 192 PASS sur les suites V0.2. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée. Réception non prononcée.
+
 ## Checkpoint — 12/12/2026 — admission à l'exécution et préparation C1–C4
 
 Le contrôle frontend qui exigeait les anciennes obligations communes avant Exécuter est retiré. Nora peut nommer séparément l'intervention et le contrat. Une révision scriptée conserve le mandat et n'accumule pas les garanties Studio. 127 tests PASS sur 10 fichiers, build PASS. Navigateur authentifié DEV NOT RUN. Qualité cognitive LIVE non prononcée. RECETTE `1b0eb347` / `koooTZ8aPZw3SK7H5RETm` inchangée. Réception N05–N06 non prononcée.

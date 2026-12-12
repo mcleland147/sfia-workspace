@@ -746,3 +746,21 @@ Morris valide le principe directeur, le macro-lot et les arbitrages de séparati
 Source de conception : [Contrat d'architecture V0.2](contrat-architecture-simplification-realisation.md), §§10–15 ; synchronisation des dossiers D6/D7/D8/D9, conducteur cognitif et contrat technique Travail avec Nora. Inventaire approfondi sur l'arbre web 07254288, limites de fermeture inverse explicites ; aucun changement technique. Ne pas ouvrir un nouveau chantier : un mandat intégré avec fermeture locale des dépendances avant édition, STOP si arbitrage structurant nécessaire. Qualification SFIA v2.6 Critical proposée, GO distinct attendu.
 
 **Statut :** SIMPLIFICATION ARCHITECTURE ORIENTATIONS VALIDATED BY MORRIS ; DOCUMENTATION UPDATED ; DEPENDENCY IMPACT INVENTORY PARTIALLY ESTABLISHED ; IMPLEMENTATION NOT AUTHORIZED ; N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; CA07 NOT RUN ; N07 DEFERRED ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Aucun runtime ou effet métier modifié.
+
+## 31. Checkpoint — construction de la simplification — 12/12/2026
+
+GO Morris de construction sur l'architecture V0.2 (`db5015e4`). Fast-forward documentaire uniquement. Arbre web d'entrée inchangé.
+
+**Inventaire fermé au périmètre édité.** `mandateCitesCurrentQualification` n'avait aucun refus possible. Retirée, avec ses branches mortes. `qualificationInspectionRef` et `assertCurrentGitAuthority` restent. Le dispatch Cursor n'appelle pas l'autorité Git directe de Studio.
+
+**Axe 1.** La transmission ajoute, seulement après vérification de la décision, que le Oui couvre les opérations prévues par cette version, sans élargir le mandat. Une reprise pré-effet réutilise le texte historique si son empreinte correspond. Nora est instruite de ne pas exiger une seconde autorisation métier après confirmation.
+
+**Axe 2.** Les effets Git portés par Studio conservent `assertCurrentGitAuthority`. Une pièce Git déléguée se vérifie par les lectures du projet, pas par une seconde confirmation.
+
+**Axe 3.** Un rapport Markdown reste l'original. Une fence exacte `sfia-git-piece` (dépôt, commit, chemin) est vérifiée sans manifeste. Le handoff métier n'est pas exigé pour conclure cette pièce.
+
+**Preuves.** Campagne des suites V0.2 : 192 PASS après alignement de l'oracle « Git indiqué : non établi » et du harness scripté de l'analyse. Navigateur authentifié : NOT RUN. RECETTE non modifiée.
+
+**Réserves.** Qualité cognitive LIVE, publication Git réelle, collecte d'une production distante, CA07, réception N05–N06. La tentative documentaire Procura n'est pas relancée.
+
+**Statut :** N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. RECETTE inchangée.

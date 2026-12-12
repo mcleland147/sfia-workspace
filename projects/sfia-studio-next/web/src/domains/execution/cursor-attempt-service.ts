@@ -378,7 +378,7 @@ async function assertEngagementStillAuthorized(
   },
 ) {
   if (!input.contract) throw new StudioError("NOT_FOUND", "Contrat disparu au point d'engagement");
-  const { assertTechnicalContractMandateApplicable, mandateCitesCurrentQualification, qualificationInspectionRef } =
+  const { assertTechnicalContractMandateApplicable, qualificationInspectionRef } =
     await import("./mandate-applicability");
   const { restitutionBlockedReasons } = await import("./restitution-obligations");
   let attemptMandateFingerprint: string | null = null;
@@ -406,17 +406,6 @@ async function assertEngagementStillAuthorized(
     preparationId: input.contract.preparationId,
     reader: tx,
   });
-  let readiness: unknown = null;
-  try {
-    readiness = JSON.parse(input.contract.readinessJson || "null");
-  } catch {
-    readiness = null;
-  }
-  const cited = mandateCitesCurrentQualification({
-    readiness,
-    effectConditions: input.effectConditions,
-  });
-  if (!cited.ok) throw new StudioError("REQUIRES_REQUALIFICATION", cited.reason);
   const freshRef = qualificationInspectionRef({
     contractId: input.contract.id,
     version: input.contract.version,
@@ -1267,20 +1256,6 @@ export async function dispatchCursorExecution(input: {
     contractId: contract.id,
     preparationId: contract.preparationId,
   });
-  const { mandateCitesCurrentQualification } = await import("./mandate-applicability");
-  let readiness: unknown = null;
-  try {
-    readiness = JSON.parse(contract.readinessJson || "null");
-  } catch {
-    readiness = null;
-  }
-  const cited = mandateCitesCurrentQualification({
-    readiness,
-    effectConditions: row.effectConditions,
-  });
-  if (!cited.ok) {
-    throw new StudioError("REQUIRES_REQUALIFICATION", cited.reason, { exposeMessage: true });
-  }
   const { qualificationInspectionRef } = await import("./mandate-applicability");
   const preparedRef = qualificationInspectionRef({
     contractId: contract.id,
@@ -1353,6 +1328,10 @@ export async function dispatchCursorExecution(input: {
         { exposeMessage: true },
       );
     }
+    const storedTransmission = live.transmissionText ?? "";
+    const storedMatches =
+      storedTransmission.length > 0 &&
+      transmissionFingerprint(storedTransmission) === live.transmissionFingerprint;
     const markdown = projectIntegralContract({
       contractId: contract.id,
       contractKey: contract.contractKey,
@@ -1364,16 +1343,19 @@ export async function dispatchCursorExecution(input: {
       originAttemptId: contract.originAttemptId,
       body: technicalContractFromRow(contract).body,
     });
-    const resumedText = projectCursorTransmission({
-      contractMarkdown: markdown,
-      attemptId: row.id,
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      mode: plan.effectProviderMode,
-      workspaceCwd: plan.workspaceCwd,
-      decisionId: row.decisionId,
-      qualificationRef: plan.qualificationRef ?? null,
-    });
+    const resumedText = storedMatches
+      ? storedTransmission
+      : projectCursorTransmission({
+          contractMarkdown: markdown,
+          attemptId: row.id,
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          mode: plan.effectProviderMode,
+          workspaceCwd: plan.workspaceCwd,
+          decisionId: row.decisionId,
+          qualificationRef: plan.qualificationRef ?? null,
+          executionConfirmed: true,
+        });
     if (transmissionFingerprint(resumedText) !== live.transmissionFingerprint) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
@@ -1451,19 +1433,6 @@ export async function dispatchCursorExecution(input: {
       contractId: freshContract.id,
       preparationId: freshContract.preparationId,
     });
-    let freshReadiness: unknown = null;
-    try {
-      freshReadiness = JSON.parse(freshContract.readinessJson || "null");
-    } catch {
-      freshReadiness = null;
-    }
-    const again = mandateCitesCurrentQualification({
-      readiness: freshReadiness,
-      effectConditions: freshAttempt?.effectConditions ?? null,
-    });
-    if (!again.ok) {
-      throw new StudioError("REQUIRES_REQUALIFICATION", again.reason, { exposeMessage: true });
-    }
     const freshRef = qualificationInspectionRef({
       contractId: freshContract.id,
       version: freshContract.version,
@@ -1528,6 +1497,7 @@ export async function dispatchCursorExecution(input: {
       workspaceCwd: plan.workspaceCwd,
       decisionId: freshAttempt?.decisionId ?? row.decisionId,
       qualificationRef: plan.qualificationRef ?? null,
+      executionConfirmed: true,
     });
     transmissionFp = transmissionFingerprint(transmissionText);
     const freshLive = parseLive(freshAttempt?.resultJson);

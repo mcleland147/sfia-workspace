@@ -252,8 +252,10 @@ async function collectedProduction(fileText: string) {
 describe("realization analysis finalization", () => {
   beforeAll(() => {
     if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+    process.env.STUDIO_LANE = "DEV";
     process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
     process.env.STUDIO_GITHUB_PROVIDER = "scripted";
+    process.env.STUDIO_ALLOW_SCRIPTED_GITHUB = "1";
     process.env.SFIA_AUTONOMOUS_NORA_AVIS = "0";
     process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-analysis-final-"));
     delete process.env.OPENAI_API_KEY;
