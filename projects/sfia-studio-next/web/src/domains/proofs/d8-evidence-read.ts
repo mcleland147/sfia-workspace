@@ -556,7 +556,24 @@ export async function readAttemptWorkspaceFile(
     charge(scope, out);
     return out;
   }
-  const trimmed = trimText(raw);
+  const guardedWorkspace = restrictIncomingContent(raw, D8_MAX_FILE_BYTES);
+  if (guardedWorkspace.restricted || guardedWorkspace.tooLarge || !guardedWorkspace.text) {
+    const out = {
+      coverage: "DENIED" as const,
+      reason: guardedWorkspace.reason ?? "CONTENT_RESTRICTED",
+      path: rawPath,
+      content: null as string | null,
+    };
+    journalD8(scope, {
+      tool: "read_attempt_workspace_file",
+      ref: rawPath,
+      coverage: "DENIED",
+      notes: "common content filter refused the file before restitution",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const trimmed = trimText(guardedWorkspace.text);
   const sha = createHash("sha256").update(buf).digest("hex");
   const out = {
     coverage: trimmed.coverage,
@@ -960,7 +977,7 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
       "@/domains/integrations/resource-service"
     );
     const sources = await listProjectGitSources(scope.pilotId, scope.projectId);
-    const source = sources.find((item) => item.fullName === repository);
+    const source = sources.find((item) => item.fullName === repository && item.access === "current");
     if (!source) {
       const out = {
         coverage: "DENIED" as const,
@@ -1238,15 +1255,16 @@ export async function readStudioQualification(scope: D8EvidenceScope) {
       return [];
     }
   })();
-  const text = access.contentAuthorized
+  const exposed = access.contentAuthorized;
+  const text = exposed
     ? `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`
-    : "Qualification enregistrée. Les limites dérivées ne sont pas consultables sans le droit de leurs sources.";
+    : "Qualification enregistrée. Le verdict et les limites dérivées ne sont pas consultables.";
   const out = {
-    coverage: "CONSULTED" as const,
+    coverage: exposed ? ("CONSULTED" as const) : ("FOUND" as const),
     qualificationId: row.id,
-    verdict: row.verdict,
+    verdict: exposed ? row.verdict : null,
     content: text,
-    consulted: true,
+    consulted: exposed,
   };
   journalD8(scope, {
     tool: "read_studio_qualification",

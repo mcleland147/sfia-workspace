@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — droits Git courants et cohérence du dossier
+
+Un dépôt historiquement connu mais retiré n'autorise plus la consultation de son handoff, de son manifeste ni de ses fichiers. Le rapport SDK autorisé reste lisible. Un fichier seulement identifié n'est pas une production consultée. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. 25 suites, 199 PASS. Navigateur NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 12/12/2026 — fermeture des anomalies de restitution
 
 Les pièces HTTP et D8 sont filtrées selon leur propre droit. Un rejet de rapport n'est plus exploitable. La collecte unit les formats v1 et la fence minimale. Le dossier n'est conclu qu'après `restitutionCompletedAt`. Une heuristique de contenu n'est plus une satisfaction métier. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. 25 suites, 197 PASS. Navigateur NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.

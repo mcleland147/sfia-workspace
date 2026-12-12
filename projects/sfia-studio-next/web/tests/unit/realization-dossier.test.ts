@@ -128,6 +128,31 @@ describe("realization dossier", () => {
     expect(dossierIsListed(dossier.availability)).toBe(true);
   });
 
+  it("does not treat an identified but unreadable file as a consulted production", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_binary",
+      status: "COMPLETED",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "expected",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" },
+        tripleRestitution: {
+          sdk: { availability: "received", contentFingerprint: "sha" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "publication_observed", commitSha: "b".repeat(40) },
+          productionRefs: [
+            { path: "docs/note.md", availability: "accessible", commitSha: "b".repeat(40) },
+            { path: "docs/blob.bin", availability: "received", commitSha: "b".repeat(40) },
+          ],
+        },
+      },
+    });
+    expect(dossier.availability).toBe("partial");
+    expect(dossier.restitutions.productions.usable).toBe(false);
+    expect(dossier.limits).toContain("PRODUCTION_REFERENCE_GAP");
+  });
+
   it("does not hide an inaccessible reference behind one accessible production", () => {
     const dossier = assessRealizationDossier({
       attemptId: "efx_gap",

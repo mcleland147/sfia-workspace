@@ -189,7 +189,8 @@ export function assessRealizationDossier(input: {
       item.availability === "inaccessible" ||
       item.availability === "rejected" ||
       item.availability === "incoherent" ||
-      item.availability === "not_observed",
+      item.availability === "not_observed" ||
+      item.availability === "received",
   );
   const productionUsable =
     (triple?.productions?.availability === "publication_observed" ||

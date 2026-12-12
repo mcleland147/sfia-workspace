@@ -2804,10 +2804,10 @@ async function presentLiveForConsultation(
   const { listProjectGitSources, readGitFile } = await import("@/domains/integrations/resource-service");
   const sources = await listProjectGitSources(pilotId, projectId);
   const handoffSource = handoffRepository
-    ? sources.find((item) => item.fullName === handoffRepository) ?? null
+    ? sources.find((item) => item.fullName === handoffRepository && item.access === "current") ?? null
     : null;
   const source = productionRepository
-    ? sources.find((item) => item.fullName === productionRepository) ?? null
+    ? sources.find((item) => item.fullName === productionRepository && item.access === "current") ?? null
     : null;
   const refsHaveRepository = (visibleTriple.productionRefs ?? []).some((item) => item.repository?.trim());
   if (!handoffSource && !source && !refsHaveRepository) {
@@ -2838,7 +2838,9 @@ async function presentLiveForConsultation(
   const productionRefs = [];
   for (const item of (visibleTriple.productionRefs ?? []).slice(0, 12)) {
     const itemRepository = item.repository?.trim() || (explicitRepositories.size === 0 ? productionRepository ?? "" : "");
-    const itemSource = sources.find((candidate) => candidate.fullName === itemRepository) ?? null;
+    const itemSource = sources.find(
+      (candidate) => candidate.fullName === itemRepository && candidate.access === "current",
+    ) ?? null;
     if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible" || !itemSource) {
       productionRefs.push({
         ...item,

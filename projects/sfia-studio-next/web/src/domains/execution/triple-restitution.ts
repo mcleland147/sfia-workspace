@@ -424,7 +424,7 @@ export async function collectTripleRestitution(input: {
     const sources = repository
       ? await listProjectGitSources(input.pilotId, input.projectId)
       : [];
-    const source = sources.find((item) => item.fullName === repository);
+    const source = sources.find((item) => item.fullName === repository && item.access === "current");
     if (!repository || !source) {
       handoff = state("rejected", "GIT", {
         mode: gitMode,
@@ -780,7 +780,7 @@ export async function collectTripleRestitution(input: {
           });
           continue;
         }
-        const source = sources.find((item) => item.fullName === canonicalPiece);
+        const source = sources.find((item) => item.fullName === canonicalPiece && item.access === "current");
         if (!source) {
           nextRefs.push({
             path: piece.path,

@@ -3,7 +3,7 @@
  * Collection does not dispatch again and does not qualify D8 or call Nora.
  */
 import { createHash } from "node:crypto";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -16,7 +16,7 @@ vi.mock("@/domains/identity/session", () => ({
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, realizationHandoffs, realizationQualifications } from "@/db/schema";
+import { authorizedRepositories, effectAttempts, realizationHandoffs, realizationQualifications } from "@/db/schema";
 import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
 import { continuityTestHooks } from "@/domains/execution/realization-continuity";
@@ -44,10 +44,12 @@ import {
   tripleRestitutionTestHooks,
 } from "@/domains/execution/triple-restitution";
 import { GET as getQualification } from "@/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route";
+import { POST as postDispatch } from "@/app/api/projects/[projectId]/realization/attempts/[attemptId]/dispatch/route";
 import { requireStudioSession } from "@/domains/identity/session";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import { contractRestitutionExpectations } from "@/domains/execution/git-mandate";
-import { readHeldProduction, readSdkOriginalReport } from "@/domains/proofs/d8-evidence-read";
+import { readAttemptWorkspaceFile, readHeldProduction, readSdkOriginalReport, readStudioQualification } from "@/domains/proofs/d8-evidence-read";
+import { listProjectGitSources } from "@/domains/integrations/resource-service";
 import {
   authorizedReaderLines,
   resolveRealizationContinuityContext,
@@ -1535,5 +1537,131 @@ describe("C4 triple restitution", () => {
       attemptId: ready.attemptId,
     });
     expect(again.dispatchCalls).toBe(0);
+  });
+
+  it("does not treat a withdrawn repository as a current read right", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached, {
+      gitNeed: "not_required",
+      gitEffect: "none",
+      publicationOps: [],
+      includeRepository: false,
+    });
+    const handoffMarker = "HANDOFF_MARKER_synthetic_only";
+    const verdictMarker = "VERDICT_MARKER_synthetic_only";
+    __setScriptedResultFactoryForTests(() => "# Rapport autorisé\n\nAucun secret.\n");
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const stored = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1)
+    )[0]!;
+    const live = JSON.parse(stored.resultJson) as CursorLiveProjection;
+    live.tripleRestitution = {
+      ...(live.tripleRestitution ?? {
+        sdk: { availability: "format_incomplete", provenance: "SDK" },
+        handoff: { availability: "accessible", provenance: "GIT" },
+        productions: { availability: "not_observed", provenance: "GIT" },
+      }),
+      handoff: {
+        ...(live.tripleRestitution?.handoff ?? { availability: "accessible", provenance: "GIT" }),
+        availability: "accessible",
+        repository: attached.repo.fullName,
+      },
+      handoffMarkdown: handoffMarker,
+      productions: {
+        ...(live.tripleRestitution?.productions ?? { availability: "accessible", provenance: "GIT" }),
+        availability: "accessible",
+        repository: attached.repo.fullName,
+        commitSha: attached.baseSha,
+      },
+    };
+    await db.update(effectAttempts).set({ resultJson: JSON.stringify(live) }).where(eq(effectAttempts.id, ready.attemptId));
+    await db.insert(realizationQualifications).values({
+      id: newId("rqual"),
+      attemptId: ready.attemptId,
+      projectId: ready.seeded.projectId,
+      pilotId: ready.seeded.pilotId,
+      status: "RECORDED",
+      verdict: verdictMarker,
+      rubricsJson: "[]",
+      limitsJson: "[]",
+      historyJson: "[]",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    const currentSources = await listProjectGitSources(ready.seeded.pilotId, ready.seeded.projectId);
+    expect(currentSources.find((item) => item.fullName === attached.repo.fullName)?.access).toBe("current");
+    const open = await getCursorAttempt({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(open.live.sdkOriginalReport?.originalText).toContain("Rapport autorisé");
+    expect(open.live.tripleRestitution?.handoffMarkdown).toContain(handoffMarker);
+    const plan = JSON.parse(stored.planJson) as { workspaceCwd?: string };
+    expect(plan.workspaceCwd).toBeTruthy();
+    mkdirSync(plan.workspaceCwd!, { recursive: true });
+    writeFileSync(join(plan.workspaceCwd!, "note.txt"), "api_key=syntheticmarker123\n");
+    const workspace = await readAttemptWorkspaceFile(
+      {
+        pilotId: ready.seeded.pilotId,
+        projectId: ready.seeded.projectId,
+        attemptId: ready.attemptId,
+        budget: { remainingCalls: 2, remainingChars: 4000 },
+      },
+      "note.txt",
+    );
+    expect(workspace.coverage).toBe("DENIED");
+    expect(workspace.content).toBeNull();
+    expect(JSON.stringify(workspace)).not.toContain("syntheticmarker123");
+    await db
+      .update(authorizedRepositories)
+      .set({ status: "REMOVED" })
+      .where(eq(authorizedRepositories.id, attached.repo.id));
+    const withdrawn = await listProjectGitSources(ready.seeded.pilotId, ready.seeded.projectId);
+    expect(withdrawn.find((item) => item.fullName === attached.repo.fullName)?.access).toBe("withdrawn");
+    vi.mocked(requireStudioSession).mockResolvedValue({
+      pilotId: ready.seeded.pilotId,
+      sessionId: "withdrawn",
+      authMode: "dev",
+    } as never);
+    const dispatched = await postDispatch(new Request("http://studio.local/dispatch", { method: "POST" }), {
+      params: Promise.resolve({ projectId: ready.seeded.projectId, attemptId: ready.attemptId }),
+    });
+    const dispatchedBody = await dispatched.json();
+    const serialized = JSON.stringify(dispatchedBody);
+    expect(serialized).not.toContain(handoffMarker);
+    expect(serialized).toContain("Rapport autorisé");
+    const closed = await getCursorAttempt({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    expect(closed.live.sdkOriginalReport?.originalText).toContain("Rapport autorisé");
+    expect(closed.live.tripleRestitution?.handoffMarkdown ?? null).toBeNull();
+    expect(closed.live.tripleRestitution?.handoff.currentAccess).not.toBe("authorized");
+    const qualification = await readStudioQualification({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+    });
+    expect(qualification.verdict ?? null).toBeNull();
+    expect(JSON.stringify(qualification)).not.toContain(verdictMarker);
+    const sdk = await readSdkOriginalReport({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+      budget: { remainingCalls: 2, remainingChars: 4000 },
+    });
+    expect(sdk.coverage).toBe("CONSULTED");
+    expect(sdk.content).toContain("Rapport autorisé");
+    const kept = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1)
+    )[0]!;
+    expect(kept.resultJson).toContain(handoffMarker);
   });
 });

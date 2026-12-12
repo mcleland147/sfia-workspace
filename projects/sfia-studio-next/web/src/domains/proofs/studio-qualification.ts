@@ -87,7 +87,11 @@ export async function studioRepositoryGate(input: {
       row.repoStatus === "ACTIVE" &&
       row.authStatus === "CONNECTED",
   );
-  return current ? "authorized" : "not_current";
+  if (!current) return "not_current";
+  const { listProjectGitSources } = await import("@/domains/integrations/resource-service");
+  const sources = await listProjectGitSources(input.pilotId, input.projectId);
+  const live = sources.find((item) => item.fullName === input.repositoryFullName);
+  return live?.access === "current" ? "authorized" : "not_current";
 }
 
 /** A local restitution is allowed only when the mandate and the stored source agree. */

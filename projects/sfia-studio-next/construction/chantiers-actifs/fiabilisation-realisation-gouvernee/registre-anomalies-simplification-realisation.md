@@ -78,3 +78,20 @@ Campagne : 25 suites du contrat V0.2, 197 PASS. Build de production PASS. Naviga
 | R5 | Le suivi reçoit les références individuelles. Une production attendue incomplète n'est plus affichée comme complète. | `projectRealizationFollowup` | IMPLEMENTED |
 
 Limite commune : pas de preuve navigateur authentifiée, pas de Nora LIVE, pas de Git réel. Le contenu accessible n'est pas une attribution à Cursor.
+
+## 7. Fermeture résiduelle — revue de 24db0933 — 12/12/2026
+
+GO Morris : un dépôt retourné n'est pas un droit courant. Le rapport SDK reste lisible. Le dossier ne déclare pas consulté un fichier seulement identifié.
+
+| ID | Fermeture | Preuve | Statut |
+|---|---|---|---|
+| E1 | `presentLiveForConsultation` n'autorise handoff, manifeste et productions que si `access === "current"`. | Test intégré : `listProjectGitSources` renvoie `withdrawn` après statut REMOVED, lien conservé ; GET et POST dispatch ne contiennent plus le marqueur du handoff ; le rapport SDK reste. | COVERAGE VERIFIED |
+| E3 | `readStudioQualification` ne renvoie plus le champ `verdict` lorsque le droit Git n'est pas établi. La continuité ne rend pas les critères dérivés. | Le même test : `verdict` null et marqueur absent du JSON. | COVERAGE VERIFIED |
+| E4 | Le workspace passe par `restrictIncomingContent` avant toute troncature, en plus du refus binaire et de clé privée. | Le même test : `api_key=syntheticmarker123` refusé, absent du payload. | COVERAGE VERIFIED |
+| E5 | `studioRepositoryGate` confirme le droit auprès de `listProjectGitSources`. `SDK_ONLY` refusait déjà le workspace. Une provenance scriptée ne passe pas un retrait. | Le retrait REMOVED rend le gate non courant. Le rapport SDK du test reste consulté. | COVERAGE VERIFIED |
+| E10 | Une référence `received` n'est plus une production complète. | `realization-dossier.test.ts` : fichier identifié non consultable → dossier partiel. | COVERAGE VERIFIED |
+| R1 | Le collecteur distinguait déjà binaire et trop grand. Le dossier et le suivi convergent. Pas de nouveau quota. | Test unitaire de disponibilité. Le retry ne vise que `inaccessible`. | COVERAGE VERIFIED |
+| E2 | POST dispatch terminal idempotent passe par la projection. | Le test withdrawn appelle la route réelle et vérifie le JSON. | COVERAGE VERIFIED |
+| E6 E7 E8 E9 E12 R2 R4 R5 | Non rouverts. Les suites C4, C21, C22, dossier, suivi et analyse restent vertes, y compris parcours A/B, reprise de pièce inaccessible et absence de verdict automatique. | 25 suites, 199 PASS. | COVERAGE VERIFIED au périmètre de ces suites |
+
+Limite : le retrait scripté est le statut REMOVED conservant le lien, ce que `listProjectGitSources` classe `withdrawn`. Un OAuth réel n'a pas été exercé. Le filtre de secret n'est pas exhaustif.

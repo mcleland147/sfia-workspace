@@ -800,3 +800,11 @@ GO Morris de correction intégrée sur le registre `aad6ff0f`. Pas de nouvelle a
 La projection ne laisse plus le handoff ou le manifeste parce qu'une production a un autre dépôt. POST dispatch réutilise la projection de stop et reconcile. Sans droit Git, les dérivés ne sont pas rendus à Nora et le workspace n'est pas ouvert par le seul rapport SDK. Un rejet explicite reste un rejet. Les pièces v1 et les fences coexistent. Deux SHA du même chemin ne sont pas choisis au hasard. `collectedAt` ne termine plus le dossier. Une référence inaccessible empêche une complétude globale. L'heuristique de jetons n'est plus une satisfaction. Une qualification historique n'est pas réécrite sans avis.
 
 **Preuves.** 25 suites, 197 PASS. Build PASS. Navigateur authentifié NOT RUN. RECETTE inchangée. Le détail est dans le registre, section 6.
+
+## 35. Checkpoint — droits courants et cohérence du dossier — 12/12/2026
+
+Revue ChatGPT de `24db0933` : la présence d'un dépôt dans la liste ne prouve pas un droit courant. GO Morris de fermeture ciblée.
+
+`listProjectGitSources` continue d'exposer `withdrawn`. La consultation n'autorise handoff, manifeste et productions que si `access` vaut `current`. Le gate de qualification interroge ce service. Le verdict historique n'est plus un champ du payload lorsque ce droit manque. Le workspace applique le filtre commun avant troncature. Une référence `received` ne complète pas le dossier.
+
+**Preuves.** Test intégré : source `withdrawn`, rapport SDK conservé, marqueurs de handoff et de verdict absents des réponses, secret workspace refusé. 25 suites, 199 PASS. Build PASS. Navigateur NOT RUN. RECETTE inchangée.
