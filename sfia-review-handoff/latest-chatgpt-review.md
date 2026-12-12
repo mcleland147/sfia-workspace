@@ -1,12 +1,12 @@
-# Review Pack FULL — fermeture des anomalies de restitution
+# Review Pack FULL — droits courants et cohérence du dossier
 
-Cycle 8. Profil Critical. 2026-12-12, 16:06 Europe/Paris.
+Cycle 8. Profil Critical. 2026-12-12, 16:23 Europe/Paris.
 
-GO Morris : traiter E1–E12 et instruire R1–R5, sans nouvelle architecture et sans promotion RECETTE.
+GO Morris : fermer les écarts résiduels de la revue de `24db0933`. Pas de nouvelle architecture. Pas de promotion RECETTE.
 
 Verdict :
 
-**N05 N06 GOVERNED REALIZATION SIMPLIFICATION CLOSURE COMPLETED — RESIDUAL ANOMALIES CLOSED AT TESTED SCOPE — NON-REGRESSION VERIFIED AT TESTED SCOPE — DEV SOURCE TREE PUBLISHED — READY FOR CHATGPT REVIEW**
+**N05 N06 GOVERNED REALIZATION ACCESS CLOSURE COMPLETED — CURRENT GIT ACCESS VERIFIED — HISTORICAL CONTENT PROTECTION VERIFIED — FACTUAL DOSSIER CONSISTENCY VERIFIED — INTEGRATED NON-REGRESSION VERIFIED AT TESTED SCOPE — DEV SOURCE TREE PUBLISHED — READY FOR CHATGPT REVIEW**
 
 Ce verdict n'est pas une réception N05–N06, ni une promotion RECETTE, ni une preuve LIVE.
 
@@ -15,93 +15,82 @@ Ce verdict n'est pas une réception N05–N06, ni une promotion RECETTE, ni une 
 | Repère | Valeur |
 |---|---|
 | Branche | `fix/next-governed-realization` |
-| Entrée technique | `ef53e9811a055669b1a1921117a1f151d38fef3e` |
-| Registre documentaire | `aad6ff0fcca2b6bead50ab9b52ec2870d7fec8ae` |
-| HEAD final local et distant | `24db093330692e886310cf3f57aa116ce57482a9` |
-| Arbre web | `ebe32dac8b1340847d962865ba64ebf9578b82a1` |
+| HEAD initial | `24db093330692e886310cf3f57aa116ce57482a9` |
+| HEAD final local et distant | `d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f` |
+| Arbre web | `498edf90919d6144ff8eb0fa4159a5bbae50c6d2` |
 | origin/main | `c2fd6f0551ae396d07a6e1d108a7b906b1702a43` |
-| Diff de ce lot | 17 fichiers, +224 / −56 |
+| Diff | 15 fichiers, +238 / −20 |
 | RECETTE | `85835e4f`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, PID 64202, port 3200 |
 | DEV | PID 64071, `next dev`, port 3100, non redémarré |
 
-Source : https://github.com/mcleland147/sfia-workspace/commit/24db093330692e886310cf3f57aa116ce57482a9
+Source : https://github.com/mcleland147/sfia-workspace/commit/d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f
 
 **DEV SOURCE TREE PUBLISHED — REMOTE VERIFIED.**
 
-Aucun fichier créé hors documentation déjà présente. Le registre existant reçoit la section 6.
+Aucun fichier produit nouveau. `listProjectGitSources` continue de retourner les dépôts `withdrawn`.
 
-## Fermeture
+## Droit courant
 
-| ID | Correction | Statut |
-|---|---|---|
-| E1 | Handoff et manifeste exposés seulement si le dépôt du handoff est autorisé | IMPLEMENTED |
-| E2 | POST dispatch appelle `presentCursorResultForPilot` | IMPLEMENTED |
-| E3 | Sans droit Git, critères, écarts et limites dérivées ne sont pas rendus | IMPLEMENTED |
-| E4 | `restrictIncomingContent` avant le texte de `readHeldProduction` | IMPLEMENTED |
-| E5 | `SDK_ONLY` refuse le workspace | IMPLEMENTED |
-| E6 | Rejet explicite reste `rejected` ; Markdown libre reste incomplet exploitable | COVERAGE VERIFIED |
-| E7 | Union v1 + fence par dépôt, SHA et chemin | IMPLEMENTED |
-| E8 | Deux SHA ou deux dépôts du même chemin : refus, pas le premier | IMPLEMENTED |
-| E9 | `collectedAt` ne conclut plus ; reprise `qualify` sans redispatch | COVERAGE VERIFIED |
-| E10 | Une référence inaccessible empêche la complétude | COVERAGE VERIFIED |
-| E11 | Heuristique de contenu : observation, `verified` faux | IMPLEMENTED |
-| E12 | Pas de réécriture de qualification sans avis | IMPLEMENTED |
-| R1 | Binaire ou trop grand : identifié, non consulté, pas une boucle | IMPLEMENTED |
-| R2 | Reprise bornée d'une pièce inaccessible | COVERAGE VERIFIED |
-| R3 | Pas de POST automatique à l'ouverture ; POST explicite conservé | COVERAGE VERIFIED |
-| R4 | La version factuelle du dossier entre dans le rattachement | IMPLEMENTED |
-| R5 | Le suivi voit les références individuelles | IMPLEMENTED |
-
-## Diff utile — conclusion et cognition
-
-```diff
- export function restitutionCollectionConcluded(live) {
-   if (status === "COMPLETE") return true;
--  const stamped = Boolean(live.tripleRestitution?.collectedAt || live.restitutionCompletedAt);
--  if ((status === "PARTIAL" || status === "FAILED") && stamped) return true;
-+  if (live.restitutionCompletedAt) return true;
-   if (status === "FAILED" && live.restitutionQualificationId) return true;
-   return false;
- }
-
- restitutionBootAction:
--  if (collectedAt || completedAt) skip on PARTIAL
-+  if (restitutionCompletedAt || COMPLETE) return "skip";
-+  if (collectedAt && dossier not completed) return "qualify";
-
- buildVerifiedEvidenceFromWorkspace:
--  verified = true when the token check matches
-+  verified = false
-+  note += "observation technique, pas une satisfaction métier"
-
- qualification write:
--  if (analysisAttached) skip the empty avis write
-+  if (analysisAttached || !noraMarkdown) skip it
-```
-
-POST dispatch :
+`repositoryReadCurrentlyAllowed` :
 
 ```ts
-return NextResponse.json(
-  await presentCursorResultForPilot(session.pilotId, projectId, result),
+return sources.some(
+  (item) => item.fullName === input.repositoryFullName && item.access === "current",
 );
 ```
 
-Le collecteur n'écrit plus `format_incomplete` quand `validation.kind` est `rejected` ou `too_large`. Les fences partent des pièces v1 du passage, plus les références antérieures, et non des seules `priorRefs`. Un fichier binaire ou trop grand reçoit `CONTENT_PRESENT_NOT_CONSULTABLE`.
+`presentLiveForConsultation` applique la même condition à `handoffSource`, `source` et `itemSource`. Une source retirée ne reçoit pas `currentAccess: "authorized"` et son fichier n'est pas relu.
 
-`readHeldProduction` refuse deux commits lisibles du même chemin. Il applique `restrictIncomingContent` et ne renvoie pas le texte si le filtre le retire.
+`studioRepositoryGate`, lorsque les états locaux sont attachés, actifs et connectés, confirme encore le droit par `listProjectGitSources`. Si `access` n'est pas `current`, le gate répond `not_current`. La provenance scriptée ne court-circuite pas ce retrait.
 
-`presentLiveForConsultation` calcule l'autorisation du handoff sur son propre dépôt. Le markdown et le manifeste sont nuls si ce dépôt n'est pas autorisé, même si une production a un dépôt explicite.
+## Payloads
 
-## Preuves
+`readStudioQualification`, sans droit Git :
 
-25 suites du contrat V0.2, **197 PASS**. Le handoff précédent annonçait 27 suites sans les nommer ; la liste exécutée est celle de l'architecture V0.2, section 12. Build `next build` PASS. Navigateur authentifié : **BROWSER NOT RUN**.
+```ts
+verdict: null
+coverage: "FOUND"
+consulted: false
+content: "Qualification enregistrée. Le verdict et les limites dérivées ne sont pas consultables."
+```
 
-Oracle modifié : `PARTIAL` + `collectedAt` seul n'est plus une collecte conclue. La garantie de non-rejeu concerne `restitutionCompletedAt`. Une collecte interrompue avant le dossier reprend par `qualify`.
+Le texte et le champ structuré sont tous les deux vides du verdict.
+
+`readAttemptWorkspaceFile` conserve le refus binaire et le refus de clé privée, puis applique `restrictIncomingContent` avant `trimText`. Un secret reconnu n'est pas tronqué vers Nora.
+
+## Dossier
+
+`productionGap` inclut désormais `received`. Un fichier identifié mais non consultable, à côté d'un fichier accessible, laisse le dossier partiel lorsque la production est attendue. Le suivi traitait déjà `received` comme incomplet.
+
+## Preuve intégrée
+
+`ml5-c4-triple-restitution.pg.test.ts`, « does not treat a withdrawn repository as a current read right ».
+
+Le test prépare un contrat sans publication, reçoit un rapport Markdown, pose un handoff historique marqué, puis :
+
+1. `listProjectGitSources` renvoie `access: "current"` et le handoff est visible.
+2. Un fichier workspace `api_key=syntheticmarker123` est refusé ; le marqueur est absent du JSON de l'outil.
+3. Le statut du dépôt passe à `REMOVED`, le lien du projet reste. `listProjectGitSources` renvoie `access: "withdrawn"`.
+4. POST dispatch, sur la tentative déjà terminée, passe par `presentCursorResultForPilot`. Le JSON ne contient pas le marqueur du handoff et contient encore « Rapport autorisé ».
+5. `readStudioQualification` a `verdict: null`. Le marqueur du verdict est absent du JSON.
+6. `readSdkOriginalReport` reste `CONSULTED`.
+7. La base conserve le marqueur du handoff.
+
+## Campagne
+
+25 suites du contrat V0.2 §12. **199 PASS**. Build PASS. Navigateur authentifié : **BROWSER NOT RUN**.
+
+Suites PostgreSQL : ml5-cursor-dispatch, ml5-contract-authority-requalification, contract-continuity-simplification, contract-readiness-continuity, ml5-c1-restitution-destination, ml5-c4-triple-restitution, ml5-c21-autonomous-restitution, ml5-c22-restitution-cas, live-supervision-progress, studio-c2b-realization-analysis, studio-realization-analysis-finalization, studio-qualification-rights, ml5-qualification-requalify, ml5-c5-qualification-gate.
+
+Suites unitaires : ml5-integral-transmission, ml5-technical-contract, ml5-contract-readiness, mandate-documentary-freshness-removed, ml5-restitution-obligations, contract-admission-composition, governed-realization-remediation, ml5-cursor-claim-anti-duplicat, ml5-c13-live-supervisor, realization-dossier, realization-followup.
+
+## Registre
+
+Section 7 ajoutée. E1, E3, E4, E5, E10, R1 et E2 sont COVERAGE VERIFIED sur cette preuve. E6, E7, E8, E9, E12, R2, R4 et R5 restent couverts par les suites non rouvertes, toujours vertes.
 
 ## Réserves
 
-Nora LIVE, Git réel, CA07, réception N05–N06, navigateur. Le contenu lu n'établit pas que Cursor l'a produit. N07 n'est pas commencé.
+Le retrait exercé est le statut REMOVED que le service classe `withdrawn`. Un OAuth GitHub réel n'a pas été appelé. Le filtre de secret n'est pas exhaustif. Nora LIVE, Git réel, navigateur, CA07 et la réception N05–N06 restent hors de ce cycle.
 
 ---
 
@@ -155,4 +144,4 @@ Nora LIVE, Git réel, CA07, réception N05–N06, navigateur. Le contenu lu n'é
 
 ### PUBLICATION DEV — INSTRUCTION COMPLÉMENTAIRE MORRIS
 
-ChatGPT doit vérifier le handoff, le registre section 6 et le source `24db093330692e886310cf3f57aa116ce57482a9`. Vérifier E1–E12 et R1–R5, les payloads, les droits SDK et Git, l'historique, la coexistence des formats, la reprise et l'absence de satisfaction métier heuristique. Compléter par Git. Aucune réception ni promotion implicite.
+Vérifier le candidat `d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f`, le handoff et le registre section 7. Priorité : le test qui obtient réellement `access: "withdrawn"`, l'absence du verdict dans le payload, le rapport SDK conservé, le filtre workspace avant troncature, et la cohérence `received` / dossier. Compléter par Git. Un test de fonction isolée ne remplace pas cette preuve.
