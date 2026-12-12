@@ -20,6 +20,8 @@ export type StatedGitMandate = {
   excludedPublicationOps?: PublicationOperation[] | null;
   branchChoice?: BranchChoice | null;
   baseSha?: string | null;
+  /** Explicit statement that the mission creates or changes a project deliverable. Absent is not inferred. */
+  projectDeliverables?: boolean | null;
 };
 
 function clean(value: string | null | undefined): string | null {
@@ -52,19 +54,23 @@ export function gitScopeFromStatedMandate(input: StatedGitMandate): TechnicalCon
       ? { excludedPublicationOps: uniqueOps(input.excludedPublicationOps) }
       : {}),
     ...(input.branchChoice ? { branchChoice: input.branchChoice } : {}),
+    ...(input.projectDeliverables === true
+      ? { businessMutation: true as const }
+      : input.projectDeliverables === false
+        ? { businessMutation: false as const }
+        : {}),
   };
   if (input.gitNeed === "unknown") {
     return { required: false, determinantUnknown: true, ...stated };
   }
   if (input.gitNeed === "not_required") {
-    return { required: false, determinantUnknown: false, gitEffect: "none", businessMutation: false, ...stated };
+    return { required: false, determinantUnknown: false, gitEffect: "none", ...stated };
   }
   if (input.gitEffect === "read" || input.gitEffect === "mutate") {
     return {
       required: true,
       determinantUnknown: false,
       gitEffect: input.gitEffect,
-      businessMutation: input.gitEffect === "mutate",
       ...stated,
     };
   }
@@ -84,20 +90,6 @@ export function gitMandateInconsistencies(scope: TechnicalContractBody["gitScope
   }
   if (scope.branchChoice === "imposed" && !scope.workBranch?.trim()) {
     issues.push("Une branche imposée est déclarée sans nom.");
-  }
-  if (!scope.determinantUnknown && scope.required === false && scope.gitEffect === "none") {
-    if (ops && ops.length > 0) {
-      issues.push("Git est déclaré non requis alors que des opérations sont prévues.");
-    }
-  }
-  if (scope.gitEffect === "read" && ops?.some((op) => op === "commit" || op === "push")) {
-    issues.push("L'effet déclaré est une consultation, avec une écriture ou une publication prévue.");
-  }
-  if (scope.gitEffect === "none" && ops && ops.length > 0) {
-    issues.push("L'effet déclaré est nul, avec des opérations prévues.");
-  }
-  if (scope.gitEffect === "mutate" && ops && !ops.includes("commit") && ops.includes("push")) {
-    issues.push("Une publication distante est prévue sans commit prévu.");
   }
   return issues;
 }
@@ -159,14 +151,28 @@ export function reviewHandoffExpectation(
 
 /** One reading of the exact contract body. Unknown stays unknown. */
 export function contractRestitutionExpectations(
-  body: Parameters<typeof reviewHandoffExpectation>[0],
+  body:
+    | (Parameters<typeof reviewHandoffExpectation>[0] & {
+        acceptance?: { commonObligations?: { formatVersion?: string | null } | null } | null;
+        gitScope?: { businessMutation?: boolean | null } | null;
+      })
+    | null
+    | undefined,
 ): {
   handoffExpectation: RestitutionExpectation;
   productionsExpectation: RestitutionExpectation;
 } {
+  const stable = body?.acceptance?.commonObligations?.formatVersion === "stable";
+  const declared = body?.gitScope?.businessMutation;
   return {
     handoffExpectation: reviewHandoffExpectation(body),
-    productionsExpectation: gitProductionsExpectation(body?.gitScope),
+    productionsExpectation: stable
+      ? declared === true
+        ? "expected"
+        : declared === false
+          ? "not_planned"
+          : "unknown"
+      : gitProductionsExpectation(body?.gitScope),
   };
 }
 
@@ -342,20 +348,18 @@ export function gitMandatePresentation(
   }
   const base = scope.baseRef?.trim();
   if (base) rows.push({ icon: "base", title: `Base : ${base}`, detail: null });
-  if (scope.gitEffect !== "read" && scope.gitEffect !== "none") {
-    if (scope.publicationOps == null) {
-      rows.push({ icon: "operations", title: "Opérations non établies", detail: null });
-    } else if (scope.publicationOps.length === 0) {
-      rows.push({ icon: "operations", title: "Aucune opération de publication", detail: null });
-    } else {
-      rows.push({
-        icon: "operations",
-        title: scope.publicationOps.map(publicationLabel).join(" · "),
-        detail: scope.excludedPublicationOps && scope.excludedPublicationOps.length > 0
-          ? `Exclues : ${scope.excludedPublicationOps.join(", ")}`
-          : null,
-      });
-    }
+  if (scope.publicationOps == null) {
+    rows.push({ icon: "operations", title: "Opérations non établies", detail: null });
+  } else if (scope.publicationOps.length === 0) {
+    rows.push({ icon: "operations", title: "Aucune opération de publication", detail: null });
+  } else {
+    rows.push({
+      icon: "operations",
+      title: scope.publicationOps.map(publicationLabel).join(" · "),
+      detail: scope.excludedPublicationOps && scope.excludedPublicationOps.length > 0
+        ? `Exclues : ${scope.excludedPublicationOps.join(", ")}`
+        : null,
+    });
   }
   return { rows, alert: reading.alert };
 }

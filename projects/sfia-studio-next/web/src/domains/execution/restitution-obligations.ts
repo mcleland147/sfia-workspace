@@ -1,5 +1,4 @@
 import { restitutionFormatMarkdown } from "./restitution-format";
-import { gitArtifactExpectation } from "./git-mandate";
 import type { TechnicalContractBody } from "./types";
 
 /**
@@ -25,14 +24,7 @@ export function stableGitProductionsText(
   if (scope?.businessMutation === true) {
     return "Productions Git : publier les livrables projet créés ou modifiés, dans le mandat autorisé. Le Review Handoff seul ne satisfait pas cette obligation.";
   }
-  const expectation = gitArtifactExpectation(scope);
-  if (expectation === "not_planned") {
-    return "Productions Git : non prévues. Aucune publication métier artificielle. Le Review Handoff n'est pas un livrable projet.";
-  }
-  if (expectation === "expected") {
-    return "Productions Git : publier les livrables projet créés ou modifiés, dans le mandat autorisé. Le Review Handoff seul ne satisfait pas cette obligation.";
-  }
-  return "Productions Git : seulement si la mission crée ou modifie un livrable projet. Ne pas publier un livrable artificiel. Le Review Handoff seul ne satisfait pas cette obligation.";
+  return "Productions Git : selon les livrables projet que la mission crée ou modifie. Le Review Handoff seul ne satisfait pas cette obligation. Ne pas publier un livrable artificiel.";
 }
 
 /** Studio writes the three stable obligations once. It does not rewrite a v1 body. */

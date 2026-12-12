@@ -161,7 +161,7 @@ describe("C1 nominal restitution destination", () => {
       expect(contract.body.gitScope?.baseSha).toBeUndefined();
       expect(contract.body.gitScope?.restitutionFolderRule).toBeUndefined();
       expect(contract.body.gitScope?.publicationOps).toBeUndefined();
-      expect(contract.body.gitScope?.businessMutation).toBe(git.gitEffect === "mutate");
+      expect(contract.body.gitScope?.businessMutation).toBeUndefined();
       const ready = await qualifyTechnicalContractReadyServerSide({
         pilotId: seeded.pilotId,
         projectId: seeded.projectId,

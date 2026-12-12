@@ -119,6 +119,7 @@ function gitScopeFromNora(input: {
   excludedPublicationOps?: PublicationOperation[] | null;
   branchChoice?: BranchChoice | null;
   baseSha?: string | null;
+  projectDeliverables?: boolean | null;
 }): TechnicalContractBody["gitScope"] {
   return gitScopeFromStatedMandate(input);
 }
@@ -181,6 +182,7 @@ export function draftBodyFromInvestigation(
     excludedPublicationOps?: PublicationOperation[] | null;
     branchChoice?: BranchChoice | null;
     baseSha?: string | null;
+    projectDeliverables?: boolean | null;
   },
 ): TechnicalContractBody {
   const title = opts?.title?.trim() || "Contrat de réalisation";
@@ -230,15 +232,7 @@ export function draftBodyFromInvestigation(
   const statedGitNeed = opts?.gitNeed ?? "unknown";
   const statedGitEffect = opts?.gitEffect ?? null;
   const gitLimit =
-    statedGitNeed === "not_required"
-      ? "Besoin Git : non requis. Ce fait est distinct d'une exclusion de publication. Une obligation commune de restitution n'accorde pas une publication."
-      : statedGitNeed === "unknown"
-        ? "Besoin Git : non établi. Cette formulation n'autorise aucune publication. Le travail local et la publication distante restent distincts."
-        : statedGitEffect === "read"
-          ? "Besoin Git : requis pour consulter ou travailler à partir du dépôt. Cet effet n'autorise pas une publication distante. Une opération autorisable n'est pas une autorisation effective."
-          : statedGitEffect === "mutate"
-            ? "Besoin Git : requis, avec une modification du dépôt métier déclarée. Les opérations autorisables ne sont pas exécutées d'office et ne sont pas une autorisation effective."
-            : "Besoin Git : requis. L'effet sur le dépôt n'est pas qualifié. Aucune publication n'est autorisée par cette seule formulation.";
+    "Les opérations Git indiquées décrivent le travail utile. Elles ne deviennent effectives qu'avec la confirmation du Pilote sur cette version. Une exclusion explicite reste opposable. Publier le Review Handoff n'est pas, à lui seul, produire un livrable projet.";
   const statedScope = gitScopeFromNora({
     gitNeed: statedGitNeed,
     gitEffect: statedGitEffect,
@@ -249,6 +243,7 @@ export function draftBodyFromInvestigation(
     excludedPublicationOps: opts?.excludedPublicationOps,
     branchChoice: opts?.branchChoice,
     baseSha: opts?.baseSha,
+    projectDeliverables: opts?.projectDeliverables,
   });
   const rejectedSha = Boolean(opts?.baseSha?.trim()) && !statedScope?.baseSha;
   const mandateNote = [
@@ -425,6 +420,7 @@ export type NoraContractBridgeInput = {
   excludedPublicationOps?: PublicationOperation[] | null;
   branchChoice?: BranchChoice | null;
   baseSha?: string | null;
+  projectDeliverables?: boolean | null;
   interventionId?: string | null;
 };
 
@@ -586,6 +582,7 @@ export async function bridgeNoraTurnToContractPreparation(
     excludedPublicationOps: canonical.excludedPublicationOps ?? input.excludedPublicationOps,
     branchChoice: canonical.branchChoice ?? input.branchChoice,
     baseSha: canonical.baseSha ?? input.baseSha,
+    projectDeliverables: canonical.projectDeliverables ?? input.projectDeliverables,
   });
   const { resolvePreparationContractKey } = await import(
     "@/domains/execution/realization-continuity"
@@ -791,6 +788,7 @@ export async function bridgeNoraTurnToContractPreparation(
         excludedPublicationOps: source.excludedPublicationOps,
         branchChoice: source.branchChoice,
         baseSha: source.baseSha,
+        projectDeliverables: source.projectDeliverables,
       });
     }
   }

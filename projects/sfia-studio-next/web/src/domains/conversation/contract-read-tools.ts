@@ -7,7 +7,7 @@
 import { z } from "zod";
 import { tool } from "@openai/agents";
 import { getTechnicalContract, listTechnicalContracts } from "@/domains/execution/technical-contract";
-import { TEXT_READ_MAX_CHARS, TEXT_READ_NOMINAL_CHARS, pageTextRead } from "./text-read-window";
+import { TEXT_READ_MAX_CHARS, TEXT_READ_NOMINAL_CHARS, fitTextPayload, pageTextRead } from "./text-read-window";
 
 export const CONTRACT_INDEX_PAGE = 20;
 export const CONTRACT_READ_BUDGET = TEXT_READ_NOMINAL_CHARS;
@@ -255,13 +255,55 @@ export async function readProjectContract(input: {
   const currentVersion = versions.reduce((max, item) => Math.max(max, item.version), row.version);
   const remaining = input.budget?.remainingChars ?? CONTRACT_READ_BUDGET;
   const reading = projectContractReading(row, part, remaining, input.offset ?? 0, input.maxChars);
-  const payload = {
+  const identity = contractIdentity(row, currentVersion);
+  let payload: Record<string, unknown> = {
     found: true,
-    ...contractIdentity(row, currentVersion),
+    ...identity,
     ...reading,
   };
+  if (input.budget && JSON.stringify(payload).length > input.budget.remainingChars && "excerpt" in reading && typeof reading.excerpt === "string") {
+    const fitted = fitTextPayload({
+      remainingChars: input.budget.remainingChars,
+      excerpt: reading.excerpt,
+      compose: (excerpt) => ({
+        ...payload,
+        excerpt,
+        charsReturned: excerpt.length,
+        nextOffset:
+          reading.offset + excerpt.length < reading.chars ? reading.offset + excerpt.length : null,
+        coverage: "PAGE",
+      }),
+    });
+    if (!fitted.ok) {
+      return {
+        found: true,
+        ...identity,
+        coverage: "PAGE" as const,
+        chars: reading.chars,
+        budget: remaining,
+        offset: reading.offset,
+        nextOffset: reading.offset,
+        excerpt: "",
+        note: "Budget de lecture insuffisant. Aucune suite n'est renvoyée.",
+      };
+    }
+    payload = fitted.payload;
+  }
   if (input.budget) {
-    input.budget.remainingChars = Math.max(0, input.budget.remainingChars - JSON.stringify(payload).length);
+    const size = JSON.stringify(payload).length;
+    if (size > input.budget.remainingChars) {
+      return {
+        found: true,
+        ...identity,
+        coverage: "PAGE" as const,
+        chars: "chars" in reading ? reading.chars : 0,
+        offset: "offset" in reading ? reading.offset : 0,
+        nextOffset: null,
+        excerpt: "",
+        note: "Budget de lecture insuffisant. Le contrat n'est pas renvoyé partiellement sans son identité.",
+      };
+    }
+    input.budget.remainingChars -= size;
   }
   return payload;
 }

@@ -172,16 +172,17 @@ export function gitScopeLabel(scope: {
       ? "Le contrat indique un besoin Git sans nommer de dépôt."
       : "Le contrat n'exige pas Git.";
   }
-  if (scope.gitEffect === "read") {
-    return `Dépôt indiqué : ${name}. Le contrat décrit une consultation.`;
-  }
-  if (scope.gitEffect === "mutate" || scope.businessMutation) {
+  if (scope.gitEffect === "read" || scope.gitEffect === "mutate" || scope.businessMutation != null) {
     const planned = opsKnown
       ? ops.length > 0
         ? ` Opérations prévues : ${ops.join(", ")}.`
         : " Aucune opération de publication n'est prévue."
       : " Les opérations prévues ne sont pas établies.";
-    return `Dépôt indiqué : ${name}. Le contrat décrit une modification.${planned}`;
+    const kind =
+      scope.gitEffect === "mutate" || scope.businessMutation === true
+        ? "Le contrat décrit une modification."
+        : "Le dépôt est indiqué pour le travail.";
+    return `Dépôt indiqué : ${name}. ${kind}${planned}`;
   }
   if (ops.length > 0) {
     return `Dépôt indiqué : ${name}. Opérations indiquées : ${ops.join(", ")}.`;

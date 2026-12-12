@@ -384,7 +384,13 @@ export async function readRealizationHandoffReport(scope: D8EvidenceScope, reque
     .digest("hex");
   if (request?.charOffset && request.charOffset > 0) {
     const expected = request.expectedSha256;
-    if (expected && expected.toLowerCase() !== sha.toLowerCase()) {
+    if (!expected) {
+      const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", handoffId: handoff.id, contentSha256: sha, content: null };
+      journalD8(scope, { tool: "read_realization_handoff_report", ref: handoff.id, coverage: "DENIED", notes: "continuation without sha" });
+      charge(scope, out);
+      return out;
+    }
+    if (expected.toLowerCase() !== sha.toLowerCase()) {
       const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", handoffId: handoff.id, contentSha256: sha, content: null };
       journalD8(scope, { tool: "read_realization_handoff_report", ref: handoff.id, coverage: "DENIED", notes: "sha diverged" });
       charge(scope, out);
@@ -650,6 +656,12 @@ export async function readAttemptWorkspaceFile(
     return out;
   }
   const sha = createHash("sha256").update(buf).digest("hex");
+  if (request?.charOffset && request.charOffset > 0 && !request.expectedSha256) {
+    const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", path: rawPath, contentSha256: sha, content: null };
+    journalD8(scope, { tool: "read_attempt_workspace_file", ref: rawPath, coverage: "DENIED", notes: "continuation without sha" });
+    charge(scope, out);
+    return out;
+  }
   if (request?.expectedSha256 && request.charOffset && request.charOffset > 0 && request.expectedSha256.toLowerCase() !== sha.toLowerCase()) {
     const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", path: rawPath, contentSha256: sha, content: null };
     journalD8(scope, { tool: "read_attempt_workspace_file", ref: rawPath, coverage: "DENIED", notes: "sha diverged" });
@@ -875,6 +887,12 @@ export async function readSdkOriginalReport(scope: D8EvidenceScope, request?: Te
     return out;
   }
   const sha = createHash("sha256").update(text, "utf8").digest("hex");
+  if (request?.charOffset && request.charOffset > 0 && !request.expectedSha256) {
+    const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", contentSha256: sha, content: null };
+    journalD8(scope, { tool: "read_sdk_original_report", ref: scope.attemptId, coverage: "DENIED", notes: "continuation without sha" });
+    charge(scope, out);
+    return out;
+  }
   if (request?.expectedSha256 && request.charOffset && request.charOffset > 0 && request.expectedSha256.toLowerCase() !== sha.toLowerCase()) {
     const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", contentSha256: sha, content: null };
     journalD8(scope, { tool: "read_sdk_original_report", ref: scope.attemptId, coverage: "DENIED", notes: "sha diverged" });
@@ -1170,6 +1188,19 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string, r
       charge(scope, out);
       return out;
     }
+    const contentSha = createHash("sha256").update(guarded.text, "utf8").digest("hex");
+    if ((request?.charOffset ?? 0) > 0 && !request?.expectedSha256) {
+      const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", commitSha: commit.sha, contentSha256: contentSha, content: null };
+      journalD8(scope, { tool: "read_held_production", ref: relativePath, coverage: "DENIED", versionOrSha: commit.sha, notes: "continuation without sha" });
+      charge(scope, out);
+      return out;
+    }
+    if (request?.expectedSha256 && request.charOffset && request.charOffset > 0 && request.expectedSha256.toLowerCase() !== contentSha.toLowerCase()) {
+      const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", commitSha: commit.sha, contentSha256: contentSha, content: null };
+      journalD8(scope, { tool: "read_held_production", ref: relativePath, coverage: "DENIED", versionOrSha: commit.sha, notes: "sha diverged" });
+      charge(scope, out);
+      return out;
+    }
     const delivered = deliverPagedText(scope, guarded.text, request, (page) => ({
       coverage: page.coverage,
       commitSha: commit.sha,
@@ -1180,6 +1211,7 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string, r
       nextCharOffset: page.nextCharOffset,
       charLength: page.charLength,
       byteLength: page.utf8Bytes,
+      contentSha256: contentSha,
       consulted: page.coverage === "CONSULTED",
     }));
     if (!delivered.ok) {
@@ -1288,6 +1320,12 @@ export async function readAuthorizedContract(scope: D8EvidenceScope, request?: T
     `Exclusions: ${row.exclusionsJson}`,
     `Acceptation: ${row.acceptanceJson}`,
   ].join("\n");
+  if ((request?.charOffset ?? 0) > 0 && !request?.expectedSha256) {
+    const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", contractId: row.id, fingerprint: row.fingerprint, content: null };
+    journalD8(scope, { tool: "read_authorized_contract", ref: row.id, coverage: "DENIED", notes: "continuation without fingerprint" });
+    charge(scope, out);
+    return out;
+  }
   if (request?.expectedSha256 && request.expectedSha256 !== row.fingerprint) {
     const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", contractId: row.id, fingerprint: row.fingerprint, content: null };
     journalD8(scope, { tool: "read_authorized_contract", ref: row.id, coverage: "DENIED", notes: "fingerprint diverged" });

@@ -145,7 +145,7 @@ Exit global : tests déterministes et intégrés ciblés, preuves DEV exactes, s
 
 ## 10. Revue indépendante ea1e7eb9 et arbitrage Morris — 12/12/2026
 
-Références : décision du 12/12 §5, contrat d'architecture §19, handoff 067c4b2e. Statut candidat : NOT READY FOR RECETTE / corrections ciblées requises. Pas de réouverture des sujets abandonnés.
+Références : décision du 12/12 §5, contrat d'architecture §19, handoff 067c4b2e. Le correctif de ce lot traite LECT-03, LECT-04, S4-ARB-01 et 24-R3 dans le code. Réception non prononcée. S4-OBS-02 reste une réserve de fraîcheur fournisseur. Pas de réouverture des sujets abandonnés.
 
 | Entrée | Écart résiduel et exit |
 |---|---|

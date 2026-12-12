@@ -227,6 +227,7 @@ export function applicativeFactsForNora(input: {
     status?: string | null;
     reason?: string | null;
     mandateNote?: string | null;
+    fingerprint?: string | null;
   } | null;
   activityMissed?: number;
 }): string {
@@ -311,6 +312,7 @@ export function applicativeFactsForNora(input: {
         input.contract.contractId ? `contractId=${input.contract.contractId}` : null,
         input.contract.version != null ? `version=${input.contract.version}` : null,
         input.contract.status ? `status=${input.contract.status}` : null,
+        input.contract.fingerprint ? `fingerprint=${input.contract.fingerprint}` : null,
         input.contract.reason ? `reason=${input.contract.reason}` : null,
         input.contract.mandateNote ? `mandateNote=${input.contract.mandateNote}` : null,
       ]
@@ -368,6 +370,7 @@ export async function cognitiveContinueFromFacts(input: {
       `${APPLICATIVE_FACTS_MARKER} (non négociables — ne pas les contredire)\n` +
       `${input.factsBlock}\n\n` +
       `Produis une restitution fidèle à ces faits. N'affirme aucun effet absent de cette liste. ` +
+      `Si contract recorded=true, la version citée est enregistrée : ne demande pas de la retransmettre et n'affirme pas qu'elle est absente. ` +
       `Si des étapes restent dans l'intention, propose la suite sans réexécuter les effets confirmés.`,
     contextSnippets: input.contextSnippets,
     cognitiveWorkId: input.cognitiveWorkId ?? null,

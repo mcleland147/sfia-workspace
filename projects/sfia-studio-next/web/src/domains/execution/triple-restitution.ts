@@ -748,7 +748,111 @@ export async function collectTripleRestitution(input: {
         (item) => item.availability !== "inaccessible" && item.availability !== "not_observed",
       );
       const nextRefs: NonNullable<TripleRestitution["productionRefs"]> = [...kept];
-      for (const piece of pieces) {
+      const handoffPiece = pieces.find((piece) => piece.role === "review-handoff") ?? null;
+      if (handoffPiece && !handoffMarkdown) {
+        const canonicalPiece = canonicalGitHubRepository(handoffPiece.repository).canonical;
+        const pathReason = unsafePath(handoffPiece.path);
+        if (!mandateRepository || !canonicalPiece || canonicalPiece !== mandateRepository) {
+          handoff = state("rejected", "GIT", {
+            mode: gitMode,
+            repository: canonicalPiece,
+            commitSha: handoffPiece.commit,
+            path: handoffPiece.path,
+            reason: "MANDATE_REPOSITORY_MISMATCH",
+          });
+        } else if (pathReason) {
+          handoff = state("rejected", "GIT", {
+            mode: gitMode,
+            repository: canonicalPiece,
+            path: handoffPiece.path,
+            reason: pathReason,
+          });
+        } else {
+          const source = sources.find((item) => item.fullName === canonicalPiece && item.access === "current");
+          if (!source) {
+            handoff = state("rejected", "GIT", {
+              mode: gitMode,
+              repository: canonicalPiece,
+              commitSha: handoffPiece.commit,
+              path: handoffPiece.path,
+              reason: "REPOSITORY_NOT_AUTHORIZED",
+            });
+          } else {
+            const read = await readExact({
+              pilotId: input.pilotId,
+              projectId: input.projectId,
+              repositoryId: source.repositoryId,
+              commitSha: handoffPiece.commit,
+              path: handoffPiece.path,
+            });
+            if (read.error) {
+              const missing = /NOT_FOUND|COMMIT_NOT_FOUND|introuvable/i.test(read.error);
+              handoff = state(missing ? "not_observed" : "inaccessible", "GIT", {
+                mode: gitMode,
+                repository: canonicalPiece,
+                commitSha: handoffPiece.commit,
+                path: handoffPiece.path,
+                reason: missing ? "PUBLICATION_DECLARED_NOT_OBSERVED" : read.error,
+                observedAt: new Date().toISOString(),
+              });
+            } else {
+              const guarded = restrictIncomingContent(read.content, HANDOFF_MAX_BYTES);
+              if (guarded.restricted || guarded.tooLarge || !guarded.text) {
+                handoff = state("rejected", "GIT", {
+                  mode: gitMode,
+                  repository: canonicalPiece,
+                  commitSha: handoffPiece.commit,
+                  path: handoffPiece.path,
+                  contentFingerprint: guarded.fingerprint,
+                  reason: guarded.reason,
+                });
+              } else {
+                const assessment = assessHandoffIdentity(guarded.text, {
+                  attemptId: row.id,
+                  projectId: row.projectId,
+                  contractId: plan.contractId,
+                  contractVersion: plan.contractVersion,
+                  contractFingerprint: plan.contractFingerprint,
+                  interventionId: contract?.interventionId ?? null,
+                  runId: fresh.runId ?? null,
+                  repository: canonicalPiece,
+                });
+                if (assessment.kind === "contradictory") {
+                  handoff = state("incoherent", "GIT", {
+                    mode: gitMode,
+                    repository: canonicalPiece,
+                    commitSha: handoffPiece.commit,
+                    path: handoffPiece.path,
+                    contentFingerprint: guarded.fingerprint,
+                    reason: assessment.reason,
+                    observedAt: new Date().toISOString(),
+                  });
+                } else {
+                  const gaps = handoffHeadingGaps(guarded.text);
+                  const incomplete = assessment.kind !== "coherent" || gaps.length > 0;
+                  handoffMarkdown = guarded.text;
+                  handoff = state(incomplete ? "format_incomplete" : "accessible", "GIT", {
+                    mode: gitMode,
+                    repository: canonicalPiece,
+                    commitSha: handoffPiece.commit,
+                    blobSha: read.blobSha,
+                    path: handoffPiece.path,
+                    contentFingerprint: guarded.fingerprint,
+                    observedAt: new Date().toISOString(),
+                    reason: assessment.reason ?? (gaps.length ? `MISSING_${gaps[0]}` : null),
+                  });
+                  handoffInsert = {
+                    markdown: guarded.text,
+                    manifest: null,
+                    status: incomplete ? "INCOMPLETE" : "RECEIVED",
+                  };
+                }
+              }
+            }
+          }
+        }
+      }
+      for (const piece of pieces.filter((item) => item.role !== "review-handoff")) {
         const canonicalPiece = canonicalGitHubRepository(piece.repository).canonical;
         const already = kept.find(
           (item) =>

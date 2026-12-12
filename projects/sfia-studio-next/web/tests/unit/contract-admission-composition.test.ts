@@ -150,8 +150,18 @@ describe("contract composition and model-facing instructions", () => {
         repository: "mcleland147/chantiers360",
         commit: "346346799f5f70df225c037428d5d5e42f315cff",
         path: "procura/approval-eligibility/INTEGRATION-GUIDE.md",
+        role: "production",
       },
     ]);
+    const handoff = [
+      "```sfia-git-piece",
+      "repository: mcleland147/chantiers360",
+      "commit: 346346799f5f70df225c037428d5d5e42f315cff",
+      "path: docs/handoff.md",
+      "role: review-handoff",
+      "```",
+    ].join("\n");
+    expect(parseMinimalGitPieces(handoff)[0]?.role).toBe("review-handoff");
     expect(parseMinimalGitPieces("commit: abc\npath: ../secret")).toEqual([]);
   });
 });

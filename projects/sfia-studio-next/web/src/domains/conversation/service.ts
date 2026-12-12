@@ -943,6 +943,7 @@ export type TurnResult = {
     /** Established mandate kept on a resume. Not an execution permission. */
     mandateNote?: string | null;
     title?: string | null;
+    fingerprint?: string | null;
   } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
@@ -2463,6 +2464,7 @@ export async function postUserMessageAndNora(
             : bridge.blockedReason ?? "La préparation n'a pas abouti.",
           mandateNote: bridge.mandateNote ?? null,
           title: recordedTitle,
+          fingerprint: preparedContract?.fingerprint ?? null,
         };
       } catch (bridgeErr) {
         contractPreparation = {
@@ -4827,13 +4829,6 @@ export async function postUserMessageAndNora(
   let continueFailedAfterEffect = false;
   let restitutionPending = false;
   let assistantBody = reply.content;
-  if (preparedContract?.contractId && contractPreparation?.recorded) {
-    assistantBody = [
-      reply.content.trimEnd(),
-      "",
-      `Fait applicatif : la version ${preparedContract.version} est enregistrée (${preparedContract.contractId}, empreinte ${preparedContract.fingerprint}, statut ${preparedContract.status}). Le texte enregistré est celui de cette version. Cette note n'est pas une nouvelle version et n'autorise rien.`,
-    ].join("\n");
-  }
   if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
     const reviseRefused = qualification.intents.some(
       (intent) =>

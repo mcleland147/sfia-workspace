@@ -52,6 +52,12 @@ export const CursorContractProductionArgsSchema = z.object({
   gitNeed: z.enum(["required", "not_required", "unknown"]).optional(),
   /** Structured effect. Studio does not infer it from the mission wording. */
   gitEffect: z.enum(["read", "mutate", "none"]).optional(),
+  /**
+   * Whether the mission creates or changes a project deliverable.
+   * Omit when that is not established. A Review Handoff is not a project deliverable.
+   * Studio does not infer this from gitEffect or from publication operations.
+   */
+  projectDeliverables: z.boolean().optional(),
   repositoryFullName: z.string().min(3).max(200).optional(),
   baseRef: z.string().min(1).max(200).optional(),
   workBranch: z.string().min(1).max(200).optional(),

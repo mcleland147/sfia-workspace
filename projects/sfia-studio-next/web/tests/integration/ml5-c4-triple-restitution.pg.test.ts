@@ -542,6 +542,43 @@ describe("C4 triple restitution", () => {
     expect(foreignLive.tripleRestitution?.productions.availability).not.toBe("publication_observed");
   });
 
+  it("collects a review handoff fence separately from a project deliverable", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const sha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/handoff", {
+      "docs/handoff.md": "Dossier détaillé sans identité figée.",
+      "docs/note.md": "livrable",
+    });
+    const fence = (path: string, role?: string) =>
+      [
+        "```sfia-git-piece",
+        `repository: ${attached.repo.fullName}`,
+        `commit: ${sha}`,
+        `path: ${path}`,
+        role ? `role: ${role}` : null,
+        "```",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    __setScriptedResultFactoryForTests(
+      () => `Rapport.\n\n${fence("docs/handoff.md", "review-handoff")}\n\n${fence("docs/note.md")}`,
+    );
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1)
+    )[0]!;
+    const live = JSON.parse(row.resultJson) as CursorLiveProjection;
+    expect(live.tripleRestitution?.handoff.path).toBe("docs/handoff.md");
+    expect(live.tripleRestitution?.handoffMarkdown).toContain("Dossier détaillé");
+    const refs = live.tripleRestitution?.productionRefs ?? [];
+    expect(refs.some((item) => item.path === "docs/handoff.md")).toBe(false);
+    expect(refs.find((item) => item.path === "docs/note.md")?.availability).toBe("accessible");
+  });
+
   it("does not read Git from a non-JSON or mismatched report", async () => {
     const attached = await attachedProject();
     const ready = await readyContract(attached);
@@ -1333,7 +1370,7 @@ describe("C4 triple restitution", () => {
     });
     expect(contractRestitutionExpectations(ready.contract.body)).toEqual({
       handoffExpectation: "expected",
-      productionsExpectation: "not_planned",
+      productionsExpectation: "unknown",
     });
     const markdown = "# Analyse\n\nRapport seul. Aucune publication Git.\n";
     __setScriptedResultFactoryForTests(() => markdown);
@@ -1429,7 +1466,7 @@ describe("C4 triple restitution", () => {
     });
     expect(contractRestitutionExpectations(ready.contract.body)).toEqual({
       handoffExpectation: "expected",
-      productionsExpectation: "not_planned",
+      productionsExpectation: "unknown",
     });
     __setScriptedResultFactoryForTests(() => "# Lecture\n\nLe dépôt est consulté. Aucune publication.\n");
     await dispatchCursorExecution({

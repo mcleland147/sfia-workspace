@@ -1162,6 +1162,7 @@ export async function readSubjectKnowledge(
     openPointOffset?: number;
     summaryCharOffset?: number;
     summaryMaxChars?: number;
+    expectedSummaryRevision?: number;
     relationOffset?: number;
   },
 ) {
@@ -1247,6 +1248,27 @@ export async function readSubjectKnowledge(
       .limit(1)
   )[0];
   const summaryStart = Math.max(input.summaryCharOffset ?? 0, 0);
+  if (summaryStart > 0 && input.expectedSummaryRevision == null) {
+    return {
+      status: "DENIED" as const,
+      reason: "CONTINUATION_IDENTITY_REQUIRED",
+      coverage: "DENIED" as ToolCoverage,
+      charsCharged: 0,
+    };
+  }
+  if (
+    summary &&
+    input.expectedSummaryRevision != null &&
+    input.expectedSummaryRevision !== summary.revisionNumber
+  ) {
+    return {
+      status: "DENIED" as const,
+      reason: "SUMMARY_REVISION_DIVERGED",
+      revisionNumber: summary.revisionNumber,
+      coverage: "DENIED" as ToolCoverage,
+      charsCharged: 0,
+    };
+  }
   const summaryText = summary?.summaryMarkdown ?? "";
   const summaryPage = pageTextRead({
     content: summaryText,
@@ -1384,6 +1406,29 @@ export async function readSubjectKnowledge(
     note: "Page technique. Les totaux et offsets suivants ne sont pas une limite métier. Les messages sources ne bornent pas l'enquête : search_conversation_history peut retrouver un échange non rattaché. read_conversation_messages lit le texte intégral, par fragment si le message est long.",
     coverage,
   };
+  if (payload.summary && JSON.stringify(payload).length > scope.budget.remainingChars) {
+    let markdown = payload.summary.markdown;
+    while (markdown.length > 0 && JSON.stringify(payload).length > scope.budget.remainingChars) {
+      const overflow = JSON.stringify(payload).length - scope.budget.remainingChars;
+      markdown = markdown.slice(0, Math.max(0, markdown.length - overflow));
+      const end = summaryStart + markdown.length;
+      payload.summary = {
+        ...payload.summary,
+        markdown,
+        nextCharOffset: end >= summaryText.length ? null : end,
+      };
+      payload.coverage = "PARTIAL";
+    }
+  }
+  if (JSON.stringify(payload).length > scope.budget.remainingChars) {
+    return {
+      status: "DENIED" as const,
+      reason: "D4_TOOL_BUDGET_EXHAUSTED",
+      coverage: "DENIED" as ToolCoverage,
+      charsCharged: 0,
+      note: "Le budget restant ne couvre pas cette page. Les listes ne sont pas tronquées.",
+    };
+  }
   const charsCharged = chargeBudget(scope, payload);
   recordToolSource(scope.sourceJournal, {
     kind: "D4",
@@ -1433,6 +1478,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
         openPointOffset: z.number().int().min(0).nullable().optional(),
         summaryCharOffset: z.number().int().min(0).nullable().optional(),
         summaryMaxChars: z.number().int().min(1).max(64_000).nullable().optional(),
+        expectedSummaryRevision: z.number().int().min(1).nullable().optional(),
         relationOffset: z.number().int().min(0).nullable().optional(),
       }),
       execute: async (args) => {
@@ -1442,6 +1488,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
           openPointOffset: args.openPointOffset ?? undefined,
           summaryCharOffset: args.summaryCharOffset ?? undefined,
           summaryMaxChars: args.summaryMaxChars ?? undefined,
+          expectedSummaryRevision: args.expectedSummaryRevision ?? undefined,
           relationOffset: args.relationOffset ?? undefined,
         });
       },

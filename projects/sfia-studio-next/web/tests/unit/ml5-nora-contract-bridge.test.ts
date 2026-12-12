@@ -14,6 +14,7 @@ import {
   projectCursorTransmission,
   projectIntegralContract,
 } from "@/domains/execution/technical-contract";
+import { contractRestitutionExpectations } from "@/domains/execution/git-mandate";
 import {
   createEmptyInvestigation,
   evaluateContractReadiness,
@@ -114,7 +115,6 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
       required: false,
       determinantUnknown: false,
       gitEffect: "none",
-      businessMutation: false,
     });
   });
 
@@ -162,14 +162,23 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
     ]);
     expect(body.gitScope?.required).toBe(true);
     expect(body.gitScope?.gitEffect).toBe("read");
-    expect(body.gitScope?.businessMutation).toBe(false);
+    expect(body.gitScope?.businessMutation).toBeUndefined();
+    const declared = draftBodyFromInvestigation(createEmptyInvestigation("mission"), {
+      instructionFromNora: "Instruction assez longue pour rester le texte de Nora sans être remplacée.",
+      gitNeed: "required",
+      gitEffect: "read",
+      publicationOps: ["commit", "push"],
+      projectDeliverables: false,
+    });
+    expect(declared.gitScope?.businessMutation).toBe(false);
+    expect(contractRestitutionExpectations(declared).productionsExpectation).toBe("not_planned");
     expect(body.instructionText.startsWith("# Instruction technique")).toBe(true);
     expect(body.instructionText.indexOf("## Objectif")).toBeLessThan(
       body.instructionText.indexOf("## Repères Studio"),
     );
     expect(body.instructionText).toContain("réseau absent");
     expect(body.instructionText).toContain("Sources nécessaires à la réalisation");
-    expect(body.instructionText).toContain("n'autorise pas une publication distante");
+    expect(body.instructionText).toContain("ne deviennent effectives qu'avec la confirmation du Pilote");
     expect(body.instructionText).not.toContain("claim fence invalid");
     expect(body.instructionText).not.toContain("mission longue qui ne doit pas devenir le titre");
     expect(body.volets.mission).toBe("Construire la page locale à quatre états");
@@ -190,7 +199,7 @@ describe("ML5 CA-01 Nora contract bridge helpers", () => {
     expect(integral).toContain("## Critères");
     expect(integral).toContain("Quatre états visibles");
     expect(integral).toContain("Pas de publication distante");
-    expect(integral).toContain("n'autorise pas une publication distante");
+    expect(integral).toContain("ne deviennent effectives qu'avec la confirmation du Pilote");
     const sent = projectCursorTransmission({
       contractMarkdown: integral,
       attemptId: "efx_socle",

@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — mandat unique et collecte du handoff
+
+Nora indique les opérations Git utiles et, explicitement, si des livrables projet sont produits. Studio ne déduit plus d'interdiction depuis read, mutate ou none, ni une production métier depuis un commit ou un push. Une référence `role: review-handoff` est collectée dans la rubrique Review Handoff, pas comme livrable. La continuation cognitive reçoit l'empreinte de la version enregistrée. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE observée inchangée : `d7ee47c5`, BUILD_ID `ZXv-czGJ0corKYJr7uemN`, port 3200. DEV port 3100. Nora LIVE NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 12/12/2026 — finalisation N05–N06 lecture et restitutions
 
 Lecture textuelle commune à 64 000 caractères, avec demande plus petite et page suivante, pour les lecteurs D8, les contrats et la synthèse de sujet. D4 et Git restent à leur nominal déjà qualifié. Les nouvelles versions portent les trois obligations stables : rapport SDK, Review Handoff, productions Git selon la mutation métier. Le format v1 absent n'impose plus de révision. Après enregistrement, le message conserve un fait applicatif de version. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE observée inchangée : `d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f`, BUILD_ID `ZXv-czGJ0corKYJr7uemN`, port 3200. DEV port 3100. Navigateur authentifié NOT RUN sur le compositeur. STABLE NOT AVAILABLE. NOT ADOPTED.

@@ -100,7 +100,7 @@ describe("git mandate", () => {
       workBranch: null,
       publicationOps: ["push"],
     });
-    expect(gitMandateInconsistencies(read).join(" ")).toMatch(/consultation/);
+    expect(gitMandateInconsistencies(read)).toEqual([]);
     const historical = body({ required: true, repositoryFullName: "acme/app", businessMutation: false });
     const same = body({ required: true, repositoryFullName: "acme/app", businessMutation: false });
     expect(technicalContractFingerprint(historical)).toBe(technicalContractFingerprint(same));

@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { RealizationFollowup } from "./RealizationFollowup";
-import { gitProductionsExpectation, reviewHandoffExpectation } from "@/domains/execution/git-mandate";
+import { contractRestitutionExpectations as sharedContractRestitutionExpectations } from "@/domains/execution/git-mandate";
 import { mandateRestrictionGroups, mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
 import type { FollowupProduction } from "./RealizationFollowup";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
@@ -227,10 +227,7 @@ function restitutionAccessEstablished(
 }
 
 function contractRestitutionExpectations(body: ContractRow["body"] | null | undefined) {
-  return {
-    handoffExpectation: reviewHandoffExpectation(body ?? undefined),
-    productionsExpectation: gitProductionsExpectation(body?.gitScope),
-  };
+  return sharedContractRestitutionExpectations(body ?? undefined);
 }
 
 function rubricAccessTone(
@@ -400,8 +397,8 @@ function dossierAvailability(attempt: AttemptRow, contract?: ContractRow) {
     status: attempt.status,
     contractId: attempt.plan.contractId,
     contractVersion: attempt.plan.contractVersion,
-    handoffExpectation: contract ? reviewHandoffExpectation(contract.body) : undefined,
-    productionsExpectation: contract ? gitProductionsExpectation(contract.body.gitScope) : undefined,
+    handoffExpectation: contract ? contractRestitutionExpectations(contract.body).handoffExpectation : undefined,
+    productionsExpectation: contract ? contractRestitutionExpectations(contract.body).productionsExpectation : undefined,
     live: attempt.live,
   }).availability;
 }

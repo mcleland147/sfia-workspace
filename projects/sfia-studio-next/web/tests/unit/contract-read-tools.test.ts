@@ -147,7 +147,7 @@ describe("contract discovery presentation", () => {
         businessMutation: false,
         publicationOps: [],
       }),
-    ).toMatch(/consultation/);
+    ).toMatch(/Aucune opération de publication/);
     expect(
       gitScopeLabel({ required: false, repositoryFullName: null, publicationOps: [] }),
     ).toMatch(/n'exige pas Git/);

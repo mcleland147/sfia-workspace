@@ -187,9 +187,11 @@ export type MinimalGitPiece = {
   repository: string;
   commit: string;
   path: string;
+  /** Absent or any other value stays a project production. The path is not interpreted. */
+  role: "review-handoff" | "production";
 };
 
-/** Exact fence. No reading of surrounding prose. */
+/** Exact fence. No reading of surrounding prose or of the path. */
 export function parseMinimalGitPieces(text: string): MinimalGitPiece[] {
   const pieces: MinimalGitPiece[] = [];
   const fence = /```sfia-git-piece\r?\n([\s\S]*?)```/g;
@@ -198,8 +200,9 @@ export function parseMinimalGitPieces(text: string): MinimalGitPiece[] {
     const repository = body.match(/^repository:\s*(\S+)\s*$/m)?.[1] ?? "";
     const commit = body.match(/^commit:\s*([0-9a-f]{40})\s*$/im)?.[1]?.toLowerCase() ?? "";
     const path = body.match(/^path:\s*(\S+)\s*$/m)?.[1] ?? "";
+    const role = body.match(/^role:\s*(\S+)\s*$/m)?.[1] === "review-handoff" ? "review-handoff" : "production";
     if (!repository || !commit || !path || path.includes("..")) continue;
-    pieces.push({ repository, commit, path });
+    pieces.push({ repository, commit, path, role });
   }
   return pieces;
 }
