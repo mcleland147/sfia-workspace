@@ -18,6 +18,7 @@ import {
   loadPriorContractContext,
 } from "@/domains/execution/contract-preparation-decision";
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
+import { materializeStableRestitution } from "@/domains/execution/restitution-obligations";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
   createEmptyInvestigation,
@@ -301,7 +302,7 @@ export function draftBodyFromInvestigation(
   const missionStops = opts?.stopConditions?.filter((item) => item.trim()) ?? [];
   const missionReversibility = opts?.reversibilityLimits?.filter((item) => item.trim()) ?? [];
 
-  return {
+  return materializeStableRestitution({
     title,
     engagements: {
       willDo,
@@ -352,7 +353,7 @@ export function draftBodyFromInvestigation(
       ...missionReversibility,
     ]),
     gitScope: statedScope,
-  };
+  });
 }
 
 export type NoraContractBridgeInput = {

@@ -1332,7 +1332,7 @@ describe("C4 triple restitution", () => {
       includeRepository: false,
     });
     expect(contractRestitutionExpectations(ready.contract.body)).toEqual({
-      handoffExpectation: "not_planned",
+      handoffExpectation: "expected",
       productionsExpectation: "not_planned",
     });
     const markdown = "# Analyse\n\nRapport seul. Aucune publication Git.\n";
@@ -1375,7 +1375,7 @@ describe("C4 triple restitution", () => {
     };
     expect(body.status).toBe("MISSING");
     expect(body.qualification).toBeNull();
-    expect(body.dossier.availability).toBe("available");
+    expect(body.dossier.availability).toBe("partial");
     expect(body.dossier.qualificationState).toBe("pending");
     expect(body.dossier.restitutions.sdk.usable).toBe(true);
     const followup = projectRealizationFollowup({
@@ -1386,7 +1386,7 @@ describe("C4 triple restitution", () => {
       productionsAvailability: "not_observed",
       ...contractRestitutionExpectations(ready.contract.body),
     });
-    expect(followup.kind).toBe("finished_available");
+    expect(followup.kind).toBe("finished_partial");
     const continuity = await resolveRealizationContinuityContext({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,
@@ -1428,7 +1428,7 @@ describe("C4 triple restitution", () => {
       publicationOps: [],
     });
     expect(contractRestitutionExpectations(ready.contract.body)).toEqual({
-      handoffExpectation: "not_planned",
+      handoffExpectation: "expected",
       productionsExpectation: "not_planned",
     });
     __setScriptedResultFactoryForTests(() => "# Lecture\n\nLe dépôt est consulté. Aucune publication.\n");
@@ -1449,7 +1449,7 @@ describe("C4 triple restitution", () => {
       }),
     });
     const body = (await response.json()) as { dossier: { availability: string } };
-    expect(body.dossier.availability).toBe("available");
+    expect(body.dossier.availability).toBe("partial");
   });
 
   it("parcours B — a minimal git piece stays readable after revocation of the report path", async () => {
@@ -1500,7 +1500,7 @@ describe("C4 triple restitution", () => {
     expect(body.qualification).toBeNull();
     expect(body.dossier.restitutions.sdk.usable).toBe(true);
     expect(body.dossier.restitutions.productions.usable).toBe(true);
-    expect(body.dossier.limits).toContain("EXPECTATION_NOT_ESTABLISHED");
+    expect(body.dossier.limits).toContain("EXPECTED_RESTITUTION_ABSENT");
     expect(body.dossier.availability).toBe("partial");
     const scope = {
       pilotId: ready.seeded.pilotId,

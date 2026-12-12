@@ -556,7 +556,7 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
   if (input.productionsObservedAt) {
     events.push({ at: input.productionsObservedAt, source: "Git", summary: "Productions Git observées." });
   }
-  return events
+  const ordered = events
     .map((event, index) => ({ event, index }))
     .sort((a, b) => {
       const left = a.event.at ? Date.parse(a.event.at) : Number.POSITIVE_INFINITY;
@@ -565,6 +565,13 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
       return a.index - b.index;
     })
     .map((item) => item.event);
+  const distinct: FollowupEvent[] = [];
+  for (const event of ordered) {
+    const previous = distinct[distinct.length - 1];
+    if (previous && previous.summary === event.summary && previous.source === event.source) continue;
+    distinct.push(event);
+  }
+  return distinct;
 }
 
 export function formatFollowupTime(value: string | null): string {

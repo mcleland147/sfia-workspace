@@ -123,10 +123,17 @@ export function gitArtifactExpectation(
   return "unknown";
 }
 
-/** Git file productions follow planned or excluded publication operations. */
+/**
+ * Business Git productions follow an explicit mutation when one is recorded.
+ * Commit or push required only to publish the Review Handoff does not count.
+ * Historical contracts without that flag keep the operation-based reading.
+ */
 export function gitProductionsExpectation(
-  scope: Parameters<typeof gitArtifactExpectation>[0],
+  scope: (Parameters<typeof gitArtifactExpectation>[0] & { businessMutation?: boolean | null }) | null | undefined,
 ): "expected" | "not_planned" | "unknown" {
+  if (!scope) return "unknown";
+  if (scope.businessMutation === false) return "not_planned";
+  if (scope.businessMutation === true) return "expected";
   return gitArtifactExpectation(scope);
 }
 

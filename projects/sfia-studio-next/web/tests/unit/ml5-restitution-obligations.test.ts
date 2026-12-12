@@ -166,7 +166,8 @@ describe("C1 restitution obligations", () => {
       body: enriched,
     });
     expect(projected).toContain(inspectedRestitutionFormat(frozen));
-    expect(inspectedRestitutionFormat(null)).toContain("non figé");
+    expect(inspectedRestitutionFormat(null)).toContain("non enregistré");
+    expect(inspectedRestitutionFormat(null)).not.toMatch(/révision/);
     const historical = {
       ...enriched,
       acceptance: {
@@ -188,9 +189,10 @@ describe("C1 restitution obligations", () => {
       interventionId: null,
       body: historical,
     });
-    expect(historicalProjection).toContain("non figé");
+    expect(historicalProjection).toContain("non enregistré");
+    expect(historicalProjection).not.toMatch(/révision/);
     expect(historicalProjection).not.toContain("Champs obligatoires");
-    expect(restitutionBlockedReasons(historical)).toContain("RESTITUTION_FORMAT_NOT_FROZEN");
+    expect(restitutionBlockedReasons(historical)).toEqual([]);
     expect(technicalContractFingerprint(enriched)).not.toBe(technicalContractFingerprint(historical));
   });
 });

@@ -154,7 +154,8 @@ describe("C1 nominal restitution destination", () => {
       const { seeded, contract } = await produce(attached, git);
       expect(contract.body.acceptance.criteria).toContain("le critère Nora reste présent");
       expect(contract.body.acceptance.expectedProofs).toContain(git.proof);
-      expect(contract.body.acceptance.commonObligations).toBeUndefined();
+      expect(contract.body.acceptance.commonObligations?.formatVersion).toBe("stable");
+      expect(contract.body.acceptance.commonObligations?.sdkReport).toMatch(/Rapport SDK obligatoire/);
       expect(contract.body.gitScope?.repositoryFullName).toBe(attached.repo.fullName);
       expect(contract.body.gitScope?.workBranch).toBeUndefined();
       expect(contract.body.gitScope?.baseSha).toBeUndefined();

@@ -7,10 +7,11 @@
 import { z } from "zod";
 import { tool } from "@openai/agents";
 import { getTechnicalContract, listTechnicalContracts } from "@/domains/execution/technical-contract";
+import { TEXT_READ_MAX_CHARS, TEXT_READ_NOMINAL_CHARS, pageTextRead } from "./text-read-window";
 
 export const CONTRACT_INDEX_PAGE = 20;
-export const CONTRACT_READ_BUDGET = 12_000;
-export const CONTRACT_READ_WINDOW = 8_000;
+export const CONTRACT_READ_BUDGET = TEXT_READ_NOMINAL_CHARS;
+export const CONTRACT_READ_WINDOW = TEXT_READ_MAX_CHARS;
 
 type ContractRow = Awaited<ReturnType<typeof getTechnicalContract>>;
 
@@ -84,6 +85,7 @@ export function projectContractReading(
   part: "full" | "instruction" | "volets" | "acceptance",
   budget = CONTRACT_READ_BUDGET,
   offset = 0,
+  maxChars?: number | null,
 ) {
   const currentNote = "Lecture demandée. Aucune version n'est écrite.";
   const sections = {
@@ -124,8 +126,29 @@ export function projectContractReading(
       note: "Offset hors du texte de cette version. Aucune suite et aucune autre version n'est lue.",
     };
   }
-  if (serialized.length <= budget && start === 0) {
+  const page = pageTextRead({
+    content: serialized,
+    charOffset: start,
+    maxChars: maxChars ?? CONTRACT_READ_WINDOW,
+    remainingChars: budget,
+  });
+  if (!page.ok) {
     return {
+      coverage: "PAGE" as const,
+      chars: serialized.length,
+      budget,
+      offset: start,
+      nextOffset: null,
+      excerpt: "",
+      note: page.reason === "BUDGET_EXHAUSTED"
+        ? "Budget de lecture insuffisant. Aucune suite n'est renvoyée."
+        : page.reason === "INVALID_SIZE"
+          ? "Taille de lecture invalide. Aucune lecture."
+          : "Offset hors du texte de cette version. Aucune suite et aucune autre version n'est lue.",
+    };
+  }
+  if (page.coverage === "COMPLETE" && start === 0 && maxChars == null) {
+    const full = {
       coverage: "COMPLETE" as const,
       chars: serialized.length,
       budget,
@@ -134,17 +157,17 @@ export function projectContractReading(
       note: currentNote,
       ...requested,
     };
+    if (JSON.stringify(full).length <= budget) return full;
   }
-  const excerpt = serialized.slice(start, start + CONTRACT_READ_WINDOW);
-  const nextOffset = start + excerpt.length < serialized.length ? start + excerpt.length : null;
   return {
     coverage: "PAGE" as const,
     chars: serialized.length,
     budget,
-    offset: start,
-    nextOffset,
-    excerpt,
-    note: "Fenêtre de cette version. La poursuite exige le contractId, la version, l'empreinte, la même partie et offset égal à nextOffset.",
+    offset: page.charOffset,
+    nextOffset: page.nextCharOffset,
+    excerpt: page.excerpt,
+    charsReturned: page.charsReturned,
+    note: "Fenêtre de cette version. La poursuite exige le contractId, la version, l'empreinte, la même partie et offset égal à nextOffset. Cette page n'est pas la couverture intégrale.",
   };
 }
 
@@ -177,6 +200,8 @@ export async function readProjectContract(input: {
   fingerprint?: string | null;
   part?: "full" | "instruction" | "volets" | "acceptance" | null;
   offset?: number | null;
+  maxChars?: number | null;
+  budget?: { remainingChars: number };
 }) {
   const continuation = readContinuationRefusal(input);
   if (continuation) {
@@ -228,15 +253,24 @@ export async function readProjectContract(input: {
     contractKey: row.contractKey,
   });
   const currentVersion = versions.reduce((max, item) => Math.max(max, item.version), row.version);
-  const reading = projectContractReading(row, part, CONTRACT_READ_BUDGET, input.offset ?? 0);
-  return {
+  const remaining = input.budget?.remainingChars ?? CONTRACT_READ_BUDGET;
+  const reading = projectContractReading(row, part, remaining, input.offset ?? 0, input.maxChars);
+  const payload = {
     found: true,
     ...contractIdentity(row, currentVersion),
     ...reading,
   };
+  if (input.budget) {
+    input.budget.remainingChars = Math.max(0, input.budget.remainingChars - JSON.stringify(payload).length);
+  }
+  return payload;
 }
 
-export function buildProjectContractReadTools(scope: { pilotId: string; projectId: string }) {
+export function buildProjectContractReadTools(scope: {
+  pilotId: string;
+  projectId: string;
+  budget?: { remainingChars: number };
+}) {
   const listTool = tool({
     name: "list_project_contracts",
     description:
@@ -251,7 +285,7 @@ export function buildProjectContractReadTools(scope: { pilotId: string; projectI
   const readTool = tool({
     name: "read_project_contract",
     description:
-      "Read one contract version of the current project. Read only. contractId reads that exact version. contractKey without version reads the current version. A later page must repeat contractId, version and fingerprint from the first response. A key alone must not continue a page. This tool never writes a version.",
+      "Read one page of a contract version of the current project. Read only. The nominal page is 64 000 characters. A smaller maxChars stays smaller. contractId reads that exact version. contractKey without version reads the current version. A later page must repeat contractId, version and fingerprint from the first response, with offset equal to nextOffset. A key alone must not continue a page. This tool never writes a version.",
     parameters: z.object({
       contractId: z.string().min(3).max(200).optional(),
       contractKey: z.string().min(3).max(200).optional(),
@@ -259,6 +293,7 @@ export function buildProjectContractReadTools(scope: { pilotId: string; projectI
       fingerprint: z.string().min(16).max(128).optional(),
       part: z.enum(["full", "instruction", "volets", "acceptance"]).optional(),
       offset: z.number().int().min(0).optional(),
+      maxChars: z.number().int().min(1).max(TEXT_READ_MAX_CHARS).optional(),
     }),
     execute: async (args: {
       contractId?: string;
@@ -267,6 +302,7 @@ export function buildProjectContractReadTools(scope: { pilotId: string; projectI
       fingerprint?: string;
       part?: "full" | "instruction" | "volets" | "acceptance";
       offset?: number;
+      maxChars?: number;
     }) => readProjectContract({ ...scope, ...args }),
   });
   return [listTool, readTool];

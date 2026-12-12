@@ -57,7 +57,7 @@ import {
   __setScriptedResultFactoryForTests,
   readScriptedTransmission,
 } from "@/domains/execution/cursor-sdk-adapter";
-import { reviewHandoffExpectation } from "@/domains/execution/git-mandate";
+import { gitProductionsExpectation, reviewHandoffExpectation } from "@/domains/execution/git-mandate";
 import {
   COMMON_RESTITUTION_OBLIGATIONS,
   withScriptedRestitution,
@@ -1067,9 +1067,11 @@ describe("D1 nominal Nora preparation chain", () => {
       projectId: seeded.projectId,
       contractId: produced.prepared!.contractId,
     });
-    expect(stored.body.acceptance.commonObligations).toBeUndefined();
+    expect(stored.body.acceptance.commonObligations?.formatVersion).toBe("stable");
+    expect(stored.body.acceptance.commonObligations?.reviewHandoff).toMatch(/obligatoire/);
     expect(stored.body.acceptance.criteria).toContain("la note reste consultable");
-    expect(reviewHandoffExpectation(stored.body)).toBe("not_planned");
+    expect(reviewHandoffExpectation(stored.body)).toBe("expected");
+    expect(gitProductionsExpectation(stored.body.gitScope)).toBe("not_planned");
     const ready = await qualifyTechnicalContractReadyServerSide({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,
@@ -1174,9 +1176,11 @@ describe("D1 nominal Nora preparation chain", () => {
       projectId: seeded.projectId,
       contractId: produced.prepared!.contractId,
     });
-    expect(stored.body.acceptance.commonObligations).toBeUndefined();
+    expect(stored.body.acceptance.commonObligations?.formatVersion).toBe("stable");
+    expect(stored.body.acceptance.commonObligations?.gitProductions).toMatch(/livrables projet/);
     expect(stored.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
-    expect(reviewHandoffExpectation(stored.body)).toBe("unknown");
+    expect(reviewHandoffExpectation(stored.body)).toBe("expected");
+    expect(gitProductionsExpectation(stored.body.gitScope)).toBe("expected");
     const ready = await qualifyTechnicalContractReadyServerSide({
       pilotId: seeded.pilotId,
       projectId: seeded.projectId,
@@ -1296,7 +1300,7 @@ describe("C3 C4 titles and successive composition", () => {
     )[0];
     expect(intervention?.title).toBe("Intégration du composant Procura");
     expect(stored.body.title).toBe("Rédaction du guide d'intégration");
-    expect(stored.body.acceptance.commonObligations).toBeUndefined();
+    expect(stored.body.acceptance.commonObligations?.formatVersion).toBe("stable");
     expect(stored.body.gitScope?.baseRef).toBe("procura/approval-eligibility-multi-candidate");
 
     const second = await bridgeTurn(

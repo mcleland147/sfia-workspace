@@ -19,6 +19,7 @@ import {
 import { getPreparationContext } from "@/domains/preparation/service";
 import { filterAcquisForConsultation } from "@/domains/knowledge/derived-consultation";
 import { emitObs } from "@/lib/observability";
+import { pageTextRead } from "./text-read-window";
 
 import type { ToolSourceJournal } from "./tool-source-journal";
 import { noteToolOperation, recordToolSource } from "./tool-source-journal";
@@ -1160,6 +1161,7 @@ export async function readSubjectKnowledge(
     acquisOffset?: number;
     openPointOffset?: number;
     summaryCharOffset?: number;
+    summaryMaxChars?: number;
     relationOffset?: number;
   },
 ) {
@@ -1245,10 +1247,16 @@ export async function readSubjectKnowledge(
       .limit(1)
   )[0];
   const summaryStart = Math.max(input.summaryCharOffset ?? 0, 0);
-  const summaryWindow = 12_000;
   const summaryText = summary?.summaryMarkdown ?? "";
-  const summarySlice = summaryText.slice(summaryStart, summaryStart + summaryWindow);
-  const summaryComplete = summaryStart + summarySlice.length >= summaryText.length;
+  const summaryPage = pageTextRead({
+    content: summaryText,
+    charOffset: summaryStart,
+    maxChars: input.summaryMaxChars,
+    remainingChars: Math.max(scope.budget.remainingChars, 0),
+  });
+  const summarySlice = summaryPage.ok ? summaryPage.excerpt : "";
+  const summaryNext = summaryPage.ok ? summaryPage.nextCharOffset : summaryStart;
+  const summaryComplete = summaryPage.ok && summaryPage.nextCharOffset == null;
   const acquisOffset = Math.max(input.acquisOffset ?? 0, 0);
   const openOffset = Math.max(input.openPointOffset ?? 0, 0);
   const pageSize = 10;
@@ -1336,7 +1344,7 @@ export async function readSubjectKnowledge(
           markdown: summarySlice,
           totalChars: summaryText.length,
           charOffset: summaryStart,
-          nextCharOffset: summaryComplete ? null : summaryStart + summarySlice.length,
+          nextCharOffset: summaryComplete ? null : summaryNext,
           sourceMessageIds: messageIdsFromProvenance(summary.provenanceJson),
         }
       : null,
@@ -1424,6 +1432,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
         acquisOffset: z.number().int().min(0).nullable().optional(),
         openPointOffset: z.number().int().min(0).nullable().optional(),
         summaryCharOffset: z.number().int().min(0).nullable().optional(),
+        summaryMaxChars: z.number().int().min(1).max(64_000).nullable().optional(),
         relationOffset: z.number().int().min(0).nullable().optional(),
       }),
       execute: async (args) => {
@@ -1432,6 +1441,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
           acquisOffset: args.acquisOffset ?? undefined,
           openPointOffset: args.openPointOffset ?? undefined,
           summaryCharOffset: args.summaryCharOffset ?? undefined,
+          summaryMaxChars: args.summaryMaxChars ?? undefined,
           relationOffset: args.relationOffset ?? undefined,
         });
       },

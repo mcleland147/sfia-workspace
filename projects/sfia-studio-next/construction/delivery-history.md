@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — finalisation N05–N06 lecture et restitutions
+
+Lecture textuelle commune à 64 000 caractères, avec demande plus petite et page suivante, pour les lecteurs D8, les contrats et la synthèse de sujet. D4 et Git restent à leur nominal déjà qualifié. Les nouvelles versions portent les trois obligations stables : rapport SDK, Review Handoff, productions Git selon la mutation métier. Le format v1 absent n'impose plus de révision. Après enregistrement, le message conserve un fait applicatif de version. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE observée inchangée : `d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f`, BUILD_ID `ZXv-czGJ0corKYJr7uemN`, port 3200. DEV port 3100. Navigateur authentifié NOT RUN sur le compositeur. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 12/12/2026 — droits Git courants et cohérence du dossier
 
 Un dépôt historiquement connu mais retiré n'autorise plus la consultation de son handoff, de son manifeste ni de ses fichiers. Le rapport SDK autorisé reste lisible. Un fichier seulement identifié n'est pas une production consultée. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. 25 suites, 199 PASS. Navigateur NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.

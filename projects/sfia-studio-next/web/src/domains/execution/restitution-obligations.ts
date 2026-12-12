@@ -1,4 +1,5 @@
 import { restitutionFormatMarkdown } from "./restitution-format";
+import { gitArtifactExpectation } from "./git-mandate";
 import type { TechnicalContractBody } from "./types";
 
 /**
@@ -8,6 +9,63 @@ import type { TechnicalContractBody } from "./types";
  */
 /** Version of the canonical restitution texts. Historical contracts omit it. */
 export const RESTITUTION_FORMAT_VERSION = "v1";
+export const STABLE_RESTITUTION_FORMAT = "stable";
+
+export const STABLE_SDK_REPORT =
+  "Rapport SDK obligatoire : compte rendu opérationnel original, reçu et conservé par Studio.";
+export const STABLE_REVIEW_HANDOFF =
+  "Review Handoff produit obligatoire : dossier détaillé publié sur Git dans le mandat autorisé. Ce n'est pas un livrable projet.";
+
+export function stableGitProductionsText(
+  scope: TechnicalContractBody["gitScope"],
+): string {
+  if (scope?.businessMutation === false) {
+    return "Productions Git : non prévues. Aucune publication métier artificielle. Le Review Handoff n'est pas un livrable projet.";
+  }
+  if (scope?.businessMutation === true) {
+    return "Productions Git : publier les livrables projet créés ou modifiés, dans le mandat autorisé. Le Review Handoff seul ne satisfait pas cette obligation.";
+  }
+  const expectation = gitArtifactExpectation(scope);
+  if (expectation === "not_planned") {
+    return "Productions Git : non prévues. Aucune publication métier artificielle. Le Review Handoff n'est pas un livrable projet.";
+  }
+  if (expectation === "expected") {
+    return "Productions Git : publier les livrables projet créés ou modifiés, dans le mandat autorisé. Le Review Handoff seul ne satisfait pas cette obligation.";
+  }
+  return "Productions Git : seulement si la mission crée ou modifie un livrable projet. Ne pas publier un livrable artificiel. Le Review Handoff seul ne satisfait pas cette obligation.";
+}
+
+/** Studio writes the three stable obligations once. It does not rewrite a v1 body. */
+export function materializeStableRestitution(body: TechnicalContractBody): TechnicalContractBody {
+  const current = body.acceptance.commonObligations;
+  if (current?.formatVersion === RESTITUTION_FORMAT_VERSION || current?.formatVersion === STABLE_RESTITUTION_FORMAT) {
+    return body;
+  }
+  return {
+    ...body,
+    acceptance: {
+      ...body.acceptance,
+      commonObligations: {
+        formatVersion: STABLE_RESTITUTION_FORMAT,
+        sdkReport: STABLE_SDK_REPORT,
+        reviewHandoff: STABLE_REVIEW_HANDOFF,
+        gitProductions: stableGitProductionsText(body.gitScope),
+      },
+    },
+  };
+}
+
+export function stableObligationsMatch(
+  obligations: TechnicalContractBody["acceptance"]["commonObligations"],
+  scope: TechnicalContractBody["gitScope"],
+): boolean {
+  if (!obligations || obligations.formatVersion !== STABLE_RESTITUTION_FORMAT) return false;
+  return (
+    obligations.sdkReport === STABLE_SDK_REPORT &&
+    obligations.reviewHandoff === STABLE_REVIEW_HANDOFF &&
+    obligations.gitProductions === stableGitProductionsText(scope)
+  );
+}
 
 export const COMMON_RESTITUTION_OBLIGATIONS = {
   sdkReport:
@@ -61,9 +119,9 @@ export function applyCommonRestitution(
 export function restitutionBlockedReasons(body: TechnicalContractBody): string[] {
   const obligations = body.acceptance.commonObligations;
   if (!obligations) return [];
-  if (!obligationsMatchCanonical(obligations)) return ["COMMON_OBLIGATIONS_ABSENT"];
-  if (!obligations.restitutionFormatText?.trim()) return ["RESTITUTION_FORMAT_NOT_FROZEN"];
-  return [];
+  if (stableObligationsMatch(obligations, body.gitScope)) return [];
+  if (obligationsMatchCanonical(obligations)) return [];
+  return ["COMMON_OBLIGATIONS_ABSENT"];
 }
 
 /** Attaches the canonical texts. Does not invent a Git destination. */

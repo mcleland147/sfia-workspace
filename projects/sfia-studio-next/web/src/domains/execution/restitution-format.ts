@@ -84,7 +84,7 @@ export const RESTITUTION_HANDOFF_HEADINGS = [
 export function inspectedRestitutionFormat(text: string | null | undefined): string {
   const frozen = text?.trim();
   if (!frozen) {
-    return "Format de restitution : non figé sur cette version. Une révision est requise avant un nouvel effet.";
+    return "Format de restitution : non enregistré sur cette version.";
   }
   return frozen;
 }

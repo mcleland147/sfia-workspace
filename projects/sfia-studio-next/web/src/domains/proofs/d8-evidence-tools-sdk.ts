@@ -1,6 +1,7 @@
 /**
  * Agents SDK wrappers — D8 evidence read tools for post-attempt Nora analysis.
  */
+import { TEXT_READ_MAX_CHARS } from "@/domains/conversation/text-read-window";
 import {
   listRealizationEvidence,
   readAttemptWorkspaceFile,
@@ -26,6 +27,11 @@ export type D8ToolBuildScope = {
 export async function buildNoraD8EvidenceTools(scope: D8ToolBuildScope) {
   const { tool } = await import("@openai/agents");
   const { z } = await import("zod");
+  const page = {
+    charOffset: z.number().int().min(0).optional(),
+    maxChars: z.number().int().min(1).max(TEXT_READ_MAX_CHARS).optional(),
+    expectedSha256: z.string().min(16).max(128).optional(),
+  };
   const d8: D8EvidenceScope = {
     pilotId: scope.pilotId,
     projectId: scope.projectId,
@@ -46,9 +52,9 @@ export async function buildNoraD8EvidenceTools(scope: D8ToolBuildScope) {
     tool({
       name: "read_realization_handoff_report",
       description:
-        "Lit le rapport de handoff original de la tentative courante (contenu markdown). Distingue CONSULTED vs PARTIAL vs NOT_FOUND.",
-      parameters: z.object({}),
-      execute: async () => readRealizationHandoffReport(d8),
+        "Lit une page du handoff original de la tentative courante. 64 000 caractères au plus. Une demande plus petite reste plus petite. La suite reprend charOffset = nextCharOffset et expectedSha256 = contentSha256. PARTIAL n'est pas une couverture intégrale.",
+      parameters: z.object(page),
+      execute: async (args) => readRealizationHandoffReport(d8, args),
     }),
     tool({
       name: "read_attempt_workspace_file",
@@ -56,8 +62,9 @@ export async function buildNoraD8EvidenceTools(scope: D8ToolBuildScope) {
         "Lit un fichier texte relatif au workspace Cursor de la tentative (cwd serveur). Chemin relatif uniquement. Preuve originale ≠ déclaration Cursor.",
       parameters: z.object({
         relativePath: z.string().min(1).max(400),
+        ...page,
       }),
-      execute: async (args) => readAttemptWorkspaceFile(d8, args.relativePath),
+      execute: async (args) => readAttemptWorkspaceFile(d8, args.relativePath, args),
     }),
     tool({
       name: "read_evidence_capture_meta",
@@ -71,16 +78,16 @@ export async function buildNoraD8EvidenceTools(scope: D8ToolBuildScope) {
     tool({
       name: "read_authorized_contract",
       description:
-        "Lit le contrat de cette tentative : objectif, instruction, exclusions et critères. Aucun autre contrat n'est accepté.",
-      parameters: z.object({}),
-      execute: async () => readAuthorizedContract(d8),
+        "Lit une page du contrat de cette tentative. 64 000 caractères au plus. La suite reprend l'empreinte renvoyée. Aucun autre contrat n'est accepté.",
+      parameters: z.object(page),
+      execute: async (args) => readAuthorizedContract(d8, args),
     }),
     tool({
       name: "read_sdk_original_report",
       description:
-        "Lit le rapport SDK original conservé sur cette tentative. Ne remplace pas le rapport par un fichier du workspace.",
-      parameters: z.object({}),
-      execute: async () => readSdkOriginalReport(d8),
+        "Lit une page du rapport SDK original de cette tentative. 64 000 caractères au plus. byteLength est le nombre d'octets UTF-8 du texte entier, charLength son nombre de caractères. La suite reprend nextCharOffset et contentSha256. Ne remplace pas le rapport par un fichier du workspace.",
+      parameters: z.object(page),
+      execute: async (args) => readSdkOriginalReport(d8, args),
     }),
     tool({
       name: "read_held_production",
@@ -88,15 +95,16 @@ export async function buildNoraD8EvidenceTools(scope: D8ToolBuildScope) {
         "Lit une production Git déjà détenue par cette tentative, à son chemin et son commit enregistrés. Un dépôt, un SHA ou une tentative fournis en plus sont ignorés.",
       parameters: z.object({
         path: z.string().min(1).max(400),
+        ...page,
       }),
-      execute: async (args) => readHeldProduction(d8, args.path),
+      execute: async (args) => readHeldProduction(d8, args.path, args),
     }),
     tool({
       name: "read_studio_qualification",
       description:
-        "Lit le verdict et les limites Studio de cette tentative. Ce n'est pas un avis Nora et cela ne modifie pas la qualification.",
-      parameters: z.object({}),
-      execute: async () => readStudioQualification(d8),
+        "Lit une page du verdict et des limites Studio de cette tentative. Ce n'est pas un avis Nora et cela ne modifie pas la qualification.",
+      parameters: z.object(page),
+      execute: async (args) => readStudioQualification(d8, args),
     }),
   ];
 }

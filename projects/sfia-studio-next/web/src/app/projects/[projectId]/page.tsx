@@ -3912,13 +3912,15 @@ export default function ProjectPage() {
               title: "Instruction intégrale du contrat",
               sub: "Lecture de l'instruction exacte avant autorisation.",
             }
-          : surface === "execution" && executionInspecting
+          : executionFollowHero
+            ? executionFollowHero
+            : surface === "execution" && executionInspecting
             ? {
                 kicker: "ESPACE PROJET  /  CONTRAT D'EXÉCUTION",
                 title: "Contrat d'exécution",
-                sub: "Une version inspectable et son instruction. La transmission intégrale vers Cursor n'est pas encore établie.",
+                sub: "Une version inspectable et son instruction. La transmission vers Cursor n'est pas encore établie.",
               }
-            : executionFollowHero
+            : null
       }
     >
       <PersonalSpaceOpenSignal

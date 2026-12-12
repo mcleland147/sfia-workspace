@@ -51,7 +51,7 @@ export type TechnicalContractBody = {
       sdkReport: string;
       reviewHandoff: string;
       gitProductions: string;
-      /** Format text frozen for this version. Absent means a revision is required before a new effect. */
+      /** Frozen v1 format text, when that version recorded one. Absence is not a revision order. */
       restitutionFormatText?: string;
     };
   };

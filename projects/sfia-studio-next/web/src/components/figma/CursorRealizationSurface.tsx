@@ -1251,6 +1251,7 @@ export function CursorRealizationSurface(props: {
       onSurfaceHero?.(null);
       return;
     }
+    notifyInspection?.(false);
     const heroTriple = followedAttempt.live.tripleRestitution;
     const heroObservations = followedAttempt.live.observations ?? [];
     const heroContract = contracts.find((item) => item.id === followedAttempt.plan.contractId)?.body ?? null;
@@ -1289,7 +1290,7 @@ export function CursorRealizationSurface(props: {
         ? "Synthèse originale reçue, rattachée à la tentative. Les preuves détaillées restent consultables."
         : projected.description,
     });
-  }, [mode, followedAttempt, followPanel, onSurfaceHero, contracts]);
+  }, [mode, followedAttempt, followPanel, onSurfaceHero, contracts, notifyInspection]);
 
   if (mode === "execution" && followedAttempt) {
     const contract = contracts.find((item) => item.id === followedAttempt.plan.contractId) ?? null;

@@ -61,11 +61,17 @@ describe("contract discovery presentation", () => {
     const reading = projectContractReading(row, "full", 200);
     expect(reading.coverage).toBe("PAGE");
     expect(reading).not.toHaveProperty("instruction");
-    expect(reading.nextOffset).toBeGreaterThan(0);
+    expect(reading.nextOffset).toBe(200);
     expect(reading.note).toMatch(/nextOffset/);
-    const rest = projectContractReading(row, "full", 200, reading.nextOffset ?? 0);
-    expect(rest.offset).toBe(reading.nextOffset);
-    expect((reading.excerpt?.length ?? 0) + (rest.excerpt?.length ?? 0)).toBe(reading.chars);
+    let offset: number | null = 0;
+    let gathered = "";
+    for (let step = 0; step < 80 && offset != null; step += 1) {
+      const page = step === 0 ? reading : projectContractReading(row, "full", 200, offset);
+      gathered += "excerpt" in page ? page.excerpt : "";
+      offset = page.nextOffset;
+      if (page.nextOffset == null) break;
+    }
+    expect(gathered.length).toBe(reading.chars);
   });
 
   it("returns the executor when the contract fits the budget and refuses a conflicting version", () => {

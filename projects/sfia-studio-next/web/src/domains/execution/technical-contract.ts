@@ -119,7 +119,10 @@ export function projectIntegralContract(input: {
           `- ${input.body.acceptance.commonObligations.sdkReport}`,
           `- ${input.body.acceptance.commonObligations.reviewHandoff}`,
           `- ${input.body.acceptance.commonObligations.gitProductions}`,
-          inspectedRestitutionFormat(input.body.acceptance.commonObligations.restitutionFormatText),
+          ...(input.body.acceptance.commonObligations.formatVersion === "v1" ||
+          input.body.acceptance.commonObligations.restitutionFormatText
+            ? [inspectedRestitutionFormat(input.body.acceptance.commonObligations.restitutionFormatText)]
+            : []),
         ]
       : ["- Aucune obligation commune n'est enregistrée sur cette version."]),
     "",

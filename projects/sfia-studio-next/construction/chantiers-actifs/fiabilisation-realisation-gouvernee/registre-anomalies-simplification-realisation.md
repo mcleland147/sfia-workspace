@@ -122,7 +122,7 @@ Dette mineure non bloquante proposée par ChatGPT : (1) helper `gitSourceAccessI
 
 ## 9. Finalisation après S1–S4 — registre courant (12/12/2026)
 
-Sources : [décision Morris](../../../governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md), [architecture §18](contrat-architecture-simplification-realisation.md), [suivi §37](suivi-macro-lot.md), [investigation Git](https://github.com/mcleland147/sfia-workspace/blob/22dac712c812f87b65af892bfb4c7621e838fd24/sfia-review-handoff/latest-chatgpt-review.md). Référence runtime d7ee47c5 / ZXv-czGJ0corKYJr7uemN. État de toutes les entrées : OPEN / NOT IMPLEMENTED ; IDs de suivi, pas noms produit. Priorités ci-dessous proposées pour organiser la revue, pas arbitrage métier indépendant.
+Sources : [décision Morris](../../../governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md), [architecture §18](contrat-architecture-simplification-realisation.md), [suivi §37](suivi-macro-lot.md), [investigation Git](https://github.com/mcleland147/sfia-workspace/blob/22dac712c812f87b65af892bfb4c7621e838fd24/sfia-review-handoff/latest-chatgpt-review.md). Référence runtime RECETTE d7ee47c5 / ZXv-czGJ0corKYJr7uemN, non modifiée. Le candidat DEV de ce lot implémente LECT-01 à LECT-04, S4-ARB-01, S1-OBS-01/02, UX-01 (CSS), UX-02 (consigne et rendu Markdown déjà présent), 24-R3 (fait applicatif après persistance) et S4-OBS-01 (en-tête de suivi). S4-OBS-02/03 restent une réserve : activités fournisseur non réécrites, doublons consécutifs identiques retirés à l'affichage. IDs de suivi, pas noms produit. Réception non prononcée.
 
 | ID | Constat / portée | Action et exit proof |
 |---|---|---|

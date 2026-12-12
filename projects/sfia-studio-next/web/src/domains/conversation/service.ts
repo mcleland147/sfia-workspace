@@ -4827,6 +4827,13 @@ export async function postUserMessageAndNora(
   let continueFailedAfterEffect = false;
   let restitutionPending = false;
   let assistantBody = reply.content;
+  if (preparedContract?.contractId && contractPreparation?.recorded) {
+    assistantBody = [
+      reply.content.trimEnd(),
+      "",
+      `Fait applicatif : la version ${preparedContract.version} est enregistrée (${preparedContract.contractId}, empreinte ${preparedContract.fingerprint}, statut ${preparedContract.status}). Le texte enregistré est celui de cette version. Cette note n'est pas une nouvelle version et n'autorise rien.`,
+    ].join("\n");
+  }
   if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
     const reviseRefused = qualification.intents.some(
       (intent) =>
