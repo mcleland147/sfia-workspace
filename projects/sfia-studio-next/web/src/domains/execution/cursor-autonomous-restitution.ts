@@ -159,15 +159,11 @@ export function restitutionBootAction(input: {
   if (!isTerminal(input.live, input.status)) return "skip";
   if (transientGitReadPending(input.live)) return "collect";
   const status = input.live.restitutionPipelineStatus ?? null;
-  const concluded = Boolean(input.live.tripleRestitution?.collectedAt || input.live.restitutionCompletedAt);
-  if (status === "COMPLETE") return "skip";
-  if (status === "PARTIAL" || status === "FAILED") {
-    if (concluded) return "skip";
-    if (status === "FAILED" && input.live.restitutionQualificationId) return "skip";
-    return "collect";
-  }
+  if (input.live.restitutionCompletedAt || status === "COMPLETE") return "skip";
+  if (status === "FAILED" && input.live.restitutionQualificationId) return "skip";
+  if (input.live.tripleRestitution?.collectedAt) return "qualify";
+  if (status === "PARTIAL" || status === "FAILED") return "collect";
   if (status === "QUALIFYING" || status === "NORA") return "qualify";
-  if (concluded) return "skip";
   if (status === "COLLECTING" || status === "IDLE" || status == null) return "collect";
   return "skip";
 }
@@ -541,8 +537,8 @@ export async function buildVerifiedEvidenceFromWorkspace(input: {
         );
         if (contentOk.ok) {
           level = "CONTENT_EVALUATED";
-          verified = true;
-          note = contentOk.note;
+          verified = false;
+          note = `${contentOk.note} — observation technique, pas une satisfaction métier`;
         } else if (/INSUFFICIENT/i.test(contentOk.note)) {
           level = "INSUFFICIENT";
           verified = false;
@@ -1418,7 +1414,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
         )
         .returning({ id: effectAttempts.id });
       if (!cas[0]) return { wrote: false as const, reason: "OWNERSHIP" as const };
-      if (analysisAttached) {
+      if (analysisAttached || !noraMarkdown) {
         return { wrote: true as const, reason: "OK" as const };
       }
       const avis = await tx

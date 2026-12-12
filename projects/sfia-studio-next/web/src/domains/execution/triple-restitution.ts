@@ -222,7 +222,7 @@ async function readExact(input: {
   repositoryId: string;
   commitSha: string;
   path: string;
-}): Promise<{ content: string; blobSha: string | null; error: string | null }> {
+}): Promise<{ content: string; blobSha: string | null; error: string | null; contentKind: string | null }> {
   try {
     const commit = await readGitCommit({
       pilotId: input.pilotId,
@@ -231,7 +231,7 @@ async function readExact(input: {
       ref: input.commitSha,
     });
     if (commit.sha.toLowerCase() !== input.commitSha.toLowerCase()) {
-      return { content: "", blobSha: null, error: "COMMIT_SHA_MISMATCH" };
+      return { content: "", blobSha: null, error: "COMMIT_SHA_MISMATCH", contentKind: null };
     }
     const file = await readGitFile({
       pilotId: input.pilotId,
@@ -240,10 +240,15 @@ async function readExact(input: {
       path: input.path,
       ref: input.commitSha,
     });
-    return { content: file.content, blobSha: file.provenance.blobSha ?? null, error: null };
+    return {
+      content: file.content,
+      blobSha: file.provenance.blobSha ?? null,
+      error: null,
+      contentKind: file.contentKind ?? "text",
+    };
   } catch (error) {
     const message = error instanceof StudioError ? error.message : "GIT_READ_FAILED";
-    return { content: "", blobSha: null, error: message.slice(0, 160) };
+    return { content: "", blobSha: null, error: message.slice(0, 160), contentKind: null };
   }
 }
 
@@ -355,7 +360,16 @@ export async function collectTripleRestitution(input: {
         candidate.repository &&
         (candidate.handoffCommitSha || candidate.workSha),
     );
-    if (!candidate || (!validation.ok && (validation.kind !== "incomplete" || !refsUsable))) {
+    const explicitRejection =
+      original.parseStatus === "rejected" ||
+      (!validation.ok && (validation.kind === "rejected" || validation.kind === "too_large"));
+    if (explicitRejection) {
+      sdk = {
+        ...sdk,
+        availability: "rejected",
+        reason: (!validation.ok ? validation.errors[0] : original.parseErrors[0]) ?? original.parseStatus,
+      };
+    } else if (!candidate || (!validation.ok && (validation.kind !== "incomplete" || !refsUsable))) {
       sdk = {
         ...sdk,
         availability: "format_incomplete",
@@ -720,19 +734,17 @@ export async function collectTripleRestitution(input: {
   ).canonical;
   const reportRejected = sdk.availability === "rejected" || sdk.availability === "incoherent";
   const priorRefs = prior?.productionRefs ?? [];
-  const retryable = priorRefs.some(
-    (item) => item.availability === "inaccessible" || item.availability === "not_observed",
-  );
-  if (
-    original?.originalText &&
-    !original.secretRestricted &&
-    !reportRejected &&
-    (priorRefs.length === 0 || retryable)
-  ) {
+  if (original?.originalText && !original.secretRestricted && !reportRejected) {
     const pieces = parseMinimalGitPieces(original.originalText);
     if (pieces.length > 0) {
       const sources = await listProjectGitSources(input.pilotId, input.projectId);
-      const kept = priorRefs.filter(
+      const seeded: NonNullable<TripleRestitution["productionRefs"]> = [...productionRefs];
+      for (const earlier of priorRefs) {
+        if (!seeded.some((item) => productionRefIdentity(item) === productionRefIdentity(earlier))) {
+          seeded.push(earlier);
+        }
+      }
+      const kept = seeded.filter(
         (item) => item.availability !== "inaccessible" && item.availability !== "not_observed",
       );
       const nextRefs: NonNullable<TripleRestitution["productionRefs"]> = [...kept];
@@ -786,12 +798,19 @@ export async function collectTripleRestitution(input: {
           commitSha: piece.commit,
           path: piece.path,
         });
+        const notConsultable =
+          !pieceRead.error &&
+          (pieceRead.contentKind === "binary" || pieceRead.contentKind === "too_large");
         nextRefs.push({
           path: piece.path,
           commitSha: piece.commit,
           repository: canonicalPiece,
-          availability: pieceRead.error ? "inaccessible" : "accessible",
-          reason: pieceRead.error ?? "CONTENT_ACCESSIBLE_ATTRIBUTION_UNPROVEN",
+          availability: pieceRead.error ? "inaccessible" : notConsultable ? "received" : "accessible",
+          reason: pieceRead.error
+            ? pieceRead.error
+            : notConsultable
+              ? "CONTENT_PRESENT_NOT_CONSULTABLE"
+              : "CONTENT_ACCESSIBLE_ATTRIBUTION_UNPROVEN",
         });
       }
       productionRefs = nextRefs;

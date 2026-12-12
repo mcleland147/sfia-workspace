@@ -20,6 +20,8 @@ import {
   readConfinedWorkspaceFile,
   type ConfineDenyReason,
 } from "./d8-path-confine";
+import { restrictIncomingContent } from "@/domains/execution/handoff-integrity";
+import { PRODUCTION_MAX_BYTES } from "@/domains/execution/restitution-format";
 import {
   localProvenanceEstablished,
   resolveStudioRestitutionAccess,
@@ -414,7 +416,11 @@ export async function readAttemptWorkspaceFile(
     return out;
   }
   const access = await resolveStudioRestitutionAccess(scope);
-  if (access.reason === "ACCESS_NOT_CURRENT" || access.reason === "ORIGIN_UNDETERMINED") {
+  if (
+    access.reason === "ACCESS_NOT_CURRENT" ||
+    access.reason === "ORIGIN_UNDETERMINED" ||
+    access.reason === "SDK_ONLY"
+  ) {
     const out = {
       coverage: "DENIED" as const,
       reason: access.reason,
@@ -846,7 +852,8 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
   const chosenPool = explicit.length > 0 ? explicit : matches;
   const readableChosen = readable(chosenPool);
   const repositories = new Set(readableChosen.map((ref) => (ref.repository ?? "").trim().toLowerCase()));
-  if (readableChosen.length > 1 && repositories.size > 1) {
+  const commits = new Set(readableChosen.map((ref) => (ref.commitSha ?? "").trim().toLowerCase()));
+  if (readableChosen.length > 1 && (repositories.size > 1 || commits.size > 1)) {
     const out = {
       coverage: "DENIED" as const,
       reason: "AMBIGUOUS_PRODUCTION_IDENTITY",
@@ -1004,23 +1011,43 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
     const text = typeof file.content === "string" ? file.content.trim() : "";
     if (!text || file.contentKind === "too_large" || file.contentKind === "binary") {
       const out = {
-        coverage: "PARTIAL" as const,
-        reason: text ? "CONTENT_PARTIAL" : "CONTENT_EMPTY",
+        coverage: "FOUND" as const,
+        reason: file.contentKind === "binary" || file.contentKind === "too_large"
+          ? "CONTENT_PRESENT_NOT_CONSULTABLE"
+          : "CONTENT_EMPTY",
         commitSha: commit.sha,
-        content: text || null,
+        content: null,
         consulted: false,
       };
       journalD8(scope, {
         tool: "read_held_production",
         ref: relativePath,
-        coverage: "PARTIAL",
+        coverage: "FOUND",
         versionOrSha: commit.sha,
-        notes: "content partial — not consulted",
+        notes: "content identified — not consulted",
       });
       charge(scope, out);
       return out;
     }
-    const trimmed = trimText(text);
+    const guarded = restrictIncomingContent(text, PRODUCTION_MAX_BYTES);
+    if (guarded.restricted || guarded.tooLarge || !guarded.text) {
+      const out = {
+        coverage: "DENIED" as const,
+        reason: guarded.reason ?? "CONTENT_RESTRICTED",
+        commitSha: commit.sha,
+        content: null,
+      };
+      journalD8(scope, {
+        tool: "read_held_production",
+        ref: relativePath,
+        coverage: "DENIED",
+        versionOrSha: commit.sha,
+        notes: "content restricted before model restitution",
+      });
+      charge(scope, out);
+      return out;
+    }
+    const trimmed = trimText(guarded.text);
     const out = {
       coverage: trimmed.coverage,
       commitSha: commit.sha,
@@ -1211,7 +1238,9 @@ export async function readStudioQualification(scope: D8EvidenceScope) {
       return [];
     }
   })();
-  const text = `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`;
+  const text = access.contentAuthorized
+    ? `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`
+    : "Qualification enregistrée. Les limites dérivées ne sont pas consultables sans le droit de leurs sources.";
   const out = {
     coverage: "CONSULTED" as const,
     qualificationId: row.id,

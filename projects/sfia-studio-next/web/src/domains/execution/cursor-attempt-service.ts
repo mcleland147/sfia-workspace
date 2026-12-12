@@ -2760,19 +2760,27 @@ async function presentLiveForConsultation(
     reportAccess === "not_collected" ||
     reportAvailability === "rejected" ||
     reportAvailability === "incoherent" ||
-    live.sdkOriginalReport?.secretRestricted === true;
+    live.sdkOriginalReport?.secretRestricted === true ||
+    live.sdkOriginalReport?.parseStatus === "rejected" ||
+    live.sdkOriginalReport?.parseStatus === "too_large";
   const guardedReport = !reportDenied && live.reportMarkdown
     ? restrictIncomingContent(live.reportMarkdown, SDK_REPORT_MAX_BYTES)
     : null;
+  const guardedOriginal = !reportDenied && live.sdkOriginalReport?.originalText
+    ? restrictIncomingContent(live.sdkOriginalReport.originalText, SDK_REPORT_MAX_BYTES)
+    : null;
+  const reportText =
+    guardedReport && !guardedReport.restricted && !guardedReport.tooLarge ? guardedReport.text : null;
+  const originalText =
+    guardedOriginal && !guardedOriginal.restricted && !guardedOriginal.tooLarge ? guardedOriginal.text : null;
   const { studioQualificationObservations: _internalObservations, ...consultable } = live;
   const base = {
     ...consultable,
-    reportMarkdown:
-      guardedReport && !guardedReport.restricted && !guardedReport.tooLarge ? guardedReport.text : null,
+    reportMarkdown: reportText,
     sdkOriginalReport: live.sdkOriginalReport
       ? {
           ...live.sdkOriginalReport,
-          originalText: reportDenied ? null : live.sdkOriginalReport.originalText,
+          originalText,
         }
       : live.sdkOriginalReport,
   };
@@ -2784,6 +2792,7 @@ async function presentLiveForConsultation(
   const guardedManifest = triple.manifestText
     ? restrictIncomingContent(triple.manifestText, MANIFEST_MAX_BYTES)
     : null;
+  const handoffRepository = canonicalGitHubRepository(triple.handoff.repository ?? null).canonical;
   const visibleTriple = {
     ...triple,
     handoffMarkdown:
@@ -2791,15 +2800,20 @@ async function presentLiveForConsultation(
     manifestText:
       guardedManifest && !guardedManifest.restricted && !guardedManifest.tooLarge ? guardedManifest.text : null,
   };
-  const declared = visibleTriple.handoff.repository ?? visibleTriple.productions.repository ?? null;
-  const canonical = canonicalGitHubRepository(declared);
-  const repository = canonical.canonical;
+  const productionRepository = canonicalGitHubRepository(visibleTriple.productions.repository ?? null).canonical;
   const { listProjectGitSources, readGitFile } = await import("@/domains/integrations/resource-service");
   const sources = await listProjectGitSources(pilotId, projectId);
-  const source = sources.find((item) => item.fullName === repository);
+  const handoffSource = handoffRepository
+    ? sources.find((item) => item.fullName === handoffRepository) ?? null
+    : null;
+  const source = productionRepository
+    ? sources.find((item) => item.fullName === productionRepository) ?? null
+    : null;
   const refsHaveRepository = (visibleTriple.productionRefs ?? []).some((item) => item.repository?.trim());
-  if (!source && !refsHaveRepository) {
-    const currentAccess = !declared ? "not_collected" as const : !repository ? "unidentified" as const : "inaccessible" as const;
+  if (!handoffSource && !source && !refsHaveRepository) {
+    const currentAccess = !handoffRepository && !productionRepository
+      ? "not_collected" as const
+      : "inaccessible" as const;
     return {
       ...base,
       tripleRestitution: {
@@ -2823,7 +2837,7 @@ async function presentLiveForConsultation(
   );
   const productionRefs = [];
   for (const item of (visibleTriple.productionRefs ?? []).slice(0, 12)) {
-    const itemRepository = item.repository?.trim() || (explicitRepositories.size === 0 ? repository : "");
+    const itemRepository = item.repository?.trim() || (explicitRepositories.size === 0 ? productionRepository ?? "" : "");
     const itemSource = sources.find((candidate) => candidate.fullName === itemRepository) ?? null;
     if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible" || !itemSource) {
       productionRefs.push({
@@ -2857,11 +2871,17 @@ async function presentLiveForConsultation(
       });
     }
   }
+  const handoffAuthorized = Boolean(handoffSource);
   return {
     ...base,
     tripleRestitution: {
       ...visibleTriple,
-      handoff: { ...visibleTriple.handoff, currentAccess: source ? "authorized" : "unidentified" },
+      handoffMarkdown: handoffAuthorized ? visibleTriple.handoffMarkdown : null,
+      manifestText: handoffAuthorized ? visibleTriple.manifestText : null,
+      handoff: {
+        ...visibleTriple.handoff,
+        currentAccess: handoffAuthorized ? "authorized" : handoffRepository ? "inaccessible" : "unidentified",
+      },
       productions: { ...triple.productions, currentAccess: source ? "authorized" : "unidentified" },
       productionRefs,
     },

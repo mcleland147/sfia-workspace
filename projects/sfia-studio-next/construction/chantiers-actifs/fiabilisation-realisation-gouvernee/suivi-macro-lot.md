@@ -792,3 +792,11 @@ Revue ChatGPT de `8ef01c94` : les consommateurs du dossier ne lisaient pas les m
 **Preuves.** Parcours intégrés PostgreSQL : rapport seul disponible sans qualification ; rapport et fichier Git consultés, puis fichier refusé après révocation pendant que le rapport reste lu. 25 suites, 196 PASS. Build de production à qualifier dans le même cycle. Navigateur authentifié NOT RUN. RECETTE non modifiée.
 
 **Statut :** N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; R5 IN PROGRESS ; ML5 OPEN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 34. Checkpoint — fermeture des anomalies E1–E12 et R1–R5 — 12/12/2026
+
+GO Morris de correction intégrée sur le registre `aad6ff0f`. Pas de nouvelle architecture.
+
+La projection ne laisse plus le handoff ou le manifeste parce qu'une production a un autre dépôt. POST dispatch réutilise la projection de stop et reconcile. Sans droit Git, les dérivés ne sont pas rendus à Nora et le workspace n'est pas ouvert par le seul rapport SDK. Un rejet explicite reste un rejet. Les pièces v1 et les fences coexistent. Deux SHA du même chemin ne sont pas choisis au hasard. `collectedAt` ne termine plus le dossier. Une référence inaccessible empêche une complétude globale. L'heuristique de jetons n'est plus une satisfaction. Une qualification historique n'est pas réécrite sans avis.
+
+**Preuves.** 25 suites, 197 PASS. Build PASS. Navigateur authentifié NOT RUN. RECETTE inchangée. Le détail est dans le registre, section 6.

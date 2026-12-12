@@ -341,6 +341,13 @@ describe("restitution boot", () => {
       live: { restitutionPipelineStatus: "PARTIAL" },
     })).toBe("collect");
     expect(restitutionBootAction({
+      status: "COMPLETED",
+      live: {
+        restitutionPipelineStatus: "PARTIAL",
+        tripleRestitution: { collectedAt: "t", sdk: { availability: "received", provenance: "SDK" }, handoff: { availability: "not_received", provenance: "GIT" }, productions: { availability: "not_observed", provenance: "GIT" } },
+      },
+    })).toBe("qualify");
+    expect(restitutionBootAction({
       status: "FAILED",
       live: { restitutionPipelineStatus: "FAILED", restitutionQualificationId: "rq_1" },
     })).toBe("skip");
@@ -432,6 +439,10 @@ describe("observation integrity", () => {
     expect(restitutionCollectionConcluded({
       restitutionPipelineStatus: "PARTIAL",
       tripleRestitution: { collectedAt: "t" },
+    })).toBe(false);
+    expect(restitutionCollectionConcluded({
+      restitutionPipelineStatus: "PARTIAL",
+      restitutionCompletedAt: "t",
     })).toBe(true);
     expect(restitutionCollectionConcluded({ restitutionPipelineStatus: "PARTIAL" })).toBe(false);
     expect(restitutionCollectionConcluded({ restitutionPipelineStatus: "COLLECTING" })).toBe(false);

@@ -81,6 +81,7 @@ export type FollowupSource = {
   /** Absent means the piece is expected. Historical callers keep that reading. */
   handoffExpectation?: "expected" | "not_planned" | "unknown";
   productionsExpectation?: "expected" | "not_planned" | "unknown";
+  productionRefs?: Array<{ availability?: string | null }> | null;
 };
 
 export type RealizationFollowupView = {
@@ -195,7 +196,13 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
   const expectationOpen =
     expectationUnresolved(input.handoffAvailability, input.handoffExpectation) ||
     expectationUnresolved(input.productionsAvailability, input.productionsExpectation);
+  const productionGap =
+    input.productionsExpectation === "expected" &&
+    (input.productionRefs ?? []).some(
+      (item) => item.availability !== "accessible" && item.availability !== "publication_observed",
+    );
   const expectedComplete =
+    !productionGap &&
     !expectationOpen &&
     !expectedGap(input.sdkAvailability, "expected") &&
     !expectedGap(input.handoffAvailability, input.handoffExpectation) &&

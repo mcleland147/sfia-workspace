@@ -179,7 +179,9 @@ export async function resolveRealizationContinuityContext(input: {
       : factualOpen
         ? "authorized"
         : "unavailable";
-  const structured = status === "authorized" ? await structuredReading(input, analysis) : emptyReading();
+  const structured = status === "authorized"
+    ? await structuredReading(input, analysis, access.contentAuthorized)
+    : emptyReading();
   return {
     status,
     attemptId: attempt.id,
@@ -210,6 +212,7 @@ export function realizationSelectionBinding(input: {
   attemptId?: string | null;
   observedSnapshotRef?: string | null;
   observedQualificationId?: string | null;
+  dossierVersion?: number | null;
 } | null): string {
   const attemptId = input?.attemptId?.trim() ?? "";
   if (!attemptId) return "";
@@ -218,6 +221,7 @@ export function realizationSelectionBinding(input: {
     attemptId,
     input?.observedSnapshotRef?.trim() ?? "",
     input?.observedQualificationId?.trim() ?? "",
+    input?.dossierVersion == null ? "" : String(input.dossierVersion),
   ].join(":");
 }
 
@@ -250,7 +254,9 @@ function corroboratedCriterion(evaluation: StoredEvaluation): ContinuityCriterio
 async function structuredReading(
   input: { pilotId: string; projectId: string; attemptId: string },
   analysis: RealizationAnalysis | null,
+  gitAuthorized: boolean,
 ): Promise<{ criteria: ContinuityCriterion[]; establishedGaps: ContinuityGap[]; declarations: string[] }> {
+  if (!gitAuthorized) return emptyReading();
   const row = (
     await db
       .select({ rubricsJson: realizationQualifications.rubricsJson })

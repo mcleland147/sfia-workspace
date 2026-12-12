@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 12/12/2026 — fermeture des anomalies de restitution
+
+E1–E12 et R1–R5 instruits. Projection par pièce, rejet non exploitable, union des formats Git, conclusion distincte de la collecte, pas de satisfaction métier heuristique. 197 PASS sur 25 suites. Build PASS. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.
+
 ## Checkpoint — 12/12/2026 — convergence des consommateurs
 
 Attentes du contrat exact partagées par le pipeline, l'API et l'interface. Rapport Markdown exploitable sans v1. Accès SDK indépendant des droits Git. Identité dépôt + SHA + chemin. Parcours A et B intégrés. 196 PASS sur 25 suites. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.

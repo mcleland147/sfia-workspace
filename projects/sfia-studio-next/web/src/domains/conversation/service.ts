@@ -1569,6 +1569,7 @@ export async function postUserMessageAndNora(
           attemptId: hintedAttempt,
           observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
           observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+          dossierVersion: continuity?.dossierVersion ?? null,
         }
       : null,
   );

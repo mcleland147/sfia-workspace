@@ -1,7 +1,7 @@
 # Registre des anomalies — fermeture de la simplification de la réalisation gouvernée
 
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
-Statut : périmètre et quatre ensembles de traitement validés par Morris ; anomalies OPEN — NON CORRIGÉES. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
+Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
 Référence auditée : [ef53e981](https://github.com/mcleland147/sfia-workspace/commit/ef53e9811a055669b1a1921117a1f151d38fef3e), branche `fix/next-governed-realization` ; main c2fd6f0551ae396d07a6e1d108a7b906b1702a43 ; RECETTE rapportée 85835e4f, non observée localement par ChatGPT.
 Sources : [contrat d'architecture V0.2](contrat-architecture-simplification-realisation.md), §§11–15 ; [suivi du macro-lot](suivi-macro-lot.md), §§31–33 ; D6/D7/D8/D9 ; décisions Morris 05/06/09 et 12 décembre ; [diff cumulé](https://github.com/mcleland147/sfia-workspace/compare/85835e4f7e8a8ba9b704168289eabbda0d274860...ef53e9811a055669b1a1921117a1f151d38fef3e) ; handoff 41bcc45f (196 PASS/25 suites et build rapportés ; navigateur NOT RUN).
 Revue ChatGPT : 40 fichiers au différentiel (19 source, 11 tests, 10 docs), principaux propriétaires et consommateurs, 17 routes réalisation. Constats statiques, pas de fuite ni crash reproduit ; dépendances transitives et runtime local non exhaustivement démontrés. Handoff FULL incomplet, complété par lecture Git.
@@ -52,3 +52,29 @@ Parcours intégrés : A rapport seul (Markdown libre et négatifs rejet/secret/i
 Pour chaque E/R, renseigner dans ce registre : état OPEN / IMPLEMENTED / COVERAGE VERIFIED / NOT_APPLICABLE justifié / BLOCKED, source corrigée, test exécuté et résultat, limite éventuelle ; ne pas déclarer BEHAVIOR PROVEN au-delà du périmètre testé ni ADOPTED. Une preuve échouée ou manquante reste visible. Cursor renseigne les résultats de construction et ChatGPT revoit au SHA publié ; Morris décide des gates suivants.
 
 Sortie : source DEV publiée et relue au SHA exact sous mandat borné, documentation as-built et registre synchronisés, review pack FULL + handoff canonique vérifié. Réception DEV et promotion RECETTE distinctes. Pas de mutation RECETTE, reprise Procura/S2/V2, PR, merge, release, migration, changement de configuration LIVE ni N07. R5 IN PROGRESS ; ML5 OPEN ; N05 FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## 6. Fermeture de construction — 12/12/2026
+
+Campagne : 25 suites du contrat V0.2, 197 PASS. Build de production PASS. Navigateur authentifié NOT RUN : le harness existant active un login de test, non autorisé sur DEV ni RECETTE. Les deux suites qui séparent 25 de l'annonce antérieure « 27 » ne sont pas nommées dans le handoff `41bcc45f` ; la liste exécutée est celle du contrat d'architecture V0.2, section 12.
+
+| ID | Résultat | Preuve | Statut |
+|---|---|---|---|
+| E1 | Le markdown et le manifeste du handoff ne sortent que si le dépôt du handoff est autorisé. Une production d'un autre dépôt ne les conserve pas. | `presentLiveForConsultation` ; C4 « does not return a sensitive production » | COVERAGE VERIFIED |
+| E2 | POST dispatch passe par `presentCursorResultForPilot`, y compris le retour terminal. | route dispatch ; même projecteur que stop et reconcile | IMPLEMENTED |
+| E3 | Sans droit Git, les critères, écarts et limites dérivés ne sont pas rendus. Le verdict détaillé non plus. Le stockage n'est pas réécrit. | `structuredReading`, `readStudioQualification`, `presentStoredQualification` | IMPLEMENTED |
+| E4 | `readHeldProduction` applique `restrictIncomingContent` avant le texte rendu à Nora. Un secret ou un dépassement ne renvoie pas de contenu. | lecture D8 | IMPLEMENTED |
+| E5 | `SDK_ONLY` refuse la lecture workspace. Le rapport SDK ne donne pas ce droit. | `readAttemptWorkspaceFile` | IMPLEMENTED |
+| E6 | Un rejet explicite ou un dépassement reste `rejected`. Un Markdown sans JSON reste `format_incomplete` exploitable. Aucune fence n'est lue sur un rapport rejeté. | collecteur ; parcours A | COVERAGE VERIFIED |
+| E7 | Les pièces v1 du passage et les fences sont unies par dépôt, SHA et chemin. Une référence rejetée n'est pas réhabilitée. | `collectTripleRestitution` | IMPLEMENTED |
+| E8 | Deux SHA ou deux dépôts pour le même chemin sont refusés, sans prendre le premier. | `readHeldProduction` | IMPLEMENTED |
+| E9 | `collectedAt` ne conclut plus le dossier. `restitutionCompletedAt` le conclut. Un crash entre les deux reprend par `qualify`, sans redispatch. | tests boot et `restitutionCollectionConcluded` | COVERAGE VERIFIED |
+| E10 | Une référence inaccessible, rejetée ou non observée empêche de déclarer la production complète. | `realization-dossier.test.ts` | COVERAGE VERIFIED |
+| E11 | Une correspondance de contenu reste une observation technique. `verified` n'est plus vrai pour cette heuristique. | `buildVerifiedEvidenceFromWorkspace` | IMPLEMENTED |
+| E12 | Sans avis Nora produit, la qualification historique n'est pas réécrite. | transaction d'avis, saut si markdown absent | IMPLEMENTED |
+| R1 | Un binaire ou un fichier trop grand est identifié, pas consulté, et ne boucle pas comme une lecture inaccessible. | `CONTENT_PRESENT_NOT_CONSULTABLE` | IMPLEMENTED |
+| R2 | Une pièce inaccessible reste reprise. Le boot ne rejoue pas un dossier déjà conclu. | `restitutionGitPiecesRetryNeeded`, boot | COVERAGE VERIFIED |
+| R3 | L'ouverture du dossier ne poste pas de qualification. Le POST explicite historique reste. N07 n'est pas construit. | parcours A, aucune ligne automatique | COVERAGE VERIFIED |
+| R4 | Le rattachement de conversation inclut la version factuelle du dossier, sans qualification artificielle. | `realizationSelectionBinding` | IMPLEMENTED |
+| R5 | Le suivi reçoit les références individuelles. Une production attendue incomplète n'est plus affichée comme complète. | `projectRealizationFollowup` | IMPLEMENTED |
+
+Limite commune : pas de preuve navigateur authentifiée, pas de Nora LIVE, pas de Git réel. Le contenu accessible n'est pas une attribution à Cursor.

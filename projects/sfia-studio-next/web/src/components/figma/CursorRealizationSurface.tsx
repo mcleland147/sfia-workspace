@@ -1267,6 +1267,7 @@ export function CursorRealizationSurface(props: {
       sdkAvailability: heroTriple?.sdk.availability,
       handoffAvailability: heroTriple?.handoff.availability,
       productionsAvailability: heroTriple?.productions.availability,
+      productionRefs: heroTriple?.productionRefs,
       handoffExpectation: heroExpectations.handoffExpectation,
       productionsExpectation: heroExpectations.productionsExpectation,
       currentAccessAuthorized:

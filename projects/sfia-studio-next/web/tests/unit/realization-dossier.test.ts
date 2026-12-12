@@ -128,6 +128,31 @@ describe("realization dossier", () => {
     expect(dossierIsListed(dossier.availability)).toBe(true);
   });
 
+  it("does not hide an inaccessible reference behind one accessible production", () => {
+    const dossier = assessRealizationDossier({
+      attemptId: "efx_gap",
+      status: "COMPLETED",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "expected",
+      live: {
+        terminalStatus: "finished",
+        sdkOriginalReport: { contentFingerprint: "sha", originalText: "rapport" },
+        tripleRestitution: {
+          sdk: { availability: "received", contentFingerprint: "sha" },
+          handoff: { availability: "not_received" },
+          productions: { availability: "publication_observed", commitSha: "a".repeat(40) },
+          productionRefs: [
+            { path: "docs/note.md", availability: "accessible", commitSha: "a".repeat(40) },
+            { path: "docs/absent.md", availability: "inaccessible", commitSha: "a".repeat(40) },
+          ],
+        },
+      },
+    });
+    expect(dossier.availability).toBe("partial");
+    expect(dossier.limits).toContain("PRODUCTION_REFERENCE_GAP");
+    expect(dossier.limits).toContain("EXPECTED_RESTITUTION_ABSENT");
+  });
+
   it("keeps a partial dossier when an expected Git production is missing", () => {
     const dossier = assessRealizationDossier({
       attemptId: "efx_git_missing",

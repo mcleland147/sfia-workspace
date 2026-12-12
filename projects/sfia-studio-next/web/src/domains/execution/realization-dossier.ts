@@ -183,10 +183,19 @@ export function assessRealizationDossier(input: {
     input.manifest?.git?.tipSha ??
     (triple?.productionRefs ?? []).find((item) => item.commitSha)?.commitSha ??
     null;
+  const productionRefsForGap = triple?.productionRefs ?? [];
+  const productionGap = productionRefsForGap.some(
+    (item) =>
+      item.availability === "inaccessible" ||
+      item.availability === "rejected" ||
+      item.availability === "incoherent" ||
+      item.availability === "not_observed",
+  );
   const productionUsable =
     (triple?.productions?.availability === "publication_observed" ||
       (triple?.productions?.availability === "accessible" && Boolean(workSha))) &&
-    !accessBlocks(productionAccess);
+    !accessBlocks(productionAccess) &&
+    !productionGap;
   const forming =
     !established &&
     (input.live.restitutionPipelineStatus === "COLLECTING" ||
@@ -375,6 +384,7 @@ export function assessRealizationDossier(input: {
       ...(triple?.sdk?.availability === "format_incomplete" ? ["SDK_FORMAT_INCOMPLETE"] : []),
       ...(unknown ? ["EXPECTATION_NOT_ESTABLISHED"] : []),
       ...(missing ? ["EXPECTED_RESTITUTION_ABSENT"] : []),
+      ...(productionGap ? ["PRODUCTION_REFERENCE_GAP"] : []),
       ...contradictions.map(() => "DECLARED_OBSERVED_DIVERGENCE"),
       ...extraLimits,
     ],

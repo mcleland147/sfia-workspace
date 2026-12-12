@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 12/12/2026 — fermeture des anomalies de restitution
+
+Les pièces HTTP et D8 sont filtrées selon leur propre droit. Un rejet de rapport n'est plus exploitable. La collecte unit les formats v1 et la fence minimale. Le dossier n'est conclu qu'après `restitutionCompletedAt`. Une heuristique de contenu n'est plus une satisfaction métier. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. 25 suites, 197 PASS. Navigateur NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ## ÉTAT COURANT — 12/12/2026 — convergence du dossier de réalisation
 
 Les consommateurs lisent les attentes du contrat exact de la tentative. Le rapport Markdown original est consultable sans JSON v1 et sans droit Git. Les productions Git gardent le dépôt, le SHA et le chemin, et restent soumises aux droits courants. Aucun verdict métier n'est créé à la réception. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.

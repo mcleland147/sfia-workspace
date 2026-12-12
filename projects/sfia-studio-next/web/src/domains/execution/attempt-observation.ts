@@ -176,8 +176,7 @@ export function restitutionCollectionConcluded(live: {
 }): boolean {
   const status = live.restitutionPipelineStatus ?? null;
   if (status === "COMPLETE") return true;
-  const stamped = Boolean(live.tripleRestitution?.collectedAt || live.restitutionCompletedAt);
-  if ((status === "PARTIAL" || status === "FAILED") && stamped) return true;
+  if (live.restitutionCompletedAt) return true;
   if (status === "FAILED" && live.restitutionQualificationId) return true;
   return false;
 }
