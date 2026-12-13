@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.5 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.6 — dossier de travail candidat, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -235,9 +235,88 @@ Travail reste le canal d'investigation, de l'annonce synthétique et de la discu
 
 ### 4.6. Références de conception et suite
 
-Le wireframe interactif présenté à Morris le 13/12/2026 a utilisé les réalisations historiques Procura S4/S5 (§3.3) et un exemple de revue engineering : [Review Pack N05–N06](https://github.com/mcleland147/sfia-workspace/blob/6aa350e9e3f69ff6d206cbc5a43184dd7e325634/sfia-review-handoff/latest-chatgpt-review.md). Les appréciations de démonstration étaient illustratives, pas des bilans N07 produits. Le sélecteur de projet et le raccourci Voir les restitutions sont explicitement rejetés pour le produit. Les captures existantes et le code `RealizationBilan.tsx` constituent le point de départ de l'adaptation, non le contrat visuel cible. Aucun fichier Figma ou prototype source n'est publié par cette mise à jour ; le présent §4 décrit les éléments approuvés de manière autonome.
+Le wireframe interactif présenté à Morris le 13/12/2026 a utilisé les réalisations historiques Procura S4/S5 (§3.3) et un exemple de revue engineering : [Review Pack N05–N06](https://github.com/mcleland147/sfia-workspace/blob/6aa350e9e3f69ff6d206cbc5a43184dd7e325634/sfia-review-handoff/latest-chatgpt-review.md). Les appréciations de démonstration étaient illustratives, pas des bilans N07 produits. Le sélecteur de projet et le raccourci Voir les restitutions sont explicitement rejetés pour le produit. Les captures existantes et le code `RealizationBilan.tsx` constituent le point de départ de l'adaptation, non le contrat visuel cible. Figma n'est plus accessible à Morris ; aucun nouvel écran Figma n'est requis. La référence HTML autonome des trois onglets est conservée au §4.7. Elle porte uniquement sur le panneau droit, et non sur la refonte de l'espace projet ni de l'arborescence à gauche.
 
 La prochaine étape consiste à établir la correspondance des informations avec ces trois onglets et quatre sections, en distinguant données déjà détenues, contenu libre produit par Nora et références nécessaires. Définir ensuite la transmission, la persistance et les projections sur les mécanismes existants ; ne pas confondre structure de présentation et schéma physique. La taxonomie d'avis, la représentation éventuelle des écarts en données, les modalités de révision et les protections techniques restent à instruire, seulement selon les usages réels. Pas de nouveau gate ou moteur.
+
+### 4.7. Référence visuelle autonome — panneau droit, trois onglets
+
+**Orientation Morris confirmée le 13/12/2026 :** utiliser le wireframe approuvé comme base visuelle de l'évolution ciblée du panneau droit de Résultats & preuves. Le panneau gauche reste sensiblement identique ; pas de refonte globale, pas de dépendance à Figma. Retirer les éléments superflus et privilégier une lecture rédactionnelle continue de l'analyse, plutôt qu'une mosaïque de cartes.
+
+Le bloc HTML ci-dessous est une reconstitution autonome du prototype conversationnel avec les corrections Morris : aucun sélecteur de projet ni raccourci Voir les restitutions, accès Voir le contrat conservé, trois onglets, analyse libre avec titres/listes et séparateurs fins entre ses quatre sections. Les tableaux et les accès aux pièces sont conservés dans les deux onglets complémentaires. Les données d'exemple Procura S5 sont illustratives ; il ne s'agit pas d'une qualification N07 réelle. Les références Git historiques sont celles décrites au §3.3. Les textes originaux du contrat et du SDK ne sont pas inclus ; les accès correspondants sont explicitement simulés.
+
+**Utilisation par Cursor lors d'un futur mandat de construction :** lire d'abord les §§4.1–4.5, extraire intégralement le bloc HTML situé entre les deux marqueurs ci-dessous dans un fichier local temporaire `wireframe-bilan-n07.html`, l'ouvrir dans un navigateur et sélectionner chacun des trois onglets. La maquette ne requiert ni installation ni service externe. Les liens Git sont des références de démonstration ; les modales illustrent les accès, pas leur implémentation cible. Reprendre la hiérarchie, l'espacement, les séparateurs, la lisibilité et la répartition des informations, tout en réutilisant les composants, styles, mécanismes de navigation et visionneuses existants de Studio. Les couleurs, dimensions et exemples de texte ne sont pas une obligation pixel-perfect. Ne pas copier les données fictives ou le code de démonstration dans le produit, créer un deuxième écran, ni déduire une autorisation de construction de cette annexe.
+
+**Contrôle de la référence :** rendu des trois onglets dans Chromium local, captures visuellement inspectées et navigation des trois onglets, ouverture/fermeture de l'aperçu SDK et lien vers Sources & preuves testés sans erreur JavaScript. Cela qualifie uniquement la maquette autonome, pas l'application Studio. Les trois captures PNG ont été exportées dans la conversation ; le code HTML reproductible est intégré ici, dans le seul fichier Git autorisé. Aucun fichier binaire supplémentaire n'est publié.
+
+<!-- BEGIN WIREFRAME BILAN N07 -->
+```html
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SFIA Studio Next — Référence visuelle N07</title>
+<style>
+:root{color-scheme:dark;--bg:#10141e;--panel:#151b29;--surface:#1a2334;--line:#303a50;--text:#e9edf7;--muted:#a3b0c7;--accent:#a9a2ff}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:14px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1000px;margin:auto}.context{color:var(--muted);font-size:12px;margin:0 0 12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}header{padding:22px 26px 18px;border-bottom:1px solid var(--line)}.eyebrow{font-size:11px;font-weight:650;color:var(--accent);letter-spacing:.3px}h1{font-size:23px;line-height:1.35;margin:5px 0 8px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 5px}p{margin:6px 0 12px}ul{padding-left:22px;margin:8px 0 12px}li+li{margin-top:5px}.meta,.muted,small{color:var(--muted)}.meta{font-size:12px}button,a{font:inherit}button{cursor:pointer;border:1px solid #3b465d;border-radius:6px;background:#1a2333;color:var(--text);padding:7px 12px}button:hover{background:#28334a}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}nav{display:flex;padding:0 18px;border-bottom:1px solid var(--line);gap:8px}nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);padding:14px 5px;font-weight:600}nav button[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--accent);background:#1b2233}.view{padding:24px 26px}.view[hidden]{display:none}.summary{padding:15px 18px;border-left:3px solid var(--accent);background:#1c2539;border-radius:6px;margin-bottom:24px}.summary p{margin:5px 0 0}.summary strong{font-size:15px}.jump{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin:-8px 0 24px}.section{scroll-margin:16px}.section+.section{border-top:1px solid var(--line);margin-top:24px;padding-top:24px}.recommend{background:#20283b;border:1px solid #454567;border-radius:8px;padding:14px 16px}.recommend p{margin:0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.stat{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:12px 15px}.stat strong{display:block;font-size:17px;margin-top:3px}table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0 18px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{background:#222c40;color:var(--muted);font-size:12px;font-weight:550}.source{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:12px 15px;margin:8px 0}.source strong{display:block}.source small{display:block;margin-top:3px}.source a,.source button{flex-shrink:0;font-size:12px}.ref{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:14px;overflow-wrap:anywhere}.ref code{font-size:12px;color:#c5cde1}footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 26px;border-top:1px solid var(--line)}dialog{max-width:min(560px,90vw);border:1px solid var(--line);border-radius:9px;padding:22px;background:var(--panel);color:var(--text)}dialog::backdrop{background:#070a12bb}.note{font-size:12px;color:var(--muted);margin:12px 0 0}.note p{margin:0} @media(max-width:600px){body{padding:10px}header,.view,footer{padding:16px}nav{padding:0 6px;gap:0}nav button{font-size:11px}h1{font-size:19px}.stats{grid-template-columns:1fr}.source{align-items:flex-start}th,td{padding:8px 6px}}@media print{body{padding:0}.view[hidden]{display:block}.view{break-before:page}nav,.jump,footer,button{display:none!important}.panel{border:0}}
+</style>
+</head>
+<body>
+<main>
+<p class="context">SFIA Studio / Procura / Résultats &amp; preuves — panneau droit uniquement · référence visuelle de conception</p>
+<article class="panel">
+<header>
+<div class="eyebrow">Traçabilité des décisions d’approbation dans Procura</div>
+<h1>Document technique sur les refus d’approbation Procura</h1>
+<p class="meta">Contrat V2 · Tentative 1 · Exécution terminée (historique)</p>
+<button data-dialog="contract">Voir le contrat</button>
+</header>
+<nav role="tablist" aria-label="Bilan de réalisation">
+<button id="tab-analysis" role="tab" aria-controls="analysis" aria-selected="true">Analyse Nora</button>
+<button id="tab-work" role="tab" aria-controls="work" aria-selected="false">Livrables &amp; vérifications</button>
+<button id="tab-sources" role="tab" aria-controls="sources" aria-selected="false">Sources &amp; preuves</button>
+</nav>
+<div id="analysis" class="view" role="tabpanel" aria-labelledby="tab-analysis">
+<div class="summary"><div class="eyebrow">Synthèse du bilan</div><strong>Favorable sur la portée documentaire</strong><p>Le livrable de conception est publié et s’appuie sur l’analyse précédente. Il distingue l’éligibilité de la décision de workflow. Les arbitrages métier restent ouverts avant une implémentation.</p></div>
+<div class="jump"><a href="#detail">Analyse détaillée ↓</a><a href="#limits">Écarts &amp; limites ↓</a><a href="#impact">Impact ↓</a><a href="#recommend">Recommandation ↓</a></div>
+<section class="section" id="detail"><h2>Analyse détaillée</h2><p class="muted">Objectif : concevoir et publier un document technique à partir de l’analyse préalable, sans modification de code ni exécution de tests selon le handoff.</p><h3>Adéquation du livrable</h3><p>Le document sépare le fonctionnement existant des propositions de conception et identifie trois scénarios distincts :</p><ul><li>Refus définitif de la demande.</li><li>Retour pour correction.</li><li>Nouvelle soumission après correction.</li></ul><h3>Continuité avec les travaux antérieurs</h3><p>Le document référence explicitement l’analyse S4. Le résultat REFUSE du module d’éligibilité ne constitue pas une décision métier persistée.</p><h3>Respect du périmètre et vérifications</h3><p>Le commit historique contient le document de conception et le Review Handoff, sans fichier de code métier dans ce diff. La revalidation de la base Git et l’absence de tests exécutés sont déclarées par Cursor.</p><a href="#sources" data-tab="sources">Consulter les sources de l’analyse ↗</a></section>
+<section class="section" id="limits"><h2>Écarts, réserves et limites</h2><h3>Périmètre de la preuve</h3><p>La publication documentaire est vérifiable dans Git ; elle ne démontre ni l’implémentation ni le comportement du futur workflow.</p><h3>Arbitrages métier ouverts</h3><p>Les règles de refus définitif, de correction et de nouvelle soumission restent à arbitrer. Elles ne constituent pas des décisions validées.</p></section>
+<section class="section" id="impact"><h2>Impact sur le projet</h2><p>Le document fournit une base exploitable pour préparer la suite, sans modifier le comportement du produit.</p></section>
+<section class="section" id="recommend"><h2>Recommandation</h2><div class="recommend"><p>Arbitrer les règles métier ouvertes avant de préparer la réalisation de la couche de décision et de persistance. Conserver la séparation entre éligibilité et workflow.</p></div></section>
+</div>
+<div id="work" class="view" role="tabpanel" aria-labelledby="tab-work" hidden>
+<h2>Résultats de la réalisation</h2><div class="stats"><div class="stat"><small>Livrables métier</small><strong>1 document</strong></div><div class="stat"><small>Tests &amp; contrôles</small><strong>Pas de tests exécutés</strong></div></div>
+<section class="section"><h2>Inventaire des livrables</h2><table><thead><tr><th>Fichier</th><th>Action</th><th>Observation</th></tr></thead><tbody><tr><td><a href="https://github.com/mcleland147/chantiers360/blob/900750a8175a703578b1013754236b80039f26ac/procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md" target="_blank" rel="noopener">APPROVAL-REFUSAL-DESIGN.md ↗</a></td><td>Création</td><td>Commit vérifié</td></tr></tbody></table><p class="muted">Le Review Handoff reste une restitution distincte, non un livrable métier.</p></section>
+<section class="section"><h2>Tests et vérifications</h2><table><thead><tr><th>Contrôle</th><th>Résultat</th><th>Origine</th></tr></thead><tbody><tr><td>Base Git</td><td>Revalidée</td><td>Déclaré par Cursor</td></tr><tr><td>Tests / build</td><td>Non exécutés</td><td>Hors périmètre déclaré</td></tr></tbody></table><p class="muted">Une déclaration de test n’est pas assimilée à une preuve d’exécution observée.</p></section>
+<section class="section"><h2>Publication Git</h2><div class="ref"><small>Branche</small><br><code>procura/approval-refusal-design-efx_f0794e2e</code><hr style="border:0;border-top:1px solid var(--line)"><small>Commit de référence</small><br><a href="https://github.com/mcleland147/chantiers360/commit/900750a8175a703578b1013754236b80039f26ac" target="_blank" rel="noopener"><code>900750a8175a703578b1013754236b80039f26ac</code> ↗</a></div></section>
+</div>
+<div id="sources" class="view" role="tabpanel" aria-labelledby="tab-sources" hidden>
+<section class="section"><h2>Restitutions et pièces de la réalisation</h2><p class="muted">Retrouver les originaux et leurs références exactes.</p>
+<div class="source"><div><strong>Contrat d’exécution autorisé</strong><small>Version 2 · référence historique</small></div><button data-dialog="contract">Consulter</button></div>
+<div class="source"><div><strong>Rapport SDK original</strong><small>Reçu selon le suivi historique</small></div><button data-dialog="sdk">Consulter</button></div>
+<div class="source"><div><strong>Review Handoff métier</strong><small>Git · 900750a8 · consulté pour la conception</small></div><a href="https://github.com/mcleland147/chantiers360/blob/900750a8175a703578b1013754236b80039f26ac/procura/approval-eligibility/REVIEW-HANDOFF.md" target="_blank" rel="noopener">Consulter ↗</a></div>
+<div class="source"><div><strong>APPROVAL-REFUSAL-DESIGN.md</strong><small>Production métier · 900750a8</small></div><a href="https://github.com/mcleland147/chantiers360/blob/900750a8175a703578b1013754236b80039f26ac/procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md" target="_blank" rel="noopener">Consulter ↗</a></div></section>
+<section class="section"><h2>Sources complémentaires</h2><div class="source"><div><strong>Analyse antérieure des refus</strong><small>Review Handoff S4 · af5c4879</small></div><a href="https://github.com/mcleland147/chantiers360/blob/af5c4879e98fe4cc10f6536c56a1da9e3e6094e9/procura/approval-eligibility/REVIEW-HANDOFF.md" target="_blank" rel="noopener">Consulter ↗</a></div></section>
+<section class="section"><h2>Traçabilité technique</h2><div class="ref"><small>Dépôt</small><br><code>mcleland147/chantiers360</code><br><small>Commit de publication</small><br><code>900750a8175a703578b1013754236b80039f26ac</code><br><small>Branche</small><br><code>procura/approval-refusal-design-efx_f0794e2e</code></div></section>
+</div>
+<footer><small>Un seul bilan · lecture et discussion libres</small><button data-dialog="chat">En discuter avec Nora ↗</button></footer>
+</article>
+<div class="note"><p>Maquette autonome, non runtime. Les appréciations sont illustratives, pas des bilans N07 produits. Les références Git sont historiques ; les originaux SDK et contrat ne sont pas inclus.</p></div>
+</main>
+<dialog id="contract"><h2>Contrat d’exécution — V2</h2><p>Dans Studio, cet accès ouvre le contrat exact autorisé. Son texte original n’est pas disponible dans cette maquette.</p><form method="dialog"><button>Fermer</button></form></dialog>
+<dialog id="sdk"><h2>Rapport SDK original</h2><p>Le suivi historique atteste sa réception. Son contenu intégral n’est pas disponible ici. Le produit doit ouvrir l’original, non un texte reconstitué.</p><form method="dialog"><button>Fermer</button></form></dialog>
+<dialog id="chat"><h2>En discuter avec Nora</h2><p>Dans Studio, cet accès ouvre la conversation ordinaire avec la référence du bilan. La maquette ne transmet aucun message ni ne lance d’action.</p><form method="dialog"><button>Fermer</button></form></dialog>
+<script>
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(id){tabs.forEach(t=>{const active=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',String(active));document.getElementById(t.getAttribute('aria-controls')).hidden=!active;});}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.getAttribute('aria-controls'))));
+document.querySelectorAll('[data-tab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.dataset.tab);document.querySelector('nav').scrollIntoView();}));
+document.querySelectorAll('[data-dialog]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.dialog).showModal()));
+</script>
+</body>
+</html>
+```
+<!-- END WIREFRAME BILAN N07 -->
 
 ## 5. Partie technique — état actuel et zones d'évolution
 
@@ -286,7 +365,7 @@ La conception devra qualifier en particulier : exposition effective des outils a
 | Autonomie et accès aux sources | Orientation confirmée ; couverture exhaustive non établie | Inventaire ciblé des outils, restrictions, droits et sources réellement accessibles |
 | Continuation adaptative au-delà de 300k | Orientation confirmée ; solution technique non décidée | Analyse de faisabilité et d'impact selon §5.2, puis arbitrage si changement structurant |
 | Contrat fonctionnel du bilan | v0.5 — principes confirmés, contenu interne libre et structuration de présentation confirmés au §4 | Définir la correspondance des informations, transmission minimale, références et révision |
-| Restitution au Pilote | Organisation UX de référence confirmée par Morris : 3 onglets, synthèse et 4 sections, séparateurs, suppression des accès redondants | Correspondance des informations et qualification technique de la visionneuse ; affiner le rendu en construction |
+| Restitution au Pilote | Organisation UX confirmée ; référence visuelle HTML autonome intégrée au §4.7, sans Figma ; évolution ciblée du panneau droit | Correspondance des informations et qualification technique de la visionneuse ; affiner le rendu en construction |
 | Architecture technique détaillée | Candidat incomplet | Consolidation des responsabilités et contrats, stratégie KEEP/ADAPT/RETIRE et preuves |
 | Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
 
