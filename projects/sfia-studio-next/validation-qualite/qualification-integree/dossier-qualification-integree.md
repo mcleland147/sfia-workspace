@@ -1,5 +1,24 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 14/12/2026 — N07 cycle 4, qualification intégrée
+
+LOT A, LOT B et le cycle 3 sont acceptés par Morris avec réserves. Ce cycle qualifie le delta, sans rejouer les productions Nora ni les recettes déjà faites. La réception globale de N07 reste à Morris. N08 n'est pas ouvert.
+
+| Exigence | Oracle | Preuve capitalisée | Contrôle de ce cycle | Résultat | Limite |
+| --- | --- | --- | --- | --- | --- |
+| Demande, activité, bilan durable | V0.14 §§3.5, 6.5, 9.1 | COG-01 HQA, scénario Procura observé | Non rejoué | HQA au périmètre observé | Non généralisé |
+| Un bilan par tentative, sans verdict préalable | V0.14 §9.1 | PostgreSQL des cycles 2 à 3 | 20 tests PostgreSQL, premier passage | PASS | Pas de nouvelle production LIVE |
+| Même projection sur les surfaces | V0.14 §9.4 | Recette Morris des cycles 3 | Composant partagé conservé | HQA + IMPLEMENTED | Session de ce delta non authentifiée |
+| Trois onglets et pièces | V0.14 §4.7 | Recette Morris du lot B | Boutons et menu seulement | HQA antérieur, delta mesuré en fixture | REVIEW INCONCLUSIVE pour Procura |
+| Identité exacte des consultations | V0.14 §9.3 | Cycle 3, candidat 346376666 | Empreinte SDK et handoff, retrait par identité | PASS unitaire | Empreinte absente : pas d'attribution de contenu |
+| Couverture partielle | Décision 12/12 lecture progressive | Cycle 3 | Plusieurs PARTIAL restent partielles ; DENIED n'est pas une consultation | PASS | — |
+| Droits et confinement | V0.14 §§9.3, 9.6 | Cycles 2 et 3, PostgreSQL | Suite PostgreSQL du bilan, dont masque et workspace | PASS | Pas de nouveau retrait GitHub LIVE |
+| Pagination 64 000 | V0.14 §9.2 | Lecture déterministe au-delà de 300 000 | Non rejouée | BEHAVIOR PROVEN en test | LIVE au-delà de 300 000 : NOT RUN |
+| Performance | V0.14 §9.4 | Usage Morris, cache par requête | Aucune lecture Git ajoutée | HQA d'usage | Durées non mesurées |
+| N05/N06 | Contrat exact, trois restitutions | Réceptions antérieures | Suite du bilan, sans campagne ML5 entière | PASS sur le delta | TRA-01 et CA07/S6 différés |
+
+Le fichier `suivi-travaux-bilan-realisation.md` demeure sur `docs/next-realization-bilan` au SHA `354b1c94`. Il n'est pas recopié ici.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 provenance des pièces, revue finale en attente
 
 La consultation affichée suit l'identité exacte détenue. La qualité cognitive du scénario Procura déjà observé n'est pas rejouée. LOT A reste accepté avec réserves.

@@ -519,9 +519,8 @@ async function handoffReportRestricted(
   const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId: row.attemptId });
   if (!access.contentAuthorized || access.handoff?.id !== row.id) return true;
   if (versionOrSha && /^[0-9a-f]{64}$/i.test(versionOrSha)) {
-    const markdown = access.handoff.reportMarkdown ?? "";
-    const sha = createHash("sha256").update(markdown, "utf8").digest("hex");
-    if (sha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+    const sha = heldHandoffContentFingerprint(access.handoff.reportMarkdown ?? "");
+    if (sha?.toLowerCase() !== versionOrSha.toLowerCase()) return true;
   }
   return false;
 }
@@ -842,15 +841,32 @@ async function derivedSourcesRestricted(
   return false;
 }
 
+export function heldSdkContentFingerprint(live: Record<string, unknown> | null | undefined): string | null {
+  const report = live?.sdkOriginalReport as { contentFingerprint?: string | null } | null | undefined;
+  const triple = live?.tripleRestitution as { sdk?: { contentFingerprint?: string | null } | null } | null | undefined;
+  const stored = report?.contentFingerprint?.trim() ?? "";
+  const held = triple?.sdk?.contentFingerprint?.trim() ?? "";
+  if (stored && held && stored.toLowerCase() !== held.toLowerCase()) return null;
+  const chosen = stored || held;
+  return /^[0-9a-f]{64}$/i.test(chosen) ? chosen.toLowerCase() : null;
+}
+
+export function heldHandoffContentFingerprint(markdown: string | null | undefined): string | null {
+  if (markdown == null) return null;
+  return createHash("sha256").update(markdown, "utf8").digest("hex");
+}
+
 export function handoffPieceConsulted(
   bilan: RealizationBilan | null,
   attemptId: string,
   handoffId?: string | null,
+  contentFingerprint?: string | null,
 ): boolean {
   return matchPieceConsultation({
     kind: "handoff",
     attemptId,
     handoffId,
+    contentFingerprint,
   }, bilan?.consulted ?? []).matched;
 }
 
@@ -1204,6 +1220,9 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
         dossierFacts: dossier ? dossier.facts : null,
       })
     : null;
+  const handoffContentFingerprint = access.contentAuthorized
+    ? heldHandoffContentFingerprint(access.handoff?.reportMarkdown)
+    : null;
   return {
     found: read.found,
     restricted,
@@ -1217,6 +1236,7 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
       contractId: plan.contractId ?? null,
       contractVersion: contractRow?.version ?? plan.contractVersion ?? null,
       contractFingerprint: plan.contractFingerprint ?? null,
+      sdkContentFingerprint: access.sdkAuthorized ? heldSdkContentFingerprint(live) : null,
       status: attempt?.status ?? null,
       workSha: dossier?.workSha ?? null,
       repository: (() => {
@@ -1246,8 +1266,14 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
       sdkAvailable: access.sdkAuthorized,
       handoffStatus: access.handoff?.status ?? null,
       handoffId: access.handoff?.id ?? null,
+      handoffContentFingerprint,
       handoffDetained: Boolean(access.handoff),
-      handoffConsulted: handoffPieceConsulted(bilan ?? null, input.attemptId, access.handoff?.id ?? null),
+      handoffConsulted: handoffPieceConsulted(
+        bilan ?? null,
+        input.attemptId,
+        access.handoff?.id ?? null,
+        handoffContentFingerprint,
+      ),
       consulted: restricted ? null : bilan?.consulted ?? null,
       declaredByNora: bilan?.references ?? null,
       provenanceLimit: bilan && bilan.consulted == null ? "CONSULTED_SOURCES_NOT_RECORDED" : null,

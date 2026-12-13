@@ -193,6 +193,12 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 30. Cycle 4 N07 — 14/12/2026
+
+Les deux réserves UX du lot B sont traitées : boutons d'inventaire alignés à droite, cinq accès sur une ligne à 620 px, repli sur deux lignes à 360 px sans débordement de page. Le constat visuel est une fixture de mise en page, pas une session Procura.
+
+Une même référence avec une autre empreinte reste visible. Une empreinte de contenu divergente ou non établie n'est pas attribuée au rapport SDK ni au handoff actuellement détenu. Une référence historique sans empreinte reste rattachée par l'identifiant. COG-01 n'est pas rejoué. La réception globale N07 reste à Morris.
+
 ## 29. Identité des pièces N07 — 13/12/2026
 
 Une consultation d'une autre pièce n'est plus attribuée à la pièce affichée. COG-01 reste accepté sur le scénario Procura observé. Revue visuelle finale encore à faire par Morris.

@@ -919,6 +919,14 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 60. N07 cycle 4 — qualification intégrée — 14/12/2026
+
+Entrée reçue par Morris : LOT A et LOT B ACCEPTED WITH RESERVES — HQA. CYCLE 3 ACCEPTED WITH RESERVES — MORRIS HQA. COG-01 LIVE HQA ACCEPTED sur le scénario Procura observé. PERF-01 accepté comme usage humain, sans métrique de durée inventée.
+
+Le cycle 4 ne redessine pas N07. Il corrige l'alignement des boutons d'inventaire, le retour à la ligne du menu dans Travail, et le retrait d'une consultation sur la seule chaîne de référence. L'empreinte de contenu du SDK est celle déjà détenue. Celle du handoff est l'empreinte SHA-256 du texte déjà chargé, la même que le contrôle de restriction. L'empreinte d'intégrité du handoff n'est pas utilisée comme preuve de consultation.
+
+La branche documentaire `354b1c94` n'est pas mergée. `suivi-travaux-bilan-realisation.md` reste sur cette branche. Le dossier d'architecture V0.14 reste la référence de conception. La réception globale de N07 n'est pas prononcée. N08 NOT RUN. R6 NOT STARTED. NO RELEASE.
+
 ## 59. N07 identité des pièces — 13/12/2026
 
 Rapprochement par identifiant exact. Couverture partielle conservée. Menu de sections réparti. Bouton Consulter commun. Branche documentaire 354b1c94 non mergée.

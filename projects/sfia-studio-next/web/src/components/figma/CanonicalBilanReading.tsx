@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { ConsultationWindow } from "@/components/figma/ConsultationWindow";
-import { coverageCaption, matchPieceConsultation } from "@/domains/proofs/piece-consultation";
+import { consultationIdentity, coverageCaption, matchPieceConsultation } from "@/domains/proofs/piece-consultation";
 
 export const CANONICAL_BILAN_TABS = {
   analyse: "Analyse Nora",
@@ -27,6 +27,7 @@ export type CanonicalBilanReadingData = {
     contractKey?: string | null;
     contractVersion?: number | null;
     contractFingerprint?: string | null;
+    sdkContentFingerprint?: string | null;
     status?: string | null;
     workSha?: string | null;
     repository?: string | null;
@@ -55,6 +56,7 @@ export type CanonicalBilanReadingData = {
     handoffDetained: boolean;
     handoffConsulted: boolean;
     handoffId?: string | null;
+    handoffContentFingerprint?: string | null;
     consulted: Array<{ ref: string; coverage: string; versionOrSha?: string | null }> | null;
     declaredByNora: Array<{ label: string; origin: string }> | null;
     provenanceLimit: string | null;
@@ -131,6 +133,14 @@ export function observedFileCount(facts: Array<{ source: string; observation: st
   const files = fileFactsForInventory(facts);
   if (files.length === 0) return null;
   return files.filter((fact) => fact.observation === "observed").length;
+}
+
+export function consultationCoverageLabel(coverage: string): string {
+  if (coverage === "CONSULTED") return "consultée";
+  if (coverage === "PARTIAL") return "consultation partielle";
+  if (coverage === "DENIED") return "consultation refusée";
+  if (coverage === "NOT_FOUND") return "non trouvée";
+  return "portée non établie";
 }
 
 export function shortSha(value: string | null | undefined): string | null {
@@ -290,14 +300,16 @@ export function CanonicalBilanReading(props: {
   const sdkPiece = matchPieceConsultation({
     kind: "sdk",
     attemptId: reading.identity.attemptId,
+    contentFingerprint: reading.identity.sdkContentFingerprint,
   }, consulted);
   const handoffPiece = matchPieceConsultation({
     kind: "handoff",
     attemptId: reading.identity.attemptId,
     handoffId: reading.sources.handoffId,
+    contentFingerprint: reading.sources.handoffContentFingerprint,
   }, consulted);
-  const absorbed = new Set([...contractPiece.refs, ...sdkPiece.refs, ...handoffPiece.refs]);
-  const complementary = consulted.filter((item) => !absorbed.has(item.ref));
+  const absorbed = new Set([...contractPiece.identities, ...sdkPiece.identities, ...handoffPiece.identities]);
+  const complementary = consulted.filter((item) => !absorbed.has(consultationIdentity(item)));
   useEffect(() => {
     const scroller = scrollRef.current;
     if (!scroller || tab !== "analyse" || !analysis) return;
@@ -433,7 +445,7 @@ export function CanonicalBilanReading(props: {
           <section className="fig-canonical-section">
             <h3>Inventaire des productions et fichiers</h3>
             {fileFacts.length > 0 ? (
-              <table className="fig-canonical-table">
+              <table className="fig-canonical-table fig-canonical-inventory">
                 <thead><tr><th>Fichier</th><th>Observation</th><th>Origine</th><th></th></tr></thead>
                 <tbody>
                   {fileFacts.map((fact) => {
@@ -485,7 +497,7 @@ export function CanonicalBilanReading(props: {
             <p className="fig-cv-meta">Retrouver les originaux. Une pièce détenue n&apos;est pas une preuve de conformité.</p>
             <div className="fig-canonical-source"><div><strong>Contrat autorisé</strong><small>{[reading.identity.contractVersion != null ? `Version ${reading.identity.contractVersion}` : "Version non établie", coverageCaption(contractPiece.coverage)].filter(Boolean).join(" — ")}</small></div>{props.onOpenContract ? <button type="button" className="fig-cv-link" onClick={props.onOpenContract}>Consulter</button> : null}</div>
             <div className="fig-canonical-source"><div><strong>Rapport SDK original</strong><small>{[reading.sources.sdkAvailable ? "Disponible" : "Non établi", coverageCaption(sdkPiece.coverage)].filter(Boolean).join(" — ")}</small></div>{reading.sources.sdkAvailable && props.onOpenPiece ? <button type="button" className="fig-cv-link" data-testid="canonical-open-sdk" onClick={() => props.onOpenPiece?.("sdk")}>Consulter</button> : null}</div>
-            <div className="fig-canonical-source" data-testid="canonical-handoff"><div><strong>Review Handoff</strong><small>{[handoffCaption(reading.sources.handoffStatus, reading.sources.handoffDetained), coverageCaption(handoffPiece.coverage) ?? (reading.sources.handoffConsulted ? "consulté" : null)].filter(Boolean).join(" — ")}</small></div>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" className="fig-cv-link" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
+            <div className="fig-canonical-source" data-testid="canonical-handoff"><div><strong>Review Handoff</strong><small>{[handoffCaption(reading.sources.handoffStatus, reading.sources.handoffDetained), coverageCaption(handoffPiece.coverage)].filter(Boolean).join(" — ")}</small></div>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" className="fig-cv-link" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
           </section>
           <section className="fig-canonical-section">
             <h3>Sources complémentaires</h3>
@@ -497,10 +509,10 @@ export function CanonicalBilanReading(props: {
             {reading.restricted ? <p>Les sources devenues inaccessibles ne sont pas détaillées.</p> : complementary.map((item) => {
               const git = gitFileConsultation(item.ref);
               const title = sourceTitle(item.ref);
-              const detail = [git ? git.path : item.ref, item.coverage === "PARTIAL" ? "consultation partielle" : "consultée", git ? shortSha(git.ref) : item.versionOrSha ? shortSha(item.versionOrSha) : null].filter(Boolean).join(" · ");
+              const detail = [git ? git.path : item.ref, consultationCoverageLabel(item.coverage), git ? shortSha(git.ref) : item.versionOrSha ? shortSha(item.versionOrSha) : null].filter(Boolean).join(" · ");
               return (
-                <div className="fig-canonical-source" key={`${item.ref}-${item.versionOrSha ?? ""}-${item.coverage}`}>
-                  <div><strong>{title}</strong><small>{detail}</small></div>
+                <div className="fig-canonical-source" key={consultationIdentity(item)}>
+                  <div><strong>{title}</strong><small title={item.versionOrSha ?? undefined}>{detail}</small></div>
                   {git && props.onOpenGitFile ? <button type="button" className="fig-cv-link" data-testid="canonical-open-git" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : null}
                 </div>
               );
@@ -519,7 +531,12 @@ export function CanonicalBilanReading(props: {
                 <summary>Détail technique</summary>
                 <p>Tentative {reading.identity.attemptId}</p>
                 {sha ? <p>{sha}</p> : null}
-                {consulted.map((item) => <p key={`${item.ref}-${item.versionOrSha ?? ""}`}><code>{item.ref}</code></p>)}
+                {consulted.map((item) => (
+                  <p key={consultationIdentity(item)}>
+                    <code>{item.ref}</code>
+                    {` · ${item.versionOrSha?.trim() || "empreinte non établie"} · ${item.coverage}`}
+                  </p>
+                ))}
               </details>
             )}
           </section>

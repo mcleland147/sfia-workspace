@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — N07 cycle 4, qualification intégrée
+
+Morris a reçu le cycle 3 et le lot B avec réserves. Ce cycle aligne les boutons Consulter de l'inventaire et fait tenir les cinq accès de section sur une ligne à la largeur normale de Travail. Une consultation n'est retirée des sources complémentaires que pour l'identité rapprochée, empreinte comprise. Le rapport SDK et le handoff ne sont pas présentés comme la pièce consultée lorsque l'empreinte de contenu détenue diverge. Version `0.0.0-dev`. NO RELEASE. STABLE NOT AVAILABLE. Schéma `032_human_expression_anchor`. Aucune migration.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 identité des pièces et menu de sections
 
 Une consultation n'est rattachée à une pièce que si l'identité détenue correspond. Une lecture partielle reste partielle. Le menu des sections occupe la largeur du panneau, et la dernière section est reconnue en bas du document. Version `0.0.0-dev`. NO RELEASE. La réponse cognitive déjà observée sur Procura n'est pas rejouée.
