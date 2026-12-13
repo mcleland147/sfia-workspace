@@ -1,8 +1,8 @@
-## ÉTAT COURANT — 14/12/2026 — N07 cycle 4, qualification intégrée
-
 ## ÉTAT COURANT — 14/12/2026 — N07 réception globale Morris
 
 **N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE.** Candidat RECETTE reçu [b32517a5](https://github.com/mcleland147/sfia-workspace/commit/b32517a53a0293bb3ca934e330e56790505ecaec), arbre web 4c2ddb9931707913885d31ea20c457b5e9bb6bf9, BUILD_ID 0s1_WdjA4fo4UekEBeRZ2, port 3200, PID 48544 rapporté, next start, schéma 032, version 0.0.0-dev. [Handoff cycle 4](https://github.com/mcleland147/sfia-workspace/blob/0caebb1cbb4a0da763ce09e74c87c00296e52da6/sfia-review-handoff/latest-chatgpt-review.md), blob 5e81e0725424339dbf1246d9c12a9fe3a5c6467a. Menu secondaire PASS, alignement Consulter PASS selon Morris ; VIS-04 CLOSED. Cycle 4 : 15 tests ciblés et 20 PG PASS, typecheck source du delta, lint ciblé, build PASS rapportés. Pas de nouveau LIVE ni de migration. Réserves acceptées : [registre §31](chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md) ; [suivi N07 §13](chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). Sauvegarde 2 883 201 octets, SHA256 85c7c7601894ee53e7703ffed3206782972161b3904190a9bc6fac345f4095d0, 414 entrées ; restauration non exécutée. Le commit documentaire ne constitue pas un nouveau build ou une promotion. Intégration Git en attente ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## ÉTAT COURANT — 14/12/2026 — N07 cycle 4, qualification intégrée
 
 Morris a reçu le cycle 3 et le lot B avec réserves. Ce cycle aligne les boutons Consulter de l'inventaire et fait tenir les cinq accès de section sur une ligne à la largeur normale de Travail. Une consultation n'est retirée des sources complémentaires que pour l'identité rapprochée, empreinte comprise. Le rapport SDK et le handoff ne sont pas présentés comme la pièce consultée lorsque l'empreinte de contenu détenue diverge. Version `0.0.0-dev`. NO RELEASE. STABLE NOT AVAILABLE. Schéma `032_human_expression_anchor`. Aucune migration.
 
