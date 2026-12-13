@@ -1,5 +1,9 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 13/12/2026 — réception N05–N06 avec réserves
+
+Candidat fe90fc85 : 130 tests ciblés sur 13 fichiers et build PASS rapportés, tsc global en erreur sur tests déclarés préexistants (antériorité non vérifiée). [Revue construction](https://github.com/mcleland147/sfia-workspace/blob/6aa350e9e3f69ff6d206cbc5a43184dd7e325634/sfia-review-handoff/latest-chatgpt-review.md) ; [promotion RECETTE](https://github.com/mcleland147/sfia-workspace/blob/d9b32d55ffb88ab8ce7c0a3072546030bee74489/sfia-review-handoff/latest-chatgpt-review.md). S4/S5 LIVE sur 33c4cb39, RT01 PARTIAL PASS, RT02 PASS fonctionnel sur fe90fc85, S7 PASS utilisateur, S6/CA07 LIVE NOT RUN différé. Réception N05–N06 avec réserves validée Morris. [Qualification §40](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md) ; [réserves et exit §12](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md). Pas de nouvelle exécution de tests par cette consolidation ; couverture exhaustive des exigences ML5 non revendiquée. ML5 OPEN, N07 prochaine capacité, NOT ADOPTED.
+
 ## Checkpoint — 12/12/2026 — continuité Nora et restitutions connues
 
 La continuation lit le contrat enregistré sans outil d'écriture. La préparation connaît le rapport SDK et le Review Handoff sans les interdire. Une conversation ordinaire identifie une réalisation existante et consulte un résultat disponible, sans verdict de conformité. Le manifeste absent n'est plus une exigence d'affichage. 130 tests ciblés PASS. Build de production PASS, BUILD_ID local `Zp-mcuqXtC9nv_8YGNAB1`, non servi. S6 / CA07 LIVE NOT RUN, différé par Morris. Réception N05–N06 non prononcée.
