@@ -4,7 +4,7 @@
 
 **Version :** v0.2 — 11/12/2026, Europe/Paris, construction DEV
 **Rattachement :** R5 / ML5 ; qualification intégrée N05 (préparation) et N06 (réalisation).  
-**Statut courant :** N05 ACCEPTED WITH RESERVES ; N06 ACCEPTED WITH RESERVES ; RECETTE fe90fc85 ; intégration Git en attente ; ML5 OPEN / R5 IN PROGRESS.
+**Statut courant candidat :** N05/N06 ACCEPTED WITH RESERVES et intégrés ; N07 IN PROGRESS (voir §42) ; dernière RECETTE rapportée 166cac546 ; ML5 OPEN / R5 IN PROGRESS. La réception historique N05/N06 sur fe90fc85 reste acquise à son périmètre.
 **Mode :** suivi évolutif non normatif, capitalisation des décisions déjà prises et des preuves ; ni nouvelle doctrine, ni Roadmap concurrente, ni spécification d'architecture adoptée.  
 **Autorité :** Morris arbitre et réceptionne ; ChatGPT prépare et revoit ; Cursor réalise la technique sous SFIA v2.6. Dans Studio, le Pilote autorise les effets par HumanDecision.  
 **Mandat documentaire :** GO Morris du 11/12 pour créer et publier ce seul document sur Git, emplacement délégué à ChatGPT. Contribution directe documentaire bornée (SEF §10), sur la branche dédiée `fix/next-governed-realization` créée depuis `main@c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Aucun droit de modifier main, de créer une PR, de merger ou de promouvoir n'en découle.
