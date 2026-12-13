@@ -1390,6 +1390,7 @@ async function runLiveWithToolsInner(
           pilotId: input.toolScope.pilotId,
           projectId: input.toolScope.projectId,
           budget: sharedToolBudget,
+          journal: sourceJournal,
         }).filter((candidate) => {
           const name = (candidate as { name?: unknown }).name;
           return typeof name === "string" && policy.toolAllowlist.includes(name as (typeof policy.toolAllowlist)[number]);
@@ -1412,13 +1413,17 @@ async function runLiveWithToolsInner(
             pilotId: input.toolScope.pilotId,
             projectId: input.toolScope.projectId,
             budget: sharedToolBudget,
+            journal: sourceJournal,
           }),
           buildProjectTrajectoryReadTool({
             pilotId: input.toolScope.pilotId,
             projectId: input.toolScope.projectId,
             budget: sharedToolBudget,
+            journal: sourceJournal,
           }),
-          buildConsultationExtensionTool(sharedToolBudget),
+          buildConsultationExtensionTool(sharedToolBudget, {
+            aborted: () => parentSignal.signal?.aborted === true,
+          }),
         ].filter((candidate) => {
           const name = (candidate as { name?: unknown }).name;
           return typeof name === "string" && policy.toolAllowlist.includes(name as (typeof policy.toolAllowlist)[number]);

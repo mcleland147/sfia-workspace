@@ -176,6 +176,7 @@ export async function listProjectContracts(input: {
   projectId: string;
   offset?: number | null;
   includeHistorical?: boolean | null;
+  budget?: { remainingChars: number };
 }) {
   const rows = await listTechnicalContracts({ pilotId: input.pilotId, projectId: input.projectId });
   const currentVersions = currentVersionByKey(rows);
@@ -184,10 +185,23 @@ export async function listProjectContracts(input: {
     : rows.filter((row) => row.version === currentVersions.get(row.contractKey));
   visible.sort((a, b) => a.contractKey.localeCompare(b.contractKey) || b.version - a.version);
   const page = pageContractIndex(visible, input.offset ?? 0);
-  return {
+  const payload = {
     ...page,
     items: page.items.map((row) => contractIdentity(row, currentVersions.get(row.contractKey) ?? row.version)),
     note: "Index du projet. Le texte intégral se lit avec read_project_contract. Cette lecture n'écrit rien.",
+  };
+  if (!input.budget) return payload;
+  const size = JSON.stringify(payload).length;
+  if (size <= input.budget.remainingChars) {
+    input.budget.remainingChars -= size;
+    return { ...payload, charsCharged: size };
+  }
+  return {
+    total: payload.total,
+    coverage: "DENIED" as const,
+    reason: "CONSULTATION_BUDGET_EXHAUSTED",
+    charsCharged: 0,
+    note: "L'index n'est pas renvoyé. Le solde ne couvre pas cette page.",
   };
 }
 

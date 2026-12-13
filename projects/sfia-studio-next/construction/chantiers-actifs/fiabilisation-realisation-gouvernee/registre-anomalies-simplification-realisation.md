@@ -190,3 +190,5 @@ Les anciennes dettes mineures §8 et les réserves transverses de ML5 restent ou
 ## 13. Cycle 1 N07 — consultation autonome — 13/12/2026
 
 Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'une réalisation, d'une décision et d'une trajectoire est ajoutée au parcours ordinaire. Le contrôle formel du handoff métier reste différé au cycle 2. Le bilan canonique n'est pas lu comme une pièce nouvelle : sa persistance n'existe pas encore. CA07 LIVE reste NOT RUN.
+
+La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.

@@ -9,11 +9,13 @@ import { tool } from "@openai/agents";
 import { getPilotageProjection } from "@/domains/pilotage/service";
 import { StudioError } from "@/lib/http-errors";
 import {
-  refundConsultationChars,
-  reserveConsultationChars,
+  chargeReturnedPayload,
+  consumeConsultationCall,
+  settleTextConsultation,
   type ConsultationBudget,
 } from "./consultation-budget";
-import { TEXT_READ_MAX_CHARS, pageTextRead } from "./text-read-window";
+import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
+import { TEXT_READ_MAX_CHARS } from "./text-read-window";
 
 function fingerprint(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
@@ -27,6 +29,7 @@ export async function readProjectTrajectory(input: {
   maxChars?: number;
   expectedSha256?: string;
   budget?: ConsultationBudget;
+  journal?: ToolSourceJournal | null;
 }) {
   let projection: Awaited<ReturnType<typeof getPilotageProjection>>;
   try {
@@ -45,68 +48,52 @@ export async function readProjectTrajectory(input: {
       reason: input.which === "retained" ? "NO_RETAINED_TRAJECTORY" : "NO_PROPOSED_TRAJECTORY",
     };
   }
+  if (!consumeConsultationCall(input.budget)) {
+    return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+  }
   const text = view.orientation ?? "";
   const digest = fingerprint(text);
   const offset = input.offset ?? 0;
   if (offset > 0 && input.expectedSha256 !== digest) {
-    return {
+    return chargeReturnedPayload(input.budget, {
       found: true,
       trajectoryId: view.id,
       status: view.status,
       revisionNumber: view.revisionNumber,
-      coverage: "DENIED" as const,
+      coverage: "DENIED",
       reason: "TRAJECTORY_IDENTITY_REQUIRED",
       fingerprint: digest,
-    };
+    });
   }
-  const reserved = reserveConsultationChars(input.budget, input.maxChars ?? TEXT_READ_MAX_CHARS);
-  const page = pageTextRead({
+  const sourceRef = `trajectory:${view.id}@${view.revisionNumber}`;
+  const payload = settleTextConsultation({
+    budget: input.budget,
     content: text,
-    charOffset: offset,
+    offset,
     maxChars: input.maxChars,
-    remainingChars: reserved,
-  });
-  if (!page.ok) {
-    refundConsultationChars(input.budget, reserved);
-    return {
+    sourceRef,
+    fingerprint: digest,
+    compose: (page) => ({
       found: true,
       trajectoryId: view.id,
       status: view.status,
       revisionNumber: view.revisionNumber,
+      decisionId: view.decisionId,
       fingerprint: digest,
-      coverage: "DENIED" as const,
-      reason: page.reason,
-    };
-  }
-  const payload = {
-    found: true,
-    trajectoryId: view.id,
-    status: view.status,
-    revisionNumber: view.revisionNumber,
-    decisionId: view.decisionId,
-    fingerprint: digest,
-    excerpt: page.excerpt,
-    charOffset: page.charOffset,
-    charsReturned: page.charsReturned,
-    totalChars: page.totalChars,
-    nextCharOffset: page.nextCharOffset,
-    coverage: page.coverage,
-    note: view.status === "RETAINED"
-      ? "Trajectoire retenue. Ce n'est pas une proposition."
-      : "Trajectoire proposée. Elle n'est pas retenue.",
-  };
-  const size = JSON.stringify(payload).length;
-  if (size > reserved) {
-    refundConsultationChars(input.budget, reserved);
-    return {
-      found: true,
-      trajectoryId: view.id,
-      status: view.status,
-      coverage: "DENIED" as const,
-      reason: "CONSULTATION_BUDGET_EXHAUSTED",
-    };
-  }
-  refundConsultationChars(input.budget, reserved - size);
+      sourceRef,
+      note: view.status === "RETAINED"
+        ? "Trajectoire retenue. Ce n'est pas une proposition."
+        : "Trajectoire proposée. Elle n'est pas retenue.",
+      ...page,
+    }),
+  });
+  recordToolSource(input.journal, {
+    kind: "OTHER",
+    ref: sourceRef,
+    coverage: payload.coverage === "COMPLETE" ? "CONSULTED" : payload.coverage === "PARTIAL" ? "PARTIAL" : "DENIED",
+    versionOrSha: `${view.status}@${view.revisionNumber}`,
+    notes: view.status === "RETAINED" ? "trajectoire retenue" : "trajectoire proposée",
+  });
   return payload;
 }
 
@@ -114,6 +101,7 @@ export function buildProjectTrajectoryReadTool(scope: {
   pilotId: string;
   projectId: string;
   budget?: ConsultationBudget;
+  journal?: ToolSourceJournal | null;
 }) {
   return tool({
     name: "read_project_trajectory",

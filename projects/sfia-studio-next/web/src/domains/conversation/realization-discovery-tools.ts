@@ -13,7 +13,13 @@ import {
   readSdkOriginalReport,
   type D8EvidenceScope,
 } from "@/domains/proofs/d8-evidence-read";
-import { refundConsultationChars, reserveConsultationChars } from "./consultation-budget";
+import {
+  chargeReturnedPayload,
+  consumeConsultationCall,
+  refundConsultationChars,
+  reserveConsultationChars,
+} from "./consultation-budget";
+import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
 import { TEXT_READ_MAX_CHARS } from "./text-read-window";
 
 const PAGE = 20;
@@ -53,13 +59,27 @@ export async function listProjectRealizations(input: {
   pilotId: string;
   projectId: string;
   offset?: number;
+  budget?: { remainingChars: number; remainingCalls?: number };
+  journal?: ToolSourceJournal | null;
 }) {
+  if (!consumeConsultationCall(input.budget)) {
+    return { total: 0, coverage: "DENIED" as const, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+  }
   const rows = await listCursorAttempts({ pilotId: input.pilotId, projectId: input.projectId });
   const ordered = [...rows].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   const start = Number.isFinite(input.offset) ? Math.max(0, Math.floor(input.offset ?? 0)) : 0;
   const slice = ordered.slice(start, start + PAGE);
   const remaining = Math.max(0, ordered.length - (start + slice.length));
-  return {
+  for (const item of slice) {
+    recordToolSource(input.journal, {
+      kind: "REPORT",
+      ref: item.attemptId,
+      coverage: "DISCOVERED",
+      versionOrSha: item.plan.contractFingerprint,
+      notes: "tentative listée, résultat non lu",
+    });
+  }
+  return chargeReturnedPayload(input.budget, {
     total: ordered.length,
     offset: start,
     returned: slice.length,
@@ -72,7 +92,7 @@ export async function listProjectRealizations(input: {
         ? "Une seule réalisation est enregistrée pour ce projet."
         : "Aucune réalisation n'est enregistrée pour ce projet.",
     items: slice.map(realizationDiscoveryItem),
-  };
+  });
 }
 
 async function owned(input: { pilotId: string; projectId: string; attemptId: string }) {
@@ -89,7 +109,8 @@ export async function readRecordedRealization(input: {
   offset?: number;
   maxChars?: number;
   expectedSha256?: string;
-  budget?: { remainingChars: number };
+  budget?: { remainingChars: number; remainingCalls?: number };
+  journal?: ToolSourceJournal | null;
 }) {
   const row = await owned(input);
   if (!row) {
@@ -122,7 +143,10 @@ export async function readRecordedRealization(input: {
       distinction: NOT_CONFORMANCE,
     };
   }
-  const reserved = reserveConsultationChars(input.budget, input.maxChars ?? TEXT_READ_MAX_CHARS);
+  if (!consumeConsultationCall(input.budget)) {
+    return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+  }
+  const reserved = reserveConsultationChars(input.budget, Math.min(TEXT_READ_MAX_CHARS + 8_000, (input.maxChars ?? TEXT_READ_MAX_CHARS) + 8_000));
   if (input.budget && reserved <= 0) {
     return {
       found: true,
@@ -154,18 +178,39 @@ export async function readRecordedRealization(input: {
         : input.part === "handoff"
           ? await readRealizationHandoffReport(scope, request)
           : await readHeldProduction(scope, input.path!.trim(), request);
-    refundConsultationChars(input.budget, budget.remainingChars);
-    return {
+    const payload = {
       found: true,
       attemptId: row.attemptId,
       contractId: item.contractId,
       contractVersion: item.contractVersion,
       part: input.part,
       distinction: NOT_CONFORMANCE,
+      sourceRef: `realization:${row.attemptId}:${input.part}`,
       reading,
     };
+    const outer = JSON.stringify(payload).length;
+    const refund = Math.max(0, reserved - outer);
+    refundConsultationChars(input.budget, refund);
+    if (input.budget && input.budget.remainingChars <= 0) {
+      recordToolSource(input.journal, {
+        kind: "REPORT",
+        ref: row.attemptId,
+        coverage: "PARTIAL",
+        versionOrSha: item.contractFingerprint,
+        notes: `${input.part} lu jusqu'au solde`,
+      });
+    } else {
+      recordToolSource(input.journal, {
+        kind: "REPORT",
+        ref: row.attemptId,
+        coverage: "CONSULTED",
+        versionOrSha: item.contractFingerprint,
+        notes: `${input.part} consulté`,
+      });
+    }
+    return { ...payload, charsCharged: Math.max(0, reserved - refund) };
   } catch (error) {
-    refundConsultationChars(input.budget, budget.remainingChars);
+    refundConsultationChars(input.budget, reserved);
     throw error;
   }
 }
@@ -173,7 +218,8 @@ export async function readRecordedRealization(input: {
 export function buildRealizationDiscoveryTools(scope: {
   pilotId: string;
   projectId: string;
-  budget?: { remainingChars: number };
+  budget?: { remainingChars: number; remainingCalls?: number };
+  journal?: ToolSourceJournal | null;
 }) {
   const listTool = tool({
     name: "list_project_realizations",

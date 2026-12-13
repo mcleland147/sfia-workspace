@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 1 régularisé, non reçu
+
+L'extension de consultation dépend d'une limite de lecture constatée. Les lecteurs de décision, de trajectoire et de réalisation sont éprouvés sur PostgreSQL isolé. La mobilisation naturelle de Nora au-delà de 300 000 caractères reste NOT RUN. Réception non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 1 en construction DEV
 
 Cycle 1 seulement : consultation autonome et continuation de lecture bornée. Pas de bilan persisté, pas de parcours UX, pas de réception N07. N05 et N06 restent ACCEPTED WITH RESERVES. N08 NOT RUN. NO RELEASE. Le checkpoint d'intégration ci-dessous reste historique.
