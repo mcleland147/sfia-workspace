@@ -3,6 +3,9 @@
  * Not RECETTE and not a live Nora call.
  */
 import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
@@ -41,6 +44,7 @@ import { readRecordedRealization } from "@/domains/conversation/realization-disc
 import { listMessages, listTurnProjections, postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
+import { resolutionStats, runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import {
   readAuthorizedContract,
   readHeldProduction,
@@ -1346,5 +1350,126 @@ describe("canonical realization bilan", () => {
     expect(wrongFingerprint.result).toBe("complemented");
     const closed = await readRealizationBilan(world);
     expect(closed.found && closed.restricted).toBe(true);
+  });
+
+  it("reuses the owner workspace controls and does not trust a path-only historical ref", async () => {
+    const world = await seed();
+    const dir = mkdtempSync(path.join(tmpdir(), "sfia-ws-"));
+    try {
+      writeFileSync(path.join(dir, "note.md"), "contenu historique");
+      const sha = createHash("sha256").update(readFileSync(path.join(dir, "note.md"))).digest("hex");
+      const plan = {
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "SCRIPTED",
+        contractId: world.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+        workspaceCwd: dir,
+      };
+      await db.update(effectAttempts).set({ planJson: JSON.stringify(plan) }).where(eq(effectAttempts.id, world.attemptId));
+      const otherId = newId("efx");
+      await db.insert(effectAttempts).values({
+        id: otherId,
+        pilotId: world.pilotId,
+        projectId: world.projectId,
+        kind: "CURSOR_EXECUTION",
+        status: "COMPLETED",
+        correlationKey: newId("ck"),
+        fingerprint: "w".repeat(16),
+        planJson: JSON.stringify(plan),
+        resultJson: "{}",
+      });
+      const created = await recordBilan({
+        ...world,
+        write: { operation: "create", ...body },
+        consulted: [{ ref: `workspace-file:${otherId}:note.md`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: sha }],
+        turnFence: await fenceFor(world),
+      });
+      expect(created.result).toBe("created");
+      const open = await readRealizationBilan(world);
+      expect(open.found && !open.restricted).toBe(true);
+      const diverged = await recordBilan({
+        ...world,
+        write: { operation: "complement", title: "Empreinte fichier", content: "Ne doit pas passer." },
+        consulted: [{ ref: `workspace-file:${world.attemptId}:note.md`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: "a".repeat(64) }],
+        turnFence: await fenceFor(world),
+      });
+      expect(diverged.result).toBe("complemented");
+      const closed = await readRealizationBilan(world);
+      expect(closed.found && closed.restricted).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    const historical = await seed();
+    const historicalCreated = await recordBilan({
+      ...historical,
+      write: { operation: "create", ...body },
+      consulted: [{ ref: "d8:read_attempt_workspace_file:note.md", kind: "REPORT", coverage: "CONSULTED", versionOrSha: "b".repeat(64) }],
+      turnFence: await fenceFor(historical),
+    });
+    expect(historicalCreated.result).toBe("created");
+    const historicalRead = await readRealizationBilan(historical);
+    expect(historicalRead.found && historicalRead.restricted).toBe(true);
+    const invalid = await seed();
+    const invalidCreated = await recordBilan({
+      ...invalid,
+      write: { operation: "create", ...body },
+      consulted: [{ ref: `workspace-file:${invalid.attemptId}:../secret.md`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: null }],
+      turnFence: await fenceFor(invalid),
+    });
+    expect(invalidCreated.result).toBe("created");
+    const invalidRead = await readRealizationBilan(invalid);
+    expect(invalidRead.found && invalidRead.restricted).toBe(true);
+  });
+
+  it("shares one restitution resolution inside a single read", async () => {
+    const world = await seed();
+    const authId = newId("iauth");
+    const repositoryId = newId("arepo");
+    await db.insert(integrationAuthorizations).values({
+      id: authId,
+      pilotId: world.pilotId,
+      provider: "github",
+      status: "CONNECTED",
+      metadataJson: "{}",
+    });
+    await db.insert(authorizedRepositories).values({
+      id: repositoryId,
+      pilotId: world.pilotId,
+      authorizationId: authId,
+      owner: "studio",
+      name: "shared",
+      fullName: `studio/shared-${repositoryId.slice(-6)}`,
+      status: "ACTIVE",
+    });
+    await db.insert(projectGitLinks).values({
+      id: newId("glink"),
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      repositoryId,
+      status: "ATTACHED",
+    });
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      consulted: [
+        { ref: `git-file:${repositoryId}:a.md@main`, kind: "GIT", coverage: "CONSULTED", versionOrSha: "main" },
+        { ref: `git-file:${repositoryId}:b.md@main`, kind: "GIT", coverage: "CONSULTED", versionOrSha: "main" },
+      ],
+      turnFence: await fenceFor(world),
+    });
+    expect(created.result).toBe("created");
+    const stats = await runWithRequestResolutionCache(async () => {
+      const view = await readRealizationBilan(world);
+      expect(view.found && !view.restricted).toBe(true);
+      return resolutionStats();
+    });
+    expect(stats?.loads ?? 0).toBeGreaterThan(0);
+    expect(stats?.reuses ?? 0).toBeGreaterThan(0);
+    const again = await runWithRequestResolutionCache(async () => {
+      await readRealizationBilan(world);
+      return resolutionStats();
+    });
+    expect(again?.loads ?? 0).toBeGreaterThan(0);
   });
 });

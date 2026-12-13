@@ -60,6 +60,9 @@ function durableD8Ref(scope: D8EvidenceScope, tool: string, ref: string): string
   if (tool === "read_realization_handoff_report" && /^rhf_[A-Za-z0-9-]+$/.test(ref)) return `handoff-report:${ref}`;
   if (tool === "read_studio_qualification") return `studio-qualification:${scope.attemptId}`;
   if (tool === "list_realization_evidence" && ref === scope.attemptId) return `realization-inventory:${scope.attemptId}`;
+  if (tool === "read_attempt_workspace_file" && ref && !ref.startsWith("/") && !ref.startsWith("~") && !ref.split("/").includes("..")) {
+    return `workspace-file:${scope.attemptId}:${ref}`;
+  }
   return `d8:${tool}:${ref}`;
 }
 

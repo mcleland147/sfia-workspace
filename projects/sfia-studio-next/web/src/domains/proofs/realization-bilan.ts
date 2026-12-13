@@ -626,8 +626,8 @@ async function d8SourceRestricted(
     return !(await attemptOwned(objectRef, pilotId, projectId));
   }
   if (tool === "read_attempt_workspace_file") {
-    if (!safeRelativePath(objectRef)) return true;
-    return !(await attemptOwned(targetAttemptId, pilotId, projectId));
+    // Historical journals omit the source attempt. Ownership of the bilan target is not that identity.
+    return true;
   }
   if (tool === "read_studio_qualification") {
     const attemptId = objectRef.startsWith("efx_") ? objectRef : targetAttemptId;
@@ -638,6 +638,58 @@ async function d8SourceRestricted(
     return !(access.sdkAuthorized || access.contentAuthorized);
   }
   return true;
+}
+
+async function workspaceFileRestricted(
+  sourceAttemptId: string,
+  path: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const relative = safeRelativePath(path);
+  if (!relative) return true;
+  const attempt = await attemptOwned(sourceAttemptId, pilotId, projectId);
+  if (!attempt) return true;
+  let plan: {
+    workspaceCwd?: string;
+    effectProviderMode?: string;
+    gitScope?: { repositoryFullName?: string };
+  };
+  try {
+    plan = JSON.parse(attempt.planJson || "{}") as typeof plan;
+  } catch {
+    return true;
+  }
+  if (!plan.workspaceCwd?.trim()) return true;
+  const {
+    resolveStudioRestitutionAccess,
+    studioRepositoryGate,
+    localProvenanceEstablished,
+  } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId: sourceAttemptId });
+  if (access.reason === "ACCESS_NOT_CURRENT" || access.reason === "ORIGIN_UNDETERMINED" || access.reason === "SDK_ONLY") {
+    return true;
+  }
+  if (access.reason === "MISSING") {
+    const repository = plan.gitScope?.repositoryFullName?.trim() || null;
+    const gate = await studioRepositoryGate({ pilotId, projectId, repositoryFullName: repository });
+    const local = localProvenanceEstablished({
+      effectProviderMode: plan.effectProviderMode ?? null,
+      repository,
+      mandatedRepository: repository,
+    });
+    if (gate === "not_current" || (gate !== "authorized" && !local)) return true;
+  }
+  if (versionOrSha && /^[0-9a-f]{64}$/i.test(versionOrSha)) {
+    const { readConfinedWorkspaceFile } = await import("./d8-path-confine");
+    const confined = readConfinedWorkspaceFile(plan.workspaceCwd, relative);
+    if (confined.ok) {
+      const sha = createHash("sha256").update(confined.bytes).digest("hex");
+      if (sha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+    }
+  }
+  return false;
 }
 
 async function decisionSourceRestricted(
@@ -759,8 +811,7 @@ async function sourceRefRestricted(
   }
   const workspace = /^workspace-file:(efx_[A-Za-z0-9-]+):(.+)$/.exec(trimmed);
   if (workspace?.[1] && workspace[2]) {
-    if (workspace[1] !== targetAttemptId || !safeRelativePath(workspace[2])) return true;
-    return !(await attemptOwned(targetAttemptId, pilotId, projectId));
+    return workspaceFileRestricted(workspace[1], workspace[2], versionOrSha, pilotId, projectId);
   }
   const contract = /^(?:contract|technical-contract):([^@]+)(?:@(\d+))?$/.exec(trimmed);
   if (contract?.[1]) {

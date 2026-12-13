@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 consolidation finale, validation Morris en RECETTE
+
+Les contrôles workspace suivent le lecteur propriétaire. Le JSON restreint ne porte pas l'analyse. Le cache de requête est observé par les compteurs loads/reuses, pas par une durée murale RECETTE antérieure. Les captures visuelles restent à Morris. S6 / CA07 LIVE NOT RUN. Réception N07 non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 consolidation, validation visuelle encore ouverte
 
 Le candidat technique corrige l'enveloppe du suivi, la fuite possible d'un texte restreint, et les références de décision et de trajectoire. La mesure murale RECETTE n'a pas été refaite : RECETTE est protégée. Le gain déterministe est la réutilisation d'une résolution par requête. UX VALIDATED n'est pas déclaré. S6 / CA07 LIVE reste DEFERRED. Réception N07 non prononcée.

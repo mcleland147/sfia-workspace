@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 53. N07 consolidation finale — 13/12/2026
+
+ARCH-01a : `workspace-file:tentative:chemin` reprend les contrôles du lecteur (tentative source, droit de dépôt, workspace, empreinte si le fichier est encore lisible). `d8:read_attempt_workspace_file` sans tentative source reste refusé. Le contrat affiché est celui de la tentative, via ContractViewer. La visionneuse Travail ouvre contrat, SDK et handoff sans quitter le fil. Server-Timing `bilan` et `resolutions` décrivent la requête. TRA-01 et CA07 restent reportés. Cycle 4 non ouvert.
+
 ## 52. N07 consolidation des cycles 1 à 3 — 13/12/2026
 
 Le suivi lisait `found` à la racine alors que la route renvoie `{ reading }`. Un bilan existant était donc traité comme absent. La projection restreinte ne transporte plus l'analyse. Les décisions `decision:` et `dec_`, les trajectoires `trajectory:id@revision` et les fichiers d'espace de travail sûrs sont résolus par leur propriétaire. L'inventaire GitHub et l'accès de restitution sont réutilisés dans la requête, sans cache durable. La visionneuse Travail rend la lecture canonique. Le contrat ouvert est la version de la tentative. RECETTE non touchée. Cycle 4 non ouvert. TRA-01 reste reporté.

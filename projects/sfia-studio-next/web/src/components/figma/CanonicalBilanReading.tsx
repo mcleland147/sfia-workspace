@@ -21,6 +21,7 @@ export type CanonicalBilanReadingData = {
     attemptId: string;
     interventionTitle?: string | null;
     contractTitle?: string | null;
+    contractId?: string | null;
     contractKey?: string | null;
     contractVersion?: number | null;
     status?: string | null;
@@ -130,6 +131,7 @@ export function CanonicalBilanReading(props: {
   const analysis = reading.restricted ? null : reading.analysis;
   return (
     <div className="fig-realization-bilan fig-canonical-reading" data-testid="canonical-bilan" data-restricted={reading.restricted ? "true" : "false"} data-found={reading.found ? "true" : "false"}>
+      <div className="fig-canonical-sticky">
       <header className="fig-bilan-head">
         <p className="fig-cv-kicker">{reading.identity.interventionTitle || "Réalisation"}</p>
         <h2 className="fig-bilan-title">{reading.identity.contractTitle || "Bilan de la réalisation"}</h2>
@@ -155,6 +157,7 @@ export function CanonicalBilanReading(props: {
           </button>
         ))}
       </nav>
+      </div>
       {tab === "analyse" ? (
         <div data-testid="canonical-analyse">
           {!reading.found ? (

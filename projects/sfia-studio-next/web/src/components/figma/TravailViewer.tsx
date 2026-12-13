@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { CanonicalBilanReading, type CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
 import { PdfViewer } from "@/components/documents/PdfViewer";
@@ -73,8 +74,11 @@ export function TravailViewer(props: {
   onReduce: () => void;
   onClose: () => void;
   onOpenInDocuments?: () => void;
+  projectId?: string | null;
+  onOpenBilanContract?: (contractId: string) => void;
 }) {
   const { resource } = props;
+  const [openedOriginal, setOpenedOriginal] = useState<string | null>(null);
   const title =
     resource.kind === "document" || resource.kind === "bilan"
       ? resource.title
@@ -271,7 +275,36 @@ export function TravailViewer(props: {
             ) : null}
           </div>
         ) : resource.kind === "bilan" && resource.reading ? (
-          <CanonicalBilanReading reading={resource.reading} />
+          <CanonicalBilanReading
+            reading={resource.reading}
+            openedOriginal={openedOriginal}
+            onCloseOriginal={() => setOpenedOriginal(null)}
+            onOpenContract={
+              resource.reading.identity.contractId && props.onOpenBilanContract
+                ? () => props.onOpenBilanContract?.(resource.reading?.identity.contractId || "")
+                : undefined
+            }
+            onOpenPiece={props.projectId ? (piece) => {
+              const attemptId = resource.attemptId;
+              const projectId = props.projectId;
+              if (piece === "handoff") {
+                void fetch(`/api/projects/${projectId}/realization/attempts/${attemptId}/handoff`)
+                  .then((res) => res.json())
+                  .then((body: { handoff?: { reportMarkdown?: string | null } | null }) => {
+                    setOpenedOriginal(body.handoff?.reportMarkdown?.trim() || "Review Handoff non accessible.");
+                  })
+                  .catch(() => setOpenedOriginal("La lecture du Review Handoff a échoué."));
+                return;
+              }
+              void fetch(`/api/projects/${projectId}/realization/attempts/${attemptId}`)
+                .then((res) => res.json())
+                .then((body: { attempt?: { live?: { sdkOriginalReport?: { originalText?: string | null } } } }) => {
+                  const text = body.attempt?.live?.sdkOriginalReport?.originalText?.trim();
+                  setOpenedOriginal(text || "Rapport SDK non accessible.");
+                })
+                .catch(() => setOpenedOriginal("La lecture du rapport SDK a échoué."));
+            } : undefined}
+          />
         ) : resource.kind === "bilan" ? (
           resource.markdown ? (
             <SafeMarkdown content={resource.markdown} />

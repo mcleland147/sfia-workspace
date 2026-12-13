@@ -2317,18 +2317,19 @@ export function CursorRealizationSurface(props: {
           </section>
           <div className="fig-results-dossier" data-testid="results-dossier">
             {inspecting && selectedAttempt ? (
-              <section className="fig-canonical-git" data-testid="results-contract">
-                <p>Contrat V{selectedAttempt.plan.contractVersion}</p>
-                {selectedContract ? (
-                  <>
-                    <h3>{selectedContract.body.title}</h3>
-                    <p>{selectedContract.body.instructionText}</p>
-                  </>
-                ) : (
-                  <p>La version autorisée de ce contrat n&apos;est pas ouverte. La version courante n&apos;est pas substituée.</p>
-                )}
-                <button type="button" className="fig-cv-link" onClick={() => setInspection(false)}>Fermer le contrat</button>
-              </section>
+              viewerModel && selectedContract?.id === selectedAttempt.plan.contractId && selectedContract.version === selectedAttempt.plan.contractVersion ? (
+                <ContractViewer
+                  contract={viewerModel}
+                  instructionExpanded={false}
+                  onToggleInstruction={() => undefined}
+                  onClose={() => setInspection(false)}
+                />
+              ) : (
+                <section className="fig-canonical-git" data-testid="results-contract-missing">
+                  <p>La version autorisée V{selectedAttempt.plan.contractVersion} n&apos;est pas chargée. La version courante n&apos;est pas substituée.</p>
+                  <button type="button" className="fig-cv-link" onClick={() => setInspection(false)}>Fermer</button>
+                </section>
+              )
             ) : null}
             {canonicalReading && selectedAttempt && canonicalReading.identity.attemptId === selectedAttempt.attemptId ? (
               <CanonicalBilanReading

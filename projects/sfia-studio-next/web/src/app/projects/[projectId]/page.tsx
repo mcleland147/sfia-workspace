@@ -1175,7 +1175,7 @@ export default function ProjectPage() {
     }
   }
 
-  async function openContractViewer(contractId: string) {
+  async function openContractViewer(contractId: string, options?: { keepViewer?: boolean }) {
     try {
       const res = await fetch(`/api/projects/${params.projectId}/realization/contracts`);
       const j = (await res.json().catch(() => ({}))) as {
@@ -1211,7 +1211,7 @@ export default function ProjectPage() {
         setStatus("Contrat introuvable pour la visionneuse Travail");
         return;
       }
-      commitViewer(null);
+      if (!options?.keepViewer) commitViewer(null);
       setViewerEnlarged(false);
       setContractInstructionExpanded(false);
       setReadyContracts(
@@ -4190,6 +4190,10 @@ export default function ProjectPage() {
                       }
                     : undefined
                 }
+                projectId={params.projectId}
+                onOpenBilanContract={(contractId) => {
+                  void openContractViewer(contractId, { keepViewer: true });
+                }}
               />
             ) : (
             <div className="fig-inspector" data-testid="travail-aside-inspector">
