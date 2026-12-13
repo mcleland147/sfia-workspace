@@ -3,7 +3,6 @@
  * Reuses D3 investigation + D7 technical_contracts — no second preparation engine.
  */
 
-import { applyCommonRestitution } from "./restitution-obligations";
 import {
   loadInvestigationSnapshot,
   saveInvestigationSnapshot,
@@ -33,8 +32,10 @@ export type NoraContractPrepareInput = {
   continuityOperationId?: string | null;
   basedOnContractId?: string | null;
   interventionId?: string | null;
+  interventionTitle?: string | null;
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  interventionAct?: "attach" | "create";
   /** When false, the contract write does not load, evaluate or save an investigation. */
   recordInvestigation?: boolean;
   turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence | null;
@@ -80,7 +81,7 @@ export async function prepareTechnicalContractFromNora(
   const unknownFromInvestigation =
     evaluated?.sufficiency === "BLOCKED_BY_UNKNOWN_RESTRICTION" ? ["UNKNOWN_RESTRICTION"] : [];
 
-  const body = applyCommonRestitution(input.body, input.contractKey);
+  const body = input.body;
   const docReadiness = evaluateContractReadiness({
     body,
     unknownRestrictions: unknownFromInvestigation,
@@ -105,6 +106,8 @@ export async function prepareTechnicalContractFromNora(
     continuityOperationId: input.continuityOperationId,
     basedOnContractId: input.basedOnContractId,
     interventionId: input.interventionId,
+    interventionTitle: input.interventionAct === "create" ? input.interventionTitle : null,
+    interventionAct: input.interventionAct,
     correctsContractId: input.correctsContractId,
     originAttemptId: input.originAttemptId,
     turnFence: input.turnFence,

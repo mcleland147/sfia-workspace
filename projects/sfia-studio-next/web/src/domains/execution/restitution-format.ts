@@ -84,7 +84,7 @@ export const RESTITUTION_HANDOFF_HEADINGS = [
 export function inspectedRestitutionFormat(text: string | null | undefined): string {
   const frozen = text?.trim();
   if (!frozen) {
-    return "Format de restitution : non figé sur cette version. Une révision est requise avant un nouvel effet.";
+    return "Format de restitution : non enregistré sur cette version.";
   }
   return frozen;
 }
@@ -182,6 +182,30 @@ export type FormatValidation<T> =
   | { ok: false; kind: FormatIssueKind; errors: string[]; partial: T | null };
 
 const SHA40 = /^[0-9a-f]{40}$/i;
+
+export type MinimalGitPiece = {
+  repository: string;
+  commit: string;
+  path: string;
+  /** Absent or any other value stays a project production. The path is not interpreted. */
+  role: "review-handoff" | "production";
+};
+
+/** Exact fence. No reading of surrounding prose or of the path. */
+export function parseMinimalGitPieces(text: string): MinimalGitPiece[] {
+  const pieces: MinimalGitPiece[] = [];
+  const fence = /```sfia-git-piece\r?\n([\s\S]*?)```/g;
+  for (const match of text.matchAll(fence)) {
+    const body = match[1] ?? "";
+    const repository = body.match(/^repository:\s*(\S+)\s*$/m)?.[1] ?? "";
+    const commit = body.match(/^commit:\s*([0-9a-f]{40})\s*$/im)?.[1]?.toLowerCase() ?? "";
+    const path = body.match(/^path:\s*(\S+)\s*$/m)?.[1] ?? "";
+    const role = body.match(/^role:\s*(\S+)\s*$/m)?.[1] === "review-handoff" ? "review-handoff" : "production";
+    if (!repository || !commit || !path || path.includes("..")) continue;
+    pieces.push({ repository, commit, path, role });
+  }
+  return pieces;
+}
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -728,7 +752,14 @@ function rememberIdentity(
   if (key === "sdkRunId" && found.sdkRunId) disposition.sdkRun = "present";
 }
 
-/** Exact `key: value` lines or one Identification table. A repeated key with another value is a duplicate. */
+function plainIdentityToken(value: string): string {
+  return value.replace(/[`*_]/g, "").trim();
+}
+
+/**
+ * Accepts a plain `key: value` line, a bold or list line, or an Identification table.
+ * A repeated key with another value is a duplicate. Markdown emphasis is not part of the value.
+ */
 export function readHandoffIdentity(markdown: string): HandoffIdentityRead | null {
   const section = markdown.split(/^## /m).find((part) => part.startsWith("Identification"));
   if (!section) return null;
@@ -736,17 +767,22 @@ export function readHandoffIdentity(markdown: string): HandoffIdentityRead | nul
   const duplicateKeys: string[] = [];
   const disposition = { sdkRun: "omitted" as SdkRunDisposition };
   const keys = HANDOFF_IDENTITY_KEYS.join("|");
+  const linePattern = new RegExp(
+    `^(?:[-*+]\\s+)?(?:\\*\\*|__)?(${keys})(?:\\*\\*|__)?\\s*:\\s+(\\S.*)$`,
+  );
   for (const line of section.split("\n")) {
-    const match = new RegExp(`^(${keys}): (\\S.*)$`).exec(line.trim());
+    const trimmed = line.trim();
+    const match = linePattern.exec(trimmed);
     if (match) {
       rememberIdentity(found, duplicateKeys, match[1] as keyof HandoffIdentity, match[2] ?? "", disposition);
       continue;
     }
-    if (!line.trim().startsWith("|")) continue;
-    const cells = line.split("|").map((cell) => cell.trim()).filter((cell) => cell.length > 0);
+    if (!trimmed.startsWith("|")) continue;
+    const cells = trimmed.split("|").map((cell) => cell.trim()).filter((cell) => cell.length > 0);
     if (cells.length < 2 || /^[-: ]+$/.test(cells[0] ?? "")) continue;
-    if (!new RegExp(`^(${keys})$`).test(cells[0] ?? "")) continue;
-    rememberIdentity(found, duplicateKeys, cells[0] as keyof HandoffIdentity, cells[1] ?? "", disposition);
+    const key = plainIdentityToken(cells[0] ?? "");
+    if (!new RegExp(`^(${keys})$`).test(key)) continue;
+    rememberIdentity(found, duplicateKeys, key as keyof HandoffIdentity, cells[1] ?? "", disposition);
   }
   if (Object.keys(found).length === 0 && disposition.sdkRun === "omitted") return null;
   return { identity: found, duplicateKeys, sdkRunDisposition: disposition.sdkRun };

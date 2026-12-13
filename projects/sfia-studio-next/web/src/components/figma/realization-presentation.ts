@@ -165,22 +165,30 @@ export function gitScopeLabel(scope: {
   if (!scope) return "Le contrat n'indique pas de dépôt.";
   if (scope.determinantUnknown) return "Le contrat n'établit pas encore le besoin Git.";
   const name = scope.repositoryFullName?.trim();
+  const opsKnown = scope.publicationOps !== undefined && scope.publicationOps !== null;
   const ops = scope.publicationOps ?? [];
   if (!name) {
     return scope.required
       ? "Le contrat indique un besoin Git sans nommer de dépôt."
       : "Le contrat n'exige pas Git.";
   }
-  if (scope.gitEffect === "read") {
-    return `Dépôt indiqué : ${name}. Le contrat décrit une consultation.`;
-  }
-  if (scope.gitEffect === "mutate" || scope.businessMutation) {
-    return `Dépôt indiqué : ${name}. Le contrat décrit une modification.`;
+  if (scope.gitEffect === "read" || scope.gitEffect === "mutate" || scope.businessMutation != null) {
+    const planned = opsKnown
+      ? ops.length > 0
+        ? ` Opérations prévues : ${ops.join(", ")}.`
+        : " Aucune opération de publication n'est prévue."
+      : " Les opérations prévues ne sont pas établies.";
+    const kind =
+      scope.gitEffect === "mutate" || scope.businessMutation === true
+        ? "Le contrat décrit une modification."
+        : "Le dépôt est indiqué pour le travail.";
+    return `Dépôt indiqué : ${name}. ${kind}${planned}`;
   }
   if (ops.length > 0) {
     return `Dépôt indiqué : ${name}. Opérations indiquées : ${ops.join(", ")}.`;
   }
-  return `Dépôt indiqué : ${name}.`;
+  if (!opsKnown) return `Dépôt indiqué : ${name}. Les opérations prévues ne sont pas établies.`;
+  return `Dépôt indiqué : ${name}. Aucune opération de publication n'est prévue.`;
 }
 
 /** Reading aid for the three known restitutions. The stored sentence remains the opposable text. */
@@ -217,7 +225,6 @@ export function restitutionReading(kind: "sdk" | "handoff" | "git"): { title: st
       "Référence exacte d'un artefact qui reste dans son outil.",
       "Branche, commit et push sont autorisables, pas exécutés d'office.",
       "Aucun autre distant, aucune branche protégée, aucune pull request, aucun merge, aucun force-push.",
-      "Le manifeste identifie chaque élément. Le rapport porte sa référence.",
     ],
   };
 }
@@ -288,6 +295,45 @@ export function pilotRealizationMessage(raw: string | null | undefined): string 
   return "Cette action n'a pas pu être menée. Le motif exact reste dans les détails de diagnostic.";
 }
 
+export type InstructionReferenceGroup = "required" | "context";
+
+export type InstructionReference = {
+  group: InstructionReferenceGroup;
+  label: string;
+  text: string;
+};
+
+const INSTRUCTION_REFERENCE_LINE =
+  /^(Sources nécessaires à la réalisation|Sources consultées par Nora|Lectures partielles|Découvertes non lues)\s*:\s*(.*)$/;
+
+/**
+ * Presentation only. The stored instruction is not rewritten.
+ * A line is folded only when its label identifies a source inventory.
+ * A rule that merely mentions a source stays in the mission.
+ */
+export function presentInstructionReading(raw: string | null | undefined): {
+  mission: string;
+  references: InstructionReference[];
+} {
+  const lines = (raw ?? "").split("\n");
+  const mission: string[] = [];
+  const references: InstructionReference[] = [];
+  for (const line of lines) {
+    const match = INSTRUCTION_REFERENCE_LINE.exec(line.trim());
+    if (!match) {
+      mission.push(line);
+      continue;
+    }
+    const label = match[1] ?? "";
+    references.push({
+      group: label.startsWith("Sources nécessaires") ? "required" : "context",
+      label,
+      text: (match[2] ?? "").trim() || line.trim(),
+    });
+  }
+  return { mission: mission.join("\n").trim(), references };
+}
+
 /** Known technical fragments the Pilot must still be able to understand. */
 export function presentPilotProse(raw: string | null | undefined): string {
   const text = (raw ?? "").trim();
@@ -321,28 +367,6 @@ export function terminalLabel(status: string | null | undefined): string {
   if (status === "cancelled") return "Annulée";
   if (!status) return "En attente";
   return "État à confirmer";
-}
-
-export function contractLaunchBlocked(body: {
-  acceptance?: {
-    commonObligations?: {
-      sdkReport?: string;
-      reviewHandoff?: string;
-      gitProductions?: string;
-    } | null;
-  } | null;
-  gitScope?: {
-    repositoryFullName?: string | null;
-    determinantUnknown?: boolean;
-    contradictory?: boolean;
-    authorityGap?: string | null;
-  } | null;
-} | null | undefined): string | null {
-  const obligations = body?.acceptance?.commonObligations;
-  if (!obligations?.sdkReport || !obligations.reviewHandoff || !obligations.gitProductions) {
-    return "Les obligations de restitution de cette version ne sont pas applicables.";
-  }
-  return null;
 }
 
 export type DecisionAttempt = {

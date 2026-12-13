@@ -118,6 +118,8 @@ export type TurnProjection = {
     version: number | null;
     status: string | null;
     reason: string | null;
+    mandateNote?: string | null;
+    title?: string | null;
   } | null;
 };
 
@@ -281,8 +283,24 @@ function parseContractPreparation(raw: unknown): {
       version: typeof value.version === "number" ? value.version : null,
       status: typeof value.status === "string" ? value.status : null,
       reason: typeof value.reason === "string" ? value.reason : null,
+      mandateNote: typeof value.mandateNote === "string" ? value.mandateNote : null,
+      title: typeof value.title === "string" ? value.title : null,
     },
   };
+}
+
+/** A continue choice that promises an inspectable contract. Kept only after a real write. */
+export function choicesAfterContractResult<T extends { id: string; label: string }>(
+  choices: T[] | null | undefined,
+  recorded: boolean,
+): T[] | null {
+  if (!choices) return null;
+  return choices.filter((choice) => {
+    const examinesPreparedContract =
+      choice.id === "examiner-contrat" ||
+      choice.label.trim().toLowerCase() === "examiner le contrat préparé";
+    return recorded || !examinesPreparedContract;
+  });
 }
 
 export type PersistedContractProvenance = {

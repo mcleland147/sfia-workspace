@@ -25,6 +25,8 @@ export const CursorContractProductionArgsSchema = z.object({
   acceptanceCriteria: z.array(z.string().min(3).max(2000)).min(1).max(40),
   desiredOutcome: z.string().min(3).max(2000),
   title: z.string().min(3).max(200).optional(),
+  /** Subject of the intervention. Distinct from title, which names this realization. */
+  interventionTitle: z.string().min(3).max(200).optional(),
   /** Documents Cursor must be able to read. Distinct from documents Nora only consulted. */
   realizationSources: z.array(z.string().min(3).max(500)).max(20).optional(),
   /** Work Cursor will perform. Not the act of writing the contract. */
@@ -50,10 +52,39 @@ export const CursorContractProductionArgsSchema = z.object({
   gitNeed: z.enum(["required", "not_required", "unknown"]).optional(),
   /** Structured effect. Studio does not infer it from the mission wording. */
   gitEffect: z.enum(["read", "mutate", "none"]).optional(),
+  /**
+   * Whether the mission creates or changes a project deliverable.
+   * Omit when that is not established. A Review Handoff is not a project deliverable.
+   * Studio does not infer this from gitEffect or from publication operations.
+   */
+  projectDeliverables: z.boolean().optional(),
   repositoryFullName: z.string().min(3).max(200).optional(),
   baseRef: z.string().min(1).max(200).optional(),
   workBranch: z.string().min(1).max(200).optional(),
+  /**
+   * Planned Git operations. Omit the field only when they are still unknown.
+   * Send an empty list when no publication is planned. That empty list is explicit.
+   * It is not inferred from prose. Exclusions are separate and must be sent when a write is forbidden.
+   */
+  publicationOps: z
+    .array(z.enum(["create_branch", "commit", "push"]))
+    .max(3)
+    .optional()
+    .describe(
+      "Planned Git operations. Omit this field only while they are still unknown. Send an empty array when no publication is planned; that emptiness is explicit and is not inferred from prose.",
+    ),
+  excludedPublicationOps: z.array(z.enum(["create_branch", "commit", "push"])).max(3).optional(),
+  branchChoice: z.enum(["imposed", "delegated", "unspecified"]).optional(),
+  /** Full commit SHA only. A short or invalid value is not stored as a base. */
+  baseSha: z.string().min(1).max(80).optional(),
   realizationOperation: RealizationOperationSchema.optional(),
+  /**
+   * resume records the open draft without replacing its content.
+   * revise sends a complete replacement of that preparation.
+   * new starts another contract, even in the same intervention.
+   * Omitted stays compatible with historical productions.
+   */
+  preparationContinuity: z.enum(["resume", "revise", "new"]).optional(),
   /** References Studio must verify. They are not creation authority. */
   contractKey: z.string().min(3).max(120).optional(),
   contractId: z.string().min(3).max(120).optional(),
@@ -102,7 +133,7 @@ export function buildCursorContractProductionTool(journal: CursorContractProduct
   return tool({
     name: "submit_cursor_contract_production",
     description:
-      "Record the technical mission for Cursor. This call is the only preparation. Do not also emit intent d7.prepare_cursor_contract. The intervention title names the subject. The contract title names the realization. Keep both titles when the same work is only enriched. productionInstruction states what Cursor must do, with the chapters you choose. On a punctual revision, keep the applicable requirements, limits, tests and sources, and add the new demand. It is not a summary of preparing this contract. realizationSources lists references Cursor must consult; documents you only read do not belong there. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Restate the whole applicable mission, including on an enrichment, not only the delta and not the act of editing this contract. Also record the verifiable result, proofs, needed capabilities, needed permissions, mission-specific stop and reversibility, and whether Git is required. A needed permission is not a granted permission. gitNeed says whether the mission needs Git. gitEffect=read consults or works from the repository. gitEffect=mutate changes the business repository. gitNeed=not_required means Git is not needed. Excluding a remote publication does not set gitNeed=not_required: state that exclusion in exclusions or willNotDo. An authorizable operation is not an effective authorization. When more than one contract exists, pass contractId or contractKey of the one to revise. Without that reference Studio does not choose a contract. Set realizationOperation to revise when the mission should be recorded or updated. If no contract exists yet, do not invent an identifier: Studio records version 1. An explicit key that does not exist is not turned into a new mission. Use new_mission for an independent mission and same_intervention for a distinct contract in the current intervention. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. This call captures arguments only and does not write the version. Do not tell the pilot that a version was recorded. Studio records a DRAFT after it still owns the turn. This call does not authorize or dispatch.",
+      "Record the technical mission for Cursor. This call is the only preparation. Do not also emit intent d7.prepare_cursor_contract. interventionTitle names the subject or the coherent set of work. title names the precise realization. Identical titles are acceptable when they are accurate. On a new intervention, send interventionTitle. On a revision or a second contract in the same intervention, resend the existing intervention title unchanged unless the pilot asks to rename it. Studio does not rename an existing intervention from a revision. On a first version, productionInstruction is already operationally sufficient: result, perimeter, sources, constraints, criteria and useful proofs already established. When the instruction has several constraints, steps or criteria, structure it with Markdown headings, paragraphs and lists. A short instruction can stay one paragraph. Do not impose a fixed outline. Match density to the real complexity. A short instruction can be complete. Do not wait for a later revision to include known facts. Do not invent missing facts. Studio always adds the SDK report and the Git Review Handoff. Do not copy their texts and do not forbid their publication. A request not to change business code does not exclude the handoff. projectDeliverables=false means no business deliverable; the handoff remains required. projectDeliverables=true means a business deliverable, distinct from the handoff. Do not invent an exclusion from the kind of work. On a revision, start from the applicable contract (read it when that text is not already known) and return the complete consolidated content this persistence requires. Keep objective, expected result, sources, Git mandate, restrictions, criteria, proofs, stops and reversibility the pilot did not ask to change. Change what was explicitly requested and its necessary consequences. Do not restructure or enrich unrelated parts. Do not drop an applicable requirement merely because the new request does not repeat it. A genuinely broader change may be made; explain its scope to the pilot. This is one complete version, not a patch and not a summary of editing the contract. realizationSources lists references Cursor must consult; documents you only read do not belong there. An internal project document uses documentProposal and d4.create_document or d4.revise_document, not this tool. A file an external executor must create in a repository is a technical mission, distinct from that internal document and from a Git publication. Also record the verifiable result, proofs, needed capabilities, needed permissions, and whether Git is required. stopConditions and reversibilityLimits are mission-specific only. Do not restate Studio invariants: a pilot STOP, loss of turn ownership, or the absence of automatic rollback. Studio adds those guarantees once. publicationOps lists planned Git operations and must be omitted when they are not established; an empty list means none are planned and is not inferred from prose. excludedPublicationOps lists operations explicitly excluded. branchChoice=delegated lets the executor name the branch; branchChoice=imposed requires workBranch. baseSha is a known 40-hex commit, otherwise omit it. A named branch is not the branch later observed. A needed permission is not a granted permission. gitNeed says whether the mission needs Git. gitEffect=read consults or works from the repository. gitEffect=mutate changes the business repository. gitNeed=not_required means Git is not needed. Excluding a remote publication does not set gitNeed=not_required: state that exclusion in exclusions or willNotDo. An authorizable operation is not an effective authorization. When more than one contract exists, pass contractId or contractKey of the one to revise. Without that reference Studio does not choose a contract. Set realizationOperation to revise when the mission should be recorded or updated. If no contract exists yet, do not invent an identifier: Studio records version 1. An explicit key that does not exist is not turned into a new mission. Use new_mission for an independent mission and same_intervention for a distinct contract in the current intervention. preparationContinuity=resume records the open draft and does not replace its mission. preparationContinuity=revise replaces that preparation with the complete content of this call. preparationContinuity=new starts another contract even in the same intervention. Omit it only when you are not making that distinction. applicability=unchanged_applicable confirms the exact current contract remains applicable and does not create a version. Once the pilot confirms this exact version, the operations named in the contract do not require a second business authorization. Exclusions, restrictions and stop conditions remain. Do not write into the mission that a covered Git operation still needs a separate authorization after that confirmation. This call captures arguments only and does not write the version. Do not tell the pilot that a version was recorded. Studio records a DRAFT after it still owns the turn. This call does not authorize or dispatch.",
     parameters: CursorContractProductionArgsSchema,
     execute: async (args: CursorContractProductionArgs) => {
       journal.submissions.push({
@@ -125,4 +156,66 @@ export function latestContractProduction(
 ): CursorContractProductionArgs | null {
   if (!journal?.submissions.length) return null;
   return journal.submissions[journal.submissions.length - 1]!;
+}
+
+/**
+ * Test-only scripted tool call. Production leaves the map empty.
+ * A continuation that appends applicative facts does not submit the tool again.
+ */
+const scriptedContractTurns = new Map<
+  string,
+  {
+    production: CursorContractProductionArgs;
+    continueChoices?: Array<{ id: string; label: string; transmitText: string }>;
+    cognitiveWorkRelation?: "CONTINUE" | "INDEPENDENT" | "CLARIFY" | "MATERIAL_CHANGE" | "UNRELATED";
+    proposedCognitiveWorkId?: string;
+  }
+>();
+
+export function registerScriptedContractTurn(
+  userText: string,
+  turn: {
+    production: CursorContractProductionArgs;
+    continueChoices?: Array<{ id: string; label: string; transmitText: string }>;
+    cognitiveWorkRelation?: "CONTINUE" | "INDEPENDENT" | "CLARIFY" | "MATERIAL_CHANGE" | "UNRELATED";
+    proposedCognitiveWorkId?: string;
+  } | null,
+) {
+  if (turn) scriptedContractTurns.set(userText, turn);
+  else scriptedContractTurns.delete(userText);
+}
+
+export function clearScriptedContractTurns() {
+  scriptedContractTurns.clear();
+}
+
+export function scriptedContractTurnFor(userText: string): {
+  production: CursorContractProductionArgs | null;
+  continueChoices?: Array<{ id: string; label: string; transmitText: string }>;
+  cognitiveWorkRelation?: "CONTINUE" | "INDEPENDENT" | "CLARIFY" | "MATERIAL_CHANGE" | "UNRELATED";
+  proposedCognitiveWorkId?: string;
+  continuation: boolean;
+} | null {
+  const exact = scriptedContractTurns.get(userText);
+  if (exact) return { ...exact, continuation: false };
+  let bestKey = "";
+  let bestTurn: (typeof scriptedContractTurns extends Map<string, infer V> ? V : never) | null = null;
+  for (const [key, turn] of scriptedContractTurns) {
+    if (!userText.startsWith(key)) continue;
+    if (key.length > bestKey.length) {
+      bestKey = key;
+      bestTurn = turn;
+    }
+  }
+  if (!bestTurn) return null;
+  if (userText.includes("Faits applicatifs confirmés")) {
+    return {
+      production: null,
+      continueChoices: bestTurn.continueChoices,
+      cognitiveWorkRelation: bestTurn.cognitiveWorkRelation,
+      proposedCognitiveWorkId: bestTurn.proposedCognitiveWorkId,
+      continuation: true,
+    };
+  }
+  return { ...bestTurn, continuation: false };
 }

@@ -137,6 +137,8 @@ async function produce(
 describe("C1 nominal restitution destination", () => {
   beforeAll(() => {
     if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+    process.env.STUDIO_LANE = "DEV";
+    process.env.STUDIO_ALLOW_SCRIPTED_GITHUB = "1";
     process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
     process.env.STUDIO_GITHUB_PROVIDER = "scripted";
     process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-c1-ws-"));
@@ -152,16 +154,14 @@ describe("C1 nominal restitution destination", () => {
       const { seeded, contract } = await produce(attached, git);
       expect(contract.body.acceptance.criteria).toContain("le critère Nora reste présent");
       expect(contract.body.acceptance.expectedProofs).toContain(git.proof);
-      expect(contract.body.acceptance.commonObligations?.sdkReport).toMatch(/Rapport SDK/);
-      expect(contract.body.acceptance.commonObligations?.reviewHandoff).toMatch(/Review Handoff/);
-      expect(contract.body.acceptance.commonObligations?.gitProductions).toMatch(/Productions Git/);
+      expect(contract.body.acceptance.commonObligations?.formatVersion).toBe("stable");
+      expect(contract.body.acceptance.commonObligations?.sdkReport).toMatch(/Rapport SDK obligatoire/);
       expect(contract.body.gitScope?.repositoryFullName).toBe(attached.repo.fullName);
       expect(contract.body.gitScope?.workBranch).toBeUndefined();
       expect(contract.body.gitScope?.baseSha).toBeUndefined();
       expect(contract.body.gitScope?.restitutionFolderRule).toBeUndefined();
       expect(contract.body.gitScope?.publicationOps).toBeUndefined();
-      expect(contract.body.gitScope?.businessMutation).toBe(git.gitEffect === "mutate");
-      expect(contract.body.acceptance.commonObligations?.formatVersion).toBe("v1");
+      expect(contract.body.gitScope?.businessMutation).toBeUndefined();
       const ready = await qualifyTechnicalContractReadyServerSide({
         pilotId: seeded.pilotId,
         projectId: seeded.projectId,
@@ -354,7 +354,7 @@ describe("C1 nominal restitution destination", () => {
       attemptId: mainPrepared.attemptId,
     });
     expect(mainDispatched.live.transmissionText).toContain("Branche indiquée : main");
-    expect(mainDispatched.live.transmissionText).toContain("Opérations indiquées : aucune");
+    expect(mainDispatched.live.transmissionText).toContain("Opérations indiquées : non établies");
 
     const revokedAttachment = await attachedProject();
     const { seeded, contract } = await produce(revokedAttachment, {
@@ -398,7 +398,7 @@ describe("C1 nominal restitution destination", () => {
     });
     expect(readScriptedTransmission(prepared.attemptId)).toContain(contract.body.instructionText);
     expect(dispatched.live.transmissionText).toContain(revokedAttachment.repo.fullName);
-    expect(dispatched.live.transmissionText).toContain("Opérations indiquées : aucune");
+    expect(dispatched.live.transmissionText).toContain("Opérations indiquées : non établies");
     expect(dispatched.idempotent).toBe(false);
   });
 
@@ -444,9 +444,9 @@ describe("C1 nominal restitution destination", () => {
       const payload = readScriptedTransmission(prepared.attemptId);
       expect(payload).toBeTruthy();
       expect(payload).toContain(ready.fingerprint);
-      expect(payload).toContain(ready.body.acceptance.commonObligations?.sdkReport);
+      expect(payload).not.toMatch(/Rapport SDK v1, dans la réponse finale/);
       expect(payload).toContain(attached.repo.fullName);
-      expect(payload).toContain("sfia.cursor.sdk-report");
+      expect(payload).toContain(ready.body.instructionText.slice(0, 40));
       expect(payload).toContain(`Tentative : ${prepared.attemptId}`);
       expect(payload).toContain("Mode : SCRIPTED");
       expect(dispatched.live.transmissionFingerprint).toBe(transmissionFingerprint(payload!));

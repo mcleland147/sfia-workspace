@@ -26,7 +26,7 @@ export function RealizationContextPanel(props: {
       <p className="fig-kicker">CONTEXTE JOINT</p>
       <h2 className="fig-inspector-title">Bilan sélectionné</h2>
       <p className="fig-travail-viewer-meta">
-        Bilan, manifeste et références vérifiables accessibles selon les droits.
+        Bilan et références vérifiables accessibles selon les droits.
       </p>
       <div className="fig-inspector-rule" aria-hidden />
       <div className="fig-dossier-context-stack">

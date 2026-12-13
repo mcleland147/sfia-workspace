@@ -51,7 +51,7 @@ export type TechnicalContractBody = {
       sdkReport: string;
       reviewHandoff: string;
       gitProductions: string;
-      /** Format text frozen for this version. Absent means a revision is required before a new effect. */
+      /** Frozen v1 format text, when that version recorded one. Absence is not a revision order. */
       restitutionFormatText?: string;
     };
   };
@@ -73,6 +73,10 @@ export type TechnicalContractBody = {
     /** Optional path restriction stated for the mission. Not a universal folder. */
     restitutionFolderRule?: string | null;
     publicationOps?: Array<"create_branch" | "commit" | "push">;
+    /** Operations Nora explicitly excluded. Absent means the exclusion was not structured. */
+    excludedPublicationOps?: Array<"create_branch" | "commit" | "push">;
+    /** Imposed name, delegated choice, or an unqualified statement. Absent on historical contracts. */
+    branchChoice?: "imposed" | "delegated" | "unspecified";
     /** True only when Nora stated that the mission modifies the business repository. */
     businessMutation?: boolean;
     /** Structured effect stated by Nora. Absent means the effect is not established. */
@@ -185,8 +189,27 @@ export type CursorLiveProjection = {
     observedAt: string;
     occurredAt?: string | null;
     summary: string;
+    detail?: string | null;
+    category?: string | null;
+    icon?: string | null;
+    phase?: "started" | "completed" | "failed" | null;
+    toolType?: string | null;
     mode: "SCRIPTED" | "LIVE" | "SUBSTITUTE" | "STUDIO";
   }>;
+  /**
+   * Minimal supervision timings. Reception, publication and provider-read
+   * duration stay distinct. No provider timestamp is invented.
+   */
+  supervisionTrace?: {
+    lastDeltaReceivedAt?: string | null;
+    lastActivityPublishedAt?: string | null;
+    lastGetRunDurationMs?: number | null;
+    lastConversationDurationMs?: number | null;
+  } | null;
+  /** Model id reported by the provider. Absent means it was not established. */
+  appliedModelId?: string | null;
+  /** Provider duration when the SDK reports one. It is not the Studio observation span. */
+  providerDurationMs?: number | null;
   observationState?: "current" | "unavailable" | "suspended" | null;
   observationFreshAt?: string | null;
   observationSuspensionReason?: string | null;
@@ -294,6 +317,7 @@ export type TripleRestitution = {
   productionRefs?: Array<{
     path: string;
     commitSha: string | null;
+    repository?: string | null;
     availability: RestitutionAvailability;
     reason?: string | null;
     historicalAvailability?: RestitutionAvailability | null;

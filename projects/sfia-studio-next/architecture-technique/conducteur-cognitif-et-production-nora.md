@@ -1,3 +1,25 @@
+# Note factuelle — 12/12/2026 — lecture après enregistrement
+
+La continuation qui suit un enregistrement reçoit les lecteurs de contrat du projet. Elle ne reçoit pas l'outil qui enregistre une autre version. La préparation sait que Studio ajoute le rapport SDK et le Review Handoff : elle ne recopie pas leur texte et ne les interdit pas. Une conversation ordinaire peut lister les réalisations du projet et lire un résultat déjà disponible. Cette disponibilité n'est pas une conformité.
+
+# Note factuelle — 12/12/2026 — dossier sans verdict préalable
+
+Nora peut recevoir le rapport d'une réalisation qui n'a pas encore d'avis métier. Une révocation Git ne retire pas ce rapport. Elle retire les pièces Git et l'analyse qui peut les citer. Voir le suivi §33.
+
+# Note factuelle — 12/12/2026 — confirmation unique
+
+Après confirmation du Pilote sur la version exacte, les opérations prévues par le contrat ne demandent pas une seconde autorisation métier. Les exclusions et les conditions d'arrêt restent. La transmission, et non une réécriture du contrat, porte cette portée.
+
+# Note factuelle — 12/12/2026 — préparation et révision de contrat
+
+> **Cible validée par Morris — 12/12/2026, simplification de la réalisation gouvernée (candidat, non implémentée).** Voir le [contrat d'architecture V0.2](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md), §§10–15. Pour D7, Nora prépare dès V1 une mission opérationnellement suffisante à exécuter après confirmation : les formulations de préparation ne deviennent pas un second refus d'autorité après le Oui. Les révisions restent proportionnées, les titres et garanties non dupliqués, le corps et ses empreintes intègres. Studio matérialise la HumanDecision, contrôle l'intégrité, les droits et l'engagement, puis transmet explicitement le contexte autorisé sans réinterprétation cognitive. Nora conduit l'analyse métier des résultats ; les vérifications objectives et le dossier factuel de Studio restent disponibles indépendamment d'un verdict. Ne pas modifier le conducteur général ni réintroduire d'obligations v1. Le §9 décrit le cadre historique ; cette précision en fixe la cible sur le candidat, pas un as-built.
+
+La première version doit déjà être suffisante pour la mission. Une révision part du contrat applicable et ne change que la demande et ses conséquences nécessaires, tout en renvoyant le contenu consolidé complet. `interventionTitle` nomme le sujet ; `title` nomme la réalisation. Les garanties Studio d'arrêt et de non-rollback ne sont pas répétées par Nora.
+
+# Note factuelle — 12/12/2026 — restitution proportionnée
+
+Les nouvelles préparations Nora n'emportent plus les trois obligations de restitution communes. Nora indique les résultats utiles à la mission. Une obligation déjà écrite qui ne correspond pas au texte figé reste refusée. Si la continuation cognitive n'intègre pas un contrat pourtant enregistré, le tour le dit avec la version connue. L'exclusivité cognitive de Nora est inchangée.
+
 # Notes factuelles d'implémentation — as-built 08/12 (candidat technique 8d0b6357)
 
 # Note factuelle — 08/12/2026 — usages après la fin des missions
@@ -166,6 +188,8 @@ Réserves non levées : lectures complémentaires LIVE et profondeur réelle des
 > **Régularisation finale du 29 novembre 2026.** `unchanged_applicable` est relié par Studio au contrat persisté examiné. Cette confirmation n'écrit pas de version et n'est pas héritée par une révision ultérieure.
 
 > **Consolidation du 29 novembre 2026.** L'instruction reprend la mission structurée de réalisation. `new_mission` et `same_intervention` reçoivent une identité créée par Studio. `applicability=unchanged_applicable` confirme le contenu exact sans nouvelle version.
+
+> **As-built du 11 décembre 2026.** Le rattachement d'un `same_intervention` est décidé une fois. Une reprise d'enregistrement conserve le brouillon déjà établi, instruction comprise. `preparationContinuity=revise` remplace ce brouillon par la production complète du tour. `preparationContinuity=new`, une autre intervention, un autre dépôt, une autre clé ou un rattachement résolu différent sont une autre préparation. Une clé ou un contrat qui désigne une autre intervention n'est pas un contexte réutilisable.
 
 > **Cycle 2 — 29 novembre 2026.** Le même outil `submit_cursor_contract_production` porte désormais la mission, le résultat, les exclusions et l'opération de rattachement. Ces références sont vérifiées par Studio. Une discussion, une consultation ou une investigation n'appelle pas l'écriture. Une nouvelle mission ne réutilise pas le contrat déjà porté par la préparation. Un correctif est identifié par la tentative d'origine, pas par le contrat d'origine seul.
 

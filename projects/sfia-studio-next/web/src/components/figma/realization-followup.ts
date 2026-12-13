@@ -15,10 +15,14 @@ export type FollowupKind =
   | "failed"
   | "pre_effect";
 
-export type FollowupAction = "stop" | "reconcile" | "refresh" | "report" | "resume";
+export type FollowupAction = "stop" | "reconcile" | "refresh" | "consult" | "report" | "resume";
 
 export type FollowupObservation = {
   summary: string;
+  detail?: string | null;
+  category?: string | null;
+  icon?: string | null;
+  phase?: string | null;
   source?: string | null;
   observedAt?: string | null;
   mode?: string | null;
@@ -29,6 +33,9 @@ export type FollowupEvent = {
   at: string | null;
   source: string;
   summary: string;
+  detail?: string | null;
+  icon?: string | null;
+  phase?: string | null;
   significant?: boolean;
 };
 
@@ -44,6 +51,7 @@ export type FollowupSource = {
   ackReceivedAt?: string | null;
   runObservedAt?: string | null;
   terminalObservedAt?: string | null;
+  providerDurationMs?: number | null;
   stopRequestedAt?: string | null;
   stopObservedAt?: string | null;
   terminalStatus?: string | null;
@@ -52,6 +60,8 @@ export type FollowupSource = {
   operationalDiagnostics?: string[] | null;
   /** Texts already stored on the contract. Absent means none was stated. */
   mandateRestrictions?: string[] | null;
+  /** Structured mandate limits. A flat historical list is not reclassified. */
+  mandateLimitGroups?: Array<{ title: string; items: string[] }> | null;
   /** @deprecated Operational diagnostics kept for existing callers. Not a mandate. */
   limits?: string[] | null;
   observations?: FollowupObservation[] | null;
@@ -68,6 +78,10 @@ export type FollowupSource = {
   productionsObservedAt?: string | null;
   /** True only when each restitution's current access is authorized. */
   currentAccessAuthorized?: boolean | null;
+  /** Absent means the piece is expected. Historical callers keep that reading. */
+  handoffExpectation?: "expected" | "not_planned" | "unknown";
+  productionsExpectation?: "expected" | "not_planned" | "unknown";
+  productionRefs?: Array<{ availability?: string | null }> | null;
 };
 
 export type RealizationFollowupView = {
@@ -89,6 +103,44 @@ const BLOCK_TEXT = /blocage constat|blocage déclaré/i;
 
 function available(value: string | null | undefined): boolean {
   return AVAILABLE.has(value ?? "");
+}
+
+function expectedGap(
+  availability: string | null | undefined,
+  expectation: "expected" | "not_planned" | "unknown" | undefined,
+): boolean {
+  if (available(availability)) return false;
+  const plan = expectation ?? "expected";
+  if (plan === "not_planned" || plan === "unknown") return false;
+  return plan === "expected";
+}
+
+function expectationUnresolved(
+  availability: string | null | undefined,
+  expectation: "expected" | "not_planned" | "unknown" | undefined,
+): boolean {
+  if (available(availability)) return false;
+  return expectation === "unknown";
+}
+
+function restitutionStatusLine(
+  label: string,
+  availability: string | null | undefined,
+  expectation: "expected" | "not_planned" | "unknown" | undefined,
+): string {
+  if (available(availability)) return `${label} : reçu`;
+  const plan = expectation ?? "expected";
+  if (plan === "not_planned") return `${label} : non prévu`;
+  if (plan === "unknown") return `${label} : attente non établie`;
+  return `${label} : manquant`;
+}
+
+function finishedRestitutionSummary(input: FollowupSource): string {
+  return [
+    restitutionStatusLine("Rapport Cursor", input.sdkAvailability, "expected"),
+    restitutionStatusLine("Review Handoff", input.handoffAvailability, input.handoffExpectation),
+    restitutionStatusLine("Productions Git", input.productionsAvailability, input.productionsExpectation),
+  ].join(". ");
 }
 
 function isBlockage(item: FollowupObservation): boolean {
@@ -141,6 +193,20 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
   const handoff = available(input.handoffAvailability);
   const productions = available(input.productionsAvailability);
   const availableCount = [sdk, handoff, productions].filter(Boolean).length;
+  const expectationOpen =
+    expectationUnresolved(input.handoffAvailability, input.handoffExpectation) ||
+    expectationUnresolved(input.productionsAvailability, input.productionsExpectation);
+  const productionGap =
+    input.productionsExpectation === "expected" &&
+    (input.productionRefs ?? []).some(
+      (item) => item.availability !== "accessible" && item.availability !== "publication_observed",
+    );
+  const expectedComplete =
+    !productionGap &&
+    !expectationOpen &&
+    !expectedGap(input.sdkAvailability, "expected") &&
+    !expectedGap(input.handoffAvailability, input.handoffExpectation) &&
+    !expectedGap(input.productionsAvailability, input.productionsExpectation);
   const reserves = [input.sdkReason, input.handoffReason, input.productionsReason, input.interpretation]
     .filter((item): item is string => Boolean(item));
 
@@ -174,11 +240,26 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
     return view({
       kind: "stopped",
       badge: "Arrêtée",
-      title: "Réalisation arrêtée",
+      title: "Réalisation interrompue",
       description: "L'arrêt est confirmé. Les restitutions déjà reçues restent consultables.",
       headline: "Arrêt confirmé",
-      situation: "L'arrêt est observé. Les effets déjà produits restent.",
+      situation: "L'arrêt est observé. Les effets déjà produits restent. Ce n'est pas un rollback.",
       reminder: "Un arrêt confirmé se distingue d'un refus de mandat.",
+      action: "refresh",
+      tone: "warn",
+    }, availableCount, reserves);
+  }
+  if (input.terminalStatus === "cancelled") {
+    return view({
+      kind: "confirm",
+      badge: "Non confirmé",
+      title: "Arrêt non confirmé",
+      description: "Un statut annulé est observé. La confirmation de l'interruption n'est pas établie.",
+      headline: "Arrêt non confirmé",
+      situation: input.stopRequestedAt
+        ? "La demande est enregistrée. Le fournisseur n'a pas confirmé l'arrêt."
+        : "Le fournisseur signale une annulation. Elle n'est pas une demande du Pilote.",
+      reminder: "Les effets déjà produits restent. Ce n'est pas un rollback.",
       action: "refresh",
       tone: "warn",
     }, availableCount, reserves);
@@ -197,25 +278,26 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
     }, availableCount, reserves);
   }
   if (finished(input)) {
-    const complete = availableCount === 3;
+    const complete = expectedComplete;
+    const summary = finishedRestitutionSummary(input);
+    const accessNote =
+      input.currentAccessAuthorized === false && complete
+        ? " L'accès courant à une pièce attendue n'est pas établi."
+        : "";
     return view({
       kind: complete ? "finished_available" : "finished_partial",
       badge: complete ? "Terminée" : "Retour partiel",
       title: complete ? "Réalisation terminée" : "Réalisation terminée avec retour partiel",
       description: complete
-        ? input.currentAccessAuthorized === true
-          ? "La fin est observée et les trois éléments sont accessibles. La conformité reste à qualifier."
-          : "La fin est observée. Les trois restitutions sont collectées. Leur accès courant n'est pas établi."
-        : "La fin est observée. Une ou plusieurs restitutions manquent encore.",
+        ? `La fin est observée. ${summary}. La conformité reste à qualifier.${accessNote}`
+        : `La fin est observée. ${summary}.`,
       headline: complete ? "Retour technique disponible" : "Retour incomplet",
-      situation: complete
-        ? "Le run est terminé. Studio a reçu la synthèse SDK et retrouvé les deux références Git."
-        : "Le run est terminé. Une ou plusieurs restitutions manquent encore.",
+      situation: `Le run est terminé. ${summary}.`,
       reminder: complete
-        ? input.currentAccessAuthorized === true
-          ? "3/3 disponibles · qualification D8/D9 au lot 3."
-          : "3/3 collectées · l'accès courant se vérifie sur chaque ligne."
-        : "Actualiser la collecte relit la même tentative.",
+        ? "La conformité reste à qualifier."
+        : expectationOpen
+          ? "Une attente n'est pas établie. Le dossier reste consultable."
+          : "Une pièce attendue manque encore.",
       action: complete ? "report" : "refresh",
       tone: complete ? "done" : "warn",
     }, availableCount, reserves);
@@ -233,11 +315,13 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
       tone: "warn",
     }, availableCount, reserves);
   }
+  const observationThin =
+    input.observationState === "unavailable" || input.observationState === "suspended";
+  const runKnown = Boolean(input.runId || input.ackReceivedAt || input.runObservedAt);
   if (
-    input.observationState === "unavailable" ||
-    input.observationState === "suspended" ||
     input.status === "AMBIGUOUS" ||
-    input.terminalStatus === "unknown"
+    input.terminalStatus === "unknown" ||
+    (observationThin && !runKnown)
   ) {
     return view({
       kind: "confirm",
@@ -274,7 +358,9 @@ export function projectRealizationFollowup(input: FollowupSource): RealizationFo
       situation: input.mode === "SCRIPTED"
         ? "La prise en charge est observée dans le mode de qualification."
         : "La prise en charge est observée.",
-      reminder: "Une activité observée n'est pas une preuve de conformité.",
+      reminder: observationThin
+        ? "L'observation est momentanément indisponible. Le dernier état établi reste une réalisation en cours."
+        : "Une activité observée n'est pas une preuve de conformité.",
       action: "stop",
       tone: "done",
     }, availableCount, reserves);
@@ -350,6 +436,29 @@ export function realizationDuration(input: FollowupSource): string | null {
   return observedDuration(start, end);
 }
 
+function formatProviderDuration(durationMs: number): string {
+  const totalSeconds = Math.max(0, Math.round(durationMs / 1000));
+  if (totalSeconds < 60) return totalSeconds <= 1 ? "moins d'une minute" : `${totalSeconds} s`;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return seconds === 0 ? `${minutes} min` : `${minutes} min ${seconds} s`;
+}
+
+/** Studio bounds and, when reported, the provider duration. Collection time is not an end. */
+export function durationCaption(input: FollowupSource): string | null {
+  const studio = realizationDuration(input);
+  const provider =
+    typeof input.providerDurationMs === "number" && Number.isFinite(input.providerDurationMs)
+      ? formatProviderDuration(input.providerDurationMs)
+      : null;
+  if (provider && studio) {
+    return `Durée fournisseur : ${provider}. Durée observée par Studio : ${studio}.`;
+  }
+  if (studio) return `Durée observée par Studio : ${studio}. L'heure exacte de fin fournisseur n'est pas établie.`;
+  if (provider) return `Durée fournisseur : ${provider}. Les bornes observées par Studio sont incomplètes.`;
+  return null;
+}
+
 /** Contract texts already persisted. Observation codes are not accepted here. */
 export function mandateRestrictionsFromContract(body: {
   stopConditions?: string[] | null;
@@ -363,6 +472,23 @@ export function mandateRestrictionsFromContract(body: {
     ...(body.reversibilityLimits ?? []),
     ...(folder ? [folder] : []),
   ].map((item) => item.trim()).filter(Boolean);
+}
+
+export function mandateRestrictionGroups(body: {
+  stopConditions?: string[] | null;
+  reversibilityLimits?: string[] | null;
+  gitScope?: { restitutionFolderRule?: string | null } | null;
+} | null | undefined): Array<{ title: string; items: string[] }> {
+  const items = (value: string[] | null | undefined) =>
+    (value ?? []).map((item) => item.trim()).filter(Boolean);
+  const groups: Array<{ title: string; items: string[] }> = [];
+  const stop = items(body?.stopConditions);
+  const folder = body?.gitScope?.restitutionFolderRule?.trim();
+  const reverse = items(body?.reversibilityLimits);
+  if (stop.length > 0) groups.push({ title: "Conditions d'arrêt", items: stop });
+  if (folder) groups.push({ title: "Restrictions Git", items: [folder] });
+  if (reverse.length > 0) groups.push({ title: "Réversibilité", items: reverse });
+  return groups;
 }
 
 /** Pilot-facing mandate line. The list is selected by provenance, not by spelling. */
@@ -381,6 +507,15 @@ export function followupCollects(kind: FollowupKind): boolean {
   return kind === "finished_available" || kind === "finished_partial" || kind === "stopped" || kind === "failed";
 }
 
+function iconForKind(kind: string | null | undefined): string {
+  if (kind === "blockage" || kind === "failure") return "alert";
+  if (kind === "natural_end" || kind === "stop_confirmed") return "check";
+  if (kind === "stop_requested" || kind === "stop_unconfirmed") return "alert";
+  if (kind === "takeover" || kind === "resume") return "activity";
+  if (kind === "observation_gap") return "circle";
+  return "activity";
+}
+
 export function significantFollowupEvent(event: FollowupEvent): boolean {
   return event.significant === true || /^(Fin du run|Échec du run|Rapport original reçu|Review Handoff collecté|Productions Git observées)/.test(event.summary);
 }
@@ -390,7 +525,10 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
     at: item.observedAt ?? null,
     source: item.source ?? "Studio",
     summary: item.summary,
-    significant: item.kind === "natural_end",
+    detail: item.detail ?? null,
+    icon: item.icon ?? iconForKind(item.kind),
+    phase: item.phase ?? null,
+    significant: item.kind === "natural_end" || item.kind === "failure" || item.kind === "stop_confirmed",
   }));
   const hasNaturalEnd = (input.observations ?? []).some((item) => item.kind === "natural_end");
   const finishedNow = input.terminalStatus === "finished" || input.status === "COMPLETED";
@@ -418,9 +556,22 @@ export function projectFollowupEvents(input: FollowupSource): FollowupEvent[] {
   if (input.productionsObservedAt) {
     events.push({ at: input.productionsObservedAt, source: "Git", summary: "Productions Git observées." });
   }
-  const lead = events.filter(significantFollowupEvent);
-  const history = events.filter((event) => !significantFollowupEvent(event));
-  return [...lead, ...history];
+  const ordered = events
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) => {
+      const left = a.event.at ? Date.parse(a.event.at) : Number.POSITIVE_INFINITY;
+      const right = b.event.at ? Date.parse(b.event.at) : Number.POSITIVE_INFINITY;
+      if (left !== right) return left - right;
+      return a.index - b.index;
+    })
+    .map((item) => item.event);
+  const distinct: FollowupEvent[] = [];
+  for (const event of ordered) {
+    const previous = distinct[distinct.length - 1];
+    if (previous && previous.summary === event.summary && previous.source === event.source) continue;
+    distinct.push(event);
+  }
+  return distinct;
 }
 
 export function formatFollowupTime(value: string | null): string {

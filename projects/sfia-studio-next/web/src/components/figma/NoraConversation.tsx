@@ -344,11 +344,16 @@ export function NoraConversation(props: {
                   {proj.contractPreparation.recorded
                     ? `Contrat enregistré, version ${proj.contractPreparation.version ?? "?"}.`
                     : `Contrat non enregistré. ${proj.contractPreparation.reason ?? "La préparation n'a pas abouti."}`}
+                  {proj.contractPreparation.mandateNote
+                    ? ` ${proj.contractPreparation.mandateNote}`
+                    : ""}
                 </p>
               ) : null}
               {proj?.restitutionPending ? (
                 <div className="fig-alert" role="status" data-testid="nora-restitution-pending">
-                  {"La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange."}
+                  {proj.contractPreparation?.recorded
+                    ? `Contrat enregistré${proj.contractPreparation.version != null ? `, version ${proj.contractPreparation.version}` : ""}${proj.contractPreparation.title ? ` — ${proj.contractPreparation.title}` : ""}. La réponse de Nora n'a pas intégré ce résultat.`
+                    : "La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange."}
                 </div>
               ) : null}
               </Fragment>

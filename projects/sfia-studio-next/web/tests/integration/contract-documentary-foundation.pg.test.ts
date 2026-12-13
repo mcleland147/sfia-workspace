@@ -371,7 +371,7 @@ describe("recorded document publications (PG / scripted)", () => {
     expect(stored.body.instructionText).toContain("couverture=PARTIAL");
     expect(stored.body.instructionText).toContain("Découvertes non lues");
     expect(stored.body.instructionText).not.toMatch(/Sources consultées par Nora :.*doc:extrait/);
-    expect(stored.body.instructionText).toContain("n'autorise pas une publication distante");
+    expect(stored.body.instructionText).toContain("ne deviennent effectives qu'avec la confirmation du Pilote");
     expect(stored.body.volets.realizationSources).toEqual([
       "docs/regles.md@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     ]);

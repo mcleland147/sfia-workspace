@@ -2,6 +2,8 @@
  * C13 — durable in-process observation for LIVE Cursor attempts.
  * Owner remains D7 (cursor-attempt-service). This is not a second orchestrator:
  * it only calls reconcileCursorExecution (observe / no resend) until terminal.
+ * The tick publishes the buffer and returns. A provider read already in flight
+ * is not started again and is not awaited.
  *
  * Survives browser disconnect. Survives HTTP request end.
  * Process restart: call resumeDispatchedLiveSupervisors() (observation only).
@@ -86,6 +88,7 @@ async function tickOnce(entry: SupervisorEntry): Promise<void> {
       pilotId: entry.pilotId,
       projectId: entry.projectId,
       attemptId: entry.attemptId,
+      providerRead: "detach",
     });
     entry.consecutiveFailures = 0;
     entry.resumeAtMs = 0;

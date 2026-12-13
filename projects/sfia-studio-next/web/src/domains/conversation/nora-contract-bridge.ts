@@ -6,7 +6,19 @@
 
 import { canonicalContractProduction } from "./cursor-contract-production-tool";
 import type { TurnOwnershipFence } from "./turn-command";
+import {
+  gitMandateInstructionNote,
+  gitScopeFromStatedMandate,
+  type BranchChoice,
+  type PublicationOperation,
+} from "@/domains/execution/git-mandate";
+import {
+  decideSameInterventionAttachment,
+  consolidateResumedPreparation,
+  loadPriorContractContext,
+} from "@/domains/execution/contract-preparation-decision";
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
+import { materializeStableRestitution } from "@/domains/execution/restitution-obligations";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import {
   createEmptyInvestigation,
@@ -15,6 +27,40 @@ import {
 } from "./investigation-state";
 import { appendActivityEvent } from "./activity-projection";
 import type { NoraTurnQualification } from "./semantic-qualification";
+
+/**
+ * Filiation boundary, not the attachment decision.
+ * same_intervention does not become a corrective filiation.
+ * The service passes the admitted references. decideSameInterventionAttachment chooses the place.
+ */
+export function continuityRefsForContractBridge(input: {
+  operation: string | null;
+  productionInterventionId?: string | null;
+  filiated: boolean;
+  continuityInterventionId?: string | null;
+  continuityContractId?: string | null;
+  continuityAttemptId?: string | null;
+}): {
+  interventionId: string | null;
+  originContractId: string | null;
+  originAttemptId: string | null;
+} {
+  if (input.operation === "same_intervention") {
+    return {
+      interventionId: input.productionInterventionId ?? null,
+      originContractId: null,
+      originAttemptId: null,
+    };
+  }
+  if (input.filiated) {
+    return {
+      interventionId: input.continuityInterventionId ?? null,
+      originContractId: input.continuityContractId ?? null,
+      originAttemptId: input.continuityAttemptId ?? null,
+    };
+  }
+  return { interventionId: null, originContractId: null, originAttemptId: null };
+}
 
 /** C14 — semantic prepare signal from structured qualification (not user-text regex). */
 export function semanticWantsCursorContractPrepare(
@@ -69,28 +115,40 @@ function gitScopeFromNora(input: {
   repositoryFullName: string | null;
   baseRef: string | null;
   workBranch: string | null;
+  publicationOps?: PublicationOperation[] | null;
+  excludedPublicationOps?: PublicationOperation[] | null;
+  branchChoice?: BranchChoice | null;
+  baseSha?: string | null;
+  projectDeliverables?: boolean | null;
 }): TechnicalContractBody["gitScope"] {
-  const stated = {
-    ...(input.repositoryFullName ? { repositoryFullName: input.repositoryFullName } : {}),
-    ...(input.baseRef ? { baseRef: input.baseRef } : {}),
-    ...(input.workBranch ? { workBranch: input.workBranch } : {}),
-  };
-  if (input.gitNeed === "unknown") {
-    return { required: false, determinantUnknown: true, ...stated };
+  return gitScopeFromStatedMandate(input);
+}
+
+export const STUDIO_STOP_GUARANTEES = [
+  "STOP demandé par le Pilote ou observé pendant la réalisation.",
+  "Perte de propriété du tour : aucun effet tardif.",
+] as const;
+
+export const STUDIO_VOLET_STOP =
+  "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS.";
+
+export const STUDIO_REVERSIBILITY_GUARANTEES = [
+  "Pas de rollback automatique des effets Cursor",
+] as const;
+
+/** Exact or whitespace-only duplicates. No semantic reading of the clause. */
+export function uniqueContractClauses(items: Array<string | null | undefined>): string[] {
+  const seen = new Set<string>();
+  const kept: string[] = [];
+  for (const item of items) {
+    const trimmed = item?.trim() ?? "";
+    if (!trimmed) continue;
+    const key = trimmed.replace(/\s+/g, " ").toLocaleLowerCase("fr");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    kept.push(trimmed);
   }
-  if (input.gitNeed === "not_required") {
-    return { required: false, determinantUnknown: false, gitEffect: "none", businessMutation: false, ...stated };
-  }
-  if (input.gitEffect === "read" || input.gitEffect === "mutate") {
-    return {
-      required: true,
-      determinantUnknown: false,
-      gitEffect: input.gitEffect,
-      businessMutation: input.gitEffect === "mutate",
-      ...stated,
-    };
-  }
-  return { required: true, determinantUnknown: false, ...stated };
+  return kept;
 }
 
 export function draftBodyFromInvestigation(
@@ -120,6 +178,11 @@ export function draftBodyFromInvestigation(
     repositoryFullName?: string | null;
     baseRef?: string | null;
     workBranch?: string | null;
+    publicationOps?: PublicationOperation[] | null;
+    excludedPublicationOps?: PublicationOperation[] | null;
+    branchChoice?: BranchChoice | null;
+    baseSha?: string | null;
+    projectDeliverables?: boolean | null;
   },
 ): TechnicalContractBody {
   const title = opts?.title?.trim() || "Contrat de réalisation";
@@ -169,15 +232,26 @@ export function draftBodyFromInvestigation(
   const statedGitNeed = opts?.gitNeed ?? "unknown";
   const statedGitEffect = opts?.gitEffect ?? null;
   const gitLimit =
-    statedGitNeed === "not_required"
-      ? "Besoin Git : non requis. Ce fait est distinct d'une exclusion de publication. Une obligation commune de restitution n'accorde pas une publication."
-      : statedGitNeed === "unknown"
-        ? "Besoin Git : non établi. Cette formulation n'autorise aucune publication. Le travail local et la publication distante restent distincts."
-        : statedGitEffect === "read"
-          ? "Besoin Git : requis pour consulter ou travailler à partir du dépôt. Cet effet n'autorise pas une publication distante. Une opération autorisable n'est pas une autorisation effective."
-          : statedGitEffect === "mutate"
-            ? "Besoin Git : requis, avec une modification du dépôt métier déclarée. Les opérations autorisables ne sont pas exécutées d'office et ne sont pas une autorisation effective."
-            : "Besoin Git : requis. L'effet sur le dépôt n'est pas qualifié. Aucune publication n'est autorisée par cette seule formulation.";
+    "Les opérations Git indiquées décrivent le travail utile. Elles ne deviennent effectives qu'avec la confirmation du Pilote sur cette version. Une exclusion explicite reste opposable. Publier le Review Handoff n'est pas, à lui seul, produire un livrable projet.";
+  const statedScope = gitScopeFromNora({
+    gitNeed: statedGitNeed,
+    gitEffect: statedGitEffect,
+    repositoryFullName: opts?.repositoryFullName ?? null,
+    baseRef: opts?.baseRef ?? null,
+    workBranch: opts?.workBranch ?? null,
+    publicationOps: opts?.publicationOps,
+    excludedPublicationOps: opts?.excludedPublicationOps,
+    branchChoice: opts?.branchChoice,
+    baseSha: opts?.baseSha,
+    projectDeliverables: opts?.projectDeliverables,
+  });
+  const rejectedSha = Boolean(opts?.baseSha?.trim()) && !statedScope?.baseSha;
+  const mandateNote = [
+    gitMandateInstructionNote(statedScope),
+    rejectedSha ? "Un SHA a été proposé dans un format non retenu. Aucune base exacte n'est établie." : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const instruction = [
     `# Instruction technique`,
     ``,
@@ -195,6 +269,7 @@ export function draftBodyFromInvestigation(
       ? `Sources nécessaires à la réalisation : ${realizationSources.join("; ")}`
       : `Sources nécessaires à la réalisation : non distinguées dans cet appel. L'instruction ci-dessus fait foi.`,
     gitLimit,
+    mandateNote,
     `Préparer n'autorise pas. Aucun envoi sans décision du Pilote.`,
     `Une perte de propriété du tour n'autorise aucun effet tardif.`,
   ]
@@ -222,7 +297,7 @@ export function draftBodyFromInvestigation(
   const missionStops = opts?.stopConditions?.filter((item) => item.trim()) ?? [];
   const missionReversibility = opts?.reversibilityLimits?.filter((item) => item.trim()) ?? [];
 
-  return {
+  return materializeStableRestitution({
     title,
     engagements: {
       willDo,
@@ -239,10 +314,7 @@ export function draftBodyFromInvestigation(
         capabilityNeeds.length > 0
           ? `Besoins techniques déclarés : ${capabilityNeeds.join(", ")}. Une capacité déclarée n'est pas une permission accordée.`
           : "Aucun besoin de capacité déclaré. Une capacité configurée n'est pas une permission accordée.",
-      stopConditions: [
-        "STOP demandé ou observé. Une interruption avec effet possible reste AMBIGUOUS.",
-        ...missionStops,
-      ].join("\n\n"),
+      stopConditions: uniqueContractClauses([STUDIO_VOLET_STOP, ...missionStops]).join("\n\n"),
       proofsSources: [
         sources
           ? `Sources consultées par Nora : ${sources}. Une consultation n'oblige pas l'exécuteur.`
@@ -270,23 +342,13 @@ export function draftBodyFromInvestigation(
       capabilities: capabilityNeeds,
       permissionsNeeded: permissionNeeds,
     },
-    stopConditions: [
-      "STOP demandé par le Pilote ou observé pendant la réalisation.",
-      "Perte de propriété du tour : aucun effet tardif.",
-      ...missionStops,
-    ],
-    reversibilityLimits: [
-      "Pas de rollback automatique des effets Cursor",
+    stopConditions: uniqueContractClauses([...STUDIO_STOP_GUARANTEES, ...missionStops]),
+    reversibilityLimits: uniqueContractClauses([
+      ...STUDIO_REVERSIBILITY_GUARANTEES,
       ...missionReversibility,
-    ],
-    gitScope: gitScopeFromNora({
-      gitNeed,
-      gitEffect: opts?.gitEffect ?? null,
-      repositoryFullName: opts?.repositoryFullName ?? null,
-      baseRef: opts?.baseRef ?? null,
-      workBranch: opts?.workBranch ?? null,
-    }),
-  };
+    ]),
+    gitScope: statedScope,
+  });
 }
 
 export type NoraContractBridgeInput = {
@@ -331,6 +393,7 @@ export type NoraContractBridgeInput = {
     | "ambiguous"
     | null;
   title?: string | null;
+  interventionTitle?: string | null;
   realizationSources?: string[] | null;
   willDo?: string | null;
   willNotDo?: string | null;
@@ -353,6 +416,11 @@ export type NoraContractBridgeInput = {
   repositoryFullName?: string | null;
   baseRef?: string | null;
   workBranch?: string | null;
+  publicationOps?: PublicationOperation[] | null;
+  excludedPublicationOps?: PublicationOperation[] | null;
+  branchChoice?: BranchChoice | null;
+  baseSha?: string | null;
+  projectDeliverables?: boolean | null;
   interventionId?: string | null;
 };
 
@@ -368,6 +436,8 @@ export type NoraContractBridgeResult = {
     status: string;
   } | null;
   blockedReason: string | null;
+  /** Set when a resumed preparation kept an established Git mandate. Not a permission. */
+  mandateNote?: string | null;
   cursorRedispatch: false;
 };
 
@@ -484,7 +554,7 @@ export async function bridgeNoraTurnToContractPreparation(
   const productionInstruction = canonical.productionInstruction.trim();
   const investigation = createEmptyInvestigation(canonical.desiredOutcome);
   investigation.sources = (input.observedSources ?? []).filter((source) => source.ref?.trim());
-  const body = draftBodyFromInvestigation(investigation, {
+  let body = draftBodyFromInvestigation(investigation, {
     title: canonical.title ?? input.title ?? undefined,
     realizationSources: canonical.realizationSources ?? input.realizationSources ?? null,
     instructionFromNora: productionInstruction || undefined,
@@ -508,6 +578,11 @@ export async function bridgeNoraTurnToContractPreparation(
     repositoryFullName: canonical.repositoryFullName ?? input.repositoryFullName,
     baseRef: canonical.baseRef ?? input.baseRef,
     workBranch: canonical.workBranch ?? input.workBranch,
+    publicationOps: canonical.publicationOps ?? input.publicationOps,
+    excludedPublicationOps: canonical.excludedPublicationOps ?? input.excludedPublicationOps,
+    branchChoice: canonical.branchChoice ?? input.branchChoice,
+    baseSha: canonical.baseSha ?? input.baseSha,
+    projectDeliverables: canonical.projectDeliverables ?? input.projectDeliverables,
   });
   const { resolvePreparationContractKey } = await import(
     "@/domains/execution/realization-continuity"
@@ -634,15 +709,88 @@ export async function bridgeNoraTurnToContractPreparation(
       cursorRedispatch: false,
     };
   }
-  if (operation === "same_intervention" && !input.interventionId && (resolved.ambiguous || !resolved.interventionId)) {
-    return {
-      intentDetected,
-      correctiveIntent,
-      investigation: null,
-      prepared: null,
-      blockedReason: "Intervention non établie — aucune nouvelle mission rattachée par déduction",
-      cursorRedispatch: false,
-    };
+  const statedIntervention = input.interventionId ?? canonical.interventionId ?? null;
+  const originContractId = canonical.originContractId ?? input.originContractId ?? null;
+  const originAttemptId = canonical.originAttemptId ?? input.originAttemptId ?? null;
+  let mandateNote: string | null = null;
+  let attachedInterventionId: string | null = statedIntervention ?? resolved.interventionId;
+  let interventionAct: "attach" | "create" =
+    operation === "new_mission" ||
+    operation === "first" ||
+    (operation === "revise" && !resolved.contractKey && !attachedKey)
+      ? "create"
+      : "attach";
+  if (operation === "same_intervention") {
+    const prior = await loadPriorContractContext({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      conversationId: input.conversationId,
+      workId: input.workId ?? null,
+      currentTurnCommandId: input.turnCommandId,
+    });
+    const attachment = await decideSameInterventionAttachment({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      preparationId: input.preparationId,
+      statedInterventionId: statedIntervention,
+      originContractId,
+      originAttemptId,
+      contractKeyInterventionId: attachedKey ? resolved.interventionId : null,
+      preparationInterventionId: attachedKey ? null : resolved.interventionId,
+      rememberedInterventionId: prior.unresolvedContradiction ? null : prior.interventionId,
+      unresolvedContradiction: prior.unresolvedContradiction,
+    });
+    if (!attachment.ok) {
+      return {
+        intentDetected,
+        correctiveIntent,
+        investigation: null,
+        prepared: null,
+        blockedReason: attachment.reason,
+        cursorRedispatch: false,
+      };
+    }
+    attachedInterventionId = attachment.interventionId;
+    interventionAct = "attach";
+    const consolidated = consolidateResumedPreparation({
+      current: canonical,
+      prior: prior.production,
+      currentInterventionId: attachment.interventionId,
+      priorInterventionId: prior.interventionId,
+    });
+    mandateNote = consolidated.mandateNote;
+    if (consolidated.resumed) {
+      const source = consolidated.production;
+      body = draftBodyFromInvestigation(investigation, {
+        title: source.title ?? input.title ?? undefined,
+        realizationSources: source.realizationSources ?? null,
+        instructionFromNora: source.productionInstruction,
+        businessCriteria: source.acceptanceCriteria,
+        willDo: source.willDo,
+        willNotDo: source.willNotDo,
+        expectedResult: source.expectedResult,
+        pilotControl: source.pilotControl,
+        mission: source.mission,
+        perimeter: source.perimeter,
+        productionExclusions: source.exclusions,
+        productionRisks: source.risks,
+        expectedProofs: source.expectedProofs,
+        capabilitiesNeeded: source.capabilitiesNeeded,
+        permissionsNeeded: source.permissionsNeeded,
+        stopConditions: source.stopConditions,
+        reversibilityLimits: source.reversibilityLimits,
+        gitNeed: source.gitNeed,
+        gitEffect: source.gitEffect,
+        repositoryFullName: source.repositoryFullName,
+        baseRef: source.baseRef,
+        workBranch: source.workBranch,
+        publicationOps: source.publicationOps,
+        excludedPublicationOps: source.excludedPublicationOps,
+        branchChoice: source.branchChoice,
+        baseSha: source.baseSha,
+        projectDeliverables: source.projectDeliverables,
+      });
+    }
   }
   if ((operation === "corrective" || correctiveIntent) && input.originContractId && !input.originAttemptId) {
     return {
@@ -684,14 +832,7 @@ export async function bridgeNoraTurnToContractPreparation(
       };
     }
   }
-  if (operation === "same_intervention") {
-    input = { ...input, interventionId: input.interventionId ?? resolved.interventionId };
-  }
   if (operation === "new_mission" || operation === "same_intervention") {
-    input = {
-      ...input,
-      interventionId: operation === "new_mission" ? null : (input.interventionId ?? resolved.interventionId),
-    };
     key = mintedKey;
   }
 
@@ -725,12 +866,21 @@ export async function bridgeNoraTurnToContractPreparation(
       continuityOperationId: input.turnCommandId,
       turnFence: input.turnFence,
       admittedFingerprint: input.admittedFingerprint,
+      interventionAct,
+      interventionTitle:
+        interventionAct === "create"
+          ? (canonical.interventionTitle ?? input.interventionTitle ?? null)
+          : null,
       interventionId:
-        operation === "new_mission" || input.originContractId
+        operation === "new_mission" || operation === "first"
           ? null
-          : (input.interventionId ?? resolved.interventionId),
-      correctsContractId: input.originContractId ?? null,
-      originAttemptId: input.originAttemptId ?? null,
+          : operation === "same_intervention"
+            ? attachedInterventionId
+            : input.originContractId
+              ? null
+              : attachedInterventionId,
+      correctsContractId: operation === "same_intervention" ? null : (input.originContractId ?? null),
+      originAttemptId: operation === "same_intervention" ? null : (input.originAttemptId ?? null),
     });
     try {
       await appendActivityEvent({
@@ -770,6 +920,7 @@ export async function bridgeNoraTurnToContractPreparation(
         status: created.status,
       },
       blockedReason: null,
+      mandateNote,
       cursorRedispatch: false,
     };
   } catch (e) {

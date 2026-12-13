@@ -11,9 +11,9 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { cognitiveWorks, effectAttempts, technicalContracts } from "@/db/schema";
+import { cognitiveWorks, effectAttempts, realizationInterventions, technicalContracts } from "@/db/schema";
 import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
-import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
+import { bridgeNoraTurnToContractPreparation, continuityRefsForContractBridge } from "@/domains/conversation/nora-contract-bridge";
 import { loadInvestigationSnapshot } from "@/domains/conversation/investigation-persistence";
 import {
   authorizeCursorExecution,
@@ -93,6 +93,7 @@ async function turn(
       acceptanceCriteria,
       desiredOutcome: expectedResult,
       realizationOperation: extra.realizationOperation ?? "revise",
+      title: mission,
       mission,
       willDo: extra.willDo ?? mission,
       expectedResult,
@@ -239,6 +240,248 @@ describe("PostgreSQL contract confirmation, authority and attachment", () => {
     const other = await seedPilotProjectWithCognitiveFiliation("other");
     const foreign = await turn(other, { contractKey: first.contractKey, realizationOperation: "revise" });
     expect(foreign.prepared).toBeNull();
+  });
+
+  it("records a distinct draft in an identified intervention and refuses a weak or foreign attachment", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("continuity");
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Composant d'éligibilité"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const beforeAttempts = await db.select().from(effectAttempts).where(eq(effectAttempts.projectId, seeded.projectId));
+    const created = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      interventionId: undefined,
+      originContractId: undefined,
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Évaluer plusieurs approbateurs pour une même étape, sans lancer la réalisation.",
+        acceptanceCriteria: ["plusieurs approbateurs sont comparés"],
+        desiredOutcome: "Une extension distincte",
+        realizationOperation: "same_intervention",
+        mission: "Évaluer plusieurs approbateurs",
+        willDo: "Réutiliser le composant existant",
+        expectedResult: "Une comparaison locale",
+        interventionId: first.interventionId ?? undefined,
+        originContractId: first.contractId,
+        gitNeed: "required",
+        gitEffect: "mutate",
+        repositoryFullName: "mcleland147/chantiers360",
+        baseRef: "procura/approval-eligibility-v1",
+        branchChoice: "delegated",
+        publicationOps: ["create_branch", "commit", "push"],
+      }),
+    });
+    expect(created.blockedReason).toBeNull();
+    expect(created.prepared?.version).toBe(1);
+    expect(created.prepared?.status).toBe("DRAFT");
+    expect(created.prepared?.contractKey).not.toBe(first.contractKey);
+    const stored = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: created.prepared!.contractId,
+    });
+    expect(stored.interventionId).toBe(first.interventionId);
+    expect(stored.body.gitScope?.baseRef).toBe("procura/approval-eligibility-v1");
+    expect(stored.body.gitScope?.publicationOps).toEqual(["create_branch", "commit", "push"]);
+    expect(stored.body.gitScope?.branchChoice).toBe("delegated");
+    const historical = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: first.contractId,
+    });
+    expect(historical.version).toBe(first.version);
+    expect(historical.fingerprint).toBe(first.fingerprint);
+    const afterAttempts = await db.select().from(effectAttempts).where(eq(effectAttempts.projectId, seeded.projectId));
+    expect(afterAttempts).toHaveLength(beforeAttempts.length);
+
+    const sibling = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      interventionId: undefined,
+      mission: "Troisième contrat de la même intervention",
+      willDo: "Troisième contrat de la même intervention",
+    });
+    expect(sibling.blockedReason).toBeNull();
+    expect(sibling.prepared?.version).toBe(1);
+    const siblingRow = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: sibling.prepared!.contractId,
+    });
+    expect(siblingRow.interventionId).toBe(first.interventionId);
+
+    const other = await seedPilotProjectWithCognitiveFiliation("foreign-intervention");
+    const foreignContract = await createTechnicalContract({
+      pilotId: other.pilotId,
+      projectId: other.projectId,
+      preparationId: other.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Autre projet"),
+      cognitiveWorkId: other.cognitiveWorkId,
+      cognitiveRevision: other.cognitiveRevision,
+    });
+    const foreign = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      interventionId: foreignContract.interventionId,
+    });
+    expect(foreign.prepared).toBeNull();
+    expect(foreign.blockedReason).toMatch(/introuvable|incompatible/i);
+
+    const contradictory = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      contractKey: first.contractKey,
+      interventionId: foreignContract.interventionId,
+    });
+    expect(contradictory.prepared).toBeNull();
+
+    await db.update(realizationInterventions).set({ status: "CLOSED" }).where(eq(realizationInterventions.id, first.interventionId!));
+    const closed = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      interventionId: first.interventionId,
+      mission: "Ne pas rouvrir",
+      willDo: "Ne pas rouvrir",
+    });
+    expect(closed.prepared).toBeNull();
+    expect(closed.blockedReason).toMatch(/clôturée/i);
+    const stillClosed = await db.select().from(realizationInterventions).where(eq(realizationInterventions.id, first.interventionId!));
+    expect(stillClosed[0]?.status).toBe("CLOSED");
+  });
+
+  it("refuses contradictory attachments inside one project and keeps a coherent origin", async () => {
+    const seeded = await seedPilotProjectWithCognitiveFiliation("same-project");
+    const first = await createTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      preparationId: seeded.preparationId,
+      contractKey: newId("rctr"),
+      body: body("Intervention A"),
+      cognitiveWorkId: seeded.cognitiveWorkId,
+      cognitiveRevision: seeded.cognitiveRevision,
+    });
+    const mission = await turn(seeded, {
+      realizationOperation: "new_mission",
+      mission: "Intervention B distincte",
+      willDo: "Intervention B distincte",
+    });
+    const missionRow = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: mission.prepared!.contractId,
+    });
+    expect(missionRow.interventionId).not.toBe(first.interventionId);
+    const refs = continuityRefsForContractBridge({
+      operation: "same_intervention",
+      productionInterventionId: first.interventionId,
+      filiated: false,
+      continuityContractId: first.contractId,
+      continuityAttemptId: "efx_should_not_pass",
+    });
+    expect(refs).toEqual({
+      interventionId: first.interventionId,
+      originContractId: null,
+      originAttemptId: null,
+    });
+    const before = await listTechnicalContracts({ pilotId: seeded.pilotId, projectId: seeded.projectId });
+
+    const byKey = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      contractKey: first.contractKey,
+      interventionId: missionRow.interventionId,
+    });
+    expect(byKey.prepared).toBeNull();
+    expect(byKey.blockedReason).toMatch(/incompatibles/);
+
+    const byOrigin = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      interventionId: missionRow.interventionId,
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Préparer une réalisation distincte sans lancer les travaux.",
+        acceptanceCriteria: ["le contrat reste un brouillon"],
+        desiredOutcome: "Un brouillon distinct",
+        realizationOperation: "same_intervention",
+        mission: "Nouvelle réalisation cohérente",
+        willDo: "Réutiliser le composant existant",
+        expectedResult: "Un brouillon distinct",
+        interventionId: missionRow.interventionId ?? undefined,
+        originContractId: first.contractId,
+      }),
+    });
+    expect(byOrigin.prepared).toBeNull();
+    expect(byOrigin.blockedReason).toMatch(/incompatibles/);
+
+    const attemptId = newId("efx");
+    await db.insert(effectAttempts).values({
+      id: attemptId,
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      kind: "CURSOR_EXECUTION",
+      status: "COMPLETED",
+      correlationKey: newId("corr"),
+      fingerprint: "fp-continuity",
+      planJson: JSON.stringify({ contractId: first.contractId }),
+      resultJson: "{}",
+    });
+    const byAttempt = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      interventionId: missionRow.interventionId,
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Préparer une réalisation distincte sans lancer les travaux.",
+        acceptanceCriteria: ["le contrat reste un brouillon"],
+        desiredOutcome: "Un brouillon distinct",
+        realizationOperation: "same_intervention",
+        mission: "Nouvelle réalisation cohérente",
+        willDo: "Réutiliser le composant existant",
+        expectedResult: "Un brouillon distinct",
+        interventionId: missionRow.interventionId ?? undefined,
+        originAttemptId: attemptId,
+      }),
+    });
+    expect(byAttempt.prepared).toBeNull();
+    expect(byAttempt.blockedReason).toMatch(/incompatibles/);
+
+    const coherent = await turn(seeded, {
+      realizationOperation: "same_intervention",
+      interventionId: first.interventionId,
+      canonicalProduction: canonicalContractProduction({
+        productionInstruction: "Préparer une réalisation distincte sans lancer les travaux.",
+        acceptanceCriteria: ["le contrat reste un brouillon"],
+        desiredOutcome: "Un brouillon distinct",
+        realizationOperation: "same_intervention",
+        mission: "Nouvelle réalisation cohérente",
+        willDo: "Réutiliser le composant existant",
+        expectedResult: "Un brouillon distinct",
+        interventionId: first.interventionId ?? undefined,
+        originContractId: first.contractId,
+        originAttemptId: attemptId,
+        gitNeed: "required",
+        gitEffect: "mutate",
+        repositoryFullName: "mcleland147/chantiers360",
+        baseRef: "procura/approval-eligibility-v1",
+        branchChoice: "delegated",
+        publicationOps: ["create_branch", "commit", "push"],
+      }),
+    });
+    expect(coherent.blockedReason).toBeNull();
+    expect(coherent.prepared?.version).toBe(1);
+    const coherentRow = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: coherent.prepared!.contractId,
+    });
+    expect(coherentRow.interventionId).toBe(first.interventionId);
+    expect(coherentRow.body.gitScope?.baseRef).toBe("procura/approval-eligibility-v1");
+    const historical = await getTechnicalContract({
+      pilotId: seeded.pilotId,
+      projectId: seeded.projectId,
+      contractId: first.contractId,
+    });
+    expect(historical.fingerprint).toBe(first.fingerprint);
+    const after = await listTechnicalContracts({ pilotId: seeded.pilotId, projectId: seeded.projectId });
+    expect(after).toHaveLength(before.length + 1);
   });
 
   it("requires a confirmation of the exact contract before a later revision can be READY", async () => {

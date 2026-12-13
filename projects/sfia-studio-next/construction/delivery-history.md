@@ -1,3 +1,126 @@
+## ÉTAT COURANT — 13/12/2026 — réception N05–N06 avec réserves
+
+Morris reçoit le candidat fonctionnel fe90fc85 avec réserves (RT01 PARTIAL PASS, RT02 PASS fonctionnel ; S4/S5 prouvés sur 33c4cb39). [Suivi §40](chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md). RECETTE port 3200, build CFfpaMBzm6E9HZ0O0Z2fd, DEV port 3100 inchangé selon Cursor. N07 prochaine capacité après intégration Git, ML5 OPEN, NO RELEASE, NOT ADOPTED.
+
+## Livraisons RECETTE consolidées — 12–13/12/2026
+
+Ces entrées complètent les historiques de construction ; les manifestes et procédures exactes sont dans les handoffs immuables. Les preuves locales sont rapportées par Cursor, revues par ChatGPT ; elles ne sont pas des observations locales indépendantes.
+
+| delivery_id | SHA technique servi / arbre web rapporté | BUILD_ID / PID | Handoff |
+|---|---|---|---|
+| recette-ml5-d7ee47c5-20261212T154643Z | d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f / 498edf90919d6144ff8eb0fa4159a5bbae50c6d2 | ZXv-czGJ0corKYJr7uemN / 87118 | [c99921ec](https://github.com/mcleland147/sfia-workspace/blob/c99921ec54e3e185e6c5a03b21ab3d54b92ca06a/sfia-review-handoff/latest-chatgpt-review.md) |
+| recette-ml5-33c4cb39-20261212T203139Z | 33c4cb396523defa52de4ac1e1b2e4cd33638304 / 3c3ccbbf40ecf408cd6a059416245fe535605639 | kaMb7HMwVkTSmHPAwUC6M / 99001 | [ac2cd3fc](https://github.com/mcleland147/sfia-workspace/blob/ac2cd3fc0dd78408aed514b3aa3ed39c0349b43d/sfia-review-handoff/latest-chatgpt-review.md) |
+| recette-ml5-fe90fc85-20261213T003444Z | fe90fc85f78f63b28f8304b36d36c40509042930 / 9b2f0d15e62d9e87ea42922db40fa0ca04d7cafb | CFfpaMBzm6E9HZ0O0Z2fd / 43309 | [d9b32d55](https://github.com/mcleland147/sfia-workspace/blob/d9b32d55ffb88ab8ce7c0a3072546030bee74489/sfia-review-handoff/latest-chatgpt-review.md) |
+
+- Base main commune c2fd6f0551ae396d07a6e1d108a7b906b1702a43 ; branche fix/next-governed-realization. RECETTE 127.0.0.1:3200 next start, PostgreSQL 5434 schéma 032_human_expression_anchor ; DEV PID 64071 / 3100 / base 5433 distincte rapportés. Pas de migration ni mise à jour des dépendances sur ces promotions. Modes Nora/Cursor LIVE, GitHub REAL configurés ; aucun appel métier dans les cycles de promotion. /login 200, /api/portfolio anonyme 401 rapportés ; navigateur authentifié non exercé lors des promotions. Isolation cookies non démontrée.
+- Sauvegardes hors Git, pg_restore -l vérifié par Cursor, restauration DB NOT RUN : d7ee47c5 : ml5-20261212T154128Z-pre-d7ee47c5-from-85835e4f.dump, SHA-256 169b39e67dd82f89e0f65986f91ce4ea59c7403b4d5aa9ed0fcb40029cddb17d ; 33c4cb39 : ml5-20261212T203139Z-pre-33c4cb39-from-d7ee47c5.dump, SHA-256 69ecb4acb23113731789019231fd70c80bab5fda94060daece743d3a7d9a80f8 ; fe90fc85 : ml5-20261213T003444Z-pre-fe90fc85-from-33c4cb39.dump, 2 585 937 octets, SHA-256 327b6c949c455192a4e81ccd4c2d18fb6e2eb5b1e7e518b23f90028287169261. Répertoire /Users/morris/Projects/sfia-recette-backups/.
+- Dernière promotion : 21 tentatives, 20 contrats, 36 décisions, 5 qualifications, 8 handoffs, 34 projets, 205 conversations identiques avant/après ; 13 empreintes résultats et contrats V2 S4/S5 conservés selon pack. Pas de DISPATCHED. Worktree servi /Users/morris/Projects/sfia-wt-next-recette-continuity-20261213. Premier rechargement agent en échec, second réussi ; rollback non nécessaire. Retour arrière disponible vers 33c4cb39 / kaMb7HMwVkTSmHPAwUC6M en restaurant script/plist sauvegardés puis LaunchAgent ; procédure exacte dans d9b32d55, aucune restauration DB automatique.
+- Version technique 0.0.0-dev, candidate_version officielle NOT AVAILABLE, STABLE NOT AVAILABLE, tag N/A, NO RELEASE. GO de livraison distincts consommés. Réception fonctionnelle N05–N06 avec réserves validée par Morris le 13/12, pas de nouvelle livraison ni de promotion de version par la consolidation. Les SHA documentaires ultérieurs ne sont pas des SHA runtime.
+
+## ÉTAT COURANT — 12/12/2026 — continuité Nora et préparation des restitutions
+
+La continuation après enregistrement peut relire la version exacte par les lecteurs de contrat existants, sans outil d'écriture. La préparation connaît le rapport SDK et le Review Handoff comme obligations habituelles, sans en recopier le texte et sans les interdire. Une conversation ordinaire peut identifier les réalisations du projet et consulter un résultat déjà disponible, sans le qualifier. Le manifeste n'est plus présenté comme une exigence lorsqu'il est absent. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE sert `33c4cb39`, BUILD_ID `kaMb7HMwVkTSmHPAwUC6M`, port 3200, et n'est pas modifiée. DEV port 3100. S6 / CA07 LIVE DEFERRED BY MORRIS. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 12/12/2026 — référence transmise du Review Handoff
+
+L'instruction réellement envoyée à Cursor demande la référence Git du Review Handoff avec `role: review-handoff`, y compris sans livrable projet, et des blocs distincts pour les livrables. Le collecteur existant lit ce rôle. Aucune couche de rétrocompatibilité des anciens contrats. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE observée inchangée : `d7ee47c5`, BUILD_ID `ZXv-czGJ0corKYJr7uemN`, port 3200. DEV port 3100. Cursor LIVE NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 12/12/2026 — mandat unique et collecte du handoff
+
+Nora indique les opérations Git utiles et, explicitement, si des livrables projet sont produits. Studio ne déduit plus d'interdiction depuis read, mutate ou none, ni une production métier depuis un commit ou un push. Une référence `role: review-handoff` est collectée dans la rubrique Review Handoff, pas comme livrable. La continuation cognitive reçoit l'empreinte de la version enregistrée. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE observée inchangée : `d7ee47c5`, BUILD_ID `ZXv-czGJ0corKYJr7uemN`, port 3200. DEV port 3100. Nora LIVE NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 12/12/2026 — finalisation N05–N06 lecture et restitutions
+
+Lecture textuelle commune à 64 000 caractères, avec demande plus petite et page suivante, pour les lecteurs D8, les contrats et la synthèse de sujet. D4 et Git restent à leur nominal déjà qualifié. Les nouvelles versions portent les trois obligations stables : rapport SDK, Review Handoff, productions Git selon la mutation métier. Le format v1 absent n'impose plus de révision. Après enregistrement, le message conserve un fait applicatif de version. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. RECETTE observée inchangée : `d7ee47c50eaa0afa68ae907fcf4ba34ec06bf31f`, BUILD_ID `ZXv-czGJ0corKYJr7uemN`, port 3200. DEV port 3100. Navigateur authentifié NOT RUN sur le compositeur. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 12/12/2026 — droits Git courants et cohérence du dossier
+
+Un dépôt historiquement connu mais retiré n'autorise plus la consultation de son handoff, de son manifeste ni de ses fichiers. Le rapport SDK autorisé reste lisible. Un fichier seulement identifié n'est pas une production consultée. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. 25 suites, 199 PASS. Navigateur NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 12/12/2026 — fermeture des anomalies de restitution
+
+Les pièces HTTP et D8 sont filtrées selon leur propre droit. Un rejet de rapport n'est plus exploitable. La collecte unit les formats v1 et la fence minimale. Le dossier n'est conclu qu'après `restitutionCompletedAt`. Une heuristique de contenu n'est plus une satisfaction métier. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. 25 suites, 197 PASS. Navigateur NOT RUN. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 12/12/2026 — convergence du dossier de réalisation
+
+Les consommateurs lisent les attentes du contrat exact de la tentative. Le rapport Markdown original est consultable sans JSON v1 et sans droit Git. Les productions Git gardent le dépôt, le SHA et le chemin, et restent soumises aux droits courants. Aucun verdict métier n'est créé à la réception. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.
+
+## ÉTAT COURANT — 12/12/2026 — finalisation de la simplification
+
+La reprise pré-effet transmet les octets historiques vérifiés. La référence Git minimale est corrélée au mandat. Le dossier factuel ne dépend plus d'un verdict métier automatique. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.
+
+## ÉTAT COURANT — 12/12/2026 — simplification de la réalisation gouvernée
+
+Le lot retire le contrôle d'admission sans effet, rend le Oui intelligible dans la transmission, et accepte une référence Git minimale sans manifeste. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `85835e4f7e8a8ba9b704168289eabbda0d274860`, BUILD_ID `DT6oOOjTFvMJi3tN12JjD`, port 3200. Aucune promotion. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.
+
+## ÉTAT COURANT — 12/12/2026 — admission à l'exécution et préparation contractuelle
+
+Le lot C1–C4 retire le blocage frontend des obligations communes, distingue le titre d'intervention du titre de contrat, et déduplique les garanties Studio déjà injectées. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `1b0eb3477cf0fdb851a69cdfe3adea76b875920d`, BUILD_ID `koooTZ8aPZw3SK7H5RETm`, port 3200. Aucune promotion dans ce cycle. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de ce candidat est celui du commit de ce lot.
+
+## ÉTAT COURANT — 12/12/2026 — correction régression D1/D2
+
+Candidat DEV `43135ad4edc03ff4942e829e4846e478b114087c` : préparation Nora et création API sans injection `applyCommonRestitution`. Version `0.0.0-dev`. NO RELEASE. DEV PID 64071 port 3100 mode `next dev`. RECETTE inchangée `90644d31` port 3200. NOT ADOPTED.
+
+## ÉTAT COURANT — 12/12/2026 — fermeture revue ChatGPT ciblée D1–D5
+
+Le candidat DEV est publié sur `fix/next-governed-realization` au commit `639a643a70473a593611664dcc22dd37801ae918` (HEAD après fermeture des écarts de revue). Version `0.0.0-dev`. NO RELEASE. Runtime DEV : `next-server` PID 64071, port 3100, worktree web du dépôt (mode développement, non équivalent au BUILD_ID du dernier `npm run build`). RECETTE reste `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, port 3200 — inchangée. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 12/12/2026 — candidat DEV de finalisation N05–N06
+
+Le lot D1–D5 est publié sur `fix/next-governed-realization`. Version `0.0.0-dev`. NO RELEASE. RECETTE reste `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, port 3200. Aucune promotion. Le SHA de ce candidat est celui du commit de ce lot. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 11/12/2026 — RECETTE sert la supervision progressive
+
+Le runtime RECETTE sert `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, arbre web `9aa6b6889f92334d3fc364e810a8f3e067287236`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-supervision-20261211`, processus 86429. Version `0.0.0-dev`. Schéma inchangé. Comptes et horodatage S2 inchangés. Smoke `/login` 200, `/api/portfolio` 401. Retour arrière non exécuté : `be787251a246a42300cf0feed7ebb2416587cba5`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`. CA05 LIVE n'est pas prononcé. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 11/12/2026 — RECETTE sert la conservation du contenu contractuel
+
+Le runtime RECETTE sert `be787251a246a42300cf0feed7ebb2416587cba5`, arbre web `464f5aa87a51a8ad0472d898aeedbdcda175e7d2`, BUILD_ID `MH73y3XuW4Lvw2IApDm_B`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-content-20261211`, processus 23565. Version `0.0.0-dev`. Schéma inchangé. Comptes Procura inchangés. Smoke `/login` 200, `/api/portfolio` 401. Retour arrière non exécuté : `02924336`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 11/12/2026 — conservation du contenu à la reprise d'enregistrement
+
+Le commit `fix(next): preserve contract content on preparation resume` conserve l'instruction, les critères et le résultat attendu lorsqu'on reprend l'enregistrement d'un brouillon. Une révision explicite remplace le contenu. Une autre préparation n'hérite rien. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE, au moment de ce commit, sert encore `02924336`. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 11/12/2026 — finalisation T1 et T2 de la continuité contractuelle
+
+Le commit `fix(next): preserve coherent contract preparation continuity` corrige deux écarts du candidat `fb359d3d`. Une contradiction non résolue n'est plus réutilisée comme rattachement. Le contenu d'une préparation n'est repris que s'il s'agit de la même préparation. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE reste `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 11/12/2026 — simplification de la continuité contractuelle, candidat DEV
+
+Le commit `refactor(next): simplify governed contract continuity` porte l'option B validée par Morris, arbitrages A14 à A18. Une décision de rattachement, une écriture qui l'exécute, reprise du mandat déjà établi pour la même préparation non enregistrée, projection alignée sur le résultat. Version `0.0.0-dev`. Aucun changement de schéma. RECETTE reste `0292433622c2609fbbbdab8408e0cb5f4de4285d`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA complet est celui de ce commit, reporté dans le handoff.
+
+## ÉTAT COURANT — 11/12/2026 — RECETTE sert le correctif de continuité 02924336
+
+Le runtime RECETTE sert `0292433622c2609fbbbdab8408e0cb5f4de4285d`, arbre web `0f5b0664be4f66179ab8ed24d609c23b37cef604`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-continuity-20261211`. Version `0.0.0-dev`. Les comptes Procura sont inchangés. Smoke `/login` 200. Le candidat précédent `2aada527`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, reste le retour arrière, non exécuté. Cette note ne change pas l'arbre web servi. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 11/12/2026 — continuité d'intervention, candidat DEV non livré en RECETTE
+
+Le correctif transmet la référence d'intervention explicite lors d'une nouvelle réalisation dans l'intervention existante. Version `0.0.0-dev`. RECETTE reste servie par `2aada52783fb04e147b317a0df55679d30fa8b4d`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. Aucun basculement. Aucun dispatch. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de cette note est le commit `fix(next): preserve intervention continuity during contract preparation`.
+
+## ÉTAT COURANT — 11/12/2026 — RECETTE livrée, candidat 2aada527
+
+Le runtime RECETTE sert `2aada52783fb04e147b317a0df55679d30fa8b4d`, arbre web `a9a84c0949f45d32f1ac816b2886ff54764dac95`, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`, port 3200, worktree `/Users/morris/Projects/sfia-wt-next-recette-governed-20261211`. Version `0.0.0-dev`. Schéma inchangé. Base RECETTE conservée. Smoke `/login` 200. Aucun nouveau dispatch. Le candidat précédent `c664fdd9` et son BUILD_ID `bSNjwhFFCJnGOdOop14uv` restent le retour arrière, non exécuté. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Cette note documentaire ne change pas l'arbre web servi.
+
+## ÉTAT COURANT — 11/12/2026 — correction visuelle avant livraison RECETTE
+
+Le commit `fix(next): align cockpit styling before recette delivery` corrige les séparateurs Git, la typographie du panneau gauche et le lien des limites. Version `0.0.0-dev`. Le build `61NmwndRLiTq0Cj7v3_Oi` du candidat `5ab19bb0` n'est plus le build à livrer. RECETTE reste servie par `c664fdd9` jusqu'au basculement de ce même cycle. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT COURANT — 11/12/2026 — finition graphique et préparation RECETTE, sans basculement
+
+Delivery de finition sur `fix/next-governed-realization`, base technique `22b41f95a7baad3770cf1f8643379cb20739af6e`, main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Version `0.0.0-dev`. Schéma inchangé par rapport à RECETTE `c664fdd9`. SDK `@cursor/sdk` 1.4.2. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA de cette note est le commit `fix(next): refine realization cockpit and prepare recette candidate`. RECETTE servie inchangée : port 3200, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, processus 90663. Aucun basculement. Aucun dispatch réel. Le BUILD_ID du candidat préparé est celui du build isolé reporté dans le Review Pack, distinct du runtime actif.
+
+## ÉTAT COURANT — 11/12/2026 — finalisation ciblée N05–N06, candidat DEV à publier
+
+Delivery de finalisation sur `fix/next-governed-realization`, base documentaire `2d617d9d135df936816604a22409bdfb3d7c0bb0`, main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Version technique `0.0.0-dev`. Schéma inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA du candidat est le commit `fix(next): finalize realization collection and cockpit`. RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Aucun dispatch réel. Aucune PR, aucun merge. T1 collecte terminale sans claim, T2 faits d'observation sous verrou, UX1 à UX4. N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED. N05–N06 FINAL CANDIDATE SUBJECT TO REVIEW.
+
+## ÉTAT COURANT — 11/12/2026 — candidat N05–N06 consolidé, publication de branche autorisée
+
+Delivery consolidé sur `fix/next-governed-realization`. Version technique `0.0.0-dev`. Schéma inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA du candidat est celui du commit de ce cycle. RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Aucun dispatch réel. Aucune PR, aucun merge. N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED.
+
+## ÉTAT COURANT — 11/12/2026 — remédiation N05–N06 en DEV, sans commit ni promotion
+
+Delivery non commité sur `fix/next-governed-realization`, base documentaire `12aaa8313ecca3c5021de3a229be304161c79b21`, main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Version technique `0.0.0-dev`. Schéma inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucun nouveau BUILD_ID. RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. DEV visuel 3100, Cursor SCRIPTED, aucun dispatch réel. SDK `@cursor/sdk` 1.4.2 conservé. Le SHA de cette note n'existe pas encore : le diff projet est laissé pour revue. N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED. N07 DEFERRED. N08 NOT RUN.
+
 ## ÉTAT COURANT — 09/12/2026 — RECETTE réceptionnée ; N05 intégré sur main, CI post-merge verte
 
 Delivery `2026-12-09-next-n05-integrated-recette`. Version technique `0.0.0-dev`. Schéma 032 inchangé. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le SHA servi en RECETTE reste `c664fdd9eb7a8e8fc25da61b16bee6eb739e551a`, BUILD_ID `bSNjwhFFCJnGOdOop14uv`, port 3200. Le SHA de cette note est le commit documentaire qui la contient : il ne remplace pas le build servi. Arbre `web/` `de725dd3f18502516b8e679cdf040cf336e13b1b`, identique à `8d0b6357` et à `c664fdd9`.

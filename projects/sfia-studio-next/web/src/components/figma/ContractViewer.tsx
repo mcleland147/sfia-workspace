@@ -14,6 +14,7 @@ import {
   contractStatusLabel,
   currentExecutionDiagnostics,
   gitScopeLabel,
+  presentInstructionReading,
   presentPilotProse,
   restitutionFormatReading,
   restitutionReading,
@@ -70,6 +71,7 @@ export type ContractViewerModel = {
     baseSha?: string | null;
     restitutionFolderRule?: string | null;
     publicationOps?: string[];
+    excludedPublicationOps?: string[];
     businessMutation?: boolean;
     gitEffect?: "read" | "mutate" | "none" | null;
     authorityGap?: string | null;
@@ -127,6 +129,7 @@ export function ContractViewer(props: {
   transmissionNote?: string;
 }) {
   const c = props.contract;
+  const instructionReading = presentInstructionReading(c.instructionText);
   const [openVolet, setOpenVolet] = useState<string | null>(null);
 
   return (
@@ -373,7 +376,7 @@ export function ContractViewer(props: {
                           );
                         })}
                         <div data-testid="contract-restitution-format">
-                          <p className="fig-cv-engagement-label">Format et manifeste</p>
+                          <p className="fig-cv-engagement-label">Format de restitution</p>
                           {(() => {
                             const stored = c.acceptance?.commonObligations?.restitutionFormatText ?? "";
                             const reading = restitutionFormatReading(stored);
@@ -407,9 +410,16 @@ export function ContractViewer(props: {
                       </details>
                       <p data-testid="contract-git">{gitScopeLabel(c.gitScope)}</p>
                       <p data-testid="contract-git-ops">
-                        {c.gitScope?.publicationOps?.length
-                          ? `Opérations indiquées : ${c.gitScope.publicationOps.join(", ")}.`
-                          : "Aucune opération Git indiquée."}
+                        {c.gitScope?.publicationOps === undefined
+                          ? "Opérations prévues non établies."
+                          : c.gitScope.publicationOps.length
+                            ? `Opérations indiquées : ${c.gitScope.publicationOps.join(", ")}.`
+                            : "Aucune opération de publication prévue."}
+                      </p>
+                      <p data-testid="contract-git-exclusions">
+                        {c.gitScope?.excludedPublicationOps?.length
+                          ? `Opérations exclues : ${c.gitScope.excludedPublicationOps.join(", ")}.`
+                          : "Opérations exclues non établies."}
                       </p>
                     </>
                   ) : null}
@@ -456,11 +466,52 @@ export function ContractViewer(props: {
               : "contract-instruction-preview"
           }
         >
-          <SafeMarkdown content={presentPilotProse(c.instructionText) || "Instruction non établie."} />
+          <SafeMarkdown content={presentPilotProse(instructionReading.mission) || "Instruction non établie."} />
         </div>
+        {instructionReading.references.length > 0 ? (
+          <details className="fig-cv-instruction-references" data-testid="contract-instruction-references">
+            <summary>Sources et références techniques</summary>
+            <p className="fig-cv-instruction-reading-note">
+              Lecture simplifiée. Ces références restent dans le texte canonique et dans la transmission.
+            </p>
+            {instructionReading.references.some((item) => item.group === "required") ? (
+              <div data-testid="contract-instruction-references-required">
+                <p className="fig-cv-engagement-label">Sources nécessaires à la réalisation</p>
+                <ul>
+                  {instructionReading.references.filter((item) => item.group === "required").map((item) => (
+                    <li key={`${item.label}:${item.text}`}>{item.text}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {instructionReading.references.some((item) => item.group === "context") ? (
+              <div data-testid="contract-instruction-references-context">
+                <p className="fig-cv-engagement-label">Sources de contexte</p>
+                <ul>
+                  {instructionReading.references.filter((item) => item.group === "context").map((item) => (
+                    <li key={`${item.label}:${item.text}`}><span>{item.label}</span> {item.text}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </details>
+        ) : null}
         {props.instructionExpanded ? (
           <details data-testid="contract-instruction-canonical">
             <summary>Texte canonique exact</summary>
+            <p className="fig-cv-instruction-reading-note">
+              Texte original de cette version, distinct de la lecture simplifiée.
+            </p>
+            <button
+              type="button"
+              className="fig-cv-instruction-link"
+              data-testid="contract-instruction-copy"
+              onClick={() => {
+                void navigator.clipboard?.writeText(c.instructionText).catch(() => undefined);
+              }}
+            >
+              Copier le texte canonique
+            </button>
             <pre className="fig-contract-instruction-full">{c.instructionText}</pre>
           </details>
         ) : null}

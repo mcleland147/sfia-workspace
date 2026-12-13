@@ -23,6 +23,11 @@ export type AttemptObservation = {
   observedAt: string;
   occurredAt?: string | null;
   summary: string;
+  detail?: string | null;
+  category?: string | null;
+  icon?: string | null;
+  phase?: "started" | "completed" | "failed" | null;
+  toolType?: string | null;
   mode: "SCRIPTED" | "LIVE" | "STUDIO";
 };
 
@@ -108,8 +113,72 @@ export function mergeAttemptProjection(
       patch.restitutionCollectionMode ?? previous.restitutionCollectionMode,
     sdkOriginalReport: previous.sdkOriginalReport ?? patch.sdkOriginalReport,
     tripleRestitution: mergeTripleRestitution(previous.tripleRestitution, patch.tripleRestitution),
+    supervisionTrace:
+      previous.supervisionTrace || patch.supervisionTrace
+        ? { ...previous.supervisionTrace, ...patch.supervisionTrace }
+        : previous.supervisionTrace,
     observations: boundObservations(observations),
   };
+}
+
+const OBSERVATION_FACT_KEYS = [
+  "terminalStatus",
+  "lastActivitySummary",
+  "reportStatus",
+  "limits",
+  "observationState",
+  "observationFreshAt",
+  "observationSuspensionReason",
+  "appliedModelId",
+  "providerDurationMs",
+  "observations",
+  "reportMarkdown",
+  "sdkOriginalReport",
+  "supervisionTrace",
+] as const;
+
+/**
+ * Facts a provider read may add. Identity, STOP, transmission, restitution and
+ * timestamps already stored are absent, so a stale snapshot cannot put them back.
+ */
+export function observationFacts(patch: Partial<CursorLiveProjection>): Partial<CursorLiveProjection> {
+  const out: Partial<CursorLiveProjection> = {};
+  for (const key of OBSERVATION_FACT_KEYS) {
+    const value = patch[key];
+    if (value === undefined) continue;
+    (out as Record<string, unknown>)[key] = value;
+  }
+  if (out.observationState === "unavailable") {
+    out.observationFreshAt = null;
+  }
+  return out;
+}
+
+/** Canonical repository, immutable SHA and path. A blank repository stays blank. */
+export function productionRefIdentity(item: {
+  repository?: string | null;
+  commitSha?: string | null;
+  path?: string | null;
+}): string {
+  return [
+    (item.repository ?? "").trim().toLowerCase(),
+    (item.commitSha ?? "").trim().toLowerCase(),
+    item.path ?? "",
+  ].join("\n");
+}
+
+/** A concluded collection is not replayed. An unfinished one may resume. */
+export function restitutionCollectionConcluded(live: {
+  restitutionPipelineStatus?: string | null;
+  restitutionCompletedAt?: string | null;
+  restitutionQualificationId?: string | null;
+  tripleRestitution?: { collectedAt?: string | null } | null;
+}): boolean {
+  const status = live.restitutionPipelineStatus ?? null;
+  if (status === "COMPLETE") return true;
+  if (live.restitutionCompletedAt) return true;
+  if (status === "FAILED" && live.restitutionQualificationId) return true;
+  return false;
 }
 
 const STRONG_AVAILABILITY = new Set([
@@ -143,20 +212,21 @@ function mergeProductionRefs(
   previous: TripleRestitution["productionRefs"],
   patch: TripleRestitution["productionRefs"],
 ) {
-  const keyOf = (item: { commitSha: string | null; path: string }) =>
-    `${item.commitSha ?? ""}:${item.path}`;
-  const merged = new Map((previous ?? []).map((item) => [keyOf(item), item]));
+  const merged = new Map((previous ?? []).map((item) => [productionRefIdentity(item), item]));
   for (const item of patch ?? []) {
-    const prior = merged.get(keyOf(item));
+    const prior = merged.get(productionRefIdentity(item));
     if (!prior) {
-      merged.set(keyOf(item), item);
+      merged.set(productionRefIdentity(item), item);
+      continue;
+    }
+    if (prior.availability === "rejected" || prior.availability === "incoherent") {
       continue;
     }
     const acquired = prior.availability === "accessible" || prior.availability === "publication_observed";
     if (acquired && (item.availability === "not_observed" || item.availability === "not_received")) {
       continue;
     }
-    merged.set(keyOf(item), {
+    merged.set(productionRefIdentity(item), {
       ...prior,
       ...item,
       historicalAvailability: prior.historicalAvailability ?? prior.availability,

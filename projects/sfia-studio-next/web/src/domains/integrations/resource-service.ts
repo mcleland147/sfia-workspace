@@ -166,6 +166,11 @@ export async function listProjectGitSources(
   return visible;
 }
 
+/** A returned repository is not a current right. Withdrawn stays visible as history. */
+export function gitSourceAccessIsCurrent(source: { access?: string | null } | null | undefined): boolean {
+  return source?.access === "current";
+}
+
 /**
  * Permalink to path at a verified commit. Never uses blobSha.
  * Path segments are percent-encoded (spaces / special chars).

@@ -20,7 +20,6 @@ import {
   realizationQualifications,
   technicalContracts,
 } from "@/db/schema";
-import { newId } from "@/lib/ids";
 import {
   buildDeterministicDossierSynthesis,
   buildNoraCognitiveAnalysisPrompt,
@@ -28,9 +27,7 @@ import {
   type CriterionEvaluation,
 } from "@/domains/proofs/cursor-qualify";
 import {
-  qualifyFromStudioFeed,
   resolveStudioRestitutionAccess,
-  studioFeedFromSources,
   type StudioRetainedObservations,
 } from "@/domains/proofs/studio-qualification";
 import {
@@ -41,6 +38,8 @@ import {
 } from "@/domains/proofs/realization-analysis";
 import { assessRealizationDossier } from "./realization-dossier";
 import { mergeAttemptProjection } from "./attempt-observation";
+import { contractRestitutionExpectations, type RestitutionExpectation } from "./git-mandate";
+import { technicalContractFromRow } from "./technical-contract";
 import { readConfinedWorkspaceFile } from "@/domains/proofs/d8-path-confine";
 import {
   staticEvaluateContentAgainstCriterion,
@@ -49,10 +48,6 @@ import {
   readStudioVerificationArtifact,
   matchCriterionToVerifyId,
 } from "@/domains/proofs/studio-isolated-verify";
-import {
-  heuristicCognitiveCriterionAssessments,
-  applyCognitiveAssessmentsToEvidence,
-} from "@/domains/proofs/d8-cognitive-criterion-eval";
 import {
   ingestRealizationHandoff,
   type HandoffManifest,
@@ -100,6 +95,77 @@ function isTerminal(live: LiveWithRestitution, status: string): boolean {
   }
   const t = live.terminalStatus;
   return t === "finished" || t === "error" || t === "cancelled";
+}
+
+const UNKNOWN_EXPECTATIONS = {
+  handoffExpectation: "unknown" as const,
+  productionsExpectation: "unknown" as const,
+};
+
+/** Expectations of the attempt's own contract version. A different version stays unknown. */
+async function expectationsForPlan(input: {
+  pilotId: string;
+  projectId: string;
+  plan: CursorExecutionPlan;
+}): Promise<{
+  handoffExpectation: RestitutionExpectation;
+  productionsExpectation: RestitutionExpectation;
+}> {
+  if (!input.plan.contractId) return UNKNOWN_EXPECTATIONS;
+  const row = (
+    await db
+      .select()
+      .from(technicalContracts)
+      .where(
+        and(
+          eq(technicalContracts.id, input.plan.contractId),
+          eq(technicalContracts.projectId, input.projectId),
+          eq(technicalContracts.pilotId, input.pilotId),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!row || row.version !== input.plan.contractVersion) return UNKNOWN_EXPECTATIONS;
+  return contractRestitutionExpectations(technicalContractFromRow(row).body);
+}
+
+function transientGitReadPending(live: LiveWithRestitution): boolean {
+  const triple = live.tripleRestitution;
+  if (!triple) return false;
+  if (triple.handoff?.availability === "inaccessible") return true;
+  return (triple.productionRefs ?? []).some((item) => item.availability === "inaccessible");
+}
+
+/** Git pieces that failed a bounded read may be retried by a later collectTripleRestitution. */
+export function restitutionGitPiecesRetryNeeded(live: LiveWithRestitution): boolean {
+  const triple = live.tripleRestitution;
+  if (!triple) return false;
+  const handoff = triple.handoff?.availability;
+  if (handoff === "inaccessible" || handoff === "not_observed") return true;
+  return (triple.productionRefs ?? []).some(
+    (item) => item.availability === "inaccessible" || item.availability === "not_observed",
+  );
+}
+
+/**
+ * Boot resumes only an unfinished collection or qualification step.
+ * PARTIAL, COMPLETE and FAILED are concluded. They are not replayed.
+ * A non-terminal realization stays with the live supervisor.
+ */
+export function restitutionBootAction(input: {
+  status: string;
+  live: LiveWithRestitution;
+}): "skip" | "collect" | "qualify" {
+  if (!isTerminal(input.live, input.status)) return "skip";
+  if (transientGitReadPending(input.live)) return "collect";
+  const status = input.live.restitutionPipelineStatus ?? null;
+  if (input.live.restitutionCompletedAt || status === "COMPLETE") return "skip";
+  if (status === "FAILED" && input.live.restitutionQualificationId) return "skip";
+  if (input.live.tripleRestitution?.collectedAt) return "qualify";
+  if (status === "PARTIAL" || status === "FAILED") return "collect";
+  if (status === "QUALIFYING" || status === "NORA") return "qualify";
+  if (status === "COLLECTING" || status === "IDLE" || status == null) return "collect";
+  return "skip";
 }
 
 function mintOwnerToken(): string {
@@ -471,8 +537,8 @@ export async function buildVerifiedEvidenceFromWorkspace(input: {
         );
         if (contentOk.ok) {
           level = "CONTENT_EVALUATED";
-          verified = true;
-          note = contentOk.note;
+          verified = false;
+          note = `${contentOk.note} — observation technique, pas une satisfaction métier`;
         } else if (/INSUFFICIENT/i.test(contentOk.note)) {
           level = "INSUFFICIENT";
           verified = false;
@@ -685,7 +751,9 @@ export async function claimRestitutionPipelineAtomic(input: {
     return { claimed: false, live: {}, ownerToken: null, version: null };
   }
   const prev = parseLive(current.resultJson);
-  if (prev.restitutionPipelineStatus === "COMPLETE" && prev.restitutionHandoffId) {
+  const closed =
+    Boolean(prev.restitutionCompletedAt) || prev.restitutionPipelineStatus === "COMPLETE";
+  if (closed && !restitutionGitPiecesRetryNeeded(prev)) {
     return { claimed: false, live: prev, ownerToken: null, version: null };
   }
 
@@ -709,7 +777,9 @@ export async function claimRestitutionPipelineAtomic(input: {
       new Date(prev.restitutionLeaseExpiresAt as string).getTime() > Date.now();
     const busy =
       (status === "COLLECTING" || status === "QUALIFYING" || status === "NORA") && leaseOpen;
-    if (status === "COMPLETE" || busy) {
+    const retry = restitutionGitPiecesRetryNeeded(prev);
+    const closed = Boolean(prev.restitutionCompletedAt) || status === "COMPLETE";
+    if ((closed && !retry) || busy) {
       return { claimed: false, live: prev, ownerToken: null, version: null };
     }
     const prevVersion = prev.restitutionVersion ?? 0;
@@ -1036,60 +1106,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
         attemptId: row.id,
         contractFingerprint: plan.contractFingerprint,
       });
-  limits.push(...evidence.limits);
-
-  // C24 reprise — LIVE Nora cognitive criterion assessment is nominal;
-  // heuristic is an explicitly labelled fallback only.
-  let cogAssessments = heuristicCognitiveCriterionAssessments({
-    criteria: acceptanceCriteria,
-    criterionEvidence: evidence.criterionEvidence,
-  });
-  const wantCriteriaLive =
-    !retainedBefore &&
-    input.attachNoraCognitive !== false &&
-    (process.env.SFIA_D8_COGNITIVE_CRITERIA_LIVE || "1").trim() !== "0" &&
-    (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "1").trim() !== "0";
-  if (wantCriteriaLive && contract?.preparationId && acceptanceCriteria.length > 0) {
-    try {
-      const { runLiveCognitiveCriterionAssessments } = await import(
-        "@/domains/proofs/d8-cognitive-criterion-eval"
-      );
-      const liveCog = await runLiveCognitiveCriterionAssessments({
-        pilotId: input.pilotId,
-        preparationId: contract.preparationId,
-        projectId: input.projectId,
-        attemptId: row.id,
-        contractTitle,
-        acceptanceCriteria,
-        criterionEvidence: evidence.criterionEvidence,
-        reportExcerpt: (reportMarkdown || "").slice(0, 4000),
-      });
-      if (liveCog.assessments.length > 0) {
-        cogAssessments = liveCog;
-        limits.push("D8_COGNITIVE_CRITERIA_LIVE");
-      } else {
-        limits.push(
-          ...liveCog.limits,
-          "D8_COGNITIVE_CRITERIA_FALLBACK_HEURISTIC",
-        );
-      }
-    } catch (e) {
-      limits.push(
-        `D8_COGNITIVE_LIVE_ERROR:${String((e as Error)?.message ?? e).slice(0, 80)}`,
-        "D8_COGNITIVE_CRITERIA_FALLBACK_HEURISTIC",
-      );
-    }
-  } else {
-    limits.push("D8_COGNITIVE_CRITERIA_HEURISTIC_ONLY");
-  }
-  const applied = applyCognitiveAssessmentsToEvidence({
-    criterionEvidence: evidence.criterionEvidence,
-    assessments: cogAssessments.assessments,
-  });
-  limits.push(...cogAssessments.limits, ...applied.limits);
-  if (cogAssessments.assessments.some((item) => item.judgment === "CONTRADICTS")) {
-    limits.push("COGNITIVE_CONTRADICTION_RECORDED_NON_CERTIFYING");
-  }
+  limits.push(...evidence.limits, "BUSINESS_VERDICT_DEFERRED_TO_NORA");
 
   let handoff = (
     await db
@@ -1192,7 +1209,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     };
   }
 
-  let existingQual = (
+  const existingQual = (
     await db
       .select()
       .from(realizationQualifications)
@@ -1245,6 +1262,11 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
 
   const gitRequired = Boolean(plan.gitScope?.required);
   const dossierVersion = (live.restitutionDossierVersion ?? 0) + 1;
+  const expectations = await expectationsForPlan({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    plan,
+  });
   const access = await resolveStudioRestitutionAccess({
     pilotId: input.pilotId,
     projectId: input.projectId,
@@ -1259,6 +1281,8 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     qualificationPresent: Boolean(existingQual),
     noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown),
     handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+    handoffExpectation: expectations.handoffExpectation,
+    productionsExpectation: expectations.productionsExpectation,
     manifest: access.contentAuthorized ? manifest : null,
     live,
   });
@@ -1276,107 +1300,15 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     };
     live = { ...live, studioQualificationObservations: observations };
   }
-  const q = qualifyFromStudioFeed(
-    studioFeedFromSources({
-      contractFingerprint: plan.contractFingerprint,
-      acceptanceCriteria,
-      expectedProofs,
-      handoffStatus: handoff?.status ?? null,
-      reportMarkdown: (handoff?.reportMarkdown ?? reportMarkdown) || null,
-      handoffManifest: manifest,
-      observations: live.studioQualificationObservations ?? null,
-      planGitRequired: gitRequired,
-      terminalStatus: live.terminalStatus ?? null,
-      dossierContradiction: assessed.contradictions.length > 0,
-      dossierVersion,
-      workSha: assessed.workSha,
-      handoffSha: assessed.handoffSha,
-      handoffIntegrityHash: access.handoff?.integrityHash ?? null,
-      contentAuthorized: access.contentAuthorized,
-    }),
-  ).qualification;
-
-  let qualificationId = existingQual?.id ?? null;
+  const q = {
+    verdict: existingQual?.verdict ?? null,
+    criteria: [] as CriterionEvaluation[],
+    limits: ["FACTUAL_RECEPTION_NO_AUTOMATIC_BUSINESS_VERDICT"],
+    rubrics: [] as unknown[],
+  };
+  const qualificationId = existingQual?.id ?? null;
   if (!existingQual) {
-    // C24 — atomic CAS + D8 insert in one transaction.
-    const id = newId("rqual");
-    const now = new Date();
-    const liveForQual: LiveWithRestitution = {
-      ...live,
-      restitutionPipelineStatus: "QUALIFYING",
-      restitutionHandoffId: handoffId,
-      restitutionDossierVersion: dossierVersion,
-      restitutionOwnerToken: ownerToken,
-      restitutionVersion: version,
-      restitutionLeaseExpiresAt: new Date(
-        Date.now() + RESTITUTION_LEASE_MS,
-      ).toISOString(),
-    };
-    const inserted = await db.transaction(async (tx) => {
-      const cas = await tx
-        .update(effectAttempts)
-        .set({
-          resultJson: JSON.stringify(liveForQual),
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(effectAttempts.id, row.id),
-            sql`${effectAttempts.resultJson}::jsonb->>'restitutionOwnerToken' = ${ownerToken}`,
-            sql`COALESCE((${effectAttempts.resultJson}::jsonb->>'restitutionVersion')::int, 0) = ${version}`,
-            sql`(
-              NULLIF(${effectAttempts.resultJson}::jsonb->>'restitutionLeaseExpiresAt', '') IS NOT NULL
-              AND (${effectAttempts.resultJson}::jsonb->>'restitutionLeaseExpiresAt')::timestamptz > now()
-            )`,
-          ),
-        )
-        .returning({ id: effectAttempts.id });
-      if (!cas[0]) return false;
-      await tx.insert(realizationQualifications).values({
-        id,
-        attemptId: row.id,
-        projectId: input.projectId,
-        pilotId: input.pilotId,
-        handoffId: handoffId,
-        status: "QUALIFIED",
-        rubricsJson: JSON.stringify(q.rubrics),
-        verdict: q.verdict,
-        limitsJson: JSON.stringify([
-          ...q.limits,
-          "AUTONOMOUS_D8_QUALIFICATION_C22",
-          `DOSSIER_VERSION:${dossierVersion}`,
-          "D8_INSERT_ATOMIC_OWNERSHIP",
-          ...limits,
-        ]),
-        historyJson: "[]",
-        noraAnalysisMarkdown: null,
-        noraAnalysisAt: null,
-        createdAt: now,
-        updatedAt: now,
-      });
-      return true;
-    });
-    if (!inserted) {
-      return {
-        ran: true,
-        handoffId,
-        qualificationId: null,
-        handoffStatus,
-        verdict: q.verdict,
-        limits: [...limits, "OWNERSHIP_LOST_ATOMIC_D8_INSERT"],
-        pipelineStatus: "PARTIAL",
-        criteria: q.criteria,
-      };
-    }
-    qualificationId = id;
-    existingQual = (
-      await db
-        .select()
-        .from(realizationQualifications)
-        .where(eq(realizationQualifications.id, id))
-        .limit(1)
-    )[0];
-    limits.push("AUTONOMOUS_D8_INSERTED_ATOMIC");
+    limits.push("BUSINESS_QUALIFICATION_NOT_CREATED");
   } else {
     limits.push("D8_ALREADY_PRESENT");
   }
@@ -1447,16 +1379,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
       }
     }
     if (!noraMarkdown) {
-      noraMarkdown = buildDeterministicDossierSynthesis({
-        qualification: q,
-        contractTitle,
-        attemptId: row.id,
-        sourcesAccessible: manifest.sourcesConsulted,
-        dossierIncomplete: handoff?.status !== "RECEIVED",
-      });
-      limits.push(
-        "DETERMINISTIC_SYNTHESIS_AUTONOMOUS — pas un avis cognitif Nora D3",
-      );
+      limits.push("NORA_OPINION_ABSENT_NO_SYNTHESIS");
     }
     // C24 — Nora avis write atomic with ownership: single transaction,
     // CAS on noraAnalysisMarkdown IS NULL AND owner+lease+version still valid.
@@ -1491,7 +1414,7 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
         )
         .returning({ id: effectAttempts.id });
       if (!cas[0]) return { wrote: false as const, reason: "OWNERSHIP" as const };
-      if (analysisAttached) {
+      if (analysisAttached || !noraMarkdown) {
         return { wrote: true as const, reason: "OK" as const };
       }
       const avis = await tx
@@ -1544,8 +1467,27 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
   const noraDeterministicOnly = limits.some((l) =>
     /DETERMINISTIC_SYNTHESIS_AUTONOMOUS/.test(l),
   );
+  const concluded = assessRealizationDossier({
+    attemptId: row.id,
+    status: row.status,
+    contractId: plan.contractId,
+    contractVersion: plan.contractVersion,
+    contractFingerprint: plan.contractFingerprint,
+    qualificationPresent: Boolean(existingQual),
+    noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown),
+    handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+    handoffExpectation: expectations.handoffExpectation,
+    productionsExpectation: expectations.productionsExpectation,
+    live,
+  });
   const pipelineStatus: RestitutionPipelineStatus =
-    handoffStatus === "RECEIVED" && qualificationId ? "COMPLETE" : "PARTIAL";
+    concluded.availability === "available" ? "COMPLETE" : "PARTIAL";
+  if (concluded.limits.includes("EXPECTATION_NOT_ESTABLISHED")) {
+    limits.push("EXPECTATION_NOT_ESTABLISHED");
+  }
+  if (concluded.limits.includes("EXPECTED_RESTITUTION_ABSENT")) {
+    limits.push("EXPECTED_RESTITUTION_ABSENT");
+  }
   if (pipelineStatus === "COMPLETE" && noraDeterministicOnly && !noraLive) {
     // Qualification available, but cognitive avis not LIVE — honest label (not assimilation).
     limits.push(
@@ -1652,27 +1594,10 @@ export async function resumeIncompleteRestitutions(): Promise<{
   let resumed = 0;
   for (const row of rows) {
     const live = parseLive(row.resultJson);
-    if (!isTerminal(live, row.status)) continue;
-    const st = live.restitutionPipelineStatus;
-    if (st === "COMPLETE") {
-      // Complete qual but cognitive avis still missing → defer Nora only.
-      if (
-        live.restitutionQualificationId &&
-        (live.restitutionNoraKind === "NONE" ||
-          live.restitutionNoraKind === "DETERMINISTIC" ||
-          !live.restitutionNoraKind)
-      ) {
-        deferredNora.push(row.id);
-      }
-      continue;
-    }
-    if (
-      st === "QUALIFYING" ||
-      st === "NORA" ||
-      live.restitutionQualificationId
-    ) {
+    const action = restitutionBootAction({ status: row.status, live });
+    if (action === "skip") continue;
+    if (action === "qualify") {
       try {
-        // Historical dossiers already in qualification stay on that explicit path.
         const r = await runAutonomousRestitutionAfterTerminal({
           pilotId: row.pilotId,
           projectId: row.projectId,
@@ -1682,59 +1607,27 @@ export async function resumeIncompleteRestitutions(): Promise<{
         if (r.ran) {
           resumed += 1;
           attemptIds.push(row.id);
-          if (
-            r.qualificationId &&
-            (r.pipelineStatus === "COMPLETE" || r.pipelineStatus === "PARTIAL")
-          ) {
-            deferredNora.push(row.id);
-          }
         }
       } catch {
         /* boot resume must not crash */
       }
-    } else {
-      try {
-        const { collectTripleRestitution } = await import("./triple-restitution");
-        const collected = await collectTripleRestitution({
-          pilotId: row.pilotId,
-          projectId: row.projectId,
-          attemptId: row.id,
-        });
-        if (collected.ran) {
-          resumed += 1;
-          attemptIds.push(row.id);
-        }
-      } catch {
-        /* collection resume must not crash or qualify */
+      continue;
+    }
+    try {
+      const { collectTripleRestitution } = await import("./triple-restitution");
+      const collected = await collectTripleRestitution({
+        pilotId: row.pilotId,
+        projectId: row.projectId,
+        attemptId: row.id,
+      });
+      if (collected.ran) {
+        resumed += 1;
+        attemptIds.push(row.id);
       }
+    } catch {
+      /* collection resume must not crash or qualify */
     }
   }
 
-  if (
-    deferredNora.length > 0 &&
-    (process.env.SFIA_AUTONOMOUS_NORA_AVIS || "1").trim() !== "0" &&
-    (process.env.SFIA_BOOT_DEFER_NORA || "1").trim() !== "0"
-  ) {
-    const uniq = [...new Set(deferredNora)];
-    setTimeout(() => {
-      void (async () => {
-        for (const attemptId of uniq) {
-          const row = rows.find((r) => r.id === attemptId);
-          if (!row) continue;
-          try {
-            await runAutonomousRestitutionAfterTerminal({
-              pilotId: row.pilotId,
-              projectId: row.projectId,
-              attemptId,
-              attachNoraCognitive: true,
-            });
-          } catch {
-            /* deferred Nora must not crash process */
-          }
-        }
-      })();
-    }, 2_500);
-  }
-
-  return { resumed, attemptIds, deferredNora: [...new Set(deferredNora)] };
+  return { resumed, attemptIds, deferredNora };
 }

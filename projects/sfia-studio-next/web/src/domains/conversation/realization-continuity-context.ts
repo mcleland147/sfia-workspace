@@ -6,6 +6,7 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationQualifications, technicalContracts } from "@/db/schema";
+import { operationalRealizationFacts } from "@/domains/execution/realization-activity";
 import { capitalizeAcquis } from "@/domains/knowledge/service";
 import type { TurnOwnershipFence } from "@/domains/conversation/turn-command";
 import {
@@ -66,6 +67,7 @@ export type RealizationContinuityContext = {
   criteria: ContinuityCriterion[];
   establishedGaps: ContinuityGap[];
   declarations: string[];
+  operationalFacts: string[];
 };
 
 export async function resolveRealizationContinuityContext(input: {
@@ -96,8 +98,22 @@ export async function resolveRealizationContinuityContext(input: {
     contractId?: string;
     contractVersion?: number;
     contractFingerprint?: string;
+    modelId?: string;
   };
-  type AttemptLive = { restitutionDossierVersion?: number };
+  type AttemptLive = {
+    restitutionDossierVersion?: number;
+    terminalStatus?: string | null;
+    stopRequestedAt?: string | null;
+    stopObservedAt?: string | null;
+    runId?: string | null;
+    appliedModelId?: string | null;
+    observations?: Array<{ kind?: string; summary?: string }> | null;
+    tripleRestitution?: {
+      sdk?: { availability?: string | null } | null;
+      handoff?: { availability?: string | null } | null;
+      productions?: { availability?: string | null } | null;
+    } | null;
+  };
   let plan: AttemptPlan | null = null;
   let live: AttemptLive | null = null;
   try {
@@ -150,17 +166,22 @@ export async function resolveRealizationContinuityContext(input: {
       input.observedQualificationId !== continuity.qualificationId,
   );
   const requalified = Boolean((observed && currentSnapshot && observed !== currentSnapshot) || qualificationDiverged);
-  const missingDossier = access.reason === "MISSING";
-  const restricted = !missingDossier && !access.contentAuthorized;
-  const analysis = !restricted && !requalified ? continuity?.analysis ?? null : null;
+  const factualOpen = access.sdkAuthorized || access.contentAuthorized;
+  const missingDossier = !factualOpen && access.reason === "MISSING";
+  const restricted = !factualOpen && !missingDossier;
+  const gitRevoked = access.reason === "ACCESS_NOT_CURRENT" && !access.contentAuthorized;
+  const analysis =
+    !restricted && !requalified && !gitRevoked ? continuity?.analysis ?? null : null;
   const status: RealizationContinuityStatus = restricted
     ? "restricted"
     : requalified
       ? "requalified"
-      : access.contentAuthorized
+      : factualOpen
         ? "authorized"
         : "unavailable";
-  const structured = status === "authorized" ? await structuredReading(input, analysis) : emptyReading();
+  const structured = status === "authorized"
+    ? await structuredReading(input, analysis, access.contentAuthorized)
+    : emptyReading();
   return {
     status,
     attemptId: attempt.id,
@@ -180,6 +201,10 @@ export async function resolveRealizationContinuityContext(input: {
     criteria: structured.criteria,
     establishedGaps: structured.establishedGaps,
     declarations: structured.declarations,
+    operationalFacts:
+      status === "authorized" || status === "unavailable"
+        ? operationalRealizationFacts(live ?? {}, { requestedModelId: plan?.modelId ?? null })
+        : [],
   };
 }
 
@@ -187,6 +212,7 @@ export function realizationSelectionBinding(input: {
   attemptId?: string | null;
   observedSnapshotRef?: string | null;
   observedQualificationId?: string | null;
+  dossierVersion?: number | null;
 } | null): string {
   const attemptId = input?.attemptId?.trim() ?? "";
   if (!attemptId) return "";
@@ -195,6 +221,7 @@ export function realizationSelectionBinding(input: {
     attemptId,
     input?.observedSnapshotRef?.trim() ?? "",
     input?.observedQualificationId?.trim() ?? "",
+    input?.dossierVersion == null ? "" : String(input.dossierVersion),
   ].join(":");
 }
 
@@ -227,7 +254,9 @@ function corroboratedCriterion(evaluation: StoredEvaluation): ContinuityCriterio
 async function structuredReading(
   input: { pilotId: string; projectId: string; attemptId: string },
   analysis: RealizationAnalysis | null,
+  gitAuthorized: boolean,
 ): Promise<{ criteria: ContinuityCriterion[]; establishedGaps: ContinuityGap[]; declarations: string[] }> {
+  if (!gitAuthorized) return emptyReading();
   const row = (
     await db
       .select({ rubricsJson: realizationQualifications.rubricsJson })
@@ -365,6 +394,7 @@ function empty(
     criteria: [],
     establishedGaps: [],
     declarations: [],
+    operationalFacts: [],
   };
 }
 
@@ -414,6 +444,12 @@ export function continuityContextSnippets(context: RealizationContinuityContext)
     lines.push(`Déclaration non vérifiée : ${declaration}`);
   }
   for (const item of context.recommendations) lines.push(`Recommandation, non décidée : ${item}`);
+  lines.push("Faits opérationnels Studio, distincts de l'avis Nora et de la conformité :");
+  if (context.operationalFacts.length === 0) {
+    lines.push("Aucun fait opérationnel supplémentaire n'est enregistré.");
+  } else {
+    for (const fact of context.operationalFacts) lines.push(fact);
+  }
   return lines;
 }
 

@@ -17,9 +17,11 @@ import {
   type D4ToolScope,
 } from "./d4-read-tools";
 import { buildNoraGitReadTools } from "./git-read-tools";
+import { continuationConsultationAccess } from "./continuation-access";
 import { emitObs, newAttemptId } from "@/lib/observability";
 import { isStudioError } from "@/lib/http-errors";
 import { fixtureSemanticQualify } from "./fixture-semantic-qualify";
+import { scriptedContractTurnFor } from "./cursor-contract-production-tool";
 import { resolveProviderSimulatedQualification } from "./provider-simulated-qualification";
 import { extractProviderUsageFromRunResult } from "./provider-usage";
 import {
@@ -132,8 +134,10 @@ export type NoraGenerateInput = {
     workId: string;
     ownerToken: string;
   } | null;
-  /** Final restitution may spend the existing reserve. It does not open tools. */
+  /** Final restitution may spend the existing reserve. It may read a recorded contract. It does not record another version. */
   finalizationOnly?: boolean;
+  /** Post-effect continuation. Reads the recorded contract. Does not record another version. */
+  continuationReadOnly?: boolean;
   /** Probe and restitution keep a short SDK loop. */
   boundedSpecialist?: boolean;
   specialistMaxTurns?: number;
@@ -1297,6 +1301,7 @@ async function runLiveWithToolsInner(
       budget: sharedToolBudget,
       sourceJournal,
     };
+    if (input.continuationReadOnly !== true) {
     const attachedD4 = await buildNoraD4Tools(scope);
     tools = attachedD4.filter((candidate) => {
       const name = (candidate as { name?: unknown }).name;
@@ -1347,24 +1352,51 @@ async function runLiveWithToolsInner(
       });
       tools = [...tools, ...webTools];
     }
-    // C18 — typed contract production tool (project-scoped turns).
+    }
+    // C18 — contract production is a write. A post-persistence reply only reads.
     if (input.toolScope?.projectId) {
-      tools = [...tools, buildCursorContractProductionTool(contractProdJournal)];
+      const consultation = continuationConsultationAccess({
+        projectId: input.toolScope.projectId,
+        allowRecord: input.finalizationOnly !== true && input.continuationReadOnly !== true,
+      });
+      if (consultation.recordContract) {
+        tools = [...tools, buildCursorContractProductionTool(contractProdJournal)];
+      }
       if (
-        policy.toolAllowlist.includes("list_project_contracts") ||
-        policy.toolAllowlist.includes("read_project_contract")
+        consultation.readContract &&
+        (policy.toolAllowlist.includes("list_project_contracts") ||
+          policy.toolAllowlist.includes("read_project_contract"))
       ) {
         const { buildProjectContractReadTools } = await import("./contract-read-tools");
         const contractReads = buildProjectContractReadTools({
           pilotId: input.toolScope.pilotId,
           projectId: input.toolScope.projectId,
+          budget: sharedToolBudget,
         }).filter((candidate) => {
           const name = (candidate as { name?: unknown }).name;
           return typeof name === "string" && policy.toolAllowlist.includes(name as (typeof policy.toolAllowlist)[number]);
         });
         tools = [...tools, ...contractReads];
       }
+      if (
+        input.finalizationOnly !== true &&
+        input.continuationReadOnly !== true &&
+        (policy.toolAllowlist.includes("list_project_realizations") ||
+          policy.toolAllowlist.includes("read_recorded_realization"))
+      ) {
+        const { buildRealizationDiscoveryTools } = await import("./realization-discovery-tools");
+        const discovery = buildRealizationDiscoveryTools({
+          pilotId: input.toolScope.pilotId,
+          projectId: input.toolScope.projectId,
+          budget: sharedToolBudget,
+        }).filter((candidate) => {
+          const name = (candidate as { name?: unknown }).name;
+          return typeof name === "string" && policy.toolAllowlist.includes(name as (typeof policy.toolAllowlist)[number]);
+        });
+        tools = [...tools, ...discovery];
+      }
     }
+    if (input.continuationReadOnly !== true) {
     if (
       policy.toolAllowlist.includes("search_conversation_history") ||
       policy.toolAllowlist.includes("read_conversation_messages")
@@ -1491,6 +1523,7 @@ async function runLiveWithToolsInner(
       });
       tools = [...tools, ...d8Tools];
     }
+    }
     if (
       input.toolScope?.operationId?.startsWith("d8-nora") &&
       process.env.SFIA_REALIZATION_ANALYSIS_LIVE !== "1"
@@ -1598,8 +1631,11 @@ async function runLiveWithToolsInner(
     "- Merge documentaire : capabilityId=d7.merge_publication uniquement sur demande positive explicite de fusionner une PR Studio déjà publiée. Renseigner parameters.prNumber ; parameters.repositoryFullName si le Pilote nomme un dépôt. Paraphrases autorisées (fusionner / intégrer / finaliser la fusion) — le routage métier est sémantique, pas une liste de verbes. Jamais d7.merge_publication pour négation, how-to, hypothèse, citation, question d'état, ou publication seule. Publication ≠ merge.",
     "- Contrat technique Cursor : appeler submit_cursor_contract_production lorsque le Pilote demande de préparer ou d'actualiser un contrat d'exécution. Ne pas répéter cette demande comme intent d7.prepare_cursor_contract. Pas pour une discussion, une explication, une négation, un conseil ou un document interne. Préparer n'autorise pas et ne lance pas Cursor.",
     "- L'outil porte l'instruction intégrale, les critères, le résultat attendu et, s'il y a lieu, l'opération et la clé. Sans cet appel, Studio ne crée pas de contrat. replyDraft seul ne crée rien. Un document interne reste d4.create_document ou d4.revise_document. Une publication Git reste d7.prepare_publication, d7.dispatch_publication ou d7.merge_publication.",
-    "- Titre : le titre d'intervention nomme le sujet du travail. Le titre du contrat nomme la réalisation confiée. Une révision qui complète le même travail conserve les deux titres. Studio affiche les titres produits et n'en substitue pas un autre.",
-    "- productionInstruction et les engagements décrivent la mission finale que Cursor doit réaliser. Ils ne racontent pas l'acte de compléter ou de réviser ce contrat : la filiation porte cette trace. Tu choisis les chapitres utiles, avec des paragraphes courts, des sous-titres et des listes pour les énumérations ou les étapes. Une mission simple reste courte. Une mission complexe ne devient pas un seul paragraphe. Une révision ponctuelle conserve les exigences, les cas limites, les tests, les exclusions et les limites encore applicables, puis ajoute la demande. Tu peux restructurer lorsque la mission change vraiment.",
+    "- Titre : interventionTitle nomme le sujet ou l'ensemble de travaux. title nomme la réalisation précise. Les deux peuvent être identiques s'ils sont justes. Une nouvelle intervention envoie interventionTitle. Une révision ou un second contrat dans la même intervention renvoie le titre d'intervention existant, sauf demande explicite de le changer. Studio ne renomme pas une intervention existante depuis une révision.",
+    "- Première version : productionInstruction est déjà suffisante pour la mission. Résultat, périmètre, sources, contraintes, critères et preuves utiles déjà établis. Quand l'instruction comporte plusieurs contraintes, étapes ou critères, structure-la avec des titres, des paragraphes et des listes Markdown. Une instruction courte peut rester un paragraphe. N'impose pas de plan fixe. La densité suit la complexité réelle. Une instruction courte peut être complète. N'attends pas une révision pour intégrer un fait déjà connu. N'invente pas ce qui manque. Studio ajoute toujours le rapport SDK et le Review Handoff publié sur Git. Ne recopie pas leur texte. Ne les interdis pas : une demande de ne pas modifier le code métier n'exclut pas le handoff. projectDeliverables=false signifie aucun livrable projet ; le handoff reste dû. projectDeliverables=true signifie un livrable projet, distinct du handoff. N'invente pas d'exclusion à partir du type de travail.",
+    "- Révision : pars du contrat applicable (relis-le si son texte n'est pas déjà connu) et renvoie le contenu consolidé complet que la persistance exige. Conserve objectif, résultat, sources, mandat Git, restrictions, critères, preuves, arrêts et réversibilité que le Pilote ne demande pas de changer. Modifie ce qui est demandé et ses conséquences nécessaires. Ne restructure pas et n'enrichis pas les parties sans rapport. Ne retire pas une exigence applicable seulement parce que la nouvelle demande ne la répète pas. Une évolution réellement plus large est possible : explique sa portée au Pilote. Ce n'est ni un patch ni le récit de l'édition du contrat.",
+    "- stopConditions et reversibilityLimits sont propres à la mission. Ne répète pas les garanties Studio : STOP du Pilote, perte de propriété du tour, absence de rollback automatique. Studio les ajoute une fois.",
+    "- Une fois le Pilote confirmé sur cette version, les opérations prévues par le contrat ne demandent pas une seconde autorisation métier. Ne les formule pas comme encore interdites après cette confirmation. Les exclusions et les conditions d'arrêt restent.",
     "- Lorsqu'il existe plusieurs contrats, list_project_contracts découvre le registre et read_project_contract relit une version exacte, y compris hors de l'index du contexte et y compris une version historique. Ces lectures n'écrivent rien et ne sont pas une investigation obligatoire. Avant une révision dont le texte n'est pas déjà connu, relire le contrat courant. Transmettre ensuite son contractId ou sa contractKey. Sans cette référence, Studio ne choisit pas et n'écrit pas de version. Le retour de l'outil de préparation capture les arguments seulement : ne pas dire au Pilote qu'une version est enregistrée. Décrire la préparation. Le résultat d'enregistrement est un fait distinct.",
     "- realizationSources cite les références que Cursor doit pouvoir consulter, avec le dépôt, le chemin et le SHA exacts lorsqu'ils sont établis. Une source que tu as seulement consultée n'y figure pas. Ne pas inventer un chemin, un commit ou un contenu. Un SHA de commit n'est pas un SHA de blob.",
     "- Si un document interne est nécessaire à Cursor et qu'aucune publication enregistrée ne le rend disponible, dis-le et propose une publication au Pilote. Utilise la capacité native seulement s'il l'autorise, puis reprends les références réellement produites. Les trois publications récentes du contexte ne sont pas l'historique : read_project_document_revision donne les enregistrements du document, y compris les plus anciens. Une absence d'enregistrement n'est pas la preuve qu'aucune publication n'existe. Une nouvelle révision interne n'invalide pas à elle seule un contrat.",
@@ -2743,7 +2779,46 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
   // fixtureSemanticQualify / UI keys. DEV-only; does not contact the provider.
   // SIM takes precedence over LIVE even when STUDIO_E2E=1 (mustUseNoraFixture already false).
   if (isDevLane() && process.env.STUDIO_NORA_SIMULATED_PROVIDER === "1") {
-    const sim = resolveProviderSimulatedQualification(input.userText);
+    const scriptedTurn = scriptedContractTurnFor(input.userText);
+    const sim =
+      resolveProviderSimulatedQualification(input.userText) ??
+      (scriptedTurn
+        ? {
+            schemaVersion: "ml4c-sem-qual-v1" as const,
+            status: "QUALIFIED" as const,
+            goal: scriptedTurn.continuation
+              ? "Restituer le résultat enregistré"
+              : "Préparer le contrat",
+            projectIntention: "",
+            desiredOutcome: "",
+            initialScope: "",
+            proposedProjectName: "",
+            clarifications: [] as string[],
+            replyDraft: scriptedTurn.continuation
+              ? "Le résultat enregistré par Studio fait foi. Aucun effet supplémentaire n'est annoncé."
+              : "La préparation est transmise. L'enregistrement est confirmé seulement par le résultat de Studio.",
+            intents: [
+              {
+                id: "sim-contract",
+                capabilityId: "d3.converse" as const,
+                mode: "EXPLAIN" as const,
+                summary: "Préparation",
+                parameters: {},
+                constraints: ["NO_EFFECT"],
+                dependsOn: [] as string[],
+                sourceEvidence: [] as string[],
+              },
+            ],
+            ...(scriptedTurn.continueChoices ? { continueChoices: scriptedTurn.continueChoices } : {}),
+            ...(scriptedTurn.cognitiveWorkRelation
+              ? { cognitiveWorkRelation: scriptedTurn.cognitiveWorkRelation }
+              : {}),
+            ...(scriptedTurn.proposedCognitiveWorkId
+              ? { proposedCognitiveWorkId: scriptedTurn.proposedCognitiveWorkId }
+              : {}),
+            workDisposition: "COMPLETE" as const,
+          }
+        : null);
     if (sim) {
       const validated = validateNoraTurnQualification(
         stripVisualCompositionForFrozenReplies(sim),
@@ -2843,9 +2918,12 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
               providerContacted: "NO",
             },
           ],
-          toolCallsObserved: 0,
+          toolCallsObserved: scriptedTurn?.production ? 1 : 0,
           d4CharsReturned: 0,
           qualification: validated.value,
+          ...(scriptedTurn?.production
+            ? { cursorContractProduction: scriptedTurn.production }
+            : {}),
         },
         input.ckiDelivery,
         true,

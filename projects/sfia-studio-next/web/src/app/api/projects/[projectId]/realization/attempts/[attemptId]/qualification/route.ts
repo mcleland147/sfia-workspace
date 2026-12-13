@@ -19,6 +19,7 @@ import { listEvidenceCapturesForAttempt } from "@/domains/proofs/evidence-captur
 import { readHeldProduction } from "@/domains/proofs/d8-evidence-read";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
+import { contractRestitutionExpectations } from "@/domains/execution/git-mandate";
 import {
   commitStudioRequalification,
   integrateConsultedProof,
@@ -37,6 +38,29 @@ import {
 import { requireStudioSession } from "@/domains/identity/session";
 import { newId } from "@/lib/ids";
 import { studioErrorResponse, StudioError } from "@/lib/http-errors";
+async function expectationsForAttempt(input: {
+  pilotId: string;
+  projectId: string;
+  contractId: string;
+  contractVersion: number;
+}) {
+  const unknown = {
+    handoffExpectation: "unknown" as const,
+    productionsExpectation: "unknown" as const,
+  };
+  try {
+    const contract = await getTechnicalContract({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      contractId: input.contractId,
+    });
+    if (contract.version !== input.contractVersion) return unknown;
+    return contractRestitutionExpectations(contract.body);
+  } catch {
+    return unknown;
+  }
+}
+
 function assessDossierForRow(input: {
   attemptId: string;
   status: string;
@@ -47,6 +71,8 @@ function assessDossierForRow(input: {
   qualificationPresent: boolean;
   noraAnalysisPresent: boolean;
   handoffIntegrityHash?: string | null;
+  handoffExpectation?: "expected" | "not_planned" | "unknown";
+  productionsExpectation?: "expected" | "not_planned" | "unknown";
   contentAuthorized?: boolean;
   manifest: HandoffManifest | null;
   live: Parameters<typeof assessRealizationDossier>[0]["live"];
@@ -158,6 +184,12 @@ export async function GET(
     } catch {
       interventionId = null;
     }
+    const expectations = await expectationsForAttempt({
+      pilotId: session.pilotId,
+      projectId,
+      contractId: attempt.plan.contractId,
+      contractVersion: attempt.plan.contractVersion,
+    });
     const assessed = assessDossierForRow({
       attemptId,
       status: attempt.status,
@@ -168,6 +200,8 @@ export async function GET(
       qualificationPresent: Boolean(row),
       noraAnalysisPresent: Boolean(row?.noraAnalysisMarkdown),
       handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+      handoffExpectation: expectations.handoffExpectation,
+      productionsExpectation: expectations.productionsExpectation,
       contentAuthorized: contentAllowed,
       manifest,
       live: attempt.live,
@@ -267,6 +301,12 @@ export async function POST(
         }
       : undefined;
     const manifest = access.handoff?.manifest ?? null;
+    const expectations = await expectationsForAttempt({
+      pilotId: session.pilotId,
+      projectId,
+      contractId: attempt.plan.contractId,
+      contractVersion: attempt.plan.contractVersion,
+    });
     const assessed = assessRealizationDossier({
       attemptId,
       status: attempt.status,
@@ -276,6 +316,8 @@ export async function POST(
       live: attempt.live,
       manifest,
       handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+      handoffExpectation: expectations.handoffExpectation,
+      productionsExpectation: expectations.productionsExpectation,
     });
     const studioFacts = [
       `contrat ${attempt.plan.contractId} version ${attempt.plan.contractVersion}`,

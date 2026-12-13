@@ -1,5 +1,13 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
+
+> As-built DEV 12/12/2026 : après enregistrement, Nora peut relire la version exacte. Elle connaît le rapport SDK et le Review Handoff comme restitutions habituelles, sans les interdire et sans en faire un livrable projet. Le manifeste n'est pas une exigence d'affichage lorsqu'il est absent. Voir le suivi §39. Réception non prononcée.
+>
+> As-built DEV 12/12/2026 : la transmission porte la portée du Oui après vérification. Le dossier de réception est disponible sans verdict métier. Voir le suivi §33. Le LIVE n'est pas qualifié.
+>
+> **Précision de portée validée par Morris le 12/12/2026 — cible du candidat.** [Contrat d'architecture V0.2](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md), §§11–15. RG-REAL-013/014 : le Pilote confirme la version exacte une seule fois ; Studio conserve la décision, les contrôles applicatifs d'engagement, l'idempotence, STOP et les droits réels. La transmission communique fidèlement le contrat et le contexte d'autorisation applicable ; une exigence de confirmation préalable déjà satisfaite ne doit pas bloquer à nouveau les opérations couvertes. Les préconditions d'exécution sont vérifiées par leur propriétaire ; Cursor constate les capacités de son environnement et remonte les écarts. Les restrictions, changements matériels, isolation et absence d'élargissement de mandat restent opposables (RG-REAL-016/018). Réception proportionnée : original SDK accessible indépendamment de Git, références minimales vérifiables des livrables, handoff/manifeste seulement selon le besoin ou l'observation, historique et reprise conservés. Disponibilité ≠ conformité. Ne pas confondre cible et as-built.
 ## Réalisation opérationnelle gouvernée
+
+As-built 12/12/2026. L'absence des anciennes obligations communes de restitution n'empêche plus d'examiner et de proposer un contrat. Aucun effet n'est autorisé sans décision explicite du Pilote.
 
 | Métadonnée | Qualification |
 | --- | --- |
@@ -49,6 +57,8 @@ L'expérience cible est **conversationnelle et Pilot-first** ; un cycle, une mis
 | **Autorisation applicable** | Acte D6 du Pilote sur le contrat inspecté, version/cible/projet, validité et restrictions courantes | Droit Git ou capacité technique automatiquement disponible |
 | **Tentative** | Identité distincte du contrat, projet/Pilote, contrat autorisé, exécuteur effectif, demande de lancement, accusés, observations/retours, état connu et inconnues | Succès, conformité, preuve LIVE ou droit de relance |
 | **Événement / observation** | Source effective, moment ou ordre fiable, état reconnu, limitation de visibilité, rattachement à la tentative | Timeline exhaustive, pourcentage fictif, suivi commande par commande de Nora |
+
+Une activité déjà reçue est publiée sans attendre une lecture fournisseur longue. L'heure conservée est celle de sa réception par Studio. Une activité déjà persistée ne change pas d'heure. Un tampon vide n'est pas une panne. Une lecture lente ne retire pas la demande d'arrêt tant que le run est identifié et non terminé. Le rapport original reste consultable même s'il n'est pas un JSON et même si aucune production Git n'est collectée. Une pièce non prévue s'affiche « Non prévu » et ne rend pas le retour partiel à elle seule. L'inspection de l'instruction replie les inventaires de sources identifiés et conserve le texte canonique intégral.
 | **Demande d'arrêt / arrêt confirmé** | Instruction humaine opposable D6, demande transmise si supportée, observation effective de l'arrêt et effets déjà produits | Rollback ou interruption garantie par le simple clic |
 | **Retour d'exécuteur** | Rapport, sorties, erreurs, références et résultats déclarés réellement reçus, y compris partiels | Conformité vérifiée, acceptation par le Pilote |
 | **Contrat correctif** | Nouvelle proposition traçable issue d'écarts identifiés, avec son propre périmètre, version et futur « Exécuter » | Nouvelle tentative autorisée par le mandat précédent |

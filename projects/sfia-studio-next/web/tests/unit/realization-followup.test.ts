@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { followupCollects, mandateRestrictionLine, mandateRestrictionsFromContract, observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
+import { followupCollects, mandateRestrictionGroups, mandateRestrictionLine, mandateRestrictionsFromContract, observedDuration, projectFollowupEvents, projectRealizationFollowup, realizationDuration, terminalBound } from "@/components/figma/realization-followup";
 import { referenceRestitutions, referenceSource } from "@/components/figma/visual-reference-fixtures";
 import { validateSdkReportText, readHandoffIdentity } from "@/domains/execution/restitution-format";
 import { VALID_SDK_REPORT_EXAMPLE } from "@/domains/execution/restitution-format";
@@ -38,6 +38,15 @@ describe("realization follow-up projection", () => {
   it("keeps transmission distinct from observed handling", () => {
     expect(projectRealizationFollowup({ ...base, sendRequestedAt: "2026-11-30T17:00:00Z" }).kind).toBe("launch");
     expect(projectRealizationFollowup({ ...base, runId: "run-1", ackReceivedAt: "2026-11-30T17:01:00Z" }).kind).toBe("running");
+    const slow = projectRealizationFollowup({
+      ...base,
+      status: "DISPATCHED",
+      runId: "run-1",
+      observationState: "unavailable",
+    });
+    expect(slow.kind).toBe("running");
+    expect(slow.action).toBe("stop");
+    expect(slow.reminder).toMatch(/momentanément indisponible/);
   });
 
   it("projects stop, confirmation, blockage, failure and the two finished forms", () => {
@@ -75,6 +84,31 @@ describe("realization follow-up projection", () => {
       handoffAvailability: "not_received",
       productionsAvailability: "publication_observed",
     }).kind).toBe("finished_partial");
+    const readOnly = projectRealizationFollowup({
+      ...base,
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "format_incomplete",
+      handoffAvailability: "not_received",
+      productionsAvailability: "not_observed",
+      handoffExpectation: "not_planned",
+      productionsExpectation: "not_planned",
+    });
+    expect(readOnly.description).not.toMatch(/trois/);
+    expect(readOnly.description).toMatch(/non prévu/i);
+    expect(readOnly.kind).toBe("finished_available");
+    const unknown = projectRealizationFollowup({
+      ...base,
+      status: "COMPLETED",
+      terminalStatus: "finished",
+      sdkAvailability: "received",
+      handoffAvailability: "not_received",
+      productionsAvailability: "not_observed",
+      handoffExpectation: "unknown",
+      productionsExpectation: "not_planned",
+    });
+    expect(unknown.kind).toBe("finished_partial");
+    expect(unknown.reminder).toMatch(/attente n'est pas établie/i);
     expect(projectRealizationFollowup({
       ...base,
       terminalStatus: "cancelled",
@@ -93,14 +127,19 @@ describe("realization follow-up projection", () => {
       terminalStatus: "finished",
       observations: [{ kind: "failure", summary: "Ancien refus", observedAt: "2026-11-30T16:00:00Z" }],
     });
-    expect(events[0]?.summary.startsWith("Fin du run")).toBe(true);
-    expect(events.at(-1)?.summary).toBe("Ancien refus");
+    expect(events[0]?.summary).toBe("Ancien refus");
+    expect(events.at(-1)?.summary.startsWith("Fin du run")).toBe(true);
     expect(mandateRestrictionsFromContract({
       stopConditions: ["Aucune publication au-delà du dépôt autorisé"],
       reversibilityLimits: ["LIVE_SDK"],
     })).toEqual(["Aucune publication au-delà du dépôt autorisé", "LIVE_SDK"]);
     expect(mandateRestrictionLine(mandateRestrictionsFromContract({ stopConditions: ["Aucune publication au-delà du dépôt autorisé"] }))).toBe("Aucune publication au-delà du dépôt autorisé");
     expect(mandateRestrictionLine([])).toBe("Aucune restriction de mandat distincte des diagnostics opérationnels.");
+    expect(mandateRestrictionGroups({
+      stopConditions: ["Première condition."],
+      reversibilityLimits: ["Limite applicable."],
+      gitScope: { restitutionFolderRule: "Dossier de restitution imposé." },
+    }).map((group) => group.title)).toEqual(["Conditions d'arrêt", "Restrictions Git", "Réversibilité"]);
     expect(followupCollects("running")).toBe(false);
     expect(followupCollects("finished_partial")).toBe(true);
     const led = projectFollowupEvents({
@@ -111,8 +150,13 @@ describe("realization follow-up projection", () => {
         { kind: "natural_end", summary: "Fin observée. Son instant exact n'est pas établi.", observedAt: "2026-11-30T17:12:00Z" },
       ],
     });
-    expect(led[0]?.summary.startsWith("Fin observée")).toBe(true);
-    expect(led.at(-1)?.summary).toBe("Envoi accepté");
+    expect(led[0]?.summary).toBe("Envoi accepté");
+    expect(led.at(-1)?.summary.startsWith("Fin observée")).toBe(true);
+    expect(realizationDuration({
+      runObservedAt: "2026-11-30T17:00:00Z",
+      terminalObservedAt: "2026-11-30T17:05:00Z",
+      reportReceivedAt: "2026-11-30T17:20:00Z",
+    })).toBe("5 min");
     expect(terminalBound({
       status: "COMPLETED",
       terminalStatus: "finished",

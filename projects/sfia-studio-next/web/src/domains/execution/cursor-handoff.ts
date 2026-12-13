@@ -282,7 +282,9 @@ export async function repositoryReadCurrentlyAllowed(input: {
   if (!input.repositoryFullName) return false;
   try {
     const sources = await listProjectGitSources(input.pilotId, input.projectId);
-    return sources.some((item) => item.fullName === input.repositoryFullName);
+    return sources.some(
+      (item) => item.fullName === input.repositoryFullName && item.access === "current",
+    );
   } catch {
     return false;
   }

@@ -6,10 +6,7 @@ import {
   listTechnicalContracts,
 } from "@/domains/execution/technical-contract";
 import { prepareTechnicalContractFromNora } from "@/domains/execution/nora-contract-prepare";
-import {
-  applyCommonRestitution,
-  restitutionBlockedReasons,
-} from "@/domains/execution/restitution-obligations";
+import { restitutionBlockedReasons } from "@/domains/execution/restitution-obligations";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import { requireStudioSession } from "@/domains/identity/session";
 import { studioErrorResponse } from "@/lib/http-errors";
@@ -86,14 +83,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
     }
 
     // Manual/API create: always DRAFT. READY only via server-side /ready route (CF-02).
-    // Restitution texts are canonical. The Git scope stays as submitted.
-    const normalized = applyCommonRestitution(body.body, body.contractKey);
+    // D1: mission-specific restitution only — no universal boilerplate injection.
     const result = await createTechnicalContract({
       pilotId: session.pilotId,
       projectId,
       contractKey: body.contractKey,
       preparationId: body.preparationId,
-      body: normalized,
+      body: body.body,
       sourceTurnCommandId: body.sourceTurnCommandId,
       supersedesContractId: body.supersedesContractId,
       markReady: false,

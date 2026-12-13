@@ -13,7 +13,6 @@ import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
 import {
   authorizationOutcome,
   consultationDismissReleases,
-  contractLaunchBlocked,
   contractTransmissionNote,
   existingAttemptBlocksNewPreparation,
   pilotRealizationMessage,
@@ -1211,7 +1210,6 @@ export default function ProjectPage() {
 
   async function prepareTravailD6() {
     if (!contractViewer || !contractStatusAdmitsExecution(contractViewer.status ?? "") || contractViewer.historical) return;
-    if (contractLaunchBlocked(contractViewer)) return;
     setTravailD6Busy(true);
     setContractActionNotice("");
     try {
@@ -3914,13 +3912,15 @@ export default function ProjectPage() {
               title: "Instruction intégrale du contrat",
               sub: "Lecture de l'instruction exacte avant autorisation.",
             }
-          : surface === "execution" && executionInspecting
+          : executionFollowHero
+            ? executionFollowHero
+            : surface === "execution" && executionInspecting
             ? {
                 kicker: "ESPACE PROJET  /  CONTRAT D'EXÉCUTION",
                 title: "Contrat d'exécution",
-                sub: "Une version inspectable et son instruction. La transmission intégrale vers Cursor n'est pas encore établie.",
+                sub: "Une version inspectable et son instruction. La transmission vers Cursor n'est pas encore établie.",
               }
-            : executionFollowHero
+            : null
       }
     >
       <PersonalSpaceOpenSignal
@@ -4015,7 +4015,6 @@ export default function ProjectPage() {
                 onRequestExecute={
                   contractStatusAdmitsExecution(contractViewer.status ?? "") &&
                   !contractViewer.historical &&
-                  !contractLaunchBlocked(contractViewer) &&
                   (Boolean(
                     resumablePreparedAttempt(contractAttempts, {
                       id: contractViewer.contractId,

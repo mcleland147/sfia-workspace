@@ -108,17 +108,6 @@ export async function assessTechnicalContractMandateApplicability(input: {
   };
 }
 
-/**
- * The human act is bound by the contract fingerprint checked at authorize
- * and at the effect point. A cognitive revision is not a second confirmation.
- */
-export function mandateCitesCurrentQualification(_input: {
-  readiness: unknown;
-  effectConditions: string | null;
-}): { ok: true } | { ok: false; reason: string } {
-  return { ok: true };
-}
-
 export async function assertTechnicalContractMandateApplicable(input: {
   pilotId: string;
   projectId: string;

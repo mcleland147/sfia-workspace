@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { projects, technicalContracts } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
+import { gitMandateProjectionLines } from "./git-mandate";
 import type { TechnicalContractBody } from "./types";
 import {
   instructionFingerprint,
@@ -68,20 +69,7 @@ export function projectIntegralContract(input: {
   originAttemptId?: string | null;
   body: TechnicalContractBody;
 }): string {
-  const git = input.body.gitScope;
-  const gitLines = git
-    ? [
-        `Git indiqué : ${git.determinantUnknown ? "non établi" : git.required ? "oui" : "non"}`,
-        `Dépôt indiqué : ${git.repositoryFullName?.trim() || "non indiqué"}`,
-        `Opérations indiquées : ${(git.publicationOps ?? []).join(", ") || "aucune"}`,
-        `Modification indiquée : ${git.businessMutation ? "oui" : "non"}`,
-        `Référence indiquée : ${git.baseRef?.trim() || "non indiquée"}`,
-        `Branche indiquée : ${git.workBranch?.trim() || "non indiquée"}`,
-        `SHA indiqué : ${git.baseSha?.trim() || "non indiqué"}`,
-        `Chemin indiqué : ${git.restitutionFolderRule?.trim() || "non indiqué"}`,
-        `Effet indiqué : ${git.gitEffect ?? "non indiqué"}`,
-      ]
-    : ["Git indiqué : non établi"];
+  const gitLines = gitMandateProjectionLines(input.body.gitScope);
   const lines = [
     `# ${input.body.title}`,
     "",
@@ -131,7 +119,10 @@ export function projectIntegralContract(input: {
           `- ${input.body.acceptance.commonObligations.sdkReport}`,
           `- ${input.body.acceptance.commonObligations.reviewHandoff}`,
           `- ${input.body.acceptance.commonObligations.gitProductions}`,
-          inspectedRestitutionFormat(input.body.acceptance.commonObligations.restitutionFormatText),
+          ...(input.body.acceptance.commonObligations.formatVersion === "v1" ||
+          input.body.acceptance.commonObligations.restitutionFormatText
+            ? [inspectedRestitutionFormat(input.body.acceptance.commonObligations.restitutionFormatText)]
+            : []),
         ]
       : ["- Aucune obligation commune n'est enregistrée sur cette version."]),
     "",
@@ -174,7 +165,20 @@ export function projectCursorTransmission(input: {
   workspaceCwd: string;
   decisionId: string | null;
   qualificationRef: string | null;
+  /**
+   * True only after Studio has verified the human decision for this exact version.
+   * The decision identifier alone is not that verification.
+   */
+  executionConfirmed?: boolean;
 }): string {
+  const authority = input.executionConfirmed
+    ? [
+        "Le Pilote a confirmé l'exécution de cette version exacte du contrat.",
+        "La condition d'autorisation préalable est satisfaite pour les opérations prévues par ce contrat.",
+        "Les exclusions, restrictions et conditions d'arrêt restent applicables.",
+        "Cette confirmation n'élargit pas le mandat et n'autorise aucune opération absente du contrat.",
+      ].join(" ")
+    : "Aucune confirmation d'exécution n'est établie pour cette projection. Elle n'autorise aucun effet.";
   return [
     input.contractMarkdown,
     "",
@@ -189,6 +193,8 @@ export function projectCursorTransmission(input: {
     `- Qualification : ${input.qualificationRef ?? "non citée"}`,
     "",
     "Ces métadonnées identifient la tentative. Elles ne modifient pas la mission.",
+    authority,
+    "Publie le Review Handoff sur Git dans le mandat autorisé, même si aucun livrable projet n'est produit. Dans le rapport, indique sa référence réelle dans un bloc ```sfia-git-piece avec repository, commit (40 caractères hexadécimaux), path et role: review-handoff. Pour chaque livrable projet réellement publié, ajoute un bloc distinct avec repository, commit et path, sans role: review-handoff. Ne déclare qu'une référence établie. Un fichier seulement local n'est pas une publication. Si une publication est impossible, n'invente pas de bloc : indique l'impossibilité et son motif.",
   ].join("\n");
 }
 
@@ -272,6 +278,7 @@ export async function createTechnicalContract(input: {
   /** Distinct contract being corrected. Not a version successor. */
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  interventionAct?: "attach" | "create";
   turnFence?: import("@/domains/conversation/turn-command").TurnOwnershipFence | null;
   admittedFingerprint?: string | null;
 }) {
@@ -308,6 +315,7 @@ export async function createTechnicalContract(input: {
     continuityOperationId: input.continuityOperationId,
     basedOnContractId: input.basedOnContractId ?? input.supersedesContractId,
     interventionId: input.interventionId,
+    interventionAct: input.interventionAct ?? (input.interventionId ? "attach" : "create"),
     interventionTitle: input.interventionTitle,
     interventionObjective: input.interventionObjective,
     correctsContractId: input.correctsContractId,

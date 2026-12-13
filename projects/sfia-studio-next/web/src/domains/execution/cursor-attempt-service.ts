@@ -15,17 +15,28 @@ import { newId } from "@/lib/ids";
 import { assertCurrentCursorAuthority } from "./cursor-authority";
 import { claimCursorAttempt, claimPreEffectResume, persistCursorOwnedResult, priorSendMayHaveOccurred } from "./cursor-claim";
 import {
+  acknowledgeLiveActivities,
   assertLiveCursorIdentityReady,
   dispatchCursorRun,
+  liveActivityBufferSaturated,
+  observeLiveCursorRun,
+  peekLiveActivities,
   readLocalSdkStoreObservation,
   resolveCursorAdapterMode,
   stopCursorRun,
 } from "./cursor-sdk-adapter";
+import { complementReplayActivities, type MappedActivity } from "./realization-activity";
 import { historicalPreEffectCorrelation, startupRefusalFromPhase } from "./cursor-pre-effect";
 import { isClaimActive, readClaim, releaseClaim, writeClaimInto } from "./claim-lease";
 import { contractStatusAdmitsExecution } from "./contract-execution-admission";
 import { continuityTestHooks, lockRealization } from "./realization-continuity";
-import { executionRefusalRecorded, mergeAttemptProjection, type AttemptObservation } from "./attempt-observation";
+import {
+  executionRefusalRecorded,
+  mergeAttemptProjection,
+  observationFacts,
+  restitutionCollectionConcluded,
+  type AttemptObservation,
+} from "./attempt-observation";
 import { restrictIncomingContent } from "./handoff-integrity";
 import { HANDOFF_MAX_BYTES, MANIFEST_MAX_BYTES, PRODUCTION_MAX_BYTES, SDK_REPORT_MAX_BYTES, canonicalGitHubRepository } from "./restitution-format";
 import { sdkOriginalFromAdapterText } from "./triple-restitution";
@@ -99,6 +110,97 @@ async function mergeLockedProjection(
       })
       .where(eq(effectAttempts.id, attemptId));
     return { status, live };
+  });
+}
+
+/**
+ * Persists one observation under the attempt row lock.
+ * A STOP or a terminal fact written during the provider read is not replaced
+ * by the snapshot taken before that read.
+ */
+async function persistObservedProjection(
+  attemptId: string,
+  patch: Partial<CursorLiveProjection>,
+  options?: { completeIfDispatched?: boolean },
+): Promise<{ status: string; live: CursorLiveProjection } | null> {
+  return db.transaction(async (tx) => {
+    const row = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, attemptId))
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!row) return null;
+    const current = parseLive(row.resultJson);
+    const facts = observationFacts(patch);
+    const established =
+      current.terminalStatus === "finished" ||
+      current.terminalStatus === "cancelled" ||
+      current.terminalStatus === "error";
+    if (facts.observationState === "unavailable" && established) {
+      delete facts.observationState;
+      delete facts.observationFreshAt;
+    } else if (facts.observationState === "unavailable") {
+      facts.observationFreshAt = null;
+    }
+    const incomingLimits = facts.limits;
+    const stopConfirmed =
+      facts.terminalStatus === "cancelled" && current.stopRequestedAt && !current.stopObservedAt
+        ? new Date().toISOString()
+        : undefined;
+    const live = mergeAttemptProjection(current, {
+      ...facts,
+      limits: [...new Set([...(current.limits ?? []), ...(incomingLimits ?? [])])],
+      ...(stopConfirmed ? { stopObservedAt: stopConfirmed } : {}),
+    });
+    const terminal =
+      live.terminalStatus === "finished" ||
+      live.terminalStatus === "error" ||
+      live.terminalStatus === "cancelled";
+    const status =
+      options?.completeIfDispatched && terminal && row.status === "DISPATCHED" ? "COMPLETED" : row.status;
+    await tx
+      .update(effectAttempts)
+      .set({
+        resultJson: JSON.stringify(live),
+        status,
+        updatedAt: new Date(),
+      })
+      .where(eq(effectAttempts.id, attemptId));
+    return { status, live };
+  });
+}
+
+/** Collects a terminal restitution once. A concluded collection is left as stored. */
+export async function ensureTerminalRestitution(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<void> {
+  const current = (
+    await db.select().from(effectAttempts).where(eq(effectAttempts.id, input.attemptId)).limit(1)
+  )[0];
+  if (!current) return;
+  const live = parseLive(current.resultJson);
+  const terminal =
+    live.terminalStatus === "finished" ||
+    live.terminalStatus === "error" ||
+    live.terminalStatus === "cancelled";
+  if (!terminal || restitutionCollectionConcluded(live)) return;
+  const { collectTripleRestitution } = await import("./triple-restitution");
+  await collectTripleRestitution({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+  });
+  const { runAutonomousRestitutionAfterTerminal } = await import("./cursor-autonomous-restitution");
+  await runAutonomousRestitutionAfterTerminal({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+    attachNoraCognitive: false,
   });
 }
 
@@ -276,7 +378,7 @@ async function assertEngagementStillAuthorized(
   },
 ) {
   if (!input.contract) throw new StudioError("NOT_FOUND", "Contrat disparu au point d'engagement");
-  const { assertTechnicalContractMandateApplicable, mandateCitesCurrentQualification, qualificationInspectionRef } =
+  const { assertTechnicalContractMandateApplicable, qualificationInspectionRef } =
     await import("./mandate-applicability");
   const { restitutionBlockedReasons } = await import("./restitution-obligations");
   let attemptMandateFingerprint: string | null = null;
@@ -304,17 +406,6 @@ async function assertEngagementStillAuthorized(
     preparationId: input.contract.preparationId,
     reader: tx,
   });
-  let readiness: unknown = null;
-  try {
-    readiness = JSON.parse(input.contract.readinessJson || "null");
-  } catch {
-    readiness = null;
-  }
-  const cited = mandateCitesCurrentQualification({
-    readiness,
-    effectConditions: input.effectConditions,
-  });
-  if (!cited.ok) throw new StudioError("REQUIRES_REQUALIFICATION", cited.reason);
   const freshRef = qualificationInspectionRef({
     contractId: input.contract.id,
     version: input.contract.version,
@@ -1165,20 +1256,6 @@ export async function dispatchCursorExecution(input: {
     contractId: contract.id,
     preparationId: contract.preparationId,
   });
-  const { mandateCitesCurrentQualification } = await import("./mandate-applicability");
-  let readiness: unknown = null;
-  try {
-    readiness = JSON.parse(contract.readinessJson || "null");
-  } catch {
-    readiness = null;
-  }
-  const cited = mandateCitesCurrentQualification({
-    readiness,
-    effectConditions: row.effectConditions,
-  });
-  if (!cited.ok) {
-    throw new StudioError("REQUIRES_REQUALIFICATION", cited.reason, { exposeMessage: true });
-  }
   const { qualificationInspectionRef } = await import("./mandate-applicability");
   const preparedRef = qualificationInspectionRef({
     contractId: contract.id,
@@ -1243,6 +1320,7 @@ export async function dispatchCursorExecution(input: {
   // Crash between this point and SDK ⇒ priorSendMayHaveOccurred ⇒ no blind redispatch.
   // A qualified pre-effect resume consumes its own one-shot claim and keeps the historical timestamps.
   let claimed: { claim: { claimToken: string }; sendRequestedAt: string | null } | null;
+  let historicalTransmission: string | null = null;
   if (resumeEligible) {
     if (!live.transmissionFingerprint) {
       throw new StudioError(
@@ -1251,34 +1329,18 @@ export async function dispatchCursorExecution(input: {
         { exposeMessage: true },
       );
     }
-    const markdown = projectIntegralContract({
-      contractId: contract.id,
-      contractKey: contract.contractKey,
-      version: contract.version,
-      fingerprint: contract.fingerprint,
-      status: contract.status,
-      interventionId: contract.interventionId,
-      correctsContractId: contract.correctsContractId,
-      originAttemptId: contract.originAttemptId,
-      body: technicalContractFromRow(contract).body,
-    });
-    const resumedText = projectCursorTransmission({
-      contractMarkdown: markdown,
-      attemptId: row.id,
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      mode: plan.effectProviderMode,
-      workspaceCwd: plan.workspaceCwd,
-      decisionId: row.decisionId,
-      qualificationRef: plan.qualificationRef ?? null,
-    });
-    if (transmissionFingerprint(resumedText) !== live.transmissionFingerprint) {
+    const storedTransmission = live.transmissionText ?? "";
+    if (
+      !storedTransmission ||
+      transmissionFingerprint(storedTransmission) !== live.transmissionFingerprint
+    ) {
       throw new StudioError(
         "REQUIRES_REQUALIFICATION",
-        "La transmission historique ne correspond plus au contrat — aucun envoi",
+        "Transmission historique absente ou incohérente — aucun envoi",
         { exposeMessage: true },
       );
     }
+    historicalTransmission = storedTransmission;
     if (plan.effectProviderMode === "LIVE") {
       try {
         await assertLiveCursorIdentityReady();
@@ -1349,19 +1411,6 @@ export async function dispatchCursorExecution(input: {
       contractId: freshContract.id,
       preparationId: freshContract.preparationId,
     });
-    let freshReadiness: unknown = null;
-    try {
-      freshReadiness = JSON.parse(freshContract.readinessJson || "null");
-    } catch {
-      freshReadiness = null;
-    }
-    const again = mandateCitesCurrentQualification({
-      readiness: freshReadiness,
-      effectConditions: freshAttempt?.effectConditions ?? null,
-    });
-    if (!again.ok) {
-      throw new StudioError("REQUIRES_REQUALIFICATION", again.reason, { exposeMessage: true });
-    }
     const freshRef = qualificationInspectionRef({
       contractId: freshContract.id,
       version: freshContract.version,
@@ -1406,28 +1455,42 @@ export async function dispatchCursorExecution(input: {
       }
       realEffectAuthorized = true;
     }
-    const markdown = projectIntegralContract({
-      contractId: freshContract.id,
-      contractKey: freshContract.contractKey,
-      version: freshContract.version,
-      fingerprint: freshContract.fingerprint,
-      status: freshContract.status,
-      interventionId: freshContract.interventionId,
-      correctsContractId: freshContract.correctsContractId,
-      originAttemptId: freshContract.originAttemptId,
-      body: freshBody,
-    });
-    transmissionText = projectCursorTransmission({
-      contractMarkdown: markdown,
-      attemptId: row.id,
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      mode: plan.effectProviderMode,
-      workspaceCwd: plan.workspaceCwd,
-      decisionId: freshAttempt?.decisionId ?? row.decisionId,
-      qualificationRef: plan.qualificationRef ?? null,
-    });
-    transmissionFp = transmissionFingerprint(transmissionText);
+    if (historicalTransmission) {
+      const freshFp = parseLive(freshAttempt?.resultJson).transmissionFingerprint ?? "";
+      if (freshFp !== transmissionFingerprint(historicalTransmission)) {
+        throw new StudioError(
+          "REQUIRES_REQUALIFICATION",
+          "La transmission historique ne correspond plus après le claim — aucun envoi",
+          { exposeMessage: true },
+        );
+      }
+      transmissionText = historicalTransmission;
+      transmissionFp = freshFp;
+    } else {
+      const markdown = projectIntegralContract({
+        contractId: freshContract.id,
+        contractKey: freshContract.contractKey,
+        version: freshContract.version,
+        fingerprint: freshContract.fingerprint,
+        status: freshContract.status,
+        interventionId: freshContract.interventionId,
+        correctsContractId: freshContract.correctsContractId,
+        originAttemptId: freshContract.originAttemptId,
+        body: freshBody,
+      });
+      transmissionText = projectCursorTransmission({
+        contractMarkdown: markdown,
+        attemptId: row.id,
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        mode: plan.effectProviderMode,
+        workspaceCwd: plan.workspaceCwd,
+        decisionId: freshAttempt?.decisionId ?? row.decisionId,
+        qualificationRef: plan.qualificationRef ?? null,
+        executionConfirmed: true,
+      });
+      transmissionFp = transmissionFingerprint(transmissionText);
+    }
     const freshLive = parseLive(freshAttempt?.resultJson);
     await persistCursorOwnedResult({
       attemptId: row.id,
@@ -1629,7 +1692,24 @@ export async function dispatchCursorExecution(input: {
     limits: dispatched.limits,
     observationState: "current" as const,
     observationFreshAt: dispatched.runObservedAt ?? new Date().toISOString(),
+    ...(dispatched.appliedModelId ? { appliedModelId: dispatched.appliedModelId } : {}),
+    ...(typeof dispatched.providerDurationMs === "number"
+      ? { providerDurationMs: dispatched.providerDurationMs }
+      : {}),
     observations: [
+      ...(dispatched.activities ?? []).map((item) => ({
+        key: item.key,
+        kind: item.kind,
+        source: "SDK" as const,
+        observedAt: item.receivedAt ?? dispatched.runObservedAt ?? new Date().toISOString(),
+        summary: item.summary,
+        toolType: item.toolType ?? null,
+        detail: item.detail,
+        category: item.category,
+        icon: item.icon,
+        phase: item.phase,
+        mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+      })),
       ...(dispatched.runId
         ? [
             {
@@ -1693,6 +1773,9 @@ export async function dispatchCursorExecution(input: {
     status: terminal ? "COMPLETED" : "DISPATCHED",
     release: terminal,
   });
+  const heldKeys = (dispatched.activities ?? []).map((item) => item.key);
+  if (dispatched.runId) acknowledgeLiveActivities(dispatched.runId, heldKeys);
+  acknowledgeLiveActivities(row.id, heldKeys);
 
   // C13 — durable observation independent of browser/HTTP when LIVE ACK returns early.
   // Observation only (reconcile); never a second send.
@@ -1780,7 +1863,13 @@ export async function requestStopCursorExecution(input: {
     if (!locked) throw new StudioError("NOT_FOUND", "Tentative introuvable");
     const current = parseLive(locked.resultJson);
     const currentPlan = JSON.parse(locked.planJson) as CursorExecutionPlan;
-    if (current.terminalStatus === "finished" || current.terminalStatus === "cancelled") {
+    if (
+      locked.status === "COMPLETED" ||
+      locked.status === "FAILED" ||
+      current.terminalStatus === "finished" ||
+      current.terminalStatus === "cancelled" ||
+      current.terminalStatus === "error"
+    ) {
       return { kind: "end" as const, status: locked.status, live: current, plan: currentPlan };
     }
     if (current.stopRequestedAt) {
@@ -1952,10 +2041,285 @@ export async function requestStopCursorExecution(input: {
   };
 }
 
+const liveProviderReads = new Map<string, Promise<void>>();
+const liveCatchUpDone = new Set<string>();
+/** Freshness bound for one provider read. The read is not cancelled and is not replaced. */
+const PROVIDER_READ_SLOW_MS = 8_000;
+let failNextBufferedPublish = false;
+
+export function __failNextBufferedPublishForTests(next: boolean): void {
+  failNextBufferedPublish = next;
+}
+
+type BufferedAttemptRow = {
+  id: string;
+  status: string;
+  planJson: string;
+  resultJson: string | null;
+};
+
+function pendingLiveActivities(attemptId: string, runId: string) {
+  const seen = new Set<string>();
+  const pending: Array<{ bufferKey: string; activity: MappedActivity; receivedAt: string }> = [];
+  for (const bufferKey of [runId, attemptId]) {
+    for (const item of peekLiveActivities(bufferKey)) {
+      if (seen.has(item.activity.key)) continue;
+      seen.add(item.activity.key);
+      pending.push({ bufferKey, activity: item.activity, receivedAt: item.receivedAt });
+    }
+  }
+  return pending;
+}
+
+/** Writes events already received. A failure leaves them in the buffer for the next tick. */
+async function publishBufferedLiveActivities(row: BufferedAttemptRow): Promise<void> {
+  const plan = JSON.parse(row.planJson) as CursorExecutionPlan;
+  if (plan.effectProviderMode !== "LIVE" || row.status !== "DISPATCHED") return;
+  const live = parseLive(row.resultJson);
+  if (!live.runId) return;
+  if (live.terminalStatus === "finished" || live.terminalStatus === "error" || live.terminalStatus === "cancelled") {
+    return;
+  }
+  const pending = pendingLiveActivities(row.id, live.runId);
+  const saturated = liveActivityBufferSaturated(live.runId) || liveActivityBufferSaturated(row.id);
+  if (pending.length === 0 && !saturated) return;
+  if (failNextBufferedPublish) {
+    failNextBufferedPublish = false;
+    throw new Error("BUFFERED_PUBLISH_FAILED");
+  }
+  const publishedAt = new Date().toISOString();
+  const latestReceived = pending.map((item) => item.receivedAt).sort().at(-1) ?? null;
+  const persisted = await mergeLockedProjection(row.id, {
+    observations: pending.map((item) => ({
+      key: item.activity.key,
+      kind: item.activity.kind,
+      source: "SDK" as const,
+      observedAt: item.receivedAt,
+      summary: item.activity.summary,
+      detail: item.activity.detail,
+      category: item.activity.category,
+      icon: item.activity.icon,
+      phase: item.activity.phase,
+      toolType: item.activity.toolType ?? null,
+      mode: "LIVE" as const,
+    })),
+    ...(saturated
+      ? { limits: [...new Set([...(live.limits ?? []), "LIVE_ACTIVITY_BUFFER_SATURATED"])] }
+      : {}),
+    supervisionTrace: {
+      ...(latestReceived ? { lastDeltaReceivedAt: latestReceived } : {}),
+      ...(pending.length ? { lastActivityPublishedAt: publishedAt } : {}),
+    },
+  });
+  if (!persisted) return;
+  const keysByBuffer = new Map<string, string[]>();
+  for (const item of pending) {
+    const keys = keysByBuffer.get(item.bufferKey) ?? [];
+    keys.push(item.activity.key);
+    keysByBuffer.set(item.bufferKey, keys);
+  }
+  for (const [bufferKey, keys] of keysByBuffer) acknowledgeLiveActivities(bufferKey, keys);
+}
+
+async function applyLiveProviderObservation(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+  observed: Awaited<ReturnType<typeof observeLiveCursorRun>>;
+}): Promise<void> {
+  const row = (
+    await db.select().from(effectAttempts).where(eq(effectAttempts.id, input.attemptId)).limit(1)
+  )[0];
+  if (!row) return;
+  await publishBufferedLiveActivities(row);
+  const fresh = (
+    await db.select().from(effectAttempts).where(eq(effectAttempts.id, input.attemptId)).limit(1)
+  )[0];
+  if (!fresh) return;
+  const plan = JSON.parse(fresh.planJson) as CursorExecutionPlan;
+  const live = parseLive(fresh.resultJson);
+  const claim = readClaim(fresh.resultJson);
+  const observed = input.observed;
+  const observedAt = new Date().toISOString();
+  const observedMode = effectObservationMode(plan.effectProviderMode, observed.limits);
+  const replay = complementReplayActivities(
+    (live.observations ?? []).map((item) => ({ toolType: item.toolType, phase: item.phase })),
+    observed.activities ?? [],
+  );
+  const activityRows = replay.map((item) => ({
+    key: item.key,
+    kind: item.kind,
+    source: "SDK" as const,
+    observedAt,
+    summary: item.summary,
+    detail: item.detail,
+    category: item.category,
+    icon: item.icon,
+    phase: item.phase,
+    toolType: item.toolType ?? null,
+    mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+  }));
+  const terminalRows =
+    observed.terminalStatus === "finished"
+      ? [
+          {
+            key: `natural-end:${fresh.id}`,
+            kind: "natural_end" as const,
+            source: "SDK" as const,
+            observedAt,
+            summary:
+              "Fin du run observée par Studio. L'instant exact du fournisseur n'est pas repris comme heure de fin.",
+            mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+          },
+        ]
+      : observed.terminalStatus === "error"
+        ? [
+            {
+              key: `failure:${fresh.id}`,
+              kind: "failure" as const,
+              source: "SDK" as const,
+              observedAt,
+              summary: "Échec du run observé. Les effets partiels restent.",
+              mode: observedMode === "SUBSTITUTE" ? "LIVE" as const : observedMode,
+            },
+          ]
+        : [];
+  const observedOriginal = observed.resultText
+    ? sdkOriginalFromAdapterText({
+        text: observed.resultText,
+        attemptId: fresh.id,
+        mode: effectObservationMode(plan.effectProviderMode, observed.limits),
+        agentId: live.agentId,
+        runId: live.runId,
+      })
+    : null;
+  const observedReport =
+    observedOriginal?.secretRestricted || observedOriginal?.parseStatus === "too_large"
+      ? null
+      : observed.resultText ?? null;
+  const terminal =
+    observed.terminalStatus === "finished" ||
+    observed.terminalStatus === "error" ||
+    observed.terminalStatus === "cancelled";
+  const facts = observationFacts({
+    ...(observed.terminalStatus ? { terminalStatus: observed.terminalStatus } : {}),
+    ...(observed.observationRead && observed.lastActivitySummary
+      ? { lastActivitySummary: observed.lastActivitySummary }
+      : {}),
+    limits: observed.limits ?? [],
+    ...(observed.observationRead
+      ? {
+          observationState: "current" as const,
+          observationFreshAt: observedAt,
+          observationSuspensionReason: null,
+        }
+      : { observationState: "unavailable" as const }),
+    ...(observed.appliedModelId ? { appliedModelId: observed.appliedModelId } : {}),
+    ...(typeof observed.providerDurationMs === "number"
+      ? { providerDurationMs: observed.providerDurationMs }
+      : {}),
+    supervisionTrace: {
+      ...(typeof observed.getRunDurationMs === "number"
+        ? { lastGetRunDurationMs: observed.getRunDurationMs }
+        : {}),
+      ...(typeof observed.conversationDurationMs === "number"
+        ? { lastConversationDurationMs: observed.conversationDurationMs }
+        : {}),
+    },
+    observations: [...activityRows, ...terminalRows],
+    ...(observed.resultText
+      ? { reportMarkdown: observedReport, sdkOriginalReport: observedOriginal }
+      : {}),
+  });
+  if (terminal && claim && isClaimActive(claim)) {
+    const merged = mergeAttemptProjection(live, {
+      ...facts,
+      limits: [...new Set([...(live.limits ?? []), ...(facts.limits ?? [])])],
+    });
+    try {
+      await persistCursorOwnedResult({
+        attemptId: fresh.id,
+        claimToken: claim.claimToken,
+        resultJson: JSON.stringify(merged),
+        status: "COMPLETED",
+        release: true,
+      });
+    } catch (error) {
+      if (!(error instanceof StudioError) || !error.message.includes("DISPATCHED perdu")) throw error;
+    }
+  } else {
+    await persistObservedProjection(fresh.id, facts, { completeIfDispatched: terminal });
+  }
+  try {
+    await ensureTerminalRestitution({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      attemptId: fresh.id,
+    });
+  } catch {
+    /* collection must not break reconcile */
+  }
+  if (terminal) {
+    const { stopCursorLiveSupervisor } = await import("./cursor-live-supervisor");
+    stopCursorLiveSupervisor(fresh.id, "TERMINAL");
+  }
+}
+
+function scheduleLiveProviderRead(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+  runId: string;
+  agentId: string | null;
+  workspaceCwd: string;
+}): Promise<void> {
+  const existing = liveProviderReads.get(input.attemptId);
+  if (existing) return existing;
+  let settled = false;
+  const slowTimer = setTimeout(() => {
+    if (settled) return;
+    void noteObservationUnavailable({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      attemptId: input.attemptId,
+      reason: "PROVIDER_READ_SLOW",
+    }).catch(() => undefined);
+  }, PROVIDER_READ_SLOW_MS);
+  const promise = (async () => {
+    try {
+      const catchUp = !liveCatchUpDone.has(input.attemptId);
+      const observed = await observeLiveCursorRun({
+        runId: input.runId,
+        agentId: input.agentId,
+        workspaceCwd: input.workspaceCwd,
+        realEffectAuthorized: true,
+        catchUp,
+      });
+      await applyLiveProviderObservation({ ...input, observed });
+      if (observed.observationRead) liveCatchUpDone.add(input.attemptId);
+    } catch {
+      await noteObservationUnavailable({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        attemptId: input.attemptId,
+        reason: "OBSERVATION_UNAVAILABLE",
+      }).catch(() => undefined);
+    } finally {
+      settled = true;
+      clearTimeout(slowTimer);
+      liveProviderReads.delete(input.attemptId);
+    }
+  })();
+  liveProviderReads.set(input.attemptId, promise);
+  return promise;
+}
+
 export async function reconcileCursorExecution(input: {
   pilotId: string;
   projectId: string;
   attemptId: string;
+  /** Supervisor ticks return after the buffer write. A direct reconcile waits for the provider read. */
+  providerRead?: "await" | "detach";
 }) {
   try {
     const { ensureLiveSupervisorsResumedOnce } = await import(
@@ -2221,129 +2585,25 @@ export async function reconcileCursorExecution(input: {
     liveNeedsObserve &&
     live.runId
   ) {
-    const { observeLiveCursorRun } = await import("./cursor-sdk-adapter");
-    const observed = await observeLiveCursorRun({
+    await publishBufferedLiveActivities(row);
+    const read = scheduleLiveProviderRead({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      attemptId: row.id,
       runId: live.runId,
       agentId: live.agentId ?? null,
       workspaceCwd: plan.workspaceCwd,
-      realEffectAuthorized: true,
     });
-    const nextLive: CursorLiveProjection = {
-      ...live,
-      terminalStatus: observed.terminalStatus ?? live.terminalStatus,
-      lastActivitySummary:
-        observed.lastActivitySummary ?? live.lastActivitySummary,
-      reportStatus:
-        observed.terminalStatus === "finished" ? "EXPECTED" : live.reportStatus,
-      limits: [...new Set([...limits, ...(observed.limits ?? [])])],
-    };
-    const terminal =
-      nextLive.terminalStatus === "finished" ||
-      nextLive.terminalStatus === "error" ||
-      nextLive.terminalStatus === "cancelled";
-    if (terminal) {
-      const observedOriginal = observed.resultText
-        ? sdkOriginalFromAdapterText({
-            text: observed.resultText,
-            attemptId: row.id,
-            mode: effectObservationMode(plan.effectProviderMode, observed.limits),
-            agentId: nextLive.agentId,
-            runId: nextLive.runId,
-          })
-        : null;
-      const observedReport =
-        observedOriginal?.secretRestricted || observedOriginal?.parseStatus === "too_large"
-          ? null
-          : observed.resultText ?? null;
-      const payload = {
-        ...nextLive,
-        ...(observed.resultText
-          ? { reportMarkdown: observedReport, sdkOriginalReport: observedOriginal }
-          : {}),
-      };
-      if (claim && isClaimActive(claim)) {
-        try {
-          await persistCursorOwnedResult({
-            attemptId: row.id,
-            claimToken: claim.claimToken,
-            resultJson: JSON.stringify(payload),
-            status: "COMPLETED",
-            release: true,
-          });
-        } catch (error) {
-          if (!(error instanceof StudioError) || !error.message.includes("DISPATCHED perdu")) throw error;
-          const current = (
-            await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
-          )[0];
-          if (!current) throw error;
-          return {
-            attemptId: row.id,
-            status: current.status,
-            live: parseLive(current.resultJson),
-            limits: parseLive(current.resultJson).limits ?? [],
-          };
-        }
-      } else {
-        await db
-          .update(effectAttempts)
-          .set({
-            status: "COMPLETED",
-            resultJson: JSON.stringify(payload),
-            updatedAt: new Date(),
-          })
-          .where(
-            and(
-              eq(effectAttempts.id, row.id),
-              eq(effectAttempts.status, "DISPATCHED"),
-            ),
-          );
-      }
-      // C21 — autonomous restitution after LIVE terminal.
-      try {
-        const { collectTripleRestitution } = await import("./triple-restitution");
-        await collectTripleRestitution({
-          pilotId: input.pilotId,
-          projectId: input.projectId,
-          attemptId: row.id,
-        });
-        const { runAutonomousRestitutionAfterTerminal } = await import(
-          "./cursor-autonomous-restitution"
-        );
-        await runAutonomousRestitutionAfterTerminal({
-          pilotId: input.pilotId,
-          projectId: input.projectId,
-          attemptId: row.id,
-          attachNoraCognitive: false,
-        });
-      } catch {
-        /* collection must not break reconcile */
-      }
-      return {
-        attemptId: row.id,
-        status: "COMPLETED" as const,
-        live: nextLive,
-        limits: nextLive.limits ?? [],
-        scriptedReportMarkdown: observedReport,
-      };
-    }
-    // Non-terminal observation — persist activity, stay DISPATCHED.
-    await db
-      .update(effectAttempts)
-      .set({
-        resultJson: JSON.stringify(nextLive),
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(effectAttempts.id, row.id),
-          eq(effectAttempts.status, "DISPATCHED"),
-        ),
-      );
+    if (input.providerRead !== "detach") await read;
+    const current = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, row.id)).limit(1)
+    )[0];
+    const persistedLive = current ? parseLive(current.resultJson) : live;
     return {
       attemptId: row.id,
-      status: "DISPATCHED" as const,
-      live: nextLive,
-      limits: nextLive.limits ?? [],
+      status: current?.status ?? row.status,
+      live: persistedLive,
+      limits: persistedLive.limits ?? [],
     };
   }
 
@@ -2493,20 +2753,34 @@ async function presentLiveForConsultation(
   includeContent: boolean,
 ): Promise<CursorLiveProjection> {
   const reportAccess = live.tripleRestitution?.sdk?.currentAccess;
+  const reportAvailability = live.tripleRestitution?.sdk?.availability;
   const reportDenied =
-    reportAccess === "inaccessible" || reportAccess === "unidentified" || reportAccess === "not_collected";
+    reportAccess === "inaccessible" ||
+    reportAccess === "unidentified" ||
+    reportAccess === "not_collected" ||
+    reportAvailability === "rejected" ||
+    reportAvailability === "incoherent" ||
+    live.sdkOriginalReport?.secretRestricted === true ||
+    live.sdkOriginalReport?.parseStatus === "rejected" ||
+    live.sdkOriginalReport?.parseStatus === "too_large";
   const guardedReport = !reportDenied && live.reportMarkdown
     ? restrictIncomingContent(live.reportMarkdown, SDK_REPORT_MAX_BYTES)
     : null;
+  const guardedOriginal = !reportDenied && live.sdkOriginalReport?.originalText
+    ? restrictIncomingContent(live.sdkOriginalReport.originalText, SDK_REPORT_MAX_BYTES)
+    : null;
+  const reportText =
+    guardedReport && !guardedReport.restricted && !guardedReport.tooLarge ? guardedReport.text : null;
+  const originalText =
+    guardedOriginal && !guardedOriginal.restricted && !guardedOriginal.tooLarge ? guardedOriginal.text : null;
   const { studioQualificationObservations: _internalObservations, ...consultable } = live;
   const base = {
     ...consultable,
-    reportMarkdown:
-      guardedReport && !guardedReport.restricted && !guardedReport.tooLarge ? guardedReport.text : null,
+    reportMarkdown: reportText,
     sdkOriginalReport: live.sdkOriginalReport
       ? {
           ...live.sdkOriginalReport,
-          originalText: reportDenied ? null : live.sdkOriginalReport.originalText,
+          originalText,
         }
       : live.sdkOriginalReport,
   };
@@ -2518,6 +2792,7 @@ async function presentLiveForConsultation(
   const guardedManifest = triple.manifestText
     ? restrictIncomingContent(triple.manifestText, MANIFEST_MAX_BYTES)
     : null;
+  const handoffRepository = canonicalGitHubRepository(triple.handoff.repository ?? null).canonical;
   const visibleTriple = {
     ...triple,
     handoffMarkdown:
@@ -2525,20 +2800,22 @@ async function presentLiveForConsultation(
     manifestText:
       guardedManifest && !guardedManifest.restricted && !guardedManifest.tooLarge ? guardedManifest.text : null,
   };
-  const declared = visibleTriple.handoff.repository ?? visibleTriple.productions.repository ?? null;
-  const canonical = canonicalGitHubRepository(declared);
-  const repository = canonical.canonical;
+  const productionRepository = canonicalGitHubRepository(visibleTriple.productions.repository ?? null).canonical;
   const { listProjectGitSources, readGitFile } = await import("@/domains/integrations/resource-service");
-  const sources = repository ? await listProjectGitSources(pilotId, projectId) : [];
-  const source = sources.find((item) => item.fullName === repository);
-  if (!source) {
-    const currentAccess = !declared ? "not_collected" as const : !repository ? "unidentified" as const : "inaccessible" as const;
+  const sources = await listProjectGitSources(pilotId, projectId);
+  const handoffSource = handoffRepository
+    ? sources.find((item) => item.fullName === handoffRepository && item.access === "current") ?? null
+    : null;
+  const source = productionRepository
+    ? sources.find((item) => item.fullName === productionRepository && item.access === "current") ?? null
+    : null;
+  const refsHaveRepository = (visibleTriple.productionRefs ?? []).some((item) => item.repository?.trim());
+  if (!handoffSource && !source && !refsHaveRepository) {
+    const currentAccess = !handoffRepository && !productionRepository
+      ? "not_collected" as const
+      : "inaccessible" as const;
     return {
       ...base,
-      reportMarkdown: null,
-      sdkOriginalReport: base.sdkOriginalReport
-        ? { ...base.sdkOriginalReport, originalText: null }
-        : base.sdkOriginalReport,
       tripleRestitution: {
         ...visibleTriple,
         handoffMarkdown: null,
@@ -2553,17 +2830,30 @@ async function presentLiveForConsultation(
       },
     };
   }
+  const explicitRepositories = new Set(
+    (visibleTriple.productionRefs ?? [])
+      .map((item) => item.repository?.trim())
+      .filter((value): value is string => Boolean(value)),
+  );
   const productionRefs = [];
   for (const item of (visibleTriple.productionRefs ?? []).slice(0, 12)) {
-    if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible") {
-      productionRefs.push({ ...item, currentAccess: "authorized" as const, content: null });
+    const itemRepository = item.repository?.trim() || (explicitRepositories.size === 0 ? productionRepository ?? "" : "");
+    const itemSource = sources.find(
+      (candidate) => candidate.fullName === itemRepository && candidate.access === "current",
+    ) ?? null;
+    if (!includeContent || !item.commitSha || !item.path || item.availability !== "accessible" || !itemSource) {
+      productionRefs.push({
+        ...item,
+        currentAccess: itemSource ? ("authorized" as const) : ("unidentified" as const),
+        content: null,
+      });
       continue;
     }
     try {
       const file = await readGitFile({
         pilotId,
         projectId,
-        repositoryId: source.repositoryId,
+        repositoryId: itemSource.repositoryId,
         path: item.path,
         ref: item.commitSha,
       });
@@ -2583,12 +2873,18 @@ async function presentLiveForConsultation(
       });
     }
   }
+  const handoffAuthorized = Boolean(handoffSource);
   return {
     ...base,
     tripleRestitution: {
       ...visibleTriple,
-      handoff: { ...visibleTriple.handoff, currentAccess: "authorized" },
-      productions: { ...triple.productions, currentAccess: "authorized" },
+      handoffMarkdown: handoffAuthorized ? visibleTriple.handoffMarkdown : null,
+      manifestText: handoffAuthorized ? visibleTriple.manifestText : null,
+      handoff: {
+        ...visibleTriple.handoff,
+        currentAccess: handoffAuthorized ? "authorized" : handoffRepository ? "inaccessible" : "unidentified",
+      },
+      productions: { ...triple.productions, currentAccess: source ? "authorized" : "unidentified" },
       productionRefs,
     },
   };

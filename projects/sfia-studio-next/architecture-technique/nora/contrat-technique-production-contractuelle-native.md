@@ -1,5 +1,9 @@
 # SFIA Studio Next — Contrat technique de production contractuelle native Nora / Studio
 
+## Lecture après enregistrement — 12/12/2026
+
+La continuation qui suit la persistance utilise `list_project_contracts` et `read_project_contract` sur le projet du tour. Elle ne reçoit pas `submit_cursor_contract_production`. Le plafond de lecture reste 64 000 caractères. La préparation sait que le rapport SDK et le Review Handoff sont ajoutés par Studio.
+
 ## ÉTAT COURANT — 06/12/2026 — N05 reçu avec réserves, remédiation avant N06
 
 **État de réalisation — 06/12/2026.** D7 natif : Nora choisit et produit le contenu via l'opération typée `submit_cursor_contract_production`, sans seconde intention globale ni investigation obligatoire. Studio admet durablement l'opération avant écriture, vérifie la propriété du tour et le fencing transactionnel, matérialise et versionne. V1 et V2 EquipLoans observées en DEV. READY et reprise d'attente sortent du parcours nominal ; Exécuter ouvre une confirmation Oui/Non. C5 et l'armement SDK de campagne retirés du chemin nominal ; préflight MCP bloquant retiré. Autorité du Pilote sur la version exacte, mandat, droits, restrictions opposables, STOP, idempotence et restitution restent. Aucun retour à une qualification cognitive obligatoire. Procura V1 : ouverture de la confirmation, refus tracé et nouvelle proposition après refus observés en RECETTE. Aucun dispatch réel prouvé ou demandé. Les états historiques READY/C5 et les rapports restent lisibles à leur SHA ; ne pas en faire des règles actuelles.

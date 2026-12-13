@@ -15,6 +15,12 @@
 
 import { createHash } from "crypto";
 import { existsSync, readFileSync } from "fs";
+import {
+  dedupeActivities,
+  mapConversationTurns,
+  mapInteractionUpdate,
+  type MappedActivity,
+} from "./realization-activity";
 import { homedir } from "os";
 import { join } from "path";
 import { StudioError } from "@/lib/http-errors";
@@ -184,6 +190,9 @@ export type CursorDispatchResult = {
   lastActivitySummary: string | null;
   resultText: string | null;
   limits: string[];
+  activities?: MappedActivity[];
+  appliedModelId?: string | null;
+  providerDurationMs?: number | null;
 };
 
 export type CursorStopResult = {
@@ -260,11 +269,163 @@ export type CursorObserveResult = {
   lastActivitySummary: string | null;
   resultText: string | null;
   limits: string[];
+  activities: MappedActivity[];
+  appliedModelId: string | null;
+  providerDurationMs: number | null;
+  observationRead: boolean;
+  getRunDurationMs?: number | null;
+  conversationDurationMs?: number | null;
 };
 
+const LIVE_ACTIVITY_CAP = 80;
+
+type HeldActivity = { activity: MappedActivity; receivedAt: string };
+type ActivityBuffer = { items: HeldActivity[]; saturated: boolean };
+
+const liveActivityBuffers = new Map<string, ActivityBuffer>();
+
+function bufferFor(bufferKey: string): ActivityBuffer {
+  let current = liveActivityBuffers.get(bufferKey);
+  if (!current) {
+    current = { items: [], saturated: false };
+    liveActivityBuffers.set(bufferKey, current);
+  }
+  return current;
+}
+
+function rememberLiveActivity(bufferKey: string, item: MappedActivity, receivedAt?: string): void {
+  const current = bufferFor(bufferKey);
+  if (current.items.some((existing) => existing.activity.key === item.key)) return;
+  current.items.push({ activity: item, receivedAt: receivedAt ?? new Date().toISOString() });
+  if (current.items.length > LIVE_ACTIVITY_CAP) {
+    current.items.splice(0, current.items.length - LIVE_ACTIVITY_CAP);
+    current.saturated = true;
+  }
+}
+
+/** Test and dispatch ingress. The buffer keeps the event until a durable ack. */
+export function holdLiveActivity(bufferKey: string, item: MappedActivity, receivedAt?: string): void {
+  rememberLiveActivity(bufferKey, item, receivedAt);
+}
+
+export function peekLiveActivities(bufferKey: string): HeldActivity[] {
+  return [...(liveActivityBuffers.get(bufferKey)?.items ?? [])];
+}
+
+export function liveActivityBufferSaturated(bufferKey: string): boolean {
+  return liveActivityBuffers.get(bufferKey)?.saturated === true;
+}
+
+export function acknowledgeLiveActivities(bufferKey: string, keys: string[]): void {
+  const current = liveActivityBuffers.get(bufferKey);
+  if (!current || keys.length === 0) return;
+  const drop = new Set(keys);
+  current.items = current.items.filter((item) => !drop.has(item.activity.key));
+  if (current.items.length === 0 && !current.saturated) liveActivityBuffers.delete(bufferKey);
+}
+
+export function relocateLiveActivities(fromKey: string, toKey: string): void {
+  if (!fromKey || fromKey === toKey) return;
+  const source = liveActivityBuffers.get(fromKey);
+  if (!source) return;
+  const target = bufferFor(toKey);
+  for (const item of source.items) {
+    if (target.items.some((existing) => existing.activity.key === item.activity.key)) continue;
+    target.items.push(item);
+  }
+  if (target.items.length > LIVE_ACTIVITY_CAP) {
+    target.items.splice(0, target.items.length - LIVE_ACTIVITY_CAP);
+    target.saturated = true;
+  }
+  if (source.saturated) target.saturated = true;
+  liveActivityBuffers.delete(fromKey);
+}
+
+export function copyLiveActivities(bufferKey: string): MappedActivity[] {
+  return peekLiveActivities(bufferKey).map((item) => ({
+    ...item.activity,
+    receivedAt: item.receivedAt,
+  }));
+}
+
+export function drainLiveActivities(bufferKey: string): MappedActivity[] {
+  const copied = copyLiveActivities(bufferKey);
+  liveActivityBuffers.delete(bufferKey);
+  return copied;
+}
+
+export function __resetLiveActivityBuffersForTests(): void {
+  liveActivityBuffers.clear();
+}
+
+function readReportedModelId(model: unknown): string | null {
+  if (typeof model === "string" && model.trim()) return model.trim();
+  if (model && typeof model === "object" && "id" in model && typeof (model as { id?: unknown }).id === "string") {
+    const id = (model as { id: string }).id.trim();
+    return id || null;
+  }
+  return null;
+}
+
+function observeBase(partial: Partial<CursorObserveResult> & Pick<CursorObserveResult, "limits">): CursorObserveResult {
+  return {
+    terminalStatus: partial.terminalStatus ?? null,
+    lastActivitySummary: partial.lastActivitySummary ?? null,
+    resultText: partial.resultText ?? null,
+    limits: partial.limits,
+    activities: partial.activities ?? [],
+    appliedModelId: partial.appliedModelId ?? null,
+    providerDurationMs: partial.providerDurationMs ?? null,
+    observationRead: partial.observationRead ?? false,
+    getRunDurationMs: partial.getRunDurationMs ?? null,
+    conversationDurationMs: partial.conversationDurationMs ?? null,
+  };
+}
+
+type ReadableRun = {
+  status?: unknown;
+  result?: unknown;
+  durationMs?: number;
+  model?: unknown;
+  supports?: (operation: string) => boolean;
+  conversation?: () => Promise<unknown>;
+};
+
+async function replayFromHandle(
+  run: ReadableRun,
+): Promise<{ activities: MappedActivity[]; conversationLimit: string | null; durationMs: number }> {
+  const started = Date.now();
+  if (typeof run.conversation !== "function" || run.supports?.("conversation") === false) {
+    return { activities: [], conversationLimit: "CONVERSATION_UNSUPPORTED", durationMs: 0 };
+  }
+  try {
+    const turns = await run.conversation();
+    const replayed = mapConversationTurns(Array.isArray(turns) ? turns as never : []);
+    return { activities: dedupeActivities(replayed), conversationLimit: null, durationMs: Date.now() - started };
+  } catch {
+    return { activities: [], conversationLimit: "CONVERSATION_UNAVAILABLE", durationMs: Date.now() - started };
+  }
+}
+
+export type CursorProviderReadProbe = (input: { runId: string }) => Promise<{
+  status: string;
+  resultText?: string | null;
+  durationMs?: number | null;
+  model?: string | null;
+  conversation?: () => Promise<unknown>;
+}>;
+
+let providerReadProbe: CursorProviderReadProbe | null = null;
+
+/** Replaces only the provider read. Buffer, persistence and the supervisor stay real. */
+export function __setCursorProviderReadProbeForTests(next: CursorProviderReadProbe | null): void {
+  providerReadProbe = next;
+}
+
 /**
- * Observational LIVE reconcile — never sends a second instruction.
- * Uses Agent.getRun + wait when a runId is known.
+ * Observational LIVE read — never sends a second instruction.
+ * Status comes from getRun. conversation() runs only for a catch-up or a terminal state.
+ * The memory buffer is not drained here: persistence acknowledges it.
  */
 export async function observeLiveCursorRun(input: {
   runId: string;
@@ -272,56 +433,71 @@ export async function observeLiveCursorRun(input: {
   workspaceCwd: string;
   waitMs?: number;
   realEffectAuthorized?: boolean;
+  catchUp?: boolean;
 }): Promise<CursorObserveResult> {
   const resolved = resolveCursorAdapterMode();
   if (resolved !== "SCRIPTED" && input.realEffectAuthorized !== true) {
-    return {
-      terminalStatus: null,
-      lastActivitySummary: null,
-      resultText: null,
+    return observeBase({
       limits: ["CURSOR_LIVE_OBSERVATION_FORBIDDEN", "OBSERVE_NO_RESEND"],
-    };
+    });
   }
   if (resolved === "LIVE" && input.realEffectAuthorized === true) {
     if (liveSdkBoundary?.observe) {
       const observed = await liveSdkBoundary.observe({ runId: input.runId });
       const status = observed.status.toLowerCase();
       const terminal = status === "finished" || status === "error" || status === "cancelled" ? status : null;
-      return {
+      return observeBase({
         terminalStatus: terminal,
         lastActivitySummary: "LIVE_PATH_SUBSTITUTED",
         resultText: observed.resultText,
         limits: ["LIVE_PATH_SUBSTITUTED", "NOT_A_PROVIDER_PROOF", "OBSERVE_NO_RESEND"],
-      };
+        observationRead: true,
+      });
     }
   }
-  const limits: string[] = ["LIVE_SDK", "OBSERVE_NO_RESEND"];
+  const limits: string[] = ["LIVE_SDK", "OBSERVE_NO_RESEND", "OBSERVE_STATUS_WITHOUT_WAIT"];
+  const readStarted = Date.now();
   try {
-    const keyResolved = await resolveCursorApiKey();
-    if (!keyResolved.apiKey) {
-      return {
-        terminalStatus: null,
-        lastActivitySummary: "SDK_OBSERVE_NO_API_KEY",
-        resultText: null,
-        limits: [...limits, "OBSERVE_NO_API_KEY — rester DISPATCHED"],
+    let readable: ReadableRun;
+    let keySource = "PROBE";
+    if (providerReadProbe) {
+      const probed = await providerReadProbe({ runId: input.runId });
+      readable = {
+        status: probed.status,
+        result: probed.resultText,
+        durationMs: probed.durationMs ?? undefined,
+        model: probed.model,
+        conversation: probed.conversation,
       };
+    } else {
+      const keyResolved = await resolveCursorApiKey();
+      if (!keyResolved.apiKey) {
+        return observeBase({
+          lastActivitySummary: "SDK_OBSERVE_NO_API_KEY",
+          limits: [...limits, "OBSERVE_NO_API_KEY — rester DISPATCHED"],
+          getRunDurationMs: Date.now() - readStarted,
+        });
+      }
+      keySource = keyResolved.source;
+      const { Agent } = await import("@cursor/sdk");
+      const run = await Agent.getRun(input.runId, {
+        runtime: "local",
+        cwd: input.workspaceCwd,
+        // SDK typings lag behind runtime auth options used in LIVE observe.
+        ...({ apiKey: keyResolved.apiKey } as Record<string, unknown>),
+      } as { runtime?: "local"; cwd?: string });
+      if (!run) {
+        return observeBase({
+          lastActivitySummary: "SDK_GET_RUN_EMPTY",
+          limits: [...limits, "GET_RUN_EMPTY — pas de terminal inventé"],
+          getRunDurationMs: Date.now() - readStarted,
+        });
+      }
+      readable = run as ReadableRun;
     }
-    const { Agent } = await import("@cursor/sdk");
-    const run = await Agent.getRun(input.runId, {
-      runtime: "local",
-      cwd: input.workspaceCwd,
-      // SDK typings lag behind runtime auth options used in LIVE observe.
-      ...({ apiKey: keyResolved.apiKey } as Record<string, unknown>),
-    } as { runtime?: "local"; cwd?: string });
-    if (!run) {
-      return {
-        terminalStatus: null,
-        lastActivitySummary: "SDK_GET_RUN_EMPTY",
-        resultText: null,
-        limits: [...limits, "GET_RUN_EMPTY — pas de terminal inventé"],
-      };
-    }
-    const statusRaw = run.status;
+    const getRunDurationMs = Date.now() - readStarted;
+    if (readable.supports?.("wait") === false) limits.push("WAIT_UNSUPPORTED_ON_DETACHED_RUN");
+    const statusRaw = readable.status;
     const statusNow =
       typeof statusRaw === "string"
         ? statusRaw
@@ -331,71 +507,51 @@ export async function observeLiveCursorRun(input: {
             ? String(statusRaw)
             : null;
     const normalized = (statusNow || "").toLowerCase();
-    if (
-      normalized === "finished" ||
-      normalized === "error" ||
-      normalized === "cancelled"
-    ) {
-      return {
-        terminalStatus: normalized as "finished" | "error" | "cancelled",
-        lastActivitySummary: `SDK_OBSERVED_${normalized.toUpperCase()}`,
-        resultText: typeof run.result === "string" ? run.result : null,
-        limits: [...limits, `API_KEY_SOURCE_${keyResolved.source}`],
-      };
+    const terminal =
+      normalized === "finished" || normalized === "error" || normalized === "cancelled"
+        ? (normalized as "finished" | "error" | "cancelled")
+        : null;
+    let activities: MappedActivity[] = [];
+    let conversationDurationMs: number | null = null;
+    if (terminal || input.catchUp) {
+      const collected = await replayFromHandle(readable);
+      activities = collected.activities;
+      conversationDurationMs = collected.durationMs;
+      if (collected.conversationLimit) limits.push(collected.conversationLimit);
+    } else {
+      limits.push("CONVERSATION_DEFERRED_WHILE_RUNNING");
     }
-    // Detached runs may refuse wait() — never invent terminal from that failure.
-    if (typeof run.wait === "function") {
-      try {
-        const waited = await run.wait();
-        const wStatus = String(waited.status ?? "").toLowerCase();
-        const terminal =
-          wStatus === "finished" ||
-          wStatus === "error" ||
-          wStatus === "cancelled"
-            ? (wStatus as "finished" | "error" | "cancelled")
-            : null;
-        return {
-          terminalStatus: terminal,
-          lastActivitySummary: `SDK_WAIT_${wStatus.toUpperCase() || "EMPTY"}`,
-          resultText: typeof waited.result === "string" ? waited.result : null,
-          limits: [
-            ...limits,
-            `API_KEY_SOURCE_${keyResolved.source}`,
-            "WAIT_COMPLETED_IN_OBSERVE",
-          ],
-        };
-      } catch (waitErr) {
-        return {
-          terminalStatus: null,
-          lastActivitySummary: "SDK_WAIT_DETACHED_OR_FAILED",
-          resultText: null,
-          limits: [
-            ...limits,
-            `WAIT_FAILED:${String((waitErr as Error)?.message ?? waitErr).slice(0, 80)}`,
-            statusNow ? `LAST_STATUS_${statusNow}` : "LAST_STATUS_NONE",
-          ],
-        };
-      }
-    }
-    return {
-      terminalStatus: null,
-      lastActivitySummary: statusNow
-        ? `SDK_STATUS_${statusNow.toUpperCase()}`
-        : "SDK_STATUS_UNKNOWN_NON_TERMINAL",
-      resultText: null,
-      limits: [...limits, "NON_TERMINAL_NO_WAIT"],
-    };
+    const providerDurationMs =
+      typeof readable.durationMs === "number" && Number.isFinite(readable.durationMs)
+        ? readable.durationMs
+        : null;
+    return observeBase({
+      terminalStatus: terminal,
+      lastActivitySummary: terminal
+        ? `SDK_OBSERVED_${terminal.toUpperCase()}`
+        : statusNow
+          ? `SDK_STATUS_${statusNow.toUpperCase()}`
+          : "SDK_STATUS_UNKNOWN_NON_TERMINAL",
+      resultText: typeof readable.result === "string" ? readable.result : null,
+      limits: [...limits, `API_KEY_SOURCE_${keySource}`],
+      activities,
+      appliedModelId: readReportedModelId(readable.model),
+      providerDurationMs,
+      observationRead: true,
+      getRunDurationMs,
+      conversationDurationMs,
+    });
   } catch (e) {
     // Fail closed: do NOT stamp terminalStatus=unknown (would look like resolution).
-    return {
-      terminalStatus: null,
+    // The buffer stays until a durable acknowledgement.
+    return observeBase({
       lastActivitySummary: "SDK_OBSERVE_FAILED",
-      resultText: null,
       limits: [
         ...limits,
         `OBSERVE_FAILED:${String((e as Error)?.message ?? e).slice(0, 80)}`,
       ],
-    };
+      getRunDurationMs: Date.now() - readStarted,
+    });
   }
 }
 
@@ -447,6 +603,7 @@ export function __resetScriptedCursorRunsForTests(): void {
   scriptedResultFactory = null;
   liveSdkBoundary = null;
   cursorIdentityReader = null;
+  liveActivityBuffers.clear();
 }
 
 function scriptedHoldCount(): number {
@@ -850,14 +1007,22 @@ export async function dispatchCursorRun(
   let ackReceivedAt: string | null = null;
   let runObservedAt: string | null = null;
   let lastActivitySummary: string | null = null;
+  let activityKey = input.attemptId;
   const run = await agent.send(payload, {
     idempotencyKey: input.idempotencyKey,
-    onDelta: () => {
+    onDelta: ({ update }) => {
       if (!runObservedAt) runObservedAt = new Date().toISOString();
-      lastActivitySummary = "SDK_DELTA";
+      const mapped = mapInteractionUpdate(update);
+      if (!mapped) return;
+      holdLiveActivity(activityKey, mapped);
+      lastActivitySummary = mapped.summary;
     },
   });
   createdRunId = run.id ?? null;
+  if (createdRunId && createdRunId !== activityKey) {
+    relocateLiveActivities(activityKey, createdRunId);
+    activityKey = createdRunId;
+  }
   /**
    * C12 / T-04 — deterministic fault injection AFTER SDK send accepted.
    * DROP_ACK: throw before Studio persists agentId/runId → AMBIGUOUS + priorSend.
@@ -887,6 +1052,7 @@ export async function dispatchCursorRun(
         provenance: "SDK",
         lastActivitySummary: lastActivitySummary ?? "SDK_CANCEL_REQUESTED_NOT_CONFIRMED",
         resultText: null,
+        activities: copyLiveActivities(activityKey),
         limits: [
           "LIVE_SDK",
           `API_KEY_SOURCE_${keyResolved.source}`,
@@ -912,6 +1078,7 @@ export async function dispatchCursorRun(
       provenance: "SDK",
       lastActivitySummary: lastActivitySummary ?? "SDK_ACK_ACCEPTED_NOT_TERMINAL",
       resultText: null,
+      activities: copyLiveActivities(activityKey),
       limits: [
         "LIVE_SDK",
         "DISPATCH_ACCEPTED_WITHOUT_WAIT",
@@ -942,6 +1109,9 @@ export async function dispatchCursorRun(
     provenance: "SDK",
     lastActivitySummary: lastActivitySummary ?? `SDK_${String(waited.status).toUpperCase()}`,
     resultText: waitedResult,
+    activities: copyLiveActivities(activityKey),
+    appliedModelId: readReportedModelId(waited.model),
+    providerDurationMs: typeof waited.durationMs === "number" ? waited.durationMs : null,
     limits: [
       "LIVE_SDK",
       `API_KEY_SOURCE_${keyResolved.source}`,

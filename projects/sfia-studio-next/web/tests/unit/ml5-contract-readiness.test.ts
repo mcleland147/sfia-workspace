@@ -3,7 +3,7 @@ import {
   assertContractBodyComplete,
   evaluateContractReadiness,
 } from "@/domains/execution/technical-contract";
-import { mandateCitesCurrentQualification } from "@/domains/execution/mandate-applicability";
+import { qualificationInspectionRef } from "@/domains/execution/mandate-applicability";
 import { contractConfirmationApplies } from "@/domains/conversation/investigation-state";
 import type { TechnicalContractBody } from "@/domains/execution/types";
 import { withScriptedRestitution } from "@/domains/execution/restitution-obligations";
@@ -58,10 +58,9 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
     expect(r.blockedReasons.some((b) => b.includes("UNKNOWN_RESTRICTIONS"))).toBe(true);
   });
 
-  it("refuses READY when the common obligations are absent", () => {
+  it("does not block a contract that omits the historical restitution boilerplate", () => {
     const r = evaluateContractReadiness({ body: sampleBody(), sourcesSufficient: true });
-    expect(r.ready).toBe(false);
-    expect(r.blockedReasons).toContain("COMMON_OBLIGATIONS_ABSENT");
+    expect(r.blockedReasons).not.toContain("COMMON_OBLIGATIONS_ABSENT");
     expect(r.blockedReasons).not.toContain("GIT_DESTINATION_ABSENT");
   });
 
@@ -115,19 +114,20 @@ describe("ML5 P1 — contract readiness + Nora brief distinction", () => {
     expect(contractConfirmationApplies({ ...base, confirmation: null }).ok).toBe(false);
   });
 
-  it("does not refuse a mandate because the cognitive revision moved", () => {
-    const cited = mandateCitesCurrentQualification({
-      readiness: {
-        cognitiveFiliation: {
-          originRevision: 5,
-          qualificationRevision: 8,
-          fingerprint: "abc",
-          workId: "cgw_1",
-        },
-      },
-      effectConditions: JSON.stringify({ fingerprint: "abc", qualificationRevision: 5 }),
+  it("keeps the inspected version identity when readiness changes", () => {
+    const first = qualificationInspectionRef({
+      contractId: "tctr_a",
+      version: 2,
+      fingerprint: "fp-2",
+      readiness: { cognitiveFiliation: { qualificationRevision: 8 } },
     });
-    expect(cited.ok).toBe(true);
+    const later = qualificationInspectionRef({
+      contractId: "tctr_a",
+      version: 2,
+      fingerprint: "fp-2",
+      readiness: { cognitiveFiliation: { qualificationRevision: 9 } },
+    });
+    expect(later).toBe(first);
   });
 
   it("attached payload is technical brief, not Nora cognitive", () => {

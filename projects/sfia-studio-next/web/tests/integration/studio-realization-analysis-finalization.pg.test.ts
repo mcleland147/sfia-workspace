@@ -252,8 +252,10 @@ async function collectedProduction(fileText: string) {
 describe("realization analysis finalization", () => {
   beforeAll(() => {
     if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
+    process.env.STUDIO_LANE = "DEV";
     process.env.SFIA_CURSOR_EFFECT_MODE = "SCRIPTED";
     process.env.STUDIO_GITHUB_PROVIDER = "scripted";
+    process.env.STUDIO_ALLOW_SCRIPTED_GITHUB = "1";
     process.env.SFIA_AUTONOMOUS_NORA_AVIS = "0";
     process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-analysis-final-"));
     delete process.env.OPENAI_API_KEY;
@@ -316,7 +318,17 @@ describe("realization analysis finalization", () => {
       attemptId,
       attachNoraCognitive: true,
     });
-    expect(automatic.limits?.some((item) => item.includes("NORA_AVIS_SUBSTITUTE"))).toBe(true);
+    expect(automatic.limits?.some((item) => item.includes("NORA_AVIS_SUBSTITUTE")) ?? false).toBe(false);
+    const beforeOpinion = (
+      await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
+    )[0];
+    expect(beforeOpinion).toBeUndefined();
+    const firstOpinion = await analyzePersistedRealization({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId,
+    });
+    expect(firstOpinion.attached).toBe(true);
     const stored = (
       await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
     )[0]!;

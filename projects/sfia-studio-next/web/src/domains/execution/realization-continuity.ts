@@ -686,7 +686,14 @@ export async function resolvePreparationContractKey(input: {
       ),
     );
   const keys = [...new Set(rows.map((row) => row.contractKey))];
-  if (keys.length > 1) return { contractKey: null, interventionId: null, ambiguous: true };
+  if (keys.length > 1) {
+    const interventions = [...new Set(rows.map((row) => row.interventionId).filter((id): id is string => Boolean(id)))];
+    return {
+      contractKey: null,
+      interventionId: interventions.length === 1 ? interventions[0]! : null,
+      ambiguous: true,
+    };
+  }
   if (keys.length === 0) return { contractKey: null, interventionId: null, ambiguous: false };
   return {
     contractKey: keys[0]!,
@@ -714,6 +721,12 @@ export async function persistRealizationContractVersion(input: {
   interventionObjective?: string | null;
   correctsContractId?: string | null;
   originAttemptId?: string | null;
+  /**
+   * attach uses the resolved intervention.
+   * create opens one only for an identified first mission or new mission.
+   * Omitted keeps the historical direct-write create, outside the conversation resolver.
+   */
+  interventionAct?: "attach" | "create";
   turnFence?: TurnOwnershipFence | null;
   admittedFingerprint?: string | null;
 }): Promise<PersistedContractVersion> {
@@ -746,6 +759,7 @@ async function writeVersion(
     interventionObjective?: string | null;
     correctsContractId?: string | null;
     originAttemptId?: string | null;
+    interventionAct?: "attach" | "create";
     turnFence?: TurnOwnershipFence | null;
     admittedFingerprint?: string | null;
   },
@@ -1031,6 +1045,13 @@ async function writeVersion(
     }
 
     if (!interventionId) {
+      if (input.interventionAct === "attach") {
+        throw new StudioError(
+          "AMBIGUOUS",
+          "Intervention non décidée — aucune création implicite",
+          { exposeMessage: true },
+        );
+      }
       interventionId = newId("riv");
       const now = new Date();
       await tx.insert(realizationInterventions).values({
@@ -1053,6 +1074,7 @@ async function writeVersion(
           .select()
           .from(realizationInterventions)
           .where(eq(realizationInterventions.id, interventionId))
+          .for("update")
           .limit(1)
       )[0];
       if (
@@ -1072,6 +1094,28 @@ async function writeVersion(
           { exposeMessage: true },
         );
       }
+    }
+
+    const siblingTitles = await tx
+      .select({
+        contractKey: technicalContracts.contractKey,
+        title: technicalContracts.title,
+        version: technicalContracts.version,
+      })
+      .from(technicalContracts)
+      .where(eq(technicalContracts.interventionId, interventionId));
+    if (
+      duplicateContractTitle({
+        contractKey: input.contractKey,
+        title: input.body.title,
+        rows: siblingTitles,
+      })
+    ) {
+      throw new StudioError(
+        "CONFLICT",
+        "Un autre contrat de cette intervention porte déjà ce titre. Proposez un titre distinct.",
+        { exposeMessage: true },
+      );
     }
 
     const id = newId("tctr");
@@ -1124,6 +1168,26 @@ async function writeVersion(
     await rememberOperation(tx, input, stored, nature);
     return toPersisted(stored, "CREATED", true, originDossier);
   });
+}
+
+export function duplicateContractTitle(input: {
+  contractKey: string;
+  title: string;
+  rows: Array<{ contractKey: string; title: string; version: number }>;
+}): boolean {
+  const title = input.title.trim();
+  if (!title) return false;
+  const latest = new Map<string, { title: string; version: number }>();
+  for (const row of input.rows) {
+    const current = latest.get(row.contractKey);
+    if (!current || row.version > current.version) {
+      latest.set(row.contractKey, { title: row.title, version: row.version });
+    }
+  }
+  for (const [key, row] of latest) {
+    if (key !== input.contractKey && row.title.trim() === title) return true;
+  }
+  return false;
 }
 
 export async function listRealizationInterventions(input: {

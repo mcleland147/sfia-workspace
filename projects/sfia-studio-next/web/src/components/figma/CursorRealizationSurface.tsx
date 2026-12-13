@@ -10,7 +10,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
 import { RealizationFollowup } from "./RealizationFollowup";
-import { mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
+import { contractRestitutionExpectations as sharedContractRestitutionExpectations } from "@/domains/execution/git-mandate";
+import { mandateRestrictionGroups, mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
 import type { FollowupProduction } from "./RealizationFollowup";
 import { D6ConfirmLaunch } from "./D6ConfirmLaunch";
 import {
@@ -21,7 +22,6 @@ import {
   attemptTone,
   authorizationOutcome,
   consultationDismissReleases,
-  contractLaunchBlocked,
   contractStatusLabel,
   contractTransmissionNote,
   currentVersionsByKey,
@@ -96,10 +96,15 @@ type AttemptRow = {
     } | null;
     observationState?: string | null;
     observationFreshAt?: string | null;
+    appliedModelId?: string | null;
+    providerDurationMs?: number | null;
     observations?: Array<{
       key: string;
       kind?: string;
       summary: string;
+      detail?: string | null;
+      category?: string | null;
+      icon?: string | null;
       source: string;
       observedAt?: string;
       mode?: string;
@@ -140,6 +145,7 @@ type AttemptRow = {
         bounded?: boolean;
         currentAccess?: string | null;
         provenance?: string;
+        observedAt?: string | null;
       };
       handoffMarkdown?: string | null;
       interpretation?: { conformance?: string | null } | null;
@@ -159,10 +165,18 @@ type AttemptRow = {
     contractVersion: number;
     workspaceKey?: string;
     effectProviderMode?: string;
+    modelId?: string;
   };
   createdAt: string;
   updatedAt: string;
 };
+
+function declaredBranch(report: string | null | undefined): string | null {
+  if (!report) return null;
+  const match = /"branchUsed"\s*:\s*"([^"\\]{1,200})"/.exec(report);
+  const value = match?.[1]?.trim();
+  return value || null;
+}
 
 type ContractRow = {
   id: string;
@@ -196,6 +210,46 @@ function restitutionAccessLabel(value: string | null | undefined): string {
   if (value === "unidentified") return "dépôt non identifié";
   if (value === "not_collected") return "collecte non effectuée";
   return "";
+}
+
+function restitutionAccessEstablished(
+  availability: string | null | undefined,
+  currentAccess: string | null | undefined,
+  expectation: "expected" | "not_planned" | "unknown",
+): boolean {
+  if (expectation === "not_planned") return true;
+  if (expectation === "unknown") return false;
+  if (availability === "received" || availability === "format_incomplete" || availability === "accessible" || availability === "publication_observed") {
+    if (currentAccess === "inaccessible" || currentAccess === "unidentified") return false;
+    return true;
+  }
+  return true;
+}
+
+function contractRestitutionExpectations(body: ContractRow["body"] | null | undefined) {
+  return sharedContractRestitutionExpectations(body ?? undefined);
+}
+
+function rubricAccessTone(
+  label: string,
+  currentAccess: string | null | undefined,
+): "ready" | "partial" | "missing" {
+  if (label === "Non prévu") return "ready";
+  if (label === "Attente non établie") return "partial";
+  if (label === "reçu" || currentAccess === "authorized") return "ready";
+  return "missing";
+}
+
+function restitutionRubricLabel(
+  value: string | undefined,
+  expectation: "expected" | "not_planned" | "unknown" = "expected",
+): string {
+  if (value === "format_incomplete") return "reçu";
+  if (!value || value === "not_received" || value === "not_observed" || value === "expected") {
+    if (expectation === "not_planned") return "Non prévu";
+    if (expectation === "unknown") return "Attente non établie";
+  }
+  return restitutionAvailabilityLabel(value);
 }
 
 function restitutionAvailabilityLabel(value: string | undefined): string {
@@ -244,7 +298,12 @@ export type ResultsReferencePreview = {
   };
 };
 
-function heldPiecesForAttempt(attempt: AttemptRow, heldHandoff: string | null): HeldPieces {
+function heldPiecesForAttempt(
+  attempt: AttemptRow,
+  heldHandoff: string | null,
+  contractBody?: ContractRow["body"] | null,
+): HeldPieces {
+  const { handoffExpectation, productionsExpectation } = contractRestitutionExpectations(contractBody);
   const triple = attempt.live.tripleRestitution;
   const reportText = attempt.live.sdkOriginalReport?.originalText?.trim() || null;
   const reportAccess = triple?.sdk.currentAccess ?? null;
@@ -270,7 +329,7 @@ function heldPiecesForAttempt(attempt: AttemptRow, heldHandoff: string | null): 
       identity: attempt.live.sdkOriginalReport?.contentFingerprint
         ? `Empreinte ${attempt.live.sdkOriginalReport.contentFingerprint}`
         : "Empreinte non établie",
-      availability: restitutionAvailabilityLabel(triple?.sdk.availability),
+      availability: restitutionRubricLabel(triple?.sdk.availability, "expected"),
       consultable: reportConsultable,
       reason: reportConsultable
         ? ""
@@ -283,7 +342,7 @@ function heldPiecesForAttempt(attempt: AttemptRow, heldHandoff: string | null): 
       key: "handoff",
       label: "Review Handoff métier",
       identity: triple?.handoff.commitSha ? `Commit ${triple.handoff.commitSha}` : "Commit non établi",
-      availability: restitutionAvailabilityLabel(triple?.handoff.availability),
+      availability: restitutionRubricLabel(triple?.handoff.availability, handoffExpectation),
       consultable: handoffConsultable,
       reason: handoffConsultable
         ? ""
@@ -297,7 +356,7 @@ function heldPiecesForAttempt(attempt: AttemptRow, heldHandoff: string | null): 
       key: "productions",
       label: "Productions Git",
       identity: commitSha ? `Commit ${commitSha}` : "Commit de réalisation non établi",
-      availability: restitutionAvailabilityLabel(triple?.productions.availability),
+      availability: restitutionRubricLabel(triple?.productions.availability, productionsExpectation),
       consultable: productionConsultable,
       reason: productionConsultable
         ? ""
@@ -332,12 +391,14 @@ function dossierGroups(attempts: AttemptRow[], contracts: ContractRow[]) {
   return groups;
 }
 
-function dossierAvailability(attempt: AttemptRow) {
+function dossierAvailability(attempt: AttemptRow, contract?: ContractRow) {
   return assessRealizationDossier({
     attemptId: attempt.attemptId,
     status: attempt.status,
     contractId: attempt.plan.contractId,
     contractVersion: attempt.plan.contractVersion,
+    handoffExpectation: contract ? contractRestitutionExpectations(contract.body).handoffExpectation : undefined,
+    productionsExpectation: contract ? contractRestitutionExpectations(contract.body).productionsExpectation : undefined,
     live: attempt.live,
   }).availability;
 }
@@ -456,12 +517,16 @@ export function CursorRealizationSurface(props: {
     handoffId: string;
     expectedUpdatedAt: string | null;
   } | null>(null);
+  const reloadToken = useRef(0);
   const reload = useCallback(async () => {
+    const token = reloadToken.current + 1;
+    reloadToken.current = token;
     const [cRes, aRes, iRes] = await Promise.all([
       fetch(`/api/projects/${props.projectId}/realization/contracts`),
       fetch(`/api/projects/${props.projectId}/realization/attempts`).catch(() => null),
       fetch(`/api/projects/${props.projectId}/realization/interventions`).catch(() => null),
     ]);
+    if (token !== reloadToken.current) return;
     if (cRes.ok) {
       const j = (await cRes.json()) as { contracts?: ContractRow[] };
       setContracts(j.contracts ?? []);
@@ -638,26 +703,6 @@ export function CursorRealizationSurface(props: {
       setBusy(false);
     }
   }
-
-  async function reconcileAttempt(attemptId: string) {
-    setBusy(true);
-    try {
-      const res = await fetch(
-        `/api/projects/${props.projectId}/realization/attempts/${attemptId}/reconcile`,
-        { method: "POST" },
-      );
-      const j = (await res.json().catch(() => ({}))) as { error?: string; message?: string; status?: string };
-      setStatus(
-        res.ok
-          ? `Réconciliation: ${j.status ?? "ok"} — pas de second dispatch`
-          : j.message ?? j.error ?? "Réconciliation refusée",
-      );
-      await reload();
-    } finally {
-      setBusy(false);
-    }
-  }
-
 
   async function prepareFromContract(contract: ContractRow) {
     setBusy(true);
@@ -1115,7 +1160,6 @@ export function CursorRealizationSurface(props: {
         historical: selectedIsHistorical,
       }
     : null;
-  const launchBlock = selectedContract ? contractLaunchBlocked(selectedContract.body) : null;
   const selectedResume = selectedContract
     ? resumablePreparedAttempt(attempts, {
         id: selectedContract.id,
@@ -1128,7 +1172,6 @@ export function CursorRealizationSurface(props: {
     !selectedResume &&
     contractStatusAdmitsExecution(selectedContract.status) &&
     !selectedIsHistorical &&
-    !launchBlock &&
     selectedContract.currentApplicability?.applicable !== false &&
     !attempts.some(
       (attempt) =>
@@ -1140,7 +1183,6 @@ export function CursorRealizationSurface(props: {
     selectedContract &&
     contractStatusAdmitsExecution(selectedContract.status) &&
     !selectedIsHistorical &&
-    !launchBlock &&
     selectedContract.currentApplicability?.applicable !== false
       ? () =>
           resumePreparedDecision(
@@ -1153,7 +1195,14 @@ export function CursorRealizationSurface(props: {
     contracts.map((contract) => contract.interventionId).filter((id): id is string => !!id),
   ).size;
   const logicalContractCount = new Set(contracts.map((contract) => contract.contractKey)).size;
-  const listedDossiers = attempts.filter((attempt) => dossierIsListed(dossierAvailability(attempt)));
+  const listedDossiers = attempts.filter((attempt) =>
+    dossierIsListed(
+      dossierAvailability(
+        attempt,
+        contracts.find((contract) => contract.id === attempt.plan.contractId),
+      ),
+    ),
+  );
   const dossierCount = listedDossiers.length;
   const interventionTitle = new Map(interventions.map((item) => [item.id, item.title]));
   const contractGroups = new Map<string, ContractRow[]>();
@@ -1181,6 +1230,7 @@ export function CursorRealizationSurface(props: {
   const focusIntervention = focusContract?.interventionId
     ? interventionTitle.get(focusContract.interventionId) ?? null
     : null;
+  const focusRestitutionExpectations = contractRestitutionExpectations(focusContract?.body);
 
   useEffect(() => {
     productionReadToken.current += 1;
@@ -1198,8 +1248,11 @@ export function CursorRealizationSurface(props: {
       onSurfaceHero?.(null);
       return;
     }
+    notifyInspection?.(false);
     const heroTriple = followedAttempt.live.tripleRestitution;
     const heroObservations = followedAttempt.live.observations ?? [];
+    const heroContract = contracts.find((item) => item.id === followedAttempt.plan.contractId)?.body ?? null;
+    const heroExpectations = contractRestitutionExpectations(heroContract);
     const projected = projectRealizationFollowup({
       status: followedAttempt.status,
       terminalStatus: followedAttempt.live.terminalStatus,
@@ -1212,7 +1265,13 @@ export function CursorRealizationSurface(props: {
       sdkAvailability: heroTriple?.sdk.availability,
       handoffAvailability: heroTriple?.handoff.availability,
       productionsAvailability: heroTriple?.productions.availability,
-      currentAccessAuthorized: heroTriple?.sdk.currentAccess === "authorized" && heroTriple.handoff.currentAccess === "authorized" && heroTriple.productions.currentAccess === "authorized",
+      productionRefs: heroTriple?.productionRefs,
+      handoffExpectation: heroExpectations.handoffExpectation,
+      productionsExpectation: heroExpectations.productionsExpectation,
+      currentAccessAuthorized:
+        restitutionAccessEstablished(heroTriple?.sdk.availability, heroTriple?.sdk.currentAccess, "expected") &&
+        restitutionAccessEstablished(heroTriple?.handoff.availability, heroTriple?.handoff.currentAccess, heroExpectations.handoffExpectation) &&
+        restitutionAccessEstablished(heroTriple?.productions.availability, heroTriple?.productions.currentAccess, heroExpectations.productionsExpectation),
       refused: followedAttempt.refused === true,
       observations: heroObservations,
       terminalObservedAt: terminalBound({
@@ -1228,10 +1287,11 @@ export function CursorRealizationSurface(props: {
         ? "Synthèse originale reçue, rattachée à la tentative. Les preuves détaillées restent consultables."
         : projected.description,
     });
-  }, [mode, followedAttempt, followPanel, onSurfaceHero]);
+  }, [mode, followedAttempt, followPanel, onSurfaceHero, contracts, notifyInspection]);
 
   if (mode === "execution" && followedAttempt) {
     const contract = contracts.find((item) => item.id === followedAttempt.plan.contractId) ?? null;
+    const restitutionExpectations = contractRestitutionExpectations(contract?.body);
     const triple = followedAttempt.live.tripleRestitution;
     const observations = followedAttempt.live.observations ?? [];
     const repository =
@@ -1245,6 +1305,11 @@ export function CursorRealizationSurface(props: {
           projectName={props.projectName ?? "Projet"}
           interventionTitle={contract?.interventionId ? interventionTitle.get(contract.interventionId) ?? null : null}
           contractTitle={contract?.body.title ?? followedAttempt.plan.contractKey}
+          mission={contract?.body.engagements.willDo ?? null}
+          gitScope={contract?.body.gitScope}
+          observedBranch={declaredBranch(followedAttempt.live.sdkOriginalReport?.originalText)}
+          requestedModelId={followedAttempt.plan.modelId ?? null}
+          appliedModelId={followedAttempt.live.appliedModelId ?? null}
           contractKey={followedAttempt.plan.contractKey}
           contractVersion={followedAttempt.plan.contractVersion}
           modeLabel={
@@ -1276,37 +1341,44 @@ export function CursorRealizationSurface(props: {
             observationState: followedAttempt.live.observationState,
             operationalDiagnostics: followedAttempt.live.limits,
             mandateRestrictions: mandateRestrictionsFromContract(contract?.body),
+            mandateLimitGroups: mandateRestrictionGroups(contract?.body),
             limits: followedAttempt.live.limits,
             observations,
             preEffectResume: preEffectResumeOpen(followedAttempt),
             sdkAvailability: triple?.sdk.availability,
             handoffAvailability: triple?.handoff.availability,
             productionsAvailability: triple?.productions.availability,
-            currentAccessAuthorized: triple?.sdk.currentAccess === "authorized" && triple.handoff.currentAccess === "authorized" && triple.productions.currentAccess === "authorized",
+            handoffExpectation: restitutionExpectations.handoffExpectation,
+            productionsExpectation: restitutionExpectations.productionsExpectation,
+            currentAccessAuthorized:
+              restitutionAccessEstablished(triple?.sdk.availability, triple?.sdk.currentAccess, "expected") &&
+              restitutionAccessEstablished(triple?.handoff.availability, triple?.handoff.currentAccess, restitutionExpectations.handoffExpectation) &&
+              restitutionAccessEstablished(triple?.productions.availability, triple?.productions.currentAccess, restitutionExpectations.productionsExpectation),
             sdkReason: triple?.sdk.reason,
             handoffReason: triple?.handoff.reason,
             productionsReason: triple?.productions.reason,
             interpretation: triple?.interpretation?.conformance === "normalized" ? "variante normalisée" : null,
             reportReceivedAt: followedAttempt.live.sdkOriginalReport?.receivedAt ?? null,
             handoffCollectedAt: triple?.handoff.observedAt ?? null,
-            productionsObservedAt: null,
+            productionsObservedAt: followedAttempt.live.tripleRestitution?.productions.observedAt ?? null,
+            providerDurationMs: followedAttempt.live.providerDurationMs ?? null,
           }}
           observations={observations}
           restitutions={[
             {
               key: "report",
-              label: "Rapport SDK",
-              description: "Synthèse originale reçue",
-              availability: restitutionAvailabilityLabel(triple?.sdk.availability),
-              detail: triple?.sdk.reason ?? null,
+              label: "Rapport Cursor",
+              description: "Compte rendu original",
+              availability: restitutionRubricLabel(triple?.sdk.availability, "expected"),
+              detail: triple?.sdk.reason === "SDK_REPORT_NOT_JSON" ? "Interprétation structurée incomplète" : triple?.sdk.reason ?? null,
               currentAccess: triple?.sdk.currentAccess,
               consultable: Boolean(followedAttempt.live.sdkOriginalReport?.originalText) && triple?.sdk.currentAccess !== "inaccessible" && triple?.sdk.currentAccess !== "unidentified" && triple?.sdk.currentAccess !== "not_collected",
             },
             {
               key: "handoff",
-              label: "Review Handoff Git",
-              description: triple?.handoff.commitSha ? `Commit ${triple.handoff.commitSha.slice(0, 12)}` : "Référence non établie",
-              availability: restitutionAvailabilityLabel(triple?.handoff.availability),
+              label: "Review Handoff",
+              description: "Dossier technique pour Nora",
+              availability: restitutionRubricLabel(triple?.handoff.availability, restitutionExpectations.handoffExpectation),
               detail: triple?.handoff.path ?? null,
               currentAccess: triple?.handoff.currentAccess,
               consultable: Boolean(triple?.handoffMarkdown) && triple?.handoff.currentAccess === "authorized",
@@ -1314,8 +1386,8 @@ export function CursorRealizationSurface(props: {
             {
               key: "productions",
               label: "Productions Git",
-              description: triple?.productions.commitSha ? `Travail ${triple.productions.commitSha.slice(0, 12)}` : "Référence non observée",
-              availability: restitutionAvailabilityLabel(triple?.productions.availability),
+              description: "Fichiers et livrables publiés",
+              availability: restitutionRubricLabel(triple?.productions.availability, restitutionExpectations.productionsExpectation),
               detail: triple?.productions.commitSha ? triple.productions.commitSha.slice(0, 12) : null,
               currentAccess: triple?.productions.currentAccess === "authorized" || triple?.productions.currentAccess === "inaccessible" || triple?.productions.currentAccess === "unidentified" || triple?.productions.currentAccess === "not_collected" ? triple.productions.currentAccess : null,
               consultable: Boolean(triple?.productions.commitSha) && triple?.productions.currentAccess === "authorized",
@@ -1357,7 +1429,7 @@ export function CursorRealizationSurface(props: {
           }}
           onAction={(action: FollowupAction) => {
             if (action === "stop") void requestStop(followedAttempt.attemptId);
-            if (action === "reconcile") void reconcileAttempt(followedAttempt.attemptId);
+            if (action === "consult") void reload();
             if (action === "refresh") void refreshCollection(followedAttempt.attemptId);
             if (action === "resume") void resumeRealization(followedAttempt.attemptId);
           }}
@@ -1512,12 +1584,6 @@ export function CursorRealizationSurface(props: {
                   <button type="button" className="btn secondary" data-testid="execution-back-to-interventions" onClick={() => setInspection(false)}>
                     Retour aux interventions
                   </button>
-                  {launchBlock &&
-                  selectedContract &&
-                  contractStatusAdmitsExecution(selectedContract.status) &&
-                  !selectedIsHistorical ? (
-                    <p data-testid="execution-not-applicable">{launchBlock}</p>
-                  ) : null}
                   {executeNotice ? (
                     <p role="status" data-testid="execution-action-notice" className="fig-cv-meta">
                       {executeNotice}
@@ -1613,7 +1679,12 @@ export function CursorRealizationSurface(props: {
                   const bilanCount = attempts.filter(
                     (attempt) =>
                       visibleRows.some((contract) => contract.id === attempt.plan.contractId) &&
-                      dossierIsListed(dossierAvailability(attempt)),
+                      dossierIsListed(
+                        dossierAvailability(
+                          attempt,
+                          visibleRows.find((contract) => contract.id === attempt.plan.contractId),
+                        ),
+                      ),
                   ).length;
                   return (
                   <li key={`iv-${interventionId}`} className="fig-tree-item">
@@ -2121,16 +2192,16 @@ export function CursorRealizationSurface(props: {
                     ) : null}
                     <ul className="fig-followup-restitutions">
                       <li data-testid="restitution-sdk">
-                        <span className="fig-followup-restitution-copy"><strong>Rapport SDK</strong><span>Synthèse originale</span></span>
-                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.sdk.availability === "received" ? "ready" : "partial"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.sdk.availability)}</span></span>
+                        <span className="fig-followup-restitution-copy"><strong>Rapport Cursor</strong><span>Compte rendu original</span></span>
+                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.sdk.availability === "received" || focusAttempt.live.tripleRestitution?.sdk.availability === "format_incomplete" ? "ready" : "partial"}>{restitutionRubricLabel(focusAttempt.live.tripleRestitution?.sdk.availability, "expected")}</span></span>
                       </li>
                       <li data-testid="restitution-handoff">
-                        <span className="fig-followup-restitution-copy"><strong>Review Handoff Git</strong><span>{focusAttempt.live.tripleRestitution?.handoff.commitSha?.slice(0, 12) ?? "Référence non établie"}</span></span>
-                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.handoff.currentAccess === "authorized" ? "ready" : "missing"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.handoff.availability)}</span></span>
+                        <span className="fig-followup-restitution-copy"><strong>Review Handoff</strong><span>Dossier technique pour Nora</span></span>
+                        <span className="fig-followup-restitution-access"><span data-tone={rubricAccessTone(restitutionRubricLabel(focusAttempt.live.tripleRestitution?.handoff.availability, focusRestitutionExpectations.handoffExpectation), focusAttempt.live.tripleRestitution?.handoff.currentAccess)}>{restitutionRubricLabel(focusAttempt.live.tripleRestitution?.handoff.availability, focusRestitutionExpectations.handoffExpectation)}</span></span>
                       </li>
                       <li data-testid="restitution-productions">
-                        <span className="fig-followup-restitution-copy"><strong>Productions Git</strong><span>{focusAttempt.live.tripleRestitution?.productions.commitSha?.slice(0, 12) ?? "Référence non observée"}</span></span>
-                        <span className="fig-followup-restitution-access"><span data-tone={focusAttempt.live.tripleRestitution?.productions.currentAccess === "authorized" ? "ready" : "missing"}>{restitutionAvailabilityLabel(focusAttempt.live.tripleRestitution?.productions.availability)}</span></span>
+                        <span className="fig-followup-restitution-copy"><strong>Productions Git</strong><span>Fichiers et livrables publiés</span></span>
+                        <span className="fig-followup-restitution-access"><span data-tone={rubricAccessTone(restitutionRubricLabel(focusAttempt.live.tripleRestitution?.productions.availability, focusRestitutionExpectations.productionsExpectation), focusAttempt.live.tripleRestitution?.productions.currentAccess)}>{restitutionRubricLabel(focusAttempt.live.tripleRestitution?.productions.availability, focusRestitutionExpectations.productionsExpectation)}</span></span>
                       </li>
                     </ul>
                     <section className="fig-followup-card" data-testid="authorized-publication">
@@ -2180,8 +2251,7 @@ export function CursorRealizationSurface(props: {
                       className="btn secondary"
                       data-testid="cursor-reconcile"
                       data-attempt-id={focusAttempt.attemptId}
-                      disabled={busy}
-                      onClick={() => void reconcileAttempt(focusAttempt.attemptId)}
+                      onClick={() => void reload()}
                     >
                       Actualiser
                     </button>
@@ -2332,7 +2402,7 @@ export function CursorRealizationSurface(props: {
                 }}
                 history={bilan.history}
                 heldHandoff={bilan.heldHandoff}
-                pieces={heldPiecesForAttempt(selectedAttempt, bilan.heldHandoff ?? null)}
+                pieces={heldPiecesForAttempt(selectedAttempt, bilan.heldHandoff ?? null, focusContract?.body)}
                 productionReading={productionReading}
                 onReadProduction={(file) => {
                   const repository =

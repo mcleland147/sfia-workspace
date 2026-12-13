@@ -20,13 +20,19 @@ import {
   readConfinedWorkspaceFile,
   type ConfineDenyReason,
 } from "./d8-path-confine";
+import { restrictIncomingContent } from "@/domains/execution/handoff-integrity";
+import { PRODUCTION_MAX_BYTES } from "@/domains/execution/restitution-format";
+import {
+  fitTextPayload,
+  pageTextRead,
+  utf8Bytes,
+  type TextReadRequest,
+} from "@/domains/conversation/text-read-window";
 import {
   localProvenanceEstablished,
   resolveStudioRestitutionAccess,
   studioRepositoryGate,
 } from "./studio-qualification";
-
-const MAX_TEXT_CHARS = 24_000;
 
 export type D8ReadCoverage =
   | "FOUND"
@@ -97,9 +103,58 @@ function charge(scope: D8EvidenceScope, payload: unknown): void {
   scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - n);
 }
 
-function trimText(text: string, max = MAX_TEXT_CHARS): { text: string; coverage: D8ReadCoverage } {
-  if (text.length <= max) return { text, coverage: "CONSULTED" };
-  return { text: text.slice(0, max), coverage: "PARTIAL" };
+function deliverPagedText<T extends Record<string, unknown>>(
+  scope: D8EvidenceScope,
+  text: string,
+  request: TextReadRequest | undefined,
+  identity: (page: {
+    excerpt: string;
+    charOffset: number;
+    charsReturned: number;
+    totalChars: number;
+    nextCharOffset: number | null;
+    coverage: "CONSULTED" | "PARTIAL";
+    charLength: number;
+    utf8Bytes: number;
+  }) => T,
+): { ok: true; value: T & { charsCharged: number } } | { ok: false; reason: string } {
+  const page = pageTextRead({
+    content: text,
+    charOffset: request?.charOffset,
+    maxChars: request?.maxChars,
+    remainingChars: scope.budget.remainingChars,
+  });
+  if (!page.ok) return { ok: false, reason: page.reason };
+  const fitted = fitTextPayload({
+    remainingChars: scope.budget.remainingChars,
+    excerpt: page.excerpt,
+    compose: (excerpt) => {
+      const end = page.charOffset + excerpt.length;
+      const finished = end >= text.length;
+      return identity({
+        excerpt,
+        charOffset: page.charOffset,
+        charsReturned: excerpt.length,
+        totalChars: text.length,
+        nextCharOffset: finished ? null : end,
+        coverage: page.charOffset === 0 && finished ? "CONSULTED" : "PARTIAL",
+        charLength: text.length,
+        utf8Bytes: utf8Bytes(text),
+      });
+    },
+  });
+  if (!fitted.ok) return { ok: false, reason: fitted.reason };
+  scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - fitted.charsCharged);
+  return { ok: true, value: fitted.payload as T & { charsCharged: number } };
+}
+
+function refusedPage(reason: string) {
+  const budget = reason === "BUDGET_EXHAUSTED";
+  return {
+    coverage: "DENIED" as const,
+    reason: budget ? "D8_TOOL_BUDGET_EXHAUSTED" : reason,
+    content: null as string | null,
+  };
 }
 
 function recordedSnapshot(limitsJson: string | null): string {
@@ -258,7 +313,7 @@ export async function listRealizationEvidence(scope: D8EvidenceScope) {
 }
 
 /** Read full handoff report markdown when authorized. */
-export async function readRealizationHandoffReport(scope: D8EvidenceScope) {
+export async function readRealizationHandoffReport(scope: D8EvidenceScope, request?: TextReadRequest) {
   if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
     journalD8(scope, {
       tool: "read_realization_handoff_report",
@@ -324,34 +379,62 @@ export async function readRealizationHandoffReport(scope: D8EvidenceScope) {
     charge(scope, out);
     return out;
   }
-  const trimmed = trimText(handoff.reportMarkdown);
   const sha = createHash("sha256")
     .update(handoff.reportMarkdown, "utf8")
     .digest("hex");
-  const out = {
-    coverage: trimmed.coverage,
+  if (request?.charOffset && request.charOffset > 0) {
+    const expected = request.expectedSha256;
+    if (!expected) {
+      const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", handoffId: handoff.id, contentSha256: sha, content: null };
+      journalD8(scope, { tool: "read_realization_handoff_report", ref: handoff.id, coverage: "DENIED", notes: "continuation without sha" });
+      charge(scope, out);
+      return out;
+    }
+    if (expected.toLowerCase() !== sha.toLowerCase()) {
+      const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", handoffId: handoff.id, contentSha256: sha, content: null };
+      journalD8(scope, { tool: "read_realization_handoff_report", ref: handoff.id, coverage: "DENIED", notes: "sha diverged" });
+      charge(scope, out);
+      return out;
+    }
+  }
+  const delivered = deliverPagedText(scope, handoff.reportMarkdown, request, (page) => ({
+    coverage: page.coverage,
     handoffId: handoff.id,
     status: handoff.status,
     integrityHash: handoff.integrityHash,
     contentSha256: sha,
-    content: trimmed.text,
-    consulted: true,
+    content: page.excerpt,
+    charOffset: page.charOffset,
+    charsReturned: page.charsReturned,
+    totalChars: page.totalChars,
+    nextCharOffset: page.nextCharOffset,
+    charLength: page.charLength,
+    byteLength: page.utf8Bytes,
+    consulted: page.coverage === "CONSULTED",
     limits: [
       "D8_HANDOFF_READ — contenu original consulté",
-      trimmed.coverage === "PARTIAL" ? "REPORT_TRUNCATED_BY_BUDGET" : null,
+      page.coverage === "PARTIAL" ? "REPORT_PAGE" : null,
     ].filter(Boolean),
-  };
+  }));
+  if (!delivered.ok) {
+    const out = { ...refusedPage(delivered.reason), handoffId: handoff.id, contentSha256: sha };
+    journalD8(scope, {
+      tool: "read_realization_handoff_report",
+      ref: handoff.id,
+      coverage: "DENIED",
+      notes: delivered.reason,
+    });
+    charge(scope, out);
+    return out;
+  }
+  const out = delivered.value;
   journalD8(scope, {
     tool: "read_realization_handoff_report",
     ref: handoff.id,
-    coverage: trimmed.coverage,
+    coverage: out.coverage === "PARTIAL" ? "PARTIAL" : "CONSULTED",
     versionOrSha: sha,
-    notes:
-      trimmed.coverage === "PARTIAL"
-        ? "content partial (truncated)"
-        : "content consulted",
+    notes: out.coverage === "PARTIAL" ? "content partial" : "content consulted",
   });
-  charge(scope, out);
   return out;
 }
 
@@ -362,6 +445,7 @@ export async function readRealizationHandoffReport(scope: D8EvidenceScope) {
 export async function readAttemptWorkspaceFile(
   scope: D8EvidenceScope,
   relativePath: string,
+  request?: TextReadRequest,
 ) {
   if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
     journalD8(scope, {
@@ -414,7 +498,11 @@ export async function readAttemptWorkspaceFile(
     return out;
   }
   const access = await resolveStudioRestitutionAccess(scope);
-  if (access.reason === "ACCESS_NOT_CURRENT" || access.reason === "ORIGIN_UNDETERMINED") {
+  if (
+    access.reason === "ACCESS_NOT_CURRENT" ||
+    access.reason === "ORIGIN_UNDETERMINED" ||
+    access.reason === "SDK_ONLY"
+  ) {
     const out = {
       coverage: "DENIED" as const,
       reason: access.reason,
@@ -550,33 +638,68 @@ export async function readAttemptWorkspaceFile(
     charge(scope, out);
     return out;
   }
-  const trimmed = trimText(raw);
+  const guardedWorkspace = restrictIncomingContent(raw, D8_MAX_FILE_BYTES);
+  if (guardedWorkspace.restricted || guardedWorkspace.tooLarge || !guardedWorkspace.text) {
+    const out = {
+      coverage: "DENIED" as const,
+      reason: guardedWorkspace.reason ?? "CONTENT_RESTRICTED",
+      path: rawPath,
+      content: null as string | null,
+    };
+    journalD8(scope, {
+      tool: "read_attempt_workspace_file",
+      ref: rawPath,
+      coverage: "DENIED",
+      notes: "common content filter refused the file before restitution",
+    });
+    charge(scope, out);
+    return out;
+  }
   const sha = createHash("sha256").update(buf).digest("hex");
-  const out = {
-    coverage: trimmed.coverage,
+  if (request?.charOffset && request.charOffset > 0 && !request.expectedSha256) {
+    const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", path: rawPath, contentSha256: sha, content: null };
+    journalD8(scope, { tool: "read_attempt_workspace_file", ref: rawPath, coverage: "DENIED", notes: "continuation without sha" });
+    charge(scope, out);
+    return out;
+  }
+  if (request?.expectedSha256 && request.charOffset && request.charOffset > 0 && request.expectedSha256.toLowerCase() !== sha.toLowerCase()) {
+    const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", path: rawPath, contentSha256: sha, content: null };
+    journalD8(scope, { tool: "read_attempt_workspace_file", ref: rawPath, coverage: "DENIED", notes: "sha diverged" });
+    charge(scope, out);
+    return out;
+  }
+  const delivered = deliverPagedText(scope, guardedWorkspace.text, request, (page) => ({
+    coverage: page.coverage,
     path: rawPath,
     contentSha256: sha,
     byteLength: buf.length,
-    content: trimmed.text,
-    consulted: true,
+    charLength: page.charLength,
+    content: page.excerpt,
+    charOffset: page.charOffset,
+    charsReturned: page.charsReturned,
+    totalChars: page.totalChars,
+    nextCharOffset: page.nextCharOffset,
+    consulted: page.coverage === "CONSULTED",
     limits: [
       "D8_WORKSPACE_FILE_READ — contenu original consulté sous cwd tentative",
       "D8_PATH_CONFINED — realpath+lstat+O_NOFOLLOW (C13)",
-      trimmed.coverage === "PARTIAL" ? "CONTENT_TRUNCATED_BY_BUDGET" : null,
+      page.coverage === "PARTIAL" ? "CONTENT_PAGE" : null,
     ].filter(Boolean),
-  };
+  }));
+  if (!delivered.ok) {
+    const out = { ...refusedPage(delivered.reason), path: rawPath };
+    journalD8(scope, { tool: "read_attempt_workspace_file", ref: rawPath, coverage: "DENIED", notes: delivered.reason });
+    charge(scope, out);
+    return out;
+  }
   journalD8(scope, {
     tool: "read_attempt_workspace_file",
     ref: rawPath,
-    coverage: trimmed.coverage,
+    coverage: delivered.value.coverage === "PARTIAL" ? "PARTIAL" : "CONSULTED",
     versionOrSha: sha,
-    notes:
-      trimmed.coverage === "PARTIAL"
-        ? "content partial (truncated)"
-        : "content consulted",
+    notes: delivered.value.coverage === "PARTIAL" ? "content partial" : "content consulted",
   });
-  charge(scope, out);
-  return out;
+  return delivered.value;
 }
 
 /** Capture metadata — image bytes not inlined into Nora text. */
@@ -685,7 +808,7 @@ function parseAttemptLive(resultJson: string | null): CursorLiveProjection {
 }
 
 /** Original SDK report of this attempt. The model cannot name another report. */
-export async function readSdkOriginalReport(scope: D8EvidenceScope) {
+export async function readSdkOriginalReport(scope: D8EvidenceScope, request?: TextReadRequest) {
   if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
     journalD8(scope, {
       tool: "read_sdk_original_report",
@@ -711,18 +834,30 @@ export async function readSdkOriginalReport(scope: D8EvidenceScope) {
     return out;
   }
   const access = await resolveStudioRestitutionAccess(scope);
-  if (!access.contentAuthorized) {
-    const out = { coverage: "DENIED" as const, reason: access.reason, content: null };
+  const live = parseAttemptLive(attempt.resultJson);
+  if (!access.sdkAuthorized) {
+    const availability = live.tripleRestitution?.sdk?.availability;
+    const restricted =
+      availability === "rejected" ||
+      availability === "incoherent" ||
+      live.sdkOriginalReport?.secretRestricted === true ||
+      live.sdkOriginalReport?.parseStatus === "too_large" ||
+      live.sdkOriginalReport?.parseStatus === "rejected";
+    const absent = !live.sdkOriginalReport?.originalText?.trim();
+    const out = {
+      coverage: (restricted ? "DENIED" : absent ? "NOT_FOUND" : "DENIED") as "DENIED" | "NOT_FOUND",
+      reason: restricted ? "SDK_CONTENT_RESTRICTED" : absent ? "SDK_REPORT_ABSENT" : access.reason,
+      content: null,
+    };
     journalD8(scope, {
       tool: "read_sdk_original_report",
       ref: scope.attemptId,
-      coverage: "DENIED",
-      notes: "repository authority refused",
+      coverage: out.coverage,
+      notes: restricted ? "sdk content restricted" : absent ? "absent" : "sdk access refused",
     });
     charge(scope, out);
     return out;
   }
-  const live = parseAttemptLive(attempt.resultJson);
   const sdkAccess = live.tripleRestitution?.sdk.currentAccess;
   if (
     sdkAccess === "inaccessible" ||
@@ -751,28 +886,52 @@ export async function readSdkOriginalReport(scope: D8EvidenceScope) {
     charge(scope, out);
     return out;
   }
-  const trimmed = trimText(text);
-  const out = {
-    coverage: trimmed.coverage,
-    content: trimmed.text,
-    byteLength: text.length,
-    consulted: true,
-  };
+  const sha = createHash("sha256").update(text, "utf8").digest("hex");
+  if (request?.charOffset && request.charOffset > 0 && !request.expectedSha256) {
+    const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", contentSha256: sha, content: null };
+    journalD8(scope, { tool: "read_sdk_original_report", ref: scope.attemptId, coverage: "DENIED", notes: "continuation without sha" });
+    charge(scope, out);
+    return out;
+  }
+  if (request?.expectedSha256 && request.charOffset && request.charOffset > 0 && request.expectedSha256.toLowerCase() !== sha.toLowerCase()) {
+    const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", contentSha256: sha, content: null };
+    journalD8(scope, { tool: "read_sdk_original_report", ref: scope.attemptId, coverage: "DENIED", notes: "sha diverged" });
+    charge(scope, out);
+    return out;
+  }
+  const delivered = deliverPagedText(scope, text, request, (page) => ({
+    coverage: page.coverage,
+    content: page.excerpt,
+    contentSha256: sha,
+    charOffset: page.charOffset,
+    charsReturned: page.charsReturned,
+    totalChars: page.totalChars,
+    nextCharOffset: page.nextCharOffset,
+    charLength: page.charLength,
+    byteLength: page.utf8Bytes,
+    consulted: page.coverage === "CONSULTED",
+  }));
+  if (!delivered.ok) {
+    const out = refusedPage(delivered.reason);
+    journalD8(scope, { tool: "read_sdk_original_report", ref: scope.attemptId, coverage: "DENIED", notes: delivered.reason });
+    charge(scope, out);
+    return out;
+  }
   journalD8(scope, {
     tool: "read_sdk_original_report",
     ref: scope.attemptId,
-    coverage: trimmed.coverage,
-    notes: trimmed.coverage === "PARTIAL" ? "content partial" : "content consulted",
+    coverage: delivered.value.coverage === "PARTIAL" ? "PARTIAL" : "CONSULTED",
+    versionOrSha: sha,
+    notes: delivered.value.coverage === "PARTIAL" ? "content partial" : "content consulted",
   });
-  charge(scope, out);
-  return out;
+  return delivered.value;
 }
 
 /**
  * Production held on this attempt at its stored path and commit.
  * A model-supplied repository, SHA or attempt cannot widen the scope.
  */
-export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
+export async function readHeldProduction(scope: D8EvidenceScope, path: string, request?: TextReadRequest) {
   const relativePath = (path || "").trim();
   if (
     !relativePath ||
@@ -825,7 +984,32 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
     return out;
   }
   const live = parseAttemptLive(attempt.resultJson);
-  const held = (live.tripleRestitution?.productionRefs ?? []).find((ref) => ref.path === relativePath);
+  const matches = (live.tripleRestitution?.productionRefs ?? []).filter((ref) => ref.path === relativePath);
+  const explicit = matches.filter((ref) => ref.repository?.trim());
+  const readable = (items: typeof matches) =>
+    items.filter(
+      (ref) => ref.availability === "accessible" || ref.availability === "publication_observed",
+    );
+  const chosenPool = explicit.length > 0 ? explicit : matches;
+  const readableChosen = readable(chosenPool);
+  const repositories = new Set(readableChosen.map((ref) => (ref.repository ?? "").trim().toLowerCase()));
+  const commits = new Set(readableChosen.map((ref) => (ref.commitSha ?? "").trim().toLowerCase()));
+  if (readableChosen.length > 1 && (repositories.size > 1 || commits.size > 1)) {
+    const out = {
+      coverage: "DENIED" as const,
+      reason: "AMBIGUOUS_PRODUCTION_IDENTITY",
+      content: null,
+    };
+    journalD8(scope, {
+      tool: "read_held_production",
+      ref: relativePath,
+      coverage: "DENIED",
+      notes: "same path in distinct repositories",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const held = readableChosen[0] ?? chosenPool[0] ?? null;
   if (!held) {
     const out = { coverage: "NOT_FOUND" as const, reason: "PRODUCTION_NOT_IN_ATTEMPT", content: null };
     journalD8(scope, {
@@ -884,10 +1068,16 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
   } catch {
     plan = null;
   }
+  const siblingRepos = new Set(
+    matches.map((ref) => ref.repository?.trim()).filter((value): value is string => Boolean(value)),
+  );
   const repository =
-    plan?.gitScope?.repositoryFullName?.trim() ||
-    live.tripleRestitution?.productions?.repository?.trim() ||
-    "";
+    held.repository?.trim() ||
+    (siblingRepos.size === 0
+      ? plan?.gitScope?.repositoryFullName?.trim() ||
+        live.tripleRestitution?.productions?.repository?.trim() ||
+        ""
+      : "");
   if (!repository) {
     const out = {
       coverage: "FOUND" as const,
@@ -911,7 +1101,7 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
       "@/domains/integrations/resource-service"
     );
     const sources = await listProjectGitSources(scope.pilotId, scope.projectId);
-    const source = sources.find((item) => item.fullName === repository);
+    const source = sources.find((item) => item.fullName === repository && item.access === "current");
     if (!source) {
       const out = {
         coverage: "DENIED" as const,
@@ -962,38 +1152,82 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
     const text = typeof file.content === "string" ? file.content.trim() : "";
     if (!text || file.contentKind === "too_large" || file.contentKind === "binary") {
       const out = {
-        coverage: "PARTIAL" as const,
-        reason: text ? "CONTENT_PARTIAL" : "CONTENT_EMPTY",
+        coverage: "FOUND" as const,
+        reason: file.contentKind === "binary" || file.contentKind === "too_large"
+          ? "CONTENT_PRESENT_NOT_CONSULTABLE"
+          : "CONTENT_EMPTY",
         commitSha: commit.sha,
-        content: text || null,
+        content: null,
         consulted: false,
       };
       journalD8(scope, {
         tool: "read_held_production",
         ref: relativePath,
-        coverage: "PARTIAL",
+        coverage: "FOUND",
         versionOrSha: commit.sha,
-        notes: "content partial — not consulted",
+        notes: "content identified — not consulted",
       });
       charge(scope, out);
       return out;
     }
-    const trimmed = trimText(text);
-    const out = {
-      coverage: trimmed.coverage,
+    const guarded = restrictIncomingContent(text, PRODUCTION_MAX_BYTES);
+    if (guarded.restricted || guarded.tooLarge || !guarded.text) {
+      const out = {
+        coverage: "DENIED" as const,
+        reason: guarded.reason ?? "CONTENT_RESTRICTED",
+        commitSha: commit.sha,
+        content: null,
+      };
+      journalD8(scope, {
+        tool: "read_held_production",
+        ref: relativePath,
+        coverage: "DENIED",
+        versionOrSha: commit.sha,
+        notes: "content restricted before model restitution",
+      });
+      charge(scope, out);
+      return out;
+    }
+    const contentSha = createHash("sha256").update(guarded.text, "utf8").digest("hex");
+    if ((request?.charOffset ?? 0) > 0 && !request?.expectedSha256) {
+      const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", commitSha: commit.sha, contentSha256: contentSha, content: null };
+      journalD8(scope, { tool: "read_held_production", ref: relativePath, coverage: "DENIED", versionOrSha: commit.sha, notes: "continuation without sha" });
+      charge(scope, out);
+      return out;
+    }
+    if (request?.expectedSha256 && request.charOffset && request.charOffset > 0 && request.expectedSha256.toLowerCase() !== contentSha.toLowerCase()) {
+      const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", commitSha: commit.sha, contentSha256: contentSha, content: null };
+      journalD8(scope, { tool: "read_held_production", ref: relativePath, coverage: "DENIED", versionOrSha: commit.sha, notes: "sha diverged" });
+      charge(scope, out);
+      return out;
+    }
+    const delivered = deliverPagedText(scope, guarded.text, request, (page) => ({
+      coverage: page.coverage,
       commitSha: commit.sha,
-      content: trimmed.text,
-      consulted: trimmed.coverage === "CONSULTED",
-    };
+      content: page.excerpt,
+      charOffset: page.charOffset,
+      charsReturned: page.charsReturned,
+      totalChars: page.totalChars,
+      nextCharOffset: page.nextCharOffset,
+      charLength: page.charLength,
+      byteLength: page.utf8Bytes,
+      contentSha256: contentSha,
+      consulted: page.coverage === "CONSULTED",
+    }));
+    if (!delivered.ok) {
+      const out = { ...refusedPage(delivered.reason), commitSha: commit.sha };
+      journalD8(scope, { tool: "read_held_production", ref: relativePath, coverage: "DENIED", versionOrSha: commit.sha, notes: delivered.reason });
+      charge(scope, out);
+      return out;
+    }
     journalD8(scope, {
       tool: "read_held_production",
       ref: relativePath,
-      coverage: trimmed.coverage,
+      coverage: delivered.value.coverage === "PARTIAL" ? "PARTIAL" : "CONSULTED",
       versionOrSha: commit.sha,
-      notes: trimmed.coverage === "PARTIAL" ? "content partial" : "content consulted at exact commit",
+      notes: delivered.value.coverage === "PARTIAL" ? "content partial" : "content consulted at exact commit",
     });
-    charge(scope, out);
-    return out;
+    return delivered.value;
   } catch {
     const out = {
       coverage: "DENIED" as const,
@@ -1014,7 +1248,7 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string) {
 }
 
 /** Contract stored on this attempt. The model cannot substitute another contract. */
-export async function readAuthorizedContract(scope: D8EvidenceScope) {
+export async function readAuthorizedContract(scope: D8EvidenceScope, request?: TextReadRequest) {
   if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
     journalD8(scope, {
       tool: "read_authorized_contract",
@@ -1086,28 +1320,50 @@ export async function readAuthorizedContract(scope: D8EvidenceScope) {
     `Exclusions: ${row.exclusionsJson}`,
     `Acceptation: ${row.acceptanceJson}`,
   ].join("\n");
-  const trimmed = trimText(text);
-  const out = {
-    coverage: trimmed.coverage,
+  if ((request?.charOffset ?? 0) > 0 && !request?.expectedSha256) {
+    const out = { coverage: "DENIED" as const, reason: "CONTINUATION_IDENTITY_REQUIRED", contractId: row.id, fingerprint: row.fingerprint, content: null };
+    journalD8(scope, { tool: "read_authorized_contract", ref: row.id, coverage: "DENIED", notes: "continuation without fingerprint" });
+    charge(scope, out);
+    return out;
+  }
+  if (request?.expectedSha256 && request.expectedSha256 !== row.fingerprint) {
+    const out = { coverage: "DENIED" as const, reason: "VERSION_DIVERGED", contractId: row.id, fingerprint: row.fingerprint, content: null };
+    journalD8(scope, { tool: "read_authorized_contract", ref: row.id, coverage: "DENIED", notes: "fingerprint diverged" });
+    charge(scope, out);
+    return out;
+  }
+  const delivered = deliverPagedText(scope, text, request, (page) => ({
+    coverage: page.coverage,
     contractId: row.id,
     fingerprint: row.fingerprint,
     version: row.version,
-    content: trimmed.text,
-    consulted: true,
-  };
+    content: page.excerpt,
+    charOffset: page.charOffset,
+    charsReturned: page.charsReturned,
+    totalChars: page.totalChars,
+    nextCharOffset: page.nextCharOffset,
+    charLength: page.charLength,
+    byteLength: page.utf8Bytes,
+    consulted: page.coverage === "CONSULTED",
+  }));
+  if (!delivered.ok) {
+    const out = { ...refusedPage(delivered.reason), contractId: row.id, fingerprint: row.fingerprint };
+    journalD8(scope, { tool: "read_authorized_contract", ref: row.id, coverage: "DENIED", notes: delivered.reason });
+    charge(scope, out);
+    return out;
+  }
   journalD8(scope, {
     tool: "read_authorized_contract",
     ref: row.id,
-    coverage: trimmed.coverage,
+    coverage: delivered.value.coverage === "PARTIAL" ? "PARTIAL" : "CONSULTED",
     versionOrSha: row.fingerprint,
-    notes: "content consulted",
+    notes: delivered.value.coverage === "PARTIAL" ? "content partial" : "content consulted",
   });
-  charge(scope, out);
-  return out;
+  return delivered.value;
 }
 
 /** Current Studio qualification of this attempt. Facts stay Studio's. */
-export async function readStudioQualification(scope: D8EvidenceScope) {
+export async function readStudioQualification(scope: D8EvidenceScope, request?: TextReadRequest) {
   if (scope.budget.remainingCalls <= 0 || scope.budget.remainingChars <= 0) {
     journalD8(scope, {
       tool: "read_studio_qualification",
@@ -1121,13 +1377,13 @@ export async function readStudioQualification(scope: D8EvidenceScope) {
   const qualificationSnapshot = await refuseDivergentSnapshot(scope, "read_studio_qualification");
   if (qualificationSnapshot) return qualificationSnapshot;
   const access = await resolveStudioRestitutionAccess(scope);
-  if (!access.contentAuthorized) {
+  if (!access.sdkAuthorized && !access.contentAuthorized) {
     const out = { coverage: "DENIED" as const, reason: access.reason, content: null };
     journalD8(scope, {
       tool: "read_studio_qualification",
       ref: scope.attemptId,
       coverage: "DENIED",
-      notes: "repository authority refused",
+      notes: "attempt access refused",
     });
     charge(scope, out);
     return out;
@@ -1169,20 +1425,51 @@ export async function readStudioQualification(scope: D8EvidenceScope) {
       return [];
     }
   })();
-  const text = `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`;
-  const out = {
-    coverage: "CONSULTED" as const,
+  const exposed = access.contentAuthorized;
+  const text = exposed
+    ? `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`
+    : "Qualification enregistrée. Le verdict et les limites dérivées ne sont pas consultables.";
+  if (!exposed) {
+    const out = {
+      coverage: "FOUND" as const,
+      qualificationId: row.id,
+      verdict: null,
+      content: text,
+      consulted: false,
+    };
+    journalD8(scope, {
+      tool: "read_studio_qualification",
+      ref: row.id,
+      coverage: "FOUND",
+      notes: "verdict not consultable",
+    });
+    charge(scope, out);
+    return out;
+  }
+  const delivered = deliverPagedText(scope, text, request, (page) => ({
+    coverage: page.coverage,
     qualificationId: row.id,
     verdict: row.verdict,
-    content: text,
-    consulted: true,
-  };
+    content: page.excerpt,
+    charOffset: page.charOffset,
+    charsReturned: page.charsReturned,
+    totalChars: page.totalChars,
+    nextCharOffset: page.nextCharOffset,
+    charLength: page.charLength,
+    byteLength: page.utf8Bytes,
+    consulted: page.coverage === "CONSULTED",
+  }));
+  if (!delivered.ok) {
+    const out = { ...refusedPage(delivered.reason), qualificationId: row.id, verdict: null };
+    journalD8(scope, { tool: "read_studio_qualification", ref: row.id, coverage: "DENIED", notes: delivered.reason });
+    charge(scope, out);
+    return out;
+  }
   journalD8(scope, {
     tool: "read_studio_qualification",
     ref: row.id,
-    coverage: "CONSULTED",
+    coverage: delivered.value.coverage === "PARTIAL" ? "PARTIAL" : "CONSULTED",
     notes: "studio facts consulted — not a Nora opinion",
   });
-  charge(scope, out);
-  return out;
+  return delivered.value;
 }

@@ -1,5 +1,127 @@
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
+## Checkpoint — 13/12/2026 — réception N05–N06 avec réserves
+
+Candidat fe90fc85 : 130 tests ciblés sur 13 fichiers et build PASS rapportés, tsc global en erreur sur tests déclarés préexistants (antériorité non vérifiée). [Revue construction](https://github.com/mcleland147/sfia-workspace/blob/6aa350e9e3f69ff6d206cbc5a43184dd7e325634/sfia-review-handoff/latest-chatgpt-review.md) ; [promotion RECETTE](https://github.com/mcleland147/sfia-workspace/blob/d9b32d55ffb88ab8ce7c0a3072546030bee74489/sfia-review-handoff/latest-chatgpt-review.md). S4/S5 LIVE sur 33c4cb39, RT01 PARTIAL PASS, RT02 PASS fonctionnel sur fe90fc85, S7 PASS utilisateur, S6/CA07 LIVE NOT RUN différé. Réception N05–N06 avec réserves validée Morris. [Qualification §40](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md) ; [réserves et exit §12](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md). Pas de nouvelle exécution de tests par cette consolidation ; couverture exhaustive des exigences ML5 non revendiquée. ML5 OPEN, N07 prochaine capacité, NOT ADOPTED.
+
+## Checkpoint — 12/12/2026 — continuité Nora et restitutions connues
+
+La continuation lit le contrat enregistré sans outil d'écriture. La préparation connaît le rapport SDK et le Review Handoff sans les interdire. Une conversation ordinaire identifie une réalisation existante et consulte un résultat disponible, sans verdict de conformité. Le manifeste absent n'est plus une exigence d'affichage. 130 tests ciblés PASS. Build de production PASS, BUILD_ID local `Zp-mcuqXtC9nv_8YGNAB1`, non servi. S6 / CA07 LIVE NOT RUN, différé par Morris. Réception N05–N06 non prononcée.
+
+## Checkpoint — 12/12/2026 — droits Git courants
+
+Un dépôt `withdrawn` n'ouvre plus les contenus Git. Le rapport SDK reste consultable. Le verdict protégé n'est plus un champ structuré. Le workspace filtre avant troncature. Une référence seulement identifiée ne rend pas le dossier complet. 199 PASS sur 25 suites. Build PASS. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.
+
+## Checkpoint — 12/12/2026 — fermeture des anomalies de restitution
+
+E1–E12 et R1–R5 instruits. Projection par pièce, rejet non exploitable, union des formats Git, conclusion distincte de la collecte, pas de satisfaction métier heuristique. 197 PASS sur 25 suites. Build PASS. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.
+
+## Checkpoint — 12/12/2026 — convergence des consommateurs
+
+Attentes du contrat exact partagées par le pipeline, l'API et l'interface. Rapport Markdown exploitable sans v1. Accès SDK indépendant des droits Git. Identité dépôt + SHA + chemin. Parcours A et B intégrés. 196 PASS sur 25 suites. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.
+
+## Checkpoint — 12/12/2026 — finalisation simplification
+
+Reprise pré-effet sur les octets historiques. Collecte `sfia-git-piece` corrélée au mandat, reprisable, sans attribution inventée. Réception sans verdict métier automatique. Dossier proportionné aux attentes. 195 PASS sur 27 suites. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée.
+
+## Checkpoint — 12/12/2026 — simplification réalisation gouvernée
+
+Contrôle toujours vrai retiré. Transmission du Oui bornée au contrat confirmé. Référence Git `sfia-git-piece` vérifiée sans manifeste. Autorité Git directe Studio conservée. 192 PASS sur les suites V0.2. Navigateur authentifié NOT RUN. RECETTE `85835e4f` / `DT6oOOjTFvMJi3tN12JjD` inchangée. Réception non prononcée.
+
+## Checkpoint — 12/12/2026 — admission à l'exécution et préparation C1–C4
+
+Le contrôle frontend qui exigeait les anciennes obligations communes avant Exécuter est retiré. Nora peut nommer séparément l'intervention et le contrat. Une révision scriptée conserve le mandat et n'accumule pas les garanties Studio. 127 tests PASS sur 10 fichiers, build PASS. Navigateur authentifié DEV NOT RUN. Qualité cognitive LIVE non prononcée. RECETTE `1b0eb347` / `koooTZ8aPZw3SK7H5RETm` inchangée. Réception N05–N06 non prononcée.
+
+## Checkpoint — 12/12/2026 — macro-lot D1–D5 en DEV
+
+Le rapport original n'est plus retiré faute de production Git. Une pièce non prévue s'affiche « Non prévu » et ne déclenche plus à elle seule un retour partiel. Une lecture lente ne retire plus STOP quand le run est identifié. Les nouvelles préparations Nora n'emportent plus les obligations systématiques. L'unicité du titre dans une intervention est refusée à l'écriture. Les cinq oracles R24 décrivent le comportement actuel. RECETTE n'est pas promue. CA07 LIVE n'est pas exercé. Aucune réception.
+
+## Checkpoint — 12/12/2026 — correction régression D1/D2
+
+Régression `639a643a` : injection systématique `applyCommonRestitution` sur préparation Nora et route API — retirée. Preuve chaîne nominale PostgreSQL + 112 tests mandatés PASS + build PASS. Contrats v1 historiques conservés. RECETTE inchangée.
+
+## Checkpoint — 12/12/2026 — fermeture ciblée revue ChatGPT (D1–D5)
+
+Corrections de présentation et d'applicabilité sans nouveau moteur : handoff vs productions Git, textes terminaux factuels, titre de bannière persisté, re-collecte des pièces Git inaccessibles, consultation Markdown (C4 + unitaires). Campagne mandatée 109 PASS ; C4 19 PASS. Build production PASS. Navigateur authentifié DEV NOT RUN. Runtime DEV : `next-server` PID 64071 sur 3100 (mode dev, non figé sur BUILD_ID de build). RECETTE inchangée. Réception non prononcée. *Note : régression D1 introduite dans ce cycle, corrigée au checkpoint suivant.*
+
+## Checkpoint — 12/12/2026 — qualification LIVE V2 et arbitrages A23–A26
+
+Mise à jour factuelle sous GO Morris ; [suivi N05–N06, §25 au SHA 190f4307](https://github.com/mcleland147/sfia-workspace/blob/190f4307b8de9fe73d95f57336787cc573be3dca/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md) : source détaillée des observations, arbitrages, réserves, exits et trajectoire. Ce checkpoint précise le périmètre de réception courant ; les checkpoints précédents sont historiques. Aucune modification de code, tests, critères historiques, contrats gelés, Roadmap normative ni runtime ; aucune promotion ou réception induite.
+
+- Autorité avant dispatch V2 : [handoff 65e258a6](https://github.com/mcleland147/sfia-workspace/blob/65e258a66e1f606b73be3e7822fb26ffb29df230/sfia-review-handoff/latest-chatgpt-review.md) revu favorablement. 23/28 tests de dispatch réussis, cinq oracles historiques expliqués par R24, à réécrire avant intégration finale ; pas de nouveau rejeu, ni de restauration READY/C5. V2 `tctr_2ba82a8f-4057-498d-a2f7-0c7c38ed76d4` version/empreinte et V1 préservée corroborées par lecture SQL Cursor. 24-R2 précisée : effet read, exclusions create_branch/commit/push persistées, liste positive omise par Nora ; complétude, non faille d'autorité démontrée. R35 inchangée.
+- RECETTE candidat `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, build `1diAzmpupgj5IV6S0gPce`. Nouvel essai REAL sur V2 engagé sous GO Morris, terminé naturellement. **CA05 LIVE FAVORABLE WITH RESERVES (verdict proposé)** : activités visibles avant terminal (23:23:55, 23:23:57, 23:24:02 vs fin observée 23:24:43, heures UI) ; traces et déduplication à corroborer. CA06 partiel : En cours / À confirmer / En cours et disparition/réapparition du STOP ; cause exacte non démontrée. CA07 NOT RUN, aucune demande d'arrêt avant fin. Identité/empreinte/chronologie persistées de cette nouvelle tentative à corroborer.
+- CA12 ancien périmètre : Nora répond principalement sur la réalisation précédente et ne reconnaît pas le lancement V2 ; attente LIVE non satisfaite. **A23 validé** : retrait de l'accompagnement cognitif temps réel des exigences obligatoires de réception N06 ; S6 LIVE non bloquant, UX cockpit/instruction favorable visuellement, analyse a posteriori prioritaire en N07. Pas de second superviseur cognitif.
+- CA08/CA11 : lecture seule terminée avec retour partiel, rapport « format incomplet », handoff non reçu et productions Git non observées ; états inchangés plusieurs heures après selon Morris. Résultat utilisateur non satisfait, original et motif de rejet non encore inspectés. CA11 S2 avec publication reste favorable. HEAD distant de la branche métier `procura/approval-eligibility-multi-candidate@346346799f5f70df225c037428d5d5e42f315cff` revérifié inchangé, absence d'effets locaux non démontrée.
+- **A24/A25 validés** : restitution proportionnée aux livrables réellement attendus/produits ; rapport original sûr et corrélé accessible même si format non structuré ; collecte des références pertinentes si présentes, pas de publication/manifeste/handoff systématiques. Réception, interprétation et conformité distinctes. **A26 validé avec précision Morris** : conserver les trois rubriques Rapport Cursor, Review Handoff, Productions Git, sans masquage conditionnel ; statut « Non applicable » / « Non prévu » pour un livrable non attendu (libellé/implémentation à instruire). Ne pas assimiler pièce manquante, attente inconnue ou publication non observée à N/A ; ne pas créer un retour partiel pour la seule absence de pièce non prévue. Invariants D6/D9, provenance, sécurité et historique préservés ; aucune modification rétroactive des contrats. Review Handoff engineering SFIA inchangé.
+- Suite en un macro-lot : T1 finalisation contractuelle N05 (24-R1/R2/R3/R4, oracles R24 ; réserves différées 24-R5/R6 selon impact), T2 supervision/STOP (état vs observation, action disponible si admissible, préserver CA05), T3 rationalisation des restitutions (lire original V2, causes, récupération sans redispatch, collecte et projection proportionnées). Investigation read-only puis revue/arbitrage avant construction ; pas de nouveau moteur ou streaming par défaut. CA09/CA10 et S4/S5 : preuves existantes à consolider et compléments utiles uniquement. CA07 essai LIVE distinct sous GO spécifique. N07 après réception N05–N06, N08 différé.
+
+**N05 ACCEPTED WITH RESERVES (historique) — FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; ANALYSIS V2 REAL EXECUTION TERMINAL OBSERVED — RESTITUTION INCIDENT OPEN ; CA05 LIVE FAVORABLE WITH RESERVES (PROPOSED) ; CA06 PARTIAL ; CA07 NOT RUN ; CA11 READ-ONLY RESTITUTION OPEN ; A23–A26 VALIDATED BY MORRIS — NOT IMPLEMENTED ; CA12 LIVE COGNITIVE REQUIREMENT REMOVED FROM N06 RECEPTION SCOPE ; THREE-AXIS INVESTIGATION NEXT ; N07 DEFERRED ; N08 NOT RUN ; ML5 OPEN ; R6 NOT STARTED ; NO NEW REAL DISPATCH ; NO RELEASE ; NOT ADOPTED.**
+
+## Checkpoint — 11/12/2026 — qualification RECETTE après révision V2 du contrat d'analyse
+
+Mise à jour factuelle D1 sous GO Morris ; [suivi N05–N06, §24](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md#24-checkpoint--revue-recette-nouvelle-préparation-et-révision-du-contrat-danalyse--11122026) : source détaillée des preuves, réserves, exits proposés et préconditions. [Checkpoint publié au SHA 3d915720](https://github.com/mcleland147/sfia-workspace/blob/3d915720ed6aea9a66f15676908691262fd987f3/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md). Les définitions CA01–CA12 du §8, les exigences CA/T/Q/PF et les preuves historiques restent inchangées.
+
+- Candidat RECETTE `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, arbre web `9aa6b6889f92334d3fc364e810a8f3e067287236` : supervision progressive côté Studio implémentée, preuve d'intégration avant terminal favorable ; cadence SDK LIVE et navigateur authentifié non encore qualifiés. [Handoff technique](https://github.com/mcleland147/sfia-workspace/blob/125b37c3474c9843b3db46e5ac8f9078d91c8861/sfia-review-handoff/latest-chatgpt-review.md).
+- S1 accepté avec réserves ; S2 nominal LIVE observé. [Diagnostic et preuves S1/S2](https://github.com/mcleland147/sfia-workspace/blob/4c0b736ce4578629e594118c559ddc0c7bcdc338/sfia-review-handoff/latest-chatgpt-review.md) : CA01 favorable sur reprise ; CA02 mutation favorable ; CA03 preuve locale et accusé SDK, réception intégrale fournisseur non attestée ; CA04 et CA11 favorables sur S2, pas de verdict métier N07. CA05 défaut observé sur S2, correction livrée, preuve LIVE en attente ; CA06 partiel.
+- UX instruction : **ACCEPTED BY MORRIS** sur captures sources repliées/dépliées et canonique accessible ; ne pas rouvrir cette réserve de lisibilité, distincte de R07/R10. CA12 cockpit favorable visuellement ; accompagnement conversationnel LIVE en attente.
+- Nouvelle mission Procura d'analyse technique sans écriture : V1 puis V2 observées, même contrat révisé et renommé, arborescence 2 interventions / 4 contrats / 7 versions après V2, aucune tentative associée. Réserves CA01/CA02/A17 : doublon d'intitulé V1 au sein de l'intervention (règle d'unicité demandée, non implémentée), opérations Git exclues en prose mais non établies dans le mandat structuré V1/V2, restitution cognitive V2 non intégrée malgré enregistrement affiché. Origines non démontrées. R10 suffisance V1, D4 sources métier à qualifier en N07, finitions UX mineures conservées. Voir §24 du suivi pour la matrice complète.
+- CA05/CA06 puis CA12/S6 et CA07/S3, regroupement A22 si fenêtre suffisante et autorisations spécifiques ; préparer la preuve LIVE sur V2 en lecture seule. Avant dispatch : confirmer contrat/empreinte, mandat et restrictions effectifs, HEAD métier, identité/workspace/droits, et qualifier cinq échecs de tests dispatch rapportés préexistants (un oracle READY probablement obsolète, quatre non qualifiés). Pas de GO REAL si doute matériel d'autorité. CA08/CA09/CA10 : consolidation S4/S5 des preuves existantes, compléments utiles uniquement.
+- Dette TypeScript, R35, limites SDK, C4, autres réserves historiques maintenues ; aucun nouveau test ni mutation runtime dans cette contribution documentaire.
+
+**N05 ACCEPTED WITH RESERVES (historique) — FINALIZATION IN PROGRESS ; N06 RECEPTION NOT GRANTED ; ANALYSIS CONTRACT V2 PREPARED — NOT AUTHORIZED / NOT DISPATCHED ; CA05/CA06 LIVE REQUALIFICATION PENDING ; CA12 LIVE PENDING ; CA07 NOT RUN ; N07 DEFERRED ; N08 NOT RUN ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**
+
+## Checkpoint — 11/12/2026 — RECETTE MH73y3XuW4Lvw2IApDm_B
+
+Le candidat `90644d31fba74abcc68dc61e348a5ca6e3edf7b0`, BUILD_ID `1diAzmpupgj5IV6S0gPce`, est servi sur le port 3200. Les activités déjà reçues sont publiées sans attendre une lecture fournisseur longue. L'instruction technique replie les inventaires de sources et conserve le texte canonique. CA05 LIVE reste à qualifier. Les définitions du §8 ne changent pas. Le paragraphe suivant reste l'état de la livraison précédente.
+
+## Checkpoint — 11/12/2026 — conservation de l'instruction à la reprise
+
+La reprise d'enregistrement conserve l'instruction métier persistée, les critères et le résultat attendu. Une révision explicite et une nouvelle préparation restent distinctes. CA01 et CA02 LIVE ouverts. RECETTE non encore basculée par ce commit.
+
+## Checkpoint — 11/12/2026 — T1 et T2, continuité cohérente, DEV
+
+Une production contradictoire ne devient pas le contexte de reprise. Le contenu n'est repris que pour la même préparation. La preuve de service couvre le refus, la résolution ensuite, la reprise Procura et la séparation de deux préparations. CA01 et CA02 LIVE restent ouverts. L'échec documentaire `DENIED` est inchangé depuis `3f9ab72f`. RECETTE reste `02924336`.
+
+## Checkpoint — 11/12/2026 — simplification de la continuité, DEV, pas de bascule
+
+Option B implémentée. La preuve de sortie est le passage du service de conversation scripté : reprise sans identifiant, version 1 distincte, mandat de publication conservé, projection sans bouton d'examen sur un refus. CA01 et CA02 LIVE ne sont pas un PASS. RECETTE reste `02924336`. Les définitions du §8 ne changent pas.
+
+## Checkpoint — 11/12/2026 — correctif de continuité livré en RECETTE
+
+Le candidat `02924336`, BUILD_ID `0sXH5Cts_LeEQFCxuBhfo`, est servi sur le port 3200. Les références contradictoires d'un même projet n'écrivent pas. Le cas cohérent enregistre un V1. CA01 et CA02 LIVE restent à qualifier par la reprise manuelle de S1. S2 n'est pas autorisé. Les définitions du §8 ne changent pas.
+
+## Checkpoint — 11/12/2026 — continuité contractuelle, CA01 réel non satisfait
+
+Deux tours RECETTE ont refusé l'enregistrement alors que l'intervention était explicitement fournie. La correction DEV conserve le refus lorsqu'aucune intervention n'est établie, et enregistre un nouveau contrat V1 lorsqu'elle l'est. CA01 et CA02 LIVE restent ouverts. S2 n'est pas autorisé. RECETTE n'est pas mise à jour par ce correctif.
+
+## Checkpoint — 11/12/2026 — RECETTE servie pour qualification Morris
+
+Le candidat `2aada527` est disponible sur le port 3200, BUILD_ID `aIIdLpVuseL4pscFzyZ0Y`. Les définitions CA01–CA12 du §8 ne changent pas. La disponibilité RECETTE n'est pas un PASS des critères LIVE. La campagne S1–S6 reste à conduire. L'écart C4 reste réservé à N07.
+
+## Checkpoint — 11/12/2026 — correction CSS du cockpit avant livraison RECETTE
+
+Les définitions CA01–CA12 du §8 ne changent pas. La correction est visuelle. Les critères LIVE restent ouverts et ne bloquent pas la mise à disposition destinée à les qualifier. L'écart C4 reste réservé à N07.
+
+## Checkpoint — 11/12/2026 — finition graphique et matrice CA01–CA12 réalignée
+
+Les définitions du §8 de `suivi-macro-lot.md` priment. Le rattachement du checkpoint précédent, qui avait décalé plusieurs identifiants, est corrigé au §15 sans nouvelle preuve technique. CA04 et CA07 restent non éprouvés en LIVE. CA12 navigateur est observé en harness ; l'interaction cognitive LIVE reste ouverte. L'écart C4, qualification déterministe contre un oracle qui attend l'absence de D8, est antérieur à T1/T2 et réservé à N07. Il ne produit pas d'ADOPTED. Préparation RECETTE documentée, basculement non exécuté.
+
+## Checkpoint — 11/12/2026 — finalisation ciblée T1, T2 et UX1–UX4
+
+La collecte terminale ne dépend plus du claim de dispatch. L'observation n'écrit que les faits nouveaux sur l'état relu. Le cockpit conserve sa structure : rafraîchissement par icône, statuts alignés, périmètre Git en lignes, synthèse opérationnelle contextualisée. Preuves de ce cycle : tests unitaires du lot, deux tests PostgreSQL de collecte et de concurrence, navigateur DEV desktop et 390 px. CA04, CA05 LIVE, CA07 LIVE et CA12 LIVE restent ouverts. La suite C4 historique qui attend l'absence de qualification D8 échoue déjà sur `2d617d9d` ; ce n'est pas une régression de cette finalisation. Pas de promotion RECETTE. Pas de réception N05 ou N06.
+
+## Checkpoint — 11/12/2026 — consolidation du candidat N05–N06
+
+Le candidat consolidé corrige la confidentialité de l'activité, la concurrence STOP à la persistance, les phases d'activité et la finition UX validée par Morris. Le test PG `ml5-c1-restitution-destination` est passé (6). Les preuves LIVE CA04, CA05, CA07 et CA12 restent hors de ce cycle et sont préparées comme qualification manuelle. Publication Git de la branche dédiée autorisée. Pas de promotion RECETTE.
+
+## Checkpoint — 11/12/2026 — remédiation intégrée N05–N06, DEV, revue non close
+
+N05 ACCEPTED WITH RESERVES — FINALIZATION IN PROGRESS. N06 REAL EXECUTION OBSERVED — RECEPTION NOT GRANTED. N07 DEFERRED. N08 NOT RUN. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucun nouveau dispatch réel. Aucune promotion.
+
+Construction sur `fix/next-governed-realization@12aaa831` plus le diff non commité de ce cycle. Preuves de ce cycle : tests unitaires du mandat Git, de la grammaire d'activité, du parseur de handoff, du boot PARTIAL et de la projection de suivi ; typecheck des sources sans erreur nouvelle sur `src/` ; captures navigateur du harness visuel DEV 3100 en mode scripté. CA04, CA05 LIVE et CA07 LIVE restent à produire sous GO distinct. Le registre du 09/12 ci-dessous reste l'état de sortie historique de N05 ; il n'est pas réécrit.
+
+Proposition normative, non appliquée : synchroniser la Roadmap et les oracles N06 pour distinguer fin de run, interruption demandée, interruption confirmée, retour partiel et conformité N07. Cette proposition n'est pas une décision Morris.
+
 ## État de sortie — 09/12/2026 — N05 intégré sur main, CI post-merge verte ; préparation N06 sans GO
 
 N05 ACCEPTED WITH RESERVES — SORTIE DE PHASE VALIDÉE PAR MORRIS ; E4 ACCEPTED WITH RESERVES BY MORRIS — macro-lot réceptionné ; RECETTE CANDIDATE ACCEPTED WITH RESERVES (c664fdd9, build bSNjwhFFCJnGOdOop14uv) ; GITHUB APP RECETTE ALIGNMENT CONFIRMED (Morris + ChatGPT) ; N05 INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED ; N06 NOT AUTHORIZED / NOT RUN ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
