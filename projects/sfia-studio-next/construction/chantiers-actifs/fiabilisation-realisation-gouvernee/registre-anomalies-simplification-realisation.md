@@ -1,6 +1,6 @@
 # Registre des anomalies — fermeture de la simplification de la réalisation gouvernée
 
-**État courant — 13/12/2026 :** N05–N06 reçus avec réserves ; §12 porte les réserves acceptées et leur suite. Les anciens checkpoints restent historiques.
+**État courant candidat — 13/12/2026 :** N05–N06 reçus et intégrés avec réserves (§12). N07 en cours ; dernière consolidation DEV 7aab6522b non reçue, mandat final autorisé mais résultat non publié au checkpoint (§13). Le [suivi N07 §§8–9](suivi-travaux-bilan-realisation.md) porte le détail canonique des écarts de ce lot. Les anciens checkpoints restent historiques.
 
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
 Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
@@ -186,3 +186,23 @@ Morris reçoit N05–N06 avec réserves et décide d'avancer vers N07 après con
 | UX-01/02 / S1-OBS-02 / S4-OBS-01 | Favorables sur les parcours observés : compositeur visuellement corrigé, structuration globalement meilleure mais irrégulière, absence de révision artificielle et état terminal cohérent. | UX/contrats : maintien en usage nominal ; aucune refonte. Le manifeste absent n'est plus présenté comme exigence dans le correctif fe90fc85 ; vérification visuelle de ce point non individualisée dans RT01/02. |
 
 Les anciennes dettes mineures §8 et les réserves transverses de ML5 restent ouvertes selon leur condition de sortie. Aucun nouveau chantier de rétrocompatibilité, fusion SDK/handoff, transport volumineux, STOP ou hardening général. Réception avec réserves ≠ résolution des anomalies ≠ ADOPTED. N07 prochaine capacité après intégration Git, pas de GO construction N07/N08.
+
+## 13. Relais des anomalies N07 — revue de consolidation et transition du 13/12/2026
+
+**NOT READY — CONSOLIDATION PARTIAL** (revue ChatGPT sur [7aab6522b](https://github.com/mcleland147/sfia-workspace/commit/7aab6522bdfcfccadf0812ab7b030ec2f1fb58e4), base 166cac546, [handoff 3ceb1fa20](https://github.com/mcleland147/sfia-workspace/blob/3ceb1fa204cc6e04bcc5c62d661e59dffc152ad6/sfia-review-handoff/latest-chatgpt-review.md)). Le registre détaillé N07 reste dans [suivi-travaux-bilan-realisation.md, §§5, 8 et 9](suivi-travaux-bilan-realisation.md) ; ne pas créer un second registre divergent. Les identifiants ci-dessous sont dans le namespace N07 ; en particulier UX-01/02 ne remplacent pas les entrées historiques N05/N06 de §12.
+
+| Famille N07 | État au dernier candidat revu | Suivi / sortie |
+| --- | --- | --- |
+| ARCH-01/01a — droits et provenance | PARTIAL ; référence workspace non suffisamment liée à la source exacte et aux contrôles propriétaires ; risque, pas fuite avérée. | Cursor, ensemble A : droits/empreinte/provenance, refus négatifs et rétablissement. |
+| ARCH-02 — contenu restreint | CORRECTED au périmètre inspecté/testé. | Maintien et non-régression JSON/messages/rejeu, y compris sources imbriquées. |
+| ARCH-03/FCT-03 — projection et livrables | OPEN. | Faits propriétaires, compléments Nora attribués, accès production exacte, non-applicabilité et inconnues distinguées. |
+| ARCH-04/04a, FCT-02/02a, UX-05 — lecture commune | PARTIAL. | Parité des actions Travail/Résultats, contrat historique complet, pièces et livrables accessibles selon droits. |
+| FCT-01/04 — états et continuité | Correctif principal de FCT-01 vérifié statiquement/oracle ; FCT-04 PARTIAL. | Etats chargement/erreur, action unique, statut après retour, annonce réelle et brouillon sans envoi ; validation RECETTE. |
+| UX-01 à 04 — présentation | OPEN/PARTIAL selon §8 ; chevauchement sticky à vérifier, pas constaté en runtime sur ce SHA. | Ensemble C : contrat visuel V0.14, panneau unique, trois onglets structurés, captures. |
+| PERF-01 — délai bilan | PARTIAL : cache par requête et suppression d'une répétition ; aucune mesure réelle. | Ensemble A : chemin HTTP/DB/Git, mesures comparées, sécurité constante. |
+| TRA-01 — activité et traces | DEFERRED. | Chantier transverse après N07/N08 selon arbitrage, pas de nouveau moteur dans N07. |
+| ENV-01 — lane et isolation | Incident de démarrage DEV héritant RECETTE, arrêté selon Cursor ; absence d'accès DB du premier processus non vérifiée. | Contrôle de configuration effective avant démarrage, sauvegarde/bascule/rollback RECETTE ; réserves historiques cookies et restauration maintenues. |
+
+**Réserves §12 inchangées** sauf preuve explicitement attachée à un candidat. La simplification des 18 titres du handoff est implémentée dans les cycles N07 ; ne pas conclure à une requalification automatique des pièces historiques INCOMPLETE. S4/S5 historiques, CA07/S6 LIVE différé, lecture longue naturelle, Runner SDK, complément/rectification LIVE et preuve R6 restent à qualifier selon leur sortie. Ne pas cumuler les comptes de tests des différents candidats.
+
+Mandat final cycles 1–3 autorisé par Morris, mais aucun résultat nouveau publié au checkpoint. N07 non reçu ; cycle 4 non ouvert ; N08 non lancé. Responsable technique Cursor ; revue indépendante ChatGPT ; réception, arbitrages et acceptation des réserves Morris. L'entrée suivante sera renseignée sur preuves du candidat final et validation humaine, pas sur le seul GO de travail.
