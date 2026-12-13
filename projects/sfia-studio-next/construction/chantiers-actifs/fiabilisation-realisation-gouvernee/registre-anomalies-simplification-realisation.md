@@ -230,3 +230,20 @@ Le [suivi détaillé N07 §11](suivi-travaux-bilan-realisation.md) constitue le 
 UX-01/02 : structure, double encadrement, en-tête/onglets persistants et scroll ; UX-03 : inventaire, tests et Git ; UX-04 : pièces/sources et traçabilité ; UX-05 : visionneuse Travail ; UX-06 (nouvelle réserve Morris) : contrat dans une vraie fenêtre modale de consultation avec fermeture et état préservé, pas d'empilement dans le panneau ; UX-07 (observation ChatGPT) : finition éditoriale Markdown. Toutes OPEN pour le lot B, exigences détaillées au §11.3 et V0.14 §§4.1–4.8. Pas de refonte globale ni de changement de cognition/persistance. Préserver le lot A ; raccordements fonctionnels de présentation bornés aux données/lecteurs existants.
 
 N07 C3 NOT RECEIVED ; C4 NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED. TRA-01 et CA07/S6 différés. Publication source DEV et handoff obligatoires ; promotion RECETTE suivante sous GO distinct. D1 documentaire, aucune mutation code/main.
+
+## 16. RECETTE lot B — réserves finales ciblées (13/12/2026)
+
+Voir [suivi N07 §12](suivi-travaux-bilan-realisation.md). Candidat [0b69d75d](https://github.com/mcleland147/sfia-workspace/commit/0b69d75dc904f6f9dc815f29cdace71b9785881e), [handoff d09be5ca](https://github.com/mcleland147/sfia-workspace/blob/d09be5ca2e1f42812d482eba9542a381482fafcf/sfia-review-handoff/latest-chatgpt-review.md). Morris constate amélioration, accepte le principe de la modal et de la visionneuse, demande finition ; aucune réception globale. Captures runtime authentifié fournies en conversation, sans validation exhaustive de tous les parcours.
+
+| ID | État et sortie restante |
+| --- | --- |
+| UX-01 | OPEN : arbre trop lourd, titres historiques longs, actions mal placées. Alléger sans renommer les objets, aligner actions à droite. |
+| UX-02 | PARTIAL : en-tête/onglets persistants observés ; raccourcis disparaissent. Navigation secondaire Analyse persistante et active, retour Synthèse, scroll interne. |
+| UX-03 / FCT-03 | PARTIAL : inventaire amélioré, 3 fichiers observés V3 ; bouton à harmoniser et titre à clarifier. V2 prose 25 tests déclarés vs tableau Aucun et compteur Non établi ; préciser périmètre des données structurées et renvoi aux déclarations originales, sans parser Nora ni inventer. |
+| UX-04 | PARTIAL : cartes et pièces lisibles, répétitions et références d8 brutes. Regrouper seulement identités établies, préserver provenance, détails techniques secondaires et droits. |
+| UX-05 | HQA positive au périmètre observé ; non-régression et pleine largeur commune. |
+| UX-06 | HQA positive sur présentation modale ; titre dupliqué, fermeture et statut historique à finir ; preuves clavier/retour complet non exhaustives. |
+| UX-07 | OPEN : largeur Markdown 68ch et blocs rédactionnels ; pleine largeur et rendu Markdown fidèle. |
+| COG-01 | HQA antérieure maintenue sur fond cognitif ; finition éditoriale des futures productions autorisée par Morris, LIVE validation pending après modification. Aucun effet historique ni changement de cognition métier/orchestration. |
+
+Réserves ARCH/FCT/PERF historiques maintenues au périmètre non prouvé. SHA abrégé et commitShaVerified : réserve de provenance à contrôler sans élargir le lecteur. GO finition intégrée + livraison RECETTE dans le même mandat après gates, aucune PR/merge/adoption. Cycle 3 NOT RECEIVED ; cycle 4 NOT OPENED ; N08 NOT RUN. TRA-01 et CA07/S6 différés.
