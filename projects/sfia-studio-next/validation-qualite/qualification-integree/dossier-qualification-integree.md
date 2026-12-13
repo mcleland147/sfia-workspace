@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 consolidation, validation visuelle encore ouverte
+
+Le candidat technique corrige l'enveloppe du suivi, la fuite possible d'un texte restreint, et les références de décision et de trajectoire. La mesure murale RECETTE n'a pas été refaite : RECETTE est protégée. Le gain déterministe est la réutilisation d'une résolution par requête. UX VALIDATED n'est pas déclaré. S6 / CA07 LIVE reste DEFERRED. Réception N07 non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 restitution D8, validation visuelle encore à Morris
 
 Les lecteurs D8 journalisent une identité contrôlable. Un bilan historique au format `d8:` redevient lisible lorsque le contrat, le rapport, le handoff et la production restent autorisés. Le retrait du lien Git masque à nouveau la réponse et son rejeu. La validation visuelle du panneau reste à Morris. Réception du cycle 3 non prononcée.

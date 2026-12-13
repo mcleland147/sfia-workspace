@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 22. Consolidation N07 — 13/12/2026
+
+Le suivi confondait une enveloppe `{ reading }` avec une absence. Une lecture restreinte ne renvoie plus l'analyse. Décisions, trajectoires et fichiers d'espace sûrs ont un propriétaire. TRA-01 reste hors de ce lot. CA07 LIVE NOT RUN.
+
 ## 21. Restitution des références D8 — 13/12/2026
 
 Le repli restrictif reste. Les quatre familles de l'incident sont résolues vers leurs objets et leurs droits. Une production dont le chemin n'est pas celui de la tentative, une empreinte divergente ou un outil inconnu restent restreints. CA07 reste LIVE NOT RUN.

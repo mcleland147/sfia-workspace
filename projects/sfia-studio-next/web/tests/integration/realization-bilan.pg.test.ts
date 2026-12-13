@@ -1322,6 +1322,10 @@ describe("canonical realization bilan", () => {
     const visible = await listMessages(world.pilotId, world.preparationId);
     expect(visible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const withheldView = await consultRealizationBilan(world);
+    expect(withheldView.restricted).toBe(true);
+    expect(withheldView.analysis).toBeNull();
+    expect(JSON.stringify(withheldView)).not.toContain(body.synthesis);
     const hidden = await listMessages(world.pilotId, world.preparationId);
     expect(hidden.find((item) => item.id === messageId)?.content ?? "").not.toContain(paraphrase);
     const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre le bilan", {

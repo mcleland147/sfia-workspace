@@ -1,6 +1,7 @@
 "use client";
 
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { CanonicalBilanReading, type CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
 import { PdfViewer } from "@/components/documents/PdfViewer";
 
 export type TravailViewerResource =
@@ -42,6 +43,7 @@ export type TravailViewerResource =
       title: string;
       attemptId: string;
       markdown: string | null;
+      reading?: CanonicalBilanReadingData | null;
       available: boolean;
       unavailableReason?: string;
     }
@@ -268,6 +270,8 @@ export function TravailViewer(props: {
               </p>
             ) : null}
           </div>
+        ) : resource.kind === "bilan" && resource.reading ? (
+          <CanonicalBilanReading reading={resource.reading} />
         ) : resource.kind === "bilan" ? (
           resource.markdown ? (
             <SafeMarkdown content={resource.markdown} />

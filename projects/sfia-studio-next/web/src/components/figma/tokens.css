@@ -8591,6 +8591,13 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   border-radius: 12px;
   overflow: hidden;
 }
+.fig-canonical-reading .fig-bilan-head,
+.fig-canonical-reading .fig-canonical-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #121826;
+}
 .fig-canonical-reading .fig-bilan-head {
   padding: 22px 26px 18px;
 }

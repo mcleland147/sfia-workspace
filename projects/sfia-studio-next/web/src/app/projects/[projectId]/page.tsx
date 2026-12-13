@@ -7,6 +7,7 @@ import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpe
 import { NoraConversation } from "@/components/figma/NoraConversation";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
+import type { CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
 import { TravailViewer, type TravailViewerResource } from "@/components/figma/TravailViewer";
 import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
 import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
@@ -1400,34 +1401,22 @@ export default function ProjectPage() {
       try {
         const res = await fetch(`/api/projects/${params.projectId}/realization/attempts/${ref.resourceId}/bilan`);
         const body = (await res.json().catch(() => ({}))) as {
-          reading?: {
-            found?: boolean;
-            restricted?: boolean;
-            analysis?: { synthesis?: string; analysis?: string } | null;
-            identity?: { contractTitle?: string | null };
-          };
+          reading?: CanonicalBilanReadingData;
         };
         if (seq !== viewerRequestSeqRef.current || projectIdAtStart !== params.projectId) return;
-        const reading = body.reading;
-        const available = Boolean(res.ok && reading?.found && !reading.restricted && reading.analysis);
-        const markdown = available
-          ? [reading?.analysis?.synthesis, reading?.analysis?.analysis].filter(Boolean).join("\n\n")
-          : null;
+        const reading = body.reading ?? null;
         applyViewerIfCurrent(
           seq,
           {
             kind: "bilan",
-            title: reading?.identity?.contractTitle || ref.label,
+            title: reading?.identity.contractTitle || ref.label,
             attemptId: ref.resourceId,
-            markdown,
-            available,
+            markdown: null,
+            reading,
+            available: Boolean(res.ok && reading),
             unavailableReason: !res.ok
               ? "La lecture du bilan a échoué."
-              : reading?.restricted
-                ? "Le bilan est enregistré. Son texte reste inaccessible."
-                : reading?.found
-                  ? "Bilan sans texte accessible."
-                  : "Aucun bilan enregistré pour cette réalisation.",
+              : "La lecture du bilan n'a pas abouti.",
           },
           projectIdAtStart,
         );

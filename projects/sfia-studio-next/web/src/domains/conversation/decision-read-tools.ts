@@ -139,7 +139,7 @@ export async function readProjectDecision(input: {
   const coverage = payload.coverage === "COMPLETE" ? "CONSULTED" : payload.coverage === "PARTIAL" ? "PARTIAL" : "DENIED";
   recordToolSource(input.journal, {
     kind: "DECISION",
-    ref: row.id,
+    ref: sourceRef,
     coverage,
     versionOrSha: fingerprint,
     title: row.state,

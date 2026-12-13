@@ -648,6 +648,11 @@ const installationNamesInflight = new Map<string, Promise<Set<string> | null>>()
  * An empty set is a valid withdrawal. A provider failure is thrown and must not be treated as a withdrawal.
  */
 export async function listCurrentInstallationFullNames(pilotId: string): Promise<Set<string> | null> {
+  const { cachedResolution } = await import("./request-resolution-cache");
+  return cachedResolution(`github-installations:${pilotId}`, () => loadInstallationNames(pilotId));
+}
+
+async function loadInstallationNames(pilotId: string): Promise<Set<string> | null> {
   const existing = installationNamesInflight.get(pilotId);
   if (existing) return existing;
   const job = loadCurrentInstallationFullNames(pilotId).finally(() => {

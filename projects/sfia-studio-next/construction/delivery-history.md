@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 consolidation des cycles 1 à 3
+
+La lecture d'un bilan ne recalcule plus deux fois les sources dérivées et ne renvoie pas le texte lorsqu'elle est restreinte. Une même requête réutilise la résolution GitHub. Le suivi lit l'enveloppe `{ reading }` : un bilan existant propose Consulter, pas Demander. Travail ouvre la même projection que Résultats. Une décision et une trajectoire consultées ne sont plus des références inconnues. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Cycle 4 non ouvert.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 restitution du bilan et intégration visuelle
 
 Les références `d8:` déjà enregistrées sont résolues vers le contrat, le rapport SDK, le Review Handoff ou la production détenue, avec les contrôles existants. Le préfixe n'autorise rien. Une référence inconnue reste restreinte. Le panneau de résultats reprend la hiérarchie du wireframe. Le registre n'a plus Consulter le bilan. Le suivi place une seule action bilan à droite. Demander le bilan prépare un brouillon éditable, sans envoi. Version `0.0.0-dev`. NO RELEASE. Cycle 3 non reçu.

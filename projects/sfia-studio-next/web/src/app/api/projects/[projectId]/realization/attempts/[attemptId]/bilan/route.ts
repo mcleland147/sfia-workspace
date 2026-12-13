@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import { consultRealizationBilan } from "@/domains/proofs/realization-bilan";
 import { requireStudioSession } from "@/domains/identity/session";
 import { studioErrorResponse } from "@/lib/http-errors";
@@ -11,11 +12,11 @@ export async function GET(
   try {
     const session = await requireStudioSession();
     const { projectId, attemptId } = await ctx.params;
-    const reading = await consultRealizationBilan({
+    const reading = await runWithRequestResolutionCache(() => consultRealizationBilan({
       pilotId: session.pilotId,
       projectId,
       attemptId,
-    });
+    }));
     return NextResponse.json({ reading });
   } catch (error) {
     const mapped = studioErrorResponse(error);

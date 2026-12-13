@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 52. N07 consolidation des cycles 1 à 3 — 13/12/2026
+
+Le suivi lisait `found` à la racine alors que la route renvoie `{ reading }`. Un bilan existant était donc traité comme absent. La projection restreinte ne transporte plus l'analyse. Les décisions `decision:` et `dec_`, les trajectoires `trajectory:id@revision` et les fichiers d'espace de travail sûrs sont résolus par leur propriétaire. L'inventaire GitHub et l'accès de restitution sont réutilisés dans la requête, sans cache durable. La visionneuse Travail rend la lecture canonique. Le contrat ouvert est la version de la tentative. RECETTE non touchée. Cycle 4 non ouvert. TRA-01 reste reporté.
+
 ## 51. N07 restitution des références D8 et intégration visuelle — 13/12/2026
 
 Le masque de `tcmd_8d159254` venait des références `d8:` journalisées par les lecteurs. La lecture résout maintenant l'objet : contrat et empreinte, rapport SDK, handoff exact, production dont le chemin et le commit sont ceux de la tentative, puis le droit Git du dépôt. Les prochains journaux écrivent ces identités directement. Le bilan `rqual_e67d971b` n'est pas réécrit. Le panneau droit, le registre et le brouillon de demande sont ajustés. Cycle 4 non ouvert.

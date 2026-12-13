@@ -141,6 +141,18 @@ export async function resolveStudioRestitutionAccess(input: {
   projectId: string;
   attemptId: string;
 }): Promise<StudioRestitutionAccess> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `restitution:${input.pilotId}:${input.projectId}:${input.attemptId}`,
+    () => resolveStudioRestitutionAccessNow(input),
+  );
+}
+
+async function resolveStudioRestitutionAccessNow(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<StudioRestitutionAccess> {
   const view = await getRealizationHandoff(input);
   const attempt = (
     await db

@@ -85,6 +85,16 @@ type Props = {
   bilanPresence?: "absent" | "recorded" | "restricted" | "unknown";
 };
 
+export function bilanPresenceFromApiBody(body: {
+  reading?: { found?: boolean; restricted?: boolean };
+} | null): "absent" | "recorded" | "restricted" | "unknown" {
+  const reading = body?.reading;
+  if (!reading || typeof reading.found !== "boolean") return "unknown";
+  if (reading.found && reading.restricted) return "restricted";
+  if (reading.found) return "recorded";
+  return "absent";
+}
+
 function accessLabel(item: FollowupRestitution): string {
   if (item.availability === "Non prévu" || item.availability === "Attente non établie") {
     return item.availability;

@@ -14,6 +14,9 @@ import {
   effectAttempts,
   messages,
   preparationProjectLinks,
+  projects,
+  humanDecisions,
+  trajectoryRevisions,
   realizationInterventions,
   projectGitLinks,
   authorizedRepositories,
@@ -622,6 +625,10 @@ async function d8SourceRestricted(
   if (tool === "list_realization_evidence") {
     return !(await attemptOwned(objectRef, pilotId, projectId));
   }
+  if (tool === "read_attempt_workspace_file") {
+    if (!safeRelativePath(objectRef)) return true;
+    return !(await attemptOwned(targetAttemptId, pilotId, projectId));
+  }
   if (tool === "read_studio_qualification") {
     const attemptId = objectRef.startsWith("efx_") ? objectRef : targetAttemptId;
     const attempt = await attemptOwned(attemptId, pilotId, projectId);
@@ -631,6 +638,55 @@ async function d8SourceRestricted(
     return !(access.sdkAuthorized || access.contentAuthorized);
   }
   return true;
+}
+
+async function decisionSourceRestricted(
+  decisionId: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const row = (
+    await db
+      .select({ statement: humanDecisions.statement })
+      .from(humanDecisions)
+      .where(and(
+        eq(humanDecisions.id, decisionId),
+        eq(humanDecisions.projectId, projectId),
+        eq(humanDecisions.pilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return true;
+  if (versionOrSha && /^[0-9a-f]{64}$/i.test(versionOrSha)) {
+    const sha = createHash("sha256").update(row.statement, "utf8").digest("hex");
+    if (sha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+  }
+  return false;
+}
+
+async function trajectorySourceRestricted(
+  trajectoryId: string,
+  revisionNumber: number,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const project = (
+    await db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.ownerPilotId, pilotId)))
+      .limit(1)
+  )[0];
+  if (!project) return true;
+  const row = (
+    await db
+      .select({ revisionNumber: trajectoryRevisions.revisionNumber })
+      .from(trajectoryRevisions)
+      .where(and(eq(trajectoryRevisions.id, trajectoryId), eq(trajectoryRevisions.projectId, projectId)))
+      .limit(1)
+  )[0];
+  return !row || row.revisionNumber !== revisionNumber;
 }
 
 async function sourceRefRestricted(
@@ -690,8 +746,21 @@ async function sourceRefRestricted(
   }
   const document = /^document:([^/]+)/.exec(trimmed);
   if (document?.[1]) {
-    const revision = /\/revision:([^@]+)/.exec(trimmed);
+    const revision = /\/revision:([^@#]+)/.exec(trimmed);
     return !(await documentSourceAuthorized(pilotId, projectId, document[1], revision?.[1] ?? null));
+  }
+  const decision = /^(?:decision:)?(dec_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (decision?.[1] && (trimmed.startsWith("decision:") || trimmed.startsWith("dec_"))) {
+    return decisionSourceRestricted(decision[1], versionOrSha, pilotId, projectId);
+  }
+  const trajectory = /^trajectory:([^@]+)@(\d+)$/.exec(trimmed);
+  if (trajectory?.[1] && trajectory[2]) {
+    return trajectorySourceRestricted(trajectory[1], Number(trajectory[2]), pilotId, projectId);
+  }
+  const workspace = /^workspace-file:(efx_[A-Za-z0-9-]+):(.+)$/.exec(trimmed);
+  if (workspace?.[1] && workspace[2]) {
+    if (workspace[1] !== targetAttemptId || !safeRelativePath(workspace[2])) return true;
+    return !(await attemptOwned(targetAttemptId, pilotId, projectId));
   }
   const contract = /^(?:contract|technical-contract):([^@]+)(?:@(\d+))?$/.exec(trimmed);
   if (contract?.[1]) {
@@ -1070,7 +1139,8 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
           .limit(1)
       )[0]
     : null;
-  const bilan = read.found && !read.restricted && "bilan" in read ? read.bilan : null;
+  const restricted = Boolean(read.found && read.restricted);
+  const bilan = read.found && !restricted && "bilan" in read ? read.bilan : null;
   const surfaces = bilan
     ? projectBilanSurfaces({
         bilan,
@@ -1079,7 +1149,7 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
     : null;
   return {
     found: read.found,
-    restricted: read.found ? read.restricted || Boolean(bilan && await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.attemptId)) : false,
+    restricted,
     reason: "reason" in read ? read.reason ?? null : null,
     studioVerdict: read.found ? read.studioVerdict : null,
     identity: {
@@ -1119,8 +1189,8 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
       sdkAvailable: access.sdkAuthorized,
       handoffStatus: access.handoff?.status ?? null,
       handoffDetained: Boolean(access.handoff),
-      handoffConsulted: handoffPieceConsulted(bilan, input.attemptId),
-      consulted: bilan?.consulted ?? null,
+      handoffConsulted: handoffPieceConsulted(bilan ?? null, input.attemptId),
+      consulted: restricted ? null : bilan?.consulted ?? null,
       declaredByNora: bilan?.references ?? null,
       provenanceLimit: bilan && bilan.consulted == null ? "CONSULTED_SOURCES_NOT_RECORDED" : null,
     },

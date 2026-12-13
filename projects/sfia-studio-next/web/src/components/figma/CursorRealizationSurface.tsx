@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
-import { RealizationFollowup } from "./RealizationFollowup";
+import { RealizationFollowup, bilanPresenceFromApiBody } from "./RealizationFollowup";
 import { contractRestitutionExpectations as sharedContractRestitutionExpectations } from "@/domains/execution/git-mandate";
 import { mandateRestrictionGroups, mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
 import type { FollowupProduction } from "./RealizationFollowup";
@@ -564,12 +564,12 @@ export function CursorRealizationSurface(props: {
     let cancel = false;
     setFollowBilan("unknown");
     void fetch(`/api/projects/${props.projectId}/realization/attempts/${followedAttemptId}/bilan`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body: { found?: boolean; restricted?: boolean } | null) => {
-        if (cancel || !body) return;
-        if (body.found && body.restricted) setFollowBilan("restricted");
-        else if (body.found) setFollowBilan("recorded");
-        else setFollowBilan("absent");
+      .then(async (res) => {
+        if (!res.ok) return "unknown" as const;
+        return bilanPresenceFromApiBody(await res.json());
+      })
+      .then((presence) => {
+        if (!cancel) setFollowBilan(presence);
       })
       .catch(() => {
         if (!cancel) setFollowBilan("unknown");
@@ -2316,15 +2316,33 @@ export function CursorRealizationSurface(props: {
             </p>
           </section>
           <div className="fig-results-dossier" data-testid="results-dossier">
+            {inspecting && selectedAttempt ? (
+              <section className="fig-canonical-git" data-testid="results-contract">
+                <p>Contrat V{selectedAttempt.plan.contractVersion}</p>
+                {selectedContract ? (
+                  <>
+                    <h3>{selectedContract.body.title}</h3>
+                    <p>{selectedContract.body.instructionText}</p>
+                  </>
+                ) : (
+                  <p>La version autorisée de ce contrat n&apos;est pas ouverte. La version courante n&apos;est pas substituée.</p>
+                )}
+                <button type="button" className="fig-cv-link" onClick={() => setInspection(false)}>Fermer le contrat</button>
+              </section>
+            ) : null}
             {canonicalReading && selectedAttempt && canonicalReading.identity.attemptId === selectedAttempt.attemptId ? (
               <CanonicalBilanReading
                 reading={canonicalReading}
                 onOpenContract={() => {
-                  const c = contracts.find((item) => item.id === selectedAttempt.plan.contractId);
-                  if (c) {
-                    setSelectedContract(c);
-                    setInspection(true);
-                  }
+                  const exact = contracts.find((item) =>
+                    item.id === selectedAttempt.plan.contractId &&
+                    item.version === selectedAttempt.plan.contractVersion,
+                  ) ?? contracts.find((item) =>
+                    item.contractKey === selectedAttempt.plan.contractKey &&
+                    item.version === selectedAttempt.plan.contractVersion,
+                  ) ?? null;
+                  setSelectedContract(exact);
+                  setInspection(true);
                 }}
                 onOpenPiece={(piece) => {
                   const attemptId = selectedAttempt.attemptId;

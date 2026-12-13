@@ -82,6 +82,15 @@ function readableAttemptStatus(status: string | null | undefined): string | null
   return null;
 }
 
+function proofLabel(value: string): string {
+  if (value === "observed") return "Observé";
+  if (value === "held") return "Détenu";
+  if (value === "declared") return "Déclaré";
+  if (value === "verified") return "Vérifié";
+  if (value === "GIT_COMPARISON_BOUNDED") return "Comparaison Git bornée";
+  return value;
+}
+
 function listCaption(list: FactList | undefined, emptyLabel: string): string {
   if (!list || list.state === "unknown") return "Non établi";
   if (list.state === "not_applicable") return "Non applicable";
@@ -197,7 +206,7 @@ export function CanonicalBilanReading(props: {
               <thead><tr><th>Référence</th><th>Observation</th><th>Origine</th><th>Limite</th></tr></thead>
               <tbody>
                 {reading.deliverables.facts.filter((fact) => fact.source === "manifest" || fact.source === "git").map((fact) => (
-                  <tr key={`${fact.reference}-${fact.observation}`}><td>{fact.reference}</td><td>{fact.observation}</td><td>{fact.proofLevel}</td><td>{fact.limit ?? ""}</td></tr>
+                  <tr key={`${fact.reference}-${fact.observation}`}><td>{fact.reference}</td><td>{fact.observation}</td><td>{proofLabel(fact.proofLevel)}</td><td>{fact.limit ?? ""}</td></tr>
                 ))}
               </tbody>
             </table>
