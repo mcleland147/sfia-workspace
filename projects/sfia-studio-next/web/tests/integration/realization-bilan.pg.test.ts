@@ -419,6 +419,65 @@ describe("canonical realization bilan", () => {
     expect(stored.found && !stored.restricted && stored.bilan.recommendation).toBe("Issue du tour.");
   });
 
+  it("does not duplicate two concurrent complements or two rectifications of the same state", async () => {
+    const world = await seed();
+    const creator = await fenceFor(world);
+    const created = await recordBilan({ ...world, write: { operation: "create", ...body }, turnFence: creator, operationAnchor: creator.commandId });
+    expect(created.result).toBe("created");
+    if (created.result !== "created") return;
+    let entered = 0;
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    turnRaceHooks.beforeBilanFence = async () => {
+      entered += 1;
+      if (entered >= 2) release();
+      await gate;
+    };
+    const leftFence = await fenceFor(world);
+    const rightFence = await fenceFor(world);
+    const hooked = (fence: TurnOwnershipFence): TurnOwnershipFence => ({
+      ...fence,
+      beforeFenceCheck: async () => { await turnRaceHooks.beforeBilanFence?.(); },
+    });
+    const [left, right] = await Promise.all([
+      recordBilan({ ...world, write: { operation: "complement", title: "Fait", content: "Le même fait." }, turnFence: hooked(leftFence), operationAnchor: creator.commandId }),
+      recordBilan({ ...world, write: { operation: "complement", title: "Fait", content: "Le même fait." }, turnFence: hooked(rightFence), operationAnchor: creator.commandId }),
+    ]);
+    expect([left.result, right.result].sort()).toEqual(["already_recorded", "complemented"]);
+    turnRaceHooks.beforeBilanFence = undefined;
+    const current = await readRealizationBilan(world);
+    if (!current.found || current.restricted) throw new Error("bilan unreadable");
+    const state = current.bilan.stateFingerprint;
+    const rectifyA = await fenceFor(world);
+    const rectifyB = await fenceFor(world);
+    entered = 0;
+    const gate2 = new Promise<void>((resolve) => { release = resolve; });
+    turnRaceHooks.beforeBilanFence = async () => {
+      entered += 1;
+      if (entered >= 2) release();
+      await gate2;
+    };
+    const [firstRect, secondRect] = await Promise.all([
+      recordBilan({
+        ...world,
+        write: { operation: "rectify", ...body, recommendation: "Autre lecture.", expectedStateFingerprint: state },
+        turnFence: hooked(rectifyA),
+        operationAnchor: rectifyA.commandId,
+      }),
+      recordBilan({
+        ...world,
+        write: { operation: "rectify", ...body, recommendation: "Autre lecture.", expectedStateFingerprint: state },
+        turnFence: hooked(rectifyB),
+        operationAnchor: rectifyB.commandId,
+      }),
+    ]);
+    expect([firstRect.result, secondRect.result].sort()).toEqual(["conflict", "rectified"]);
+    const finalRead = await readRealizationBilan(world);
+    if (!finalRead.found || finalRead.restricted) throw new Error("bilan unreadable");
+    expect(finalRead.bilan.complements).toHaveLength(1);
+    expect(finalRead.bilan.rectifications).toHaveLength(1);
+  });
+
   it("reads an old holder as no studio judgment and recovers an admitted bilan without writing again", async () => {
     const world = await seed();
     const fence = await fenceFor(world);
