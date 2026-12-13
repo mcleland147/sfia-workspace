@@ -1,6 +1,6 @@
 # Registre des anomalies — fermeture de la simplification de la réalisation gouvernée
 
-**État courant — 13/12/2026 :** N05–N06 reçus avec réserves ; §12 porte les réserves acceptées et leur suite. Les anciens checkpoints restent historiques.
+**État courant — 14/12/2026 :** N05–N06 intégrés avec réserves ; N07 reçu globalement avec réserves par Morris (§31) ; intégration Git en attente. N08 NOT RUN. Les checkpoints précédents sont historiques.
 
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
 Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
@@ -262,3 +262,87 @@ Le marqueur `STUDIO_JUDGMENT:ABSENT` empêche de lire une ligne de bilan comme u
 ## 14. Cycle 2 N07 — bilan canonique — 13/12/2026
 
 Le cycle 2 enregistre le bilan dans la ligne D8 existante, après propriété du tour confirmée. Aucune migration. INDETERMINATE n'est pas présenté comme un verdict lorsque le marqueur de bilan est présent. Un verdict historique réel reste lisible. RT02 : les 18 titres ne classent plus le handoff incomplet ; l'identité, la disponibilité et l'intégrité restent exigées. La relecture naturelle des handoffs S4 et S5 n'est pas rejouée. 24-R3, au périmètre du bilan : le message reprend la synthèse enregistrée, sans second appel. CA07 / S6 reste LIVE NOT RUN. LECT-01 à 04 : la continuation D8 est raccordée ; la lecture naturelle au-delà de 300 000 caractères reste NOT RUN. Réception non prononcée.
+
+## 31. Réception globale N07 — registre courant (14/12/2026)
+
+**N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE, 14/12/2026.** Lot A, lot B et cycles 1–4 reçus avec réserves. Candidat [b32517a5](https://github.com/mcleland147/sfia-workspace/commit/b32517a53a0293bb3ca934e330e56790505ecaec), arbre web 4c2ddb9931707913885d31ea20c457b5e9bb6bf9. [Handoff cycle 4](https://github.com/mcleland147/sfia-workspace/blob/0caebb1cbb4a0da763ce09e74c87c00296e52da6/sfia-review-handoff/latest-chatgpt-review.md), blob 5e81e0725424339dbf1246d9c12a9fe3a5c6467a. RECETTE rapportée port 3200, BUILD_ID 0s1_WdjA4fo4UekEBeRZ2, PID 48544, next start, schéma 032, version 0.0.0-dev. Morris confirme sur ce candidat : menu secondaire PASS, alignement Consulter PASS ; VIS-04 CLOSED. La décision de réception globale est explicite. Main 3532536d inchangée à l'entrée ; intégration PR/CI/merge et post-merge à réaliser. N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+| Réserve | État, responsabilité et sortie |
+| --- | --- |
+| VIS-04 | CLOSED — les deux contrôles visuels sont PASS selon Morris sur b32517a5. |
+| COG-01 | LIVE HQA ACCEPTED sur Procura ; aucune réserve éditoriale Morris sur le scénario testé. COG-LIVE-300K reste NOT RUN : Morris autorise un scénario réel pertinent, sans génération artificielle. |
+| PERF-01 | HQA d'usage ACCEPTED, non bloquante ; métriques de durée/scalabilité et comptage DB/Git non établis. Mesure ciblée si lenteur ou charge le justifie, avec Cursor sous mandat. |
+| Provenance historique | Compatibilité sans empreinte par identifiant, pas de preuve d'identité du contenu ; divergence peut restreindre le bilan entier. Ne pas provoquer de mutation RECETTE pour R03. Qualification ciblée si un cas pertinent l'exige. |
+| Runner SDK réel, compléments/rectification LIVE | Preuves historiques partielles ; tests LIVE sur scénario réel autorisé distinct, sans réécriture historique. |
+| Dette TypeScript | 119 diagnostics historiques des tests non réaudités ; à traiter selon impact, pas de claim de résolution. |
+| ENV-01 | Réserves historiques cookies et restauration complète non démontrées ; archive lisible ne vaut pas restauration. Contrôles sous mandat approprié. |
+| TRA-01 | Différé après N07/N08, macro-lot transverse observabilité/activité/coûts à cadrer par Morris. |
+| CA07/S6 | DEFERRED BY MORRIS — NOT RUN ; GO REAL distinct. |
+| Réserves N05/N06 | §12 du registre et preuves antérieures maintenues ; aucun effacement par réception N07. |
+
+Voir [suivi N07 §13](suivi-travaux-bilan-realisation.md) et [qualification intégrée](../../../validation-qualite/qualification-integree/dossier-qualification-integree.md). Les réserves de présentation antérieures sont supersédées par la recette finale au périmètre observé ; les limites de preuve restent opposables. Aucun nouveau cycle de finition.
+
+## Annexe de réconciliation — historique documentaire N07
+
+Sections D13–D16 reprises de [la branche documentaire au SHA 354b1c94](https://github.com/mcleland147/sfia-workspace/blob/354b1c94345f0178dcc89de851d55230e69322b7/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md). Les numéros cités dans ces checkpoints historiques renvoient à leur snapshot d'origine ; le préfixe D évite une collision avec les sections techniques 13–30. Le §31 prévaut pour l'état courant.
+
+### D13. Relais des anomalies N07 — revue de consolidation et transition du 13/12/2026
+
+**NOT READY — CONSOLIDATION PARTIAL** (revue ChatGPT sur [7aab6522b](https://github.com/mcleland147/sfia-workspace/commit/7aab6522bdfcfccadf0812ab7b030ec2f1fb58e4), base 166cac546, [handoff 3ceb1fa20](https://github.com/mcleland147/sfia-workspace/blob/3ceb1fa204cc6e04bcc5c62d661e59dffc152ad6/sfia-review-handoff/latest-chatgpt-review.md)). Le registre détaillé N07 reste dans [suivi-travaux-bilan-realisation.md, §§5, 8 et 9](suivi-travaux-bilan-realisation.md) ; ne pas créer un second registre divergent. Les identifiants ci-dessous sont dans le namespace N07 ; en particulier UX-01/02 ne remplacent pas les entrées historiques N05/N06 de §12.
+
+| Famille N07 | État au dernier candidat revu | Suivi / sortie |
+| --- | --- | --- |
+| ARCH-01/01a — droits et provenance | PARTIAL ; référence workspace non suffisamment liée à la source exacte et aux contrôles propriétaires ; risque, pas fuite avérée. | Cursor, ensemble A : droits/empreinte/provenance, refus négatifs et rétablissement. |
+| ARCH-02 — contenu restreint | CORRECTED au périmètre inspecté/testé. | Maintien et non-régression JSON/messages/rejeu, y compris sources imbriquées. |
+| ARCH-03/FCT-03 — projection et livrables | OPEN. | Faits propriétaires, compléments Nora attribués, accès production exacte, non-applicabilité et inconnues distinguées. |
+| ARCH-04/04a, FCT-02/02a, UX-05 — lecture commune | PARTIAL. | Parité des actions Travail/Résultats, contrat historique complet, pièces et livrables accessibles selon droits. |
+| FCT-01/04 — états et continuité | Correctif principal de FCT-01 vérifié statiquement/oracle ; FCT-04 PARTIAL. | Etats chargement/erreur, action unique, statut après retour, annonce réelle et brouillon sans envoi ; validation RECETTE. |
+| UX-01 à 04 — présentation | OPEN/PARTIAL selon §8 ; chevauchement sticky à vérifier, pas constaté en runtime sur ce SHA. | Ensemble C : contrat visuel V0.14, panneau unique, trois onglets structurés, captures. |
+| PERF-01 — délai bilan | PARTIAL : cache par requête et suppression d'une répétition ; aucune mesure réelle. | Ensemble A : chemin HTTP/DB/Git, mesures comparées, sécurité constante. |
+| TRA-01 — activité et traces | DEFERRED. | Chantier transverse après N07/N08 selon arbitrage, pas de nouveau moteur dans N07. |
+| ENV-01 — lane et isolation | Incident de démarrage DEV héritant RECETTE, arrêté selon Cursor ; absence d'accès DB du premier processus non vérifiée. | Contrôle de configuration effective avant démarrage, sauvegarde/bascule/rollback RECETTE ; réserves historiques cookies et restauration maintenues. |
+
+**Réserves §12 inchangées** sauf preuve explicitement attachée à un candidat. La simplification des 18 titres du handoff est implémentée dans les cycles N07 ; ne pas conclure à une requalification automatique des pièces historiques INCOMPLETE. S4/S5 historiques, CA07/S6 LIVE différé, lecture longue naturelle, Runner SDK, complément/rectification LIVE et preuve R6 restent à qualifier selon leur sortie. Ne pas cumuler les comptes de tests des différents candidats.
+
+Mandat final cycles 1–3 autorisé par Morris, mais aucun résultat nouveau publié au checkpoint. N07 non reçu ; cycle 4 non ouvert ; N08 non lancé. Responsable technique Cursor ; revue indépendante ChatGPT ; réception, arbitrages et acceptation des réserves Morris. L'entrée suivante sera renseignée sur preuves du candidat final et validation humaine, pas sur le seul GO de travail.
+
+### D14. Relais courant N07 — recette da028855 et séparation des lots (13/12/2026)
+
+Le [suivi détaillé N07 §10](suivi-travaux-bilan-realisation.md) constitue le registre canonique courant. [Candidat da028855](https://github.com/mcleland147/sfia-workspace/commit/da02885529c4beb4437dfbf21dc7790a1b949f2a), [handoff 1f5d74835](https://github.com/mcleland147/sfia-workspace/blob/1f5d74835b009b2a6fe3c68364342b2a504caefd/sfia-review-handoff/latest-chatgpt-review.md). RECETTE livrée selon Cursor, validation humaine non satisfaisante à ce stade. N07 cycle 3 NOT RECEIVED ; cycle 4 NOT OPENED ; N08 NOT RUN. Ancien §13 historique ; §12 inchangé.
+
+| Famille | Etat courant / sortie |
+| --- | --- |
+| PERF-01 | BLOQUANT ; latence contexte projet et navigation en plus du bilan, HQA et chaîne de lecture des restrictions identifiée, cause temporelle non mesurée. Lot A, avant/après HTTP/DB/Git/navigateur et droits préservés. |
+| ARCH-01/01a, ARCH-02 | PARTIAL confinement source ; protection JSON corrigée au périmètre prouvé ; lot A, tests négatifs/non-régression. |
+| COG-01 (nouveau) | OPEN ; profondeur et structuration de l'analyse insuffisantes ; lot A, contrat cognitif et fidélité de la production. |
+| FCT-04 | HIGH ; message partiel et changement de statut rapportés ; lot A, réponse terminale unique commune Nora, aucun streaming spécifique. |
+| ARCH-03/FCT-03, FCT-01/02/02a, ARCH-04/04a | OPEN/PARTIAL ou correctif principal observé pour FCT-01 ; lot A, vérité des faits, contrat intégral exact, pièces/productions, états et continuité, garde des requêtes. |
+| UX-01..05 | DEFERRED BY MORRIS vers lot UX/UI dédié après validation A ; écarts ouverts, pas acceptés. |
+| TRA-01, CA07/S6, ENV-01 | Réserves inchangées ; instrumentation ciblée PERF-01 IN, pas chantier transverse ; CA07/S6 NOT RUN ; isolation et gates obligatoires. |
+
+Morris confirme publication Quality DEV intégrale versionnée sur branche technique candidate et Review Handoff engineering séparé dans le même cycle ; pas de publication de données/secrets/builds. Voir §10 pour preuves, limites, responsabilités et ordre des gates. Aucun nouveau mandat technique exécuté par cette mise à jour D1 ; main non modifiée.
+
+### D15. Relais courant N07 — lot A validé en usage, finalisation UX/UI (13/12/2026)
+
+Le [suivi détaillé N07 §11](suivi-travaux-bilan-realisation.md) constitue le checkpoint courant. Candidat [53f6b44bb](https://github.com/mcleland147/sfia-workspace/commit/53f6b44bb0dbb36623143e549ca088a249ba0c0c), [handoff 270de503](https://github.com/mcleland147/sfia-workspace/blob/270de503750fb90033c6a16d1aa7362bf646e5fd/sfia-review-handoff/latest-chatgpt-review.md). Morris valide le lot A en usage (18/18 checklist HQA, avec réserves) et demande de passer au lot B. PERF-01 non bloquante selon Morris, mesures/scalabilité non prouvées ; COG-01 production LIVE Procura V3 acceptée au scénario ; FCT-04 HQA rapportée ; réserves techniques et preuves manquantes conservées au §11. Aucun verdict global de sécurité ou réception N07.
+
+UX-01/02 : structure, double encadrement, en-tête/onglets persistants et scroll ; UX-03 : inventaire, tests et Git ; UX-04 : pièces/sources et traçabilité ; UX-05 : visionneuse Travail ; UX-06 (nouvelle réserve Morris) : contrat dans une vraie fenêtre modale de consultation avec fermeture et état préservé, pas d'empilement dans le panneau ; UX-07 (observation ChatGPT) : finition éditoriale Markdown. Toutes OPEN pour le lot B, exigences détaillées au §11.3 et V0.14 §§4.1–4.8. Pas de refonte globale ni de changement de cognition/persistance. Préserver le lot A ; raccordements fonctionnels de présentation bornés aux données/lecteurs existants.
+
+N07 C3 NOT RECEIVED ; C4 NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED. TRA-01 et CA07/S6 différés. Publication source DEV et handoff obligatoires ; promotion RECETTE suivante sous GO distinct. D1 documentaire, aucune mutation code/main.
+
+### D16. RECETTE lot B — réserves finales ciblées (13/12/2026)
+
+Voir [suivi N07 §12](suivi-travaux-bilan-realisation.md). Candidat [0b69d75d](https://github.com/mcleland147/sfia-workspace/commit/0b69d75dc904f6f9dc815f29cdace71b9785881e), [handoff d09be5ca](https://github.com/mcleland147/sfia-workspace/blob/d09be5ca2e1f42812d482eba9542a381482fafcf/sfia-review-handoff/latest-chatgpt-review.md). Morris constate amélioration, accepte le principe de la modal et de la visionneuse, demande finition ; aucune réception globale. Captures runtime authentifié fournies en conversation, sans validation exhaustive de tous les parcours.
+
+| ID | État et sortie restante |
+| --- | --- |
+| UX-01 | OPEN : arbre trop lourd, titres historiques longs, actions mal placées. Alléger sans renommer les objets, aligner actions à droite. |
+| UX-02 | PARTIAL : en-tête/onglets persistants observés ; raccourcis disparaissent. Navigation secondaire Analyse persistante et active, retour Synthèse, scroll interne. |
+| UX-03 / FCT-03 | PARTIAL : inventaire amélioré, 3 fichiers observés V3 ; bouton à harmoniser et titre à clarifier. V2 prose 25 tests déclarés vs tableau Aucun et compteur Non établi ; préciser périmètre des données structurées et renvoi aux déclarations originales, sans parser Nora ni inventer. |
+| UX-04 | PARTIAL : cartes et pièces lisibles, répétitions et références d8 brutes. Regrouper seulement identités établies, préserver provenance, détails techniques secondaires et droits. |
+| UX-05 | HQA positive au périmètre observé ; non-régression et pleine largeur commune. |
+| UX-06 | HQA positive sur présentation modale ; titre dupliqué, fermeture et statut historique à finir ; preuves clavier/retour complet non exhaustives. |
+| UX-07 | OPEN : largeur Markdown 68ch et blocs rédactionnels ; pleine largeur et rendu Markdown fidèle. |
+| COG-01 | HQA antérieure maintenue sur fond cognitif ; finition éditoriale des futures productions autorisée par Morris, LIVE validation pending après modification. Aucun effet historique ni changement de cognition métier/orchestration. |
+
+Réserves ARCH/FCT/PERF historiques maintenues au périmètre non prouvé. SHA abrégé et commitShaVerified : réserve de provenance à contrôler sans élargir le lecteur. GO finition intégrée + livraison RECETTE dans le même mandat après gates, aucune PR/merge/adoption. Cycle 3 NOT RECEIVED ; cycle 4 NOT OPENED ; N08 NOT RUN. TRA-01 et CA07/S6 différés.
