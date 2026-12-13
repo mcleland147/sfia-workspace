@@ -1,1041 +1,1035 @@
-# SFIA STUDIO NEXT — Review Pack FULL
+# Review Pack — N07 cycle 2, finalisation ciblée
 
-Date : 2026-12-13 11:32 CET
-Cycle : N07 cycle 2 — régularisation finale et qualification des frontières
-Type : 8 — Delivery / implémentation
+Date : 13/12/2026, 12:17 CET
+Cycle : 8 — Delivery / implémentation
 Profil : CRITICAL
-Typologie : INC / EVOL
-Review Pack : FULL
+Base : bcd5b286fe46c3ed03e3a4aff69e77f53419d0b6
+Candidat : d73a2c5eaaa23512e01107cd0f23ab9abe082191
+Arbre web : d897c45fb9fa2d57f665d8e1926a82144053c051
+Périmètre du pack : uniquement ce qui suit bcd5b286. Aucun pack précédent recopié.
 
-## 1. Décision Morris
+## Git Truth
 
-Morris ne ouvre pas le cycle 3. Il demande de fermer les réserves techniques du cycle 2 sur le candidat `9dd8b5cfe1143f2c73c452b582271c207d17aa00`.
-Orientation A conservée. Aucune migration. N07 non reçu.
+Repository : mcleland147/sfia-workspace
+Worktree : /Users/morris/Projects/sfia-wt-next-governed-realization
+Branche : feat/next-realization-bilan
+HEAD initial : bcd5b286fe46c3ed03e3a4aff69e77f53419d0b6
+Arbre web initial : 2723774bd81ae6a1552e578bad995ecc57706de8
+origin/main : 3532536d2a224611e99ea77f83d17d3880c1f7ca
+Handoff initial : e80136667d4cd97bd333af5d164d544bcf872d6f
+Blob initial : 53257dd20a254aaad0d2ca5fbac1284579d1eeb4
+Arbre de travail avant modification : propre, hors .tmp-sfia-review/ vide.
+Aucun rebase, amend, merge de main, ni recréation de branche.
+Push fast-forward : bcd5b286f..d73a2c5ea sur origin/feat/next-realization-bilan.
+SHA local = SHA distant = d73a2c5eaaa23512e01107cd0f23ab9abe082191.
 
-Candidat final : `bcd5b286fe46c3ed03e3a4aff69e77f53419d0b6`.
-Arbre web : `2723774bd81ae6a1552e578bad995ecc57706de8`.
-Sources de production : commit `c97cecd7c0f1e7ab862dda4ae8731744fb31b3a2`. Le commit suivant ne modifie que le test de concurrence. `git diff c97cecd7..bcd5b286 -- projects/sfia-studio-next/web/src` est vide.
-Base de cette régularisation : `9dd8b5cf`.
-Main : `3532536d2a224611e99ea77f83d17d3880c1f7ca`.
+Commits de cette intervention :
 
-URL : https://github.com/mcleland147/sfia-workspace/commit/bcd5b286fe46c3ed03e3a4aff69e77f53419d0b6
+- 21cb2a5bc18fd22f92b9d81bd67bc0fd11407ec3 — écriture, reprise, provenance, projection, documentation.
+- d73a2c5eaaa23512e01107cd0f23ab9abe082191 — oracle de restauration du droit sur la source complémentaire. Test seul. Le src de 21cb2a5bc est inchangé par ce second commit.
 
-## 2. Git Truth
+## Sources lues
 
-Branche `feat/next-realization-bilan`. HEAD local et distant `bcd5b286fe46c3ed03e3a4aff69e77f53419d0b6`.
-Push fast-forward `9dd8b5cf..bcd5b286`.
-Commits :
+Méthode et template depuis main@3532536d, gouvernance Next (SEF, roadmap, nommage, environnements, versioning), décisions 03–12 décembre, conception V0.13 non mergée (c7b1e76f, blob 080005b4), as-built du bilan, dossier de réalisation, journal de sources, qualification Studio. Figma : N/A. Aucune modification visuelle.
 
-- `c97cecd7` fix(next): bind bilan writes to the admitted turn operation
-- `bcd5b286` test(next): race concurrent bilan complements and rectifications
+## Décision Morris
 
-Aucun amend, rebase ou merge de main. Seul `.tmp-sfia-review/` est non suivi.
-Handoff précédent : `384dc88db3f002e4513b2b3ddd2c54f3c832a851`, blob `0b45599bcc29029b0639fb5944c0bedaf791d095`.
+GO limité à la finalisation des quatre écarts bloquants de la revue de bcd5b286. Orientation A conservée. Cycle 3 non ouvert. Pas de migration, pas de second registre, pas de nouveau moteur de droits ni de moteur cognitif, pas de PR, pas de merge, pas de promotion.
 
-## 3. Écarts de 9dd8b5cf et causes
+## Causes racines
 
-L'admission `canonicalBilanOperation` était déposée, puis l'écriture suivait encore `reply.realizationBilan` en mémoire. Le rejeu UNKNOWN reconstituait le contrat et les effets D4, pas le bilan.
-`interpretD8Row` ne reconnaissait que `STUDIO_JUDGMENT:ABSENT`. Un bilan créé par `c43f7c3a`, porteur de `BILAN_CANONICAL_NO_STUDIO_VERDICT` et `EXPLICIT_ANALYSIS_HOLDER_NO_BUSINESS_VERDICT`, pouvait être lu comme un jugement `INDETERMINATE`.
-La lecture d'une restitution D8 ne poursuivait pas une page refusée pour budget sur l'offset demandé.
+A. writeRealizationBilan comparait l'objet admission fourni par l'appelant à l'empreinte de l'écriture. Il ne relisait pas canonicalBilanOperation dans la transaction. Le helper de test construisait cette admission en mémoire.
 
-## 4. Ce qui est raccordé
+B. recoverPersistedBilan, quand la lecture était restreinte, renvoyait not_written / CONTENT_RESTRICTED. L'effet enregistré était présenté comme absent.
 
-KEEP : orientation A, ligne D8, cinq textes, fencing, corrélation du contrat, allowlist, specialists exclus.
-ADAPT : l'écriture vérifie que l'opération, la cible et l'empreinte sont celles de l'admission. Le rejeu lit l'effet commis et n'écrit pas. L'ancien porteur sans `REQUALIFIED_AT` n'est pas un jugement. Un `INDETERMINATE` historique sans ces marqueurs le reste. Les sources consultées du tour sont stockées à part des références déclarées par Nora. La lecture du bilan est journalisée. La continuité signale le bilan sans en injecter le texte. Une page D8 non rendue laisse la frontière sur l'offset demandé.
-CREATE : aucun module. Les tests existants sont étendus.
-RETIRE : l'écriture depuis une production en mémoire qui divergerait de l'admission.
+C. consulted n'était posé qu'à la création, tronqué à 40 entrées. Complément et rectification ne l'enrichissaient pas. La lecture ne réévaluait que la réalisation cible. Le journal ne couvrait pas l'index, la restriction ni la divergence d'empreinte.
 
-## 5. Preuves
+D. projectBilanSurfaces acceptait un dossierFacts facultatif. Aucun service ne résolvait les faits auprès du dossier détenu.
 
-Commande :
+## KEEP / ADAPT / CREATE / RETIRE
 
-`unset DATABASE_URL && STUDIO_LANE=DEV STUDIO_ALLOW_SCRIPTED_GITHUB=1 STUDIO_GITHUB_PROVIDER=scripted SFIA_CURSOR_EFFECT_MODE=SCRIPTED SFIA_AUTONOMOUS_NORA_AVIS=0 npx vitest run --no-file-parallelism --testTimeout 90000 tests/integration/realization-bilan.pg.test.ts tests/integration/consultation-autonomy.pg.test.ts tests/unit/consultation-autonomy.test.ts`
+KEEP : ligne D8 unique, jeton de tour, empreinte d'admission, idempotence, jugement historique, continuité qui annonce le bilan sans l'injecter, projectBilanSurfaces comme composition interne, ToolSourceJournal, resolveStudioRestitutionAccess, assessRealizationDossier.
 
-`realization-bilan.pg.test.ts` : 10 PASS.
-`consultation-autonomy.pg.test.ts` : 3 PASS.
-`consultation-autonomy.test.ts` : 9 PASS.
+ADAPT : l'écriture relit l'admission stockée. La reprise distingue effet et accessibilité. Les sources consultées suivent les trois opérations. La lecture protège un texte qui dépend d'une autre réalisation devenue inaccessible. Le journal couvre les états réellement renvoyés. consultRealizationBilan alimente la composition.
 
-Oracles nouveaux :
+CREATE : aucune table, aucun module. consultRealizationBilan est une fonction du module existant.
 
-- Un porteur dont on retire `STUDIO_JUDGMENT:ABSENT` mais qui garde les deux marqueurs anciens a `studioJudgment` nul. Le texte du bilan reste.
-- Un tour UNKNOWN qui contient l'admission retrouve `already_recorded` et laisse une seule ligne.
-- Deux compléments concurrents du même ancrage : un `complemented`, un `already_recorded`, un seul complément.
-- Deux rectifications du même état : un `rectified`, un `conflict`, une seule trace.
-- Un Review Handoff de 490 008 caractères est relu sans trou. Une extension est accordée. La consommation dépasse 300 000 caractères.
-- Le tour scripté `postUserMessageAndNora` enregistre encore le bilan typé. Le fournisseur est simulé. Le Runner Agents SDK n'appelle pas l'outil : le test injecte l'objet que l'outil capturerait. La persistance, l'admission et PostgreSQL sont réels.
+RETIRE : l'admission appelante comme autorité d'écriture. Le plafond silencieux de 40 sources. Le résultat not_written lorsqu'un effet existe mais que son texte est retiré.
 
-`npx tsc --noEmit` : 0 erreur sous `src/`. 119 erreurs sous `tests/`. Aucune n'est dans les fichiers modifiés par cette régularisation. Le décompte est celui déjà observé sur `2b88adb2` et `9dd8b5cf`. La comparaison fichier par fichier avec un second `tsc` du commit de base n'a pas été relancée dans un second worktree.
+## Blast radius
 
-Build isolé des sources de `c97cecd7`, identiques à celles du tip : `kQ4Wj9OG_rbipsKnOvoC3`. Ce n'est pas le processus `next dev`.
+domains/proofs/realization-bilan.ts
+domains/conversation/service.ts
+domains/conversation/realization-bilan-tool.ts
+web/tests/integration/realization-bilan.pg.test.ts
+Notes as-built des documents réellement touchés.
+Non touchés : schema.ts, migrations, SEF, roadmap, ENV-01, versioning, V0.13, UX, RECETTE.
 
-## 6. Quality DEV
+## Tests avant correction
 
-Processus arrêté : PID 36732.
-Processus servi : PID `49025`, `next-server` 15.5.29, lancé par `next dev --turbopack -p 3100 -H 127.0.0.1`.
-URL : http://127.0.0.1:3100. `/login` : 200. Cette réponse ne prouve pas le bilan.
-Cwd : le répertoire `web` de ce worktree. Les sources servies sont celles du tip `bcd5b286`. Le commit de test ne change pas `src/`.
-Lane DEV. Version `0.0.0-dev`. Schéma `032_human_expression_anchor`. NO RELEASE.
-RECETTE : PID 43309, port 3200, toujours présent.
+L'écart A–D est celui constaté par la revue sur bcd5b286, au blob publié. Les oracles de ce candidat appellent la signature corrigée : ils ne se compilent pas tels quels sur l'ancienne signature, qui exigeait encore l'objet admission et n'exposait pas consultRealizationBilan. La preuve d'avant est le code publié à bcd5b286 (contrôle de l'objet appelant vers la ligne 350, retour not_written si restricted). La preuve d'après est l'exécution ci-dessous.
 
-## 7. Matrice RF2
+## Corrections effectives
 
-| Critère | Verdict | Preuve | Limite |
-|---|---|---|---|
-| RF2-01 Admission | PASS | L'écriture refuse `ADMISSION_DIVERGED`. Le tour scripté écrit l'objet admis. | |
-| RF2-02 Fencing | PASS | Révocation du jeton dans la transaction : `not_written`. | |
-| RF2-03 Reprise avant écriture | PASS | Sans ligne D8, le rejeu rend `ADMITTED_NOT_MATERIALIZED` et n'écrit pas. | Couvert par `recoverPersistedBilan` ; le test de rejeu exerce le cas où la ligne existe. |
-| RF2-04 Reprise après écriture | PASS | Tour UNKNOWN, `already_recorded`, une seule ligne. | |
-| RF2-05 Rejeu | PASS | Complément après rectification, rectification d'état périmé. | |
-| RF2-06 Annulation | PASS | Le rejeu terminal ne rappelle pas l'écriture. | Pas de statut d'annulation distinct de UNKNOWN. |
-| RF2-07 Concurrence | PASS | Créations, compléments et rectifications en transactions parallèles. | |
-| RF2-08 Vérité du résultat | PASS | Lignes « Bilan enregistré », « Complément déjà enregistré », « Bilan non enregistré ». | |
-| RF2-09 Provenance | PASS | Les sources CONSULTED ou PARTIAL du tour sont stockées dans `consulted`, séparées des références déclarées. | |
-| RF2-10 Journal du bilan | PASS | `readRealizationBilanPage` journalise la section réellement rendue, pas un refus. | |
-| RF2-11 Droits | PASS | Dépôt non lié : texte absent. Le rejeu restreint ne rend pas le corps. | |
-| RF2-12 Historique | PASS | Ancien porteur et INDETERMINATE réel distingués. | Aucune ligne de ce type n'a été cherchée dans la base DEV. |
-| RF2-13 Contrat | PASS | Version et empreinte du contrat enregistré. | |
-| RF2-14 Projection | PASS | `projectBilanSurfaces` prend les sources stockées. Les compléments restent dans l'analyse. Les livrables sans dossier sont `unknown`. | Le manifeste du handoff n'est pas recopié dans un second dossier. |
-| RF2-15 Continuité | PASS | La continuité annonce le bilan et son empreinte, sans le texte. | |
-| RF2-16 Continuation D8 | PASS | Handoff détenu, pages, extension, reconstruction. | |
-| RF2-17 Au-delà de 300k | PASS | Consommation `300000 + granted - remaining` supérieure à 300 000 sur ce handoff. | Preuve du mécanisme, pas de Nora LIVE. |
-| RF2-18 Pagination du bilan | PASS | Section longue reconstruite par pages contiguës dans le test de tour. | |
-| RF2-19 Tool | PASS avec limite | Le service admet le contrat typé. | Le Runner SDK n'exécute pas l'outil. Fournisseur simulé. |
-| RF2-20 Non-régression | PASS | Consultation 9 + 3. | |
-| RF2-21 Documentation | PASS | Notes as-built. V0.13 non modifié. | |
-| RF2-22 Quality DEV | PASS | PID 49025, tip servi, RECETTE intacte. | |
-| RF2-23 Publication | Voir le publisher. | | |
+Dans la transaction, après assertTurnFenceInTx : lecture de la commande, lecture de canonicalBilanOperation, contrôle du Pilote, du projet et de la conversation, contrôle de la tentative, de l'opération et de l'empreinte. ADMISSION_ABSENT, ADMISSION_DIVERGED ou ADMISSION_SCOPE : aucun effet. L'écriture matérialise l'opération dont l'empreinte est celle stockée.
 
-AC2 et RC2 restent tenus par les preuves précédentes, avec RF2 qui remplace les PASS déclarés sans la chaîne d'extension. RC2-14 est maintenant exercé par le handoff réel, pas par `admitConsultationExtension` seul.
+recoverPersistedBilan charge la ligne avant le contrôle d'accès. Sans correspondance d'opération : not_written, effectRecorded false. Avec correspondance et texte retiré : already_recorded, effectRecorded true, contentRestricted true, pas de corps. Le rejeu conversationnel UNKNOWN transporte ce résultat et ne passe pas le tour à COMPLETE.
 
-## 8. Fake / Real
+Une rectification qui ne change que les références est écrite, avec une ancre propre et la trace précédente. L'ancre historique d'une rectification sans références reste hash(commande|empreinte des cinq textes).
 
-DETERMINISTIC PROVEN : admission, reprise, concurrence, droits, pagination, dépassement de 300 000 caractères.
-NOT READY FOR REAL : Nora LIVE n'a pas produit le bilan. Le Runner SDK n'a pas appelé l'outil.
-S4 `af5c4879` et S5 `900750a8` ne sont pas rejoués. CA07 / S6 reste LIVE NOT RUN.
-Preuve humaine : demander à Nora, sur ce DEV, un bilan de S4, le relire, le compléter. Oracle : une ligne, cinq textes, pas de verdict Studio. Responsable : Morris.
+consulted est fusionné à la création, au complément et à la rectification, avec l'ancre d'opération, sans slice(0, 40). Une entrée déjà présente n'est pas dupliquée. consulted null reste null : un bilan ancien n'invente pas de sources et porte la limite CONSULTED_SOURCES_NOT_RECORDED.
 
-## 9. Réserves
+Si une source CONSULTED ou PARTIAL vise une autre tentative (realization:{id} ou bilan:{id}) et que resolveStudioRestitutionAccess refuse cette tentative, le texte du bilan est retiré, la ligne reste, le motif est DERIVED_SOURCE_RESTRICTED. Le rétablissement du plan autorisé rend le texte à nouveau lisible. Les pièces du dossier cible, lues par leurs propres droits, restent listées.
 
-Nora LIVE, navigateur, CA07. Ce ne sont pas des défauts d'admission, de reprise, de droits ou de concurrence.
+read_realization_bilan journalise : absence DISCOVERED, index DISCOVERED, restriction DENIED, divergence CONTRADICTORY, page partielle PARTIAL, page complète CONSULTED. Un refus n'est pas CONSULTED.
 
-## 10. Cycle 3
+consultRealizationBilan({ pilotId, projectId, attemptId }) relit le bilan autorisé et appelle assessRealizationDossier avec le manifeste détenu et le resultJson de la tentative. L'appelant ne fournit pas dossierFacts. Sans manifeste, les listes sont unknown, pas empty. L'analyse vient des cinq textes enregistrés.
 
-Non ouvert. Il peut consommer `readRealizationBilan`, `recoverPersistedBilan`, `projectBilanSurfaces` et la continuité. Il ne doit pas traiter un porteur ancien comme un jugement, ni réécrire un bilan pour l'afficher.
+## Tests après correction
 
-## 11. Verdict
+PostgreSQL isolé, sfia_next_e2e, pas DEV, pas RECETTE.
+
+web/tests/integration/realization-bilan.pg.test.ts : 15 PASS, puis l'oracle de restauration rejoué seul : PASS.
+
+Oracles :
+
+- A1 admission absente : refused / ADMISSION_ABSENT, zéro ligne.
+- A2 admission A stockée, écriture B cohérente en mémoire : refused / ADMISSION_DIVERGED, zéro ligne.
+- A3 mêmes arguments que l'admission : created, une ligne.
+- A4 autre Pilote : refused / ADMISSION_SCOPE.
+- A5 perte de propriété avant le verrou : le test existant « refuses a prepared attempt and a lost turn » reste PASS, not_written.
+- B2/B3 rejeu UNKNOWN d'une création, puis retrait d'accès : already_recorded, contentRestricted, statut non COMPLETE, une ligne, synthèse absente du résultat.
+- B4/B5 complément et rectification sans doublon : tests existants PASS. L'ancienne opération reste dans la trace.
+- B6 rectification de références seules : rectified, trace conservée, recommandation inchangée.
+- C provenance des trois opérations, restriction d'une autre réalisation, restauration du droit, pièce cible src/kept.ts toujours listée, déclaration cursor_declaration non promue en consultation.
+- D consultRealizationBilan sans dossierFacts injecté : contrat, synthèse enregistrée, filesCreated listed, testsDeclared listed, handoff détenu et non consulté, sans manifeste filesCreated unknown.
+
+Régressions directement concernées :
+
+- tests/unit/realization-dossier.test.ts : 18 PASS.
+- tests/integration/studio-qualification-rights.pg.test.ts : 2 PASS.
+- Suite de bail de restitution ml5-c24-fencing-lease.pg.test.ts : FAIL, claimB.claimed false. Le fichier claimRestitutionPipelineAtomic n'est pas dans le diff depuis bcd5b286. Ce n'est pas une régression de A–D. Non corrigé dans ce mandat.
+
+## Résultats
+
+A — ADMISSION OPPOSABLE : PASS. Chemin : writeRealizationBilan, transaction D8, admission relue.
+Limite : l'empreinte égale autorise l'écriture de l'objet appelant, parce qu'il est identique à l'admission stockée.
+
+B — REPRISE ET VÉRITÉ DE L'EFFET : PASS. Chemin : recoverPersistedBilan appelé par le rejeu UNKNOWN de postUserMessageAndNora.
+Limite : le cas « admission sans aucune ligne, rejeu conversationnel » passe par la même fonction et rend not_written ; le rejeu conversationnel exécuté est celui d'un effet déjà écrit, puis restreint.
+
+C — PROVENANCE ET DROITS DÉRIVÉS : PASS. Chemin : consulted sur les trois opérations, resolveStudioRestitutionAccess sur la tentative complémentaire, journal du lecteur.
+Limite : le contrôle dérivé porte sur les références realization:{tentative} et bilan:{tentative}. Un dépôt Git, un contrat ou un document interne cité sous une autre forme reste une provenance enregistrée. Aucun nouveau résolveur n'a été créé pour ces formes. Un bilan ancien sans consulted n'est pas restreint globalement.
+
+D — PROJECTIONS PROPRIÉTAIRES : PASS. Chemin : consultRealizationBilan, assessRealizationDossier, manifeste détenu.
+Limite : les faits viennent du manifeste et du resultJson existants. Une restitution seulement textuelle, sans manifeste, reste utilisable : les listes sont unknown. Aucun composant UX.
+
+## TypeScript
+
+tsc --noEmit sur bcd5b286 et sur le candidat avant le commit de test : 119 diagnostics identiques, 0 ajouté, 0 retiré, 0 erreur sous src/. Le commit de test ne change pas src/. Les erreurs historiques de tests ne sont pas reprises.
+
+## Lint et build
+
+eslint sur les fichiers modifiés : 0 erreur. Trois warnings préexistants dans service.ts (imports inutilisés).
+git diff --check : propre.
+Build de production isolé, copie hors du répertoire DEV, node_modules lié : BUILD_ID Wbhf9bxup_lfLfWyVIM4e. Ce BUILD_ID n'est pas le processus servi. La première collecte a échoué sans DATABASE_URL ; la seconde a eu l'environnement de lane présent, sans impression du secret. Les warnings de lint du build sont préexistants.
+
+## Fake / Real
+
+DETERMINISTIC PROVEN sur PostgreSQL isolé pour A, B, C, D.
+Fournisseur SIM pour le tour scripté et le rejeu. Le Runner Agents SDK n'exécute pas l'outil de bilan.
+Nora LIVE : NOT RUN. Navigateur : NOT RUN. CA07 : NOT RUN. RECETTE non modifiée.
+DETERMINISTIC PROVEN n'implique pas READY FOR REAL.
+
+## Documentation
+
+Notes courtes ajoutées dans delivery-history, suivi §46, registre §17, dossier de qualification, resultats-et-preuves, conducteur, contrat technique, contexte de Nora. product-version.ts reste 0.0.0-dev. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## Quality DEV
+
+Branche feat/next-realization-bilan.
+SHA servi par les sources du worktree : d73a2c5eaaa23512e01107cd0f23ab9abe082191.
+Processus : next dev --turbopack -p 3100 -H 127.0.0.1, cwd le web du worktree.
+next-server PID 68446, parent next dev PID 68442.
+URL : http://127.0.0.1:3100
+GET /login : 200. Ce n'est pas une preuve du bilan.
+Lane DEV. Version 0.0.0-dev. Schéma non migré ; dernier état rapporté 032_human_expression_anchor, non requêté dans ce cycle.
+Build isolé : Wbhf9bxup_lfLfWyVIM4e, distinct du processus next dev.
+RECETTE : PID 43309, port 3200, GET /login 200, non modifié.
+Ancien DEV PID 49025 arrêté avant ce redémarrage. Aucun travail cognitif en cours : seuls npm, next et postcss étaient présents.
+Redémarrage contrôlé après le push. Le processus a affiché un avertissement NODE_ENV non standard au démarrage, puis Ready. NODE_ENV du next-server écoutant n'était pas production.
+
+## Garde-fous conservés
+
+Plafond opérationnel D4 : 50 appels. L'enveloppe de test de 120 appels pour la preuve de 490 008 caractères reste une enveloppe de test. Huit pages : garde-fou transitoire. Aucun appel Nora LIVE. Aucun dispatch Cursor métier.
+
+## Verdict du candidat
+
+A PASS. B PASS. C PASS. D PASS.
+Aucune régression directe de ces quatre résultats.
+Réserves explicites : LIVE, navigateur, CA07, Runner SDK, formes de sources autres que realization: et bilan:, échec préexistant du bail de restitution hors diff.
 
 READY WITH RESERVES
 
-## 12. Diff depuis 9dd8b5cf
+Cycle 3 : NOT OPENED.
+N07 : IN PROGRESS, réception non prononcée.
+N08 : NOT RUN.
+R5 : IN PROGRESS. ML5 : OPEN. R6 : NOT STARTED.
+NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-Commande : `git diff --find-renames 9dd8b5cf..bcd5b286`.
-Les lignes de contexte vides sont vidées dans cette copie pour le contrôle d'espaces finaux.
+## Diff intégral depuis bcd5b286
 
-```
+Les lignes de contexte du diff qui n'étaient qu'un espace ont été vidées pour que la publication passe le contrôle d'espaces de fin. Nombre de ces lignes : 23
+
+```diff
+diff --git a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
+index bf95a8a9b..cb877c3a3 100644
+--- a/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
++++ b/projects/sfia-studio-next/architecture-technique/conducteur-cognitif-et-production-nora.md
+@@ -1,3 +1,7 @@
++# Note factuelle — 13/12/2026 — admission relue et reprise
++
++L'écriture relit `canonicalBilanOperation` dans la transaction. L'objet passé par l'appelant ne remplace pas cette admission. Un rejeu UNKNOWN ou FAILED retrouve l'effet sans le présenter comme un tour COMPLETE. Si le texte est restreint, l'effet reste `already_recorded` et le contenu n'est pas renvoyé. Une rectification qui ne change que les références est enregistrée avec sa trace.
++
+ # Note factuelle — 13/12/2026 — régularisation du bilan
+
+ L'outil capture toujours les cinq textes. Studio les écrit seulement si le tour est encore possédé au moment de la transaction. La réponse indique le résultat réel : enregistré, non modifié, ou non enregistré. Elle ne recolle pas la synthèse comme preuve.
+diff --git a/projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md b/projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md
+index 4e1524848..a741c6743 100644
+--- a/projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md
++++ b/projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md
+@@ -1,5 +1,7 @@
+ # SFIA Studio Next — Contrat technique intégré de réalisation : Travail avec Nora
+
++> As-built DEV 13/12/2026 : Studio relit l'admission durable avant d'écrire. Les sources consultées accompagnent la création, le complément et la rectification. `consultRealizationBilan` résout l'identité, l'analyse enregistrée et les faits du dossier à partir du Pilote, du projet et de la tentative. Voir le suivi §46.
++>
+ > As-built DEV 13/12/2026 : Nora capture un bilan en cinq textes. Studio l'enregistre après avoir confirmé la propriété du tour, sans verdict métier préalable. Le même bilan se relit, se complète et se rectifie. Un titre libre de Review Handoff n'est plus un motif d'incomplétude. Voir le suivi §43.
+ >
+ > As-built DEV 12/12/2026 : la continuation après enregistrement relit le contrat par les lecteurs existants et n'en enregistre pas un autre. Une conversation ordinaire découvre les tentatives du projet avant de lire un résultat. Le manifeste absent n'est plus affiché comme une exigence. Voir le suivi §39. Réception non prononcée.
+diff --git a/projects/sfia-studio-next/conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md b/projects/sfia-studio-next/conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md
+index cbfe46c11..427711048 100644
+--- a/projects/sfia-studio-next/conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md
++++ b/projects/sfia-studio-next/conception-fonctionnelle/contexte-et-conduite-gouvernee-de-nora.md
+@@ -1,6 +1,8 @@
+ # SFIA Studio Next — Spécification fonctionnelle
+ ## Contexte, méthode applicable et conduite gouvernée de Nora
+
++> As-built DEV 13/12/2026 : une lecture refusée, un index, une absence ou une empreinte divergente sont journalisés sans devenir CONSULTED. Le bilan n'est pas injecté dans le contexte initial.
++>
+ > As-built DEV 13/12/2026 : Nora choisit les réalisations, décisions et trajectoires à lire. Studio contrôle l'appartenance au projet, la page et le budget. Une lecture de restitution qui s'arrête laisse une frontière d'empreinte et d'offset. Le bilan n'est pas injecté dans le contexte initial : Nora le découvre puis le lit. Le contexte initial des décisions applicables reste court.
+
+ | Métadonnée | Valeur |
+diff --git a/projects/sfia-studio-next/conception-fonctionnelle/resultats-et-preuves.md b/projects/sfia-studio-next/conception-fonctionnelle/resultats-et-preuves.md
+index d5b7e19bd..bd7e3a098 100644
+--- a/projects/sfia-studio-next/conception-fonctionnelle/resultats-et-preuves.md
++++ b/projects/sfia-studio-next/conception-fonctionnelle/resultats-et-preuves.md
+@@ -1,5 +1,7 @@
+ # SFIA Studio Next — Spécification fonctionnelle R2
+
++> As-built DEV 13/12/2026 : l'écriture du bilan relit l'admission du tour. Un effet enregistré reste identifiable si son texte devient inaccessible. Une source complémentaire perdue protège le texte qui en dépend sans effacer le bilan. La lecture des livrables part des faits détenus. Voir le suivi §46.
++>
+ > As-built DEV 13/12/2026 : un bilan Nora unique par tentative est enregistré sans qualification Studio préalable. Il se complète et se rectifie. Le texte courant est le texte corrigé. La trace antérieure reste. Voir le suivi du macro-lot.
+ >
+ > As-built DEV 12/12/2026 : une conversation ordinaire peut identifier les réalisations du projet et consulter un rapport, un Review Handoff ou une production déjà disponibles. Plusieurs tentatives ne sont pas départagées. Disponible n'est pas conforme, et conforme n'est pas accepté. La qualification de conformité reste N07. Voir le suivi §39.
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md
-index 814acc9d8..f68faab07 100644
+index f68faab07..476ca1ed8 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md
 @@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
  La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
-+## 16. Cycle 2 N07 — régularisation finale — 13/12/2026
++## 17. Cycle 2 N07 — finalisation ciblée — 13/12/2026
 +
-+L'écriture refuse une production qui ne correspond pas à l'admission du tour. Le rejeu d'un tour UNKNOWN retrouve le bilan déjà commis. Un porteur ancien, avec les marqueurs d'avant `STUDIO_JUDGMENT:ABSENT`, n'est pas un jugement. La lecture d'un handoff détenu dépasse 300 000 caractères par extension de la même pièce. CA07 / S6 reste LIVE NOT RUN.
++La revue de `bcd5b286` laissait quatre écarts. L'admission transmise par l'appelant n'était pas relue. Une restriction de contenu était rendue comme une absence d'effet. Les sources d'un complément ou d'une rectification n'étaient pas ajoutées, et leurs droits n'étaient pas réévalués. Les projections attendaient encore des faits fournis par l'appelant. Ces quatre points sont repris sur les services existants. CA07 / S6 reste LIVE NOT RUN. Le cycle 3 n'est pas ouvert.
 +
- ## 15. Cycle 2 N07 — régularisation — 13/12/2026
+ ## 16. Cycle 2 N07 — régularisation finale — 13/12/2026
 
- Le marqueur `STUDIO_JUDGMENT:ABSENT` empêche de lire une ligne de bilan comme une qualification. Un verdict historique, y compris INDETERMINATE, reste. L'ancienne attache d'analyse et la requalification ne remplacent plus le markdown du bilan. L'écriture exige le contrat enregistré et le jeton du tour. Le rejeu d'un complément ne dépend plus de l'empreinte des cinq textes. CA07 / S6 reste LIVE NOT RUN.
+ L'écriture refuse une production qui ne correspond pas à l'admission du tour. Le rejeu d'un tour UNKNOWN retrouve le bilan déjà commis. Un porteur ancien, avec les marqueurs d'avant `STUDIO_JUDGMENT:ABSENT`, n'est pas un jugement. La lecture d'un handoff détenu dépasse 300 000 caractères par extension de la même pièce. CA07 / S6 reste LIVE NOT RUN.
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-index f4614b72b..fbed07818 100644
+index fbed07818..d9ec9a022 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
 @@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
  Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
-+## 45. N07 cycle 2 — régularisation finale — 13/12/2026
++## 46. N07 cycle 2 — finalisation ciblée — 13/12/2026
 +
-+L'admission durable du bilan est l'opération écrite. Le rejeu d'un tour interrompu retrouve le bilan déjà enregistré. La continuité signale le bilan sans le réinjecter. Les sources consultées du tour sont conservées à part des déclarations de Nora. Réception non prononcée.
++Quatre écarts de la revue sur `bcd5b286` sont repris sans rouvrir le cycle. L'admission durable est relue dans la transaction d'écriture. La reprise distingue un effet enregistré d'un texte inaccessible. La provenance des trois opérations est conservée, et un droit retiré sur une source complémentaire protège le texte qui en dépend. `consultRealizationBilan` compose l'identité, l'analyse enregistrée et les faits du dossier détenu. Le parcours visuel reste au cycle 3. Réception non prononcée.
 +
- ## 44. N07 cycle 2 — régularisation — 13/12/2026
+ ## 45. N07 cycle 2 — régularisation finale — 13/12/2026
 
- Même orientation, sans migration. Le jugement Studio et le bilan Nora se lisent séparément. L'écriture du bilan vérifie le contrat enregistré, l'état de réalisation et le jeton du tour dans la même transaction. Les projections de livrables et de sources ne transforment plus les compléments en faits vérifiés. Réception non prononcée.
+ L'admission durable du bilan est l'opération écrite. Le rejeu d'un tour interrompu retrouve le bilan déjà enregistré. La continuité signale le bilan sans le réinjecter. Les sources consultées du tour sont conservées à part des déclarations de Nora. Réception non prononcée.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 836f893ee..394211f6a 100644
+index 394211f6a..0fca2dbab 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale
++## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, finalisation ciblée
 +
-+L'écriture du bilan correspond à l'opération admise dans le tour. Un rejeu retrouve l'effet déjà commis sans le réécrire. Un bilan du candidat précédent, porteur des anciens marqueurs, n'est pas lu comme un jugement. Une lecture de handoff dépasse 300 000 caractères par les pages et l'extension existantes. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée.
++L'écriture relit l'admission stockée sur le tour. Une admission absente, divergente ou hors périmètre ne produit pas de bilan. Un effet déjà enregistré reste identifiable lorsque son texte est retiré. Les sources consultées suivent la création, le complément et la rectification. Une source complémentaire devenue inaccessible retire le texte dérivé sans effacer la ligne. La lecture du bilan et de ses livrables part du Pilote, du projet et de la tentative. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée. Cycle 3 non ouvert.
 +
- ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation
+ ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale
 
- Le bilan reste dans la ligne D8. Une ligne porteuse n'est pas une qualification : le marqueur `STUDIO_JUDGMENT:ABSENT` distingue l'absence de jugement d'un INDETERMINATE historique. L'écriture est tenue par le jeton du tour. Un complément rejoué après rectification ne se duplique pas. La lecture d'une section suit la page de 64 000 caractères. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée.
+ L'écriture du bilan correspond à l'opération admise dans le tour. Un rejeu retrouve l'effet déjà commis sans le réécrire. Un bilan du candidat précédent, porteur des anciens marqueurs, n'est pas lu comme un jugement. Une lecture de handoff dépasse 300 000 caractères par les pages et l'extension existantes. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée.
 diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-index 7a9bc1ea3..cfd19f4ec 100644
+index cfd19f4ec..1dd9b8085 100644
 --- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
 +++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
 @@ -1,5 +1,9 @@
  # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale, non reçu
++## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, finalisation ciblée, non reçu
 +
-+Neuf tests PostgreSQL du bilan PASS, dont le rejeu sans réécriture, l'ancien porteur sans jugement, et la lecture d'un Review Handoff au-delà de 300 000 caractères avec extension. Nora LIVE et le navigateur restent NOT RUN. Réception non prononcée.
++Les oracles PostgreSQL du bilan couvrent l'admission relue, la reprise d'un effet dont le texte est retiré, une source complémentaire devenue inaccessible, et la composition des livrables depuis le dossier détenu. Nora LIVE, le navigateur et CA07 restent NOT RUN. Réception non prononcée. Cycle 3 non ouvert.
 +
- ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2 régularisé, non reçu
+ ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale, non reçu
 
- La ligne D8 d'un bilan sans jugement porte `STUDIO_JUDGMENT:ABSENT`. Un INDETERMINATE historique sans ce marqueur reste un jugement. L'écriture refuse une tentative seulement préparée, un contrat non corrélé et un tour dont le jeton a disparu. Un tour scripté a enregistré un bilan, puis la lecture paginée a repris une analyse longue. Nora LIVE reste NOT RUN. Réception non prononcée.
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index bdcf08e6e..5f3ba8b18 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -1389,6 +1389,7 @@ async function runLiveWithToolsInner(
-             pilotId: input.toolScope.pilotId,
-             projectId: input.toolScope.projectId,
-             budget: sharedToolBudget,
-+            journal: sourceJournal,
-           }),
-         ];
-       }
+ Neuf tests PostgreSQL du bilan PASS, dont le rejeu sans réécriture, l'ancien porteur sans jugement, et la lecture d'un Review Handoff au-delà de 300 000 caractères avec extension. Nora LIVE et le navigateur restent NOT RUN. Réception non prononcée.
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
-index 6fc4fdbca..ae6a8b49c 100644
+index ae6a8b49c..1d2e54e8e 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
-@@ -8,6 +8,7 @@ import { tool } from "@openai/agents";
- import { createHash } from "node:crypto";
- import { readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
- import { chargeReturnedPayload, consumeConsultationCall, settleTextConsultation, type ConsultationBudget } from "./consultation-budget";
-+import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
-
- const ORIGINS = [
-   "cursor_declaration",
-@@ -67,7 +68,12 @@ export function buildRealizationBilanTool(input: { pilotId: string; projectId: s
-   });
- }
-
--export function buildRealizationBilanReadTool(input: { pilotId: string; projectId: string; budget?: ConsultationBudget }) {
-+export function buildRealizationBilanReadTool(input: {
-+  pilotId: string;
-+  projectId: string;
-+  budget?: ConsultationBudget;
-+  journal?: ToolSourceJournal | null;
-+}) {
-   return tool({
-     name: "read_realization_bilan",
-     description:
-@@ -88,6 +94,7 @@ export async function readRealizationBilanPage(input: {
-   projectId: string;
-   attemptId: string;
-   budget?: ConsultationBudget;
-+  journal?: ToolSourceJournal | null;
-   section?: "index" | "synthesis" | "analysis" | "gaps" | "impact" | "recommendation" | "complements" | "rectifications";
-   offset?: number;
-   maxChars?: number;
-@@ -101,7 +108,10 @@ export async function readRealizationBilanPage(input: {
-         projectId: input.projectId,
-         attemptId: input.attemptId,
-       });
--      if (!read.found) return chargeReturnedPayload(input.budget, { found: false, reason: read.reason });
-+      if (!read.found) {
-+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: read.reason });
-+        return chargeReturnedPayload(input.budget, { found: false, reason: read.reason });
-+      }
+@@ -113,6 +113,7 @@ export async function readRealizationBilanPage(input: {
+         return chargeReturnedPayload(input.budget, { found: false, reason: read.reason });
+       }
        if (read.restricted) {
++        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DENIED", notes: read.reason });
          return chargeReturnedPayload(input.budget, {
            found: true,
-@@ -141,7 +151,7 @@ export async function readRealizationBilanPage(input: {
-           contentFingerprint: read.bilan.contentFingerprint,
-         });
+           restricted: true,
+@@ -122,6 +123,7 @@ export async function readRealizationBilanPage(input: {
        }
--      return settleTextConsultation({
-+      const page = settleTextConsultation({
-         budget: input.budget,
-         content: text,
-         offset: input.offset,
-@@ -157,6 +167,19 @@ export async function readRealizationBilanPage(input: {
-           ...view,
+       const section = input.section ?? "index";
+       if (section === "index") {
++        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: "INDEX" });
+         return chargeReturnedPayload(input.budget, {
+           found: true,
+           section: "index",
+@@ -143,6 +145,7 @@ export async function readRealizationBilanPage(input: {
+       const text = sectionText(read.bilan, section);
+       const fingerprint = createHash("sha256").update(text, "utf8").digest("hex");
+       if (input.expectedSha256 && input.expectedSha256 !== fingerprint) {
++        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "CONTRADICTORY", notes: "BILAN_CHANGED" });
+         return chargeReturnedPayload(input.budget, {
+           found: true,
+           section,
+@@ -168,7 +171,9 @@ export async function readRealizationBilanPage(input: {
          }),
        });
-+      const coverage = page.coverage === "COMPLETE" ? "CONSULTED" : page.coverage === "PARTIAL" ? "PARTIAL" : "DENIED";
-+      if (page.coverage !== "DENIED") {
-+        recordToolSource(input.journal, {
-+          kind: "REPORT",
-+          ref: `bilan:${input.attemptId}:${section}`,
-+          coverage,
-+          versionOrSha: fingerprint,
-+          ranges: typeof page.charOffset === "number" && typeof page.charsReturned === "number"
-+            ? [`c:${page.charOffset}-${page.charOffset + page.charsReturned}`]
-+            : undefined,
-+        });
-+      }
-+      return page;
- }
-
- function sectionText(bilan: RealizationBilan, section: string): string {
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-continuity-context.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-continuity-context.ts
-index 78336ca0f..f275874b1 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/realization-continuity-context.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/realization-continuity-context.ts
-@@ -60,6 +60,8 @@ export type RealizationContinuityContext = {
-   snapshotRef: string | null;
-   observedSnapshotRef: string | null;
-   analysisAvailable: boolean;
-+  bilanAvailable: boolean;
-+  bilanFingerprint: string | null;
-   opinion: string | null;
-   summary: string | null;
-   gaps: string[];
-@@ -194,6 +196,7 @@ export async function resolveRealizationContinuityContext(input: {
-     snapshotRef: requalified ? observed : currentSnapshot,
-     observedSnapshotRef: observed,
-     analysisAvailable: Boolean(analysis),
-+    ...(await canonicalBilanAvailability(input)),
-     opinion: analysis?.opinion ?? null,
-     summary: analysis?.summary ?? null,
-     gaps: analysis ? analysis.gaps.map((gap) => `${gap.nature}: ${gap.title}: ${gap.finding}`) : [],
-@@ -370,6 +373,19 @@ function readableText(value: { coverage?: string; content?: string | null }): st
-   return value.content;
- }
-
-+async function canonicalBilanAvailability(input: {
-+  pilotId: string;
-+  projectId: string;
-+  attemptId: string;
-+}): Promise<{ bilanAvailable: boolean; bilanFingerprint: string | null }> {
-+  const { readRealizationBilan } = await import("@/domains/proofs/realization-bilan");
-+  const read = await readRealizationBilan(input);
-+  if (!read.found || read.restricted || !("bilan" in read)) {
-+    return { bilanAvailable: false, bilanFingerprint: read.found && read.restricted ? read.contentFingerprint : null };
-+  }
-+  return { bilanAvailable: true, bilanFingerprint: read.bilan.contentFingerprint };
-+}
-+
- function empty(
-   attemptId: string,
-   status: RealizationContinuityStatus,
-@@ -387,6 +403,8 @@ function empty(
-     snapshotRef: null,
-     observedSnapshotRef,
-     analysisAvailable: false,
-+    bilanAvailable: false,
-+    bilanFingerprint: null,
-     opinion: null,
-     summary: null,
-     gaps: [],
-@@ -424,10 +442,12 @@ export function continuityContextSnippets(context: RealizationContinuityContext)
-     `contrat=${context.contractId ?? "absent"} version=${context.contractVersion ?? "absente"} empreinte=${context.contractFingerprint ?? "absente"}`,
-     `tentative=${context.attemptId} dossier=${context.dossierVersion ?? "absente"} qualification=${context.qualificationId ?? "absente"} snapshot=${context.snapshotRef ?? "absent"}`,
-   ];
--  if (context.analysisAvailable && context.summary) {
--    lines.push(`Avis déjà produit (${context.opinion ?? "indéterminé"}) : ${context.summary}`);
-+  if (context.bilanAvailable) {
-+    lines.push(`Bilan canonique disponible, empreinte ${context.bilanFingerprint ?? "non établie"}. Le lire avec read_realization_bilan. Ne pas relancer l'analyse et ne pas l'écrire à nouveau.`);
-+  } else if (context.analysisAvailable && context.summary) {
-+    lines.push(`Avis historique (${context.opinion ?? "indéterminé"}) : ${context.summary}`);
-   } else {
--    lines.push("Analyse Nora absente. Poursuivre avec les faits accessibles et signaler cette limite. Ne pas inventer d'avis.");
-+    lines.push("Bilan canonique absent. Un avis historique n'en est pas un substitut. Ne pas inventer de bilan.");
-   }
-   for (const criterion of context.criteria) {
-     const proofs = criterion.evidenceRefs.join(", ");
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
-index 54c35611e..83f8bc82c 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
-@@ -60,7 +60,7 @@ export async function listProjectRealizations(input: {
-   pilotId: string;
-   projectId: string;
-   offset?: number;
--  budget?: { remainingChars: number; remainingCalls?: number };
-+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
-   journal?: ToolSourceJournal | null;
- }) {
-   if (!consumeConsultationCall(input.budget)) {
-@@ -113,7 +113,7 @@ export async function readRecordedRealization(input: {
-   offset?: number;
-   maxChars?: number;
-   expectedSha256?: string;
--  budget?: { remainingChars: number; remainingCalls?: number };
-+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
-   journal?: ToolSourceJournal | null;
- }) {
-   const row = await owned(input);
-@@ -157,13 +157,28 @@ export async function readRecordedRealization(input: {
-   if (!consumeConsultationCall(input.budget)) {
-     return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
-   }
-+  const sourceRefForBudget = input.part === "production" && input.path
-+    ? `realization:${row.attemptId}:production:${input.path}`
-+    : `realization:${row.attemptId}:${input.part}`;
-   const reserved = reserveConsultationChars(input.budget, Math.min(TEXT_READ_MAX_CHARS + 8_000, (input.maxChars ?? TEXT_READ_MAX_CHARS) + 8_000));
-   if (input.budget && reserved <= 0) {
-+    const prior = input.budget.readBoundaries?.find((item) => item.sourceRef === sourceRefForBudget);
-+    if (prior) {
-+      noteConsultationBoundary(input.budget, {
-+        sourceRef: sourceRefForBudget,
-+        fingerprint: prior.fingerprint,
-+        nextOffset: input.offset ?? 0,
-+      });
-+    }
-     return {
-       found: true,
-       attemptId: row.attemptId,
-       coverage: "DENIED" as const,
-       reason: "CONSULTATION_BUDGET_EXHAUSTED",
-+      sourceRef: sourceRefForBudget,
-+      fingerprint: prior?.fingerprint ?? null,
-+      nextCharOffset: input.offset ?? 0,
-+      charsCharged: 0,
-       distinction: NOT_CONFORMANCE,
-     };
-   }
-@@ -191,11 +206,27 @@ export async function readRecordedRealization(input: {
-           : await readHeldProduction(scope, input.path!.trim(), request);
-     const readingRecord = reading as {
-       coverage?: string;
-+      reason?: string;
-       contentSha256?: string;
-       nextCharOffset?: number | null;
-       charOffset?: number;
-       charsReturned?: number;
-     };
-+    if (
-+      input.budget &&
-+      readingRecord.coverage === "DENIED" &&
-+      /BUDGET|EXHAUSTED/i.test(readingRecord.reason ?? "")
-+    ) {
-+      const prior = input.budget.readBoundaries?.find((item) => item.sourceRef === sourceRefForBudget);
-+      const fingerprint = readingRecord.contentSha256 ?? prior?.fingerprint;
-+      if (fingerprint) {
-+        noteConsultationBoundary(input.budget, {
-+          sourceRef: sourceRefForBudget,
-+          fingerprint,
-+          nextOffset: input.offset ?? 0,
-+        });
-+      }
-+    }
-     const sourceRef = input.part === "production" && input.path
-       ? `realization:${row.attemptId}:production:${input.path}`
-       : `realization:${row.attemptId}:${input.part}`;
-@@ -213,11 +244,12 @@ export async function readRecordedRealization(input: {
-     const outer = JSON.stringify(payload).length;
-     if (input.budget && outer > reserved) {
-       refundConsultationChars(input.budget, reserved);
--      if (readingRecord.contentSha256 && typeof readingRecord.charOffset === "number") {
-+      const nextOffset = input.offset ?? 0;
-+      if (readingRecord.contentSha256) {
-         noteConsultationBoundary(input.budget, {
-           sourceRef,
-           fingerprint: readingRecord.contentSha256,
--          nextOffset: readingRecord.charOffset,
-+          nextOffset,
-         });
-       }
-       return {
-@@ -274,7 +306,7 @@ export async function readRecordedRealization(input: {
- export function buildRealizationDiscoveryTools(scope: {
-   pilotId: string;
-   projectId: string;
--  budget?: { remainingChars: number; remainingCalls?: number };
-+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
-   journal?: ToolSourceJournal | null;
- }) {
-   const listTool = tool({
+       const coverage = page.coverage === "COMPLETE" ? "CONSULTED" : page.coverage === "PARTIAL" ? "PARTIAL" : "DENIED";
+-      if (page.coverage !== "DENIED") {
++      if (page.coverage === "DENIED") {
++        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "DENIED", notes: "reason" in page ? String(page.reason) : "DENIED" });
++      } else {
+         recordToolSource(input.journal, {
+           kind: "REPORT",
+           ref: `bilan:${input.attemptId}:${section}`,
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 1b0e8879d..7b2ec9aba 100644
+index 7b2ec9aba..b59ef0756 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -91,6 +91,7 @@ import {
-   findUnresolvedSiblingTurns,
-   markTurnUnknown,
-   requireTurnOwnership,
-+  readCanonicalBilanAdmission,
-   reserveTurnCommand,
-   stashTurnQualification,
-   touchTurnLease,
-@@ -1673,6 +1674,14 @@ export async function postUserMessageAndNora(
-         fromJsonEffects: replayKnowledgeEffects,
-       });
-       const { findPersistedContractByOperation } = await import("@/domains/execution/realization-continuity");
-+      const admission = readCanonicalBilanAdmission(reserved.resultJson);
-+      const recoveredBilan = admission && ctx.project?.id
-+          ? await (await import("@/domains/proofs/realization-bilan")).recoverPersistedBilan({
-+            pilotId,
-+            projectId: ctx.project.id,
-+            admission: admission as import("@/domains/proofs/realization-bilan").BilanAdmission,
-+          })
-+        : null;
-       const recoveredContract = ctx.project?.id
-         ? await findPersistedContractByOperation({
-             pilotId,
-@@ -1715,6 +1724,7 @@ export async function postUserMessageAndNora(
-         capitalisationLimit: reconstituted.capitalisationLimit,
-         documentSave: reconstituted.documentSave,
-         knowledgeEffects,
-+        realizationBilan: recoveredBilan,
-       });
-     }
-     return presentReplay(
-@@ -2503,14 +2513,31 @@ export async function postUserMessageAndNora(
-     const captured = reply.realizationBilan;
-     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
-       try {
-+        if (!bilanAdmission) {
-+          realizationBilan = {
-+            result: "not_written",
-+            attemptId: captured.attemptId,
-+            contentFingerprint: null,
-+            reason: "ADMISSION_ABSENT",
-+          };
-+        } else {
+@@ -955,6 +955,10 @@ export type TurnResult = {
+     attemptId: string;
+     contentFingerprint: string | null;
+     reason: string | null;
++    /** True when the admitted operation has a durable row. Restriction does not clear it. */
++    effectRecorded?: boolean;
++    /** True when that row exists and its text is withheld. */
++    contentRestricted?: boolean;
+   } | null;
+   /** C17 — cognitive work filiation for continuity / READY. */
+   cognitiveWork?: {
+@@ -2524,7 +2528,6 @@ export async function postUserMessageAndNora(
          const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
--        const { attemptId, result: _ignored, ...rest } = captured;
--        void _ignored;
-+        const consulted = (reply.observedToolSources ?? [])
-+          .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
-+          .slice(0, 40)
-+          .map((source) => ({
-+            ref: source.ref,
-+            kind: source.kind,
-+            coverage: source.coverage,
-+            versionOrSha: source.versionOrSha ?? null,
-+          }));
-         const recorded = await writeRealizationBilan({
-           pilotId,
+         const consulted = (reply.observedToolSources ?? [])
+           .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
+-          .slice(0, 40)
+           .map((source) => ({
+             ref: source.ref,
+             kind: source.kind,
+@@ -2536,7 +2539,6 @@ export async function postUserMessageAndNora(
            projectId: ctx.project.id,
--          attemptId,
--          write: rest,
-+          attemptId: bilanAdmission.attemptId,
-+          write: bilanAdmission.write,
-+          admission: bilanAdmission,
-+          consulted,
+           attemptId: bilanAdmission.attemptId,
+           write: bilanAdmission.write,
+-          admission: bilanAdmission,
+           consulted,
            operationAnchor: reserved.commandId,
            turnFence: {
-             commandId: reserved.commandId,
-@@ -2520,14 +2547,15 @@ export async function postUserMessageAndNora(
-         });
-         realizationBilan = {
-           result: recorded.result,
--          attemptId,
-+          attemptId: bilanAdmission.attemptId,
-           contentFingerprint: "bilan" in recorded ? recorded.bilan?.contentFingerprint ?? null : null,
-           reason: "reason" in recorded ? recorded.reason ?? null : null,
-         };
--        const outcome = bilanOutcomeLine(recorded.result);
-+        const outcome = bilanOutcomeLine(recorded.result, bilanAdmission.operation);
-         if (outcome && !reply.content.includes(outcome)) {
-           reply = { ...reply, content: `${reply.content.trim()}\n\n${outcome}`.trim() };
-         }
-+        }
-       } catch (bilanErr) {
-         realizationBilan = {
-           result: "not_written",
-@@ -6238,18 +6266,27 @@ async function admittedBilanOperation(
-   commandId: string,
- ) {
-   if (!submission) return null;
--  const { createHash } = await import("node:crypto");
-+  const { fingerprintBilanAdmission } = await import("@/domains/proofs/realization-bilan");
-+  const { attemptId, result: _ignored, ...write } = submission as {
-+    attemptId: string;
-+    operation: "create" | "complement" | "rectify";
-+    result?: string;
-+  } & import("@/domains/proofs/realization-bilan").BilanWrite;
-+  void _ignored;
-   return {
-     commandId,
--    fingerprint: createHash("sha256").update(JSON.stringify(submission), "utf8").digest("hex"),
--    attemptId: submission.attemptId,
--    operation: submission.operation,
--    write: submission,
-+    fingerprint: fingerprintBilanAdmission({ attemptId, operation: write.operation, write }),
-+    attemptId,
-+    operation: write.operation,
-+    write,
-   };
- }
-
--function bilanOutcomeLine(result: string): string | null {
--  if (result === "created" || result === "already_recorded") return "Bilan enregistré.";
-+function bilanOutcomeLine(result: string, operation?: string): string | null {
-+  if (result === "created") return "Bilan enregistré.";
-+  if (result === "already_recorded" && operation === "complement") return "Complément déjà enregistré.";
-+  if (result === "already_recorded" && operation === "rectify") return "Rectification déjà enregistrée.";
-+  if (result === "already_recorded") return "Bilan déjà enregistré.";
-   if (result === "complemented") return "Complément enregistré.";
-   if (result === "rectified") return "Bilan rectifié.";
-   if (result === "conflict") return "Bilan non modifié.";
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/turn-command.ts b/projects/sfia-studio-next/web/src/domains/conversation/turn-command.ts
-index 03695993f..deb3c83d5 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/turn-command.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/turn-command.ts
-@@ -673,6 +673,28 @@ function preserveDurableAdmission(
-   }
- }
-
-+export function readCanonicalBilanAdmission(
-+  resultJson: string | null,
-+): CanonicalBilanAdmission | null {
-+  if (!resultJson) return null;
-+  try {
-+    const parsed = JSON.parse(resultJson) as { canonicalBilanOperation?: CanonicalBilanAdmission };
-+    const admission = parsed.canonicalBilanOperation;
-+    if (
-+      !admission ||
-+      typeof admission.commandId !== "string" ||
-+      typeof admission.fingerprint !== "string" ||
-+      typeof admission.attemptId !== "string" ||
-+      (admission.operation !== "create" && admission.operation !== "complement" && admission.operation !== "rectify")
-+    ) {
-+      return null;
-+    }
-+    return admission;
-+  } catch {
-+    return null;
-+  }
-+}
-+
- export function readCanonicalContractAdmission(
-   resultJson: string | null,
- ): CanonicalContractAdmission | null {
 diff --git a/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts b/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
-index 2cf88d468..0f8724ed4 100644
+index 0f8724ed4..518763026 100644
 --- a/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
 +++ b/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
-@@ -82,6 +82,8 @@ export type RealizationBilan = {
-   productionCommandId: string | null;
+@@ -15,7 +15,7 @@ import {
+   technicalContracts,
+ } from "@/db/schema";
+ import { newId } from "@/lib/ids";
+-import { assertTurnFenceInTx, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
++import { assertTurnFenceInTx, readCanonicalBilanAdmission, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
+
+ export const BILAN_MARKER = "BILAN_CANONICAL_NO_STUDIO_VERDICT";
+ export const BILAN_PREFIX = "nora-realization-bilan/v1\n";
+@@ -44,6 +44,7 @@ export type BilanRectification = {
+     gaps: string;
+     impact: string;
+     recommendation: string;
++    references?: BilanReference[] | null;
+   };
+ };
+
+@@ -83,7 +84,7 @@ export type RealizationBilan = {
    sourceMessageId: string | null;
    producedAt: string | null;
-+  /** Null when this bilan was stored before consulted sources were kept. An empty array was established and empty. */
-+  consulted: Array<{ ref: string; kind: string; coverage: string; versionOrSha: string | null }> | null;
+   /** Null when this bilan was stored before consulted sources were kept. An empty array was established and empty. */
+-  consulted: Array<{ ref: string; kind: string; coverage: string; versionOrSha: string | null }> | null;
++  consulted: Array<{ ref: string; kind: string; coverage: string; versionOrSha: string | null; operationAnchor?: string | null }> | null;
  };
 
  export type BilanWrite =
-@@ -139,6 +141,7 @@ export function parseBilan(markdown: string | null | undefined): RealizationBila
-       productionCommandId: parsed.productionCommandId ?? null,
-       sourceMessageId: parsed.sourceMessageId ?? null,
-       producedAt: parsed.producedAt ?? null,
-+      consulted: Array.isArray(parsed.consulted) ? parsed.consulted : null,
-       stateFingerprint: "",
-     };
-     normalized.stateFingerprint = parsed.stateFingerprint || bilanStateFingerprint(normalized);
-@@ -174,7 +177,14 @@ export function interpretD8Row(row: {
-   }
-   const limits = limitList(row.limitsJson);
-   const canonicalBilan = parseBilan(row.noraAnalysisMarkdown);
--  const judgmentAbsent = limits.includes(STUDIO_JUDGMENT_ABSENT);
-+  const requalified = limits.some((item) => item.startsWith("REQUALIFIED_AT:"));
-+  const legacyHolder =
-+    !requalified &&
-+    row.verdict === "INDETERMINATE" &&
-+    Boolean(canonicalBilan) &&
-+    limits.includes(BILAN_MARKER) &&
-+    limits.includes("EXPLICIT_ANALYSIS_HOLDER_NO_BUSINESS_VERDICT");
-+  const judgmentAbsent = limits.includes(STUDIO_JUDGMENT_ABSENT) || legacyHolder;
-   return {
-     rowPresent: true,
-     canonicalBilan,
-@@ -253,17 +263,102 @@ export async function readRealizationBilan(input: { pilotId: string; projectId:
+@@ -243,12 +244,13 @@ export async function readRealizationBilan(input: { pilotId: string; projectId:
+   if (!view.canonicalBilan) return { found: false as const, reason: "BILAN_ABSENT", qualificationId: row.id };
+   const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+   const access = await resolveStudioRestitutionAccess(input);
+-  if (!access.contentAuthorized) {
++  const derived = await derivedSourcesRestricted(view.canonicalBilan, input.pilotId, input.projectId, input.attemptId);
++  if (!access.contentAuthorized || derived) {
+     return {
+       found: true as const,
+       restricted: true as const,
+       qualificationId: row.id,
+-      reason: access.reason,
++      reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
+       studioVerdict: view.studioJudgment?.verdict ?? null,
+       contentFingerprint: view.canonicalBilan.contentFingerprint,
+       stateFingerprint: view.canonicalBilan.stateFingerprint,
+@@ -263,51 +265,64 @@ export async function readRealizationBilan(input: { pilotId: string; projectId:
    };
  }
 
-+/** Read-only recovery of an admitted operation. A terminal replay must not write. */
-+export async function recoverPersistedBilan(input: {
-+  pilotId: string;
-+  projectId: string;
-+  admission: BilanAdmission;
-+}) {
-+  const read = await readRealizationBilan({
+-/** Read-only recovery of an admitted operation. A terminal replay must not write. */
++function operationWasRecorded(bilan: RealizationBilan, admission: BilanAdmission): boolean {
++  const write = admission.write;
++  if (write.operation === "create") return bilan.productionCommandId === admission.commandId;
++  if (write.operation === "complement") {
++    return bilan.complements.some((item) => item.operationAnchor === admission.commandId && item.title === write.title && item.content === write.content);
++  }
++  return bilan.rectifications.some((item) => item.operationAnchor === rectifyOperationAnchor(admission.commandId, write));
++}
++
++/** Read-only recovery of an admitted operation. A terminal replay must not write. Restriction hides the text; it does not erase the effect. */
+ export async function recoverPersistedBilan(input: {
+   pilotId: string;
+   projectId: string;
+   admission: BilanAdmission;
+ }) {
+-  const read = await readRealizationBilan({
+-    pilotId: input.pilotId,
+-    projectId: input.projectId,
+-    attemptId: input.admission.attemptId,
+-  });
+-  if (!read.found) {
++  const row = (
++    await db
++      .select()
++      .from(realizationQualifications)
++      .where(and(
++        eq(realizationQualifications.attemptId, input.admission.attemptId),
++        eq(realizationQualifications.projectId, input.projectId),
++        eq(realizationQualifications.pilotId, input.pilotId),
++      ))
++      .limit(1)
++  )[0];
++  const bilan = row ? parseBilan(row.noraAnalysisMarkdown) : null;
++  if (!bilan || !operationWasRecorded(bilan, input.admission)) {
+     return {
+       result: "not_written" as const,
++      effectRecorded: false as const,
++      contentRestricted: false as const,
+       attemptId: input.admission.attemptId,
+       contentFingerprint: null,
+       reason: "ADMITTED_NOT_MATERIALIZED",
+     };
+   }
+-  if (read.restricted || !("bilan" in read)) {
+-    return {
+-      result: "not_written" as const,
+-      attemptId: input.admission.attemptId,
+-      contentFingerprint: read.restricted ? read.contentFingerprint : null,
+-      reason: "CONTENT_RESTRICTED",
+-    };
+-  }
+-  const bilan = read.bilan;
+-  const write = input.admission.write;
+-  const recorded =
+-    write.operation === "create"
+-      ? bilan.productionCommandId === input.admission.commandId
+-      : write.operation === "complement"
+-        ? bilan.complements.some((item) => item.operationAnchor === input.admission.commandId && item.title === write.title && item.content === write.content)
+-        : bilan.rectifications.some((item) => item.operationAnchor === createHash("sha256").update(`${input.admission.commandId}|${bilanFingerprint(write)}`, "utf8").digest("hex").slice(0, 24));
+-  if (!recorded) {
++  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
++  const access = await resolveStudioRestitutionAccess({
 +    pilotId: input.pilotId,
 +    projectId: input.projectId,
 +    attemptId: input.admission.attemptId,
 +  });
-+  if (!read.found) {
-+    return {
-+      result: "not_written" as const,
-+      attemptId: input.admission.attemptId,
-+      contentFingerprint: null,
-+      reason: "ADMITTED_NOT_MATERIALIZED",
-+    };
-+  }
-+  if (read.restricted || !("bilan" in read)) {
-+    return {
-+      result: "not_written" as const,
-+      attemptId: input.admission.attemptId,
-+      contentFingerprint: read.restricted ? read.contentFingerprint : null,
++  const derived = await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.admission.attemptId);
++  if (!access.contentAuthorized || derived) {
+     return {
+-      result: "not_written" as const,
++      result: "already_recorded" as const,
++      effectRecorded: true as const,
++      contentRestricted: true as const,
+       attemptId: input.admission.attemptId,
+       contentFingerprint: null,
+-      reason: "ADMITTED_NOT_MATERIALIZED",
 +      reason: "CONTENT_RESTRICTED",
-+    };
-+  }
-+  const bilan = read.bilan;
-+  const write = input.admission.write;
-+  const recorded =
-+    write.operation === "create"
-+      ? bilan.productionCommandId === input.admission.commandId
-+      : write.operation === "complement"
-+        ? bilan.complements.some((item) => item.operationAnchor === input.admission.commandId && item.title === write.title && item.content === write.content)
-+        : bilan.rectifications.some((item) => item.operationAnchor === createHash("sha256").update(`${input.admission.commandId}|${bilanFingerprint(write)}`, "utf8").digest("hex").slice(0, 24));
-+  if (!recorded) {
-+    return {
-+      result: "not_written" as const,
-+      attemptId: input.admission.attemptId,
-+      contentFingerprint: null,
-+      reason: "ADMITTED_NOT_MATERIALIZED",
-+    };
-+  }
-+  return {
-+    result: "already_recorded" as const,
-+    attemptId: input.admission.attemptId,
-+    contentFingerprint: bilan.contentFingerprint,
-+    reason: null,
-+  };
+     };
+   }
+   return {
+     result: "already_recorded" as const,
++    effectRecorded: true as const,
++    contentRestricted: false as const,
+     attemptId: input.admission.attemptId,
+     contentFingerprint: bilan.contentFingerprint,
+     reason: null,
+@@ -322,6 +337,54 @@ export type BilanAdmission = {
+   write: BilanWrite;
+ };
+
++function rectifyOperationAnchor(commandId: string, write: Extract<BilanWrite, { operation: "rectify" }>): string {
++  const fingerprint = bilanFingerprint(write);
++  const material = write.references === undefined ? fingerprint : `${fingerprint}|${JSON.stringify(write.references)}`;
++  return createHash("sha256").update(`${commandId}|${material}`, "utf8").digest("hex").slice(0, 24);
 +}
 +
-+export type BilanAdmission = {
-+  commandId: string;
-+  fingerprint: string;
-+  attemptId: string;
-+  operation: BilanWrite["operation"];
-+  write: BilanWrite;
-+};
-+
-+export function fingerprintBilanAdmission(input: {
-+  attemptId: string;
-+  operation: BilanWrite["operation"];
-+  write: BilanWrite;
-+}): string {
-+  return createHash("sha256").update(JSON.stringify({
-+    attemptId: input.attemptId,
-+    operation: input.operation,
-+    write: input.write,
-+  }), "utf8").digest("hex");
++function appendConsulted(
++  current: RealizationBilan["consulted"],
++  incoming: RealizationBilan["consulted"],
++  operationAnchor: string,
++): RealizationBilan["consulted"] {
++  if (current == null && incoming == null) return null;
++  const prior = current ?? [];
++  const seen = new Set(prior.map((item) => `${item.operationAnchor ?? ""}|${item.ref}|${item.coverage}`));
++  const merged = [...prior];
++  for (const item of incoming ?? []) {
++    const tagged = { ...item, operationAnchor };
++    const key = `${tagged.operationAnchor ?? ""}|${tagged.ref}|${tagged.coverage}`;
++    if (seen.has(key)) continue;
++    seen.add(key);
++    merged.push(tagged);
++  }
++  return merged;
 +}
 +
- export async function writeRealizationBilan(input: {
-   pilotId: string;
++function consultedAttemptId(ref: string): string | null {
++  const match = /^(?:realization|bilan):([^:]+)/.exec(ref.trim());
++  return match?.[1] ?? null;
++}
++
++async function derivedSourcesRestricted(
++  bilan: RealizationBilan,
++  pilotId: string,
++  projectId: string,
++  targetAttemptId: string,
++): Promise<boolean> {
++  if (bilan.consulted == null) return false;
++  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
++  for (const source of bilan.consulted) {
++    if (source.coverage !== "CONSULTED" && source.coverage !== "PARTIAL") continue;
++    const attemptId = consultedAttemptId(source.ref);
++    if (!attemptId || attemptId === targetAttemptId) continue;
++    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
++    if (!access.contentAuthorized) return true;
++  }
++  return false;
++}
++
+ export function fingerprintBilanAdmission(input: {
+   attemptId: string;
+   operation: BilanWrite["operation"];
+@@ -339,7 +402,6 @@ export async function writeRealizationBilan(input: {
    projectId: string;
    attemptId: string;
    write: BilanWrite;
-+  admission: BilanAdmission;
+-  admission: BilanAdmission;
    turnFence: TurnOwnershipFence;
    operationAnchor?: string | null;
-+  consulted?: RealizationBilan["consulted"];
- }) {
+   consulted?: RealizationBilan["consulted"];
+@@ -347,15 +409,54 @@ export async function writeRealizationBilan(input: {
    return db.transaction(async (tx) => {
      const owned = await assertTurnFenceInTx(tx, input.turnFence);
      if (!owned) return { result: "not_written" as const, reason: "OWNERSHIP_LOST" };
-+    if (
-+      input.admission.commandId !== input.turnFence.commandId ||
-+      input.admission.attemptId !== input.attemptId ||
-+      input.admission.operation !== input.write.operation ||
-+      input.admission.fingerprint !== fingerprintBilanAdmission({
-+        attemptId: input.attemptId,
-+        operation: input.write.operation,
-+        write: input.write,
-+      })
-+    ) {
-+      return { result: "refused" as const, reason: "ADMISSION_DIVERGED" };
++    const command = (
++      await tx
++        .select({
++          id: conversationTurnCommands.id,
++          resultJson: conversationTurnCommands.resultJson,
++          conversationId: conversationTurnCommands.conversationId,
++          ownerPilotId: conversationTurnCommands.ownerPilotId,
++        })
++        .from(conversationTurnCommands)
++        .where(eq(conversationTurnCommands.id, input.turnFence.commandId))
++        .limit(1)
++    )[0];
++    const stored = command ? readCanonicalBilanAdmission(command.resultJson) : null;
++    const conversation = command
++      ? (
++          await tx
++            .select({ ownerPilotId: conversations.ownerPilotId, projectId: conversations.projectId })
++            .from(conversations)
++            .where(eq(conversations.id, command.conversationId))
++            .limit(1)
++        )[0]
++      : null;
++    if (!stored || stored.commandId !== input.turnFence.commandId) {
++      return { result: "refused" as const, reason: "ADMISSION_ABSENT" };
 +    }
-     const attempt = (
-       await tx
-         .select()
-@@ -343,6 +438,7 @@ export async function writeRealizationBilan(input: {
-         productionCommandId: input.turnFence.commandId,
-         sourceMessageId: anchor.sourceMessageId,
-         producedAt: now,
-+        consulted: input.consulted ?? null,
-       };
-       bilan.stateFingerprint = bilanStateFingerprint(bilan);
-       const encoded = encodeBilan(bilan);
-@@ -481,8 +577,14 @@ export function projectBilanSurfaces(input: {
-     },
-     sources: {
-       consulted: {
--        state: sourcesKnown ? (consulted.length > 0 ? "listed" as const : "empty" as const) : "unknown" as const,
--        items: consulted,
-+        state: sourcesKnown
-+          ? (consulted.length > 0 ? "listed" as const : "empty" as const)
-+          : input.bilan.consulted == null
-+            ? "unknown" as const
-+            : input.bilan.consulted.length > 0
-+              ? "listed" as const
-+              : "empty" as const,
-+        items: sourcesKnown ? consulted : (input.bilan.consulted ?? []),
-       },
-       declaredByNora: input.bilan.references,
-     },
-diff --git a/projects/sfia-studio-next/web/tests/integration/realization-bilan.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/realization-bilan.pg.test.ts
-index b1de5d174..c1f3ebd3b 100644
---- a/projects/sfia-studio-next/web/tests/integration/realization-bilan.pg.test.ts
-+++ b/projects/sfia-studio-next/web/tests/integration/realization-bilan.pg.test.ts
-@@ -9,6 +9,7 @@ import {
-   conversationTurnCommands,
-   conversations,
-   effectAttempts,
-+  realizationHandoffs,
-   pilots,
-   preparations,
-   realizationInterventions,
-@@ -23,14 +24,17 @@ import {
- import {
-   interpretD8Row,
-   projectBilanSurfaces,
-+  fingerprintBilanAdmission,
-   readRealizationBilan,
-   writeRealizationBilan,
- } from "@/domains/proofs/realization-bilan";
-+import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
-+import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
- import { postUserMessageAndNora } from "@/domains/conversation/service";
- import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
- import { createProjectCommand } from "@/domains/preparation/create-project";
- import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
--import { turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
-+import { turnFingerprint, turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
- import { newId } from "@/lib/ids";
-
- async function seed(status: "COMPLETED" | "PREPARED" | "FAILED" = "COMPLETED") {
-@@ -114,6 +118,21 @@ async function fenceFor(world: { pilotId: string; conversationId: string }): Pro
-   return { commandId, ownerToken };
- }
-
-+function recordBilan(input: Omit<Parameters<typeof writeRealizationBilan>[0], "admission">) {
-+  const admission = {
-+    commandId: input.turnFence.commandId,
-+    attemptId: input.attemptId,
-+    operation: input.write.operation,
-+    write: input.write,
-+    fingerprint: fingerprintBilanAdmission({
+     if (
+-      input.admission.commandId !== input.turnFence.commandId ||
+-      input.admission.attemptId !== input.attemptId ||
+-      input.admission.operation !== input.write.operation ||
+-      input.admission.fingerprint !== fingerprintBilanAdmission({
+-        attemptId: input.attemptId,
+-        operation: input.write.operation,
+-        write: input.write,
+-      })
++      !conversation ||
++      conversation.ownerPilotId !== input.pilotId ||
++      command?.ownerPilotId !== input.pilotId ||
++      conversation.projectId !== input.projectId
++    ) {
++      return { result: "refused" as const, reason: "ADMISSION_SCOPE" };
++    }
++    const storedFingerprint = fingerprintBilanAdmission({
++      attemptId: stored.attemptId,
++      operation: stored.operation,
++      write: stored.write as BilanWrite,
++    });
++    const callerFingerprint = fingerprintBilanAdmission({
 +      attemptId: input.attemptId,
 +      operation: input.write.operation,
 +      write: input.write,
-+    }),
++    });
++    if (
++      stored.attemptId !== input.attemptId ||
++      stored.operation !== input.write.operation ||
++      stored.fingerprint !== storedFingerprint ||
++      stored.fingerprint !== callerFingerprint
+     ) {
+       return { result: "refused" as const, reason: "ADMISSION_DIVERGED" };
+     }
+@@ -438,7 +539,7 @@ export async function writeRealizationBilan(input: {
+         productionCommandId: input.turnFence.commandId,
+         sourceMessageId: anchor.sourceMessageId,
+         producedAt: now,
+-        consulted: input.consulted ?? null,
++        consulted: appendConsulted(null, input.consulted ?? null, input.turnFence.commandId),
+       };
+       bilan.stateFingerprint = bilanStateFingerprint(bilan);
+       const encoded = encodeBilan(bilan);
+@@ -489,6 +590,7 @@ export async function writeRealizationBilan(input: {
+       }
+       const next: RealizationBilan = {
+         ...current,
++        consulted: appendConsulted(current.consulted, input.consulted ?? null, anchor.anchor),
+         complements: [...current.complements, {
+           id,
+           at: now,
+@@ -508,19 +610,21 @@ export async function writeRealizationBilan(input: {
+     }
+
+     const fingerprint = bilanFingerprint(input.write);
+-    const rectifyAnchor = createHash("sha256")
+-      .update(`${input.turnFence.commandId}|${fingerprint}`, "utf8")
+-      .digest("hex")
+-      .slice(0, 24);
++    const rectifyAnchor = rectifyOperationAnchor(input.turnFence.commandId, input.write);
++    const referencesChanged = input.write.references !== undefined
++      && JSON.stringify(input.write.references) !== JSON.stringify(current.references ?? null);
+     if (current.rectifications.some((item) => item.operationAnchor === rectifyAnchor)) {
+       return { result: "already_recorded" as const, bilan: current };
+     }
+     if (!input.write.expectedStateFingerprint || input.write.expectedStateFingerprint !== current.stateFingerprint) {
+       return { result: "conflict" as const, reason: "STATE_DIVERGED" };
+     }
+-    if (fingerprint === current.contentFingerprint) return { result: "already_recorded" as const, bilan: current };
++    if (fingerprint === current.contentFingerprint && !referencesChanged) {
++      return { result: "already_recorded" as const, bilan: current };
++    }
+     const next: RealizationBilan = {
+       ...current,
++      consulted: appendConsulted(current.consulted, input.consulted ?? null, rectifyAnchor),
+       synthesis: input.write.synthesis,
+       analysis: input.write.analysis,
+       gaps: input.write.gaps,
+@@ -540,6 +644,7 @@ export async function writeRealizationBilan(input: {
+           gaps: current.gaps,
+           impact: current.impact,
+           recommendation: current.recommendation,
++          references: current.references,
+         },
+       }],
+     };
+@@ -553,6 +658,89 @@ export async function writeRealizationBilan(input: {
+   });
+ }
+
++/** Owner read. The caller names the pilot, the project and the attempt. Studio resolves the dossier. */
++export async function consultRealizationBilan(input: { pilotId: string; projectId: string; attemptId: string }) {
++  const read = await readRealizationBilan(input);
++  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
++  const { assessRealizationDossier } = await import("@/domains/execution/realization-dossier");
++  const access = await resolveStudioRestitutionAccess(input);
++  const attempt = (
++    await db
++      .select({ status: effectAttempts.status, planJson: effectAttempts.planJson, resultJson: effectAttempts.resultJson })
++      .from(effectAttempts)
++      .where(and(
++        eq(effectAttempts.id, input.attemptId),
++        eq(effectAttempts.projectId, input.projectId),
++        eq(effectAttempts.pilotId, input.pilotId),
++      ))
++      .limit(1)
++  )[0];
++  let live: Record<string, unknown> = {};
++  let plan: { contractId?: string; contractVersion?: number; contractFingerprint?: string } = {};
++  try {
++    live = JSON.parse(attempt?.resultJson || "{}") as Record<string, unknown>;
++    plan = JSON.parse(attempt?.planJson || "{}") as typeof plan;
++  } catch {
++    live = {};
++  }
++  const manifest = access.contentAuthorized ? access.handoff?.manifest ?? null : null;
++  const knownManifest = manifest != null;
++  const dossier = attempt
++    ? assessRealizationDossier({
++        attemptId: input.attemptId,
++        status: attempt.status,
++        contractId: plan.contractId ?? null,
++        contractVersion: plan.contractVersion ?? null,
++        contractFingerprint: plan.contractFingerprint ?? null,
++        qualificationPresent: Boolean(read.found && read.studioVerdict),
++        noraAnalysisPresent: read.found,
++        handoffIntegrityHash: access.handoff?.integrityHash ?? null,
++        contentAuthorized: access.contentAuthorized,
++        manifest: knownManifest ? manifest : null,
++        live: live as never,
++      })
++    : null;
++  const bilan = read.found && !read.restricted && "bilan" in read ? read.bilan : null;
++  const surfaces = bilan
++    ? projectBilanSurfaces({
++        bilan,
++        dossierFacts: dossier ? dossier.facts : null,
++      })
++    : null;
++  return {
++    found: read.found,
++    restricted: read.found ? read.restricted || Boolean(bilan && await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.attemptId)) : false,
++    reason: "reason" in read ? read.reason ?? null : null,
++    studioVerdict: read.found ? read.studioVerdict : null,
++    identity: {
++      attemptId: input.attemptId,
++      contractId: plan.contractId ?? null,
++      contractVersion: plan.contractVersion ?? null,
++      contractFingerprint: plan.contractFingerprint ?? null,
++      status: attempt?.status ?? null,
++      bilanFingerprint: bilan?.contentFingerprint ?? (read.found ? read.contentFingerprint : null),
++    },
++    analysis: surfaces?.analysis ?? null,
++    deliverables: dossier
++      ? {
++          filesCreated: dossier.filesCreated,
++          filesObserved: dossier.filesObserved,
++          testsDeclared: dossier.testsDeclared,
++          testsCaptured: dossier.testsCaptured,
++          facts: dossier.facts,
++        }
++      : { filesCreated: { state: "unknown" as const, items: [] }, filesObserved: { state: "unknown" as const, items: [] }, testsDeclared: { state: "unknown" as const, items: [] }, testsCaptured: { state: "unknown" as const, items: [] }, facts: [] },
++    sources: {
++      sdkAvailable: access.sdkAuthorized,
++      handoffDetained: Boolean(access.handoff) && access.contentAuthorized,
++      handoffConsulted: Boolean(bilan?.consulted?.some((item) => item.ref.includes(":handoff") && (item.coverage === "CONSULTED" || item.coverage === "PARTIAL"))),
++      consulted: bilan?.consulted ?? null,
++      declaredByNora: bilan?.references ?? null,
++      provenanceLimit: bilan && bilan.consulted == null ? "CONSULTED_SOURCES_NOT_RECORDED" : null,
++    },
 +  };
-+  return writeRealizationBilan({ ...input, admission });
 +}
 +
+ export function projectBilanSurfaces(input: {
+   bilan: RealizationBilan;
+   dossierFacts?: Array<{ reference: string; source: string; observation: string; proofLevel: string; limit: string | null }> | null;
+diff --git a/projects/sfia-studio-next/web/tests/integration/realization-bilan.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/realization-bilan.pg.test.ts
+index c1f3ebd3b..2e770334c 100644
+--- a/projects/sfia-studio-next/web/tests/integration/realization-bilan.pg.test.ts
++++ b/projects/sfia-studio-next/web/tests/integration/realization-bilan.pg.test.ts
+@@ -24,14 +24,17 @@ import {
+ import {
+   interpretD8Row,
+   projectBilanSurfaces,
++  consultRealizationBilan,
+   fingerprintBilanAdmission,
+   readRealizationBilan,
++  recoverPersistedBilan,
+   writeRealizationBilan,
+ } from "@/domains/proofs/realization-bilan";
+ import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
+ import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
+ import { postUserMessageAndNora } from "@/domains/conversation/service";
+ import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
++import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
+ import { createProjectCommand } from "@/domains/preparation/create-project";
+ import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
+ import { turnFingerprint, turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
+@@ -118,7 +121,7 @@ async function fenceFor(world: { pilotId: string; conversationId: string }): Pro
+   return { commandId, ownerToken };
+ }
+
+-function recordBilan(input: Omit<Parameters<typeof writeRealizationBilan>[0], "admission">) {
++async function recordBilan(input: Parameters<typeof writeRealizationBilan>[0]) {
+   const admission = {
+     commandId: input.turnFence.commandId,
+     attemptId: input.attemptId,
+@@ -130,7 +133,12 @@ function recordBilan(input: Omit<Parameters<typeof writeRealizationBilan>[0], "a
+       write: input.write,
+     }),
+   };
+-  return writeRealizationBilan({ ...input, admission });
++  const command = (await db.select().from(conversationTurnCommands).where(eq(conversationTurnCommands.id, input.turnFence.commandId)))[0];
++  const previous = command?.resultJson ? JSON.parse(command.resultJson) as Record<string, unknown> : {};
++  await db.update(conversationTurnCommands).set({
++    resultJson: JSON.stringify({ ...previous, canonicalBilanOperation: admission }),
++  }).where(eq(conversationTurnCommands.id, input.turnFence.commandId));
++  return writeRealizationBilan(input);
+ }
+
  const body = {
-   synthesis: "Synthèse courte.",
-   analysis: "Analyse détaillée.",
-@@ -132,7 +151,7 @@ describe("canonical realization bilan", () => {
-   it("records once, complements without a duplicate after rectification, and keeps the previous text", async () => {
-     const world = await seed();
-     const fence = await fenceFor(world);
--    const created = await writeRealizationBilan({ ...world, write: { operation: "create", ...body }, turnFence: fence, operationAnchor: fence.commandId });
-+    const created = await recordBilan({ ...world, write: { operation: "create", ...body }, turnFence: fence, operationAnchor: fence.commandId });
-     expect(created.result).toBe("created");
-     if (created.result !== "created") return;
-     expect(created.bilan.contractId).toBe(world.contractId);
-@@ -140,9 +159,9 @@ describe("canonical realization bilan", () => {
-     const view = interpretD8Row((await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId)))[0]);
-     expect(view.studioJudgment).toBeNull();
-     expect(view.analysisMarkdown).toBeNull();
--    const replay = await writeRealizationBilan({ ...world, write: { operation: "create", ...body }, turnFence: fence, operationAnchor: fence.commandId });
-+    const replay = await recordBilan({ ...world, write: { operation: "create", ...body }, turnFence: fence, operationAnchor: fence.commandId });
-     expect(replay.result).toBe("already_recorded");
--    const complement = await writeRealizationBilan({
-+    const complement = await recordBilan({
-       ...world,
-       write: { operation: "complement", title: "Précision", content: "Un fait utile." },
+@@ -377,15 +385,29 @@ describe("canonical realization bilan", () => {
        turnFence: fence,
-@@ -152,7 +171,7 @@ describe("canonical realization bilan", () => {
-     const readBefore = await readRealizationBilan(world);
-     expect(readBefore.found && !readBefore.restricted).toBe(true);
-     if (!readBefore.found || readBefore.restricted) return;
--    const rectified = await writeRealizationBilan({
-+    const rectified = await recordBilan({
-       ...world,
-       write: { operation: "rectify", ...body, recommendation: "Corriger la recommandation.", expectedStateFingerprint: readBefore.bilan.stateFingerprint },
-       turnFence: fence,
-@@ -161,14 +180,14 @@ describe("canonical realization bilan", () => {
-     expect(rectified.result).toBe("rectified");
-     if (rectified.result !== "rectified") return;
-     expect(rectified.bilan.rectifications[0]?.previous.recommendation).toBe("Poursuivre.");
--    const again = await writeRealizationBilan({
-+    const again = await recordBilan({
-       ...world,
-       write: { operation: "complement", title: "Précision", content: "Un fait utile." },
-       turnFence: fence,
-       operationAnchor: fence.commandId,
      });
-     expect(again.result).toBe("already_recorded");
--    const stale = await writeRealizationBilan({
-+    const stale = await recordBilan({
-       ...world,
-       write: { operation: "rectify", ...body, recommendation: "Autre.", expectedStateFingerprint: readBefore.bilan.stateFingerprint },
-       turnFence: await fenceFor(world),
-@@ -196,7 +215,7 @@ describe("canonical realization bilan", () => {
-       historyJson: "[]",
-       rubricsJson: "{}",
+     const budget = { remainingChars: 20_000, remainingCalls: 4, grantedChars: 0, grantKeys: [] as string[] };
++    const journal = createToolSourceJournal();
++    const index = await readRealizationBilanPage({
++      pilotId: world.pilotId,
++      projectId: world.projectId,
++      attemptId: world.attemptId,
++      budget,
++      journal,
++      section: "index",
++    });
++    expect(index.section).toBe("index");
++    expect(journal.observedThisTurn.some((item) => item.coverage === "DISCOVERED")).toBe(true);
++    expect(journal.observedThisTurn.some((item) => item.coverage === "CONSULTED")).toBe(false);
+     const first = await readRealizationBilanPage({
+       pilotId: world.pilotId,
+       projectId: world.projectId,
+       attemptId: world.attemptId,
+       budget,
++      journal,
+       section: "analysis",
+       maxChars: 4000,
      });
--    const created = await writeRealizationBilan({
-+    const created = await recordBilan({
-       ...world,
-       write: { operation: "create", ...body },
-       turnFence: await fenceFor(world),
-@@ -214,7 +233,7 @@ describe("canonical realization bilan", () => {
-
-   it("refuses a prepared attempt and a lost turn", async () => {
-     const prepared = await seed("PREPARED");
--    const refused = await writeRealizationBilan({
-+    const refused = await recordBilan({
-       ...prepared,
-       write: { operation: "create", ...body },
-       turnFence: await fenceFor(prepared),
-@@ -226,7 +245,7 @@ describe("canonical realization bilan", () => {
-     turnRaceHooks.beforeBilanFence = async () => {
-       await db.update(conversationTurnCommands).set({ ownerToken: "lost" }).where(eq(conversationTurnCommands.id, fence.commandId));
-     };
--    const lost = await writeRealizationBilan({
-+    const lost = await recordBilan({
-       ...world,
-       write: { operation: "create", ...body },
-       turnFence: { ...fence, beforeFenceCheck: async () => { await turnRaceHooks.beforeBilanFence?.(); } },
-@@ -253,8 +272,8 @@ describe("canonical realization bilan", () => {
-       beforeFenceCheck: async () => { await turnRaceHooks.beforeBilanFence?.(); },
-     });
-     const [left, right] = await Promise.all([
--      writeRealizationBilan({ ...world, write: { operation: "create", ...body }, turnFence: hooked(first), operationAnchor: first.commandId }),
--      writeRealizationBilan({
-+      recordBilan({ ...world, write: { operation: "create", ...body }, turnFence: hooked(first), operationAnchor: first.commandId }),
-+      recordBilan({
-         ...world,
-         write: { operation: "create", ...body, recommendation: "Autre recommandation concurrente." },
-         turnFence: hooked(second),
-@@ -269,7 +288,7 @@ describe("canonical realization bilan", () => {
-
-   it("refuses to replace the canonical bilan with an attached analysis or a requalification", async () => {
-     const world = await seed();
--    const created = await writeRealizationBilan({
-+    const created = await recordBilan({
-       ...world,
-       write: { operation: "create", ...body },
-       turnFence: await fenceFor(world),
-@@ -325,7 +344,7 @@ describe("canonical realization bilan", () => {
-
-   it("withholds the bilan text when the repository is no longer authorized", async () => {
-     const world = await seed();
--    const created = await writeRealizationBilan({
-+    const created = await recordBilan({
-       ...world,
-       write: { operation: "create", ...body },
-       turnFence: await fenceFor(world),
-@@ -352,7 +371,7 @@ describe("canonical realization bilan", () => {
-     const world = await seed();
-     const fence = await fenceFor(world);
-     const longAnalysis = "Analyse ".repeat(8000);
--    await writeRealizationBilan({
-+    await recordBilan({
-       ...world,
-       write: { operation: "create", ...body, analysis: longAnalysis },
-       turnFence: fence,
-@@ -399,4 +418,173 @@ describe("canonical realization bilan", () => {
-     const stored = await readRealizationBilan(spoken);
-     expect(stored.found && !stored.restricted && stored.bilan.recommendation).toBe("Issue du tour.");
+     expect(first.coverage).toBe("PARTIAL");
++    expect(journal.observedThisTurn.some((item) => item.coverage === "PARTIAL")).toBe(true);
+     const second = await readRealizationBilanPage({
+       pilotId: world.pilotId,
+       projectId: world.projectId,
+@@ -587,4 +609,279 @@ describe("canonical realization bilan", () => {
+     expect(300_000 + (budget.grantedChars ?? 0) - budget.remainingChars).toBeGreaterThan(300_000);
+     expect(sha.length).toBe(64);
    });
 +
-+  it("does not duplicate two concurrent complements or two rectifications of the same state", async () => {
++  it("refuses a write that does not match the admission stored on the turn", async () => {
 +    const world = await seed();
-+    const creator = await fenceFor(world);
-+    const created = await recordBilan({ ...world, write: { operation: "create", ...body }, turnFence: creator, operationAnchor: creator.commandId });
-+    expect(created.result).toBe("created");
-+    if (created.result !== "created") return;
-+    let entered = 0;
-+    let release: () => void = () => {};
-+    const gate = new Promise<void>((resolve) => { release = resolve; });
-+    turnRaceHooks.beforeBilanFence = async () => {
-+      entered += 1;
-+      if (entered >= 2) release();
-+      await gate;
-+    };
-+    const leftFence = await fenceFor(world);
-+    const rightFence = await fenceFor(world);
-+    const hooked = (fence: TurnOwnershipFence): TurnOwnershipFence => ({
-+      ...fence,
-+      beforeFenceCheck: async () => { await turnRaceHooks.beforeBilanFence?.(); },
++    const fence = await fenceFor(world);
++    const absent = await writeRealizationBilan({
++      ...world,
++      write: { operation: "create", ...body },
++      turnFence: fence,
 +    });
-+    const [left, right] = await Promise.all([
-+      recordBilan({ ...world, write: { operation: "complement", title: "Fait", content: "Le même fait." }, turnFence: hooked(leftFence), operationAnchor: creator.commandId }),
-+      recordBilan({ ...world, write: { operation: "complement", title: "Fait", content: "Le même fait." }, turnFence: hooked(rightFence), operationAnchor: creator.commandId }),
-+    ]);
-+    expect([left.result, right.result].sort()).toEqual(["already_recorded", "complemented"]);
-+    turnRaceHooks.beforeBilanFence = undefined;
-+    const current = await readRealizationBilan(world);
-+    if (!current.found || current.restricted) throw new Error("bilan unreadable");
-+    const state = current.bilan.stateFingerprint;
-+    const rectifyA = await fenceFor(world);
-+    const rectifyB = await fenceFor(world);
-+    entered = 0;
-+    const gate2 = new Promise<void>((resolve) => { release = resolve; });
-+    turnRaceHooks.beforeBilanFence = async () => {
-+      entered += 1;
-+      if (entered >= 2) release();
-+      await gate2;
-+    };
-+    const [firstRect, secondRect] = await Promise.all([
-+      recordBilan({
-+        ...world,
-+        write: { operation: "rectify", ...body, recommendation: "Autre lecture.", expectedStateFingerprint: state },
-+        turnFence: hooked(rectifyA),
-+        operationAnchor: rectifyA.commandId,
++    expect(absent.result).toBe("refused");
++    if (absent.result === "refused") expect(absent.reason).toBe("ADMISSION_ABSENT");
++    const admitted = { operation: "create" as const, ...body };
++    await db.update(conversationTurnCommands).set({
++      resultJson: JSON.stringify({
++        canonicalBilanOperation: {
++          commandId: fence.commandId,
++          attemptId: world.attemptId,
++          operation: "create",
++          write: admitted,
++          fingerprint: fingerprintBilanAdmission({ attemptId: world.attemptId, operation: "create", write: admitted }),
++        },
 +      }),
-+      recordBilan({
-+        ...world,
-+        write: { operation: "rectify", ...body, recommendation: "Autre lecture.", expectedStateFingerprint: state },
-+        turnFence: hooked(rectifyB),
-+        operationAnchor: rectifyB.commandId,
-+      }),
-+    ]);
-+    expect([firstRect.result, secondRect.result].sort()).toEqual(["conflict", "rectified"]);
-+    const finalRead = await readRealizationBilan(world);
-+    if (!finalRead.found || finalRead.restricted) throw new Error("bilan unreadable");
-+    expect(finalRead.bilan.complements).toHaveLength(1);
-+    expect(finalRead.bilan.rectifications).toHaveLength(1);
++    }).where(eq(conversationTurnCommands.id, fence.commandId));
++    const divergent = await writeRealizationBilan({
++      ...world,
++      write: { operation: "create", ...body, recommendation: "Autre bilan." },
++      turnFence: fence,
++    });
++    expect(divergent.result).toBe("refused");
++    if (divergent.result === "refused") expect(divergent.reason).toBe("ADMISSION_DIVERGED");
++    const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId));
++    expect(rows).toHaveLength(0);
++    const matched = await writeRealizationBilan({
++      ...world,
++      write: admitted,
++      turnFence: fence,
++    });
++    expect(matched.result).toBe("created");
++    const otherPilot = newId("pilot");
++    const scoped = await writeRealizationBilan({
++      ...world,
++      pilotId: otherPilot,
++      write: admitted,
++      turnFence: fence,
++    });
++    expect(scoped.result).toBe("refused");
++    if (scoped.result === "refused") expect(scoped.reason).toBe("ADMISSION_SCOPE");
 +  });
 +
-+  it("reads an old holder as no studio judgment and recovers an admitted bilan without writing again", async () => {
++  it("keeps a recorded effect identifiable when its text is no longer readable", async () => {
 +    const world = await seed();
 +    const fence = await fenceFor(world);
 +    const write = { operation: "create" as const, ...body };
++    const created = await recordBilan({ ...world, write, turnFence: fence });
++    expect(created.result).toBe("created");
 +    const admission = {
 +      commandId: fence.commandId,
 +      attemptId: world.attemptId,
-+      operation: write.operation,
++      operation: "create" as const,
 +      write,
-+      fingerprint: fingerprintBilanAdmission({ attemptId: world.attemptId, operation: write.operation, write }),
++      fingerprint: fingerprintBilanAdmission({ attemptId: world.attemptId, operation: "create", write }),
 +    };
-+    await recordBilan({ ...world, write, turnFence: fence, operationAnchor: fence.commandId });
-+    const row = (await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId)))[0]!;
-+    const legacyLimits = JSON.parse(row.limitsJson) as string[];
-+    const withoutNewMarker = legacyLimits.filter((item) => item !== "STUDIO_JUDGMENT:ABSENT");
-+    await db.update(realizationQualifications).set({ limitsJson: JSON.stringify(withoutNewMarker) }).where(eq(realizationQualifications.id, row.id));
-+    const legacy = interpretD8Row((await db.select().from(realizationQualifications).where(eq(realizationQualifications.id, row.id)))[0]);
-+    expect(legacy.studioJudgment).toBeNull();
-+    expect(legacy.canonicalBilan?.synthesis).toBe(body.synthesis);
-+    const convs = await db.select().from(conversations).where(eq(conversations.preparationId, world.preparationId));
-+    const conv = convs.find((item) => item.id !== world.conversationId) ?? convs[0]!;
++    await db.update(effectAttempts).set({
++      planJson: JSON.stringify({
++        kind: "CURSOR_EXECUTION",
++        effectProviderMode: "LIVE",
++        contractId: world.contractId,
++        contractVersion: 1,
++        contractFingerprint: "c".repeat(64),
++        gitScope: { repositoryFullName: "example/not-linked", required: true },
++      }),
++    }).where(eq(effectAttempts.id, world.attemptId));
++    const recovered = await recoverPersistedBilan({ pilotId: world.pilotId, projectId: world.projectId, admission });
++    expect(recovered.effectRecorded).toBe(true);
++    expect(recovered.result).toBe("already_recorded");
++    expect(recovered.contentRestricted).toBe(true);
++    const read = await readRealizationBilan(world);
++    expect(read.found && read.restricted).toBe(true);
++    if (read.found) expect("bilan" in read).toBe(false);
++  });
++
++  it("restricts bilan text when a consulted complementary realization loses access", async () => {
++    const target = await seed();
++    const otherAttemptId = newId("efx");
++    await db.insert(effectAttempts).values({
++      id: otherAttemptId,
++      pilotId: target.pilotId,
++      projectId: target.projectId,
++      kind: "CURSOR_EXECUTION",
++      status: "COMPLETED",
++      correlationKey: newId("ck"),
++      fingerprint: "e".repeat(16),
++      planJson: JSON.stringify({
++        kind: "CURSOR_EXECUTION",
++        effectProviderMode: "SCRIPTED",
++        contractId: target.contractId,
++        contractVersion: 1,
++        contractFingerprint: "c".repeat(64),
++      }),
++      resultJson: "{}",
++    });
++    const fence = await fenceFor(target);
++    const created = await recordBilan({
++      ...target,
++      write: { operation: "create", ...body, references: [{ label: "Déclaration Cursor", origin: "cursor_declaration", note: null }] },
++      consulted: [{ ref: `realization:${otherAttemptId}:handoff`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: null }],
++      turnFence: fence,
++    });
++    expect(created.result).toBe("created");
++    const open = await readRealizationBilan(target);
++    expect(open.found && !open.restricted).toBe(true);
++    await db.update(effectAttempts).set({
++      planJson: JSON.stringify({
++        kind: "CURSOR_EXECUTION",
++        effectProviderMode: "LIVE",
++        contractId: target.contractId,
++        contractVersion: 1,
++        contractFingerprint: "c".repeat(64),
++        gitScope: { repositoryFullName: "example/not-linked", required: true },
++      }),
++    }).where(eq(effectAttempts.id, otherAttemptId));
++    await db.insert(realizationHandoffs).values({
++      id: newId("rho"),
++      attemptId: target.attemptId,
++      projectId: target.projectId,
++      pilotId: target.pilotId,
++      contractId: target.contractId,
++      contractVersion: 1,
++      contractFingerprint: "c".repeat(64),
++      status: "RECEIVED",
++      reportMarkdown: "Pièce du dossier cible, indépendante de la source retirée.",
++      manifestJson: JSON.stringify({ filesCreated: ["src/kept.ts"] }),
++      integrityHash: "hash-kept",
++    });
++    const closed = await readRealizationBilan(target);
++    expect(closed.found && closed.restricted).toBe(true);
++    if (closed.found) {
++      expect("bilan" in closed).toBe(false);
++      expect(closed.reason).toBe("DERIVED_SOURCE_RESTRICTED");
++    }
++    const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, target.attemptId));
++    expect(rows).toHaveLength(1);
++    const view = await consultRealizationBilan(target);
++    expect(view.analysis).toBeNull();
++    expect(view.deliverables.filesCreated.items).toContain("src/kept.ts");
++    const convs = await db.select().from(conversations).where(eq(conversations.preparationId, target.preparationId));
++    const conv = convs.find((item) => item.id !== target.conversationId) ?? convs[0]!;
++    const write = { operation: "create" as const, ...body, references: [{ label: "Déclaration Cursor", origin: "cursor_declaration" as const, note: null }] };
 +    await db.update(conversationTurnCommands).set({
 +      conversationId: conv.id,
 +      status: "UNKNOWN",
-+      clientTurnKey: "replay-bilan",
-+      requestFingerprint: turnFingerprint("Reprendre le bilan"),
-+      resultJson: JSON.stringify({ canonicalBilanOperation: admission }),
++      clientTurnKey: "replay-derived",
++      requestFingerprint: turnFingerprint("Reprendre après restriction"),
++      resultJson: JSON.stringify({
++        canonicalBilanOperation: {
++          commandId: fence.commandId,
++          attemptId: target.attemptId,
++          operation: "create",
++          write,
++          fingerprint: fingerprintBilanAdmission({ attemptId: target.attemptId, operation: "create", write }),
++        },
++      }),
 +    }).where(eq(conversationTurnCommands.id, fence.commandId));
-+    const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre le bilan", {
-+      clientTurnKey: "replay-bilan",
++    const replay = await postUserMessageAndNora(target.pilotId, target.preparationId, "Reprendre après restriction", {
++      clientTurnKey: "replay-derived",
 +    });
-+    expect(replay.idempotentReplay).toBe(true);
++    expect(replay.status).not.toBe("COMPLETE");
 +    expect(replay.realizationBilan?.result).toBe("already_recorded");
-+    const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId));
-+    expect(rows).toHaveLength(1);
++    expect(replay.realizationBilan && "contentRestricted" in replay.realizationBilan && replay.realizationBilan.contentRestricted).toBe(true);
++    expect(JSON.stringify(replay.realizationBilan)).not.toContain(body.synthesis);
++    const after = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, target.attemptId));
++    expect(after).toHaveLength(1);
++    await db.update(effectAttempts).set({
++      planJson: JSON.stringify({
++        kind: "CURSOR_EXECUTION",
++        effectProviderMode: "SCRIPTED",
++        contractId: target.contractId,
++        contractVersion: 1,
++        contractFingerprint: "c".repeat(64),
++      }),
++    }).where(eq(effectAttempts.id, otherAttemptId));
++    const restored = await readRealizationBilan(target);
++    expect(restored.found && !restored.restricted).toBe(true);
++    if (restored.found && !restored.restricted) expect(restored.bilan.synthesis).toBe(body.synthesis);
 +  });
 +
-+  it("reads a held handoff past the initial character ceiling by extending the same page", async () => {
++  it("composes deliverables from the held dossier without a caller-supplied fact list", async () => {
 +    const world = await seed();
-+    const text = `Handoff ${"preuve ".repeat(70_000)}`;
-+    expect(text.length).toBeGreaterThan(300_000);
++    const fence = await fenceFor(world);
 +    await db.insert(realizationHandoffs).values({
 +      id: newId("rho"),
 +      attemptId: world.attemptId,
@@ -1045,64 +1039,82 @@ index b1de5d174..c1f3ebd3b 100644
 +      contractVersion: 1,
 +      contractFingerprint: "c".repeat(64),
 +      status: "RECEIVED",
-+      reportMarkdown: text,
-+      manifestJson: JSON.stringify({ filesCreated: ["src/widget.ts"] }),
-+      integrityHash: "hash-handoff",
++      reportMarkdown: "Compte rendu détenu, non lu par Nora.",
++      manifestJson: JSON.stringify({
++        filesCreated: ["src/widget.ts"],
++        testsDeclared: ["widget renders"],
++      }),
++      integrityHash: "hash-dossier",
 +    });
-+    const budget = { remainingChars: 300_000, remainingCalls: 120, grantedChars: 0, grantKeys: [] as string[], readBoundaries: [] as Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
-+    let offset = 0;
-+    let gathered = "";
-+    let sha = "";
-+    let extended = false;
-+    for (let step = 0; step < 80 && gathered.length < text.length; step += 1) {
-+      const page = await readRecordedRealization({
-+        pilotId: world.pilotId,
-+        projectId: world.projectId,
-+        attemptId: world.attemptId,
-+        part: "handoff",
-+        offset,
-+        maxChars: 8_000,
-+        expectedSha256: sha || undefined,
-+        budget,
-+      }) as { reading?: { content?: string | null; contentSha256?: string; nextCharOffset?: number | null; coverage?: string }; coverage?: string; reason?: string };
-+      const reading = page.reading;
-+      if (reading?.content) {
-+        if (reading.content !== text.slice(offset, offset + reading.content.length)) {
-+          throw new Error(`page diverges at ${offset} len ${reading.content.length}`);
-+        }
-+        gathered += reading.content;
-+        sha = reading.contentSha256 ?? sha;
-+        offset = typeof reading.nextCharOffset === "number" ? reading.nextCharOffset : offset + reading.content.length;
-+        if (reading.nextCharOffset == null) break;
-+        continue;
-+      }
-+      const boundary = budget.readBoundaries?.find((item) => item.nextOffset === offset);
-+      if (!boundary) {
-+        throw new Error(`no boundary at ${offset} held ${budget.readBoundaries?.map((item) => `${item.sourceRef}@${item.nextOffset}`).join("|") || "none"} reason ${page.reason ?? ""}`);
-+      }
-+      const grant = admitConsultationExtension(budget, {
-+        chars: 64_000,
-+        sourceRef: boundary.sourceRef,
-+        offset: boundary.nextOffset,
-+        fingerprint: boundary.fingerprint,
-+      });
-+      if (!grant.admitted) throw new Error(`extension refused ${grant.reason} at ${offset} remaining ${budget.remainingChars}`);
-+      extended = true;
-+    }
-+    expect(extended).toBe(true);
-+    let mismatch = -1;
-+    const limit = Math.min(gathered.length, text.length);
-+    for (let i = 0; i < limit; i += 1) {
-+      if (gathered[i] !== text[i]) {
-+        mismatch = i;
-+        break;
-+      }
-+    }
-+    if (mismatch >= 0 || gathered.length !== text.length) {
-+      throw new Error(`handoff replay mismatch at ${mismatch} gathered ${gathered.length} text ${text.length}`);
-+    }
-+    expect(300_000 + (budget.grantedChars ?? 0) - budget.remainingChars).toBeGreaterThan(300_000);
-+    expect(sha.length).toBe(64);
++    const created = await recordBilan({
++      ...world,
++      write: { operation: "create", ...body, references: [{ label: "Note non vérifiée", origin: "cursor_declaration", note: null }] },
++      consulted: [{ ref: `realization:${world.attemptId}:sdk`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: "abc" }],
++      turnFence: fence,
++    });
++    expect(created.result).toBe("created");
++    const view = await consultRealizationBilan(world);
++    expect(view.identity.contractId).toBe(world.contractId);
++    expect(view.analysis?.synthesis).toBe(body.synthesis);
++    expect(view.deliverables.filesCreated.state).toBe("listed");
++    expect(view.deliverables.filesCreated.items).toContain("src/widget.ts");
++    expect(view.deliverables.testsDeclared.items).toContain("widget renders");
++    expect(view.sources.handoffDetained).toBe(true);
++    expect(view.sources.handoffConsulted).toBe(false);
++    expect(view.sources.declaredByNora?.[0]?.origin).toBe("cursor_declaration");
++    expect(view.sources.consulted?.some((item) => item.coverage === "CONSULTED")).toBe(true);
++
++    const plain = await seed();
++    const plainFence = await fenceFor(plain);
++    const plainCreated = await recordBilan({ ...plain, write: { operation: "create", ...body }, turnFence: plainFence });
++    expect(plainCreated.result).toBe("created");
++    const withoutManifest = await consultRealizationBilan(plain);
++    expect(withoutManifest.analysis?.synthesis).toBe(body.synthesis);
++    expect(withoutManifest.deliverables.filesCreated.state).toBe("unknown");
++    expect(withoutManifest.deliverables.testsDeclared.state).toBe("unknown");
++    expect(withoutManifest.identity.attemptId).toBe(plain.attemptId);
++  });
++
++  it("records a reference-only rectification and keeps consulted sources on a complement", async () => {
++    const world = await seed();
++    const fence = await fenceFor(world);
++    const created = await recordBilan({
++      ...world,
++      write: { operation: "create", ...body },
++      consulted: [{ ref: `realization:${world.attemptId}:handoff`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: null }],
++      turnFence: fence,
++    });
++    expect(created.result).toBe("created");
++    if (created.result !== "created") return;
++    const complementFence = await fenceFor(world);
++    const complemented = await recordBilan({
++      ...world,
++      write: { operation: "complement", title: "Suite", content: "Un fait ajouté." },
++      consulted: [{ ref: `realization:${world.attemptId}:sdk`, kind: "REPORT", coverage: "PARTIAL", versionOrSha: "sdk" }],
++      turnFence: complementFence,
++    });
++    expect(complemented.result).toBe("complemented");
++    if (complemented.result !== "complemented") return;
++    expect(complemented.bilan.consulted?.map((item) => item.ref)).toEqual([
++      `realization:${world.attemptId}:handoff`,
++      `realization:${world.attemptId}:sdk`,
++    ]);
++    const rectifyFence = await fenceFor(world);
++    const rectified = await recordBilan({
++      ...world,
++      write: {
++        operation: "rectify",
++        ...body,
++        references: [{ label: "Contrat exact", origin: "studio_observation", note: null }],
++        expectedStateFingerprint: complemented.bilan.stateFingerprint,
++      },
++      turnFence: rectifyFence,
++    });
++    expect(rectified.result).toBe("rectified");
++    if (rectified.result !== "rectified") return;
++    expect(rectified.bilan.references?.[0]?.label).toBe("Contrat exact");
++    expect(rectified.bilan.rectifications).toHaveLength(1);
++    expect(rectified.bilan.recommendation).toBe(body.recommendation);
 +  });
  });
 ```
