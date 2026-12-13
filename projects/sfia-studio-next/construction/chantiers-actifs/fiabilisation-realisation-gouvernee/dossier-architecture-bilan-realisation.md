@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.11 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.12 — dossier de conception consolidé, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -89,7 +89,7 @@ Cible fonctionnelle : Nora apprécie la suffisance de ses acquis, adapte sa stra
 
 **Invariants à préserver :** enveloppe cumulative et attribution parent/enfants sans remise à zéro artificielle ; droits et restrictions inchangés ; réserve de restitution ; aucune boucle automatique sans progression ; aucune lecture répétitive pour consommer un budget ; conservation des sources, versions, acquis et limites ; interruption/STOP réelle respectée. Les critères techniques de progression, de reprise et d'admission sont à concevoir et à prouver, sans second jugement métier. Si une limite globale réelle ou une impossibilité d'accès persiste après les alternatives légitimes, Nora restitue honnêtement ce qui reste non démontré et l'impact ; aucune conformité fictive ni garantie d'achèvement absolu.
 
-Le besoin de continuation au-delà de l'enveloppe locale est confirmé comme orientation ; **aucun mécanisme technique, hausse de plafond global, nouvelle politique de ressources ou autorisation de dépense supplémentaire n'est validé** par ce dossier.
+Le besoin de continuation au-delà de l'enveloppe locale est confirmé. Morris accepte les hypothèses et pistes de solution du §5.2 pour poursuivre la conception le 13/12/2026 : prolongation bornée dans le Runner en priorité, reprise ciblée du même travail en repli si faisable. Cela ne vaut ni faisabilité démontrée, ni validation d'un mécanisme détaillé, ni hausse de plafond global, ni modification de politique ou autorisation de dépense supplémentaire.
 
 ## 3. Partie fonctionnelle — contrat du bilan (proposition à discuter)
 
@@ -422,7 +422,7 @@ L'extension de lecture ne résout pas un dépassement de contexte fournisseur, u
 - Contrôles de budget/émission, réserve et droits maintenus, parent/enfant sans contournement ni double comptage, arrêt honnête à une vraie limite, absence de boucle sur refus ou page répétée ; TEST_BOUNDARY non étendu.
 - Si un repli est nécessaire, reprise du même travail et conservation des acquis, pas de réinvestigation systématique ni double matérialisation du bilan ; non-régression des parcours N05/N06.
 
-**Statut :** proposition technique à discuter. L'orientation d'autonomie est acquise, mais le mécanisme de prolongation dans le Runner et le repli restent à qualifier. Les limites opérationnelles ne sont pas modifiées par ce document. Code lu, aucun test exécuté, aucun runtime observé, aucun GO de construction. Les lectures présentes ne suffisent pas à établir l'équivalence des protections ni la faisabilité complète du repli.
+**Statut :** hypothèses techniques acceptées par Morris le 13/12/2026 pour la poursuite de la conception. L'orientation d'autonomie est acquise, mais le mécanisme de prolongation dans le Runner et le repli restent à qualifier. Les limites opérationnelles ne sont pas modifiées par ce document. Code lu, aucun test exécuté, aucun runtime observé, aucun GO de construction. Les lectures présentes ne suffisent pas à établir l'équivalence des protections ni la faisabilité complète du repli.
 
 ### 5.3. Production, matérialisation et persistance — architecture candidate
 
@@ -516,13 +516,111 @@ Le schéma existant `realizationQualifications` (`db/schema.ts` L1072–1100) po
 
 **Statut :** orientation fonctionnelle confirmée, cartographie statique ciblée. État local, DB, configuration RECETTE et expositions runtime NON OBSERVÉS ; tests NOT RUN. Les consommateurs, les lecteurs propriétaires D5/D6 et les chemins de continuation restent à vérifier avant construction. Aucun nouveau outil générique, changement de droits, budget, migration ou suppression n'est autorisé par cette section.
 
-## 6. Qualification, impacts, dépendances et gates (préparation)
+## 6. Consolidation technique, construction et qualification — proposition soumise à validation finale
 
-**Blast radius à instruire :** D3 (admission, ressources, délégation, activité, commandes et production), D4/D5/D6 (consultation et continuité, sans transfert d'autorité), D7/D8 (collecte, lecture, qualification et historique), D9 (droits, provenance), UX Travail/Exécution/Résultats & preuves, données, sécurité, tests et documentation. Préserver les parcours reçus N05–N06.
+Les orientations des §§2–5 ont été discutées avec Morris. Le 13/12/2026, Morris accepte les hypothèses de continuation du §5.2 et demande de traiter ensemble consolidation technique et stratégie de construction/qualification, puis une seule mise à jour documentaire. La présente consolidation ne constitue pas un GO de construction, une validation de schéma, un mandat de push projet ni une clôture de N07. Les principes acceptés restent distincts des détails candidats et des preuves non acquises.
 
-**Preuves candidates à préciser après contrat fonctionnel :** tests déterministes et intégrés des frontières, reprise et idempotence, droits et intégrité ; consultation d'une réalisation Procura déjà enregistrée et mobilisation de sources antérieures ; Nora LIVE pour la conduite effective et la restitution ; Git REAL pour les références effectivement vérifiées ; navigateur pour déclenchement, navigation et consultation. Distinguer les niveaux de preuve et leurs limites. Aucun nouveau run Cursor LIVE n'est présupposé ; l'usage de restitutions existantes est prioritaire lorsque suffisant. Les réserves N05–N06 du registre §12 sont conservées ; ne corriger dans N07 que les écarts utiles à la capacité et à sa suite, avec exit explicite. Aucun élargissement FinOps/observabilité par défaut.
+### 6.1. Architecture intégrée et responsabilité propriétaire
 
-**Gates :** maturation et validation Morris du dossier complet ; qualification technique et SFIA v2.6 depuis Git ; mandat Cursor distinct, construction intégrée code/tests/doc ; revue et preuve ; réception et gates Git/promotion distincts. Aucune clôture ML5/R5 ni adoption induite. N08 exploite le bilan pour préparer la suite, sans réécriture du passé ni exécution automatique.
+Pilote : demande explicite (suivi ou message naturel) → D3 : investigation autonome dans Travail, accès aux ressources autorisées, continuation adaptative si nécessaire, consolidation des lectures et production structurée → D8 : matérialisation du bilan unique rattaché à la tentative et au contrat exact autorisé → Travail : annonce courte après enregistrement et accès au bilan ; Exécution : état et accès ; Résultats & preuves : présentation complète selon §§4.1–4.7. D8 conserve également les compléments et rectifications ; D3 les retrouve dans les travaux ultérieurs. D4, D5, D6, D7 et D9 restent propriétaires de leurs données et autorités. Le bilan ne crée ni décision humaine, ni autorisation d'exécution ou publication, ni nouvelle réalisation, ni gate. N08 exploite ensuite la capacité ; sa construction métier est OUT.
+
+| Orientation | Capacité / zone | Frontière |
+| --- | --- | --- |
+| KEEP | Conversation, Runner natif, délégation bornée, persistance du travail et acquis, droits, admission et réserve de restitution | Un seul travail cognitif logique ; pas d'orchestrateur concurrent ; spécialistes en lecture seule |
+| KEEP | Collecte factuelle SDK/handoff/productions, identités et intégrité, lecteurs D4/Git/contrats/historique, navigation et arborescence existantes | Les restitutions demeurent distinctes, les faits ne dépendent pas de la conformité, préserver N05–N06 |
+| ADAPT | Découverte, lectures D8, accès aux décisions et bilans/compléments, trajectoire conditionnelle | Identité exacte de la cible, autonomie des sources complémentaires ; 64k nominal/max et pagination des textes, droits inchangés |
+| ADAPT | Conduite et admission des ressources | 300k initial, prolongation proportionnée dans le Runner à qualifier, repli ciblé si nécessaire ; comptabilisation cumulative sans reset ni hausse implicite d'autres limites |
+| ADAPT | Production typée et matérialisation, persistance et lecteurs D8, projections et continuité | Option A en priorité ; bilan indépendant du verdict ; compatibilité historique, références et liens aux échanges, identité stable ; pas de versionnement métier |
+| ADAPT | Collecte du handoff et surfaces Travail/Exécution/Résultats & preuves | Retirer le contrôle artificiel des 18 titres ; conserver intégrité/corrélation/droits et absence honnête ; demande et accès au bilan, même objet, trois onglets, évolution ciblée du panneau droit ; visionneuse existante si réutilisable |
+| CREATE (capacités, non nouveaux services imposés) | Production explicite et enregistrement du bilan, compléments et rectification, lectures manquantes, prolongation des ressources | Ajouter le minimum aux services propriétaires ; aucun nouveau registre, moteur, table ou format physique décidé par anticipation |
+| RETIRE du nominal | Verdict métier Studio, ancien chemin d8-nora après qualification, dépendance à qualificationId pour nouveau bilan, exigences d'intitulés et manifeste, cartes/rubriques artificielles, onglet Écarts séparé et actions de qualification historiques | Vérifier les consommateurs et préserver les faits, anciens avis, droits et protections. Pas de suppression aveugle ni réécriture rétroactive ; préciser exit et compatibilité |
+
+### 6.2. Blast radius, dépendances inverses et dettes
+
+| Zone | Impact prévisionnel | Invariants / sortie |
+| --- | --- | --- |
+| D3 / conversation | Fort : outils, ressources, activité, production, reprise | Travail commun, aucune relance de convenance ni double effet ; vérité de l'enregistrement ; maîtrise cumulative parent/enfant |
+| D4 / connaissance et historique | Faible à modéré | Réutilisation des liens aux échanges, pas de duplication automatique du bilan dans Journal |
+| D5 / trajectoire | Faible et conditionnel | Lecture approfondie si simple ; sinon contexte actuel, limite déclarée |
+| D6 / décisions | Modéré | Lecture autonome indispensable, sans création d'autorité ni décision automatique |
+| D7 / réalisation et collecte | Modéré | Demande liée à la tentative, état réel, retrait du contrôle de forme artificiel ; contrat autorisé, SDK, handoff, productions et absence de redispatch préservés |
+| D8 / résultats et preuves | Fort | Enregistrement et lecture sans qualification métier préalable ; complément/rectification ; préservation des sources et avis historiques ; même bilan dans toutes les surfaces |
+| D9 / Git | Faible en principe | Lectures autorisées et références exactes ; aucun effet externe supplémentaire |
+| API, UX, DB, sécurité, CI | À préciser après inventaire local | Panneau droit et parcours ciblés ; API et consommateurs historiques, migration éventuelle, intégrité, isolation, droits dérivés, compatibilité, tests et preuve navigateur |
+
+**Dépendances inverses à établir avant modification :** `realizationQualifications` (schéma, lecteurs/écritures historiques, API, requalification, tests), `realization-analysis.ts`, `studio-qualification.ts`, `cursor-qualify.ts`, `d8-cognitive-criterion-eval.ts`, `cursor-autonomous-restitution.ts`, `realization-continuity-context.ts`, `qualification/route.ts`, `RealizationBilan.tsx`, `CursorRealizationSurface.tsx`, `RealizationFollowup.tsx`, page projet, attachements conversationnels et contrôles de droits. Lectures statiques ciblées : les fonctions de matérialisation historiques exigent qualificationId, le schéma a une ligne unique par tentative, la projection ouvre une qualification en attente et les anciens chemins explicites de qualification restent présents. La recherche de symboles via GitHub n'a pas retourné de résultats exploitables ; ce n'est pas une preuve d'absence de consommateurs. Cursor devra établir le graphe réel par inspection locale et recherche des imports/appels avant de retirer ou d'adapter les chemins. La cartographie n'est pas exhaustive.
+
+**Préconditions techniques du futur mandat :** inspection repo/ref/base/HEAD et état local, données et environnement réellement utilisés, dépendances SDK installées (package.json déclare @openai/agents ^0.21.0, version effective à vérifier), lecteurs propriétaires D5/D6, frontières de continuation, contrat des cinq contenus et compléments, identité/provenance, erreurs, concurrence/reprise/idempotence, droits et stratégie de stockage A. Si l'option A exige un changement de schéma ou une migration non couverte, un contournement de qualification ou une complexité disproportionnée, qualifier l'impact et soumettre le choix à Morris avant exécution. Même STOP pour une évolution structurante des ressources, de l'autorité, des garanties ou du repli cognitif. Les choix ordinaires réversibles conformes au mandat relèvent de Cursor ; ne pas créer un gate de conception pour chaque détail. Pas de nouveau POC, worker, abstraction gratuite, second registre ou mode D8.
+
+**Réserves de réception N05–N06 (registre §12) :**
+
+| Réserve | Traitement dans N07 / exit |
+| --- | --- |
+| Contrôle formel du handoff (RT02) | IN : dissocier identité/intégrité/disponibilité et appréciation du contenu ; ne plus classer incomplet pour seuls titres/manifeste manquants. Vérifier les cas valides et incohérents, conserver l'historique. |
+| 24-R3 post-persistance | IN pour la production du bilan : annonce et accès fidèles à l'enregistrement effectif, reprise sans doublon ; preuve usage naturel. Les autres chemins ne sont pas déclarés corrigés. |
+| S1-OBS-01 / S4-ARB-01 restrictions contradictoires | Traiter dans N07 si impact concret sur l'analyse ou la restitution, sinon conserver la réserve pour N08 ; pas de nouveau moteur Git ni dispatch. |
+| LECT-01 à 04 | IN pour les lecteurs concernés et la continuation utile : pagination, budget et preuve LIVE ciblée, pas de 250k ni refonte. |
+| S4-OBS-02/03 fraîcheur/progressivité, observabilité/FinOps | Différé sauf blocage direct du parcours ; maintenir états vrais et compteurs indispensables, pas de chantier transverse. |
+| CA07/S6 STOP Cursor LIVE | Réserve maintenue, NOT RUN ; ne pas forcer une exécution réelle pour la solder. STOP applicable préservé. |
+| TypeScript global | Identifier le différentiel baseline/candidat et impact CI ; ne pas contourner CI ni élargir sans nécessité. |
+| Autres réserves N05/N06 | Restent traçables avec leur propriétaire et exit existants ; aucune clôture implicite, pas de hardening général. |
+
+### 6.3. Stratégie de construction : un macro-lot N07 intégré
+
+**Résultat du lot :** le Pilote demande et consulte un bilan réellement produit par Nora, Nora peut l'enrichir/rectifier et le remobiliser dans le projet. Quatre ensembles internes, pas quatre cycles, pas de micro-cycle documentaire entre eux. Profil Critical proposé, justifié par cognition, ressources, DB, droits, consommateurs et compatibilité ; routage définitif à qualifier sous SFIA v2.6 avant mandat.
+
+| Ensemble | Travaux intégrés | Dépendance et preuve locale attendue |
+| --- | --- | --- |
+| Autonomie cognitive et ressources | Lectures manquantes, décisions, bilans/compléments, trajectoire conditionnelle, sélection autonome, fenêtres et continuation | Vérifier exposition réelle et protections, tests de lecture et consommation ; ne pas rendre l'accès au bilan dépendant d'un ancien verdict |
+| Production et persistance | Contrat logique §4.8, matérialisation dans le parcours normal, évolution A, identité/historique/compléments/rectification, lecteurs D8, simplification formelle du handoff | Contrat du bilan et frontière de persistance établis ; tests PostgreSQL, idempotence, reprise, droits et données historiques |
+| Parcours utilisateur | Déclenchement depuis suivi et message naturel, activité commune, synthèse après persistance, lecture du même bilan, panneau droit trois onglets selon §4.7, accès et discussion | Intégration des deux ensembles ; aucun nouveau fil, aucun clic de validation imposé, pas de refonte globale ; navigateur |
+| Intégration et qualification | Convergence code/tests/docs, régressions, preuve intégrée, candidat DEV exact, revue complète | Intégrateur unique ; tests des interfaces et end-to-end, documentation synchronisée, Review Pack et handoff |
+
+Les travaux indépendants peuvent être parallélisés après clarification des interfaces et maîtrise des fichiers ; ne pas paralléliser des modifications concurrentes de la conduite, de la persistance ou de leurs contrats. Un seul intégrateur assemble et teste le tout. Le découpage est une organisation de construction, non quatre gates Morris. Si une frontière réelle oblige à scinder le cycle (risque, dépendance, arbitrage structurant), expliciter la cause et demander le mandat approprié plutôt que fractionner par principe.
+
+**OUT explicite :** N08 métier (nouvelle intervention, arbitrage de priorité, nouveau contrat ou dispatch), nouvelle exécution Cursor pour produire des preuves déjà disponibles, refonte des contrats et autorisations, nouvelle gouvernance, migration de stockage non autorisée, refonte UX globale/Figma, FinOps/observabilité générale, réécriture historique, hausse non arbitrée des ressources, clôture ML5/R5/R6 et adoption.
+
+### 6.4. Stratégie de qualification et preuves
+
+Partir du dossier de qualification intégrée N07/E2E06 (L528) et N08 (L529) ; adapter les anciens oracles qui imposaient une qualification Studio préalable ou un acte humain de réception obligatoire. Conserver la confrontation au contrat, les trois restitutions distinctes, l'origine des faits et l'autorité du Pilote. Aucun nouveau workflow de décision par le bilan.
+
+**Supports privilégiés :** réutiliser Procura S4 (handoff @af5c4879e98fe4cc10f6536c56a1da9e3e6094e9, analyse statique sans production métier) et S5 (@900750a8175a703578b1013754236b80039f26ac, APPROVAL-REFUSAL-DESIGN.md et handoff, sans test/build déclaré). Lien de S5 à S4 vérifié dans le handoff Git. Préconditions : existence et identités réelles en Studio, contrat autorisé exact, droits, disponibilité SDK/handoff/productions à vérifier ; ne pas réexécuter Cursor ni altérer les données historiques pour fabriquer la preuve. Les rapports SDK originaux n'ont pas été relus directement par ChatGPT ; leur consultation réelle fait partie de la qualification.
+
+| Scénario fonctionnel proposé | Oracle |
+| --- | --- |
+| Déclenchement S4 depuis suivi | Demande explicite rattachée à la bonne tentative, tour normal, analyse autonome et bilan durable sans qualification préalable ; absence de livrable métier et de tests traitée selon le contrat, pas comme échec automatique |
+| Bilan S5 par demande naturelle | Cible résolue sans identifiant fourni, comparaison contrat/résultat, sources antérieures et décisions pertinentes accessibles, distinctions déclaration/observation/preuve ; pas d'effet externe |
+| Consultation et navigation | Continuité réelle du même travail quand le Pilote change de surface, annonce courte après écriture réelle, bilan exact et trois onglets conformes à la référence, liens et droits, lecture seule et pas de qualification automatique |
+| Complément utile | Ajout autonome ou demandé, date/contenu/référence échange ; consultation et lecture ultérieure sans duplication du chat ni nouvelle version métier |
+| Rectification | Si erreur réelle significative, correction cohérente des sections, trace historique préservée ; si non applicable en LIVE Procura, exercer en test contrôlé et déclarer la limite, ne pas inventer une erreur |
+| Continuité | Retrouver le bilan et compléments, l'échange source et les décisions dans un travail suivant ; pas de nouvelle décision, version de contrat ou réalisation déclenchée pour les besoins de ce test |
+
+**Continuation adaptative :** établir un cas ordinaire qui termine sous 300k sans prolongation et un cas réellement justifié dépassant 300k, avec reprises progressives, conservation des acquis, consommation cumulative correctement mesurée, absence de sollicitation artificielle du Pilote, bilan complet et respect des protections. Si aucune investigation naturelle pertinente ne justifie le dépassement sur les sources disponibles, prévoir un scénario ciblé et contrôlé, sans construire un projet fictif complet ; distinguer la preuve du mécanisme de la mobilisation LIVE et déclarer NOT RUN si non exercé. Éprouver refus de ressources, limite réelle, droits, réserve, concurrence parent/enfant, reprise et absence de boucle. Aucune dépense LIVE, changement de modèle, politique ou limite globale présumé autorisé.
+
+**Niveaux de preuve distincts :**
+- Unitaire : contrat d'information, fenêtres textuelles et pagination, composition des faits, admission et refus, provenance.
+- Intégré PostgreSQL : création sans verdict, historique compatible, compléments/rectifications, mêmes références, concurrence/rejeu, reprise après échec, droits actuels et isolation, consommation et frontière d'émission. Cas absent/inaccessible et incohérent du handoff distinct de simple différence de forme.
+- Navigateur : parcours demande/activité/navigation/retour, trois onglets et rendu continu, accès contrat et preuves, complément, état absent/en cours/disponible, consultation et discussion. Capture runtime au candidat réellement servi, pas seulement la référence HTML.
+- Nora LIVE : autonomie, qualité de l'analyse, choix des sources et continuité, consommation effectivement observée ; Git REAL pour les références réellement lues. L'absence de nouveau dispatch est vérifiée. Aucune équivalence déterministe/LIVE. Une mission déléguée n'est pas imposée à chaque bilan ; démontrer accès et protection si mobilisée.
+- Non-régression : autres parcours conversationnels et N05–N06 (contrats exacts, préparation/autorisation, restitution, droits, lecture progressive, continuité et non-dispatch) au périmètre impacté. Pas de reprise intégrale N01–N06 par défaut.
+
+**Capitalisation des tests existants :** le tree Git contient notamment `web/tests/unit/{text-read-window,contract-read-tools,realization-dossier,realization-analysis-bilan,realization-followup,realization-presentation,ml5-c4-restitution-format,ml5-c12-d8-evidence-read,ml5-cognitive-envelope-and-continuity,ml5-provider-emission-frontier,cognitive-mission}.test.ts`, les intégrations PG `ml5-c13-d8-evidence-confine`, `ml5-c15-cognitive-work`, `ml5-c21-autonomous-restitution`, `ml5-c22-restitution-cas`, `ml5-c4-triple-restitution`, `studio-qualification-rights`, `studio-realization-analysis-finalization`, `realization-continuity-corrective`, `integrated-parallel-cognitive-qualification`, et `tests/qualify/c24-director-two-realizations.spec.ts`. Inventaire indicatif, pas déclaration de couverture ; examiner leurs oracles, adapter les tests historiques incompatibles avec la cible en conservant les garanties utiles. Réutiliser scripts web/package.json et CI existants selon leur périmètre ; tests, build et diagnostics différentiels rapportés avec commandes, résultats et limites. Aucun test exécuté dans cette conception.
+
+### 6.5. Contrat d'acceptation candidat, gates et sortie
+
+La réception N07 est soumise à Morris sur preuves :
+1. Bilan complet produit et enregistré sans qualification métier Studio préalable ; un seul bilan par tentative, même objet consultable et réponse fidèle à l'effet réel.
+2. Accès autonome aux ressources pertinentes, décisions et bilans/compléments ; pagination commune ; trajectoire approfondie conditionnée à la simplicité.
+3. Continuation au-delà de l'enveloppe initiale réellement utilisable et maîtrisée, sans nouveau moteur, réinitialisation artificielle ou hausse implicite des plafonds. Vérifier faisabilité et protections ; toute limite ou preuve manquante est déclarée, pas transformée en réussite.
+4. Parcours Travail/Exécution/Résultats & preuves lisible et fidèle au wireframe de référence ; aucun workflow de réception supplémentaire ; preuve navigateur.
+5. Compléments durables, rectification cohérente du même bilan et trace de provenance, retrouvables dans le travail suivant ; droits et non-régression établis au périmètre concerné.
+6. Maintien des acquis N05–N06, traitement ciblé des réserves IN, exit explicites des dettes restantes, code et docs synchronisés ; distinction IMPLEMENTED / COVERAGE VERIFIED / BEHAVIOR PROVEN. Pas de ADOPTED anticipé.
+
+Une réception avec réserves est possible sous arbitrage Morris si les limites sont explicites, n'empêchent pas le résultat utilisateur nominal et ont un propriétaire et un exit ; une incapacité à produire/persister le bilan ou une atteinte réelle aux droits, à la maîtrise des ressources ou à la vérité des effets ne doit pas être masquée par un verdict favorable. Le périmètre N08 reste la capacité suivante, sans l'implémenter au titre du présent lot.
+
+**Gates engineering proposés :** validation finale du dossier complet par Morris → qualification SFIA v2.6 depuis Git (routing guide et template applicables, branche/HEAD/base, profil, chemins, mandat explicite, ressources et STOP) → construction intégrée DEV sous contrat distinct → publication source candidate et Review Pack FULL engineering / handoff required publish-in-cycle sous mandats applicables → revue ChatGPT sur code réel et preuves, réception DEV → GO distinct de livraison RECETTE et qualification naturelle par Morris → réception N07 → intégration Git sous autorisations PR/CI/merge et contrôle post-merge → décision de reprise N08. Ordre opérationnel des gates à confirmer dans le contrat SFIA ; aucune promotion ou publication de code autorisée par le présent document. RECETTE existante et données protégées avant GO. Pas de nouvelle infrastructure de campagne au runtime. Aucun gate humain entre les ensembles sauf blocage/arbitrage structurant. Le handoff engineering SFIA reste distinct du Review Handoff métier Cursor, mono-fichier sur `sfia/review-handoff`, commit/push FF/SHA/relecture selon le template, et publisher canonique si applicable.
+
+**État du pré-check :** Git main et branche documentaire observés ; décisions et sources ciblées relues, Roadmap N07 READY FOR SCOPING / NOT OPENED ; N08 NOT RUN ; N05–N06 reçus avec réserves et intégrés. État local, index, runtime, DB, paramètres et droits effectifs NON OBSERVÉS. Recherche inverse distante non exhaustive. La conception consolidée est DOCUMENTED — CANDIDATE ; la qualification de construction reste à compléter, notamment le graphe des consommateurs, le choix physique A, les primitives SDK et l'admission de continuation. STUDIO NEXT WORK NOT QUALIFIED — CONTEXT MISSING pour l'exécution technique à ce stade. Aucun prompt Cursor généré. Aucun GO, test, modification de baseline, PR, merge, déploiement ou adoption.
 
 ## 7. Registre de maturation
 
@@ -530,11 +628,12 @@ Le schéma existant `realizationQualifications` (`db/schema.ts` L1072–1100) po
 | --- | --- | --- |
 | Fondements et Chat First | Principes confirmés par Morris en conversation | Compléter les mécanismes et invariants techniques, sans rouvrir gratuitement les principes |
 | Autonomie et accès aux sources | Adaptations acceptées par Morris §5.4 ; décisions essentielles, trajectoire conditionnelle ; politique commune 64k | Vérifier les lecteurs propriétaires, accès bilan/compléments et admission effective |
-| Continuation adaptative au-delà de 300k | Orientation confirmée ; prolongation bornée dans le Runner privilégiée à titre candidat §5.2, repli à qualifier | Vérifier faisabilité, comptabilité, frontières et équivalence des protections ; arbitrage Morris si changement structurant |
+| Continuation adaptative au-delà de 300k | Hypothèses §5.2 acceptées par Morris pour la conception : prolongation Runner prioritaire, repli ciblé | Vérifier faisabilité, comptabilité, frontières et équivalence des protections ; arbitrage Morris si changement structurant |
 | Contrat fonctionnel du bilan | Principes, UX et contrat logique §4.8 acceptés par Morris ; dossier complet non validé | Concrétiser la transmission et les projections dans l'architecture technique |
 | Restitution au Pilote | Organisation UX confirmée ; référence visuelle HTML autonome intégrée au §4.7, sans Figma ; évolution ciblée du panneau droit | Correspondance des informations et qualification technique de la visionneuse ; affiner le rendu en construction |
-| Architecture technique détaillée | v0.11 — orientation A, compléments/rectification et accès autonome confirmés ; continuation candidate §5.2 ; choix physique détaillé non arrêté | Consolidation des consommateurs, impacts, responsabilités KEEP/ADAPT/RETIRE et preuves |
-| Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
+| Architecture technique détaillée | v0.12 — consolidation KEEP/ADAPT/CREATE/RETIRE, impacts et dépendances §6 ; choix physique détaillé A et faisabilité de continuation à qualifier | Vérification locale et qualification technique avant modification ; arbitrages structurants si nécessaires |
+| Construction et qualification | Proposition consolidée : un macro-lot, quatre ensembles internes, profil Critical proposé, preuves Procura et continuation ciblée | Validation finale Morris ; qualification SFIA et mandat distinct |
+| Validation finale | NON PRONONCÉE — dossier de conception consolidé soumis à revue | Morris, puis qualification de construction et GO distinct |
 
 ## 8. Sources Git et limites de lecture
 
