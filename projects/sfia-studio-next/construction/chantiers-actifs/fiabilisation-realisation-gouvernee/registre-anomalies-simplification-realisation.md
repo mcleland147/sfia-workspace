@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 29. Identité des pièces N07 — 13/12/2026
+
+Une consultation d'une autre pièce n'est plus attribuée à la pièce affichée. COG-01 reste accepté sur le scénario Procura observé. Revue visuelle finale encore à faire par Morris.
+
 ## 28. Finition de lecture N07 — 13/12/2026
 
 Largeur, navigation et arbre ajustés. Les tests non structurés ne sont plus dits absents. La consigne de rédaction concerne les futurs bilans. Revue visuelle de session encore à faire par Morris.

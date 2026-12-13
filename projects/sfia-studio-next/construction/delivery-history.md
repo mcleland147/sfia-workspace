@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 identité des pièces et menu de sections
+
+Une consultation n'est rattachée à une pièce que si l'identité détenue correspond. Une lecture partielle reste partielle. Le menu des sections occupe la largeur du panneau, et la dernière section est reconnue en bas du document. Version `0.0.0-dev`. NO RELEASE. La réponse cognitive déjà observée sur Procura n'est pas rejouée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 finition de lecture et livraison RECETTE
 
 Le texte du bilan utilise la largeur du panneau. La navigation des sections reste visible pendant la lecture. L'arborescence est plus légère. Les tests sans déclaration structurée ne sont plus présentés comme une absence de test. Les futurs bilans reçoivent une consigne de rédaction plus structurée, sans changement du contrat de sortie. Version `0.0.0-dev`. NO RELEASE.

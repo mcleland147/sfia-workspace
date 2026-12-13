@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { ConsultationWindow } from "@/components/figma/ConsultationWindow";
+import { coverageCaption, matchPieceConsultation } from "@/domains/proofs/piece-consultation";
 
 export const CANONICAL_BILAN_TABS = {
   analyse: "Analyse Nora",
@@ -25,6 +26,7 @@ export type CanonicalBilanReadingData = {
     contractId?: string | null;
     contractKey?: string | null;
     contractVersion?: number | null;
+    contractFingerprint?: string | null;
     status?: string | null;
     workSha?: string | null;
     repository?: string | null;
@@ -52,6 +54,7 @@ export type CanonicalBilanReadingData = {
     handoffStatus?: string | null;
     handoffDetained: boolean;
     handoffConsulted: boolean;
+    handoffId?: string | null;
     consulted: Array<{ ref: string; coverage: string; versionOrSha?: string | null }> | null;
     declaredByNora: Array<{ label: string; origin: string }> | null;
     provenanceLimit: string | null;
@@ -151,13 +154,6 @@ export function ownerListCaption(list: FactList | undefined, role: "declared" | 
     return role === "declared" ? "Aucune déclaration structurée recensée" : "Aucune preuve capturée";
   }
   return list.items.join(", ");
-}
-
-export function pieceKindOfRef(ref: string): "contract" | "sdk" | "handoff" | null {
-  if (/read_authorized_contract|^(?:technical-contract|contract):/.test(ref)) return "contract";
-  if (/read_sdk_original_report|^sdk-report:/.test(ref)) return "sdk";
-  if (/read_realization_handoff_report|^handoff-report:/.test(ref)) return "handoff";
-  return null;
 }
 
 export function sourceTitle(ref: string): string {
@@ -264,7 +260,7 @@ export function CanonicalBilanReading(props: {
   onCloseOriginal?: () => void;
 }) {
   const [tab, setTab] = useState<CanonicalBilanTab>(props.initialTab ?? "analyse");
-  const [activeSection, setActiveSection] = useState("synthesis");
+  const [activeSection, setActiveSection] = useState<string>("synthesis");
   const scrollRef = useRef<HTMLDivElement>(null);
   const scope = useId().replace(/:/g, "");
   const sectionIds = {
@@ -285,12 +281,23 @@ export function CanonicalBilanReading(props: {
   const sha = reading.identity.workSha?.trim() || null;
   const sameTitle = (reading.identity.interventionTitle || "").trim().toLowerCase() === (reading.identity.contractTitle || "").trim().toLowerCase()
     && Boolean(reading.identity.contractTitle?.trim());
-  const pieceCoverage = {
-    contract: consulted.some((item) => pieceKindOfRef(item.ref) === "contract"),
-    sdk: consulted.some((item) => pieceKindOfRef(item.ref) === "sdk"),
-    handoff: consulted.some((item) => pieceKindOfRef(item.ref) === "handoff"),
-  };
-  const complementary = consulted.filter((item) => pieceKindOfRef(item.ref) == null);
+  const contractPiece = matchPieceConsultation({
+    kind: "contract",
+    attemptId: reading.identity.attemptId,
+    contractId: reading.identity.contractId,
+    contractFingerprint: reading.identity.contractFingerprint,
+  }, consulted);
+  const sdkPiece = matchPieceConsultation({
+    kind: "sdk",
+    attemptId: reading.identity.attemptId,
+  }, consulted);
+  const handoffPiece = matchPieceConsultation({
+    kind: "handoff",
+    attemptId: reading.identity.attemptId,
+    handoffId: reading.sources.handoffId,
+  }, consulted);
+  const absorbed = new Set([...contractPiece.refs, ...sdkPiece.refs, ...handoffPiece.refs]);
+  const complementary = consulted.filter((item) => !absorbed.has(item.ref));
   useEffect(() => {
     const scroller = scrollRef.current;
     if (!scroller || tab !== "analyse" || !analysis) return;
@@ -303,11 +310,17 @@ export function CanonicalBilanReading(props: {
       ...(analysis.complements.length > 0 ? [["complements", sectionIds.complements] as const] : []),
     ] as const;
     const onScroll = () => {
-      const top = scroller.getBoundingClientRect().top;
-      let current = "synthesis";
+      const box = scroller.getBoundingClientRect();
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScroll > 8 && scroller.scrollTop >= maxScroll - 4) {
+        setActiveSection(keys[keys.length - 1][0]);
+        return;
+      }
+      const marker = box.top + 28;
+      let current: string = keys[0][0];
       for (const [key, id] of keys) {
         const node = document.getElementById(id);
-        if (node && node.getBoundingClientRect().top - top <= 36) current = key;
+        if (node && node.getBoundingClientRect().top <= marker) current = key;
       }
       setActiveSection(current);
     };
@@ -431,7 +444,7 @@ export function CanonicalBilanReading(props: {
                         <td><span className="fig-canonical-name">{readableName(fact.reference)}</span><small>{fact.reference}</small></td>
                         <td>{observationLabel(fact.observation)}{limit ? <small>{limit}</small> : null}</td>
                         <td>{proofLabel(fact.proofLevel)}</td>
-                        <td>{git && props.onOpenGitFile ? <button type="button" data-testid="canonical-open-deliverable" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : git ? null : <small>Identité exacte non établie</small>}</td>
+                        <td>{git && props.onOpenGitFile ? <button type="button" className="fig-cv-link" data-testid="canonical-open-deliverable" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : git ? null : <small>Identité exacte non établie</small>}</td>
                       </tr>
                     );
                   })}
@@ -470,9 +483,9 @@ export function CanonicalBilanReading(props: {
           <section className="fig-canonical-section">
             <h3>Restitutions et pièces</h3>
             <p className="fig-cv-meta">Retrouver les originaux. Une pièce détenue n&apos;est pas une preuve de conformité.</p>
-            <div className="fig-canonical-source"><div><strong>Contrat autorisé</strong><small>{[reading.identity.contractVersion != null ? `Version ${reading.identity.contractVersion}` : "Version non établie", pieceCoverage.contract ? "consulté" : null].filter(Boolean).join(" · ")}</small></div>{props.onOpenContract ? <button type="button" onClick={props.onOpenContract}>Consulter</button> : null}</div>
-            <div className="fig-canonical-source"><div><strong>Rapport SDK original</strong><small>{[reading.sources.sdkAvailable ? "Disponible" : "Non établi", pieceCoverage.sdk ? "consulté" : null].filter(Boolean).join(" · ")}</small></div>{reading.sources.sdkAvailable && props.onOpenPiece ? <button type="button" data-testid="canonical-open-sdk" onClick={() => props.onOpenPiece?.("sdk")}>Consulter</button> : null}</div>
-            <div className="fig-canonical-source" data-testid="canonical-handoff"><div><strong>Review Handoff</strong><small>{[handoffCaption(reading.sources.handoffStatus, reading.sources.handoffDetained), reading.sources.handoffConsulted || pieceCoverage.handoff ? "consulté" : null].filter(Boolean).join(" · ")}</small></div>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
+            <div className="fig-canonical-source"><div><strong>Contrat autorisé</strong><small>{[reading.identity.contractVersion != null ? `Version ${reading.identity.contractVersion}` : "Version non établie", coverageCaption(contractPiece.coverage)].filter(Boolean).join(" — ")}</small></div>{props.onOpenContract ? <button type="button" className="fig-cv-link" onClick={props.onOpenContract}>Consulter</button> : null}</div>
+            <div className="fig-canonical-source"><div><strong>Rapport SDK original</strong><small>{[reading.sources.sdkAvailable ? "Disponible" : "Non établi", coverageCaption(sdkPiece.coverage)].filter(Boolean).join(" — ")}</small></div>{reading.sources.sdkAvailable && props.onOpenPiece ? <button type="button" className="fig-cv-link" data-testid="canonical-open-sdk" onClick={() => props.onOpenPiece?.("sdk")}>Consulter</button> : null}</div>
+            <div className="fig-canonical-source" data-testid="canonical-handoff"><div><strong>Review Handoff</strong><small>{[handoffCaption(reading.sources.handoffStatus, reading.sources.handoffDetained), coverageCaption(handoffPiece.coverage) ?? (reading.sources.handoffConsulted ? "consulté" : null)].filter(Boolean).join(" — ")}</small></div>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" className="fig-cv-link" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
           </section>
           <section className="fig-canonical-section">
             <h3>Sources complémentaires</h3>
@@ -488,7 +501,7 @@ export function CanonicalBilanReading(props: {
               return (
                 <div className="fig-canonical-source" key={`${item.ref}-${item.versionOrSha ?? ""}-${item.coverage}`}>
                   <div><strong>{title}</strong><small>{detail}</small></div>
-                  {git && props.onOpenGitFile ? <button type="button" data-testid="canonical-open-git" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : null}
+                  {git && props.onOpenGitFile ? <button type="button" className="fig-cv-link" data-testid="canonical-open-git" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : null}
                 </div>
               );
             })}

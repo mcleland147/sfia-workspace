@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { coverageCaption, matchPieceConsultation } from "@/domains/proofs/piece-consultation";
 import {
   fileFactsForInventory,
   gitTargetForReference,
   observationLabel,
   observedFileCount,
   ownerListCaption,
-  pieceKindOfRef,
   productionReadDecision,
   proofLimitLabel,
   shortSha,
@@ -53,8 +53,42 @@ describe("bilan presentation", () => {
     expect(ownerListCaption({ state: "empty", items: [] }, "captured")).toBe("Aucune preuve capturée");
     expect(ownerListCaption({ state: "not_applicable", items: [] }, "declared")).toBe("Non applicable");
     expect(ownerListCaption({ state: "listed", items: ["vitest"] }, "declared")).toBe("vitest");
-    expect(pieceKindOfRef("d8:read_authorized_contract:tctr_1")).toBe("contract");
-    expect(pieceKindOfRef("d8:read_studio_qualification:efx_1")).toBeNull();
+    const target = { attemptId: "efx_target", contractId: "tctr_target", contractFingerprint: "a".repeat(64), handoffId: "rhf_target" };
+    expect(matchPieceConsultation({ ...target, kind: "contract" }, [
+      { ref: "technical-contract:tctr_target", coverage: "PARTIAL", versionOrSha: "a".repeat(64) },
+    ]).coverage).toBe("partial");
+    expect(matchPieceConsultation({ ...target, kind: "contract" }, [
+      { ref: "technical-contract:tctr_other", coverage: "CONSULTED", versionOrSha: "a".repeat(64) },
+    ]).matched).toBe(false);
+    expect(matchPieceConsultation({ ...target, kind: "contract" }, [
+      { ref: "technical-contract:tctr_target", coverage: "CONSULTED", versionOrSha: "b".repeat(64) },
+    ]).matched).toBe(false);
+    expect(matchPieceConsultation({ ...target, kind: "sdk" }, [
+      { ref: "sdk-report:efx_target", coverage: "CONSULTED" },
+    ]).coverage).toBe("consulted");
+    expect(matchPieceConsultation({ ...target, kind: "sdk" }, [
+      { ref: "sdk-report:efx_other", coverage: "CONSULTED" },
+    ]).matched).toBe(false);
+    expect(matchPieceConsultation({ ...target, kind: "handoff" }, [
+      { ref: "handoff-report:rhf_target", coverage: "CONSULTED" },
+    ]).coverage).toBe("consulted");
+    expect(matchPieceConsultation({ ...target, kind: "handoff" }, [
+      { ref: "handoff-report:rhf_other", coverage: "CONSULTED" },
+    ]).matched).toBe(false);
+    expect(matchPieceConsultation({ ...target, kind: "handoff", handoffId: null }, [
+      { ref: "handoff-report:rhf_target", coverage: "CONSULTED" },
+    ]).matched).toBe(false);
+    expect(matchPieceConsultation({ ...target, kind: "handoff" }, [
+      { ref: "realization:efx_target:handoff", coverage: "PARTIAL" },
+    ]).coverage).toBe("partial");
+    expect(matchPieceConsultation({ ...target, kind: "handoff" }, [
+      { ref: "realization:efx_other:handoff", coverage: "CONSULTED" },
+    ]).matched).toBe(false);
+    expect(matchPieceConsultation({ ...target, kind: "handoff" }, [
+      { ref: "handoff-report:rhf_target", coverage: "PARTIAL" },
+      { ref: "handoff-report:rhf_target", coverage: "PARTIAL" },
+    ]).coverage).toBe("partial");
+    expect(coverageCaption("partial")).toBe("consultation partielle");
     expect(sourceTitle("d8:read_studio_qualification:efx_1")).toBe("Qualification Studio historique");
   });
 

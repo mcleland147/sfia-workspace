@@ -8725,12 +8725,10 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   overscroll-behavior: contain;
 }
 .fig-canonical-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 10px 0 0;
-}
-.fig-canonical-jump {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 8px 12px;
+  margin: 0;
   padding: 8px 18px 10px;
   border-bottom: 1px solid #2b3850;
 }
@@ -8739,8 +8737,9 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   border: 0;
   border-bottom: 2px solid transparent;
   color: #a3b0c7;
-  padding: 4px 0;
+  padding: 6px 4px;
   font-size: 12px;
+  text-align: center;
   cursor: pointer;
 }
 .fig-canonical-jump button.is-active {

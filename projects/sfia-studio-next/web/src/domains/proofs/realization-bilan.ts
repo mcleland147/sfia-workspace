@@ -4,6 +4,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { matchPieceConsultation } from "./piece-consultation";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
@@ -841,14 +842,16 @@ async function derivedSourcesRestricted(
   return false;
 }
 
-export function handoffPieceConsulted(bilan: RealizationBilan | null, attemptId: string): boolean {
-  return Boolean(bilan?.consulted?.some((item) => {
-    if (item.coverage !== "CONSULTED" && item.coverage !== "PARTIAL") return false;
-    return item.ref === `realization:${attemptId}:handoff`
-      || item.ref.startsWith(`realization:${attemptId}:handoff@`)
-      || item.ref.startsWith("handoff-report:")
-      || item.ref.startsWith("d8:read_realization_handoff_report:");
-  }));
+export function handoffPieceConsulted(
+  bilan: RealizationBilan | null,
+  attemptId: string,
+  handoffId?: string | null,
+): boolean {
+  return matchPieceConsultation({
+    kind: "handoff",
+    attemptId,
+    handoffId,
+  }, bilan?.consulted ?? []).matched;
 }
 
 export function fingerprintBilanAdmission(input: {
@@ -1242,8 +1245,9 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
     sources: {
       sdkAvailable: access.sdkAuthorized,
       handoffStatus: access.handoff?.status ?? null,
+      handoffId: access.handoff?.id ?? null,
       handoffDetained: Boolean(access.handoff),
-      handoffConsulted: handoffPieceConsulted(bilan ?? null, input.attemptId),
+      handoffConsulted: handoffPieceConsulted(bilan ?? null, input.attemptId, access.handoff?.id ?? null),
       consulted: restricted ? null : bilan?.consulted ?? null,
       declaredByNora: bilan?.references ?? null,
       provenanceLimit: bilan && bilan.consulted == null ? "CONSULTED_SOURCES_NOT_RECORDED" : null,
