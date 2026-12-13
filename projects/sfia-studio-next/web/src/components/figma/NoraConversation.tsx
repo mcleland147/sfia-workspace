@@ -205,7 +205,7 @@ export function NoraConversation(props: {
                 </div>
               );
             }
-            const showBubble = m.content.trim().length > 0 || Boolean(proj?.contractPreparation);
+            const showBubble = m.content.trim().length > 0 || Boolean(proj?.contractPreparation) || Boolean(proj?.bilanEffect);
             if (!showBubble && !proj?.restitutionPending) return null;
             return (
               <Fragment key={m.id}>
@@ -338,6 +338,9 @@ export function NoraConversation(props: {
                   </ul>
                 ) : null}
               </article>
+              ) : null}
+              {proj?.bilanEffect ? (
+                <p className="fig-msg-meta" data-testid="bilan-effect-result">{proj.bilanEffect.label}</p>
               ) : null}
               {proj?.contractPreparation ? (
                 <p className="fig-msg-meta" data-testid="contract-preparation-result">

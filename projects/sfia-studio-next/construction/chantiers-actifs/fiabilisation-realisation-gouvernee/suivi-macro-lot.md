@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 55. N07 régularisation — confinement, effet terminal, pièces — 13/12/2026
+
+`lstat` ne traduit plus toute exception en absence. Le résultat durable du bilan est projeté à côté du texte de Nora, après l'enregistrement. Les déclarations de Nora restent des références, pas des tests. Travail ignore une réponse de pièce devenue obsolète. La documentation de la branche `02aa7fc5` n'est pas modifiée. UX-01 à UX-05 restent différés.
+
 ## 54. N07 lot technique — performance, réponse unique, analyse — 13/12/2026
 
 GET projet enveloppe les contrôles dans une requête. Un même bilan n'est plus relu pour chaque message. Consulter le bilan change de surface sans rechargement complet. La ligne d'enregistrement est écrite une fois, après la persistance, et une annonce prématurée de Nora est retirée. Le contrat de l'outil distingue synthèse courte et analyse de fond. Les références déclarées ne sont pas des tests vérifiés. UX-01 à UX-05 restent différés. RECETTE non promue. Cycle 4 non ouvert.

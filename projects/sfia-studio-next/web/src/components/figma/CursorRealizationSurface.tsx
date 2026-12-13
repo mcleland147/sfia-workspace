@@ -2349,6 +2349,38 @@ export function CursorRealizationSurface(props: {
                   setSelectedContract(exact);
                   setInspection(true);
                 }}
+                onOpenGitFile={(target) => {
+                  const attemptId = selectedAttempt.attemptId;
+                  const requestSeq = ++pieceReadSeq.current;
+                  const accept = (text: string) => {
+                    if (!openedPieceStillCurrent({
+                      pieceAttemptId: attemptId,
+                      selectedAttemptId: bilanSelectionRef.current,
+                      requestSeq,
+                      currentSeq: pieceReadSeq.current,
+                    })) return;
+                    setOpenedPiece({ attemptId, text });
+                  };
+                  const q = new URLSearchParams({ repositoryId: target.repositoryId, path: target.path, ref: target.ref });
+                  void fetch(`/api/projects/${props.projectId}/git/file?${q.toString()}`)
+                    .then(async (res) => {
+                      const body = (await res.json().catch(() => ({}))) as {
+                        content?: string;
+                        provenance?: { commitSha?: string | null };
+                      };
+                      const commit = body.provenance?.commitSha ?? target.ref;
+                      if (!res.ok || typeof body.content !== "string") {
+                        accept(`${target.path}\n${target.ref}\n\nProduction non accessible à cette référence.`);
+                        return;
+                      }
+                      if (commit !== target.ref && !commit.startsWith(target.ref) && !target.ref.startsWith(commit)) {
+                        accept(`${target.path}\n${target.ref}\n\nLa référence lue ne correspond pas au commit demandé.`);
+                        return;
+                      }
+                      accept(`${target.path}\n${commit}\n\n${body.content}`);
+                    })
+                    .catch(() => accept("La lecture de la production a échoué."));
+                }}
                 onOpenPiece={(piece) => {
                   const attemptId = selectedAttempt.attemptId;
                   const requestSeq = ++pieceReadSeq.current;

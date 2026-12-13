@@ -214,6 +214,8 @@ import {
   choicesAfterContractResult,
   extractTurnProjectionFromResultJson,
   interruptionActivityNotice,
+  bilanEffectLabel,
+  storedBilanEffect,
   type TurnProjection,
 } from "./turn-projection";
 
@@ -724,6 +726,7 @@ export async function listTurnProjections(pilotId: string, preparationId: string
     let pilotageEffect: TurnResult["pilotageEffect"] = null;
     let knowledgeEffects: TurnResult["knowledgeEffects"] = undefined;
     let contractPreparation: TurnProjection["contractPreparation"] = null;
+    const bilanEffect = bilanRestricted ? null : storedBilanEffect(row.resultJson);
     try {
       const parsed = JSON.parse(row.resultJson) as {
         pilotageEffect?: TurnResult["pilotageEffect"];
@@ -751,6 +754,7 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
       pilotageEffect,
+      ...(bilanEffect ? { bilanEffect } : {}),
       ...(contractPreparation && !bilanRestricted ? { contractPreparation } : {}),
       ...(knowledgeEffects && !bilanRestricted ? { knowledgeEffects } : {}),
     });
@@ -961,6 +965,9 @@ export type TurnResult = {
     effectRecorded?: boolean;
     /** True when that row exists and its text is withheld. */
     contentRestricted?: boolean;
+    /** Present when the sentence is a projection, not a sentence inside Nora's text. */
+    notice?: "projection";
+    label?: string | null;
   } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
@@ -1735,7 +1742,17 @@ export async function postUserMessageAndNora(
         capitalisationLimit: reconstituted.capitalisationLimit,
         documentSave: reconstituted.documentSave,
         knowledgeEffects,
-        realizationBilan: recoveredBilan,
+        realizationBilan: recoveredBilan
+          ? {
+              ...recoveredBilan,
+              ...(storedBilanEffect(reserved.resultJson)
+                ? {
+                    notice: "projection" as const,
+                    label: storedBilanEffect(reserved.resultJson)?.label ?? null,
+                  }
+                : {}),
+            }
+          : null,
       });
     }
     return presentReplay(
@@ -2525,15 +2542,14 @@ export async function postUserMessageAndNora(
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       try {
         if (!bilanAdmission) {
-          realizationBilan = {
+          realizationBilan = bilanProjection({
             result: "not_written",
             attemptId: captured.attemptId,
             contentFingerprint: null,
             reason: "ADMISSION_ABSENT",
-          };
+          });
         } else {
         const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
-        const { composeTerminalBilanReply } = await import("./realization-bilan-tool");
         const consulted = (reply.observedToolSources ?? [])
           .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
           .map((source) => ({
@@ -2555,30 +2571,29 @@ export async function postUserMessageAndNora(
             beforeFenceCheck: turnRaceHooks.beforeBilanFence,
           },
         });
-        realizationBilan = {
+        realizationBilan = bilanProjection({
           result: recorded.result,
           attemptId: bilanAdmission.attemptId,
           contentFingerprint: "bilan" in recorded ? recorded.bilan?.contentFingerprint ?? null : null,
           reason: "reason" in recorded ? recorded.reason ?? null : null,
-        };
-        const outcome = bilanOutcomeLine(recorded.result, bilanAdmission.operation);
-        reply = { ...reply, content: composeTerminalBilanReply(reply.content, outcome) };
+          operation: bilanAdmission.operation,
+        });
         }
       } catch (bilanErr) {
-        realizationBilan = {
+        realizationBilan = bilanProjection({
           result: "not_written",
           attemptId: captured.attemptId,
           contentFingerprint: null,
           reason: bilanErr instanceof Error ? bilanErr.message.slice(0, 400) : "BILAN_WRITE_FAILED",
-        };
+        });
       }
     } else {
-      realizationBilan = {
+      realizationBilan = bilanProjection({
         result: "not_written",
         attemptId: captured.attemptId,
         contentFingerprint: null,
         reason: "OWNERSHIP_LOST",
-      };
+      });
     }
   }
 
@@ -6319,15 +6334,24 @@ async function admittedBilanOperation(
 }
 
 function bilanOutcomeLine(result: string, operation?: string): string | null {
-  if (result === "created") return "Bilan enregistré.";
-  if (result === "already_recorded" && operation === "complement") return "Complément déjà enregistré.";
-  if (result === "already_recorded" && operation === "rectify") return "Rectification déjà enregistrée.";
-  if (result === "already_recorded") return "Bilan déjà enregistré.";
-  if (result === "complemented") return "Complément enregistré.";
-  if (result === "rectified") return "Bilan rectifié.";
-  if (result === "conflict") return "Bilan non modifié.";
-  if (result === "refused" || result === "not_written") return "Bilan non enregistré.";
-  return null;
+  return bilanEffectLabel(result, operation);
+}
+
+function bilanProjection(input: {
+  result: NonNullable<TurnResult["realizationBilan"]>["result"];
+  attemptId: string;
+  contentFingerprint: string | null;
+  reason: string | null;
+  operation?: string;
+}): NonNullable<TurnResult["realizationBilan"]> {
+  return {
+    result: input.result,
+    attemptId: input.attemptId,
+    contentFingerprint: input.contentFingerprint,
+    reason: input.reason,
+    notice: "projection",
+    label: bilanOutcomeLine(input.result, input.operation),
+  };
 }
 
 export async function getConversationId(pilotId: string, preparationId: string) {

@@ -110,6 +110,12 @@ function listCaption(list: FactList | undefined, emptyLabel: string): string {
   return list.items.join(", ");
 }
 
+export function gitFileConsultation(ref: string): { repositoryId: string; path: string; ref: string } | null {
+  const match = /^git-file:([^:]+):(.+)@([0-9a-f]{7,64})$/i.exec(ref.trim());
+  if (!match?.[1] || !match[2] || !match[3]) return null;
+  return { repositoryId: match[1], path: match[2], ref: match[3] };
+}
+
 export function openedPieceStillCurrent(input: {
   pieceAttemptId: string;
   selectedAttemptId: string | null;
@@ -134,6 +140,7 @@ export function CanonicalBilanReading(props: {
   onAsk?: () => void;
   onOpenContract?: () => void;
   onOpenPiece?: (piece: "sdk" | "handoff") => void;
+  onOpenGitFile?: (target: { repositoryId: string; path: string; ref: string }) => void;
   openedOriginal?: string | null;
   onCloseOriginal?: () => void;
 }) {
@@ -230,10 +237,16 @@ export function CanonicalBilanReading(props: {
           <h3>Tests et vérifications</h3>
           <p data-testid="canonical-tests-declared">Déclarés : {listCaption(reading.deliverables.testsDeclared, "Non établi")}</p>
           <p data-testid="canonical-tests-captured">Capturés : {listCaption(reading.deliverables.testsCaptured, "Non établi")}</p>
-          {(reading.sources.declaredByNora ?? []).map((item) => (
-            <p key={`${item.origin}-${item.label}`}>{originLabel(item.origin)} · {item.label}</p>
-          ))}
           <p>Un test déclaré reste distinct d&apos;un test exécuté.</p>
+          {(reading.sources.declaredByNora ?? []).length > 0 ? (
+            <>
+              <h3>Références portées par Nora</h3>
+              {(reading.sources.declaredByNora ?? []).map((item) => (
+                <p key={`${item.origin}-${item.label}`} data-testid="canonical-nora-reference">{originLabel(item.origin)} · {item.label}</p>
+              ))}
+              <p>Ces références conservent leur origine. Elles ne sont pas des vérifications de Studio.</p>
+            </>
+          ) : null}
           <h3>Publication Git</h3>
           <div className="fig-canonical-git">
             <p>{reading.identity.repository ? `Dépôt ${reading.identity.repository}` : "Dépôt non établi dans cette lecture."}</p>
@@ -257,11 +270,19 @@ export function CanonicalBilanReading(props: {
           {!reading.found ? <p>Aucune investigation Nora n&apos;est enregistrée pour cette réalisation.</p> : null}
           {reading.found && reading.sources.provenanceLimit === "CONSULTED_SOURCES_NOT_RECORDED" ? <p>La provenance consultée de ce bilan n&apos;est pas établie.</p> : null}
           {(reading.sources.declaredByNora ?? []).map((item) => (
-            <p key={item.label}>Déclaration · {item.label} · {item.origin}</p>
+            <p key={`${item.origin}-${item.label}`}>{originLabel(item.origin)} · {item.label}</p>
           ))}
-          {reading.restricted ? <p>Les sources devenues inaccessibles ne sont pas détaillées.</p> : (reading.sources.consulted ?? []).map((item) => (
-            <p key={`${item.ref}-${item.versionOrSha ?? ""}`}>{consultedLabel(item.ref)} · {item.coverage === "PARTIAL" ? "partielle" : "consultée"}</p>
-          ))}
+          {reading.restricted ? <p>Les sources devenues inaccessibles ne sont pas détaillées.</p> : (reading.sources.consulted ?? []).map((item) => {
+            const git = gitFileConsultation(item.ref);
+            return (
+              <p key={`${item.ref}-${item.versionOrSha ?? ""}`}>
+                {git ? `${git.path} · ${git.ref.slice(0, 12)}` : consultedLabel(item.ref)} · {item.coverage === "PARTIAL" ? "partielle" : "consultée"}
+                {git && props.onOpenGitFile ? (
+                  <button type="button" data-testid="canonical-open-git" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button>
+                ) : null}
+              </p>
+            );
+          })}
         </div>
       ) : null}
     </div>

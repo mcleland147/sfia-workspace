@@ -2381,7 +2381,7 @@ export default function ProjectPage() {
       if (retry.ok) {
         setMessages((j.messages as Msg[]) ?? []);
         const effect = j.pilotageEffect as PilotageEffectView | undefined;
-        const tp = withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation);
+        const tp = withBilanEffect(withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation), j.realizationBilan);
         if (tp) upsertTurnProjection(tp);
         applyCognitiveRecoveryFromDurable({
           status: String(j.status ?? ""),
@@ -3162,6 +3162,21 @@ export default function ProjectPage() {
     });
   }
 
+  function withBilanEffect(tp: TurnProjection | null, raw: unknown): TurnProjection | null {
+    if (!tp || !raw || typeof raw !== "object") return tp;
+    const value = raw as { notice?: unknown; label?: unknown; attemptId?: unknown; result?: unknown };
+    if (value.notice !== "projection" || typeof value.label !== "string" || !value.label.trim()) return tp;
+    if (typeof value.attemptId !== "string" || !value.attemptId.trim()) return tp;
+    return {
+      ...tp,
+      bilanEffect: {
+        label: value.label.trim(),
+        attemptId: value.attemptId,
+        result: typeof value.result === "string" ? value.result : "",
+      },
+    };
+  }
+
   function withContractPreparation(tp: TurnProjection | null, raw: unknown): TurnProjection | null {
     if (!tp || !raw || typeof raw !== "object") return tp;
     const value = raw as {
@@ -3718,7 +3733,7 @@ export default function ProjectPage() {
         }
         const effect = j.pilotageEffect as PilotageEffectView | undefined;
         setPilotageStatus(formatPilotageEffect(effect, Boolean(j.humanDecisionCreated)));
-        const tp = withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation);
+        const tp = withBilanEffect(withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation), j.realizationBilan);
         if (tp) upsertTurnProjection(tp);
         const shouldClearDraft =
           !effectBlocked &&
@@ -4629,7 +4644,7 @@ export default function ProjectPage() {
             onOpenSurface={(next, attemptId) => {
               if (next === "publication") openRealizationFocus("publication", attemptId, "bilan");
               else if (next === "execution") openRealizationFollowup(attemptId);
-              else selectSurface("travail");
+              else openTravailWithRealization({ attemptId, intent: "return" });
             }}
             mode="execution"
             focusContractId={executionContractId}
@@ -4677,7 +4692,7 @@ export default function ProjectPage() {
             onOpenSurface={(next, attemptId) => {
               if (next === "publication") openRealizationFocus("publication", attemptId, "bilan");
               else if (next === "execution") openRealizationFollowup(attemptId);
-              else selectSurface("travail");
+              else openTravailWithRealization({ attemptId, intent: "return" });
             }}
             mode="results"
             onDiscussWithNora={(att) => {

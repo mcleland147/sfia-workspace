@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
-import { composeTerminalBilanReply } from "@/domains/conversation/realization-bilan-tool";
+import { bilanEffectLabel, storedBilanEffect } from "@/domains/conversation/turn-projection";
+import { gitFileConsultation } from "@/components/figma/CanonicalBilanReading";
 import { bilanPresenceFromApiBody } from "@/components/figma/RealizationFollowup";
 import { cachedResolution, runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 
@@ -37,12 +38,19 @@ describe("realization bilan draft", () => {
     expect(offerComposerDraft(first, first, second)).toBe(second);
   });
 
-  it("keeps one durable announcement and drops a premature status", () => {
-    const text = composeTerminalBilanReply("Le travail est fait.\nBilan non enregistré.", "Bilan enregistré.");
-    expect(text).toContain("Le travail est fait.");
-    expect(text).toContain("Bilan enregistré.");
-    expect(text).not.toContain("Bilan non enregistré");
-    expect(text.match(/Bilan enregistré/g)).toHaveLength(1);
+  it("keeps the durable bilan result outside Nora's prose", () => {
+    const cognitive = "Le travail est fait.\nBilan non enregistré.";
+    const label = bilanEffectLabel("created");
+    expect(label).toBe("Bilan enregistré.");
+    expect(cognitive).toContain("Bilan non enregistré");
+    expect(storedBilanEffect(JSON.stringify({ realizationBilan: { notice: "projection", label, attemptId: "efx_1", result: "created" } }))?.label).toBe(label);
+    expect(storedBilanEffect(JSON.stringify({ realizationBilan: { result: "created", attemptId: "efx_1", label } }))).toBeNull();
+    expect(gitFileConsultation("git-file:repo_1:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@900750a8175a703578b1013754236b80039f26ac")).toEqual({
+      repositoryId: "repo_1",
+      path: "procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md",
+      ref: "900750a8175a703578b1013754236b80039f26ac",
+    });
+    expect(gitFileConsultation("d8:read_held_production:APPROVAL-REFUSAL-DESIGN.md")).toBeNull();
   });
 
   it("reads the bilan envelope instead of a bare found flag", () => {

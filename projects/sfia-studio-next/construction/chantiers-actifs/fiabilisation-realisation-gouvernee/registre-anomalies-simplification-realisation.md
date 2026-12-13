@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 25. Régularisation N07 — 13/12/2026
+
+Permission de lecture distincte de l'absence. Annonce d'enregistrement séparée du texte cognitif. Références Nora hors de la ligne des tests. UX-01 à UX-05 non fermées. CA07 LIVE NOT RUN.
+
 ## 24. Lot technique N07 — 13/12/2026
 
 L'ouverture du projet ne relit plus le bilan une fois par message. Une annonce d'enregistrement prématurée ne reste pas dans la réponse finale. UX-01 à UX-05 ne sont pas fermées. CA07 LIVE NOT RUN.

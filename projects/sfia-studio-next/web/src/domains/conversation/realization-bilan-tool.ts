@@ -24,15 +24,6 @@ export type RealizationBilanJournal = {
   submissions: Array<BilanWrite & { attemptId: string; result?: string }>;
 };
 
-export function composeTerminalBilanReply(content: string, outcome: string | null): string {
-  const body = content
-    .split("\n")
-    .filter((line) => !/^\s*bilan (non |déjà )?enregistré\.?\s*$/i.test(line) && !/^\s*(complément|rectification) (déjà )?enregistré\.?\s*$/i.test(line))
-    .join("\n")
-    .trim();
-  return outcome ? `${body}\n\n${outcome}`.trim() : body;
-}
-
 export function latestRealizationBilan(
   journal: RealizationBilanJournal | null | undefined,
 ): RealizationBilanJournal["submissions"][number] | null {

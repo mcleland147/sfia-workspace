@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
-import { CanonicalBilanReading, type CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
+import { CanonicalBilanReading, openedPieceStillCurrent, type CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
 import { PdfViewer } from "@/components/documents/PdfViewer";
 
 export type TravailViewerResource =
@@ -78,7 +78,14 @@ export function TravailViewer(props: {
   onOpenBilanContract?: (contractId: string) => void;
 }) {
   const { resource } = props;
+  const pieceSeq = useRef(0);
+  const bilanAttemptRef = useRef<string | null>(resource.kind === "bilan" ? resource.attemptId : null);
+  bilanAttemptRef.current = resource.kind === "bilan" ? resource.attemptId : null;
   const [openedOriginal, setOpenedOriginal] = useState<string | null>(null);
+  useEffect(() => {
+    pieceSeq.current += 1;
+    setOpenedOriginal(null);
+  }, [resource.kind, resource.kind === "bilan" ? resource.attemptId : ""]);
   const title =
     resource.kind === "document" || resource.kind === "bilan"
       ? resource.title
@@ -284,25 +291,67 @@ export function TravailViewer(props: {
                 ? () => props.onOpenBilanContract?.(resource.reading?.identity.contractId || "")
                 : undefined
             }
+            onOpenGitFile={props.projectId ? (target) => {
+              const projectId = props.projectId;
+              const attemptId = resource.attemptId;
+              const requestSeq = ++pieceSeq.current;
+              const accept = (text: string) => {
+                if (!openedPieceStillCurrent({
+                  pieceAttemptId: attemptId,
+                  selectedAttemptId: bilanAttemptRef.current,
+                  requestSeq,
+                  currentSeq: pieceSeq.current,
+                })) return;
+                setOpenedOriginal(text);
+              };
+              const q = new URLSearchParams({ repositoryId: target.repositoryId, path: target.path, ref: target.ref });
+              void fetch(`/api/projects/${projectId}/git/file?${q.toString()}`)
+                .then(async (res) => {
+                  const body = (await res.json().catch(() => ({}))) as { content?: string; message?: string };
+                  const commit = body && typeof (body as { provenance?: { commitSha?: string } }).provenance?.commitSha === "string"
+                    ? (body as { provenance?: { commitSha?: string } }).provenance?.commitSha
+                    : target.ref;
+                  if (!res.ok || typeof body.content !== "string") {
+                    accept(`${target.path}\n${target.ref}\n\nProduction non accessible à cette référence.`);
+                    return;
+                  }
+                  if (commit && commit !== target.ref && !target.ref.startsWith(commit) && !commit.startsWith(target.ref)) {
+                    accept(`${target.path}\n${target.ref}\n\nLa référence lue ne correspond pas au commit demandé.`);
+                    return;
+                  }
+                  accept(`${target.path}\n${commit ?? target.ref}\n\n${body.content}`);
+                })
+                .catch(() => accept("La lecture de la production a échoué."));
+            } : undefined}
             onOpenPiece={props.projectId ? (piece) => {
               const attemptId = resource.attemptId;
               const projectId = props.projectId;
+              const requestSeq = ++pieceSeq.current;
+              const accept = (text: string) => {
+                if (!openedPieceStillCurrent({
+                  pieceAttemptId: attemptId,
+                  selectedAttemptId: bilanAttemptRef.current,
+                  requestSeq,
+                  currentSeq: pieceSeq.current,
+                })) return;
+                setOpenedOriginal(text);
+              };
               if (piece === "handoff") {
                 void fetch(`/api/projects/${projectId}/realization/attempts/${attemptId}/handoff`)
                   .then((res) => res.json())
                   .then((body: { handoff?: { reportMarkdown?: string | null } | null }) => {
-                    setOpenedOriginal(body.handoff?.reportMarkdown?.trim() || "Review Handoff non accessible.");
+                    accept(body.handoff?.reportMarkdown?.trim() || "Review Handoff non accessible.");
                   })
-                  .catch(() => setOpenedOriginal("La lecture du Review Handoff a échoué."));
+                  .catch(() => accept("La lecture du Review Handoff a échoué."));
                 return;
               }
               void fetch(`/api/projects/${projectId}/realization/attempts/${attemptId}`)
                 .then((res) => res.json())
                 .then((body: { attempt?: { live?: { sdkOriginalReport?: { originalText?: string | null } } } }) => {
                   const text = body.attempt?.live?.sdkOriginalReport?.originalText?.trim();
-                  setOpenedOriginal(text || "Rapport SDK non accessible.");
+                  accept(text || "Rapport SDK non accessible.");
                 })
-                .catch(() => setOpenedOriginal("La lecture du rapport SDK a échoué."));
+                .catch(() => accept("La lecture du rapport SDK a échoué."));
             } : undefined}
           />
         ) : resource.kind === "bilan" ? (

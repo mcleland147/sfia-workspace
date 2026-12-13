@@ -451,8 +451,15 @@ describe("canonical realization bilan", () => {
       clientTurnKey: newId("ctk"),
     });
     expect(turn.realizationBilan?.result).toBe("created");
+    expect(turn.realizationBilan?.notice).toBe("projection");
+    expect(turn.realizationBilan?.label).toBe("Bilan enregistré.");
     expect(turn.status).toBe("COMPLETE");
     expect(turn.assistantMessageId).toBeTruthy();
+    const spokenMessages = await listMessages(spoken.pilotId, spoken.preparationId);
+    const spokenAssistant = spokenMessages.find((item) => item.id === turn.assistantMessageId);
+    expect(spokenAssistant?.content ?? "").not.toContain("Bilan enregistré.");
+    const spokenProjections = await listTurnProjections(spoken.pilotId, spoken.preparationId);
+    expect(spokenProjections.find((item) => item.messageId === turn.assistantMessageId)?.bilanEffect?.label).toBe("Bilan enregistré.");
     expect(turn.turnProjection?.references?.some((reference) => reference.kind === "bilan" && reference.resourceId === spoken.attemptId)).toBe(true);
     const stored = await readRealizationBilan(spoken);
     expect(stored.found && !stored.restricted && stored.bilan.recommendation).toBe("Issue du tour.");

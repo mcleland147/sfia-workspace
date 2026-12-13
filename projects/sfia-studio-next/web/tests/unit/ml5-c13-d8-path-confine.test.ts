@@ -4,6 +4,7 @@
  */
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
 import {
+  chmodSync,
   mkdirSync,
   writeFileSync,
   rmSync,
@@ -113,6 +114,20 @@ describe("ML5 C13 D8 path confinement (realpath/lstat/O_NOFOLLOW)", () => {
     const r = readConfinedWorkspaceFile(ROOT, "sub/nested.txt");
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.bytes.toString("utf8")).toContain("nested-ok");
+  });
+
+  it("9b — a permission error is not a historical absence", () => {
+    const dir = join(ROOT, "sealed");
+    mkdirSync(dir);
+    writeFileSync(join(dir, "secret.txt"), "secret");
+    chmodSync(dir, 0);
+    try {
+      const r = readConfinedWorkspaceFile(ROOT, "sealed/secret.txt");
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.reason).toBe("OPEN_FAILED");
+    } finally {
+      chmodSync(dir, 0o700);
+    }
   });
 
   it("9 — missing file → FILE_ABSENT", () => {

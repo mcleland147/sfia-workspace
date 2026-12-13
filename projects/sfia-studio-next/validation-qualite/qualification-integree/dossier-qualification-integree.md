@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 régularisation, validation Morris en RECETTE
+
+Les correctifs de confinement, de réponse terminale et de lecture des pièces sont dans le candidat livré. La fluidité sur Procura, la qualité cognitive LIVE et le parcours conversationnel réel restent à observer par Morris. UX-01 à UX-05 restent ouverts. S6 / CA07 LIVE NOT RUN.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 lot technique DEV, UX différée
 
 La lenteur d'ouverture est traitée par la réutilisation des contrôles et par une navigation interne. La qualité cognitive LIVE n'est pas encore observée : le contrat de production est ajusté, pas une nouvelle réponse Nora. UX-01 à UX-05 restent ouverts. RECETTE reste au candidat précédent tant que Morris n'a pas donné un nouveau GO. S6 / CA07 LIVE NOT RUN.
