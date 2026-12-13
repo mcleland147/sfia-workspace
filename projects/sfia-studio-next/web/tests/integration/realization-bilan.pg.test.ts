@@ -15,6 +15,11 @@ import {
   realizationQualifications,
   technicalContracts,
 } from "@/db/schema";
+import { attachValidatedRealizationAnalysis } from "@/domains/proofs/realization-analysis";
+import {
+  commitStudioRequalification,
+  observationFingerprint,
+} from "@/domains/proofs/studio-qualification";
 import {
   interpretD8Row,
   projectBilanSurfaces,
@@ -260,6 +265,62 @@ describe("canonical realization bilan", () => {
     expect(results).toEqual(["conflict", "created"]);
     const stored = await readRealizationBilan(world);
     expect(stored.found && !stored.restricted).toBe(true);
+  });
+
+  it("refuses to replace the canonical bilan with an attached analysis or a requalification", async () => {
+    const world = await seed();
+    const created = await writeRealizationBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      turnFence: await fenceFor(world),
+    });
+    expect(created.result).toBe("created");
+    const row = (await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId)))[0]!;
+    const attached = await attachValidatedRealizationAnalysis({
+      qualificationId: row.id,
+      observedUpdatedAt: row.updatedAt.toISOString(),
+      snapshotRef: "snap-test",
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId: world.attemptId,
+      analysis: {
+        snapshotRef: "snap-test",
+        qualificationId: row.id,
+        attemptId: world.attemptId,
+        provenance: "NORA_COGNITIVE",
+      } as never,
+    });
+    expect(attached).toMatchObject({ attached: false, reason: "BILAN_CANONICAL_PROTECTED" });
+    await commitStudioRequalification({
+      qualificationId: row.id,
+      observedUpdatedAt: row.updatedAt.toISOString(),
+      inputFingerprint: observationFingerprint({ handoffIntegrityHash: null, observations: null }),
+      reason: "preuve nouvelle",
+      proofKind: "held_production",
+      proofRef: "note",
+      result: {
+        rubrics: [],
+        verdict: "PARTIAL",
+        limits: ["REQUALIFY_TEST"],
+        criteria: [],
+        testsPass: false,
+        conformityProven: false,
+        morrisAcceptance: false,
+        adopted: false,
+      },
+      handoffId: null,
+      handoffIntegrityHash: null,
+      snapshotRef: "snap-requalify",
+      now: new Date(),
+    });
+    const after = (await db.select().from(realizationQualifications).where(eq(realizationQualifications.id, row.id)))[0]!;
+    expect(after.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")).toBe(true);
+    expect(after.verdict).toBe("PARTIAL");
+    expect(after.limitsJson.includes("STUDIO_JUDGMENT:ABSENT")).toBe(false);
+    expect(after.limitsJson.includes("BILAN_CANONICAL_NO_STUDIO_VERDICT")).toBe(true);
+    const view = interpretD8Row(after);
+    expect(view.studioJudgment?.verdict).toBe("PARTIAL");
+    expect(view.canonicalBilan?.synthesis).toBe(body.synthesis);
   });
 
   it("pages a long analysis and records the bilan from a scripted conversation turn", async () => {
