@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 14/12/2026 — N07 réception globale Morris
+
+**N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE.** Cycles 1 à 4, lots A et B reçus avec réserves. Candidat [b32517a5](https://github.com/mcleland147/sfia-workspace/commit/b32517a53a0293bb3ca934e330e56790505ecaec), RECETTE 3200 / BUILD_ID 0s1_WdjA4fo4UekEBeRZ2 selon Cursor. Morris confirme les deux derniers contrôles : menu secondaire PASS et alignement Consulter PASS. VIS-04 CLOSED au périmètre humain testé. Les preuves de la matrice ci-dessous restent capitalisées ; la fixture du cycle 4 est complétée par cette observation humaine, sans prétendre à une campagne navigateur exhaustive. R03 divergence historique non rejoué sur données réelles : preuve déterministe et contrôle propriétaire, pas de manipulation RECETTE. COG-01 LIVE HQA ACCEPTED sur Procura ; COG-LIVE-300K NOT RUN. PERF-01 accepté en usage, métriques non mesurées. Runner SDK, compléments/rectification LIVE, réserves historiques ENV-01, dette TypeScript, TRA-01 et CA07/S6 restent ouverts ou différés selon leur périmètre. [Réception et réserves N07](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md), §13 ; [registre §31](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md). Intégration Git en attente. N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED. Aucune clôture globale du programme.
+
 ## ÉTAT COURANT — 14/12/2026 — N07 cycle 4, qualification intégrée
 
 LOT A, LOT B et le cycle 3 sont acceptés par Morris avec réserves. Ce cycle qualifie le delta, sans rejouer les productions Nora ni les recettes déjà faites. La réception globale de N07 reste à Morris. N08 n'est pas ouvert.
