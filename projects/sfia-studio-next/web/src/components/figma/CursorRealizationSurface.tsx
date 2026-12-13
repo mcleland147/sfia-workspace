@@ -2308,7 +2308,10 @@ export function CursorRealizationSurface(props: {
                 }}
                 onOpenPiece={(piece) => {
                   if (piece === "sdk") {
-                    setOpenedPiece(canonicalReading.sources.sdkAvailable ? "Rapport SDK disponible selon ses propres droits. Son texte suit le lecteur du dossier, pas le bilan." : "Rapport SDK non établi.");
+                    const access = selectedAttempt.live.tripleRestitution?.sdk?.currentAccess;
+                    const blocked = access === "inaccessible" || access === "unidentified" || access === "not_collected";
+                    const text = selectedAttempt.live.sdkOriginalReport?.originalText?.trim();
+                    setOpenedPiece(!text || blocked ? "Rapport SDK non accessible." : text);
                     return;
                   }
                   void fetch(`/api/projects/${props.projectId}/realization/attempts/${selectedAttempt.attemptId}/handoff`)
