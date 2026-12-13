@@ -1,4 +1,14 @@
-## ÉTAT COURANT — 13/12/2026 — réception N05–N06 avec réserves
+## ÉTAT COURANT — 13/12/2026 — clôture N05–N06, intégration Git vérifiée
+
+**N05 ACCEPTED WITH RESERVES — N06 ACCEPTED WITH RESERVES — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.** N07 READY FOR SCOPING / NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+[PR #703](https://github.com/mcleland147/sfia-workspace/pull/703) mergée par merge commit classique sous GO Morris ; ancien main `c2fd6f0551ae396d07a6e1d108a7b906b1702a43`, HEAD PR `45a0f8eb53cb3fd8efbfe8fe9e8294e2869be7a9`, merge `6665dfc74bc50802b3975950844f5a53de8cc689`. 55 commits, 89 fichiers exclusivement Next ; comparaison HEAD PR/merge : zéro fichier différent, candidat dans l'ascendance. [CI PR Next](https://github.com/mcleland147/sfia-workspace/actions/runs/49052066036) et [CI historique](https://github.com/mcleland147/sfia-workspace/actions/runs/49052066064) SUCCESS ; [CI post-merge Next](https://github.com/mcleland147/sfia-workspace/actions/runs/49052946234) SUCCESS, 5/5 jobs dont Required Gate, intégrité technique, fonctionnelle/données et navigateur (entrée/refus de connexion opérateur). Les contrôles TypeScript actifs, lint, build et tests déterministes passent ; pas de claim de résolution du tsc global hors contrôles actifs, ni de nouvelle preuve métier LIVE.
+
+Candidat RECETTE reçu `fe90fc85f78f63b28f8304b36d36c40509042930`, BUILD_ID `CFfpaMBzm6E9HZ0O0Z2fd`, port 3200, schéma 032, version 0.0.0-dev ; seuls sept documents diffèrent entre ce SHA et le merge. [Handoff de promotion](https://github.com/mcleland147/sfia-workspace/blob/d9b32d55ffb88ab8ce7c0a3072546030bee74489/sfia-review-handoff/latest-chatgpt-review.md). Aucun changement de runtime, DB, worktree ou suppression de branche réalisé par ChatGPT ; état local NON OBSERVÉ. La RECETTE reste attachée au SHA réellement livré, non au SHA de merge.
+
+Clôture documentaire uniquement ; aucune nouvelle livraison, aucun nouveau delivery_id. Les entrées de promotion ci-dessous restent historiques et inchangées quant aux identités de runtime.
+
+## HISTORIQUE — 13/12/2026 — réception N05–N06 avant intégration
 
 Morris reçoit le candidat fonctionnel fe90fc85 avec réserves (RT01 PARTIAL PASS, RT02 PASS fonctionnel ; S4/S5 prouvés sur 33c4cb39). [Suivi §40](chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md). RECETTE port 3200, build CFfpaMBzm6E9HZ0O0Z2fd, DEV port 3100 inchangé selon Cursor. N07 prochaine capacité après intégration Git, ML5 OPEN, NO RELEASE, NOT ADOPTED.
 
