@@ -1,5 +1,7 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 
+> As-built DEV 13/12/2026 : Résultats lit le bilan canonique en trois onglets. Une source Git, un document ou un contrat consulté reste soumis à son droit courant. Voir le suivi §47.
+>
 > As-built DEV 13/12/2026 : l'écriture du bilan relit l'admission du tour. Un effet enregistré reste identifiable si son texte devient inaccessible. Une source complémentaire perdue protège le texte qui en dépend sans effacer le bilan. La lecture des livrables part des faits détenus. Voir le suivi §46.
 >
 > As-built DEV 13/12/2026 : un bilan Nora unique par tentative est enregistré sans qualification Studio préalable. Il se complète et se rectifie. Le texte courant est le texte corrigé. La trace antérieure reste. Voir le suivi du macro-lot.
