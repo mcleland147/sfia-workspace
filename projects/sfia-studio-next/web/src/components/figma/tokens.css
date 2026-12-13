@@ -8881,6 +8881,7 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   margin: 4px 0 0;
   font-size: 20px;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .fig-consultation-window-body {
   height: calc(100% - 74px);

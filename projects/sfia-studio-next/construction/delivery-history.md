@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX et livraison RECETTE
+
+Une production n'est ouverte que si le dépôt, le chemin et le commit forment une seule identité. Les fichiers observés ne sont plus comptés comme des documents métier. Les références de Nora ne sont plus des lignes de tests. Version `0.0.0-dev`. NO RELEASE. L'identité servie en RECETTE est celle du commit de cette livraison.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 lot UX/UI, RECETTE non promue
 
 Le bilan se lit dans un seul panneau : en-tête et onglets restent hors du défilement du contenu. L'analyse garde la synthèse, quatre sections séparées et le Markdown de Nora. Les livrables métier se distinguent des restitutions techniques. Le contrat s'ouvre dans une fenêtre de consultation, sans remplacer le bilan ni réduire la visionneuse. Version `0.0.0-dev`. NO RELEASE. RECETTE reste au candidat précédent tant qu'un GO de promotion n'est pas donné. UX de session authentifiée encore à confirmer par Morris.

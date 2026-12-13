@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX livrée, revue visuelle en attente
+
+Les corrections d'identité et de présentation sont livrées pour revue dans l'application. La conformité visuelle du parcours Procura n'est pas prononcée avant l'observation de Morris. LOT A reste accepté avec réserves.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 lot UX/UI, comparaison visuelle partielle
 
 La référence HTML et le composant de lecture ont été rendus dans un navigateur. La session RECETTE authentifiée n'a pas été recapturée. LOT A reste accepté avec réserves. RECETTE non promue.

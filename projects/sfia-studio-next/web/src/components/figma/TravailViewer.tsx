@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
-import { CanonicalBilanReading, openedPieceStillCurrent, type CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
+import { CanonicalBilanReading, openedPieceStillCurrent, productionReadDecision, type CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
 import { PdfViewer } from "@/components/documents/PdfViewer";
 
 export type TravailViewerResource =
@@ -309,19 +309,15 @@ export function TravailViewer(props: {
               const q = new URLSearchParams({ repositoryId: target.repositoryId, path: target.path, ref: target.ref });
               void fetch(`/api/projects/${projectId}/git/file?${q.toString()}`)
                 .then(async (res) => {
-                  const body = (await res.json().catch(() => ({}))) as { content?: string; message?: string };
-                  const commit = body && typeof (body as { provenance?: { commitSha?: string } }).provenance?.commitSha === "string"
-                    ? (body as { provenance?: { commitSha?: string } }).provenance?.commitSha
-                    : target.ref;
-                  if (!res.ok || typeof body.content !== "string") {
-                    accept(`${target.path}\n${target.ref}\n\nProduction non accessible à cette référence.`);
-                    return;
-                  }
-                  if (commit && commit !== target.ref && !target.ref.startsWith(commit) && !commit.startsWith(target.ref)) {
-                    accept(`${target.path}\n${target.ref}\n\nLa référence lue ne correspond pas au commit demandé.`);
-                    return;
-                  }
-                  accept(`${target.path}\n${commit ?? target.ref}\n\n${body.content}`);
+                  const body = (await res.json().catch(() => ({}))) as { content?: string; provenance?: { commitSha?: string | null } };
+                  const decision = productionReadDecision({
+                    requestedRef: target.ref,
+                    httpOk: res.ok,
+                    content: typeof body.content === "string" ? body.content : null,
+                    commitSha: body.provenance?.commitSha,
+                  });
+                  const shownRef = decision.accepted ? body.provenance?.commitSha ?? target.ref : target.ref;
+                  accept(`${target.path}\n${shownRef}\n\n${decision.text}`);
                 })
                 .catch(() => accept("La lecture de la production a échoué."));
             } : undefined}

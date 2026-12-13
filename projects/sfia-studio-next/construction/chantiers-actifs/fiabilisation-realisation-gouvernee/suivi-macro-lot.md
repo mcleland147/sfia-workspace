@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 57. N07 régularisation UX — identité, fichiers, tests — 13/12/2026
+
+Correspondance Git exacte ou silence. Fichiers observés sans nature métier inventée. Références Nora hors du tableau des tests. Livraison RECETTE du commit de cette section. Branche documentaire fc1e9051 non mergée.
+
 ## 56. N07 lot UX/UI — lecture du bilan — 13/12/2026
 
 Référence visuelle V0.14 §4.7 rendue avant le code. Un panneau, trois onglets, fenêtre de contrat, inventaire sans le Review Handoff. La branche documentaire fc1e9051 n'est pas mergée. RECETTE non promue.

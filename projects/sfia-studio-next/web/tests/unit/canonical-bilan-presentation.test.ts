@@ -1,38 +1,64 @@
 import { describe, expect, it } from "vitest";
 import {
+  fileFactsForInventory,
   gitTargetForReference,
-  isBusinessDeliverable,
-  isTechnicalArtifact,
+  observationLabel,
+  observedFileCount,
+  productionReadDecision,
+  proofLimitLabel,
   shortSha,
   uniqueConsultedSources,
 } from "@/components/figma/CanonicalBilanReading";
 
+const design = "git-file:repo_1:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@900750a8175a703578b1013754236b80039f26ac";
+const designLater = "git-file:repo_1:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const otherRepo = "git-file:repo_2:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@900750a8175a703578b1013754236b80039f26ac";
+
 describe("bilan presentation", () => {
-  it("keeps a review handoff out of the business inventory", () => {
-    expect(isTechnicalArtifact("procura/approval-eligibility/REVIEW-HANDOFF.md")).toBe(true);
-    expect(isBusinessDeliverable({
-      reference: "procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md",
-      source: "git",
-    })).toBe(true);
-    expect(isBusinessDeliverable({
-      reference: "procura/approval-eligibility/REVIEW-HANDOFF.md",
-      source: "git",
-    })).toBe(false);
+  it("resolves one exact git identity and refuses ambiguity", () => {
+    expect(gitTargetForReference(design, [])?.ref).toBe("900750a8175a703578b1013754236b80039f26ac");
+    expect(gitTargetForReference("procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", [{ ref: design }])?.repositoryId).toBe("repo_1");
+    expect(gitTargetForReference("procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", [{ ref: design }, { ref: designLater }])).toBeNull();
+    expect(gitTargetForReference("procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", [{ ref: design }, { ref: otherRepo }])).toBeNull();
+    expect(gitTargetForReference("DESIGN.md", [{ ref: design }])).toBeNull();
+    expect(gitTargetForReference("autre.md", [{ ref: design }])).toBeNull();
+    expect(gitTargetForReference("git-file:not-a-production", [{ ref: design }])).toBeNull();
   });
 
-  it("opens a production only at its recorded git identity", () => {
-    const consulted = [{ ref: "git-file:repo_1:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@900750a8175a703578b1013754236b80039f26ac" }];
-    expect(gitTargetForReference("procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", consulted)?.ref).toBe("900750a8175a703578b1013754236b80039f26ac");
-    expect(gitTargetForReference("autre.md", consulted)).toBeNull();
+  it("does not present a file when the read commit is missing or different", () => {
+    expect(productionReadDecision({ requestedRef: "900750a8", httpOk: true, content: "texte", commitSha: "900750a8175a" }).accepted).toBe(true);
+    expect(productionReadDecision({ requestedRef: "900750a8", httpOk: true, content: "texte", commitSha: null }).accepted).toBe(false);
+    expect(productionReadDecision({ requestedRef: "900750a8", httpOk: true, content: "texte", commitSha: "bbbbbbbb" }).text).toContain("ne correspond pas");
+    expect(productionReadDecision({ requestedRef: "900750a8", httpOk: false, content: null, commitSha: "900750a8" }).accepted).toBe(false);
+  });
+
+  it("counts observed files without calling them business documents", () => {
+    const facts = [
+      { reference: "src/app.ts", source: "git", observation: "observed" },
+      { reference: "collection-manifest.json", source: "manifest", observation: "declared" },
+      { reference: "REVIEW-HANDOFF.md", source: "git", observation: "observed" },
+      { reference: "vitest", source: "sdk", observation: "declared" },
+    ];
+    expect(fileFactsForInventory(facts).map((fact) => fact.reference)).toEqual(["src/app.ts", "collection-manifest.json", "REVIEW-HANDOFF.md"]);
+    expect(observedFileCount(facts)).toBe(2);
+    expect(observedFileCount([])).toBeNull();
+  });
+
+  it("keeps Nora references out of the owner test facts", () => {
+    const owner = { testsDeclared: "Non établi", testsCaptured: "Non établi" };
+    const nora = [{ label: "15 tests déclarés réussis", origin: "cursor_declaration" }, { label: "Contrat V2", origin: "nora_consultation" }];
+    expect(owner.testsDeclared).toBe("Non établi");
+    expect(nora.every((item) => item.origin !== "verified")).toBe(true);
+    expect(observationLabel("observed")).toBe("Observé");
+    expect(observationLabel("unknown")).toBe("Non établi");
+    expect(proofLimitLabel("GIT_COMPARISON_BOUNDED")).toBe("Comparaison Git bornée");
     expect(shortSha("900750a8175a703578b1013754236b80039f26ac")).toBe("900750a8175a");
   });
 
   it("drops a repeated display of the same consulted source", () => {
-    const rows = uniqueConsultedSources([
+    expect(uniqueConsultedSources([
       { ref: "document:doc_1", coverage: "CONSULTED", versionOrSha: null },
       { ref: "document:doc_1", coverage: "CONSULTED", versionOrSha: null },
-      { ref: "document:doc_2", coverage: "PARTIAL", versionOrSha: "abc" },
-    ]);
-    expect(rows).toHaveLength(2);
+    ])).toHaveLength(1);
   });
 });

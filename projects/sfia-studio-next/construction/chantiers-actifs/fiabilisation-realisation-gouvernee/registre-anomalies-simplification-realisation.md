@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 27. Régularisation UX N07 — 13/12/2026
+
+Identité Git ambiguë non ouverte. Classification lexicale des noms retirée. Références Nora séparées des tests. Revue visuelle de session encore à faire par Morris.
+
 ## 26. Lot UX/UI N07 — 13/12/2026
 
 Présentation du bilan alignée sur la référence HTML V0.14. La session Studio authentifiée reste à confirmer. RECETTE non promue.

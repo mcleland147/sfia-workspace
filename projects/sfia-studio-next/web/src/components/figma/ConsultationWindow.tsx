@@ -14,17 +14,20 @@ export function ConsultationWindow(props: {
   testId?: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const restoreRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
+    restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog.showModal();
     return () => {
       document.body.style.overflow = previousOverflow;
       if (dialog.open) dialog.close();
+      restoreRef.current?.focus();
     };
   }, []);
 

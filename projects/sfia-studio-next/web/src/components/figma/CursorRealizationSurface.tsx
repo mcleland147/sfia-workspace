@@ -32,7 +32,7 @@ import {
   preEffectResumeOpen,
   resumablePreparedAttempt,
 } from "./realization-presentation";
-import { CanonicalBilanReading, bilanReadMatchesSelection, openedPieceStillCurrent, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
+import { CanonicalBilanReading, bilanReadMatchesSelection, openedPieceStillCurrent, productionReadDecision, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
 import {
   RealizationBilan,
   type RealizationAnalysisView,
@@ -2375,16 +2375,14 @@ export function CursorRealizationSurface(props: {
                         content?: string;
                         provenance?: { commitSha?: string | null };
                       };
-                      const commit = body.provenance?.commitSha ?? target.ref;
-                      if (!res.ok || typeof body.content !== "string") {
-                        accept(`${target.path}\n${target.ref}\n\nProduction non accessible à cette référence.`);
-                        return;
-                      }
-                      if (commit !== target.ref && !commit.startsWith(target.ref) && !target.ref.startsWith(commit)) {
-                        accept(`${target.path}\n${target.ref}\n\nLa référence lue ne correspond pas au commit demandé.`);
-                        return;
-                      }
-                      accept(`${target.path}\n${commit}\n\n${body.content}`);
+                      const decision = productionReadDecision({
+                        requestedRef: target.ref,
+                        httpOk: res.ok,
+                        content: typeof body.content === "string" ? body.content : null,
+                        commitSha: body.provenance?.commitSha,
+                      });
+                      const shownRef = decision.accepted ? body.provenance?.commitSha ?? target.ref : target.ref;
+                      accept(`${target.path}\n${shownRef}\n\n${decision.text}`);
                     })
                     .catch(() => accept("La lecture de la production a échoué."));
                 }}
