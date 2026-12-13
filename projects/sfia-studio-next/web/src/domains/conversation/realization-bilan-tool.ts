@@ -5,7 +5,9 @@
 
 import { z } from "zod";
 import { tool } from "@openai/agents";
-import { readRealizationBilan, type BilanOrigin, type BilanWrite } from "@/domains/proofs/realization-bilan";
+import { createHash } from "node:crypto";
+import { readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
+import { chargeReturnedPayload, consumeConsultationCall, settleTextConsultation, type ConsultationBudget } from "./consultation-budget";
 
 const ORIGINS = [
   "cursor_declaration",
@@ -16,7 +18,6 @@ const ORIGINS = [
   "not_established",
   "not_applicable",
 ] as const satisfies readonly BilanOrigin[];
-import { chargeReturnedPayload, type ConsultationBudget } from "./consultation-budget";
 
 export type RealizationBilanJournal = {
   submissions: Array<BilanWrite & { attemptId: string; result?: string }>;
@@ -45,6 +46,7 @@ export function buildRealizationBilanTool(input: { pilotId: string; projectId: s
       complementTitle: z.string().max(200).optional(),
       complementContent: z.string().max(20_000).optional(),
       sourceMessageId: z.string().max(200).optional(),
+      expectedStateFingerprint: z.string().min(16).max(128).optional(),
       references: z.array(z.object({
         label: z.string().min(1).max(300),
         origin: z.enum(ORIGINS),
@@ -72,33 +74,103 @@ export function buildRealizationBilanReadTool(input: { pilotId: string; projectI
       "Read the canonical Nora bilan of one attempt, including complements and the rectification trace. Read only. A historical studio qualification is not this bilan. Availability is not conformance.",
     parameters: z.object({
       attemptId: z.string().min(3).max(200),
+      section: z.enum(["index", "synthesis", "analysis", "gaps", "impact", "recommendation", "complements", "rectifications"]).optional(),
+      offset: z.number().int().min(0).optional(),
+      maxChars: z.number().int().min(1).max(64_000).optional(),
+      expectedSha256: z.string().min(16).max(128).optional(),
     }),
-    execute: async (args: { attemptId: string }) => {
+    execute: async (args) => readRealizationBilanPage({ ...input, ...args }),
+  });
+}
+
+export async function readRealizationBilanPage(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+  budget?: ConsultationBudget;
+  section?: "index" | "synthesis" | "analysis" | "gaps" | "impact" | "recommendation" | "complements" | "rectifications";
+  offset?: number;
+  maxChars?: number;
+  expectedSha256?: string;
+}): Promise<Record<string, unknown>> {
+      if (!consumeConsultationCall(input.budget)) {
+        return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+      }
       const read = await readRealizationBilan({
         pilotId: input.pilotId,
         projectId: input.projectId,
-        attemptId: args.attemptId,
+        attemptId: input.attemptId,
       });
       if (!read.found) return chargeReturnedPayload(input.budget, { found: false, reason: read.reason });
-      return chargeReturnedPayload(input.budget, {
-        found: true,
-        attemptId: read.bilan.attemptId,
-        contractId: read.bilan.contractId,
-        contractVersion: read.bilan.contractVersion,
-        contentFingerprint: read.bilan.contentFingerprint,
-        synthesis: read.bilan.synthesis,
-        analysis: read.bilan.analysis,
-        gaps: read.bilan.gaps,
-        impact: read.bilan.impact,
-        recommendation: read.bilan.recommendation,
-        complements: read.bilan.complements,
-        rectifications: read.bilan.rectifications.map((item) => ({
-          at: item.at,
-          previousFingerprint: item.previousFingerprint,
-        })),
+      if (read.restricted) {
+        return chargeReturnedPayload(input.budget, {
+          found: true,
+          restricted: true,
+          reason: read.reason,
+          contentFingerprint: read.contentFingerprint,
+        });
+      }
+      const section = input.section ?? "index";
+      if (section === "index") {
+        return chargeReturnedPayload(input.budget, {
+          found: true,
+          section: "index",
+          contentFingerprint: read.bilan.contentFingerprint,
+          stateFingerprint: read.bilan.stateFingerprint,
+          contractId: read.bilan.contractId,
+          contractVersion: read.bilan.contractVersion,
+          lengths: {
+            synthesis: read.bilan.synthesis.length,
+            analysis: read.bilan.analysis.length,
+            gaps: read.bilan.gaps.length,
+            impact: read.bilan.impact.length,
+            recommendation: read.bilan.recommendation.length,
+            complements: read.bilan.complements.length,
+            rectifications: read.bilan.rectifications.length,
+          },
+        });
+      }
+      const text = sectionText(read.bilan, section);
+      const fingerprint = createHash("sha256").update(text, "utf8").digest("hex");
+      if (input.expectedSha256 && input.expectedSha256 !== fingerprint) {
+        return chargeReturnedPayload(input.budget, {
+          found: true,
+          section,
+          coverage: "DIVERGED",
+          reason: "BILAN_CHANGED",
+          contentFingerprint: read.bilan.contentFingerprint,
+        });
+      }
+      return settleTextConsultation({
+        budget: input.budget,
+        content: text,
+        offset: input.offset,
+        maxChars: input.maxChars,
+        sourceRef: `bilan:${input.attemptId}:${section}`,
+        fingerprint,
+        compose: (view) => ({
+          found: true,
+          section,
+          contentFingerprint: read.bilan.contentFingerprint,
+          stateFingerprint: read.bilan.stateFingerprint,
+          sectionFingerprint: fingerprint,
+          ...view,
+        }),
       });
-    },
-  });
+}
+
+function sectionText(bilan: RealizationBilan, section: string): string {
+  if (section === "synthesis") return bilan.synthesis;
+  if (section === "analysis") return bilan.analysis;
+  if (section === "gaps") return bilan.gaps;
+  if (section === "impact") return bilan.impact;
+  if (section === "recommendation") return bilan.recommendation;
+  if (section === "complements") return JSON.stringify(bilan.complements);
+  return JSON.stringify(bilan.rectifications.map((item) => ({
+    at: item.at,
+    previousFingerprint: item.previousFingerprint,
+    previousStateFingerprint: item.previousStateFingerprint,
+  })));
 }
 
 function toWrite(args: {
@@ -111,6 +183,7 @@ function toWrite(args: {
   complementTitle?: string;
   complementContent?: string;
   sourceMessageId?: string;
+  expectedStateFingerprint?: string;
   references?: Array<{ label: string; origin: BilanOrigin; note?: string }>;
 }): BilanWrite | null {
   if (args.operation === "complement") {
@@ -135,6 +208,26 @@ function toWrite(args: {
     ...(args.references
       ? { references: args.references.map((item) => ({ label: item.label, origin: item.origin, note: item.note ?? null })) }
       : {}),
-    ...(args.operation === "rectify" ? { sourceMessageId: args.sourceMessageId ?? null } : {}),
+    ...(args.operation === "rectify"
+      ? { sourceMessageId: args.sourceMessageId ?? null, expectedStateFingerprint: args.expectedStateFingerprint ?? null }
+      : {}),
   } as BilanWrite;
+}
+
+const scriptedBilans = new Map<string, RealizationBilanJournal["submissions"][number]>();
+
+export function registerScriptedRealizationBilan(
+  userText: string,
+  submission: RealizationBilanJournal["submissions"][number] | null,
+) {
+  if (submission) scriptedBilans.set(userText, submission);
+  else scriptedBilans.delete(userText);
+}
+
+export function clearScriptedRealizationBilans() {
+  scriptedBilans.clear();
+}
+
+export function scriptedRealizationBilanFor(userText: string) {
+  return scriptedBilans.get(userText) ?? null;
 }

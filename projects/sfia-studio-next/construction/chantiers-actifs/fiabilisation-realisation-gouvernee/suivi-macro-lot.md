@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 44. N07 cycle 2 — régularisation — 13/12/2026
+
+Même orientation, sans migration. Le jugement Studio et le bilan Nora se lisent séparément. L'écriture du bilan vérifie le contrat enregistré, l'état de réalisation et le jeton du tour dans la même transaction. Les projections de livrables et de sources ne transforment plus les compléments en faits vérifiés. Réception non prononcée.
+
 ## 43. N07 cycle 2 — bilan canonique — 13/12/2026
 
 GO Morris après acceptation du cycle 1 avec réserves. Le gate A relie la lecture D8 à l'extension, cesse de déduire CONSULTED du solde, et n'offre plus un index gratuit quand le solde est nul. Le bilan tient dans la ligne D8 existante : cinq textes, compléments, trace de rectification. La colonne verdict n'est pas un jugement lorsque le marqueur de bilan est présent. Aucune migration. Un handoff aux titres libres n'est plus classé incomplet pour ce seul motif. Le parcours visuel reste au cycle 3. Réception non prononcée.

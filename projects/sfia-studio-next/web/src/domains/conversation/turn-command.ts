@@ -163,6 +163,8 @@ export const turnRaceHooks: {
    * A revocation here must make the fence fail and roll back the version.
    */
   beforeContractFence?: () => Promise<void>;
+  /** Runs inside the bilan write transaction, before the ownership lock. */
+  beforeBilanFence?: () => Promise<void>;
 } = {};
 
 export function turnFingerprint(content: string, binding?: string): string {
@@ -649,6 +651,14 @@ export type CanonicalContractAdmission = {
   production: unknown;
 };
 
+export type CanonicalBilanAdmission = {
+  commandId: string;
+  fingerprint: string;
+  attemptId: string;
+  operation: "create" | "complement" | "rectify";
+  write: unknown;
+};
+
 function preserveDurableAdmission(
   prev: Record<string, unknown>,
   next: Record<string, unknown>,
@@ -656,6 +666,10 @@ function preserveDurableAdmission(
   if (prev.canonicalContractOperation !== undefined && next.canonicalContractOperation === undefined) {
     next.canonicalContractOperation = prev.canonicalContractOperation;
     next.canonicalContractOperationStashedAt = prev.canonicalContractOperationStashedAt;
+  }
+  if (prev.canonicalBilanOperation !== undefined && next.canonicalBilanOperation === undefined) {
+    next.canonicalBilanOperation = prev.canonicalBilanOperation;
+    next.canonicalBilanOperationStashedAt = prev.canonicalBilanOperationStashedAt;
   }
 }
 
@@ -680,6 +694,7 @@ export async function stashTurnQualification(args: {
   ownerToken: string;
   qualificationJson: string;
   canonicalContractOperation?: CanonicalContractAdmission | null;
+  canonicalBilanOperation?: CanonicalBilanAdmission | null;
 }): Promise<{ applied: boolean }> {
   return db.transaction(async (tx) => {
     await tx.execute(
@@ -721,6 +736,12 @@ export async function stashTurnQualification(args: {
         ? {
             canonicalContractOperation: args.canonicalContractOperation,
             canonicalContractOperationStashedAt: new Date(turnClock.nowMs()).toISOString(),
+          }
+        : {}),
+      ...(args.canonicalBilanOperation
+        ? {
+            canonicalBilanOperation: args.canonicalBilanOperation,
+            canonicalBilanOperationStashedAt: new Date(turnClock.nowMs()).toISOString(),
           }
         : {}),
     };

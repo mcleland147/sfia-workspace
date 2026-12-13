@@ -781,12 +781,15 @@ export async function commitStudioRequalification(input: {
           ? locked.noraAnalysisAt
           : null,
         limitsJson: JSON.stringify([
-          ...input.result.limits,
+          ...input.result.limits.filter((item) => item !== "STUDIO_JUDGMENT:ABSENT"),
           `REQUALIFIED_AT:${input.now.toISOString()}`,
           `PREVIOUS_VERDICT:${locked.verdict}`,
           `PROOF_VERIFIED:${input.proofKind}`,
           `NEW_PROOF_REF:${input.proofRef}`,
           `STUDIO_SNAPSHOT:${input.snapshotRef}`,
+          ...(locked.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")
+            ? ["BILAN_CANONICAL_NO_STUDIO_VERDICT"]
+            : []),
         ]),
         historyJson: JSON.stringify(history),
         updatedAt: input.now,

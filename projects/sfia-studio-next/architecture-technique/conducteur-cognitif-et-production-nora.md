@@ -1,3 +1,7 @@
+# Note factuelle — 13/12/2026 — régularisation du bilan
+
+L'outil capture toujours les cinq textes. Studio les écrit seulement si le tour est encore possédé au moment de la transaction. La réponse indique le résultat réel : enregistré, non modifié, ou non enregistré. Elle ne recolle pas la synthèse comme preuve.
+
 # Note factuelle — 13/12/2026 — bilan canonique
 
 `submit_realization_bilan` enregistre cinq textes libres sur la tentative, dans la ligne D8 existante, sans créer de verdict. Un complément ne change pas la recommandation. Une rectification conserve le texte précédent. La relecture passe par `read_realization_bilan`. Une requalification Studio ne l'efface pas.

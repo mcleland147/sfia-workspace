@@ -1367,7 +1367,7 @@ async function runLiveWithToolsInner(
         projectId: input.toolScope.projectId,
         allowRecord: input.finalizationOnly !== true && input.continuationReadOnly !== true,
       });
-      if (consultation.recordContract) {
+      if (consultation.recordContract && policy.toolAllowlist.includes("submit_realization_bilan")) {
         tools = [...tools, buildCursorContractProductionTool(contractProdJournal)];
         const { buildRealizationBilanTool } = await import("./realization-bilan-tool");
         tools = [
@@ -1378,8 +1378,10 @@ async function runLiveWithToolsInner(
             journal: bilanJournal,
           }),
         ];
+      } else if (consultation.recordContract) {
+        tools = [...tools, buildCursorContractProductionTool(contractProdJournal)];
       }
-      if (consultation.readContract) {
+      if (consultation.readContract && policy.toolAllowlist.includes("read_realization_bilan")) {
         const { buildRealizationBilanReadTool } = await import("./realization-bilan-tool");
         tools = [
           ...tools,
@@ -2850,6 +2852,7 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
   // fixtureSemanticQualify / UI keys. DEV-only; does not contact the provider.
   // SIM takes precedence over LIVE even when STUDIO_E2E=1 (mustUseNoraFixture already false).
   if (isDevLane() && process.env.STUDIO_NORA_SIMULATED_PROVIDER === "1") {
+    const { scriptedRealizationBilanFor } = await import("./realization-bilan-tool");
     const scriptedTurn = scriptedContractTurnFor(input.userText);
     const sim =
       resolveProviderSimulatedQualification(input.userText) ??
@@ -2889,7 +2892,32 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
               : {}),
             workDisposition: "COMPLETE" as const,
           }
-        : null);
+        : scriptedRealizationBilanFor(input.userText)
+          ? {
+              schemaVersion: "ml4c-sem-qual-v1" as const,
+              status: "QUALIFIED" as const,
+              goal: "Produire le bilan",
+              projectIntention: "",
+              desiredOutcome: "",
+              initialScope: "",
+              proposedProjectName: "",
+              clarifications: [] as string[],
+              replyDraft: "J'examine cette réalisation.",
+              intents: [
+                {
+                  id: "sim-bilan",
+                  capabilityId: "d3.converse" as const,
+                  mode: "EXPLAIN" as const,
+                  summary: "Bilan",
+                  parameters: {},
+                  constraints: ["NO_EFFECT"],
+                  dependsOn: [] as string[],
+                  sourceEvidence: [] as string[],
+                },
+              ],
+              workDisposition: "COMPLETE" as const,
+            }
+          : null);
     if (sim) {
       const validated = validateNoraTurnQualification(
         stripVisualCompositionForFrozenReplies(sim),
@@ -2994,6 +3022,9 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
           qualification: validated.value,
           ...(scriptedTurn?.production
             ? { cursorContractProduction: scriptedTurn.production }
+            : {}),
+          ...(scriptedRealizationBilanFor(input.userText)
+            ? { realizationBilan: scriptedRealizationBilanFor(input.userText) }
             : {}),
         },
         input.ckiDelivery,

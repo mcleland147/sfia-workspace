@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2 régularisé, non reçu
+
+La ligne D8 d'un bilan sans jugement porte `STUDIO_JUDGMENT:ABSENT`. Un INDETERMINATE historique sans ce marqueur reste un jugement. L'écriture refuse une tentative seulement préparée, un contrat non corrélé et un tour dont le jeton a disparu. Un tour scripté a enregistré un bilan, puis la lecture paginée a repris une analyse longue. Nora LIVE reste NOT RUN. Réception non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, bilan canonique, non reçu
 
 Le bilan d'une tentative s'enregistre sans qualification Studio préalable. La colonne verdict reste un contenant technique lorsqu'elle vaut INDETERMINATE et que le marqueur de bilan est présent. Une qualification historique CONFORMING n'est pas convertie ni effacée. L'écriture a lieu après confirmation de la propriété du tour. La preuve PostgreSQL couvre la création, le rejeu, le complément, la rectification, le conflit et la conservation de l'avis antérieur. La mobilisation naturelle LIVE de Nora, y compris au-delà de 300 000 caractères, reste NOT RUN. Réception non prononcée. N08 NOT RUN. NO RELEASE.

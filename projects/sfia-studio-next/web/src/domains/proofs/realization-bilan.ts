@@ -6,11 +6,22 @@
 import { createHash } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, realizationQualifications } from "@/db/schema";
+import {
+  conversationTurnCommands,
+  conversations,
+  effectAttempts,
+  messages,
+  realizationQualifications,
+  technicalContracts,
+} from "@/db/schema";
 import { newId } from "@/lib/ids";
+import { assertTurnFenceInTx, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
 
 export const BILAN_MARKER = "BILAN_CANONICAL_NO_STUDIO_VERDICT";
 export const BILAN_PREFIX = "nora-realization-bilan/v1\n";
+/** The verdict column is only a technical holder. A historical INDETERMINATE without this marker stays a real judgment. */
+export const STUDIO_JUDGMENT_ABSENT = "STUDIO_JUDGMENT:ABSENT";
+const REALIZATION_STATUSES = new Set(["COMPLETED", "FAILED", "CANCELLED"]);
 
 export type BilanComplement = {
   id: string;
@@ -18,11 +29,14 @@ export type BilanComplement = {
   title: string;
   content: string;
   sourceMessageId: string | null;
+  operationAnchor: string | null;
 };
 
 export type BilanRectification = {
   at: string;
   sourceMessageId: string | null;
+  operationAnchor: string | null;
+  previousStateFingerprint: string;
   previousFingerprint: string;
   previous: {
     synthesis: string;
@@ -64,6 +78,10 @@ export type RealizationBilan = {
   /** Null means the reference list was not established. An empty array is a stated empty list. */
   references: BilanReference[] | null;
   contentFingerprint: string;
+  stateFingerprint: string;
+  productionCommandId: string | null;
+  sourceMessageId: string | null;
+  producedAt: string | null;
 };
 
 export type BilanWrite =
@@ -86,6 +104,7 @@ export type BilanWrite =
       recommendation: string;
       sourceMessageId?: string | null;
       references?: BilanReference[] | null;
+      expectedStateFingerprint?: string | null;
     };
 
 export function bilanFingerprint(parts: {
@@ -109,15 +128,70 @@ export function parseBilan(markdown: string | null | undefined): RealizationBila
   try {
     const parsed = JSON.parse(markdown.slice(BILAN_PREFIX.length)) as RealizationBilan;
     if (parsed?.kind !== "nora-realization-bilan") return null;
-    return {
+    const complements = Array.isArray(parsed.complements) ? parsed.complements : [];
+    const rectifications = Array.isArray(parsed.rectifications) ? parsed.rectifications : [];
+    const references = Array.isArray(parsed.references) ? parsed.references : null;
+    const normalized: RealizationBilan = {
       ...parsed,
-      complements: Array.isArray(parsed.complements) ? parsed.complements : [],
-      rectifications: Array.isArray(parsed.rectifications) ? parsed.rectifications : [],
-      references: Array.isArray(parsed.references) ? parsed.references : null,
+      complements,
+      rectifications,
+      references,
+      productionCommandId: parsed.productionCommandId ?? null,
+      sourceMessageId: parsed.sourceMessageId ?? null,
+      producedAt: parsed.producedAt ?? null,
+      stateFingerprint: "",
     };
+    normalized.stateFingerprint = parsed.stateFingerprint || bilanStateFingerprint(normalized);
+    return normalized;
   } catch {
     return null;
   }
+}
+
+export function limitList(limitsJson: string | null | undefined): string[] {
+  try {
+    const parsed = JSON.parse(limitsJson || "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** One reading of a D8 row. A bilan holder is not a Studio judgment. A historical INDETERMINATE without the absence marker remains one. */
+export function interpretD8Row(row: {
+  verdict: string;
+  status: string;
+  limitsJson: string | null;
+  noraAnalysisMarkdown: string | null;
+} | null | undefined) {
+  if (!row) {
+    return {
+      rowPresent: false,
+      canonicalBilan: null as RealizationBilan | null,
+      studioJudgment: null as { verdict: string; status: string } | null,
+      analysisMarkdown: null as string | null,
+    };
+  }
+  const limits = limitList(row.limitsJson);
+  const canonicalBilan = parseBilan(row.noraAnalysisMarkdown);
+  const judgmentAbsent = limits.includes(STUDIO_JUDGMENT_ABSENT);
+  return {
+    rowPresent: true,
+    canonicalBilan,
+    studioJudgment: judgmentAbsent ? null : { verdict: row.verdict, status: row.status },
+    analysisMarkdown: canonicalBilan ? null : row.noraAnalysisMarkdown,
+  };
+}
+
+export function bilanStateFingerprint(bilan: Pick<RealizationBilan, "contentFingerprint" | "complements" | "references" | "rectifications">): string {
+  return createHash("sha256")
+    .update(JSON.stringify({
+      contentFingerprint: bilan.contentFingerprint,
+      complements: bilan.complements.map((item) => item.id),
+      references: bilan.references,
+      rectifications: bilan.rectifications.map((item) => item.operationAnchor ?? item.previousFingerprint),
+    }), "utf8")
+    .digest("hex");
 }
 
 export function limitsCarryBilan(limitsJson: string | null | undefined): boolean {
@@ -155,14 +229,27 @@ export async function readRealizationBilan(input: { pilotId: string; projectId: 
       .limit(1)
   )[0];
   if (!row) return { found: false as const, reason: "BILAN_ABSENT" };
-  const bilan = parseBilan(row.noraAnalysisMarkdown);
-  if (!bilan) return { found: false as const, reason: "BILAN_ABSENT", qualificationId: row.id };
-  const technicalHolder = limitsCarryBilan(row.limitsJson) && row.verdict === "INDETERMINATE";
+  const view = interpretD8Row(row);
+  if (!view.canonicalBilan) return { found: false as const, reason: "BILAN_ABSENT", qualificationId: row.id };
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess(input);
+  if (!access.contentAuthorized) {
+    return {
+      found: true as const,
+      restricted: true as const,
+      qualificationId: row.id,
+      reason: access.reason,
+      studioVerdict: view.studioJudgment?.verdict ?? null,
+      contentFingerprint: view.canonicalBilan.contentFingerprint,
+      stateFingerprint: view.canonicalBilan.stateFingerprint,
+    };
+  }
   return {
     found: true as const,
+    restricted: false as const,
     qualificationId: row.id,
-    bilan,
-    studioVerdict: technicalHolder ? null : row.verdict,
+    bilan: view.canonicalBilan,
+    studioVerdict: view.studioJudgment?.verdict ?? null,
   };
 }
 
@@ -171,8 +258,12 @@ export async function writeRealizationBilan(input: {
   projectId: string;
   attemptId: string;
   write: BilanWrite;
+  turnFence: TurnOwnershipFence;
+  operationAnchor?: string | null;
 }) {
   return db.transaction(async (tx) => {
+    const owned = await assertTurnFenceInTx(tx, input.turnFence);
+    if (!owned) return { result: "not_written" as const, reason: "OWNERSHIP_LOST" };
     const attempt = (
       await tx
         .select()
@@ -185,6 +276,34 @@ export async function writeRealizationBilan(input: {
         .limit(1)
     )[0];
     if (!attempt) return { result: "refused" as const, reason: "ATTEMPT_NOT_IN_PROJECT" };
+    if (attempt.kind !== "CURSOR_EXECUTION" || !REALIZATION_STATUSES.has(attempt.status)) {
+      return { result: "refused" as const, reason: "NOT_A_REALIZATION" };
+    }
+    const contract = planContract(attempt.planJson);
+    if (!contract.contractId || contract.contractVersion == null || !contract.contractFingerprint) {
+      return { result: "refused" as const, reason: "CONTRACT_NOT_ESTABLISHED" };
+    }
+    const contractRow = (
+      await tx
+        .select({
+          id: technicalContracts.id,
+          version: technicalContracts.version,
+          fingerprint: technicalContracts.fingerprint,
+        })
+        .from(technicalContracts)
+        .where(and(
+          eq(technicalContracts.id, contract.contractId),
+          eq(technicalContracts.projectId, input.projectId),
+          eq(technicalContracts.pilotId, input.pilotId),
+        ))
+        .limit(1)
+    )[0];
+    if (!contractRow) return { result: "refused" as const, reason: "CONTRACT_NOT_ESTABLISHED" };
+    if (contractRow.version !== contract.contractVersion || contractRow.fingerprint !== contract.contractFingerprint) {
+      return { result: "refused" as const, reason: "CONTRACT_NOT_CORRELATED" };
+    }
+    const anchor = await resolveOperationAnchor(tx, input);
+    if (!anchor.ok) return { result: "refused" as const, reason: anchor.reason };
     const locked = (
       await tx.execute(sql`select id from realization_qualifications where attempt_id = ${input.attemptId} for update`)
     );
@@ -196,7 +315,6 @@ export async function writeRealizationBilan(input: {
         .where(eq(realizationQualifications.attemptId, input.attemptId))
         .limit(1)
     )[0];
-    const contract = planContract(attempt.planJson);
     const now = new Date().toISOString();
     const current = row ? parseBilan(row.noraAnalysisMarkdown) : null;
 
@@ -205,11 +323,13 @@ export async function writeRealizationBilan(input: {
       if (current && current.contentFingerprint === fingerprint) {
         return { result: "already_recorded" as const, bilan: current };
       }
-      if (current) return { result: "conflict" as const, reason: "BILAN_ALREADY_PRESENT", bilan: current };
+      if (current) return { result: "conflict" as const, reason: "BILAN_ALREADY_PRESENT" };
       const bilan: RealizationBilan = {
         kind: "nora-realization-bilan",
         attemptId: input.attemptId,
-        ...contract,
+        contractId: contractRow.id,
+        contractVersion: contractRow.version,
+        contractFingerprint: contractRow.fingerprint,
         synthesis: input.write.synthesis,
         analysis: input.write.analysis,
         gaps: input.write.gaps,
@@ -219,7 +339,12 @@ export async function writeRealizationBilan(input: {
         rectifications: [],
         references: input.write.references ?? null,
         contentFingerprint: fingerprint,
+        stateFingerprint: "",
+        productionCommandId: input.turnFence.commandId,
+        sourceMessageId: anchor.sourceMessageId,
+        producedAt: now,
       };
+      bilan.stateFingerprint = bilanStateFingerprint(bilan);
       const encoded = encodeBilan(bilan);
       if (!row) {
         const id = newId("rqual");
@@ -232,7 +357,7 @@ export async function writeRealizationBilan(input: {
           verdict: "INDETERMINATE",
           noraAnalysisMarkdown: encoded,
           noraAnalysisAt: new Date(),
-          limitsJson: JSON.stringify([BILAN_MARKER, "EXPLICIT_ANALYSIS_HOLDER_NO_BUSINESS_VERDICT"]),
+          limitsJson: JSON.stringify([BILAN_MARKER, STUDIO_JUDGMENT_ABSENT, "EXPLICIT_ANALYSIS_HOLDER_NO_BUSINESS_VERDICT"]),
           historyJson: "[]",
           rubricsJson: "{}",
         }).onConflictDoNothing({ target: realizationQualifications.attemptId }).returning({ id: realizationQualifications.id });
@@ -240,12 +365,11 @@ export async function writeRealizationBilan(input: {
           const raced = (await tx.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, input.attemptId)).limit(1))[0];
           const racedBilan = raced ? parseBilan(raced.noraAnalysisMarkdown) : null;
           if (racedBilan?.contentFingerprint === fingerprint) return { result: "already_recorded" as const, bilan: racedBilan };
-          if (racedBilan) return { result: "conflict" as const, reason: "BILAN_ALREADY_PRESENT", bilan: racedBilan };
           return { result: "conflict" as const, reason: "BILAN_ALREADY_PRESENT" };
         }
         return { result: "created" as const, bilan };
       }
-      const history = snapshotHistory(row.historyJson, row.noraAnalysisMarkdown);
+      const history = snapshotHistory(row);
       const limits = mergeMarker(row.limitsJson);
       await tx.update(realizationQualifications).set({
         noraAnalysisMarkdown: encoded,
@@ -260,7 +384,10 @@ export async function writeRealizationBilan(input: {
     if (!current) return { result: "refused" as const, reason: "BILAN_ABSENT" };
 
     if (input.write.operation === "complement") {
-      const id = createHash("sha256").update(`${current.contentFingerprint}:${input.write.title}:${input.write.content}`, "utf8").digest("hex").slice(0, 24);
+      const id = createHash("sha256")
+        .update(`${input.attemptId}|${anchor.anchor}|${input.write.title}|${input.write.content}`, "utf8")
+        .digest("hex")
+        .slice(0, 24);
       if (current.complements.some((item) => item.id === id)) {
         return { result: "already_recorded" as const, bilan: current };
       }
@@ -271,9 +398,11 @@ export async function writeRealizationBilan(input: {
           at: now,
           title: input.write.title,
           content: input.write.content,
-          sourceMessageId: input.write.sourceMessageId ?? null,
+          sourceMessageId: anchor.sourceMessageId,
+          operationAnchor: anchor.anchor,
         }],
       };
+      next.stateFingerprint = bilanStateFingerprint(next);
       await tx.update(realizationQualifications).set({
         noraAnalysisMarkdown: encodeBilan(next),
         noraAnalysisAt: new Date(),
@@ -283,6 +412,16 @@ export async function writeRealizationBilan(input: {
     }
 
     const fingerprint = bilanFingerprint(input.write);
+    const rectifyAnchor = createHash("sha256")
+      .update(`${input.turnFence.commandId}|${fingerprint}`, "utf8")
+      .digest("hex")
+      .slice(0, 24);
+    if (current.rectifications.some((item) => item.operationAnchor === rectifyAnchor)) {
+      return { result: "already_recorded" as const, bilan: current };
+    }
+    if (!input.write.expectedStateFingerprint || input.write.expectedStateFingerprint !== current.stateFingerprint) {
+      return { result: "conflict" as const, reason: "STATE_DIVERGED" };
+    }
     if (fingerprint === current.contentFingerprint) return { result: "already_recorded" as const, bilan: current };
     const next: RealizationBilan = {
       ...current,
@@ -295,7 +434,9 @@ export async function writeRealizationBilan(input: {
       references: input.write.references === undefined ? current.references : input.write.references,
       rectifications: [...current.rectifications, {
         at: now,
-        sourceMessageId: input.write.sourceMessageId ?? null,
+        sourceMessageId: anchor.sourceMessageId,
+        operationAnchor: rectifyAnchor,
+        previousStateFingerprint: current.stateFingerprint,
         previousFingerprint: current.contentFingerprint,
         previous: {
           synthesis: current.synthesis,
@@ -306,6 +447,7 @@ export async function writeRealizationBilan(input: {
         },
       }],
     };
+    next.stateFingerprint = bilanStateFingerprint(next);
     await tx.update(realizationQualifications).set({
       noraAnalysisMarkdown: encodeBilan(next),
       noraAnalysisAt: new Date(),
@@ -315,44 +457,108 @@ export async function writeRealizationBilan(input: {
   });
 }
 
-export function projectBilanSurfaces(bilan: RealizationBilan) {
+export function projectBilanSurfaces(input: {
+  bilan: RealizationBilan;
+  dossierFacts?: Array<{ reference: string; source: string; observation: string; proofLevel: string; limit: string | null }> | null;
+  consultedSources?: Array<{ ref: string; coverage: string; versionOrSha?: string | null; kind?: string | null }> | null;
+}) {
+  const factsKnown = input.dossierFacts != null;
+  const sourcesKnown = input.consultedSources != null;
+  const consulted = (input.consultedSources ?? []).filter((item) => item.coverage === "CONSULTED" || item.coverage === "PARTIAL");
   return {
     analysis: {
-      synthesis: bilan.synthesis,
-      analysis: bilan.analysis,
-      gaps: bilan.gaps,
-      impact: bilan.impact,
-      recommendation: bilan.recommendation,
-      complements: bilan.complements,
-      rectificationCount: bilan.rectifications.length,
+      synthesis: input.bilan.synthesis,
+      analysis: input.bilan.analysis,
+      gaps: input.bilan.gaps,
+      impact: input.bilan.impact,
+      recommendation: input.bilan.recommendation,
+      complements: input.bilan.complements,
+      rectificationCount: input.bilan.rectifications.length,
     },
     deliverables: {
-      facts: bilan.complements.map((item) => ({
-        at: item.at,
-        title: item.title,
-        content: item.content,
-        origin: "nora_consultation" as const,
-      })),
+      state: factsKnown ? (input.dossierFacts!.length > 0 ? "listed" as const : "empty" as const) : "unknown" as const,
+      facts: input.dossierFacts ?? [],
     },
     sources: {
-      established: bilan.references !== null,
-      references: bilan.references ?? [],
+      consulted: {
+        state: sourcesKnown ? (consulted.length > 0 ? "listed" as const : "empty" as const) : "unknown" as const,
+        items: consulted,
+      },
+      declaredByNora: input.bilan.references,
     },
   };
 }
 
-function snapshotHistory(historyJson: string, previousMarkdown: string | null): unknown[] {
+function snapshotHistory(row: {
+  historyJson: string;
+  noraAnalysisMarkdown: string | null;
+  verdict: string;
+  status: string;
+  rubricsJson: string;
+  limitsJson: string;
+}): unknown[] {
   let history: unknown[] = [];
   try {
-    const parsed = JSON.parse(historyJson || "[]") as unknown;
+    const parsed = JSON.parse(row.historyJson || "[]") as unknown;
     history = Array.isArray(parsed) ? parsed : [];
   } catch {
     history = [];
   }
-  if (previousMarkdown && !previousMarkdown.startsWith(BILAN_PREFIX)) {
-    history.push({ at: new Date().toISOString(), preservedMarkdown: previousMarkdown });
+  if (row.noraAnalysisMarkdown && !row.noraAnalysisMarkdown.startsWith(BILAN_PREFIX)) {
+    history.push({
+      at: new Date().toISOString(),
+      verdict: row.verdict,
+      status: row.status,
+      rubricsJson: row.rubricsJson,
+      limitsJson: row.limitsJson,
+      preservedMarkdown: row.noraAnalysisMarkdown,
+    });
   }
   return history;
+}
+
+async function resolveOperationAnchor(
+  tx: { select: typeof db.select },
+  input: {
+    pilotId: string;
+    write: BilanWrite;
+    turnFence: TurnOwnershipFence;
+    operationAnchor?: string | null;
+  },
+): Promise<{ ok: true; anchor: string; sourceMessageId: string | null } | { ok: false; reason: string }> {
+  const command = (
+    await tx
+      .select({ conversationId: conversationTurnCommands.conversationId })
+      .from(conversationTurnCommands)
+      .where(eq(conversationTurnCommands.id, input.turnFence.commandId))
+      .limit(1)
+  )[0];
+  if (!command) return { ok: false, reason: "TURN_NOT_FOUND" };
+  const requested = input.write.operation === "create" ? null : input.write.sourceMessageId ?? null;
+  if (requested) {
+    const message = (
+      await tx
+        .select({ id: messages.id, conversationId: messages.conversationId })
+        .from(messages)
+        .where(eq(messages.id, requested))
+        .limit(1)
+    )[0];
+    const conversation = message
+      ? (
+          await tx
+            .select({ ownerPilotId: conversations.ownerPilotId })
+            .from(conversations)
+            .where(eq(conversations.id, message.conversationId))
+            .limit(1)
+        )[0]
+      : null;
+    if (!message || message.conversationId !== command.conversationId || conversation?.ownerPilotId !== input.pilotId) {
+      return { ok: false, reason: "SOURCE_MESSAGE_NOT_OWNED" };
+    }
+    return { ok: true, anchor: input.operationAnchor?.trim() || message.id, sourceMessageId: message.id };
+  }
+  const anchor = input.operationAnchor?.trim() || input.turnFence.commandId;
+  return { ok: true, anchor, sourceMessageId: null };
 }
 
 function mergeMarker(limitsJson: string): string[] {

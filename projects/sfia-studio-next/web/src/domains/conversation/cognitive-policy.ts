@@ -331,6 +331,8 @@ export type CognitivePolicy = {
     | "read_project_decision"
     | "read_project_trajectory"
     | "request_consultation_extension"
+    | "submit_realization_bilan"
+    | "read_realization_bilan"
   >;
   budgets: BudgetLimits;
   reasonCodes: string[];
@@ -549,6 +551,8 @@ export function buildCognitivePolicy(
     "read_project_decision",
     "read_project_trajectory",
     "request_consultation_extension",
+    "submit_realization_bilan",
+    "read_realization_bilan",
   ];
 
   const reasonCodes = [

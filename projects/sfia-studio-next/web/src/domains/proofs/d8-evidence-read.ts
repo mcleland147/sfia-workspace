@@ -1426,13 +1426,12 @@ export async function readStudioQualification(scope: D8EvidenceScope, request?: 
     }
   })();
   const exposed = access.contentAuthorized;
-  const holdsBilan = limits.includes("BILAN_CANONICAL_NO_STUDIO_VERDICT");
-  const technicalHolder = holdsBilan && row.verdict === "INDETERMINATE";
+  const judgmentAbsent = limits.includes("STUDIO_JUDGMENT:ABSENT");
   const text = !exposed
     ? "Qualification enregistrée. Le verdict et les limites dérivées ne sont pas consultables."
-    : technicalHolder
+    : judgmentAbsent
       ? "Aucun verdict Studio. Le bilan Nora, s'il existe, se lit par son lecteur propre."
-      : holdsBilan
+      : limits.includes("BILAN_CANONICAL_NO_STUDIO_VERDICT")
         ? `Verdict Studio: ${row.verdict}\nLe texte associé est un bilan Nora, lu par son lecteur propre.\nLimites: ${limits.join(" | ")}`
         : `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`;
   if (!exposed) {

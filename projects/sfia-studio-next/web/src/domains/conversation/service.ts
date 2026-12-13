@@ -2424,6 +2424,7 @@ export async function postUserMessageAndNora(
     reply.qualification ?? unavailableQualification("MISSING_QUALIFICATION", reply.content);
 
   // TV-04 / T-03 — durable qualification before first owner mutation; applied required.
+  const bilanAdmission = await admittedBilanOperation(reply.realizationBilan, reserved.commandId);
   const stashed = await stashTurnQualification({
     commandId: reserved.commandId,
     ownerToken: reserved.ownerToken,
@@ -2436,6 +2437,7 @@ export async function postUserMessageAndNora(
             production: admittedContractProduction,
           }
         : null,
+    canonicalBilanOperation: reply.status === "COMPLETE" ? bilanAdmission : null,
   });
   if (stashed.applied && pendingContractArgs && admittedContractFingerprint && ctx.project?.id) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
@@ -2504,14 +2506,17 @@ export async function postUserMessageAndNora(
         const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
         const { attemptId, result: _ignored, ...rest } = captured;
         void _ignored;
-        const write = rest.operation === "create"
-          ? rest
-          : { ...rest, sourceMessageId: rest.sourceMessageId ?? reserved.userMessageId };
         const recorded = await writeRealizationBilan({
           pilotId,
           projectId: ctx.project.id,
           attemptId,
-          write,
+          write: rest,
+          operationAnchor: reserved.commandId,
+          turnFence: {
+            commandId: reserved.commandId,
+            ownerToken: reserved.ownerToken,
+            beforeFenceCheck: turnRaceHooks.beforeBilanFence,
+          },
         });
         realizationBilan = {
           result: recorded.result,
@@ -2519,17 +2524,9 @@ export async function postUserMessageAndNora(
           contentFingerprint: "bilan" in recorded ? recorded.bilan?.contentFingerprint ?? null : null,
           reason: "reason" in recorded ? recorded.reason ?? null : null,
         };
-        if (
-          "bilan" in recorded &&
-          recorded.bilan &&
-          (recorded.result === "created" || recorded.result === "rectified" || recorded.result === "already_recorded") &&
-          recorded.bilan.synthesis.trim() &&
-          !reply.content.includes(recorded.bilan.synthesis.trim())
-        ) {
-          reply = {
-            ...reply,
-            content: `${recorded.bilan.synthesis.trim()}\n\n${reply.content}`.trim(),
-          };
+        const outcome = bilanOutcomeLine(recorded.result);
+        if (outcome && !reply.content.includes(outcome)) {
+          reply = { ...reply, content: `${reply.content.trim()}\n\n${outcome}`.trim() };
         }
       } catch (bilanErr) {
         realizationBilan = {
@@ -6234,6 +6231,30 @@ export async function postUserMessageAndNora(
     return maskDependentTurn(resultPayload);
   }
   return resultPayload;
+}
+
+async function admittedBilanOperation(
+  submission: { attemptId: string; operation: "create" | "complement" | "rectify" } | null | undefined,
+  commandId: string,
+) {
+  if (!submission) return null;
+  const { createHash } = await import("node:crypto");
+  return {
+    commandId,
+    fingerprint: createHash("sha256").update(JSON.stringify(submission), "utf8").digest("hex"),
+    attemptId: submission.attemptId,
+    operation: submission.operation,
+    write: submission,
+  };
+}
+
+function bilanOutcomeLine(result: string): string | null {
+  if (result === "created" || result === "already_recorded") return "Bilan enregistré.";
+  if (result === "complemented") return "Complément enregistré.";
+  if (result === "rectified") return "Bilan rectifié.";
+  if (result === "conflict") return "Bilan non modifié.";
+  if (result === "refused" || result === "not_written") return "Bilan non enregistré.";
+  return null;
 }
 
 export async function getConversationId(pilotId: string, preparationId: string) {
