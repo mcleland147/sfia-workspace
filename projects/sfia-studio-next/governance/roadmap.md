@@ -1,6 +1,14 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 13/12/2026 — N05–N06 intégrés, CI post-merge verte
+## ÉTAT COURANT — 14/12/2026 — N07 reçu, intégration Git en attente
+
+**N05/N06 ACCEPTED WITH RESERVES — intégrés ; N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE ; intégration Git N07 en attente ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.**
+
+Morris reçoit globalement N07 après quatre cycles, sur le [candidat b32517a5](https://github.com/mcleland147/sfia-workspace/commit/b32517a53a0293bb3ca934e330e56790505ecaec), arbre web 4c2ddb9931707913885d31ea20c457b5e9bb6bf9, RECETTE rapportée port 3200 / BUILD_ID 0s1_WdjA4fo4UekEBeRZ2, schéma 032, 0.0.0-dev. Les deux contrôles finaux UX sont PASS selon Morris ; VIS-04 CLOSED. [Handoff cycle 4](https://github.com/mcleland147/sfia-workspace/blob/0caebb1cbb4a0da763ce09e74c87c00296e52da6/sfia-review-handoff/latest-chatgpt-review.md). COG-01 LIVE HQA ACCEPTED sur Procura ; PERF-01 accepté en usage ; limites de preuve et réserves maintenues au [registre §31](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md) et [suivi N07 §13](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md).
+
+GO Morris du 14/12 : consolidation documentaire puis intégration Git, PR, CI, merge et vérification post-merge ; reprise du cadrage N08 ensuite. Aucune clôture de ML5/R5, aucune adoption, aucun nouveau dispatch ni ouverture de N08 par cette mise à jour. La RECETTE reste attachée au SHA réellement livré. Checkpoint candidat factuel, sans changement de doctrine ni de trajectoire. Les checkpoints précédents sont historiques.
+
+## HISTORIQUE — 13/12/2026 — N05–N06 intégrés, CI post-merge verte
 
 **N05 ACCEPTED WITH RESERVES — N06 ACCEPTED WITH RESERVES — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.** N07 READY FOR SCOPING / NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
