@@ -2210,17 +2210,17 @@ export function CursorRealizationSurface(props: {
             data-testid="realization-attempts"
           >
             <div className="fig-results-bilans-head">
-              <h3>Bilans disponibles</h3>
+              <h3>Réalisations</h3>
               <span className="fig-results-bilans-count" data-testid="bilans-count">
-                {dossierCount} bilan{dossierCount === 1 ? "" : "s"}
+                {dossierCount} réalisation{dossierCount === 1 ? "" : "s"}
               </span>
             </div>
             <p className="fig-results-list-sub">
-              Dossiers disponibles, regroupés par intervention
+              Réalisations du projet, regroupées par intervention
             </p>
             <hr className="fig-results-list-rule" />
             {listedDossiers.length === 0 ? (
-              <p className="muted">Aucun bilan pour ce projet.</p>
+              <p className="muted">Aucune réalisation pour ce projet.</p>
             ) : (
               [...dossierGroups(listedDossiers, contracts).entries()].map(([interventionId, rows]) => (
                 <details
@@ -2245,7 +2245,7 @@ export function CursorRealizationSurface(props: {
                             : interventionTitle.get(interventionId) || "Intervention"}
                         </span>
                         <span className="fig-tree-count">
-                          {rows.length} bilan{rows.length === 1 ? "" : "s"}
+                          {rows.length} réalisation{rows.length === 1 ? "" : "s"}
                         </span>
                       </span>
                     </span>
@@ -2298,8 +2298,6 @@ export function CursorRealizationSurface(props: {
           </section>
           <div className="fig-results-dossier" data-testid="results-dossier">
             {canonicalReading && selectedAttempt && canonicalReading.identity.attemptId === selectedAttempt.attemptId ? (
-              <>
-              {openedPiece && openedPiece.attemptId === selectedAttempt.attemptId ? <pre data-testid="canonical-piece">{openedPiece.text}</pre> : null}
               <CanonicalBilanReading
                 reading={canonicalReading}
                 onOpenContract={() => {
@@ -2347,10 +2345,10 @@ export function CursorRealizationSurface(props: {
                     pieces: null,
                   });
                 }}
+                openedOriginal={openedPiece && openedPiece.attemptId === selectedAttempt.attemptId ? openedPiece.text : null}
+                onCloseOriginal={() => setOpenedPiece(null)}
               />
-              </>
-            ) : null}
-            {bilan && selectedAttempt && !canonicalReading ? (
+            ) : bilan && selectedAttempt ? (
               <RealizationBilan
                 attemptId={selectedAttempt.attemptId}
                 verdict={bilan.verdict}
@@ -2422,56 +2420,16 @@ export function CursorRealizationSurface(props: {
                 className="fig-results-dossier-pending"
                 data-testid="results-dossier-pending"
               >
-                <p className="fig-cv-kicker">
-                  BILAN&nbsp;&nbsp;{selectedAttempt.attemptId.slice(0, 12).toUpperCase()}
-                </p>
-                <h3 className="fig-cv-title">Dossier en cours ou absent</h3>
+                <h3 className="fig-cv-title">{status || "Lecture du bilan"}</h3>
                 <p className="fig-cv-meta">
-                  Aucun bilan consultable pour cette intervention pour le moment.
-                  Une information absente n&apos;est pas une absence d&apos;écart. Lecture seule — aucun
-                  arbitrage requis ici.
+                  {status === "La lecture du bilan a échoué."
+                    ? "Une erreur de lecture n'est pas une absence de bilan."
+                    : "La lecture est en cours."}
                 </p>
-                <div className="fig-bilan-appreciations">
-                  <article className="fig-bilan-appreciation">
-                    <p className="fig-bilan-appreciation-label">EXÉCUTION</p>
-                    <p className="fig-bilan-appreciation-value">
-                      {attemptStatusLabel(selectedAttempt.status)}
-                    </p>
-                  </article>
-                  <article className="fig-bilan-appreciation">
-                    <p className="fig-bilan-appreciation-label">CONFORMITÉ</p>
-                    <p className="fig-bilan-appreciation-value">Non disponible</p>
-                  </article>
-                  <article className="fig-bilan-appreciation">
-                    <p className="fig-bilan-appreciation-label">ANALYSE NORA</p>
-                    <p className="fig-bilan-appreciation-value">Non disponible</p>
-                  </article>
-                </div>
-                <div className="fig-exec-filters" style={{ marginTop: 14 }}>
-                  <button
-                    type="button"
-                    className="btn secondary"
-                    data-testid="results-reprise-nora-pending"
-                    onClick={() => {
-                      props.onDiscussWithNora?.({
-                        attemptId: selectedAttempt.attemptId,
-                        contractId: selectedAttempt.plan.contractId,
-                        handoffId: null,
-                        dossierVersion: null,
-                        verdictD8: selectedAttempt.status,
-                        noraKind: null,
-                        fingerprint: selectedAttempt.fingerprint,
-                        pieces: null,
-                      });
-                    }}
-                  >
-                    Reprendre avec Nora
-                  </button>
-                </div>
               </div>
             ) : (
               <p className="muted" data-testid="results-dossier-empty">
-                Sélectionnez un bilan à gauche pour ouvrir le dossier.
+                Sélectionnez une réalisation à gauche.
               </p>
             )}
           </div>

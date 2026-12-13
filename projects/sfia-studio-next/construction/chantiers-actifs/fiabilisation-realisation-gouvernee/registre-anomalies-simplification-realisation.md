@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 20. Remédiation UX N07 — diagnostic du masquage — 13/12/2026
+
+L'UX rejetée sur `3592043f2` est reprise dans la composition des écrans. Le masquage de la réponse de `tcmd_8d159254` n'est pas une absence de bilan : la ligne canonique et le texte assistant sont en base. Les références consultées `d8:` tombent dans le repli restrictif. Cette cause n'est pas corrigée dans ce lot. CA07 reste LIVE NOT RUN.
+
 ## 19. Livraison RECETTE N07 — 13/12/2026
 
 La revue de `5f239469` laissait deux écarts. Une réponse reformulée n'était protégée que par une correspondance de chaînes. Une pièce ouverte ne portait pas la tentative. Les deux sont repris sur les mécanismes existants. La base RECETTE n'a pas été migrée. CA07 reste LIVE NOT RUN.

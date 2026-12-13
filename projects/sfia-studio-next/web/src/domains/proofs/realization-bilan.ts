@@ -897,7 +897,8 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
       : { filesCreated: { state: "unknown" as const, items: [] }, filesModified: { state: "unknown" as const, items: [] }, filesDeleted: { state: "unknown" as const, items: [] }, filesMoved: { state: "unknown" as const, items: [] }, filesObserved: { state: "unknown" as const, items: [] }, testsDeclared: { state: "unknown" as const, items: [] }, testsCaptured: { state: "unknown" as const, items: [] }, facts: [] },
     sources: {
       sdkAvailable: access.sdkAuthorized,
-      handoffDetained: Boolean(access.handoff) && access.contentAuthorized,
+      handoffStatus: access.handoff?.status ?? null,
+      handoffDetained: Boolean(access.handoff),
       handoffConsulted: handoffPieceConsulted(bilan, input.attemptId),
       consulted: bilan?.consulted ?? null,
       declaredByNora: bilan?.references ?? null,

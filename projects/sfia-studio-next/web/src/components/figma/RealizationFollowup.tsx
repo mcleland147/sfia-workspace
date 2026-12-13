@@ -321,9 +321,6 @@ export function RealizationFollowup(props: Props) {
             <div className="fig-followup-actions">
               <button type="button" className="fig-followup-button" onClick={props.onContract}>Voir le contrat</button>
               <button type="button" className="fig-followup-button" onClick={props.onWork}>Retour au travail</button>
-              {view.kind === "finished_available" || view.kind === "finished_partial" || view.kind === "stopped" || view.kind === "failed" ? (
-                <button type="button" className="fig-followup-button" data-testid="followup-bilan" onClick={props.onResults}>Consulter le bilan</button>
-              ) : null}
               {props.onAskNora && (view.kind === "finished_available" || view.kind === "finished_partial" || view.kind === "stopped" || view.kind === "failed") ? (
                 <button type="button" className="fig-followup-button" data-testid="followup-ask-bilan" onClick={props.onAskNora}>Demander le bilan à Nora</button>
               ) : null}

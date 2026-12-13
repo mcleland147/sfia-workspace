@@ -180,16 +180,11 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       {props.dossierAttachment?.attemptId ? (
         <div className="fig-dossier-attachment" data-testid="dossier-composer-attachment">
           <div className="fig-dossier-attachment-body">
-            <p className="fig-dossier-attachment-label">Bilan joint</p>
+            <p className="fig-dossier-attachment-label">Réalisation jointe</p>
             <p className="fig-dossier-attachment-meta">
-              {props.dossierAttachment.attemptId}
               {props.dossierAttachment.contractVersion != null
-                ? ` · contrat v${props.dossierAttachment.contractVersion}`
-                : ""}
-              {props.dossierAttachment.dossierVersion != null
-                ? ` · dossier v${props.dossierAttachment.dossierVersion}`
-                : ""}
-              {props.dossierAttachment.verdictD8 ? ` · ${props.dossierAttachment.verdictD8}` : ""}
+                ? `Contrat V${props.dossierAttachment.contractVersion}`
+                : "Référence de réalisation"}
             </p>
           </div>
           <button

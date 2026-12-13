@@ -5,7 +5,6 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
-import { RealizationContextPanel } from "@/components/figma/RealizationContextPanel";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { TravailViewer, type TravailViewerResource } from "@/components/figma/TravailViewer";
 import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
@@ -3839,8 +3838,8 @@ export default function ProjectPage() {
   }
 
   const travailLayout =
-    contractViewer || viewer || dossierAttachment?.attemptId
-      ? viewerEnlarged && !contractViewer && !dossierAttachment?.attemptId
+    contractViewer || viewer
+      ? viewerEnlarged && !contractViewer
         ? "enlarged"
         : "split"
       : "normal";
@@ -3917,13 +3916,7 @@ export default function ProjectPage() {
   const travailHero =
     surface !== "travail"
       ? null
-      : dossierAttachment?.attemptId
-        ? {
-            kicker: "ESPACE PROJET  /  REPRENDRE AVEC NORA",
-            title: "Reprendre avec Nora",
-            sub: "Depuis un bilan, revenir au fil avec une référence jointe au message, sans déclenchement automatique.",
-          }
-        : qualificationLockActive
+      : qualificationLockActive
           ? {
               kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
               title: "Nora prépare votre trajectoire",
@@ -4159,8 +4152,6 @@ export default function ProjectPage() {
                     : undefined
                 }
               />
-            ) : dossierAttachment?.attemptId ? (
-              <RealizationContextPanel projectName={projectName} attachment={dossierAttachment} />
             ) : (
             <div className="fig-inspector" data-testid="travail-aside-inspector">
               <p className="fig-kicker">Contexte projet</p>

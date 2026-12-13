@@ -1,5 +1,7 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 
+> As-built 13/12/2026 : une seule surface de résultats. Les pièces originales restent listées sans bilan. Un handoff incomplet n'est pas une absence. Le masquage d'une réponse dont les sources sont des références `d8:` est diagnostiqué, non corrigé. Voir le suivi §50.
+>
 > As-built DEV 13/12/2026 : Résultats lit le bilan canonique en trois onglets. Une source Git, un document ou un contrat consulté reste soumis à son droit courant. Voir le suivi §47.
 >
 > As-built DEV 13/12/2026 : l'écriture du bilan relit l'admission du tour. Un effet enregistré reste identifiable si son texte devient inaccessible. Une source complémentaire perdue protège le texte qui en dépend sans effacer le bilan. La lecture des livrables part des faits détenus. Voir le suivi §46.

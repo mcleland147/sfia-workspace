@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 50. N07 remédiation UX et diagnostic — 13/12/2026
+
+Morris n'a pas validé l'UX du candidat `3592043f2`. Ce lot retire la double surface de résultats, le titre Reprendre avec Nora, les identifiants en premier niveau et les actions dupliquées. Les trois onglets restent. Un handoff INCOMPLETE n'est pas rendu absent. La cause du masquage du tour `tcmd_8d159254` est établie : les quatre sources consultées sont des références `d8:` que le repli de `sourceRefRestricted` traite comme inconnues. Le bilan `rqual_e67d971b` et le message `msg_a38ff5ce` existent. Aucune correction de cette restriction n'est faite. Cycle 4 non ouvert.
+
 ## 49. N07 livré en RECETTE — 13/12/2026
 
 Morris valide le comportement et l'IHM sur Procura en RECETTE. Le candidat figé est `3592043f2`. La base `sfia_next_recette_ml4` a été sauvegardée avant la bascule. Les comptages de projets, messages, tentatives, contrats, handoffs, qualifications et décisions sont identiques avant et après. La tentative `efx_f0794e2e` reste COMPLETED. Cycle 4 non ouvert. Réception non prononcée.

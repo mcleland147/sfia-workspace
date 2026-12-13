@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 remédiation UX, correction fonctionnelle non faite
+
+La composition des résultats, de Travail, du suivi et de l'activité est reprise. Le tour Procura `tcmd_8d159254` a produit le bilan `rqual_e67d971b` ; la réponse `msg_a38ff5ce` est masquée à la lecture parce que ses sources `d8:` sont inconnues du contrôle. Cette restriction n'est pas modifiée. Réception du cycle 3 non prononcée. UX non validée par Morris.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 en RECETTE, validation Morris en attente
 
 Une paraphrase dépendant d'un bilan dont une source Git est retirée est masquée, y compris au rejeu COMPLETE. La pièce affichée porte la tentative sélectionnée. RECETTE `3592043f2` sert Procura sans nouvelle tentative. Nora LIVE n'a pas été appelée par l'intégrateur.

@@ -18,6 +18,16 @@ export type NoraLiveActivityEvent = ActivityLabelInput & {
 
 const DETAILS_PAGE = 40;
 
+function activityOperationLabel(title: string): string {
+  if (title.includes("read_authorized_contract")) return "Consultation du contrat autorisé";
+  if (title.includes("read_realization_handoff_report")) return "Lecture du Review Handoff";
+  if (title.includes("read_sdk_original_report")) return "Lecture du rapport original";
+  if (title.includes("list_realization_evidence")) return "Inventaire des éléments de preuve";
+  if (title.includes("read_studio_qualification")) return "Consultation de l'avis Studio historique";
+  if (title.includes("read_held_production")) return "Lecture d'une production Git";
+  return title;
+}
+
 /**
  * Figma 12.01 / 12.10 — hierarchical LIVE activity (AT-01).
  * Level 1: mission headline · Level 2: adaptive groups · Level 3: foldable details.
@@ -207,7 +217,7 @@ export function NoraLiveActivity(props: {
                                     ? "En cours"
                                     : d.coverage}
                         </span>
-                        <span>{d.title}</span>
+                        <span>{activityOperationLabel(d.title)}</span>
                       </li>
                     ))}
                     {remaining > 0 ? (
