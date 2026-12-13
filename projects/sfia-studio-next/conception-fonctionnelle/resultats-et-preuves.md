@@ -1,5 +1,7 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 
+> As-built 14/12/2026 — N07 ACCEPTED WITH RESERVES par Morris sur b32517a5 : bilan canonique partagé, trois onglets, inventaire de productions et fichiers, consultation des pièces exactes, couverture partielle distincte, détails de provenance accessibles sous droits. Menu secondaire et alignement Consulter PASS en RECETTE. Limites de preuve historique sans empreinte conservées ; une divergence peut restreindre le bilan. Voir [suivi N07 §13](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). N08 non ouvert ; aucune modification normative.
+
 > As-built 13/12/2026 : une déclaration jointe au bilan reste une déclaration. La synthèse n'est pas l'analyse. Voir le suivi §54.
 >
 > As-built 13/12/2026 : un fichier d'espace n'est lisible dans le bilan que par la tentative source et le droit de dépôt. Voir le suivi §53.
