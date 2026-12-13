@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, bilan canonique, non reçu
+
+Le bilan d'une tentative s'enregistre sans qualification Studio préalable. La colonne verdict reste un contenant technique lorsqu'elle vaut INDETERMINATE et que le marqueur de bilan est présent. Une qualification historique CONFORMING n'est pas convertie ni effacée. L'écriture a lieu après confirmation de la propriété du tour. La preuve PostgreSQL couvre la création, le rejeu, le complément, la rectification, le conflit et la conservation de l'avis antérieur. La mobilisation naturelle LIVE de Nora, y compris au-delà de 300 000 caractères, reste NOT RUN. Réception non prononcée. N08 NOT RUN. NO RELEASE.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 1 régularisé, non reçu
 
 L'extension de consultation dépend d'une limite de lecture constatée. Les lecteurs de décision, de trajectoire et de réalisation sont éprouvés sur PostgreSQL isolé. La mobilisation naturelle de Nora au-delà de 300 000 caractères reste NOT RUN. Réception non prononcée.

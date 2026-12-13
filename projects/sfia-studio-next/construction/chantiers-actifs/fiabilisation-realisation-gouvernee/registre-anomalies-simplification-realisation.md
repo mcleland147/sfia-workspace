@@ -192,3 +192,7 @@ Les anciennes dettes mineures §8 et les réserves transverses de ML5 restent ou
 Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'une réalisation, d'une décision et d'une trajectoire est ajoutée au parcours ordinaire. Le contrôle formel du handoff métier reste différé au cycle 2. Le bilan canonique n'est pas lu comme une pièce nouvelle : sa persistance n'existe pas encore. CA07 LIVE reste NOT RUN.
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
+
+## 14. Cycle 2 N07 — bilan canonique — 13/12/2026
+
+Le cycle 2 enregistre le bilan dans la ligne D8 existante, après propriété du tour confirmée. Aucune migration. INDETERMINATE n'est pas présenté comme un verdict lorsque le marqueur de bilan est présent. Un verdict historique réel reste lisible. RT02 : les 18 titres ne classent plus le handoff incomplet ; l'identité, la disponibilité et l'intégrité restent exigées. La relecture naturelle des handoffs S4 et S5 n'est pas rejouée. 24-R3, au périmètre du bilan : le message reprend la synthèse enregistrée, sans second appel. CA07 / S6 reste LIVE NOT RUN. LECT-01 à 04 : la continuation D8 est raccordée ; la lecture naturelle au-delà de 300 000 caractères reste NOT RUN. Réception non prononcée.

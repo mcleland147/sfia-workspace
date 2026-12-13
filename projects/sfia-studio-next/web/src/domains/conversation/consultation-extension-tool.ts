@@ -23,7 +23,7 @@ export function buildConsultationExtensionTool(
       chars: z.number().int().min(1).max(CONSULTATION_EXTENSION_MAX_CHARS),
       sourceRef: z.string().min(3).max(200),
       offset: z.number().int().min(0),
-      fingerprint: z.string().min(16).max(128).optional(),
+      fingerprint: z.string().min(16).max(128),
     }),
     execute: async (args: { chars: number; sourceRef: string; offset: number; fingerprint?: string }) =>
       admitConsultationExtension(budget, args, { aborted: gate?.aborted?.() === true }),

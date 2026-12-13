@@ -945,6 +945,16 @@ export type TurnResult = {
     title?: string | null;
     fingerprint?: string | null;
   } | null;
+  /**
+   * Canonical bilan recorded this turn, after ownership was confirmed.
+   * Absent when Nora did not capture one. A refusal is not a business status.
+   */
+  realizationBilan?: {
+    result: "created" | "already_recorded" | "complemented" | "rectified" | "conflict" | "refused" | "not_written";
+    attemptId: string;
+    contentFingerprint: string | null;
+    reason: string | null;
+  } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
     workId: string;
@@ -1898,6 +1908,7 @@ export async function postUserMessageAndNora(
   let reply;
   let preparedContract: TurnResult["preparedContract"] = null;
   let contractPreparation: TurnResult["contractPreparation"] = null;
+  let realizationBilan: TurnResult["realizationBilan"] = null;
   let pendingContractArgs: Record<string, unknown> | null = null;
   let admittedContractFingerprint: string | null = null;
   let admittedContractProduction: import("./cursor-contract-production-tool").CursorContractProductionArgs | null = null;
@@ -2482,6 +2493,58 @@ export async function postUserMessageAndNora(
         version: null,
         status: null,
         reason: "Propriété du tour perdue — aucune matérialisation.",
+      };
+    }
+  }
+
+  if (stashed.applied && reply.status === "COMPLETE" && reply.realizationBilan && ctx.project?.id) {
+    const captured = reply.realizationBilan;
+    if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
+      try {
+        const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
+        const { attemptId, result: _ignored, ...rest } = captured;
+        void _ignored;
+        const write = rest.operation === "create"
+          ? rest
+          : { ...rest, sourceMessageId: rest.sourceMessageId ?? reserved.userMessageId };
+        const recorded = await writeRealizationBilan({
+          pilotId,
+          projectId: ctx.project.id,
+          attemptId,
+          write,
+        });
+        realizationBilan = {
+          result: recorded.result,
+          attemptId,
+          contentFingerprint: "bilan" in recorded ? recorded.bilan?.contentFingerprint ?? null : null,
+          reason: "reason" in recorded ? recorded.reason ?? null : null,
+        };
+        if (
+          "bilan" in recorded &&
+          recorded.bilan &&
+          (recorded.result === "created" || recorded.result === "rectified" || recorded.result === "already_recorded") &&
+          recorded.bilan.synthesis.trim() &&
+          !reply.content.includes(recorded.bilan.synthesis.trim())
+        ) {
+          reply = {
+            ...reply,
+            content: `${recorded.bilan.synthesis.trim()}\n\n${reply.content}`.trim(),
+          };
+        }
+      } catch (bilanErr) {
+        realizationBilan = {
+          result: "not_written",
+          attemptId: captured.attemptId,
+          contentFingerprint: null,
+          reason: bilanErr instanceof Error ? bilanErr.message.slice(0, 400) : "BILAN_WRITE_FAILED",
+        };
+      }
+    } else {
+      realizationBilan = {
+        result: "not_written",
+        attemptId: captured.attemptId,
+        contentFingerprint: null,
+        reason: "OWNERSHIP_LOST",
       };
     }
   }
@@ -5814,6 +5877,7 @@ export async function postUserMessageAndNora(
     turnCommandId: reserved.commandId,
     preparedContract,
     contractPreparation,
+    realizationBilan,
     cognitiveWork: cognitiveWorkMeta,
     noraMode: reply.mode,
     status: turnStatus === "COMPLETE" ? reply.status : turnStatus,

@@ -1,5 +1,7 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 
+> As-built DEV 13/12/2026 : un bilan Nora unique par tentative est enregistré sans qualification Studio préalable. Il se complète et se rectifie. Le texte courant est le texte corrigé. La trace antérieure reste. Voir le suivi du macro-lot.
+>
 > As-built DEV 12/12/2026 : une conversation ordinaire peut identifier les réalisations du projet et consulter un rapport, un Review Handoff ou une production déjà disponibles. Plusieurs tentatives ne sont pas départagées. Disponible n'est pas conforme, et conforme n'est pas accepté. La qualification de conformité reste N07. Voir le suivi §39.
 >
 > As-built DEV 12/12/2026 : le rapport original reste consultable sans JSON v1 et sans droit Git. Un fichier identifié mais non consultable ne complète pas le dossier. Le verdict historique n'est pas exposé sans le droit de ses sources. Voir le suivi §35. Le LIVE n'est pas qualifié.

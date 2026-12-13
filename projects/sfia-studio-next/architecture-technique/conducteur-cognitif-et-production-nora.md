@@ -1,3 +1,7 @@
+# Note factuelle — 13/12/2026 — bilan canonique
+
+`submit_realization_bilan` enregistre cinq textes libres sur la tentative, dans la ligne D8 existante, sans créer de verdict. Un complément ne change pas la recommandation. Une rectification conserve le texte précédent. La relecture passe par `read_realization_bilan`. Une requalification Studio ne l'efface pas.
+
 # Note factuelle — 13/12/2026 — régularisation de la consultation
 
 Une extension n'est accordée que si une lecture de cette source s'est arrêtée sur un offset réel et que le solde est à zéro. Huit pages distinctes est un garde-fou anti-boucle, pas un nouveau plafond. Le texte est réduit pour laisser place aux métadonnées. Les spécialistes ne reçoivent ni ces lecteurs ni l'extension. La provenance passe par le journal de sources existant.

@@ -88,13 +88,13 @@ export function admitConsultationExtension(
   if (!Number.isInteger(offset) || offset < 0) {
     return { admitted: false, reason: "EXTENSION_OFFSET_REFUSED" };
   }
-  if (budget.remainingChars > 0) {
-    return { admitted: false, reason: "BUDGET_STILL_AVAILABLE" };
-  }
   const boundary = (budget.readBoundaries ?? []).find((item) => item.sourceRef === sourceRef);
   if (!boundary) return { admitted: false, reason: "SOURCE_NOT_ESTABLISHED" };
-  if (input.fingerprint && input.fingerprint !== boundary.fingerprint) {
+  if (!input.fingerprint || input.fingerprint !== boundary.fingerprint) {
     return { admitted: false, reason: "IDENTITY_MISMATCH" };
+  }
+  if (budget.remainingChars >= chars) {
+    return { admitted: false, reason: "BUDGET_STILL_AVAILABLE" };
   }
   if (offset !== boundary.nextOffset) return { admitted: false, reason: "OFFSET_NOT_ESTABLISHED" };
   const keys = budget.grantKeys ?? [];
@@ -183,9 +183,8 @@ export function settleTextConsultation(input: {
     },
   });
   if (!fitted.ok) {
-    const residueCannotCarryAPage = Boolean(input.budget) && input.budget!.remainingChars === 0;
-    if (!residueCannotCarryAPage) refundConsultationChars(input.budget, hold);
-    if (residueCannotCarryAPage) {
+    refundConsultationChars(input.budget, hold);
+    if (offset < input.content.length) {
       noteConsultationBoundary(input.budget, {
         sourceRef: input.sourceRef,
         fingerprint: input.fingerprint,
@@ -197,14 +196,14 @@ export function settleTextConsultation(input: {
       reason: "CONSULTATION_BUDGET_EXHAUSTED",
       sourceRef: input.sourceRef,
       fingerprint: input.fingerprint,
-      nextCharOffset: residueCannotCarryAPage ? offset : null,
-      charsCharged: residueCannotCarryAPage ? hold : 0,
+      nextCharOffset: offset < input.content.length ? offset : null,
+      charsCharged: 0,
     };
   }
   const unused = Math.max(0, hold - fitted.charsCharged);
   refundConsultationChars(input.budget, unused);
   const next = fitted.payload.nextCharOffset;
-  if (input.budget && input.budget.remainingChars <= 0 && typeof next === "number") {
+  if (input.budget && typeof next === "number" && input.budget.remainingChars < METADATA_SLACK) {
     noteConsultationBoundary(input.budget, {
       sourceRef: input.sourceRef,
       fingerprint: input.fingerprint,
@@ -225,7 +224,6 @@ export function chargeReturnedPayload(
     budget.remainingChars -= size;
     return { ...payload, charsCharged: size };
   }
-  if (budget.remainingChars <= 0) return { ...payload, charsCharged: 0 };
   return {
     coverage: "DENIED",
     reason: "CONSULTATION_BUDGET_EXHAUSTED",

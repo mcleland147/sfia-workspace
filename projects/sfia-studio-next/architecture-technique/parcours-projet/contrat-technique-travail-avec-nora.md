@@ -1,6 +1,6 @@
 # SFIA Studio Next — Contrat technique intégré de réalisation : Travail avec Nora
 
-> As-built DEV 13/12/2026 : Travail peut consulter plusieurs réalisations, une décision entière et la trajectoire, et demander une page de lecture supplémentaire. Le bilan N07 n'est pas encore une pièce persistée. Voir le suivi §42.
+> As-built DEV 13/12/2026 : Nora capture un bilan en cinq textes. Studio l'enregistre après avoir confirmé la propriété du tour, sans verdict métier préalable. Le même bilan se relit, se complète et se rectifie. Un titre libre de Review Handoff n'est plus un motif d'incomplétude. Voir le suivi §43.
 >
 > As-built DEV 12/12/2026 : la continuation après enregistrement relit le contrat par les lecteurs existants et n'en enregistre pas un autre. Une conversation ordinaire découvre les tentatives du projet avant de lire un résultat. Le manifeste absent n'est plus affiché comme une exigence. Voir le suivi §39. Réception non prononcée.
 >

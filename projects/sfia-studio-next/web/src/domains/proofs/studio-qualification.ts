@@ -774,8 +774,12 @@ export async function commitStudioRequalification(input: {
         status: "REQUALIFIED",
         rubricsJson: JSON.stringify(input.result.rubrics),
         verdict: input.result.verdict,
-        noraAnalysisMarkdown: null,
-        noraAnalysisAt: null,
+        noraAnalysisMarkdown: locked.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")
+          ? locked.noraAnalysisMarkdown
+          : null,
+        noraAnalysisAt: locked.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")
+          ? locked.noraAnalysisAt
+          : null,
         limitsJson: JSON.stringify([
           ...input.result.limits,
           `REQUALIFIED_AT:${input.now.toISOString()}`,

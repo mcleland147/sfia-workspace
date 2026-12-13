@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, bilan canonique
+
+Nora peut enregistrer un bilan par tentative, le compléter et le rectifier, sans verdict Studio. L'extension d'une restitution suit l'empreinte et l'offset réellement lus. Un handoff n'est plus incomplet pour un titre libre. Version `0.0.0-dev`. NO RELEASE. Le SHA est celui du commit de ce lot. Réception non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 1, régularisation de la consultation
 
 L'extension de lecture exige une limite constatée sur la source. La pagination garde l'identité quand le texte et les métadonnées partagent le budget. Les index et les lectures débitent le solde partagé. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. Réception non prononcée.

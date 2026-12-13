@@ -70,7 +70,8 @@ describe("consultation accounting", () => {
         compose: (view) => ({ found: true, sourceRef: "decision:hdec_1", fingerprint: "b".repeat(64), ...view }),
       });
     }
-    expect(budget.remainingChars).toBe(0);
+    expect(budget.remainingChars).toBeGreaterThan(0);
+    expect(budget.remainingChars).toBeLessThan(1_000);
     expect(typeof page.nextCharOffset).toBe("number");
     expect(admitConsultationExtension(budget, {
       chars: 1_000,
@@ -81,7 +82,13 @@ describe("consultation accounting", () => {
       chars: 1_000,
       sourceRef: "decision:hdec_1",
       offset: 0,
+      fingerprint: "b".repeat(64),
     })).toMatchObject({ admitted: false, reason: "OFFSET_NOT_ESTABLISHED" });
+    expect(admitConsultationExtension(budget, {
+      chars: 1_000,
+      sourceRef: "decision:hdec_1",
+      offset: page.nextCharOffset as number,
+    })).toMatchObject({ admitted: false, reason: "IDENTITY_MISMATCH" });
     expect(admitConsultationExtension(budget, {
       chars: 64_001,
       sourceRef: "decision:hdec_1",

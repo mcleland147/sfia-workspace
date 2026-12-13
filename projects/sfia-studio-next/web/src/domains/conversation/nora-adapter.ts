@@ -214,6 +214,11 @@ export type NoraGenerateResult = {
    */
   cursorContractProduction?: import("./cursor-contract-production-tool").CursorContractProductionArgs | null;
   /**
+   * Structured bilan captured this turn. The tool does not write it.
+   * Studio records it only after the turn is still owned.
+   */
+  realizationBilan?: import("./realization-bilan-tool").RealizationBilanJournal["submissions"][number] | null;
+  /**
    * C24 — provider usage from Agents SDK when accessible.
    * Null fields = UNAVAILABLE / UNVERIFIED — never invented.
    */
@@ -1248,6 +1253,8 @@ async function runLiveWithToolsInner(
   let missionTurn: { readonly id: string } | null = null;
   const parentSignal: { signal?: AbortSignal } = {};
   const contractProdJournal = createCursorContractProductionJournal();
+  const { latestRealizationBilan } = await import("./realization-bilan-tool");
+  const bilanJournal: import("./realization-bilan-tool").RealizationBilanJournal = { submissions: [] };
   const { formatSourceActivitySummary: formatLiveSourceSummary } = await import(
     "./activity-labels"
   );
@@ -1362,6 +1369,26 @@ async function runLiveWithToolsInner(
       });
       if (consultation.recordContract) {
         tools = [...tools, buildCursorContractProductionTool(contractProdJournal)];
+        const { buildRealizationBilanTool } = await import("./realization-bilan-tool");
+        tools = [
+          ...tools,
+          buildRealizationBilanTool({
+            pilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId,
+            journal: bilanJournal,
+          }),
+        ];
+      }
+      if (consultation.readContract) {
+        const { buildRealizationBilanReadTool } = await import("./realization-bilan-tool");
+        tools = [
+          ...tools,
+          buildRealizationBilanReadTool({
+            pilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId,
+            budget: sharedToolBudget,
+          }),
+        ];
       }
       if (
         consultation.readContract &&
@@ -1477,6 +1504,14 @@ async function runLiveWithToolsInner(
           name.length > 0 &&
           !name.includes("web") &&
           name !== "submit_cursor_contract_production" &&
+          name !== "submit_realization_bilan" &&
+          name !== "request_consultation_extension" &&
+          name !== "list_project_decisions" &&
+          name !== "read_project_decision" &&
+          name !== "read_project_trajectory" &&
+          name !== "list_project_realizations" &&
+          name !== "read_recorded_realization" &&
+          name !== "read_realization_bilan" &&
           name !== "consulter_specialiste_lecture"
         );
       });
@@ -2339,6 +2374,7 @@ async function runLiveWithToolsInner(
     usage: providerUsage,
     qualification,
     cursorContractProduction: submittedProduction,
+    realizationBilan: latestRealizationBilan(bilanJournal),
   };
 }
 

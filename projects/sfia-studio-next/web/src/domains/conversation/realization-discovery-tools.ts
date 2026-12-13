@@ -16,6 +16,7 @@ import {
 import {
   chargeReturnedPayload,
   consumeConsultationCall,
+  noteConsultationBoundary,
   refundConsultationChars,
   reserveConsultationChars,
 } from "./consultation-budget";
@@ -70,16 +71,7 @@ export async function listProjectRealizations(input: {
   const start = Number.isFinite(input.offset) ? Math.max(0, Math.floor(input.offset ?? 0)) : 0;
   const slice = ordered.slice(start, start + PAGE);
   const remaining = Math.max(0, ordered.length - (start + slice.length));
-  for (const item of slice) {
-    recordToolSource(input.journal, {
-      kind: "REPORT",
-      ref: item.attemptId,
-      coverage: "DISCOVERED",
-      versionOrSha: item.plan.contractFingerprint,
-      notes: "tentative listée, résultat non lu",
-    });
-  }
-  return chargeReturnedPayload(input.budget, {
+  const charged = chargeReturnedPayload(input.budget, {
     total: ordered.length,
     offset: start,
     returned: slice.length,
@@ -93,6 +85,18 @@ export async function listProjectRealizations(input: {
         : "Aucune réalisation n'est enregistrée pour ce projet.",
     items: slice.map(realizationDiscoveryItem),
   });
+  if (charged.coverage !== "DENIED") {
+    for (const item of slice) {
+      recordToolSource(input.journal, {
+        kind: "REPORT",
+        ref: item.attemptId,
+        coverage: "DISCOVERED",
+        versionOrSha: item.plan.contractFingerprint,
+        notes: "tentative listée, résultat non lu",
+      });
+    }
+  }
+  return charged;
 }
 
 async function owned(input: { pilotId: string; projectId: string; attemptId: string }) {
@@ -122,26 +126,33 @@ export async function readRecordedRealization(input: {
   }
   const item = realizationDiscoveryItem(row);
   if (input.part === "production" && !input.path?.trim()) {
-    return {
+    if (!consumeConsultationCall(input.budget)) {
+      return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+    }
+    return chargeReturnedPayload(input.budget, {
       found: true,
-      ...item,
+      attemptId: item.attemptId,
       coverage: "INDEX" as const,
+      productionPaths: item.productionPaths,
       note: item.productionPaths.length > 1
         ? "Plusieurs productions existent. Indique le chemin à lire. Aucun chemin n'est choisi à ta place."
         : item.productionPaths.length === 0
           ? "Aucune production projet n'est enregistrée pour cette tentative."
           : "Indique ce chemin pour en lire le texte.",
-    };
+      distinction: NOT_CONFORMANCE,
+    });
   }
   if (input.part === "production" && input.path && !item.productionPaths.includes(input.path)) {
-    return {
+    if (!consumeConsultationCall(input.budget)) {
+      return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+    }
+    return chargeReturnedPayload(input.budget, {
       found: true,
       attemptId: row.attemptId,
       coverage: "NOT_FOUND" as const,
       reason: "PRODUCTION_NOT_ON_ATTEMPT",
-      productionPaths: item.productionPaths,
       distinction: NOT_CONFORMANCE,
-    };
+    });
   }
   if (!consumeConsultationCall(input.budget)) {
     return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
@@ -178,34 +189,79 @@ export async function readRecordedRealization(input: {
         : input.part === "handoff"
           ? await readRealizationHandoffReport(scope, request)
           : await readHeldProduction(scope, input.path!.trim(), request);
+    const readingRecord = reading as {
+      coverage?: string;
+      contentSha256?: string;
+      nextCharOffset?: number | null;
+      charOffset?: number;
+      charsReturned?: number;
+    };
+    const sourceRef = input.part === "production" && input.path
+      ? `realization:${row.attemptId}:production:${input.path}`
+      : `realization:${row.attemptId}:${input.part}`;
     const payload = {
       found: true,
       attemptId: row.attemptId,
       contractId: item.contractId,
       contractVersion: item.contractVersion,
       part: input.part,
+      path: input.path ?? null,
       distinction: NOT_CONFORMANCE,
-      sourceRef: `realization:${row.attemptId}:${input.part}`,
+      sourceRef,
       reading,
     };
     const outer = JSON.stringify(payload).length;
+    if (input.budget && outer > reserved) {
+      refundConsultationChars(input.budget, reserved);
+      if (readingRecord.contentSha256 && typeof readingRecord.charOffset === "number") {
+        noteConsultationBoundary(input.budget, {
+          sourceRef,
+          fingerprint: readingRecord.contentSha256,
+          nextOffset: readingRecord.charOffset,
+        });
+      }
+      return {
+        found: true,
+        attemptId: row.attemptId,
+        coverage: "DENIED" as const,
+        reason: "CONSULTATION_BUDGET_EXHAUSTED",
+        sourceRef,
+        fingerprint: readingRecord.contentSha256 ?? null,
+        nextCharOffset: readingRecord.charOffset ?? null,
+        charsCharged: 0,
+        distinction: NOT_CONFORMANCE,
+      };
+    }
     const refund = Math.max(0, reserved - outer);
     refundConsultationChars(input.budget, refund);
-    if (input.budget && input.budget.remainingChars <= 0) {
-      recordToolSource(input.journal, {
-        kind: "REPORT",
-        ref: row.attemptId,
-        coverage: "PARTIAL",
-        versionOrSha: item.contractFingerprint,
-        notes: `${input.part} lu jusqu'au solde`,
-      });
-    } else {
-      recordToolSource(input.journal, {
-        kind: "REPORT",
-        ref: row.attemptId,
-        coverage: "CONSULTED",
-        versionOrSha: item.contractFingerprint,
-        notes: `${input.part} consulté`,
+    const observed = readingRecord.coverage === "PARTIAL"
+      ? "PARTIAL"
+      : readingRecord.coverage === "CONSULTED" || readingRecord.coverage === "COMPLETE"
+        ? "CONSULTED"
+        : readingRecord.coverage === "NOT_FOUND"
+          ? "DISCOVERED"
+          : "DENIED";
+    recordToolSource(input.journal, {
+      kind: "REPORT",
+      ref: sourceRef,
+      coverage: observed,
+      versionOrSha: readingRecord.contentSha256 ?? item.contractFingerprint,
+      ranges: typeof readingRecord.charOffset === "number" && typeof readingRecord.charsReturned === "number"
+        ? [`c:${readingRecord.charOffset}-${readingRecord.charOffset + readingRecord.charsReturned}`]
+        : undefined,
+      notes: readingRecord.coverage ?? "lecture non établie",
+    });
+    if (
+      input.budget &&
+      observed === "PARTIAL" &&
+      typeof readingRecord.nextCharOffset === "number" &&
+      readingRecord.contentSha256 &&
+      input.budget.remainingChars < 8_000
+    ) {
+      noteConsultationBoundary(input.budget, {
+        sourceRef,
+        fingerprint: readingRecord.contentSha256,
+        nextOffset: readingRecord.nextCharOffset,
       });
     }
     return { ...payload, charsCharged: Math.max(0, reserved - refund) };
