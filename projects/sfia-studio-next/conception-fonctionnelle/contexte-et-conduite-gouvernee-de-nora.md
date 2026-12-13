@@ -1,6 +1,8 @@
 # SFIA Studio Next — Spécification fonctionnelle
 ## Contexte, méthode applicable et conduite gouvernée de Nora
 
+> As-built DEV 13/12/2026 : Nora choisit les réalisations, décisions et trajectoires à lire. Studio contrôle l'appartenance au projet, la page et le budget. Une limite de consultation peut être prolongée d'une page, pas relevée comme nouveau plafond. Le contexte initial des décisions applicables reste court.
+
 | Métadonnée | Valeur |
 | --- | --- |
 | Version documentaire | **0.4 — VALIDATED SPEC (Morris, 2026-11-02) — sélection et évolution de la méthode** |

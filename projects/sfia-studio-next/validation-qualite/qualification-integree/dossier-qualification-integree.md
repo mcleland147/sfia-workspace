@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 1 en construction DEV
+
+Cycle 1 seulement : consultation autonome et continuation de lecture bornée. Pas de bilan persisté, pas de parcours UX, pas de réception N07. N05 et N06 restent ACCEPTED WITH RESERVES. N08 NOT RUN. NO RELEASE. Le checkpoint d'intégration ci-dessous reste historique.
+
 ## ÉTAT COURANT — 13/12/2026 — gate d'intégration N05–N06 validé
 
 **N05 ACCEPTED WITH RESERVES — N06 ACCEPTED WITH RESERVES — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.** N07 READY FOR SCOPING / NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

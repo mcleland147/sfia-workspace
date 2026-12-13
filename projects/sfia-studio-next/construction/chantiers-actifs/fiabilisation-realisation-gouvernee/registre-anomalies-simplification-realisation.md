@@ -186,3 +186,7 @@ Morris reçoit N05–N06 avec réserves et décide d'avancer vers N07 après con
 | UX-01/02 / S1-OBS-02 / S4-OBS-01 | Favorables sur les parcours observés : compositeur visuellement corrigé, structuration globalement meilleure mais irrégulière, absence de révision artificielle et état terminal cohérent. | UX/contrats : maintien en usage nominal ; aucune refonte. Le manifeste absent n'est plus présenté comme exigence dans le correctif fe90fc85 ; vérification visuelle de ce point non individualisée dans RT01/02. |
 
 Les anciennes dettes mineures §8 et les réserves transverses de ML5 restent ouvertes selon leur condition de sortie. Aucun nouveau chantier de rétrocompatibilité, fusion SDK/handoff, transport volumineux, STOP ou hardening général. Réception avec réserves ≠ résolution des anomalies ≠ ADOPTED. N07 prochaine capacité après intégration Git, pas de GO construction N07/N08.
+
+## 13. Cycle 1 N07 — consultation autonome — 13/12/2026
+
+Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'une réalisation, d'une décision et d'une trajectoire est ajoutée au parcours ordinaire. Le contrôle formel du handoff métier reste différé au cycle 2. Le bilan canonique n'est pas lu comme une pièce nouvelle : sa persistance n'existe pas encore. CA07 LIVE reste NOT RUN.

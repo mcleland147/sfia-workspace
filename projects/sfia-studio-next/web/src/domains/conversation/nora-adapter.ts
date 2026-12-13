@@ -17,6 +17,7 @@ import {
   type D4ToolScope,
 } from "./d4-read-tools";
 import { buildNoraGitReadTools } from "./git-read-tools";
+import { consultationCharsConsumed } from "./consultation-budget";
 import { continuationConsultationAccess } from "./continuation-access";
 import { emitObs, newAttemptId } from "@/lib/observability";
 import { isStudioError } from "@/lib/http-errors";
@@ -1395,6 +1396,35 @@ async function runLiveWithToolsInner(
         });
         tools = [...tools, ...discovery];
       }
+      if (
+        input.finalizationOnly !== true &&
+        input.continuationReadOnly !== true &&
+        (policy.toolAllowlist.includes("list_project_decisions") ||
+          policy.toolAllowlist.includes("read_project_decision") ||
+          policy.toolAllowlist.includes("read_project_trajectory") ||
+          policy.toolAllowlist.includes("request_consultation_extension"))
+      ) {
+        const { buildProjectDecisionReadTools } = await import("./decision-read-tools");
+        const { buildProjectTrajectoryReadTool } = await import("./trajectory-read-tools");
+        const { buildConsultationExtensionTool } = await import("./consultation-extension-tool");
+        const consultationTools = [
+          ...buildProjectDecisionReadTools({
+            pilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId,
+            budget: sharedToolBudget,
+          }),
+          buildProjectTrajectoryReadTool({
+            pilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId,
+            budget: sharedToolBudget,
+          }),
+          buildConsultationExtensionTool(sharedToolBudget),
+        ].filter((candidate) => {
+          const name = (candidate as { name?: unknown }).name;
+          return typeof name === "string" && policy.toolAllowlist.includes(name as (typeof policy.toolAllowlist)[number]);
+        });
+        tools = [...tools, ...consultationTools];
+      }
     }
     if (input.continuationReadOnly !== true) {
     if (
@@ -2206,7 +2236,7 @@ async function runLiveWithToolsInner(
           effortApplied: null,
           attempts,
           toolCallsObserved: toolsOnErr,
-          d4CharsReturned: policy.budgets.maxD4CharsReturned - initialBudget.remainingChars,
+          d4CharsReturned: consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned),
           observedToolSources: sourcesOnErr,
           usage: providerUsage ?? undefined,
           qualification: boundary.qualification,
@@ -2230,7 +2260,7 @@ async function runLiveWithToolsInner(
         effortApplied: null,
         attempts,
         toolCallsObserved: toolsOnErr,
-        d4CharsReturned: policy.budgets.maxD4CharsReturned - initialBudget.remainingChars,
+        d4CharsReturned: consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned),
         observedToolSources: sourcesOnErr,
         usage: providerUsage,
         qualification: unavailableQualification(cat.category),
@@ -2251,7 +2281,7 @@ async function runLiveWithToolsInner(
     policy.budgets.maxD4ToolCalls -
     initialBudget.remainingCalls +
     sourceJournal.operations.delegation;
-  const d4CharsReturned = policy.budgets.maxD4CharsReturned - initialBudget.remainingChars;
+  const d4CharsReturned = consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned);
 
   if (!content || qualification.status === "UNAVAILABLE") {
     return {

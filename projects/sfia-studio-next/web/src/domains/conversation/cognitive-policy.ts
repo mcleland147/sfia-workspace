@@ -327,6 +327,10 @@ export type CognitivePolicy = {
     | "read_project_contract"
     | "list_project_realizations"
     | "read_recorded_realization"
+    | "list_project_decisions"
+    | "read_project_decision"
+    | "read_project_trajectory"
+    | "request_consultation_extension"
   >;
   budgets: BudgetLimits;
   reasonCodes: string[];
@@ -456,11 +460,17 @@ export function createSharedToolBudget(budgets: BudgetLimits): {
   remainingCalls: number;
   remainingChars: number;
   remainingGitCalls: number;
+  /** Characters added by an admitted consultation extension. Not a new ceiling. */
+  grantedChars: number;
+  /** Source pages already granted an extension in this generation. */
+  grantKeys: string[];
 } {
   return {
     remainingCalls: budgets.maxD4ToolCalls,
     remainingChars: budgets.maxD4CharsReturned,
     remainingGitCalls: budgets.maxGitToolCalls,
+    grantedChars: 0,
+    grantKeys: [],
   };
 }
 
@@ -535,6 +545,10 @@ export function buildCognitivePolicy(
     "read_project_contract",
     "list_project_realizations",
     "read_recorded_realization",
+    "list_project_decisions",
+    "read_project_decision",
+    "read_project_trajectory",
+    "request_consultation_extension",
   ];
 
   const reasonCodes = [

@@ -13,6 +13,7 @@ import {
   readSdkOriginalReport,
   type D8EvidenceScope,
 } from "@/domains/proofs/d8-evidence-read";
+import { refundConsultationChars, reserveConsultationChars } from "./consultation-budget";
 import { TEXT_READ_MAX_CHARS } from "./text-read-window";
 
 const PAGE = 20;
@@ -35,6 +36,7 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
     attemptId: row.attemptId,
     status: row.status,
     contractId: row.plan.contractId ?? null,
+    contractKey: row.plan.contractKey ?? null,
     contractVersion: row.plan.contractVersion ?? null,
     contractFingerprint: row.plan.contractFingerprint ?? null,
     preparedOnly: row.status === "PREPARED",
@@ -65,7 +67,7 @@ export async function listProjectRealizations(input: {
     coverage: remaining === 0 ? ("COMPLETE" as const) : ("PAGE" as const),
     ambiguous: ordered.length > 1,
     note: ordered.length > 1
-      ? "Plusieurs réalisations existent. N'en retiens pas une sans identifiant. Lis seulement l'identifiant désigné."
+      ? "Plusieurs réalisations existent. La cible du travail et les sources complémentaires sont distinctes. Tu peux lire une tentative pertinente. Demande au Pilote de choisir seulement si plusieurs cibles restent réellement plausibles."
       : ordered.length === 1
         ? "Une seule réalisation est enregistrée pour ce projet."
         : "Aucune réalisation n'est enregistrée pour ce projet.",
@@ -120,9 +122,19 @@ export async function readRecordedRealization(input: {
       distinction: NOT_CONFORMANCE,
     };
   }
+  const reserved = reserveConsultationChars(input.budget, input.maxChars ?? TEXT_READ_MAX_CHARS);
+  if (input.budget && reserved <= 0) {
+    return {
+      found: true,
+      attemptId: row.attemptId,
+      coverage: "DENIED" as const,
+      reason: "CONSULTATION_BUDGET_EXHAUSTED",
+      distinction: NOT_CONFORMANCE,
+    };
+  }
   const budget = {
     remainingCalls: 4,
-    remainingChars: input.budget?.remainingChars ?? TEXT_READ_MAX_CHARS,
+    remainingChars: reserved,
   };
   const scope: D8EvidenceScope = {
     pilotId: input.pilotId,
@@ -135,22 +147,27 @@ export async function readRecordedRealization(input: {
     maxChars: input.maxChars,
     expectedSha256: input.expectedSha256,
   };
-  const reading =
-    input.part === "sdk"
-      ? await readSdkOriginalReport(scope, request)
-      : input.part === "handoff"
-        ? await readRealizationHandoffReport(scope, request)
-        : await readHeldProduction(scope, input.path!.trim(), request);
-  if (input.budget) input.budget.remainingChars = budget.remainingChars;
-  return {
-    found: true,
-    attemptId: row.attemptId,
-    contractId: item.contractId,
-    contractVersion: item.contractVersion,
-    part: input.part,
-    distinction: NOT_CONFORMANCE,
-    reading,
-  };
+  try {
+    const reading =
+      input.part === "sdk"
+        ? await readSdkOriginalReport(scope, request)
+        : input.part === "handoff"
+          ? await readRealizationHandoffReport(scope, request)
+          : await readHeldProduction(scope, input.path!.trim(), request);
+    refundConsultationChars(input.budget, budget.remainingChars);
+    return {
+      found: true,
+      attemptId: row.attemptId,
+      contractId: item.contractId,
+      contractVersion: item.contractVersion,
+      part: input.part,
+      distinction: NOT_CONFORMANCE,
+      reading,
+    };
+  } catch (error) {
+    refundConsultationChars(input.budget, budget.remainingChars);
+    throw error;
+  }
 }
 
 export function buildRealizationDiscoveryTools(scope: {
@@ -161,7 +178,7 @@ export function buildRealizationDiscoveryTools(scope: {
   const listTool = tool({
     name: "list_project_realizations",
     description:
-      "List realizations already stored for the current project. Read only. Returns attempt id, status, contract version and whether an SDK report, a Review Handoff or a project production is available. Availability is not conformance and not human acceptance. A prepared contract is not a finished attempt. One page is not the whole list. When several attempts exist, do not pick one: read only an attempt id the pilot named, or say which identities exist.",
+      "List realizations already stored for the current project. Read only. Returns attempt id, status, contract version and whether an SDK report, a Review Handoff or a project production is available. Availability is not conformance and not human acceptance. A prepared contract is not a finished attempt. The target of the current work and complementary sources are distinct. You may read a relevant attempt. Ask the pilot to choose only when several targets remain genuinely plausible. One page is not the whole list.",
     parameters: z.object({
       offset: z.number().int().min(0).optional(),
     }),

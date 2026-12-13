@@ -1,3 +1,7 @@
+# Note factuelle — 13/12/2026 — consultation autonome
+
+Le parcours ordinaire expose la liste et la lecture des réalisations, des décisions et de la trajectoire retenue ou proposée. L'enveloppe de 300 000 caractères reste le départ. `request_consultation_extension` ajoute au plus une page de 64 000 caractères pour une source et un offset non déjà étendus. La consommation est le plafond initial plus les extensions, moins le reste. La continuation après enregistrement d'un contrat ne reçoit pas cette extension. Le bilan canonique n'est pas produit ici.
+
 # Note factuelle — 12/12/2026 — lecture après enregistrement
 
 La continuation qui suit un enregistrement reçoit les lecteurs de contrat du projet. Elle ne reçoit pas l'outil qui enregistre une autre version. La préparation sait que Studio ajoute le rapport SDK et le Review Handoff : elle ne recopie pas leur texte et ne les interdit pas. Une conversation ordinaire peut lister les réalisations du projet et lire un résultat déjà disponible. Cette disponibilité n'est pas une conformité.

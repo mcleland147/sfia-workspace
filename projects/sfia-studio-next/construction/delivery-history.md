@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 1, autonomie de consultation
+
+Nora peut, dans la conversation ordinaire, lire une réalisation pertinente, une décision et la trajectoire retenue ou proposée. L'enveloppe initiale reste 300 000 caractères. Une page supplémentaire est accordée seulement sur demande, et la consommation la compte. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. Le bilan N07 n'est pas persisté. Réception non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — clôture N05–N06, intégration Git vérifiée
 
 **N05 ACCEPTED WITH RESERVES — N06 ACCEPTED WITH RESERVES — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.** N07 READY FOR SCOPING / NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
