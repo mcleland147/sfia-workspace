@@ -38,6 +38,14 @@ export type TravailViewerResource =
       href?: string | null;
     }
   | {
+      kind: "bilan";
+      title: string;
+      attemptId: string;
+      markdown: string | null;
+      available: boolean;
+      unavailableReason?: string;
+    }
+  | {
       /** UAT-18 — public web page must not render as SOURCE GIT. */
       kind: "web";
       title: string;
@@ -66,7 +74,7 @@ export function TravailViewer(props: {
 }) {
   const { resource } = props;
   const title =
-    resource.kind === "document"
+    resource.kind === "document" || resource.kind === "bilan"
       ? resource.title
       : resource.kind === "web"
         ? resource.title || "Source web"
@@ -75,7 +83,9 @@ export function TravailViewer(props: {
     (resource.kind === "git" || resource.kind === "web") &&
     resource.contentKind === "pdf";
   const kicker =
-    resource.kind === "document"
+    resource.kind === "bilan"
+      ? "BILAN  /  LECTURE SEULE"
+      : resource.kind === "document"
       ? "VISIONNEUSE  /  LECTURE SEULE"
       : resource.kind === "web"
         ? isPdf
@@ -258,6 +268,12 @@ export function TravailViewer(props: {
               </p>
             ) : null}
           </div>
+        ) : resource.kind === "bilan" ? (
+          resource.markdown ? (
+            <SafeMarkdown content={resource.markdown} />
+          ) : (
+            <p className="fig-inspector-card-body">{resource.unavailableReason ?? "Bilan sans texte accessible."}</p>
+          )
         ) : resource.kind === "document" ? (
           resource.markdown ? (
             <SafeMarkdown content={resource.markdown} />

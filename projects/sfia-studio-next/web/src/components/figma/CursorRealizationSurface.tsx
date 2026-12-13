@@ -31,6 +31,7 @@ import {
   preEffectResumeOpen,
   resumablePreparedAttempt,
 } from "./realization-presentation";
+import { CanonicalBilanReading, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
 import {
   RealizationBilan,
   type RealizationAnalysisView,
@@ -501,6 +502,7 @@ export function CursorRealizationSurface(props: {
     }>;
     heldHandoff?: string | null;
   } | null>(props.referencePreview?.bilan ?? null);
+  const [canonicalReading, setCanonicalReading] = useState<CanonicalBilanReadingData | null>(null);
   const [bilanTab, setBilanTab] = useState<BilanTab>(props.referencePreview?.tab ?? "synthese");
   const [status, setStatus] = useState("");
   const [statusExact, setStatusExact] = useState("");
@@ -922,6 +924,19 @@ export function CursorRealizationSurface(props: {
     setSelectedAttempt(attempt);
     setBusy(true);
     try {
+      const bilanRead = await fetch(
+        `/api/projects/${props.projectId}/realization/attempts/${attempt.attemptId}/bilan`,
+      );
+      if (bilanRead.ok) {
+        const body = (await bilanRead.json()) as { reading?: CanonicalBilanReadingData };
+        if (body.reading) {
+          setCanonicalReading(body.reading);
+          setBilan(null);
+          setStatus(body.reading.found ? "" : "Aucun bilan n'est enregistré pour cette réalisation.");
+          return;
+        }
+      }
+      setCanonicalReading(null);
       const handoffRes = await fetch(
         `/api/projects/${props.projectId}/realization/attempts/${attempt.attemptId}/handoff`,
       );
@@ -1456,6 +1471,18 @@ export function CursorRealizationSurface(props: {
             window.location.assign(
               `/projects/${props.projectId}?surface=publication&attempt=${followedAttempt.attemptId}`,
             );
+          }}
+          onAskNora={() => {
+            props.onDiscussWithNora?.({
+              attemptId: followedAttempt.attemptId,
+              contractId: followedAttempt.plan.contractId,
+              handoffId: null,
+              dossierVersion: null,
+              verdictD8: followedAttempt.live.terminalStatus ?? followedAttempt.status,
+              noraKind: null,
+              fingerprint: followedAttempt.fingerprint,
+              pieces: null,
+            });
           }}
         />
       </div>
@@ -2371,7 +2398,31 @@ export function CursorRealizationSurface(props: {
             </p>
           </section>
           <div className="fig-results-dossier" data-testid="results-dossier">
-            {bilan && selectedAttempt ? (
+            {canonicalReading && selectedAttempt ? (
+              <CanonicalBilanReading
+                reading={canonicalReading}
+                onOpenContract={() => {
+                  const c = contracts.find((item) => item.id === selectedAttempt.plan.contractId);
+                  if (c) {
+                    setSelectedContract(c);
+                    setCanonicalReading(null);
+                  }
+                }}
+                onDiscuss={() => {
+                  props.onDiscussWithNora?.({
+                    attemptId: selectedAttempt.attemptId,
+                    contractId: selectedAttempt.plan.contractId,
+                    handoffId: null,
+                    dossierVersion: null,
+                    verdictD8: null,
+                    noraKind: null,
+                    fingerprint: canonicalReading.identity.contractKey ?? selectedAttempt.fingerprint,
+                    pieces: null,
+                  });
+                }}
+              />
+            ) : null}
+            {bilan && selectedAttempt && !canonicalReading ? (
               <RealizationBilan
                 attemptId={selectedAttempt.attemptId}
                 verdict={bilan.verdict}

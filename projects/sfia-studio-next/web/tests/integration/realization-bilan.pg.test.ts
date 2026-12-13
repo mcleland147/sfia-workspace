@@ -6,9 +6,13 @@ import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
 import {
+  authorizedRepositories,
   conversationTurnCommands,
   conversations,
+  documents,
   effectAttempts,
+  integrationAuthorizations,
+  projectGitLinks,
   realizationHandoffs,
   pilots,
   preparations,
@@ -37,7 +41,7 @@ import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readR
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
-import { turnFingerprint, turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
+import { stashTurnQualification, turnFingerprint, turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
 import { newId } from "@/lib/ids";
 
 async function seed(status: "COMPLETED" | "PREPARED" | "FAILED" = "COMPLETED") {
@@ -841,6 +845,192 @@ describe("canonical realization bilan", () => {
     expect(withoutManifest.deliverables.filesCreated.state).toBe("unknown");
     expect(withoutManifest.deliverables.testsDeclared.state).toBe("unknown");
     expect(withoutManifest.identity.attemptId).toBe(plain.attemptId);
+  });
+
+  it("protects git, document and contract sources and keeps an established admission", async () => {
+    const world = await seed();
+    const authId = newId("iauth");
+    const repositoryId = newId("arepo");
+    await db.insert(integrationAuthorizations).values({
+      id: authId,
+      pilotId: world.pilotId,
+      provider: "github",
+      status: "CONNECTED",
+      metadataJson: "{}",
+    });
+    await db.insert(authorizedRepositories).values({
+      id: repositoryId,
+      pilotId: world.pilotId,
+      authorizationId: authId,
+      owner: "studio",
+      name: "widget",
+      fullName: `studio/widget-${repositoryId.slice(-6)}`,
+      status: "ACTIVE",
+    });
+    await db.insert(projectGitLinks).values({
+      id: newId("glink"),
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      repositoryId,
+      status: "ATTACHED",
+    });
+    const documentId = newId("doc");
+    await db.insert(documents).values({
+      id: documentId,
+      preparationId: world.preparationId,
+      projectId: world.projectId,
+      ownerPilotId: world.pilotId,
+      title: "Note de cadrage",
+    });
+    const fence = await fenceFor(world);
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      consulted: [
+        { ref: `git-file:${repositoryId}:src/widget.ts@main`, kind: "GIT", coverage: "CONSULTED", versionOrSha: "main" },
+        { ref: `document:${documentId}`, kind: "D4", coverage: "CONSULTED", versionOrSha: null },
+        { ref: `contract:${world.contractId}`, kind: "OTHER", coverage: "PARTIAL", versionOrSha: "1" },
+      ],
+      turnFence: fence,
+    });
+    expect(created.result).toBe("created");
+    const open = await readRealizationBilan(world);
+    expect(open.found && !open.restricted).toBe(true);
+    await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const closed = await readRealizationBilan(world);
+    expect(closed.found && closed.restricted).toBe(true);
+    if (closed.found) expect("bilan" in closed).toBe(false);
+    await db.insert(realizationHandoffs).values({
+      id: newId("rho"),
+      attemptId: world.attemptId,
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      contractId: world.contractId,
+      contractVersion: 1,
+      contractFingerprint: "c".repeat(64),
+      status: "RECEIVED",
+      reportMarkdown: "Pièce cible indépendante.",
+      manifestJson: JSON.stringify({ filesCreated: ["src/kept.ts"] }),
+      integrityHash: "hash-kept-git",
+    });
+    const view = await consultRealizationBilan(world);
+    expect(view.analysis).toBeNull();
+    expect(view.deliverables.filesCreated.items).toContain("src/kept.ts");
+    await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const restored = await readRealizationBilan(world);
+    expect(restored.found && !restored.restricted).toBe(true);
+    const otherPilot = newId("pilot");
+    await db.insert(pilots).values({ id: otherPilot, displayName: "Autre", githubUserId: `gh-${otherPilot}` });
+    await db.update(documents).set({ ownerPilotId: otherPilot }).where(eq(documents.id, documentId));
+    const documentClosed = await readRealizationBilan(world);
+    expect(documentClosed.found && documentClosed.restricted).toBe(true);
+    await db.update(documents).set({ ownerPilotId: world.pilotId }).where(eq(documents.id, documentId));
+    const documentOpen = await readRealizationBilan(world);
+    expect(documentOpen.found && !documentOpen.restricted).toBe(true);
+    const nestedAttemptId = newId("efx");
+    await db.insert(effectAttempts).values({
+      id: nestedAttemptId,
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      kind: "CURSOR_EXECUTION",
+      status: "COMPLETED",
+      correlationKey: newId("ck"),
+      fingerprint: "n".repeat(16),
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "SCRIPTED",
+        contractId: world.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+      }),
+      resultJson: "{}",
+    });
+    const nestedFence = await fenceFor(world);
+    const nested = await recordBilan({
+      ...world,
+      attemptId: nestedAttemptId,
+      write: { operation: "create", ...body, synthesis: "Bilan antérieur." },
+      consulted: [{ ref: `git-file:${repositoryId}:src/secret.ts@main`, kind: "GIT", coverage: "CONSULTED", versionOrSha: "main" }],
+      turnFence: nestedFence,
+    });
+    expect(nested.result).toBe("created");
+    const readerAttemptId = newId("efx");
+    await db.insert(effectAttempts).values({
+      id: readerAttemptId,
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      kind: "CURSOR_EXECUTION",
+      status: "COMPLETED",
+      correlationKey: newId("ck"),
+      fingerprint: "r".repeat(16),
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "SCRIPTED",
+        contractId: world.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+      }),
+      resultJson: "{}",
+    });
+    const readerFence = await fenceFor(world);
+    const reader = await recordBilan({
+      ...world,
+      attemptId: readerAttemptId,
+      write: { operation: "create", ...body, synthesis: "Lecture du bilan antérieur." },
+      consulted: [{ ref: `realization:${nestedAttemptId}:handoff`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: null }],
+      turnFence: readerFence,
+    });
+    expect(reader.result).toBe("created");
+    const readerOpen = await readRealizationBilan({ ...world, attemptId: readerAttemptId });
+    expect(readerOpen.found && !readerOpen.restricted).toBe(true);
+    await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const readerClosed = await readRealizationBilan({ ...world, attemptId: readerAttemptId });
+    expect(readerClosed.found && readerClosed.restricted).toBe(true);
+    await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const stranger = await readRealizationBilan({ ...world, pilotId: otherPilot });
+    expect(stranger.found).toBe(false);
+    const complementFence = await fenceFor(world);
+    const complemented = await recordBilan({
+      ...world,
+      write: { operation: "complement", title: "Source", content: "Document relu." },
+      consulted: [{ ref: `git-file:${repositoryId}:src/widget.ts@main`, kind: "GIT", coverage: "CONSULTED", versionOrSha: "abc123" }],
+      turnFence: complementFence,
+    });
+    expect(complemented.result).toBe("complemented");
+    if (complemented.result !== "complemented") return;
+    expect(complemented.bilan.consulted?.filter((item) => item.ref.includes("widget.ts"))).toHaveLength(2);
+    const rectifyFence = await fenceFor(world);
+    const rectified = await recordBilan({
+      ...world,
+      write: {
+        operation: "rectify",
+        ...body,
+        recommendation: "Autre lecture.",
+        expectedStateFingerprint: complemented.bilan.stateFingerprint,
+      },
+      consulted: [{ ref: `contract:${world.contractId}@1`, kind: "OTHER", coverage: "CONSULTED", versionOrSha: "1" }],
+      turnFence: rectifyFence,
+    });
+    expect(rectified.result).toBe("rectified");
+    if (rectified.result === "rectified") {
+      expect(rectified.bilan.consulted?.some((item) => item.ref === `contract:${world.contractId}@1`)).toBe(true);
+    }
+    const substitute = await stashTurnQualification({
+      commandId: fence.commandId,
+      ownerToken: fence.ownerToken,
+      qualificationJson: JSON.stringify({ status: "QUALIFIED" }),
+      canonicalBilanOperation: {
+        commandId: fence.commandId,
+        fingerprint: "f".repeat(64),
+        attemptId: world.attemptId,
+        operation: "rectify",
+        write: { operation: "rectify" },
+      },
+    });
+    expect(substitute.applied).toBe(true);
+    const stored = (await db.select().from(conversationTurnCommands).where(eq(conversationTurnCommands.id, fence.commandId)))[0];
+    const admission = JSON.parse(stored?.resultJson || "{}") as { canonicalBilanOperation?: { operation?: string } };
+    expect(admission.canonicalBilanOperation?.operation).toBe("create");
   });
 
   it("records a reference-only rectification and keeps consulted sources on a complement", async () => {

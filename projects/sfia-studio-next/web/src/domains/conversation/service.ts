@@ -1618,7 +1618,12 @@ export async function postUserMessageAndNora(
     });
     if (reserved.resultJson && reserved.status === "COMPLETE") {
       try {
-        const parsed = JSON.parse(reserved.resultJson) as TurnResult;
+        const parsed = JSON.parse(reserved.resultJson) as TurnResult & {
+          canonicalBilanOperation?: unknown;
+          canonicalBilanOperationStashedAt?: unknown;
+        };
+        delete parsed.canonicalBilanOperation;
+        delete parsed.canonicalBilanOperationStashedAt;
         return presentReplay({
           ...parsed,
           operationId: reserved.operationId,
@@ -2554,8 +2559,12 @@ export async function postUserMessageAndNora(
           reason: "reason" in recorded ? recorded.reason ?? null : null,
         };
         const outcome = bilanOutcomeLine(recorded.result, bilanAdmission.operation);
-        if (outcome && !reply.content.includes(outcome)) {
-          reply = { ...reply, content: `${reply.content.trim()}\n\n${outcome}`.trim() };
+        const excerpt = recorded.result === "created" || recorded.result === "complemented" || recorded.result === "rectified"
+          ? ("bilan" in recorded ? recorded.bilan?.synthesis.trim().split(/\n\n/)[0]?.slice(0, 400) : "") ?? ""
+          : "";
+        const announced = [outcome, excerpt].filter(Boolean).join("\n\n");
+        if (announced && !reply.content.includes(announced)) {
+          reply = { ...reply, content: `${reply.content.trim()}\n\n${announced}`.trim() };
         }
         }
       } catch (bilanErr) {

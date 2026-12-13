@@ -772,6 +772,11 @@ export async function stashTurnQualification(args: {
         const prev = JSON.parse(owned.resultJson) as Record<string, unknown>;
         // Never overwrite a terminal payload shape; only enrich while RUNNING.
         merged = { ...prev, ...merged };
+        preserveDurableAdmission(prev, merged);
+        if (prev.canonicalBilanOperation !== undefined) {
+          merged.canonicalBilanOperation = prev.canonicalBilanOperation;
+          merged.canonicalBilanOperationStashedAt = prev.canonicalBilanOperationStashedAt;
+        }
       } catch {
         // Prior JSON unreadable — refuse rather than risk losing prior durable state.
         return { applied: false };

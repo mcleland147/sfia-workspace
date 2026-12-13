@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, parcours du bilan
+
+Le socle du cycle 2 est reçu avec réserves. La lecture du bilan protège les sources Git, documents et contrats réellement consultés, y compris à travers un bilan antérieur. Le bail expiré redevient prenable parce que la fixture ne réouvre plus une restitution déjà close. Le Pilote consulte le même bilan depuis Résultats, avec trois onglets, et peut demander à Nora de l'établir depuis le suivi sans lancer Cursor. Version `0.0.0-dev`. NO RELEASE. Réception du cycle 3 non prononcée. Cycle 4 non ouvert.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, finalisation ciblée
 
 L'écriture relit l'admission stockée sur le tour. Une admission absente, divergente ou hors périmètre ne produit pas de bilan. Un effet déjà enregistré reste identifiable lorsque son texte est retiré. Les sources consultées suivent la création, le complément et la rectification. Une source complémentaire devenue inaccessible retire le texte dérivé sans effacer la ligne. La lecture du bilan et de ses livrables part du Pilote, du projet et de la tentative. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée. Cycle 3 non ouvert.

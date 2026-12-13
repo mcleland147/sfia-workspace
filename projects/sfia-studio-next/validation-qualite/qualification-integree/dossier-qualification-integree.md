@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, parcours du bilan, non reçu
+
+Gate A exercé sur PostgreSQL isolé : droits Git, document et contrat, admission non substituable, bail de restitution. Le parcours nominal lit le bilan canonique. Nora LIVE et la qualification visuelle complète du runtime restent à distinguer de ces preuves. Réception non prononcée. Cycle 4 non ouvert.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, finalisation ciblée, non reçu
 
 Les oracles PostgreSQL du bilan couvrent l'admission relue, la reprise d'un effet dont le texte est retiré, une source complémentaire devenue inaccessible, et la composition des livrables depuis le dossier détenu. Nora LIVE, le navigateur et CA07 restent NOT RUN. Réception non prononcée. Cycle 3 non ouvert.

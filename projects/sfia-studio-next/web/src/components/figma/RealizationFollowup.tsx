@@ -81,6 +81,7 @@ type Props = {
   onWork: () => void;
   onRegistry: () => void;
   onResults: () => void;
+  onAskNora?: () => void;
 };
 
 function accessLabel(item: FollowupRestitution): string {
@@ -322,6 +323,9 @@ export function RealizationFollowup(props: Props) {
               <button type="button" className="fig-followup-button" onClick={props.onWork}>Retour au travail</button>
               {view.kind === "finished_available" || view.kind === "finished_partial" || view.kind === "stopped" || view.kind === "failed" ? (
                 <button type="button" className="fig-followup-button" data-testid="followup-bilan" onClick={props.onResults}>Consulter le bilan</button>
+              ) : null}
+              {props.onAskNora && (view.kind === "finished_available" || view.kind === "finished_partial" || view.kind === "stopped" || view.kind === "failed") ? (
+                <button type="button" className="fig-followup-button" data-testid="followup-ask-bilan" onClick={props.onAskNora}>Demander le bilan à Nora</button>
               ) : null}
             </div>
             <button type="button" className="fig-followup-quiet" data-testid="followup-back-registry" onClick={props.onRegistry}>Retour au registre</button>

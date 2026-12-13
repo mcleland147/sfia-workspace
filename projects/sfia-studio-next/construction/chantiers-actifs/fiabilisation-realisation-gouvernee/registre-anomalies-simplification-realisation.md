@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 18. Cycle 3 N07 — parcours du bilan — 13/12/2026
+
+Le bail de restitution échouait parce que l'état planté conservait `restitutionCompletedAt` d'une tentative déjà close. La fixture retire ce marqueur pour un état intermédiaire réel. Le runtime ne rouvre pas une restitution close. Les droits dérivés couvrent Git, les documents du projet et le contrat exact, en plus des autres réalisations. CA07 / S6 reste LIVE NOT RUN.
+
 ## 17. Cycle 2 N07 — finalisation ciblée — 13/12/2026
 
 La revue de `bcd5b286` laissait quatre écarts. L'admission transmise par l'appelant n'était pas relue. Une restriction de contenu était rendue comme une absence d'effet. Les sources d'un complément ou d'une rectification n'étaient pas ajoutées, et leurs droits n'étaient pas réévalués. Les projections attendaient encore des faits fournis par l'appelant. Ces quatre points sont repris sur les services existants. CA07 / S6 reste LIVE NOT RUN. Le cycle 3 n'est pas ouvert.

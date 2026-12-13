@@ -9,8 +9,12 @@ import { db } from "@/db/client";
 import {
   conversationTurnCommands,
   conversations,
+  documentRevisions,
+  documents,
   effectAttempts,
   messages,
+  preparationProjectLinks,
+  realizationInterventions,
   realizationQualifications,
   technicalContracts,
 } from "@/db/schema";
@@ -350,11 +354,11 @@ function appendConsulted(
 ): RealizationBilan["consulted"] {
   if (current == null && incoming == null) return null;
   const prior = current ?? [];
-  const seen = new Set(prior.map((item) => `${item.operationAnchor ?? ""}|${item.ref}|${item.coverage}`));
+  const seen = new Set(prior.map((item) => `${item.operationAnchor ?? ""}|${item.ref}|${item.coverage}|${item.versionOrSha ?? ""}`));
   const merged = [...prior];
   for (const item of incoming ?? []) {
     const tagged = { ...item, operationAnchor };
-    const key = `${tagged.operationAnchor ?? ""}|${tagged.ref}|${tagged.coverage}`;
+    const key = `${tagged.operationAnchor ?? ""}|${tagged.ref}|${tagged.coverage}|${tagged.versionOrSha ?? ""}`;
     if (seen.has(key)) continue;
     seen.add(key);
     merged.push(tagged);
@@ -367,22 +371,139 @@ function consultedAttemptId(ref: string): string | null {
   return match?.[1] ?? null;
 }
 
+function isPublicSourceRef(ref: string): boolean {
+  return /^(?:https?:|web:)/i.test(ref.trim());
+}
+
+async function documentSourceAuthorized(
+  pilotId: string,
+  projectId: string,
+  documentId: string,
+  revisionId: string | null,
+): Promise<boolean> {
+  const link = (
+    await db
+      .select({ preparationId: preparationProjectLinks.preparationId })
+      .from(preparationProjectLinks)
+      .where(eq(preparationProjectLinks.projectId, projectId))
+      .limit(1)
+  )[0];
+  const doc = (
+    await db
+      .select({ id: documents.id })
+      .from(documents)
+      .where(and(
+        eq(documents.id, documentId),
+        eq(documents.ownerPilotId, pilotId),
+        sql`(${documents.projectId} = ${projectId} OR ${documents.preparationId} = ${link?.preparationId ?? ""})`,
+      ))
+      .limit(1)
+  )[0];
+  if (!doc) return false;
+  if (!revisionId) return true;
+  const revision = (
+    await db
+      .select({ id: documentRevisions.id })
+      .from(documentRevisions)
+      .where(and(eq(documentRevisions.id, revisionId), eq(documentRevisions.documentId, doc.id)))
+      .limit(1)
+  )[0];
+  return Boolean(revision);
+}
+
+async function contractSourceAuthorized(
+  pilotId: string,
+  projectId: string,
+  contractId: string,
+  version: number | null,
+): Promise<boolean> {
+  const row = (
+    await db
+      .select({ version: technicalContracts.version })
+      .from(technicalContracts)
+      .where(and(
+        eq(technicalContracts.id, contractId),
+        eq(technicalContracts.projectId, projectId),
+        eq(technicalContracts.pilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return false;
+  return version == null || row.version === version;
+}
+
+async function sourceRefRestricted(
+  ref: string,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+  visited: Set<string>,
+): Promise<boolean> {
+  const trimmed = ref.trim();
+  if (!trimmed || isPublicSourceRef(trimmed)) return false;
+  const attemptId = consultedAttemptId(trimmed);
+  if (attemptId) {
+    if (attemptId === targetAttemptId) return false;
+    if (visited.has(attemptId)) return false;
+    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+    const sdkPiece = /:(?:sdk)(?:$|[:@])/.test(trimmed);
+    if (sdkPiece ? !access.sdkAuthorized : !access.contentAuthorized) return true;
+    const other = (
+      await db
+        .select({ markdown: realizationQualifications.noraAnalysisMarkdown })
+        .from(realizationQualifications)
+        .where(and(
+          eq(realizationQualifications.attemptId, attemptId),
+          eq(realizationQualifications.projectId, projectId),
+          eq(realizationQualifications.pilotId, pilotId),
+        ))
+        .limit(1)
+    )[0];
+    const nested = other ? parseBilan(other.markdown) : null;
+    if (nested && await derivedSourcesRestricted(nested, pilotId, projectId, attemptId, visited)) return true;
+    return false;
+  }
+  const git = /^git-(?:file|pdf|pr|pr-files|commit|repo):([^:@]+)/.exec(trimmed);
+  if (git?.[1]) {
+    const { gitRepositoryReadAuthorized } = await import("@/domains/integrations/resource-service");
+    return !(await gitRepositoryReadAuthorized({ pilotId, projectId, repositoryId: git[1] }));
+  }
+  const document = /^document:([^/]+)/.exec(trimmed);
+  if (document?.[1]) {
+    const revision = /\/revision:([^@]+)/.exec(trimmed);
+    return !(await documentSourceAuthorized(pilotId, projectId, document[1], revision?.[1] ?? null));
+  }
+  const contract = /^(?:contract|technical-contract):([^@]+)(?:@(\d+))?$/.exec(trimmed);
+  if (contract?.[1]) {
+    const version = contract[2] ? Number(contract[2]) : null;
+    return !(await contractSourceAuthorized(pilotId, projectId, contract[1], version));
+  }
+  return true;
+}
+
 async function derivedSourcesRestricted(
   bilan: RealizationBilan,
   pilotId: string,
   projectId: string,
   targetAttemptId: string,
+  visited: Set<string> = new Set(),
 ): Promise<boolean> {
   if (bilan.consulted == null) return false;
-  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  if (visited.has(targetAttemptId)) return false;
+  visited.add(targetAttemptId);
   for (const source of bilan.consulted) {
     if (source.coverage !== "CONSULTED" && source.coverage !== "PARTIAL") continue;
-    const attemptId = consultedAttemptId(source.ref);
-    if (!attemptId || attemptId === targetAttemptId) continue;
-    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
-    if (!access.contentAuthorized) return true;
+    if (await sourceRefRestricted(source.ref, pilotId, projectId, targetAttemptId, visited)) return true;
   }
   return false;
+}
+
+export function handoffPieceConsulted(bilan: RealizationBilan | null, attemptId: string): boolean {
+  return Boolean(bilan?.consulted?.some((item) => {
+    if (item.coverage !== "CONSULTED" && item.coverage !== "PARTIAL") return false;
+    return item.ref === `realization:${attemptId}:handoff` || item.ref.startsWith(`realization:${attemptId}:handoff@`);
+  }));
 }
 
 export function fingerprintBilanAdmission(input: {
@@ -700,6 +821,33 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
         live: live as never,
       })
     : null;
+  const contractRow = plan.contractId
+    ? (
+        await db
+          .select({
+            title: technicalContracts.title,
+            contractKey: technicalContracts.contractKey,
+            version: technicalContracts.version,
+            interventionId: technicalContracts.interventionId,
+          })
+          .from(technicalContracts)
+          .where(and(
+            eq(technicalContracts.id, plan.contractId),
+            eq(technicalContracts.projectId, input.projectId),
+            eq(technicalContracts.pilotId, input.pilotId),
+          ))
+          .limit(1)
+      )[0]
+    : null;
+  const intervention = contractRow?.interventionId
+    ? (
+        await db
+          .select({ title: realizationInterventions.title })
+          .from(realizationInterventions)
+          .where(eq(realizationInterventions.id, contractRow.interventionId))
+          .limit(1)
+      )[0]
+    : null;
   const bilan = read.found && !read.restricted && "bilan" in read ? read.bilan : null;
   const surfaces = bilan
     ? projectBilanSurfaces({
@@ -714,8 +862,11 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
     studioVerdict: read.found ? read.studioVerdict : null,
     identity: {
       attemptId: input.attemptId,
+      interventionTitle: intervention?.title ?? null,
+      contractTitle: contractRow?.title ?? null,
+      contractKey: contractRow?.contractKey ?? null,
       contractId: plan.contractId ?? null,
-      contractVersion: plan.contractVersion ?? null,
+      contractVersion: contractRow?.version ?? plan.contractVersion ?? null,
       contractFingerprint: plan.contractFingerprint ?? null,
       status: attempt?.status ?? null,
       bilanFingerprint: bilan?.contentFingerprint ?? (read.found ? read.contentFingerprint : null),
@@ -724,16 +875,19 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
     deliverables: dossier
       ? {
           filesCreated: dossier.filesCreated,
+          filesModified: dossier.filesModified,
+          filesDeleted: dossier.filesDeleted,
+          filesMoved: dossier.filesMoved,
           filesObserved: dossier.filesObserved,
           testsDeclared: dossier.testsDeclared,
           testsCaptured: dossier.testsCaptured,
           facts: dossier.facts,
         }
-      : { filesCreated: { state: "unknown" as const, items: [] }, filesObserved: { state: "unknown" as const, items: [] }, testsDeclared: { state: "unknown" as const, items: [] }, testsCaptured: { state: "unknown" as const, items: [] }, facts: [] },
+      : { filesCreated: { state: "unknown" as const, items: [] }, filesModified: { state: "unknown" as const, items: [] }, filesDeleted: { state: "unknown" as const, items: [] }, filesMoved: { state: "unknown" as const, items: [] }, filesObserved: { state: "unknown" as const, items: [] }, testsDeclared: { state: "unknown" as const, items: [] }, testsCaptured: { state: "unknown" as const, items: [] }, facts: [] },
     sources: {
       sdkAvailable: access.sdkAuthorized,
       handoffDetained: Boolean(access.handoff) && access.contentAuthorized,
-      handoffConsulted: Boolean(bilan?.consulted?.some((item) => item.ref.includes(":handoff") && (item.coverage === "CONSULTED" || item.coverage === "PARTIAL"))),
+      handoffConsulted: handoffPieceConsulted(bilan, input.attemptId),
       consulted: bilan?.consulted ?? null,
       declaredByNora: bilan?.references ?? null,
       provenanceLimit: bilan && bilan.consulted == null ? "CONSULTED_SOURCES_NOT_RECORDED" : null,
