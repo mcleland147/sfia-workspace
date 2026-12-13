@@ -413,6 +413,10 @@ export function CursorRealizationSurface(props: {
   focusContractId?: string | null;
   /** Figma 12.09 — structured retirable dossier ref (not free-text draft alone). */
   onDiscussWithNora?: (attachment: {
+    intent?: "ask-bilan" | "discuss-bilan" | "return";
+    displayTitle?: string | null;
+    contractVersion?: number | null;
+    statusLabel?: string | null;
     attemptId: string;
     contractId?: string | null;
     handoffId?: string | null;
@@ -463,6 +467,7 @@ export function CursorRealizationSurface(props: {
     ) ?? null,
   );
   const [followedAttemptId, setFollowedAttemptId] = useState<string | null>(null);
+  const [followBilan, setFollowBilan] = useState<"absent" | "recorded" | "restricted" | "unknown">("unknown");
   const [followPanel, setFollowPanel] = useState<"activity" | "report" | "handoff" | "productions">("activity");
   const [productionReading, setProductionReading] = useState<HeldProductionReading | null>(null);
   const dismissedFollowupRef = useRef<string | null>(null);
@@ -553,6 +558,26 @@ export function CursorRealizationSurface(props: {
     if (props.referencePreview) return;
     void reload();
   }, [reload, props.referencePreview]);
+
+  useEffect(() => {
+    if (!followedAttemptId) return;
+    let cancel = false;
+    setFollowBilan("unknown");
+    void fetch(`/api/projects/${props.projectId}/realization/attempts/${followedAttemptId}/bilan`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { found?: boolean; restricted?: boolean } | null) => {
+        if (cancel || !body) return;
+        if (body.found && body.restricted) setFollowBilan("restricted");
+        else if (body.found) setFollowBilan("recorded");
+        else setFollowBilan("absent");
+      })
+      .catch(() => {
+        if (!cancel) setFollowBilan("unknown");
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [followedAttemptId, props.projectId]);
 
   useEffect(() => {
     if (!props.focusContractId) return;
@@ -1371,8 +1396,14 @@ export function CursorRealizationSurface(props: {
               `/projects/${props.projectId}?surface=publication&attempt=${followedAttempt.attemptId}`,
             );
           }}
+          bilanPresence={followBilan}
           onAskNora={() => {
+            const contract = contracts.find((item) => item.id === followedAttempt.plan.contractId);
             props.onDiscussWithNora?.({
+              intent: "ask-bilan",
+              displayTitle: contract?.body.title ?? followedAttempt.plan.contractKey,
+              contractVersion: contract?.version ?? followedAttempt.plan.contractVersion,
+              statusLabel: attemptStatusLabel(followedAttempt.status),
               attemptId: followedAttempt.attemptId,
               contractId: followedAttempt.plan.contractId,
               handoffId: null,
@@ -2013,13 +2044,12 @@ export function CursorRealizationSurface(props: {
               </>
             ) : focusAttempt ? (
               <>
-                <p className="fig-followup-kicker">{focusIntervention ?? "Intervention"} / {focusAttempt.plan.contractKey.slice(0, 12)} / Version {focusAttempt.plan.contractVersion} / {focusAttempt.attemptId.slice(0, 12)}</p>
+                <p className="fig-followup-kicker">{focusIntervention ?? "Intervention"} / Contrat V{focusAttempt.plan.contractVersion} / {attemptStatusLabel(focusAttempt.status)}</p>
                 <h3 className="fig-followup-mission">
                   {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.title ?? focusAttempt.plan.contractKey}
                 </h3>
                 <p className="fig-followup-observed">
                   {attemptStatusLabel(focusAttempt.status)}
-                  {focusAttempt.plan.effectProviderMode ? ` · ${focusAttempt.plan.effectProviderMode}` : ""}
                 </p>
                 <section className="fig-exec-situation" data-testid="execution-situation" data-situation="attempt">
                   <p className="fig-cv-kicker">SITUATION ACTUELLE</p>
@@ -2069,7 +2099,12 @@ export function CursorRealizationSurface(props: {
                       className="btn secondary"
                       data-testid={`attempt-reprise-nora-${focusAttempt.attemptId}`}
                       onClick={() => {
+                        const contract = contracts.find((item) => item.id === focusAttempt.plan.contractId);
                         props.onDiscussWithNora?.({
+                          intent: "return",
+                          displayTitle: contract?.body.title ?? null,
+                          contractVersion: contract?.version ?? focusAttempt.plan.contractVersion,
+                          statusLabel: attemptStatusLabel(focusAttempt.status),
                           attemptId: focusAttempt.attemptId,
                           contractId: focusAttempt.plan.contractId,
                           handoffId: null,
@@ -2155,21 +2190,6 @@ export function CursorRealizationSurface(props: {
                   </section>
                 )}
                 <div className="fig-exec-filters" style={{ marginTop: 12 }}>
-                  {focusAttempt.status === "COMPLETED" || focusAttempt.status === "FAILED" ? (
-                    <button
-                      type="button"
-                      className="btn secondary"
-                      data-testid={`attempt-bilan-${focusAttempt.attemptId}`}
-                      onClick={() => {
-                        const url = new URL(window.location.href);
-                        url.searchParams.set("surface", "publication");
-                        url.searchParams.set("attempt", focusAttempt.attemptId);
-                        window.location.assign(url.toString());
-                      }}
-                    >
-                      Consulter le bilan
-                    </button>
-                  ) : null}
                   {focusAttempt.status === "DISPATCHED" ||
                   focusAttempt.status === "AMBIGUOUS" ? (
                     <button
@@ -2271,8 +2291,7 @@ export function CursorRealizationSurface(props: {
                             onClick={() => void openBilan(a)}
                           >
                             <span className="fig-results-bilan-kicker">
-                              {contract?.contractKey ?? "Contrat non identifié"}
-                              {contract?.version != null ? ` · V${contract.version}` : ""}
+                              {contract?.version != null ? `Contrat V${contract.version}` : "Contrat"}
                             </span>
                             <span className="fig-results-bilan-title">
                               {contract?.body.title ||
@@ -2333,8 +2352,30 @@ export function CursorRealizationSurface(props: {
                     })
                     .catch(() => accept("La lecture du Review Handoff a échoué."));
                 }}
-                onDiscuss={() => {
+                onAsk={() => {
+                  const contract = contracts.find((item) => item.id === selectedAttempt.plan.contractId);
                   props.onDiscussWithNora?.({
+                    intent: "ask-bilan",
+                    displayTitle: contract?.body.title ?? null,
+                    contractVersion: contract?.version ?? selectedAttempt.plan.contractVersion,
+                    statusLabel: attemptStatusLabel(selectedAttempt.status),
+                    attemptId: selectedAttempt.attemptId,
+                    contractId: selectedAttempt.plan.contractId,
+                    handoffId: null,
+                    dossierVersion: null,
+                    verdictD8: null,
+                    noraKind: null,
+                    fingerprint: selectedAttempt.fingerprint,
+                    pieces: null,
+                  });
+                }}
+                onDiscuss={() => {
+                  const contract = contracts.find((item) => item.id === selectedAttempt.plan.contractId);
+                  props.onDiscussWithNora?.({
+                    intent: "discuss-bilan",
+                    displayTitle: contract?.body.title ?? null,
+                    contractVersion: contract?.version ?? selectedAttempt.plan.contractVersion,
+                    statusLabel: attemptStatusLabel(selectedAttempt.status),
                     attemptId: selectedAttempt.attemptId,
                     contractId: selectedAttempt.plan.contractId,
                     handoffId: null,

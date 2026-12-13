@@ -1,5 +1,7 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 
+> As-built 13/12/2026 : une référence d8 est résolue vers son objet et son droit. Le panneau reprend la hiérarchie du wireframe. Voir le suivi §51.
+>
 > As-built 13/12/2026 : une seule surface de résultats. Les pièces originales restent listées sans bilan. Un handoff incomplet n'est pas une absence. Le masquage d'une réponse dont les sources sont des références `d8:` est diagnostiqué, non corrigé. Voir le suivi §50.
 >
 > As-built DEV 13/12/2026 : Résultats lit le bilan canonique en trois onglets. Une source Git, un document ou un contrat consulté reste soumis à son droit courant. Voir le suivi §47.

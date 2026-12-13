@@ -15,6 +15,10 @@ import {
   messages,
   preparationProjectLinks,
   realizationInterventions,
+  projectGitLinks,
+  authorizedRepositories,
+  integrationAuthorizations,
+  realizationHandoffs,
   realizationQualifications,
   technicalContracts,
 } from "@/db/schema";
@@ -421,15 +425,22 @@ async function documentSourceAuthorized(
   return Boolean(revision);
 }
 
-async function contractSourceAuthorized(
-  pilotId: string,
-  projectId: string,
+function fingerprintMatches(stored: string | null | undefined, observed: string | null | undefined): boolean {
+  if (!observed || !/^[0-9a-f]{64}$/i.test(observed)) return true;
+  if (!stored) return false;
+  return stored.toLowerCase() === observed.toLowerCase();
+}
+
+async function contractRefRestricted(
   contractId: string,
   version: number | null,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
 ): Promise<boolean> {
   const row = (
     await db
-      .select({ version: technicalContracts.version })
+      .select({ version: technicalContracts.version, fingerprint: technicalContracts.fingerprint })
       .from(technicalContracts)
       .where(and(
         eq(technicalContracts.id, contractId),
@@ -438,8 +449,188 @@ async function contractSourceAuthorized(
       ))
       .limit(1)
   )[0];
-  if (!row) return false;
-  return version == null || row.version === version;
+  if (!row) return true;
+  if (version != null && row.version !== version) return true;
+  return !fingerprintMatches(row.fingerprint, versionOrSha);
+}
+
+async function attemptOwned(attemptId: string, pilotId: string, projectId: string) {
+  const row = (
+    await db
+      .select({ planJson: effectAttempts.planJson, resultJson: effectAttempts.resultJson })
+      .from(effectAttempts)
+      .where(and(
+        eq(effectAttempts.id, attemptId),
+        eq(effectAttempts.projectId, projectId),
+        eq(effectAttempts.pilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  return row ?? null;
+}
+
+async function sdkReportRestricted(
+  attemptId: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const attempt = await attemptOwned(attemptId, pilotId, projectId);
+  if (!attempt) return true;
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+  if (!access.sdkAuthorized) return true;
+  let fingerprint: string | null = null;
+  try {
+    const live = JSON.parse(attempt.resultJson || "{}") as {
+      sdkOriginalReport?: { contentFingerprint?: string | null };
+      tripleRestitution?: { sdk?: { contentFingerprint?: string | null } };
+    };
+    fingerprint = live.sdkOriginalReport?.contentFingerprint ?? live.tripleRestitution?.sdk?.contentFingerprint ?? null;
+  } catch {
+    fingerprint = null;
+  }
+  return !fingerprintMatches(fingerprint, versionOrSha);
+}
+
+async function handoffReportRestricted(
+  handoffId: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const row = (
+    await db
+      .select({ id: realizationHandoffs.id, attemptId: realizationHandoffs.attemptId })
+      .from(realizationHandoffs)
+      .where(and(
+        eq(realizationHandoffs.id, handoffId),
+        eq(realizationHandoffs.projectId, projectId),
+        eq(realizationHandoffs.pilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return true;
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId: row.attemptId });
+  if (!access.contentAuthorized || access.handoff?.id !== row.id) return true;
+  if (versionOrSha && /^[0-9a-f]{64}$/i.test(versionOrSha)) {
+    const markdown = access.handoff.reportMarkdown ?? "";
+    const sha = createHash("sha256").update(markdown, "utf8").digest("hex");
+    if (sha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+  }
+  return false;
+}
+
+function safeRelativePath(path: string): string | null {
+  const trimmed = path.trim();
+  if (!trimmed || trimmed.startsWith("/") || trimmed.includes("\\") || trimmed.split("/").includes("..")) return null;
+  return trimmed;
+}
+
+async function heldProductionRestricted(
+  path: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+): Promise<boolean> {
+  const relative = safeRelativePath(path);
+  const attempt = relative ? await attemptOwned(targetAttemptId, pilotId, projectId) : null;
+  if (!relative || !attempt) return true;
+  let repository = "";
+  let commitSha = "";
+  try {
+    const plan = JSON.parse(attempt.planJson || "{}") as { gitScope?: { repositoryFullName?: string } };
+    const live = JSON.parse(attempt.resultJson || "{}") as {
+      tripleRestitution?: {
+        productions?: { path?: string; repository?: string; commitSha?: string };
+        productionRefs?: Array<{ path?: string; repository?: string; commitSha?: string }>;
+      };
+    };
+    const productions = live.tripleRestitution?.productions;
+    const observed = (versionOrSha ?? "").trim().toLowerCase();
+    if (
+      productions?.path === relative &&
+      productions.repository &&
+      productions.commitSha &&
+      (!observed || productions.commitSha.toLowerCase() === observed)
+    ) {
+      repository = productions.repository;
+      commitSha = productions.commitSha;
+    } else {
+      const hit = (live.tripleRestitution?.productionRefs ?? []).find((item) =>
+        item.path === relative &&
+        item.repository &&
+        item.commitSha &&
+        (!observed || item.commitSha.toLowerCase() === observed),
+      );
+      repository = hit?.repository ?? "";
+      commitSha = hit?.commitSha ?? "";
+    }
+    if (plan.gitScope?.repositoryFullName && repository && plan.gitScope.repositoryFullName !== repository) return true;
+  } catch {
+    return true;
+  }
+  if (!repository || !commitSha) return true;
+  if (versionOrSha && /^[0-9a-f]{40}$/i.test(versionOrSha) && commitSha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+  const rows = await db
+    .select({ id: authorizedRepositories.id })
+    .from(projectGitLinks)
+    .innerJoin(authorizedRepositories, eq(projectGitLinks.repositoryId, authorizedRepositories.id))
+    .leftJoin(integrationAuthorizations, eq(authorizedRepositories.authorizationId, integrationAuthorizations.id))
+    .where(and(
+      eq(projectGitLinks.projectId, projectId),
+      eq(projectGitLinks.pilotId, pilotId),
+      eq(projectGitLinks.status, "ATTACHED"),
+      eq(authorizedRepositories.fullName, repository),
+      eq(authorizedRepositories.status, "ACTIVE"),
+      eq(integrationAuthorizations.status, "CONNECTED"),
+    ));
+  if (rows.length !== 1) return true;
+  const { gitRepositoryReadAuthorized } = await import("@/domains/integrations/resource-service");
+  return !(await gitRepositoryReadAuthorized({ pilotId, projectId, repositoryId: rows[0]!.id }));
+}
+
+/** Historical D8 tool refs name an operation. The right is resolved on the object, never on the prefix. */
+async function d8SourceRestricted(
+  ref: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+): Promise<boolean> {
+  const match = /^d8:([a-z0-9_]+):([\s\S]+)$/.exec(ref.trim());
+  if (!match) return true;
+  const tool = match[1]!;
+  const objectRef = match[2]!.trim();
+  if (tool === "read_authorized_contract") {
+    if (!/^tctr_[A-Za-z0-9-]+$/.test(objectRef)) return true;
+    return contractRefRestricted(objectRef, null, versionOrSha, pilotId, projectId);
+  }
+  if (tool === "read_sdk_original_report") {
+    if (!/^efx_[A-Za-z0-9-]+$/.test(objectRef)) return true;
+    return sdkReportRestricted(objectRef, versionOrSha, pilotId, projectId);
+  }
+  if (tool === "read_realization_handoff_report") {
+    if (!/^rhf_[A-Za-z0-9-]+$/.test(objectRef)) return true;
+    return handoffReportRestricted(objectRef, versionOrSha, pilotId, projectId);
+  }
+  if (tool === "read_held_production") {
+    return heldProductionRestricted(objectRef, versionOrSha, pilotId, projectId, targetAttemptId);
+  }
+  if (tool === "list_realization_evidence") {
+    return !(await attemptOwned(objectRef, pilotId, projectId));
+  }
+  if (tool === "read_studio_qualification") {
+    const attemptId = objectRef.startsWith("efx_") ? objectRef : targetAttemptId;
+    const attempt = await attemptOwned(attemptId, pilotId, projectId);
+    if (!attempt) return true;
+    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+    return !(access.sdkAuthorized || access.contentAuthorized);
+  }
+  return true;
 }
 
 async function sourceRefRestricted(
@@ -448,9 +639,27 @@ async function sourceRefRestricted(
   projectId: string,
   targetAttemptId: string,
   visited: Set<string>,
+  versionOrSha?: string | null,
 ): Promise<boolean> {
   const trimmed = ref.trim();
   if (!trimmed || isPublicSourceRef(trimmed)) return false;
+  if (trimmed.startsWith("d8:")) {
+    return d8SourceRestricted(trimmed, versionOrSha, pilotId, projectId, targetAttemptId);
+  }
+  const sdkReport = /^sdk-report:([^:@]+)$/.exec(trimmed);
+  if (sdkReport?.[1]) return sdkReportRestricted(sdkReport[1], versionOrSha, pilotId, projectId);
+  const handoffReport = /^handoff-report:(rhf_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (handoffReport?.[1]) return handoffReportRestricted(handoffReport[1], versionOrSha, pilotId, projectId);
+  const qualification = /^studio-qualification:(efx_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (qualification?.[1]) {
+    const attempt = await attemptOwned(qualification[1], pilotId, projectId);
+    if (!attempt) return true;
+    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId: qualification[1] });
+    return !(access.sdkAuthorized || access.contentAuthorized);
+  }
+  const inventory = /^realization-inventory:(efx_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (inventory?.[1]) return !(await attemptOwned(inventory[1], pilotId, projectId));
   const attemptId = consultedAttemptId(trimmed);
   if (attemptId) {
     if (attemptId === targetAttemptId) return false;
@@ -487,7 +696,7 @@ async function sourceRefRestricted(
   const contract = /^(?:contract|technical-contract):([^@]+)(?:@(\d+))?$/.exec(trimmed);
   if (contract?.[1]) {
     const version = contract[2] ? Number(contract[2]) : null;
-    return !(await contractSourceAuthorized(pilotId, projectId, contract[1], version));
+    return contractRefRestricted(contract[1], version, versionOrSha, pilotId, projectId);
   }
   return true;
 }
@@ -504,7 +713,7 @@ async function derivedSourcesRestricted(
   visited.add(targetAttemptId);
   for (const source of bilan.consulted) {
     if (source.coverage !== "CONSULTED" && source.coverage !== "PARTIAL") continue;
-    if (await sourceRefRestricted(source.ref, pilotId, projectId, targetAttemptId, visited)) return true;
+    if (await sourceRefRestricted(source.ref, pilotId, projectId, targetAttemptId, visited, source.versionOrSha)) return true;
   }
   return false;
 }
@@ -512,7 +721,10 @@ async function derivedSourcesRestricted(
 export function handoffPieceConsulted(bilan: RealizationBilan | null, attemptId: string): boolean {
   return Boolean(bilan?.consulted?.some((item) => {
     if (item.coverage !== "CONSULTED" && item.coverage !== "PARTIAL") return false;
-    return item.ref === `realization:${attemptId}:handoff` || item.ref.startsWith(`realization:${attemptId}:handoff@`);
+    return item.ref === `realization:${attemptId}:handoff`
+      || item.ref.startsWith(`realization:${attemptId}:handoff@`)
+      || item.ref.startsWith("handoff-report:")
+      || item.ref.startsWith("d8:read_realization_handoff_report:");
   }));
 }
 
@@ -880,6 +1092,14 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
       contractFingerprint: plan.contractFingerprint ?? null,
       status: attempt?.status ?? null,
       workSha: dossier?.workSha ?? null,
+      repository: (() => {
+        try {
+          const parsed = JSON.parse(attempt?.planJson || "{}") as { gitScope?: { repositoryFullName?: string } };
+          return parsed.gitScope?.repositoryFullName ?? null;
+        } catch {
+          return null;
+        }
+      })(),
       bilanFingerprint: bilan?.contentFingerprint ?? (read.found ? read.contentFingerprint : null),
     },
     analysis: surfaces?.analysis ?? null,

@@ -2,6 +2,7 @@
  * Canonical bilan persistence on the isolated test database.
  * Not RECETTE and not a live Nora call.
  */
+import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { db } from "@/db/client";
@@ -40,6 +41,12 @@ import { readRecordedRealization } from "@/domains/conversation/realization-disc
 import { listMessages, listTurnProjections, postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
+import {
+  readAuthorizedContract,
+  readHeldProduction,
+  readRealizationHandoffReport,
+  readSdkOriginalReport,
+} from "@/domains/proofs/d8-evidence-read";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
 import { stashTurnQualification, turnFingerprint, turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
@@ -1182,5 +1189,158 @@ describe("canonical realization bilan", () => {
     expect(restored.find((item) => item.id === messageId)?.content).toContain(paraphrase);
     const readable = await readRealizationBilan(world);
     expect(readable.found && !readable.restricted).toBe(true);
+  });
+
+  it("keeps a historical d8 bilan readable and masks it when the production right is withdrawn", async () => {
+    const world = await seed();
+    const authId = newId("iauth");
+    const repositoryId = newId("arepo");
+    const fullName = `studio/procura-${repositoryId.slice(-6)}`;
+    const commitSha = "900750a8175a703578b1013754236b80039f26ac";
+    const sdkFingerprint = "d".repeat(64);
+    const handoffId = newId("rhf");
+    const handoffMarkdown = "Review handoff reçu, incomplet, mais consultable.";
+    const handoffSha = createHash("sha256").update(handoffMarkdown, "utf8").digest("hex");
+    await db.insert(integrationAuthorizations).values({
+      id: authId,
+      pilotId: world.pilotId,
+      provider: "github",
+      status: "CONNECTED",
+      metadataJson: "{}",
+    });
+    await db.insert(authorizedRepositories).values({
+      id: repositoryId,
+      pilotId: world.pilotId,
+      authorizationId: authId,
+      owner: "studio",
+      name: "procura",
+      fullName,
+      status: "ACTIVE",
+    });
+    await db.insert(projectGitLinks).values({
+      id: newId("glink"),
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      repositoryId,
+      status: "ATTACHED",
+    });
+    await db.update(effectAttempts).set({
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "SCRIPTED",
+        contractId: world.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+        gitScope: { repositoryFullName: fullName },
+      }),
+      resultJson: JSON.stringify({
+        sdkOriginalReport: { originalText: "Rapport original de test.", contentFingerprint: sdkFingerprint },
+        tripleRestitution: {
+          sdk: { availability: "accessible", currentAccess: "authorized", contentFingerprint: sdkFingerprint },
+          productions: {
+            path: "procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md",
+            repository: fullName,
+            commitSha,
+            availability: "accessible",
+          },
+        },
+      }),
+    }).where(eq(effectAttempts.id, world.attemptId));
+    await db.insert(realizationHandoffs).values({
+      id: handoffId,
+      attemptId: world.attemptId,
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      contractId: world.contractId,
+      contractVersion: 1,
+      contractFingerprint: "c".repeat(64),
+      status: "INCOMPLETE",
+      reportMarkdown: handoffMarkdown,
+      integrityHash: "hash-incomplete",
+    });
+    const journal = createToolSourceJournal();
+    const scope = {
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId: world.attemptId,
+      budget: { remainingCalls: 8, remainingChars: 200000 },
+      sourceJournal: journal,
+    };
+    const contractRead = await readAuthorizedContract(scope);
+    const sdkRead = await readSdkOriginalReport(scope);
+    const handoffRead = await readRealizationHandoffReport(scope);
+    const missingProduction = await readHeldProduction(scope, "secret/not-a-production.md");
+    expect(contractRead.coverage).toBe("CONSULTED");
+    expect(sdkRead.coverage).toBe("CONSULTED");
+    expect(handoffRead.coverage).toBe("CONSULTED");
+    expect(missingProduction.coverage).toBe("NOT_FOUND");
+    const consultedRefs = journal.entries.filter((item) => item.coverage === "CONSULTED").map((item) => item.ref);
+    expect(consultedRefs).toContain(`technical-contract:${world.contractId}`);
+    expect(consultedRefs).toContain(`sdk-report:${world.attemptId}`);
+    expect(consultedRefs).toContain(`handoff-report:${handoffId}`);
+    expect(consultedRefs.some((ref) => ref.startsWith("d8:"))).toBe(false);
+    const fence = await fenceFor(world);
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      consulted: [
+        { ref: `d8:read_authorized_contract:${world.contractId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: "c".repeat(64) },
+        { ref: `d8:read_sdk_original_report:${world.attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: sdkFingerprint },
+        { ref: `d8:read_realization_handoff_report:${handoffId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: handoffSha },
+        { ref: "d8:read_held_production:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", kind: "REPORT", coverage: "CONSULTED", versionOrSha: commitSha },
+      ],
+      turnFence: fence,
+    });
+    expect(created.result).toBe("created");
+    const open = await readRealizationBilan(world);
+    expect(open.found && !open.restricted).toBe(true);
+    const paraphrase = "Le bilan historique reste lisible tant que les pièces le sont.";
+    const messageId = newId("msg");
+    const convs = await db.select().from(conversations).where(eq(conversations.preparationId, world.preparationId));
+    const conv = convs.find((item) => item.id !== world.conversationId) ?? convs[0]!;
+    await db.insert(messages).values({
+      id: messageId,
+      conversationId: conv.id,
+      role: "assistant",
+      content: paraphrase,
+      status: "COMPLETE",
+      ordinal: 2,
+    });
+    const command = (await db.select().from(conversationTurnCommands).where(eq(conversationTurnCommands.id, fence.commandId)))[0]!;
+    const previous = JSON.parse(command.resultJson || "{}") as Record<string, unknown>;
+    await db.update(conversationTurnCommands).set({
+      conversationId: conv.id,
+      status: "COMPLETE",
+      assistantMessageId: messageId,
+      clientTurnKey: "replay-d8-bilan",
+      requestFingerprint: turnFingerprint("Reprendre le bilan"),
+      resultJson: JSON.stringify({
+        ...previous,
+        realizationBilan: { result: "created", attemptId: world.attemptId, contentFingerprint: "b".repeat(64), reason: null },
+      }),
+    }).where(eq(conversationTurnCommands.id, fence.commandId));
+    const visible = await listMessages(world.pilotId, world.preparationId);
+    expect(visible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
+    await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const hidden = await listMessages(world.pilotId, world.preparationId);
+    expect(hidden.find((item) => item.id === messageId)?.content ?? "").not.toContain(paraphrase);
+    const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre le bilan", {
+      clientTurnKey: "replay-d8-bilan",
+    });
+    expect(replay.idempotentReplay).toBe(true);
+    expect(JSON.stringify(replay)).not.toContain(paraphrase);
+    await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const restored = await listMessages(world.pilotId, world.preparationId);
+    expect(restored.find((item) => item.id === messageId)?.content).toContain(paraphrase);
+    const wrongFingerprint = await recordBilan({
+      ...world,
+      attemptId: world.attemptId,
+      write: { operation: "complement", title: "Empreinte", content: "Ne doit pas ouvrir un contrat divergent." },
+      consulted: [{ ref: `d8:read_authorized_contract:${world.contractId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: "e".repeat(64) }],
+      turnFence: await fenceFor(world),
+    });
+    expect(wrongFingerprint.result).toBe("complemented");
+    const closed = await readRealizationBilan(world);
+    expect(closed.found && closed.restricted).toBe(true);
   });
 });

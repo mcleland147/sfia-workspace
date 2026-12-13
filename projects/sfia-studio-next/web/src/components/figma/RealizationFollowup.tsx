@@ -82,6 +82,7 @@ type Props = {
   onRegistry: () => void;
   onResults: () => void;
   onAskNora?: () => void;
+  bilanPresence?: "absent" | "recorded" | "restricted" | "unknown";
 };
 
 function accessLabel(item: FollowupRestitution): string {
@@ -321,9 +322,6 @@ export function RealizationFollowup(props: Props) {
             <div className="fig-followup-actions">
               <button type="button" className="fig-followup-button" onClick={props.onContract}>Voir le contrat</button>
               <button type="button" className="fig-followup-button" onClick={props.onWork}>Retour au travail</button>
-              {props.onAskNora && (view.kind === "finished_available" || view.kind === "finished_partial" || view.kind === "stopped" || view.kind === "failed") ? (
-                <button type="button" className="fig-followup-button" data-testid="followup-ask-bilan" onClick={props.onAskNora}>Demander le bilan à Nora</button>
-              ) : null}
             </div>
             <button type="button" className="fig-followup-quiet" data-testid="followup-back-registry" onClick={props.onRegistry}>Retour au registre</button>
           </div>
@@ -501,7 +499,12 @@ export function RealizationFollowup(props: Props) {
                 ) : null}
               </div>
               <div className="fig-followup-actions fig-followup-actions-secondary">
-                <button type="button" className="fig-followup-button" data-testid="followup-results" onClick={props.onResults}>Voir les résultats</button>
+                {props.bilanPresence === "absent" && props.onAskNora ? (
+                  <button type="button" className="fig-followup-button" data-testid="followup-ask-bilan" onClick={props.onAskNora}>Demander le bilan à Nora</button>
+                ) : null}
+                {props.bilanPresence === "recorded" || props.bilanPresence === "restricted" ? (
+                  <button type="button" className="fig-followup-button" data-testid="followup-bilan" onClick={props.onResults}>Consulter le bilan</button>
+                ) : null}
               </div>
               {view.reminder && view.kind !== "finished_available" ? <p className="fig-followup-observed">{view.reminder}</p> : null}
               </div>

@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 restitution du bilan et intégration visuelle
+
+Les références `d8:` déjà enregistrées sont résolues vers le contrat, le rapport SDK, le Review Handoff ou la production détenue, avec les contrôles existants. Le préfixe n'autorise rien. Une référence inconnue reste restreinte. Le panneau de résultats reprend la hiérarchie du wireframe. Le registre n'a plus Consulter le bilan. Le suivi place une seule action bilan à droite. Demander le bilan prépare un brouillon éditable, sans envoi. Version `0.0.0-dev`. NO RELEASE. Cycle 3 non reçu.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 remédiation UX, diagnostic sans correction fonctionnelle
 
 Résultats n'empile plus l'ancienne lecture sous le bilan canonique. Les pièces originales restent proposées sans bilan enregistré. Travail garde son titre et un rattachement léger. Le suivi ne propose plus deux actions vers le même objet. L'activité traduit les noms d'outils. Le masquage du tour Procura `tcmd_8d159254` est diagnostiqué et non corrigé. Version `0.0.0-dev`. NO RELEASE. Cycle 3 non reçu. Cycle 4 non ouvert.

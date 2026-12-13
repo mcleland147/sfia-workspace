@@ -20,6 +20,9 @@ export type DossierComposerAttachment = {
   noraKind?: string | null;
   fingerprint?: string | null;
   pieces?: string[] | null;
+  /** Display only. Never sent as the admission payload. */
+  displayTitle?: string | null;
+  discussionIntent?: "ask-bilan" | "discuss-bilan" | "return" | null;
 };
 
 const ATTEMPT_RE = /attemptId:\s*(efx_[A-Za-z0-9-]+)/i;

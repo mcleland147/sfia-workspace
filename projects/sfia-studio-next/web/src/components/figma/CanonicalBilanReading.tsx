@@ -25,6 +25,7 @@ export type CanonicalBilanReadingData = {
     contractVersion?: number | null;
     status?: string | null;
     workSha?: string | null;
+    repository?: string | null;
   };
   analysis?: {
     synthesis: string;
@@ -109,6 +110,7 @@ export function bilanReadMatchesSelection(input: {
 export function CanonicalBilanReading(props: {
   reading: CanonicalBilanReadingData;
   onDiscuss?: () => void;
+  onAsk?: () => void;
   onOpenContract?: () => void;
   onOpenPiece?: (piece: "sdk" | "handoff") => void;
   openedOriginal?: string | null;
@@ -118,7 +120,7 @@ export function CanonicalBilanReading(props: {
   const reading = props.reading;
   const analysis = reading.restricted ? null : reading.analysis;
   return (
-    <div className="fig-realization-bilan" data-testid="canonical-bilan" data-restricted={reading.restricted ? "true" : "false"} data-found={reading.found ? "true" : "false"}>
+    <div className="fig-realization-bilan fig-canonical-reading" data-testid="canonical-bilan" data-restricted={reading.restricted ? "true" : "false"} data-found={reading.found ? "true" : "false"}>
       <header className="fig-bilan-head">
         <p className="fig-cv-kicker">{reading.identity.interventionTitle || "Réalisation"}</p>
         <h2 className="fig-bilan-title">{reading.identity.contractTitle || "Bilan de la réalisation"}</h2>
@@ -132,12 +134,12 @@ export function CanonicalBilanReading(props: {
           {props.onOpenContract ? (
             <button type="button" className="fig-cv-link" data-testid="canonical-open-contract" onClick={props.onOpenContract}>Voir le contrat</button>
           ) : null}
-          {props.onDiscuss ? (
+          {reading.found && !reading.restricted && props.onDiscuss ? (
             <button type="button" className="fig-cv-link" data-testid="canonical-discuss" onClick={props.onDiscuss}>En discuter avec Nora</button>
           ) : null}
         </div>
       </header>
-      <nav className="fig-bilan-tabs" data-testid="canonical-bilan-tabs">
+      <nav className="fig-bilan-tabs fig-canonical-tabs" data-testid="canonical-bilan-tabs">
         {(Object.keys(CANONICAL_BILAN_TABS) as CanonicalBilanTab[]).map((key) => (
           <button key={key} type="button" className={tab === key ? "fig-bilan-tab is-active" : "fig-bilan-tab"} data-testid={`canonical-tab-${key}`} onClick={() => setTab(key)}>
             {CANONICAL_BILAN_TABS[key]}
@@ -150,12 +152,17 @@ export function CanonicalBilanReading(props: {
             <div className="fig-canonical-empty" data-testid="canonical-absent">
               <h3>Aucun bilan produit</h3>
               <p>Les restitutions de cette réalisation restent consultables dans Sources et preuves.</p>
-              {props.onDiscuss ? (
-                <button type="button" className="fig-cv-link" data-testid="canonical-ask" onClick={props.onDiscuss}>Demander le bilan à Nora</button>
+              {props.onAsk || props.onDiscuss ? (
+                <button type="button" className="fig-canonical-primary" data-testid="canonical-ask" onClick={props.onAsk ?? props.onDiscuss}>Demander le bilan à Nora</button>
               ) : null}
             </div>
           ) : null}
-          {reading.found && reading.restricted ? <p data-testid="canonical-restricted">Le bilan est enregistré. Son texte reste inaccessible.</p> : null}
+          {reading.found && reading.restricted ? (
+            <div className="fig-canonical-empty" data-testid="canonical-restricted">
+              <h3>Bilan enregistré, non restituable</h3>
+              <p>Le texte dépend d&apos;une source dont l&apos;accès courant ne permet plus la lecture. Ce n&apos;est pas une absence de bilan.</p>
+            </div>
+          ) : null}
           {analysis ? (
             <>
               <div className="fig-canonical-summary" data-testid="canonical-synthesis">
@@ -202,7 +209,10 @@ export function CanonicalBilanReading(props: {
           <p data-testid="canonical-tests-captured">Capturés : {listCaption(reading.deliverables.testsCaptured, "Non établi")}</p>
           <p>Un test déclaré reste distinct d&apos;un test exécuté.</p>
           <h3>Publication Git</h3>
-          <p>{reading.identity.workSha ? `Commit ${reading.identity.workSha}` : "Publication détaillée non établie."}</p>
+          <div className="fig-canonical-git">
+            <p>{reading.identity.repository ? `Dépôt ${reading.identity.repository}` : "Dépôt non établi dans cette lecture."}</p>
+            <p>{reading.identity.workSha ? `Commit ${reading.identity.workSha}` : "Commit non établi."}</p>
+          </div>
         </div>
       ) : null}
       {tab === "sources" ? (

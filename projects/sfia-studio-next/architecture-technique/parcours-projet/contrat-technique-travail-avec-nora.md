@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique intégré de réalisation : Travail avec Nora
 
+> As-built 13/12/2026 : Demander le bilan prépare un brouillon éditable et rattache la réalisation. Aucun envoi automatique. Voir le suivi §51.
+>
 > As-built 13/12/2026 : Travail reste Travail. Le rattachement d'une réalisation est un bandeau retirable, sans panneau d'identifiants. Le suivi distingue demander le bilan et ouvrir les résultats. Voir le suivi §50.
 >
 > As-built DEV 13/12/2026 : Studio relit l'admission durable avant d'écrire. Les sources consultées accompagnent la création, le complément et la rectification. `consultRealizationBilan` résout l'identité, l'analyse enregistrée et les faits du dossier à partir du Pilote, du projet et de la tentative. Voir le suivi §46.

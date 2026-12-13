@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 restitution D8, validation visuelle encore à Morris
+
+Les lecteurs D8 journalisent une identité contrôlable. Un bilan historique au format `d8:` redevient lisible lorsque le contrat, le rapport, le handoff et la production restent autorisés. Le retrait du lien Git masque à nouveau la réponse et son rejeu. La validation visuelle du panneau reste à Morris. Réception du cycle 3 non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 remédiation UX, correction fonctionnelle non faite
 
 La composition des résultats, de Travail, du suivi et de l'activité est reprise. Le tour Procura `tcmd_8d159254` a produit le bilan `rqual_e67d971b` ; la réponse `msg_a38ff5ce` est masquée à la lecture parce que ses sources `d8:` sont inconnues du contrôle. Cette restriction n'est pas modifiée. Réception du cycle 3 non prononcée. UX non validée par Morris.

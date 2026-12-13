@@ -8584,3 +8584,120 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   padding: 10px 12px;
   margin: 8px 0;
 }
+
+.fig-canonical-reading {
+  background: #121826;
+  border: 1px solid #2a3148;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.fig-canonical-reading .fig-bilan-head {
+  padding: 22px 26px 18px;
+}
+.fig-canonical-reading .fig-bilan-title {
+  margin-top: 6px;
+  font-size: 23px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.fig-canonical-reading .fig-cv-kicker {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.fig-canonical-reading .fig-cv-meta {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #a3b0c7;
+}
+.fig-canonical-reading .fig-canonical-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-bottom: 1px solid #2b3850;
+  padding: 0;
+}
+.fig-canonical-reading .fig-canonical-tabs .fig-bilan-tab {
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+}
+.fig-canonical-reading .fig-canonical-tabs .fig-bilan-tab.is-active {
+  background: rgba(116, 119, 237, 0.08);
+  border-bottom-color: #7477ed;
+  color: #f3f5ff;
+}
+.fig-canonical-reading [data-testid="canonical-analyse"],
+.fig-canonical-reading [data-testid="canonical-livrables"],
+.fig-canonical-reading [data-testid="canonical-sources"] {
+  padding: 24px 26px 32px;
+}
+.fig-canonical-reading h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  line-height: 1.35;
+  color: #f3f5ff;
+}
+.fig-canonical-reading h4 {
+  margin: 14px 0 6px;
+  font-size: 15px;
+  color: #f3f5ff;
+}
+.fig-canonical-reading .fig-canonical-section {
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.fig-canonical-reading .fig-canonical-summary {
+  margin: 0 0 8px;
+  padding: 16px 18px;
+  border-left: 3px solid #7477ed;
+  background: #1b2436;
+}
+.fig-canonical-reading .fig-canonical-summary p,
+.fig-canonical-reading .fig-canonical-section p {
+  margin: 0 0 10px;
+  line-height: 1.55;
+}
+.fig-canonical-reading .fig-canonical-empty {
+  max-width: 42rem;
+  padding: 28px 8px 12px;
+}
+.fig-canonical-reading .fig-canonical-empty p {
+  margin: 8px 0 16px;
+  color: #c5cedf;
+  line-height: 1.5;
+}
+.fig-canonical-reading .fig-canonical-primary,
+.fig-canonical-reading .fig-canonical-source button,
+.fig-canonical-reading .fig-cv-link {
+  border: 1px solid #7477ed;
+  background: transparent;
+  color: #d7dbff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fig-canonical-reading .fig-canonical-primary {
+  background: #7477ed;
+  color: #0f1420;
+  font-weight: 700;
+}
+.fig-canonical-reading .fig-canonical-table th {
+  font-size: 12px;
+  color: #a3b0c7;
+  padding: 10px 12px;
+}
+.fig-canonical-reading .fig-canonical-table td {
+  padding: 12px;
+  line-height: 1.45;
+}
+.fig-canonical-reading .fig-canonical-git {
+  padding: 14px 16px;
+  border: 1px solid #2a3148;
+  border-radius: 8px;
+  background: #171e2e;
+}
+.fig-canonical-reading .fig-canonical-git p {
+  margin: 0 0 6px;
+}

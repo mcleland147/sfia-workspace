@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 21. Restitution des références D8 — 13/12/2026
+
+Le repli restrictif reste. Les quatre familles de l'incident sont résolues vers leurs objets et leurs droits. Une production dont le chemin n'est pas celui de la tentative, une empreinte divergente ou un outil inconnu restent restreints. CA07 reste LIVE NOT RUN.
+
 ## 20. Remédiation UX N07 — diagnostic du masquage — 13/12/2026
 
 L'UX rejetée sur `3592043f2` est reprise dans la composition des écrans. Le masquage de la réponse de `tcmd_8d159254` n'est pas une absence de bilan : la ligne canonique et le texte assistant sont en base. Les références consultées `d8:` tombent dans le repli restrictif. Cette cause n'est pas corrigée dans ce lot. CA07 reste LIVE NOT RUN.

@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 51. N07 restitution des références D8 et intégration visuelle — 13/12/2026
+
+Le masque de `tcmd_8d159254` venait des références `d8:` journalisées par les lecteurs. La lecture résout maintenant l'objet : contrat et empreinte, rapport SDK, handoff exact, production dont le chemin et le commit sont ceux de la tentative, puis le droit Git du dépôt. Les prochains journaux écrivent ces identités directement. Le bilan `rqual_e67d971b` n'est pas réécrit. Le panneau droit, le registre et le brouillon de demande sont ajustés. Cycle 4 non ouvert.
+
 ## 50. N07 remédiation UX et diagnostic — 13/12/2026
 
 Morris n'a pas validé l'UX du candidat `3592043f2`. Ce lot retire la double surface de résultats, le titre Reprendre avec Nora, les identifiants en premier niveau et les actions dupliquées. Les trois onglets restent. Un handoff INCOMPLETE n'est pas rendu absent. La cause du masquage du tour `tcmd_8d159254` est établie : les quatre sources consultées sont des références `d8:` que le repli de `sourceRefRestricted` traite comme inconnues. Le bilan `rqual_e67d971b` et le message `msg_a38ff5ce` existent. Aucune correction de cette restriction n'est faite. Cycle 4 non ouvert.

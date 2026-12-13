@@ -6,6 +6,7 @@ import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
+import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
 import { TravailViewer, type TravailViewerResource } from "@/components/figma/TravailViewer";
 import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
 import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
@@ -500,6 +501,7 @@ export default function ProjectPage() {
   const [readingProvenanceJson, setReadingProvenanceJson] = useState<string | null>(null);
   const [unresolvedPending, setUnresolvedPending] = useState<ThreadPendingTurn | null>(null);
   const draftVersionRef = useRef(0);
+  const offeredDraftRef = useRef<string | null>(null);
   const pilotIdRef = useRef<string | null>(null);
   const preparationIdRef = useRef<string | null>(null);
   const projectIdRef = useRef(params.projectId);
@@ -771,6 +773,54 @@ export default function ProjectPage() {
     commitViewer(null);
     setViewerEnlarged(false);
   }, [params.projectId]);
+
+  function openTravailWithRealization(att: {
+    intent?: "ask-bilan" | "discuss-bilan" | "return";
+    displayTitle?: string | null;
+    contractVersion?: number | null;
+    statusLabel?: string | null;
+    attemptId: string;
+    contractId?: string | null;
+    handoffId?: string | null;
+    dossierVersion?: number | string | null;
+    verdictD8?: string | null;
+    noraKind?: string | null;
+    fingerprint?: string | null;
+    pieces?: string[] | null;
+    snapshotRef?: string | null;
+    qualificationId?: string | null;
+  }) {
+    setDossierAttachment({
+      attemptId: att.attemptId,
+      contractId: att.contractId ?? null,
+      contractVersion: att.contractVersion ?? null,
+      displayTitle: att.displayTitle ?? null,
+      discussionIntent: att.intent ?? null,
+      handoffId: att.handoffId ?? null,
+      dossierVersion: att.dossierVersion ?? null,
+      verdictD8: att.verdictD8 ?? null,
+      noraKind: att.noraKind ?? null,
+      fingerprint: att.fingerprint ?? null,
+      pieces: att.pieces ?? null,
+      snapshotRef: att.snapshotRef ?? null,
+      qualificationId: att.qualificationId ?? null,
+    });
+    if (att.intent === "ask-bilan" || att.intent === "discuss-bilan") {
+      const next = realizationBilanDraft({
+        intent: att.intent,
+        title: att.displayTitle || "cette réalisation",
+        contractVersion: att.contractVersion ?? null,
+        statusLabel: att.statusLabel ?? null,
+      });
+      const offered = offerComposerDraft(draft, offeredDraftRef.current, next);
+      if (offered !== draft) {
+        offeredDraftRef.current = next;
+        setDraft(offered);
+        persistDraft(offered);
+      }
+    }
+    selectSurface("travail");
+  }
 
   function persistDraft(text: string) {
     if (!pilotId) return;
@@ -4596,9 +4646,7 @@ export default function ProjectPage() {
             }}
             onSurfaceHero={setExecutionFollowHero}
             onDiscussWithNora={(att) => {
-              setDossierAttachment(att);
-              // Keep composer free for the Pilote's next ask — dossier is a chip (12.09).
-              selectSurface("travail");
+              openTravailWithRealization(att);
             }}
             onPilotConsulted={(item) => {
               const kind =
@@ -4630,8 +4678,7 @@ export default function ProjectPage() {
             projectName={projectName}
             mode="results"
             onDiscussWithNora={(att) => {
-              setDossierAttachment(att);
-              selectSurface("travail");
+              openTravailWithRealization(att);
             }}
             onPilotConsulted={(item) => {
               const kind =
