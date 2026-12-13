@@ -163,10 +163,12 @@ export function TravailViewer(props: {
     >
       <header className="fig-travail-viewer-head">
         <div>
-          <p className="fig-kicker !mb-0">{kicker}</p>
+          <p className="fig-kicker !mb-0">{resource.kind === "bilan" ? "BILAN" : kicker}</p>
+          {resource.kind === "bilan" ? null : (
           <h2 className="fig-inspector-title" data-testid="travail-viewer-title">
             {title}
           </h2>
+          )}
           {currencyBadge ? (
             <span
               className={

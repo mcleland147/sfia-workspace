@@ -8707,3 +8707,192 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
 .fig-canonical-reading .fig-canonical-git p {
   margin: 0 0 6px;
 }
+.fig-canonical-reading {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - 210px);
+  width: 100%;
+}
+.fig-canonical-reading .fig-canonical-sticky {
+  position: static;
+  flex: 0 0 auto;
+}
+.fig-canonical-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.fig-canonical-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0 0;
+}
+.fig-canonical-jump button {
+  background: none;
+  border: 0;
+  color: #a9a2ff;
+  padding: 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.fig-canonical-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.fig-canonical-stat {
+  background: #1a2334;
+  border: 1px solid #303a50;
+  border-radius: 7px;
+  padding: 12px 15px;
+}
+.fig-canonical-stat small,
+.fig-canonical-git small,
+.fig-canonical-source small {
+  color: #a3b0c7;
+  font-size: 12px;
+}
+.fig-canonical-stat strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 17px;
+}
+.fig-canonical-recommend {
+  background: #20283b;
+  border: 1px solid #454567;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.fig-canonical-reading .fig-canonical-source > div {
+  min-width: 0;
+}
+.fig-canonical-reading .fig-canonical-source strong,
+.fig-canonical-reading .fig-canonical-source small,
+.fig-canonical-table small,
+.fig-canonical-fullsha {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.fig-canonical-name {
+  display: block;
+  font-weight: 650;
+}
+.fig-canonical-reading .safe-md {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+.fig-canonical-reading .safe-md h1,
+.fig-canonical-reading .safe-md h2,
+.fig-canonical-reading .safe-md h3 {
+  font-size: 15px;
+  line-height: 1.35;
+  margin: 16px 0 6px;
+  color: #f3f5ff;
+}
+.fig-canonical-reading .safe-md p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+.fig-canonical-reading .safe-md ul,
+.fig-canonical-reading .safe-md ol {
+  margin: 8px 0 12px;
+  padding-left: 22px;
+}
+.fig-canonical-reading .safe-md li + li {
+  margin-top: 5px;
+}
+.fig-canonical-reading .safe-md table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 16px;
+}
+.fig-canonical-reading .safe-md th,
+.fig-canonical-reading .safe-md td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #303a50;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.fig-canonical-reading .safe-md code,
+.fig-canonical-reading .safe-md pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.fig-results-split {
+  max-height: calc(100dvh - 210px);
+}
+.fig-results-bilans-list {
+  max-height: calc(100dvh - 210px);
+  overflow: auto;
+}
+.fig-results-dossier:has(.fig-canonical-reading) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  display: flex;
+  max-height: calc(100dvh - 210px);
+}
+.fig-travail-viewer[data-viewer-kind="bilan"] .fig-travail-viewer-head {
+  align-items: center;
+  padding: 8px 12px;
+}
+.fig-travail-viewer[data-viewer-kind="bilan"] .fig-travail-viewer-body {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+}
+.fig-travail-viewer[data-viewer-kind="bilan"] .fig-canonical-reading {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  max-height: none;
+  height: 100%;
+}
+.fig-consultation-window {
+  width: min(960px, calc(100vw - 32px));
+  height: min(86dvh, 920px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #303a50;
+  border-radius: 12px;
+  background: #151b29;
+  color: #e9edf7;
+  overflow: hidden;
+}
+.fig-consultation-window::backdrop {
+  background: #070a12bb;
+}
+.fig-consultation-window-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #303a50;
+}
+.fig-consultation-window-head h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.fig-consultation-window-body {
+  height: calc(100% - 74px);
+  overflow: auto;
+  padding: 8px 12px 18px;
+}
+.fig-consultation-window .fig-contract-viewer {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 700px) {
+  .fig-canonical-stats { grid-template-columns: 1fr; }
+  .fig-consultation-window { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
+}

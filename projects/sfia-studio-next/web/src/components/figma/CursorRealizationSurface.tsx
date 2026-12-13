@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
+import { ConsultationWindow } from "./ConsultationWindow";
 import { RealizationFollowup, bilanPresenceFromApiBody } from "./RealizationFollowup";
 import { contractRestitutionExpectations as sharedContractRestitutionExpectations } from "@/domains/execution/git-mandate";
 import { mandateRestrictionGroups, mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
@@ -2319,9 +2320,14 @@ export function CursorRealizationSurface(props: {
               Lecture seule · aucun arbitrage requis dans cette vue
             </p>
           </section>
-          <div className="fig-results-dossier" data-testid="results-dossier">
-            {inspecting && selectedAttempt ? (
-              viewerModel && selectedContract?.id === selectedAttempt.plan.contractId && selectedContract.version === selectedAttempt.plan.contractVersion ? (
+          {inspecting && selectedAttempt ? (
+            <ConsultationWindow
+              title={viewerModel?.title || "Contrat autorisé"}
+              subtitle={selectedAttempt.plan.contractVersion != null ? `Version autorisée ${selectedAttempt.plan.contractVersion}. Le statut du contrat est distinct de l'état de la réalisation.` : "Le statut du contrat est distinct de l'état de la réalisation."}
+              onClose={() => setInspection(false)}
+              testId="results-contract-window"
+            >
+              {viewerModel && selectedContract?.id === selectedAttempt.plan.contractId && selectedContract.version === selectedAttempt.plan.contractVersion ? (
                 <ContractViewer
                   contract={viewerModel}
                   instructionExpanded={contractInstructionOpen}
@@ -2331,10 +2337,11 @@ export function CursorRealizationSurface(props: {
               ) : (
                 <section className="fig-canonical-git" data-testid="results-contract-missing">
                   <p>La version autorisée V{selectedAttempt.plan.contractVersion} n&apos;est pas chargée. La version courante n&apos;est pas substituée.</p>
-                  <button type="button" className="fig-cv-link" onClick={() => setInspection(false)}>Fermer</button>
                 </section>
-              )
-            ) : null}
+              )}
+            </ConsultationWindow>
+          ) : null}
+          <div className="fig-results-dossier" data-testid="results-dossier">
             {canonicalReading && selectedAttempt && canonicalReading.identity.attemptId === selectedAttempt.attemptId ? (
               <CanonicalBilanReading
                 reading={canonicalReading}

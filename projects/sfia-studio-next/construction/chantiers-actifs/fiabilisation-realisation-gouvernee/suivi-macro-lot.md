@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 56. N07 lot UX/UI — lecture du bilan — 13/12/2026
+
+Référence visuelle V0.14 §4.7 rendue avant le code. Un panneau, trois onglets, fenêtre de contrat, inventaire sans le Review Handoff. La branche documentaire fc1e9051 n'est pas mergée. RECETTE non promue.
+
 ## 55. N07 régularisation — confinement, effet terminal, pièces — 13/12/2026
 
 `lstat` ne traduit plus toute exception en absence. Le résultat durable du bilan est projeté à côté du texte de Nora, après l'enregistrement. Les déclarations de Nora restent des références, pas des tests. Travail ignore une réponse de pièce devenue obsolète. La documentation de la branche `02aa7fc5` n'est pas modifiée. UX-01 à UX-05 restent différés.

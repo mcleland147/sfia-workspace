@@ -10,6 +10,7 @@ import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bi
 import type { CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
 import { TravailViewer, type TravailViewerResource } from "@/components/figma/TravailViewer";
 import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
+import { ConsultationWindow } from "@/components/figma/ConsultationWindow";
 import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
 import {
   authorizationOutcome,
@@ -395,6 +396,7 @@ export default function ProjectPage() {
   const [viewerEnlarged, setViewerEnlarged] = useState(false);
   /** D09/H02 — technical contract in Travail 50/50; D6 Oui/Non depuis Travail lorsque READY. */
   const [contractViewer, setContractViewer] = useState<ContractViewerModel | null>(null);
+  const [contractAsWindow, setContractAsWindow] = useState(false);
   const [executionContractId, setExecutionContractId] = useState<string | null>(null);
   useEffect(() => {
     if (searchParams.get("surface") !== "execution") return;
@@ -845,6 +847,7 @@ export default function ProjectPage() {
     commitViewer(null);
     setViewerEnlarged(false);
     setContractViewer(null);
+    setContractAsWindow(false);
     setContractInstructionExpanded(false);
   }
 
@@ -1175,7 +1178,7 @@ export default function ProjectPage() {
     }
   }
 
-  async function openContractViewer(contractId: string, options?: { keepViewer?: boolean }) {
+  async function openContractViewer(contractId: string, options?: { keepViewer?: boolean; presentation?: "window" | "aside" }) {
     try {
       const res = await fetch(`/api/projects/${params.projectId}/realization/contracts`);
       const j = (await res.json().catch(() => ({}))) as {
@@ -1211,8 +1214,10 @@ export default function ProjectPage() {
         setStatus("Contrat introuvable pour la visionneuse Travail");
         return;
       }
-      if (!options?.keepViewer) commitViewer(null);
-      setViewerEnlarged(false);
+      const asWindow = options?.presentation === "window";
+      if (!options?.keepViewer && !asWindow) commitViewer(null);
+      if (!asWindow) setViewerEnlarged(false);
+      setContractAsWindow(asWindow);
       setContractInstructionExpanded(false);
       setReadyContracts(
         (j.contracts ?? [])
@@ -3891,9 +3896,10 @@ export default function ProjectPage() {
     );
   }
 
+  const contractReplacesViewer = Boolean(contractViewer) && !contractAsWindow;
   const travailLayout =
-    contractViewer || viewer
-      ? viewerEnlarged && !contractViewer
+    contractReplacesViewer || viewer
+      ? viewerEnlarged && !contractReplacesViewer
         ? "enlarged"
         : "split"
       : "normal";
@@ -4023,6 +4029,29 @@ export default function ProjectPage() {
             : null
       }
     >
+      {contractViewer && contractAsWindow ? (
+        <ConsultationWindow
+          title={contractViewer.title || "Contrat autorisé"}
+          subtitle={`Version ${contractViewer.version}. Le statut du contrat est distinct de l'état de la réalisation.`}
+          testId="travail-contract-window"
+          onClose={() => {
+            setContractViewer(null);
+            setContractAsWindow(false);
+            setContractInstructionExpanded(false);
+          }}
+        >
+          <ContractViewer
+            contract={contractViewer}
+            instructionExpanded={contractInstructionExpanded}
+            onToggleInstruction={() => setContractInstructionExpanded((v) => !v)}
+            onClose={() => {
+              setContractViewer(null);
+              setContractAsWindow(false);
+              setContractInstructionExpanded(false);
+            }}
+          />
+        </ConsultationWindow>
+      ) : null}
       <PersonalSpaceOpenSignal
         spaceType="project"
         spaceId={params.projectId}
@@ -4093,7 +4122,7 @@ export default function ProjectPage() {
               : undefined
           }
           aside={
-            contractViewer ? (
+            contractViewer && !contractAsWindow ? (
               <ContractViewer
                 contract={contractViewer}
                 instructionExpanded={contractInstructionExpanded}
@@ -4102,6 +4131,7 @@ export default function ProjectPage() {
                 }
                 onClose={() => {
                   setContractViewer(null);
+                  setContractAsWindow(false);
                   setContractInstructionExpanded(false);
                   setContractActionNotice("");
                   setTravailD6AttemptId(null);
@@ -4207,7 +4237,7 @@ export default function ProjectPage() {
                 }
                 projectId={params.projectId}
                 onOpenBilanContract={(contractId) => {
-                  void openContractViewer(contractId, { keepViewer: true });
+                  void openContractViewer(contractId, { keepViewer: true, presentation: "window" });
                 }}
               />
             ) : (

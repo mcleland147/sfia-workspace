@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 lot UX/UI, RECETTE non promue
+
+Le bilan se lit dans un seul panneau : en-tête et onglets restent hors du défilement du contenu. L'analyse garde la synthèse, quatre sections séparées et le Markdown de Nora. Les livrables métier se distinguent des restitutions techniques. Le contrat s'ouvre dans une fenêtre de consultation, sans remplacer le bilan ni réduire la visionneuse. Version `0.0.0-dev`. NO RELEASE. RECETTE reste au candidat précédent tant qu'un GO de promotion n'est pas donné. UX de session authentifiée encore à confirmer par Morris.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 régularisation du lot A et livraison RECETTE
 
 Une erreur de permission sur un fichier d'espace n'est plus lue comme une absence historique. La phrase d'enregistrement du bilan est un résultat Studio, distinct du texte de Nora, et elle n'apparaît qu'avec la réponse terminale. Les références portées par Nora ne sont plus présentées comme des tests. Une production Git identifiable s'ouvre à son commit. Une lecture de pièce lancée sur une tentative ne s'affiche plus sur une autre. Version `0.0.0-dev`. NO RELEASE. UX-01 à UX-05 restent ouverts. Cycle 4 non ouvert. L'identité exacte servie en RECETTE est celle du commit de cette livraison, consignée dans le Review Pack.

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { ConsultationWindow } from "@/components/figma/ConsultationWindow";
 
 export const CANONICAL_BILAN_TABS = {
   analyse: "Analyse Nora",
@@ -103,6 +104,28 @@ function proofLabel(value: string): string {
   return value;
 }
 
+export function isTechnicalArtifact(reference: string): boolean {
+  const value = reference.toLowerCase();
+  return value.includes("review-handoff") || value.includes("handoff") || value.includes("sdk-original") || value.includes("sdk_original");
+}
+
+export function isBusinessDeliverable(fact: { reference: string; source: string }): boolean {
+  if (fact.source !== "git" && fact.source !== "manifest") return false;
+  return !isTechnicalArtifact(fact.reference);
+}
+
+export function shortSha(value: string | null | undefined): string | null {
+  const sha = value?.trim();
+  if (!sha) return null;
+  return sha.length > 12 ? sha.slice(0, 12) : sha;
+}
+
+export function readableName(reference: string): string {
+  const trimmed = reference.trim();
+  const slash = trimmed.lastIndexOf("/");
+  return slash >= 0 ? trimmed.slice(slash + 1) : trimmed;
+}
+
 function listCaption(list: FactList | undefined, emptyLabel: string): string {
   if (!list || list.state === "unknown") return "Non établi";
   if (list.state === "not_applicable") return "Non applicable";
@@ -134,6 +157,36 @@ export function bilanReadMatchesSelection(input: {
   return input.requestSeq === input.currentSeq && input.selectedAttemptId === input.requestAttemptId;
 }
 
+export function uniqueConsultedSources<T extends { ref: string; coverage: string; versionOrSha?: string | null }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of items) {
+    const key = `${item.ref}|${item.versionOrSha ?? ""}|${item.coverage}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+export function gitTargetForReference(
+  reference: string,
+  consulted: Array<{ ref: string }> | null | undefined,
+): { repositoryId: string; path: string; ref: string } | null {
+  const direct = gitFileConsultation(reference);
+  if (direct) return direct;
+  for (const item of consulted ?? []) {
+    const git = gitFileConsultation(item.ref);
+    if (!git) continue;
+    if (git.path === reference || reference.endsWith(`/${git.path}`) || git.path.endsWith(`/${reference}`)) return git;
+  }
+  return null;
+}
+
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ block: "start" });
+}
+
 export function CanonicalBilanReading(props: {
   reading: CanonicalBilanReadingData;
   onDiscuss?: () => void;
@@ -141,41 +194,49 @@ export function CanonicalBilanReading(props: {
   onOpenContract?: () => void;
   onOpenPiece?: (piece: "sdk" | "handoff") => void;
   onOpenGitFile?: (target: { repositoryId: string; path: string; ref: string }) => void;
+  initialTab?: CanonicalBilanTab;
   openedOriginal?: string | null;
   onCloseOriginal?: () => void;
 }) {
-  const [tab, setTab] = useState<CanonicalBilanTab>("analyse");
+  const [tab, setTab] = useState<CanonicalBilanTab>(props.initialTab ?? "analyse");
   const reading = props.reading;
   const analysis = reading.restricted ? null : reading.analysis;
+  const businessFacts = reading.deliverables.facts.filter(isBusinessDeliverable);
+  const technicalFacts = reading.deliverables.facts.filter((fact) => (fact.source === "git" || fact.source === "manifest") && isTechnicalArtifact(fact.reference));
+  const consulted = uniqueConsultedSources(reading.sources.consulted ?? []);
+  const declaredCount = reading.deliverables.testsDeclared.state === "listed" ? reading.deliverables.testsDeclared.items.length : null;
+  const capturedCount = reading.deliverables.testsCaptured.state === "listed" ? reading.deliverables.testsCaptured.items.length : null;
+  const sha = reading.identity.workSha?.trim() || null;
   return (
     <div className="fig-realization-bilan fig-canonical-reading" data-testid="canonical-bilan" data-restricted={reading.restricted ? "true" : "false"} data-found={reading.found ? "true" : "false"}>
       <div className="fig-canonical-sticky">
-      <header className="fig-bilan-head">
-        <p className="fig-cv-kicker">{reading.identity.interventionTitle || "Réalisation"}</p>
-        <h2 className="fig-bilan-title">{reading.identity.contractTitle || "Bilan de la réalisation"}</h2>
-        <p className="fig-cv-meta">
-          {[
-            reading.identity.contractVersion != null ? `Contrat V${reading.identity.contractVersion}` : null,
-            readableAttemptStatus(reading.identity.status),
-          ].filter(Boolean).join(" · ")}
-        </p>
-        <div className="fig-bilan-nora-actions">
-          {props.onOpenContract ? (
-            <button type="button" className="fig-cv-link" data-testid="canonical-open-contract" onClick={props.onOpenContract}>Voir le contrat</button>
-          ) : null}
-          {reading.found && !reading.restricted && props.onDiscuss ? (
-            <button type="button" className="fig-cv-link" data-testid="canonical-discuss" onClick={props.onDiscuss}>En discuter avec Nora</button>
-          ) : null}
-        </div>
-      </header>
-      <nav className="fig-bilan-tabs fig-canonical-tabs" data-testid="canonical-bilan-tabs">
-        {(Object.keys(CANONICAL_BILAN_TABS) as CanonicalBilanTab[]).map((key) => (
-          <button key={key} type="button" className={tab === key ? "fig-bilan-tab is-active" : "fig-bilan-tab"} data-testid={`canonical-tab-${key}`} onClick={() => setTab(key)}>
-            {CANONICAL_BILAN_TABS[key]}
-          </button>
-        ))}
-      </nav>
+        <header className="fig-bilan-head">
+          <p className="fig-cv-kicker">{reading.identity.interventionTitle || "Réalisation"}</p>
+          <h2 className="fig-bilan-title">{reading.identity.contractTitle || "Bilan de la réalisation"}</h2>
+          <p className="fig-cv-meta">
+            {[
+              reading.identity.contractVersion != null ? `Contrat V${reading.identity.contractVersion}` : null,
+              readableAttemptStatus(reading.identity.status),
+            ].filter(Boolean).join(" · ")}
+          </p>
+          <div className="fig-bilan-nora-actions">
+            {props.onOpenContract ? (
+              <button type="button" className="fig-cv-link" data-testid="canonical-open-contract" onClick={props.onOpenContract}>Voir le contrat</button>
+            ) : null}
+            {reading.found && !reading.restricted && props.onDiscuss ? (
+              <button type="button" className="fig-cv-link" data-testid="canonical-discuss" onClick={props.onDiscuss}>En discuter avec Nora</button>
+            ) : null}
+          </div>
+        </header>
+        <nav className="fig-bilan-tabs fig-canonical-tabs" data-testid="canonical-bilan-tabs" role="tablist" aria-label="Bilan de réalisation">
+          {(Object.keys(CANONICAL_BILAN_TABS) as CanonicalBilanTab[]).map((key) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? "fig-bilan-tab is-active" : "fig-bilan-tab"} data-testid={`canonical-tab-${key}`} onClick={() => setTab(key)}>
+              {CANONICAL_BILAN_TABS[key]}
+            </button>
+          ))}
+        </nav>
       </div>
+      <div className="fig-canonical-scroll">
       {tab === "analyse" ? (
         <div data-testid="canonical-analyse">
           {!reading.found ? (
@@ -199,10 +260,16 @@ export function CanonicalBilanReading(props: {
                 <p className="fig-cv-kicker">Synthèse du bilan</p>
                 <SafeMarkdown content={analysis.synthesis} />
               </div>
-              <section className="fig-canonical-section" data-testid="canonical-section-analysis"><h3>Analyse détaillée</h3><SafeMarkdown content={analysis.analysis} /></section>
-              <section className="fig-canonical-section" data-testid="canonical-section-gaps"><h3>Écarts, réserves et limites</h3><SafeMarkdown content={analysis.gaps} /></section>
-              <section className="fig-canonical-section" data-testid="canonical-section-impact"><h3>Impact sur le projet</h3><SafeMarkdown content={analysis.impact} /></section>
-              <section className="fig-canonical-section" data-testid="canonical-section-recommendation"><h3>Recommandation</h3><SafeMarkdown content={analysis.recommendation} /></section>
+              <nav className="fig-canonical-jump" aria-label="Sections du bilan">
+                <button type="button" onClick={() => scrollToSection("canonical-detail")}>Analyse détaillée</button>
+                <button type="button" onClick={() => scrollToSection("canonical-limits")}>Écarts et limites</button>
+                <button type="button" onClick={() => scrollToSection("canonical-impact")}>Impact</button>
+                <button type="button" onClick={() => scrollToSection("canonical-recommend")}>Recommandation</button>
+              </nav>
+              <section className="fig-canonical-section" id="canonical-detail" data-testid="canonical-section-analysis"><h3>Analyse détaillée</h3><SafeMarkdown content={analysis.analysis} /></section>
+              <section className="fig-canonical-section" id="canonical-limits" data-testid="canonical-section-gaps"><h3>Écarts, réserves et limites</h3><SafeMarkdown content={analysis.gaps} /></section>
+              <section className="fig-canonical-section" id="canonical-impact" data-testid="canonical-section-impact"><h3>Impact sur le projet</h3><SafeMarkdown content={analysis.impact} /></section>
+              <section className="fig-canonical-section fig-canonical-recommend" id="canonical-recommend" data-testid="canonical-section-recommendation"><h3>Recommandation</h3><SafeMarkdown content={analysis.recommendation} /></section>
               {analysis.complements.length > 0 ? (
                 <section className="fig-canonical-section" data-testid="canonical-complements">
                   <h3>Compléments au bilan</h3>
@@ -221,69 +288,106 @@ export function CanonicalBilanReading(props: {
       ) : null}
       {tab === "livrables" ? (
         <div data-testid="canonical-livrables">
-          <h3>Inventaire des livrables</h3>
-          {reading.deliverables.facts.some((fact) => fact.source === "manifest" || fact.source === "git") ? (
+          <h3>Résultats de la réalisation</h3>
+          <div className="fig-canonical-stats">
+            <div className="fig-canonical-stat"><small>Livrables métier</small><strong>{businessFacts.length === 0 ? "Non établi" : businessFacts.length === 1 ? "1 document" : `${businessFacts.length} documents`}</strong></div>
+            <div className="fig-canonical-stat"><small>Tests et contrôles</small><strong>{declaredCount != null || capturedCount != null ? [declaredCount != null ? `${declaredCount} déclaré${declaredCount > 1 ? "s" : ""}` : null, capturedCount != null ? `${capturedCount} capturé${capturedCount > 1 ? "s" : ""}` : null].filter(Boolean).join(" · ") : "Non établi"}</strong></div>
+          </div>
+          <section className="fig-canonical-section">
+            <h3>Inventaire des livrables</h3>
+            {businessFacts.length > 0 ? (
+              <table className="fig-canonical-table">
+                <thead><tr><th>Fichier</th><th>Observation</th><th>Origine</th><th></th></tr></thead>
+                <tbody>
+                  {businessFacts.map((fact) => {
+                    const git = gitTargetForReference(fact.reference, consulted);
+                    return (
+                      <tr key={`${fact.reference}-${fact.observation}`}>
+                        <td><span className="fig-canonical-name">{readableName(fact.reference)}</span><small>{fact.reference}</small></td>
+                        <td>{fact.observation || "Observation non établie"}{fact.limit ? <small>{fact.limit}</small> : null}</td>
+                        <td>{proofLabel(fact.proofLevel)}</td>
+                        <td>{git && props.onOpenGitFile ? <button type="button" data-testid="canonical-open-deliverable" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : null}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            ) : (
+              <p data-testid="canonical-files-created">Inventaire détaillé non établi. {listCaption(reading.deliverables.filesCreated, "Aucun fichier créé n'est établi.")}</p>
+            )}
+            {technicalFacts.length > 0 ? <p className="fig-cv-meta">Les restitutions techniques, dont le Review Handoff, restent dans Sources et preuves. Elles ne sont pas des livrables métier.</p> : null}
+          </section>
+          <section className="fig-canonical-section">
+            <h3>Tests et vérifications</h3>
             <table className="fig-canonical-table">
-              <thead><tr><th>Référence</th><th>Observation</th><th>Origine</th><th>Limite</th></tr></thead>
+              <thead><tr><th>Contrôle</th><th>Résultat</th><th>Origine</th></tr></thead>
               <tbody>
-                {reading.deliverables.facts.filter((fact) => fact.source === "manifest" || fact.source === "git").map((fact) => (
-                  <tr key={`${fact.reference}-${fact.observation}`}><td>{fact.reference}</td><td>{fact.observation}</td><td>{proofLabel(fact.proofLevel)}</td><td>{fact.limit ?? ""}</td></tr>
+                <tr><td>Tests déclarés</td><td data-testid="canonical-tests-declared">{listCaption(reading.deliverables.testsDeclared, "Aucun")}</td><td>Fait propriétaire</td></tr>
+                <tr><td>Tests capturés</td><td data-testid="canonical-tests-captured">{listCaption(reading.deliverables.testsCaptured, "Aucun")}</td><td>Fait propriétaire</td></tr>
+                {(reading.sources.declaredByNora ?? []).map((item) => (
+                  <tr key={`${item.origin}-${item.label}`} data-testid="canonical-nora-reference"><td>{item.label}</td><td>Référence</td><td>{originLabel(item.origin)}</td></tr>
                 ))}
               </tbody>
             </table>
-          ) : (
-            <p data-testid="canonical-files-created">Inventaire détaillé non établi. {listCaption(reading.deliverables.filesCreated, "Aucun fichier créé n'est établi.")}</p>
-          )}
-          <h3>Tests et vérifications</h3>
-          <p data-testid="canonical-tests-declared">Déclarés : {listCaption(reading.deliverables.testsDeclared, "Non établi")}</p>
-          <p data-testid="canonical-tests-captured">Capturés : {listCaption(reading.deliverables.testsCaptured, "Non établi")}</p>
-          <p>Un test déclaré reste distinct d&apos;un test exécuté.</p>
-          {(reading.sources.declaredByNora ?? []).length > 0 ? (
-            <>
-              <h3>Références portées par Nora</h3>
-              {(reading.sources.declaredByNora ?? []).map((item) => (
-                <p key={`${item.origin}-${item.label}`} data-testid="canonical-nora-reference">{originLabel(item.origin)} · {item.label}</p>
-              ))}
-              <p>Ces références conservent leur origine. Elles ne sont pas des vérifications de Studio.</p>
-            </>
-          ) : null}
-          <h3>Publication Git</h3>
-          <div className="fig-canonical-git">
-            <p>{reading.identity.repository ? `Dépôt ${reading.identity.repository}` : "Dépôt non établi dans cette lecture."}</p>
-            <p>{reading.identity.workSha ? `Commit ${reading.identity.workSha}` : "Commit non établi."}</p>
-          </div>
+            <p className="fig-cv-meta">Une déclaration n&apos;est pas une vérification de Studio. Un fait propriétaire non établi reste non établi.</p>
+          </section>
+          <section className="fig-canonical-section">
+            <h3>Publication Git</h3>
+            <div className="fig-canonical-git">
+              <small>Dépôt</small>
+              <p>{reading.identity.repository || "Non établi dans cette lecture."}</p>
+              <small>Commit de référence</small>
+              <p>{sha ? <code title={sha}>{shortSha(sha)}</code> : "Non établi."}</p>
+              {sha && sha.length > 12 ? <p className="fig-canonical-fullsha">{sha}</p> : null}
+              <p className="fig-cv-meta">Un commit affiché n&apos;établit pas à lui seul qu&apos;une publication a été vérifiée.</p>
+            </div>
+          </section>
         </div>
       ) : null}
       {tab === "sources" ? (
         <div data-testid="canonical-sources">
-          <h3>Restitutions et pièces</h3>
-          <div className="fig-canonical-source"><strong>Contrat autorisé</strong><span>{reading.identity.contractVersion != null ? `Version ${reading.identity.contractVersion}` : "Version non établie"}</span>{props.onOpenContract ? <button type="button" onClick={props.onOpenContract}>Consulter</button> : null}</div>
-          <div className="fig-canonical-source"><strong>Rapport SDK original</strong><span>{reading.sources.sdkAvailable ? "Disponible" : "Non établi"}</span>{reading.sources.sdkAvailable && props.onOpenPiece ? <button type="button" data-testid="canonical-open-sdk" onClick={() => props.onOpenPiece?.("sdk")}>Consulter</button> : null}</div>
-          <div className="fig-canonical-source" data-testid="canonical-handoff"><strong>Review Handoff</strong><span>{handoffCaption(reading.sources.handoffStatus, reading.sources.handoffDetained)}{reading.sources.handoffConsulted ? " · consulté" : ""}</span>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
-          {props.openedOriginal ? (
-            <div className="fig-canonical-section" data-testid="canonical-original">
-              <button type="button" className="fig-cv-link" onClick={props.onCloseOriginal}>Fermer la pièce</button>
-              <SafeMarkdown content={props.openedOriginal} />
+          <section className="fig-canonical-section">
+            <h3>Restitutions et pièces</h3>
+            <p className="fig-cv-meta">Retrouver les originaux. Une pièce détenue n&apos;est pas une preuve de conformité.</p>
+            <div className="fig-canonical-source"><div><strong>Contrat autorisé</strong><small>{reading.identity.contractVersion != null ? `Version ${reading.identity.contractVersion}` : "Version non établie"}</small></div>{props.onOpenContract ? <button type="button" onClick={props.onOpenContract}>Consulter</button> : null}</div>
+            <div className="fig-canonical-source"><div><strong>Rapport SDK original</strong><small>{reading.sources.sdkAvailable ? "Disponible" : "Non établi"}</small></div>{reading.sources.sdkAvailable && props.onOpenPiece ? <button type="button" data-testid="canonical-open-sdk" onClick={() => props.onOpenPiece?.("sdk")}>Consulter</button> : null}</div>
+            <div className="fig-canonical-source" data-testid="canonical-handoff"><div><strong>Review Handoff</strong><small>{handoffCaption(reading.sources.handoffStatus, reading.sources.handoffDetained)}{reading.sources.handoffConsulted ? " · consulté" : ""}</small></div>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
+          </section>
+          <section className="fig-canonical-section">
+            <h3>Sources complémentaires</h3>
+            {!reading.found ? <p>Aucune investigation Nora n&apos;est enregistrée pour cette réalisation.</p> : null}
+            {reading.found && reading.sources.provenanceLimit === "CONSULTED_SOURCES_NOT_RECORDED" ? <p>La provenance consultée de ce bilan n&apos;est pas établie.</p> : null}
+            {(reading.sources.declaredByNora ?? []).map((item) => (
+              <div className="fig-canonical-source" key={`${item.origin}-${item.label}`}><div><strong>{item.label}</strong><small>{originLabel(item.origin)}</small></div></div>
+            ))}
+            {reading.restricted ? <p>Les sources devenues inaccessibles ne sont pas détaillées.</p> : consulted.map((item) => {
+              const git = gitFileConsultation(item.ref);
+              const title = git ? readableName(git.path) : consultedLabel(item.ref);
+              const detail = [git ? git.path : item.ref, item.coverage === "PARTIAL" ? "consultation partielle" : "consultée", git ? shortSha(git.ref) : item.versionOrSha ? shortSha(item.versionOrSha) : null].filter(Boolean).join(" · ");
+              return (
+                <div className="fig-canonical-source" key={`${item.ref}-${item.versionOrSha ?? ""}-${item.coverage}`}>
+                  <div><strong>{title}</strong><small>{detail}</small></div>
+                  {git && props.onOpenGitFile ? <button type="button" data-testid="canonical-open-git" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : null}
+                </div>
+              );
+            })}
+          </section>
+          <section className="fig-canonical-section">
+            <h3>Traçabilité</h3>
+            <div className="fig-canonical-git">
+              <small>Dépôt</small>
+              <p>{reading.identity.repository || "Non établi"}</p>
+              <small>Commit</small>
+              <p>{sha || "Non établi"}</p>
             </div>
-          ) : null}
-          <h3>Sources complémentaires</h3>
-          {!reading.found ? <p>Aucune investigation Nora n&apos;est enregistrée pour cette réalisation.</p> : null}
-          {reading.found && reading.sources.provenanceLimit === "CONSULTED_SOURCES_NOT_RECORDED" ? <p>La provenance consultée de ce bilan n&apos;est pas établie.</p> : null}
-          {(reading.sources.declaredByNora ?? []).map((item) => (
-            <p key={`${item.origin}-${item.label}`}>{originLabel(item.origin)} · {item.label}</p>
-          ))}
-          {reading.restricted ? <p>Les sources devenues inaccessibles ne sont pas détaillées.</p> : (reading.sources.consulted ?? []).map((item) => {
-            const git = gitFileConsultation(item.ref);
-            return (
-              <p key={`${item.ref}-${item.versionOrSha ?? ""}`}>
-                {git ? `${git.path} · ${git.ref.slice(0, 12)}` : consultedLabel(item.ref)} · {item.coverage === "PARTIAL" ? "partielle" : "consultée"}
-                {git && props.onOpenGitFile ? (
-                  <button type="button" data-testid="canonical-open-git" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button>
-                ) : null}
-              </p>
-            );
-          })}
+          </section>
         </div>
+      ) : null}
+      </div>
+      {props.openedOriginal ? (
+        <ConsultationWindow title="Pièce consultée" subtitle="Lecture de la pièce demandée" onClose={() => props.onCloseOriginal?.()} testId="canonical-original">
+          <SafeMarkdown content={props.openedOriginal} />
+        </ConsultationWindow>
       ) : null}
     </div>
   );
