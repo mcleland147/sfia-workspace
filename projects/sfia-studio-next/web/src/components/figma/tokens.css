@@ -8730,13 +8730,88 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   gap: 12px;
   margin: 10px 0 0;
 }
+.fig-canonical-jump {
+  padding: 8px 18px 10px;
+  border-bottom: 1px solid #2b3850;
+}
 .fig-canonical-jump button {
   background: none;
   border: 0;
-  color: #a9a2ff;
-  padding: 0;
+  border-bottom: 2px solid transparent;
+  color: #a3b0c7;
+  padding: 4px 0;
   font-size: 12px;
   cursor: pointer;
+}
+.fig-canonical-jump button.is-active {
+  color: #f3f5ff;
+  border-bottom-color: #7477ed;
+}
+.fig-canonical-jump button:focus-visible {
+  outline: 2px solid #a9a2ff;
+  outline-offset: 3px;
+}
+.fig-bilan-meta-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fig-bilan-meta-row .fig-bilan-nora-actions {
+  margin-left: auto;
+}
+.fig-canonical-discuss {
+  background: #7477ed !important;
+  color: #0f1420 !important;
+  font-weight: 700;
+}
+.fig-results-bilans-list .fig-tree-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.fig-results-bilans-list .fig-results-bilan-card {
+  padding: 6px 8px;
+  gap: 2px;
+  border-radius: 6px;
+}
+.fig-results-bilans-list .fig-results-bilan-title {
+  font-size: 13px;
+  font-weight: 550;
+}
+.fig-results-bilans-list .fig-results-bilan-meta,
+.fig-results-bilans-list .fig-results-bilan-kicker {
+  font-size: 11px;
+}
+.fig-results-bilans-list ul.fig-results-bilans-ul {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid #2b3850;
+}
+.fig-canonical-trace {
+  margin-top: 10px;
+}
+.fig-canonical-trace summary {
+  cursor: pointer;
+  color: #a3b0c7;
+  font-size: 12px;
+}
+.fig-canonical-trace p,
+.fig-canonical-trace code {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.fig-consultation-close {
+  background: #7477ed;
+  color: #0f1420;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 700;
+}
+.fig-consultation-window .fig-cv-title {
+  display: none;
 }
 .fig-canonical-stats {
   display: grid;
@@ -8782,7 +8857,6 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   font-weight: 650;
 }
 .fig-canonical-reading .safe-md {
-  max-width: 68ch;
   overflow-wrap: anywhere;
 }
 .fig-canonical-reading .safe-md h1,

@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 finition de lecture et livraison RECETTE
+
+Le texte du bilan utilise la largeur du panneau. La navigation des sections reste visible pendant la lecture. L'arborescence est plus légère. Les tests sans déclaration structurée ne sont plus présentés comme une absence de test. Les futurs bilans reçoivent une consigne de rédaction plus structurée, sans changement du contrat de sortie. Version `0.0.0-dev`. NO RELEASE.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX et livraison RECETTE
 
 Une production n'est ouverte que si le dépôt, le chemin et le commit forment une seule identité. Les fichiers observés ne sont plus comptés comme des documents métier. Les références de Nora ne sont plus des lignes de tests. Version `0.0.0-dev`. NO RELEASE. L'identité servie en RECETTE est celle du commit de cette livraison.

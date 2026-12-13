@@ -4032,7 +4032,7 @@ export default function ProjectPage() {
       {contractViewer && contractAsWindow ? (
         <ConsultationWindow
           title={contractViewer.title || "Contrat autorisé"}
-          subtitle={`Version ${contractViewer.version}. Le statut du contrat est distinct de l'état de la réalisation.`}
+          subtitle={`Version historique autorisée ${contractViewer.version}. L'état du contrat n'est pas l'état de la réalisation.`}
           testId="travail-contract-window"
           onClose={() => {
             setContractViewer(null);

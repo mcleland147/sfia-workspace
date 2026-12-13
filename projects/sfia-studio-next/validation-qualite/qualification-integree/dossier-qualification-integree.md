@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 finition livrée, revue visuelle finale en attente
+
+La lecture du bilan est élargie et la navigation des sections reste en place. La qualité rédactionnelle des futurs bilans n'est pas encore observée en production réelle. LOT A reste accepté avec réserves.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX livrée, revue visuelle en attente
 
 Les corrections d'identité et de présentation sont livrées pour revue dans l'application. La conformité visuelle du parcours Procura n'est pas prononcée avant l'observation de Morris. LOT A reste accepté avec réserves.

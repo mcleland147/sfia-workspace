@@ -4,9 +4,12 @@ import {
   gitTargetForReference,
   observationLabel,
   observedFileCount,
+  ownerListCaption,
+  pieceKindOfRef,
   productionReadDecision,
   proofLimitLabel,
   shortSha,
+  sourceTitle,
   uniqueConsultedSources,
 } from "@/components/figma/CanonicalBilanReading";
 
@@ -42,6 +45,17 @@ describe("bilan presentation", () => {
     expect(fileFactsForInventory(facts).map((fact) => fact.reference)).toEqual(["src/app.ts", "collection-manifest.json", "REVIEW-HANDOFF.md"]);
     expect(observedFileCount(facts)).toBe(2);
     expect(observedFileCount([])).toBeNull();
+  });
+
+  it("distinguishes an unknown test list from an empty one", () => {
+    expect(ownerListCaption(undefined, "declared")).toBe("Aucune déclaration structurée recensée");
+    expect(ownerListCaption({ state: "unknown", items: [] }, "declared")).toBe("Aucune déclaration structurée recensée");
+    expect(ownerListCaption({ state: "empty", items: [] }, "captured")).toBe("Aucune preuve capturée");
+    expect(ownerListCaption({ state: "not_applicable", items: [] }, "declared")).toBe("Non applicable");
+    expect(ownerListCaption({ state: "listed", items: ["vitest"] }, "declared")).toBe("vitest");
+    expect(pieceKindOfRef("d8:read_authorized_contract:tctr_1")).toBe("contract");
+    expect(pieceKindOfRef("d8:read_studio_qualification:efx_1")).toBeNull();
+    expect(sourceTitle("d8:read_studio_qualification:efx_1")).toBe("Qualification Studio historique");
   });
 
   it("keeps Nora references out of the owner test facts", () => {

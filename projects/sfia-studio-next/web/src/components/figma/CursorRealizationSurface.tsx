@@ -2298,7 +2298,7 @@ export function CursorRealizationSurface(props: {
                             <span className="fig-results-bilan-kicker">
                               {contract?.version != null ? `Contrat V${contract.version}` : "Contrat"}
                             </span>
-                            <span className="fig-results-bilan-title">
+                            <span className="fig-results-bilan-title" title={contract?.body.title || undefined}>
                               {contract?.body.title ||
                                 attemptActivityLabel(
                                   a.live.lastActivitySummary,
@@ -2323,7 +2323,7 @@ export function CursorRealizationSurface(props: {
           {inspecting && selectedAttempt ? (
             <ConsultationWindow
               title={viewerModel?.title || "Contrat autorisé"}
-              subtitle={selectedAttempt.plan.contractVersion != null ? `Version autorisée ${selectedAttempt.plan.contractVersion}. Le statut du contrat est distinct de l'état de la réalisation.` : "Le statut du contrat est distinct de l'état de la réalisation."}
+              subtitle={selectedAttempt.plan.contractVersion != null ? `Version historique autorisée ${selectedAttempt.plan.contractVersion}. L'état du contrat n'est pas l'état de la réalisation.` : "Version historique autorisée. L'état du contrat n'est pas l'état de la réalisation."}
               onClose={() => setInspection(false)}
               testId="results-contract-window"
             >

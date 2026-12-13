@@ -47,7 +47,7 @@ export function ConsultationWindow(props: {
           {props.subtitle ? <p className="fig-cv-kicker">{props.subtitle}</p> : null}
           <h2 id={titleId}>{props.title}</h2>
         </div>
-        <button type="button" className="fig-cv-link" data-testid="consultation-window-close" autoFocus onClick={props.onClose}>
+        <button type="button" className="fig-consultation-close" data-testid="consultation-window-close" autoFocus onClick={props.onClose}>
           Fermer
         </button>
       </header>
