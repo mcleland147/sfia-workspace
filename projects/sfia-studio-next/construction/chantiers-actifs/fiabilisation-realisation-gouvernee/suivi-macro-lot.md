@@ -1,10 +1,10 @@
 # SFIA Studio Next — Suivi de la fiabilisation de la réalisation gouvernée (N05–N06)
 
-**État courant — 12/12/2026, reprise après qualification S1–S4 :** voir §37 et la [décision Morris](../../../governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md). Les checkpoints précédents sont historiques ; RECETTE livrée, réception N05–N06 non prononcée.
+**État courant — 13/12/2026 :** N05–N06 reçus avec réserves par Morris ; intégration Git en attente. Voir §40, qui prévaut sur les checkpoints historiques. N07 non ouvert.
 
 **Version :** v0.2 — 11/12/2026, Europe/Paris, construction DEV
 **Rattachement :** R5 / ML5 ; qualification intégrée N05 (préparation) et N06 (réalisation).  
-**Statut courant :** N05 finalisation avec réserves ; N06 admission et supervision observées en LIVE, publication nominale non qualifiée ; simplification V0.2 implémentée en DEV, clôture technique avec réserves ; candidat favorable au gate de promotion RECETTE, voir §36.  
+**Statut courant :** N05 ACCEPTED WITH RESERVES ; N06 ACCEPTED WITH RESERVES ; RECETTE fe90fc85 ; intégration Git en attente ; ML5 OPEN / R5 IN PROGRESS.
 **Mode :** suivi évolutif non normatif, capitalisation des décisions déjà prises et des preuves ; ni nouvelle doctrine, ni Roadmap concurrente, ni spécification d'architecture adoptée.  
 **Autorité :** Morris arbitre et réceptionne ; ChatGPT prépare et revoit ; Cursor réalise la technique sous SFIA v2.6. Dans Studio, le Pilote autorise les effets par HumanDecision.  
 **Mandat documentaire :** GO Morris du 11/12 pour créer et publier ce seul document sur Git, emplacement délégué à ChatGPT. Contribution directe documentaire bornée (SEF §10), sur la branche dédiée `fix/next-governed-realization` créée depuis `main@c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Aucun droit de modifier main, de créer une PR, de merger ou de promouvoir n'en découle.
@@ -870,3 +870,33 @@ Ce lot corrige la cause établie de 24-R3 : la continuation avait les métadonn�
 Réserves maintenues : fraîcheur fournisseur S4-OBS-02, compositeur authentifié non rejoué, qualification de conformité réservée à N07. R5 IN PROGRESS. ML5 OPEN. N05 FINALIZATION IN PROGRESS. N06 RECEPTION NOT GRANTED. N07 DEFERRED. N08 NOT RUN. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Réception non prononcée.
 
 Verdict ChatGPT : DEV CANDIDATE REVIEWED — TARGETED CORRECTIONS REQUIRED BEFORE RECEPTION. Morris valide le mandat unique : Nora définit les travaux, actions Git et productions nécessaires, sans catégories de mandat ni contrôles sémantiques de compatibilité. Rapport SDK et handoff obligatoires, productions selon mission. [Décision §5](../../../governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md), [architecture §19](contrat-architecture-simplification-realisation.md), [registre §10](registre-anomalies-simplification-realisation.md). Ce checkpoint remplace les dispositions de séparation des mandats du §37. Le correctif qui suit retire les incompatibilités de catégorie et sépare la collecte du handoff. L'instruction de lancement demande ensuite `role: review-handoff`. Les anciens contrats ne font pas l'objet d'un adaptateur. Un seul correctif intégré : mandat/restitutions, lecteurs, post-persistance, tests et preuves. GO construction DEV et publication source candidate + handoff engineering ; réception, promotion, PR et merge séparés. R5 IN PROGRESS ; ML5 OPEN ; N06 RECEPTION NOT GRANTED ; N07 DEFERRED ; NO RELEASE ; NOT ADOPTED.
+
+## 40. Réception fonctionnelle N05–N06 avec réserves — 13/12/2026
+
+**Décision Morris :** « Je valide la réception N05–N06 avec les réserves identifiées. Go consolidation documentaire et préparation de l'intégration Git avant ouverture de N07. »
+
+N05 ACCEPTED WITH RESERVES — N06 ACCEPTED WITH RESERVES BY MORRIS. Sortie fonctionnelle N05–N06 validée le 13/12/2026 ; intégration Git en attente. N07 prochaine capacité, non ouverte ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+### Périmètre reçu et identité
+Candidat technique `fe90fc85f78f63b28f8304b36d36c40509042930`, arbre web `9b2f0d15e62d9e87ea42922db40fa0ca04d7cafb` rapporté ; RECETTE port 3200, BUILD_ID `CFfpaMBzm6E9HZ0O0Z2fd`, delivery `recette-ml5-fe90fc85-20261213T003444Z`, schéma 032, version 0.0.0-dev. [Construction finale](https://github.com/mcleland147/sfia-workspace/blob/6aa350e9e3f69ff6d206cbc5a43184dd7e325634/sfia-review-handoff/latest-chatgpt-review.md) : 130 tests ciblés/13 fichiers et build PASS rapportés, tsc global en erreur sur tests déclarés préexistants (antériorité non vérifiée). [Promotion](https://github.com/mcleland147/sfia-workspace/blob/d9b32d55ffb88ab8ce7c0a3072546030bee74489/sfia-review-handoff/latest-chatgpt-review.md) : handoff FULL vérifié, sauvegarde, données et DEV conservés selon Cursor, rollback disponible non exercé. État local NON OBSERVÉ ChatGPT. Le candidat technique et le SHA documentaire d'intégration restent distincts.
+
+### Qualification et preuves
+| Parcours | Résultat et niveau de preuve |
+|---|---|
+| S0 | PASS utilisateur sur 33c4cb39. |
+| S1–S2 | Préparation et révision fonctionnelles ; interdiction artificielle du handoff et restitution post-persistance irrégulière observées. |
+| S3 | PASS fonctionnel Morris sur refus ; absence d'effet fournisseur non vérifiée indépendamment. |
+| S4 | LIVE analyse sur 33c4cb39 ; rapport SDK et handoff consultables, aucune production métier ; [commit handoff](https://github.com/mcleland147/chantiers360/commit/af5c4879e98fe4cc10f6536c56a1da9e3e6094e9) vérifié à distance, pas de modification de code métier. |
+| S5 | LIVE production sur 33c4cb39 ; rapport SDK, handoff et livrable distincts ; [commit](https://github.com/mcleland147/chantiers360/commit/900750a8175a703578b1013754236b80039f26ac) vérifié à distance ; APPROVAL-REFUSAL-DESIGN.md et handoff dans le même commit, pas de nouveau manifeste ni modification de code métier. |
+| S6 / CA07 | DEFERRED BY MORRIS — LIVE NOT RUN ; fonctionnement STOP conservé. Non requis pour la réception immédiate ; pas de claim de preuve LIVE. |
+| S7 | PASS rapporté par Morris : fermeture, réouverture, rafraîchissement, états et données conservés ; DB non vérifiée indépendamment. |
+| RT01 | PARTIAL PASS sur fe90fc85 : V1/V2 préparées, comparaison de contenu exacte et aucune demande de retransmission lors du retest ; Nora indique encore en V1 que l'écriture n'est pas confirmée malgré enregistrement ; exclusion générale de publication maintenue. Aucun nouveau dispatch observé. |
+| RT02 | PASS fonctionnel sur fe90fc85 : Nora retrouve S4/S5 sans identifiant fourni, synthétise leurs résultats et les sept arbitrages ouverts, cite le livrable et son SHA ; comparaison ChatGPT avec les deux handoffs et le document Git conforme. Consultation des rapports SDK déclarée par Nora ; traces des appels de lecture et absence d'effet fournisseur non vérifiées indépendamment. |
+
+Les preuves LIVE S4/S5 restent attachées à 33c4cb39, pas au candidat fe90fc85. RT01/02 sont des observations de conversation LIVE et non une nouvelle réalisation Cursor. Aucune réception métier des productions Procura ni qualification de conformité N07 n'est induite.
+
+### Réserves acceptées et trajectoire
+Voir [registre §12](registre-anomalies-simplification-realisation.md) pour propriétaires, impacts et sorties. Les écarts ne sont pas déclarés résolus. Aucun nouveau cycle N05–N06 préventif ; transfert ciblé vers N07–N08 ou dette différée selon la nature. Aucun changement de doctrine ni nouvel arbitrage technique. Les limites de lecture longue et de budget non démontrées en LIVE restent réservées, sans augmentation des budgets.
+
+### Gate Git
+GO Morris de réception et consolidation documentaire sur la branche candidate ; pas de PR, merge, suppression de branche, nouvelle livraison, STABLE ou adoption autorisés. Base technique fe90fc85 ; main c2fd6f0551ae396d07a6e1d108a7b906b1702a43. Consolidation factuelle des documents existants sans changement produit. Comparaison et contrôle de CI/PR avant décision d'intégration. N07 s'ouvre après intégration sous GO distinct ; ML5 et R5 restent ouverts.
