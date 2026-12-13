@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.6 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.7 — dossier de travail candidat, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -235,7 +235,7 @@ Travail reste le canal d'investigation, de l'annonce synthétique et de la discu
 
 ### 4.6. Références de conception et suite
 
-Le wireframe interactif présenté à Morris le 13/12/2026 a utilisé les réalisations historiques Procura S4/S5 (§3.3) et un exemple de revue engineering : [Review Pack N05–N06](https://github.com/mcleland147/sfia-workspace/blob/6aa350e9e3f69ff6d206cbc5a43184dd7e325634/sfia-review-handoff/latest-chatgpt-review.md). Les appréciations de démonstration étaient illustratives, pas des bilans N07 produits. Le sélecteur de projet et le raccourci Voir les restitutions sont explicitement rejetés pour le produit. Les captures existantes et le code `RealizationBilan.tsx` constituent le point de départ de l'adaptation, non le contrat visuel cible. Figma n'est plus accessible à Morris ; aucun nouvel écran Figma n'est requis. La référence HTML autonome des trois onglets est conservée au §4.7. Elle porte uniquement sur le panneau droit, et non sur la refonte de l'espace projet ni de l'arborescence à gauche.
+Le wireframe interactif présenté à Morris le 13/12/2026 a utilisé les réalisations historiques Procura S4/S5 (§3.3) et un exemple de revue engineering : [Review Pack N05–N06](https://github.com/mcleland147/sfia-workspace/blob/6aa350e9e3f69ff6d206cbc5a43184dd7e325634/sfia-review-handoff/latest-chatgpt-review.md). Les appréciations de démonstration étaient illustratives, pas des bilans N07 produits. Le sélecteur de projet et le raccourci Voir les restitutions sont explicitement rejetés pour le produit. Les captures existantes et le code `RealizationBilan.tsx` constituent le point de départ de l'adaptation, non le contrat visuel cible. Précision Morris du 13/12 : les écrans Figma existants restent consultables ; le compte ne permet plus leur édition ou la création de nouvelles maquettes, selon Morris. Cursor peut les consulter si son accès effectif le permet, pour la cohérence avec l'existant. Aucun nouvel écran Figma n'est requis. La référence HTML autonome des trois onglets est conservée au §4.7. Elle porte uniquement sur le panneau droit, et non sur la refonte de l'espace projet ni de l'arborescence à gauche.
 
 La prochaine étape consiste à établir la correspondance des informations avec ces trois onglets et quatre sections, en distinguant données déjà détenues, contenu libre produit par Nora et références nécessaires. Définir ensuite la transmission, la persistance et les projections sur les mécanismes existants ; ne pas confondre structure de présentation et schéma physique. La taxonomie d'avis, la représentation éventuelle des écarts en données, les modalités de révision et les protections techniques restent à instruire, seulement selon les usages réels. Pas de nouveau gate ou moteur.
 
@@ -318,6 +318,44 @@ document.querySelectorAll('[data-dialog]').forEach(b=>b.addEventListener('click'
 ```
 <!-- END WIREFRAME BILAN N07 -->
 
+### 4.8. Contrat de données Nora → Studio — proposition de conception
+
+Le besoin découle des trois onglets validés et non d'un inventaire de champs historiques. Le présent contrat décrit l'information logique à transmettre et projeter, non un schéma JSON ou physique arrêté. Une seule production cognitive complète du bilan ; aucun nouveau moteur de qualification ni analyse supplémentaire pour alimenter les autres onglets.
+
+**En-tête — identité et contexte de consultation :** intervention, titre de réalisation, contrat/version exacts, tentative, état réel, dates connues, références d'accès au contrat et au suivi. Studio les résout auprès des propriétaires D7/D8 à partir de la tentative effectivement ciblée ; Nora ne les recopie pas et ne fabrique pas d'identifiants. Le lien avec la cible, le projet/Pilote, le travail cognitif, la provenance, la date et l'identité de la version de bilan relèvent de l'enregistrement applicatif. Les références antérieures ou externes ne deviennent pas des cibles de requalification.
+
+**Onglet Analyse Nora — cinq contenus rédactionnels séparément présentables :**
+
+| Information logique | Fournisseur | Usage |
+| --- | --- | --- |
+| Synthèse courte | Nora | Première lecture et message conversationnel concis après enregistrement |
+| Analyse détaillée | Nora | Contenu complet, librement organisé en Markdown, adapté à la mission |
+| Écarts, réserves et limites | Nora | Raisonnement sur écarts, insuffisances de preuve, contradictions et risques ; texte libre |
+| Impact sur le projet | Nora | Conséquences contextualisées ; texte libre |
+| Recommandation | Nora | Suite proposée et argumentée ; texte libre, aucun effet ni obligation |
+
+Studio applique le contrat visuel §4.2 à ces contenus. Il ne découpe pas un texte global par reconnaissance de titres, ne reconstitue pas le raisonnement et ne calcule pas un verdict. Les cinq contenus correspondent à cinq zones utiles, pas nécessairement à cinq colonnes de base ou à cinq appels. Leur présence structure la présentation ; elle n'impose ni longueur minimale ni sous-titres internes, ni affirmation de conformité. Une non-applicabilité ou une limite réelle peut être formulée en une phrase. Aucun avis énuméré supplémentaire, score, gravité ou statut de traitement par écart n'est nécessaire pour l'UX validée ; ne pas en créer par anticipation. La conservation éventuelle des champs historiques pour compatibilité reste à instruire.
+
+**Onglet Livrables & vérifications — projection des faits disponibles et compléments utiles :**
+
+| Élément | Source prioritaire | Complément Nora si nécessaire |
+| --- | --- | --- |
+| Fichier/livrable, opération, référence de consultation | Production détenue, diff Git ou autres observations déjà corrélées | Identifier un livrable/une modification déclarés dans le rapport ou vérifiés lors de sa propre lecture |
+| Test ou contrôle, résultat, portée et origine | Traces réellement détenues et informations de restitution déjà structurées | Restituer les tests/contrôles lus dans le rapport ou le handoff, en les attribuant à Cursor ; indiquer ce que Nora a effectivement vérifié |
+| Publication Git (branche, commit, portée) | Données D7/D9 observées et disponibles | Compléter par références et constats issus des consultations Git autorisées ; ne pas convertir une déclaration en publication constatée |
+
+Constat as-built sur main@3532536d : `realization-dossier.ts` L29–86 définit FactList, DossierFact, RestitutionReading, les identités, les listes de fichiers/tests et les observations ; L207–285 exploite le manifeste lorsqu'il existe, le résultat de validateSdkReportText et les productionRefs Git. `qualification/route.ts` L79–141 projette encore plusieurs listes directement depuis le manifeste. Sans ancien format structuré, des listes peuvent rester inconnues alors que le texte original est accessible. Ne pas réintroduire de manifeste ni de format de rapport obligatoire pour remplir le tableau. La présence d'un champ ne prouve pas sa couverture effective. Réutiliser les données établies ; laisser Nora proposer les compléments utiles sous forme directement présentable, avec référence et nature de l'observation. Si une liste n'est pas établie, la présenter comme telle ; ne pas la confondre avec une liste vide constatée ou un élément non applicable.
+
+**Onglet Sources & preuves :** Studio expose les restitutions et leurs références détenues, l'accès courant et les métadonnées exactes. Nora désigne les références effectivement pertinentes pour l'analyse (contrat, documents, anciens bilans, Git, autres sources autorisées). Exploiter le journal de lectures existant et les références résolues, sans reconstruire artificiellement les sources. Une pièce disponible mais non lue reste consultable comme pièce de la réalisation, non comme source consultée. Les éventuels compléments de Nora identifient la source, la version ou le périmètre et ce qu'elle permet d'établir. Une référence non résolue ne doit pas devenir un lien de preuve vérifié. Les droits restent appliqués lors de la consultation et les contenus dérivés sensibles suivent les protections existantes.
+
+**Règle de composition candidate :** présenter les observations propriétaires sans modification de leur nature ; ajouter les compléments Nora avec attribution et référence, éviter les doublons par identité de source lorsque cela est possible, sans rapprochement sémantique complexe. En cas de divergence, conserver les deux origines et laisser Nora expliquer l'écart dans son analyse. Un test déclaré PASS n'est pas un test observé PASS ; une lecture de code ne prouve pas son comportement runtime. Le bilan ne crée pas une nouvelle vérité Git. Les compléments de restitution ne modifient pas les pièces originales ou la source de vérité applicative. Aucun registre de faits parallèle ni moteur de déduplication global n'est demandé.
+
+**Transmission et matérialisation — piste à qualifier :** réutiliser le principe de production typée déjà utilisé en N05 : un contenu explicitement destiné à être enregistré, distinct du texte de réponse. Dans `cursor-contract-production-tool.ts` L134–149 le tool capture les arguments sans écrire ; `conversation/service.ts` L2410–2440 effectue l'admission durable et vérifie la propriété du tour avant matérialisation. La production de bilan ne doit pas hériter du contrat d'exécution ou de ses gates. Évaluer une transmission unique comportant les cinq contenus, les compléments factuels utiles et les références pertinentes ; le contexte applicatif fournit l'identité exacte. Studio persiste, confirme le résultat réel et projette le même bilan dans les surfaces. Aucune relance cognitive dédiée à la mise en forme, aucun parsing de la réponse conversationnelle, aucun passage préalable par un verdict Studio. La synthèse conversationnelle courte est produite à partir de la même investigation et n'annonce l'enregistrement qu'après confirmation effective.
+
+**Écart historique à traiter :** `realization-analysis.ts` L127–210 interprète une réponse JSON avec opinion obligatoire et références de journal ; L662–730 exige une qualificationId existante, un snapshot et une identité corrélée pour attacher l'analyse. La réutilisation des protections utiles et de la persistance doit être étudiée sans reconduire la dépendance au verdict préalable. La présence du stockage historique ne décide pas de son adaptation physique. À qualifier avant construction : consommateurs, versionnement/révision, concurrence/reprise, limites de lecture, protection des droits, transmission des références, et exposition effective dans la conduite cognitive ordinaire. Les arbitrages de stockage, de schéma, de ressources et d'autorité restent distincts.
+
+**Statut :** proposition de contrat logique à discuter avec Morris. Elle concrétise l'UX confirmée sans figer la structure technique. Le prochain approfondissement porte sur la forme de transmission et l'adaptation des mécanismes existants ; aucune construction, migration ou suppression n'est autorisée par cette proposition.
+
 ## 5. Partie technique — état actuel et zones d'évolution
 
 Constats de lecture Git sur la référence du dossier ; état local, DB, configuration effective et runtime NON OBSERVÉS. Aucun test exécuté dans le cadre de ce document. Les consommateurs et interactions restent à cartographier intégralement avant construction.
@@ -364,7 +402,7 @@ La conception devra qualifier en particulier : exposition effective des outils a
 | Fondements et Chat First | Principes confirmés par Morris en conversation | Compléter les mécanismes et invariants techniques, sans rouvrir gratuitement les principes |
 | Autonomie et accès aux sources | Orientation confirmée ; couverture exhaustive non établie | Inventaire ciblé des outils, restrictions, droits et sources réellement accessibles |
 | Continuation adaptative au-delà de 300k | Orientation confirmée ; solution technique non décidée | Analyse de faisabilité et d'impact selon §5.2, puis arbitrage si changement structurant |
-| Contrat fonctionnel du bilan | v0.5 — principes confirmés, contenu interne libre et structuration de présentation confirmés au §4 | Définir la correspondance des informations, transmission minimale, références et révision |
+| Contrat fonctionnel du bilan | v0.7 — principes et UX confirmés ; contrat logique de données proposé au §4.8 | Arbitrer les compléments factuels, références et transmission ; approfondir persistance/révision |
 | Restitution au Pilote | Organisation UX confirmée ; référence visuelle HTML autonome intégrée au §4.7, sans Figma ; évolution ciblée du panneau droit | Correspondance des informations et qualification technique de la visionneuse ; affiner le rendu en construction |
 | Architecture technique détaillée | Candidat incomplet | Consolidation des responsabilités et contrats, stratégie KEEP/ADAPT/RETIRE et preuves |
 | Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
