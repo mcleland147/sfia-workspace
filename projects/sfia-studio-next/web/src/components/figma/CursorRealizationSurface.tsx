@@ -31,7 +31,7 @@ import {
   preEffectResumeOpen,
   resumablePreparedAttempt,
 } from "./realization-presentation";
-import { CanonicalBilanReading, bilanReadMatchesSelection, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
+import { CanonicalBilanReading, bilanReadMatchesSelection, openedPieceStillCurrent, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
 import {
   RealizationBilan,
   type RealizationAnalysisView,
@@ -505,7 +505,8 @@ export function CursorRealizationSurface(props: {
   const [canonicalReading, setCanonicalReading] = useState<CanonicalBilanReadingData | null>(null);
   const bilanReadSeq = useRef(0);
   const bilanSelectionRef = useRef<string | null>(null);
-  const [openedPiece, setOpenedPiece] = useState<string | null>(null);
+  const [openedPiece, setOpenedPiece] = useState<{ attemptId: string; text: string } | null>(null);
+  const pieceReadSeq = useRef(0);
   const [bilanTab, setBilanTab] = useState<BilanTab>(props.referencePreview?.tab ?? "synthese");
   const [status, setStatus] = useState("");
   const [statusExact, setStatusExact] = useState("");
@@ -926,6 +927,8 @@ export function CursorRealizationSurface(props: {
     }
     const requestSeq = ++bilanReadSeq.current;
     bilanSelectionRef.current = attempt.attemptId;
+    pieceReadSeq.current += 1;
+    setOpenedPiece(null);
     setSelectedAttempt(attempt);
     setBusy(true);
     try {
@@ -2296,7 +2299,7 @@ export function CursorRealizationSurface(props: {
           <div className="fig-results-dossier" data-testid="results-dossier">
             {canonicalReading && selectedAttempt && canonicalReading.identity.attemptId === selectedAttempt.attemptId ? (
               <>
-              {openedPiece ? <pre data-testid="canonical-piece">{openedPiece}</pre> : null}
+              {openedPiece && openedPiece.attemptId === selectedAttempt.attemptId ? <pre data-testid="canonical-piece">{openedPiece.text}</pre> : null}
               <CanonicalBilanReading
                 reading={canonicalReading}
                 onOpenContract={() => {
@@ -2307,20 +2310,30 @@ export function CursorRealizationSurface(props: {
                   }
                 }}
                 onOpenPiece={(piece) => {
+                  const attemptId = selectedAttempt.attemptId;
+                  const requestSeq = ++pieceReadSeq.current;
+                  const accept = (text: string) => {
+                    if (!openedPieceStillCurrent({
+                      pieceAttemptId: attemptId,
+                      selectedAttemptId: bilanSelectionRef.current,
+                      requestSeq,
+                      currentSeq: pieceReadSeq.current,
+                    })) return;
+                    setOpenedPiece({ attemptId, text });
+                  };
                   if (piece === "sdk") {
                     const access = selectedAttempt.live.tripleRestitution?.sdk?.currentAccess;
                     const blocked = access === "inaccessible" || access === "unidentified" || access === "not_collected";
                     const text = selectedAttempt.live.sdkOriginalReport?.originalText?.trim();
-                    setOpenedPiece(!text || blocked ? "Rapport SDK non accessible." : text);
+                    accept(!text || blocked ? "Rapport SDK non accessible." : text);
                     return;
                   }
-                  void fetch(`/api/projects/${props.projectId}/realization/attempts/${selectedAttempt.attemptId}/handoff`)
+                  void fetch(`/api/projects/${props.projectId}/realization/attempts/${attemptId}/handoff`)
                     .then((res) => res.json())
-                    .then((body: { handoff?: { reportMarkdown?: string | null } | null; currentAccess?: string }) => {
-                      const text = body.handoff?.reportMarkdown?.trim();
-                      setOpenedPiece(text || "Review Handoff non accessible.");
+                    .then((body: { handoff?: { reportMarkdown?: string | null } | null }) => {
+                      accept(body.handoff?.reportMarkdown?.trim() || "Review Handoff non accessible.");
                     })
-                    .catch(() => setOpenedPiece("La lecture du Review Handoff a échoué."));
+                    .catch(() => accept("La lecture du Review Handoff a échoué."));
                 }}
                 onDiscuss={() => {
                   props.onDiscussWithNora?.({

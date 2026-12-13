@@ -188,17 +188,42 @@ function attemptIdsConsultedByTurn(resultJson: string | null | undefined): strin
   return [...ids];
 }
 
-/** A turn whose own binding or an actually introduced source is no longer consultable. */
+function bilanAttemptIdFromResult(resultJson: string | null | undefined): string | null {
+  if (!resultJson) return null;
+  try {
+    const parsed = JSON.parse(resultJson) as { realizationBilan?: { attemptId?: string } };
+    const attemptId = parsed.realizationBilan?.attemptId;
+    return typeof attemptId === "string" && attemptId.trim() ? attemptId : null;
+  } catch {
+    return null;
+  }
+}
+
+async function recordedBilanRestricted(pilotId: string, resultJson: string | null | undefined): Promise<boolean> {
+  const attemptId = bilanAttemptIdFromResult(resultJson);
+  if (!attemptId) return false;
+  const attempt = (
+    await db
+      .select({ projectId: effectAttempts.projectId, pilotId: effectAttempts.pilotId })
+      .from(effectAttempts)
+      .where(eq(effectAttempts.id, attemptId))
+      .limit(1)
+  )[0];
+  if (!attempt || attempt.pilotId !== pilotId) return true;
+  const { isCanonicalBilanRestricted } = await import("@/domains/proofs/realization-bilan");
+  return isCanonicalBilanRestricted({ pilotId, projectId: attempt.projectId, attemptId });
+}
+
+/** A turn whose own binding, an introduced source, or its recorded bilan can no longer be restituted. */
 export async function dependentSelectionRestricted(
   pilotId: string,
   resultJson: string | null | undefined,
 ): Promise<boolean> {
   const attemptIds = attemptIdsConsultedByTurn(resultJson);
-  if (attemptIds.length === 0) return false;
   for (const attemptId of attemptIds) {
     if (!(await attemptStillConsultable(pilotId, attemptId))) return true;
   }
-  return false;
+  return recordedBilanRestricted(pilotId, resultJson);
 }
 
 /**
@@ -230,6 +255,7 @@ export async function withheldAssistantMessageIds(
       }
       if (!allowed) blocked = true;
     }
+    if (!blocked && await recordedBilanRestricted(pilotId, turn.resultJson)) blocked = true;
     if (blocked) masked.add(turn.assistantMessageId);
   }
   return masked;

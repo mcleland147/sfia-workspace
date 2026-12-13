@@ -37,7 +37,7 @@ import {
 } from "@/domains/proofs/realization-bilan";
 import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
 import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
-import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
+import { listMessages, listTurnProjections, postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { createProjectCommand } from "@/domains/preparation/create-project";
@@ -445,9 +445,8 @@ describe("canonical realization bilan", () => {
     expect(turn.turnProjection?.references?.some((reference) => reference.kind === "bilan" && reference.resourceId === spoken.attemptId)).toBe(true);
     const stored = await readRealizationBilan(spoken);
     expect(stored.found && !stored.restricted && stored.bilan.recommendation).toBe("Issue du tour.");
-    await db.update(messages).set({
-      content: `Bilan enregistré.\n\n${body.synthesis}\n${body.analysis}`,
-    }).where(eq(messages.id, turn.assistantMessageId!));
+    const paraphrase = "Nora retient que le travail documentaire est publié et que les arbitrages restent ouverts.";
+    await db.update(messages).set({ content: paraphrase }).where(eq(messages.id, turn.assistantMessageId!));
     await db.update(effectAttempts).set({
       planJson: JSON.stringify({
         kind: "CURSOR_EXECUTION",
@@ -460,9 +459,9 @@ describe("canonical realization bilan", () => {
     }).where(eq(effectAttempts.id, spoken.attemptId));
     const hidden = await listMessages(spoken.pilotId, spoken.preparationId);
     const assistant = hidden.find((item) => item.id === turn.assistantMessageId);
+    expect(assistant?.content ?? "").not.toContain(paraphrase);
     expect(assistant?.content ?? "").not.toContain(body.synthesis);
-    expect(assistant?.content ?? "").not.toContain(body.analysis);
-    expect(assistant?.content ?? "").toContain("Bilan enregistré.");
+    expect("withheld" in (assistant ?? {}) && (assistant as { withheld?: boolean }).withheld).toBe(true);
   });
 
   it("does not duplicate two concurrent complements or two rectifications of the same state", async () => {
@@ -1093,5 +1092,95 @@ describe("canonical realization bilan", () => {
     expect(rectified.bilan.references?.[0]?.label).toBe("Contrat exact");
     expect(rectified.bilan.rectifications).toHaveLength(1);
     expect(rectified.bilan.recommendation).toBe(body.recommendation);
+  });
+
+  it("masks a paraphrased reply when a complementary git source is withdrawn", async () => {
+    const world = await seed();
+    const authId = newId("iauth");
+    const repositoryId = newId("arepo");
+    await db.insert(integrationAuthorizations).values({
+      id: authId,
+      pilotId: world.pilotId,
+      provider: "github",
+      status: "CONNECTED",
+      metadataJson: "{}",
+    });
+    await db.insert(authorizedRepositories).values({
+      id: repositoryId,
+      pilotId: world.pilotId,
+      authorizationId: authId,
+      owner: "studio",
+      name: "notes",
+      fullName: `studio/notes-${repositoryId.slice(-6)}`,
+      status: "ACTIVE",
+    });
+    await db.insert(projectGitLinks).values({
+      id: newId("glink"),
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      repositoryId,
+      status: "ATTACHED",
+    });
+    const fence = await fenceFor(world);
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      consulted: [{ ref: `git-file:${repositoryId}:notes/cadrage.md@main`, kind: "GIT", coverage: "CONSULTED", versionOrSha: "main" }],
+      turnFence: fence,
+    });
+    expect(created.result).toBe("created");
+    const paraphrase = "Le document est en ligne et les choix métier restent ouverts.";
+    const messageId = newId("msg");
+    const convs = await db.select().from(conversations).where(eq(conversations.preparationId, world.preparationId));
+    const conv = convs.find((item) => item.id !== world.conversationId) ?? convs[0]!;
+    await db.insert(messages).values({
+      id: messageId,
+      conversationId: conv.id,
+      role: "assistant",
+      content: paraphrase,
+      status: "COMPLETE",
+      ordinal: 1,
+    });
+    const command = (await db.select().from(conversationTurnCommands).where(eq(conversationTurnCommands.id, fence.commandId)))[0]!;
+    const previous = JSON.parse(command.resultJson || "{}") as Record<string, unknown>;
+    await db.update(conversationTurnCommands).set({
+      conversationId: conv.id,
+      status: "COMPLETE",
+      assistantMessageId: messageId,
+      clientTurnKey: "replay-paraphrase",
+      requestFingerprint: turnFingerprint("Reprendre la réponse"),
+      resultJson: JSON.stringify({
+        ...previous,
+        realizationBilan: {
+          result: "created",
+          attemptId: world.attemptId,
+          contentFingerprint: "a".repeat(64),
+          reason: null,
+        },
+      }),
+    }).where(eq(conversationTurnCommands.id, fence.commandId));
+    const visible = await listMessages(world.pilotId, world.preparationId);
+    expect(visible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
+    await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const hidden = await listMessages(world.pilotId, world.preparationId);
+    const masked = hidden.find((item) => item.id === messageId);
+    expect(masked?.content ?? "").not.toContain(paraphrase);
+    expect(masked?.content ?? "").not.toContain(body.synthesis);
+    expect("withheld" in (masked ?? {})).toBe(true);
+    const projections = await listTurnProjections(world.pilotId, world.preparationId);
+    expect(projections.some((item) => item.references?.some((reference) => reference.kind === "bilan"))).toBe(false);
+    const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre la réponse", {
+      clientTurnKey: "replay-paraphrase",
+    });
+    expect(replay.idempotentReplay).toBe(true);
+    expect(JSON.stringify(replay)).not.toContain(paraphrase);
+    expect(JSON.stringify(replay)).not.toContain(body.synthesis);
+    const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId));
+    expect(rows).toHaveLength(1);
+    await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
+    const restored = await listMessages(world.pilotId, world.preparationId);
+    expect(restored.find((item) => item.id === messageId)?.content).toContain(paraphrase);
+    const readable = await readRealizationBilan(world);
+    expect(readable.found && !readable.restricted).toBe(true);
   });
 });

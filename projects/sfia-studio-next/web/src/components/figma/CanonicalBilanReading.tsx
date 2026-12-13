@@ -61,6 +61,15 @@ function listCaption(list: FactList | undefined, emptyLabel: string): string {
   return list.items.join(", ");
 }
 
+export function openedPieceStillCurrent(input: {
+  pieceAttemptId: string;
+  selectedAttemptId: string | null;
+  requestSeq: number;
+  currentSeq: number;
+}): boolean {
+  return input.requestSeq === input.currentSeq && input.selectedAttemptId === input.pieceAttemptId;
+}
+
 export function bilanReadMatchesSelection(input: {
   requestAttemptId: string;
   selectedAttemptId: string | null;

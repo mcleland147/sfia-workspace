@@ -529,39 +529,6 @@ export async function listMessages(pilotId: string, preparationId: string) {
   // E07 — project technical mission dumps as métier text (no DB rewrite).
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
-  const commands = await db
-    .select({
-      assistantMessageId: conversationTurnCommands.assistantMessageId,
-      resultJson: conversationTurnCommands.resultJson,
-    })
-    .from(conversationTurnCommands)
-    .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
-  const bilanAttemptByMessage = new Map<string, string>();
-  for (const command of commands) {
-    if (!command.assistantMessageId || !command.resultJson) continue;
-    try {
-      const parsed = JSON.parse(command.resultJson) as { realizationBilan?: { attemptId?: string } };
-      if (parsed.realizationBilan?.attemptId) {
-        bilanAttemptByMessage.set(command.assistantMessageId, parsed.realizationBilan.attemptId);
-      }
-    } catch {
-      /* ignore */
-    }
-  }
-  const { redactRestrictedBilanText } = await import("@/domains/proofs/realization-bilan");
-  const redacted = new Map<string, string>();
-  if (ctx.project?.id) {
-    for (const [messageId, attemptId] of bilanAttemptByMessage) {
-      const row = rows.find((item) => item.id === messageId);
-      if (!row || row.role !== "assistant") continue;
-      redacted.set(messageId, await redactRestrictedBilanText({
-        pilotId,
-        projectId: ctx.project.id,
-        attemptId,
-        content: row.content,
-      }));
-    }
-  }
   return rows.map((m) => {
     if (masked.has(m.id)) {
       return {
@@ -591,8 +558,7 @@ export async function listMessages(pilotId: string, preparationId: string) {
           "Cette entrée est un suivi de mission. Ce n'est pas une réponse de Nora.",
       };
     }
-    const bilanContent = redacted.get(m.id);
-    return { ...m, content: redactRestrictedText(bilanContent ?? m.content, hidden) };
+    return { ...m, content: redactRestrictedText(m.content, hidden) };
   });
 }
 
@@ -753,6 +719,7 @@ export async function listTurnProjections(pilotId: string, preparationId: string
     if (!row.assistantMessageId || !row.resultJson) continue;
     const proj = extractTurnProjectionFromResultJson(row.resultJson);
     if (!proj) continue;
+    const bilanRestricted = await dependentSelectionRestricted(pilotId, row.resultJson);
     // E07 — surface durable Studio effect alongside turnProjection (sibling in resultJson).
     let pilotageEffect: TurnResult["pilotageEffect"] = null;
     let knowledgeEffects: TurnResult["knowledgeEffects"] = undefined;
@@ -778,13 +745,14 @@ export async function listTurnProjections(pilotId: string, preparationId: string
     }
     out.push({
       ...proj,
+      references: bilanRestricted ? proj.references.filter((reference) => reference.kind !== "bilan") : proj.references,
       messageId: proj.messageId ?? row.assistantMessageId,
       turnCommandId: proj.turnCommandId ?? row.id,
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
       pilotageEffect,
-      ...(contractPreparation ? { contractPreparation } : {}),
-      ...(knowledgeEffects ? { knowledgeEffects } : {}),
+      ...(contractPreparation && !bilanRestricted ? { contractPreparation } : {}),
+      ...(knowledgeEffects && !bilanRestricted ? { knowledgeEffects } : {}),
     });
   }
   if (!ctx.project) return out;
