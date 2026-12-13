@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique intégré de réalisation : Travail avec Nora
 
+> As-built 14/12/2026 — N07 reçu avec réserves sur b32517a5 : même bilan canonique dans Travail et Résultats & preuves ; trois onglets, consultation des pièces en fenêtre, maintien de la visionneuse et du brouillon sans envoi automatique. Menu secondaire en mode normal et alignement des actions d'inventaire validés par Morris. Voir [suivi N07 §13](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). Aucun changement d'autorité ni ouverture N08.
+
 > As-built 13/12/2026 : Demander le bilan prépare un brouillon éditable et rattache la réalisation. Aucun envoi automatique. Voir le suivi §51.
 >
 > As-built 13/12/2026 : Travail reste Travail. Le rattachement d'une réalisation est un bandeau retirable, sans panneau d'identifiants. Le suivi distingue demander le bilan et ouvrir les résultats. Voir le suivi §50.
