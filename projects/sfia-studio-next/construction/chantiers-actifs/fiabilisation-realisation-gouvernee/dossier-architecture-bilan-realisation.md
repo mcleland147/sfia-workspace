@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.7 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.8 — dossier de travail candidat, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -354,7 +354,7 @@ Constat as-built sur main@3532536d : `realization-dossier.ts` L29–86 définit 
 
 **Écart historique à traiter :** `realization-analysis.ts` L127–210 interprète une réponse JSON avec opinion obligatoire et références de journal ; L662–730 exige une qualificationId existante, un snapshot et une identité corrélée pour attacher l'analyse. La réutilisation des protections utiles et de la persistance doit être étudiée sans reconduire la dépendance au verdict préalable. La présence du stockage historique ne décide pas de son adaptation physique. À qualifier avant construction : consommateurs, versionnement/révision, concurrence/reprise, limites de lecture, protection des droits, transmission des références, et exposition effective dans la conduite cognitive ordinaire. Les arbitrages de stockage, de schéma, de ressources et d'autorité restent distincts.
 
-**Statut :** proposition de contrat logique à discuter avec Morris. Elle concrétise l'UX confirmée sans figer la structure technique. Le prochain approfondissement porte sur la forme de transmission et l'adaptation des mécanismes existants ; aucune construction, migration ou suppression n'est autorisée par cette proposition.
+**Statut :** contrat logique accepté par Morris en conversation le 13/12/2026 pour la poursuite de la conception. Il concrétise l'UX confirmée sans figer la structure technique. Le prochain approfondissement porte sur la forme de transmission et l'adaptation des mécanismes existants ; aucune construction, migration ou suppression n'est autorisée par cette proposition.
 
 ## 5. Partie technique — état actuel et zones d'évolution
 
@@ -387,6 +387,51 @@ La conception devra qualifier en particulier : exposition effective des outils a
 4. Concevoir une continuation bornée, corrélée et cumulative : reprise sur sources/version/offset, conservation des résultats, absence de rerelecture ou double comptage injustifiés, protection face aux boucles et aux limites réelles. Toute condition de progression applicative doit être objective, non un verdict de pertinence imposé à Nora.
 5. Prouver sur un scénario représentatif un dépassement utile de 300k au sein d'un même objectif, sans sollicitation artificielle du Pilote, et un arrêt honnête à une vraie limite. Vérifier également que le travail ordinaire ne consomme pas l'enveloppe simplement parce qu'elle est disponible.
 
+### 5.3. Production, matérialisation et persistance — architecture candidate
+
+**Résultat technique attendu :** à la demande du Pilote, le tour conversationnel ordinaire de Nora produit le bilan de la tentative choisie, sans exiger une qualification métier préalable de Studio. Le bilan devient disponible après enregistrement réel et est accessible depuis Travail, Exécution et Résultats & preuves. Le même objet peut être retrouvé pour les travaux ultérieurs. Le contrat logique du §4.8 a été accepté par Morris ; les choix techniques ci-dessous restent candidats.
+
+#### 5.3.1. Capitalisation vérifiée et frontière à corriger
+
+| Mécanisme as-built (main@3532536d) | Réutilisation ou adaptation envisagée |
+| --- | --- |
+| `cursor-autonomous-restitution.ts` L1273–1324 : collecte, observations, dossier factuel ; verdict et qualificationId éventuellement repris d'une ligne historique, absents lorsqu'aucune qualification n'existe | KEEP collecte factuelle, identités, pièces et reprise. Aucun nouveau verdict avant bilan. |
+| `cursor-contract-production-tool.ts` L128–154 : soumission typée, journal des arguments, aucune écriture à ce stade ; `conversation/service.ts` L2410–2525 : admission durable, contrôle de propriété, matérialisation, résultat réel ou échec | KEEP principe commun et protections utiles ; ADAPT pour une opération de production du bilan. Ne pas appeler le tool de contrat pour enregistrer un bilan ni reprendre son autorisation de dispatch. |
+| `realization-analysis.ts` L662–752 : attachement à une qualification existante, snapshot, tentative, verrou et version de ligne ; L754–807 : lecture de continuité conditionnée aux identités et droits | ADAPT rattachement au bilan et à sa tentative, indépendant de tout jugement de Studio. KEEP protections contre écrasement, confusion de cible, accès indû ou perte d'une analyse existante, sous forme proportionnée. |
+| `qualification/route.ts` GET et POST L268–650 ; `studio-qualification.ts` L661–794 : lecture, création/requalification et avis historique, sauvegarde des snapshots précédents | KEEP accès historique et faits ; inventorier les consommateurs avant de retirer la qualification métier de Studio du parcours nominal. La route POST historique ne doit pas servir de détour pour créer une qualification artificielle. |
+| `realization-continuity-context.ts` L115–195 : rattachement au contrat exact, lecture d'analyse, contrôle de divergence et droits courants | ADAPT pour résoudre et lire le bilan exact, y compris les versions antérieures pertinentes. Ne pas confondre évolution des observations et invalidation rétroactive de l'analyse datée. |
+| `realization-discovery-tools.ts` L162–189 : liste des réalisations et lecture des pièces sdk/handoff/production ; `nora-adapter.ts` L1427–1525 : délégation ordinaire, sélection des lecteurs, outils de preuve attachés à la tentative | ADAPT accès au bilan, lecture progressive et portée complémentaire ; vérifier exposition effective dans les tours et missions de lecture. Les outils de production restent au propriétaire du travail, non aux spécialistes de lecture. |
+
+#### 5.3.2. Chaîne cible proposée
+
+1. Studio associe au tour la référence effective de la réalisation ciblée ; Nora peut la résoudre dans Travail si la demande n'est pas issue du suivi. L'ambiguïté sur la cible est distincte du choix autonome des sources complémentaires.
+2. Nora enquête dans le parcours cognitif commun, avec les lecteurs et ressources autorisés. Elle produit les cinq contenus, les compléments utiles et les références du §4.8 au cours d'un même travail, éventuellement continué.
+3. Une opération de production typée explicite transmet le bilan complet à Studio ; capitaliser sur les mécanismes de capture, d'admission et de matérialisation du tour. Ne pas extraire le contenu depuis le texte conversationnel. Cette opération est interne au produit : elle n'est ni un nouveau contrat Cursor, ni un HumanDecision, ni une autorisation d'effet externe. Le nom et le schéma exacts restent à concevoir.
+4. Le propriétaire D8 enregistre le bilan rattaché à la tentative et à la version autorisée, avec l'identité/provenance du travail et les références pertinentes. La persistance n'exige aucun verdict Studio préalable. Les observations propriétaires sont associées, pas dupliquées systématiquement. La réponse de l'enregistrement permet de distinguer création réelle, rejeu déjà enregistré, conflit ou échec.
+5. Le même bilan enregistré alimente le message de synthèse et les projections de consultation. Nora ne confirme pas une disponibilité non matérialisée. La consultation n'entraîne pas d'effet ni de réinvestigation. Navigation et reprise d'un tour en cours utilisent les mécanismes ordinaires existants.
+
+**Invariant de simplicité :** une demande, un travail cognitif logique, une production canonique du bilan. Un tour peut comporter plusieurs générations/lectures ou une reprise, mais il n'y a pas une analyse par section, un moteur D8 autonome ni un appel supplémentaire obligatoire pour rédiger la synthèse. Aucune validation humaine supplémentaire avant enregistrement du bilan. Contrôles objectifs et protection de la propriété du tour proportionnés au risque ; ne pas recopier toutes les protections spécifiques au contrat d'exécution par inertie.
+
+#### 5.3.3. Persistance — options et arbitrage restant
+
+Le schéma existant `realizationQualifications` (`db/schema.ts` L1072–1100) possède une ligne unique par tentative, les liens projet/Pilote/tentative, le verdict et les rubriques historiques, un Markdown Nora, des limites, un historique et des dates. Le code historique stocke aussi une représentation structurée de l'avis dans limitsJson ; la lecture de continuité dépend de qualificationId et du snapshot. Ce stockage a déjà des consommateurs. Il ne faut ni créer un faux verdict pour satisfaire ses préconditions, ni supposer qu'il suffit d'y ajouter cinq champs sans impact.
+
+| Option | Intérêt | Risque / condition |
+| --- | --- | --- |
+| Faire évoluer le stockage existant sous responsabilité D8 pour accueillir directement la production Nora | Réutilise les liens, l'historique et les lecteurs existants ; évite un registre supplémentaire | Découpler réellement la sémantique du verdict, l'identité et les écritures ; vérifier compatibilité des lignes historiques et consommateurs |
+| Stockage canonique du bilan séparé du stockage historique, sous la même responsabilité D8 | Modèle plus clair si l'ancien stockage est structurellement inadaptable | Nouvelle persistance/migration, adaptation des consommateurs et risque de coexistence durable de deux sources ; justification et exit obligatoires |
+
+**Préférence de conception :** d'abord vérifier l'option d'évolution du stockage existant. Ne pas imposer cette option si elle oblige à fabriquer une qualification artificielle ou à maintenir davantage de complexité que l'autre option. Le choix physique, la stratégie de migration éventuelle et le retrait des écritures historiques exigent inventaire des consommateurs, impacts et arbitrage Morris. Aucun GO sur cette décision à ce stade.
+
+#### 5.3.4. Cycle de vie fonctionnel minimal proposé
+
+- Avant demande : dossier factuel consultable, aucun bilan Nora inventé. Pendant le travail : activité réelle du tour, sans bilan publié prématurément. Après enregistrement : bilan consultable ; son appréciation peut être favorable, défavorable ou limitée, indépendamment de la réussite de l'enregistrement. En cas d'interruption ou d'échec : vérité de l'état et reprise proportionnée, sans fausse annonce.
+- Une discussion ou une lecture ne crée pas automatiquement une nouvelle version. Une demande de révision explicite ou naturellement comprise comme telle par Nora peut produire un bilan consolidé ; conserver l'analyse antérieure et sa provenance. Le principe d'un bilan canonique courant par tentative est proposé ; l'identité de version et l'historique précis restent à définir. Une nouvelle tentative ne remplace pas l'identité du bilan de l'ancienne.
+- Un rejeu technique de la même commande ne crée pas de doublon ; deux travaux concurrents ne doivent pas écraser silencieusement le résultat existant. Réutiliser les mécanismes de propriété, idempotence et persistance du tour, puis qualifier la frontière d'écriture D8. En cas d'échec après capture ou après écriture, retrouver l'effet réel et les acquis plutôt que lancer par défaut une seconde analyse.
+- La lecture historique et les bilans antérieurs restent accessibles selon les droits ; une source devenue inaccessible ne doit pas être présentée comme fraîchement vérifiée. Aucune réécriture rétroactive, aucune substitution par une synthèse Studio. Les règles de droits dérivés et de révision doivent être vérifiées sur les consommateurs réels, sans nouveau moteur de gouvernance.
+
+**Suite de conception :** compléter le graphe des consommateurs et l'impact physique, puis approfondir l'accès autonome aux sources et la continuation adaptative (§5.2), qui sont des prérequis fonctionnels du bilan. Les preuves attendues incluent l'enregistrement sans qualification préalable, la lecture du même bilan dans les surfaces et en conversation ultérieure, la révision avec historique, l'absence de doublon et la protection des droits. Les lectures présentes sont ciblées ; état local/DB/runtime NON OBSERVÉ, tests NOT RUN. N07 reste READY FOR SCOPING / NOT OPENED ; le document candidat ne constitue pas un GO de construction.
+
 ## 6. Qualification, impacts, dépendances et gates (préparation)
 
 **Blast radius à instruire :** D3 (admission, ressources, délégation, activité, commandes et production), D4/D5/D6 (consultation et continuité, sans transfert d'autorité), D7/D8 (collecte, lecture, qualification et historique), D9 (droits, provenance), UX Travail/Exécution/Résultats & preuves, données, sécurité, tests et documentation. Préserver les parcours reçus N05–N06.
@@ -402,9 +447,9 @@ La conception devra qualifier en particulier : exposition effective des outils a
 | Fondements et Chat First | Principes confirmés par Morris en conversation | Compléter les mécanismes et invariants techniques, sans rouvrir gratuitement les principes |
 | Autonomie et accès aux sources | Orientation confirmée ; couverture exhaustive non établie | Inventaire ciblé des outils, restrictions, droits et sources réellement accessibles |
 | Continuation adaptative au-delà de 300k | Orientation confirmée ; solution technique non décidée | Analyse de faisabilité et d'impact selon §5.2, puis arbitrage si changement structurant |
-| Contrat fonctionnel du bilan | v0.7 — principes et UX confirmés ; contrat logique de données proposé au §4.8 | Arbitrer les compléments factuels, références et transmission ; approfondir persistance/révision |
+| Contrat fonctionnel du bilan | Principes, UX et contrat logique §4.8 acceptés par Morris ; dossier complet non validé | Concrétiser la transmission et les projections dans l'architecture technique |
 | Restitution au Pilote | Organisation UX confirmée ; référence visuelle HTML autonome intégrée au §4.7, sans Figma ; évolution ciblée du panneau droit | Correspondance des informations et qualification technique de la visionneuse ; affiner le rendu en construction |
-| Architecture technique détaillée | Candidat incomplet | Consolidation des responsabilités et contrats, stratégie KEEP/ADAPT/RETIRE et preuves |
+| Architecture technique détaillée | v0.8 — production et persistance candidates §5.3 ; choix physique non arrêté | Graphe des consommateurs, accès autonome, continuation adaptative, impacts, stratégie KEEP/ADAPT/RETIRE et preuves |
 | Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
 
 ## 8. Sources Git et limites de lecture
