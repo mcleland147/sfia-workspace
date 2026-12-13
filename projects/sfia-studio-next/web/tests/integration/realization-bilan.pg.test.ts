@@ -323,6 +323,31 @@ describe("canonical realization bilan", () => {
     expect(view.canonicalBilan?.synthesis).toBe(body.synthesis);
   });
 
+  it("withholds the bilan text when the repository is no longer authorized", async () => {
+    const world = await seed();
+    const created = await writeRealizationBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      turnFence: await fenceFor(world),
+    });
+    expect(created.result).toBe("created");
+    await db.update(effectAttempts).set({
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "LIVE",
+        contractId: world.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+        gitScope: { repositoryFullName: "example/not-linked", required: true },
+      }),
+    }).where(eq(effectAttempts.id, world.attemptId));
+    const read = await readRealizationBilan(world);
+    expect(read.found).toBe(true);
+    if (!read.found) return;
+    expect(read.restricted).toBe(true);
+    expect("bilan" in read).toBe(false);
+  });
+
   it("pages a long analysis and records the bilan from a scripted conversation turn", async () => {
     const world = await seed();
     const fence = await fenceFor(world);
