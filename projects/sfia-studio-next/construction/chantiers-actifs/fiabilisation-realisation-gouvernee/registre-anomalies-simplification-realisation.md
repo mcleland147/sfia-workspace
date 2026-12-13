@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 19. Livraison RECETTE N07 — 13/12/2026
+
+La revue de `5f239469` laissait deux écarts. Une réponse reformulée n'était protégée que par une correspondance de chaînes. Une pièce ouverte ne portait pas la tentative. Les deux sont repris sur les mécanismes existants. La base RECETTE n'a pas été migrée. CA07 reste LIVE NOT RUN.
+
 ## 18. Cycle 3 N07 — parcours du bilan — 13/12/2026
 
 Le bail de restitution échouait parce que l'état planté conservait `restitutionCompletedAt` d'une tentative déjà close. La fixture retire ce marqueur pour un état intermédiaire réel. Le runtime ne rouvre pas une restitution close. Les droits dérivés couvrent Git, les documents du projet et le contrat exact, en plus des autres réalisations. CA07 / S6 reste LIVE NOT RUN.

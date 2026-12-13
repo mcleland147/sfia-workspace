@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 en RECETTE, validation Morris en attente
+
+Une paraphrase dépendant d'un bilan dont une source Git est retirée est masquée, y compris au rejeu COMPLETE. La pièce affichée porte la tentative sélectionnée. RECETTE `3592043f2` sert Procura sans nouvelle tentative. Nora LIVE n'a pas été appelée par l'intégrateur.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, finalisation, validation visuelle en attente
 
 La référence du bilan, le retrait du texte restreint dans le message, et le refus d'une lecture tardive sont exercés hors navigateur. Playwright 3101 a démarré, puis le scénario Travail existant n'a pas trouvé le texte `deterministic-fixture`. Les écrans du bilan restent à observer sur DEV. Réception non prononcée.
