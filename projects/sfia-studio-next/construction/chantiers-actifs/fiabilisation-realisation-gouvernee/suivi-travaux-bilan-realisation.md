@@ -2,17 +2,19 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Date | 13/12/2026 — après recette humaine sur Procura |
-| Statut | DOCUMENTED — suivi factuel candidat ; revue et consolidation en cours |
+| Date | 13/12/2026 — checkpoint de reprise après revue de consolidation DEV |
+| Statut | DOCUMENTED — suivi factuel candidat ; NOT READY — CONSOLIDATION PARTIAL au dernier candidat revu ; mandat final autorisé, résultat non encore publié |
 | Rattachement | R5 / ML5 / N07, continuité N08 |
-| Référence de conception | [Dossier V0.13](dossier-architecture-bilan-realisation.md), contenu validé par Morris en conversation le 13/12, base documentaire c7b1e76f |
-| Candidat technique inspecté | feat/next-realization-bilan @ 166cac5466f0bc07aa97f96d12329681d6e2436d |
+| Référence de conception | [Dossier V0.14](dossier-architecture-bilan-realisation.md), blob f3f97cb6c5bd4bbba132236d8070c032b2f0037e ; cible V0.13 validée le 13/12, base c7b1e76f |
+| Candidat technique inspecté | feat/next-realization-bilan @ 7aab6522bdfcfccadf0812ab7b030ec2f1fb58e4 ; arbre web a945b8a2d7b09d6c69dd795f2b938b73d927baf4 |
 | Baseline main | 3532536d2a224611e99ea77f83d17d3880c1f7ca |
-| Dernier handoff | 09f55c527b72fef39c514aa5e4ee7587d0122bc0 |
+| Dernier handoff | 3ceb1fa204cc6e04bcc5c62d661e59dffc152ad6 ; blob 9741155bfd2a8d247733adb4c3c94daf48906670 |
 | RECETTE rapportée | 166cac54, BUILD_ID yxDNZ7Om1PUw1GK4o0Rt9, port 3200, PID 42378, next start, version 0.0.0-dev |
 | État local / DB / processus | NON OBSERVÉ directement par ChatGPT ; observations runtime rapportées par Cursor et captures Morris |
 
 ## 1. Objet et frontière
+
+**Lecture de reprise :** §8 = dernière revue ; §9 = checkpoint et mandat en cours. Les §§3–5 décrivent les constats sur RECETTE 166cac54, pas le candidat DEV ultérieur. Les anciennes orientations ne sont pas de nouveaux GO ; voir §9 pour le GO déjà consommé.
 
 Ce document suit le lot de construction N07 au sein de ML5, sans dupliquer le [suivi global ML5](suivi-macro-lot.md) ni remplacer le contrat de conception V0.13. Il conserve les travaux, preuves, écarts, arbitrages à préparer, réserves et conditions de sortie. Il ne valide pas de nouvelle architecture ni de changement de doctrine. Les orientations de correction ci-dessous sont des recommandations ChatGPT, non des GO. Le périmètre reste : consultation autonome, production/persistance d'un bilan unique, restitution et qualification intégrée. N08 métier, observabilité/FinOps transverse, nouvelle migration ou moteur, PR, merge et adoption sont hors de ce suivi opérationnel.
 
@@ -35,8 +37,9 @@ Les SHA courts renvoient à des commits dont les handoffs immuables sont listés
 | 3 — livraison RECETTE | 3592043f | 68918f86fe37091dc00fec3a058295823ca74d03 | Protection paraphrase et pièce tardive ; données Procura conservées ; premier essai utilisateur : réponse masquée, UX insuffisante. |
 | 3 — UX / diagnostic | 1622a335 | 685bd5d1ac6b48400428c466e6a8c37363c79607 | Bilan et réponse effectivement enregistrés selon diagnostic DB ; références d8 non résolues, masque conservé ; première remédiation UX. |
 | 3 — restitution / UX | 166cac54 | 09f55c527b72fef39c514aa5e4ee7587d0122bc0 | Résolution d8 par objet, 21 tests rapportés, styles et brouillon déterministe, action unique dans suivi ; RECETTE livrée. Bilan visible à la HQA, écarts résiduels ci-dessous. |
+| 1–3 — consolidation DEV | 7aab6522b | 3ceb1fa204cc6e04bcc5c62d661e59dffc152ad6 | 23 tests rapportés ; enveloppe du suivi et JSON restreint corrigés, résolutions et visionneuse partiellement convergées ; NOT READY en revue indépendante. RECETTE inchangée. Voir §8. |
 
-URL des handoffs : https://github.com/mcleland147/sfia-workspace/blob/<SHA>/sfia-review-handoff/latest-chatgpt-review.md (remplacer <SHA> par le SHA de la ligne). Candidat courant : https://github.com/mcleland147/sfia-workspace/tree/166cac5466f0bc07aa97f96d12329681d6e2436d.
+URL des handoffs : https://github.com/mcleland147/sfia-workspace/blob/<SHA>/sfia-review-handoff/latest-chatgpt-review.md (remplacer <SHA> par le SHA de la ligne). [Candidat DEV courant](https://github.com/mcleland147/sfia-workspace/tree/7aab6522bdfcfccadf0812ab7b030ec2f1fb58e4) ; [candidat RECETTE observé](https://github.com/mcleland147/sfia-workspace/tree/166cac5466f0bc07aa97f96d12329681d6e2436d).
 
 ## 3. Confrontation à V0.13
 
@@ -134,3 +137,45 @@ Revue présente : sources Git et en-têtes des handoffs inspectés, code propri�
 Incident ENV-01 à tracer : premier démarrage DEV héritant de la lane RECETTE, arrêté selon Cursor avant usage ; second démarrage en DEV. Absence d'accès DB RECETTE lors du premier démarrage non vérifiée indépendamment. Vérifier isolation avant tout prochain démarrage ; ne pas déclarer la réserve historique cookies ni le rollback DB résolus.
 
 **Suite approuvée par Morris en conversation :** un mandat final ciblé de convergence des cycles 1–3, avec tests, double publication Quality DEV + Review Handoff et livraison RECETTE après gates techniques. Pas de nouvelle réception implicite. Ne pas réimplémenter persistance ni autonomie cognitive. Préserver les données Procura. Revue humaine et chronométrage RECETTE sur le candidat servi, puis décision distincte d'ouverture du cycle 4. Le chantier transverse et N08 restent fermés ; CA07/S6 LIVE DEFERRED BY MORRIS — NOT RUN. N07 IN PROGRESS, cycle 3 non reçu, cycle 4 non ouvert, R5 IN PROGRESS, ML5 OPEN, R6 NOT STARTED, NO RELEASE, NOT ADOPTED.
+
+## 9. Checkpoint de transition et mandat de finalisation déjà autorisé — 13/12/2026
+
+### 9.1 Git Truth et statut opposable à la reprise
+
+Contrôle distant du 13/12 : main `3532536d2a224611e99ea77f83d17d3880c1f7ca` ; branche technique `feat/next-realization-bilan` à `7aab6522bdfcfccadf0812ab7b030ec2f1fb58e4` ; handoff `sfia/review-handoff` à `3ceb1fa204cc6e04bcc5c62d661e59dffc152ad6`. Dernière base documentaire avant ce checkpoint : `docs/next-realization-bilan@539518e0ef443e688666d92b6ed8cc761ed0618f`. Aucune nouvelle publication technique ni aucun nouveau handoff de finalisation observés au moment de ce contrôle. Ne pas traiter le prompt déjà préparé comme un résultat exécuté. Etat Git local, DB et processus NON OBSERVÉS directement.
+
+N05/N06 ACCEPTED WITH RESERVES, intégrés sur main ; N07 IN PROGRESS, cycle 1 reçu avec réserves, socle cycle 2 reçu avec réserves, cycle 3 non reçu ; dernier correctif de consolidation PARTIAL / NOT READY en revue ChatGPT, malgré le READY WITH RESERVES Cursor. Cycle 4 NOT OPENED ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; STABLE NOT AVAILABLE ; NO RELEASE ; NOT ADOPTED. La Roadmap de main reste historique pour la progression non mergée de N07 : ne pas la modifier pour simuler une intégration.
+
+### 9.2 Mandat en cours, non à réinventer dans le nouveau chat
+
+Morris a approuvé en conversation le dernier mandat de finalisation des cycles 1–3 (un seul lot, cycle SFIA 8 Delivery / implémentation, Critical, typologie RUN). Le prompt complet a été remis à Morris, base technique 7aab6522b, base documentaire 539518e0, sans résultat de nouvelle exécution à ce checkpoint. Autorisation bornée : Cursor peut corriger les quatre ensembles ci-dessous, publier Quality DEV en fast-forward uniquement sur feat/next-realization-bilan, puis livrer le candidat final en RECETTE après gates techniques, et publier le Review Handoff engineering dans le même cycle. Pas de second GO de promotion RECETTE pour ce candidat dans ces limites ; pas de GO de réception, PR, merge, STABLE, release, ouverture cycle 4 ou N08. La présente mise à jour documentaire ne renouvelle ni n'étend le mandat technique.
+
+| Ensemble | Résultat requis, référence §8 |
+| --- | --- |
+| A — architecture, provenance, performance | Droits dérivés alignés sur les lecteurs propriétaires, source workspace exacte (y compris autre tentative), fail-closed, isolation, révocation/restauration, historique ; aucun contenu dérivé interdit dans le JSON/rejeu ; réutilisation bornée à la requête ; mesure du parcours complet et des appels DB/Git. |
+| B — finalisation fonctionnelle | Etats absent/enregistré/restreint/chargement/erreur ; action unique à droite du suivi, pas dans le registre ; contrat exact complet via lecteur et visionneuse propriétaires ; parité des trois onglets et actions dans Travail et Résultats ; accès aux productions au commit exact ; faits et compléments Nora attribués, tests exclus distincts des inconnues ; brouillon éditable sans envoi ; discussion sans mutation et annonce fidèle après enregistrement. |
+| C — UX/UI | Conserver rail et panneau gauche ; supprimer double encadrement, fixer défilement/onglets sans chevauchement ; synthèse et quatre sections lisibles ; livrables/tests/Git structurés ; pièces et sources regroupées sans confondre déclaration/observation/consultation ; visionneuse complète et agrandissable ; référence V0.13/V0.14, HTML/captures si accessibles, comparaison runtime. |
+| D — intégration/preuves | Tests unitaires et PG isolés, intégration services, régressions N05/N06, différentiel tsc, lint, build, navigateur lorsque possible ; as-built sur branche technique et matrice des anomalies ; double publication, sauvegarde et livraison RECETTE après sécurité/isolation ; guide de validation Morris. |
+
+Ne pas réouvrir la persistance Orientation A (ligne D8 existante, préfixe nora-realization-bilan/v1, absence de jugement Studio distincte du verdict historique), ni l'autonomie cognitive. Préserver admission transactionnelle, fencing, unicité, reprise, complément et rectification, provenance et restrictions des messages. Un seul bilan canonique par tentative ; aucun moteur concurrent, aucune migration, aucun manifeste obligatoire, aucune qualification Studio préalable, aucune modification du routage cognitif général. Les trois restitutions originales restent distinctes (SDK, handoff produit, productions Git conditionnelles). Le Review Handoff engineering SFIA externe ne se confond pas avec le handoff produit.
+
+### 9.3 Environnements et preuve humaine
+
+DEV rapporté : http://127.0.0.1:3100, PID 95067, next dev, 7aab6522b ; build isolé distinct du processus servi. RECETTE rapportée : http://127.0.0.1:3200, PID 42378, next start, 166cac5466f0bc07aa97f96d12329681d6e2436d, BUILD_ID yxDNZ7Om1PUw1GK4o0Rt9 ; schéma 032, version 0.0.0-dev. Les identités de processus sont des constats datés, à recontrôler. Dernière sauvegarde rapportée au handoff 09f55c527 : recette-before-restitution-20261213-151949/sfia_next_recette_ml4.dump ; restauration complète NOT RUN. Relever une nouvelle baseline et sauvegarder avant toute bascule. Ne pas utiliser les données RECETTE comme fixtures DEV/E2E ; contrôler la lane effective, DB, rôles, volumes, sessions et secrets avant démarrage. Aucun accès ou changement DB effectué par ChatGPT.
+
+Support humain : Procura (proj_5b3c6334), « Document technique sur les refus d'approbation Procura », tentative efx_f0794e2e-6c6b-45eb-b894-858eef5239da, contrat tctr_1ae64eff-1826-4447-af1d-fb5d677b4afb V2, bilan rqual_e67d971b, réponse msg_a38ff5ce. Le livrable APPROVAL-REFUSAL-DESIGN.md est référencé au commit 900750a8175a703578b1013754236b80039f26ac du dépôt métier ; son handoff historique incomplet est reçu, non absent. Préserver données, messages et droits ; ne pas relancer Nora ou Cursor ni créer de bilan de démonstration à l'initiative de l'intégrateur. En RECETTE, Morris valide action du suivi, contrat exact, trois onglets, pièces, discussion avec visionneuse et état absent ; chronométrer GET et rendu, comparer 5–10 s estimées à des mesures nouvelles. Aucun gain prouvé par anticipation. Objectif indicatif sous 2 s, pas SLA validé.
+
+### 9.4 Réserves transférées sans fausse clôture
+
+- TRA-01 : chantier transverse activité LIVE Nora, traces, logs, consommation/coûts après N07/N08 selon futur arbitrage ; pas de refonte ici, préserver les événements exacts nécessaires à N07.
+- CA07/S6 LIVE DEFERRED BY MORRIS — NOT RUN ; ne pas rejouer sans GO distinct.
+- Autonomie naturelle au-delà de 300 000 caractères, Runner SDK réellement mobilisé, complément/rectification LIVE et qualification intégrée restent à prouver. Pages 64 000 caractères ; budget initial 300 000 ; D4 50/Git 100 appels ; preuve de lecture 490 008 caractères avec enveloppe de test 120 appels, pas plafond opérationnel.
+- N05/N06 : réserves du registre §12, S4/S5 LIVE historiques non transférables automatiquement au nouveau SHA ; 119 diagnostics tsc tests historiques à recontrôler, pas de régression src ; isolation cookies ENV-01, restauration complète PostgreSQL non exercée ; aucune déclaration de résolution globale.
+- Wireframe HTML/captures originaux : non retrouvés dans l'arbre documentaire consulté, à localiser auprès de l'exécutant ; ne pas inventer une fidélité. V0.14 §4.2–4.8 reste le contrat ; captures Morris sur 166cac54, aucune capture de 7aab6522b.
+- Le mandat final ne couvre pas R6, nouvelle release, N08, ni un nouveau chantier d'architecture. Les réserves susceptibles d'être acceptées relèvent de Morris, non de Cursor.
+
+### 9.5 Reprise opérationnelle
+
+Dans le nouveau chat : vérifier les quatre refs distantes, lire SEF, Roadmap et décisions applicables, V0.14 (§4.2–4.8, §9), ce suivi (§8–9), le registre global §12–13 et le suivi ML5 §42. Si un nouveau candidat/handoff est publié, lire le pack FULL au SHA exact, comparer depuis 7aab6522b et inspecter les services/composants/tests selon la matrice §8. Ne pas relancer un second mandat par défaut. Si aucun résultat n'est disponible, conserver le mandat déjà autorisé comme attente de livraison. Vérifier Quality DEV et RECETTE comme objets distincts ; les preuves sont attachées aux SHAs réellement exercés. Revue indépendante puis validation humaine Morris, capitalisation des écarts et décision distincte sur réception cycle 3 et ouverture cycle 4 ; le cycle 4 qualifie l'intégration N07, puis N08 assure la continuité selon son propre cadrage et GO.
+
+Règles de travail inchangées : Git/preuves > décisions > documents > mémoire > hypothèses ; SEF v0.2 pour construire, SFIA v2.6 externe pour exécuter. Nouveau prompt Cursor seulement après pre-check Next actualisé, routage et template Git, un bloc texte brut, FULL + handoff required/publish-in-cycle et publication Quality DEV sous mandat. Ne pas confondre preuve déterministe, navigateur, LIVE/REAL ou adoption. Ne pas générer de micro-cycle documentaire uniquement pour une recopie.
