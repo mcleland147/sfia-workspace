@@ -1,6 +1,6 @@
 # Registre des anomalies — fermeture de la simplification de la réalisation gouvernée
 
-**État courant candidat — 13/12/2026 :** N05–N06 reçus et intégrés avec réserves (§12). N07 en cours ; dernière consolidation DEV 7aab6522b non reçue, mandat final autorisé mais résultat non publié au checkpoint (§13). Le [suivi N07 §§8–9](suivi-travaux-bilan-realisation.md) porte le détail canonique des écarts de ce lot. Les anciens checkpoints restent historiques.
+**État courant candidat — 13/12/2026 :** N05–N06 intégrés avec réserves (§12). N07 RECETTE da028855 non reçue, régression performance bloquante ; lot A puis UX/UI dédié (§14). Le [suivi N07 §10](suivi-travaux-bilan-realisation.md) porte le registre détaillé courant. Les précédents checkpoints restent historiques.
 
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
 Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
@@ -206,3 +206,19 @@ Les anciennes dettes mineures §8 et les réserves transverses de ML5 restent ou
 **Réserves §12 inchangées** sauf preuve explicitement attachée à un candidat. La simplification des 18 titres du handoff est implémentée dans les cycles N07 ; ne pas conclure à une requalification automatique des pièces historiques INCOMPLETE. S4/S5 historiques, CA07/S6 LIVE différé, lecture longue naturelle, Runner SDK, complément/rectification LIVE et preuve R6 restent à qualifier selon leur sortie. Ne pas cumuler les comptes de tests des différents candidats.
 
 Mandat final cycles 1–3 autorisé par Morris, mais aucun résultat nouveau publié au checkpoint. N07 non reçu ; cycle 4 non ouvert ; N08 non lancé. Responsable technique Cursor ; revue indépendante ChatGPT ; réception, arbitrages et acceptation des réserves Morris. L'entrée suivante sera renseignée sur preuves du candidat final et validation humaine, pas sur le seul GO de travail.
+
+## 14. Relais courant N07 — recette da028855 et séparation des lots (13/12/2026)
+
+Le [suivi détaillé N07 §10](suivi-travaux-bilan-realisation.md) constitue le registre canonique courant. [Candidat da028855](https://github.com/mcleland147/sfia-workspace/commit/da02885529c4beb4437dfbf21dc7790a1b949f2a), [handoff 1f5d74835](https://github.com/mcleland147/sfia-workspace/blob/1f5d74835b009b2a6fe3c68364342b2a504caefd/sfia-review-handoff/latest-chatgpt-review.md). RECETTE livrée selon Cursor, validation humaine non satisfaisante à ce stade. N07 cycle 3 NOT RECEIVED ; cycle 4 NOT OPENED ; N08 NOT RUN. Ancien §13 historique ; §12 inchangé.
+
+| Famille | Etat courant / sortie |
+| --- | --- |
+| PERF-01 | BLOQUANT ; latence contexte projet et navigation en plus du bilan, HQA et chaîne de lecture des restrictions identifiée, cause temporelle non mesurée. Lot A, avant/après HTTP/DB/Git/navigateur et droits préservés. |
+| ARCH-01/01a, ARCH-02 | PARTIAL confinement source ; protection JSON corrigée au périmètre prouvé ; lot A, tests négatifs/non-régression. |
+| COG-01 (nouveau) | OPEN ; profondeur et structuration de l'analyse insuffisantes ; lot A, contrat cognitif et fidélité de la production. |
+| FCT-04 | HIGH ; message partiel et changement de statut rapportés ; lot A, réponse terminale unique commune Nora, aucun streaming spécifique. |
+| ARCH-03/FCT-03, FCT-01/02/02a, ARCH-04/04a | OPEN/PARTIAL ou correctif principal observé pour FCT-01 ; lot A, vérité des faits, contrat intégral exact, pièces/productions, états et continuité, garde des requêtes. |
+| UX-01..05 | DEFERRED BY MORRIS vers lot UX/UI dédié après validation A ; écarts ouverts, pas acceptés. |
+| TRA-01, CA07/S6, ENV-01 | Réserves inchangées ; instrumentation ciblée PERF-01 IN, pas chantier transverse ; CA07/S6 NOT RUN ; isolation et gates obligatoires. |
+
+Morris confirme publication Quality DEV intégrale versionnée sur branche technique candidate et Review Handoff engineering séparé dans le même cycle ; pas de publication de données/secrets/builds. Voir §10 pour preuves, limites, responsabilités et ordre des gates. Aucun nouveau mandat technique exécuté par cette mise à jour D1 ; main non modifiée.
