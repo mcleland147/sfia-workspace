@@ -2,15 +2,17 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.13 — dossier consolidé et relu, 13/12/2026 |
-| Statut | DOCUMENTED — CANDIDATE / REVUE DE CONCEPTION EFFECTUÉE ; arbitrages de contenu confirmés, validation finale du dossier consolidé attendue ; non VALIDATED SPEC, non implémenté, non ADOPTED |
+| Version | v0.14 — consolidation as-built après les ensembles 1–3 et la première RECETTE humaine du 13/12/2026 |
+| Statut | DOCUMENTED — conception V0.13 confirmée par Morris ; construction N07 candidate partiellement observée ; écarts ouverts ; qualification intégrée et réception N07 non prononcées ; NOT ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
-| Référence Git inspectée | `mcleland147/sfia-workspace`, `main@3532536d2a224611e99ea77f83d17d3880c1f7ca` |
-| État de la trajectoire | N05 et N06 ACCEPTED WITH RESERVES, intégrés ; N07 READY FOR SCOPING / NOT OPENED ; N08 NOT RUN ; ML5 OPEN ; R6 NOT STARTED |
+| Référence Git inspectée | main@3532536d ; conception V0.13@c7b1e76f ; candidat technique@166cac54 ; suivi@be6f074d |
+| État de la trajectoire | N05/N06 ACCEPTED WITH RESERVES intégrés ; N07 IN PROGRESS ; cycle 1 reçu avec réserves, socle cycle 2 reçu avec réserves, cycle 3 non reçu ; cycle 4 NOT OPENED ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED |
 | Périmètre du document | Conception évolutive : fondements, contrat fonctionnel du bilan, restitution au Pilote, architecture technique, qualification |
 
 Ce dossier rassemble la réflexion dans une source de travail unique. Il distingue les principes confirmés en conversation par Morris des propositions à instruire et des constats as-built. Il n'amende pas la baseline canonique, ne supersède aucune décision Git par sa seule rédaction et ne constitue ni un ADR validé ni un contrat d'exécution. La validation du dossier complet interviendra après maturation. La conception a été consolidée et relue en v0.13 ; les détails de construction non établis restent explicitement à qualifier dans les cycles techniques. Aucun micro-cycle documentaire de recopie.
+
+> **Actualisation V0.14 — 13/12/2026 : contenu de l’addendum et trajectoire de consolidation validés par Morris en conversation ; GO explicite de publication sur la branche documentaire.** Les sections 1–8 conservent la conception V0.13 et son état historique, notamment les mentions « non implémenté » et les gates de conception de l’époque. La section 9 décrit l’état du candidat non intégré et les orientations de convergence confirmées ; elle ne change pas la cible pour rendre le code conforme a posteriori. Validation de contenu ≠ preuve technique ≠ réception N07 ≠ adoption. Aucun GO de PR, merge ou promotion déduit de cette publication.
 
 ## 1. Finalité, périmètre et trajectoire
 
@@ -664,3 +666,69 @@ Toutes les références ci-dessous se rapportent à `main@3532536d2a224611e99ea7
 - `web/src/domains/conversation/`, `web/src/domains/proofs/`, `web/src/domains/execution/`, `web/src/components/figma/`, `web/src/db/schema.ts`, page projet et route qualification : sources ciblées identifiées au §5.
 
 Le code, les paramètres runtime, les droits et la preuve de continuation au-delà du budget initial devront être vérifiés au moment de la qualification de construction. Les orientations du présent dossier ne constituent pas une preuve de comportement.
+
+## 9. Convergence as-built et invariants N07 — V0.14, 13/12/2026
+
+**Statut :** addendum validé en contenu par Morris le 13/12/2026, publication documentaire D2 explicitement autorisée sur `docs/next-realization-bilan`. Les quatre ensembles de consolidation sont approuvés comme trajectoire ; les modalités techniques à qualifier ne deviennent pas des choix d'implémentation prouvés. R5 / ML5 / N07, ensembles 1 à 3. N08 et cycle 4 non ouverts. Aucune réception globale, PR, merge, promotion, migration ou modification de code autorisée par le seul document.
+
+**Références :** dépôt `mcleland147/sfia-workspace` ; V0.13 `c7b1e76f31f733a8503f1a7bf7515109dd8e0bf6`, blob `080005b47a45807fa921ff051931cc6896834a0e` ; candidat technique `166cac5466f0bc07aa97f96d12329681d6e2436d` sur `feat/next-realization-bilan` ; main `3532536d2a224611e99ea77f83d17d3880c1f7ca` ; Review Handoff `09f55c527b72fef39c514aa5e4ee7587d0122bc0` ; [cahier de suivi](suivi-travaux-bilan-realisation.md) initial publié au commit `be6f074d5098edd7114152c3976db5f6b29a95e9`, blob `27a9b3587c6a772e7c4a48c232a2ce8a6cef5506`.
+
+La V0.13 est conservée comme référence de conception. Cette section précise les constats as-built et les écarts ; elle ne réécrit pas la cible pour rendre le candidat conforme a posteriori. Le suivi contient le journal détaillé, les preuves, les anomalies et les conditions de sortie. Le dossier d’architecture reste le référentiel des contrats et invariants, sans reproduire les rapports de cycle. Seuls l’en-tête, une note historique et cette section sont modifiés/ajoutés ; les sections de conception et le wireframe restent intacts.
+
+### 9.1. Responsabilités et choix de persistance
+
+L’orientation A reste la référence : réutiliser la persistance D8, sans table ni migration supplémentaire. Le candidat encode le bilan canonique dans la ligne existante de qualification, avec un préfixe et un marqueur d’absence de jugement Studio distinct d’un verdict historique. La valeur technique INDETERMINATE imposée par la colonne ne signifie pas qu’un jugement Studio a été formulé. Préserver les avis historiques et leur provenance ; ne pas réintroduire la qualification préalable comme condition de production du bilan.
+
+Nora conduit l’investigation dans la conversation ordinaire. Le tool `submit_realization_bilan` capture une production typée ; le service propriétaire du tour matérialise l’opération admise sous contrôle d’identité et de propriété transactionnel. Le bilan conserve cinq contenus rédactionnels, compléments et rectifications traçables. Un bilan par tentative ; une discussion n’est pas une opération d’écriture. Le rejeu rend compte de l’effet effectivement enregistré, y compris si le contenu est désormais restreint. Le Pilote conserve seul l’autorité métier.
+
+**Preuves :** tests PostgreSQL et concurrence/reprise rapportés par Cursor, lecture du code et bilan réel observable sur Procura. Les traces DB locales et l’intégralité du parcours SDK n’ont pas été réexécutées par ChatGPT ; les compléments et rectifications LIVE restent ouverts.
+
+### 9.2. Autonomie cognitive et ressources
+
+Conserver l’enveloppe initiale de 300 000 caractères, fenêtre maximale de 64 000 par page (métadonnées comprises), plafonds opérationnels D4 50 et Git 100, et protections du Runner. L’extension correspond à une reprise bornée sur source, empreinte et offset établis, sans remise à zéro ; un garde-fou de huit extensions distinctes est implémenté. Le calcul de consommation doit refléter l’enveloppe initiale, les extensions et le solde. Les refus, interruptions, clôture de propriété et isolation des spécialistes restent opposables. Pas de second moteur d’investigation ni augmentation implicite des plafonds.
+
+**Limite de preuve :** une lecture de 490 008 caractères avec extension a été démontrée dans une enveloppe de test de 120 appels ; ne pas en déduire une mobilisation LIVE au plafond opérationnel. La preuve naturelle au-delà de 300k reste à obtenir, ou à arbitrer explicitement si aucun cas pertinent n’est disponible. Le repli de conception hors Runner ne doit pas être ajouté sans besoin démontré.
+
+### 9.3. Contrat transverse de provenance et contrôle des accès
+
+**Proposition de consolidation :** chaque source effectivement consultée doit être identifiable et résoluble par le contrôle de lecture courant, sans divergence entre journal D3, lecteurs propriétaires et protections dérivées D8. D4, D5, D6, D7, D8 et D9 conservent leurs responsabilités. Vérifier les références de décisions, trajectoires, réalisations, documents, fichiers, Git, SDK, handoffs, productions et bilans antérieurs, y compris formats historiques et sources complémentaires. Identité, version/empreinte, appartenance et droit courant restent opposables. Une référence inconnue ne devient jamais autorisée par simple reconnaissance de préfixe. Les déclarations Nora ou Cursor ne sont pas assimilées à des lectures effectives ni à des preuves indépendantes.
+
+Une réponse de lecture restreinte ne doit contenir aucun texte, complément ou référence sensible dépendant d’un droit refusé. Les métadonnées indépendantes restent présentables si autorisées. Le résultat de la résolution et celui de la projection doivent être cohérents, y compris en cas de divergence pendant une requête. Maintenir l’historique sans réécriture rétroactive ; un rétablissement du droit permet de relire le contenu toujours détenu lorsqu’il est autorisé.
+
+**Constat code :** le résolveur du candidat traite certaines formes `d8:` mais ne couvre pas les identifiants de décision et la forme `trajectory:…` journalisés par les lecteurs inspectés. Ce défaut de couverture peut conduire au masquage d’un bilan valide. Le cas LIVE n’est pas encore démontré. Les formats restants doivent être inventoriés et testés dans la consolidation, pas autorisés en bloc.
+
+### 9.4. Lecture canonique, projection et performance
+
+**Proposition de consolidation :** Résultats & preuves et la visionneuse Travail lisent la même projection canonique, avec les cinq textes, les compléments, les trois onglets et les pièces consultables selon les droits. Réutiliser le composant de lecture existant ; pas de copie appauvrie du modèle ni de génération supplémentaire. L’adaptation de largeur et l’agrandissement ne modifient pas le contenu disponible. L’accès au contrat exact et aux pièces ne change pas la sélection du bilan ni n’ouvre un second fil.
+
+L’état de la réalisation et l’état du bilan sont indépendants. Dans le suivi, une action unique : demander si absent ; consulter si enregistré ou restreint. Une erreur de lecture ou un chargement n’équivaut pas à une absence. La discussion prépare un texte déterministe éditable avec le titre et la version exacts ; aucun envoi automatique ni écrasement du brouillon utilisateur. La réponse après écriture est courte, annonce l’effet réel et fournit la référence stable.
+
+Les onglets distinguent les faits propriétaires, compléments utiles Nora, déclarations, observations, vérifications, limites et non-applicabilité. Les tests volontairement exclus par le contrat ne doivent pas être confondus avec une absence de preuve. Préférer un accès au livrable réel à sa référence brute ; brancher les lecteurs existants sur les références exactes et conserver les droits. Le Review Handoff incomplet reste détenu, consultable si autorisé, et distinct d’une pièce absente ou d’un verdict de conformité. Ne pas imposer de manifeste.
+
+L’interface reprend le contrat visuel V0.13 : panneau droit unique, en-tête et onglets persistants lorsque le contenu défile, hiérarchie rédactionnelle et libellés métier, détails techniques consultables à la demande. Les modifications restent ciblées ; aucune refonte de Studio.
+
+**Performance :** la lecture doit rester une opération de consultation sans relance cognitive ni effet métier. Le code courant répète les contrôles D8 et dérivés ; certaines résolutions interrogent l’inventaire courant des installations GitHub. Mesurer les coûts avant de modifier. Étudier une résolution commune des droits pendant la même requête et la réutilisation de son résultat par les services propriétaires, sous invariant de confidentialité et de révocation. Aucun cache de droits persistant ni retrait de contrôle décidé ici. La synchronisation technique d’un droit réellement retiré reste possible ; elle n’autorise pas d’écriture métier. L’état de chargement doit être explicite. Objectif indicatif à discuter après baseline : lecture nominale sous deux secondes dans des conditions réseau comparables. Pas de seuil contractuel arrêté dans cet amendement.
+
+### 9.5. Observabilité et frontières de consolidation
+
+Réserve candidate TRA-01 : la présentation de l’activité cognitive LIVE et historique, les libellés techniques, les logs, la traçabilité générale et la consommation/coûts relèvent du chantier transverse envisagé par Morris. Ne pas introduire maintenant une nouvelle projection d’activité dédiée à N07. La provenance nécessaire au contrôle des accès, la vérité des états, la continuité cognitive et la performance de consultation du bilan restent IN si une anomalie affecte le résultat nominal. Les mesures de diagnostic ciblées sont permises sous le futur mandat technique ; la refonte globale n’est pas ouverte.
+
+### 9.6. Stratégie de qualification et sortie
+
+Les trois premiers ensembles ont atteint une capacité candidate exploitable : consultation, persistance, restitution et discussion réelle. La V0.13 reste la cible. Regrouper les écarts et corrections dans un seul lot de convergence avant l’ouverture du cycle 4 ; ne pas réimplémenter les acquis. Le cahier de suivi contient les identifiants et sorties détaillées (ARCH-01 à 04, FCT, UX, PERF-01 et TRA-01).
+
+Oracles prioritaires :
+- références émises/relues, isolation, autorisation et révocation, rétablissement du droit, réponse restreinte sans contenu dérivé ;
+- création, consultation et discussion sans mutation indue ; complément, rectification et reprise sans doublon ; distinction verdict historique/absence de jugement ;
+- même bilan et pièces sur les deux surfaces, accès au contrat autorisé exact, état de bouton conforme, changement de sélection et retour, aucune fuite de réponse tardive ;
+- trois onglets et rendu fidèle au contrat visuel, états non applicable/inconnu et provenance cohérente ;
+- diagnostic et mesures de performance avant/après, aucune relance Nora par consultation ;
+- tests déterministes et PostgreSQL ciblés, preuves navigateur, puis scénarios LIVE/REAL autorisés et qualification intégrée ; réserves historiques conservées avec propriétaire et sortie.
+
+La publication du code effectivement servi en Quality DEV et du Review Handoff reste obligatoire à chaque mandat technique. Livraison RECETTE explicitement autorisée lorsque la validation humaine l’exige, avec sauvegarde, identité du build et préservation des données. Distinguer preuves rapportées, inspectées et observées. Les 119 diagnostics TypeScript historiques dans tests ne sont pas réputés résolus ; vérifier le différentiel. CA07/S6 demeure NOT RUN et ne doit pas être relancé sans mandat. N07 reste non reçu, cycle 4 non ouvert, N08 non lancé. Toute réception, promotion, PR, merge et adoption nécessite son gate propre.
+
+### 9.7. Validation Morris et limites
+
+Les quatre points soumis à validation dans l'addendum sont approuvés par Morris le 13/12/2026 : maintien de V0.13 et section de convergence ; convergence de la provenance et de la lecture/projection partagée sans nouveau moteur, store ou cache persistant de droits ; report de la présentation générale de l'activité au chantier transverse avec exceptions pour vérité des états et protections N07 ; priorité de la consolidation avant qualification intégrée, objectif de performance candidat à mesurer et confirmer.
+
+**Limites de la revue :** revue ciblée du code propriétaire, des en-têtes des handoffs, des sections pertinentes de conception et des captures/vidéo ; ni audit exhaustif de tous les consommateurs, ni exécution de tests, ni inspection indépendante du runtime ou de la DB. Les hypothèses de cause temporelle et les risques de divergence de droits restent à reproduire. Le nouveau cahier de suivi est factuel et non normatif.
