@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.1 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.2 — dossier de travail candidat, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -87,18 +87,62 @@ Cible fonctionnelle : Nora apprécie la suffisance de ses acquis, adapte sa stra
 
 Le besoin de continuation au-delà de l'enveloppe locale est confirmé comme orientation ; **aucun mécanisme technique, hausse de plafond global, nouvelle politique de ressources ou autorisation de dépense supplémentaire n'est validé** par ce dossier.
 
-## 3. Partie fonctionnelle — contrat du bilan (à instruire ensuite)
+## 3. Partie fonctionnelle — contrat du bilan (proposition à discuter)
 
-Le bilan est le résultat de la confrontation opérée par Nora ; il ne se confond ni avec le rapport Cursor ni avec une reformulation du Review Handoff. Il conserve la distinction entre faits, déclarations, observations, preuves et appréciation cognitive. Studio en assure la matérialisation et l'accès. Un bilan peut être défavorable sans être une production défaillante.
+### 3.1. Finalité et principe de simplicité
 
-Les travaux à mener dans cette section, après consolidation des fondements :
+**Orientation Morris confirmée en conversation le 13/12/2026 :** reproduire le fonctionnement naturel Pilote ↔ ChatGPT ↔ Cursor qui satisfait aujourd'hui le besoin, en automatisant et industrialisant principalement le transport des informations et leur conservation/présentation dans Studio. Ne pas transférer artificiellement à Studio les responsabilités cognitives de Nora ni les décisions que le Pilote peut prendre lui-même. Éviter les moteurs concurrents, gates, formalismes et opérations sans valeur utilisateur. Cursor reste l'exécutant technique de la chaîne. Les contrôles objectifs de sécurité, droits, identité, intégrité, autorité et concurrence restent applicables.
 
-- Définir les informations fonctionnelles nécessaires et leur proportionnalité à la nature de la réalisation ; partir des restitutions réellement produites, sans imposer une structure documentaire artificielle à Cursor.
-- Définir la correspondance entre contenu original, contexte contractuel, vérifications et conclusions Nora, sans dénaturer les sources ni présenter une déclaration comme une preuve.
-- Clarifier ce qui constitue un bilan produit, ce qui doit rester libre et ce qui doit être exploitable par Studio ; identité, provenance, version, évolution, historique et relation avec la décision humaine.
-- Préciser comment le résultat de l'enregistrement est restitué à Nora et au Pilote et comment retrouver le bilan ultérieurement.
+**Définition candidate :** le bilan est le résultat durable de l'analyse menée par Nora sur une réalisation Cursor, au regard du contrat d'exécution exact autorisé, des résultats obtenus et du contexte pertinent du projet. Il permet au Pilote de comprendre le travail effectué, d'en apprécier la conformité et de décider de la suite. Il ne se confond ni avec le rapport original Cursor ni avec une reformulation du Review Handoff ; il n'est pas un certificat ni une décision humaine.
 
-Aucun schéma de données, ensemble de rubriques obligatoires, format JSON, enum, nouvel objet physique ou choix de migration n'est arrêté ici. Les dispositions D8 actuelles sont les sources à confronter, non une structure à recopier mécaniquement.
+Trois responsabilités : Nora comprend, investigue, confronte, qualifie et recommande ; Studio collecte, protège, rend accessible, persiste et présente ; le Pilote oriente, challenge, arbitre et décide. Une divergence entre Nora et le Pilote se traite dans la conversation et par la décision humaine applicable, pas par un évaluateur métier supplémentaire.
+
+### 3.2. Sources et valeur ajoutée du bilan
+
+| Information | Apport | Responsable |
+| --- | --- | --- |
+| Contrat exact autorisé | Attendu, objectifs, critères, périmètre, restrictions | D7/D6 ; Studio donne accès à la bonne version |
+| Rapport original Cursor | Résultat et retour d'exécution, potentiellement contenu analytique complet | Cursor ; original conservé et consultable |
+| Review Handoff | Restitution pour la revue : travaux, références, vérifications, écarts et limites déclarés | Cursor ; original conservé avec provenance |
+| Productions Git, si applicables | Livrables réels, contenu et version inspectables ; observations Git | D9/Studio ; Nora examine leur pertinence et leur qualité |
+| Autres informations du projet ou externes autorisées | Décisions, connaissances, antécédents, contexte et vérifications complémentaires | Propriétaires des sources ; Nora choisit les lectures utiles |
+| Analyse Nora | Confrontation attendu/réel, appréciation argumentée, conséquences et suite | Nora ; Studio enregistre et présente |
+
+Le résultat technique, les restitutions originales et les observations objectives restent disponibles sans duplication intégrale dans le bilan. Un lien/version vérifiée vers un artefact est préférable à sa recopie intégrale quand celle-ci n'apporte rien. Une source listée n'est pas une source lue ; une déclaration n'est pas une preuve indépendante. Nora peut vérifier directement via les lecteurs existants, sans ouvrir de nouvelle exécution. Une vérification nécessitant un effet externe ou une nouvelle tentative reste soumise au mandat applicable.
+
+### 3.3. Deux réalisations Procura comme points d'appui
+
+Lecture Git directe des commits et des deux handoffs historiques le 13/12/2026, dépôt `mcleland147/chantiers360` :
+
+- Analyse S4 : [Review Handoff @ af5c4879](https://github.com/mcleland147/chantiers360/blob/af5c4879e98fe4cc10f6536c56a1da9e3e6094e9/procura/approval-eligibility/REVIEW-HANDOFF.md), blob `b459a1750f5709f41954ce153cf7f5b3a7626746`. Le handoff déclare une analyse statique des refus, distingue REFUSE d'éligibilité et décision workflow, liste les sources, les tests relus mais non exécutés et les limites. Le commit contient le handoff et un manifeste historique, sans production métier. Le manifeste ne devient pas une obligation N07.
+- Production S5 : [Review Handoff @ 900750a8](https://github.com/mcleland147/chantiers360/blob/900750a8175a703578b1013754236b80039f26ac/procura/approval-eligibility/REVIEW-HANDOFF.md), blob `f7c876b0e9047808d48878ac844d41d8b1f6713a` ; [document produit](https://github.com/mcleland147/chantiers360/blob/900750a8175a703578b1013754236b80039f26ac/procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md), blob `575e44e885f2047dd0c012913cf5757ffc1a1152`. Le commit contient le document de conception et le handoff. La production réutilise explicitement l'analyse S4, distingue le fonctionnement existant du design proposé et laisse les arbitrages métier ouverts. Le handoff déclare qu'aucun test/build n'a été exécuté et qu'aucun code applicatif n'a été modifié.
+
+Les deux handoffs sont consultables à leur SHA exact, même si leurs chemins sont identiques. Les rapports originaux SDK, contrats exacts autorisés, traces locales et état runtime ne sont pas directement accessibles à ChatGPT dans cette lecture ; aucune qualification de conformité ni réception métier de S4/S5 n'est prononcée. Ces exemples servent à concevoir le bilan, pas à inventer le verdict d'une réalisation. Ils illustrent que l'absence de production métier ou de tests exécutés peut être parfaitement adaptée à une mission, et que la consultation d'un résultat antérieur peut être déterminante.
+
+### 3.4. Proposition de contrat d'information minimal
+
+Le Pilote doit retrouver les réponses aux questions suivantes, à la profondeur utile :
+
+| Question fonctionnelle | Information utile |
+| --- | --- |
+| Qu'avions-nous demandé et qu'a-t-on obtenu ? | Objectif et périmètre, travaux réellement réalisés ou déclarés, résultats et livrables pertinents |
+| Le résultat répond-il à notre attente ? | Analyse argumentée de Nora, comparaison au contrat et au contexte, conclusion proportionnée |
+| Sur quoi repose cette appréciation ? | Vérifications utiles, références des pièces et sources, distinction entre déclaré, observé, corroboré et non démontré |
+| Qu'est-ce qui reste à traiter ? | Écarts, risques, limites, réserves et points ouverts pertinents ; conséquences sur le projet |
+| Quelle suite Nora recommande-t-elle ? | Recommandation contextualisée ; éventuels arbitrages humains, corrections ou investigations, sans effet automatique |
+
+Cette proposition regroupe sémantiquement les neuf rubriques de la spécification D8 §8.2 (résumé, prévu, réalisé, évaluation, écarts, impact, verdict, recommandation, preuves). Elle ne les supprime pas de la baseline : les informations pertinentes doivent rester accessibles. Leur organisation en champs, rubriques ou vues n'est pas arrêtée. Aucune grille de notation, taille minimale, checklist rigide, liste de titres Markdown obligatoires, nouveau score ou verdict déterministe n'est proposé. Nora adapte sa restitution au travail ; Studio ne juge pas la pertinence métier de la forme ou des conclusions. Les éléments non applicables et les limites déterminantes ne sont pas masqués.
+
+### 3.5. Un seul bilan métier, deux usages (candidat)
+
+- Nora conduit un seul travail cognitif ; elle produit les éléments de l'analyse sous une forme exploitable par Studio. Le chat restitue ce travail au Pilote et Résultats & preuves le rend durablement consultable. Ces usages ne nécessitent ni seconde investigation ni rapport indépendant concurrent.
+- Les éléments factuels déjà propriétaires (contrat, tentative, rapport, handoff, Git) restent attachés à leur source. La structuration de la restitution doit conserver le sens de l'analyse Nora et l'accès aux pièces, sans réinterprétation automatique.
+- Le bilan se rattache à la réalisation sélectionnée et à son contrat exact. Les autres réalisations et bilans sont des sources de contexte et non des résultats implicitement requalifiés. L'historique et la provenance sont conservés sans imposer à ce stade de nouveau stockage ou de mécanisme de versionnement.
+- Le Pilote peut consulter, discuter ou demander une correction/extension de l'analyse. La simple discussion ne modifie pas silencieusement le bilan ; la production d'une révision doit être intelligible et conserver l'historique. La modalité exacte reste à instruire.
+- Un bilan défavorable ou limité peut être un bilan correctement produit. Le bilan ne crée aucune acceptation. Le Pilote reste libre de prendre la suite utile et d'exercer les actes de décision existants lorsque nécessaires, sans nouvelle obligation générale de réception ou de confirmation. Les gates déjà applicables demeurent.
+- Nora ne confirme l'enregistrement que lorsque Studio a effectivement matérialisé le résultat. Les modalités de production, de confirmation et de consultation sont à préciser ; pas de second moteur.
+
+**À arbitrer ensuite :** niveau de structuration minimal pour la projection, articulation de la réponse conversationnelle et du contenu durable, règles fonctionnelles de révision et de consultation, rattachement aux références exactes et présentation dans les surfaces. Aucune structure physique, taxonomie obligatoire, politique d'autorité, migration ou suppression n'est arrêtée. Le contrat fonctionnel reste candidat en attente de discussion et de validation finale.
 
 ## 4. Partie fonctionnelle — restitution au Pilote (à instruire après §3)
 
@@ -154,7 +198,7 @@ La conception devra qualifier en particulier : exposition effective des outils a
 | Fondements et Chat First | Principes confirmés par Morris en conversation | Compléter les mécanismes et invariants techniques, sans rouvrir gratuitement les principes |
 | Autonomie et accès aux sources | Orientation confirmée ; couverture exhaustive non établie | Inventaire ciblé des outils, restrictions, droits et sources réellement accessibles |
 | Continuation adaptative au-delà de 300k | Orientation confirmée ; solution technique non décidée | Analyse de faisabilité et d'impact selon §5.2, puis arbitrage si changement structurant |
-| Contrat fonctionnel du bilan | À instruire | Prochaine étape de conception après fondements |
+| Contrat fonctionnel du bilan | Proposition v0.2 — à discuter ; simplicité confirmée par Morris | Confronter les cinq questions fonctionnelles, le bilan unique et les modalités de révision ; puis restitution |
 | Restitution au Pilote | À instruire | Après définition du contenu et correspondance des informations |
 | Architecture technique détaillée | Candidat incomplet | Consolidation des responsabilités et contrats, stratégie KEEP/ADAPT/RETIRE et preuves |
 | Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
