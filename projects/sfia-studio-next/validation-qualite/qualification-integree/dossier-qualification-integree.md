@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale, non reçu
+
+Neuf tests PostgreSQL du bilan PASS, dont le rejeu sans réécriture, l'ancien porteur sans jugement, et la lecture d'un Review Handoff au-delà de 300 000 caractères avec extension. Nora LIVE et le navigateur restent NOT RUN. Réception non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2 régularisé, non reçu
 
 La ligne D8 d'un bilan sans jugement porte `STUDIO_JUDGMENT:ABSENT`. Un INDETERMINATE historique sans ce marqueur reste un jugement. L'écriture refuse une tentative seulement préparée, un contrat non corrélé et un tour dont le jeton a disparu. Un tour scripté a enregistré un bilan, puis la lecture paginée a repris une analyse longue. Nora LIVE reste NOT RUN. Réception non prononcée.

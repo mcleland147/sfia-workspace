@@ -60,6 +60,8 @@ export type RealizationContinuityContext = {
   snapshotRef: string | null;
   observedSnapshotRef: string | null;
   analysisAvailable: boolean;
+  bilanAvailable: boolean;
+  bilanFingerprint: string | null;
   opinion: string | null;
   summary: string | null;
   gaps: string[];
@@ -194,6 +196,7 @@ export async function resolveRealizationContinuityContext(input: {
     snapshotRef: requalified ? observed : currentSnapshot,
     observedSnapshotRef: observed,
     analysisAvailable: Boolean(analysis),
+    ...(await canonicalBilanAvailability(input)),
     opinion: analysis?.opinion ?? null,
     summary: analysis?.summary ?? null,
     gaps: analysis ? analysis.gaps.map((gap) => `${gap.nature}: ${gap.title}: ${gap.finding}`) : [],
@@ -370,6 +373,19 @@ function readableText(value: { coverage?: string; content?: string | null }): st
   return value.content;
 }
 
+async function canonicalBilanAvailability(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<{ bilanAvailable: boolean; bilanFingerprint: string | null }> {
+  const { readRealizationBilan } = await import("@/domains/proofs/realization-bilan");
+  const read = await readRealizationBilan(input);
+  if (!read.found || read.restricted || !("bilan" in read)) {
+    return { bilanAvailable: false, bilanFingerprint: read.found && read.restricted ? read.contentFingerprint : null };
+  }
+  return { bilanAvailable: true, bilanFingerprint: read.bilan.contentFingerprint };
+}
+
 function empty(
   attemptId: string,
   status: RealizationContinuityStatus,
@@ -387,6 +403,8 @@ function empty(
     snapshotRef: null,
     observedSnapshotRef,
     analysisAvailable: false,
+    bilanAvailable: false,
+    bilanFingerprint: null,
     opinion: null,
     summary: null,
     gaps: [],
@@ -424,10 +442,12 @@ export function continuityContextSnippets(context: RealizationContinuityContext)
     `contrat=${context.contractId ?? "absent"} version=${context.contractVersion ?? "absente"} empreinte=${context.contractFingerprint ?? "absente"}`,
     `tentative=${context.attemptId} dossier=${context.dossierVersion ?? "absente"} qualification=${context.qualificationId ?? "absente"} snapshot=${context.snapshotRef ?? "absent"}`,
   ];
-  if (context.analysisAvailable && context.summary) {
-    lines.push(`Avis déjà produit (${context.opinion ?? "indéterminé"}) : ${context.summary}`);
+  if (context.bilanAvailable) {
+    lines.push(`Bilan canonique disponible, empreinte ${context.bilanFingerprint ?? "non établie"}. Le lire avec read_realization_bilan. Ne pas relancer l'analyse et ne pas l'écrire à nouveau.`);
+  } else if (context.analysisAvailable && context.summary) {
+    lines.push(`Avis historique (${context.opinion ?? "indéterminé"}) : ${context.summary}`);
   } else {
-    lines.push("Analyse Nora absente. Poursuivre avec les faits accessibles et signaler cette limite. Ne pas inventer d'avis.");
+    lines.push("Bilan canonique absent. Un avis historique n'en est pas un substitut. Ne pas inventer de bilan.");
   }
   for (const criterion of context.criteria) {
     const proofs = criterion.evidenceRefs.join(", ");

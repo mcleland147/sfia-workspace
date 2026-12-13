@@ -9,6 +9,7 @@ import {
   conversationTurnCommands,
   conversations,
   effectAttempts,
+  realizationHandoffs,
   pilots,
   preparations,
   realizationInterventions,
@@ -23,14 +24,17 @@ import {
 import {
   interpretD8Row,
   projectBilanSurfaces,
+  fingerprintBilanAdmission,
   readRealizationBilan,
   writeRealizationBilan,
 } from "@/domains/proofs/realization-bilan";
+import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
+import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
 import { postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
-import { turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
+import { turnFingerprint, turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
 import { newId } from "@/lib/ids";
 
 async function seed(status: "COMPLETED" | "PREPARED" | "FAILED" = "COMPLETED") {
@@ -114,6 +118,21 @@ async function fenceFor(world: { pilotId: string; conversationId: string }): Pro
   return { commandId, ownerToken };
 }
 
+function recordBilan(input: Omit<Parameters<typeof writeRealizationBilan>[0], "admission">) {
+  const admission = {
+    commandId: input.turnFence.commandId,
+    attemptId: input.attemptId,
+    operation: input.write.operation,
+    write: input.write,
+    fingerprint: fingerprintBilanAdmission({
+      attemptId: input.attemptId,
+      operation: input.write.operation,
+      write: input.write,
+    }),
+  };
+  return writeRealizationBilan({ ...input, admission });
+}
+
 const body = {
   synthesis: "Synthèse courte.",
   analysis: "Analyse détaillée.",
@@ -132,7 +151,7 @@ describe("canonical realization bilan", () => {
   it("records once, complements without a duplicate after rectification, and keeps the previous text", async () => {
     const world = await seed();
     const fence = await fenceFor(world);
-    const created = await writeRealizationBilan({ ...world, write: { operation: "create", ...body }, turnFence: fence, operationAnchor: fence.commandId });
+    const created = await recordBilan({ ...world, write: { operation: "create", ...body }, turnFence: fence, operationAnchor: fence.commandId });
     expect(created.result).toBe("created");
     if (created.result !== "created") return;
     expect(created.bilan.contractId).toBe(world.contractId);
@@ -140,9 +159,9 @@ describe("canonical realization bilan", () => {
     const view = interpretD8Row((await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId)))[0]);
     expect(view.studioJudgment).toBeNull();
     expect(view.analysisMarkdown).toBeNull();
-    const replay = await writeRealizationBilan({ ...world, write: { operation: "create", ...body }, turnFence: fence, operationAnchor: fence.commandId });
+    const replay = await recordBilan({ ...world, write: { operation: "create", ...body }, turnFence: fence, operationAnchor: fence.commandId });
     expect(replay.result).toBe("already_recorded");
-    const complement = await writeRealizationBilan({
+    const complement = await recordBilan({
       ...world,
       write: { operation: "complement", title: "Précision", content: "Un fait utile." },
       turnFence: fence,
@@ -152,7 +171,7 @@ describe("canonical realization bilan", () => {
     const readBefore = await readRealizationBilan(world);
     expect(readBefore.found && !readBefore.restricted).toBe(true);
     if (!readBefore.found || readBefore.restricted) return;
-    const rectified = await writeRealizationBilan({
+    const rectified = await recordBilan({
       ...world,
       write: { operation: "rectify", ...body, recommendation: "Corriger la recommandation.", expectedStateFingerprint: readBefore.bilan.stateFingerprint },
       turnFence: fence,
@@ -161,14 +180,14 @@ describe("canonical realization bilan", () => {
     expect(rectified.result).toBe("rectified");
     if (rectified.result !== "rectified") return;
     expect(rectified.bilan.rectifications[0]?.previous.recommendation).toBe("Poursuivre.");
-    const again = await writeRealizationBilan({
+    const again = await recordBilan({
       ...world,
       write: { operation: "complement", title: "Précision", content: "Un fait utile." },
       turnFence: fence,
       operationAnchor: fence.commandId,
     });
     expect(again.result).toBe("already_recorded");
-    const stale = await writeRealizationBilan({
+    const stale = await recordBilan({
       ...world,
       write: { operation: "rectify", ...body, recommendation: "Autre.", expectedStateFingerprint: readBefore.bilan.stateFingerprint },
       turnFence: await fenceFor(world),
@@ -196,7 +215,7 @@ describe("canonical realization bilan", () => {
       historyJson: "[]",
       rubricsJson: "{}",
     });
-    const created = await writeRealizationBilan({
+    const created = await recordBilan({
       ...world,
       write: { operation: "create", ...body },
       turnFence: await fenceFor(world),
@@ -214,7 +233,7 @@ describe("canonical realization bilan", () => {
 
   it("refuses a prepared attempt and a lost turn", async () => {
     const prepared = await seed("PREPARED");
-    const refused = await writeRealizationBilan({
+    const refused = await recordBilan({
       ...prepared,
       write: { operation: "create", ...body },
       turnFence: await fenceFor(prepared),
@@ -226,7 +245,7 @@ describe("canonical realization bilan", () => {
     turnRaceHooks.beforeBilanFence = async () => {
       await db.update(conversationTurnCommands).set({ ownerToken: "lost" }).where(eq(conversationTurnCommands.id, fence.commandId));
     };
-    const lost = await writeRealizationBilan({
+    const lost = await recordBilan({
       ...world,
       write: { operation: "create", ...body },
       turnFence: { ...fence, beforeFenceCheck: async () => { await turnRaceHooks.beforeBilanFence?.(); } },
@@ -253,8 +272,8 @@ describe("canonical realization bilan", () => {
       beforeFenceCheck: async () => { await turnRaceHooks.beforeBilanFence?.(); },
     });
     const [left, right] = await Promise.all([
-      writeRealizationBilan({ ...world, write: { operation: "create", ...body }, turnFence: hooked(first), operationAnchor: first.commandId }),
-      writeRealizationBilan({
+      recordBilan({ ...world, write: { operation: "create", ...body }, turnFence: hooked(first), operationAnchor: first.commandId }),
+      recordBilan({
         ...world,
         write: { operation: "create", ...body, recommendation: "Autre recommandation concurrente." },
         turnFence: hooked(second),
@@ -269,7 +288,7 @@ describe("canonical realization bilan", () => {
 
   it("refuses to replace the canonical bilan with an attached analysis or a requalification", async () => {
     const world = await seed();
-    const created = await writeRealizationBilan({
+    const created = await recordBilan({
       ...world,
       write: { operation: "create", ...body },
       turnFence: await fenceFor(world),
@@ -325,7 +344,7 @@ describe("canonical realization bilan", () => {
 
   it("withholds the bilan text when the repository is no longer authorized", async () => {
     const world = await seed();
-    const created = await writeRealizationBilan({
+    const created = await recordBilan({
       ...world,
       write: { operation: "create", ...body },
       turnFence: await fenceFor(world),
@@ -352,7 +371,7 @@ describe("canonical realization bilan", () => {
     const world = await seed();
     const fence = await fenceFor(world);
     const longAnalysis = "Analyse ".repeat(8000);
-    await writeRealizationBilan({
+    await recordBilan({
       ...world,
       write: { operation: "create", ...body, analysis: longAnalysis },
       turnFence: fence,
@@ -398,5 +417,115 @@ describe("canonical realization bilan", () => {
     expect(turn.assistantMessageId).toBeTruthy();
     const stored = await readRealizationBilan(spoken);
     expect(stored.found && !stored.restricted && stored.bilan.recommendation).toBe("Issue du tour.");
+  });
+
+  it("reads an old holder as no studio judgment and recovers an admitted bilan without writing again", async () => {
+    const world = await seed();
+    const fence = await fenceFor(world);
+    const write = { operation: "create" as const, ...body };
+    const admission = {
+      commandId: fence.commandId,
+      attemptId: world.attemptId,
+      operation: write.operation,
+      write,
+      fingerprint: fingerprintBilanAdmission({ attemptId: world.attemptId, operation: write.operation, write }),
+    };
+    await recordBilan({ ...world, write, turnFence: fence, operationAnchor: fence.commandId });
+    const row = (await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId)))[0]!;
+    const legacyLimits = JSON.parse(row.limitsJson) as string[];
+    const withoutNewMarker = legacyLimits.filter((item) => item !== "STUDIO_JUDGMENT:ABSENT");
+    await db.update(realizationQualifications).set({ limitsJson: JSON.stringify(withoutNewMarker) }).where(eq(realizationQualifications.id, row.id));
+    const legacy = interpretD8Row((await db.select().from(realizationQualifications).where(eq(realizationQualifications.id, row.id)))[0]);
+    expect(legacy.studioJudgment).toBeNull();
+    expect(legacy.canonicalBilan?.synthesis).toBe(body.synthesis);
+    const convs = await db.select().from(conversations).where(eq(conversations.preparationId, world.preparationId));
+    const conv = convs.find((item) => item.id !== world.conversationId) ?? convs[0]!;
+    await db.update(conversationTurnCommands).set({
+      conversationId: conv.id,
+      status: "UNKNOWN",
+      clientTurnKey: "replay-bilan",
+      requestFingerprint: turnFingerprint("Reprendre le bilan"),
+      resultJson: JSON.stringify({ canonicalBilanOperation: admission }),
+    }).where(eq(conversationTurnCommands.id, fence.commandId));
+    const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre le bilan", {
+      clientTurnKey: "replay-bilan",
+    });
+    expect(replay.idempotentReplay).toBe(true);
+    expect(replay.realizationBilan?.result).toBe("already_recorded");
+    const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId));
+    expect(rows).toHaveLength(1);
+  });
+
+  it("reads a held handoff past the initial character ceiling by extending the same page", async () => {
+    const world = await seed();
+    const text = `Handoff ${"preuve ".repeat(70_000)}`;
+    expect(text.length).toBeGreaterThan(300_000);
+    await db.insert(realizationHandoffs).values({
+      id: newId("rho"),
+      attemptId: world.attemptId,
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      contractId: world.contractId,
+      contractVersion: 1,
+      contractFingerprint: "c".repeat(64),
+      status: "RECEIVED",
+      reportMarkdown: text,
+      manifestJson: JSON.stringify({ filesCreated: ["src/widget.ts"] }),
+      integrityHash: "hash-handoff",
+    });
+    const budget = { remainingChars: 300_000, remainingCalls: 120, grantedChars: 0, grantKeys: [] as string[], readBoundaries: [] as Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
+    let offset = 0;
+    let gathered = "";
+    let sha = "";
+    let extended = false;
+    for (let step = 0; step < 80 && gathered.length < text.length; step += 1) {
+      const page = await readRecordedRealization({
+        pilotId: world.pilotId,
+        projectId: world.projectId,
+        attemptId: world.attemptId,
+        part: "handoff",
+        offset,
+        maxChars: 8_000,
+        expectedSha256: sha || undefined,
+        budget,
+      }) as { reading?: { content?: string | null; contentSha256?: string; nextCharOffset?: number | null; coverage?: string }; coverage?: string; reason?: string };
+      const reading = page.reading;
+      if (reading?.content) {
+        if (reading.content !== text.slice(offset, offset + reading.content.length)) {
+          throw new Error(`page diverges at ${offset} len ${reading.content.length}`);
+        }
+        gathered += reading.content;
+        sha = reading.contentSha256 ?? sha;
+        offset = typeof reading.nextCharOffset === "number" ? reading.nextCharOffset : offset + reading.content.length;
+        if (reading.nextCharOffset == null) break;
+        continue;
+      }
+      const boundary = budget.readBoundaries?.find((item) => item.nextOffset === offset);
+      if (!boundary) {
+        throw new Error(`no boundary at ${offset} held ${budget.readBoundaries?.map((item) => `${item.sourceRef}@${item.nextOffset}`).join("|") || "none"} reason ${page.reason ?? ""}`);
+      }
+      const grant = admitConsultationExtension(budget, {
+        chars: 64_000,
+        sourceRef: boundary.sourceRef,
+        offset: boundary.nextOffset,
+        fingerprint: boundary.fingerprint,
+      });
+      if (!grant.admitted) throw new Error(`extension refused ${grant.reason} at ${offset} remaining ${budget.remainingChars}`);
+      extended = true;
+    }
+    expect(extended).toBe(true);
+    let mismatch = -1;
+    const limit = Math.min(gathered.length, text.length);
+    for (let i = 0; i < limit; i += 1) {
+      if (gathered[i] !== text[i]) {
+        mismatch = i;
+        break;
+      }
+    }
+    if (mismatch >= 0 || gathered.length !== text.length) {
+      throw new Error(`handoff replay mismatch at ${mismatch} gathered ${gathered.length} text ${text.length}`);
+    }
+    expect(300_000 + (budget.grantedChars ?? 0) - budget.remainingChars).toBeGreaterThan(300_000);
+    expect(sha.length).toBe(64);
   });
 });

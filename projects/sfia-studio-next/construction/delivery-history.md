@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale
+
+L'écriture du bilan correspond à l'opération admise dans le tour. Un rejeu retrouve l'effet déjà commis sans le réécrire. Un bilan du candidat précédent, porteur des anciens marqueurs, n'est pas lu comme un jugement. Une lecture de handoff dépasse 300 000 caractères par les pages et l'extension existantes. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation
 
 Le bilan reste dans la ligne D8. Une ligne porteuse n'est pas une qualification : le marqueur `STUDIO_JUDGMENT:ABSENT` distingue l'absence de jugement d'un INDETERMINATE historique. L'écriture est tenue par le jeton du tour. Un complément rejoué après rectification ne se duplique pas. La lecture d'une section suit la page de 64 000 caractères. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée.

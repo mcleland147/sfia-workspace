@@ -8,6 +8,7 @@ import { tool } from "@openai/agents";
 import { createHash } from "node:crypto";
 import { readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
 import { chargeReturnedPayload, consumeConsultationCall, settleTextConsultation, type ConsultationBudget } from "./consultation-budget";
+import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
 
 const ORIGINS = [
   "cursor_declaration",
@@ -67,7 +68,12 @@ export function buildRealizationBilanTool(input: { pilotId: string; projectId: s
   });
 }
 
-export function buildRealizationBilanReadTool(input: { pilotId: string; projectId: string; budget?: ConsultationBudget }) {
+export function buildRealizationBilanReadTool(input: {
+  pilotId: string;
+  projectId: string;
+  budget?: ConsultationBudget;
+  journal?: ToolSourceJournal | null;
+}) {
   return tool({
     name: "read_realization_bilan",
     description:
@@ -88,6 +94,7 @@ export async function readRealizationBilanPage(input: {
   projectId: string;
   attemptId: string;
   budget?: ConsultationBudget;
+  journal?: ToolSourceJournal | null;
   section?: "index" | "synthesis" | "analysis" | "gaps" | "impact" | "recommendation" | "complements" | "rectifications";
   offset?: number;
   maxChars?: number;
@@ -101,7 +108,10 @@ export async function readRealizationBilanPage(input: {
         projectId: input.projectId,
         attemptId: input.attemptId,
       });
-      if (!read.found) return chargeReturnedPayload(input.budget, { found: false, reason: read.reason });
+      if (!read.found) {
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: read.reason });
+        return chargeReturnedPayload(input.budget, { found: false, reason: read.reason });
+      }
       if (read.restricted) {
         return chargeReturnedPayload(input.budget, {
           found: true,
@@ -141,7 +151,7 @@ export async function readRealizationBilanPage(input: {
           contentFingerprint: read.bilan.contentFingerprint,
         });
       }
-      return settleTextConsultation({
+      const page = settleTextConsultation({
         budget: input.budget,
         content: text,
         offset: input.offset,
@@ -157,6 +167,19 @@ export async function readRealizationBilanPage(input: {
           ...view,
         }),
       });
+      const coverage = page.coverage === "COMPLETE" ? "CONSULTED" : page.coverage === "PARTIAL" ? "PARTIAL" : "DENIED";
+      if (page.coverage !== "DENIED") {
+        recordToolSource(input.journal, {
+          kind: "REPORT",
+          ref: `bilan:${input.attemptId}:${section}`,
+          coverage,
+          versionOrSha: fingerprint,
+          ranges: typeof page.charOffset === "number" && typeof page.charsReturned === "number"
+            ? [`c:${page.charOffset}-${page.charOffset + page.charsReturned}`]
+            : undefined,
+        });
+      }
+      return page;
 }
 
 function sectionText(bilan: RealizationBilan, section: string): string {

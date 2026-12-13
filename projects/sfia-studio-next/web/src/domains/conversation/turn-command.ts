@@ -673,6 +673,28 @@ function preserveDurableAdmission(
   }
 }
 
+export function readCanonicalBilanAdmission(
+  resultJson: string | null,
+): CanonicalBilanAdmission | null {
+  if (!resultJson) return null;
+  try {
+    const parsed = JSON.parse(resultJson) as { canonicalBilanOperation?: CanonicalBilanAdmission };
+    const admission = parsed.canonicalBilanOperation;
+    if (
+      !admission ||
+      typeof admission.commandId !== "string" ||
+      typeof admission.fingerprint !== "string" ||
+      typeof admission.attemptId !== "string" ||
+      (admission.operation !== "create" && admission.operation !== "complement" && admission.operation !== "rectify")
+    ) {
+      return null;
+    }
+    return admission;
+  } catch {
+    return null;
+  }
+}
+
 export function readCanonicalContractAdmission(
   resultJson: string | null,
 ): CanonicalContractAdmission | null {

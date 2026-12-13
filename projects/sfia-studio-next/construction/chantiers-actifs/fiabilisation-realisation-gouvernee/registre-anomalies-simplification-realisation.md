@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 16. Cycle 2 N07 — régularisation finale — 13/12/2026
+
+L'écriture refuse une production qui ne correspond pas à l'admission du tour. Le rejeu d'un tour UNKNOWN retrouve le bilan déjà commis. Un porteur ancien, avec les marqueurs d'avant `STUDIO_JUDGMENT:ABSENT`, n'est pas un jugement. La lecture d'un handoff détenu dépasse 300 000 caractères par extension de la même pièce. CA07 / S6 reste LIVE NOT RUN.
+
 ## 15. Cycle 2 N07 — régularisation — 13/12/2026
 
 Le marqueur `STUDIO_JUDGMENT:ABSENT` empêche de lire une ligne de bilan comme une qualification. Un verdict historique, y compris INDETERMINATE, reste. L'ancienne attache d'analyse et la requalification ne remplacent plus le markdown du bilan. L'écriture exige le contrat enregistré et le jeton du tour. Le rejeu d'un complément ne dépend plus de l'empreinte des cinq textes. CA07 / S6 reste LIVE NOT RUN.

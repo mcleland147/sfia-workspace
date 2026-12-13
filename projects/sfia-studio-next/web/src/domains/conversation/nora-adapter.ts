@@ -1389,6 +1389,7 @@ async function runLiveWithToolsInner(
             pilotId: input.toolScope.pilotId,
             projectId: input.toolScope.projectId,
             budget: sharedToolBudget,
+            journal: sourceJournal,
           }),
         ];
       }

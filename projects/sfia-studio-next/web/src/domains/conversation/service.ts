@@ -91,6 +91,7 @@ import {
   findUnresolvedSiblingTurns,
   markTurnUnknown,
   requireTurnOwnership,
+  readCanonicalBilanAdmission,
   reserveTurnCommand,
   stashTurnQualification,
   touchTurnLease,
@@ -1673,6 +1674,14 @@ export async function postUserMessageAndNora(
         fromJsonEffects: replayKnowledgeEffects,
       });
       const { findPersistedContractByOperation } = await import("@/domains/execution/realization-continuity");
+      const admission = readCanonicalBilanAdmission(reserved.resultJson);
+      const recoveredBilan = admission && ctx.project?.id
+          ? await (await import("@/domains/proofs/realization-bilan")).recoverPersistedBilan({
+            pilotId,
+            projectId: ctx.project.id,
+            admission: admission as import("@/domains/proofs/realization-bilan").BilanAdmission,
+          })
+        : null;
       const recoveredContract = ctx.project?.id
         ? await findPersistedContractByOperation({
             pilotId,
@@ -1715,6 +1724,7 @@ export async function postUserMessageAndNora(
         capitalisationLimit: reconstituted.capitalisationLimit,
         documentSave: reconstituted.documentSave,
         knowledgeEffects,
+        realizationBilan: recoveredBilan,
       });
     }
     return presentReplay(
@@ -2503,14 +2513,31 @@ export async function postUserMessageAndNora(
     const captured = reply.realizationBilan;
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       try {
+        if (!bilanAdmission) {
+          realizationBilan = {
+            result: "not_written",
+            attemptId: captured.attemptId,
+            contentFingerprint: null,
+            reason: "ADMISSION_ABSENT",
+          };
+        } else {
         const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
-        const { attemptId, result: _ignored, ...rest } = captured;
-        void _ignored;
+        const consulted = (reply.observedToolSources ?? [])
+          .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
+          .slice(0, 40)
+          .map((source) => ({
+            ref: source.ref,
+            kind: source.kind,
+            coverage: source.coverage,
+            versionOrSha: source.versionOrSha ?? null,
+          }));
         const recorded = await writeRealizationBilan({
           pilotId,
           projectId: ctx.project.id,
-          attemptId,
-          write: rest,
+          attemptId: bilanAdmission.attemptId,
+          write: bilanAdmission.write,
+          admission: bilanAdmission,
+          consulted,
           operationAnchor: reserved.commandId,
           turnFence: {
             commandId: reserved.commandId,
@@ -2520,13 +2547,14 @@ export async function postUserMessageAndNora(
         });
         realizationBilan = {
           result: recorded.result,
-          attemptId,
+          attemptId: bilanAdmission.attemptId,
           contentFingerprint: "bilan" in recorded ? recorded.bilan?.contentFingerprint ?? null : null,
           reason: "reason" in recorded ? recorded.reason ?? null : null,
         };
-        const outcome = bilanOutcomeLine(recorded.result);
+        const outcome = bilanOutcomeLine(recorded.result, bilanAdmission.operation);
         if (outcome && !reply.content.includes(outcome)) {
           reply = { ...reply, content: `${reply.content.trim()}\n\n${outcome}`.trim() };
+        }
         }
       } catch (bilanErr) {
         realizationBilan = {
@@ -6238,18 +6266,27 @@ async function admittedBilanOperation(
   commandId: string,
 ) {
   if (!submission) return null;
-  const { createHash } = await import("node:crypto");
+  const { fingerprintBilanAdmission } = await import("@/domains/proofs/realization-bilan");
+  const { attemptId, result: _ignored, ...write } = submission as {
+    attemptId: string;
+    operation: "create" | "complement" | "rectify";
+    result?: string;
+  } & import("@/domains/proofs/realization-bilan").BilanWrite;
+  void _ignored;
   return {
     commandId,
-    fingerprint: createHash("sha256").update(JSON.stringify(submission), "utf8").digest("hex"),
-    attemptId: submission.attemptId,
-    operation: submission.operation,
-    write: submission,
+    fingerprint: fingerprintBilanAdmission({ attemptId, operation: write.operation, write }),
+    attemptId,
+    operation: write.operation,
+    write,
   };
 }
 
-function bilanOutcomeLine(result: string): string | null {
-  if (result === "created" || result === "already_recorded") return "Bilan enregistré.";
+function bilanOutcomeLine(result: string, operation?: string): string | null {
+  if (result === "created") return "Bilan enregistré.";
+  if (result === "already_recorded" && operation === "complement") return "Complément déjà enregistré.";
+  if (result === "already_recorded" && operation === "rectify") return "Rectification déjà enregistrée.";
+  if (result === "already_recorded") return "Bilan déjà enregistré.";
   if (result === "complemented") return "Complément enregistré.";
   if (result === "rectified") return "Bilan rectifié.";
   if (result === "conflict") return "Bilan non modifié.";

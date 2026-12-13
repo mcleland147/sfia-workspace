@@ -60,7 +60,7 @@ export async function listProjectRealizations(input: {
   pilotId: string;
   projectId: string;
   offset?: number;
-  budget?: { remainingChars: number; remainingCalls?: number };
+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
   journal?: ToolSourceJournal | null;
 }) {
   if (!consumeConsultationCall(input.budget)) {
@@ -113,7 +113,7 @@ export async function readRecordedRealization(input: {
   offset?: number;
   maxChars?: number;
   expectedSha256?: string;
-  budget?: { remainingChars: number; remainingCalls?: number };
+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
   journal?: ToolSourceJournal | null;
 }) {
   const row = await owned(input);
@@ -157,13 +157,28 @@ export async function readRecordedRealization(input: {
   if (!consumeConsultationCall(input.budget)) {
     return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
   }
+  const sourceRefForBudget = input.part === "production" && input.path
+    ? `realization:${row.attemptId}:production:${input.path}`
+    : `realization:${row.attemptId}:${input.part}`;
   const reserved = reserveConsultationChars(input.budget, Math.min(TEXT_READ_MAX_CHARS + 8_000, (input.maxChars ?? TEXT_READ_MAX_CHARS) + 8_000));
   if (input.budget && reserved <= 0) {
+    const prior = input.budget.readBoundaries?.find((item) => item.sourceRef === sourceRefForBudget);
+    if (prior) {
+      noteConsultationBoundary(input.budget, {
+        sourceRef: sourceRefForBudget,
+        fingerprint: prior.fingerprint,
+        nextOffset: input.offset ?? 0,
+      });
+    }
     return {
       found: true,
       attemptId: row.attemptId,
       coverage: "DENIED" as const,
       reason: "CONSULTATION_BUDGET_EXHAUSTED",
+      sourceRef: sourceRefForBudget,
+      fingerprint: prior?.fingerprint ?? null,
+      nextCharOffset: input.offset ?? 0,
+      charsCharged: 0,
       distinction: NOT_CONFORMANCE,
     };
   }
@@ -191,11 +206,27 @@ export async function readRecordedRealization(input: {
           : await readHeldProduction(scope, input.path!.trim(), request);
     const readingRecord = reading as {
       coverage?: string;
+      reason?: string;
       contentSha256?: string;
       nextCharOffset?: number | null;
       charOffset?: number;
       charsReturned?: number;
     };
+    if (
+      input.budget &&
+      readingRecord.coverage === "DENIED" &&
+      /BUDGET|EXHAUSTED/i.test(readingRecord.reason ?? "")
+    ) {
+      const prior = input.budget.readBoundaries?.find((item) => item.sourceRef === sourceRefForBudget);
+      const fingerprint = readingRecord.contentSha256 ?? prior?.fingerprint;
+      if (fingerprint) {
+        noteConsultationBoundary(input.budget, {
+          sourceRef: sourceRefForBudget,
+          fingerprint,
+          nextOffset: input.offset ?? 0,
+        });
+      }
+    }
     const sourceRef = input.part === "production" && input.path
       ? `realization:${row.attemptId}:production:${input.path}`
       : `realization:${row.attemptId}:${input.part}`;
@@ -213,11 +244,12 @@ export async function readRecordedRealization(input: {
     const outer = JSON.stringify(payload).length;
     if (input.budget && outer > reserved) {
       refundConsultationChars(input.budget, reserved);
-      if (readingRecord.contentSha256 && typeof readingRecord.charOffset === "number") {
+      const nextOffset = input.offset ?? 0;
+      if (readingRecord.contentSha256) {
         noteConsultationBoundary(input.budget, {
           sourceRef,
           fingerprint: readingRecord.contentSha256,
-          nextOffset: readingRecord.charOffset,
+          nextOffset,
         });
       }
       return {
@@ -274,7 +306,7 @@ export async function readRecordedRealization(input: {
 export function buildRealizationDiscoveryTools(scope: {
   pilotId: string;
   projectId: string;
-  budget?: { remainingChars: number; remainingCalls?: number };
+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
   journal?: ToolSourceJournal | null;
 }) {
   const listTool = tool({
