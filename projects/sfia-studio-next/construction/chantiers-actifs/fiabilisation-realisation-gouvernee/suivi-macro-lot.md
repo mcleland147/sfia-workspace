@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 46. N07 cycle 2 — finalisation ciblée — 13/12/2026
+
+Quatre écarts de la revue sur `bcd5b286` sont repris sans rouvrir le cycle. L'admission durable est relue dans la transaction d'écriture. La reprise distingue un effet enregistré d'un texte inaccessible. La provenance des trois opérations est conservée, et un droit retiré sur une source complémentaire protège le texte qui en dépend. `consultRealizationBilan` compose l'identité, l'analyse enregistrée et les faits du dossier détenu. Le parcours visuel reste au cycle 3. Réception non prononcée.
+
 ## 45. N07 cycle 2 — régularisation finale — 13/12/2026
 
 L'admission durable du bilan est l'opération écrite. Le rejeu d'un tour interrompu retrouve le bilan déjà enregistré. La continuité signale le bilan sans le réinjecter. Les sources consultées du tour sont conservées à part des déclarations de Nora. Réception non prononcée.

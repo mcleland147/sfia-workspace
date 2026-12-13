@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, finalisation ciblée
+
+L'écriture relit l'admission stockée sur le tour. Une admission absente, divergente ou hors périmètre ne produit pas de bilan. Un effet déjà enregistré reste identifiable lorsque son texte est retiré. Les sources consultées suivent la création, le complément et la rectification. Une source complémentaire devenue inaccessible retire le texte dérivé sans effacer la ligne. La lecture du bilan et de ses livrables part du Pilote, du projet et de la tentative. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée. Cycle 3 non ouvert.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale
 
 L'écriture du bilan correspond à l'opération admise dans le tour. Un rejeu retrouve l'effet déjà commis sans le réécrire. Un bilan du candidat précédent, porteur des anciens marqueurs, n'est pas lu comme un jugement. Une lecture de handoff dépasse 300 000 caractères par les pages et l'extension existantes. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée.

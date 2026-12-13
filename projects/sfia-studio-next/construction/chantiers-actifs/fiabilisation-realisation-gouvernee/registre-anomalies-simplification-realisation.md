@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 17. Cycle 2 N07 — finalisation ciblée — 13/12/2026
+
+La revue de `bcd5b286` laissait quatre écarts. L'admission transmise par l'appelant n'était pas relue. Une restriction de contenu était rendue comme une absence d'effet. Les sources d'un complément ou d'une rectification n'étaient pas ajoutées, et leurs droits n'étaient pas réévalués. Les projections attendaient encore des faits fournis par l'appelant. Ces quatre points sont repris sur les services existants. CA07 / S6 reste LIVE NOT RUN. Le cycle 3 n'est pas ouvert.
+
 ## 16. Cycle 2 N07 — régularisation finale — 13/12/2026
 
 L'écriture refuse une production qui ne correspond pas à l'admission du tour. Le rejeu d'un tour UNKNOWN retrouve le bilan déjà commis. Un porteur ancien, avec les marqueurs d'avant `STUDIO_JUDGMENT:ABSENT`, n'est pas un jugement. La lecture d'un handoff détenu dépasse 300 000 caractères par extension de la même pièce. CA07 / S6 reste LIVE NOT RUN.

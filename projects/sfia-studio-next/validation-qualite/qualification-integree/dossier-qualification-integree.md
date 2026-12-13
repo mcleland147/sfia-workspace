@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, finalisation ciblée, non reçu
+
+Les oracles PostgreSQL du bilan couvrent l'admission relue, la reprise d'un effet dont le texte est retiré, une source complémentaire devenue inaccessible, et la composition des livrables depuis le dossier détenu. Nora LIVE, le navigateur et CA07 restent NOT RUN. Réception non prononcée. Cycle 3 non ouvert.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale, non reçu
 
 Neuf tests PostgreSQL du bilan PASS, dont le rejeu sans réécriture, l'ancien porteur sans jugement, et la lecture d'un Review Handoff au-delà de 300 000 caractères avec extension. Nora LIVE et le navigateur restent NOT RUN. Réception non prononcée.

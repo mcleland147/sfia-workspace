@@ -1,3 +1,7 @@
+# Note factuelle — 13/12/2026 — admission relue et reprise
+
+L'écriture relit `canonicalBilanOperation` dans la transaction. L'objet passé par l'appelant ne remplace pas cette admission. Un rejeu UNKNOWN ou FAILED retrouve l'effet sans le présenter comme un tour COMPLETE. Si le texte est restreint, l'effet reste `already_recorded` et le contenu n'est pas renvoyé. Une rectification qui ne change que les références est enregistrée avec sa trace.
+
 # Note factuelle — 13/12/2026 — régularisation du bilan
 
 L'outil capture toujours les cinq textes. Studio les écrit seulement si le tour est encore possédé au moment de la transaction. La réponse indique le résultat réel : enregistré, non modifié, ou non enregistré. Elle ne recolle pas la synthèse comme preuve.

@@ -15,7 +15,7 @@ import {
   technicalContracts,
 } from "@/db/schema";
 import { newId } from "@/lib/ids";
-import { assertTurnFenceInTx, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
+import { assertTurnFenceInTx, readCanonicalBilanAdmission, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
 
 export const BILAN_MARKER = "BILAN_CANONICAL_NO_STUDIO_VERDICT";
 export const BILAN_PREFIX = "nora-realization-bilan/v1\n";
@@ -44,6 +44,7 @@ export type BilanRectification = {
     gaps: string;
     impact: string;
     recommendation: string;
+    references?: BilanReference[] | null;
   };
 };
 
@@ -83,7 +84,7 @@ export type RealizationBilan = {
   sourceMessageId: string | null;
   producedAt: string | null;
   /** Null when this bilan was stored before consulted sources were kept. An empty array was established and empty. */
-  consulted: Array<{ ref: string; kind: string; coverage: string; versionOrSha: string | null }> | null;
+  consulted: Array<{ ref: string; kind: string; coverage: string; versionOrSha: string | null; operationAnchor?: string | null }> | null;
 };
 
 export type BilanWrite =
@@ -243,12 +244,13 @@ export async function readRealizationBilan(input: { pilotId: string; projectId: 
   if (!view.canonicalBilan) return { found: false as const, reason: "BILAN_ABSENT", qualificationId: row.id };
   const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
   const access = await resolveStudioRestitutionAccess(input);
-  if (!access.contentAuthorized) {
+  const derived = await derivedSourcesRestricted(view.canonicalBilan, input.pilotId, input.projectId, input.attemptId);
+  if (!access.contentAuthorized || derived) {
     return {
       found: true as const,
       restricted: true as const,
       qualificationId: row.id,
-      reason: access.reason,
+      reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
       studioVerdict: view.studioJudgment?.verdict ?? null,
       contentFingerprint: view.canonicalBilan.contentFingerprint,
       stateFingerprint: view.canonicalBilan.stateFingerprint,
@@ -263,51 +265,64 @@ export async function readRealizationBilan(input: { pilotId: string; projectId: 
   };
 }
 
-/** Read-only recovery of an admitted operation. A terminal replay must not write. */
+function operationWasRecorded(bilan: RealizationBilan, admission: BilanAdmission): boolean {
+  const write = admission.write;
+  if (write.operation === "create") return bilan.productionCommandId === admission.commandId;
+  if (write.operation === "complement") {
+    return bilan.complements.some((item) => item.operationAnchor === admission.commandId && item.title === write.title && item.content === write.content);
+  }
+  return bilan.rectifications.some((item) => item.operationAnchor === rectifyOperationAnchor(admission.commandId, write));
+}
+
+/** Read-only recovery of an admitted operation. A terminal replay must not write. Restriction hides the text; it does not erase the effect. */
 export async function recoverPersistedBilan(input: {
   pilotId: string;
   projectId: string;
   admission: BilanAdmission;
 }) {
-  const read = await readRealizationBilan({
+  const row = (
+    await db
+      .select()
+      .from(realizationQualifications)
+      .where(and(
+        eq(realizationQualifications.attemptId, input.admission.attemptId),
+        eq(realizationQualifications.projectId, input.projectId),
+        eq(realizationQualifications.pilotId, input.pilotId),
+      ))
+      .limit(1)
+  )[0];
+  const bilan = row ? parseBilan(row.noraAnalysisMarkdown) : null;
+  if (!bilan || !operationWasRecorded(bilan, input.admission)) {
+    return {
+      result: "not_written" as const,
+      effectRecorded: false as const,
+      contentRestricted: false as const,
+      attemptId: input.admission.attemptId,
+      contentFingerprint: null,
+      reason: "ADMITTED_NOT_MATERIALIZED",
+    };
+  }
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({
     pilotId: input.pilotId,
     projectId: input.projectId,
     attemptId: input.admission.attemptId,
   });
-  if (!read.found) {
+  const derived = await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.admission.attemptId);
+  if (!access.contentAuthorized || derived) {
     return {
-      result: "not_written" as const,
+      result: "already_recorded" as const,
+      effectRecorded: true as const,
+      contentRestricted: true as const,
       attemptId: input.admission.attemptId,
       contentFingerprint: null,
-      reason: "ADMITTED_NOT_MATERIALIZED",
-    };
-  }
-  if (read.restricted || !("bilan" in read)) {
-    return {
-      result: "not_written" as const,
-      attemptId: input.admission.attemptId,
-      contentFingerprint: read.restricted ? read.contentFingerprint : null,
       reason: "CONTENT_RESTRICTED",
-    };
-  }
-  const bilan = read.bilan;
-  const write = input.admission.write;
-  const recorded =
-    write.operation === "create"
-      ? bilan.productionCommandId === input.admission.commandId
-      : write.operation === "complement"
-        ? bilan.complements.some((item) => item.operationAnchor === input.admission.commandId && item.title === write.title && item.content === write.content)
-        : bilan.rectifications.some((item) => item.operationAnchor === createHash("sha256").update(`${input.admission.commandId}|${bilanFingerprint(write)}`, "utf8").digest("hex").slice(0, 24));
-  if (!recorded) {
-    return {
-      result: "not_written" as const,
-      attemptId: input.admission.attemptId,
-      contentFingerprint: null,
-      reason: "ADMITTED_NOT_MATERIALIZED",
     };
   }
   return {
     result: "already_recorded" as const,
+    effectRecorded: true as const,
+    contentRestricted: false as const,
     attemptId: input.admission.attemptId,
     contentFingerprint: bilan.contentFingerprint,
     reason: null,
@@ -321,6 +336,54 @@ export type BilanAdmission = {
   operation: BilanWrite["operation"];
   write: BilanWrite;
 };
+
+function rectifyOperationAnchor(commandId: string, write: Extract<BilanWrite, { operation: "rectify" }>): string {
+  const fingerprint = bilanFingerprint(write);
+  const material = write.references === undefined ? fingerprint : `${fingerprint}|${JSON.stringify(write.references)}`;
+  return createHash("sha256").update(`${commandId}|${material}`, "utf8").digest("hex").slice(0, 24);
+}
+
+function appendConsulted(
+  current: RealizationBilan["consulted"],
+  incoming: RealizationBilan["consulted"],
+  operationAnchor: string,
+): RealizationBilan["consulted"] {
+  if (current == null && incoming == null) return null;
+  const prior = current ?? [];
+  const seen = new Set(prior.map((item) => `${item.operationAnchor ?? ""}|${item.ref}|${item.coverage}`));
+  const merged = [...prior];
+  for (const item of incoming ?? []) {
+    const tagged = { ...item, operationAnchor };
+    const key = `${tagged.operationAnchor ?? ""}|${tagged.ref}|${tagged.coverage}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(tagged);
+  }
+  return merged;
+}
+
+function consultedAttemptId(ref: string): string | null {
+  const match = /^(?:realization|bilan):([^:]+)/.exec(ref.trim());
+  return match?.[1] ?? null;
+}
+
+async function derivedSourcesRestricted(
+  bilan: RealizationBilan,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+): Promise<boolean> {
+  if (bilan.consulted == null) return false;
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  for (const source of bilan.consulted) {
+    if (source.coverage !== "CONSULTED" && source.coverage !== "PARTIAL") continue;
+    const attemptId = consultedAttemptId(source.ref);
+    if (!attemptId || attemptId === targetAttemptId) continue;
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+    if (!access.contentAuthorized) return true;
+  }
+  return false;
+}
 
 export function fingerprintBilanAdmission(input: {
   attemptId: string;
@@ -339,7 +402,6 @@ export async function writeRealizationBilan(input: {
   projectId: string;
   attemptId: string;
   write: BilanWrite;
-  admission: BilanAdmission;
   turnFence: TurnOwnershipFence;
   operationAnchor?: string | null;
   consulted?: RealizationBilan["consulted"];
@@ -347,15 +409,54 @@ export async function writeRealizationBilan(input: {
   return db.transaction(async (tx) => {
     const owned = await assertTurnFenceInTx(tx, input.turnFence);
     if (!owned) return { result: "not_written" as const, reason: "OWNERSHIP_LOST" };
+    const command = (
+      await tx
+        .select({
+          id: conversationTurnCommands.id,
+          resultJson: conversationTurnCommands.resultJson,
+          conversationId: conversationTurnCommands.conversationId,
+          ownerPilotId: conversationTurnCommands.ownerPilotId,
+        })
+        .from(conversationTurnCommands)
+        .where(eq(conversationTurnCommands.id, input.turnFence.commandId))
+        .limit(1)
+    )[0];
+    const stored = command ? readCanonicalBilanAdmission(command.resultJson) : null;
+    const conversation = command
+      ? (
+          await tx
+            .select({ ownerPilotId: conversations.ownerPilotId, projectId: conversations.projectId })
+            .from(conversations)
+            .where(eq(conversations.id, command.conversationId))
+            .limit(1)
+        )[0]
+      : null;
+    if (!stored || stored.commandId !== input.turnFence.commandId) {
+      return { result: "refused" as const, reason: "ADMISSION_ABSENT" };
+    }
     if (
-      input.admission.commandId !== input.turnFence.commandId ||
-      input.admission.attemptId !== input.attemptId ||
-      input.admission.operation !== input.write.operation ||
-      input.admission.fingerprint !== fingerprintBilanAdmission({
-        attemptId: input.attemptId,
-        operation: input.write.operation,
-        write: input.write,
-      })
+      !conversation ||
+      conversation.ownerPilotId !== input.pilotId ||
+      command?.ownerPilotId !== input.pilotId ||
+      conversation.projectId !== input.projectId
+    ) {
+      return { result: "refused" as const, reason: "ADMISSION_SCOPE" };
+    }
+    const storedFingerprint = fingerprintBilanAdmission({
+      attemptId: stored.attemptId,
+      operation: stored.operation,
+      write: stored.write as BilanWrite,
+    });
+    const callerFingerprint = fingerprintBilanAdmission({
+      attemptId: input.attemptId,
+      operation: input.write.operation,
+      write: input.write,
+    });
+    if (
+      stored.attemptId !== input.attemptId ||
+      stored.operation !== input.write.operation ||
+      stored.fingerprint !== storedFingerprint ||
+      stored.fingerprint !== callerFingerprint
     ) {
       return { result: "refused" as const, reason: "ADMISSION_DIVERGED" };
     }
@@ -438,7 +539,7 @@ export async function writeRealizationBilan(input: {
         productionCommandId: input.turnFence.commandId,
         sourceMessageId: anchor.sourceMessageId,
         producedAt: now,
-        consulted: input.consulted ?? null,
+        consulted: appendConsulted(null, input.consulted ?? null, input.turnFence.commandId),
       };
       bilan.stateFingerprint = bilanStateFingerprint(bilan);
       const encoded = encodeBilan(bilan);
@@ -489,6 +590,7 @@ export async function writeRealizationBilan(input: {
       }
       const next: RealizationBilan = {
         ...current,
+        consulted: appendConsulted(current.consulted, input.consulted ?? null, anchor.anchor),
         complements: [...current.complements, {
           id,
           at: now,
@@ -508,19 +610,21 @@ export async function writeRealizationBilan(input: {
     }
 
     const fingerprint = bilanFingerprint(input.write);
-    const rectifyAnchor = createHash("sha256")
-      .update(`${input.turnFence.commandId}|${fingerprint}`, "utf8")
-      .digest("hex")
-      .slice(0, 24);
+    const rectifyAnchor = rectifyOperationAnchor(input.turnFence.commandId, input.write);
+    const referencesChanged = input.write.references !== undefined
+      && JSON.stringify(input.write.references) !== JSON.stringify(current.references ?? null);
     if (current.rectifications.some((item) => item.operationAnchor === rectifyAnchor)) {
       return { result: "already_recorded" as const, bilan: current };
     }
     if (!input.write.expectedStateFingerprint || input.write.expectedStateFingerprint !== current.stateFingerprint) {
       return { result: "conflict" as const, reason: "STATE_DIVERGED" };
     }
-    if (fingerprint === current.contentFingerprint) return { result: "already_recorded" as const, bilan: current };
+    if (fingerprint === current.contentFingerprint && !referencesChanged) {
+      return { result: "already_recorded" as const, bilan: current };
+    }
     const next: RealizationBilan = {
       ...current,
+      consulted: appendConsulted(current.consulted, input.consulted ?? null, rectifyAnchor),
       synthesis: input.write.synthesis,
       analysis: input.write.analysis,
       gaps: input.write.gaps,
@@ -540,6 +644,7 @@ export async function writeRealizationBilan(input: {
           gaps: current.gaps,
           impact: current.impact,
           recommendation: current.recommendation,
+          references: current.references,
         },
       }],
     };
@@ -551,6 +656,89 @@ export async function writeRealizationBilan(input: {
     }).where(eq(realizationQualifications.id, row!.id));
     return { result: "rectified" as const, bilan: next };
   });
+}
+
+/** Owner read. The caller names the pilot, the project and the attempt. Studio resolves the dossier. */
+export async function consultRealizationBilan(input: { pilotId: string; projectId: string; attemptId: string }) {
+  const read = await readRealizationBilan(input);
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const { assessRealizationDossier } = await import("@/domains/execution/realization-dossier");
+  const access = await resolveStudioRestitutionAccess(input);
+  const attempt = (
+    await db
+      .select({ status: effectAttempts.status, planJson: effectAttempts.planJson, resultJson: effectAttempts.resultJson })
+      .from(effectAttempts)
+      .where(and(
+        eq(effectAttempts.id, input.attemptId),
+        eq(effectAttempts.projectId, input.projectId),
+        eq(effectAttempts.pilotId, input.pilotId),
+      ))
+      .limit(1)
+  )[0];
+  let live: Record<string, unknown> = {};
+  let plan: { contractId?: string; contractVersion?: number; contractFingerprint?: string } = {};
+  try {
+    live = JSON.parse(attempt?.resultJson || "{}") as Record<string, unknown>;
+    plan = JSON.parse(attempt?.planJson || "{}") as typeof plan;
+  } catch {
+    live = {};
+  }
+  const manifest = access.contentAuthorized ? access.handoff?.manifest ?? null : null;
+  const knownManifest = manifest != null;
+  const dossier = attempt
+    ? assessRealizationDossier({
+        attemptId: input.attemptId,
+        status: attempt.status,
+        contractId: plan.contractId ?? null,
+        contractVersion: plan.contractVersion ?? null,
+        contractFingerprint: plan.contractFingerprint ?? null,
+        qualificationPresent: Boolean(read.found && read.studioVerdict),
+        noraAnalysisPresent: read.found,
+        handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+        contentAuthorized: access.contentAuthorized,
+        manifest: knownManifest ? manifest : null,
+        live: live as never,
+      })
+    : null;
+  const bilan = read.found && !read.restricted && "bilan" in read ? read.bilan : null;
+  const surfaces = bilan
+    ? projectBilanSurfaces({
+        bilan,
+        dossierFacts: dossier ? dossier.facts : null,
+      })
+    : null;
+  return {
+    found: read.found,
+    restricted: read.found ? read.restricted || Boolean(bilan && await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.attemptId)) : false,
+    reason: "reason" in read ? read.reason ?? null : null,
+    studioVerdict: read.found ? read.studioVerdict : null,
+    identity: {
+      attemptId: input.attemptId,
+      contractId: plan.contractId ?? null,
+      contractVersion: plan.contractVersion ?? null,
+      contractFingerprint: plan.contractFingerprint ?? null,
+      status: attempt?.status ?? null,
+      bilanFingerprint: bilan?.contentFingerprint ?? (read.found ? read.contentFingerprint : null),
+    },
+    analysis: surfaces?.analysis ?? null,
+    deliverables: dossier
+      ? {
+          filesCreated: dossier.filesCreated,
+          filesObserved: dossier.filesObserved,
+          testsDeclared: dossier.testsDeclared,
+          testsCaptured: dossier.testsCaptured,
+          facts: dossier.facts,
+        }
+      : { filesCreated: { state: "unknown" as const, items: [] }, filesObserved: { state: "unknown" as const, items: [] }, testsDeclared: { state: "unknown" as const, items: [] }, testsCaptured: { state: "unknown" as const, items: [] }, facts: [] },
+    sources: {
+      sdkAvailable: access.sdkAuthorized,
+      handoffDetained: Boolean(access.handoff) && access.contentAuthorized,
+      handoffConsulted: Boolean(bilan?.consulted?.some((item) => item.ref.includes(":handoff") && (item.coverage === "CONSULTED" || item.coverage === "PARTIAL"))),
+      consulted: bilan?.consulted ?? null,
+      declaredByNora: bilan?.references ?? null,
+      provenanceLimit: bilan && bilan.consulted == null ? "CONSULTED_SOURCES_NOT_RECORDED" : null,
+    },
+  };
 }
 
 export function projectBilanSurfaces(input: {

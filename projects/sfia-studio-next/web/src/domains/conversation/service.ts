@@ -955,6 +955,10 @@ export type TurnResult = {
     attemptId: string;
     contentFingerprint: string | null;
     reason: string | null;
+    /** True when the admitted operation has a durable row. Restriction does not clear it. */
+    effectRecorded?: boolean;
+    /** True when that row exists and its text is withheld. */
+    contentRestricted?: boolean;
   } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
@@ -2524,7 +2528,6 @@ export async function postUserMessageAndNora(
         const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
         const consulted = (reply.observedToolSources ?? [])
           .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
-          .slice(0, 40)
           .map((source) => ({
             ref: source.ref,
             kind: source.kind,
@@ -2536,7 +2539,6 @@ export async function postUserMessageAndNora(
           projectId: ctx.project.id,
           attemptId: bilanAdmission.attemptId,
           write: bilanAdmission.write,
-          admission: bilanAdmission,
           consulted,
           operationAnchor: reserved.commandId,
           turnFence: {

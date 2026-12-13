@@ -24,14 +24,17 @@ import {
 import {
   interpretD8Row,
   projectBilanSurfaces,
+  consultRealizationBilan,
   fingerprintBilanAdmission,
   readRealizationBilan,
+  recoverPersistedBilan,
   writeRealizationBilan,
 } from "@/domains/proofs/realization-bilan";
 import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
 import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
 import { postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
+import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
 import { turnFingerprint, turnRaceHooks, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
@@ -118,7 +121,7 @@ async function fenceFor(world: { pilotId: string; conversationId: string }): Pro
   return { commandId, ownerToken };
 }
 
-function recordBilan(input: Omit<Parameters<typeof writeRealizationBilan>[0], "admission">) {
+async function recordBilan(input: Parameters<typeof writeRealizationBilan>[0]) {
   const admission = {
     commandId: input.turnFence.commandId,
     attemptId: input.attemptId,
@@ -130,7 +133,12 @@ function recordBilan(input: Omit<Parameters<typeof writeRealizationBilan>[0], "a
       write: input.write,
     }),
   };
-  return writeRealizationBilan({ ...input, admission });
+  const command = (await db.select().from(conversationTurnCommands).where(eq(conversationTurnCommands.id, input.turnFence.commandId)))[0];
+  const previous = command?.resultJson ? JSON.parse(command.resultJson) as Record<string, unknown> : {};
+  await db.update(conversationTurnCommands).set({
+    resultJson: JSON.stringify({ ...previous, canonicalBilanOperation: admission }),
+  }).where(eq(conversationTurnCommands.id, input.turnFence.commandId));
+  return writeRealizationBilan(input);
 }
 
 const body = {
@@ -377,15 +385,29 @@ describe("canonical realization bilan", () => {
       turnFence: fence,
     });
     const budget = { remainingChars: 20_000, remainingCalls: 4, grantedChars: 0, grantKeys: [] as string[] };
+    const journal = createToolSourceJournal();
+    const index = await readRealizationBilanPage({
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      attemptId: world.attemptId,
+      budget,
+      journal,
+      section: "index",
+    });
+    expect(index.section).toBe("index");
+    expect(journal.observedThisTurn.some((item) => item.coverage === "DISCOVERED")).toBe(true);
+    expect(journal.observedThisTurn.some((item) => item.coverage === "CONSULTED")).toBe(false);
     const first = await readRealizationBilanPage({
       pilotId: world.pilotId,
       projectId: world.projectId,
       attemptId: world.attemptId,
       budget,
+      journal,
       section: "analysis",
       maxChars: 4000,
     });
     expect(first.coverage).toBe("PARTIAL");
+    expect(journal.observedThisTurn.some((item) => item.coverage === "PARTIAL")).toBe(true);
     const second = await readRealizationBilanPage({
       pilotId: world.pilotId,
       projectId: world.projectId,
@@ -586,5 +608,268 @@ describe("canonical realization bilan", () => {
     }
     expect(300_000 + (budget.grantedChars ?? 0) - budget.remainingChars).toBeGreaterThan(300_000);
     expect(sha.length).toBe(64);
+  });
+
+  it("refuses a write that does not match the admission stored on the turn", async () => {
+    const world = await seed();
+    const fence = await fenceFor(world);
+    const absent = await writeRealizationBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      turnFence: fence,
+    });
+    expect(absent.result).toBe("refused");
+    if (absent.result === "refused") expect(absent.reason).toBe("ADMISSION_ABSENT");
+    const admitted = { operation: "create" as const, ...body };
+    await db.update(conversationTurnCommands).set({
+      resultJson: JSON.stringify({
+        canonicalBilanOperation: {
+          commandId: fence.commandId,
+          attemptId: world.attemptId,
+          operation: "create",
+          write: admitted,
+          fingerprint: fingerprintBilanAdmission({ attemptId: world.attemptId, operation: "create", write: admitted }),
+        },
+      }),
+    }).where(eq(conversationTurnCommands.id, fence.commandId));
+    const divergent = await writeRealizationBilan({
+      ...world,
+      write: { operation: "create", ...body, recommendation: "Autre bilan." },
+      turnFence: fence,
+    });
+    expect(divergent.result).toBe("refused");
+    if (divergent.result === "refused") expect(divergent.reason).toBe("ADMISSION_DIVERGED");
+    const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId));
+    expect(rows).toHaveLength(0);
+    const matched = await writeRealizationBilan({
+      ...world,
+      write: admitted,
+      turnFence: fence,
+    });
+    expect(matched.result).toBe("created");
+    const otherPilot = newId("pilot");
+    const scoped = await writeRealizationBilan({
+      ...world,
+      pilotId: otherPilot,
+      write: admitted,
+      turnFence: fence,
+    });
+    expect(scoped.result).toBe("refused");
+    if (scoped.result === "refused") expect(scoped.reason).toBe("ADMISSION_SCOPE");
+  });
+
+  it("keeps a recorded effect identifiable when its text is no longer readable", async () => {
+    const world = await seed();
+    const fence = await fenceFor(world);
+    const write = { operation: "create" as const, ...body };
+    const created = await recordBilan({ ...world, write, turnFence: fence });
+    expect(created.result).toBe("created");
+    const admission = {
+      commandId: fence.commandId,
+      attemptId: world.attemptId,
+      operation: "create" as const,
+      write,
+      fingerprint: fingerprintBilanAdmission({ attemptId: world.attemptId, operation: "create", write }),
+    };
+    await db.update(effectAttempts).set({
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "LIVE",
+        contractId: world.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+        gitScope: { repositoryFullName: "example/not-linked", required: true },
+      }),
+    }).where(eq(effectAttempts.id, world.attemptId));
+    const recovered = await recoverPersistedBilan({ pilotId: world.pilotId, projectId: world.projectId, admission });
+    expect(recovered.effectRecorded).toBe(true);
+    expect(recovered.result).toBe("already_recorded");
+    expect(recovered.contentRestricted).toBe(true);
+    const read = await readRealizationBilan(world);
+    expect(read.found && read.restricted).toBe(true);
+    if (read.found) expect("bilan" in read).toBe(false);
+  });
+
+  it("restricts bilan text when a consulted complementary realization loses access", async () => {
+    const target = await seed();
+    const otherAttemptId = newId("efx");
+    await db.insert(effectAttempts).values({
+      id: otherAttemptId,
+      pilotId: target.pilotId,
+      projectId: target.projectId,
+      kind: "CURSOR_EXECUTION",
+      status: "COMPLETED",
+      correlationKey: newId("ck"),
+      fingerprint: "e".repeat(16),
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "SCRIPTED",
+        contractId: target.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+      }),
+      resultJson: "{}",
+    });
+    const fence = await fenceFor(target);
+    const created = await recordBilan({
+      ...target,
+      write: { operation: "create", ...body, references: [{ label: "Déclaration Cursor", origin: "cursor_declaration", note: null }] },
+      consulted: [{ ref: `realization:${otherAttemptId}:handoff`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: null }],
+      turnFence: fence,
+    });
+    expect(created.result).toBe("created");
+    const open = await readRealizationBilan(target);
+    expect(open.found && !open.restricted).toBe(true);
+    await db.update(effectAttempts).set({
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "LIVE",
+        contractId: target.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+        gitScope: { repositoryFullName: "example/not-linked", required: true },
+      }),
+    }).where(eq(effectAttempts.id, otherAttemptId));
+    await db.insert(realizationHandoffs).values({
+      id: newId("rho"),
+      attemptId: target.attemptId,
+      projectId: target.projectId,
+      pilotId: target.pilotId,
+      contractId: target.contractId,
+      contractVersion: 1,
+      contractFingerprint: "c".repeat(64),
+      status: "RECEIVED",
+      reportMarkdown: "Pièce du dossier cible, indépendante de la source retirée.",
+      manifestJson: JSON.stringify({ filesCreated: ["src/kept.ts"] }),
+      integrityHash: "hash-kept",
+    });
+    const closed = await readRealizationBilan(target);
+    expect(closed.found && closed.restricted).toBe(true);
+    if (closed.found) {
+      expect("bilan" in closed).toBe(false);
+      expect(closed.reason).toBe("DERIVED_SOURCE_RESTRICTED");
+    }
+    const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, target.attemptId));
+    expect(rows).toHaveLength(1);
+    const view = await consultRealizationBilan(target);
+    expect(view.analysis).toBeNull();
+    expect(view.deliverables.filesCreated.items).toContain("src/kept.ts");
+    const convs = await db.select().from(conversations).where(eq(conversations.preparationId, target.preparationId));
+    const conv = convs.find((item) => item.id !== target.conversationId) ?? convs[0]!;
+    const write = { operation: "create" as const, ...body, references: [{ label: "Déclaration Cursor", origin: "cursor_declaration" as const, note: null }] };
+    await db.update(conversationTurnCommands).set({
+      conversationId: conv.id,
+      status: "UNKNOWN",
+      clientTurnKey: "replay-derived",
+      requestFingerprint: turnFingerprint("Reprendre après restriction"),
+      resultJson: JSON.stringify({
+        canonicalBilanOperation: {
+          commandId: fence.commandId,
+          attemptId: target.attemptId,
+          operation: "create",
+          write,
+          fingerprint: fingerprintBilanAdmission({ attemptId: target.attemptId, operation: "create", write }),
+        },
+      }),
+    }).where(eq(conversationTurnCommands.id, fence.commandId));
+    const replay = await postUserMessageAndNora(target.pilotId, target.preparationId, "Reprendre après restriction", {
+      clientTurnKey: "replay-derived",
+    });
+    expect(replay.status).not.toBe("COMPLETE");
+    expect(replay.realizationBilan?.result).toBe("already_recorded");
+    expect(replay.realizationBilan && "contentRestricted" in replay.realizationBilan && replay.realizationBilan.contentRestricted).toBe(true);
+    expect(JSON.stringify(replay.realizationBilan)).not.toContain(body.synthesis);
+    const after = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, target.attemptId));
+    expect(after).toHaveLength(1);
+  });
+
+  it("composes deliverables from the held dossier without a caller-supplied fact list", async () => {
+    const world = await seed();
+    const fence = await fenceFor(world);
+    await db.insert(realizationHandoffs).values({
+      id: newId("rho"),
+      attemptId: world.attemptId,
+      projectId: world.projectId,
+      pilotId: world.pilotId,
+      contractId: world.contractId,
+      contractVersion: 1,
+      contractFingerprint: "c".repeat(64),
+      status: "RECEIVED",
+      reportMarkdown: "Compte rendu détenu, non lu par Nora.",
+      manifestJson: JSON.stringify({
+        filesCreated: ["src/widget.ts"],
+        testsDeclared: ["widget renders"],
+      }),
+      integrityHash: "hash-dossier",
+    });
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body, references: [{ label: "Note non vérifiée", origin: "cursor_declaration", note: null }] },
+      consulted: [{ ref: `realization:${world.attemptId}:sdk`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: "abc" }],
+      turnFence: fence,
+    });
+    expect(created.result).toBe("created");
+    const view = await consultRealizationBilan(world);
+    expect(view.identity.contractId).toBe(world.contractId);
+    expect(view.analysis?.synthesis).toBe(body.synthesis);
+    expect(view.deliverables.filesCreated.state).toBe("listed");
+    expect(view.deliverables.filesCreated.items).toContain("src/widget.ts");
+    expect(view.deliverables.testsDeclared.items).toContain("widget renders");
+    expect(view.sources.handoffDetained).toBe(true);
+    expect(view.sources.handoffConsulted).toBe(false);
+    expect(view.sources.declaredByNora?.[0]?.origin).toBe("cursor_declaration");
+    expect(view.sources.consulted?.some((item) => item.coverage === "CONSULTED")).toBe(true);
+
+    const plain = await seed();
+    const plainFence = await fenceFor(plain);
+    const plainCreated = await recordBilan({ ...plain, write: { operation: "create", ...body }, turnFence: plainFence });
+    expect(plainCreated.result).toBe("created");
+    const withoutManifest = await consultRealizationBilan(plain);
+    expect(withoutManifest.analysis?.synthesis).toBe(body.synthesis);
+    expect(withoutManifest.deliverables.filesCreated.state).toBe("unknown");
+    expect(withoutManifest.deliverables.testsDeclared.state).toBe("unknown");
+    expect(withoutManifest.identity.attemptId).toBe(plain.attemptId);
+  });
+
+  it("records a reference-only rectification and keeps consulted sources on a complement", async () => {
+    const world = await seed();
+    const fence = await fenceFor(world);
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      consulted: [{ ref: `realization:${world.attemptId}:handoff`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: null }],
+      turnFence: fence,
+    });
+    expect(created.result).toBe("created");
+    if (created.result !== "created") return;
+    const complementFence = await fenceFor(world);
+    const complemented = await recordBilan({
+      ...world,
+      write: { operation: "complement", title: "Suite", content: "Un fait ajouté." },
+      consulted: [{ ref: `realization:${world.attemptId}:sdk`, kind: "REPORT", coverage: "PARTIAL", versionOrSha: "sdk" }],
+      turnFence: complementFence,
+    });
+    expect(complemented.result).toBe("complemented");
+    if (complemented.result !== "complemented") return;
+    expect(complemented.bilan.consulted?.map((item) => item.ref)).toEqual([
+      `realization:${world.attemptId}:handoff`,
+      `realization:${world.attemptId}:sdk`,
+    ]);
+    const rectifyFence = await fenceFor(world);
+    const rectified = await recordBilan({
+      ...world,
+      write: {
+        operation: "rectify",
+        ...body,
+        references: [{ label: "Contrat exact", origin: "studio_observation", note: null }],
+        expectedStateFingerprint: complemented.bilan.stateFingerprint,
+      },
+      turnFence: rectifyFence,
+    });
+    expect(rectified.result).toBe("rectified");
+    if (rectified.result !== "rectified") return;
+    expect(rectified.bilan.references?.[0]?.label).toBe("Contrat exact");
+    expect(rectified.bilan.rectifications).toHaveLength(1);
+    expect(rectified.bilan.recommendation).toBe(body.recommendation);
   });
 });

@@ -113,6 +113,7 @@ export async function readRealizationBilanPage(input: {
         return chargeReturnedPayload(input.budget, { found: false, reason: read.reason });
       }
       if (read.restricted) {
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DENIED", notes: read.reason });
         return chargeReturnedPayload(input.budget, {
           found: true,
           restricted: true,
@@ -122,6 +123,7 @@ export async function readRealizationBilanPage(input: {
       }
       const section = input.section ?? "index";
       if (section === "index") {
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: "INDEX" });
         return chargeReturnedPayload(input.budget, {
           found: true,
           section: "index",
@@ -143,6 +145,7 @@ export async function readRealizationBilanPage(input: {
       const text = sectionText(read.bilan, section);
       const fingerprint = createHash("sha256").update(text, "utf8").digest("hex");
       if (input.expectedSha256 && input.expectedSha256 !== fingerprint) {
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "CONTRADICTORY", notes: "BILAN_CHANGED" });
         return chargeReturnedPayload(input.budget, {
           found: true,
           section,
@@ -168,7 +171,9 @@ export async function readRealizationBilanPage(input: {
         }),
       });
       const coverage = page.coverage === "COMPLETE" ? "CONSULTED" : page.coverage === "PARTIAL" ? "PARTIAL" : "DENIED";
-      if (page.coverage !== "DENIED") {
+      if (page.coverage === "DENIED") {
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "DENIED", notes: "reason" in page ? String(page.reason) : "DENIED" });
+      } else {
         recordToolSource(input.journal, {
           kind: "REPORT",
           ref: `bilan:${input.attemptId}:${section}`,
