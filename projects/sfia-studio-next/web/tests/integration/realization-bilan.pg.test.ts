@@ -781,6 +781,18 @@ describe("canonical realization bilan", () => {
     expect(JSON.stringify(replay.realizationBilan)).not.toContain(body.synthesis);
     const after = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, target.attemptId));
     expect(after).toHaveLength(1);
+    await db.update(effectAttempts).set({
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "SCRIPTED",
+        contractId: target.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+      }),
+    }).where(eq(effectAttempts.id, otherAttemptId));
+    const restored = await readRealizationBilan(target);
+    expect(restored.found && !restored.restricted).toBe(true);
+    if (restored.found && !restored.restricted) expect(restored.bilan.synthesis).toBe(body.synthesis);
   });
 
   it("composes deliverables from the held dossier without a caller-supplied fact list", async () => {
