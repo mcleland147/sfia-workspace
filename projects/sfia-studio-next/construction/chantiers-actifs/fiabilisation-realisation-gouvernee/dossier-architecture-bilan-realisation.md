@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.4 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.5 — dossier de travail candidat, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -191,15 +191,53 @@ La synthèse et la recommandation sont des éléments rédactionnels indépendam
 
 **Conséquence pour N08 :** l'analyse, ses acquis, ses réserves, ses sources et sa recommandation doivent être retrouvables par Nora dans les travaux suivants, sans extraction automatique de tâches ni nouvelle gouvernance. La consultation d'un bilan et la demande de révision restent distinctes. Les faits et appréciations historiques ne sont pas réécrits rétroactivement.
 
-**Arbitrage ouvert :** vérifier avec Morris si ces quatre composantes sont suffisantes pour la restitution souhaitée, et si un avis synthétique séparé ou des écarts structurés ont un usage produit réel. La présentation, la forme de transmission, le cycle de révision et la persistance seront approfondis ensuite sur les mécanismes existants. Aucun choix d'architecture technique ni nouveau stockage autorisé.
+**Complément v0.5 :** la présentation à trois onglets et les quatre sections de l'analyse sont confirmées au §4. La synthèse courte reste distincte en tête. La recommandation est dans le bilan, éventuellement résumée en conversation. La transmission des sections, leurs données et références, la révision et la persistance restent à instruire sur les mécanismes existants. Aucun choix d'architecture technique ni nouveau stockage autorisé.
 
-## 4. Partie fonctionnelle — restitution au Pilote (à instruire après §3)
+## 4. Partie fonctionnelle — restitution au Pilote
 
-La conversation demeure le canal de l'investigation, de l'annonce synthétique et de la discussion ; Résultats & preuves est la surface de consultation du bilan complet ; Exécution assure la continuité depuis la tentative. Un accès depuis le message Nora vers le bilan, et la possibilité d'une consultation rapide via la visionneuse latérale existante dans Travail, sont à concevoir en réutilisant les mécanismes déjà présents. Le bilan reste unique ; l'interface présente les informations établies et leurs sources sans créer une seconde analyse. Le Pilote n'a pas d'obligation de consulter, d'approuver ou de poursuivre le bilan.
+**Orientation UX validée par Morris le 13/12/2026, sur la base du wireframe interactif présenté dans la conversation :** conserver l'organisation à deux panneaux et simplifier les quatre onglets existants en trois. Les précisions ci-dessous constituent le contrat visuel fonctionnel de référence du candidat N07 ; elles ne sont ni une maquette pixel-perfect ni une preuve runtime. La validation finale de l'ensemble du dossier et le GO de construction restent distincts.
 
-Les deux captures Procura fournies par Morris illustrent le suivi de la réalisation et l'espace Résultats & preuves. Elles concernent des réalisations différentes. Elles montrent un doublon de navigation et une présentation de bilan sans analyse Nora, avec identifiants techniques exposés. Elles ne constituent pas une preuve d'incohérence de données pour une même tentative. Les titres fonctionnels existants doivent être privilégiés ; les identifiants demeurent utiles dans la traçabilité technique.
+### 4.1. Structure commune
 
-À approfondir après définition du contenu : hiérarchie visuelle, correspondance avec les données, état des dossiers et bilans, onglets, lisibilité du panneau de gauche, accès aux pièces et aux détails, historique et continuité avec Nora. Pas de nouvelle maquette ni de refonte d'écran arrêtée à ce stade.
+- Conserver l'espace projet et la navigation globale existante. Pas de sélecteur de projet supplémentaire dans Résultats & preuves. Le sélecteur du prototype servait uniquement à illustrer plusieurs cas.
+- Panneau gauche : conserver l'arborescence des réalisations regroupées par intervention, avec titres métier lisibles, sélection et dépliage. Ne pas exposer les identifiants techniques dans la lecture nominale. Distinguer une réalisation dont le dossier factuel est consultable d'un bilan effectivement produit par Nora ; ne pas présenter un bilan fictif.
+- Panneau droit : en-tête léger commun aux onglets, avec intervention, titre de réalisation, version du contrat autorisé, tentative, état réel et dates pertinentes disponibles. Conserver l'accès « Voir le contrat ». Le bouton « Voir les restitutions » du prototype est supprimé : l'onglet Sources & preuves remplit cette fonction. Pas de duplication d'action ou de nouveau contrôle de réception. L'accès au suivi existant peut être conservé s'il apporte un usage distinct, sans multiplication de CTA.
+- Trois onglets, dans cet ordre : **Analyse Nora** (par défaut lorsque le bilan existe), **Livrables & vérifications**, **Sources & preuves**. Les trois encadrés de l'ancien écran Exécution / Conformité / Analyse Nora ne doivent pas recréer une qualification métier de Studio ni une hiérarchie de validations. L'état factuel de l'exécution reste accessible. La conclusion est celle de Nora, non une condition de poursuite.
+
+### 4.2. Onglet Analyse Nora — contrat de présentation
+
+En tête : une synthèse courte, qui permet de saisir l'appréciation générale de Nora sans lire tout le bilan. L'avis est consultatif ; aucune taxonomie, couleur de verdict ou statut d'autorité supplémentaire n'est imposé par la validation du wireframe. La même orientation alimente la courte restitution conversationnelle après enregistrement.
+
+Quatre sections principales, présentées dans cet ordre, avec **un séparateur horizontal fin et systématique entre chacune d'elles**. Des liens d'accès aux sections sont possibles comme dans le wireframe ; pas de nouvelle navigation concurrente.
+
+| Section visible | Contenu et responsabilité |
+| --- | --- |
+| Analyse détaillée | Analyse complète et approfondie de Nora, adaptée à la réalisation, ses attentes, ses résultats et ses sources. Le contenu interne et son plan sont libres : Nora choisit les titres, sous-titres, paragraphes, listes à puces, tableaux et références utiles. Aucun sous-titre, formulaire, nombre de critères, longueur ou champ interne obligatoire. |
+| Écarts, réserves et limites | Nora expose les écarts, insuffisances de preuve, réserves, contradictions ou risques pertinents et leur signification. Si aucun écart n'est identifié, l'indiquer honnêtement et à la portée analysée ; ne pas fabriquer de carte d'écart ou de statut. |
+| Impact sur le projet | Nora explique les conséquences utiles sur la trajectoire, les dépendances, les acquis et la suite, ou l'absence d'impact établi. |
+| Recommandation | Nora donne une suite argumentée et proportionnée ; le Pilote reste libre de l'exploiter, de la discuter ou de changer de sujet. Aucune action automatique. |
+
+Ces quatre sections constituent la structure de présentation commune, **pas quatre analyses indépendantes ni une grille de complétude métier contrôlée par Studio**. Avec la synthèse introductive et les pièces accessibles dans les autres onglets, elles couvrent les finalités du §3.4 et les informations pertinentes de D8 §8.2. Le contenu des sections varie avec le contexte ; une absence ou une non-applicabilité significative est présentée sobrement. Nora reste seule responsable du sens de l'analyse, y compris de l'appréciation de suffisance. Ne pas imposer de plan interne préfabriqué.
+
+Studio assure la qualité de présentation : typographie, hiérarchie lisible des titres et sous-titres, rendu correct des listes à puces et tableaux, espacement, largeur de lecture, séparateurs fins, contraste et accès aux références. Capitaliser sur le rendu Markdown/les composants existants lorsque possible ; pas de reformulation cognitive, extraction sémantique ou nouvelle qualification. Affiner les détails de rendu avec Cursor lors de la construction, en vérifiant le résultat dans le navigateur. Les sections principales doivent rester distinctes, y compris entre Impact et Recommandation ; ne pas découper l'analyse détaillée en une mosaïque de petites cartes imposées.
+
+### 4.3. Onglet Livrables & vérifications
+
+Structure de référence du wireframe confirmée : inventaire des livrables et fichiers pertinents, action (création/modification etc.), référence et observation, accès à la production réelle ; tests et contrôles avec résultat, origine et distinction déclaré/observé/vérifié ; informations de publication Git utiles (branche, commit, portée) lorsque applicables. Réutiliser les données objectives disponibles chez Studio ; Nora complète, si nécessaire, les informations issues de ses lectures et appréciations. Pas de moteur d'extraction systématique ni de collecte supplémentaire par principe. La qualification cognitive reste dans Analyse Nora. Adapter à la mission : une analyse sans livrable métier ou une mission documentaire sans test exécuté n'est pas artificiellement incomplète. Les absences attendues ou non établies sont distinguées, sans tableaux vides trompeurs.
+
+### 4.4. Onglet Sources & preuves
+
+Structure de référence du wireframe confirmée : accès aux pièces originales de la réalisation (contrat exact, rapport SDK, Review Handoff, productions Git si applicables) et aux autres sources pertinentes de l'investigation (documents, bilans antérieurs, sources Git, références externes autorisées). Distinguer pièce disponible et source effectivement consultée ; un lien ne démontre pas à lui seul une conclusion. Réutiliser les lecteurs et visionneuses existants et maintenir les droits applicables. Les références techniques exactes, SHA, empreintes et autres détails utiles restent consultables ici, sans encombrer le bilan principal. Préserver les trois restitutions distinctes ; aucun nouveau format ou manifeste obligatoire.
+
+### 4.5. Continuité conversationnelle et consultation
+
+Travail reste le canal d'investigation, de l'annonce synthétique et de la discussion. Résultats & preuves reste la surface de référence du bilan complet ; Exécution assure la continuité depuis la tentative. Après enregistrement réel, Nora annonce la disponibilité, résume brièvement sa conclusion et donne un accès au bilan exact. « En discuter avec Nora » ouvre le parcours de discussion ordinaire avec la référence utile, sans action de gouvernance ni obligation de traitement. La consultation rapide via la visionneuse latérale existante dans Travail reste à qualifier techniquement ; elle doit restituer le même bilan, sans copie concurrente. Le Pilote peut quitter l'écran ou changer de sujet librement.
+
+### 4.6. Références de conception et suite
+
+Le wireframe interactif présenté à Morris le 13/12/2026 a utilisé les réalisations historiques Procura S4/S5 (§3.3) et un exemple de revue engineering : [Review Pack N05–N06](https://github.com/mcleland147/sfia-workspace/blob/6aa350e9e3f69ff6d206cbc5a43184dd7e325634/sfia-review-handoff/latest-chatgpt-review.md). Les appréciations de démonstration étaient illustratives, pas des bilans N07 produits. Le sélecteur de projet et le raccourci Voir les restitutions sont explicitement rejetés pour le produit. Les captures existantes et le code `RealizationBilan.tsx` constituent le point de départ de l'adaptation, non le contrat visuel cible. Aucun fichier Figma ou prototype source n'est publié par cette mise à jour ; le présent §4 décrit les éléments approuvés de manière autonome.
+
+La prochaine étape consiste à établir la correspondance des informations avec ces trois onglets et quatre sections, en distinguant données déjà détenues, contenu libre produit par Nora et références nécessaires. Définir ensuite la transmission, la persistance et les projections sur les mécanismes existants ; ne pas confondre structure de présentation et schéma physique. La taxonomie d'avis, la représentation éventuelle des écarts en données, les modalités de révision et les protections techniques restent à instruire, seulement selon les usages réels. Pas de nouveau gate ou moteur.
 
 ## 5. Partie technique — état actuel et zones d'évolution
 
@@ -247,8 +285,8 @@ La conception devra qualifier en particulier : exposition effective des outils a
 | Fondements et Chat First | Principes confirmés par Morris en conversation | Compléter les mécanismes et invariants techniques, sans rouvrir gratuitement les principes |
 | Autonomie et accès aux sources | Orientation confirmée ; couverture exhaustive non établie | Inventaire ciblé des outils, restrictions, droits et sources réellement accessibles |
 | Continuation adaptative au-delà de 300k | Orientation confirmée ; solution technique non décidée | Analyse de faisabilité et d'impact selon §5.2, puis arbitrage si changement structurant |
-| Contrat fonctionnel du bilan | v0.4 — principes v0.3 confirmés ; proposition de contenu libre et structuration minimale §3.6, non validée | Arbitrer les usages réels de la structuration, la recommandation et les modalités de révision ; puis restitution |
-| Restitution au Pilote | Principes confirmés : bilan complet dans Résultats & preuves, annonce et synthèse courte en chat, accès direct ; visionneuse latérale à instruire | Après définition du contenu, préciser la présentation et la correspondance des informations |
+| Contrat fonctionnel du bilan | v0.5 — principes confirmés, contenu interne libre et structuration de présentation confirmés au §4 | Définir la correspondance des informations, transmission minimale, références et révision |
+| Restitution au Pilote | Organisation UX de référence confirmée par Morris : 3 onglets, synthèse et 4 sections, séparateurs, suppression des accès redondants | Correspondance des informations et qualification technique de la visionneuse ; affiner le rendu en construction |
 | Architecture technique détaillée | Candidat incomplet | Consolidation des responsabilités et contrats, stratégie KEEP/ADAPT/RETIRE et preuves |
 | Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
 
