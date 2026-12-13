@@ -1,3 +1,7 @@
+# Note factuelle — 14/12/2026 — réception N07
+
+N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE sur b32517a5. Le bilan canonique reste enregistré dans la ligne D8 existante, sans verdict préalable ni nouvelle persistance. La restitution conversationnelle terminale annonce l'effet réel. Les futures productions utilisent une consigne éditoriale ciblée sur la structuration ; COG-01 LIVE HQA ACCEPTED sur le scénario Procura, pas de généralisation. Les preuves et limites, dont COG-LIVE-300K NOT RUN et compléments/rectification LIVE, figurent au [suivi N07 §13](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). Cette note as-built n'amende aucun contrat normatif.
+
 # Note factuelle — 13/12/2026 — admission relue et reprise
 
 L'écriture relit `canonicalBilanOperation` dans la transaction. L'objet passé par l'appelant ne remplace pas cette admission. Un rejeu UNKNOWN ou FAILED retrouve l'effet sans le présenter comme un tour COMPLETE. Si le texte est restreint, l'effet reste `already_recorded` et le contenu n'est pas renvoyé. Une rectification qui ne change que les références est enregistrée avec sa trace.
