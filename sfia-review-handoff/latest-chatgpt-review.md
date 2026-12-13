@@ -1,538 +1,622 @@
-# Review Pack — N07 régularisation UX et livraison RECETTE
+# Review Pack — N07 finition de lecture et livraison RECETTE
 
-Date : 13/12/2026, 22:15 Europe/Paris
+Date : 13/12/2026, 23:06 Europe/Paris
 Profil : STANDARD
-Bloc : UX/UI
-Base du mandat : cbcc29dc6c466d5046ec2ae2be64a9509e08e79e
-Candidat DEV publié : 0b69d75dc904f6f9dc815f29cdace71b9785881e
-Arbre web : b62b0d41f332dfdc2378f5a2e9591827bed729b9
+Base : 0b69d75dc904f6f9dc815f29cdace71b9785881e
+Candidat : a93a442e9aae772e8d401a923e3d48ce1d344eaa
+Arbre web : abfd640ebfb4c2d3f203e3b76269709eaa475336
 origin/main : 3532536d2a224611e99ea77f83d17d3880c1f7ca
-Documentation : fc1e90514d82994e29c6556dc4567689d4465f59
-Handoff d'entrée : 86ed4dd43159beef46cdb2f46d014ed290b68f4d
-Blob d'entrée : d2d1b795651b1c412d9c91ded08ea0b69fd9f8f2
+Documentation : 354b1c94345f0178dcc89de851d55230e69322b7
+Suivi : 7f469ddf51f8c25fbeb2bd2b16a2786beb46f7f6
+Handoff d'entrée : d09be5ca2e1f42812d482eba9542a381482fafcf
 
-Avant de répondre à Morris, ChatGPT doit lire sfia/review-handoff au SHA de cette publication et le candidat feat/next-realization-bilan à 0b69d75dc904f6f9dc815f29cdace71b9785881e. Il vérifie que la RECETTE sert ce SHA. Le rapport Cursor ne remplace ni le code ni une capture de session. Aucun résultat ne vaut réception.
+Avant de répondre à Morris, ChatGPT doit lire sfia/review-handoff au SHA de cette publication et feat/next-realization-bilan à a93a442e9aae772e8d401a923e3d48ce1d344eaa. La RECETTE doit servir ce SHA. Aucun résultat ne vaut réception.
 
-## Écarts corrigés
+## Corrections
 
-Identité Git. gitTargetForReference ne rapproche plus un suffixe et ne prend plus la première correspondance. Une référence git-file complète est exacte. Un chemin n'est retenu que s'il correspond à une seule identité dépôt + chemin + commit. Deux commits, deux dépôts ou un suffixe restent non résolus. L'interface indique alors que l'identité exacte n'est pas établie.
+Pleine largeur. La règle max-width 68ch est retirée uniquement sous .fig-canonical-reading .safe-md. Les autres usages de SafeMarkdown sont inchangés.
 
-Lecture. productionReadDecision n'affiche le contenu que si le lecteur renvoie un commit qui correspond à la référence demandée. Un commit absent ou divergent n'est pas présenté comme la production demandée. Le repli sur la référence demandée a été retiré dans Résultats et dans Travail.
+Navigation. Les accès Synthèse, Analyse détaillée, Écarts et limites, Impact et Recommandation sont hors de la zone qui défile. Ils n'apparaissent que dans Analyse Nora lorsqu'une analyse est lisible. Le clic déplace ce contenu. Le défilement met à jour la section active. Les identifiants sont propres à chaque lecteur.
 
-Fichiers. Le filtre lexical handoff / sdk-original est retiré. L'inventaire montre les fichiers de source git ou manifest. Le compteur dit « Fichiers observés » et reste « Non établi » lorsqu'aucun fichier n'est observé. Il ne dit plus « document » ni « livrable métier ». La nature métier n'est pas déduite du nom.
+Arbre. Dans la liste des bilans, le titre d'intervention passe à 13 px, les réalisations à 13 px, les métadonnées à 11 px, avec un filet de rattachement. Les titres enregistrés ne sont pas réécrits. Le titre complet reste dans l'attribut title.
 
-Tests. Les références declaredByNora ne sont plus des lignes du tableau Tests et vérifications. Elles restent dans Sources complémentaires, avec leur origine. Les faits propriétaires déclarés et capturés restent dans le tableau.
+En-tête. Les actions sont sur la ligne des métadonnées, à droite. En discuter avec Nora est plus marqué. Si le titre d'intervention est le même que celui de la réalisation, il n'est pas répété.
 
-Libellés. observed, declared et unknown ont un libellé français. GIT_COMPARISON_BOUNDED, DECLARED_NOT_OBSERVED et DECLARED_NOT_VERIFIED aussi. Le SHA long reste dans le titre du SHA court et dans la traçabilité, plus dans le bloc principal de publication.
+Tests. Une liste inconnue ou vide de déclarations dit « Aucune déclaration structurée recensée ». Une liste vide de captures dit « Aucune preuve capturée ». Non applicable reste distinct. Les références Nora ne sont pas des lignes de ce tableau. Le texte renvoie à l'analyse et au rapport SDK. Aucun nombre n'est extrait de la prose.
 
-Fenêtre. La fermeture rend le focus à l'élément qui l'avait ouvert. Le défilement interne des sections reste dans .fig-canonical-scroll.
+Sources. Les consultations du contrat, du SDK et du handoff complètent la carte de la pièce au lieu d'une seconde carte. Une qualification Studio historique est nommée. Le SHA complet et les références brutes sont dans un détail repliable, masqué si le bilan est restreint.
 
-Le lot A n'est pas modifié : cognition, persistance, droits, cache, réponse terminale.
+Fenêtre. Le titre interne du contrat est masqué dans la fenêtre pour éviter le double titre. Fermer est un bouton plein. Le sous-titre distingue la version historique autorisée de l'état de la réalisation. L'état persistant n'est pas modifié.
+
+Éditorial. La consigne modifiée est la description de l'outil submit_realization_bilan dans realization-bilan-tool.ts. Elle demande des paragraphes courts, des titres, listes ou tableaux seulement lorsqu'ils aident, sans nombre imposé. Le schéma de sortie, les outils, le modèle et les instructions transverses ne changent pas. Les bilans existants ne sont pas réécrits.
+
+COG-01 EDITORIAL GUIDANCE IMPLEMENTED — LIVE VALIDATION PENDING.
 
 ## Tests
 
-canonical-bilan-presentation et bilan-draft : 11 tests passés.
-realization-bilan.pg.test.ts : 20 tests passés, base isolée, lane DEV.
+Présentation : 12 passés.
+PostgreSQL bilan : une première exécution a eu 1 échec non reproduit ; la reprise a eu 20 passés.
 Typecheck produit : aucune erreur source.
-Build de production : succès. BUILD_ID CxF0CWqaPLyQGkWaYvHGx.
-Lint exhaustif non relancé.
+Build : succès. BUILD_ID 8ZsZ9-s8a6mbNeIG1QfkW.
 
-## Preuves visuelles
+La session authentifiée n'a pas été recapturée. Conformité visuelle du produit complet : REVIEW INCONCLUSIVE — RUNTIME SCREENSHOT REQUIRED.
 
-Les captures du composant isolé du cycle précédent ne sont pas une session Procura. Aucune session authentifiée n'a été utilisée pour ce cycle. La conformité visuelle du produit complet reste REVIEW INCONCLUSIVE — RUNTIME SCREENSHOT REQUIRED jusqu'à l'observation de Morris sur http://127.0.0.1:3200.
-
-## RECETTE livrée
+## RECETTE
 
 URL : http://127.0.0.1:3200
-PID : 91299
+PID : 11312
+SHA : a93a442e9aae772e8d401a923e3d48ce1d344eaa
+BUILD_ID : 8ZsZ9-s8a6mbNeIG1QfkW
+Worktree : /Users/morris/Projects/sfia-wt-next-recette-polish-20261213
 Mode : next start
-SHA : 0b69d75dc904f6f9dc815f29cdace71b9785881e
-BUILD_ID : CxF0CWqaPLyQGkWaYvHGx
-Worktree : /Users/morris/Projects/sfia-wt-next-recette-uxreg-20261213
-Schéma de code : 032_human_expression_anchor
+Schéma : 032_human_expression_anchor
 Migrations : aucune
-/login : 200
-/api/projects sans session : 404
-/api/portfolio sans session : 401
+/login 200. /api/projects 404. /api/portfolio 401.
+Messages 1037. Qualifications 6. Bilan historique 6175 caractères.
 
-Données après bascule : projets 34, messages 1037, tentatives 21, qualifications 6. Bilan rqual_e67d971b-6a23-4aad-967e-03c062e93ed1 : 6175 caractères. Message msg_a38ff5ce-7390-44f1-ab2c-b2a11b32dc61 : 1615 caractères.
+Sauvegarde : ~/.local/share/sfia-studio-next/backups/recette-before-polish-20261213-230300.dump
+Taille : 2871855 octets
+SHA-256 : ea49039579ad6197ce8fadd8cff60d0cbfd2ef9b959e15a663c5de6a6367c879
+Liste : 414 lignes. Restauration complète non exécutée.
 
-Sauvegarde : ~/.local/share/sfia-studio-next/backups/recette-before-uxreg-20261213-221200.dump
-Taille : 2871856 octets
-SHA-256 : 5125508db338d37c5411c29495a56ca89607966706ea28fa797027b5001dd64e
-Liste d'archive : 414 lignes. Archive lisible. Restauration complète non exécutée.
-
-Ancien candidat : worktree sfia-wt-next-recette-regularization-20261213, SHA 53f6b44bb0dbb36623143e549ca088a249ba0c0c, BUILD_ID LUXgblMC1SCvdF5UC7Dx3.
-
-Retour arrière : rétablir ce worktree et ce SHA dans start-recette-ml5.sh, puis relancer l'agent. Ne pas restaurer l'ancienne base par-dessus des données nouvelles.
-
-DEV inchangé : http://127.0.0.1:3100, PID 95067, next dev.
-
-## Anomalies
-
-UX-01 à UX-07 restent ouvertes pour la revue visuelle de Morris dans l'application. Les correctifs d'identité, de classification, de séparation des tests et de libellés sont dans le candidat servi. La conformité visuelle du parcours complet n'est pas prononcée.
+Ancien build : SHA 0b69d75dc904f6f9dc815f29cdace71b9785881e, BUILD_ID CxF0CWqaPLyQGkWaYvHGx, worktree sfia-wt-next-recette-uxreg-20261213.
+DEV : PID 95067, port 3100.
 
 ## Parcours Morris
 
-Ouvrir http://127.0.0.1:3200, projet Procura.
-
-1. Analyse Nora, défiler jusqu'à la recommandation, vérifier que l'en-tête et les onglets restent visibles.
-2. Livrables : fichiers observés, tests « Non établi » s'il n'y a pas de fait propriétaire, références Nora absentes de ce tableau.
-3. Ouvrir APPROVAL-REFUSAL-DESIGN.md seulement si l'identité dépôt, chemin et commit 900750a8175a703578b1013754236b80039f26ac est unique.
-4. Sources : contrat dans la fenêtre, Escape ou Fermer, retour au même onglet.
-5. SDK et Review Handoff.
-6. Travail : agrandir, ouvrir le contrat, fermer, le bilan doit rester agrandi.
-
-Aucun message n'a été envoyé à Nora.
+Ouvrir Procura sur le port 3200. Vérifier l'arbre, les actions à droite, la largeur du texte, le menu de sections qui reste visible jusqu'à la recommandation, l'inventaire, le libellé des tests, les sources, la fenêtre du contrat, puis Travail agrandi avec retour sans perte du mode.
 
 ## Verdict
 
-RECETTE DELIVERED — MORRIS UX VALIDATION PENDING
+RECETTE DELIVERED — MORRIS FINAL UX VALIDATION PENDING
 
 READY WITH RESERVES
-
-REVIEW INCONCLUSIVE — RUNTIME SCREENSHOT REQUIRED pour la conformité visuelle du produit complet.
 
 LOT A ACCEPTED WITH RESERVES — HQA.
 N07 IN PROGRESS. Cycle 3 NOT RECEIVED. Cycle 4 NOT OPENED. N08 NOT RUN. NO RELEASE. NOT ADOPTED.
 
-## Diff stat
-
-```
- ...egistre-anomalies-simplification-realisation.md |  4 +
- .../suivi-macro-lot.md                             |  4 +
- .../construction/delivery-history.md               |  4 +
- .../dossier-qualification-integree.md              |  4 +
- .../src/components/figma/CanonicalBilanReading.tsx | 85 ++++++++++++++++------
- .../src/components/figma/ConsultationWindow.tsx    |  3 +
- .../components/figma/CursorRealizationSurface.tsx  | 20 +++--
- .../web/src/components/figma/TravailViewer.tsx     | 24 +++---
- .../web/src/components/figma/tokens.css            |  1 +
- .../unit/canonical-bilan-presentation.test.ts      | 66 ++++++++++++-----
- 10 files changed, 147 insertions(+), 68 deletions(-)
-```
-
-## Diff complet depuis cbcc29dc
+## Diff complet depuis 0b69d75d
 
 ```
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md
-index 778f4a870..c828df2d9 100644
+index c828df2d9..4958f6bb6 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md
 @@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
  La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
-+## 27. Régularisation UX N07 — 13/12/2026
++## 28. Finition de lecture N07 — 13/12/2026
 +
-+Identité Git ambiguë non ouverte. Classification lexicale des noms retirée. Références Nora séparées des tests. Revue visuelle de session encore à faire par Morris.
++Largeur, navigation et arbre ajustés. Les tests non structurés ne sont plus dits absents. La consigne de rédaction concerne les futurs bilans. Revue visuelle de session encore à faire par Morris.
 +
- ## 26. Lot UX/UI N07 — 13/12/2026
+ ## 27. Régularisation UX N07 — 13/12/2026
 
- Présentation du bilan alignée sur la référence HTML V0.14. La session Studio authentifiée reste à confirmer. RECETTE non promue.
+ Identité Git ambiguë non ouverte. Classification lexicale des noms retirée. Références Nora séparées des tests. Revue visuelle de session encore à faire par Morris.
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
-index e18ad3a7a..8b27b76c9 100644
+index 8b27b76c9..ed3f2f3ad 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md
 @@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
  Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
-+## 57. N07 régularisation UX — identité, fichiers, tests — 13/12/2026
++## 58. N07 finition de lecture — 13/12/2026
 +
-+Correspondance Git exacte ou silence. Fichiers observés sans nature métier inventée. Références Nora hors du tableau des tests. Livraison RECETTE du commit de cette section. Branche documentaire fc1e9051 non mergée.
++Pleine largeur, menu de sections persistant, arbre allégé, actions à droite, libellés de tests distincts, sources regroupées, consigne éditoriale du seul outil de bilan. Branche documentaire 354b1c94 non mergée. RECETTE du commit de cette section.
 +
- ## 56. N07 lot UX/UI — lecture du bilan — 13/12/2026
+ ## 57. N07 régularisation UX — identité, fichiers, tests — 13/12/2026
 
- Référence visuelle V0.14 §4.7 rendue avant le code. Un panneau, trois onglets, fenêtre de contrat, inventaire sans le Review Handoff. La branche documentaire fc1e9051 n'est pas mergée. RECETTE non promue.
+ Correspondance Git exacte ou silence. Fichiers observés sans nature métier inventée. Références Nora hors du tableau des tests. Livraison RECETTE du commit de cette section. Branche documentaire fc1e9051 non mergée.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index d95ef3e44..1fbb52976 100644
+index 1fbb52976..630118e1f 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX et livraison RECETTE
++## ÉTAT COURANT — 13/12/2026 — N07 finition de lecture et livraison RECETTE
 +
-+Une production n'est ouverte que si le dépôt, le chemin et le commit forment une seule identité. Les fichiers observés ne sont plus comptés comme des documents métier. Les références de Nora ne sont plus des lignes de tests. Version `0.0.0-dev`. NO RELEASE. L'identité servie en RECETTE est celle du commit de cette livraison.
++Le texte du bilan utilise la largeur du panneau. La navigation des sections reste visible pendant la lecture. L'arborescence est plus légère. Les tests sans déclaration structurée ne sont plus présentés comme une absence de test. Les futurs bilans reçoivent une consigne de rédaction plus structurée, sans changement du contrat de sortie. Version `0.0.0-dev`. NO RELEASE.
 +
- ## ÉTAT COURANT — 13/12/2026 — N07 lot UX/UI, RECETTE non promue
+ ## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX et livraison RECETTE
 
- Le bilan se lit dans un seul panneau : en-tête et onglets restent hors du défilement du contenu. L'analyse garde la synthèse, quatre sections séparées et le Markdown de Nora. Les livrables métier se distinguent des restitutions techniques. Le contrat s'ouvre dans une fenêtre de consultation, sans remplacer le bilan ni réduire la visionneuse. Version `0.0.0-dev`. NO RELEASE. RECETTE reste au candidat précédent tant qu'un GO de promotion n'est pas donné. UX de session authentifiée encore à confirmer par Morris.
+ Une production n'est ouverte que si le dépôt, le chemin et le commit forment une seule identité. Les fichiers observés ne sont plus comptés comme des documents métier. Les références de Nora ne sont plus des lignes de tests. Version `0.0.0-dev`. NO RELEASE. L'identité servie en RECETTE est celle du commit de cette livraison.
 diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-index 49d4112ba..1f4947571 100644
+index 1f4947571..9c49c1e0b 100644
 --- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
 +++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
 @@ -1,5 +1,9 @@
  # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-+## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX livrée, revue visuelle en attente
++## ÉTAT COURANT — 13/12/2026 — N07 finition livrée, revue visuelle finale en attente
 +
-+Les corrections d'identité et de présentation sont livrées pour revue dans l'application. La conformité visuelle du parcours Procura n'est pas prononcée avant l'observation de Morris. LOT A reste accepté avec réserves.
++La lecture du bilan est élargie et la navigation des sections reste en place. La qualité rédactionnelle des futurs bilans n'est pas encore observée en production réelle. LOT A reste accepté avec réserves.
 +
- ## ÉTAT COURANT — 13/12/2026 — N07 lot UX/UI, comparaison visuelle partielle
+ ## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX livrée, revue visuelle en attente
 
- La référence HTML et le composant de lecture ont été rendus dans un navigateur. La session RECETTE authentifiée n'a pas été recapturée. LOT A reste accepté avec réserves. RECETTE non promue.
+ Les corrections d'identité et de présentation sont livrées pour revue dans l'application. La conformité visuelle du parcours Procura n'est pas prononcée avant l'observation de Morris. LOT A reste accepté avec réserves.
+diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+index 2597e17d8..d8667a512 100644
+--- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
++++ b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+@@ -4032,7 +4032,7 @@ export default function ProjectPage() {
+       {contractViewer && contractAsWindow ? (
+         <ConsultationWindow
+           title={contractViewer.title || "Contrat autorisé"}
+-          subtitle={`Version ${contractViewer.version}. Le statut du contrat est distinct de l'état de la réalisation.`}
++          subtitle={`Version historique autorisée ${contractViewer.version}. L'état du contrat n'est pas l'état de la réalisation.`}
+           testId="travail-contract-window"
+           onClose={() => {
+             setContractViewer(null);
 diff --git a/projects/sfia-studio-next/web/src/components/figma/CanonicalBilanReading.tsx b/projects/sfia-studio-next/web/src/components/figma/CanonicalBilanReading.tsx
-index 923352c47..2326e40cc 100644
+index 2326e40cc..ee872ca59 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/CanonicalBilanReading.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/CanonicalBilanReading.tsx
-@@ -104,14 +104,30 @@ function proofLabel(value: string): string {
-   return value;
+@@ -1,6 +1,6 @@
+ "use client";
+
+-import { useState } from "react";
++import { useEffect, useId, useRef, useState } from "react";
+ import { SafeMarkdown } from "@/components/SafeMarkdown";
+ import { ConsultationWindow } from "@/components/figma/ConsultationWindow";
+
+@@ -142,6 +142,37 @@ export function readableName(reference: string): string {
+   return slash >= 0 ? trimmed.slice(slash + 1) : trimmed;
  }
 
--export function isTechnicalArtifact(reference: string): boolean {
--  const value = reference.toLowerCase();
--  return value.includes("review-handoff") || value.includes("handoff") || value.includes("sdk-original") || value.includes("sdk_original");
-+export function observationLabel(value: string | null | undefined): string {
-+  if (value === "observed") return "Observé";
-+  if (value === "declared") return "Déclaré";
-+  if (value === "unknown" || !value?.trim()) return "Non établi";
-+  return value;
++export function ownerListCaption(list: FactList | undefined, role: "declared" | "captured"): string {
++  if (!list || list.state === "unknown") {
++    return role === "declared" ? "Aucune déclaration structurée recensée" : "Information non établie";
++  }
++  if (list.state === "not_applicable") return "Non applicable";
++  if (list.state === "empty" || list.items.length === 0) {
++    return role === "declared" ? "Aucune déclaration structurée recensée" : "Aucune preuve capturée";
++  }
++  return list.items.join(", ");
 +}
 +
-+export function proofLimitLabel(value: string | null | undefined): string | null {
-+  if (!value) return null;
-+  if (value === "GIT_COMPARISON_BOUNDED") return "Comparaison Git bornée";
-+  if (value === "DECLARED_NOT_OBSERVED") return "Déclaré, non observé";
-+  if (value === "DECLARED_NOT_VERIFIED") return "Déclaré, non vérifié";
-+  if (value === "unknown") return "Non établi";
++export function pieceKindOfRef(ref: string): "contract" | "sdk" | "handoff" | null {
++  if (/read_authorized_contract|^(?:technical-contract|contract):/.test(ref)) return "contract";
++  if (/read_sdk_original_report|^sdk-report:/.test(ref)) return "sdk";
++  if (/read_realization_handoff_report|^handoff-report:/.test(ref)) return "handoff";
 +  return null;
- }
-
--export function isBusinessDeliverable(fact: { reference: string; source: string }): boolean {
--  if (fact.source !== "git" && fact.source !== "manifest") return false;
--  return !isTechnicalArtifact(fact.reference);
-+export function fileFactsForInventory<T extends { source: string }>(facts: T[]): T[] {
-+  return facts.filter((fact) => fact.source === "git" || fact.source === "manifest");
 +}
 +
-+export function observedFileCount(facts: Array<{ source: string; observation: string }>): number | null {
-+  const files = fileFactsForInventory(facts);
-+  if (files.length === 0) return null;
-+  return files.filter((fact) => fact.observation === "observed").length;
- }
-
- export function shortSha(value: string | null | undefined): string | null {
-@@ -175,16 +191,42 @@ export function gitTargetForReference(
- ): { repositoryId: string; path: string; ref: string } | null {
-   const direct = gitFileConsultation(reference);
-   if (direct) return direct;
-+  const exact = [];
-   for (const item of consulted ?? []) {
-     const git = gitFileConsultation(item.ref);
--    if (!git) continue;
--    if (git.path === reference || reference.endsWith(`/${git.path}`) || git.path.endsWith(`/${reference}`)) return git;
-+    if (git && git.path === reference) exact.push(git);
-   }
--  return null;
-+  const identities = new Set(exact.map((item) => `${item.repositoryId}|${item.path}|${item.ref}`));
-+  if (identities.size !== 1) return null;
-+  return exact[0] ?? null;
++export function sourceTitle(ref: string): string {
++  if (ref.includes("read_studio_qualification") || ref.startsWith("studio-qualification:") || ref.startsWith("d8:read_studio_qualification:")) {
++    return "Qualification Studio historique";
++  }
++  const git = gitFileConsultation(ref);
++  if (git) return readableName(git.path);
++  if (ref.startsWith("d8:read_held_production:")) return readableName(ref.slice("d8:read_held_production:".length));
++  if (ref.startsWith("document:")) return "Document du projet";
++  if (ref.startsWith("decision:") || /^dec_/.test(ref)) return "Décision du Pilote";
++  if (ref.startsWith("trajectory:")) return "Trajectoire";
++  return consultedLabel(ref);
 +}
 +
-+export function productionReadDecision(input: {
-+  requestedRef: string;
-+  httpOk: boolean;
-+  content: string | null;
-+  commitSha: string | null | undefined;
-+}): { accepted: boolean; text: string } {
-+  if (!input.httpOk || input.content == null) {
-+    return { accepted: false, text: "Production non accessible à cette référence." };
-+  }
-+  const commit = input.commitSha?.trim() ?? "";
-+  if (!commit) {
-+    return { accepted: false, text: "Le commit lu n'est pas établi. Le contenu n'est pas présenté comme cette référence." };
-+  }
-+  const matches = commit === input.requestedRef || commit.startsWith(input.requestedRef) || input.requestedRef.startsWith(commit);
-+  if (!matches) {
-+    return { accepted: false, text: "La référence lue ne correspond pas au commit demandé." };
-+  }
-+  return { accepted: true, text: input.content };
+ function listCaption(list: FactList | undefined, emptyLabel: string): string {
+   if (!list || list.state === "unknown") return "Non établi";
+   if (list.state === "not_applicable") return "Non applicable";
+@@ -221,14 +252,6 @@ export function productionReadDecision(input: {
+   return { accepted: true, text: input.content };
  }
 
- function scrollToSection(id: string) {
--  document.getElementById(id)?.scrollIntoView({ block: "start" });
-+  const target = document.getElementById(id);
-+  const scroller = target?.closest(".fig-canonical-scroll");
-+  if (!target || !(scroller instanceof HTMLElement)) return;
-+  const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-+  scroller.scrollTop += top;
- }
-
+-function scrollToSection(id: string) {
+-  const target = document.getElementById(id);
+-  const scroller = target?.closest(".fig-canonical-scroll");
+-  if (!target || !(scroller instanceof HTMLElement)) return;
+-  const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+-  scroller.scrollTop += top;
+-}
+-
  export function CanonicalBilanReading(props: {
-@@ -201,8 +243,8 @@ export function CanonicalBilanReading(props: {
+   reading: CanonicalBilanReadingData;
+   onDiscuss?: () => void;
+@@ -241,6 +264,17 @@ export function CanonicalBilanReading(props: {
+   onCloseOriginal?: () => void;
+ }) {
    const [tab, setTab] = useState<CanonicalBilanTab>(props.initialTab ?? "analyse");
++  const [activeSection, setActiveSection] = useState("synthesis");
++  const scrollRef = useRef<HTMLDivElement>(null);
++  const scope = useId().replace(/:/g, "");
++  const sectionIds = {
++    synthesis: `${scope}-synthesis`,
++    detail: `${scope}-detail`,
++    limits: `${scope}-limits`,
++    impact: `${scope}-impact`,
++    recommend: `${scope}-recommend`,
++    complements: `${scope}-complements`,
++  };
    const reading = props.reading;
    const analysis = reading.restricted ? null : reading.analysis;
--  const businessFacts = reading.deliverables.facts.filter(isBusinessDeliverable);
--  const technicalFacts = reading.deliverables.facts.filter((fact) => (fact.source === "git" || fact.source === "manifest") && isTechnicalArtifact(fact.reference));
-+  const fileFacts = fileFactsForInventory(reading.deliverables.facts);
-+  const observedFiles = observedFileCount(reading.deliverables.facts);
-   const consulted = uniqueConsultedSources(reading.sources.consulted ?? []);
+   const fileFacts = fileFactsForInventory(reading.deliverables.facts);
+@@ -249,25 +283,59 @@ export function CanonicalBilanReading(props: {
    const declaredCount = reading.deliverables.testsDeclared.state === "listed" ? reading.deliverables.testsDeclared.items.length : null;
    const capturedCount = reading.deliverables.testsCaptured.state === "listed" ? reading.deliverables.testsCaptured.items.length : null;
-@@ -290,23 +332,24 @@ export function CanonicalBilanReading(props: {
-         <div data-testid="canonical-livrables">
-           <h3>Résultats de la réalisation</h3>
-           <div className="fig-canonical-stats">
--            <div className="fig-canonical-stat"><small>Livrables métier</small><strong>{businessFacts.length === 0 ? "Non établi" : businessFacts.length === 1 ? "1 document" : `${businessFacts.length} documents`}</strong></div>
-+            <div className="fig-canonical-stat"><small>Fichiers observés</small><strong data-testid="canonical-observed-files">{observedFiles != null && observedFiles > 0 ? String(observedFiles) : "Non établi"}</strong></div>
+   const sha = reading.identity.workSha?.trim() || null;
++  const sameTitle = (reading.identity.interventionTitle || "").trim().toLowerCase() === (reading.identity.contractTitle || "").trim().toLowerCase()
++    && Boolean(reading.identity.contractTitle?.trim());
++  const pieceCoverage = {
++    contract: consulted.some((item) => pieceKindOfRef(item.ref) === "contract"),
++    sdk: consulted.some((item) => pieceKindOfRef(item.ref) === "sdk"),
++    handoff: consulted.some((item) => pieceKindOfRef(item.ref) === "handoff"),
++  };
++  const complementary = consulted.filter((item) => pieceKindOfRef(item.ref) == null);
++  useEffect(() => {
++    const scroller = scrollRef.current;
++    if (!scroller || tab !== "analyse" || !analysis) return;
++    const keys = [
++      ["synthesis", sectionIds.synthesis],
++      ["detail", sectionIds.detail],
++      ["limits", sectionIds.limits],
++      ["impact", sectionIds.impact],
++      ["recommend", sectionIds.recommend],
++      ...(analysis.complements.length > 0 ? [["complements", sectionIds.complements] as const] : []),
++    ] as const;
++    const onScroll = () => {
++      const top = scroller.getBoundingClientRect().top;
++      let current = "synthesis";
++      for (const [key, id] of keys) {
++        const node = document.getElementById(id);
++        if (node && node.getBoundingClientRect().top - top <= 36) current = key;
++      }
++      setActiveSection(current);
++    };
++    scroller.addEventListener("scroll", onScroll, { passive: true });
++    onScroll();
++    return () => scroller.removeEventListener("scroll", onScroll);
++  }, [tab, analysis, sectionIds.synthesis, sectionIds.detail, sectionIds.limits, sectionIds.impact, sectionIds.recommend, sectionIds.complements]);
+   return (
+     <div className="fig-realization-bilan fig-canonical-reading" data-testid="canonical-bilan" data-restricted={reading.restricted ? "true" : "false"} data-found={reading.found ? "true" : "false"}>
+       <div className="fig-canonical-sticky">
+         <header className="fig-bilan-head">
+-          <p className="fig-cv-kicker">{reading.identity.interventionTitle || "Réalisation"}</p>
+-          <h2 className="fig-bilan-title">{reading.identity.contractTitle || "Bilan de la réalisation"}</h2>
+-          <p className="fig-cv-meta">
+-            {[
+-              reading.identity.contractVersion != null ? `Contrat V${reading.identity.contractVersion}` : null,
+-              readableAttemptStatus(reading.identity.status),
+-            ].filter(Boolean).join(" · ")}
+-          </p>
+-          <div className="fig-bilan-nora-actions">
+-            {props.onOpenContract ? (
+-              <button type="button" className="fig-cv-link" data-testid="canonical-open-contract" onClick={props.onOpenContract}>Voir le contrat</button>
+-            ) : null}
+-            {reading.found && !reading.restricted && props.onDiscuss ? (
+-              <button type="button" className="fig-cv-link" data-testid="canonical-discuss" onClick={props.onDiscuss}>En discuter avec Nora</button>
+-            ) : null}
++          {sameTitle ? null : <p className="fig-cv-kicker">{reading.identity.interventionTitle || "Réalisation"}</p>}
++          <h2 className="fig-bilan-title" title={reading.identity.contractTitle || undefined}>{reading.identity.contractTitle || "Bilan de la réalisation"}</h2>
++          <div className="fig-bilan-meta-row">
++            <p className="fig-cv-meta">
++              {[
++                reading.identity.contractVersion != null ? `Contrat V${reading.identity.contractVersion}` : null,
++                readableAttemptStatus(reading.identity.status),
++              ].filter(Boolean).join(" · ")}
++            </p>
++            <div className="fig-bilan-nora-actions">
++              {props.onOpenContract ? (
++                <button type="button" className="fig-cv-link" data-testid="canonical-open-contract" onClick={props.onOpenContract}>Voir le contrat</button>
++              ) : null}
++              {reading.found && !reading.restricted && props.onDiscuss ? (
++                <button type="button" className="fig-cv-link fig-canonical-discuss" data-testid="canonical-discuss" onClick={props.onDiscuss}>En discuter avec Nora</button>
++              ) : null}
++            </div>
+           </div>
+         </header>
+         <nav className="fig-bilan-tabs fig-canonical-tabs" data-testid="canonical-bilan-tabs" role="tablist" aria-label="Bilan de réalisation">
+@@ -277,8 +345,28 @@ export function CanonicalBilanReading(props: {
+             </button>
+           ))}
+         </nav>
++        {tab === "analyse" && analysis ? (
++          <nav className="fig-canonical-jump" aria-label="Sections du bilan">
++            {([
++              ["synthesis", "Synthèse", sectionIds.synthesis],
++              ["detail", "Analyse détaillée", sectionIds.detail],
++              ["limits", "Écarts et limites", sectionIds.limits],
++              ["impact", "Impact", sectionIds.impact],
++              ["recommend", "Recommandation", sectionIds.recommend],
++              ...(analysis.complements.length > 0 ? [["complements", "Compléments", sectionIds.complements] as const] : []),
++            ] as const).map(([key, label, id]) => (
++              <button key={key} type="button" className={activeSection === key ? "is-active" : undefined} aria-current={activeSection === key ? "true" : undefined} onClick={() => {
++                setActiveSection(key);
++                const node = document.getElementById(id);
++                const scroller = scrollRef.current;
++                if (!node || !scroller) return;
++                scroller.scrollTop += node.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
++              }}>{label}</button>
++            ))}
++          </nav>
++        ) : null}
+       </div>
+-      <div className="fig-canonical-scroll">
++      <div className="fig-canonical-scroll" ref={scrollRef}>
+       {tab === "analyse" ? (
+         <div data-testid="canonical-analyse">
+           {!reading.found ? (
+@@ -298,22 +386,16 @@ export function CanonicalBilanReading(props: {
+           ) : null}
+           {analysis ? (
+             <>
+-              <div className="fig-canonical-summary" data-testid="canonical-synthesis">
++              <div className="fig-canonical-summary" id={sectionIds.synthesis} data-testid="canonical-synthesis">
+                 <p className="fig-cv-kicker">Synthèse du bilan</p>
+                 <SafeMarkdown content={analysis.synthesis} />
+               </div>
+-              <nav className="fig-canonical-jump" aria-label="Sections du bilan">
+-                <button type="button" onClick={() => scrollToSection("canonical-detail")}>Analyse détaillée</button>
+-                <button type="button" onClick={() => scrollToSection("canonical-limits")}>Écarts et limites</button>
+-                <button type="button" onClick={() => scrollToSection("canonical-impact")}>Impact</button>
+-                <button type="button" onClick={() => scrollToSection("canonical-recommend")}>Recommandation</button>
+-              </nav>
+-              <section className="fig-canonical-section" id="canonical-detail" data-testid="canonical-section-analysis"><h3>Analyse détaillée</h3><SafeMarkdown content={analysis.analysis} /></section>
+-              <section className="fig-canonical-section" id="canonical-limits" data-testid="canonical-section-gaps"><h3>Écarts, réserves et limites</h3><SafeMarkdown content={analysis.gaps} /></section>
+-              <section className="fig-canonical-section" id="canonical-impact" data-testid="canonical-section-impact"><h3>Impact sur le projet</h3><SafeMarkdown content={analysis.impact} /></section>
+-              <section className="fig-canonical-section fig-canonical-recommend" id="canonical-recommend" data-testid="canonical-section-recommendation"><h3>Recommandation</h3><SafeMarkdown content={analysis.recommendation} /></section>
++              <section className="fig-canonical-section" id={sectionIds.detail} data-testid="canonical-section-analysis"><h3>Analyse détaillée</h3><SafeMarkdown content={analysis.analysis} /></section>
++              <section className="fig-canonical-section" id={sectionIds.limits} data-testid="canonical-section-gaps"><h3>Écarts, réserves et limites</h3><SafeMarkdown content={analysis.gaps} /></section>
++              <section className="fig-canonical-section" id={sectionIds.impact} data-testid="canonical-section-impact"><h3>Impact sur le projet</h3><SafeMarkdown content={analysis.impact} /></section>
++              <section className="fig-canonical-section fig-canonical-recommend" id={sectionIds.recommend} data-testid="canonical-section-recommendation"><h3>Recommandation</h3><SafeMarkdown content={analysis.recommendation} /></section>
+               {analysis.complements.length > 0 ? (
+-                <section className="fig-canonical-section" data-testid="canonical-complements">
++                <section className="fig-canonical-section" id={sectionIds.complements} data-testid="canonical-complements">
+                   <h3>Compléments au bilan</h3>
+                   {analysis.complements.map((item) => (
+                     <article key={item.id}>
+@@ -336,7 +418,7 @@ export function CanonicalBilanReading(props: {
              <div className="fig-canonical-stat"><small>Tests et contrôles</small><strong>{declaredCount != null || capturedCount != null ? [declaredCount != null ? `${declaredCount} déclaré${declaredCount > 1 ? "s" : ""}` : null, capturedCount != null ? `${capturedCount} capturé${capturedCount > 1 ? "s" : ""}` : null].filter(Boolean).join(" · ") : "Non établi"}</strong></div>
            </div>
            <section className="fig-canonical-section">
-             <h3>Inventaire des livrables</h3>
--            {businessFacts.length > 0 ? (
-+            {fileFacts.length > 0 ? (
+-            <h3>Inventaire des livrables</h3>
++            <h3>Inventaire des productions et fichiers</h3>
+             {fileFacts.length > 0 ? (
                <table className="fig-canonical-table">
                  <thead><tr><th>Fichier</th><th>Observation</th><th>Origine</th><th></th></tr></thead>
-                 <tbody>
--                  {businessFacts.map((fact) => {
-+                  {fileFacts.map((fact) => {
-                     const git = gitTargetForReference(fact.reference, consulted);
-+                    const limit = proofLimitLabel(fact.limit);
-                     return (
--                      <tr key={`${fact.reference}-${fact.observation}`}>
-+                      <tr key={`${fact.source}-${fact.reference}-${fact.observation}`}>
-                         <td><span className="fig-canonical-name">{readableName(fact.reference)}</span><small>{fact.reference}</small></td>
--                        <td>{fact.observation || "Observation non établie"}{fact.limit ? <small>{fact.limit}</small> : null}</td>
-+                        <td>{observationLabel(fact.observation)}{limit ? <small>{limit}</small> : null}</td>
-                         <td>{proofLabel(fact.proofLevel)}</td>
--                        <td>{git && props.onOpenGitFile ? <button type="button" data-testid="canonical-open-deliverable" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : null}</td>
-+                        <td>{git && props.onOpenGitFile ? <button type="button" data-testid="canonical-open-deliverable" onClick={() => props.onOpenGitFile?.(git)}>Consulter</button> : git ? null : <small>Identité exacte non établie</small>}</td>
-                       </tr>
-                     );
-                   })}
-@@ -315,7 +358,7 @@ export function CanonicalBilanReading(props: {
-             ) : (
-               <p data-testid="canonical-files-created">Inventaire détaillé non établi. {listCaption(reading.deliverables.filesCreated, "Aucun fichier créé n'est établi.")}</p>
-             )}
--            {technicalFacts.length > 0 ? <p className="fig-cv-meta">Les restitutions techniques, dont le Review Handoff, restent dans Sources et preuves. Elles ne sont pas des livrables métier.</p> : null}
-+            <p className="fig-cv-meta">La nature métier de ces fichiers n&apos;est pas établie par cette lecture. Les restitutions originales restent dans Sources et preuves.</p>
-           </section>
-           <section className="fig-canonical-section">
-             <h3>Tests et vérifications</h3>
-@@ -324,9 +367,6 @@ export function CanonicalBilanReading(props: {
+@@ -365,11 +447,11 @@ export function CanonicalBilanReading(props: {
+             <table className="fig-canonical-table">
+               <thead><tr><th>Contrôle</th><th>Résultat</th><th>Origine</th></tr></thead>
                <tbody>
-                 <tr><td>Tests déclarés</td><td data-testid="canonical-tests-declared">{listCaption(reading.deliverables.testsDeclared, "Aucun")}</td><td>Fait propriétaire</td></tr>
-                 <tr><td>Tests capturés</td><td data-testid="canonical-tests-captured">{listCaption(reading.deliverables.testsCaptured, "Aucun")}</td><td>Fait propriétaire</td></tr>
--                {(reading.sources.declaredByNora ?? []).map((item) => (
--                  <tr key={`${item.origin}-${item.label}`} data-testid="canonical-nora-reference"><td>{item.label}</td><td>Référence</td><td>{originLabel(item.origin)}</td></tr>
--                ))}
+-                <tr><td>Tests déclarés</td><td data-testid="canonical-tests-declared">{listCaption(reading.deliverables.testsDeclared, "Aucun")}</td><td>Fait propriétaire</td></tr>
+-                <tr><td>Tests capturés</td><td data-testid="canonical-tests-captured">{listCaption(reading.deliverables.testsCaptured, "Aucun")}</td><td>Fait propriétaire</td></tr>
++                <tr><td>Tests déclarés recensés par Studio</td><td data-testid="canonical-tests-declared">{ownerListCaption(reading.deliverables.testsDeclared, "declared")}</td><td>Fait propriétaire</td></tr>
++                <tr><td>Preuves d&apos;exécution capturées</td><td data-testid="canonical-tests-captured">{ownerListCaption(reading.deliverables.testsCaptured, "captured")}</td><td>Fait propriétaire</td></tr>
                </tbody>
              </table>
-             <p className="fig-cv-meta">Une déclaration n&apos;est pas une vérification de Studio. Un fait propriétaire non établi reste non établi.</p>
-@@ -338,7 +378,6 @@ export function CanonicalBilanReading(props: {
-               <p>{reading.identity.repository || "Non établi dans cette lecture."}</p>
-               <small>Commit de référence</small>
-               <p>{sha ? <code title={sha}>{shortSha(sha)}</code> : "Non établi."}</p>
--              {sha && sha.length > 12 ? <p className="fig-canonical-fullsha">{sha}</p> : null}
-               <p className="fig-cv-meta">Un commit affiché n&apos;établit pas à lui seul qu&apos;une publication a été vérifiée.</p>
-             </div>
+-            <p className="fig-cv-meta">Une déclaration n&apos;est pas une vérification de Studio. Un fait propriétaire non établi reste non établi.</p>
++            <p className="fig-cv-meta">Une absence de déclaration structurée n&apos;est pas une preuve qu&apos;aucun test n&apos;a été mentionné. Les déclarations présentes dans l&apos;analyse ou le rapport SDK restent à consulter à leur place.</p>
            </section>
+           <section className="fig-canonical-section">
+             <h3>Publication Git</h3>
+@@ -388,9 +470,9 @@ export function CanonicalBilanReading(props: {
+           <section className="fig-canonical-section">
+             <h3>Restitutions et pièces</h3>
+             <p className="fig-cv-meta">Retrouver les originaux. Une pièce détenue n&apos;est pas une preuve de conformité.</p>
+-            <div className="fig-canonical-source"><div><strong>Contrat autorisé</strong><small>{reading.identity.contractVersion != null ? `Version ${reading.identity.contractVersion}` : "Version non établie"}</small></div>{props.onOpenContract ? <button type="button" onClick={props.onOpenContract}>Consulter</button> : null}</div>
+-            <div className="fig-canonical-source"><div><strong>Rapport SDK original</strong><small>{reading.sources.sdkAvailable ? "Disponible" : "Non établi"}</small></div>{reading.sources.sdkAvailable && props.onOpenPiece ? <button type="button" data-testid="canonical-open-sdk" onClick={() => props.onOpenPiece?.("sdk")}>Consulter</button> : null}</div>
+-            <div className="fig-canonical-source" data-testid="canonical-handoff"><div><strong>Review Handoff</strong><small>{handoffCaption(reading.sources.handoffStatus, reading.sources.handoffDetained)}{reading.sources.handoffConsulted ? " · consulté" : ""}</small></div>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
++            <div className="fig-canonical-source"><div><strong>Contrat autorisé</strong><small>{[reading.identity.contractVersion != null ? `Version ${reading.identity.contractVersion}` : "Version non établie", pieceCoverage.contract ? "consulté" : null].filter(Boolean).join(" · ")}</small></div>{props.onOpenContract ? <button type="button" onClick={props.onOpenContract}>Consulter</button> : null}</div>
++            <div className="fig-canonical-source"><div><strong>Rapport SDK original</strong><small>{[reading.sources.sdkAvailable ? "Disponible" : "Non établi", pieceCoverage.sdk ? "consulté" : null].filter(Boolean).join(" · ")}</small></div>{reading.sources.sdkAvailable && props.onOpenPiece ? <button type="button" data-testid="canonical-open-sdk" onClick={() => props.onOpenPiece?.("sdk")}>Consulter</button> : null}</div>
++            <div className="fig-canonical-source" data-testid="canonical-handoff"><div><strong>Review Handoff</strong><small>{[handoffCaption(reading.sources.handoffStatus, reading.sources.handoffDetained), reading.sources.handoffConsulted || pieceCoverage.handoff ? "consulté" : null].filter(Boolean).join(" · ")}</small></div>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
+           </section>
+           <section className="fig-canonical-section">
+             <h3>Sources complémentaires</h3>
+@@ -399,9 +481,9 @@ export function CanonicalBilanReading(props: {
+             {(reading.sources.declaredByNora ?? []).map((item) => (
+               <div className="fig-canonical-source" key={`${item.origin}-${item.label}`}><div><strong>{item.label}</strong><small>{originLabel(item.origin)}</small></div></div>
+             ))}
+-            {reading.restricted ? <p>Les sources devenues inaccessibles ne sont pas détaillées.</p> : consulted.map((item) => {
++            {reading.restricted ? <p>Les sources devenues inaccessibles ne sont pas détaillées.</p> : complementary.map((item) => {
+               const git = gitFileConsultation(item.ref);
+-              const title = git ? readableName(git.path) : consultedLabel(item.ref);
++              const title = sourceTitle(item.ref);
+               const detail = [git ? git.path : item.ref, item.coverage === "PARTIAL" ? "consultation partielle" : "consultée", git ? shortSha(git.ref) : item.versionOrSha ? shortSha(item.versionOrSha) : null].filter(Boolean).join(" · ");
+               return (
+                 <div className="fig-canonical-source" key={`${item.ref}-${item.versionOrSha ?? ""}-${item.coverage}`}>
+@@ -417,8 +499,16 @@ export function CanonicalBilanReading(props: {
+               <small>Dépôt</small>
+               <p>{reading.identity.repository || "Non établi"}</p>
+               <small>Commit</small>
+-              <p>{sha || "Non établi"}</p>
++              <p>{sha ? <code title={sha}>{shortSha(sha)}</code> : "Non établi"}</p>
+             </div>
++            {reading.restricted ? null : (
++              <details className="fig-canonical-trace">
++                <summary>Détail technique</summary>
++                <p>Tentative {reading.identity.attemptId}</p>
++                {sha ? <p>{sha}</p> : null}
++                {consulted.map((item) => <p key={`${item.ref}-${item.versionOrSha ?? ""}`}><code>{item.ref}</code></p>)}
++              </details>
++            )}
+           </section>
+         </div>
+       ) : null}
 diff --git a/projects/sfia-studio-next/web/src/components/figma/ConsultationWindow.tsx b/projects/sfia-studio-next/web/src/components/figma/ConsultationWindow.tsx
-index 6804aacc8..0c31df156 100644
+index 0c31df156..db2173887 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/ConsultationWindow.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/ConsultationWindow.tsx
-@@ -14,17 +14,20 @@ export function ConsultationWindow(props: {
-   testId?: string;
- }) {
-   const dialogRef = useRef<HTMLDialogElement>(null);
-+  const restoreRef = useRef<HTMLElement | null>(null);
-   const titleId = useId();
-
-   useEffect(() => {
-     const dialog = dialogRef.current;
-     if (!dialog || dialog.open) return;
-+    restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-     const previousOverflow = document.body.style.overflow;
-     document.body.style.overflow = "hidden";
-     dialog.showModal();
-     return () => {
-       document.body.style.overflow = previousOverflow;
-       if (dialog.open) dialog.close();
-+      restoreRef.current?.focus();
-     };
-   }, []);
-
+@@ -47,7 +47,7 @@ export function ConsultationWindow(props: {
+           {props.subtitle ? <p className="fig-cv-kicker">{props.subtitle}</p> : null}
+           <h2 id={titleId}>{props.title}</h2>
+         </div>
+-        <button type="button" className="fig-cv-link" data-testid="consultation-window-close" autoFocus onClick={props.onClose}>
++        <button type="button" className="fig-consultation-close" data-testid="consultation-window-close" autoFocus onClick={props.onClose}>
+           Fermer
+         </button>
+       </header>
 diff --git a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-index 4e31cab7c..be931604b 100644
+index be931604b..0e0d8fb98 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
-@@ -32,7 +32,7 @@ import {
-   preEffectResumeOpen,
-   resumablePreparedAttempt,
- } from "./realization-presentation";
--import { CanonicalBilanReading, bilanReadMatchesSelection, openedPieceStillCurrent, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
-+import { CanonicalBilanReading, bilanReadMatchesSelection, openedPieceStillCurrent, productionReadDecision, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
- import {
-   RealizationBilan,
-   type RealizationAnalysisView,
-@@ -2375,16 +2375,14 @@ export function CursorRealizationSurface(props: {
-                         content?: string;
-                         provenance?: { commitSha?: string | null };
-                       };
--                      const commit = body.provenance?.commitSha ?? target.ref;
--                      if (!res.ok || typeof body.content !== "string") {
--                        accept(`${target.path}\n${target.ref}\n\nProduction non accessible à cette référence.`);
--                        return;
--                      }
--                      if (commit !== target.ref && !commit.startsWith(target.ref) && !target.ref.startsWith(commit)) {
--                        accept(`${target.path}\n${target.ref}\n\nLa référence lue ne correspond pas au commit demandé.`);
--                        return;
--                      }
--                      accept(`${target.path}\n${commit}\n\n${body.content}`);
-+                      const decision = productionReadDecision({
-+                        requestedRef: target.ref,
-+                        httpOk: res.ok,
-+                        content: typeof body.content === "string" ? body.content : null,
-+                        commitSha: body.provenance?.commitSha,
-+                      });
-+                      const shownRef = decision.accepted ? body.provenance?.commitSha ?? target.ref : target.ref;
-+                      accept(`${target.path}\n${shownRef}\n\n${decision.text}`);
-                     })
-                     .catch(() => accept("La lecture de la production a échoué."));
-                 }}
-diff --git a/projects/sfia-studio-next/web/src/components/figma/TravailViewer.tsx b/projects/sfia-studio-next/web/src/components/figma/TravailViewer.tsx
-index a64273021..a494c17b8 100644
---- a/projects/sfia-studio-next/web/src/components/figma/TravailViewer.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/TravailViewer.tsx
-@@ -2,7 +2,7 @@
-
- import { useEffect, useRef, useState } from "react";
- import { SafeMarkdown } from "@/components/SafeMarkdown";
--import { CanonicalBilanReading, openedPieceStillCurrent, type CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
-+import { CanonicalBilanReading, openedPieceStillCurrent, productionReadDecision, type CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
- import { PdfViewer } from "@/components/documents/PdfViewer";
-
- export type TravailViewerResource =
-@@ -309,19 +309,15 @@ export function TravailViewer(props: {
-               const q = new URLSearchParams({ repositoryId: target.repositoryId, path: target.path, ref: target.ref });
-               void fetch(`/api/projects/${projectId}/git/file?${q.toString()}`)
-                 .then(async (res) => {
--                  const body = (await res.json().catch(() => ({}))) as { content?: string; message?: string };
--                  const commit = body && typeof (body as { provenance?: { commitSha?: string } }).provenance?.commitSha === "string"
--                    ? (body as { provenance?: { commitSha?: string } }).provenance?.commitSha
--                    : target.ref;
--                  if (!res.ok || typeof body.content !== "string") {
--                    accept(`${target.path}\n${target.ref}\n\nProduction non accessible à cette référence.`);
--                    return;
--                  }
--                  if (commit && commit !== target.ref && !target.ref.startsWith(commit) && !commit.startsWith(target.ref)) {
--                    accept(`${target.path}\n${target.ref}\n\nLa référence lue ne correspond pas au commit demandé.`);
--                    return;
--                  }
--                  accept(`${target.path}\n${commit ?? target.ref}\n\n${body.content}`);
-+                  const body = (await res.json().catch(() => ({}))) as { content?: string; provenance?: { commitSha?: string | null } };
-+                  const decision = productionReadDecision({
-+                    requestedRef: target.ref,
-+                    httpOk: res.ok,
-+                    content: typeof body.content === "string" ? body.content : null,
-+                    commitSha: body.provenance?.commitSha,
-+                  });
-+                  const shownRef = decision.accepted ? body.provenance?.commitSha ?? target.ref : target.ref;
-+                  accept(`${target.path}\n${shownRef}\n\n${decision.text}`);
-                 })
-                 .catch(() => accept("La lecture de la production a échoué."));
-             } : undefined}
+@@ -2298,7 +2298,7 @@ export function CursorRealizationSurface(props: {
+                             <span className="fig-results-bilan-kicker">
+                               {contract?.version != null ? `Contrat V${contract.version}` : "Contrat"}
+                             </span>
+-                            <span className="fig-results-bilan-title">
++                            <span className="fig-results-bilan-title" title={contract?.body.title || undefined}>
+                               {contract?.body.title ||
+                                 attemptActivityLabel(
+                                   a.live.lastActivitySummary,
+@@ -2323,7 +2323,7 @@ export function CursorRealizationSurface(props: {
+           {inspecting && selectedAttempt ? (
+             <ConsultationWindow
+               title={viewerModel?.title || "Contrat autorisé"}
+-              subtitle={selectedAttempt.plan.contractVersion != null ? `Version autorisée ${selectedAttempt.plan.contractVersion}. Le statut du contrat est distinct de l'état de la réalisation.` : "Le statut du contrat est distinct de l'état de la réalisation."}
++              subtitle={selectedAttempt.plan.contractVersion != null ? `Version historique autorisée ${selectedAttempt.plan.contractVersion}. L'état du contrat n'est pas l'état de la réalisation.` : "Version historique autorisée. L'état du contrat n'est pas l'état de la réalisation."}
+               onClose={() => setInspection(false)}
+               testId="results-contract-window"
+             >
 diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-index 2daab2fd8..5ae8f8e76 100644
+index 5ae8f8e76..91b16be6a 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
 +++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-@@ -8881,6 +8881,7 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
-   margin: 4px 0 0;
-   font-size: 20px;
-   line-height: 1.3;
-+  overflow-wrap: anywhere;
+@@ -8730,14 +8730,89 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
+   gap: 12px;
+   margin: 10px 0 0;
  }
- .fig-consultation-window-body {
-   height: calc(100% - 74px);
++.fig-canonical-jump {
++  padding: 8px 18px 10px;
++  border-bottom: 1px solid #2b3850;
++}
+ .fig-canonical-jump button {
+   background: none;
+   border: 0;
+-  color: #a9a2ff;
+-  padding: 0;
++  border-bottom: 2px solid transparent;
++  color: #a3b0c7;
++  padding: 4px 0;
+   font-size: 12px;
+   cursor: pointer;
+ }
++.fig-canonical-jump button.is-active {
++  color: #f3f5ff;
++  border-bottom-color: #7477ed;
++}
++.fig-canonical-jump button:focus-visible {
++  outline: 2px solid #a9a2ff;
++  outline-offset: 3px;
++}
++.fig-bilan-meta-row {
++  display: flex;
++  align-items: flex-start;
++  justify-content: space-between;
++  gap: 12px;
++  flex-wrap: wrap;
++}
++.fig-bilan-meta-row .fig-bilan-nora-actions {
++  margin-left: auto;
++}
++.fig-canonical-discuss {
++  background: #7477ed !important;
++  color: #0f1420 !important;
++  font-weight: 700;
++}
++.fig-results-bilans-list .fig-tree-title {
++  font-size: 13px;
++  font-weight: 600;
++  line-height: 1.35;
++}
++.fig-results-bilans-list .fig-results-bilan-card {
++  padding: 6px 8px;
++  gap: 2px;
++  border-radius: 6px;
++}
++.fig-results-bilans-list .fig-results-bilan-title {
++  font-size: 13px;
++  font-weight: 550;
++}
++.fig-results-bilans-list .fig-results-bilan-meta,
++.fig-results-bilans-list .fig-results-bilan-kicker {
++  font-size: 11px;
++}
++.fig-results-bilans-list ul.fig-results-bilans-ul {
++  margin-left: 12px;
++  padding-left: 12px;
++  border-left: 1px solid #2b3850;
++}
++.fig-canonical-trace {
++  margin-top: 10px;
++}
++.fig-canonical-trace summary {
++  cursor: pointer;
++  color: #a3b0c7;
++  font-size: 12px;
++}
++.fig-canonical-trace p,
++.fig-canonical-trace code {
++  overflow-wrap: anywhere;
++  font-size: 12px;
++}
++.fig-consultation-close {
++  background: #7477ed;
++  color: #0f1420;
++  border: 0;
++  border-radius: 8px;
++  padding: 8px 14px;
++  font-weight: 700;
++}
++.fig-consultation-window .fig-cv-title {
++  display: none;
++}
+ .fig-canonical-stats {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+@@ -8782,7 +8857,6 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
+   font-weight: 650;
+ }
+ .fig-canonical-reading .safe-md {
+-  max-width: 68ch;
+   overflow-wrap: anywhere;
+ }
+ .fig-canonical-reading .safe-md h1,
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
+index 043ce5999..669316101 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
+@@ -35,7 +35,7 @@ export function buildRealizationBilanTool(input: { pilotId: string; projectId: s
+   return tool({
+     name: "submit_realization_bilan",
+     description:
+-      "Capture the canonical bilan of one realization attempt. Five texts. synthesis is a short orientation. analysis is the substantive examination: confront the authorized contract with the restitutions actually consulted, explain the findings, distinguish declarations from observed facts, and use Markdown headings, lists or tables only when they make the reasoning clearer. A simple realization may stay short. A complex one must not be reduced to a paraphrase of the synthesis. gaps, impact and recommendation stay separate. references may carry declared checks with their origin; a declaration is not a Studio verification. operation=create captures the first bilan. operation=complement adds a dated note. operation=rectify replaces the current appreciation. This call does not write. Do not tell the pilot that the bilan is recorded or not recorded. Studio states that durable result once, after it still owns the turn. Do not use this tool for a contract, a human decision, or a Cursor dispatch. A consultation does not call it.",
++      "Capture the canonical bilan of one realization attempt. Five texts. synthesis is a short orientation. analysis is the substantive examination: confront the authorized contract with the restitutions actually consulted, explain the findings, and distinguish declarations from observed facts. Write short paragraphs. Use a Markdown heading when a part of the reasoning changes, a list when several findings, gaps or consequences are enumerable, and a table when comparing several items is clearer than prose. Do not add a heading, list or table that does not help. Do not impose a fixed number of sections, bullets or words. A simple realization may stay short. A complex one must not be reduced to a paraphrase of the synthesis. gaps, impact and recommendation stay separate. references may carry declared checks with their origin; a declaration is not a Studio verification. operation=create captures the first bilan. operation=complement adds a dated note. operation=rectify replaces the current appreciation. This call does not write. Do not tell the pilot that the bilan is recorded or not recorded. Studio states that durable result once, after it still owns the turn. Do not use this tool for a contract, a human decision, or a Cursor dispatch. A consultation does not call it.",
+     parameters: z.object({
+       attemptId: z.string().min(3).max(200),
+       operation: z.enum(["create", "complement", "rectify"]),
 diff --git a/projects/sfia-studio-next/web/tests/unit/canonical-bilan-presentation.test.ts b/projects/sfia-studio-next/web/tests/unit/canonical-bilan-presentation.test.ts
-index 08a9e3f61..ace77061f 100644
+index ace77061f..cea28d6ab 100644
 --- a/projects/sfia-studio-next/web/tests/unit/canonical-bilan-presentation.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/canonical-bilan-presentation.test.ts
-@@ -1,38 +1,64 @@
- import { describe, expect, it } from "vitest";
- import {
-+  fileFactsForInventory,
+@@ -4,9 +4,12 @@ import {
    gitTargetForReference,
--  isBusinessDeliverable,
--  isTechnicalArtifact,
-+  observationLabel,
-+  observedFileCount,
-+  productionReadDecision,
-+  proofLimitLabel,
+   observationLabel,
+   observedFileCount,
++  ownerListCaption,
++  pieceKindOfRef,
+   productionReadDecision,
+   proofLimitLabel,
    shortSha,
++  sourceTitle,
    uniqueConsultedSources,
  } from "@/components/figma/CanonicalBilanReading";
 
-+const design = "git-file:repo_1:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@900750a8175a703578b1013754236b80039f26ac";
-+const designLater = "git-file:repo_1:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-+const otherRepo = "git-file:repo_2:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@900750a8175a703578b1013754236b80039f26ac";
-+
- describe("bilan presentation", () => {
--  it("keeps a review handoff out of the business inventory", () => {
--    expect(isTechnicalArtifact("procura/approval-eligibility/REVIEW-HANDOFF.md")).toBe(true);
--    expect(isBusinessDeliverable({
--      reference: "procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md",
--      source: "git",
--    })).toBe(true);
--    expect(isBusinessDeliverable({
--      reference: "procura/approval-eligibility/REVIEW-HANDOFF.md",
--      source: "git",
--    })).toBe(false);
-+  it("resolves one exact git identity and refuses ambiguity", () => {
-+    expect(gitTargetForReference(design, [])?.ref).toBe("900750a8175a703578b1013754236b80039f26ac");
-+    expect(gitTargetForReference("procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", [{ ref: design }])?.repositoryId).toBe("repo_1");
-+    expect(gitTargetForReference("procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", [{ ref: design }, { ref: designLater }])).toBeNull();
-+    expect(gitTargetForReference("procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", [{ ref: design }, { ref: otherRepo }])).toBeNull();
-+    expect(gitTargetForReference("DESIGN.md", [{ ref: design }])).toBeNull();
-+    expect(gitTargetForReference("autre.md", [{ ref: design }])).toBeNull();
-+    expect(gitTargetForReference("git-file:not-a-production", [{ ref: design }])).toBeNull();
-+  });
-+
-+  it("does not present a file when the read commit is missing or different", () => {
-+    expect(productionReadDecision({ requestedRef: "900750a8", httpOk: true, content: "texte", commitSha: "900750a8175a" }).accepted).toBe(true);
-+    expect(productionReadDecision({ requestedRef: "900750a8", httpOk: true, content: "texte", commitSha: null }).accepted).toBe(false);
-+    expect(productionReadDecision({ requestedRef: "900750a8", httpOk: true, content: "texte", commitSha: "bbbbbbbb" }).text).toContain("ne correspond pas");
-+    expect(productionReadDecision({ requestedRef: "900750a8", httpOk: false, content: null, commitSha: "900750a8" }).accepted).toBe(false);
-+  });
-+
-+  it("counts observed files without calling them business documents", () => {
-+    const facts = [
-+      { reference: "src/app.ts", source: "git", observation: "observed" },
-+      { reference: "collection-manifest.json", source: "manifest", observation: "declared" },
-+      { reference: "REVIEW-HANDOFF.md", source: "git", observation: "observed" },
-+      { reference: "vitest", source: "sdk", observation: "declared" },
-+    ];
-+    expect(fileFactsForInventory(facts).map((fact) => fact.reference)).toEqual(["src/app.ts", "collection-manifest.json", "REVIEW-HANDOFF.md"]);
-+    expect(observedFileCount(facts)).toBe(2);
-+    expect(observedFileCount([])).toBeNull();
+@@ -44,6 +47,17 @@ describe("bilan presentation", () => {
+     expect(observedFileCount([])).toBeNull();
    });
 
--  it("opens a production only at its recorded git identity", () => {
--    const consulted = [{ ref: "git-file:repo_1:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md@900750a8175a703578b1013754236b80039f26ac" }];
--    expect(gitTargetForReference("procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", consulted)?.ref).toBe("900750a8175a703578b1013754236b80039f26ac");
--    expect(gitTargetForReference("autre.md", consulted)).toBeNull();
-+  it("keeps Nora references out of the owner test facts", () => {
-+    const owner = { testsDeclared: "Non établi", testsCaptured: "Non établi" };
-+    const nora = [{ label: "15 tests déclarés réussis", origin: "cursor_declaration" }, { label: "Contrat V2", origin: "nora_consultation" }];
-+    expect(owner.testsDeclared).toBe("Non établi");
-+    expect(nora.every((item) => item.origin !== "verified")).toBe(true);
-+    expect(observationLabel("observed")).toBe("Observé");
-+    expect(observationLabel("unknown")).toBe("Non établi");
-+    expect(proofLimitLabel("GIT_COMPARISON_BOUNDED")).toBe("Comparaison Git bornée");
-     expect(shortSha("900750a8175a703578b1013754236b80039f26ac")).toBe("900750a8175a");
-   });
-
-   it("drops a repeated display of the same consulted source", () => {
--    const rows = uniqueConsultedSources([
-+    expect(uniqueConsultedSources([
-       { ref: "document:doc_1", coverage: "CONSULTED", versionOrSha: null },
-       { ref: "document:doc_1", coverage: "CONSULTED", versionOrSha: null },
--      { ref: "document:doc_2", coverage: "PARTIAL", versionOrSha: "abc" },
--    ]);
--    expect(rows).toHaveLength(2);
-+    ])).toHaveLength(1);
-   });
- });
++  it("distinguishes an unknown test list from an empty one", () => {
++    expect(ownerListCaption(undefined, "declared")).toBe("Aucune déclaration structurée recensée");
++    expect(ownerListCaption({ state: "unknown", items: [] }, "declared")).toBe("Aucune déclaration structurée recensée");
++    expect(ownerListCaption({ state: "empty", items: [] }, "captured")).toBe("Aucune preuve capturée");
++    expect(ownerListCaption({ state: "not_applicable", items: [] }, "declared")).toBe("Non applicable");
++    expect(ownerListCaption({ state: "listed", items: ["vitest"] }, "declared")).toBe("vitest");
++    expect(pieceKindOfRef("d8:read_authorized_contract:tctr_1")).toBe("contract");
++    expect(pieceKindOfRef("d8:read_studio_qualification:efx_1")).toBeNull();
++    expect(sourceTitle("d8:read_studio_qualification:efx_1")).toBe("Qualification Studio historique");
++  });
++
+   it("keeps Nora references out of the owner test facts", () => {
+     const owner = { testsDeclared: "Non établi", testsCaptured: "Non établi" };
+     const nora = [{ label: "15 tests déclarés réussis", origin: "cursor_declaration" }, { label: "Contrat V2", origin: "nora_consultation" }];
 ```
-Lignes de diff réduites à vide pour le contrôle d'espaces : 21.
+Lignes de diff réduites à vide pour le contrôle d'espaces : 15.
