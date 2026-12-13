@@ -1,5 +1,11 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT CANDIDAT — 13/12/2026 — réception N05–N06 avec réserves
+
+N05 ACCEPTED WITH RESERVES — N06 ACCEPTED WITH RESERVES BY MORRIS. Sortie fonctionnelle N05–N06 validée le 13/12/2026 ; intégration Git en attente. N07 prochaine capacité, non ouverte ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+[Suivi §40](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md) et [registre §12](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md) : décision Morris, oracles, preuves et sorties. Candidat RECETTE fe90fc85 / CFfpaMBzm6E9HZ0O0Z2fd ; S0 PASS, S1–S2 favorables avec écarts, S3 PASS Morris, S4/S5 LIVE sur 33c4cb39 (publication Git vérifiée), S6 / CA07 LIVE DEFERRED / NOT RUN, S7 PASS Morris, RT01 PARTIAL PASS et RT02 PASS fonctionnel sur fe90fc85. RT02 : exactitude de la synthèse vérifiée sur Git ; lectures SDK déclarées, traces internes non observées. Pas de nouvelle qualification exhaustive, pas de conformité métier N07. Les réserves de continuité et préparation, contrôle formel du handoff, fraîcheur, STOP et TypeScript sont acceptées et restent ouvertes. Les checkpoints suivants sont historiques ; aucune PR/merge autorisés par cette réception.
+
 ## ÉTAT COURANT — 12/12/2026 — corrections de continuité, réception non prononcée
 
 S0 PASS. S1 PASS avec anomalie de préparation des restitutions. S2 PASS avec anomalie de continuité post-persistance. S3 PASS fonctionnel, Morris. S4 et S5 comportements LIVE prouvés sur `33c4cb39`, non rejoués. S6 DEFERRED BY MORRIS, CA07 LIVE NOT RUN. S7 PASS, validation utilisateur de la conservation, sans vérification DB indépendante. Ce lot corrige la lecture post-persistance, la connaissance des restitutions habituelles, la découverte factuelle des réalisations et l'affichage du manifeste. Il ne qualifie pas la conformité. N05 FINALIZATION IN PROGRESS. N06 RECEPTION NOT GRANTED. N07 DEFERRED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Le checkpoint du 09/12 ci-dessous reste historique.
