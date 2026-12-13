@@ -681,13 +681,16 @@ async function workspaceFileRestricted(
     });
     if (gate === "not_current" || (gate !== "authorized" && !local)) return true;
   }
-  if (versionOrSha && /^[0-9a-f]{64}$/i.test(versionOrSha)) {
-    const { readConfinedWorkspaceFile } = await import("./d8-path-confine");
-    const confined = readConfinedWorkspaceFile(plan.workspaceCwd, relative);
-    if (confined.ok) {
-      const sha = createHash("sha256").update(confined.bytes).digest("hex");
-      if (sha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
-    }
+  if (versionOrSha && !/^[0-9a-f]{64}$/i.test(versionOrSha)) return true;
+  const { readConfinedWorkspaceFile } = await import("./d8-path-confine");
+  const confined = readConfinedWorkspaceFile(plan.workspaceCwd, relative);
+  if (!confined.ok) {
+    return !(confined.reason === "FILE_ABSENT" && Boolean(versionOrSha));
+  }
+  if (confined.bytes.includes(0)) return true;
+  if (versionOrSha) {
+    const sha = createHash("sha256").update(confined.bytes).digest("hex");
+    if (sha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
   }
   return false;
 }

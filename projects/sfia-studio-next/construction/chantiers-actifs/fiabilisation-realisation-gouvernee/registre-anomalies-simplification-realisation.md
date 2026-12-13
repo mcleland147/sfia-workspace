@@ -193,6 +193,10 @@ Le GO de construction du cycle 1 ne ferme aucune réserve du §12. La lecture d'
 
 La régularisation du même cycle relie l'extension à une limite de lecture constatée, fait tenir les métadonnées dans la page, et débite les index. Elle ne ferme pas les réserves ci-dessus.
 
+## 24. Lot technique N07 — 13/12/2026
+
+L'ouverture du projet ne relit plus le bilan une fois par message. Une annonce d'enregistrement prématurée ne reste pas dans la réponse finale. UX-01 à UX-05 ne sont pas fermées. CA07 LIVE NOT RUN.
+
 ## 23. Consolidation finale N07 — 13/12/2026
 
 Une référence workspace sans tentative source ne devient pas autorisée parce que le bilan appartient au projet. Le fichier identifié suit le droit de dépôt et l'empreinte s'il est encore présent. CA07 LIVE NOT RUN. TRA-01 reste hors lot.

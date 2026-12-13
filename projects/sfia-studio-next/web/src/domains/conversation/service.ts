@@ -2533,6 +2533,7 @@ export async function postUserMessageAndNora(
           };
         } else {
         const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
+        const { composeTerminalBilanReply } = await import("./realization-bilan-tool");
         const consulted = (reply.observedToolSources ?? [])
           .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
           .map((source) => ({
@@ -2561,9 +2562,7 @@ export async function postUserMessageAndNora(
           reason: "reason" in recorded ? recorded.reason ?? null : null,
         };
         const outcome = bilanOutcomeLine(recorded.result, bilanAdmission.operation);
-        if (outcome && !reply.content.includes(outcome)) {
-          reply = { ...reply, content: `${reply.content.trim()}\n\n${outcome}`.trim() };
-        }
+        reply = { ...reply, content: composeTerminalBilanReply(reply.content, outcome) };
         }
       } catch (bilanErr) {
         realizationBilan = {

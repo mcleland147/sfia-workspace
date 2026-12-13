@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 lot technique, sans finition visuelle
+
+Ouvrir un projet réutilise les contrôles de bilan dans la même requête, au lieu de relire chaque message séparément. Consulter le bilan ne recharge plus toute la page. La réponse terminale ne cumule plus « non enregistré » et « enregistré ». L'outil de Nora demande une analyse de fond, distincte de la synthèse. Les déclarations jointes au bilan apparaissent à côté des tests, sans être prises pour des vérifications. Version `0.0.0-dev`. NO RELEASE. RECETTE non promue. UX-01 à UX-05 restent ouverts. Cycle 4 non ouvert.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 consolidation finale et livraison RECETTE
 
 Un fichier d'espace n'est restitué que si la tentative source, le dépôt courant et l'empreinte encore lisible concordent. Une ancienne référence sans tentative source reste restreinte. Résultats ouvre le contrat exact avec le lecteur existant. Travail consulte les mêmes onglets et les mêmes pièces. Une requête réutilise les résolutions et l'indique dans Server-Timing, sans cache durable. Version `0.0.0-dev`. NO RELEASE. Cycle 4 non ouvert.

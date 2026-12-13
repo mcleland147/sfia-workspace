@@ -1,12 +1,20 @@
 import { NextResponse } from "next/server";
 import { requireStudioSession } from "@/domains/identity/session";
+import { resolutionStats, runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import { getOwnedProjectContext } from "@/domains/preparation/project-context";
 
 export async function GET(_: Request, ctx: { params: Promise<{ projectId: string }> }) {
   try {
     const session = await requireStudioSession();
     const { projectId } = await ctx.params;
-    const data = await getOwnedProjectContext(session.pilotId, projectId);
+    const started = performance.now();
+    let stats = { loads: 0, reuses: 0 };
+    const data = await runWithRequestResolutionCache(async () => {
+      const value = await getOwnedProjectContext(session.pilotId, projectId);
+      stats = resolutionStats() ?? stats;
+      return value;
+    });
+    const duration = Math.max(0, Math.round(performance.now() - started));
     return NextResponse.json({
       // C3 — authenticated session pilot (not project owner identity alone).
       session: { pilotId: session.pilotId },
@@ -21,6 +29,10 @@ export async function GET(_: Request, ctx: { params: Promise<{ projectId: string
       pilotage: data.pilotage,
       initialQualification: data.initialQualification,
       activity: data.activity,
+    }, {
+      headers: {
+        "Server-Timing": `project;dur=${duration}, resolutions;dur=0;desc="loads=${stats.loads},reuses=${stats.reuses}"`,
+      },
     });
   } catch (e) {
     const code = (e as { code?: string }).code;

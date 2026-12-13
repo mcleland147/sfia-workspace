@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 lot technique DEV, UX différée
+
+La lenteur d'ouverture est traitée par la réutilisation des contrôles et par une navigation interne. La qualité cognitive LIVE n'est pas encore observée : le contrat de production est ajusté, pas une nouvelle réponse Nora. UX-01 à UX-05 restent ouverts. RECETTE reste au candidat précédent tant que Morris n'a pas donné un nouveau GO. S6 / CA07 LIVE NOT RUN.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 consolidation finale, validation Morris en RECETTE
 
 Les contrôles workspace suivent le lecteur propriétaire. Le JSON restreint ne porte pas l'analyse. Le cache de requête est observé par les compteurs loads/reuses, pas par une durée murale RECETTE antérieure. Les captures visuelles restent à Morris. S6 / CA07 LIVE NOT RUN. Réception N07 non prononcée.

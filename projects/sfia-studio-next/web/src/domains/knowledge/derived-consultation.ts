@@ -33,6 +33,11 @@ function realizationAttemptId(provenanceJson: string): string | null {
 }
 
 async function attemptStillConsultable(pilotId: string, attemptId: string): Promise<boolean> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(`attempt-consultable:${pilotId}:${attemptId}`, () => attemptStillConsultableNow(pilotId, attemptId));
+}
+
+async function attemptStillConsultableNow(pilotId: string, attemptId: string): Promise<boolean> {
   const attempt = (
     await db
       .select({ projectId: effectAttempts.projectId, pilotId: effectAttempts.pilotId })
@@ -201,6 +206,12 @@ function bilanAttemptIdFromResult(resultJson: string | null | undefined): string
 
 async function recordedBilanRestricted(pilotId: string, resultJson: string | null | undefined): Promise<boolean> {
   const attemptId = bilanAttemptIdFromResult(resultJson);
+  if (!attemptId) return false;
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(`bilan-restricted:${pilotId}:${attemptId}`, () => recordedBilanRestrictedNow(pilotId, attemptId));
+}
+
+async function recordedBilanRestrictedNow(pilotId: string, attemptId: string): Promise<boolean> {
   if (!attemptId) return false;
   const attempt = (
     await db

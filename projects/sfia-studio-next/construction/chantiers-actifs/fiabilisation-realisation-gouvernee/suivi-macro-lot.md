@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 54. N07 lot technique — performance, réponse unique, analyse — 13/12/2026
+
+GET projet enveloppe les contrôles dans une requête. Un même bilan n'est plus relu pour chaque message. Consulter le bilan change de surface sans rechargement complet. La ligne d'enregistrement est écrite une fois, après la persistance, et une annonce prématurée de Nora est retirée. Le contrat de l'outil distingue synthèse courte et analyse de fond. Les références déclarées ne sont pas des tests vérifiés. UX-01 à UX-05 restent différés. RECETTE non promue. Cycle 4 non ouvert.
+
 ## 53. N07 consolidation finale — 13/12/2026
 
 ARCH-01a : `workspace-file:tentative:chemin` reprend les contrôles du lecteur (tentative source, droit de dépôt, workspace, empreinte si le fichier est encore lisible). `d8:read_attempt_workspace_file` sans tentative source reste refusé. Le contrat affiché est celui de la tentative, via ContractViewer. La visionneuse Travail ouvre contrat, SDK et handoff sans quitter le fil. Server-Timing `bilan` et `resolutions` décrivent la requête. TRA-01 et CA07 restent reportés. Cycle 4 non ouvert.

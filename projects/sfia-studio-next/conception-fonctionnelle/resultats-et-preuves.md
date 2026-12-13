@@ -1,5 +1,7 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 
+> As-built 13/12/2026 : une déclaration jointe au bilan reste une déclaration. La synthèse n'est pas l'analyse. Voir le suivi §54.
+>
 > As-built 13/12/2026 : un fichier d'espace n'est lisible dans le bilan que par la tentative source et le droit de dépôt. Voir le suivi §53.
 >
 > As-built 13/12/2026 : la lecture restreinte ne contient pas l'analyse. Le suivi et Travail lisent la même enveloppe. Voir le suivi §52.

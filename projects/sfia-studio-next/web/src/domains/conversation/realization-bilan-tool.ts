@@ -24,6 +24,15 @@ export type RealizationBilanJournal = {
   submissions: Array<BilanWrite & { attemptId: string; result?: string }>;
 };
 
+export function composeTerminalBilanReply(content: string, outcome: string | null): string {
+  const body = content
+    .split("\n")
+    .filter((line) => !/^\s*bilan (non |déjà )?enregistré\.?\s*$/i.test(line) && !/^\s*(complément|rectification) (déjà )?enregistré\.?\s*$/i.test(line))
+    .join("\n")
+    .trim();
+  return outcome ? `${body}\n\n${outcome}`.trim() : body;
+}
+
 export function latestRealizationBilan(
   journal: RealizationBilanJournal | null | undefined,
 ): RealizationBilanJournal["submissions"][number] | null {
@@ -35,7 +44,7 @@ export function buildRealizationBilanTool(input: { pilotId: string; projectId: s
   return tool({
     name: "submit_realization_bilan",
     description:
-      "Capture the canonical bilan of one realization attempt. Five free texts: synthesis, analysis, gaps, impact, recommendation. operation=create captures the first bilan. operation=complement captures a dated note without changing the recommendation. operation=rectify captures a replacement of the current appreciation. This call does not write. Studio records it after it still owns the turn. Do not tell the pilot that the bilan is already available. Do not use this tool for a contract, a human decision, or a Cursor dispatch. A consultation does not call it.",
+      "Capture the canonical bilan of one realization attempt. Five texts. synthesis is a short orientation. analysis is the substantive examination: confront the authorized contract with the restitutions actually consulted, explain the findings, distinguish declarations from observed facts, and use Markdown headings, lists or tables only when they make the reasoning clearer. A simple realization may stay short. A complex one must not be reduced to a paraphrase of the synthesis. gaps, impact and recommendation stay separate. references may carry declared checks with their origin; a declaration is not a Studio verification. operation=create captures the first bilan. operation=complement adds a dated note. operation=rectify replaces the current appreciation. This call does not write. Do not tell the pilot that the bilan is recorded or not recorded. Studio states that durable result once, after it still owns the turn. Do not use this tool for a contract, a human decision, or a Cursor dispatch. A consultation does not call it.",
     parameters: z.object({
       attemptId: z.string().min(3).max(200),
       operation: z.enum(["create", "complement", "rectify"]),
@@ -62,7 +71,7 @@ export function buildRealizationBilanTool(input: { pilotId: string; projectId: s
         result: "captured",
         recorded: false,
         attemptId: args.attemptId,
-        note: "Arguments captured. No bilan was written by this call. Studio records it after it still owns the turn.",
+        note: "Arguments captured. Do not announce recording or failure. Studio states the durable result after it still owns the turn.",
       };
     },
   });

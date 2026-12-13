@@ -83,6 +83,17 @@ function readableAttemptStatus(status: string | null | undefined): string | null
   return null;
 }
 
+function originLabel(origin: string): string {
+  if (origin === "cursor_declaration") return "Déclaré par Cursor";
+  if (origin === "studio_observation") return "Observé par Studio";
+  if (origin === "nora_consultation") return "Consulté par Nora";
+  if (origin === "executed_check") return "Vérification exécutée";
+  if (origin === "held_proof") return "Preuve détenue";
+  if (origin === "not_applicable") return "Non applicable";
+  if (origin === "not_established") return "Non établi";
+  return origin;
+}
+
 function proofLabel(value: string): string {
   if (value === "observed") return "Observé";
   if (value === "held") return "Détenu";
@@ -219,6 +230,9 @@ export function CanonicalBilanReading(props: {
           <h3>Tests et vérifications</h3>
           <p data-testid="canonical-tests-declared">Déclarés : {listCaption(reading.deliverables.testsDeclared, "Non établi")}</p>
           <p data-testid="canonical-tests-captured">Capturés : {listCaption(reading.deliverables.testsCaptured, "Non établi")}</p>
+          {(reading.sources.declaredByNora ?? []).map((item) => (
+            <p key={`${item.origin}-${item.label}`}>{originLabel(item.origin)} · {item.label}</p>
+          ))}
           <p>Un test déclaré reste distinct d&apos;un test exécuté.</p>
           <h3>Publication Git</h3>
           <div className="fig-canonical-git">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
+import { composeTerminalBilanReply } from "@/domains/conversation/realization-bilan-tool";
 import { bilanPresenceFromApiBody } from "@/components/figma/RealizationFollowup";
 import { cachedResolution, runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 
@@ -34,6 +35,14 @@ describe("realization bilan draft", () => {
     expect(offerComposerDraft("", null, first)).toBe(first);
     expect(offerComposerDraft("Mon texte", first, second)).toBe("Mon texte");
     expect(offerComposerDraft(first, first, second)).toBe(second);
+  });
+
+  it("keeps one durable announcement and drops a premature status", () => {
+    const text = composeTerminalBilanReply("Le travail est fait.\nBilan non enregistré.", "Bilan enregistré.");
+    expect(text).toContain("Le travail est fait.");
+    expect(text).toContain("Bilan enregistré.");
+    expect(text).not.toContain("Bilan non enregistré");
+    expect(text.match(/Bilan enregistré/g)).toHaveLength(1);
   });
 
   it("reads the bilan envelope instead of a bare found flag", () => {

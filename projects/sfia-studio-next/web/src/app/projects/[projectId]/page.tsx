@@ -4626,6 +4626,11 @@ export default function ProjectPage() {
           <CursorRealizationSurface
             projectId={params.projectId}
             projectName={projectName}
+            onOpenSurface={(next, attemptId) => {
+              if (next === "publication") openRealizationFocus("publication", attemptId, "bilan");
+              else if (next === "execution") openRealizationFollowup(attemptId);
+              else selectSurface("travail");
+            }}
             mode="execution"
             focusContractId={executionContractId}
             onInspectionChange={setExecutionInspecting}
@@ -4669,6 +4674,11 @@ export default function ProjectPage() {
           <CursorRealizationSurface
             projectId={params.projectId}
             projectName={projectName}
+            onOpenSurface={(next, attemptId) => {
+              if (next === "publication") openRealizationFocus("publication", attemptId, "bilan");
+              else if (next === "execution") openRealizationFollowup(attemptId);
+              else selectSurface("travail");
+            }}
             mode="results"
             onDiscussWithNora={(att) => {
               openTravailWithRealization(att);

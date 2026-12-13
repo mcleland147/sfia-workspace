@@ -412,6 +412,7 @@ export function CursorRealizationSurface(props: {
   /** Exact contract opened from Travail. Absent means no silent latest-contract selection. */
   focusContractId?: string | null;
   /** Figma 12.09 — structured retirable dossier ref (not free-text draft alone). */
+  onOpenSurface?: (surface: "travail" | "publication" | "execution", attemptId: string) => void;
   onDiscussWithNora?: (attachment: {
     intent?: "ask-bilan" | "discuss-bilan" | "return";
     displayTitle?: string | null;
@@ -468,6 +469,7 @@ export function CursorRealizationSurface(props: {
   );
   const [followedAttemptId, setFollowedAttemptId] = useState<string | null>(null);
   const [followBilan, setFollowBilan] = useState<"absent" | "recorded" | "restricted" | "unknown">("unknown");
+  const [contractInstructionOpen, setContractInstructionOpen] = useState(false);
   const [followPanel, setFollowPanel] = useState<"activity" | "report" | "handoff" | "productions">("activity");
   const [productionReading, setProductionReading] = useState<HeldProductionReading | null>(null);
   const dismissedFollowupRef = useRef<string | null>(null);
@@ -1382,7 +1384,8 @@ export function CursorRealizationSurface(props: {
             setInspection(true);
           }}
           onWork={() => {
-            window.location.assign(`/projects/${props.projectId}?surface=travail&attempt=${followedAttempt.attemptId}`);
+            if (props.onOpenSurface) props.onOpenSurface("travail", followedAttempt.attemptId);
+            else window.location.assign(`/projects/${props.projectId}?surface=travail&attempt=${followedAttempt.attemptId}`);
           }}
           onRegistry={() => {
             dismissedFollowupRef.current = followedAttempt.attemptId;
@@ -1392,7 +1395,8 @@ export function CursorRealizationSurface(props: {
             onFollowupNavigation?.(followedAttempt.attemptId, false);
           }}
           onResults={() => {
-            window.location.assign(
+            if (props.onOpenSurface) props.onOpenSurface("publication", followedAttempt.attemptId);
+            else window.location.assign(
               `/projects/${props.projectId}?surface=publication&attempt=${followedAttempt.attemptId}`,
             );
           }}
@@ -2320,8 +2324,8 @@ export function CursorRealizationSurface(props: {
               viewerModel && selectedContract?.id === selectedAttempt.plan.contractId && selectedContract.version === selectedAttempt.plan.contractVersion ? (
                 <ContractViewer
                   contract={viewerModel}
-                  instructionExpanded={false}
-                  onToggleInstruction={() => undefined}
+                  instructionExpanded={contractInstructionOpen}
+                  onToggleInstruction={() => setContractInstructionOpen((open) => !open)}
                   onClose={() => setInspection(false)}
                 />
               ) : (
