@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.10 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.11 — dossier de travail candidat, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -379,13 +379,50 @@ D3 conduit l'investigation et la production ; D4 porte les objets de connaissanc
 
 La conception devra qualifier en particulier : exposition effective des outils au tour et aux spécialistes ; consultation des décisions, trajectoire et anciens bilans ; accès à plusieurs tentatives ; frontière des ressources ; admission d'une continuation ; corrélation du tour et du bilan ; idempotence, concurrence, reprise et vérité des effets ; compatibilité de l'historique et des droits ; projection des états dans les surfaces. Les changements de schéma, persistance structurante, sécurité, politique de ressources ou autorité nécessitent analyse d'impact et arbitrage Morris distinct.
 
-### 5.2. Évaluation de la continuation — points ouverts prioritaires
+### 5.2. Continuation cognitive adaptative — proposition technique
 
-1. Localiser la frontière effective d'épuisement des caractères et les signaux transmis à Nora ; distinguer lecture tronquée, budget local, contexte fournisseur et limite globale réelle.
-2. Cartographier les mécanismes existants de conduite native, délégation, acquis, réservation et réconciliation d'usage, reprise après frontière et préservation de la réserve de restitution. Identifier ce qui permet une continuation autorisée sans nouveau message Pilote.
-3. Comparer les options de continuation à l'intérieur du travail cognitif et de délégation complémentaire ; vérifier les primitives SDK effectivement disponibles et les coûts/risques. Ne pas choisir une technique par avance.
-4. Concevoir une continuation bornée, corrélée et cumulative : reprise sur sources/version/offset, conservation des résultats, absence de rerelecture ou double comptage injustifiés, protection face aux boucles et aux limites réelles. Toute condition de progression applicative doit être objective, non un verdict de pertinence imposé à Nora.
-5. Prouver sur un scénario représentatif un dépassement utile de 300k au sein d'un même objectif, sans sollicitation artificielle du Pilote, et un arrêt honnête à une vraie limite. Vérifier également que le travail ordinaire ne consomme pas l'enveloppe simplement parce qu'elle est disponible.
+**Orientation fonctionnelle confirmée par Morris :** conserver 300 000 caractères comme enveloppe initiale de consultation, mais permettre une poursuite effective des lectures si Nora estime nécessaire d'approfondir. Ne pas augmenter arbitrairement les plafonds, ne pas demander au Pilote de poursuivre à chaque frontière intermédiaire, ne pas substituer une réponse partielle de principe au travail demandé. Une vraie limite technique ou de droits doit rester opposable et être exposée honnêtement. L'extension d'une enveloppe de consultation ne constitue ni une nouvelle autorisation métier, ni une augmentation du plafond global de tokens, ni une autorisation d'effet externe.
+
+#### 5.2.1. Frontières distinctes et état as-built
+
+| Frontière | Valeur de référence dans Git | Portée |
+| --- | --- | --- |
+| Fenêtre de lecture textuelle | 64 000 caractères nominal/max | Par lecture ; pagination, même identité/version/empreinte, demande inférieure possible ; métadonnées comprises dans l'enveloppe effective |
+| Budget de consultation | 300 000 caractères | Partagé par génération opérationnelle, non équivalent au contexte fournisseur |
+| Appels outils | 100 Git ; 50 D4/historique | Compteurs distincts ; couverture effective des autres lecteurs à vérifier |
+| Runner SDK | 32 tours nominaux | Par invocation du Runner, distinct des appels HTTP et outils |
+| Ressources cumulées | 1M tokens réévaluation, 2M plafond administratif, 120 segments | Références historiques maintenues ; entrées + sorties, parent/enfant ; réservations et usage incertain protégés |
+| Réserve de restitution | 12 000 tokens nominale | Préserver la restitution finale ; conditions réelles d'admission à vérifier |
+
+Constats sur main@3532536d : `text-read-window.ts` L7–92 fournit le fenêtrage/fit de la réponse ; `cognitive-policy.ts` L252–277, L452–463 et L594–650 initialise les compteurs communs et les tours SDK ; `nora-adapter.ts` L1230–1235 crée le budget mutable par génération, le partage avec les lecteurs et missions selon leur exposition, et calcule les caractères consommés par différence avec le plafond initial (L2209–2254). Une remise à zéro ou une simple augmentation de remainingChars fausserait cette mesure. L1729–1846 fixe les tours, délai, signal et contrôle de propriété avant le Runner natif. Le délai et la taille de contexte fournisseur restent des frontières distinctes. `run-nora-cognitive-turn.ts` L2087–2138 impose continueWork=false ; `cognitive-conductor.ts` L570–631 ne relance pas l'investigation par défaut et conserve uniquement la possibilité d'une restitution après soft-stop réel. La délégation actuelle utilise des lecteurs partageant le budget parent : elle n'offre pas, en elle-même, une nouvelle enveloppe de caractères.
+
+`cognitive-work.ts` L1256–1344 conserve les plafonds cumulés, la réserve et le seuil de réévaluation ; `provider-emission-frontier.ts` L1725–1790 contrôle l'émission avec consommations, réservations en cours, bornes input/output, usage incertain/partiel, concurrence et réserve. Le seuil 1M n'est pas une autorisation de dépasser 2M, ni un budget de caractères. Les valeurs sont des références de politique/défauts de configuration ; RECETTE et état local NON OBSERVÉS. Le soft-stop n'est pas en soi une garantie absolue de plafond fournisseur ; conserver la frontière d'émission et qualifier les cas réels. TEST_BOUNDARY et enveloppes de campagnes restent distincts et ne peuvent être contournés.
+
+#### 5.2.2. Option privilégiée à qualifier : prolonger les lectures dans le Runner existant
+
+1. Nora démarre avec l'enveloppe opérationnelle actuelle. Elle choisit les lectures et la profondeur utiles.
+2. À l'approche ou à l'atteinte de la frontière de caractères, le lecteur signale explicitement la limite et la possibilité de reprendre la page sur la même identité, version/empreinte et offset. Si Nora dispose déjà des éléments nécessaires, elle produit le bilan sans demander de ressources supplémentaires.
+3. Si des lectures complémentaires sont réellement utiles, Nora exprime une demande structurée de ressources de consultation supplémentaires (périmètre et quantité utile). Étudier en premier la réutilisation de la conduite et des mécanismes communs d'admission des ressources ; une petite extension du contrat d'outillage peut être nécessaire. Studio admet ou refuse en fonction des ressources réellement disponibles et des protections existantes, sans juger du bien-fondé métier de la lecture.
+4. Si admis, prolonger l'enveloppe de consultation de façon bornée dans le même Runner tant que ses autres frontières le permettent. Préférer une allocation proportionnée au besoin, non une nouvelle tranche de 300k accordée automatiquement. La quantité maximale d'une extension, les conditions objectives de réadmission et leur articulation avec les compteurs existants restent à qualifier avant activation. Aucune augmentation automatique des plafonds d'appels, de tours, de temps, de tokens ou des droits.
+5. Conserver les acquis et reprendre les lectures utiles. Nora conduit l'investigation et décide de sa suffisance ; Studio conserve la consommation cumulative, y compris les extensions et les missions, ainsi que l'identité des lectures. Une demande supplémentaire n'est pas une remise à zéro des compteurs. Le calcul actuel par différence avec le plafond initial doit être adapté si cette option est retenue.
+6. Produire le bilan une seule fois après consolidation. À une limite réelle non franchissable, utiliser la réserve disponible pour une restitution honnête et préserver les acquis selon les mécanismes existants ; ne jamais présenter une investigation partielle comme complète.
+
+Cette approche maintient la conduite intellectuelle dans le Runner natif. Elle est une préférence de conception, pas une capacité démontrée ni une obligation de créer un nouvel outil ou catalogue. Vérifier les primitives SDK effectivement installées, la disponibilité de ressources fiables pendant le Runner, la comptabilisation des caractères effectivement retournés (y compris index/métadonnées et enfants) et les contrôles d'émission avant implémentation.
+
+#### 5.2.3. Repli si le Runner lui-même atteint une frontière réelle
+
+L'extension de lecture ne résout pas un dépassement de contexte fournisseur, une limite de tours SDK ou un arrêt effectif du Runner. Étudier une reprise ciblée du même travail cognitif à partir des acquis durables, des sources/offsets et de l'objectif restant, sans nouveau message Pilote si les ressources et droits le permettent. Réutiliser le propriétaire D3, la persistance du travail, les contrôles d'émission et l'activité existante. Ne pas relancer systématiquement sur CONTINUE, sur un inventaire restant ou sur la découverte d'une source ; ne pas réactiver l'ancien conducteur multisegment. La décision du 04/12/2026 exclut les relances applicatives systématiques. Si une reprise native/ciblée nécessite une évolution structurante de cette décision ou de la politique des ressources, expliciter l'écart et soumettre l'arbitrage à Morris avant activation. Aucun redémarrage après STOP, annulation, perte de droits/propriété, limite globale réelle ou usage non réconcilié ; aucun contournement par délégation ou nouvel identifiant de travail.
+
+**Simplicité et anti-boucle :** Nora décide de poursuivre en fonction de la valeur informative ; pas de score de progression calculé par Studio, pas d'objectif de consommation de toute l'enveloppe. Les protections portent sur la consommation réelle et réservée, les limites d'émission, les répétitions/rejeux techniques et l'absence de progression objective de lecture (ex. même page répétée sans avancée), sans interdire une relecture justifiée. Préserver une sortie et des acquis. Pas de nouveau worker, moteur de planification, budget par famille de document ni registre parallèle. Les garde-fous supplémentaires doivent répondre à un risque effectivement observé et rester proportionnés.
+
+#### 5.2.4. Preuves à obtenir et limites du candidat
+
+- Investigation ordinaire terminée sous 300k, sans extension artificielle.
+- Investigation nécessitant réellement plus de 300k de lectures, reprise progressive sur sources/version exactes, consommation supérieure à 300k correctement mesurée au sein du même travail et bilan complet sans nouvelle sollicitation du Pilote. Distinguer une preuve déterministe du mécanisme et le comportement LIVE de Nora.
+- Contrôles de budget/émission, réserve et droits maintenus, parent/enfant sans contournement ni double comptage, arrêt honnête à une vraie limite, absence de boucle sur refus ou page répétée ; TEST_BOUNDARY non étendu.
+- Si un repli est nécessaire, reprise du même travail et conservation des acquis, pas de réinvestigation systématique ni double matérialisation du bilan ; non-régression des parcours N05/N06.
+
+**Statut :** proposition technique à discuter. L'orientation d'autonomie est acquise, mais le mécanisme de prolongation dans le Runner et le repli restent à qualifier. Les limites opérationnelles ne sont pas modifiées par ce document. Code lu, aucun test exécuté, aucun runtime observé, aucun GO de construction. Les lectures présentes ne suffisent pas à établir l'équivalence des protections ni la faisabilité complète du repli.
 
 ### 5.3. Production, matérialisation et persistance — architecture candidate
 
@@ -475,7 +512,9 @@ Le schéma existant `realizationQualifications` (`db/schema.ts` L1072–1100) po
 
 **Preuves candidates :** un bilan de réalisation explicitement sélectionnée qui retrouve, sans identifiant fourni par le Pilote, un ancien contrat, un bilan/complément et leurs échanges pertinents ; une lecture ciblée de décision/trajectoire quand le contexte initial est insuffisant ; consultation de plusieurs restitutions Git avec références et provenance ; vérification d'accès refusé réellement respecté ; preuve de disponibilité des lecteurs dans le parcours normal et, si mobilisée, une mission de lecture ; non-régression des autres parcours. Ne pas imposer à Nora de lire toutes ces familles dans chaque bilan : les scénarios de preuve évaluent les capacités, pas un plan cognitif obligatoire.
 
-**Statut :** cartographie statique ciblée, choix de conception proposés. État local, DB, configuration RECETTE et expositions runtime NON OBSERVÉS ; tests NOT RUN. Les consommateurs, les lecteurs propriétaires D5/D6 et les chemins de continuation restent à vérifier avant construction. Aucun nouveau outil générique, changement de droits, budget, migration ou suppression n'est autorisé par cette section.
+**Arbitrage Morris du 13/12/2026 :** les adaptations d'accès autonome sont acceptées pour la poursuite de la conception. La consultation approfondie des décisions est essentielle et IN ; l'approfondissement de la trajectoire est à retenir seulement si sa mise en œuvre reste simple et proportionnée, sinon conserver le contexte existant et expliciter la limite. Appliquer le fenêtrage textuel commun nominal/max 64k, la lecture progressive sur la même identité/version/empreinte et le budget partagé à tout nouveau lecteur textuel concerné (notamment bilan, compléments, décisions et trajectoire si retenue). Respecter les distinctions de la décision du 12/12 : index/métadonnées, PDF/binaire et budgets de contexte ne sont pas assimilés à des fenêtres textuelles. Aucun nouvel accès hors périmètre ni politique spécifique au bilan.
+
+**Statut :** orientation fonctionnelle confirmée, cartographie statique ciblée. État local, DB, configuration RECETTE et expositions runtime NON OBSERVÉS ; tests NOT RUN. Les consommateurs, les lecteurs propriétaires D5/D6 et les chemins de continuation restent à vérifier avant construction. Aucun nouveau outil générique, changement de droits, budget, migration ou suppression n'est autorisé par cette section.
 
 ## 6. Qualification, impacts, dépendances et gates (préparation)
 
@@ -490,11 +529,11 @@ Le schéma existant `realizationQualifications` (`db/schema.ts` L1072–1100) po
 | Sujet | État au 13/12/2026 | Suite |
 | --- | --- | --- |
 | Fondements et Chat First | Principes confirmés par Morris en conversation | Compléter les mécanismes et invariants techniques, sans rouvrir gratuitement les principes |
-| Autonomie et accès aux sources | Orientation confirmée ; cartographie ciblée et adaptations candidates §5.4 | Vérifier les lecteurs D5/D6, accès bilan/compléments et admission effective ; poursuivre sur la continuation adaptative |
-| Continuation adaptative au-delà de 300k | Orientation confirmée ; solution technique non décidée | Analyse de faisabilité et d'impact selon §5.2, puis arbitrage si changement structurant |
+| Autonomie et accès aux sources | Adaptations acceptées par Morris §5.4 ; décisions essentielles, trajectoire conditionnelle ; politique commune 64k | Vérifier les lecteurs propriétaires, accès bilan/compléments et admission effective |
+| Continuation adaptative au-delà de 300k | Orientation confirmée ; prolongation bornée dans le Runner privilégiée à titre candidat §5.2, repli à qualifier | Vérifier faisabilité, comptabilité, frontières et équivalence des protections ; arbitrage Morris si changement structurant |
 | Contrat fonctionnel du bilan | Principes, UX et contrat logique §4.8 acceptés par Morris ; dossier complet non validé | Concrétiser la transmission et les projections dans l'architecture technique |
 | Restitution au Pilote | Organisation UX confirmée ; référence visuelle HTML autonome intégrée au §4.7, sans Figma ; évolution ciblée du panneau droit | Correspondance des informations et qualification technique de la visionneuse ; affiner le rendu en construction |
-| Architecture technique détaillée | v0.10 — orientation A et compléments/rectification confirmés ; accès autonome cartographié §5.4 ; choix physique détaillé non arrêté | Graphe des consommateurs, continuation adaptative, impacts et preuves |
+| Architecture technique détaillée | v0.11 — orientation A, compléments/rectification et accès autonome confirmés ; continuation candidate §5.2 ; choix physique détaillé non arrêté | Consolidation des consommateurs, impacts, responsabilités KEEP/ADAPT/RETIRE et preuves |
 | Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
 
 ## 8. Sources Git et limites de lecture
