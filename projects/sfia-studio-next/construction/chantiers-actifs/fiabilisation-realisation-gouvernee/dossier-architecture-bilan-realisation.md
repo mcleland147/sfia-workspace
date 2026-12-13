@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.2 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.3 — dossier de travail candidat, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -35,7 +35,9 @@ Ces orientations sont confirmées pour la poursuite de la conception ; leur form
 | Autonomie | Après la demande, Nora choisit les sources, moyens et approfondissements pertinents, sans sollicitations humaines artificielles. |
 | Continuité projet | Nora peut mobiliser tous les objets et sources utiles qu'elle est autorisée à consulter ; la pertinence relève de Nora, l'accès effectif de Studio. |
 | Ressources | Conserver 300 000 caractères comme enveloppe initiale opérationnelle ; ne pas en faire une impasse définitive ni relever arbitrairement ce plafond. Prévoir une continuation cognitive adaptative et bornée lorsque nécessaire. |
-| Frontière de responsabilité | Nora interprète et qualifie ; Studio reçoit, protège, contrôle objectivement, persiste et présente ; le Pilote décide. |
+| Frontière de responsabilité | Cursor restitue et donne son appréciation ; Nora analyse et recommande ; Studio facilite, contrôle objectivement, persiste et présente ; seul le Pilote valide ou arbitre. |
+| Sécurité proportionnée | Justifier chaque contrôle par un risque réel, rechercher la solution la plus simple, examiner les compensations et soumettre le risque résiduel à Morris ; ne pas maximiser la sécurité technique indépendamment du besoin. |
+| Liberté de pilotage | Aucun gate, confirmation, réception ou action suivante imposés par la production d'un bilan. Le Pilote poursuit librement la conversation, y compris sur un autre sujet. |
 | Capitalisation | Faire évoluer D8 et les mécanismes cognitifs existants selon leur responsabilité, sans les reconstruire par principe. |
 | Ordre de conception | Fondements d'abord, contrat fonctionnel du bilan ensuite, restitution au Pilote enfin ; architecture technique approfondie en cohérence avec ces trois parties. |
 
@@ -52,9 +54,11 @@ flowchart TD
   H[Sources du projet et externes autorisées] --> G
   G --> I[Qualification cognitive par Nora]
   I --> J[Persistance et projection Studio]
-  J --> K[Réponse dans Travail]
-  J --> L[Consultation Exécution et Résultats et preuves]
-  L --> M[Décision du Pilote via D6]
+  J --> K[Annonce et synthèse courte dans Travail]
+  J --> L[Bilan consultable dans Résultats et preuves]
+  K -. accès .-> L
+  K -. discussion libre .-> M[Pilote décide de la suite ou change de sujet]
+  L -. consultation facultative .-> M
 ```
 
 La collecte technique reste automatique, indépendamment de la demande d'analyse. Le rapport original Cursor et le Review Handoff sont attendus ; les productions Git métier sont conditionnelles à la mission. Le contrat exact, sa version, ses restrictions et le contexte pertinent ne sont pas assimilés aux trois restitutions : ils constituent des sources de l'investigation. Disponibilité d'une pièce, conformité de la réalisation et acceptation humaine demeurent distinctes. Une restitution inaccessible ou absente est une limite factuelle, pas une preuve d'échec ou de succès à elle seule.
@@ -95,7 +99,13 @@ Le besoin de continuation au-delà de l'enveloppe locale est confirmé comme ori
 
 **Définition candidate :** le bilan est le résultat durable de l'analyse menée par Nora sur une réalisation Cursor, au regard du contrat d'exécution exact autorisé, des résultats obtenus et du contexte pertinent du projet. Il permet au Pilote de comprendre le travail effectué, d'en apprécier la conformité et de décider de la suite. Il ne se confond ni avec le rapport original Cursor ni avec une reformulation du Review Handoff ; il n'est pas un certificat ni une décision humaine.
 
-Trois responsabilités : Nora comprend, investigue, confronte, qualifie et recommande ; Studio collecte, protège, rend accessible, persiste et présente ; le Pilote oriente, challenge, arbitre et décide. Une divergence entre Nora et le Pilote se traite dans la conversation et par la décision humaine applicable, pas par un évaluateur métier supplémentaire.
+Trois responsabilités produit : Nora comprend, investigue, confronte, qualifie et recommande ; Studio collecte, applique les protections nécessaires, rend accessible, persiste et présente ; le Pilote oriente, challenge, arbitre et décide. Une divergence entre Nora et le Pilote se traite dans la conversation et par la décision humaine applicable, pas par un évaluateur métier supplémentaire.
+
+**Précisions Morris du 13/12/2026 — principes confirmés pour N07 :**
+
+- **Sécurité technique proportionnée au risque.** Avant d'ajouter ou de complexifier un contrôle, identifier le risque concret, son impact, sa probabilité, la nécessité du contrôle et les alternatives plus simples (y compris compensation humaine lorsque réellement efficace). Si une protection non indispensable entraîne une complexité disproportionnée, proposer une alternative ou une acceptation explicite du risque par Morris. Ne pas confondre sécurité et multiplication des règles techniques. Les droits effectifs, l'isolation, la confidentialité, l'intégrité des informations, les restrictions humaines et autorisations d'effets applicables demeurent opposables ; pas de contournement ni de retrait implicite de garanties validées. Toute évolution structurante de ces protections exige un arbitrage distinct. Ce principe ne valide pas une nouvelle doctrine de sécurité globale.
+- **Deux appréciations, une validation.** Cursor restitue les travaux et peut formuler sa propre appréciation de leur achèvement et de leur qualité ; Nora confronte ce retour aux attentes et aux preuves, puis donne son appréciation et sa recommandation. Seul le Pilote peut valider, accepter des réserves, refuser ou choisir une autre suite. Son acceptation ne change pas la vérité factuelle des preuves ou des restrictions applicables. Ces niveaux décrivent des responsabilités et non des étapes de validation, des champs obligatoires, un registre hiérarchique ou un nouvel automate.
+- **Aucune gouvernance supplémentaire par le bilan.** Aucun statut de réception à renseigner, bouton d'approbation, confirmation systématique, obligation de traiter la recommandation ou blocage de la conversation n'est introduit par N07. Le Pilote peut discuter, prendre une décision applicable, ne pas donner suite ou changer complètement de sujet. Les actes et protections existants ne sont mobilisés que si la suite réellement demandée les requiert ; la recommandation de Nora n'a aucune autorité d'exécution.
 
 ### 3.2. Sources et valeur ajoutée du bilan
 
@@ -133,20 +143,23 @@ Le Pilote doit retrouver les réponses aux questions suivantes, à la profondeur
 
 Cette proposition regroupe sémantiquement les neuf rubriques de la spécification D8 §8.2 (résumé, prévu, réalisé, évaluation, écarts, impact, verdict, recommandation, preuves). Elle ne les supprime pas de la baseline : les informations pertinentes doivent rester accessibles. Leur organisation en champs, rubriques ou vues n'est pas arrêtée. Aucune grille de notation, taille minimale, checklist rigide, liste de titres Markdown obligatoires, nouveau score ou verdict déterministe n'est proposé. Nora adapte sa restitution au travail ; Studio ne juge pas la pertinence métier de la forme ou des conclusions. Les éléments non applicables et les limites déterminantes ne sont pas masqués.
 
-### 3.5. Un seul bilan métier, deux usages (candidat)
+### 3.5. Un seul bilan durable, une restitution conversationnelle courte
 
-- Nora conduit un seul travail cognitif ; elle produit les éléments de l'analyse sous une forme exploitable par Studio. Le chat restitue ce travail au Pilote et Résultats & preuves le rend durablement consultable. Ces usages ne nécessitent ni seconde investigation ni rapport indépendant concurrent.
-- Les éléments factuels déjà propriétaires (contrat, tentative, rapport, handoff, Git) restent attachés à leur source. La structuration de la restitution doit conserver le sens de l'analyse Nora et l'accès aux pièces, sans réinterprétation automatique.
-- Le bilan se rattache à la réalisation sélectionnée et à son contrat exact. Les autres réalisations et bilans sont des sources de contexte et non des résultats implicitement requalifiés. L'historique et la provenance sont conservés sans imposer à ce stade de nouveau stockage ou de mécanisme de versionnement.
-- Le Pilote peut consulter, discuter ou demander une correction/extension de l'analyse. La simple discussion ne modifie pas silencieusement le bilan ; la production d'une révision doit être intelligible et conserver l'historique. La modalité exacte reste à instruire.
-- Un bilan défavorable ou limité peut être un bilan correctement produit. Le bilan ne crée aucune acceptation. Le Pilote reste libre de prendre la suite utile et d'exercer les actes de décision existants lorsque nécessaires, sans nouvelle obligation générale de réception ou de confirmation. Les gates déjà applicables demeurent.
-- Nora ne confirme l'enregistrement que lorsque Studio a effectivement matérialisé le résultat. Les modalités de production, de confirmation et de consultation sont à préciser ; pas de second moteur.
+**Orientation confirmée par Morris le 13/12/2026 :** le bilan complet est un objet durable, consultable dans l'interface dédiée Résultats & preuves. Travail est le lieu de l'investigation et de la discussion, non une seconde présentation intégrale par défaut.
 
-**À arbitrer ensuite :** niveau de structuration minimal pour la projection, articulation de la réponse conversationnelle et du contenu durable, règles fonctionnelles de révision et de consultation, rattachement aux références exactes et présentation dans les surfaces. Aucune structure physique, taxonomie obligatoire, politique d'autorité, migration ou suppression n'est arrêtée. Le contrat fonctionnel reste candidat en attente de discussion et de validation finale.
+- Nora conduit un seul travail cognitif et fournit les éléments nécessaires à la matérialisation du bilan par Studio. Les faits déjà détenus par leurs propriétaires restent référencés (contrat, tentative, rapport, handoff, Git). La structuration conserve leur origine et le sens de l'analyse Nora, sans réinterprétation automatique.
+- Après enregistrement effectif, Nora annonce la disponibilité du bilan dans la conversation, donne une synthèse très courte permettant de comprendre immédiatement l'orientation de son appréciation (favorable, réserves, défavorable ou limites pertinentes, sans taxonomie imposée), et fournit un accès au bilan exact. Deux ou trois lignes constituent une intention de concision, pas une contrainte technique de longueur.
+- Le bilan complet est consultable dans Résultats & preuves. Une consultation rapide dans la visionneuse latérale de Travail, selon le mécanisme existant des contrats/documents, est une orientation UX confirmée comme piste à instruire, sans nouvelle visionneuse ni copie concurrente. La réponse peut proposer cet accès ; le Pilote choisit de consulter ou non.
+- La recommandation de Nora est indispensable à la valeur du bilan. **Proposition à discuter :** la recommandation argumentée appartient au bilan durable ; la synthèse conversationnelle mentionne l'orientation ou la prochaine action déterminante si utile, sans dupliquer l'analyse ni imposer d'interaction. Aucun lancement ou effet automatique.
+- Le bilan est rattaché à la réalisation et au contrat exact autorisé. Les autres réalisations et bilans sont des sources, pas des résultats implicitement requalifiés. L'historique et la provenance sont conservés sans choix prématuré de stockage ou de versionnement. La simple discussion ne modifie pas silencieusement le bilan ; une demande de révision est possible et ses modalités restent à instruire.
+- Un bilan défavorable ou limité peut être correctement produit. Le bilan ne crée aucune acceptation, aucun gate de réception ni obligation de continuer sur le sujet. Le Pilote peut ignorer la recommandation et aborder immédiatement un autre sujet. Si un acte ultérieur requiert une autorisation existante, elle s'applique à cet acte, non à la consultation du bilan.
+- Nora ne confirme l'enregistrement que lorsque Studio a effectivement matérialisé le résultat. En cas d'échec, présenter la réalité, préserver les acquis selon les mécanismes existants et permettre une reprise proportionnée. Pas de second moteur.
+
+**À approfondir :** contenu libre de Nora et niveau minimal de structuration pour le bilan, articulation de la recommandation entre bilan et message court, consultation dans la visionneuse existante, modalités de révision, références exactes et présentation dans les surfaces. Aucune structure physique, taxonomie obligatoire, politique d'autorité, migration ou suppression n'est arrêtée. Le contrat fonctionnel reste candidat en attente de discussion et de validation finale.
 
 ## 4. Partie fonctionnelle — restitution au Pilote (à instruire après §3)
 
-La conversation demeure le canal du travail et de sa restitution cognitive ; Résultats & preuves assure la consultation durable, Exécution la continuité depuis la tentative. L'interface présente les informations effectivement établies et leurs sources sans créer une seconde analyse. L'UX doit permettre de comprendre les résultats avant d'inspecter leur détail.
+La conversation demeure le canal de l'investigation, de l'annonce synthétique et de la discussion ; Résultats & preuves est la surface de consultation du bilan complet ; Exécution assure la continuité depuis la tentative. Un accès depuis le message Nora vers le bilan, et la possibilité d'une consultation rapide via la visionneuse latérale existante dans Travail, sont à concevoir en réutilisant les mécanismes déjà présents. Le bilan reste unique ; l'interface présente les informations établies et leurs sources sans créer une seconde analyse. Le Pilote n'a pas d'obligation de consulter, d'approuver ou de poursuivre le bilan.
 
 Les deux captures Procura fournies par Morris illustrent le suivi de la réalisation et l'espace Résultats & preuves. Elles concernent des réalisations différentes. Elles montrent un doublon de navigation et une présentation de bilan sans analyse Nora, avec identifiants techniques exposés. Elles ne constituent pas une preuve d'incohérence de données pour une même tentative. Les titres fonctionnels existants doivent être privilégiés ; les identifiants demeurent utiles dans la traçabilité technique.
 
@@ -198,8 +211,8 @@ La conception devra qualifier en particulier : exposition effective des outils a
 | Fondements et Chat First | Principes confirmés par Morris en conversation | Compléter les mécanismes et invariants techniques, sans rouvrir gratuitement les principes |
 | Autonomie et accès aux sources | Orientation confirmée ; couverture exhaustive non établie | Inventaire ciblé des outils, restrictions, droits et sources réellement accessibles |
 | Continuation adaptative au-delà de 300k | Orientation confirmée ; solution technique non décidée | Analyse de faisabilité et d'impact selon §5.2, puis arbitrage si changement structurant |
-| Contrat fonctionnel du bilan | Proposition v0.2 — à discuter ; simplicité confirmée par Morris | Confronter les cinq questions fonctionnelles, le bilan unique et les modalités de révision ; puis restitution |
-| Restitution au Pilote | À instruire | Après définition du contenu et correspondance des informations |
+| Contrat fonctionnel du bilan | v0.3 — simplicité, sécurité proportionnée, deux appréciations/une validation, bilan unique et absence de gate de réception confirmés ; contrat d'information candidat | Approfondir la frontière contenu libre/structuration minimale, recommandation, modalités de révision |
+| Restitution au Pilote | Principes confirmés : bilan complet dans Résultats & preuves, annonce et synthèse courte en chat, accès direct ; visionneuse latérale à instruire | Après définition du contenu, préciser la présentation et la correspondance des informations |
 | Architecture technique détaillée | Candidat incomplet | Consolidation des responsabilités et contrats, stratégie KEEP/ADAPT/RETIRE et preuves |
 | Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
 
