@@ -1,6 +1,6 @@
 # Registre des anomalies — fermeture de la simplification de la réalisation gouvernée
 
-**Réouverture ciblée du 12/12 — §9 :** réserves fonctionnelles S1–S4 et convergence de lecture/restitution. Les clôtures précédentes restent historiques ; aucune fermeture du nouveau périmètre anticipée.
+**État courant — 13/12/2026 :** N05–N06 reçus avec réserves ; §12 porte les réserves acceptées et leur suite. Les anciens checkpoints restent historiques.
 
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
 Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
@@ -169,3 +169,20 @@ Preuves d'entrée sur `33c4cb39` : S0 PASS ; S1 PASS avec préparation des resti
 | Présentation | L'absence de manifeste n'affiche plus une exigence. Un manifeste historique enregistré reste visible. Les trois rubriques restent. |
 
 Réception N05–N06 non prononcée. S4-OBS-02 reste une réserve. Aucun rejeu des réalisations S4 et S5.
+
+## 12. Réserves de réception N05–N06 — 13/12/2026
+
+Morris reçoit N05–N06 avec réserves et décide d'avancer vers N07 après consolidation/intégration. Candidat RECETTE fe90fc85, build CFfpaMBzm6E9HZ0O0Z2fd. [Qualification et décision](suivi-macro-lot.md#40-réception-fonctionnelle-n05n06-avec-réserves--13122026). Les constats §9–11 restent historiques ; les statuts suivants gouvernent le suivi des réserves, sans nouvelle doctrine ni correction code.
+
+| Entrée | État à réception, impact | Propriétaire fonctionnel / suite et condition de sortie |
+|---|---|---|
+| 24-R3 | OPEN ACCEPTED RESERVE. Comparaison V1/V2 fonctionnelle RT01, mais annonce V1 d'écriture non confirmée malgré enregistrement. | Conversation/continuité Nora, N07–N08 : restitution fidèle du fait et du contenu enregistré, sans révision induite ; preuve en usage naturel. |
+| S1-OBS-01 / S4-ARB-01 | OPEN ACCEPTED RESERVE. Rapport/handoff et collecte LIVE prouvés S4/S5 ; RT01 exclut encore commit/push/publication alors que le Pilote n'a exclu que le code métier. | Préparation cognitive Nora, N07–N08 : établir la cause réelle de la contradiction, obtenir un contrat naturel cohérent ; aucun nouveau moteur de règles Git ni seconde autorisation. Ne pas exécuter un contrat contradictoire tel quel. |
+| Restitution formelle du handoff (RT02) | OPEN ACCEPTED RESERVE. Handoffs S4/S5 accessibles, statut INCOMPLETE rapporté par Nora. Le code vérifie 18 titres Markdown exacts (restitution-format.ts / triple-restitution.ts), dont référence manifeste non obligatoire ; divergences de titres constatées dans les pièces Git. Cause précise de chaque statut stocké non vérifiée en DB. | Collecte/projection des preuves, N07 : supprimer l'exigence formelle artificielle, distinguer disponibilité, intégrité, contenu utile et qualification. Préserver droits, corrélation et identités ; pas de réécriture historique. |
+| S4-OBS-02/03 | OPEN ACCEPTED RESERVE. Fraîcheur et progressivité fournisseur non démontrées sur toute la durée ; états terminaux cohérents. | Supervision / chantier transverse observabilité après qualification, seulement impact avéré ; preuve sur activité réellement observée, aucun superviseur neuf. |
+| CA07 / S6 | DEFERRED BY MORRIS — LIVE NOT RUN. STOP existant inchangé, pas de preuve LIVE. | Supervision / futur GO Morris ciblé si utile ; observation interruption réelle, résultats partiels et état exact, pas une fin naturelle ; pas de rollback automatique. |
+| TypeScript global | OPEN ACCEPTED RESERVE. Build et 130 tests ciblés PASS rapportés ; tsc global erreurs sur tests dites préexistantes, non vérifiées. | Qualité technique : établir le différentiel des diagnostics et corriger si impact CI/intégration ou maintenance utile. Ne pas contourner CI. |
+| LECT-01 à 04 | IMPLEMENTED / couverture déterministe ciblée, consultation RT01/RT02 favorable ; lecture longue et couverture exhaustive LIVE non exercées, limites de faible budget/pagination qualification restent réservées. | Lecteurs existants : preuve de continuité et budget sur usage naturel pertinent, pas de nouveau moteur ni 250k ni hausse budget. |
+| UX-01/02 / S1-OBS-02 / S4-OBS-01 | Favorables sur les parcours observés : compositeur visuellement corrigé, structuration globalement meilleure mais irrégulière, absence de révision artificielle et état terminal cohérent. | UX/contrats : maintien en usage nominal ; aucune refonte. Le manifeste absent n'est plus présenté comme exigence dans le correctif fe90fc85 ; vérification visuelle de ce point non individualisée dans RT01/02. |
+
+Les anciennes dettes mineures §8 et les réserves transverses de ML5 restent ouvertes selon leur condition de sortie. Aucun nouveau chantier de rétrocompatibilité, fusion SDK/handoff, transport volumineux, STOP ou hardening général. Réception avec réserves ≠ résolution des anomalies ≠ ADOPTED. N07 prochaine capacité après intégration Git, pas de GO construction N07/N08.
