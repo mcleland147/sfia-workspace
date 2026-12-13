@@ -11,6 +11,7 @@ import {
   conversations,
   documents,
   effectAttempts,
+  messages,
   integrationAuthorizations,
   projectGitLinks,
   realizationHandoffs,
@@ -36,7 +37,7 @@ import {
 } from "@/domains/proofs/realization-bilan";
 import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
 import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
-import { postUserMessageAndNora } from "@/domains/conversation/service";
+import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { createProjectCommand } from "@/domains/preparation/create-project";
@@ -441,8 +442,27 @@ describe("canonical realization bilan", () => {
     expect(turn.realizationBilan?.result).toBe("created");
     expect(turn.status).toBe("COMPLETE");
     expect(turn.assistantMessageId).toBeTruthy();
+    expect(turn.turnProjection?.references?.some((reference) => reference.kind === "bilan" && reference.resourceId === spoken.attemptId)).toBe(true);
     const stored = await readRealizationBilan(spoken);
     expect(stored.found && !stored.restricted && stored.bilan.recommendation).toBe("Issue du tour.");
+    await db.update(messages).set({
+      content: `Bilan enregistré.\n\n${body.synthesis}\n${body.analysis}`,
+    }).where(eq(messages.id, turn.assistantMessageId!));
+    await db.update(effectAttempts).set({
+      planJson: JSON.stringify({
+        kind: "CURSOR_EXECUTION",
+        effectProviderMode: "LIVE",
+        contractId: spoken.contractId,
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+        gitScope: { repositoryFullName: "example/not-linked", required: true },
+      }),
+    }).where(eq(effectAttempts.id, spoken.attemptId));
+    const hidden = await listMessages(spoken.pilotId, spoken.preparationId);
+    const assistant = hidden.find((item) => item.id === turn.assistantMessageId);
+    expect(assistant?.content ?? "").not.toContain(body.synthesis);
+    expect(assistant?.content ?? "").not.toContain(body.analysis);
+    expect(assistant?.content ?? "").toContain("Bilan enregistré.");
   });
 
   it("does not duplicate two concurrent complements or two rectifications of the same state", async () => {

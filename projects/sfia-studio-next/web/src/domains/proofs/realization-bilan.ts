@@ -269,6 +269,54 @@ export async function readRealizationBilan(input: { pilotId: string; projectId: 
   };
 }
 
+/** Remove a restricted bilan's texts from a stored reply. The row stays. The caller receives only the redacted text. */
+export async function redactRestrictedBilanText(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+  content: string;
+}): Promise<string> {
+  const row = (
+    await db
+      .select()
+      .from(realizationQualifications)
+      .where(and(
+        eq(realizationQualifications.attemptId, input.attemptId),
+        eq(realizationQualifications.projectId, input.projectId),
+        eq(realizationQualifications.pilotId, input.pilotId),
+      ))
+      .limit(1)
+  )[0];
+  const bilan = row ? parseBilan(row.noraAnalysisMarkdown) : null;
+  if (!bilan) return input.content;
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+  });
+  const derived = await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.attemptId);
+  if (access.contentAuthorized && !derived) return input.content;
+  const hidden = [
+    bilan.synthesis,
+    bilan.analysis,
+    bilan.gaps,
+    bilan.impact,
+    bilan.recommendation,
+    ...bilan.complements.flatMap((item) => [item.title, item.content]),
+    ...bilan.rectifications.flatMap((item) => [
+      item.previous.synthesis,
+      item.previous.analysis,
+      item.previous.gaps,
+      item.previous.impact,
+      item.previous.recommendation,
+    ]),
+  ].filter((part) => part.trim().length >= 12);
+  let content = input.content;
+  for (const part of hidden) content = content.split(part).join("");
+  return content.replace(/\n{3,}/g, "\n\n").trim();
+}
+
 function operationWasRecorded(bilan: RealizationBilan, admission: BilanAdmission): boolean {
   const write = admission.write;
   if (write.operation === "create") return bilan.productionCommandId === admission.commandId;
@@ -869,6 +917,7 @@ export async function consultRealizationBilan(input: { pilotId: string; projectI
       contractVersion: contractRow?.version ?? plan.contractVersion ?? null,
       contractFingerprint: plan.contractFingerprint ?? null,
       status: attempt?.status ?? null,
+      workSha: dossier?.workSha ?? null,
       bilanFingerprint: bilan?.contentFingerprint ?? (read.found ? read.contentFingerprint : null),
     },
     analysis: surfaces?.analysis ?? null,

@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, finalisation du parcours
+
+Le message annonce le bilan et porte une référence stable vers la tentative. La visionneuse de Travail lit cette référence. Un droit retiré retire les textes du bilan du message conservé. Résultats n'affiche pas la lecture d'une autre tentative. Version `0.0.0-dev`. NO RELEASE. Validation visuelle humaine encore attendue. Cycle 4 non ouvert.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, parcours du bilan
 
 Le socle du cycle 2 est reçu avec réserves. La lecture du bilan protège les sources Git, documents et contrats réellement consultés, y compris à travers un bilan antérieur. Le bail expiré redevient prenable parce que la fixture ne réouvre plus une restitution déjà close. Le Pilote consulte le même bilan depuis Résultats, avec trois onglets, et peut demander à Nora de l'établir depuis le suivi sans lancer Cursor. Version `0.0.0-dev`. NO RELEASE. Réception du cycle 3 non prononcée. Cycle 4 non ouvert.

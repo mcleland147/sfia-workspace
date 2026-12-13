@@ -1347,6 +1347,59 @@ export default function ProjectPage() {
       return;
     }
 
+    if (ref.kind === "bilan" && ref.resourceId) {
+      try {
+        const res = await fetch(`/api/projects/${params.projectId}/realization/attempts/${ref.resourceId}/bilan`);
+        const body = (await res.json().catch(() => ({}))) as {
+          reading?: {
+            found?: boolean;
+            restricted?: boolean;
+            analysis?: { synthesis?: string; analysis?: string } | null;
+            identity?: { contractTitle?: string | null };
+          };
+        };
+        if (seq !== viewerRequestSeqRef.current || projectIdAtStart !== params.projectId) return;
+        const reading = body.reading;
+        const available = Boolean(res.ok && reading?.found && !reading.restricted && reading.analysis);
+        const markdown = available
+          ? [reading?.analysis?.synthesis, reading?.analysis?.analysis].filter(Boolean).join("\n\n")
+          : null;
+        applyViewerIfCurrent(
+          seq,
+          {
+            kind: "bilan",
+            title: reading?.identity?.contractTitle || ref.label,
+            attemptId: ref.resourceId,
+            markdown,
+            available,
+            unavailableReason: !res.ok
+              ? "La lecture du bilan a échoué."
+              : reading?.restricted
+                ? "Le bilan est enregistré. Son texte reste inaccessible."
+                : reading?.found
+                  ? "Bilan sans texte accessible."
+                  : "Aucun bilan enregistré pour cette réalisation.",
+          },
+          projectIdAtStart,
+        );
+      } catch {
+        if (seq !== viewerRequestSeqRef.current) return;
+        applyViewerIfCurrent(
+          seq,
+          {
+            kind: "bilan",
+            title: ref.label,
+            attemptId: ref.resourceId,
+            markdown: null,
+            available: false,
+            unavailableReason: "La lecture du bilan a échoué.",
+          },
+          projectIdAtStart,
+        );
+      }
+      return;
+    }
+
     if (ref.kind === "document" && ref.resourceId) {
       const match = documents.find((d) => d.document.id === ref.resourceId);
       const title = match?.document.title ?? ref.label;

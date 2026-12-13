@@ -64,7 +64,7 @@ export type TurnChoice = {
 };
 
 export type TurnReference = {
-  kind: "document" | "git" | "external" | "contract";
+  kind: "document" | "git" | "external" | "contract" | "bilan";
   label: string;
   resourceId?: string;
   revisionId?: string;

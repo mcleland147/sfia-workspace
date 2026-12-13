@@ -8545,3 +8545,42 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   border-radius: 10px;
   font-size: 12px;
 }
+
+.fig-canonical-summary {
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border-left: 3px solid #7c8cff;
+  background: #1c2539;
+  border-radius: 6px;
+}
+
+.fig-canonical-section {
+  border-top: 1px solid #2a3148;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+
+.fig-canonical-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.fig-canonical-table th,
+.fig-canonical-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #2a3148;
+  vertical-align: top;
+}
+
+.fig-canonical-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #2a3148;
+  border-radius: 7px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}

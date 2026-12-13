@@ -24,6 +24,7 @@ export type CanonicalBilanReadingData = {
     contractKey?: string | null;
     contractVersion?: number | null;
     status?: string | null;
+    workSha?: string | null;
   };
   analysis?: {
     synthesis: string;
@@ -60,10 +61,20 @@ function listCaption(list: FactList | undefined, emptyLabel: string): string {
   return list.items.join(", ");
 }
 
+export function bilanReadMatchesSelection(input: {
+  requestAttemptId: string;
+  selectedAttemptId: string | null;
+  requestSeq: number;
+  currentSeq: number;
+}): boolean {
+  return input.requestSeq === input.currentSeq && input.selectedAttemptId === input.requestAttemptId;
+}
+
 export function CanonicalBilanReading(props: {
   reading: CanonicalBilanReadingData;
   onDiscuss?: () => void;
   onOpenContract?: () => void;
+  onOpenPiece?: (piece: "sdk" | "handoff") => void;
 }) {
   const [tab, setTab] = useState<CanonicalBilanTab>("analyse");
   const reading = props.reading;
@@ -97,17 +108,16 @@ export function CanonicalBilanReading(props: {
           {reading.found && reading.restricted ? <p data-testid="canonical-restricted">Le bilan est enregistré. Son texte reste inaccessible.</p> : null}
           {analysis ? (
             <>
-              <p className="fig-bilan-nora-body" data-testid="canonical-synthesis">{analysis.synthesis}</p>
-              <hr />
-              <section data-testid="canonical-section-analysis"><h3>Analyse détaillée</h3><SafeMarkdown content={analysis.analysis} /></section>
-              <hr />
-              <section data-testid="canonical-section-gaps"><h3>Écarts, réserves et limites</h3><SafeMarkdown content={analysis.gaps} /></section>
-              <hr />
-              <section data-testid="canonical-section-impact"><h3>Impact sur le projet</h3><SafeMarkdown content={analysis.impact} /></section>
-              <hr />
-              <section data-testid="canonical-section-recommendation"><h3>Recommandation</h3><SafeMarkdown content={analysis.recommendation} /></section>
+              <div className="fig-canonical-summary" data-testid="canonical-synthesis">
+                <p className="fig-cv-kicker">Synthèse du bilan</p>
+                <SafeMarkdown content={analysis.synthesis} />
+              </div>
+              <section className="fig-canonical-section" data-testid="canonical-section-analysis"><h3>Analyse détaillée</h3><SafeMarkdown content={analysis.analysis} /></section>
+              <section className="fig-canonical-section" data-testid="canonical-section-gaps"><h3>Écarts, réserves et limites</h3><SafeMarkdown content={analysis.gaps} /></section>
+              <section className="fig-canonical-section" data-testid="canonical-section-impact"><h3>Impact sur le projet</h3><SafeMarkdown content={analysis.impact} /></section>
+              <section className="fig-canonical-section" data-testid="canonical-section-recommendation"><h3>Recommandation</h3><SafeMarkdown content={analysis.recommendation} /></section>
               {analysis.complements.length > 0 ? (
-                <section data-testid="canonical-complements">
+                <section className="fig-canonical-section" data-testid="canonical-complements">
                   <h3>Compléments au bilan</h3>
                   {analysis.complements.map((item) => (
                     <article key={item.id}>
@@ -124,30 +134,43 @@ export function CanonicalBilanReading(props: {
       ) : null}
       {tab === "livrables" ? (
         <div data-testid="canonical-livrables">
-          <p>Créés : {listCaption(reading.deliverables.filesCreated, "Aucun fichier créé établi")}</p>
+          <h3>Inventaire des livrables</h3>
+          <p data-testid="canonical-files-created">Créés : {listCaption(reading.deliverables.filesCreated, "Aucun fichier créé établi")}</p>
           <p>Modifiés : {listCaption(reading.deliverables.filesModified, "Aucun fichier modifié établi")}</p>
-          <p>Supprimés : {listCaption(reading.deliverables.filesDeleted, "Aucun fichier supprimé établi")}</p>
-          <p>Déplacés : {listCaption(reading.deliverables.filesMoved, "Aucun déplacement établi")}</p>
-          <p>Tests déclarés : {listCaption(reading.deliverables.testsDeclared, "Aucun test déclaré")}</p>
-          <p>Tests capturés : {listCaption(reading.deliverables.testsCaptured, "Aucun test capturé")}</p>
-          <ul>
-            {reading.deliverables.facts.map((fact) => (
-              <li key={`${fact.reference}-${fact.observation}`}>{fact.reference} · {fact.observation} · {fact.proofLevel}{fact.limit ? ` · ${fact.limit}` : ""}</li>
-            ))}
-          </ul>
+          <table className="fig-canonical-table">
+            <thead><tr><th>Référence</th><th>Observation</th><th>Origine</th><th>Limite</th></tr></thead>
+            <tbody>
+              {reading.deliverables.facts.filter((fact) => fact.source === "manifest" || fact.source === "git").map((fact) => (
+                <tr key={`${fact.reference}-${fact.observation}`}><td>{fact.reference}</td><td>{fact.observation}</td><td>{fact.proofLevel}</td><td>{fact.limit ?? ""}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>Tests et vérifications</h3>
+          <p data-testid="canonical-tests-declared">Déclarés : {listCaption(reading.deliverables.testsDeclared, "Aucun test déclaré")}</p>
+          <p data-testid="canonical-tests-captured">Capturés : {listCaption(reading.deliverables.testsCaptured, "Aucun test capturé")}</p>
+          <p>Un test déclaré n est pas un test exécuté.</p>
+          <h3>Publication Git</h3>
+          <p>{reading.identity.workSha ? `Commit ${reading.identity.workSha}` : "Commit non établi"}</p>
         </div>
       ) : null}
       {tab === "sources" ? (
         <div data-testid="canonical-sources">
-          <p>Rapport SDK : {reading.sources.sdkAvailable ? "disponible" : "non établi"}</p>
-          <p>Review Handoff : {reading.sources.handoffDetained ? "détenu" : "non détenu"}{reading.sources.handoffConsulted ? " · consulté" : " · non consulté"}</p>
-          <p>{reading.sources.provenanceLimit === "CONSULTED_SOURCES_NOT_RECORDED" ? "La provenance consultée de ce bilan n'est pas établie." : "Provenance enregistrée."}</p>
-          {(reading.sources.declaredByNora ?? []).map((item) => (
-            <p key={item.label}>Déclaration : {item.label} · {item.origin}</p>
-          ))}
-          {reading.restricted ? null : (reading.sources.consulted ?? []).map((item) => (
-            <p key={`${item.ref}-${item.versionOrSha ?? ""}`}>Consulté · {item.coverage}{item.versionOrSha ? ` · ${item.versionOrSha}` : ""}</p>
-          ))}
+          {reading.found ? (
+            <>
+              <h3>Restitutions et pièces</h3>
+              <div className="fig-canonical-source"><strong>Contrat</strong><span>{reading.identity.contractKey ? `${reading.identity.contractKey} · version ${reading.identity.contractVersion ?? "?"}` : "Non établi"}</span>{props.onOpenContract ? <button type="button" onClick={props.onOpenContract}>Consulter</button> : null}</div>
+              <div className="fig-canonical-source"><strong>Rapport SDK</strong><span>{reading.sources.sdkAvailable ? "Disponible" : "Non établi"}</span>{reading.sources.sdkAvailable && props.onOpenPiece ? <button type="button" data-testid="canonical-open-sdk" onClick={() => props.onOpenPiece?.("sdk")}>Consulter</button> : null}</div>
+              <div className="fig-canonical-source" data-testid="canonical-handoff"><strong>Review Handoff</strong><span>{reading.sources.handoffDetained ? "Détenu" : "Non détenu"} · {reading.sources.handoffConsulted ? "consulté" : "non consulté"}</span>{reading.sources.handoffDetained && props.onOpenPiece ? <button type="button" data-testid="canonical-open-handoff" onClick={() => props.onOpenPiece?.("handoff")}>Consulter</button> : null}</div>
+              <h3>Sources complémentaires</h3>
+              {reading.sources.provenanceLimit === "CONSULTED_SOURCES_NOT_RECORDED" ? <p>La provenance consultée de ce bilan n est pas établie.</p> : null}
+              {(reading.sources.declaredByNora ?? []).map((item) => (
+                <p key={item.label}>Déclaration · {item.label} · {item.origin}</p>
+              ))}
+              {reading.restricted ? <p>Les sources devenues inaccessibles ne sont pas détaillées.</p> : (reading.sources.consulted ?? []).map((item) => (
+                <p key={`${item.ref}-${item.versionOrSha ?? ""}`}>{item.ref} · {item.coverage}{item.versionOrSha ? ` · ${item.versionOrSha}` : ""}</p>
+              ))}
+            </>
+          ) : <p>Aucune provenance de bilan : aucun bilan n est enregistré.</p>}
         </div>
       ) : null}
     </div>

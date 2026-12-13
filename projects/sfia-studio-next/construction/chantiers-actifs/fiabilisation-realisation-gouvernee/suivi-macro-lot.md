@@ -919,6 +919,10 @@ As-built de ce cycle : une conversation ordinaire peut lire une réalisation per
 
 Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
 
+## 48. N07 cycle 3 — finalisation du parcours — 13/12/2026
+
+La référence `bilan` est posée sur le tour après enregistrement. Travail l'ouvre par la lecture canonique. Le message ne recopie plus la synthèse. Si le texte devient restreint, la relecture du message le retire. Une lecture tardive ne se rend pas sous une autre tentative. Le contrat visuel V0.13 a été relu : synthèse, quatre sections, inventaire, pièces. La validation visuelle du runtime servi reste à Morris. Cycle 4 non ouvert.
+
 ## 47. N07 cycle 3 — parcours du bilan — 13/12/2026
 
 Morris reçoit le socle du cycle 2 avec réserves et autorise le cycle 3. Gate A : les familles Git, document et contrat sont relues par leurs contrôles existants ; une admission déjà établie n'est plus remplacée ; le bail échouait parce que la tentative dispatchée restait marquée close. Le parcours nominal lit `consultRealizationBilan` et présente Analyse Nora, Livrables & vérifications, Sources & preuves. Le suivi peut rattacher la tentative à Travail sans produire le bilan à la place de Nora. Cycle 4 non ouvert.

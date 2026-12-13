@@ -31,7 +31,7 @@ import {
   preEffectResumeOpen,
   resumablePreparedAttempt,
 } from "./realization-presentation";
-import { CanonicalBilanReading, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
+import { CanonicalBilanReading, bilanReadMatchesSelection, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
 import {
   RealizationBilan,
   type RealizationAnalysisView,
@@ -503,6 +503,9 @@ export function CursorRealizationSurface(props: {
     heldHandoff?: string | null;
   } | null>(props.referencePreview?.bilan ?? null);
   const [canonicalReading, setCanonicalReading] = useState<CanonicalBilanReadingData | null>(null);
+  const bilanReadSeq = useRef(0);
+  const bilanSelectionRef = useRef<string | null>(null);
+  const [openedPiece, setOpenedPiece] = useState<string | null>(null);
   const [bilanTab, setBilanTab] = useState<BilanTab>(props.referencePreview?.tab ?? "synthese");
   const [status, setStatus] = useState("");
   const [statusExact, setStatusExact] = useState("");
@@ -921,152 +924,45 @@ export function CursorRealizationSurface(props: {
       );
       return;
     }
+    const requestSeq = ++bilanReadSeq.current;
+    bilanSelectionRef.current = attempt.attemptId;
     setSelectedAttempt(attempt);
     setBusy(true);
     try {
       const bilanRead = await fetch(
         `/api/projects/${props.projectId}/realization/attempts/${attempt.attemptId}/bilan`,
       );
-      if (bilanRead.ok) {
-        const body = (await bilanRead.json()) as { reading?: CanonicalBilanReadingData };
-        if (body.reading) {
-          setCanonicalReading(body.reading);
-          setBilan(null);
-          setStatus(body.reading.found ? "" : "Aucun bilan n'est enregistré pour cette réalisation.");
-          return;
-        }
-      }
-      setCanonicalReading(null);
-      const handoffRes = await fetch(
-        `/api/projects/${props.projectId}/realization/attempts/${attempt.attemptId}/handoff`,
-      );
-      const handoffJ = (await handoffRes.json().catch(() => ({}))) as {
-        handoff?: { id?: string; status?: string; reportMarkdown?: string | null };
-        status?: string;
-      };
-      const handoff = handoffJ.handoff ?? null;
-      const handoffReceived =
-        handoffRes.ok &&
-        handoff?.status === "RECEIVED" &&
-        Boolean(handoff.reportMarkdown && String(handoff.reportMarkdown).trim());
-
-      const res = await fetch(
-        `/api/projects/${props.projectId}/realization/attempts/${attempt.attemptId}/qualification`,
-      );
-      const j = (await res.json().catch(() => ({}))) as {
-        status?: string;
-        dossier?: BilanDossierStructured | null;
-        qualification?: {
-          id?: string;
-          verdict: string;
-          rubrics: D8Rubric[];
-          limits: string[];
-          noraAnalysisMarkdown?: string | null;
-          noraAnalysisKind?: string | null;
-          analysis?: RealizationAnalysisView | null;
-          history?: Array<{ at?: unknown; verdict?: unknown; requalifyReason?: unknown }>;
-          updatedAt?: string | null;
-          dossier?: BilanDossierStructured | null;
-        };
-      };
-
-      // C11/C24 — lecture ≠ qualification silencieuse à l'ouverture.
-      // Le pipeline autonome produit le dossier; l'UI observe l'état en cours
-      // ou disponible. Requalification = acte explicite uniquement.
-      const needsFirstCreate = j.status === "MISSING" || !j.qualification;
-      const needsExplicitRequalify =
-        Boolean(j.qualification) &&
-        handoffReceived &&
-        resumeMissing(j.qualification?.rubrics);
-
-      const readableDossier = j.dossier ?? j.qualification?.dossier ?? null;
-      if (
-        needsFirstCreate &&
-        readableDossier &&
-        (readableDossier.availability === "partial" ||
-          readableDossier.availability === "available" ||
-          readableDossier.availability === "forming")
-      ) {
-        setBilan({
-          verdict: "Qualification en attente",
-          rubrics: [],
-          limits: ["QUALIFICATION_NOT_RUN"],
-          noraAnalysisMarkdown: null,
-          noraAnalysisKind: null,
-          dossier: readableDossier,
-        });
-        setPendingRequalify(null);
-        setStatus("Dossier consultable. La qualification D8 et l'analyse Nora ne sont pas produites dans cette lecture.");
-        return;
-      }
-      if (needsFirstCreate) {
-        // If handoff is already RECEIVED, allow explicit qualify CTA; otherwise
-        // keep selected attempt visible and surface honest in-progress status.
+      if (!bilanReadMatchesSelection({
+        requestAttemptId: attempt.attemptId,
+        selectedAttemptId: bilanSelectionRef.current,
+        requestSeq,
+        currentSeq: bilanReadSeq.current,
+      })) return;
+      if (!bilanRead.ok) {
+        setCanonicalReading(null);
         setBilan(null);
-        setPendingRequalify(
-          handoffReceived
-            ? {
-                attemptId: attempt.attemptId,
-                handoffId: handoff?.id ?? "",
-                expectedUpdatedAt: null,
-              }
-            : null,
-        );
-        setStatus(
-          handoffReceived
-            ? "Dossier D8 absent — qualification explicite requise (pas de POST à l'ouverture)"
-            : "Dossier D8 en cours ou absent — ouverture en lecture seule",
-        );
-        // Trigger observational reload so a concurrent autonomous restitution can appear.
-        await reload();
+        setStatus("La lecture du bilan a échoué.");
         return;
       }
-
-      if (needsExplicitRequalify && j.qualification) {
-        setBilan({
-          verdict: j.qualification.verdict,
-          rubrics: j.qualification.rubrics,
-          limits: j.qualification.limits,
-          noraAnalysisMarkdown: j.qualification.noraAnalysisMarkdown,
-          noraAnalysisKind: j.qualification.noraAnalysisKind,
-          analysis: j.qualification.analysis ?? null,
-          dossier: j.qualification.dossier ?? null,
-          qualificationId: j.qualification.id ?? null,
-          snapshotRef: displayedSnapshot(j.qualification.limits),
-          history: qualificationHistory(j.qualification.history),
-          heldHandoff: handoff?.reportMarkdown ?? null,
-        });
-        setPendingRequalify({
-          attemptId: attempt.attemptId,
-          handoffId: handoff?.id ?? "",
-          expectedUpdatedAt: j.qualification.updatedAt ?? null,
-        });
-        setStatus(
-          "Handoff RECEIVED après qualification initiale — requalification explicite requise (pas de POST silencieux à l'ouverture)",
-        );
-        return;
-      }
-      setBilan({
-        verdict: j.qualification!.verdict,
-        rubrics: j.qualification!.rubrics,
-        limits: j.qualification!.limits,
-        noraAnalysisMarkdown: j.qualification!.noraAnalysisMarkdown,
-        noraAnalysisKind: j.qualification!.noraAnalysisKind,
-        analysis: j.qualification!.analysis ?? null,
-        dossier: j.qualification!.dossier ?? null,
-        qualificationId: j.qualification!.id ?? null,
-        snapshotRef: displayedSnapshot(j.qualification!.limits),
-        history: qualificationHistory(j.qualification!.history),
-        heldHandoff: handoff?.reportMarkdown ?? null,
-      });
+      const body = (await bilanRead.json()) as { reading?: CanonicalBilanReadingData };
+      if (!body.reading || !bilanReadMatchesSelection({
+        requestAttemptId: attempt.attemptId,
+        selectedAttemptId: bilanSelectionRef.current,
+        requestSeq,
+        currentSeq: bilanReadSeq.current,
+      })) return;
+      setCanonicalReading(body.reading);
+      setBilan(null);
+      setStatus(body.reading.found ? "" : "Aucun bilan enregistré pour cette réalisation.");
       props.onPilotConsulted?.({
         kind: mode === "results" ? "bilan" : "result",
         attemptId: attempt.attemptId,
-        title: `Tentative ${attempt.attemptId.slice(0, 12)}`,
-        refLabel: j.qualification!.verdict?.slice(0, 40) ?? attempt.status,
-        resourceKey: mode === "results" ? "bilan" : "result",
-        resultId: j.qualification!.verdict?.slice(0, 64) ?? null,
+        title: body.reading.identity.contractTitle || "Bilan de la réalisation",
+        refLabel: body.reading.identity.contractKey ?? null,
+        resourceKey: "bilan",
+        resultId: body.reading.identity.attemptId,
       });
+      return;
     } finally {
       setBusy(false);
     }
@@ -2398,15 +2294,30 @@ export function CursorRealizationSurface(props: {
             </p>
           </section>
           <div className="fig-results-dossier" data-testid="results-dossier">
-            {canonicalReading && selectedAttempt ? (
+            {canonicalReading && selectedAttempt && canonicalReading.identity.attemptId === selectedAttempt.attemptId ? (
+              <>
+              {openedPiece ? <pre data-testid="canonical-piece">{openedPiece}</pre> : null}
               <CanonicalBilanReading
                 reading={canonicalReading}
                 onOpenContract={() => {
                   const c = contracts.find((item) => item.id === selectedAttempt.plan.contractId);
                   if (c) {
                     setSelectedContract(c);
-                    setCanonicalReading(null);
+                    setInspection(true);
                   }
+                }}
+                onOpenPiece={(piece) => {
+                  if (piece === "sdk") {
+                    setOpenedPiece(canonicalReading.sources.sdkAvailable ? "Rapport SDK disponible selon ses propres droits. Son texte suit le lecteur du dossier, pas le bilan." : "Rapport SDK non établi.");
+                    return;
+                  }
+                  void fetch(`/api/projects/${props.projectId}/realization/attempts/${selectedAttempt.attemptId}/handoff`)
+                    .then((res) => res.json())
+                    .then((body: { handoff?: { reportMarkdown?: string | null } | null; currentAccess?: string }) => {
+                      const text = body.handoff?.reportMarkdown?.trim();
+                      setOpenedPiece(text || "Review Handoff non accessible.");
+                    })
+                    .catch(() => setOpenedPiece("La lecture du Review Handoff a échoué."));
                 }}
                 onDiscuss={() => {
                   props.onDiscussWithNora?.({
@@ -2416,11 +2327,12 @@ export function CursorRealizationSurface(props: {
                     dossierVersion: null,
                     verdictD8: null,
                     noraKind: null,
-                    fingerprint: canonicalReading.identity.contractKey ?? selectedAttempt.fingerprint,
+                    fingerprint: selectedAttempt.fingerprint,
                     pieces: null,
                   });
                 }}
               />
+              </>
             ) : null}
             {bilan && selectedAttempt && !canonicalReading ? (
               <RealizationBilan

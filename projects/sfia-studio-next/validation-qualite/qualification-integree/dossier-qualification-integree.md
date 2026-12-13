@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, finalisation, validation visuelle en attente
+
+La référence du bilan, le retrait du texte restreint dans le message, et le refus d'une lecture tardive sont exercés hors navigateur. Playwright 3101 a démarré, puis le scénario Travail existant n'a pas trouvé le texte `deterministic-fixture`. Les écrans du bilan restent à observer sur DEV. Réception non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, parcours du bilan, non reçu
 
 Gate A exercé sur PostgreSQL isolé : droits Git, document et contrat, admission non substituable, bail de restitution. Le parcours nominal lit le bilan canonique. Nora LIVE et la qualification visuelle complète du runtime restent à distinguer de ces preuves. Réception non prononcée. Cycle 4 non ouvert.

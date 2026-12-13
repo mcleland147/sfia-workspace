@@ -529,6 +529,39 @@ export async function listMessages(pilotId: string, preparationId: string) {
   // E07 — project technical mission dumps as métier text (no DB rewrite).
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
+  const commands = await db
+    .select({
+      assistantMessageId: conversationTurnCommands.assistantMessageId,
+      resultJson: conversationTurnCommands.resultJson,
+    })
+    .from(conversationTurnCommands)
+    .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
+  const bilanAttemptByMessage = new Map<string, string>();
+  for (const command of commands) {
+    if (!command.assistantMessageId || !command.resultJson) continue;
+    try {
+      const parsed = JSON.parse(command.resultJson) as { realizationBilan?: { attemptId?: string } };
+      if (parsed.realizationBilan?.attemptId) {
+        bilanAttemptByMessage.set(command.assistantMessageId, parsed.realizationBilan.attemptId);
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  const { redactRestrictedBilanText } = await import("@/domains/proofs/realization-bilan");
+  const redacted = new Map<string, string>();
+  if (ctx.project?.id) {
+    for (const [messageId, attemptId] of bilanAttemptByMessage) {
+      const row = rows.find((item) => item.id === messageId);
+      if (!row || row.role !== "assistant") continue;
+      redacted.set(messageId, await redactRestrictedBilanText({
+        pilotId,
+        projectId: ctx.project.id,
+        attemptId,
+        content: row.content,
+      }));
+    }
+  }
   return rows.map((m) => {
     if (masked.has(m.id)) {
       return {
@@ -558,7 +591,8 @@ export async function listMessages(pilotId: string, preparationId: string) {
           "Cette entrée est un suivi de mission. Ce n'est pas une réponse de Nora.",
       };
     }
-    return { ...m, content: redactRestrictedText(m.content, hidden) };
+    const bilanContent = redacted.get(m.id);
+    return { ...m, content: redactRestrictedText(bilanContent ?? m.content, hidden) };
   });
 }
 
@@ -2559,12 +2593,8 @@ export async function postUserMessageAndNora(
           reason: "reason" in recorded ? recorded.reason ?? null : null,
         };
         const outcome = bilanOutcomeLine(recorded.result, bilanAdmission.operation);
-        const excerpt = recorded.result === "created" || recorded.result === "complemented" || recorded.result === "rectified"
-          ? ("bilan" in recorded ? recorded.bilan?.synthesis.trim().split(/\n\n/)[0]?.slice(0, 400) : "") ?? ""
-          : "";
-        const announced = [outcome, excerpt].filter(Boolean).join("\n\n");
-        if (announced && !reply.content.includes(announced)) {
-          reply = { ...reply, content: `${reply.content.trim()}\n\n${announced}`.trim() };
+        if (outcome && !reply.content.includes(outcome)) {
+          reply = { ...reply, content: `${reply.content.trim()}\n\n${outcome}`.trim() };
         }
         }
       } catch (bilanErr) {
@@ -6055,6 +6085,34 @@ export async function postUserMessageAndNora(
       persisted ?? null,
       { projectId: ctx.project.id, pilotId },
     );
+  }
+
+  if (
+    resultPayload.turnProjection &&
+    realizationBilan &&
+    (realizationBilan.result === "created" ||
+      realizationBilan.result === "already_recorded" ||
+      realizationBilan.result === "complemented" ||
+      realizationBilan.result === "rectified") &&
+    realizationBilan.contentRestricted !== true
+  ) {
+    const already = resultPayload.turnProjection.references.some(
+      (reference) => reference.kind === "bilan" && reference.resourceId === realizationBilan.attemptId,
+    );
+    if (!already) {
+      resultPayload.turnProjection = {
+        ...resultPayload.turnProjection,
+        references: [
+          ...resultPayload.turnProjection.references,
+          {
+            kind: "bilan",
+            label: "Bilan de la réalisation",
+            resourceId: realizationBilan.attemptId,
+            available: true,
+          },
+        ],
+      };
+    }
   }
 
   if (turnRaceHooks.beforeTerminalCommit) {
