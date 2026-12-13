@@ -1,6 +1,6 @@
 # Registre des anomalies — fermeture de la simplification de la réalisation gouvernée
 
-**État courant candidat — 13/12/2026 :** N05–N06 intégrés avec réserves (§12). N07 RECETTE da028855 non reçue, régression performance bloquante ; lot A puis UX/UI dédié (§14). Le [suivi N07 §10](suivi-travaux-bilan-realisation.md) porte le registre détaillé courant. Les précédents checkpoints restent historiques.
+**État courant candidat — 13/12/2026 :** N05–N06 intégrés avec réserves (§12). N07 lot A accepté en usage avec réserves sur 53f6b44bb ; lot B UX/UI OPEN (§15). Cycle 3 non reçu. [Suivi N07 §11](suivi-travaux-bilan-realisation.md). Précédents checkpoints historiques.
 
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
 Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
@@ -222,3 +222,11 @@ Le [suivi détaillé N07 §10](suivi-travaux-bilan-realisation.md) constitue le 
 | TRA-01, CA07/S6, ENV-01 | Réserves inchangées ; instrumentation ciblée PERF-01 IN, pas chantier transverse ; CA07/S6 NOT RUN ; isolation et gates obligatoires. |
 
 Morris confirme publication Quality DEV intégrale versionnée sur branche technique candidate et Review Handoff engineering séparé dans le même cycle ; pas de publication de données/secrets/builds. Voir §10 pour preuves, limites, responsabilités et ordre des gates. Aucun nouveau mandat technique exécuté par cette mise à jour D1 ; main non modifiée.
+
+## 15. Relais courant N07 — lot A validé en usage, finalisation UX/UI (13/12/2026)
+
+Le [suivi détaillé N07 §11](suivi-travaux-bilan-realisation.md) constitue le checkpoint courant. Candidat [53f6b44bb](https://github.com/mcleland147/sfia-workspace/commit/53f6b44bb0dbb36623143e549ca088a249ba0c0c), [handoff 270de503](https://github.com/mcleland147/sfia-workspace/blob/270de503750fb90033c6a16d1aa7362bf646e5fd/sfia-review-handoff/latest-chatgpt-review.md). Morris valide le lot A en usage (18/18 checklist HQA, avec réserves) et demande de passer au lot B. PERF-01 non bloquante selon Morris, mesures/scalabilité non prouvées ; COG-01 production LIVE Procura V3 acceptée au scénario ; FCT-04 HQA rapportée ; réserves techniques et preuves manquantes conservées au §11. Aucun verdict global de sécurité ou réception N07.
+
+UX-01/02 : structure, double encadrement, en-tête/onglets persistants et scroll ; UX-03 : inventaire, tests et Git ; UX-04 : pièces/sources et traçabilité ; UX-05 : visionneuse Travail ; UX-06 (nouvelle réserve Morris) : contrat dans une vraie fenêtre modale de consultation avec fermeture et état préservé, pas d'empilement dans le panneau ; UX-07 (observation ChatGPT) : finition éditoriale Markdown. Toutes OPEN pour le lot B, exigences détaillées au §11.3 et V0.14 §§4.1–4.8. Pas de refonte globale ni de changement de cognition/persistance. Préserver le lot A ; raccordements fonctionnels de présentation bornés aux données/lecteurs existants.
+
+N07 C3 NOT RECEIVED ; C4 NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED. TRA-01 et CA07/S6 différés. Publication source DEV et handoff obligatoires ; promotion RECETTE suivante sous GO distinct. D1 documentaire, aucune mutation code/main.
