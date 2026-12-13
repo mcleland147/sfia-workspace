@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Version | v0.3 — dossier de travail candidat, 13/12/2026 |
+| Version | v0.4 — dossier de travail candidat, 13/12/2026 |
 | Statut | DOCUMENTED — CANDIDATE / EN CONCEPTION ; non VALIDATED SPEC, non implémenté, non ADOPTED |
 | Rattachement | R5 / ML5 / N07 — qualification des résultats et preuves ; continuité N08 |
 | Autorité | Morris arbitre ; ChatGPT conçoit et revoit ; Cursor construit sous contrat SFIA v2.6 après GO distinct |
@@ -157,6 +157,42 @@ Cette proposition regroupe sémantiquement les neuf rubriques de la spécificati
 
 **À approfondir :** contenu libre de Nora et niveau minimal de structuration pour le bilan, articulation de la recommandation entre bilan et message court, consultation dans la visionneuse existante, modalités de révision, références exactes et présentation dans les surfaces. Aucune structure physique, taxonomie obligatoire, politique d'autorité, migration ou suppression n'est arrêtée. Le contrat fonctionnel reste candidat en attente de discussion et de validation finale.
 
+### 3.6. Contenu libre et structuration minimale — proposition candidate
+
+**Question à résoudre :** quelles informations doivent être explicitement fournies par Nora pour que Studio puisse restituer son bilan sans en interpréter le contenu ? Ne structurer que ce qui sert un usage produit identifiable. Ne pas confondre une structure de transport, une organisation éditoriale et un modèle physique de données.
+
+**Capitalisation as-built sur main@3532536d :**
+
+- `web/src/domains/proofs/realization-analysis.ts`, L37–70 : le modèle historique RealizationAnalysis contient opinion, objective, summary, works, appreciation, criteriaLimits, gaps (nature, critère, constat, références, impact, gravité, recommandation, statut), impacts, recommendations, consultedRefs, accessLimits, identités et provenance. L274–334 : Studio reconstruit un texte à partir de ces données suivant des intitulés prédéfinis et conserve également une représentation structurée. La production est historiquement liée à un qualificationId (L662–682). Ces éléments constituent un inventaire de réutilisation, pas une obligation de conserver la même granularité ou les mêmes catégories.
+- `web/src/components/figma/RealizationBilan.tsx`, L354–407 : le composant reçoit l'avis structuré, le verdict et les rubriques historiques, le Markdown, le dossier et les pièces ; pas de décision de suppression avant étude des usages réels et de l'historique.
+- `web/src/db/schema.ts`, L1072–1100 : realization_qualifications dispose déjà de liens projet/Pilote/tentative, d'une analyse Markdown, d'un verdict, de rubriques et d'un historique. Le choix du stockage et de la compatibilité n'est pas arrêté.
+- `web/src/domains/conversation/cursor-contract-production-tool.ts`, L128–174, et `conversation/service.ts` : la production typée de contrat capture une mission structurée et un contenu libre, distincts de la réponse conversationnelle ; l'enregistrement effectif relève de Studio. Le chemin document dispose également de documentProposal/contentMarkdown (service.ts, L3805–3816). Cette séparation entre production, matérialisation et restitution est le principe à capitaliser, sans imposer au bilan les critères, gates, identités d'autorité ni le schéma du contrat.
+
+**Trois familles d'informations distinctes :**
+
+1. Faits déjà détenus par Studio ou les services propriétaires : projet, intervention, contrat/version effectivement autorisés, tentative, état réel, dates, références des trois restitutions, productions détenues et observations Git accessibles. Studio rattache ces informations à leurs sources exactes, ne demande pas à Nora de les recréer et ne leur attribue aucune conformité.
+2. Production cognitive Nora : contenu complet de l'analyse, synthèse courte, recommandation et références pertinentes de l'investigation. Nora choisit les constats et la profondeur utiles, confronte attendu/réel, distingue déclaration et preuve, explicite écarts, impacts et limites significatifs. Elle rédige et organise l'analyse naturellement.
+3. Métadonnées techniques d'enregistrement et de provenance : identité effective, corrélation du travail et du bilan, source/versions, auteur/provenance réelle, date, éventuelle révision et confirmation d'enregistrement. Studio les établit ou les conserve à partir des mécanismes existants ; aucune valeur métier de validation n'en découle.
+
+**Proposition de contrat d'information de la production Nora (non validée) :**
+
+| Composante | Contenu et usage |
+| --- | --- |
+| Synthèse courte | Orientation générale de l'analyse et point déterminant ; réutilisable dans le message conversationnel et en première lecture du bilan. Pas d'avis calculé par Studio. |
+| Analyse complète | Contenu rédactionnel libre (Markdown envisageable comme pour les documents/contrats), avec titres, paragraphes, listes, tableaux ou références choisis par Nora. Couvre les questions fonctionnelles du §3.4 et les informations D8 applicables, y compris les écarts et limites qui changent la conclusion. Pas de taille minimale, plan imposé, rubrique vide artificielle ni statut de traitement obligatoire par écart. |
+| Recommandation | Contenu libre, rattaché au bilan et directement présentable ; expose la suite utile et ses raisons, ou l'absence de suite particulière. Ne crée ni tâche, ni acte de décision, ni gate. Elle peut être mentionnée brièvement dans le chat. |
+| Sources pertinentes | Références des sources réellement mobilisées, et limites/contradictions explicites lorsque déterminantes. Utiliser les identités, versions et journaux existants pour distinguer consulté, observé, déclaré, inaccessible et non établi ; ne pas demander de reconstituer des faits techniques, inventer des liens ni assimiler automatiquement toute consultation à une preuve. Les pièces de la tentative restent accessibles selon leurs droits, même non mobilisées dans l'analyse. |
+
+La synthèse et la recommandation sont des éléments rédactionnels indépendamment présentables, non des conclusions calculées. L'analyse complète est la substance du bilan, pas une transcription brute de la conversation ou des restitutions. Ces composantes décrivent des besoins fonctionnels ; elles ne prescrivent ni quatre colonnes ni un nouvel outil, format JSON, enum, table ou moteur. La vue dédiée et la visionneuse lisent le même bilan ; le message court peut reprendre la synthèse avec l'accès au bilan, après enregistrement réel. Aucune seconde analyse n'est nécessaire pour produire ce message.
+
+**Structuration supplémentaire à justifier par l'UX :** un avis synthétique explicite (favorable, réserves, défavorable, non démontré), des écarts individualisés, des regroupements par critères ou des références détaillées ne deviennent des champs supplémentaires que si leur exploitation autonome apporte une valeur réelle (par exemple filtrage ou navigation utile). Privilégier les données déjà disponibles. Ne pas introduire score, règle de conformité, classement de risque ou workflow de suivi d'écarts par anticipation. Si une information doit être exploitée comme donnée, la transmettre explicitement plutôt que déduire son sens par parsing lexical de l'analyse libre. Ce principe n'interdit pas la restitution de détails dans le contenu rédactionnel et ne supprime pas les informations applicables exigées par D8 §8.2.
+
+**Exemple fonctionnel fictif de production, non verdict Procura :** une synthèse indique qu'une conception documentaire répond globalement à la demande mais laisse deux arbitrages ouverts ; l'analyse explique les attentes, constats, sources et limites, sans inventer des tests ; la recommandation propose de traiter ces arbitrages avant implémentation ; les liens donnent accès au document produit et aux sources effectivement lues. La conversation annonce le bilan et reprend l'orientation en quelques lignes. Le Pilote peut consulter, discuter ou changer de sujet.
+
+**Conséquence pour N08 :** l'analyse, ses acquis, ses réserves, ses sources et sa recommandation doivent être retrouvables par Nora dans les travaux suivants, sans extraction automatique de tâches ni nouvelle gouvernance. La consultation d'un bilan et la demande de révision restent distinctes. Les faits et appréciations historiques ne sont pas réécrits rétroactivement.
+
+**Arbitrage ouvert :** vérifier avec Morris si ces quatre composantes sont suffisantes pour la restitution souhaitée, et si un avis synthétique séparé ou des écarts structurés ont un usage produit réel. La présentation, la forme de transmission, le cycle de révision et la persistance seront approfondis ensuite sur les mécanismes existants. Aucun choix d'architecture technique ni nouveau stockage autorisé.
+
 ## 4. Partie fonctionnelle — restitution au Pilote (à instruire après §3)
 
 La conversation demeure le canal de l'investigation, de l'annonce synthétique et de la discussion ; Résultats & preuves est la surface de consultation du bilan complet ; Exécution assure la continuité depuis la tentative. Un accès depuis le message Nora vers le bilan, et la possibilité d'une consultation rapide via la visionneuse latérale existante dans Travail, sont à concevoir en réutilisant les mécanismes déjà présents. Le bilan reste unique ; l'interface présente les informations établies et leurs sources sans créer une seconde analyse. Le Pilote n'a pas d'obligation de consulter, d'approuver ou de poursuivre le bilan.
@@ -211,7 +247,7 @@ La conception devra qualifier en particulier : exposition effective des outils a
 | Fondements et Chat First | Principes confirmés par Morris en conversation | Compléter les mécanismes et invariants techniques, sans rouvrir gratuitement les principes |
 | Autonomie et accès aux sources | Orientation confirmée ; couverture exhaustive non établie | Inventaire ciblé des outils, restrictions, droits et sources réellement accessibles |
 | Continuation adaptative au-delà de 300k | Orientation confirmée ; solution technique non décidée | Analyse de faisabilité et d'impact selon §5.2, puis arbitrage si changement structurant |
-| Contrat fonctionnel du bilan | v0.3 — simplicité, sécurité proportionnée, deux appréciations/une validation, bilan unique et absence de gate de réception confirmés ; contrat d'information candidat | Approfondir la frontière contenu libre/structuration minimale, recommandation, modalités de révision |
+| Contrat fonctionnel du bilan | v0.4 — principes v0.3 confirmés ; proposition de contenu libre et structuration minimale §3.6, non validée | Arbitrer les usages réels de la structuration, la recommandation et les modalités de révision ; puis restitution |
 | Restitution au Pilote | Principes confirmés : bilan complet dans Résultats & preuves, annonce et synthèse courte en chat, accès direct ; visionneuse latérale à instruire | Après définition du contenu, préciser la présentation et la correspondance des informations |
 | Architecture technique détaillée | Candidat incomplet | Consolidation des responsabilités et contrats, stratégie KEEP/ADAPT/RETIRE et preuves |
 | Validation finale | NON PRONONCÉE | Morris, après maturation du dossier |
