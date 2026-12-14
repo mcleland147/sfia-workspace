@@ -63,6 +63,7 @@ export function NoraLiveActivity(props: {
   const [detailOpen, setDetailOpen] = useState(false);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [visible, setVisible] = useState<Record<string, number>>({});
+  const [now, setNow] = useState(() => Date.now());
 
   // Preserve expand / pagination state across event refreshes (AT-01).
   useEffect(() => {
@@ -81,6 +82,12 @@ export function NoraLiveActivity(props: {
       return next;
     });
   }, [groups.map((g) => g.key).join("|")]);
+
+  useEffect(() => {
+    if (!active || !props.startedAt) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [active, props.startedAt]);
 
   if (!active && props.mode !== "history") {
     const richHistory =
@@ -110,12 +117,6 @@ export function NoraLiveActivity(props: {
       typeof event.detail?.activityPurpose === "string" ? event.detail.activityPurpose.trim() : "",
     )
     .find((value) => value.length > 0);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!active || !props.startedAt) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [active, props.startedAt]);
   const started = props.startedAt ? Date.parse(props.startedAt) : Number.NaN;
   const closed = props.closedAt ? Date.parse(props.closedAt) : Number.NaN;
   const elapsed =
