@@ -89,11 +89,25 @@ export async function drainActivityPages(
     turnCommandId = body.turnCommandId ?? turnCommandId;
     const batch = body.events ?? [];
     if (batch.length === 0 && after > 0) {
-      return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
+      return {
+        events,
+        complete: body.hasMore !== true && body.degraded !== true,
+        startedAt,
+        closedAt,
+        turnStatus,
+        turnCommandId,
+      };
     }
     events.push(...batch);
     if (body.hasMore !== true || body.nextAfterSequence == null) {
-      return { events, complete: body.hasMore !== true, startedAt, closedAt, turnStatus, turnCommandId };
+      return {
+        events,
+        complete: body.hasMore !== true && body.degraded !== true,
+        startedAt,
+        closedAt,
+        turnStatus,
+        turnCommandId,
+      };
     }
     if (body.nextAfterSequence <= after) {
       return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
@@ -116,7 +130,7 @@ export type ActivityFollowUpdate = {
  * page, then drains from the last accepted cursor. It is never dropped.
  */
 export function followTurnActivity(input: {
-  resolveTurn: () => Promise<string | null>;
+  resolveTurn: (signal?: AbortSignal) => Promise<string | null>;
   pageUrl: (turnId: string, afterSequence?: number) => string;
   acceptTurn: (turnId: string | null) => boolean;
   hidden?: () => boolean;
@@ -138,6 +152,7 @@ export function followTurnActivity(input: {
   const abort = new AbortController();
 
   function publish(freshness: ActivityFollowUpdate["freshness"], complete: boolean) {
+    if (stopped) return;
     input.onUpdate({
       events: [...events],
       startedAt,
@@ -163,19 +178,23 @@ export function followTurnActivity(input: {
   }
 
   function resolveTurnBounded(): Promise<string | null> {
-    return new Promise((resolve) => {
-      const timer = setTimeout(() => resolve(null), 4000);
-      input.resolveTurn().then(
-        (value) => {
-          clearTimeout(timer);
-          resolve(value);
-        },
-        () => {
-          clearTimeout(timer);
-          resolve(null);
-        },
-      );
-    });
+    const request = new AbortController();
+    const onParent = () => request.abort();
+    if (abort.signal.aborted) return Promise.resolve(null);
+    abort.signal.addEventListener("abort", onParent);
+    const timer = setTimeout(() => request.abort(), 4000);
+    return input.resolveTurn(request.signal).then(
+      (value) => {
+        clearTimeout(timer);
+        abort.signal.removeEventListener("abort", onParent);
+        return value;
+      },
+      () => {
+        clearTimeout(timer);
+        abort.signal.removeEventListener("abort", onParent);
+        return null;
+      },
+    );
   }
 
   async function readAccepted(after: number): Promise<ActivityClientPage | null | "rejected"> {

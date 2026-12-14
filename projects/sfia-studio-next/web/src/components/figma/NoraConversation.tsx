@@ -14,7 +14,7 @@ import {
   compositionAnchorsChoices,
   compositionAnchorsReferences,
 } from "@/domains/conversation/visual-composition";
-import { historyActivityLabel, NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+import { closedHistoryLabel, historyActivityLabel, NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
 import { drainActivityPages, mergeActivityEvents } from "@/domains/conversation/activity-client";
 import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
@@ -330,6 +330,9 @@ export function NoraConversation(props: {
                   fallback={
                     proj.activity && proj.activity.kind !== "wait" ? proj.activity.label : null
                   }
+                  startedAt={proj.activityStartedAt}
+                  closedAt={proj.activityClosedAt}
+                  turnStatus={proj.status}
                 />
               ) : proj?.activity && proj.activity.kind !== "wait" ? (
                 <details className="fig-nora-activity-history" data-testid="nora-activity-history">
@@ -472,7 +475,13 @@ type HistoryEvent = {
   detail?: Record<string, unknown> | null;
 };
 
-export function NoraTurnActivityHistory(props: { href: string; fallback?: string | null }) {
+export function NoraTurnActivityHistory(props: {
+  href: string;
+  fallback?: string | null;
+  startedAt?: string | null;
+  closedAt?: string | null;
+  turnStatus?: string | null;
+}) {
   const [events, setEvents] = useState<HistoryEvent[] | null>(null);
   const [turnStatus, setTurnStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -558,7 +567,11 @@ export function NoraTurnActivityHistory(props: { href: string; fallback?: string
         <span>
           {events
             ? historyActivityLabel({ events, startedAt, closedAt })
-            : "Activité de cette réponse"}
+            : closedHistoryLabel({
+                startedAt: props.startedAt,
+                closedAt: props.closedAt,
+                turnStatus: props.turnStatus,
+              })}
         </span>
         <span className="fig-nora-activity-history-chevron" aria-hidden>
           ▾

@@ -532,25 +532,38 @@ export async function listMessages(pilotId: string, preparationId: string) {
     .select({
       id: conversationTurnCommands.id,
       assistantMessageId: conversationTurnCommands.assistantMessageId,
+      status: conversationTurnCommands.status,
+      createdAt: conversationTurnCommands.createdAt,
+      updatedAt: conversationTurnCommands.updatedAt,
     })
     .from(conversationTurnCommands)
     .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
   const turnByAssistant = new Map(
     turns
       .filter((turn) => turn.assistantMessageId)
-      .map((turn) => [turn.assistantMessageId as string, turn.id]),
+      .map((turn) => [turn.assistantMessageId as string, turn]),
   );
   // E07 — project technical mission dumps as métier text (no DB rewrite).
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
   return rows.map((m) => {
+    const turn = turnByAssistant.get(m.id);
+    const activity = {
+      turnCommandId: turn?.id ?? null,
+      activityStartedAt: turn ? turn.createdAt.toISOString() : null,
+      activityClosedAt:
+        turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(turn.status)
+          ? turn.updatedAt.toISOString()
+          : null,
+      turnStatus: turn?.status ?? null,
+    };
     if (masked.has(m.id)) {
       return {
         ...m,
         content: "",
         withheld: true as const,
         systemNotice: WITHHELD_DERIVED_RESPONSE,
-        turnCommandId: turnByAssistant.get(m.id) ?? null,
+        ...activity,
       };
     }
     if (
@@ -563,7 +576,7 @@ export async function listMessages(pilotId: string, preparationId: string) {
         content: "",
         systemNotice:
           "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
-        turnCommandId: turnByAssistant.get(m.id) ?? null,
+        ...activity,
       };
     }
     if (m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)) {
@@ -572,13 +585,13 @@ export async function listMessages(pilotId: string, preparationId: string) {
         content: "",
         systemNotice:
           "Cette entrée est un suivi de mission. Ce n'est pas une réponse de Nora.",
-        turnCommandId: turnByAssistant.get(m.id) ?? null,
+        ...activity,
       };
     }
     return {
       ...m,
       content: redactRestrictedText(m.content, hidden),
-      turnCommandId: turnByAssistant.get(m.id) ?? null,
+      ...activity,
     };
   });
 }
@@ -726,6 +739,8 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       id: conversationTurnCommands.id,
       assistantMessageId: conversationTurnCommands.assistantMessageId,
       status: conversationTurnCommands.status,
+      createdAt: conversationTurnCommands.createdAt,
+      updatedAt: conversationTurnCommands.updatedAt,
       resultJson: conversationTurnCommands.resultJson,
     })
     .from(conversationTurnCommands)
@@ -772,6 +787,10 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       turnCommandId: proj.turnCommandId ?? row.id,
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
+      activityStartedAt: row.createdAt.toISOString(),
+      activityClosedAt: ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(row.status)
+        ? row.updatedAt.toISOString()
+        : null,
       pilotageEffect,
       ...(bilanEffect ? { bilanEffect } : {}),
       ...(contractPreparation && !bilanRestricted ? { contractPreparation } : {}),

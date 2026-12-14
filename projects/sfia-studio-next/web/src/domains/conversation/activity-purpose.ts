@@ -81,6 +81,52 @@ export function normalizeActivityTitle(value: unknown): string | null {
   return normalizeActivityText(value, TITLE_MAX);
 }
 
+function settlementStatus(result: unknown): "COMPLETED" | "FAILED" | "LIMITED" {
+  if (!result || typeof result !== "object") return "COMPLETED";
+  const record = result as { status?: unknown; coverage?: unknown };
+  const status = typeof record.status === "string" ? record.status.toUpperCase() : "";
+  const coverage = typeof record.coverage === "string" ? record.coverage.toUpperCase() : "";
+  if (status === "DENIED" || status === "FAILED" || coverage === "DENIED" || coverage === "FAILED") {
+    return "FAILED";
+  }
+  if (status === "LIMITED" || coverage === "PARTIAL" || coverage === "STALE" || coverage === "LIMITED") {
+    return "LIMITED";
+  }
+  return "COMPLETED";
+}
+
+async function recordSettlement(
+  frame: OperationFrame,
+  status: "COMPLETED" | "FAILED" | "LIMITED",
+): Promise<void> {
+  const observation = observationStore.getStore();
+  if (!observation) return;
+  try {
+    const { appendActivityEvent } = await import("./activity-projection");
+    await appendActivityEvent({
+      conversationId: observation.conversationId,
+      turnCommandId: observation.turnCommandId,
+      ownerPilotId: observation.ownerPilotId,
+      ownerToken: observation.ownerToken,
+      generationId: observation.generationId,
+      phase: "nora.operation.settled",
+      nature: status === "COMPLETED" ? "COMPLETED" : "UNCERTAIN",
+      status,
+      summary: frame.purpose || frame.title || frame.tool,
+      detail: {
+        activityPurpose: frame.purpose,
+        activityTitle: frame.title,
+        operationId: frame.operationId,
+        operation: frame.tool,
+        actor: observation.actor,
+        missionId: observation.missionId ?? null,
+      },
+    });
+  } catch {
+    /* a missed settlement must not change the tool result */
+  }
+}
+
 async function recordEngagement(frame: OperationFrame): Promise<void> {
   const observation = observationStore.getStore();
   if (!observation) return;
@@ -156,9 +202,17 @@ export function defineObservedReadTool<T extends z.ZodRawShape>(options: ReadToo
         tool: options.name,
       };
       await recordEngagement(frame);
-      return operationStore.run(frame, () =>
-        Promise.resolve(options.execute(business as z.infer<z.ZodObject<T>>, runContext, details)),
-      );
+      let result: unknown;
+      try {
+        result = await operationStore.run(frame, () =>
+          Promise.resolve(options.execute(business as z.infer<z.ZodObject<T>>, runContext, details)),
+        );
+      } catch (error) {
+        await recordSettlement(frame, "FAILED");
+        throw error;
+      }
+      await recordSettlement(frame, settlementStatus(result));
+      return result;
     },
   });
 }

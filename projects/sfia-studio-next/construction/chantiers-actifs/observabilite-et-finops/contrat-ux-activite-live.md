@@ -405,6 +405,14 @@ Choix de conception proposés dans l'enveloppe fonctionnelle validée : enrichir
 
 Points à fermer au préflight technique : compatibilité réelle des schemas strict SDK avec une finalité optionnelle/null, identités producteur et contexte enfant, disponibilité des temps de début/fin du tour et des opérations, relation durable message/tour dans le sas, comportement de reprise/lecture tardive, couverture des effets et producteurs actifs, coûts des nouveaux faits et seuils de pagination ; oracle C1 préalable. Si le champ métier ne peut être fourni sans nouvelle génération, si une donnée exige une nouvelle table ou si une opération ne peut être attribuée honnêtement, préférer la limite explicite et soumettre uniquement l'arbitrage structurant nécessaire. Ne pas prétendre résoudre ces inconnues en documentation.
 
+## 22. As-built — consolidation UX livrée sur DEV, 14/12/2026
+
+La section 21 décrit le candidat local non servi. Cette section est l'état livré.
+
+Le titre du bandeau est l'objectif attesté du tour, sinon le titre court de Nora, sinon sa finalité, une seule fois. La description n'apparaît que si elle diffère. Le libellé de catalogue reste dans la chronologie. Une consultation dont la source est revenue n'est plus laissée en cours. Sans fait de clôture, l'historique ne la marque pas réussie. Les ressources distinguent proposée, admise, demandée et appliquée. Le bandeau fermé porte la durée et l'état du tour avant l'ouverture, à partir des dates du tour, sans charger les événements.
+
+Tours relus, non modifiés : `tcmd_34aa84c7-2248-42bb-b026-cbf7e120577a` et `tcmd_ba310e9c-363c-4988-8368-ab8d878fac84`. Le brouillon V3 reste une réserve de restitution, pas une correction de ce cycle. `stream: false`. Aucune invocation ajoutée.
+
 ## 21. As-built — alignement UX de l'activité, 14/12/2026
 
 La section 20 reste la finition précédente. Elle n'est plus la composition visée.

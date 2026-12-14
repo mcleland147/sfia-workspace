@@ -43,7 +43,9 @@ describe("activity purpose on a real SDK tool", () => {
     });
     const schema = sdkTool.parameters as { properties?: Record<string, unknown>; required?: string[] };
     expect(schema.properties?.activityPurpose).toBeTruthy();
+    expect(schema.properties?.activityTitle).toBeTruthy();
     expect(schema.required).toContain("activityPurpose");
+    expect(schema.required).toContain("activityTitle");
     expect((built.parameters as { properties?: Record<string, unknown> }).properties?.activityPurpose).toBeUndefined();
 
     const invoke = sdkTool.invoke as unknown as (ctx: unknown, input: string) => Promise<{ status: string }>;
@@ -57,6 +59,7 @@ describe("activity purpose on a real SDK tool", () => {
     expect(omitted.status).toBe("DENIED");
     expect(seen.map((item) => (item as { path: string }).path)).toEqual(["a.ts", "b.ts", "c.ts", "d.ts"]);
     expect(seen.every((item) => !("activityPurpose" in (item as object)))).toBe(true);
+    expect(seen.every((item) => !("activityTitle" in (item as object)))).toBe(true);
     expect(stated.status).toBe("DENIED");
     expect(empty.status).toBe("DENIED");
     expect(long.status).toBe("DENIED");

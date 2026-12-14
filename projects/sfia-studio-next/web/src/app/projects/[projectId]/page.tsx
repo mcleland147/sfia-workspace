@@ -3369,7 +3369,7 @@ export default function ProjectPage() {
     const scopeId = params.projectId;
     const follower = followTurnActivity({
       hidden: () => document.hidden,
-      resolveTurn: async () => {
+      resolveTurn: async (signal) => {
         if (knownTurnCommandId) return knownTurnCommandId;
         if (
           !activityReadStillApplies({
@@ -3385,6 +3385,7 @@ export default function ProjectPage() {
         }
         const look = await fetch(
           `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+          { signal },
         );
         if (!look.ok) return null;
         const body = (await look.json()) as { turnCommandId?: string | null };

@@ -18,7 +18,7 @@
 | Source consolidée | `32e9c79acb8e46af00a231175170e7f2b8bf2bb8` |
 | Arbre web consolidé | `5fab1ebff0a26ced34d85ce6741acc30ab7236c3` |
 | DEV | `http://127.0.0.1:3100` pid 27908 |
-| Activité LIVE | Alignement UX local, non publié. Le DEV servi reste `Z-tsjH6ixwt-XmnC5pQ_M`. L'historique sort de la bulle. Publication projet en attente de GO. |
+| Activité LIVE | Consolidation UX en livraison DEV. L'historique est hors de la bulle. Le titre et la description ne répètent plus la même finalité. |
 | Consommation et coûts | refonte NOT STARTED |
 | B1 / B2 | ouverts. L'instrumentation ne prouve pas le comportement cognitif. |
 | N08 | NOT RUN |

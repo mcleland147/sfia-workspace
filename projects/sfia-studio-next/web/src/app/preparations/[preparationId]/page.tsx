@@ -39,6 +39,9 @@ type Msg = {
   content: string;
   status: string;
   turnCommandId?: string | null;
+  activityStartedAt?: string | null;
+  activityClosedAt?: string | null;
+  turnStatus?: string | null;
 };
 type Doc = {
   document: { id: string; title: string; projectId: string | null };
@@ -499,10 +502,11 @@ export default function PreparationPage() {
     const pollEpoch = ++activityPollEpochRef.current;
     const follower = followTurnActivity({
       hidden: () => document.hidden,
-      resolveTurn: async () => {
+      resolveTurn: async (signal) => {
         if (knownTurnCommandId) return knownTurnCommandId;
         const look = await fetch(
           `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+          { signal },
         );
         if (!look.ok) return null;
         const body = (await look.json()) as { turnCommandId?: string | null };

@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — consolidation UX livrée sur DEV
+
+Le bandeau n'affiche qu'une fois la finalité courante. La chronologie garde les opérations précédentes. L'historique fermé, hors de la bulle, indique la durée et l'état du tour avant son ouverture. Aucune invocation ajoutée. `stream: false`. Schéma 033. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Tours Notion non modifiés. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 14/12/2026 — alignement UX de l'activité Nora
 
 Le bandeau reprend la structure des trois maquettes : anneau, titre, description distincte, chronologie, ressources en bas. L'historique est sous la bulle, pas dedans. Aucune invocation ajoutée. `stream: false` inchangé. Candidat local, non poussé. DEV publié inchangé : source `bd67d50f5491f080339a7d9b4669260cc9a22051`, BUILD `Z-tsjH6ixwt-XmnC5pQ_M`, pid 13022. RECETTE pid 39419. Tour Notion `tcmd_34aa84c7-2248-42bb-b026-cbf7e120577a` non modifié. Version `0.0.0-dev`. NO RELEASE. Schéma 033. Ensemble 3 NOT STARTED. Réception Morris NOT PRONOUNCED.

@@ -12,6 +12,9 @@ export type PrepMessage = {
   status: string;
   systemNotice?: string | null;
   turnCommandId?: string | null;
+  activityStartedAt?: string | null;
+  activityClosedAt?: string | null;
+  turnStatus?: string | null;
 };
 
 export type PrepLiveActivityEvent = {
@@ -132,6 +135,9 @@ export function PreparationConversation(props: {
             {isNora && m.turnCommandId && props.activityHistoryBase ? (
               <NoraTurnActivityHistory
                 href={`${props.activityHistoryBase}/${encodeURIComponent(m.turnCommandId)}/activity`}
+                startedAt={m.activityStartedAt}
+                closedAt={m.activityClosedAt}
+                turnStatus={m.turnStatus}
               />
             ) : null}
             </div>

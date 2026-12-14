@@ -389,7 +389,6 @@ describe("activity-labels functional completion", () => {
     expect(view.steps.map((step) => step.title)).toEqual([
       "Identification des contrats",
       "Consultation du contrat",
-      "Intégrer le choix du blocage",
       "Contrat préparé — Brouillon",
     ]);
     expect(view.steps.some((step) => step.title === view.title && step.description === view.description)).toBe(
@@ -397,9 +396,59 @@ describe("activity-labels functional completion", () => {
     );
     expect(view.steps.some((step) => step.title.includes("rctr_"))).toBe(false);
     expect(view.resources?.admittedModel).toBe("gpt-6-luna");
+    expect(view.resources?.requestedModel).toBeNull();
     expect(view.resources?.appliedModel).toBeNull();
     expect(view.resources?.effortLabel).toBe("Effort moyen");
     expect(view.steps.some((step) => /mission/i.test(step.title))).toBe(false);
+  });
+
+  it("uses a short Nora title and closes a consultation that returned a source", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Identifier le contrat",
+        detail: {
+          activityTitle: "Contrat révisé",
+          activityPurpose: "Identifier le contrat Cursor révisé",
+          operation: "list_project_contracts",
+          operationId: "list_project_contracts:1",
+        },
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "nora.source.contract",
+        summary: "Contrat courant",
+        detail: { operationId: "list_project_contracts:1", coverage: "CONSULTED" },
+      },
+      {
+        sequence: 3,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Lire la version actuelle",
+        detail: {
+          activityTitle: "Évaluation du contrat",
+          activityPurpose: "Lire la version actuelle du contrat",
+          operation: "read_project_contract",
+          operationId: "read_project_contract:2",
+        },
+      },
+    ];
+    const view = projectActivityPresentation({ active: true, events });
+    expect(view.title).toBe("Évaluation du contrat");
+    expect(view.description).toBe("Lire la version actuelle du contrat");
+    expect(view.steps.map((step) => step.title)).toEqual([
+      "Identification des contrats",
+      "Consultation du contrat",
+    ]);
+    expect(view.steps[0]?.state).toBe("done");
+    expect(view.steps[1]?.state).toBe("current");
+    expect(view.steps[0]?.description).toBe("Identifier le contrat Cursor révisé");
   });
 
   it("keeps a Nora qualification goal and drops an echo of the request", () => {

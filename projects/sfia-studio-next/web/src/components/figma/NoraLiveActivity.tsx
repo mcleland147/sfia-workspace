@@ -17,6 +17,16 @@ export type NoraLiveActivityEvent = ActivityLabelInput & {
   createdAt?: string;
 };
 
+function coverageLabel(coverage: string): string {
+  const value = coverage.toUpperCase();
+  if (value === "DISCOVERED") return "Identifiée";
+  if (value === "PARTIAL" || value === "LIMITED" || value === "STALE") return "Partielle";
+  if (value === "DENIED" || value === "FAILED") return "Inaccessible";
+  if (value === "VERIFIED") return "Vérifiée";
+  if (value === "CONSULTED" || value === "COMPLETE" || value === "COMPLETED") return "Consultée";
+  return "Observée";
+}
+
 function formatElapsed(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
   const minutes = Math.floor(total / 60);
@@ -81,9 +91,13 @@ export function ActivityChronology(props: {
                 ) : null}
                 {step.details.length > 0 ? (
                   <ul className="fig-nora-activity-step-sources">
-                    {step.details.map((detail) => (
-                      <li key={detail.key}>{detail.title}</li>
+                    {step.details.slice(0, 8).map((detail) => (
+                      <li key={detail.key}>
+                        <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage)}</span>
+                        {detail.title}
+                      </li>
                     ))}
+                    {step.details.length > 8 ? <li>{step.details.length - 8} sources suivantes</li> : null}
                   </ul>
                 ) : null}
               </span>
@@ -93,21 +107,17 @@ export function ActivityChronology(props: {
       ) : null}
       {view.resources ? (
         <div className="fig-nora-activity-resources" data-testid="nora-activity-resources">
-          <p>
-            <span>Ressource demandée</span>
-            <span>
-              {[view.resources.requestedModel || view.resources.admittedModel, view.resources.effortLabel]
-                .filter(Boolean)
-                .join(" · ") || "Non précisée"}
-            </span>
-          </p>
-          {view.resources.admittedModel &&
-          view.resources.requestedModel &&
-          view.resources.admittedModel !== view.resources.requestedModel ? (
+          {view.resources.proposedModel ? (
+            <p><span>Ressource proposée</span><span>{view.resources.proposedModel}</span></p>
+          ) : null}
+          {view.resources.admittedModel ? (
             <p>
               <span>Ressource admise</span>
-              <span>{view.resources.admittedModel}</span>
+              <span>{[view.resources.admittedModel, view.resources.effortLabel].filter(Boolean).join(" · ")}</span>
             </p>
+          ) : null}
+          {view.resources.requestedModel ? (
+            <p><span>Ressource demandée</span><span>{view.resources.requestedModel}</span></p>
           ) : null}
           <p>
             <span>Modèle appliqué</span>
@@ -204,6 +214,31 @@ export function NoraLiveActivity(props: {
       {detailOpen ? <ActivityChronology events={events} startedAt={props.startedAt} live /> : null}
     </section>
   );
+}
+
+export function closedHistoryLabel(input: {
+  startedAt?: string | null;
+  closedAt?: string | null;
+  turnStatus?: string | null;
+}): string {
+  const started = input.startedAt ? Date.parse(input.startedAt) : Number.NaN;
+  const closed = input.closedAt ? Date.parse(input.closedAt) : Number.NaN;
+  const elapsed =
+    Number.isFinite(started) && Number.isFinite(closed) && closed >= started
+      ? formatElapsed(closed - started)
+      : null;
+  const status = (input.turnStatus || "").toUpperCase();
+  const state =
+    status === "COMPLETE" || status === "COMPLETED"
+      ? "Terminée"
+      : status === "FAILED"
+        ? "Échec"
+        : status === "INTERRUPTED"
+          ? "Interrompue"
+          : status === "UNKNOWN"
+            ? "Limite"
+            : null;
+  return ["Activité de cette réponse", elapsed, state].filter(Boolean).join(" · ");
 }
 
 export function historyActivityLabel(input: {

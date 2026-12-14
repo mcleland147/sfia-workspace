@@ -121,6 +121,8 @@ export type TurnProjection = {
     result: string;
   } | null;
   /** Owner result of a requested contract preparation. Not Nora's prose. */
+  activityStartedAt?: string | null;
+  activityClosedAt?: string | null;
   contractPreparation?: {
     recorded: boolean;
     contractId: string | null;
@@ -275,6 +277,8 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
     ...(visualComposition ? { visualComposition } : {}),
     ...(o.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
     ...(o.restitutionPending === true ? { restitutionPending: true } : {}),
+    ...(typeof o.activityStartedAt === "string" ? { activityStartedAt: o.activityStartedAt } : {}),
+    ...(typeof o.activityClosedAt === "string" ? { activityClosedAt: o.activityClosedAt } : {}),
     ...parseContractPreparation(o.contractPreparation),
   };
 }
