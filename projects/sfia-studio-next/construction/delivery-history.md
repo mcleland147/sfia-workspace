@@ -1,6 +1,6 @@
 ## ÉTAT COURANT — 14/12/2026 — TRA-01 intégrité comptable
 
-Correctif C1–C3 sur `feat/next-observability-finops`. Un détail partiel ne remplace plus un agrégat fiable. Nora lie son périmètre avant l'émission. Une recherche WEB restaure le périmètre du parent. Les totaux de tokens et de coût restent partiels lorsqu'une limite non résolue est portée par un détail. Schéma 033 inchangé. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. B1 et B2 restent ouverts. N08 NOT RUN. Le BUILD_ID est consigné après construction.
+Correctif C1–C3 sur `feat/next-observability-finops`. Source construite `5fa6c1630fddbf1404d42a002cb04209a70c0c6d`. Arbre web `4378f64b99db0d3e6a2ed04989082224e1cab6db`. BUILD_ID `l4s5Yf2ZMEcOvLze2Oaqr`. DEV `http://127.0.0.1:3100`, pid 47397. Un détail partiel ne remplace plus un agrégat fiable. Nora lie son périmètre avant l'émission. Une recherche WEB restaure le périmètre du parent. Les totaux de tokens et de coût restent partiels lorsqu'une limite non résolue est portée par un détail. Schéma 033 inchangé. Version `0.0.0-dev`. NO RELEASE. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. N08 NOT RUN.
 
 ## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, consolidation
 

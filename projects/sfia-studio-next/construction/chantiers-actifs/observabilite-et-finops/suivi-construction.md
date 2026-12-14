@@ -12,6 +12,9 @@
 | Source construite | `eb6b5c916bdefb3b32ddead6566fd05c85e73d3e` |
 | Arbre web | `d5185ecca386564925c44621b2e8b31581dcd162` |
 | BUILD_ID consolidé | `o07HSRYd0P7Sa0hxMq3FB` |
+| Source intégrité | `5fa6c1630fddbf1404d42a002cb04209a70c0c6d` |
+| Arbre web intégrité | `4378f64b99db0d3e6a2ed04989082224e1cab6db` |
+| BUILD_ID intégrité | `l4s5Yf2ZMEcOvLze2Oaqr` |
 | Source consolidée | `32e9c79acb8e46af00a231175170e7f2b8bf2bb8` |
 | Arbre web consolidé | `5fab1ebff0a26ced34d85ce6741acc30ab7236c3` |
 | DEV | `http://127.0.0.1:3100` pid 27908 |
