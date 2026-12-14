@@ -46,7 +46,7 @@ export function PreparationConversation(props: {
   const empty = props.messages.length === 0;
   const liveEvents = props.liveActivityEvents ?? [];
   const showLive =
-    (props.noraActivity === "preparing" || liveEvents.length > 0) &&
+    props.noraActivity === "preparing" &&
     Boolean(props.liveActivityHeadline || liveEvents.length > 0);
 
   return (

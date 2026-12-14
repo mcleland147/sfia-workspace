@@ -8,6 +8,7 @@ import {
   projectActivityLabel,
   activityReadStillApplies,
   interpretActivityHistoryPayload,
+  latestExpressedPurpose,
   projectMissionHeadline,
   resolveActivityDisplayHeadline,
 } from "@/domains/conversation/activity-labels";
@@ -193,10 +194,7 @@ describe("activity-labels functional completion", () => {
     ];
     const groups = buildActivityGroups(events);
     const understand = groups.find((g) => g.key === "understand");
-    expect(understand?.title).toBe("Orientation du travail");
-    expect(understand?.description).toBe("");
-    expect(understand?.details).toEqual([]);
-    expect(understand?.resultSummary).toBeNull();
+    expect(understand).toBeUndefined();
     const sources = groups.find((g) => g.key === "sources");
     expect(sources?.resultSummary).toMatch(/consultée/i);
     expect(projectMissionHeadline(events)).toBe("Orientation du travail");
@@ -207,7 +205,7 @@ describe("activity-labels functional completion", () => {
         events,
         groupTitles: groups.map((g) => g.title),
       }),
-    ).toBe("Orientation du travail");
+    ).toBe("Nora prépare sa réponse");
   });
 
   it("projects compare_document_proposal with +/− line counters", () => {
@@ -292,6 +290,44 @@ describe("activity-labels functional completion", () => {
         groupTitles: groups.map((g) => g.title),
       }),
     ).toBeNull();
+  });
+
+  it("shows an expressed purpose instead of the generic orientation", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.objective",
+        summary: "Orientation du travail à partir de la demande du Pilote",
+        detail: { objective: "Orientation du travail à partir de la demande du Pilote", provisional: true },
+      },
+      {
+        sequence: 2,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Vérifier si un contrat enregistré est disponible",
+        detail: { activityPurpose: "Vérifier si un contrat enregistré est disponible" },
+      },
+      {
+        sequence: 3,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "allocation.admission",
+        summary: "Allocation admise gpt-6-luna",
+        detail: { admittedModel: "gpt-6-luna" },
+      },
+    ];
+    expect(latestExpressedPurpose(events)).toBe("Vérifier si un contrat enregistré est disponible");
+    expect(
+      resolveActivityDisplayHeadline({ active: true, events, groupTitles: [] }),
+    ).toBe("Vérifier si un contrat enregistré est disponible");
+    const groups = buildActivityGroups(events);
+    expect(groups.some((group) => group.key === "mission" || group.key.startsWith("mission:"))).toBe(
+      false,
+    );
+    expect(groups.some((group) => group.key === "allocation")).toBe(true);
   });
 
   it("keeps a structured objective when the poller headline is an operation", () => {

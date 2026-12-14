@@ -548,10 +548,13 @@ export type ActivityGroupView = {
 };
 
 function groupKeyForPhase(phase: string): string {
-  if (/objective|investigation\.engaged|purpose/i.test(phase)) return "understand";
-  if (/mission/i.test(phase)) return "mission";
-  if (/allocation/i.test(phase)) return "allocation";
-  if (/source\.(git|d4|web|history)/i.test(phase)) return "sources";
+  const name = phase.toLowerCase();
+  if (name.startsWith("allocation.")) return "allocation";
+  if (name.startsWith("nora.mission")) return "mission";
+  if (name.startsWith("nora.objective") || name.startsWith("nora.operation") || name === "nora.purpose" || name.startsWith("nora.investigation")) {
+    return "understand";
+  }
+  if (name.startsWith("nora.source.")) return "sources";
   if (/effect\.(knowledge|pilotage|publication)|contract\.prepare|document|d4\.|pending|conserv/i.test(phase)) {
     return "produce";
   }
@@ -643,8 +646,9 @@ export function buildActivityGroups(
   const byGroup = new Map<string, typeof events>();
   for (const ev of events) {
     const missionId = detailString(ev.detail, "missionId");
+    const phaseName = (ev.phase || "").toLowerCase();
     const gk =
-      missionId && /mission/i.test(ev.phase || "")
+      missionId && phaseName.startsWith("nora.mission")
         ? `mission:${missionId}`
         : groupKeyForPhase(ev.phase || "");
     const list = byGroup.get(gk) || [];
@@ -756,14 +760,21 @@ export function buildActivityGroups(
           "",
       )
       .find((s) => s && !isGenericOrientationSummary(s) && !looksTechnical(s));
+    const expressed = key === "understand" ? latestExpressedPurpose(list) : null;
     const title =
       key === "understand"
-        ? metierObjective
-          ? metierObjective.slice(0, 120)
-          : meta.title
+        ? (expressed || metierObjective || meta.title).slice(0, 120)
         : key === "sources" && resultSummary && /^Comparaison documentaire\b/i.test(resultSummary)
           ? meta.title
           : contextualGroupTitle(key, list, meta.title);
+    const meaningful = list.some((event) => {
+      const text =
+        detailString(event.detail, "activityPurpose") ||
+        detailString(event.detail, "objective") ||
+        (event.summary || "");
+      return Boolean(text.trim()) && !isGenericOrientationSummary(text);
+    });
+    if ((key === "understand" || key.startsWith("understand")) && !meaningful) continue;
     groups.push({
       key,
       title,
@@ -821,6 +832,8 @@ export function resolveActivityDisplayHeadline(input: {
   groupTitles: string[];
 }): string | null {
   void input.groupTitles;
+  const expressed = latestExpressedPurpose(input.events);
+  if (expressed) return expressed.slice(0, 160);
   const mission = input.events.length ? projectMissionHeadline(input.events) : "";
   if (mission && mission !== "Orientation du travail") return mission.slice(0, 160);
   const fromProps = (input.propsHeadline || "").trim();
@@ -832,7 +845,23 @@ export function resolveActivityDisplayHeadline(input: {
   ) {
     return fromProps.slice(0, 160);
   }
-  if (input.active) return "Orientation du travail";
+  if (input.active) return "Nora prépare sa réponse";
+  return null;
+}
+
+/** Latest purpose Nora actually expressed. A provisional Studio label is not one. */
+export function latestExpressedPurpose(
+  events: Array<ActivityLabelInput & { sequence: number; status?: string | null }>,
+): string | null {
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index]!;
+    const purpose = detailString(event.detail, "activityPurpose");
+    if (purpose && !isGenericOrientationSummary(purpose)) return purpose;
+    if (/^nora\.operation\.engaged$/i.test(event.phase || "")) {
+      const summary = (event.summary || "").trim();
+      if (summary && !isGenericOrientationSummary(summary)) return summary;
+    }
+  }
   return null;
 }
 

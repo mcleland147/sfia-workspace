@@ -28,6 +28,10 @@ describe("TURN_IN_PROGRESS pending hygiene (CampusNova reconcile)", () => {
     expect(classifyTurnLookup({ httpStatus: 404, errorCategory: "TURN_NOT_FOUND" }).kind).toBe(
       "absent",
     );
+    expect(classifyTurnLookup({ httpStatus: 404, errorCategory: "NOT_FOUND" }).kind).toBe(
+      "unavailable",
+    );
+    expect(classifyTurnLookup({ httpStatus: 200, incomplete: true }).kind).toBe("unavailable");
     expect(classifyTurnLookup({ httpStatus: 200 }).kind).toBe("present");
   });
 
@@ -50,20 +54,31 @@ describe("TURN_IN_PROGRESS pending hygiene (CampusNova reconcile)", () => {
     const content = "Nora, correction inventaire Lille…";
     const hit = recoverOrphanPendingFromMessages({
       pendingContent: content,
+      clientTurnKey: "turn-lille",
       messages: [
-        { role: "user", content, status: "COMPLETE" },
+        { role: "user", content, status: "COMPLETE", clientTurnKey: "turn-lille" },
         { role: "assistant", content: "## Lille…", status: "COMPLETE" },
       ],
     });
     expect(hit).toEqual({ clear: true, noraStatus: "COMPLETE" });
+    expect(
+      recoverOrphanPendingFromMessages({
+        pendingContent: content,
+        messages: [
+          { role: "user", content, status: "COMPLETE" },
+          { role: "assistant", content: "## Lille…", status: "COMPLETE" },
+        ],
+      }),
+    ).toEqual({ clear: false });
   });
 
   it("recovers on UNKNOWN assistant after matching user message", () => {
     const content = "même texte";
     const hit = recoverOrphanPendingFromMessages({
       pendingContent: content,
+      clientTurnKey: "turn-unknown",
       messages: [
-        { role: "user", content, status: "COMPLETE" },
+        { role: "user", content, status: "COMPLETE", clientTurnKey: "turn-unknown" },
         { role: "assistant", content: "Nora LIVE UNKNOWN…", status: "UNKNOWN" },
       ],
     });

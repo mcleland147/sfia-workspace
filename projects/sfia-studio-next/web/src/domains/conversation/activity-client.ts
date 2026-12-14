@@ -74,7 +74,12 @@ export async function drainActivityPages(
   let turnStatus: string | null = null;
   let turnCommandId: string | null = null;
   for (let page = 0; page < 40; page += 1) {
-    const body = await readActivityPage(`${baseUrl}${activityPageQuery(after > 0 ? after : undefined)}`, signal);
+    let body: ActivityClientPage | null = null;
+    try {
+      body = await readActivityPage(`${baseUrl}${activityPageQuery(after > 0 ? after : undefined)}`, signal);
+    } catch {
+      return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
+    }
     if (!body) {
       return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
     }
@@ -155,7 +160,12 @@ export function followTurnActivity(input: {
 
   async function readAccepted(after: number): Promise<ActivityClientPage | null | "rejected"> {
     if (!turnId || !input.acceptTurn(turnId)) return "rejected";
-    const page = await readPage(input.pageUrl(turnId, after > 0 ? after : undefined), abort.signal);
+    const timer = setTimeout(() => undefined, 4000);
+    const page = await Promise.race([
+      readPage(input.pageUrl(turnId, after > 0 ? after : undefined), abort.signal),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
+    ]);
+    clearTimeout(timer);
     if (!page) return null;
     if (!input.acceptTurn(page.turnCommandId ?? turnId)) return "rejected";
     if (page.turnCommandId && page.turnCommandId !== turnId) return "rejected";
@@ -242,7 +252,11 @@ export function followTurnActivity(input: {
 
   void poll();
   return {
-    requestTerminal: drain,
+    requestTerminal: () =>
+      Promise.race([
+        drain().catch(() => undefined),
+        new Promise<void>((resolve) => setTimeout(resolve, 12000)),
+      ]),
     stop: () => {
       stopped = true;
       clearTimer();

@@ -2285,6 +2285,7 @@ export default function ProjectPage() {
   ): Promise<boolean> {
     const recovered = recoverOrphanPendingFromMessages({
       pendingContent: pending.content,
+      clientTurnKey: pending.clientTurnKey,
       messages: msgs,
     });
     if (!recovered.clear) return false;
@@ -3334,7 +3335,7 @@ export default function ProjectPage() {
     setLiveActivityStartedAt(null);
     setLiveActivityClosedAt(null);
     setLiveActivityIncomplete(false);
-    setLiveActivityHeadline("Nora prépare une réponse…");
+    setLiveActivityHeadline("Nora prépare sa réponse");
     // Same content reuses the same turn key until a terminal result clears it.
     const attachmentIdentity = dossierAttachment?.attemptId
       ? `|dossier:${dossierAttachment.attemptId}:${dossierAttachment.snapshotRef ?? "current"}`

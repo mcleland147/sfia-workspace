@@ -152,6 +152,7 @@ export type TurnLookupRecovery =
 export function classifyTurnLookup(input: {
   httpStatus: number;
   errorCategory?: string | null;
+  incomplete?: boolean;
 }): TurnLookupRecovery {
   const category = (input.errorCategory ?? "").trim().toUpperCase();
   if (
@@ -162,7 +163,9 @@ export function classifyTurnLookup(input: {
     return { kind: "reconnect" };
   }
   if (input.httpStatus === 403 || category === "ACCESS_DENIED") return { kind: "denied" };
-  if (input.httpStatus === 404 || category === "TURN_NOT_FOUND") return { kind: "absent" };
+  if (input.httpStatus === 404 && category === "TURN_NOT_FOUND") return { kind: "absent" };
+  if (input.httpStatus === 404) return { kind: "unavailable" };
+  if (input.httpStatus === 200 && input.incomplete) return { kind: "unavailable" };
   if (input.httpStatus === 200) return { kind: "present" };
   return { kind: "unavailable" };
 }
@@ -191,15 +194,19 @@ export type ThreadMessageForRecovery = {
  */
 export function recoverOrphanPendingFromMessages(input: {
   pendingContent: string;
-  messages: ThreadMessageForRecovery[];
+  /** Durable turn key. Same text alone never clears a pending intention. */
+  clientTurnKey?: string | null;
+  messages: Array<ThreadMessageForRecovery & { clientTurnKey?: string | null }>;
 }): { clear: true; noraStatus: string } | { clear: false } {
+  const turnKey = input.clientTurnKey?.trim() || "";
+  if (!turnKey) return { clear: false };
   const target = input.pendingContent.trim();
   if (!target || input.messages.length === 0) return { clear: false };
 
   let lastUserIdx = -1;
   for (let i = input.messages.length - 1; i >= 0; i--) {
     const m = input.messages[i]!;
-    if (m.role === "user" && m.content.trim() === target) {
+    if (m.role === "user" && m.content.trim() === target && m.clientTurnKey === turnKey) {
       lastUserIdx = i;
       break;
     }

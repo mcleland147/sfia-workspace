@@ -391,7 +391,7 @@ export function NoraConversation(props: {
           ) : null}
           {/* RB-14: single LIVE projection — NoraLiveActivity when events/headline exist;
               legacy preparer only as fallback when no live card is shown. */}
-          {(props.activity === "preparing" || (props.liveActivityEvents?.length ?? 0) > 0) &&
+          {props.activity === "preparing" &&
           (props.liveActivityHeadline || (props.liveActivityEvents?.length ?? 0) > 0) ? (
             <NoraLiveActivity
               events={props.liveActivityEvents ?? []}
@@ -565,7 +565,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
       }}
     >
       <summary>Activité de cette réponse</summary>
-      {turnStatus ? <p>Issue du tour : {turnStatus}</p> : null}
       {error ? (
         <p>
           {error}{" "}

@@ -133,6 +133,7 @@ export function NoraLiveActivity(props: {
         ? formatElapsed(closed - started)
         : null;
 
+  const retrospective = props.mode === "history";
   const headline = resolveActivityDisplayHeadline({
     active,
     propsHeadline: props.headline,
@@ -162,6 +163,7 @@ export function NoraLiveActivity(props: {
       data-active={active ? "1" : "0"}
       data-figma-frame={props.figmaFrame ?? "12.01-12.10"}
     >
+      {retrospective ? null : (
       <div className="fig-nora-live-activity-head">
         <p className="fig-nora-live-activity-kicker">
           {active ? "ACTIVITÉ NORA" : "HISTORIQUE D’ACTIVITÉ"}
@@ -180,7 +182,8 @@ export function NoraLiveActivity(props: {
           </span>
         ) : null}
       </div>
-      {headline ? (
+      )}
+      {headline && !retrospective ? (
         <p className="fig-nora-live-activity-headline" data-testid="nora-live-activity-headline" aria-live={active ? "polite" : "off"}>
           {headline}
         </p>
@@ -192,7 +195,7 @@ export function NoraLiveActivity(props: {
           {factSummary}
         </p>
       ) : null}
-      {groups.length > 0 ? (
+      {!retrospective && groups.length > 0 ? (
         <button
           type="button"
           className="fig-nora-live-activity-detail-toggle"
@@ -203,7 +206,7 @@ export function NoraLiveActivity(props: {
           Activité détaillée {detailOpen ? "▴" : "▾"}
         </button>
       ) : null}
-      {detailOpen && groups.length > 0 ? (
+      {(retrospective || detailOpen) && groups.length > 0 ? (
         <ul className="fig-nora-live-activity-groups" data-testid="nora-live-activity-groups">
           {groups.map((g) => {
             const expanded = open[g.key] === true;
@@ -282,7 +285,13 @@ export function NoraLiveActivity(props: {
                     {page.map((d) => (
                       <li key={d.key} data-coverage={d.coverage} data-kind={d.kind}>
                         <span className="fig-nora-live-activity-source-cov">
-                          {d.coverage === "DISCOVERED"
+                          {d.kind === "STEP"
+                            ? d.coverage === "CURRENT"
+                              ? "En cours"
+                              : d.coverage === "FAILED"
+                                ? "Non aboutie"
+                                : "Terminée"
+                            : d.coverage === "DISCOVERED"
                             ? "Identifiée"
                             : d.coverage === "COMPARE"
                               ? "Comparaison"
