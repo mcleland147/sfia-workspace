@@ -49,7 +49,7 @@ export async function withAccountingTransaction<T>(
   if (typeof db.transaction !== "function") return usageWriter.run(db, fn);
   return db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${scopeId}))`);
-    return usageWriter.run(tx as UsageWriter, fn);
+    return usageWriter.run(tx as unknown as UsageWriter, fn);
   });
 }
 
