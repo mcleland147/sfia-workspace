@@ -1,275 +1,155 @@
-# Review Pack FULL — E5 continuité conversationnelle / SESSION_INVALID
+# Review Pack — TRA-01 ensemble 2 — finition produit de l'activité de Nora
 
-Date : 14/12/2026, 19:10 Europe/Paris.
-Cycle 8, Critical, RUN. GO Morris : correction SESSION_INVALID et continuité conversationnelle.
+Cycle 8 — Delivery. Critical. SEF v0.2. SFIA v2.6. Review Pack FULL. Mono-cycle.
 
-## Cause
+Verdict :
 
-Cause confirmée du message affiché : `reconcilePending` traitait tout échec de lecture, y compris 401 `SESSION_INVALID`, comme un tour absent, puis envoyait `POST /messages`.
+PRODUCT OUTCOME PARTIAL — EARLY BUSINESS ORIENTATION DECISION REQUIRED.
 
-Preuve serveur, build `2VT4T-wwt65YvrPUtkcBq`, lane DEV, 17:57:19 UTC (18:57 Paris) :
+La réception Morris reste obligatoire. TRA-01 ensemble 2 n'est pas clos. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Version `0.0.0-dev`. Schéma `033_provider_usage_accounting_scope`. Aucune migration. Aucune dépendance. RECETTE non modifiée.
 
-- `req_b0d60f18-3c8f-44c8-9cfb-5c1e6419b32e` GET by-key `SESSION_INVALID`
-- `req_5b4b821f-c3fd-410f-8a38-e03bcd3c8851` POST messages `SESSION_INVALID`, 7 ms plus tard
-- `req_14bf5ec3-34a2-4b29-bff4-b9df490d89b0` second GET by-key `SESSION_INVALID`
-- 17:57:25 : `req_79deb19a-6633-4f7f-b707-b79d79f8463c` GET, puis `req_77eac4e4-f78a-46fb-bf11-07febd2429f5` POST, encore `SESSION_INVALID`
+## 1. Résultat utilisateur
 
-`requireStudioSession()` a renvoyé une session nulle. Ce n'est pas une panne PostgreSQL : celle-ci serait `DEPENDENCY_UNAVAILABLE` / 503. La cause de l'absence de session n'est pas établie au-delà de cela : cookie Better Auth absent ou illisible, et cookie `sfia_studio_session__DEV` absent ou non valable. Les cookies Better Auth ne sont pas préfixés par la lane. La réserve ENV-01 sur l'hôte partagé entre les ports reste ouverte. Elle n'est pas démontrée comme la cause de cet incident.
+Morris a confirmé le rétablissement conversationnel E5. Il n'a pas accepté le résultat d'activité. Sur le projet SFIA — Synchronisation Notion, il ne voyait pas le travail métier de Nora. « Orientation du travail » ne lui apportait rien. L'historique reproduisait le bandeau LIVE. Le doublon persistait.
 
-`followTurnActivity` ne poste pas. Il n'est pas la cause du POST.
+Ce candidat retire le titre générique, la fausse mission et le doublon. Il affiche une finalité lorsque Nora l'a réellement produite pendant un appel d'outil. Il ne peut pas afficher une finalité pendant un tour sans outil, parce que l'invocation nominale reste `stream: false` et qu'aucune qualification n'existe avant son retour. Cette limite n'a pas été contournée.
 
-Le défaut de reprise existait avant TRA-01. Le lecteur d'activité n'invalide pas la session.
+## 2. Les six questions d'orientation
 
-Certitude : haute sur le rejeu induit. Moyenne sur la raison exacte de l'absence de cookie.
+1. Ce qui empêchait le Pilote de voir l'objectif. `service.ts` écrivait, avant Nora, l'objectif provisoire « Orientation du travail à partir de la demande du Pilote ». `resolveActivityDisplayHeadline` prenait cet objectif comme titre, même lorsqu'un `activityPurpose` existait déjà sur `nora.operation.engaged`. `groupKeyForPhase` classait `allocation.admission` en mission parce que « admission » contient « mission ».
 
-## Incident Morris
+2. Ce qui a changé. Le titre vivant préfère le dernier `activityPurpose` non générique. Sans finalité, le bandeau dit « Nora prépare sa réponse ». Le groupe « Orientation du travail » n'est plus créé s'il ne contient que le libellé provisoire. L'allocation a sa propre catégorie. À la fin de l'invocation déjà réalisée, un `qualification.goal` qui n'est pas le texte du Pilote est enregistré sur l'objectif terminal. Aucune invocation n'a été ajoutée. `stream` n'a pas changé. La politique cognitive n'a pas changé.
 
-Projet : SFIA — Synchronisation Notion, `proj_597aaef0-c38d-49f1-9dbd-46687af9cd31`.
-Message : « ok merci du coup qu'est ce que tu proposes pour la suite ? »
-Aucune ligne `messages` ni `conversation_turn_commands` pour ce projet le 14/12 après 16:00 UTC. Aucune génération. Aucun effet métier. Aucune consommation fournisseur pour cette tentative.
-Le pending est dans le navigateur de Morris, non observé ici. Il n'a pas été effacé.
+3. Moment de disponibilité. Pour un outil de lecture, `activityPurpose` est écrit au début de l'outil, avant son résultat, donc pendant le tour. Pour une qualification, `goal` n'existe qu'au retour de `run()`. Il est alors persisté, avant le message ASSISTANT, mais après l'attente. Il n'est pas une orientation anticipée.
 
-Disposition : la tentative n'a jamais été acceptée par le serveur. Après reconnexion du même Pilote, « Vérifier et reprendre » relit d'abord. Si la session est valide et que le tour est confirmé absent, ce clic enverra le texte pour la première fois. Ce n'est pas un second appel d'un tour déjà lancé. Ce mandat n'a pas effectué cet envoi.
+4. Affichage avant la réponse finale. S'il existe, le `activityPurpose` est la ligne principale du bandeau LIVE. L'allocation et les sources sont dans « Activité détaillée », pas dans le titre.
 
-## Correction
+5. Lorsque la finalité manque. Le Pilote voit « Nora prépare sa réponse », l'état et la durée si elle est connue. Pas de groupe vide. Pas de mission inventée. Pas d'allocation présentée comme le travail métier.
 
-`classifyTurnLookup` dans `thread-recovery.ts`.
-401 / SESSION_INVALID : arrêt, message de reconnexion, clé conservée, aucun POST.
-403 : arrêt, aucun transfert.
-5xx, réseau, autre échec : état inconnu, aucun POST.
-404 TURN_NOT_FOUND seulement : la reprise explicite reste possible.
-Le bandeau « réponse interrompue » n'est plus utilisé pour un 401 ou un 403.
+6. Limite sans appel supplémentaire. Un tour qui ne consulte aucun outil ne produit aucune finalité publique avant la fin de l'invocation. Le tour de réception Notion en est la preuve. Inventer une reformulation de la demande, extraire un raisonnement ou ajouter un appel serait hors contrat.
 
-## Tests
+## 3. Cartographie temporelle
 
-`thread-pending-turn-in-progress.test.ts` : 6 tests, exit 0.
-S1 session nominale : non rejouée en navigateur sur le projet Notion.
-S2, S5 partiel, S6 : déterministes via `classifyTurnLookup`.
-S3, S4, S7 à S11 : non exercés sur la tentative Morris. S7 à S11 restent le comportement existant pour un 200 ou un 404 confirmé.
-S12 : le lecteur d'activité ne poste pas.
-S13 : les fichiers TRA-01 de finalité, DTO et lecteur ne sont pas modifiés.
-S14 : chronologie reconstruite par le journal DEV. La session du navigateur de Morris n'a pas été lue.
+Acceptation du tour, puis objectif provisoire `provisional: true`, puis rattachement au travail cognitif, puis admission d'allocation, puis `run()` avec `stream: false`. Pendant `run()`, les outils de lecture peuvent écrire `nora.operation.engaged` avec `activityPurpose`. Au retour seulement, la qualification porte éventuellement `goal`. Ensuite clôture de l'objectif et message ASSISTANT.
 
-## Candidat
+Ne sont pas une finalité de Nora : le texte du Pilote, l'objectif provisoire, l'objectif d'un travail précédent, `intentSummary` replié sur la demande, une allocation, deux événements RUNNING.
 
-HEAD initial : `ee087964978404d8f9f3b078e09f1442b88c8303`.
-Source servie : `7c901bbb1c10c618abc81f37c4567a86403cbb76`.
-HEAD distant : `a3cf01f1b8d4bad48456933f104472276800a494`.
-Arbre web identique : `8f615ba530a77df08be5407a4e46381f591d6df0`.
-BUILD_ID : `rVrfpXObe3g4KMWlKNQHs`.
-DEV : `http://127.0.0.1:3100`, pid 60860. Version `0.0.0-dev`. Schéma 033.
-RECETTE : port 3200, pid 39419, login 200, non relancée.
-Diff technique : `ee087964978404d8f9f3b078e09f1442b88c8303..7c901bbb1c10c618abc81f37c4567a86403cbb76`.
+## 4. Stratégie retenue et options non prises
 
-Publication : DEV SOURCE PUBLISHED — REMOTE VERIFIED.
+Retenu : afficher ce que Nora a déjà produit, au moment où le fait existe. Fallback neutre sinon. Enregistrer le `goal` de la qualification existante s'il n'est pas la demande.
 
-## Verdict
+Non pris, et à arbitrer si Morris veut une orientation avant tout outil :
 
-READY FOR CHATGPT REVIEW — SESSION RECOVERY FIXED / MORRIS UAT PENDING.
+- Invocation de qualification supplémentaire uniquement pour le bandeau. Coût : un tour fournisseur de plus à chaque message. Interdit sans arbitrage.
+- Passage du Runner en streaming pour extraire un objectif en cours de génération. Changement structurant du contrat SDK. Le contenu utile n'est pas attesté avant la fin avec le contrat actuel.
+- Reformulation déterministe de la demande, classification linguistique, ou superviseur. Interdits.
 
-La réception TRA-01 reste suspendue. E1 à E4 restent ouverts. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. NO RELEASE. NOT ADOPTED.
+## 5. Preuve temporelle
 
-## Diff technique
+Tour Notion `tcmd_aa7fbc4e-823f-4c03-9da2-b70789836df3`, projet `proj_597aaef0-c38d-49f1-9dbd-46687af9cd31`. Créé `2026-12-14 18:13:18Z` (19:13 Europe/Paris). Statut COMPLETE. Un message utilisateur, un message assistant à `18:13:43Z`. Aucun second tour depuis `17:50Z`. Huit observations d'usage, deux contributions. Faits d'activité, non modifiés : `nora.objective` RUNNING provisoire, `allocation.admission` COMPLETED, `nora.objective` COMPLETED. Aucun `activityPurpose`. Aucune finalité n'a donc été visible pendant ces 25 secondes. Ce n'est pas une preuve LIVE d'orientation.
 
-diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-index e3f857260..5e3567c46 100644
---- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-+++ b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-@@ -76,7 +76,9 @@ import {
-   conversationalClientCommandKey,
-   mayClearComposerDraftOnReconcile,
-   pendingStorageKey,
-+  classifyTurnLookup,
-   recoverOrphanPendingFromMessages,
-+  SESSION_RECONNECT_STATUS,
-   shouldClearThreadPending,
-   shouldRememberPendingOnSendHttpError,
-   type ThreadPendingTurn,
-@@ -2306,6 +2308,25 @@ export default function ProjectPage() {
-       const res = await fetch(
-         `/api/projects/${params.projectId}/pilotage/commands/by-key/${encodeURIComponent(pending.clientCommandKey)}`,
-       );
-+      if (!res.ok && res.status !== 404) {
-+        const denied = await res.json().catch(() => ({})) as { errorCategory?: string };
-+        const gate = classifyTurnLookup({
-+          httpStatus: res.status,
-+          errorCategory: denied.errorCategory,
-+        });
-+        if (gate.kind === "reconnect") {
-+          setStatus(SESSION_RECONNECT_STATUS);
-+        } else if (gate.kind === "denied") {
-+          setStatus("Accès refusé. La tentative n'est ni relue ni renvoyée.");
-+        } else {
-+          setStatus(
-+            "Vérification impossible pour le moment. Aucun nouvel envoi. Vous pouvez réessayer « Vérifier et reprendre ».",
-+          );
-+        }
-+        setChoiceFrozen(true);
-+        setNoraActivity("idle");
-+        return;
-+      }
-       if (res.ok) {
-         const cmd = await res.json();
-         setPilotageStatus(
-@@ -2349,6 +2370,26 @@ export default function ProjectPage() {
-       const lookup = await fetch(
-         `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(pending.clientTurnKey)}`,
-       );
-+      if (!lookup.ok) {
-+        const denied = await lookup.json().catch(() => ({})) as { errorCategory?: string };
-+        const gate = classifyTurnLookup({
-+          httpStatus: lookup.status,
-+          errorCategory: denied.errorCategory,
-+        });
-+        if (gate.kind !== "absent") {
-+          if (gate.kind === "reconnect") setStatus(SESSION_RECONNECT_STATUS);
-+          else if (gate.kind === "denied") {
-+            setStatus("Accès refusé. La tentative n'est ni relue ni renvoyée.");
-+          } else {
-+            setStatus(
-+              "Le tour n'a pas pu être relu. Ce n'est pas une absence confirmée. Aucun nouvel envoi.",
-+            );
-+          }
-+          setChoiceFrozen(true);
-+          setNoraActivity("idle");
-+          return;
-+        }
-+      }
-       if (lookup.ok) {
-         const body = (await lookup.json()) as {
-           status?: string;
-@@ -2426,6 +2467,12 @@ export default function ProjectPage() {
-         setNoraActivity("error");
-         setStatus(String(j.error ?? j.errorCategory ?? "réconciliation impossible"));
-       }
-+    } catch {
-+      setChoiceFrozen(true);
-+      setNoraActivity("idle");
-+      setStatus(
-+        "Vérification interrompue par le réseau. Le tour n'est pas déclaré absent. Aucun nouvel envoi.",
-+      );
-     } finally {
-       setBusy(false);
-     }
-@@ -3805,6 +3852,16 @@ export default function ProjectPage() {
-         } else if (pendingBefore) {
-           rememberPending(pendingBefore);
-         }
-+        if (res.status === 401 || errCat.toUpperCase() === "SESSION_INVALID") {
-+          setNoraActivity("idle");
-+          setStatus(SESSION_RECONNECT_STATUS);
-+          return;
-+        }
-+        if (res.status === 403 || errCat.toUpperCase() === "ACCESS_DENIED") {
-+          setNoraActivity("idle");
-+          setStatus("Accès refusé. La tentative est conservée et n'est pas renvoyée.");
-+          return;
-+        }
-         setNoraActivity("error");
-         if (res.status === 409 && errCat.toUpperCase() === "TURN_IN_PROGRESS") {
-           setStatus(
-diff --git a/projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts b/projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts
-index f34f09491..793fe4b5e 100644
---- a/projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts
-+++ b/projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts
-@@ -138,6 +138,38 @@ export function shouldClearThreadPending(input: {
-  * Remembering it as pending creates an orphan key → reconcile lookup found:false
-  * and a silent 409 loop on « Vérifier et reprendre ».
-  */
-+export type TurnLookupRecovery =
-+  | { kind: "reconnect" }
-+  | { kind: "denied" }
-+  | { kind: "unavailable" }
-+  | { kind: "absent" }
-+  | { kind: "present" };
-+
-+/**
-+ * A failed read is not proof that the turn is absent.
-+ * Only a confirmed 404 may authorise an explicit replay.
-+ */
-+export function classifyTurnLookup(input: {
-+  httpStatus: number;
-+  errorCategory?: string | null;
-+}): TurnLookupRecovery {
-+  const category = (input.errorCategory ?? "").trim().toUpperCase();
-+  if (
-+    input.httpStatus === 401 ||
-+    category === "SESSION_INVALID" ||
-+    category === "AUTH_UNAUTHENTICATED"
-+  ) {
-+    return { kind: "reconnect" };
-+  }
-+  if (input.httpStatus === 403 || category === "ACCESS_DENIED") return { kind: "denied" };
-+  if (input.httpStatus === 404 || category === "TURN_NOT_FOUND") return { kind: "absent" };
-+  if (input.httpStatus === 200) return { kind: "present" };
-+  return { kind: "unavailable" };
-+}
-+
-+export const SESSION_RECONNECT_STATUS =
-+  "Session invalide. Reconnectez-vous avec le même Pilote, puis utilisez « Vérifier et reprendre ». Votre message et sa clé sont conservés. Aucun nouvel envoi n'a été fait.";
-+
- export function shouldRememberPendingOnSendHttpError(input: {
-   httpStatus: number;
-   errorCategory?: string | null;
-diff --git a/projects/sfia-studio-next/web/tests/unit/thread-pending-turn-in-progress.test.ts b/projects/sfia-studio-next/web/tests/unit/thread-pending-turn-in-progress.test.ts
-index 0e597c757..37d354cf9 100644
---- a/projects/sfia-studio-next/web/tests/unit/thread-pending-turn-in-progress.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/thread-pending-turn-in-progress.test.ts
-@@ -1,5 +1,6 @@
- import { describe, expect, it } from "vitest";
- import {
-+  classifyTurnLookup,
-   recoverOrphanPendingFromMessages,
-   shouldRememberPendingOnSendHttpError,
- } from "@/domains/pilotage/thread-recovery";
-@@ -14,6 +15,22 @@ describe("TURN_IN_PROGRESS pending hygiene (CampusNova reconcile)", () => {
-     ).toBe(false);
-   });
+Tour d'investigation déjà consommé `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb`. Les faits `nora.operation.engaged` portent la finalité « Rechercher les échanges antérieurs qui définissent le contrat d'observabilité ou ses preuves. » Elle est visible dans l'historique servi par ce build. Ce rendu est historique. Il ne prouve pas une nouvelle orientation produite pendant un tour de ce cycle. LIVE NOT EXERCISED. Aucun appel fournisseur lancé par Cursor.
 
-+  it("does not treat a session failure as a missing turn", () => {
-+    expect(classifyTurnLookup({ httpStatus: 401, errorCategory: "SESSION_INVALID" }).kind).toBe(
-+      "reconnect",
-+    );
-+    expect(classifyTurnLookup({ httpStatus: 403, errorCategory: "ACCESS_DENIED" }).kind).toBe(
-+      "denied",
-+    );
-+    expect(classifyTurnLookup({ httpStatus: 503, errorCategory: "DEPENDENCY_UNAVAILABLE" }).kind).toBe(
-+      "unavailable",
-+    );
-+    expect(classifyTurnLookup({ httpStatus: 404, errorCategory: "TURN_NOT_FOUND" }).kind).toBe(
-+      "absent",
-+    );
-+    expect(classifyTurnLookup({ httpStatus: 200 }).kind).toBe("present");
-+  });
-+
-   it("still remembers pending for other failures", () => {
-     expect(
-       shouldRememberPendingOnSendHttpError({
+## 6. Disposition E1 à E7
 
-## Diff documentaire
+E1. `requestTerminal` est borné à 12 secondes. Chaque lecture du drain est bornée à 4 secondes. Une erreur de lecture ne relance pas la conversation. Le compositeur n'attend plus une lecture sans limite. Réserve : le délai n'a pas été exercé par une horloge de test dédiée.
 
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-index 4288b562e..2d855af38 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-@@ -18,7 +18,7 @@
- | Source consolidée | `32e9c79acb8e46af00a231175170e7f2b8bf2bb8` |
- | Arbre web consolidé | `5fab1ebff0a26ced34d85ce6741acc30ab7236c3` |
- | DEV | `http://127.0.0.1:3100` pid 27908 |
--| Activité LIVE | QUALIFIED ON DEV. Source servie `df55e64c4793d43c40c2c9aa201355eb7d582ef1`. Arbre web `a795629634667afbeec51f55dbad483c96c4ef2e`. BUILD_ID `2VT4T-wwt65YvrPUtkcBq`. DEV pid 45200. Deux tours LIVE. Réception Morris NOT PRONOUNCED. |
-+| Activité LIVE | QUALIFIED ON DEV, réception suspendue par E5. Correctif session : source `7c901bbb1c10c618abc81f37c4567a86403cbb76`, arbre `8f615ba530a77df08be5407a4e46381f591d6df0`, BUILD `rVrfpXObe3g4KMWlKNQHs`, pid 60860. |
- | Consommation et coûts | refonte NOT STARTED |
- | B1 / B2 | ouverts. L'instrumentation ne prouve pas le comportement cognitif. |
- | N08 | NOT RUN |
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index abf9d2796..07ad4a3a5 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 14/12/2026 — E5 continuité de session
-+
-+Une lecture en échec de session n'est plus traitée comme un tour absent. Le clic « Vérifier et reprendre » ne renvoie plus le message lorsque la réponse est 401, 403 ou une dépendance indisponible. Source servie `7c901bbb1c10c618abc81f37c4567a86403cbb76`. Arbre web `8f615ba530a77df08be5407a4e46381f591d6df0`. BUILD_ID `rVrfpXObe3g4KMWlKNQHs`. DEV `http://127.0.0.1:3100`, pid 60860. L'incident de 18h57 n'a pas persisté de message ni lancé Nora. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Réception Morris NOT PRONOUNCED.
-+
- ## ÉTAT COURANT — 14/12/2026 — TRA-01 activité LIVE, qualification bornée
+E2. `drainActivityPages` renvoie les pages déjà reçues si une lecture échoue. Une continuation vide ne remplace plus l'historique déjà affiché. Le curseur reste le dernier fait fusionné.
 
- Finition F1 à F6 sur `feat/next-observability-finops`. Source servie `df55e64c4793d43c40c2c9aa201355eb7d582ef1`. Arbre web `a795629634667afbeec51f55dbad483c96c4ef2e`. BUILD_ID `2VT4T-wwt65YvrPUtkcBq`. DEV `http://127.0.0.1:3100`, pid 45200. La finalité est ajoutée avant la conversion SDK des outils de lecture. Le drainage terminal n'est plus ignoré. Un agrégat incomplet conserve sa limite de couverture. Deux tours LIVE sur le projet Adaptive S3 : `tcmd_eb5245f6-e6d7-4913-80a8-98352349ff27` et `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb`. Contributions observées : 81590 tokens d'entrée et 2398 tokens de sortie. Aucun plafond monétaire imposé par le ledger. Aucune mission spécialisée exercée. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. Réception Morris NOT PRONOUNCED.
+E3. Le titre vivant ne prend plus le dernier RUNNING historique générique. Il prend le dernier `activityPurpose` exprimé. Un objectif provisoire ne reste pas affiché comme finalité.
+
+E4. Le projet réinitialise l'horloge au départ du tour sur « Nora prépare sa réponse ». L'historique ne pulse pas et n'affiche pas de minuteur actif. Un refus local ne devient pas l'échec du tour : le badge global n'utilise toujours pas `anyFailed`. `degraded` reste porté par les limites déjà projetées. Réserve : la fraîcheur réseau n'a pas été coupée dans le navigateur pendant ce cycle.
+
+E5. Conservé. Un 404 n'est une absence que si `errorCategory` est `TURN_NOT_FOUND`. Un 404 générique et un HTTP 200 incomplet sont indisponibles et ne provoquent pas de POST. `recoverOrphanPendingFromMessages` exige `clientTurnKey`. Le même texte seul ne retire plus l'intention. Le tour Notion après 18:57 est unique : `tcmd_aa7fbc4e-823f-4c03-9da2-b70789836df3`. La cause de la perte de session et la réserve Better Auth restent ouvertes. Le projet Notion n'a pas été modifié.
+
+E6. `groupKeyForPhase` traite `allocation.` avant toute mission, et `nora.mission` par préfixe exact. Une allocation admise n'est pas une consultation. Les étapes `STEP` terminées sont « Terminée ». L'algorithme d'allocation n'est pas modifié. Demandé, admis et appliqué restent des champs distincts.
+
+E7. Le bandeau de bas de fil n'existe que pendant `preparing`, dans le projet et dans le sas. Après la réponse, une entrée « Activité de cette réponse » est rattachée par `turnCommandId`. Le mode historique n'affiche pas l'en-tête LIVE, le badge, le pulse, le second bouton, ni « Issue du tour ». La projection reste `buildActivityGroups`.
+
+## 7. Fichiers
+
+Aucun fichier créé. Aucun moteur nouveau.
+
+Modifiés, observation et restitution seulement :
+
+- `web/src/domains/conversation/activity-labels.ts`
+- `web/src/domains/conversation/activity-client.ts`
+- `web/src/domains/conversation/service.ts` — un enregistrement du `goal` déjà retourné
+- `web/src/domains/pilotage/thread-recovery.ts`
+- `web/src/components/figma/NoraConversation.tsx`
+- `web/src/components/figma/NoraLiveActivity.tsx`
+- `web/src/components/figma/PreparationConversation.tsx`
+- `web/src/app/projects/[projectId]/page.tsx`
+- `web/tests/unit/activity-labels.test.ts`
+- `web/tests/unit/thread-pending-turn-in-progress.test.ts`
+- as-built : contrat UX, suivi, delivery-history
+
+`git diff --stat a3cf01f1b8d4bad48456933f104472276800a494..bd67d50f5491f080339a7d9b4669260cc9a22051` : 10 fichiers, +187 / −33, hors documentation.
+
+## 8. Preuves P1 à P12
+
+P1. DETERMINISTIC. Sans finalité, le titre actif est « Nora prépare sa réponse ». Le groupe générique est absent. Test `activity-labels.test.ts`.
+
+P2. BROWSER OBSERVED sur l'historique du tour `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb`. La finalité d'outil est la ligne principale. LIVE NOT EXERCISED pour un tour nouveau.
+
+P3. Le `goal` de qualification existant est conservé s'il diffère de la demande. Test `publicQualificationGoal`. Aucune invocation ajoutée. Pendant l'attente sans outil, le fallback neutre reste. LIVE NOT EXERCISED.
+
+P4. BROWSER OBSERVED. Le même historique montre pourquoi la recherche a eu lieu et « Consultation des sources · 1 inaccessible ».
+
+P5. BROWSER OBSERVED. « Allocation cognitive · Allocation admise gpt-6-luna ». Aucune « Mission spécialisée ». Aucune « Consultée » sur l'allocation. DETERMINISTIC : le test refuse la clé `mission` pour `allocation.admission`.
+
+P6. NOT EXERCISED. Aucune mission spécialisée n'a été lancée. La classification `nora.mission` par préfixe est en place. Pas de délégation forcée.
+
+P7. BROWSER OBSERVED. Après la réponse, le compositeur n'a pas de second bandeau. Une seule entrée dans le message.
+
+P8. BROWSER OBSERVED. Historique sans en-tête LIVE, sans second bouton, sans statut anglais, sans minuteur.
+
+P9. DETERMINISTIC partiel. Le drain renvoie les faits déjà lus. Le compositeur n'est pas relancé par une erreur d'observation. La coupure réseau navigateur n'a pas été rejouée.
+
+P10. Le rattachement reste `turnCommandId`. Une continuation vide ne vide pas l'historique. La navigation de deux projets au-delà de l'isolation du Pilote de session n'a pas mélangé les fils : le projet Notion est refusé à la session de l'agent.
+
+P11. DETERMINISTIC. 404 générique et 200 incomplet ne sont pas une absence. Le même contenu sans clé ne retire pas l'intention. Le tour Notion réel est unique. Aucun POST effectué sur ce projet.
+
+P12. BROWSER OBSERVED desktop et largeur 390. Le fil, les rails et le compositeur sont conservés. La visionneuse ouverte, le clavier et la réduction d'animation n'ont pas été reparcourus dans ce cycle.
+
+## 9. LIVE-Q01 à LIVE-Q16
+
+Les exigences précédentes restent. Ce cycle ne les remplace pas. Q visuelles rejouées sur l'historique existant : bandeau absent après réponse, finalité lisible, allocation distincte, largeur 390, pas de doublon. Non rejouées en LIVE : un tour simple en cours, une mission, une perte réseau, une pagination de plus de 200 faits sur un tour nouveau. Le tour historique de 291 faits n'a pas été réécrit. Ses compteurs restent ceux de la section 19 du contrat.
+
+## 10. Captures
+
+Locales uniquement. ChatGPT ne les voit pas dans ce dépôt.
+
+- `/var/folders/b9/5c00r70d7_l8kjth6vpfmn8m0000gn/T/cursor/screenshots/tra01-history-purpose-allocation.png`
+- `/var/folders/b9/5c00r70d7_l8kjth6vpfmn8m0000gn/T/cursor/screenshots/tra01-history-390-activity.png`
+- `/var/folders/b9/5c00r70d7_l8kjth6vpfmn8m0000gn/T/cursor/screenshots/tra01-history-investigation-open.png`
+
+Scénario : historique du tour `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb` sur Adaptive S3. Résultat : finalité, sources inaccessibles, allocation cognitive, pas de bandeau au-dessus du compositeur. Limite : ce n'est pas un tour LIVE de ce cycle. Le projet Notion n'est pas accessible dans la session navigateur de l'agent. Aucun message n'y a été envoyé.
+
+## 11. Tests
+
+`activity-labels.test.ts`, `thread-pending-turn-in-progress.test.ts`, `nora-activity-error-banner.test.ts`, `ml5-activity-hierarchy.test.ts`, `activity-purpose.test.ts` : PASS sur le candidat. PostgreSQL de consolidation non rejoué : le ledger n'est pas modifié. `git diff --check` sans écart sur le diff de code.
+
+## 12. Git et runtime
+
+HEAD d'entrée `a3cf01f1b8d4bad48456933f104472276800a494`. Branche `feat/next-observability-finops`. Worktree `/Users/morris/Projects/sfia-wt-next-observability-finops`.
+
+Source servie `bd67d50f5491f080339a7d9b4669260cc9a22051`. Arbre web `5fea33f0bcb6eefb826e7519911f93f4c7c4a2cc`, identique sur le commit documentaire `3751620b30752dcea3f6150d2e51422b48bdcc10`. BUILD_ID `Z-tsjH6ixwt-XmnC5pQ_M`. DEV `http://127.0.0.1:3100`, pid d'écoute 13022, pid qualify 12974. RECETTE `http://127.0.0.1:3200`, pid 39419. Lane DEV. Schéma 033. Version `0.0.0-dev`.
+
+## 13. Décisions non prises et réserves
+
+Orientation métier avant tout outil : décision Morris / ChatGPT requise. Trois options au §4.
+
+Réserves ouvertes : cause de la perte de session du 14/12 à 18:57 ; cookies Better Auth non préfixés par la lane ; mission spécialisée NOT EXERCISED ; aucun nouveau tour LIVE ; délai E1 non minuté par un test ; coupure réseau non rejouée.
+
+## 14. Instruction ChatGPT
+
+Avant toute réponse à Morris, lire indépendamment :
+
+SOURCE 1 — `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`, commit et blob publiés avec ce cycle.
+
+SOURCE 2 — `feat/next-observability-finops`, source servie `bd67d50f5491f080339a7d9b4669260cc9a22051`, HEAD documentaire `3751620b30752dcea3f6150d2e51422b48bdcc10`, arbre web `5fea33f0bcb6eefb826e7519911f93f4c7c4a2cc`, BUILD_ID `Z-tsjH6ixwt-XmnC5pQ_M`, et le diff depuis `a3cf01f1b8d4bad48456933f104472276800a494`.
+
+Vérifier dans le code, pas dans ce résumé : qu'aucune invocation cognitive n'a été ajoutée ; que `stream: false` est inchangé ; que `allocation.admission` n'est plus une mission ; que le bandeau LIVE disparaît après la réponse ; qu'un 404 sans `TURN_NOT_FOUND` ne rejoue pas ; que le `goal` n'est pas publié s'il répète la demande du Pilote ; que le tour Notion n'a pas été modifié.
+
+Ne pas déclarer l'orientation anticipée acquise.
