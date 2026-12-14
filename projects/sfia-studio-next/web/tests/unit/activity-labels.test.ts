@@ -438,14 +438,14 @@ describe("projectNoraActivityBadge", () => {
     ).toBe("Échec");
   });
 
-  it("keeps a limited step visible when the objective itself is complete", () => {
+  it("keeps a limited step local when the objective itself is complete", () => {
     expect(
       projectNoraActivityBadge({
         active: false,
         events: [objective("COMPLETED")],
         groups: [{ state: "limited" }],
       }),
-    ).toBe("Partiel");
+    ).toBe("Terminé");
   });
 
   it("reconciles a contract announcement with its recorded result", () => {
@@ -494,6 +494,6 @@ describe("projectNoraActivityBadge", () => {
         events: [{ phase: "nora.objective", nature: "COMPLETED", status: "COMPLETED" }],
         groups,
       }),
-    ).toBe("Partiel");
+    ).toBe("Terminé");
   });
 });

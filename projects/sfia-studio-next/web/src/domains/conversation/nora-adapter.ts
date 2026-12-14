@@ -751,9 +751,7 @@ async function fixtureReply(
           ? ("FAILED" as const)
           : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
             ? ("LIMITED" as const)
-            : entry.coverage === "DISCOVERED"
-              ? ("LIMITED" as const)
-              : ("COMPLETED" as const);
+            : ("COMPLETED" as const);
       activityFlushQueue.push(
         appendActivityEvent({
           conversationId: ctx.conversationId,
@@ -1272,9 +1270,7 @@ async function runLiveWithToolsInner(
           ? ("FAILED" as const)
           : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
             ? ("LIMITED" as const)
-            : entry.coverage === "DISCOVERED"
-              ? ("LIMITED" as const)
-              : ("COMPLETED" as const);
+            : ("COMPLETED" as const);
       liveActivityFlushQueue.push(
         appendLiveActivity({
           conversationId: ctx.conversationId,

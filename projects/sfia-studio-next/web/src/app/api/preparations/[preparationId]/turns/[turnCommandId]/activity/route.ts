@@ -60,10 +60,13 @@ export async function GET(
     const url = new URL(req.url);
     const afterRaw = url.searchParams.get("afterSequence");
     const afterSequence = afterRaw != null ? Number(afterRaw) : undefined;
+    const limitRaw = url.searchParams.get("limit");
+    const limit = limitRaw != null ? Number(limitRaw) : 100;
     const result = await listActivityEvents({
       ownerPilotId: session.pilotId,
       turnCommandId,
       afterSequence: Number.isFinite(afterSequence) ? afterSequence : undefined,
+      limit: Number.isFinite(limit) ? limit : 100,
     });
     return NextResponse.json(result);
   } catch (e) {

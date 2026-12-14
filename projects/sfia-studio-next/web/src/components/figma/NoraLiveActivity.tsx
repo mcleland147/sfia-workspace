@@ -38,6 +38,8 @@ export function NoraLiveActivity(props: {
   headline?: string;
   /** When false, card is historical / idle — no « En cours » badge or pulse (RB-01/02). */
   active?: boolean;
+  /** History keeps the same projection without the live pulse. */
+  mode?: "live" | "history";
   /** Figma frame id for evidence. */
   figmaFrame?: "12.01" | "12.10" | "12.01-12.10";
   className?: string;
@@ -45,6 +47,7 @@ export function NoraLiveActivity(props: {
   const events = props.events ?? [];
   const active = props.active !== false;
   const groups = buildActivityGroups(events);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [visible, setVisible] = useState<Record<string, number>>({});
 
@@ -66,12 +69,29 @@ export function NoraLiveActivity(props: {
     });
   }, [groups.map((g) => g.key).join("|")]);
 
-  if (!active) {
+  if (!active && props.mode !== "history") {
     const richHistory =
       groups.filter((g) => g.state === "done" || g.state === "failed" || g.state === "limited")
         .length >= 1;
     if (!richHistory && groups.length < 2) return null;
   }
+
+  const identified = groups.reduce(
+    (count, group) => count + group.details.filter((detail) => detail.coverage === "DISCOVERED").length,
+    0,
+  );
+  const consulted = groups.reduce(
+    (count, group) =>
+      count +
+      group.details.filter((detail) =>
+        ["CONSULTED", "VERIFIED", "COMPLETE", "DONE", "PARTIAL"].includes(detail.coverage),
+      ).length,
+    0,
+  );
+  const factSummary =
+    identified + consulted > 0
+      ? `${identified + consulted} source${identified + consulted > 1 ? "s" : ""} · ${consulted} consultée${consulted > 1 ? "s" : ""}`
+      : null;
 
   const headline = resolveActivityDisplayHeadline({
     active,
@@ -121,7 +141,23 @@ export function NoraLiveActivity(props: {
         </p>
       ) : null}
       {lead ? <p className="fig-nora-live-activity-lead">{lead}</p> : null}
+      {factSummary ? (
+        <p className="fig-nora-live-activity-facts" data-testid="nora-live-activity-facts">
+          {factSummary}
+        </p>
+      ) : null}
       {groups.length > 0 ? (
+        <button
+          type="button"
+          className="fig-nora-live-activity-detail-toggle"
+          aria-expanded={detailOpen}
+          data-testid="nora-live-activity-detail-toggle"
+          onClick={() => setDetailOpen((value) => !value)}
+        >
+          Activité détaillée {detailOpen ? "▴" : "▾"}
+        </button>
+      ) : null}
+      {detailOpen && groups.length > 0 ? (
         <ul className="fig-nora-live-activity-groups" data-testid="nora-live-activity-groups">
           {groups.map((g) => {
             const expanded = open[g.key] === true;

@@ -15,10 +15,7 @@ import {
   compositionAnchorsReferences,
 } from "@/domains/conversation/visual-composition";
 import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
-import {
-  buildActivityGroups,
-  interpretActivityHistoryPayload,
-} from "@/domains/conversation/activity-labels";
+import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 
 export type NoraMsg = {
@@ -473,14 +470,6 @@ export function NoraConversation(props: {
   );
 }
 
-const ACTIVITY_STATE_LABEL: Record<string, string> = {
-  done: "Terminé",
-  current: "En cours",
-  pending: "En attente",
-  limited: "Limité",
-  failed: "Non abouti",
-};
-
 type HistoryEvent = {
   sequence: number;
   nature: string;
@@ -496,7 +485,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
   const [turnStatus, setTurnStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "empty" | "error">("idle");
-  const [visible, setVisible] = useState(40);
   const hrefRef = useRef(props.href);
   hrefRef.current = props.href;
 
@@ -505,7 +493,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
     setTurnStatus(null);
     setError(null);
     setPhase("idle");
-    setVisible(40);
   }, [props.href]);
 
   async function load() {
@@ -544,16 +531,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
     }
   }
 
-  const groups =
-    phase === "ready" && events
-      ? buildActivityGroups(
-          events.map((ev) => ({
-            ...ev,
-            detail: ev.detail ?? undefined,
-          })),
-        )
-      : [];
-
   return (
     <details
       className="fig-nora-activity-history"
@@ -573,28 +550,16 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
         </p>
       ) : null}
       {phase === "idle" && props.fallback ? <p>{props.fallback}</p> : null}
-      {phase === "empty" ? <p>Aucun événement durable pour ce tour.</p> : null}
-      {groups.map((group) => (
-        <div key={group.key} data-testid={`nora-activity-group-${group.key}`}>
-          <p>
-            {group.title} — {ACTIVITY_STATE_LABEL[group.state] ?? group.state}
-          </p>
-          {group.resultSummary ? <p>{group.resultSummary}</p> : null}
-          {group.details.length > 0 ? (
-            <ul>
-              {group.details.slice(0, visible).map((detail) => (
-                <li key={detail.key}>
-                  {detail.title} · {detail.coverage}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ))}
-      {groups.some((group) => group.details.length > visible) ? (
-        <button type="button" onClick={() => setVisible((count) => count + 40)}>
-          Afficher la suite
-        </button>
+      {phase === "empty" ? <p>Aucun événement enregistré pour ce tour.</p> : null}
+      {phase === "ready" && events ? (
+        <NoraLiveActivity
+          mode="history"
+          active={false}
+          events={events.map((event) => ({
+            ...event,
+            detail: event.detail ?? undefined,
+          }))}
+        />
       ) : null}
     </details>
   );

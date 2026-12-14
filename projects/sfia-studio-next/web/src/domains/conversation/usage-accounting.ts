@@ -253,6 +253,8 @@ export function decideAccountingRepresentation(input: {
   granularity: string;
   limits: readonly string[];
   lane?: string | null;
+  /** False when the incoming aggregate has no measured tokens. */
+  hasMeasuredUsage?: boolean;
   siblings: ScopeSibling[];
 }): { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } {
   const limits = input.limits;
@@ -286,6 +288,13 @@ export function decideAccountingRepresentation(input: {
     return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
   }
   if (addingAggregate && requests.length > 0) {
+    if (input.hasMeasuredUsage !== true) {
+      return {
+        role: "DETAIL",
+        demoteIds: [],
+        detailReason: "AGGREGATE_USAGE_UNAVAILABLE",
+      };
+    }
     return { role: "CONTRIBUTION", demoteIds: requests.map((row) => row.id), detailReason: null };
   }
   if (addingRequests && exhaustive && aggregates.length > 0) {
@@ -897,6 +906,8 @@ export async function recordProviderUsageObservation(
       granularity: input.granularity,
       limits: limitsForRow,
       lane,
+      hasMeasuredUsage:
+        input.inputTokens != null || input.outputTokens != null || input.totalTokens != null,
       siblings,
     });
     accountingRole = decision.role;

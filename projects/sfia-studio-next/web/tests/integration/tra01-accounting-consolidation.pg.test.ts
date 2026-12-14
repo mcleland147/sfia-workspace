@@ -11,6 +11,7 @@ import { providerUsageObservations } from "@/db/schema";
 import { aggregateTokenTotal } from "@/domains/finops/usage-projection";
 import {
   recordProviderUsageObservation,
+  recordNoraProviderUsageFromRunResult,
   buildAccountingIdempotencyKey,
 } from "@/domains/conversation/usage-accounting";
 
@@ -241,5 +242,46 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
       "CONTRIBUTION",
     );
     expect(aggregateTokenTotal(rows)).toEqual({ kind: "known", value: 500 });
+  });
+
+  it("does not let an unmeasured aggregate replace a certain native contribution", async () => {
+    const scope = `gen:unknown-agg-${Date.now()}`;
+    const lane = "DEV";
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "uncertain",
+      granularity: "REQUEST",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 150,
+      outputTokens: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:request:native",
+      }),
+      limits: ["NATIVE_BRANCH_MEASURE"],
+    });
+    await recordNoraProviderUsageFromRunResult({
+      runResult: {},
+      status: "uncertain",
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      generationId: scope.slice(4),
+      modelRequested: "gpt-6-luna",
+    });
+    const rows = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.accountingScopeId, scope));
+    const native = rows.find((row) => row.limitsJson?.includes("NATIVE_BRANCH_MEASURE"));
+    const aggregate = rows.find((row) => row.granularity === "GENERATION_AGGREGATE");
+    expect(native?.accountingRole).toBe("CONTRIBUTION");
+    expect(aggregate?.accountingRole).toBe("DETAIL");
+    const total = aggregateTokenTotal(rows);
+    expect(total.kind).toBe("partial");
+    if (total.kind === "partial") expect(total.value).toBe(150);
   });
 });

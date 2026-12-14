@@ -515,13 +515,13 @@ export default function PreparationPage() {
         if (!knownTurnCommandId) return;
         if (!still(null)) return;
         const q =
-          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
+          `?limit=100${opts?.terminal || lastActivitySeq <= 0 ? "" : `&afterSequence=${lastActivitySeq}`}`;
         const act = await fetch(
           `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity${q}`,
         );
         if (!still(null)) return;
         if (!act.ok) return;
-        const aj = (await act.json()) as {
+        type ActivityPage = {
           events?: Array<{
             sequence: number;
             nature: string;
@@ -532,11 +532,28 @@ export default function PreparationPage() {
             detail?: Record<string, unknown> | null;
           }>;
           turnCommandId?: string;
+          hasMore?: boolean;
+          nextAfterSequence?: number | null;
         };
+        const aj = (await act.json()) as ActivityPage;
         if (!still(aj.turnCommandId ?? null)) return;
         if (!Array.isArray(aj.events)) return;
         if (opts?.terminal) {
-          setLiveActivityEvents(aj.events);
+          const collected = [...aj.events];
+          let more = aj.hasMore === true;
+          let cursor = aj.nextAfterSequence;
+          for (let page = 0; more && cursor != null && page < 20; page += 1) {
+            const nextRes = await fetch(
+              `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity?limit=100&afterSequence=${cursor}`,
+            );
+            if (!still(null) || !nextRes.ok) break;
+            const next = (await nextRes.json()) as ActivityPage;
+            if (!still(next.turnCommandId ?? null) || !Array.isArray(next.events)) break;
+            collected.push(...next.events);
+            more = next.hasMore === true;
+            cursor = next.nextAfterSequence;
+          }
+          setLiveActivityEvents(collected);
           return;
         }
         const batch = aj.events;

@@ -847,24 +847,20 @@ export function projectNoraActivityBadge(input: {
 }): NoraActivityBadge {
   const objective = [...input.events].reverse().find((event) => event.phase === "nora.objective");
   const anyFailed = input.groups.some((group) => group.state === "failed");
-  const anyLimited = input.groups.some((group) => group.state === "limited");
   const anyCurrent = input.groups.some((group) => group.state === "current" || group.state === "pending");
   if (input.active) {
     if (objective?.status === "FAILED" || anyFailed) return "Échec";
     if (objective?.status === "UNKNOWN") return "Limite";
-    if (objective?.status === "LIMITED" || anyLimited) return "Partiel";
+    if (objective?.status === "LIMITED") return "Partiel";
     return "En cours";
   }
   if (objective) {
     if (objective.status === "FAILED" || anyFailed) return "Échec";
     if (objective.status === "UNKNOWN") return "Limite";
-    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN" || anyLimited) return "Partiel";
-    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") {
-      return anyLimited ? "Partiel" : "Terminé";
-    }
+    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN") return "Partiel";
+    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") return "Terminé";
   }
   if (anyFailed) return "Échec";
-  if (anyLimited) return "Partiel";
   if (anyCurrent) return "Suspendu";
   return "Terminé";
 }
