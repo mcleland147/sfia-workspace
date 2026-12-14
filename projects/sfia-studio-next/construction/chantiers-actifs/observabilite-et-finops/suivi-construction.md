@@ -9,6 +9,10 @@
 | Décisions | P1, P2, P3 validées. Aucune nouvelle table. |
 | Version | `0.0.0-dev`. NO RELEASE. STABLE NOT AVAILABLE. |
 | Schéma | `033_provider_usage_accounting_scope` |
+| Source construite | `eb6b5c916bdefb3b32ddead6566fd05c85e73d3e` |
+| Arbre web | `d5185ecca386564925c44621b2e8b31581dcd162` |
+| BUILD_ID | `LDE1upXkEsj2fahHtGYI3` |
+| DEV | `http://127.0.0.1:3100` pid 6738 |
 | Activité LIVE | NOT IMPLEMENTED dans cet ensemble |
 | Consommation et coûts | refonte NOT STARTED |
 | B1 / B2 | ouverts. L'instrumentation ne prouve pas le comportement cognitif. |

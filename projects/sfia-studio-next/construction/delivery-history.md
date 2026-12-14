@@ -1,6 +1,6 @@
 ## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, socle
 
-Socle de traçabilité et de FinOps sur `feat/next-observability-finops`. Migration additive `033_provider_usage_accounting_scope` appliquée à DEV et à la base de test `sfia_next_e2e`. 2398 observations DEV conservées, sans rôle inventé. RECETTE non migrée. Version `0.0.0-dev`. NO RELEASE. Schéma 033. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN. Le BUILD_ID du runtime DEV est consigné dans le Review Handoff de cet ensemble.
+Socle de traçabilité et de FinOps sur `feat/next-observability-finops`. Source construite `eb6b5c916bdefb3b32ddead6566fd05c85e73d3e`. Arbre web `d5185ecca386564925c44621b2e8b31581dcd162`. BUILD_ID `LDE1upXkEsj2fahHtGYI3`. DEV `http://127.0.0.1:3100`, pid 6738. Migration additive `033_provider_usage_accounting_scope` appliquée à DEV et à `sfia_next_e2e`. 2398 observations DEV conservées, sans rôle inventé. RECETTE non migrée, port 3200, pid 39419. Version `0.0.0-dev`. NO RELEASE. Schéma 033. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN.
 
 ## ÉTAT COURANT — 14/12/2026 — Réception DEV de la fiabilisation avant N08
 
