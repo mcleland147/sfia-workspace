@@ -534,7 +534,6 @@ export async function listMessages(pilotId: string, preparationId: string) {
       assistantMessageId: conversationTurnCommands.assistantMessageId,
       status: conversationTurnCommands.status,
       createdAt: conversationTurnCommands.createdAt,
-      updatedAt: conversationTurnCommands.updatedAt,
     })
     .from(conversationTurnCommands)
     .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
@@ -543,6 +542,8 @@ export async function listMessages(pilotId: string, preparationId: string) {
       .filter((turn) => turn.assistantMessageId)
       .map((turn) => [turn.assistantMessageId as string, turn]),
   );
+  const { terminalObjectiveCloses: messageObjectiveCloses } = await import("./activity-projection");
+  const messageCloses = await messageObjectiveCloses([...turnByAssistant.values()].map((turn) => turn.id));
   // E07 — project technical mission dumps as métier text (no DB rewrite).
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
@@ -553,7 +554,7 @@ export async function listMessages(pilotId: string, preparationId: string) {
       activityStartedAt: turn ? turn.createdAt.toISOString() : null,
       activityClosedAt:
         turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(turn.status)
-          ? turn.updatedAt.toISOString()
+          ? messageCloses.get(turn.id) ?? null
           : null,
       turnStatus: turn?.status ?? null,
     };
@@ -740,7 +741,6 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       assistantMessageId: conversationTurnCommands.assistantMessageId,
       status: conversationTurnCommands.status,
       createdAt: conversationTurnCommands.createdAt,
-      updatedAt: conversationTurnCommands.updatedAt,
       resultJson: conversationTurnCommands.resultJson,
     })
     .from(conversationTurnCommands)
@@ -750,6 +750,8 @@ export async function listTurnProjections(pilotId: string, preparationId: string
         eq(conversationTurnCommands.ownerPilotId, pilotId),
       ),
     );
+  const { terminalObjectiveCloses } = await import("./activity-projection");
+  const objectiveCloseByTurn = await terminalObjectiveCloses(rows.map((row) => row.id));
   const out = [];
   for (const row of rows) {
     if (!row.assistantMessageId || !row.resultJson) continue;
@@ -789,7 +791,7 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       status: proj.status || row.status,
       activityStartedAt: row.createdAt.toISOString(),
       activityClosedAt: ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(row.status)
-        ? row.updatedAt.toISOString()
+        ? objectiveCloseByTurn.get(row.id) ?? null
         : null,
       pilotageEffect,
       ...(bilanEffect ? { bilanEffect } : {}),
@@ -5986,6 +5988,24 @@ export async function postUserMessageAndNora(
     });
   }
 
+  const { terminalObjectiveCloses } = await import("./activity-projection");
+  const [turnStamp] = await db
+    .select({
+      createdAt: conversationTurnCommands.createdAt,
+      status: conversationTurnCommands.status,
+    })
+    .from(conversationTurnCommands)
+    .where(eq(conversationTurnCommands.id, reserved.commandId))
+    .limit(1);
+  const objectiveCloses = await terminalObjectiveCloses([reserved.commandId]);
+  const activityClock = {
+    activityStartedAt: turnStamp?.createdAt.toISOString() ?? null,
+    activityClosedAt:
+      turnStamp && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(turnStamp.status)
+        ? objectiveCloses.get(reserved.commandId) ?? null
+        : null,
+  };
+
   const resultPayload: TurnResult = {
     userMessageId: reserved.userMessageId,
     assistantMessageId: ownershipLostBeforeD4 ? null : assistantId,
@@ -6074,7 +6094,8 @@ export async function postUserMessageAndNora(
             assistantContentForCommit.trim().length > 0,
           ),
     preparationProjection: preparationProjectionAck,
-    turnProjection: buildTurnProjection({
+    turnProjection: {
+      ...buildTurnProjection({
       messageId: ownershipLostBeforeD4 ? null : assistantId,
       turnCommandId: reserved.commandId,
       status: turnStatus === "COMPLETE" ? reply.status : turnStatus,
@@ -6106,6 +6127,8 @@ export async function postUserMessageAndNora(
       visualComposition: qualification.visualComposition,
       restitutionPending,
     }),
+      ...activityClock,
+    },
     realizationSelection: selectionBinding || null,
     mobilizedAttemptIds: mobilizedAttemptIds.length > 0 ? mobilizedAttemptIds : undefined,
   };

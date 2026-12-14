@@ -81,23 +81,31 @@ export function normalizeActivityTitle(value: unknown): string | null {
   return normalizeActivityText(value, TITLE_MAX);
 }
 
-function settlementStatus(result: unknown): "COMPLETED" | "FAILED" | "LIMITED" {
-  if (!result || typeof result !== "object") return "COMPLETED";
+function settlementStatus(result: unknown): "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN" {
+  if (typeof result === "string") return result.trim() ? "COMPLETED" : "UNKNOWN";
+  if (!result || typeof result !== "object") return "UNKNOWN";
   const record = result as { status?: unknown; coverage?: unknown };
   const status = typeof record.status === "string" ? record.status.toUpperCase() : "";
   const coverage = typeof record.coverage === "string" ? record.coverage.toUpperCase() : "";
   if (status === "DENIED" || status === "FAILED" || coverage === "DENIED" || coverage === "FAILED") {
     return "FAILED";
   }
-  if (status === "LIMITED" || coverage === "PARTIAL" || coverage === "STALE" || coverage === "LIMITED") {
-    return "LIMITED";
+  if (status === "LIMITED" || status === "UNKNOWN" || coverage === "PARTIAL" || coverage === "STALE" || coverage === "LIMITED") {
+    return status === "UNKNOWN" && !coverage ? "UNKNOWN" : "LIMITED";
   }
-  return "COMPLETED";
+  if (
+    status === "COMPLETED" || status === "COMPLETE" || status === "OK" || status === "SUCCESS" ||
+    coverage === "CONSULTED" || coverage === "COMPLETE" || coverage === "VERIFIED"
+  ) {
+    return "COMPLETED";
+  }
+  if (!status && !coverage) return "UNKNOWN";
+  return "UNKNOWN";
 }
 
 async function recordSettlement(
   frame: OperationFrame,
-  status: "COMPLETED" | "FAILED" | "LIMITED",
+  status: "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN",
 ): Promise<void> {
   const observation = observationStore.getStore();
   if (!observation) return;

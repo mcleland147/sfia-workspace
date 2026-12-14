@@ -120,6 +120,13 @@ describe("activity read contract", () => {
     });
     expect(detail.coverage).toBe("CONSULTED");
     expect(detail.ownerToken).toBeUndefined();
+    expect(
+      projectPublicActivityDetail({
+        admittedModel: "gpt-6-luna",
+        admittedEffort: "medium",
+        ownerToken: "secret",
+      }),
+    ).toEqual({ admittedModel: "gpt-6-luna", admittedEffort: "medium" });
     expect(detail.ranges).toBeUndefined();
     expect(detail.openUrl).toBeUndefined();
     const safe = projectPublicActivityDetail({

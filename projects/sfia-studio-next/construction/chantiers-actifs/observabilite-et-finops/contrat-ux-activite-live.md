@@ -405,6 +405,12 @@ Choix de conception proposés dans l'enveloppe fonctionnelle validée : enrichir
 
 Points à fermer au préflight technique : compatibilité réelle des schemas strict SDK avec une finalité optionnelle/null, identités producteur et contexte enfant, disponibilité des temps de début/fin du tour et des opérations, relation durable message/tour dans le sas, comportement de reprise/lecture tardive, couverture des effets et producteurs actifs, coûts des nouveaux faits et seuils de pagination ; oracle C1 préalable. Si le champ métier ne peut être fourni sans nouvelle génération, si une donnée exige une nouvelle table ou si une opération ne peut être attribuée honnêtement, préférer la limite explicite et soumettre uniquement l'arbitrage structurant nécessaire. Ne pas prétendre résoudre ces inconnues en documentation.
 
+## 23. As-built — correctifs résiduels, candidat local, 14/12/2026
+
+La section 22 reste le runtime DEV servi. Ce correctif n'y est pas encore déployé.
+
+Le détail public laisse passer `admittedModel` et `admittedEffort`, les noms réellement écrits par l'admission. L'historique garde la finalité de chaque opération. Entre deux opérations, l'objectif attesté du tour reste le titre. Plus de huit sources se poursuivent par « Afficher la suite ». Un résultat sans statut connu n'est plus une réussite. La durée terminale vient du fait d'objectif, pas de l'horodatage de bail. `COMPLETE` est reconnu comme fin de tour. Aucune invocation ajoutée. Le rendu accepté par Morris est conservé.
+
 ## 22. As-built — consolidation UX livrée sur DEV, 14/12/2026
 
 La section 21 décrit le candidat local non servi. Cette section est l'état livré.

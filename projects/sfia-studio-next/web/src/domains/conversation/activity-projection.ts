@@ -207,6 +207,10 @@ const PUBLIC_DETAIL_KEYS = [
   "modelRequested",
   "modelAdmitted",
   "modelApplied",
+  "proposedModel",
+  "proposedEffort",
+  "admittedModel",
+  "admittedEffort",
   "effort",
   "parentMissionId",
   "recovered",
@@ -214,6 +218,7 @@ const PUBLIC_DETAIL_KEYS = [
 ] as const;
 
 const TERMINAL_TURN = new Set([
+  "COMPLETE",
   "COMPLETED",
   "FAILED",
   "INTERRUPTED",
@@ -400,6 +405,31 @@ export async function listActivityEvents(input: {
     degraded,
     events,
   };
+}
+
+/** Owner close of a turn: the terminal objective fact, not the lease timestamp. */
+export async function terminalObjectiveCloses(turnIds: string[]): Promise<Map<string, string>> {
+  if (turnIds.length === 0) return new Map();
+  const rows = await db
+    .select({
+      turnCommandId: noraActivityEvents.turnCommandId,
+      createdAt: noraActivityEvents.createdAt,
+    })
+    .from(noraActivityEvents)
+    .where(
+      and(
+        inArray(noraActivityEvents.turnCommandId, turnIds),
+        eq(noraActivityEvents.phase, "nora.objective"),
+        inArray(noraActivityEvents.status, ["COMPLETED", "FAILED", "LIMITED", "UNKNOWN"]),
+      ),
+    );
+  const closes = new Map<string, string>();
+  for (const row of rows) {
+    const iso = row.createdAt.toISOString();
+    const previous = closes.get(row.turnCommandId);
+    if (!previous || iso > previous) closes.set(row.turnCommandId, iso);
+  }
+  return closes;
 }
 
 /** Compact projection for UI — delegated to product labels (no SDK dumps). */

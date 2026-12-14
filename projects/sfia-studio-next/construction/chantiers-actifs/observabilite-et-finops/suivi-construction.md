@@ -18,7 +18,7 @@
 | Source consolidée | `32e9c79acb8e46af00a231175170e7f2b8bf2bb8` |
 | Arbre web consolidé | `5fab1ebff0a26ced34d85ce6741acc30ab7236c3` |
 | DEV | `http://127.0.0.1:3100` pid 27908 |
-| Activité LIVE | Livrée sur DEV. Source `2ebe9c7ec2a4b38f0df1afe102f900aab227817c`, arbre `fc0cd01a0eea4a301ef64600c3f2c52d812f4db9`, BUILD `1h6RG4XpOvrNKDfa2gFVf`. |
+| Activité LIVE | DEV servi inchangé : `2ebe9c7ec2a4b38f0df1afe102f900aab227817c`, BUILD `1h6RG4XpOvrNKDfa2gFVf`. Correctifs résiduels en candidat local, publication en attente de GO. |
 | Consommation et coûts | refonte NOT STARTED |
 | B1 / B2 | ouverts. L'instrumentation ne prouve pas le comportement cognitif. |
 | N08 | NOT RUN |

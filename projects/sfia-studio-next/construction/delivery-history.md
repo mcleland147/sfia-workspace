@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — correctifs résiduels, candidat local
+
+Le modèle admis redevient visible dans le détail public. L'historique conserve les finalités successives. La durée terminale s'appuie sur l'objectif clos, pas sur le bail. Candidat local, non poussé. DEV servi inchangé : source `2ebe9c7ec2a4b38f0df1afe102f900aab227817c`, BUILD `1h6RG4XpOvrNKDfa2gFVf`. RECETTE pid 39419. Aucune invocation. Schéma 033. Version `0.0.0-dev`. NO RELEASE. Ensemble 3 NOT STARTED. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 14/12/2026 — consolidation UX livrée sur DEV
 
 Le bandeau n'affiche qu'une fois la finalité courante. La chronologie garde les opérations précédentes. L'historique fermé, hors de la bulle, indique la durée et l'état du tour avant son ouverture. Source servie `2ebe9c7ec2a4b38f0df1afe102f900aab227817c`. Arbre web `fc0cd01a0eea4a301ef64600c3f2c52d812f4db9`. BUILD_ID `1h6RG4XpOvrNKDfa2gFVf`. DEV `http://127.0.0.1:3100`. Aucune invocation ajoutée. `stream: false`. Schéma 033. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Tours Notion non modifiés. Réception Morris NOT PRONOUNCED.

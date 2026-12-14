@@ -73,6 +73,7 @@ export async function drainActivityPages(
   let closedAt: string | null = null;
   let turnStatus: string | null = null;
   let turnCommandId: string | null = null;
+  let degraded = false;
   for (let page = 0; page < 40; page += 1) {
     let body: ActivityClientPage | null = null;
     try {
@@ -87,11 +88,12 @@ export async function drainActivityPages(
     closedAt = body.closedAt ?? closedAt;
     turnStatus = typeof body.turnStatus === "string" ? body.turnStatus : turnStatus;
     turnCommandId = body.turnCommandId ?? turnCommandId;
+    if (body.degraded === true) degraded = true;
     const batch = body.events ?? [];
     if (batch.length === 0 && after > 0) {
       return {
         events,
-        complete: body.hasMore !== true && body.degraded !== true,
+        complete: body.hasMore !== true && !degraded,
         startedAt,
         closedAt,
         turnStatus,
@@ -102,7 +104,7 @@ export async function drainActivityPages(
     if (body.hasMore !== true || body.nextAfterSequence == null) {
       return {
         events,
-        complete: body.hasMore !== true && body.degraded !== true,
+        complete: body.hasMore !== true && !degraded,
         startedAt,
         closedAt,
         turnStatus,

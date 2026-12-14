@@ -395,10 +395,11 @@ describe("activity-labels functional completion", () => {
       false,
     );
     expect(view.steps.some((step) => step.title.includes("rctr_"))).toBe(false);
+    expect(view.steps[1]?.description).toBe("Relire le contrat courant");
     expect(view.resources?.admittedModel).toBe("gpt-6-luna");
     expect(view.resources?.requestedModel).toBeNull();
     expect(view.resources?.appliedModel).toBeNull();
-    expect(view.resources?.effortLabel).toBe("Effort moyen");
+    expect(view.resources?.effortLabel).toBe("moyen");
     expect(view.steps.some((step) => /mission/i.test(step.title))).toBe(false);
   });
 
@@ -446,9 +447,12 @@ describe("activity-labels functional completion", () => {
       "Identification des contrats",
       "Consultation du contrat",
     ]);
-    expect(view.steps[0]?.state).toBe("done");
+    expect(view.steps[0]?.state).toBe("current");
     expect(view.steps[1]?.state).toBe("current");
-    expect(view.steps[0]?.description).toBe("Identifier le contrat Cursor révisé");
+    const history = projectActivityPresentation({ active: false, events });
+    expect(history.steps[0]?.state).toBe("done");
+    expect(history.steps[0]?.description).toBe("Identifier le contrat Cursor révisé");
+    expect(history.steps[1]?.description).toBe("Lire la version actuelle du contrat");
   });
 
   it("keeps a Nora qualification goal and drops an echo of the request", () => {

@@ -68,6 +68,7 @@ export function ActivityChronology(props: {
   startedAt?: string | null;
   live?: boolean;
 }) {
+  const [shown, setShown] = useState<Record<string, number>>({});
   const view = projectActivityPresentation({
     active: Boolean(props.live),
     startedAt: props.startedAt,
@@ -91,13 +92,28 @@ export function ActivityChronology(props: {
                 ) : null}
                 {step.details.length > 0 ? (
                   <ul className="fig-nora-activity-step-sources">
-                    {step.details.slice(0, 8).map((detail) => (
+                    {step.details.slice(0, shown[step.key] ?? 8).map((detail) => (
                       <li key={detail.key}>
                         <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage)}</span>
                         {detail.title}
                       </li>
                     ))}
-                    {step.details.length > 8 ? <li>{step.details.length - 8} sources suivantes</li> : null}
+                    {step.details.length > (shown[step.key] ?? 8) ? (
+                      <li>
+                        <button
+                          type="button"
+                          className="fig-nora-live-activity-more"
+                          onClick={() =>
+                            setShown((current) => ({
+                              ...current,
+                              [step.key]: (current[step.key] ?? 8) + 8,
+                            }))
+                          }
+                        >
+                          Afficher la suite ({step.details.length - (shown[step.key] ?? 8)})
+                        </button>
+                      </li>
+                    ) : null}
                   </ul>
                 ) : null}
               </span>
@@ -111,10 +127,10 @@ export function ActivityChronology(props: {
             <p><span>Ressource proposée</span><span>{view.resources.proposedModel}</span></p>
           ) : null}
           {view.resources.admittedModel ? (
-            <p>
-              <span>Ressource admise</span>
-              <span>{[view.resources.admittedModel, view.resources.effortLabel].filter(Boolean).join(" · ")}</span>
-            </p>
+            <p><span>Ressource admise</span><span>{view.resources.admittedModel}</span></p>
+          ) : null}
+          {view.resources.effortLabel ? (
+            <p><span>Effort admis</span><span>{view.resources.effortLabel}</span></p>
           ) : null}
           {view.resources.requestedModel ? (
             <p><span>Ressource demandée</span><span>{view.resources.requestedModel}</span></p>

@@ -897,12 +897,12 @@ const TOOL_STEP_LABEL: Record<string, string> = {
 };
 
 const EFFORT_LABEL: Record<string, string> = {
-  none: "Sans effort de raisonnement",
-  low: "Effort faible",
-  medium: "Effort moyen",
-  high: "Effort élevé",
-  xhigh: "Effort élevé",
-  max: "Effort maximal",
+  none: "aucun",
+  low: "faible",
+  medium: "moyen",
+  high: "élevé",
+  xhigh: "élevé",
+  max: "maximal",
 };
 
 export type ActivityPresentationStep = {
@@ -1011,9 +1011,6 @@ export function projectActivityPresentation(input: {
           coverage: detailString(event.detail, "coverage") || (event.status || "OBSERVED").toUpperCase(),
           kind: "SOURCE",
         });
-        if (!events.some((later) => (later.phase || "").toLowerCase() === "nora.operation.settled" && detailString(later.detail, "operationId") === operationId)) {
-          step.state = foldedSourceState(step.details.map((detail) => detail.coverage));
-        }
         continue;
       }
       const description = purpose && purpose !== operationTitle && purpose !== shortTitle ? purpose : null;
@@ -1049,9 +1046,14 @@ export function projectActivityPresentation(input: {
     } else if (currentPurpose) {
       title = currentPurpose;
     }
+  } else if (input.active && orientation) {
+    title = orientation;
+    const lastDone = [...steps].reverse().find((step) => step.state === "done");
+    description = lastDone ? `Dernier résultat : ${lastDone.title}` : null;
   } else if (input.active && steps.length > 0) {
     title = "Nora poursuit son travail";
-    description = latestOperation ? `Dernier résultat : ${latestOperation.title}` : null;
+    const lastDone = [...steps].reverse().find((step) => step.state === "done");
+    description = lastDone ? `Dernier résultat : ${lastDone.title}` : null;
   } else if (!input.active && orientation) {
     title = orientation;
     description = currentPurpose && currentPurpose !== orientation ? currentPurpose : null;
@@ -1059,13 +1061,21 @@ export function projectActivityPresentation(input: {
 
   if (!input.active) {
     for (const step of steps) {
-      if (step.state === "current") step.state = "idle";
+      if (step.state !== "current") continue;
+      const folded = foldedSourceState(step.details.map((detail) => detail.coverage));
+      step.state = step.details.length > 0 && folded !== "current" ? folded : "idle";
     }
   }
 
   const visible = steps.map((step) => ({
     ...step,
-    description: step.description && step.description !== title && step.description !== description ? step.description : null,
+    description: input.active
+      ? step.description && step.description !== title && step.description !== description
+        ? step.description
+        : null
+      : step.description && step.description !== step.title
+        ? step.description
+        : null,
   }));
 
   const sources = buildActivitySources(events.map((event) => ({ ...event, nature: event.nature || "" })));
