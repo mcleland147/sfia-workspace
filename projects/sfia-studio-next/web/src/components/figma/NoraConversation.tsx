@@ -536,6 +536,11 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
       setClosedAt(drained.closedAt);
       setIncomplete(!drained.complete);
       if (read.kind === "empty") {
+        if (continueReading && (events?.length ?? 0) > 0) {
+          setIncomplete(false);
+          setPhase("ready");
+          return;
+        }
         setEvents([]);
         setPhase("empty");
         return;
