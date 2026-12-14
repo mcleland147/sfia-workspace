@@ -188,8 +188,8 @@ export function NoraLiveActivity(props: {
           {headline}
         </p>
       ) : null}
-      {purpose ? <p className="fig-nora-live-activity-lead">{purpose}</p> : null}
-      {lead && lead !== purpose ? <p className="fig-nora-live-activity-lead">{lead}</p> : null}
+      {!retrospective && purpose ? <p className="fig-nora-live-activity-lead">{purpose}</p> : null}
+      {!retrospective && lead && lead !== purpose ? <p className="fig-nora-live-activity-lead">{lead}</p> : null}
       {factSummary ? (
         <p className="fig-nora-live-activity-facts" data-testid="nora-live-activity-facts">
           {factSummary}
