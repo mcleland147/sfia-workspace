@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 15/12/2026 — dictée, cause d'expiration
+
+La tentative DEV `dict:c549102e-e9ee-4524-8082-912fab7482d9` a duré 11354 ms, sans audio, statut failed. Ce délai correspond à l'attente de `session.updated` (10 s) après ouverture du socket, pas au délai de 15 s. Le code d'erreur n'était pas journalisé. Une ouverture échouée était comptée comme un contact confirmé. Correctif local, non livré. RECETTE non modifiée. Aucune nouvelle session fournisseur. REAL NOT PROVEN.
+
 ## ÉTAT COURANT — 14/12/2026 — clôture conversationnelle livrée
 
 La durée d'une réponse est posée au moment où le tour est durablement clos, et seulement si cette clôture est appliquée. Source servie `10aba7bcc7dd1a26e491b15fb8e48003daacc3b6`. Arbre web `691368e4728b14e5d319baf629447d33107bfd6b`. BUILD_ID `EVg2G8B15XPmywuvspghK`. DEV `http://127.0.0.1:3100`. Le rendu d'activité reçu par Morris est conservé. Schéma 033. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Ensemble 3 NOT STARTED. Réception finale Morris NOT PRONOUNCED.

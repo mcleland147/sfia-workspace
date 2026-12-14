@@ -73,6 +73,8 @@ export type DictationSessionRecord = {
   status: DictationSessionStatus;
   modelRequested: string;
   modelApplied: string | null;
+  /** True only after session.updated. A socket open is not configuration acceptance. */
+  providerConfigured: boolean;
   createdAtMs: number;
   lastActivityAtMs: number;
   pcmBytes: number;
@@ -389,6 +391,7 @@ export async function createDictationSession(input: {
     status: "pending",
     modelRequested: COMPOSER_DICTATION_MODEL,
     modelApplied: null,
+    providerConfigured: false,
     createdAtMs: now,
     lastActivityAtMs: now,
     pcmBytes: 0,
@@ -531,6 +534,7 @@ export async function createDictationSession(input: {
         code,
         message: code,
       });
+      traceDictationFailure(record, { step: "open", code });
       void recordDictationFinops(record, "failed");
     }
     try {
@@ -577,6 +581,7 @@ function handleProviderEvent(
     ).trim();
     // Ack without model field → UNVERIFIED (never invent applied = requested).
     session.modelApplied = reported || "UNVERIFIED";
+    session.providerConfigured = true;
     session.onProviderSessionReady?.();
     return;
   }
@@ -950,6 +955,7 @@ async function recordDictationFinops(
     );
     const durationMs = Math.max(0, Date.now() - session.createdAtMs);
     const substituted = session.emissionMode === "substituted";
+    const configured = session.providerConfigured;
     const pcmMinutes =
       session.pcmBytes / (COMPOSER_DICTATION_PCM_RATE * 2) / 60;
     // Public tariff verified at cadrage: 0.017 USD/min — estimate from buffered PCM only.
@@ -973,6 +979,7 @@ async function recordDictationFinops(
       `DURATION_MS_${durationMs}`,
       `PCM_BYTES_${session.pcmBytes}`,
       `STATUS_${status}`,
+      ...(session.errorCode ? [`OPEN_${session.errorCode}`] : []),
       ...(substituted
         ? ["EFFECT_SUBSTITUTED", `LANE_${session.admissionLane}`]
         : ["TARIFF_GPT_LIVE_TRANSCRIBE_ESTIMATED"]),
@@ -996,7 +1003,8 @@ async function recordDictationFinops(
     await recordProviderUsageObservation({
       operation: "audio.composer_dictation",
       modelRequested: session.modelRequested,
-      modelApplied: session.modelApplied,
+      modelApplied: configured ? session.modelApplied : null,
+      errorCategory: session.errorCode,
       inputTokens: null,
       outputTokens: null,
       status: observationStatus,
@@ -1009,7 +1017,7 @@ async function recordDictationFinops(
       attemptId: session.emissionAttemptId,
       durationMs,
       accountingScopeId,
-      accountingRole: substituted ? "DETAIL" : "CONTRIBUTION",
+      accountingRole: substituted || !configured || session.pcmBytes === 0 ? "DETAIL" : "CONTRIBUTION",
       observedAt: new Date(),
       idempotencyKey: buildAccountingIdempotencyKey({
         lane,
@@ -1021,7 +1029,7 @@ async function recordDictationFinops(
         version: 1,
         mode: substituted ? "SUBSTITUTED" : "LIVE",
         actor: "STUDIO",
-        contact: substituted ? "NONE" : "CONFIRMED",
+        contact: substituted || !configured ? "NONE" : "CONFIRMED",
         attribution: session.projectId || session.preparationId ? "EXACT" : "PARTIAL",
         basis: "SERVICE_SESSION",
         coverage: "PARTIAL",
@@ -1244,6 +1252,35 @@ export async function connectTranscriptionSocket(
   ws: TranscriptionSocket,
   openTimeoutMs = 15_000,
 ): Promise<RealtimeTransport> {
+  let handler: ((event: Record<string, unknown>) => void) | null = null;
+  const earlyEvents: Record<string, unknown>[] = [];
+  let lifecycle: ((event: DictationTransportLifecycle) => void) | null = null;
+  let pendingLifecycle: DictationTransportLifecycle | null = null;
+  const emitLife = (event: DictationTransportLifecycle) => {
+    if (lifecycle) lifecycle(event);
+    else pendingLifecycle = event;
+  };
+  ws.on("message", (data: unknown) => {
+    try {
+      const parsed = JSON.parse(String(data)) as Record<string, unknown>;
+      if (handler) handler(parsed);
+      else earlyEvents.push(parsed);
+    } catch {
+      /* malformed frame: keep the socket, do not invent an event */
+    }
+  });
+  ws.on("close", () => {
+    emitLife({ code: "TRANSPORT_CLOSED", message: "socket closed" });
+  });
+  ws.on("error", (err: unknown) => {
+    const classified = classifySocketError(err);
+    emitLife({
+      code: classified.code,
+      message: classified.message,
+      httpStatus: classified.httpStatus,
+    });
+  });
+
   await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => {
       try {
@@ -1268,35 +1305,13 @@ export async function connectTranscriptionSocket(
     });
   });
 
-  let handler: ((event: Record<string, unknown>) => void) | null = null;
-  let lifecycle: ((event: DictationTransportLifecycle) => void) | null = null;
-  let pendingLifecycle: DictationTransportLifecycle | null = null;
-  const emitLife = (event: DictationTransportLifecycle) => {
-    if (lifecycle) lifecycle(event);
-    else pendingLifecycle = event;
-  };
-  ws.on("message", (data: unknown) => {
-    try {
-      const parsed = JSON.parse(String(data)) as Record<string, unknown>;
-      handler?.(parsed);
-    } catch {
-      /* ignore malformed */
-    }
-  });
-  ws.on("close", () => {
-    emitLife({ code: "TRANSPORT_CLOSED", message: "socket closed" });
-  });
-  ws.on("error", (err: unknown) => {
-    const classified = classifySocketError(err);
-    emitLife({
-      code: classified.code,
-      message: classified.message,
-      httpStatus: classified.httpStatus,
-    });
-  });
   return {
     send: (payload) => {
-      if (ws.readyState === SOCKET_OPEN_STATE) ws.send(JSON.stringify(payload));
+      if (ws.readyState !== SOCKET_OPEN_STATE) {
+        emitLife({ code: "TRANSPORT_NOT_OPEN", message: "socket not open" });
+        return;
+      }
+      ws.send(JSON.stringify(payload));
     },
     close: () => {
       try {
@@ -1307,6 +1322,8 @@ export async function connectTranscriptionSocket(
     },
     onEvent: (h) => {
       handler = h;
+      const queued = earlyEvents.splice(0);
+      for (const event of queued) h(event);
     },
     onLifecycle: (h) => {
       lifecycle = h;

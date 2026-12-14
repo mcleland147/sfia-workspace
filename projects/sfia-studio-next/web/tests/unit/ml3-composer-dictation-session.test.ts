@@ -1231,6 +1231,33 @@ describe("GA transcription transport", () => {
     });
     expect(closed).toBe(true);
   });
+
+  it("delivers a provider event that arrives before the listener is attached", async () => {
+    const listeners = new Map<string, Array<(...args: unknown[]) => void>>();
+    const ws = {
+      readyState: 0,
+      send: () => undefined,
+      close: () => undefined,
+      once: (event: string, cb: (...args: unknown[]) => void) => {
+        const list = listeners.get(event) ?? [];
+        list.push(cb);
+        listeners.set(event, list);
+        if (event === "open") queueMicrotask(() => cb());
+      },
+      on: (event: string, cb: (...args: unknown[]) => void) => {
+        const list = listeners.get(event) ?? [];
+        list.push(cb);
+        listeners.set(event, list);
+        if (event === "message") {
+          cb(JSON.stringify({ type: "session.created" }));
+        }
+      },
+    };
+    const transport = await connectTranscriptionSocket(ws, 1_000);
+    const seen: string[] = [];
+    transport.onEvent((event) => seen.push(String(event.type)));
+    expect(seen).toEqual(["session.created"]);
+  });
 });
 
 describe("dictation transport lifecycle", () => {
