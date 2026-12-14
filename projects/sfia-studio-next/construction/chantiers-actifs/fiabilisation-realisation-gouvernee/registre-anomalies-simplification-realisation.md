@@ -1,6 +1,6 @@
 # Registre des anomalies — fermeture de la simplification de la réalisation gouvernée
 
-**État courant — 14/12/2026 :** N05–N06 intégrés avec réserves ; N07 reçu globalement avec réserves par Morris (§31) ; intégration Git en attente. N08 NOT RUN. Les checkpoints précédents sont historiques.
+**État courant — 14/12/2026 :** N05–N06 intégrés avec réserves ; N07 reçu globalement avec réserves par Morris (§31), intégré sur main ; CI post-merge PASS (§32). N08 NOT RUN. Les checkpoints précédents sont historiques.
 
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
 Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
@@ -346,3 +346,7 @@ Voir [suivi N07 §12](suivi-travaux-bilan-realisation.md). Candidat [0b69d75d](h
 | COG-01 | HQA antérieure maintenue sur fond cognitif ; finition éditoriale des futures productions autorisée par Morris, LIVE validation pending après modification. Aucun effet historique ni changement de cognition métier/orchestration. |
 
 Réserves ARCH/FCT/PERF historiques maintenues au périmètre non prouvé. SHA abrégé et commitShaVerified : réserve de provenance à contrôler sans élargir le lecteur. GO finition intégrée + livraison RECETTE dans le même mandat après gates, aucune PR/merge/adoption. Cycle 3 NOT RECEIVED ; cycle 4 NOT OPENED ; N08 NOT RUN. TRA-01 et CA07/S6 différés.
+
+## 32. Intégration N07 — 14/12/2026
+
+PR #705 mergée sur main au SHA `565bf7a3826eb83959bd39c48cf08c2925111487` ; [CI post-merge](https://github.com/mcleland147/sfia-workspace/actions/runs/49183305639) SUCCESS, 5/5 jobs. Aucun écart nouveau dans le contrôle d'intégrité Git ; les réserves du §31 et celles de N05/N06 restent inchangées. VIS-04 CLOSED. Voir [suivi N07 §14](suivi-travaux-bilan-realisation.md). N08 NOT RUN ; aucune clôture ML5/R5 ni adoption.
