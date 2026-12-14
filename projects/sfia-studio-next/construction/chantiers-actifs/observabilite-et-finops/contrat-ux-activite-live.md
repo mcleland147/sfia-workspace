@@ -405,6 +405,26 @@ Choix de conception proposés dans l'enveloppe fonctionnelle validée : enrichir
 
 Points à fermer au préflight technique : compatibilité réelle des schemas strict SDK avec une finalité optionnelle/null, identités producteur et contexte enfant, disponibilité des temps de début/fin du tour et des opérations, relation durable message/tour dans le sas, comportement de reprise/lecture tardive, couverture des effets et producteurs actifs, coûts des nouveaux faits et seuils de pagination ; oracle C1 préalable. Si le champ métier ne peut être fourni sans nouvelle génération, si une donnée exige une nouvelle table ou si une opération ne peut être attribuée honnêtement, préférer la limite explicite et soumettre uniquement l'arbitrage structurant nécessaire. Ne pas prétendre résoudre ces inconnues en documentation.
 
+## 19. As-built — finition F1 à F6 et qualification LIVE, 14/12/2026
+
+La section 18 décrit le candidat partiel précédent. Elle n'est plus l'état courant.
+
+Source servie `df55e64c4793d43c40c2c9aa201355eb7d582ef1`. BUILD_ID `2VT4T-wwt65YvrPUtkcBq`.
+
+F1. `defineObservedReadTool` enrichit le schéma Zod avant `tool()`. Le JSON Schema strict exposé contient `activityPurpose`. Le champ est retiré avant l'exécution propriétaire. Une promesse résolue avec un refus reste un refus. Deux appels conservent deux finalités. Preuve SDK : `activity-purpose.test.ts`. Preuve LIVE : tour `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb`, finalités durables liées à `search_project_resources`, `list_project_git_sources` et `list_project_contracts`.
+
+F2. `aggregateCoversScope` lit `limits` et `limitsJson`. Deux mesures absentes ne couvrent pas. `TOKEN_AGGREGATES_INCOMPLETE` empêche le remplacement. Le déclassement d'un agrégat non mesuré conserve ses limites (`retain-limits`). PostgreSQL : consolidation.
+
+F3. Le résultat de mission n'est attesté qu'après la décision du registre. Les lectures du spécialiste portent l'acteur du contexte d'observation. Aucune mission n'a été choisie par Nora sur les deux tours LIVE : NOT EXERCISED.
+
+F4. `followTurnActivity` est le seul cycle de lecture du projet et du sas. Une demande terminale attend la lecture en cours puis draine. Test : poll différé puis drain.
+
+F5. Un objet imbriqué dans `ranges` qui contient `ownerToken` est rejeté. L'historique incomplet propose « Continuer la lecture » et conserve les faits déjà reçus.
+
+F6. Un échec local ne décide plus du badge global. Le tour d'investigation est COMPLETE malgré une consultation Git refusée. Le bandeau a montré « Terminé » et « 1 inaccessible ».
+
+Bornes d'exécution existantes : 32 tours SDK, un spécialiste, quatre tours maximum pour l'enfant. Aucun plafond monétaire garanti. Consommation additive observée sur les deux tours : 81590 tokens d'entrée, 2398 tokens de sortie. Aucun effet Git, D6, D7, D8 ou dispatch Cursor.
+
 ## 18. As-built — complétion, 14/12/2026
 
 Source servie `a4d33f3d7f1d372cae3f92086a1af18b0f13618d`. Arbre web `26b18695d19cff7bc20b336e41b398d835f72ceb`. BUILD_ID `RGZLQhqtvdhyb1qNdudNQ`. Le statut « IMPLEMENTED — CANDIDATE DEV » du candidat partiel est retiré.
