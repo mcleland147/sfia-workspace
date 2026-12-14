@@ -1,3 +1,13 @@
+## ÉTAT COURANT — 14/12/2026 — Réception DEV de la fiabilisation avant N08
+
+**FIABILISATION PRE-N08 — MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) — INTEGRATION AUTHORIZED, NOT YET MERGED.** Le 14/12/2026 Morris a contrôlé le candidat DEV et déclaré le résultat satisfaisant sans ajout. A1/A2/A3 reçus fonctionnellement ; aucune capture indépendante ni recette RECETTE nouvelle attestée. GO explicite de consolidation documentaire sur la branche candidate, intégration Git, livraison, PR, CI, merge et post-merge, sous gates techniques SFIA/ENV-01 ; pas de GO STABLE, release, adoption ni construction TRA-01/N08 par anticipation.
+
+[candidat DEV f14ef8ad](https://github.com/mcleland147/sfia-workspace/commit/f14ef8ad27d0f66ba702e97932302bc962921b91), arbre web `4ab502da047d2de160f64f8673f2baa2f43a244e`, BUILD_ID `Xc8THL_DddXgxf6Gs5BO3`, DEV port 3100/PID 24705 rapportés, schéma 032, version 0.0.0-dev / NO RELEASE ; [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/925ca9626140ba4317a9a69a805f1ab7764d3902/sfia-review-handoff/latest-chatgpt-review.md), SHA `925ca9626140ba4317a9a69a805f1ab7764d3902`, blob `5b34e3f2f1015634d54f0de539e109ae390ef7ef`, 415 lignes relues. 19 tests ciblés, typecheck du delta, lint et build PASS rapportés ; revue statique ChatGPT favorable. Aucun nouveau LIVE ni migration. RECETTE historique inchangée selon Cursor (3200/PID 48544) ; état local actuel NON OBSERVÉ.
+
+B1 (entretien des sujets/synthèses) et B2 (allocation cognitive adaptative) restent NOT PROVEN / stand-by ; TRA-01 doit rendre visibles les propositions, admissions/refus, frontières et invocations, N08 qualifier le comportement. États exceptionnels AMBIGUOUS/CONFLICT/REQUIRES_REQUALIFICATION : libellé générique d'autorisation, limite de restitution sans modification des contrôles effectifs ; réserve mineure non bloquante, à réexaminer si usage pertinent. Couverture de navigation et états exceptionnels non exhaustive. Aucun claim de qualité cognitive LIVE, de clôture ML5/R5 ni d'adoption.
+
+Les commits documentaires de réception ne changent pas le code servi. Intégration et livraison RECETTE à exécuter et vérifier par Cursor ; aucune PR/merge/promotion encore constatés. TRA-01 NOT STARTED ; N08 NOT RUN.
+
 ## ÉTAT COURANT — 14/12/2026 — Finition de la fiabilisation avant N08
 
 Le badge d'une décision d'exécution suit l'état du mandat, et la version du contrat reste visible à côté du résumé. La carte du cycle actif n'affiche plus de ligne de finalité. Les acquis montrés sont ceux du Journal. B1 et B2 restent en attente, non résolus. Version `0.0.0-dev`. NO RELEASE. Schéma `032_human_expression_anchor`. Aucune migration. RECETTE non modifiée. TRA-01 NOT STARTED. N08 NOT RUN.
