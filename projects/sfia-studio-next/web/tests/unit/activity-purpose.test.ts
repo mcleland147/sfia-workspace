@@ -16,7 +16,12 @@ describe("activity purpose on a real SDK tool", () => {
     expect(normalizeActivityPurpose("")).toBeNull();
     expect(normalizeActivityPurpose(null)).toBeNull();
     expect(normalizeActivityPurpose("clé sk-abcdefghijklmnopqrstuvwxyz")).toContain("[REDACTED]");
-    expect([...normalizeActivityPurpose("é".repeat(300))!]).toHaveLength(240);
+    expect(normalizeActivityPurpose("é".repeat(300))).toBeNull();
+    const sentence = `${"vérifier ".repeat(40)}la limite`;
+    const bounded = normalizeActivityPurpose(sentence);
+    expect(bounded).toBeTruthy();
+    expect(bounded!.endsWith(" ")).toBe(false);
+    expect(bounded!.split(" ").every((word) => sentence.includes(word))).toBe(true);
   });
 
   it("exposes activityPurpose on the strict schema and strips it before the owner", async () => {

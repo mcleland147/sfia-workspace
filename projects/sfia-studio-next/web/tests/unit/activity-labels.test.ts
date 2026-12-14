@@ -9,6 +9,7 @@ import {
   activityReadStillApplies,
   interpretActivityHistoryPayload,
   latestExpressedPurpose,
+  projectActivityPresentation,
   publicQualificationGoal,
   projectMissionHeadline,
   resolveActivityDisplayHeadline,
@@ -329,6 +330,76 @@ describe("activity-labels functional completion", () => {
       false,
     );
     expect(groups.some((group) => group.key === "allocation")).toBe(true);
+  });
+
+  it("shows each expressed purpose once across title, description and chronology", () => {
+    const events = [
+      {
+        sequence: 2,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "allocation.admission",
+        summary: "Allocation admise gpt-6-luna",
+        detail: { admittedModel: "gpt-6-luna", admittedEffort: "medium" },
+      },
+      {
+        sequence: 3,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Identifier le contrat Cursor existant",
+        detail: {
+          activityPurpose: "Identifier le contrat Cursor existant",
+          operation: "list_project_contracts",
+          operationId: "list_project_contracts:1",
+        },
+      },
+      {
+        sequence: 4,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Relire le contrat courant",
+        detail: {
+          activityPurpose: "Relire le contrat courant",
+          operation: "read_project_contract",
+          operationId: "read_project_contract:1",
+        },
+      },
+      {
+        sequence: 5,
+        nature: "COMPLETED" as const,
+        status: "COMPLETED",
+        phase: "nora.objective",
+        summary: "Intégrer le choix du blocage",
+        detail: { objective: "Intégrer le choix du blocage", provisional: false },
+      },
+      {
+        sequence: 7,
+        nature: "COMPLETED" as const,
+        status: "COMPLETED",
+        phase: "nora.contract.prepare",
+        summary: "Contrat DRAFT rctr_tcmd_4290ad5b-b54a-4fd2-acd5-64f1afd34a76 v3 préparé",
+        detail: { operation: "contract-prepare:tcmd" },
+      },
+    ];
+    const view = projectActivityPresentation({ active: false, events });
+    expect(view.title).toBe("Intégrer le choix du blocage");
+    expect(view.description).toBe("Relire le contrat courant");
+    expect(view.steps.map((step) => step.title)).toEqual([
+      "Identification des contrats",
+      "Consultation du contrat",
+      "Intégrer le choix du blocage",
+      "Contrat préparé — Brouillon",
+    ]);
+    expect(view.steps.some((step) => step.title === view.title && step.description === view.description)).toBe(
+      false,
+    );
+    expect(view.steps.some((step) => step.title.includes("rctr_"))).toBe(false);
+    expect(view.resources?.admittedModel).toBe("gpt-6-luna");
+    expect(view.resources?.appliedModel).toBeNull();
+    expect(view.resources?.effortLabel).toBe("Effort moyen");
+    expect(view.steps.some((step) => /mission/i.test(step.title))).toBe(false);
   });
 
   it("keeps a Nora qualification goal and drops an echo of the request", () => {

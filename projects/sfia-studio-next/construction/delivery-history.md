@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — alignement UX de l'activité Nora
+
+Le bandeau reprend la structure des trois maquettes : anneau, titre, description distincte, chronologie, ressources en bas. L'historique est sous la bulle, pas dedans. Aucune invocation ajoutée. `stream: false` inchangé. Candidat local, non poussé. DEV publié inchangé : source `bd67d50f5491f080339a7d9b4669260cc9a22051`, BUILD `Z-tsjH6ixwt-XmnC5pQ_M`, pid 13022. RECETTE pid 39419. Tour Notion `tcmd_34aa84c7-2248-42bb-b026-cbf7e120577a` non modifié. Version `0.0.0-dev`. NO RELEASE. Schéma 033. Ensemble 3 NOT STARTED. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 14/12/2026 — finition produit de l'activité Nora
 
 Le bandeau n'affiche plus « Orientation du travail » tant que Nora n'a pas exprimé une finalité. Une allocation n'est plus une mission. Après la réponse, une seule entrée « Activité de cette réponse » reste dans le message. Source servie `bd67d50f5491f080339a7d9b4669260cc9a22051`. Arbre web `5fea33f0bcb6eefb826e7519911f93f4c7c4a2cc`. BUILD_ID `Z-tsjH6ixwt-XmnC5pQ_M`. DEV `http://127.0.0.1:3100`. La finalité d'un parcours sans outil n'est pas disponible pendant l'invocation `stream: false`. Aucune invocation ajoutée. Tour Notion `tcmd_aa7fbc4e-823f-4c03-9da2-b70789836df3` non modifié. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. Réception Morris NOT PRONOUNCED.

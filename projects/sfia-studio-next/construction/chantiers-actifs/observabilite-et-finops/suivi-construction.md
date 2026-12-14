@@ -18,7 +18,7 @@
 | Source consolidée | `32e9c79acb8e46af00a231175170e7f2b8bf2bb8` |
 | Arbre web consolidé | `5fab1ebff0a26ced34d85ce6741acc30ab7236c3` |
 | DEV | `http://127.0.0.1:3100` pid 27908 |
-| Activité LIVE | Finition produit partielle. Source `bd67d50f5491f080339a7d9b4669260cc9a22051`, arbre `5fea33f0bcb6eefb826e7519911f93f4c7c4a2cc`, BUILD `Z-tsjH6ixwt-XmnC5pQ_M`. L'orientation avant outil reste une décision. |
+| Activité LIVE | Alignement UX local, non publié. Le DEV servi reste `Z-tsjH6ixwt-XmnC5pQ_M`. L'historique sort de la bulle. Publication projet en attente de GO. |
 | Consommation et coûts | refonte NOT STARTED |
 | B1 / B2 | ouverts. L'instrumentation ne prouve pas le comportement cognitif. |
 | N08 | NOT RUN |

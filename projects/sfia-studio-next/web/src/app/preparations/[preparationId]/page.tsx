@@ -33,7 +33,13 @@ import {
   writePrepComposerDraft,
 } from "@/domains/conversation/composer-draft";
 
-type Msg = { id: string; role: string; content: string; status: string };
+type Msg = {
+  id: string;
+  role: string;
+  content: string;
+  status: string;
+  turnCommandId?: string | null;
+};
 type Doc = {
   document: { id: string; title: string; projectId: string | null };
   latestRevision: {
@@ -1109,6 +1115,7 @@ export default function PreparationPage() {
             liveActivityStartedAt={liveActivityStartedAt}
             liveActivityClosedAt={liveActivityClosedAt}
             liveActivityIncomplete={liveActivityIncomplete}
+            activityHistoryBase={`/api/preparations/${preparationId}/turns`}
             preparationId={preparationId}
             projectId={projectId}
             dictationEnabled={dictationEnabled}

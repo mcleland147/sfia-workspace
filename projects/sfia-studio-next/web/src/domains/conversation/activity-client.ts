@@ -87,7 +87,11 @@ export async function drainActivityPages(
     closedAt = body.closedAt ?? closedAt;
     turnStatus = typeof body.turnStatus === "string" ? body.turnStatus : turnStatus;
     turnCommandId = body.turnCommandId ?? turnCommandId;
-    events.push(...(body.events ?? []));
+    const batch = body.events ?? [];
+    if (batch.length === 0 && after > 0) {
+      return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
+    }
+    events.push(...batch);
     if (body.hasMore !== true || body.nextAfterSequence == null) {
       return { events, complete: body.hasMore !== true, startedAt, closedAt, turnStatus, turnCommandId };
     }
@@ -158,14 +162,38 @@ export function followTurnActivity(input: {
     }, intervalMs);
   }
 
+  function resolveTurnBounded(): Promise<string | null> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(null), 4000);
+      input.resolveTurn().then(
+        (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        () => {
+          clearTimeout(timer);
+          resolve(null);
+        },
+      );
+    });
+  }
+
   async function readAccepted(after: number): Promise<ActivityClientPage | null | "rejected"> {
     if (!turnId || !input.acceptTurn(turnId)) return "rejected";
-    const timer = setTimeout(() => undefined, 4000);
-    const page = await Promise.race([
-      readPage(input.pageUrl(turnId, after > 0 ? after : undefined), abort.signal),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
-    ]);
-    clearTimeout(timer);
+    const request = new AbortController();
+    const onParent = () => request.abort();
+    if (abort.signal.aborted) return null;
+    abort.signal.addEventListener("abort", onParent);
+    const timer = setTimeout(() => request.abort(), 4000);
+    let page: ActivityClientPage | null = null;
+    try {
+      page = await readPage(input.pageUrl(turnId, after > 0 ? after : undefined), request.signal);
+    } catch {
+      page = null;
+    } finally {
+      clearTimeout(timer);
+      abort.signal.removeEventListener("abort", onParent);
+    }
     if (!page) return null;
     if (!input.acceptTurn(page.turnCommandId ?? turnId)) return "rejected";
     if (page.turnCommandId && page.turnCommandId !== turnId) return "rejected";
@@ -198,7 +226,7 @@ export function followTurnActivity(input: {
     if (inFlight) return;
     const run = (async () => {
       try {
-        turnId = turnId ?? (await input.resolveTurn());
+        turnId = turnId ?? (await resolveTurnBounded());
         if (!turnId || !input.acceptTurn(turnId)) return;
         const page = await readAccepted(cursor);
         if (page === "rejected" || stopped) return;
@@ -233,7 +261,7 @@ export function followTurnActivity(input: {
     clearTimer();
     if (inFlight) await inFlight;
     if (stopped) return;
-    turnId = turnId ?? (await input.resolveTurn());
+    turnId = turnId ?? (await resolveTurnBounded());
     if (!turnId || !input.acceptTurn(turnId)) return;
     let complete = false;
     for (let page = 0; page < 40; page += 1) {
@@ -252,11 +280,12 @@ export function followTurnActivity(input: {
 
   void poll();
   return {
-    requestTerminal: () =>
-      Promise.race([
-        drain().catch(() => undefined),
-        new Promise<void>((resolve) => setTimeout(resolve, 12000)),
-      ]),
+    requestTerminal: () => {
+      const timer = setTimeout(() => abort.abort(), 12000);
+      return drain()
+        .catch(() => undefined)
+        .finally(() => clearTimeout(timer));
+    },
     stop: () => {
       stopped = true;
       clearTimer();

@@ -528,6 +528,18 @@ export async function listMessages(pilotId: string, preparationId: string) {
     .from(messages)
     .where(eq(messages.conversationId, ctx.conversation.id))
     .orderBy(asc(messages.ordinal));
+  const turns = await db
+    .select({
+      id: conversationTurnCommands.id,
+      assistantMessageId: conversationTurnCommands.assistantMessageId,
+    })
+    .from(conversationTurnCommands)
+    .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
+  const turnByAssistant = new Map(
+    turns
+      .filter((turn) => turn.assistantMessageId)
+      .map((turn) => [turn.assistantMessageId as string, turn.id]),
+  );
   // E07 — project technical mission dumps as métier text (no DB rewrite).
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
@@ -538,6 +550,7 @@ export async function listMessages(pilotId: string, preparationId: string) {
         content: "",
         withheld: true as const,
         systemNotice: WITHHELD_DERIVED_RESPONSE,
+        turnCommandId: turnByAssistant.get(m.id) ?? null,
       };
     }
     if (
@@ -550,6 +563,7 @@ export async function listMessages(pilotId: string, preparationId: string) {
         content: "",
         systemNotice:
           "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
+        turnCommandId: turnByAssistant.get(m.id) ?? null,
       };
     }
     if (m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)) {
@@ -558,9 +572,14 @@ export async function listMessages(pilotId: string, preparationId: string) {
         content: "",
         systemNotice:
           "Cette entrée est un suivi de mission. Ce n'est pas une réponse de Nora.",
+        turnCommandId: turnByAssistant.get(m.id) ?? null,
       };
     }
-    return { ...m, content: redactRestrictedText(m.content, hidden) };
+    return {
+      ...m,
+      content: redactRestrictedText(m.content, hidden),
+      turnCommandId: turnByAssistant.get(m.id) ?? null,
+    };
   });
 }
 

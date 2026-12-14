@@ -2,6 +2,7 @@
 
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+import { NoraTurnActivityHistory } from "@/components/figma/NoraConversation";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 
 export type PrepMessage = {
@@ -10,6 +11,7 @@ export type PrepMessage = {
   content: string;
   status: string;
   systemNotice?: string | null;
+  turnCommandId?: string | null;
 };
 
 export type PrepLiveActivityEvent = {
@@ -42,6 +44,7 @@ export function PreparationConversation(props: {
   projectId?: string | null;
   preparationId?: string;
   dictationEnabled?: boolean;
+  activityHistoryBase?: string;
 }) {
   const empty = props.messages.length === 0;
   const liveEvents = props.liveActivityEvents ?? [];
@@ -99,8 +102,8 @@ export function PreparationConversation(props: {
             index === props.messages.length - 1 &&
             props.messages.filter((x) => x.role === "assistant").length > 1;
           return (
+            <div key={m.id}>
             <article
-              key={m.id}
               className={`sas-msg ${isNora ? "sas-msg-nora" : "sas-msg-pilot"}${
                 highlight ? " sas-msg-nora-emphasis" : ""
               }`}
@@ -126,6 +129,12 @@ export function PreparationConversation(props: {
                 )}
               </div>
             </article>
+            {isNora && m.turnCommandId && props.activityHistoryBase ? (
+              <NoraTurnActivityHistory
+                href={`${props.activityHistoryBase}/${encodeURIComponent(m.turnCommandId)}/activity`}
+              />
+            ) : null}
+            </div>
           );
         })}
 

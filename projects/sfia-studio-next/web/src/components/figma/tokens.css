@@ -944,14 +944,113 @@
 .fig-nora-live-activity {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   width: 100%;
   max-width: 730px;
   border: 1px solid var(--fig-line, #2b3850);
   border-radius: 10px;
-  padding: 20px;
+  padding: 12px 14px;
   background: var(--fig-panel, #151d2c);
   color: var(--fig-text, #f3f5ff);
+}
+
+.fig-nora-activity-line,
+.fig-nora-activity-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.fig-nora-activity-line .fig-nora-live-activity-headline {
+  flex: 1;
+  min-width: 0;
+}
+
+.fig-nora-activity-meta {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fig-nora-activity-ring {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--fig-accent, #7477ed);
+}
+
+.fig-nora-activity-ring.is-live {
+  animation: fig-nora-ring-spin 1.1s linear infinite;
+}
+
+.fig-nora-activity-chronology {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fig-line, #2b3850);
+}
+
+.fig-nora-activity-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fig-nora-activity-steps li {
+  display: grid;
+  grid-template-columns: 3.2em 16px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.fig-nora-activity-step-time {
+  color: var(--fig-muted, #8b95a8);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fig-nora-activity-step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fig-nora-activity-step-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fig-nora-activity-step-detail,
+.fig-nora-activity-step-sources {
+  color: var(--fig-muted, #a3b0c7);
+  font-size: 12px;
+}
+
+.fig-nora-activity-step-sources {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.fig-nora-activity-resources {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fig-line, #2b3850);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fig-nora-activity-resources p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--fig-muted, #a3b0c7);
 }
 
 .fig-nora-live-activity-head {
@@ -1269,6 +1368,11 @@
   }
 }
 
+@keyframes fig-nora-ring-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @keyframes fig-nora-pulse {
   0%,
   100% {
@@ -1282,20 +1386,39 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fig-nora-activity-pulse {
+  .fig-nora-activity-pulse,
+  .fig-nora-activity-ring.is-live {
     animation: none;
-    opacity: 1;
   }
 }
 
 .fig-nora-activity-history {
-  margin-top: 10px;
-  color: #94a2bb;
-  font-size: 12px;
+  margin-top: 8px;
+  margin-right: clamp(0px, 8%, 120px);
+  border: 1px solid #2b3850;
+  border-radius: 10px;
+  background: #151c29;
+  padding: 0 14px 0;
+  color: #f3f5ff;
+  font-size: 13px;
 }
 
 .fig-nora-activity-history summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
   cursor: pointer;
+  list-style: none;
+}
+
+.fig-nora-activity-history summary::-webkit-details-marker {
+  display: none;
+}
+
+.fig-nora-activity-history-chevron {
+  color: #8b95a8;
 }
 
 .fig-travail-viewer {

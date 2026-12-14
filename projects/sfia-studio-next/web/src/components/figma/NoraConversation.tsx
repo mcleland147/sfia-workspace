@@ -14,7 +14,7 @@ import {
   compositionAnchorsChoices,
   compositionAnchorsReferences,
 } from "@/domains/conversation/visual-composition";
-import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+import { historyActivityLabel, NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
 import { drainActivityPages, mergeActivityEvents } from "@/domains/conversation/activity-client";
 import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
@@ -273,22 +273,6 @@ export function NoraConversation(props: {
                 ) : (
                   <div className="fig-msg-body whitespace-pre-wrap">{m.content}</div>
                 )}
-                {proj?.turnCommandId && props.activityHistoryBase ? (
-                  <NoraTurnActivityHistory
-                    href={`${props.activityHistoryBase}/${encodeURIComponent(proj.turnCommandId)}/activity`}
-                    fallback={
-                      proj.activity && proj.activity.kind !== "wait" ? proj.activity.label : null
-                    }
-                  />
-                ) : proj?.activity && proj.activity.kind !== "wait" ? (
-                  <details className="fig-nora-activity-history" data-testid="nora-activity-history">
-                    <summary>Activité de cette réponse</summary>
-                    <p>
-                      {proj.activity.label}
-                      {proj.activity.detail ? ` — ${proj.activity.detail}` : ""}
-                    </p>
-                  </details>
-                ) : null}
                 {proj &&
                 proj.choices.length > 0 &&
                 !compositionAnchorsChoices(proj.visualComposition) ? (
@@ -339,6 +323,21 @@ export function NoraConversation(props: {
                   </ul>
                 ) : null}
               </article>
+              ) : null}
+              {proj?.turnCommandId && props.activityHistoryBase ? (
+                <NoraTurnActivityHistory
+                  href={`${props.activityHistoryBase}/${encodeURIComponent(proj.turnCommandId)}/activity`}
+                  fallback={
+                    proj.activity && proj.activity.kind !== "wait" ? proj.activity.label : null
+                  }
+                />
+              ) : proj?.activity && proj.activity.kind !== "wait" ? (
+                <details className="fig-nora-activity-history" data-testid="nora-activity-history">
+                  <summary>
+                    <span>{proj.activity.label}</span>
+                  </summary>
+                  {proj.activity.detail ? <p>{proj.activity.detail}</p> : null}
+                </details>
               ) : null}
               {proj?.bilanEffect ? (
                 <p className="fig-msg-meta" data-testid="bilan-effect-result">{proj.bilanEffect.label}</p>
@@ -391,30 +390,16 @@ export function NoraConversation(props: {
           ) : null}
           {/* RB-14: single LIVE projection — NoraLiveActivity when events/headline exist;
               legacy preparer only as fallback when no live card is shown. */}
-          {props.activity === "preparing" &&
-          (props.liveActivityHeadline || (props.liveActivityEvents?.length ?? 0) > 0) ? (
+          {props.activity === "preparing" && !props.qualificationBanner ? (
             <NoraLiveActivity
               events={props.liveActivityEvents ?? []}
-              headline={props.liveActivityHeadline}
-              active={props.activity === "preparing"}
+              headline={props.liveActivityHeadline || "Nora prépare sa réponse"}
+              active
               startedAt={props.liveActivityStartedAt}
               closedAt={props.liveActivityClosedAt}
               incomplete={props.liveActivityIncomplete}
               figmaFrame="12.01"
             />
-          ) : props.activity === "preparing" && !props.qualificationBanner ? (
-            <div
-              className="fig-nora-activity"
-              role="status"
-              aria-live="polite"
-              data-testid="nora-activity-preparing"
-            >
-              <span className="fig-nora-activity-pulse" aria-hidden />
-              <span>Nora prépare une réponse…</span>
-              <span className="fig-nora-activity-note">
-                Attente réelle — aucune étape inventée.
-              </span>
-            </div>
           ) : null}
           {props.activity === "error" ? (
             <div className="fig-alert" role="alert" data-testid="nora-activity-error">
@@ -487,7 +472,7 @@ type HistoryEvent = {
   detail?: Record<string, unknown> | null;
 };
 
-function NoraTurnActivityHistory(props: { href: string; fallback?: string | null }) {
+export function NoraTurnActivityHistory(props: { href: string; fallback?: string | null }) {
   const [events, setEvents] = useState<HistoryEvent[] | null>(null);
   const [turnStatus, setTurnStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -537,7 +522,7 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
       setIncomplete(!drained.complete);
       if (read.kind === "empty") {
         if (continueReading && (events?.length ?? 0) > 0) {
-          setIncomplete(false);
+          setIncomplete(true);
           setPhase("ready");
           return;
         }
@@ -569,7 +554,16 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
         if ((event.currentTarget as HTMLDetailsElement).open) void load();
       }}
     >
-      <summary>Activité de cette réponse</summary>
+      <summary>
+        <span>
+          {events
+            ? historyActivityLabel({ events, startedAt, closedAt })
+            : "Activité de cette réponse"}
+        </span>
+        <span className="fig-nora-activity-history-chevron" aria-hidden>
+          ▾
+        </span>
+      </summary>
       {error ? (
         <p>
           {error}{" "}

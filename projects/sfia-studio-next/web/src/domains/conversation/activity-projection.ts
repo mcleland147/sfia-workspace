@@ -191,6 +191,7 @@ const PUBLIC_DETAIL_KEYS = [
   "ref",
   "operation",
   "activityPurpose",
+  "activityTitle",
   "actor",
   "operationId",
   "invocationId",

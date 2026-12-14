@@ -405,6 +405,18 @@ Choix de conception proposés dans l'enveloppe fonctionnelle validée : enrichir
 
 Points à fermer au préflight technique : compatibilité réelle des schemas strict SDK avec une finalité optionnelle/null, identités producteur et contexte enfant, disponibilité des temps de début/fin du tour et des opérations, relation durable message/tour dans le sas, comportement de reprise/lecture tardive, couverture des effets et producteurs actifs, coûts des nouveaux faits et seuils de pagination ; oracle C1 préalable. Si le champ métier ne peut être fourni sans nouvelle génération, si une donnée exige une nouvelle table ou si une opération ne peut être attribuée honnêtement, préférer la limite explicite et soumettre uniquement l'arbitrage structurant nécessaire. Ne pas prétendre résoudre ces inconnues en documentation.
 
+## 21. As-built — alignement UX de l'activité, 14/12/2026
+
+La section 20 reste la finition précédente. Elle n'est plus la composition visée.
+
+Le bandeau LIVE tient sur trois lignes au plus : anneau, titre, temps ; description seulement si elle diffère du titre ; résumé et « Activité détaillée » sur la même ligne. L'historique est un frère de la bulle, « Activité de cette réponse · durée · état ». La chronologie et les ressources partagent `projectActivityPresentation`. Une allocation n'est pas une étape. Un brouillon de contrat n'affiche pas son identifiant technique.
+
+`activityTitle` est facultatif, borné, retiré avant l'exécution. `stream: false` est inchangé. Aucune invocation ajoutée.
+
+Le tour Notion `tcmd_34aa84c7-2248-42bb-b026-cbf7e120577a` n'a pas été modifié. Nora écrit que le contrat n'est pas modifié par le message. La ligne propriétaire `tctr_0e45aad9-d8ac-4b45-9dcb-79adf8fa8a8d` est un brouillon version 3 rattaché à ce tour. Cette tension est documentée, pas masquée.
+
+Candidat local. Le runtime DEV publié `Z-tsjH6ixwt-XmnC5pQ_M` n'a pas été remplacé. Publication projet en attente de GO.
+
 ## 20. As-built — finition produit de l'activité, 14/12/2026
 
 La section 19 reste la qualification LIVE précédente. Elle n'est plus l'état de restitution.

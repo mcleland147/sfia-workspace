@@ -4,6 +4,7 @@ import { tool } from "@openai/agents";
 import { z } from "zod";
 
 const PURPOSE_MAX = 240;
+const TITLE_MAX = 80;
 
 export type ActivityActor = "NORA" | "SPECIALIST" | "STUDIO" | "UNKNOWN";
 
@@ -22,6 +23,7 @@ export type ActivityObservationContext = {
 
 type OperationFrame = {
   purpose: string | null;
+  title: string | null;
   operationId: string;
   tool: string;
 };
@@ -57,14 +59,26 @@ export function currentActivityOperation(): (OperationFrame & { actor: ActivityA
 }
 
 /** Descriptive, bounded, non-authoritative. Empty or secret-like text becomes absent. */
-export function normalizeActivityPurpose(value: unknown): string | null {
+export function normalizeActivityText(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
   const compact = value.replace(/\s+/g, " ").trim();
   if (!compact) return null;
   const redacted = compact
     .replace(/\bsk-[A-Za-z0-9]{8,}\b/g, "[REDACTED]")
     .replace(/\bBearer\s+[A-Za-z0-9._\-]{8,}/gi, "[REDACTED]");
-  return [...redacted].slice(0, PURPOSE_MAX).join("");
+  if ([...redacted].length <= max) return redacted;
+  const cut = [...redacted].slice(0, max).join("");
+  const space = cut.lastIndexOf(" ");
+  if (space < 12) return null;
+  return cut.slice(0, space).trim();
+}
+
+export function normalizeActivityPurpose(value: unknown): string | null {
+  return normalizeActivityText(value, PURPOSE_MAX);
+}
+
+export function normalizeActivityTitle(value: unknown): string | null {
+  return normalizeActivityText(value, TITLE_MAX);
 }
 
 async function recordEngagement(frame: OperationFrame): Promise<void> {
@@ -84,6 +98,7 @@ async function recordEngagement(frame: OperationFrame): Promise<void> {
       summary: frame.purpose || frame.tool,
       detail: {
         activityPurpose: frame.purpose,
+        activityTitle: frame.title,
         operationId: frame.operationId,
         operation: frame.tool,
         actor: observation.actor,
@@ -115,6 +130,7 @@ type ReadToolOptions<T extends z.ZodRawShape> = {
 export function defineObservedReadTool<T extends z.ZodRawShape>(options: ReadToolOptions<T>) {
   const parameters = options.parameters.extend({
     activityPurpose: z.string().nullable().optional(),
+    activityTitle: z.string().nullable().optional(),
   });
   return tool({
     name: options.name,
@@ -127,10 +143,15 @@ export function defineObservedReadTool<T extends z.ZodRawShape>(options: ReadToo
       const purpose = normalizeActivityPurpose(
         (args as { activityPurpose?: unknown }).activityPurpose,
       );
+      const title = normalizeActivityTitle(
+        (args as { activityTitle?: unknown }).activityTitle,
+      );
       const business = { ...args } as Record<string, unknown>;
       delete business.activityPurpose;
+      delete business.activityTitle;
       const frame: OperationFrame = {
         purpose,
+        title: title && title !== purpose ? title : null,
         operationId: `${options.name}:${randomUUID()}`,
         tool: options.name,
       };

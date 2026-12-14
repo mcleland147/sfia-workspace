@@ -2407,14 +2407,19 @@ export default function ProjectPage() {
         });
         await refreshProjectThreadSnapshot();
         await revalidateOwnedProjections();
+        if (!status) {
+          setStatus("La lecture du tour est incomplète. Aucun nouvel envoi.");
+          setChoiceFrozen(true);
+          setNoraActivity("idle");
+          return;
+        }
         if (cleared || status.toUpperCase() === "RUNNING" || status.toUpperCase() === "ACCEPTED") {
           if (status.toUpperCase() === "RUNNING" || status.toUpperCase() === "ACCEPTED") {
             setNoraActivity("preparing");
           }
           return;
         }
-        // Non-clearable non-running without effect — fall through only if lookup incomplete.
-        if (status) return;
+        return;
       }
 
       // 2b) Orphan pending key: recover from durable thread before POST replay.
