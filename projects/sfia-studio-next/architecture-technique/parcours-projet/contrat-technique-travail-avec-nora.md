@@ -1,5 +1,7 @@
 # SFIA Studio Next — Contrat technique intégré de réalisation : Travail avec Nora
 
+> As-built 14/12/2026 — fiabilisation, [candidat DEV f14ef8ad](https://github.com/mcleland147/sfia-workspace/commit/f14ef8ad27d0f66ba702e97932302bc962921b91) : les consultations récentes affichent le titre métier, le type et la version du contrat lorsqu'elle est établie ; références techniques masquées comme métadonnées utilisateur, mais conservées pour identité et navigation exacte. Pas de nouveau stockage ni effet d'autorité. Réception DEV Morris favorable avec réserves ; [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/925ca9626140ba4317a9a69a805f1ab7764d3902/sfia-review-handoff/latest-chatgpt-review.md). B1/B2 restent non qualifiés ; intégration en attente.
+
 > As-built 14/12/2026 — N07 reçu avec réserves sur b32517a5 : même bilan canonique dans Travail et Résultats & preuves ; trois onglets, consultation des pièces en fenêtre, maintien de la visionneuse et du brouillon sans envoi automatique. Menu secondaire en mode normal et alignement des actions d'inventaire validés par Morris. Voir [suivi N07 §13](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). Aucun changement d'autorité ni ouverture N08.
 
 > As-built 13/12/2026 : Demander le bilan prépare un brouillon éditable et rattache la réalisation. Aucun envoi automatique. Voir le suivi §51.
