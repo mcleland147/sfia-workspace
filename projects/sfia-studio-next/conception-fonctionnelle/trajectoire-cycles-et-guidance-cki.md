@@ -1,6 +1,8 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 ## Trajectoire du projet, cycles et guidance CKI
 
+> As-built 14/12/2026 — [candidat DEV f14ef8ad](https://github.com/mcleland147/sfia-workspace/commit/f14ef8ad27d0f66ba702e97932302bc962921b91), reçu en DEV par Morris : la carte du cycle actif ne présente plus la ligne de finalité métier ; les acquis courants du Journal et points ouverts restent visibles avec accès au Journal. L'objectif durable du cycle et les objectifs historiques sont conservés. Simplification de projection uniquement, aucune modification normative R2 ni changement de responsabilité D5. [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/925ca9626140ba4317a9a69a805f1ab7764d3902/sfia-review-handoff/latest-chatgpt-review.md) ; intégration en attente.
+
 | Métadonnée | Qualification |
 | --- | --- |
 | Version / date | **v0.1 — VALIDATED SPEC (Morris, 2026-11-02) — interfaces réservées** |
