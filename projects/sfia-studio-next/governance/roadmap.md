@@ -1,6 +1,12 @@
 # SFIA Studio Next — Living Roadmap
 
-## ÉTAT COURANT — 14/12/2026 — N07 reçu, intégration Git en attente
+## ÉTAT COURANT — 14/12/2026 — N07 intégré, CI post-merge verte
+
+**N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.** [PR #705](https://github.com/mcleland147/sfia-workspace/pull/705), merge `565bf7a3826eb83959bd39c48cf08c2925111487`, HEAD PR `6bf97738929a7dbb7f1e84958a97ff472133fab5`, ancien main `3532536d2a224611e99ea77f83d17d3880c1f7ca`. 39 commits, 62 fichiers Next ; zéro fichier différent HEAD PR/merge. [CI PR Next](https://github.com/mcleland147/sfia-workspace/actions/runs/49182756030) et [CI historique](https://github.com/mcleland147/sfia-workspace/actions/runs/49182755896) SUCCESS ; [CI post-merge Next](https://github.com/mcleland147/sfia-workspace/actions/runs/49183305639) SUCCESS, 5/5 jobs, Required Gate inclus. RECETTE reçue b32517a5 / BUILD_ID 0s1_WdjA4fo4UekEBeRZ2 / port 3200 / schéma 032, version 0.0.0-dev ; seuls 11 documents diffèrent du merge. Aucun nouveau LIVE, aucune modification runtime/DB, aucune promotion. Git local post-merge NON OBSERVÉ. N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+[Suivi N07 §14](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md) ; [registre des réserves §31–32](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md). N05/N06 ACCEPTED WITH RESERVES et intégrés. N08 prochaine capacité à cadrer après capitalisation ; aucune construction N08 autorisée par cette trace factuelle. TRA-01, CA07/S6 et autres réserves acceptées maintenues. Les checkpoints précédents sont historiques.
+
+## HISTORIQUE — 14/12/2026 — N07 reçu, intégration Git en attente
 
 **N05/N06 ACCEPTED WITH RESERVES — intégrés ; N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE ; intégration Git N07 en attente ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.**
 
