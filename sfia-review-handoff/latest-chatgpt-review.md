@@ -1,414 +1,124 @@
-# Finition de la fiabilisation avant N08
+# Intégration de la fiabilisation avant N08
 
-Date : 2026-12-14 10:25 CET
-Cycle : 8 — Delivery. Profil Standard. Typologie RUN. SFIA v2.6. SEF v0.2.
-Branche fix/next-product-reliability. Version 0.0.0-dev. NO RELEASE.
-Aucune PR, aucun merge, aucune promotion RECETTE.
+Date : 2026-12-14 11:29 CET
+Cycles : 13 PR readiness, puis 14 post-merge. Profil Standard. Typologie RUN. SFIA v2.6.
+Version 0.0.0-dev. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## Réception consommée
+
+MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) sur f14ef8ad27d0f66ba702e97932302bc962921b91.
+A1, A2 et A3 ACCEPTED. B1 et B2 maintenus. GO de livraison, PR, CI, merge et post-merge. Pas de GO STABLE, TRA-01 ni N08.
 
 ## Git Truth
 
-Entrée locale après fetch : 4e6afccbc, ancêtre du distant.
-HEAD documentaire repris par fast-forward : ae6d3283712b6491c70f2622c1756b8de9c5ba65.
-Commits documentaires de ChatGPT : 023b41d03 et ae6d32837. Deux fichiers, +43 / −6. Arbre web inchangé à cette étape : c07382d343adebc66e71a984086f8e388144e7fe.
-Main : 42c5cbb3a637e584b91f9a89e55130768c02fdc9, ancêtre.
-Candidat de finition : f14ef8ad27d0f66ba702e97932302bc962921b91.
-Arbre web : 4ab502da047d2de160f64f8673f2baa2f43a244e.
-Distant vérifié au même SHA. Push fast-forward ae6d32837..f14ef8ad2.
-Handoff d'entrée : 8b623b85f724b0aedb82f2c3c40477d0dfae7323, blob 10e8fd554fb2157754d971c763313918eb1c7bbe.
+Main d'entrée : 42c5cbb3a637e584b91f9a89e55130768c02fdc9.
+Candidat reçu : f14ef8ad27d0f66ba702e97932302bc962921b91. Arbre web 4ab502da047d2de160f64f8673f2baa2f43a244e.
+HEAD documentaire ChatGPT : 31c982319230c38560a4b65e46d7a6f1978c0ec6. Sept fichiers, +47 / −6. Arbre web identique.
+Commit de constat de livraison : 03701003966fcb06e434659c5bd7ca68999112de. Arbre web identique. C'est le HEAD de la PR.
+Aucun fichier hors projects/sfia-studio-next/. Aucune migration. Aucun conflit de contenu avec main. 0 commit derrière, 13 commits devant au moment du merge.
+Handoff d'entrée : 925ca9626140ba4317a9a69a805f1ab7764d3902, blob 5b34e3f2f1015634d54f0de539e109ae390ef7ef.
 
-## Arbitrages consommés
+## RECETTE
 
-Section 11 du dossier de fiabilisation, version 0.2. A1 finition des statuts, de la version et du rattachement. A2 suppression de la ligne de finalité. A3 non rouvert. B1 et B2 en stand-by. Roadmap non modifiée.
+Checkout construit : 31c982319230c38560a4b65e46d7a6f1978c0ec6.
+Arbre web servi : 4ab502da047d2de160f64f8673f2baa2f43a244e, identique au candidat reçu.
+URL http://127.0.0.1:3200
+BUILD_ID 3gfTFBfm5MbMCKmnkIlks
+PID 39419
+Worktree /Users/morris/Projects/sfia-wt-next-recette-reliability-20261214
+Lane RECETTE. next start. Schéma 032_human_expression_anchor. Version 0.0.0-dev.
+/login 200. /api/projects 404. /api/portfolio 401.
+DEV inchangé : PID 24705, port 3100, BUILD_ID Xc8THL_DddXgxf6Gs5BO3, /login 200.
+Données avant et après : projets 34, messages 1039, tentatives 21, qualifications 7, contrats 22, handoffs 8, liens Git 24. rqual_e67d971b : 6175 caractères.
+Sauvegarde : ~/.local/share/sfia-studio-next/backups/recette-before-reliability-20261214-111800.dump
+2883208 octets. SHA-256 539f3bc77a65d0eb61c0b9b52279e76b153526271ce5fd6ee00d664745844aee. TOC 414. Restauration non exécutée.
+Rollback non activé : worktree sfia-wt-next-recette-qualify-20261214, SHA b32517a53, BUILD_ID 0s1_WdjA4fo4UekEBeRZ2.
+Aucune nouvelle recette authentifiée. Aucune migration.
 
-## A1
+## PR et CI
 
-Le badge et la ligne de portée viennent de decisionPresentation. Un mandat COMPLETED affiche MANDAT CONSOMMÉ des deux côtés. Un refus reste REFUS ENREGISTRÉ, même si la tentative est close. Une décision ordinaire reste EN VIGUEUR.
+PR https://github.com/mcleland147/sfia-workspace/pull/707
+HEAD 03701003966fcb06e434659c5bd7ca68999112de. Base 42c5cbb3. MERGEABLE. CLEAN.
+CI PR Next : https://github.com/mcleland147/sfia-workspace/actions/runs/49263988759
+Technical integrity pass. Functional and data integrity pass. Browser journey pass. SFIA Studio Next Required Gate pass.
+CI historique Studio : https://github.com/mcleland147/sfia-workspace/actions/runs/49263988790
+Required Gate pass. Build and validate skipping, hors périmètre Next.
 
-La version n'est plus le résumé de repli. Elle est une ligne distincte, y compris lorsqu'un résumé existe.
+## Merge
 
-L'identifiant de contrat est créé une fois par version et n'est pas réécrit. Une version de plan absente lit cette ligne. Une version de plan qui contredit la ligne ne crée pas de lien et n'ouvre pas le bouton. Un contrat d'un autre projet ou d'un autre Pilote n'est pas sélectionné par la requête.
-
-## A2
-
-La ligne trajectory-cycle-objective a été retirée de la carte du cycle actif. Aucun placeholder ne la remplace. Le bilan d'un cycle clôturé conserve son objectif. Les acquis affichés sont ceux du Journal, libellés comme tels. Les points ouverts et le lien Journal restent. Aucune donnée de cycle n'est modifiée.
-
-## A3
-
-Non rouvert. Les tests qui masquent rctr_ et efx_ et qui conservent Version N restent passants.
-
-## B1 et B2
-
-Stand-by. KEEP technique pour B1, comportement cognitif non prouvé. KEEP architecture pour B2, comportement cognitif non prouvé. Aucune modification du conducteur, de Nora, des politiques ou de D4.
-
-## Validations
-
-Tests unitaires de projection : 19 passés, dont mandat consommé, refus, décision ordinaire, versions divergentes et version de plan absente.
-Typecheck du delta : aucune erreur.
-Lint des fichiers modifiés : exit 0.
-Build : exit 0. BUILD_ID Xc8THL_DddXgxf6Gs5BO3.
-DEV : http://127.0.0.1:3100, PID 24705, next start, lane DEV, /login 200, /api/projects 404.
-RECETTE : PID 48544, port 3200, non redémarrée.
-Pas de session authentifiée. REVIEW INCONCLUSIVE — RUNTIME SCREENSHOT REQUIRED.
+MERGED. Merge commit eef3c09209eb7c0b9e3ce368d3fa350cb41b5276.
+origin/main : eef3c09209eb7c0b9e3ce368d3fa350cb41b5276.
+Arbre web du merge, du HEAD de PR et du candidat reçu : 4ab502da047d2de160f64f8673f2baa2f43a244e.
+Diff de contenu entre le HEAD de PR et le merge : vide.
+Roadmap et dossier de fiabilisation présents sur main.
+CI post-merge : https://github.com/mcleland147/sfia-workspace/actions/runs/49264724198
+Conclusion success. Required Gate inclus. Head SHA eef3c09209eb7c0b9e3ce368d3fa350cb41b5276.
+Smoke local d'un build du commit de merge : NOT RUN. La RECETTE sert l'arbre web reçu, pas un rebuild du merge. DEV et RECETTE répondent 200 sur /login après le merge.
+Branche candidate conservée. Aucune suppression.
 
 ## Réserves
 
-B1 et B2 restent ouvertes pour TRA-01 puis N08. Les captures authentifiées des trois écrans restent à Morris. N07 reste reçu et mergé. TRA-01 NOT STARTED. N08 NOT RUN. NO RELEASE. NOT ADOPTED.
+B1 KEEP technique, comportement cognitif NOT PROVEN.
+B2 KEEP architecture, comportement cognitif NOT PROVEN.
+TRA-01 NOT STARTED. N08 NOT RUN.
+Captures authentifiées indépendantes non produites.
+Libellés génériques des états exceptionnels de mandat : réserve mineure non rouverte.
+COG-LIVE-300K, CT-10/CT-11, MP-16, MODEL_APPLIED_UNVERIFIED et réserves ENV-01 de restauration non exercée restent ouverts.
+ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 ## Verdict
 
-READY WITH RESERVES.
+FIABILISATION PRE-N08 — MORRIS FINAL ACCEPTANCE WITH RESERVES — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.
 
-## Diff de la finition
+## Fichiers du différentiel main...PR
+
+M	projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-journal.md
+M	projects/sfia-studio-next/architecture-technique/parcours-projet/contrat-technique-travail-avec-nora.md
+M	projects/sfia-studio-next/architecture-technique/parcours-projet/ensemble-07-dossier-architecture-fonctionnelle-technique-candidat.md
+M	projects/sfia-studio-next/conception-fonctionnelle/trajectoire-cycles-et-guidance-cki.md
+A	projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-produit-pre-n08.md
+M	projects/sfia-studio-next/construction/delivery-history.md
+M	projects/sfia-studio-next/governance/roadmap.md
+M	projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+M	projects/sfia-studio-next/web/src/components/figma/CursorRealizationSurface.tsx
+M	projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx
+M	projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx
+M	projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts
+M	projects/sfia-studio-next/web/src/domains/knowledge/journal.ts
+M	projects/sfia-studio-next/web/src/domains/pilotage/cycle-objective-display.ts
+M	projects/sfia-studio-next/web/src/lib/project-recent-consultation.ts
+M	projects/sfia-studio-next/web/tests/unit/cycle-objective-display.test.ts
+M	projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts
+M	projects/sfia-studio-next/web/tests/unit/project-recent-consultation.test.ts
+
+## Diff du constat de livraison
 
 ```
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-produit-pre-n08.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-produit-pre-n08.md
-index 1fb39b0de..5e87f600e 100644
+index 86fd196f5..1f1f5c035 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-produit-pre-n08.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-produit-pre-n08.md
-@@ -131,4 +131,16 @@ Cycle de finition ciblé du même macro-lot : A1 (statuts, version et rattacheme
+@@ -155,3 +155,7 @@ B2. KEEP architecture. Comportement cognitif non prouvé. Stand-by. TRA-01 devra
+ B1 (entretien des sujets/synthèses) et B2 (allocation cognitive adaptative) restent NOT PROVEN / stand-by ; TRA-01 doit rendre visibles les propositions, admissions/refus, frontières et invocations, N08 qualifier le comportement. États exceptionnels AMBIGUOUS/CONFLICT/REQUIRES_REQUALIFICATION : libellé générique d'autorisation, limite de restitution sans modification des contrôles effectifs ; réserve mineure non bloquante, à réexaminer si usage pertinent. Couverture de navigation et états exceptionnels non exhaustive. Aucun claim de qualité cognitive LIVE, de clôture ML5/R5 ni d'adoption.
 
- Publication source DEV et Review Handoff FULL obligatoires selon mandat SFIA v2.6. Réception du candidat, promotion RECETTE, PR et merge restent des gates distincts. Aucune clôture ML5/R5 ni adoption.
-
-+## 12. Finition du 14/12/2026
+ Sortie fonctionnelle : A1/A2/A3 ACCEPTED BY MORRIS sur DEV. B1/B2 non résolus. Prochaine action : intégration prospective, livraison RECETTE sous mandat technique avec vérification d'identité et conservation des données, PR, CI requise, merge et post-merge selon SFIA v2.6. Aucun merge ni livraison encore constatés à cette écriture. Ensuite TRA-01 puis N08 ; ML5 OPEN, R5 IN PROGRESS, R6 NOT STARTED.
 +
-+A1. Le badge et la ligne de portée viennent de la même lecture. Un mandat terminé n'est plus « en vigueur ». Un refus reste un refus, même si la tentative est close. La version du contrat est une métadonnée distincte du résumé. L'identifiant de contrat désigne une version immuable : une version de plan absente lit cette ligne, une version divergente ne crée pas de lien.
++## 14. Livraison RECETTE — 14/12/2026
 +
-+A2. La ligne de finalité a été retirée de la carte du cycle actif. Les acquis affichés sont ceux du Journal, non un rattachement inventé au cycle. Les points ouverts et le lien Journal restent. L'objectif historique d'un cycle clôturé n'est pas retiré.
-+
-+A3. Non rouvert. Les tests de métadonnées et d'identifiants techniques restent passants.
-+
-+B1. KEEP technique. Comportement cognitif non prouvé. Stand-by.
-+
-+B2. KEEP architecture. Comportement cognitif non prouvé. Stand-by. TRA-01 devra distinguer proposition, admission et invocation.
-+
- **Trajectoire Morris validée en contenu le 14/12 :** finir et recevoir la fiabilisation → cadrer/construire/qualifier TRA-01 (activité LIVE, traçabilité, logs, observabilité, FinOps, consommation/coûts/budgets, outils internes/externes, parent/enfant, modèles et corrélation, sans second ledger) → N08 intégré sur un nouveau projet complexe utilisant sfia-workspace. N08 reprend une boucle représentative N01–N08, avec confrontation documentation/code réels, continuité et pertinence cognitive ; Procura préservé. Lecture de projects/sfia-studio-next/ et écritures métier confinées à un dossier dédié à la racine, nom et contrôles à cadrer sous mandat ultérieur. N08 n'est pas R6. La [Roadmap candidate](../../governance/roadmap.md) formalise ce repositionnement sous GO D2 Morris ; intégration sur main non effectuée. TRA-01 NOT STARTED ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.
++Checkout servi : `31c982319230c38560a4b65e46d7a6f1978c0ec6`. Arbre web identique au candidat reçu `f14ef8ad` : `4ab502da047d2de160f64f8673f2baa2f43a244e`. BUILD_ID `3gfTFBfm5MbMCKmnkIlks`. Port 3200. PID 39419. Lane RECETTE. `/login` 200. API anonyme refusée. Données conservées : 34 projets, 1039 messages, 7 qualifications, `rqual_e67d971b` 6175 caractères. Sauvegarde lisible, restauration non exécutée. DEV 3100 non interrompu. Aucune migration. Aucune nouvelle recette authentifiée.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 5c94c68a8..f6886409b 100644
+index 15eede83b..f2bea03e5 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 14/12/2026 — Finition de la fiabilisation avant N08
+@@ -8,6 +8,10 @@ B1 (entretien des sujets/synthèses) et B2 (allocation cognitive adaptative) res
+
+ Les commits documentaires de réception ne changent pas le code servi. Intégration et livraison RECETTE à exécuter et vérifier par Cursor ; aucune PR/merge/promotion encore constatés. TRA-01 NOT STARTED ; N08 NOT RUN.
+
++## ÉTAT COURANT — 14/12/2026 — Livraison RECETTE de la fiabilisation
 +
-+Le badge d'une décision d'exécution suit l'état du mandat, et la version du contrat reste visible à côté du résumé. La carte du cycle actif n'affiche plus de ligne de finalité. Les acquis montrés sont ceux du Journal. B1 et B2 restent en attente, non résolus. Version `0.0.0-dev`. NO RELEASE. Schéma `032_human_expression_anchor`. Aucune migration. RECETTE non modifiée. TRA-01 NOT STARTED. N08 NOT RUN.
++Morris a reçu le candidat DEV `f14ef8ad` avec réserves. La RECETTE sert le même arbre web `4ab502da`, construit depuis le checkout documentaire `31c982319`. BUILD_ID `3gfTFBfm5MbMCKmnkIlks`. Port 3200. PID 39419. Lane RECETTE. Schéma `032_human_expression_anchor`. Version `0.0.0-dev`. NO RELEASE. Données mesurées avant et après : 34 projets, 1039 messages, 7 qualifications, qualification historique 6175 caractères. Sauvegarde `recette-before-reliability-20261214-111800.dump`, SHA-256 `539f3bc77a65d0eb61c0b9b52279e76b153526271ce5fd6ee00d664745844aee`. Restauration non exécutée. B1 et B2 restent ouverts. TRA-01 NOT STARTED. N08 NOT RUN.
 +
- ## ÉTAT COURANT — 14/12/2026 — Fiabilisation du produit avant N08
+ ## ÉTAT COURANT — 14/12/2026 — Finition de la fiabilisation avant N08
 
- Les trois projections métier sont corrigées sur la branche `fix/next-product-reliability`. Une autorisation d'exécution affiche le contrat réellement décidé, et un mandat déjà réalisé n'est plus dit en vigueur. Les acquis courants du Journal apparaissent dans le cycle actif. Les consultations récentes ne montrent plus d'identifiant technique. La capitalisation D4 et l'allocation Terra ne sont pas des pannes de persistance : des acquis ont encore été écrits le 13 décembre, et Terra a été demandé jusqu'au 9 décembre. Version `0.0.0-dev`. NO RELEASE. Schéma `032_human_expression_anchor`. Aucune migration. RECETTE non modifiée. N08 NOT RUN. TRA-01 NOT STARTED.
-diff --git a/projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx b/projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx
-index 991e3d2d7..038d5188b 100644
---- a/projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx
-@@ -11,6 +11,7 @@ import {
-   parseDecisionEditorial,
-   decisionKindDisplayLabel,
-   decisionListMetaLabel,
-+  decisionPresentation,
-   decisionScopeDisplayLabel,
-   editorialDisplayBullet,
-   prioritizeAcquisForJournalDisplay,
-@@ -302,14 +303,27 @@ function decisionTitle(d: JournalDecision): string {
-
- function decisionBlurb(d: JournalDecision): string {
-   const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
--  const summary = composeDecisionDisplaySummary({
-+  return composeDecisionDisplaySummary({
-     statement: d.statement,
-     explanationMarkdown: d.explanation?.explanationMarkdown,
-     editorialSummary: editorial?.summary,
-   });
--  if (summary) return summary;
--  if (d.contractVersion != null) return `Contrat V${d.contractVersion}`;
--  return "";
-+}
-+
-+function decisionVersionLabel(d: JournalDecision): string | null {
-+  if (d.contractVersion == null) return null;
-+  return `Contrat V${d.contractVersion}`;
-+}
-+
-+function presentedDecision(d: JournalDecision) {
-+  return decisionPresentation({
-+    kind: d.kind,
-+    state: d.state,
-+    scope: d.scope,
-+    applicable: d.applicable,
-+    superseded: Boolean(d.supersededByDecisionId),
-+    attemptStatus: d.attemptStatus,
-+  });
- }
-
- function decisionAuthorityLine(d: JournalDecision): string {
-@@ -318,36 +332,12 @@ function decisionAuthorityLine(d: JournalDecision): string {
- }
-
- function decisionScopeValidityLine(d: JournalDecision): string {
--  const scope = decisionScopeDisplayLabel(d.scope);
--  if (d.applicable === false) return `${scope} · non applicable / historique`;
--  if (d.supersededByDecisionId) return `${scope} · remplacée`;
--  const attempt = (d.attemptStatus ?? "").toUpperCase();
--  const execution = d.kind === "CURSOR_EXECUTION_MANDATE" || d.kind === "CURSOR_EXECUTION_REFUSAL";
--  if (execution && attempt === "COMPLETED") return `${scope} · mandat consommé`;
--  if (execution && (attempt === "FAILED" || attempt === "CANCELLED")) return `${scope} · mandat clos`;
--  return `${scope} · en vigueur`;
-+  return presentedDecision(d).scopeDetail;
- }
-
- function decisionStatusLabel(d: JournalDecision): { label: string; tone: "ok" | "warn" | "muted" } {
--  // D6 status must not collapse "non applicable" into "REMPLACÉE".
--  if (d.supersededByDecisionId) {
--    return { label: "REMPLACÉE", tone: "muted" };
--  }
--  const st = d.state.toUpperCase();
--  if (st.includes("SUSPEND")) return { label: "SUSPENDUE", tone: "warn" };
--  if (d.applicable === false) {
--    return { label: "SUSPENDUE", tone: "warn" };
--  }
--  if (
--    st.includes("ACTIVE") ||
--    st.includes("EFFECTIVE") ||
--    st.includes("APPLICABLE") ||
--    st === "DECIDED" ||
--    d.applicable === true
--  ) {
--    return { label: "EN VIGUEUR", tone: "ok" };
--  }
--  return { label: st || "D6", tone: "muted" };
-+  const presented = presentedDecision(d);
-+  return { label: presented.badge, tone: presented.tone };
- }
-
- export function ProjectJournal(props: {
-@@ -1154,6 +1144,11 @@ export function ProjectJournal(props: {
-                   <p className="journal-viewer-lede" data-testid="journal-decision-viewer-summary">
-                     {decisionBlurb(selectedDecision)}
-                   </p>
-+                  {decisionVersionLabel(selectedDecision) ? (
-+                    <p className="journal-viewer-lede" data-testid="journal-decision-version">
-+                      {decisionVersionLabel(selectedDecision)}
-+                    </p>
-+                  ) : null}
-                   {selectedDecision.contractId && props.onOpenContract ? (
-                     <button
-                       type="button"
-@@ -1726,6 +1721,11 @@ function DecisionList(props: {
-               <span className="journal-decision-main">
-                 <span className="journal-decision-title">{decisionTitle(d)}</span>
-                 <span className="journal-row-desc">{decisionBlurb(d)}</span>
-+                {decisionVersionLabel(d) ? (
-+                  <span className="journal-decision-meta" data-testid={`journal-decision-version-${d.id}`}>
-+                    {decisionVersionLabel(d)}
-+                  </span>
-+                ) : null}
-                 <span className="journal-decision-meta">
-                   {decisionListMetaLabel({
-                     kind: d.kind,
-diff --git a/projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx b/projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx
-index f07372e54..5d0de1a34 100644
---- a/projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx
-@@ -6,7 +6,6 @@ import type { ForecastStep } from "@/domains/pilotage/forecast-builder";
- import type { InitialQualificationProjection } from "@/domains/pilotage/initial-qualification-types";
- import type { PilotageProjection } from "@/domains/pilotage/types";
- import {
--  CYCLE_OBJECTIVE_PENDING_LABEL,
-   cycleAcquisIsShown,
-   displayableCycleObjective,
- } from "@/domains/pilotage/cycle-objective-display";
-@@ -728,13 +727,6 @@ function ParcoursPrincipal(props: {
-           <h3 className="mt-1 text-[1.45rem] font-semibold text-[#f3f5ff]">
-             {labelCycle(props.cycle.cycleType)}
-           </h3>
--          <p
--            className="mt-2 text-sm text-[#a3b0c7]"
--            data-testid="trajectory-cycle-objective"
--          >
--            {displayableCycleObjective(props.cycle.objective) ??
--              CYCLE_OBJECTIVE_PENDING_LABEL}
--          </p>
-
-           {/* Page 10 — Acquis / À clarifier ~50/50 (640/646 + gap 24); minmax(0) avoids content min-size collapse. */}
-           <div
-@@ -746,10 +738,10 @@ function ParcoursPrincipal(props: {
-               style={{ minHeight: 157 }}
-               data-testid="trajectory-acquis"
-             >
--              <p className="text-[14px] font-semibold text-[#f3f5ff]">Acquis identifiés</p>
-+              <p className="text-[14px] font-semibold text-[#f3f5ff]">Acquis du Journal</p>
-               {acquisItems.length === 0 ? (
-                 <p className="mt-3 text-[13px] text-[#a3b0c7]" data-testid="trajectory-acquis-empty">
--                  Aucun acquis capitalisé pour ce cycle pour le moment.
-+                  Aucun acquis courant dans le Journal.
-                 </p>
-               ) : (
-                 <ul className="mt-3 space-y-[6px]">
-diff --git a/projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts b/projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts
-index f53970d8e..8ccbb8e57 100644
---- a/projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts
-+++ b/projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts
-@@ -320,6 +320,77 @@ export function decisionExplanationBody(markdown: string | null | undefined): st
-   return raw.replace(/^[^\n]*\n?/, "").trim();
- }
-
-+export function linkExecutionContract(input: {
-+  contract: { id: string; title: string; version: number } | null;
-+  planVersion: number | null;
-+}): { contractId: string | null; contractTitle: string | null; contractVersion: number | null } {
-+  if (!input.contract) {
-+    return { contractId: null, contractTitle: null, contractVersion: input.planVersion };
-+  }
-+  // Each contract version is its own id. A missing plan version still names that row.
-+  // A plan version that disagrees with the row is not a link.
-+  if (input.planVersion != null && input.contract.version !== input.planVersion) {
-+    return { contractId: null, contractTitle: null, contractVersion: input.planVersion };
-+  }
-+  return {
-+    contractId: input.contract.id,
-+    contractTitle: input.contract.title,
-+    contractVersion: input.contract.version,
-+  };
-+}
-+
-+export type DecisionPresentation = {
-+  badge: string;
-+  tone: "ok" | "warn" | "muted";
-+  scopeDetail: string;
-+};
-+
-+/** One reading for the badge and the scope line. Ordinary decisions stay unchanged. */
-+export function decisionPresentation(input: {
-+  kind: string;
-+  state: string;
-+  scope: string;
-+  applicable?: boolean;
-+  superseded: boolean;
-+  attemptStatus?: string | null;
-+}): DecisionPresentation {
-+  const scope = decisionScopeDisplayLabel(input.scope);
-+  if (input.superseded) {
-+    return { badge: "REMPLACÉE", tone: "muted", scopeDetail: `${scope} · remplacée` };
-+  }
-+  const state = input.state.toUpperCase();
-+  if (state.includes("SUSPEND") || input.applicable === false) {
-+    return { badge: "SUSPENDUE", tone: "warn", scopeDetail: `${scope} · non applicable / historique` };
-+  }
-+  const kind = input.kind.trim().toUpperCase();
-+  const attempt = (input.attemptStatus ?? "").toUpperCase();
-+  if (kind === "CURSOR_EXECUTION_REFUSAL") {
-+    return { badge: "REFUS ENREGISTRÉ", tone: "warn", scopeDetail: `${scope} · refus enregistré` };
-+  }
-+  if (kind === "CURSOR_EXECUTION_MANDATE") {
-+    if (attempt === "COMPLETED") {
-+      return { badge: "MANDAT CONSOMMÉ", tone: "muted", scopeDetail: `${scope} · mandat consommé` };
-+    }
-+    if (attempt === "FAILED" || attempt === "CANCELLED") {
-+      return { badge: "MANDAT CLOS", tone: "muted", scopeDetail: `${scope} · mandat clos` };
-+    }
-+    if (!attempt) {
-+      return { badge: "AUTORISATION ENREGISTRÉE", tone: "ok", scopeDetail: `${scope} · état du mandat non établi` };
-+    }
-+    return { badge: "AUTORISATION ACCORDÉE", tone: "ok", scopeDetail: `${scope} · autorisation accordée` };
-+  }
-+  if (
-+    state.includes("ACTIVE") ||
-+    state.includes("EFFECTIVE") ||
-+    state.includes("APPLICABLE") ||
-+    state === "DECIDED" ||
-+    input.applicable === true
-+  ) {
-+    return { badge: "EN VIGUEUR", tone: "ok", scopeDetail: `${scope} · en vigueur` };
-+  }
-+  return { badge: state || "D6", tone: "muted", scopeDetail: `${scope} · ${state || "D6"}` };
-+}
-+
- export function decisionScopeDisplayLabel(scope: string): string {
-   const s = scope.trim().toUpperCase();
-   if (s === "PROJECT") return "Projet";
-diff --git a/projects/sfia-studio-next/web/src/domains/knowledge/journal.ts b/projects/sfia-studio-next/web/src/domains/knowledge/journal.ts
-index 6ac2568a9..015cf6102 100644
---- a/projects/sfia-studio-next/web/src/domains/knowledge/journal.ts
-+++ b/projects/sfia-studio-next/web/src/domains/knowledge/journal.ts
-@@ -29,6 +29,7 @@ import {
-   qualifyProvenanceSource,
-   type ExtendedProvenance,
- } from "@/domains/knowledge/journal-cognition";
-+import { linkExecutionContract } from "@/domains/knowledge/journal-editorial";
- import { buildSupersededDecisionIds } from "@/domains/preparation/project-activity-projection";
- import { StudioError } from "@/lib/http-errors";
- import { newId } from "@/lib/ids";
-@@ -1196,13 +1197,15 @@ async function executionDecisionContext(
-     ));
-   const byContract = new Map(contracts.map((row) => [row.id, row]));
-   for (const [attemptId, plan] of plans) {
--    const contract = plan.contractId ? byContract.get(plan.contractId) : null;
--    const sameVersion = Boolean(contract) && (plan.contractVersion == null || contract!.version === plan.contractVersion);
-+    const linked = linkExecutionContract({
-+      contract: plan.contractId ? byContract.get(plan.contractId) ?? null : null,
-+      planVersion: plan.contractVersion,
-+    });
-     empty.set(attemptId, {
-       attemptStatus: plan.status,
--      contractId: sameVersion ? contract!.id : null,
--      contractTitle: sameVersion ? contract!.title : null,
--      contractVersion: sameVersion ? contract!.version : plan.contractVersion,
-+      contractId: linked.contractId,
-+      contractTitle: linked.contractTitle,
-+      contractVersion: linked.contractVersion,
-     });
-   }
-   return empty;
-diff --git a/projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts b/projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts
-index c8427ea91..0063dc14f 100644
---- a/projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/journal-decision-editorial.test.ts
-@@ -14,7 +14,9 @@ import {
-   editorialSituationNote,
-   decisionExplanationBody,
-   decisionKindDisplayLabel,
-+  decisionPresentation,
-   executionDecisionDisplayTitle,
-+  linkExecutionContract,
-   decisionListMetaLabel,
-   decisionScopeDisplayLabel,
-   parseDecisionEditorial,
-@@ -225,6 +227,40 @@ describe("Journal decision editorial (D6 display-only)", () => {
-       contractTitle: "Traitement des refus d'approbation",
-     })).toBe("Refus de réalisation — Traitement des refus d'approbation");
-     expect(decisionKindDisplayLabel("CURSOR_EXECUTION_MANDATE")).toBe("Autorisation de réalisation");
-+    const consumed = decisionPresentation({
-+      kind: "CURSOR_EXECUTION_MANDATE",
-+      state: "APPLICABLE",
-+      scope: "PROJECT",
-+      applicable: true,
-+      superseded: false,
-+      attemptStatus: "COMPLETED",
-+    });
-+    expect(consumed.badge).toBe("MANDAT CONSOMMÉ");
-+    expect(consumed.scopeDetail).toBe("Projet · mandat consommé");
-+    const refusal = decisionPresentation({
-+      kind: "CURSOR_EXECUTION_REFUSAL",
-+      state: "APPLICABLE",
-+      scope: "PROJECT",
-+      applicable: true,
-+      superseded: false,
-+      attemptStatus: "COMPLETED",
-+    });
-+    expect(refusal.badge).toBe("REFUS ENREGISTRÉ");
-+    expect(refusal.scopeDetail).not.toContain("consommé");
-+    const ordinary = decisionPresentation({
-+      kind: "RECORD_DECISION",
-+      state: "APPLICABLE",
-+      scope: "PROJECT",
-+      applicable: true,
-+      superseded: false,
-+    });
-+    expect(ordinary.badge).toBe("EN VIGUEUR");
-+    const v1 = { id: "tctr_v1", title: "Refus d'approbation", version: 1 };
-+    const v2 = { id: "tctr_v2", title: "Refus d'approbation", version: 2 };
-+    expect(linkExecutionContract({ contract: v1, planVersion: 1 }).contractId).toBe("tctr_v1");
-+    expect(linkExecutionContract({ contract: v2, planVersion: 1 }).contractId).toBeNull();
-+    expect(linkExecutionContract({ contract: v2, planVersion: null }).contractVersion).toBe(2);
-+    expect(linkExecutionContract({ contract: null, planVersion: 2 }).contractTitle).toBeNull();
-   });
-
-   it("keeps the official choice intact and the summary separate", () => {
+ Le badge d'une décision d'exécution suit l'état du mandat, et la version du contrat reste visible à côté du résumé. La carte du cycle actif n'affiche plus de ligne de finalité. Les acquis montrés sont ceux du Journal. B1 et B2 restent en attente, non résolus. Version `0.0.0-dev`. NO RELEASE. Schéma `032_human_expression_anchor`. Aucune migration. RECETTE non modifiée. TRA-01 NOT STARTED. N08 NOT RUN.
 ```
