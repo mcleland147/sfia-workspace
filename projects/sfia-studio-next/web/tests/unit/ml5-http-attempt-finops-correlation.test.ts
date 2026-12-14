@@ -25,6 +25,13 @@ const insertCalls: Array<{
 
 vi.mock("@/db/client", () => ({
   db: {
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: () => Promise.resolve([]),
+        }),
+      }),
+    }),
     insert: () => ({
       values: (row: {
         attemptId?: string | null;

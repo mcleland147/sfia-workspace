@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, socle
+
+Socle de traçabilité et de FinOps sur `feat/next-observability-finops`. Migration additive `033_provider_usage_accounting_scope` appliquée à DEV et à la base de test `sfia_next_e2e`. 2398 observations DEV conservées, sans rôle inventé. RECETTE non migrée. Version `0.0.0-dev`. NO RELEASE. Schéma 033. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN. Le BUILD_ID du runtime DEV est consigné dans le Review Handoff de cet ensemble.
+
 ## ÉTAT COURANT — 14/12/2026 — Réception DEV de la fiabilisation avant N08
 
 **FIABILISATION PRE-N08 — MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) — INTEGRATION AUTHORIZED, NOT YET MERGED.** Le 14/12/2026 Morris a contrôlé le candidat DEV et déclaré le résultat satisfaisant sans ajout. A1/A2/A3 reçus fonctionnellement ; aucune capture indépendante ni recette RECETTE nouvelle attestée. GO explicite de consolidation documentaire sur la branche candidate, intégration Git, livraison, PR, CI, merge et post-merge, sous gates techniques SFIA/ENV-01 ; pas de GO STABLE, release, adoption ni construction TRA-01/N08 par anticipation.

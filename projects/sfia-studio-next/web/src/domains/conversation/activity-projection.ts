@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { conversationTurnCommands, conversations, noraActivityEvents, projects } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
@@ -119,8 +119,9 @@ export async function appendActivityEvent(input: ActivityEventInput) {
         .select({ sequence: noraActivityEvents.sequence })
         .from(noraActivityEvents)
         .where(eq(noraActivityEvents.turnCommandId, input.turnCommandId))
-        .orderBy(asc(noraActivityEvents.sequence))
-    ).at(-1);
+        .orderBy(desc(noraActivityEvents.sequence))
+        .limit(1)
+    )[0];
     const sequence = (last?.sequence ?? 0) + 1;
     const id = newId("nact");
     // Strip obvious secrets from summary/detail before persistence.

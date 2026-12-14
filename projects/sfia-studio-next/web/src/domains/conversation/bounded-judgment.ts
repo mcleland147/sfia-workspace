@@ -528,7 +528,7 @@ async function recordBoundedJudgmentFinops(
           ? "bounded_judgment.decisions"
           : "bounded_judgment.responses_fallback",
       modelRequested: result.usage?.model ?? null,
-      modelApplied: result.usage?.model ?? null,
+      modelApplied: null,
       inputTokens: result.usage?.inputTokens ?? null,
       outputTokens: result.usage?.outputTokens ?? null,
       status: "succeeded",
@@ -544,6 +544,7 @@ async function recordBoundedJudgmentFinops(
       limits: [
         "NOT_D6_HUMAN_DECISION",
         "BOUNDED_JUDGMENT",
+        "MODEL_APPLIED_UNVERIFIED",
         result.source,
         `NAME_${result.name.slice(0, 40)}`,
       ],

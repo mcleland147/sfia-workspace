@@ -81,6 +81,8 @@ export async function runDocumentVisionPunctual(input: {
     });
   }
 
+  const { randomUUID } = await import("node:crypto");
+  const attemptId = randomUUID();
   try {
     const resp = await input.client.responses.create({
       model: input.model ?? "gpt-6.1-terra",
@@ -97,34 +99,63 @@ export async function runDocumentVisionPunctual(input: {
     } catch {
       parsed = null;
     }
+    const reportedModel = (resp as { model?: unknown }).model;
+    const appliedModel =
+      typeof reportedModel === "string" && reportedModel.trim() ? reportedModel.trim() : null;
     const usage = {
       inputTokens: resp.usage?.input_tokens,
       outputTokens: resp.usage?.output_tokens,
       model: input.model ?? "gpt-6.1-terra",
+      modelApplied: appliedModel,
     };
     try {
-      const { randomUUID } = await import("node:crypto");
-      const { recordProviderUsageObservation, buildIdempotencyKey } =
+      const { recordProviderUsageObservation, buildIdempotencyKey, buildAccountingIdempotencyKey } =
         await import("@/domains/conversation/usage-accounting");
+      const { parseObservationContext } = await import("@/domains/conversation/observation-context");
       const fp = visionBytesFingerprint(req.bytes);
-      const attemptId = randomUUID();
+      const lane = process.env.STUDIO_LANE || "DEV";
+      const accountingScopeId = `vision:${attemptId}`;
       await recordProviderUsageObservation({
         operation: "vision.punctual",
         modelRequested: usage.model,
-        modelApplied: usage.model,
+        modelApplied: appliedModel,
         inputTokens: usage.inputTokens ?? null,
         outputTokens: usage.outputTokens ?? null,
+        attemptId,
+        accountingScopeId,
+        accountingRole: "CONTRIBUTION",
+        observedAt: new Date(),
+        observationContext: parseObservationContext({
+          version: 1,
+          mode: "UNKNOWN",
+          actor: "STUDIO",
+          contact: "CONFIRMED",
+          attribution: "UNATTRIBUTED",
+          basis: "NATIVE_REQUEST",
+          coverage: usage.inputTokens == null ? "PARTIAL" : "COMPLETE",
+        }),
+        idempotencyKey: buildAccountingIdempotencyKey({
+          lane,
+          accountingScopeId,
+          slot: "contribution:request:0",
+        }),
+        legacyIdempotencyKeys: [
+          buildIdempotencyKey({
+            granularity: "REQUEST",
+            lane,
+            operation: "vision.punctual",
+            attemptId,
+            callOrdinal: 0,
+          }),
+        ],
         status: text.trim().length > 0 ? "succeeded" : "failed",
         granularity: "REQUEST",
         costCoverage: "PARTIAL",
-        idempotencyKey: buildIdempotencyKey({
-          granularity: "REQUEST",
-          lane: process.env.STUDIO_LANE || "DEV",
-          operation: "vision.punctual",
-          attemptId,
-          callOrdinal: 0,
-        }),
-        limits: [...limits, `BYTES_FP_${fp}`],
+        limits: [
+          ...limits,
+          `BYTES_FP_${fp}`,
+          ...(appliedModel ? [] : ["MODEL_APPLIED_UNVERIFIED"]),
+        ],
       });
     } catch {
       /* FinOps best-effort */

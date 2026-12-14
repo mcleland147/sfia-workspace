@@ -1947,6 +1947,32 @@ export async function runNoraCognitiveTurn(
           useContinuation,
           hasPriorAcquis,
         });
+        if (input.conversationId && input.turnCommandId) {
+          try {
+            const { appendActivityEvent } = await import("./activity-projection");
+            await appendActivityEvent({
+              conversationId: input.conversationId,
+              turnCommandId: input.turnCommandId,
+              ownerPilotId: input.pilotId,
+              phase: "allocation.admission",
+              nature: "OBSERVED",
+              status: "COMPLETED",
+              summary: `Allocation admise ${policy.modelRequested}`,
+              detail: {
+                version: 1,
+                workId: work.id,
+                actor: "STUDIO",
+                proposedModel: work.state.proposedCognitiveModel ?? null,
+                proposedEffort: work.state.proposedCognitiveEffort ?? null,
+                admittedModel: policy.modelRequested,
+                admittedEffort: policy.effortRequested,
+                reasonCodes: policy.reasonCodes.slice(-8),
+              },
+            });
+          } catch {
+            /* allocation fact must not block the invocation */
+          }
+        }
         reply = await generate({
           priorSourceObservations: work.state.sources,
           userText: !useContinuation
@@ -2034,6 +2060,31 @@ export async function runNoraCognitiveTurn(
       if (work.ownerToken) {
         replyUsesDurableIncorporation =
           reply.usage?.provenance !== "substituted-accounting";
+      }
+      const observedProposal = reply.qualification?.proposedCognitiveModel ?? null;
+      if (observedProposal && input.conversationId && input.turnCommandId) {
+        try {
+          const { appendActivityEvent } = await import("./activity-projection");
+          await appendActivityEvent({
+            conversationId: input.conversationId,
+            turnCommandId: input.turnCommandId,
+            ownerPilotId: input.pilotId,
+            generationId: reply.generationId,
+            phase: "allocation.proposal",
+            nature: "OBSERVED",
+            status: "COMPLETED",
+            summary: `Proposition d'allocation ${observedProposal}`,
+            detail: {
+              version: 1,
+              workId: work.id,
+              actor: "NORA",
+              proposedModel: observedProposal,
+              proposedEffort: reply.qualification?.proposedCognitiveEffort ?? null,
+            },
+          });
+        } catch {
+          /* a missed proposal fact stays recoverable from this turn's qualification */
+        }
       }
       const investigation = mergeInvestigationFromReply(
         work.state.intentSummary

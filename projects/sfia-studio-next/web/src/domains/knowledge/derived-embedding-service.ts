@@ -79,43 +79,75 @@ export async function embedQueryText(
   });
   const vector = res.data[0]?.embedding;
   if (!vector?.length) return null;
-  const tokens = res.usage?.total_tokens ?? 0;
+  const reportedTokens = res.usage?.total_tokens;
+  const tokens = typeof reportedTokens === "number" ? reportedTokens : null;
   if (opts?.recordUsage === false) {
-    return { vector, tokens };
+    return { vector, tokens: tokens ?? 0 };
   }
   try {
     const { randomUUID } = await import("node:crypto");
-    const { recordProviderUsageObservation, buildIdempotencyKey } = await import(
-      "@/domains/conversation/usage-accounting"
+    const { recordProviderUsageObservation, buildIdempotencyKey, buildAccountingIdempotencyKey } =
+      await import("@/domains/conversation/usage-accounting");
+    const { parseObservationContext } = await import(
+      "@/domains/conversation/observation-context"
     );
     const fp = contentFingerprint(q).slice(0, 12);
-    // Distinct HTTP consumption ⇒ caller attemptId or fresh UUID (not content FP).
     const attemptId = opts?.attemptId?.trim() || randomUUID();
+    const lane = process.env.STUDIO_LANE || "DEV";
+    const accountingScopeId = `emb:${attemptId}`;
+    const legacyKey = buildIdempotencyKey({
+      granularity: "REQUEST",
+      lane,
+      operation: "embeddings.derived_query",
+      projectId: opts?.projectId ?? undefined,
+      attemptId,
+      callOrdinal: 0,
+    });
     await recordProviderUsageObservation({
       operation: "embeddings.derived_query",
       modelRequested: DERIVED_EMBEDDING_MODEL,
-      modelApplied: DERIVED_EMBEDDING_MODEL,
-      inputTokens: tokens || null,
-      outputTokens: 0,
+      modelApplied: null,
+      inputTokens: tokens,
+      outputTokens: null,
       status: "succeeded",
       granularity: "REQUEST",
       costCoverage: "PARTIAL",
       projectId: opts?.projectId ?? null,
       ownerPilotId: opts?.ownerPilotId ?? null,
-      idempotencyKey: buildIdempotencyKey({
-        granularity: "REQUEST",
-        lane: process.env.STUDIO_LANE || "DEV",
-        operation: "embeddings.derived_query",
-        projectId: opts?.projectId ?? undefined,
-        attemptId,
-        callOrdinal: 0,
+      attemptId,
+      accountingScopeId,
+      accountingRole: "CONTRIBUTION",
+      observedAt: new Date(),
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId,
+        slot: "contribution:request:0",
       }),
-      limits: ["DERIVED_QUERY_EMBED", "EMBEDDING_TARIFF_PARTIAL", `FP_${fp}`],
+      legacyIdempotencyKeys: [legacyKey],
+      observationContext: parseObservationContext({
+        version: 1,
+        mode: "UNKNOWN",
+        actor: "STUDIO",
+        contact: "CONFIRMED",
+        attribution: opts?.projectId ? "EXACT" : "PARTIAL",
+        basis: "NATIVE_REQUEST",
+        coverage: tokens == null ? "PARTIAL" : "COMPLETE",
+        measurementProvenance: { modelApplied: "UNAVAILABLE", tokens: tokens == null ? "UNAVAILABLE" : "PROVIDER" },
+      }),
+      limits: [
+        "DERIVED_QUERY_EMBED",
+        "EMBEDDING_TARIFF_PARTIAL",
+        "MODEL_APPLIED_UNVERIFIED",
+        "EMBEDDING_OUTPUT_NOT_APPLICABLE",
+        "MODEL_APPLIED_UNVERIFIED",
+        "EMBEDDING_OUTPUT_NOT_APPLICABLE",
+        `FP_${fp}`,
+      ],
     });
   } catch {
     /* FinOps best-effort */
   }
-  return { vector, tokens };
+  return { vector, tokens: tokens ?? 0 };
 }
 
 export function collectAdmissibleKnowledgeSources(bundle: Awaited<
@@ -281,9 +313,9 @@ export async function rebuildDerivedIndexFromProjectKnowledge(input: {
     await recordProviderUsageObservation({
       operation: "embeddings.derived_index_rebuild",
       modelRequested: DERIVED_EMBEDDING_MODEL,
-      modelApplied: DERIVED_EMBEDDING_MODEL,
-      inputTokens: emb.usage?.total_tokens ?? null,
-      outputTokens: 0,
+      modelApplied: null,
+      inputTokens: typeof emb.usage?.total_tokens === "number" ? emb.usage.total_tokens : null,
+      outputTokens: null,
       status: "succeeded",
       granularity: "REQUEST",
       costCoverage: "PARTIAL",
@@ -304,6 +336,8 @@ export async function rebuildDerivedIndexFromProjectKnowledge(input: {
         "DERIVED_INDEX_PG",
         "ADMISSIBLE_SOURCES_ONLY",
         "EMBEDDING_TARIFF_PARTIAL",
+        "MODEL_APPLIED_UNVERIFIED",
+        "EMBEDDING_OUTPUT_NOT_APPLICABLE",
         `BACKEND_${derivedEmbeddingBackend().toUpperCase()}`,
       ],
     });
@@ -533,9 +567,9 @@ export async function upsertDerivedAdmissibleSource(input: {
     await recordProviderUsageObservation({
       operation: "embeddings.derived_index_upsert",
       modelRequested: DERIVED_EMBEDDING_MODEL,
-      modelApplied: DERIVED_EMBEDDING_MODEL,
-      inputTokens: emb.usage?.total_tokens ?? null,
-      outputTokens: 0,
+      modelApplied: null,
+      inputTokens: typeof emb.usage?.total_tokens === "number" ? emb.usage.total_tokens : null,
+      outputTokens: null,
       status: "succeeded",
       granularity: "REQUEST",
       costCoverage: "PARTIAL",

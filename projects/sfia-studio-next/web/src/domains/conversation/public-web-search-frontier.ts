@@ -693,7 +693,7 @@ async function executeDirectPublicWebSearch(
           projectId: finops?.projectId ?? null,
           callOrdinal: 0,
         }),
-        errorCategory: String((e as Error)?.message ?? e).slice(0, 120),
+        errorCategory: "WEB_SEARCH_DIRECT_FAILED",
         limits: [
           "WEB_SEARCH_DIRECT_FAILED",
           "USAGE_UNCERTAIN",
@@ -740,6 +740,22 @@ async function executeDirectPublicWebSearch(
       modelRequested,
       durationMs: Date.now() - started,
       callOrdinal: 0,
+      actor: "STUDIO",
+      parentOperationId: finops?.parentGenerationId ?? null,
+      observationContext: {
+        version: 1,
+        mode: "UNKNOWN",
+        actor: "STUDIO",
+        contact: "CONFIRMED",
+        attribution: finops?.cognitiveWorkId || finops?.projectId ? "EXACT" : "PARTIAL",
+        basis: "NATIVE_REQUEST",
+        coverage: searchRequests == null ? "PARTIAL" : "COMPLETE",
+        parentOperationId: finops?.parentGenerationId ?? undefined,
+        serviceMeasures: {
+          webSearchRequests: searchRequests,
+          webSearchBasis: searchRequests == null ? "UNAVAILABLE" : "PROVIDER_TOOL_USAGE",
+        },
+      },
       correlationLimits: [
         searchRequests == null
           ? "WEB_SEARCH_NUM_REQUESTS_UNVERIFIED"

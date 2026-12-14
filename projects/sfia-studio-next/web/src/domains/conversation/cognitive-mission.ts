@@ -76,7 +76,7 @@ function lookup(turn: MissionTurn): TurnBucket | undefined {
 export function launchSpecialistMission(input: {
   turn: MissionTurn;
   parentSignal?: SignalSource;
-  start: (signal: AbortSignal) => Promise<string>;
+  start: (signal: AbortSignal, missionId: string) => Promise<string>;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
   | { ok: false; reason: string } {
@@ -114,7 +114,7 @@ export function launchSpecialistMission(input: {
   };
   let started: Promise<string>;
   try {
-    started = Promise.resolve(input.start(controller.signal));
+    started = Promise.resolve(input.start(controller.signal, missionId));
   } catch (error) {
     mission.detach();
     releaseSlot();
@@ -155,6 +155,18 @@ const SPECIALIST_INSTRUCTIONS = [
   "Tu lis seulement le périmètre reçu et tu rends des constats avec leurs références et leurs limites.",
 ].join("\n");
 
+export type SpecialistAccountingContext = {
+  ownerPilotId?: string | null;
+  projectId?: string | null;
+  preparationId?: string | null;
+  conversationId?: string | null;
+  turnId?: string | null;
+  cognitiveWorkId?: string | null;
+  parentInvocationId?: string | null;
+  parentGenerationId?: string | null;
+  operationId?: string | null;
+};
+
 /** Admitted mission, then an independent child runner. The handle returns before the investigation ends. */
 export function launchPreparedSpecialist(input: {
   turn: MissionTurn;
@@ -167,6 +179,7 @@ export function launchPreparedSpecialist(input: {
   }>;
   parentSignal?: SignalSource;
   maxTurns?: number;
+  accounting?: SpecialistAccountingContext;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
   | { ok: false; reason: string } {
@@ -188,7 +201,7 @@ export function launchPreparedSpecialist(input: {
   return launchSpecialistMission({
     turn: input.turn,
     parentSignal: input.parentSignal,
-    start: (signal) =>
+    start: (signal, missionId) =>
       runWithCognitiveBranchAsync(async () => {
         const admission = assertSdkInvocationAdmission({
           kind: "nora.generate_reply",
@@ -196,12 +209,35 @@ export function launchPreparedSpecialist(input: {
           effort: prepared.effort,
         });
         if (!admission.ok) throw new Error(admission.reason);
-        const result = await run(agent, prepared.prompt, {
-          signal,
-          maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
-        });
-        const output = result.finalOutput;
-        return typeof output === "string" ? output : JSON.stringify(output ?? "");
+        let result: { finalOutput?: unknown } | null = null;
+        const record = async (status: "succeeded" | "failed" | "interrupted") => {
+          if (!input.accounting) return;
+          try {
+            const { recordSpecialistRunUsage } = await import("./usage-accounting");
+            await recordSpecialistRunUsage({
+              runResult: result,
+              missionId,
+              status,
+              modelRequested: prepared.modelId,
+              effortRequested: prepared.effort,
+              ...input.accounting,
+            });
+          } catch {
+            /* observation must not hide the mission result */
+          }
+        };
+        try {
+          result = await run(agent, prepared.prompt, {
+            signal,
+            maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
+          });
+          await record(signal.aborted ? "interrupted" : "succeeded");
+          const output = result.finalOutput;
+          return typeof output === "string" ? output : JSON.stringify(output ?? "");
+        } catch (error) {
+          await record(signal.aborted ? "interrupted" : "failed");
+          throw error;
+        }
       }),
   });
 }
@@ -325,6 +361,7 @@ export function buildIndependentMissionTools(input: {
     invoke?: (runContext: unknown, input: string, details?: unknown) => Promise<unknown>;
   }>;
   parentSignal?: SignalSource;
+  accounting?: SpecialistAccountingContext;
 }) {
   return [
     tool({
@@ -342,6 +379,7 @@ export function buildIndependentMissionTools(input: {
             parentEffort: input.parentEffort,
             readTools: input.readTools,
             parentSignal: input.parentSignal,
+            accounting: input.accounting,
           }),
         ),
     }),

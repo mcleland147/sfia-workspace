@@ -19,6 +19,7 @@ import {
   projectFinOpsWorkMeasures,
   finOpsConfirmedValueLabel,
   finOpsModelDisplayLabel,
+  finOpsSliceModelLabel,
   isFinOpsWorkAttributionConflict,
   sumBillableProviderRequests,
   mapCognitiveWorkStatusLabel,
@@ -905,10 +906,7 @@ export async function loadFinOpsWorkDetail(
           segmentIndex < 0
             ? "Observation non attribuée à un segment"
             : head?.operation?.trim() || `Segment ${String(segmentIndex + 1).padStart(2, "0")}`,
-        model: finOpsModelDisplayLabel({
-          modelApplied: head?.modelApplied,
-          modelRequested: head?.modelRequested,
-        }),
+        model: finOpsSliceModelLabel(slice),
         effort: finOpsConfirmedValueLabel({
           applied: head?.effortApplied,
           requested: head?.effortRequested,

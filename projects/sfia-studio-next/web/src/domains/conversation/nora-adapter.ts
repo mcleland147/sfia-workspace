@@ -33,6 +33,7 @@ import {
   bindProviderContinuityContext,
   ensureFrontierOpenAIClientInstalled,
   getActiveCampaignEnvelope,
+  getFrontierAlsStore,
   getHttpAttemptsSnapshot,
   runWithProviderEmissionStoreAsync,
   summarizeFailedEmissionUsage,
@@ -1524,6 +1525,17 @@ async function runLiveWithToolsInner(
         parentEffort: policy.effortRequested,
         readTools,
         parentSignal,
+        accounting: {
+          ownerPilotId: input.toolScope.pilotId,
+          projectId: input.toolScope.projectId ?? null,
+          preparationId: input.toolScope.preparationId ?? null,
+          conversationId: input.toolScope.activityContext?.conversationId ?? null,
+          turnId: input.toolScope.activityContext?.turnCommandId ?? null,
+          cognitiveWorkId: input.cognitiveWorkId ?? null,
+          parentInvocationId: getFrontierAlsStore()?.invocationId ?? null,
+          parentGenerationId: generationId,
+          operationId: input.toolScope.operationId ?? null,
+        },
       }).map((item) => {
         const named = item as { name?: string; invoke?: (...args: never[]) => Promise<unknown> };
         if (named.name !== "lancer_mission_lecture" || typeof named.invoke !== "function") return item;

@@ -3437,6 +3437,31 @@ export async function postUserMessageAndNora(
                 capitalisation_written: written,
               },
             });
+            try {
+              const { appendActivityEvent } = await import("./activity-projection");
+              await appendActivityEvent({
+                conversationId: reserved.conversationId,
+                turnCommandId: reserved.commandId,
+                ownerPilotId: pilotId,
+                generationId: reply.generationId,
+                phase: "d4.capitalisation",
+                nature: written > 0 ? "COMPLETED" : "OBSERVED",
+                status: written > 0 ? "COMPLETED" : "LIMITED",
+                summary:
+                  written > 0
+                    ? "Capitalisation D4 exécutée"
+                    : "Proposition D4 sans écriture durable",
+                detail: {
+                  version: 1,
+                  operationId: reserved.operationId,
+                  proposals: runnableIds.length,
+                  written,
+                  actor: "NORA",
+                },
+              });
+            } catch {
+              /* activity must not cancel the proprietary effect */
+            }
           }
         } catch {
           capitalisationError = "CAPITALISATION_EXCEPTION";

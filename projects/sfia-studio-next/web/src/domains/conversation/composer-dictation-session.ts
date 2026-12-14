@@ -977,6 +977,22 @@ async function recordDictationFinops(
         ? ["EFFECT_SUBSTITUTED", `LANE_${session.admissionLane}`]
         : ["TARIFF_GPT_LIVE_TRANSCRIBE_ESTIMATED"]),
     ];
+    const { buildAccountingIdempotencyKey } = await import("./usage-accounting");
+    const { parseObservationContext } = await import("./observation-context");
+    const lane = process.env.STUDIO_LANE || "DEV";
+    const accountingScopeId = `dict:${session.sessionId}`;
+    const audioDurationMs = Math.round(
+      (session.pcmBytes / (COMPOSER_DICTATION_PCM_RATE * 2)) * 1000,
+    );
+    const legacyKey = buildIdempotencyKey({
+      granularity: "REQUEST",
+      lane,
+      operation: "audio.composer_dictation",
+      projectId: session.projectId ?? null,
+      preparationId: session.preparationId ?? null,
+      attemptId: session.emissionAttemptId,
+      callOrdinal: 0,
+    });
     await recordProviderUsageObservation({
       operation: "audio.composer_dictation",
       modelRequested: session.modelRequested,
@@ -984,22 +1000,52 @@ async function recordDictationFinops(
       inputTokens: null,
       outputTokens: null,
       status: observationStatus,
-      granularity: "REQUEST",
+      granularity: "SERVICE_SESSION",
       costCoverage,
       projectId: session.projectId ?? null,
       preparationId: session.preparationId ?? null,
       ownerPilotId: session.pilotId,
       estimatedCostUsd: estimatedUsd,
-      idempotencyKey: buildIdempotencyKey({
-        granularity: "REQUEST",
-        lane: process.env.STUDIO_LANE || "DEV",
-        operation: "audio.composer_dictation",
-        projectId: session.projectId ?? null,
-        preparationId: session.preparationId ?? null,
-        attemptId: session.emissionAttemptId,
-        callOrdinal: 0,
+      attemptId: session.emissionAttemptId,
+      durationMs,
+      accountingScopeId,
+      accountingRole: substituted ? "DETAIL" : "CONTRIBUTION",
+      observedAt: new Date(),
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId,
+        slot: "contribution:session",
       }),
-      limits,
+      legacyIdempotencyKeys: [legacyKey],
+      observationContext: parseObservationContext({
+        version: 1,
+        mode: substituted ? "SUBSTITUTED" : "LIVE",
+        actor: "STUDIO",
+        contact: substituted ? "NONE" : "CONFIRMED",
+        attribution: session.projectId || session.preparationId ? "EXACT" : "PARTIAL",
+        basis: "SERVICE_SESSION",
+        coverage: "PARTIAL",
+        sessionId: session.sessionId,
+        detailReason: substituted ? "SUBSTITUTED" : undefined,
+        serviceMeasures: {
+          audioBytes: session.pcmBytes,
+          audioDurationMs,
+          audioBasis: "PCM_ACCEPTED",
+          sessionOutcome:
+            status === "succeeded"
+              ? "SUCCEEDED"
+              : status === "partial"
+                ? "PARTIAL"
+                : status === "cancelled"
+                  ? "CANCELLED"
+                  : status === "expired"
+                    ? "EXPIRED"
+                    : status === "failed"
+                      ? "FAILED"
+                      : "UNKNOWN",
+        },
+      }),
+      limits: substituted ? [...limits, "HTTP_ATTEMPT_CORRELATION_ONLY"] : limits,
     });
     session.finopsRecorded = true;
   } catch (err) {

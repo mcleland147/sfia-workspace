@@ -157,6 +157,8 @@ export type HttpAttemptRecord = {
   measuredCachedInputTokens: number | null;
   measuredReasoningTokens: number | null;
   providerResponseId: string | null;
+  branchId?: string;
+  accountingScopeId?: string;
 };
 
 function unsetMeasuredUsage(): Pick<
@@ -1270,6 +1272,8 @@ export type HttpAttemptSnapshot = {
   measuredCachedInputTokens: number | null;
   measuredReasoningTokens: number | null;
   providerResponseId: string | null;
+  branchId?: string;
+  accountingScopeId?: string;
 };
 
 export type FailedEmissionContact = "COMMITTED" | "UNCERTAIN" | "NONE";
@@ -1377,6 +1381,16 @@ function snapshotOf(rec: HttpAttemptRecord): HttpAttemptSnapshot {
     measuredCachedInputTokens: rec.measuredCachedInputTokens,
     measuredReasoningTokens: rec.measuredReasoningTokens,
     providerResponseId: rec.providerResponseId,
+    branchId: rec.branchId,
+    accountingScopeId: rec.accountingScopeId,
+  };
+}
+
+function attemptBranchIdentity(): { branchId: string; accountingScopeId: string } {
+  const invocationId = store().invocationId;
+  return {
+    branchId: invocationId,
+    accountingScopeId: `inv:${invocationId}`,
   };
 }
 
@@ -1387,6 +1401,13 @@ export type EmissionObservation = {
 };
 
 /** Attempts visible now, including a child that has not returned yet. */
+/** Attempts owned by the current invocation, excluding the shared parent/child bag. */
+export function observeOwnAttempts(): HttpAttemptSnapshot[] {
+  const current = getFrontierAlsStore();
+  if (!current) return [];
+  return [...current.attempts.values()].map(snapshotOf);
+}
+
 export function observeEmissions(): EmissionObservation {
   const current = getFrontierAlsStore();
   if (!current) return { attempts: [], collectionComplete: true };
@@ -2013,6 +2034,7 @@ export function reserveHttpEmission(input: {
       modelHint: model || null,
       createdAtMs: Date.now(),
       ...unsetMeasuredUsage(),
+      ...attemptBranchIdentity(),
     });
     shareStoredAttempt(attemptId);
     return {
@@ -2074,6 +2096,7 @@ export function reserveHttpEmission(input: {
       modelHint: model || null,
       createdAtMs: Date.now(),
       ...unsetMeasuredUsage(),
+      ...attemptBranchIdentity(),
     });
     shareStoredAttempt(attemptId);
     return {
@@ -2321,6 +2344,7 @@ export function reserveHttpEmission(input: {
     modelHint: model || null,
     createdAtMs: Date.now(),
     ...unsetMeasuredUsage(),
+    ...attemptBranchIdentity(),
   });
   shareStoredAttempt(attemptId);
 
@@ -3157,6 +3181,7 @@ export function createFrontierAwareFetch(
           hold: {
             emissionId: reservation.attemptId,
             branchId: alsStore.invocationId,
+            accountingScopeId: `inv:${alsStore.invocationId}`,
             phase: "RESERVED",
             reservedInput: reservation.reservedInputTokens,
             reservedOutput: reservation.reservedOutputTokens,

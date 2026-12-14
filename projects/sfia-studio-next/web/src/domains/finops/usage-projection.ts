@@ -48,7 +48,9 @@ export function isHttpAttemptCorrelationCompanion(row: {
 
 export function isBillableFinOpsObservationRow(row: {
   limitsJson?: string[] | null;
+  accountingRole?: string | null;
 }): boolean {
+  if (row.accountingRole === "DETAIL") return false;
   return !limitsJsonMarksHttpAttemptCorrelationOnly(row.limitsJson);
 }
 
@@ -135,6 +137,20 @@ export function finOpsModelDisplayLabel(input: {
   if (requested) return `${requested} (demandé)`;
   if (applied === "UNVERIFIED") return "non vérifié";
   return null;
+}
+
+/** A segment that mixes several models is not attributed to the first row. */
+export function finOpsSliceModelLabel(
+  slice: Array<{ modelApplied?: string | null; modelRequested?: string | null }>,
+): string | null {
+  const labels = new Set<string>();
+  for (const row of slice) {
+    const label = finOpsModelDisplayLabel(row);
+    if (label) labels.add(label);
+  }
+  if (labels.size === 0) return null;
+  if (labels.size > 1) return "Mixte — ventilation non établie";
+  return [...labels][0]!;
 }
 
 /** Subtext under « Couverture mesure » — avoids 100 % / 0 % estimation mismatch without lying. */
