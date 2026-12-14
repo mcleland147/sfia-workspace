@@ -1,6 +1,6 @@
-## ÉTAT COURANT — 15/12/2026 — dictée, cause d'expiration
+## ÉTAT COURANT — 15/12/2026 — dictée livrée sur DEV, REAL réservé
 
-La tentative DEV `dict:c549102e-e9ee-4524-8082-912fab7482d9` a duré 11354 ms, sans audio, statut failed. Ce délai correspond à l'attente de `session.updated` (10 s) après ouverture du socket, pas au délai de 15 s. Le code d'erreur n'était pas journalisé. Une ouverture échouée était comptée comme un contact confirmé. Correctif local, non livré. RECETTE non modifiée. Aucune nouvelle session fournisseur. REAL NOT PROVEN.
+Le contact fournisseur n'est plus déduit de l'acceptation de `session.updated`. Un refus explicite est un contact confirmé et une session échouée. Une tentative sans réponse attestée reste incertaine. Un buffer non envoyé n'est pas un coût connu. Source servie `8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb`. Arbre web `29386db30a50f94b6b655f1a815a0ba1cc955ed1`. BUILD_ID `LAgowTj62v4Q-czFB5ZGl`. DEV `http://127.0.0.1:3100`, écoute pid 28671. Le micro est proposé. Aucune session fournisseur ouverte dans ce cycle. L'enveloppe `SFIA_DICTATION_PROOF_ENVELOPE` n'est pas armée. `SFIA_COMPOSER_DICTATION=1` conservé. RECETTE pid 39419, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, schéma 032, non modifiée. Version `0.0.0-dev`. NO RELEASE. REAL NOT PROVEN.
 
 ## ÉTAT COURANT — 14/12/2026 — clôture conversationnelle livrée
 
