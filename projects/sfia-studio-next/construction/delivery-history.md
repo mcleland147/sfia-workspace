@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — TRA-01 activité LIVE
+
+Activité LIVE de Nora sur `feat/next-observability-finops`. Source construite `538fcc04beaa9b7e96c5a4bba78eb64044d63412`. Arbre web `9d210c898282f2cf2b508350b4a25e29485e6d48`. BUILD_ID `gR4nS-ryerTiE0_G3HkCW`. DEV `http://127.0.0.1:3100`, pid 94325. Un agrégat sans mesure ne remplace plus une contribution native certaine. Le bandeau reste fermé jusqu'à « Activité détaillée ». L'historique de réponse utilise la même projection. Les lectures d'activité sont paginées. Version `0.0.0-dev`. NO RELEASE. Schéma 033 inchangé. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. N08 NOT RUN. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 14/12/2026 — TRA-01 intégrité comptable
 
 Correctif C1–C3 sur `feat/next-observability-finops`. Source construite `5fa6c1630fddbf1404d42a002cb04209a70c0c6d`. Arbre web `4378f64b99db0d3e6a2ed04989082224e1cab6db`. BUILD_ID `l4s5Yf2ZMEcOvLze2Oaqr`. DEV `http://127.0.0.1:3100`, pid 47397. Un détail partiel ne remplace plus un agrégat fiable. Nora lie son périmètre avant l'émission. Une recherche WEB restaure le périmètre du parent. Les totaux de tokens et de coût restent partiels lorsqu'une limite non résolue est portée par un détail. Schéma 033 inchangé. Version `0.0.0-dev`. NO RELEASE. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. N08 NOT RUN.
