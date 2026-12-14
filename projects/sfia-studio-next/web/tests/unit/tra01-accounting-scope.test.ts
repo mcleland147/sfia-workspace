@@ -2,8 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   attemptsIncludeForeignBranch,
   buildAccountingIdempotencyKey,
+  decideAccountingRepresentation,
   selectAccountingAttempts,
 } from "@/domains/conversation/usage-accounting";
+import {
+  bindAccountingScope,
+  runWithProviderEmissionStore,
+} from "@/domains/conversation/provider-emission-frontier";
+import { aggregateEstimatedCost } from "@/domains/finops/usage-projection";
 import { parseObservationContext } from "@/domains/conversation/observation-context";
 import {
   aggregateTokenTotal,
@@ -157,5 +163,59 @@ describe("TRA-01 accounting scope", () => {
     ]);
     expect(total.kind).toBe("partial");
     if (total.kind === "partial") expect(total.value).toBe(350_000);
+    const cost = aggregateEstimatedCost([
+      {
+        accountingRole: "DETAIL",
+        estimatedCostUsd: "9",
+        costCoverage: "KNOWN",
+        limitsJson: ["OVERLAP_UNRESOLVED", "HTTP_ATTEMPT_CORRELATION_ONLY"],
+      },
+      {
+        accountingRole: "CONTRIBUTION",
+        estimatedCostUsd: "1.5",
+        costCoverage: "KNOWN",
+        limitsJson: [],
+      },
+    ]);
+    expect(cost.kind).toBe("partial");
+    if (cost.kind === "partial") expect(cost.value).toBe(1.5);
+  });
+
+  it("does not let a partial request replace a reliable aggregate", () => {
+    const decision = decideAccountingRepresentation({
+      granularity: "REQUEST",
+      limits: ["NATIVE_BRANCH_MEASURE"],
+      lane: "DEV",
+      siblings: [
+        {
+          id: "agg",
+          granularity: "GENERATION_AGGREGATE",
+          accountingRole: "CONTRIBUTION",
+          limitsJson: [],
+          lane: "DEV",
+        },
+      ],
+    });
+    expect(decision).toEqual({
+      role: "DETAIL",
+      demoteIds: [],
+      detailReason: "PARTIAL_NOT_REPLACEMENT",
+    });
+  });
+
+  it("restores the parent accounting scope after a nested bind", () => {
+    runWithProviderEmissionStore(() => {
+      expect(bindAccountingScope("gen:parent")).toBeNull();
+      expect(bindAccountingScope("web:child")).toBe("gen:parent");
+      expect(bindAccountingScope("gen:parent")).toBe("web:child");
+    });
+  });
+
+  it("does not attribute an unscoped attempt to a named accounting scope", () => {
+    const selected = selectAccountingAttempts(
+      [attempt({ attemptId: "bare", branchId: "root-1" })],
+      { invocationId: "root-1", accountingScopeId: "gen:parent" },
+    );
+    expect(selected).toEqual([]);
   });
 });

@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — TRA-01 intégrité comptable
+
+Correctif C1–C3 sur `feat/next-observability-finops`. Un détail partiel ne remplace plus un agrégat fiable. Nora lie son périmètre avant l'émission. Une recherche WEB restaure le périmètre du parent. Les totaux de tokens et de coût restent partiels lorsqu'une limite non résolue est portée par un détail. Schéma 033 inchangé. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. B1 et B2 restent ouverts. N08 NOT RUN. Le BUILD_ID est consigné après construction.
+
 ## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, consolidation
 
 Consolidation des écarts E1 à E6 sur `feat/next-observability-finops`. Source construite `32e9c79acb8e46af00a231175170e7f2b8bf2bb8`. Arbre web `5fab1ebff0a26ced34d85ce6741acc30ab7236c3`. BUILD_ID `o07HSRYd0P7Sa0hxMq3FB`. DEV `http://127.0.0.1:3100`, pid 27908. Schéma `033_provider_usage_accounting_scope`, aucune nouvelle migration. Version `0.0.0-dev`. NO RELEASE. Chaque recherche WEB a son propre périmètre. Une seule représentation additive par périmètre, écrite sous verrou de transaction. Un agrégat ambigu reste hors des totaux, et sa limite reste visible. La sauvegarde d'avant migration a été restaurée sur une base isolée puis supprimée : 2398 observations, schéma sans les colonnes 033. DEV et RECETTE n'ont pas été restaurés. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN.

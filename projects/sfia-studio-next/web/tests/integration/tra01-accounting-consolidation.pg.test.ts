@@ -98,8 +98,8 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
     if (total.kind === "known" || total.kind === "partial") expect(total.value).toBe(11);
   });
 
-  it("replaces an aggregate with request detail without adding both", async () => {
-    const scope = `gen:transition-${Date.now()}`;
+  it("keeps a reliable aggregate when a later detail covers only part of it", async () => {
+    const scope = `gen:partial-${Date.now()}`;
     const lane = "DEV";
     await recordProviderUsageObservation({
       lane,
@@ -141,10 +141,105 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
       .where(eq(providerUsageObservations.accountingScopeId, scope));
     const aggregate = rows.find((row) => row.granularity === "GENERATION_AGGREGATE");
     const request = rows.find((row) => row.granularity === "REQUEST");
-    expect(aggregate?.accountingRole).toBe("DETAIL");
-    expect(request?.accountingRole).toBe("CONTRIBUTION");
+    expect(aggregate?.accountingRole).toBe("CONTRIBUTION");
+    expect(request?.accountingRole).toBe("DETAIL");
     const total = aggregateTokenTotal(rows);
-    expect(total.kind === "known" || total.kind === "partial").toBe(true);
-    if (total.kind === "known" || total.kind === "partial") expect(total.value).toBe(150);
+    expect(total).toEqual({ kind: "known", value: 500 });
+  });
+
+  it("replaces an aggregate only when the request set is attested exhaustive", async () => {
+    const scope = `gen:exhaustive-${Date.now()}`;
+    const lane = "DEV";
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "succeeded",
+      granularity: "GENERATION_AGGREGATE",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 500,
+      outputTokens: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:aggregate",
+      }),
+      limits: [],
+    });
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "succeeded",
+      granularity: "REQUEST",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 200,
+      outputTokens: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:request:covered",
+      }),
+      limits: ["EXHAUSTIVE_REQUEST_COVERAGE"],
+    });
+    const rows = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.accountingScopeId, scope));
+    expect(rows.find((row) => row.granularity === "GENERATION_AGGREGATE")?.accountingRole).toBe(
+      "DETAIL",
+    );
+    expect(rows.find((row) => row.granularity === "REQUEST")?.accountingRole).toBe("CONTRIBUTION");
+    expect(aggregateTokenTotal(rows)).toEqual({ kind: "known", value: 200 });
+  });
+
+  it("lets a later reliable aggregate replace earlier partial requests", async () => {
+    const scope = `gen:later-${Date.now()}`;
+    const lane = "DEV";
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "succeeded",
+      granularity: "REQUEST",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 150,
+      outputTokens: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:request:early",
+      }),
+      limits: ["NATIVE_BRANCH_MEASURE"],
+    });
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "succeeded",
+      granularity: "GENERATION_AGGREGATE",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 500,
+      outputTokens: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:aggregate",
+      }),
+      limits: [],
+    });
+    const rows = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.accountingScopeId, scope));
+    expect(rows.find((row) => row.granularity === "REQUEST")?.accountingRole).toBe("DETAIL");
+    expect(rows.find((row) => row.granularity === "GENERATION_AGGREGATE")?.accountingRole).toBe(
+      "CONTRIBUTION",
+    );
+    expect(aggregateTokenTotal(rows)).toEqual({ kind: "known", value: 500 });
   });
 });

@@ -654,7 +654,7 @@ async function executeDirectPublicWebSearch(
     }
     const { bindAccountingScope } = await import("./provider-emission-frontier");
     const webScope = `web:${generationId}`;
-    bindAccountingScope(webScope);
+    const previousScope = bindAccountingScope(webScope);
     try {
       response = await client.responses.create({
         model: modelRequested,
@@ -668,7 +668,7 @@ async function executeDirectPublicWebSearch(
         input: query,
       });
     } finally {
-      bindAccountingScope(null);
+      bindAccountingScope(previousScope);
     }
   } catch (e) {
     // FinOps — record failed attempt (uncertain usage when SDK has none).

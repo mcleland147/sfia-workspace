@@ -598,3 +598,14 @@ Cette section constate l'implémentation. Elle ne modifie pas P1, P2 ou P3.
 - `observedAt` n'est renseigné que lorsqu'un instant d'occurrence est connu. L'heure d'insertion reste `createdAt`.
 - Les totaux FinOps ignorent `DETAIL`. Les limites de couverture portées par ces lignes, dont `OVERLAP_UNRESOLVED`, maintiennent un total partiel.
 - Aucune nouvelle table et aucune modification de la migration 033.
+
+## 18. As-built — intégrité comptable du 14/12/2026
+
+Cette section constate le correctif C1–C3. Elle ne modifie pas P1, P2 ou P3.
+
+- Un détail partiel ne remplace pas un agrégat fiable du même périmètre. Il est enregistré en `DETAIL` avec `PARTIAL_NOT_REPLACEMENT`.
+- Un ensemble de requêtes ne remplace l'agrégat que s'il porte `EXHAUSTIVE_REQUEST_COVERAGE`. Le déclassement a lieu après une insertion réussie.
+- Un agrégat fiable arrivé après des mesures partielles devient la contribution. Les mesures partielles deviennent des détails.
+- Nora lie `gen:<generationId>` avant ses émissions. Une recherche WEB restaure le périmètre précédent, y compris après erreur.
+- Une tentative sans périmètre n'est pas attribuée à un scope nommé par sa seule branche.
+- Les totaux de tokens et de coût lisent les limites des observations non additives. Une représentation remplacée (`SUPERSEDED_REPRESENTATION`) ne dégrade pas une couverture fiable. `OVERLAP_UNRESOLVED` la laisse partielle.

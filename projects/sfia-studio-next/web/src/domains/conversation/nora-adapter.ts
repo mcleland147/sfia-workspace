@@ -35,6 +35,7 @@ import {
   getActiveCampaignEnvelope,
   getFrontierAlsStore,
   getHttpAttemptsSnapshot,
+  bindAccountingScope,
   runWithProviderEmissionStoreAsync,
   summarizeFailedEmissionUsage,
 } from "./provider-emission-frontier";
@@ -3123,7 +3124,9 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
     // When SFIA_G_LIVE_API / SFIA_G_WEB_PUBLIC is set (DEV qualify), attach the process
     // campaign envelope so multi-request LIVE stays under opposable §12 limits.
     return stampCkiDelivery(
-      await runWithProviderEmissionStoreAsync(() => {
+      await runWithProviderEmissionStoreAsync(async () => {
+        const previousScope = bindAccountingScope(`gen:${generationId}`);
+        try {
         attachConfiguredLiveCampaignFromEnv();
         // D3 remains SoT — bind work/checkpoint into frontier ALS.
         // Native previous_response_id stays OFF unless mode=native + compatible chain.
@@ -3165,9 +3168,12 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
           void plan;
         }
         if (input.attachmentQualificationOnly === true) {
-          return runAttachmentQualification(input, generationId, policy);
+          return await runAttachmentQualification(input, generationId, policy);
         }
-        return runLiveWithTools(input, generationId, policy);
+        return await runLiveWithTools(input, generationId, policy);
+        } finally {
+          bindAccountingScope(previousScope);
+        }
       }),
       input.ckiDelivery,
       true,

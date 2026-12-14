@@ -16,6 +16,7 @@ import {
   effectiveFinOpsProjectId,
   effectiveFinOpsProjectIdForWork,
   filterBillableFinOpsRows,
+  isBillableFinOpsObservationRow,
   projectFinOpsWorkMeasures,
   finOpsConfirmedValueLabel,
   finOpsModelDisplayLabel,
@@ -710,7 +711,7 @@ export async function loadFinOpsWorks(
   };
   const rows = await loadObservations(pilotId, input);
   const byWork = new Map<string, ObservationRow[]>();
-  for (const r of filterBillableFinOpsRows(rows)) {
+  for (const r of rows) {
     if (!r.cognitiveWorkId) continue;
     const list = byWork.get(r.cognitiveWorkId) ?? [];
     list.push(r);
@@ -894,16 +895,16 @@ export async function loadFinOpsWorkDetail(
   const title = work.objective?.trim() || "Travail cognitif";
   const bySegment = new Map<number, ObservationRow[]>();
   const unattributed: ObservationRow[] = [];
-  for (const r of billableRows) {
+  for (const r of rows) {
     if (r.segmentIndex == null) {
-      unattributed.push(r);
+      if (isBillableFinOpsObservationRow(r)) unattributed.push(r);
       continue;
     }
     const list = bySegment.get(r.segmentIndex) ?? [];
     list.push(r);
     bySegment.set(r.segmentIndex, list);
   }
-  const measures = projectFinOpsWorkMeasures(billableRows);
+  const measures = projectFinOpsWorkMeasures(rows);
   const segments: FinOpsWorkSegment[] = [...bySegment.entries()]
     .sort(([a], [b]) => a - b)
     .map(([segmentIndex, slice]) => {
@@ -949,8 +950,8 @@ export async function loadFinOpsWorkDetail(
     projectName,
     statusLabel: mapCognitiveWorkStatusLabel(work.status),
     kpis: {
-      estimatedCostUsd: aggregateEstimatedCost(billableRows),
-      totalTokens: aggregateTokenTotal(billableRows),
+      estimatedCostUsd: aggregateEstimatedCost(rows),
+      totalTokens: aggregateTokenTotal(rows),
       providerRequests,
       segmentCount,
     },

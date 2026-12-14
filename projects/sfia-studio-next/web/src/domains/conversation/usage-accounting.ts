@@ -186,10 +186,9 @@ export function selectAccountingAttempts(
     const branch = invocationOrScope.invocationId?.trim() || "";
     return attempts.filter((attempt) => {
       const attemptScope = attempt.accountingScopeId?.trim() || "";
-      if (scope && attemptScope) return attemptScope === scope;
-      if (attemptScope && scope && attemptScope !== scope) return false;
-      if (attemptScope && !scope) return false;
-      if (!branch) return !attemptScope;
+      if (scope) return attemptScope === scope;
+      if (attemptScope) return false;
+      if (!branch) return false;
       return !attempt.branchId || attempt.branchId === branch;
     });
   }
@@ -205,6 +204,97 @@ export function attemptsIncludeForeignBranch(
   const current = invocationId?.trim() || "";
   if (!current) return false;
   return attempts.some((attempt) => Boolean(attempt.branchId) && attempt.branchId !== current);
+}
+
+/**
+ * A foreign accounting scope is its own emission. It does not, by itself,
+ * mean the parent SDK aggregate includes those tokens.
+ * An unscoped attempt on another branch can. That overlap stays unresolved.
+ */
+export function attemptsImplyUnresolvedOverlap(
+  attempts: readonly HttpAttemptSnapshot[],
+  input: { invocationId?: string | null; accountingScopeId?: string | null },
+): boolean {
+  const branch = input.invocationId?.trim() || "";
+  return attempts.some((attempt) => {
+    if (attempt.accountingScopeId?.trim()) return false;
+    return Boolean(branch) && Boolean(attempt.branchId) && attempt.branchId !== branch;
+  });
+}
+
+export const EXHAUSTIVE_REQUEST_COVERAGE = "EXHAUSTIVE_REQUEST_COVERAGE";
+
+type ScopeSibling = {
+  id: string;
+  granularity: string | null;
+  accountingRole: string | null;
+  limitsJson: string[] | null;
+  lane: string | null;
+};
+
+function isAdditiveContribution(row: {
+  accountingRole?: string | null;
+  limitsJson?: string[] | null;
+}): boolean {
+  return (
+    row.accountingRole === "CONTRIBUTION" &&
+    !row.limitsJson?.includes("HTTP_ATTEMPT_CORRELATION_ONLY") &&
+    !row.limitsJson?.includes("GENERATION_DURATION_ONLY")
+  );
+}
+
+/**
+ * Pick the representation that is actually covered.
+ * A partial request does not replace a reliable aggregate.
+ * An exhaustive attested request set does. A reliable aggregate
+ * replaces earlier partial requests. Nothing is demoted before insert.
+ */
+export function decideAccountingRepresentation(input: {
+  granularity: string;
+  limits: readonly string[];
+  lane?: string | null;
+  siblings: ScopeSibling[];
+}): { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } {
+  const limits = input.limits;
+  const lane = input.lane?.trim() || "";
+  const siblings = input.siblings.filter(
+    (row) => !lane || !row.lane || row.lane === lane,
+  );
+  const additive = siblings.filter(isAdditiveContribution);
+  const aggregates = additive.filter((row) => row.granularity === "GENERATION_AGGREGATE");
+  const requests = additive.filter((row) => row.granularity === "REQUEST");
+  const addingRequests =
+    input.granularity === "REQUEST" && !limits.includes("HTTP_ATTEMPT_CORRELATION_ONLY");
+  const addingAggregate =
+    input.granularity === "GENERATION_AGGREGATE" &&
+    !limits.includes("GENERATION_DURATION_ONLY");
+  const exhaustive = limits.includes(EXHAUSTIVE_REQUEST_COVERAGE);
+  const ambiguous = limits.includes("OVERLAP_UNRESOLVED");
+  const keep: { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } =
+    { role: "CONTRIBUTION", demoteIds: [], detailReason: null };
+
+  if (addingAggregate && ambiguous) {
+    return { role: "DETAIL", demoteIds: [], detailReason: "OVERLAP_UNRESOLVED" };
+  }
+  if (addingAggregate && aggregates.length > 0) {
+    return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
+  }
+  if (
+    addingAggregate &&
+    requests.some((row) => row.limitsJson?.includes(EXHAUSTIVE_REQUEST_COVERAGE))
+  ) {
+    return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
+  }
+  if (addingAggregate && requests.length > 0) {
+    return { role: "CONTRIBUTION", demoteIds: requests.map((row) => row.id), detailReason: null };
+  }
+  if (addingRequests && exhaustive && aggregates.length > 0) {
+    return { role: "CONTRIBUTION", demoteIds: aggregates.map((row) => row.id), detailReason: null };
+  }
+  if (addingRequests && aggregates.length > 0 && !exhaustive) {
+    return { role: "DETAIL", demoteIds: [], detailReason: "PARTIAL_NOT_REPLACEMENT" };
+  }
+  return keep;
 }
 
 /**
@@ -790,54 +880,33 @@ export async function recordProviderUsageObservation(
 
   let accountingRole = input.accountingRole ?? null;
   let limitsForRow = mergedLimits;
+  let demoteIds: string[] = [];
   if (input.accountingScopeId && accountingRole === "CONTRIBUTION") {
+    const lane = input.lane ?? (process.env.STUDIO_LANE?.trim().toUpperCase() || "UNKNOWN");
     const siblings = await activeDb()
       .select({
         id: providerUsageObservations.id,
         granularity: providerUsageObservations.granularity,
         accountingRole: providerUsageObservations.accountingRole,
         limitsJson: providerUsageObservations.limitsJson,
+        lane: providerUsageObservations.lane,
       })
       .from(providerUsageObservations)
       .where(eq(providerUsageObservations.accountingScopeId, input.accountingScopeId));
-    const additive = siblings.filter(
-      (row) =>
-        row.accountingRole === "CONTRIBUTION" &&
-        !row.limitsJson?.includes("HTTP_ATTEMPT_CORRELATION_ONLY") &&
-        !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
-    );
-    const addingRequests =
-      input.granularity === "REQUEST" && !limitsForRow.includes("HTTP_ATTEMPT_CORRELATION_ONLY");
-    const addingAggregate =
-      input.granularity === "GENERATION_AGGREGATE" &&
-      !limitsForRow.includes("GENERATION_DURATION_ONLY");
-    if (
-      addingAggregate &&
-      additive.some(
-        (row) => row.granularity === "REQUEST" || row.granularity === "GENERATION_AGGREGATE",
-      )
-    ) {
-      accountingRole = "DETAIL";
+    const decision = decideAccountingRepresentation({
+      granularity: input.granularity,
+      limits: limitsForRow,
+      lane,
+      siblings,
+    });
+    accountingRole = decision.role;
+    demoteIds = decision.demoteIds;
+    if (decision.role === "DETAIL" && decision.detailReason) {
       limitsForRow = uniqueLimits([
         ...limitsForRow,
         "HTTP_ATTEMPT_CORRELATION_ONLY",
-        "SUPERSEDED_REPRESENTATION",
+        decision.detailReason,
       ]);
-    }
-    if (addingRequests) {
-      for (const row of additive.filter((item) => item.granularity === "GENERATION_AGGREGATE")) {
-        await activeDb()
-          .update(providerUsageObservations)
-          .set({
-            accountingRole: "DETAIL",
-            limitsJson: uniqueLimits([
-              ...(row.limitsJson ?? []),
-              "HTTP_ATTEMPT_CORRELATION_ONLY",
-              "SUPERSEDED_REPRESENTATION",
-            ]),
-          })
-          .where(eq(providerUsageObservations.id, row.id));
-      }
     }
   }
 
@@ -890,6 +959,31 @@ export async function recordProviderUsageObservation(
     .returning({ id: providerUsageObservations.id });
 
   if (inserted.length > 0) {
+    if (demoteIds.length > 0) {
+      const current = await activeDb()
+        .select({
+          id: providerUsageObservations.id,
+          limitsJson: providerUsageObservations.limitsJson,
+          lane: providerUsageObservations.lane,
+        })
+        .from(providerUsageObservations)
+        .where(inArray(providerUsageObservations.id, demoteIds));
+      const lane = input.lane ?? null;
+      for (const row of current) {
+        if (lane && row.lane && row.lane !== lane) continue;
+        await activeDb()
+          .update(providerUsageObservations)
+          .set({
+            accountingRole: "DETAIL",
+            limitsJson: uniqueLimits([
+              ...(row.limitsJson ?? []),
+              "HTTP_ATTEMPT_CORRELATION_ONLY",
+              "SUPERSEDED_REPRESENTATION",
+            ]),
+          })
+          .where(eq(providerUsageObservations.id, row.id));
+      }
+    }
     return { inserted: true, id: inserted[0]!.id };
   }
   // Conflict / no-op: never return a fabricated UUID that was not persisted.
@@ -1385,7 +1479,10 @@ async function recordNoraProviderUsageWithHttpCorrelationBody(
       httpAttempts,
     );
   }
-  const foreignBranch = attemptsIncludeForeignBranch(visible, invocationId);
+  const foreignBranch = attemptsImplyUnresolvedOverlap(visible, {
+    invocationId,
+    accountingScopeId: resolvedAccountingScopeId(input),
+  });
   if (foreignBranch) {
     input = {
       ...input,

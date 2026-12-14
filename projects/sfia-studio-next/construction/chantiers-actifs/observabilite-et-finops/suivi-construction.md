@@ -61,6 +61,14 @@ Sur le tour le plus chargé de DEV, 291 événements : lire toutes les séquence
 
 La sauvegarde `/tmp/tra01-dev-before-033-20261214-140227.dump` a été restaurée sur `tra01_restore_check`, puis cette base a été supprimée. 2398 observations, colonne 033 absente. DEV n'a pas été écrasé.
 
+## Intégrité comptable du 14/12/2026
+
+| Écart | Correction |
+| --- | --- |
+| C1 | Un agrégat fiable de 500 reste la contribution si un détail de 150 n'est pas attesté exhaustif. Le remplacement n'a lieu qu'avec `EXHAUSTIVE_REQUEST_COVERAGE`, et seulement après insertion réussie. |
+| C2 | Nora lie `gen:<generationId>` avant ses émissions. Le WEB restaure le scope précédent. Une tentative sans scope n'entre pas dans un périmètre nommé. |
+| C3 | Le coût estimé et les listes de travaux lisent les limites des détails. Une représentation remplacée ne dégrade pas la couverture. `OVERLAP_UNRESOLVED` la laisse partielle. |
+
 ## Réserves
 
 Le modèle appliqué reste non vérifié lorsque le fournisseur ne l'atteste pas. Le chevauchement parent/enfant non résolu exclut l'agrégat ambigu des totaux : le total peut être partiel plutôt que doublé. B1 et B2 ne sont pas qualifiés LIVE. Le test unitaire qui attend zéro tentative HTTP tant que l'émission est seulement réservée échouait déjà sur le code d'origine de la branche. Le tarif dictée 0,017 USD/min n'est pas revérifié.

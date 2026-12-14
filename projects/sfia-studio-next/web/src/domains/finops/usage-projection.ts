@@ -299,6 +299,7 @@ export type CostRow = {
   estimatedCostUsd: string | null;
   costCoverage: string;
   limitsJson?: string[] | null;
+  accountingRole?: string | null;
 };
 
 export type TokenRow = {
@@ -325,7 +326,12 @@ export function aggregateEstimatedCost(rows: CostRow[]): MeasuredValue<number> {
   const billable = filterBillableFinOpsRows(rows).filter(
     (row) => !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
   );
-  if (billable.length === 0) return { kind: "empty" };
+  const coverageLimits = finOpsCoverageLimits(rows);
+  if (billable.length === 0) {
+    return coverageLimits.length
+      ? { kind: "unknown", reason: coverageLimits.join(", ") }
+      : { kind: "empty" };
+  }
   let sum = 0;
   let hasKnown = false;
   let hasUnknown = false;
@@ -347,13 +353,17 @@ export function aggregateEstimatedCost(rows: CostRow[]): MeasuredValue<number> {
     hasKnown = true;
   }
   if (!hasKnown) return { kind: "unknown", reason: "Aucun coût mesuré" };
-  if (hasUnknown || hasPartial) {
+  if (hasUnknown || hasPartial || coverageLimits.length) {
     return {
       kind: "partial",
       value: sum,
-      note: hasUnknown
-        ? "Certains coûts restent inconnus"
-        : "Certains coûts sont partiels",
+      note: [
+        hasUnknown ? "Certains coûts restent inconnus" : "",
+        !hasUnknown && hasPartial ? "Certains coûts sont partiels" : "",
+        ...coverageLimits,
+      ]
+        .filter(Boolean)
+        .join(", "),
     };
   }
   return { kind: "known", value: sum };
@@ -365,16 +375,24 @@ const COVERAGE_LIMITS = [
   "EMISSION_COLLECTION_INCOMPLETE",
   "USAGE_UNCERTAIN",
   "PER_REQUEST_USAGE_UNAVAILABLE",
+  "PER_REQUEST_USAGE_INCOMPLETE",
   "REQUEST_COUNT_UNKNOWN",
 ];
 
-/** Limits that must survive exclusion of non-additive rows. */
+/** Limits that must survive exclusion of non-additive rows. A replaced row does not. */
 export function finOpsCoverageLimits(
   rows: Array<{ limitsJson?: string[] | null }>,
 ): string[] {
   const found = new Set<string>();
   for (const row of rows) {
-    for (const limit of row.limitsJson ?? []) {
+    const limits = row.limitsJson ?? [];
+    if (
+      limits.includes("SUPERSEDED_REPRESENTATION") &&
+      !limits.includes("OVERLAP_UNRESOLVED")
+    ) {
+      continue;
+    }
+    for (const limit of limits) {
       if (COVERAGE_LIMITS.includes(limit)) found.add(limit);
     }
   }

@@ -1398,11 +1398,13 @@ function attemptBranchIdentity(): { branchId: string; accountingScopeId?: string
   };
 }
 
-/** Bind the financial scope for attempts opened from this invocation. */
-export function bindAccountingScope(scopeId: string | null): void {
+/** Bind the financial scope. Returns the previous scope so a caller can restore it. */
+export function bindAccountingScope(scopeId: string | null): string | null {
   const current = getFrontierAlsStore();
-  if (!current) return;
+  if (!current) return null;
+  const previous = current.accountingScopeId;
   current.accountingScopeId = scopeId?.trim() || null;
+  return previous;
 }
 
 export type EmissionObservation = {
