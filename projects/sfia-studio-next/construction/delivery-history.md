@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — E5 continuité de session
+
+Une lecture en échec de session n'est plus traitée comme un tour absent. Le clic « Vérifier et reprendre » ne renvoie plus le message lorsque la réponse est 401, 403 ou une dépendance indisponible. Source servie `7c901bbb1c10c618abc81f37c4567a86403cbb76`. Arbre web `8f615ba530a77df08be5407a4e46381f591d6df0`. BUILD_ID `rVrfpXObe3g4KMWlKNQHs`. DEV `http://127.0.0.1:3100`, pid 60860. L'incident de 18h57 n'a pas persisté de message ni lancé Nora. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 14/12/2026 — TRA-01 activité LIVE, qualification bornée
 
 Finition F1 à F6 sur `feat/next-observability-finops`. Source servie `df55e64c4793d43c40c2c9aa201355eb7d582ef1`. Arbre web `a795629634667afbeec51f55dbad483c96c4ef2e`. BUILD_ID `2VT4T-wwt65YvrPUtkcBq`. DEV `http://127.0.0.1:3100`, pid 45200. La finalité est ajoutée avant la conversion SDK des outils de lecture. Le drainage terminal n'est plus ignoré. Un agrégat incomplet conserve sa limite de couverture. Deux tours LIVE sur le projet Adaptive S3 : `tcmd_eb5245f6-e6d7-4913-80a8-98352349ff27` et `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb`. Contributions observées : 81590 tokens d'entrée et 2398 tokens de sortie. Aucun plafond monétaire imposé par le ledger. Aucune mission spécialisée exercée. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. Réception Morris NOT PRONOUNCED.

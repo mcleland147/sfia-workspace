@@ -18,7 +18,7 @@
 | Source consolidée | `32e9c79acb8e46af00a231175170e7f2b8bf2bb8` |
 | Arbre web consolidé | `5fab1ebff0a26ced34d85ce6741acc30ab7236c3` |
 | DEV | `http://127.0.0.1:3100` pid 27908 |
-| Activité LIVE | QUALIFIED ON DEV. Source servie `df55e64c4793d43c40c2c9aa201355eb7d582ef1`. Arbre web `a795629634667afbeec51f55dbad483c96c4ef2e`. BUILD_ID `2VT4T-wwt65YvrPUtkcBq`. DEV pid 45200. Deux tours LIVE. Réception Morris NOT PRONOUNCED. |
+| Activité LIVE | QUALIFIED ON DEV, réception suspendue par E5. Correctif session : source `7c901bbb1c10c618abc81f37c4567a86403cbb76`, arbre `8f615ba530a77df08be5407a4e46381f591d6df0`, BUILD `rVrfpXObe3g4KMWlKNQHs`, pid 60860. |
 | Consommation et coûts | refonte NOT STARTED |
 | B1 / B2 | ouverts. L'instrumentation ne prouve pas le comportement cognitif. |
 | N08 | NOT RUN |
