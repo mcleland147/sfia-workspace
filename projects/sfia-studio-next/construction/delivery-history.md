@@ -8,6 +8,10 @@ B1 (entretien des sujets/synthèses) et B2 (allocation cognitive adaptative) res
 
 Les commits documentaires de réception ne changent pas le code servi. Intégration et livraison RECETTE à exécuter et vérifier par Cursor ; aucune PR/merge/promotion encore constatés. TRA-01 NOT STARTED ; N08 NOT RUN.
 
+## ÉTAT COURANT — 14/12/2026 — Livraison RECETTE de la fiabilisation
+
+Morris a reçu le candidat DEV `f14ef8ad` avec réserves. La RECETTE sert le même arbre web `4ab502da`, construit depuis le checkout documentaire `31c982319`. BUILD_ID `3gfTFBfm5MbMCKmnkIlks`. Port 3200. PID 39419. Lane RECETTE. Schéma `032_human_expression_anchor`. Version `0.0.0-dev`. NO RELEASE. Données mesurées avant et après : 34 projets, 1039 messages, 7 qualifications, qualification historique 6175 caractères. Sauvegarde `recette-before-reliability-20261214-111800.dump`, SHA-256 `539f3bc77a65d0eb61c0b9b52279e76b153526271ce5fd6ee00d664745844aee`. Restauration non exécutée. B1 et B2 restent ouverts. TRA-01 NOT STARTED. N08 NOT RUN.
+
 ## ÉTAT COURANT — 14/12/2026 — Finition de la fiabilisation avant N08
 
 Le badge d'une décision d'exécution suit l'état du mandat, et la version du contrat reste visible à côté du résumé. La carte du cycle actif n'affiche plus de ligne de finalité. Les acquis montrés sont ceux du Journal. B1 et B2 restent en attente, non résolus. Version `0.0.0-dev`. NO RELEASE. Schéma `032_human_expression_anchor`. Aucune migration. RECETTE non modifiée. TRA-01 NOT STARTED. N08 NOT RUN.
