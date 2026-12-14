@@ -27,9 +27,10 @@ vi.mock("@/db/client", () => ({
   db: {
     select: () => ({
       from: () => ({
-        where: () => ({
-          limit: () => Promise.resolve([]),
-        }),
+        where: () => {
+          const rows = Promise.resolve([]);
+          return Object.assign(rows, { limit: () => Promise.resolve([]) });
+        },
       }),
     }),
     insert: () => ({

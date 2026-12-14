@@ -209,6 +209,8 @@ export function launchPreparedSpecialist(input: {
           effort: prepared.effort,
         });
         if (!admission.ok) throw new Error(admission.reason);
+        const { bindAccountingScope } = await import("./provider-emission-frontier");
+        bindAccountingScope(`msn:${missionId}`);
         let result: { finalOutput?: unknown } | null = null;
         const record = async (status: "succeeded" | "failed" | "interrupted") => {
           if (!input.accounting) return;
@@ -223,7 +225,18 @@ export function launchPreparedSpecialist(input: {
               ...input.accounting,
             });
           } catch {
-            /* observation must not hide the mission result */
+            try {
+              const { emitObs } = await import("@/lib/observability");
+              emitObs({
+                event_name: "finops.observation_lost",
+                component: "cognitive_mission",
+                outcome: "DIAGNOSTIC_INCOMPLETE",
+                mission_id: missionId,
+                accounting_scope_id: `msn:${missionId}`,
+              });
+            } catch {
+              /* diagnostic loss stays non-blocking */
+            }
           }
         };
         try {

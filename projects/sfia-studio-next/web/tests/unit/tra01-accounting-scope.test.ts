@@ -6,6 +6,7 @@ import {
 } from "@/domains/conversation/usage-accounting";
 import { parseObservationContext } from "@/domains/conversation/observation-context";
 import {
+  aggregateTokenTotal,
   finOpsSliceModelLabel,
   isBillableFinOpsObservationRow,
 } from "@/domains/finops/usage-projection";
@@ -122,5 +123,39 @@ describe("TRA-01 accounting scope", () => {
     });
     expect(audio?.serviceMeasures?.audioDurationMs).toBe(60000);
     expect(audio?.serviceMeasures?.audioBytes).toBe(1200);
+  });
+
+  it("keeps a web scope out of the parent scope on the same branch", () => {
+    const attempts = [
+      attempt({ attemptId: "nora", branchId: "root-1", accountingScopeId: "gen:parent" }),
+      attempt({ attemptId: "web-a", branchId: "root-1", accountingScopeId: "web:web-gen-a" }),
+      attempt({ attemptId: "web-b", branchId: "root-1", accountingScopeId: "web:web-gen-b" }),
+    ];
+    expect(
+      selectAccountingAttempts(attempts, {
+        invocationId: "root-1",
+        accountingScopeId: "gen:parent",
+      }).map((row) => row.attemptId),
+    ).toEqual(["nora"]);
+    expect(
+      selectAccountingAttempts(attempts, {
+        invocationId: "root-1",
+        accountingScopeId: "web:web-gen-a",
+      }).map((row) => row.attemptId),
+    ).toEqual(["web-a"]);
+  });
+
+  it("does not add an ambiguous aggregate to attested contributions", () => {
+    const total = aggregateTokenTotal([
+      {
+        accountingRole: "DETAIL",
+        totalTokens: 500_000,
+        limitsJson: ["OVERLAP_UNRESOLVED", "HTTP_ATTEMPT_CORRELATION_ONLY"],
+      },
+      { accountingRole: "CONTRIBUTION", inputTokens: 150_000, outputTokens: 0, limitsJson: [] },
+      { accountingRole: "CONTRIBUTION", inputTokens: 200_000, outputTokens: 0, limitsJson: [] },
+    ]);
+    expect(total.kind).toBe("partial");
+    if (total.kind === "partial") expect(total.value).toBe(350_000);
   });
 });

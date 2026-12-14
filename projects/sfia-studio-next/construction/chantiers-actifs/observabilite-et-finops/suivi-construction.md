@@ -42,6 +42,23 @@ Le retour de code ancien est sûr pour les nouveaux détails parce qu'ils porten
 
 `appendActivityEvent` lit la dernière séquence avec `ORDER BY sequence DESC LIMIT 1`. Sur DEV, le plan est un index-only scan backward, coût annoncé 0,28..6,30 pour une ligne. Aucun temps de bout en bout n'a été mesuré avant la modification. Aucune nouvelle génération IA n'est ajoutée pour observer.
 
+## Consolidation du 14/12/2026
+
+Revue ChatGPT du premier candidat : consolidation ciblée, pas une nouvelle conception. P1, P2 et P3 inchangés. Aucune nouvelle migration.
+
+| Écart | Disposition |
+| --- | --- |
+| E1 scopes | Une recherche WEB porte `web:<generation>`. La branche ALS n'est plus le scope. Les tentatives ne prennent un scope que si l'opération l'a lié. |
+| E2 atomicité | Un verrou transactionnel par scope. Un second agrégat ou un agrégat qui couvre déjà des requêtes devient un détail. |
+| E3 résilience | Si le RunResult n'a pas de tokens, les mesures natives du scope sont conservées. Une perte d'écriture émet `finops.observation_lost`. |
+| E4 qualité | Les totaux ignorent les détails. Une limite `OVERLAP_UNRESOLVED` laisse le total partiel. |
+| E5 lecture | L'activité expose acteur, opération, mission, invocation, et une page bornée quand un plafond est demandé. Le détail FinOps groupe les scopes. |
+| E6 allocation / D4 | Un refus d'allocation est un événement. La capitalisation distingue un effet confirmé d'une absence d'effet durable. |
+
+Sur le tour le plus chargé de DEV, 291 événements : lire toutes les séquences triées a pris 4,718 ms ; lire la dernière avec `LIMIT 1` a pris 3,036 ms. Ce n'est pas une latence de bout en bout.
+
+La sauvegarde `/tmp/tra01-dev-before-033-20261214-140227.dump` a été restaurée sur `tra01_restore_check`, puis cette base a été supprimée. 2398 observations, colonne 033 absente. DEV n'a pas été écrasé.
+
 ## Réserves
 
-Le modèle appliqué reste non vérifié lorsque le fournisseur ne l'atteste pas. Le chevauchement parent/enfant non résolu exclut l'agrégat ambigu des totaux : le total peut être partiel plutôt que doublé. B1 et B2 ne sont pas qualifiés LIVE. Le test unitaire qui attend zéro tentative HTTP tant que l'émission est seulement réservée échouait déjà sur le code d'origine de la branche.
+Le modèle appliqué reste non vérifié lorsque le fournisseur ne l'atteste pas. Le chevauchement parent/enfant non résolu exclut l'agrégat ambigu des totaux : le total peut être partiel plutôt que doublé. B1 et B2 ne sont pas qualifiés LIVE. Le test unitaire qui attend zéro tentative HTTP tant que l'émission est seulement réservée échouait déjà sur le code d'origine de la branche. Le tarif dictée 0,017 USD/min n'est pas revérifié.

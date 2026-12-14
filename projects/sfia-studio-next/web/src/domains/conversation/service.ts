@@ -3457,6 +3457,7 @@ export async function postUserMessageAndNora(
                   proposals: runnableIds.length,
                   written,
                   actor: "NORA",
+                  disposition: written > 0 ? "EFFECT_CONFIRMED" : "NO_DURABLE_EFFECT",
                 },
               });
             } catch {

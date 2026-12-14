@@ -829,6 +829,15 @@ export type FinOpsWorkDetailDto = {
     costCoverage: string;
   }>;
   tariffVersion: string | null;
+  /** One entry per accounting scope. DETAIL rows explain quality and are not in kpis. */
+  accountingScopes: Array<{
+    accountingScopeId: string | null;
+    actor: string | null;
+    operation: string | null;
+    role: string | null;
+    tokens: MeasuredValue<number>;
+    limits: string[];
+  }>;
 };
 
 export async function loadFinOpsWorkDetail(
@@ -962,5 +971,46 @@ export async function loadFinOpsWorkDetail(
       costCoverage: r.costCoverage,
     })),
     tariffVersion: rows.find((r) => r.tariffVersion)?.tariffVersion ?? null,
+    accountingScopes: groupAccountingScopes(rows),
   };
+}
+
+function groupAccountingScopes(
+  rows: Array<{
+    accountingScopeId?: string | null;
+    accountingRole?: string | null;
+    operation?: string | null;
+    observationContext?: unknown;
+    limitsJson?: string[] | null;
+    inputTokens?: number | null;
+    outputTokens?: number | null;
+    totalTokens?: number | null;
+    granularity?: string | null;
+  }>,
+) {
+  const groups = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const key = row.accountingScopeId?.trim() || "";
+    const list = groups.get(key) ?? [];
+    list.push(row);
+    groups.set(key, list);
+  }
+  return [...groups.entries()].map(([scope, slice]) => {
+    const context = slice.find((row) => row.observationContext)?.observationContext;
+    const actor =
+      context && typeof context === "object" && "actor" in context
+        ? String((context as { actor?: unknown }).actor ?? "")
+        : null;
+    const limits = [...new Set(slice.flatMap((row) => row.limitsJson ?? []))];
+    return {
+      accountingScopeId: scope || null,
+      actor,
+      operation: slice.find((row) => row.operation)?.operation ?? null,
+      role: slice.some((row) => row.accountingRole === "CONTRIBUTION")
+        ? "CONTRIBUTION"
+        : slice[0]?.accountingRole ?? null,
+      tokens: aggregateTokenTotal(slice),
+      limits,
+    };
+  });
 }

@@ -1845,6 +1845,32 @@ export async function runNoraCognitiveTurn(
         const suspendQualification = unavailableQualification(
           "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
         );
+        if (input.conversationId && input.turnCommandId) {
+          try {
+            const { appendActivityEvent } = await import("./activity-projection");
+            await appendActivityEvent({
+              conversationId: input.conversationId,
+              turnCommandId: input.turnCommandId,
+              ownerPilotId: input.pilotId,
+              phase: "allocation.refusal",
+              nature: "OBSERVED",
+              status: "LIMITED",
+              summary: `Allocation refusée ${refusedModel}`,
+              detail: {
+                version: 1,
+                workId: work.id,
+                actor: "STUDIO",
+                proposedModel: work.state.proposedCognitiveModel ?? null,
+                proposedEffort: work.state.proposedCognitiveEffort ?? null,
+                admittedModel: null,
+                reasonCodes: ["RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION"],
+                disposition: "REFUSED",
+              },
+            });
+          } catch {
+            /* a missed refusal fact must not start a provider call */
+          }
+        }
         segmentBox.reply = {
           content: suspendReplyText,
           status: "INTERRUPTED",

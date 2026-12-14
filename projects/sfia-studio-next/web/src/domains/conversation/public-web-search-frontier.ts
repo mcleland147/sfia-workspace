@@ -652,17 +652,24 @@ async function executeDirectPublicWebSearch(
         limits: ["WEB_SEARCH_OPENAI_CLIENT_UNAVAILABLE", "WEB_LIVE_SEARCH_BLOCKED"],
       };
     }
-    response = await client.responses.create({
-      model: modelRequested,
-      reasoning: { effort: effortRequested as "low" | "medium" | "high" },
-      tools: [
-        {
-          type: "web_search",
-          search_context_size: PUBLIC_WEB_DIRECT_SEARCH.searchContextSize,
-        },
-      ],
-      input: query,
-    });
+    const { bindAccountingScope } = await import("./provider-emission-frontier");
+    const webScope = `web:${generationId}`;
+    bindAccountingScope(webScope);
+    try {
+      response = await client.responses.create({
+        model: modelRequested,
+        reasoning: { effort: effortRequested as "low" | "medium" | "high" },
+        tools: [
+          {
+            type: "web_search",
+            search_context_size: PUBLIC_WEB_DIRECT_SEARCH.searchContextSize,
+          },
+        ],
+        input: query,
+      });
+    } finally {
+      bindAccountingScope(null);
+    }
   } catch (e) {
     // FinOps — record failed attempt (uncertain usage when SDK has none).
     try {
@@ -672,6 +679,9 @@ async function executeDirectPublicWebSearch(
         status: "failed",
         granularity: "REQUEST",
         operation: "public_web.isolated_search",
+        accountingScopeId: `web:${generationId}`,
+        accountingRole: "CONTRIBUTION",
+        observedAt: new Date(started),
         attemptId,
         generationId,
         cognitiveWorkId: finops?.cognitiveWorkId ?? null,
@@ -728,6 +738,8 @@ async function executeDirectPublicWebSearch(
       runResult: response,
       status: "succeeded",
       operation: "public_web.isolated_search",
+      accountingScopeId: `web:${generationId}`,
+      occurredAt: new Date(started),
       attemptId,
       generationId,
       cognitiveWorkId: finops?.cognitiveWorkId ?? null,

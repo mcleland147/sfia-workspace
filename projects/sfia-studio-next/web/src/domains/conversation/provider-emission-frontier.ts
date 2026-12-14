@@ -273,6 +273,8 @@ type FrontierStore = {
    * Shared by reference with child invocations. Not a second ledger.
    */
   cognitiveGuard: CognitiveResourceGuard | null;
+  /** Financial scope of the operation that owns this invocation. Not the branch id. */
+  accountingScopeId: string | null;
 };
 
 /**
@@ -549,6 +551,7 @@ function emptyStore(): FrontierStore {
     continuity: { studio: null, chain: null },
     durableEmission: null,
     cognitiveGuard: null,
+    accountingScopeId: null,
   };
 }
 
@@ -1386,12 +1389,20 @@ function snapshotOf(rec: HttpAttemptRecord): HttpAttemptSnapshot {
   };
 }
 
-function attemptBranchIdentity(): { branchId: string; accountingScopeId: string } {
-  const invocationId = store().invocationId;
+function attemptBranchIdentity(): { branchId: string; accountingScopeId?: string } {
+  const current = store();
+  const scope = current.accountingScopeId?.trim();
   return {
-    branchId: invocationId,
-    accountingScopeId: `inv:${invocationId}`,
+    branchId: current.invocationId,
+    ...(scope ? { accountingScopeId: scope } : {}),
   };
+}
+
+/** Bind the financial scope for attempts opened from this invocation. */
+export function bindAccountingScope(scopeId: string | null): void {
+  const current = getFrontierAlsStore();
+  if (!current) return;
+  current.accountingScopeId = scopeId?.trim() || null;
 }
 
 export type EmissionObservation = {
@@ -2587,6 +2598,7 @@ export function __resetProviderEmissionFrontierForTests(): void {
     s.nativeInputCount = null;
     s.durableEmission = null;
     s.cognitiveGuard = null;
+    s.accountingScopeId = null;
   }
   processCampaignRegistry.clear();
   // A test reset may delete only the isolated file it created.
@@ -2624,6 +2636,7 @@ function invocationChildStore(
     continuity: { studio: null, chain: null },
     durableEmission: parent.durableEmission,
     cognitiveGuard: parent.cognitiveGuard,
+    accountingScopeId: branch === "child" ? null : parent.accountingScopeId,
   };
 }
 
@@ -3181,7 +3194,9 @@ export function createFrontierAwareFetch(
           hold: {
             emissionId: reservation.attemptId,
             branchId: alsStore.invocationId,
-            accountingScopeId: `inv:${alsStore.invocationId}`,
+            ...(alsStore.accountingScopeId
+              ? { accountingScopeId: alsStore.accountingScopeId }
+              : {}),
             phase: "RESERVED",
             reservedInput: reservation.reservedInputTokens,
             reservedOutput: reservation.reservedOutputTokens,

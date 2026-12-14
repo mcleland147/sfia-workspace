@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, consolidation
+
+Consolidation des écarts E1 à E6 sur `feat/next-observability-finops`, sans nouvelle migration. Schéma `033_provider_usage_accounting_scope`. Version `0.0.0-dev`. NO RELEASE. Chaque recherche WEB a son propre périmètre. Une seule représentation additive par périmètre, écrite sous verrou de transaction. Un agrégat ambigu reste hors des totaux, et sa limite reste visible. La sauvegarde d'avant migration a été restaurée sur une base isolée puis supprimée : 2398 observations, schéma sans les colonnes 033. DEV et RECETTE n'ont pas été restaurés. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN. Le BUILD_ID du runtime consolidé est ajouté après construction.
+
 ## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, socle
 
 Socle de traçabilité et de FinOps sur `feat/next-observability-finops`. Source construite `eb6b5c916bdefb3b32ddead6566fd05c85e73d3e`. Arbre web `d5185ecca386564925c44621b2e8b31581dcd162`. BUILD_ID `LDE1upXkEsj2fahHtGYI3`. DEV `http://127.0.0.1:3100`, pid 6738. Migration additive `033_provider_usage_accounting_scope` appliquée à DEV et à `sfia_next_e2e`. 2398 observations DEV conservées, sans rôle inventé. RECETTE non migrée, port 3200, pid 39419. Version `0.0.0-dev`. NO RELEASE. Schéma 033. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN.

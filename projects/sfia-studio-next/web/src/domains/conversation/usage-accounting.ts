@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -30,6 +31,26 @@ import {
 
 function httpAttemptLimitMarker(attemptId: string): string {
   return `HTTP_ATTEMPT:${attemptId}`;
+}
+
+type UsageWriter = typeof db;
+const usageWriter = new AsyncLocalStorage<UsageWriter>();
+
+function activeDb(): UsageWriter {
+  return usageWriter.getStore() ?? db;
+}
+
+/** One scope, one additive representation. The lock dies with the transaction. */
+export async function withAccountingTransaction<T>(
+  scopeId: string | null | undefined,
+  fn: () => Promise<T>,
+): Promise<T> {
+  if (!scopeId?.trim() || usageWriter.getStore()) return fn();
+  if (typeof db.transaction !== "function") return usageWriter.run(db, fn);
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${scopeId}))`);
+    return usageWriter.run(tx as UsageWriter, fn);
+  });
 }
 
 export type CostCoverage = "KNOWN" | "PARTIAL" | "UNKNOWN";
@@ -154,9 +175,25 @@ export function buildAccountingIdempotencyKey(input: {
  */
 export function selectAccountingAttempts(
   attempts: readonly HttpAttemptSnapshot[],
-  invocationId: string | null | undefined,
+  invocationOrScope:
+    | string
+    | null
+    | undefined
+    | { invocationId?: string | null; accountingScopeId?: string | null },
 ): HttpAttemptSnapshot[] {
-  const current = invocationId?.trim() || "";
+  if (invocationOrScope && typeof invocationOrScope === "object") {
+    const scope = invocationOrScope.accountingScopeId?.trim() || "";
+    const branch = invocationOrScope.invocationId?.trim() || "";
+    return attempts.filter((attempt) => {
+      const attemptScope = attempt.accountingScopeId?.trim() || "";
+      if (scope && attemptScope) return attemptScope === scope;
+      if (attemptScope && scope && attemptScope !== scope) return false;
+      if (attemptScope && !scope) return false;
+      if (!branch) return !attemptScope;
+      return !attempt.branchId || attempt.branchId === branch;
+    });
+  }
+  const current = invocationOrScope?.trim() || "";
   if (!current) return [...attempts];
   return attempts.filter((attempt) => !attempt.branchId || attempt.branchId === current);
 }
@@ -186,7 +223,7 @@ async function reuseStableEmission(
   });
   const keys = attributedKey === stableKey ? [attributedKey] : [stableKey, attributedKey];
   const existing = (
-    await db
+    await activeDb()
       .select({
         id: providerUsageObservations.id,
         cognitiveWorkId: providerUsageObservations.cognitiveWorkId,
@@ -200,7 +237,7 @@ async function reuseStableEmission(
   const nextWork = existing.cognitiveWorkId ?? patch.cognitiveWorkId ?? null;
   const nextSegment = existing.segmentIndex ?? patch.segmentIndex ?? null;
   if (nextWork !== existing.cognitiveWorkId || nextSegment !== existing.segmentIndex) {
-    await db
+    await activeDb()
       .update(providerUsageObservations)
       .set({ cognitiveWorkId: nextWork, segmentIndex: nextSegment })
       .where(
@@ -542,7 +579,7 @@ export async function attributeConsumedProbeUsage(
     segmentIndex: claim.segmentIndex ?? null,
   };
   const work = (
-    await db
+    await activeDb()
       .select({
         id: cognitiveWorks.id,
         ownerPilotId: cognitiveWorks.ownerPilotId,
@@ -600,7 +637,7 @@ export async function attributeConsumedProbeUsage(
       }
     }
     const marker = parentGenerationMarker(generationId).replace(/[\\%_]/g, (char) => `\\${char}`);
-    const childCandidates = await db
+    const childCandidates = await activeDb()
         .select({
           id: providerUsageObservations.id,
           cognitiveWorkId: providerUsageObservations.cognitiveWorkId,
@@ -659,7 +696,7 @@ export async function attributeConsumedProbeUsage(
     let updated = 0;
     for (const row of found) {
       if (row.cognitiveWorkId) continue;
-      const written = await db
+      const written = await activeDb()
         .update(providerUsageObservations)
         .set({
           cognitiveWorkId,
@@ -689,6 +726,11 @@ export async function attributeConsumedProbeUsage(
 export async function recordProviderUsageObservation(
   input: ProviderUsageObservationInput,
 ): Promise<RecordProviderUsageObservationResult> {
+  if (input.accountingScopeId?.trim() && !usageWriter.getStore()) {
+    return withAccountingTransaction(input.accountingScopeId, () =>
+      recordProviderUsageObservation(input),
+    );
+  }
   const { model: modelForTariff, modelAppliedUnverified } = resolveTariffModel(input);
   const usageSlice = {
     inputTokens: input.inputTokens ?? null,
@@ -737,7 +779,7 @@ export async function recordProviderUsageObservation(
   }
   if (input.legacyIdempotencyKeys?.length) {
     const prior = (
-      await db
+      await activeDb()
         .select({ id: providerUsageObservations.id })
         .from(providerUsageObservations)
         .where(inArray(providerUsageObservations.idempotencyKey, input.legacyIdempotencyKeys))
@@ -746,7 +788,60 @@ export async function recordProviderUsageObservation(
     if (prior) return { inserted: false, id: prior.id };
   }
 
-  const inserted = await db
+  let accountingRole = input.accountingRole ?? null;
+  let limitsForRow = mergedLimits;
+  if (input.accountingScopeId && accountingRole === "CONTRIBUTION") {
+    const siblings = await activeDb()
+      .select({
+        id: providerUsageObservations.id,
+        granularity: providerUsageObservations.granularity,
+        accountingRole: providerUsageObservations.accountingRole,
+        limitsJson: providerUsageObservations.limitsJson,
+      })
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.accountingScopeId, input.accountingScopeId));
+    const additive = siblings.filter(
+      (row) =>
+        row.accountingRole === "CONTRIBUTION" &&
+        !row.limitsJson?.includes("HTTP_ATTEMPT_CORRELATION_ONLY") &&
+        !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
+    );
+    const addingRequests =
+      input.granularity === "REQUEST" && !limitsForRow.includes("HTTP_ATTEMPT_CORRELATION_ONLY");
+    const addingAggregate =
+      input.granularity === "GENERATION_AGGREGATE" &&
+      !limitsForRow.includes("GENERATION_DURATION_ONLY");
+    if (
+      addingAggregate &&
+      additive.some(
+        (row) => row.granularity === "REQUEST" || row.granularity === "GENERATION_AGGREGATE",
+      )
+    ) {
+      accountingRole = "DETAIL";
+      limitsForRow = uniqueLimits([
+        ...limitsForRow,
+        "HTTP_ATTEMPT_CORRELATION_ONLY",
+        "SUPERSEDED_REPRESENTATION",
+      ]);
+    }
+    if (addingRequests) {
+      for (const row of additive.filter((item) => item.granularity === "GENERATION_AGGREGATE")) {
+        await activeDb()
+          .update(providerUsageObservations)
+          .set({
+            accountingRole: "DETAIL",
+            limitsJson: uniqueLimits([
+              ...(row.limitsJson ?? []),
+              "HTTP_ATTEMPT_CORRELATION_ONLY",
+              "SUPERSEDED_REPRESENTATION",
+            ]),
+          })
+          .where(eq(providerUsageObservations.id, row.id));
+      }
+    }
+  }
+
+  const inserted = await activeDb()
     .insert(providerUsageObservations)
     .values({
       id,
@@ -784,9 +879,9 @@ export async function recordProviderUsageObservation(
       providerResponseId: input.providerResponseId ?? null,
       idempotencyKey: input.idempotencyKey,
       errorCategory: input.errorCategory ?? null,
-      limitsJson: mergedLimits,
+      limitsJson: limitsForRow,
       accountingScopeId: input.accountingScopeId ?? null,
-      accountingRole: input.accountingRole ?? null,
+      accountingRole,
       observedAt: input.observedAt ?? null,
       observationContext: parsedContext,
       createdAt: new Date(),
@@ -836,6 +931,8 @@ export type NoraProviderUsageHookInput = {
   parentOperationId?: string | null;
   overlapUnresolved?: boolean;
   observationContext?: ObservationContextV1 | null;
+  /** Occurrence instant when the caller actually measured it. Not the insert time. */
+  occurredAt?: Date | null;
 };
 
 function currentInvocationId(input: NoraProviderUsageHookInput): string | null {
@@ -844,10 +941,13 @@ function currentInvocationId(input: NoraProviderUsageHookInput): string | null {
 
 function resolvedAccountingScopeId(input: NoraProviderUsageHookInput): string | null {
   if (input.accountingScopeId?.trim()) return input.accountingScopeId.trim();
-  return (
-    accountingScopeFromInvocation(currentInvocationId(input)) ??
-    (input.generationId?.trim() ? `gen:${input.generationId.trim()}` : null)
-  );
+  const generationId = input.generationId?.trim() || "";
+  if (generationId.startsWith("msn:")) return generationId;
+  if (generationId.startsWith("web-gen-") || input.operation === "public_web.isolated_search") {
+    return generationId ? `web:${generationId}` : null;
+  }
+  if (generationId) return `gen:${generationId}`;
+  return accountingScopeFromInvocation(currentInvocationId(input));
 }
 
 function accountingWrite(
@@ -919,7 +1019,7 @@ function accountingWrite(
     lane,
     accountingScopeId,
     accountingRole: accountingScopeId ? role : null,
-    observedAt: accountingScopeId ? new Date() : null,
+    observedAt: input.occurredAt ?? null,
     observationContext: context,
     idempotencyKey: accountingScopeId
       ? buildAccountingIdempotencyKey({
@@ -1089,6 +1189,11 @@ async function recordPerRequestUsages(
 export async function recordNoraProviderUsageFromRunResult(
   input: NoraProviderUsageHookInput,
 ): Promise<RecordProviderUsageObservationResult> {
+  if (!usageWriter.getStore()) {
+    return withAccountingTransaction(resolvedAccountingScopeId(input), () =>
+      recordNoraProviderUsageFromRunResult(input),
+    );
+  }
   const snapshot = extractProviderUsageFromRunResult(input.runResult);
   const baseLimits = [
     ...snapshot.limits,
@@ -1210,7 +1315,7 @@ async function recordNativeBranchContributions(
       lane,
       accountingScopeId: parentScope,
       accountingRole: "CONTRIBUTION",
-      observedAt: new Date(),
+      observedAt: input.occurredAt ?? null,
       idempotencyKey: buildAccountingIdempotencyKey({
         lane,
         accountingScopeId: parentScope,
@@ -1240,6 +1345,11 @@ async function recordNativeBranchContributions(
 export async function recordNoraProviderUsageWithHttpCorrelation(
   input: NoraProviderUsageHookInput,
 ): Promise<RecordProviderUsageObservationResult> {
+  if (!usageWriter.getStore()) {
+    return withAccountingTransaction(resolvedAccountingScopeId(input), () =>
+      recordNoraProviderUsageWithHttpCorrelation(input),
+    );
+  }
   const generationId = input.generationId?.trim() ?? "";
   let release: () => void = () => {};
   const gate = new Promise<void>((resolve) => {
@@ -1264,7 +1374,17 @@ async function recordNoraProviderUsageWithHttpCorrelationBody(
   const visible = (
     observation.collectionComplete ? observeOwnAttempts() : getHttpAttemptsSnapshot()
   ).filter((attempt) => attempt.state === "COMMITTED" || attempt.state === "UNCERTAIN");
-  const httpAttempts = selectAccountingAttempts(visible, invocationId);
+  const httpAttempts = selectAccountingAttempts(visible, {
+    invocationId,
+    accountingScopeId: resolvedAccountingScopeId(input),
+  });
+  const usagePreview = extractProviderUsageFromRunResult(input.runResult);
+  if (usagePreview.inputTokens == null && usagePreview.outputTokens == null) {
+    await recordNativeBranchContributions(
+      { ...input, overlapUnresolved: false, accountingRole: "CONTRIBUTION" },
+      httpAttempts,
+    );
+  }
   const foreignBranch = attemptsIncludeForeignBranch(visible, invocationId);
   if (foreignBranch) {
     input = {

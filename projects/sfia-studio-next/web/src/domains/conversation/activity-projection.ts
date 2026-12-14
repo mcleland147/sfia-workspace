@@ -188,6 +188,8 @@ export async function listActivityEvents(input: {
   ownerPilotId: string;
   turnCommandId: string;
   afterSequence?: number;
+  /** When set, return at most this many events and signal continuation. */
+  limit?: number;
 }) {
   const turn = (
     await db
@@ -201,34 +203,54 @@ export async function listActivityEvents(input: {
     throw new StudioError("ACCESS_DENIED", "Tour d'un autre Pilote");
   }
 
-  const rows = await db
+  const cap =
+    input.limit != null && input.limit > 0 ? Math.min(Math.floor(input.limit), 200) : null;
+  const where = and(
+    eq(noraActivityEvents.turnCommandId, input.turnCommandId),
+    ...(input.afterSequence != null
+      ? [gt(noraActivityEvents.sequence, input.afterSequence)]
+      : []),
+  );
+  const ordered = db
     .select()
     .from(noraActivityEvents)
-    .where(
-      and(
-        eq(noraActivityEvents.turnCommandId, input.turnCommandId),
-        ...(input.afterSequence != null
-          ? [gt(noraActivityEvents.sequence, input.afterSequence)]
-          : []),
-      ),
-    )
+    .where(where)
     .orderBy(asc(noraActivityEvents.sequence));
+  const fetched = cap != null ? await ordered.limit(cap + 1) : await ordered;
+  const hasMore = cap != null && fetched.length > cap;
+  const rows = hasMore ? fetched.slice(0, cap!) : fetched;
 
   return {
     turnCommandId: turn.id,
     turnStatus: turn.status,
     generationId: turn.generationId,
-    events: rows.map((r) => ({
-      id: r.id,
-      sequence: r.sequence,
-      phase: r.phase,
-      nature: r.nature,
-      status: r.status,
-      summary: r.summary,
-      detail: JSON.parse(r.detailJson || "{}") as Record<string, unknown>,
-      sourceRef: r.sourceRef,
-      createdAt: r.createdAt.toISOString(),
-    })),
+    hasMore,
+    nextAfterSequence: rows.at(-1)?.sequence ?? null,
+    events: rows.map((r) => {
+      const detail = JSON.parse(r.detailJson || "{}") as Record<string, unknown>;
+      const actor = detail.actor;
+      return {
+        id: r.id,
+        sequence: r.sequence,
+        phase: r.phase,
+        nature: r.nature,
+        status: r.status,
+        summary: r.summary,
+        detail,
+        sourceRef: r.sourceRef,
+        createdAt: r.createdAt.toISOString(),
+        recordedAt: r.createdAt.toISOString(),
+        occurredAt: typeof detail.occurredAt === "string" ? detail.occurredAt : null,
+        actor:
+          actor === "NORA" || actor === "SPECIALIST" || actor === "STUDIO" || actor === "UNKNOWN"
+            ? actor
+            : "UNKNOWN",
+        operationRef: typeof detail.operationId === "string" ? detail.operationId : null,
+        invocationRef: typeof detail.invocationId === "string" ? detail.invocationId : null,
+        missionRef: typeof detail.missionId === "string" ? detail.missionId : null,
+        workRef: typeof detail.workId === "string" ? detail.workId : null,
+      };
+    }),
   };
 }
 

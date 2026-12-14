@@ -587,3 +587,14 @@ Source : validation explicite de Morris dans la conversation TRA-01, sur le cont
 Cette décision lève les arbitrages physiques structurants identifiés au §14, pas les inconnues techniques. Les noms de champs, la transaction, les index, le cutover et les preuves restent à qualifier dans le préflight intégré du premier ensemble, dans les limites du contrat. STOP si une divergence impose une nouvelle table, une autre responsabilité, une refonte cognitive, une mutation historique, une migration différente matériellement ou un risque non couvert. Les mentions « proposé », « candidat » ou « à confirmer » des sections précédentes décrivent la conception détaillée et ses conditions techniques, non un arbitrage P1–P3 encore en attente. Aucun statut IMPLEMENTED, COVERAGE VERIFIED, BEHAVIOR PROVEN ou ADOPTED.
 
 **Autorisation actuelle :** mise à jour documentaire D2 sur feat/next-observability-finops et préparation du mandat. Construction, exécution de migration, publication de code DEV, tests LIVE, PR, merge, promotion et release NOT AUTHORIZED. Aucun appel Cursor. Conception globale retenue ; trois ensembles de construction séquentiels inchangés (socle, LIVE, Consommation et coûts), avec mandats distincts et qualification intégrée avant N08. B1/B2 OPEN. Roadmap main inchangée.
+
+## 17. As-built — consolidation du 14/12/2026
+
+Cette section constate l'implémentation. Elle ne modifie pas P1, P2 ou P3.
+
+- Le scope financier est distinct de la branche ALS. Une recherche WEB isolée utilise `web:<generationId>`. Un spécialiste utilise `msn:<missionId>`. Une génération Nora utilise `gen:<generationId>` lorsqu'elle existe.
+- Les tentatives HTTP reçoivent ce scope seulement s'il a été lié avant l'émission. `branchId` reste l'invocation ALS.
+- L'écriture d'un scope passe par `pg_advisory_xact_lock`. Une seconde représentation additive du même scope est reclassée en `DETAIL` et porte `HTTP_ATTEMPT_CORRELATION_ONLY`.
+- `observedAt` n'est renseigné que lorsqu'un instant d'occurrence est connu. L'heure d'insertion reste `createdAt`.
+- Les totaux FinOps ignorent `DETAIL`. Les limites de couverture portées par ces lignes, dont `OVERLAP_UNRESOLVED`, maintiennent un total partiel.
+- Aucune nouvelle table et aucune modification de la migration 033.

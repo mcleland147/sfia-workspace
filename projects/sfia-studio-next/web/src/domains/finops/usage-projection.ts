@@ -302,10 +302,11 @@ export type CostRow = {
 };
 
 export type TokenRow = {
-  totalTokens: number | null;
-  inputTokens: number | null;
-  outputTokens: number | null;
+  totalTokens?: number | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
   limitsJson?: string[] | null;
+  accountingRole?: string | null;
 };
 
 export function tokenTotalForRow(row: TokenRow): number | null {
@@ -358,11 +359,38 @@ export function aggregateEstimatedCost(rows: CostRow[]): MeasuredValue<number> {
   return { kind: "known", value: sum };
 }
 
+const COVERAGE_LIMITS = [
+  "OVERLAP_UNRESOLVED",
+  "PROVIDER_USAGE_UNAVAILABLE",
+  "EMISSION_COLLECTION_INCOMPLETE",
+  "USAGE_UNCERTAIN",
+  "PER_REQUEST_USAGE_UNAVAILABLE",
+  "REQUEST_COUNT_UNKNOWN",
+];
+
+/** Limits that must survive exclusion of non-additive rows. */
+export function finOpsCoverageLimits(
+  rows: Array<{ limitsJson?: string[] | null }>,
+): string[] {
+  const found = new Set<string>();
+  for (const row of rows) {
+    for (const limit of row.limitsJson ?? []) {
+      if (COVERAGE_LIMITS.includes(limit)) found.add(limit);
+    }
+  }
+  return [...found];
+}
+
 export function aggregateTokenTotal(rows: TokenRow[]): MeasuredValue<number> {
   const billable = filterBillableFinOpsRows(rows).filter(
     (row) => !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
   );
-  if (billable.length === 0) return { kind: "empty" };
+  const coverageLimits = finOpsCoverageLimits(rows);
+  if (billable.length === 0) {
+    return coverageLimits.length
+      ? { kind: "unknown", reason: coverageLimits.join(", ") }
+      : { kind: "empty" };
+  }
   let sum = 0;
   let hasUnknown = false;
   for (const r of billable) {
@@ -376,8 +404,14 @@ export function aggregateTokenTotal(rows: TokenRow[]): MeasuredValue<number> {
   if (sum === 0 && hasUnknown && billable.length > 0) {
     return { kind: "unknown", reason: "Tokens non recensés" };
   }
-  if (hasUnknown) {
-    return { kind: "partial", value: sum, note: "Tokens partiellement recensés" };
+  if (hasUnknown || coverageLimits.length) {
+    const note = [
+      hasUnknown ? "Tokens partiellement recensés" : "",
+      ...coverageLimits,
+    ]
+      .filter(Boolean)
+      .join(", ");
+    return { kind: "partial", value: sum, note };
   }
   return { kind: "known", value: sum };
 }
