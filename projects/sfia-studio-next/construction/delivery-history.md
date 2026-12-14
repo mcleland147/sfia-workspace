@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — finition produit de l'activité Nora
+
+Le bandeau n'affiche plus « Orientation du travail » tant que Nora n'a pas exprimé une finalité. Une allocation n'est plus une mission. Après la réponse, une seule entrée « Activité de cette réponse » reste dans le message. Source servie `bd67d50f5491f080339a7d9b4669260cc9a22051`. Arbre web `5fea33f0bcb6eefb826e7519911f93f4c7c4a2cc`. BUILD_ID `Z-tsjH6ixwt-XmnC5pQ_M`. DEV `http://127.0.0.1:3100`. La finalité d'un parcours sans outil n'est pas disponible pendant l'invocation `stream: false`. Aucune invocation ajoutée. Tour Notion `tcmd_aa7fbc4e-823f-4c03-9da2-b70789836df3` non modifié. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 14/12/2026 — E5 continuité de session
 
 Une lecture en échec de session n'est plus traitée comme un tour absent. Le clic « Vérifier et reprendre » ne renvoie plus le message lorsque la réponse est 401, 403 ou une dépendance indisponible. Source servie `7c901bbb1c10c618abc81f37c4567a86403cbb76`. Arbre web `8f615ba530a77df08be5407a4e46381f591d6df0`. BUILD_ID `rVrfpXObe3g4KMWlKNQHs`. DEV `http://127.0.0.1:3100`, pid 60860. L'incident de 18h57 n'a pas persisté de message ni lancé Nora. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Réception Morris NOT PRONOUNCED.

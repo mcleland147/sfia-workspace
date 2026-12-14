@@ -405,6 +405,20 @@ Choix de conception proposés dans l'enveloppe fonctionnelle validée : enrichir
 
 Points à fermer au préflight technique : compatibilité réelle des schemas strict SDK avec une finalité optionnelle/null, identités producteur et contexte enfant, disponibilité des temps de début/fin du tour et des opérations, relation durable message/tour dans le sas, comportement de reprise/lecture tardive, couverture des effets et producteurs actifs, coûts des nouveaux faits et seuils de pagination ; oracle C1 préalable. Si le champ métier ne peut être fourni sans nouvelle génération, si une donnée exige une nouvelle table ou si une opération ne peut être attribuée honnêtement, préférer la limite explicite et soumettre uniquement l'arbitrage structurant nécessaire. Ne pas prétendre résoudre ces inconnues en documentation.
 
+## 20. As-built — finition produit de l'activité, 14/12/2026
+
+La section 19 reste la qualification LIVE précédente. Elle n'est plus l'état de restitution.
+
+Source servie `bd67d50f5491f080339a7d9b4669260cc9a22051`. Arbre web `5fea33f0bcb6eefb826e7519911f93f4c7c4a2cc`. BUILD_ID `Z-tsjH6ixwt-XmnC5pQ_M`. DEV `http://127.0.0.1:3100`. RECETTE inchangée, pid 39419. Version `0.0.0-dev`. NO RELEASE. Schéma 033 inchangé. Aucune invocation ajoutée.
+
+Avant une finalité exprimée par Nora, le bandeau dit « Nora prépare sa réponse ». Le libellé « Orientation du travail » n'est plus le titre. Une allocation n'est plus classée comme mission : `allocation.admission` ne contient plus le motif « mission ». Une étape qui n'est pas une source se termine par « Terminée », pas « Consultée ».
+
+Dès qu'un outil de lecture porte `activityPurpose`, ce texte devient la ligne principale pendant le tour. Le tour `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb` le montre dans l'historique : « Rechercher les échanges antérieurs qui définissent le contrat d'observabilité ou ses preuves. », puis « Consultation des sources » et « Allocation cognitive ». Le bandeau LIVE ne reste pas au-dessus du compositeur après la réponse. L'historique n'a plus l'en-tête LIVE, le second bouton « Activité détaillée », ni « Issue du tour ».
+
+Limite tenue : le Runner nominal reste `stream: false`. La qualification, y compris `goal`, n'existe qu'au retour de l'invocation. Elle est alors enregistrée si elle n'est pas la demande du Pilote. Elle n'est pas visible pendant l'attente. Le tour de réception Notion `tcmd_aa7fbc4e-823f-4c03-9da2-b70789836df3` n'a que l'objectif provisoire et l'allocation. Aucune finalité n'y a été produite. Aucun fait de ce tour n'a été réécrit.
+
+La décision d'une orientation anticipée, avant tout outil, exigerait une invocation supplémentaire ou un changement de streaming. Elle n'est pas prise.
+
 ## 19. As-built — finition F1 à F6 et qualification LIVE, 14/12/2026
 
 La section 18 décrit le candidat partiel précédent. Elle n'est plus l'état courant.
