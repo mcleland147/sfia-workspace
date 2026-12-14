@@ -1,666 +1,655 @@
-# TRA-01 — Intégrité comptable C1 C2 C3
+# Review Pack FULL — TRA-01 ensemble 2 — Activité LIVE de Nora
 
-Date : 14/12/2026, 16:16 Europe/Paris.
-Cycle : 8 — Delivery. Typologie EVOL. Profil Critical.
-Verdict : **READY FOR CHATGPT REVIEW — TRA-01 FOUNDATION ACCOUNTING INTEGRITY VERIFIED WITH DOCUMENTED RESERVES**.
-
-P1, P2 et P3 sont inchangés. Aucune nouvelle migration. Activité LIVE et la refonte Consommation ne sont pas construites. B1 et B2 restent ouverts. N08 NOT RUN. NO RELEASE. NOT ADOPTED.
+Date : 14/12/2026, 17:10 Europe/Paris.
+Cycle : 8 — Delivery / implémentation. Profil Critical. Review Handoff FULL, publish-in-cycle.
 
 ## 1. Git Truth
 
-| Élément | Valeur |
+Repository `mcleland147/sfia-workspace`. Worktree `/Users/morris/Projects/sfia-wt-next-observability-finops`. Branche `feat/next-observability-finops`.
+
+HEAD initial de ce cycle, après fast-forward documentaire : `de79332ff40472484448959a49e8212aeae890e4`.
+Commit technique : `538fcc04beaa9b7e96c5a4bba78eb64044d63412`.
+HEAD distant final : `536ae4042a57e5e1d4bb25e9ae7e3f5d9293b840`.
+Arbre web des deux commits : `9d210c898282f2cf2b508350b4a25e29485e6d48`.
+Main de référence : `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`.
+Handoff précédent : `42cbb153c622d052c9d130ffe0d23110923cd18d`, blob `3281b5d1539d8861abef7032acdd5c4f36bc70db`.
+
+Push fast-forward `de79332ff..536ae4042`. Aucun reset, stash, rebase ou force push. Seul untracked hors commit : `.tmp-sfia-review/`.
+
+## 2. Sources
+
+Dossier `contrat-ux-activite-live.md` lu au blob `78c2cf92043a4dc8a667ccf78e75f771b1ed1827`. Le correctif C1, le bandeau, l'historique commun et la pagination ont été appliqués. Le champ `activityPurpose` et une nouvelle instrumentation de mission n'ont pas été ajoutés : voir les réserves.
+
+## 3. Préflight
+
+SDK installés inchangés : `@openai/agents` 0.21.0, `openai` 7.50.0. Aucune dépendance modifiée. Schéma 033 inchangé. Aucune migration.
+
+## 4. Correctif C1
+
+`decideAccountingRepresentation` refuse de remplacer des contributions `REQUEST` lorsqu'un agrégat entrant n'a ni `inputTokens`, ni `outputTokens`, ni `totalTokens`. Rôle `DETAIL`, motif `AGGREGATE_USAGE_UNAVAILABLE`, `demoteIds` vide. Le déclassement n'intervient qu'après insertion, comme avant.
+
+Preuve PostgreSQL, `tests/integration/tra01-accounting-consolidation.pg.test.ts`, chemin `recordProviderUsageObservation` puis `recordNoraProviderUsageFromRunResult({})` :
+
+- contribution native 150 reste `CONTRIBUTION` ;
+- agrégat `DETAIL` ;
+- total `{ kind: "partial", value: 150 }` parce que la limite de couverture de l'agrégat reste visible.
+
+La suite de consolidation, y compris le total connu 500 lorsqu'un détail partiel ne remplace pas un agrégat mesuré, passe. 13 tests sur les deux fichiers consolidation et hiérarchie, exit 0.
+
+## 5. Contrats d'outils
+
+Aucun schéma d'outil n'a reçu `activityPurpose`. Les outils restent des `z.object` séparés, sans fabrique commune. Sans finalité déclarée, le libellé reste le résumé factuel déjà écrit par le journal de sources. Aucune invocation supplémentaire.
+
+## 6. Producteurs
+
+`nora-adapter` : une couverture `DISCOVERED` n'est plus traduite en statut `LIMITED`. Elle reste `COMPLETED` avec la couverture `DISCOVERED` dans le détail, donc « Identifiée » et non une limite. Les deux sites du journal ont été alignés.
+
+Aucun nouveau fait de mission, d'allocation ou d'effet n'a été ajouté dans ce cycle. Les événements déjà produits restent lus.
+
+## 7. Exemple observé
+
+Tour historique `tcmd_b026cba4-ef98-4285-a213-e7b6191508d6`, projet `proj_60b7e0d2-acec-4cb0-9411-707467469aaa`, 291 événements déjà en base. Après ouverture de l'historique : « 81 sources · 81 consultées », puis le détail « Consultation des sources — 53 sources · 90 consultations · 2 partielles · 1 inaccessible ». Données réelles de DEV, pas une fixture injectée pour la capture.
+
+## 8. Contrat de données
+
+Aucune colonne ni table. `detailJson` inchangé dans sa forme. La pagination réutilise `limit`, `hasMore` et `nextAfterSequence` déjà présents dans `listActivityEvents`. Défaut de route : 100, plafond de service 200.
+
+## 9. Missions
+
+Pas de nouveau producteur. L'affichage simultané n'est pas déduit de deux états ouverts. Le registre volatile et la décision du 08/12/2026 ne sont pas modifiés.
+
+## 10. Projection
+
+`projectNoraActivityBadge` ne fait plus d'un groupe `limited` un badge global « Partiel » lorsque l'objectif du tour est `COMPLETED`. Un objectif lui-même `LIMITED`, `UNKNOWN` ou `FAILED` conserve « Partiel », « Limite » ou « Échec ». Les deux oracles qui exigeaient l'ancien badge global ont été alignés sur « Terminé », le groupe limité restant local.
+
+LIVE et historique passent par `NoraLiveActivity`. L'historique ne reconstruit plus sa propre liste.
+
+## 11. API
+
+Les deux routes ajoutent `limit` (défaut 100). Le poll du projet et du sas envoie `limit=100` et `afterSequence`. Au terminal, le client enchaîne jusqu'à 20 pages tant que `hasMore` est vrai. Aucun nouveau transport.
+
+## 12. Bandeau
+
+Fermé par défaut : signal, titre, résumé de sources, bouton « Activité détaillée ». Les groupes ne s'affichent qu'après le clic. Le temps écoulé n'est pas affiché : les événements du client ne portent pas de bornes fiables dans ce rendu.
+
+## 13. Historique
+
+Sous la réponse : « Activité de cette réponse ». Au clic, le même composant en `mode="history"`, sans pulse. Le chargement reste paresseux. Un tour dont le statut durable est `UNKNOWN` affiche « Issue du tour : UNKNOWN » et le badge « Suspendu ». Ce n'est pas présenté comme terminé.
+
+## 14. KEEP / ADAPT / REPLACE / REMOVE
+
+KEEP : table, append, list, protections de route, groupes existants, fil et tokens.
+ADAPT : bandeau, badge global, statut de découverte, pagination des pages.
+REPLACE : liste brute de `NoraTurnActivityHistory`.
+REMOVE : aucun fichier. Les consommateurs de `buildActivityGroups` restent `NoraLiveActivity` et les tests.
+
+## 15. Fichiers
+
+Aucun fichier créé. Douze fichiers de code et de tests dans `538fcc04b`. Trois documents dans `536ae4042` : le contrat LIVE, le suivi, `delivery-history.md`.
+
+## 16. Fichiers créés
+
+Aucun.
+
+## 17. Diff technique
+
+Le diff `de79332ff..538fcc04b` est reproduit à la fin de ce pack.
+
+## 18. Tests
+
+- `tra01-accounting-consolidation.pg.test.ts` et `ml5-activity-hierarchy.test.ts` : 13 tests, exit 0.
+- `activity-labels.test.ts`, hiérarchie, granularité des sources, `project-activity-projection.test.ts` : 37 tests, exit 0.
+- `nora-activity-error-banner.test.ts` : échec préexistant. Le fichier attend la phrase « Aucune mutation n'est relancée automatiquement ». HEAD avant ce cycle contenait déjà « La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange. » L'oracle n'a pas été modifié.
+- Build Next : exit 0. BUILD_ID `gR4nS-ryerTiE0_G3HkCW`.
+- Pas de test d'intégration nouveau au-delà de 200 événements. Le drain terminal est dans le client, borné à 20 pages.
+
+## 19. Captures
+
+Session Pilote A sur DEV, espace Travail complet, projet Adaptive S3, tour historique réel.
+
+- Bandeau d'historique replié : `tra01-live-history-collapsed.png`.
+- Même projection compacte ouverte : `tra01-live-history-compact.png`.
+- Chronologie dépliée : `tra01-live-history-detail.png`.
+- Largeur 390 : `tra01-live-history-narrow.png`.
+
+Fichiers locaux : `/var/folders/b9/5c00r70d7_l8kjth6vpfmn8m0000gn/T/cursor/screenshots/`.
+
+Non capturé : bandeau pendant une activité en cours, mission dans une chronologie fraîche, visionneuse ouverte. Aucun appel OpenAI. Les scénarios A à D du mandat, qui exigent un tour en exécution, ne sont pas observés.
+
+## 20. Mesures
+
+Non reprises dans ce cycle au-delà du plafond de page 100 et du drain terminal. AC12 global reste PARTIAL.
+
+## 21. Sécurité
+
+Les contrôles de session, projet, préparation, tour et lane des routes n'ont pas été retirés. Aucun `detailJson` brut nouveau n'est exposé au-delà du DTO déjà renvoyé. RECETTE non migrée, pid 39419, port 3200, login 200.
+
+## 22. LIVE-Q
+
+| Critère | Disposition |
 | --- | --- |
-| Branche | `feat/next-observability-finops` |
-| Départ | `16e43be011d52d8b4a4dc4e37d013e40d5b91652` |
-| Commit technique | `5fa6c1630fddbf1404d42a002cb04209a70c0c6d` |
-| Pointe | `cc34b9deebb2eabc7f08ce96105671cfea378fbe` |
-| Arbre web servi | `4378f64b99db0d3e6a2ed04989082224e1cab6db` |
-| Baseline main | `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` |
-| SDK installé | `@openai/agents` 0.21.0, `openai` 7.50.0 |
+| LIVE-Q01 | NOT PROVEN. Aucun tour simple lancé. |
+| LIVE-Q02 | NOT IMPLEMENTED. Pas de `activityPurpose`. Repli factuel existant. |
+| LIVE-Q03 | PARTIAL. Découverte distincte d'une limite. Chaîne consultation non rejouée. |
+| LIVE-Q04 | NOT PROVEN. |
+| LIVE-Q05 | NOT PROVEN. |
+| LIVE-Q06 | NOT PROVEN. Aucun fait de mission ajouté. |
+| LIVE-Q07 | NOT PROVEN. |
+| LIVE-Q08 | NOT PROVEN. |
+| LIVE-Q09 | PARTIAL. Badge global unit-testé. |
+| LIVE-Q10 | NOT PROVEN. |
+| LIVE-Q11 | PARTIAL. Drain codé, pas de fixture >200. |
+| LIVE-Q12 | PARTIAL. Historique navigateur d'un tour réel, même composant. |
+| LIVE-Q13 | NOT RE-TESTED. Protections conservées. |
+| LIVE-Q14 | PARTIAL. Desktop et 390 observés sur l'historique. Visionneuse et tour vivant absents. |
+| LIVE-Q15 | PROVEN pour C1 sur le writer PostgreSQL. Sobriété du poll non mesurée. |
+| LIVE-Q16 | PARTIAL. Lecture d'un historique réel. Pas une investigation nouvelle. |
 
-Le runtime est construit depuis `5fa6c1630`. La pointe ne change que le suivi et l'historique. L'arbre web est le même.
+## 23. Documentation
 
-## 2. Préflight
+Section 17 du contrat LIVE, en-tête du suivi, entrée de `delivery-history.md`. Commit documentaire `536ae4042`. Arbre web identique à `538fcc04b`.
 
-C1 confirmé : une requête `NATIVE_BRANCH_MEASURE` de 150 déclassait un agrégat contributif de 500, et le test acceptait 150 connu ou partiel.
+## 24. Réserves
 
-C2 confirmé : Nora ne liait `gen:` qu'au writer. Le WEB faisait `bindAccountingScope(null)` et effaçait le scope parent. Une tentative sans scope restait rattachée à la branche.
+- `activityPurpose` absent.
+- Faits de mission et d'allocation non enrichis dans ce cycle.
+- Durée non affichée.
+- Tour LIVE en cours non capturé.
+- Test d'erreur de bannière déjà rouge avant le cycle.
+- Performance intégrée et N08 non faits.
+- B1 et B2 ouverts.
 
-C3 confirmé : `aggregateEstimatedCost` ignorait les limites des détails. La liste des travaux ne gardait que les lignes additives avant le calcul de qualité.
+## 25. Candidat DEV
 
-## 3. C1 — représentation
+Source servie : `538fcc04beaa9b7e96c5a4bba78eb64044d63412`.
+Pointe de branche : `536ae4042a57e5e1d4bb25e9ae7e3f5d9293b840`.
+Arbre web : `9d210c898282f2cf2b508350b4a25e29485e6d48`.
+BUILD_ID : `gR4nS-ryerTiE0_G3HkCW`.
+URL : `http://127.0.0.1:3100`.
+PID d'écoute : 94325. PID qualify : 94276.
+Lane DEV. Base `sfia_next_dev`. Schéma 033. Version `0.0.0-dev`.
+Login DEV 200. Worktree du serveur : `/tmp/sfia-c12-cursor-live-ws`, mode LIVE, valeur déjà présente, non modifiée.
 
-`decideAccountingRepresentation` choisit avant d'écrire, et ne déclasse qu'après une insertion réussie.
+## 26. Environnements protégés
 
-- Un détail partiel devient `DETAIL` / `PARTIAL_NOT_REPLACEMENT`. L'agrégat fiable reste la contribution. 500 + 150 ne font pas 650, et ne deviennent pas 150.
-- `EXHAUSTIVE_REQUEST_COVERAGE` remplace l'agrégat. L'agrégat passe en détail. Une seule addition.
-- Un agrégat fiable arrivé après des mesures partielles devient la contribution. Les mesures partielles passent en détail.
-- Un second agrégat reste un détail.
-- Un agrégat `OVERLAP_UNRESOLVED` n'est pas une contribution.
-- Le filtre des frères respecte la lane.
+RECETTE : port 3200, pid 39419, login 200. Aucune migration, aucun redémarrage. STABLE non disponible. Aucune PR, aucun merge, aucune release.
 
-PostgreSQL : agrégat puis détail partiel = 500 known. Remplacement exhaustif = 200 known. Agrégat après détail partiel = 500 known. Course de deux agrégats = une contribution de 11.
+## 27. Décision Morris
 
-## 4. C2 — propagation
+Réception de l'activité LIVE : NOT PRONOUNCED. Le champ de finalité et l'instrumentation des missions restent à trancher si Morris les exige avant la revue d'acceptation.
 
-`bindAccountingScope` rend le scope précédent. Nora lie `gen:<generationId>` dans le store d'émission, avant les appels, et le restaure ensuite. Le WEB restaure le scope du parent au lieu de le mettre à null.
+## 28. Verdict
 
-`selectAccountingAttempts` n'attribue plus une tentative sans scope à un périmètre nommé. Un scope étranger déjà lié, WEB ou spécialiste, ne fait pas à lui seul de l'agrégat parent un détail. Seule une tentative sans scope sur une autre branche laisse le chevauchement non résolu.
+NOT READY — TRA-01 LIVE ACTIVITY PARTIAL CANDIDATE PUBLISHED.
 
-## 5. C3 — lecteurs
+Le correctif C1, le bandeau compact, l'historique commun et la pagination sont sur le candidat DEV. Les garanties de finalité métier, de corrélation de mission et d'observation d'un tour en cours ne sont pas établies. Ne pas prononcer l'acceptation de l'ensemble 2 sur ce pack.
 
-Les valeurs viennent des contributions. La qualité lit aussi les détails. `SUPERSEDED_REPRESENTATION` ne dégrade pas une couverture fiable. `OVERLAP_UNRESOLVED` laisse tokens et coût partiels. La liste des travaux et le détail du travail passent toutes les lignes du périmètre aux agrégations. Le résumé faisait déjà cela.
+## Diff de79332ff..538fcc04b
 
-Exemple : détail ambigu 500000, contributions 200000 et 150000. Total 350000, kind partial. Le coût des contributions n'est pas présenté comme complet si cette limite est présente.
+```
+diff --git a/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/turns/[turnCommandId]/activity/route.ts b/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/turns/[turnCommandId]/activity/route.ts
+index e2dabce3f..4d20923f7 100644
+--- a/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/turns/[turnCommandId]/activity/route.ts
++++ b/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/turns/[turnCommandId]/activity/route.ts
+@@ -60,10 +60,13 @@ export async function GET(
+     const url = new URL(req.url);
+     const afterRaw = url.searchParams.get("afterSequence");
+     const afterSequence = afterRaw != null ? Number(afterRaw) : undefined;
++    const limitRaw = url.searchParams.get("limit");
++    const limit = limitRaw != null ? Number(limitRaw) : 100;
+     const result = await listActivityEvents({
+       ownerPilotId: session.pilotId,
+       turnCommandId,
+       afterSequence: Number.isFinite(afterSequence) ? afterSequence : undefined,
++      limit: Number.isFinite(limit) ? limit : 100,
+     });
+     return NextResponse.json(result);
+   } catch (e) {
+diff --git a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/turns/[turnCommandId]/activity/route.ts b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/turns/[turnCommandId]/activity/route.ts
+index bc46cddd8..281d0dec9 100644
+--- a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/turns/[turnCommandId]/activity/route.ts
++++ b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/turns/[turnCommandId]/activity/route.ts
+@@ -22,10 +22,13 @@ export async function GET(
+     const url = new URL(req.url);
+     const afterRaw = url.searchParams.get("afterSequence");
+     const afterSequence = afterRaw != null ? Number(afterRaw) : undefined;
++    const limitRaw = url.searchParams.get("limit");
++    const limit = limitRaw != null ? Number(limitRaw) : 100;
+     const result = await listActivityEvents({
+       ownerPilotId: session.pilotId,
+       turnCommandId,
+       afterSequence: Number.isFinite(afterSequence) ? afterSequence : undefined,
++      limit: Number.isFinite(limit) ? limit : 100,
+     });
+     return NextResponse.json(result);
+   } catch (e) {
+diff --git a/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx b/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
+index fb00e4001..b6d212e95 100644
+--- a/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
++++ b/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
+@@ -515,13 +515,13 @@ export default function PreparationPage() {
+         if (!knownTurnCommandId) return;
+         if (!still(null)) return;
+         const q =
+-          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
++          `?limit=100${opts?.terminal || lastActivitySeq <= 0 ? "" : `&afterSequence=${lastActivitySeq}`}`;
+         const act = await fetch(
+           `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity${q}`,
+         );
+         if (!still(null)) return;
+         if (!act.ok) return;
+-        const aj = (await act.json()) as {
++        type ActivityPage = {
+           events?: Array<{
+             sequence: number;
+             nature: string;
+@@ -532,11 +532,28 @@ export default function PreparationPage() {
+             detail?: Record<string, unknown> | null;
+           }>;
+           turnCommandId?: string;
++          hasMore?: boolean;
++          nextAfterSequence?: number | null;
+         };
++        const aj = (await act.json()) as ActivityPage;
+         if (!still(aj.turnCommandId ?? null)) return;
+         if (!Array.isArray(aj.events)) return;
+         if (opts?.terminal) {
+-          setLiveActivityEvents(aj.events);
++          const collected = [...aj.events];
++          let more = aj.hasMore === true;
++          let cursor = aj.nextAfterSequence;
++          for (let page = 0; more && cursor != null && page < 20; page += 1) {
++            const nextRes = await fetch(
++              `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity?limit=100&afterSequence=${cursor}`,
++            );
++            if (!still(null) || !nextRes.ok) break;
++            const next = (await nextRes.json()) as ActivityPage;
++            if (!still(next.turnCommandId ?? null) || !Array.isArray(next.events)) break;
++            collected.push(...next.events);
++            more = next.hasMore === true;
++            cursor = next.nextAfterSequence;
++          }
++          setLiveActivityEvents(collected);
+           return;
+         }
+         const batch = aj.events;
+diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+index 69ba92f3a..1e5bf37a0 100644
+--- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
++++ b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+@@ -3334,14 +3334,15 @@ export default function ProjectPage() {
+         }
+         if (!knownTurnCommandId) return;
+         if (!still(null)) return;
+-        const q =
+-          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
++        const q = `?limit=100${
++          opts?.terminal || lastActivitySeq <= 0 ? "" : `&afterSequence=${lastActivitySeq}`
++        }`;
+         const act = await fetch(
+           `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity${q}`,
+         );
+         if (!still(null)) return;
+         if (!act.ok) return;
+-        const aj = (await act.json()) as {
++        type ActivityPage = {
+           events?: Array<{
+             sequence: number;
+             nature: string;
+@@ -3352,11 +3353,28 @@ export default function ProjectPage() {
+             detail?: Record<string, unknown> | null;
+           }>;
+           turnCommandId?: string;
++          hasMore?: boolean;
++          nextAfterSequence?: number | null;
+         };
++        const aj = (await act.json()) as ActivityPage;
+         if (!still(aj.turnCommandId ?? null)) return;
+         if (!Array.isArray(aj.events)) return;
+         if (opts?.terminal) {
+-          setLiveActivityEvents(aj.events);
++          const collected = [...aj.events];
++          let more = aj.hasMore === true;
++          let cursor = aj.nextAfterSequence;
++          for (let page = 0; more && cursor != null && page < 20; page += 1) {
++            const nextRes = await fetch(
++              `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity?limit=100&afterSequence=${cursor}`,
++            );
++            if (!still(null) || !nextRes.ok) break;
++            const next = (await nextRes.json()) as ActivityPage;
++            if (!still(next.turnCommandId ?? null) || !Array.isArray(next.events)) break;
++            collected.push(...next.events);
++            more = next.hasMore === true;
++            cursor = next.nextAfterSequence;
++          }
++          setLiveActivityEvents(collected);
+           return;
+         }
+         const batch = aj.events;
+diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
+index e7485a70a..223189443 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
+@@ -15,10 +15,7 @@ import {
+   compositionAnchorsReferences,
+ } from "@/domains/conversation/visual-composition";
+ import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+-import {
+-  buildActivityGroups,
+-  interpretActivityHistoryPayload,
+-} from "@/domains/conversation/activity-labels";
++import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
+ import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 
-## 6. AC-C1 à AC-C5
+ export type NoraMsg = {
+@@ -473,14 +470,6 @@ export function NoraConversation(props: {
+   );
+ }
 
-| Critère | Statut |
-| --- | --- |
-| AC-C1 | PASS. PostgreSQL et helper. |
-| AC-C2 | PASS sur la liaison Nora, la restauration WEB et le filtre de scope. Pas de double runner LIVE. |
-| AC-C3 | PASS. Tokens et coût partagent la règle. Liste et détail lisent les limites. |
-| AC-C4 | PASS sur le schéma 033, l'idempotence et l'attribution des sondes. |
-| AC-C5 | PASS. Candidat publié et handoff de ce cycle. |
+-const ACTIVITY_STATE_LABEL: Record<string, string> = {
+-  done: "Terminé",
+-  current: "En cours",
+-  pending: "En attente",
+-  limited: "Limité",
+-  failed: "Non abouti",
+-};
+-
+ type HistoryEvent = {
+   sequence: number;
+   nature: string;
+@@ -496,7 +485,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
+   const [turnStatus, setTurnStatus] = useState<string | null>(null);
+   const [error, setError] = useState<string | null>(null);
+   const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "empty" | "error">("idle");
+-  const [visible, setVisible] = useState(40);
+   const hrefRef = useRef(props.href);
+   hrefRef.current = props.href;
 
-AC03 du socle : PASS dans le périmètre PostgreSQL exercé. Pas de preuve LIVE.
-AC09 : PARTIAL pour les restitutions UX futures. Les agrégations existantes sont cohérentes.
-AC12 : PARTIAL. La mesure SQL 4,718 ms vers 3,036 ms reste celle du cycle précédent. Ce correctif n'ajoute pas de verrou global ni d'appel IA.
+@@ -505,7 +493,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
+     setTurnStatus(null);
+     setError(null);
+     setPhase("idle");
+-    setVisible(40);
+   }, [props.href]);
 
-## 7. Runtime
+   async function load() {
+@@ -544,16 +531,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
+     }
+   }
 
-| Champ | Valeur |
-| --- | --- |
-| URL | `http://127.0.0.1:3100` |
-| PID | 47397 |
-| BUILD_ID | `l4s5Yf2ZMEcOvLze2Oaqr` |
-| Source servie | `5fa6c1630fddbf1404d42a002cb04209a70c0c6d` |
-| RECETTE | pid 39419, port 3200, HTTP 200, non migrée |
+-  const groups =
+-    phase === "ready" && events
+-      ? buildActivityGroups(
+-          events.map((ev) => ({
+-            ...ev,
+-            detail: ev.detail ?? undefined,
+-          })),
+-        )
+-      : [];
+-
+   return (
+     <details
+       className="fig-nora-activity-history"
+@@ -573,28 +550,16 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
+         </p>
+       ) : null}
+       {phase === "idle" && props.fallback ? <p>{props.fallback}</p> : null}
+-      {phase === "empty" ? <p>Aucun événement durable pour ce tour.</p> : null}
+-      {groups.map((group) => (
+-        <div key={group.key} data-testid={`nora-activity-group-${group.key}`}>
+-          <p>
+-            {group.title} — {ACTIVITY_STATE_LABEL[group.state] ?? group.state}
+-          </p>
+-          {group.resultSummary ? <p>{group.resultSummary}</p> : null}
+-          {group.details.length > 0 ? (
+-            <ul>
+-              {group.details.slice(0, visible).map((detail) => (
+-                <li key={detail.key}>
+-                  {detail.title} · {detail.coverage}
+-                </li>
+-              ))}
+-            </ul>
+-          ) : null}
+-        </div>
+-      ))}
+-      {groups.some((group) => group.details.length > visible) ? (
+-        <button type="button" onClick={() => setVisible((count) => count + 40)}>
+-          Afficher la suite
+-        </button>
++      {phase === "empty" ? <p>Aucun événement enregistré pour ce tour.</p> : null}
++      {phase === "ready" && events ? (
++        <NoraLiveActivity
++          mode="history"
++          active={false}
++          events={events.map((event) => ({
++            ...event,
++            detail: event.detail ?? undefined,
++          }))}
++        />
+       ) : null}
+     </details>
+   );
+diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
+index 40438d39b..13282b86b 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
+@@ -38,6 +38,8 @@ export function NoraLiveActivity(props: {
+   headline?: string;
+   /** When false, card is historical / idle — no « En cours » badge or pulse (RB-01/02). */
+   active?: boolean;
++  /** History keeps the same projection without the live pulse. */
++  mode?: "live" | "history";
+   /** Figma frame id for evidence. */
+   figmaFrame?: "12.01" | "12.10" | "12.01-12.10";
+   className?: string;
+@@ -45,6 +47,7 @@ export function NoraLiveActivity(props: {
+   const events = props.events ?? [];
+   const active = props.active !== false;
+   const groups = buildActivityGroups(events);
++  const [detailOpen, setDetailOpen] = useState(false);
+   const [open, setOpen] = useState<Record<string, boolean>>({});
+   const [visible, setVisible] = useState<Record<string, number>>({});
 
-## 8. Réserves transférées
+@@ -66,13 +69,30 @@ export function NoraLiveActivity(props: {
+     });
+   }, [groups.map((g) => g.key).join("|")]);
 
-B1 et B2 ouverts. Tarif dictée non revérifié. Modèle appliqué non attesté quand le fournisseur ne le dit pas. Test historique « 0 tentative tant que réservée » toujours en échec, non modifié. Pas de parcours navigateur authentifié. Performance de bout en bout reportée à la qualification intégrée.
+-  if (!active) {
++  if (!active && props.mode !== "history") {
+     const richHistory =
+       groups.filter((g) => g.state === "done" || g.state === "failed" || g.state === "limited")
+         .length >= 1;
+     if (!richHistory && groups.length < 2) return null;
+   }
 
-## 9. Fichiers
-
-Aucun fichier créé. Modifiés : writer, frontière, Nora, WEB, projections, tests, contrat §18, suivi, historique. Le diff suit.
-
-## 10. Diff 16e43be01..5fa6c1630
-
-```diff
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md
-index ac2327901..86bbc3520 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md
-@@ -598,3 +598,14 @@ Cette section constate l'implémentation. Elle ne modifie pas P1, P2 ou P3.
- - `observedAt` n'est renseigné que lorsqu'un instant d'occurrence est connu. L'heure d'insertion reste `createdAt`.
- - Les totaux FinOps ignorent `DETAIL`. Les limites de couverture portées par ces lignes, dont `OVERLAP_UNRESOLVED`, maintiennent un total partiel.
- - Aucune nouvelle table et aucune modification de la migration 033.
++  const identified = groups.reduce(
++    (count, group) => count + group.details.filter((detail) => detail.coverage === "DISCOVERED").length,
++    0,
++  );
++  const consulted = groups.reduce(
++    (count, group) =>
++      count +
++      group.details.filter((detail) =>
++        ["CONSULTED", "VERIFIED", "COMPLETE", "DONE", "PARTIAL"].includes(detail.coverage),
++      ).length,
++    0,
++  );
++  const factSummary =
++    identified + consulted > 0
++      ? `${identified + consulted} source${identified + consulted > 1 ? "s" : ""} · ${consulted} consultée${consulted > 1 ? "s" : ""}`
++      : null;
 +
-+## 18. As-built — intégrité comptable du 14/12/2026
-+
-+Cette section constate le correctif C1–C3. Elle ne modifie pas P1, P2 ou P3.
-+
-+- Un détail partiel ne remplace pas un agrégat fiable du même périmètre. Il est enregistré en `DETAIL` avec `PARTIAL_NOT_REPLACEMENT`.
-+- Un ensemble de requêtes ne remplace l'agrégat que s'il porte `EXHAUSTIVE_REQUEST_COVERAGE`. Le déclassement a lieu après une insertion réussie.
-+- Un agrégat fiable arrivé après des mesures partielles devient la contribution. Les mesures partielles deviennent des détails.
-+- Nora lie `gen:<generationId>` avant ses émissions. Une recherche WEB restaure le périmètre précédent, y compris après erreur.
-+- Une tentative sans périmètre n'est pas attribuée à un scope nommé par sa seule branche.
-+- Les totaux de tokens et de coût lisent les limites des observations non additives. Une représentation remplacée (`SUPERSEDED_REPRESENTATION`) ne dégrade pas une couverture fiable. `OVERLAP_UNRESOLVED` la laisse partielle.
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-index 4896137ec..8f354c8fd 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-@@ -61,6 +61,14 @@ Sur le tour le plus chargé de DEV, 291 événements : lire toutes les séquence
+   const headline = resolveActivityDisplayHeadline({
+     active,
+     propsHeadline: props.headline,
+@@ -121,7 +141,23 @@ export function NoraLiveActivity(props: {
+         </p>
+       ) : null}
+       {lead ? <p className="fig-nora-live-activity-lead">{lead}</p> : null}
++      {factSummary ? (
++        <p className="fig-nora-live-activity-facts" data-testid="nora-live-activity-facts">
++          {factSummary}
++        </p>
++      ) : null}
+       {groups.length > 0 ? (
++        <button
++          type="button"
++          className="fig-nora-live-activity-detail-toggle"
++          aria-expanded={detailOpen}
++          data-testid="nora-live-activity-detail-toggle"
++          onClick={() => setDetailOpen((value) => !value)}
++        >
++          Activité détaillée {detailOpen ? "▴" : "▾"}
++        </button>
++      ) : null}
++      {detailOpen && groups.length > 0 ? (
+         <ul className="fig-nora-live-activity-groups" data-testid="nora-live-activity-groups">
+           {groups.map((g) => {
+             const expanded = open[g.key] === true;
+diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
+index 302d8cd74..17f3cde02 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
++++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
+@@ -999,6 +999,19 @@
+   color: #e08a8a;
+ }
 
- La sauvegarde `/tmp/tra01-dev-before-033-20261214-140227.dump` a été restaurée sur `tra01_restore_check`, puis cette base a été supprimée. 2398 observations, colonne 033 absente. DEV n'a pas été écrasé.
-
-+## Intégrité comptable du 14/12/2026
-+
-+| Écart | Correction |
-+| --- | --- |
-+| C1 | Un agrégat fiable de 500 reste la contribution si un détail de 150 n'est pas attesté exhaustif. Le remplacement n'a lieu qu'avec `EXHAUSTIVE_REQUEST_COVERAGE`, et seulement après insertion réussie. |
-+| C2 | Nora lie `gen:<generationId>` avant ses émissions. Le WEB restaure le scope précédent. Une tentative sans scope n'entre pas dans un périmètre nommé. |
-+| C3 | Le coût estimé et les listes de travaux lisent les limites des détails. Une représentation remplacée ne dégrade pas la couverture. `OVERLAP_UNRESOLVED` la laisse partielle. |
-+
- ## Réserves
-
- Le modèle appliqué reste non vérifié lorsque le fournisseur ne l'atteste pas. Le chevauchement parent/enfant non résolu exclut l'agrégat ambigu des totaux : le total peut être partiel plutôt que doublé. B1 et B2 ne sont pas qualifiés LIVE. Le test unitaire qui attend zéro tentative HTTP tant que l'émission est seulement réservée échouait déjà sur le code d'origine de la branche. Le tarif dictée 0,017 USD/min n'est pas revérifié.
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 40a2b973a..52da2349d 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 14/12/2026 — TRA-01 intégrité comptable
-+
-+Correctif C1–C3 sur `feat/next-observability-finops`. Un détail partiel ne remplace plus un agrégat fiable. Nora lie son périmètre avant l'émission. Une recherche WEB restaure le périmètre du parent. Les totaux de tokens et de coût restent partiels lorsqu'une limite non résolue est portée par un détail. Schéma 033 inchangé. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. B1 et B2 restent ouverts. N08 NOT RUN. Le BUILD_ID est consigné après construction.
-+
- ## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, consolidation
-
- Consolidation des écarts E1 à E6 sur `feat/next-observability-finops`. Source construite `32e9c79acb8e46af00a231175170e7f2b8bf2bb8`. Arbre web `5fab1ebff0a26ced34d85ce6741acc30ab7236c3`. BUILD_ID `o07HSRYd0P7Sa0hxMq3FB`. DEV `http://127.0.0.1:3100`, pid 27908. Schéma `033_provider_usage_accounting_scope`, aucune nouvelle migration. Version `0.0.0-dev`. NO RELEASE. Chaque recherche WEB a son propre périmètre. Une seule représentation additive par périmètre, écrite sous verrou de transaction. Un agrégat ambigu reste hors des totaux, et sa limite reste visible. La sauvegarde d'avant migration a été restaurée sur une base isolée puis supprimée : 2398 observations, schéma sans les colonnes 033. DEV et RECETTE n'ont pas été restaurés. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN.
++.fig-nora-live-activity-facts,
++.fig-nora-live-activity-detail-toggle {
++  margin: 4px 0 0;
++  color: var(--fig-muted, #8b95a8);
++  font-size: 12px;
++}
++.fig-nora-live-activity-detail-toggle {
++  background: none;
++  border: 0;
++  padding: 0;
++  cursor: pointer;
++  color: var(--fig-accent, #7477ed);
++}
+ .fig-nora-live-activity-headline {
+   margin: 0;
+   font-size: 15px;
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+index 001568044..63a17bf3e 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+@@ -847,24 +847,20 @@ export function projectNoraActivityBadge(input: {
+ }): NoraActivityBadge {
+   const objective = [...input.events].reverse().find((event) => event.phase === "nora.objective");
+   const anyFailed = input.groups.some((group) => group.state === "failed");
+-  const anyLimited = input.groups.some((group) => group.state === "limited");
+   const anyCurrent = input.groups.some((group) => group.state === "current" || group.state === "pending");
+   if (input.active) {
+     if (objective?.status === "FAILED" || anyFailed) return "Échec";
+     if (objective?.status === "UNKNOWN") return "Limite";
+-    if (objective?.status === "LIMITED" || anyLimited) return "Partiel";
++    if (objective?.status === "LIMITED") return "Partiel";
+     return "En cours";
+   }
+   if (objective) {
+     if (objective.status === "FAILED" || anyFailed) return "Échec";
+     if (objective.status === "UNKNOWN") return "Limite";
+-    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN" || anyLimited) return "Partiel";
+-    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") {
+-      return anyLimited ? "Partiel" : "Terminé";
+-    }
++    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN") return "Partiel";
++    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") return "Terminé";
+   }
+   if (anyFailed) return "Échec";
+-  if (anyLimited) return "Partiel";
+   if (anyCurrent) return "Suspendu";
+   return "Terminé";
+ }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index 29af907fe..1e8a5b335 100644
+index 1e8a5b335..5ad00de96 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -35,6 +35,7 @@ import {
-   getActiveCampaignEnvelope,
-   getFrontierAlsStore,
-   getHttpAttemptsSnapshot,
-+  bindAccountingScope,
-   runWithProviderEmissionStoreAsync,
-   summarizeFailedEmissionUsage,
- } from "./provider-emission-frontier";
-@@ -3123,7 +3124,9 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
-     // When SFIA_G_LIVE_API / SFIA_G_WEB_PUBLIC is set (DEV qualify), attach the process
-     // campaign envelope so multi-request LIVE stays under opposable §12 limits.
-     return stampCkiDelivery(
--      await runWithProviderEmissionStoreAsync(() => {
-+      await runWithProviderEmissionStoreAsync(async () => {
-+        const previousScope = bindAccountingScope(`gen:${generationId}`);
-+        try {
-         attachConfiguredLiveCampaignFromEnv();
-         // D3 remains SoT — bind work/checkpoint into frontier ALS.
-         // Native previous_response_id stays OFF unless mode=native + compatible chain.
-@@ -3165,9 +3168,12 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
-           void plan;
-         }
-         if (input.attachmentQualificationOnly === true) {
--          return runAttachmentQualification(input, generationId, policy);
-+          return await runAttachmentQualification(input, generationId, policy);
-+        }
-+        return await runLiveWithTools(input, generationId, policy);
-+        } finally {
-+          bindAccountingScope(previousScope);
-         }
--        return runLiveWithTools(input, generationId, policy);
-       }),
-       input.ckiDelivery,
-       true,
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-index 2e2e88215..4c8121c82 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-@@ -1398,11 +1398,13 @@ function attemptBranchIdentity(): { branchId: string; accountingScopeId?: string
-   };
- }
-
--/** Bind the financial scope for attempts opened from this invocation. */
--export function bindAccountingScope(scopeId: string | null): void {
-+/** Bind the financial scope. Returns the previous scope so a caller can restore it. */
-+export function bindAccountingScope(scopeId: string | null): string | null {
-   const current = getFrontierAlsStore();
--  if (!current) return;
-+  if (!current) return null;
-+  const previous = current.accountingScopeId;
-   current.accountingScopeId = scopeId?.trim() || null;
-+  return previous;
- }
-
- export type EmissionObservation = {
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/public-web-search-frontier.ts b/projects/sfia-studio-next/web/src/domains/conversation/public-web-search-frontier.ts
-index 5774e329a..a9e29f383 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/public-web-search-frontier.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/public-web-search-frontier.ts
-@@ -654,7 +654,7 @@ async function executeDirectPublicWebSearch(
-     }
-     const { bindAccountingScope } = await import("./provider-emission-frontier");
-     const webScope = `web:${generationId}`;
--    bindAccountingScope(webScope);
-+    const previousScope = bindAccountingScope(webScope);
-     try {
-       response = await client.responses.create({
-         model: modelRequested,
-@@ -668,7 +668,7 @@ async function executeDirectPublicWebSearch(
-         input: query,
-       });
-     } finally {
--      bindAccountingScope(null);
-+      bindAccountingScope(previousScope);
-     }
-   } catch (e) {
-     // FinOps — record failed attempt (uncertain usage when SDK has none).
+@@ -751,9 +751,7 @@ async function fixtureReply(
+           ? ("FAILED" as const)
+           : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
+             ? ("LIMITED" as const)
+-            : entry.coverage === "DISCOVERED"
+-              ? ("LIMITED" as const)
+-              : ("COMPLETED" as const);
++            : ("COMPLETED" as const);
+       activityFlushQueue.push(
+         appendActivityEvent({
+           conversationId: ctx.conversationId,
+@@ -1272,9 +1270,7 @@ async function runLiveWithToolsInner(
+           ? ("FAILED" as const)
+           : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
+             ? ("LIMITED" as const)
+-            : entry.coverage === "DISCOVERED"
+-              ? ("LIMITED" as const)
+-              : ("COMPLETED" as const);
++            : ("COMPLETED" as const);
+       liveActivityFlushQueue.push(
+         appendLiveActivity({
+           conversationId: ctx.conversationId,
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-index 27564a13e..b14f6363d 100644
+index b14f6363d..34df54a46 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-@@ -186,10 +186,9 @@ export function selectAccountingAttempts(
-     const branch = invocationOrScope.invocationId?.trim() || "";
-     return attempts.filter((attempt) => {
-       const attemptScope = attempt.accountingScopeId?.trim() || "";
--      if (scope && attemptScope) return attemptScope === scope;
--      if (attemptScope && scope && attemptScope !== scope) return false;
--      if (attemptScope && !scope) return false;
--      if (!branch) return !attemptScope;
-+      if (scope) return attemptScope === scope;
-+      if (attemptScope) return false;
-+      if (!branch) return false;
-       return !attempt.branchId || attempt.branchId === branch;
+@@ -253,6 +253,8 @@ export function decideAccountingRepresentation(input: {
+   granularity: string;
+   limits: readonly string[];
+   lane?: string | null;
++  /** False when the incoming aggregate has no measured tokens. */
++  hasMeasuredUsage?: boolean;
+   siblings: ScopeSibling[];
+ }): { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } {
+   const limits = input.limits;
+@@ -286,6 +288,13 @@ export function decideAccountingRepresentation(input: {
+     return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
+   }
+   if (addingAggregate && requests.length > 0) {
++    if (input.hasMeasuredUsage !== true) {
++      return {
++        role: "DETAIL",
++        demoteIds: [],
++        detailReason: "AGGREGATE_USAGE_UNAVAILABLE",
++      };
++    }
+     return { role: "CONTRIBUTION", demoteIds: requests.map((row) => row.id), detailReason: null };
+   }
+   if (addingRequests && exhaustive && aggregates.length > 0) {
+@@ -897,6 +906,8 @@ export async function recordProviderUsageObservation(
+       granularity: input.granularity,
+       limits: limitsForRow,
+       lane,
++      hasMeasuredUsage:
++        input.inputTokens != null || input.outputTokens != null || input.totalTokens != null,
+       siblings,
      });
-   }
-@@ -207,6 +206,97 @@ export function attemptsIncludeForeignBranch(
-   return attempts.some((attempt) => Boolean(attempt.branchId) && attempt.branchId !== current);
- }
-
-+/**
-+ * A foreign accounting scope is its own emission. It does not, by itself,
-+ * mean the parent SDK aggregate includes those tokens.
-+ * An unscoped attempt on another branch can. That overlap stays unresolved.
-+ */
-+export function attemptsImplyUnresolvedOverlap(
-+  attempts: readonly HttpAttemptSnapshot[],
-+  input: { invocationId?: string | null; accountingScopeId?: string | null },
-+): boolean {
-+  const branch = input.invocationId?.trim() || "";
-+  return attempts.some((attempt) => {
-+    if (attempt.accountingScopeId?.trim()) return false;
-+    return Boolean(branch) && Boolean(attempt.branchId) && attempt.branchId !== branch;
-+  });
-+}
-+
-+export const EXHAUSTIVE_REQUEST_COVERAGE = "EXHAUSTIVE_REQUEST_COVERAGE";
-+
-+type ScopeSibling = {
-+  id: string;
-+  granularity: string | null;
-+  accountingRole: string | null;
-+  limitsJson: string[] | null;
-+  lane: string | null;
-+};
-+
-+function isAdditiveContribution(row: {
-+  accountingRole?: string | null;
-+  limitsJson?: string[] | null;
-+}): boolean {
-+  return (
-+    row.accountingRole === "CONTRIBUTION" &&
-+    !row.limitsJson?.includes("HTTP_ATTEMPT_CORRELATION_ONLY") &&
-+    !row.limitsJson?.includes("GENERATION_DURATION_ONLY")
-+  );
-+}
-+
-+/**
-+ * Pick the representation that is actually covered.
-+ * A partial request does not replace a reliable aggregate.
-+ * An exhaustive attested request set does. A reliable aggregate
-+ * replaces earlier partial requests. Nothing is demoted before insert.
-+ */
-+export function decideAccountingRepresentation(input: {
-+  granularity: string;
-+  limits: readonly string[];
-+  lane?: string | null;
-+  siblings: ScopeSibling[];
-+}): { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } {
-+  const limits = input.limits;
-+  const lane = input.lane?.trim() || "";
-+  const siblings = input.siblings.filter(
-+    (row) => !lane || !row.lane || row.lane === lane,
-+  );
-+  const additive = siblings.filter(isAdditiveContribution);
-+  const aggregates = additive.filter((row) => row.granularity === "GENERATION_AGGREGATE");
-+  const requests = additive.filter((row) => row.granularity === "REQUEST");
-+  const addingRequests =
-+    input.granularity === "REQUEST" && !limits.includes("HTTP_ATTEMPT_CORRELATION_ONLY");
-+  const addingAggregate =
-+    input.granularity === "GENERATION_AGGREGATE" &&
-+    !limits.includes("GENERATION_DURATION_ONLY");
-+  const exhaustive = limits.includes(EXHAUSTIVE_REQUEST_COVERAGE);
-+  const ambiguous = limits.includes("OVERLAP_UNRESOLVED");
-+  const keep: { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } =
-+    { role: "CONTRIBUTION", demoteIds: [], detailReason: null };
-+
-+  if (addingAggregate && ambiguous) {
-+    return { role: "DETAIL", demoteIds: [], detailReason: "OVERLAP_UNRESOLVED" };
-+  }
-+  if (addingAggregate && aggregates.length > 0) {
-+    return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
-+  }
-+  if (
-+    addingAggregate &&
-+    requests.some((row) => row.limitsJson?.includes(EXHAUSTIVE_REQUEST_COVERAGE))
-+  ) {
-+    return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
-+  }
-+  if (addingAggregate && requests.length > 0) {
-+    return { role: "CONTRIBUTION", demoteIds: requests.map((row) => row.id), detailReason: null };
-+  }
-+  if (addingRequests && exhaustive && aggregates.length > 0) {
-+    return { role: "CONTRIBUTION", demoteIds: aggregates.map((row) => row.id), detailReason: null };
-+  }
-+  if (addingRequests && aggregates.length > 0 && !exhaustive) {
-+    return { role: "DETAIL", demoteIds: [], detailReason: "PARTIAL_NOT_REPLACEMENT" };
-+  }
-+  return keep;
-+}
-+
- /**
-  * A replay that learns the work or the segment must update the original row.
-  * The historical key formula stays unchanged, so an already attributed row is not rewritten.
-@@ -790,55 +880,34 @@ export async function recordProviderUsageObservation(
-
-   let accountingRole = input.accountingRole ?? null;
-   let limitsForRow = mergedLimits;
-+  let demoteIds: string[] = [];
-   if (input.accountingScopeId && accountingRole === "CONTRIBUTION") {
-+    const lane = input.lane ?? (process.env.STUDIO_LANE?.trim().toUpperCase() || "UNKNOWN");
-     const siblings = await activeDb()
-       .select({
-         id: providerUsageObservations.id,
-         granularity: providerUsageObservations.granularity,
-         accountingRole: providerUsageObservations.accountingRole,
-         limitsJson: providerUsageObservations.limitsJson,
-+        lane: providerUsageObservations.lane,
-       })
-       .from(providerUsageObservations)
-       .where(eq(providerUsageObservations.accountingScopeId, input.accountingScopeId));
--    const additive = siblings.filter(
--      (row) =>
--        row.accountingRole === "CONTRIBUTION" &&
--        !row.limitsJson?.includes("HTTP_ATTEMPT_CORRELATION_ONLY") &&
--        !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
--    );
--    const addingRequests =
--      input.granularity === "REQUEST" && !limitsForRow.includes("HTTP_ATTEMPT_CORRELATION_ONLY");
--    const addingAggregate =
--      input.granularity === "GENERATION_AGGREGATE" &&
--      !limitsForRow.includes("GENERATION_DURATION_ONLY");
--    if (
--      addingAggregate &&
--      additive.some(
--        (row) => row.granularity === "REQUEST" || row.granularity === "GENERATION_AGGREGATE",
--      )
--    ) {
--      accountingRole = "DETAIL";
-+    const decision = decideAccountingRepresentation({
-+      granularity: input.granularity,
-+      limits: limitsForRow,
-+      lane,
-+      siblings,
-+    });
-+    accountingRole = decision.role;
-+    demoteIds = decision.demoteIds;
-+    if (decision.role === "DETAIL" && decision.detailReason) {
-       limitsForRow = uniqueLimits([
-         ...limitsForRow,
-         "HTTP_ATTEMPT_CORRELATION_ONLY",
--        "SUPERSEDED_REPRESENTATION",
-+        decision.detailReason,
-       ]);
-     }
--    if (addingRequests) {
--      for (const row of additive.filter((item) => item.granularity === "GENERATION_AGGREGATE")) {
--        await activeDb()
--          .update(providerUsageObservations)
--          .set({
--            accountingRole: "DETAIL",
--            limitsJson: uniqueLimits([
--              ...(row.limitsJson ?? []),
--              "HTTP_ATTEMPT_CORRELATION_ONLY",
--              "SUPERSEDED_REPRESENTATION",
--            ]),
--          })
--          .where(eq(providerUsageObservations.id, row.id));
--      }
--    }
-   }
-
-   const inserted = await activeDb()
-@@ -890,6 +959,31 @@ export async function recordProviderUsageObservation(
-     .returning({ id: providerUsageObservations.id });
-
-   if (inserted.length > 0) {
-+    if (demoteIds.length > 0) {
-+      const current = await activeDb()
-+        .select({
-+          id: providerUsageObservations.id,
-+          limitsJson: providerUsageObservations.limitsJson,
-+          lane: providerUsageObservations.lane,
-+        })
-+        .from(providerUsageObservations)
-+        .where(inArray(providerUsageObservations.id, demoteIds));
-+      const lane = input.lane ?? null;
-+      for (const row of current) {
-+        if (lane && row.lane && row.lane !== lane) continue;
-+        await activeDb()
-+          .update(providerUsageObservations)
-+          .set({
-+            accountingRole: "DETAIL",
-+            limitsJson: uniqueLimits([
-+              ...(row.limitsJson ?? []),
-+              "HTTP_ATTEMPT_CORRELATION_ONLY",
-+              "SUPERSEDED_REPRESENTATION",
-+            ]),
-+          })
-+          .where(eq(providerUsageObservations.id, row.id));
-+      }
-+    }
-     return { inserted: true, id: inserted[0]!.id };
-   }
-   // Conflict / no-op: never return a fabricated UUID that was not persisted.
-@@ -1385,7 +1479,10 @@ async function recordNoraProviderUsageWithHttpCorrelationBody(
-       httpAttempts,
-     );
-   }
--  const foreignBranch = attemptsIncludeForeignBranch(visible, invocationId);
-+  const foreignBranch = attemptsImplyUnresolvedOverlap(visible, {
-+    invocationId,
-+    accountingScopeId: resolvedAccountingScopeId(input),
-+  });
-   if (foreignBranch) {
-     input = {
-       ...input,
-diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-index 32e50e96f..b399e73c0 100644
---- a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-+++ b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-@@ -299,6 +299,7 @@ export type CostRow = {
-   estimatedCostUsd: string | null;
-   costCoverage: string;
-   limitsJson?: string[] | null;
-+  accountingRole?: string | null;
- };
-
- export type TokenRow = {
-@@ -325,7 +326,12 @@ export function aggregateEstimatedCost(rows: CostRow[]): MeasuredValue<number> {
-   const billable = filterBillableFinOpsRows(rows).filter(
-     (row) => !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
-   );
--  if (billable.length === 0) return { kind: "empty" };
-+  const coverageLimits = finOpsCoverageLimits(rows);
-+  if (billable.length === 0) {
-+    return coverageLimits.length
-+      ? { kind: "unknown", reason: coverageLimits.join(", ") }
-+      : { kind: "empty" };
-+  }
-   let sum = 0;
-   let hasKnown = false;
-   let hasUnknown = false;
-@@ -347,13 +353,17 @@ export function aggregateEstimatedCost(rows: CostRow[]): MeasuredValue<number> {
-     hasKnown = true;
-   }
-   if (!hasKnown) return { kind: "unknown", reason: "Aucun coût mesuré" };
--  if (hasUnknown || hasPartial) {
-+  if (hasUnknown || hasPartial || coverageLimits.length) {
-     return {
-       kind: "partial",
-       value: sum,
--      note: hasUnknown
--        ? "Certains coûts restent inconnus"
--        : "Certains coûts sont partiels",
-+      note: [
-+        hasUnknown ? "Certains coûts restent inconnus" : "",
-+        !hasUnknown && hasPartial ? "Certains coûts sont partiels" : "",
-+        ...coverageLimits,
-+      ]
-+        .filter(Boolean)
-+        .join(", "),
-     };
-   }
-   return { kind: "known", value: sum };
-@@ -365,16 +375,24 @@ const COVERAGE_LIMITS = [
-   "EMISSION_COLLECTION_INCOMPLETE",
-   "USAGE_UNCERTAIN",
-   "PER_REQUEST_USAGE_UNAVAILABLE",
-+  "PER_REQUEST_USAGE_INCOMPLETE",
-   "REQUEST_COUNT_UNKNOWN",
- ];
-
--/** Limits that must survive exclusion of non-additive rows. */
-+/** Limits that must survive exclusion of non-additive rows. A replaced row does not. */
- export function finOpsCoverageLimits(
-   rows: Array<{ limitsJson?: string[] | null }>,
- ): string[] {
-   const found = new Set<string>();
-   for (const row of rows) {
--    for (const limit of row.limitsJson ?? []) {
-+    const limits = row.limitsJson ?? [];
-+    if (
-+      limits.includes("SUPERSEDED_REPRESENTATION") &&
-+      !limits.includes("OVERLAP_UNRESOLVED")
-+    ) {
-+      continue;
-+    }
-+    for (const limit of limits) {
-       if (COVERAGE_LIMITS.includes(limit)) found.add(limit);
-     }
-   }
-diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
-index a030d1812..b79a358d2 100644
---- a/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
-@@ -16,6 +16,7 @@ import {
-   effectiveFinOpsProjectId,
-   effectiveFinOpsProjectIdForWork,
-   filterBillableFinOpsRows,
-+  isBillableFinOpsObservationRow,
-   projectFinOpsWorkMeasures,
-   finOpsConfirmedValueLabel,
-   finOpsModelDisplayLabel,
-@@ -710,7 +711,7 @@ export async function loadFinOpsWorks(
-   };
-   const rows = await loadObservations(pilotId, input);
-   const byWork = new Map<string, ObservationRow[]>();
--  for (const r of filterBillableFinOpsRows(rows)) {
-+  for (const r of rows) {
-     if (!r.cognitiveWorkId) continue;
-     const list = byWork.get(r.cognitiveWorkId) ?? [];
-     list.push(r);
-@@ -894,16 +895,16 @@ export async function loadFinOpsWorkDetail(
-   const title = work.objective?.trim() || "Travail cognitif";
-   const bySegment = new Map<number, ObservationRow[]>();
-   const unattributed: ObservationRow[] = [];
--  for (const r of billableRows) {
-+  for (const r of rows) {
-     if (r.segmentIndex == null) {
--      unattributed.push(r);
-+      if (isBillableFinOpsObservationRow(r)) unattributed.push(r);
-       continue;
-     }
-     const list = bySegment.get(r.segmentIndex) ?? [];
-     list.push(r);
-     bySegment.set(r.segmentIndex, list);
-   }
--  const measures = projectFinOpsWorkMeasures(billableRows);
-+  const measures = projectFinOpsWorkMeasures(rows);
-   const segments: FinOpsWorkSegment[] = [...bySegment.entries()]
-     .sort(([a], [b]) => a - b)
-     .map(([segmentIndex, slice]) => {
-@@ -949,8 +950,8 @@ export async function loadFinOpsWorkDetail(
-     projectName,
-     statusLabel: mapCognitiveWorkStatusLabel(work.status),
-     kpis: {
--      estimatedCostUsd: aggregateEstimatedCost(billableRows),
--      totalTokens: aggregateTokenTotal(billableRows),
-+      estimatedCostUsd: aggregateEstimatedCost(rows),
-+      totalTokens: aggregateTokenTotal(rows),
-       providerRequests,
-       segmentCount,
-     },
+     accountingRole = decision.role;
 diff --git a/projects/sfia-studio-next/web/tests/integration/tra01-accounting-consolidation.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/tra01-accounting-consolidation.pg.test.ts
-index 3985171b3..18ea047e7 100644
+index 18ea047e7..e93c6ac21 100644
 --- a/projects/sfia-studio-next/web/tests/integration/tra01-accounting-consolidation.pg.test.ts
 +++ b/projects/sfia-studio-next/web/tests/integration/tra01-accounting-consolidation.pg.test.ts
-@@ -98,8 +98,8 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
-     if (total.kind === "known" || total.kind === "partial") expect(total.value).toBe(11);
-   });
+@@ -11,6 +11,7 @@ import { providerUsageObservations } from "@/db/schema";
+ import { aggregateTokenTotal } from "@/domains/finops/usage-projection";
+ import {
+   recordProviderUsageObservation,
++  recordNoraProviderUsageFromRunResult,
+   buildAccountingIdempotencyKey,
+ } from "@/domains/conversation/usage-accounting";
 
--  it("replaces an aggregate with request detail without adding both", async () => {
--    const scope = `gen:transition-${Date.now()}`;
-+  it("keeps a reliable aggregate when a later detail covers only part of it", async () => {
-+    const scope = `gen:partial-${Date.now()}`;
-     const lane = "DEV";
-     await recordProviderUsageObservation({
-       lane,
-@@ -141,10 +141,105 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
-       .where(eq(providerUsageObservations.accountingScopeId, scope));
-     const aggregate = rows.find((row) => row.granularity === "GENERATION_AGGREGATE");
-     const request = rows.find((row) => row.granularity === "REQUEST");
--    expect(aggregate?.accountingRole).toBe("DETAIL");
--    expect(request?.accountingRole).toBe("CONTRIBUTION");
-+    expect(aggregate?.accountingRole).toBe("CONTRIBUTION");
-+    expect(request?.accountingRole).toBe("DETAIL");
-     const total = aggregateTokenTotal(rows);
--    expect(total.kind === "known" || total.kind === "partial").toBe(true);
--    if (total.kind === "known" || total.kind === "partial") expect(total.value).toBe(150);
-+    expect(total).toEqual({ kind: "known", value: 500 });
-+  });
+@@ -242,4 +243,45 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
+     );
+     expect(aggregateTokenTotal(rows)).toEqual({ kind: "known", value: 500 });
+   });
 +
-+  it("replaces an aggregate only when the request set is attested exhaustive", async () => {
-+    const scope = `gen:exhaustive-${Date.now()}`;
++  it("does not let an unmeasured aggregate replace a certain native contribution", async () => {
++    const scope = `gen:unknown-agg-${Date.now()}`;
 +    const lane = "DEV";
 +    await recordProviderUsageObservation({
 +      lane,
 +      operation: "nora.generate_reply",
 +      accountingScopeId: scope,
 +      accountingRole: "CONTRIBUTION",
-+      status: "succeeded",
-+      granularity: "GENERATION_AGGREGATE",
-+      modelRequested: "gpt-6-luna",
-+      inputTokens: 500,
-+      outputTokens: 0,
-+      idempotencyKey: buildAccountingIdempotencyKey({
-+        lane,
-+        accountingScopeId: scope,
-+        slot: "contribution:aggregate",
-+      }),
-+      limits: [],
-+    });
-+    await recordProviderUsageObservation({
-+      lane,
-+      operation: "nora.generate_reply",
-+      accountingScopeId: scope,
-+      accountingRole: "CONTRIBUTION",
-+      status: "succeeded",
-+      granularity: "REQUEST",
-+      modelRequested: "gpt-6-luna",
-+      inputTokens: 200,
-+      outputTokens: 0,
-+      idempotencyKey: buildAccountingIdempotencyKey({
-+        lane,
-+        accountingScopeId: scope,
-+        slot: "contribution:request:covered",
-+      }),
-+      limits: ["EXHAUSTIVE_REQUEST_COVERAGE"],
-+    });
-+    const rows = await db
-+      .select()
-+      .from(providerUsageObservations)
-+      .where(eq(providerUsageObservations.accountingScopeId, scope));
-+    expect(rows.find((row) => row.granularity === "GENERATION_AGGREGATE")?.accountingRole).toBe(
-+      "DETAIL",
-+    );
-+    expect(rows.find((row) => row.granularity === "REQUEST")?.accountingRole).toBe("CONTRIBUTION");
-+    expect(aggregateTokenTotal(rows)).toEqual({ kind: "known", value: 200 });
-+  });
-+
-+  it("lets a later reliable aggregate replace earlier partial requests", async () => {
-+    const scope = `gen:later-${Date.now()}`;
-+    const lane = "DEV";
-+    await recordProviderUsageObservation({
-+      lane,
-+      operation: "nora.generate_reply",
-+      accountingScopeId: scope,
-+      accountingRole: "CONTRIBUTION",
-+      status: "succeeded",
++      status: "uncertain",
 +      granularity: "REQUEST",
 +      modelRequested: "gpt-6-luna",
 +      inputTokens: 150,
@@ -668,174 +657,59 @@ index 3985171b3..18ea047e7 100644
 +      idempotencyKey: buildAccountingIdempotencyKey({
 +        lane,
 +        accountingScopeId: scope,
-+        slot: "contribution:request:early",
++        slot: "contribution:request:native",
 +      }),
 +      limits: ["NATIVE_BRANCH_MEASURE"],
 +    });
-+    await recordProviderUsageObservation({
-+      lane,
++    await recordNoraProviderUsageFromRunResult({
++      runResult: {},
++      status: "uncertain",
 +      operation: "nora.generate_reply",
 +      accountingScopeId: scope,
-+      accountingRole: "CONTRIBUTION",
-+      status: "succeeded",
-+      granularity: "GENERATION_AGGREGATE",
++      generationId: scope.slice(4),
 +      modelRequested: "gpt-6-luna",
-+      inputTokens: 500,
-+      outputTokens: 0,
-+      idempotencyKey: buildAccountingIdempotencyKey({
-+        lane,
-+        accountingScopeId: scope,
-+        slot: "contribution:aggregate",
-+      }),
-+      limits: [],
 +    });
 +    const rows = await db
 +      .select()
 +      .from(providerUsageObservations)
 +      .where(eq(providerUsageObservations.accountingScopeId, scope));
-+    expect(rows.find((row) => row.granularity === "REQUEST")?.accountingRole).toBe("DETAIL");
-+    expect(rows.find((row) => row.granularity === "GENERATION_AGGREGATE")?.accountingRole).toBe(
-+      "CONTRIBUTION",
-+    );
-+    expect(aggregateTokenTotal(rows)).toEqual({ kind: "known", value: 500 });
++    const native = rows.find((row) => row.limitsJson?.includes("NATIVE_BRANCH_MEASURE"));
++    const aggregate = rows.find((row) => row.granularity === "GENERATION_AGGREGATE");
++    expect(native?.accountingRole).toBe("CONTRIBUTION");
++    expect(aggregate?.accountingRole).toBe("DETAIL");
++    const total = aggregateTokenTotal(rows);
++    expect(total.kind).toBe("partial");
++    if (total.kind === "partial") expect(total.value).toBe(150);
++  });
+ });
+diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
+index 588f6997e..e38a89458 100644
+--- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
+@@ -438,14 +438,14 @@ describe("projectNoraActivityBadge", () => {
+     ).toBe("Échec");
+   });
+
+-  it("keeps a limited step visible when the objective itself is complete", () => {
++  it("keeps a limited step local when the objective itself is complete", () => {
+     expect(
+       projectNoraActivityBadge({
+         active: false,
+         events: [objective("COMPLETED")],
+         groups: [{ state: "limited" }],
+       }),
+-    ).toBe("Partiel");
++    ).toBe("Terminé");
+   });
+
+   it("reconciles a contract announcement with its recorded result", () => {
+@@ -494,6 +494,6 @@ describe("projectNoraActivityBadge", () => {
+         events: [{ phase: "nora.objective", nature: "COMPLETED", status: "COMPLETED" }],
+         groups,
+       }),
+-    ).toBe("Partiel");
++    ).toBe("Terminé");
    });
  });
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-index 05bcf8b23..162450d88 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
- import { afterEach, describe, expect, it, vi } from "vitest";
- import {
-   beginCampaignEnvelope,
-+  bindAccountingScope,
-   commitProviderEmission,
-   getHttpAttemptsSnapshot,
-   reserveHttpEmission,
-@@ -128,6 +129,7 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
-       "@/domains/conversation/provider-emission-frontier"
-     );
-     await runWithProviderEmissionStoreAsync(async () => {
-+      bindAccountingScope("gen:gen-single");
-       beginCampaignEnvelope({ maxHttpAttempts: 2, required: true });
-       const http = reserveHttpEmission({
-         url: "https://api.openai.com/v1/responses",
-@@ -183,6 +185,7 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
-       "@/domains/conversation/provider-emission-frontier"
-     );
-     await runWithProviderEmissionStoreAsync(async () => {
-+      bindAccountingScope("gen:gen-multi");
-       beginCampaignEnvelope({ maxHttpAttempts: 3, required: true });
-       const h1 = reserveHttpEmission({ url: "https://api.openai.com/v1/responses", body, effort: "medium", env });
-       const h2 = reserveHttpEmission({ url: "https://api.openai.com/v1/responses", body, effort: "medium", env });
-diff --git a/projects/sfia-studio-next/web/tests/unit/tra01-accounting-scope.test.ts b/projects/sfia-studio-next/web/tests/unit/tra01-accounting-scope.test.ts
-index 6ba3943c1..543b7c551 100644
---- a/projects/sfia-studio-next/web/tests/unit/tra01-accounting-scope.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/tra01-accounting-scope.test.ts
-@@ -2,8 +2,14 @@ import { describe, expect, it } from "vitest";
- import {
-   attemptsIncludeForeignBranch,
-   buildAccountingIdempotencyKey,
-+  decideAccountingRepresentation,
-   selectAccountingAttempts,
- } from "@/domains/conversation/usage-accounting";
-+import {
-+  bindAccountingScope,
-+  runWithProviderEmissionStore,
-+} from "@/domains/conversation/provider-emission-frontier";
-+import { aggregateEstimatedCost } from "@/domains/finops/usage-projection";
- import { parseObservationContext } from "@/domains/conversation/observation-context";
- import {
-   aggregateTokenTotal,
-@@ -157,5 +163,59 @@ describe("TRA-01 accounting scope", () => {
-     ]);
-     expect(total.kind).toBe("partial");
-     if (total.kind === "partial") expect(total.value).toBe(350_000);
-+    const cost = aggregateEstimatedCost([
-+      {
-+        accountingRole: "DETAIL",
-+        estimatedCostUsd: "9",
-+        costCoverage: "KNOWN",
-+        limitsJson: ["OVERLAP_UNRESOLVED", "HTTP_ATTEMPT_CORRELATION_ONLY"],
-+      },
-+      {
-+        accountingRole: "CONTRIBUTION",
-+        estimatedCostUsd: "1.5",
-+        costCoverage: "KNOWN",
-+        limitsJson: [],
-+      },
-+    ]);
-+    expect(cost.kind).toBe("partial");
-+    if (cost.kind === "partial") expect(cost.value).toBe(1.5);
-+  });
-+
-+  it("does not let a partial request replace a reliable aggregate", () => {
-+    const decision = decideAccountingRepresentation({
-+      granularity: "REQUEST",
-+      limits: ["NATIVE_BRANCH_MEASURE"],
-+      lane: "DEV",
-+      siblings: [
-+        {
-+          id: "agg",
-+          granularity: "GENERATION_AGGREGATE",
-+          accountingRole: "CONTRIBUTION",
-+          limitsJson: [],
-+          lane: "DEV",
-+        },
-+      ],
-+    });
-+    expect(decision).toEqual({
-+      role: "DETAIL",
-+      demoteIds: [],
-+      detailReason: "PARTIAL_NOT_REPLACEMENT",
-+    });
-+  });
-+
-+  it("restores the parent accounting scope after a nested bind", () => {
-+    runWithProviderEmissionStore(() => {
-+      expect(bindAccountingScope("gen:parent")).toBeNull();
-+      expect(bindAccountingScope("web:child")).toBe("gen:parent");
-+      expect(bindAccountingScope("gen:parent")).toBe("web:child");
-+    });
-+  });
-+
-+  it("does not attribute an unscoped attempt to a named accounting scope", () => {
-+    const selected = selectAccountingAttempts(
-+      [attempt({ attemptId: "bare", branchId: "root-1" })],
-+      { invocationId: "root-1", accountingScopeId: "gen:parent" },
-+    );
-+    expect(selected).toEqual([]);
-   });
- });
-```
-
-## 11. Diff documentaire 5fa6c1630..cc34b9dee
-
-```diff
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-index 8f354c8fd..4ecb2f08c 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-@@ -12,6 +12,9 @@
- | Source construite | `eb6b5c916bdefb3b32ddead6566fd05c85e73d3e` |
- | Arbre web | `d5185ecca386564925c44621b2e8b31581dcd162` |
- | BUILD_ID consolidé | `o07HSRYd0P7Sa0hxMq3FB` |
-+| Source intégrité | `5fa6c1630fddbf1404d42a002cb04209a70c0c6d` |
-+| Arbre web intégrité | `4378f64b99db0d3e6a2ed04989082224e1cab6db` |
-+| BUILD_ID intégrité | `l4s5Yf2ZMEcOvLze2Oaqr` |
- | Source consolidée | `32e9c79acb8e46af00a231175170e7f2b8bf2bb8` |
- | Arbre web consolidé | `5fab1ebff0a26ced34d85ce6741acc30ab7236c3` |
- | DEV | `http://127.0.0.1:3100` pid 27908 |
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 52da2349d..8796707af 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,6 +1,6 @@
- ## ÉTAT COURANT — 14/12/2026 — TRA-01 intégrité comptable
-
--Correctif C1–C3 sur `feat/next-observability-finops`. Un détail partiel ne remplace plus un agrégat fiable. Nora lie son périmètre avant l'émission. Une recherche WEB restaure le périmètre du parent. Les totaux de tokens et de coût restent partiels lorsqu'une limite non résolue est portée par un détail. Schéma 033 inchangé. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. B1 et B2 restent ouverts. N08 NOT RUN. Le BUILD_ID est consigné après construction.
-+Correctif C1–C3 sur `feat/next-observability-finops`. Source construite `5fa6c1630fddbf1404d42a002cb04209a70c0c6d`. Arbre web `4378f64b99db0d3e6a2ed04989082224e1cab6db`. BUILD_ID `l4s5Yf2ZMEcOvLze2Oaqr`. DEV `http://127.0.0.1:3100`, pid 47397. Un détail partiel ne remplace plus un agrégat fiable. Nora lie son périmètre avant l'émission. Une recherche WEB restaure le périmètre du parent. Les totaux de tokens et de coût restent partiels lorsqu'une limite non résolue est portée par un détail. Schéma 033 inchangé. Version `0.0.0-dev`. NO RELEASE. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. N08 NOT RUN.
-
- ## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, consolidation
 
 ```
