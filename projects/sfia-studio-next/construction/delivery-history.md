@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — TRA-01 activité LIVE, complétion
+
+Complétion de l'activité LIVE sur `feat/next-observability-finops`. Source servie `a4d33f3d7f1d372cae3f92086a1af18b0f13618d`. Arbre web `26b18695d19cff7bc20b336e41b398d835f72ceb`. BUILD_ID `RGZLQhqtvdhyb1qNdudNQ`. DEV `http://127.0.0.1:3100`, pid 24427. La finalité d'un outil de lecture est facultative et retirée des arguments métier. L'historique draine les pages. Le bandeau compte les sources et les consultations séparément. Un agrégat sans les deux côtés mesurés ne remplace pas une contribution certaine. Version `0.0.0-dev`. NO RELEASE. Schéma 033 inchangé. RECETTE pid 39419, port 3200. LIVE/REAL NOT PROVEN. B1 et B2 ouverts. N08 NOT RUN. Ensemble 3 NOT STARTED. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 14/12/2026 — TRA-01 activité LIVE
 
 Activité LIVE de Nora sur `feat/next-observability-finops`. Source construite `538fcc04beaa9b7e96c5a4bba78eb64044d63412`. Arbre web `9d210c898282f2cf2b508350b4a25e29485e6d48`. BUILD_ID `gR4nS-ryerTiE0_G3HkCW`. DEV `http://127.0.0.1:3100`, pid 94325. Un agrégat sans mesure ne remplace plus une contribution native certaine. Le bandeau reste fermé jusqu'à « Activité détaillée ». L'historique de réponse utilise la même projection. Les lectures d'activité sont paginées. Version `0.0.0-dev`. NO RELEASE. Schéma 033 inchangé. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. N08 NOT RUN. Réception Morris NOT PRONOUNCED.

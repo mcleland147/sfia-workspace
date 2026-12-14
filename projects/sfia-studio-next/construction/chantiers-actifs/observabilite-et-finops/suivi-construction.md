@@ -18,7 +18,7 @@
 | Source consolidée | `32e9c79acb8e46af00a231175170e7f2b8bf2bb8` |
 | Arbre web consolidé | `5fab1ebff0a26ced34d85ce6741acc30ab7236c3` |
 | DEV | `http://127.0.0.1:3100` pid 27908 |
-| Activité LIVE | IMPLEMENTED — CANDIDATE DEV. Source `538fcc04beaa9b7e96c5a4bba78eb64044d63412`. Arbre web `9d210c898282f2cf2b508350b4a25e29485e6d48`. BUILD_ID `gR4nS-ryerTiE0_G3HkCW`. DEV pid 94325. |
+| Activité LIVE | COMPLETION CANDIDATE. Source servie `a4d33f3d7f1d372cae3f92086a1af18b0f13618d`. Arbre web `26b18695d19cff7bc20b336e41b398d835f72ceb`. BUILD_ID `RGZLQhqtvdhyb1qNdudNQ`. DEV pid 24427. Réception Morris NOT PRONOUNCED. LIVE/REAL NOT PROVEN. |
 | Consommation et coûts | refonte NOT STARTED |
 | B1 / B2 | ouverts. L'instrumentation ne prouve pas le comportement cognitif. |
 | N08 | NOT RUN |

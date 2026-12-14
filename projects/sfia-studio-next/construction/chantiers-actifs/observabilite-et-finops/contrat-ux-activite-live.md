@@ -405,6 +405,26 @@ Choix de conception proposés dans l'enveloppe fonctionnelle validée : enrichir
 
 Points à fermer au préflight technique : compatibilité réelle des schemas strict SDK avec une finalité optionnelle/null, identités producteur et contexte enfant, disponibilité des temps de début/fin du tour et des opérations, relation durable message/tour dans le sas, comportement de reprise/lecture tardive, couverture des effets et producteurs actifs, coûts des nouveaux faits et seuils de pagination ; oracle C1 préalable. Si le champ métier ne peut être fourni sans nouvelle génération, si une donnée exige une nouvelle table ou si une opération ne peut être attribuée honnêtement, préférer la limite explicite et soumettre uniquement l'arbitrage structurant nécessaire. Ne pas prétendre résoudre ces inconnues en documentation.
 
+## 18. As-built — complétion, 14/12/2026
+
+Source servie `a4d33f3d7f1d372cae3f92086a1af18b0f13618d`. Arbre web `26b18695d19cff7bc20b336e41b398d835f72ceb`. BUILD_ID `RGZLQhqtvdhyb1qNdudNQ`. Le statut « IMPLEMENTED — CANDIDATE DEV » du candidat partiel est retiré.
+
+R1. Un agrégat ne couvre le périmètre que si l'entrée et la sortie sont mesurées, sans limite d'incomplétude. Un agrégat inconnu arrivé avant ou après une contribution native ne la remplace pas. Un seul côté mesuré non plus. PostgreSQL : `tra01-accounting-consolidation.pg.test.ts`.
+
+R2. `activityPurpose` est ajouté aux outils Zod qui n'ont pas déjà `objective`. Il est normalisé à 240 caractères, retiré avant l'exécution, et enregistré comme fait. Son absence ne bloque pas l'outil. Les missions réutilisent `objective` et `expectedResult`.
+
+R3. L'historique suit `hasMore` jusqu'à 40 pages. Un tour de 291 faits affiche 53 sources, 51 consultées, 1 identifiée, 263 consultations.
+
+R4. Projet et sas partagent `activity-client.ts`. Une lecture à la fois. Le drain terminal fusionne au lieu de remplacer. Le délai de 500 ms est retiré. Un poll vide ne vide pas les faits déjà reçus.
+
+R5. Le bandeau utilise `buildActivitySources` et `countSourceConsultations`.
+
+R6. Sans objectif terminé, le badge n'est plus « Terminé ». Le tour historique UNKNOWN affiche « Limite ».
+
+R7. `detailJson` n'est plus renvoyé brut. Les champs publics sont listés. `ownerToken` et les prompts sont exclus. Un JSON illisible n'empêche pas les autres lignes. `limit` nul, négatif ou fractionnaire est refusé.
+
+Les faits de mission couvrent l'admission, le refus, le résultat disponible, l'échec, la récupération et l'abandon. La durée s'affiche quand le début du tour et, au terminal, l'objectif enregistré fournissent les deux bornes. Aucune nouvelle table. Aucun appel fournisseur de qualification.
+
 ## 17. As-built — ensemble 2, 14/12/2026
 
 Construction sur `538fcc04beaa9b7e96c5a4bba78eb64044d63412`. Arbre web `9d210c898282f2cf2b508350b4a25e29485e6d48`. BUILD_ID `gR4nS-ryerTiE0_G3HkCW`. DEV `http://127.0.0.1:3100`, pid d'écoute 94325. Version `0.0.0-dev`. NO RELEASE. Schéma 033 inchangé.
@@ -415,4 +435,4 @@ KEEP : `nora_activity_events`, `appendActivityEvent`, `listActivityEvents`, les 
 
 Captures du fil réel, historique, pas d'un tour en cours : bandeau replié, bandeau compact, chronologie ouverte, largeur étroite. Un tour LIVE facturable n'a pas été lancé. B1, B2 et N08 restent ouverts.
 
-État de sortie du présent dossier : fonctionnel validé en contenu ; conception technique documentée candidate ; wireframe de référence documenté ; construction IMPLEMENTED — CANDIDATE DEV pour l'ensemble LIVE, avec les réserves ci-dessus, socle implémenté avec réserve ciblée, B1/B2 OPEN, N08 NOT RUN, ML5 OPEN, R5 IN PROGRESS, R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Prochain gate : revue du dossier et GO Morris du mandat Cursor dédié (incluant prérequis C1 et publication de la source DEV exacte). Après réception LIVE, ensemble exclusif Consommation et coûts ; qualification intégrée TRA-01 avant N08. Pas de modification de Roadmap/main dans le présent mandat.
+État de sortie du présent dossier : fonctionnel validé en contenu ; conception technique documentée candidate ; wireframe de référence documenté ; construction poursuivie par la section 18, socle implémenté avec réserve ciblée, B1/B2 OPEN, N08 NOT RUN, ML5 OPEN, R5 IN PROGRESS, R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Prochain gate : revue du dossier et GO Morris du mandat Cursor dédié (incluant prérequis C1 et publication de la source DEV exacte). Après réception LIVE, ensemble exclusif Consommation et coûts ; qualification intégrée TRA-01 avant N08. Pas de modification de Roadmap/main dans le présent mandat.
