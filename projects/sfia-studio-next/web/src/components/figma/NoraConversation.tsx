@@ -566,7 +566,11 @@ export function NoraTurnActivityHistory(props: {
       <summary>
         <span>
           {events
-            ? historyActivityLabel({ events, startedAt, closedAt })
+            ? historyActivityLabel({
+                events,
+                startedAt: startedAt || props.startedAt,
+                closedAt: closedAt || props.closedAt,
+              })
             : closedHistoryLabel({
                 startedAt: props.startedAt,
                 closedAt: props.closedAt,
