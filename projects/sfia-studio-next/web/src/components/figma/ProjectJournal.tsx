@@ -7,9 +7,11 @@ import {
   composeDecisionDisplaySummary,
   composeDecisionDisplayTitle,
   decisionExplanationBody,
+  executionDecisionDisplayTitle,
   parseDecisionEditorial,
   decisionKindDisplayLabel,
   decisionListMetaLabel,
+  decisionPresentation,
   decisionScopeDisplayLabel,
   editorialDisplayBullet,
   prioritizeAcquisForJournalDisplay,
@@ -56,6 +58,10 @@ export type JournalDecision = {
   supersededByDecisionId?: string | null;
   sourceKind?: string;
   sourceRef?: string;
+  contractId?: string | null;
+  contractTitle?: string | null;
+  contractVersion?: number | null;
+  attemptStatus?: string | null;
   explanation?: {
     revisionNumber: number;
     explanationMarkdown: string;
@@ -282,6 +288,11 @@ function subjectBlurb(
 }
 
 function decisionTitle(d: JournalDecision): string {
+  const fromContract = executionDecisionDisplayTitle({
+    kind: d.kind,
+    contractTitle: d.contractTitle,
+  });
+  if (fromContract) return fromContract;
   const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
   return composeDecisionDisplayTitle({
     statement: d.statement,
@@ -299,38 +310,34 @@ function decisionBlurb(d: JournalDecision): string {
   });
 }
 
+function decisionVersionLabel(d: JournalDecision): string | null {
+  if (d.contractVersion == null) return null;
+  return `Contrat V${d.contractVersion}`;
+}
+
+function presentedDecision(d: JournalDecision) {
+  return decisionPresentation({
+    kind: d.kind,
+    state: d.state,
+    scope: d.scope,
+    applicable: d.applicable,
+    superseded: Boolean(d.supersededByDecisionId),
+    attemptStatus: d.attemptStatus,
+  });
+}
+
 function decisionAuthorityLine(d: JournalDecision): string {
   const scope = decisionScopeDisplayLabel(d.scope);
   return `Pilote · ${scope}`;
 }
 
 function decisionScopeValidityLine(d: JournalDecision): string {
-  const scope = decisionScopeDisplayLabel(d.scope);
-  if (d.applicable === false) return `${scope} · non applicable / historique`;
-  if (d.supersededByDecisionId) return `${scope} · remplacée`;
-  return `${scope} · en vigueur`;
+  return presentedDecision(d).scopeDetail;
 }
 
 function decisionStatusLabel(d: JournalDecision): { label: string; tone: "ok" | "warn" | "muted" } {
-  // D6 status must not collapse "non applicable" into "REMPLACÉE".
-  if (d.supersededByDecisionId) {
-    return { label: "REMPLACÉE", tone: "muted" };
-  }
-  const st = d.state.toUpperCase();
-  if (st.includes("SUSPEND")) return { label: "SUSPENDUE", tone: "warn" };
-  if (d.applicable === false) {
-    return { label: "SUSPENDUE", tone: "warn" };
-  }
-  if (
-    st.includes("ACTIVE") ||
-    st.includes("EFFECTIVE") ||
-    st.includes("APPLICABLE") ||
-    st === "DECIDED" ||
-    d.applicable === true
-  ) {
-    return { label: "EN VIGUEUR", tone: "ok" };
-  }
-  return { label: st || "D6", tone: "muted" };
+  const presented = presentedDecision(d);
+  return { label: presented.badge, tone: presented.tone };
 }
 
 export function ProjectJournal(props: {
@@ -346,6 +353,7 @@ export function ProjectJournal(props: {
   onNavChange?: (nav: JournalNavState) => void;
   onOpenMessage?: (messageId: string) => void;
   onOpenDocument?: (documentId: string, revisionId?: string | null) => void;
+  onOpenContract?: (contractId: string) => void;
   onBackToThread?: () => void;
   /** True while the project continuity read has not completed. Empty is not unloaded. */
   continuityLoading?: boolean;
@@ -1136,6 +1144,21 @@ export function ProjectJournal(props: {
                   <p className="journal-viewer-lede" data-testid="journal-decision-viewer-summary">
                     {decisionBlurb(selectedDecision)}
                   </p>
+                  {decisionVersionLabel(selectedDecision) ? (
+                    <p className="journal-viewer-lede" data-testid="journal-decision-version">
+                      {decisionVersionLabel(selectedDecision)}
+                    </p>
+                  ) : null}
+                  {selectedDecision.contractId && props.onOpenContract ? (
+                    <button
+                      type="button"
+                      className="journal-viewer-btn"
+                      data-testid="journal-open-contract"
+                      onClick={() => props.onOpenContract?.(selectedDecision.contractId!)}
+                    >
+                      Voir le contrat
+                    </button>
+                  ) : null}
                   <span className={`journal-status journal-status-${decisionStatusLabel(selectedDecision).tone}`}>
                     {decisionStatusLabel(selectedDecision).label}
                   </span>
@@ -1698,6 +1721,11 @@ function DecisionList(props: {
               <span className="journal-decision-main">
                 <span className="journal-decision-title">{decisionTitle(d)}</span>
                 <span className="journal-row-desc">{decisionBlurb(d)}</span>
+                {decisionVersionLabel(d) ? (
+                  <span className="journal-decision-meta" data-testid={`journal-decision-version-${d.id}`}>
+                    {decisionVersionLabel(d)}
+                  </span>
+                ) : null}
                 <span className="journal-decision-meta">
                   {decisionListMetaLabel({
                     kind: d.kind,

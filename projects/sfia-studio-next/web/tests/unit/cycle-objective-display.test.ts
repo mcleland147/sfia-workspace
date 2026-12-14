@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CYCLE_OBJECTIVE_ABSENT,
   CYCLE_OBJECTIVE_PENDING_LABEL,
+  cycleAcquisIsShown,
   displayableCycleObjective,
   persistableCycleObjective,
 } from "@/domains/pilotage/cycle-objective-display";
@@ -20,5 +21,11 @@ describe("cycle objective without wording interpretation", () => {
     expect(displayableCycleObjective(CYCLE_OBJECTIVE_ABSENT)).toBeNull();
     expect(displayableCycleObjective("   ")).toBeNull();
     expect(CYCLE_OBJECTIVE_PENDING_LABEL.length).toBeGreaterThan(10);
+    expect(displayableCycleObjective("Finalité métier à préciser — CONCEPTION_FONCTIONNELLE")).toBe(
+      "Finalité métier à préciser",
+    );
+    expect(displayableCycleObjective("Ouvrir l'accès — STOP")).toBe("Ouvrir l'accès — STOP");
+    expect(cycleAcquisIsShown("CURRENT")).toBe(true);
+    expect(cycleAcquisIsShown("SUPERSEDED")).toBe(false);
   });
 });

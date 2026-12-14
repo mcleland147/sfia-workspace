@@ -12,6 +12,8 @@ export function displayableRecentRef(refLabel?: string | null): string | null {
   if (!raw) return null;
   if (/^v\d+$/.test(raw)) return raw;
   if (/^rev:/i.test(raw) || /^v:/i.test(raw)) return null;
+  if (/^(efx_|tctr_|rqual_|rctr_|tcmd_|rhf_|dec_|msg_|proj_|acq_|subj_)/i.test(raw)) return null;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(raw)) return null;
   return raw;
 }
 

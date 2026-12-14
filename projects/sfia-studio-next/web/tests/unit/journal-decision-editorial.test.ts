@@ -14,6 +14,9 @@ import {
   editorialSituationNote,
   decisionExplanationBody,
   decisionKindDisplayLabel,
+  decisionPresentation,
+  executionDecisionDisplayTitle,
+  linkExecutionContract,
   decisionListMetaLabel,
   decisionScopeDisplayLabel,
   parseDecisionEditorial,
@@ -209,6 +212,55 @@ describe("Journal decision editorial (D6 display-only)", () => {
         objectRef: "CONCEPTION_FONCTIONNELLE",
       }),
     ).toBe(HISTORICAL_DECISION_TITLE);
+    expect(
+      composeDecisionDisplayTitle({
+        statement: "Je mandate l'exécution Cursor du contrat inspecté",
+        objectRef: "efx_f0794e2e-6c6b-45eb-b894-858eef5239da",
+      }),
+    ).toBe(HISTORICAL_DECISION_TITLE);
+    expect(executionDecisionDisplayTitle({
+      kind: "CURSOR_EXECUTION_MANDATE",
+      contractTitle: "Traitement des refus d'approbation",
+    })).toBe("Autorisation de réalisation — Traitement des refus d'approbation");
+    expect(executionDecisionDisplayTitle({
+      kind: "CURSOR_EXECUTION_REFUSAL",
+      contractTitle: "Traitement des refus d'approbation",
+    })).toBe("Refus de réalisation — Traitement des refus d'approbation");
+    expect(decisionKindDisplayLabel("CURSOR_EXECUTION_MANDATE")).toBe("Autorisation de réalisation");
+    const consumed = decisionPresentation({
+      kind: "CURSOR_EXECUTION_MANDATE",
+      state: "APPLICABLE",
+      scope: "PROJECT",
+      applicable: true,
+      superseded: false,
+      attemptStatus: "COMPLETED",
+    });
+    expect(consumed.badge).toBe("MANDAT CONSOMMÉ");
+    expect(consumed.scopeDetail).toBe("Projet · mandat consommé");
+    const refusal = decisionPresentation({
+      kind: "CURSOR_EXECUTION_REFUSAL",
+      state: "APPLICABLE",
+      scope: "PROJECT",
+      applicable: true,
+      superseded: false,
+      attemptStatus: "COMPLETED",
+    });
+    expect(refusal.badge).toBe("REFUS ENREGISTRÉ");
+    expect(refusal.scopeDetail).not.toContain("consommé");
+    const ordinary = decisionPresentation({
+      kind: "RECORD_DECISION",
+      state: "APPLICABLE",
+      scope: "PROJECT",
+      applicable: true,
+      superseded: false,
+    });
+    expect(ordinary.badge).toBe("EN VIGUEUR");
+    const v1 = { id: "tctr_v1", title: "Refus d'approbation", version: 1 };
+    const v2 = { id: "tctr_v2", title: "Refus d'approbation", version: 2 };
+    expect(linkExecutionContract({ contract: v1, planVersion: 1 }).contractId).toBe("tctr_v1");
+    expect(linkExecutionContract({ contract: v2, planVersion: 1 }).contractId).toBeNull();
+    expect(linkExecutionContract({ contract: v2, planVersion: null }).contractVersion).toBe(2);
+    expect(linkExecutionContract({ contract: null, planVersion: 2 }).contractTitle).toBeNull();
   });
 
   it("keeps the official choice intact and the summary separate", () => {

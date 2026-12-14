@@ -6,7 +6,7 @@ import type { ForecastStep } from "@/domains/pilotage/forecast-builder";
 import type { InitialQualificationProjection } from "@/domains/pilotage/initial-qualification-types";
 import type { PilotageProjection } from "@/domains/pilotage/types";
 import {
-  CYCLE_OBJECTIVE_PENDING_LABEL,
+  cycleAcquisIsShown,
   displayableCycleObjective,
 } from "@/domains/pilotage/cycle-objective-display";
 import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
@@ -574,16 +574,15 @@ function ParcoursPrincipal(props: {
   const activeCount = props.cycle ? 1 : 0;
   const cycleCount = cards.length;
   const acquisItems = (props.knowledge?.acquis ?? [])
-    .filter((a) => a.status === "ACTIVE" || a.status === "CONFIRMED" || !a.status)
+    .filter((a) => cycleAcquisIsShown(a.status))
     .slice(0, 2);
   const clarifierItems = (props.knowledge?.openPoints ?? [])
     .filter((o) => o.status === "OPEN")
     .slice(0, 2);
   const acquisExtra = Math.max(
     0,
-    (props.knowledge?.acquis ?? []).filter(
-      (a) => a.status === "ACTIVE" || a.status === "CONFIRMED" || !a.status,
-    ).length - acquisItems.length,
+    (props.knowledge?.acquis ?? []).filter((a) => cycleAcquisIsShown(a.status)).length -
+      acquisItems.length,
   );
   const clarifierExtra = Math.max(
     0,
@@ -728,13 +727,6 @@ function ParcoursPrincipal(props: {
           <h3 className="mt-1 text-[1.45rem] font-semibold text-[#f3f5ff]">
             {labelCycle(props.cycle.cycleType)}
           </h3>
-          <p
-            className="mt-2 text-sm text-[#a3b0c7]"
-            data-testid="trajectory-cycle-objective"
-          >
-            {displayableCycleObjective(props.cycle.objective) ??
-              CYCLE_OBJECTIVE_PENDING_LABEL}
-          </p>
 
           {/* Page 10 — Acquis / À clarifier ~50/50 (640/646 + gap 24); minmax(0) avoids content min-size collapse. */}
           <div
@@ -746,10 +738,10 @@ function ParcoursPrincipal(props: {
               style={{ minHeight: 157 }}
               data-testid="trajectory-acquis"
             >
-              <p className="text-[14px] font-semibold text-[#f3f5ff]">Acquis identifiés</p>
+              <p className="text-[14px] font-semibold text-[#f3f5ff]">Acquis du Journal</p>
               {acquisItems.length === 0 ? (
                 <p className="mt-3 text-[13px] text-[#a3b0c7]" data-testid="trajectory-acquis-empty">
-                  Aucun acquis capitalisé pour ce cycle pour le moment.
+                  Aucun acquis courant dans le Journal.
                 </p>
               ) : (
                 <ul className="mt-3 space-y-[6px]">

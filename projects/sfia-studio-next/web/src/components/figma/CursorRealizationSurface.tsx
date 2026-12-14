@@ -989,7 +989,9 @@ export function CursorRealizationSurface(props: {
         kind: mode === "results" ? "bilan" : "result",
         attemptId: attempt.attemptId,
         title: body.reading.identity.contractTitle || "Bilan de la réalisation",
-        refLabel: body.reading.identity.contractKey ?? null,
+        refLabel: body.reading.identity.contractVersion != null
+          ? `v${body.reading.identity.contractVersion}`
+          : null,
         resourceKey: "bilan",
         resultId: body.reading.identity.attemptId,
       });

@@ -154,9 +154,23 @@ export const HISTORICAL_DECISION_TITLE = "Arbitrage sans titre éditorial";
 function readableLegacyLabel(value: string | null | undefined): string | null {
   const ref = (value ?? "").trim();
   if (!ref || ref.length > 80 || wordCount(ref) > 12) return null;
-  if (/^(dec_|msg_|proj_|cmd_|trj_|cyc_|grs_|meth_)/i.test(ref)) return null;
+  if (/^(dec_|msg_|proj_|cmd_|trj_|cyc_|grs_|meth_|efx_|tctr_|rqual_|rctr_|tcmd_|rhf_|acq_|subj_)/i.test(ref)) return null;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(ref)) return null;
   if (/^[A-Z][A-Z0-9_]+$/.test(ref)) return null;
   return ref;
+}
+
+/** Business title when the execution decision is tied to the contract that was actually decided. */
+export function executionDecisionDisplayTitle(input: {
+  kind: string;
+  contractTitle?: string | null;
+}): string | null {
+  const title = input.contractTitle?.trim();
+  if (!title) return null;
+  const kind = input.kind.trim().toUpperCase();
+  if (kind === "CURSOR_EXECUTION_REFUSAL") return `Refus de réalisation — ${title}`;
+  if (kind === "CURSOR_EXECUTION_MANDATE") return `Autorisation de réalisation — ${title}`;
+  return null;
 }
 
 /**
@@ -306,6 +320,77 @@ export function decisionExplanationBody(markdown: string | null | undefined): st
   return raw.replace(/^[^\n]*\n?/, "").trim();
 }
 
+export function linkExecutionContract(input: {
+  contract: { id: string; title: string; version: number } | null;
+  planVersion: number | null;
+}): { contractId: string | null; contractTitle: string | null; contractVersion: number | null } {
+  if (!input.contract) {
+    return { contractId: null, contractTitle: null, contractVersion: input.planVersion };
+  }
+  // Each contract version is its own id. A missing plan version still names that row.
+  // A plan version that disagrees with the row is not a link.
+  if (input.planVersion != null && input.contract.version !== input.planVersion) {
+    return { contractId: null, contractTitle: null, contractVersion: input.planVersion };
+  }
+  return {
+    contractId: input.contract.id,
+    contractTitle: input.contract.title,
+    contractVersion: input.contract.version,
+  };
+}
+
+export type DecisionPresentation = {
+  badge: string;
+  tone: "ok" | "warn" | "muted";
+  scopeDetail: string;
+};
+
+/** One reading for the badge and the scope line. Ordinary decisions stay unchanged. */
+export function decisionPresentation(input: {
+  kind: string;
+  state: string;
+  scope: string;
+  applicable?: boolean;
+  superseded: boolean;
+  attemptStatus?: string | null;
+}): DecisionPresentation {
+  const scope = decisionScopeDisplayLabel(input.scope);
+  if (input.superseded) {
+    return { badge: "REMPLACÉE", tone: "muted", scopeDetail: `${scope} · remplacée` };
+  }
+  const state = input.state.toUpperCase();
+  if (state.includes("SUSPEND") || input.applicable === false) {
+    return { badge: "SUSPENDUE", tone: "warn", scopeDetail: `${scope} · non applicable / historique` };
+  }
+  const kind = input.kind.trim().toUpperCase();
+  const attempt = (input.attemptStatus ?? "").toUpperCase();
+  if (kind === "CURSOR_EXECUTION_REFUSAL") {
+    return { badge: "REFUS ENREGISTRÉ", tone: "warn", scopeDetail: `${scope} · refus enregistré` };
+  }
+  if (kind === "CURSOR_EXECUTION_MANDATE") {
+    if (attempt === "COMPLETED") {
+      return { badge: "MANDAT CONSOMMÉ", tone: "muted", scopeDetail: `${scope} · mandat consommé` };
+    }
+    if (attempt === "FAILED" || attempt === "CANCELLED") {
+      return { badge: "MANDAT CLOS", tone: "muted", scopeDetail: `${scope} · mandat clos` };
+    }
+    if (!attempt) {
+      return { badge: "AUTORISATION ENREGISTRÉE", tone: "ok", scopeDetail: `${scope} · état du mandat non établi` };
+    }
+    return { badge: "AUTORISATION ACCORDÉE", tone: "ok", scopeDetail: `${scope} · autorisation accordée` };
+  }
+  if (
+    state.includes("ACTIVE") ||
+    state.includes("EFFECTIVE") ||
+    state.includes("APPLICABLE") ||
+    state === "DECIDED" ||
+    input.applicable === true
+  ) {
+    return { badge: "EN VIGUEUR", tone: "ok", scopeDetail: `${scope} · en vigueur` };
+  }
+  return { badge: state || "D6", tone: "muted", scopeDetail: `${scope} · ${state || "D6"}` };
+}
+
 export function decisionScopeDisplayLabel(scope: string): string {
   const s = scope.trim().toUpperCase();
   if (s === "PROJECT") return "Projet";
@@ -322,6 +407,8 @@ export function decisionKindDisplayLabel(kind: string): string {
   if (k === "REVOKE_DECISION") return "Révocation";
   if (k === "APPLY_RESTRICTION") return "Restriction";
   if (k === "LIFT_RESTRICTION") return "Levée de restriction";
+  if (k === "CURSOR_EXECUTION_MANDATE") return "Autorisation de réalisation";
+  if (k === "CURSOR_EXECUTION_REFUSAL") return "Refus de réalisation";
   if (k.includes("CYCLE")) return "Cycle";
   if (k.includes("METHOD")) return "Méthode";
   if (k.includes("TRAJECTORY")) return "Trajectoire";
