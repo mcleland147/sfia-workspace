@@ -14,6 +14,7 @@ import {
   editorialSituationNote,
   decisionExplanationBody,
   decisionKindDisplayLabel,
+  executionDecisionDisplayTitle,
   decisionListMetaLabel,
   decisionScopeDisplayLabel,
   parseDecisionEditorial,
@@ -209,6 +210,21 @@ describe("Journal decision editorial (D6 display-only)", () => {
         objectRef: "CONCEPTION_FONCTIONNELLE",
       }),
     ).toBe(HISTORICAL_DECISION_TITLE);
+    expect(
+      composeDecisionDisplayTitle({
+        statement: "Je mandate l'exécution Cursor du contrat inspecté",
+        objectRef: "efx_f0794e2e-6c6b-45eb-b894-858eef5239da",
+      }),
+    ).toBe(HISTORICAL_DECISION_TITLE);
+    expect(executionDecisionDisplayTitle({
+      kind: "CURSOR_EXECUTION_MANDATE",
+      contractTitle: "Traitement des refus d'approbation",
+    })).toBe("Autorisation de réalisation — Traitement des refus d'approbation");
+    expect(executionDecisionDisplayTitle({
+      kind: "CURSOR_EXECUTION_REFUSAL",
+      contractTitle: "Traitement des refus d'approbation",
+    })).toBe("Refus de réalisation — Traitement des refus d'approbation");
+    expect(decisionKindDisplayLabel("CURSOR_EXECUTION_MANDATE")).toBe("Autorisation de réalisation");
   });
 
   it("keeps the official choice intact and the summary separate", () => {

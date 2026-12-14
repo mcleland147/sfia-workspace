@@ -154,9 +154,23 @@ export const HISTORICAL_DECISION_TITLE = "Arbitrage sans titre éditorial";
 function readableLegacyLabel(value: string | null | undefined): string | null {
   const ref = (value ?? "").trim();
   if (!ref || ref.length > 80 || wordCount(ref) > 12) return null;
-  if (/^(dec_|msg_|proj_|cmd_|trj_|cyc_|grs_|meth_)/i.test(ref)) return null;
+  if (/^(dec_|msg_|proj_|cmd_|trj_|cyc_|grs_|meth_|efx_|tctr_|rqual_|rctr_|tcmd_|rhf_|acq_|subj_)/i.test(ref)) return null;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(ref)) return null;
   if (/^[A-Z][A-Z0-9_]+$/.test(ref)) return null;
   return ref;
+}
+
+/** Business title when the execution decision is tied to the contract that was actually decided. */
+export function executionDecisionDisplayTitle(input: {
+  kind: string;
+  contractTitle?: string | null;
+}): string | null {
+  const title = input.contractTitle?.trim();
+  if (!title) return null;
+  const kind = input.kind.trim().toUpperCase();
+  if (kind === "CURSOR_EXECUTION_REFUSAL") return `Refus de réalisation — ${title}`;
+  if (kind === "CURSOR_EXECUTION_MANDATE") return `Autorisation de réalisation — ${title}`;
+  return null;
 }
 
 /**
@@ -322,6 +336,8 @@ export function decisionKindDisplayLabel(kind: string): string {
   if (k === "REVOKE_DECISION") return "Révocation";
   if (k === "APPLY_RESTRICTION") return "Restriction";
   if (k === "LIFT_RESTRICTION") return "Levée de restriction";
+  if (k === "CURSOR_EXECUTION_MANDATE") return "Autorisation de réalisation";
+  if (k === "CURSOR_EXECUTION_REFUSAL") return "Refus de réalisation";
   if (k.includes("CYCLE")) return "Cycle";
   if (k.includes("METHOD")) return "Méthode";
   if (k.includes("TRAJECTORY")) return "Trajectoire";

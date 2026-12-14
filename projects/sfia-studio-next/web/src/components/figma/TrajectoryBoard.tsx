@@ -7,6 +7,7 @@ import type { InitialQualificationProjection } from "@/domains/pilotage/initial-
 import type { PilotageProjection } from "@/domains/pilotage/types";
 import {
   CYCLE_OBJECTIVE_PENDING_LABEL,
+  cycleAcquisIsShown,
   displayableCycleObjective,
 } from "@/domains/pilotage/cycle-objective-display";
 import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
@@ -574,16 +575,15 @@ function ParcoursPrincipal(props: {
   const activeCount = props.cycle ? 1 : 0;
   const cycleCount = cards.length;
   const acquisItems = (props.knowledge?.acquis ?? [])
-    .filter((a) => a.status === "ACTIVE" || a.status === "CONFIRMED" || !a.status)
+    .filter((a) => cycleAcquisIsShown(a.status))
     .slice(0, 2);
   const clarifierItems = (props.knowledge?.openPoints ?? [])
     .filter((o) => o.status === "OPEN")
     .slice(0, 2);
   const acquisExtra = Math.max(
     0,
-    (props.knowledge?.acquis ?? []).filter(
-      (a) => a.status === "ACTIVE" || a.status === "CONFIRMED" || !a.status,
-    ).length - acquisItems.length,
+    (props.knowledge?.acquis ?? []).filter((a) => cycleAcquisIsShown(a.status)).length -
+      acquisItems.length,
   );
   const clarifierExtra = Math.max(
     0,

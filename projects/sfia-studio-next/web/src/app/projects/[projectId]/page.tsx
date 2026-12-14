@@ -706,6 +706,10 @@ export default function ProjectPage() {
           supersededByDecisionId?: string | null;
           sourceKind?: string;
           sourceRef?: string;
+          contractId?: string | null;
+          contractTitle?: string | null;
+          contractVersion?: number | null;
+          attemptStatus?: string | null;
           explanation?: JournalDecision["explanation"];
           originSources?: JournalSourceLink[];
           sourcedMotivationExcerpt?: string | null;
@@ -738,6 +742,10 @@ export default function ProjectPage() {
           supersededByDecisionId: d.supersededByDecisionId ?? null,
           sourceKind: d.sourceKind,
           sourceRef: d.sourceRef,
+          contractId: d.contractId ?? null,
+          contractTitle: d.contractTitle ?? null,
+          contractVersion: d.contractVersion ?? null,
+          attemptStatus: d.attemptStatus ?? null,
           explanation: d.explanation ?? null,
           originSources: d.originSources ?? [],
           sourcedMotivationExcerpt: d.sourcedMotivationExcerpt ?? null,
@@ -4774,6 +4782,10 @@ export default function ProjectPage() {
           contradictions={journalContradictions}
           initialNav={journalNav}
           onNavChange={setJournalNav}
+          onOpenContract={(contractId) => {
+            setExecutionContractId(contractId);
+            selectSurface("execution");
+          }}
           onOpenMessage={(messageId) => {
             // The message id is in the URL and in state before Travail paints, so end-scroll cannot win.
             selectSurface("travail", messageId);

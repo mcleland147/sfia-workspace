@@ -120,6 +120,9 @@ describe("B.8 — pilot consultation identities (MP-08)", () => {
   it("keeps a known version and hides a truncated revision id", () => {
     expect(displayableRecentRef("v3")).toBe("v3");
     expect(displayableRecentRef("rev:abc12345")).toBeNull();
+    expect(displayableRecentRef("rctr_tcmd_9f3a")).toBeNull();
+    expect(recentItemMetaLabel({ kind: "bilan", refLabel: "v2" })).toBe("Version 2");
+    expect(recentItemMetaLabel({ kind: "bilan", refLabel: "efx_f0794e2e-6c6b-45eb-b894-858eef5239da" })).toBeNull();
     expect(recentItemFromDocumentConsultation("d1", "Plan", "rev:abc12345", "rev_abc").refLabel).toBeNull();
     expect(
       recentItemMetaLabel({ kind: "document_nora", refLabel: "v3" }),

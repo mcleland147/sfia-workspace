@@ -98,3 +98,17 @@ B1 et B2 sont prioritaires en diagnostic car ils peuvent invalider l'interpréta
 - Code : web/src/components/figma/{ProjectJournal,TrajectoryBoard}.tsx ; web/src/app/projects/[projectId]/page.tsx ; web/src/lib/project-recent-consultation.ts ; web/src/domains/knowledge/journal.ts ; web/src/domains/conversation/{service,nora-adapter,run-nora-cognitive-turn,cognitive-policy,semantic-qualification,realization-bilan-tool}.ts et cognitive-resources/. Examiner les tests et propriétaires connexes depuis Git local.
 
 Pré-check distant ciblé ChatGPT : état local, DB et runtime actuels NON OBSERVÉS directement ; lecture statique et historique non exhaustive. Les sources de vision PNG ne sont pas invoquées comme preuve visuelle ; ce lot corrige l'existant sans redéfinir la vision. Ce document est une trace de cadrage non normative ; les solutions structurantes nécessitent arbitrage Morris.
+
+## 10. As-built du 14/12/2026
+
+Diagnostic en lecture seule sur la base RECETTE, sans export de contenu. Les comptages sont des agrégats.
+
+B1 — KEEP. Les révisions de synthèse s'arrêtent le 6 décembre, et aucun nouveau sujet n'est créé après le 5. Cinq acquis sont néanmoins écrits le 13 décembre. La conduction du tour applique toujours `d4.record_knowledge` à côté des autres effets. Le passage de restitution après persistance est en lecture seule, ce qui est sa frontière. L'absence de nouvelles synthèses n'est pas une panne de persistance. La qualité du choix cognitif de Nora reste LIVE NOT RUN.
+
+B2 — KEEP. Les observations de fournisseur demandent Terra jusqu'au 9 décembre, puis seulement Luna les 11, 12 et 13 décembre. Les travaux de ces trois jours ne portent pas de proposition Terra conservée. Le conducteur admet encore une proposition à l'invocation suivante du même travail. `continueWork` reste faux dans la conduite native : une proposition ne change pas le modèle au milieu du Runner. Aucune nouvelle frontière n'est ajoutée. La couverture incomplète des coûts reste pour TRA-01.
+
+A1 — FIX. Le titre prenait l'identifiant `efx_` pour un libellé. La projection rattache le contrat de la tentative du même projet lorsque la version correspond, et un mandat terminé n'est plus présenté comme réutilisable. Les décisions historiques ne sont pas réécrites.
+
+A2 — FIX. Le cycle filtrait les statuts ACTIVE et CONFIRMED, alors que les acquis propriétaires sont CURRENT. Le code de type de cycle en suffixe de finalité n'est plus affiché. Un objectif absent n'est pas inventé.
+
+A3 — FIX. Une métadonnée `rctr_`, `efx_` ou équivalente n'est plus un sous-titre. Une consultation de bilan retient la version du contrat lorsqu'elle est connue. L'identifiant de tentative reste la clé de navigation.

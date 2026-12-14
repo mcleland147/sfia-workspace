@@ -7,7 +7,9 @@ import {
   documentRevisions,
   documents,
   governanceRestrictions,
+  effectAttempts,
   humanDecisions,
+  technicalContracts,
   knowledgeAcquis,
   knowledgeDecisionExplanationRevisions,
   knowledgeOpenPointEvents,
@@ -1135,6 +1137,77 @@ export async function searchJournalDecisions(
   };
 }
 
+async function executionDecisionContext(
+  pilotId: string,
+  projectId: string,
+  decisions: Array<{ kind: string; sourceRef: string | null; objectRef: string }>,
+) {
+  const attemptIds = [...new Set(
+    decisions
+      .filter((row) => row.kind === "CURSOR_EXECUTION_MANDATE" || row.kind === "CURSOR_EXECUTION_REFUSAL")
+      .map((row) => (row.sourceRef || row.objectRef || "").trim())
+      .filter((id) => id.startsWith("efx_")),
+  )];
+  const empty = new Map<string, {
+    attemptStatus: string;
+    contractId: string | null;
+    contractTitle: string | null;
+    contractVersion: number | null;
+  }>();
+  if (attemptIds.length === 0) return empty;
+  const attempts = await db
+    .select({
+      id: effectAttempts.id,
+      status: effectAttempts.status,
+      planJson: effectAttempts.planJson,
+    })
+    .from(effectAttempts)
+    .where(and(
+      eq(effectAttempts.projectId, projectId),
+      eq(effectAttempts.pilotId, pilotId),
+      inArray(effectAttempts.id, attemptIds),
+    ));
+  const plans = new Map<string, { status: string; contractId: string | null; contractVersion: number | null }>();
+  const contractIds: string[] = [];
+  for (const row of attempts) {
+    let contractId: string | null = null;
+    let contractVersion: number | null = null;
+    try {
+      const plan = JSON.parse(row.planJson || "{}") as { contractId?: string; contractVersion?: number };
+      contractId = plan.contractId?.trim() || null;
+      contractVersion = typeof plan.contractVersion === "number" ? plan.contractVersion : null;
+    } catch {
+      contractId = null;
+    }
+    plans.set(row.id, { status: row.status, contractId, contractVersion });
+    if (contractId) contractIds.push(contractId);
+  }
+  const contracts = contractIds.length === 0 ? [] : await db
+    .select({
+      id: technicalContracts.id,
+      title: technicalContracts.title,
+      version: technicalContracts.version,
+    })
+    .from(technicalContracts)
+    .where(and(
+      eq(technicalContracts.projectId, projectId),
+      eq(technicalContracts.pilotId, pilotId),
+      inArray(technicalContracts.id, [...new Set(contractIds)]),
+    ));
+  const byContract = new Map(contracts.map((row) => [row.id, row]));
+  for (const [attemptId, plan] of plans) {
+    const contract = plan.contractId ? byContract.get(plan.contractId) : null;
+    const sameVersion = Boolean(contract) && (plan.contractVersion == null || contract!.version === plan.contractVersion);
+    empty.set(attemptId, {
+      attemptStatus: plan.status,
+      contractId: sameVersion ? contract!.id : null,
+      contractTitle: sameVersion ? contract!.title : null,
+      contractVersion: sameVersion ? contract!.version : plan.contractVersion,
+    });
+  }
+  return empty;
+}
+
 export async function getJournalProjection(pilotId: string, projectId: string) {
   const knowledge = await listProjectKnowledge(pilotId, projectId);
   const decisionRows = await db
@@ -1155,6 +1228,7 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
     .where(eq(humanDecisions.projectId, projectId))
     .orderBy(desc(humanDecisions.createdAt));
 
+  const executionContext = await executionDecisionContext(pilotId, projectId, decisionRows);
   const supersededDecisionIds = buildSupersededDecisionIds(decisionRows);
   const supersededBy = new Map<string, string>();
   for (const d of decisionRows) {
@@ -1205,8 +1279,14 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
         contributionKind: q.contributionKind,
       });
     }
+    const attemptId = (d.sourceRef || d.objectRef || "").trim();
+    const execution = executionContext.get(attemptId);
     decisions.push({
       ...d,
+      contractId: execution?.contractId ?? null,
+      contractTitle: execution?.contractTitle ?? null,
+      contractVersion: execution?.contractVersion ?? null,
+      attemptStatus: execution?.attemptStatus ?? null,
       applicable,
       supersededByDecisionId: supersededBy.get(d.id) ?? null,
       explanation:

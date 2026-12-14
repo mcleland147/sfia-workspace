@@ -7,6 +7,7 @@ import {
   composeDecisionDisplaySummary,
   composeDecisionDisplayTitle,
   decisionExplanationBody,
+  executionDecisionDisplayTitle,
   parseDecisionEditorial,
   decisionKindDisplayLabel,
   decisionListMetaLabel,
@@ -56,6 +57,10 @@ export type JournalDecision = {
   supersededByDecisionId?: string | null;
   sourceKind?: string;
   sourceRef?: string;
+  contractId?: string | null;
+  contractTitle?: string | null;
+  contractVersion?: number | null;
+  attemptStatus?: string | null;
   explanation?: {
     revisionNumber: number;
     explanationMarkdown: string;
@@ -282,6 +287,11 @@ function subjectBlurb(
 }
 
 function decisionTitle(d: JournalDecision): string {
+  const fromContract = executionDecisionDisplayTitle({
+    kind: d.kind,
+    contractTitle: d.contractTitle,
+  });
+  if (fromContract) return fromContract;
   const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
   return composeDecisionDisplayTitle({
     statement: d.statement,
@@ -292,11 +302,14 @@ function decisionTitle(d: JournalDecision): string {
 
 function decisionBlurb(d: JournalDecision): string {
   const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
-  return composeDecisionDisplaySummary({
+  const summary = composeDecisionDisplaySummary({
     statement: d.statement,
     explanationMarkdown: d.explanation?.explanationMarkdown,
     editorialSummary: editorial?.summary,
   });
+  if (summary) return summary;
+  if (d.contractVersion != null) return `Contrat V${d.contractVersion}`;
+  return "";
 }
 
 function decisionAuthorityLine(d: JournalDecision): string {
@@ -308,6 +321,10 @@ function decisionScopeValidityLine(d: JournalDecision): string {
   const scope = decisionScopeDisplayLabel(d.scope);
   if (d.applicable === false) return `${scope} · non applicable / historique`;
   if (d.supersededByDecisionId) return `${scope} · remplacée`;
+  const attempt = (d.attemptStatus ?? "").toUpperCase();
+  const execution = d.kind === "CURSOR_EXECUTION_MANDATE" || d.kind === "CURSOR_EXECUTION_REFUSAL";
+  if (execution && attempt === "COMPLETED") return `${scope} · mandat consommé`;
+  if (execution && (attempt === "FAILED" || attempt === "CANCELLED")) return `${scope} · mandat clos`;
   return `${scope} · en vigueur`;
 }
 
@@ -346,6 +363,7 @@ export function ProjectJournal(props: {
   onNavChange?: (nav: JournalNavState) => void;
   onOpenMessage?: (messageId: string) => void;
   onOpenDocument?: (documentId: string, revisionId?: string | null) => void;
+  onOpenContract?: (contractId: string) => void;
   onBackToThread?: () => void;
   /** True while the project continuity read has not completed. Empty is not unloaded. */
   continuityLoading?: boolean;
@@ -1136,6 +1154,16 @@ export function ProjectJournal(props: {
                   <p className="journal-viewer-lede" data-testid="journal-decision-viewer-summary">
                     {decisionBlurb(selectedDecision)}
                   </p>
+                  {selectedDecision.contractId && props.onOpenContract ? (
+                    <button
+                      type="button"
+                      className="journal-viewer-btn"
+                      data-testid="journal-open-contract"
+                      onClick={() => props.onOpenContract?.(selectedDecision.contractId!)}
+                    >
+                      Voir le contrat
+                    </button>
+                  ) : null}
                   <span className={`journal-status journal-status-${decisionStatusLabel(selectedDecision).tone}`}>
                     {decisionStatusLabel(selectedDecision).label}
                   </span>
