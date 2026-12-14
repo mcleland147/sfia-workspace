@@ -76,7 +76,9 @@ import {
   conversationalClientCommandKey,
   mayClearComposerDraftOnReconcile,
   pendingStorageKey,
+  classifyTurnLookup,
   recoverOrphanPendingFromMessages,
+  SESSION_RECONNECT_STATUS,
   shouldClearThreadPending,
   shouldRememberPendingOnSendHttpError,
   type ThreadPendingTurn,
@@ -2306,6 +2308,25 @@ export default function ProjectPage() {
       const res = await fetch(
         `/api/projects/${params.projectId}/pilotage/commands/by-key/${encodeURIComponent(pending.clientCommandKey)}`,
       );
+      if (!res.ok && res.status !== 404) {
+        const denied = await res.json().catch(() => ({})) as { errorCategory?: string };
+        const gate = classifyTurnLookup({
+          httpStatus: res.status,
+          errorCategory: denied.errorCategory,
+        });
+        if (gate.kind === "reconnect") {
+          setStatus(SESSION_RECONNECT_STATUS);
+        } else if (gate.kind === "denied") {
+          setStatus("Accès refusé. La tentative n'est ni relue ni renvoyée.");
+        } else {
+          setStatus(
+            "Vérification impossible pour le moment. Aucun nouvel envoi. Vous pouvez réessayer « Vérifier et reprendre ».",
+          );
+        }
+        setChoiceFrozen(true);
+        setNoraActivity("idle");
+        return;
+      }
       if (res.ok) {
         const cmd = await res.json();
         setPilotageStatus(
@@ -2349,6 +2370,26 @@ export default function ProjectPage() {
       const lookup = await fetch(
         `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(pending.clientTurnKey)}`,
       );
+      if (!lookup.ok) {
+        const denied = await lookup.json().catch(() => ({})) as { errorCategory?: string };
+        const gate = classifyTurnLookup({
+          httpStatus: lookup.status,
+          errorCategory: denied.errorCategory,
+        });
+        if (gate.kind !== "absent") {
+          if (gate.kind === "reconnect") setStatus(SESSION_RECONNECT_STATUS);
+          else if (gate.kind === "denied") {
+            setStatus("Accès refusé. La tentative n'est ni relue ni renvoyée.");
+          } else {
+            setStatus(
+              "Le tour n'a pas pu être relu. Ce n'est pas une absence confirmée. Aucun nouvel envoi.",
+            );
+          }
+          setChoiceFrozen(true);
+          setNoraActivity("idle");
+          return;
+        }
+      }
       if (lookup.ok) {
         const body = (await lookup.json()) as {
           status?: string;
@@ -2426,6 +2467,12 @@ export default function ProjectPage() {
         setNoraActivity("error");
         setStatus(String(j.error ?? j.errorCategory ?? "réconciliation impossible"));
       }
+    } catch {
+      setChoiceFrozen(true);
+      setNoraActivity("idle");
+      setStatus(
+        "Vérification interrompue par le réseau. Le tour n'est pas déclaré absent. Aucun nouvel envoi.",
+      );
     } finally {
       setBusy(false);
     }
@@ -3804,6 +3851,16 @@ export default function ProjectPage() {
           rememberPending(buildPending());
         } else if (pendingBefore) {
           rememberPending(pendingBefore);
+        }
+        if (res.status === 401 || errCat.toUpperCase() === "SESSION_INVALID") {
+          setNoraActivity("idle");
+          setStatus(SESSION_RECONNECT_STATUS);
+          return;
+        }
+        if (res.status === 403 || errCat.toUpperCase() === "ACCESS_DENIED") {
+          setNoraActivity("idle");
+          setStatus("Accès refusé. La tentative est conservée et n'est pas renvoyée.");
+          return;
         }
         setNoraActivity("error");
         if (res.status === 409 && errCat.toUpperCase() === "TURN_IN_PROGRESS") {

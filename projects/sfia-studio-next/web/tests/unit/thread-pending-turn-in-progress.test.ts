@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  classifyTurnLookup,
   recoverOrphanPendingFromMessages,
   shouldRememberPendingOnSendHttpError,
 } from "@/domains/pilotage/thread-recovery";
@@ -12,6 +13,22 @@ describe("TURN_IN_PROGRESS pending hygiene (CampusNova reconcile)", () => {
         errorCategory: "TURN_IN_PROGRESS",
       }),
     ).toBe(false);
+  });
+
+  it("does not treat a session failure as a missing turn", () => {
+    expect(classifyTurnLookup({ httpStatus: 401, errorCategory: "SESSION_INVALID" }).kind).toBe(
+      "reconnect",
+    );
+    expect(classifyTurnLookup({ httpStatus: 403, errorCategory: "ACCESS_DENIED" }).kind).toBe(
+      "denied",
+    );
+    expect(classifyTurnLookup({ httpStatus: 503, errorCategory: "DEPENDENCY_UNAVAILABLE" }).kind).toBe(
+      "unavailable",
+    );
+    expect(classifyTurnLookup({ httpStatus: 404, errorCategory: "TURN_NOT_FOUND" }).kind).toBe(
+      "absent",
+    );
+    expect(classifyTurnLookup({ httpStatus: 200 }).kind).toBe("present");
   });
 
   it("still remembers pending for other failures", () => {
