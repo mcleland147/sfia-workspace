@@ -578,12 +578,13 @@ async function dossierFor(tx: Tx, attemptId: string | null): Promise<OriginDossi
   if (!attemptId) return "ABSENT";
   const qualification = (
     await tx
-      .select({ verdict: realizationQualifications.verdict })
+      .select({ verdict: realizationQualifications.verdict, limitsJson: realizationQualifications.limitsJson })
       .from(realizationQualifications)
       .where(eq(realizationQualifications.attemptId, attemptId))
       .limit(1)
   )[0];
-  if (qualification?.verdict === "CONFORMING") return "QUALIFIED";
+  const judgmentAbsent = String(qualification?.limitsJson ?? "").includes("STUDIO_JUDGMENT:ABSENT");
+  if (!judgmentAbsent && qualification?.verdict === "CONFORMING") return "QUALIFIED";
   const handoff = (
     await tx
       .select({ id: realizationHandoffs.id })
@@ -591,7 +592,7 @@ async function dossierFor(tx: Tx, attemptId: string | null): Promise<OriginDossi
       .where(eq(realizationHandoffs.attemptId, attemptId))
       .limit(1)
   )[0];
-  if (handoff || qualification) return "PRESENT";
+  if (handoff || (qualification && !judgmentAbsent)) return "PRESENT";
   return "ABSENT";
 }
 

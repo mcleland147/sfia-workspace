@@ -118,7 +118,7 @@ export type VisualProvenance = {
 
 /** Structural twin of TurnReference — kept here to avoid import cycles. */
 export type CanonicalReference = {
-  kind: "document" | "git" | "external" | "contract";
+  kind: "document" | "git" | "external" | "contract" | "bilan";
   label: string;
   resourceId?: string;
   revisionId?: string;

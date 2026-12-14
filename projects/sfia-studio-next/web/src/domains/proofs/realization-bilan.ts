@@ -1,0 +1,1404 @@
+/**
+ * Canonical Nora bilan for one realization attempt.
+ * Stored in the existing D8 row. The technical verdict column is not a Studio judgment.
+ */
+
+import { createHash } from "node:crypto";
+import { matchPieceConsultation } from "./piece-consultation";
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/db/client";
+import {
+  conversationTurnCommands,
+  conversations,
+  documentRevisions,
+  documents,
+  effectAttempts,
+  messages,
+  preparationProjectLinks,
+  projects,
+  humanDecisions,
+  trajectoryRevisions,
+  realizationInterventions,
+  projectGitLinks,
+  authorizedRepositories,
+  integrationAuthorizations,
+  realizationHandoffs,
+  realizationQualifications,
+  technicalContracts,
+} from "@/db/schema";
+import { newId } from "@/lib/ids";
+import { assertTurnFenceInTx, readCanonicalBilanAdmission, type TurnOwnershipFence } from "@/domains/conversation/turn-command";
+
+export const BILAN_MARKER = "BILAN_CANONICAL_NO_STUDIO_VERDICT";
+export const BILAN_PREFIX = "nora-realization-bilan/v1\n";
+/** The verdict column is only a technical holder. A historical INDETERMINATE without this marker stays a real judgment. */
+export const STUDIO_JUDGMENT_ABSENT = "STUDIO_JUDGMENT:ABSENT";
+const REALIZATION_STATUSES = new Set(["COMPLETED", "FAILED", "CANCELLED"]);
+
+export type BilanComplement = {
+  id: string;
+  at: string;
+  title: string;
+  content: string;
+  sourceMessageId: string | null;
+  operationAnchor: string | null;
+};
+
+export type BilanRectification = {
+  at: string;
+  sourceMessageId: string | null;
+  operationAnchor: string | null;
+  previousStateFingerprint: string;
+  previousFingerprint: string;
+  previous: {
+    synthesis: string;
+    analysis: string;
+    gaps: string;
+    impact: string;
+    recommendation: string;
+    references?: BilanReference[] | null;
+  };
+};
+
+export type BilanOrigin =
+  | "cursor_declaration"
+  | "studio_observation"
+  | "nora_consultation"
+  | "executed_check"
+  | "held_proof"
+  | "not_established"
+  | "not_applicable";
+
+export type BilanReference = {
+  label: string;
+  origin: BilanOrigin;
+  note: string | null;
+};
+
+export type RealizationBilan = {
+  kind: "nora-realization-bilan";
+  attemptId: string;
+  contractId: string | null;
+  contractVersion: number | null;
+  contractFingerprint: string | null;
+  synthesis: string;
+  analysis: string;
+  gaps: string;
+  impact: string;
+  recommendation: string;
+  complements: BilanComplement[];
+  rectifications: BilanRectification[];
+  /** Null means the reference list was not established. An empty array is a stated empty list. */
+  references: BilanReference[] | null;
+  contentFingerprint: string;
+  stateFingerprint: string;
+  productionCommandId: string | null;
+  sourceMessageId: string | null;
+  producedAt: string | null;
+  /** Null when this bilan was stored before consulted sources were kept. An empty array was established and empty. */
+  consulted: Array<{ ref: string; kind: string; coverage: string; versionOrSha: string | null; operationAnchor?: string | null }> | null;
+};
+
+export type BilanWrite =
+  | {
+      operation: "create";
+      synthesis: string;
+      analysis: string;
+      gaps: string;
+      impact: string;
+      recommendation: string;
+      references?: BilanReference[] | null;
+    }
+  | { operation: "complement"; title: string; content: string; sourceMessageId?: string | null }
+  | {
+      operation: "rectify";
+      synthesis: string;
+      analysis: string;
+      gaps: string;
+      impact: string;
+      recommendation: string;
+      sourceMessageId?: string | null;
+      references?: BilanReference[] | null;
+      expectedStateFingerprint?: string | null;
+    };
+
+export function bilanFingerprint(parts: {
+  synthesis: string;
+  analysis: string;
+  gaps: string;
+  impact: string;
+  recommendation: string;
+}): string {
+  return createHash("sha256")
+    .update(JSON.stringify([parts.synthesis, parts.analysis, parts.gaps, parts.impact, parts.recommendation]), "utf8")
+    .digest("hex");
+}
+
+export function encodeBilan(bilan: RealizationBilan): string {
+  return `${BILAN_PREFIX}${JSON.stringify(bilan)}`;
+}
+
+export function parseBilan(markdown: string | null | undefined): RealizationBilan | null {
+  if (!markdown?.startsWith(BILAN_PREFIX)) return null;
+  try {
+    const parsed = JSON.parse(markdown.slice(BILAN_PREFIX.length)) as RealizationBilan;
+    if (parsed?.kind !== "nora-realization-bilan") return null;
+    const complements = Array.isArray(parsed.complements) ? parsed.complements : [];
+    const rectifications = Array.isArray(parsed.rectifications) ? parsed.rectifications : [];
+    const references = Array.isArray(parsed.references) ? parsed.references : null;
+    const normalized: RealizationBilan = {
+      ...parsed,
+      complements,
+      rectifications,
+      references,
+      productionCommandId: parsed.productionCommandId ?? null,
+      sourceMessageId: parsed.sourceMessageId ?? null,
+      producedAt: parsed.producedAt ?? null,
+      consulted: Array.isArray(parsed.consulted) ? parsed.consulted : null,
+      stateFingerprint: "",
+    };
+    normalized.stateFingerprint = parsed.stateFingerprint || bilanStateFingerprint(normalized);
+    return normalized;
+  } catch {
+    return null;
+  }
+}
+
+export function limitList(limitsJson: string | null | undefined): string[] {
+  try {
+    const parsed = JSON.parse(limitsJson || "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** One reading of a D8 row. A bilan holder is not a Studio judgment. A historical INDETERMINATE without the absence marker remains one. */
+export function interpretD8Row(row: {
+  verdict: string;
+  status: string;
+  limitsJson: string | null;
+  noraAnalysisMarkdown: string | null;
+} | null | undefined) {
+  if (!row) {
+    return {
+      rowPresent: false,
+      canonicalBilan: null as RealizationBilan | null,
+      studioJudgment: null as { verdict: string; status: string } | null,
+      analysisMarkdown: null as string | null,
+    };
+  }
+  const limits = limitList(row.limitsJson);
+  const canonicalBilan = parseBilan(row.noraAnalysisMarkdown);
+  const requalified = limits.some((item) => item.startsWith("REQUALIFIED_AT:"));
+  const legacyHolder =
+    !requalified &&
+    row.verdict === "INDETERMINATE" &&
+    Boolean(canonicalBilan) &&
+    limits.includes(BILAN_MARKER) &&
+    limits.includes("EXPLICIT_ANALYSIS_HOLDER_NO_BUSINESS_VERDICT");
+  const judgmentAbsent = limits.includes(STUDIO_JUDGMENT_ABSENT) || legacyHolder;
+  return {
+    rowPresent: true,
+    canonicalBilan,
+    studioJudgment: judgmentAbsent ? null : { verdict: row.verdict, status: row.status },
+    analysisMarkdown: canonicalBilan ? null : row.noraAnalysisMarkdown,
+  };
+}
+
+export function bilanStateFingerprint(bilan: Pick<RealizationBilan, "contentFingerprint" | "complements" | "references" | "rectifications">): string {
+  return createHash("sha256")
+    .update(JSON.stringify({
+      contentFingerprint: bilan.contentFingerprint,
+      complements: bilan.complements.map((item) => item.id),
+      references: bilan.references,
+      rectifications: bilan.rectifications.map((item) => item.operationAnchor ?? item.previousFingerprint),
+    }), "utf8")
+    .digest("hex");
+}
+
+export function limitsCarryBilan(limitsJson: string | null | undefined): boolean {
+  try {
+    const parsed = JSON.parse(limitsJson || "[]") as unknown;
+    return Array.isArray(parsed) && parsed.includes(BILAN_MARKER);
+  } catch {
+    return false;
+  }
+}
+
+function planContract(planJson: string): { contractId: string | null; contractVersion: number | null; contractFingerprint: string | null } {
+  try {
+    const plan = JSON.parse(planJson) as { contractId?: string; contractVersion?: number; contractFingerprint?: string };
+    return {
+      contractId: plan.contractId ?? null,
+      contractVersion: typeof plan.contractVersion === "number" ? plan.contractVersion : null,
+      contractFingerprint: plan.contractFingerprint ?? null,
+    };
+  } catch {
+    return { contractId: null, contractVersion: null, contractFingerprint: null };
+  }
+}
+
+export async function readRealizationBilan(input: { pilotId: string; projectId: string; attemptId: string }) {
+  const row = (
+    await db
+      .select()
+      .from(realizationQualifications)
+      .where(and(
+        eq(realizationQualifications.attemptId, input.attemptId),
+        eq(realizationQualifications.projectId, input.projectId),
+        eq(realizationQualifications.pilotId, input.pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return { found: false as const, reason: "BILAN_ABSENT" };
+  const view = interpretD8Row(row);
+  if (!view.canonicalBilan) return { found: false as const, reason: "BILAN_ABSENT", qualificationId: row.id };
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess(input);
+  const derived = await derivedSourcesRestricted(view.canonicalBilan, input.pilotId, input.projectId, input.attemptId);
+  if (!access.contentAuthorized || derived) {
+    return {
+      found: true as const,
+      restricted: true as const,
+      qualificationId: row.id,
+      reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
+      studioVerdict: view.studioJudgment?.verdict ?? null,
+      contentFingerprint: view.canonicalBilan.contentFingerprint,
+      stateFingerprint: view.canonicalBilan.stateFingerprint,
+    };
+  }
+  return {
+    found: true as const,
+    restricted: false as const,
+    qualificationId: row.id,
+    bilan: view.canonicalBilan,
+    studioVerdict: view.studioJudgment?.verdict ?? null,
+  };
+}
+
+/** True when the canonical bilan exists and its text must not be restituted. The row stays. */
+export async function isCanonicalBilanRestricted(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<boolean> {
+  const read = await readRealizationBilan(input);
+  return read.found && read.restricted;
+}
+
+function operationWasRecorded(bilan: RealizationBilan, admission: BilanAdmission): boolean {
+  const write = admission.write;
+  if (write.operation === "create") return bilan.productionCommandId === admission.commandId;
+  if (write.operation === "complement") {
+    return bilan.complements.some((item) => item.operationAnchor === admission.commandId && item.title === write.title && item.content === write.content);
+  }
+  return bilan.rectifications.some((item) => item.operationAnchor === rectifyOperationAnchor(admission.commandId, write));
+}
+
+/** Read-only recovery of an admitted operation. A terminal replay must not write. Restriction hides the text; it does not erase the effect. */
+export async function recoverPersistedBilan(input: {
+  pilotId: string;
+  projectId: string;
+  admission: BilanAdmission;
+}) {
+  const row = (
+    await db
+      .select()
+      .from(realizationQualifications)
+      .where(and(
+        eq(realizationQualifications.attemptId, input.admission.attemptId),
+        eq(realizationQualifications.projectId, input.projectId),
+        eq(realizationQualifications.pilotId, input.pilotId),
+      ))
+      .limit(1)
+  )[0];
+  const bilan = row ? parseBilan(row.noraAnalysisMarkdown) : null;
+  if (!bilan || !operationWasRecorded(bilan, input.admission)) {
+    return {
+      result: "not_written" as const,
+      effectRecorded: false as const,
+      contentRestricted: false as const,
+      attemptId: input.admission.attemptId,
+      contentFingerprint: null,
+      reason: "ADMITTED_NOT_MATERIALIZED",
+    };
+  }
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.admission.attemptId,
+  });
+  const derived = await derivedSourcesRestricted(bilan, input.pilotId, input.projectId, input.admission.attemptId);
+  if (!access.contentAuthorized || derived) {
+    return {
+      result: "already_recorded" as const,
+      effectRecorded: true as const,
+      contentRestricted: true as const,
+      attemptId: input.admission.attemptId,
+      contentFingerprint: null,
+      reason: "CONTENT_RESTRICTED",
+    };
+  }
+  return {
+    result: "already_recorded" as const,
+    effectRecorded: true as const,
+    contentRestricted: false as const,
+    attemptId: input.admission.attemptId,
+    contentFingerprint: bilan.contentFingerprint,
+    reason: null,
+  };
+}
+
+export type BilanAdmission = {
+  commandId: string;
+  fingerprint: string;
+  attemptId: string;
+  operation: BilanWrite["operation"];
+  write: BilanWrite;
+};
+
+function rectifyOperationAnchor(commandId: string, write: Extract<BilanWrite, { operation: "rectify" }>): string {
+  const fingerprint = bilanFingerprint(write);
+  const material = write.references === undefined ? fingerprint : `${fingerprint}|${JSON.stringify(write.references)}`;
+  return createHash("sha256").update(`${commandId}|${material}`, "utf8").digest("hex").slice(0, 24);
+}
+
+function appendConsulted(
+  current: RealizationBilan["consulted"],
+  incoming: RealizationBilan["consulted"],
+  operationAnchor: string,
+): RealizationBilan["consulted"] {
+  if (current == null && incoming == null) return null;
+  const prior = current ?? [];
+  const seen = new Set(prior.map((item) => `${item.operationAnchor ?? ""}|${item.ref}|${item.coverage}|${item.versionOrSha ?? ""}`));
+  const merged = [...prior];
+  for (const item of incoming ?? []) {
+    const tagged = { ...item, operationAnchor };
+    const key = `${tagged.operationAnchor ?? ""}|${tagged.ref}|${tagged.coverage}|${tagged.versionOrSha ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(tagged);
+  }
+  return merged;
+}
+
+function consultedAttemptId(ref: string): string | null {
+  const match = /^(?:realization|bilan):([^:]+)/.exec(ref.trim());
+  return match?.[1] ?? null;
+}
+
+function isPublicSourceRef(ref: string): boolean {
+  return /^(?:https?:|web:)/i.test(ref.trim());
+}
+
+async function documentSourceAuthorized(
+  pilotId: string,
+  projectId: string,
+  documentId: string,
+  revisionId: string | null,
+): Promise<boolean> {
+  const link = (
+    await db
+      .select({ preparationId: preparationProjectLinks.preparationId })
+      .from(preparationProjectLinks)
+      .where(eq(preparationProjectLinks.projectId, projectId))
+      .limit(1)
+  )[0];
+  const doc = (
+    await db
+      .select({ id: documents.id })
+      .from(documents)
+      .where(and(
+        eq(documents.id, documentId),
+        eq(documents.ownerPilotId, pilotId),
+        sql`(${documents.projectId} = ${projectId} OR ${documents.preparationId} = ${link?.preparationId ?? ""})`,
+      ))
+      .limit(1)
+  )[0];
+  if (!doc) return false;
+  if (!revisionId) return true;
+  const revision = (
+    await db
+      .select({ id: documentRevisions.id })
+      .from(documentRevisions)
+      .where(and(eq(documentRevisions.id, revisionId), eq(documentRevisions.documentId, doc.id)))
+      .limit(1)
+  )[0];
+  return Boolean(revision);
+}
+
+function fingerprintMatches(stored: string | null | undefined, observed: string | null | undefined): boolean {
+  if (!observed || !/^[0-9a-f]{64}$/i.test(observed)) return true;
+  if (!stored) return false;
+  return stored.toLowerCase() === observed.toLowerCase();
+}
+
+async function contractRefRestricted(
+  contractId: string,
+  version: number | null,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const row = (
+    await db
+      .select({ version: technicalContracts.version, fingerprint: technicalContracts.fingerprint })
+      .from(technicalContracts)
+      .where(and(
+        eq(technicalContracts.id, contractId),
+        eq(technicalContracts.projectId, projectId),
+        eq(technicalContracts.pilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return true;
+  if (version != null && row.version !== version) return true;
+  return !fingerprintMatches(row.fingerprint, versionOrSha);
+}
+
+async function attemptOwned(attemptId: string, pilotId: string, projectId: string) {
+  const row = (
+    await db
+      .select({ planJson: effectAttempts.planJson, resultJson: effectAttempts.resultJson })
+      .from(effectAttempts)
+      .where(and(
+        eq(effectAttempts.id, attemptId),
+        eq(effectAttempts.projectId, projectId),
+        eq(effectAttempts.pilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  return row ?? null;
+}
+
+async function sdkReportRestricted(
+  attemptId: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const attempt = await attemptOwned(attemptId, pilotId, projectId);
+  if (!attempt) return true;
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+  if (!access.sdkAuthorized) return true;
+  let fingerprint: string | null = null;
+  try {
+    const live = JSON.parse(attempt.resultJson || "{}") as {
+      sdkOriginalReport?: { contentFingerprint?: string | null };
+      tripleRestitution?: { sdk?: { contentFingerprint?: string | null } };
+    };
+    fingerprint = live.sdkOriginalReport?.contentFingerprint ?? live.tripleRestitution?.sdk?.contentFingerprint ?? null;
+  } catch {
+    fingerprint = null;
+  }
+  return !fingerprintMatches(fingerprint, versionOrSha);
+}
+
+async function handoffReportRestricted(
+  handoffId: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const row = (
+    await db
+      .select({ id: realizationHandoffs.id, attemptId: realizationHandoffs.attemptId })
+      .from(realizationHandoffs)
+      .where(and(
+        eq(realizationHandoffs.id, handoffId),
+        eq(realizationHandoffs.projectId, projectId),
+        eq(realizationHandoffs.pilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return true;
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId: row.attemptId });
+  if (!access.contentAuthorized || access.handoff?.id !== row.id) return true;
+  if (versionOrSha && /^[0-9a-f]{64}$/i.test(versionOrSha)) {
+    const sha = heldHandoffContentFingerprint(access.handoff.reportMarkdown ?? "");
+    if (sha?.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+  }
+  return false;
+}
+
+function safeRelativePath(path: string): string | null {
+  const trimmed = path.trim();
+  if (!trimmed || trimmed.startsWith("/") || trimmed.includes("\\") || trimmed.split("/").includes("..")) return null;
+  return trimmed;
+}
+
+async function heldProductionRestricted(
+  path: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+): Promise<boolean> {
+  const relative = safeRelativePath(path);
+  const attempt = relative ? await attemptOwned(targetAttemptId, pilotId, projectId) : null;
+  if (!relative || !attempt) return true;
+  let repository = "";
+  let commitSha = "";
+  try {
+    const plan = JSON.parse(attempt.planJson || "{}") as { gitScope?: { repositoryFullName?: string } };
+    const live = JSON.parse(attempt.resultJson || "{}") as {
+      tripleRestitution?: {
+        productions?: { path?: string; repository?: string; commitSha?: string };
+        productionRefs?: Array<{ path?: string; repository?: string; commitSha?: string }>;
+      };
+    };
+    const productions = live.tripleRestitution?.productions;
+    const observed = (versionOrSha ?? "").trim().toLowerCase();
+    if (
+      productions?.path === relative &&
+      productions.repository &&
+      productions.commitSha &&
+      (!observed || productions.commitSha.toLowerCase() === observed)
+    ) {
+      repository = productions.repository;
+      commitSha = productions.commitSha;
+    } else {
+      const hit = (live.tripleRestitution?.productionRefs ?? []).find((item) =>
+        item.path === relative &&
+        item.repository &&
+        item.commitSha &&
+        (!observed || item.commitSha.toLowerCase() === observed),
+      );
+      repository = hit?.repository ?? "";
+      commitSha = hit?.commitSha ?? "";
+    }
+    if (plan.gitScope?.repositoryFullName && repository && plan.gitScope.repositoryFullName !== repository) return true;
+  } catch {
+    return true;
+  }
+  if (!repository || !commitSha) return true;
+  if (versionOrSha && /^[0-9a-f]{40}$/i.test(versionOrSha) && commitSha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+  const rows = await db
+    .select({ id: authorizedRepositories.id })
+    .from(projectGitLinks)
+    .innerJoin(authorizedRepositories, eq(projectGitLinks.repositoryId, authorizedRepositories.id))
+    .leftJoin(integrationAuthorizations, eq(authorizedRepositories.authorizationId, integrationAuthorizations.id))
+    .where(and(
+      eq(projectGitLinks.projectId, projectId),
+      eq(projectGitLinks.pilotId, pilotId),
+      eq(projectGitLinks.status, "ATTACHED"),
+      eq(authorizedRepositories.fullName, repository),
+      eq(authorizedRepositories.status, "ACTIVE"),
+      eq(integrationAuthorizations.status, "CONNECTED"),
+    ));
+  if (rows.length !== 1) return true;
+  const { gitRepositoryReadAuthorized } = await import("@/domains/integrations/resource-service");
+  return !(await gitRepositoryReadAuthorized({ pilotId, projectId, repositoryId: rows[0]!.id }));
+}
+
+/** Historical D8 tool refs name an operation. The right is resolved on the object, never on the prefix. */
+async function d8SourceRestricted(
+  ref: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+): Promise<boolean> {
+  const match = /^d8:([a-z0-9_]+):([\s\S]+)$/.exec(ref.trim());
+  if (!match) return true;
+  const tool = match[1]!;
+  const objectRef = match[2]!.trim();
+  if (tool === "read_authorized_contract") {
+    if (!/^tctr_[A-Za-z0-9-]+$/.test(objectRef)) return true;
+    return contractRefRestricted(objectRef, null, versionOrSha, pilotId, projectId);
+  }
+  if (tool === "read_sdk_original_report") {
+    if (!/^efx_[A-Za-z0-9-]+$/.test(objectRef)) return true;
+    return sdkReportRestricted(objectRef, versionOrSha, pilotId, projectId);
+  }
+  if (tool === "read_realization_handoff_report") {
+    if (!/^rhf_[A-Za-z0-9-]+$/.test(objectRef)) return true;
+    return handoffReportRestricted(objectRef, versionOrSha, pilotId, projectId);
+  }
+  if (tool === "read_held_production") {
+    return heldProductionRestricted(objectRef, versionOrSha, pilotId, projectId, targetAttemptId);
+  }
+  if (tool === "list_realization_evidence") {
+    return !(await attemptOwned(objectRef, pilotId, projectId));
+  }
+  if (tool === "read_attempt_workspace_file") {
+    // Historical journals omit the source attempt. Ownership of the bilan target is not that identity.
+    return true;
+  }
+  if (tool === "read_studio_qualification") {
+    const attemptId = objectRef.startsWith("efx_") ? objectRef : targetAttemptId;
+    const attempt = await attemptOwned(attemptId, pilotId, projectId);
+    if (!attempt) return true;
+    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+    return !(access.sdkAuthorized || access.contentAuthorized);
+  }
+  return true;
+}
+
+async function workspaceFileRestricted(
+  sourceAttemptId: string,
+  path: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const relative = safeRelativePath(path);
+  if (!relative) return true;
+  const attempt = await attemptOwned(sourceAttemptId, pilotId, projectId);
+  if (!attempt) return true;
+  let plan: {
+    workspaceCwd?: string;
+    effectProviderMode?: string;
+    gitScope?: { repositoryFullName?: string };
+  };
+  try {
+    plan = JSON.parse(attempt.planJson || "{}") as typeof plan;
+  } catch {
+    return true;
+  }
+  if (!plan.workspaceCwd?.trim()) return true;
+  const {
+    resolveStudioRestitutionAccess,
+    studioRepositoryGate,
+    localProvenanceEstablished,
+  } = await import("./studio-qualification");
+  const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId: sourceAttemptId });
+  if (access.reason === "ACCESS_NOT_CURRENT" || access.reason === "ORIGIN_UNDETERMINED" || access.reason === "SDK_ONLY") {
+    return true;
+  }
+  if (access.reason === "MISSING") {
+    const repository = plan.gitScope?.repositoryFullName?.trim() || null;
+    const gate = await studioRepositoryGate({ pilotId, projectId, repositoryFullName: repository });
+    const local = localProvenanceEstablished({
+      effectProviderMode: plan.effectProviderMode ?? null,
+      repository,
+      mandatedRepository: repository,
+    });
+    if (gate === "not_current" || (gate !== "authorized" && !local)) return true;
+  }
+  if (versionOrSha && !/^[0-9a-f]{64}$/i.test(versionOrSha)) return true;
+  const { readConfinedWorkspaceFile } = await import("./d8-path-confine");
+  const confined = readConfinedWorkspaceFile(plan.workspaceCwd, relative);
+  if (!confined.ok) {
+    return !(confined.reason === "FILE_ABSENT" && Boolean(versionOrSha));
+  }
+  if (confined.bytes.includes(0)) return true;
+  if (versionOrSha) {
+    const sha = createHash("sha256").update(confined.bytes).digest("hex");
+    if (sha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+  }
+  return false;
+}
+
+async function decisionSourceRestricted(
+  decisionId: string,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const row = (
+    await db
+      .select({ statement: humanDecisions.statement })
+      .from(humanDecisions)
+      .where(and(
+        eq(humanDecisions.id, decisionId),
+        eq(humanDecisions.projectId, projectId),
+        eq(humanDecisions.pilotId, pilotId),
+      ))
+      .limit(1)
+  )[0];
+  if (!row) return true;
+  if (versionOrSha && /^[0-9a-f]{64}$/i.test(versionOrSha)) {
+    const sha = createHash("sha256").update(row.statement, "utf8").digest("hex");
+    if (sha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
+  }
+  return false;
+}
+
+async function trajectorySourceRestricted(
+  trajectoryId: string,
+  revisionNumber: number,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const project = (
+    await db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.ownerPilotId, pilotId)))
+      .limit(1)
+  )[0];
+  if (!project) return true;
+  const row = (
+    await db
+      .select({ revisionNumber: trajectoryRevisions.revisionNumber })
+      .from(trajectoryRevisions)
+      .where(and(eq(trajectoryRevisions.id, trajectoryId), eq(trajectoryRevisions.projectId, projectId)))
+      .limit(1)
+  )[0];
+  return !row || row.revisionNumber !== revisionNumber;
+}
+
+async function sourceRefRestricted(
+  ref: string,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+  visited: Set<string>,
+  versionOrSha?: string | null,
+): Promise<boolean> {
+  const trimmed = ref.trim();
+  if (!trimmed || isPublicSourceRef(trimmed)) return false;
+  if (trimmed.startsWith("d8:")) {
+    return d8SourceRestricted(trimmed, versionOrSha, pilotId, projectId, targetAttemptId);
+  }
+  const sdkReport = /^sdk-report:([^:@]+)$/.exec(trimmed);
+  if (sdkReport?.[1]) return sdkReportRestricted(sdkReport[1], versionOrSha, pilotId, projectId);
+  const handoffReport = /^handoff-report:(rhf_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (handoffReport?.[1]) return handoffReportRestricted(handoffReport[1], versionOrSha, pilotId, projectId);
+  const qualification = /^studio-qualification:(efx_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (qualification?.[1]) {
+    const attempt = await attemptOwned(qualification[1], pilotId, projectId);
+    if (!attempt) return true;
+    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId: qualification[1] });
+    return !(access.sdkAuthorized || access.contentAuthorized);
+  }
+  const inventory = /^realization-inventory:(efx_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (inventory?.[1]) return !(await attemptOwned(inventory[1], pilotId, projectId));
+  const attemptId = consultedAttemptId(trimmed);
+  if (attemptId) {
+    if (attemptId === targetAttemptId) return false;
+    if (visited.has(attemptId)) return false;
+    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+    const sdkPiece = /:(?:sdk)(?:$|[:@])/.test(trimmed);
+    if (sdkPiece ? !access.sdkAuthorized : !access.contentAuthorized) return true;
+    const other = (
+      await db
+        .select({ markdown: realizationQualifications.noraAnalysisMarkdown })
+        .from(realizationQualifications)
+        .where(and(
+          eq(realizationQualifications.attemptId, attemptId),
+          eq(realizationQualifications.projectId, projectId),
+          eq(realizationQualifications.pilotId, pilotId),
+        ))
+        .limit(1)
+    )[0];
+    const nested = other ? parseBilan(other.markdown) : null;
+    if (nested && await derivedSourcesRestricted(nested, pilotId, projectId, attemptId, visited)) return true;
+    return false;
+  }
+  const git = /^git-(?:file|pdf|pr|pr-files|commit|repo):([^:@]+)/.exec(trimmed);
+  if (git?.[1]) {
+    const { gitRepositoryReadAuthorized } = await import("@/domains/integrations/resource-service");
+    return !(await gitRepositoryReadAuthorized({ pilotId, projectId, repositoryId: git[1] }));
+  }
+  const document = /^document:([^/]+)/.exec(trimmed);
+  if (document?.[1]) {
+    const revision = /\/revision:([^@#]+)/.exec(trimmed);
+    return !(await documentSourceAuthorized(pilotId, projectId, document[1], revision?.[1] ?? null));
+  }
+  const decision = /^(?:decision:)?(dec_[A-Za-z0-9-]+)$/.exec(trimmed);
+  if (decision?.[1] && (trimmed.startsWith("decision:") || trimmed.startsWith("dec_"))) {
+    return decisionSourceRestricted(decision[1], versionOrSha, pilotId, projectId);
+  }
+  const trajectory = /^trajectory:([^@]+)@(\d+)$/.exec(trimmed);
+  if (trajectory?.[1] && trajectory[2]) {
+    return trajectorySourceRestricted(trajectory[1], Number(trajectory[2]), pilotId, projectId);
+  }
+  const workspace = /^workspace-file:(efx_[A-Za-z0-9-]+):(.+)$/.exec(trimmed);
+  if (workspace?.[1] && workspace[2]) {
+    return workspaceFileRestricted(workspace[1], workspace[2], versionOrSha, pilotId, projectId);
+  }
+  const contract = /^(?:contract|technical-contract):([^@]+)(?:@(\d+))?$/.exec(trimmed);
+  if (contract?.[1]) {
+    const version = contract[2] ? Number(contract[2]) : null;
+    return contractRefRestricted(contract[1], version, versionOrSha, pilotId, projectId);
+  }
+  return true;
+}
+
+async function derivedSourcesRestricted(
+  bilan: RealizationBilan,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+  visited: Set<string> = new Set(),
+): Promise<boolean> {
+  if (bilan.consulted == null) return false;
+  if (visited.has(targetAttemptId)) return false;
+  visited.add(targetAttemptId);
+  for (const source of bilan.consulted) {
+    if (source.coverage !== "CONSULTED" && source.coverage !== "PARTIAL") continue;
+    if (await sourceRefRestricted(source.ref, pilotId, projectId, targetAttemptId, visited, source.versionOrSha)) return true;
+  }
+  return false;
+}
+
+export function heldSdkContentFingerprint(live: Record<string, unknown> | null | undefined): string | null {
+  const report = live?.sdkOriginalReport as { contentFingerprint?: string | null } | null | undefined;
+  const triple = live?.tripleRestitution as { sdk?: { contentFingerprint?: string | null } | null } | null | undefined;
+  const stored = report?.contentFingerprint?.trim() ?? "";
+  const held = triple?.sdk?.contentFingerprint?.trim() ?? "";
+  if (stored && held && stored.toLowerCase() !== held.toLowerCase()) return null;
+  const chosen = stored || held;
+  return /^[0-9a-f]{64}$/i.test(chosen) ? chosen.toLowerCase() : null;
+}
+
+export function heldHandoffContentFingerprint(markdown: string | null | undefined): string | null {
+  if (markdown == null) return null;
+  return createHash("sha256").update(markdown, "utf8").digest("hex");
+}
+
+export function handoffPieceConsulted(
+  bilan: RealizationBilan | null,
+  attemptId: string,
+  handoffId?: string | null,
+  contentFingerprint?: string | null,
+): boolean {
+  return matchPieceConsultation({
+    kind: "handoff",
+    attemptId,
+    handoffId,
+    contentFingerprint,
+  }, bilan?.consulted ?? []).matched;
+}
+
+export function fingerprintBilanAdmission(input: {
+  attemptId: string;
+  operation: BilanWrite["operation"];
+  write: BilanWrite;
+}): string {
+  return createHash("sha256").update(JSON.stringify({
+    attemptId: input.attemptId,
+    operation: input.operation,
+    write: input.write,
+  }), "utf8").digest("hex");
+}
+
+export async function writeRealizationBilan(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+  write: BilanWrite;
+  turnFence: TurnOwnershipFence;
+  operationAnchor?: string | null;
+  consulted?: RealizationBilan["consulted"];
+}) {
+  return db.transaction(async (tx) => {
+    const owned = await assertTurnFenceInTx(tx, input.turnFence);
+    if (!owned) return { result: "not_written" as const, reason: "OWNERSHIP_LOST" };
+    const command = (
+      await tx
+        .select({
+          id: conversationTurnCommands.id,
+          resultJson: conversationTurnCommands.resultJson,
+          conversationId: conversationTurnCommands.conversationId,
+          ownerPilotId: conversationTurnCommands.ownerPilotId,
+        })
+        .from(conversationTurnCommands)
+        .where(eq(conversationTurnCommands.id, input.turnFence.commandId))
+        .limit(1)
+    )[0];
+    const stored = command ? readCanonicalBilanAdmission(command.resultJson) : null;
+    const conversation = command
+      ? (
+          await tx
+            .select({ ownerPilotId: conversations.ownerPilotId, projectId: conversations.projectId })
+            .from(conversations)
+            .where(eq(conversations.id, command.conversationId))
+            .limit(1)
+        )[0]
+      : null;
+    if (!stored || stored.commandId !== input.turnFence.commandId) {
+      return { result: "refused" as const, reason: "ADMISSION_ABSENT" };
+    }
+    if (
+      !conversation ||
+      conversation.ownerPilotId !== input.pilotId ||
+      command?.ownerPilotId !== input.pilotId ||
+      conversation.projectId !== input.projectId
+    ) {
+      return { result: "refused" as const, reason: "ADMISSION_SCOPE" };
+    }
+    const storedFingerprint = fingerprintBilanAdmission({
+      attemptId: stored.attemptId,
+      operation: stored.operation,
+      write: stored.write as BilanWrite,
+    });
+    const callerFingerprint = fingerprintBilanAdmission({
+      attemptId: input.attemptId,
+      operation: input.write.operation,
+      write: input.write,
+    });
+    if (
+      stored.attemptId !== input.attemptId ||
+      stored.operation !== input.write.operation ||
+      stored.fingerprint !== storedFingerprint ||
+      stored.fingerprint !== callerFingerprint
+    ) {
+      return { result: "refused" as const, reason: "ADMISSION_DIVERGED" };
+    }
+    const attempt = (
+      await tx
+        .select()
+        .from(effectAttempts)
+        .where(and(
+          eq(effectAttempts.id, input.attemptId),
+          eq(effectAttempts.projectId, input.projectId),
+          eq(effectAttempts.pilotId, input.pilotId),
+        ))
+        .limit(1)
+    )[0];
+    if (!attempt) return { result: "refused" as const, reason: "ATTEMPT_NOT_IN_PROJECT" };
+    if (attempt.kind !== "CURSOR_EXECUTION" || !REALIZATION_STATUSES.has(attempt.status)) {
+      return { result: "refused" as const, reason: "NOT_A_REALIZATION" };
+    }
+    const contract = planContract(attempt.planJson);
+    if (!contract.contractId || contract.contractVersion == null || !contract.contractFingerprint) {
+      return { result: "refused" as const, reason: "CONTRACT_NOT_ESTABLISHED" };
+    }
+    const contractRow = (
+      await tx
+        .select({
+          id: technicalContracts.id,
+          version: technicalContracts.version,
+          fingerprint: technicalContracts.fingerprint,
+        })
+        .from(technicalContracts)
+        .where(and(
+          eq(technicalContracts.id, contract.contractId),
+          eq(technicalContracts.projectId, input.projectId),
+          eq(technicalContracts.pilotId, input.pilotId),
+        ))
+        .limit(1)
+    )[0];
+    if (!contractRow) return { result: "refused" as const, reason: "CONTRACT_NOT_ESTABLISHED" };
+    if (contractRow.version !== contract.contractVersion || contractRow.fingerprint !== contract.contractFingerprint) {
+      return { result: "refused" as const, reason: "CONTRACT_NOT_CORRELATED" };
+    }
+    const anchor = await resolveOperationAnchor(tx, input);
+    if (!anchor.ok) return { result: "refused" as const, reason: anchor.reason };
+    const locked = (
+      await tx.execute(sql`select id from realization_qualifications where attempt_id = ${input.attemptId} for update`)
+    );
+    void locked;
+    const row = (
+      await tx
+        .select()
+        .from(realizationQualifications)
+        .where(eq(realizationQualifications.attemptId, input.attemptId))
+        .limit(1)
+    )[0];
+    const now = new Date().toISOString();
+    const current = row ? parseBilan(row.noraAnalysisMarkdown) : null;
+
+    if (input.write.operation === "create") {
+      const fingerprint = bilanFingerprint(input.write);
+      if (current && current.contentFingerprint === fingerprint) {
+        return { result: "already_recorded" as const, bilan: current };
+      }
+      if (current) return { result: "conflict" as const, reason: "BILAN_ALREADY_PRESENT" };
+      const bilan: RealizationBilan = {
+        kind: "nora-realization-bilan",
+        attemptId: input.attemptId,
+        contractId: contractRow.id,
+        contractVersion: contractRow.version,
+        contractFingerprint: contractRow.fingerprint,
+        synthesis: input.write.synthesis,
+        analysis: input.write.analysis,
+        gaps: input.write.gaps,
+        impact: input.write.impact,
+        recommendation: input.write.recommendation,
+        complements: [],
+        rectifications: [],
+        references: input.write.references ?? null,
+        contentFingerprint: fingerprint,
+        stateFingerprint: "",
+        productionCommandId: input.turnFence.commandId,
+        sourceMessageId: anchor.sourceMessageId,
+        producedAt: now,
+        consulted: appendConsulted(null, input.consulted ?? null, input.turnFence.commandId),
+      };
+      bilan.stateFingerprint = bilanStateFingerprint(bilan);
+      const encoded = encodeBilan(bilan);
+      if (!row) {
+        const id = newId("rqual");
+        const inserted = await tx.insert(realizationQualifications).values({
+          id,
+          attemptId: input.attemptId,
+          projectId: input.projectId,
+          pilotId: input.pilotId,
+          status: "RECORDED",
+          verdict: "INDETERMINATE",
+          noraAnalysisMarkdown: encoded,
+          noraAnalysisAt: new Date(),
+          limitsJson: JSON.stringify([BILAN_MARKER, STUDIO_JUDGMENT_ABSENT, "EXPLICIT_ANALYSIS_HOLDER_NO_BUSINESS_VERDICT"]),
+          historyJson: "[]",
+          rubricsJson: "{}",
+        }).onConflictDoNothing({ target: realizationQualifications.attemptId }).returning({ id: realizationQualifications.id });
+        if (inserted.length === 0) {
+          const raced = (await tx.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, input.attemptId)).limit(1))[0];
+          const racedBilan = raced ? parseBilan(raced.noraAnalysisMarkdown) : null;
+          if (racedBilan?.contentFingerprint === fingerprint) return { result: "already_recorded" as const, bilan: racedBilan };
+          return { result: "conflict" as const, reason: "BILAN_ALREADY_PRESENT" };
+        }
+        return { result: "created" as const, bilan };
+      }
+      const history = snapshotHistory(row);
+      const limits = mergeMarker(row.limitsJson);
+      await tx.update(realizationQualifications).set({
+        noraAnalysisMarkdown: encoded,
+        noraAnalysisAt: new Date(),
+        limitsJson: JSON.stringify(limits),
+        historyJson: JSON.stringify(history),
+        updatedAt: new Date(),
+      }).where(eq(realizationQualifications.id, row.id));
+      return { result: "created" as const, bilan };
+    }
+
+    if (!current) return { result: "refused" as const, reason: "BILAN_ABSENT" };
+
+    if (input.write.operation === "complement") {
+      const id = createHash("sha256")
+        .update(`${input.attemptId}|${anchor.anchor}|${input.write.title}|${input.write.content}`, "utf8")
+        .digest("hex")
+        .slice(0, 24);
+      if (current.complements.some((item) => item.id === id)) {
+        return { result: "already_recorded" as const, bilan: current };
+      }
+      const next: RealizationBilan = {
+        ...current,
+        consulted: appendConsulted(current.consulted, input.consulted ?? null, anchor.anchor),
+        complements: [...current.complements, {
+          id,
+          at: now,
+          title: input.write.title,
+          content: input.write.content,
+          sourceMessageId: anchor.sourceMessageId,
+          operationAnchor: anchor.anchor,
+        }],
+      };
+      next.stateFingerprint = bilanStateFingerprint(next);
+      await tx.update(realizationQualifications).set({
+        noraAnalysisMarkdown: encodeBilan(next),
+        noraAnalysisAt: new Date(),
+        updatedAt: new Date(),
+      }).where(eq(realizationQualifications.id, row!.id));
+      return { result: "complemented" as const, bilan: next };
+    }
+
+    const fingerprint = bilanFingerprint(input.write);
+    const rectifyAnchor = rectifyOperationAnchor(input.turnFence.commandId, input.write);
+    const referencesChanged = input.write.references !== undefined
+      && JSON.stringify(input.write.references) !== JSON.stringify(current.references ?? null);
+    if (current.rectifications.some((item) => item.operationAnchor === rectifyAnchor)) {
+      return { result: "already_recorded" as const, bilan: current };
+    }
+    if (!input.write.expectedStateFingerprint || input.write.expectedStateFingerprint !== current.stateFingerprint) {
+      return { result: "conflict" as const, reason: "STATE_DIVERGED" };
+    }
+    if (fingerprint === current.contentFingerprint && !referencesChanged) {
+      return { result: "already_recorded" as const, bilan: current };
+    }
+    const next: RealizationBilan = {
+      ...current,
+      consulted: appendConsulted(current.consulted, input.consulted ?? null, rectifyAnchor),
+      synthesis: input.write.synthesis,
+      analysis: input.write.analysis,
+      gaps: input.write.gaps,
+      impact: input.write.impact,
+      recommendation: input.write.recommendation,
+      contentFingerprint: fingerprint,
+      references: input.write.references === undefined ? current.references : input.write.references,
+      rectifications: [...current.rectifications, {
+        at: now,
+        sourceMessageId: anchor.sourceMessageId,
+        operationAnchor: rectifyAnchor,
+        previousStateFingerprint: current.stateFingerprint,
+        previousFingerprint: current.contentFingerprint,
+        previous: {
+          synthesis: current.synthesis,
+          analysis: current.analysis,
+          gaps: current.gaps,
+          impact: current.impact,
+          recommendation: current.recommendation,
+          references: current.references,
+        },
+      }],
+    };
+    next.stateFingerprint = bilanStateFingerprint(next);
+    await tx.update(realizationQualifications).set({
+      noraAnalysisMarkdown: encodeBilan(next),
+      noraAnalysisAt: new Date(),
+      updatedAt: new Date(),
+    }).where(eq(realizationQualifications.id, row!.id));
+    return { result: "rectified" as const, bilan: next };
+  });
+}
+
+/** Owner read. The caller names the pilot, the project and the attempt. Studio resolves the dossier. */
+export async function consultRealizationBilan(input: { pilotId: string; projectId: string; attemptId: string }) {
+  const read = await readRealizationBilan(input);
+  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+  const { assessRealizationDossier } = await import("@/domains/execution/realization-dossier");
+  const access = await resolveStudioRestitutionAccess(input);
+  const attempt = (
+    await db
+      .select({ status: effectAttempts.status, planJson: effectAttempts.planJson, resultJson: effectAttempts.resultJson })
+      .from(effectAttempts)
+      .where(and(
+        eq(effectAttempts.id, input.attemptId),
+        eq(effectAttempts.projectId, input.projectId),
+        eq(effectAttempts.pilotId, input.pilotId),
+      ))
+      .limit(1)
+  )[0];
+  let live: Record<string, unknown> = {};
+  let plan: { contractId?: string; contractVersion?: number; contractFingerprint?: string } = {};
+  try {
+    live = JSON.parse(attempt?.resultJson || "{}") as Record<string, unknown>;
+    plan = JSON.parse(attempt?.planJson || "{}") as typeof plan;
+  } catch {
+    live = {};
+  }
+  const manifest = access.contentAuthorized ? access.handoff?.manifest ?? null : null;
+  const knownManifest = manifest != null;
+  const dossier = attempt
+    ? assessRealizationDossier({
+        attemptId: input.attemptId,
+        status: attempt.status,
+        contractId: plan.contractId ?? null,
+        contractVersion: plan.contractVersion ?? null,
+        contractFingerprint: plan.contractFingerprint ?? null,
+        qualificationPresent: Boolean(read.found && read.studioVerdict),
+        noraAnalysisPresent: read.found,
+        handoffIntegrityHash: access.handoff?.integrityHash ?? null,
+        contentAuthorized: access.contentAuthorized,
+        manifest: knownManifest ? manifest : null,
+        live: live as never,
+      })
+    : null;
+  const contractRow = plan.contractId
+    ? (
+        await db
+          .select({
+            title: technicalContracts.title,
+            contractKey: technicalContracts.contractKey,
+            version: technicalContracts.version,
+            interventionId: technicalContracts.interventionId,
+          })
+          .from(technicalContracts)
+          .where(and(
+            eq(technicalContracts.id, plan.contractId),
+            eq(technicalContracts.projectId, input.projectId),
+            eq(technicalContracts.pilotId, input.pilotId),
+          ))
+          .limit(1)
+      )[0]
+    : null;
+  const intervention = contractRow?.interventionId
+    ? (
+        await db
+          .select({ title: realizationInterventions.title })
+          .from(realizationInterventions)
+          .where(eq(realizationInterventions.id, contractRow.interventionId))
+          .limit(1)
+      )[0]
+    : null;
+  const restricted = Boolean(read.found && read.restricted);
+  const bilan = read.found && !restricted && "bilan" in read ? read.bilan : null;
+  const surfaces = bilan
+    ? projectBilanSurfaces({
+        bilan,
+        dossierFacts: dossier ? dossier.facts : null,
+      })
+    : null;
+  const handoffContentFingerprint = access.contentAuthorized
+    ? heldHandoffContentFingerprint(access.handoff?.reportMarkdown)
+    : null;
+  return {
+    found: read.found,
+    restricted,
+    reason: "reason" in read ? read.reason ?? null : null,
+    studioVerdict: read.found ? read.studioVerdict : null,
+    identity: {
+      attemptId: input.attemptId,
+      interventionTitle: intervention?.title ?? null,
+      contractTitle: contractRow?.title ?? null,
+      contractKey: contractRow?.contractKey ?? null,
+      contractId: plan.contractId ?? null,
+      contractVersion: contractRow?.version ?? plan.contractVersion ?? null,
+      contractFingerprint: plan.contractFingerprint ?? null,
+      sdkContentFingerprint: access.sdkAuthorized ? heldSdkContentFingerprint(live) : null,
+      status: attempt?.status ?? null,
+      workSha: dossier?.workSha ?? null,
+      repository: (() => {
+        try {
+          const parsed = JSON.parse(attempt?.planJson || "{}") as { gitScope?: { repositoryFullName?: string } };
+          return parsed.gitScope?.repositoryFullName ?? null;
+        } catch {
+          return null;
+        }
+      })(),
+      bilanFingerprint: bilan?.contentFingerprint ?? (read.found ? read.contentFingerprint : null),
+    },
+    analysis: surfaces?.analysis ?? null,
+    deliverables: dossier
+      ? {
+          filesCreated: dossier.filesCreated,
+          filesModified: dossier.filesModified,
+          filesDeleted: dossier.filesDeleted,
+          filesMoved: dossier.filesMoved,
+          filesObserved: dossier.filesObserved,
+          testsDeclared: dossier.testsDeclared,
+          testsCaptured: dossier.testsCaptured,
+          facts: dossier.facts,
+        }
+      : { filesCreated: { state: "unknown" as const, items: [] }, filesModified: { state: "unknown" as const, items: [] }, filesDeleted: { state: "unknown" as const, items: [] }, filesMoved: { state: "unknown" as const, items: [] }, filesObserved: { state: "unknown" as const, items: [] }, testsDeclared: { state: "unknown" as const, items: [] }, testsCaptured: { state: "unknown" as const, items: [] }, facts: [] },
+    sources: {
+      sdkAvailable: access.sdkAuthorized,
+      handoffStatus: access.handoff?.status ?? null,
+      handoffId: access.handoff?.id ?? null,
+      handoffContentFingerprint,
+      handoffDetained: Boolean(access.handoff),
+      handoffConsulted: handoffPieceConsulted(
+        bilan ?? null,
+        input.attemptId,
+        access.handoff?.id ?? null,
+        handoffContentFingerprint,
+      ),
+      consulted: restricted ? null : bilan?.consulted ?? null,
+      declaredByNora: bilan?.references ?? null,
+      provenanceLimit: bilan && bilan.consulted == null ? "CONSULTED_SOURCES_NOT_RECORDED" : null,
+    },
+  };
+}
+
+export function projectBilanSurfaces(input: {
+  bilan: RealizationBilan;
+  dossierFacts?: Array<{ reference: string; source: string; observation: string; proofLevel: string; limit: string | null }> | null;
+  consultedSources?: Array<{ ref: string; coverage: string; versionOrSha?: string | null; kind?: string | null }> | null;
+}) {
+  const factsKnown = input.dossierFacts != null;
+  const sourcesKnown = input.consultedSources != null;
+  const consulted = (input.consultedSources ?? []).filter((item) => item.coverage === "CONSULTED" || item.coverage === "PARTIAL");
+  return {
+    analysis: {
+      synthesis: input.bilan.synthesis,
+      analysis: input.bilan.analysis,
+      gaps: input.bilan.gaps,
+      impact: input.bilan.impact,
+      recommendation: input.bilan.recommendation,
+      complements: input.bilan.complements,
+      rectificationCount: input.bilan.rectifications.length,
+    },
+    deliverables: {
+      state: factsKnown ? (input.dossierFacts!.length > 0 ? "listed" as const : "empty" as const) : "unknown" as const,
+      facts: input.dossierFacts ?? [],
+    },
+    sources: {
+      consulted: {
+        state: sourcesKnown
+          ? (consulted.length > 0 ? "listed" as const : "empty" as const)
+          : input.bilan.consulted == null
+            ? "unknown" as const
+            : input.bilan.consulted.length > 0
+              ? "listed" as const
+              : "empty" as const,
+        items: sourcesKnown ? consulted : (input.bilan.consulted ?? []),
+      },
+      declaredByNora: input.bilan.references,
+    },
+  };
+}
+
+function snapshotHistory(row: {
+  historyJson: string;
+  noraAnalysisMarkdown: string | null;
+  verdict: string;
+  status: string;
+  rubricsJson: string;
+  limitsJson: string;
+}): unknown[] {
+  let history: unknown[] = [];
+  try {
+    const parsed = JSON.parse(row.historyJson || "[]") as unknown;
+    history = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    history = [];
+  }
+  if (row.noraAnalysisMarkdown && !row.noraAnalysisMarkdown.startsWith(BILAN_PREFIX)) {
+    history.push({
+      at: new Date().toISOString(),
+      verdict: row.verdict,
+      status: row.status,
+      rubricsJson: row.rubricsJson,
+      limitsJson: row.limitsJson,
+      preservedMarkdown: row.noraAnalysisMarkdown,
+    });
+  }
+  return history;
+}
+
+async function resolveOperationAnchor(
+  tx: { select: typeof db.select },
+  input: {
+    pilotId: string;
+    write: BilanWrite;
+    turnFence: TurnOwnershipFence;
+    operationAnchor?: string | null;
+  },
+): Promise<{ ok: true; anchor: string; sourceMessageId: string | null } | { ok: false; reason: string }> {
+  const command = (
+    await tx
+      .select({ conversationId: conversationTurnCommands.conversationId })
+      .from(conversationTurnCommands)
+      .where(eq(conversationTurnCommands.id, input.turnFence.commandId))
+      .limit(1)
+  )[0];
+  if (!command) return { ok: false, reason: "TURN_NOT_FOUND" };
+  const requested = input.write.operation === "create" ? null : input.write.sourceMessageId ?? null;
+  if (requested) {
+    const message = (
+      await tx
+        .select({ id: messages.id, conversationId: messages.conversationId })
+        .from(messages)
+        .where(eq(messages.id, requested))
+        .limit(1)
+    )[0];
+    const conversation = message
+      ? (
+          await tx
+            .select({ ownerPilotId: conversations.ownerPilotId })
+            .from(conversations)
+            .where(eq(conversations.id, message.conversationId))
+            .limit(1)
+        )[0]
+      : null;
+    if (!message || message.conversationId !== command.conversationId || conversation?.ownerPilotId !== input.pilotId) {
+      return { ok: false, reason: "SOURCE_MESSAGE_NOT_OWNED" };
+    }
+    return { ok: true, anchor: input.operationAnchor?.trim() || message.id, sourceMessageId: message.id };
+  }
+  const anchor = input.operationAnchor?.trim() || input.turnFence.commandId;
+  return { ok: true, anchor, sourceMessageId: null };
+}
+
+function mergeMarker(limitsJson: string): string[] {
+  let limits: string[] = [];
+  try {
+    const parsed = JSON.parse(limitsJson || "[]") as unknown;
+    limits = Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    limits = [];
+  }
+  if (!limits.includes(BILAN_MARKER)) limits.push(BILAN_MARKER);
+  return limits;
+}

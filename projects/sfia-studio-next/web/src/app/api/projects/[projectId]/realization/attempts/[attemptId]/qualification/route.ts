@@ -38,6 +38,15 @@ import {
 import { requireStudioSession } from "@/domains/identity/session";
 import { newId } from "@/lib/ids";
 import { studioErrorResponse, StudioError } from "@/lib/http-errors";
+
+function limitAbsent(limitsJson: string | null | undefined): boolean {
+  try {
+    const parsed = JSON.parse(limitsJson || "[]") as unknown;
+    return Array.isArray(parsed) && parsed.includes("STUDIO_JUDGMENT:ABSENT");
+  } catch {
+    return false;
+  }
+}
 async function expectationsForAttempt(input: {
   pilotId: string;
   projectId: string;
@@ -197,8 +206,8 @@ export async function GET(
       contractVersion: attempt.plan.contractVersion,
       contractFingerprint: attempt.plan.contractFingerprint,
       interventionId,
-      qualificationPresent: Boolean(row),
-      noraAnalysisPresent: Boolean(row?.noraAnalysisMarkdown),
+      qualificationPresent: Boolean(row) && !limitAbsent(row?.limitsJson),
+      noraAnalysisPresent: Boolean(row?.noraAnalysisMarkdown) && !row?.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n"),
       handoffIntegrityHash: access.handoff?.integrityHash ?? null,
       handoffExpectation: expectations.handoffExpectation,
       productionsExpectation: expectations.productionsExpectation,
@@ -234,10 +243,16 @@ export async function GET(
       status: row.status,
       qualification: {
         id: row.id,
-        verdict: row.verdict,
+        verdict: limitAbsent(row.limitsJson) ? null : row.verdict,
+        qualificationPresent: !limitAbsent(row.limitsJson),
+        canonicalBilanPresent: Boolean(row.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")),
         rubrics: presented.rubrics,
-        noraAnalysisMarkdown: presented.noraAnalysisMarkdown,
-        noraAnalysisKind: contentAllowed
+        noraAnalysisMarkdown: row.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")
+          ? null
+          : presented.noraAnalysisMarkdown,
+        noraAnalysisKind: row.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")
+          ? "UNAVAILABLE"
+          : contentAllowed
           ? parseRealizationAnalysis(row.limitsJson)?.provenance === "NORA_COGNITIVE"
             ? "NORA_COGNITIVE"
             : parseRealizationAnalysis(row.limitsJson)?.provenance === "NORA_SUBSTITUTE"
@@ -532,7 +547,8 @@ export async function POST(
       });
       const attached = await attachNoraAnalysisMarkdown(q);
       let attachedMarkdown = attached.finalMarkdown;
-      if (attached.finalMarkdown) {
+      const keptBilan = existing.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n");
+      if (attached.finalMarkdown && !keptBilan) {
         const written = await db
           .update(realizationQualifications)
           .set({

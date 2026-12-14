@@ -103,6 +103,20 @@ async function gateRead(pilotId: string, projectId: string, repositoryId: string
   return repo;
 }
 
+/** Local read right for one attached repository. Does not download file content. */
+export async function gitRepositoryReadAuthorized(input: {
+  pilotId: string;
+  projectId: string;
+  repositoryId: string;
+}): Promise<boolean> {
+  try {
+    await gateRead(input.pilotId, input.projectId, input.repositoryId);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function listProjectGitSources(
   pilotId: string,
   projectId: string,

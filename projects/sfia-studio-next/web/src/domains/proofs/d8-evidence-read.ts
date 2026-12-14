@@ -54,6 +54,18 @@ export type D8EvidenceScope = {
   sourceJournal?: ToolSourceJournal | null;
 };
 
+function durableD8Ref(scope: D8EvidenceScope, tool: string, ref: string): string {
+  if (tool === "read_authorized_contract" && /^tctr_[A-Za-z0-9-]+$/.test(ref)) return `technical-contract:${ref}`;
+  if (tool === "read_sdk_original_report" && ref === scope.attemptId) return `sdk-report:${scope.attemptId}`;
+  if (tool === "read_realization_handoff_report" && /^rhf_[A-Za-z0-9-]+$/.test(ref)) return `handoff-report:${ref}`;
+  if (tool === "read_studio_qualification") return `studio-qualification:${scope.attemptId}`;
+  if (tool === "list_realization_evidence" && ref === scope.attemptId) return `realization-inventory:${scope.attemptId}`;
+  if (tool === "read_attempt_workspace_file" && ref && !ref.startsWith("/") && !ref.startsWith("~") && !ref.split("/").includes("..")) {
+    return `workspace-file:${scope.attemptId}:${ref}`;
+  }
+  return `d8:${tool}:${ref}`;
+}
+
 function journalD8(
   scope: D8EvidenceScope,
   entry: {
@@ -63,11 +75,12 @@ function journalD8(
     title?: string;
     versionOrSha?: string | null;
     notes?: string;
+    durableRef?: string | null;
   },
 ): void {
   recordToolSource(scope.sourceJournal, {
     kind: "REPORT",
-    ref: `d8:${entry.tool}:${entry.ref}`,
+    ref: entry.durableRef?.trim() || durableD8Ref(scope, entry.tool, entry.ref),
     coverage: entry.coverage,
     title: entry.title ?? entry.tool,
     versionOrSha: entry.versionOrSha,
@@ -1223,6 +1236,7 @@ export async function readHeldProduction(scope: D8EvidenceScope, path: string, r
     journalD8(scope, {
       tool: "read_held_production",
       ref: relativePath,
+      durableRef: `git-file:${source.repositoryId}:${relativePath}@${commit.sha}`,
       coverage: delivered.value.coverage === "PARTIAL" ? "PARTIAL" : "CONSULTED",
       versionOrSha: commit.sha,
       notes: delivered.value.coverage === "PARTIAL" ? "content partial" : "content consulted at exact commit",
@@ -1426,9 +1440,14 @@ export async function readStudioQualification(scope: D8EvidenceScope, request?: 
     }
   })();
   const exposed = access.contentAuthorized;
-  const text = exposed
-    ? `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`
-    : "Qualification enregistrée. Le verdict et les limites dérivées ne sont pas consultables.";
+  const judgmentAbsent = limits.includes("STUDIO_JUDGMENT:ABSENT");
+  const text = !exposed
+    ? "Qualification enregistrée. Le verdict et les limites dérivées ne sont pas consultables."
+    : judgmentAbsent
+      ? "Aucun verdict Studio. Le bilan Nora, s'il existe, se lit par son lecteur propre."
+      : limits.includes("BILAN_CANONICAL_NO_STUDIO_VERDICT")
+        ? `Verdict Studio: ${row.verdict}\nLe texte associé est un bilan Nora, lu par son lecteur propre.\nLimites: ${limits.join(" | ")}`
+        : `Verdict Studio: ${row.verdict}\nLimites: ${limits.join(" | ")}`;
   if (!exposed) {
     const out = {
       coverage: "FOUND" as const,

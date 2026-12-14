@@ -13,6 +13,14 @@ import {
   readSdkOriginalReport,
   type D8EvidenceScope,
 } from "@/domains/proofs/d8-evidence-read";
+import {
+  chargeReturnedPayload,
+  consumeConsultationCall,
+  noteConsultationBoundary,
+  refundConsultationChars,
+  reserveConsultationChars,
+} from "./consultation-budget";
+import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
 import { TEXT_READ_MAX_CHARS } from "./text-read-window";
 
 const PAGE = 20;
@@ -35,6 +43,7 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
     attemptId: row.attemptId,
     status: row.status,
     contractId: row.plan.contractId ?? null,
+    contractKey: row.plan.contractKey ?? null,
     contractVersion: row.plan.contractVersion ?? null,
     contractFingerprint: row.plan.contractFingerprint ?? null,
     preparedOnly: row.status === "PREPARED",
@@ -51,13 +60,18 @@ export async function listProjectRealizations(input: {
   pilotId: string;
   projectId: string;
   offset?: number;
+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
+  journal?: ToolSourceJournal | null;
 }) {
+  if (!consumeConsultationCall(input.budget)) {
+    return { total: 0, coverage: "DENIED" as const, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+  }
   const rows = await listCursorAttempts({ pilotId: input.pilotId, projectId: input.projectId });
   const ordered = [...rows].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   const start = Number.isFinite(input.offset) ? Math.max(0, Math.floor(input.offset ?? 0)) : 0;
   const slice = ordered.slice(start, start + PAGE);
   const remaining = Math.max(0, ordered.length - (start + slice.length));
-  return {
+  const charged = chargeReturnedPayload(input.budget, {
     total: ordered.length,
     offset: start,
     returned: slice.length,
@@ -65,12 +79,24 @@ export async function listProjectRealizations(input: {
     coverage: remaining === 0 ? ("COMPLETE" as const) : ("PAGE" as const),
     ambiguous: ordered.length > 1,
     note: ordered.length > 1
-      ? "Plusieurs réalisations existent. N'en retiens pas une sans identifiant. Lis seulement l'identifiant désigné."
+      ? "Plusieurs réalisations existent. La cible du travail et les sources complémentaires sont distinctes. Tu peux lire une tentative pertinente. Demande au Pilote de choisir seulement si plusieurs cibles restent réellement plausibles."
       : ordered.length === 1
         ? "Une seule réalisation est enregistrée pour ce projet."
         : "Aucune réalisation n'est enregistrée pour ce projet.",
     items: slice.map(realizationDiscoveryItem),
-  };
+  });
+  if (charged.coverage !== "DENIED") {
+    for (const item of slice) {
+      recordToolSource(input.journal, {
+        kind: "REPORT",
+        ref: item.attemptId,
+        coverage: "DISCOVERED",
+        versionOrSha: item.plan.contractFingerprint,
+        notes: "tentative listée, résultat non lu",
+      });
+    }
+  }
+  return charged;
 }
 
 async function owned(input: { pilotId: string; projectId: string; attemptId: string }) {
@@ -87,7 +113,8 @@ export async function readRecordedRealization(input: {
   offset?: number;
   maxChars?: number;
   expectedSha256?: string;
-  budget?: { remainingChars: number };
+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
+  journal?: ToolSourceJournal | null;
 }) {
   const row = await owned(input);
   if (!row) {
@@ -99,30 +126,65 @@ export async function readRecordedRealization(input: {
   }
   const item = realizationDiscoveryItem(row);
   if (input.part === "production" && !input.path?.trim()) {
-    return {
+    if (!consumeConsultationCall(input.budget)) {
+      return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+    }
+    return chargeReturnedPayload(input.budget, {
       found: true,
-      ...item,
+      attemptId: item.attemptId,
       coverage: "INDEX" as const,
+      productionPaths: item.productionPaths,
       note: item.productionPaths.length > 1
         ? "Plusieurs productions existent. Indique le chemin à lire. Aucun chemin n'est choisi à ta place."
         : item.productionPaths.length === 0
           ? "Aucune production projet n'est enregistrée pour cette tentative."
           : "Indique ce chemin pour en lire le texte.",
-    };
+      distinction: NOT_CONFORMANCE,
+    });
   }
   if (input.part === "production" && input.path && !item.productionPaths.includes(input.path)) {
-    return {
+    if (!consumeConsultationCall(input.budget)) {
+      return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+    }
+    return chargeReturnedPayload(input.budget, {
       found: true,
       attemptId: row.attemptId,
       coverage: "NOT_FOUND" as const,
       reason: "PRODUCTION_NOT_ON_ATTEMPT",
-      productionPaths: item.productionPaths,
+      distinction: NOT_CONFORMANCE,
+    });
+  }
+  if (!consumeConsultationCall(input.budget)) {
+    return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+  }
+  const sourceRefForBudget = input.part === "production" && input.path
+    ? `realization:${row.attemptId}:production:${input.path}`
+    : `realization:${row.attemptId}:${input.part}`;
+  const reserved = reserveConsultationChars(input.budget, Math.min(TEXT_READ_MAX_CHARS + 8_000, (input.maxChars ?? TEXT_READ_MAX_CHARS) + 8_000));
+  if (input.budget && reserved <= 0) {
+    const prior = input.budget.readBoundaries?.find((item) => item.sourceRef === sourceRefForBudget);
+    if (prior) {
+      noteConsultationBoundary(input.budget, {
+        sourceRef: sourceRefForBudget,
+        fingerprint: prior.fingerprint,
+        nextOffset: input.offset ?? 0,
+      });
+    }
+    return {
+      found: true,
+      attemptId: row.attemptId,
+      coverage: "DENIED" as const,
+      reason: "CONSULTATION_BUDGET_EXHAUSTED",
+      sourceRef: sourceRefForBudget,
+      fingerprint: prior?.fingerprint ?? null,
+      nextCharOffset: input.offset ?? 0,
+      charsCharged: 0,
       distinction: NOT_CONFORMANCE,
     };
   }
   const budget = {
     remainingCalls: 4,
-    remainingChars: input.budget?.remainingChars ?? TEXT_READ_MAX_CHARS,
+    remainingChars: reserved,
   };
   const scope: D8EvidenceScope = {
     pilotId: input.pilotId,
@@ -135,33 +197,122 @@ export async function readRecordedRealization(input: {
     maxChars: input.maxChars,
     expectedSha256: input.expectedSha256,
   };
-  const reading =
-    input.part === "sdk"
-      ? await readSdkOriginalReport(scope, request)
-      : input.part === "handoff"
-        ? await readRealizationHandoffReport(scope, request)
-        : await readHeldProduction(scope, input.path!.trim(), request);
-  if (input.budget) input.budget.remainingChars = budget.remainingChars;
-  return {
-    found: true,
-    attemptId: row.attemptId,
-    contractId: item.contractId,
-    contractVersion: item.contractVersion,
-    part: input.part,
-    distinction: NOT_CONFORMANCE,
-    reading,
-  };
+  try {
+    const reading =
+      input.part === "sdk"
+        ? await readSdkOriginalReport(scope, request)
+        : input.part === "handoff"
+          ? await readRealizationHandoffReport(scope, request)
+          : await readHeldProduction(scope, input.path!.trim(), request);
+    const readingRecord = reading as {
+      coverage?: string;
+      reason?: string;
+      contentSha256?: string;
+      nextCharOffset?: number | null;
+      charOffset?: number;
+      charsReturned?: number;
+    };
+    if (
+      input.budget &&
+      readingRecord.coverage === "DENIED" &&
+      /BUDGET|EXHAUSTED/i.test(readingRecord.reason ?? "")
+    ) {
+      const prior = input.budget.readBoundaries?.find((item) => item.sourceRef === sourceRefForBudget);
+      const fingerprint = readingRecord.contentSha256 ?? prior?.fingerprint;
+      if (fingerprint) {
+        noteConsultationBoundary(input.budget, {
+          sourceRef: sourceRefForBudget,
+          fingerprint,
+          nextOffset: input.offset ?? 0,
+        });
+      }
+    }
+    const sourceRef = input.part === "production" && input.path
+      ? `realization:${row.attemptId}:production:${input.path}`
+      : `realization:${row.attemptId}:${input.part}`;
+    const payload = {
+      found: true,
+      attemptId: row.attemptId,
+      contractId: item.contractId,
+      contractVersion: item.contractVersion,
+      part: input.part,
+      path: input.path ?? null,
+      distinction: NOT_CONFORMANCE,
+      sourceRef,
+      reading,
+    };
+    const outer = JSON.stringify(payload).length;
+    if (input.budget && outer > reserved) {
+      refundConsultationChars(input.budget, reserved);
+      const nextOffset = input.offset ?? 0;
+      if (readingRecord.contentSha256) {
+        noteConsultationBoundary(input.budget, {
+          sourceRef,
+          fingerprint: readingRecord.contentSha256,
+          nextOffset,
+        });
+      }
+      return {
+        found: true,
+        attemptId: row.attemptId,
+        coverage: "DENIED" as const,
+        reason: "CONSULTATION_BUDGET_EXHAUSTED",
+        sourceRef,
+        fingerprint: readingRecord.contentSha256 ?? null,
+        nextCharOffset: readingRecord.charOffset ?? null,
+        charsCharged: 0,
+        distinction: NOT_CONFORMANCE,
+      };
+    }
+    const refund = Math.max(0, reserved - outer);
+    refundConsultationChars(input.budget, refund);
+    const observed = readingRecord.coverage === "PARTIAL"
+      ? "PARTIAL"
+      : readingRecord.coverage === "CONSULTED" || readingRecord.coverage === "COMPLETE"
+        ? "CONSULTED"
+        : readingRecord.coverage === "NOT_FOUND"
+          ? "DISCOVERED"
+          : "DENIED";
+    recordToolSource(input.journal, {
+      kind: "REPORT",
+      ref: sourceRef,
+      coverage: observed,
+      versionOrSha: readingRecord.contentSha256 ?? item.contractFingerprint,
+      ranges: typeof readingRecord.charOffset === "number" && typeof readingRecord.charsReturned === "number"
+        ? [`c:${readingRecord.charOffset}-${readingRecord.charOffset + readingRecord.charsReturned}`]
+        : undefined,
+      notes: readingRecord.coverage ?? "lecture non établie",
+    });
+    if (
+      input.budget &&
+      observed === "PARTIAL" &&
+      typeof readingRecord.nextCharOffset === "number" &&
+      readingRecord.contentSha256 &&
+      input.budget.remainingChars < 8_000
+    ) {
+      noteConsultationBoundary(input.budget, {
+        sourceRef,
+        fingerprint: readingRecord.contentSha256,
+        nextOffset: readingRecord.nextCharOffset,
+      });
+    }
+    return { ...payload, charsCharged: Math.max(0, reserved - refund) };
+  } catch (error) {
+    refundConsultationChars(input.budget, reserved);
+    throw error;
+  }
 }
 
 export function buildRealizationDiscoveryTools(scope: {
   pilotId: string;
   projectId: string;
-  budget?: { remainingChars: number };
+  budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
+  journal?: ToolSourceJournal | null;
 }) {
   const listTool = tool({
     name: "list_project_realizations",
     description:
-      "List realizations already stored for the current project. Read only. Returns attempt id, status, contract version and whether an SDK report, a Review Handoff or a project production is available. Availability is not conformance and not human acceptance. A prepared contract is not a finished attempt. One page is not the whole list. When several attempts exist, do not pick one: read only an attempt id the pilot named, or say which identities exist.",
+      "List realizations already stored for the current project. Read only. Returns attempt id, status, contract version and whether an SDK report, a Review Handoff or a project production is available. Availability is not conformance and not human acceptance. A prepared contract is not a finished attempt. The target of the current work and complementary sources are distinct. You may read a relevant attempt. Ask the pilot to choose only when several targets remain genuinely plausible. One page is not the whole list.",
     parameters: z.object({
       offset: z.number().int().min(0).optional(),
     }),

@@ -141,6 +141,18 @@ export async function resolveStudioRestitutionAccess(input: {
   projectId: string;
   attemptId: string;
 }): Promise<StudioRestitutionAccess> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `restitution:${input.pilotId}:${input.projectId}:${input.attemptId}`,
+    () => resolveStudioRestitutionAccessNow(input),
+  );
+}
+
+async function resolveStudioRestitutionAccessNow(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<StudioRestitutionAccess> {
   const view = await getRealizationHandoff(input);
   const attempt = (
     await db
@@ -774,15 +786,22 @@ export async function commitStudioRequalification(input: {
         status: "REQUALIFIED",
         rubricsJson: JSON.stringify(input.result.rubrics),
         verdict: input.result.verdict,
-        noraAnalysisMarkdown: null,
-        noraAnalysisAt: null,
+        noraAnalysisMarkdown: locked.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")
+          ? locked.noraAnalysisMarkdown
+          : null,
+        noraAnalysisAt: locked.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")
+          ? locked.noraAnalysisAt
+          : null,
         limitsJson: JSON.stringify([
-          ...input.result.limits,
+          ...input.result.limits.filter((item) => item !== "STUDIO_JUDGMENT:ABSENT"),
           `REQUALIFIED_AT:${input.now.toISOString()}`,
           `PREVIOUS_VERDICT:${locked.verdict}`,
           `PROOF_VERIFIED:${input.proofKind}`,
           `NEW_PROOF_REF:${input.proofRef}`,
           `STUDIO_SNAPSHOT:${input.snapshotRef}`,
+          ...(locked.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")
+            ? ["BILAN_CANONICAL_NO_STUDIO_VERDICT"]
+            : []),
         ]),
         historyJson: JSON.stringify(history),
         updatedAt: input.now,

@@ -64,7 +64,7 @@ export type TurnChoice = {
 };
 
 export type TurnReference = {
-  kind: "document" | "git" | "external" | "contract";
+  kind: "document" | "git" | "external" | "contract" | "bilan";
   label: string;
   resourceId?: string;
   revisionId?: string;
@@ -111,6 +111,15 @@ export type TurnProjection = {
    * The conversational body, if any, is her earlier text. Not a second reply.
    */
   restitutionPending?: boolean;
+  /**
+   * Owner result of a bilan effect, shown with the terminal reply.
+   * Absent until that reply exists. Not a rewrite of Nora's prose.
+   */
+  bilanEffect?: {
+    label: string;
+    attemptId: string;
+    result: string;
+  } | null;
   /** Owner result of a requested contract preparation. Not Nora's prose. */
   contractPreparation?: {
     recorded: boolean;
@@ -287,6 +296,40 @@ function parseContractPreparation(raw: unknown): {
       title: typeof value.title === "string" ? value.title : null,
     },
   };
+}
+
+/** Studio-owned sentence for a durable bilan effect. It is not part of Nora's prose. */
+export function bilanEffectLabel(result: string, operation?: string): string | null {
+  if (result === "created") return "Bilan enregistré.";
+  if (result === "already_recorded" && operation === "complement") return "Complément déjà enregistré.";
+  if (result === "already_recorded" && operation === "rectify") return "Rectification déjà enregistrée.";
+  if (result === "already_recorded") return "Bilan déjà enregistré.";
+  if (result === "complemented") return "Complément enregistré.";
+  if (result === "rectified") return "Bilan rectifié.";
+  if (result === "conflict") return "Bilan non modifié.";
+  if (result === "refused" || result === "not_written") return "Bilan non enregistré.";
+  return null;
+}
+
+/** The durable bilan sentence, only when this turn recorded it as a projection. */
+export function storedBilanEffect(resultJson: string | null | undefined): TurnProjection["bilanEffect"] {
+  if (!resultJson) return null;
+  try {
+    const parsed = JSON.parse(resultJson) as {
+      realizationBilan?: { notice?: unknown; label?: unknown; attemptId?: unknown; result?: unknown };
+    };
+    const bilan = parsed.realizationBilan;
+    if (!bilan || bilan.notice !== "projection") return null;
+    if (typeof bilan.label !== "string" || !bilan.label.trim()) return null;
+    if (typeof bilan.attemptId !== "string" || !bilan.attemptId.trim()) return null;
+    return {
+      label: bilan.label.trim(),
+      attemptId: bilan.attemptId,
+      result: typeof bilan.result === "string" ? bilan.result : "",
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** A continue choice that promises an inspectable contract. Kept only after a real write. */

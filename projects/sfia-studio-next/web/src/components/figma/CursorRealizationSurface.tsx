@@ -9,7 +9,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { contractStatusAdmitsExecution } from "@/domains/execution/contract-execution-admission";
 import { ContractViewer, type ContractViewerModel } from "./ContractViewer";
-import { RealizationFollowup } from "./RealizationFollowup";
+import { ConsultationWindow } from "./ConsultationWindow";
+import { RealizationFollowup, bilanPresenceFromApiBody } from "./RealizationFollowup";
 import { contractRestitutionExpectations as sharedContractRestitutionExpectations } from "@/domains/execution/git-mandate";
 import { mandateRestrictionGroups, mandateRestrictionsFromContract, projectRealizationFollowup, terminalBound, type FollowupAction } from "./realization-followup";
 import type { FollowupProduction } from "./RealizationFollowup";
@@ -31,6 +32,7 @@ import {
   preEffectResumeOpen,
   resumablePreparedAttempt,
 } from "./realization-presentation";
+import { CanonicalBilanReading, bilanReadMatchesSelection, openedPieceStillCurrent, productionReadDecision, type CanonicalBilanReadingData } from "./CanonicalBilanReading";
 import {
   RealizationBilan,
   type RealizationAnalysisView,
@@ -411,7 +413,12 @@ export function CursorRealizationSurface(props: {
   /** Exact contract opened from Travail. Absent means no silent latest-contract selection. */
   focusContractId?: string | null;
   /** Figma 12.09 — structured retirable dossier ref (not free-text draft alone). */
+  onOpenSurface?: (surface: "travail" | "publication" | "execution", attemptId: string) => void;
   onDiscussWithNora?: (attachment: {
+    intent?: "ask-bilan" | "discuss-bilan" | "return";
+    displayTitle?: string | null;
+    contractVersion?: number | null;
+    statusLabel?: string | null;
     attemptId: string;
     contractId?: string | null;
     handoffId?: string | null;
@@ -462,6 +469,8 @@ export function CursorRealizationSurface(props: {
     ) ?? null,
   );
   const [followedAttemptId, setFollowedAttemptId] = useState<string | null>(null);
+  const [followBilan, setFollowBilan] = useState<"absent" | "recorded" | "restricted" | "unknown">("unknown");
+  const [contractInstructionOpen, setContractInstructionOpen] = useState(false);
   const [followPanel, setFollowPanel] = useState<"activity" | "report" | "handoff" | "productions">("activity");
   const [productionReading, setProductionReading] = useState<HeldProductionReading | null>(null);
   const dismissedFollowupRef = useRef<string | null>(null);
@@ -501,6 +510,11 @@ export function CursorRealizationSurface(props: {
     }>;
     heldHandoff?: string | null;
   } | null>(props.referencePreview?.bilan ?? null);
+  const [canonicalReading, setCanonicalReading] = useState<CanonicalBilanReadingData | null>(null);
+  const bilanReadSeq = useRef(0);
+  const bilanSelectionRef = useRef<string | null>(null);
+  const [openedPiece, setOpenedPiece] = useState<{ attemptId: string; text: string } | null>(null);
+  const pieceReadSeq = useRef(0);
   const [bilanTab, setBilanTab] = useState<BilanTab>(props.referencePreview?.tab ?? "synthese");
   const [status, setStatus] = useState("");
   const [statusExact, setStatusExact] = useState("");
@@ -547,6 +561,26 @@ export function CursorRealizationSurface(props: {
     if (props.referencePreview) return;
     void reload();
   }, [reload, props.referencePreview]);
+
+  useEffect(() => {
+    if (!followedAttemptId) return;
+    let cancel = false;
+    setFollowBilan("unknown");
+    void fetch(`/api/projects/${props.projectId}/realization/attempts/${followedAttemptId}/bilan`)
+      .then(async (res) => {
+        if (!res.ok) return "unknown" as const;
+        return bilanPresenceFromApiBody(await res.json());
+      })
+      .then((presence) => {
+        if (!cancel) setFollowBilan(presence);
+      })
+      .catch(() => {
+        if (!cancel) setFollowBilan("unknown");
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [followedAttemptId, props.projectId]);
 
   useEffect(() => {
     if (!props.focusContractId) return;
@@ -919,139 +953,47 @@ export function CursorRealizationSurface(props: {
       );
       return;
     }
+    const requestSeq = ++bilanReadSeq.current;
+    bilanSelectionRef.current = attempt.attemptId;
+    pieceReadSeq.current += 1;
+    setOpenedPiece(null);
     setSelectedAttempt(attempt);
     setBusy(true);
     try {
-      const handoffRes = await fetch(
-        `/api/projects/${props.projectId}/realization/attempts/${attempt.attemptId}/handoff`,
+      const bilanRead = await fetch(
+        `/api/projects/${props.projectId}/realization/attempts/${attempt.attemptId}/bilan`,
       );
-      const handoffJ = (await handoffRes.json().catch(() => ({}))) as {
-        handoff?: { id?: string; status?: string; reportMarkdown?: string | null };
-        status?: string;
-      };
-      const handoff = handoffJ.handoff ?? null;
-      const handoffReceived =
-        handoffRes.ok &&
-        handoff?.status === "RECEIVED" &&
-        Boolean(handoff.reportMarkdown && String(handoff.reportMarkdown).trim());
-
-      const res = await fetch(
-        `/api/projects/${props.projectId}/realization/attempts/${attempt.attemptId}/qualification`,
-      );
-      const j = (await res.json().catch(() => ({}))) as {
-        status?: string;
-        dossier?: BilanDossierStructured | null;
-        qualification?: {
-          id?: string;
-          verdict: string;
-          rubrics: D8Rubric[];
-          limits: string[];
-          noraAnalysisMarkdown?: string | null;
-          noraAnalysisKind?: string | null;
-          analysis?: RealizationAnalysisView | null;
-          history?: Array<{ at?: unknown; verdict?: unknown; requalifyReason?: unknown }>;
-          updatedAt?: string | null;
-          dossier?: BilanDossierStructured | null;
-        };
-      };
-
-      // C11/C24 — lecture ≠ qualification silencieuse à l'ouverture.
-      // Le pipeline autonome produit le dossier; l'UI observe l'état en cours
-      // ou disponible. Requalification = acte explicite uniquement.
-      const needsFirstCreate = j.status === "MISSING" || !j.qualification;
-      const needsExplicitRequalify =
-        Boolean(j.qualification) &&
-        handoffReceived &&
-        resumeMissing(j.qualification?.rubrics);
-
-      const readableDossier = j.dossier ?? j.qualification?.dossier ?? null;
-      if (
-        needsFirstCreate &&
-        readableDossier &&
-        (readableDossier.availability === "partial" ||
-          readableDossier.availability === "available" ||
-          readableDossier.availability === "forming")
-      ) {
-        setBilan({
-          verdict: "Qualification en attente",
-          rubrics: [],
-          limits: ["QUALIFICATION_NOT_RUN"],
-          noraAnalysisMarkdown: null,
-          noraAnalysisKind: null,
-          dossier: readableDossier,
-        });
-        setPendingRequalify(null);
-        setStatus("Dossier consultable. La qualification D8 et l'analyse Nora ne sont pas produites dans cette lecture.");
-        return;
-      }
-      if (needsFirstCreate) {
-        // If handoff is already RECEIVED, allow explicit qualify CTA; otherwise
-        // keep selected attempt visible and surface honest in-progress status.
+      if (!bilanReadMatchesSelection({
+        requestAttemptId: attempt.attemptId,
+        selectedAttemptId: bilanSelectionRef.current,
+        requestSeq,
+        currentSeq: bilanReadSeq.current,
+      })) return;
+      if (!bilanRead.ok) {
+        setCanonicalReading(null);
         setBilan(null);
-        setPendingRequalify(
-          handoffReceived
-            ? {
-                attemptId: attempt.attemptId,
-                handoffId: handoff?.id ?? "",
-                expectedUpdatedAt: null,
-              }
-            : null,
-        );
-        setStatus(
-          handoffReceived
-            ? "Dossier D8 absent — qualification explicite requise (pas de POST à l'ouverture)"
-            : "Dossier D8 en cours ou absent — ouverture en lecture seule",
-        );
-        // Trigger observational reload so a concurrent autonomous restitution can appear.
-        await reload();
+        setStatus("La lecture du bilan a échoué.");
         return;
       }
-
-      if (needsExplicitRequalify && j.qualification) {
-        setBilan({
-          verdict: j.qualification.verdict,
-          rubrics: j.qualification.rubrics,
-          limits: j.qualification.limits,
-          noraAnalysisMarkdown: j.qualification.noraAnalysisMarkdown,
-          noraAnalysisKind: j.qualification.noraAnalysisKind,
-          analysis: j.qualification.analysis ?? null,
-          dossier: j.qualification.dossier ?? null,
-          qualificationId: j.qualification.id ?? null,
-          snapshotRef: displayedSnapshot(j.qualification.limits),
-          history: qualificationHistory(j.qualification.history),
-          heldHandoff: handoff?.reportMarkdown ?? null,
-        });
-        setPendingRequalify({
-          attemptId: attempt.attemptId,
-          handoffId: handoff?.id ?? "",
-          expectedUpdatedAt: j.qualification.updatedAt ?? null,
-        });
-        setStatus(
-          "Handoff RECEIVED après qualification initiale — requalification explicite requise (pas de POST silencieux à l'ouverture)",
-        );
-        return;
-      }
-      setBilan({
-        verdict: j.qualification!.verdict,
-        rubrics: j.qualification!.rubrics,
-        limits: j.qualification!.limits,
-        noraAnalysisMarkdown: j.qualification!.noraAnalysisMarkdown,
-        noraAnalysisKind: j.qualification!.noraAnalysisKind,
-        analysis: j.qualification!.analysis ?? null,
-        dossier: j.qualification!.dossier ?? null,
-        qualificationId: j.qualification!.id ?? null,
-        snapshotRef: displayedSnapshot(j.qualification!.limits),
-        history: qualificationHistory(j.qualification!.history),
-        heldHandoff: handoff?.reportMarkdown ?? null,
-      });
+      const body = (await bilanRead.json()) as { reading?: CanonicalBilanReadingData };
+      if (!body.reading || !bilanReadMatchesSelection({
+        requestAttemptId: attempt.attemptId,
+        selectedAttemptId: bilanSelectionRef.current,
+        requestSeq,
+        currentSeq: bilanReadSeq.current,
+      })) return;
+      setCanonicalReading(body.reading);
+      setBilan(null);
+      setStatus(body.reading.found ? "" : "Aucun bilan enregistré pour cette réalisation.");
       props.onPilotConsulted?.({
         kind: mode === "results" ? "bilan" : "result",
         attemptId: attempt.attemptId,
-        title: `Tentative ${attempt.attemptId.slice(0, 12)}`,
-        refLabel: j.qualification!.verdict?.slice(0, 40) ?? attempt.status,
-        resourceKey: mode === "results" ? "bilan" : "result",
-        resultId: j.qualification!.verdict?.slice(0, 64) ?? null,
+        title: body.reading.identity.contractTitle || "Bilan de la réalisation",
+        refLabel: body.reading.identity.contractKey ?? null,
+        resourceKey: "bilan",
+        resultId: body.reading.identity.attemptId,
       });
+      return;
     } finally {
       setBusy(false);
     }
@@ -1443,7 +1385,8 @@ export function CursorRealizationSurface(props: {
             setInspection(true);
           }}
           onWork={() => {
-            window.location.assign(`/projects/${props.projectId}?surface=travail&attempt=${followedAttempt.attemptId}`);
+            if (props.onOpenSurface) props.onOpenSurface("travail", followedAttempt.attemptId);
+            else window.location.assign(`/projects/${props.projectId}?surface=travail&attempt=${followedAttempt.attemptId}`);
           }}
           onRegistry={() => {
             dismissedFollowupRef.current = followedAttempt.attemptId;
@@ -1453,9 +1396,28 @@ export function CursorRealizationSurface(props: {
             onFollowupNavigation?.(followedAttempt.attemptId, false);
           }}
           onResults={() => {
-            window.location.assign(
+            if (props.onOpenSurface) props.onOpenSurface("publication", followedAttempt.attemptId);
+            else window.location.assign(
               `/projects/${props.projectId}?surface=publication&attempt=${followedAttempt.attemptId}`,
             );
+          }}
+          bilanPresence={followBilan}
+          onAskNora={() => {
+            const contract = contracts.find((item) => item.id === followedAttempt.plan.contractId);
+            props.onDiscussWithNora?.({
+              intent: "ask-bilan",
+              displayTitle: contract?.body.title ?? followedAttempt.plan.contractKey,
+              contractVersion: contract?.version ?? followedAttempt.plan.contractVersion,
+              statusLabel: attemptStatusLabel(followedAttempt.status),
+              attemptId: followedAttempt.attemptId,
+              contractId: followedAttempt.plan.contractId,
+              handoffId: null,
+              dossierVersion: null,
+              verdictD8: followedAttempt.live.terminalStatus ?? followedAttempt.status,
+              noraKind: null,
+              fingerprint: followedAttempt.fingerprint,
+              pieces: null,
+            });
           }}
         />
       </div>
@@ -2087,13 +2049,12 @@ export function CursorRealizationSurface(props: {
               </>
             ) : focusAttempt ? (
               <>
-                <p className="fig-followup-kicker">{focusIntervention ?? "Intervention"} / {focusAttempt.plan.contractKey.slice(0, 12)} / Version {focusAttempt.plan.contractVersion} / {focusAttempt.attemptId.slice(0, 12)}</p>
+                <p className="fig-followup-kicker">{focusIntervention ?? "Intervention"} / Contrat V{focusAttempt.plan.contractVersion} / {attemptStatusLabel(focusAttempt.status)}</p>
                 <h3 className="fig-followup-mission">
                   {contracts.find((item) => item.id === focusAttempt.plan.contractId)?.body.title ?? focusAttempt.plan.contractKey}
                 </h3>
                 <p className="fig-followup-observed">
                   {attemptStatusLabel(focusAttempt.status)}
-                  {focusAttempt.plan.effectProviderMode ? ` · ${focusAttempt.plan.effectProviderMode}` : ""}
                 </p>
                 <section className="fig-exec-situation" data-testid="execution-situation" data-situation="attempt">
                   <p className="fig-cv-kicker">SITUATION ACTUELLE</p>
@@ -2143,7 +2104,12 @@ export function CursorRealizationSurface(props: {
                       className="btn secondary"
                       data-testid={`attempt-reprise-nora-${focusAttempt.attemptId}`}
                       onClick={() => {
+                        const contract = contracts.find((item) => item.id === focusAttempt.plan.contractId);
                         props.onDiscussWithNora?.({
+                          intent: "return",
+                          displayTitle: contract?.body.title ?? null,
+                          contractVersion: contract?.version ?? focusAttempt.plan.contractVersion,
+                          statusLabel: attemptStatusLabel(focusAttempt.status),
                           attemptId: focusAttempt.attemptId,
                           contractId: focusAttempt.plan.contractId,
                           handoffId: null,
@@ -2229,21 +2195,6 @@ export function CursorRealizationSurface(props: {
                   </section>
                 )}
                 <div className="fig-exec-filters" style={{ marginTop: 12 }}>
-                  {focusAttempt.status === "COMPLETED" || focusAttempt.status === "FAILED" ? (
-                    <button
-                      type="button"
-                      className="btn secondary"
-                      data-testid={`attempt-bilan-${focusAttempt.attemptId}`}
-                      onClick={() => {
-                        const url = new URL(window.location.href);
-                        url.searchParams.set("surface", "publication");
-                        url.searchParams.set("attempt", focusAttempt.attemptId);
-                        window.location.assign(url.toString());
-                      }}
-                    >
-                      Consulter le bilan
-                    </button>
-                  ) : null}
                   {focusAttempt.status === "DISPATCHED" ||
                   focusAttempt.status === "AMBIGUOUS" ? (
                     <button
@@ -2284,17 +2235,17 @@ export function CursorRealizationSurface(props: {
             data-testid="realization-attempts"
           >
             <div className="fig-results-bilans-head">
-              <h3>Bilans disponibles</h3>
+              <h3>Réalisations</h3>
               <span className="fig-results-bilans-count" data-testid="bilans-count">
-                {dossierCount} bilan{dossierCount === 1 ? "" : "s"}
+                {dossierCount} réalisation{dossierCount === 1 ? "" : "s"}
               </span>
             </div>
             <p className="fig-results-list-sub">
-              Dossiers disponibles, regroupés par intervention
+              Réalisations du projet, regroupées par intervention
             </p>
             <hr className="fig-results-list-rule" />
             {listedDossiers.length === 0 ? (
-              <p className="muted">Aucun bilan pour ce projet.</p>
+              <p className="muted">Aucune réalisation pour ce projet.</p>
             ) : (
               [...dossierGroups(listedDossiers, contracts).entries()].map(([interventionId, rows]) => (
                 <details
@@ -2319,7 +2270,7 @@ export function CursorRealizationSurface(props: {
                             : interventionTitle.get(interventionId) || "Intervention"}
                         </span>
                         <span className="fig-tree-count">
-                          {rows.length} bilan{rows.length === 1 ? "" : "s"}
+                          {rows.length} réalisation{rows.length === 1 ? "" : "s"}
                         </span>
                       </span>
                     </span>
@@ -2345,10 +2296,9 @@ export function CursorRealizationSurface(props: {
                             onClick={() => void openBilan(a)}
                           >
                             <span className="fig-results-bilan-kicker">
-                              {contract?.contractKey ?? "Contrat non identifié"}
-                              {contract?.version != null ? ` · V${contract.version}` : ""}
+                              {contract?.version != null ? `Contrat V${contract.version}` : "Contrat"}
                             </span>
-                            <span className="fig-results-bilan-title">
+                            <span className="fig-results-bilan-title" title={contract?.body.title || undefined}>
                               {contract?.body.title ||
                                 attemptActivityLabel(
                                   a.live.lastActivitySummary,
@@ -2370,8 +2320,136 @@ export function CursorRealizationSurface(props: {
               Lecture seule · aucun arbitrage requis dans cette vue
             </p>
           </section>
+          {inspecting && selectedAttempt ? (
+            <ConsultationWindow
+              title={viewerModel?.title || "Contrat autorisé"}
+              subtitle={selectedAttempt.plan.contractVersion != null ? `Version historique autorisée ${selectedAttempt.plan.contractVersion}. L'état du contrat n'est pas l'état de la réalisation.` : "Version historique autorisée. L'état du contrat n'est pas l'état de la réalisation."}
+              onClose={() => setInspection(false)}
+              testId="results-contract-window"
+            >
+              {viewerModel && selectedContract?.id === selectedAttempt.plan.contractId && selectedContract.version === selectedAttempt.plan.contractVersion ? (
+                <ContractViewer
+                  contract={viewerModel}
+                  instructionExpanded={contractInstructionOpen}
+                  onToggleInstruction={() => setContractInstructionOpen((open) => !open)}
+                  onClose={() => setInspection(false)}
+                />
+              ) : (
+                <section className="fig-canonical-git" data-testid="results-contract-missing">
+                  <p>La version autorisée V{selectedAttempt.plan.contractVersion} n&apos;est pas chargée. La version courante n&apos;est pas substituée.</p>
+                </section>
+              )}
+            </ConsultationWindow>
+          ) : null}
           <div className="fig-results-dossier" data-testid="results-dossier">
-            {bilan && selectedAttempt ? (
+            {canonicalReading && selectedAttempt && canonicalReading.identity.attemptId === selectedAttempt.attemptId ? (
+              <CanonicalBilanReading
+                reading={canonicalReading}
+                onOpenContract={() => {
+                  const exact = contracts.find((item) =>
+                    item.id === selectedAttempt.plan.contractId &&
+                    item.version === selectedAttempt.plan.contractVersion,
+                  ) ?? contracts.find((item) =>
+                    item.contractKey === selectedAttempt.plan.contractKey &&
+                    item.version === selectedAttempt.plan.contractVersion,
+                  ) ?? null;
+                  setSelectedContract(exact);
+                  setInspection(true);
+                }}
+                onOpenGitFile={(target) => {
+                  const attemptId = selectedAttempt.attemptId;
+                  const requestSeq = ++pieceReadSeq.current;
+                  const accept = (text: string) => {
+                    if (!openedPieceStillCurrent({
+                      pieceAttemptId: attemptId,
+                      selectedAttemptId: bilanSelectionRef.current,
+                      requestSeq,
+                      currentSeq: pieceReadSeq.current,
+                    })) return;
+                    setOpenedPiece({ attemptId, text });
+                  };
+                  const q = new URLSearchParams({ repositoryId: target.repositoryId, path: target.path, ref: target.ref });
+                  void fetch(`/api/projects/${props.projectId}/git/file?${q.toString()}`)
+                    .then(async (res) => {
+                      const body = (await res.json().catch(() => ({}))) as {
+                        content?: string;
+                        provenance?: { commitSha?: string | null };
+                      };
+                      const decision = productionReadDecision({
+                        requestedRef: target.ref,
+                        httpOk: res.ok,
+                        content: typeof body.content === "string" ? body.content : null,
+                        commitSha: body.provenance?.commitSha,
+                      });
+                      const shownRef = decision.accepted ? body.provenance?.commitSha ?? target.ref : target.ref;
+                      accept(`${target.path}\n${shownRef}\n\n${decision.text}`);
+                    })
+                    .catch(() => accept("La lecture de la production a échoué."));
+                }}
+                onOpenPiece={(piece) => {
+                  const attemptId = selectedAttempt.attemptId;
+                  const requestSeq = ++pieceReadSeq.current;
+                  const accept = (text: string) => {
+                    if (!openedPieceStillCurrent({
+                      pieceAttemptId: attemptId,
+                      selectedAttemptId: bilanSelectionRef.current,
+                      requestSeq,
+                      currentSeq: pieceReadSeq.current,
+                    })) return;
+                    setOpenedPiece({ attemptId, text });
+                  };
+                  if (piece === "sdk") {
+                    const access = selectedAttempt.live.tripleRestitution?.sdk?.currentAccess;
+                    const blocked = access === "inaccessible" || access === "unidentified" || access === "not_collected";
+                    const text = selectedAttempt.live.sdkOriginalReport?.originalText?.trim();
+                    accept(!text || blocked ? "Rapport SDK non accessible." : text);
+                    return;
+                  }
+                  void fetch(`/api/projects/${props.projectId}/realization/attempts/${attemptId}/handoff`)
+                    .then((res) => res.json())
+                    .then((body: { handoff?: { reportMarkdown?: string | null } | null }) => {
+                      accept(body.handoff?.reportMarkdown?.trim() || "Review Handoff non accessible.");
+                    })
+                    .catch(() => accept("La lecture du Review Handoff a échoué."));
+                }}
+                onAsk={() => {
+                  const contract = contracts.find((item) => item.id === selectedAttempt.plan.contractId);
+                  props.onDiscussWithNora?.({
+                    intent: "ask-bilan",
+                    displayTitle: contract?.body.title ?? null,
+                    contractVersion: contract?.version ?? selectedAttempt.plan.contractVersion,
+                    statusLabel: attemptStatusLabel(selectedAttempt.status),
+                    attemptId: selectedAttempt.attemptId,
+                    contractId: selectedAttempt.plan.contractId,
+                    handoffId: null,
+                    dossierVersion: null,
+                    verdictD8: null,
+                    noraKind: null,
+                    fingerprint: selectedAttempt.fingerprint,
+                    pieces: null,
+                  });
+                }}
+                onDiscuss={() => {
+                  const contract = contracts.find((item) => item.id === selectedAttempt.plan.contractId);
+                  props.onDiscussWithNora?.({
+                    intent: "discuss-bilan",
+                    displayTitle: contract?.body.title ?? null,
+                    contractVersion: contract?.version ?? selectedAttempt.plan.contractVersion,
+                    statusLabel: attemptStatusLabel(selectedAttempt.status),
+                    attemptId: selectedAttempt.attemptId,
+                    contractId: selectedAttempt.plan.contractId,
+                    handoffId: null,
+                    dossierVersion: null,
+                    verdictD8: null,
+                    noraKind: null,
+                    fingerprint: selectedAttempt.fingerprint,
+                    pieces: null,
+                  });
+                }}
+                openedOriginal={openedPiece && openedPiece.attemptId === selectedAttempt.attemptId ? openedPiece.text : null}
+                onCloseOriginal={() => setOpenedPiece(null)}
+              />
+            ) : bilan && selectedAttempt ? (
               <RealizationBilan
                 attemptId={selectedAttempt.attemptId}
                 verdict={bilan.verdict}
@@ -2443,56 +2521,16 @@ export function CursorRealizationSurface(props: {
                 className="fig-results-dossier-pending"
                 data-testid="results-dossier-pending"
               >
-                <p className="fig-cv-kicker">
-                  BILAN&nbsp;&nbsp;{selectedAttempt.attemptId.slice(0, 12).toUpperCase()}
-                </p>
-                <h3 className="fig-cv-title">Dossier en cours ou absent</h3>
+                <h3 className="fig-cv-title">{status || "Lecture du bilan"}</h3>
                 <p className="fig-cv-meta">
-                  Aucun bilan consultable pour cette intervention pour le moment.
-                  Une information absente n&apos;est pas une absence d&apos;écart. Lecture seule — aucun
-                  arbitrage requis ici.
+                  {status === "La lecture du bilan a échoué."
+                    ? "Une erreur de lecture n'est pas une absence de bilan."
+                    : "La lecture est en cours."}
                 </p>
-                <div className="fig-bilan-appreciations">
-                  <article className="fig-bilan-appreciation">
-                    <p className="fig-bilan-appreciation-label">EXÉCUTION</p>
-                    <p className="fig-bilan-appreciation-value">
-                      {attemptStatusLabel(selectedAttempt.status)}
-                    </p>
-                  </article>
-                  <article className="fig-bilan-appreciation">
-                    <p className="fig-bilan-appreciation-label">CONFORMITÉ</p>
-                    <p className="fig-bilan-appreciation-value">Non disponible</p>
-                  </article>
-                  <article className="fig-bilan-appreciation">
-                    <p className="fig-bilan-appreciation-label">ANALYSE NORA</p>
-                    <p className="fig-bilan-appreciation-value">Non disponible</p>
-                  </article>
-                </div>
-                <div className="fig-exec-filters" style={{ marginTop: 14 }}>
-                  <button
-                    type="button"
-                    className="btn secondary"
-                    data-testid="results-reprise-nora-pending"
-                    onClick={() => {
-                      props.onDiscussWithNora?.({
-                        attemptId: selectedAttempt.attemptId,
-                        contractId: selectedAttempt.plan.contractId,
-                        handoffId: null,
-                        dossierVersion: null,
-                        verdictD8: selectedAttempt.status,
-                        noraKind: null,
-                        fingerprint: selectedAttempt.fingerprint,
-                        pieces: null,
-                      });
-                    }}
-                  >
-                    Reprendre avec Nora
-                  </button>
-                </div>
               </div>
             ) : (
               <p className="muted" data-testid="results-dossier-empty">
-                Sélectionnez un bilan à gauche pour ouvrir le dossier.
+                Sélectionnez une réalisation à gauche.
               </p>
             )}
           </div>

@@ -120,6 +120,7 @@ describe("C24 restitution lease fencing", () => {
     // Plant owner A mid-pipeline with a still-valid lease, then expire.
     const planted = {
       ...base,
+      restitutionCompletedAt: null,
       restitutionPipelineStatus: "COLLECTING",
       restitutionOwnerToken: ownerA,
       restitutionVersion: versionA,

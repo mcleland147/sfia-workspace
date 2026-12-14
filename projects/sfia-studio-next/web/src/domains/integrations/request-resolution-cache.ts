@@ -1,0 +1,37 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
+type ResolutionStore = {
+  values: Map<string, Promise<unknown>>;
+  loads: number;
+  reuses: number;
+};
+
+/**
+ * One map for the current request. A later request starts empty, so a revoked
+ * right is seen again. This is not a durable permission cache.
+ */
+const store = new AsyncLocalStorage<ResolutionStore>();
+
+export function runWithRequestResolutionCache<T>(work: () => Promise<T>): Promise<T> {
+  return store.run({ values: new Map(), loads: 0, reuses: 0 }, work);
+}
+
+export function resolutionStats(): { loads: number; reuses: number } | null {
+  const current = store.getStore();
+  if (!current) return null;
+  return { loads: current.loads, reuses: current.reuses };
+}
+
+export async function cachedResolution<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const current = store.getStore();
+  if (!current) return load();
+  const hit = current.values.get(key) as Promise<T> | undefined;
+  if (hit) {
+    current.reuses += 1;
+    return hit;
+  }
+  current.loads += 1;
+  const job = load();
+  current.values.set(key, job);
+  return job;
+}

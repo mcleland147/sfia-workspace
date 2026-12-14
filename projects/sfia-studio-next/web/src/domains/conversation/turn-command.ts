@@ -163,6 +163,8 @@ export const turnRaceHooks: {
    * A revocation here must make the fence fail and roll back the version.
    */
   beforeContractFence?: () => Promise<void>;
+  /** Runs inside the bilan write transaction, before the ownership lock. */
+  beforeBilanFence?: () => Promise<void>;
 } = {};
 
 export function turnFingerprint(content: string, binding?: string): string {
@@ -649,6 +651,14 @@ export type CanonicalContractAdmission = {
   production: unknown;
 };
 
+export type CanonicalBilanAdmission = {
+  commandId: string;
+  fingerprint: string;
+  attemptId: string;
+  operation: "create" | "complement" | "rectify";
+  write: unknown;
+};
+
 function preserveDurableAdmission(
   prev: Record<string, unknown>,
   next: Record<string, unknown>,
@@ -656,6 +666,32 @@ function preserveDurableAdmission(
   if (prev.canonicalContractOperation !== undefined && next.canonicalContractOperation === undefined) {
     next.canonicalContractOperation = prev.canonicalContractOperation;
     next.canonicalContractOperationStashedAt = prev.canonicalContractOperationStashedAt;
+  }
+  if (prev.canonicalBilanOperation !== undefined && next.canonicalBilanOperation === undefined) {
+    next.canonicalBilanOperation = prev.canonicalBilanOperation;
+    next.canonicalBilanOperationStashedAt = prev.canonicalBilanOperationStashedAt;
+  }
+}
+
+export function readCanonicalBilanAdmission(
+  resultJson: string | null,
+): CanonicalBilanAdmission | null {
+  if (!resultJson) return null;
+  try {
+    const parsed = JSON.parse(resultJson) as { canonicalBilanOperation?: CanonicalBilanAdmission };
+    const admission = parsed.canonicalBilanOperation;
+    if (
+      !admission ||
+      typeof admission.commandId !== "string" ||
+      typeof admission.fingerprint !== "string" ||
+      typeof admission.attemptId !== "string" ||
+      (admission.operation !== "create" && admission.operation !== "complement" && admission.operation !== "rectify")
+    ) {
+      return null;
+    }
+    return admission;
+  } catch {
+    return null;
   }
 }
 
@@ -680,6 +716,7 @@ export async function stashTurnQualification(args: {
   ownerToken: string;
   qualificationJson: string;
   canonicalContractOperation?: CanonicalContractAdmission | null;
+  canonicalBilanOperation?: CanonicalBilanAdmission | null;
 }): Promise<{ applied: boolean }> {
   return db.transaction(async (tx) => {
     await tx.execute(
@@ -723,12 +760,23 @@ export async function stashTurnQualification(args: {
             canonicalContractOperationStashedAt: new Date(turnClock.nowMs()).toISOString(),
           }
         : {}),
+      ...(args.canonicalBilanOperation
+        ? {
+            canonicalBilanOperation: args.canonicalBilanOperation,
+            canonicalBilanOperationStashedAt: new Date(turnClock.nowMs()).toISOString(),
+          }
+        : {}),
     };
     if (owned.resultJson) {
       try {
         const prev = JSON.parse(owned.resultJson) as Record<string, unknown>;
         // Never overwrite a terminal payload shape; only enrich while RUNNING.
         merged = { ...prev, ...merged };
+        preserveDurableAdmission(prev, merged);
+        if (prev.canonicalBilanOperation !== undefined) {
+          merged.canonicalBilanOperation = prev.canonicalBilanOperation;
+          merged.canonicalBilanOperationStashedAt = prev.canonicalBilanOperationStashedAt;
+        }
       } catch {
         // Prior JSON unreadable — refuse rather than risk losing prior durable state.
         return { applied: false };

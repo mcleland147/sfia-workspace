@@ -572,7 +572,7 @@ const GROUP_META: Record<string, { title: string; description: string }> = {
     description: "",
   },
   work: {
-    title: "Travail en cours",
+    title: "Activité observée",
     description: "",
   },
 };

@@ -91,6 +91,7 @@ import {
   findUnresolvedSiblingTurns,
   markTurnUnknown,
   requireTurnOwnership,
+  readCanonicalBilanAdmission,
   reserveTurnCommand,
   stashTurnQualification,
   touchTurnLease,
@@ -213,6 +214,8 @@ import {
   choicesAfterContractResult,
   extractTurnProjectionFromResultJson,
   interruptionActivityNotice,
+  bilanEffectLabel,
+  storedBilanEffect,
   type TurnProjection,
 } from "./turn-projection";
 
@@ -718,10 +721,12 @@ export async function listTurnProjections(pilotId: string, preparationId: string
     if (!row.assistantMessageId || !row.resultJson) continue;
     const proj = extractTurnProjectionFromResultJson(row.resultJson);
     if (!proj) continue;
+    const bilanRestricted = await dependentSelectionRestricted(pilotId, row.resultJson);
     // E07 — surface durable Studio effect alongside turnProjection (sibling in resultJson).
     let pilotageEffect: TurnResult["pilotageEffect"] = null;
     let knowledgeEffects: TurnResult["knowledgeEffects"] = undefined;
     let contractPreparation: TurnProjection["contractPreparation"] = null;
+    const bilanEffect = bilanRestricted ? null : storedBilanEffect(row.resultJson);
     try {
       const parsed = JSON.parse(row.resultJson) as {
         pilotageEffect?: TurnResult["pilotageEffect"];
@@ -743,13 +748,15 @@ export async function listTurnProjections(pilotId: string, preparationId: string
     }
     out.push({
       ...proj,
+      references: bilanRestricted ? proj.references.filter((reference) => reference.kind !== "bilan") : proj.references,
       messageId: proj.messageId ?? row.assistantMessageId,
       turnCommandId: proj.turnCommandId ?? row.id,
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
       pilotageEffect,
-      ...(contractPreparation ? { contractPreparation } : {}),
-      ...(knowledgeEffects ? { knowledgeEffects } : {}),
+      ...(bilanEffect ? { bilanEffect } : {}),
+      ...(contractPreparation && !bilanRestricted ? { contractPreparation } : {}),
+      ...(knowledgeEffects && !bilanRestricted ? { knowledgeEffects } : {}),
     });
   }
   if (!ctx.project) return out;
@@ -944,6 +951,23 @@ export type TurnResult = {
     mandateNote?: string | null;
     title?: string | null;
     fingerprint?: string | null;
+  } | null;
+  /**
+   * Canonical bilan recorded this turn, after ownership was confirmed.
+   * Absent when Nora did not capture one. A refusal is not a business status.
+   */
+  realizationBilan?: {
+    result: "created" | "already_recorded" | "complemented" | "rectified" | "conflict" | "refused" | "not_written";
+    attemptId: string;
+    contentFingerprint: string | null;
+    reason: string | null;
+    /** True when the admitted operation has a durable row. Restriction does not clear it. */
+    effectRecorded?: boolean;
+    /** True when that row exists and its text is withheld. */
+    contentRestricted?: boolean;
+    /** Present when the sentence is a projection, not a sentence inside Nora's text. */
+    notice?: "projection";
+    label?: string | null;
   } | null;
   /** C17 — cognitive work filiation for continuity / READY. */
   cognitiveWork?: {
@@ -1603,7 +1627,12 @@ export async function postUserMessageAndNora(
     });
     if (reserved.resultJson && reserved.status === "COMPLETE") {
       try {
-        const parsed = JSON.parse(reserved.resultJson) as TurnResult;
+        const parsed = JSON.parse(reserved.resultJson) as TurnResult & {
+          canonicalBilanOperation?: unknown;
+          canonicalBilanOperationStashedAt?: unknown;
+        };
+        delete parsed.canonicalBilanOperation;
+        delete parsed.canonicalBilanOperationStashedAt;
         return presentReplay({
           ...parsed,
           operationId: reserved.operationId,
@@ -1663,6 +1692,14 @@ export async function postUserMessageAndNora(
         fromJsonEffects: replayKnowledgeEffects,
       });
       const { findPersistedContractByOperation } = await import("@/domains/execution/realization-continuity");
+      const admission = readCanonicalBilanAdmission(reserved.resultJson);
+      const recoveredBilan = admission && ctx.project?.id
+          ? await (await import("@/domains/proofs/realization-bilan")).recoverPersistedBilan({
+            pilotId,
+            projectId: ctx.project.id,
+            admission: admission as import("@/domains/proofs/realization-bilan").BilanAdmission,
+          })
+        : null;
       const recoveredContract = ctx.project?.id
         ? await findPersistedContractByOperation({
             pilotId,
@@ -1705,6 +1742,17 @@ export async function postUserMessageAndNora(
         capitalisationLimit: reconstituted.capitalisationLimit,
         documentSave: reconstituted.documentSave,
         knowledgeEffects,
+        realizationBilan: recoveredBilan
+          ? {
+              ...recoveredBilan,
+              ...(storedBilanEffect(reserved.resultJson)
+                ? {
+                    notice: "projection" as const,
+                    label: storedBilanEffect(reserved.resultJson)?.label ?? null,
+                  }
+                : {}),
+            }
+          : null,
       });
     }
     return presentReplay(
@@ -1898,6 +1946,7 @@ export async function postUserMessageAndNora(
   let reply;
   let preparedContract: TurnResult["preparedContract"] = null;
   let contractPreparation: TurnResult["contractPreparation"] = null;
+  let realizationBilan: TurnResult["realizationBilan"] = null;
   let pendingContractArgs: Record<string, unknown> | null = null;
   let admittedContractFingerprint: string | null = null;
   let admittedContractProduction: import("./cursor-contract-production-tool").CursorContractProductionArgs | null = null;
@@ -2413,6 +2462,7 @@ export async function postUserMessageAndNora(
     reply.qualification ?? unavailableQualification("MISSING_QUALIFICATION", reply.content);
 
   // TV-04 / T-03 — durable qualification before first owner mutation; applied required.
+  const bilanAdmission = await admittedBilanOperation(reply.realizationBilan, reserved.commandId);
   const stashed = await stashTurnQualification({
     commandId: reserved.commandId,
     ownerToken: reserved.ownerToken,
@@ -2425,6 +2475,7 @@ export async function postUserMessageAndNora(
             production: admittedContractProduction,
           }
         : null,
+    canonicalBilanOperation: reply.status === "COMPLETE" ? bilanAdmission : null,
   });
   if (stashed.applied && pendingContractArgs && admittedContractFingerprint && ctx.project?.id) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
@@ -2483,6 +2534,66 @@ export async function postUserMessageAndNora(
         status: null,
         reason: "Propriété du tour perdue — aucune matérialisation.",
       };
+    }
+  }
+
+  if (stashed.applied && reply.status === "COMPLETE" && reply.realizationBilan && ctx.project?.id) {
+    const captured = reply.realizationBilan;
+    if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
+      try {
+        if (!bilanAdmission) {
+          realizationBilan = bilanProjection({
+            result: "not_written",
+            attemptId: captured.attemptId,
+            contentFingerprint: null,
+            reason: "ADMISSION_ABSENT",
+          });
+        } else {
+        const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
+        const consulted = (reply.observedToolSources ?? [])
+          .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
+          .map((source) => ({
+            ref: source.ref,
+            kind: source.kind,
+            coverage: source.coverage,
+            versionOrSha: source.versionOrSha ?? null,
+          }));
+        const recorded = await writeRealizationBilan({
+          pilotId,
+          projectId: ctx.project.id,
+          attemptId: bilanAdmission.attemptId,
+          write: bilanAdmission.write,
+          consulted,
+          operationAnchor: reserved.commandId,
+          turnFence: {
+            commandId: reserved.commandId,
+            ownerToken: reserved.ownerToken,
+            beforeFenceCheck: turnRaceHooks.beforeBilanFence,
+          },
+        });
+        realizationBilan = bilanProjection({
+          result: recorded.result,
+          attemptId: bilanAdmission.attemptId,
+          contentFingerprint: "bilan" in recorded ? recorded.bilan?.contentFingerprint ?? null : null,
+          reason: "reason" in recorded ? recorded.reason ?? null : null,
+          operation: bilanAdmission.operation,
+        });
+        }
+      } catch (bilanErr) {
+        realizationBilan = bilanProjection({
+          result: "not_written",
+          attemptId: captured.attemptId,
+          contentFingerprint: null,
+          reason: bilanErr instanceof Error ? bilanErr.message.slice(0, 400) : "BILAN_WRITE_FAILED",
+        });
+      }
+    } else {
+      realizationBilan = bilanProjection({
+        result: "not_written",
+        attemptId: captured.attemptId,
+        contentFingerprint: null,
+        reason: "OWNERSHIP_LOST",
+      });
     }
   }
 
@@ -5814,6 +5925,7 @@ export async function postUserMessageAndNora(
     turnCommandId: reserved.commandId,
     preparedContract,
     contractPreparation,
+    realizationBilan,
     cognitiveWork: cognitiveWorkMeta,
     noraMode: reply.mode,
     status: turnStatus === "COMPLETE" ? reply.status : turnStatus,
@@ -5955,6 +6067,34 @@ export async function postUserMessageAndNora(
       persisted ?? null,
       { projectId: ctx.project.id, pilotId },
     );
+  }
+
+  if (
+    resultPayload.turnProjection &&
+    realizationBilan &&
+    (realizationBilan.result === "created" ||
+      realizationBilan.result === "already_recorded" ||
+      realizationBilan.result === "complemented" ||
+      realizationBilan.result === "rectified") &&
+    realizationBilan.contentRestricted !== true
+  ) {
+    const already = resultPayload.turnProjection.references.some(
+      (reference) => reference.kind === "bilan" && reference.resourceId === realizationBilan.attemptId,
+    );
+    if (!already) {
+      resultPayload.turnProjection = {
+        ...resultPayload.turnProjection,
+        references: [
+          ...resultPayload.turnProjection.references,
+          {
+            kind: "bilan",
+            label: "Bilan de la réalisation",
+            resourceId: realizationBilan.attemptId,
+            available: true,
+          },
+        ],
+      };
+    }
   }
 
   if (turnRaceHooks.beforeTerminalCommit) {
@@ -6170,6 +6310,48 @@ export async function postUserMessageAndNora(
     return maskDependentTurn(resultPayload);
   }
   return resultPayload;
+}
+
+async function admittedBilanOperation(
+  submission: { attemptId: string; operation: "create" | "complement" | "rectify" } | null | undefined,
+  commandId: string,
+) {
+  if (!submission) return null;
+  const { fingerprintBilanAdmission } = await import("@/domains/proofs/realization-bilan");
+  const { attemptId, result: _ignored, ...write } = submission as {
+    attemptId: string;
+    operation: "create" | "complement" | "rectify";
+    result?: string;
+  } & import("@/domains/proofs/realization-bilan").BilanWrite;
+  void _ignored;
+  return {
+    commandId,
+    fingerprint: fingerprintBilanAdmission({ attemptId, operation: write.operation, write }),
+    attemptId,
+    operation: write.operation,
+    write,
+  };
+}
+
+function bilanOutcomeLine(result: string, operation?: string): string | null {
+  return bilanEffectLabel(result, operation);
+}
+
+function bilanProjection(input: {
+  result: NonNullable<TurnResult["realizationBilan"]>["result"];
+  attemptId: string;
+  contentFingerprint: string | null;
+  reason: string | null;
+  operation?: string;
+}): NonNullable<TurnResult["realizationBilan"]> {
+  return {
+    result: input.result,
+    attemptId: input.attemptId,
+    contentFingerprint: input.contentFingerprint,
+    reason: input.reason,
+    notice: "projection",
+    label: bilanOutcomeLine(input.result, input.operation),
+  };
 }
 
 export async function getConversationId(pilotId: string, preparationId: string) {

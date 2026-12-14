@@ -25,7 +25,6 @@ import {
   MANIFEST_MAX_BYTES,
   SDK_REPORT_MAX_BYTES,
   canonicalGitHubRepository,
-  handoffHeadingGaps,
   readHandoffIdentity,
   validateManifestText,
   parseMinimalGitPieces,
@@ -498,8 +497,7 @@ export async function collectTripleRestitution(input: {
               observedAt: new Date().toISOString(),
             });
           } else {
-          const gaps = handoffHeadingGaps(guarded.text);
-          const incomplete = assessment.kind !== "coherent" || gaps.length > 0;
+          const incomplete = assessment.kind !== "coherent";
           handoffMarkdown = guarded.text;
           handoff = state(incomplete ? "format_incomplete" : "accessible", "GIT", {
             mode: gitMode,
@@ -509,7 +507,7 @@ export async function collectTripleRestitution(input: {
             path: parsed.handoffPath,
             contentFingerprint: guarded.fingerprint,
             observedAt: new Date().toISOString(),
-            reason: assessment.reason ?? (gaps.length ? `MISSING_${gaps[0]}` : null),
+            reason: assessment.reason ?? null,
           });
           handoffInsert = {
             markdown: guarded.text,
@@ -828,8 +826,7 @@ export async function collectTripleRestitution(input: {
                     observedAt: new Date().toISOString(),
                   });
                 } else {
-                  const gaps = handoffHeadingGaps(guarded.text);
-                  const incomplete = assessment.kind !== "coherent" || gaps.length > 0;
+                  const incomplete = assessment.kind !== "coherent";
                   handoffMarkdown = guarded.text;
                   handoff = state(incomplete ? "format_incomplete" : "accessible", "GIT", {
                     mode: gitMode,
@@ -839,7 +836,7 @@ export async function collectTripleRestitution(input: {
                     path: handoffPiece.path,
                     contentFingerprint: guarded.fingerprint,
                     observedAt: new Date().toISOString(),
-                    reason: assessment.reason ?? (gaps.length ? `MISSING_${gaps[0]}` : null),
+                    reason: assessment.reason ?? null,
                   });
                   handoffInsert = {
                     markdown: guarded.text,

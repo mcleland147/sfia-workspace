@@ -1,6 +1,12 @@
 # SFIA Studio Next — Spécification fonctionnelle
 ## Contexte, méthode applicable et conduite gouvernée de Nora
 
+> As-built 14/12/2026 — N07 ACCEPTED WITH RESERVES sur b32517a5 : Nora conserve l'exclusivité cognitive, les lecteurs et budgets existants ; le bilan durable n'est pas réinjecté automatiquement dans le contexte initial. La validation LIVE de la qualité rédactionnelle concerne Procura ; les investigations naturelles au-delà de 300 000 caractères restent NOT RUN. Voir [suivi N07 §13](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). Aucun changement de la spécification validée.
+
+> As-built DEV 13/12/2026 : une lecture refusée, un index, une absence ou une empreinte divergente sont journalisés sans devenir CONSULTED. Le bilan n'est pas injecté dans le contexte initial.
+>
+> As-built DEV 13/12/2026 : Nora choisit les réalisations, décisions et trajectoires à lire. Studio contrôle l'appartenance au projet, la page et le budget. Une lecture de restitution qui s'arrête laisse une frontière d'empreinte et d'offset. Le bilan n'est pas injecté dans le contexte initial : Nora le découvre puis le lit. Le contexte initial des décisions applicables reste court.
+
 | Métadonnée | Valeur |
 | --- | --- |
 | Version documentaire | **0.4 — VALIDATED SPEC (Morris, 2026-11-02) — sélection et évolution de la méthode** |

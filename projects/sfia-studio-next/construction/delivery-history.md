@@ -1,3 +1,87 @@
+## ÉTAT COURANT — 14/12/2026 — N07 réception globale Morris
+
+**N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE.** Candidat RECETTE reçu [b32517a5](https://github.com/mcleland147/sfia-workspace/commit/b32517a53a0293bb3ca934e330e56790505ecaec), arbre web 4c2ddb9931707913885d31ea20c457b5e9bb6bf9, BUILD_ID 0s1_WdjA4fo4UekEBeRZ2, port 3200, PID 48544 rapporté, next start, schéma 032, version 0.0.0-dev. [Handoff cycle 4](https://github.com/mcleland147/sfia-workspace/blob/0caebb1cbb4a0da763ce09e74c87c00296e52da6/sfia-review-handoff/latest-chatgpt-review.md), blob 5e81e0725424339dbf1246d9c12a9fe3a5c6467a. Menu secondaire PASS, alignement Consulter PASS selon Morris ; VIS-04 CLOSED. Cycle 4 : 15 tests ciblés et 20 PG PASS, typecheck source du delta, lint ciblé, build PASS rapportés. Pas de nouveau LIVE ni de migration. Réserves acceptées : [registre §31](chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md) ; [suivi N07 §13](chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). Sauvegarde 2 883 201 octets, SHA256 85c7c7601894ee53e7703ffed3206782972161b3904190a9bc6fac345f4095d0, 414 entrées ; restauration non exécutée. Le commit documentaire ne constitue pas un nouveau build ou une promotion. Intégration Git en attente ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## ÉTAT COURANT — 14/12/2026 — N07 cycle 4, qualification intégrée
+
+Morris a reçu le cycle 3 et le lot B avec réserves. Ce cycle aligne les boutons Consulter de l'inventaire et fait tenir les cinq accès de section sur une ligne à la largeur normale de Travail. Une consultation n'est retirée des sources complémentaires que pour l'identité rapprochée, empreinte comprise. Le rapport SDK et le handoff ne sont pas présentés comme la pièce consultée lorsque l'empreinte de contenu détenue diverge. Version `0.0.0-dev`. NO RELEASE. STABLE NOT AVAILABLE. Schéma `032_human_expression_anchor`. Aucune migration.
+
+## ÉTAT COURANT — 13/12/2026 — N07 identité des pièces et menu de sections
+
+Une consultation n'est rattachée à une pièce que si l'identité détenue correspond. Une lecture partielle reste partielle. Le menu des sections occupe la largeur du panneau, et la dernière section est reconnue en bas du document. Version `0.0.0-dev`. NO RELEASE. La réponse cognitive déjà observée sur Procura n'est pas rejouée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 finition de lecture et livraison RECETTE
+
+Le texte du bilan utilise la largeur du panneau. La navigation des sections reste visible pendant la lecture. L'arborescence est plus légère. Les tests sans déclaration structurée ne sont plus présentés comme une absence de test. Les futurs bilans reçoivent une consigne de rédaction plus structurée, sans changement du contrat de sortie. Version `0.0.0-dev`. NO RELEASE.
+
+## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX et livraison RECETTE
+
+Une production n'est ouverte que si le dépôt, le chemin et le commit forment une seule identité. Les fichiers observés ne sont plus comptés comme des documents métier. Les références de Nora ne sont plus des lignes de tests. Version `0.0.0-dev`. NO RELEASE. L'identité servie en RECETTE est celle du commit de cette livraison.
+
+## ÉTAT COURANT — 13/12/2026 — N07 lot UX/UI, RECETTE non promue
+
+Le bilan se lit dans un seul panneau : en-tête et onglets restent hors du défilement du contenu. L'analyse garde la synthèse, quatre sections séparées et le Markdown de Nora. Les livrables métier se distinguent des restitutions techniques. Le contrat s'ouvre dans une fenêtre de consultation, sans remplacer le bilan ni réduire la visionneuse. Version `0.0.0-dev`. NO RELEASE. RECETTE reste au candidat précédent tant qu'un GO de promotion n'est pas donné. UX de session authentifiée encore à confirmer par Morris.
+
+## ÉTAT COURANT — 13/12/2026 — N07 régularisation du lot A et livraison RECETTE
+
+Une erreur de permission sur un fichier d'espace n'est plus lue comme une absence historique. La phrase d'enregistrement du bilan est un résultat Studio, distinct du texte de Nora, et elle n'apparaît qu'avec la réponse terminale. Les références portées par Nora ne sont plus présentées comme des tests. Une production Git identifiable s'ouvre à son commit. Une lecture de pièce lancée sur une tentative ne s'affiche plus sur une autre. Version `0.0.0-dev`. NO RELEASE. UX-01 à UX-05 restent ouverts. Cycle 4 non ouvert. L'identité exacte servie en RECETTE est celle du commit de cette livraison, consignée dans le Review Pack.
+
+## ÉTAT COURANT — 13/12/2026 — N07 lot technique, sans finition visuelle
+
+Ouvrir un projet réutilise les contrôles de bilan dans la même requête, au lieu de relire chaque message séparément. Consulter le bilan ne recharge plus toute la page. La réponse terminale ne cumule plus « non enregistré » et « enregistré ». L'outil de Nora demande une analyse de fond, distincte de la synthèse. Les déclarations jointes au bilan apparaissent à côté des tests, sans être prises pour des vérifications. Version `0.0.0-dev`. NO RELEASE. RECETTE non promue. UX-01 à UX-05 restent ouverts. Cycle 4 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 consolidation finale et livraison RECETTE
+
+Un fichier d'espace n'est restitué que si la tentative source, le dépôt courant et l'empreinte encore lisible concordent. Une ancienne référence sans tentative source reste restreinte. Résultats ouvre le contrat exact avec le lecteur existant. Travail consulte les mêmes onglets et les mêmes pièces. Une requête réutilise les résolutions et l'indique dans Server-Timing, sans cache durable. Version `0.0.0-dev`. NO RELEASE. Cycle 4 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 consolidation des cycles 1 à 3
+
+La lecture d'un bilan ne recalcule plus deux fois les sources dérivées et ne renvoie pas le texte lorsqu'elle est restreinte. Une même requête réutilise la résolution GitHub. Le suivi lit l'enveloppe `{ reading }` : un bilan existant propose Consulter, pas Demander. Travail ouvre la même projection que Résultats. Une décision et une trajectoire consultées ne sont plus des références inconnues. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Cycle 4 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 restitution du bilan et intégration visuelle
+
+Les références `d8:` déjà enregistrées sont résolues vers le contrat, le rapport SDK, le Review Handoff ou la production détenue, avec les contrôles existants. Le préfixe n'autorise rien. Une référence inconnue reste restreinte. Le panneau de résultats reprend la hiérarchie du wireframe. Le registre n'a plus Consulter le bilan. Le suivi place une seule action bilan à droite. Demander le bilan prépare un brouillon éditable, sans envoi. Version `0.0.0-dev`. NO RELEASE. Cycle 3 non reçu.
+
+## ÉTAT COURANT — 13/12/2026 — N07 remédiation UX, diagnostic sans correction fonctionnelle
+
+Résultats n'empile plus l'ancienne lecture sous le bilan canonique. Les pièces originales restent proposées sans bilan enregistré. Travail garde son titre et un rattachement léger. Le suivi ne propose plus deux actions vers le même objet. L'activité traduit les noms d'outils. Le masquage du tour Procura `tcmd_8d159254` est diagnostiqué et non corrigé. Version `0.0.0-dev`. NO RELEASE. Cycle 3 non reçu. Cycle 4 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 livré en RECETTE pour validation Morris
+
+RECETTE sert `3592043f2` sur http://127.0.0.1:3200, build `XUY4B3TKHekRUKiJqn0ri`, processus 13069. Les données Procura sont inchangées. Une réponse qui dépend d'un bilan restreint est masquée en entier. Une pièce ouverte reste liée à sa réalisation. La validation fonctionnelle et visuelle reste à Morris. NO RELEASE.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, finalisation du parcours
+
+Le message annonce le bilan et porte une référence stable vers la tentative. La visionneuse de Travail lit cette référence. Un droit retiré retire les textes du bilan du message conservé. Résultats n'affiche pas la lecture d'une autre tentative. Version `0.0.0-dev`. NO RELEASE. Validation visuelle humaine encore attendue. Cycle 4 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, parcours du bilan
+
+Le socle du cycle 2 est reçu avec réserves. La lecture du bilan protège les sources Git, documents et contrats réellement consultés, y compris à travers un bilan antérieur. Le bail expiré redevient prenable parce que la fixture ne réouvre plus une restitution déjà close. Le Pilote consulte le même bilan depuis Résultats, avec trois onglets, et peut demander à Nora de l'établir depuis le suivi sans lancer Cursor. Version `0.0.0-dev`. NO RELEASE. Réception du cycle 3 non prononcée. Cycle 4 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, finalisation ciblée
+
+L'écriture relit l'admission stockée sur le tour. Une admission absente, divergente ou hors périmètre ne produit pas de bilan. Un effet déjà enregistré reste identifiable lorsque son texte est retiré. Les sources consultées suivent la création, le complément et la rectification. Une source complémentaire devenue inaccessible retire le texte dérivé sans effacer la ligne. La lecture du bilan et de ses livrables part du Pilote, du projet et de la tentative. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée. Cycle 3 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale
+
+L'écriture du bilan correspond à l'opération admise dans le tour. Un rejeu retrouve l'effet déjà commis sans le réécrire. Un bilan du candidat précédent, porteur des anciens marqueurs, n'est pas lu comme un jugement. Une lecture de handoff dépasse 300 000 caractères par les pages et l'extension existantes. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation
+
+Le bilan reste dans la ligne D8. Une ligne porteuse n'est pas une qualification : le marqueur `STUDIO_JUDGMENT:ABSENT` distingue l'absence de jugement d'un INDETERMINATE historique. L'écriture est tenue par le jeton du tour. Un complément rejoué après rectification ne se duplique pas. La lecture d'une section suit la page de 64 000 caractères. Version `0.0.0-dev`. NO RELEASE. Réception non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, bilan canonique
+
+Nora peut enregistrer un bilan par tentative, le compléter et le rectifier, sans verdict Studio. L'extension d'une restitution suit l'empreinte et l'offset réellement lus. Un handoff n'est plus incomplet pour un titre libre. Version `0.0.0-dev`. NO RELEASE. Le SHA est celui du commit de ce lot. Réception non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 1, régularisation de la consultation
+
+L'extension de lecture exige une limite constatée sur la source. La pagination garde l'identité quand le texte et les métadonnées partagent le budget. Les index et les lectures débitent le solde partagé. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. Réception non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 1, autonomie de consultation
+
+Nora peut, dans la conversation ordinaire, lire une réalisation pertinente, une décision et la trajectoire retenue ou proposée. L'enveloppe initiale reste 300 000 caractères. Une page supplémentaire est accordée seulement sur demande, et la consommation la compte. Version `0.0.0-dev`. NO RELEASE. Le SHA de ce candidat est celui du commit de ce lot. Le bilan N07 n'est pas persisté. Réception non prononcée.
+
 ## ÉTAT COURANT — 13/12/2026 — clôture N05–N06, intégration Git vérifiée
 
 **N05 ACCEPTED WITH RESERVES — N06 ACCEPTED WITH RESERVES — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.** N07 READY FOR SCOPING / NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

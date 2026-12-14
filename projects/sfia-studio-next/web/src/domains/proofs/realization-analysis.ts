@@ -704,6 +704,9 @@ export async function attachValidatedRealizationAnalysis(input: {
     if (locked.updatedAt.toISOString() !== input.observedUpdatedAt) {
       throw new StudioError("CONFLICT", "STALE_ANALYSIS_NOT_ATTACHED", { exposeMessage: true });
     }
+    if (locked.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")) {
+      return { attached: false, reason: "BILAN_CANONICAL_PROTECTED" };
+    }
     const limits = (() => {
       try {
         const parsed = JSON.parse(locked.limitsJson || "[]") as unknown;
@@ -798,7 +801,15 @@ export async function loadRealizationAnalysisForContinuity(input: {
     qualificationId: row.id,
     attemptId: row.attemptId,
     snapshotRef,
-    verdict: row.verdict,
+    verdict: (() => {
+      try {
+        const parsed = JSON.parse(row.limitsJson || "[]") as unknown;
+        const absent = Array.isArray(parsed) && parsed.includes("STUDIO_JUDGMENT:ABSENT");
+        return absent ? null : row.verdict;
+      } catch {
+        return row.verdict;
+      }
+    })(),
     contentAccess: access.contentAuthorized ? "authorized" : "restricted",
     analysis: consumable,
     historical: Boolean(stored),

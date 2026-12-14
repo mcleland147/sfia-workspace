@@ -1,5 +1,104 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
+## ÉTAT COURANT — 14/12/2026 — N07 réception globale Morris
+
+**N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE.** Cycles 1 à 4, lots A et B reçus avec réserves. Candidat [b32517a5](https://github.com/mcleland147/sfia-workspace/commit/b32517a53a0293bb3ca934e330e56790505ecaec), RECETTE 3200 / BUILD_ID 0s1_WdjA4fo4UekEBeRZ2 selon Cursor. Morris confirme les deux derniers contrôles : menu secondaire PASS et alignement Consulter PASS. VIS-04 CLOSED au périmètre humain testé. Les preuves de la matrice ci-dessous restent capitalisées ; la fixture du cycle 4 est complétée par cette observation humaine, sans prétendre à une campagne navigateur exhaustive. R03 divergence historique non rejoué sur données réelles : preuve déterministe et contrôle propriétaire, pas de manipulation RECETTE. COG-01 LIVE HQA ACCEPTED sur Procura ; COG-LIVE-300K NOT RUN. PERF-01 accepté en usage, métriques non mesurées. Runner SDK, compléments/rectification LIVE, réserves historiques ENV-01, dette TypeScript, TRA-01 et CA07/S6 restent ouverts ou différés selon leur périmètre. [Réception et réserves N07](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md), §13 ; [registre §31](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/registre-anomalies-simplification-realisation.md). Intégration Git en attente. N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED. Aucune clôture globale du programme.
+
+## ÉTAT COURANT — 14/12/2026 — N07 cycle 4, qualification intégrée
+
+LOT A, LOT B et le cycle 3 sont acceptés par Morris avec réserves. Ce cycle qualifie le delta, sans rejouer les productions Nora ni les recettes déjà faites. La réception globale de N07 reste à Morris. N08 n'est pas ouvert.
+
+| Exigence | Oracle | Preuve capitalisée | Contrôle de ce cycle | Résultat | Limite |
+| --- | --- | --- | --- | --- | --- |
+| Demande, activité, bilan durable | V0.14 §§3.5, 6.5, 9.1 | COG-01 HQA, scénario Procura observé | Non rejoué | HQA au périmètre observé | Non généralisé |
+| Un bilan par tentative, sans verdict préalable | V0.14 §9.1 | PostgreSQL des cycles 2 à 3 | 20 tests PostgreSQL, premier passage | PASS | Pas de nouvelle production LIVE |
+| Même projection sur les surfaces | V0.14 §9.4 | Recette Morris des cycles 3 | Composant partagé conservé | HQA + IMPLEMENTED | Session de ce delta non authentifiée |
+| Trois onglets et pièces | V0.14 §4.7 | Recette Morris du lot B | Boutons et menu seulement | HQA antérieur, delta mesuré en fixture | REVIEW INCONCLUSIVE pour Procura |
+| Identité exacte des consultations | V0.14 §9.3 | Cycle 3, candidat 346376666 | Empreinte SDK et handoff, retrait par identité | PASS unitaire | Empreinte absente : pas d'attribution de contenu |
+| Couverture partielle | Décision 12/12 lecture progressive | Cycle 3 | Plusieurs PARTIAL restent partielles ; DENIED n'est pas une consultation | PASS | — |
+| Droits et confinement | V0.14 §§9.3, 9.6 | Cycles 2 et 3, PostgreSQL | Suite PostgreSQL du bilan, dont masque et workspace | PASS | Pas de nouveau retrait GitHub LIVE |
+| Pagination 64 000 | V0.14 §9.2 | Lecture déterministe au-delà de 300 000 | Non rejouée | BEHAVIOR PROVEN en test | LIVE au-delà de 300 000 : NOT RUN |
+| Performance | V0.14 §9.4 | Usage Morris, cache par requête | Aucune lecture Git ajoutée | HQA d'usage | Durées non mesurées |
+| N05/N06 | Contrat exact, trois restitutions | Réceptions antérieures | Suite du bilan, sans campagne ML5 entière | PASS sur le delta | TRA-01 et CA07/S6 différés |
+
+Le fichier `suivi-travaux-bilan-realisation.md` demeure sur `docs/next-realization-bilan` au SHA `354b1c94`. Il n'est pas recopié ici.
+
+## ÉTAT COURANT — 13/12/2026 — N07 provenance des pièces, revue finale en attente
+
+La consultation affichée suit l'identité exacte détenue. La qualité cognitive du scénario Procura déjà observé n'est pas rejouée. LOT A reste accepté avec réserves.
+
+## ÉTAT COURANT — 13/12/2026 — N07 finition livrée, revue visuelle finale en attente
+
+La lecture du bilan est élargie et la navigation des sections reste en place. La qualité rédactionnelle des futurs bilans n'est pas encore observée en production réelle. LOT A reste accepté avec réserves.
+
+## ÉTAT COURANT — 13/12/2026 — N07 régularisation UX livrée, revue visuelle en attente
+
+Les corrections d'identité et de présentation sont livrées pour revue dans l'application. La conformité visuelle du parcours Procura n'est pas prononcée avant l'observation de Morris. LOT A reste accepté avec réserves.
+
+## ÉTAT COURANT — 13/12/2026 — N07 lot UX/UI, comparaison visuelle partielle
+
+La référence HTML et le composant de lecture ont été rendus dans un navigateur. La session RECETTE authentifiée n'a pas été recapturée. LOT A reste accepté avec réserves. RECETTE non promue.
+
+## ÉTAT COURANT — 13/12/2026 — N07 régularisation, validation Morris en RECETTE
+
+Les correctifs de confinement, de réponse terminale et de lecture des pièces sont dans le candidat livré. La fluidité sur Procura, la qualité cognitive LIVE et le parcours conversationnel réel restent à observer par Morris. UX-01 à UX-05 restent ouverts. S6 / CA07 LIVE NOT RUN.
+
+## ÉTAT COURANT — 13/12/2026 — N07 lot technique DEV, UX différée
+
+La lenteur d'ouverture est traitée par la réutilisation des contrôles et par une navigation interne. La qualité cognitive LIVE n'est pas encore observée : le contrat de production est ajusté, pas une nouvelle réponse Nora. UX-01 à UX-05 restent ouverts. RECETTE reste au candidat précédent tant que Morris n'a pas donné un nouveau GO. S6 / CA07 LIVE NOT RUN.
+
+## ÉTAT COURANT — 13/12/2026 — N07 consolidation finale, validation Morris en RECETTE
+
+Les contrôles workspace suivent le lecteur propriétaire. Le JSON restreint ne porte pas l'analyse. Le cache de requête est observé par les compteurs loads/reuses, pas par une durée murale RECETTE antérieure. Les captures visuelles restent à Morris. S6 / CA07 LIVE NOT RUN. Réception N07 non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 consolidation, validation visuelle encore ouverte
+
+Le candidat technique corrige l'enveloppe du suivi, la fuite possible d'un texte restreint, et les références de décision et de trajectoire. La mesure murale RECETTE n'a pas été refaite : RECETTE est protégée. Le gain déterministe est la réutilisation d'une résolution par requête. UX VALIDATED n'est pas déclaré. S6 / CA07 LIVE reste DEFERRED. Réception N07 non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 restitution D8, validation visuelle encore à Morris
+
+Les lecteurs D8 journalisent une identité contrôlable. Un bilan historique au format `d8:` redevient lisible lorsque le contrat, le rapport, le handoff et la production restent autorisés. Le retrait du lien Git masque à nouveau la réponse et son rejeu. La validation visuelle du panneau reste à Morris. Réception du cycle 3 non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 remédiation UX, correction fonctionnelle non faite
+
+La composition des résultats, de Travail, du suivi et de l'activité est reprise. Le tour Procura `tcmd_8d159254` a produit le bilan `rqual_e67d971b` ; la réponse `msg_a38ff5ce` est masquée à la lecture parce que ses sources `d8:` sont inconnues du contrôle. Cette restriction n'est pas modifiée. Réception du cycle 3 non prononcée. UX non validée par Morris.
+
+## ÉTAT COURANT — 13/12/2026 — N07 en RECETTE, validation Morris en attente
+
+Une paraphrase dépendant d'un bilan dont une source Git est retirée est masquée, y compris au rejeu COMPLETE. La pièce affichée porte la tentative sélectionnée. RECETTE `3592043f2` sert Procura sans nouvelle tentative. Nora LIVE n'a pas été appelée par l'intégrateur.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, finalisation, validation visuelle en attente
+
+La référence du bilan, le retrait du texte restreint dans le message, et le refus d'une lecture tardive sont exercés hors navigateur. Playwright 3101 a démarré, puis le scénario Travail existant n'a pas trouvé le texte `deterministic-fixture`. Les écrans du bilan restent à observer sur DEV. Réception non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 3, parcours du bilan, non reçu
+
+Gate A exercé sur PostgreSQL isolé : droits Git, document et contrat, admission non substituable, bail de restitution. Le parcours nominal lit le bilan canonique. Nora LIVE et la qualification visuelle complète du runtime restent à distinguer de ces preuves. Réception non prononcée. Cycle 4 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, finalisation ciblée, non reçu
+
+Les oracles PostgreSQL du bilan couvrent l'admission relue, la reprise d'un effet dont le texte est retiré, une source complémentaire devenue inaccessible, et la composition des livrables depuis le dossier détenu. Nora LIVE, le navigateur et CA07 restent NOT RUN. Réception non prononcée. Cycle 3 non ouvert.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, régularisation finale, non reçu
+
+Neuf tests PostgreSQL du bilan PASS, dont le rejeu sans réécriture, l'ancien porteur sans jugement, et la lecture d'un Review Handoff au-delà de 300 000 caractères avec extension. Nora LIVE et le navigateur restent NOT RUN. Réception non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2 régularisé, non reçu
+
+La ligne D8 d'un bilan sans jugement porte `STUDIO_JUDGMENT:ABSENT`. Un INDETERMINATE historique sans ce marqueur reste un jugement. L'écriture refuse une tentative seulement préparée, un contrat non corrélé et un tour dont le jeton a disparu. Un tour scripté a enregistré un bilan, puis la lecture paginée a repris une analyse longue. Nora LIVE reste NOT RUN. Réception non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 2, bilan canonique, non reçu
+
+Le bilan d'une tentative s'enregistre sans qualification Studio préalable. La colonne verdict reste un contenant technique lorsqu'elle vaut INDETERMINATE et que le marqueur de bilan est présent. Une qualification historique CONFORMING n'est pas convertie ni effacée. L'écriture a lieu après confirmation de la propriété du tour. La preuve PostgreSQL couvre la création, le rejeu, le complément, la rectification, le conflit et la conservation de l'avis antérieur. La mobilisation naturelle LIVE de Nora, y compris au-delà de 300 000 caractères, reste NOT RUN. Réception non prononcée. N08 NOT RUN. NO RELEASE.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 1 régularisé, non reçu
+
+L'extension de consultation dépend d'une limite de lecture constatée. Les lecteurs de décision, de trajectoire et de réalisation sont éprouvés sur PostgreSQL isolé. La mobilisation naturelle de Nora au-delà de 300 000 caractères reste NOT RUN. Réception non prononcée.
+
+## ÉTAT COURANT — 13/12/2026 — N07 cycle 1 en construction DEV
+
+Cycle 1 seulement : consultation autonome et continuation de lecture bornée. Pas de bilan persisté, pas de parcours UX, pas de réception N07. N05 et N06 restent ACCEPTED WITH RESERVES. N08 NOT RUN. NO RELEASE. Le checkpoint d'intégration ci-dessous reste historique.
+
 ## ÉTAT COURANT — 13/12/2026 — gate d'intégration N05–N06 validé
 
 **N05 ACCEPTED WITH RESERVES — N06 ACCEPTED WITH RESERVES — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.** N07 READY FOR SCOPING / NOT OPENED ; N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.

@@ -1278,8 +1278,8 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     contractId: plan.contractId,
     contractVersion: plan.contractVersion,
     contractFingerprint: plan.contractFingerprint,
-    qualificationPresent: Boolean(existingQual),
-    noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown),
+    qualificationPresent: Boolean(existingQual) && !String(existingQual?.limitsJson ?? "").includes("STUDIO_JUDGMENT:ABSENT"),
+    noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown) && !existingQual?.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n"),
     handoffIntegrityHash: access.handoff?.integrityHash ?? null,
     handoffExpectation: expectations.handoffExpectation,
     productionsExpectation: expectations.productionsExpectation,
@@ -1301,7 +1301,9 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     live = { ...live, studioQualificationObservations: observations };
   }
   const q = {
-    verdict: existingQual?.verdict ?? null,
+    verdict: existingQual && !String(existingQual.limitsJson ?? "").includes("STUDIO_JUDGMENT:ABSENT")
+      ? existingQual.verdict
+      : null,
     criteria: [] as CriterionEvaluation[],
     limits: ["FACTUAL_RECEPTION_NO_AUTOMATIC_BUSINESS_VERDICT"],
     rubrics: [] as unknown[],
@@ -1348,7 +1350,9 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
   const opinionAlreadyAttached =
     parseRealizationAnalysis(existingQual?.limitsJson)?.provenance === "NORA_COGNITIVE" ||
     parseRealizationAnalysis(existingQual?.limitsJson)?.provenance === "NORA_SUBSTITUTE";
-  if (existingQual && !opinionAlreadyAttached) {
+  if (existingQual?.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n")) {
+    limits.push("BILAN_CANONICAL_PRESERVED");
+  } else if (existingQual && !opinionAlreadyAttached) {
     if (wantCognitive) {
       try {
         const conducted = await analyzePersistedRealization({
@@ -1473,8 +1477,8 @@ export async function runAutonomousRestitutionAfterTerminal(input: {
     contractId: plan.contractId,
     contractVersion: plan.contractVersion,
     contractFingerprint: plan.contractFingerprint,
-    qualificationPresent: Boolean(existingQual),
-    noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown),
+    qualificationPresent: Boolean(existingQual) && !String(existingQual?.limitsJson ?? "").includes("STUDIO_JUDGMENT:ABSENT"),
+    noraAnalysisPresent: Boolean(existingQual?.noraAnalysisMarkdown) && !existingQual?.noraAnalysisMarkdown?.startsWith("nora-realization-bilan/v1\n"),
     handoffIntegrityHash: access.handoff?.integrityHash ?? null,
     handoffExpectation: expectations.handoffExpectation,
     productionsExpectation: expectations.productionsExpectation,

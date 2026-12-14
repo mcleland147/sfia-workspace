@@ -5,10 +5,12 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
-import { RealizationContextPanel } from "@/components/figma/RealizationContextPanel";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
+import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
+import type { CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
 import { TravailViewer, type TravailViewerResource } from "@/components/figma/TravailViewer";
 import { ContractViewer, type ContractViewerModel } from "@/components/figma/ContractViewer";
+import { ConsultationWindow } from "@/components/figma/ConsultationWindow";
 import { D6ConfirmLaunch } from "@/components/figma/D6ConfirmLaunch";
 import {
   authorizationOutcome,
@@ -394,6 +396,7 @@ export default function ProjectPage() {
   const [viewerEnlarged, setViewerEnlarged] = useState(false);
   /** D09/H02 — technical contract in Travail 50/50; D6 Oui/Non depuis Travail lorsque READY. */
   const [contractViewer, setContractViewer] = useState<ContractViewerModel | null>(null);
+  const [contractAsWindow, setContractAsWindow] = useState(false);
   const [executionContractId, setExecutionContractId] = useState<string | null>(null);
   useEffect(() => {
     if (searchParams.get("surface") !== "execution") return;
@@ -501,6 +504,7 @@ export default function ProjectPage() {
   const [readingProvenanceJson, setReadingProvenanceJson] = useState<string | null>(null);
   const [unresolvedPending, setUnresolvedPending] = useState<ThreadPendingTurn | null>(null);
   const draftVersionRef = useRef(0);
+  const offeredDraftRef = useRef<string | null>(null);
   const pilotIdRef = useRef<string | null>(null);
   const preparationIdRef = useRef<string | null>(null);
   const projectIdRef = useRef(params.projectId);
@@ -773,6 +777,54 @@ export default function ProjectPage() {
     setViewerEnlarged(false);
   }, [params.projectId]);
 
+  function openTravailWithRealization(att: {
+    intent?: "ask-bilan" | "discuss-bilan" | "return";
+    displayTitle?: string | null;
+    contractVersion?: number | null;
+    statusLabel?: string | null;
+    attemptId: string;
+    contractId?: string | null;
+    handoffId?: string | null;
+    dossierVersion?: number | string | null;
+    verdictD8?: string | null;
+    noraKind?: string | null;
+    fingerprint?: string | null;
+    pieces?: string[] | null;
+    snapshotRef?: string | null;
+    qualificationId?: string | null;
+  }) {
+    setDossierAttachment({
+      attemptId: att.attemptId,
+      contractId: att.contractId ?? null,
+      contractVersion: att.contractVersion ?? null,
+      displayTitle: att.displayTitle ?? null,
+      discussionIntent: att.intent ?? null,
+      handoffId: att.handoffId ?? null,
+      dossierVersion: att.dossierVersion ?? null,
+      verdictD8: att.verdictD8 ?? null,
+      noraKind: att.noraKind ?? null,
+      fingerprint: att.fingerprint ?? null,
+      pieces: att.pieces ?? null,
+      snapshotRef: att.snapshotRef ?? null,
+      qualificationId: att.qualificationId ?? null,
+    });
+    if (att.intent === "ask-bilan" || att.intent === "discuss-bilan") {
+      const next = realizationBilanDraft({
+        intent: att.intent,
+        title: att.displayTitle || "cette réalisation",
+        contractVersion: att.contractVersion ?? null,
+        statusLabel: att.statusLabel ?? null,
+      });
+      const offered = offerComposerDraft(draft, offeredDraftRef.current, next);
+      if (offered !== draft) {
+        offeredDraftRef.current = next;
+        setDraft(offered);
+        persistDraft(offered);
+      }
+    }
+    selectSurface("travail");
+  }
+
   function persistDraft(text: string) {
     if (!pilotId) return;
     draftVersionRef.current += 1;
@@ -795,6 +847,7 @@ export default function ProjectPage() {
     commitViewer(null);
     setViewerEnlarged(false);
     setContractViewer(null);
+    setContractAsWindow(false);
     setContractInstructionExpanded(false);
   }
 
@@ -1125,7 +1178,7 @@ export default function ProjectPage() {
     }
   }
 
-  async function openContractViewer(contractId: string) {
+  async function openContractViewer(contractId: string, options?: { keepViewer?: boolean; presentation?: "window" | "aside" }) {
     try {
       const res = await fetch(`/api/projects/${params.projectId}/realization/contracts`);
       const j = (await res.json().catch(() => ({}))) as {
@@ -1161,8 +1214,10 @@ export default function ProjectPage() {
         setStatus("Contrat introuvable pour la visionneuse Travail");
         return;
       }
-      commitViewer(null);
-      setViewerEnlarged(false);
+      const asWindow = options?.presentation === "window";
+      if (!options?.keepViewer && !asWindow) commitViewer(null);
+      if (!asWindow) setViewerEnlarged(false);
+      setContractAsWindow(asWindow);
       setContractInstructionExpanded(false);
       setReadyContracts(
         (j.contracts ?? [])
@@ -1344,6 +1399,47 @@ export default function ProjectPage() {
     if (ref.kind === "contract" && ref.resourceId) {
       viewerOpenRef.current = false;
       await openContractViewer(ref.resourceId);
+      return;
+    }
+
+    if (ref.kind === "bilan" && ref.resourceId) {
+      try {
+        const res = await fetch(`/api/projects/${params.projectId}/realization/attempts/${ref.resourceId}/bilan`);
+        const body = (await res.json().catch(() => ({}))) as {
+          reading?: CanonicalBilanReadingData;
+        };
+        if (seq !== viewerRequestSeqRef.current || projectIdAtStart !== params.projectId) return;
+        const reading = body.reading ?? null;
+        applyViewerIfCurrent(
+          seq,
+          {
+            kind: "bilan",
+            title: reading?.identity.contractTitle || ref.label,
+            attemptId: ref.resourceId,
+            markdown: null,
+            reading,
+            available: Boolean(res.ok && reading),
+            unavailableReason: !res.ok
+              ? "La lecture du bilan a échoué."
+              : "La lecture du bilan n'a pas abouti.",
+          },
+          projectIdAtStart,
+        );
+      } catch {
+        if (seq !== viewerRequestSeqRef.current) return;
+        applyViewerIfCurrent(
+          seq,
+          {
+            kind: "bilan",
+            title: ref.label,
+            attemptId: ref.resourceId,
+            markdown: null,
+            available: false,
+            unavailableReason: "La lecture du bilan a échoué.",
+          },
+          projectIdAtStart,
+        );
+      }
       return;
     }
 
@@ -2290,7 +2386,7 @@ export default function ProjectPage() {
       if (retry.ok) {
         setMessages((j.messages as Msg[]) ?? []);
         const effect = j.pilotageEffect as PilotageEffectView | undefined;
-        const tp = withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation);
+        const tp = withBilanEffect(withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation), j.realizationBilan);
         if (tp) upsertTurnProjection(tp);
         applyCognitiveRecoveryFromDurable({
           status: String(j.status ?? ""),
@@ -3071,6 +3167,21 @@ export default function ProjectPage() {
     });
   }
 
+  function withBilanEffect(tp: TurnProjection | null, raw: unknown): TurnProjection | null {
+    if (!tp || !raw || typeof raw !== "object") return tp;
+    const value = raw as { notice?: unknown; label?: unknown; attemptId?: unknown; result?: unknown };
+    if (value.notice !== "projection" || typeof value.label !== "string" || !value.label.trim()) return tp;
+    if (typeof value.attemptId !== "string" || !value.attemptId.trim()) return tp;
+    return {
+      ...tp,
+      bilanEffect: {
+        label: value.label.trim(),
+        attemptId: value.attemptId,
+        result: typeof value.result === "string" ? value.result : "",
+      },
+    };
+  }
+
   function withContractPreparation(tp: TurnProjection | null, raw: unknown): TurnProjection | null {
     if (!tp || !raw || typeof raw !== "object") return tp;
     const value = raw as {
@@ -3627,7 +3738,7 @@ export default function ProjectPage() {
         }
         const effect = j.pilotageEffect as PilotageEffectView | undefined;
         setPilotageStatus(formatPilotageEffect(effect, Boolean(j.humanDecisionCreated)));
-        const tp = withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation);
+        const tp = withBilanEffect(withContractPreparation(parseTurnProjection(j.turnProjection), j.contractPreparation), j.realizationBilan);
         if (tp) upsertTurnProjection(tp);
         const shouldClearDraft =
           !effectBlocked &&
@@ -3785,9 +3896,10 @@ export default function ProjectPage() {
     );
   }
 
+  const contractReplacesViewer = Boolean(contractViewer) && !contractAsWindow;
   const travailLayout =
-    contractViewer || viewer || dossierAttachment?.attemptId
-      ? viewerEnlarged && !contractViewer && !dossierAttachment?.attemptId
+    contractReplacesViewer || viewer
+      ? viewerEnlarged && !contractReplacesViewer
         ? "enlarged"
         : "split"
       : "normal";
@@ -3864,13 +3976,7 @@ export default function ProjectPage() {
   const travailHero =
     surface !== "travail"
       ? null
-      : dossierAttachment?.attemptId
-        ? {
-            kicker: "ESPACE PROJET  /  REPRENDRE AVEC NORA",
-            title: "Reprendre avec Nora",
-            sub: "Depuis un bilan, revenir au fil avec une référence jointe au message, sans déclenchement automatique.",
-          }
-        : qualificationLockActive
+      : qualificationLockActive
           ? {
               kicker: "ESPACE PROJET  /  TRAVAIL AVEC NORA",
               title: "Nora prépare votre trajectoire",
@@ -3923,6 +4029,29 @@ export default function ProjectPage() {
             : null
       }
     >
+      {contractViewer && contractAsWindow ? (
+        <ConsultationWindow
+          title={contractViewer.title || "Contrat autorisé"}
+          subtitle={`Version historique autorisée ${contractViewer.version}. L'état du contrat n'est pas l'état de la réalisation.`}
+          testId="travail-contract-window"
+          onClose={() => {
+            setContractViewer(null);
+            setContractAsWindow(false);
+            setContractInstructionExpanded(false);
+          }}
+        >
+          <ContractViewer
+            contract={contractViewer}
+            instructionExpanded={contractInstructionExpanded}
+            onToggleInstruction={() => setContractInstructionExpanded((v) => !v)}
+            onClose={() => {
+              setContractViewer(null);
+              setContractAsWindow(false);
+              setContractInstructionExpanded(false);
+            }}
+          />
+        </ConsultationWindow>
+      ) : null}
       <PersonalSpaceOpenSignal
         spaceType="project"
         spaceId={params.projectId}
@@ -3993,7 +4122,7 @@ export default function ProjectPage() {
               : undefined
           }
           aside={
-            contractViewer ? (
+            contractViewer && !contractAsWindow ? (
               <ContractViewer
                 contract={contractViewer}
                 instructionExpanded={contractInstructionExpanded}
@@ -4002,6 +4131,7 @@ export default function ProjectPage() {
                 }
                 onClose={() => {
                   setContractViewer(null);
+                  setContractAsWindow(false);
                   setContractInstructionExpanded(false);
                   setContractActionNotice("");
                   setTravailD6AttemptId(null);
@@ -4105,9 +4235,11 @@ export default function ProjectPage() {
                       }
                     : undefined
                 }
+                projectId={params.projectId}
+                onOpenBilanContract={(contractId) => {
+                  void openContractViewer(contractId, { keepViewer: true, presentation: "window" });
+                }}
               />
-            ) : dossierAttachment?.attemptId ? (
-              <RealizationContextPanel projectName={projectName} attachment={dossierAttachment} />
             ) : (
             <div className="fig-inspector" data-testid="travail-aside-inspector">
               <p className="fig-kicker">Contexte projet</p>
@@ -4539,6 +4671,11 @@ export default function ProjectPage() {
           <CursorRealizationSurface
             projectId={params.projectId}
             projectName={projectName}
+            onOpenSurface={(next, attemptId) => {
+              if (next === "publication") openRealizationFocus("publication", attemptId, "bilan");
+              else if (next === "execution") openRealizationFollowup(attemptId);
+              else openTravailWithRealization({ attemptId, intent: "return" });
+            }}
             mode="execution"
             focusContractId={executionContractId}
             onInspectionChange={setExecutionInspecting}
@@ -4552,9 +4689,7 @@ export default function ProjectPage() {
             }}
             onSurfaceHero={setExecutionFollowHero}
             onDiscussWithNora={(att) => {
-              setDossierAttachment(att);
-              // Keep composer free for the Pilote's next ask — dossier is a chip (12.09).
-              selectSurface("travail");
+              openTravailWithRealization(att);
             }}
             onPilotConsulted={(item) => {
               const kind =
@@ -4584,10 +4719,14 @@ export default function ProjectPage() {
           <CursorRealizationSurface
             projectId={params.projectId}
             projectName={projectName}
+            onOpenSurface={(next, attemptId) => {
+              if (next === "publication") openRealizationFocus("publication", attemptId, "bilan");
+              else if (next === "execution") openRealizationFollowup(attemptId);
+              else openTravailWithRealization({ attemptId, intent: "return" });
+            }}
             mode="results"
             onDiscussWithNora={(att) => {
-              setDossierAttachment(att);
-              selectSurface("travail");
+              openTravailWithRealization(att);
             }}
             onPilotConsulted={(item) => {
               const kind =

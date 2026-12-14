@@ -1,3 +1,27 @@
+# Note factuelle — 14/12/2026 — réception N07
+
+N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE sur b32517a5. Le bilan canonique reste enregistré dans la ligne D8 existante, sans verdict préalable ni nouvelle persistance. La restitution conversationnelle terminale annonce l'effet réel. Les futures productions utilisent une consigne éditoriale ciblée sur la structuration ; COG-01 LIVE HQA ACCEPTED sur le scénario Procura, pas de généralisation. Les preuves et limites, dont COG-LIVE-300K NOT RUN et compléments/rectification LIVE, figurent au [suivi N07 §13](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). Cette note as-built n'amende aucun contrat normatif.
+
+# Note factuelle — 13/12/2026 — admission relue et reprise
+
+L'écriture relit `canonicalBilanOperation` dans la transaction. L'objet passé par l'appelant ne remplace pas cette admission. Un rejeu UNKNOWN ou FAILED retrouve l'effet sans le présenter comme un tour COMPLETE. Si le texte est restreint, l'effet reste `already_recorded` et le contenu n'est pas renvoyé. Une rectification qui ne change que les références est enregistrée avec sa trace.
+
+# Note factuelle — 13/12/2026 — régularisation du bilan
+
+L'outil capture toujours les cinq textes. Studio les écrit seulement si le tour est encore possédé au moment de la transaction. La réponse indique le résultat réel : enregistré, non modifié, ou non enregistré. Elle ne recolle pas la synthèse comme preuve.
+
+# Note factuelle — 13/12/2026 — bilan canonique
+
+`submit_realization_bilan` enregistre cinq textes libres sur la tentative, dans la ligne D8 existante, sans créer de verdict. Un complément ne change pas la recommandation. Une rectification conserve le texte précédent. La relecture passe par `read_realization_bilan`. Une requalification Studio ne l'efface pas.
+
+# Note factuelle — 13/12/2026 — régularisation de la consultation
+
+Une extension n'est accordée que si une lecture de cette source s'est arrêtée sur un offset réel et que le solde est à zéro. Huit pages distinctes est un garde-fou anti-boucle, pas un nouveau plafond. Le texte est réduit pour laisser place aux métadonnées. Les spécialistes ne reçoivent ni ces lecteurs ni l'extension. La provenance passe par le journal de sources existant.
+
+# Note factuelle — 13/12/2026 — consultation autonome
+
+Le parcours ordinaire expose la liste et la lecture des réalisations, des décisions et de la trajectoire retenue ou proposée. L'enveloppe de 300 000 caractères reste le départ. `request_consultation_extension` ajoute au plus une page de 64 000 caractères pour une source et un offset non déjà étendus. La consommation est le plafond initial plus les extensions, moins le reste. La continuation après enregistrement d'un contrat ne reçoit pas cette extension. Le bilan canonique n'est pas produit ici.
+
 # Note factuelle — 12/12/2026 — lecture après enregistrement
 
 La continuation qui suit un enregistrement reçoit les lecteurs de contrat du projet. Elle ne reçoit pas l'outil qui enregistre une autre version. La préparation sait que Studio ajoute le rapport SDK et le Review Handoff : elle ne recopie pas leur texte et ne les interdit pas. Une conversation ordinaire peut lister les réalisations du projet et lire un résultat déjà disponible. Cette disponibilité n'est pas une conformité.

@@ -88,8 +88,16 @@ export function readConfinedWorkspaceFile(
     let lst;
     try {
       lst = lstatSync(next);
-    } catch {
-      return { ok: false, reason: "FILE_ABSENT", detail: rel };
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException)?.code;
+      if (code === "ENOENT") {
+        return { ok: false, reason: "FILE_ABSENT", detail: rel };
+      }
+      return {
+        ok: false,
+        reason: "OPEN_FAILED",
+        detail: code ?? "lstat",
+      };
     }
     if (lst.isSymbolicLink()) {
       // Resolve link target and require it stays inside rootReal.

@@ -30,6 +30,8 @@ export type NoraSharedComposerProps = {
     contractVersion?: number | string | null;
     dossierVersion?: number | string | null;
     verdictD8?: string | null;
+    displayTitle?: string | null;
+    discussionIntent?: "ask-bilan" | "discuss-bilan" | "return" | null;
   } | null;
   onRemoveDossierAttachment?: () => void;
   status?: string;
@@ -180,16 +182,14 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       {props.dossierAttachment?.attemptId ? (
         <div className="fig-dossier-attachment" data-testid="dossier-composer-attachment">
           <div className="fig-dossier-attachment-body">
-            <p className="fig-dossier-attachment-label">Bilan joint</p>
+            <p className="fig-dossier-attachment-label">
+              {props.dossierAttachment.discussionIntent === "discuss-bilan" ? "Bilan joint" : "Réalisation jointe"}
+            </p>
             <p className="fig-dossier-attachment-meta">
-              {props.dossierAttachment.attemptId}
+              {props.dossierAttachment.displayTitle || "Réalisation"}
               {props.dossierAttachment.contractVersion != null
-                ? ` · contrat v${props.dossierAttachment.contractVersion}`
+                ? ` · Contrat V${props.dossierAttachment.contractVersion}`
                 : ""}
-              {props.dossierAttachment.dossierVersion != null
-                ? ` · dossier v${props.dossierAttachment.dossierVersion}`
-                : ""}
-              {props.dossierAttachment.verdictD8 ? ` · ${props.dossierAttachment.verdictD8}` : ""}
             </p>
           </div>
           <button

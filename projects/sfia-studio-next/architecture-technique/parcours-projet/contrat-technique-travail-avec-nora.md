@@ -1,5 +1,15 @@
 # SFIA Studio Next — Contrat technique intégré de réalisation : Travail avec Nora
 
+> As-built 14/12/2026 — N07 reçu avec réserves sur b32517a5 : même bilan canonique dans Travail et Résultats & preuves ; trois onglets, consultation des pièces en fenêtre, maintien de la visionneuse et du brouillon sans envoi automatique. Menu secondaire en mode normal et alignement des actions d'inventaire validés par Morris. Voir [suivi N07 §13](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). Aucun changement d'autorité ni ouverture N08.
+
+> As-built 13/12/2026 : Demander le bilan prépare un brouillon éditable et rattache la réalisation. Aucun envoi automatique. Voir le suivi §51.
+>
+> As-built 13/12/2026 : Travail reste Travail. Le rattachement d'une réalisation est un bandeau retirable, sans panneau d'identifiants. Le suivi distingue demander le bilan et ouvrir les résultats. Voir le suivi §50.
+>
+> As-built DEV 13/12/2026 : Studio relit l'admission durable avant d'écrire. Les sources consultées accompagnent la création, le complément et la rectification. `consultRealizationBilan` résout l'identité, l'analyse enregistrée et les faits du dossier à partir du Pilote, du projet et de la tentative. Voir le suivi §46.
+>
+> As-built DEV 13/12/2026 : Nora capture un bilan en cinq textes. Studio l'enregistre après avoir confirmé la propriété du tour, sans verdict métier préalable. Le même bilan se relit, se complète et se rectifie. Un titre libre de Review Handoff n'est plus un motif d'incomplétude. Voir le suivi §43.
+>
 > As-built DEV 12/12/2026 : la continuation après enregistrement relit le contrat par les lecteurs existants et n'en enregistre pas un autre. Une conversation ordinaire découvre les tentatives du projet avant de lire un résultat. Le manifeste absent n'est plus affiché comme une exigence. Voir le suivi §39. Réception non prononcée.
 >
 > **Cible validée par Morris — 12/12/2026 (non implémentée).** Le [contrat d'architecture V0.2](../../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md) fixe la simplification de D7 : Travail avec Nora et Exécution conservent leurs parcours actuels et convergent sur une confirmation unique de la version exacte, suivie de l'engagement par l'API existante. Ne pas supprimer la référence inspectée encore obligatoire dans prepare/authorize, la libération de consultation, les contrôles d'autorité au point d'effet ou la reprise sans redispatch. Le texte intégral et l'empreinte historiques restent conservés ; la projection de lancement rend le Oui applicable explicite, sans élargir le mandat. Le rapport original, les productions accessibles et le dossier de résultats restent consultables indépendamment d'un verdict métier, avec continuité Nora et historique. Cette cible précise le contrat existant sans prétendre modifier son as-built ni ouvrir un nouveau chantier UX.

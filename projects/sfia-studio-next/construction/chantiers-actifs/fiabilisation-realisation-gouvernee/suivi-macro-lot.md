@@ -1,10 +1,10 @@
 # SFIA Studio Next — Suivi de la fiabilisation de la réalisation gouvernée (N05–N06)
 
-**État courant — 13/12/2026 :** N05–N06 reçus avec réserves par Morris ; intégration Git en attente. Voir §40, qui prévaut sur les checkpoints historiques. N07 non ouvert.
+**État courant — 14/12/2026 :** N05–N06 intégrés avec réserves ; N07 reçu globalement avec réserves par Morris (§61) ; intégration Git en attente. N08 NOT RUN. Les checkpoints précédents sont historiques.
 
 **Version :** v0.2 — 11/12/2026, Europe/Paris, construction DEV
 **Rattachement :** R5 / ML5 ; qualification intégrée N05 (préparation) et N06 (réalisation).  
-**Statut courant :** N05 ACCEPTED WITH RESERVES ; N06 ACCEPTED WITH RESERVES ; RECETTE fe90fc85 ; intégration Git en attente ; ML5 OPEN / R5 IN PROGRESS.
+**Statut courant :** N05/N06 ACCEPTED WITH RESERVES intégrés ; N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE ; RECETTE b32517a5 ; ML5 OPEN / R5 IN PROGRESS ; N08 NOT RUN.
 **Mode :** suivi évolutif non normatif, capitalisation des décisions déjà prises et des preuves ; ni nouvelle doctrine, ni Roadmap concurrente, ni spécification d'architecture adoptée.  
 **Autorité :** Morris arbitre et réceptionne ; ChatGPT prépare et revoit ; Cursor réalise la technique sous SFIA v2.6. Dans Studio, le Pilote autorise les effets par HumanDecision.  
 **Mandat documentaire :** GO Morris du 11/12 pour créer et publier ce seul document sur Git, emplacement délégué à ChatGPT. Contribution directe documentaire bornée (SEF §10), sur la branche dédiée `fix/next-governed-realization` créée depuis `main@c2fd6f0551ae396d07a6e1d108a7b906b1702a43`. Aucun droit de modifier main, de créer une PR, de merger ou de promouvoir n'en découle.
@@ -910,3 +910,131 @@ GO Morris de réception et consolidation documentaire sur la branche candidate ;
 Candidat RECETTE reçu `fe90fc85f78f63b28f8304b36d36c40509042930`, BUILD_ID `CFfpaMBzm6E9HZ0O0Z2fd`, port 3200, schéma 032, version 0.0.0-dev ; seuls sept documents diffèrent entre ce SHA et le merge. [Handoff de promotion](https://github.com/mcleland147/sfia-workspace/blob/d9b32d55ffb88ab8ce7c0a3072546030bee74489/sfia-review-handoff/latest-chatgpt-review.md). Aucun changement de runtime, DB, worktree ou suppression de branche réalisé par ChatGPT ; état local NON OBSERVÉ. La RECETTE reste attachée au SHA réellement livré, non au SHA de merge.
 
 Morris demande une PR exclusivement documentaire pour achever N05–N06 dans ce chat, avant reprise N07 dans un nouveau chat. Les réserves acceptées restent ouvertes, avec responsabilités et sorties du registre §12 ; aucun travail correctif résiduel imposé à N05–N06. S6 / CA07 LIVE DEFERRED BY MORRIS — NOT RUN ; S4/S5 LIVE sur 33c4cb39, RT01 PARTIAL PASS et RT02 PASS fonctionnel sur fe90fc85. Pas de nouveau test métier ni de changement de doctrine. N07 n'est ni cadré ni construit par cette clôture ; GO distinct pour sa reprise. Cette PR documentaire n'est pas encore mergée et ne vaut aucune promotion. Voir [registre §12](registre-anomalies-simplification-realisation.md). Le macro-lot de finalisation N05–N06 est reçu et intégré avec réserves ; ML5 et R5 restent ouverts.
+
+## 42. N07 cycle 1 — autonomie de consultation — 13/12/2026
+
+GO Morris de construction du cycle 1 seulement, sur `feat/next-realization-bilan`, depuis main `3532536d2a224611e99ea77f83d17d3880c1f7ca`. Le dossier V0.13 reste sur `docs/next-realization-bilan` au blob `080005b47a45807fa921ff051931cc6896834a0e`. Il n'est pas mergé ici.
+
+As-built de ce cycle : une conversation ordinaire peut lire une réalisation pertinente sans que le Pilote nomme l'identifiant, consulter une décision entière et la trajectoire retenue ou proposée, et demander une page de consultation supplémentaire. L'enveloppe initiale reste 300 000 caractères. Une extension est la page demandée, au plus 64 000 caractères, refusée si la même page est redemandée. La consommation compte les extensions. Le bilan canonique, sa persistance et son parcours ne sont pas construits. Réception N07 non prononcée. N08 NOT RUN. NO RELEASE.
+
+Régularisation du même cycle, sans nouveau chantier : l'extension n'est accordée que sur une limite de lecture constatée, le solde à zéro, l'offset réel et l'empreinte. La page réduit le texte pour garder les métadonnées. Les index débitent le budget. Le journal de sources distingue une tentative listée d'un résultat lu. Les spécialistes ne reçoivent pas ces lecteurs. La limite de huit pages reste un garde-fou transitoire, pas une politique de plafond.
+
+## 60. N07 cycle 4 — qualification intégrée — 14/12/2026
+
+Entrée reçue par Morris : LOT A et LOT B ACCEPTED WITH RESERVES — HQA. CYCLE 3 ACCEPTED WITH RESERVES — MORRIS HQA. COG-01 LIVE HQA ACCEPTED sur le scénario Procura observé. PERF-01 accepté comme usage humain, sans métrique de durée inventée.
+
+Le cycle 4 ne redessine pas N07. Il corrige l'alignement des boutons d'inventaire, le retour à la ligne du menu dans Travail, et le retrait d'une consultation sur la seule chaîne de référence. L'empreinte de contenu du SDK est celle déjà détenue. Celle du handoff est l'empreinte SHA-256 du texte déjà chargé, la même que le contrôle de restriction. L'empreinte d'intégrité du handoff n'est pas utilisée comme preuve de consultation.
+
+La branche documentaire `354b1c94` n'est pas mergée. `suivi-travaux-bilan-realisation.md` reste sur cette branche. Le dossier d'architecture V0.14 reste la référence de conception. La réception globale de N07 n'est pas prononcée. N08 NOT RUN. R6 NOT STARTED. NO RELEASE.
+
+## 59. N07 identité des pièces — 13/12/2026
+
+Rapprochement par identifiant exact. Couverture partielle conservée. Menu de sections réparti. Bouton Consulter commun. Branche documentaire 354b1c94 non mergée.
+
+## 58. N07 finition de lecture — 13/12/2026
+
+Pleine largeur, menu de sections persistant, arbre allégé, actions à droite, libellés de tests distincts, sources regroupées, consigne éditoriale du seul outil de bilan. Branche documentaire 354b1c94 non mergée. RECETTE du commit de cette section.
+
+## 57. N07 régularisation UX — identité, fichiers, tests — 13/12/2026
+
+Correspondance Git exacte ou silence. Fichiers observés sans nature métier inventée. Références Nora hors du tableau des tests. Livraison RECETTE du commit de cette section. Branche documentaire fc1e9051 non mergée.
+
+## 56. N07 lot UX/UI — lecture du bilan — 13/12/2026
+
+Référence visuelle V0.14 §4.7 rendue avant le code. Un panneau, trois onglets, fenêtre de contrat, inventaire sans le Review Handoff. La branche documentaire fc1e9051 n'est pas mergée. RECETTE non promue.
+
+## 55. N07 régularisation — confinement, effet terminal, pièces — 13/12/2026
+
+`lstat` ne traduit plus toute exception en absence. Le résultat durable du bilan est projeté à côté du texte de Nora, après l'enregistrement. Les déclarations de Nora restent des références, pas des tests. Travail ignore une réponse de pièce devenue obsolète. La documentation de la branche `02aa7fc5` n'est pas modifiée. UX-01 à UX-05 restent différés.
+
+## 54. N07 lot technique — performance, réponse unique, analyse — 13/12/2026
+
+GET projet enveloppe les contrôles dans une requête. Un même bilan n'est plus relu pour chaque message. Consulter le bilan change de surface sans rechargement complet. La ligne d'enregistrement est écrite une fois, après la persistance, et une annonce prématurée de Nora est retirée. Le contrat de l'outil distingue synthèse courte et analyse de fond. Les références déclarées ne sont pas des tests vérifiés. UX-01 à UX-05 restent différés. RECETTE non promue. Cycle 4 non ouvert.
+
+## 53. N07 consolidation finale — 13/12/2026
+
+ARCH-01a : `workspace-file:tentative:chemin` reprend les contrôles du lecteur (tentative source, droit de dépôt, workspace, empreinte si le fichier est encore lisible). `d8:read_attempt_workspace_file` sans tentative source reste refusé. Le contrat affiché est celui de la tentative, via ContractViewer. La visionneuse Travail ouvre contrat, SDK et handoff sans quitter le fil. Server-Timing `bilan` et `resolutions` décrivent la requête. TRA-01 et CA07 restent reportés. Cycle 4 non ouvert.
+
+## 52. N07 consolidation des cycles 1 à 3 — 13/12/2026
+
+Le suivi lisait `found` à la racine alors que la route renvoie `{ reading }`. Un bilan existant était donc traité comme absent. La projection restreinte ne transporte plus l'analyse. Les décisions `decision:` et `dec_`, les trajectoires `trajectory:id@revision` et les fichiers d'espace de travail sûrs sont résolus par leur propriétaire. L'inventaire GitHub et l'accès de restitution sont réutilisés dans la requête, sans cache durable. La visionneuse Travail rend la lecture canonique. Le contrat ouvert est la version de la tentative. RECETTE non touchée. Cycle 4 non ouvert. TRA-01 reste reporté.
+
+## 51. N07 restitution des références D8 et intégration visuelle — 13/12/2026
+
+Le masque de `tcmd_8d159254` venait des références `d8:` journalisées par les lecteurs. La lecture résout maintenant l'objet : contrat et empreinte, rapport SDK, handoff exact, production dont le chemin et le commit sont ceux de la tentative, puis le droit Git du dépôt. Les prochains journaux écrivent ces identités directement. Le bilan `rqual_e67d971b` n'est pas réécrit. Le panneau droit, le registre et le brouillon de demande sont ajustés. Cycle 4 non ouvert.
+
+## 50. N07 remédiation UX et diagnostic — 13/12/2026
+
+Morris n'a pas validé l'UX du candidat `3592043f2`. Ce lot retire la double surface de résultats, le titre Reprendre avec Nora, les identifiants en premier niveau et les actions dupliquées. Les trois onglets restent. Un handoff INCOMPLETE n'est pas rendu absent. La cause du masquage du tour `tcmd_8d159254` est établie : les quatre sources consultées sont des références `d8:` que le repli de `sourceRefRestricted` traite comme inconnues. Le bilan `rqual_e67d971b` et le message `msg_a38ff5ce` existent. Aucune correction de cette restriction n'est faite. Cycle 4 non ouvert.
+
+## 49. N07 livré en RECETTE — 13/12/2026
+
+Morris valide le comportement et l'IHM sur Procura en RECETTE. Le candidat figé est `3592043f2`. La base `sfia_next_recette_ml4` a été sauvegardée avant la bascule. Les comptages de projets, messages, tentatives, contrats, handoffs, qualifications et décisions sont identiques avant et après. La tentative `efx_f0794e2e` reste COMPLETED. Cycle 4 non ouvert. Réception non prononcée.
+
+## 48. N07 cycle 3 — finalisation du parcours — 13/12/2026
+
+La référence `bilan` est posée sur le tour après enregistrement. Travail l'ouvre par la lecture canonique. Le message ne recopie plus la synthèse. Si le texte devient restreint, la relecture du message le retire. Une lecture tardive ne se rend pas sous une autre tentative. Le contrat visuel V0.13 a été relu : synthèse, quatre sections, inventaire, pièces. La validation visuelle du runtime servi reste à Morris. Cycle 4 non ouvert.
+
+## 47. N07 cycle 3 — parcours du bilan — 13/12/2026
+
+Morris reçoit le socle du cycle 2 avec réserves et autorise le cycle 3. Gate A : les familles Git, document et contrat sont relues par leurs contrôles existants ; une admission déjà établie n'est plus remplacée ; le bail échouait parce que la tentative dispatchée restait marquée close. Le parcours nominal lit `consultRealizationBilan` et présente Analyse Nora, Livrables & vérifications, Sources & preuves. Le suivi peut rattacher la tentative à Travail sans produire le bilan à la place de Nora. Cycle 4 non ouvert.
+
+## 46. N07 cycle 2 — finalisation ciblée — 13/12/2026
+
+Quatre écarts de la revue sur `bcd5b286` sont repris sans rouvrir le cycle. L'admission durable est relue dans la transaction d'écriture. La reprise distingue un effet enregistré d'un texte inaccessible. La provenance des trois opérations est conservée, et un droit retiré sur une source complémentaire protège le texte qui en dépend. `consultRealizationBilan` compose l'identité, l'analyse enregistrée et les faits du dossier détenu. Le parcours visuel reste au cycle 3. Réception non prononcée.
+
+## 45. N07 cycle 2 — régularisation finale — 13/12/2026
+
+L'admission durable du bilan est l'opération écrite. Le rejeu d'un tour interrompu retrouve le bilan déjà enregistré. La continuité signale le bilan sans le réinjecter. Les sources consultées du tour sont conservées à part des déclarations de Nora. Réception non prononcée.
+
+## 44. N07 cycle 2 — régularisation — 13/12/2026
+
+Même orientation, sans migration. Le jugement Studio et le bilan Nora se lisent séparément. L'écriture du bilan vérifie le contrat enregistré, l'état de réalisation et le jeton du tour dans la même transaction. Les projections de livrables et de sources ne transforment plus les compléments en faits vérifiés. Réception non prononcée.
+
+## 43. N07 cycle 2 — bilan canonique — 13/12/2026
+
+GO Morris après acceptation du cycle 1 avec réserves. Le gate A relie la lecture D8 à l'extension, cesse de déduire CONSULTED du solde, et n'offre plus un index gratuit quand le solde est nul. Le bilan tient dans la ligne D8 existante : cinq textes, compléments, trace de rectification. La colonne verdict n'est pas un jugement lorsque le marqueur de bilan est présent. Aucune migration. Un handoff aux titres libres n'est plus classé incomplet pour ce seul motif. Le parcours visuel reste au cycle 3. Réception non prononcée.
+
+## 61. Réception globale N07 et préparation de l'intégration — 14/12/2026
+
+**N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE, 14/12/2026.** Lot A, lot B et cycles 1–4 reçus avec réserves. Candidat [b32517a5](https://github.com/mcleland147/sfia-workspace/commit/b32517a53a0293bb3ca934e330e56790505ecaec), arbre web 4c2ddb9931707913885d31ea20c457b5e9bb6bf9. [Handoff cycle 4](https://github.com/mcleland147/sfia-workspace/blob/0caebb1cbb4a0da763ce09e74c87c00296e52da6/sfia-review-handoff/latest-chatgpt-review.md), blob 5e81e0725424339dbf1246d9c12a9fe3a5c6467a. RECETTE rapportée port 3200, BUILD_ID 0s1_WdjA4fo4UekEBeRZ2, PID 48544, next start, schéma 032, version 0.0.0-dev. Morris confirme sur ce candidat : menu secondaire PASS, alignement Consulter PASS ; VIS-04 CLOSED. La décision de réception globale est explicite. Main 3532536d inchangée à l'entrée ; intégration PR/CI/merge et post-merge à réaliser. N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Les preuves et réserves sont détaillées dans [suivi N07 §13](suivi-travaux-bilan-realisation.md), [registre §31](registre-anomalies-simplification-realisation.md) et le dossier de qualification intégrée. Réconciliation : les documents de conception et de suivi de la branche documentaire sont intégrés comme contenus, sans merger cette branche ; historique technique conservé, checkpoints documentaires D42–D45 ci-dessous. Le candidat runtime reste b32517a5. Suite autorisée : intégration Git contrôlée, PR, CI, merge, CI post-merge ; puis reprise de cadrage N08 selon sources courantes. Pas de nouveau dispatch, livraison runtime ni clôture ML5/R5 impliquée.
+
+## Annexe de réconciliation — historique documentaire N07
+
+Sections D42–D45 reprises de [la branche documentaire au SHA 354b1c94](https://github.com/mcleland147/sfia-workspace/blob/354b1c94345f0178dcc89de851d55230e69322b7/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-macro-lot.md). Les numéros cités dans ces checkpoints historiques renvoient à leur snapshot d'origine ; le préfixe D évite une collision avec les sections techniques 42–60. Le §61 prévaut pour l'état courant.
+
+### D42. Transition N07 — finalisation des cycles 1–3 en cours — 13/12/2026
+
+**R5 IN PROGRESS ; ML5 OPEN ; N05/N06 ACCEPTED WITH RESERVES intégrés ; N07 IN PROGRESS ; cycle 1 reçu avec réserves ; socle cycle 2 reçu avec réserves ; cycle 3 non reçu ; cycle 4 NOT OPENED ; N08 NOT RUN ; R6 NOT STARTED ; STABLE NOT AVAILABLE ; NO RELEASE ; NOT ADOPTED.**
+
+Le suivi de N07 est individualisé dans le [dossier d'architecture V0.14](dossier-architecture-bilan-realisation.md) (blob f3f97cb6c5bd4bbba132236d8070c032b2f0037e) et le [suivi des travaux N07](suivi-travaux-bilan-realisation.md), notamment journal des cycles §2, dernière revue §8 et checkpoint de reprise §9. Le [registre global §13](registre-anomalies-simplification-realisation.md) relaie les familles d'écarts N07, sans dupliquer leur suivi détaillé ; §12 conserve les réserves N05/N06.
+
+Git distant contrôlé : main 3532536d2a224611e99ea77f83d17d3880c1f7ca ; [branche technique 7aab6522b](https://github.com/mcleland147/sfia-workspace/commit/7aab6522bdfcfccadf0812ab7b030ec2f1fb58e4), arbre web a945b8a2d7b09d6c69dd795f2b938b73d927baf4 ; [Review Handoff 3ceb1fa20](https://github.com/mcleland147/sfia-workspace/blob/3ceb1fa204cc6e04bcc5c62d661e59dffc152ad6/sfia-review-handoff/latest-chatgpt-review.md). Candidat documentaire distinct, branche docs/next-realization-bilan ; base de la capitalisation de reprise 539518e0. Dernière RECETTE rapportée 166cac546 / yxDNZ7Om1PUw1GK4o0Rt9 / port 3200 ; DEV rapporté 7aab6522b / port 3100. Etat local NON OBSERVÉ. Le dernier handoff rapporte 23 tests PASS, mais aucune preuve runtime UX ni mesure de latence. La revue ChatGPT conclut NOT READY — CONSOLIDATION PARTIAL.
+
+Morris a approuvé un dernier mandat intégré Critical (SFIA cycle 8, RUN) : A architecture/droits/performance ; B finalisation fonctionnelle ; C UX/UI ; D tests, as-built, double publication Quality DEV et Review Handoff, livraison RECETTE sous gates techniques. Le prompt Cursor a été préparé ; aucune nouvelle livraison technique ni nouveau handoff de ce mandat n'est observé au checkpoint. Ne pas relancer une exécution en doublon. Le GO couvre la publication fast-forward sur la branche technique et la promotion RECETTE bornée, pas de PR, merge, STABLE/release ni réception. Pas de nouvelle architecture ou de migration.
+
+Suite : revue du résultat réellement publié, validation Morris en RECETTE sur Procura (bilan déjà enregistré, contrat exact, pièces, trois onglets, visionneuse Travail, action de suivi et latence), actualisation du suivi et arbitrage des réserves. Ensuite décision distincte de réception cycle 3 et GO cycle 4 de qualification intégrée ; N08 reste la capacité suivante, sous son cadrage et son GO. TRA-01 (activité, traces, logs, consommation/coûts) est reporté au chantier transverse ; CA07/S6 LIVE reste DEFERRED BY MORRIS — NOT RUN. Ne pas anticiper la clôture ML5, R5 ou l'adoption.
+
+La présente consolidation est documentaire D1 sur la branche dédiée, sous demande Morris de transition vers un nouveau chat. Elle ne modifie ni SEF, ni Roadmap normative, ni dossier cible V0.14, ni code ou runtime ; aucune PR/merge/promotion effectuée par ChatGPT.
+
+### D43. Recette N07 et arbitrage de finalisation en deux lots — 13/12/2026
+
+**R5 IN PROGRESS ; ML5 OPEN ; N05/N06 ACCEPTED WITH RESERVES intégrés ; N07 IN PROGRESS, cycle 1 reçu avec réserves, socle cycle 2 reçu avec réserves, cycle 3 NOT RECEIVED, cycle 4 NOT OPENED ; N08 NOT RUN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.**
+
+Le mandat §42 a produit le candidat [da028855](https://github.com/mcleland147/sfia-workspace/commit/da02885529c4beb4437dfbf21dc7790a1b949f2a), FF depuis 7aab6522 ; [handoff 1f5d74835](https://github.com/mcleland147/sfia-workspace/blob/1f5d74835b009b2a6fe3c68364342b2a504caefd/sfia-review-handoff/latest-chatgpt-review.md). RECETTE rapportée 3200 / build 8vcV0oo16WAcmId1Yp5KD ; DEV 3100 distinct. 25 tests PG isolés rapportés PASS ; preuve de performance murale et conformité visuelle absentes. Main 3532536d inchangée. Etat local NON OBSERVÉ. La recette Morris constate régression bloquante de fluidité, analyse Nora trop condensée, réponse anticipée corrigée ensuite et écarts fonctionnels/UX résiduels. Revue indépendante et détail des preuves/écarts : [suivi N07 §10](suivi-travaux-bilan-realisation.md) et [registre §14](registre-anomalies-simplification-realisation.md).
+
+Arbitrages Morris : (1) conserver le parcours conversationnel standard, une seule réponse Nora complète après activité et persistance, sans streaming spécifique ; (2) lot A finalisation technique/fonctionnelle/cognitive/performance, puis lot B UX/UI dédié après validation A ; écarts UX maintenus ouverts, pas d'abandon du contrat V0.14 ; (3) publication du candidat source DEV complet versionné sur branche technique autorisée, vérification distante et Review Handoff engineering FULL séparé ; (4) prompt SFIA v2.6 en texte brut. Cycle 4 après réception du cycle 3, puis N08 sous GO distinct. TRA-01 et CA07/S6 restent différés, pas de migration/pivot, pas de PR/merge/promotion implicite. Le GO documentaire D1 de ce checkpoint ne vaut pas exécution ou réception ; lot A à préparer sous contrat Cursor. Aucun changement de code ni de main par ChatGPT.
+
+### D44. Validation d'usage du lot A et lancement de la finalisation UX/UI N07 — 13/12/2026
+
+**LOT A ACCEPTED WITH RESERVES — HQA ; LOT B UX/UI READY FOR EXECUTION sous mandat Cursor ; N07 IN PROGRESS / cycle 3 NOT RECEIVED / cycle 4 NOT OPENED / N08 NOT RUN ; N05/N06 ACCEPTED WITH RESERVES intégrés ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.**
+
+Candidat [53f6b44bb](https://github.com/mcleland147/sfia-workspace/commit/53f6b44bb0dbb36623143e549ca088a249ba0c0c) et [handoff 270de503](https://github.com/mcleland147/sfia-workspace/blob/270de503750fb90033c6a16d1aa7362bf646e5fd/sfia-review-handoff/latest-chatgpt-review.md), RECETTE rapportée 3200 / LUXgblMC1SCvdF5UC7Dx3. Main 3532536d inchangée. 39 tests PASS et build rapportés. Morris rapporte checklist 18/18, fluidité désormais raisonnable, consultation et continuité correctes, nouvelle production LIVE cohérente, demande de passer à UX. Les métriques PERF et certaines preuves de régression restent manquantes ; pas de qualification globale automatique. Nouvelle réserve explicite : fenêtre modale de contrat propre avec fermeture, en lieu et place de l'insertion au-dessus du bilan. Revue des captures et contrat de sortie UX-01..07 : [suivi N07 §11](suivi-travaux-bilan-realisation.md), [registre §15](registre-anomalies-simplification-realisation.md). V0.14 inchangée ; référence HTML §4.7 à rendre et comparer aux captures runtime. Lot B centré sur qualité de lecture, trois onglets, visionneuse et accès propres ; aucun changement de cognition/autorité/persistance. Publication source DEV complète et handoff FULL ; RECETTE suivante sous GO distinct. Après validation Morris du lot B, gate de réception cycle 3 puis cycle 4 et N08. TRA-01, CA07/S6 et réserves historiques maintenus. Contribution D1 sur branche documentaire, sans code, main, PR, merge ou adoption.
+
+### D45. RECETTE UX/UI et finition finale du cycle 3 N07 — 13/12/2026
+
+**LOT A ACCEPTED WITH RESERVES — HQA ; LOT B FINAL POLISH REQUIRED ; N07 IN PROGRESS / C3 NOT RECEIVED / C4 NOT OPENED / N08 NOT RUN ; R5 IN PROGRESS ; ML5 OPEN ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.**
+
+Candidat [0b69d75d](https://github.com/mcleland147/sfia-workspace/commit/0b69d75dc904f6f9dc815f29cdace71b9785881e), [handoff d09be5ca](https://github.com/mcleland147/sfia-workspace/blob/d09be5ca2e1f42812d482eba9542a381482fafcf/sfia-review-handoff/latest-chatgpt-review.md), RECETTE 3200 / CxF0CWqaPLyQGkWaYvHGx rapportée. Main 3532536d inchangée. Captures Morris : modal et visionneuse satisfaisantes au périmètre observé ; bilan amélioré, finition structure, largeur, accès rapides, sources/tests et qualité éditoriale demandée. GO Morris pour contrat intégré [suivi N07 §12](suivi-travaux-bilan-realisation.md) et [registre §16](registre-anomalies-simplification-realisation.md) ; COG-01 limité à l'éditorial des futures productions, aucune modification structurante ni régénération historique. Une seule livraison DEV source + RECETTE dans le même cycle + handoff FULL, après gates techniques ; réserves visuelles non bloquantes admises en RECETTE. Pour les prochains lots nécessitant validation utilisateur, prévoir la livraison dans le mandat initial avec autorisation spécifique, sans modifier ENV-01. Suite : recette courte, décision Morris de réception lot B/C3, puis GO distinct C4 et N08. TRA-01, CA07/S6 et réserves historiques maintenus. Contribution D1 documentaire, aucune mutation code/main, PR, merge ou adoption.

@@ -17,6 +17,7 @@ import {
   type D4ToolScope,
 } from "./d4-read-tools";
 import { buildNoraGitReadTools } from "./git-read-tools";
+import { consultationCharsConsumed } from "./consultation-budget";
 import { continuationConsultationAccess } from "./continuation-access";
 import { emitObs, newAttemptId } from "@/lib/observability";
 import { isStudioError } from "@/lib/http-errors";
@@ -212,6 +213,11 @@ export type NoraGenerateResult = {
    * Prefer this over prose / replyDraft for D7 DRAFT prepare.
    */
   cursorContractProduction?: import("./cursor-contract-production-tool").CursorContractProductionArgs | null;
+  /**
+   * Structured bilan captured this turn. The tool does not write it.
+   * Studio records it only after the turn is still owned.
+   */
+  realizationBilan?: import("./realization-bilan-tool").RealizationBilanJournal["submissions"][number] | null;
   /**
    * C24 — provider usage from Agents SDK when accessible.
    * Null fields = UNAVAILABLE / UNVERIFIED — never invented.
@@ -1247,6 +1253,8 @@ async function runLiveWithToolsInner(
   let missionTurn: { readonly id: string } | null = null;
   const parentSignal: { signal?: AbortSignal } = {};
   const contractProdJournal = createCursorContractProductionJournal();
+  const { latestRealizationBilan } = await import("./realization-bilan-tool");
+  const bilanJournal: import("./realization-bilan-tool").RealizationBilanJournal = { submissions: [] };
   const { formatSourceActivitySummary: formatLiveSourceSummary } = await import(
     "./activity-labels"
   );
@@ -1359,8 +1367,31 @@ async function runLiveWithToolsInner(
         projectId: input.toolScope.projectId,
         allowRecord: input.finalizationOnly !== true && input.continuationReadOnly !== true,
       });
-      if (consultation.recordContract) {
+      if (consultation.recordContract && policy.toolAllowlist.includes("submit_realization_bilan")) {
         tools = [...tools, buildCursorContractProductionTool(contractProdJournal)];
+        const { buildRealizationBilanTool } = await import("./realization-bilan-tool");
+        tools = [
+          ...tools,
+          buildRealizationBilanTool({
+            pilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId,
+            journal: bilanJournal,
+          }),
+        ];
+      } else if (consultation.recordContract) {
+        tools = [...tools, buildCursorContractProductionTool(contractProdJournal)];
+      }
+      if (consultation.readContract && policy.toolAllowlist.includes("read_realization_bilan")) {
+        const { buildRealizationBilanReadTool } = await import("./realization-bilan-tool");
+        tools = [
+          ...tools,
+          buildRealizationBilanReadTool({
+            pilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId,
+            budget: sharedToolBudget,
+            journal: sourceJournal,
+          }),
+        ];
       }
       if (
         consultation.readContract &&
@@ -1389,11 +1420,45 @@ async function runLiveWithToolsInner(
           pilotId: input.toolScope.pilotId,
           projectId: input.toolScope.projectId,
           budget: sharedToolBudget,
+          journal: sourceJournal,
         }).filter((candidate) => {
           const name = (candidate as { name?: unknown }).name;
           return typeof name === "string" && policy.toolAllowlist.includes(name as (typeof policy.toolAllowlist)[number]);
         });
         tools = [...tools, ...discovery];
+      }
+      if (
+        input.finalizationOnly !== true &&
+        input.continuationReadOnly !== true &&
+        (policy.toolAllowlist.includes("list_project_decisions") ||
+          policy.toolAllowlist.includes("read_project_decision") ||
+          policy.toolAllowlist.includes("read_project_trajectory") ||
+          policy.toolAllowlist.includes("request_consultation_extension"))
+      ) {
+        const { buildProjectDecisionReadTools } = await import("./decision-read-tools");
+        const { buildProjectTrajectoryReadTool } = await import("./trajectory-read-tools");
+        const { buildConsultationExtensionTool } = await import("./consultation-extension-tool");
+        const consultationTools = [
+          ...buildProjectDecisionReadTools({
+            pilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId,
+            budget: sharedToolBudget,
+            journal: sourceJournal,
+          }),
+          buildProjectTrajectoryReadTool({
+            pilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId,
+            budget: sharedToolBudget,
+            journal: sourceJournal,
+          }),
+          buildConsultationExtensionTool(sharedToolBudget, {
+            aborted: () => parentSignal.signal?.aborted === true,
+          }),
+        ].filter((candidate) => {
+          const name = (candidate as { name?: unknown }).name;
+          return typeof name === "string" && policy.toolAllowlist.includes(name as (typeof policy.toolAllowlist)[number]);
+        });
+        tools = [...tools, ...consultationTools];
       }
     }
     if (input.continuationReadOnly !== true) {
@@ -1442,6 +1507,14 @@ async function runLiveWithToolsInner(
           name.length > 0 &&
           !name.includes("web") &&
           name !== "submit_cursor_contract_production" &&
+          name !== "submit_realization_bilan" &&
+          name !== "request_consultation_extension" &&
+          name !== "list_project_decisions" &&
+          name !== "read_project_decision" &&
+          name !== "read_project_trajectory" &&
+          name !== "list_project_realizations" &&
+          name !== "read_recorded_realization" &&
+          name !== "read_realization_bilan" &&
           name !== "consulter_specialiste_lecture"
         );
       });
@@ -2206,7 +2279,7 @@ async function runLiveWithToolsInner(
           effortApplied: null,
           attempts,
           toolCallsObserved: toolsOnErr,
-          d4CharsReturned: policy.budgets.maxD4CharsReturned - initialBudget.remainingChars,
+          d4CharsReturned: consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned),
           observedToolSources: sourcesOnErr,
           usage: providerUsage ?? undefined,
           qualification: boundary.qualification,
@@ -2230,7 +2303,7 @@ async function runLiveWithToolsInner(
         effortApplied: null,
         attempts,
         toolCallsObserved: toolsOnErr,
-        d4CharsReturned: policy.budgets.maxD4CharsReturned - initialBudget.remainingChars,
+        d4CharsReturned: consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned),
         observedToolSources: sourcesOnErr,
         usage: providerUsage,
         qualification: unavailableQualification(cat.category),
@@ -2251,7 +2324,7 @@ async function runLiveWithToolsInner(
     policy.budgets.maxD4ToolCalls -
     initialBudget.remainingCalls +
     sourceJournal.operations.delegation;
-  const d4CharsReturned = policy.budgets.maxD4CharsReturned - initialBudget.remainingChars;
+  const d4CharsReturned = consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned);
 
   if (!content || qualification.status === "UNAVAILABLE") {
     return {
@@ -2304,6 +2377,7 @@ async function runLiveWithToolsInner(
     usage: providerUsage,
     qualification,
     cursorContractProduction: submittedProduction,
+    realizationBilan: latestRealizationBilan(bilanJournal),
   };
 }
 
@@ -2779,6 +2853,7 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
   // fixtureSemanticQualify / UI keys. DEV-only; does not contact the provider.
   // SIM takes precedence over LIVE even when STUDIO_E2E=1 (mustUseNoraFixture already false).
   if (isDevLane() && process.env.STUDIO_NORA_SIMULATED_PROVIDER === "1") {
+    const { scriptedRealizationBilanFor } = await import("./realization-bilan-tool");
     const scriptedTurn = scriptedContractTurnFor(input.userText);
     const sim =
       resolveProviderSimulatedQualification(input.userText) ??
@@ -2818,7 +2893,32 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
               : {}),
             workDisposition: "COMPLETE" as const,
           }
-        : null);
+        : scriptedRealizationBilanFor(input.userText)
+          ? {
+              schemaVersion: "ml4c-sem-qual-v1" as const,
+              status: "QUALIFIED" as const,
+              goal: "Produire le bilan",
+              projectIntention: "",
+              desiredOutcome: "",
+              initialScope: "",
+              proposedProjectName: "",
+              clarifications: [] as string[],
+              replyDraft: "J'examine cette réalisation.",
+              intents: [
+                {
+                  id: "sim-bilan",
+                  capabilityId: "d3.converse" as const,
+                  mode: "EXPLAIN" as const,
+                  summary: "Bilan",
+                  parameters: {},
+                  constraints: ["NO_EFFECT"],
+                  dependsOn: [] as string[],
+                  sourceEvidence: [] as string[],
+                },
+              ],
+              workDisposition: "COMPLETE" as const,
+            }
+          : null);
     if (sim) {
       const validated = validateNoraTurnQualification(
         stripVisualCompositionForFrozenReplies(sim),
@@ -2923,6 +3023,9 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
           qualification: validated.value,
           ...(scriptedTurn?.production
             ? { cursorContractProduction: scriptedTurn.production }
+            : {}),
+          ...(scriptedRealizationBilanFor(input.userText)
+            ? { realizationBilan: scriptedRealizationBilanFor(input.userText) }
             : {}),
         },
         input.ckiDelivery,

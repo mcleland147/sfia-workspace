@@ -1,5 +1,23 @@
 # SFIA Studio Next — Spécification fonctionnelle R2
 
+> As-built 14/12/2026 — N07 ACCEPTED WITH RESERVES par Morris sur b32517a5 : bilan canonique partagé, trois onglets, inventaire de productions et fichiers, consultation des pièces exactes, couverture partielle distincte, détails de provenance accessibles sous droits. Menu secondaire et alignement Consulter PASS en RECETTE. Limites de preuve historique sans empreinte conservées ; une divergence peut restreindre le bilan. Voir [suivi N07 §13](../construction/chantiers-actifs/fiabilisation-realisation-gouvernee/suivi-travaux-bilan-realisation.md). N08 non ouvert ; aucune modification normative.
+
+> As-built 13/12/2026 : une déclaration jointe au bilan reste une déclaration. La synthèse n'est pas l'analyse. Voir le suivi §54.
+>
+> As-built 13/12/2026 : un fichier d'espace n'est lisible dans le bilan que par la tentative source et le droit de dépôt. Voir le suivi §53.
+>
+> As-built 13/12/2026 : la lecture restreinte ne contient pas l'analyse. Le suivi et Travail lisent la même enveloppe. Voir le suivi §52.
+>
+> As-built 13/12/2026 : une référence d8 est résolue vers son objet et son droit. Le panneau reprend la hiérarchie du wireframe. Voir le suivi §51.
+>
+> As-built 13/12/2026 : une seule surface de résultats. Les pièces originales restent listées sans bilan. Un handoff incomplet n'est pas une absence. Le masquage d'une réponse dont les sources sont des références `d8:` est diagnostiqué, non corrigé. Voir le suivi §50.
+>
+> As-built DEV 13/12/2026 : Résultats lit le bilan canonique en trois onglets. Une source Git, un document ou un contrat consulté reste soumis à son droit courant. Voir le suivi §47.
+>
+> As-built DEV 13/12/2026 : l'écriture du bilan relit l'admission du tour. Un effet enregistré reste identifiable si son texte devient inaccessible. Une source complémentaire perdue protège le texte qui en dépend sans effacer le bilan. La lecture des livrables part des faits détenus. Voir le suivi §46.
+>
+> As-built DEV 13/12/2026 : un bilan Nora unique par tentative est enregistré sans qualification Studio préalable. Il se complète et se rectifie. Le texte courant est le texte corrigé. La trace antérieure reste. Voir le suivi du macro-lot.
+>
 > As-built DEV 12/12/2026 : une conversation ordinaire peut identifier les réalisations du projet et consulter un rapport, un Review Handoff ou une production déjà disponibles. Plusieurs tentatives ne sont pas départagées. Disponible n'est pas conforme, et conforme n'est pas accepté. La qualification de conformité reste N07. Voir le suivi §39.
 >
 > As-built DEV 12/12/2026 : le rapport original reste consultable sans JSON v1 et sans droit Git. Un fichier identifié mais non consultable ne complète pas le dossier. Le verdict historique n'est pas exposé sans le droit de ses sources. Voir le suivi §35. Le LIVE n'est pas qualifié.
