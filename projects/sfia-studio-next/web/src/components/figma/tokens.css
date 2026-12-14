@@ -999,6 +999,12 @@
   color: #e08a8a;
 }
 
+.fig-nora-live-activity-elapsed {
+  margin-left: auto;
+  color: var(--fig-muted, #8b95a8);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
 .fig-nora-live-activity-facts,
 .fig-nora-live-activity-detail-toggle {
   margin: 4px 0 0;

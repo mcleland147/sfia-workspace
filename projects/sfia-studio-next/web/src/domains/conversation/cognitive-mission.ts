@@ -155,6 +155,34 @@ const SPECIALIST_INSTRUCTIONS = [
   "Tu lis seulement le périmètre reçu et tu rends des constats avec leurs références et leurs limites.",
 ].join("\n");
 
+async function noteMissionFact(input: {
+  accounting?: SpecialistAccountingContext;
+  phase: string;
+  status: "RUNNING" | "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN";
+  summary: string;
+  detail: Record<string, unknown>;
+}): Promise<void> {
+  const conversationId = input.accounting?.conversationId;
+  const turnCommandId = input.accounting?.turnId;
+  const ownerPilotId = input.accounting?.ownerPilotId;
+  if (!conversationId || !turnCommandId || !ownerPilotId) return;
+  try {
+    const { appendActivityEvent } = await import("./activity-projection");
+    await appendActivityEvent({
+      conversationId,
+      turnCommandId,
+      ownerPilotId,
+      phase: input.phase,
+      nature: "OBSERVED",
+      status: input.status,
+      summary: input.summary.slice(0, 200),
+      detail: input.detail,
+    });
+  } catch {
+    /* a missed mission fact must not change the mission */
+  }
+}
+
 export type SpecialistAccountingContext = {
   ownerPilotId?: string | null;
   projectId?: string | null;
@@ -245,10 +273,35 @@ export function launchPreparedSpecialist(input: {
             maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
           });
           await record(signal.aborted ? "interrupted" : "succeeded");
+          await noteMissionFact({
+            accounting: input.accounting,
+            phase: "nora.mission.available",
+            status: signal.aborted ? "LIMITED" : "COMPLETED",
+            summary: signal.aborted ? "Mission interrompue" : "Résultat disponible chez le spécialiste",
+            detail: {
+              missionId,
+              actor: "SPECIALIST",
+              objective: input.mission.objective.slice(0, 240),
+              expectedResult: input.mission.expectedResult.slice(0, 240),
+              recovered: false,
+            },
+          });
           const output = result.finalOutput;
           return typeof output === "string" ? output : JSON.stringify(output ?? "");
         } catch (error) {
           await record(signal.aborted ? "interrupted" : "failed");
+          await noteMissionFact({
+            accounting: input.accounting,
+            phase: "nora.mission.failed",
+            status: signal.aborted ? "LIMITED" : "FAILED",
+            summary: signal.aborted ? "Mission interrompue" : "Mission non aboutie",
+            detail: {
+              missionId,
+              actor: "SPECIALIST",
+              objective: input.mission.objective.slice(0, 240),
+              recovered: false,
+            },
+          });
           throw error;
         }
       }),
@@ -383,34 +436,78 @@ export function buildIndependentMissionTools(input: {
         "Lance une mission de lecture bornée et rend une identité tout de suite. N'attends pas la fin de l'investigation.",
       parameters: specialistMissionSchema,
       strict: true,
-      execute: async (params) =>
-        JSON.stringify(
-          launchPreparedSpecialist({
-            turn: input.turn,
-            mission: params as SpecialistMission,
-            parentModelId: input.parentModelId,
-            parentEffort: input.parentEffort,
-            readTools: input.readTools,
-            parentSignal: input.parentSignal,
-            accounting: input.accounting,
-          }),
-        ),
+      execute: async (params) => {
+        const mission = params as SpecialistMission;
+        const launched = launchPreparedSpecialist({
+          turn: input.turn,
+          mission,
+          parentModelId: input.parentModelId,
+          parentEffort: input.parentEffort,
+          readTools: input.readTools,
+          parentSignal: input.parentSignal,
+          accounting: input.accounting,
+        });
+        await noteMissionFact({
+          accounting: input.accounting,
+          phase: launched.ok ? "nora.mission.admitted" : "nora.mission.refused",
+          status: launched.ok ? "RUNNING" : "LIMITED",
+          summary: launched.ok ? "Mission de lecture engagée" : "Mission de lecture refusée",
+          detail: {
+            missionId: launched.ok ? launched.missionId : null,
+            actor: "NORA",
+            objective: mission.objective.slice(0, 240),
+            expectedResult: mission.expectedResult.slice(0, 240),
+            reason: launched.ok ? null : launched.reason,
+            recovered: false,
+          },
+        });
+        return JSON.stringify(launched);
+      },
     }),
     tool({
       name: "recuperer_mission_lecture",
       description: "Rejoint une mission déjà lancée. Ne la relance pas.",
       parameters: z.object({ missionId: z.string() }),
       strict: true,
-      execute: async ({ missionId }) =>
-        JSON.stringify(await recoverSpecialistMission(input.turn, missionId)),
+      execute: async ({ missionId }) => {
+        const recovered = await recoverSpecialistMission(input.turn, missionId);
+        const usable = recovered.ok && recovered.state === "COMPLETED" && "result" in recovered;
+        await noteMissionFact({
+          accounting: input.accounting,
+          phase: "nora.mission.recovered",
+          status: usable ? "COMPLETED" : "LIMITED",
+          summary: usable ? "Résultat récupéré par Nora" : "Résultat non récupéré",
+          detail: {
+            missionId,
+            actor: "NORA",
+            recovered: usable,
+            state: recovered.ok ? recovered.state : "UNKNOWN",
+          },
+        });
+        return JSON.stringify(recovered);
+      },
     }),
     tool({
       name: "abandonner_mission_lecture",
       description: "Abandonne une mission de lecture si son résultat n'est plus utile.",
       parameters: z.object({ missionId: z.string() }),
       strict: true,
-      execute: async ({ missionId }) =>
-        JSON.stringify(abandonSpecialistMission(input.turn, missionId)),
+      execute: async ({ missionId }) => {
+        const abandoned = abandonSpecialistMission(input.turn, missionId);
+        await noteMissionFact({
+          accounting: input.accounting,
+          phase: "nora.mission.abandoned",
+          status: abandoned.ok ? "LIMITED" : "UNKNOWN",
+          summary: abandoned.ok ? "Abandon demandé" : "Mission inconnue",
+          detail: {
+            missionId,
+            actor: "NORA",
+            state: abandoned.ok ? abandoned.state : "UNKNOWN",
+            recovered: false,
+          },
+        });
+        return JSON.stringify(abandoned);
+      },
     }),
   ];
 }

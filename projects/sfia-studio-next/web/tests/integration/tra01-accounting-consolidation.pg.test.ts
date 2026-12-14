@@ -284,4 +284,87 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
     expect(total.kind).toBe("partial");
     if (total.kind === "partial") expect(total.value).toBe(150);
   });
+
+  it("lets a later measured request replace an earlier unmeasured aggregate", async () => {
+    const scope = `gen:unknown-first-${Date.now()}`;
+    const lane = "DEV";
+    await recordNoraProviderUsageFromRunResult({
+      runResult: {},
+      status: "uncertain",
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      generationId: scope.slice(4),
+      modelRequested: "gpt-6-luna",
+    });
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "uncertain",
+      granularity: "REQUEST",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 150,
+      outputTokens: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:request:native",
+      }),
+      limits: ["NATIVE_BRANCH_MEASURE"],
+    });
+    const rows = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.accountingScopeId, scope));
+    const native = rows.find((row) => row.limitsJson?.includes("NATIVE_BRANCH_MEASURE"));
+    const aggregate = rows.find((row) => row.granularity === "GENERATION_AGGREGATE");
+    expect(native?.accountingRole).toBe("CONTRIBUTION");
+    expect(aggregate?.accountingRole).toBe("DETAIL");
+  });
+
+  it("does not let a one-sided aggregate replace a certain request", async () => {
+    const scope = `gen:one-sided-${Date.now()}`;
+    const lane = "DEV";
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "succeeded",
+      granularity: "REQUEST",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 150,
+      outputTokens: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:request:native",
+      }),
+      limits: ["NATIVE_BRANCH_MEASURE"],
+    });
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "uncertain",
+      granularity: "GENERATION_AGGREGATE",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 500,
+      outputTokens: null,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:aggregate:partial",
+      }),
+      limits: [],
+    });
+    const rows = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.accountingScopeId, scope));
+    expect(rows.find((row) => row.granularity === "REQUEST")?.accountingRole).toBe("CONTRIBUTION");
+    expect(rows.find((row) => row.granularity === "GENERATION_AGGREGATE")?.accountingRole).toBe("DETAIL");
+  });
 });

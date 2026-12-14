@@ -35,6 +35,9 @@ export function PreparationConversation(props: {
   /** C1 / Figma 12.10 — mid-turn activity (same capability as Travail). */
   liveActivityEvents?: PrepLiveActivityEvent[];
   liveActivityHeadline?: string;
+  liveActivityStartedAt?: string | null;
+  liveActivityClosedAt?: string | null;
+  liveActivityIncomplete?: boolean;
   /** ML3 — optional linked project (dictation prefers project scope when set). */
   projectId?: string | null;
   preparationId?: string;
@@ -131,6 +134,9 @@ export function PreparationConversation(props: {
             events={liveEvents}
             headline={props.liveActivityHeadline}
             active={props.noraActivity === "preparing"}
+            startedAt={props.liveActivityStartedAt}
+            closedAt={props.liveActivityClosedAt}
+            incomplete={props.liveActivityIncomplete}
             figmaFrame="12.10"
           />
         ) : null}

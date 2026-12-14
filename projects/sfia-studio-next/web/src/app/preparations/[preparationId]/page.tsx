@@ -4,6 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { PreparationConversation } from "@/components/figma/PreparationConversation";
+import {
+  activityPageQuery,
+  drainActivityPages,
+  mergeActivityEvents,
+  readActivityPage,
+} from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { PreparationProposal } from "@/components/figma/PreparationProposal";
 import { SasCreateProgressPopup } from "@/components/figma/SasCreateProgressPopup";
@@ -99,6 +105,9 @@ export default function PreparationPage() {
     }>
   >([]);
   const [liveActivityHeadline, setLiveActivityHeadline] = useState("");
+  const [liveActivityStartedAt, setLiveActivityStartedAt] = useState<string | null>(null);
+  const [liveActivityClosedAt, setLiveActivityClosedAt] = useState<string | null>(null);
+  const [liveActivityIncomplete, setLiveActivityIncomplete] = useState(false);
   const [surface, setSurface] = useState<Surface>("travail");
   const [inspectDocId, setInspectDocId] = useState<string | null>(null);
   const [diffText, setDiffText] = useState("");
@@ -488,7 +497,10 @@ export default function PreparationPage() {
     let lastActivitySeq = 0;
     let knownTurnCommandId: string | null = null;
     const pollEpoch = ++activityPollEpochRef.current;
+    let pulling = false;
     const pollLiveActivity = async (opts?: { terminal?: boolean }) => {
+      if (pulling) return;
+      pulling = true;
       const scopeId = preparationId;
       const still = (turnReceived: string | null) =>
         activityReadStillApplies({
@@ -500,6 +512,7 @@ export default function PreparationPage() {
           turnReceived,
         });
       try {
+        if (!opts?.terminal && document.hidden) return;
         if (!still(null)) return;
         if (!knownTurnCommandId) {
           const look = await fetch(
@@ -514,62 +527,32 @@ export default function PreparationPage() {
         }
         if (!knownTurnCommandId) return;
         if (!still(null)) return;
-        const q =
-          `?limit=100${opts?.terminal || lastActivitySeq <= 0 ? "" : `&afterSequence=${lastActivitySeq}`}`;
-        const act = await fetch(
-          `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity${q}`,
-        );
-        if (!still(null)) return;
-        if (!act.ok) return;
-        type ActivityPage = {
-          events?: Array<{
-            sequence: number;
-            nature: string;
-            status: string;
-            summary: string;
-            phase: string;
-            sourceRef?: string | null;
-            detail?: Record<string, unknown> | null;
-          }>;
-          turnCommandId?: string;
-          hasMore?: boolean;
-          nextAfterSequence?: number | null;
-        };
-        const aj = (await act.json()) as ActivityPage;
-        if (!still(aj.turnCommandId ?? null)) return;
-        if (!Array.isArray(aj.events)) return;
+        const base = `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity`;
         if (opts?.terminal) {
-          const collected = [...aj.events];
-          let more = aj.hasMore === true;
-          let cursor = aj.nextAfterSequence;
-          for (let page = 0; more && cursor != null && page < 20; page += 1) {
-            const nextRes = await fetch(
-              `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity?limit=100&afterSequence=${cursor}`,
-            );
-            if (!still(null) || !nextRes.ok) break;
-            const next = (await nextRes.json()) as ActivityPage;
-            if (!still(next.turnCommandId ?? null) || !Array.isArray(next.events)) break;
-            collected.push(...next.events);
-            more = next.hasMore === true;
-            cursor = next.nextAfterSequence;
-          }
-          setLiveActivityEvents(collected);
+          const drained = await drainActivityPages(base, lastActivitySeq);
+          if (!still(drained.turnCommandId)) return;
+          setLiveActivityEvents((prev) => mergeActivityEvents(prev, drained.events));
+          setLiveActivityStartedAt(drained.startedAt);
+          setLiveActivityClosedAt(drained.closedAt);
+          setLiveActivityIncomplete(!drained.complete);
+          const last = drained.events.at(-1);
+          if (last) lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
           return;
         }
-        const batch = aj.events;
-        if (batch.length === 0) return;
-        setLiveActivityEvents((prev) => {
-          const seen = new Set(prev.map((e) => e.sequence));
-          const merged = [...prev];
-          for (const ev of batch) {
-            if (!seen.has(ev.sequence)) merged.push(ev);
-          }
-          return merged;
-        });
-        const last = batch[batch.length - 1]!;
-        lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
+        const page = await readActivityPage(
+          `${base}${activityPageQuery(lastActivitySeq > 0 ? lastActivitySeq : undefined)}`,
+        );
+        if (!page || !still(page.turnCommandId ?? null) || !Array.isArray(page.events)) return;
+        if (page.startedAt) setLiveActivityStartedAt(page.startedAt);
+        if (page.closedAt) setLiveActivityClosedAt(page.closedAt);
+        if (page.events.length === 0) return;
+        setLiveActivityEvents((prev) => mergeActivityEvents(prev, page.events ?? []));
+        const last = page.events.at(-1);
+        if (last) lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
       } catch {
         /* observational poll — does not change the turn result */
+      } finally {
+        pulling = false;
       }
     };
     const activityPollTimer = window.setInterval(() => {
@@ -650,10 +633,7 @@ export default function PreparationPage() {
       setStatus("échec réseau — intention de tour conservée");
     } finally {
       window.clearInterval(activityPollTimer);
-      await Promise.race([
-        pollLiveActivity({ terminal: true }),
-        new Promise((resolve) => window.setTimeout(resolve, 500)),
-      ]);
+      await pollLiveActivity({ terminal: true });
       if (activityPollEpochRef.current === pollEpoch) {
         activityPollEpochRef.current += 1;
       }
@@ -1164,6 +1144,9 @@ export default function PreparationPage() {
             showResumeBanner={isResumedPrep}
             liveActivityEvents={liveActivityEvents}
             liveActivityHeadline={liveActivityHeadline}
+            liveActivityStartedAt={liveActivityStartedAt}
+            liveActivityClosedAt={liveActivityClosedAt}
+            liveActivityIncomplete={liveActivityIncomplete}
             preparationId={preparationId}
             projectId={projectId}
             dictationEnabled={dictationEnabled}

@@ -5,6 +5,12 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
+import {
+  activityPageQuery,
+  drainActivityPages,
+  mergeActivityEvents,
+  readActivityPage,
+} from "@/domains/conversation/activity-client";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
 import type { CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
@@ -444,6 +450,9 @@ export default function ProjectPage() {
     }>
   >([]);
   const [liveActivityHeadline, setLiveActivityHeadline] = useState("");
+  const [liveActivityStartedAt, setLiveActivityStartedAt] = useState<string | null>(null);
+  const [liveActivityClosedAt, setLiveActivityClosedAt] = useState<string | null>(null);
+  const [liveActivityIncomplete, setLiveActivityIncomplete] = useState(false);
   /** Optimistic true so mic is usable; capability may demote to false. */
   const [dictationEnabled, setDictationEnabled] = useState(true);
   const [recentItems, setRecentItems] = useState<ProjectRecentItem[]>([]);
@@ -3308,7 +3317,10 @@ export default function ProjectPage() {
     let knownTurnCommandId: string | null = null;
     // L1.5 — fence late polls from a previous turn after this send ends.
     const pollEpoch = ++activityPollEpochRef.current;
+    let pulling = false;
     const pollLiveActivity = async (opts?: { terminal?: boolean }) => {
+      if (pulling) return;
+      pulling = true;
       const scopeId = params.projectId;
       const still = (turnReceived: string | null) =>
         activityReadStillApplies({
@@ -3320,6 +3332,7 @@ export default function ProjectPage() {
           turnReceived,
         });
       try {
+        if (!opts?.terminal && document.hidden) return;
         if (!still(null)) return;
         if (!knownTurnCommandId) {
           const look = await fetch(
@@ -3334,63 +3347,33 @@ export default function ProjectPage() {
         }
         if (!knownTurnCommandId) return;
         if (!still(null)) return;
-        const q = `?limit=100${
-          opts?.terminal || lastActivitySeq <= 0 ? "" : `&afterSequence=${lastActivitySeq}`
-        }`;
-        const act = await fetch(
-          `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity${q}`,
-        );
-        if (!still(null)) return;
-        if (!act.ok) return;
-        type ActivityPage = {
-          events?: Array<{
-            sequence: number;
-            nature: string;
-            status: string;
-            summary: string;
-            phase: string;
-            sourceRef?: string | null;
-            detail?: Record<string, unknown> | null;
-          }>;
-          turnCommandId?: string;
-          hasMore?: boolean;
-          nextAfterSequence?: number | null;
-        };
-        const aj = (await act.json()) as ActivityPage;
-        if (!still(aj.turnCommandId ?? null)) return;
-        if (!Array.isArray(aj.events)) return;
+        const base = `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity`;
         if (opts?.terminal) {
-          const collected = [...aj.events];
-          let more = aj.hasMore === true;
-          let cursor = aj.nextAfterSequence;
-          for (let page = 0; more && cursor != null && page < 20; page += 1) {
-            const nextRes = await fetch(
-              `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity?limit=100&afterSequence=${cursor}`,
-            );
-            if (!still(null) || !nextRes.ok) break;
-            const next = (await nextRes.json()) as ActivityPage;
-            if (!still(next.turnCommandId ?? null) || !Array.isArray(next.events)) break;
-            collected.push(...next.events);
-            more = next.hasMore === true;
-            cursor = next.nextAfterSequence;
-          }
-          setLiveActivityEvents(collected);
+          const drained = await drainActivityPages(base, lastActivitySeq);
+          if (!still(drained.turnCommandId)) return;
+          setLiveActivityEvents((prev) => mergeActivityEvents(prev, drained.events));
+          setLiveActivityStartedAt(drained.startedAt);
+          setLiveActivityClosedAt(drained.closedAt);
+          setLiveActivityIncomplete(!drained.complete);
+          const last = drained.events.at(-1);
+          if (last) lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
           return;
         }
-        const batch = aj.events;
-        if (batch.length === 0) return;
-        setLiveActivityEvents((prev) => {
-          const seen = new Set(prev.map((e) => e.sequence));
-          const merged = [...prev];
-          for (const ev of batch) {
-            if (!seen.has(ev.sequence)) merged.push(ev);
-          }
-          return merged;
-        });
-        const last = batch[batch.length - 1]!;
-        lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
+        const page = await readActivityPage(`${base}${activityPageQuery(lastActivitySeq > 0 ? lastActivitySeq : undefined)}`);
+        if (!page || !still(page.turnCommandId ?? null) || !Array.isArray(page.events)) return;
+        if (page.startedAt) setLiveActivityStartedAt(page.startedAt);
+        if (page.closedAt) setLiveActivityClosedAt(page.closedAt);
+        if (page.events.length === 0) return;
+        setLiveActivityEvents((prev) => mergeActivityEvents(prev, page.events ?? []));
+        const last = page.events.at(-1);
+        if (last) lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
+        if (page.hasMore && page.nextAfterSequence && page.nextAfterSequence > lastActivitySeq) {
+          lastActivitySeq = page.nextAfterSequence;
+        }
       } catch {
         /* observational poll — does not change the turn result */
+      } finally {
+        pulling = false;
       }
     };
     const activityPollTimer = window.setInterval(() => {
@@ -3880,10 +3863,7 @@ export default function ProjectPage() {
       }
     } finally {
       if (activityPollTimer != null) window.clearInterval(activityPollTimer);
-      await Promise.race([
-        pollLiveActivity({ terminal: true }),
-        new Promise((resolve) => window.setTimeout(resolve, 500)),
-      ]);
+      await pollLiveActivity({ terminal: true });
       if (activityPollEpochRef.current === pollEpoch) {
         activityPollEpochRef.current += 1;
       }
@@ -4113,6 +4093,9 @@ export default function ProjectPage() {
           activity={noraActivity}
           liveActivityEvents={liveActivityEvents}
           liveActivityHeadline={liveActivityHeadline}
+          liveActivityStartedAt={liveActivityStartedAt}
+          liveActivityClosedAt={liveActivityClosedAt}
+          liveActivityIncomplete={liveActivityIncomplete}
           status={[status, pilotageStatus].filter(Boolean).join(" · ") || undefined}
           projections={resolveActionableProjections({
             messages,

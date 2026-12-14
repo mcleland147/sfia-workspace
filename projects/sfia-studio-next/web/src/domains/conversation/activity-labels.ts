@@ -19,6 +19,9 @@ const PHASE_FALLBACKS: Array<{ match: RegExp; label: string }> = [
   { match: /^nora\.investigation$/i, label: "Investigation en cours" },
   { match: /^nora\.contract\.prepare$/i, label: "Préparation du contrat" },
   { match: /^nora\.objective$/i, label: "Orientation du travail" },
+  { match: /^nora\.purpose$/i, label: "Finalité exprimée" },
+  { match: /^nora\.mission/i, label: "Mission spécialisée" },
+  { match: /^allocation\./i, label: "Allocation cognitive" },
   { match: /^nora\.source\.d4/i, label: "Consultation documentaire" },
   { match: /^nora\.source\.git/i, label: "Consultation Git" },
   { match: /^nora\.source\.web/i, label: "Consultation web publique" },
@@ -543,7 +546,9 @@ export type ActivityGroupView = {
 };
 
 function groupKeyForPhase(phase: string): string {
-  if (/objective|investigation\.engaged/i.test(phase)) return "understand";
+  if (/objective|investigation\.engaged|purpose/i.test(phase)) return "understand";
+  if (/mission/i.test(phase)) return "mission";
+  if (/allocation/i.test(phase)) return "allocation";
   if (/source\.(git|d4|web|history)/i.test(phase)) return "sources";
   if (/effect\.(knowledge|pilotage|publication)|contract\.prepare|document|d4\.|pending|conserv/i.test(phase)) {
     return "produce";
@@ -573,6 +578,14 @@ const GROUP_META: Record<string, { title: string; description: string }> = {
   },
   work: {
     title: "Activité observée",
+    description: "",
+  },
+  mission: {
+    title: "Mission spécialisée",
+    description: "",
+  },
+  allocation: {
+    title: "Allocation cognitive",
     description: "",
   },
 };
@@ -632,7 +645,7 @@ export function buildActivityGroups(
     list.push(ev);
     byGroup.set(gk, list);
   }
-  const order = ["understand", "sources", "produce", "restitute", "work"];
+  const order = ["understand", "sources", "mission", "allocation", "produce", "restitute", "work"];
   const groups: ActivityGroupView[] = [];
   for (const key of order) {
     const list = byGroup.get(key);
@@ -862,7 +875,7 @@ export function projectNoraActivityBadge(input: {
   }
   if (anyFailed) return "Échec";
   if (anyCurrent) return "Suspendu";
-  return "Terminé";
+  return "Limite";
 }
 
 export type ActivityHistoryRead =

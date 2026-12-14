@@ -184,6 +184,79 @@ export async function assertProjectTurnActivityAccess(input: {
   }
 }
 
+const PUBLIC_DETAIL_KEYS = [
+  "kind",
+  "coverage",
+  "title",
+  "ref",
+  "operation",
+  "activityPurpose",
+  "actor",
+  "operationId",
+  "invocationId",
+  "missionId",
+  "workId",
+  "occurredAt",
+  "version",
+  "ranges",
+  "disposition",
+  "openUrl",
+  "objective",
+  "expectedResult",
+  "modelRequested",
+  "modelAdmitted",
+  "modelApplied",
+  "effort",
+  "parentMissionId",
+  "recovered",
+  "limit",
+] as const;
+
+const TERMINAL_TURN = new Set([
+  "COMPLETED",
+  "FAILED",
+  "INTERRUPTED",
+  "CANCELLED",
+  "SUSPENDED",
+  "DONE",
+  "SUCCEEDED",
+]);
+
+function redactPublicText(value: string): string {
+  return value
+    .replace(/\bsk-[A-Za-z0-9]{8,}\b/g, "[REDACTED]")
+    .replace(/\bBearer\s+[A-Za-z0-9._\-]{8,}/gi, "[REDACTED]");
+}
+
+/** Public activity detail. Raw prompts, tokens and owner fences stay on the row. */
+export function projectPublicActivityDetail(raw: Record<string, unknown>): Record<string, unknown> {
+  const detail: Record<string, unknown> = {};
+  for (const key of PUBLIC_DETAIL_KEYS) {
+    const value = raw[key];
+    if (typeof value === "string") detail[key] = redactPublicText(value).slice(0, 500);
+    else if (typeof value === "number" || typeof value === "boolean" || value == null) detail[key] = value;
+    else if (typeof value === "object") detail[key] = value;
+  }
+  return detail;
+}
+
+export function parseActivityReadQuery(url: URL): { afterSequence?: number; limit: number } {
+  const afterRaw = url.searchParams.get("afterSequence");
+  let afterSequence: number | undefined;
+  if (afterRaw != null && afterRaw !== "") {
+    if (!/^\d+$/.test(afterRaw)) {
+      throw new StudioError("INVALID_REQUEST", "afterSequence invalide");
+    }
+    afterSequence = Number(afterRaw);
+  }
+  const limitRaw = url.searchParams.get("limit");
+  if (limitRaw == null || limitRaw === "") return { afterSequence, limit: 100 };
+  if (!/^[1-9]\d*$/.test(limitRaw)) {
+    throw new StudioError("INVALID_REQUEST", "limit invalide");
+  }
+  return { afterSequence, limit: Math.min(Number(limitRaw), 200) };
+}
+
 export async function listActivityEvents(input: {
   ownerPilotId: string;
   turnCommandId: string;
@@ -219,38 +292,71 @@ export async function listActivityEvents(input: {
   const fetched = cap != null ? await ordered.limit(cap + 1) : await ordered;
   const hasMore = cap != null && fetched.length > cap;
   const rows = hasMore ? fetched.slice(0, cap!) : fetched;
+  let degraded = false;
+  const events = rows.map((r) => {
+    let raw: Record<string, unknown> = {};
+    let readable = true;
+    try {
+      const parsed = JSON.parse(r.detailJson || "{}") as unknown;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) readable = false;
+      else raw = parsed as Record<string, unknown>;
+    } catch {
+      readable = false;
+    }
+    if (!readable) degraded = true;
+    const detail = projectPublicActivityDetail(raw);
+    const actor = detail.actor;
+    return {
+      id: r.id,
+      sequence: r.sequence,
+      phase: r.phase,
+      nature: r.nature,
+      status: r.status,
+      summary: redactPublicText(r.summary),
+      detail,
+      detailReadable: readable,
+      sourceRef: r.sourceRef,
+      createdAt: r.createdAt.toISOString(),
+      recordedAt: r.createdAt.toISOString(),
+      occurredAt: typeof detail.occurredAt === "string" ? detail.occurredAt : null,
+      actor:
+        actor === "NORA" || actor === "SPECIALIST" || actor === "STUDIO" || actor === "UNKNOWN"
+          ? actor
+          : "UNKNOWN",
+      operationRef: typeof detail.operationId === "string" ? detail.operationId : null,
+      invocationRef: typeof detail.invocationId === "string" ? detail.invocationId : null,
+      missionRef: typeof detail.missionId === "string" ? detail.missionId : null,
+      workRef: typeof detail.workId === "string" ? detail.workId : null,
+    };
+  });
+  let closedAt: string | null = null;
+  if (TERMINAL_TURN.has(turn.status)) {
+    const objective = (
+      await db
+        .select({ createdAt: noraActivityEvents.createdAt })
+        .from(noraActivityEvents)
+        .where(
+          and(
+            eq(noraActivityEvents.turnCommandId, input.turnCommandId),
+            eq(noraActivityEvents.phase, "nora.objective"),
+          ),
+        )
+        .orderBy(desc(noraActivityEvents.sequence))
+        .limit(1)
+    )[0];
+    closedAt = objective?.createdAt.toISOString() ?? null;
+  }
 
   return {
     turnCommandId: turn.id,
     turnStatus: turn.status,
     generationId: turn.generationId,
+    startedAt: turn.createdAt.toISOString(),
+    closedAt,
     hasMore,
     nextAfterSequence: rows.at(-1)?.sequence ?? null,
-    events: rows.map((r) => {
-      const detail = JSON.parse(r.detailJson || "{}") as Record<string, unknown>;
-      const actor = detail.actor;
-      return {
-        id: r.id,
-        sequence: r.sequence,
-        phase: r.phase,
-        nature: r.nature,
-        status: r.status,
-        summary: r.summary,
-        detail,
-        sourceRef: r.sourceRef,
-        createdAt: r.createdAt.toISOString(),
-        recordedAt: r.createdAt.toISOString(),
-        occurredAt: typeof detail.occurredAt === "string" ? detail.occurredAt : null,
-        actor:
-          actor === "NORA" || actor === "SPECIALIST" || actor === "STUDIO" || actor === "UNKNOWN"
-            ? actor
-            : "UNKNOWN",
-        operationRef: typeof detail.operationId === "string" ? detail.operationId : null,
-        invocationRef: typeof detail.invocationId === "string" ? detail.invocationId : null,
-        missionRef: typeof detail.missionId === "string" ? detail.missionId : null,
-        workRef: typeof detail.workId === "string" ? detail.workId : null,
-      };
-    }),
+    degraded,
+    events,
   };
 }
 

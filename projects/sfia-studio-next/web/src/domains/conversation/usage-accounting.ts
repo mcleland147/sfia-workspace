@@ -230,7 +230,27 @@ type ScopeSibling = {
   accountingRole: string | null;
   limitsJson: string[] | null;
   lane: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
 };
+
+const INCOMPLETE_AGGREGATE_LIMITS = [
+  "PROVIDER_USAGE_UNAVAILABLE",
+  "TOKEN_AGGREGATES_INCOMPLETE",
+  "PER_REQUEST_USAGE_INCOMPLETE",
+  "AGGREGATE_USAGE_UNAVAILABLE",
+];
+
+/** Both sides measured, and no declared gap. One present number is not coverage. */
+function aggregateCoversScope(row: {
+  limitsJson?: string[] | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+}): boolean {
+  if (row.limitsJson?.some((item) => INCOMPLETE_AGGREGATE_LIMITS.includes(item))) return false;
+  if (row.inputTokens === undefined && row.outputTokens === undefined) return true;
+  return row.inputTokens != null && row.outputTokens != null;
+}
 
 function isAdditiveContribution(row: {
   accountingRole?: string | null;
@@ -253,8 +273,8 @@ export function decideAccountingRepresentation(input: {
   granularity: string;
   limits: readonly string[];
   lane?: string | null;
-  /** False when the incoming aggregate has no measured tokens. */
-  hasMeasuredUsage?: boolean;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
   siblings: ScopeSibling[];
 }): { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } {
   const limits = input.limits;
@@ -288,7 +308,7 @@ export function decideAccountingRepresentation(input: {
     return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
   }
   if (addingAggregate && requests.length > 0) {
-    if (input.hasMeasuredUsage !== true) {
+    if (!aggregateCoversScope(input)) {
       return {
         role: "DETAIL",
         demoteIds: [],
@@ -301,6 +321,14 @@ export function decideAccountingRepresentation(input: {
     return { role: "CONTRIBUTION", demoteIds: aggregates.map((row) => row.id), detailReason: null };
   }
   if (addingRequests && aggregates.length > 0 && !exhaustive) {
+    const covered = aggregates.filter((row) => aggregateCoversScope(row));
+    if (covered.length === 0) {
+      return {
+        role: "CONTRIBUTION",
+        demoteIds: aggregates.map((row) => row.id),
+        detailReason: null,
+      };
+    }
     return { role: "DETAIL", demoteIds: [], detailReason: "PARTIAL_NOT_REPLACEMENT" };
   }
   return keep;
@@ -899,6 +927,8 @@ export async function recordProviderUsageObservation(
         accountingRole: providerUsageObservations.accountingRole,
         limitsJson: providerUsageObservations.limitsJson,
         lane: providerUsageObservations.lane,
+        inputTokens: providerUsageObservations.inputTokens,
+        outputTokens: providerUsageObservations.outputTokens,
       })
       .from(providerUsageObservations)
       .where(eq(providerUsageObservations.accountingScopeId, input.accountingScopeId));
@@ -906,8 +936,8 @@ export async function recordProviderUsageObservation(
       granularity: input.granularity,
       limits: limitsForRow,
       lane,
-      hasMeasuredUsage:
-        input.inputTokens != null || input.outputTokens != null || input.totalTokens != null,
+      inputTokens: input.inputTokens,
+      outputTokens: input.outputTokens,
       siblings,
     });
     accountingRole = decision.role;

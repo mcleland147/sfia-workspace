@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import {
   buildActivityGroups,
+  buildActivitySources,
+  countSourceConsultations,
   projectNoraActivityBadge,
   resolveActivityDisplayHeadline,
   type ActivityLabelInput,
@@ -14,7 +16,15 @@ export type NoraLiveActivityEvent = ActivityLabelInput & {
   status: string;
   summary: string;
   phase: string;
+  createdAt?: string;
 };
+
+function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
 
 const DETAILS_PAGE = 40;
 
@@ -40,6 +50,9 @@ export function NoraLiveActivity(props: {
   active?: boolean;
   /** History keeps the same projection without the live pulse. */
   mode?: "live" | "history";
+  startedAt?: string | null;
+  closedAt?: string | null;
+  incomplete?: boolean;
   /** Figma frame id for evidence. */
   figmaFrame?: "12.01" | "12.10" | "12.01-12.10";
   className?: string;
@@ -76,22 +89,41 @@ export function NoraLiveActivity(props: {
     if (!richHistory && groups.length < 2) return null;
   }
 
-  const identified = groups.reduce(
-    (count, group) => count + group.details.filter((detail) => detail.coverage === "DISCOVERED").length,
-    0,
-  );
-  const consulted = groups.reduce(
-    (count, group) =>
-      count +
-      group.details.filter((detail) =>
-        ["CONSULTED", "VERIFIED", "COMPLETE", "DONE", "PARTIAL"].includes(detail.coverage),
-      ).length,
-    0,
-  );
-  const factSummary =
-    identified + consulted > 0
-      ? `${identified + consulted} source${identified + consulted > 1 ? "s" : ""} · ${consulted} consultée${consulted > 1 ? "s" : ""}`
-      : null;
+  const sources = buildActivitySources(events);
+  const consultations = countSourceConsultations(events);
+  const consultedSources = sources.filter((source) =>
+    ["CONSULTED", "VERIFIED", "COMPLETE", "PARTIAL"].includes(source.coverage),
+  ).length;
+  const identifiedSources = sources.filter((source) => source.coverage === "DISCOVERED").length;
+  const factBits: string[] = [];
+  if (sources.length > 0) {
+    factBits.push(`${sources.length} source${sources.length > 1 ? "s" : ""}`);
+    factBits.push(`${consultedSources} consultée${consultedSources > 1 ? "s" : ""}`);
+  }
+  if (identifiedSources > 0) factBits.push(`${identifiedSources} identifiée${identifiedSources > 1 ? "s" : ""}`);
+  if (consultations > 0) factBits.push(`${consultations} consultation${consultations > 1 ? "s" : ""}`);
+  if (props.incomplete) factBits.push("lecture incomplète");
+  const factSummary = factBits.length > 0 ? factBits.join(" · ") : null;
+  const purpose = [...events]
+    .reverse()
+    .map((event) =>
+      typeof event.detail?.activityPurpose === "string" ? event.detail.activityPurpose.trim() : "",
+    )
+    .find((value) => value.length > 0);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active || !props.startedAt) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [active, props.startedAt]);
+  const started = props.startedAt ? Date.parse(props.startedAt) : Number.NaN;
+  const closed = props.closedAt ? Date.parse(props.closedAt) : Number.NaN;
+  const elapsed =
+    Number.isFinite(started) && active
+      ? formatElapsed(now - started)
+      : Number.isFinite(started) && Number.isFinite(closed) && closed >= started
+        ? formatElapsed(closed - started)
+        : null;
 
   const headline = resolveActivityDisplayHeadline({
     active,
@@ -134,13 +166,19 @@ export function NoraLiveActivity(props: {
           {active ? <span className="fig-nora-live-activity-pulse" aria-hidden /> : null}
           {badge}
         </span>
+        {elapsed ? (
+          <span className="fig-nora-live-activity-elapsed" data-testid="nora-live-activity-elapsed">
+            {elapsed}
+          </span>
+        ) : null}
       </div>
       {headline ? (
         <p className="fig-nora-live-activity-headline" data-testid="nora-live-activity-headline">
           {headline}
         </p>
       ) : null}
-      {lead ? <p className="fig-nora-live-activity-lead">{lead}</p> : null}
+      {purpose ? <p className="fig-nora-live-activity-lead">{purpose}</p> : null}
+      {lead && lead !== purpose ? <p className="fig-nora-live-activity-lead">{lead}</p> : null}
       {factSummary ? (
         <p className="fig-nora-live-activity-facts" data-testid="nora-live-activity-facts">
           {factSummary}
