@@ -321,6 +321,10 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
     const aggregate = rows.find((row) => row.granularity === "GENERATION_AGGREGATE");
     expect(native?.accountingRole).toBe("CONTRIBUTION");
     expect(aggregate?.accountingRole).toBe("DETAIL");
+    expect(aggregate?.limitsJson ?? []).not.toContain("SUPERSEDED_REPRESENTATION");
+    const total = aggregateTokenTotal(rows);
+    expect(total.kind).toBe("partial");
+    if (total.kind === "partial") expect(total.value).toBe(150);
   });
 
   it("does not let a one-sided aggregate replace a certain request", async () => {
@@ -366,5 +370,51 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
       .where(eq(providerUsageObservations.accountingScopeId, scope));
     expect(rows.find((row) => row.granularity === "REQUEST")?.accountingRole).toBe("CONTRIBUTION");
     expect(rows.find((row) => row.granularity === "GENERATION_AGGREGATE")?.accountingRole).toBe("DETAIL");
+  });
+
+  it("does not let a measured but incomplete aggregate replace a certain request", async () => {
+    const scope = `gen:incomplete-agg-${Date.now()}`;
+    const lane = "DEV";
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "succeeded",
+      granularity: "REQUEST",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 150,
+      outputTokens: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:request:native",
+      }),
+      limits: ["NATIVE_BRANCH_MEASURE"],
+    });
+    await recordProviderUsageObservation({
+      lane,
+      operation: "nora.generate_reply",
+      accountingScopeId: scope,
+      accountingRole: "CONTRIBUTION",
+      status: "uncertain",
+      granularity: "GENERATION_AGGREGATE",
+      modelRequested: "gpt-6-luna",
+      inputTokens: 500,
+      outputTokens: 20,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId: scope,
+        slot: "contribution:aggregate:incomplete",
+      }),
+      limits: ["TOKEN_AGGREGATES_INCOMPLETE"],
+    });
+    const rows = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.accountingScopeId, scope));
+    expect(rows.find((row) => row.granularity === "REQUEST")?.accountingRole).toBe("CONTRIBUTION");
+    expect(rows.find((row) => row.granularity === "GENERATION_AGGREGATE")?.accountingRole).toBe("DETAIL");
+    expect(aggregateTokenTotal(rows).kind === "partial" || aggregateTokenTotal(rows).kind === "known").toBe(true);
   });
 });

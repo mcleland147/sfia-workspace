@@ -241,15 +241,17 @@ const INCOMPLETE_AGGREGATE_LIMITS = [
   "AGGREGATE_USAGE_UNAVAILABLE",
 ];
 
-/** Both sides measured, and no declared gap. One present number is not coverage. */
+/** Both sides measured, and no declared gap. Missing numbers are not coverage. */
 function aggregateCoversScope(row: {
-  limitsJson?: string[] | null;
+  limits?: readonly string[] | null;
+  limitsJson?: readonly string[] | null;
   inputTokens?: number | null;
   outputTokens?: number | null;
 }): boolean {
-  if (row.limitsJson?.some((item) => INCOMPLETE_AGGREGATE_LIMITS.includes(item))) return false;
-  if (row.inputTokens === undefined && row.outputTokens === undefined) return true;
-  return row.inputTokens != null && row.outputTokens != null;
+  const limits = row.limits ?? row.limitsJson ?? [];
+  if (limits.some((item) => INCOMPLETE_AGGREGATE_LIMITS.includes(item))) return false;
+  if (row.inputTokens == null || row.outputTokens == null) return false;
+  return Number.isFinite(row.inputTokens) && Number.isFinite(row.outputTokens);
 }
 
 function isAdditiveContribution(row: {
@@ -276,7 +278,13 @@ export function decideAccountingRepresentation(input: {
   inputTokens?: number | null;
   outputTokens?: number | null;
   siblings: ScopeSibling[];
-}): { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } {
+}): {
+  role: "CONTRIBUTION" | "DETAIL";
+  demoteIds: string[];
+  detailReason: string | null;
+  /** Supersede hides the old row's limits. retain-limits keeps an unresolved gap visible. */
+  demoteMode: "supersede" | "retain-limits";
+} {
   const limits = input.limits;
   const lane = input.lane?.trim() || "";
   const siblings = input.siblings.filter(
@@ -292,20 +300,24 @@ export function decideAccountingRepresentation(input: {
     !limits.includes("GENERATION_DURATION_ONLY");
   const exhaustive = limits.includes(EXHAUSTIVE_REQUEST_COVERAGE);
   const ambiguous = limits.includes("OVERLAP_UNRESOLVED");
-  const keep: { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } =
-    { role: "CONTRIBUTION", demoteIds: [], detailReason: null };
+  const keep = {
+    role: "CONTRIBUTION" as const,
+    demoteIds: [] as string[],
+    detailReason: null,
+    demoteMode: "supersede" as const,
+  };
 
   if (addingAggregate && ambiguous) {
-    return { role: "DETAIL", demoteIds: [], detailReason: "OVERLAP_UNRESOLVED" };
+    return { role: "DETAIL", demoteIds: [], detailReason: "OVERLAP_UNRESOLVED", demoteMode: "supersede" };
   }
   if (addingAggregate && aggregates.length > 0) {
-    return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
+    return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION", demoteMode: "supersede" };
   }
   if (
     addingAggregate &&
     requests.some((row) => row.limitsJson?.includes(EXHAUSTIVE_REQUEST_COVERAGE))
   ) {
-    return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
+    return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION", demoteMode: "supersede" };
   }
   if (addingAggregate && requests.length > 0) {
     if (!aggregateCoversScope(input)) {
@@ -313,12 +325,23 @@ export function decideAccountingRepresentation(input: {
         role: "DETAIL",
         demoteIds: [],
         detailReason: "AGGREGATE_USAGE_UNAVAILABLE",
+        demoteMode: "supersede",
       };
     }
-    return { role: "CONTRIBUTION", demoteIds: requests.map((row) => row.id), detailReason: null };
+    return {
+      role: "CONTRIBUTION",
+      demoteIds: requests.map((row) => row.id),
+      detailReason: null,
+      demoteMode: "supersede",
+    };
   }
   if (addingRequests && exhaustive && aggregates.length > 0) {
-    return { role: "CONTRIBUTION", demoteIds: aggregates.map((row) => row.id), detailReason: null };
+    return {
+      role: "CONTRIBUTION",
+      demoteIds: aggregates.map((row) => row.id),
+      detailReason: null,
+      demoteMode: "supersede",
+    };
   }
   if (addingRequests && aggregates.length > 0 && !exhaustive) {
     const covered = aggregates.filter((row) => aggregateCoversScope(row));
@@ -327,9 +350,10 @@ export function decideAccountingRepresentation(input: {
         role: "CONTRIBUTION",
         demoteIds: aggregates.map((row) => row.id),
         detailReason: null,
+        demoteMode: "retain-limits",
       };
     }
-    return { role: "DETAIL", demoteIds: [], detailReason: "PARTIAL_NOT_REPLACEMENT" };
+    return { role: "DETAIL", demoteIds: [], detailReason: "PARTIAL_NOT_REPLACEMENT", demoteMode: "supersede" };
   }
   return keep;
 }
@@ -918,6 +942,7 @@ export async function recordProviderUsageObservation(
   let accountingRole = input.accountingRole ?? null;
   let limitsForRow = mergedLimits;
   let demoteIds: string[] = [];
+  let demoteMode: "supersede" | "retain-limits" = "supersede";
   if (input.accountingScopeId && accountingRole === "CONTRIBUTION") {
     const lane = input.lane ?? (process.env.STUDIO_LANE?.trim().toUpperCase() || "UNKNOWN");
     const siblings = await activeDb()
@@ -942,6 +967,7 @@ export async function recordProviderUsageObservation(
     });
     accountingRole = decision.role;
     demoteIds = decision.demoteIds;
+    demoteMode = decision.demoteMode;
     if (decision.role === "DETAIL" && decision.detailReason) {
       limitsForRow = uniqueLimits([
         ...limitsForRow,
@@ -1019,7 +1045,7 @@ export async function recordProviderUsageObservation(
             limitsJson: uniqueLimits([
               ...(row.limitsJson ?? []),
               "HTTP_ATTEMPT_CORRELATION_ONLY",
-              "SUPERSEDED_REPRESENTATION",
+              ...(demoteMode === "retain-limits" ? [] : ["SUPERSEDED_REPRESENTATION"]),
             ]),
           })
           .where(eq(providerUsageObservations.id, row.id));

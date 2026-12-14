@@ -111,12 +111,19 @@ export function NoraLiveActivity(props: {
   if (consultations > 0) factBits.push(`${consultations} consultation${consultations > 1 ? "s" : ""}`);
   if (props.incomplete) factBits.push("lecture incomplète");
   const factSummary = factBits.length > 0 ? factBits.join(" · ") : null;
-  const purpose = [...events]
+  const runningPurpose = [...events]
     .reverse()
-    .map((event) =>
-      typeof event.detail?.activityPurpose === "string" ? event.detail.activityPurpose.trim() : "",
-    )
-    .find((value) => value.length > 0);
+    .find((event) => event.status === "RUNNING" && typeof event.detail?.activityPurpose === "string");
+  const settledPurpose = !active
+    ? [...events]
+        .reverse()
+        .find((event) => typeof event.detail?.activityPurpose === "string")
+    : undefined;
+  const purposeSource = runningPurpose ?? settledPurpose;
+  const purpose =
+    typeof purposeSource?.detail?.activityPurpose === "string"
+      ? purposeSource.detail.activityPurpose.trim()
+      : "";
   const started = props.startedAt ? Date.parse(props.startedAt) : Number.NaN;
   const closed = props.closedAt ? Date.parse(props.closedAt) : Number.NaN;
   const elapsed =
@@ -150,7 +157,7 @@ export function NoraLiveActivity(props: {
     <div
       className={`fig-nora-live-activity ${!active ? "fig-nora-live-activity-idle" : ""} ${props.className ?? ""}`.trim()}
       role="status"
-      aria-live={active ? "polite" : "off"}
+      aria-live="off"
       data-testid="nora-live-activity"
       data-active={active ? "1" : "0"}
       data-figma-frame={props.figmaFrame ?? "12.01-12.10"}
@@ -168,13 +175,13 @@ export function NoraLiveActivity(props: {
           {badge}
         </span>
         {elapsed ? (
-          <span className="fig-nora-live-activity-elapsed" data-testid="nora-live-activity-elapsed">
+          <span className="fig-nora-live-activity-elapsed" data-testid="nora-live-activity-elapsed" aria-hidden="true">
             {elapsed}
           </span>
         ) : null}
       </div>
       {headline ? (
-        <p className="fig-nora-live-activity-headline" data-testid="nora-live-activity-headline">
+        <p className="fig-nora-live-activity-headline" data-testid="nora-live-activity-headline" aria-live={active ? "polite" : "off"}>
           {headline}
         </p>
       ) : null}

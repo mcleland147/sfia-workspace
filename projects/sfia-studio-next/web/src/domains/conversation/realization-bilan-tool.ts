@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import { tool } from "@openai/agents";
+import { defineObservedReadTool } from "./activity-purpose";
 import { createHash } from "node:crypto";
 import { readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
 import { chargeReturnedPayload, consumeConsultationCall, settleTextConsultation, type ConsultationBudget } from "./consultation-budget";
@@ -74,7 +75,7 @@ export function buildRealizationBilanReadTool(input: {
   budget?: ConsultationBudget;
   journal?: ToolSourceJournal | null;
 }) {
-  return tool({
+  return defineObservedReadTool({
     name: "read_realization_bilan",
     description:
       "Read the canonical Nora bilan of one attempt, including complements and the rectification trace. Read only. A historical studio qualification is not this bilan. Availability is not conformance.",

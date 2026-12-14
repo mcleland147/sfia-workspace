@@ -495,6 +495,7 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [closedAt, setClosedAt] = useState<string | null>(null);
   const [incomplete, setIncomplete] = useState(false);
+  const cursorRef = useRef(0);
   const hrefRef = useRef(props.href);
   hrefRef.current = props.href;
 
@@ -506,16 +507,18 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
     setStartedAt(null);
     setClosedAt(null);
     setIncomplete(false);
+    cursorRef.current = 0;
   }, [props.href]);
 
-  async function load() {
-    if (phase === "loading" || phase === "ready" || phase === "empty") return;
+  async function load(continueReading = false) {
+    if (phase === "loading") return;
+    if (!continueReading && (phase === "ready" || phase === "empty") && !incomplete) return;
     const requested = props.href;
     setPhase("loading");
     setError(null);
     try {
       const base = requested.split("?")[0] ?? requested;
-      const drained = await drainActivityPages(base);
+      const drained = await drainActivityPages(base, continueReading ? cursorRef.current : 0);
       if (hrefRef.current !== requested) return;
       if (!drained.turnCommandId && drained.events.length === 0) {
         setPhase("error");
@@ -537,12 +540,19 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
         setPhase("empty");
         return;
       }
-      setEvents(mergeActivityEvents([], read.events as HistoryEvent[]));
+      const merged = mergeActivityEvents(
+        continueReading ? (events ?? []) : [],
+        read.events as HistoryEvent[],
+      );
+      const last = merged.at(-1);
+      if (last) cursorRef.current = last.sequence;
+      setEvents(merged);
       setPhase("ready");
     } catch {
       if (hrefRef.current !== requested) return;
-      setPhase("error");
+      setIncomplete(true);
       setError("Lecture de l'activité indisponible pour ce tour.");
+      setPhase(events && events.length > 0 ? "ready" : "error");
     }
   }
 
@@ -566,6 +576,11 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
       ) : null}
       {phase === "idle" && props.fallback ? <p>{props.fallback}</p> : null}
       {phase === "empty" ? <p>Aucun événement enregistré pour ce tour.</p> : null}
+      {incomplete ? (
+        <button type="button" onClick={() => void load(true)}>
+          Continuer la lecture
+        </button>
+      ) : null}
       {phase === "ready" && events ? (
         <NoraLiveActivity
           mode="history"

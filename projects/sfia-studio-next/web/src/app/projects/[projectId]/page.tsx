@@ -5,12 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
-import {
-  activityPageQuery,
-  drainActivityPages,
-  mergeActivityEvents,
-  readActivityPage,
-} from "@/domains/conversation/activity-client";
+import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
 import type { CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
@@ -3289,6 +3284,9 @@ export default function ProjectPage() {
     setBusy(true);
     setNoraActivity("preparing");
     setLiveActivityEvents([]);
+    setLiveActivityStartedAt(null);
+    setLiveActivityClosedAt(null);
+    setLiveActivityIncomplete(false);
     setLiveActivityHeadline("Nora prépare une réponse…");
     // Same content reuses the same turn key until a terminal result clears it.
     const attachmentIdentity = dossierAttachment?.attemptId
@@ -3312,17 +3310,37 @@ export default function ProjectPage() {
       clientCommandKey,
       ...pendingMeta,
     });
-    // C01/C07 — poll durable turn + activity while POST awaits Nora (parallel read path).
-    let lastActivitySeq = 0;
+    // One follower owns the read. A terminal request is queued, never dropped.
     let knownTurnCommandId: string | null = null;
-    // L1.5 — fence late polls from a previous turn after this send ends.
     const pollEpoch = ++activityPollEpochRef.current;
-    let pulling = false;
-    const pollLiveActivity = async (opts?: { terminal?: boolean }) => {
-      if (pulling) return;
-      pulling = true;
-      const scopeId = params.projectId;
-      const still = (turnReceived: string | null) =>
+    const scopeId = params.projectId;
+    const follower = followTurnActivity({
+      hidden: () => document.hidden,
+      resolveTurn: async () => {
+        if (knownTurnCommandId) return knownTurnCommandId;
+        if (
+          !activityReadStillApplies({
+            epochAtStart: pollEpoch,
+            epochNow: activityPollEpochRef.current,
+            scopeAtStart: scopeId,
+            scopeNow: params.projectId,
+            turnExpected: null,
+            turnReceived: null,
+          })
+        ) {
+          return null;
+        }
+        const look = await fetch(
+          `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+        );
+        if (!look.ok) return null;
+        const body = (await look.json()) as { turnCommandId?: string | null };
+        if (body.turnCommandId) knownTurnCommandId = body.turnCommandId;
+        return knownTurnCommandId;
+      },
+      pageUrl: (turnId, after) =>
+        `/api/projects/${params.projectId}/turns/${turnId}/activity${activityPageQuery(after)}`,
+      acceptTurn: (turnReceived) =>
         activityReadStillApplies({
           epochAtStart: pollEpoch,
           epochNow: activityPollEpochRef.current,
@@ -3330,56 +3348,14 @@ export default function ProjectPage() {
           scopeNow: params.projectId,
           turnExpected: knownTurnCommandId,
           turnReceived,
-        });
-      try {
-        if (!opts?.terminal && document.hidden) return;
-        if (!still(null)) return;
-        if (!knownTurnCommandId) {
-          const look = await fetch(
-            `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
-          );
-          if (!still(null)) return;
-          if (look.ok) {
-            const lj = (await look.json()) as { turnCommandId?: string | null };
-            if (!still(null)) return;
-            if (lj.turnCommandId) knownTurnCommandId = lj.turnCommandId;
-          }
-        }
-        if (!knownTurnCommandId) return;
-        if (!still(null)) return;
-        const base = `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity`;
-        if (opts?.terminal) {
-          const drained = await drainActivityPages(base, lastActivitySeq);
-          if (!still(drained.turnCommandId)) return;
-          setLiveActivityEvents((prev) => mergeActivityEvents(prev, drained.events));
-          setLiveActivityStartedAt(drained.startedAt);
-          setLiveActivityClosedAt(drained.closedAt);
-          setLiveActivityIncomplete(!drained.complete);
-          const last = drained.events.at(-1);
-          if (last) lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
-          return;
-        }
-        const page = await readActivityPage(`${base}${activityPageQuery(lastActivitySeq > 0 ? lastActivitySeq : undefined)}`);
-        if (!page || !still(page.turnCommandId ?? null) || !Array.isArray(page.events)) return;
-        if (page.startedAt) setLiveActivityStartedAt(page.startedAt);
-        if (page.closedAt) setLiveActivityClosedAt(page.closedAt);
-        if (page.events.length === 0) return;
-        setLiveActivityEvents((prev) => mergeActivityEvents(prev, page.events ?? []));
-        const last = page.events.at(-1);
-        if (last) lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
-        if (page.hasMore && page.nextAfterSequence && page.nextAfterSequence > lastActivitySeq) {
-          lastActivitySeq = page.nextAfterSequence;
-        }
-      } catch {
-        /* observational poll — does not change the turn result */
-      } finally {
-        pulling = false;
-      }
-    };
-    const activityPollTimer = window.setInterval(() => {
-      void pollLiveActivity();
-    }, 800);
-    void pollLiveActivity();
+        }),
+      onUpdate: (update) => {
+        setLiveActivityEvents(update.events);
+        setLiveActivityStartedAt(update.startedAt);
+        setLiveActivityClosedAt(update.closedAt);
+        setLiveActivityIncomplete(!update.complete || update.freshness === "incomplete");
+      },
+    });
     // UAT-02 — pilot message joins the thread immediately (optimistic; server remains authority).
     // L6.1 — identity is the turn key, never message text equality (duplicate texts OK).
     const optimisticId = `local:${clientTurnKey}`;
@@ -3862,8 +3838,8 @@ export default function ProjectPage() {
         setStatus("échec réseau — intention de tour conservée");
       }
     } finally {
-      if (activityPollTimer != null) window.clearInterval(activityPollTimer);
-      await pollLiveActivity({ terminal: true });
+      await follower.requestTerminal();
+      follower.stop();
       if (activityPollEpochRef.current === pollEpoch) {
         activityPollEpochRef.current += 1;
       }

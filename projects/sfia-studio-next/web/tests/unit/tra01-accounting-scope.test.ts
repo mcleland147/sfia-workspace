@@ -193,6 +193,8 @@ describe("TRA-01 accounting scope", () => {
           accountingRole: "CONTRIBUTION",
           limitsJson: [],
           lane: "DEV",
+          inputTokens: 500,
+          outputTokens: 0,
         },
       ],
     });
@@ -200,7 +202,32 @@ describe("TRA-01 accounting scope", () => {
       role: "DETAIL",
       demoteIds: [],
       detailReason: "PARTIAL_NOT_REPLACEMENT",
+      demoteMode: "supersede",
     });
+  });
+
+  it("does not treat an incomplete measured aggregate as coverage", () => {
+    const decision = decideAccountingRepresentation({
+      granularity: "GENERATION_AGGREGATE",
+      limits: ["TOKEN_AGGREGATES_INCOMPLETE"],
+      inputTokens: 500,
+      outputTokens: 20,
+      lane: "DEV",
+      siblings: [
+        {
+          id: "req",
+          granularity: "REQUEST",
+          accountingRole: "CONTRIBUTION",
+          limitsJson: ["NATIVE_BRANCH_MEASURE"],
+          lane: "DEV",
+          inputTokens: 150,
+          outputTokens: 0,
+        },
+      ],
+    });
+    expect(decision.role).toBe("DETAIL");
+    expect(decision.demoteIds).toEqual([]);
+    expect(decision.detailReason).toBe("AGGREGATE_USAGE_UNAVAILABLE");
   });
 
   it("restores the parent accounting scope after a nested bind", () => {

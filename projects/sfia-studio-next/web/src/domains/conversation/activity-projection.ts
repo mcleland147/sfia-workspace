@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { conversationTurnCommands, conversations, noraActivityEvents, projects } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
@@ -228,14 +228,51 @@ function redactPublicText(value: string): string {
     .replace(/\bBearer\s+[A-Za-z0-9._\-]{8,}/gi, "[REDACTED]");
 }
 
-/** Public activity detail. Raw prompts, tokens and owner fences stay on the row. */
+function publicUrl(value: string): string | null {
+  try {
+    const url = new URL(redactPublicText(value).slice(0, 500));
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (url.username || url.password) return null;
+    if (/token|secret|ownerToken|api[_-]?key/i.test(`${url.search}${url.pathname}`)) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function publicRanges(value: unknown): Array<{ start: number; end: number }> | null {
+  if (!Array.isArray(value) || value.length > 12) return null;
+  const ranges: Array<{ start: number; end: number }> = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const record = item as Record<string, unknown>;
+    if (Object.keys(record).some((key) => key !== "start" && key !== "end")) return null;
+    if (typeof record.start !== "number" || typeof record.end !== "number") return null;
+    if (!Number.isFinite(record.start) || !Number.isFinite(record.end)) return null;
+    ranges.push({ start: record.start, end: record.end });
+  }
+  return ranges;
+}
+
+/** Public activity detail. Only listed primitives, and a checked range list, leave the server. */
 export function projectPublicActivityDetail(raw: Record<string, unknown>): Record<string, unknown> {
   const detail: Record<string, unknown> = {};
   for (const key of PUBLIC_DETAIL_KEYS) {
     const value = raw[key];
+    if (value == null) continue;
+    if (key === "ranges") {
+      const ranges = publicRanges(value);
+      if (ranges) detail.ranges = ranges;
+      continue;
+    }
+    if (key === "openUrl" && typeof value === "string") {
+      const url = publicUrl(value);
+      if (url) detail.openUrl = url;
+      continue;
+    }
     if (typeof value === "string") detail[key] = redactPublicText(value).slice(0, 500);
-    else if (typeof value === "number" || typeof value === "boolean" || value == null) detail[key] = value;
-    else if (typeof value === "object") detail[key] = value;
+    else if (typeof value === "number" && Number.isFinite(value)) detail[key] = value;
+    else if (typeof value === "boolean") detail[key] = value;
   }
   return detail;
 }
@@ -244,14 +281,17 @@ export function parseActivityReadQuery(url: URL): { afterSequence?: number; limi
   const afterRaw = url.searchParams.get("afterSequence");
   let afterSequence: number | undefined;
   if (afterRaw != null && afterRaw !== "") {
-    if (!/^\d+$/.test(afterRaw)) {
+    if (!/^\d{1,15}$/.test(afterRaw)) {
       throw new StudioError("INVALID_REQUEST", "afterSequence invalide");
     }
     afterSequence = Number(afterRaw);
+    if (!Number.isSafeInteger(afterSequence)) {
+      throw new StudioError("INVALID_REQUEST", "afterSequence invalide");
+    }
   }
   const limitRaw = url.searchParams.get("limit");
   if (limitRaw == null || limitRaw === "") return { afterSequence, limit: 100 };
-  if (!/^[1-9]\d*$/.test(limitRaw)) {
+  if (!/^[1-9]\d{0,5}$/.test(limitRaw)) {
     throw new StudioError("INVALID_REQUEST", "limit invalide");
   }
   return { afterSequence, limit: Math.min(Number(limitRaw), 200) };
@@ -339,6 +379,7 @@ export async function listActivityEvents(input: {
           and(
             eq(noraActivityEvents.turnCommandId, input.turnCommandId),
             eq(noraActivityEvents.phase, "nora.objective"),
+            inArray(noraActivityEvents.status, ["COMPLETED", "FAILED", "LIMITED", "UNKNOWN"]),
           ),
         )
         .orderBy(desc(noraActivityEvents.sequence))

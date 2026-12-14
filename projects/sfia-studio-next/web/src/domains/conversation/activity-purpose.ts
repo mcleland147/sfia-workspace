@@ -1,12 +1,59 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
+import { tool } from "@openai/agents";
 import { z } from "zod";
 
 const PURPOSE_MAX = 240;
-const purposeStore = new AsyncLocalStorage<string | null>();
 
-/** Purpose expressed on the tool call that is currently executing. */
+export type ActivityActor = "NORA" | "SPECIALIST" | "STUDIO" | "UNKNOWN";
+
+export type ActivityObservationContext = {
+  conversationId: string;
+  turnCommandId: string;
+  ownerPilotId: string;
+  ownerToken?: string | null;
+  generationId?: string | null;
+  actor: ActivityActor;
+  missionId?: string | null;
+  invocationId?: string | null;
+  parentInvocationId?: string | null;
+  workId?: string | null;
+};
+
+type OperationFrame = {
+  purpose: string | null;
+  operationId: string;
+  tool: string;
+};
+
+const observationStore = new AsyncLocalStorage<ActivityObservationContext>();
+const operationStore = new AsyncLocalStorage<OperationFrame>();
+
+/** Binds the owner of the facts produced while fn runs. Nested specialist runs override the actor. */
+export function runWithActivityObservation<T>(
+  context: ActivityObservationContext,
+  fn: () => Promise<T>,
+): Promise<T> {
+  return observationStore.run(context, fn);
+}
+
+export function currentActivityObservation(): ActivityObservationContext | undefined {
+  return observationStore.getStore();
+}
+
 export function currentActivityPurpose(): string | null {
-  return purposeStore.getStore() ?? null;
+  return operationStore.getStore()?.purpose ?? null;
+}
+
+export function currentActivityOperation(): (OperationFrame & { actor: ActivityActor; missionId: string | null }) | null {
+  const frame = operationStore.getStore();
+  if (!frame) return null;
+  const observation = observationStore.getStore();
+  return {
+    ...frame,
+    actor: observation?.actor ?? "UNKNOWN",
+    missionId: observation?.missionId ?? null,
+  };
 }
 
 /** Descriptive, bounded, non-authoritative. Empty or secret-like text becomes absent. */
@@ -20,80 +67,77 @@ export function normalizeActivityPurpose(value: unknown): string | null {
   return [...redacted].slice(0, PURPOSE_MAX).join("");
 }
 
-type PurposeFact = {
-  tool: string;
-  purpose: string;
-  status: "COMPLETED" | "FAILED";
-};
+async function recordEngagement(frame: OperationFrame): Promise<void> {
+  const observation = observationStore.getStore();
+  if (!observation) return;
+  try {
+    const { appendActivityEvent } = await import("./activity-projection");
+    await appendActivityEvent({
+      conversationId: observation.conversationId,
+      turnCommandId: observation.turnCommandId,
+      ownerPilotId: observation.ownerPilotId,
+      ownerToken: observation.ownerToken,
+      generationId: observation.generationId,
+      phase: "nora.operation.engaged",
+      nature: "ANNOUNCED",
+      status: "RUNNING",
+      summary: frame.purpose || frame.tool,
+      detail: {
+        activityPurpose: frame.purpose,
+        operationId: frame.operationId,
+        operation: frame.tool,
+        actor: observation.actor,
+        missionId: observation.missionId ?? null,
+        invocationId: observation.invocationId ?? null,
+        parentInvocationId: observation.parentInvocationId ?? null,
+        workId: observation.workId ?? null,
+      },
+    });
+  } catch {
+    /* a missed engagement fact must not block the read */
+  }
+}
 
-type ToolWithSchema = {
-  name?: string;
-  parameters?: {
-    extend?: (shape: Record<string, z.ZodTypeAny>) => unknown;
-    shape?: Record<string, unknown>;
-  };
-  invoke?: (runContext: unknown, input: string, details?: unknown) => Promise<unknown>;
+type ReadToolOptions<T extends z.ZodRawShape> = {
+  name: string;
+  description: string;
+  parameters: z.ZodObject<T>;
+  execute: (args: z.infer<z.ZodObject<T>>, runContext?: unknown, details?: unknown) => unknown;
+  needsApproval?: boolean | ((args: unknown, runContext: unknown) => Promise<boolean> | boolean);
+  isEnabled?: boolean | ((args: { runContext: unknown; agent: unknown }) => Promise<boolean> | boolean);
 };
 
 /**
- * Adds an optional activityPurpose to significant tool schemas and removes it
- * before the proprietary execute receives the arguments.
- * A missing or unusable purpose never blocks the tool.
+ * Builds a real SDK function tool. activityPurpose is added to the Zod schema
+ * before tool() converts it. The field is removed before the owner execute runs.
+ * A missing or unusable purpose never blocks the call.
  */
-export function attachActivityPurpose<T extends ToolWithSchema>(
-  tools: T[],
-  record?: (fact: PurposeFact) => Promise<void>,
-): T[] {
-  return tools.map((item) => {
-    const parameters = item.parameters;
-    const shape = parameters?.shape;
-    if (
-      !parameters ||
-      typeof parameters.extend !== "function" ||
-      !shape ||
-      "activityPurpose" in shape ||
-      "objective" in shape
-    ) {
-      return item;
-    }
-    const nextParameters = parameters.extend({
-      activityPurpose: z.string().nullable().optional(),
-    });
-    if (typeof item.invoke !== "function") {
-      return { ...item, parameters: nextParameters } as T;
-    }
-    const invoke = item.invoke.bind(item);
-    return {
-      ...item,
-      parameters: nextParameters,
-      invoke: async (runContext: unknown, input: string, details?: unknown) => {
-        let nextInput = input;
-        let purpose: string | null = null;
-        if (typeof input === "string") {
-          try {
-            const parsed = JSON.parse(input) as Record<string, unknown>;
-            if (parsed && typeof parsed === "object" && "activityPurpose" in parsed) {
-              purpose = normalizeActivityPurpose(parsed.activityPurpose);
-              delete parsed.activityPurpose;
-              nextInput = JSON.stringify(parsed);
-            }
-          } catch {
-            purpose = null;
-          }
-        }
-        try {
-          const result = await purposeStore.run(purpose, () => invoke(runContext, nextInput, details));
-          if (purpose && record) {
-            await record({ tool: item.name ?? "outil", purpose, status: "COMPLETED" }).catch(() => undefined);
-          }
-          return result;
-        } catch (error) {
-          if (purpose && record) {
-            await record({ tool: item.name ?? "outil", purpose, status: "FAILED" }).catch(() => undefined);
-          }
-          throw error;
-        }
-      },
-    } as T;
+export function defineObservedReadTool<T extends z.ZodRawShape>(options: ReadToolOptions<T>) {
+  const parameters = options.parameters.extend({
+    activityPurpose: z.string().nullable().optional(),
+  });
+  return tool({
+    name: options.name,
+    description: options.description,
+    parameters,
+    strict: true,
+    ...(options.needsApproval != null ? { needsApproval: options.needsApproval as never } : {}),
+    ...(options.isEnabled != null ? { isEnabled: options.isEnabled as never } : {}),
+    execute: async (args, runContext, details) => {
+      const purpose = normalizeActivityPurpose(
+        (args as { activityPurpose?: unknown }).activityPurpose,
+      );
+      const business = { ...args } as Record<string, unknown>;
+      delete business.activityPurpose;
+      const frame: OperationFrame = {
+        purpose,
+        operationId: `${options.name}:${randomUUID()}`,
+        tool: options.name,
+      };
+      await recordEngagement(frame);
+      return operationStore.run(frame, () =>
+        Promise.resolve(options.execute(business as z.infer<z.ZodObject<T>>, runContext, details)),
+      );
+    },
   });
 }

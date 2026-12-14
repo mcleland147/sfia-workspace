@@ -17,7 +17,12 @@ import {
   type D4ToolScope,
 } from "./d4-read-tools";
 import { buildNoraGitReadTools } from "./git-read-tools";
-import { attachActivityPurpose, currentActivityPurpose } from "./activity-purpose";
+import {
+  currentActivityObservation,
+  currentActivityOperation,
+  currentActivityPurpose,
+  runWithActivityObservation,
+} from "./activity-purpose";
 import { consultationCharsConsumed } from "./consultation-budget";
 import { continuationConsultationAccess } from "./continuation-access";
 import { emitObs, newAttemptId } from "@/lib/observability";
@@ -770,7 +775,9 @@ async function fixtureReply(
             ref: entry.ref,
             operation: entry.notes?.split(" — ")[0] || entry.kind,
             activityPurpose: currentActivityPurpose(),
-            actor: "NORA",
+            operationId: currentActivityOperation()?.operationId ?? null,
+            actor: currentActivityObservation()?.actor ?? "NORA",
+            missionId: currentActivityObservation()?.missionId ?? null,
           },
           sourceRef: entry.ref,
           ownerToken: ctx.ownerToken,
@@ -1291,7 +1298,9 @@ async function runLiveWithToolsInner(
             ref: entry.ref,
             operation: entry.notes?.split(" — ")[0] || entry.kind,
             activityPurpose: currentActivityPurpose(),
-            actor: "NORA",
+            operationId: currentActivityOperation()?.operationId ?? null,
+            actor: currentActivityObservation()?.actor ?? "NORA",
+            missionId: currentActivityObservation()?.missionId ?? null,
           },
           sourceRef: entry.ref,
           ownerToken: ctx.ownerToken,
@@ -1537,6 +1546,7 @@ async function runLiveWithToolsInner(
           parentInvocationId: getFrontierAlsStore()?.invocationId ?? null,
           parentGenerationId: generationId,
           operationId: input.toolScope.operationId ?? null,
+          ownerToken: input.toolScope.activityContext?.ownerToken ?? null,
         },
       }).map((item) => {
         const named = item as { name?: string; invoke?: (...args: never[]) => Promise<unknown> };
@@ -1795,26 +1805,6 @@ async function runLiveWithToolsInner(
 
   let structuredCapture: LiveStructuredOutputCapture | null = null;
   const activityContext = input.toolScope?.activityContext;
-  tools = attachActivityPurpose(tools as never, async (fact) => {
-    if (!activityContext) return;
-    const { appendActivityEvent } = await import("./activity-projection");
-    await appendActivityEvent({
-      conversationId: activityContext.conversationId,
-      turnCommandId: activityContext.turnCommandId,
-      ownerPilotId: activityContext.ownerPilotId,
-      generationId,
-      phase: "nora.purpose",
-      nature: "OBSERVED",
-      status: fact.status,
-      summary: fact.purpose,
-      detail: {
-        activityPurpose: fact.purpose,
-        operation: fact.tool,
-        actor: "NORA",
-      },
-      ownerToken: activityContext.ownerToken,
-    });
-  }) as typeof tools;
   const agent = new Agent({
     name: "Nora",
     instructions: QUALIFICATION_INSTRUCTIONS,
@@ -1951,11 +1941,27 @@ async function runLiveWithToolsInner(
       // Invoking run() → provider contact becomes at least UNCERTAIN.
       // Real HTTP attempts (incl. retries) are reserved/committed in frontier fetch.
       providerContacted = "UNCERTAIN";
-      const result = await run(agent, prompt, {
-        maxTurns,
-        stream: false,
-        signal: controller.signal,
-      } as unknown as Parameters<typeof run>[2]);
+      const executeNora = () =>
+        run(agent, prompt, {
+          maxTurns,
+          stream: false,
+          signal: controller.signal,
+        } as unknown as Parameters<typeof run>[2]);
+      const result = activityContext
+        ? await runWithActivityObservation(
+            {
+              conversationId: activityContext.conversationId,
+              turnCommandId: activityContext.turnCommandId,
+              ownerPilotId: activityContext.ownerPilotId,
+              ownerToken: activityContext.ownerToken,
+              generationId,
+              actor: "NORA",
+              invocationId: getFrontierAlsStore()?.invocationId ?? null,
+              workId: input.cognitiveWorkId ?? null,
+            },
+            executeNora,
+          )
+        : await executeNora();
       if (missionTurn) {
         const { closeTurnMissions } = await import("./cognitive-mission");
         await closeTurnMissions(missionTurn);

@@ -5,7 +5,7 @@
  */
 
 import { z } from "zod";
-import { tool } from "@openai/agents";
+import { defineObservedReadTool } from "./activity-purpose";
 import { getTechnicalContract, listTechnicalContracts } from "@/domains/execution/technical-contract";
 import { TEXT_READ_MAX_CHARS, TEXT_READ_NOMINAL_CHARS, fitTextPayload, pageTextRead } from "./text-read-window";
 
@@ -327,7 +327,7 @@ export function buildProjectContractReadTools(scope: {
   projectId: string;
   budget?: { remainingChars: number };
 }) {
-  const listTool = tool({
+  const listTool = defineObservedReadTool({
     name: "list_project_contracts",
     description:
       "List the contracts of the current project. Read only. Returns titles, interventions, keys, ids, versions and status. One page is not the whole registry: use offset while remaining is above zero. Does not choose or revise a contract.",
@@ -338,7 +338,7 @@ export function buildProjectContractReadTools(scope: {
     execute: async (args: { offset?: number; includeHistorical?: boolean }) =>
       listProjectContracts({ ...scope, ...args }),
   });
-  const readTool = tool({
+  const readTool = defineObservedReadTool({
     name: "read_project_contract",
     description:
       "Read one page of a contract version of the current project. Read only. The nominal page is 64 000 characters. A smaller maxChars stays smaller. contractId reads that exact version. contractKey without version reads the current version. A later page must repeat contractId, version and fingerprint from the first response, with offset equal to nextOffset. A key alone must not continue a page. This tool never writes a version.",

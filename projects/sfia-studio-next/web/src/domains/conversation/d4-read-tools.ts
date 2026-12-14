@@ -4,6 +4,7 @@
  * Content served only when revision.status === AVAILABLE.
  */
 import { and, asc, count, desc, eq, ilike, ne, or } from "drizzle-orm";
+import { defineObservedReadTool } from "./activity-purpose";
 import { db } from "@/db/client";
 import {
   authorizedRepositories,
@@ -1442,11 +1443,10 @@ export async function readSubjectKnowledge(
 
 /** Build Agents SDK tool() definitions with server-closed-over scope. */
 export async function buildNoraD4Tools(scope: D4ToolScope) {
-  const { tool } = await import("@openai/agents");
   const { z } = await import("zod");
 
   return [
-    tool({
+    defineObservedReadTool({
       name: "search_project_resources",
       description:
         "Index of acquis, open points, subjects and document titles in the CURRENT preparation. Results orient the search. They are not the full Journal: use read_subject_knowledge for a subject and read_project_document_revision for a document body. Paginate with offset while hasMore is true.",
@@ -1468,7 +1468,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
         });
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "read_subject_knowledge",
       description:
         "Read one subject in the current preparation: current synthesis, parent, children, current acquis, open points, admitted contradictions, and the message ids that constitute them. A page is technical. If nextRelationOffset is set, call again to read the remaining relations. This read does not write.",
@@ -1493,7 +1493,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
         });
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "read_project_document_revision",
       description:
         "Read a bounded excerpt of a document revision the pilot owns in the current preparation. Also returns the Studio publication records for that document, including older ones, with the full commit SHA. No recorded publication is not proof that Git has none. Revalidates rights on every call. Only AVAILABLE revisions return content.",
@@ -1520,7 +1520,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
         });
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "compare_document_proposal",
       description:
         "Compare an AVAILABLE base document revision to your complete proposal markdown. Returns factual added/removed line samples. Does not rewrite the document. Use before presenting a revise candidate to verify expected changes and hors-scope.",

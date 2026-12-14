@@ -386,6 +386,8 @@ function identityKey(ev: ActivityLabelInput & { sequence: number; nature: string
     (ev.nature === "OBSERVED" || ev.nature === "COMPLETED") &&
     /source\.(git|d4|web)/i.test(ev.phase || "")
   ) {
+    const operationId = detailString(ev.detail, "operationId");
+    if (operationId) return `${kind}:opid:${operationId}`;
     return `${kind}:${ref || "x"}:${operation || "op"}:seq:${ev.sequence}`;
   }
   if (ref) return `${kind}:${ref}`;
@@ -464,9 +466,9 @@ export function countSourceConsultations(
     if (!/source\./i.test(ev.phase || "")) continue;
     if (ev.nature !== "OBSERVED" && ev.nature !== "COMPLETED") continue;
     const coverage = coverageFrom(ev);
-    // DISCOVERED alone is not a consultation.
-    if (coverage === "DISCOVERED") continue;
-    ops.add(identityKey(ev));
+    if (coverage === "DISCOVERED" || coverage === "DENIED") continue;
+    const operationId = detailString(ev.detail, "operationId");
+    ops.add(operationId ? `op:${operationId}` : identityKey(ev));
   }
   return ops.size;
 }
@@ -640,17 +642,24 @@ export function buildActivityGroups(
   const sources = buildActivitySources(events);
   const byGroup = new Map<string, typeof events>();
   for (const ev of events) {
-    const gk = groupKeyForPhase(ev.phase || "");
+    const missionId = detailString(ev.detail, "missionId");
+    const gk =
+      missionId && /mission/i.test(ev.phase || "")
+        ? `mission:${missionId}`
+        : groupKeyForPhase(ev.phase || "");
     const list = byGroup.get(gk) || [];
     list.push(ev);
     byGroup.set(gk, list);
   }
   const order = ["understand", "sources", "mission", "allocation", "produce", "restitute", "work"];
+  for (const key of byGroup.keys()) {
+    if (!order.includes(key)) order.push(key);
+  }
   const groups: ActivityGroupView[] = [];
   for (const key of order) {
     const list = byGroup.get(key);
     if (!list?.length) continue;
-    const meta = GROUP_META[key] || GROUP_META.work!;
+    const meta = GROUP_META[key] || (key.startsWith("mission:") ? GROUP_META.mission! : GROUP_META.work!);
     let worst = worstFoldedState(foldOperationStates(list));
     if (key === "produce" && worst === "failed") {
       const folded = foldOperationStates(list);
@@ -859,21 +868,19 @@ export function projectNoraActivityBadge(input: {
   groups: Array<{ state: string }>;
 }): NoraActivityBadge {
   const objective = [...input.events].reverse().find((event) => event.phase === "nora.objective");
-  const anyFailed = input.groups.some((group) => group.state === "failed");
   const anyCurrent = input.groups.some((group) => group.state === "current" || group.state === "pending");
   if (input.active) {
-    if (objective?.status === "FAILED" || anyFailed) return "Échec";
+    if (objective?.status === "FAILED") return "Échec";
     if (objective?.status === "UNKNOWN") return "Limite";
     if (objective?.status === "LIMITED") return "Partiel";
     return "En cours";
   }
   if (objective) {
-    if (objective.status === "FAILED" || anyFailed) return "Échec";
+    if (objective.status === "FAILED") return "Échec";
     if (objective.status === "UNKNOWN") return "Limite";
     if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN") return "Partiel";
     if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") return "Terminé";
   }
-  if (anyFailed) return "Échec";
   if (anyCurrent) return "Suspendu";
   return "Limite";
 }

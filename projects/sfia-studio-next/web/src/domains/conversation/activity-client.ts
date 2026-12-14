@@ -93,3 +93,160 @@ export async function drainActivityPages(
   }
   return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
 }
+
+export type ActivityFollowUpdate = {
+  events: ActivityClientEvent[];
+  startedAt: string | null;
+  closedAt: string | null;
+  complete: boolean;
+  freshness: "available" | "unavailable" | "incomplete";
+};
+
+/**
+ * One in-flight read per follower. A terminal request waits for the current
+ * page, then drains from the last accepted cursor. It is never dropped.
+ */
+export function followTurnActivity(input: {
+  resolveTurn: () => Promise<string | null>;
+  pageUrl: (turnId: string, afterSequence?: number) => string;
+  acceptTurn: (turnId: string | null) => boolean;
+  hidden?: () => boolean;
+  intervalMs?: number;
+  readPage?: (url: string, signal?: AbortSignal) => Promise<ActivityClientPage | null>;
+  onUpdate: (update: ActivityFollowUpdate) => void;
+}): { requestTerminal: () => Promise<void>; stop: () => void } {
+  const readPage = input.readPage ?? readActivityPage;
+  const intervalMs = input.intervalMs ?? 800;
+  let cursor = 0;
+  let stopped = false;
+  let terminalWanted = false;
+  let inFlight: Promise<void> | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let events: ActivityClientEvent[] = [];
+  let startedAt: string | null = null;
+  let closedAt: string | null = null;
+  let turnId: string | null = null;
+  const abort = new AbortController();
+
+  function publish(freshness: ActivityFollowUpdate["freshness"], complete: boolean) {
+    input.onUpdate({
+      events: [...events],
+      startedAt,
+      closedAt,
+      complete,
+      freshness,
+    });
+  }
+
+  function clearTimer() {
+    if (timer != null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  }
+
+  function arm() {
+    if (stopped || terminalWanted) return;
+    clearTimer();
+    timer = setTimeout(() => {
+      void poll();
+    }, intervalMs);
+  }
+
+  async function readAccepted(after: number): Promise<ActivityClientPage | null | "rejected"> {
+    if (!turnId || !input.acceptTurn(turnId)) return "rejected";
+    const page = await readPage(input.pageUrl(turnId, after > 0 ? after : undefined), abort.signal);
+    if (!page) return null;
+    if (!input.acceptTurn(page.turnCommandId ?? turnId)) return "rejected";
+    if (page.turnCommandId && page.turnCommandId !== turnId) return "rejected";
+    return page;
+  }
+
+  function applyPage(page: ActivityClientPage): { more: boolean; stuck: boolean } {
+    startedAt = page.startedAt ?? startedAt;
+    closedAt = page.closedAt ?? closedAt;
+    const before = cursor;
+    const batch = page.events ?? [];
+    events = mergeActivityEvents(events, batch);
+    const next = page.nextAfterSequence;
+    if (typeof next === "number" && next > cursor) cursor = next;
+    else {
+      const last = batch.at(-1)?.sequence;
+      if (last != null && last > cursor) cursor = last;
+    }
+    if (page.hasMore !== true) return { more: false, stuck: false };
+    if (cursor <= before) return { more: false, stuck: true };
+    return { more: true, stuck: false };
+  }
+
+  async function poll() {
+    if (stopped || terminalWanted) return;
+    if (input.hidden?.()) {
+      arm();
+      return;
+    }
+    if (inFlight) return;
+    const run = (async () => {
+      try {
+        turnId = turnId ?? (await input.resolveTurn());
+        if (!turnId || !input.acceptTurn(turnId)) return;
+        const page = await readAccepted(cursor);
+        if (page === "rejected" || stopped) return;
+        if (!page) {
+          publish(events.length > 0 ? "unavailable" : "unavailable", false);
+          return;
+        }
+        const applied = applyPage(page);
+        publish(applied.stuck ? "incomplete" : "available", !applied.more);
+        if (applied.more && !terminalWanted && !stopped) {
+          const next = await readAccepted(cursor);
+          if (next && next !== "rejected") {
+            const again = applyPage(next);
+            publish(again.stuck ? "incomplete" : "available", !again.more);
+          }
+        }
+      } catch {
+        publish("unavailable", false);
+      }
+    })();
+    inFlight = run;
+    try {
+      await run;
+    } finally {
+      if (inFlight === run) inFlight = null;
+    }
+    if (!stopped && !terminalWanted) arm();
+  }
+
+  async function drain() {
+    terminalWanted = true;
+    clearTimer();
+    if (inFlight) await inFlight;
+    if (stopped) return;
+    turnId = turnId ?? (await input.resolveTurn());
+    if (!turnId || !input.acceptTurn(turnId)) return;
+    let complete = false;
+    for (let page = 0; page < 40; page += 1) {
+      const body = await readAccepted(cursor);
+      if (body === "rejected") return;
+      if (!body) break;
+      const applied = applyPage(body);
+      if (applied.stuck) break;
+      if (!applied.more) {
+        complete = true;
+        break;
+      }
+    }
+    publish(complete ? "available" : "incomplete", complete);
+  }
+
+  void poll();
+  return {
+    requestTerminal: drain,
+    stop: () => {
+      stopped = true;
+      clearTimer();
+      abort.abort();
+    },
+  };
+}

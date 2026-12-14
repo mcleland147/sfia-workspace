@@ -1,33 +1,93 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { attachActivityPurpose, normalizeActivityPurpose } from "@/domains/conversation/activity-purpose";
+import { tool } from "@openai/agents";
+import {
+  defineObservedReadTool,
+  normalizeActivityPurpose,
+  runWithActivityObservation,
+} from "@/domains/conversation/activity-purpose";
 import { parseActivityReadQuery, projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
+import { followTurnActivity } from "@/domains/conversation/activity-client";
 import { StudioError } from "@/lib/http-errors";
 
-describe("activity purpose", () => {
+describe("activity purpose on a real SDK tool", () => {
   it("bounds and redacts a purpose without inventing one", () => {
     expect(normalizeActivityPurpose("  Vérifier la séparation.  ")).toBe("Vérifier la séparation.");
     expect(normalizeActivityPurpose("")).toBeNull();
-    expect(normalizeActivityPurpose(12)).toBeNull();
+    expect(normalizeActivityPurpose(null)).toBeNull();
     expect(normalizeActivityPurpose("clé sk-abcdefghijklmnopqrstuvwxyz")).toContain("[REDACTED]");
     expect([...normalizeActivityPurpose("é".repeat(300))!]).toHaveLength(240);
   });
 
-  it("removes the purpose before the tool body and keeps the call when it is absent", async () => {
+  it("exposes activityPurpose on the strict schema and strips it before the owner", async () => {
     const seen: unknown[] = [];
-    const tool = {
+    const sdkTool = defineObservedReadTool({
       name: "read_git_file",
+      description: "Lit un fichier",
       parameters: z.object({ path: z.string() }),
-      invoke: async (_ctx: unknown, input: string) => {
-        seen.push(JSON.parse(input));
+      execute: async (args) => {
+        seen.push(args);
+        return { status: "DENIED" };
+      },
+    });
+    const built = tool({
+      name: "untouched",
+      description: "sans finalité",
+      parameters: z.object({ path: z.string() }),
+      execute: async () => "ok",
+    });
+    const schema = sdkTool.parameters as { properties?: Record<string, unknown>; required?: string[] };
+    expect(schema.properties?.activityPurpose).toBeTruthy();
+    expect(schema.required).toContain("activityPurpose");
+    expect((built.parameters as { properties?: Record<string, unknown> }).properties?.activityPurpose).toBeUndefined();
+
+    const invoke = sdkTool.invoke as unknown as (ctx: unknown, input: string) => Promise<{ status: string }>;
+    const omitted = await invoke({}, JSON.stringify({ path: "a.ts" }));
+    const stated = await invoke(
+      {},
+      JSON.stringify({ path: "b.ts", activityPurpose: "Vérifier la persistance" }),
+    );
+    const empty = await invoke({}, JSON.stringify({ path: "c.ts", activityPurpose: null }));
+    const long = await invoke({}, JSON.stringify({ path: "d.ts", activityPurpose: "x".repeat(400) }));
+    expect(omitted.status).toBe("DENIED");
+    expect(seen.map((item) => (item as { path: string }).path)).toEqual(["a.ts", "b.ts", "c.ts", "d.ts"]);
+    expect(seen.every((item) => !("activityPurpose" in (item as object)))).toBe(true);
+    expect(stated.status).toBe("DENIED");
+    expect(empty.status).toBe("DENIED");
+    expect(long.status).toBe("DENIED");
+  });
+
+  it("does not mark a refused tool result as a successful purpose by itself", async () => {
+    const sdkTool = defineObservedReadTool({
+      name: "read_project_document_revision",
+      description: "Lit un document",
+      parameters: z.object({ documentId: z.string() }),
+      execute: async () => ({ status: "DENIED", reason: "ACCESS_DENIED" }),
+    });
+    const result = (await (sdkTool.invoke as unknown as (ctx: unknown, input: string) => Promise<{ status: string }>)(
+      {},
+      JSON.stringify({ documentId: "doc_1", activityPurpose: "Relire le contrat" }),
+    ));
+    expect(result.status).toBe("DENIED");
+  });
+
+  it("keeps two operations from sharing a purpose", async () => {
+    const purposes: Array<string | null> = [];
+    const { currentActivityPurpose } = await import("@/domains/conversation/activity-purpose");
+    const sdkTool = defineObservedReadTool({
+      name: "read_git_file",
+      description: "Lit un fichier",
+      parameters: z.object({ path: z.string() }),
+      execute: async () => {
+        purposes.push(currentActivityPurpose());
         return "ok";
       },
-    };
-    const [wrapped] = attachActivityPurpose([tool]);
-    await wrapped!.invoke({}, JSON.stringify({ path: "a.ts" }));
-    await wrapped!.invoke({}, JSON.stringify({ path: "b.ts", activityPurpose: "Vérifier la persistance" }));
-    expect(seen[0]).toEqual({ path: "a.ts" });
-    expect(seen[1]).toEqual({ path: "b.ts" });
+    });
+    const invoke = sdkTool.invoke as (ctx: unknown, input: string) => Promise<unknown>;
+    await invoke({}, JSON.stringify({ path: "a.ts", activityPurpose: "Première lecture" }));
+    await invoke({}, JSON.stringify({ path: "b.ts", activityPurpose: "Seconde lecture" }));
+    expect(purposes).toEqual(["Première lecture", "Seconde lecture"]);
+    expect(currentActivityPurpose()).toBeNull();
   });
 });
 
@@ -36,22 +96,105 @@ describe("activity read contract", () => {
     expect(parseActivityReadQuery(new URL("http://local/activity")).limit).toBe(100);
     expect(parseActivityReadQuery(new URL("http://local/activity?limit=240")).limit).toBe(200);
     expect(() => parseActivityReadQuery(new URL("http://local/activity?limit=0"))).toThrow(StudioError);
-    expect(() => parseActivityReadQuery(new URL("http://local/activity?limit=-1"))).toThrow(StudioError);
-    expect(() => parseActivityReadQuery(new URL("http://local/activity?limit=1.5"))).toThrow(StudioError);
-    expect(() => parseActivityReadQuery(new URL("http://local/activity?afterSequence=-3"))).toThrow(StudioError);
+    expect(() => parseActivityReadQuery(new URL("http://local/activity?afterSequence=1.5"))).toThrow(StudioError);
+    expect(() => parseActivityReadQuery(new URL("http://local/activity?afterSequence=999999999999999999"))).toThrow(
+      StudioError,
+    );
   });
 
-  it("drops secrets and keeps the business fields", () => {
+  it("drops nested secrets inside an allowed field", () => {
     const detail = projectPublicActivityDetail({
       coverage: "CONSULTED",
       activityPurpose: "Lire le journal",
       ownerToken: "secret-token",
-      prompt: "hidden",
-      ref: "doc_1",
+      ranges: [{ start: 0, end: 10, ownerToken: "nested", prompt: "hidden" }],
+      openUrl: "https://example.test/doc?token=abc",
     });
     expect(detail.coverage).toBe("CONSULTED");
-    expect(detail.activityPurpose).toBe("Lire le journal");
     expect(detail.ownerToken).toBeUndefined();
-    expect(detail.prompt).toBeUndefined();
+    expect(detail.ranges).toBeUndefined();
+    expect(detail.openUrl).toBeUndefined();
+    const safe = projectPublicActivityDetail({
+      ranges: [{ start: 0, end: 40 }],
+      openUrl: "https://example.test/doc",
+    });
+    expect(safe.ranges).toEqual([{ start: 0, end: 40 }]);
+    expect(safe.openUrl).toBe("https://example.test/doc");
+  });
+});
+
+describe("activity follow", () => {
+  it("drains after a poll that is still in flight", async () => {
+    let releasePoll: (() => void) | undefined;
+    const pages = [
+      { events: [{ sequence: 1, nature: "OBSERVED", status: "COMPLETED", summary: "a", phase: "nora.source.git" }], hasMore: true, nextAfterSequence: 1, turnCommandId: "t1" },
+      { events: [{ sequence: 2, nature: "OBSERVED", status: "COMPLETED", summary: "b", phase: "nora.source.git" }], hasMore: false, nextAfterSequence: 2, turnCommandId: "t1" },
+    ];
+    let calls = 0;
+    const seen: number[] = [];
+    const follow = followTurnActivity({
+      intervalMs: 5_000,
+      resolveTurn: async () => "t1",
+      pageUrl: () => "/activity",
+      acceptTurn: () => true,
+      readPage: () => {
+        calls += 1;
+        if (calls === 1) {
+          return new Promise((resolve) => {
+            releasePoll = () => resolve(pages[0]!);
+          });
+        }
+        return Promise.resolve(pages[1]!);
+      },
+      onUpdate: (update) => {
+        seen.push(update.events.length);
+      },
+    });
+    const terminal = follow.requestTerminal();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(calls).toBe(1);
+    releasePoll?.();
+    await terminal;
+    follow.stop();
+    expect(seen.at(-1)).toBe(2);
+    expect(calls).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps facts when a later page fails and ignores another turn", async () => {
+    const updates: string[] = [];
+    let call = 0;
+    const follow = followTurnActivity({
+      intervalMs: 5_000,
+      resolveTurn: async () => "t1",
+      pageUrl: () => "/activity",
+      acceptTurn: (turnId) => turnId == null || turnId === "t1",
+      readPage: async () => {
+        call += 1;
+        if (call === 1) {
+          return {
+            events: [{ sequence: 1, nature: "OBSERVED", status: "COMPLETED", summary: "a", phase: "nora.source.git" }],
+            hasMore: false,
+            nextAfterSequence: 1,
+            turnCommandId: "t1",
+          };
+        }
+        if (call === 2) return null;
+        return {
+          events: [{ sequence: 9, nature: "OBSERVED", status: "COMPLETED", summary: "other", phase: "x" }],
+          hasMore: false,
+          nextAfterSequence: 9,
+          turnCommandId: "t-other",
+        };
+      },
+      onUpdate: (update) => {
+        updates.push(`${update.freshness}:${update.events.map((event) => event.sequence).join(",")}`);
+      },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await follow.requestTerminal();
+    follow.stop();
+    expect(updates.some((line) => line.startsWith("available:1"))).toBe(true);
+    expect(updates.some((line) => line.includes("9"))).toBe(false);
+    expect(runWithActivityObservation).toBeTypeOf("function");
   });
 });

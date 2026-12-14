@@ -171,7 +171,7 @@ describe("specialist mission register", () => {
 
   it("joins a close already in progress and then blocks production", async () => {
     const turn = openMissionTurn("turn-join");
-    let release = () => undefined;
+    let release: (value?: void) => void = () => undefined;
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });

@@ -4,8 +4,8 @@
  */
 
 import { createHash } from "node:crypto";
+import { defineObservedReadTool } from "./activity-purpose";
 import { z } from "zod";
-import { tool } from "@openai/agents";
 import { getPilotageProjection } from "@/domains/pilotage/service";
 import { StudioError } from "@/lib/http-errors";
 import {
@@ -103,7 +103,7 @@ export function buildProjectTrajectoryReadTool(scope: {
   budget?: ConsultationBudget;
   journal?: ToolSourceJournal | null;
 }) {
-  return tool({
+  return defineObservedReadTool({
     name: "read_project_trajectory",
     description:
       "Read one page of the retained or the current proposed trajectory orientation. Read only. Retained is not proposed. A later page repeats which and expectedSha256. This tool does not retain, propose, or change a trajectory.",

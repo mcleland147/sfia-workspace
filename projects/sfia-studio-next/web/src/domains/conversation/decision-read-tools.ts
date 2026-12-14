@@ -5,8 +5,8 @@
  */
 
 import { createHash } from "node:crypto";
+import { defineObservedReadTool } from "./activity-purpose";
 import { z } from "zod";
-import { tool } from "@openai/agents";
 import { listDecisionJournal } from "@/domains/decisions/service";
 import { StudioError } from "@/lib/http-errors";
 import {
@@ -157,7 +157,7 @@ export function buildProjectDecisionReadTools(scope: {
   budget?: ConsultationBudget;
   journal?: ToolSourceJournal | null;
 }) {
-  const listTool = tool({
+  const listTool = defineObservedReadTool({
     name: "list_project_decisions",
     description:
       "List decisions of the current project. Read only. Returns identity, state, scope, origin and relations, not the full text. APPLICABLE is current. REVISED, REVOKED and SUPERSEDED are historical and are not the applicable decision. One page is not the whole journal. Does not record a decision.",
@@ -166,7 +166,7 @@ export function buildProjectDecisionReadTools(scope: {
     }),
     execute: async (args: { offset?: number }) => listProjectDecisions({ ...scope, ...args }),
   });
-  const readTool = tool({
+  const readTool = defineObservedReadTool({
     name: "read_project_decision",
     description:
       "Read one page of one decision in the current project. Read only. The nominal page is 64 000 characters. A later page repeats decisionId and expectedSha256. Historical state stays historical. This tool never records or revokes a decision.",

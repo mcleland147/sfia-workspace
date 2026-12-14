@@ -77,6 +77,8 @@ export function launchSpecialistMission(input: {
   turn: MissionTurn;
   parentSignal?: SignalSource;
   start: (signal: AbortSignal, missionId: string) => Promise<string>;
+  /** Called only after the register accepts or rejects the result. */
+  onSettled?: (settlement: { missionId: string; state: MissionState; admitted: boolean }) => void;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
   | { ok: false; reason: string } {
@@ -127,10 +129,12 @@ export function launchSpecialistMission(input: {
         mission.state = "CANCELLED";
         mission.result = undefined;
         mission.error = "LATE_RESULT_REJECTED";
+        input.onSettled?.({ missionId, state: "CANCELLED", admitted: false });
         throw new Error("LATE_RESULT_REJECTED");
       }
       mission.state = "COMPLETED";
       mission.result = text;
+      input.onSettled?.({ missionId, state: "COMPLETED", admitted: true });
       return text;
     },
     (error: unknown) => {
@@ -140,6 +144,7 @@ export function launchSpecialistMission(input: {
       }
       mission.result = undefined;
       mission.error = error instanceof Error ? error.message : "FAILED";
+      input.onSettled?.({ missionId, state: mission.state, admitted: false });
       throw error;
     },
   );
@@ -172,6 +177,8 @@ async function noteMissionFact(input: {
       conversationId,
       turnCommandId,
       ownerPilotId,
+      ownerToken: input.accounting?.ownerToken ?? null,
+      generationId: input.accounting?.parentGenerationId ?? null,
       phase: input.phase,
       nature: "OBSERVED",
       status: input.status,
@@ -193,6 +200,7 @@ export type SpecialistAccountingContext = {
   parentInvocationId?: string | null;
   parentGenerationId?: string | null;
   operationId?: string | null;
+  ownerToken?: string | null;
 };
 
 /** Admitted mission, then an independent child runner. The handle returns before the investigation ends. */
@@ -267,44 +275,61 @@ export function launchPreparedSpecialist(input: {
             }
           }
         };
-        try {
-          result = await run(agent, prepared.prompt, {
-            signal,
-            maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
-          });
-          await record(signal.aborted ? "interrupted" : "succeeded");
-          await noteMissionFact({
-            accounting: input.accounting,
-            phase: "nora.mission.available",
-            status: signal.aborted ? "LIMITED" : "COMPLETED",
-            summary: signal.aborted ? "Mission interrompue" : "Résultat disponible chez le spécialiste",
-            detail: {
-              missionId,
+        const execute = async () => {
+          try {
+            result = await run(agent, prepared.prompt, {
+              signal,
+              maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
+            });
+            await record(signal.aborted ? "interrupted" : "succeeded");
+            const output = result.finalOutput;
+            return typeof output === "string" ? output : JSON.stringify(output ?? "");
+          } catch (error) {
+            await record(signal.aborted ? "interrupted" : "failed");
+            throw error;
+          }
+        };
+        const accounting = input.accounting;
+        if (accounting?.conversationId && accounting.turnId && accounting.ownerPilotId) {
+          const { runWithActivityObservation } = await import("./activity-purpose");
+          return runWithActivityObservation(
+            {
+              conversationId: accounting.conversationId,
+              turnCommandId: accounting.turnId,
+              ownerPilotId: accounting.ownerPilotId,
+              ownerToken: accounting.ownerToken ?? null,
+              generationId: accounting.parentGenerationId ?? null,
               actor: "SPECIALIST",
-              objective: input.mission.objective.slice(0, 240),
-              expectedResult: input.mission.expectedResult.slice(0, 240),
-              recovered: false,
-            },
-          });
-          const output = result.finalOutput;
-          return typeof output === "string" ? output : JSON.stringify(output ?? "");
-        } catch (error) {
-          await record(signal.aborted ? "interrupted" : "failed");
-          await noteMissionFact({
-            accounting: input.accounting,
-            phase: "nora.mission.failed",
-            status: signal.aborted ? "LIMITED" : "FAILED",
-            summary: signal.aborted ? "Mission interrompue" : "Mission non aboutie",
-            detail: {
               missionId,
-              actor: "SPECIALIST",
-              objective: input.mission.objective.slice(0, 240),
-              recovered: false,
+              parentInvocationId: accounting.parentInvocationId ?? null,
+              workId: accounting.cognitiveWorkId ?? null,
             },
-          });
-          throw error;
+            execute,
+          );
         }
+        return execute();
       }),
+    onSettled: (settlement) => {
+      const admitted = settlement.admitted && settlement.state === "COMPLETED";
+      void noteMissionFact({
+        accounting: input.accounting,
+        phase: admitted ? "nora.mission.available" : "nora.mission.failed",
+        status: admitted ? "COMPLETED" : settlement.state === "CANCELLED" ? "LIMITED" : "FAILED",
+        summary: admitted
+          ? "Résultat disponible chez le spécialiste"
+          : settlement.state === "CANCELLED"
+            ? "Résultat tardif non admis"
+            : "Mission non aboutie",
+        detail: {
+          missionId: settlement.missionId,
+          actor: "SPECIALIST",
+          objective: input.mission.objective.slice(0, 240),
+          expectedResult: input.mission.expectedResult.slice(0, 240),
+          recovered: false,
+          admitted,
+        },
+      });
+    },
   });
 }
 
