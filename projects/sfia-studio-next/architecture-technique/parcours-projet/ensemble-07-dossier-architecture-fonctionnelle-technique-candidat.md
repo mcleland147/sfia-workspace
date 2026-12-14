@@ -528,3 +528,8 @@ Une dette ne se justifie que par **un besoin démontré, un propriétaire, une c
 **Décision acquise :** Morris a validé le contenu du dossier le 20/11/2026. **Prochain gate distinct :** instruire, approuver puis autoriser la publication des amendements normatifs propriétaires D2/D3/D5 et, ensuite seulement, préparer un contrat Cursor SFIA v2.6 depuis Git à HEAD vérifié, avec périmètre, STOP, preuves et gates. La validation de ce dossier n'est pas un GO Git sur les spécifications propriétaires ni un GO technique.
 
 **ARCHITECTURE PROPOSÉE ≠ SPEC VALIDÉE ≠ IMPLEMENTED ≠ BEHAVIOR PROVEN ≠ ADOPTED.**
+
+
+## Complément as-built — Trajectoire, fiabilisation du 14/12/2026
+
+[candidat DEV f14ef8ad](https://github.com/mcleland147/sfia-workspace/commit/f14ef8ad27d0f66ba702e97932302bc962921b91) : TrajectoryBoard accepte les acquis courants CURRENT du Journal. La carte du cycle actif présente « Acquis du Journal » et les points à clarifier, sans prétendre à un rattachement spécifique de chaque acquis au cycle. Sur arbitrage Morris du 14/12, la ligne de finalité métier sous le titre du cycle actif est retirée sans placeholder ; les objectifs des cycles clôturés, cycleObjective, les données et le contrat d'ouverture restent inchangés. Aucun changement D5 ni nouvelle capitalisation. Réception DEV Morris favorable, [handoff FULL](https://github.com/mcleland147/sfia-workspace/blob/925ca9626140ba4317a9a69a805f1ab7764d3902/sfia-review-handoff/latest-chatgpt-review.md) ; intégration en attente. Cette note décrit la projection actuelle, sans réécrire les contrats normatifs R2 ni le dossier historique.
