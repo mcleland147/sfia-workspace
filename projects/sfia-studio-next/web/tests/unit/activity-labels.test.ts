@@ -9,6 +9,7 @@ import {
   activityReadStillApplies,
   interpretActivityHistoryPayload,
   latestExpressedPurpose,
+  publicQualificationGoal,
   projectMissionHeadline,
   resolveActivityDisplayHeadline,
 } from "@/domains/conversation/activity-labels";
@@ -328,6 +329,19 @@ describe("activity-labels functional completion", () => {
       false,
     );
     expect(groups.some((group) => group.key === "allocation")).toBe(true);
+  });
+
+  it("keeps a Nora qualification goal and drops an echo of the request", () => {
+    expect(
+      publicQualificationGoal(
+        "Identifier les arbitrages avant la révision du contrat",
+        "que proposes-tu pour la suite",
+      ),
+    ).toBe("Identifier les arbitrages avant la révision du contrat");
+    expect(
+      publicQualificationGoal("que proposes-tu pour la suite ?", "que proposes-tu pour la suite ?"),
+    ).toBeNull();
+    expect(publicQualificationGoal("Orientation du travail", "suite")).toBeNull();
   });
 
   it("keeps a structured objective when the poller headline is an operation", () => {

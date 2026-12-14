@@ -849,6 +849,26 @@ export function resolveActivityDisplayHeadline(input: {
   return null;
 }
 
+/**
+ * A qualification goal already produced by Nora.
+ * The Pilote's own text is never republished as that goal.
+ * This value exists only once the current invocation has returned.
+ */
+export function publicQualificationGoal(
+  goal: string | null | undefined,
+  userText: string,
+): string | null {
+  const text = (goal || "").replace(/\s+/g, " ").trim();
+  const user = userText.replace(/\s+/g, " ").trim();
+  if (text.length < 12 || text.length > 200) return null;
+  if (isGenericOrientationSummary(text)) return null;
+  if (!user) return text;
+  if (text === user) return null;
+  const head = user.slice(0, 48);
+  if (head.length >= 12 && (text.startsWith(head) || user.startsWith(text))) return null;
+  return text;
+}
+
 /** Latest purpose Nora actually expressed. A provisional Studio label is not one. */
 export function latestExpressedPurpose(
   events: Array<ActivityLabelInput & { sequence: number; status?: string | null }>,

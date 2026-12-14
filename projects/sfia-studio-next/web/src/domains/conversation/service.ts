@@ -2168,6 +2168,8 @@ export async function postUserMessageAndNora(
         const { appendActivityEvent, terminalObjectiveActivity } = await import(
           "./activity-projection"
         );
+        const { publicQualificationGoal } = await import("./activity-labels");
+        const expressedGoal = publicQualificationGoal(reply.qualification?.goal, content);
         const objectiveTerminal = terminalObjectiveActivity({
           replyStatus: reply.status,
           suspended: turn.conductor.suspended,
@@ -2182,7 +2184,10 @@ export async function postUserMessageAndNora(
           phase: "nora.objective",
           nature: objectiveTerminal.nature,
           status: objectiveTerminal.status,
-          summary: objectiveTerminal.summary,
+          summary: expressedGoal ?? objectiveTerminal.summary,
+          detail: expressedGoal
+            ? { objective: expressedGoal, kind: "OBJECTIVE", provisional: false }
+            : undefined,
           ownerToken: reserved.ownerToken,
         });
       } catch {
