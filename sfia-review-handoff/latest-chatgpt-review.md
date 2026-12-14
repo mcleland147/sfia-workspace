@@ -1,715 +1,366 @@
-# Review Pack FULL — TRA-01 ensemble 2 — Activité LIVE de Nora
+# Review Pack FULL — TRA-01 ensemble 2 — complétion intégrée
 
-Date : 14/12/2026, 17:10 Europe/Paris.
-Cycle : 8 — Delivery / implémentation. Profil Critical. Review Handoff FULL, publish-in-cycle.
+Date : 14/12/2026, 18:10 Europe/Paris.
+Cycle 8, Critical, EVOL. GO Morris : TRA-01 LIVE ACTIVITY INTEGRATED COMPLETION.
 
 ## 1. Git Truth
 
-Repository `mcleland147/sfia-workspace`. Worktree `/Users/morris/Projects/sfia-wt-next-observability-finops`. Branche `feat/next-observability-finops`.
+Worktree `/Users/morris/Projects/sfia-wt-next-observability-finops`. Branche `feat/next-observability-finops`.
+HEAD initial et distant de départ : `536ae4042a57e5e1d4bb25e9ae7e3f5d9293b840`.
+Main : `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`.
+Handoff précédent : `65cbc80c3606541811a7fddc10a95864bb9b5d1b`, blob `f03e849d02d1b53ea6e8338bf70622ef12ad0db8`.
+Checkpoint documentaire : `e859104b8fa6ee6a375e6da4f677154b284841d8`, non fusionné.
+HEAD final distant : `42671562562fa01a739189ce52868183ea159f7f`.
+Source servie : `a4d33f3d7f1d372cae3f92086a1af18b0f13618d`.
+Arbre web de la source et du HEAD : `26b18695d19cff7bc20b336e41b398d835f72ceb`.
+Push `536ae4042..426715625`. Aucun reset, rebase ou force push.
 
-HEAD initial de ce cycle, après fast-forward documentaire : `de79332ff40472484448959a49e8212aeae890e4`.
-Commit technique : `538fcc04beaa9b7e96c5a4bba78eb64044d63412`.
-HEAD distant final : `536ae4042a57e5e1d4bb25e9ae7e3f5d9293b840`.
-Arbre web des deux commits : `9d210c898282f2cf2b508350b4a25e29485e6d48`.
-Main de référence : `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`.
-Handoff précédent : `42cbb153c622d052c9d130ffe0d23110923cd18d`, blob `3281b5d1539d8861abef7032acdd5c4f36bc70db`.
+## 2. Périmètre réalisé
 
-Push fast-forward `de79332ff..536ae4042`. Aucun reset, stash, rebase ou force push. Seul untracked hors commit : `.tmp-sfia-review/`.
+R1. Couverture comptable : entrée et sortie toutes deux présentes, sans limite d'incomplétude. Un agrégat inconnu avant ou après une contribution native ne la déclasse pas. Un seul côté mesuré non plus.
 
-## 2. Sources
+R2. `activityPurpose` facultatif sur les outils Zod sans `objective`. Normalisation 240, redaction, retrait avant l'exécution. Les missions gardent `objective` et `expectedResult`.
 
-Dossier `contrat-ux-activite-live.md` lu au blob `78c2cf92043a4dc8a667ccf78e75f771b1ed1827`. Le correctif C1, le bandeau, l'historique commun et la pagination ont été appliqués. Le champ `activityPurpose` et une nouvelle instrumentation de mission n'ont pas été ajoutés : voir les réserves.
+R3. L'historique draine `hasMore`. Le tour réel de 291 événements se lit en entier côté client, dans la limite de 40 pages.
 
-## 3. Préflight
+R4. `activity-client.ts` est le lecteur commun du projet et du sas. Une requête à la fois. Fusion par séquence. Drain terminal sans remplacement ni course de 500 ms. Poll vide conservateur.
 
-SDK installés inchangés : `@openai/agents` 0.21.0, `openai` 7.50.0. Aucune dépendance modifiée. Schéma 033 inchangé. Aucune migration.
+R5. Compteurs du bandeau : sources uniques, consultées, identifiées, consultations. Observation réelle : 53 sources, 51 consultées, 1 identifiée, 263 consultations.
 
-## 4. Correctif C1
+R6. Sans clôture d'objectif, le badge n'est plus « Terminé ». Le tour UNKNOWN affiche « Limite ».
 
-`decideAccountingRepresentation` refuse de remplacer des contributions `REQUEST` lorsqu'un agrégat entrant n'a ni `inputTokens`, ni `outputTokens`, ni `totalTokens`. Rôle `DETAIL`, motif `AGGREGATE_USAGE_UNAVAILABLE`, `demoteIds` vide. Le déclassement n'intervient qu'après insertion, comme avant.
+R7. DTO public. `ownerToken` et prompts exclus. JSON illisible isolé. `limit` 0, négatif ou fractionnaire refusé. Défaut 100, plafond 200.
 
-Preuve PostgreSQL, `tests/integration/tra01-accounting-consolidation.pg.test.ts`, chemin `recordProviderUsageObservation` puis `recordNoraProviderUsageFromRunResult({})` :
+Faits de mission : admission, refus, résultat disponible, échec, récupération, abandon. Durée seulement si début de tour et objectif terminal sont attestés.
 
-- contribution native 150 reste `CONTRIBUTION` ;
-- agrégat `DETAIL` ;
-- total `{ kind: "partial", value: 150 }` parce que la limite de couverture de l'agrégat reste visible.
+## 3. Fichiers créés
 
-La suite de consolidation, y compris le total connu 500 lorsqu'un détail partiel ne remplace pas un agrégat mesuré, passe. 13 tests sur les deux fichiers consolidation et hiérarchie, exit 0.
+- `web/src/domains/conversation/activity-purpose.ts`
+- `web/src/domains/conversation/activity-client.ts`
+- `web/tests/unit/activity-purpose.test.ts`
 
-## 5. Contrats d'outils
+Leur contenu intégral est reproduit à la fin de ce pack.
 
-Aucun schéma d'outil n'a reçu `activityPurpose`. Les outils restent des `z.object` séparés, sans fabrique commune. Sans finalité déclarée, le libellé reste le résumé factuel déjà écrit par le journal de sources. Aucune invocation supplémentaire.
+## 4. Tests
 
-## 6. Producteurs
+- `activity-purpose.test.ts` : 4 tests, exit 0.
+- `activity-labels`, bannière d'erreur, granularité des sources, consolidation PostgreSQL : 37 tests, exit 0.
+- `cognitive-mission`, hiérarchie, projection : 21 tests, exit 0.
+- Build Next : exit 0. BUILD_ID `RGZLQhqtvdhyb1qNdudNQ`.
+- `tsc` signale encore `cognitive-mission.test.ts` L176, affectation d'un resolve sur un thunk. Fichier non modifié dans ce cycle. Le test Vitest passe.
 
-`nora-adapter` : une couverture `DISCOVERED` n'est plus traduite en statut `LIMITED`. Elle reste `COMPLETED` avec la couverture `DISCOVERED` dans le détail, donc « Identifiée » et non une limite. Les deux sites du journal ont été alignés.
+La bannière d'interruption dit maintenant qu'aucune mutation n'est relancée et que l'intention d'effet reste ouverte. L'oracle existant passe sans avoir été affaibli.
 
-Aucun nouveau fait de mission, d'allocation ou d'effet n'a été ajouté dans ce cycle. Les événements déjà produits restent lus.
+## 5. LIVE-Q
 
-## 7. Exemple observé
-
-Tour historique `tcmd_b026cba4-ef98-4285-a213-e7b6191508d6`, projet `proj_60b7e0d2-acec-4cb0-9411-707467469aaa`, 291 événements déjà en base. Après ouverture de l'historique : « 81 sources · 81 consultées », puis le détail « Consultation des sources — 53 sources · 90 consultations · 2 partielles · 1 inaccessible ». Données réelles de DEV, pas une fixture injectée pour la capture.
-
-## 8. Contrat de données
-
-Aucune colonne ni table. `detailJson` inchangé dans sa forme. La pagination réutilise `limit`, `hasMore` et `nextAfterSequence` déjà présents dans `listActivityEvents`. Défaut de route : 100, plafond de service 200.
-
-## 9. Missions
-
-Pas de nouveau producteur. L'affichage simultané n'est pas déduit de deux états ouverts. Le registre volatile et la décision du 08/12/2026 ne sont pas modifiés.
-
-## 10. Projection
-
-`projectNoraActivityBadge` ne fait plus d'un groupe `limited` un badge global « Partiel » lorsque l'objectif du tour est `COMPLETED`. Un objectif lui-même `LIMITED`, `UNKNOWN` ou `FAILED` conserve « Partiel », « Limite » ou « Échec ». Les deux oracles qui exigeaient l'ancien badge global ont été alignés sur « Terminé », le groupe limité restant local.
-
-LIVE et historique passent par `NoraLiveActivity`. L'historique ne reconstruit plus sa propre liste.
-
-## 11. API
-
-Les deux routes ajoutent `limit` (défaut 100). Le poll du projet et du sas envoie `limit=100` et `afterSequence`. Au terminal, le client enchaîne jusqu'à 20 pages tant que `hasMore` est vrai. Aucun nouveau transport.
-
-## 12. Bandeau
-
-Fermé par défaut : signal, titre, résumé de sources, bouton « Activité détaillée ». Les groupes ne s'affichent qu'après le clic. Le temps écoulé n'est pas affiché : les événements du client ne portent pas de bornes fiables dans ce rendu.
-
-## 13. Historique
-
-Sous la réponse : « Activité de cette réponse ». Au clic, le même composant en `mode="history"`, sans pulse. Le chargement reste paresseux. Un tour dont le statut durable est `UNKNOWN` affiche « Issue du tour : UNKNOWN » et le badge « Suspendu ». Ce n'est pas présenté comme terminé.
-
-## 14. KEEP / ADAPT / REPLACE / REMOVE
-
-KEEP : table, append, list, protections de route, groupes existants, fil et tokens.
-ADAPT : bandeau, badge global, statut de découverte, pagination des pages.
-REPLACE : liste brute de `NoraTurnActivityHistory`.
-REMOVE : aucun fichier. Les consommateurs de `buildActivityGroups` restent `NoraLiveActivity` et les tests.
-
-## 15. Fichiers
-
-Aucun fichier créé. Douze fichiers de code et de tests dans `538fcc04b`. Trois documents dans `536ae4042` : le contrat LIVE, le suivi, `delivery-history.md`.
-
-## 16. Fichiers créés
-
-Aucun.
-
-## 17. Diff technique
-
-Le diff `de79332ff..538fcc04b` est reproduit à la fin de ce pack.
-
-## 18. Tests
-
-- `tra01-accounting-consolidation.pg.test.ts` et `ml5-activity-hierarchy.test.ts` : 13 tests, exit 0.
-- `activity-labels.test.ts`, hiérarchie, granularité des sources, `project-activity-projection.test.ts` : 37 tests, exit 0.
-- `nora-activity-error-banner.test.ts` : échec préexistant. Le fichier attend la phrase « Aucune mutation n'est relancée automatiquement ». HEAD avant ce cycle contenait déjà « La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange. » L'oracle n'a pas été modifié.
-- Build Next : exit 0. BUILD_ID `gR4nS-ryerTiE0_G3HkCW`.
-- Pas de test d'intégration nouveau au-delà de 200 événements. Le drain terminal est dans le client, borné à 20 pages.
-
-## 19. Captures
-
-Session Pilote A sur DEV, espace Travail complet, projet Adaptive S3, tour historique réel.
-
-- Bandeau d'historique replié : `tra01-live-history-collapsed.png`.
-- Même projection compacte ouverte : `tra01-live-history-compact.png`.
-- Chronologie dépliée : `tra01-live-history-detail.png`.
-- Largeur 390 : `tra01-live-history-narrow.png`.
-
-Fichiers locaux : `/var/folders/b9/5c00r70d7_l8kjth6vpfmn8m0000gn/T/cursor/screenshots/`.
-
-Non capturé : bandeau pendant une activité en cours, mission dans une chronologie fraîche, visionneuse ouverte. Aucun appel OpenAI. Les scénarios A à D du mandat, qui exigent un tour en exécution, ne sont pas observés.
-
-## 20. Mesures
-
-Non reprises dans ce cycle au-delà du plafond de page 100 et du drain terminal. AC12 global reste PARTIAL.
-
-## 21. Sécurité
-
-Les contrôles de session, projet, préparation, tour et lane des routes n'ont pas été retirés. Aucun `detailJson` brut nouveau n'est exposé au-delà du DTO déjà renvoyé. RECETTE non migrée, pid 39419, port 3200, login 200.
-
-## 22. LIVE-Q
-
-| Critère | Disposition |
+| Critère | Statut |
 | --- | --- |
-| LIVE-Q01 | NOT PROVEN. Aucun tour simple lancé. |
-| LIVE-Q02 | NOT IMPLEMENTED. Pas de `activityPurpose`. Repli factuel existant. |
-| LIVE-Q03 | PARTIAL. Découverte distincte d'une limite. Chaîne consultation non rejouée. |
-| LIVE-Q04 | NOT PROVEN. |
-| LIVE-Q05 | NOT PROVEN. |
-| LIVE-Q06 | NOT PROVEN. Aucun fait de mission ajouté. |
-| LIVE-Q07 | NOT PROVEN. |
-| LIVE-Q08 | NOT PROVEN. |
-| LIVE-Q09 | PARTIAL. Badge global unit-testé. |
-| LIVE-Q10 | NOT PROVEN. |
-| LIVE-Q11 | PARTIAL. Drain codé, pas de fixture >200. |
-| LIVE-Q12 | PARTIAL. Historique navigateur d'un tour réel, même composant. |
-| LIVE-Q13 | NOT RE-TESTED. Protections conservées. |
-| LIVE-Q14 | PARTIAL. Desktop et 390 observés sur l'historique. Visionneuse et tour vivant absents. |
-| LIVE-Q15 | PROVEN pour C1 sur le writer PostgreSQL. Sobriété du poll non mesurée. |
-| LIVE-Q16 | PARTIAL. Lecture d'un historique réel. Pas une investigation nouvelle. |
+| Q01 | BROWSER OBSERVED, synthétique. Signal pendant l'envoi, sans appel fournisseur. |
+| Q02 | DETERMINISTIC PROVEN pour le schéma, le retrait et le fait. Pas de tour Nora réel. |
+| Q03 | PARTIAL. Découverte distincte d'une consultation. Compteurs réels observés. |
+| Q04 | NOT PROVEN sur une lecture supérieure à 64k nouvelle. |
+| Q05 | NOT PROVEN. |
+| Q06 | IMPLEMENTED. Faits branchés. Pas de mission réelle exécutée. |
+| Q07 | PARTIAL. Les faits d'allocation existants restent lus. Politique non modifiée. |
+| Q08 | NOT RE-TESTED. |
+| Q09 | DETERMINISTIC PROVEN pour le badge. BROWSER OBSERVED : tour UNKNOWN = Limite. |
+| Q10 | IMPLEMENTED. Poll vide conservateur, une requête en vol. Pas de panne injectée. |
+| Q11 | PARTIAL. Drain codé et historique réel de 291 faits affiché. Pas de course artificielle. |
+| Q12 | BROWSER OBSERVED sur l'historique du même composant. |
+| Q13 | DETERMINISTIC PROVEN pour le filtre du détail et le refus de limit invalide. Pas de second Pilote rejoué. |
+| Q14 | PARTIAL. Desktop réel. Largeur 390 et visionneuse non reprises dans ce cycle. |
+| Q15 | DETERMINISTIC PROVEN pour C1. Pas de nouvelle invocation d'observation. |
+| Q16 | PARTIAL. Historique réel intelligible. Investigation naturelle non lancée. |
 
-## 23. Documentation
+LIVE/REAL NOT PROVEN. Aucun appel OpenAI.
 
-Section 17 du contrat LIVE, en-tête du suivi, entrée de `delivery-history.md`. Commit documentaire `536ae4042`. Arbre web identique à `538fcc04b`.
+## 6. Captures
 
-## 24. Réserves
+BUILD `RGZLQhqtvdhyb1qNdudNQ`. Source `a4d33f3d7`. Le serveur est en mode LIVE. Les preuves navigateur de ce cycle ne sont pas un tour fournisseur.
 
-- `activityPurpose` absent.
-- Faits de mission et d'allocation non enrichis dans ce cycle.
-- Durée non affichée.
-- Tour LIVE en cours non capturé.
-- Test d'erreur de bannière déjà rouge avant le cycle.
-- Performance intégrée et N08 non faits.
-- B1 et B2 ouverts.
+- Historique réel, projet Adaptive S3, tour `tcmd_b026cba4-ef98-4285-a213-e7b6191508d6` : `tra01-completion-history-counts.png`. 53 sources, 51 consultées, 1 identifiée, 263 consultations, badge Limite.
+- Tour synthétique, fetch intercepté dans le navigateur, POST jamais transmis : le DOM a montré ACTIVITÉ NORA, En cours, 00:27, la finalité « Comparer la cible et l'existant » et l'objectif de mission. La capture `tra01-completion-live-synthetic.png` a été prise après l'arrêt synthétique. Le pending de session créé par l'échec local a été retiré.
 
-## 25. Candidat DEV
+Les fichiers restent locaux. Ils ne sont pas dans Git.
 
-Source servie : `538fcc04beaa9b7e96c5a4bba78eb64044d63412`.
-Pointe de branche : `536ae4042a57e5e1d4bb25e9ae7e3f5d9293b840`.
-Arbre web : `9d210c898282f2cf2b508350b4a25e29485e6d48`.
-BUILD_ID : `gR4nS-ryerTiE0_G3HkCW`.
-URL : `http://127.0.0.1:3100`.
-PID d'écoute : 94325. PID qualify : 94276.
-Lane DEV. Base `sfia_next_dev`. Schéma 033. Version `0.0.0-dev`.
-Login DEV 200. Worktree du serveur : `/tmp/sfia-c12-cursor-live-ws`, mode LIVE, valeur déjà présente, non modifiée.
+## 7. Candidat DEV
 
-## 26. Environnements protégés
+URL `http://127.0.0.1:3100`. PID d'écoute 24427. Qualify pid 24388. Lane DEV. Base `sfia_next_dev`. Schéma 033. Version `0.0.0-dev`. Login 200.
+Configuration : workspace `/tmp/sfia-c12-cursor-live-ws`, mode LIVE déjà présent, non modifié.
+RECETTE port 3200, pid 39419, login 200, non relancée.
 
-RECETTE : port 3200, pid 39419, login 200. Aucune migration, aucun redémarrage. STABLE non disponible. Aucune PR, aucun merge, aucune release.
+Publication : DEV SOURCE PUBLISHED — REMOTE VERIFIED.
+HEAD distant `42671562562fa01a739189ce52868183ea159f7f`.
+Source servie `a4d33f3d7f1d372cae3f92086a1af18b0f13618d`.
+Arbres web égaux : `26b18695d19cff7bc20b336e41b398d835f72ceb`.
 
-## 27. Décision Morris
+Diff distant du code : `536ae4042a57e5e1d4bb25e9ae7e3f5d9293b840..a4d33f3d7f1d372cae3f92086a1af18b0f13618d`.
 
-Réception de l'activité LIVE : NOT PRONOUNCED. Le champ de finalité et l'instrumentation des missions restent à trancher si Morris les exige avant la revue d'acceptation.
+## 8. Verdict
 
-## 28. Verdict
+READY FOR CHATGPT REVIEW — LIVE RECEPTION PROOF PENDING.
 
-NOT READY — TRA-01 LIVE ACTIVITY PARTIAL CANDIDATE PUBLISHED.
+La construction des orientations LIVE-A1 à LIVE-A4 et des écarts R1 à R7 est sur le candidat publié. La réception d'un tour Nora réel, facturable, reste soumise à un GO distinct. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. NO RELEASE. NOT ADOPTED.
 
-Le correctif C1, le bandeau compact, l'historique commun et la pagination sont sur le candidat DEV. Les garanties de finalité métier, de corrélation de mission et d'observation d'un tour en cours ne sont pas établies. Ne pas prononcer l'acceptation de l'ensemble 2 sur ce pack.
+## Fichiers créés
 
-## Diff de79332ff..538fcc04b
-
+### activity-purpose.ts
 ```
-diff --git a/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/turns/[turnCommandId]/activity/route.ts b/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/turns/[turnCommandId]/activity/route.ts
-index e2dabce3f..4d20923f7 100644
---- a/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/turns/[turnCommandId]/activity/route.ts
-+++ b/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/turns/[turnCommandId]/activity/route.ts
-@@ -60,10 +60,13 @@ export async function GET(
-     const url = new URL(req.url);
-     const afterRaw = url.searchParams.get("afterSequence");
-     const afterSequence = afterRaw != null ? Number(afterRaw) : undefined;
-+    const limitRaw = url.searchParams.get("limit");
-+    const limit = limitRaw != null ? Number(limitRaw) : 100;
-     const result = await listActivityEvents({
-       ownerPilotId: session.pilotId,
-       turnCommandId,
-       afterSequence: Number.isFinite(afterSequence) ? afterSequence : undefined,
-+      limit: Number.isFinite(limit) ? limit : 100,
-     });
-     return NextResponse.json(result);
-   } catch (e) {
-diff --git a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/turns/[turnCommandId]/activity/route.ts b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/turns/[turnCommandId]/activity/route.ts
-index bc46cddd8..281d0dec9 100644
---- a/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/turns/[turnCommandId]/activity/route.ts
-+++ b/projects/sfia-studio-next/web/src/app/api/projects/[projectId]/turns/[turnCommandId]/activity/route.ts
-@@ -22,10 +22,13 @@ export async function GET(
-     const url = new URL(req.url);
-     const afterRaw = url.searchParams.get("afterSequence");
-     const afterSequence = afterRaw != null ? Number(afterRaw) : undefined;
-+    const limitRaw = url.searchParams.get("limit");
-+    const limit = limitRaw != null ? Number(limitRaw) : 100;
-     const result = await listActivityEvents({
-       ownerPilotId: session.pilotId,
-       turnCommandId,
-       afterSequence: Number.isFinite(afterSequence) ? afterSequence : undefined,
-+      limit: Number.isFinite(limit) ? limit : 100,
-     });
-     return NextResponse.json(result);
-   } catch (e) {
-diff --git a/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx b/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
-index fb00e4001..b6d212e95 100644
---- a/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
-+++ b/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
-@@ -515,13 +515,13 @@ export default function PreparationPage() {
-         if (!knownTurnCommandId) return;
-         if (!still(null)) return;
-         const q =
--          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
-+          `?limit=100${opts?.terminal || lastActivitySeq <= 0 ? "" : `&afterSequence=${lastActivitySeq}`}`;
-         const act = await fetch(
-           `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity${q}`,
-         );
-         if (!still(null)) return;
-         if (!act.ok) return;
--        const aj = (await act.json()) as {
-+        type ActivityPage = {
-           events?: Array<{
-             sequence: number;
-             nature: string;
-@@ -532,11 +532,28 @@ export default function PreparationPage() {
-             detail?: Record<string, unknown> | null;
-           }>;
-           turnCommandId?: string;
-+          hasMore?: boolean;
-+          nextAfterSequence?: number | null;
-         };
-+        const aj = (await act.json()) as ActivityPage;
-         if (!still(aj.turnCommandId ?? null)) return;
-         if (!Array.isArray(aj.events)) return;
-         if (opts?.terminal) {
--          setLiveActivityEvents(aj.events);
-+          const collected = [...aj.events];
-+          let more = aj.hasMore === true;
-+          let cursor = aj.nextAfterSequence;
-+          for (let page = 0; more && cursor != null && page < 20; page += 1) {
-+            const nextRes = await fetch(
-+              `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity?limit=100&afterSequence=${cursor}`,
-+            );
-+            if (!still(null) || !nextRes.ok) break;
-+            const next = (await nextRes.json()) as ActivityPage;
-+            if (!still(next.turnCommandId ?? null) || !Array.isArray(next.events)) break;
-+            collected.push(...next.events);
-+            more = next.hasMore === true;
-+            cursor = next.nextAfterSequence;
-+          }
-+          setLiveActivityEvents(collected);
-           return;
-         }
-         const batch = aj.events;
-diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-index 69ba92f3a..1e5bf37a0 100644
---- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-+++ b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-@@ -3334,14 +3334,15 @@ export default function ProjectPage() {
-         }
-         if (!knownTurnCommandId) return;
-         if (!still(null)) return;
--        const q =
--          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
-+        const q = `?limit=100${
-+          opts?.terminal || lastActivitySeq <= 0 ? "" : `&afterSequence=${lastActivitySeq}`
-+        }`;
-         const act = await fetch(
-           `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity${q}`,
-         );
-         if (!still(null)) return;
-         if (!act.ok) return;
--        const aj = (await act.json()) as {
-+        type ActivityPage = {
-           events?: Array<{
-             sequence: number;
-             nature: string;
-@@ -3352,11 +3353,28 @@ export default function ProjectPage() {
-             detail?: Record<string, unknown> | null;
-           }>;
-           turnCommandId?: string;
-+          hasMore?: boolean;
-+          nextAfterSequence?: number | null;
-         };
-+        const aj = (await act.json()) as ActivityPage;
-         if (!still(aj.turnCommandId ?? null)) return;
-         if (!Array.isArray(aj.events)) return;
-         if (opts?.terminal) {
--          setLiveActivityEvents(aj.events);
-+          const collected = [...aj.events];
-+          let more = aj.hasMore === true;
-+          let cursor = aj.nextAfterSequence;
-+          for (let page = 0; more && cursor != null && page < 20; page += 1) {
-+            const nextRes = await fetch(
-+              `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity?limit=100&afterSequence=${cursor}`,
-+            );
-+            if (!still(null) || !nextRes.ok) break;
-+            const next = (await nextRes.json()) as ActivityPage;
-+            if (!still(next.turnCommandId ?? null) || !Array.isArray(next.events)) break;
-+            collected.push(...next.events);
-+            more = next.hasMore === true;
-+            cursor = next.nextAfterSequence;
-+          }
-+          setLiveActivityEvents(collected);
-           return;
-         }
-         const batch = aj.events;
-diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
-index e7485a70a..223189443 100644
---- a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
-@@ -15,10 +15,7 @@ import {
-   compositionAnchorsReferences,
- } from "@/domains/conversation/visual-composition";
- import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
--import {
--  buildActivityGroups,
--  interpretActivityHistoryPayload,
--} from "@/domains/conversation/activity-labels";
-+import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
- import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { z } from "zod";
 
- export type NoraMsg = {
-@@ -473,14 +470,6 @@ export function NoraConversation(props: {
-   );
- }
+const PURPOSE_MAX = 240;
+const purposeStore = new AsyncLocalStorage<string | null>();
 
--const ACTIVITY_STATE_LABEL: Record<string, string> = {
--  done: "Terminé",
--  current: "En cours",
--  pending: "En attente",
--  limited: "Limité",
--  failed: "Non abouti",
--};
--
- type HistoryEvent = {
-   sequence: number;
-   nature: string;
-@@ -496,7 +485,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
-   const [turnStatus, setTurnStatus] = useState<string | null>(null);
-   const [error, setError] = useState<string | null>(null);
-   const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "empty" | "error">("idle");
--  const [visible, setVisible] = useState(40);
-   const hrefRef = useRef(props.href);
-   hrefRef.current = props.href;
+/** Purpose expressed on the tool call that is currently executing. */
+export function currentActivityPurpose(): string | null {
+  return purposeStore.getStore() ?? null;
+}
 
-@@ -505,7 +493,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
-     setTurnStatus(null);
-     setError(null);
-     setPhase("idle");
--    setVisible(40);
-   }, [props.href]);
+/** Descriptive, bounded, non-authoritative. Empty or secret-like text becomes absent. */
+export function normalizeActivityPurpose(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const compact = value.replace(/\s+/g, " ").trim();
+  if (!compact) return null;
+  const redacted = compact
+    .replace(/\bsk-[A-Za-z0-9]{8,}\b/g, "[REDACTED]")
+    .replace(/\bBearer\s+[A-Za-z0-9._\-]{8,}/gi, "[REDACTED]");
+  return [...redacted].slice(0, PURPOSE_MAX).join("");
+}
 
-   async function load() {
-@@ -544,16 +531,6 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
-     }
-   }
+type PurposeFact = {
+  tool: string;
+  purpose: string;
+  status: "COMPLETED" | "FAILED";
+};
 
--  const groups =
--    phase === "ready" && events
--      ? buildActivityGroups(
--          events.map((ev) => ({
--            ...ev,
--            detail: ev.detail ?? undefined,
--          })),
--        )
--      : [];
--
-   return (
-     <details
-       className="fig-nora-activity-history"
-@@ -573,28 +550,16 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
-         </p>
-       ) : null}
-       {phase === "idle" && props.fallback ? <p>{props.fallback}</p> : null}
--      {phase === "empty" ? <p>Aucun événement durable pour ce tour.</p> : null}
--      {groups.map((group) => (
--        <div key={group.key} data-testid={`nora-activity-group-${group.key}`}>
--          <p>
--            {group.title} — {ACTIVITY_STATE_LABEL[group.state] ?? group.state}
--          </p>
--          {group.resultSummary ? <p>{group.resultSummary}</p> : null}
--          {group.details.length > 0 ? (
--            <ul>
--              {group.details.slice(0, visible).map((detail) => (
--                <li key={detail.key}>
--                  {detail.title} · {detail.coverage}
--                </li>
--              ))}
--            </ul>
--          ) : null}
--        </div>
--      ))}
--      {groups.some((group) => group.details.length > visible) ? (
--        <button type="button" onClick={() => setVisible((count) => count + 40)}>
--          Afficher la suite
--        </button>
-+      {phase === "empty" ? <p>Aucun événement enregistré pour ce tour.</p> : null}
-+      {phase === "ready" && events ? (
-+        <NoraLiveActivity
-+          mode="history"
-+          active={false}
-+          events={events.map((event) => ({
-+            ...event,
-+            detail: event.detail ?? undefined,
-+          }))}
-+        />
-       ) : null}
-     </details>
-   );
-diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-index 40438d39b..13282b86b 100644
---- a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-@@ -38,6 +38,8 @@ export function NoraLiveActivity(props: {
-   headline?: string;
-   /** When false, card is historical / idle — no « En cours » badge or pulse (RB-01/02). */
-   active?: boolean;
-+  /** History keeps the same projection without the live pulse. */
-+  mode?: "live" | "history";
-   /** Figma frame id for evidence. */
-   figmaFrame?: "12.01" | "12.10" | "12.01-12.10";
-   className?: string;
-@@ -45,6 +47,7 @@ export function NoraLiveActivity(props: {
-   const events = props.events ?? [];
-   const active = props.active !== false;
-   const groups = buildActivityGroups(events);
-+  const [detailOpen, setDetailOpen] = useState(false);
-   const [open, setOpen] = useState<Record<string, boolean>>({});
-   const [visible, setVisible] = useState<Record<string, number>>({});
+type ToolWithSchema = {
+  name?: string;
+  parameters?: {
+    extend?: (shape: Record<string, z.ZodTypeAny>) => unknown;
+    shape?: Record<string, unknown>;
+  };
+  invoke?: (runContext: unknown, input: string, details?: unknown) => Promise<unknown>;
+};
 
-@@ -66,13 +69,30 @@ export function NoraLiveActivity(props: {
-     });
-   }, [groups.map((g) => g.key).join("|")]);
+/**
+ * Adds an optional activityPurpose to significant tool schemas and removes it
+ * before the proprietary execute receives the arguments.
+ * A missing or unusable purpose never blocks the tool.
+ */
+export function attachActivityPurpose<T extends ToolWithSchema>(
+  tools: T[],
+  record?: (fact: PurposeFact) => Promise<void>,
+): T[] {
+  return tools.map((item) => {
+    const parameters = item.parameters;
+    const shape = parameters?.shape;
+    if (
+      !parameters ||
+      typeof parameters.extend !== "function" ||
+      !shape ||
+      "activityPurpose" in shape ||
+      "objective" in shape
+    ) {
+      return item;
+    }
+    const nextParameters = parameters.extend({
+      activityPurpose: z.string().nullable().optional(),
+    });
+    if (typeof item.invoke !== "function") {
+      return { ...item, parameters: nextParameters } as T;
+    }
+    const invoke = item.invoke.bind(item);
+    return {
+      ...item,
+      parameters: nextParameters,
+      invoke: async (runContext: unknown, input: string, details?: unknown) => {
+        let nextInput = input;
+        let purpose: string | null = null;
+        if (typeof input === "string") {
+          try {
+            const parsed = JSON.parse(input) as Record<string, unknown>;
+            if (parsed && typeof parsed === "object" && "activityPurpose" in parsed) {
+              purpose = normalizeActivityPurpose(parsed.activityPurpose);
+              delete parsed.activityPurpose;
+              nextInput = JSON.stringify(parsed);
+            }
+          } catch {
+            purpose = null;
+          }
+        }
+        try {
+          const result = await purposeStore.run(purpose, () => invoke(runContext, nextInput, details));
+          if (purpose && record) {
+            await record({ tool: item.name ?? "outil", purpose, status: "COMPLETED" }).catch(() => undefined);
+          }
+          return result;
+        } catch (error) {
+          if (purpose && record) {
+            await record({ tool: item.name ?? "outil", purpose, status: "FAILED" }).catch(() => undefined);
+          }
+          throw error;
+        }
+      },
+    } as T;
+  });
+}
+```
+### activity-client.ts
+```
+"use client";
 
--  if (!active) {
-+  if (!active && props.mode !== "history") {
-     const richHistory =
-       groups.filter((g) => g.state === "done" || g.state === "failed" || g.state === "limited")
-         .length >= 1;
-     if (!richHistory && groups.length < 2) return null;
-   }
+export type ActivityClientEvent = {
+  sequence: number;
+  nature: string;
+  status: string;
+  summary: string;
+  phase: string;
+  sourceRef?: string | null;
+  detail?: Record<string, unknown> | null;
+  createdAt?: string;
+};
 
-+  const identified = groups.reduce(
-+    (count, group) => count + group.details.filter((detail) => detail.coverage === "DISCOVERED").length,
-+    0,
-+  );
-+  const consulted = groups.reduce(
-+    (count, group) =>
-+      count +
-+      group.details.filter((detail) =>
-+        ["CONSULTED", "VERIFIED", "COMPLETE", "DONE", "PARTIAL"].includes(detail.coverage),
-+      ).length,
-+    0,
-+  );
-+  const factSummary =
-+    identified + consulted > 0
-+      ? `${identified + consulted} source${identified + consulted > 1 ? "s" : ""} · ${consulted} consultée${consulted > 1 ? "s" : ""}`
-+      : null;
-+
-   const headline = resolveActivityDisplayHeadline({
-     active,
-     propsHeadline: props.headline,
-@@ -121,7 +141,23 @@ export function NoraLiveActivity(props: {
-         </p>
-       ) : null}
-       {lead ? <p className="fig-nora-live-activity-lead">{lead}</p> : null}
-+      {factSummary ? (
-+        <p className="fig-nora-live-activity-facts" data-testid="nora-live-activity-facts">
-+          {factSummary}
-+        </p>
-+      ) : null}
-       {groups.length > 0 ? (
-+        <button
-+          type="button"
-+          className="fig-nora-live-activity-detail-toggle"
-+          aria-expanded={detailOpen}
-+          data-testid="nora-live-activity-detail-toggle"
-+          onClick={() => setDetailOpen((value) => !value)}
-+        >
-+          Activité détaillée {detailOpen ? "▴" : "▾"}
-+        </button>
-+      ) : null}
-+      {detailOpen && groups.length > 0 ? (
-         <ul className="fig-nora-live-activity-groups" data-testid="nora-live-activity-groups">
-           {groups.map((g) => {
-             const expanded = open[g.key] === true;
-diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-index 302d8cd74..17f3cde02 100644
---- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
-+++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-@@ -999,6 +999,19 @@
-   color: #e08a8a;
- }
+export type ActivityClientPage = {
+  events?: ActivityClientEvent[];
+  turnCommandId?: string;
+  turnStatus?: string | null;
+  hasMore?: boolean;
+  nextAfterSequence?: number | null;
+  startedAt?: string | null;
+  closedAt?: string | null;
+  degraded?: boolean;
+};
 
-+.fig-nora-live-activity-facts,
-+.fig-nora-live-activity-detail-toggle {
-+  margin: 4px 0 0;
-+  color: var(--fig-muted, #8b95a8);
-+  font-size: 12px;
-+}
-+.fig-nora-live-activity-detail-toggle {
-+  background: none;
-+  border: 0;
-+  padding: 0;
-+  cursor: pointer;
-+  color: var(--fig-accent, #7477ed);
-+}
- .fig-nora-live-activity-headline {
-   margin: 0;
-   font-size: 15px;
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-index 001568044..63a17bf3e 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-@@ -847,24 +847,20 @@ export function projectNoraActivityBadge(input: {
- }): NoraActivityBadge {
-   const objective = [...input.events].reverse().find((event) => event.phase === "nora.objective");
-   const anyFailed = input.groups.some((group) => group.state === "failed");
--  const anyLimited = input.groups.some((group) => group.state === "limited");
-   const anyCurrent = input.groups.some((group) => group.state === "current" || group.state === "pending");
-   if (input.active) {
-     if (objective?.status === "FAILED" || anyFailed) return "Échec";
-     if (objective?.status === "UNKNOWN") return "Limite";
--    if (objective?.status === "LIMITED" || anyLimited) return "Partiel";
-+    if (objective?.status === "LIMITED") return "Partiel";
-     return "En cours";
-   }
-   if (objective) {
-     if (objective.status === "FAILED" || anyFailed) return "Échec";
-     if (objective.status === "UNKNOWN") return "Limite";
--    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN" || anyLimited) return "Partiel";
--    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") {
--      return anyLimited ? "Partiel" : "Terminé";
--    }
-+    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN") return "Partiel";
-+    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") return "Terminé";
-   }
-   if (anyFailed) return "Échec";
--  if (anyLimited) return "Partiel";
-   if (anyCurrent) return "Suspendu";
-   return "Terminé";
- }
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index 1e8a5b335..5ad00de96 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -751,9 +751,7 @@ async function fixtureReply(
-           ? ("FAILED" as const)
-           : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
-             ? ("LIMITED" as const)
--            : entry.coverage === "DISCOVERED"
--              ? ("LIMITED" as const)
--              : ("COMPLETED" as const);
-+            : ("COMPLETED" as const);
-       activityFlushQueue.push(
-         appendActivityEvent({
-           conversationId: ctx.conversationId,
-@@ -1272,9 +1270,7 @@ async function runLiveWithToolsInner(
-           ? ("FAILED" as const)
-           : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
-             ? ("LIMITED" as const)
--            : entry.coverage === "DISCOVERED"
--              ? ("LIMITED" as const)
--              : ("COMPLETED" as const);
-+            : ("COMPLETED" as const);
-       liveActivityFlushQueue.push(
-         appendLiveActivity({
-           conversationId: ctx.conversationId,
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-index b14f6363d..34df54a46 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-@@ -253,6 +253,8 @@ export function decideAccountingRepresentation(input: {
-   granularity: string;
-   limits: readonly string[];
-   lane?: string | null;
-+  /** False when the incoming aggregate has no measured tokens. */
-+  hasMeasuredUsage?: boolean;
-   siblings: ScopeSibling[];
- }): { role: "CONTRIBUTION" | "DETAIL"; demoteIds: string[]; detailReason: string | null } {
-   const limits = input.limits;
-@@ -286,6 +288,13 @@ export function decideAccountingRepresentation(input: {
-     return { role: "DETAIL", demoteIds: [], detailReason: "SUPERSEDED_REPRESENTATION" };
-   }
-   if (addingAggregate && requests.length > 0) {
-+    if (input.hasMeasuredUsage !== true) {
-+      return {
-+        role: "DETAIL",
-+        demoteIds: [],
-+        detailReason: "AGGREGATE_USAGE_UNAVAILABLE",
-+      };
-+    }
-     return { role: "CONTRIBUTION", demoteIds: requests.map((row) => row.id), detailReason: null };
-   }
-   if (addingRequests && exhaustive && aggregates.length > 0) {
-@@ -897,6 +906,8 @@ export async function recordProviderUsageObservation(
-       granularity: input.granularity,
-       limits: limitsForRow,
-       lane,
-+      hasMeasuredUsage:
-+        input.inputTokens != null || input.outputTokens != null || input.totalTokens != null,
-       siblings,
-     });
-     accountingRole = decision.role;
-diff --git a/projects/sfia-studio-next/web/tests/integration/tra01-accounting-consolidation.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/tra01-accounting-consolidation.pg.test.ts
-index 18ea047e7..e93c6ac21 100644
---- a/projects/sfia-studio-next/web/tests/integration/tra01-accounting-consolidation.pg.test.ts
-+++ b/projects/sfia-studio-next/web/tests/integration/tra01-accounting-consolidation.pg.test.ts
-@@ -11,6 +11,7 @@ import { providerUsageObservations } from "@/db/schema";
- import { aggregateTokenTotal } from "@/domains/finops/usage-projection";
- import {
-   recordProviderUsageObservation,
-+  recordNoraProviderUsageFromRunResult,
-   buildAccountingIdempotencyKey,
- } from "@/domains/conversation/usage-accounting";
+export function activityPageQuery(afterSequence?: number): string {
+  const query = new URLSearchParams();
+  query.set("limit", "100");
+  if (afterSequence != null && afterSequence > 0) {
+    query.set("afterSequence", String(afterSequence));
+  }
+  return `?${query.toString()}`;
+}
 
-@@ -242,4 +243,45 @@ describe("TRA-01 accounting consolidation (PostgreSQL)", () => {
-     );
-     expect(aggregateTokenTotal(rows)).toEqual({ kind: "known", value: 500 });
-   });
-+
-+  it("does not let an unmeasured aggregate replace a certain native contribution", async () => {
-+    const scope = `gen:unknown-agg-${Date.now()}`;
-+    const lane = "DEV";
-+    await recordProviderUsageObservation({
-+      lane,
-+      operation: "nora.generate_reply",
-+      accountingScopeId: scope,
-+      accountingRole: "CONTRIBUTION",
-+      status: "uncertain",
-+      granularity: "REQUEST",
-+      modelRequested: "gpt-6-luna",
-+      inputTokens: 150,
-+      outputTokens: 0,
-+      idempotencyKey: buildAccountingIdempotencyKey({
-+        lane,
-+        accountingScopeId: scope,
-+        slot: "contribution:request:native",
-+      }),
-+      limits: ["NATIVE_BRANCH_MEASURE"],
-+    });
-+    await recordNoraProviderUsageFromRunResult({
-+      runResult: {},
-+      status: "uncertain",
-+      operation: "nora.generate_reply",
-+      accountingScopeId: scope,
-+      generationId: scope.slice(4),
-+      modelRequested: "gpt-6-luna",
-+    });
-+    const rows = await db
-+      .select()
-+      .from(providerUsageObservations)
-+      .where(eq(providerUsageObservations.accountingScopeId, scope));
-+    const native = rows.find((row) => row.limitsJson?.includes("NATIVE_BRANCH_MEASURE"));
-+    const aggregate = rows.find((row) => row.granularity === "GENERATION_AGGREGATE");
-+    expect(native?.accountingRole).toBe("CONTRIBUTION");
-+    expect(aggregate?.accountingRole).toBe("DETAIL");
-+    const total = aggregateTokenTotal(rows);
-+    expect(total.kind).toBe("partial");
-+    if (total.kind === "partial") expect(total.value).toBe(150);
-+  });
- });
-diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-index 588f6997e..e38a89458 100644
---- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-@@ -438,14 +438,14 @@ describe("projectNoraActivityBadge", () => {
-     ).toBe("Échec");
-   });
+export function mergeActivityEvents(
+  previous: ActivityClientEvent[],
+  batch: ActivityClientEvent[],
+): ActivityClientEvent[] {
+  const bySequence = new Map<number, ActivityClientEvent>();
+  for (const event of previous) bySequence.set(event.sequence, event);
+  for (const event of batch) bySequence.set(event.sequence, event);
+  return [...bySequence.values()].sort((left, right) => left.sequence - right.sequence);
+}
 
--  it("keeps a limited step visible when the objective itself is complete", () => {
-+  it("keeps a limited step local when the objective itself is complete", () => {
-     expect(
-       projectNoraActivityBadge({
-         active: false,
-         events: [objective("COMPLETED")],
-         groups: [{ state: "limited" }],
-       }),
--    ).toBe("Partiel");
-+    ).toBe("Terminé");
-   });
+export async function readActivityPage(
+  url: string,
+  signal?: AbortSignal,
+): Promise<ActivityClientPage | null> {
+  const response = await fetch(url, { signal });
+  if (!response.ok) return null;
+  const body = (await response.json()) as unknown;
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+  const page = body as ActivityClientPage;
+  if (!Array.isArray(page.events)) return null;
+  return page;
+}
 
-   it("reconciles a contract announcement with its recorded result", () => {
-@@ -494,6 +494,6 @@ describe("projectNoraActivityBadge", () => {
-         events: [{ phase: "nora.objective", nature: "COMPLETED", status: "COMPLETED" }],
-         groups,
-       }),
--    ).toBe("Partiel");
-+    ).toBe("Terminé");
-   });
- });
+/** Follows the cursor. Stops if the cursor does not advance. Does not replace a partial read with silence. */
+export async function drainActivityPages(
+  baseUrl: string,
+  startAfter = 0,
+  signal?: AbortSignal,
+): Promise<{
+  events: ActivityClientEvent[];
+  complete: boolean;
+  startedAt: string | null;
+  closedAt: string | null;
+  turnStatus: string | null;
+  turnCommandId: string | null;
+}> {
+  const events: ActivityClientEvent[] = [];
+  let after = startAfter > 0 ? startAfter : 0;
+  let startedAt: string | null = null;
+  let closedAt: string | null = null;
+  let turnStatus: string | null = null;
+  let turnCommandId: string | null = null;
+  for (let page = 0; page < 40; page += 1) {
+    const body = await readActivityPage(`${baseUrl}${activityPageQuery(after > 0 ? after : undefined)}`, signal);
+    if (!body) {
+      return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
+    }
+    startedAt = body.startedAt ?? startedAt;
+    closedAt = body.closedAt ?? closedAt;
+    turnStatus = typeof body.turnStatus === "string" ? body.turnStatus : turnStatus;
+    turnCommandId = body.turnCommandId ?? turnCommandId;
+    events.push(...(body.events ?? []));
+    if (body.hasMore !== true || body.nextAfterSequence == null) {
+      return { events, complete: body.hasMore !== true, startedAt, closedAt, turnStatus, turnCommandId };
+    }
+    if (body.nextAfterSequence <= after) {
+      return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
+    }
+    after = body.nextAfterSequence;
+  }
+  return { events, complete: false, startedAt, closedAt, turnStatus, turnCommandId };
+}
+```
+### activity-purpose.test.ts
+```
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { attachActivityPurpose, normalizeActivityPurpose } from "@/domains/conversation/activity-purpose";
+import { parseActivityReadQuery, projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
+import { StudioError } from "@/lib/http-errors";
 
+describe("activity purpose", () => {
+  it("bounds and redacts a purpose without inventing one", () => {
+    expect(normalizeActivityPurpose("  Vérifier la séparation.  ")).toBe("Vérifier la séparation.");
+    expect(normalizeActivityPurpose("")).toBeNull();
+    expect(normalizeActivityPurpose(12)).toBeNull();
+    expect(normalizeActivityPurpose("clé sk-abcdefghijklmnopqrstuvwxyz")).toContain("[REDACTED]");
+    expect([...normalizeActivityPurpose("é".repeat(300))!]).toHaveLength(240);
+  });
+
+  it("removes the purpose before the tool body and keeps the call when it is absent", async () => {
+    const seen: unknown[] = [];
+    const tool = {
+      name: "read_git_file",
+      parameters: z.object({ path: z.string() }),
+      invoke: async (_ctx: unknown, input: string) => {
+        seen.push(JSON.parse(input));
+        return "ok";
+      },
+    };
+    const [wrapped] = attachActivityPurpose([tool]);
+    await wrapped!.invoke({}, JSON.stringify({ path: "a.ts" }));
+    await wrapped!.invoke({}, JSON.stringify({ path: "b.ts", activityPurpose: "Vérifier la persistance" }));
+    expect(seen[0]).toEqual({ path: "a.ts" });
+    expect(seen[1]).toEqual({ path: "b.ts" });
+  });
+});
+
+describe("activity read contract", () => {
+  it("rejects a limit that would bypass the page cap", () => {
+    expect(parseActivityReadQuery(new URL("http://local/activity")).limit).toBe(100);
+    expect(parseActivityReadQuery(new URL("http://local/activity?limit=240")).limit).toBe(200);
+    expect(() => parseActivityReadQuery(new URL("http://local/activity?limit=0"))).toThrow(StudioError);
+    expect(() => parseActivityReadQuery(new URL("http://local/activity?limit=-1"))).toThrow(StudioError);
+    expect(() => parseActivityReadQuery(new URL("http://local/activity?limit=1.5"))).toThrow(StudioError);
+    expect(() => parseActivityReadQuery(new URL("http://local/activity?afterSequence=-3"))).toThrow(StudioError);
+  });
+
+  it("drops secrets and keeps the business fields", () => {
+    const detail = projectPublicActivityDetail({
+      coverage: "CONSULTED",
+      activityPurpose: "Lire le journal",
+      ownerToken: "secret-token",
+      prompt: "hidden",
+      ref: "doc_1",
+    });
+    expect(detail.coverage).toBe("CONSULTED");
+    expect(detail.activityPurpose).toBe("Lire le journal");
+    expect(detail.ownerToken).toBeUndefined();
+    expect(detail.prompt).toBeUndefined();
+  });
+});
 ```
