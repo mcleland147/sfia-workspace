@@ -542,8 +542,26 @@ export async function listMessages(pilotId: string, preparationId: string) {
       .filter((turn) => turn.assistantMessageId)
       .map((turn) => [turn.assistantMessageId as string, turn]),
   );
-  const { terminalObjectiveCloses: messageObjectiveCloses } = await import("./activity-projection");
-  const messageCloses = await messageObjectiveCloses([...turnByAssistant.values()].map((turn) => turn.id));
+  let messageCloses = new Map<string, string>();
+  const messageTurnIds = [...turnByAssistant.values()].map((turn) => turn.id);
+  if (messageTurnIds.length > 0) {
+    try {
+      const { readStampedActivityClock } = await import("./activity-projection");
+      const stamped = await db
+        .select({
+          id: conversationTurnCommands.id,
+          resultJson: conversationTurnCommands.resultJson,
+        })
+        .from(conversationTurnCommands)
+        .where(inArray(conversationTurnCommands.id, messageTurnIds));
+      for (const row of stamped) {
+        const clock = readStampedActivityClock(row.resultJson);
+        if (clock.closedAt) messageCloses.set(row.id, clock.closedAt);
+      }
+    } catch {
+      messageCloses = new Map();
+    }
+  }
   // E07 — project technical mission dumps as métier text (no DB rewrite).
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
@@ -750,8 +768,6 @@ export async function listTurnProjections(pilotId: string, preparationId: string
         eq(conversationTurnCommands.ownerPilotId, pilotId),
       ),
     );
-  const { terminalObjectiveCloses } = await import("./activity-projection");
-  const objectiveCloseByTurn = await terminalObjectiveCloses(rows.map((row) => row.id));
   const out = [];
   for (const row of rows) {
     if (!row.assistantMessageId || !row.resultJson) continue;
@@ -789,10 +805,11 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       turnCommandId: proj.turnCommandId ?? row.id,
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
-      activityStartedAt: row.createdAt.toISOString(),
-      activityClosedAt: ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(row.status)
-        ? objectiveCloseByTurn.get(row.id) ?? null
-        : null,
+      activityStartedAt: proj.activityStartedAt ?? row.createdAt.toISOString(),
+      activityClosedAt:
+        ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(row.status)
+          ? proj.activityClosedAt ?? null
+          : null,
       pilotageEffect,
       ...(bilanEffect ? { bilanEffect } : {}),
       ...(contractPreparation && !bilanRestricted ? { contractPreparation } : {}),
@@ -5988,24 +6005,6 @@ export async function postUserMessageAndNora(
     });
   }
 
-  const { terminalObjectiveCloses } = await import("./activity-projection");
-  const [turnStamp] = await db
-    .select({
-      createdAt: conversationTurnCommands.createdAt,
-      status: conversationTurnCommands.status,
-    })
-    .from(conversationTurnCommands)
-    .where(eq(conversationTurnCommands.id, reserved.commandId))
-    .limit(1);
-  const objectiveCloses = await terminalObjectiveCloses([reserved.commandId]);
-  const activityClock = {
-    activityStartedAt: turnStamp?.createdAt.toISOString() ?? null,
-    activityClosedAt:
-      turnStamp && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(turnStamp.status)
-        ? objectiveCloses.get(reserved.commandId) ?? null
-        : null,
-  };
-
   const resultPayload: TurnResult = {
     userMessageId: reserved.userMessageId,
     assistantMessageId: ownershipLostBeforeD4 ? null : assistantId,
@@ -6127,7 +6126,6 @@ export async function postUserMessageAndNora(
       visualComposition: qualification.visualComposition,
       restitutionPending,
     }),
-      ...activityClock,
     },
     realizationSelection: selectionBinding || null,
     mobilizedAttemptIds: mobilizedAttemptIds.length > 0 ? mobilizedAttemptIds : undefined,
@@ -6193,7 +6191,7 @@ export async function postUserMessageAndNora(
     await turnRaceHooks.beforeTerminalCommit();
   }
 
-  let applied: { applied: boolean };
+  let applied: { applied: boolean; startedAt?: string; closedAt?: string };
   try {
     applied = await commitTurnTerminal({
       commandId: reserved.commandId,
@@ -6326,6 +6324,14 @@ export async function postUserMessageAndNora(
           ? reconciledKnowledge
           : resultPayload.knowledgeEffects,
       preparationProjection: { status: "SKIPPED_OWNERSHIP" },
+    };
+  }
+
+  if (applied.applied && applied.closedAt && resultPayload.turnProjection) {
+    resultPayload.turnProjection = {
+      ...resultPayload.turnProjection,
+      activityStartedAt: applied.startedAt ?? resultPayload.turnProjection.activityStartedAt ?? null,
+      activityClosedAt: applied.closedAt,
     };
   }
 

@@ -407,6 +407,50 @@ export async function listActivityEvents(input: {
   };
 }
 
+/**
+ * Stamp the conversational close onto the stored projection.
+ * A malformed payload is left unchanged so the terminal commit can still succeed.
+ */
+export function stampTurnProjectionClock(
+  resultJson: string | null,
+  startedAt: string,
+  closedAt: string,
+): string | null {
+  if (!resultJson) return resultJson;
+  try {
+    const parsed = JSON.parse(resultJson) as Record<string, unknown>;
+    const projection = parsed.turnProjection;
+    if (!projection || typeof projection !== "object" || Array.isArray(projection)) return resultJson;
+    parsed.turnProjection = {
+      ...(projection as Record<string, unknown>),
+      activityStartedAt: startedAt,
+      activityClosedAt: closedAt,
+    };
+    return JSON.stringify(parsed);
+  } catch {
+    return resultJson;
+  }
+}
+
+export function readStampedActivityClock(resultJson: string | null): {
+  startedAt: string | null;
+  closedAt: string | null;
+} {
+  if (!resultJson) return { startedAt: null, closedAt: null };
+  try {
+    const parsed = JSON.parse(resultJson) as {
+      turnProjection?: { activityStartedAt?: unknown; activityClosedAt?: unknown };
+    };
+    const view = parsed.turnProjection;
+    return {
+      startedAt: typeof view?.activityStartedAt === "string" ? view.activityStartedAt : null,
+      closedAt: typeof view?.activityClosedAt === "string" ? view.activityClosedAt : null,
+    };
+  } catch {
+    return { startedAt: null, closedAt: null };
+  }
+}
+
 /** Owner close of a turn: the terminal objective fact, not the lease timestamp. */
 export async function terminalObjectiveCloses(turnIds: string[]): Promise<Map<string, string>> {
   if (turnIds.length === 0) return new Map();

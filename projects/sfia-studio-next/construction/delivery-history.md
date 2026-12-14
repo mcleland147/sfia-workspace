@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 14/12/2026 — clôture conversationnelle livrée
+
+La durée d'une réponse est posée au moment où le tour est durablement clos, et seulement si cette clôture est appliquée. Le rendu d'activité reçu par Morris est conservé. Schéma 033. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Ensemble 3 NOT STARTED. Réception finale Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 14/12/2026 — correctifs résiduels, candidat local
 
 Le modèle admis redevient visible dans le détail public. L'historique conserve les finalités successives. La durée terminale s'appuie sur l'objectif clos, pas sur le bail. Candidat local, non poussé. DEV servi inchangé : source `2ebe9c7ec2a4b38f0df1afe102f900aab227817c`, BUILD `1h6RG4XpOvrNKDfa2gFVf`. RECETTE pid 39419. Aucune invocation. Schéma 033. Version `0.0.0-dev`. NO RELEASE. Ensemble 3 NOT STARTED. Réception Morris NOT PRONOUNCED.

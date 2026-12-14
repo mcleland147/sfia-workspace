@@ -6,7 +6,11 @@ import {
   normalizeActivityPurpose,
   runWithActivityObservation,
 } from "@/domains/conversation/activity-purpose";
-import { parseActivityReadQuery, projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
+import {
+  parseActivityReadQuery,
+  projectPublicActivityDetail,
+  stampTurnProjectionClock,
+} from "@/domains/conversation/activity-projection";
 import { followTurnActivity } from "@/domains/conversation/activity-client";
 import { StudioError } from "@/lib/http-errors";
 
@@ -135,6 +139,22 @@ describe("activity read contract", () => {
     });
     expect(safe.ranges).toEqual([{ start: 0, end: 40 }]);
     expect(safe.openUrl).toBe("https://example.test/doc");
+  });
+
+  it("stamps the conversational close without breaking a malformed payload", () => {
+    const stamped = stampTurnProjectionClock(
+      JSON.stringify({ turnProjection: { status: "COMPLETE" }, pilotageEffect: { status: "APPLIED" } }),
+      "2026-12-14T20:40:51.000Z",
+      "2026-12-14T20:41:19.000Z",
+    );
+    const parsed = JSON.parse(stamped!) as {
+      turnProjection: { activityStartedAt: string; activityClosedAt: string };
+      pilotageEffect: { status: string };
+    };
+    expect(parsed.turnProjection.activityClosedAt).toBe("2026-12-14T20:41:19.000Z");
+    expect(parsed.pilotageEffect.status).toBe("APPLIED");
+    expect(stampTurnProjectionClock("not-json", "a", "b")).toBe("not-json");
+    expect(stampTurnProjectionClock(null, "a", "b")).toBeNull();
   });
 });
 

@@ -405,6 +405,12 @@ Choix de conception proposés dans l'enveloppe fonctionnelle validée : enrichir
 
 Points à fermer au préflight technique : compatibilité réelle des schemas strict SDK avec une finalité optionnelle/null, identités producteur et contexte enfant, disponibilité des temps de début/fin du tour et des opérations, relation durable message/tour dans le sas, comportement de reprise/lecture tardive, couverture des effets et producteurs actifs, coûts des nouveaux faits et seuils de pagination ; oracle C1 préalable. Si le champ métier ne peut être fourni sans nouvelle génération, si une donnée exige une nouvelle table ou si une opération ne peut être attribuée honnêtement, préférer la limite explicite et soumettre uniquement l'arbitrage structurant nécessaire. Ne pas prétendre résoudre ces inconnues en documentation.
 
+## 24. As-built — clôture conversationnelle, 14/12/2026
+
+La section 23 décrit le candidat avant cette sécurisation.
+
+La durée terminale est écrite dans la même transaction que le statut durable du tour, seulement si cette écriture est appliquée. Elle n'est plus lue pendant que le tour est encore actif, ni prise sur le fait d'objectif, ni sur le bail. Une lecture de ces horloges qui échoue laisse la liste des messages disponible. Un CAS non appliqué ne reçoit pas de durée de succès.
+
 ## 23. As-built — correctifs résiduels, candidat local, 14/12/2026
 
 La section 22 reste le runtime DEV servi. Ce correctif n'y est pas encore déployé.
