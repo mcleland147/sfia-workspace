@@ -3,13 +3,13 @@
 | Champ | Valeur |
 |---|---|
 | Macro-lot | TRA-01 — R5 / ML5 |
-| Version | 0.1 — DOCUMENTED / PHYSICAL DESIGN CANDIDATE |
+| Version | 0.2 — DOCUMENTED / PHYSICAL DESIGN VALIDATED IN CONTENT BY MORRIS (P1–P3) |
 | Date | 14/12/2026 |
 | Baseline applicative | main@e5fe0de5fde9f35de073f3f4116cbdc318b0f26d ; web tree 4ab502da047d2de160f64f8673f2baa2f43a244e |
 | Base documentaire | feat/next-observability-finops@9f952e27b5bf881addaa963fa0a45e0543836711 |
 | Sources de conception | [Cartographie AS-IS](cartographie-observabilite-existant.md) ; [Dossier global v0.1](dossier-conception-observabilite-et-finops.md), orientations VALIDATED IN CONTENT BY MORRIS |
 | Mandat | Morris, 14/12 : concevoir et publier directement ce troisième document sur la branche dédiée ; délégation des choix techniques de conception non structurants, arbitrages structurants à présenter en fin de travail |
-| Statut | Proposition physique argumentée ; aucun DDL, code, migration, test LIVE, PR, merge, promotion ou adoption autorisé par cette publication |
+| Statut | Contrat physique retenu en contenu (P1–P3) le 14/12/2026 ; détails d’ingénierie et preuves préflight à fermer ; aucun DDL, code, migration, test LIVE, PR, merge, promotion ou adoption autorisé par cette publication |
 
 ## 1. Objet et frontière de responsabilité
 
@@ -556,7 +556,7 @@ P1–P3 peuvent être validés ensemble comme **contrat physique candidat retenu
 
 Vérifications techniques à fermer dans le préflight intégré du premier ensemble, avant mutation structurante : version SDK verrouillée et scope natif réel ; choix exact du mécanisme de sérialisation/transaction ; besoin de chaque colonne et plan d'index ; compatibilité anciennes lignes et rollback ; inventaire des producteurs actifs et modes ; périmètre effectif des métriques/performance. Ne pas lancer un nouveau cycle générique pour ces vérifications : elles appartiennent au contrat de construction du socle, avec STOP si elles invalident l'architecture retenue. La disponibilité réelle et la qualité des données seront vérifiées avant de figer les contrats UX spécifiques. Les mesures financières et tarifs exacts par service restent à confirmer auprès de sources fournisseurs au moment pertinent ; aucune recherche tarifaire nouvelle dans ce dossier.
 
-Les choix P1–P3 sont les seuls arbitrages Morris proposés ici. Le GO de publication de ce document est consommé ; aucun GO de construction. Après validation, stabiliser le mandat de socle sous SFIA v2.6 avec sources Git, tests, ENV-01 et preuves ; les contrats UX dédiés sont instruits en parallèle de la conception globale et avant leur construction, selon l'ordre validé. Roadmap main inchangée : N08 NOT RUN, ML5 OPEN, R5 IN PROGRESS, R6 NOT STARTED.
+P1–P3 sont validés en contenu par Morris le 14/12/2026 (§16). Le GO documentaire de cette mise à jour est borné à la branche dédiée ; aucun GO de construction. Préparer le mandat du socle sous SFIA v2.6 avec sources Git, tests, ENV-01 et preuves ; les contrats UX dédiés sont instruits avant leur construction, selon l'ordre validé. Roadmap main inchangée : N08 NOT RUN, ML5 OPEN, R5 IN PROGRESS, R6 NOT STARTED.
 
 ## 15. Références Git
 
@@ -570,4 +570,20 @@ Les choix P1–P3 sont les seuls arbitrages Morris proposés ici. Le GO de publi
 - Lecture : [usage-read-service.ts](../../../web/src/domains/finops/usage-read-service.ts), [usage-projection.ts](../../../web/src/domains/finops/usage-projection.ts), [finops-reconciliation.ts](../../../web/src/domains/finops/finops-reconciliation.ts).
 - [Tests existants](../../../web/tests/) — inventaire statique, non exécutés.
 
-**Conclusion :** réutilisation des propriétaires et du ledger, proposition d'une extension additive ciblée, séparation explicite des contributions et détails, contrats de lecture exploitables. Statut DOCUMENTED / CANDIDATE ; preuve dominante SOURCE CODE OBSERVED ; vérification SDK/PG/performance à réaliser. Aucune mutation applicative, migration ou qualification LIVE n'a été effectuée dans cette conception.
+**Conclusion :** réutilisation des propriétaires et du ledger, proposition d'une extension additive ciblée, séparation explicite des contributions et détails, contrats de lecture exploitables. Statut DOCUMENTED / PHYSICAL DESIGN VALIDATED IN CONTENT BY MORRIS (P1–P3) ; preuve dominante SOURCE CODE OBSERVED ; vérification SDK/PG/performance à réaliser. Les propositions détaillées restent bornées aux arbitrages validés ; aucune preuve d'implémentation. Aucune mutation applicative, migration ou qualification LIVE n'a été effectuée dans cette conception.
+
+## 16. Décision Morris — 14/12/2026 : P1, P2, P3 retenus
+
+Source : validation explicite de Morris dans la conversation TRA-01, sur le contrat v0.1 immuable (commit b4e1a02358fec6739045d65897d15d48a73f4743, blob f12c742789549a4763e06e029e824c8020e073e8).
+
+> Je valide les arbitrages P1, P2 et P3 du contrat physique TRA-01. Tu peux consigner cette validation sur la branche dédiée et poursuivre la préparation de la construction du socle, sans encore engager son exécution.
+
+| Arbitrage | Statut | Disposition opposable à la préparation |
+|---|---|---|
+| P1 — Extension minimale | VALIDATED IN CONTENT BY MORRIS | Quatre colonnes nullable proposées au ledger existant ; index seulement si justifié ; détail d’activité typé et enrichissement minimal du hold si nécessaire. Aucune nouvelle table. Préflight de faisabilité et GO technique/migration distincts. |
+| P2 — Périmètres comptables | VALIDATED IN CONTENT BY MORRIS | Portée stable par run/opération autonome, contribution vs détail, ledger unique, écriture atomique et réconciliation sans réémission ni double comptage. Si disjonction non démontrée, couverture partielle/inconnue. |
+| P3 — Historique | VALIDATED IN CONTENT BY MORRIS | Compatibilité des anciennes observations, limites historiques explicites, aucune réattribution/revalorisation conjecturale ; rollback vérifié, ENV-01. |
+
+Cette décision lève les arbitrages physiques structurants identifiés au §14, pas les inconnues techniques. Les noms de champs, la transaction, les index, le cutover et les preuves restent à qualifier dans le préflight intégré du premier ensemble, dans les limites du contrat. STOP si une divergence impose une nouvelle table, une autre responsabilité, une refonte cognitive, une mutation historique, une migration différente matériellement ou un risque non couvert. Les mentions « proposé », « candidat » ou « à confirmer » des sections précédentes décrivent la conception détaillée et ses conditions techniques, non un arbitrage P1–P3 encore en attente. Aucun statut IMPLEMENTED, COVERAGE VERIFIED, BEHAVIOR PROVEN ou ADOPTED.
+
+**Autorisation actuelle :** mise à jour documentaire D2 sur feat/next-observability-finops et préparation du mandat. Construction, exécution de migration, publication de code DEV, tests LIVE, PR, merge, promotion et release NOT AUTHORIZED. Aucun appel Cursor. Conception globale retenue ; trois ensembles de construction séquentiels inchangés (socle, LIVE, Consommation et coûts), avec mandats distincts et qualification intégrée avant N08. B1/B2 OPEN. Roadmap main inchangée.
