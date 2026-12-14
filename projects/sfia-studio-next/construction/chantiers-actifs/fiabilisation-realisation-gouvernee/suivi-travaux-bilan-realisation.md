@@ -2,8 +2,8 @@
 
 | Champ | Valeur |
 | --- | --- |
-| Date | 14/12/2026 — réception globale N07 (§13) |
-| Statut | DOCUMENTED — N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE ; intégration Git en attente (§13) |
+| Date | 14/12/2026 — réception globale et intégration N07 (§13–14) |
+| Statut | DOCUMENTED — N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE ; intégration Git vérifiée (§14) |
 | Rattachement | R5 / ML5 / N07, continuité N08 |
 | Référence de conception | [Dossier V0.14](dossier-architecture-bilan-realisation.md), blob f3f97cb6c5bd4bbba132236d8070c032b2f0037e ; cible V0.13 validée le 13/12, base c7b1e76f |
 | Candidat technique inspecté | feat/next-realization-bilan @ b32517a53a0293bb3ca934e330e56790505ecaec ; arbre web 4c2ddb9931707913885d31ea20c457b5e9bb6bf9 |
@@ -317,3 +317,9 @@ RECETTE rapportée : 34 projets, 1039 messages, 21 tentatives, 7 qualifications,
 ### 13.3. Intégration et suite
 
 GO Morris du 14/12 : consolidation documentaire N07 directement sur Git puis intégration Git PR/CI/merge et contrôle post-merge selon SFIA v2.6. Réconcilier la branche documentaire 354b1c94345f0178dcc89de851d55230e69322b7 et la branche technique b32517a53a0293bb3ca934e330e56790505ecaec sans écraser leurs historiques. Le dossier V0.14 est conservé comme référence de conception historique, non comme verdict ADOPTED. Aucun changement de code ni de politique dans la consolidation D1. N08 prochaine capacité à cadrer après intégration vérifiée ; pas de lancement technique automatique, ni de clôture ML5/R5.
+
+## 14. Intégration Git et contrôle post-merge — 14/12/2026
+
+**N07 ACCEPTED WITH RESERVES — MORRIS FINAL ACCEPTANCE — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED.** Réception du 14/12/2026 sur le candidat runtime `b32517a53a0293bb3ca934e330e56790505ecaec`, arbre web `4c2ddb9931707913885d31ea20c457b5e9bb6bf9`. [PR #705](https://github.com/mcleland147/sfia-workspace/pull/705) mergée par merge commit classique sous GO Morris ; ancien main `3532536d2a224611e99ea77f83d17d3880c1f7ca`, HEAD PR `6bf97738929a7dbb7f1e84958a97ff472133fab5`, merge [565bf7a3](https://github.com/mcleland147/sfia-workspace/commit/565bf7a3826eb83959bd39c48cf08c2925111487). 39 commits et 62 fichiers exclusivement Next ; comparaison HEAD PR/merge : zéro fichier différent, candidat dans l'ascendance. [CI PR Next](https://github.com/mcleland147/sfia-workspace/actions/runs/49182756030) et [CI historique](https://github.com/mcleland147/sfia-workspace/actions/runs/49182755896) SUCCESS, Required Gates PASS ; [CI post-merge Next](https://github.com/mcleland147/sfia-workspace/actions/runs/49183305639) SUCCESS, 5/5 jobs (détection, intégrité technique, fonctionnelle/données, navigateur, Required Gate). Aucun nouveau test métier LIVE ni preuve exhaustive déduits de la CI.
+
+RECETTE reste attachée au SHA réellement reçu b32517a5 / BUILD_ID 0s1_WdjA4fo4UekEBeRZ2 / port 3200 / schéma 032, version 0.0.0-dev ; seuls 11 documents diffèrent entre ce runtime et le merge. [Handoff qualification](https://github.com/mcleland147/sfia-workspace/blob/0caebb1cbb4a0da763ce09e74c87c00296e52da6/sfia-review-handoff/latest-chatgpt-review.md) ; [handoff readiness](https://github.com/mcleland147/sfia-workspace/blob/bc228f5598f17beec163d7fe6f26b4cdba4c8b76/sfia-review-handoff/latest-chatgpt-review.md). Réserves acceptées maintenues (§13.2 du suivi N07, §31 du registre), VIS-04 CLOSED, COG-01 LIVE HQA ACCEPTED sur Procura. Aucun changement de code, build, DB, worktree ou suppression de branche dans ce post-merge documentaire. Git local NON OBSERVÉ après merge ; alignement local et cleanup à vérifier par Cursor selon SFIA v2.6 §6.12.1, sans perturber DEV/RECETTE et sans supprimer la branche documentaire d'origine. N08 prochaine capacité à cadrer après capitalisation ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
