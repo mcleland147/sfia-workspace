@@ -1,5 +1,27 @@
 # SFIA Studio Next — Living Roadmap
 
+## CHECKPOINT DE CONTINUITÉ — 14/12/2026 — TRA-01 en construction sur branche candidate
+
+**État de travail, non intégré à main.** Morris confirme le lancement du mandat Cursor dédié à l'ensemble 2 (Activité LIVE de Nora) et autorise la consolidation documentaire de reprise. Le présent checkpoint n'est ni une nouvelle autorisation d'exécution ni une décision d'intégration. La section suivante conserve la vérité historique de main après fiabilisation.
+
+- Main observé : `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; candidat technique/documentaire de départ du mandat : `feat/next-observability-finops@de79332ff40472484448959a49e8212aeae890e4` ; arbre web `4378f64b99db0d3e6a2ed04989082224e1cab6db`.
+- N01–N07 : réceptions nominales avec réserves ; N07 et fiabilisation A1–A3 intégrés, PR #705–708 selon leurs périmètres. B1 (capitalisation) et B2 (allocation cognitive) restent ouverts, aucune réécriture du conducteur.
+- **TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / NOT RECEIVED.** Architecture globale et P1–P3 validés en contenu. La cartographie et les preuves ne garantissent pas une couverture LIVE exhaustive.
+- N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+| Ordre | Ensemble / capacité | État, prochaine preuve |
+|---|---|---|
+| 1 | Socle traçabilité, observabilité et logs | Implémenté sur candidat DEV, E1–E6 consolidés, C2/C3 vérifiés au périmètre revu. C1 résiduel PARTIAL : un agrégat SDK inconnu peut déclasser des contributions natives certaines. Correctif et test writer PostgreSQL dans le mandat LIVE, sans quatrième cycle autonome. Pas de réception définitive du socle. |
+| 2 | Activité LIVE de Nora | LIVE-A1–A4 validés ; [dossier fonctionnel/technique et wireframes](../construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md). Mandat Cursor lancé par Morris ; construction IN PROGRESS rapportée, résultats NOT OBSERVED. Correctif C1 préalable, faits métier Nora + faits déterministes Studio, bandeau compact et détail/historique communs, aucune nouvelle IA dédiée. Revue indépendante puis réception Morris sur DEV. |
+| 3 | Consommation et coûts | Refonte NOT STARTED. Ensemble exclusif, après réception LIVE : conception fonctionnelle, UX et technique à partir des données réellement exploitables ; coûts, unités, budgets, modèles, parent/enfant, couverture et inconnus honnêtes, dictée/WEB et services hors tour. Mandat et réception distincts. |
+| 4 | Qualification intégrée TRA-01 | NOT RUN. Vérifier les chaînes et surfaces ensemble, sécurité, performance end-to-end, coûts sans double comptage, comportement de l'observation et limites ; arbitrer réserves. Réception, intégration Git et livraison sous gates Morris distincts avant N08. |
+| 5 | N08 — continuité et qualification nominale | NOT RUN. Nouveau projet complexe sur le corpus réel sfia-workspace, boucle représentative N01–N08 et qualification B1/B2, Procura préservé. Écritures métier confinées à un dossier racine à cadrer ; aucun GO d'effet externe à ce stade. |
+| 6 | Sortie ML5/R5 puis R6 | Gates distincts ; aucune clôture ni adoption automatique. |
+
+Référentiel TRA-01 : [cartographie](../construction/chantiers-actifs/observabilite-et-finops/cartographie-observabilite-existant.md), [conception globale §17](../construction/chantiers-actifs/observabilite-et-finops/dossier-conception-observabilite-et-finops.md#17-checkpoint-de-continuité--14122026), [contrat physique](../construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md), [suivi de construction](../construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md). Le nouveau rapport Cursor et le code distant exact doivent être relus avant tout verdict. Dernier handoff connu `42cbb153c622d052c9d130ffe0d23110923cd18d` (blob `3281b5d1539d8861abef7032acdd5c4f36bc70db`) : socle, pas l'ensemble LIVE.
+
+**Isolation documentaire :** checkpoint publié sur `docs/next-tra01-continuity-20261214` depuis le départ du mandat. Ne pas modifier le HEAD de la branche technique pendant le cycle en cours. À la prochaine revue, confronter les documents et résultats actualisés ; intégrer uniquement les deltas documentaires encore valides sous gate Git approprié, sans fusion aveugle ni régression de statut. Aucun changement de code, main, RECETTE ou STABLE par cette publication.
+
 ## ÉTAT COURANT — 14/12/2026 — fiabilisation intégrée, TRA-01 avant N08
 
 **Arbitrage de trajectoire VALIDATED IN CONTENT BY MORRIS — 14/12/2026 ; intégré sur main par la PR #707.** Cette section remplace l'ordre antérieur N08 → TRA-01 (checkpoint historique du 09/12). Elle ne vaut pas GO de construction TRA-01/N08. Le GO Morris d'intégration et de livraison de la fiabilisation du 14/12 a été consommé ; aucune promotion STABLE.

@@ -1,5 +1,29 @@
 # TRA-01 — Suivi de construction
 
+## Checkpoint courant — 14/12/2026 — reprise TRA-01 / ensemble 2
+
+Ce checkpoint actualise les snapshots de l'ensemble 1 ci-dessous. Les statuts historiques sont conservés comme preuves de leurs étapes, pas comme état actuel de l'ensemble LIVE.
+
+| Élément | État de reprise |
+|---|---|
+| Main | `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` |
+| Branche de construction | `feat/next-observability-finops` |
+| Départ du mandat LIVE | `de79332ff40472484448959a49e8212aeae890e4` |
+| Dernière source DEV rapportée (socle) | `5fa6c1630fddbf1404d42a002cb04209a70c0c6d` |
+| Arbre web / BUILD_ID | `4378f64b99db0d3e6a2ed04989082224e1cab6db` / `l4s5Yf2ZMEcOvLze2Oaqr` |
+| Dernier handoff socle | `42cbb153c622d052c9d130ffe0d23110923cd18d`, blob `3281b5d1539d8861abef7032acdd5c4f36bc70db` |
+| Ensemble 1 | IMPLEMENTED ON CANDIDATE — réserve C1 résiduelle PARTIAL ; C2/C3 au périmètre revu ; réception définitive non prononcée |
+| Ensemble 2 / LIVE | BUILD AUTHORIZED — EXECUTION STARTED (Morris) ; rapport et preuves NOT OBSERVED |
+| Ensemble 3 / Consommation et coûts | NOT STARTED ; conception et cycle exclusifs après réception LIVE |
+| Qualification intégrée TRA-01 | NOT RUN ; réception et gates d'intégration/livraison à venir |
+| B1 / B2 | OPEN ; comportement cognitif à qualifier dans N08 |
+| N08 / ML5 / R5 / R6 | NOT RUN / OPEN / IN PROGRESS / NOT STARTED |
+| Version / adoption | 0.0.0-dev / NO RELEASE / STABLE NOT AVAILABLE / NOT ADOPTED |
+
+Le correctif résiduel C1 est inclus en prérequis du mandat LIVE ; ne pas créer un quatrième cycle de consolidation. Voir [contrat physique §19](contrat-physique-donnees-observabilite-et-finops.md) et [dossier LIVE §13](contrat-ux-activite-live.md). Le candidat doit ensuite prouver LIVE-Q01–16, la contextualisation Nora sans invocation supplémentaire, les faits Studio, la restitution unique et l'UX compacte. Cursor publie le code exact servi sur DEV en plus du handoff FULL. Aucun nouveau test, runtime ou résultat LIVE constaté ici. État local NON OBSERVÉ. Le prochain rapport fait l'objet d'une revue Git indépendante et d'une réception Morris distincte.
+
+Checkpoint publié sur `docs/next-tra01-continuity-20261214` pour préserver la branche de construction active. Ne pas le substituer aux as-built ultérieurs ; réconcilier les seules informations encore valides à la prochaine revue. Voir [checkpoint global §17](dossier-conception-observabilite-et-finops.md).
+
 | Champ | Valeur |
 | --- | --- |
 | Ensemble | 1 — Socle de traçabilité, observabilité et logs |

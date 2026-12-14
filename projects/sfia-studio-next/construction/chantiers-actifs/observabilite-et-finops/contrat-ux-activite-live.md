@@ -1,5 +1,7 @@
 # SFIA Studio Next — Dossier d'architecture de l'activité LIVE de Nora
 
+> **Checkpoint de reprise — 14/12/2026 :** Morris a donné le GO du mandat Cursor de l'ensemble 2 et confirme l'avoir lancé depuis `feat/next-observability-finops@de79332ff40472484448959a49e8212aeae890e4`. Le statut initial NO BUILD GO ci-dessous est historique : **BUILD AUTHORIZED — EXECUTION STARTED (rapport Morris) / RESULTS NOT OBSERVED / NOT RECEIVED**. Le mandat inclut le prérequis C1 §13, le contrat LIVE-A1–A4 et LIVE-Q01–16, publication du candidat DEV exact et handoff FULL ; aucune PR, merge, promotion, refonte FinOps ou modification de doctrine. Voir [checkpoint global §17](dossier-conception-observabilite-et-finops.md) et [suivi](suivi-construction.md). Ce complément sur branche documentaire séparée ne change pas le contrat technique que Cursor exécute. Ne pas anticiper l'as-built.
+
 | Champ | Valeur |
 |---|---|
 | Macro-lot | TRA-01 — R5 / ML5 — ensemble 2 : Activité LIVE de Nora |
