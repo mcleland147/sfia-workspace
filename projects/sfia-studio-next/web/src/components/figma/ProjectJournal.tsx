@@ -11,6 +11,7 @@ import {
   parseDecisionEditorial,
   decisionKindDisplayLabel,
   decisionListMetaLabel,
+  decisionPresentation,
   decisionScopeDisplayLabel,
   editorialDisplayBullet,
   prioritizeAcquisForJournalDisplay,
@@ -302,14 +303,27 @@ function decisionTitle(d: JournalDecision): string {
 
 function decisionBlurb(d: JournalDecision): string {
   const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
-  const summary = composeDecisionDisplaySummary({
+  return composeDecisionDisplaySummary({
     statement: d.statement,
     explanationMarkdown: d.explanation?.explanationMarkdown,
     editorialSummary: editorial?.summary,
   });
-  if (summary) return summary;
-  if (d.contractVersion != null) return `Contrat V${d.contractVersion}`;
-  return "";
+}
+
+function decisionVersionLabel(d: JournalDecision): string | null {
+  if (d.contractVersion == null) return null;
+  return `Contrat V${d.contractVersion}`;
+}
+
+function presentedDecision(d: JournalDecision) {
+  return decisionPresentation({
+    kind: d.kind,
+    state: d.state,
+    scope: d.scope,
+    applicable: d.applicable,
+    superseded: Boolean(d.supersededByDecisionId),
+    attemptStatus: d.attemptStatus,
+  });
 }
 
 function decisionAuthorityLine(d: JournalDecision): string {
@@ -318,36 +332,12 @@ function decisionAuthorityLine(d: JournalDecision): string {
 }
 
 function decisionScopeValidityLine(d: JournalDecision): string {
-  const scope = decisionScopeDisplayLabel(d.scope);
-  if (d.applicable === false) return `${scope} · non applicable / historique`;
-  if (d.supersededByDecisionId) return `${scope} · remplacée`;
-  const attempt = (d.attemptStatus ?? "").toUpperCase();
-  const execution = d.kind === "CURSOR_EXECUTION_MANDATE" || d.kind === "CURSOR_EXECUTION_REFUSAL";
-  if (execution && attempt === "COMPLETED") return `${scope} · mandat consommé`;
-  if (execution && (attempt === "FAILED" || attempt === "CANCELLED")) return `${scope} · mandat clos`;
-  return `${scope} · en vigueur`;
+  return presentedDecision(d).scopeDetail;
 }
 
 function decisionStatusLabel(d: JournalDecision): { label: string; tone: "ok" | "warn" | "muted" } {
-  // D6 status must not collapse "non applicable" into "REMPLACÉE".
-  if (d.supersededByDecisionId) {
-    return { label: "REMPLACÉE", tone: "muted" };
-  }
-  const st = d.state.toUpperCase();
-  if (st.includes("SUSPEND")) return { label: "SUSPENDUE", tone: "warn" };
-  if (d.applicable === false) {
-    return { label: "SUSPENDUE", tone: "warn" };
-  }
-  if (
-    st.includes("ACTIVE") ||
-    st.includes("EFFECTIVE") ||
-    st.includes("APPLICABLE") ||
-    st === "DECIDED" ||
-    d.applicable === true
-  ) {
-    return { label: "EN VIGUEUR", tone: "ok" };
-  }
-  return { label: st || "D6", tone: "muted" };
+  const presented = presentedDecision(d);
+  return { label: presented.badge, tone: presented.tone };
 }
 
 export function ProjectJournal(props: {
@@ -1154,6 +1144,11 @@ export function ProjectJournal(props: {
                   <p className="journal-viewer-lede" data-testid="journal-decision-viewer-summary">
                     {decisionBlurb(selectedDecision)}
                   </p>
+                  {decisionVersionLabel(selectedDecision) ? (
+                    <p className="journal-viewer-lede" data-testid="journal-decision-version">
+                      {decisionVersionLabel(selectedDecision)}
+                    </p>
+                  ) : null}
                   {selectedDecision.contractId && props.onOpenContract ? (
                     <button
                       type="button"
@@ -1726,6 +1721,11 @@ function DecisionList(props: {
               <span className="journal-decision-main">
                 <span className="journal-decision-title">{decisionTitle(d)}</span>
                 <span className="journal-row-desc">{decisionBlurb(d)}</span>
+                {decisionVersionLabel(d) ? (
+                  <span className="journal-decision-meta" data-testid={`journal-decision-version-${d.id}`}>
+                    {decisionVersionLabel(d)}
+                  </span>
+                ) : null}
                 <span className="journal-decision-meta">
                   {decisionListMetaLabel({
                     kind: d.kind,

@@ -131,4 +131,16 @@ Cycle de finition ciblé du même macro-lot : A1 (statuts, version et rattacheme
 
 Publication source DEV et Review Handoff FULL obligatoires selon mandat SFIA v2.6. Réception du candidat, promotion RECETTE, PR et merge restent des gates distincts. Aucune clôture ML5/R5 ni adoption.
 
+## 12. Finition du 14/12/2026
+
+A1. Le badge et la ligne de portée viennent de la même lecture. Un mandat terminé n'est plus « en vigueur ». Un refus reste un refus, même si la tentative est close. La version du contrat est une métadonnée distincte du résumé. L'identifiant de contrat désigne une version immuable : une version de plan absente lit cette ligne, une version divergente ne crée pas de lien.
+
+A2. La ligne de finalité a été retirée de la carte du cycle actif. Les acquis affichés sont ceux du Journal, non un rattachement inventé au cycle. Les points ouverts et le lien Journal restent. L'objectif historique d'un cycle clôturé n'est pas retiré.
+
+A3. Non rouvert. Les tests de métadonnées et d'identifiants techniques restent passants.
+
+B1. KEEP technique. Comportement cognitif non prouvé. Stand-by.
+
+B2. KEEP architecture. Comportement cognitif non prouvé. Stand-by. TRA-01 devra distinguer proposition, admission et invocation.
+
 **Trajectoire Morris validée en contenu le 14/12 :** finir et recevoir la fiabilisation → cadrer/construire/qualifier TRA-01 (activité LIVE, traçabilité, logs, observabilité, FinOps, consommation/coûts/budgets, outils internes/externes, parent/enfant, modèles et corrélation, sans second ledger) → N08 intégré sur un nouveau projet complexe utilisant sfia-workspace. N08 reprend une boucle représentative N01–N08, avec confrontation documentation/code réels, continuité et pertinence cognitive ; Procura préservé. Lecture de projects/sfia-studio-next/ et écritures métier confinées à un dossier dédié à la racine, nom et contrôles à cadrer sous mandat ultérieur. N08 n'est pas R6. La [Roadmap candidate](../../governance/roadmap.md) formalise ce repositionnement sous GO D2 Morris ; intégration sur main non effectuée. TRA-01 NOT STARTED ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.

@@ -29,6 +29,7 @@ import {
   qualifyProvenanceSource,
   type ExtendedProvenance,
 } from "@/domains/knowledge/journal-cognition";
+import { linkExecutionContract } from "@/domains/knowledge/journal-editorial";
 import { buildSupersededDecisionIds } from "@/domains/preparation/project-activity-projection";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
@@ -1196,13 +1197,15 @@ async function executionDecisionContext(
     ));
   const byContract = new Map(contracts.map((row) => [row.id, row]));
   for (const [attemptId, plan] of plans) {
-    const contract = plan.contractId ? byContract.get(plan.contractId) : null;
-    const sameVersion = Boolean(contract) && (plan.contractVersion == null || contract!.version === plan.contractVersion);
+    const linked = linkExecutionContract({
+      contract: plan.contractId ? byContract.get(plan.contractId) ?? null : null,
+      planVersion: plan.contractVersion,
+    });
     empty.set(attemptId, {
       attemptStatus: plan.status,
-      contractId: sameVersion ? contract!.id : null,
-      contractTitle: sameVersion ? contract!.title : null,
-      contractVersion: sameVersion ? contract!.version : plan.contractVersion,
+      contractId: linked.contractId,
+      contractTitle: linked.contractTitle,
+      contractVersion: linked.contractVersion,
     });
   }
   return empty;

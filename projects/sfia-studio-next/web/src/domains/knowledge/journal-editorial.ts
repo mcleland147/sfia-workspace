@@ -320,6 +320,77 @@ export function decisionExplanationBody(markdown: string | null | undefined): st
   return raw.replace(/^[^\n]*\n?/, "").trim();
 }
 
+export function linkExecutionContract(input: {
+  contract: { id: string; title: string; version: number } | null;
+  planVersion: number | null;
+}): { contractId: string | null; contractTitle: string | null; contractVersion: number | null } {
+  if (!input.contract) {
+    return { contractId: null, contractTitle: null, contractVersion: input.planVersion };
+  }
+  // Each contract version is its own id. A missing plan version still names that row.
+  // A plan version that disagrees with the row is not a link.
+  if (input.planVersion != null && input.contract.version !== input.planVersion) {
+    return { contractId: null, contractTitle: null, contractVersion: input.planVersion };
+  }
+  return {
+    contractId: input.contract.id,
+    contractTitle: input.contract.title,
+    contractVersion: input.contract.version,
+  };
+}
+
+export type DecisionPresentation = {
+  badge: string;
+  tone: "ok" | "warn" | "muted";
+  scopeDetail: string;
+};
+
+/** One reading for the badge and the scope line. Ordinary decisions stay unchanged. */
+export function decisionPresentation(input: {
+  kind: string;
+  state: string;
+  scope: string;
+  applicable?: boolean;
+  superseded: boolean;
+  attemptStatus?: string | null;
+}): DecisionPresentation {
+  const scope = decisionScopeDisplayLabel(input.scope);
+  if (input.superseded) {
+    return { badge: "REMPLACÉE", tone: "muted", scopeDetail: `${scope} · remplacée` };
+  }
+  const state = input.state.toUpperCase();
+  if (state.includes("SUSPEND") || input.applicable === false) {
+    return { badge: "SUSPENDUE", tone: "warn", scopeDetail: `${scope} · non applicable / historique` };
+  }
+  const kind = input.kind.trim().toUpperCase();
+  const attempt = (input.attemptStatus ?? "").toUpperCase();
+  if (kind === "CURSOR_EXECUTION_REFUSAL") {
+    return { badge: "REFUS ENREGISTRÉ", tone: "warn", scopeDetail: `${scope} · refus enregistré` };
+  }
+  if (kind === "CURSOR_EXECUTION_MANDATE") {
+    if (attempt === "COMPLETED") {
+      return { badge: "MANDAT CONSOMMÉ", tone: "muted", scopeDetail: `${scope} · mandat consommé` };
+    }
+    if (attempt === "FAILED" || attempt === "CANCELLED") {
+      return { badge: "MANDAT CLOS", tone: "muted", scopeDetail: `${scope} · mandat clos` };
+    }
+    if (!attempt) {
+      return { badge: "AUTORISATION ENREGISTRÉE", tone: "ok", scopeDetail: `${scope} · état du mandat non établi` };
+    }
+    return { badge: "AUTORISATION ACCORDÉE", tone: "ok", scopeDetail: `${scope} · autorisation accordée` };
+  }
+  if (
+    state.includes("ACTIVE") ||
+    state.includes("EFFECTIVE") ||
+    state.includes("APPLICABLE") ||
+    state === "DECIDED" ||
+    input.applicable === true
+  ) {
+    return { badge: "EN VIGUEUR", tone: "ok", scopeDetail: `${scope} · en vigueur` };
+  }
+  return { badge: state || "D6", tone: "muted", scopeDetail: `${scope} · ${state || "D6"}` };
+}
+
 export function decisionScopeDisplayLabel(scope: string): string {
   const s = scope.trim().toUpperCase();
   if (s === "PROJECT") return "Projet";
