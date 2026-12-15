@@ -364,7 +364,7 @@ export function FinOpsConsumptionPanel() {
               </section>
             </div>
 
-            {worksError ? null : <WorksTable works={works} />}
+            {worksError ? null : <WorksTable works={works} query={query} />}
           </>
         ) : null}
       </div>
@@ -445,7 +445,7 @@ function CostComparisonBanner({
   );
 }
 
-function WorksTable({ works }: { works: FinOpsWorkListItem[] }) {
+function WorksTable({ works, query }: { works: FinOpsWorkListItem[]; query: string }) {
   return (
     <div className="finops-1306-table-wrap" data-testid="finops-works-table">
       <h2 className="finops-1306-table-title">Travaux récents</h2>
