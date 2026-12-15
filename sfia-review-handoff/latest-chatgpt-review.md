@@ -7,9 +7,9 @@ Extraction : 2026-12-15T07:09:41Z.
 
 Verdict :
 
-FINOPS AND ALLOCATION DIAGNOSTIC COMPLETE — STRUCTURED EVIDENCE PUBLISHED — READY FOR CHATGPT INDEPENDENT REVIEW.
+FINOPS DIAGNOSTIC PARTIAL — EVIDENCE GAPS IDENTIFIED.
 
-Aucun GO de construction. B2 n'est pas résolu.
+Les totaux de consommation et la chaîne d'allocation sont établis. Le fichier ne contient pas les 1 765 observations ligne à ligne : chaque ligne est dans une seule cellule des partitions, ce qui permet de recalculer les sommes, pas de ré-auditer une observation isolée. Les segments et les missions ne sont pas des tables. Aucun GO de construction. B2 n'est pas résolu.
 
 ## Git et runtimes
 
