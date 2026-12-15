@@ -1,10 +1,10 @@
 {
-  "extractedAt": "2026-12-15T12:42:03Z",
+  "extractedAt": "2026-12-15T16:04:17Z",
   "environment": "DEV",
   "schemaVersion": "033",
-  "sourceSha": "26b01252272de49d0eeff3472c1d8f5822966833",
-  "webTree": "da3f1ee15d741b827b0d8a4567fce65bf0bbe237",
-  "buildId": "w9ziWDKddsnH5PTcpHq_h",
+  "sourceSha": "56381ab29dae428b164c3a04da5c59b9f88e84d3",
+  "webTree": "8f333099a89d2e9980894cc84a4eb965c4cb90e1",
+  "buildId": "0-Rpg-Q32GoyN4SZztmNa",
   "period": "all DEV rows at extraction, UTC timestamps as stored",
   "sql": "BEGIN READ ONLY;\nSET LOCAL statement_timeout = '60s';\nSET LOCAL lock_timeout = '3s';\n\n-- Executed on sfia-next-dev-pg, database sfia_next_dev, 15 Dec 2026.\n-- One read-only transaction. No SELECT FOR UPDATE. No write.\n-- excluded_project_id = 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\n-- Reason: real Notion synchronization project, including works attached to it.\n\nWITH excluded AS (\n  SELECT 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'::text AS id\n),\nobs AS (\n  SELECT o.*\n  FROM provider_usage_observations o\n  LEFT JOIN cognitive_works w ON w.id = o.cognitive_work_id\n  WHERE COALESCE(o.project_id, '') <> (SELECT id FROM excluded)\n    AND COALESCE(w.project_id, '') <> (SELECT id FROM excluded)\n)\nSELECT o.id, o.created_at, o.observed_at, o.lane, o.operation,\n       o.model_requested, o.model_applied, o.effort_requested, o.effort_applied,\n       o.input_tokens, o.output_tokens, o.cached_input_tokens, o.reasoning_tokens,\n       o.total_tokens, o.provider_requests, o.duration_ms, o.estimated_cost_usd,\n       o.cost_coverage, o.status, o.limits_json, o.tariff_version, o.granularity,\n       o.accounting_scope_id, o.accounting_role, o.segment_index, o.generation_id,\n       o.turn_id, o.conversation_id, o.cognitive_work_id, o.project_id,\n       o.preparation_id, o.owner_pilot_id\nFROM obs o\nORDER BY o.created_at, o.id;\n\nSELECT w.id, w.project_id, w.status, w.objective, w.interrupt_cause,\n       w.state_json::jsonb->>'sufficiency' AS sufficiency,\n       w.production_json::jsonb->>'status' AS production_status,\n       w.created_at, w.updated_at, w.owner_pilot_id\nFROM cognitive_works w\nWHERE COALESCE(w.project_id, '') <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY w.created_at, w.id;\n\nSELECT t.id, t.conversation_id, c.project_id, t.status, t.generation_id,\n       t.created_at, t.owner_pilot_id\nFROM conversation_turn_commands t\nLEFT JOIN conversations c ON c.id = t.conversation_id\nWHERE COALESCE(c.project_id, '') <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY t.created_at, t.id;\n\nSELECT p.id, p.name, p.owner_pilot_id, p.created_at\nFROM projects p\nWHERE p.id <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY p.created_at, p.id;\n\nROLLBACK;",
   "filters": {
@@ -11242,7 +11242,7 @@
       "totalTokens": null,
       "providerRequests": null,
       "durationMs": null,
-      "estimatedCostUsd": 0.000019,
+      "estimatedCostUsd": 1.9e-05,
       "costCoverage": "PARTIAL",
       "status": "succeeded",
       "limits": [
@@ -11683,7 +11683,7 @@
       "totalTokens": null,
       "providerRequests": null,
       "durationMs": null,
-      "estimatedCostUsd": 0.000019,
+      "estimatedCostUsd": 1.9e-05,
       "costCoverage": "PARTIAL",
       "status": "succeeded",
       "limits": [
@@ -87838,7 +87838,7 @@
       "totalTokens": 486,
       "providerRequests": 1,
       "durationMs": null,
-      "estimatedCostUsd": 0.000071,
+      "estimatedCostUsd": 7.1e-05,
       "costCoverage": "PARTIAL",
       "status": "succeeded",
       "limits": [
@@ -88178,7 +88178,7 @@
       "totalTokens": 496,
       "providerRequests": 1,
       "durationMs": null,
-      "estimatedCostUsd": 0.0000732,
+      "estimatedCostUsd": 7.32e-05,
       "costCoverage": "PARTIAL",
       "status": "succeeded",
       "limits": [
@@ -96880,5 +96880,6 @@
       "projects": 244
     },
     "note": "Population relue identique. Ce correctif ne modifie pas le ledger."
-  }
+  },
+  "qualificationNote": "Coverage numerator excludes PARTIAL rows without estimatedCostUsd; KPI 698/709 on 30-day filter."
 }

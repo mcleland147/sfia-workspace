@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 15/12/2026 — qualification intégrée TRA-01 et livraison RECETTE
+
+delivery_id TRA01-INTEGRATED-QUALIFICATION-2026-12-15. Candidat unique `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, version `0.0.0-dev`, NO RELEASE. DEV : port 3100, schéma 033, worktree feat/next-observability-finops. RECETTE : port 3200, worktree `sfia-wt-next-recette-reliability-20261214`, même SHA/build, schéma 033 après migration additive `033_provider_usage_accounting_scope.sql` ; sauvegarde `recette-pre-tra01-033-20261215T155721Z.dump` ; restauration drill validée. Micro-correctifs UX-01/UX-02 et numérateur de couverture (PARTIAL sans montant exclu du ratio) livrés. Qualification intégrée exécutée avec réserves documentées ; réception Morris RECETTE PENDING. NOT MERGED. Manifeste : `exploitation/manifestes/tra01-recette-manifest-20261215.md`.
+
 ## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
 
 Morris confirme le 15/12/2026 la réception fonctionnelle et visuelle DEV de FinOps avec deux finitions résiduelles à livrer (alignement pleine largeur et libellés complets des mesures secondaires ; déduplication de la provenance demandée commune dans Activité récente). Socle et LIVE restent reçus dans leur périmètre avec réserves. Qualification intégrée TRA-01 NOT RUN ; RECETTE non encore livrée ni reçue ; B1/B2 OPEN ; N08 NOT RUN ; NOT MERGED ; NO RELEASE ; NOT ADOPTED.
