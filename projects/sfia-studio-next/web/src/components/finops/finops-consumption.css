@@ -106,6 +106,7 @@
   font-weight: 600;
   color: #f3f5ff;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .finops-1306-kpi-sub {
@@ -582,5 +583,11 @@ button.finops-1306-link {
   }
   .finops-1306-daily-x {
     padding-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .finops-1306-kpi-value {
+    font-size: 22px;
   }
 }
