@@ -1,86 +1,111 @@
-# Review Pack FULL — TRA-01 — lisibilité de l'activité
+# Review Pack FULL — TRA-01 — livraison de la lisibilité d'activité
 
 Date: 15/12/2026
-Verdict: LIVE ACTIVITY FINAL UX REFINEMENT — IMPLEMENTED AND VERIFIED — READY FOR INDEPENDENT REVIEW
+Verdict: LIVE ACTIVITY FINAL UX REFINEMENT — DEV DELIVERED — REMOTE VERIFIED — READY FOR MORRIS FINAL ACCEPTANCE
 
 B1 OPEN. B2 OPEN. TRA-01 IN PROGRESS. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. N08 NOT RUN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
+La réception Morris n'est pas prononcée.
+
 ## Instruction pour la revue
 
-Relire ce handoff, le diff local et les trois corrections. Préparer la réception Morris. Ne pas déclarer B2 résolu. La capacité suivante est le cycle dédié de finition FinOps.
+Relire ce handoff et le candidat publié. Vérifier les corrections REC-08, REC-09 et REC-10, la corrélation d'allocation, et les preuves de livraison. Préparer la réception visuelle finale Morris. Prochaine capacité : cycle dédié de finition FinOps. La qualification cognitive approfondie reste N08.
 
-Le candidat n'est pas publié. La bascule du DEV nominal attend un GO Git Morris spécifique. Le dépassement de publication du cycle précédent n'est pas reproduit.
+## Livraison
 
-## Git et environnement
+Branche feat/next-observability-finops, push fast-forward.
+Code servi : `399c9030043cdf7caf8a0c8bb195615aaffffaaf`.
+HEAD distant : `9986ebb493ca59159d4ac7c8c8885361b29199e5` (note de build, hors arbre web).
+Arbre web : `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, identique entre le code servi et HEAD.
+BUILD_ID : `NRDwm8L8woC0uRTDKcdQa`.
+DEV : http://127.0.0.1:3100, schéma 033, pid 21096, démarré 2026-12-15T10:31:40Z.
+Version 0.0.0-dev. NO RELEASE.
 
-Branche feat/next-observability-finops, HEAD distant inchangé `b299a9ca7c29a6aae37d453ef4e0dde263acc410`.
-Arbre web servi inchangé `5c55334e0408d9633c4988257a07debd5d543174`.
-DEV nominal toujours `3LxvyHa-4vNmgMOPMu-gV`, port 3100, schéma 033, pid d'écoute conservé.
-RECETTE non touchée : `31c982319230c38560a4b65e46d7a6f1978c0ec6`, build `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032.
-Aucune migration. Aucun appel fournisseur. Aucune PR. Aucun merge.
+Base du lot : `b299a9ca7c29a6aae37d453ef4e0dde263acc410`.
+Aucune PR. Aucun merge. Aucune migration. Aucun appel fournisseur.
 
-Vérification navigateur sur un serveur latéral port 3199, répertoire `.next-qa`, arrêté ensuite. Session Pilote A. Le projet Notion de la session GitHub n'a pas été ouvert.
+## ENV-01
 
-## REC-08 — titres repliés
+RECETTE inchangée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200 encore en écoute, schéma 032.
+Le répertoire de retour arrière DEV est toujours présent.
+Les drapeaux `SFIA_COMPOSER_DICTATION` et `WS_NO_BUFFER_UTIL` restent dans la configuration DEV chargée au démarrage. Aucune enveloppe de qualification n'est armée.
+Les lanes, ports et bases ne sont pas croisés.
 
-Le titre replié est l'action et l'objet structuré. Une lecture Git devient « Lecture — README.md ». Une source inaccessible est « Lecture inaccessible — … », pas une consultation. Plusieurs sources d'une même opération donnent un résumé compact. Deux fichiers de même nom sont distingués par le chemin du ref `git-file`. Un objet trop long est tronqué avec une ellipse, le texte complet reste dans le détail. Sans objet connu, le libellé générique demeure. La clé d'opération ne change pas.
+## Corrections livrées
 
-Sur Adaptive S3, les lignes « Lecture d'un fichier » chargées deviennent des lectures nommées, dont README.md. Le détail déplié affiche « Git — README.md » et l'état Consultée. À 390 px, la page et la chronologie ne débordent pas (390/390 et 257/257). Les titres longs reviennent à la ligne.
+REC-08. Le titre replié porte l'action et l'objet structuré. Une source inaccessible n'est pas dite consultée. Les homonymes utilisent le chemin. Un objet long est tronqué explicitement, le détail garde le texte.
 
-## REC-09 — objectif cognitif
+REC-09. Un objectif long n'est plus coupé à 160 caractères. Le titre est l'intitulé attesté, ou « Travail cognitif ». L'objectif complet est dans le détail.
 
-Un objectif d'au plus 80 caractères reste le titre. Un objectif plus long n'est plus coupé à 160 caractères : le titre est un intitulé attesté s'il existe, sinon « Travail cognitif ». L'objectif complet et la mention « Travail cognitif sans consultation d'outil » sont dans le détail. Aucune chronologie inventée. Ce cas est prouvé par test. Le fil Adaptive S3 chargé ne contient pas de tour sans outil.
+REC-10. La projection publique dérive une seule phrase d'allocation. Les codes bruts ne sortent pas. Une phrase non autorisée est ignorée.
 
-## REC-10 — fait d'allocation
+Corrélation. L'effort proposé affiché est celui de la dernière admission ou du dernier refus. Une proposition antérieure ou ultérieure du tour ne lui est pas associée. Sans relation portée par cet événement, rien n'est inventé.
 
-`projectPublicActivityDetail` dérive une seule phrase autorisée depuis les codes de continuité attestés. Les reasonCodes bruts ne sortent pas. Une phrase injectée dans le détail est ignorée. L'absence de code documenté s'affiche « Fait d'allocation insuffisamment documenté », et non comme une absence de proposition. Une proposition d'effort seul admise est distinguée. Le modèle appliqué reste non attesté sans preuve fournisseur.
+## Contrôles
 
-Sur le fil historique, la ligne visible est « Ressource initiale, aucune proposition de changement », avec Luna admis, effort moyen, modèle appliqué non attesté.
+Activité et projection publique : 63 tests PASS, dont 38 dans activity-labels.
+Lint des fichiers touchés : 0 erreur. Un avertissement préexistant, variable `latestOperation` non lue, déjà présente avant ce lot.
+Typecheck : les fichiers touchés sont propres. 114 erreurs TypeScript préexistantes restent dans d'autres tests d'intégration. Elles ne sont pas introduites par ce lot et les oracles n'ont pas été abaissés.
+Build de production : réussi, BUILD_ID ci-dessus.
 
-## Tests
+Navigateur authentifié sur le DEV nominal. La session disponible ne peut pas ouvrir le projet de synchronisation Notion : l'écran répond projet introuvable, sans contournement. Le contrôle T1–T3 sur ce projet reste à faire par la session autorisée. Le fil historique accessible montre des lectures nommées, dont une lecture inaccessible, et le fait « Ressource initiale, aucune proposition de changement », avec le modèle appliqué non attesté. Le cas sans outil reste couvert par le test déterministe.
 
-62 tests PASS sur les suites d'activité, dont la chaîne projection publique puis présentation, puis le rendu statique du composant. Le build Next latéral réussit. Le conducteur, la politique, le ledger et Consommation et coûts ne sont pas modifiés.
+## Réserves
 
-## Diff local complet
+B2 OPEN. N08 NOT RUN. La réception visuelle finale Morris n'est pas faite sur le projet Notion avec la session qui le possède. RECETTE non promue.
 
-7 fichiers, +499 / −46, non commité. Espaces de fin retirés pour la publication.
+## Diff complet publié
+
+Intervalle `b299a9ca7c29a6aae37d453ef4e0dde263acc410..9986ebb493ca59159d4ac7c8c8885361b29199e5`. 7 fichiers, +597 / −54. Espaces de fin retirés pour la publication.
 
 ```
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
-index b27416ec1..fb5f38a35 100644
+index b27416ec1..4eb1e498c 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
 @@ -16,6 +16,8 @@ Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO doc
 
  **Complément de restitution — 15/12/2026.** Chaque opération de la chronologie est repliée par défaut et se déplie seule. Un travail sans consultation d'outil affiche son objectif attesté. Le fait d'allocation distingue une ressource initiale sans proposition, un maintien sans nouvelle proposition, et une proposition admise. Ce complément ne rouvre pas la réception de l'ensemble 2 et ne change pas le contrat validé.
 
-+**Lisibilité repliée — 15/12/2026.** Le titre replié porte l'action et l'objet connu. L'objectif long n'est plus coupé : un intitulé attesté ou le libellé neutre « Travail cognitif » reste visible, et l'objectif complet est dans le détail. Le fait d'allocation publié est une phrase dérivée des codes de continuité, pas la liste brute. L'absence de fait documenté n'est pas présentée comme une absence de proposition.
++**Lisibilité repliée — 15/12/2026.** Le titre replié porte l'action et l'objet connu. L'objectif long n'est plus coupé : un intitulé attesté ou le libellé neutre « Travail cognitif » reste visible, et l'objectif complet est dans le détail. Le fait d'allocation publié est une phrase dérivée des codes de continuité, pas la liste brute. L'absence de fait documenté n'est pas présentée comme une absence de proposition. L'effort proposé est celui de l'admission ou du refus affiché.
 +
  **Réserves de réception :** cohérence des bornes temporelles API/historique, missions réelles, sas/visionneuse, résilience réseau et couverture LIVE-Q01–16 non exhaustive ; limite non streamée avant tout outil. Le défaut de restitution du brouillon V3 est distinct. Voir [registre et conditions de sortie](suivi-construction.md#registre-des-réserves-et-exits). Le contrat fonctionnel validé reste inchangé ; les sections §17–24 et les mentions NO BUILD GO ci-dessous sont historiques. Aucune nouvelle exigence normative, réouverture UX ou preuve ADOPTED.
 
  | Champ | Valeur |
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-index edf082122..e8ce9403f 100644
+index edf082122..4641f7983 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
 @@ -20,6 +20,8 @@ Projet de synchronisation Notion. Lecture seule, aucune émission. Morris juge l
 
  Les chiffres affichés de T2 (908 291, 892 661, 15 630, 13 requêtes, 1 segment) concordent avec le ledger additif. Le cache suit le contexte précédent ; le coût reste faible. Une source a été lue en limité puis en complet. Pas de duplication applicative corrigée. Aucune proposition de modèle ou d'effort n'est persistée. L'activité distingue désormais ce fait, replie chaque opération, et montre l'objectif attesté d'un travail sans outil.
 
-+Le titre replié nomme l'objet connu, par exemple une lecture de fichier. Un objectif trop long pour une ligne n'est plus tronqué au milieu d'une phrase. La projection publique dérive une seule phrase d'allocation et ne republie pas les codes bruts.
++Le titre replié nomme l'objet connu, par exemple une lecture de fichier. Un objectif trop long pour une ligne n'est plus tronqué au milieu d'une phrase. La projection publique dérive une seule phrase d'allocation et ne republie pas les codes bruts. L'effort proposé reste celui de l'admission ou du refus affiché.
 +
  | Lane | Source servie rapportée | BUILD_ID / accès | Schéma / dernier PID rapporté |
  |---|---|---|---|
  | DEV | [`8c04f9b9`](https://github.com/mcleland147/sfia-workspace/commit/8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb) ; arbre web `29386db30a50f94b6b655f1a815a0ba1cc955ed1` | `LAgowTj62v4Q-czFB5ZGl` / 3100 | 033 / 55699 |
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 4f43d9b3e..48b0a706b 100644
+index 4f43d9b3e..bb94a0aec 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -8,6 +8,8 @@ Une continuation avec la même ressource laisse le travail ouvert et la producti
+@@ -1,6 +1,10 @@
++## ÉTAT COURANT — 15/12/2026 — lisibilité de l'activité livrée
++
++Source servie `399c9030043cdf7caf8a0c8bb195615aaffffaaf`. Arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`. BUILD_ID `NRDwm8L8woC0uRTDKcdQa`. DEV `http://127.0.0.1:3100`, schéma 033. RECETTE non modifiée, port 3200, build `3gfTFBfm5MbMCKmnkIlks`. Version `0.0.0-dev`. NO RELEASE.
++
+ ## ÉTAT COURANT — 15/12/2026 — recette naturelle et activité
+
+-Source servie `ce18319298f7d5921a57e88ec8fd2f26e235c14c`. Arbre web `5c55334e0408d9633c4988257a07debd5d543174`. BUILD_ID `3LxvyHa-4vNmgMOPMu-gV`. DEV `http://127.0.0.1:3100`, schéma 033. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
++Source précédente `ce18319298f7d5921a57e88ec8fd2f26e235c14c`. Arbre web `5c55334e0408d9633c4988257a07debd5d543174`. BUILD_ID `3LxvyHa-4vNmgMOPMu-gV`.
+
+ Trois travaux réels du projet de synchronisation Notion ont été lus sans nouvel appel fournisseur. La qualité des réponses est favorable selon Morris. L'usage exclusif de Luna medium n'est pas un défaut. Les trois admissions n'enregistrent aucune proposition : la première maintient la ressource déjà admise, les deux suivantes appliquent la ressource initiale. L'absence de proposition n'est pas une qualification explicite du maintien. B2 reste OPEN. N08 n'est pas lancé.
+
+@@ -8,6 +12,8 @@ Une continuation avec la même ressource laisse le travail ouvert et la producti
 
  L'activité replie le détail de chaque opération. Un travail sans outil affiche son objectif attesté et le fait qu'aucune consultation n'a eu lieu. Le fait d'allocation distingue ressource initiale, maintien et proposition admise.
 
-+Le titre replié identifie l'objet lorsque la source est connue. L'objectif cognitif long reste entier dans le détail. Le fait d'allocation visible vient de la projection publique, pas d'un code filtré par l'API.
++Le titre replié identifie l'objet lorsque la source est connue. L'objectif cognitif long reste entier dans le détail. Le fait d'allocation visible vient de la projection publique, pas d'un code filtré par l'API. L'effort proposé affiché est celui de l'admission ou du refus concerné. Une autre proposition du tour ne lui est pas associée.
 +
  ## ÉTAT COURANT — 15/12/2026 — restitution séparée du rattachement
 
@@ -107,10 +132,10 @@ index 6e46a52b4..2677a971f 100644
              <p><span>Ressource admise</span><span>{view.resources.admittedModel}</span></p>
            ) : null}
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-index d25db3bd3..90648691b 100644
+index d25db3bd3..529a9f9c0 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-@@ -928,27 +928,61 @@ export type ActivityPresentation = {
+@@ -928,27 +928,73 @@ export type ActivityPresentation = {
      requestedModel: string | null;
      appliedModel: string | null;
      effortLabel: string | null;
@@ -163,6 +188,18 @@ index d25db3bd3..90648691b 100644
 +  return null;
 +}
 +
++function latestCorrelatedAllocation(
++  events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
++) {
++  return [...events]
++    .filter((event) => {
++      const phase = (event.phase || "").toLowerCase();
++      return phase === "allocation.admission" || phase === "allocation.refusal";
++    })
++    .sort((left, right) => left.sequence - right.sequence)
++    .at(-1);
++}
++
  function allocationFactFromAdmission(
    detail: Record<string, unknown> | null | undefined,
  ): string | null {
@@ -185,7 +222,7 @@ index d25db3bd3..90648691b 100644
  }
 
  function stepState(status: string | null | undefined): ActivityPresentationStep["state"] {
-@@ -983,6 +1017,136 @@ function operationStepTitle(event: ActivityLabelInput & { summary?: string | nul
+@@ -983,6 +1029,136 @@ function operationStepTitle(event: ActivityLabelInput & { summary?: string | nul
    return known || "Opération";
  }
 
@@ -322,7 +359,7 @@ index d25db3bd3..90648691b 100644
  /**
   * One presentation for the banner, the chronology and the technical footer.
   * The same sentence is not selected again as title, description and step.
-@@ -996,7 +1160,10 @@ export function projectActivityPresentation(input: {
+@@ -996,7 +1172,10 @@ export function projectActivityPresentation(input: {
    const events = [...input.events].sort((a, b) => a.sequence - b.sequence);
    const steps: ActivityPresentationStep[] = [];
    const byOperation = new Map<string, ActivityPresentationStep>();
@@ -333,7 +370,7 @@ index d25db3bd3..90648691b 100644
    const missionState = new Map<string, string>();
 
    for (const event of events) {
-@@ -1005,7 +1172,12 @@ export function projectActivityPresentation(input: {
+@@ -1005,7 +1184,12 @@ export function projectActivityPresentation(input: {
      const provisional = event.detail?.provisional === true;
      const objective = detailString(event.detail, "objective");
      if (phase.startsWith("nora.objective")) {
@@ -347,7 +384,7 @@ index d25db3bd3..90648691b 100644
        continue;
      }
      if (phase.startsWith("nora.mission")) {
-@@ -1023,19 +1195,26 @@ export function projectActivityPresentation(input: {
+@@ -1023,19 +1207,26 @@ export function projectActivityPresentation(input: {
        const purpose = detailString(event.detail, "activityPurpose");
        const shortTitle = detailString(event.detail, "activityTitle");
        const operationTitle = operationStepTitle(event);
@@ -377,7 +414,7 @@ index d25db3bd3..90648691b 100644
          offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
          state: stepState(event.status),
          title: operationTitle,
-@@ -1044,11 +1223,29 @@ export function projectActivityPresentation(input: {
+@@ -1044,11 +1235,29 @@ export function projectActivityPresentation(input: {
          cognitivePurpose: purpose,
          details: [],
        };
@@ -407,7 +444,7 @@ index d25db3bd3..90648691b 100644
    const current = [...steps].reverse().find((step) => step.state === "current")
      ?? (!input.active ? [...steps].reverse().find((step) => step.cognitivePurpose || step.cognitiveTitle) : undefined);
    const latestOperation = [...steps].reverse().find((step) => !step.key.startsWith("mission"));
-@@ -1080,13 +1277,14 @@ export function projectActivityPresentation(input: {
+@@ -1080,13 +1289,14 @@ export function projectActivityPresentation(input: {
    }
 
    if (steps.length === 0 && orientation) {
@@ -425,23 +462,29 @@ index d25db3bd3..90648691b 100644
        cognitivePurpose: orientation,
        details: [],
      });
-@@ -1127,6 +1325,9 @@ export function projectActivityPresentation(input: {
+@@ -1126,15 +1336,17 @@ export function projectActivityPresentation(input: {
+   if (inaccessible > 0) factBits.push(`${inaccessible} inaccessible${inaccessible > 1 ? "s" : ""}`);
    if (missions > 0) factBits.push(`${missions} mission${missions > 1 ? "s" : ""} en cours`);
 
-   const admission = [...events].reverse().find((event) => (event.phase || "").toLowerCase() === "allocation.admission");
-+  const proposal = [...events].reverse().find((event) => (event.phase || "").toLowerCase() === "allocation.proposal");
-+  const proposedEffort =
-+    detailString(admission?.detail, "proposedEffort") || detailString(proposal?.detail, "proposedEffort");
-   const resources = admission
+-  const admission = [...events].reverse().find((event) => (event.phase || "").toLowerCase() === "allocation.admission");
+-  const resources = admission
++  const allocation = latestCorrelatedAllocation(events);
++  const proposedEffort = detailString(allocation?.detail, "proposedEffort");
++  const resources = allocation
      ? {
-         proposedModel: detailString(admission.detail, "proposedModel"),
-@@ -1134,7 +1335,8 @@ export function projectActivityPresentation(input: {
-         requestedModel: detailString(admission.detail, "modelRequested"),
-         appliedModel: detailString(admission.detail, "modelApplied"),
-         effortLabel: EFFORT_LABEL[(detailString(admission.detail, "admittedEffort") || "").toLowerCase()] || null,
+-        proposedModel: detailString(admission.detail, "proposedModel"),
+-        admittedModel: detailString(admission.detail, "admittedModel"),
+-        requestedModel: detailString(admission.detail, "modelRequested"),
+-        appliedModel: detailString(admission.detail, "modelApplied"),
+-        effortLabel: EFFORT_LABEL[(detailString(admission.detail, "admittedEffort") || "").toLowerCase()] || null,
 -        allocationFact: allocationFactFromAdmission(admission.detail),
++        proposedModel: detailString(allocation.detail, "proposedModel"),
++        admittedModel: detailString(allocation.detail, "admittedModel"),
++        requestedModel: detailString(allocation.detail, "modelRequested"),
++        appliedModel: detailString(allocation.detail, "modelApplied"),
++        effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
 +        proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
-+        allocationFact: allocationFactFromAdmission(admission.detail) ?? ALLOCATION_FACT.undocumented,
++        allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,
        }
      : null;
 
@@ -467,7 +510,7 @@ index 5c57fc9cf..cfb8e9640 100644
  }
 
 diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-index 33324167a..c2df5fb46 100644
+index 33324167a..79f964497 100644
 --- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
 @@ -1,4 +1,7 @@
@@ -488,7 +531,7 @@ index 33324167a..c2df5fb46 100644
 
  describe("activity-labels functional completion", () => {
    it("contextualizes WEB discovery without claiming consultation", () => {
-@@ -672,43 +677,102 @@ describe("projectNoraActivityBadge", () => {
+@@ -672,43 +677,177 @@ describe("projectNoraActivityBadge", () => {
    });
  });
 
@@ -586,6 +629,81 @@ index 33324167a..c2df5fb46 100644
 +    expect(refused.resources?.allocationFact).toBe(ALLOCATION_FACT.refusedHeld);
 +  });
 +
++  it("does not attach another proposal to the admission being shown", () => {
++    const laterProposal = presentPublic([
++      {
++        sequence: 1,
++        phase: "allocation.admission",
++        detail: {
++          proposedEffort: "low",
++          admittedModel: "gpt-6-luna",
++          admittedEffort: "low",
++          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
++          workId: "cgw_a",
++        },
++      },
++      {
++        sequence: 2,
++        phase: "allocation.proposal",
++        detail: { proposedEffort: "high", workId: "cgw_a" },
++      },
++    ]);
++    expect(laterProposal.resources?.proposedEffortLabel).toBe("faible");
++    expect(laterProposal.resources?.allocationFact).toBe(ALLOCATION_FACT.effort);
++
++    const freshAdmission = presentPublic([
++      {
++        sequence: 1,
++        phase: "allocation.admission",
++        detail: {
++          proposedEffort: "high",
++          admittedEffort: "high",
++          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
++        },
++      },
++      {
++        sequence: 2,
++        phase: "allocation.proposal",
++        detail: { proposedEffort: "high" },
++      },
++      {
++        sequence: 3,
++        phase: "allocation.admission",
++        detail: {
++          admittedModel: "gpt-6-luna",
++          admittedEffort: "medium",
++          reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT"],
++        },
++      },
++    ]);
++    expect(freshAdmission.resources?.proposedEffortLabel).toBeNull();
++    expect(freshAdmission.resources?.allocationFact).toBe(ALLOCATION_FACT.initial);
++    expect(freshAdmission.resources?.effortLabel).toBe("moyen");
++
++    const refused = presentPublic([
++      {
++        sequence: 1,
++        phase: "allocation.admission",
++        detail: {
++          proposedEffort: "low",
++          admittedEffort: "low",
++          reasonCodes: ["RESOURCE_CONTINUITY_HOLD"],
++        },
++      },
++      {
++        sequence: 2,
++        phase: "allocation.refusal",
++        detail: {
++          proposedEffort: "max",
++          reasonCodes: ["RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION"],
++        },
++      },
++    ]);
++    expect(refused.resources?.allocationFact).toBe(ALLOCATION_FACT.refused);
++    expect(refused.resources?.proposedEffortLabel).toBe("maximal");
++    expect(refused.resources?.effortLabel).toBeNull();
++  });
++
 +  it("does not publish raw reason codes or an unauthorized allocation sentence", () => {
 +    const forged = projectPublicActivityDetail({
 +      allocationFact: "Nora a validé la suffisance cognitive",
@@ -613,7 +731,7 @@ index 33324167a..c2df5fb46 100644
    });
 
    it("shows one attested cognitive step when no tool was consulted", () => {
-@@ -728,4 +792,181 @@ describe("cognitive allocation facts and tool-less work", () => {
+@@ -728,4 +867,182 @@ describe("cognitive allocation facts and tool-less work", () => {
      expect(view.steps[0]?.description).toBe("Travail cognitif sans consultation d'outil");
      expect(view.steps[0]?.title).toMatch(/architecture/);
    });
@@ -782,6 +900,7 @@ index 33324167a..c2df5fb46 100644
 +          {
 +            sequence: 2,
 +            phase: "nora.source.git",
++            nature: "OBSERVED",
 +            status: "COMPLETED",
 +            summary: "Consultation Git — README.md",
 +            detail: projectPublicActivityDetail(read(2, "op-readme", "README.md", "README.md").detail),
