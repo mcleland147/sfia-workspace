@@ -12,6 +12,12 @@ Réception Morris sur les trois historiques de son projet DEV : REC-01–03 et R
 
 Prochaine action : Morris qualifie les deux écrans Consommation et coûts dans un nouveau chat ; ChatGPT consolide les retours avec REC-04–07 et FIN-01–07, puis prépare un seul lot de finition ciblé après pré-check et GO. Pas de nouvelle intervention Cursor dans ce checkpoint. Qualification intégrée TRA-01 et gates d'intégration distincts avant N08.
 
+## ÉTAT COURANT — 15/12/2026 — convergence FinOps
+
+delivery_id FINOPS-CONVERGENCE-2026-12-15. Source servie `5439707e140650e78b1fff89b9721b6708f28dc6`. Arbre web `06eaa08ac657645f4dc72b1d274d926f2033143e`. BUILD_ID `cZklMIM2HBRycqaH7Z3sv`. DEV port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Retour arrière : `97d54d71876c966229075d8dee0e12822eaf060c`, arbre `9b267794511e2025e4ad13da1a1e59ffd0a4eb2e`, build `B5bHyH13uNaWg3Y-e0IId`.
+
+Le filtre projet n'attribue plus une observation sans projet à tous les projets. Un travail complet sans suffisance attestée reste Non déterminé. Une attente du Pilote n'est pas une interruption. La chronologie additionne les coûts avec les agrégateurs existants et garde un coût partiel visible. WEB est une ressource distincte, sans double compte avec Terra. La période couvre aujourd'hui et les jours précédents du graphique, en UTC.
+
 ## ÉTAT COURANT — 15/12/2026 — finition Consommation et coûts
 
 delivery_id FINOPS-FINISH-2026-12-15. Source servie `97d54d71876c966229075d8dee0e12822eaf060c`. Arbre web `9b267794511e2025e4ad13da1a1e59ffd0a4eb2e`. BUILD_ID `B5bHyH13uNaWg3Y-e0IId`. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Retour arrière : rebuild de `399c9030043cdf7caf8a0c8bb195615aaffffaaf`, arbre `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, build `NRDwm8L8woC0uRTDKcdQa`.

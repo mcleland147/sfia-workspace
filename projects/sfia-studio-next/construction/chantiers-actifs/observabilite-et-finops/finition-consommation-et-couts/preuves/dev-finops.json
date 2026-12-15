@@ -1,27 +1,22 @@
 {
-  "extractedAt": "2026-12-15T11:54:17Z",
+  "extractedAt": "2026-12-15T12:42:03Z",
   "environment": "DEV",
   "schemaVersion": "033",
-  "sourceSha": "97d54d71876c966229075d8dee0e12822eaf060c",
-  "webTree": "9b267794511e2025e4ad13da1a1e59ffd0a4eb2e",
-  "buildId": "B5bHyH13uNaWg3Y-e0IId",
-  "period": "all rows present in the DEV database at extraction",
+  "sourceSha": "5439707e140650e78b1fff89b9721b6708f28dc6",
+  "webTree": "06eaa08ac657645f4dc72b1d274d926f2033143e",
+  "buildId": "cZklMIM2HBRycqaH7Z3sv",
+  "period": "all DEV rows at extraction, UTC timestamps as stored",
+  "sql": "BEGIN READ ONLY;\nSET LOCAL statement_timeout = '60s';\nSET LOCAL lock_timeout = '3s';\nWITH excluded_project AS (\n  SELECT id FROM projects WHERE id = 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\n), obs AS (\n  SELECT o.* FROM provider_usage_observations o\n  LEFT JOIN cognitive_works w ON w.id = o.cognitive_work_id\n  WHERE COALESCE(o.project_id, '') NOT IN (SELECT id FROM excluded_project)\n    AND COALESCE(w.project_id, '') NOT IN (SELECT id FROM excluded_project)\n)\nSELECT observations, works, turns, projects;\nROLLBACK;",
   "filters": {
     "laneDatabase": "sfia_next_dev",
     "excludedProjectIds": [
       "proj_597aaef0-c38d-49f1-9dbd-46687af9cd31"
     ],
-    "exclusionReason": "Real pilot project kept out of this fictional-data export."
+    "exclusionReason": "Real pilot project excluded, including works attached to it."
   },
-  "queries": [
-    "BEGIN READ ONLY. provider_usage_observations left join cognitive_works, excluding the named project on the observation or the work.",
-    "cognitive_works excluding that project. Sufficiency and production status only.",
-    "conversation_turn_commands joined to conversations, excluding that project. Message bodies are not exported.",
-    "projects excluding that project."
-  ],
   "rules": {
     "additive": "accountingRole is not DETAIL and limits do not contain HTTP_ATTEMPT_CORRELATION_ONLY",
-    "amounts": "estimatedCostUsd is the PostgreSQL numeric value, not a rounded display"
+    "amounts": "estimatedCostUsd is the PostgreSQL numeric text, not a display rounding"
   },
   "counts": {
     "observations": 2068,
