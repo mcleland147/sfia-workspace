@@ -1,497 +1,372 @@
-# SFIA Review Pack Full — Atlas cognitive continuity corrective
+# SFIA Review Pack Full — Atlas cognitive continuity (finition post-revue ChatGPT)
 
-Date (UTC): 2026-12-15T20:58:47Z
-Cycle: 8 Delivery INC — profil Standard — SEF v0.2 — Review Pack FULL
-Objectif: ATLAS-001/002/004 correctifs; ATLAS-003 diagnostic read-only
+Date (UTC): 2026-12-15T21:11:27Z
+Cycle: 8 Delivery INC — profil Standard — Review Pack FULL — relivraison finition
 Verdict cycle: **READY FOR CHATGPT TECHNICAL REVIEW**
 
-## Git truth (final)
-- Branch: fix/next-cognitive-production-continuity
-- HEAD: da7bbd32c4b273c7861d592c81b765898a74c676
-- Tree: 8a3aece1e541d47729d6e87b7f44ac809bc44f23
+## Git truth
+- Branche: fix/next-cognitive-production-continuity
 - Base main: c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4
-- BUILD_ID (local build): tGMTyKFmKd4fzo-lUYlMI
-- DEV URL: http://127.0.0.1:3100 (lane DEV, STUDIO_LANE=DEV)
-- GitHub commit: https://github.com/mcleland147/sfia-workspace/commit/da7bbd32c4b273c7861d592c81b765898a74c676
+- Candidat précédent (rejeté NOT READY): HEAD doc 9e58c012cf4d992c7ee7cbafc316624cdfa9ea09, code c1407a99b45b9312b3c5a4edb1755d5ef54be001
+- **SHA source code servi (commit correctif)**: d3e38c87783ab84df76a0a509db44d0b82251d62
+- **Arbre web source**: 339a3fad84421b87fdbcdc10e93a98a5f502e55a
+- **HEAD publication (incl. delivery-history)**: 17e72d1e492e4eb9580f9148f466e2bf4118b020
+- **Arbre web HEAD**: 1ca63507d22671e118f177edf7d9dd9c29387262
+- BUILD qualité (`npm run build`): 1YzTYpzJXX-Pd1ko5zkdI
+- DEV: http://127.0.0.1:3100/login smoke: 500
+- GitHub source: https://github.com/mcleland147/sfia-workspace/commit/d3e38c87783ab84df76a0a509db44d0b82251d62
+- Handoff précédent: 9db82ec2221b729cd7d32f333768767554b6010f
+
+## Delta finition (depuis 9e58c012c)
+17e72d1e4 docs(next): record Atlas continuity finish candidate identities.
+d3e38c877 fix(next): close ChatGPT review gaps on continuity and tracing.
+ .../construction/delivery-history.md               |   4 +-
+ .../domains/conversation/activity-projection.ts    |   5 +
+ .../domains/conversation/cognitive-delegation.ts   |  35 ++++++-
+ .../src/domains/conversation/cognitive-mission.ts  |   2 +-
+ .../conversation/cognitive-work-attachment.ts      |  55 ++++++++++-
+ .../web/src/domains/conversation/nora-adapter.ts   |  13 +++
+ .../conversation/run-nora-cognitive-turn.ts        |  62 ++++++++++---
+ .../domains/conversation/semantic-qualification.ts |  56 ++++++-----
+ .../web/src/domains/conversation/service.ts        |  12 +--
+ .../src/domains/conversation/turn-projection.ts    |   2 +-
+ .../web/src/domains/finops/usage-projection.ts     |   2 +
+ .../web/tests/unit/activity-labels.test.ts         |   8 +-
+ .../web/tests/unit/activity-purpose.test.ts        |  19 ++++
+ .../cognitive-work-attachment-eligibility.test.ts  |  20 ++++
+ .../unit/cognitive-work-attachment-resolve.test.ts | 103 +++++++++++++++++++++
+ .../tests/unit/ml5-finops-usage-projection.test.ts |   1 +
+ .../unit/ml5-structured-output-failure.test.ts     |  57 ++++++++++++
+ 17 files changed, 404 insertions(+), 52 deletions(-)
 
 ## Anomalies
-### ATLAS-001 — FIX CANDIDATE
-ProjectOverview cycle card: removed fixed height/maxHeight and overflow hidden; minHeight retained so Voir la trajectoire stays visible without active cycle.
+### ATLAS-001 — FIX CANDIDATE (inchangé)
 ### ATLAS-002 — FIX CANDIDATE
-Specialist complementary allocation: allocation.admission events with allocationRole COMPLEMENTARY; activity projection surfaces primary + complementary rows; segmentIndex propagated for FinOps attribution.
-### ATLAS-003 — PARTIALLY DIAGNOSED — CORRECTION DEFERRED BY MORRIS
-Partial D4 reads (ToolCoverage PARTIAL via trimChars) and transport retries are nominal bounded reads; no code change this cycle.
-### ATLAS-004 — FIX CANDIDATE (OPEN until Morris RECETTE retest)
-Saturated envelope fork NEW_PRODUCTION_FROM_PRIOR_ACQUIS; document production signal includes documentProposal; attachment resume excludes stale prep OPEN orphans when project-scoped works exist; sourceEvidence editorial trim before Zod; clarify replyDraft restitution when assistant body empty; interruption notices enriched.
+- allocationRole exposé via projectPublicActivityDetail; tests via projection publique + présentation.
+- FinOps: nora.specialist_read catalogué; asTool specialist trace allocation complémentaire + recordSpecialistRunUsage.
+### ATLAS-003 — PARTIALLY DIAGNOSED — CORRECTION DEFERRED
+### ATLAS-004 — FIX CANDIDATE (OPEN RECETTE)
+- Éligibilité rattachement uniforme (findWorkEligible sur liste complète); TECHNICAL_SUSPEND_RESUME + saturation; parent acquis scope; probe pass; sourceEvidence cardinalité/types.
 
-## Tests executed (DEV)
-- Unit: cognitive-work-attachment-eligibility (4), cognitive-saturated-attachment (2), ml5-structured-output-failure (15 incl sourceEvidence trim), activity-labels (+complementary), project-overview-next-envisaged
-- PG integration: cognitive-work-attachment.pg (7/7) with STUDIO_DEV_TEST_LOGIN=1
-- Build: npm run build PASS
-- Reserves: structured-output-isolation assistant refusal text in message body (pre-existing on main); semantic-qualification static authorship test drift; ml5-cognitive-failure double qual probe (historical)
+## Tests (DEV)
+- 111 tests ciblés PASS (unit + cognitive-work-attachment.pg 7/7, STUDIO_DEV_TEST_LOGIN=1)
+- build PASS
+- Réserves historiques main: structured-output-isolation message refus (pré-existant); semantic-qualification static drift.
 
-## Git diff stat
+## Diff consolidé base..source
  .../construction/delivery-history.md               |   4 +
- .../web/src/components/figma/NoraLiveActivity.tsx  |   9 ++
+ .../web/src/components/figma/NoraLiveActivity.tsx  |   9 +
  .../web/src/components/figma/ProjectOverview.tsx   |   3 -
- .../src/domains/conversation/activity-labels.ts    |  48 ++++++-
- .../src/domains/conversation/cognitive-mission.ts  |  57 +++++++-
- .../conversation/cognitive-work-attachment.ts      |  32 ++++-
- .../web/src/domains/conversation/nora-adapter.ts   |   1 +
- .../conversation/run-nora-cognitive-turn.ts        | 154 +++++++++++++++++----
- .../domains/conversation/semantic-qualification.ts |  48 ++++++-
+ .../src/domains/conversation/activity-labels.ts    |  48 ++++-
+ .../domains/conversation/activity-projection.ts    |   5 +
+ .../domains/conversation/cognitive-delegation.ts   |  35 +++-
+ .../src/domains/conversation/cognitive-mission.ts  |  57 +++++-
+ .../conversation/cognitive-work-attachment.ts      |  92 ++++++++-
+ .../web/src/domains/conversation/nora-adapter.ts   |  14 ++
+ .../conversation/run-nora-cognitive-turn.ts        | 216 +++++++++++++++++----
+ .../domains/conversation/semantic-qualification.ts |  62 +++++-
  .../web/src/domains/conversation/service.ts        |   7 +
  .../src/domains/conversation/turn-projection.ts    |   6 +
  .../src/domains/conversation/usage-accounting.ts   |   2 +
- .../web/tests/unit/activity-labels.test.ts         |  36 +++++
- .../unit/cognitive-saturated-attachment.test.ts    |  71 ++++++++++
- .../cognitive-work-attachment-eligibility.test.ts  |  33 +++++
- .../unit/ml5-structured-output-failure.test.ts     |  31 +++++
- 16 files changed, 504 insertions(+), 38 deletions(-)
+ .../web/src/domains/finops/usage-projection.ts     |   2 +
+ .../web/tests/unit/activity-labels.test.ts         |  36 ++++
+ .../web/tests/unit/activity-purpose.test.ts        |  19 ++
+ .../unit/cognitive-saturated-attachment.test.ts    |  71 +++++++
+ .../cognitive-work-attachment-eligibility.test.ts  |  67 +++++++
+ .../unit/cognitive-work-attachment-resolve.test.ts | 103 ++++++++++
+ .../tests/unit/ml5-finops-usage-projection.test.ts |   1 +
+ .../unit/ml5-structured-output-failure.test.ts     |  88 +++++++++
+ 22 files changed, 892 insertions(+), 55 deletions(-)
 
-## Git diff name-status
-M	projects/sfia-studio-next/construction/delivery-history.md
-M	projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-M	projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx
-M	projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/cognitive-work-attachment.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/service.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-M	projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-A	projects/sfia-studio-next/web/tests/unit/cognitive-saturated-attachment.test.ts
-A	projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-eligibility.test.ts
-M	projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
-
-## Full patch (base..HEAD)
+## Patch finition (9e58c012c..source)
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 3ea005a11..c94ddb3d9 100644
+index e753eaf55..8642cd01f 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,7 @@
-+## ÉTAT COURANT — 15/12/2026 — correctif continuité cognitive Atlas (candidat DEV)
-+
-+delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. PATCH compatible, `0.0.0-dev`, NO RELEASE, NOT MERGED, RECETTE non livrée. Périmètre : ATLAS-001 (carte Projet), ATLAS-002 (traçabilité allocation complémentaire), ATLAS-004 (rattachement, saturation enveloppe, `sourceEvidence`, restitution clarification), diagnostic read-only ATLAS-003. Gates : READY FOR CHATGPT TECHNICAL REVIEW — ATLAS-004 reste OPEN jusqu’au retest RECETTE Morris. HEAD de publication et SHA runtime DEV à renseigner après commit/push de ce cycle.
-+
+@@ -1,6 +1,6 @@
+-## ÉTAT COURANT — 15/12/2026 — correctif continuité cognitive Atlas (candidat DEV)
++## ÉTAT COURANT — 15/12/2026 — correctif continuité cognitive Atlas (finition post-revue)
+
+-delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Source servie DEV `c1407a99b4b273c7861d592c81b765898a74c676`, arbre web `8a3aece1e541d47729d6e87b7f44ac809bc44f23`, BUILD_ID `tGMTyKFmKd4fzo-lUYlMI`, port 3100. PATCH compatible, `0.0.0-dev`, NO RELEASE, NOT MERGED, RECETTE non livrée. Handoff `9db82ec2221b729cd7d32f333768767554b6010f` (blob `b96dddf8`). Périmètre : ATLAS-001/002/004 correctifs ; ATLAS-003 diagnostic deferred. READY FOR CHATGPT TECHNICAL REVIEW — ATLAS-004 OPEN jusqu’au retest RECETTE Morris.
++delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-FINISH-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Candidat précédent : `9e58c012cf4d992c7ee7cbafc316624cdfa9ea09` (doc), code `c1407a99b45b9312b3c5a4edb1755d5ef54be001`. Finition : projection `allocationRole`, FinOps `nora.specialist_read`, traçabilité asTool specialist, `sourceEvidence` cardinalité/types, éligibilité rattachement uniforme, restitution interrupt plus factuelle. BUILD qualité `npm run build` → `1YzTYpzJXX-Pd1ko5zkdI` ; runtime DEV Turbopack distinct si servi. PATCH `0.0.0-dev`, NO RELEASE, RECETTE non touchée. ATLAS-003 deferred. Verdict visé : READY FOR CHATGPT TECHNICAL REVIEW — SHA source HEAD et handoff mis à jour après commit de finition.
+
  ## ÉTAT COURANT — 15/12/2026 — réception Morris et intégration Git autorisée
 
- **MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES** (15/12/2026). Candidat reçu inchangé : code `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, schéma 033 sur DEV (:3100) et RECETTE (:3200). **INTEGRATION AUTHORIZED — MERGE PENDING** sous gates CI ; aucun merge prononcé dans cette entrée tant que la PR n’est pas qualifiée. Réserves cognitives Morris du 15/12 (proportionnalité des restitutions sur projets matures ; continuité LIVE Procura non établie — exit N08) : acceptées pour l’intégration, non diagnostiquées. Réserves techniques : B1/B2, C1, FIN-05, complétude financière, CONF-EXPORT, performance — registre inchangé. NOT MERGED. NO RELEASE.
-diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-index 2677a971f..fd6adbbd8 100644
---- a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-@@ -163,6 +163,15 @@ export function ActivityChronology(props: {
-             <span>Modèle appliqué</span>
-             <span>{view.resources.appliedModel || "non attesté"}</span>
-           </p>
-+          {view.resources.complementary?.map((row, index) => (
-+            <p key={`complementary-${index}`}>
-+              <span>Ressource complémentaire admise</span>
-+              <span>
-+                {row.admittedModel}
-+                {row.effortLabel ? ` · effort ${row.effortLabel}` : ""}
-+              </span>
-+            </p>
-+          ))}
-         </div>
-       ) : null}
-     </div>
-diff --git a/projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx b/projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx
-index e9bfb3eeb..1971a33ee 100644
---- a/projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx
-@@ -105,13 +105,10 @@ export function ProjectOverview(props: {
-         data-testid="project-overview-cycle-card"
-         style={{
-           borderColor: "#2b3850",
--          height: 222,
-           minHeight: 222,
--          maxHeight: 222,
-           padding: "22px 28px",
-           width: "100%",
-           maxWidth: 1358,
--          overflow: "hidden",
-         }}
-       >
-         {cycle ? (
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-index 529a9f9c0..a7dfa16f2 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-@@ -931,6 +931,11 @@ export type ActivityPresentation = {
-     proposedEffortLabel: string | null;
-     /** Fact about the proposal, not a claim that Nora judged the couple. */
-     allocationFact: string | null;
-+    complementary?: Array<{
-+      admittedModel: string;
-+      effortLabel: string | null;
-+      allocationFact: string | null;
-+    }>;
-   } | null;
- };
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
+index cfb8e9640..e88834cc4 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
+@@ -216,6 +216,7 @@ const PUBLIC_DETAIL_KEYS = [
+   "parentMissionId",
+   "recovered",
+   "limit",
++  "allocationRole",
+ ] as const;
 
-@@ -977,18 +982,44 @@ export function publicAllocationFact(raw: Record<string, unknown> | null | undef
-   return null;
- }
-
-+function isComplementaryAllocation(detail: Record<string, unknown> | null | undefined): boolean {
-+  return detailString(detail, "allocationRole") === "COMPLEMENTARY";
-+}
-+
- function latestCorrelatedAllocation(
-   events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
- ) {
-   return [...events]
-     .filter((event) => {
-       const phase = (event.phase || "").toLowerCase();
--      return phase === "allocation.admission" || phase === "allocation.refusal";
-+      if (phase !== "allocation.admission" && phase !== "allocation.refusal") return false;
-+      return !isComplementaryAllocation(event.detail ?? null);
-     })
-     .sort((left, right) => left.sequence - right.sequence)
-     .at(-1);
- }
-
-+function complementaryAllocationsFromEvents(
-+  events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
-+) {
-+  return [...events]
-+    .filter((event) => {
-+      const phase = (event.phase || "").toLowerCase();
-+      return phase === "allocation.admission" && isComplementaryAllocation(event.detail ?? null);
-+    })
-+    .sort((left, right) => left.sequence - right.sequence)
-+    .map((event) => {
-+      const detail = event.detail ?? {};
-+      const admittedModel = detailString(detail, "admittedModel") || "non attesté";
-+      const effortKey = (detailString(detail, "admittedEffort") || "").toLowerCase();
-+      return {
-+        admittedModel,
-+        effortLabel: EFFORT_LABEL[effortKey] || null,
-+        allocationFact: allocationFactFromAdmission(detail) ?? ALLOCATION_FACT.admitted,
-+      };
-+    });
-+}
-+
- function allocationFactFromAdmission(
-   detail: Record<string, unknown> | null | undefined,
- ): string | null {
-@@ -1338,6 +1369,7 @@ export function projectActivityPresentation(input: {
-
-   const allocation = latestCorrelatedAllocation(events);
-   const proposedEffort = detailString(allocation?.detail, "proposedEffort");
-+  const complementary = complementaryAllocationsFromEvents(events);
-   const resources = allocation
-     ? {
-         proposedModel: detailString(allocation.detail, "proposedModel"),
-@@ -1347,8 +1379,20 @@ export function projectActivityPresentation(input: {
-         effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
-         proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
-         allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,
-+        ...(complementary.length > 0 ? { complementary } : {}),
-       }
--    : null;
-+    : complementary.length > 0
-+      ? {
-+          proposedModel: null,
-+          admittedModel: null,
-+          requestedModel: null,
-+          appliedModel: null,
-+          effortLabel: null,
-+          proposedEffortLabel: null,
-+          allocationFact: ALLOCATION_FACT.undocumented,
-+          complementary,
-+        }
-+      : null;
-
-   return {
-     title,
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
-index 181817d73..bda2fd018 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
-@@ -197,6 +197,7 @@ export type SpecialistAccountingContext = {
-   conversationId?: string | null;
-   turnId?: string | null;
-   cognitiveWorkId?: string | null;
-+  segmentIndex?: number | null;
-   parentInvocationId?: string | null;
-   parentGenerationId?: string | null;
-   operationId?: string | null;
-@@ -234,7 +235,7 @@ export function launchPreparedSpecialist(input: {
-     tools: prepared.tools as never,
-     handoffs: [],
-   });
--  return launchSpecialistMission({
-+  const launched = launchSpecialistMission({
-     turn: input.turn,
-     parentSignal: input.parentSignal,
-     start: (signal, missionId) =>
-@@ -259,6 +260,7 @@ export function launchPreparedSpecialist(input: {
-               modelRequested: prepared.modelId,
-               effortRequested: prepared.effort,
-               ...input.accounting,
-+              segmentIndex: input.accounting?.segmentIndex ?? null,
-             });
-           } catch {
-             try {
-@@ -331,6 +333,59 @@ export function launchPreparedSpecialist(input: {
+ const TERMINAL_TURN = new Set([
+@@ -277,6 +278,10 @@ export function projectPublicActivityDetail(raw: Record<string, unknown>): Recor
+       if (url) detail.openUrl = url;
+       continue;
+     }
++    if (key === "allocationRole") {
++      if (value === "PRIMARY" || value === "COMPLEMENTARY") detail.allocationRole = value;
++      continue;
++    }
+     if (typeof value === "string") detail[key] = redactPublicText(value).slice(0, 500);
+     else if (typeof value === "number" && Number.isFinite(value)) detail[key] = value;
+     else if (typeof value === "boolean") detail[key] = value;
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts
+index b273cf430..314c52996 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-delegation.ts
+@@ -237,6 +237,7 @@ export function buildReadOnlySpecialistTool(input: {
+   parentEffort: string;
+   readTools: SdkTool[];
+   onDelegated?: () => void;
++  accounting?: import("./cognitive-mission").SpecialistAccountingContext;
+ }) {
+   return tool({
+     name: READ_ONLY_SPECIALIST_TOOL,
+@@ -294,11 +295,43 @@ export function buildReadOnlySpecialistTool(input: {
+             : new DOMException("The operation was aborted.", "AbortError");
+         }
+         input.onDelegated?.();
+-        return (
++        const mission = params as SpecialistMission;
++        const missionId = `dlt_${mission.objective.slice(0, 24).replace(/\W+/g, "_")}_${Date.now()}`;
++        void import("./cognitive-mission").then(({ noteComplementaryAllocation }) =>
++          noteComplementaryAllocation({
++            accounting: input.accounting,
++            missionId,
++            admittedModel: prepared.modelId,
++            admittedEffort: prepared.effort,
++            proposedModel: mission.proposedModelId,
++            proposedEffort: mission.proposedEffort,
++          }),
++        );
++        const result = await (
+           nested as {
+             invoke: (ctx: unknown, input: string, details?: unknown) => Promise<unknown>;
+           }
+         ).invoke(context, raw, details);
++        void import("./usage-accounting").then(({ recordSpecialistRunUsage }) =>
++          recordSpecialistRunUsage({
++            runResult: result,
++            missionId,
++            status: signal?.aborted ? "interrupted" : "succeeded",
++            modelRequested: prepared.modelId,
++            effortRequested: prepared.effort,
++            ownerPilotId: input.accounting?.ownerPilotId ?? null,
++            projectId: input.accounting?.projectId ?? null,
++            preparationId: input.accounting?.preparationId ?? null,
++            conversationId: input.accounting?.conversationId ?? null,
++            turnId: input.accounting?.turnId ?? null,
++            cognitiveWorkId: input.accounting?.cognitiveWorkId ?? null,
++            segmentIndex: input.accounting?.segmentIndex ?? null,
++            parentInvocationId: input.accounting?.parentInvocationId ?? null,
++            parentGenerationId: input.accounting?.parentGenerationId ?? null,
++            operationId: input.accounting?.operationId ?? null,
++          }),
++        );
++        return result;
        });
      },
    });
-+  if (launched.ok) {
-+    void noteComplementaryAllocation({
-+      accounting: input.accounting,
-+      missionId: launched.missionId,
-+      admittedModel: prepared.modelId,
-+      admittedEffort: prepared.effort,
-+      proposedModel: input.mission.proposedModelId,
-+      proposedEffort: input.mission.proposedEffort,
-+    });
-+  }
-+  return launched;
-+}
-+
-+async function noteComplementaryAllocation(input: {
-+  accounting?: SpecialistAccountingContext;
-+  missionId: string;
-+  admittedModel: string;
-+  admittedEffort: string;
-+  proposedModel: string;
-+  proposedEffort: string;
-+}): Promise<void> {
-+  const conversationId = input.accounting?.conversationId;
-+  const turnCommandId = input.accounting?.turnId;
-+  const ownerPilotId = input.accounting?.ownerPilotId;
-+  if (!conversationId || !turnCommandId || !ownerPilotId) return;
-+  try {
-+    const { appendActivityEvent } = await import("./activity-projection");
-+    await appendActivityEvent({
-+      conversationId,
-+      turnCommandId,
-+      ownerPilotId,
-+      ownerToken: input.accounting?.ownerToken ?? null,
-+      generationId: input.accounting?.parentGenerationId ?? null,
-+      phase: "allocation.admission",
-+      nature: "OBSERVED",
-+      status: "COMPLETED",
-+      summary: `Ressource complémentaire admise ${input.admittedModel}`,
-+      detail: {
-+        version: 1,
-+        allocationRole: "COMPLEMENTARY",
-+        actor: "STUDIO",
-+        missionId: input.missionId,
-+        workId: input.accounting?.cognitiveWorkId ?? null,
-+        proposedModel: input.proposedModel,
-+        proposedEffort: input.proposedEffort,
-+        admittedModel: input.admittedModel,
-+        admittedEffort: input.admittedEffort,
-+        allocationFact: "Proposition admise",
-+      },
-+    });
-+  } catch {
-+    /* complementary allocation trace must not block the mission */
-+  }
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
+index bda2fd018..da67975df 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-mission.ts
+@@ -346,7 +346,7 @@ export function launchPreparedSpecialist(input: {
+   return launched;
  }
 
- export async function recoverSpecialistMission(
+-async function noteComplementaryAllocation(input: {
++export async function noteComplementaryAllocation(input: {
+   accounting?: SpecialistAccountingContext;
+   missionId: string;
+   admittedModel: string;
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work-attachment.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work-attachment.ts
-index 56b09e8d4..ea33e07c0 100644
+index ea33e07c0..06ae9e42b 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work-attachment.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work-attachment.ts
-@@ -85,12 +85,36 @@ export function qualifiedAttachment(input: {
-   };
+@@ -31,9 +31,9 @@ export const ATTACHMENT_PROBE_INSTRUCTIONS = [
+   "Tu ne proposes pas de traitement, de synthèse, de lien, ni de reprise métier.",
+   "Tu n'as aucun outil. Leur absence ne signifie pas que la capacité est indisponible pour le traitement ultérieur.",
+   "Le seul champ de relation est relation.",
+-  "relation=CONTINUE si la demande poursuit clairement un travail candidat.",
++  "relation=CONTINUE si la demande poursuit clairement un travail candidat sans exiger une nouvelle enveloppe.",
+   "relation=INDEPENDENT si c'est une demande nouvelle.",
+-  "relation=MATERIAL_CHANGE si l'objectif change assez pour une nouvelle enveloppe.",
++  "relation=MATERIAL_CHANGE si l'objectif change assez pour une nouvelle enveloppe, y compris une production documentaire gouvernée capitalisant des acquis antérieurs.",
+   "relation=UNRELATED si la demande ne concerne pas les travaux candidats.",
+   "relation=CLARIFY seulement si la relation reste réellement ambiguë.",
+   "proposedCognitiveWorkId : l'identifiant candidat lorsque relation=CONTINUE vise un travail précis.",
+@@ -105,6 +105,57 @@ export function filterWorksEligibleForAttachmentResume(
+   });
  }
 
-+/**
-+ * Prep-only OPEN works without project_id stay valid while the preparation is still sas-only.
-+ * Once at least one project-scoped work exists for the active project, stale prep-only OPEN
-+ * orphans must not be offered as resume targets (Atlas cgw_6705c715 class).
-+ */
-+export function filterWorksEligibleForAttachmentResume(
-+  works: Array<{ id: string; status: string; projectId?: string | null }>,
-+  ctx: { projectId?: string | null },
-+): Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }> {
-+  const projectId = ctx.projectId?.trim() || null;
-+  if (!projectId) return works;
-+  const hasProjectScoped = works.some((work) => work.projectId === projectId);
-+  return works.filter((work) => {
-+    if (work.projectId === projectId) return true;
-+    if (work.projectId && work.projectId !== projectId) return false;
-+    if (!hasProjectScoped) return true;
-+    return work.status !== "OPEN";
-+  });
++export type AttachmentResumeContext = {
++  projectId?: string | null;
++  preparationId?: string | null;
++};
++
++/** Resume / claim target must pass project-scoped eligibility, not only id equality. */
++export function findWorkEligibleForAttachmentResume<
++  T extends { id: string; status: string; projectId?: string | null; preparationId?: string },
++>(
++  works: T[],
++  workId: string,
++  ctx: AttachmentResumeContext,
++): T | null {
++  const hit = works.find((work) => work.id === workId);
++  if (!hit) return null;
++  if (ctx.preparationId && hit.preparationId !== ctx.preparationId) return null;
++  const eligible = filterWorksEligibleForAttachmentResume(works, { projectId: ctx.projectId });
++  if (!eligible.some((work) => work.id === workId)) return null;
++  return hit;
++}
++
++/** B4 provenance parent must stay inside preparation and project scope. */
++export function resolveProvenanceParentId(
++  works: Array<{ id: string; preparationId?: string; projectId?: string | null }>,
++  parentId: string | null | undefined,
++  ctx: AttachmentResumeContext,
++): string | null {
++  const trimmed = parentId?.trim() || null;
++  if (!trimmed) return null;
++  const hit = works.find((work) => work.id === trimmed);
++  if (!hit) return null;
++  if (ctx.preparationId && hit.preparationId !== ctx.preparationId) return null;
++  if (ctx.projectId && hit.projectId && hit.projectId !== ctx.projectId) return null;
++  return hit.id;
++}
++
++/** Full qualification overrides probe-only relation fields when both exist. */
++export function mergeQualificationForAttachment(
++  probe: NoraTurnQualification | null | undefined,
++  full: NoraTurnQualification | null | undefined,
++): NoraTurnQualification | null {
++  if (!full && !probe) return null;
++  if (!probe) return full ?? null;
++  if (!full) return probe;
++  return {
++    ...full,
++    cognitiveWorkRelation: full.cognitiveWorkRelation ?? probe.cognitiveWorkRelation,
++    proposedCognitiveWorkId: full.proposedCognitiveWorkId ?? probe.proposedCognitiveWorkId,
++  };
 +}
 +
  export function attachmentResumeChoices(input: {
    userText: string;
--  works: Array<{ id: string; status: string; objective?: string | null }>;
-+  works: Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }>;
-+  projectId?: string | null;
- }): NonNullable<NoraTurnQualification["continueChoices"]> {
-   const text = input.userText.trim();
-   if (!text) return [];
-+  const eligible = filterWorksEligibleForAttachmentResume(input.works, {
-+    projectId: input.projectId,
-+  });
-   const choices: NonNullable<NoraTurnQualification["continueChoices"]> = [
-     {
-       id: "attach_independent",
-@@ -99,7 +123,7 @@ export function attachmentResumeChoices(input: {
-       forceNewCognitiveWork: true,
-     },
-   ];
--  for (const work of input.works) {
-+  for (const work of eligible) {
-     if (choices.length >= 6) break;
-     if (work.status !== "OPEN" && work.status !== "RUNNING" && work.status !== "SUSPENDED") {
-       continue;
-@@ -117,7 +141,8 @@ export function attachmentResumeChoices(input: {
-
- export function attachmentLimitQualification(input: {
-   userText: string;
--  works: Array<{ id: string; status: string; objective?: string | null }>;
-+  works: Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }>;
-+  projectId?: string | null;
-   kind: "technical" | "clarify";
- }): NoraTurnQualification {
-   return {
-@@ -133,6 +158,10 @@ export function attachmentLimitQualification(input: {
-       input.kind === "clarify"
-         ? ATTACHMENT_SEMANTIC_CLARIFY
-         : ATTACHMENT_TECHNICAL_LIMIT,
--    continueChoices: attachmentResumeChoices(input),
-+    continueChoices: attachmentResumeChoices({
-+      userText: input.userText,
-+      works: input.works,
-+      projectId: input.projectId,
-+    }),
-   };
- }
+   works: Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }>;
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index c4e7ad3cc..81d47e343 100644
+index 81d47e343..b179bbf28 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -1543,6 +1543,7 @@ async function runLiveWithToolsInner(
-           conversationId: input.toolScope.activityContext?.conversationId ?? null,
-           turnId: input.toolScope.activityContext?.turnCommandId ?? null,
-           cognitiveWorkId: input.cognitiveWorkId ?? null,
-+          segmentIndex: input.segmentIndex ?? null,
-           parentInvocationId: getFrontierAlsStore()?.invocationId ?? null,
-           parentGenerationId: generationId,
-           operationId: input.toolScope.operationId ?? null,
+@@ -1592,6 +1592,19 @@ async function runLiveWithToolsInner(
+           onDelegated: () => {
+             sourceJournal.operations.delegation += 1;
+           },
++          accounting: {
++            ownerPilotId: input.toolScope.pilotId,
++            projectId: input.toolScope.projectId ?? null,
++            preparationId: input.toolScope.preparationId ?? null,
++            conversationId: input.toolScope.activityContext?.conversationId ?? null,
++            turnId: input.toolScope.activityContext?.turnCommandId ?? null,
++            cognitiveWorkId: input.cognitiveWorkId ?? null,
++            segmentIndex: input.segmentIndex ?? null,
++            parentInvocationId: getFrontierAlsStore()?.invocationId ?? null,
++            parentGenerationId: generationId,
++            operationId: input.toolScope.operationId ?? null,
++            ownerToken: input.toolScope.activityContext?.ownerToken ?? null,
++          },
+         }),
+       ];
+     }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-index 3249c5593..6f6fa35a4 100644
+index 6f6fa35a4..bf2d4fd05 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-@@ -40,6 +40,7 @@ import {
- import {
+@@ -41,6 +41,8 @@ import {
    ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
    attachmentLimitQualification,
-+  filterWorksEligibleForAttachmentResume,
+   filterWorksEligibleForAttachmentResume,
++  findWorkEligibleForAttachmentResume,
++  resolveProvenanceParentId,
  } from "./cognitive-work-attachment";
  import {
    generateNoraReply,
-@@ -877,12 +878,79 @@ export function continueAfterTechnicalBoundary(
-   return "stop";
- }
-
-+export function cognitiveWorkUsageTotal(
-+  work: Pick<CognitiveWorkRow, "resources">,
-+): number {
-+  return (work.resources.inputTokens ?? 0) + (work.resources.outputTokens ?? 0);
-+}
-+
-+/** Envelope saturation — includes RUNNING works that exceeded the soft floor. */
-+export function isWorkEnvelopeSaturated(
-+  work: Pick<CognitiveWorkRow, "resources" | "interruptCause">,
-+  saturatedFloor: number,
-+): boolean {
-+  const cause = work.interruptCause ?? "";
-+  if (
-+    cause === "GLOBAL_TOKEN_BUDGET_EXHAUSTED" ||
-+    cause === "GLOBAL_SEGMENT_BUDGET_EXHAUSTED" ||
-+    cause === "GLOBAL_BUDGET_EXHAUSTED"
-+  ) {
-+    return true;
-+  }
-+  return cognitiveWorkUsageTotal(work) >= saturatedFloor;
-+}
-+
-+/** Structured documentary production signal (probe or full qualification). */
-+export function qualificationSignalsDocumentProduction(
-+  qualification?: NoraTurnQualification | null,
-+): boolean {
-+  if (!qualification) return false;
-+  if (
-+    (qualification.intents ?? []).some(
-+      (i) =>
-+        i.capabilityId === "d4.create_document" &&
-+        (i.mode === "REQUEST_EFFECT" || i.mode === "PREPARE"),
-+    )
-+  ) {
-+    return true;
-+  }
-+  return Boolean(qualification.documentProposal?.contentMarkdown?.trim());
-+}
-+
-+function saturatedResumeDecision(input: {
-+  work: CognitiveWorkRow;
-+  priorWithAcquis: CognitiveWorkRow[];
-+  saturatedFloor: number;
-+  wantsDocumentProduction: boolean;
-+}): Awaited<ReturnType<typeof resolveCognitiveWorkAttachment>> | null {
-+  if (!isWorkEnvelopeSaturated(input.work, input.saturatedFloor)) return null;
-+  const reuseAcquis =
-+    input.priorWithAcquis.length > 0 &&
-+    (input.wantsDocumentProduction ||
-+      input.work.production?.kind === "REPLY" ||
-+      input.work.production?.kind === "DOCUMENT");
-+  if (reuseAcquis) {
-+    return {
-+      forceNew: true,
-+      reason: "NEW_PRODUCTION_FROM_PRIOR_ACQUIS",
-+      parentWorkId: input.work.id,
-+    };
-+  }
-+  return {
-+    forceNew: false,
-+    workId: null,
-+    reason: "EXHAUSTED_WORK_NEEDS_FORK_OR_CLARIFY",
-+    needsClarify: true,
-+  };
-+}
-+
- /**
-  * C18 — semantic attachment: Nora may propose relation/workId; server validates.
-  */
- export async function resolveCognitiveWorkAttachment(input: {
-   pilotId: string;
-   preparationId: string;
-+  projectId?: string | null;
-   workId?: string | null;
+@@ -955,6 +957,8 @@ export async function resolveCognitiveWorkAttachment(input: {
    forceNewWork?: boolean;
    userText?: string | null;
-@@ -914,6 +982,11 @@ export async function resolveCognitiveWorkAttachment(input: {
-     return works.some((work) => work.id === proposed) ? proposed : null;
-   })();
-   const provenanceParent = designatedParent;
-+  const wantsCreateDoc = qualificationSignalsDocumentProduction(input.qualification);
-+  const saturatedFloor = Math.max(
-+    190_000,
-+    Math.floor(cognitiveEnvelopeLimits().maxTokens * 0.95),
+   qualification?: NoraTurnQualification | null;
++  /** Probe-only qualification cannot carry documentary intents — tighten saturated CONTINUE. */
++  attachmentProbePass?: boolean;
+ }): Promise<{
+   workId?: string | null;
+   forceNew: boolean;
+@@ -968,6 +972,12 @@ export async function resolveCognitiveWorkAttachment(input: {
+     pilotId: input.pilotId,
+     preparationId: input.preparationId,
+   });
++  const attachmentCtx = {
++    projectId: input.projectId,
++    preparationId: input.preparationId,
++  };
++  const eligibleWork = (workId: string | null | undefined) =>
++    workId ? findWorkEligibleForAttachmentResume(works, workId, attachmentCtx) : null;
+   // C2 — pick parent by acquis relevance to this request, not revision count alone.
+   const priorWithAcquis = works.filter(
+     (w) =>
+@@ -976,12 +986,11 @@ export async function resolveCognitiveWorkAttachment(input: {
+         ["CONSULTED", "VERIFIED", "PARTIAL"].includes(s.coverage),
+       ),
+   );
+-  const designatedParent = (() => {
+-    const proposed = input.qualification?.proposedCognitiveWorkId?.trim() || null;
+-    if (!proposed) return null;
+-    return works.some((work) => work.id === proposed) ? proposed : null;
+-  })();
+-  const provenanceParent = designatedParent;
++  const provenanceParent = resolveProvenanceParentId(
++    works,
++    input.qualification?.proposedCognitiveWorkId,
++    attachmentCtx,
 +  );
-
-   if (input.forceNewWork === true) {
-     return {
-@@ -933,6 +1006,13 @@ export async function resolveCognitiveWorkAttachment(input: {
-         needsClarify: true,
-       };
-     }
+   const wantsCreateDoc = qualificationSignalsDocumentProduction(input.qualification);
+   const saturatedFloor = Math.max(
+     190_000,
+@@ -997,7 +1006,7 @@ export async function resolveCognitiveWorkAttachment(input: {
+     };
+   }
+   if (input.workId) {
+-    const hit = works.find((work) => work.id === input.workId);
++    const hit = eligibleWork(input.workId);
+     if (!hit || hit.status === "FAILED" || hit.status === "ABANDONED") {
+       return {
+         forceNew: false,
+@@ -1086,7 +1095,7 @@ export async function resolveCognitiveWorkAttachment(input: {
+     };
+   }
+   if (relation === "CONTINUE" && proposed) {
+-    const hit = works.find((w) => w.id === proposed);
++    const hit = eligibleWork(proposed);
+     if (hit) {
+       const saturated = saturatedResumeDecision({
+         work: hit,
+@@ -1114,8 +1123,24 @@ export async function resolveCognitiveWorkAttachment(input: {
+         (w.interruptCause ?? "").startsWith("SEGMENT")),
+   );
+   if (relation === "CONTINUE" && segmentSuspended.length === 1 && !proposed) {
++    const hit = eligibleWork(segmentSuspended[0]!.id);
++    if (!hit) {
++      return {
++        forceNew: false,
++        workId: null,
++        reason: "TECHNICAL_SUSPEND_INELIGIBLE",
++        needsClarify: true,
++      };
++    }
 +    const saturated = saturatedResumeDecision({
 +      work: hit,
 +      priorWithAcquis,
@@ -499,345 +374,322 @@ index 3249c5593..6f6fa35a4 100644
 +      wantsDocumentProduction: wantsCreateDoc,
 +    });
 +    if (saturated) return saturated;
-     return { workId: hit.id, forceNew: false, reason: "EXPLICIT_WORK_ID" };
-   }
-
-@@ -951,18 +1031,11 @@ export async function resolveCognitiveWorkAttachment(input: {
-   // is a distinct cognitive work (own envelope). Never auto-continue a saturated work
-   // for a create_document effect; Nora may still CONTINUE for true follow-up.
-   // A — document-from-prior is driven by structured intents / relation, never lexical regex.
--  const wantsCreateDoc = (input.qualification?.intents ?? []).some(
--    (i) =>
--      i.capabilityId === "d4.create_document" &&
--      (i.mode === "REQUEST_EFFECT" || i.mode === "PREPARE"),
--  );
-   // INDEPENDENT / MATERIAL_CHANGE already returned above; here only create_document fork.
-   const semanticNewFromPrior =
-     wantsCreateDoc &&
-     (relation === "CONTINUE" || relation == null) &&
-     priorWithAcquis.length > 0;
--  const { maxTokens: envelopeMax } = cognitiveEnvelopeLimits();
--  const saturatedFloor = Math.max(190_000, Math.floor(envelopeMax * 0.95));
-   const exhausted = works.filter(
-     (w) =>
-       (w.status === "SUSPENDED" || w.status === "COMPLETE" || w.status === "FAILED") &&
-@@ -1015,15 +1088,13 @@ export async function resolveCognitiveWorkAttachment(input: {
-   if (relation === "CONTINUE" && proposed) {
-     const hit = works.find((w) => w.id === proposed);
-     if (hit) {
--      if (exhausted.some((w) => w.id === hit.id)) {
--        // Never re-enter a saturated envelope via proposed CONTINUE.
--        return {
--          forceNew: false,
--          workId: null,
--          reason: "EXHAUSTED_WORK_NEEDS_FORK_OR_CLARIFY",
--          needsClarify: true,
--        };
--      }
-+      const saturated = saturatedResumeDecision({
-+        work: hit,
-+        priorWithAcquis,
-+        saturatedFloor,
-+        wantsDocumentProduction: wantsCreateDoc,
-+      });
-+      if (saturated) return saturated;
-       return { workId: hit.id, forceNew: false, reason: "SEMANTIC_PROPOSED_WORK" };
-     }
      return {
-@@ -1051,13 +1122,25 @@ export async function resolveCognitiveWorkAttachment(input: {
-   }
-
-   // C19: never deduce continuation from sole open presence without CONTINUE.
--  const open = works.filter(
--    (w) => w.status === "OPEN" || w.status === "SUSPENDED" || w.status === "RUNNING",
--  );
-+  const open = filterWorksEligibleForAttachmentResume(
-+    works.filter(
-+      (w) => w.status === "OPEN" || w.status === "SUSPENDED" || w.status === "RUNNING",
-+    ),
-+    { projectId: input.projectId },
-+  ) as CognitiveWorkRow[];
+-      workId: segmentSuspended[0]!.id,
++      workId: hit.id,
+       forceNew: false,
+       reason: "TECHNICAL_SUSPEND_RESUME",
+     };
+@@ -1130,7 +1155,7 @@ export async function resolveCognitiveWorkAttachment(input: {
+   ) as CognitiveWorkRow[];
    if (relation === "CONTINUE") {
      if (proposed) {
-       const hit = works.find((w) => w.id === proposed);
--      if (hit) return { workId: hit.id, forceNew: false, reason: "SEMANTIC_CONTINUE_PROPOSED" };
-+      if (hit) {
-+        const saturated = saturatedResumeDecision({
-+          work: hit,
-+          priorWithAcquis,
-+          saturatedFloor,
-+          wantsDocumentProduction: wantsCreateDoc,
-+        });
-+        if (saturated) return saturated;
-+        return { workId: hit.id, forceNew: false, reason: "SEMANTIC_CONTINUE_PROPOSED" };
-+      }
-       return {
-         forceNew: false,
-         workId: null,
-@@ -1066,7 +1149,15 @@ export async function resolveCognitiveWorkAttachment(input: {
-       };
-     }
-     if (open.length === 1) {
--      return { workId: open[0]!.id, forceNew: false, reason: "SEMANTIC_CONTINUE_SINGLE" };
-+      const hit = open[0]!;
-+      const saturated = saturatedResumeDecision({
-+        work: hit,
-+        priorWithAcquis,
-+        saturatedFloor,
-+        wantsDocumentProduction: wantsCreateDoc,
-+      });
-+      if (saturated) return saturated;
-+      return { workId: hit.id, forceNew: false, reason: "SEMANTIC_CONTINUE_SINGLE" };
-     }
-     if (open.length > 1) {
-       return {
-@@ -1390,7 +1481,10 @@ export async function runNoraCognitiveTurn(
-     if (attachmentProbeUsed && isTechnicalQualificationFailure(probeReply)) {
-       const qualification = attachmentLimitQualification({
-         userText: input.userText,
--        works: openWorks,
-+        works: filterWorksEligibleForAttachmentResume(openWorks, {
-+          projectId: input.projectId,
-+        }),
-+        projectId: input.projectId,
-         kind: "technical",
-       });
-       const technicalStatus =
-@@ -1441,6 +1535,7 @@ export async function runNoraCognitiveTurn(
-       attachment = await resolveCognitiveWorkAttachment({
-         pilotId: input.pilotId,
-         preparationId: input.preparationId,
-+        projectId: input.projectId,
-         workId: input.workId,
+-      const hit = works.find((w) => w.id === proposed);
++      const hit = eligibleWork(proposed);
+       if (hit) {
+         const saturated = saturatedResumeDecision({
+           work: hit,
+@@ -1176,6 +1201,7 @@ export async function resolveCognitiveWorkAttachment(input: {
+       needsClarify: true,
+     };
+   }
++
+   // Without structured relation, do not auto-attach to an open work.
+   return { forceNew: true, reason: "NEW_OR_NEEDS_SEMANTIC_RELATION" };
+ }
+@@ -1540,6 +1566,7 @@ export async function runNoraCognitiveTurn(
          forceNewWork: input.forceNewWork,
          userText: input.userText,
-@@ -1451,6 +1546,7 @@ export async function runNoraCognitiveTurn(
-     attachment = await resolveCognitiveWorkAttachment({
-       pilotId: input.pilotId,
-       preparationId: input.preparationId,
-+      projectId: input.projectId,
-       workId: input.workId,
-       forceNewWork: input.forceNewWork,
-       userText: input.userText,
-@@ -1462,12 +1558,16 @@ export async function runNoraCognitiveTurn(
-   if (attachment.needsClarify) {
-     const qualification = attachmentLimitQualification({
-       userText: input.userText,
--      works: candidates.filter(
--        (work) =>
--          work.status === "OPEN" ||
--          work.status === "RUNNING" ||
--          work.status === "SUSPENDED",
-+      works: filterWorksEligibleForAttachmentResume(
-+        candidates.filter(
-+          (work) =>
-+            work.status === "OPEN" ||
-+            work.status === "RUNNING" ||
-+            work.status === "SUSPENDED",
-+        ),
-+        { projectId: input.projectId },
-       ),
-+      projectId: input.projectId,
-       kind: "clarify",
-     });
-     const basePolicy = buildCognitivePolicy(input.userText, undefined, {
+         qualification: probeReply.qualification,
++        attachmentProbePass: true,
+       });
+     }
+   } else {
+@@ -1844,10 +1871,17 @@ export async function runNoraCognitiveTurn(
+             pilotId: input.pilotId,
+             workId: attachment.parentWorkId,
+           });
+-          parentAcquisBlock = [
+-            `[Acquis du travail parent ${parent.id} — réutiliser, ne pas tout relire]`,
+-            formatInvestigationContinuationContext(parent.state, { maxChars: 6500 }),
+-          ].join("\n");
++          if (
++            parent.preparationId === input.preparationId &&
++            (!input.projectId ||
++              !parent.projectId ||
++              parent.projectId === input.projectId)
++          ) {
++            parentAcquisBlock = [
++              `[Acquis du travail parent ${parent.id} — réutiliser, ne pas tout relire]`,
++              formatInvestigationContinuationContext(parent.state, { maxChars: 6500 }),
++            ].join("\n");
++          }
+         } catch {
+           parentAcquisBlock = "";
+         }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-index 435a2756c..f9a2aecb9 100644
+index f9a2aecb9..6d7aafb50 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-@@ -906,6 +906,51 @@ export function prepareLiveStructuredOutput(raw: unknown): {
-     detachedCollections = true;
-     delete record[key];
-   }
-+  const trimmedProse: string[] = [];
-+  const trimProseString = (value: unknown, maxLen: number): { text: string; cut: boolean } => {
-+    if (typeof value !== "string") return { text: "", cut: false };
-+    if (value.length <= maxLen) return { text: value, cut: false };
-+    return { text: value.slice(0, maxLen), cut: true };
+@@ -912,14 +912,34 @@ export function prepareLiveStructuredOutput(raw: unknown): {
+     if (value.length <= maxLen) return { text: value, cut: false };
+     return { text: value.slice(0, maxLen), cut: true };
+   };
+-  if (Array.isArray(record.sourceEvidence)) {
+-    let cut = false;
+-    record.sourceEvidence = record.sourceEvidence.slice(0, 8).map((item) => {
++  const MAX_SOURCE_EVIDENCE_ITEMS = 8;
++  const normalizeSourceEvidenceArray = (
++    value: unknown,
++    pathLabel: string,
++  ): { items: string[]; adjusted: boolean } => {
++    if (!Array.isArray(value)) {
++      trimmedProse.push(`${pathLabel}:not_array`);
++      return { items: [], adjusted: true };
++    }
++    let adjusted = value.length > MAX_SOURCE_EVIDENCE_ITEMS;
++    const items: string[] = [];
++    for (const item of value) {
++      if (items.length >= MAX_SOURCE_EVIDENCE_ITEMS) break;
++      if (typeof item !== "string") {
++        adjusted = true;
++        trimmedProse.push(`${pathLabel}:non_string_dropped`);
++        continue;
++      }
+       const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
+-      if (trimmed.cut) cut = true;
+-      return trimmed.text;
+-    });
+-    if (cut) trimmedProse.push("sourceEvidence");
++      if (trimmed.cut) adjusted = true;
++      items.push(trimmed.text);
++    }
++    if (adjusted) trimmedProse.push(pathLabel);
++    return { items, adjusted };
 +  };
 +  if (Array.isArray(record.sourceEvidence)) {
-+    let cut = false;
-+    record.sourceEvidence = record.sourceEvidence.slice(0, 8).map((item) => {
-+      const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
-+      if (trimmed.cut) cut = true;
-+      return trimmed.text;
-+    });
-+    if (cut) trimmedProse.push("sourceEvidence");
-+  }
-+  if (Array.isArray(record.intents)) {
-+    record.intents = record.intents.map((intent) => {
-+      if (!intent || typeof intent !== "object" || Array.isArray(intent)) return intent;
-+      const row = { ...(intent as Record<string, unknown>) };
-+      const params =
-+        row.parameters && typeof row.parameters === "object" && !Array.isArray(row.parameters)
-+          ? { ...(row.parameters as Record<string, unknown>) }
-+          : null;
-+      if (params && Array.isArray(params.sourceEvidence)) {
-+        let cut = false;
-+        params.sourceEvidence = params.sourceEvidence.slice(0, 8).map((item) => {
-+          const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
-+          if (trimmed.cut) cut = true;
-+          return trimmed.text;
-+        });
-+        if (cut) trimmedProse.push("intents.parameters.sourceEvidence");
-+        row.parameters = params;
-+      }
-+      if (Array.isArray(row.sourceEvidence)) {
-+        let cut = false;
-+        row.sourceEvidence = row.sourceEvidence.slice(0, 8).map((item) => {
-+          const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
-+          if (trimmed.cut) cut = true;
-+          return trimmed.text;
-+        });
-+        if (cut) trimmedProse.push("intents.sourceEvidence");
-+      }
-+      return row;
-+    });
-+  }
-   if ("resourceReferences" in record) {
-     const refs = record.resourceReferences;
-     const valid =
-@@ -933,7 +978,8 @@ export function prepareLiveStructuredOutput(raw: unknown): {
-     isolated.detached ||
-     proposalChanged ||
-     detachedEditorial ||
--    detachedCollections;
-+    detachedCollections ||
-+    trimmedProse.length > 0;
-   if (!adjusted) {
-     return {
-       value: raw,
++    const normalized = normalizeSourceEvidenceArray(record.sourceEvidence, "sourceEvidence");
++    record.sourceEvidence = normalized.items;
+   }
+   if (Array.isArray(record.intents)) {
+     record.intents = record.intents.map((intent) => {
+@@ -930,23 +950,17 @@ export function prepareLiveStructuredOutput(raw: unknown): {
+           ? { ...(row.parameters as Record<string, unknown>) }
+           : null;
+       if (params && Array.isArray(params.sourceEvidence)) {
+-        let cut = false;
+-        params.sourceEvidence = params.sourceEvidence.slice(0, 8).map((item) => {
+-          const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
+-          if (trimmed.cut) cut = true;
+-          return trimmed.text;
+-        });
+-        if (cut) trimmedProse.push("intents.parameters.sourceEvidence");
++        params.sourceEvidence = normalizeSourceEvidenceArray(
++          params.sourceEvidence,
++          "intents.parameters.sourceEvidence",
++        ).items;
+         row.parameters = params;
+       }
+       if (Array.isArray(row.sourceEvidence)) {
+-        let cut = false;
+-        row.sourceEvidence = row.sourceEvidence.slice(0, 8).map((item) => {
+-          const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
+-          if (trimmed.cut) cut = true;
+-          return trimmed.text;
+-        });
+-        if (cut) trimmedProse.push("intents.sourceEvidence");
++        row.sourceEvidence = normalizeSourceEvidenceArray(
++          row.sourceEvidence,
++          "intents.sourceEvidence",
++        ).items;
+       }
+       return row;
+     });
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 5023cdaf8..ff2e73f65 100644
+index ff2e73f65..29ec48e23 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -5028,6 +5028,13 @@ export async function postUserMessageAndNora(
+@@ -5028,12 +5028,12 @@ export async function postUserMessageAndNora(
    let continueFailedAfterEffect = false;
    let restitutionPending = false;
    let assistantBody = reply.content;
-+  const mayUseQualificationReplyDraft =
-+    qualification.status === "NEEDS_CLARIFICATION" ||
-+    qualification.cognitiveWorkRelation === "CLARIFY" ||
-+    (qualification.continueChoices?.length ?? 0) > 0;
-+  if (!assistantBody.trim() && mayUseQualificationReplyDraft && qualification.replyDraft?.trim()) {
-+    assistantBody = qualification.replyDraft.trim();
-+  }
+-  const mayUseQualificationReplyDraft =
+-    qualification.status === "NEEDS_CLARIFICATION" ||
+-    qualification.cognitiveWorkRelation === "CLARIFY" ||
+-    (qualification.continueChoices?.length ?? 0) > 0;
+-  if (!assistantBody.trim() && mayUseQualificationReplyDraft && qualification.replyDraft?.trim()) {
+-    assistantBody = qualification.replyDraft.trim();
++  const attachmentClarifyDraft =
++    qualification.cognitiveWorkRelation === "CLARIFY" &&
++    (qualification.continueChoices?.length ?? 0) > 0 &&
++    Boolean(qualification.replyDraft?.trim());
++  if (!assistantBody.trim() && attachmentClarifyDraft) {
++    assistantBody = qualification.replyDraft!.trim();
+   }
    if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
      const reviseRefused = qualification.intents.some(
-       (intent) =>
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-index a39144000..104d26cdf 100644
+index 104d26cdf..91e34dadb 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-@@ -25,9 +25,15 @@ export function interruptionActivityNotice(
-   if (/ATTACHMENT_CLARIFY/.test(n)) {
+@@ -26,7 +26,7 @@ export function interruptionActivityNotice(
      return "Plusieurs travaux restent ouverts. Le choix se fait parmi les propositions affichées. Nora n'a pas rédigé cette indication.";
    }
-+  if (/TECHNICAL_SEGMENT_BOUNDARY/.test(n)) {
-+    return "La qualification structurée n'a pas pu être achevée pour ce segment. Aucun effet métier n'a été déclenché ; vous pouvez reprendre ou choisir une autre poursuite.";
-+  }
+   if (/TECHNICAL_SEGMENT_BOUNDARY/.test(n)) {
+-    return "La qualification structurée n'a pas pu être achevée pour ce segment. Aucun effet métier n'a été déclenché ; vous pouvez reprendre ou choisir une autre poursuite.";
++    return "La qualification structurée n'a pas pu être achevée pour ce segment. La suite de la conduite s'est interrompue côté Studio ; reprenez ou choisissez une autre poursuite si proposée.";
+   }
    if (/PROVIDER_SCHEMA_OR_OUTPUT|QUALIFICATION_/.test(n)) {
      return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
-   }
-+  if (/restitution_reserve|ProviderEmissionRefused|RESTITUTION_RESERVE/.test(n)) {
-+    return "La limite de restitution de ce travail est atteinte. Aucune nouvelle génération n'a été lancée sur la même enveloppe ; vous pouvez reprendre avec une poursuite explicite.";
-+  }
-   if (/max_turns|SEGMENT_MAX_TURNS/.test(n)) {
-     return "Nora a atteint le plafond de tours de sa conduite. Vous pouvez reprendre votre échange.";
-   }
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-index 7529eb295..819f1147a 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
-@@ -1675,6 +1675,7 @@ export async function recordSpecialistRunUsage(input: {
-   conversationId?: string | null;
-   turnId?: string | null;
-   cognitiveWorkId?: string | null;
-+  segmentIndex?: number | null;
-   parentInvocationId?: string | null;
-   parentGenerationId?: string | null;
-   operationId?: string | null;
-@@ -1699,6 +1700,7 @@ export async function recordSpecialistRunUsage(input: {
-     conversationId: input.conversationId,
-     turnId: input.turnId,
-     cognitiveWorkId: input.cognitiveWorkId,
-+    segmentIndex: input.segmentIndex ?? null,
-     operationId: input.operationId,
-     parentOperationId: input.parentGenerationId,
-     correlationLimits: ["SPECIALIST_SCOPE"],
+diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
+index 7c114c66d..0bb5b33be 100644
+--- a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
++++ b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
+@@ -187,6 +187,8 @@ export function finOpsOperationLabel(operation: string | null | undefined): stri
+   switch ((operation || "").trim()) {
+     case "nora.generate_reply":
+       return "Génération d'une réponse par Nora";
++    case "nora.specialist_read":
++      return "Lecture déléguée au spécialiste";
+     case "audio.composer_dictation":
+       return "Transcription d'une dictée";
+     case "public_web.isolated_search":
 diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-index 79f964497..2c8136160 100644
+index 2c8136160..0626ade17 100644
 --- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-@@ -408,6 +408,42 @@ describe("activity-labels functional completion", () => {
-     expect(view.steps.some((step) => /mission/i.test(step.title))).toBe(false);
+@@ -416,12 +416,12 @@ describe("activity-labels functional completion", () => {
+         status: "COMPLETED",
+         phase: "allocation.admission",
+         summary: "Allocation admise gpt-6-luna",
+-        detail: {
++        detail: projectPublicActivityDetail({
+           allocationRole: "PRIMARY",
+           admittedModel: "gpt-6-luna",
+           admittedEffort: "medium",
+           allocationFact: ALLOCATION_FACT.admitted,
+-        },
++        }),
+       },
+       {
+         sequence: 2,
+@@ -429,12 +429,12 @@ describe("activity-labels functional completion", () => {
+         status: "COMPLETED",
+         phase: "allocation.admission",
+         summary: "Ressource complémentaire admise gpt-6.1-terra",
+-        detail: {
++        detail: projectPublicActivityDetail({
+           allocationRole: "COMPLEMENTARY",
+           admittedModel: "gpt-6.1-terra",
+           admittedEffort: "medium",
+           allocationFact: ALLOCATION_FACT.admitted,
+-        },
++        }),
+       },
+     ];
+     const view = projectActivityPresentation({ active: false, events });
+diff --git a/projects/sfia-studio-next/web/tests/unit/activity-purpose.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-purpose.test.ts
+index f61f04a42..019e81309 100644
+--- a/projects/sfia-studio-next/web/tests/unit/activity-purpose.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/activity-purpose.test.ts
+@@ -114,6 +114,25 @@ describe("activity read contract", () => {
+     );
    });
 
-+  it("surfaces complementary allocation admissions without replacing the primary row", () => {
-+    const events = [
-+      {
-+        sequence: 1,
-+        nature: "OBSERVED" as const,
-+        status: "COMPLETED",
-+        phase: "allocation.admission",
-+        summary: "Allocation admise gpt-6-luna",
-+        detail: {
-+          allocationRole: "PRIMARY",
-+          admittedModel: "gpt-6-luna",
-+          admittedEffort: "medium",
-+          allocationFact: ALLOCATION_FACT.admitted,
-+        },
-+      },
-+      {
-+        sequence: 2,
-+        nature: "OBSERVED" as const,
-+        status: "COMPLETED",
-+        phase: "allocation.admission",
-+        summary: "Ressource complémentaire admise gpt-6.1-terra",
-+        detail: {
-+          allocationRole: "COMPLEMENTARY",
-+          admittedModel: "gpt-6.1-terra",
-+          admittedEffort: "medium",
-+          allocationFact: ALLOCATION_FACT.admitted,
-+        },
-+      },
-+    ];
-+    const view = projectActivityPresentation({ active: false, events });
-+    expect(view.resources?.admittedModel).toBe("gpt-6-luna");
-+    expect(view.resources?.complementary).toEqual([
-+      { admittedModel: "gpt-6.1-terra", effortLabel: "moyen", allocationFact: ALLOCATION_FACT.admitted },
-+    ]);
++  it("keeps allocationRole through public activity detail projection", () => {
++    const projected = projectPublicActivityDetail({
++      allocationRole: "COMPLEMENTARY",
++      admittedModel: "gpt-6.1-terra",
++      admittedEffort: "medium",
++      allocationFact: "Proposition admise",
++      ownerToken: "secret",
++    });
++    expect(projected.allocationRole).toBe("COMPLEMENTARY");
++    expect(projected.admittedModel).toBe("gpt-6.1-terra");
++    expect(projected.ownerToken).toBeUndefined();
++    expect(
++      projectPublicActivityDetail({
++        allocationRole: "SIDE_CHANNEL",
++        admittedModel: "gpt-6-luna",
++      }).allocationRole,
++    ).toBeUndefined();
 +  });
 +
-   it("uses a short Nora title and closes a consultation that returned a source", () => {
-     const events = [
-       {
-diff --git a/projects/sfia-studio-next/web/tests/unit/cognitive-saturated-attachment.test.ts b/projects/sfia-studio-next/web/tests/unit/cognitive-saturated-attachment.test.ts
+   it("drops nested secrets inside an allowed field", () => {
+     const detail = projectPublicActivityDetail({
+       coverage: "CONSULTED",
+diff --git a/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-eligibility.test.ts b/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-eligibility.test.ts
+index 0cdb8655e..69d2579dc 100644
+--- a/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-eligibility.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-eligibility.test.ts
+@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
+ import {
+   attachmentResumeChoices,
+   filterWorksEligibleForAttachmentResume,
++  findWorkEligibleForAttachmentResume,
++  resolveProvenanceParentId,
+ } from "@/domains/conversation/cognitive-work-attachment";
+
+ describe("cognitive work attachment resume eligibility", () => {
+@@ -27,6 +29,24 @@ describe("cognitive work attachment resume eligibility", () => {
+     expect(filterWorksEligibleForAttachmentResume(works, { projectId: null })).toHaveLength(1);
+   });
+
++  it("rejects cross-preparation provenance parents", () => {
++    const works = [
++      { id: "cgw_other_prep", preparationId: "prep_b", projectId: "proj_a" },
++      { id: "cgw_here", preparationId: "prep_a", projectId: "proj_a" },
++    ];
++    expect(resolveProvenanceParentId(works, "cgw_other_prep", { preparationId: "prep_a", projectId: "proj_a" })).toBeNull();
++    expect(resolveProvenanceParentId(works, "cgw_here", { preparationId: "prep_a", projectId: "proj_a" })).toBe("cgw_here");
++  });
++
++  it("requires eligibility not only id match", () => {
++    const works = [
++      { id: "cgw_orphan", status: "OPEN", projectId: null, preparationId: "prep_a" },
++      { id: "cgw_live", status: "RUNNING", projectId: "proj_a", preparationId: "prep_a" },
++    ];
++    expect(findWorkEligibleForAttachmentResume(works, "cgw_orphan", { preparationId: "prep_a", projectId: "proj_a" })).toBeNull();
++    expect(findWorkEligibleForAttachmentResume(works, "cgw_live", { preparationId: "prep_a", projectId: "proj_a" })?.id).toBe("cgw_live");
++  });
++
+   it("does not offer orphan prep work when a project-scoped work is present", () => {
+     const choices = attachmentResumeChoices({
+       userText: "Produire un dossier",
+diff --git a/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-resolve.test.ts b/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-resolve.test.ts
 new file mode 100644
-index 000000000..a9cf70ae2
+index 000000000..801173ed5
 --- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/cognitive-saturated-attachment.test.ts
-@@ -0,0 +1,71 @@
-+import { beforeAll, describe, expect, it } from "vitest";
++++ b/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-resolve.test.ts
+@@ -0,0 +1,103 @@
++import { beforeAll, describe, expect, it, vi } from "vitest";
++import type { CognitiveWorkRow } from "@/domains/conversation/cognitive-work";
 +
-+type Helpers = typeof import("@/domains/conversation/run-nora-cognitive-turn");
-+type CognitiveWorkRow = import("@/domains/conversation/cognitive-work").CognitiveWorkRow;
++const listCognitiveWorksForPreparation = vi.fn();
 +
-+function work(partial: Partial<CognitiveWorkRow> & { id: string }): CognitiveWorkRow {
++vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
++  const actual = await importOriginal<typeof import("@/domains/conversation/cognitive-work")>();
 +  return {
-+    id: partial.id,
++    ...actual,
++    listCognitiveWorksForPreparation,
++  };
++});
++
++function saturatedWork(): CognitiveWorkRow {
++  return {
++    id: "cgw_sat",
 +    ownerPilotId: "pilot",
 +    preparationId: "prep",
 +    projectId: "proj",
 +    conversationId: null,
-+    status: partial.status ?? "COMPLETE",
-+    revision: partial.revision ?? 1,
++    status: "RUNNING",
++    revision: 3,
 +    ownerToken: null,
 +    leaseUntil: null,
-+    objective: partial.objective ?? "Investigation",
++    objective: "Investigation",
 +    expectedOutcome: "",
-+    state: partial.state ?? {
-+      intentSummary: "",
++    state: {
++      intentSummary: "Synthèse",
 +      desiredOutcome: "",
 +      constraints: [],
 +      risks: [],
@@ -850,30 +702,29 @@ index 000000000..a9cf70ae2
 +      sufficiency: "SUFFICIENT",
 +      contractReady: false,
 +    },
-+    resources: partial.resources ?? { segmentCalls: 1, inputTokens: 200_000, outputTokens: 10_000 },
-+    production: partial.production ?? { kind: "REPLY", status: "COMPLETE", parts: [] },
-+    interruptCause: partial.interruptCause ?? null,
++    resources: { segmentCalls: 8, inputTokens: 1_950_000, outputTokens: 40_000 },
++    production: { kind: "REPLY", status: "COMPLETE", parts: [] },
++    interruptCause: null,
 +    parentWorkId: null,
 +  };
 +}
 +
-+describe("saturated cognitive work attachment helpers", () => {
-+  let mod: Helpers;
++describe("resolveCognitiveWorkAttachment integration", () => {
++  let resolveCognitiveWorkAttachment: typeof import("@/domains/conversation/run-nora-cognitive-turn").resolveCognitiveWorkAttachment;
 +
 +  beforeAll(async () => {
 +    process.env.DATABASE_URL = process.env.DATABASE_URL || "postgresql://localhost:5432/sfia_test_lane";
-+    mod = await import("@/domains/conversation/run-nora-cognitive-turn");
++    ({ resolveCognitiveWorkAttachment } = await import("@/domains/conversation/run-nora-cognitive-turn"));
 +  });
 +
-+  it("detects saturation on RUNNING works above the floor", () => {
-+    const row = work({ id: "w1", resources: { segmentCalls: 3, inputTokens: 195_000, outputTokens: 5_000 } });
-+    expect(mod.isWorkEnvelopeSaturated(row, 190_000)).toBe(true);
-+    expect(mod.cognitiveWorkUsageTotal(row)).toBe(200_000);
-+  });
-+
-+  it("recognises documentary production from a structured proposal without intents", () => {
-+    expect(
-+      mod.qualificationSignalsDocumentProduction({
++  it("forks instead of continuing a saturated work proposed after attachment probe", async () => {
++    listCognitiveWorksForPreparation.mockResolvedValue([saturatedWork()]);
++    const decision = await resolveCognitiveWorkAttachment({
++      pilotId: "pilot",
++      preparationId: "prep",
++      projectId: "proj",
++      attachmentProbePass: true,
++      qualification: {
 +        schemaVersion: "ml4c-sem-qual-v1",
 +        status: "QUALIFIED",
 +        goal: "",
@@ -884,94 +735,66 @@ index 000000000..a9cf70ae2
 +        intents: [],
 +        clarifications: [],
 +        replyDraft: "",
-+        documentProposal: { title: "Dossier", contentMarkdown: "# Titre\n\nCorps." },
-+      }),
-+    ).toBe(true);
-+  });
-+});
-\ No newline at end of file
-diff --git a/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-eligibility.test.ts b/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-eligibility.test.ts
-new file mode 100644
-index 000000000..0cdb8655e
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/cognitive-work-attachment-eligibility.test.ts
-@@ -0,0 +1,47 @@
-+import { describe, expect, it } from "vitest";
-+import {
-+  attachmentResumeChoices,
-+  filterWorksEligibleForAttachmentResume,
-+} from "@/domains/conversation/cognitive-work-attachment";
-+
-+describe("cognitive work attachment resume eligibility", () => {
-+  it("excludes prep-only OPEN orphans when project-scoped works exist", () => {
-+    const works = [
-+      { id: "cgw_project", status: "OPEN", projectId: "proj_a", objective: "Investigation" },
-+      { id: "cgw_orphan", status: "OPEN", projectId: null, objective: "Ancien sas" },
-+    ];
-+    const filtered = filterWorksEligibleForAttachmentResume(works, { projectId: "proj_a" });
-+    expect(filtered.map((w) => w.id)).toEqual(["cgw_project"]);
-+  });
-+
-+  it("keeps prep-only OPEN works when no project-scoped work exists yet", () => {
-+    const works = [
-+      { id: "cgw_a", status: "OPEN", projectId: null, objective: "Sas A" },
-+      { id: "cgw_b", status: "OPEN", projectId: null, objective: "Sas B" },
-+    ];
-+    expect(filterWorksEligibleForAttachmentResume(works, { projectId: "proj_a" })).toHaveLength(2);
-+  });
-+
-+  it("keeps prep-only works when no project context is set", () => {
-+    const works = [{ id: "cgw_orphan", status: "OPEN", projectId: null, objective: "Sas" }];
-+    expect(filterWorksEligibleForAttachmentResume(works, { projectId: null })).toHaveLength(1);
-+  });
-+
-+  it("does not offer orphan prep work when a project-scoped work is present", () => {
-+    const choices = attachmentResumeChoices({
-+      userText: "Produire un dossier",
-+      projectId: "proj_a",
-+      works: [
-+        { id: "cgw_orphan", status: "OPEN", projectId: null, objective: "Démarrer Atlas" },
-+        { id: "cgw_live", status: "RUNNING", projectId: "proj_a", objective: "Investigation Atlas" },
-+      ],
++        cognitiveWorkRelation: "CONTINUE",
++        proposedCognitiveWorkId: "cgw_sat",
++      },
 +    });
-+    expect(choices.map((c) => c.label)).toEqual(
-+      expect.arrayContaining([
-+        "Traiter cette demande indépendamment",
-+        "Poursuivre : Investigation Atlas",
-+      ]),
-+    );
-+    expect(choices.some((c) => c.label.includes("Démarrer Atlas"))).toBe(false);
++    expect(decision.forceNew).toBe(true);
++    expect(decision.reason).toBe("NEW_PRODUCTION_FROM_PRIOR_ACQUIS");
++    expect(decision.parentWorkId).toBe("cgw_sat");
++  });
++
++  it("rejects explicit resume of an ineligible orphan prep work inside a project", async () => {
++    listCognitiveWorksForPreparation.mockResolvedValue([
++      {
++        ...saturatedWork(),
++        id: "cgw_orphan",
++        projectId: null,
++        status: "OPEN",
++        resources: { segmentCalls: 1, inputTokens: 1000, outputTokens: 200 },
++      },
++      { ...saturatedWork(), id: "cgw_live" },
++    ]);
++    const decision = await resolveCognitiveWorkAttachment({
++      pilotId: "pilot",
++      preparationId: "prep",
++      projectId: "proj",
++      workId: "cgw_orphan",
++    });
++    expect(decision.needsClarify).toBe(true);
++    expect(decision.reason).toBe("EXPLICIT_WORK_OUT_OF_SCOPE");
 +  });
 +});
 \ No newline at end of file
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
+index 72692ee2c..97f8b5988 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
+@@ -367,6 +367,7 @@ describe("ML5 E06 — FinOps usage projection", () => {
+     expect(finOpsOperationLabel("embeddings.derived_query")).toBe(
+       "Embedding d'une recherche dérivée",
+     );
++    expect(finOpsOperationLabel("nora.specialist_read")).toBe("Lecture déléguée au spécialiste");
+     expect(finOpsOperationLabel("custom.operation")).toBe("Opération non cataloguée");
+   });
+
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
-index d3c8357fd..068490de9 100644
+index 068490de9..65ce08c2b 100644
 --- a/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ml5-structured-output-failure.test.ts
-@@ -9,7 +9,9 @@ import {
-   SDK_REDACTED_FINAL_OUTPUT_MESSAGE,
- } from "@/domains/conversation/nora-adapter";
- import {
-+  LIVE_PROSE_HARD_MAX,
-   NoraTurnQualificationLiveOutputSchema,
-+  prepareLiveStructuredOutput,
-   SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-   validateNoraTurnQualification,
- } from "@/domains/conversation/semantic-qualification";
-@@ -328,4 +330,33 @@ describe("structured output failure boundary", () => {
-       SDK_REDACTED_FINAL_OUTPUT_MESSAGE,
+@@ -331,6 +331,63 @@ describe("structured output failure boundary", () => {
      );
    });
-+
-+  it("trims oversize sourceEvidence before schema validation", () => {
-+    const long = "x".repeat(LIVE_PROSE_HARD_MAX + 400);
+
++  it("trims sourceEvidence cardinality before schema validation", () => {
++    const items = Array.from({ length: 9 }, (_, index) => `proof-${index}`);
 +    const prepared = prepareLiveStructuredOutput({
 +      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
 +      status: "QUALIFIED",
 +      replyDraft: "ok",
 +      cognitiveWorkRelation: "INDEPENDENT",
 +      workDisposition: "AWAIT_PILOT",
-+      sourceEvidence: [long],
++      sourceEvidence: items,
 +      intents: [
 +        {
 +          id: "i1",
@@ -981,14 +804,45 @@ index d3c8357fd..068490de9 100644
 +          parameters: {},
 +          constraints: [],
 +          dependsOn: [],
-+          sourceEvidence: [long],
++          sourceEvidence: items,
 +        },
 +      ],
 +    });
 +    expect(prepared.adjusted).toBe(true);
 +    const record = prepared.value as { sourceEvidence?: string[]; intents?: Array<{ sourceEvidence?: string[] }> };
-+    expect(record.sourceEvidence?.[0]?.length).toBe(LIVE_PROSE_HARD_MAX);
-+    expect(record.intents?.[0]?.sourceEvidence?.[0]?.length).toBe(LIVE_PROSE_HARD_MAX);
++    expect(record.sourceEvidence).toHaveLength(8);
++    expect(record.intents?.[0]?.sourceEvidence).toHaveLength(8);
 +    expect(validateNoraTurnQualification(prepared.value).ok).toBe(true);
 +  });
- });
++
++  it("drops invalid sourceEvidence types without fabricating proof text", () => {
++    const prepared = prepareLiveStructuredOutput({
++      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
++      status: "QUALIFIED",
++      replyDraft: "ok",
++      cognitiveWorkRelation: "INDEPENDENT",
++      workDisposition: "AWAIT_PILOT",
++      intents: [
++        {
++          id: "i1",
++          capabilityId: "d4.create_document",
++          mode: "REQUEST_EFFECT",
++          summary: "Créer",
++          parameters: {},
++          constraints: [],
++          dependsOn: [],
++          sourceEvidence: ["valid", 42, "also-valid"],
++        },
++      ],
++    });
++    expect(prepared.adjusted).toBe(true);
++    expect(
++      (prepared.value as { intents?: Array<{ sourceEvidence?: string[] }> }).intents?.[0]
++        ?.sourceEvidence,
++    ).toEqual(["valid", "also-valid"]);
++    expect(validateNoraTurnQualification(prepared.value).ok).toBe(true);
++  });
++
+   it("trims oversize sourceEvidence before schema validation", () => {
+     const long = "x".repeat(LIVE_PROSE_HARD_MAX + 400);
+     const prepared = prepareLiveStructuredOutput({
