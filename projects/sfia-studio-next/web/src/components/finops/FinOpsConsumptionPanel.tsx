@@ -30,14 +30,14 @@ type SummaryResponse = {
 
 function kpiSubCost(metric: FinOpsSummaryDto["kpis"]["estimatedCostUsd"]): string {
   if (metric.kind === "unknown") return "Estimation indisponible";
-  if (metric.kind === "partial") return "Estimation partielle des consommations observées";
+  if (metric.kind === "partial") return "Estimation partielle";
   if (metric.kind === "known" && metric.value === 0) return "Coût estimé nul";
   return "Estimation des consommations observées";
 }
 
 function kpiSubTokens(metric: FinOpsSummaryDto["kpis"]["totalTokens"]): string {
   if (metric.kind === "partial" || metric.kind === "unknown") {
-    return "Total recensé. Certaines mesures restent indisponibles.";
+    return "Total partiel";
   }
   return "Entrée et sortie. Le cache est inclus dans l'entrée.";
 }
