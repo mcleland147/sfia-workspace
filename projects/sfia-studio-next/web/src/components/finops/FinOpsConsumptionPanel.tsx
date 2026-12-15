@@ -8,10 +8,8 @@ import {
   finOpsDailyChartScaleMax,
   finOpsDailyChartYTicks,
   finOpsDailyXAxisLabels,
-  finOpsMeasureCoverageSubtext,
   finOpsResourceLabel,
   formatIntegerFr,
-  formatMeasuredPercent,
   formatMeasuredTokens,
   formatMeasuredUsd,
   formatModelBreakdownCost,
@@ -30,36 +28,18 @@ type SummaryResponse = {
   filterOptions: FilterOptions;
 };
 
-const LIMIT_LABELS: Record<string, string> = {
-  OVERLAP_UNRESOLVED: "chevauchement non résolu",
-  PROVIDER_USAGE_UNAVAILABLE: "usage fournisseur non disponible",
-  EMISSION_COLLECTION_INCOMPLETE: "recensement incomplet",
-  USAGE_UNCERTAIN: "usage incertain",
-  PER_REQUEST_USAGE_UNAVAILABLE: "usage par requête non disponible",
-  PER_REQUEST_USAGE_INCOMPLETE: "usage par requête incomplet",
-  REQUEST_COUNT_UNKNOWN: "nombre de requêtes inconnu",
-};
-
-function humanNote(note: string | null | undefined, fallback: string): string {
-  if (!note) return fallback;
-  let text = note;
-  for (const [code, label] of Object.entries(LIMIT_LABELS)) {
-    text = text.split(code).join(label);
-  }
-  return text;
-}
-
 function kpiSubCost(metric: FinOpsSummaryDto["kpis"]["estimatedCostUsd"]): string {
-  if (metric.kind === "unknown") return humanNote(metric.reason, "Estimation Studio indisponible");
-  if (metric.kind === "partial") return humanNote(metric.note, "Estimation Studio partielle");
+  if (metric.kind === "unknown") return "Estimation indisponible";
+  if (metric.kind === "partial") return "Estimation partielle des consommations observées";
   if (metric.kind === "known" && metric.value === 0) return "Coût estimé nul";
-  return "USD · estimation Studio";
+  return "Estimation des consommations observées";
 }
 
 function kpiSubTokens(metric: FinOpsSummaryDto["kpis"]["totalTokens"]): string {
-  if (metric.kind === "partial") return humanNote(metric.note, "Mesure partielle");
-  if (metric.kind === "unknown") return humanNote(metric.reason, "Mesure indisponible");
-  return "Entrée + sortie · cache inclus dans l'entrée";
+  if (metric.kind === "partial" || metric.kind === "unknown") {
+    return "Total recensé. Certaines mesures restent indisponibles.";
+  }
+  return "Entrée et sortie. Le cache est inclus dans l'entrée.";
 }
 
 function kpiSubCompleted(
@@ -78,8 +58,20 @@ function kpiSubCompleted(
   return "Travaux aboutis observés";
 }
 
+function completenessHeadline(kpis: FinOpsSummaryDto["kpis"]): string {
+  const est = kpis.estimationCompletenessPercent;
+  if (kpis.totalRequests <= 0) return "Inconnue";
+  if (est.kind === "known" && est.value === 100) return "Complète";
+  if (est.kind === "unknown" || est.kind === "empty") return "Inconnue";
+  return "Partielle";
+}
+
 function kpiSubCoverage(kpis: FinOpsSummaryDto["kpis"]): string {
-  return finOpsMeasureCoverageSubtext(kpis);
+  if (kpis.totalRequests <= 0) return "Requêtes non recensées";
+  const known = kpis.estimationCompletenessPercent.kind === "known" || kpis.estimationCompletenessPercent.kind === "partial"
+    ? Math.round((kpis.estimationCompletenessPercent.value / 100) * kpis.totalRequests)
+    : 0;
+  return `${formatIntegerFr(kpis.measuredRequests)} / ${formatIntegerFr(kpis.totalRequests)} requêtes avec estimation connue ou partielle. ${formatIntegerFr(known)} / ${formatIntegerFr(kpis.totalRequests)} entièrement connues. Recensement non exhaustif.`;
 }
 
 function cellTokens(metric: FinOpsWorkListItem["tokens"]): string {
@@ -299,10 +291,8 @@ export function FinOpsConsumptionPanel() {
                 </p>
               </article>
               <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Couverture des estimations</p>
-                <p className="finops-1306-kpi-value">
-                  {formatMeasuredPercent(summary.kpis.estimationCompletenessPercent)}
-                </p>
+                <p className="finops-1306-kpi-label">Complétude des estimations</p>
+                <p className="finops-1306-kpi-value">{completenessHeadline(summary.kpis)}</p>
                 <p className="finops-1306-kpi-sub">{kpiSubCoverage(summary.kpis)}</p>
               </article>
             </div>
@@ -339,7 +329,9 @@ export function FinOpsConsumptionPanel() {
                       <li key={tick}>
                         {chartMetric === "cost"
                           ? formatUsdAxisFr(tick)
-                          : formatIntegerFr(tick)}
+                          : chartMetric === "tokens"
+                            ? formatTokenCountFr(Math.round(tick))
+                            : formatIntegerFr(Math.round(tick))}
                       </li>
                     ))}
                   </ul>

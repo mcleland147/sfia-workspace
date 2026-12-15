@@ -22,6 +22,7 @@ import {
   projectFinOpsWorkMeasures,
   finOpsConfirmedValueLabel,
   finOpsModelDisplayLabel,
+  finOpsResourceBucket,
   observationMatchesFinOpsModel,
   cognitiveFactsFromWork,
   finOpsEffortLabel,
@@ -468,11 +469,11 @@ function bucketModelBreakdown(rows: ObservationRow[]): FinOpsSummaryDto["modelBr
   const byModel = new Map<string, ObservationRow[]>();
   for (const r of rows) {
     // E2 A.7 — never bucket UNVERIFIED applied as if it were a real applied model.
-    const m =
-      finOpsModelDisplayLabel({
-        modelApplied: r.modelApplied,
-        modelRequested: r.modelRequested,
-      }) ?? "inconnu";
+    const m = finOpsResourceBucket({
+      operation: r.operation,
+      modelApplied: r.modelApplied,
+      modelRequested: r.modelRequested,
+    });
     const list = byModel.get(m) ?? [];
     list.push(r);
     byModel.set(m, list);
@@ -1074,7 +1075,11 @@ export async function loadFinOpsWorkDetail(
       providerUsageObservations.segmentIndex,
       desc(providerUsageObservations.createdAt),
     );
-  const narrowed = narrowToSelection(rows, selection);
+  const turnById = selection.projectId ? await loadStrictTurnProjects(pilotId, rows) : new Map();
+  const narrowed = narrowToSelection(rows, selection, {
+    workProjectById: new Map([[work.id, work.projectId]]),
+    turnById,
+  });
   const selectedRows = narrowed.rows;
 
   const billableRows = filterBillableFinOpsRows(selectedRows);
@@ -1179,6 +1184,10 @@ export async function loadFinOpsWorkDetail(
 function narrowToSelection(
   rows: ObservationRow[],
   selection: FinOpsFilterInput,
+  context: {
+    workProjectById?: Map<string, string | null>;
+    turnById?: Map<string, { conversationId: string; projectId: string | null }>;
+  } = {},
 ): { rows: ObservationRow[]; selectionLimits: string[] } {
   const periodDays = selection.periodDays ?? 30;
   const since = periodStartDate(periodDays);
@@ -1187,8 +1196,25 @@ function narrowToSelection(
   const kept = rows.filter((row) => {
     if (row.createdAt < since) return false;
     if (!observationMatchesFinOpsModel(row, model)) return false;
-    if (projectId && row.projectId && row.projectId !== projectId) return false;
-    return true;
+    if (!projectId) return true;
+    const workPid = row.cognitiveWorkId
+      ? context.workProjectById?.get(row.cognitiveWorkId) ?? null
+      : null;
+    const turn = row.turnId ? context.turnById?.get(row.turnId) : undefined;
+    const turnProject =
+      turn &&
+      !row.projectId &&
+      !workPid &&
+      (!row.conversationId || row.conversationId === turn.conversationId)
+        ? turn.projectId
+        : null;
+    return (
+      effectiveFinOpsProjectId({
+        observationProjectId: row.projectId,
+        workProjectId: workPid,
+        turnProjectId: turnProject,
+      }) === projectId
+    );
   });
   const selectionLimits: string[] = [];
   const excluded = rows.length - kept.length;
@@ -1227,7 +1253,8 @@ async function loadAutonomousServiceDetail(
     )
     .orderBy(desc(providerUsageObservations.createdAt));
   if (rows.length === 0) throw new StudioError("NOT_FOUND", "Service introuvable");
-  const narrowed = narrowToSelection(rows, selection);
+  const turnById = selection.projectId ? await loadStrictTurnProjects(pilotId, rows) : new Map();
+  const narrowed = narrowToSelection(rows, selection, { turnById });
   const selectedRows = narrowed.rows;
   const billableRows = filterBillableFinOpsRows(selectedRows);
   const measures = projectFinOpsWorkMeasures(selectedRows);
@@ -1323,6 +1350,8 @@ function timelineEvent(row: ObservationRow): FinOpsTimelineEvent {
     costCoverage: row.costCoverage,
     generationId: row.generationId,
     segmentIndex: row.segmentIndex,
+    accountingRole: row.accountingRole,
+    limits: row.limitsJson ?? [],
     inputTokens: row.inputTokens,
     outputTokens: row.outputTokens,
     cachedInputTokens: row.cachedInputTokens,

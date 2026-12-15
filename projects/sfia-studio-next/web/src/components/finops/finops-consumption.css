@@ -326,7 +326,7 @@
 
 .finops-1306-model-row {
   display: grid;
-  grid-template-columns: minmax(7.5rem, 1.4fr) minmax(4rem, 1fr) auto;
+  grid-template-columns: 9.5rem minmax(0, 1fr) 6.5rem;
   align-items: center;
   gap: 10px;
   margin-bottom: 10px;
@@ -387,6 +387,35 @@
 .finops-1306-table th {
   color: #94a2bb;
   font-weight: 500;
+  font-size: 12px;
+}
+
+.finops-1306-table td:nth-child(1) {
+  max-width: 22rem;
+}
+
+.finops-1306-table td:nth-child(5),
+.finops-1306-table td:nth-child(7) {
+  white-space: nowrap;
+}
+
+.finops-1306-token-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.finops-1306-token-split p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  min-width: 6rem;
+}
+
+.finops-1306-token-split span {
+  color: #8ea0bb;
   font-size: 12px;
 }
 
@@ -468,7 +497,7 @@ button.finops-1306-link {
 
 .finops-1306-timeline-row {
   display: grid;
-  grid-template-columns: 7rem minmax(8rem, 1.4fr) minmax(5rem, 0.8fr) 5rem 4rem auto 5rem;
+  grid-template-columns: 1.2rem 7rem minmax(8rem, 1.4fr) minmax(5rem, 0.8fr) 5rem 4.5rem 5.5rem auto 5rem;
   gap: 10px;
   align-items: center;
   width: 100%;

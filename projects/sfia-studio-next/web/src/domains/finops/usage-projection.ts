@@ -17,9 +17,10 @@ export function parseFinOpsPeriodDays(raw: string | null | undefined): FinOpsPer
   return 30;
 }
 
+/** Inclusive UTC day window: today and the previous periodDays-1 days. */
 export function periodStartDate(periodDays: FinOpsPeriodDays, now = new Date()): Date {
   const d = new Date(now);
-  d.setUTCDate(d.getUTCDate() - periodDays);
+  d.setUTCDate(d.getUTCDate() - (periodDays - 1));
   d.setUTCHours(0, 0, 0, 0);
   return d;
 }
@@ -192,6 +193,14 @@ export function finOpsOperationLabel(operation: string | null | undefined): stri
       return "Recherche web publique";
     case "embeddings.derived_query":
       return "Embedding d'une recherche dérivée";
+    case "embeddings.derived_index_rebuild":
+      return "Reconstruction d'un index d'embeddings";
+    case "embeddings.derived_index_upsert":
+      return "Mise à jour d'un index d'embeddings";
+    case "bounded_judgment.decisions":
+      return "Qualification technique des décisions";
+    case "nora.ml2_integrated_e2e":
+      return "Génération de qualification technique";
     case "":
       return "Observation fournisseur";
     default:
@@ -267,17 +276,17 @@ export function mapCognitiveResultLabel(facts: CognitiveResultFacts): CognitiveR
   const status = (facts.workStatus ?? "").toUpperCase();
   const sufficiency = (facts.sufficiency ?? "").toUpperCase();
   const production = (facts.productionStatus ?? "").toUpperCase();
-  const interrupted = Boolean((facts.interruptCause ?? "").trim()) || status === "SUSPENDED";
+  const cause = (facts.interruptCause ?? "").trim().toUpperCase();
+  const awaitingPilot = cause === "AWAIT_PILOT" || cause.includes("AWAIT_PILOT");
+  const hardStop = Boolean(cause) && !awaitingPilot && cause !== "CONTINUE";
+  const finalized = production === "COMPLETE" || status === "COMPLETE";
   if (status === "RUNNING") return "En cours";
-  if (interrupted && status !== "COMPLETE") return "Interrompu";
-  if (sufficiency === "INSUFFICIENT") {
-    return production === "FAILED" || status === "FAILED" ? "Non abouti" : "Partiellement abouti";
+  if (sufficiency === "SUFFICIENT" && finalized) return "Abouti";
+  if (sufficiency === "INSUFFICIENT" && production && production !== "FAILED" && production !== "IDLE") {
+    return "Partiellement abouti";
   }
-  if (sufficiency === "SUFFICIENT" && (production === "COMPLETE" || status === "COMPLETE" || status === "OPEN")) {
-    return "Abouti";
-  }
-  if (status === "COMPLETE") return "Abouti";
   if (production === "FAILED" || status === "FAILED") return "Non abouti";
+  if (hardStop && !finalized) return "Interrompu";
   return "Non déterminé";
 }
 
@@ -840,6 +849,7 @@ export function formatUsdFr(value: number): string {
   if (!Number.isFinite(value)) return "Inconnu";
   if (value === 0) return "0,00 $";
   const abs = Math.abs(value);
+  if (abs > 0 && abs < 0.000001) return "< 0,000001 $";
   const digits = abs >= 1 ? 2 : abs >= 0.01 ? 4 : 6;
   const s = value.toLocaleString("fr-FR", {
     minimumFractionDigits: 2,
@@ -988,6 +998,8 @@ export type FinOpsTimelineEvent = {
   costCoverage: string;
   generationId: string | null;
   segmentIndex: number | null;
+  accountingRole: string | null;
+  limits: string[];
   inputTokens: number | null;
   outputTokens: number | null;
   cachedInputTokens: number | null;
@@ -1004,7 +1016,9 @@ export function groupFinOpsTimeline(events: FinOpsTimelineEvent[]): Array<{
   const buckets = new Map<string, FinOpsTimelineEvent[]>();
   const order: string[] = [];
   for (const event of sorted) {
-    const key = event.generationId ? `gen:${event.generationId}` : `obs:${event.id}`;
+    const key = event.generationId
+      ? `gen:${event.generationId}:seg:${event.segmentIndex ?? "na"}`
+      : `obs:${event.id}`;
     if (!buckets.has(key)) {
       buckets.set(key, []);
       order.push(key);
@@ -1016,6 +1030,78 @@ export function groupFinOpsTimeline(events: FinOpsTimelineEvent[]): Array<{
     events: buckets.get(key)!,
     correlated: key.startsWith("gen:"),
   }));
+}
+
+export function finOpsResourceBucket(input: {
+  operation?: string | null;
+  modelApplied?: string | null;
+  modelRequested?: string | null;
+}): string {
+  const operation = (input.operation || "").trim();
+  if (operation.startsWith("public_web")) return "WEB";
+  if (operation.startsWith("embeddings")) return "Embeddings";
+  if (operation === "audio.composer_dictation") return "Transcribe";
+  return (
+    finOpsModelDisplayLabel({
+      modelApplied: input.modelApplied,
+      modelRequested: input.modelRequested,
+    }) ?? "Autre"
+  );
+}
+
+export function summarizeFinOpsTimelineGroup(events: FinOpsTimelineEvent[]): {
+  cost: MeasuredValue<number>;
+  requests: MeasuredValue<number>;
+  inputTokens: MeasuredValue<number>;
+  outputTokens: MeasuredValue<number>;
+  cachedInputTokens: MeasuredValue<number>;
+  totalTokens: MeasuredValue<number>;
+  resources: string[];
+} {
+  const rows = events.map((event) => ({
+    estimatedCostUsd: event.estimatedCostUsd == null ? null : String(event.estimatedCostUsd),
+    costCoverage: event.costCoverage,
+    limitsJson: event.limits,
+    accountingRole: event.accountingRole,
+    providerRequests: event.providerRequests,
+    inputTokens: event.inputTokens,
+    outputTokens: event.outputTokens,
+    cachedInputTokens: event.cachedInputTokens,
+    totalTokens:
+      event.inputTokens != null && event.outputTokens != null
+        ? event.inputTokens + event.outputTokens
+        : null,
+  }));
+  const billable = filterBillableFinOpsRows(rows).filter(
+    (row) => !row.limitsJson?.includes("GENERATION_DURATION_ONLY"),
+  );
+  let requestSum = 0;
+  let requestMissing = false;
+  for (const row of billable) {
+    if (row.providerRequests == null) requestMissing = true;
+    else requestSum += row.providerRequests;
+  }
+  const requests: MeasuredValue<number> =
+    billable.length === 0
+      ? { kind: "empty" }
+      : requestMissing && requestSum === 0
+        ? { kind: "unknown", reason: "Requêtes non quantifiées" }
+        : requestMissing
+          ? { kind: "partial", value: requestSum, note: "Décompte partiel" }
+          : { kind: "known", value: requestSum };
+  const resources = [...new Set(events.map((event) => event.model).filter((model): model is string => Boolean(model)))];
+  return {
+    cost: aggregateEstimatedCost(rows),
+    requests,
+    inputTokens: measuredNumericSum(billable.map((row) => row.inputTokens), "Entrée partielle"),
+    outputTokens: measuredNumericSum(billable.map((row) => row.outputTokens), "Sortie partielle"),
+    cachedInputTokens: measuredNumericSum(
+      billable.map((row) => row.cachedInputTokens),
+      "Cache non mesuré sur toutes les lignes",
+    ),
+    totalTokens: aggregateTokenTotal(rows),
+    resources,
+  };
 }
 
 export function finOpsResourceLabel(model: string | null | undefined): string {

@@ -13,6 +13,7 @@ import {
   formatMeasuredUsd,
   groupFinOpsTimeline,
   mapCostCoverageLabel,
+  summarizeFinOpsTimelineGroup,
 } from "@/domains/finops/usage-projection";
 import "./finops-consumption.css";
 
@@ -125,22 +126,21 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
                 </p>
                 <p className="finops-1306-kpi-sub">{detail.measures.coverageLabel}</p>
               </article>
-              <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Tokens en entrée</p>
-                <p className="finops-1306-kpi-value">
-                  {formatMeasuredTokens(detail.measures.inputTokens)}
-                </p>
+              <article className="finops-1306-kpi finops-1306-kpi-tokens">
+                <p className="finops-1306-kpi-label">Consommation de tokens</p>
+                <div className="finops-1306-token-split">
+                  <p>
+                    <span>Entrée</span>
+                    <strong>{formatMeasuredTokens(detail.measures.inputTokens)}</strong>
+                  </p>
+                  <p>
+                    <span>Sortie</span>
+                    <strong>{formatMeasuredTokens(detail.measures.outputTokens)}</strong>
+                  </p>
+                </div>
                 <p className="finops-1306-kpi-sub">
-                  Cache {formatMeasuredTokens(detail.measures.cachedInputTokens)} · inclus dans l&apos;entrée
-                </p>
-              </article>
-              <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Tokens en sortie</p>
-                <p className="finops-1306-kpi-value">
-                  {formatMeasuredTokens(detail.measures.outputTokens)}
-                </p>
-                <p className="finops-1306-kpi-sub">
-                  Cumul {formatMeasuredTokens(detail.kpis.totalTokens)} · entrée maximale{" "}
+                  Total {formatMeasuredTokens(detail.kpis.totalTokens)} · cache{" "}
+                  {formatMeasuredTokens(detail.measures.cachedInputTokens)}, inclus dans l&apos;entrée · max. requête{" "}
                   {formatMeasuredTokens(detail.measures.maxRequestInputTokens)}
                 </p>
               </article>
@@ -227,18 +227,17 @@ function FinOpsTimeline(props: {
         const operation = new Set(group.events.map((event) => event.operation ?? "")).size === 1
           ? finOpsOperationLabel(first.operation)
           : "Plusieurs opérations";
-        const requests = group.events.reduce((sum, event) => sum + (event.providerRequests ?? 0), 0);
-        const costValues = group.events.map((event) => event.estimatedCostUsd);
-        const costKnown = costValues.every((value) => value != null);
-        const cost = costKnown
-          ? costValues.reduce((sum, value) => sum + (value ?? 0), 0)
-          : null;
-        const coverage = group.events.some((event) => event.costCoverage === "UNKNOWN")
-          ? "UNKNOWN"
-          : group.events.some((event) => event.costCoverage === "PARTIAL")
-            ? "PARTIAL"
-            : "KNOWN";
+        const summary = summarizeFinOpsTimelineGroup(group.events);
+        const resources = summary.resources.length > 1
+          ? "Ressources multiples"
+          : finOpsResourceLabel(summary.resources[0]);
         const expanded = open[group.key] === true;
+        const requests =
+          summary.requests.kind === "known" || summary.requests.kind === "partial"
+            ? `${formatIntegerFr(summary.requests.value)} req.`
+            : summary.requests.kind === "unknown"
+              ? "Requêtes inconnues"
+              : "Requêtes non observées";
         return (
           <div key={group.key} className="finops-1306-timeline-group" data-testid={`finops-timeline-${group.key}`}>
             <button
@@ -247,31 +246,46 @@ function FinOpsTimeline(props: {
               aria-expanded={expanded}
               onClick={() => setOpen((current) => ({ ...current, [group.key]: !current[group.key] }))}
             >
+              <span aria-hidden>{expanded ? "▾" : "▸"}</span>
               <span className="finops-1306-timeline-at">{props.formatAt(first.at)}</span>
               <span className="finops-1306-timeline-op">{operation}</span>
-              <span>{finOpsResourceLabel(first.model)}</span>
+              <span>{resources}</span>
               <span>{first.effort ?? "—"}</span>
-              <span>{formatIntegerFr(requests)} req.</span>
-              <span>{cost == null ? "Inconnu" : formatMeasuredUsd({ kind: coverage === "PARTIAL" ? "partial" : "known", value: cost })}</span>
-              <span className="finops-1306-timeline-coverage">{mapCostCoverageLabel(coverage)}</span>
+              <span>{requests}</span>
+              <span>{formatMeasuredTokens(summary.totalTokens)}</span>
+              <span>{formatMeasuredUsd(summary.cost)}</span>
+              <span className="finops-1306-timeline-coverage">
+                {summary.cost.kind === "partial"
+                  ? "Partiel"
+                  : summary.cost.kind === "known"
+                    ? "Estimé"
+                    : mapCostCoverageLabel(first.costCoverage)}
+              </span>
             </button>
             {expanded ? (
-              <ul className="finops-1306-timeline-detail">
-                {group.events.map((event) => (
-                  <li key={event.id}>
-                    <span>{finOpsOperationLabel(event.operation)}</span>
-                    <span>Entrée {event.inputTokens ?? "—"}</span>
-                    <span>Sortie {event.outputTokens ?? "—"}</span>
-                    <span>Cache {event.cachedInputTokens ?? "—"}</span>
-                    <span>
-                      {event.estimatedCostUsd == null
-                        ? "Inconnu"
-                        : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
-                    </span>
-                    {!group.correlated ? <span>Corrélation de génération non attestée</span> : null}
-                  </li>
-                ))}
-              </ul>
+              <div className="finops-1306-timeline-detail">
+                <div className="finops-1306-token-split">
+                  <p><span>Entrée</span><strong>{formatMeasuredTokens(summary.inputTokens)}</strong></p>
+                  <p><span>Sortie</span><strong>{formatMeasuredTokens(summary.outputTokens)}</strong></p>
+                  <p><span>Cache inclus</span><strong>{formatMeasuredTokens(summary.cachedInputTokens)}</strong></p>
+                  <p><span>Requêtes</span><strong>{requests}</strong></p>
+                </div>
+                <ul>
+                  {group.events.map((event) => (
+                    <li key={event.id}>
+                      <span>{finOpsOperationLabel(event.operation)}</span>
+                      <span>{finOpsResourceLabel(event.model)}</span>
+                      <span>{event.accountingRole === "DETAIL" ? "Détail non additif" : "Contribution"}</span>
+                      <span>
+                        {event.estimatedCostUsd == null || event.accountingRole === "DETAIL"
+                          ? "Hors total"
+                          : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {!group.correlated ? <p>Corrélation de génération non attestée.</p> : null}
+              </div>
             ) : null}
           </div>
         );

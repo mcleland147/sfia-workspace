@@ -12,6 +12,8 @@ function event(id: string, generationId: string | null, at: string): FinOpsTimel
     costCoverage: "PARTIAL",
     generationId,
     segmentIndex: 0,
+    accountingRole: "CONTRIBUTION",
+    limits: [],
     inputTokens: 10,
     outputTokens: 2,
     cachedInputTokens: 0,
@@ -43,6 +45,9 @@ import {
   observationMatchesFinOpsModel,
   finOpsModelDisplayLabel,
   effectiveFinOpsProjectId,
+  finOpsResourceBucket,
+  periodStartDate,
+  summarizeFinOpsTimelineGroup,
   effectiveFinOpsProjectIdForWork,
   parseFinOpsPeriodDays,
   resolveObservedProjectId,
@@ -99,6 +104,10 @@ describe("ML5 E06 — FinOps usage projection", () => {
   it("keeps an unattributed observation from turning the completed count into a known zero", () => {
     const mixed = classifyObservedWorkCounts({
       statuses: ["COMPLETE", "OPEN"],
+      results: [
+        { workStatus: "COMPLETE", sufficiency: "SUFFICIENT", productionStatus: "COMPLETE" },
+        { workStatus: "OPEN" },
+      ],
       unattributedBillable: 3,
       hasAnyObservation: true,
     });
@@ -119,6 +128,10 @@ describe("ML5 E06 — FinOps usage projection", () => {
   it("keeps the global ratio only when every billable observation is linked", () => {
     const completed = classifyObservedWorkCounts({
       statuses: ["COMPLETE", "COMPLETE"],
+      results: [
+        { workStatus: "COMPLETE", sufficiency: "SUFFICIENT", productionStatus: "COMPLETE" },
+        { workStatus: "COMPLETE", sufficiency: "SUFFICIENT", productionStatus: "COMPLETE" },
+      ],
       unattributedBillable: 0,
       hasAnyObservation: true,
     }).completed;
@@ -194,6 +207,8 @@ describe("ML5 E06 — FinOps usage projection", () => {
 
   it("keeps a small positive cost visible and a true zero distinct", () => {
     expect(formatUsdFr(0.0042)).toBe("0,0042 $");
+    expect(formatUsdFr(0.0000002)).toBe("< 0,000001 $");
+    expect(formatUsdFr(0.0000002)).not.toBe("0,00 $");
     expect(formatUsdFr(0)).toBe("0,00 $");
     expect(formatUsdFr(1.2)).toContain("1,20");
   });
@@ -216,7 +231,11 @@ describe("ML5 E06 — FinOps usage projection", () => {
     ).toBe("Abouti");
     expect(mapCognitiveResultLabel({ workStatus: "RUNNING" })).toBe("En cours");
     expect(mapCognitiveResultLabel({ workStatus: "OPEN" })).toBe("Non déterminé");
+    expect(mapCognitiveResultLabel({ workStatus: "COMPLETE" })).toBe("Non déterminé");
     expect(mapCognitiveResultLabel({ workStatus: "SUSPENDED", interruptCause: "AWAIT_PILOT" })).toBe(
+      "Non déterminé",
+    );
+    expect(mapCognitiveResultLabel({ workStatus: "SUSPENDED", interruptCause: "PROCESS_OR_LEASE_INTERRUPT" })).toBe(
       "Interrompu",
     );
     expect(
@@ -233,6 +252,29 @@ describe("ML5 E06 — FinOps usage projection", () => {
     expect(groups).toHaveLength(2);
     expect(groups[0]?.events.map((row) => row.id)).toEqual(["a", "b"]);
     expect(groups[1]?.correlated).toBe(false);
+    const partial = summarizeFinOpsTimelineGroup([
+      event("a", "g1", "2026-12-15T09:00:00.000Z"),
+      {
+        ...event("b", "g1", "2026-12-15T09:00:01.000Z"),
+        estimatedCostUsd: null,
+        costCoverage: "UNKNOWN",
+        limits: ["GENERATION_DURATION_ONLY"],
+      },
+    ]);
+    expect(partial.cost.kind).toBe("partial");
+    if (partial.cost.kind === "partial") expect(partial.cost.value).toBeCloseTo(0.0042);
+    expect(finOpsResourceBucket({ operation: "public_web.isolated_search", modelRequested: "gpt-6.1-terra" })).toBe(
+      "WEB",
+    );
+    const start = periodStartDate(7, new Date("2026-12-15T15:00:00.000Z"));
+    expect(start.toISOString()).toBe("2026-12-09T00:00:00.000Z");
+    expect(
+      effectiveFinOpsProjectId({
+        observationProjectId: null,
+        workProjectId: null,
+        turnProjectId: null,
+      }),
+    ).toBeNull();
   });
 
   it("formatUsdAxisFr uses compact dollars for chart ticks", () => {
