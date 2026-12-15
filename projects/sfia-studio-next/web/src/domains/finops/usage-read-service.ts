@@ -1076,10 +1076,18 @@ export async function loadFinOpsWorkDetail(
       desc(providerUsageObservations.createdAt),
     );
   const turnById = selection.projectId ? await loadStrictTurnProjects(pilotId, rows) : new Map();
-  const narrowed = narrowToSelection(rows, selection, {
-    workProjectById: new Map([[work.id, work.projectId]]),
-    turnById,
-  });
+  const conflict = selection.projectId
+    ? await loadAttributionConflictWorkIds(pilotId, new Map([[work.id, work.projectId]]))
+    : new Set<string>();
+  const narrowed = conflict.has(work.id)
+    ? {
+        rows: [] as ObservationRow[],
+        selectionLimits: ["Attribution contradictoire : ce travail n'est pas compté dans le projet sélectionné"],
+      }
+    : narrowToSelection(rows, selection, {
+        workProjectById: new Map([[work.id, work.projectId]]),
+        turnById,
+      });
   const selectedRows = narrowed.rows;
 
   const billableRows = filterBillableFinOpsRows(selectedRows);

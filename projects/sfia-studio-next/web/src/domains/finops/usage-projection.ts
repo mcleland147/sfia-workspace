@@ -901,9 +901,23 @@ export function finOpsDailyChartYTicks(scaleMax: number): number[] {
   return ticks;
 }
 
-export function finOpsDailyXAxisLabels(periodDays: number): { start: string; end: string } {
-  const span = Math.max(1, periodDays);
-  return { start: `J-${span - 1}`, end: "Aujourd'hui" };
+const FINOPS_MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+function finOpsDayLabel(date: Date): string {
+  return `${date.getUTCDate()} ${FINOPS_MONTHS[date.getUTCMonth()]}`;
+}
+
+/** Calendar marks for the same inclusive window as periodStartDate. */
+export function finOpsDailyXAxisLabels(
+  periodDays: number,
+  now = new Date(),
+): { start: string; mid: string; end: string } {
+  const end = new Date(now);
+  const start = new Date(now);
+  start.setUTCDate(start.getUTCDate() - (Math.max(1, periodDays) - 1));
+  const mid = new Date(start);
+  mid.setUTCDate(start.getUTCDate() + Math.floor((Math.max(1, periodDays) - 1) / 2));
+  return { start: finOpsDayLabel(start), mid: finOpsDayLabel(mid), end: finOpsDayLabel(end) };
 }
 
 export function formatModelBreakdownCost(row: {
@@ -1135,10 +1149,19 @@ export function displayModelShort(model: string | null | undefined): string | nu
 }
 
 export function uniqueModelsLabel(models: Iterable<string | null | undefined>): string {
-  const set = new Set<string>();
+  const flags = new Map<string, { plain: boolean; requested: boolean }>();
   for (const raw of models) {
-    const d = displayModelShort(raw);
-    if (d) set.add(d);
+    if (!raw) continue;
+    const label = finOpsResourceLabel(raw);
+    const requested = /\(demandé\)/i.test(label);
+    const base = label.replace(/\s*\(demandé\)\s*$/i, "");
+    const current = flags.get(base) ?? { plain: false, requested: false };
+    if (requested) current.requested = true;
+    else current.plain = true;
+    flags.set(base, current);
   }
-  return [...set].sort().join(" · ") || "—";
+  const labels = [...flags.entries()].map(([base, state]) =>
+    state.plain ? base : `${base} (demandé)`,
+  );
+  return labels.sort().join(" · ") || "—";
 }

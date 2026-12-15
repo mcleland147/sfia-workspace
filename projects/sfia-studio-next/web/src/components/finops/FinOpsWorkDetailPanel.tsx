@@ -139,9 +139,8 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
                   </p>
                 </div>
                 <p className="finops-1306-kpi-sub">
-                  Total {formatMeasuredTokens(detail.kpis.totalTokens)} · cache{" "}
-                  {formatMeasuredTokens(detail.measures.cachedInputTokens)}, inclus dans l&apos;entrée · max. requête{" "}
-                  {formatMeasuredTokens(detail.measures.maxRequestInputTokens)}
+                  Total {formatMeasuredTokens(detail.kpis.totalTokens)}. Cache{" "}
+                  {formatMeasuredTokens(detail.measures.cachedInputTokens)}, inclus dans l&apos;entrée.
                 </p>
               </article>
               <article className="finops-1306-kpi">
@@ -163,41 +162,6 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
                 </p>
               </article>
             </div>
-
-            <section className="finops-1306-panel" data-testid="finops-segments">
-              <h2>Allocation des ressources par segment</h2>
-              {detail.segments.length === 0 ? (
-                <p className="finops-1306-state">Aucun segment observé pour ce travail.</p>
-              ) : (
-                <div className="finops-1306-segments">
-                  {detail.segments.map((s) => (
-                    <div
-                      key={s.segmentIndex}
-                      className="finops-1306-segment-row"
-                      data-testid={`finops-segment-${s.segmentIndex}`}
-                    >
-                      <span>
-                        {s.segmentIndex < 0
-                          ? "—"
-                          : String(s.segmentIndex + 1).padStart(2, "0")}
-                      </span>
-                      <span>{s.label}</span>
-                      <span>
-                        {finOpsResourceLabel(s.model)}
-                        {s.effort ? ` · ${s.effort}` : ""}
-                      </span>
-                      <span>{formatMeasuredTokens(s.tokens)}</span>
-                      <span>{formatMeasuredUsd(s.estimatedCostUsd)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {detail.tariffVersion ? (
-                <p className="finops-1306-kpi-sub mt-3">
-                  Tarif de référence : {detail.tariffVersion}
-                </p>
-              ) : null}
-            </section>
 
             <section className="finops-1306-panel" data-testid="finops-timeline">
               <h2>Chronologie des observations</h2>
@@ -231,13 +195,19 @@ function FinOpsTimeline(props: {
         const resources = summary.resources.length > 1
           ? "Ressources multiples"
           : finOpsResourceLabel(summary.resources[0]);
+        const efforts = [...new Set(group.events.map((event) => event.effort).filter((value): value is string => Boolean(value)))];
+        const effort = efforts.length > 1 ? "Efforts multiples" : efforts[0] ?? null;
+        const resourceEffort = [resources, effort].filter(Boolean).join(" · ");
         const expanded = open[group.key] === true;
         const requests =
           summary.requests.kind === "known" || summary.requests.kind === "partial"
-            ? `${formatIntegerFr(summary.requests.value)} req.`
+            ? formatIntegerFr(summary.requests.value)
             : summary.requests.kind === "unknown"
-              ? "Requêtes inconnues"
-              : "Requêtes non observées";
+              ? "Inconnu"
+              : "—";
+        const segment = first.segmentIndex != null && first.segmentIndex >= 0
+          ? `Segment ${String(first.segmentIndex + 1).padStart(2, "0")}`
+          : null;
         return (
           <div key={group.key} className="finops-1306-timeline-group" data-testid={`finops-timeline-${group.key}`}>
             <button
@@ -249,41 +219,52 @@ function FinOpsTimeline(props: {
               <span aria-hidden>{expanded ? "▾" : "▸"}</span>
               <span className="finops-1306-timeline-at">{props.formatAt(first.at)}</span>
               <span className="finops-1306-timeline-op">{operation}</span>
-              <span>{resources}</span>
-              <span>{first.effort ?? "—"}</span>
-              <span>{requests}</span>
+              <span>{resourceEffort}</span>
               <span>{formatMeasuredTokens(summary.totalTokens)}</span>
               <span>{formatMeasuredUsd(summary.cost)}</span>
-              <span className="finops-1306-timeline-coverage">
-                {summary.cost.kind === "partial"
-                  ? "Partiel"
-                  : summary.cost.kind === "known"
-                    ? "Estimé"
-                    : mapCostCoverageLabel(first.costCoverage)}
-              </span>
             </button>
             {expanded ? (
               <div className="finops-1306-timeline-detail">
                 <div className="finops-1306-token-split">
+                  <p><span>Estimation</span><strong>{formatMeasuredUsd(summary.cost)}</strong></p>
+                  <p><span>Couverture</span><strong>{mapCostCoverageLabel(summary.cost.kind === "partial" ? "PARTIAL" : summary.cost.kind === "known" ? "KNOWN" : "UNKNOWN")}</strong></p>
+                  <p><span>Requêtes</span><strong>{requests}</strong></p>
                   <p><span>Entrée</span><strong>{formatMeasuredTokens(summary.inputTokens)}</strong></p>
                   <p><span>Sortie</span><strong>{formatMeasuredTokens(summary.outputTokens)}</strong></p>
+                  <p><span>Total</span><strong>{formatMeasuredTokens(summary.totalTokens)}</strong></p>
                   <p><span>Cache inclus</span><strong>{formatMeasuredTokens(summary.cachedInputTokens)}</strong></p>
-                  <p><span>Requêtes</span><strong>{requests}</strong></p>
+                  {segment ? <p><span>Segment</span><strong>{segment}</strong></p> : null}
                 </div>
-                <ul>
-                  {group.events.map((event) => (
-                    <li key={event.id}>
-                      <span>{finOpsOperationLabel(event.operation)}</span>
-                      <span>{finOpsResourceLabel(event.model)}</span>
-                      <span>{event.accountingRole === "DETAIL" ? "Détail non additif" : "Contribution"}</span>
-                      <span>
-                        {event.estimatedCostUsd == null || event.accountingRole === "DETAIL"
-                          ? "Hors total"
-                          : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <table className="finops-1306-obs-table">
+                  <thead>
+                    <tr>
+                      <th>Observation</th>
+                      <th>Entrée</th>
+                      <th>Sortie</th>
+                      <th>Estimation</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.events.map((event, index) => (
+                      <tr key={event.id}>
+                        <td>
+                          {String(index + 1).padStart(2, "0")}
+                          {event.accountingRole === "DETAIL" ? " · non additif" : ""}
+                          {new Set(group.events.map((item) => item.operation)).size > 1
+                            ? ` · ${finOpsOperationLabel(event.operation)}`
+                            : ""}
+                        </td>
+                        <td>{event.inputTokens ?? "—"}</td>
+                        <td>{event.outputTokens ?? "—"}</td>
+                        <td>
+                          {event.accountingRole === "DETAIL" || event.estimatedCostUsd == null
+                            ? "—"
+                            : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
                 {!group.correlated ? <p>Corrélation de génération non attestée.</p> : null}
               </div>
             ) : null}

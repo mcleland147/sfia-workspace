@@ -42,36 +42,22 @@ function kpiSubTokens(metric: FinOpsSummaryDto["kpis"]["totalTokens"]): string {
   return "Entrée et sortie. Le cache est inclus dans l'entrée.";
 }
 
-function kpiSubCompleted(
-  completed: FinOpsSummaryDto["kpis"]["completedWorks"],
-  costPer: FinOpsSummaryDto["kpis"]["costPerCompletedWorkUsd"],
-): string {
-  if (completed.kind === "partial") return completed.note ?? "Décompte partiel";
-  if (completed.kind === "unknown") return completed.reason ?? "Travaux non établis";
-  if (costPer.kind === "partial") {
-    return `Coût global / travail abouti : ${formatMeasuredUsd(costPer)} · estimation partielle`;
-  }
-  if (costPer.kind === "known") {
-    return `Coût global / travail abouti : ${formatMeasuredUsd(costPer)}`;
-  }
-  if (costPer.kind === "unknown") return costPer.reason ?? "Ratio indisponible";
-  return "Travaux aboutis observés";
+function kpiSubCompleted(completed: FinOpsSummaryDto["kpis"]["completedWorks"]): string {
+  if (completed.kind === "partial" || completed.kind === "unknown") return "Décompte partiel";
+  return "Résultats cognitifs aboutis recensés";
 }
 
-function completenessHeadline(kpis: FinOpsSummaryDto["kpis"]): string {
-  const est = kpis.estimationCompletenessPercent;
-  if (kpis.totalRequests <= 0) return "Inconnue";
-  if (est.kind === "known" && est.value === 100) return "Complète";
-  if (est.kind === "unknown" || est.kind === "empty") return "Inconnue";
-  return "Partielle";
+function coverageHeadline(kpis: FinOpsSummaryDto["kpis"]): string {
+  if (kpis.totalRequests <= 0) return "—";
+  return `${Math.round((kpis.measuredRequests / kpis.totalRequests) * 100)} %`;
 }
 
 function kpiSubCoverage(kpis: FinOpsSummaryDto["kpis"]): string {
   if (kpis.totalRequests <= 0) return "Requêtes non recensées";
-  const known = kpis.estimationCompletenessPercent.kind === "known" || kpis.estimationCompletenessPercent.kind === "partial"
-    ? Math.round((kpis.estimationCompletenessPercent.value / 100) * kpis.totalRequests)
-    : 0;
-  return `${formatIntegerFr(kpis.measuredRequests)} / ${formatIntegerFr(kpis.totalRequests)} requêtes avec estimation connue ou partielle. ${formatIntegerFr(known)} / ${formatIntegerFr(kpis.totalRequests)} entièrement connues. Recensement non exhaustif.`;
+  const complete = kpis.estimationCompletenessPercent.kind === "known" || kpis.estimationCompletenessPercent.kind === "partial"
+    ? kpis.estimationCompletenessPercent.value
+    : null;
+  return `${formatIntegerFr(kpis.measuredRequests)}/${formatIntegerFr(kpis.totalRequests)} estimées · ${complete == null ? "—" : `${complete} %`} complètes`;
 }
 
 function cellTokens(metric: FinOpsWorkListItem["tokens"]): string {
@@ -283,16 +269,11 @@ export function FinOpsConsumptionPanel() {
               <article className="finops-1306-kpi">
                 <p className="finops-1306-kpi-label">Travaux aboutis</p>
                 <p className="finops-1306-kpi-value">{completedDisplay}</p>
-                <p className="finops-1306-kpi-sub">
-                  {kpiSubCompleted(
-                    summary.kpis.completedWorks,
-                    summary.kpis.costPerCompletedWorkUsd,
-                  )}
-                </p>
+                <p className="finops-1306-kpi-sub">{kpiSubCompleted(summary.kpis.completedWorks)}</p>
               </article>
               <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Complétude des estimations</p>
-                <p className="finops-1306-kpi-value">{completenessHeadline(summary.kpis)}</p>
+                <p className="finops-1306-kpi-label">Couverture des estimations</p>
+                <p className="finops-1306-kpi-value">{coverageHeadline(summary.kpis)}</p>
                 <p className="finops-1306-kpi-sub">{kpiSubCoverage(summary.kpis)}</p>
               </article>
             </div>
@@ -374,12 +355,15 @@ export function FinOpsConsumptionPanel() {
                 </div>
                 <div className="finops-1306-daily-x" aria-hidden>
                   <span>{dailyXLabels.start}</span>
+                  <span>{dailyXLabels.mid}</span>
                   <span>{dailyXLabels.end}</span>
                 </div>
               </section>
               <section className="finops-1306-panel">
-                <h2>Répartition par ressource</h2>
-                <p className="finops-1306-kpi-sub">USD estimés. Une barre absente n&apos;est pas un coût nul.</p>
+                <div className="finops-1306-panel-head">
+                  <h2>Répartition par ressource</h2>
+                  <span className="finops-1306-chart-meta">USD</span>
+                </div>
                 {summary.modelBreakdown.length === 0 ? (
                   <p className="muted text-sm m-0">Aucune ventilation par ressource.</p>
                 ) : (

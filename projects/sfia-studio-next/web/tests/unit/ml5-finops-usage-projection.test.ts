@@ -282,8 +282,12 @@ describe("ML5 E06 — FinOps usage projection", () => {
     expect(formatUsdAxisFr(0)).toBe("0 $");
   });
 
-  it("finOpsDailyXAxisLabels matches Figma J-29 / Aujourd'hui", () => {
-    expect(finOpsDailyXAxisLabels(30)).toEqual({ start: "J-29", end: "Aujourd'hui" });
+  it("finOpsDailyXAxisLabels uses the inclusive calendar window", () => {
+    expect(finOpsDailyXAxisLabels(30, new Date("2026-12-15T12:00:00.000Z"))).toEqual({
+      start: "16 nov.",
+      mid: "30 nov.",
+      end: "15 déc.",
+    });
   });
 
   it("finOpsDailyChartYTicks descends from scale max", () => {
