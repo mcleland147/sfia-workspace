@@ -2,6 +2,7 @@
 
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+import { NoraTurnActivityHistory } from "@/components/figma/NoraConversation";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 
 export type PrepMessage = {
@@ -10,6 +11,10 @@ export type PrepMessage = {
   content: string;
   status: string;
   systemNotice?: string | null;
+  turnCommandId?: string | null;
+  activityStartedAt?: string | null;
+  activityClosedAt?: string | null;
+  turnStatus?: string | null;
 };
 
 export type PrepLiveActivityEvent = {
@@ -35,15 +40,19 @@ export function PreparationConversation(props: {
   /** C1 / Figma 12.10 — mid-turn activity (same capability as Travail). */
   liveActivityEvents?: PrepLiveActivityEvent[];
   liveActivityHeadline?: string;
+  liveActivityStartedAt?: string | null;
+  liveActivityClosedAt?: string | null;
+  liveActivityIncomplete?: boolean;
   /** ML3 — optional linked project (dictation prefers project scope when set). */
   projectId?: string | null;
   preparationId?: string;
   dictationEnabled?: boolean;
+  activityHistoryBase?: string;
 }) {
   const empty = props.messages.length === 0;
   const liveEvents = props.liveActivityEvents ?? [];
   const showLive =
-    (props.noraActivity === "preparing" || liveEvents.length > 0) &&
+    props.noraActivity === "preparing" &&
     Boolean(props.liveActivityHeadline || liveEvents.length > 0);
 
   return (
@@ -96,8 +105,8 @@ export function PreparationConversation(props: {
             index === props.messages.length - 1 &&
             props.messages.filter((x) => x.role === "assistant").length > 1;
           return (
+            <div key={m.id}>
             <article
-              key={m.id}
               className={`sas-msg ${isNora ? "sas-msg-nora" : "sas-msg-pilot"}${
                 highlight ? " sas-msg-nora-emphasis" : ""
               }`}
@@ -123,6 +132,15 @@ export function PreparationConversation(props: {
                 )}
               </div>
             </article>
+            {isNora && m.turnCommandId && props.activityHistoryBase ? (
+              <NoraTurnActivityHistory
+                href={`${props.activityHistoryBase}/${encodeURIComponent(m.turnCommandId)}/activity`}
+                startedAt={m.activityStartedAt}
+                closedAt={m.activityClosedAt}
+                turnStatus={m.turnStatus}
+              />
+            ) : null}
+            </div>
           );
         })}
 
@@ -131,6 +149,9 @@ export function PreparationConversation(props: {
             events={liveEvents}
             headline={props.liveActivityHeadline}
             active={props.noraActivity === "preparing"}
+            startedAt={props.liveActivityStartedAt}
+            closedAt={props.liveActivityClosedAt}
+            incomplete={props.liveActivityIncomplete}
             figmaFrame="12.10"
           />
         ) : null}

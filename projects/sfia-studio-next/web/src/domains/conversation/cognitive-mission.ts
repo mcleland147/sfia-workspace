@@ -76,7 +76,9 @@ function lookup(turn: MissionTurn): TurnBucket | undefined {
 export function launchSpecialistMission(input: {
   turn: MissionTurn;
   parentSignal?: SignalSource;
-  start: (signal: AbortSignal) => Promise<string>;
+  start: (signal: AbortSignal, missionId: string) => Promise<string>;
+  /** Called only after the register accepts or rejects the result. */
+  onSettled?: (settlement: { missionId: string; state: MissionState; admitted: boolean }) => void;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
   | { ok: false; reason: string } {
@@ -114,7 +116,7 @@ export function launchSpecialistMission(input: {
   };
   let started: Promise<string>;
   try {
-    started = Promise.resolve(input.start(controller.signal));
+    started = Promise.resolve(input.start(controller.signal, missionId));
   } catch (error) {
     mission.detach();
     releaseSlot();
@@ -127,10 +129,12 @@ export function launchSpecialistMission(input: {
         mission.state = "CANCELLED";
         mission.result = undefined;
         mission.error = "LATE_RESULT_REJECTED";
+        input.onSettled?.({ missionId, state: "CANCELLED", admitted: false });
         throw new Error("LATE_RESULT_REJECTED");
       }
       mission.state = "COMPLETED";
       mission.result = text;
+      input.onSettled?.({ missionId, state: "COMPLETED", admitted: true });
       return text;
     },
     (error: unknown) => {
@@ -140,6 +144,7 @@ export function launchSpecialistMission(input: {
       }
       mission.result = undefined;
       mission.error = error instanceof Error ? error.message : "FAILED";
+      input.onSettled?.({ missionId, state: mission.state, admitted: false });
       throw error;
     },
   );
@@ -155,6 +160,49 @@ const SPECIALIST_INSTRUCTIONS = [
   "Tu lis seulement le périmètre reçu et tu rends des constats avec leurs références et leurs limites.",
 ].join("\n");
 
+async function noteMissionFact(input: {
+  accounting?: SpecialistAccountingContext;
+  phase: string;
+  status: "RUNNING" | "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN";
+  summary: string;
+  detail: Record<string, unknown>;
+}): Promise<void> {
+  const conversationId = input.accounting?.conversationId;
+  const turnCommandId = input.accounting?.turnId;
+  const ownerPilotId = input.accounting?.ownerPilotId;
+  if (!conversationId || !turnCommandId || !ownerPilotId) return;
+  try {
+    const { appendActivityEvent } = await import("./activity-projection");
+    await appendActivityEvent({
+      conversationId,
+      turnCommandId,
+      ownerPilotId,
+      ownerToken: input.accounting?.ownerToken ?? null,
+      generationId: input.accounting?.parentGenerationId ?? null,
+      phase: input.phase,
+      nature: "OBSERVED",
+      status: input.status,
+      summary: input.summary.slice(0, 200),
+      detail: input.detail,
+    });
+  } catch {
+    /* a missed mission fact must not change the mission */
+  }
+}
+
+export type SpecialistAccountingContext = {
+  ownerPilotId?: string | null;
+  projectId?: string | null;
+  preparationId?: string | null;
+  conversationId?: string | null;
+  turnId?: string | null;
+  cognitiveWorkId?: string | null;
+  parentInvocationId?: string | null;
+  parentGenerationId?: string | null;
+  operationId?: string | null;
+  ownerToken?: string | null;
+};
+
 /** Admitted mission, then an independent child runner. The handle returns before the investigation ends. */
 export function launchPreparedSpecialist(input: {
   turn: MissionTurn;
@@ -167,6 +215,7 @@ export function launchPreparedSpecialist(input: {
   }>;
   parentSignal?: SignalSource;
   maxTurns?: number;
+  accounting?: SpecialistAccountingContext;
 }):
   | { ok: true; missionId: string; state: "RUNNING" }
   | { ok: false; reason: string } {
@@ -188,7 +237,7 @@ export function launchPreparedSpecialist(input: {
   return launchSpecialistMission({
     turn: input.turn,
     parentSignal: input.parentSignal,
-    start: (signal) =>
+    start: (signal, missionId) =>
       runWithCognitiveBranchAsync(async () => {
         const admission = assertSdkInvocationAdmission({
           kind: "nora.generate_reply",
@@ -196,13 +245,91 @@ export function launchPreparedSpecialist(input: {
           effort: prepared.effort,
         });
         if (!admission.ok) throw new Error(admission.reason);
-        const result = await run(agent, prepared.prompt, {
-          signal,
-          maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
-        });
-        const output = result.finalOutput;
-        return typeof output === "string" ? output : JSON.stringify(output ?? "");
+        const { bindAccountingScope } = await import("./provider-emission-frontier");
+        bindAccountingScope(`msn:${missionId}`);
+        let result: { finalOutput?: unknown } | null = null;
+        const record = async (status: "succeeded" | "failed" | "interrupted") => {
+          if (!input.accounting) return;
+          try {
+            const { recordSpecialistRunUsage } = await import("./usage-accounting");
+            await recordSpecialistRunUsage({
+              runResult: result,
+              missionId,
+              status,
+              modelRequested: prepared.modelId,
+              effortRequested: prepared.effort,
+              ...input.accounting,
+            });
+          } catch {
+            try {
+              const { emitObs } = await import("@/lib/observability");
+              emitObs({
+                event_name: "finops.observation_lost",
+                component: "cognitive_mission",
+                outcome: "DIAGNOSTIC_INCOMPLETE",
+                mission_id: missionId,
+                accounting_scope_id: `msn:${missionId}`,
+              });
+            } catch {
+              /* diagnostic loss stays non-blocking */
+            }
+          }
+        };
+        const execute = async () => {
+          try {
+            result = await run(agent, prepared.prompt, {
+              signal,
+              maxTurns: input.maxTurns ?? SPECIALIST_MAX_TURNS,
+            });
+            await record(signal.aborted ? "interrupted" : "succeeded");
+            const output = result.finalOutput;
+            return typeof output === "string" ? output : JSON.stringify(output ?? "");
+          } catch (error) {
+            await record(signal.aborted ? "interrupted" : "failed");
+            throw error;
+          }
+        };
+        const accounting = input.accounting;
+        if (accounting?.conversationId && accounting.turnId && accounting.ownerPilotId) {
+          const { runWithActivityObservation } = await import("./activity-purpose");
+          return runWithActivityObservation(
+            {
+              conversationId: accounting.conversationId,
+              turnCommandId: accounting.turnId,
+              ownerPilotId: accounting.ownerPilotId,
+              ownerToken: accounting.ownerToken ?? null,
+              generationId: accounting.parentGenerationId ?? null,
+              actor: "SPECIALIST",
+              missionId,
+              parentInvocationId: accounting.parentInvocationId ?? null,
+              workId: accounting.cognitiveWorkId ?? null,
+            },
+            execute,
+          );
+        }
+        return execute();
       }),
+    onSettled: (settlement) => {
+      const admitted = settlement.admitted && settlement.state === "COMPLETED";
+      void noteMissionFact({
+        accounting: input.accounting,
+        phase: admitted ? "nora.mission.available" : "nora.mission.failed",
+        status: admitted ? "COMPLETED" : settlement.state === "CANCELLED" ? "LIMITED" : "FAILED",
+        summary: admitted
+          ? "Résultat disponible chez le spécialiste"
+          : settlement.state === "CANCELLED"
+            ? "Résultat tardif non admis"
+            : "Mission non aboutie",
+        detail: {
+          missionId: settlement.missionId,
+          actor: "SPECIALIST",
+          objective: input.mission.objective.slice(0, 240),
+          expectedResult: input.mission.expectedResult.slice(0, 240),
+          recovered: false,
+          admitted,
+        },
+      });
+    },
   });
 }
 
@@ -325,6 +452,7 @@ export function buildIndependentMissionTools(input: {
     invoke?: (runContext: unknown, input: string, details?: unknown) => Promise<unknown>;
   }>;
   parentSignal?: SignalSource;
+  accounting?: SpecialistAccountingContext;
 }) {
   return [
     tool({
@@ -333,33 +461,78 @@ export function buildIndependentMissionTools(input: {
         "Lance une mission de lecture bornée et rend une identité tout de suite. N'attends pas la fin de l'investigation.",
       parameters: specialistMissionSchema,
       strict: true,
-      execute: async (params) =>
-        JSON.stringify(
-          launchPreparedSpecialist({
-            turn: input.turn,
-            mission: params as SpecialistMission,
-            parentModelId: input.parentModelId,
-            parentEffort: input.parentEffort,
-            readTools: input.readTools,
-            parentSignal: input.parentSignal,
-          }),
-        ),
+      execute: async (params) => {
+        const mission = params as SpecialistMission;
+        const launched = launchPreparedSpecialist({
+          turn: input.turn,
+          mission,
+          parentModelId: input.parentModelId,
+          parentEffort: input.parentEffort,
+          readTools: input.readTools,
+          parentSignal: input.parentSignal,
+          accounting: input.accounting,
+        });
+        await noteMissionFact({
+          accounting: input.accounting,
+          phase: launched.ok ? "nora.mission.admitted" : "nora.mission.refused",
+          status: launched.ok ? "RUNNING" : "LIMITED",
+          summary: launched.ok ? "Mission de lecture engagée" : "Mission de lecture refusée",
+          detail: {
+            missionId: launched.ok ? launched.missionId : null,
+            actor: "NORA",
+            objective: mission.objective.slice(0, 240),
+            expectedResult: mission.expectedResult.slice(0, 240),
+            reason: launched.ok ? null : launched.reason,
+            recovered: false,
+          },
+        });
+        return JSON.stringify(launched);
+      },
     }),
     tool({
       name: "recuperer_mission_lecture",
       description: "Rejoint une mission déjà lancée. Ne la relance pas.",
       parameters: z.object({ missionId: z.string() }),
       strict: true,
-      execute: async ({ missionId }) =>
-        JSON.stringify(await recoverSpecialistMission(input.turn, missionId)),
+      execute: async ({ missionId }) => {
+        const recovered = await recoverSpecialistMission(input.turn, missionId);
+        const usable = recovered.ok && recovered.state === "COMPLETED" && "result" in recovered;
+        await noteMissionFact({
+          accounting: input.accounting,
+          phase: "nora.mission.recovered",
+          status: usable ? "COMPLETED" : "LIMITED",
+          summary: usable ? "Résultat récupéré par Nora" : "Résultat non récupéré",
+          detail: {
+            missionId,
+            actor: "NORA",
+            recovered: usable,
+            state: recovered.ok ? recovered.state : "UNKNOWN",
+          },
+        });
+        return JSON.stringify(recovered);
+      },
     }),
     tool({
       name: "abandonner_mission_lecture",
       description: "Abandonne une mission de lecture si son résultat n'est plus utile.",
       parameters: z.object({ missionId: z.string() }),
       strict: true,
-      execute: async ({ missionId }) =>
-        JSON.stringify(abandonSpecialistMission(input.turn, missionId)),
+      execute: async ({ missionId }) => {
+        const abandoned = abandonSpecialistMission(input.turn, missionId);
+        await noteMissionFact({
+          accounting: input.accounting,
+          phase: "nora.mission.abandoned",
+          status: abandoned.ok ? "LIMITED" : "UNKNOWN",
+          summary: abandoned.ok ? "Abandon demandé" : "Mission inconnue",
+          detail: {
+            missionId,
+            actor: "NORA",
+            state: abandoned.ok ? abandoned.state : "UNKNOWN",
+            recovered: false,
+          },
+        });
+        return JSON.stringify(abandoned);
+      },
     }),
   ];
 }

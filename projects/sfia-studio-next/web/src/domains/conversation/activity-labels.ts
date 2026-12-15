@@ -19,6 +19,9 @@ const PHASE_FALLBACKS: Array<{ match: RegExp; label: string }> = [
   { match: /^nora\.investigation$/i, label: "Investigation en cours" },
   { match: /^nora\.contract\.prepare$/i, label: "Préparation du contrat" },
   { match: /^nora\.objective$/i, label: "Orientation du travail" },
+  { match: /^nora\.purpose$/i, label: "Finalité exprimée" },
+  { match: /^nora\.mission/i, label: "Mission spécialisée" },
+  { match: /^allocation\./i, label: "Allocation cognitive" },
   { match: /^nora\.source\.d4/i, label: "Consultation documentaire" },
   { match: /^nora\.source\.git/i, label: "Consultation Git" },
   { match: /^nora\.source\.web/i, label: "Consultation web publique" },
@@ -383,6 +386,8 @@ function identityKey(ev: ActivityLabelInput & { sequence: number; nature: string
     (ev.nature === "OBSERVED" || ev.nature === "COMPLETED") &&
     /source\.(git|d4|web)/i.test(ev.phase || "")
   ) {
+    const operationId = detailString(ev.detail, "operationId");
+    if (operationId) return `${kind}:opid:${operationId}`;
     return `${kind}:${ref || "x"}:${operation || "op"}:seq:${ev.sequence}`;
   }
   if (ref) return `${kind}:${ref}`;
@@ -461,9 +466,9 @@ export function countSourceConsultations(
     if (!/source\./i.test(ev.phase || "")) continue;
     if (ev.nature !== "OBSERVED" && ev.nature !== "COMPLETED") continue;
     const coverage = coverageFrom(ev);
-    // DISCOVERED alone is not a consultation.
-    if (coverage === "DISCOVERED") continue;
-    ops.add(identityKey(ev));
+    if (coverage === "DISCOVERED" || coverage === "DENIED") continue;
+    const operationId = detailString(ev.detail, "operationId");
+    ops.add(operationId ? `op:${operationId}` : identityKey(ev));
   }
   return ops.size;
 }
@@ -543,8 +548,13 @@ export type ActivityGroupView = {
 };
 
 function groupKeyForPhase(phase: string): string {
-  if (/objective|investigation\.engaged/i.test(phase)) return "understand";
-  if (/source\.(git|d4|web|history)/i.test(phase)) return "sources";
+  const name = phase.toLowerCase();
+  if (name.startsWith("allocation.")) return "allocation";
+  if (name.startsWith("nora.mission")) return "mission";
+  if (name.startsWith("nora.objective") || name.startsWith("nora.operation") || name === "nora.purpose" || name.startsWith("nora.investigation")) {
+    return "understand";
+  }
+  if (name.startsWith("nora.source.")) return "sources";
   if (/effect\.(knowledge|pilotage|publication)|contract\.prepare|document|d4\.|pending|conserv/i.test(phase)) {
     return "produce";
   }
@@ -573,6 +583,14 @@ const GROUP_META: Record<string, { title: string; description: string }> = {
   },
   work: {
     title: "Activité observée",
+    description: "",
+  },
+  mission: {
+    title: "Mission spécialisée",
+    description: "",
+  },
+  allocation: {
+    title: "Allocation cognitive",
     description: "",
   },
 };
@@ -627,17 +645,25 @@ export function buildActivityGroups(
   const sources = buildActivitySources(events);
   const byGroup = new Map<string, typeof events>();
   for (const ev of events) {
-    const gk = groupKeyForPhase(ev.phase || "");
+    const missionId = detailString(ev.detail, "missionId");
+    const phaseName = (ev.phase || "").toLowerCase();
+    const gk =
+      missionId && phaseName.startsWith("nora.mission")
+        ? `mission:${missionId}`
+        : groupKeyForPhase(ev.phase || "");
     const list = byGroup.get(gk) || [];
     list.push(ev);
     byGroup.set(gk, list);
   }
-  const order = ["understand", "sources", "produce", "restitute", "work"];
+  const order = ["understand", "sources", "mission", "allocation", "produce", "restitute", "work"];
+  for (const key of byGroup.keys()) {
+    if (!order.includes(key)) order.push(key);
+  }
   const groups: ActivityGroupView[] = [];
   for (const key of order) {
     const list = byGroup.get(key);
     if (!list?.length) continue;
-    const meta = GROUP_META[key] || GROUP_META.work!;
+    const meta = GROUP_META[key] || (key.startsWith("mission:") ? GROUP_META.mission! : GROUP_META.work!);
     let worst = worstFoldedState(foldOperationStates(list));
     if (key === "produce" && worst === "failed") {
       const folded = foldOperationStates(list);
@@ -734,14 +760,21 @@ export function buildActivityGroups(
           "",
       )
       .find((s) => s && !isGenericOrientationSummary(s) && !looksTechnical(s));
+    const expressed = key === "understand" ? latestExpressedPurpose(list) : null;
     const title =
       key === "understand"
-        ? metierObjective
-          ? metierObjective.slice(0, 120)
-          : meta.title
+        ? (expressed || metierObjective || meta.title).slice(0, 120)
         : key === "sources" && resultSummary && /^Comparaison documentaire\b/i.test(resultSummary)
           ? meta.title
           : contextualGroupTitle(key, list, meta.title);
+    const meaningful = list.some((event) => {
+      const text =
+        detailString(event.detail, "activityPurpose") ||
+        detailString(event.detail, "objective") ||
+        (event.summary || "");
+      return Boolean(text.trim()) && !isGenericOrientationSummary(text);
+    });
+    if ((key === "understand" || key.startsWith("understand")) && !meaningful) continue;
     groups.push({
       key,
       title,
@@ -799,6 +832,8 @@ export function resolveActivityDisplayHeadline(input: {
   groupTitles: string[];
 }): string | null {
   void input.groupTitles;
+  const expressed = latestExpressedPurpose(input.events);
+  if (expressed) return expressed.slice(0, 160);
   const mission = input.events.length ? projectMissionHeadline(input.events) : "";
   if (mission && mission !== "Orientation du travail") return mission.slice(0, 160);
   const fromProps = (input.propsHeadline || "").trim();
@@ -810,8 +845,535 @@ export function resolveActivityDisplayHeadline(input: {
   ) {
     return fromProps.slice(0, 160);
   }
-  if (input.active) return "Orientation du travail";
+  if (input.active) return "Nora prépare sa réponse";
   return null;
+}
+
+/**
+ * A qualification goal already produced by Nora.
+ * The Pilote's own text is never republished as that goal.
+ * This value exists only once the current invocation has returned.
+ */
+export function publicQualificationGoal(
+  goal: string | null | undefined,
+  userText: string,
+): string | null {
+  const text = (goal || "").replace(/\s+/g, " ").trim();
+  const user = userText.replace(/\s+/g, " ").trim();
+  if (text.length < 12 || text.length > 200) return null;
+  if (isGenericOrientationSummary(text)) return null;
+  if (!user) return text;
+  if (text === user) return null;
+  const head = user.slice(0, 48);
+  if (head.length >= 12 && (text.startsWith(head) || user.startsWith(text))) return null;
+  return text;
+}
+
+/** Latest purpose Nora actually expressed. A provisional Studio label is not one. */
+export function latestExpressedPurpose(
+  events: Array<ActivityLabelInput & { sequence: number; status?: string | null }>,
+): string | null {
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index]!;
+    const purpose = detailString(event.detail, "activityPurpose");
+    if (purpose && !isGenericOrientationSummary(purpose)) return purpose;
+    if (/^nora\.operation\.engaged$/i.test(event.phase || "")) {
+      const summary = (event.summary || "").trim();
+      if (summary && !isGenericOrientationSummary(summary)) return summary;
+    }
+  }
+  return null;
+}
+
+const TOOL_STEP_LABEL: Record<string, string> = {
+  search_project_resources: "Recherche dans les ressources",
+  list_project_contracts: "Identification des contrats",
+  read_project_contract: "Consultation du contrat",
+  list_project_git_sources: "Identification des dépôts",
+  read_git_file: "Lecture d'un fichier",
+  read_project_document_revision: "Consultation d'un document",
+  compare_document_proposal: "Comparaison de versions",
+  public_web_search: "Recherche publique",
+};
+
+const EFFORT_LABEL: Record<string, string> = {
+  none: "aucun",
+  low: "faible",
+  medium: "moyen",
+  high: "élevé",
+  xhigh: "élevé",
+  max: "maximal",
+};
+
+export type ActivityPresentationStep = {
+  key: string;
+  offsetMs: number | null;
+  state: "done" | "current" | "failed" | "limited" | "idle";
+  title: string;
+  description: string | null;
+  /** Nora's short title for this operation. A catalog label is not one. */
+  cognitiveTitle: string | null;
+  cognitivePurpose: string | null;
+  details: Array<{ key: string; title: string; coverage: string; kind: string }>;
+};
+
+export type ActivityPresentation = {
+  title: string;
+  description: string | null;
+  factSummary: string | null;
+  steps: ActivityPresentationStep[];
+  resources: {
+    proposedModel: string | null;
+    admittedModel: string | null;
+    requestedModel: string | null;
+    appliedModel: string | null;
+    effortLabel: string | null;
+    proposedEffortLabel: string | null;
+    /** Fact about the proposal, not a claim that Nora judged the couple. */
+    allocationFact: string | null;
+  } | null;
+};
+
+export const ALLOCATION_FACT = {
+  initial: "Ressource initiale, aucune proposition de changement",
+  hold: "Maintien de la ressource déjà admise, sans nouvelle proposition",
+  admitted: "Proposition admise",
+  effort: "Proposition d'effort admise",
+  refusedHeld: "Proposition refusée, ressource déjà admise maintenue",
+  refused: "Proposition refusée",
+  undocumented: "Fait d'allocation insuffisamment documenté",
+} as const;
+
+const ALLOCATION_FACT_VALUES = new Set<string>(Object.values(ALLOCATION_FACT));
+
+const CONTINUITY_CODES = new Set([
+  "RESOURCE_CONTINUITY_ADMITTED",
+  "RESOURCE_CONTINUITY_HOLD",
+  "RESOURCE_CONTINUITY_DEFAULT",
+  "RESOURCE_CONTINUITY_HOLD_AFTER_REFUSAL",
+  "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
+  "RESOURCE_CONTINUITY_EFFORT_CHANGE",
+  "RESOURCE_CONTINUITY_MODEL_CHANGE",
+]);
+
+/**
+ * One public sentence derived from attested continuity codes.
+ * Raw reason codes and a caller-supplied sentence are not republished.
+ */
+export function publicAllocationFact(raw: Record<string, unknown> | null | undefined): string | null {
+  if (!raw || !Array.isArray(raw.reasonCodes)) return null;
+  const codes = raw.reasonCodes.filter((code): code is string => typeof code === "string" && CONTINUITY_CODES.has(code));
+  if (codes.length === 0) return null;
+  if (codes.includes("RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION")) return ALLOCATION_FACT.refused;
+  if (codes.includes("RESOURCE_CONTINUITY_HOLD_AFTER_REFUSAL")) return ALLOCATION_FACT.refusedHeld;
+  if (codes.includes("RESOURCE_CONTINUITY_ADMITTED")) {
+    if (codes.includes("RESOURCE_CONTINUITY_EFFORT_CHANGE") && !codes.includes("RESOURCE_CONTINUITY_MODEL_CHANGE")) {
+      return ALLOCATION_FACT.effort;
+    }
+    return ALLOCATION_FACT.admitted;
+  }
+  if (codes.includes("RESOURCE_CONTINUITY_HOLD")) return ALLOCATION_FACT.hold;
+  if (codes.includes("RESOURCE_CONTINUITY_DEFAULT")) return ALLOCATION_FACT.initial;
+  return null;
+}
+
+function latestCorrelatedAllocation(
+  events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
+) {
+  return [...events]
+    .filter((event) => {
+      const phase = (event.phase || "").toLowerCase();
+      return phase === "allocation.admission" || phase === "allocation.refusal";
+    })
+    .sort((left, right) => left.sequence - right.sequence)
+    .at(-1);
+}
+
+function allocationFactFromAdmission(
+  detail: Record<string, unknown> | null | undefined,
+): string | null {
+  const fact = detailString(detail, "allocationFact");
+  if (!fact || !ALLOCATION_FACT_VALUES.has(fact) || fact === ALLOCATION_FACT.undocumented) return null;
+  return fact;
+}
+
+function stepState(status: string | null | undefined): ActivityPresentationStep["state"] {
+  const value = (status || "").toUpperCase();
+  if (value === "FAILED" || value === "DENIED") return "failed";
+  if (value === "LIMITED" || value === "UNKNOWN") return "limited";
+  if (value === "RUNNING" || value === "ANNOUNCED") return "current";
+  if (value === "COMPLETED") return "done";
+  return "idle";
+}
+
+function humanContractTitle(summary: string): string | null {
+  if (!/contrat/i.test(summary)) return null;
+  if (/draft|brouillon|prépar/i.test(summary)) return "Contrat préparé — Brouillon";
+  return null;
+}
+
+function operationStepTitle(event: ActivityLabelInput & { summary?: string | null }): string {
+  const contract = humanContractTitle(event.summary || "");
+  if (contract) return contract;
+  const tool = detailString(event.detail, "operation") || "";
+  const known = TOOL_STEP_LABEL[tool];
+  if (known) return known;
+  const titled = detailString(event.detail, "activityTitle");
+  if (titled && !isGenericOrientationSummary(titled)) return titled;
+  const purpose = detailString(event.detail, "activityPurpose");
+  if (purpose && !isGenericOrientationSummary(purpose)) return purpose;
+  const summary = (event.summary || "").trim();
+  if (summary && !isGenericOrientationSummary(summary) && !/rctr_|tcmd_|tctr_/i.test(summary)) {
+    return summary.slice(0, 160);
+  }
+  return known || "Opération";
+}
+
+const ACTION_BY_OPERATION: Record<string, string> = {
+  read_git_file: "Lecture",
+  read_project_document_revision: "Consultation",
+  read_project_contract: "Consultation",
+  read_subject_knowledge: "Consultation",
+  compare_document_proposal: "Comparaison",
+  list_project_git_sources: "Identification",
+  list_project_contracts: "Identification",
+  list_git_directory: "Identification",
+  public_web_search: "Recherche",
+  search_project_resources: "Recherche",
+  search_public_web: "Recherche",
+};
+
+type SourceFact = {
+  name: string | null;
+  path: string | null;
+  coverage: string;
+  kind: string;
+  operation: string | null;
+};
+
+function gitObjectPath(ref: string): string | null {
+  if (!/^git-file:/i.test(ref) && !/^git-pdf:/i.test(ref)) return null;
+  const parts = ref.split(":");
+  if (parts.length < 3) return null;
+  const pathAndVersion = parts.slice(2).join(":");
+  const at = pathAndVersion.lastIndexOf("@");
+  const path = (at > 0 ? pathAndVersion.slice(0, at) : pathAndVersion).trim();
+  if (!path || path.includes("..") || path.startsWith("/")) return null;
+  return path;
+}
+
+function sourceFactFrom(event: ActivityLabelInput): SourceFact {
+  const ref = (event.sourceRef || detailString(event.detail, "ref") || "").trim();
+  const path = gitObjectPath(ref);
+  const rawTitle = detailString(event.detail, "title");
+  const title = rawTitle && !looksTechnical(rawTitle) ? rawTitle : null;
+  const basename = path ? path.split("/").filter(Boolean).pop() || path : null;
+  return {
+    name: title || basename,
+    path,
+    coverage: (detailString(event.detail, "coverage") || event.status || "OBSERVED").toUpperCase(),
+    kind: (kindFromDetail(event.detail) || "").toUpperCase(),
+    operation: detailString(event.detail, "operation"),
+  };
+}
+
+function actionVerb(operation: string | null, kind: string | null): string {
+  if (operation && ACTION_BY_OPERATION[operation]) return ACTION_BY_OPERATION[operation];
+  const normalized = (kind || "").toUpperCase();
+  if (normalized === "WEB") return "Recherche";
+  if (normalized === "D4" || normalized === "DOCUMENT" || normalized === "HISTORY" || normalized === "DECISION") {
+    return "Consultation";
+  }
+  if (normalized === "GIT") return "Lecture";
+  return "Opération";
+}
+
+function inaccessibleCoverage(coverage: string): boolean {
+  return coverage === "DENIED" || coverage === "FAILED";
+}
+
+function fitObject(value: string): string {
+  const clean = value.replace(/\s+/g, " ").trim();
+  if (clean.length <= 90) return clean;
+  return `${clean.slice(0, 87).trimEnd()}…`;
+}
+
+function sourceDetailTitle(fact: SourceFact): string {
+  const body = fact.path || fact.name || "Source";
+  const kind =
+    fact.kind === "GIT" ? "Git" : fact.kind === "WEB" ? "Web" : fact.kind === "D4" ? "Document" : null;
+  return kind ? `${kind} — ${body}` : body;
+}
+
+function ambiguousSourceNames(facts: SourceFact[]): Set<string> {
+  const pathsByName = new Map<string, Set<string>>();
+  for (const fact of facts) {
+    if (!fact.name || !fact.path || fact.path === fact.name) continue;
+    const paths = pathsByName.get(fact.name) ?? new Set<string>();
+    paths.add(fact.path);
+    pathsByName.set(fact.name, paths);
+  }
+  return new Set(
+    [...pathsByName.entries()].filter(([, paths]) => paths.size > 1).map(([name]) => name),
+  );
+}
+
+function collapsedSourceTitle(
+  operation: string | null,
+  facts: SourceFact[],
+  ambiguous: Set<string>,
+): string | null {
+  if (facts.length === 0) return null;
+  const verb = actionVerb(operation, facts.find((fact) => fact.kind)?.kind ?? null);
+  const named = facts
+    .map((fact) => {
+      const text =
+        fact.name && ambiguous.has(fact.name) && fact.path && fact.path !== fact.name ? fact.path : fact.name;
+      return text ? { text, blocked: inaccessibleCoverage(fact.coverage) } : null;
+    })
+    .filter((item): item is { text: string; blocked: boolean } => Boolean(item));
+  if (named.length === 0) return null;
+  const open = named.filter((item) => !item.blocked);
+  const blocked = named.filter((item) => item.blocked);
+  if (open.length === 0) {
+    return blocked.length === 1
+      ? `${verb} inaccessible — ${fitObject(blocked[0]!.text)}`
+      : `${verb} inaccessible — ${blocked.length} sources`;
+  }
+  if (blocked.length === 0 && open.length === 1) return `${verb} — ${fitObject(open[0]!.text)}`;
+  if (blocked.length === 0 && open.length === 2) {
+    return `${verb} — ${fitObject(open[0]!.text)}, ${fitObject(open[1]!.text)}`;
+  }
+  if (blocked.length === 0) return `${verb} — ${fitObject(open[0]!.text)} et ${open.length - 1} autres`;
+  return `${verb} — ${fitObject(open[0]!.text)} ; ${blocked.length} inaccessible${blocked.length > 1 ? "s" : ""}`;
+}
+
+function toolLessPresentation(objective: string, attested: string | null): { title: string; description: string } {
+  const full = objective.replace(/\s+/g, " ").trim();
+  const short = attested && attested !== full && !isGenericOrientationSummary(attested) ? attested : null;
+  const title = short || (full.length <= 80 ? full : "Travail cognitif");
+  const note = "Travail cognitif sans consultation d'outil";
+  return {
+    title,
+    description: title === full ? note : `${full} — ${note}`,
+  };
+}
+
+/**
+ * One presentation for the banner, the chronology and the technical footer.
+ * The same sentence is not selected again as title, description and step.
+ */
+export function projectActivityPresentation(input: {
+  active: boolean;
+  startedAt?: string | null;
+  events: Array<ActivityLabelInput & { sequence: number; status?: string | null; summary?: string | null; createdAt?: string | null }>;
+}): ActivityPresentation {
+  const started = input.startedAt ? Date.parse(input.startedAt) : Number.NaN;
+  const events = [...input.events].sort((a, b) => a.sequence - b.sequence);
+  const steps: ActivityPresentationStep[] = [];
+  const byOperation = new Map<string, ActivityPresentationStep>();
+  const factsByStep = new Map<string, SourceFact[]>();
+  const actionByStep = new Map<string, string>();
+  let orientation: string | null = null;
+  let orientationTitle: string | null = null;
+  const missionState = new Map<string, string>();
+
+  for (const event of events) {
+    const phase = (event.phase || "").toLowerCase();
+    if (phase.startsWith("allocation.")) continue;
+    const provisional = event.detail?.provisional === true;
+    const objective = detailString(event.detail, "objective");
+    if (phase.startsWith("nora.objective")) {
+      if (!provisional && objective && !isGenericOrientationSummary(objective)) {
+        orientation = objective;
+        const attested =
+          detailString(event.detail, "activityTitle") || detailString(event.detail, "metierTitle");
+        if (attested && !isGenericOrientationSummary(attested)) orientationTitle = attested;
+      }
+      continue;
+    }
+    if (phase.startsWith("nora.mission")) {
+      const missionId = detailString(event.detail, "missionId") || `mission:${event.sequence}`;
+      missionState.set(missionId, (event.status || "").toUpperCase());
+    }
+    if (phase === "nora.operation.settled") {
+      const operationId = detailString(event.detail, "operationId");
+      const step = operationId ? byOperation.get(operationId) : undefined;
+      if (step) step.state = stepState(event.status);
+      continue;
+    }
+    if (phase === "nora.operation.engaged" || phase.startsWith("nora.mission") || phase.includes("contract.prepare") || phase.startsWith("nora.source.")) {
+      const operationId = detailString(event.detail, "operationId");
+      const purpose = detailString(event.detail, "activityPurpose");
+      const shortTitle = detailString(event.detail, "activityTitle");
+      const operationTitle = operationStepTitle(event);
+      const tool = detailString(event.detail, "operation");
+      if (operationId && byOperation.has(operationId) && phase.startsWith("nora.source.")) {
+        const step = byOperation.get(operationId)!;
+        const fact = sourceFactFrom(event);
+        const facts = factsByStep.get(step.key) ?? [];
+        facts.push(fact);
+        factsByStep.set(step.key, facts);
+        if (tool && !actionByStep.has(step.key)) actionByStep.set(step.key, tool);
+        step.details.push({
+          key: `${operationId}:${event.sequence}`,
+          title: sourceDetailTitle(fact),
+          coverage: fact.coverage,
+          kind: "SOURCE",
+        });
+        continue;
+      }
+      const description = purpose && purpose !== operationTitle && purpose !== shortTitle ? purpose : null;
+      const stepKey = operationId || `${phase}:${event.sequence}`;
+      const step: ActivityPresentationStep = {
+        key: stepKey,
+        offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
+        state: stepState(event.status),
+        title: operationTitle,
+        description,
+        cognitiveTitle: shortTitle && shortTitle !== purpose ? shortTitle : null,
+        cognitivePurpose: purpose,
+        details: [],
+      };
+      if (tool) actionByStep.set(stepKey, tool);
+      if (phase.startsWith("nora.source.")) {
+        const fact = sourceFactFrom(event);
+        factsByStep.set(stepKey, [fact]);
+        step.details.push({
+          key: `${stepKey}:${event.sequence}`,
+          title: sourceDetailTitle(fact),
+          coverage: fact.coverage,
+          kind: "SOURCE",
+        });
+      }
+      steps.push(step);
+      if (operationId) byOperation.set(operationId, step);
+    }
+  }
+
+  const ambiguous = ambiguousSourceNames([...factsByStep.values()].flat());
+  for (const step of steps) {
+    const facts = factsByStep.get(step.key) ?? [];
+    const contextual = collapsedSourceTitle(actionByStep.get(step.key) ?? null, facts, ambiguous);
+    if (contextual) step.title = contextual;
+  }
+
+  const current = [...steps].reverse().find((step) => step.state === "current")
+    ?? (!input.active ? [...steps].reverse().find((step) => step.cognitivePurpose || step.cognitiveTitle) : undefined);
+  const latestOperation = [...steps].reverse().find((step) => !step.key.startsWith("mission"));
+  const currentPurpose = current?.cognitivePurpose || null;
+  const currentShort = current?.cognitiveTitle || null;
+  let title = "Nora prépare sa réponse";
+  let description: string | null = null;
+  if (current) {
+    if (orientation && orientation !== currentPurpose && orientation !== currentShort) {
+      title = orientation;
+      description = currentPurpose && currentPurpose !== orientation ? currentPurpose : null;
+    } else if (currentShort) {
+      title = currentShort;
+      description = currentPurpose && currentPurpose !== currentShort ? currentPurpose : null;
+    } else if (currentPurpose) {
+      title = currentPurpose;
+    }
+  } else if (input.active && orientation) {
+    title = orientation;
+    const lastDone = [...steps].reverse().find((step) => step.state === "done");
+    description = lastDone ? `Dernier résultat : ${lastDone.title}` : null;
+  } else if (input.active && steps.length > 0) {
+    title = "Nora poursuit son travail";
+    const lastDone = [...steps].reverse().find((step) => step.state === "done");
+    description = lastDone ? `Dernier résultat : ${lastDone.title}` : null;
+  } else if (!input.active && orientation) {
+    title = orientation;
+    description = currentPurpose && currentPurpose !== orientation ? currentPurpose : null;
+  }
+
+  if (steps.length === 0 && orientation) {
+    const presented = toolLessPresentation(orientation, orientationTitle);
+    steps.push({
+      key: "cognitive-without-tools",
+      offsetMs: null,
+      state: input.active ? "current" : "done",
+      title: presented.title,
+      description: presented.description,
+      cognitiveTitle: orientationTitle,
+      cognitivePurpose: orientation,
+      details: [],
+    });
+  }
+
+  if (!input.active) {
+    for (const step of steps) {
+      if (step.state !== "current") continue;
+      const folded = foldedSourceState(step.details.map((detail) => detail.coverage));
+      step.state = step.details.length > 0 && folded !== "current" ? folded : "idle";
+    }
+  }
+
+  const visible = steps.map((step) => ({
+    ...step,
+    description: input.active
+      ? step.description && step.description !== title && step.description !== description
+        ? step.description
+        : null
+      : step.description && step.description !== step.title
+        ? step.description
+        : null,
+  }));
+
+  const sources = buildActivitySources(events.map((event) => ({ ...event, nature: event.nature || "" })));
+  const consulted = sources.filter((source) =>
+    ["CONSULTED", "VERIFIED", "COMPLETE", "PARTIAL"].includes(source.coverage),
+  ).length;
+  const identified = sources.filter((source) => source.coverage === "DISCOVERED").length;
+  const inaccessible = sources.filter((source) => source.coverage === "DENIED" || source.coverage === "FAILED").length;
+  const missions = input.active
+    ? [...missionState.values()].filter((status) => status === "RUNNING").length
+    : 0;
+  const factBits: string[] = [];
+  if (consulted > 0) factBits.push(`${consulted} source${consulted > 1 ? "s" : ""} consultée${consulted > 1 ? "s" : ""}`);
+  else if (identified > 0) factBits.push(`${identified} source${identified > 1 ? "s" : ""} identifiée${identified > 1 ? "s" : ""}`);
+  if (inaccessible > 0) factBits.push(`${inaccessible} inaccessible${inaccessible > 1 ? "s" : ""}`);
+  if (missions > 0) factBits.push(`${missions} mission${missions > 1 ? "s" : ""} en cours`);
+
+  const allocation = latestCorrelatedAllocation(events);
+  const proposedEffort = detailString(allocation?.detail, "proposedEffort");
+  const resources = allocation
+    ? {
+        proposedModel: detailString(allocation.detail, "proposedModel"),
+        admittedModel: detailString(allocation.detail, "admittedModel"),
+        requestedModel: detailString(allocation.detail, "modelRequested"),
+        appliedModel: detailString(allocation.detail, "modelApplied"),
+        effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
+        proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
+        allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,
+      }
+    : null;
+
+  return {
+    title,
+    description,
+    factSummary: factBits.length > 0 ? factBits.join(" · ") : null,
+    steps: visible,
+    resources,
+  };
+}
+
+function foldedSourceState(coverages: string[]): ActivityPresentationStep["state"] {
+  const values = coverages.map((coverage) => coverage.toUpperCase());
+  if (values.some((value) => value === "FAILED" || value === "DENIED")) return "failed";
+  if (values.some((value) => value === "LIMITED" || value === "PARTIAL" || value === "STALE")) return "limited";
+  if (values.length > 0 && values.every((value) => value === "COMPLETED" || value === "CONSULTED" || value === "VERIFIED" || value === "COMPLETE")) {
+    return "done";
+  }
+  return "current";
+}
+
+function offsetFrom(startedMs: number, createdAt?: string | null): number | null {
+  if (!Number.isFinite(startedMs) || !createdAt) return null;
+  const at = Date.parse(createdAt);
+  if (!Number.isFinite(at) || at < startedMs) return null;
+  return at - startedMs;
 }
 
 export function activityReadStillApplies(input: {
@@ -846,27 +1408,21 @@ export function projectNoraActivityBadge(input: {
   groups: Array<{ state: string }>;
 }): NoraActivityBadge {
   const objective = [...input.events].reverse().find((event) => event.phase === "nora.objective");
-  const anyFailed = input.groups.some((group) => group.state === "failed");
-  const anyLimited = input.groups.some((group) => group.state === "limited");
   const anyCurrent = input.groups.some((group) => group.state === "current" || group.state === "pending");
   if (input.active) {
-    if (objective?.status === "FAILED" || anyFailed) return "Échec";
+    if (objective?.status === "FAILED") return "Échec";
     if (objective?.status === "UNKNOWN") return "Limite";
-    if (objective?.status === "LIMITED" || anyLimited) return "Partiel";
+    if (objective?.status === "LIMITED") return "Partiel";
     return "En cours";
   }
   if (objective) {
-    if (objective.status === "FAILED" || anyFailed) return "Échec";
+    if (objective.status === "FAILED") return "Échec";
     if (objective.status === "UNKNOWN") return "Limite";
-    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN" || anyLimited) return "Partiel";
-    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") {
-      return anyLimited ? "Partiel" : "Terminé";
-    }
+    if (objective.status === "LIMITED" || objective.nature === "UNCERTAIN") return "Partiel";
+    if (objective.nature === "COMPLETED" && objective.status === "COMPLETED") return "Terminé";
   }
-  if (anyFailed) return "Échec";
-  if (anyLimited) return "Partiel";
   if (anyCurrent) return "Suspendu";
-  return "Terminé";
+  return "Limite";
 }
 
 export type ActivityHistoryRead =

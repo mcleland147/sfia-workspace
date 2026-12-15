@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   beginCampaignEnvelope,
+  bindAccountingScope,
   commitProviderEmission,
   getHttpAttemptsSnapshot,
   reserveHttpEmission,
@@ -25,6 +26,14 @@ const insertCalls: Array<{
 
 vi.mock("@/db/client", () => ({
   db: {
+    select: () => ({
+      from: () => ({
+        where: () => {
+          const rows = Promise.resolve([]);
+          return Object.assign(rows, { limit: () => Promise.resolve([]) });
+        },
+      }),
+    }),
     insert: () => ({
       values: (row: {
         attemptId?: string | null;
@@ -120,6 +129,7 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
       "@/domains/conversation/provider-emission-frontier"
     );
     await runWithProviderEmissionStoreAsync(async () => {
+      bindAccountingScope("gen:gen-single");
       beginCampaignEnvelope({ maxHttpAttempts: 2, required: true });
       const http = reserveHttpEmission({
         url: "https://api.openai.com/v1/responses",
@@ -175,6 +185,7 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
       "@/domains/conversation/provider-emission-frontier"
     );
     await runWithProviderEmissionStoreAsync(async () => {
+      bindAccountingScope("gen:gen-multi");
       beginCampaignEnvelope({ maxHttpAttempts: 3, required: true });
       const h1 = reserveHttpEmission({ url: "https://api.openai.com/v1/responses", body, effort: "medium", env });
       const h2 = reserveHttpEmission({ url: "https://api.openai.com/v1/responses", body, effort: "medium", env });

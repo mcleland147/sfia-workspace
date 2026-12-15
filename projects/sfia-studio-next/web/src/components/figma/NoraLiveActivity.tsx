@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import {
-  buildActivityGroups,
+  projectActivityPresentation,
   projectNoraActivityBadge,
-  resolveActivityDisplayHeadline,
-  type ActivityLabelInput,
+  type ActivityPresentationStep,
 } from "@/domains/conversation/activity-labels";
+import type { ActivityLabelInput } from "@/domains/conversation/activity-labels";
 
 export type NoraLiveActivityEvent = ActivityLabelInput & {
   sequence: number;
@@ -14,236 +14,285 @@ export type NoraLiveActivityEvent = ActivityLabelInput & {
   status: string;
   summary: string;
   phase: string;
+  createdAt?: string;
 };
 
-const DETAILS_PAGE = 40;
+function coverageLabel(coverage: string): string {
+  const value = coverage.toUpperCase();
+  if (value === "DISCOVERED") return "Identifiée";
+  if (value === "PARTIAL" || value === "LIMITED" || value === "STALE") return "Partielle";
+  if (value === "DENIED" || value === "FAILED") return "Inaccessible";
+  if (value === "VERIFIED") return "Vérifiée";
+  if (value === "CONSULTED" || value === "COMPLETE" || value === "COMPLETED") return "Consultée";
+  return "Observée";
+}
 
-function activityOperationLabel(title: string): string {
-  if (title.includes("read_authorized_contract")) return "Consultation du contrat autorisé";
-  if (title.includes("read_realization_handoff_report")) return "Lecture du Review Handoff";
-  if (title.includes("read_sdk_original_report")) return "Lecture du rapport original";
-  if (title.includes("list_realization_evidence")) return "Inventaire des éléments de preuve";
-  if (title.includes("read_studio_qualification")) return "Consultation de l'avis Studio historique";
-  if (title.includes("read_held_production")) return "Lecture d'une production Git";
-  return title;
+function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function ActivityRing(props: { spinning: boolean }) {
+  return (
+    <span
+      className={`fig-nora-activity-ring${props.spinning ? " is-live" : ""}`}
+      data-spinning={props.spinning ? "1" : "0"}
+      aria-hidden
+    >
+      <svg viewBox="0 0 16 16" width="16" height="16">
+        <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.4" opacity="0.28" />
+        <path
+          d="M8 1.75 a6.25 6.25 0 0 1 6.25 6.25"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function stepMark(step: ActivityPresentationStep, live: boolean) {
+  if (step.state === "failed") return <span aria-hidden>✕</span>;
+  if (step.state === "limited") return <span aria-hidden>!</span>;
+  if (step.state === "done") return <span aria-hidden>✓</span>;
+  if (step.state === "current" && live) return <ActivityRing spinning />;
+  return <span aria-hidden>○</span>;
+}
+
+export function ActivityChronology(props: {
+  events: NoraLiveActivityEvent[];
+  startedAt?: string | null;
+  live?: boolean;
+}) {
+  const [shown, setShown] = useState<Record<string, number>>({});
+  const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
+  const view = projectActivityPresentation({
+    active: Boolean(props.live),
+    startedAt: props.startedAt,
+    events: props.events,
+  });
+  if (view.steps.length === 0 && !view.resources) return null;
+  return (
+    <div className="fig-nora-activity-chronology" data-testid="nora-activity-chronology">
+      {view.steps.length > 0 ? (
+        <ol className="fig-nora-activity-steps">
+          {view.steps.map((step) => {
+            const expandable = Boolean(step.description) || step.details.length > 0;
+            const open = openSteps[step.key] === true;
+            return (
+              <li key={step.key} data-state={step.state} data-open={open ? "1" : "0"}>
+                <span className="fig-nora-activity-step-time">
+                  {step.offsetMs != null ? formatElapsed(step.offsetMs) : ""}
+                </span>
+                <span className="fig-nora-activity-step-mark">{stepMark(step, Boolean(props.live))}</span>
+                <span className="fig-nora-activity-step-copy">
+                  {expandable ? (
+                    <button
+                      type="button"
+                      className="fig-nora-activity-step-toggle"
+                      aria-expanded={open}
+                      data-testid={`nora-activity-step-${step.key}`}
+                      onClick={() =>
+                        setOpenSteps((current) => ({ ...current, [step.key]: !current[step.key] }))
+                      }
+                    >
+                      <span className="fig-nora-activity-step-title">{step.title}</span>
+                      <span aria-hidden>{open ? "▴" : "▾"}</span>
+                    </button>
+                  ) : (
+                    <span className="fig-nora-activity-step-title">{step.title}</span>
+                  )}
+                  {open && step.description ? (
+                    <span className="fig-nora-activity-step-detail">{step.description}</span>
+                  ) : null}
+                  {open && step.details.length > 0 ? (
+                    <ul className="fig-nora-activity-step-sources">
+                      {step.details.slice(0, shown[step.key] ?? 8).map((detail) => (
+                        <li key={detail.key}>
+                          <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage)}</span>
+                          <span className="fig-nora-activity-source-title">{detail.title}</span>
+                        </li>
+                      ))}
+                      {step.details.length > (shown[step.key] ?? 8) ? (
+                        <li>
+                          <button
+                            type="button"
+                            className="fig-nora-live-activity-more"
+                            onClick={() =>
+                              setShown((current) => ({
+                                ...current,
+                                [step.key]: (current[step.key] ?? 8) + 8,
+                              }))
+                            }
+                          >
+                            Afficher la suite ({step.details.length - (shown[step.key] ?? 8)})
+                          </button>
+                        </li>
+                      ) : null}
+                    </ul>
+                  ) : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+      {view.resources ? (
+        <div className="fig-nora-activity-resources" data-testid="nora-activity-resources">
+          <p><span>Allocation</span><span>{view.resources.allocationFact}</span></p>
+          {view.resources.proposedModel ? (
+            <p><span>Ressource proposée</span><span>{view.resources.proposedModel}</span></p>
+          ) : null}
+          {view.resources.proposedEffortLabel ? (
+            <p><span>Effort proposé</span><span>{view.resources.proposedEffortLabel}</span></p>
+          ) : null}
+          {view.resources.admittedModel ? (
+            <p><span>Ressource admise</span><span>{view.resources.admittedModel}</span></p>
+          ) : null}
+          {view.resources.effortLabel ? (
+            <p><span>Effort admis</span><span>{view.resources.effortLabel}</span></p>
+          ) : null}
+          {view.resources.requestedModel ? (
+            <p><span>Ressource demandée</span><span>{view.resources.requestedModel}</span></p>
+          ) : null}
+          <p>
+            <span>Modèle appliqué</span>
+            <span>{view.resources.appliedModel || "non attesté"}</span>
+          </p>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 /**
- * Figma 12.01 / 12.10 — hierarchical LIVE activity (AT-01).
- * Level 1: mission headline · Level 2: adaptive groups · Level 3: foldable details.
- * Functional projection only — no SDK dumps, no invented percentages.
+ * Compact live banner: ring, one title, an optional distinct description,
+ * a factual line and a single detail control.
  */
 export function NoraLiveActivity(props: {
   events: NoraLiveActivityEvent[];
   headline?: string;
-  /** When false, card is historical / idle — no « En cours » badge or pulse (RB-01/02). */
   active?: boolean;
-  /** Figma frame id for evidence. */
+  mode?: "live" | "history";
+  startedAt?: string | null;
+  closedAt?: string | null;
+  incomplete?: boolean;
   figmaFrame?: "12.01" | "12.10" | "12.01-12.10";
   className?: string;
 }) {
   const events = props.events ?? [];
-  const active = props.active !== false;
-  const groups = buildActivityGroups(events);
-  const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [visible, setVisible] = useState<Record<string, number>>({});
+  const active = props.active !== false && props.mode !== "history";
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const view = projectActivityPresentation({
+    active,
+    startedAt: props.startedAt,
+    events,
+  });
 
-  // Preserve expand / pagination state across event refreshes (AT-01).
   useEffect(() => {
-    setOpen((prev) => {
-      const next = { ...prev };
-      for (const g of groups) {
-        if (!(g.key in next)) next[g.key] = false;
-      }
-      return next;
-    });
-    setVisible((prev) => {
-      const next = { ...prev };
-      for (const g of groups) {
-        if (!(g.key in next)) next[g.key] = DETAILS_PAGE;
-      }
-      return next;
-    });
-  }, [groups.map((g) => g.key).join("|")]);
+    if (!active || !props.startedAt) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [active, props.startedAt]);
 
-  if (!active) {
-    const richHistory =
-      groups.filter((g) => g.state === "done" || g.state === "failed" || g.state === "limited")
-        .length >= 1;
-    if (!richHistory && groups.length < 2) return null;
+  if (props.mode === "history") {
+    return (
+      <ActivityChronology events={events} startedAt={props.startedAt} live={false} />
+    );
   }
 
-  const headline = resolveActivityDisplayHeadline({
-    active,
-    propsHeadline: props.headline,
-    events,
-    groupTitles: groups.map((g) => g.title),
-  });
-  const badge = projectNoraActivityBadge({ active, events, groups });
-
-  // IT-01 — never echo a group description that only repeats the title / orientation blurbs.
-  const leadCandidate =
-    groups.find((g) => g.state === "current")?.description ||
-    groups[0]?.description ||
-    null;
-  const lead =
-    leadCandidate &&
-    leadCandidate.trim() &&
-    (!headline || leadCandidate.trim() !== headline.trim())
-      ? leadCandidate
-      : null;
+  const started = props.startedAt ? Date.parse(props.startedAt) : Number.NaN;
+  const elapsed = Number.isFinite(started) ? formatElapsed(now - started) : null;
+  const title = view.title || props.headline || "Nora prépare sa réponse";
+  const description = view.description && view.description !== title ? view.description : null;
+  const canOpen = view.steps.length > 0 || Boolean(view.resources);
+  const facts = [view.factSummary, props.incomplete ? "lecture incomplète" : null].filter(Boolean).join(" · ");
 
   return (
-    <div
-      className={`fig-nora-live-activity ${!active ? "fig-nora-live-activity-idle" : ""} ${props.className ?? ""}`.trim()}
-      role="status"
-      aria-live={active ? "polite" : "off"}
+    <section
+      className={`fig-nora-live-activity ${props.className ?? ""}`.trim()}
+      aria-live="off"
       data-testid="nora-live-activity"
-      data-active={active ? "1" : "0"}
+      data-active="1"
       data-figma-frame={props.figmaFrame ?? "12.01-12.10"}
     >
-      <div className="fig-nora-live-activity-head">
-        <p className="fig-nora-live-activity-kicker">
-          {active ? "ACTIVITÉ NORA" : "HISTORIQUE D’ACTIVITÉ"}
+      <div className="fig-nora-activity-line">
+        <ActivityRing spinning />
+        <p className="fig-nora-live-activity-headline" data-testid="nora-live-activity-headline" aria-live="polite">
+          {title}
         </p>
-        <span
-          className="fig-nora-live-activity-badge"
-          data-testid="nora-live-activity-badge"
-          data-badge={badge}
-        >
-          {active ? <span className="fig-nora-live-activity-pulse" aria-hidden /> : null}
-          {badge}
-        </span>
+        {elapsed ? (
+          <span className="fig-nora-live-activity-elapsed" data-testid="nora-live-activity-elapsed" aria-hidden="true">
+            {elapsed}
+          </span>
+        ) : null}
       </div>
-      {headline ? (
-        <p className="fig-nora-live-activity-headline" data-testid="nora-live-activity-headline">
-          {headline}
-        </p>
+      {description ? <p className="fig-nora-live-activity-lead">{description}</p> : null}
+      {canOpen || facts ? (
+        <div className="fig-nora-activity-meta">
+          <p className="fig-nora-live-activity-facts" data-testid="nora-live-activity-facts">
+            {facts}
+          </p>
+          {canOpen ? (
+            <button
+              type="button"
+              className="fig-nora-live-activity-detail-toggle"
+              aria-expanded={detailOpen}
+              data-testid="nora-live-activity-detail-toggle"
+              onClick={() => setDetailOpen((value) => !value)}
+            >
+              Activité détaillée {detailOpen ? "▴" : "▾"}
+            </button>
+          ) : null}
+        </div>
       ) : null}
-      {lead ? <p className="fig-nora-live-activity-lead">{lead}</p> : null}
-      {groups.length > 0 ? (
-        <ul className="fig-nora-live-activity-groups" data-testid="nora-live-activity-groups">
-          {groups.map((g) => {
-            const expanded = open[g.key] === true;
-            // Idle must not invent success: only ✓ when the group itself is done.
-            const mark =
-              g.state === "failed"
-                ? "✕"
-                : g.state === "limited"
-                  ? "!"
-                  : g.state === "done"
-                    ? "✓"
-                    : g.state === "current"
-                      ? "◌"
-                      : "○";
-            const shown = visible[g.key] ?? DETAILS_PAGE;
-            const page = g.details.slice(0, shown);
-            const remaining = Math.max(0, g.details.length - shown);
-            return (
-              <li
-                key={g.key}
-                className={`fig-nora-live-activity-group fig-nora-live-activity-group-${g.state}`}
-                data-state={g.state}
-                data-testid={`nora-live-activity-group-${g.key}`}
-              >
-                {g.details.length > 0 ? (
-                  <button
-                    type="button"
-                    className="fig-nora-live-activity-group-toggle"
-                    aria-expanded={expanded}
-                    data-testid={`nora-live-activity-toggle-${g.key}`}
-                    onClick={() => setOpen((prev) => ({ ...prev, [g.key]: !expanded }))}
-                  >
-                    <span className="fig-nora-live-activity-mark" aria-hidden>
-                      {mark}
-                    </span>
-                    <span className="fig-nora-live-activity-group-main">
-                      <span className="fig-nora-live-activity-group-title">{g.title}</span>
-                      {g.resultSummary ? (
-                        <span className="fig-nora-live-activity-group-result">
-                          {g.resultSummary}
-                        </span>
-                      ) : g.description ? (
-                        <span className="fig-nora-live-activity-group-result">
-                          {g.description}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="fig-nora-live-activity-chevron" aria-hidden>
-                      {expanded ? "▾" : "▸"}
-                    </span>
-                  </button>
-                ) : (
-                  <div
-                    className="fig-nora-live-activity-group-toggle"
-                    data-testid={`nora-live-activity-toggle-${g.key}`}
-                    data-static="1"
-                  >
-                    <span className="fig-nora-live-activity-mark" aria-hidden>
-                      {mark}
-                    </span>
-                    <span className="fig-nora-live-activity-group-main">
-                      <span className="fig-nora-live-activity-group-title">{g.title}</span>
-                      {g.resultSummary ? (
-                        <span className="fig-nora-live-activity-group-result">
-                          {g.resultSummary}
-                        </span>
-                      ) : null}
-                    </span>
-                  </div>
-                )}
-                {expanded && g.details.length > 0 ? (
-                  <ul
-                    className="fig-nora-live-activity-details"
-                    data-testid={`nora-live-activity-details-${g.key}`}
-                  >
-                    {page.map((d) => (
-                      <li key={d.key} data-coverage={d.coverage} data-kind={d.kind}>
-                        <span className="fig-nora-live-activity-source-cov">
-                          {d.coverage === "DISCOVERED"
-                            ? "Identifiée"
-                            : d.coverage === "COMPARE"
-                              ? "Comparaison"
-                            : d.coverage === "CONSULTED" ||
-                                d.coverage === "VERIFIED" ||
-                                d.coverage === "COMPLETE" ||
-                                d.coverage === "DONE"
-                              ? "Consultée"
-                              : d.coverage === "PARTIAL" || d.coverage === "LIMITED"
-                                ? "Partielle"
-                                : d.coverage === "DENIED" || d.coverage === "FAILED"
-                                  ? "Inaccessible"
-                                  : d.coverage === "CURRENT"
-                                    ? "En cours"
-                                    : d.coverage}
-                        </span>
-                        <span>{activityOperationLabel(d.title)}</span>
-                      </li>
-                    ))}
-                    {remaining > 0 ? (
-                      <li data-testid="nora-live-activity-details-more">
-                        <button
-                          type="button"
-                          className="fig-nora-live-activity-more"
-                          data-testid={`nora-live-activity-more-${g.key}`}
-                          onClick={() =>
-                            setVisible((prev) => ({
-                              ...prev,
-                              [g.key]: (prev[g.key] ?? DETAILS_PAGE) + DETAILS_PAGE,
-                            }))
-                          }
-                        >
-                          Afficher la suite ({remaining} restantes)
-                        </button>
-                      </li>
-                    ) : null}
-                  </ul>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-    </div>
+      {detailOpen ? <ActivityChronology events={events} startedAt={props.startedAt} live /> : null}
+    </section>
   );
+}
+
+export function closedHistoryLabel(input: {
+  startedAt?: string | null;
+  closedAt?: string | null;
+  turnStatus?: string | null;
+}): string {
+  const started = input.startedAt ? Date.parse(input.startedAt) : Number.NaN;
+  const closed = input.closedAt ? Date.parse(input.closedAt) : Number.NaN;
+  const elapsed =
+    Number.isFinite(started) && Number.isFinite(closed) && closed >= started
+      ? formatElapsed(closed - started)
+      : null;
+  const status = (input.turnStatus || "").toUpperCase();
+  const state =
+    status === "COMPLETE" || status === "COMPLETED"
+      ? "Terminée"
+      : status === "FAILED"
+        ? "Échec"
+        : status === "INTERRUPTED"
+          ? "Interrompue"
+          : status === "UNKNOWN"
+            ? "Limite"
+            : null;
+  return ["Activité de cette réponse", elapsed, state].filter(Boolean).join(" · ");
+}
+
+export function historyActivityLabel(input: {
+  events: NoraLiveActivityEvent[];
+  startedAt?: string | null;
+  closedAt?: string | null;
+}): string {
+  const badge = projectNoraActivityBadge({ active: false, events: input.events, groups: [] });
+  const started = input.startedAt ? Date.parse(input.startedAt) : Number.NaN;
+  const closed = input.closedAt ? Date.parse(input.closedAt) : Number.NaN;
+  const elapsed =
+    Number.isFinite(started) && Number.isFinite(closed) && closed >= started
+      ? formatElapsed(closed - started)
+      : null;
+  const state = badge === "Terminé" ? "Terminée" : badge === "En cours" ? null : badge;
+  return ["Activité de cette réponse", elapsed, state].filter(Boolean).join(" · ");
 }

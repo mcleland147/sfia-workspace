@@ -1,5 +1,12 @@
 # SFIA Studio Next — Allocation cognitive adaptative, recherche WEB sécurisée et FinOps
 
+## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+
+Morris confirme le 15/12/2026 la réception fonctionnelle et visuelle DEV de FinOps avec deux finitions résiduelles à livrer (alignement pleine largeur et libellés complets des mesures secondaires ; déduplication de la provenance demandée commune dans Activité récente). Socle et LIVE restent reçus dans leur périmètre avec réserves. Qualification intégrée TRA-01 NOT RUN ; RECETTE non encore livrée ni reçue ; B1/B2 OPEN ; N08 NOT RUN ; NOT MERGED ; NO RELEASE ; NOT ADOPTED.
+
+Restitution FinOps reçue : synthèse à quatre KPI, trois métriques d'évolution, répartition par ressource, filtres et activité récente ; inspection à quatre KPI et chronologie progressivement détaillable intégrant les segments. Le cache est inclus dans l'entrée, les parts entrée/sortie sont explicites ; les requêtes et contributions attestées restent distinctes des observations de durée. Le résultat cognitif reste qualifié au grain du travail ; la couverture financière et la qualification cognitive sont indépendantes. Les limites de qualification plus fine restent ouvertes. Constat as-built sans évolution normative. [Suivi TRA-01](../construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md).
+
+
 ## Alignement fonctionnel reçu — consultation WEB et restitution (05/12/2026)
 
 Nora choisit les sources, leur approfondissement et la suffisance au regard du besoin ; Studio garantit accès, extraction, provenance, sécurité, limites, continuité et honnêteté des effets. Une couverture PARTIAL peut permettre une réponse COMPLETE/SUFFICIENT ; la lecture intégrale n'est requise que si le besoin l'exige. Une découverte n'est pas une ouverture, une ouverture n'est pas une preuve de pertinence, la couverture n'est pas la suffisance et un incident d'outil n'est pas automatiquement l'échec du résultat. Privilégier des passages exploitables et une lecture ciblée de références prometteuses sans quotas, workflow imposé ni multiplication artificielle des recherches. Distinguer faits sourcés, raisonnements, recommandations et limites ; une référence obsolète n'est pas une exigence actuelle. L'interruption technique conserve les extraits et conclusions réellement consolidées, sans inventer de conclusion ni relance automatique.

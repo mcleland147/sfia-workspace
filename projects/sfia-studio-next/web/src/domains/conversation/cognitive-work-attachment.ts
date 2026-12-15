@@ -129,7 +129,10 @@ export function attachmentLimitQualification(input: {
     workDisposition: "AWAIT_PILOT",
     cognitiveWorkRelation: input.kind === "clarify" ? "CLARIFY" : undefined,
     intents: [],
-    replyDraft: "",
+    replyDraft:
+      input.kind === "clarify"
+        ? ATTACHMENT_SEMANTIC_CLARIFY
+        : ATTACHMENT_TECHNICAL_LIMIT,
     continueChoices: attachmentResumeChoices(input),
   };
 }

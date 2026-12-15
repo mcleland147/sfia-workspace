@@ -9,6 +9,7 @@ import { conversationTurnCommands, messages, trajectoryQualificationOperations }
 import { newId } from "@/lib/ids";
 import { StudioError } from "@/lib/http-errors";
 import { fingerprintRequest, newOperationId } from "@/lib/observability";
+import { stampTurnProjectionClock } from "./activity-projection";
 import { randomUUID } from "node:crypto";
 
 export type TurnCommandStatus =
@@ -924,6 +925,7 @@ export async function commitTurnTerminal(args: {
             assistantMessageId: conversationTurnCommands.assistantMessageId,
             generationId: conversationTurnCommands.generationId,
             resultJson: conversationTurnCommands.resultJson,
+            createdAt: conversationTurnCommands.createdAt,
           })
           .from(conversationTurnCommands)
           .where(
@@ -1049,15 +1051,21 @@ export async function commitTurnTerminal(args: {
         await turnRaceHooks.insideTerminalTxAfterInsert(tx as FenceTx);
       }
 
+      const closedAt = new Date(turnClock.nowMs());
+      const stampedJson = stampTurnProjectionClock(
+        terminalJson,
+        owned.createdAt.toISOString(),
+        closedAt.toISOString(),
+      );
       const updated = await tx
         .update(conversationTurnCommands)
         .set({
           status: args.status,
           assistantMessageId,
           generationId: args.generationId ?? args.assistant?.generationId ?? null,
-          resultJson: terminalJson,
+          resultJson: stampedJson,
           errorCategory: args.errorCategory ?? null,
-          updatedAt: new Date(turnClock.nowMs()),
+          updatedAt: closedAt,
         })
         .where(
           and(
@@ -1072,7 +1080,11 @@ export async function commitTurnTerminal(args: {
         // Must not commit a prior INSERT in this TX.
         throw new TurnTerminalCasMissError();
       }
-      return { applied: true };
+      return {
+        applied: true,
+        startedAt: owned.createdAt.toISOString(),
+        closedAt: closedAt.toISOString(),
+      };
     });
   } catch (e) {
     if (e instanceof TurnTerminalCasMissError) {

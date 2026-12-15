@@ -1,3 +1,158 @@
+## ÉTAT COURANT — 15/12/2026 — réception Morris et intégration Git autorisée
+
+**MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES** (15/12/2026). Candidat reçu inchangé : code `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, schéma 033 sur DEV (:3100) et RECETTE (:3200). **INTEGRATION AUTHORIZED — MERGE PENDING** sous gates CI ; aucun merge prononcé dans cette entrée tant que la PR n’est pas qualifiée. Réserves cognitives Morris du 15/12 (proportionnalité des restitutions sur projets matures ; continuité LIVE Procura non établie — exit N08) : acceptées pour l’intégration, non diagnostiquées. Réserves techniques : B1/B2, C1, FIN-05, complétude financière, CONF-EXPORT, performance — registre inchangé. NOT MERGED. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 15/12/2026 — qualification intégrée TRA-01 et livraison RECETTE
+
+delivery_id TRA01-INTEGRATED-QUALIFICATION-2026-12-15. Candidat unique `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, version `0.0.0-dev`, NO RELEASE. DEV : port 3100, schéma 033. RECETTE : port 3200, schéma 033, migration `033_provider_usage_accounting_scope.sql`, sauvegarde `recette-pre-tra01-033-20261215T155721Z.dump`. Micro-correctifs UX-01/UX-02 et numérateur de couverture livrés. Manifeste : `exploitation/manifestes/tra01-recette-manifest-20261215.md`.
+
+## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+
+Morris confirme le 15/12/2026 la réception fonctionnelle et visuelle DEV de FinOps avec deux finitions résiduelles à livrer (alignement pleine largeur et libellés complets des mesures secondaires ; déduplication de la provenance demandée commune dans Activité récente). Socle et LIVE restent reçus dans leur périmètre avec réserves. Qualification intégrée TRA-01 NOT RUN ; RECETTE non encore livrée ni reçue ; B1/B2 OPEN ; N08 NOT RUN ; NOT MERGED ; NO RELEASE ; NOT ADOPTED.
+
+DEV rapportée : source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, build `w9ziWDKddsnH5PTcpHq_h`, schéma 033, port 3100. RECETTE précédente rapportée : `31c982319230c38560a4b65e46d7a6f1978c0ec6`, build `3gfTFBfm5MbMCKmnkIlks`, schéma 032, port 3200. Main inchangée `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`. État local non observé directement par ChatGPT.
+
+Ce checkpoint enregistre une décision de réception DEV, pas un nouveau delivery de code. [Handoff final](https://github.com/mcleland147/sfia-workspace/blob/adb07d6095e9aea4be506c049c4eb167f52b2d6a/sfia-review-handoff/latest-chatgpt-review.md) : 41 tests PASS et build rapportés. La nouvelle livraison DEV et RECETTE de l'ensemble, incluant la migration additive existante 033 sous ENV-01, sera enregistrée après exécution. Le GO d'intégration Git est conditionné à la réception Morris RECETTE liée au candidat figé et aux gates de readiness, CI et post-merge. N08 sous mandat distinct. Les entrées suivantes sont historiques.
+
+## ÉTAT COURANT — 15/12/2026 — hiérarchie finale de l'inspection FinOps
+
+delivery_id FINOPS-HIERARCHY-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. Source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, BUILD_ID `w9ziWDKddsnH5PTcpHq_h`. Retour arrière : rebuild de `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre `9ebb037e0810243ee3d4def05e525bda3a78866b`, build `VEpCDoir2Xh88EPDR35DU`. RECETTE inchangée : pid 52675, port 3200, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Population PostgreSQL relue : 2068 observations, inchangée par ce correctif. Aucune migration. Aucun appel fournisseur. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 15/12/2026 — finition visuelle de l'inspection FinOps
+
+delivery_id FINOPS-INSPECTION-UX-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. Source `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre web `9ebb037e0810243ee3d4def05e525bda3a78866b`, BUILD_ID `VEpCDoir2Xh88EPDR35DU`. Retour arrière : rebuild de `253fb448219c52fd5cffd82812e3e530c4d3689f`, arbre `96f211b892790db527ae1c3764e283e642ea719f`, build `xEo_pfv8gm825NMoW7out`. RECETTE non modifiée : pid 52675, port 3200, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Aucune migration. Aucun appel fournisseur. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 15/12/2026 — convergence FinOps servie sur DEV
+
+delivery_id FINOPS-FINAL-CONVERGENCE-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. BUILD_ID `xEo_pfv8gm825NMoW7out`. Retour arrière : rebuild de `5439707e140650e78b1fff89b9721b6708f28dc6`, arbre `06eaa08ac657645f4dc72b1d274d926f2033143e`, build `cZklMIM2HBRycqaH7Z3sv`. RECETTE non modifiée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032. Qualification intégrée TRA-01 NOT RUN. Réception Morris NOT PRONOUNCED.
+
+La synthèse garde quatre cartes. La couverture affiche le ratio des requêtes estimées et le pourcentage d'estimations complètes. La chronologie remplace le panneau d'allocation. Une même ressource n'est plus répétée dans le tableau. L'export PostgreSQL est celui déjà publié, revérifié en lecture seule : 2068 observations, coût additif 4.6973698500 USD.
+
+## ÉTAT COURANT — 15/12/2026 — consolidation réception LIVE / reprise FinOps
+
+Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.
+
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES (socle confirmé satisfaisant par Morris) ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES — DEV ; ensemble 3 Consommation et coûts PARTIALLY DELIVERED / FINISHING REQUIRED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+DEV : source [`399c9030`](https://github.com/mcleland147/sfia-workspace/commit/399c9030043cdf7caf8a0c8bb195615aaffffaaf), arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, BUILD_ID `NRDwm8L8woC0uRTDKcdQa`, port 3100, schéma 033, version `0.0.0-dev`. HEAD avant consolidation `9986ebb493ca59159d4ac7c8c8885361b29199e5` (note de livraison, même arbre web). RECETTE inchangée rapportée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`, inchangé. Runtime local non observé directement par ChatGPT ; source et arbre web vérifiés sur Git.
+
+[Handoff final LIVE](https://github.com/mcleland147/sfia-workspace/blob/04642cd908549b9950eac767ebe5bd3479fe2dd6/sfia-review-handoff/latest-chatgpt-review.md) (blob `1d7fbb0315507ee803e229bbabacdd9242e50cea`), relu avec le code distant ; 63 tests d'activité PASS rapportés, lint du delta sans erreur (avertissement préexistant), typecheck du delta propre, build réussi. Typecheck global non vert : 114 erreurs préexistantes dans d'autres tests d'intégration selon Cursor ; reproduire/qualifier leur impact avant gate d'intégration, sans abaisser les oracles.
+
+Réception Morris sur les trois historiques de son projet DEV : REC-01–03 et REC-08–10 satisfaisants, socle confirmé satisfaisant. Aucun nouveau contrôle fournisseur consommé pour cette réception. Les réserves intégrées restent au suivi TRA-01. Morris accepte les trois réponses naturelles de reprise, investigation et conception. T1 maintient une ressource déjà admise ; T2 et T3 utilisent la ressource initiale Luna Medium ; aucune proposition enregistrée. Ce n'est pas une qualification explicite du maintien et la pertinence adaptative n'est pas prouvée. Le mécanisme déterministe de changement modèle/effort est rétabli ; une continuation à couple inchangé garde le travail ouvert sans segment supplémentaire, sans garantie de poursuite autonome immédiate. La qualification comportementale approfondie et les réserves B1/B2 sont à poursuivre lors de N08 sur un nouveau projet complexe du corpus Studio Next/sfia-workspace, après réception et qualification intégrée TRA-01, sous gates distincts. Aucune diversification forcée, aucune réouverture cognitive dans le lot FinOps sauf régression bloquante ou invariant compromis.
+
+Prochaine action : Morris qualifie les deux écrans Consommation et coûts dans un nouveau chat ; ChatGPT consolide les retours avec REC-04–07 et FIN-01–07, puis prépare un seul lot de finition ciblé après pré-check et GO. Pas de nouvelle intervention Cursor dans ce checkpoint. Qualification intégrée TRA-01 et gates d'intégration distincts avant N08.
+
+## ÉTAT COURANT — 15/12/2026 — convergence FinOps
+
+delivery_id FINOPS-CONVERGENCE-2026-12-15. Source servie `5439707e140650e78b1fff89b9721b6708f28dc6`. Arbre web `06eaa08ac657645f4dc72b1d274d926f2033143e`. BUILD_ID `cZklMIM2HBRycqaH7Z3sv`. DEV port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Retour arrière : `97d54d71876c966229075d8dee0e12822eaf060c`, arbre `9b267794511e2025e4ad13da1a1e59ffd0a4eb2e`, build `B5bHyH13uNaWg3Y-e0IId`.
+
+Le filtre projet n'attribue plus une observation sans projet à tous les projets. Un travail complet sans suffisance attestée reste Non déterminé. Une attente du Pilote n'est pas une interruption. La chronologie additionne les coûts avec les agrégateurs existants et garde un coût partiel visible. WEB est une ressource distincte, sans double compte avec Terra. La période couvre aujourd'hui et les jours précédents du graphique, en UTC.
+
+## ÉTAT COURANT — 15/12/2026 — finition Consommation et coûts
+
+delivery_id FINOPS-FINISH-2026-12-15. Source servie `97d54d71876c966229075d8dee0e12822eaf060c`. Arbre web `9b267794511e2025e4ad13da1a1e59ffd0a4eb2e`. BUILD_ID `B5bHyH13uNaWg3Y-e0IId`. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Retour arrière : rebuild de `399c9030043cdf7caf8a0c8bb195615aaffffaaf`, arbre `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, build `NRDwm8L8woC0uRTDKcdQa`.
+
+La synthèse ne montre plus la comparaison des coûts. Le graphique part de zéro et change de métrique. Le résultat cognitif n'est plus déduit du seul état ouvert du travail. La chronologie regroupe les observations qui partagent une génération. Export `finition-consommation-et-couts/preuves/dev-finops.json`.
+
+## ÉTAT COURANT — 15/12/2026 — lisibilité de l'activité livrée
+
+Source servie `399c9030043cdf7caf8a0c8bb195615aaffffaaf`. Arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`. BUILD_ID `NRDwm8L8woC0uRTDKcdQa`. DEV `http://127.0.0.1:3100`, schéma 033. RECETTE non modifiée, port 3200, build `3gfTFBfm5MbMCKmnkIlks`. Version `0.0.0-dev`. NO RELEASE.
+
+## ÉTAT COURANT — 15/12/2026 — recette naturelle et activité
+
+Source précédente `ce18319298f7d5921a57e88ec8fd2f26e235c14c`. Arbre web `5c55334e0408d9633c4988257a07debd5d543174`. BUILD_ID `3LxvyHa-4vNmgMOPMu-gV`.
+
+Trois travaux réels du projet de synchronisation Notion ont été lus sans nouvel appel fournisseur. La qualité des réponses est favorable selon Morris. L'usage exclusif de Luna medium n'est pas un défaut. Les trois admissions n'enregistrent aucune proposition : la première maintient la ressource déjà admise, les deux suivantes appliquent la ressource initiale. L'absence de proposition n'est pas une qualification explicite du maintien. B2 reste OPEN. N08 n'est pas lancé.
+
+Une continuation avec la même ressource laisse le travail ouvert et la production en cours, sans ouvrir un segment supplémentaire. Un changement admis ouvre toujours le segment suivant. L'investigation du dépôt tient dans un seul segment : treize requêtes fournisseur, cache croissant, coût estimé faible. Une relecture limitée puis complète d'un document n'est pas une duplication de contexte à corriger.
+
+L'activité replie le détail de chaque opération. Un travail sans outil affiche son objectif attesté et le fait qu'aucune consultation n'a eu lieu. Le fait d'allocation distingue ressource initiale, maintien et proposition admise.
+
+Le titre replié identifie l'objet lorsque la source est connue. L'objectif cognitif long reste entier dans le détail. Le fait d'allocation visible vient de la projection publique, pas d'un code filtré par l'API. L'effort proposé affiché est celui de l'admission ou du refus concerné. Une autre proposition du tour ne lui est pas associée.
+
+## ÉTAT COURANT — 15/12/2026 — restitution séparée du rattachement
+
+La qualification de rattachement n'est plus la réponse au Pilote. Elle reste comptée. Le traitement métier suit, et un COMPLETE sans texte métier n'est plus déclaré réussi. Le détail FinOps reprend la période, le projet et le modèle de la synthèse. Les deux tours LIVE précédents étaient des rattachements à contenu vide, pas une preuve de réponse.
+
+## ÉTAT COURANT CANDIDAT — 15/12/2026 — ensemble 3 local, non publié
+
+Candidat construit sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`. Build DEV servi `3kF9MnD8vWo9Ljju7ALUx`, port 3100, schéma 033. Source `815d584a5a3f3a4286b148f15aeebf72857595a4`. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Le build de retour arrière `LAgowTj62v4Q-czFB5ZGl` est conservé hors du répertoire servi. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
+
+Allocation : un travail nominal v0.2 démarre sur Luna medium. Une qualification qui continue et propose un couple différent est admise avant le segment suivant du même tour. Une réponse complète ne relance pas. Une proposition d'effort seul est tracée et appliquée. Un couple refusé sans maintien suspend le travail, sans appel fournisseur et sans substitution. La cause du Luna observé depuis le 9 décembre est le défaut opérationnel Luna-first déjà en place, plus l'arrêt systématique après un segment. `continueWork = false` est déjà présent dans `7d4e83af` ; il est introduit le 4 décembre par `2611d9372`. Le merge de délégation `8bd4c59f` ne l'introduit pas. Le catalogue v0.2 est inchangé depuis la référence du 8 décembre. Les usages Terra et Sol antérieurs correspondent au défaut `legacy_sol` ou à un autre chemin, pas à une escalade adaptative démontrée.
+
+FinOps : la quatrième carte affiche la complétude des estimations, plus le recensement des requêtes à 100 %. Un modèle `UNVERIFIED` n'est plus traité comme modèle appliqué dans les filtres. Les opérations connues ont un libellé fonctionnel. La page est bornée à 1 358 px. Le moteur de coût n'est pas reconstruit.
+
+Preuves déterministes ciblées : 52 tests PASS sur les suites d'allocation, de continuité, de refus, de projection et de conduite C16. Qualification naturelle LIVE non lancée : GO d'émission Morris requis. B2 reste OPEN. Réception Morris non prononcée.
+
+## ÉTAT COURANT CANDIDAT — 15/12/2026 — DELIV-2026-12-15-TRA01-LIVE-ACCEPTANCE-DICTATION-RESTORE
+
+**TRA-01 ensemble 2 — MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV)** ; [source de réception](https://github.com/mcleland147/sfia-workspace/commit/10aba7bcc7dd1a26e491b15fb8e48003daacc3b6), BUILD_ID `EVg2G8B15XPmywuvspghK`, [handoff clôture](https://github.com/mcleland147/sfia-workspace/blob/95e9abc4f2ef0680298b814fdd7997baa8a1e153/sfia-review-handoff/latest-chatgpt-review.md). Rendu reçu : titre métier contextualisé, chronologie sans triple répétition, historique extérieur, modèle/effort admis visibles. Durées : borne transactionnelle ; API détaillée et historique à harmoniser. Candidat ultérieur dictée conserve l'activité LIVE.
+
+**Incident dictée — rétabli fonctionnellement DEV et RECETTE, retours Morris du 15/12.** Cause : masquage ws via module natif bufferutil vide dans bundle Next ; `WS_NO_BUFFER_UTIL=1` chargé avant Node sur chaque lane et `SFIA_COMPOSER_DICTATION=1` conservé. Aucun rebuild ni promotion pour la correction configurationnelle. [Preuve bundle et UAT DEV / livraison RECETTE](https://github.com/mcleland147/sfia-workspace/blob/aa7e87c44f63c0e0e92367ba946c859057bcc99f/sfia-review-handoff/latest-chatgpt-review.md), blob `7cda83ec84c7cef28bc8845a92942c0c0e17de0c`. Une transcription DEV réelle avec session annulée, une observation, coût estimé partiel ; RECETTE transcription confirmée par Morris après le handoff, trace terminale non encore collectée. Enveloppe bornée retirée DEV, absente RECETTE selon Cursor. Retour arrière configurationnel propre à chaque lane et même build ; aucun changement de données ou de schéma pour la réparation.
+
+| Lane | Source servie rapportée | BUILD_ID / accès | Schéma / dernier PID rapporté |
+|---|---|---|---|
+| DEV | [`8c04f9b9`](https://github.com/mcleland147/sfia-workspace/commit/8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb) ; arbre web `29386db30a50f94b6b655f1a815a0ba1cc955ed1` | `LAgowTj62v4Q-czFB5ZGl` / 3100 | 033 / 55699 |
+| RECETTE | [`31c98231`](https://github.com/mcleland147/sfia-workspace/commit/31c982319230c38560a4b65e46d7a6f1978c0ec6) ; candidat antérieur à TRA-01 | `3gfTFBfm5MbMCKmnkIlks` / 3200 | 032 / 52675 |
+
+Les deux builds restent inchangés après la correction configurationnelle ; `0.0.0-dev`, aucun STABLE. Identités et configuration effective rapportées par Cursor dans le [handoff du 15/12](https://github.com/mcleland147/sfia-workspace/blob/aa7e87c44f63c0e0e92367ba946c859057bcc99f/sfia-review-handoff/latest-chatgpt-review.md), non réobservées directement par ChatGPT. Source Git et handoffs relus ; Git local NON OBSERVÉ.
+
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée DEV et RECETTE rétablies fonctionnellement (retours Morris) ; ensemble 3 NOT STARTED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+[Suivi consolidé, détail des preuves et réserves](chantiers-actifs/observabilite-et-finops/suivi-construction.md). Consolidation documentaire directe sous GO Morris sur branche candidate, base `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Les entrées ci-dessous constituent l'historique et ne représentent plus le dernier état. Aucun nouveau build, runtime, test, PR, merge, release ou adoption par ce commit.
+
+## ÉTAT COURANT — 15/12/2026 — dictée livrée sur DEV, REAL réservé
+
+Le contact fournisseur n'est plus déduit de l'acceptation de `session.updated`. Un refus explicite est un contact confirmé et une session échouée. Une tentative sans réponse attestée reste incertaine. Un buffer non envoyé n'est pas un coût connu. Source servie `8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb`. Arbre web `29386db30a50f94b6b655f1a815a0ba1cc955ed1`. BUILD_ID `LAgowTj62v4Q-czFB5ZGl`. DEV `http://127.0.0.1:3100`, écoute pid 28671. Le micro est proposé. Aucune session fournisseur ouverte dans ce cycle. L'enveloppe `SFIA_DICTATION_PROOF_ENVELOPE` n'est pas armée. `SFIA_COMPOSER_DICTATION=1` conservé. RECETTE pid 39419, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, schéma 032, non modifiée. Version `0.0.0-dev`. NO RELEASE. REAL NOT PROVEN.
+
+## ÉTAT COURANT — 14/12/2026 — clôture conversationnelle livrée
+
+La durée d'une réponse est posée au moment où le tour est durablement clos, et seulement si cette clôture est appliquée. Source servie `10aba7bcc7dd1a26e491b15fb8e48003daacc3b6`. Arbre web `691368e4728b14e5d319baf629447d33107bfd6b`. BUILD_ID `EVg2G8B15XPmywuvspghK`. DEV `http://127.0.0.1:3100`. Le rendu d'activité reçu par Morris est conservé. Schéma 033. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Ensemble 3 NOT STARTED. Réception finale Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — correctifs résiduels, candidat local
+
+Le modèle admis redevient visible dans le détail public. L'historique conserve les finalités successives. La durée terminale s'appuie sur l'objectif clos, pas sur le bail. Candidat local, non poussé. DEV servi inchangé : source `2ebe9c7ec2a4b38f0df1afe102f900aab227817c`, BUILD `1h6RG4XpOvrNKDfa2gFVf`. RECETTE pid 39419. Aucune invocation. Schéma 033. Version `0.0.0-dev`. NO RELEASE. Ensemble 3 NOT STARTED. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — consolidation UX livrée sur DEV
+
+Le bandeau n'affiche qu'une fois la finalité courante. La chronologie garde les opérations précédentes. L'historique fermé, hors de la bulle, indique la durée et l'état du tour avant son ouverture. Source servie `2ebe9c7ec2a4b38f0df1afe102f900aab227817c`. Arbre web `fc0cd01a0eea4a301ef64600c3f2c52d812f4db9`. BUILD_ID `1h6RG4XpOvrNKDfa2gFVf`. DEV `http://127.0.0.1:3100`. Aucune invocation ajoutée. `stream: false`. Schéma 033. Version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Tours Notion non modifiés. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — alignement UX de l'activité Nora
+
+Le bandeau reprend la structure des trois maquettes : anneau, titre, description distincte, chronologie, ressources en bas. L'historique est sous la bulle, pas dedans. Aucune invocation ajoutée. `stream: false` inchangé. Candidat local, non poussé. DEV publié inchangé : source `bd67d50f5491f080339a7d9b4669260cc9a22051`, BUILD `Z-tsjH6ixwt-XmnC5pQ_M`, pid 13022. RECETTE pid 39419. Tour Notion `tcmd_34aa84c7-2248-42bb-b026-cbf7e120577a` non modifié. Version `0.0.0-dev`. NO RELEASE. Schéma 033. Ensemble 3 NOT STARTED. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — finition produit de l'activité Nora
+
+Le bandeau n'affiche plus « Orientation du travail » tant que Nora n'a pas exprimé une finalité. Une allocation n'est plus une mission. Après la réponse, une seule entrée « Activité de cette réponse » reste dans le message. Source servie `bd67d50f5491f080339a7d9b4669260cc9a22051`. Arbre web `5fea33f0bcb6eefb826e7519911f93f4c7c4a2cc`. BUILD_ID `Z-tsjH6ixwt-XmnC5pQ_M`. DEV `http://127.0.0.1:3100`. La finalité d'un parcours sans outil n'est pas disponible pendant l'invocation `stream: false`. Aucune invocation ajoutée. Tour Notion `tcmd_aa7fbc4e-823f-4c03-9da2-b70789836df3` non modifié. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — E5 continuité de session
+
+Une lecture en échec de session n'est plus traitée comme un tour absent. Le clic « Vérifier et reprendre » ne renvoie plus le message lorsque la réponse est 401, 403 ou une dépendance indisponible. Source servie `7c901bbb1c10c618abc81f37c4567a86403cbb76`. Arbre web `8f615ba530a77df08be5407a4e46381f591d6df0`. BUILD_ID `rVrfpXObe3g4KMWlKNQHs`. DEV `http://127.0.0.1:3100`, pid 60860. L'incident de 18h57 n'a pas persisté de message ni lancé Nora. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — TRA-01 activité LIVE, qualification bornée
+
+Finition F1 à F6 sur `feat/next-observability-finops`. Source servie `df55e64c4793d43c40c2c9aa201355eb7d582ef1`. Arbre web `a795629634667afbeec51f55dbad483c96c4ef2e`. BUILD_ID `2VT4T-wwt65YvrPUtkcBq`. DEV `http://127.0.0.1:3100`, pid 45200. La finalité est ajoutée avant la conversion SDK des outils de lecture. Le drainage terminal n'est plus ignoré. Un agrégat incomplet conserve sa limite de couverture. Deux tours LIVE sur le projet Adaptive S3 : `tcmd_eb5245f6-e6d7-4913-80a8-98352349ff27` et `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb`. Contributions observées : 81590 tokens d'entrée et 2398 tokens de sortie. Aucun plafond monétaire imposé par le ledger. Aucune mission spécialisée exercée. Version `0.0.0-dev`. NO RELEASE. Schéma 033. RECETTE pid 39419. Ensemble 3 NOT STARTED. B1/B2 OPEN. N08 NOT RUN. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — TRA-01 activité LIVE, complétion
+
+Complétion de l'activité LIVE sur `feat/next-observability-finops`. Source servie `a4d33f3d7f1d372cae3f92086a1af18b0f13618d`. Arbre web `26b18695d19cff7bc20b336e41b398d835f72ceb`. BUILD_ID `RGZLQhqtvdhyb1qNdudNQ`. DEV `http://127.0.0.1:3100`, pid 24427. La finalité d'un outil de lecture est facultative et retirée des arguments métier. L'historique draine les pages. Le bandeau compte les sources et les consultations séparément. Un agrégat sans les deux côtés mesurés ne remplace pas une contribution certaine. Version `0.0.0-dev`. NO RELEASE. Schéma 033 inchangé. RECETTE pid 39419, port 3200. LIVE/REAL NOT PROVEN. B1 et B2 ouverts. N08 NOT RUN. Ensemble 3 NOT STARTED. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — TRA-01 activité LIVE
+
+Activité LIVE de Nora sur `feat/next-observability-finops`. Source construite `538fcc04beaa9b7e96c5a4bba78eb64044d63412`. Arbre web `9d210c898282f2cf2b508350b4a25e29485e6d48`. BUILD_ID `gR4nS-ryerTiE0_G3HkCW`. DEV `http://127.0.0.1:3100`, pid 94325. Un agrégat sans mesure ne remplace plus une contribution native certaine. Le bandeau reste fermé jusqu'à « Activité détaillée ». L'historique de réponse utilise la même projection. Les lectures d'activité sont paginées. Version `0.0.0-dev`. NO RELEASE. Schéma 033 inchangé. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. N08 NOT RUN. Réception Morris NOT PRONOUNCED.
+
+## ÉTAT COURANT — 14/12/2026 — TRA-01 intégrité comptable
+
+Correctif C1–C3 sur `feat/next-observability-finops`. Source construite `5fa6c1630fddbf1404d42a002cb04209a70c0c6d`. Arbre web `4378f64b99db0d3e6a2ed04989082224e1cab6db`. BUILD_ID `l4s5Yf2ZMEcOvLze2Oaqr`. DEV `http://127.0.0.1:3100`, pid 47397. Un détail partiel ne remplace plus un agrégat fiable. Nora lie son périmètre avant l'émission. Une recherche WEB restaure le périmètre du parent. Les totaux de tokens et de coût restent partiels lorsqu'une limite non résolue est portée par un détail. Schéma 033 inchangé. Version `0.0.0-dev`. NO RELEASE. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. N08 NOT RUN.
+
+## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, consolidation
+
+Consolidation des écarts E1 à E6 sur `feat/next-observability-finops`. Source construite `32e9c79acb8e46af00a231175170e7f2b8bf2bb8`. Arbre web `5fab1ebff0a26ced34d85ce6741acc30ab7236c3`. BUILD_ID `o07HSRYd0P7Sa0hxMq3FB`. DEV `http://127.0.0.1:3100`, pid 27908. Schéma `033_provider_usage_accounting_scope`, aucune nouvelle migration. Version `0.0.0-dev`. NO RELEASE. Chaque recherche WEB a son propre périmètre. Une seule représentation additive par périmètre, écrite sous verrou de transaction. Un agrégat ambigu reste hors des totaux, et sa limite reste visible. La sauvegarde d'avant migration a été restaurée sur une base isolée puis supprimée : 2398 observations, schéma sans les colonnes 033. DEV et RECETTE n'ont pas été restaurés. RECETTE pid 39419, port 3200. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN.
+
+## ÉTAT COURANT — 14/12/2026 — TRA-01 ensemble 1, socle
+
+Socle de traçabilité et de FinOps sur `feat/next-observability-finops`. Source construite `eb6b5c916bdefb3b32ddead6566fd05c85e73d3e`. Arbre web `d5185ecca386564925c44621b2e8b31581dcd162`. BUILD_ID `LDE1upXkEsj2fahHtGYI3`. DEV `http://127.0.0.1:3100`, pid 6738. Migration additive `033_provider_usage_accounting_scope` appliquée à DEV et à `sfia_next_e2e`. 2398 observations DEV conservées, sans rôle inventé. RECETTE non migrée, port 3200, pid 39419. Version `0.0.0-dev`. NO RELEASE. Schéma 033. B1 et B2 restent ouverts. Activité LIVE et refonte Consommation non construites. N08 NOT RUN.
+
 ## ÉTAT COURANT — 14/12/2026 — Réception DEV de la fiabilisation avant N08
 
 **FIABILISATION PRE-N08 — MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) — INTEGRATION AUTHORIZED, NOT YET MERGED.** Le 14/12/2026 Morris a contrôlé le candidat DEV et déclaré le résultat satisfaisant sans ajout. A1/A2/A3 reçus fonctionnellement ; aucune capture indépendante ni recette RECETTE nouvelle attestée. GO explicite de consolidation documentaire sur la branche candidate, intégration Git, livraison, PR, CI, merge et post-merge, sous gates techniques SFIA/ENV-01 ; pas de GO STABLE, release, adoption ni construction TRA-01/N08 par anticipation.

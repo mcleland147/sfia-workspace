@@ -14,11 +14,9 @@ import {
   compositionAnchorsChoices,
   compositionAnchorsReferences,
 } from "@/domains/conversation/visual-composition";
-import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
-import {
-  buildActivityGroups,
-  interpretActivityHistoryPayload,
-} from "@/domains/conversation/activity-labels";
+import { closedHistoryLabel, historyActivityLabel, NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+import { drainActivityPages, mergeActivityEvents } from "@/domains/conversation/activity-client";
+import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 
 export type NoraMsg = {
@@ -71,6 +69,9 @@ export function NoraConversation(props: {
     detail?: Record<string, unknown> | null;
   }>;
   liveActivityHeadline?: string;
+  liveActivityStartedAt?: string | null;
+  liveActivityClosedAt?: string | null;
+  liveActivityIncomplete?: boolean;
   /** Figma 12.09 — retirable D8 dossier reference (not free-text). */
   dossierAttachment?: {
     attemptId: string;
@@ -272,22 +273,6 @@ export function NoraConversation(props: {
                 ) : (
                   <div className="fig-msg-body whitespace-pre-wrap">{m.content}</div>
                 )}
-                {proj?.turnCommandId && props.activityHistoryBase ? (
-                  <NoraTurnActivityHistory
-                    href={`${props.activityHistoryBase}/${encodeURIComponent(proj.turnCommandId)}/activity`}
-                    fallback={
-                      proj.activity && proj.activity.kind !== "wait" ? proj.activity.label : null
-                    }
-                  />
-                ) : proj?.activity && proj.activity.kind !== "wait" ? (
-                  <details className="fig-nora-activity-history" data-testid="nora-activity-history">
-                    <summary>Activité de cette réponse</summary>
-                    <p>
-                      {proj.activity.label}
-                      {proj.activity.detail ? ` — ${proj.activity.detail}` : ""}
-                    </p>
-                  </details>
-                ) : null}
                 {proj &&
                 proj.choices.length > 0 &&
                 !compositionAnchorsChoices(proj.visualComposition) ? (
@@ -338,6 +323,24 @@ export function NoraConversation(props: {
                   </ul>
                 ) : null}
               </article>
+              ) : null}
+              {proj?.turnCommandId && props.activityHistoryBase ? (
+                <NoraTurnActivityHistory
+                  href={`${props.activityHistoryBase}/${encodeURIComponent(proj.turnCommandId)}/activity`}
+                  fallback={
+                    proj.activity && proj.activity.kind !== "wait" ? proj.activity.label : null
+                  }
+                  startedAt={proj.activityStartedAt}
+                  closedAt={proj.activityClosedAt}
+                  turnStatus={proj.status}
+                />
+              ) : proj?.activity && proj.activity.kind !== "wait" ? (
+                <details className="fig-nora-activity-history" data-testid="nora-activity-history">
+                  <summary>
+                    <span>{proj.activity.label}</span>
+                  </summary>
+                  {proj.activity.detail ? <p>{proj.activity.detail}</p> : null}
+                </details>
               ) : null}
               {proj?.bilanEffect ? (
                 <p className="fig-msg-meta" data-testid="bilan-effect-result">{proj.bilanEffect.label}</p>
@@ -390,31 +393,20 @@ export function NoraConversation(props: {
           ) : null}
           {/* RB-14: single LIVE projection — NoraLiveActivity when events/headline exist;
               legacy preparer only as fallback when no live card is shown. */}
-          {(props.activity === "preparing" || (props.liveActivityEvents?.length ?? 0) > 0) &&
-          (props.liveActivityHeadline || (props.liveActivityEvents?.length ?? 0) > 0) ? (
+          {props.activity === "preparing" && !props.qualificationBanner ? (
             <NoraLiveActivity
               events={props.liveActivityEvents ?? []}
-              headline={props.liveActivityHeadline}
-              active={props.activity === "preparing"}
+              headline={props.liveActivityHeadline || "Nora prépare sa réponse"}
+              active
+              startedAt={props.liveActivityStartedAt}
+              closedAt={props.liveActivityClosedAt}
+              incomplete={props.liveActivityIncomplete}
               figmaFrame="12.01"
             />
-          ) : props.activity === "preparing" && !props.qualificationBanner ? (
-            <div
-              className="fig-nora-activity"
-              role="status"
-              aria-live="polite"
-              data-testid="nora-activity-preparing"
-            >
-              <span className="fig-nora-activity-pulse" aria-hidden />
-              <span>Nora prépare une réponse…</span>
-              <span className="fig-nora-activity-note">
-                Attente réelle — aucune étape inventée.
-              </span>
-            </div>
           ) : null}
           {props.activity === "error" ? (
             <div className="fig-alert" role="alert" data-testid="nora-activity-error">
-              La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.
+              La réponse de Nora a été interrompue. Aucune mutation n&apos;est relancée automatiquement. L&apos;intention d&apos;effet reste ouverte.
             </div>
           ) : null}
         </div>
@@ -473,14 +465,6 @@ export function NoraConversation(props: {
   );
 }
 
-const ACTIVITY_STATE_LABEL: Record<string, string> = {
-  done: "Terminé",
-  current: "En cours",
-  pending: "En attente",
-  limited: "Limité",
-  failed: "Non abouti",
-};
-
 type HistoryEvent = {
   sequence: number;
   nature: string;
@@ -491,12 +475,21 @@ type HistoryEvent = {
   detail?: Record<string, unknown> | null;
 };
 
-function NoraTurnActivityHistory(props: { href: string; fallback?: string | null }) {
+export function NoraTurnActivityHistory(props: {
+  href: string;
+  fallback?: string | null;
+  startedAt?: string | null;
+  closedAt?: string | null;
+  turnStatus?: string | null;
+}) {
   const [events, setEvents] = useState<HistoryEvent[] | null>(null);
   const [turnStatus, setTurnStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "empty" | "error">("idle");
-  const [visible, setVisible] = useState(40);
+  const [startedAt, setStartedAt] = useState<string | null>(null);
+  const [closedAt, setClosedAt] = useState<string | null>(null);
+  const [incomplete, setIncomplete] = useState(false);
+  const cursorRef = useRef(0);
   const hrefRef = useRef(props.href);
   hrefRef.current = props.href;
 
@@ -505,54 +498,62 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
     setTurnStatus(null);
     setError(null);
     setPhase("idle");
-    setVisible(40);
+    setStartedAt(null);
+    setClosedAt(null);
+    setIncomplete(false);
+    cursorRef.current = 0;
   }, [props.href]);
 
-  async function load() {
-    if (phase === "loading" || phase === "ready" || phase === "empty") return;
+  async function load(continueReading = false) {
+    if (phase === "loading") return;
+    if (!continueReading && (phase === "ready" || phase === "empty") && !incomplete) return;
     const requested = props.href;
     setPhase("loading");
     setError(null);
     try {
-      const res = await fetch(requested);
+      const base = requested.split("?")[0] ?? requested;
+      const drained = await drainActivityPages(base, continueReading ? cursorRef.current : 0);
       if (hrefRef.current !== requested) return;
-      if (!res.ok) {
+      if (!drained.turnCommandId && drained.events.length === 0) {
         setPhase("error");
         setError("Lecture de l'activité indisponible pour ce tour.");
         return;
       }
-      const body = (await res.json()) as unknown;
-      if (hrefRef.current !== requested) return;
-      const read = interpretActivityHistoryPayload(body);
+      const read = interpretActivityHistoryPayload({ events: drained.events, turnStatus: drained.turnStatus });
       if (read.kind === "invalid") {
         setPhase("error");
         setError("Lecture de l'activité indisponible — réponse inexploitable.");
         return;
       }
       setTurnStatus(read.turnStatus);
+      setStartedAt(drained.startedAt);
+      setClosedAt(drained.closedAt);
+      setIncomplete(!drained.complete);
       if (read.kind === "empty") {
+        if (continueReading && (events?.length ?? 0) > 0) {
+          setIncomplete(true);
+          setPhase("ready");
+          return;
+        }
         setEvents([]);
         setPhase("empty");
         return;
       }
-      setEvents(read.events as HistoryEvent[]);
+      const merged = mergeActivityEvents(
+        continueReading ? (events ?? []) : [],
+        read.events as HistoryEvent[],
+      );
+      const last = merged.at(-1);
+      if (last) cursorRef.current = last.sequence;
+      setEvents(merged);
       setPhase("ready");
     } catch {
       if (hrefRef.current !== requested) return;
-      setPhase("error");
+      setIncomplete(true);
       setError("Lecture de l'activité indisponible pour ce tour.");
+      setPhase(events && events.length > 0 ? "ready" : "error");
     }
   }
-
-  const groups =
-    phase === "ready" && events
-      ? buildActivityGroups(
-          events.map((ev) => ({
-            ...ev,
-            detail: ev.detail ?? undefined,
-          })),
-        )
-      : [];
 
   return (
     <details
@@ -562,8 +563,24 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
         if ((event.currentTarget as HTMLDetailsElement).open) void load();
       }}
     >
-      <summary>Activité de cette réponse</summary>
-      {turnStatus ? <p>Issue du tour : {turnStatus}</p> : null}
+      <summary>
+        <span>
+          {events
+            ? historyActivityLabel({
+                events,
+                startedAt: startedAt || props.startedAt,
+                closedAt: closedAt || props.closedAt,
+              })
+            : closedHistoryLabel({
+                startedAt: props.startedAt,
+                closedAt: props.closedAt,
+                turnStatus: props.turnStatus,
+              })}
+        </span>
+        <span className="fig-nora-activity-history-chevron" aria-hidden>
+          ▾
+        </span>
+      </summary>
       {error ? (
         <p>
           {error}{" "}
@@ -573,28 +590,24 @@ function NoraTurnActivityHistory(props: { href: string; fallback?: string | null
         </p>
       ) : null}
       {phase === "idle" && props.fallback ? <p>{props.fallback}</p> : null}
-      {phase === "empty" ? <p>Aucun événement durable pour ce tour.</p> : null}
-      {groups.map((group) => (
-        <div key={group.key} data-testid={`nora-activity-group-${group.key}`}>
-          <p>
-            {group.title} — {ACTIVITY_STATE_LABEL[group.state] ?? group.state}
-          </p>
-          {group.resultSummary ? <p>{group.resultSummary}</p> : null}
-          {group.details.length > 0 ? (
-            <ul>
-              {group.details.slice(0, visible).map((detail) => (
-                <li key={detail.key}>
-                  {detail.title} · {detail.coverage}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ))}
-      {groups.some((group) => group.details.length > visible) ? (
-        <button type="button" onClick={() => setVisible((count) => count + 40)}>
-          Afficher la suite
+      {phase === "empty" ? <p>Aucun événement enregistré pour ce tour.</p> : null}
+      {incomplete ? (
+        <button type="button" onClick={() => void load(true)}>
+          Continuer la lecture
         </button>
+      ) : null}
+      {phase === "ready" && events ? (
+        <NoraLiveActivity
+          mode="history"
+          active={false}
+          startedAt={startedAt}
+          closedAt={closedAt}
+          incomplete={incomplete}
+          events={events.map((event) => ({
+            ...event,
+            detail: event.detail ?? undefined,
+          }))}
+        />
       ) : null}
     </details>
   );

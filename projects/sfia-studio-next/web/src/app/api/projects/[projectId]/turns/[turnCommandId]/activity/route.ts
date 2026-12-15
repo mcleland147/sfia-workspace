@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   assertProjectTurnActivityAccess,
   listActivityEvents,
+  parseActivityReadQuery,
 } from "@/domains/conversation/activity-projection";
 import { requireStudioSession } from "@/domains/identity/session";
 import { studioErrorResponse } from "@/lib/http-errors";
@@ -19,13 +20,12 @@ export async function GET(
       projectId,
       turnCommandId,
     });
-    const url = new URL(req.url);
-    const afterRaw = url.searchParams.get("afterSequence");
-    const afterSequence = afterRaw != null ? Number(afterRaw) : undefined;
+    const read = parseActivityReadQuery(new URL(req.url));
     const result = await listActivityEvents({
       ownerPilotId: session.pilotId,
       turnCommandId,
-      afterSequence: Number.isFinite(afterSequence) ? afterSequence : undefined,
+      afterSequence: read.afterSequence,
+      limit: read.limit,
     });
     return NextResponse.json(result);
   } catch (e) {

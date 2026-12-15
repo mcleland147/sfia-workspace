@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ActivityChronology } from "@/components/figma/NoraLiveActivity";
 import {
   buildActivityGroups,
   projectNoraActivityBadge,
@@ -8,9 +11,14 @@ import {
   projectActivityLabel,
   activityReadStillApplies,
   interpretActivityHistoryPayload,
+  latestExpressedPurpose,
+  projectActivityPresentation,
+  publicQualificationGoal,
   projectMissionHeadline,
   resolveActivityDisplayHeadline,
+  ALLOCATION_FACT,
 } from "@/domains/conversation/activity-labels";
+import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
 
 describe("activity-labels functional completion", () => {
   it("contextualizes WEB discovery without claiming consultation", () => {
@@ -193,10 +201,7 @@ describe("activity-labels functional completion", () => {
     ];
     const groups = buildActivityGroups(events);
     const understand = groups.find((g) => g.key === "understand");
-    expect(understand?.title).toBe("Orientation du travail");
-    expect(understand?.description).toBe("");
-    expect(understand?.details).toEqual([]);
-    expect(understand?.resultSummary).toBeNull();
+    expect(understand).toBeUndefined();
     const sources = groups.find((g) => g.key === "sources");
     expect(sources?.resultSummary).toMatch(/consultée/i);
     expect(projectMissionHeadline(events)).toBe("Orientation du travail");
@@ -207,7 +212,7 @@ describe("activity-labels functional completion", () => {
         events,
         groupTitles: groups.map((g) => g.title),
       }),
-    ).toBe("Orientation du travail");
+    ).toBe("Nora prépare sa réponse");
   });
 
   it("projects compare_document_proposal with +/− line counters", () => {
@@ -292,6 +297,180 @@ describe("activity-labels functional completion", () => {
         groupTitles: groups.map((g) => g.title),
       }),
     ).toBeNull();
+  });
+
+  it("shows an expressed purpose instead of the generic orientation", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.objective",
+        summary: "Orientation du travail à partir de la demande du Pilote",
+        detail: { objective: "Orientation du travail à partir de la demande du Pilote", provisional: true },
+      },
+      {
+        sequence: 2,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Vérifier si un contrat enregistré est disponible",
+        detail: { activityPurpose: "Vérifier si un contrat enregistré est disponible" },
+      },
+      {
+        sequence: 3,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "allocation.admission",
+        summary: "Allocation admise gpt-6-luna",
+        detail: { admittedModel: "gpt-6-luna" },
+      },
+    ];
+    expect(latestExpressedPurpose(events)).toBe("Vérifier si un contrat enregistré est disponible");
+    expect(
+      resolveActivityDisplayHeadline({ active: true, events, groupTitles: [] }),
+    ).toBe("Vérifier si un contrat enregistré est disponible");
+    const groups = buildActivityGroups(events);
+    expect(groups.some((group) => group.key === "mission" || group.key.startsWith("mission:"))).toBe(
+      false,
+    );
+    expect(groups.some((group) => group.key === "allocation")).toBe(true);
+  });
+
+  it("shows each expressed purpose once across title, description and chronology", () => {
+    const events = [
+      {
+        sequence: 2,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "allocation.admission",
+        summary: "Allocation admise gpt-6-luna",
+        detail: { admittedModel: "gpt-6-luna", admittedEffort: "medium" },
+      },
+      {
+        sequence: 3,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Identifier le contrat Cursor existant",
+        detail: {
+          activityPurpose: "Identifier le contrat Cursor existant",
+          operation: "list_project_contracts",
+          operationId: "list_project_contracts:1",
+        },
+      },
+      {
+        sequence: 4,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Relire le contrat courant",
+        detail: {
+          activityPurpose: "Relire le contrat courant",
+          operation: "read_project_contract",
+          operationId: "read_project_contract:1",
+        },
+      },
+      {
+        sequence: 5,
+        nature: "COMPLETED" as const,
+        status: "COMPLETED",
+        phase: "nora.objective",
+        summary: "Intégrer le choix du blocage",
+        detail: { objective: "Intégrer le choix du blocage", provisional: false },
+      },
+      {
+        sequence: 7,
+        nature: "COMPLETED" as const,
+        status: "COMPLETED",
+        phase: "nora.contract.prepare",
+        summary: "Contrat DRAFT rctr_tcmd_4290ad5b-b54a-4fd2-acd5-64f1afd34a76 v3 préparé",
+        detail: { operation: "contract-prepare:tcmd" },
+      },
+    ];
+    const view = projectActivityPresentation({ active: false, events });
+    expect(view.title).toBe("Intégrer le choix du blocage");
+    expect(view.description).toBe("Relire le contrat courant");
+    expect(view.steps.map((step) => step.title)).toEqual([
+      "Identification des contrats",
+      "Consultation du contrat",
+      "Contrat préparé — Brouillon",
+    ]);
+    expect(view.steps.some((step) => step.title === view.title && step.description === view.description)).toBe(
+      false,
+    );
+    expect(view.steps.some((step) => step.title.includes("rctr_"))).toBe(false);
+    expect(view.steps[1]?.description).toBe("Relire le contrat courant");
+    expect(view.resources?.admittedModel).toBe("gpt-6-luna");
+    expect(view.resources?.requestedModel).toBeNull();
+    expect(view.resources?.appliedModel).toBeNull();
+    expect(view.resources?.effortLabel).toBe("moyen");
+    expect(view.steps.some((step) => /mission/i.test(step.title))).toBe(false);
+  });
+
+  it("uses a short Nora title and closes a consultation that returned a source", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Identifier le contrat",
+        detail: {
+          activityTitle: "Contrat révisé",
+          activityPurpose: "Identifier le contrat Cursor révisé",
+          operation: "list_project_contracts",
+          operationId: "list_project_contracts:1",
+        },
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "nora.source.contract",
+        summary: "Contrat courant",
+        detail: { operationId: "list_project_contracts:1", coverage: "CONSULTED" },
+      },
+      {
+        sequence: 3,
+        nature: "ANNOUNCED" as const,
+        status: "RUNNING",
+        phase: "nora.operation.engaged",
+        summary: "Lire la version actuelle",
+        detail: {
+          activityTitle: "Évaluation du contrat",
+          activityPurpose: "Lire la version actuelle du contrat",
+          operation: "read_project_contract",
+          operationId: "read_project_contract:2",
+        },
+      },
+    ];
+    const view = projectActivityPresentation({ active: true, events });
+    expect(view.title).toBe("Évaluation du contrat");
+    expect(view.description).toBe("Lire la version actuelle du contrat");
+    expect(view.steps.map((step) => step.title)).toEqual([
+      "Identification des contrats",
+      "Consultation du contrat",
+    ]);
+    expect(view.steps[0]?.state).toBe("current");
+    expect(view.steps[1]?.state).toBe("current");
+    const history = projectActivityPresentation({ active: false, events });
+    expect(history.steps[0]?.state).toBe("done");
+    expect(history.steps[0]?.description).toBe("Identifier le contrat Cursor révisé");
+    expect(history.steps[1]?.description).toBe("Lire la version actuelle du contrat");
+  });
+
+  it("keeps a Nora qualification goal and drops an echo of the request", () => {
+    expect(
+      publicQualificationGoal(
+        "Identifier les arbitrages avant la révision du contrat",
+        "que proposes-tu pour la suite",
+      ),
+    ).toBe("Identifier les arbitrages avant la révision du contrat");
+    expect(
+      publicQualificationGoal("que proposes-tu pour la suite ?", "que proposes-tu pour la suite ?"),
+    ).toBeNull();
+    expect(publicQualificationGoal("Orientation du travail", "suite")).toBeNull();
   });
 
   it("keeps a structured objective when the poller headline is an operation", () => {
@@ -438,14 +617,14 @@ describe("projectNoraActivityBadge", () => {
     ).toBe("Échec");
   });
 
-  it("keeps a limited step visible when the objective itself is complete", () => {
+  it("keeps a limited step local when the objective itself is complete", () => {
     expect(
       projectNoraActivityBadge({
         active: false,
         events: [objective("COMPLETED")],
         groups: [{ state: "limited" }],
       }),
-    ).toBe("Partiel");
+    ).toBe("Terminé");
   });
 
   it("reconciles a contract announcement with its recorded result", () => {
@@ -494,6 +673,376 @@ describe("projectNoraActivityBadge", () => {
         events: [{ phase: "nora.objective", nature: "COMPLETED", status: "COMPLETED" }],
         groups,
       }),
-    ).toBe("Partiel");
+    ).toBe("Terminé");
+  });
+});
+
+function presentPublic(
+  events: Array<{
+    sequence: number;
+    phase: string;
+    nature?: string;
+    status?: string;
+    summary?: string;
+    sourceRef?: string;
+    detail?: Record<string, unknown>;
+  }>,
+) {
+  return projectActivityPresentation({
+    active: false,
+    events: events.map((event) => ({
+      ...event,
+      detail: projectPublicActivityDetail(event.detail ?? {}),
+    })),
+  });
+}
+
+describe("cognitive allocation facts and tool-less work", () => {
+  it("states that a default admission is not a qualified hold", () => {
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        nature: "OBSERVED",
+        status: "COMPLETED",
+        detail: {
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "medium",
+          reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT", "COG_POLICY_VERSION_v0.2"],
+        },
+      },
+    ]);
+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.initial);
+  });
+
+  it("states a hold of the already admitted resource", () => {
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        nature: "OBSERVED",
+        status: "COMPLETED",
+        detail: { admittedModel: "gpt-6-luna", reasonCodes: ["RESOURCE_CONTINUITY_HOLD"] },
+      },
+    ]);
+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.hold);
+  });
+
+  it("states an admitted effort-only proposal and a refused proposal", () => {
+    const effort = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: {
+          proposedEffort: "high",
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "high",
+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
+        },
+      },
+    ]);
+    expect(effort.resources?.allocationFact).toBe(ALLOCATION_FACT.effort);
+    expect(effort.resources?.proposedEffortLabel).toBe("élevé");
+    const refused = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: { reasonCodes: ["RESOURCE_CONTINUITY_HOLD_AFTER_REFUSAL"] },
+      },
+    ]);
+    expect(refused.resources?.allocationFact).toBe(ALLOCATION_FACT.refusedHeld);
+  });
+
+  it("does not attach another proposal to the admission being shown", () => {
+    const laterProposal = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: {
+          proposedEffort: "low",
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "low",
+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
+          workId: "cgw_a",
+        },
+      },
+      {
+        sequence: 2,
+        phase: "allocation.proposal",
+        detail: { proposedEffort: "high", workId: "cgw_a" },
+      },
+    ]);
+    expect(laterProposal.resources?.proposedEffortLabel).toBe("faible");
+    expect(laterProposal.resources?.allocationFact).toBe(ALLOCATION_FACT.effort);
+
+    const freshAdmission = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: {
+          proposedEffort: "high",
+          admittedEffort: "high",
+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
+        },
+      },
+      {
+        sequence: 2,
+        phase: "allocation.proposal",
+        detail: { proposedEffort: "high" },
+      },
+      {
+        sequence: 3,
+        phase: "allocation.admission",
+        detail: {
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "medium",
+          reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT"],
+        },
+      },
+    ]);
+    expect(freshAdmission.resources?.proposedEffortLabel).toBeNull();
+    expect(freshAdmission.resources?.allocationFact).toBe(ALLOCATION_FACT.initial);
+    expect(freshAdmission.resources?.effortLabel).toBe("moyen");
+
+    const refused = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: {
+          proposedEffort: "low",
+          admittedEffort: "low",
+          reasonCodes: ["RESOURCE_CONTINUITY_HOLD"],
+        },
+      },
+      {
+        sequence: 2,
+        phase: "allocation.refusal",
+        detail: {
+          proposedEffort: "max",
+          reasonCodes: ["RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION"],
+        },
+      },
+    ]);
+    expect(refused.resources?.allocationFact).toBe(ALLOCATION_FACT.refused);
+    expect(refused.resources?.proposedEffortLabel).toBe("maximal");
+    expect(refused.resources?.effortLabel).toBeNull();
+  });
+
+  it("does not publish raw reason codes or an unauthorized allocation sentence", () => {
+    const forged = projectPublicActivityDetail({
+      allocationFact: "Nora a validé la suffisance cognitive",
+      reasonCodes: "RESOURCE_CONTINUITY_DEFAULT",
+      ownerToken: "secret-token",
+    });
+    expect(forged.allocationFact).toBeUndefined();
+    expect(forged.reasonCodes).toBeUndefined();
+    expect(forged.ownerToken).toBeUndefined();
+    const view = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "allocation.admission",
+          detail: forged,
+        },
+      ],
+    });
+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.undocumented);
+  });
+
+  it("shows one attested cognitive step when no tool was consulted", () => {
+    const view = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "nora.objective",
+          nature: "OBSERVED",
+          status: "COMPLETED",
+          detail: { objective: "Challenger l'architecture de synchronisation" },
+        },
+      ],
+    });
+    expect(view.steps).toHaveLength(1);
+    expect(view.steps[0]?.description).toBe("Travail cognitif sans consultation d'outil");
+    expect(view.steps[0]?.title).toMatch(/architecture/);
+  });
+
+  it("keeps a long cognitive objective intact behind a neutral title", () => {
+    const objective =
+      "Challenger l'architecture existante de synchronisation, comparer les approches possibles et recommander une trajectoire tenable pour la suite du projet.";
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.objective",
+        status: "COMPLETED",
+        detail: { objective, provisional: false },
+      },
+    ]);
+    expect(objective.length).toBeGreaterThan(80);
+    expect(view.steps[0]?.title).toBe("Travail cognitif");
+    expect(view.steps[0]?.description).toContain(objective);
+    expect(view.steps[0]?.description).toContain("Travail cognitif sans consultation d'outil");
+    expect(view.steps[0]?.title).not.toBe(objective.slice(0, 160));
+  });
+
+  it("uses an attested short title when the objective is long", () => {
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.objective",
+        status: "COMPLETED",
+        detail: {
+          objective: "x".repeat(120),
+          activityTitle: "Recommandation architecturale",
+          provisional: false,
+        },
+      },
+    ]);
+    expect(view.steps[0]?.title).toBe("Recommandation architecturale");
+    expect(view.steps[0]?.description).toContain("x".repeat(120));
+  });
+});
+
+describe("contextual operation titles", () => {
+  const read = (sequence: number, operationId: string, title: string, path: string, coverage = "CONSULTED") => ({
+    sequence,
+    phase: "nora.source.git",
+    status: coverage === "DENIED" ? "FAILED" : "COMPLETED",
+    sourceRef: `git-file:arepo_x:${path}@main`,
+    summary: `Consultation Git — ${title}`,
+    detail: {
+      operation: "read_git_file",
+      operationId,
+      title,
+      ref: `git-file:arepo_x:${path}@main`,
+      coverage,
+      kind: "GIT",
+      activityPurpose: "Comprendre le fichier",
+    },
+  });
+
+  it("names a git read from the structured file, including when the source arrives after engagement", () => {
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.operation.engaged",
+        status: "RUNNING",
+        detail: {
+          operation: "read_git_file",
+          operationId: "op-readme",
+          activityPurpose: "Comprendre les usages déclarés",
+        },
+      },
+      read(2, "op-readme", "README.md", "README.md"),
+    ]);
+    expect(view.steps).toHaveLength(1);
+    expect(view.steps[0]?.key).toBe("op-readme");
+    expect(view.steps[0]?.title).toBe("Lecture — README.md");
+    expect(view.steps[0]?.description).toMatch(/usages/);
+    expect(view.steps[0]?.details[0]?.title).toBe("Git — README.md");
+  });
+
+  it("summarizes several sources and keeps an unknown read generic", () => {
+    const many = presentPublic([
+      read(1, "op", "README.md", "README.md"),
+      read(2, "op", "package.json", "package.json"),
+      read(3, "op", "cli.js", "src/cli.js"),
+    ]);
+    expect(many.steps[0]?.title).toBe("Lecture — README.md et 2 autres");
+    expect(many.steps[0]?.details).toHaveLength(3);
+    const unknown = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.operation.engaged",
+        status: "RUNNING",
+        detail: { operation: "read_git_file", operationId: "op-unknown" },
+      },
+    ]);
+    expect(unknown.steps[0]?.title).toBe("Lecture d'un fichier");
+  });
+
+  it("does not present an inaccessible source as consulted and disambiguates homonyms", () => {
+    const denied = presentPublic([read(1, "op-denied", "package-lock.json", "package-lock.json", "DENIED")]);
+    expect(denied.steps[0]?.title).toBe("Lecture inaccessible — package-lock.json");
+    expect(denied.steps[0]?.title).not.toMatch(/consult/);
+    const twins = presentPublic([
+      read(1, "op-a", "index.ts", "src/a/index.ts"),
+      read(2, "op-b", "index.ts", "src/b/index.ts"),
+    ]);
+    expect(twins.steps.map((step) => step.title)).toEqual([
+      "Lecture — src/a/index.ts",
+      "Lecture — src/b/index.ts",
+    ]);
+  });
+
+  it("names a document, a web search, and truncates a long object without losing it", () => {
+    const long = `${"Analyse ".repeat(20)}v2`;
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.source.d4",
+        status: "COMPLETED",
+        detail: {
+          operation: "read_project_document_revision",
+          operationId: "op-doc",
+          title: "Analyse d'impact v2",
+          ref: "document:doc_1/revision:drev_1",
+          coverage: "CONSULTED",
+          kind: "D4",
+        },
+      },
+      {
+        sequence: 2,
+        phase: "nora.source.web",
+        status: "COMPLETED",
+        detail: {
+          operation: "public_web_search",
+          operationId: "op-web",
+          title: "Tarif public",
+          coverage: "DISCOVERED",
+          kind: "WEB",
+        },
+      },
+      {
+        sequence: 3,
+        phase: "nora.source.d4",
+        status: "COMPLETED",
+        detail: {
+          operation: "read_project_document_revision",
+          operationId: "op-long",
+          title: long,
+          coverage: "CONSULTED",
+          kind: "D4",
+        },
+      },
+    ]);
+    expect(view.steps[0]?.title).toBe("Consultation — Analyse d'impact v2");
+    expect(view.steps[1]?.title).toBe("Recherche — Tarif public");
+    expect(view.steps[2]?.title.endsWith("…")).toBe(true);
+    expect(view.steps[2]?.title.length).toBeLessThan(long.length);
+    expect(view.steps[2]?.details[0]?.title).toContain(long);
+  });
+
+  it("renders the collapsed contextual title through the chronology component", () => {
+    const view = presentPublic([read(2, "op-readme", "README.md", "README.md")]);
+    const html = renderToStaticMarkup(
+      createElement(ActivityChronology, {
+        events: [
+          {
+            sequence: 2,
+            phase: "nora.source.git",
+            nature: "OBSERVED",
+            status: "COMPLETED",
+            summary: "Consultation Git — README.md",
+            detail: projectPublicActivityDetail(read(2, "op-readme", "README.md", "README.md").detail),
+          },
+        ],
+      }),
+    );
+    expect(view.steps[0]?.title).toBe("Lecture — README.md");
+    expect(html).toContain("Lecture — README.md");
+    expect(html).toContain("aria-expanded=\"false\"");
+    expect(html).not.toContain("Git — README.md");
   });
 });

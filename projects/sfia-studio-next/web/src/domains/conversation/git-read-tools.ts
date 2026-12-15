@@ -1,3 +1,4 @@
+import { defineObservedReadTool } from "./activity-purpose";
 import {
   FILE_ABSENT_AT_VERIFIED_REF,
   NOT_A_DIRECTORY,
@@ -341,11 +342,10 @@ export function classifyReadGitFileFailure(e: unknown): ClassifiedGitReadFailure
 }
 
 export async function buildNoraGitReadTools(scope: GitToolScope) {
-  const { tool } = await import("@openai/agents");
   const { z } = await import("zod");
 
   return [
-    tool({
+    defineObservedReadTool({
       name: "list_project_git_sources",
       description:
         "List Git repositories attached to the current project (read-only). Requires explicit project binding.",
@@ -426,7 +426,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         return { ...payload, charsCharged };
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "read_git_file",
       description:
         "Read a bounded file from an attached Git repo. ref is mandatory — never assume main. " +
@@ -799,7 +799,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         }
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "read_git_pdf",
       description:
         "Read or search an authorized Git PDF (D9 gates). Prefer after read_git_file identifies contentKind=pdf. " +
@@ -1015,7 +1015,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         }
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "list_git_refs",
       description: "List known refs for a repository attached to the project (bounded).",
       parameters: z.object({
@@ -1038,7 +1038,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         return { ...payload, charsCharged };
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "list_git_directory",
       description:
         "List immediate children of a directory in an attached Git repo (non-recursive, bounded). " +
@@ -1099,7 +1099,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         }
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "read_git_pull_request",
       description:
         "Read live pull-request metadata from an attached GitHub repository (READ only). " +
@@ -1181,7 +1181,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         }
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "list_git_pull_requests",
       description:
         "List or find live pull requests on an attached GitHub repository (READ only, bounded). " +
@@ -1241,7 +1241,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         }
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "list_git_pull_request_files",
       description:
         "List changed files for a live pull request (READ only, bounded). " +
@@ -1309,7 +1309,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         }
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "read_git_commit",
       description:
         "Read metadata for one commit (SHA or resolvable ref): author/committer dates, message, parents, " +
@@ -1364,7 +1364,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         }
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "compare_git_refs",
       description:
         "Compare two refs/commits (base...head): ahead/behind counts, compare status, bounded file list " +
@@ -1417,7 +1417,7 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
         }
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "read_git_commit_status",
       description:
         "Read combined commit status and bounded check-runs for a commit/ref (READ). " +

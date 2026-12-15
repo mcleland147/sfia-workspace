@@ -1,6 +1,7 @@
 /**
  * Agents SDK wrappers for O-01 history tools. Scope closed over server identities.
  */
+import { defineObservedReadTool } from "./activity-purpose";
 import {
   readConversationMessages,
   resolveAuthorizedHistoryScope,
@@ -42,7 +43,6 @@ export function fitBudget<T extends { coverage: string; reason?: string | null }
 }
 
 export async function buildNoraHistoryTools(scope: HistoryToolScope) {
-  const { tool } = await import("@openai/agents");
   const { z } = await import("zod");
 
   let cachedScope: AuthorizedHistoryScope | null = null;
@@ -60,7 +60,7 @@ export async function buildNoraHistoryTools(scope: HistoryToolScope) {
   }
 
   return [
-    tool({
+    defineObservedReadTool({
       name: "search_conversation_history",
       description:
         "Walk authorized conversation history. The preview is a locator, not the message: totalLength and matchOffset say when the useful text is further on. coverage PARTIAL means the message continues. Read it with read_conversation_messages. An empty query walks the journal; a query is not an exclusivity filter.",
@@ -92,7 +92,7 @@ export async function buildNoraHistoryTools(scope: HistoryToolScope) {
         return fitBudget(scope, result);
       },
     }),
-    tool({
+    defineObservedReadTool({
       name: "read_conversation_messages",
       description:
         "Read the exact text of authorized messages. A search preview never replaces this call. Omit the fragment to read the whole message. Use fragmentStart and fragmentEnd only to continue a message that is longer than one response.",

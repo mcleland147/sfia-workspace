@@ -1226,6 +1226,13 @@ export const providerUsageObservations = pgTable(
     idempotencyKey: text("idempotency_key").notNull(),
     errorCategory: text("error_category"),
     limitsJson: jsonb("limits_json").$type<string[]>().notNull().default([]),
+    /** TRA-01 — stable run/operation scope. Null on historical rows. */
+    accountingScopeId: text("accounting_scope_id"),
+    /** CONTRIBUTION is additive. DETAIL is not. Null keeps historical semantics. */
+    accountingRole: text("accounting_role"),
+    /** Observed consumption instant when known. Never a backfilled createdAt. */
+    observedAt: timestamp("observed_at", { withTimezone: true }),
+    observationContext: jsonb("observation_context").$type<Record<string, unknown> | null>(),
   },
   (t) => [
     uniqueIndex("provider_usage_observations_idempotency_uidx").on(t.idempotencyKey),
@@ -1236,6 +1243,10 @@ export const providerUsageObservations = pgTable(
     ),
     index("provider_usage_observations_cognitive_work_idx").on(t.cognitiveWorkId),
     index("provider_usage_observations_project_created_idx").on(t.projectId, t.createdAt),
+    index("provider_usage_observations_lane_accounting_scope_idx").on(
+      t.lane,
+      t.accountingScopeId,
+    ),
   ],
 );
 

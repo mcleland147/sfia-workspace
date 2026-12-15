@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   _claimBoundedProofProviderOpenForTests,
+  _getDictationSessionForTests,
   _resetDictationSessionsForTests,
   appendDictationAudio,
   buildTranscriptionSessionUpdate,
@@ -12,10 +13,25 @@ import {
   describeDictationProviderFailure,
   finalizeDictationSession,
   transcriptionSocketHeaders,
+  type DictationTransportLifecycle,
   type RealtimeTransport,
 } from "@/domains/conversation/composer-dictation-session";
 import { admitDictationProviderEmission } from "@/domains/conversation/composer-dictation-admission";
 import { openAiKeyFingerprint } from "@/lib/openai-lane-guard";
+import * as usageAccounting from "@/domains/conversation/usage-accounting";
+
+function liveDictationEnv(): NodeJS.ProcessEnv {
+  const key = "sk-dictation-unit-not-a-provider-call";
+  return {
+    NODE_ENV: "test",
+    SFIA_COMPOSER_DICTATION: "1",
+    STUDIO_LANE: "DEV",
+    SFIA_DICTATION_TRANSPORT: "live",
+    VITEST: "true",
+    OPENAI_API_KEY: key,
+    SFIA_OPENAI_EXPECTED_KEY_FP: openAiKeyFingerprint(key),
+  };
+}
 
 function delayedCommitTransport(delayMs = 75): {
   transport: RealtimeTransport;
@@ -1231,6 +1247,92 @@ describe("GA transcription transport", () => {
     });
     expect(closed).toBe(true);
   });
+
+  it("delivers a provider event that arrives before the listener is attached", async () => {
+    const listeners = new Map<string, Array<(...args: unknown[]) => void>>();
+    const ws = {
+      readyState: 0,
+      send: () => undefined,
+      close: () => undefined,
+      once: (event: string, cb: (...args: unknown[]) => void) => {
+        const list = listeners.get(event) ?? [];
+        list.push(cb);
+        listeners.set(event, list);
+        if (event === "open") queueMicrotask(() => cb());
+      },
+      on: (event: string, cb: (...args: unknown[]) => void) => {
+        const list = listeners.get(event) ?? [];
+        list.push(cb);
+        listeners.set(event, list);
+        if (event === "message") {
+          cb(JSON.stringify({ type: "session.created" }));
+        }
+      },
+    };
+    const transport = await connectTranscriptionSocket(ws, 1_000);
+    const seen: string[] = [];
+    transport.onEvent((event) => seen.push(String(event.type)));
+    expect(seen).toEqual(["session.created"]);
+  });
+
+  it("rejects a close that arrives before the socket opens", async () => {
+    const ws = {
+      readyState: 0,
+      send: () => undefined,
+      close: () => undefined,
+      once: (event: string, cb: (...args: unknown[]) => void) => {
+        if (event === "close") queueMicrotask(() => cb());
+      },
+      on: () => undefined,
+    };
+    await expect(connectTranscriptionSocket(ws, 5_000)).rejects.toMatchObject({
+      code: "TRANSPORT_CLOSED",
+    });
+  });
+
+  it("reports a send attempted while the socket is closed", async () => {
+    const ws = {
+      readyState: 1,
+      send: () => undefined,
+      close: () => undefined,
+      once: (event: string, cb: (...args: unknown[]) => void) => {
+        if (event === "open") queueMicrotask(() => cb());
+      },
+      on: () => undefined,
+    };
+    const transport = await connectTranscriptionSocket(ws, 1_000);
+    ws.readyState = 3;
+    const seen: string[] = [];
+    transport.onLifecycle?.((event) => seen.push(event.code));
+    expect(transport.send({ type: "session.update" })).toBe(false);
+    expect(seen).toEqual(["TRANSPORT_NOT_OPEN"]);
+  });
+
+  it("logs a malformed frame without its raw contents", async () => {
+    const raw = "not-json secret-audio sk-live-should-not-appear";
+    const errors: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
+      errors.push(args.map(String).join(" "));
+    });
+    const ws = {
+      readyState: 1,
+      send: () => undefined,
+      close: () => undefined,
+      once: (event: string, cb: (...args: unknown[]) => void) => {
+        if (event === "open") queueMicrotask(() => cb());
+      },
+      on: (event: string, cb: (...args: unknown[]) => void) => {
+        if (event === "message") cb(raw);
+      },
+    };
+    await connectTranscriptionSocket(ws, 1_000);
+    spy.mockRestore();
+    const line = errors.find((entry) => entry.includes("MALFORMED_FRAME"));
+    expect(line).toBeTruthy();
+    expect(line).not.toContain("secret-audio");
+    expect(line).not.toContain("sk-live");
+    expect(line).not.toContain("not-json");
+  });
 });
 
 describe("dictation transport lifecycle", () => {
@@ -1247,20 +1349,22 @@ describe("dictation transport lifecycle", () => {
   });
 
   it("fails an open session when the socket closes and ignores a later transcript", async () => {
-    let lifecycle: ((event: { code: string; message: string }) => void) | null = null;
-    let handler: ((event: Record<string, unknown>) => void) | null = null;
+    const slot: {
+      lifecycle: ((event: DictationTransportLifecycle) => void) | null;
+      handler: ((event: Record<string, unknown>) => void) | null;
+    } = { lifecycle: null, handler: null };
     const transport: RealtimeTransport = {
       send: (payload) => {
         if (payload.type === "session.update") {
-          queueMicrotask(() => handler?.({ type: "session.updated" }));
+          queueMicrotask(() => slot.handler?.({ type: "session.updated" }));
         }
       },
       close: () => undefined,
       onEvent: (next) => {
-        handler = next;
+        slot.handler = next;
       },
       onLifecycle: (next) => {
-        lifecycle = next;
+        slot.lifecycle = next;
       },
     };
     const created = await createDictationSession({
@@ -1272,16 +1376,16 @@ describe("dictation transport lifecycle", () => {
     });
     expect(created.ok).toBe(true);
     if (!created.ok) return;
-    lifecycle?.({ code: "TRANSPORT_CLOSED", message: "socket closed" });
+    slot.lifecycle?.({ code: "TRANSPORT_CLOSED", message: "socket closed" });
     expect(created.session.status).toBe("failed");
     expect(created.session.errorCode).toBe("TRANSPORT_CLOSED");
-    handler?.({
+    slot.handler?.({
       type: "conversation.item.input_audio_transcription.delta",
       item_id: "late",
       delta: "tardif",
     });
     expect(created.session.draft.provisionalByItem.late).toBeUndefined();
-    lifecycle?.({ code: "TRANSPORT_CLOSED", message: "again" });
+    slot.lifecycle?.({ code: "TRANSPORT_CLOSED", message: "again" });
     expect(created.session.status).toBe("failed");
   });
 
@@ -1319,5 +1423,431 @@ describe("dictation transport lifecycle", () => {
     if (created.ok) return;
     expect(created.code).toBe("SESSION_PARAMETER_INVALID");
     expect(created.message).not.toContain("[object Object]");
+  });
+});
+
+describe("dictation provider contact", () => {
+  beforeEach(() => {
+    _resetDictationSessionsForTests();
+  });
+
+  afterEach(() => {
+    _resetDictationSessionsForTests();
+    vi.restoreAllMocks();
+  });
+
+  function observationSpy() {
+    return vi.spyOn(usageAccounting, "recordProviderUsageObservation").mockResolvedValue({
+      inserted: true,
+      id: "obs-unit",
+    });
+  }
+
+  it("returns an early provider refusal without waiting ten seconds", async () => {
+    const spy = observationSpy();
+    const ws = {
+      readyState: 1,
+      send: () => undefined,
+      close: () => {
+        ws.readyState = 3;
+      },
+      once: (event: string, cb: (...args: unknown[]) => void) => {
+        if (event === "open") queueMicrotask(() => cb());
+      },
+      on: (event: string, cb: (...args: unknown[]) => void) => {
+        if (event === "message") {
+          cb(
+            JSON.stringify({
+              type: "error",
+              error: {
+                type: "invalid_request_error",
+                code: "invalid_value",
+                message: "rejected",
+                param: "session.type",
+              },
+            }),
+          );
+        }
+      },
+    };
+    const transport = await connectTranscriptionSocket(ws, 1_000);
+    const started = Date.now();
+    const created = await createDictationSession({
+      pilotId: "pilot-early-error",
+      projectId: "proj-early-error",
+      conversationKey: "proj-early-error",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async () => transport,
+    });
+    expect(Date.now() - started).toBeLessThan(1_500);
+    expect(created.ok).toBe(false);
+    if (created.ok) return;
+    expect(created.code).toBe("SESSION_PARAMETER_INVALID");
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    const input = spy.mock.calls[0]?.[0];
+    expect(input?.observationContext?.contact).toBe("CONFIRMED");
+    expect(input?.modelApplied).toBeNull();
+    expect(input?.errorCategory).toBe("SESSION_PARAMETER_INVALID");
+    expect(input?.accountingRole).toBe("DETAIL");
+    expect(input?.estimatedCostUsd).toBeNull();
+    expect(input?.costCoverage).toBe("UNKNOWN");
+    expect(input?.limits).toContain("CONFIG_NOT_ACCEPTED");
+    expect(input?.limits).toContain("COST_NOT_ATTESTED");
+    expect(input?.limits).not.toContain("HTTP_ATTEMPT_CORRELATION_ONLY");
+    expect(input?.granularity).toBe("SERVICE_SESSION");
+    expect(input?.accountingScopeId).toMatch(/^dict:/);
+  });
+
+  it("keeps a live attempt with no provider event uncertain", async () => {
+    const spy = observationSpy();
+    let captured = "";
+    let resolveTransport: (transport: RealtimeTransport) => void = () => undefined;
+    const gate = new Promise<RealtimeTransport>((resolve) => {
+      resolveTransport = resolve;
+    });
+    const pending = createDictationSession({
+      pilotId: "pilot-uncertain",
+      projectId: "proj-uncertain",
+      conversationKey: "proj-uncertain",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async (input) => {
+        captured = input.sessionId;
+        return gate;
+      },
+    });
+    await new Promise((r) => setTimeout(r, 5));
+    cancelDictationSession({
+      sessionId: captured,
+      pilotId: "pilot-uncertain",
+      projectId: "proj-uncertain",
+    });
+    resolveTransport({
+      send: () => false,
+      close: () => undefined,
+      onEvent: () => undefined,
+    });
+    const created = await pending;
+    expect(created.ok).toBe(false);
+    if (created.ok) return;
+    expect(created.code).toBe("CANCELLED_DURING_OPEN");
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    const input = spy.mock.calls[0]?.[0];
+    expect(input?.observationContext?.contact).toBe("UNCERTAIN");
+    expect(input?.observationContext?.detailReason).toBe("NO_CONTACT");
+    expect(input?.accountingRole).toBe("DETAIL");
+    expect(input?.estimatedCostUsd).toBeNull();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not treat a closed-socket send as an open session", async () => {
+    const started = Date.now();
+    const created = await createDictationSession({
+      pilotId: "pilot-not-open",
+      projectId: "proj-not-open",
+      conversationKey: "proj-not-open",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async () => ({
+        send: () => false,
+        close: () => undefined,
+        onEvent: () => undefined,
+      }),
+    });
+    expect(Date.now() - started).toBeLessThan(1_500);
+    expect(created.ok).toBe(false);
+    if (created.ok) return;
+    expect(created.code).toBe("TRANSPORT_NOT_OPEN");
+  });
+
+  it("rejects a session.updated that does not match the requested transcription", async () => {
+    let handler: ((event: Record<string, unknown>) => void) | null = null;
+    const created = await createDictationSession({
+      pilotId: "pilot-mismatch",
+      projectId: "proj-mismatch",
+      conversationKey: "proj-mismatch",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async () => ({
+        send: (payload) => {
+          if (payload.type === "session.update") {
+            queueMicrotask(() =>
+              handler?.({
+                type: "session.updated",
+                session: { type: "realtime", model: "gpt-realtime" },
+              }),
+            );
+          }
+          return true;
+        },
+        close: () => undefined,
+        onEvent: (next) => {
+          handler = next;
+        },
+      }),
+    });
+    expect(created.ok).toBe(false);
+    if (created.ok) return;
+    expect(created.code).toBe("SESSION_CONFIGURATION_MISMATCH");
+  });
+
+  it("accepts session.updated only when it matches the requested transcription", async () => {
+    let handler: ((event: Record<string, unknown>) => void) | null = null;
+    const created = await createDictationSession({
+      pilotId: "pilot-match",
+      projectId: "proj-match",
+      conversationKey: "proj-match",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async () => ({
+        send: (payload) => {
+          if (payload.type === "session.update") {
+            queueMicrotask(() =>
+              handler?.({
+                type: "session.created",
+              }),
+            );
+            queueMicrotask(() =>
+              handler?.({
+                type: "session.updated",
+                session: {
+                  type: "transcription",
+                  audio: {
+                    input: {
+                      format: { type: "audio/pcm", rate: 24000 },
+                      transcription: { model: "gpt-live-transcribe", languages: ["fr"] },
+                      turn_detection: null,
+                    },
+                  },
+                },
+              }),
+            );
+          }
+          return true;
+        },
+        close: () => undefined,
+        onEvent: (next) => {
+          handler = next;
+        },
+      }),
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.session.status).toBe("open");
+    expect(created.session.providerConfigured).toBe(true);
+    expect(created.session.providerContact).toBe("CONFIRMED");
+    expect(created.session.modelApplied).toBe("gpt-live-transcribe");
+  });
+
+  it("records an accepted configuration without audio as detail, not a known cost", async () => {
+    const spy = observationSpy();
+    let handler: ((event: Record<string, unknown>) => void) | null = null;
+    const created = await createDictationSession({
+      pilotId: "pilot-no-audio",
+      projectId: "proj-no-audio",
+      conversationKey: "proj-no-audio",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async () => ({
+        send: (payload) => {
+          if (payload.type === "session.update") {
+            queueMicrotask(() => handler?.({ type: "session.updated" }));
+          }
+          return true;
+        },
+        close: () => undefined,
+        onEvent: (next) => {
+          handler = next;
+        },
+      }),
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.session.providerConfigured).toBe(true);
+    expect(created.session.pcmBytesSent).toBe(0);
+    cancelDictationSession({
+      sessionId: created.session.sessionId,
+      pilotId: "pilot-no-audio",
+      projectId: "proj-no-audio",
+    });
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    const input = spy.mock.calls[0]?.[0];
+    expect(input?.observationContext?.contact).toBe("CONFIRMED");
+    expect(input?.modelApplied).toBe("UNVERIFIED");
+    expect(input?.accountingRole).toBe("DETAIL");
+    expect(input?.estimatedCostUsd).toBeNull();
+    expect(input?.costCoverage).toBe("UNKNOWN");
+    expect(input?.limits).toContain("CONFIG_ACCEPTED");
+    expect(input?.limits).toContain("COST_NOT_ATTESTED");
+    expect(input?.limits).toContain("PCM_SENT_UNATTESTED");
+  });
+
+  it("records one contribution when sent audio produced a transcript", async () => {
+    const spy = observationSpy();
+    let handler: ((event: Record<string, unknown>) => void) | null = null;
+    const created = await createDictationSession({
+      pilotId: "pilot-transcript",
+      projectId: "proj-transcript",
+      conversationKey: "proj-transcript",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async () => ({
+        send: (payload) => {
+          if (payload.type === "session.update") {
+            queueMicrotask(() =>
+              handler?.({
+                type: "session.updated",
+                session: {
+                  type: "transcription",
+                  audio: {
+                    input: {
+                      transcription: { model: "gpt-live-transcribe" },
+                    },
+                  },
+                },
+              }),
+            );
+          }
+          if (payload.type === "input_audio_buffer.commit") {
+            queueMicrotask(() => {
+              handler?.({ type: "input_audio_buffer.committed", item_id: "said" });
+              handler?.({
+                type: "conversation.item.input_audio_transcription.completed",
+                item_id: "said",
+                transcript: "phrase de test",
+              });
+            });
+          }
+          return true;
+        },
+        close: () => undefined,
+        onEvent: (next) => {
+          handler = next;
+        },
+      }),
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const appended = appendDictationAudio({
+      sessionId: created.session.sessionId,
+      pilotId: "pilot-transcript",
+      projectId: "proj-transcript",
+      pcmBase64: Buffer.alloc(3200, 1).toString("base64"),
+      seq: 0,
+    });
+    expect(appended.ok).toBe(true);
+    expect(created.session.pcmBytesSent).toBe(3200);
+    const fin = await finalizeDictationSession({
+      sessionId: created.session.sessionId,
+      pilotId: "pilot-transcript",
+      projectId: "proj-transcript",
+    });
+    expect(fin.ok).toBe(true);
+    if (!fin.ok) return;
+    expect(fin.transcript).toContain("phrase de test");
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    expect(spy).toHaveBeenCalledTimes(1);
+    const input = spy.mock.calls[0]?.[0];
+    expect(input?.observationContext?.contact).toBe("CONFIRMED");
+    expect(input?.modelApplied).toBe("gpt-live-transcribe");
+    expect(input?.accountingRole).toBe("CONTRIBUTION");
+    expect(input?.estimatedCostUsd).toBeGreaterThan(0);
+    expect(input?.costCoverage).toBe("PARTIAL");
+    expect(input?.inputTokens).toBeNull();
+    expect(input?.outputTokens).toBeNull();
+    expect(input?.limits).toContain("COST_ESTIMATE_NOT_INVOICE");
+    expect(input?.limits).toContain("PROVIDER_USAGE_UNREPORTED");
+    expect(input?.observationContext?.serviceMeasures?.audioBasis).toBe("PCM_SENT");
+  });
+
+  it("ignores a late session.updated after the attempt has failed", async () => {
+    const slot: {
+      handler: ((event: Record<string, unknown>) => void) | null;
+      lifecycle: ((event: DictationTransportLifecycle) => void) | null;
+      sessionId: string;
+    } = { handler: null, lifecycle: null, sessionId: "" };
+    const created = await createDictationSession({
+      pilotId: "pilot-late",
+      projectId: "proj-late",
+      conversationKey: "proj-late",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async (input) => {
+        slot.sessionId = input.sessionId;
+        return {
+          send: (payload: Record<string, unknown>) => {
+            if (payload.type === "session.update") {
+              queueMicrotask(() =>
+                slot.lifecycle?.({ code: "TRANSPORT_CLOSED", message: "socket closed" }),
+              );
+            }
+            return true;
+          },
+          close: () => undefined,
+          onEvent: (next: (event: Record<string, unknown>) => void) => {
+            slot.handler = next;
+          },
+          onLifecycle: (next: (event: DictationTransportLifecycle) => void) => {
+            slot.lifecycle = next;
+          },
+        };
+      },
+    });
+    expect(created.ok).toBe(false);
+    if (created.ok) return;
+    expect(created.code).toBe("TRANSPORT_CLOSED");
+    const session = _getDictationSessionForTests(slot.sessionId);
+    expect(session?.status).toBe("failed");
+    expect(session?.providerConfigured).toBe(false);
+    expect(session?.providerContact).toBe("UNCERTAIN");
+    slot.handler?.({
+      type: "session.updated",
+      session: { type: "transcription", model: "gpt-live-transcribe" },
+    });
+    slot.handler?.({
+      type: "conversation.item.input_audio_transcription.delta",
+      item_id: "late",
+      delta: "trop tard",
+    });
+    expect(session?.status).toBe("failed");
+    expect(session?.providerConfigured).toBe(false);
+    expect(session?.providerContact).toBe("UNCERTAIN");
+    expect(session?.draft.provisionalByItem.late).toBeUndefined();
+  });
+
+  it("keeps substituted transport at contact NONE", async () => {
+    const spy = observationSpy();
+    const mock = mockTransport();
+    const created = await createDictationSession({
+      pilotId: "pilot-sub",
+      projectId: "proj-sub",
+      conversationKey: "proj-sub",
+      baselineDraft: "",
+      env: {
+        NODE_ENV: "test",
+        SFIA_COMPOSER_DICTATION: "1",
+        STUDIO_LANE: "DEV",
+        SFIA_DICTATION_TRANSPORT: "fixture",
+        VITEST: "true",
+      },
+      transportFactory: async () => mock.transport,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.session.providerContact).toBe("NONE");
+    expect(created.session.providerConfigured).toBe(true);
+    cancelDictationSession({
+      sessionId: created.session.sessionId,
+      pilotId: "pilot-sub",
+      projectId: "proj-sub",
+    });
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    const input = spy.mock.calls[0]?.[0];
+    expect(input?.observationContext?.contact).toBe("NONE");
+    expect(input?.observationContext?.mode).toBe("SUBSTITUTED");
+    expect(input?.accountingRole).toBe("DETAIL");
+    expect(input?.estimatedCostUsd).toBeNull();
+    expect(input?.limits).toContain("HTTP_ATTEMPT_CORRELATION_ONLY");
   });
 });

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { conversationTurnCommands, conversations, preparations } from "@/db/schema";
-import { listActivityEvents } from "@/domains/conversation/activity-projection";
+import { listActivityEvents, parseActivityReadQuery } from "@/domains/conversation/activity-projection";
 import { requireStudioSession } from "@/domains/identity/session";
 import { StudioError, studioErrorResponse } from "@/lib/http-errors";
 
@@ -57,13 +57,12 @@ export async function GET(
       throw new StudioError("ACCESS_DENIED", "Tour hors préparation");
     }
 
-    const url = new URL(req.url);
-    const afterRaw = url.searchParams.get("afterSequence");
-    const afterSequence = afterRaw != null ? Number(afterRaw) : undefined;
+    const read = parseActivityReadQuery(new URL(req.url));
     const result = await listActivityEvents({
       ownerPilotId: session.pilotId,
       turnCommandId,
-      afterSequence: Number.isFinite(afterSequence) ? afterSequence : undefined,
+      afterSequence: read.afterSequence,
+      limit: read.limit,
     });
     return NextResponse.json(result);
   } catch (e) {

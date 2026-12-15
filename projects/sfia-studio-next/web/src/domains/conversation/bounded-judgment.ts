@@ -330,6 +330,9 @@ export async function runBoundedJudgment(input: {
 }): Promise<BoundedJudgmentResult> {
   const req = input.request;
   const band = req.uncertaintyBand ?? { lo: 0.35, hi: 0.65 };
+  const { randomUUID } = await import("node:crypto");
+  const decisionsScopeId = `bj:${randomUUID()}`;
+  const fallbackScopeId = `bj:${randomUUID()}`;
   const inputText = `Evidence:\n${req.evidence}\n\nAnswer only the named question.`;
 
   let decisionsResult: BoundedJudgmentResult | null = null;
@@ -379,7 +382,7 @@ export async function runBoundedJudgment(input: {
         kind: req.kind,
       })
     ) {
-      await recordBoundedJudgmentFinops(decisionsResult);
+      await recordBoundedJudgmentFinops(decisionsResult, decisionsScopeId);
       return decisionsResult;
     }
   } catch (e) {
@@ -496,7 +499,7 @@ For predicate, value must be boolean true/false — never the strings "true"/"fa
         model: input.modelResponses ?? "gpt-6-luna",
       },
     };
-    await recordBoundedJudgmentFinops(fallbackResult);
+    await recordBoundedJudgmentFinops(fallbackResult, fallbackScopeId);
     return fallbackResult;
   } catch (e) {
     return {
@@ -515,35 +518,46 @@ For predicate, value must be boolean true/false — never the strings "true"/"fa
 
 async function recordBoundedJudgmentFinops(
   result: BoundedJudgmentResult,
+  accountingScopeId: string,
 ): Promise<void> {
   try {
-    const { randomUUID } = await import("node:crypto");
-    const { recordProviderUsageObservation, buildIdempotencyKey } = await import(
-      "@/domains/conversation/usage-accounting"
-    );
-    const attemptId = randomUUID();
+    const { recordProviderUsageObservation, buildIdempotencyKey, buildAccountingIdempotencyKey } =
+      await import("@/domains/conversation/usage-accounting");
+    const attemptId = accountingScopeId.slice(3);
+    const lane = process.env.STUDIO_LANE || "DEV";
     await recordProviderUsageObservation({
+      accountingScopeId,
+      accountingRole: "CONTRIBUTION",
+      attemptId,
       operation:
         result.source === "decisions"
           ? "bounded_judgment.decisions"
           : "bounded_judgment.responses_fallback",
       modelRequested: result.usage?.model ?? null,
-      modelApplied: result.usage?.model ?? null,
+      modelApplied: null,
       inputTokens: result.usage?.inputTokens ?? null,
       outputTokens: result.usage?.outputTokens ?? null,
       status: "succeeded",
       granularity: "REQUEST",
       costCoverage: "PARTIAL",
-      idempotencyKey: buildIdempotencyKey({
-        granularity: "REQUEST",
-        lane: process.env.STUDIO_LANE || "DEV",
-        operation: `bounded_judgment.${result.source}`,
-        attemptId,
-        callOrdinal: 0,
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId,
+        slot: "contribution:request:0",
       }),
+      legacyIdempotencyKeys: [
+        buildIdempotencyKey({
+          granularity: "REQUEST",
+          lane,
+          operation: `bounded_judgment.${result.source}`,
+          attemptId,
+          callOrdinal: 0,
+        }),
+      ],
       limits: [
         "NOT_D6_HUMAN_DECISION",
         "BOUNDED_JUDGMENT",
+        "MODEL_APPLIED_UNVERIFIED",
         result.source,
         `NAME_${result.name.slice(0, 40)}`,
       ],

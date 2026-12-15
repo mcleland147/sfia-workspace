@@ -35,6 +35,7 @@ import {
 } from "./provider-response-continuity";
 import {
   admitModelEffort,
+  conservativeAdmittedReservationUsd,
   getResourceCatalogEntry,
   type CognitiveEffort,
   type CognitiveModelId,
@@ -157,6 +158,8 @@ export type HttpAttemptRecord = {
   measuredCachedInputTokens: number | null;
   measuredReasoningTokens: number | null;
   providerResponseId: string | null;
+  branchId?: string;
+  accountingScopeId?: string;
 };
 
 function unsetMeasuredUsage(): Pick<
@@ -271,6 +274,8 @@ type FrontierStore = {
    * Shared by reference with child invocations. Not a second ledger.
    */
   cognitiveGuard: CognitiveResourceGuard | null;
+  /** Financial scope of the operation that owns this invocation. Not the branch id. */
+  accountingScopeId: string | null;
 };
 
 /**
@@ -547,6 +552,7 @@ function emptyStore(): FrontierStore {
     continuity: { studio: null, chain: null },
     durableEmission: null,
     cognitiveGuard: null,
+    accountingScopeId: null,
   };
 }
 
@@ -783,9 +789,12 @@ export function attachConfiguredLiveCampaignFromEnv(
     maxOutputTokens: num("SFIA_LIVE_MAX_OUTPUT_TOKENS", web ? 100_000 : 60_000),
     maxInputTokensPerRequest: num("SFIA_LIVE_MAX_INPUT_TOKENS_PER_REQ", 100_000),
     maxOutputTokensPerRequest: num("SFIA_LIVE_MAX_OUTPUT_TOKENS_PER_REQ", 10_000),
-    maxHostedSearches: web
-      ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 5)
-      : null,
+    maxHostedSearches:
+      (env.SFIA_QUALIFICATION_MAX_USD || "").trim() !== ""
+        ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 0)
+        : web
+          ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 5)
+          : null,
     maxDirectOpens: web ? num("SFIA_LIVE_MAX_DIRECT_OPENS", 10) : null,
   });
 }
@@ -1270,6 +1279,8 @@ export type HttpAttemptSnapshot = {
   measuredCachedInputTokens: number | null;
   measuredReasoningTokens: number | null;
   providerResponseId: string | null;
+  branchId?: string;
+  accountingScopeId?: string;
 };
 
 export type FailedEmissionContact = "COMMITTED" | "UNCERTAIN" | "NONE";
@@ -1377,7 +1388,27 @@ function snapshotOf(rec: HttpAttemptRecord): HttpAttemptSnapshot {
     measuredCachedInputTokens: rec.measuredCachedInputTokens,
     measuredReasoningTokens: rec.measuredReasoningTokens,
     providerResponseId: rec.providerResponseId,
+    branchId: rec.branchId,
+    accountingScopeId: rec.accountingScopeId,
   };
+}
+
+function attemptBranchIdentity(): { branchId: string; accountingScopeId?: string } {
+  const current = store();
+  const scope = current.accountingScopeId?.trim();
+  return {
+    branchId: current.invocationId,
+    ...(scope ? { accountingScopeId: scope } : {}),
+  };
+}
+
+/** Bind the financial scope. Returns the previous scope so a caller can restore it. */
+export function bindAccountingScope(scopeId: string | null): string | null {
+  const current = getFrontierAlsStore();
+  if (!current) return null;
+  const previous = current.accountingScopeId;
+  current.accountingScopeId = scopeId?.trim() || null;
+  return previous;
 }
 
 export type EmissionObservation = {
@@ -1387,6 +1418,13 @@ export type EmissionObservation = {
 };
 
 /** Attempts visible now, including a child that has not returned yet. */
+/** Attempts owned by the current invocation, excluding the shared parent/child bag. */
+export function observeOwnAttempts(): HttpAttemptSnapshot[] {
+  const current = getFrontierAlsStore();
+  if (!current) return [];
+  return [...current.attempts.values()].map(snapshotOf);
+}
+
 export function observeEmissions(): EmissionObservation {
   const current = getFrontierAlsStore();
   if (!current) return { attempts: [], collectionComplete: true };
@@ -1866,6 +1904,45 @@ function settleCognitiveEmission(
  * Reserve one HTTP emission attempt before network contact.
  * Prefer calling via createFrontierAwareFetch — do not count run() as HTTP.
  */
+function qualificationUsdCap(env: NodeJS.ProcessEnv): number | null {
+  const raw = (env.SFIA_QUALIFICATION_MAX_USD || "").trim();
+  if (!raw) return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function qualificationUsdRefusal(
+  env: NodeJS.ProcessEnv,
+  campaign: CampaignEnvelope,
+  reservedInputTokens: number,
+  reservedOutputTokens: number,
+): { ok: false; reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED"; reason: string } | null {
+  const cap = qualificationUsdCap(env);
+  if (cap == null) return null;
+  if (reservedInputTokens <= 0 && reservedOutputTokens <= 0) {
+    return {
+      ok: false,
+      reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+      reason: "QUALIFICATION_USD_UNPRICED",
+    };
+  }
+  const usd = conservativeAdmittedReservationUsd({
+    committedInputTokens: campaign.inputTokensCommitted + campaign.inputTokensReserved,
+    committedOutputTokens: campaign.outputTokensCommitted + campaign.outputTokensReserved,
+    reservedInputTokens,
+    reservedOutputTokens,
+    doubleReservedInput: campaign.requireNativeInputBound,
+  });
+  if (usd == null || usd > cap) {
+    return {
+      ok: false,
+      reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+      reason: `QUALIFICATION_USD_CEILING usd=${usd ?? "unpriced"} cap=${cap}`,
+    };
+  }
+  return null;
+}
+
 export function reserveHttpEmission(input: {
   kind?: EmissionAttemptKind;
   url: string;
@@ -2013,6 +2090,7 @@ export function reserveHttpEmission(input: {
       modelHint: model || null,
       createdAtMs: Date.now(),
       ...unsetMeasuredUsage(),
+      ...attemptBranchIdentity(),
     });
     shareStoredAttempt(attemptId);
     return {
@@ -2058,6 +2136,30 @@ export function reserveHttpEmission(input: {
         reason: `inputTokenCountReserved=${campaign.inputTokenCountAttemptsReserved}+1 max=${campaign.maxInputTokenCountAttempts}`,
       };
     }
+    if (qualificationUsdCap(env) != null) {
+      if (campaign.httpAttemptsReserved + 1 > campaign.maxHttpAttempts) {
+        campaign.suspended = true;
+        campaign.suspendReason = "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED";
+        persistCampaignEnvelope(campaign);
+        return {
+          ok: false,
+          reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+          reason: `httpReserved=${campaign.httpAttemptsReserved}+1 max=${campaign.maxHttpAttempts}`,
+        };
+      }
+      const counted = Math.max(
+        demonstrableInputTokenBound(bodyJson) ?? 0,
+        conservativeBodyTokenEstimate(bodyJson) ?? 0,
+      );
+      const countUsd = qualificationUsdRefusal(env, campaign, counted, 0);
+      if (countUsd) {
+        campaign.suspended = true;
+        campaign.suspendReason = "QUALIFICATION_USD_CEILING";
+        persistCampaignEnvelope(campaign);
+        return countUsd;
+      }
+      campaign.httpAttemptsReserved += 1;
+    }
     campaign.inputTokenCountAttemptsReserved += 1;
     persistCampaignEnvelope(campaign);
     const attemptId = newAttemptId();
@@ -2074,6 +2176,7 @@ export function reserveHttpEmission(input: {
       modelHint: model || null,
       createdAtMs: Date.now(),
       ...unsetMeasuredUsage(),
+      ...attemptBranchIdentity(),
     });
     shareStoredAttempt(attemptId);
     return {
@@ -2297,6 +2400,13 @@ export function reserveHttpEmission(input: {
       reason: cognitive.reason,
     };
   }
+  const usdRefusal = qualificationUsdRefusal(env, campaign, inTok, outTok);
+  if (usdRefusal) {
+    campaign.suspended = true;
+    campaign.suspendReason = "QUALIFICATION_USD_CEILING";
+    persistCampaignEnvelope(campaign);
+    return usdRefusal;
+  }
   const attemptId = newAttemptId();
   noteCognitiveEmissionOpened(attemptId, inTok, outTok);
 
@@ -2321,6 +2431,7 @@ export function reserveHttpEmission(input: {
     modelHint: model || null,
     createdAtMs: Date.now(),
     ...unsetMeasuredUsage(),
+    ...attemptBranchIdentity(),
   });
   shareStoredAttempt(attemptId);
 
@@ -2563,6 +2674,7 @@ export function __resetProviderEmissionFrontierForTests(): void {
     s.nativeInputCount = null;
     s.durableEmission = null;
     s.cognitiveGuard = null;
+    s.accountingScopeId = null;
   }
   processCampaignRegistry.clear();
   // A test reset may delete only the isolated file it created.
@@ -2600,6 +2712,7 @@ function invocationChildStore(
     continuity: { studio: null, chain: null },
     durableEmission: parent.durableEmission,
     cognitiveGuard: parent.cognitiveGuard,
+    accountingScopeId: branch === "child" ? null : parent.accountingScopeId,
   };
 }
 
@@ -3157,6 +3270,9 @@ export function createFrontierAwareFetch(
           hold: {
             emissionId: reservation.attemptId,
             branchId: alsStore.invocationId,
+            ...(alsStore.accountingScopeId
+              ? { accountingScopeId: alsStore.accountingScopeId }
+              : {}),
             phase: "RESERVED",
             reservedInput: reservation.reservedInputTokens,
             reservedOutput: reservation.reservedOutputTokens,

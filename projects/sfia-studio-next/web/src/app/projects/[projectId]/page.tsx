@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
+import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
 import type { CanonicalBilanReadingData } from "@/components/figma/CanonicalBilanReading";
@@ -75,7 +76,9 @@ import {
   conversationalClientCommandKey,
   mayClearComposerDraftOnReconcile,
   pendingStorageKey,
+  classifyTurnLookup,
   recoverOrphanPendingFromMessages,
+  SESSION_RECONNECT_STATUS,
   shouldClearThreadPending,
   shouldRememberPendingOnSendHttpError,
   type ThreadPendingTurn,
@@ -444,6 +447,9 @@ export default function ProjectPage() {
     }>
   >([]);
   const [liveActivityHeadline, setLiveActivityHeadline] = useState("");
+  const [liveActivityStartedAt, setLiveActivityStartedAt] = useState<string | null>(null);
+  const [liveActivityClosedAt, setLiveActivityClosedAt] = useState<string | null>(null);
+  const [liveActivityIncomplete, setLiveActivityIncomplete] = useState(false);
   /** Optimistic true so mic is usable; capability may demote to false. */
   const [dictationEnabled, setDictationEnabled] = useState(true);
   const [recentItems, setRecentItems] = useState<ProjectRecentItem[]>([]);
@@ -2279,6 +2285,7 @@ export default function ProjectPage() {
   ): Promise<boolean> {
     const recovered = recoverOrphanPendingFromMessages({
       pendingContent: pending.content,
+      clientTurnKey: pending.clientTurnKey,
       messages: msgs,
     });
     if (!recovered.clear) return false;
@@ -2302,6 +2309,25 @@ export default function ProjectPage() {
       const res = await fetch(
         `/api/projects/${params.projectId}/pilotage/commands/by-key/${encodeURIComponent(pending.clientCommandKey)}`,
       );
+      if (!res.ok && res.status !== 404) {
+        const denied = await res.json().catch(() => ({})) as { errorCategory?: string };
+        const gate = classifyTurnLookup({
+          httpStatus: res.status,
+          errorCategory: denied.errorCategory,
+        });
+        if (gate.kind === "reconnect") {
+          setStatus(SESSION_RECONNECT_STATUS);
+        } else if (gate.kind === "denied") {
+          setStatus("Accès refusé. La tentative n'est ni relue ni renvoyée.");
+        } else {
+          setStatus(
+            "Vérification impossible pour le moment. Aucun nouvel envoi. Vous pouvez réessayer « Vérifier et reprendre ».",
+          );
+        }
+        setChoiceFrozen(true);
+        setNoraActivity("idle");
+        return;
+      }
       if (res.ok) {
         const cmd = await res.json();
         setPilotageStatus(
@@ -2345,6 +2371,26 @@ export default function ProjectPage() {
       const lookup = await fetch(
         `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(pending.clientTurnKey)}`,
       );
+      if (!lookup.ok) {
+        const denied = await lookup.json().catch(() => ({})) as { errorCategory?: string };
+        const gate = classifyTurnLookup({
+          httpStatus: lookup.status,
+          errorCategory: denied.errorCategory,
+        });
+        if (gate.kind !== "absent") {
+          if (gate.kind === "reconnect") setStatus(SESSION_RECONNECT_STATUS);
+          else if (gate.kind === "denied") {
+            setStatus("Accès refusé. La tentative n'est ni relue ni renvoyée.");
+          } else {
+            setStatus(
+              "Le tour n'a pas pu être relu. Ce n'est pas une absence confirmée. Aucun nouvel envoi.",
+            );
+          }
+          setChoiceFrozen(true);
+          setNoraActivity("idle");
+          return;
+        }
+      }
       if (lookup.ok) {
         const body = (await lookup.json()) as {
           status?: string;
@@ -2361,14 +2407,19 @@ export default function ProjectPage() {
         });
         await refreshProjectThreadSnapshot();
         await revalidateOwnedProjections();
+        if (!status) {
+          setStatus("La lecture du tour est incomplète. Aucun nouvel envoi.");
+          setChoiceFrozen(true);
+          setNoraActivity("idle");
+          return;
+        }
         if (cleared || status.toUpperCase() === "RUNNING" || status.toUpperCase() === "ACCEPTED") {
           if (status.toUpperCase() === "RUNNING" || status.toUpperCase() === "ACCEPTED") {
             setNoraActivity("preparing");
           }
           return;
         }
-        // Non-clearable non-running without effect — fall through only if lookup incomplete.
-        if (status) return;
+        return;
       }
 
       // 2b) Orphan pending key: recover from durable thread before POST replay.
@@ -2422,6 +2473,12 @@ export default function ProjectPage() {
         setNoraActivity("error");
         setStatus(String(j.error ?? j.errorCategory ?? "réconciliation impossible"));
       }
+    } catch {
+      setChoiceFrozen(true);
+      setNoraActivity("idle");
+      setStatus(
+        "Vérification interrompue par le réseau. Le tour n'est pas déclaré absent. Aucun nouvel envoi.",
+      );
     } finally {
       setBusy(false);
     }
@@ -3280,7 +3337,10 @@ export default function ProjectPage() {
     setBusy(true);
     setNoraActivity("preparing");
     setLiveActivityEvents([]);
-    setLiveActivityHeadline("Nora prépare une réponse…");
+    setLiveActivityStartedAt(null);
+    setLiveActivityClosedAt(null);
+    setLiveActivityIncomplete(false);
+    setLiveActivityHeadline("Nora prépare sa réponse");
     // Same content reuses the same turn key until a terminal result clears it.
     const attachmentIdentity = dossierAttachment?.attemptId
       ? `|dossier:${dossierAttachment.attemptId}:${dossierAttachment.snapshotRef ?? "current"}`
@@ -3303,14 +3363,38 @@ export default function ProjectPage() {
       clientCommandKey,
       ...pendingMeta,
     });
-    // C01/C07 — poll durable turn + activity while POST awaits Nora (parallel read path).
-    let lastActivitySeq = 0;
+    // One follower owns the read. A terminal request is queued, never dropped.
     let knownTurnCommandId: string | null = null;
-    // L1.5 — fence late polls from a previous turn after this send ends.
     const pollEpoch = ++activityPollEpochRef.current;
-    const pollLiveActivity = async (opts?: { terminal?: boolean }) => {
-      const scopeId = params.projectId;
-      const still = (turnReceived: string | null) =>
+    const scopeId = params.projectId;
+    const follower = followTurnActivity({
+      hidden: () => document.hidden,
+      resolveTurn: async (signal) => {
+        if (knownTurnCommandId) return knownTurnCommandId;
+        if (
+          !activityReadStillApplies({
+            epochAtStart: pollEpoch,
+            epochNow: activityPollEpochRef.current,
+            scopeAtStart: scopeId,
+            scopeNow: params.projectId,
+            turnExpected: null,
+            turnReceived: null,
+          })
+        ) {
+          return null;
+        }
+        const look = await fetch(
+          `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+          { signal },
+        );
+        if (!look.ok) return null;
+        const body = (await look.json()) as { turnCommandId?: string | null };
+        if (body.turnCommandId) knownTurnCommandId = body.turnCommandId;
+        return knownTurnCommandId;
+      },
+      pageUrl: (turnId, after) =>
+        `/api/projects/${params.projectId}/turns/${turnId}/activity${activityPageQuery(after)}`,
+      acceptTurn: (turnReceived) =>
         activityReadStillApplies({
           epochAtStart: pollEpoch,
           epochNow: activityPollEpochRef.current,
@@ -3318,67 +3402,14 @@ export default function ProjectPage() {
           scopeNow: params.projectId,
           turnExpected: knownTurnCommandId,
           turnReceived,
-        });
-      try {
-        if (!still(null)) return;
-        if (!knownTurnCommandId) {
-          const look = await fetch(
-            `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
-          );
-          if (!still(null)) return;
-          if (look.ok) {
-            const lj = (await look.json()) as { turnCommandId?: string | null };
-            if (!still(null)) return;
-            if (lj.turnCommandId) knownTurnCommandId = lj.turnCommandId;
-          }
-        }
-        if (!knownTurnCommandId) return;
-        if (!still(null)) return;
-        const q =
-          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
-        const act = await fetch(
-          `/api/projects/${params.projectId}/turns/${knownTurnCommandId}/activity${q}`,
-        );
-        if (!still(null)) return;
-        if (!act.ok) return;
-        const aj = (await act.json()) as {
-          events?: Array<{
-            sequence: number;
-            nature: string;
-            status: string;
-            summary: string;
-            phase: string;
-            sourceRef?: string | null;
-            detail?: Record<string, unknown> | null;
-          }>;
-          turnCommandId?: string;
-        };
-        if (!still(aj.turnCommandId ?? null)) return;
-        if (!Array.isArray(aj.events)) return;
-        if (opts?.terminal) {
-          setLiveActivityEvents(aj.events);
-          return;
-        }
-        const batch = aj.events;
-        if (batch.length === 0) return;
-        setLiveActivityEvents((prev) => {
-          const seen = new Set(prev.map((e) => e.sequence));
-          const merged = [...prev];
-          for (const ev of batch) {
-            if (!seen.has(ev.sequence)) merged.push(ev);
-          }
-          return merged;
-        });
-        const last = batch[batch.length - 1]!;
-        lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
-      } catch {
-        /* observational poll — does not change the turn result */
-      }
-    };
-    const activityPollTimer = window.setInterval(() => {
-      void pollLiveActivity();
-    }, 800);
-    void pollLiveActivity();
+        }),
+      onUpdate: (update) => {
+        setLiveActivityEvents(update.events);
+        setLiveActivityStartedAt(update.startedAt);
+        setLiveActivityClosedAt(update.closedAt);
+        setLiveActivityIncomplete(!update.complete || update.freshness === "incomplete");
+      },
+    });
     // UAT-02 — pilot message joins the thread immediately (optimistic; server remains authority).
     // L6.1 — identity is the turn key, never message text equality (duplicate texts OK).
     const optimisticId = `local:${clientTurnKey}`;
@@ -3828,6 +3859,16 @@ export default function ProjectPage() {
         } else if (pendingBefore) {
           rememberPending(pendingBefore);
         }
+        if (res.status === 401 || errCat.toUpperCase() === "SESSION_INVALID") {
+          setNoraActivity("idle");
+          setStatus(SESSION_RECONNECT_STATUS);
+          return;
+        }
+        if (res.status === 403 || errCat.toUpperCase() === "ACCESS_DENIED") {
+          setNoraActivity("idle");
+          setStatus("Accès refusé. La tentative est conservée et n'est pas renvoyée.");
+          return;
+        }
         setNoraActivity("error");
         if (res.status === 409 && errCat.toUpperCase() === "TURN_IN_PROGRESS") {
           setStatus(
@@ -3861,11 +3902,8 @@ export default function ProjectPage() {
         setStatus("échec réseau — intention de tour conservée");
       }
     } finally {
-      if (activityPollTimer != null) window.clearInterval(activityPollTimer);
-      await Promise.race([
-        pollLiveActivity({ terminal: true }),
-        new Promise((resolve) => window.setTimeout(resolve, 500)),
-      ]);
+      await follower.requestTerminal();
+      follower.stop();
       if (activityPollEpochRef.current === pollEpoch) {
         activityPollEpochRef.current += 1;
       }
@@ -4095,6 +4133,9 @@ export default function ProjectPage() {
           activity={noraActivity}
           liveActivityEvents={liveActivityEvents}
           liveActivityHeadline={liveActivityHeadline}
+          liveActivityStartedAt={liveActivityStartedAt}
+          liveActivityClosedAt={liveActivityClosedAt}
+          liveActivityIncomplete={liveActivityIncomplete}
           status={[status, pilotageStatus].filter(Boolean).join(" · ") || undefined}
           projections={resolveActionableProjections({
             messages,

@@ -5,7 +5,7 @@
  */
 
 import { z } from "zod";
-import { tool } from "@openai/agents";
+import { defineObservedReadTool } from "./activity-purpose";
 import { listCursorAttempts } from "@/domains/execution/cursor-attempt-service";
 import {
   readHeldProduction,
@@ -309,7 +309,7 @@ export function buildRealizationDiscoveryTools(scope: {
   budget?: { remainingChars: number; remainingCalls?: number; readBoundaries?: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }> };
   journal?: ToolSourceJournal | null;
 }) {
-  const listTool = tool({
+  const listTool = defineObservedReadTool({
     name: "list_project_realizations",
     description:
       "List realizations already stored for the current project. Read only. Returns attempt id, status, contract version and whether an SDK report, a Review Handoff or a project production is available. Availability is not conformance and not human acceptance. A prepared contract is not a finished attempt. The target of the current work and complementary sources are distinct. You may read a relevant attempt. Ask the pilot to choose only when several targets remain genuinely plausible. One page is not the whole list.",
@@ -318,7 +318,7 @@ export function buildRealizationDiscoveryTools(scope: {
     }),
     execute: async (args: { offset?: number }) => listProjectRealizations({ ...scope, ...args }),
   });
-  const readTool = tool({
+  const readTool = defineObservedReadTool({
     name: "read_recorded_realization",
     description:
       "Read one already stored result of one named attempt in the current project. Read only. part=sdk reads the SDK report, part=handoff reads the Review Handoff, part=production reads one project file and requires path. Does not dispatch, does not collect again, and does not judge conformance or acceptance. A later page repeats attemptId, part and expectedSha256.",

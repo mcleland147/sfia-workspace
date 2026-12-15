@@ -55,6 +55,8 @@ export type CognitiveResources = {
 export type DurableEmissionHold = {
   emissionId: string;
   branchId: string;
+  /** Ledger scope of the invocation that reserved the hold. Not a second ledger. */
+  accountingScopeId?: string;
   phase: "RESERVED" | "CONTACTED" | "RELEASED" | "PARTIAL" | "UNCERTAIN" | "SETTLED";
   reservedInput: number;
   reservedOutput: number;

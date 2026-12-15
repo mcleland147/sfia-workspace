@@ -38,7 +38,8 @@ export type DictationTransportLifecycle = {
 };
 
 export type RealtimeTransport = {
-  send: (payload: Record<string, unknown>) => void;
+  /** `false` means the frame was not handed to an open socket. `void` is not an attestation of send. */
+  send: (payload: Record<string, unknown>) => void | boolean;
   close: () => void;
   /** Register handler for provider JSON events. */
   onEvent: (handler: (event: Record<string, unknown>) => void) => void;
@@ -73,6 +74,18 @@ export type DictationSessionRecord = {
   status: DictationSessionStatus;
   modelRequested: string;
   modelApplied: string | null;
+  /** True only after an admissible session.updated. A socket open is not configuration acceptance. */
+  providerConfigured: boolean;
+  /**
+   * Provider contact is independent of configuration acceptance.
+   * NONE: no real emission, including a substituted transport.
+   * UNCERTAIN: a real attempt without an attested provider response.
+   * CONFIRMED: an attested provider response or event, including an explicit refusal.
+   * UNKNOWN: the attempt cannot be qualified.
+   */
+  providerContact: "NONE" | "CONFIRMED" | "UNCERTAIN" | "UNKNOWN";
+  /** PCM bytes whose socket send returned true. Accepted bytes alone are not this count. */
+  pcmBytesSent: number;
   createdAtMs: number;
   lastActivityAtMs: number;
   pcmBytes: number;
@@ -208,6 +221,12 @@ function clearProofDeadline(sessionId: string): void {
   if (!existing) return;
   clearTimeout(existing);
   proofDeadlines.delete(sessionId);
+}
+
+export function _getDictationSessionForTests(
+  sessionId: string,
+): DictationSessionRecord | null {
+  return sessions.get(sessionId) ?? null;
 }
 
 export function _resetDictationSessionsForTests(): void {
@@ -389,6 +408,9 @@ export async function createDictationSession(input: {
     status: "pending",
     modelRequested: COMPOSER_DICTATION_MODEL,
     modelApplied: null,
+    providerConfigured: false,
+    providerContact: admission.mode === "substituted" ? "NONE" : "UNCERTAIN",
+    pcmBytesSent: 0,
     createdAtMs: now,
     lastActivityAtMs: now,
     pcmBytes: 0,
@@ -451,6 +473,7 @@ export async function createDictationSession(input: {
       };
     }
     record.transport = transport;
+    if (openProvider) attestProviderContact(record);
     let providerReady = false;
     const sessionReady = new Promise<void>((resolve, reject) => {
       const t = setTimeout(() => {
@@ -485,7 +508,14 @@ export async function createDictationSession(input: {
     });
     transport.onEvent((event) => handleProviderEvent(record, event));
     if (!isTerminalStatus(record.status)) {
-      transport.send(buildTranscriptionSessionUpdate());
+      const sent = transport.send(buildTranscriptionSessionUpdate());
+      if (sent === false && !isTerminalStatus(record.status)) {
+        failDictationTransport(record, {
+          step: "session.update",
+          code: "TRANSPORT_NOT_OPEN",
+          message: "socket not open",
+        });
+      }
     }
     await sessionReady;
     // Terminal wins: cancel/fail during wait must not reopen as open.
@@ -511,6 +541,7 @@ export async function createDictationSession(input: {
     ).slice(0, 240);
     const timedOut =
       rawMessage === "SESSION_OPEN_TIMEOUT" || fromTransport?.code === "SESSION_OPEN_TIMEOUT";
+    if (fromTransport?.httpStatus != null) attestProviderContact(record);
     const alreadyTerminal = isTerminalStatus(record.status);
     const code =
       alreadyTerminal && record.errorCode
@@ -531,6 +562,7 @@ export async function createDictationSession(input: {
         code,
         message: code,
       });
+      traceDictationFailure(record, { step: "open", code });
       void recordDictationFinops(record, "failed");
     }
     try {
@@ -545,38 +577,84 @@ export async function createDictationSession(input: {
   }
 }
 
+function attestProviderContact(session: DictationSessionRecord): void {
+  if (session.emissionMode === "substituted") return;
+  if (session.finopsRecorded) return;
+  session.providerContact = "CONFIRMED";
+}
+
+function acknowledgedTranscriptionConfig(
+  event: Record<string, unknown>,
+): { ok: true; model: string } | { ok: false } {
+  const sessObj =
+    event.session && typeof event.session === "object"
+      ? (event.session as Record<string, unknown>)
+      : null;
+  if (!sessObj) return { ok: true, model: "UNVERIFIED" };
+  if (sessObj.type != null && sessObj.type !== "transcription") return { ok: false };
+  const nested =
+    sessObj.audio && typeof sessObj.audio === "object"
+      ? (sessObj.audio as Record<string, unknown>)
+      : null;
+  const input =
+    nested?.input && typeof nested.input === "object"
+      ? (nested.input as Record<string, unknown>)
+      : null;
+  const format =
+    input?.format && typeof input.format === "object"
+      ? (input.format as Record<string, unknown>)
+      : null;
+  const transcription =
+    input?.transcription && typeof input.transcription === "object"
+      ? (input.transcription as Record<string, unknown>)
+      : null;
+  if (format?.type != null && format.type !== "audio/pcm") return { ok: false };
+  if (format?.rate != null && Number(format.rate) !== COMPOSER_DICTATION_PCM_RATE) {
+    return { ok: false };
+  }
+  if (
+    transcription &&
+    Array.isArray(transcription.languages) &&
+    !transcription.languages.includes("fr")
+  ) {
+    return { ok: false };
+  }
+  if (
+    input &&
+    Object.prototype.hasOwnProperty.call(input, "turn_detection") &&
+    input.turn_detection != null
+  ) {
+    return { ok: false };
+  }
+  const reported = String(sessObj.model ?? transcription?.model ?? "").trim();
+  if (reported && reported !== COMPOSER_DICTATION_MODEL) return { ok: false };
+  return { ok: true, model: reported || "UNVERIFIED" };
+}
+
 function handleProviderEvent(
   session: DictationSessionRecord,
   event: Record<string, unknown>,
 ): void {
+  if (isTerminalStatus(session.status)) return;
+  attestProviderContact(session);
   if (expireIfNeeded(session)) return;
   const type = String(event.type || "");
   touch(session);
 
-  // E5 — only session.updated acknowledges applied transcription config.
+  // E5 — only an admissible session.updated acknowledges applied transcription config.
   // session.created alone must not open the session as ready.
   if (type === "session.updated") {
-    const sessObj =
-      event.session && typeof event.session === "object"
-        ? (event.session as Record<string, unknown>)
-        : null;
-    const nested =
-      sessObj?.audio && typeof sessObj.audio === "object"
-        ? (sessObj.audio as Record<string, unknown>)
-        : null;
-    const input =
-      nested?.input && typeof nested.input === "object"
-        ? (nested.input as Record<string, unknown>)
-        : null;
-    const transcription =
-      input?.transcription && typeof input.transcription === "object"
-        ? (input.transcription as Record<string, unknown>)
-        : null;
-    const reported = String(
-      sessObj?.model ?? transcription?.model ?? "",
-    ).trim();
-    // Ack without model field → UNVERIFIED (never invent applied = requested).
-    session.modelApplied = reported || "UNVERIFIED";
+    const ack = acknowledgedTranscriptionConfig(event);
+    if (!ack.ok) {
+      failDictationTransport(session, {
+        step: "session.update",
+        code: "SESSION_CONFIGURATION_MISMATCH",
+        message: "SESSION_CONFIGURATION_MISMATCH",
+      });
+      return;
+    }
+    session.modelApplied = ack.model;
+    session.providerConfigured = true;
     session.onProviderSessionReady?.();
     return;
   }
@@ -697,7 +775,8 @@ function sendAudioCommit(
     return false;
   }
   try {
-    session.transport.send({ type: "input_audio_buffer.commit" });
+    const sent = session.transport.send({ type: "input_audio_buffer.commit" });
+    if (sent === false) return false;
     session.commitsAwaitingAck += 1;
     session.pcmBytesSinceLastCommit = 0;
     return true;
@@ -773,10 +852,11 @@ export function appendDictationAudio(input: {
     session.nextAudioSeq += 1;
   }
   touch(session);
-  session.transport?.send({
+  const sent = session.transport?.send({
     type: "input_audio_buffer.append",
     audio: input.pcmBase64,
   });
+  if (sent === true) session.pcmBytesSent += raw.length;
   session.pcmBytesSinceLastCommit += raw.length;
   if (session.pcmBytesSinceLastCommit >= autoCommitPcmBytes()) {
     sendAudioCommit(session);
@@ -944,17 +1024,23 @@ async function recordDictationFinops(
   status: "succeeded" | "cancelled" | "partial" | "failed" | "expired",
 ): Promise<void> {
   if (session.finopsRecorded) return;
+  const durationMs = Math.max(0, Date.now() - session.createdAtMs);
+  const substituted = session.emissionMode === "substituted";
+  const configured = session.providerConfigured;
+  const contact = session.providerContact;
+  const pcmBytes = session.pcmBytes;
+  const pcmBytesSent = session.pcmBytesSent;
+  const errorCode = session.errorCode;
+  const modelApplied = session.modelApplied;
   try {
     const { recordProviderUsageObservation, buildIdempotencyKey } = await import(
       "@/domains/conversation/usage-accounting"
     );
-    const durationMs = Math.max(0, Date.now() - session.createdAtMs);
-    const substituted = session.emissionMode === "substituted";
-    const pcmMinutes =
-      session.pcmBytes / (COMPOSER_DICTATION_PCM_RATE * 2) / 60;
-    // Public tariff verified at cadrage: 0.017 USD/min — estimate from buffered PCM only.
+    const pcmMinutes = pcmBytesSent / (COMPOSER_DICTATION_PCM_RATE * 2) / 60;
+    // Cadrage tariff 0.017 USD/min applies only to PCM whose send was attested.
+    // Accepted bytes and a missing invoice are not a cost of zero.
     const estimatedUsd =
-      substituted || session.pcmBytes === 0
+      substituted || pcmBytesSent === 0
         ? null
         : Math.round(pcmMinutes * 0.017 * 1_000_000) / 1_000_000;
     const observationStatus =
@@ -971,35 +1057,93 @@ async function recordDictationFinops(
       "NO_D3_BEFORE_SEND",
       "TRANSCRIPTION_ONLY",
       `DURATION_MS_${durationMs}`,
-      `PCM_BYTES_${session.pcmBytes}`,
+      `PCM_BYTES_${pcmBytes}`,
+      `PCM_ACCEPTED_${pcmBytes}`,
+      pcmBytesSent > 0 ? `PCM_SENT_${pcmBytesSent}` : "PCM_SENT_UNATTESTED",
+      "PROVIDER_USAGE_UNREPORTED",
+      configured ? "CONFIG_ACCEPTED" : "CONFIG_NOT_ACCEPTED",
+      estimatedUsd == null ? "COST_NOT_ATTESTED" : "COST_ESTIMATE_NOT_INVOICE",
       `STATUS_${status}`,
+      ...(errorCode ? [`OPEN_${errorCode}`] : []),
       ...(substituted
         ? ["EFFECT_SUBSTITUTED", `LANE_${session.admissionLane}`]
         : ["TARIFF_GPT_LIVE_TRANSCRIBE_ESTIMATED"]),
     ];
+    const { buildAccountingIdempotencyKey } = await import("./usage-accounting");
+    const { parseObservationContext } = await import("./observation-context");
+    const lane = process.env.STUDIO_LANE || "DEV";
+    const accountingScopeId = `dict:${session.sessionId}`;
+    const audioDurationMs = Math.round(
+      (pcmBytes / (COMPOSER_DICTATION_PCM_RATE * 2)) * 1000,
+    );
+    const legacyKey = buildIdempotencyKey({
+      granularity: "REQUEST",
+      lane,
+      operation: "audio.composer_dictation",
+      projectId: session.projectId ?? null,
+      preparationId: session.preparationId ?? null,
+      attemptId: session.emissionAttemptId,
+      callOrdinal: 0,
+    });
     await recordProviderUsageObservation({
       operation: "audio.composer_dictation",
       modelRequested: session.modelRequested,
-      modelApplied: session.modelApplied,
+      modelApplied: configured ? modelApplied : null,
+      errorCategory: errorCode,
       inputTokens: null,
       outputTokens: null,
       status: observationStatus,
-      granularity: "REQUEST",
+      granularity: "SERVICE_SESSION",
       costCoverage,
       projectId: session.projectId ?? null,
       preparationId: session.preparationId ?? null,
       ownerPilotId: session.pilotId,
       estimatedCostUsd: estimatedUsd,
-      idempotencyKey: buildIdempotencyKey({
-        granularity: "REQUEST",
-        lane: process.env.STUDIO_LANE || "DEV",
-        operation: "audio.composer_dictation",
-        projectId: session.projectId ?? null,
-        preparationId: session.preparationId ?? null,
-        attemptId: session.emissionAttemptId,
-        callOrdinal: 0,
+      attemptId: session.emissionAttemptId,
+      durationMs,
+      accountingScopeId,
+      accountingRole:
+        substituted || !configured || pcmBytesSent === 0 ? "DETAIL" : "CONTRIBUTION",
+      observedAt: new Date(),
+      idempotencyKey: buildAccountingIdempotencyKey({
+        lane,
+        accountingScopeId,
+        slot: "contribution:session",
       }),
-      limits,
+      legacyIdempotencyKeys: [legacyKey],
+      observationContext: parseObservationContext({
+        version: 1,
+        mode: substituted ? "SUBSTITUTED" : "LIVE",
+        actor: "STUDIO",
+        contact,
+        attribution: session.projectId || session.preparationId ? "EXACT" : "PARTIAL",
+        basis: "SERVICE_SESSION",
+        coverage: "PARTIAL",
+        sessionId: session.sessionId,
+        detailReason: substituted
+          ? "SUBSTITUTED"
+          : contact === "NONE" || contact === "UNCERTAIN"
+            ? "NO_CONTACT"
+            : undefined,
+        serviceMeasures: {
+          audioBytes: pcmBytes,
+          audioDurationMs,
+          audioBasis: pcmBytesSent > 0 ? "PCM_SENT" : "PCM_ACCEPTED",
+          sessionOutcome:
+            status === "succeeded"
+              ? "SUCCEEDED"
+              : status === "partial"
+                ? "PARTIAL"
+                : status === "cancelled"
+                  ? "CANCELLED"
+                  : status === "expired"
+                    ? "EXPIRED"
+                    : status === "failed"
+                      ? "FAILED"
+                      : "UNKNOWN",
+        },
+      }),
+      limits: substituted ? [...limits, "HTTP_ATTEMPT_CORRELATION_ONLY"] : limits,
     });
     session.finopsRecorded = true;
   } catch (err) {
@@ -1142,6 +1286,8 @@ function traceDictationFailure(
       parameter: detail.parameter ?? null,
       httpStatus: detail.httpStatus ?? null,
       status: session.status,
+      elapsedMs: Math.max(0, Date.now() - session.createdAtMs),
+      eventType: detail.step,
     }),
   );
 }
@@ -1192,37 +1338,29 @@ type TranscriptionSocket = {
 };
 
 const SOCKET_OPEN_STATE = 1;
+const MAX_EARLY_PROVIDER_EVENTS = 8;
 
-/** Live socket handshake. A timeout or upgrade error closes the socket before it is returned. */
+function traceTransportFrame(code: string): void {
+  console.error(
+    "[composer-dictation]",
+    JSON.stringify({
+      step: "frame",
+      code,
+      eventType: null,
+      httpStatus: null,
+      providerCode: null,
+    }),
+  );
+}
+
+/** Live socket handshake. A timeout, close, or upgrade error closes the socket before it is returned. */
 export async function connectTranscriptionSocket(
   ws: TranscriptionSocket,
   openTimeoutMs = 15_000,
 ): Promise<RealtimeTransport> {
-  await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      try {
-        ws.close();
-      } catch {
-        /* */
-      }
-      reject(new DictationTransportError("REALTIME_OPEN_TIMEOUT", "REALTIME_OPEN_TIMEOUT"));
-    }, openTimeoutMs);
-    ws.once("open", () => {
-      clearTimeout(timer);
-      resolve();
-    });
-    ws.once("error", (err: unknown) => {
-      clearTimeout(timer);
-      try {
-        ws.close();
-      } catch {
-        /* */
-      }
-      reject(classifySocketError(err));
-    });
-  });
-
   let handler: ((event: Record<string, unknown>) => void) | null = null;
+  const earlyEvents: Record<string, unknown>[] = [];
+  let earlyOverflow = false;
   let lifecycle: ((event: DictationTransportLifecycle) => void) | null = null;
   let pendingLifecycle: DictationTransportLifecycle | null = null;
   const emitLife = (event: DictationTransportLifecycle) => {
@@ -1230,11 +1368,24 @@ export async function connectTranscriptionSocket(
     else pendingLifecycle = event;
   };
   ws.on("message", (data: unknown) => {
+    let parsed: Record<string, unknown>;
     try {
-      const parsed = JSON.parse(String(data)) as Record<string, unknown>;
-      handler?.(parsed);
+      parsed = JSON.parse(String(data)) as Record<string, unknown>;
     } catch {
-      /* ignore malformed */
+      traceTransportFrame("MALFORMED_FRAME");
+      return;
+    }
+    if (handler) {
+      handler(parsed);
+      return;
+    }
+    if (earlyEvents.length < MAX_EARLY_PROVIDER_EVENTS) {
+      earlyEvents.push(parsed);
+      return;
+    }
+    if (!earlyOverflow) {
+      earlyOverflow = true;
+      traceTransportFrame("EARLY_EVENT_DROPPED");
     }
   });
   ws.on("close", () => {
@@ -1248,9 +1399,47 @@ export async function connectTranscriptionSocket(
       httpStatus: classified.httpStatus,
     });
   });
+
+  await new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const finish = (err: DictationTransportError | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (err) reject(err);
+      else resolve();
+    };
+    const timer = setTimeout(() => {
+      finish(new DictationTransportError("REALTIME_OPEN_TIMEOUT", "REALTIME_OPEN_TIMEOUT"));
+      try {
+        ws.close();
+      } catch {
+        /* */
+      }
+    }, openTimeoutMs);
+    ws.once("open", () => finish(null));
+    ws.once("close", () => {
+      finish(new DictationTransportError("TRANSPORT_CLOSED", "socket closed"));
+    });
+    ws.once("error", (err: unknown) => {
+      const classified = classifySocketError(err);
+      finish(classified);
+      try {
+        ws.close();
+      } catch {
+        /* */
+      }
+    });
+  });
+
   return {
     send: (payload) => {
-      if (ws.readyState === SOCKET_OPEN_STATE) ws.send(JSON.stringify(payload));
+      if (ws.readyState !== SOCKET_OPEN_STATE) {
+        emitLife({ code: "TRANSPORT_NOT_OPEN", message: "socket not open" });
+        return false;
+      }
+      ws.send(JSON.stringify(payload));
+      return true;
     },
     close: () => {
       try {
@@ -1261,6 +1450,8 @@ export async function connectTranscriptionSocket(
     },
     onEvent: (h) => {
       handler = h;
+      const queued = earlyEvents.splice(0);
+      for (const event of queued) h(event);
     },
     onLifecycle: (h) => {
       lifecycle = h;

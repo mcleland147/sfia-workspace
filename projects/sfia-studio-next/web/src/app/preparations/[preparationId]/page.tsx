@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { PreparationConversation } from "@/components/figma/PreparationConversation";
+import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { PreparationProposal } from "@/components/figma/PreparationProposal";
 import { SasCreateProgressPopup } from "@/components/figma/SasCreateProgressPopup";
@@ -32,7 +33,16 @@ import {
   writePrepComposerDraft,
 } from "@/domains/conversation/composer-draft";
 
-type Msg = { id: string; role: string; content: string; status: string };
+type Msg = {
+  id: string;
+  role: string;
+  content: string;
+  status: string;
+  turnCommandId?: string | null;
+  activityStartedAt?: string | null;
+  activityClosedAt?: string | null;
+  turnStatus?: string | null;
+};
 type Doc = {
   document: { id: string; title: string; projectId: string | null };
   latestRevision: {
@@ -99,6 +109,9 @@ export default function PreparationPage() {
     }>
   >([]);
   const [liveActivityHeadline, setLiveActivityHeadline] = useState("");
+  const [liveActivityStartedAt, setLiveActivityStartedAt] = useState<string | null>(null);
+  const [liveActivityClosedAt, setLiveActivityClosedAt] = useState<string | null>(null);
+  const [liveActivityIncomplete, setLiveActivityIncomplete] = useState(false);
   const [surface, setSurface] = useState<Surface>("travail");
   const [inspectDocId, setInspectDocId] = useState<string | null>(null);
   const [diffText, setDiffText] = useState("");
@@ -485,80 +498,39 @@ export default function PreparationPage() {
       clearPrepComposerDraft({ pilotId, preparationId });
       draftVersionRef.current = 0;
     }
-    let lastActivitySeq = 0;
     let knownTurnCommandId: string | null = null;
     const pollEpoch = ++activityPollEpochRef.current;
-    const pollLiveActivity = async (opts?: { terminal?: boolean }) => {
-      const scopeId = preparationId;
-      const still = (turnReceived: string | null) =>
+    const follower = followTurnActivity({
+      hidden: () => document.hidden,
+      resolveTurn: async (signal) => {
+        if (knownTurnCommandId) return knownTurnCommandId;
+        const look = await fetch(
+          `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+          { signal },
+        );
+        if (!look.ok) return null;
+        const body = (await look.json()) as { turnCommandId?: string | null };
+        if (body.turnCommandId) knownTurnCommandId = body.turnCommandId;
+        return knownTurnCommandId;
+      },
+      pageUrl: (turnId, after) =>
+        `/api/preparations/${preparationId}/turns/${turnId}/activity${activityPageQuery(after)}`,
+      acceptTurn: (turnReceived) =>
         activityReadStillApplies({
           epochAtStart: pollEpoch,
           epochNow: activityPollEpochRef.current,
-          scopeAtStart: scopeId,
+          scopeAtStart: preparationId,
           scopeNow: preparationId,
           turnExpected: knownTurnCommandId,
           turnReceived,
-        });
-      try {
-        if (!still(null)) return;
-        if (!knownTurnCommandId) {
-          const look = await fetch(
-            `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
-          );
-          if (!still(null)) return;
-          if (look.ok) {
-            const lj = (await look.json()) as { turnCommandId?: string | null };
-            if (!still(null)) return;
-            if (lj.turnCommandId) knownTurnCommandId = lj.turnCommandId;
-          }
-        }
-        if (!knownTurnCommandId) return;
-        if (!still(null)) return;
-        const q =
-          opts?.terminal || lastActivitySeq <= 0 ? "" : `?afterSequence=${lastActivitySeq}`;
-        const act = await fetch(
-          `/api/preparations/${preparationId}/turns/${knownTurnCommandId}/activity${q}`,
-        );
-        if (!still(null)) return;
-        if (!act.ok) return;
-        const aj = (await act.json()) as {
-          events?: Array<{
-            sequence: number;
-            nature: string;
-            status: string;
-            summary: string;
-            phase: string;
-            sourceRef?: string | null;
-            detail?: Record<string, unknown> | null;
-          }>;
-          turnCommandId?: string;
-        };
-        if (!still(aj.turnCommandId ?? null)) return;
-        if (!Array.isArray(aj.events)) return;
-        if (opts?.terminal) {
-          setLiveActivityEvents(aj.events);
-          return;
-        }
-        const batch = aj.events;
-        if (batch.length === 0) return;
-        setLiveActivityEvents((prev) => {
-          const seen = new Set(prev.map((e) => e.sequence));
-          const merged = [...prev];
-          for (const ev of batch) {
-            if (!seen.has(ev.sequence)) merged.push(ev);
-          }
-          return merged;
-        });
-        const last = batch[batch.length - 1]!;
-        lastActivitySeq = Math.max(lastActivitySeq, last.sequence);
-      } catch {
-        /* observational poll — does not change the turn result */
-      }
-    };
-    const activityPollTimer = window.setInterval(() => {
-      void pollLiveActivity();
-    }, 800);
-    void pollLiveActivity();
+        }),
+      onUpdate: (update) => {
+        setLiveActivityEvents(update.events);
+        setLiveActivityStartedAt(update.startedAt);
+        setLiveActivityClosedAt(update.closedAt);
+        setLiveActivityIncomplete(!update.complete || update.freshness === "incomplete");
+      },
+    });
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
@@ -632,11 +604,8 @@ export default function PreparationPage() {
       // Keep clientTurnKey — network failure must not mint a new intention.
       setStatus("échec réseau — intention de tour conservée");
     } finally {
-      window.clearInterval(activityPollTimer);
-      await Promise.race([
-        pollLiveActivity({ terminal: true }),
-        new Promise((resolve) => window.setTimeout(resolve, 500)),
-      ]);
+      await follower.requestTerminal();
+      follower.stop();
       if (activityPollEpochRef.current === pollEpoch) {
         activityPollEpochRef.current += 1;
       }
@@ -1147,6 +1116,10 @@ export default function PreparationPage() {
             showResumeBanner={isResumedPrep}
             liveActivityEvents={liveActivityEvents}
             liveActivityHeadline={liveActivityHeadline}
+            liveActivityStartedAt={liveActivityStartedAt}
+            liveActivityClosedAt={liveActivityClosedAt}
+            liveActivityIncomplete={liveActivityIncomplete}
+            activityHistoryBase={`/api/preparations/${preparationId}/turns`}
             preparationId={preparationId}
             projectId={projectId}
             dictationEnabled={dictationEnabled}

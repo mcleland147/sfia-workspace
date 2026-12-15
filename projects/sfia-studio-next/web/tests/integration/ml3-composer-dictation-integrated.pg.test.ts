@@ -35,7 +35,7 @@ vi.mock("next/headers", () => ({
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { pilots, preparations } from "@/db/schema";
+import { pilots, preparations, providerUsageObservations } from "@/db/schema";
 import { newId } from "@/lib/ids";
 import { createDevTestSession } from "@/domains/identity/session";
 import { createProjectCommand } from "@/domains/preparation/create-project";
@@ -44,7 +44,11 @@ import { POST as createSession } from "@/app/api/projects/[projectId]/dictation/
 import { POST as appendAudio } from "@/app/api/projects/[projectId]/dictation/sessions/[sessionId]/audio/route";
 import { POST as finalizeSession } from "@/app/api/projects/[projectId]/dictation/sessions/[sessionId]/finalize/route";
 import { POST as cancelSession } from "@/app/api/projects/[projectId]/dictation/sessions/[sessionId]/cancel/route";
-import { _resetDictationSessionsForTests } from "@/domains/conversation/composer-dictation-session";
+import {
+  _resetDictationSessionsForTests,
+  createDictationSession,
+} from "@/domains/conversation/composer-dictation-session";
+import { openAiKeyFingerprint } from "@/lib/openai-lane-guard";
 import {
   _resetDictationFixtureRegistry,
   getDictationFixtureTransport,
@@ -366,7 +370,7 @@ describe("PG REAL — ML3 composer dictation integrated (T01–T11)", () => {
       .mockResolvedValue({
         id: "obs-test",
         created: true,
-      } as Awaited<ReturnType<typeof usageAccounting.recordProviderUsageObservation>>);
+      } as unknown as Awaited<ReturnType<typeof usageAccounting.recordProviderUsageObservation>>);
 
     const { projectId } = await seedOwnedProject("ml3-dict-t11");
     const created = await postCreateSession(projectId, {
@@ -403,5 +407,143 @@ describe("PG REAL — ML3 composer dictation integrated (T01–T11)", () => {
     expect(call).toBeTruthy();
     expect(call?.[0]?.projectId).toBe(projectId);
     spy.mockRestore();
+  });
+
+  it("T12 — the usage writer persists one contact-qualified dictation row", async () => {
+    const { projectId, pilotId } = await seedOwnedProject("ml3-dict-t12");
+    const created = await postCreateSession(projectId, {
+      baselineDraft: "fin",
+      conversationKey: projectId,
+    });
+    expect(created.body.ok).toBe(true);
+    const sid = created.body.sessionId!;
+    const fx = getDictationFixtureTransport(sid)!;
+    await postAppend(projectId, sid, { pcmBase64: PCM, seq: 0 });
+    fx.push({
+      type: "conversation.item.input_audio_transcription.completed",
+      item_id: "fin_item",
+      transcript: "observé",
+    });
+    const fin = finalizeSession(
+      new Request(
+        `http://127.0.0.1:3100/api/projects/${projectId}/dictation/sessions/${sid}/finalize`,
+        { method: "POST" },
+      ),
+      { params: Promise.resolve({ projectId, sessionId: sid }) },
+    );
+    await new Promise((r) => setTimeout(r, 5));
+    fx.push({
+      type: "conversation.item.input_audio_transcription.completed",
+      item_id: "fixture_item_1",
+      transcript: "",
+    });
+    expect((await fin).status).toBeLessThan(500);
+    await vi.waitFor(async () => {
+      const rows = await db
+        .select()
+        .from(providerUsageObservations)
+        .where(eq(providerUsageObservations.accountingScopeId, `dict:${sid}`));
+      expect(rows).toHaveLength(1);
+    });
+    const substituted = (
+      await db
+        .select()
+        .from(providerUsageObservations)
+        .where(eq(providerUsageObservations.accountingScopeId, `dict:${sid}`))
+    )[0];
+    expect(substituted?.operation).toBe("audio.composer_dictation");
+    expect(substituted?.granularity).toBe("SERVICE_SESSION");
+    expect(substituted?.accountingRole).toBe("DETAIL");
+    expect(substituted?.estimatedCostUsd).toBeNull();
+    expect(substituted?.costCoverage).toBe("UNKNOWN");
+    expect(substituted?.inputTokens).toBeNull();
+    const substitutedContext = substituted?.observationContext as { contact?: string; mode?: string };
+    expect(substitutedContext.contact).toBe("NONE");
+    expect(substitutedContext.mode).toBe("SUBSTITUTED");
+    expect(substituted?.limitsJson).toContain("COST_NOT_ATTESTED");
+    expect(substituted?.limitsJson).toContain("PCM_SENT_UNATTESTED");
+
+    const key = "sk-dictation-pg-not-a-provider-call";
+    let handler: ((event: Record<string, unknown>) => void) | null = null;
+    const refused = await createDictationSession({
+      pilotId,
+      projectId,
+      conversationKey: projectId,
+      baselineDraft: "",
+      env: {
+        NODE_ENV: "test",
+        SFIA_COMPOSER_DICTATION: "1",
+        STUDIO_LANE: "DEV",
+        SFIA_DICTATION_TRANSPORT: "live",
+        VITEST: "true",
+        OPENAI_API_KEY: key,
+        SFIA_OPENAI_EXPECTED_KEY_FP: openAiKeyFingerprint(key),
+      },
+      transportFactory: async () => ({
+        send: (payload) => {
+          if (payload.type === "session.update") {
+            queueMicrotask(() =>
+              handler?.({
+                type: "error",
+                error: {
+                  type: "invalid_request_error",
+                  code: "invalid_value",
+                  message: "rejected",
+                  param: "session.type",
+                },
+              }),
+            );
+          }
+          return true;
+        },
+        close: () => undefined,
+        onEvent: (next) => {
+          handler = next;
+        },
+      }),
+    });
+    expect(refused.ok).toBe(false);
+    if (refused.ok) return;
+    expect(refused.code).toBe("SESSION_PARAMETER_INVALID");
+    const refusedScope = (
+      await db
+        .select({ sessionId: providerUsageObservations.accountingScopeId })
+        .from(providerUsageObservations)
+        .where(eq(providerUsageObservations.projectId, projectId))
+    ).map((row) => row.sessionId);
+    await vi.waitFor(async () => {
+      const rows = await db
+        .select()
+        .from(providerUsageObservations)
+        .where(eq(providerUsageObservations.projectId, projectId));
+      expect(rows.filter((row) => row.operation === "audio.composer_dictation")).toHaveLength(2);
+    });
+    const liveRows = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.projectId, projectId));
+    const live = liveRows.find(
+      (row) =>
+        row.operation === "audio.composer_dictation" &&
+        row.accountingScopeId !== `dict:${sid}`,
+    );
+    expect(live?.accountingRole).toBe("DETAIL");
+    expect(live?.errorCategory).toBe("SESSION_PARAMETER_INVALID");
+    expect(live?.modelApplied).toBeNull();
+    expect(live?.estimatedCostUsd).toBeNull();
+    expect(live?.costCoverage).toBe("UNKNOWN");
+    expect(live?.granularity).toBe("SERVICE_SESSION");
+    const liveContext = live?.observationContext as { contact?: string; mode?: string };
+    expect(liveContext.contact).toBe("CONFIRMED");
+    expect(liveContext.mode).toBe("LIVE");
+    expect(live?.limitsJson).toContain("CONFIG_NOT_ACCEPTED");
+    expect(live?.limitsJson).toContain("COST_NOT_ATTESTED");
+    expect(live?.limitsJson).not.toContain("HTTP_ATTEMPT_CORRELATION_ONLY");
+    expect(refusedScope.length).toBeGreaterThan(0);
+    const again = await db
+      .select()
+      .from(providerUsageObservations)
+      .where(eq(providerUsageObservations.accountingScopeId, live?.accountingScopeId ?? ""));
+    expect(again).toHaveLength(1);
   });
 });

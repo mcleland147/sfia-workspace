@@ -1,5 +1,61 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint intégration TRA-01 — 15/12/2026
+
+**MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES.** Candidat `56381ab29` / BUILD `0-Rpg-Q32GoyN4SZztmNa` / schéma 033. **INTEGRATION AUTHORIZED — MERGE PENDING** (PR et gates CI). Réserves cognitives Morris (proportionnalité, LIVE Procura) — exit N08. B1/B2 OPEN. N08 NOT RUN. NOT MERGED. NO RELEASE.
+
+DEV rapportée et preuves Git relues : source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, build `w9ziWDKddsnH5PTcpHq_h`, schéma 033, port 3100, version `0.0.0-dev`, HEAD avant consolidation `b877eb7a5ceb060b55cd073b57881b64d7315584`. RECETTE précédente rapportée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, build `3gfTFBfm5MbMCKmnkIlks`, schéma 032, port 3200. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`. Runtime local non observé directement par ChatGPT ; aucune livraison RECETTE exécutée par cette écriture.
+
+Séquence autorisée par Morris : consolider les documents existants, appliquer les deux corrections UI et qualifier l'ensemble TRA-01, publier/servir le candidat DEV puis livrer son SHA figé en RECETTE sous ENV-01 (migration 033 additive existante, sauvegarde et reprise, isolation et smoke). STOP pour réception Morris attachée à ce SHA. Le GO global commit/push/PR/CI/merge/CI est conditionné à cette réception favorable, aux réserves admissibles et aux gates applicables. Aucun merge anticipé ni STABLE. N08 ensuite sous mandat distinct. Les checkpoints antérieurs ci-dessous sont historiques. Note factuelle D1, sans modification normative.
+
+Voir [suivi TRA-01](../construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md) pour les réserves.
+
+
+## CHECKPOINT DE CONTINUITÉ CANDIDAT — 15/12/2026 — réception LIVE et reprise FinOps
+
+Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.
+
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES (socle confirmé satisfaisant par Morris) ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES — DEV ; ensemble 3 Consommation et coûts PARTIALLY DELIVERED / FINISHING REQUIRED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+DEV : source [`399c9030`](https://github.com/mcleland147/sfia-workspace/commit/399c9030043cdf7caf8a0c8bb195615aaffffaaf), arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, BUILD_ID `NRDwm8L8woC0uRTDKcdQa`, port 3100, schéma 033, version `0.0.0-dev`. HEAD avant consolidation `9986ebb493ca59159d4ac7c8c8885361b29199e5` (note de livraison, même arbre web). RECETTE inchangée rapportée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`, inchangé. Runtime local non observé directement par ChatGPT ; source et arbre web vérifiés sur Git.
+
+| Ordre | Capacité | État courant / prochaine preuve |
+|---|---|---|
+| 1 | Socle TRA-01 | Implémenté avec réserves ; confirmation fonctionnelle Morris ; couverture SDK, sécurité et performance à consolider en qualification intégrée. |
+| 2 | Activité LIVE de Nora | Réception finale Morris sur DEV, après corrections REC-01–03 et REC-08–10 ; réserves historiques maintenues. |
+| Incident transverse | Dictée | Rétablie fonctionnellement DEV et RECETTE ; réserves de mesure et finalisation maintenues. |
+| 3 | Consommation et coûts | Partiellement livré ; prochaine capacité exclusive : recette des deux écrans par Morris, contrat de finition ciblé, corrections/test/docs intégrés et réception DEV. |
+| 4 | Qualification intégrée TRA-01 | NOT RUN ; preuves et réserves, puis gates Git/ENV-01 appropriés avant N08. |
+| 5 | N08 | NOT RUN ; projet complexe sur le corpus réel Studio Next/sfia-workspace, B1/B2, continuité et pertinence cognitive ; Procura préservé ; écritures métier à cadrer sous GO distinct. |
+| 6 | Sortie ML5/R5 puis R6 | Gates distincts ; aucune clôture ni adoption automatique. |
+
+Morris accepte les trois réponses naturelles de reprise, investigation et conception. T1 maintient une ressource déjà admise ; T2 et T3 utilisent la ressource initiale Luna Medium ; aucune proposition enregistrée. Ce n'est pas une qualification explicite du maintien et la pertinence adaptative n'est pas prouvée. Le mécanisme déterministe de changement modèle/effort est rétabli ; une continuation à couple inchangé garde le travail ouvert sans segment supplémentaire, sans garantie de poursuite autonome immédiate. La qualification comportementale approfondie et les réserves B1/B2 sont à poursuivre lors de N08 sur un nouveau projet complexe du corpus Studio Next/sfia-workspace, après réception et qualification intégrée TRA-01, sous gates distincts. Aucune diversification forcée, aucune réouverture cognitive dans le lot FinOps sauf régression bloquante ou invariant compromis.
+
+La finition dédiée commence par la qualification visuelle/fonctionnelle Morris des deux écrans actuels, puis consolidation des retours et des réserves dans un seul macro-lot de correction et de preuves. Aucun nouveau prompt Cursor avant ce recueil et le pré-check. Garder ledger unique, P1–P3, calculateur, composants et direction artistique existants. Pas de nouveau dashboard ni refonte du conducteur. Références Figma : fichier `itgvCulInEnFY6DvgIegvP`, synthèse `1334:321`, inspection `1334:706` ; comparer au runtime authentifié.
+
+Sources canoniques : [suivi de construction et réserves](../construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md), [contrat LIVE](../construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md), [dossier global](../construction/chantiers-actifs/observabilite-et-finops/dossier-conception-observabilite-et-finops.md), [contrat physique](../construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md). [Handoff final LIVE](https://github.com/mcleland147/sfia-workspace/blob/04642cd908549b9950eac767ebe5bd3479fe2dd6/sfia-review-handoff/latest-chatgpt-review.md) (blob `1d7fbb0315507ee803e229bbabacdd9242e50cea`), relu avec le code distant ; 63 tests d'activité PASS rapportés, lint du delta sans erreur (avertissement préexistant), typecheck du delta propre, build réussi. Typecheck global non vert : 114 erreurs préexistantes dans d'autres tests d'intégration selon Cursor ; reproduire/qualifier leur impact avant gate d'intégration, sans abaisser les oracles.
+
+
+## CHECKPOINT DE CONTINUITÉ CANDIDAT — 15/12/2026 — TRA-01 ensembles 1–2 et dictée
+
+Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
+
+**Note du 15/12/2026, après la recette naturelle.** Les mentions « ensemble 3 NOT STARTED » et « Consommation et coûts NOT STARTED » de ce checkpoint sont obsolètes. L'ensemble 3 est livré sur le candidat DEV. Une partie de Consommation et coûts est livrée ; REC-04 à REC-07, le tarif et le ledger restent pour un cycle FinOps dédié. B2 reste OPEN. N08 NOT RUN. Cette note ne modifie pas la doctrine ni les sections historiques.
+
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée DEV et RECETTE rétablies fonctionnellement (retours Morris) ; ensemble 3 livré sur DEV, allocation adaptative non démontrée ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+| Ordre | Capacité | État / prochaine preuve |
+|---|---|---|
+| 1 | Socle TRA-01 | Implémenté DEV, réserves C1/couverture SDK et performance à qualifier dans la qualification intégrée ; réception globale non prononcée. |
+| 2 | Activité LIVE de Nora | Réception finale Morris favorable avec réserves sur DEV ; pas de réouverture UX ni streaming à ce stade. |
+| Incident transverse | Dictée | Résolue fonctionnellement sur DEV et RECETTE selon Morris, correction durable de configuration, pas de promotion TRA-01. Mesures/finalisation et preuve terminale RECETTE à compléter. |
+| 3 | Consommation et coûts | NOT STARTED — prochaine capacité : cadrage, conception fonctionnelle, UX et architecture à partir de l'existant ; mandat Cursor distinct après validation. |
+| 4 | Qualification intégrée TRA-01 | NOT RUN ; preuves et réserves puis gates Git/ENV-01 appropriés, réception avant N08. |
+| 5 | N08 | NOT RUN ; continuité et qualification nominale, B1/B2 ouverts, nouveau projet sur corpus sfia-workspace, Procura préservé ; dossier d'écriture métier à cadrer et autoriser. |
+| 6 | Sortie ML5/R5 puis R6 | Gates distincts, aucune clôture ni adoption automatique. |
+
+Référentiel courant : [suivi de construction et réserves](../construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md), [conception globale](../construction/chantiers-actifs/observabilite-et-finops/dossier-conception-observabilite-et-finops.md), [contrat physique](../construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md), [contrat LIVE et réception](../construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md). La section suivante est le checkpoint de baseline main, conservé sans changement de trajectoire. Aucun GO technique supplémentaire.
+
 ## ÉTAT COURANT — 14/12/2026 — fiabilisation intégrée, TRA-01 avant N08
 
 **Arbitrage de trajectoire VALIDATED IN CONTENT BY MORRIS — 14/12/2026 ; intégré sur main par la PR #707.** Cette section remplace l'ordre antérieur N08 → TRA-01 (checkpoint historique du 09/12). Elle ne vaut pas GO de construction TRA-01/N08. Le GO Morris d'intégration et de livraison de la fiabilisation du 14/12 a été consommé ; aucune promotion STABLE.

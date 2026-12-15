@@ -138,6 +138,41 @@ export function shouldClearThreadPending(input: {
  * Remembering it as pending creates an orphan key → reconcile lookup found:false
  * and a silent 409 loop on « Vérifier et reprendre ».
  */
+export type TurnLookupRecovery =
+  | { kind: "reconnect" }
+  | { kind: "denied" }
+  | { kind: "unavailable" }
+  | { kind: "absent" }
+  | { kind: "present" };
+
+/**
+ * A failed read is not proof that the turn is absent.
+ * Only a confirmed 404 may authorise an explicit replay.
+ */
+export function classifyTurnLookup(input: {
+  httpStatus: number;
+  errorCategory?: string | null;
+  incomplete?: boolean;
+}): TurnLookupRecovery {
+  const category = (input.errorCategory ?? "").trim().toUpperCase();
+  if (
+    input.httpStatus === 401 ||
+    category === "SESSION_INVALID" ||
+    category === "AUTH_UNAUTHENTICATED"
+  ) {
+    return { kind: "reconnect" };
+  }
+  if (input.httpStatus === 403 || category === "ACCESS_DENIED") return { kind: "denied" };
+  if (input.httpStatus === 404 && category === "TURN_NOT_FOUND") return { kind: "absent" };
+  if (input.httpStatus === 404) return { kind: "unavailable" };
+  if (input.httpStatus === 200 && input.incomplete) return { kind: "unavailable" };
+  if (input.httpStatus === 200) return { kind: "present" };
+  return { kind: "unavailable" };
+}
+
+export const SESSION_RECONNECT_STATUS =
+  "Session invalide. Reconnectez-vous avec le même Pilote, puis utilisez « Vérifier et reprendre ». Votre message et sa clé sont conservés. Aucun nouvel envoi n'a été fait.";
+
 export function shouldRememberPendingOnSendHttpError(input: {
   httpStatus: number;
   errorCategory?: string | null;
@@ -159,15 +194,19 @@ export type ThreadMessageForRecovery = {
  */
 export function recoverOrphanPendingFromMessages(input: {
   pendingContent: string;
-  messages: ThreadMessageForRecovery[];
+  /** Durable turn key. Same text alone never clears a pending intention. */
+  clientTurnKey?: string | null;
+  messages: Array<ThreadMessageForRecovery & { clientTurnKey?: string | null }>;
 }): { clear: true; noraStatus: string } | { clear: false } {
+  const turnKey = input.clientTurnKey?.trim() || "";
+  if (!turnKey) return { clear: false };
   const target = input.pendingContent.trim();
   if (!target || input.messages.length === 0) return { clear: false };
 
   let lastUserIdx = -1;
   for (let i = input.messages.length - 1; i >= 0; i--) {
     const m = input.messages[i]!;
-    if (m.role === "user" && m.content.trim() === target) {
+    if (m.role === "user" && m.content.trim() === target && m.clientTurnKey === turnKey) {
       lastUserIdx = i;
       break;
     }

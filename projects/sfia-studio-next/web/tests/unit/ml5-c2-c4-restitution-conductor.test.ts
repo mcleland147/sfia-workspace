@@ -3,7 +3,10 @@
  * discarding restitution headroom; without acquis, soft-stop suspends.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { evaluateGlobalResourceEnvelope } from "@/domains/conversation/cognitive-work";
+import {
+  evaluateGlobalResourceEnvelope,
+  mergeCheckpointResources,
+} from "@/domains/conversation/cognitive-work";
 import { buildResourceContinuitySuspendMessage } from "@/domains/conversation/cognitive-policy";
 import {
   createEmptyInvestigation,
@@ -11,6 +14,7 @@ import {
 } from "@/domains/conversation/investigation-state";
 
 const openOrResumeCognitiveWork = vi.fn();
+const getCognitiveWork = vi.fn();
 const heartbeatCognitiveWork = vi.fn();
 const checkpointCognitiveWork = vi.fn();
 const releaseCognitiveWorkLease = vi.fn();
@@ -20,6 +24,7 @@ vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
   return {
     ...actual,
     openOrResumeCognitiveWork: (...args: unknown[]) => openOrResumeCognitiveWork(...args),
+    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
     heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
     checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
     releaseCognitiveWorkLease: (...args: unknown[]) => releaseCognitiveWorkLease(...args),
@@ -56,6 +61,11 @@ describe("ML5 C2/C4 — restitution phase conductor", () => {
     process.env.SFIA_COGNITIVE_MAX_SEGMENTS = ENVELOPE_ENV.SFIA_COGNITIVE_MAX_SEGMENTS;
 
     let revision = 1;
+    const stored = new Map<string, Record<string, unknown>>();
+    const remember = (work: Record<string, unknown>) => {
+      stored.set(String(work.id), work);
+      return work;
+    };
     const baseWork = {
       id: "cgw_restitution",
       ownerPilotId: "pilot",
@@ -73,29 +83,42 @@ describe("ML5 C2/C4 — restitution phase conductor", () => {
       production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
       interruptCause: null as string | null,
     };
-    openOrResumeCognitiveWork.mockImplementation(async () => ({
-      work: { ...baseWork, revision },
-      resumed: false,
-      ownerToken: "tok",
-    }));
+    getCognitiveWork.mockImplementation(async (input: { workId: string }) => {
+      return stored.get(input.workId) ?? null;
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => {
+      const work = remember({ ...baseWork, revision });
+      return { work, resumed: false, ownerToken: "tok" };
+    });
     heartbeatCognitiveWork.mockResolvedValue(true);
     checkpointCognitiveWork.mockImplementation(
       async (input: {
+        workId: string;
         expectedRevision: number;
         state: unknown;
-        resources: unknown;
+        resources: { segmentCalls?: number; limits?: string[] };
+        tokenRemainder?: { inputTokens?: number | null; outputTokens?: number | null } | null;
         production: unknown;
         status?: string;
       }) => {
+        const current = (stored.get(input.workId) ?? baseWork) as {
+          resources: { segmentCalls?: number; limits?: string[] };
+        };
         revision = input.expectedRevision + 1;
-        return {
+        const next = remember({
           ...baseWork,
+          id: input.workId,
           revision,
           status: input.status ?? "RUNNING",
           state: input.state,
-          resources: input.resources,
+          resources: mergeCheckpointResources(
+            current.resources as never,
+            input.resources as never,
+            input.tokenRemainder,
+          ),
           production: input.production,
-        };
+        });
+        return next;
       },
     );
     releaseCognitiveWorkLease.mockResolvedValue(undefined);
@@ -173,24 +196,26 @@ describe("ML5 C2/C4 — restitution phase conductor", () => {
   });
 
   it("soft-stop without acquis suspends without RESTITUTION_PHASE", async () => {
+    const work = {
+      id: "cgw_no_acquis",
+      ownerPilotId: "pilot",
+      preparationId: "prep",
+      projectId: null,
+      conversationId: null,
+      status: "RUNNING" as const,
+      revision: 2,
+      ownerToken: "tok",
+      leaseUntil: new Date(Date.now() + 60_000),
+      objective: "vide",
+      expectedOutcome: null,
+      state: createEmptyInvestigation("vide"),
+      resources: { segmentCalls: 0, limits: [] as string[] },
+      production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
+      interruptCause: null,
+    };
+    getCognitiveWork.mockResolvedValue(work);
     openOrResumeCognitiveWork.mockImplementation(async () => ({
-      work: {
-        id: "cgw_no_acquis",
-        ownerPilotId: "pilot",
-        preparationId: "prep",
-        projectId: null,
-        conversationId: null,
-        status: "RUNNING" as const,
-        revision: 2,
-        ownerToken: "tok",
-        leaseUntil: new Date(Date.now() + 60_000),
-        objective: "vide",
-        expectedOutcome: null,
-        state: createEmptyInvestigation("vide"),
-        resources: { segmentCalls: 0, limits: [] as string[] },
-        production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
-        interruptCause: null,
-      },
+      work,
       resumed: true,
       ownerToken: "tok",
     }));

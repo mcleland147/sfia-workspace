@@ -40,7 +40,12 @@ export type ObsEvent = {
   build_id: string | null;
   request_id?: string;
   operation_id?: string;
+  parent_operation_id?: string;
   generation_id?: string;
+  work_id?: string;
+  invocation_id?: string;
+  mission_id?: string;
+  accounting_scope_id?: string;
   attempt_id?: string;
   provider_request_id?: string | null;
   resource_ref?: string;
@@ -132,6 +137,11 @@ const META_ALLOWLIST = new Set([
   "capitalisation_failed_count",
   "qualification_status",
   "reply_status",
+  "actor",
+  "accounting_scope_id",
+  "mission_id",
+  "invocation_id",
+  "work_id",
 ]);
 
 const SECRET_VALUE =
@@ -442,6 +452,70 @@ export function queryObsByOperationId(operationId: string): {
         if (ev.operation_id === operationId) events.push(ev);
       } catch {
         // skip corrupt line
+      }
+    }
+  }
+  return {
+    status: events.length ? "AVAILABLE" : "NOT_FOUND",
+    events,
+    sinkDir: sink.dir,
+  };
+}
+
+/** Bounded diagnostic read. One identity at a time. Does not scan other lanes. */
+export function queryObsByCorrelation(input: {
+  operationId?: string;
+  workId?: string;
+  invocationId?: string;
+  missionId?: string;
+  accountingScopeId?: string;
+}): {
+  status: "AVAILABLE" | "NOT_FOUND" | "SINK_UNAVAILABLE" | "REFUSED";
+  events: ObsEvent[];
+  sinkDir: string | null;
+} {
+  const wanted = [
+    input.operationId,
+    input.workId,
+    input.invocationId,
+    input.missionId,
+    input.accountingScopeId,
+  ].filter((value) => value?.trim());
+  if (wanted.length !== 1) {
+    return { status: "REFUSED", events: [], sinkDir: null };
+  }
+  const needle = wanted[0]!.trim();
+  const sink = openObsSinkReadOnly();
+  if (!sink.ok) return { status: "SINK_UNAVAILABLE", events: [], sinkDir: null };
+  const events: ObsEvent[] = [];
+  let files: string[] = [];
+  try {
+    files = readdirSync(sink.dir)
+      .filter((f) => f.startsWith("events-") && f.endsWith(".jsonl"))
+      .sort();
+  } catch {
+    return { status: "SINK_UNAVAILABLE", events: [], sinkDir: sink.dir };
+  }
+  for (const f of files) {
+    let raw = "";
+    try {
+      raw = readFileSync(join(sink.dir, f), "utf8");
+    } catch {
+      continue;
+    }
+    for (const line of raw.split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const ev = JSON.parse(line) as ObsEvent;
+        const hit =
+          ev.operation_id === needle ||
+          ev.work_id === needle ||
+          ev.invocation_id === needle ||
+          ev.mission_id === needle ||
+          ev.accounting_scope_id === needle;
+        if (hit) events.push(ev);
+      } catch {
+        /* skip corrupt line */
       }
     }
   }

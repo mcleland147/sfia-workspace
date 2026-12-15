@@ -478,6 +478,7 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
       id: "cgw_test",
       status: "OPEN",
       interruptCause: null,
+      resources: { segmentCalls: 0 },
     });
     openOrResumeCognitiveWork.mockImplementation(async () => ({
       work: {
@@ -519,6 +520,7 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
       id: "cgw_test",
       status: "OPEN",
       interruptCause: "AWAIT_PILOT",
+      resources: { segmentCalls: 0 },
     });
     openOrResumeCognitiveWork.mockImplementation(async () => ({
       work: {
@@ -584,6 +586,7 @@ describe("ML5 C16 — integrated cognitive conductor", () => {
       id: "cgw_test",
       status: "OPEN",
       interruptCause: "AWAIT_PILOT",
+      resources: { segmentCalls: 0 },
     });
     openOrResumeCognitiveWork.mockImplementation(async () => ({
       work: {

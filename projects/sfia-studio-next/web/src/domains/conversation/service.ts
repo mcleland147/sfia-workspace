@@ -528,16 +528,61 @@ export async function listMessages(pilotId: string, preparationId: string) {
     .from(messages)
     .where(eq(messages.conversationId, ctx.conversation.id))
     .orderBy(asc(messages.ordinal));
+  const turns = await db
+    .select({
+      id: conversationTurnCommands.id,
+      assistantMessageId: conversationTurnCommands.assistantMessageId,
+      status: conversationTurnCommands.status,
+      createdAt: conversationTurnCommands.createdAt,
+    })
+    .from(conversationTurnCommands)
+    .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
+  const turnByAssistant = new Map(
+    turns
+      .filter((turn) => turn.assistantMessageId)
+      .map((turn) => [turn.assistantMessageId as string, turn]),
+  );
+  let messageCloses = new Map<string, string>();
+  const messageTurnIds = [...turnByAssistant.values()].map((turn) => turn.id);
+  if (messageTurnIds.length > 0) {
+    try {
+      const { readStampedActivityClock } = await import("./activity-projection");
+      const stamped = await db
+        .select({
+          id: conversationTurnCommands.id,
+          resultJson: conversationTurnCommands.resultJson,
+        })
+        .from(conversationTurnCommands)
+        .where(inArray(conversationTurnCommands.id, messageTurnIds));
+      for (const row of stamped) {
+        const clock = readStampedActivityClock(row.resultJson);
+        if (clock.closedAt) messageCloses.set(row.id, clock.closedAt);
+      }
+    } catch {
+      messageCloses = new Map();
+    }
+  }
   // E07 — project technical mission dumps as métier text (no DB rewrite).
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
   return rows.map((m) => {
+    const turn = turnByAssistant.get(m.id);
+    const activity = {
+      turnCommandId: turn?.id ?? null,
+      activityStartedAt: turn ? turn.createdAt.toISOString() : null,
+      activityClosedAt:
+        turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(turn.status)
+          ? messageCloses.get(turn.id) ?? null
+          : null,
+      turnStatus: turn?.status ?? null,
+    };
     if (masked.has(m.id)) {
       return {
         ...m,
         content: "",
         withheld: true as const,
         systemNotice: WITHHELD_DERIVED_RESPONSE,
+        ...activity,
       };
     }
     if (
@@ -550,6 +595,7 @@ export async function listMessages(pilotId: string, preparationId: string) {
         content: "",
         systemNotice:
           "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
+        ...activity,
       };
     }
     if (m.role === "assistant" && isTechnicalMissionAssistantContent(m.content, m.generationId)) {
@@ -558,9 +604,14 @@ export async function listMessages(pilotId: string, preparationId: string) {
         content: "",
         systemNotice:
           "Cette entrée est un suivi de mission. Ce n'est pas une réponse de Nora.",
+        ...activity,
       };
     }
-    return { ...m, content: redactRestrictedText(m.content, hidden) };
+    return {
+      ...m,
+      content: redactRestrictedText(m.content, hidden),
+      ...activity,
+    };
   });
 }
 
@@ -707,6 +758,7 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       id: conversationTurnCommands.id,
       assistantMessageId: conversationTurnCommands.assistantMessageId,
       status: conversationTurnCommands.status,
+      createdAt: conversationTurnCommands.createdAt,
       resultJson: conversationTurnCommands.resultJson,
     })
     .from(conversationTurnCommands)
@@ -753,6 +805,11 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       turnCommandId: proj.turnCommandId ?? row.id,
       finalized: proj.finalized || row.status === "COMPLETE",
       status: proj.status || row.status,
+      activityStartedAt: proj.activityStartedAt ?? row.createdAt.toISOString(),
+      activityClosedAt:
+        ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(row.status)
+          ? proj.activityClosedAt ?? null
+          : null,
       pilotageEffect,
       ...(bilanEffect ? { bilanEffect } : {}),
       ...(contractPreparation && !bilanRestricted ? { contractPreparation } : {}),
@@ -2168,6 +2225,8 @@ export async function postUserMessageAndNora(
         const { appendActivityEvent, terminalObjectiveActivity } = await import(
           "./activity-projection"
         );
+        const { publicQualificationGoal } = await import("./activity-labels");
+        const expressedGoal = publicQualificationGoal(reply.qualification?.goal, content);
         const objectiveTerminal = terminalObjectiveActivity({
           replyStatus: reply.status,
           suspended: turn.conductor.suspended,
@@ -2182,7 +2241,10 @@ export async function postUserMessageAndNora(
           phase: "nora.objective",
           nature: objectiveTerminal.nature,
           status: objectiveTerminal.status,
-          summary: objectiveTerminal.summary,
+          summary: expressedGoal ?? objectiveTerminal.summary,
+          detail: expressedGoal
+            ? { objective: expressedGoal, kind: "OBJECTIVE", provisional: false }
+            : undefined,
           ownerToken: reserved.ownerToken,
         });
       } catch {
@@ -3437,6 +3499,32 @@ export async function postUserMessageAndNora(
                 capitalisation_written: written,
               },
             });
+            try {
+              const { appendActivityEvent } = await import("./activity-projection");
+              await appendActivityEvent({
+                conversationId: reserved.conversationId,
+                turnCommandId: reserved.commandId,
+                ownerPilotId: pilotId,
+                generationId: reply.generationId,
+                phase: "d4.capitalisation",
+                nature: written > 0 ? "COMPLETED" : "OBSERVED",
+                status: written > 0 ? "COMPLETED" : "LIMITED",
+                summary:
+                  written > 0
+                    ? "Capitalisation D4 exécutée"
+                    : "Proposition D4 sans écriture durable",
+                detail: {
+                  version: 1,
+                  operationId: reserved.operationId,
+                  proposals: runnableIds.length,
+                  written,
+                  actor: "NORA",
+                  disposition: written > 0 ? "EFFECT_CONFIRMED" : "NO_DURABLE_EFFECT",
+                },
+              });
+            } catch {
+              /* activity must not cancel the proprietary effect */
+            }
           }
         } catch {
           capitalisationError = "CAPITALISATION_EXCEPTION";
@@ -6005,7 +6093,8 @@ export async function postUserMessageAndNora(
             assistantContentForCommit.trim().length > 0,
           ),
     preparationProjection: preparationProjectionAck,
-    turnProjection: buildTurnProjection({
+    turnProjection: {
+      ...buildTurnProjection({
       messageId: ownershipLostBeforeD4 ? null : assistantId,
       turnCommandId: reserved.commandId,
       status: turnStatus === "COMPLETE" ? reply.status : turnStatus,
@@ -6037,6 +6126,7 @@ export async function postUserMessageAndNora(
       visualComposition: qualification.visualComposition,
       restitutionPending,
     }),
+    },
     realizationSelection: selectionBinding || null,
     mobilizedAttemptIds: mobilizedAttemptIds.length > 0 ? mobilizedAttemptIds : undefined,
   };
@@ -6101,7 +6191,7 @@ export async function postUserMessageAndNora(
     await turnRaceHooks.beforeTerminalCommit();
   }
 
-  let applied: { applied: boolean };
+  let applied: { applied: boolean; startedAt?: string; closedAt?: string };
   try {
     applied = await commitTurnTerminal({
       commandId: reserved.commandId,
@@ -6234,6 +6324,14 @@ export async function postUserMessageAndNora(
           ? reconciledKnowledge
           : resultPayload.knowledgeEffects,
       preparationProjection: { status: "SKIPPED_OWNERSHIP" },
+    };
+  }
+
+  if (applied.applied && applied.closedAt && resultPayload.turnProjection) {
+    resultPayload.turnProjection = {
+      ...resultPayload.turnProjection,
+      activityStartedAt: applied.startedAt ?? resultPayload.turnProjection.activityStartedAt ?? null,
+      activityClosedAt: applied.closedAt,
     };
   }
 
