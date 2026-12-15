@@ -928,8 +928,28 @@ export type ActivityPresentation = {
     requestedModel: string | null;
     appliedModel: string | null;
     effortLabel: string | null;
+    /** Fact about the proposal, not a claim that Nora judged the couple. */
+    allocationFact: string | null;
   } | null;
 };
+
+function allocationFactFromAdmission(
+  detail: Record<string, unknown> | null | undefined,
+): string | null {
+  const codes = Array.isArray(detail?.reasonCodes)
+    ? detail.reasonCodes.filter((code): code is string => typeof code === "string")
+    : [];
+  if (codes.includes("RESOURCE_CONTINUITY_ADMITTED")) return "Proposition admise";
+  if (codes.includes("RESOURCE_CONTINUITY_HOLD")) {
+    return "Maintien de la ressource déjà admise, sans nouvelle proposition";
+  }
+  if (codes.includes("RESOURCE_CONTINUITY_DEFAULT")) {
+    return "Ressource initiale, aucune proposition de changement";
+  }
+  const proposed = detailString(detail, "proposedModel");
+  if (!proposed) return "Aucune proposition de changement enregistrée";
+  return null;
+}
 
 function stepState(status: string | null | undefined): ActivityPresentationStep["state"] {
   const value = (status || "").toUpperCase();
@@ -1059,6 +1079,19 @@ export function projectActivityPresentation(input: {
     description = currentPurpose && currentPurpose !== orientation ? currentPurpose : null;
   }
 
+  if (steps.length === 0 && orientation) {
+    steps.push({
+      key: "cognitive-without-tools",
+      offsetMs: null,
+      state: input.active ? "current" : "done",
+      title: orientation.slice(0, 160),
+      description: "Travail cognitif sans consultation d'outil",
+      cognitiveTitle: null,
+      cognitivePurpose: orientation,
+      details: [],
+    });
+  }
+
   if (!input.active) {
     for (const step of steps) {
       if (step.state !== "current") continue;
@@ -1101,6 +1134,7 @@ export function projectActivityPresentation(input: {
         requestedModel: detailString(admission.detail, "modelRequested"),
         appliedModel: detailString(admission.detail, "modelApplied"),
         effortLabel: EFFORT_LABEL[(detailString(admission.detail, "admittedEffort") || "").toLowerCase()] || null,
+        allocationFact: allocationFactFromAdmission(admission.detail),
       }
     : null;
 

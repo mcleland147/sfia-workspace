@@ -69,6 +69,7 @@ export function ActivityChronology(props: {
   live?: boolean;
 }) {
   const [shown, setShown] = useState<Record<string, number>>({});
+  const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
   const view = projectActivityPresentation({
     active: Boolean(props.live),
     startedAt: props.startedAt,
@@ -79,50 +80,72 @@ export function ActivityChronology(props: {
     <div className="fig-nora-activity-chronology" data-testid="nora-activity-chronology">
       {view.steps.length > 0 ? (
         <ol className="fig-nora-activity-steps">
-          {view.steps.map((step) => (
-            <li key={step.key} data-state={step.state}>
-              <span className="fig-nora-activity-step-time">
-                {step.offsetMs != null ? formatElapsed(step.offsetMs) : ""}
-              </span>
-              <span className="fig-nora-activity-step-mark">{stepMark(step, Boolean(props.live))}</span>
-              <span className="fig-nora-activity-step-copy">
-                <span className="fig-nora-activity-step-title">{step.title}</span>
-                {step.description ? (
-                  <span className="fig-nora-activity-step-detail">{step.description}</span>
-                ) : null}
-                {step.details.length > 0 ? (
-                  <ul className="fig-nora-activity-step-sources">
-                    {step.details.slice(0, shown[step.key] ?? 8).map((detail) => (
-                      <li key={detail.key}>
-                        <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage)}</span>
-                        {detail.title}
-                      </li>
-                    ))}
-                    {step.details.length > (shown[step.key] ?? 8) ? (
-                      <li>
-                        <button
-                          type="button"
-                          className="fig-nora-live-activity-more"
-                          onClick={() =>
-                            setShown((current) => ({
-                              ...current,
-                              [step.key]: (current[step.key] ?? 8) + 8,
-                            }))
-                          }
-                        >
-                          Afficher la suite ({step.details.length - (shown[step.key] ?? 8)})
-                        </button>
-                      </li>
-                    ) : null}
-                  </ul>
-                ) : null}
-              </span>
-            </li>
-          ))}
+          {view.steps.map((step) => {
+            const expandable = Boolean(step.description) || step.details.length > 0;
+            const open = openSteps[step.key] === true;
+            return (
+              <li key={step.key} data-state={step.state} data-open={open ? "1" : "0"}>
+                <span className="fig-nora-activity-step-time">
+                  {step.offsetMs != null ? formatElapsed(step.offsetMs) : ""}
+                </span>
+                <span className="fig-nora-activity-step-mark">{stepMark(step, Boolean(props.live))}</span>
+                <span className="fig-nora-activity-step-copy">
+                  {expandable ? (
+                    <button
+                      type="button"
+                      className="fig-nora-activity-step-toggle"
+                      aria-expanded={open}
+                      data-testid={`nora-activity-step-${step.key}`}
+                      onClick={() =>
+                        setOpenSteps((current) => ({ ...current, [step.key]: !current[step.key] }))
+                      }
+                    >
+                      <span className="fig-nora-activity-step-title">{step.title}</span>
+                      <span aria-hidden>{open ? "▴" : "▾"}</span>
+                    </button>
+                  ) : (
+                    <span className="fig-nora-activity-step-title">{step.title}</span>
+                  )}
+                  {open && step.description ? (
+                    <span className="fig-nora-activity-step-detail">{step.description}</span>
+                  ) : null}
+                  {open && step.details.length > 0 ? (
+                    <ul className="fig-nora-activity-step-sources">
+                      {step.details.slice(0, shown[step.key] ?? 8).map((detail) => (
+                        <li key={detail.key}>
+                          <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage)}</span>
+                          <span className="fig-nora-activity-source-title">{detail.title}</span>
+                        </li>
+                      ))}
+                      {step.details.length > (shown[step.key] ?? 8) ? (
+                        <li>
+                          <button
+                            type="button"
+                            className="fig-nora-live-activity-more"
+                            onClick={() =>
+                              setShown((current) => ({
+                                ...current,
+                                [step.key]: (current[step.key] ?? 8) + 8,
+                              }))
+                            }
+                          >
+                            Afficher la suite ({step.details.length - (shown[step.key] ?? 8)})
+                          </button>
+                        </li>
+                      ) : null}
+                    </ul>
+                  ) : null}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       ) : null}
       {view.resources ? (
         <div className="fig-nora-activity-resources" data-testid="nora-activity-resources">
+          {view.resources.allocationFact ? (
+            <p><span>Allocation</span><span>{view.resources.allocationFact}</span></p>
+          ) : null}
           {view.resources.proposedModel ? (
             <p><span>Ressource proposée</span><span>{view.resources.proposedModel}</span></p>
           ) : null}

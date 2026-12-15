@@ -4,7 +4,21 @@
 
 Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
 
-**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée FUNCTIONALLY RESTORED ; ensemble 3 IMPLEMENTED locally, deterministic validation reported, LIVE not proven, source not published ; qualification intégrée NOT RUN. B1 OPEN ; B2 OPEN until natural qualification ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée FUNCTIONALLY RESTORED ; ensemble 3 livré sur DEV puis corrigé pour la restitution ; recette naturelle Morris favorable sur trois réponses, allocation adaptative non démontrée. B1 OPEN ; B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+La roadmap du 15/12 indique encore « ensemble 3 NOT STARTED » et « Consommation et coûts NOT STARTED ». Ces deux statuts sont obsolètes : l'ensemble 3 est construit et une partie FinOps est livrée. Les corrections FinOps REC-04 à REC-07, le chantier tarifaire et la refonte du ledger restent hors de ce lot. N08 n'est pas commencé.
+
+### Recette naturelle — 15/12/2026, 09:25–09:40 UTC
+
+Projet de synchronisation Notion. Lecture seule, aucune émission. Morris juge les trois réponses cohérentes. Luna exclusif n'est pas un défaut.
+
+| Tour | Travail | Admission | Requêtes additives | Entrée | Sortie | Cache | Coût estimé USD |
+|---|---|---|---|---|---|---|---|
+| T1 reprise, dont historique du 14/12 | cgw_d609e263 | HOLD | 6 sur le travail, 3 le 15/12 | 182 024 cumulés | 5 130 | 108 407 | 0,011011 |
+| T2 investigation | cgw_374e7cbf | DEFAULT | 13, un seul segment | 892 661 | 15 630 | 796 926 | 0,025358 |
+| T3 trajectoire, sans outil | cgw_9d3d3a80 | DEFAULT | 1 | 30 957 | 4 137 | 16 830 | 0,003650 |
+
+Les chiffres affichés de T2 (908 291, 892 661, 15 630, 13 requêtes, 1 segment) concordent avec le ledger additif. Le cache suit le contexte précédent ; le coût reste faible. Une source a été lue en limité puis en complet. Pas de duplication applicative corrigée. Aucune proposition de modèle ou d'effort n'est persistée. L'activité distingue désormais ce fait, replie chaque opération, et montre l'objectif attesté d'un travail sans outil.
 
 | Lane | Source servie rapportée | BUILD_ID / accès | Schéma / dernier PID rapporté |
 |---|---|---|---|

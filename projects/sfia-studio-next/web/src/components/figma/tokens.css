@@ -1000,8 +1000,8 @@
 
 .fig-nora-activity-steps li {
   display: grid;
-  grid-template-columns: 3.2em 16px minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: 3.4em 16px minmax(0, 1fr);
+  gap: 10px;
   align-items: start;
 }
 
@@ -1021,6 +1021,22 @@
 .fig-nora-activity-step-title {
   font-size: 13px;
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fig-nora-activity-step-toggle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .fig-nora-activity-step-detail,
@@ -1033,6 +1049,27 @@
   list-style: none;
   margin: 4px 0 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fig-nora-activity-step-sources li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fig-nora-activity-coverage {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.fig-nora-activity-source-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .fig-nora-activity-resources {

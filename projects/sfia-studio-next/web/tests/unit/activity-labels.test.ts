@@ -671,3 +671,61 @@ describe("projectNoraActivityBadge", () => {
     ).toBe("Terminé");
   });
 });
+
+describe("cognitive allocation facts and tool-less work", () => {
+  it("states that a default admission is not a qualified hold", () => {
+    const view = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "allocation.admission",
+          nature: "OBSERVED",
+          status: "COMPLETED",
+          detail: {
+            admittedModel: "gpt-6-luna",
+            admittedEffort: "medium",
+            reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT"],
+          },
+        },
+      ],
+    });
+    expect(view.resources?.allocationFact).toBe(
+      "Ressource initiale, aucune proposition de changement",
+    );
+  });
+
+  it("states a hold of the already admitted resource", () => {
+    const view = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "allocation.admission",
+          nature: "OBSERVED",
+          status: "COMPLETED",
+          detail: { admittedModel: "gpt-6-luna", reasonCodes: ["RESOURCE_CONTINUITY_HOLD"] },
+        },
+      ],
+    });
+    expect(view.resources?.allocationFact).toMatch(/sans nouvelle proposition/);
+  });
+
+  it("shows one attested cognitive step when no tool was consulted", () => {
+    const view = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "nora.objective",
+          nature: "OBSERVED",
+          status: "COMPLETED",
+          detail: { objective: "Challenger l'architecture de synchronisation" },
+        },
+      ],
+    });
+    expect(view.steps).toHaveLength(1);
+    expect(view.steps[0]?.description).toBe("Travail cognitif sans consultation d'outil");
+    expect(view.steps[0]?.title).toMatch(/architecture/);
+  });
+});

@@ -1,3 +1,11 @@
+## ÉTAT COURANT — 15/12/2026 — recette naturelle et activité
+
+Trois travaux réels du projet de synchronisation Notion ont été lus sans nouvel appel fournisseur. La qualité des réponses est favorable selon Morris. L'usage exclusif de Luna medium n'est pas un défaut. Les trois admissions n'enregistrent aucune proposition : la première maintient la ressource déjà admise, les deux suivantes appliquent la ressource initiale. L'absence de proposition n'est pas une qualification explicite du maintien. B2 reste OPEN. N08 n'est pas lancé.
+
+Une continuation avec la même ressource laisse le travail ouvert et la production en cours, sans ouvrir un segment supplémentaire. Un changement admis ouvre toujours le segment suivant. L'investigation du dépôt tient dans un seul segment : treize requêtes fournisseur, cache croissant, coût estimé faible. Une relecture limitée puis complète d'un document n'est pas une duplication de contexte à corriger.
+
+L'activité replie le détail de chaque opération. Un travail sans outil affiche son objectif attesté et le fait qu'aucune consultation n'a eu lieu. Le fait d'allocation distingue ressource initiale, maintien et proposition admise.
+
 ## ÉTAT COURANT — 15/12/2026 — restitution séparée du rattachement
 
 La qualification de rattachement n'est plus la réponse au Pilote. Elle reste comptée. Le traitement métier suit, et un COMPLETE sans texte métier n'est plus déclaré réussi. Le détail FinOps reprend la période, le projet et le modèle de la synthèse. Les deux tours LIVE précédents étaient des rattachements à contenu vide, pas une preuve de réponse.

@@ -2232,11 +2232,13 @@ export async function runNoraCognitiveTurn(
         ) &&
         (nextCouple.modelRequested !== policy.modelRequested ||
           nextCouple.effortRequested !== policy.effortRequested);
-      const continueWork =
+      // CONTINUE keeps the work open. Only an admitted resource change opens
+      // another segment. The Runner already held the tool loop.
+      const workContinues =
         !technicalFailure &&
         !technicalBoundary &&
-        reply.qualification?.workDisposition === "CONTINUE" &&
-        admittedChange;
+        reply.qualification?.workDisposition === "CONTINUE";
+      const continueWork = workContinues && admittedChange;
       const usage = usageFromReply(reply);
       const remainder = segmentTokenRemainder({
         replyUsesDurableIncorporation,
@@ -2249,7 +2251,7 @@ export async function runNoraCognitiveTurn(
         work,
         reply,
         segmentIndex,
-        continueWork,
+        workContinues,
       );
       return {
         replyText: reply.content,
