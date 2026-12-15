@@ -721,6 +721,68 @@ button.finops-1306-link {
   border-top: 1px solid #243044;
 }
 
+.finops-detail-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #c5cedf;
+}
+
+.finops-detail-split {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.finops-detail-split p,
+.finops-detail-facts p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.finops-detail-split span,
+.finops-detail-facts span,
+.finops-detail-legend {
+  font-size: 12px;
+  color: #8ea0bb;
+}
+
+.finops-detail-split strong,
+.finops-detail-facts strong {
+  font-size: 18px;
+  font-weight: 600;
+  color: #f3f5ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.finops-detail-legend {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.finops-detail-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 6px;
+  border-radius: 2px;
+  vertical-align: baseline;
+}
+
+.finops-detail-swatch-in { background: #7c86f0; }
+.finops-detail-swatch-out { background: #3a4d6e; }
+
+.finops-detail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding-top: 10px;
+  border-top: 1px solid #243044;
+}
+
 .finops-detail-inspect-top {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -767,6 +829,7 @@ button.finops-1306-link {
 .finops-detail-obs td {
   padding: 7px 8px;
   border-top: 1px solid #243044;
+  text-align: left;
   white-space: nowrap;
 }
 

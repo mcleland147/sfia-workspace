@@ -164,11 +164,6 @@ export function FinOpsConsumptionPanel() {
           </p>
         </header>
 
-        <p className="finops-1306-banner" data-testid="finops-disclaimer">
-          Données observées Studio — estimations tarifaires locales, non rapprochées d&apos;une
-          facture fournisseur.
-        </p>
-
         <div className="finops-1306-filters" data-testid="finops-filters">
           <select
             className="finops-1306-select"

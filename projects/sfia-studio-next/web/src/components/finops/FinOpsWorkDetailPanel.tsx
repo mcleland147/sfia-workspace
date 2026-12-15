@@ -14,8 +14,11 @@ import {
   summarizeFinOpsTimelineGroup,
 } from "@/domains/finops/usage-projection";
 import {
-  estimationCoverageLine,
+  coverageShortLabel,
+  formatSplitPercent,
   presentResourceEffort,
+  tokenSplitPercents,
+  visibleRequestEvents,
 } from "./finops-detail-presentation";
 import "./finops-consumption.css";
 
@@ -208,6 +211,97 @@ function TokenMeasures(props: {
   );
 }
 
+function measuredOrNull(metric: MeasuredValue<number>): number | null {
+  return metric.kind === "known" || metric.kind === "partial" ? metric.value : null;
+}
+
+function ExpandedActivity(props: {
+  summary: ReturnType<typeof summarizeFinOpsTimelineGroup>;
+  events: FinOpsTimelineEvent[];
+  requests: string;
+  segment: string | null;
+  operations: Set<string>;
+  correlated: boolean;
+}) {
+  const split = tokenSplitPercents(
+    measuredOrNull(props.summary.inputTokens),
+    measuredOrNull(props.summary.outputTokens),
+  );
+  const partial = props.summary.inputTokens.kind === "partial" || props.summary.outputTokens.kind === "partial";
+  const rows = visibleRequestEvents(props.events);
+  const requestCount = props.summary.requests.kind === "known" || props.summary.requests.kind === "partial"
+    ? props.summary.requests.value
+    : null;
+  const aggregated = rows.length === 1 && (rows[0]?.providerRequests ?? 0) > 1;
+  const ventilationGap = requestCount != null && rows.length > 0 && rows.length < requestCount && !aggregated;
+  return (
+    <div className="finops-detail-inspect">
+      <p className="finops-detail-kicker">Décomposition de la consommation</p>
+      <div className="finops-detail-split">
+        <p><span>Entrée</span><strong>{inspectionTokens(props.summary.inputTokens)}</strong></p>
+        <p><span>Sortie</span><strong>{inspectionTokens(props.summary.outputTokens)}</strong></p>
+        <p><span>Cache inclus</span><strong>{inspectionTokens(props.summary.cachedInputTokens)}</strong></p>
+      </div>
+      {split ? (
+        <>
+          <div className="finops-detail-token-bar" aria-hidden="true">
+            <span style={{ width: `${split.input}%` }} />
+            <span style={{ width: `${split.output}%` }} />
+          </div>
+          <p className="finops-detail-legend">
+            <span><i className="finops-detail-swatch-in" /> Entrée {formatSplitPercent(split.input)}</span>
+            <span>Sortie {formatSplitPercent(split.output)} <i className="finops-detail-swatch-out" /></span>
+          </p>
+          {partial ? <p className="finops-detail-limit">Répartition des tokens recensés.</p> : null}
+        </>
+      ) : null}
+      <div className="finops-detail-facts">
+        <p><span>Requêtes</span><strong>{props.requests}</strong></p>
+        <p><span>Couverture</span><strong>{coverageShortLabel(props.summary.cost.kind)}</strong></p>
+        {props.segment ? <p><span>Segment</span><strong>{props.segment}</strong></p> : null}
+      </div>
+      {rows.length > 0 ? (
+        <section className="finops-detail-observations">
+          <h3>Détail des requêtes</h3>
+          <table className="finops-detail-obs">
+            <thead>
+              <tr>
+                <th>Requête</th>
+                <th>Entrée</th>
+                <th>Sortie</th>
+                <th>Estimation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((event, index) => (
+                <tr key={event.id}>
+                  <td>
+                    {aggregated && event.providerRequests
+                      ? `Contribution · ${formatIntegerFr(event.providerRequests)} requêtes`
+                      : String(index + 1).padStart(2, "0")}
+                    {props.operations.size > 1 ? ` · ${finOpsOperationLabel(event.operation)}` : ""}
+                  </td>
+                  <td>{event.inputTokens == null ? "—" : formatIntegerFr(event.inputTokens)}</td>
+                  <td>{event.outputTokens == null ? "—" : formatIntegerFr(event.outputTokens)}</td>
+                  <td>
+                    {event.estimatedCostUsd == null
+                      ? "—"
+                      : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {aggregated || ventilationGap ? (
+            <p className="finops-detail-limit">Ventilation individuelle non disponible.</p>
+          ) : null}
+        </section>
+      ) : null}
+      {!props.correlated ? <p className="finops-detail-limit">Corrélation de génération non attestée.</p> : null}
+    </div>
+  );
+}
+
 function FinOpsTimeline(props: {
   events: FinOpsTimelineEvent[];
   formatAt: (iso: string) => string;
@@ -244,9 +338,9 @@ function FinOpsTimeline(props: {
           (index): index is number => index != null && index >= 0,
         );
         const segment = segments.length === 1
-          ? `Segment ${String(segments[0]! + 1).padStart(2, "0")}`
+          ? String(segments[0]! + 1).padStart(2, "0")
           : segments.length > 1
-            ? "Plusieurs segments"
+            ? "Plusieurs"
             : null;
         return (
           <div key={group.key} className="finops-detail-timeline-group" data-testid={`finops-timeline-${group.key}`}>
@@ -264,62 +358,14 @@ function FinOpsTimeline(props: {
               <span className="finops-detail-timeline-num">{formatMeasuredUsd(summary.cost)}</span>
             </button>
             {expanded ? (
-              <div className="finops-detail-inspect">
-                <div className="finops-detail-inspect-top">
-                  <article className="finops-detail-mini">
-                    <p className="finops-1306-kpi-label">Estimation Studio</p>
-                    <p className="finops-detail-mini-value">{formatMeasuredUsd(summary.cost)}</p>
-                    <p className="finops-1306-kpi-sub">{estimationCoverageLine(summary.cost.kind)}</p>
-                  </article>
-                  <article className="finops-detail-mini">
-                    <p className="finops-1306-kpi-label">Requêtes fournisseur</p>
-                    <p className="finops-detail-mini-value">{requests}</p>
-                  </article>
-                </div>
-                <article className="finops-detail-mini">
-                  <p className="finops-1306-kpi-label">Consommation de tokens</p>
-                  <TokenMeasures
-                    input={summary.inputTokens}
-                    output={summary.outputTokens}
-                    total={summary.totalTokens}
-                    cache={summary.cachedInputTokens}
-                    showBar
-                  />
-                </article>
-                {segment ? <p className="finops-detail-segment">{segment}</p> : null}
-                <section className="finops-detail-observations">
-                  <h3>Observations individuelles</h3>
-                  <table className="finops-detail-obs">
-                    <thead>
-                      <tr>
-                        <th>Observation</th>
-                        <th>Entrée</th>
-                        <th>Sortie</th>
-                        <th>Estimation</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {group.events.map((event, index) => (
-                        <tr key={event.id}>
-                          <td>
-                            {String(index + 1).padStart(2, "0")}
-                            {event.accountingRole === "DETAIL" ? " · non additif" : ""}
-                            {operations.size > 1 ? ` · ${finOpsOperationLabel(event.operation)}` : ""}
-                          </td>
-                          <td>{event.inputTokens == null ? "—" : formatIntegerFr(event.inputTokens)}</td>
-                          <td>{event.outputTokens == null ? "—" : formatIntegerFr(event.outputTokens)}</td>
-                          <td>
-                            {event.accountingRole === "DETAIL" || event.estimatedCostUsd == null
-                              ? "—"
-                              : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </section>
-                {!group.correlated ? <p className="finops-detail-limit">Corrélation de génération non attestée.</p> : null}
-              </div>
+              <ExpandedActivity
+                summary={summary}
+                events={group.events}
+                requests={requests}
+                segment={segment}
+                operations={operations}
+                correlated={group.correlated}
+              />
             ) : null}
           </div>
         );

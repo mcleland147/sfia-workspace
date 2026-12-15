@@ -52,3 +52,40 @@ export function estimationCoverageLine(kind: string): string {
   if (kind === "unknown") return "Estimation inconnue";
   return "Estimation non observée";
 }
+
+export function coverageShortLabel(kind: string): string {
+  if (kind === "known") return "Connue";
+  if (kind === "partial") return "Partielle";
+  if (kind === "unknown") return "Inconnue";
+  return "Non observée";
+}
+
+/** Duration rows explain a generation. They are not provider requests. */
+export function isDurationOnlyObservation(limits: readonly string[] | null | undefined): boolean {
+  return limits?.includes("GENERATION_DURATION_ONLY") === true;
+}
+
+export function visibleRequestEvents<T extends { limits: readonly string[] }>(events: readonly T[]): T[] {
+  return events.filter((event) => !isDurationOnlyObservation(event.limits));
+}
+
+/**
+ * Input and output shares of the counted tokens.
+ * Null when the two measures cannot be compared. Cache is not a third share.
+ */
+export function tokenSplitPercents(
+  input: number | null,
+  output: number | null,
+): { input: number; output: number } | null {
+  if (input == null || output == null) return null;
+  if (input < 0 || output < 0) return null;
+  const sum = input + output;
+  if (sum <= 0) return null;
+  const inputPercent = Math.round((input / sum) * 1000) / 10;
+  const outputPercent = Math.round((100 - inputPercent) * 10) / 10;
+  return { input: inputPercent, output: outputPercent };
+}
+
+export function formatSplitPercent(value: number): string {
+  return `${value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+}
