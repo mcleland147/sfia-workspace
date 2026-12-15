@@ -911,7 +911,9 @@ export async function loadFinOpsWorks(
       ),
       tokens: aggregateTokenTotal(slice),
       estimatedCostUsd: aggregateEstimatedCost(slice),
-      statusLabel: "Service autonome",
+      statusLabel: operation.startsWith("nora.")
+        ? "Sans travail cognitif"
+        : "Service autonome",
       lastObservedAt: last.toISOString(),
     });
   }
@@ -1136,7 +1138,9 @@ async function loadAutonomousServiceDetail(
     title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
     projectId: null,
     projectName: null,
-    statusLabel: "Service autonome",
+    statusLabel: operation.startsWith("nora.")
+      ? "Sans travail cognitif"
+      : "Service autonome",
     kpis: {
       estimatedCostUsd: aggregateEstimatedCost(rows),
       totalTokens: aggregateTokenTotal(rows),

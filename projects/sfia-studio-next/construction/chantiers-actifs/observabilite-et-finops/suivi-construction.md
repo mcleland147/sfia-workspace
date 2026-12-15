@@ -51,7 +51,7 @@ Correctif transport DEV déjà publié : conservation des événements précoces
 
 ### Ensemble 3 — candidat local du 15/12/2026
 
-Implémenté sur la base `5cdf5c0d`. Build de production `-_QlR4IJflUBi7hYECP3m`. Retour arrière DEV : `LAgowTj62v4Q-czFB5ZGl`, conservé hors du répertoire servi. RECETTE inchangée.
+Implémenté sur la base `5cdf5c0d`. Le build servi est celui que `qualify:start` produit depuis cette source. Retour arrière DEV : `LAgowTj62v4Q-czFB5ZGl`, conservé hors du répertoire servi. RECETTE inchangée.
 
 Le défaut v0.2 reste Luna medium. `continueWork = false` est déjà dans `7d4e83af`, introduit le 4 décembre par `2611d9372`, et non par le merge `8bd4c59f`. Une proposition n'ouvrait pas le segment suivant. Le conducteur n'ouvre désormais un segment supplémentaire que si la qualification continue et que Studio admet un couple différent. Une réponse complète ne relance pas. Une proposition d'effort seul est enregistrée. Un refus sans ressource déjà admise suspend, avec le message existant, sans émission. Le catalogue n'est pas élargi. Les usages historiques Terra et Sol ne sont pas une preuve d'escalade.
 
