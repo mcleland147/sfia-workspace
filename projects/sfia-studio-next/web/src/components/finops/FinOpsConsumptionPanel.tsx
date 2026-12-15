@@ -2,35 +2,22 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type {
-  FinOpsProviderReconciliationDto,
-  FinOpsSummaryDto,
-  FinOpsWorkListItem,
-} from "@/domains/finops/usage-read-service";
+import type { FinOpsSummaryDto, FinOpsWorkListItem } from "@/domains/finops/usage-read-service";
 import {
   FINOPS_PERIOD_OPTIONS,
   finOpsDailyChartScaleMax,
   finOpsDailyChartYTicks,
   finOpsDailyXAxisLabels,
-  formatModelBreakdownCost,
+  finOpsMeasureCoverageSubtext,
+  finOpsResourceLabel,
+  formatIntegerFr,
   formatMeasuredPercent,
   formatMeasuredTokens,
   formatMeasuredUsd,
-  formatIntegerFr,
+  formatModelBreakdownCost,
+  formatTokenCountFr,
   formatUsdAxisFr,
-  displayModelShort,
-  finOpsMeasureCoverageSubtext,
 } from "@/domains/finops/usage-projection";
-import {
-  costComparabilityBadgeClass,
-  costComparabilityLabel,
-  costFreshnessLabel,
-  formatCompareWindowUtc,
-  formatDeltaDisplay,
-  formatProviderCostDisplay,
-  formatStudioEstimateDisplay,
-  pilotCostComparisonMessages,
-} from "@/domains/finops/finops-cost-comparison-labels";
 import "./finops-consumption.css";
 
 type FilterOptions = {
@@ -91,6 +78,7 @@ export function FinOpsConsumptionPanel() {
   const [summary, setSummary] = useState<FinOpsSummaryDto | null>(null);
   const [filterOptions, setFilterOptions] = useState<FilterOptions | null>(null);
   const [works, setWorks] = useState<FinOpsWorkListItem[]>([]);
+  const [chartMetric, setChartMetric] = useState<"cost" | "tokens" | "works">("cost");
   const requestSeq = useRef(0);
 
   const query = useMemo(() => {
@@ -145,14 +133,19 @@ export function FinOpsConsumptionPanel() {
     void refresh();
   }, [refresh]);
 
-  const dailyScaleMax = summary
-    ? finOpsDailyChartScaleMax(summary.dailyCosts.map((d) => d.costUsd))
-    : 1;
+  const chartValues = summary
+    ? chartMetric === "tokens"
+      ? summary.dailyTokens.map((day) => day.tokens)
+      : chartMetric === "works"
+        ? summary.dailyWorks.map((day) => (day.hasData ? day.works : null))
+        : summary.dailyCosts.map((day) => day.costUsd)
+    : [];
+  const dailyScaleMax = finOpsDailyChartScaleMax(chartValues);
   const dailyYTicks = finOpsDailyChartYTicks(dailyScaleMax);
   const dailyChartTop = dailyYTicks[0] ?? dailyScaleMax;
   const dailyXLabels = finOpsDailyXAxisLabels(summary?.periodDays ?? Number(period));
   const maxModel =
-    summary?.modelBreakdown.reduce((m, d) => Math.max(m, d.costUsd ?? 0), 0) ?? 1;
+    summary?.modelBreakdown.reduce((max, row) => Math.max(max, row.costUsd ?? 0), 0) ?? 0;
 
   const completedMetric = summary?.kpis.completedWorks;
   const completedDisplay =
@@ -215,7 +208,7 @@ export function FinOpsConsumptionPanel() {
             <option value="">Tous les modèles</option>
             {(filterOptions?.models ?? []).map((m) => (
               <option key={m} value={m}>
-                {displayModelShort(m) ?? m}
+                {finOpsResourceLabel(m)}
               </option>
             ))}
           </select>
@@ -293,42 +286,74 @@ export function FinOpsConsumptionPanel() {
               </article>
             </div>
 
-            <CostComparisonBanner recon={summary.providerReconciliation} />
-
             <div className="finops-1306-charts">
               <section className="finops-1306-panel finops-1306-daily-panel">
                 <div className="finops-1306-panel-head">
-                  <h2>Évolution des dépenses</h2>
-                  <span className="finops-1306-chart-meta">
-                    USD · {summary.periodDays} jours
-                  </span>
+                  <h2>Évolution de l&apos;activité</h2>
+                  <span className="finops-1306-chart-meta">{summary.periodDays} jours</span>
                 </div>
-                <div className="finops-1306-daily-chart" data-testid="finops-daily-chart">
+                <div className="finops-1306-metric-switch" role="tablist" aria-label="Métrique du graphique">
+                  {(
+                    [
+                      ["cost", "Dépenses estimées"],
+                      ["tokens", "Tokens consommés"],
+                      ["works", "Travaux cognitifs"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={chartMetric === id}
+                      className={chartMetric === id ? "is-selected" : ""}
+                      onClick={() => setChartMetric(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="finops-1306-daily-chart" data-testid="finops-daily-chart" data-metric={chartMetric}>
                   <ul className="finops-1306-chart-y" aria-hidden>
                     {dailyYTicks.map((tick) => (
-                      <li key={tick}>{formatUsdAxisFr(tick)}</li>
+                      <li key={tick}>
+                        {chartMetric === "cost"
+                          ? formatUsdAxisFr(tick)
+                          : formatIntegerFr(tick)}
+                      </li>
                     ))}
                   </ul>
                   <div className="finops-1306-bars">
-                    {summary.dailyCosts.map((d) => {
+                    {(chartMetric === "tokens"
+                      ? summary.dailyTokens
+                      : chartMetric === "works"
+                        ? summary.dailyWorks
+                        : summary.dailyCosts
+                    ).map((day) => {
+                      const value =
+                        "costUsd" in day ? day.costUsd : "tokens" in day ? day.tokens : day.works;
+                      const unknown = chartMetric === "cost" && day.hasData && value == null;
                       const h =
-                        d.costUsd != null && dailyChartTop > 0
-                          ? Math.max(4, Math.round((d.costUsd / dailyChartTop) * 130))
-                          : d.hasData
+                        value != null && dailyChartTop > 0
+                          ? Math.max(value > 0 ? 4 : 2, Math.round((value / dailyChartTop) * 130))
+                          : unknown
                             ? 4
                             : 2;
-                      const title =
-                        d.costUsd != null
-                          ? `${d.day} · ${formatMeasuredUsd({ kind: "known", value: d.costUsd })}`
-                          : d.hasData
-                            ? `${d.day} · coût inconnu`
-                            : d.day;
+                      const exact =
+                        value == null
+                          ? unknown
+                            ? "coût inconnu"
+                            : "aucune mesure"
+                          : chartMetric === "cost"
+                            ? formatMeasuredUsd({ kind: "known", value })
+                            : chartMetric === "tokens"
+                              ? formatTokenCountFr(value)
+                              : `${formatIntegerFr(value)} travaux`;
                       return (
                         <div
-                          key={d.day}
-                          className={`finops-1306-bar ${d.costUsd == null ? "is-unknown" : ""} ${!d.hasData ? "is-empty" : ""}`}
+                          key={day.day}
+                          className={`finops-1306-bar ${unknown ? "is-unknown" : ""} ${!day.hasData ? "is-empty" : ""}`}
                           style={{ height: `${h}px` }}
-                          title={title}
+                          title={`${day.day} · ${exact}`}
                         />
                       );
                     })}
@@ -340,12 +365,13 @@ export function FinOpsConsumptionPanel() {
                 </div>
               </section>
               <section className="finops-1306-panel">
-                <h2>Répartition par modèle</h2>
+                <h2>Répartition par ressource</h2>
+                <p className="finops-1306-kpi-sub">USD estimés. Une barre absente n&apos;est pas un coût nul.</p>
                 {summary.modelBreakdown.length === 0 ? (
-                  <p className="muted text-sm m-0">Aucune ventilation par modèle.</p>
+                  <p className="muted text-sm m-0">Aucune ventilation par ressource.</p>
                 ) : (
                   summary.modelBreakdown.map((row) => {
-                    const label = displayModelShort(row.model) ?? row.model;
+                    const label = finOpsResourceLabel(row.model);
                     const width =
                       row.costUsd != null && maxModel > 0
                         ? `${Math.round((row.costUsd / maxModel) * 100)}%`
@@ -372,83 +398,10 @@ export function FinOpsConsumptionPanel() {
   );
 }
 
-function CostComparisonBanner({
-  recon,
-}: {
-  recon: FinOpsProviderReconciliationDto;
-}) {
-  const studio = formatStudioEstimateDisplay(
-    recon.studioEstimatedUsd,
-    recon.studioEstimationKind,
-  );
-  const provider = formatProviderCostDisplay(recon);
-  const delta = formatDeltaDisplay(recon);
-  const messages = pilotCostComparisonMessages(recon.limits);
-  const period = formatCompareWindowUtc(
-    recon.compareWindowStartUtc,
-    recon.compareWindowEndUtc,
-  );
-  const freshness = costFreshnessLabel(recon.freshness.status);
-  const badge = costComparabilityLabel(recon.comparability);
-  const badgeClass = costComparabilityBadgeClass(recon.comparability);
-
-  return (
-    <aside
-      className="finops-1306-compare"
-      data-testid="finops-cost-comparison"
-      data-comparability={recon.comparability}
-      aria-label="Comparaison des coûts"
-    >
-      <p className="finops-1306-compare-title">Comparaison des coûts</p>
-      <div className="finops-1306-compare-grid">
-        <div className="finops-1306-compare-cell" data-testid="finops-compare-studio">
-          <p className="finops-1306-compare-label">Estimation Studio</p>
-          <p className="finops-1306-compare-value">{studio.value}</p>
-          <p className="finops-1306-compare-hint">{studio.hint}</p>
-        </div>
-        <div className="finops-1306-compare-cell" data-testid="finops-compare-provider">
-          <p className="finops-1306-compare-label">Coût fournisseur</p>
-          <p className="finops-1306-compare-value">{provider.value}</p>
-          <p className="finops-1306-compare-hint">{provider.hint}</p>
-        </div>
-        <div className="finops-1306-compare-cell" data-testid="finops-compare-period">
-          <p className="finops-1306-compare-label">Période de comparaison</p>
-          <p className="finops-1306-compare-value finops-1306-compare-value-sm">{period}</p>
-          <p className="finops-1306-compare-hint">UTC</p>
-        </div>
-        <div className="finops-1306-compare-cell" data-testid="finops-compare-status">
-          <p className="finops-1306-compare-label">Comparabilité</p>
-          <p className="finops-1306-compare-value">
-            <span className={`finops-1306-compare-badge ${badgeClass}`}>{badge}</span>
-          </p>
-          <p className="finops-1306-compare-hint">
-            Fraîcheur : {freshness}
-            {recon.freshness.snapshotCount > 0
-              ? ` · ${recon.freshness.snapshotCount} collecte${recon.freshness.snapshotCount > 1 ? "s" : ""}`
-              : ""}
-          </p>
-        </div>
-      </div>
-      {delta ? (
-        <p className="finops-1306-compare-delta" data-testid="finops-compare-delta">
-          {delta}
-        </p>
-      ) : null}
-      {messages.length > 0 ? (
-        <ul className="finops-1306-compare-messages" data-testid="finops-compare-messages">
-          {messages.map((m) => (
-            <li key={m}>{m}</li>
-          ))}
-        </ul>
-      ) : null}
-    </aside>
-  );
-}
-
 function WorksTable({ works, query }: { works: FinOpsWorkListItem[]; query: string }) {
   return (
     <div className="finops-1306-table-wrap" data-testid="finops-works-table">
-      <h2 className="finops-1306-table-title">Travaux récents</h2>
+      <h2 className="finops-1306-table-title">Activité récente</h2>
       {works.length === 0 ? (
         <p className="finops-1306-state" data-testid="finops-works-empty">
           Aucun travail cognitif lié sur la période.
@@ -469,7 +422,7 @@ function WorksTable({ works, query }: { works: FinOpsWorkListItem[]; query: stri
           <tbody>
             {works.map((w) => (
               <tr key={w.cognitiveWorkId} data-testid={`finops-work-row-${w.cognitiveWorkId}`}>
-                <td>{w.title}</td>
+                <td title={w.title}>{w.title}</td>
                 <td>{w.projectName ?? "—"}</td>
                 <td>{w.modelsLabel}</td>
                 <td>{cellTokens(w.tokens)}</td>

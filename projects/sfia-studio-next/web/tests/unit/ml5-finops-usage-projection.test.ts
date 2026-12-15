@@ -1,4 +1,24 @@
 import { describe, expect, it } from "vitest";
+import type { FinOpsTimelineEvent } from "@/domains/finops/usage-projection";
+
+function event(id: string, generationId: string | null, at: string): FinOpsTimelineEvent {
+  return {
+    id,
+    at,
+    operation: "nora.generate_reply",
+    model: "gpt-6-luna (demandé)",
+    effort: "moyen",
+    status: "succeeded",
+    costCoverage: "PARTIAL",
+    generationId,
+    segmentIndex: 0,
+    inputTokens: 10,
+    outputTokens: 2,
+    cachedInputTokens: 0,
+    providerRequests: 1,
+    estimatedCostUsd: 0.0042,
+  };
+}
 import {
   aggregateEstimatedCost,
   classifyObservedWorkCounts,
@@ -10,10 +30,14 @@ import {
   computeMeasureCoveragePercent,
   sumBillableProviderRequests,
   formatMeasuredUsd,
+  finOpsDailyChartScaleMax,
   finOpsDailyChartYTicks,
   finOpsDailyXAxisLabels,
   formatModelBreakdownCost,
   formatUsdAxisFr,
+  formatUsdFr,
+  groupFinOpsTimeline,
+  mapCognitiveResultLabel,
   finOpsMeasureCoverageSubtext,
   finOpsOperationLabel,
   observationMatchesFinOpsModel,
@@ -82,7 +106,7 @@ describe("ML5 E06 — FinOps usage projection", () => {
     if (mixed.completed.kind === "partial") {
       expect(mixed.completed.value).toBe(1);
       expect(mixed.completed.note).toContain("Observations non attribuées : 3");
-      expect(mixed.completed.note).toContain("En cours : 1");
+      expect(mixed.completed.note).toContain("Non déterminé : 1");
     }
     expect(
       costPerObservedCompletedWork({
@@ -168,6 +192,49 @@ describe("ML5 E06 — FinOps usage projection", () => {
     expect(resolvePersonalSettingsActive("/portfolio")).toBeNull();
   });
 
+  it("keeps a small positive cost visible and a true zero distinct", () => {
+    expect(formatUsdFr(0.0042)).toBe("0,0042 $");
+    expect(formatUsdFr(0)).toBe("0,00 $");
+    expect(formatUsdFr(1.2)).toContain("1,20");
+  });
+
+  it("scales a fractional chart from zero without a one-dollar floor", () => {
+    expect(finOpsDailyChartScaleMax([0.02, null])).toBe(0.02);
+    const ticks = finOpsDailyChartYTicks(0.02);
+    expect(ticks[0]).toBeGreaterThan(0);
+    expect(ticks[0]).toBeLessThan(1);
+    expect(ticks[ticks.length - 1]).toBe(0);
+  });
+
+  it("qualifies a sufficient open work as finished and a running work as active", () => {
+    expect(
+      mapCognitiveResultLabel({
+        workStatus: "OPEN",
+        sufficiency: "SUFFICIENT",
+        productionStatus: "COMPLETE",
+      }),
+    ).toBe("Abouti");
+    expect(mapCognitiveResultLabel({ workStatus: "RUNNING" })).toBe("En cours");
+    expect(mapCognitiveResultLabel({ workStatus: "OPEN" })).toBe("Non déterminé");
+    expect(mapCognitiveResultLabel({ workStatus: "SUSPENDED", interruptCause: "AWAIT_PILOT" })).toBe(
+      "Interrompu",
+    );
+    expect(
+      mapCognitiveResultLabel({ workStatus: "COMPLETE", sufficiency: "INSUFFICIENT", productionStatus: "PARTIAL" }),
+    ).toBe("Partiellement abouti");
+  });
+
+  it("groups timeline rows only when they share a generation", () => {
+    const groups = groupFinOpsTimeline([
+      event("a", "g1", "2026-12-15T09:00:00.000Z"),
+      event("b", "g1", "2026-12-15T09:00:01.000Z"),
+      event("c", null, "2026-12-15T09:00:02.000Z"),
+    ]);
+    expect(groups).toHaveLength(2);
+    expect(groups[0]?.events.map((row) => row.id)).toEqual(["a", "b"]);
+    expect(groups[1]?.correlated).toBe(false);
+  });
+
   it("formatUsdAxisFr uses compact dollars for chart ticks", () => {
     expect(formatUsdAxisFr(3)).toBe("3 $");
     expect(formatUsdAxisFr(0)).toBe("0 $");
@@ -245,7 +312,7 @@ describe("ML5 E06 — FinOps usage projection", () => {
     expect(finOpsOperationLabel("embeddings.derived_query")).toBe(
       "Embedding d'une recherche dérivée",
     );
-    expect(finOpsOperationLabel("custom.operation")).toBe("custom.operation");
+    expect(finOpsOperationLabel("custom.operation")).toBe("Opération non cataloguée");
   });
 
   it("finOpsMeasureCoverageSubtext explains zero KNOWN estimation with observed requests", () => {
@@ -254,7 +321,8 @@ describe("ML5 E06 — FinOps usage projection", () => {
       measuredRequests: 4,
       estimationCompletenessPercent: { kind: "partial", value: 0 },
     });
-    expect(sub).toContain("PARTIAL ou inconnus");
+    expect(sub).toContain("partielles ou inconnues");
+    expect(sub).not.toContain("PARTIAL");
     expect(sub).not.toContain("estimation connue 0");
   });
 

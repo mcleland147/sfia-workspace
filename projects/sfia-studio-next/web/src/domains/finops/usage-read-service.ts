@@ -23,15 +23,18 @@ import {
   finOpsConfirmedValueLabel,
   finOpsModelDisplayLabel,
   observationMatchesFinOpsModel,
+  cognitiveFactsFromWork,
+  finOpsEffortLabel,
   finOpsOperationLabel,
   finOpsSliceModelLabel,
   isFinOpsWorkAttributionConflict,
+  mapCognitiveResultLabel,
   sumBillableProviderRequests,
-  mapCognitiveWorkStatusLabel,
   parseFinOpsPeriodDays,
   periodStartDate,
   uniqueModelsLabel,
   type FinOpsPeriodDays,
+  type FinOpsTimelineEvent,
   type MeasuredValue,
 } from "./usage-projection";
 import {
@@ -391,6 +394,8 @@ export type FinOpsSummaryDto = {
     totalRequests: number;
   };
   dailyCosts: Array<{ day: string; costUsd: number | null; hasData: boolean }>;
+  dailyTokens: Array<{ day: string; tokens: number | null; hasData: boolean }>;
+  dailyWorks: Array<{ day: string; works: number; hasData: boolean }>;
   modelBreakdown: Array<{ model: string; costUsd: number | null; coverage: string }>;
   /** Macro-lot 1 — Usage & Costs rapprochement (honest; may be UNAVAILABLE). */
   providerReconciliation: FinOpsProviderReconciliationDto;
@@ -419,6 +424,44 @@ function bucketDailyCosts(rows: ObservationRow[], periodDays: FinOpsPeriodDays):
     });
   }
   return out;
+}
+
+function dayKeys(periodDays: FinOpsPeriodDays): string[] {
+  const keys: string[] = [];
+  const now = new Date();
+  for (let i = periodDays - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setUTCDate(d.getUTCDate() - i);
+    keys.push(d.toISOString().slice(0, 10));
+  }
+  return keys;
+}
+
+function bucketDailySeries(rows: ObservationRow[], periodDays: FinOpsPeriodDays): {
+  tokens: FinOpsSummaryDto["dailyTokens"];
+  works: FinOpsSummaryDto["dailyWorks"];
+} {
+  const byDay = new Map<string, ObservationRow[]>();
+  for (const row of filterBillableFinOpsRows(rows)) {
+    const key = row.createdAt.toISOString().slice(0, 10);
+    const list = byDay.get(key) ?? [];
+    list.push(row);
+    byDay.set(key, list);
+  }
+  const tokens: FinOpsSummaryDto["dailyTokens"] = [];
+  const works: FinOpsSummaryDto["dailyWorks"] = [];
+  for (const key of dayKeys(periodDays)) {
+    const slice = byDay.get(key) ?? [];
+    const agg = aggregateTokenTotal(slice);
+    const workIds = new Set(slice.map((row) => row.cognitiveWorkId).filter((id): id is string => Boolean(id)));
+    tokens.push({
+      day: key,
+      tokens: agg.kind === "known" || agg.kind === "partial" ? agg.value : null,
+      hasData: slice.length > 0,
+    });
+    works.push({ day: key, works: workIds.size, hasData: workIds.size > 0 });
+  }
+  return { tokens, works };
 }
 
 function bucketModelBreakdown(rows: ObservationRow[]): FinOpsSummaryDto["modelBreakdown"] {
@@ -482,7 +525,13 @@ export async function loadFinOpsSummary(
     workIds.length === 0
       ? []
       : await db
-          .select({ id: cognitiveWorks.id, status: cognitiveWorks.status })
+          .select({
+            id: cognitiveWorks.id,
+            status: cognitiveWorks.status,
+            stateJson: cognitiveWorks.stateJson,
+            productionJson: cognitiveWorks.productionJson,
+            interruptCause: cognitiveWorks.interruptCause,
+          })
           .from(cognitiveWorks)
           .where(
             and(
@@ -492,6 +541,14 @@ export async function loadFinOpsSummary(
           );
   const observedWorks = classifyObservedWorkCounts({
     statuses: linkedWorks.map((work) => work.status),
+    results: linkedWorks.map((work) =>
+      cognitiveFactsFromWork({
+        status: work.status,
+        stateJson: work.stateJson,
+        productionJson: work.productionJson,
+        interruptCause: work.interruptCause,
+      }),
+    ),
     unattributedBillable,
     hasAnyObservation: rows.length > 0,
   });
@@ -528,6 +585,10 @@ export async function loadFinOpsSummary(
       totalRequests,
     },
     dailyCosts: bucketDailyCosts(rows, periodDays),
+    ...(() => {
+      const series = bucketDailySeries(rows, periodDays);
+      return { dailyTokens: series.tokens, dailyWorks: series.works };
+    })(),
     modelBreakdown: bucketModelBreakdown(rows),
     providerReconciliation,
   };
@@ -826,6 +887,9 @@ export async function loadFinOpsWorks(
       objective: cognitiveWorks.objective,
       status: cognitiveWorks.status,
       projectId: cognitiveWorks.projectId,
+      stateJson: cognitiveWorks.stateJson,
+      productionJson: cognitiveWorks.productionJson,
+      interruptCause: cognitiveWorks.interruptCause,
     })
     .from(cognitiveWorks)
     .where(
@@ -862,9 +926,7 @@ export async function loadFinOpsWorks(
     const effectiveProjectId = conflictWorkIds.has(w.id)
       ? null
       : effectiveFinOpsProjectIdForWork(w.projectId, slice);
-    const title =
-      (w.objective?.trim() || "Travail cognitif").slice(0, 120) +
-      ((w.objective?.length ?? 0) > 120 ? "…" : "");
+    const title = w.objective?.trim() || "Travail cognitif";
     return {
       cognitiveWorkId: w.id,
       title,
@@ -882,7 +944,14 @@ export async function loadFinOpsWorks(
       ),
       tokens: aggregateTokenTotal(slice),
       estimatedCostUsd: aggregateEstimatedCost(slice),
-      statusLabel: mapCognitiveWorkStatusLabel(w.status),
+      statusLabel: mapCognitiveResultLabel(
+        cognitiveFactsFromWork({
+          status: w.status,
+          stateJson: w.stateJson,
+          productionJson: w.productionJson,
+          interruptCause: w.interruptCause,
+        }),
+      ),
       lastObservedAt: last.toISOString(),
     };
   });
@@ -899,7 +968,7 @@ export async function loadFinOpsWorks(
     const last = slice[0]?.createdAt ?? new Date();
     items.push({
       cognitiveWorkId: `svc:${encodeURIComponent(operation)}`,
-      title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
+      title: finOpsAutonomousTitle(operation),
       projectId: input.projectId ?? null,
       projectName: null,
       modelsLabel: uniqueModelsLabel(
@@ -912,9 +981,7 @@ export async function loadFinOpsWorks(
       ),
       tokens: aggregateTokenTotal(slice),
       estimatedCostUsd: aggregateEstimatedCost(slice),
-      statusLabel: operation.startsWith("nora.")
-        ? "Sans travail cognitif"
-        : "Service autonome",
+      statusLabel: finOpsAutonomousStatus(operation),
       lastObservedAt: last.toISOString(),
     });
   }
@@ -950,14 +1017,7 @@ export type FinOpsWorkDetailDto = {
   };
   measures: ReturnType<typeof projectFinOpsWorkMeasures>;
   segments: FinOpsWorkSegment[];
-  timeline: Array<{
-    id: string;
-    at: string;
-    operation: string | null;
-    model: string | null;
-    status: string;
-    costCoverage: string;
-  }>;
+  timeline: FinOpsTimelineEvent[];
   tariffVersion: string | null;
   /** Present when the detail is narrower than the work's full history. */
   selectionLimits?: string[];
@@ -987,6 +1047,9 @@ export async function loadFinOpsWorkDetail(
         objective: cognitiveWorks.objective,
         status: cognitiveWorks.status,
         projectId: cognitiveWorks.projectId,
+        stateJson: cognitiveWorks.stateJson,
+        productionJson: cognitiveWorks.productionJson,
+        interruptCause: cognitiveWorks.interruptCause,
       })
       .from(cognitiveWorks)
       .where(
@@ -1052,12 +1115,14 @@ export async function loadFinOpsWorkDetail(
         label:
           segmentIndex < 0
             ? "Observation non attribuée à un segment"
-            : head?.operation?.trim() || `Segment ${String(segmentIndex + 1).padStart(2, "0")}`,
+            : finOpsOperationLabel(head?.operation),
         model: finOpsSliceModelLabel(slice),
-        effort: finOpsConfirmedValueLabel({
-          applied: head?.effortApplied,
-          requested: head?.effortRequested,
-        }),
+        effort: finOpsEffortLabel(
+          finOpsConfirmedValueLabel({
+            applied: head?.effortApplied,
+            requested: head?.effortRequested,
+          }),
+        ),
         tokens,
         estimatedCostUsd: aggregateEstimatedCost(slice),
       };
@@ -1085,7 +1150,14 @@ export async function loadFinOpsWorkDetail(
     title,
     projectId: effectiveProjectId,
     projectName,
-    statusLabel: mapCognitiveWorkStatusLabel(work.status),
+    statusLabel: mapCognitiveResultLabel(
+      cognitiveFactsFromWork({
+        status: work.status,
+        stateJson: work.stateJson,
+        productionJson: work.productionJson,
+        interruptCause: work.interruptCause,
+      }),
+    ),
     kpis: {
       estimatedCostUsd: aggregateEstimatedCost(selectedRows),
       totalTokens: aggregateTokenTotal(selectedRows),
@@ -1097,17 +1169,7 @@ export async function loadFinOpsWorkDetail(
       unattributedObservations: unattributed.length,
     },
     segments,
-    timeline: billableRows.map((r) => ({
-      id: r.id,
-      at: r.createdAt.toISOString(),
-      operation: r.operation,
-      model: finOpsModelDisplayLabel({
-        modelApplied: r.modelApplied,
-        modelRequested: r.modelRequested,
-      }),
-      status: r.status,
-      costCoverage: r.costCoverage,
-    })),
+    timeline: billableRows.map(timelineEvent),
     tariffVersion: selectedRows.find((r) => r.tariffVersion)?.tariffVersion ?? null,
     selectionLimits: narrowed.selectionLimits,
     accountingScopes: groupAccountingScopes(selectedRows),
@@ -1172,12 +1234,10 @@ async function loadAutonomousServiceDetail(
   const providerRequestsTotal = sumBillableProviderRequests(billableRows);
   return {
     cognitiveWorkId,
-    title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
+    title: finOpsAutonomousTitle(operation),
     projectId: null,
     projectName: null,
-    statusLabel: operation.startsWith("nora.")
-      ? "Sans travail cognitif"
-      : "Service autonome",
+    statusLabel: finOpsAutonomousStatus(operation),
     kpis: {
       estimatedCostUsd: aggregateEstimatedCost(selectedRows),
       totalTokens: aggregateTokenTotal(selectedRows),
@@ -1191,17 +1251,7 @@ async function loadAutonomousServiceDetail(
     },
     measures,
     segments: [],
-    timeline: billableRows.map((row) => ({
-      id: row.id,
-      at: row.createdAt.toISOString(),
-      operation: row.operation,
-      model: finOpsModelDisplayLabel({
-        modelApplied: row.modelApplied,
-        modelRequested: row.modelRequested,
-      }),
-      status: row.status,
-      costCoverage: row.costCoverage,
-    })),
+    timeline: billableRows.map(timelineEvent),
     tariffVersion: selectedRows.find((row) => row.tariffVersion)?.tariffVersion ?? null,
     selectionLimits: narrowed.selectionLimits,
     accountingScopes: groupAccountingScopes(selectedRows),
@@ -1246,4 +1296,51 @@ function groupAccountingScopes(
       limits,
     };
   });
+}
+
+function numericOrNull(value: string | number | null | undefined): number | null {
+  if (value == null || value === "") return null;
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function timelineEvent(row: ObservationRow): FinOpsTimelineEvent {
+  return {
+    id: row.id,
+    at: row.createdAt.toISOString(),
+    operation: row.operation,
+    model: finOpsModelDisplayLabel({
+      modelApplied: row.modelApplied,
+      modelRequested: row.modelRequested,
+    }),
+    effort: finOpsEffortLabel(
+      finOpsConfirmedValueLabel({
+        applied: row.effortApplied,
+        requested: row.effortRequested,
+      }),
+    ),
+    status: row.status,
+    costCoverage: row.costCoverage,
+    generationId: row.generationId,
+    segmentIndex: row.segmentIndex,
+    inputTokens: row.inputTokens,
+    outputTokens: row.outputTokens,
+    cachedInputTokens: row.cachedInputTokens,
+    providerRequests: row.providerRequests,
+    estimatedCostUsd: numericOrNull(row.estimatedCostUsd),
+  };
+}
+
+export function finOpsAutonomousTitle(operation: string): string {
+  if (operation === "__sans_operation__" || !operation) return "Consommations non rattachées";
+  if (operation === "audio.composer_dictation") return "Consommation du service de transcription";
+  if (operation.startsWith("public_web")) return "Consommation des recherches web";
+  if (operation.startsWith("embeddings")) return "Consommation des embeddings";
+  if (operation.startsWith("nora.")) return "Consommations conversationnelles non rattachées";
+  return finOpsOperationLabel(operation);
+}
+
+export function finOpsAutonomousStatus(operation: string): string {
+  if (operation.startsWith("nora.") || operation === "__sans_operation__") return "Sans travail cognitif";
+  return "Service autonome";
 }

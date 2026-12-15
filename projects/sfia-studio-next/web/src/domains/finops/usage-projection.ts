@@ -195,8 +195,90 @@ export function finOpsOperationLabel(operation: string | null | undefined): stri
     case "":
       return "Observation fournisseur";
     default:
-      return operation!.trim();
+      return "Opération non cataloguée";
   }
+}
+
+const EFFORT_WORDS: Record<string, string> = {
+  none: "aucun",
+  low: "faible",
+  medium: "moyen",
+  high: "élevé",
+  xhigh: "très élevé",
+  max: "maximal",
+};
+
+export function finOpsEffortLabel(effort: string | null | undefined): string | null {
+  const raw = (effort || "").trim();
+  if (!raw) return null;
+  const key = raw.toLowerCase().replace(/ \(demandé\)$/i, "");
+  const word = EFFORT_WORDS[key];
+  if (!word) return raw;
+  return /\(demandé\)/i.test(raw) ? `${word} (demandé)` : word;
+}
+
+export type CognitiveResultFacts = {
+  workStatus?: string | null;
+  sufficiency?: string | null;
+  productionStatus?: string | null;
+  interruptCause?: string | null;
+};
+
+export type CognitiveResultLabel =
+  | "Abouti"
+  | "Partiellement abouti"
+  | "En cours"
+  | "Non abouti"
+  | "Interrompu"
+  | "Non déterminé";
+
+function readJsonObject(raw: string | null | undefined): Record<string, unknown> {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return parsed as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
+export function cognitiveFactsFromWork(input: {
+  status?: string | null;
+  stateJson?: string | null;
+  productionJson?: string | null;
+  interruptCause?: string | null;
+}): CognitiveResultFacts {
+  const state = readJsonObject(input.stateJson);
+  const production = readJsonObject(input.productionJson);
+  return {
+    workStatus: input.status,
+    sufficiency: typeof state.sufficiency === "string" ? state.sufficiency : null,
+    productionStatus: typeof production.status === "string" ? production.status : null,
+    interruptCause: input.interruptCause,
+  };
+}
+
+/**
+ * FinOps result of a cognitive intervention.
+ * The work lifecycle stays untouched. An open subject is not an unfinished treatment.
+ */
+export function mapCognitiveResultLabel(facts: CognitiveResultFacts): CognitiveResultLabel {
+  const status = (facts.workStatus ?? "").toUpperCase();
+  const sufficiency = (facts.sufficiency ?? "").toUpperCase();
+  const production = (facts.productionStatus ?? "").toUpperCase();
+  const interrupted = Boolean((facts.interruptCause ?? "").trim()) || status === "SUSPENDED";
+  if (status === "RUNNING") return "En cours";
+  if (interrupted && status !== "COMPLETE") return "Interrompu";
+  if (sufficiency === "INSUFFICIENT") {
+    return production === "FAILED" || status === "FAILED" ? "Non abouti" : "Partiellement abouti";
+  }
+  if (sufficiency === "SUFFICIENT" && (production === "COMPLETE" || status === "COMPLETE" || status === "OPEN")) {
+    return "Abouti";
+  }
+  if (status === "COMPLETE") return "Abouti";
+  if (production === "FAILED" || status === "FAILED") return "Non abouti";
+  return "Non déterminé";
 }
 
 export function finOpsMeasureCoverageSubtext(kpis: {
@@ -213,7 +295,7 @@ export function finOpsMeasureCoverageSubtext(kpis: {
       : "";
   const est = kpis.estimationCompletenessPercent;
   if (est.kind === "partial" && est.value === 0) {
-    return `${observed} · coûts entièrement PARTIAL ou inconnus${census}`;
+    return `${observed} · aucune estimation entièrement connue ; les autres restent partielles ou inconnues${census}`;
   }
   if (est.kind === "known" || est.kind === "partial") {
     return `${observed} · estimation connue ${est.value} %${census}`;
@@ -221,25 +303,27 @@ export function finOpsMeasureCoverageSubtext(kpis: {
   return `${observed}${census}`;
 }
 
-const OPEN_WORK_STATUSES = new Set(["OPEN", "RUNNING", "SUSPENDED"]);
-
 /**
  * Completed-work count from observations actually linked in the same filter.
  * Unattributed billable rows make the count partial. They do not invent a work.
  */
 export function classifyObservedWorkCounts(input: {
   statuses: string[];
+  results?: CognitiveResultFacts[];
   unattributedBillable: number;
   hasAnyObservation: boolean;
-}): { completed: MeasuredValue<number>; openCount: number } {
-  const openCount = input.statuses.filter((status) =>
-    OPEN_WORK_STATUSES.has(status.toUpperCase()),
-  ).length;
-  const complete = input.statuses.filter((status) => status.toUpperCase() === "COMPLETE").length;
+}): { completed: MeasuredValue<number>; openCount: number; undeterminedCount: number } {
+  const labels = (input.results ?? input.statuses.map((status) => ({ workStatus: status }))).map(
+    mapCognitiveResultLabel,
+  );
+  const openCount = labels.filter((label) => label === "En cours").length;
+  const undeterminedCount = labels.filter((label) => label === "Non déterminé").length;
+  const complete = labels.filter((label) => label === "Abouti").length;
   if (input.unattributedBillable > 0 && input.statuses.length === 0) {
     return {
       completed: { kind: "unknown", reason: "Observations non attribuées" },
       openCount,
+      undeterminedCount,
     };
   }
   if (input.unattributedBillable > 0) {
@@ -247,9 +331,10 @@ export function classifyObservedWorkCounts(input: {
       completed: {
         kind: "partial",
         value: complete,
-        note: `Travaux aboutis observés : ${complete}. En cours : ${openCount}. Observations non attribuées : ${input.unattributedBillable}.`,
+        note: `Travaux aboutis observés : ${complete}. En cours : ${openCount}. Non déterminé : ${undeterminedCount}. Observations non attribuées : ${input.unattributedBillable}.`,
       },
       openCount,
+      undeterminedCount,
     };
   }
   if (input.statuses.length === 0) {
@@ -258,9 +343,10 @@ export function classifyObservedWorkCounts(input: {
         ? { kind: "unknown", reason: "Travaux non liés" }
         : { kind: "empty" },
       openCount,
+      undeterminedCount,
     };
   }
-  return { completed: { kind: "known", value: complete }, openCount };
+  return { completed: { kind: "known", value: complete }, openCount, undeterminedCount };
 }
 
 /**
@@ -751,9 +837,13 @@ export function computeEstimationCompletenessPercent(
 }
 
 export function formatUsdFr(value: number): string {
+  if (!Number.isFinite(value)) return "Inconnu";
+  if (value === 0) return "0,00 $";
+  const abs = Math.abs(value);
+  const digits = abs >= 1 ? 2 : abs >= 0.01 ? 4 : 6;
   const s = value.toLocaleString("fr-FR", {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: digits,
   });
   return `${s} $`;
 }
@@ -772,26 +862,31 @@ export function finOpsDailyChartScaleMax(costs: Array<number | null>): number {
   for (const c of costs) {
     if (c != null && Number.isFinite(c) && c > max) max = c;
   }
-  return max > 0 ? max : 1;
+  return max > 0 ? max : 0;
 }
 
 function finOpsNiceChartTop(max: number): number {
-  if (max <= 1) return 1;
-  if (max <= 3) return 3;
-  if (max <= 6) return 6;
-  if (max <= 10) return 10;
+  if (max <= 0) return 0;
+  if (max > 1 && max <= 3) return 3;
+  if (max > 3 && max <= 6) return 6;
+  if (max > 6 && max <= 10) return 10;
   const mag = 10 ** Math.floor(Math.log10(max));
-  return Math.ceil(max / mag) * mag;
+  const norm = max / mag;
+  const nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+  return nice * mag;
 }
 
-/** Descending USD ticks for a daily spend chart (top → 0). */
+/** Descending ticks for a daily chart (top → 0). The axis starts at zero. */
 export function finOpsDailyChartYTicks(scaleMax: number): number[] {
   const top = finOpsNiceChartTop(scaleMax);
+  if (top <= 0) return [0];
   const steps = top <= 1 ? 2 : 3;
   const step = top / steps;
+  const digits = top < 0.01 ? 6 : top < 1 ? 4 : 3;
+  const factor = 10 ** digits;
   const ticks: number[] = [];
   for (let i = steps; i >= 0; i--) {
-    ticks.push(Math.round(step * i * 1000) / 1000);
+    ticks.push(Math.round(step * i * factor) / factor);
   }
   return ticks;
 }
@@ -876,17 +971,62 @@ export function formatMeasuredPercent(metric: MeasuredValue<number>): string {
   }
 }
 
-export function mapCognitiveWorkStatusLabel(status: string | null | undefined): string {
-  switch ((status ?? "").toUpperCase()) {
-    case "COMPLETE":
-      return "Abouti";
-    case "OPEN":
-    case "RUNNING":
-    case "SUSPENDED":
-      return "En cours";
-    default:
-      return "Interrompu";
+export function mapCognitiveWorkStatusLabel(
+  status: string | null | undefined,
+  facts?: CognitiveResultFacts,
+): string {
+  return mapCognitiveResultLabel({ workStatus: status, ...facts });
+}
+
+export type FinOpsTimelineEvent = {
+  id: string;
+  at: string;
+  operation: string | null;
+  model: string | null;
+  effort: string | null;
+  status: string;
+  costCoverage: string;
+  generationId: string | null;
+  segmentIndex: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  cachedInputTokens: number | null;
+  providerRequests: number | null;
+  estimatedCostUsd: number | null;
+};
+
+export function groupFinOpsTimeline(events: FinOpsTimelineEvent[]): Array<{
+  key: string;
+  events: FinOpsTimelineEvent[];
+  correlated: boolean;
+}> {
+  const sorted = [...events].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+  const buckets = new Map<string, FinOpsTimelineEvent[]>();
+  const order: string[] = [];
+  for (const event of sorted) {
+    const key = event.generationId ? `gen:${event.generationId}` : `obs:${event.id}`;
+    if (!buckets.has(key)) {
+      buckets.set(key, []);
+      order.push(key);
+    }
+    buckets.get(key)!.push(event);
   }
+  return order.map((key) => ({
+    key,
+    events: buckets.get(key)!,
+    correlated: key.startsWith("gen:"),
+  }));
+}
+
+export function finOpsResourceLabel(model: string | null | undefined): string {
+  const raw = (model || "").trim();
+  if (!raw) return "Ressource non identifiée";
+  const requested = /\(demandé\)/i.test(raw);
+  const base = raw.replace(/\s*\(demandé\)\s*$/i, "");
+  const short = displayModelShort(base) ?? base;
+  const named =
+    /transcribe/i.test(base) ? "Transcribe" : /embed/i.test(base) ? "Embeddings" : short;
+  return requested ? `${named} (demandé)` : named;
 }
 
 export function resolvePersonalSettingsActive(

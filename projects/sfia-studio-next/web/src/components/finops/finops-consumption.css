@@ -302,13 +302,45 @@
   background: #4a5270;
 }
 
+.finops-1306-metric-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.finops-1306-metric-switch button {
+  border: 1px solid #2b3850;
+  background: transparent;
+  color: #c5d0e2;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.finops-1306-metric-switch button.is-selected {
+  background: #243056;
+  color: #fff;
+}
+
 .finops-1306-model-row {
   display: grid;
-  grid-template-columns: 52px 1fr auto;
+  grid-template-columns: minmax(7.5rem, 1.4fr) minmax(4rem, 1fr) auto;
   align-items: center;
   gap: 10px;
   margin-bottom: 10px;
   font-size: 13px;
+}
+
+.finops-1306-model-row > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.finops-1306-model-row > span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .finops-1306-model-bar {
@@ -436,14 +468,35 @@ button.finops-1306-link {
 
 .finops-1306-timeline-row {
   display: grid;
-  grid-template-columns: 7rem 1fr 5rem 5rem;
+  grid-template-columns: 7rem minmax(8rem, 1.4fr) minmax(5rem, 0.8fr) 5rem 4rem auto 5rem;
   gap: 10px;
   align-items: center;
+  width: 100%;
   padding: 8px 12px;
   border: 1px solid #1f2738;
   border-radius: 8px;
+  background: transparent;
   font-size: 12px;
   color: #b8c2d6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.finops-1306-timeline-detail {
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px 4px 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.finops-1306-timeline-detail li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: #9aabc4;
 }
 
 .finops-1306-timeline-at {

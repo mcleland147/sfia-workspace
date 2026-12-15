@@ -8,11 +8,11 @@ describe("FinOpsConsumptionPanel cost comparison transpose", () => {
     "utf8",
   );
 
-  it("uses Comparaison des coûts title and Pilot-safe labels", () => {
-    expect(src).toContain("Comparaison des coûts");
+  it("does not render the cost comparison block", () => {
+    expect(src).not.toContain("Comparaison des coûts");
+    expect(src).not.toContain("CostComparisonBanner");
+    expect(src).not.toContain('data-testid="finops-cost-comparison"');
     expect(src).toContain("Estimation Studio");
-    expect(src).toContain("Coût fournisseur");
-    expect(src).toContain('data-testid="finops-cost-comparison"');
     expect(src).not.toMatch(/Rapprochement fournisseur/);
     expect(src).not.toMatch(/org:unspecified/);
     expect(src).not.toMatch(/\bdisclosed\b/);
@@ -34,13 +34,12 @@ describe("FinOpsConsumptionPanel cost comparison transpose", () => {
     expect(failure).not.toBe(empty);
   });
 
-  it("places CostComparisonBanner between KPIs and charts in JSX", () => {
+  it("keeps the activity chart directly after the indicators", () => {
     const kpis = src.indexOf('data-testid="finops-kpis"');
-    const call = src.indexOf("<CostComparisonBanner");
     const charts = src.indexOf('className="finops-1306-charts"');
     expect(kpis).toBeGreaterThan(-1);
-    expect(call).toBeGreaterThan(kpis);
-    expect(charts).toBeGreaterThan(call);
+    expect(charts).toBeGreaterThan(kpis);
+    expect(src.slice(kpis, charts)).not.toContain("finops-cost-comparison");
   });
 });
 

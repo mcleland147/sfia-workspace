@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { FinOpsWorkDetailDto } from "@/domains/finops/usage-read-service";
+import type { FinOpsTimelineEvent } from "@/domains/finops/usage-projection";
 import {
   finOpsOperationLabel,
-  finOpsShortModelLabel,
+  finOpsResourceLabel,
   formatIntegerFr,
   formatMeasuredTokens,
   formatMeasuredUsd,
+  groupFinOpsTimeline,
   mapCostCoverageLabel,
 } from "@/domains/finops/usage-projection";
 import "./finops-consumption.css";
@@ -124,13 +126,21 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
                 <p className="finops-1306-kpi-sub">{detail.measures.coverageLabel}</p>
               </article>
               <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Tokens cumulés</p>
+                <p className="finops-1306-kpi-label">Tokens en entrée</p>
                 <p className="finops-1306-kpi-value">
-                  {formatMeasuredTokens(detail.kpis.totalTokens)}
+                  {formatMeasuredTokens(detail.measures.inputTokens)}
                 </p>
                 <p className="finops-1306-kpi-sub">
-                  Entrée {formatMeasuredTokens(detail.measures.inputTokens)} · sortie{" "}
-                  {formatMeasuredTokens(detail.measures.outputTokens)} · entrée maximale observée{" "}
+                  Cache {formatMeasuredTokens(detail.measures.cachedInputTokens)} · inclus dans l&apos;entrée
+                </p>
+              </article>
+              <article className="finops-1306-kpi">
+                <p className="finops-1306-kpi-label">Tokens en sortie</p>
+                <p className="finops-1306-kpi-value">
+                  {formatMeasuredTokens(detail.measures.outputTokens)}
+                </p>
+                <p className="finops-1306-kpi-sub">
+                  Cumul {formatMeasuredTokens(detail.kpis.totalTokens)} · entrée maximale{" "}
                   {formatMeasuredTokens(detail.measures.maxRequestInputTokens)}
                 </p>
               </article>
@@ -173,7 +183,7 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
                       </span>
                       <span>{s.label}</span>
                       <span>
-                        {finOpsShortModelLabel(s.model) ?? "—"}
+                        {finOpsResourceLabel(s.model)}
                         {s.effort ? ` · ${s.effort}` : ""}
                       </span>
                       <span>{formatMeasuredTokens(s.tokens)}</span>
@@ -194,29 +204,78 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
               {timelineChrono.length === 0 ? (
                 <p className="finops-1306-state">Aucune observation datée pour ce travail.</p>
               ) : (
-                <div className="finops-1306-timeline">
-                  {timelineChrono.map((ev) => (
-                    <div
-                      key={ev.id}
-                      className="finops-1306-timeline-row"
-                      data-testid={`finops-timeline-${ev.id}`}
-                    >
-                      <span className="finops-1306-timeline-at">{formatTimelineAt(ev.at)}</span>
-                      <span className="finops-1306-timeline-op">
-                        {finOpsOperationLabel(ev.operation)}
-                      </span>
-                      <span>{finOpsShortModelLabel(ev.model) ?? "—"}</span>
-                      <span className="finops-1306-timeline-coverage">
-                        {mapCostCoverageLabel(ev.costCoverage)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <FinOpsTimeline events={timelineChrono} formatAt={formatTimelineAt} />
               )}
             </section>
           </>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function FinOpsTimeline(props: {
+  events: FinOpsTimelineEvent[];
+  formatAt: (iso: string) => string;
+}) {
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const groups = groupFinOpsTimeline(props.events);
+  return (
+    <div className="finops-1306-timeline">
+      {groups.map((group) => {
+        const first = group.events[0]!;
+        const operation = new Set(group.events.map((event) => event.operation ?? "")).size === 1
+          ? finOpsOperationLabel(first.operation)
+          : "Plusieurs opérations";
+        const requests = group.events.reduce((sum, event) => sum + (event.providerRequests ?? 0), 0);
+        const costValues = group.events.map((event) => event.estimatedCostUsd);
+        const costKnown = costValues.every((value) => value != null);
+        const cost = costKnown
+          ? costValues.reduce((sum, value) => sum + (value ?? 0), 0)
+          : null;
+        const coverage = group.events.some((event) => event.costCoverage === "UNKNOWN")
+          ? "UNKNOWN"
+          : group.events.some((event) => event.costCoverage === "PARTIAL")
+            ? "PARTIAL"
+            : "KNOWN";
+        const expanded = open[group.key] === true;
+        return (
+          <div key={group.key} className="finops-1306-timeline-group" data-testid={`finops-timeline-${group.key}`}>
+            <button
+              type="button"
+              className="finops-1306-timeline-row"
+              aria-expanded={expanded}
+              onClick={() => setOpen((current) => ({ ...current, [group.key]: !current[group.key] }))}
+            >
+              <span className="finops-1306-timeline-at">{props.formatAt(first.at)}</span>
+              <span className="finops-1306-timeline-op">{operation}</span>
+              <span>{finOpsResourceLabel(first.model)}</span>
+              <span>{first.effort ?? "—"}</span>
+              <span>{formatIntegerFr(requests)} req.</span>
+              <span>{cost == null ? "Inconnu" : formatMeasuredUsd({ kind: coverage === "PARTIAL" ? "partial" : "known", value: cost })}</span>
+              <span className="finops-1306-timeline-coverage">{mapCostCoverageLabel(coverage)}</span>
+            </button>
+            {expanded ? (
+              <ul className="finops-1306-timeline-detail">
+                {group.events.map((event) => (
+                  <li key={event.id}>
+                    <span>{finOpsOperationLabel(event.operation)}</span>
+                    <span>Entrée {event.inputTokens ?? "—"}</span>
+                    <span>Sortie {event.outputTokens ?? "—"}</span>
+                    <span>Cache {event.cachedInputTokens ?? "—"}</span>
+                    <span>
+                      {event.estimatedCostUsd == null
+                        ? "Inconnu"
+                        : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
+                    </span>
+                    {!group.correlated ? <span>Corrélation de génération non attestée</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
