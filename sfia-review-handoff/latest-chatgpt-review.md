@@ -1,702 +1,539 @@
-# SFIA Studio Next — TRA-01 ensemble 3 — restitution et préparation recette
+# Review Pack FULL — TRA-01 — allocation cognitive et activité LIVE
 
-Date et heure du rapport : 2026-12-15 10:25 CET
+Date: 15/12/2026
+Verdict: COGNITIVE ALLOCATION AND LIVE ACTIVITY — CORRECTED — READY FOR INDEPENDENT REVIEW
 
-Profil : Critical, confirmé. Cycle 8. EVOL / CAPA. SFIA v2.6. SEF v0.2.
+B1 OPEN. B2 OPEN. TRA-01 IN PROGRESS. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. N08 NOT RUN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-Review pack FULL. Mono-cycle. Handoff REQUIRED. publish-in-cycle.
+## Instruction pour la revue
 
-## 1. Git
+Relire ce handoff, le diff `2eb6a818..b299a9ca7`, les preuves agrégées des trois tours et les corrections. Ne pas déclarer B2 résolu. Ne pas lancer N08. Prochaine capacité : réception des corrections sur DEV, puis cycle FinOps dédié, qualification intégrée TRA-01, puis N08 sous les gates applicables.
 
-Branche `feat/next-observability-finops`.
-Base de cette correction : `7097256e45818e9759ee5f46d736e81d0b4b8784`.
-HEAD publié : `2eb6a818aaeca71e6e50e4b1af6743db71a03299`.
-Arbre web : `4b3aa3950db1a195e743bb7d8b875a7a16f734f9`, identique à `815d584a5`.
-Main : `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`.
-Push fast-forward. Aucune PR, aucun merge, aucune promotion.
+## Git
 
-Handoff précédent : `2fffc3df31f35f804361082fedef4eb4ca99f781`, blob `57074c09149a85d01849a4457ebe4eb892460268`.
+Dépôt public mcleland147/sfia-workspace. Branche feat/next-observability-finops.
+Base de ce lot : `2eb6a818aaeca71e6e50e4b1af6743db71a03299`.
+Code servi : `ce18319298f7d5921a57e88ec8fd2f26e235c14c`.
+Note de build : `b299a9ca7c29a6aae37d453ef4e0dde263acc410`.
+Arbre web servi : `5c55334e0408d9633c4988257a07debd5d543174`.
+BUILD_ID DEV : `3LxvyHa-4vNmgMOPMu-gV`. Port 3100. Schéma 033. Version 0.0.0-dev.
+Push fast-forward. Aucune PR. Aucun merge. RECETTE inchangée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032.
+Aucune migration. Aucune nouvelle émission fournisseur. L'enveloppe de campagne précédente reste épuisée et protégée. Aucun fichier de session de qualification n'est armé.
 
-## 2. Restitution
+## Trois tours — lecture seule
 
-Les deux tours LIVE précédents ont appelé uniquement la qualification de rattachement. `runAttachmentQualification` utilise `AttachmentDecisionSchema`, renvoie un contenu vide, et ne propose pas de ressource. Le contrôle `!attachmentQualProbeRan` avait été retiré : cette qualification était consommée comme réponse métier et le tour était COMPLETE.
+Projet de synchronisation Notion, fenêtre 15/12/2026 09:25–09:40 UTC. Les réponses sont jugées cohérentes par Morris. L'usage exclusif de Luna medium n'est pas un défaut. Aucun corps de message, prompt ou payload fournisseur n'est reproduit ici.
 
-Le contrôle est rétabli. La probe de rattachement reste comptée (`ATTACHMENT_PROBE`, une contribution). Le segment métier suivant produit la réponse. Un COMPLETE sans texte métier, hors clarification, attente ou suspension, est publié UNKNOWN. Le brouillon structuré non vide est restitué tel quel. Aucune phrase de substitution n'est fabriquée.
+| Tour | Travail | Admission | Proposition | Requêtes additives | Segment | Entrée | Sortie | Cache | Raisonnement | Coût estimé USD |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T1, travail repris, historique du 14/12 inclus | cgw_d609e263-0503-4d19-8e00-3a3671cff8c5 | RESOURCE_CONTINUITY_HOLD | aucune | 6 sur le travail, dont 3 le 15/12 | — | 182 024 cumulés | 5 130 | 108 407 | 2 250 | 0,011011 |
+| T2 investigation | cgw_374e7cbf-1714-48c7-b035-ee6863f00112 | RESOURCE_CONTINUITY_DEFAULT | aucune | 13 | 0 pour les 13 | 892 661 | 15 630 | 796 926 | 6 643 | 0,025358 |
+| T3 trajectoire, sans outil | cgw_9d3d3a80-da82-4100-9ad4-8faca3554349 | RESOURCE_CONTINUITY_DEFAULT | aucune | 1 | 0 | 30 957 | 4 137 | 16 830 | 1 420 | 0,003650 |
 
-Les tests d'allocation envoient désormais un vrai résultat de rattachement `INDEPENDENT` à contenu vide, puis la qualification métier sur l'appel suivant.
+Les trois lignes sont des observations CONTRIBUTION. Aucune ligne ATTACHMENT_PROBE sur ces travaux. Modèle demandé : gpt-6-luna, effort medium. Modèle appliqué non attesté.
 
-## 3. FinOps
+T1 le 15/12 seulement, trois contributions : entrée 21 787, 22 928 et 26 223 ; sortie 319, 344 et 2 197. Le reste du cumul T1 appartient au 14/12 et ne doit pas être attribué au tour du matin.
 
-Le lien « Voir le détail » transporte la période, le projet et le modèle. La route les lit. Le détail d'un travail et le détail sans travail appliquent le même filtre. Les observations hors filtre sont annoncées et ne sont pas dans les totaux. `UNVERIFIED` ne satisfait pas un filtre de modèle : c'est le modèle demandé qui est comparé.
+T2 réconcilie l'affichage : 892 661 + 15 630 = 908 291, 13 requêtes, un seul segment. Les horodatages du ledger sont groupés à 09:32:44 UTC, au moment de l'écriture. La durée conversationnelle affichée de 2 min 46 correspond à la fenêtre des consultations, pas à une somme de durées fournisseur : duration_ms n'est pas renseigné.
 
-## 4. Tests
+T3 n'a que les événements d'objectif et d'admission. Aucune consultation d'outil. La durée de 37 secondes indiquée par Morris n'est pas une durée de ledger.
 
-41 tests unitaires PASS sur allocation, continuité web, projection et refus, après la séparation. Le cas simple publie « Réponse du segment. » en COMPLETE. Un traitement métier vide n'est pas COMPLETE.
+## Allocation
 
-Build de production réussi. Avertissements lint préexistants, hors de ce lot. Suite PostgreSQL complète non relancée.
+Aucune des trois admissions ne contient de modèle proposé. L'état des travaux n'a pas de proposedCognitiveModel. Ce n'est pas un maintien explicitement qualifié.
 
-## 5. Contrôle LIVE du reliquat
+- T1 : RESOURCE_CONTINUITY_HOLD. La ressource déjà admise est conservée, sans nouvelle proposition.
+- T2 et T3 : RESOURCE_CONTINUITY_DEFAULT. Ressource initiale Luna medium. Absence de proposition.
+- Aucune proposition refusée, aucune proposition admise puis utilisée, sur ces trois travaux.
 
-Campagne `tra01-e3-20261215` restaurée, compteurs non remis à zéro. Avant ce tour : 2 requêtes commises, 1 046 jetons d'entrée, 240 de sortie. Plafonds inchangés : 8 HTTP, 120 000 entrée, 40 000 sortie, 30 000 / 8 000 par requête, web 0, 2 USD au tarif Sol.
+La qualification de rattachement n'est pas en cause ici : ces travaux n'ont pas de sonde de rattachement comptée.
 
-Préparation isolée `prep_077cbd49-1db4-475f-bb7f-4f01999e04d6`. Question simple. Message assistant COMPLETE, 35 caractères, contient la capitale demandée. Génération métier `gen_7210d6e5-8ec8-4040-a28d-bc3bdc9d8b29`.
+Continuité : une disposition CONTINUE sans changement de couple admis ne marque plus la production complète et n'ouvre pas de segment. Le travail reste ouvert par le statut terminal déjà en place. Un couple admis différent ouvre toujours le segment suivant. Le Runner conserve la boucle d'outils. Pas de segmentation systématique.
 
-Deux contributions distinctes, Luna medium demandé, appliqué non vérifié :
+Les trois travaux observés sont COMPLETE avec suffisance SUFFICIENT et aucun travail restant. Le couplage n'a donc pas clos ces trois tours à tort. Le correctif empêche le cas CONTINUE avec la même ressource.
 
-- rattachement : 437 / 59, 0,0000732 USD PARTIAL, limite ATTACHMENT_PROBE
-- réponse : 13 299 / 165, 0,0014124 USD PARTIAL, sans limite de rattachement
+B2 reste OPEN. La pertinence d'une allocation adaptative n'est pas démontrée. N08 reste le cadre de la qualification plus complexe. Aucun appel de classification n'a été ajouté pour fabriquer une preuve.
 
-Après ce tour : 4 requêtes commises, 8 réservées, 14 782 jetons d'entrée commis, 464 de sortie. Campagne non suspendue. Le reliquat HTTP est épuisé par les réservations. L'enveloppe a été retirée. DEV nominal relancé sur le même build.
+## Efficience de T2
 
-Les deux tours vides du matin restent des preuves de rattachement, pas de réponse.
+Treize requêtes, toutes Luna medium, toutes segment 0. Le cache de chaque requête reprend presque toute l'entrée de la requête précédente. La croissance non cachée est le delta d'outil, de l'ordre du millier de tokens, sauf la première requête qui porte le contexte initial. La dernière requête produit la synthèse : 7 823 tokens de sortie et 3 858 de raisonnement. Coût estimé total 0,025358 USD, parce que la lecture de cache est tarifée au prix cache du catalogue interne, pas au prix d'entrée plein.
 
-## 6. Delivery
+| n | Entrée | Sortie | Cache | Raisonnement | USD estimé |
+|---|---|---|---|---|---|
+| 1 | 30 470 | 266 | 16 830 | 92 | 0,001665 |
+| 2 | 31 720 | 185 | 30 467 | 22 | 0,000522 |
+| 3 | 32 627 | 522 | 31 717 | 54 | 0,000669 |
+| 4 | 40 343 | 493 | 32 624 | 24 | 0,001345 |
+| 5 | 47 651 | 590 | 40 340 | 25 | 0,001430 |
+| 6 | 56 587 | 589 | 47 648 | 31 | 0,001665 |
+| 7 | 67 153 | 652 | 56 584 | 99 | 0,001949 |
+| 8 | 80 629 | 565 | 67 150 | 63 | 0,002302 |
+| 9 | 87 139 | 617 | 80 626 | 81 | 0,001766 |
+| 10 | 92 856 | 1 622 | 87 136 | 1 090 | 0,002254 |
+| 11 | 102 451 | 1 479 | 92 853 | 1 143 | 0,002628 |
+| 12 | 110 506 | 227 | 102 448 | 61 | 0,001944 |
+| 13 | 112 529 | 7 823 | 110 503 | 3 858 | 0,005219 |
 
-URL : http://127.0.0.1:3100
-Build : `3kF9MnD8vWo9Ljju7ALUx`
-Pid nominal : 78158
-Schéma 033. Version 0.0.0-dev. NO RELEASE.
-Dictée : `SFIA_COMPOSER_DICTATION=1` et `WS_NO_BUFFER_UTIL=1` inchangés.
-RECETTE inchangée : `31c98231`, build `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032.
-Retour arrière : `/Users/morris/Projects/sfia-dev-rollback-LAgowTj62v4Q`, build `LAgowTj62v4Q-czFB5ZGl`.
+La répétition de contexte est celle du protocole SDK, couverte par le cache observé. Ce n'est pas une duplication applicative. Une source de conception a été consultée en limité puis en complet. Ce n'est pas une raison de couper le nombre de sources ni les budgets. Aucune refonte du contexte n'est faite dans ce lot. Le volume ne démontre pas une inefficience.
 
-Synthèse authentifiée : estimation 4,15 $, couverture des estimations 0 %, 709 requêtes recensées, modèles Luna Terra Sol Transcribe. Le premier détail porte `?period=30`. Une génération sans travail est libellée « Sans travail cognitif ».
+## Activité — REC-01, REC-02, REC-03
 
-## 7. Tarifs
+REC-01. Le titre d'opération utilise la largeur restante et peut revenir à la ligne. Une source affiche son état sans compression, puis son titre sur le reste de la ligne.
 
-Catalogue interne `ml5-tariff-catalog-v1-2026-11-26`, Standard, contexte court, USD par million : Luna 0,10 / 0,50, Terra 1 / 5, Sol 2 / 10, entrée non cachée / sortie. Seuil long contexte 272 000. Recherche web, dictée et embeddings n'ont pas de tarif commercial attesté dans ce catalogue. La dictée reste au cadrage 0,017 USD/min. Estimations PARTIAL, pas des factures. Aucune revalorisation historique.
+REC-02. Chaque opération qui a un détail est un bouton replié. Le dépliage est indépendant. Afficher la suite reste disponible au-delà de huit sources. L'état de dépliage est conservé quand les événements LIVE se mettent à jour, tant que le composant n'est pas démonté. L'historique utilise la même chronologie. Le bandeau global n'est pas retiré.
 
-## 8. Réserves
+REC-03. S'il n'y a aucune opération d'outil et qu'un objectif attesté existe, une seule ligne est affichée : l'objectif, et la mention qu'aucune consultation d'outil n'a eu lieu. Pas d'étapes inventées. Le fait d'allocation est distinct : ressource initiale sans proposition, maintien sans nouvelle proposition, ou proposition admise. Si les codes manquent et qu'aucune proposition n'est enregistrée, le libellé est « Aucune proposition de changement enregistrée ».
 
-B1 OPEN. B2 OPEN. L'escalade et la désescalade naturelles ne sont pas observées sur ce tour simple, qui devait rester sur Luna. C12 et C15 restent partiels. La suite PostgreSQL d'attribution n'a pas été rejouée dans ce complément.
+Vérification navigateur, session Pilote A DEV, données historiques du projet Adaptive S3. Le projet Notion appartient à la session GitHub et n'est pas ouvert par cette session de test : l'écran répond projet introuvable, sans mutation. Avant correction, la chronologie listait des centaines d'opérations déjà dépliées au titre. Après correction, les opérations à détail sont repliées, un clic réel en ouvre une seule, les autres restent fermées, et la ligne d'allocation est visible. À 390 px, la page et la chronologie ne débordent pas horizontalement (390/390 et 257/257). Aucun envoi, aucune dictée.
 
-## 9. Recette Morris
+Le cas sans outil de T3 est prouvé par le test unitaire sur un objectif attesté. Il n'a pas été réouvert dans le navigateur de cette session.
 
-Ouvrir http://127.0.0.1:3100, parler à Nora sur un projet, puis ouvrir Paramètres, Consommation et coûts. Le détail reprend les filtres de la liste. Une réponse vide COMPLETE ne doit plus apparaître pour une question ordinaire.
+## Tests
 
-## 10. Review pack
+46 tests PASS : activity-labels, allocation Luna-first, statut terminal du conducteur. Le build Next de qualify:start réussit. Les avertissements eslint préexistants ne sont pas des erreurs. Les suites FinOps ne sont pas rejouées : ce lot ne modifie pas le ledger, le moteur de coût ni l'écran Consommation.
 
-1. 2026-12-15 10:25 CET
-2. Git section 1
-3. Handoff précédent, conducteur, rattachement, FinOps
-4. Sections 2 à 6
-5. Diff section 12. Aucun fichier nouveau.
-6. Diff complet
-7. Section 4 et 5
-8. Pas de RECETTE, pas de migration, pas d'export élémentaire
-9. Review pack réinitialisé : oui
-10. Mono-cycle : oui
-11. full
-12. Pas de stub
-13. Cycle courant seulement
-14. Ouvert
-15. Section 8
-16. Aucune acceptation Morris
-17. Diffs complets
-18. required, publish-in-cycle, L3 oui, avant `2fffc3df3`, après le commit de cette publication
-19. Section 11
-20. Tests substitués pour le rattachement. Un tour LIVE réel a produit une réponse lisible. Ce n'est pas la preuve de toute l'allocation adaptative.
+## Hors périmètre conservé
 
-## 11. Verdict
+REC-04 à REC-07, chantier tarifaire, refonte du ledger, nouvelle campagne, nouveau moteur, changement de politique d'admission, N08. La doctrine n'est pas modifiée. La roadmap signalait encore l'ensemble 3 et Consommation et coûts comme non commencés : ces deux mentions sont obsolètes et sont notées comme telles.
 
-TRA-01 ENSEMBLE 3 — DEV CORRECTED — REMOTE VERIFIED — READY FOR MORRIS NATURAL ACCEPTANCE TESTING.
+## Diff complet
 
-B2 OPEN jusqu'à la recette comportementale.
+Intervalle `2eb6a818aaeca71e6e50e4b1af6743db71a03299..b299a9ca7c29a6aae37d453ef4e0dde263acc410`. 10 fichiers, +231 / −49. Les espaces en fin de ligne du patch ont été retirés pour la publication.
 
-ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. N08 NOT RUN. NO RELEASE. NOT ADOPTED.
+```
+diff --git a/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md b/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
+index 0ab750ddd..4699f024b 100644
+--- a/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
++++ b/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
+@@ -12,7 +12,7 @@ Réserves non levées : lectures complémentaires LIVE et profondeur réelle des
 
-> **Instruction ChatGPT obligatoire :**
->
-> Lire `sfia/review-handoff` / `sfia-review-handoff/latest-chatgpt-review.md`.
-> Relire le candidat `2eb6a818aaeca71e6e50e4b1af6743db71a03299`, les diffs et les preuves.
-> Vérifier que la qualification de rattachement n'est plus la réponse, et que le détail FinOps reprend les filtres.
-> Ne pas prononcer l'acceptation Morris.
-> Synthèse : objectif, correction, contrôle LIVE, réserves, prochaine action de Morris.
-> Si le distant est ancien : REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED.
+ [Arbitrage Morris §6](../governance/decisions/2026-12-04-conduite-cognitive-native-et-delegation.md#6-arbitrage-morris--réception-du-correctif-et-reprise-de-la-campagne). Aucun changement des clauses normatives d'admission, de sécurité, d'autorité ou de FinOps. Les suivis de versions ci-dessous sont historiques.
 
-## 12. Diff `7097256e..2eb6a818`
+-> **Suivi as-built — 15/12/2026, allocation dans le tour.** Un travail nominal v0.2 démarre sur Luna medium. Si Nora continue et propose un autre couple admis, le segment suivant du même tour s'exécute sur ce couple avant le travail restant. Le modèle ne change pas au milieu d'une invocation fournisseur. Une réponse complète ne crée pas d'invocation supplémentaire. Une proposition d'effort seul est conservée. Un couple refusé sans maintien suspend le travail sans substitution. Ce comportement est prouvé par les tests du conducteur substitué. Il n'est pas prouvé en qualification naturelle. Le catalogue, le ledger et l'autorité sont inchangés. Candidat local non publié. Ce paragraphe ne modifie pas le contrat validé.
++> **Suivi as-built — 15/12/2026, allocation dans le tour.** Un travail nominal v0.2 démarre sur Luna medium. Si Nora continue et propose un autre couple admis, le segment suivant du même tour s'exécute sur ce couple avant le travail restant. Continuer avec le même couple laisse le travail ouvert et la production en cours, sans segment supplémentaire : le Runner a déjà tenu la boucle d'outils. Le modèle ne change pas au milieu d'une invocation fournisseur. Une réponse complète ne crée pas d'invocation supplémentaire. Une proposition d'effort seul est conservée. Un couple refusé sans maintien suspend le travail sans substitution. Les tests du conducteur substitué prouvent ce mécanisme. La recette naturelle du 15/12 montre trois travaux Luna medium sans proposition enregistrée : un maintien de ressource déjà admise, deux ressources initiales. Cela ne prouve pas une qualification adaptative. B2 reste OPEN. Le catalogue, le ledger et l'autorité sont inchangés. Ce paragraphe ne modifie pas le contrat validé.
 
-```diff
+ > **Suivi as-built — 04/12/2026, parcours intégré.** Une URL découverte ne déclenche plus de segment, même si la qualification dit CONTINUE. Le modèle du parent ne change pas dans le Runner en cours. Une proposition admise est demandée au fournisseur lorsque le même travail est poursuivi. Terra high n'est pas émis. La recherche scriptée et l'ouverture refusée se terminent sans seconde génération. CT-10/11 restent différés. Ce paragraphe ne modifie pas le contrat validé.
+
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
+index 0ad4afa1c..b27416ec1 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
+@@ -14,6 +14,8 @@ Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO doc
+ - Deux tours LIVE antérieurs sur Adaptive S3 : `tcmd_eb5245f6-e6d7-4913-80a8-98352349ff27` et `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb` (finalités réelles, refus Git local à l'opération, aucune mission exercée). Contributions rapportées 81 590 tokens d'entrée et 2 398 de sortie. Ne pas assimiler cette preuve ciblée à une couverture exhaustive du candidat final. [Handoff F1–F6](https://github.com/mcleland147/sfia-workspace/blob/3369d5b66617e915f42a9022b9c2b5dba8620081/sfia-review-handoff/latest-chatgpt-review.md), [consolidation UX](https://github.com/mcleland147/sfia-workspace/blob/1f42a8826d7d4ed1d623253749c7bff436f1d0f8/sfia-review-handoff/latest-chatgpt-review.md), [clôture finale](https://github.com/mcleland147/sfia-workspace/blob/95e9abc4f2ef0680298b814fdd7997baa8a1e153/sfia-review-handoff/latest-chatgpt-review.md) (40 tests ciblés rapportés PASS, navigateur 390 px et reduced motion, sas/visionneuse non réexercés, pas de nouveau LIVE dans ce dernier cycle).
+ - Source de réception `10aba7bcc7dd1a26e491b15fb8e48003daacc3b6`, arbre web `691368e4728b14e5d319baf629447d33107bfd6b`, BUILD_ID `EVg2G8B15XPmywuvspghK`. La livraison dictée ultérieure conserve la capacité ; ne pas confondre ce build de réception et le build DEV courant.
+
++**Complément de restitution — 15/12/2026.** Chaque opération de la chronologie est repliée par défaut et se déplie seule. Un travail sans consultation d'outil affiche son objectif attesté. Le fait d'allocation distingue une ressource initiale sans proposition, un maintien sans nouvelle proposition, et une proposition admise. Ce complément ne rouvre pas la réception de l'ensemble 2 et ne change pas le contrat validé.
++
+ **Réserves de réception :** cohérence des bornes temporelles API/historique, missions réelles, sas/visionneuse, résilience réseau et couverture LIVE-Q01–16 non exhaustive ; limite non streamée avant tout outil. Le défaut de restitution du brouillon V3 est distinct. Voir [registre et conditions de sortie](suivi-construction.md#registre-des-réserves-et-exits). Le contrat fonctionnel validé reste inchangé ; les sections §17–24 et les mentions NO BUILD GO ci-dessous sont historiques. Aucune nouvelle exigence normative, réouverture UX ou preuve ADOPTED.
+
+ | Champ | Valeur |
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-index fa000c141..5e6d1466c 100644
+index 5e6d1466c..edf082122 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-@@ -51,13 +51,13 @@ Correctif transport DEV déjà publié : conservation des événements précoces
+@@ -4,7 +4,21 @@
 
- ### Ensemble 3 — candidat local du 15/12/2026
+ Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
 
--Implémenté sur la base `5cdf5c0d`. Build DEV servi `HjzD8dGmz7hp_siqJFsBj`, port 3100, schéma 033. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Retour arrière DEV : `LAgowTj62v4Q-czFB5ZGl`, conservé hors du répertoire servi. RECETTE inchangée.
-+Implémenté sur la base `5cdf5c0d`. Build DEV servi `3kF9MnD8vWo9Ljju7ALUx`, port 3100, schéma 033. Source `815d584a5a3f3a4286b148f15aeebf72857595a4`. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Retour arrière DEV : `LAgowTj62v4Q-czFB5ZGl`, conservé hors du répertoire servi. RECETTE inchangée.
+-**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée FUNCTIONALLY RESTORED ; ensemble 3 IMPLEMENTED locally, deterministic validation reported, LIVE not proven, source not published ; qualification intégrée NOT RUN. B1 OPEN ; B2 OPEN until natural qualification ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
++**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée FUNCTIONALLY RESTORED ; ensemble 3 livré sur DEV puis corrigé pour la restitution ; recette naturelle Morris favorable sur trois réponses, allocation adaptative non démontrée. B1 OPEN ; B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
++
++La roadmap du 15/12 indique encore « ensemble 3 NOT STARTED » et « Consommation et coûts NOT STARTED ». Ces deux statuts sont obsolètes : l'ensemble 3 est construit et une partie FinOps est livrée. Les corrections FinOps REC-04 à REC-07, le chantier tarifaire et la refonte du ledger restent hors de ce lot. N08 n'est pas commencé.
++
++### Recette naturelle — 15/12/2026, 09:25–09:40 UTC
++
++Projet de synchronisation Notion. Lecture seule, aucune émission. Morris juge les trois réponses cohérentes. Luna exclusif n'est pas un défaut.
++
++| Tour | Travail | Admission | Requêtes additives | Entrée | Sortie | Cache | Coût estimé USD |
++|---|---|---|---|---|---|---|---|
++| T1 reprise, dont historique du 14/12 | cgw_d609e263 | HOLD | 6 sur le travail, 3 le 15/12 | 182 024 cumulés | 5 130 | 108 407 | 0,011011 |
++| T2 investigation | cgw_374e7cbf | DEFAULT | 13, un seul segment | 892 661 | 15 630 | 796 926 | 0,025358 |
++| T3 trajectoire, sans outil | cgw_9d3d3a80 | DEFAULT | 1 | 30 957 | 4 137 | 16 830 | 0,003650 |
++
++Les chiffres affichés de T2 (908 291, 892 661, 15 630, 13 requêtes, 1 segment) concordent avec le ledger additif. Le cache suit le contexte précédent ; le coût reste faible. Une source a été lue en limité puis en complet. Pas de duplication applicative corrigée. Aucune proposition de modèle ou d'effort n'est persistée. L'activité distingue désormais ce fait, replie chaque opération, et montre l'objectif attesté d'un travail sans outil.
 
- Le défaut v0.2 reste Luna medium. `continueWork = false` est déjà dans `7d4e83af`, introduit le 4 décembre par `2611d9372`, et non par le merge `8bd4c59f`. Une proposition n'ouvrait pas le segment suivant. Le conducteur n'ouvre désormais un segment supplémentaire que si la qualification continue et que Studio admet un couple différent. Une réponse complète ne relance pas. Une proposition d'effort seul est enregistrée. Un refus sans ressource déjà admise suspend, avec le message existant, sans émission. Le catalogue n'est pas élargi. Les usages historiques Terra et Sol ne sont pas une preuve d'escalade.
-
- La carte de couverture affiche la complétude des estimations. Le filtre de modèle ignore `UNVERIFIED`. Les opérations connues ont un libellé. La largeur de page est 1 358 px. Le moteur de tarif n'est pas reconstruit. Les totaux historiques du diagnostic restent des références, pas des valeurs attendues.
-
--52 tests unitaires ciblés PASS. La qualification naturelle LIVE n'a pas été lancée. B2 reste OPEN tant que cette qualification n'est pas faite sous GO d'émission. Prochaine capacité : réception de l'ensemble 3, qualification intégrée TRA-01, puis N08 sous les gates applicables.
-+La qualification de rattachement n'est plus consommée comme réponse. Le détail FinOps reprend les filtres de la synthèse. Deux tours LIVE du 15/12 étaient des rattachements à contenu vide. B2 reste OPEN tant qu'une réponse métier naturelle n'est pas lue. Prochaine capacité : recette Morris sur DEV, puis réception de l'ensemble 3.
-
- Les sections suivantes sont les snapshots historiques de construction, pas l'identité runtime actuelle.
-
+ | Lane | Source servie rapportée | BUILD_ID / accès | Schéma / dernier PID rapporté |
+ |---|---|---|---|
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 96c4a686a..d58f2e8fb 100644
+index d58f2e8fb..4f43d9b3e 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,6 +1,10 @@
-+## ÉTAT COURANT — 15/12/2026 — restitution séparée du rattachement
+@@ -1,3 +1,13 @@
++## ÉTAT COURANT — 15/12/2026 — recette naturelle et activité
 +
-+La qualification de rattachement n'est plus la réponse au Pilote. Elle reste comptée. Le traitement métier suit, et un COMPLETE sans texte métier n'est plus déclaré réussi. Le détail FinOps reprend la période, le projet et le modèle de la synthèse. Les deux tours LIVE précédents étaient des rattachements à contenu vide, pas une preuve de réponse.
++Source servie `ce18319298f7d5921a57e88ec8fd2f26e235c14c`. Arbre web `5c55334e0408d9633c4988257a07debd5d543174`. BUILD_ID `3LxvyHa-4vNmgMOPMu-gV`. DEV `http://127.0.0.1:3100`, schéma 033. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
 +
- ## ÉTAT COURANT CANDIDAT — 15/12/2026 — ensemble 3 local, non publié
++Trois travaux réels du projet de synchronisation Notion ont été lus sans nouvel appel fournisseur. La qualité des réponses est favorable selon Morris. L'usage exclusif de Luna medium n'est pas un défaut. Les trois admissions n'enregistrent aucune proposition : la première maintient la ressource déjà admise, les deux suivantes appliquent la ressource initiale. L'absence de proposition n'est pas une qualification explicite du maintien. B2 reste OPEN. N08 n'est pas lancé.
++
++Une continuation avec la même ressource laisse le travail ouvert et la production en cours, sans ouvrir un segment supplémentaire. Un changement admis ouvre toujours le segment suivant. L'investigation du dépôt tient dans un seul segment : treize requêtes fournisseur, cache croissant, coût estimé faible. Une relecture limitée puis complète d'un document n'est pas une duplication de contexte à corriger.
++
++L'activité replie le détail de chaque opération. Un travail sans outil affiche son objectif attesté et le fait qu'aucune consultation n'a eu lieu. Le fait d'allocation distingue ressource initiale, maintien et proposition admise.
++
+ ## ÉTAT COURANT — 15/12/2026 — restitution séparée du rattachement
 
--Candidat construit sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`. Build DEV servi `HjzD8dGmz7hp_siqJFsBj`, port 3100, schéma 033. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Le build de retour arrière `LAgowTj62v4Q-czFB5ZGl` est conservé hors du répertoire servi. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
-+Candidat construit sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`. Build DEV servi `3kF9MnD8vWo9Ljju7ALUx`, port 3100, schéma 033. Source `815d584a5a3f3a4286b148f15aeebf72857595a4`. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Le build de retour arrière `LAgowTj62v4Q-czFB5ZGl` est conservé hors du répertoire servi. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
+ La qualification de rattachement n'est plus la réponse au Pilote. Elle reste comptée. Le traitement métier suit, et un COMPLETE sans texte métier n'est plus déclaré réussi. Le détail FinOps reprend la période, le projet et le modèle de la synthèse. Les deux tours LIVE précédents étaient des rattachements à contenu vide, pas une preuve de réponse.
+diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
+index 1d079a002..91f012316 100644
+--- a/projects/sfia-studio-next/governance/roadmap.md
++++ b/projects/sfia-studio-next/governance/roadmap.md
+@@ -4,7 +4,9 @@
 
- Allocation : un travail nominal v0.2 démarre sur Luna medium. Une qualification qui continue et propose un couple différent est admise avant le segment suivant du même tour. Une réponse complète ne relance pas. Une proposition d'effort seul est tracée et appliquée. Un couple refusé sans maintien suspend le travail, sans appel fournisseur et sans substitution. La cause du Luna observé depuis le 9 décembre est le défaut opérationnel Luna-first déjà en place, plus l'arrêt systématique après un segment. `continueWork = false` est déjà présent dans `7d4e83af` ; il est introduit le 4 décembre par `2611d9372`. Le merge de délégation `8bd4c59f` ne l'introduit pas. Le catalogue v0.2 est inchangé depuis la référence du 8 décembre. Les usages Terra et Sol antérieurs correspondent au défaut `legacy_sol` ou à un autre chemin, pas à une escalade adaptative démontrée.
+ Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
 
-diff --git a/projects/sfia-studio-next/web/src/app/api/finops/works/[workId]/route.ts b/projects/sfia-studio-next/web/src/app/api/finops/works/[workId]/route.ts
-index 03a35b192..2daadd728 100644
---- a/projects/sfia-studio-next/web/src/app/api/finops/works/[workId]/route.ts
-+++ b/projects/sfia-studio-next/web/src/app/api/finops/works/[workId]/route.ts
-@@ -1,16 +1,22 @@
- import { NextResponse } from "next/server";
- import { loadFinOpsWorkDetail } from "@/domains/finops/usage-read-service";
-+import { parseFinOpsPeriodDays } from "@/domains/finops/usage-projection";
- import { requireStudioSession } from "@/domains/identity/session";
- import { studioErrorResponse } from "@/lib/http-errors";
+-**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée DEV et RECETTE rétablies fonctionnellement (retours Morris) ; ensemble 3 NOT STARTED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
++**Note du 15/12/2026, après la recette naturelle.** Les mentions « ensemble 3 NOT STARTED » et « Consommation et coûts NOT STARTED » de ce checkpoint sont obsolètes. L'ensemble 3 est livré sur le candidat DEV. Une partie de Consommation et coûts est livrée ; REC-04 à REC-07, le tarif et le ledger restent pour un cycle FinOps dédié. B2 reste OPEN. N08 NOT RUN. Cette note ne modifie pas la doctrine ni les sections historiques.
++
++**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée DEV et RECETTE rétablies fonctionnellement (retours Morris) ; ensemble 3 livré sur DEV, allocation adaptative non démontrée ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
- export async function GET(
--  _req: Request,
-+  req: Request,
-   ctx: { params: Promise<{ workId: string }> },
- ) {
-   try {
-     const session = await requireStudioSession();
-     const { workId } = await ctx.params;
--    const detail = await loadFinOpsWorkDetail(session.pilotId, workId);
-+    const url = new URL(req.url);
-+    const detail = await loadFinOpsWorkDetail(session.pilotId, workId, {
-+      periodDays: parseFinOpsPeriodDays(url.searchParams.get("period")),
-+      projectId: url.searchParams.get("projectId"),
-+      model: url.searchParams.get("model"),
-+    });
-     return NextResponse.json(detail);
-   } catch (e) {
-     const mapped = studioErrorResponse(e);
-diff --git a/projects/sfia-studio-next/web/src/app/settings/consumption/travaux/[workId]/page.tsx b/projects/sfia-studio-next/web/src/app/settings/consumption/travaux/[workId]/page.tsx
-index b0d489a1a..845fc2884 100644
---- a/projects/sfia-studio-next/web/src/app/settings/consumption/travaux/[workId]/page.tsx
-+++ b/projects/sfia-studio-next/web/src/app/settings/consumption/travaux/[workId]/page.tsx
-@@ -1,3 +1,4 @@
-+import { Suspense } from "react";
- import { FinOpsWorkDetailPanel } from "@/components/finops/FinOpsWorkDetailPanel";
-
- export default async function FinOpsWorkDetailPage({
-@@ -6,5 +7,9 @@ export default async function FinOpsWorkDetailPage({
-   params: Promise<{ workId: string }>;
+ | Ordre | Capacité | État / prochaine preuve |
+ |---|---|---|
+diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
+index 1600fef84..6e46a52b4 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
+@@ -69,6 +69,7 @@ export function ActivityChronology(props: {
+   live?: boolean;
  }) {
-   const { workId } = await params;
--  return <FinOpsWorkDetailPanel workId={workId} />;
-+  return (
-+    <Suspense fallback={null}>
-+      <FinOpsWorkDetailPanel workId={workId} />
-+    </Suspense>
-+  );
+   const [shown, setShown] = useState<Record<string, number>>({});
++  const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
+   const view = projectActivityPresentation({
+     active: Boolean(props.live),
+     startedAt: props.startedAt,
+@@ -79,50 +80,72 @@ export function ActivityChronology(props: {
+     <div className="fig-nora-activity-chronology" data-testid="nora-activity-chronology">
+       {view.steps.length > 0 ? (
+         <ol className="fig-nora-activity-steps">
+-          {view.steps.map((step) => (
+-            <li key={step.key} data-state={step.state}>
+-              <span className="fig-nora-activity-step-time">
+-                {step.offsetMs != null ? formatElapsed(step.offsetMs) : ""}
+-              </span>
+-              <span className="fig-nora-activity-step-mark">{stepMark(step, Boolean(props.live))}</span>
+-              <span className="fig-nora-activity-step-copy">
+-                <span className="fig-nora-activity-step-title">{step.title}</span>
+-                {step.description ? (
+-                  <span className="fig-nora-activity-step-detail">{step.description}</span>
+-                ) : null}
+-                {step.details.length > 0 ? (
+-                  <ul className="fig-nora-activity-step-sources">
+-                    {step.details.slice(0, shown[step.key] ?? 8).map((detail) => (
+-                      <li key={detail.key}>
+-                        <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage)}</span>
+-                        {detail.title}
+-                      </li>
+-                    ))}
+-                    {step.details.length > (shown[step.key] ?? 8) ? (
+-                      <li>
+-                        <button
+-                          type="button"
+-                          className="fig-nora-live-activity-more"
+-                          onClick={() =>
+-                            setShown((current) => ({
+-                              ...current,
+-                              [step.key]: (current[step.key] ?? 8) + 8,
+-                            }))
+-                          }
+-                        >
+-                          Afficher la suite ({step.details.length - (shown[step.key] ?? 8)})
+-                        </button>
+-                      </li>
+-                    ) : null}
+-                  </ul>
+-                ) : null}
+-              </span>
+-            </li>
+-          ))}
++          {view.steps.map((step) => {
++            const expandable = Boolean(step.description) || step.details.length > 0;
++            const open = openSteps[step.key] === true;
++            return (
++              <li key={step.key} data-state={step.state} data-open={open ? "1" : "0"}>
++                <span className="fig-nora-activity-step-time">
++                  {step.offsetMs != null ? formatElapsed(step.offsetMs) : ""}
++                </span>
++                <span className="fig-nora-activity-step-mark">{stepMark(step, Boolean(props.live))}</span>
++                <span className="fig-nora-activity-step-copy">
++                  {expandable ? (
++                    <button
++                      type="button"
++                      className="fig-nora-activity-step-toggle"
++                      aria-expanded={open}
++                      data-testid={`nora-activity-step-${step.key}`}
++                      onClick={() =>
++                        setOpenSteps((current) => ({ ...current, [step.key]: !current[step.key] }))
++                      }
++                    >
++                      <span className="fig-nora-activity-step-title">{step.title}</span>
++                      <span aria-hidden>{open ? "▴" : "▾"}</span>
++                    </button>
++                  ) : (
++                    <span className="fig-nora-activity-step-title">{step.title}</span>
++                  )}
++                  {open && step.description ? (
++                    <span className="fig-nora-activity-step-detail">{step.description}</span>
++                  ) : null}
++                  {open && step.details.length > 0 ? (
++                    <ul className="fig-nora-activity-step-sources">
++                      {step.details.slice(0, shown[step.key] ?? 8).map((detail) => (
++                        <li key={detail.key}>
++                          <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage)}</span>
++                          <span className="fig-nora-activity-source-title">{detail.title}</span>
++                        </li>
++                      ))}
++                      {step.details.length > (shown[step.key] ?? 8) ? (
++                        <li>
++                          <button
++                            type="button"
++                            className="fig-nora-live-activity-more"
++                            onClick={() =>
++                              setShown((current) => ({
++                                ...current,
++                                [step.key]: (current[step.key] ?? 8) + 8,
++                              }))
++                            }
++                          >
++                            Afficher la suite ({step.details.length - (shown[step.key] ?? 8)})
++                          </button>
++                        </li>
++                      ) : null}
++                    </ul>
++                  ) : null}
++                </span>
++              </li>
++            );
++          })}
+         </ol>
+       ) : null}
+       {view.resources ? (
+         <div className="fig-nora-activity-resources" data-testid="nora-activity-resources">
++          {view.resources.allocationFact ? (
++            <p><span>Allocation</span><span>{view.resources.allocationFact}</span></p>
++          ) : null}
+           {view.resources.proposedModel ? (
+             <p><span>Ressource proposée</span><span>{view.resources.proposedModel}</span></p>
+           ) : null}
+diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
+index a19829f90..171322150 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
++++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
+@@ -1000,8 +1000,8 @@
+
+ .fig-nora-activity-steps li {
+   display: grid;
+-  grid-template-columns: 3.2em 16px minmax(0, 1fr);
+-  gap: 8px;
++  grid-template-columns: 3.4em 16px minmax(0, 1fr);
++  gap: 10px;
+   align-items: start;
  }
-\ No newline at end of file
-diff --git a/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx b/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
-index bd4730d99..92ec8eab4 100644
---- a/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
-+++ b/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
-@@ -364,7 +364,7 @@ export function FinOpsConsumptionPanel() {
-               </section>
-             </div>
 
--            {worksError ? null : <WorksTable works={works} />}
-+            {worksError ? null : <WorksTable works={works} query={query} />}
-           </>
-         ) : null}
-       </div>
-@@ -445,7 +445,7 @@ function CostComparisonBanner({
-   );
+@@ -1021,6 +1021,22 @@
+ .fig-nora-activity-step-title {
+   font-size: 13px;
+   font-weight: 600;
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++
++.fig-nora-activity-step-toggle {
++  display: flex;
++  align-items: flex-start;
++  justify-content: space-between;
++  gap: 12px;
++  width: 100%;
++  padding: 0;
++  border: 0;
++  background: transparent;
++  color: inherit;
++  text-align: left;
++  cursor: pointer;
  }
 
--function WorksTable({ works }: { works: FinOpsWorkListItem[] }) {
-+function WorksTable({ works, query }: { works: FinOpsWorkListItem[]; query: string }) {
-   return (
-     <div className="finops-1306-table-wrap" data-testid="finops-works-table">
-       <h2 className="finops-1306-table-title">Travaux récents</h2>
-@@ -478,7 +478,7 @@ function WorksTable({ works }: { works: FinOpsWorkListItem[] }) {
-                 <td>
-                   <Link
-                     className="finops-1306-link"
--                    href={`/settings/consumption/travaux/${w.cognitiveWorkId}`}
-+                    href={`/settings/consumption/travaux/${w.cognitiveWorkId}?${query}`}
-                   >
-                     Voir le détail
-                   </Link>
-diff --git a/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx b/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
-index 37cfb574f..af31d8583 100644
---- a/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
-+++ b/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
-@@ -1,6 +1,7 @@
- "use client";
+ .fig-nora-activity-step-detail,
+@@ -1033,6 +1049,27 @@
+   list-style: none;
+   margin: 4px 0 0;
+   padding: 0;
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++}
++
++.fig-nora-activity-step-sources li {
++  display: flex;
++  align-items: flex-start;
++  gap: 8px;
++  min-width: 0;
++}
++
++.fig-nora-activity-coverage {
++  flex: 0 0 auto;
++  white-space: nowrap;
++}
++
++.fig-nora-activity-source-title {
++  flex: 1 1 auto;
++  min-width: 0;
++  overflow-wrap: anywhere;
+ }
 
- import Link from "next/link";
-+import { useSearchParams } from "next/navigation";
- import { useCallback, useEffect, useState } from "react";
- import type { FinOpsWorkDetailDto } from "@/domains/finops/usage-read-service";
- import {
-@@ -14,6 +15,8 @@ import {
- import "./finops-consumption.css";
+ .fig-nora-activity-resources {
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+index 7a9901de4..d25db3bd3 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+@@ -928,9 +928,29 @@ export type ActivityPresentation = {
+     requestedModel: string | null;
+     appliedModel: string | null;
+     effortLabel: string | null;
++    /** Fact about the proposal, not a claim that Nora judged the couple. */
++    allocationFact: string | null;
+   } | null;
+ };
 
- export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-+  const search = useSearchParams();
-+  const selection = search.toString();
-   const [loading, setLoading] = useState(true);
-   const [error, setError] = useState<string | null>(null);
-   const [detail, setDetail] = useState<FinOpsWorkDetailDto | null>(null);
-@@ -22,7 +25,9 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-     setLoading(true);
-     setError(null);
-     try {
--      const res = await fetch(`/api/finops/works/${workId}`);
-+      const res = await fetch(
-+        `/api/finops/works/${workId}${selection ? `?${selection}` : ""}`,
-+      );
-       if (!res.ok) {
-         const j = await res.json().catch(() => ({}));
-         throw new Error(j.message ?? "Travail introuvable");
-@@ -34,7 +39,7 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-     } finally {
-       setLoading(false);
-     }
--  }, [workId]);
-+  }, [workId, selection]);
++function allocationFactFromAdmission(
++  detail: Record<string, unknown> | null | undefined,
++): string | null {
++  const codes = Array.isArray(detail?.reasonCodes)
++    ? detail.reasonCodes.filter((code): code is string => typeof code === "string")
++    : [];
++  if (codes.includes("RESOURCE_CONTINUITY_ADMITTED")) return "Proposition admise";
++  if (codes.includes("RESOURCE_CONTINUITY_HOLD")) {
++    return "Maintien de la ressource déjà admise, sans nouvelle proposition";
++  }
++  if (codes.includes("RESOURCE_CONTINUITY_DEFAULT")) {
++    return "Ressource initiale, aucune proposition de changement";
++  }
++  const proposed = detailString(detail, "proposedModel");
++  if (!proposed) return "Aucune proposition de changement enregistrée";
++  return null;
++}
++
+ function stepState(status: string | null | undefined): ActivityPresentationStep["state"] {
+   const value = (status || "").toUpperCase();
+   if (value === "FAILED" || value === "DENIED") return "failed";
+@@ -1059,6 +1079,19 @@ export function projectActivityPresentation(input: {
+     description = currentPurpose && currentPurpose !== orientation ? currentPurpose : null;
+   }
 
-   useEffect(() => {
-     void refresh();
-@@ -80,7 +85,11 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-           Les consommations non observées restent inconnues — jamais présentées comme nulles.
-         </p>
++  if (steps.length === 0 && orientation) {
++    steps.push({
++      key: "cognitive-without-tools",
++      offsetMs: null,
++      state: input.active ? "current" : "done",
++      title: orientation.slice(0, 160),
++      description: "Travail cognitif sans consultation d'outil",
++      cognitiveTitle: null,
++      cognitivePurpose: orientation,
++      details: [],
++    });
++  }
++
+   if (!input.active) {
+     for (const step of steps) {
+       if (step.state !== "current") continue;
+@@ -1101,6 +1134,7 @@ export function projectActivityPresentation(input: {
+         requestedModel: detailString(admission.detail, "modelRequested"),
+         appliedModel: detailString(admission.detail, "modelApplied"),
+         effortLabel: EFFORT_LABEL[(detailString(admission.detail, "admittedEffort") || "").toLowerCase()] || null,
++        allocationFact: allocationFactFromAdmission(admission.detail),
+       }
+     : null;
 
--        <Link href="/settings/consumption" className="finops-1306-back" data-testid="finops-back">
-+        <Link
-+          href={`/settings/consumption${selection ? `?${selection}` : ""}`}
-+          className="finops-1306-back"
-+          data-testid="finops-back"
-+        >
-           ← Retour aux travaux
-         </Link>
-
-@@ -100,6 +109,11 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-             <h2 className="text-lg font-semibold m-0" data-testid="finops-work-title">
-               {detail.title} · {detail.statusLabel}
-             </h2>
-+            {detail.selectionLimits && detail.selectionLimits.length > 0 ? (
-+              <p className="finops-1306-kpi-sub" data-testid="finops-detail-selection">
-+                {detail.selectionLimits.join(" · ")}
-+              </p>
-+            ) : null}
-
-             <div className="finops-1306-kpis" data-testid="finops-detail-kpis">
-               <article className="finops-1306-kpi">
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-index 50f25ebc1..6ea986e11 100644
+index 6ea986e11..3249c5593 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-@@ -1952,6 +1952,7 @@ export async function runNoraCognitiveTurn(
-         !probeConsumed &&
-         !hasPriorAcquis &&
-         !attachmentProbeUsed &&
-+        !attachmentQualProbeRan &&
-         !seededPolicy
-       ) {
-         probeConsumed = true;
-@@ -2326,6 +2327,11 @@ export async function runNoraCognitiveTurn(
-     : lastReply.status;
-
-   let content = conductor.replyText || lastReply.content;
-+  const visibleQualification = conductor.qualification ?? lastReply.qualification;
-+  if (!content.trim()) {
-+    const draft = visibleQualification?.replyDraft?.trim() ?? "";
-+    if (draft) content = draft;
-+  }
-   if (conductor.suspended) {
-     if (
-       conductor.suspendReason ===
-@@ -2339,11 +2345,25 @@ export async function runNoraCognitiveTurn(
-     }
-   }
-
-+  const noBusinessProseExpected =
-+    conductor.suspended ||
-+    visibleQualification?.status === "NEEDS_CLARIFICATION" ||
-+    visibleQualification?.status === "UNAVAILABLE" ||
-+    visibleQualification?.workDisposition === "AWAIT_PILOT" ||
-+    visibleQualification?.workDisposition === "SUSPEND" ||
-+    alignedStatus === "INTERRUPTED" ||
-+    alignedStatus === "FAILED" ||
-+    alignedStatus === "UNKNOWN";
-+  const publishedStatus: NoraGenerateResult["status"] =
-+    alignedStatus === "COMPLETE" && !content.trim() && !noBusinessProseExpected
-+      ? "UNKNOWN"
-+      : alignedStatus;
-+
-   const reply: NoraGenerateResult = {
-     ...lastReply,
-     content,
--    qualification: conductor.qualification ?? lastReply.qualification,
--    status: alignedStatus,
-+    qualification: visibleQualification,
-+    status: publishedStatus,
-   };
-
-   return {
-diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-index 9e6f0f7d9..d39c994db 100644
---- a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-+++ b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-@@ -134,6 +134,26 @@ export function resolveObservedProjectId(
-   return null;
- }
-
-+/** Applied model when it is attested. Otherwise the requested model. */
-+export function finOpsModelIdentity(input: {
-+  modelApplied?: string | null;
-+  modelRequested?: string | null;
-+}): string | null {
-+  const applied = input.modelApplied?.trim() || null;
-+  if (applied && !["UNVERIFIED", "INCONNU"].includes(applied.toUpperCase())) return applied;
-+  return input.modelRequested?.trim() || null;
-+}
-+
-+export function observationMatchesFinOpsModel(
-+  input: { modelApplied?: string | null; modelRequested?: string | null },
-+  model: string | null | undefined,
-+): boolean {
-+  const wanted = model?.trim();
-+  if (!wanted) return true;
-+  const identity = finOpsModelIdentity(input);
-+  return Boolean(identity && identity.toLowerCase().includes(wanted.toLowerCase()));
-+}
-+
- /** Display label: never present UNVERIFIED/null applied as if it were the requested model. */
- export function finOpsModelDisplayLabel(input: {
-   modelApplied?: string | null;
-diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
-index faed87dcc..d70ac1863 100644
---- a/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
-@@ -22,6 +22,7 @@ import {
-   projectFinOpsWorkMeasures,
-   finOpsConfirmedValueLabel,
-   finOpsModelDisplayLabel,
-+  observationMatchesFinOpsModel,
-   finOpsOperationLabel,
-   finOpsSliceModelLabel,
-   isFinOpsWorkAttributionConflict,
-@@ -958,6 +959,8 @@ export type FinOpsWorkDetailDto = {
-     costCoverage: string;
-   }>;
-   tariffVersion: string | null;
-+  /** Present when the detail is narrower than the work's full history. */
-+  selectionLimits?: string[];
-   /** One entry per accounting scope. DETAIL rows explain quality and are not in kpis. */
-   accountingScopes: Array<{
-     accountingScopeId: string | null;
-@@ -972,9 +975,10 @@ export type FinOpsWorkDetailDto = {
- export async function loadFinOpsWorkDetail(
-   pilotId: string,
-   cognitiveWorkId: string,
-+  selection: FinOpsFilterInput = {},
- ): Promise<FinOpsWorkDetailDto> {
-   if (cognitiveWorkId.startsWith("svc:")) {
--    return loadAutonomousServiceDetail(pilotId, cognitiveWorkId);
-+    return loadAutonomousServiceDetail(pilotId, cognitiveWorkId, selection);
-   }
-   const work = (
-     await db
-@@ -1007,8 +1011,10 @@ export async function loadFinOpsWorkDetail(
-       providerUsageObservations.segmentIndex,
-       desc(providerUsageObservations.createdAt),
-     );
-+  const narrowed = narrowToSelection(rows, selection);
-+  const selectedRows = narrowed.rows;
-
--  const billableRows = filterBillableFinOpsRows(rows);
-+  const billableRows = filterBillableFinOpsRows(selectedRows);
-
-   let projectName: string | null = null;
-   const effectiveProjectId = effectiveFinOpsProjectIdForWork(work.projectId, rows);
-@@ -1026,7 +1032,7 @@ export async function loadFinOpsWorkDetail(
-   const title = work.objective?.trim() || "Travail cognitif";
-   const bySegment = new Map<number, ObservationRow[]>();
-   const unattributed: ObservationRow[] = [];
--  for (const r of rows) {
-+  for (const r of selectedRows) {
-     if (r.segmentIndex == null) {
-       if (isBillableFinOpsObservationRow(r)) unattributed.push(r);
-       continue;
-@@ -1035,7 +1041,7 @@ export async function loadFinOpsWorkDetail(
-     list.push(r);
-     bySegment.set(r.segmentIndex, list);
-   }
--  const measures = projectFinOpsWorkMeasures(rows);
-+  const measures = projectFinOpsWorkMeasures(selectedRows);
-   const segments: FinOpsWorkSegment[] = [...bySegment.entries()]
-     .sort(([a], [b]) => a - b)
-     .map(([segmentIndex, slice]) => {
-@@ -1081,8 +1087,8 @@ export async function loadFinOpsWorkDetail(
-     projectName,
-     statusLabel: mapCognitiveWorkStatusLabel(work.status),
-     kpis: {
--      estimatedCostUsd: aggregateEstimatedCost(rows),
--      totalTokens: aggregateTokenTotal(rows),
-+      estimatedCostUsd: aggregateEstimatedCost(selectedRows),
-+      totalTokens: aggregateTokenTotal(selectedRows),
-       providerRequests,
-       segmentCount,
-     },
-@@ -1102,14 +1108,43 @@ export async function loadFinOpsWorkDetail(
-       status: r.status,
-       costCoverage: r.costCoverage,
-     })),
--    tariffVersion: rows.find((r) => r.tariffVersion)?.tariffVersion ?? null,
--    accountingScopes: groupAccountingScopes(rows),
-+    tariffVersion: selectedRows.find((r) => r.tariffVersion)?.tariffVersion ?? null,
-+    selectionLimits: narrowed.selectionLimits,
-+    accountingScopes: groupAccountingScopes(selectedRows),
-   };
- }
-
-+function narrowToSelection(
-+  rows: ObservationRow[],
-+  selection: FinOpsFilterInput,
-+): { rows: ObservationRow[]; selectionLimits: string[] } {
-+  const periodDays = selection.periodDays ?? 30;
-+  const since = periodStartDate(periodDays);
-+  const model = selection.model?.trim() || null;
-+  const projectId = selection.projectId?.trim() || null;
-+  const kept = rows.filter((row) => {
-+    if (row.createdAt < since) return false;
-+    if (!observationMatchesFinOpsModel(row, model)) return false;
-+    if (projectId && row.projectId && row.projectId !== projectId) return false;
-+    return true;
-+  });
-+  const selectionLimits: string[] = [];
-+  const excluded = rows.length - kept.length;
-+  if (excluded > 0) {
-+    selectionLimits.push(
-+      `${excluded} observation(s) hors du filtre affiché ne sont pas dans ces totaux`,
-+    );
-+  }
-+  if (model) selectionLimits.push(`Modèle : ${model}`);
-+  if (projectId) selectionLimits.push("Projet : sélection de la synthèse");
-+  selectionLimits.push(`Période : ${periodDays} jours`);
-+  return { rows: kept, selectionLimits };
-+}
-+
- async function loadAutonomousServiceDetail(
-   pilotId: string,
-   cognitiveWorkId: string,
-+  selection: FinOpsFilterInput = {},
- ): Promise<FinOpsWorkDetailDto> {
-   const operation = decodeURIComponent(cognitiveWorkId.slice(4));
-   const lane = studioLane();
-@@ -1130,8 +1165,10 @@ async function loadAutonomousServiceDetail(
-     )
-     .orderBy(desc(providerUsageObservations.createdAt));
-   if (rows.length === 0) throw new StudioError("NOT_FOUND", "Service introuvable");
--  const billableRows = filterBillableFinOpsRows(rows);
--  const measures = projectFinOpsWorkMeasures(rows);
-+  const narrowed = narrowToSelection(rows, selection);
-+  const selectedRows = narrowed.rows;
-+  const billableRows = filterBillableFinOpsRows(selectedRows);
-+  const measures = projectFinOpsWorkMeasures(selectedRows);
-   const providerRequestsTotal = sumBillableProviderRequests(billableRows);
-   return {
-     cognitiveWorkId,
-@@ -1142,8 +1179,8 @@ async function loadAutonomousServiceDetail(
-       ? "Sans travail cognitif"
-       : "Service autonome",
-     kpis: {
--      estimatedCostUsd: aggregateEstimatedCost(rows),
--      totalTokens: aggregateTokenTotal(rows),
-+      estimatedCostUsd: aggregateEstimatedCost(selectedRows),
-+      totalTokens: aggregateTokenTotal(selectedRows),
-       providerRequests:
-         billableRows.length === 0
-           ? { kind: "empty" }
-@@ -1165,8 +1202,9 @@ async function loadAutonomousServiceDetail(
-       status: row.status,
-       costCoverage: row.costCoverage,
-     })),
--    tariffVersion: rows.find((row) => row.tariffVersion)?.tariffVersion ?? null,
--    accountingScopes: groupAccountingScopes(rows),
-+    tariffVersion: selectedRows.find((row) => row.tariffVersion)?.tariffVersion ?? null,
-+    selectionLimits: narrowed.selectionLimits,
-+    accountingScopes: groupAccountingScopes(selectedRows),
-   };
- }
-
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
-index 5a2910f64..7fb7ecc52 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
-@@ -16,6 +16,7 @@ import {
-   formatUsdAxisFr,
-   finOpsMeasureCoverageSubtext,
-   finOpsOperationLabel,
-+  observationMatchesFinOpsModel,
-   finOpsModelDisplayLabel,
-   effectiveFinOpsProjectId,
-   effectiveFinOpsProjectIdForWork,
-@@ -210,6 +211,27 @@ describe("ML5 E06 — FinOps usage projection", () => {
-     ).toBeNull();
-   });
-
-+  it("does not treat UNVERIFIED as the model selected by a filter", () => {
-+    expect(
-+      observationMatchesFinOpsModel(
-+        { modelApplied: "UNVERIFIED", modelRequested: "gpt-6-luna" },
-+        "gpt-6-luna",
-+      ),
-+    ).toBe(true);
-+    expect(
-+      observationMatchesFinOpsModel(
-+        { modelApplied: "UNVERIFIED", modelRequested: "gpt-6-luna" },
-+        "UNVERIFIED",
-+      ),
-+    ).toBe(false);
-+    expect(
-+      observationMatchesFinOpsModel(
-+        { modelApplied: "gpt-6.1-terra", modelRequested: "gpt-6-luna" },
-+        "terra",
-+      ),
-+    ).toBe(true);
-+  });
-+
-   it("labels known provider operations without inventing a purpose", () => {
-     expect(finOpsOperationLabel("nora.generate_reply")).toBe(
-       "Génération d'une réponse par Nora",
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-luna-first-allocation.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-luna-first-allocation.test.ts
-index 7accd809b..f5146122a 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-luna-first-allocation.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-luna-first-allocation.test.ts
-@@ -2,6 +2,7 @@
-  * DEV v0.2 starts on Luna. A structured proposal is what the next segment receives.
-  */
- import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-+import { qualifiedAttachment } from "@/domains/conversation/cognitive-work-attachment";
- import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
- import type { NoraGenerateInput, NoraGenerateResult } from "@/domains/conversation/nora-adapter";
-
-@@ -26,14 +27,33 @@ vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
-   };
- });
-
-+function attachmentOnly(): NoraGenerateResult {
-+  return {
-+    content: "",
-+    status: "COMPLETE",
-+    generationId: "gen_attach",
-+    mode: "deterministic-fixture",
-+    modelRequested: "gpt-6-luna",
-+    modelApplied: null,
-+    effortRequested: "medium",
-+    effortApplied: null,
-+    attempts: [],
-+    toolCallsObserved: 0,
-+    d4CharsReturned: 0,
-+    observedToolSources: [],
-+    qualification: qualifiedAttachment({ relation: "INDEPENDENT" }),
-+  } as unknown as NoraGenerateResult;
-+}
-+
- function reply(partial: {
-   model?: "gpt-6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol";
-   effort?: "low" | "medium" | "high";
-   disposition?: "CONTINUE" | "COMPLETE";
-   requested?: "gpt-6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol";
-+  content?: string;
- }): NoraGenerateResult {
-   return {
--    content: "Réponse du segment.",
-+    content: partial.content ?? "Réponse du segment.",
-     status: "COMPLETE",
-     generationId: "gen_alloc",
-     mode: "deterministic-fixture",
-@@ -55,7 +75,7 @@ function reply(partial: {
-       proposedProjectName: "",
-       intents: [],
-       clarifications: [],
--      replyDraft: "Réponse du segment.",
-+      replyDraft: partial.content ?? "Réponse du segment.",
-       cognitiveWorkRelation: "INDEPENDENT",
-       workDisposition: partial.disposition ?? "COMPLETE",
-       investigationSufficiency: partial.disposition === "CONTINUE" ? "INSUFFICIENT" : "SUFFICIENT",
-@@ -138,6 +158,7 @@ describe("DEV Luna-first allocation path", () => {
-   async function turn(
-     generate: (input: NoraGenerateInput) => Promise<NoraGenerateResult>,
-     workId?: string,
-+    maxSegments = 2,
-   ) {
-     const { runNoraCognitiveTurn } = await import(
-       "@/domains/conversation/run-nora-cognitive-turn"
-@@ -153,8 +174,11 @@ describe("DEV Luna-first allocation path", () => {
-       contextSnippets: [],
-       knowledgeSnippets: [],
-       pilotageSnippets: [],
--      generateReply: generate,
--      maxSegmentsThisInvocation: 2,
-+      generateReply: async (input) => {
-+        if (input.attachmentQualificationOnly) return attachmentOnly();
-+        return generate(input);
-+      },
-+      maxSegmentsThisInvocation: maxSegments,
-     });
-   }
-
-@@ -208,13 +232,23 @@ describe("DEV Luna-first allocation path", () => {
-
-   it("finishes a simple request on Luna without a second call", async () => {
-     const seen: string[] = [];
--    await turn(async (input) => {
-+    const result = await turn(async (input) => {
-       seen.push(
-         `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
+@@ -2232,11 +2232,13 @@ export async function runNoraCognitiveTurn(
+         ) &&
+         (nextCouple.modelRequested !== policy.modelRequested ||
+           nextCouple.effortRequested !== policy.effortRequested);
+-      const continueWork =
++      // CONTINUE keeps the work open. Only an admitted resource change opens
++      // another segment. The Runner already held the tool loop.
++      const workContinues =
+         !technicalFailure &&
+         !technicalBoundary &&
+-        reply.qualification?.workDisposition === "CONTINUE" &&
+-        admittedChange;
++        reply.qualification?.workDisposition === "CONTINUE";
++      const continueWork = workContinues && admittedChange;
+       const usage = usageFromReply(reply);
+       const remainder = segmentTokenRemainder({
+         replyUsesDurableIncorporation,
+@@ -2249,7 +2251,7 @@ export async function runNoraCognitiveTurn(
+         work,
+         reply,
+         segmentIndex,
+-        continueWork,
++        workContinues,
        );
-       return reply({ disposition: "COMPLETE" });
-     });
-     expect(seen).toEqual(["gpt-6-luna@medium"]);
-+    expect(result.content).toBe("Réponse du segment.");
-+    expect(result.status).toBe("COMPLETE");
+       return {
+         replyText: reply.content,
+diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
+index e3496efb7..33324167a 100644
+--- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
+@@ -671,3 +671,61 @@ describe("projectNoraActivityBadge", () => {
+     ).toBe("Terminé");
+   });
+ });
++
++describe("cognitive allocation facts and tool-less work", () => {
++  it("states that a default admission is not a qualified hold", () => {
++    const view = projectActivityPresentation({
++      active: false,
++      events: [
++        {
++          sequence: 1,
++          phase: "allocation.admission",
++          nature: "OBSERVED",
++          status: "COMPLETED",
++          detail: {
++            admittedModel: "gpt-6-luna",
++            admittedEffort: "medium",
++            reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT"],
++          },
++        },
++      ],
++    });
++    expect(view.resources?.allocationFact).toBe(
++      "Ressource initiale, aucune proposition de changement",
++    );
 +  });
 +
-+  it("does not publish an empty attachment qualification as the answer", async () => {
-+    const result = await turn(async () =>
-+      reply({ disposition: "COMPLETE", content: "" }),
-+    );
-+    expect(result.content).toBe("");
-+    expect(result.status).not.toBe("COMPLETE");
-   });
-
-   it("keeps the admitted couple when the reply continues without a new proposal", async () => {
-@@ -237,7 +271,6 @@ describe("DEV Luna-first allocation path", () => {
-       const policy = input.policyOverride;
-       seen.push(`${policy?.modelRequested}@${policy?.effortRequested}`);
-       if (seen.length === 1) {
--        expect(policy?.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_DEV");
-         return reply({ model: "gpt-6.1-terra", effort: "medium", disposition: "CONTINUE" });
-       }
-       return reply({ disposition: "COMPLETE" });
-@@ -277,7 +310,7 @@ describe("DEV Luna-first allocation path", () => {
-         return reply({ model: "gpt-6.2-sol", effort: "high", disposition: "CONTINUE" });
-       }
-       return reply({ model: "gpt-6-luna", effort: "medium", disposition: "CONTINUE" });
--    });
-+    }, undefined, 3);
-     expect(seen).toEqual([
-       "gpt-6-luna@medium",
-       "gpt-6.2-sol@high",
++  it("states a hold of the already admitted resource", () => {
++    const view = projectActivityPresentation({
++      active: false,
++      events: [
++        {
++          sequence: 1,
++          phase: "allocation.admission",
++          nature: "OBSERVED",
++          status: "COMPLETED",
++          detail: { admittedModel: "gpt-6-luna", reasonCodes: ["RESOURCE_CONTINUITY_HOLD"] },
++        },
++      ],
++    });
++    expect(view.resources?.allocationFact).toMatch(/sans nouvelle proposition/);
++  });
++
++  it("shows one attested cognitive step when no tool was consulted", () => {
++    const view = projectActivityPresentation({
++      active: false,
++      events: [
++        {
++          sequence: 1,
++          phase: "nora.objective",
++          nature: "OBSERVED",
++          status: "COMPLETED",
++          detail: { objective: "Challenger l'architecture de synchronisation" },
++        },
++      ],
++    });
++    expect(view.steps).toHaveLength(1);
++    expect(view.steps[0]?.description).toBe("Travail cognitif sans consultation d'outil");
++    expect(view.steps[0]?.title).toMatch(/architecture/);
++  });
++});
 ```
