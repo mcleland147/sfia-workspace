@@ -4,10 +4,22 @@ import {
   estimationCoverageLine,
   formatSplitPercent,
   isDurationOnlyObservation,
+  presentModelsProvenance,
   presentResourceEffort,
   tokenSplitPercents,
   visibleRequestEvents,
 } from "../../src/components/finops/finops-detail-presentation";
+
+describe("presentModelsProvenance", () => {
+  it("groups several requested models under one provenance mark", () => {
+    expect(presentModelsProvenance(["Luna (demandé)", "Terra (demandé)"])).toBe(
+      "Luna · Terra (demandés)",
+    );
+    expect(presentModelsProvenance(["Luna (demandé)"])).toBe("Luna (demandé)");
+    expect(presentModelsProvenance(["Luna", "Terra"])).toBe("Luna · Terra");
+    expect(presentModelsProvenance(["Luna (demandé)", "Terra"])).toBe("Luna (demandé) · Terra");
+  });
+});
 
 describe("presentResourceEffort", () => {
   it("mentions a shared requested provenance once", () => {

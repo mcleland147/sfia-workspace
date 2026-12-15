@@ -776,11 +776,18 @@ button.finops-1306-link {
 .finops-detail-swatch-out { background: #3a4d6e; }
 
 .finops-detail-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
+  display: grid;
+  gap: 16px;
   padding-top: 10px;
   border-top: 1px solid #243044;
+}
+
+.finops-detail-facts-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.finops-detail-facts-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .finops-detail-inspect-top {

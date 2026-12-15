@@ -16,6 +16,24 @@ function capitalizeWord(value: string): string {
  * One provenance mark when the model and the effort share it.
  * A requested resource is never shown as applied.
  */
+/** Several models sharing the same requested provenance — one suffix. */
+export function presentModelsProvenance(
+  resources: Array<string | null | undefined>,
+): string {
+  const parts = [...new Set(resources.filter((value): value is string => Boolean(value)))].map(
+    splitProvenance,
+  );
+  if (parts.length === 0) return "—";
+  const allRequested = parts.every((part) => part.requested);
+  const noneRequested = parts.every((part) => !part.requested);
+  const names = parts.map((part) => part.name).join(" · ");
+  if (allRequested) {
+    return parts.length === 1 ? `${names} (demandé)` : `${names} (demandés)`;
+  }
+  if (noneRequested) return names;
+  return parts.map((part) => (part.requested ? `${part.name} (demandé)` : part.name)).join(" · ");
+}
+
 export function presentResourceEffort(
   resources: Array<string | null | undefined>,
   efforts: Array<string | null | undefined>,

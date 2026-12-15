@@ -255,10 +255,18 @@ function ExpandedActivity(props: {
           {partial ? <p className="finops-detail-limit">Répartition des tokens recensés.</p> : null}
         </>
       ) : null}
-      <div className="finops-detail-facts">
-        <p><span>Requêtes</span><strong>{props.requests}</strong></p>
-        <p><span>Couverture</span><strong>{coverageShortLabel(props.summary.cost.kind)}</strong></p>
-        {props.segment ? <p><span>Segment</span><strong>{props.segment}</strong></p> : null}
+      <div
+        className={
+          props.segment
+            ? "finops-detail-facts finops-detail-facts-cols-3"
+            : "finops-detail-facts finops-detail-facts-cols-2"
+        }
+      >
+        <p><span>Requêtes fournisseur</span><strong>{props.requests}</strong></p>
+        <p><span>Couverture de l&apos;estimation</span><strong>{coverageShortLabel(props.summary.cost.kind)}</strong></p>
+        {props.segment ? (
+          <p><span>Segment associé</span><strong>{props.segment}</strong></p>
+        ) : null}
       </div>
       {rows.length > 0 ? (
         <section className="finops-detail-observations">

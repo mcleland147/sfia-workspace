@@ -47,6 +47,7 @@ import {
   effectiveFinOpsProjectId,
   finOpsResourceBucket,
   periodStartDate,
+  uniqueModelsLabel,
   summarizeFinOpsTimelineGroup,
   effectiveFinOpsProjectIdForWork,
   parseFinOpsPeriodDays,
@@ -155,6 +156,15 @@ describe("ML5 E06 — FinOps usage projection", () => {
     expect(finOpsShortModelLabel("non vérifié")).toBe("non vérifié");
   });
 
+  it("uniqueModelsLabel groups a shared requested provenance", () => {
+    expect(uniqueModelsLabel(["gpt-6-luna (demandé)", "gpt-6.1-terra (demandé)"])).toBe(
+      "Luna · Terra (demandés)",
+    );
+    expect(uniqueModelsLabel(["gpt-6-luna (demandé)", "gpt-6.1-terra"])).toBe(
+      "Luna (demandé) · Terra",
+    );
+  });
+
   it("computeMeasureCoveragePercent handles empty", () => {
     expect(computeMeasureCoveragePercent([]).kind).toBe("empty");
   });
@@ -165,7 +175,7 @@ describe("ML5 E06 — FinOps usage projection", () => {
     ]);
     expect(unknown.kind).toBe("unknown");
     const mixed = computeMeasureCoveragePercent([
-      { costCoverage: "KNOWN", providerRequests: 2 },
+      { costCoverage: "KNOWN", providerRequests: 2, estimatedCostUsd: "1" },
       { costCoverage: "UNKNOWN", providerRequests: null },
     ]);
     expect(mixed.kind).toBe("partial");
@@ -173,18 +183,17 @@ describe("ML5 E06 — FinOps usage projection", () => {
   });
 
   it("estimation completeness excludes PARTIAL from fully-known rate", () => {
-    // Without independent emission census, observation coverage stays PARTIAL.
     const obs = computeMeasureCoveragePercent([
-      { costCoverage: "KNOWN", providerRequests: 2 },
+      { costCoverage: "KNOWN", providerRequests: 2, estimatedCostUsd: "1" },
       { costCoverage: "PARTIAL", providerRequests: 2 },
     ]);
     expect(obs.kind).toBe("partial");
-    if (obs.kind === "partial") expect(obs.value).toBe(100);
+    if (obs.kind === "partial") expect(obs.value).toBe(50);
 
     const obsCensus = computeMeasureCoveragePercent(
       [
-        { costCoverage: "KNOWN", providerRequests: 2 },
-        { costCoverage: "PARTIAL", providerRequests: 2 },
+        { costCoverage: "KNOWN", providerRequests: 2, estimatedCostUsd: "1" },
+        { costCoverage: "PARTIAL", providerRequests: 2, estimatedCostUsd: "0.5" },
       ],
       { emissionCensusComplete: true },
     );
@@ -409,8 +418,8 @@ describe("ML5 E06 — FinOps usage projection", () => {
     const tokens = aggregateTokenTotal(rows);
     expect(tokens.kind).not.toBe("known");
     expect(sumBillableProviderRequests(rows)).toBe(2);
-    // PARTIAL+USAGE_UNKNOWN still has coverage class PARTIAL → counted in measured census.
-    expect(sumBillableProviderRequests(rows, { onlyWithObservedCost: true })).toBe(2);
+    // PARTIAL without amount is recensed but not financially attested.
+    expect(sumBillableProviderRequests(rows, { onlyWithObservedCost: true })).toBe(1);
     expect(
       sumBillableProviderRequests(
         rows.map((r) =>

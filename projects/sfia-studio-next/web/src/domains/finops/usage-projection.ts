@@ -412,21 +412,27 @@ export function finOpsShortModelLabel(label: string | null | undefined): string 
   return displayModelShort(label);
 }
 
+export function rowHasAttestedFinancialEstimate(row: {
+  costCoverage?: string;
+  estimatedCostUsd?: string | null;
+}): boolean {
+  if (row.costCoverage !== "KNOWN" && row.costCoverage !== "PARTIAL") return false;
+  if (row.estimatedCostUsd == null) return false;
+  return Number.isFinite(Number(row.estimatedCostUsd));
+}
+
 export function sumBillableProviderRequests(
   rows: Array<{
     providerRequests: number | null;
     limitsJson?: string[] | null;
     costCoverage?: string;
+    estimatedCostUsd?: string | null;
   }>,
   opts?: { onlyWithObservedCost?: boolean },
 ): number {
   return rows.reduce((acc, r) => {
     if (!isBillableFinOpsObservationRow(r)) return acc;
-    if (
-      opts?.onlyWithObservedCost &&
-      r.costCoverage !== "KNOWN" &&
-      r.costCoverage !== "PARTIAL"
-    ) {
+    if (opts?.onlyWithObservedCost && !rowHasAttestedFinancialEstimate(r)) {
       return acc;
     }
     const pr = r.providerRequests;
@@ -744,8 +750,8 @@ export function projectFinOpsWorkMeasures(rows: FinOpsMeasureRow[]) {
 
 /**
  * Observation coverage: share of *recorded* provider requests that have *some*
- * cost observation (KNOWN or PARTIAL). PARTIAL still counts as observed — not as
- * financially complete.
+ * financial estimate attested on the row (KNOWN or PARTIAL with amount). PARTIAL
+ * without amount is recensed but not counted as availability.
  *
  * The denominator is the observation set, not a proven complete HTTP-emission
  * census. Without an independent emission census, never present coverage as a
@@ -755,6 +761,7 @@ export function computeMeasureCoveragePercent(
   rows: Array<{
     costCoverage: string;
     providerRequests: number | null;
+    estimatedCostUsd?: string | null;
     limitsJson?: string[] | null;
   }>,
   opts?: { emissionCensusComplete?: boolean },
@@ -770,7 +777,7 @@ export function computeMeasureCoveragePercent(
       continue;
     }
     totalReq += r.providerRequests;
-    if (r.costCoverage === "KNOWN" || r.costCoverage === "PARTIAL") {
+    if (rowHasAttestedFinancialEstimate(r)) {
       observedReq += r.providerRequests;
     }
   }
@@ -1160,8 +1167,21 @@ export function uniqueModelsLabel(models: Iterable<string | null | undefined>): 
     else current.plain = true;
     flags.set(base, current);
   }
-  const labels = [...flags.entries()].map(([base, state]) =>
-    state.plain ? base : `${base} (demandé)`,
-  );
-  return labels.sort().join(" · ") || "—";
+  const entries = [...flags.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, "fr"))
+    .map(([base, state]) => ({
+      name: base,
+      requested: state.requested && !state.plain,
+    }));
+  if (entries.length === 0) return "—";
+  const allRequested = entries.every((entry) => entry.requested);
+  const noneRequested = entries.every((entry) => !entry.requested);
+  const names = entries.map((entry) => entry.name).join(" · ");
+  if (allRequested) {
+    return entries.length === 1 ? `${names} (demandé)` : `${names} (demandés)`;
+  }
+  if (noneRequested) return names;
+  return entries
+    .map((entry) => (entry.requested ? `${entry.name} (demandé)` : entry.name))
+    .join(" · ");
 }
