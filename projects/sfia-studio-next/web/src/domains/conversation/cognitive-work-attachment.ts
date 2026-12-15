@@ -86,17 +86,22 @@ export function qualifiedAttachment(input: {
 }
 
 /**
- * Prep-only works without project_id stay valid for sas continuity,
- * but must not appear as resume targets inside an active project conversation.
+ * Prep-only OPEN works without project_id stay valid while the preparation is still sas-only.
+ * Once at least one project-scoped work exists for the active project, stale prep-only OPEN
+ * orphans must not be offered as resume targets (Atlas cgw_6705c715 class).
  */
 export function filterWorksEligibleForAttachmentResume(
   works: Array<{ id: string; status: string; projectId?: string | null }>,
   ctx: { projectId?: string | null },
 ): Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }> {
   const projectId = ctx.projectId?.trim() || null;
+  if (!projectId) return works;
+  const hasProjectScoped = works.some((work) => work.projectId === projectId);
   return works.filter((work) => {
-    if (projectId && !work.projectId) return false;
-    return true;
+    if (work.projectId === projectId) return true;
+    if (work.projectId && work.projectId !== projectId) return false;
+    if (!hasProjectScoped) return true;
+    return work.status !== "OPEN";
   });
 }
 
