@@ -1,5 +1,7 @@
 ## ÉTAT COURANT — 15/12/2026 — recette naturelle et activité
 
+Source servie `ce18319298f7d5921a57e88ec8fd2f26e235c14c`. Arbre web `5c55334e0408d9633c4988257a07debd5d543174`. BUILD_ID `3LxvyHa-4vNmgMOPMu-gV`. DEV `http://127.0.0.1:3100`, schéma 033. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
+
 Trois travaux réels du projet de synchronisation Notion ont été lus sans nouvel appel fournisseur. La qualité des réponses est favorable selon Morris. L'usage exclusif de Luna medium n'est pas un défaut. Les trois admissions n'enregistrent aucune proposition : la première maintient la ressource déjà admise, les deux suivantes appliquent la ressource initiale. L'absence de proposition n'est pas une qualification explicite du maintien. B2 reste OPEN. N08 n'est pas lancé.
 
 Une continuation avec la même ressource laisse le travail ouvert et la production en cours, sans ouvrir un segment supplémentaire. Un changement admis ouvre toujours le segment suivant. L'investigation du dépôt tient dans un seul segment : treize requêtes fournisseur, cache croissant, coût estimé faible. Une relecture limitée puis complète d'un document n'est pas une duplication de contexte à corriger.
