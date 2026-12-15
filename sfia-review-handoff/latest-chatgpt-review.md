@@ -1,92 +1,83 @@
-# Review Pack — dictée, essai Morris après livraison
+# Review Pack — dictée, correction du masquage runtime
 
-Cycle 8. Delivery. RUN. Critical. SEF v0.2. SFIA v2.6. FULL. Mono-cycle, suite du même cycle.
+Cycle 8. Delivery. RUN. Critical. SEF v0.2. SFIA v2.6. FULL. Mono-cycle.
 
-Date du rapport : 15/12/2026, 00:45 Europe/Paris.
+Date du rapport : 15/12/2026, 01:05 Europe/Paris.
 
 Verdict :
 
-DICTATION DEV REAL QUALIFICATION FAILED — PROVIDER ERROR NOT RETURNED / FRAME NEVER SENT.
+DICTATION CAUSAL RUNTIME FIX VERIFIED — MORRIS BOUNDED REAL UAT READY.
 
-La dictée n'est pas rétablie. Aucune nouvelle session fournisseur n'a été ouverte par Cursor.
+La dictée n'est pas restaurée. Aucune transcription réelle n'a été obtenue. Aucune ouverture fournisseur n'a été consommée.
 
-## Git et runtime effectivement servis
+## Git Truth
 
-- Branche `feat/next-observability-finops`
+Repository mcleland147/sfia-workspace. Worktree inchangé. Branche `feat/next-observability-finops`.
+
 - HEAD local et distant : `51c45be5afd4dfda502d8ca39c0b08968e6748e9`
-- Source technique du build : `8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb`
+- Base main : `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`
 - Arbre web : `29386db30a50f94b6b655f1a815a0ba1cc955ed1`
-- BUILD_ID sur disque et dans l'identité : `LAgowTj62v4Q-czFB5ZGl`
-- Processus démarré le 14/12/2026 à 23:26:52 UTC, toujours le même
-- Écoute pid 28671, port 3100, lane DEV, schéma 033
-- RECETTE pid 39419, port 3200, non modifiée
-- `SFIA_COMPOSER_DICTATION=1` dans `.env.local`
-- `SFIA_DICTATION_PROOF_ENVELOPE` absent de `.env.local` et absent du démarrage `qualify:start` qui a créé ce processus
-- L'enveloppe n'était donc pas armée. Aucun redémarrage de clôture n'a été fait, pour conserver le journal.
+- Aucune modification de source. Aucun commit. Aucun push projet.
+- Blobs de méthode et de gouvernance relus : routing `3315bbae`, template `f4fdb488`, environnements `5d5fa3e5`, versioning `8bc93e0f`.
 
-## Tentative
+## Cause déjà établie
 
-Projet `SFIA — Synchronisation Notion`, `proj_597aaef0-c38d-49f1-9dbd-46687af9cd31`.
+Session `03782954-5952-4765-8b29-3036a253ccf2`, 14/12/2026 23:33:29 UTC, `SESSION_OPEN_TIMEOUT`, 11 407 ms, PCM 0, configuration non acceptée. Le journal conservé avant redémarrage montre `TypeError: b.mask is not a function` dans `.next/server/chunks/329.js`. Le module webpack `17729` est vide. `session.update` mesure 452 octets, au-dessus du seuil de 48. La copie du journal est `.sfia-evidence/qualify-server.before-mask-restart-20261215.log`.
 
-Une seule observation de dictée depuis le démarrage du build :
+## Configuration
 
-- created_at `2026-12-14 23:33:29.931+00` (00:33:29 Europe/Paris)
-- session `03782954-5952-4765-8b29-3036a253ccf2`
-- scope `dict:03782954-5952-4765-8b29-3036a253ccf2`
-- operation `audio.composer_dictation`
-- granularity `SERVICE_SESSION`
-- status failed
-- error_category `SESSION_OPEN_TIMEOUT`
-- duration_ms 11407
-- model_requested `gpt-live-transcribe`
-- model_applied vide
-- contact `CONFIRMED`
-- configuration non acceptée : limite `CONFIG_NOT_ACCEPTED`
-- PCM accepté 0, PCM envoyé non attesté : `PCM_ACCEPTED_0`, `PCM_SENT_UNATTESTED`
-- coût estimé vide, couverture `UNKNOWN`, limite `COST_NOT_ATTESTED`
-- rôle `DETAIL`
-- provider_requests vide
-- mode LIVE, issue `FAILED`, base audio `PCM_ACCEPTED`
+`WS_NO_BUFFER_UTIL=1` a été ajouté à `.env.local`. L'exporteur `export-dev-env-for-live.mjs` ne l'exclut pas et l'émet. `qualify-dev.sh` évalue cet exporteur avant `next start`. `qualify-session.env` n'existait pas ; il contient maintenant uniquement `SFIA_DICTATION_PROOF_ENVELOPE=bounded`, chargé après `.env.local`. `SFIA_COMPOSER_DICTATION=1` est conservé. Aucun de ces fichiers n'est versionné.
 
-Le journal `.sfia-evidence/qualify-server.log`, fichier créé par ce démarrage, contient une seule ligne de dictée :
+Le processus précédent a été arrêté (pid 28632, écoute 28671). Le redémarrage a réutilisé le build, sans recompilation.
 
-```
-[composer-dictation] {"step":"open","sessionId":"03782954-5952-4765-8b29-3036a253ccf2","code":"SESSION_OPEN_TIMEOUT","providerCode":null,"errorType":null,"parameter":null,"httpStatus":null,"status":"failed","elapsedMs":11406,"eventType":"open"}
-```
+Un processus Node lancé par le même `npx` après les mêmes exports voit, avant tout chargement de module :
 
-Aucun code fournisseur, aucun paramètre, aucun statut HTTP, aucune trame malformée. 11406 ms est l'ouverture du socket plus l'attente de 10 s de `session.updated`. Ce n'est pas le délai de 15 s. La session n'a pas atteint l'écoute.
+- `WS_NO_BUFFER_UTIL=1`
+- `SFIA_COMPOSER_DICTATION=1`
+- `SFIA_DICTATION_PROOF_ENVELOPE=bounded`
+- `STUDIO_LANE=DEV`
 
-## Cause confirmée
+La lecture directe de la mémoire du processus servi a été refusée (`launchctl procinfo` exige root, `lldb` n'a pas abouti). Le serveur répond, et il a été créé par ce script après ces exports. L'affectation tardive dans `composer-dictation-session.ts` n'est pas le mécanisme retenu.
 
-Le même journal, avant cette ligne, contient une seule exception :
+## Preuve sur le bundle compilé
 
-```
-TypeError: b.mask is not a function
-    at a.exports.mask (.next/server/chunks/329.js:1:15791)
-    at s.frame (.next/server/chunks/329.js:1:17096)
-    at <unknown> (.next/server/chunks/329.js:1:20308)
-```
+Le client et le serveur WebSocket sont ceux du chunk `329.js` du build `LAgowTj62v4Q-czFB5ZGl`, avec le module vide `17729` réellement chargé. Aucun credential, aucun appel OpenAI. Serveur local sur 127.0.0.1.
 
-L'offset 15791 du build servi est l'appel `b.mask(...)` réservé aux trames d'au moins 48 octets. `b` est le module webpack `17729`, défini par `17729:()=>{}` : Next a remplacé le module natif optionnel `bufferutil` par un module vide, sans fonction `mask`.
+Avec la variable posée avant le chargement du chunk : trames de 20, 48, 49, 452 et 3200 octets reçues intactes, dans l'ordre, aucune exception `mask`.
 
-Cette branche n'est installée que si `WS_NO_BUFFER_UTIL` est absent au moment où le chunk `329` est évalué. Le source pose cette variable dans le module de dictée, mais le bundle l'évalue trop tard si le chunk WebSocket a déjà été chargé. L'exception prouve que la branche vide était installée dans ce processus.
+Sans la variable : la trame de 20 octets est reçue ; les quatre trames d'au moins 48 octets ne le sont pas ; quatre exceptions `b.mask is not a function` au même offset `329.js:1:15791`.
 
-L'envoi est asynchrone : `send()` retourne, puis la file du socket appelle `frame()`, qui masque la trame. L'exception n'entre pas dans l'attente de `session.updated`. L'attente se termine donc par `SESSION_OPEN_TIMEOUT`.
+Node ne fournit pas `http.websocketMask`. Sans la variable, le bundle tombe donc sur le module vide.
 
-La charge `session.update` de Studio mesure 452 octets, au-dessus du seuil de 48. C'est la première trame de données après l'ouverture HTTP. Elle ne peut pas quitter le processus avec ce masque. Le fournisseur ne reçoit pas la configuration, ne renvoie pas `session.updated`, et ne renvoie pas d'erreur. Le contact `CONFIRMED` atteste seulement l'ouverture du socket, pas l'acceptation de la transcription.
+## Runtime servi
 
-Le message du navigateur reste le texte commun aux deux délais. Il ne décrit pas cette cause.
+- BUILD_ID inchangé : `LAgowTj62v4Q-czFB5ZGl`
+- Source et arbre web inchangés
+- Démarrage : 15/12/2026 00:01:29 UTC
+- Qualif pid 46111, écoute pid 46158, port 3100
+- RECETTE pid 39419, port 3200, inchangée
+- Version `0.0.0-dev`, schéma 033, NO RELEASE
+- Aucune observation `audio.composer_dictation` créée depuis ce démarrage
+- Le bouton « Dicter un message » est actif sur le projet ouvert. La capacité répond `enabled: true`. Le bouton n'a pas été actionné.
 
-## Correctif recommandé, non appliqué
+L'enveloppe est armée pour cette unique ouverture : 60 secondes, 1 440 000 octets, une ouverture par processus. Le code servi contient le garde `bounded` et `PROOF_PROVIDER_OPEN_EXHAUSTED`.
 
-Poser `WS_NO_BUFFER_UTIL=1` dans l'environnement du processus avant toute évaluation du chunk WebSocket, puis redémarrer DEV. L'affectation actuelle, à l'intérieur du module de dictée, n'atteint pas le bundle déjà initialisé.
+## Envoi et observation
 
-Complément utile, distinct de la cause : attraper l'échec de masquage au moment de l'envoi, afin qu'il ne se déguise plus en absence de `session.updated`.
+`send()` retourne vrai quand la trame est mise en file. Le masquage peut échouer ensuite, de façon synchrone ou dans la file. Un `try/catch` autour de `send()` ne couvre pas le cas asynchrone observé dans le journal Morris. Aucun gestionnaire global n'a été ajouté. Avec le masquage JavaScript installé, cette exception ne se produit plus : la trame quitte le processus. La réception fournisseur reste attestée seulement par `session.updated` ou une erreur fournisseur, pas par le retour de `send()`.
 
-Ne pas changer de modèle. Ne pas allonger les délais. Ne pas promouvoir la branche vers RECETTE. RECETTE utilise le même client WebSocket et le même seuil, mais son correctif reste un gate séparé, après une transcription DEV réelle.
+`audioBasis: PCM_SENT` n'est posé que si `send()` a retourné vrai. Les limites gardent séparément le volume accepté et le volume dont l'envoi a retourné vrai. Le coût nul n'est pas inventé. Les lignes historiques n'ont pas été recalculées. Aucune modification de source n'a été déployée pour distinguer la file d'attente de la réception fournisseur.
 
-Arbitrage Morris nécessaire pour appliquer ce correctif et autoriser une nouvelle ouverture réelle. Aucun arbitrage de modèle ou de protocole n'est nécessaire.
+## Ce que Morris fait, une seule fois
+
+Phrase : « Ceci est une phrase de test pour la dictée de Studio. » Dix à quinze secondes. Ne pas envoyer le message à Nora. Ne pas recommencer si l'ouverture échoue.
+
+Après cet essai, retirer `.sfia-evidence/qualify-session.env` et redémarrer le même build. Conserver `WS_NO_BUFFER_UTIL=1` et `SFIA_COMPOSER_DICTATION=1`.
+
+## Gate RECETTE
+
+Même client WebSocket compilé, même seuil de 48 octets. Le correctif minimal est la variable d'environnement avant le démarrage du processus RECETTE, pas la promotion de la branche. Gate Morris distinct. Retour arrière RECETTE : ne pas ajouter la variable, ou retirer la ligne et redémarrer le build `3gfTFBfm5MbMCKmnkIlks`.
 
 ## Instruction
 
-Lire ce handoff et le journal servi, pas seulement le texte du navigateur. Vérifier la session `03782954-5952-4765-8b29-3036a253ccf2`, le code `SESSION_OPEN_TIMEOUT`, l'exception `b.mask is not a function`, le module vide `17729`, et l'absence d'enveloppe. Ne pas déclarer la dictée fonctionnelle.
+Lire ce handoff. Vérifier que la source servie est toujours `8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb`, build `LAgowTj62v4Q-czFB5ZGl`, et que la preuve locale oppose les deux états de `WS_NO_BUFFER_UTIL` sur le chunk compilé. Ne pas déclarer la dictée restaurée avant une transcription réelle.
