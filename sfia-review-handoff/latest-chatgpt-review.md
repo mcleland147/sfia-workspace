@@ -1,917 +1,1436 @@
-# Review Pack FULL — TRA-01 — livraison de la lisibilité d'activité
+# Review Pack FULL — TRA-01 — finition Consommation et coûts
 
 Date: 15/12/2026
-Verdict: LIVE ACTIVITY FINAL UX REFINEMENT — DEV DELIVERED — REMOTE VERIFIED — READY FOR MORRIS FINAL ACCEPTANCE
+Verdict: FINOPS FINISHING CANDIDATE DELIVERED ON DEV — READY WITH RESERVES FOR INDEPENDENT REVIEW AND MORRIS VISUAL ACCEPTANCE
 
 B1 OPEN. B2 OPEN. TRA-01 IN PROGRESS. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. N08 NOT RUN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-La réception Morris n'est pas prononcée.
+La réception Morris n'est pas prononcée. TRA-01 n'est pas clos.
 
-## Instruction pour la revue
+## Instruction
 
-Relire ce handoff et le candidat publié. Vérifier les corrections REC-08, REC-09 et REC-10, la corrélation d'allocation, et les preuves de livraison. Préparer la réception visuelle finale Morris. Prochaine capacité : cycle dédié de finition FinOps. La qualification cognitive approfondie reste N08.
+Consulter ce handoff, la branche feat/next-observability-finops au HEAD `0b326aea6fd1c9a932fbec57ec25ec0522003fe5`, et le JSON `projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/preuves/dev-finops.json`. Le runtime servi est le commit de code `97d54d71876c966229075d8dee0e12822eaf060c`, pas le commit documentaire qui suit.
 
-## Livraison
+## Git
 
-Branche feat/next-observability-finops, push fast-forward.
-Code servi : `399c9030043cdf7caf8a0c8bb195615aaffffaaf`.
-HEAD distant : `9986ebb493ca59159d4ac7c8c8885361b29199e5` (note de build, hors arbre web).
-Arbre web : `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, identique entre le code servi et HEAD.
-BUILD_ID : `NRDwm8L8woC0uRTDKcdQa`.
-DEV : http://127.0.0.1:3100, schéma 033, pid 21096, démarré 2026-12-15T10:31:40Z.
-Version 0.0.0-dev. NO RELEASE.
-
-Base du lot : `b299a9ca7c29a6aae37d453ef4e0dde263acc410`.
-Aucune PR. Aucun merge. Aucune migration. Aucun appel fournisseur.
+Base `32a54019c8840b3f16410762e4a72ecdab540c57`. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`.
+Code servi `97d54d718`. Arbre web `9b267794511e2025e4ad13da1a1e59ffd0a4eb2e`.
+HEAD distant `0b326aea6`. Son arbre web est identique : le commit de preuves ne change pas le bundle.
+BUILD_ID `B5bHyH13uNaWg3Y-e0IId`. DEV http://127.0.0.1:3100, schéma 033, pid 67722.
+Push fast-forward. Aucune PR, aucun merge.
 
 ## ENV-01
 
-RECETTE inchangée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200 encore en écoute, schéma 032.
-Le répertoire de retour arrière DEV est toujours présent.
-Les drapeaux `SFIA_COMPOSER_DICTATION` et `WS_NO_BUFFER_UTIL` restent dans la configuration DEV chargée au démarrage. Aucune enveloppe de qualification n'est armée.
-Les lanes, ports et bases ne sont pas croisés.
+RECETTE toujours en écoute sur le port 3200, source `31c98231`, build `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Aucune migration. Aucun appel fournisseur. Drapeaux de dictée inchangés dans la configuration DEV. Retour arrière documenté vers le build `NRDwm8L8woC0uRTDKcdQa`.
 
-## Corrections livrées
+## Comportement livré
 
-REC-08. Le titre replié porte l'action et l'objet structuré. Une source inaccessible n'est pas dite consultée. Les homonymes utilisent le chemin. Un objet long est tronqué explicitement, le détail garde le texte.
+SYN-01. Les sous-titres de synthèse traduisent les limites. Les codes bruts ne sont plus affichés.
+SYN-02. La couverture dit 709/709 requêtes recensées, aucune estimation entièrement connue, et que le recensement n'est pas exhaustif. 0 % n'est pas présenté comme une absence de coût.
+SYN-03. Abouti si le travail est complet, ou ouvert avec une suffisance et une production attestées. RUNNING est En cours. OPEN sans preuve est Non déterminé. SUSPENDU est Interrompu. INSUFFICIENT est Partiellement abouti. Le cycle de vie du travail n'est pas modifié.
+SYN-04. L'encart Comparaison des coûts n'est plus rendu. Le calcul et le DTO restent.
+SYN-05 et SYN-06. Un graphique, trois métriques, axe à zéro, pas de plancher à 1 $. Une journée sans mesure n'est pas un zéro de dépense. Les travaux du graphique sont des identifiants de travail distincts, pas des requêtes.
+SYN-07 et SYN-08. Répartition par ressource, libellé demandé conservé, montants faibles visibles, colonne élargie.
+SYN-09. Le tableau s'appelle Activité récente. Le titre complet est dans la cellule. Les services non rattachés ont un libellé de service.
 
-REC-09. Un objectif long n'est plus coupé à 160 caractères. Le titre est l'intitulé attesté, ou « Travail cognitif ». L'objectif complet est dans le détail.
+DET-01 et DET-02. Entrée et sortie sont des indicateurs séparés. Le cache est indiqué comme inclus dans l'entrée.
+DET-03. Les opérations connues ont un libellé français. Une opération inconnue devient « Opération non cataloguée ».
+DET-04. Le segment affiche le libellé métier, la ressource, l'effort, les tokens et le coût.
+DET-05. La chronologie regroupe uniquement les lignes qui partagent un generationId. Sans cet identifiant, la ligne reste seule et le détail dit que la corrélation n'est pas attestée. Le dépliage est indépendant.
+DET-06. Les agrégats sans travail portent un titre de service, pas un objectif inventé.
 
-REC-10. La projection publique dérive une seule phrase d'allocation. Les codes bruts ne sortent pas. Une phrase non autorisée est ignorée.
+REC-04 à REC-07 sont couverts par ces points. FIN-01/04 : le catalogue n'est pas recalculé ni inventé. FIN-05 : la référence n'a pas d'exit individuel dans le checkpoint ; elle reste ouverte, non close. QUAL-TYPECHECK : 114 erreurs préexistantes hors de ce delta. Le delta FinOps est propre.
 
-Corrélation. L'effort proposé affiché est celui de la dernière admission ou du dernier refus. Une proposition antérieure ou ultérieure du tour ne lui est pas associée. Sans relation portée par cet événement, rien n'est inventé.
+## Preuves
 
-## Contrôles
+Tests unitaires FinOps du delta : 32 PASS après correction des oracles de libellé et de sous-texte. Le typecheck global reste à 114 erreurs hors delta. Lint des fichiers touchés : aucune erreur.
+Navigateur authentifié sur le DEV servi : synthèse sans comparaison, trois métriques, répartition lisible, coût 0,2342 $ visible, détail avec entrée/sortie, chronologie dépliée, retour conservant `period=30`.
 
-Activité et projection publique : 63 tests PASS, dont 38 dans activity-labels.
-Lint des fichiers touchés : 0 erreur. Un avertissement préexistant, variable `latestOperation` non lue, déjà présente avant ce lot.
-Typecheck : les fichiers touchés sont propres. 114 erreurs TypeScript préexistantes restent dans d'autres tests d'intégration. Elles ne sont pas introduites par ce lot et les oracles n'ont pas été abaissés.
-Build de production : réussi, BUILD_ID ci-dessus.
+## Export
 
-Navigateur authentifié sur le DEV nominal. La session disponible ne peut pas ouvrir le projet de synchronisation Notion : l'écran répond projet introuvable, sans contournement. Le contrôle T1–T3 sur ce projet reste à faire par la session autorisée. Le fil historique accessible montre des lectures nommées, dont une lecture inaccessible, et le fait « Ressource initiale, aucune proposition de changement », avec le modèle appliqué non attesté. Le cas sans outil reste couvert par le test déterministe.
+Chemin Git ci-dessus. Commit `0b326aea6`. Blob `ea12c347c3177a1746900411e97537990a8f17bd`. SHA-256 `95561a02e8fe9d447be67c0e6bcae6f36cde34cd8221c954102c5d1ad22465c8`. Taille 3 662 123 octets.
+Lecture seule. 2 068 observations, 965 additives, 288 travaux, 380 tours, 244 projets. Le projet réel `proj_597aaef0-c38d-49f1-9dbd-46687af9cd31` est exclu. Les corps de messages et les payloads d'état ne sont pas exportés. Les montants restent les numériques PostgreSQL.
 
 ## Réserves
 
-B2 OPEN. N08 NOT RUN. La réception visuelle finale Morris n'est pas faite sur le projet Notion avec la session qui le possède. RECETTE non promue.
+Le 0 % de complétude reste le fait : aucune estimation n'est entièrement connue sur les 709 requêtes recensées. B2 OPEN. La revue visuelle Morris et la revue indépendante ne sont pas faites. FIN-05 non close.
 
-## Diff complet publié
+## Diff du code servi
 
-Intervalle `b299a9ca7c29a6aae37d453ef4e0dde263acc410..9986ebb493ca59159d4ac7c8c8885361b29199e5`. 7 fichiers, +597 / −54. Espaces de fin retirés pour la publication.
+Intervalle `32a54019c8840b3f16410762e4a72ecdab540c57..97d54d71876c966229075d8dee0e12822eaf060c`. 7 fichiers, +634 / −244. Espaces de fin retirés.
 
 ```
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
-index b27416ec1..4eb1e498c 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
-@@ -16,6 +16,8 @@ Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO doc
+diff --git a/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx b/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
+index 92ec8eab4..f58898716 100644
+--- a/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
++++ b/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
+@@ -2,35 +2,22 @@
 
- **Complément de restitution — 15/12/2026.** Chaque opération de la chronologie est repliée par défaut et se déplie seule. Un travail sans consultation d'outil affiche son objectif attesté. Le fait d'allocation distingue une ressource initiale sans proposition, un maintien sans nouvelle proposition, et une proposition admise. Ce complément ne rouvre pas la réception de l'ensemble 2 et ne change pas le contrat validé.
+ import Link from "next/link";
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+-import type {
+-  FinOpsProviderReconciliationDto,
+-  FinOpsSummaryDto,
+-  FinOpsWorkListItem,
+-} from "@/domains/finops/usage-read-service";
++import type { FinOpsSummaryDto, FinOpsWorkListItem } from "@/domains/finops/usage-read-service";
+ import {
+   FINOPS_PERIOD_OPTIONS,
+   finOpsDailyChartScaleMax,
+   finOpsDailyChartYTicks,
+   finOpsDailyXAxisLabels,
+-  formatModelBreakdownCost,
++  finOpsMeasureCoverageSubtext,
++  finOpsResourceLabel,
++  formatIntegerFr,
+   formatMeasuredPercent,
+   formatMeasuredTokens,
+   formatMeasuredUsd,
+-  formatIntegerFr,
++  formatModelBreakdownCost,
++  formatTokenCountFr,
+   formatUsdAxisFr,
+-  displayModelShort,
+-  finOpsMeasureCoverageSubtext,
+ } from "@/domains/finops/usage-projection";
+-import {
+-  costComparabilityBadgeClass,
+-  costComparabilityLabel,
+-  costFreshnessLabel,
+-  formatCompareWindowUtc,
+-  formatDeltaDisplay,
+-  formatProviderCostDisplay,
+-  formatStudioEstimateDisplay,
+-  pilotCostComparisonMessages,
+-} from "@/domains/finops/finops-cost-comparison-labels";
+ import "./finops-consumption.css";
 
-+**Lisibilité repliée — 15/12/2026.** Le titre replié porte l'action et l'objet connu. L'objectif long n'est plus coupé : un intitulé attesté ou le libellé neutre « Travail cognitif » reste visible, et l'objectif complet est dans le détail. Le fait d'allocation publié est une phrase dérivée des codes de continuité, pas la liste brute. L'absence de fait documenté n'est pas présentée comme une absence de proposition. L'effort proposé est celui de l'admission ou du refus affiché.
-+
- **Réserves de réception :** cohérence des bornes temporelles API/historique, missions réelles, sas/visionneuse, résilience réseau et couverture LIVE-Q01–16 non exhaustive ; limite non streamée avant tout outil. Le défaut de restitution du brouillon V3 est distinct. Voir [registre et conditions de sortie](suivi-construction.md#registre-des-réserves-et-exits). Le contrat fonctionnel validé reste inchangé ; les sections §17–24 et les mentions NO BUILD GO ci-dessous sont historiques. Aucune nouvelle exigence normative, réouverture UX ou preuve ADOPTED.
-
- | Champ | Valeur |
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-index edf082122..4641f7983 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-@@ -20,6 +20,8 @@ Projet de synchronisation Notion. Lecture seule, aucune émission. Morris juge l
-
- Les chiffres affichés de T2 (908 291, 892 661, 15 630, 13 requêtes, 1 segment) concordent avec le ledger additif. Le cache suit le contexte précédent ; le coût reste faible. Une source a été lue en limité puis en complet. Pas de duplication applicative corrigée. Aucune proposition de modèle ou d'effort n'est persistée. L'activité distingue désormais ce fait, replie chaque opération, et montre l'objectif attesté d'un travail sans outil.
-
-+Le titre replié nomme l'objet connu, par exemple une lecture de fichier. Un objectif trop long pour une ligne n'est plus tronqué au milieu d'une phrase. La projection publique dérive une seule phrase d'allocation et ne republie pas les codes bruts. L'effort proposé reste celui de l'admission ou du refus affiché.
-+
- | Lane | Source servie rapportée | BUILD_ID / accès | Schéma / dernier PID rapporté |
- |---|---|---|---|
- | DEV | [`8c04f9b9`](https://github.com/mcleland147/sfia-workspace/commit/8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb) ; arbre web `29386db30a50f94b6b655f1a815a0ba1cc955ed1` | `LAgowTj62v4Q-czFB5ZGl` / 3100 | 033 / 55699 |
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 4f43d9b3e..bb94a0aec 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,6 +1,10 @@
-+## ÉTAT COURANT — 15/12/2026 — lisibilité de l'activité livrée
-+
-+Source servie `399c9030043cdf7caf8a0c8bb195615aaffffaaf`. Arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`. BUILD_ID `NRDwm8L8woC0uRTDKcdQa`. DEV `http://127.0.0.1:3100`, schéma 033. RECETTE non modifiée, port 3200, build `3gfTFBfm5MbMCKmnkIlks`. Version `0.0.0-dev`. NO RELEASE.
-+
- ## ÉTAT COURANT — 15/12/2026 — recette naturelle et activité
-
--Source servie `ce18319298f7d5921a57e88ec8fd2f26e235c14c`. Arbre web `5c55334e0408d9633c4988257a07debd5d543174`. BUILD_ID `3LxvyHa-4vNmgMOPMu-gV`. DEV `http://127.0.0.1:3100`, schéma 033. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
-+Source précédente `ce18319298f7d5921a57e88ec8fd2f26e235c14c`. Arbre web `5c55334e0408d9633c4988257a07debd5d543174`. BUILD_ID `3LxvyHa-4vNmgMOPMu-gV`.
-
- Trois travaux réels du projet de synchronisation Notion ont été lus sans nouvel appel fournisseur. La qualité des réponses est favorable selon Morris. L'usage exclusif de Luna medium n'est pas un défaut. Les trois admissions n'enregistrent aucune proposition : la première maintient la ressource déjà admise, les deux suivantes appliquent la ressource initiale. L'absence de proposition n'est pas une qualification explicite du maintien. B2 reste OPEN. N08 n'est pas lancé.
-
-@@ -8,6 +12,8 @@ Une continuation avec la même ressource laisse le travail ouvert et la producti
-
- L'activité replie le détail de chaque opération. Un travail sans outil affiche son objectif attesté et le fait qu'aucune consultation n'a eu lieu. Le fait d'allocation distingue ressource initiale, maintien et proposition admise.
-
-+Le titre replié identifie l'objet lorsque la source est connue. L'objectif cognitif long reste entier dans le détail. Le fait d'allocation visible vient de la projection publique, pas d'un code filtré par l'API. L'effort proposé affiché est celui de l'admission ou du refus concerné. Une autre proposition du tour ne lui est pas associée.
-+
- ## ÉTAT COURANT — 15/12/2026 — restitution séparée du rattachement
-
- La qualification de rattachement n'est plus la réponse au Pilote. Elle reste comptée. Le traitement métier suit, et un COMPLETE sans texte métier n'est plus déclaré réussi. Le détail FinOps reprend la période, le projet et le modèle de la synthèse. Les deux tours LIVE précédents étaient des rattachements à contenu vide, pas une preuve de réponse.
-diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-index 6e46a52b4..2677a971f 100644
---- a/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/NoraLiveActivity.tsx
-@@ -143,12 +143,13 @@ export function ActivityChronology(props: {
-       ) : null}
-       {view.resources ? (
-         <div className="fig-nora-activity-resources" data-testid="nora-activity-resources">
--          {view.resources.allocationFact ? (
--            <p><span>Allocation</span><span>{view.resources.allocationFact}</span></p>
--          ) : null}
-+          <p><span>Allocation</span><span>{view.resources.allocationFact}</span></p>
-           {view.resources.proposedModel ? (
-             <p><span>Ressource proposée</span><span>{view.resources.proposedModel}</span></p>
-           ) : null}
-+          {view.resources.proposedEffortLabel ? (
-+            <p><span>Effort proposé</span><span>{view.resources.proposedEffortLabel}</span></p>
-+          ) : null}
-           {view.resources.admittedModel ? (
-             <p><span>Ressource admise</span><span>{view.resources.admittedModel}</span></p>
-           ) : null}
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-index d25db3bd3..529a9f9c0 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-@@ -928,27 +928,73 @@ export type ActivityPresentation = {
-     requestedModel: string | null;
-     appliedModel: string | null;
-     effortLabel: string | null;
-+    proposedEffortLabel: string | null;
-     /** Fact about the proposal, not a claim that Nora judged the couple. */
-     allocationFact: string | null;
-   } | null;
+ type FilterOptions = {
+@@ -43,15 +30,36 @@ type SummaryResponse = {
+   filterOptions: FilterOptions;
  };
 
-+export const ALLOCATION_FACT = {
-+  initial: "Ressource initiale, aucune proposition de changement",
-+  hold: "Maintien de la ressource déjà admise, sans nouvelle proposition",
-+  admitted: "Proposition admise",
-+  effort: "Proposition d'effort admise",
-+  refusedHeld: "Proposition refusée, ressource déjà admise maintenue",
-+  refused: "Proposition refusée",
-+  undocumented: "Fait d'allocation insuffisamment documenté",
-+} as const;
++const LIMIT_LABELS: Record<string, string> = {
++  OVERLAP_UNRESOLVED: "chevauchement non résolu",
++  PROVIDER_USAGE_UNAVAILABLE: "usage fournisseur non disponible",
++  EMISSION_COLLECTION_INCOMPLETE: "recensement incomplet",
++  USAGE_UNCERTAIN: "usage incertain",
++  PER_REQUEST_USAGE_UNAVAILABLE: "usage par requête non disponible",
++  PER_REQUEST_USAGE_INCOMPLETE: "usage par requête incomplet",
++  REQUEST_COUNT_UNKNOWN: "nombre de requêtes inconnu",
++};
 +
-+const ALLOCATION_FACT_VALUES = new Set<string>(Object.values(ALLOCATION_FACT));
++function humanNote(note: string | null | undefined, fallback: string): string {
++  if (!note) return fallback;
++  let text = note;
++  for (const [code, label] of Object.entries(LIMIT_LABELS)) {
++    text = text.split(code).join(label);
++  }
++  return text;
++}
 +
-+const CONTINUITY_CODES = new Set([
-+  "RESOURCE_CONTINUITY_ADMITTED",
-+  "RESOURCE_CONTINUITY_HOLD",
-+  "RESOURCE_CONTINUITY_DEFAULT",
-+  "RESOURCE_CONTINUITY_HOLD_AFTER_REFUSAL",
-+  "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
-+  "RESOURCE_CONTINUITY_EFFORT_CHANGE",
-+  "RESOURCE_CONTINUITY_MODEL_CHANGE",
-+]);
+ function kpiSubCost(metric: FinOpsSummaryDto["kpis"]["estimatedCostUsd"]): string {
+-  if (metric.kind === "unknown") return "Estimation Studio indisponible";
+-  if (metric.kind === "partial") return metric.note ?? "Estimation Studio partielle";
++  if (metric.kind === "unknown") return humanNote(metric.reason, "Estimation Studio indisponible");
++  if (metric.kind === "partial") return humanNote(metric.note, "Estimation Studio partielle");
++  if (metric.kind === "known" && metric.value === 0) return "Coût estimé nul";
+   return "USD · estimation Studio";
+ }
+
+ function kpiSubTokens(metric: FinOpsSummaryDto["kpis"]["totalTokens"]): string {
+-  if (metric.kind === "partial") return metric.note ?? "Mesure partielle";
+-  return "Entrée + sortie · cache inclus";
++  if (metric.kind === "partial") return humanNote(metric.note, "Mesure partielle");
++  if (metric.kind === "unknown") return humanNote(metric.reason, "Mesure indisponible");
++  return "Entrée + sortie · cache inclus dans l'entrée";
+ }
+
+ function kpiSubCompleted(
+@@ -91,6 +99,7 @@ export function FinOpsConsumptionPanel() {
+   const [summary, setSummary] = useState<FinOpsSummaryDto | null>(null);
+   const [filterOptions, setFilterOptions] = useState<FilterOptions | null>(null);
+   const [works, setWorks] = useState<FinOpsWorkListItem[]>([]);
++  const [chartMetric, setChartMetric] = useState<"cost" | "tokens" | "works">("cost");
+   const requestSeq = useRef(0);
+
+   const query = useMemo(() => {
+@@ -145,14 +154,19 @@ export function FinOpsConsumptionPanel() {
+     void refresh();
+   }, [refresh]);
+
+-  const dailyScaleMax = summary
+-    ? finOpsDailyChartScaleMax(summary.dailyCosts.map((d) => d.costUsd))
+-    : 1;
++  const chartValues = summary
++    ? chartMetric === "tokens"
++      ? summary.dailyTokens.map((day) => day.tokens)
++      : chartMetric === "works"
++        ? summary.dailyWorks.map((day) => (day.hasData ? day.works : null))
++        : summary.dailyCosts.map((day) => day.costUsd)
++    : [];
++  const dailyScaleMax = finOpsDailyChartScaleMax(chartValues);
+   const dailyYTicks = finOpsDailyChartYTicks(dailyScaleMax);
+   const dailyChartTop = dailyYTicks[0] ?? dailyScaleMax;
+   const dailyXLabels = finOpsDailyXAxisLabels(summary?.periodDays ?? Number(period));
+   const maxModel =
+-    summary?.modelBreakdown.reduce((m, d) => Math.max(m, d.costUsd ?? 0), 0) ?? 1;
++    summary?.modelBreakdown.reduce((max, row) => Math.max(max, row.costUsd ?? 0), 0) ?? 0;
+
+   const completedMetric = summary?.kpis.completedWorks;
+   const completedDisplay =
+@@ -215,7 +229,7 @@ export function FinOpsConsumptionPanel() {
+             <option value="">Tous les modèles</option>
+             {(filterOptions?.models ?? []).map((m) => (
+               <option key={m} value={m}>
+-                {displayModelShort(m) ?? m}
++                {finOpsResourceLabel(m)}
+               </option>
+             ))}
+           </select>
+@@ -293,42 +307,74 @@ export function FinOpsConsumptionPanel() {
+               </article>
+             </div>
+
+-            <CostComparisonBanner recon={summary.providerReconciliation} />
+-
+             <div className="finops-1306-charts">
+               <section className="finops-1306-panel finops-1306-daily-panel">
+                 <div className="finops-1306-panel-head">
+-                  <h2>Évolution des dépenses</h2>
+-                  <span className="finops-1306-chart-meta">
+-                    USD · {summary.periodDays} jours
+-                  </span>
++                  <h2>Évolution de l&apos;activité</h2>
++                  <span className="finops-1306-chart-meta">{summary.periodDays} jours</span>
++                </div>
++                <div className="finops-1306-metric-switch" role="tablist" aria-label="Métrique du graphique">
++                  {(
++                    [
++                      ["cost", "Dépenses estimées"],
++                      ["tokens", "Tokens consommés"],
++                      ["works", "Travaux cognitifs"],
++                    ] as const
++                  ).map(([id, label]) => (
++                    <button
++                      key={id}
++                      type="button"
++                      role="tab"
++                      aria-selected={chartMetric === id}
++                      className={chartMetric === id ? "is-selected" : ""}
++                      onClick={() => setChartMetric(id)}
++                    >
++                      {label}
++                    </button>
++                  ))}
+                 </div>
+-                <div className="finops-1306-daily-chart" data-testid="finops-daily-chart">
++                <div className="finops-1306-daily-chart" data-testid="finops-daily-chart" data-metric={chartMetric}>
+                   <ul className="finops-1306-chart-y" aria-hidden>
+                     {dailyYTicks.map((tick) => (
+-                      <li key={tick}>{formatUsdAxisFr(tick)}</li>
++                      <li key={tick}>
++                        {chartMetric === "cost"
++                          ? formatUsdAxisFr(tick)
++                          : formatIntegerFr(tick)}
++                      </li>
+                     ))}
+                   </ul>
+                   <div className="finops-1306-bars">
+-                    {summary.dailyCosts.map((d) => {
++                    {(chartMetric === "tokens"
++                      ? summary.dailyTokens
++                      : chartMetric === "works"
++                        ? summary.dailyWorks
++                        : summary.dailyCosts
++                    ).map((day) => {
++                      const value =
++                        "costUsd" in day ? day.costUsd : "tokens" in day ? day.tokens : day.works;
++                      const unknown = chartMetric === "cost" && day.hasData && value == null;
+                       const h =
+-                        d.costUsd != null && dailyChartTop > 0
+-                          ? Math.max(4, Math.round((d.costUsd / dailyChartTop) * 130))
+-                          : d.hasData
++                        value != null && dailyChartTop > 0
++                          ? Math.max(value > 0 ? 4 : 2, Math.round((value / dailyChartTop) * 130))
++                          : unknown
+                             ? 4
+                             : 2;
+-                      const title =
+-                        d.costUsd != null
+-                          ? `${d.day} · ${formatMeasuredUsd({ kind: "known", value: d.costUsd })}`
+-                          : d.hasData
+-                            ? `${d.day} · coût inconnu`
+-                            : d.day;
++                      const exact =
++                        value == null
++                          ? unknown
++                            ? "coût inconnu"
++                            : "aucune mesure"
++                          : chartMetric === "cost"
++                            ? formatMeasuredUsd({ kind: "known", value })
++                            : chartMetric === "tokens"
++                              ? formatTokenCountFr(value)
++                              : `${formatIntegerFr(value)} travaux`;
+                       return (
+                         <div
+-                          key={d.day}
+-                          className={`finops-1306-bar ${d.costUsd == null ? "is-unknown" : ""} ${!d.hasData ? "is-empty" : ""}`}
++                          key={day.day}
++                          className={`finops-1306-bar ${unknown ? "is-unknown" : ""} ${!day.hasData ? "is-empty" : ""}`}
+                           style={{ height: `${h}px` }}
+-                          title={title}
++                          title={`${day.day} · ${exact}`}
+                         />
+                       );
+                     })}
+@@ -340,12 +386,13 @@ export function FinOpsConsumptionPanel() {
+                 </div>
+               </section>
+               <section className="finops-1306-panel">
+-                <h2>Répartition par modèle</h2>
++                <h2>Répartition par ressource</h2>
++                <p className="finops-1306-kpi-sub">USD estimés. Une barre absente n&apos;est pas un coût nul.</p>
+                 {summary.modelBreakdown.length === 0 ? (
+-                  <p className="muted text-sm m-0">Aucune ventilation par modèle.</p>
++                  <p className="muted text-sm m-0">Aucune ventilation par ressource.</p>
+                 ) : (
+                   summary.modelBreakdown.map((row) => {
+-                    const label = displayModelShort(row.model) ?? row.model;
++                    const label = finOpsResourceLabel(row.model);
+                     const width =
+                       row.costUsd != null && maxModel > 0
+                         ? `${Math.round((row.costUsd / maxModel) * 100)}%`
+@@ -372,83 +419,10 @@ export function FinOpsConsumptionPanel() {
+   );
+ }
+
+-function CostComparisonBanner({
+-  recon,
+-}: {
+-  recon: FinOpsProviderReconciliationDto;
+-}) {
+-  const studio = formatStudioEstimateDisplay(
+-    recon.studioEstimatedUsd,
+-    recon.studioEstimationKind,
+-  );
+-  const provider = formatProviderCostDisplay(recon);
+-  const delta = formatDeltaDisplay(recon);
+-  const messages = pilotCostComparisonMessages(recon.limits);
+-  const period = formatCompareWindowUtc(
+-    recon.compareWindowStartUtc,
+-    recon.compareWindowEndUtc,
+-  );
+-  const freshness = costFreshnessLabel(recon.freshness.status);
+-  const badge = costComparabilityLabel(recon.comparability);
+-  const badgeClass = costComparabilityBadgeClass(recon.comparability);
+-
+-  return (
+-    <aside
+-      className="finops-1306-compare"
+-      data-testid="finops-cost-comparison"
+-      data-comparability={recon.comparability}
+-      aria-label="Comparaison des coûts"
+-    >
+-      <p className="finops-1306-compare-title">Comparaison des coûts</p>
+-      <div className="finops-1306-compare-grid">
+-        <div className="finops-1306-compare-cell" data-testid="finops-compare-studio">
+-          <p className="finops-1306-compare-label">Estimation Studio</p>
+-          <p className="finops-1306-compare-value">{studio.value}</p>
+-          <p className="finops-1306-compare-hint">{studio.hint}</p>
+-        </div>
+-        <div className="finops-1306-compare-cell" data-testid="finops-compare-provider">
+-          <p className="finops-1306-compare-label">Coût fournisseur</p>
+-          <p className="finops-1306-compare-value">{provider.value}</p>
+-          <p className="finops-1306-compare-hint">{provider.hint}</p>
+-        </div>
+-        <div className="finops-1306-compare-cell" data-testid="finops-compare-period">
+-          <p className="finops-1306-compare-label">Période de comparaison</p>
+-          <p className="finops-1306-compare-value finops-1306-compare-value-sm">{period}</p>
+-          <p className="finops-1306-compare-hint">UTC</p>
+-        </div>
+-        <div className="finops-1306-compare-cell" data-testid="finops-compare-status">
+-          <p className="finops-1306-compare-label">Comparabilité</p>
+-          <p className="finops-1306-compare-value">
+-            <span className={`finops-1306-compare-badge ${badgeClass}`}>{badge}</span>
+-          </p>
+-          <p className="finops-1306-compare-hint">
+-            Fraîcheur : {freshness}
+-            {recon.freshness.snapshotCount > 0
+-              ? ` · ${recon.freshness.snapshotCount} collecte${recon.freshness.snapshotCount > 1 ? "s" : ""}`
+-              : ""}
+-          </p>
+-        </div>
+-      </div>
+-      {delta ? (
+-        <p className="finops-1306-compare-delta" data-testid="finops-compare-delta">
+-          {delta}
+-        </p>
+-      ) : null}
+-      {messages.length > 0 ? (
+-        <ul className="finops-1306-compare-messages" data-testid="finops-compare-messages">
+-          {messages.map((m) => (
+-            <li key={m}>{m}</li>
+-          ))}
+-        </ul>
+-      ) : null}
+-    </aside>
+-  );
+-}
+-
+ function WorksTable({ works, query }: { works: FinOpsWorkListItem[]; query: string }) {
+   return (
+     <div className="finops-1306-table-wrap" data-testid="finops-works-table">
+-      <h2 className="finops-1306-table-title">Travaux récents</h2>
++      <h2 className="finops-1306-table-title">Activité récente</h2>
+       {works.length === 0 ? (
+         <p className="finops-1306-state" data-testid="finops-works-empty">
+           Aucun travail cognitif lié sur la période.
+@@ -469,7 +443,7 @@ function WorksTable({ works, query }: { works: FinOpsWorkListItem[]; query: stri
+           <tbody>
+             {works.map((w) => (
+               <tr key={w.cognitiveWorkId} data-testid={`finops-work-row-${w.cognitiveWorkId}`}>
+-                <td>{w.title}</td>
++                <td title={w.title}>{w.title}</td>
+                 <td>{w.projectName ?? "—"}</td>
+                 <td>{w.modelsLabel}</td>
+                 <td>{cellTokens(w.tokens)}</td>
+diff --git a/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx b/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
+index af31d8583..018ce564e 100644
+--- a/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
++++ b/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
+@@ -4,12 +4,14 @@ import Link from "next/link";
+ import { useSearchParams } from "next/navigation";
+ import { useCallback, useEffect, useState } from "react";
+ import type { FinOpsWorkDetailDto } from "@/domains/finops/usage-read-service";
++import type { FinOpsTimelineEvent } from "@/domains/finops/usage-projection";
+ import {
+   finOpsOperationLabel,
+-  finOpsShortModelLabel,
++  finOpsResourceLabel,
+   formatIntegerFr,
+   formatMeasuredTokens,
+   formatMeasuredUsd,
++  groupFinOpsTimeline,
+   mapCostCoverageLabel,
+ } from "@/domains/finops/usage-projection";
+ import "./finops-consumption.css";
+@@ -124,13 +126,21 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
+                 <p className="finops-1306-kpi-sub">{detail.measures.coverageLabel}</p>
+               </article>
+               <article className="finops-1306-kpi">
+-                <p className="finops-1306-kpi-label">Tokens cumulés</p>
++                <p className="finops-1306-kpi-label">Tokens en entrée</p>
+                 <p className="finops-1306-kpi-value">
+-                  {formatMeasuredTokens(detail.kpis.totalTokens)}
++                  {formatMeasuredTokens(detail.measures.inputTokens)}
+                 </p>
+                 <p className="finops-1306-kpi-sub">
+-                  Entrée {formatMeasuredTokens(detail.measures.inputTokens)} · sortie{" "}
+-                  {formatMeasuredTokens(detail.measures.outputTokens)} · entrée maximale observée{" "}
++                  Cache {formatMeasuredTokens(detail.measures.cachedInputTokens)} · inclus dans l&apos;entrée
++                </p>
++              </article>
++              <article className="finops-1306-kpi">
++                <p className="finops-1306-kpi-label">Tokens en sortie</p>
++                <p className="finops-1306-kpi-value">
++                  {formatMeasuredTokens(detail.measures.outputTokens)}
++                </p>
++                <p className="finops-1306-kpi-sub">
++                  Cumul {formatMeasuredTokens(detail.kpis.totalTokens)} · entrée maximale{" "}
+                   {formatMeasuredTokens(detail.measures.maxRequestInputTokens)}
+                 </p>
+               </article>
+@@ -173,7 +183,7 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
+                       </span>
+                       <span>{s.label}</span>
+                       <span>
+-                        {finOpsShortModelLabel(s.model) ?? "—"}
++                        {finOpsResourceLabel(s.model)}
+                         {s.effort ? ` · ${s.effort}` : ""}
+                       </span>
+                       <span>{formatMeasuredTokens(s.tokens)}</span>
+@@ -194,24 +204,7 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
+               {timelineChrono.length === 0 ? (
+                 <p className="finops-1306-state">Aucune observation datée pour ce travail.</p>
+               ) : (
+-                <div className="finops-1306-timeline">
+-                  {timelineChrono.map((ev) => (
+-                    <div
+-                      key={ev.id}
+-                      className="finops-1306-timeline-row"
+-                      data-testid={`finops-timeline-${ev.id}`}
+-                    >
+-                      <span className="finops-1306-timeline-at">{formatTimelineAt(ev.at)}</span>
+-                      <span className="finops-1306-timeline-op">
+-                        {finOpsOperationLabel(ev.operation)}
+-                      </span>
+-                      <span>{finOpsShortModelLabel(ev.model) ?? "—"}</span>
+-                      <span className="finops-1306-timeline-coverage">
+-                        {mapCostCoverageLabel(ev.costCoverage)}
+-                      </span>
+-                    </div>
+-                  ))}
+-                </div>
++                <FinOpsTimeline events={timelineChrono} formatAt={formatTimelineAt} />
+               )}
+             </section>
+           </>
+@@ -219,4 +212,70 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
+       </div>
+     </div>
+   );
++}
++
++function FinOpsTimeline(props: {
++  events: FinOpsTimelineEvent[];
++  formatAt: (iso: string) => string;
++}) {
++  const [open, setOpen] = useState<Record<string, boolean>>({});
++  const groups = groupFinOpsTimeline(props.events);
++  return (
++    <div className="finops-1306-timeline">
++      {groups.map((group) => {
++        const first = group.events[0]!;
++        const operation = new Set(group.events.map((event) => event.operation ?? "")).size === 1
++          ? finOpsOperationLabel(first.operation)
++          : "Plusieurs opérations";
++        const requests = group.events.reduce((sum, event) => sum + (event.providerRequests ?? 0), 0);
++        const costValues = group.events.map((event) => event.estimatedCostUsd);
++        const costKnown = costValues.every((value) => value != null);
++        const cost = costKnown
++          ? costValues.reduce((sum, value) => sum + (value ?? 0), 0)
++          : null;
++        const coverage = group.events.some((event) => event.costCoverage === "UNKNOWN")
++          ? "UNKNOWN"
++          : group.events.some((event) => event.costCoverage === "PARTIAL")
++            ? "PARTIAL"
++            : "KNOWN";
++        const expanded = open[group.key] === true;
++        return (
++          <div key={group.key} className="finops-1306-timeline-group" data-testid={`finops-timeline-${group.key}`}>
++            <button
++              type="button"
++              className="finops-1306-timeline-row"
++              aria-expanded={expanded}
++              onClick={() => setOpen((current) => ({ ...current, [group.key]: !current[group.key] }))}
++            >
++              <span className="finops-1306-timeline-at">{props.formatAt(first.at)}</span>
++              <span className="finops-1306-timeline-op">{operation}</span>
++              <span>{finOpsResourceLabel(first.model)}</span>
++              <span>{first.effort ?? "—"}</span>
++              <span>{formatIntegerFr(requests)} req.</span>
++              <span>{cost == null ? "Inconnu" : formatMeasuredUsd({ kind: coverage === "PARTIAL" ? "partial" : "known", value: cost })}</span>
++              <span className="finops-1306-timeline-coverage">{mapCostCoverageLabel(coverage)}</span>
++            </button>
++            {expanded ? (
++              <ul className="finops-1306-timeline-detail">
++                {group.events.map((event) => (
++                  <li key={event.id}>
++                    <span>{finOpsOperationLabel(event.operation)}</span>
++                    <span>Entrée {event.inputTokens ?? "—"}</span>
++                    <span>Sortie {event.outputTokens ?? "—"}</span>
++                    <span>Cache {event.cachedInputTokens ?? "—"}</span>
++                    <span>
++                      {event.estimatedCostUsd == null
++                        ? "Inconnu"
++                        : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
++                    </span>
++                    {!group.correlated ? <span>Corrélation de génération non attestée</span> : null}
++                  </li>
++                ))}
++              </ul>
++            ) : null}
++          </div>
++        );
++      })}
++    </div>
++  );
+ }
+\ No newline at end of file
+diff --git a/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css b/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
+index 6d2f5e9c0..7dba5c9c7 100644
+--- a/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
++++ b/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
+@@ -302,15 +302,47 @@
+   background: #4a5270;
+ }
+
++.finops-1306-metric-switch {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px;
++  margin: 0 0 12px;
++}
++
++.finops-1306-metric-switch button {
++  border: 1px solid #2b3850;
++  background: transparent;
++  color: #c5d0e2;
++  border-radius: 999px;
++  padding: 4px 10px;
++  font-size: 12px;
++  cursor: pointer;
++}
++
++.finops-1306-metric-switch button.is-selected {
++  background: #243056;
++  color: #fff;
++}
++
+ .finops-1306-model-row {
+   display: grid;
+-  grid-template-columns: 52px 1fr auto;
++  grid-template-columns: minmax(7.5rem, 1.4fr) minmax(4rem, 1fr) auto;
+   align-items: center;
+   gap: 10px;
+   margin-bottom: 10px;
+   font-size: 13px;
+ }
+
++.finops-1306-model-row > span:first-child {
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++
++.finops-1306-model-row > span:last-child {
++  text-align: right;
++  font-variant-numeric: tabular-nums;
++}
++
+ .finops-1306-model-bar {
+   height: 8px;
+   background: #1b2232;
+@@ -436,14 +468,35 @@ button.finops-1306-link {
+
+ .finops-1306-timeline-row {
+   display: grid;
+-  grid-template-columns: 7rem 1fr 5rem 5rem;
++  grid-template-columns: 7rem minmax(8rem, 1.4fr) minmax(5rem, 0.8fr) 5rem 4rem auto 5rem;
+   gap: 10px;
+   align-items: center;
++  width: 100%;
+   padding: 8px 12px;
+   border: 1px solid #1f2738;
+   border-radius: 8px;
++  background: transparent;
+   font-size: 12px;
+   color: #b8c2d6;
++  text-align: left;
++  cursor: pointer;
++}
++
++.finops-1306-timeline-detail {
++  list-style: none;
++  margin: 0;
++  padding: 8px 12px 4px 1.2rem;
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++}
++
++.finops-1306-timeline-detail li {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 10px;
++  font-size: 12px;
++  color: #9aabc4;
+ }
+
+ .finops-1306-timeline-at {
+diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
+index d39c994db..3e6f29bd2 100644
+--- a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
++++ b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
+@@ -195,10 +195,92 @@ export function finOpsOperationLabel(operation: string | null | undefined): stri
+     case "":
+       return "Observation fournisseur";
+     default:
+-      return operation!.trim();
++      return "Opération non cataloguée";
+   }
+ }
+
++const EFFORT_WORDS: Record<string, string> = {
++  none: "aucun",
++  low: "faible",
++  medium: "moyen",
++  high: "élevé",
++  xhigh: "très élevé",
++  max: "maximal",
++};
++
++export function finOpsEffortLabel(effort: string | null | undefined): string | null {
++  const raw = (effort || "").trim();
++  if (!raw) return null;
++  const key = raw.toLowerCase().replace(/ \(demandé\)$/i, "");
++  const word = EFFORT_WORDS[key];
++  if (!word) return raw;
++  return /\(demandé\)/i.test(raw) ? `${word} (demandé)` : word;
++}
++
++export type CognitiveResultFacts = {
++  workStatus?: string | null;
++  sufficiency?: string | null;
++  productionStatus?: string | null;
++  interruptCause?: string | null;
++};
++
++export type CognitiveResultLabel =
++  | "Abouti"
++  | "Partiellement abouti"
++  | "En cours"
++  | "Non abouti"
++  | "Interrompu"
++  | "Non déterminé";
++
++function readJsonObject(raw: string | null | undefined): Record<string, unknown> {
++  if (!raw) return {};
++  try {
++    const parsed = JSON.parse(raw) as unknown;
++    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
++    return parsed as Record<string, unknown>;
++  } catch {
++    return {};
++  }
++}
++
++export function cognitiveFactsFromWork(input: {
++  status?: string | null;
++  stateJson?: string | null;
++  productionJson?: string | null;
++  interruptCause?: string | null;
++}): CognitiveResultFacts {
++  const state = readJsonObject(input.stateJson);
++  const production = readJsonObject(input.productionJson);
++  return {
++    workStatus: input.status,
++    sufficiency: typeof state.sufficiency === "string" ? state.sufficiency : null,
++    productionStatus: typeof production.status === "string" ? production.status : null,
++    interruptCause: input.interruptCause,
++  };
++}
 +
 +/**
-+ * One public sentence derived from attested continuity codes.
-+ * Raw reason codes and a caller-supplied sentence are not republished.
++ * FinOps result of a cognitive intervention.
++ * The work lifecycle stays untouched. An open subject is not an unfinished treatment.
 + */
-+export function publicAllocationFact(raw: Record<string, unknown> | null | undefined): string | null {
-+  if (!raw || !Array.isArray(raw.reasonCodes)) return null;
-+  const codes = raw.reasonCodes.filter((code): code is string => typeof code === "string" && CONTINUITY_CODES.has(code));
-+  if (codes.length === 0) return null;
-+  if (codes.includes("RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION")) return ALLOCATION_FACT.refused;
-+  if (codes.includes("RESOURCE_CONTINUITY_HOLD_AFTER_REFUSAL")) return ALLOCATION_FACT.refusedHeld;
-+  if (codes.includes("RESOURCE_CONTINUITY_ADMITTED")) {
-+    if (codes.includes("RESOURCE_CONTINUITY_EFFORT_CHANGE") && !codes.includes("RESOURCE_CONTINUITY_MODEL_CHANGE")) {
-+      return ALLOCATION_FACT.effort;
-+    }
-+    return ALLOCATION_FACT.admitted;
++export function mapCognitiveResultLabel(facts: CognitiveResultFacts): CognitiveResultLabel {
++  const status = (facts.workStatus ?? "").toUpperCase();
++  const sufficiency = (facts.sufficiency ?? "").toUpperCase();
++  const production = (facts.productionStatus ?? "").toUpperCase();
++  const interrupted = Boolean((facts.interruptCause ?? "").trim()) || status === "SUSPENDED";
++  if (status === "RUNNING") return "En cours";
++  if (interrupted && status !== "COMPLETE") return "Interrompu";
++  if (sufficiency === "INSUFFICIENT") {
++    return production === "FAILED" || status === "FAILED" ? "Non abouti" : "Partiellement abouti";
 +  }
-+  if (codes.includes("RESOURCE_CONTINUITY_HOLD")) return ALLOCATION_FACT.hold;
-+  if (codes.includes("RESOURCE_CONTINUITY_DEFAULT")) return ALLOCATION_FACT.initial;
-+  return null;
++  if (sufficiency === "SUFFICIENT" && (production === "COMPLETE" || status === "COMPLETE" || status === "OPEN")) {
++    return "Abouti";
++  }
++  if (status === "COMPLETE") return "Abouti";
++  if (production === "FAILED" || status === "FAILED") return "Non abouti";
++  return "Non déterminé";
 +}
 +
-+function latestCorrelatedAllocation(
-+  events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
-+) {
-+  return [...events]
-+    .filter((event) => {
-+      const phase = (event.phase || "").toLowerCase();
-+      return phase === "allocation.admission" || phase === "allocation.refusal";
-+    })
-+    .sort((left, right) => left.sequence - right.sequence)
-+    .at(-1);
-+}
-+
- function allocationFactFromAdmission(
-   detail: Record<string, unknown> | null | undefined,
- ): string | null {
--  const codes = Array.isArray(detail?.reasonCodes)
--    ? detail.reasonCodes.filter((code): code is string => typeof code === "string")
--    : [];
--  if (codes.includes("RESOURCE_CONTINUITY_ADMITTED")) return "Proposition admise";
--  if (codes.includes("RESOURCE_CONTINUITY_HOLD")) {
--    return "Maintien de la ressource déjà admise, sans nouvelle proposition";
--  }
--  if (codes.includes("RESOURCE_CONTINUITY_DEFAULT")) {
--    return "Ressource initiale, aucune proposition de changement";
--  }
--  const proposed = detailString(detail, "proposedModel");
--  if (!proposed) return "Aucune proposition de changement enregistrée";
--  return null;
-+  const fact = detailString(detail, "allocationFact");
-+  if (!fact || !ALLOCATION_FACT_VALUES.has(fact) || fact === ALLOCATION_FACT.undocumented) return null;
-+  return fact;
+ export function finOpsMeasureCoverageSubtext(kpis: {
+   totalRequests: number;
+   measuredRequests: number;
+@@ -213,7 +295,7 @@ export function finOpsMeasureCoverageSubtext(kpis: {
+       : "";
+   const est = kpis.estimationCompletenessPercent;
+   if (est.kind === "partial" && est.value === 0) {
+-    return `${observed} · coûts entièrement PARTIAL ou inconnus${census}`;
++    return `${observed} · aucune estimation entièrement connue ; les autres restent partielles ou inconnues${census}`;
+   }
+   if (est.kind === "known" || est.kind === "partial") {
+     return `${observed} · estimation connue ${est.value} %${census}`;
+@@ -221,25 +303,27 @@ export function finOpsMeasureCoverageSubtext(kpis: {
+   return `${observed}${census}`;
  }
 
- function stepState(status: string | null | undefined): ActivityPresentationStep["state"] {
-@@ -983,6 +1029,136 @@ function operationStepTitle(event: ActivityLabelInput & { summary?: string | nul
-   return known || "Opération";
- }
-
-+const ACTION_BY_OPERATION: Record<string, string> = {
-+  read_git_file: "Lecture",
-+  read_project_document_revision: "Consultation",
-+  read_project_contract: "Consultation",
-+  read_subject_knowledge: "Consultation",
-+  compare_document_proposal: "Comparaison",
-+  list_project_git_sources: "Identification",
-+  list_project_contracts: "Identification",
-+  list_git_directory: "Identification",
-+  public_web_search: "Recherche",
-+  search_project_resources: "Recherche",
-+  search_public_web: "Recherche",
-+};
-+
-+type SourceFact = {
-+  name: string | null;
-+  path: string | null;
-+  coverage: string;
-+  kind: string;
-+  operation: string | null;
-+};
-+
-+function gitObjectPath(ref: string): string | null {
-+  if (!/^git-file:/i.test(ref) && !/^git-pdf:/i.test(ref)) return null;
-+  const parts = ref.split(":");
-+  if (parts.length < 3) return null;
-+  const pathAndVersion = parts.slice(2).join(":");
-+  const at = pathAndVersion.lastIndexOf("@");
-+  const path = (at > 0 ? pathAndVersion.slice(0, at) : pathAndVersion).trim();
-+  if (!path || path.includes("..") || path.startsWith("/")) return null;
-+  return path;
-+}
-+
-+function sourceFactFrom(event: ActivityLabelInput): SourceFact {
-+  const ref = (event.sourceRef || detailString(event.detail, "ref") || "").trim();
-+  const path = gitObjectPath(ref);
-+  const rawTitle = detailString(event.detail, "title");
-+  const title = rawTitle && !looksTechnical(rawTitle) ? rawTitle : null;
-+  const basename = path ? path.split("/").filter(Boolean).pop() || path : null;
-+  return {
-+    name: title || basename,
-+    path,
-+    coverage: (detailString(event.detail, "coverage") || event.status || "OBSERVED").toUpperCase(),
-+    kind: (kindFromDetail(event.detail) || "").toUpperCase(),
-+    operation: detailString(event.detail, "operation"),
-+  };
-+}
-+
-+function actionVerb(operation: string | null, kind: string | null): string {
-+  if (operation && ACTION_BY_OPERATION[operation]) return ACTION_BY_OPERATION[operation];
-+  const normalized = (kind || "").toUpperCase();
-+  if (normalized === "WEB") return "Recherche";
-+  if (normalized === "D4" || normalized === "DOCUMENT" || normalized === "HISTORY" || normalized === "DECISION") {
-+    return "Consultation";
-+  }
-+  if (normalized === "GIT") return "Lecture";
-+  return "Opération";
-+}
-+
-+function inaccessibleCoverage(coverage: string): boolean {
-+  return coverage === "DENIED" || coverage === "FAILED";
-+}
-+
-+function fitObject(value: string): string {
-+  const clean = value.replace(/\s+/g, " ").trim();
-+  if (clean.length <= 90) return clean;
-+  return `${clean.slice(0, 87).trimEnd()}…`;
-+}
-+
-+function sourceDetailTitle(fact: SourceFact): string {
-+  const body = fact.path || fact.name || "Source";
-+  const kind =
-+    fact.kind === "GIT" ? "Git" : fact.kind === "WEB" ? "Web" : fact.kind === "D4" ? "Document" : null;
-+  return kind ? `${kind} — ${body}` : body;
-+}
-+
-+function ambiguousSourceNames(facts: SourceFact[]): Set<string> {
-+  const pathsByName = new Map<string, Set<string>>();
-+  for (const fact of facts) {
-+    if (!fact.name || !fact.path || fact.path === fact.name) continue;
-+    const paths = pathsByName.get(fact.name) ?? new Set<string>();
-+    paths.add(fact.path);
-+    pathsByName.set(fact.name, paths);
-+  }
-+  return new Set(
-+    [...pathsByName.entries()].filter(([, paths]) => paths.size > 1).map(([name]) => name),
-+  );
-+}
-+
-+function collapsedSourceTitle(
-+  operation: string | null,
-+  facts: SourceFact[],
-+  ambiguous: Set<string>,
-+): string | null {
-+  if (facts.length === 0) return null;
-+  const verb = actionVerb(operation, facts.find((fact) => fact.kind)?.kind ?? null);
-+  const named = facts
-+    .map((fact) => {
-+      const text =
-+        fact.name && ambiguous.has(fact.name) && fact.path && fact.path !== fact.name ? fact.path : fact.name;
-+      return text ? { text, blocked: inaccessibleCoverage(fact.coverage) } : null;
-+    })
-+    .filter((item): item is { text: string; blocked: boolean } => Boolean(item));
-+  if (named.length === 0) return null;
-+  const open = named.filter((item) => !item.blocked);
-+  const blocked = named.filter((item) => item.blocked);
-+  if (open.length === 0) {
-+    return blocked.length === 1
-+      ? `${verb} inaccessible — ${fitObject(blocked[0]!.text)}`
-+      : `${verb} inaccessible — ${blocked.length} sources`;
-+  }
-+  if (blocked.length === 0 && open.length === 1) return `${verb} — ${fitObject(open[0]!.text)}`;
-+  if (blocked.length === 0 && open.length === 2) {
-+    return `${verb} — ${fitObject(open[0]!.text)}, ${fitObject(open[1]!.text)}`;
-+  }
-+  if (blocked.length === 0) return `${verb} — ${fitObject(open[0]!.text)} et ${open.length - 1} autres`;
-+  return `${verb} — ${fitObject(open[0]!.text)} ; ${blocked.length} inaccessible${blocked.length > 1 ? "s" : ""}`;
-+}
-+
-+function toolLessPresentation(objective: string, attested: string | null): { title: string; description: string } {
-+  const full = objective.replace(/\s+/g, " ").trim();
-+  const short = attested && attested !== full && !isGenericOrientationSummary(attested) ? attested : null;
-+  const title = short || (full.length <= 80 ? full : "Travail cognitif");
-+  const note = "Travail cognitif sans consultation d'outil";
-+  return {
-+    title,
-+    description: title === full ? note : `${full} — ${note}`,
-+  };
-+}
-+
+-const OPEN_WORK_STATUSES = new Set(["OPEN", "RUNNING", "SUSPENDED"]);
+-
  /**
-  * One presentation for the banner, the chronology and the technical footer.
-  * The same sentence is not selected again as title, description and step.
-@@ -996,7 +1172,10 @@ export function projectActivityPresentation(input: {
-   const events = [...input.events].sort((a, b) => a.sequence - b.sequence);
-   const steps: ActivityPresentationStep[] = [];
-   const byOperation = new Map<string, ActivityPresentationStep>();
-+  const factsByStep = new Map<string, SourceFact[]>();
-+  const actionByStep = new Map<string, string>();
-   let orientation: string | null = null;
-+  let orientationTitle: string | null = null;
-   const missionState = new Map<string, string>();
-
-   for (const event of events) {
-@@ -1005,7 +1184,12 @@ export function projectActivityPresentation(input: {
-     const provisional = event.detail?.provisional === true;
-     const objective = detailString(event.detail, "objective");
-     if (phase.startsWith("nora.objective")) {
--      if (!provisional && objective && !isGenericOrientationSummary(objective)) orientation = objective;
-+      if (!provisional && objective && !isGenericOrientationSummary(objective)) {
-+        orientation = objective;
-+        const attested =
-+          detailString(event.detail, "activityTitle") || detailString(event.detail, "metierTitle");
-+        if (attested && !isGenericOrientationSummary(attested)) orientationTitle = attested;
-+      }
-       continue;
-     }
-     if (phase.startsWith("nora.mission")) {
-@@ -1023,19 +1207,26 @@ export function projectActivityPresentation(input: {
-       const purpose = detailString(event.detail, "activityPurpose");
-       const shortTitle = detailString(event.detail, "activityTitle");
-       const operationTitle = operationStepTitle(event);
-+      const tool = detailString(event.detail, "operation");
-       if (operationId && byOperation.has(operationId) && phase.startsWith("nora.source.")) {
-         const step = byOperation.get(operationId)!;
-+        const fact = sourceFactFrom(event);
-+        const facts = factsByStep.get(step.key) ?? [];
-+        facts.push(fact);
-+        factsByStep.set(step.key, facts);
-+        if (tool && !actionByStep.has(step.key)) actionByStep.set(step.key, tool);
-         step.details.push({
-           key: `${operationId}:${event.sequence}`,
--          title: (event.summary || operationTitle).slice(0, 160),
--          coverage: detailString(event.detail, "coverage") || (event.status || "OBSERVED").toUpperCase(),
-+          title: sourceDetailTitle(fact),
-+          coverage: fact.coverage,
-           kind: "SOURCE",
-         });
-         continue;
-       }
-       const description = purpose && purpose !== operationTitle && purpose !== shortTitle ? purpose : null;
-+      const stepKey = operationId || `${phase}:${event.sequence}`;
-       const step: ActivityPresentationStep = {
--        key: operationId || `${phase}:${event.sequence}`,
-+        key: stepKey,
-         offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
-         state: stepState(event.status),
-         title: operationTitle,
-@@ -1044,11 +1235,29 @@ export function projectActivityPresentation(input: {
-         cognitivePurpose: purpose,
-         details: [],
-       };
-+      if (tool) actionByStep.set(stepKey, tool);
-+      if (phase.startsWith("nora.source.")) {
-+        const fact = sourceFactFrom(event);
-+        factsByStep.set(stepKey, [fact]);
-+        step.details.push({
-+          key: `${stepKey}:${event.sequence}`,
-+          title: sourceDetailTitle(fact),
-+          coverage: fact.coverage,
-+          kind: "SOURCE",
-+        });
-+      }
-       steps.push(step);
-       if (operationId) byOperation.set(operationId, step);
-     }
+  * Completed-work count from observations actually linked in the same filter.
+  * Unattributed billable rows make the count partial. They do not invent a work.
+  */
+ export function classifyObservedWorkCounts(input: {
+   statuses: string[];
++  results?: CognitiveResultFacts[];
+   unattributedBillable: number;
+   hasAnyObservation: boolean;
+-}): { completed: MeasuredValue<number>; openCount: number } {
+-  const openCount = input.statuses.filter((status) =>
+-    OPEN_WORK_STATUSES.has(status.toUpperCase()),
+-  ).length;
+-  const complete = input.statuses.filter((status) => status.toUpperCase() === "COMPLETE").length;
++}): { completed: MeasuredValue<number>; openCount: number; undeterminedCount: number } {
++  const labels = (input.results ?? input.statuses.map((status) => ({ workStatus: status }))).map(
++    mapCognitiveResultLabel,
++  );
++  const openCount = labels.filter((label) => label === "En cours").length;
++  const undeterminedCount = labels.filter((label) => label === "Non déterminé").length;
++  const complete = labels.filter((label) => label === "Abouti").length;
+   if (input.unattributedBillable > 0 && input.statuses.length === 0) {
+     return {
+       completed: { kind: "unknown", reason: "Observations non attribuées" },
+       openCount,
++      undeterminedCount,
+     };
    }
-
-+  const ambiguous = ambiguousSourceNames([...factsByStep.values()].flat());
-+  for (const step of steps) {
-+    const facts = factsByStep.get(step.key) ?? [];
-+    const contextual = collapsedSourceTitle(actionByStep.get(step.key) ?? null, facts, ambiguous);
-+    if (contextual) step.title = contextual;
-+  }
-+
-   const current = [...steps].reverse().find((step) => step.state === "current")
-     ?? (!input.active ? [...steps].reverse().find((step) => step.cognitivePurpose || step.cognitiveTitle) : undefined);
-   const latestOperation = [...steps].reverse().find((step) => !step.key.startsWith("mission"));
-@@ -1080,13 +1289,14 @@ export function projectActivityPresentation(input: {
+   if (input.unattributedBillable > 0) {
+@@ -247,9 +331,10 @@ export function classifyObservedWorkCounts(input: {
+       completed: {
+         kind: "partial",
+         value: complete,
+-        note: `Travaux aboutis observés : ${complete}. En cours : ${openCount}. Observations non attribuées : ${input.unattributedBillable}.`,
++        note: `Travaux aboutis observés : ${complete}. En cours : ${openCount}. Non déterminé : ${undeterminedCount}. Observations non attribuées : ${input.unattributedBillable}.`,
+       },
+       openCount,
++      undeterminedCount,
+     };
    }
-
-   if (steps.length === 0 && orientation) {
-+    const presented = toolLessPresentation(orientation, orientationTitle);
-     steps.push({
-       key: "cognitive-without-tools",
-       offsetMs: null,
-       state: input.active ? "current" : "done",
--      title: orientation.slice(0, 160),
--      description: "Travail cognitif sans consultation d'outil",
--      cognitiveTitle: null,
-+      title: presented.title,
-+      description: presented.description,
-+      cognitiveTitle: orientationTitle,
-       cognitivePurpose: orientation,
-       details: [],
-     });
-@@ -1126,15 +1336,17 @@ export function projectActivityPresentation(input: {
-   if (inaccessible > 0) factBits.push(`${inaccessible} inaccessible${inaccessible > 1 ? "s" : ""}`);
-   if (missions > 0) factBits.push(`${missions} mission${missions > 1 ? "s" : ""} en cours`);
-
--  const admission = [...events].reverse().find((event) => (event.phase || "").toLowerCase() === "allocation.admission");
--  const resources = admission
-+  const allocation = latestCorrelatedAllocation(events);
-+  const proposedEffort = detailString(allocation?.detail, "proposedEffort");
-+  const resources = allocation
-     ? {
--        proposedModel: detailString(admission.detail, "proposedModel"),
--        admittedModel: detailString(admission.detail, "admittedModel"),
--        requestedModel: detailString(admission.detail, "modelRequested"),
--        appliedModel: detailString(admission.detail, "modelApplied"),
--        effortLabel: EFFORT_LABEL[(detailString(admission.detail, "admittedEffort") || "").toLowerCase()] || null,
--        allocationFact: allocationFactFromAdmission(admission.detail),
-+        proposedModel: detailString(allocation.detail, "proposedModel"),
-+        admittedModel: detailString(allocation.detail, "admittedModel"),
-+        requestedModel: detailString(allocation.detail, "modelRequested"),
-+        appliedModel: detailString(allocation.detail, "modelApplied"),
-+        effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
-+        proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
-+        allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,
-       }
-     : null;
-
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-index 5c57fc9cf..cfb8e9640 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-@@ -3,6 +3,7 @@ import { db } from "@/db/client";
- import { conversationTurnCommands, conversations, noraActivityEvents, projects } from "@/db/schema";
- import { StudioError } from "@/lib/http-errors";
- import { newId } from "@/lib/ids";
-+import { publicAllocationFact } from "./activity-labels";
-
- export type ActivityNature = "ANNOUNCED" | "OBSERVED" | "COMPLETED" | "UNCERTAIN";
- export type ActivityStatus = "RUNNING" | "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN";
-@@ -280,6 +281,8 @@ export function projectPublicActivityDetail(raw: Record<string, unknown>): Recor
-     else if (typeof value === "number" && Number.isFinite(value)) detail[key] = value;
-     else if (typeof value === "boolean") detail[key] = value;
+   if (input.statuses.length === 0) {
+@@ -258,9 +343,10 @@ export function classifyObservedWorkCounts(input: {
+         ? { kind: "unknown", reason: "Travaux non liés" }
+         : { kind: "empty" },
+       openCount,
++      undeterminedCount,
+     };
    }
-+  const allocationFact = publicAllocationFact(raw);
-+  if (allocationFact) detail.allocationFact = allocationFact;
-   return detail;
+-  return { completed: { kind: "known", value: complete }, openCount };
++  return { completed: { kind: "known", value: complete }, openCount, undeterminedCount };
  }
 
-diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-index 33324167a..79f964497 100644
---- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
-@@ -1,4 +1,7 @@
-+import { createElement } from "react";
-+import { renderToStaticMarkup } from "react-dom/server";
- import { describe, expect, it } from "vitest";
-+import { ActivityChronology } from "@/components/figma/NoraLiveActivity";
- import {
-   buildActivityGroups,
-   projectNoraActivityBadge,
-@@ -13,7 +16,9 @@ import {
-   publicQualificationGoal,
-   projectMissionHeadline,
-   resolveActivityDisplayHeadline,
-+  ALLOCATION_FACT,
- } from "@/domains/conversation/activity-labels";
-+import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
+ /**
+@@ -751,9 +837,13 @@ export function computeEstimationCompletenessPercent(
+ }
 
- describe("activity-labels functional completion", () => {
-   it("contextualizes WEB discovery without claiming consultation", () => {
-@@ -672,43 +677,177 @@ describe("projectNoraActivityBadge", () => {
+ export function formatUsdFr(value: number): string {
++  if (!Number.isFinite(value)) return "Inconnu";
++  if (value === 0) return "0,00 $";
++  const abs = Math.abs(value);
++  const digits = abs >= 1 ? 2 : abs >= 0.01 ? 4 : 6;
+   const s = value.toLocaleString("fr-FR", {
+     minimumFractionDigits: 2,
+-    maximumFractionDigits: 2,
++    maximumFractionDigits: digits,
    });
- });
+   return `${s} $`;
+ }
+@@ -772,26 +862,31 @@ export function finOpsDailyChartScaleMax(costs: Array<number | null>): number {
+   for (const c of costs) {
+     if (c != null && Number.isFinite(c) && c > max) max = c;
+   }
+-  return max > 0 ? max : 1;
++  return max > 0 ? max : 0;
+ }
 
-+function presentPublic(
-+  events: Array<{
-+    sequence: number;
-+    phase: string;
-+    nature?: string;
-+    status?: string;
-+    summary?: string;
-+    sourceRef?: string;
-+    detail?: Record<string, unknown>;
-+  }>,
-+) {
-+  return projectActivityPresentation({
-+    active: false,
-+    events: events.map((event) => ({
-+      ...event,
-+      detail: projectPublicActivityDetail(event.detail ?? {}),
-+    })),
-+  });
+ function finOpsNiceChartTop(max: number): number {
+-  if (max <= 1) return 1;
+-  if (max <= 3) return 3;
+-  if (max <= 6) return 6;
+-  if (max <= 10) return 10;
++  if (max <= 0) return 0;
++  if (max > 1 && max <= 3) return 3;
++  if (max > 3 && max <= 6) return 6;
++  if (max > 6 && max <= 10) return 10;
+   const mag = 10 ** Math.floor(Math.log10(max));
+-  return Math.ceil(max / mag) * mag;
++  const norm = max / mag;
++  const nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
++  return nice * mag;
+ }
+
+-/** Descending USD ticks for a daily spend chart (top → 0). */
++/** Descending ticks for a daily chart (top → 0). The axis starts at zero. */
+ export function finOpsDailyChartYTicks(scaleMax: number): number[] {
+   const top = finOpsNiceChartTop(scaleMax);
++  if (top <= 0) return [0];
+   const steps = top <= 1 ? 2 : 3;
+   const step = top / steps;
++  const digits = top < 0.01 ? 6 : top < 1 ? 4 : 3;
++  const factor = 10 ** digits;
+   const ticks: number[] = [];
+   for (let i = steps; i >= 0; i--) {
+-    ticks.push(Math.round(step * i * 1000) / 1000);
++    ticks.push(Math.round(step * i * factor) / factor);
+   }
+   return ticks;
+ }
+@@ -876,17 +971,62 @@ export function formatMeasuredPercent(metric: MeasuredValue<number>): string {
+   }
+ }
+
+-export function mapCognitiveWorkStatusLabel(status: string | null | undefined): string {
+-  switch ((status ?? "").toUpperCase()) {
+-    case "COMPLETE":
+-      return "Abouti";
+-    case "OPEN":
+-    case "RUNNING":
+-    case "SUSPENDED":
+-      return "En cours";
+-    default:
+-      return "Interrompu";
++export function mapCognitiveWorkStatusLabel(
++  status: string | null | undefined,
++  facts?: CognitiveResultFacts,
++): string {
++  return mapCognitiveResultLabel({ workStatus: status, ...facts });
 +}
 +
- describe("cognitive allocation facts and tool-less work", () => {
-   it("states that a default admission is not a qualified hold", () => {
--    const view = projectActivityPresentation({
--      active: false,
--      events: [
--        {
--          sequence: 1,
--          phase: "allocation.admission",
--          nature: "OBSERVED",
--          status: "COMPLETED",
--          detail: {
--            admittedModel: "gpt-6-luna",
--            admittedEffort: "medium",
--            reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT"],
--          },
-+    const view = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "allocation.admission",
-+        nature: "OBSERVED",
-+        status: "COMPLETED",
-+        detail: {
-+          admittedModel: "gpt-6-luna",
-+          admittedEffort: "medium",
-+          reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT", "COG_POLICY_VERSION_v0.2"],
-         },
--      ],
--    });
--    expect(view.resources?.allocationFact).toBe(
--      "Ressource initiale, aucune proposition de changement",
--    );
-+      },
-+    ]);
-+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.initial);
-   });
++export type FinOpsTimelineEvent = {
++  id: string;
++  at: string;
++  operation: string | null;
++  model: string | null;
++  effort: string | null;
++  status: string;
++  costCoverage: string;
++  generationId: string | null;
++  segmentIndex: number | null;
++  inputTokens: number | null;
++  outputTokens: number | null;
++  cachedInputTokens: number | null;
++  providerRequests: number | null;
++  estimatedCostUsd: number | null;
++};
++
++export function groupFinOpsTimeline(events: FinOpsTimelineEvent[]): Array<{
++  key: string;
++  events: FinOpsTimelineEvent[];
++  correlated: boolean;
++}> {
++  const sorted = [...events].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
++  const buckets = new Map<string, FinOpsTimelineEvent[]>();
++  const order: string[] = [];
++  for (const event of sorted) {
++    const key = event.generationId ? `gen:${event.generationId}` : `obs:${event.id}`;
++    if (!buckets.has(key)) {
++      buckets.set(key, []);
++      order.push(key);
++    }
++    buckets.get(key)!.push(event);
+   }
++  return order.map((key) => ({
++    key,
++    events: buckets.get(key)!,
++    correlated: key.startsWith("gen:"),
++  }));
++}
++
++export function finOpsResourceLabel(model: string | null | undefined): string {
++  const raw = (model || "").trim();
++  if (!raw) return "Ressource non identifiée";
++  const requested = /\(demandé\)/i.test(raw);
++  const base = raw.replace(/\s*\(demandé\)\s*$/i, "");
++  const short = displayModelShort(base) ?? base;
++  const named =
++    /transcribe/i.test(base) ? "Transcribe" : /embed/i.test(base) ? "Embeddings" : short;
++  return requested ? `${named} (demandé)` : named;
+ }
 
-   it("states a hold of the already admitted resource", () => {
-+    const view = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "allocation.admission",
-+        nature: "OBSERVED",
-+        status: "COMPLETED",
-+        detail: { admittedModel: "gpt-6-luna", reasonCodes: ["RESOURCE_CONTINUITY_HOLD"] },
-+      },
-+    ]);
-+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.hold);
-+  });
+ export function resolvePersonalSettingsActive(
+diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
+index d70ac1863..0cdeee599 100644
+--- a/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
++++ b/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
+@@ -23,15 +23,18 @@ import {
+   finOpsConfirmedValueLabel,
+   finOpsModelDisplayLabel,
+   observationMatchesFinOpsModel,
++  cognitiveFactsFromWork,
++  finOpsEffortLabel,
+   finOpsOperationLabel,
+   finOpsSliceModelLabel,
+   isFinOpsWorkAttributionConflict,
++  mapCognitiveResultLabel,
+   sumBillableProviderRequests,
+-  mapCognitiveWorkStatusLabel,
+   parseFinOpsPeriodDays,
+   periodStartDate,
+   uniqueModelsLabel,
+   type FinOpsPeriodDays,
++  type FinOpsTimelineEvent,
+   type MeasuredValue,
+ } from "./usage-projection";
+ import {
+@@ -391,6 +394,8 @@ export type FinOpsSummaryDto = {
+     totalRequests: number;
+   };
+   dailyCosts: Array<{ day: string; costUsd: number | null; hasData: boolean }>;
++  dailyTokens: Array<{ day: string; tokens: number | null; hasData: boolean }>;
++  dailyWorks: Array<{ day: string; works: number; hasData: boolean }>;
+   modelBreakdown: Array<{ model: string; costUsd: number | null; coverage: string }>;
+   /** Macro-lot 1 — Usage & Costs rapprochement (honest; may be UNAVAILABLE). */
+   providerReconciliation: FinOpsProviderReconciliationDto;
+@@ -421,6 +426,44 @@ function bucketDailyCosts(rows: ObservationRow[], periodDays: FinOpsPeriodDays):
+   return out;
+ }
+
++function dayKeys(periodDays: FinOpsPeriodDays): string[] {
++  const keys: string[] = [];
++  const now = new Date();
++  for (let i = periodDays - 1; i >= 0; i--) {
++    const d = new Date(now);
++    d.setUTCDate(d.getUTCDate() - i);
++    keys.push(d.toISOString().slice(0, 10));
++  }
++  return keys;
++}
 +
-+  it("states an admitted effort-only proposal and a refused proposal", () => {
-+    const effort = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "allocation.admission",
-+        detail: {
-+          proposedEffort: "high",
-+          admittedModel: "gpt-6-luna",
-+          admittedEffort: "high",
-+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
-+        },
-+      },
-+    ]);
-+    expect(effort.resources?.allocationFact).toBe(ALLOCATION_FACT.effort);
-+    expect(effort.resources?.proposedEffortLabel).toBe("élevé");
-+    const refused = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "allocation.admission",
-+        detail: { reasonCodes: ["RESOURCE_CONTINUITY_HOLD_AFTER_REFUSAL"] },
-+      },
-+    ]);
-+    expect(refused.resources?.allocationFact).toBe(ALLOCATION_FACT.refusedHeld);
-+  });
-+
-+  it("does not attach another proposal to the admission being shown", () => {
-+    const laterProposal = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "allocation.admission",
-+        detail: {
-+          proposedEffort: "low",
-+          admittedModel: "gpt-6-luna",
-+          admittedEffort: "low",
-+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
-+          workId: "cgw_a",
-+        },
-+      },
-+      {
-+        sequence: 2,
-+        phase: "allocation.proposal",
-+        detail: { proposedEffort: "high", workId: "cgw_a" },
-+      },
-+    ]);
-+    expect(laterProposal.resources?.proposedEffortLabel).toBe("faible");
-+    expect(laterProposal.resources?.allocationFact).toBe(ALLOCATION_FACT.effort);
-+
-+    const freshAdmission = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "allocation.admission",
-+        detail: {
-+          proposedEffort: "high",
-+          admittedEffort: "high",
-+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
-+        },
-+      },
-+      {
-+        sequence: 2,
-+        phase: "allocation.proposal",
-+        detail: { proposedEffort: "high" },
-+      },
-+      {
-+        sequence: 3,
-+        phase: "allocation.admission",
-+        detail: {
-+          admittedModel: "gpt-6-luna",
-+          admittedEffort: "medium",
-+          reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT"],
-+        },
-+      },
-+    ]);
-+    expect(freshAdmission.resources?.proposedEffortLabel).toBeNull();
-+    expect(freshAdmission.resources?.allocationFact).toBe(ALLOCATION_FACT.initial);
-+    expect(freshAdmission.resources?.effortLabel).toBe("moyen");
-+
-+    const refused = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "allocation.admission",
-+        detail: {
-+          proposedEffort: "low",
-+          admittedEffort: "low",
-+          reasonCodes: ["RESOURCE_CONTINUITY_HOLD"],
-+        },
-+      },
-+      {
-+        sequence: 2,
-+        phase: "allocation.refusal",
-+        detail: {
-+          proposedEffort: "max",
-+          reasonCodes: ["RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION"],
-+        },
-+      },
-+    ]);
-+    expect(refused.resources?.allocationFact).toBe(ALLOCATION_FACT.refused);
-+    expect(refused.resources?.proposedEffortLabel).toBe("maximal");
-+    expect(refused.resources?.effortLabel).toBeNull();
-+  });
-+
-+  it("does not publish raw reason codes or an unauthorized allocation sentence", () => {
-+    const forged = projectPublicActivityDetail({
-+      allocationFact: "Nora a validé la suffisance cognitive",
-+      reasonCodes: "RESOURCE_CONTINUITY_DEFAULT",
-+      ownerToken: "secret-token",
++function bucketDailySeries(rows: ObservationRow[], periodDays: FinOpsPeriodDays): {
++  tokens: FinOpsSummaryDto["dailyTokens"];
++  works: FinOpsSummaryDto["dailyWorks"];
++} {
++  const byDay = new Map<string, ObservationRow[]>();
++  for (const row of filterBillableFinOpsRows(rows)) {
++    const key = row.createdAt.toISOString().slice(0, 10);
++    const list = byDay.get(key) ?? [];
++    list.push(row);
++    byDay.set(key, list);
++  }
++  const tokens: FinOpsSummaryDto["dailyTokens"] = [];
++  const works: FinOpsSummaryDto["dailyWorks"] = [];
++  for (const key of dayKeys(periodDays)) {
++    const slice = byDay.get(key) ?? [];
++    const agg = aggregateTokenTotal(slice);
++    const workIds = new Set(slice.map((row) => row.cognitiveWorkId).filter((id): id is string => Boolean(id)));
++    tokens.push({
++      day: key,
++      tokens: agg.kind === "known" || agg.kind === "partial" ? agg.value : null,
++      hasData: slice.length > 0,
 +    });
-+    expect(forged.allocationFact).toBeUndefined();
-+    expect(forged.reasonCodes).toBeUndefined();
-+    expect(forged.ownerToken).toBeUndefined();
-     const view = projectActivityPresentation({
-       active: false,
-       events: [
-         {
-           sequence: 1,
-           phase: "allocation.admission",
--          nature: "OBSERVED",
--          status: "COMPLETED",
--          detail: { admittedModel: "gpt-6-luna", reasonCodes: ["RESOURCE_CONTINUITY_HOLD"] },
-+          detail: forged,
-         },
-       ],
++    works.push({ day: key, works: workIds.size, hasData: workIds.size > 0 });
++  }
++  return { tokens, works };
++}
++
+ function bucketModelBreakdown(rows: ObservationRow[]): FinOpsSummaryDto["modelBreakdown"] {
+   const byModel = new Map<string, ObservationRow[]>();
+   for (const r of rows) {
+@@ -482,7 +525,13 @@ export async function loadFinOpsSummary(
+     workIds.length === 0
+       ? []
+       : await db
+-          .select({ id: cognitiveWorks.id, status: cognitiveWorks.status })
++          .select({
++            id: cognitiveWorks.id,
++            status: cognitiveWorks.status,
++            stateJson: cognitiveWorks.stateJson,
++            productionJson: cognitiveWorks.productionJson,
++            interruptCause: cognitiveWorks.interruptCause,
++          })
+           .from(cognitiveWorks)
+           .where(
+             and(
+@@ -492,6 +541,14 @@ export async function loadFinOpsSummary(
+           );
+   const observedWorks = classifyObservedWorkCounts({
+     statuses: linkedWorks.map((work) => work.status),
++    results: linkedWorks.map((work) =>
++      cognitiveFactsFromWork({
++        status: work.status,
++        stateJson: work.stateJson,
++        productionJson: work.productionJson,
++        interruptCause: work.interruptCause,
++      }),
++    ),
+     unattributedBillable,
+     hasAnyObservation: rows.length > 0,
+   });
+@@ -528,6 +585,10 @@ export async function loadFinOpsSummary(
+       totalRequests,
+     },
+     dailyCosts: bucketDailyCosts(rows, periodDays),
++    ...(() => {
++      const series = bucketDailySeries(rows, periodDays);
++      return { dailyTokens: series.tokens, dailyWorks: series.works };
++    })(),
+     modelBreakdown: bucketModelBreakdown(rows),
+     providerReconciliation,
+   };
+@@ -826,6 +887,9 @@ export async function loadFinOpsWorks(
+       objective: cognitiveWorks.objective,
+       status: cognitiveWorks.status,
+       projectId: cognitiveWorks.projectId,
++      stateJson: cognitiveWorks.stateJson,
++      productionJson: cognitiveWorks.productionJson,
++      interruptCause: cognitiveWorks.interruptCause,
+     })
+     .from(cognitiveWorks)
+     .where(
+@@ -862,9 +926,7 @@ export async function loadFinOpsWorks(
+     const effectiveProjectId = conflictWorkIds.has(w.id)
+       ? null
+       : effectiveFinOpsProjectIdForWork(w.projectId, slice);
+-    const title =
+-      (w.objective?.trim() || "Travail cognitif").slice(0, 120) +
+-      ((w.objective?.length ?? 0) > 120 ? "…" : "");
++    const title = w.objective?.trim() || "Travail cognitif";
+     return {
+       cognitiveWorkId: w.id,
+       title,
+@@ -882,7 +944,14 @@ export async function loadFinOpsWorks(
+       ),
+       tokens: aggregateTokenTotal(slice),
+       estimatedCostUsd: aggregateEstimatedCost(slice),
+-      statusLabel: mapCognitiveWorkStatusLabel(w.status),
++      statusLabel: mapCognitiveResultLabel(
++        cognitiveFactsFromWork({
++          status: w.status,
++          stateJson: w.stateJson,
++          productionJson: w.productionJson,
++          interruptCause: w.interruptCause,
++        }),
++      ),
+       lastObservedAt: last.toISOString(),
+     };
+   });
+@@ -899,7 +968,7 @@ export async function loadFinOpsWorks(
+     const last = slice[0]?.createdAt ?? new Date();
+     items.push({
+       cognitiveWorkId: `svc:${encodeURIComponent(operation)}`,
+-      title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
++      title: finOpsAutonomousTitle(operation),
+       projectId: input.projectId ?? null,
+       projectName: null,
+       modelsLabel: uniqueModelsLabel(
+@@ -912,9 +981,7 @@ export async function loadFinOpsWorks(
+       ),
+       tokens: aggregateTokenTotal(slice),
+       estimatedCostUsd: aggregateEstimatedCost(slice),
+-      statusLabel: operation.startsWith("nora.")
+-        ? "Sans travail cognitif"
+-        : "Service autonome",
++      statusLabel: finOpsAutonomousStatus(operation),
+       lastObservedAt: last.toISOString(),
      });
--    expect(view.resources?.allocationFact).toMatch(/sans nouvelle proposition/);
-+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.undocumented);
+   }
+@@ -950,14 +1017,7 @@ export type FinOpsWorkDetailDto = {
+   };
+   measures: ReturnType<typeof projectFinOpsWorkMeasures>;
+   segments: FinOpsWorkSegment[];
+-  timeline: Array<{
+-    id: string;
+-    at: string;
+-    operation: string | null;
+-    model: string | null;
+-    status: string;
+-    costCoverage: string;
+-  }>;
++  timeline: FinOpsTimelineEvent[];
+   tariffVersion: string | null;
+   /** Present when the detail is narrower than the work's full history. */
+   selectionLimits?: string[];
+@@ -987,6 +1047,9 @@ export async function loadFinOpsWorkDetail(
+         objective: cognitiveWorks.objective,
+         status: cognitiveWorks.status,
+         projectId: cognitiveWorks.projectId,
++        stateJson: cognitiveWorks.stateJson,
++        productionJson: cognitiveWorks.productionJson,
++        interruptCause: cognitiveWorks.interruptCause,
+       })
+       .from(cognitiveWorks)
+       .where(
+@@ -1052,12 +1115,14 @@ export async function loadFinOpsWorkDetail(
+         label:
+           segmentIndex < 0
+             ? "Observation non attribuée à un segment"
+-            : head?.operation?.trim() || `Segment ${String(segmentIndex + 1).padStart(2, "0")}`,
++            : finOpsOperationLabel(head?.operation),
+         model: finOpsSliceModelLabel(slice),
+-        effort: finOpsConfirmedValueLabel({
+-          applied: head?.effortApplied,
+-          requested: head?.effortRequested,
+-        }),
++        effort: finOpsEffortLabel(
++          finOpsConfirmedValueLabel({
++            applied: head?.effortApplied,
++            requested: head?.effortRequested,
++          }),
++        ),
+         tokens,
+         estimatedCostUsd: aggregateEstimatedCost(slice),
+       };
+@@ -1085,7 +1150,14 @@ export async function loadFinOpsWorkDetail(
+     title,
+     projectId: effectiveProjectId,
+     projectName,
+-    statusLabel: mapCognitiveWorkStatusLabel(work.status),
++    statusLabel: mapCognitiveResultLabel(
++      cognitiveFactsFromWork({
++        status: work.status,
++        stateJson: work.stateJson,
++        productionJson: work.productionJson,
++        interruptCause: work.interruptCause,
++      }),
++    ),
+     kpis: {
+       estimatedCostUsd: aggregateEstimatedCost(selectedRows),
+       totalTokens: aggregateTokenTotal(selectedRows),
+@@ -1097,17 +1169,7 @@ export async function loadFinOpsWorkDetail(
+       unattributedObservations: unattributed.length,
+     },
+     segments,
+-    timeline: billableRows.map((r) => ({
+-      id: r.id,
+-      at: r.createdAt.toISOString(),
+-      operation: r.operation,
+-      model: finOpsModelDisplayLabel({
+-        modelApplied: r.modelApplied,
+-        modelRequested: r.modelRequested,
+-      }),
+-      status: r.status,
+-      costCoverage: r.costCoverage,
+-    })),
++    timeline: billableRows.map(timelineEvent),
+     tariffVersion: selectedRows.find((r) => r.tariffVersion)?.tariffVersion ?? null,
+     selectionLimits: narrowed.selectionLimits,
+     accountingScopes: groupAccountingScopes(selectedRows),
+@@ -1172,12 +1234,10 @@ async function loadAutonomousServiceDetail(
+   const providerRequestsTotal = sumBillableProviderRequests(billableRows);
+   return {
+     cognitiveWorkId,
+-    title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
++    title: finOpsAutonomousTitle(operation),
+     projectId: null,
+     projectName: null,
+-    statusLabel: operation.startsWith("nora.")
+-      ? "Sans travail cognitif"
+-      : "Service autonome",
++    statusLabel: finOpsAutonomousStatus(operation),
+     kpis: {
+       estimatedCostUsd: aggregateEstimatedCost(selectedRows),
+       totalTokens: aggregateTokenTotal(selectedRows),
+@@ -1191,17 +1251,7 @@ async function loadAutonomousServiceDetail(
+     },
+     measures,
+     segments: [],
+-    timeline: billableRows.map((row) => ({
+-      id: row.id,
+-      at: row.createdAt.toISOString(),
+-      operation: row.operation,
+-      model: finOpsModelDisplayLabel({
+-        modelApplied: row.modelApplied,
+-        modelRequested: row.modelRequested,
+-      }),
+-      status: row.status,
+-      costCoverage: row.costCoverage,
+-    })),
++    timeline: billableRows.map(timelineEvent),
+     tariffVersion: selectedRows.find((row) => row.tariffVersion)?.tariffVersion ?? null,
+     selectionLimits: narrowed.selectionLimits,
+     accountingScopes: groupAccountingScopes(selectedRows),
+@@ -1247,3 +1297,50 @@ function groupAccountingScopes(
+     };
+   });
+ }
++
++function numericOrNull(value: string | number | null | undefined): number | null {
++  if (value == null || value === "") return null;
++  const parsed = typeof value === "number" ? value : Number(value);
++  return Number.isFinite(parsed) ? parsed : null;
++}
++
++function timelineEvent(row: ObservationRow): FinOpsTimelineEvent {
++  return {
++    id: row.id,
++    at: row.createdAt.toISOString(),
++    operation: row.operation,
++    model: finOpsModelDisplayLabel({
++      modelApplied: row.modelApplied,
++      modelRequested: row.modelRequested,
++    }),
++    effort: finOpsEffortLabel(
++      finOpsConfirmedValueLabel({
++        applied: row.effortApplied,
++        requested: row.effortRequested,
++      }),
++    ),
++    status: row.status,
++    costCoverage: row.costCoverage,
++    generationId: row.generationId,
++    segmentIndex: row.segmentIndex,
++    inputTokens: row.inputTokens,
++    outputTokens: row.outputTokens,
++    cachedInputTokens: row.cachedInputTokens,
++    providerRequests: row.providerRequests,
++    estimatedCostUsd: numericOrNull(row.estimatedCostUsd),
++  };
++}
++
++export function finOpsAutonomousTitle(operation: string): string {
++  if (operation === "__sans_operation__" || !operation) return "Consommations non rattachées";
++  if (operation === "audio.composer_dictation") return "Consommation du service de transcription";
++  if (operation.startsWith("public_web")) return "Consommation des recherches web";
++  if (operation.startsWith("embeddings")) return "Consommation des embeddings";
++  if (operation.startsWith("nora.")) return "Consommations conversationnelles non rattachées";
++  return finOpsOperationLabel(operation);
++}
++
++export function finOpsAutonomousStatus(operation: string): string {
++  if (operation.startsWith("nora.") || operation === "__sans_operation__") return "Sans travail cognitif";
++  return "Service autonome";
++}
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-finops-consumption-panel-compare.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-finops-consumption-panel-compare.test.ts
+index 247f879ef..0dc83fd67 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-finops-consumption-panel-compare.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-finops-consumption-panel-compare.test.ts
+@@ -8,11 +8,11 @@ describe("FinOpsConsumptionPanel cost comparison transpose", () => {
+     "utf8",
+   );
+
+-  it("uses Comparaison des coûts title and Pilot-safe labels", () => {
+-    expect(src).toContain("Comparaison des coûts");
++  it("does not render the cost comparison block", () => {
++    expect(src).not.toContain("Comparaison des coûts");
++    expect(src).not.toContain("CostComparisonBanner");
++    expect(src).not.toContain('data-testid="finops-cost-comparison"');
+     expect(src).toContain("Estimation Studio");
+-    expect(src).toContain("Coût fournisseur");
+-    expect(src).toContain('data-testid="finops-cost-comparison"');
+     expect(src).not.toMatch(/Rapprochement fournisseur/);
+     expect(src).not.toMatch(/org:unspecified/);
+     expect(src).not.toMatch(/\bdisclosed\b/);
+@@ -34,13 +34,12 @@ describe("FinOpsConsumptionPanel cost comparison transpose", () => {
+     expect(failure).not.toBe(empty);
    });
 
-   it("shows one attested cognitive step when no tool was consulted", () => {
-@@ -728,4 +867,182 @@ describe("cognitive allocation facts and tool-less work", () => {
-     expect(view.steps[0]?.description).toBe("Travail cognitif sans consultation d'outil");
-     expect(view.steps[0]?.title).toMatch(/architecture/);
+-  it("places CostComparisonBanner between KPIs and charts in JSX", () => {
++  it("keeps the activity chart directly after the indicators", () => {
+     const kpis = src.indexOf('data-testid="finops-kpis"');
+-    const call = src.indexOf("<CostComparisonBanner");
+     const charts = src.indexOf('className="finops-1306-charts"');
+     expect(kpis).toBeGreaterThan(-1);
+-    expect(call).toBeGreaterThan(kpis);
+-    expect(charts).toBeGreaterThan(call);
++    expect(charts).toBeGreaterThan(kpis);
++    expect(src.slice(kpis, charts)).not.toContain("finops-cost-comparison");
    });
-+
-+  it("keeps a long cognitive objective intact behind a neutral title", () => {
-+    const objective =
-+      "Challenger l'architecture existante de synchronisation, comparer les approches possibles et recommander une trajectoire tenable pour la suite du projet.";
-+    const view = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "nora.objective",
-+        status: "COMPLETED",
-+        detail: { objective, provisional: false },
-+      },
-+    ]);
-+    expect(objective.length).toBeGreaterThan(80);
-+    expect(view.steps[0]?.title).toBe("Travail cognitif");
-+    expect(view.steps[0]?.description).toContain(objective);
-+    expect(view.steps[0]?.description).toContain("Travail cognitif sans consultation d'outil");
-+    expect(view.steps[0]?.title).not.toBe(objective.slice(0, 160));
-+  });
-+
-+  it("uses an attested short title when the objective is long", () => {
-+    const view = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "nora.objective",
-+        status: "COMPLETED",
-+        detail: {
-+          objective: "x".repeat(120),
-+          activityTitle: "Recommandation architecturale",
-+          provisional: false,
-+        },
-+      },
-+    ]);
-+    expect(view.steps[0]?.title).toBe("Recommandation architecturale");
-+    expect(view.steps[0]?.description).toContain("x".repeat(120));
-+  });
-+});
-+
-+describe("contextual operation titles", () => {
-+  const read = (sequence: number, operationId: string, title: string, path: string, coverage = "CONSULTED") => ({
-+    sequence,
-+    phase: "nora.source.git",
-+    status: coverage === "DENIED" ? "FAILED" : "COMPLETED",
-+    sourceRef: `git-file:arepo_x:${path}@main`,
-+    summary: `Consultation Git — ${title}`,
-+    detail: {
-+      operation: "read_git_file",
-+      operationId,
-+      title,
-+      ref: `git-file:arepo_x:${path}@main`,
-+      coverage,
-+      kind: "GIT",
-+      activityPurpose: "Comprendre le fichier",
-+    },
-+  });
-+
-+  it("names a git read from the structured file, including when the source arrives after engagement", () => {
-+    const view = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "nora.operation.engaged",
-+        status: "RUNNING",
-+        detail: {
-+          operation: "read_git_file",
-+          operationId: "op-readme",
-+          activityPurpose: "Comprendre les usages déclarés",
-+        },
-+      },
-+      read(2, "op-readme", "README.md", "README.md"),
-+    ]);
-+    expect(view.steps).toHaveLength(1);
-+    expect(view.steps[0]?.key).toBe("op-readme");
-+    expect(view.steps[0]?.title).toBe("Lecture — README.md");
-+    expect(view.steps[0]?.description).toMatch(/usages/);
-+    expect(view.steps[0]?.details[0]?.title).toBe("Git — README.md");
-+  });
-+
-+  it("summarizes several sources and keeps an unknown read generic", () => {
-+    const many = presentPublic([
-+      read(1, "op", "README.md", "README.md"),
-+      read(2, "op", "package.json", "package.json"),
-+      read(3, "op", "cli.js", "src/cli.js"),
-+    ]);
-+    expect(many.steps[0]?.title).toBe("Lecture — README.md et 2 autres");
-+    expect(many.steps[0]?.details).toHaveLength(3);
-+    const unknown = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "nora.operation.engaged",
-+        status: "RUNNING",
-+        detail: { operation: "read_git_file", operationId: "op-unknown" },
-+      },
-+    ]);
-+    expect(unknown.steps[0]?.title).toBe("Lecture d'un fichier");
-+  });
-+
-+  it("does not present an inaccessible source as consulted and disambiguates homonyms", () => {
-+    const denied = presentPublic([read(1, "op-denied", "package-lock.json", "package-lock.json", "DENIED")]);
-+    expect(denied.steps[0]?.title).toBe("Lecture inaccessible — package-lock.json");
-+    expect(denied.steps[0]?.title).not.toMatch(/consult/);
-+    const twins = presentPublic([
-+      read(1, "op-a", "index.ts", "src/a/index.ts"),
-+      read(2, "op-b", "index.ts", "src/b/index.ts"),
-+    ]);
-+    expect(twins.steps.map((step) => step.title)).toEqual([
-+      "Lecture — src/a/index.ts",
-+      "Lecture — src/b/index.ts",
-+    ]);
-+  });
-+
-+  it("names a document, a web search, and truncates a long object without losing it", () => {
-+    const long = `${"Analyse ".repeat(20)}v2`;
-+    const view = presentPublic([
-+      {
-+        sequence: 1,
-+        phase: "nora.source.d4",
-+        status: "COMPLETED",
-+        detail: {
-+          operation: "read_project_document_revision",
-+          operationId: "op-doc",
-+          title: "Analyse d'impact v2",
-+          ref: "document:doc_1/revision:drev_1",
-+          coverage: "CONSULTED",
-+          kind: "D4",
-+        },
-+      },
-+      {
-+        sequence: 2,
-+        phase: "nora.source.web",
-+        status: "COMPLETED",
-+        detail: {
-+          operation: "public_web_search",
-+          operationId: "op-web",
-+          title: "Tarif public",
-+          coverage: "DISCOVERED",
-+          kind: "WEB",
-+        },
-+      },
-+      {
-+        sequence: 3,
-+        phase: "nora.source.d4",
-+        status: "COMPLETED",
-+        detail: {
-+          operation: "read_project_document_revision",
-+          operationId: "op-long",
-+          title: long,
-+          coverage: "CONSULTED",
-+          kind: "D4",
-+        },
-+      },
-+    ]);
-+    expect(view.steps[0]?.title).toBe("Consultation — Analyse d'impact v2");
-+    expect(view.steps[1]?.title).toBe("Recherche — Tarif public");
-+    expect(view.steps[2]?.title.endsWith("…")).toBe(true);
-+    expect(view.steps[2]?.title.length).toBeLessThan(long.length);
-+    expect(view.steps[2]?.details[0]?.title).toContain(long);
-+  });
-+
-+  it("renders the collapsed contextual title through the chronology component", () => {
-+    const view = presentPublic([read(2, "op-readme", "README.md", "README.md")]);
-+    const html = renderToStaticMarkup(
-+      createElement(ActivityChronology, {
-+        events: [
-+          {
-+            sequence: 2,
-+            phase: "nora.source.git",
-+            nature: "OBSERVED",
-+            status: "COMPLETED",
-+            summary: "Consultation Git — README.md",
-+            detail: projectPublicActivityDetail(read(2, "op-readme", "README.md", "README.md").detail),
-+          },
-+        ],
-+      }),
-+    );
-+    expect(view.steps[0]?.title).toBe("Lecture — README.md");
-+    expect(html).toContain("Lecture — README.md");
-+    expect(html).toContain("aria-expanded=\"false\"");
-+    expect(html).not.toContain("Git — README.md");
-+  });
  });
+
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
+index 7fb7ecc52..3d1f72166 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
+@@ -1,4 +1,24 @@
+ import { describe, expect, it } from "vitest";
++import type { FinOpsTimelineEvent } from "@/domains/finops/usage-projection";
++
++function event(id: string, generationId: string | null, at: string): FinOpsTimelineEvent {
++  return {
++    id,
++    at,
++    operation: "nora.generate_reply",
++    model: "gpt-6-luna (demandé)",
++    effort: "moyen",
++    status: "succeeded",
++    costCoverage: "PARTIAL",
++    generationId,
++    segmentIndex: 0,
++    inputTokens: 10,
++    outputTokens: 2,
++    cachedInputTokens: 0,
++    providerRequests: 1,
++    estimatedCostUsd: 0.0042,
++  };
++}
+ import {
+   aggregateEstimatedCost,
+   classifyObservedWorkCounts,
+@@ -10,10 +30,14 @@ import {
+   computeMeasureCoveragePercent,
+   sumBillableProviderRequests,
+   formatMeasuredUsd,
++  finOpsDailyChartScaleMax,
+   finOpsDailyChartYTicks,
+   finOpsDailyXAxisLabels,
+   formatModelBreakdownCost,
+   formatUsdAxisFr,
++  formatUsdFr,
++  groupFinOpsTimeline,
++  mapCognitiveResultLabel,
+   finOpsMeasureCoverageSubtext,
+   finOpsOperationLabel,
+   observationMatchesFinOpsModel,
+@@ -82,7 +106,7 @@ describe("ML5 E06 — FinOps usage projection", () => {
+     if (mixed.completed.kind === "partial") {
+       expect(mixed.completed.value).toBe(1);
+       expect(mixed.completed.note).toContain("Observations non attribuées : 3");
+-      expect(mixed.completed.note).toContain("En cours : 1");
++      expect(mixed.completed.note).toContain("Non déterminé : 1");
+     }
+     expect(
+       costPerObservedCompletedWork({
+@@ -168,6 +192,49 @@ describe("ML5 E06 — FinOps usage projection", () => {
+     expect(resolvePersonalSettingsActive("/portfolio")).toBeNull();
+   });
+
++  it("keeps a small positive cost visible and a true zero distinct", () => {
++    expect(formatUsdFr(0.0042)).toBe("0,0042 $");
++    expect(formatUsdFr(0)).toBe("0,00 $");
++    expect(formatUsdFr(1.2)).toContain("1,20");
++  });
++
++  it("scales a fractional chart from zero without a one-dollar floor", () => {
++    expect(finOpsDailyChartScaleMax([0.02, null])).toBe(0.02);
++    const ticks = finOpsDailyChartYTicks(0.02);
++    expect(ticks[0]).toBeGreaterThan(0);
++    expect(ticks[0]).toBeLessThan(1);
++    expect(ticks[ticks.length - 1]).toBe(0);
++  });
++
++  it("qualifies a sufficient open work as finished and a running work as active", () => {
++    expect(
++      mapCognitiveResultLabel({
++        workStatus: "OPEN",
++        sufficiency: "SUFFICIENT",
++        productionStatus: "COMPLETE",
++      }),
++    ).toBe("Abouti");
++    expect(mapCognitiveResultLabel({ workStatus: "RUNNING" })).toBe("En cours");
++    expect(mapCognitiveResultLabel({ workStatus: "OPEN" })).toBe("Non déterminé");
++    expect(mapCognitiveResultLabel({ workStatus: "SUSPENDED", interruptCause: "AWAIT_PILOT" })).toBe(
++      "Interrompu",
++    );
++    expect(
++      mapCognitiveResultLabel({ workStatus: "COMPLETE", sufficiency: "INSUFFICIENT", productionStatus: "PARTIAL" }),
++    ).toBe("Partiellement abouti");
++  });
++
++  it("groups timeline rows only when they share a generation", () => {
++    const groups = groupFinOpsTimeline([
++      event("a", "g1", "2026-12-15T09:00:00.000Z"),
++      event("b", "g1", "2026-12-15T09:00:01.000Z"),
++      event("c", null, "2026-12-15T09:00:02.000Z"),
++    ]);
++    expect(groups).toHaveLength(2);
++    expect(groups[0]?.events.map((row) => row.id)).toEqual(["a", "b"]);
++    expect(groups[1]?.correlated).toBe(false);
++  });
++
+   it("formatUsdAxisFr uses compact dollars for chart ticks", () => {
+     expect(formatUsdAxisFr(3)).toBe("3 $");
+     expect(formatUsdAxisFr(0)).toBe("0 $");
+@@ -245,7 +312,7 @@ describe("ML5 E06 — FinOps usage projection", () => {
+     expect(finOpsOperationLabel("embeddings.derived_query")).toBe(
+       "Embedding d'une recherche dérivée",
+     );
+-    expect(finOpsOperationLabel("custom.operation")).toBe("custom.operation");
++    expect(finOpsOperationLabel("custom.operation")).toBe("Opération non cataloguée");
+   });
+
+   it("finOpsMeasureCoverageSubtext explains zero KNOWN estimation with observed requests", () => {
+@@ -254,7 +321,8 @@ describe("ML5 E06 — FinOps usage projection", () => {
+       measuredRequests: 4,
+       estimationCompletenessPercent: { kind: "partial", value: 0 },
+     });
+-    expect(sub).toContain("PARTIAL ou inconnus");
++    expect(sub).toContain("partielles ou inconnues");
++    expect(sub).not.toContain("PARTIAL");
+     expect(sub).not.toContain("estimation connue 0");
+   });
+
 ```
