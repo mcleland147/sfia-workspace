@@ -12,6 +12,12 @@ Réception Morris sur les trois historiques de son projet DEV : REC-01–03 et R
 
 Prochaine action : Morris qualifie les deux écrans Consommation et coûts dans un nouveau chat ; ChatGPT consolide les retours avec REC-04–07 et FIN-01–07, puis prépare un seul lot de finition ciblé après pré-check et GO. Pas de nouvelle intervention Cursor dans ce checkpoint. Qualification intégrée TRA-01 et gates d'intégration distincts avant N08.
 
+## ÉTAT COURANT — 15/12/2026 — finition Consommation et coûts
+
+delivery_id FINOPS-FINISH-2026-12-15. Source servie `97d54d71876c966229075d8dee0e12822eaf060c`. Arbre web `9b267794511e2025e4ad13da1a1e59ffd0a4eb2e`. BUILD_ID `B5bHyH13uNaWg3Y-e0IId`. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Retour arrière : rebuild de `399c9030043cdf7caf8a0c8bb195615aaffffaaf`, arbre `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, build `NRDwm8L8woC0uRTDKcdQa`.
+
+La synthèse ne montre plus la comparaison des coûts. Le graphique part de zéro et change de métrique. Le résultat cognitif n'est plus déduit du seul état ouvert du travail. La chronologie regroupe les observations qui partagent une génération. Export `finition-consommation-et-couts/preuves/dev-finops.json`.
+
 ## ÉTAT COURANT — 15/12/2026 — lisibilité de l'activité livrée
 
 Source servie `399c9030043cdf7caf8a0c8bb195615aaffffaaf`. Arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`. BUILD_ID `NRDwm8L8woC0uRTDKcdQa`. DEV `http://127.0.0.1:3100`, schéma 033. RECETTE non modifiée, port 3200, build `3gfTFBfm5MbMCKmnkIlks`. Version `0.0.0-dev`. NO RELEASE.

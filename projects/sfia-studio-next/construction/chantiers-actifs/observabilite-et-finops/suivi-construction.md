@@ -6,7 +6,9 @@ Consolidation documentaire demandée par Morris le 15/12/2026 après son contrô
 
 **TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES (socle confirmé satisfaisant par Morris) ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES — DEV ; ensemble 3 Consommation et coûts PARTIALLY DELIVERED / FINISHING REQUIRED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
-DEV : source [`399c9030`](https://github.com/mcleland147/sfia-workspace/commit/399c9030043cdf7caf8a0c8bb195615aaffffaaf), arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, BUILD_ID `NRDwm8L8woC0uRTDKcdQa`, port 3100, schéma 033, version `0.0.0-dev`. HEAD avant consolidation `9986ebb493ca59159d4ac7c8c8885361b29199e5` (note de livraison, même arbre web). RECETTE inchangée rapportée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`, inchangé. Runtime local non observé directement par ChatGPT ; source et arbre web vérifiés sur Git.
+DEV après la finition Consommation et coûts : source `97d54d71876c966229075d8dee0e12822eaf060c`, arbre web `9b267794511e2025e4ad13da1a1e59ffd0a4eb2e`, BUILD_ID `B5bHyH13uNaWg3Y-e0IId`, port 3100, schéma 033. Le runtime précédent reste `NRDwm8L8woC0uRTDKcdQa` sur `399c9030`. RECETTE inchangée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032.
+
+La synthèse retire l'encart de comparaison, nomme les limites en français, et qualifie le résultat cognitif à partir du statut, de la suffisance et de la production déjà enregistrés. Un travail ouvert mais suffisant peut être Abouti. Sans ces preuves, le libellé est Non déterminé. La chronologie ne fusionne que les observations d'une même génération. Preuve JSON : [dev-finops.json](finition-consommation-et-couts/preuves/dev-finops.json). Réception Morris non prononcée.
 
 ### Réception de l'activité LIVE et du socle
 
