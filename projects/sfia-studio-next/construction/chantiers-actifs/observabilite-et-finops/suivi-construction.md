@@ -1,6 +1,10 @@
 # TRA-01 — Suivi de construction
 
-## Checkpoint courant — 15/12/2026 — réception LIVE et reprise Consommation et coûts
+## Checkpoint courant — 15/12/2026 — convergence FinOps
+
+Le candidat de convergence est servi sur DEV. Source de construction `253fb448219c52fd5cffd82812e3e530c4d3689f`, arbre web `96f211b892790db527ae1c3764e283e642ea719f`. BUILD_ID servi `xEo_pfv8gm825NMoW7out`, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Le panneau autonome d'allocation n'est plus affiché. La chronologie repliée porte la date, l'activité, la ressource et l'effort, les tokens et le coût. La vue dépliée porte les mesures et les observations. La carte de couverture affiche le ratio des estimations disponibles et le taux d'estimations complètes. Réception Morris non prononcée. Les checkpoints ci-dessous sont historiques.
+
+## Checkpoint — 15/12/2026 — réception LIVE et reprise Consommation et coûts
 
 Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.
 

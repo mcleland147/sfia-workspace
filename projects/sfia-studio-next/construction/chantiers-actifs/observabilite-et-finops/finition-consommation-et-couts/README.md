@@ -84,11 +84,13 @@ Conserver les KPI Requêtes et Segments. Le nombre de requêtes observées n'est
 
 **Décision Morris :** retenir la proposition de chronologie progressivement détaillable. Sa plus-value : comprendre d'où vient la consommation et inspecter les faits sous-jacents au lieu de parcourir des dizaines de lignes répétitives.
 
+**Arbitrage ultérieur du 15/12/2026 :** le panneau autonome « Allocation des ressources par segment » n'est plus une restitution. Les segments restent dans les données, le KPI Segments et la chronologie. La ligne repliée tient en six informations : chevron, date, activité, ressource et effort, tokens, coût estimé. Les requêtes, la couverture et les observations individuelles sont dans la vue dépliée. DET-04 reste la hiérarchie d'information, désormais portée par la chronologie et non par un second panneau. L'illustration des segments n'est plus le contrat d'écran.
+
 ![Chronologie progressivement détaillable](illustrations/chronologie-detail.svg)
 
 ### Comportement attendu
 
-1. **Niveau replié :** date/heure, libellé métier contextualisé par les faits disponibles, modèle ou service, effort si établi, couverture financière et mesures synthétiques pertinentes. Aucun résultat ou contexte inventé.
+1. **Niveau replié :** date/heure, libellé métier, ressource et effort dans la même colonne, tokens cumulés, montant estimé. Le nombre de requêtes et le statut de couverture sont dans la vue dépliée. Cette composition remplace la liste plus large décrite avant l'arbitrage du 15/12. Aucun résultat ou contexte inventé.
 2. **Niveau déplié :** entrée/sortie, cache si mesuré, nombre de requêtes observées, estimation et limites ; observations individuelles, opérations attestées et provenance/corrélations pertinentes. Montrer les détails non additifs comme tels. Rendre visibles les consultations Git, documentaires ou WEB uniquement au niveau où leur preuve existe (compteur agrégé ≠ opération individuelle).
 3. **Corrélation :** réutiliser generationId, requête/tentative, segmentIndex, tour, accountingScopeId et rôle selon leurs contrats réels ; ne jamais regrouper sur seul horodatage, libellé ou modèle. Préserver la granularité native et la filiation parent/enfant. Si corrélation absente ou contradictoire, conserver une observation distincte et expliquer la limite.
 4. **Mesures :** utiliser les agrégateurs et règles P1–P3 ; aucun double comptage entre agrégat et détail, SDK/HTTP, parent/enfant, durée seule ou observations compagnons. Les montants, tokens, requêtes et périmètres affichés doivent être réconciliables avec le détail et la synthèse filtrés.

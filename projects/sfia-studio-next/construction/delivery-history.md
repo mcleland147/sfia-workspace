@@ -1,3 +1,9 @@
+## ÉTAT COURANT — 15/12/2026 — convergence FinOps servie sur DEV
+
+delivery_id FINOPS-FINAL-CONVERGENCE-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. BUILD_ID `xEo_pfv8gm825NMoW7out`. Retour arrière : rebuild de `5439707e140650e78b1fff89b9721b6708f28dc6`, arbre `06eaa08ac657645f4dc72b1d274d926f2033143e`, build `cZklMIM2HBRycqaH7Z3sv`. RECETTE non modifiée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032. Qualification intégrée TRA-01 NOT RUN. Réception Morris NOT PRONOUNCED.
+
+La synthèse garde quatre cartes. La couverture affiche le ratio des requêtes estimées et le pourcentage d'estimations complètes. La chronologie remplace le panneau d'allocation. Une même ressource n'est plus répétée dans le tableau. L'export PostgreSQL est celui déjà publié, revérifié en lecture seule : 2068 observations, coût additif 4.6973698500 USD.
+
 ## ÉTAT COURANT — 15/12/2026 — consolidation réception LIVE / reprise FinOps
 
 Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.
