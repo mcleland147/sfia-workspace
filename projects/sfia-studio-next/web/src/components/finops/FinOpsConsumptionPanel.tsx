@@ -30,15 +30,36 @@ type SummaryResponse = {
   filterOptions: FilterOptions;
 };
 
+const LIMIT_LABELS: Record<string, string> = {
+  OVERLAP_UNRESOLVED: "chevauchement non résolu",
+  PROVIDER_USAGE_UNAVAILABLE: "usage fournisseur non disponible",
+  EMISSION_COLLECTION_INCOMPLETE: "recensement incomplet",
+  USAGE_UNCERTAIN: "usage incertain",
+  PER_REQUEST_USAGE_UNAVAILABLE: "usage par requête non disponible",
+  PER_REQUEST_USAGE_INCOMPLETE: "usage par requête incomplet",
+  REQUEST_COUNT_UNKNOWN: "nombre de requêtes inconnu",
+};
+
+function humanNote(note: string | null | undefined, fallback: string): string {
+  if (!note) return fallback;
+  let text = note;
+  for (const [code, label] of Object.entries(LIMIT_LABELS)) {
+    text = text.split(code).join(label);
+  }
+  return text;
+}
+
 function kpiSubCost(metric: FinOpsSummaryDto["kpis"]["estimatedCostUsd"]): string {
-  if (metric.kind === "unknown") return "Estimation Studio indisponible";
-  if (metric.kind === "partial") return metric.note ?? "Estimation Studio partielle";
+  if (metric.kind === "unknown") return humanNote(metric.reason, "Estimation Studio indisponible");
+  if (metric.kind === "partial") return humanNote(metric.note, "Estimation Studio partielle");
+  if (metric.kind === "known" && metric.value === 0) return "Coût estimé nul";
   return "USD · estimation Studio";
 }
 
 function kpiSubTokens(metric: FinOpsSummaryDto["kpis"]["totalTokens"]): string {
-  if (metric.kind === "partial") return metric.note ?? "Mesure partielle";
-  return "Entrée + sortie · cache inclus";
+  if (metric.kind === "partial") return humanNote(metric.note, "Mesure partielle");
+  if (metric.kind === "unknown") return humanNote(metric.reason, "Mesure indisponible");
+  return "Entrée + sortie · cache inclus dans l'entrée";
 }
 
 function kpiSubCompleted(
