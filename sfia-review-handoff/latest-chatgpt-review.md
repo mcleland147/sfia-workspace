@@ -1,263 +1,170 @@
-# SFIA Studio Next — R5 / ML5 / TRA-01 — Ensemble 3
+# SFIA Studio Next — TRA-01 ensemble 3 — finition, DEV et qualification LIVE
 
-Date et heure du rapport : 2026-12-15 09:12 CET
+Date et heure du rapport : 2026-12-15 09:48 CET
 
-Profil : Critical. Justification retenue pour l'exécution : conducteur cognitif, ressources, frontière fournisseur, continuité, délégation, intégrité comptable et sécurité des données. Morris a demandé de passer à la résolution avec cette justification.
+Profil : Critical, confirmé par Morris. Cycle 8 — Delivery / implémentation. EVOL / CAPA. SFIA v2.6. SEF v0.2.
 
-Cycle 8 — Delivery / implémentation. Typologie EVOL / CAPA. SFIA v2.6. SEF v0.2.
+Review pack : FULL. Mono-cycle. Handoff REQUIRED. publish-in-cycle. Push L3 borné.
 
-Review pack : FULL. Mono-cycle. Handoff REQUIRED. Mode publish-in-cycle. Push L3 borné autorisé pour `sfia/review-handoff` uniquement.
+## 1. Git
 
-## 1. Local Git Truth Check
+Repository mcleland147/sfia-workspace. Branche `feat/next-observability-finops`.
 
-Repository : mcleland147/sfia-workspace. Périmètre : `projects/sfia-studio-next/`. Worktree : `/Users/morris/Projects/sfia-wt-next-observability-finops`.
-
-Branche projet : `feat/next-observability-finops`.
-
-HEAD local et distant de la branche, après fast-forward documentaire uniquement : `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`.
-
-HEAD local avant ce fast-forward : `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. L'ancêtre était valide. Aucun reset, clean, rebase ou force push.
-
+Base du lot : `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`.
 Main : `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`.
+HEAD publié : `7097256e45818e9759ee5f46d736e81d0b4b8784`.
+Arbre `projects/sfia-studio-next/web` : `29dd03c5d434cf8cb8f24a3787e1c411f26d48b2`, identique à `5ccd7c567`.
+Push fast-forward : `5cdf5c0d7..7097256e4`. Aucune PR, aucun merge, aucune promotion.
 
-Dernier handoff avant ce cycle : `52bf2cbe5e152e9f38b213a41c20438988711c57`, blob `0bdcf4f0c7e9155ea95584282bee5ad928025584`.
+Handoff précédent : `2031a99ac1526b792c6774e9fb6a7752e38860c1`, blob `f11b747b5b7b05a45fc3992ac12a3880d8937a22`.
 
-Preuve PostgreSQL historique, non modifiée : `9435c9168437a123a49cba4477011932ba65e9e5`, blob `cd41ddac0170cc3db691b9de929b9d5f15bcf487`, chemin `sfia-review-handoff/finops-diagnostic-evidence.json`.
+Blobs de méthode relus et concordants : guide `3315bbae4757ad42255d16cba47d9e32be2a7842`, template `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1`.
 
-Le candidat de ce cycle est local, non commité, non poussé. Aucun GO Git de publication de la branche projet n'a été consommé. Aucune PR, aucun merge, aucune promotion.
+## 2. Cause historique rectifiée
 
-## 2. Cause historique de l'allocation
+`continueWork = false` est déjà présent dans `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`, ligne 2053 de `run-nora-cognitive-turn.ts`. Le commit qui l'introduit est `2611d937231abcf2c19e9da3bc224f63f1e37fcf`, le 4 décembre 2026, « consolidate native adaptive cognitive architecture ». Le merge de délégation `8bd4c59f` du 9 décembre ne l'introduit pas. Les documents de ce lot ont été corrigés. Les usages historiques Terra et Sol ne sont pas une preuve d'escalade adaptative. Le défaut v0.2 Luna medium et l'arrêt après un segment expliquent le Luna observé ensuite.
 
-Références comparées :
+## 3. Allocation implémentée
 
-- avant délégation parallèle : `7d4e83afb91c42eef13a8162c72d16ac29a07ce1`
-- délégation intégrée : `8bd4c59fd14c2778c4d60cefd3dabcedfd22bc6f`
-- HEAD documentaire actuel : `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`
+Luna first, pas Luna only. Un nouveau travail nominal commence sur Luna medium.
 
-À `7d4e83af`, la politique v0.2 a déjà le défaut Luna medium (`PROVISIONAL_V02_LUNA_FIRST_RESOURCE`). Hors politique provisoire admise, le repli reste `legacy_sol` (Sol medium). Le catalogue admis n'a pas changé entre cette référence et le HEAD actuel : Luna low/medium, Terra medium, Sol low/medium/high.
+Un CONTINUE qui propose un couple que Studio admet réellement différent ouvre le segment suivant du même tour, avant le travail restant. Le modèle ne change pas au milieu d'une invocation. Un COMPLETE ne relance pas. Une proposition refusée qui peut tenir le couple déjà admis ne provoque pas une seconde émission. Une proposition refusée sans maintien suspend, efface la proposition pour ne pas la rejouer, et n'appelle pas le fournisseur. `policyOverride` explicite du tour prime sur la proposition de la probe. La limite `RESOURCE_CHANGE_CONTINUATION` ouvre l'itération suivante ; elle n'est pas une admission. L'admission a lieu dans `resolvePolicy` du segment suivant.
 
-À `8bd4c59f`, `run-nora-cognitive-turn.ts` force `continueWork = false`. Une proposition de Nora est enregistrée au plus dans l'état, puis ignorée pour le segment suivant du même tour. Le conducteur s'arrête ensuite par un `break` inconditionnel. Une proposition d'effort sans changement de modèle n'ouvrait pas l'événement `allocation.proposal`.
+Les limites posées en mémoire après un segment, notamment `RESTITUTION_PHASE`, sont reportées quand le segment suivant relit le travail. Les jetons du segment restent additionnés par `mergeCheckpointResources`. Le test de restitution C2/C4 était rouge parce que la fixture ignorait `getCognitiveWork` et `tokenRemainder`. La fixture reprend maintenant la fonction réelle de fusion. Les oracles n'ont pas été abaissés. Les deux tests passent.
 
-Les générations Nora demandées, déjà établies par le diagnostic, restent des ressources demandées et non des modèles appliqués attestés. Le recours historique à Terra ou à Sol, y compris avant le 1er décembre en RECETTE, ne démontre pas une escalade adaptative. Il est compatible avec le défaut `legacy_sol`, avec une politique antérieure, ou avec un autre chemin d'exécution. Il n'a pas été réinterprété comme une preuve d'escalade.
-
-## 3. Comportement implémenté
-
-Cible : Luna first, pas Luna only. Un nouveau travail nominal v0.2 commence sur Luna medium.
-
-Nora reste propriétaire de la qualification. Studio admet, refuse ou maintient. Aucun second conducteur, aucun second ledger, aucun classifieur lexical, aucun seuil de longueur, aucun élargissement du catalogue, aucune nouvelle table.
-
-Chemin rétabli :
-
-1. La qualification initiale du tour peut proposer un modèle, un effort, ou les deux.
-2. Si la disposition est CONTINUE et que le couple proposé diffère du couple de cette invocation, Studio l'admet selon la politique existante.
-3. Le segment suivant du même tour reçoit ce couple avant le travail restant. Le modèle ne change pas au milieu d'une invocation fournisseur.
-4. Si la disposition est COMPLETE, aucune relance n'est ouverte, même si un couple est proposé.
-5. Un CONTINUE sans changement de couple n'ouvre pas de segment. Le `break` du conducteur reste en place pour ce cas.
-6. Seule la limite `RESOURCE_CHANGE_CONTINUATION`, posée par le tour Nora quand le couple change, autorise l'itération suivante.
-7. Un couple refusé sans ressource déjà admise suspend le travail. Le message existant `buildResourceContinuitySuspendMessage` est maintenant le texte rendu. Aucune substitution silencieuse, aucun appel fournisseur.
-8. Une qualification technique indisponible, alors qu'un travail ouvert existe, rend le message d'attachement déjà écrit. Aucun travail n'est créé pour une page seulement découverte.
-9. `allocation.proposal` est émis aussi pour une proposition d'effort seul.
-
-L'instruction transmise à Nora dit désormais qu'un CONTINUE avec un couple différent est admis avant le segment suivant du même tour, et qu'un COMPLETE n'ouvre pas de segment. Elle demande un changement seulement s'il est justifié par la difficulté, l'ambiguïté, les contradictions, les capacités, la criticité, l'interdépendance, le travail restant, la qualité attendue ou l'efficience.
+Le plafond de qualification `SFIA_QUALIFICATION_MAX_USD` refuse une émission dont la réservation, au tarif Sol non caché du catalogue interne, dépasse le plafond. L'entrée de la requête à venir est comptée deux fois quand le comptage natif d'entrée est obligatoire et n'a pas de tarif propre. Une émission sans jeton réservable est refusée. Les recherches web hébergées sont à zéro pendant cette enveloppe, faute de tarif attesté. Ce n'est pas un tarif inventé.
 
 ## 4. FinOps implémenté
 
-Le moteur `estimateCostUsd` et le catalogue `ml5-tariff-catalog-v1-2026-11-26` ne sont pas reconstruits. Aucun tarif n'a été inventé. Aucun coût inconnu n'est présenté comme nul. Aucune revalorisation historique.
+Le moteur `estimateCostUsd` n'est pas reconstruit. La quatrième carte affiche la complétude des estimations. Le sous-texte garde le recensement des requêtes. `UNVERIFIED` et `INCONNU` ne sont pas des modèles appliqués dans les filtres. Les libellés d'opérations connues sont fonctionnels. Une ligne sans travail cognitif reste visible. Une génération Nora sans travail est libellée « Sans travail cognitif », pas comme un service autonome. Un service qui n'est pas Nora reste « Service autonome ». Aucun travail Nora n'est créé pour une dictée.
 
-La quatrième carte affiche `estimationCompletenessPercent`, sous le libellé « Couverture des estimations ». Le sous-texte conserve le recensement des requêtes. Un 100 % de requêtes recensées avec une estimation entièrement PARTIAL n'est plus le grand chiffre.
+Le projet d'un tour conversationnel n'est retenu que si l'observation et le travail n'ont pas de projet, que le tour et la conversation appartiennent au même pilote, et que l'identifiant de conversation ne contredit pas le tour. Aucune réécriture historique.
 
-Le filtre et les options de modèle utilisent le modèle appliqué seulement s'il n'est ni `UNVERIFIED` ni `INCONNU`. Sinon ils utilisent le modèle demandé. Un modèle non attesté n'est pas proposé comme modèle appliqué.
+Largeur de page : `max-width: 1358px`.
 
-Libellés ajoutés, sans inventer une activité pour une opération inconnue :
+## 5. Tests
 
-- `nora.generate_reply` : Génération d'une réponse par Nora
-- `public_web.isolated_search` : Recherche web publique
-- `audio.composer_dictation` : Transcription d'une dictée
-- `embeddings.derived_query` : Embedding d'une recherche dérivée
-- opération inconnue : le code technique est conservé
+Unitaires ciblés, 63 PASS après la finition, dont allocation, restitution C2/C4, refus, qualification indisponible, projection, tarif Sol, C16. Délégation : `cognitive-delegation.test.ts` et `cognitive-delegation-refusal.integration.test.ts`, 9 PASS.
 
-La page FinOps a `width: 100%`, `max-width: 1358px`, marges automatiques. À une fenêtre de 1680 px, cela vise un contenu de 1358 px dans la colonne principale, avec des marges équilibrées. Les largeurs plus petites se réduisent. Aucun nouveau dashboard.
+| Cas | Résultat |
+|---|---|
+| C01 simple | PASS, un appel Luna medium |
+| C02 Terra | PASS |
+| C03 Sol | PASS, dans le parcours qui enchaîne |
+| C04 désescalade | PASS |
+| C05 effort seul | PASS |
+| C06 couple conjoint | PASS |
+| C07 maintien | PASS |
+| C08 refus sans substitution | PASS, message et aucun appel |
+| C09 COMPLETE | PASS, pas de relance |
+| C10 plusieurs segments | PASS |
+| C11 reprise | PASS, le second tour reprend Terra medium sans rejouer la proposition |
+| C12 Nora et spécialiste | PARTIEL, régressions de délégation vertes, pas de nouveau double comptage exercé |
+| C13 qualification indisponible | PASS |
+| C14 sans cognitiveWorkId | PASS unitaire pour le projet du tour ; parcours PostgreSQL non rejoué |
+| C15 autorité et fences | PARTIEL, refus et délégation verts, suite D6/D7/D9 complète non rejouée |
 
-Les totaux historiques du diagnostic restent des références, pas des valeurs attendues : DEV 470 brutes, 133 retenues, 132 partielles, 1 inconnue, 0,31075915 USD ; RECETTE 1808 brutes, 714 retenues, 672 partielles, 42 inconnues, 5,57987181 USD.
+Typecheck des fichiers touchés : aucune erreur nouvelle. Le build de production `next build` réussit. Des avertissements lint préexistants restent hors de ce lot. La suite PostgreSQL complète n'a pas été relancée.
 
-Limites tarifaires inchangées : les identifiants Luna, Terra et Sol sont des noms produit Studio, pas des slugs publics attestés. Le cache manquant laisse l'entrée au prix non caché et la couverture PARTIAL. Le raisonnement et l'écriture de cache ne sont pas tarifés. La dictée à 0,017 USD/min reste un tarif de cadrage, hors catalogue cognitif. Une estimation n'est pas une facture.
+## 6. UX authentifiée
 
-## 5. Résultats déterministes
+Session DEV de test, Pilote A, port 3100, build alors `BZ8eO2lptRX-J0_s5QJWA`, puis le build servi final reprend le même écran.
 
-Frontière utilisée : `runNoraCognitiveTurn` et `runCognitiveConductor`, avec `generateReply` substitué. Pas de second Runner. Pas d'appel fournisseur.
+Synthèse, fenêtre interne 1920 px, page 1358 px :
 
-| Cas | Résultat | Preuve |
-|---|---|---|
-| C01 demande simple | PASS | un seul appel, `gpt-6-luna@medium`, disposition COMPLETE |
-| C02 Luna vers Terra | PASS | second appel `gpt-6.1-terra@medium` |
-| C03 vers Sol | PASS | second appel `gpt-6.2-sol@high` dans le parcours de désescalade |
-| C04 désescalade | PASS | troisième appel `gpt-6-luna@medium` |
-| C05 effort seul | PASS | second appel `gpt-6-luna@low` |
-| C06 couple conjoint | PASS | Luna medium vers Sol high |
-| C07 maintien | PASS | CONTINUE sans nouvelle proposition reste sur Terra medium |
-| C08 refus | PASS | Luna high refusé, `generateNoraReply` non appelé, suspension et message sans substitution |
-| C09 proposition sans travail restant | PASS | COMPLETE plus Sol n'ouvre pas de second appel |
-| C10 plusieurs segments | PASS | Luna medium, Sol high, puis Luna medium dans le même tour |
-| C11 reprise après interruption | NON PROUVÉ | le checkpoint conserve l'état ; aucun test d'interruption processus n'a été ajouté |
-| C12 Nora et spécialiste | NON PROUVÉ | aucune nouvelle mission spécialisée n'a été exercée dans ce lot |
-| C13 qualification indisponible | PASS | page découverte, message technique, aucun travail créé |
-| C14 absence de cognitiveWorkId | NON REJOUÉ | le contrat existant est conservé ; pas de nouveau test d'attribution dans ce lot |
-| C15 budgets, fences, D6/D7/D9 | PARTIEL | le refus n'émet pas ; la continuation nue reste arrêtée par le conducteur ; la suite d'autorité complète n'a pas été rejouée |
+- Estimation Studio 4,15 $, avec des coûts inconnus explicités.
+- Tokens 11,3 M, recensement partiel.
+- Travaux aboutis 45, en cours 24, observations non attribuées 229.
+- Couverture des estimations 0 %. Sous-texte : 705 / 705 requêtes recensées, coûts entièrement PARTIAL ou inconnus.
+- Filtre modèle : Transcribe, Luna, Terra, Sol. `UNVERIFIED` n'apparaît pas.
+- Filtre projet renseigné. Les noms de projets ne sont pas recopiés ici.
 
-Suites exécutées, 52 tests PASS :
+Détail d'une consommation sans travail `nora.generate_reply` : titre « Génération d'une réponse par Nora », estimation 0,33 $ partielle, 1,5 M de tokens, 145 requêtes, tarif `ml5-tariff-catalog-v1-2026-11-26`, chronologie Luna ou Terra marqués « demandé », statuts Partiel et Inconnu distincts. Pas de capture publiée : la liste des projets est un contenu d'activité.
 
-- `tests/unit/ml5-luna-first-allocation.test.ts`
-- `tests/unit/ml5-finops-usage-projection.test.ts`
-- `tests/unit/ml5-web-initial-qualification-continuity.test.ts`
-- `tests/unit/ml5-cognitive-resource-suspend-turn.test.ts`
-- `tests/unit/ml5-c16-cognitive-integration.test.ts`
+## 7. Qualification LIVE
 
-Les trois tests C16 qui tombaient avant l'assertion recevaient un `getCognitiveWork` sans `resources`. Le mock porte maintenant `segmentCalls: 0`. Les oracles de ces tests n'ont pas été modifiés.
+Enveloppe armée seulement le temps des essais, puis retirée. Le serveur nominal a été relancé sans elle, même build `HjzD8dGmz7hp_siqJFsBj`.
 
-`tests/unit/ml5-c2-c4-restitution-conductor.test.ts` échoue déjà sur HEAD : `getCognitiveWork` n'est pas simulé et la base répond introuvable. Ce fichier n'a pas été modifié. Avec un mock, l'oracle de restitution ne passerait pas non plus, parce que les jetons du segment restent un reliquat et ne sont pas encore dans l'enveloppe cumulée au moment du contrôle. Ce point n'a pas été corrigé dans ce lot.
+Limites : 4 tours, 8 requêtes HTTP, 120 000 jetons d'entrée, 40 000 de sortie, 30 000 / 8 000 par requête, recherches web 0, plafond 2 USD au tarif Sol non caché. Campagne `tra01-e3-20261215`.
 
-Typecheck global, lint global, suite PostgreSQL complète et build de production n'ont pas été relancés. Le build DEV publié `LAgowTj62v4Q-czFB5ZGl` n'a pas été remplacé.
+Préparation isolée créée pour l'essai : `prep_610eec94-de0f-4b3a-a6d3-a0ca18222ed7`. Aucun projet existant modifié. Pas de Git, Cursor REAL, Notion, dispatch, ni dictée.
 
-## 6. UX
+Tour A, question simple. Génération `gen_6cfdfb8c-dd5a-4981-8d79-4d6152309098`. Une contribution : Luna medium demandé, appliqué UNVERIFIED, 430 / 56 jetons, 0,000071 USD PARTIAL, 1 requête. Tour COMPLETE en une tentative, 0 outil. Activité 4 secondes.
 
-Le serveur DEV publié sur le port 3100 était arrêté. Le build `.next` de retour arrière n'a pas été reconstruit. Un `next dev` temporaire a servi le candidat sur le port 3199, répertoire `.next-qa`, puis a été arrêté.
+Tour B, contradiction de deux règles d'approbation. Génération `gen_ffbc09a9-0013-4ecc-93d7-0198b956927f`. Une contribution : Luna medium demandé, appliqué UNVERIFIED, 616 / 184 jetons, 0,0001536 USD PARTIAL, 1 requête. Travail `cgw_8d2e6cea-8074-4d90-a60c-2d5592585f67` COMPLETE, un segment, aucune proposition conservée.
 
-Mesures sur `/settings/consumption`, session API invalide sur ce serveur isolé, donc les quatre cartes et le détail d'un travail n'ont pas reçu de données :
+Cumul : 2 tours, 2 requêtes fournisseur, 1 286 jetons, 0,0002246 USD PARTIAL. Le plafond Sol n'a pas été approché. Les lignes DETAIL ne sont pas additionnées.
 
-- fenêtre 1680 px : page 1357 px, bord gauche 284 px, `max-width` calculé 1358 px. Cela correspond au rail et à des marges d'environ 38 px.
-- fenêtre 1280 px : page 957 px. Le plafond ne force pas 1358 px.
-- fenêtre 390 px : page 358 px, bord gauche 16 px, pas de défilement horizontal.
+Les deux messages assistant ont un contenu vide et `replyDraft` de longueur 0. La qualité de la réponse n'est donc pas démontrée, malgré des jetons de sortie. Les scénarios C et D n'ont pas été lancés : une nouvelle émission n'aurait pas permis de lire le résultat. L'enveloppe restante n'a pas été consommée pour cela.
 
-Il n'y a pas de capture avant de l'ancien plafond 1180 px, parce que ce serveur était arrêté. Le détail d'un travail n'a pas été ouvert. La réserve visuelle sur les données et le second écran reste ouverte.
+BEHAVIOR PROVEN, limité : une demande simple et une contradiction sont terminées sur Luna medium, en un appel chacune, sans escalade. L'escalade et la désescalade naturelles ne sont pas prouvées. B2 reste OPEN. Cause : Nora n'a pas proposé d'autre couple, et le texte de réponse n'a pas été restitué dans le message. Action : instruire pourquoi `replyDraft` et le contenu du message restent vides alors que des jetons de sortie sont comptés, puis rejouer un tour naturel sous une nouvelle enveloppe.
 
-## 7. Qualification naturelle — non lancée
+## 8. Delivery
 
-Aucun appel fournisseur, aucun Git write métier, aucun Cursor REAL, aucun Notion, aucun dispatch.
+DEV : `http://127.0.0.1:3100`, build `HjzD8dGmz7hp_siqJFsBj`, pid 54967 après retrait de l'enveloppe, schéma 033, `SFIA_COMPOSER_DICTATION=1` et `WS_NO_BUFFER_UTIL=1` toujours dans `.env.local`. Version `0.0.0-dev`. NO RELEASE. STABLE NOT AVAILABLE.
 
-Proposition pour un GO d'émission Morris, au plus quatre tours, sur un projet d'essai contrôlable, hors projet Notion :
+RECETTE non modifiée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, build `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032.
 
-- A. Une question simple. Attendu observable : Luna medium, une génération, réponse directe.
-- B. Une analyse avec interdépendances et contradictions. Attendu observable : Nora peut proposer Terra ou Sol avant le travail restant. Sol n'est pas obligatoire.
-- C. Un travail qui devient plus simple avant la restitution. Attendu observable : possibilité de désescalade.
-- D. Une mission spécialisée seulement si le travail la justifie. Pas de mission pour contourner l'allocation.
+Retour arrière DEV : répertoire `/Users/morris/Projects/sfia-dev-rollback-LAgowTj62v4Q`, build `LAgowTj62v4Q-czFB5ZGl`.
 
-Enveloppe proposée, non armée : 4 tours, 8 requêtes fournisseur cumulées, 200 000 jetons cumulés, réserve de sortie, plafond 2 USD. Si l'enveloppe s'arrête avant la fin, le rapport devra dire exactement ce qui reste à qualifier.
+## 9. Réserves
 
-Si Nora reste sur Luna medium pour un travail qui justifie objectivement une autre ressource, le défaut sera dans le mécanisme de proposition, pas dans un classement lexical à ajouter.
+- B2 OPEN. Escalade et désescalade LIVE non observées. Texte de réponse non restitué.
+- C12 et C15 partiels.
+- PostgreSQL d'attribution par tour non rejoué.
+- Tarif web, embeddings et dictée non attestés commercialement. La dictée reste à 0,017 USD/min de cadrage. Les estimations sont PARTIAL, pas des factures.
+- Les identifiants Luna, Terra et Sol restent des noms produit Studio.
 
-B2 reste OPEN. La présence d'événements `allocation.proposal` ne suffit pas.
+## 10. Décisions Morris
 
-## 8. Fichiers lus pendant le cycle
-
-Sources de méthode et de gouvernance demandées par le mandat, lues pour cadrer le lot : guide de routage, template d'exécution, SEF, roadmap, nommage, environnements, versioning, décisions de conduite et de délégation, contrats fonctionnel et technique d'allocation, contrats d'observabilité, dossier et contrats du chantier FinOps, architecture et suivi de la délégation, contrats UX FinOps.
-
-Fichiers de code relus pour la correction : `run-nora-cognitive-turn.ts`, `cognitive-conductor.ts`, `cognitive-policy.ts`, `cognitive-work.ts`, `cognitive-work-attachment.ts`, `nora-adapter.ts`, `usage-projection.ts`, `usage-read-service.ts`, les panneaux et le CSS FinOps, et les tests cités.
-
-## 9. Fichiers modifiés
-
-Aucun fichier créé dans le dépôt projet. Review pack réinitialisé : `.tmp-sfia-review/chatgpt-review.md`.
-
-Fichiers modifiés : voir le diff stat et le diff complet ci-dessous.
-
-## 10. Garde-fous
-
-RECETTE non modifiée. Schéma 033 DEV et 032 RECETTE inchangés. Version `0.0.0-dev`. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Aucune migration. Aucune doctrine, SEF, méthode, politique de ressources ou autorité modifiée. Export PostgreSQL historique non modifié et non recopié. Aucune donnée d'activité utilisateur nouvelle publiée. Projet non poussé.
-
-## 11. Review pack
-
-1. Date et heure : 2026-12-15 09:12 CET
-2. Local Git Truth Check : section 1
-3. Fichiers lus : section 8
-4. Actions réalisées : sections 3 et 4
-5. Fichiers créés / modifiés : section 9 et diff
-6. Diff stat : 16 fichiers, +224 / -61
-7. Validations : section 5
-8. Garde-fous : section 10
-9. Review pack réinitialisé en début de cycle : oui
-10. Review pack mis à jour : oui, mono-cycle
-11. Niveau : full
-12. Complété avant rapport final, pas de stub : confirmé
-13. Cycle courant seulement : confirmé
-14. Ouverture review pack : confirmé
-15. Réserves : section 12
-16. Décisions Morris : section 13
-17. Couverture du contenu : modified + diff complet. Aucun fichier source créé. synthesis only : non
-18. Review Handoff Git : required ; publish-in-cycle ; push L3 borné oui ; source `.tmp-sfia-review/chatgpt-review.md` ; branche `sfia/review-handoff` ; fichier `sfia-review-handoff/latest-chatgpt-review.md`. Distant avant : `52bf2cbe5e152e9f38b213a41c20438988711c57`. Distant après : le commit créé par cette publication.
-19. Verdict : section 14
-20. Fake / Real : les tests d'allocation utilisent un `generateReply` substitué. La frontière REAL est l'émission fournisseur, non exercée. DETERMINISTIC PROVEN n'est pas présenté comme READY FOR REAL. BEHAVIOR PROVEN n'est pas revendiqué.
-
-## 12. Réserves
-
-- B2 OPEN. Qualification naturelle non faite.
-- C11, C12, C14 et la suite d'autorité C15 ne sont pas prouvés dans ce lot.
-- Le filtre SQL `UNVERIFIED` n'a pas de test PostgreSQL nouveau.
-- Le plafond 1358 px est mesuré. Les cartes et le détail n'ont pas été rendus : session API invalide sur le serveur isolé. Pas de capture avant.
-- Les deux tests de restitution C2/C4 restent rouges sur HEAD pour une raison antérieure.
-- Le candidat n'est ni commité, ni servi, ni promu. Le retour arrière DEV reste le build `LAgowTj62v4Q-czFB5ZGl`.
-- Les tarifs publics des modèles fournisseur exacts ne sont pas attestés au-delà du catalogue interne.
-
-## 13. Décisions Morris requises
-
-Oui.
-
-- GO Git spécifique pour publier ce candidat sur `feat/next-observability-finops`. Non consommé.
-- GO d'émission pour au plus quatre tours naturels, avec l'enveloppe de la section 7. Non consommé.
-- Aucune acceptation Morris n'est prononcée.
-
-## 14. Verdict
-
-FINOPS AND ADAPTIVE ALLOCATION — IMPLEMENTED — DETERMINISTIC VALIDATION RESULTS REPORTED — READY FOR INDEPENDENT REVIEW.
-
-BEHAVIOR PROVEN : non. B2 OPEN.
+Aucune acceptation n'est prononcée. Prochaine capacité : réception de l'ensemble 3, qualification intégrée TRA-01, puis N08 sous les gates applicables.
 
 ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. NOT ADOPTED.
 
-Capacité suivante : réception de l'ensemble 3, qualification intégrée TRA-01, puis N08 sous les gates applicables.
+## 11. Review pack
+
+1. Date : 2026-12-15 09:48 CET
+2. Git : section 1
+3. Sources : méthode, template, handoff précédent, code d'allocation et FinOps
+4. Actions : sections 2 à 8
+5. Fichiers : 21 fichiers dans le diff, aucun fichier source nouveau
+6. Diff : section 13
+7. Validations : section 5 et section 7
+8. Garde-fous : pas de RECETTE, pas de migration, pas d'export PostgreSQL, pas de doctrine
+9. Review pack réinitialisé : oui
+10. Mis à jour : oui, mono-cycle
+11. Niveau : full
+12. Pas de stub : confirmé
+13. Cycle courant seulement : confirmé
+14. Ouverture : confirmé
+15. Réserves : section 9
+16. Décisions : section 10
+17. Couverture : diffs complets, pas synthesis only
+18. Handoff : required, publish-in-cycle, push L3 oui, source `.tmp-sfia-review/chatgpt-review.md`, branche `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`. Distant avant : `2031a99ac1526b792c6774e9fb6a7752e38860c1`. Distant après : le commit de cette publication.
+19. Verdict : section 12
+20. Fake / Real : les tests C01–C11 utilisent un transport substitué. Les deux tours LIVE sont réels et bornés. DETERMINISTIC PROVEN n'est pas présenté comme la preuve de toute l'allocation. BEHAVIOR PROVEN est limité à la section 7.
+
+## 12. Verdict
+
+FINOPS AND ADAPTIVE COGNITIVE ALLOCATION — DEV DELIVERED — REMOTE VERIFIED — READY FOR INDEPENDENT REVIEW.
+
+BEHAVIOR PROVEN seulement pour deux tours Luna medium, un appel chacun, sans escalade observée. B2 OPEN.
 
 > **Instruction ChatGPT obligatoire :**
 >
-> Avant de répondre à Morris sur ce rapport, ChatGPT doit consulter le fichier Git suivant :
+> Avant de répondre à Morris, ChatGPT doit lire :
 >
 > branche : `sfia/review-handoff`
 > fichier : `sfia-review-handoff/latest-chatgpt-review.md`
 >
-> ChatGPT doit relire le handoff, le candidat exact publié si un GO Git a été consommé, les diffs et les preuves. Vérifier indépendamment l'allocation cognitive et la cohérence FinOps. Ne pas prononcer l'acceptation Morris.
+> Relire le candidat Git `7097256e45818e9759ee5f46d736e81d0b4b8784`, les diffs, les résultats LIVE et les preuves DEV. Vérifier l'allocation cognitive et la cohérence FinOps. Ne pas prononcer l'acceptation Morris.
 >
-> ChatGPT doit vérifier la cohérence avec le rapport Cursor, notamment le cycle et le profil, la branche projet, le HEAD initial et final, la base main, les sources consultées, les fichiers créés ou modifiés, les diffs, les validations, le statut Git, les réserves, les décisions Morris, le verdict, puis le commit et la vérification distante du handoff.
+> Puis produire une synthèse : objectif, actions, résultats, réserves, distinction entre observation et décision, verdict, prochaine action de Morris.
 >
-> Après cette vérification, ChatGPT doit produire une synthèse globale du cycle pour Morris : objectif et périmètre ; actions réellement réalisées ; résultats et validations ; risques et réserves ; distinction entre observations, recommandations et décisions déjà validées ; verdict ChatGPT ; prochaine décision attendue de Morris.
->
-> Si le handoff est absent, obsolète, incomplet ou synthesis-only : REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING.
->
-> Si le fichier distant reste ancien : REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED.
->
-> Le rapport Cursor seul ne remplace pas le handoff Git.
+> Si le handoff distant est ancien ou incomplet : REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED.
 
-## 15. Diff stat
+## 13. Diff complet `5cdf5c0d..7097256e4`
 
-```
-...allocation-cognitive-recherche-web-et-finops.md |  2 +
-.../observabilite-et-finops/suivi-construction.md  | 12 +++-
-.../construction/delivery-history.md               | 10 +++
-.../components/finops/FinOpsConsumptionPanel.tsx   |  4 +-
-.../components/finops/FinOpsWorkDetailPanel.tsx    |  3 +-
-.../src/components/finops/finops-consumption.css   |  4 +-
-.../domains/conversation/cognitive-conductor.ts    | 17 +++--
-.../conversation/cognitive-work-attachment.ts      |  5 +-
-.../web/src/domains/conversation/nora-adapter.ts   |  2 +-
-.../conversation/run-nora-cognitive-turn.ts        | 82 +++++++++++++++-------
-.../web/src/domains/finops/usage-projection.ts     | 17 +++++
-.../web/src/domains/finops/usage-read-service.ts   | 35 +++++++--
-.../unit/ml5-c16-cognitive-integration.test.ts     |  3 +
-.../ml5-cognitive-resource-suspend-turn.test.ts    |  5 ++
-.../tests/unit/ml5-finops-usage-projection.test.ts | 17 +++++
-.../tests/unit/ml5-luna-first-allocation.test.ts   | 67 +++++++++++++-----
-16 files changed, 224 insertions(+), 61 deletions(-)
-```
-
-## 16. Diff complet
-
-Le diff suivant est celui de l'arbre de travail au moment du rapport. Les espaces de fin de ligne éventuellement présents dans le diff Git sont retirés du handoff pour le contrôle de publication. Le contenu fonctionnel des lignes est inchangé.
 ```diff
 diff --git a/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md b/projects/sfia-studio-next/architecture-technique/allocation-cognitive-recherche-web-et-finops.md
 index 617a6a52c..0ab750ddd 100644
@@ -273,7 +180,7 @@ index 617a6a52c..0ab750ddd 100644
 
  > **Suivi as-built — 03/12/2026, lot B.** Une lecture partielle ultérieure de la même version ne remplace plus la preuve de lecture. Une autre version ou un autre dépôt reste une preuve distincte. La restitution sépare découverte, extrait, lecture et restriction. La phrase de ce paragraphe qui laissait une URL découverte ouvrir un segment si Nora continuait est remplacée par le suivi du 04/12. L'attribution FinOps reste au lot C. Ce paragraphe ne modifie pas le contrat validé.
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
-index b40c8feb3..6dbf5e83e 100644
+index b40c8feb3..fa000c141 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
 @@ -4,7 +4,7 @@
@@ -292,9 +199,9 @@ index b40c8feb3..6dbf5e83e 100644
 -La prochaine capacité est **ensemble 3 — Consommation et coûts : cadrage et conception à engager, NOT STARTED**. Examiner l'interface et les lecteurs existants, les mesures effectivement disponibles, puis définir résultat utilisateur, périmètres et attribution, UX, calculs et architecture ; ledger unique, unités natives, coûts estimés/facturés/inconnus, couverture, budgets et non-double comptage. Pas de GO de construction. Après réception de cet ensemble : qualification intégrée TRA-01 (preuves sécurité/lecture/mesures/performance et réserves), puis gates d'intégration et livraison appropriés avant N08. N08 reste la qualification naturelle sur nouveau projet complexe, avec B1/B2 et Procura préservé ; écritures métier confinées à un dossier à cadrer sous GO distinct.
 +### Ensemble 3 — candidat local du 15/12/2026
 +
-+Implémenté dans l'arbre de travail, base `5cdf5c0d`. Non commité, non poussé, non servi. Le build DEV publié reste `LAgowTj62v4Q-czFB5ZGl`. RECETTE inchangée.
++Implémenté sur la base `5cdf5c0d`. Build DEV servi `HjzD8dGmz7hp_siqJFsBj`, port 3100, schéma 033. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Retour arrière DEV : `LAgowTj62v4Q-czFB5ZGl`, conservé hors du répertoire servi. RECETTE inchangée.
 +
-+Le défaut v0.2 reste Luna medium. Depuis le commit de délégation `8bd4c59f`, `continueWork` était forcé à faux : une proposition n'ouvrait pas le segment suivant. Le conducteur n'ouvre désormais un segment supplémentaire que si la qualification continue et que Studio admet un couple différent. Une réponse complète ne relance pas. Une proposition d'effort seul est enregistrée. Un refus sans ressource déjà admise suspend, avec le message existant, sans émission. Le catalogue n'est pas élargi. Les usages historiques Terra et Sol ne sont pas une preuve d'escalade.
++Le défaut v0.2 reste Luna medium. `continueWork = false` est déjà dans `7d4e83af`, introduit le 4 décembre par `2611d9372`, et non par le merge `8bd4c59f`. Une proposition n'ouvrait pas le segment suivant. Le conducteur n'ouvre désormais un segment supplémentaire que si la qualification continue et que Studio admet un couple différent. Une réponse complète ne relance pas. Une proposition d'effort seul est enregistrée. Un refus sans ressource déjà admise suspend, avec le message existant, sans émission. Le catalogue n'est pas élargi. Les usages historiques Terra et Sol ne sont pas une preuve d'escalade.
 +
 +La carte de couverture affiche la complétude des estimations. Le filtre de modèle ignore `UNVERIFIED`. Les opérations connues ont un libellé. La largeur de page est 1 358 px. Le moteur de tarif n'est pas reconstruit. Les totaux historiques du diagnostic restent des références, pas des valeurs attendues.
 +
@@ -303,15 +210,15 @@ index b40c8feb3..6dbf5e83e 100644
  Les sections suivantes sont les snapshots historiques de construction, pas l'identité runtime actuelle.
 
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 9354b277b..fea67fa2a 100644
+index 9354b277b..96c4a686a 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,3 +1,13 @@
 +## ÉTAT COURANT CANDIDAT — 15/12/2026 — ensemble 3 local, non publié
 +
-+Candidat local sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`, non commité, non poussé, non servi. Le build DEV publié reste `LAgowTj62v4Q-czFB5ZGl`, source `8c04f9b9`. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
++Candidat construit sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`. Build DEV servi `HjzD8dGmz7hp_siqJFsBj`, port 3100, schéma 033. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Le build de retour arrière `LAgowTj62v4Q-czFB5ZGl` est conservé hors du répertoire servi. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
 +
-+Allocation : un travail nominal v0.2 démarre sur Luna medium. Une qualification qui continue et propose un couple différent est admise avant le segment suivant du même tour. Une réponse complète ne relance pas. Une proposition d'effort seul est tracée et appliquée. Un couple refusé sans maintien suspend le travail, sans appel fournisseur et sans substitution. La cause du Luna observé depuis le 9 décembre est le défaut opérationnel Luna-first déjà en place, plus l'arrêt systématique après un segment (`continueWork` forcé à faux au commit de délégation `8bd4c59f`). Le catalogue v0.2 est inchangé depuis la référence du 8 décembre. Les usages Terra et Sol antérieurs correspondent au défaut `legacy_sol` ou à un autre chemin, pas à une escalade adaptative démontrée.
++Allocation : un travail nominal v0.2 démarre sur Luna medium. Une qualification qui continue et propose un couple différent est admise avant le segment suivant du même tour. Une réponse complète ne relance pas. Une proposition d'effort seul est tracée et appliquée. Un couple refusé sans maintien suspend le travail, sans appel fournisseur et sans substitution. La cause du Luna observé depuis le 9 décembre est le défaut opérationnel Luna-first déjà en place, plus l'arrêt systématique après un segment. `continueWork = false` est déjà présent dans `7d4e83af` ; il est introduit le 4 décembre par `2611d9372`. Le merge de délégation `8bd4c59f` ne l'introduit pas. Le catalogue v0.2 est inchangé depuis la référence du 8 décembre. Les usages Terra et Sol antérieurs correspondent au défaut `legacy_sol` ou à un autre chemin, pas à une escalade adaptative démontrée.
 +
 +FinOps : la quatrième carte affiche la complétude des estimations, plus le recensement des requêtes à 100 %. Un modèle `UNVERIFIED` n'est plus traité comme modèle appliqué dans les filtres. Les opérations connues ont un libellé fonctionnel. La page est bornée à 1 358 px. Le moteur de coût n'est pas reconstruit.
 +
@@ -371,10 +278,26 @@ index d4164472c..6d2f5e9c0 100644
 
  .finops-1306 {
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-index f4f311e43..c4302625c 100644
+index f4f311e43..06cae17c1 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-@@ -581,10 +581,9 @@ export async function runCognitiveConductor(
+@@ -420,7 +420,14 @@ export async function runCognitiveConductor(
+       segment.resourcesDelta ?? {};
+     void remainderInput;
+     void remainderOutput;
+-    resources = accumulateResources(persistedNow.resources, {
++    const persistedLimits = new Set(persistedNow.resources.limits ?? []);
++    const carriedLimits = [
++      ...(persistedNow.resources.limits ?? []),
++      ...(resources.limits ?? []).filter((limit) => !persistedLimits.has(limit)),
++    ];
++    resources = accumulateResources(
++      { ...persistedNow.resources, limits: carriedLimits },
++      {
+       ...metadataDelta,
+       segmentCalls: 1,
+       durationMs: Date.now() - started,
+@@ -581,10 +588,9 @@ export async function runCognitiveConductor(
        break;
      }
 
@@ -388,13 +311,14 @@ index f4f311e43..c4302625c 100644
      const againNow = evaluateGlobalResourceEnvelope(resources, process.env, {
        reserveForRestitution: restitutionPhase ? 0 : 24_000,
        projectedNextSegmentTokens: restitutionPhase
-@@ -627,7 +626,15 @@ export async function runCognitiveConductor(
+@@ -627,7 +633,16 @@ export async function runCognitiveConductor(
        suspendReason = againNow.reason ?? "GLOBAL_BUDGET_EXHAUSTED";
        break;
      }
 -    break;
-+    // Only an admitted resource change opens the next segment. A bare CONTINUE
-+    // stops here: the Runner already held the tool loop.
++    // RESOURCE_CHANGE_CONTINUATION only asks for the next admission. It is not
++    // itself an admission: the next segment admits, refuses, or holds. A bare
++    // CONTINUE stops here.
 +    if (
 +      !(segment.resourcesDelta?.limits ?? []).includes(
 +        "RESOURCE_CHANGE_CONTINUATION",
@@ -405,6 +329,61 @@ index f4f311e43..c4302625c 100644
    }
 
    // C17: only a real global envelope exhaustion poisons sufficiency as BUDGET_EXHAUSTED.
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts
+index 125c3e6ef..a2a33e865 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/index.ts
+@@ -57,6 +57,7 @@ export {
+   TARIFF_CATALOG_VERSION,
+   TARIFF_PROVENANCE,
+   applyLongContextMultipliers,
++  conservativeAdmittedReservationUsd,
+   effectiveTariffRates,
+   getTariffEntry,
+   resolvesLongContextTier,
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/tariff-catalog.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/tariff-catalog.ts
+index b27e6e107..2e9ad4d2e 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/tariff-catalog.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-resources/tariff-catalog.ts
+@@ -105,6 +105,38 @@ export function applyLongContextMultipliers(
+   };
+ }
+
++/**
++ * Upper bound of an admitted couple, using Sol short-context uncached rates.
++ * The upcoming input is priced twice when a mandatory input-count call has no
++ * tariff of its own. This does not claim that call is free, and it does not
++ * invent a provider slug.
++ */
++export function conservativeAdmittedReservationUsd(input: {
++  committedInputTokens: number;
++  committedOutputTokens: number;
++  reservedInputTokens: number;
++  reservedOutputTokens: number;
++  doubleReservedInput?: boolean;
++}): number | null {
++  const sol = getTariffEntry("gpt-6.2-sol");
++  if (!sol) return null;
++  const short = sol.shortContextStandard;
++  const reservedInput = Math.max(0, input.reservedInputTokens);
++  const reservedOutput = Math.max(0, input.reservedOutputTokens);
++  const reservedRates = resolvesLongContextTier(reservedInput)
++    ? applyLongContextMultipliers(short)
++    : short;
++  return (
++    (Math.max(0, input.committedInputTokens) * short.inputUncachedUsdPerMillion +
++      reservedInput *
++        (input.doubleReservedInput ? 2 : 1) *
++        reservedRates.inputUncachedUsdPerMillion +
++      Math.max(0, input.committedOutputTokens) * short.outputUsdPerMillion +
++      reservedOutput * reservedRates.outputUsdPerMillion) /
++    1_000_000
++  );
++}
++
+ export function effectiveTariffRates(
+   modelId: CognitiveModelId,
+   inputTokens: number,
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work-attachment.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work-attachment.ts
 index cff65ac14..56b09e8d4 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-work-attachment.ts
@@ -434,8 +413,127 @@ index 4bd49c15e..c4e7ad3cc 100644
      "  • investigationMode=TARGETED|EXHAUSTIVE|OPEN selon le périmètre sémantique (pas un mot-clé ni un nombre isolé).",
      "  • investigationSufficiency=SUFFICIENT|INSUFFICIENT|UNKNOWN — SUFFICIENT quand l'objectif est atteignable avec les acquis (arrêter les lectures inutiles, restituer).",
      "  • Une question simple se répond directement. lancer_mission_lecture est facultatif : une lecture bornée de documents ou de Git, jamais le web, jamais un effet. Tu poursuis ton raisonnement, puis recuperer_mission_lecture si le constat t'est utile, ou abandonner_mission_lecture s'il ne l'est plus. Tu restes l'interlocutrice et tu ne présentes que les constats réellement récupérés.",
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
+index 4c8121c82..64d8c1ca0 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
+@@ -35,6 +35,7 @@ import {
+ } from "./provider-response-continuity";
+ import {
+   admitModelEffort,
++  conservativeAdmittedReservationUsd,
+   getResourceCatalogEntry,
+   type CognitiveEffort,
+   type CognitiveModelId,
+@@ -788,9 +789,12 @@ export function attachConfiguredLiveCampaignFromEnv(
+     maxOutputTokens: num("SFIA_LIVE_MAX_OUTPUT_TOKENS", web ? 100_000 : 60_000),
+     maxInputTokensPerRequest: num("SFIA_LIVE_MAX_INPUT_TOKENS_PER_REQ", 100_000),
+     maxOutputTokensPerRequest: num("SFIA_LIVE_MAX_OUTPUT_TOKENS_PER_REQ", 10_000),
+-    maxHostedSearches: web
+-      ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 5)
+-      : null,
++    maxHostedSearches:
++      (env.SFIA_QUALIFICATION_MAX_USD || "").trim() !== ""
++        ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 0)
++        : web
++          ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 5)
++          : null,
+     maxDirectOpens: web ? num("SFIA_LIVE_MAX_DIRECT_OPENS", 10) : null,
+   });
+ }
+@@ -1900,6 +1904,45 @@ function settleCognitiveEmission(
+  * Reserve one HTTP emission attempt before network contact.
+  * Prefer calling via createFrontierAwareFetch — do not count run() as HTTP.
+  */
++function qualificationUsdCap(env: NodeJS.ProcessEnv): number | null {
++  const raw = (env.SFIA_QUALIFICATION_MAX_USD || "").trim();
++  if (!raw) return null;
++  const value = Number(raw);
++  return Number.isFinite(value) && value >= 0 ? value : null;
++}
++
++function qualificationUsdRefusal(
++  env: NodeJS.ProcessEnv,
++  campaign: CampaignEnvelope,
++  reservedInputTokens: number,
++  reservedOutputTokens: number,
++): { ok: false; reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED"; reason: string } | null {
++  const cap = qualificationUsdCap(env);
++  if (cap == null) return null;
++  if (reservedInputTokens <= 0 && reservedOutputTokens <= 0) {
++    return {
++      ok: false,
++      reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
++      reason: "QUALIFICATION_USD_UNPRICED",
++    };
++  }
++  const usd = conservativeAdmittedReservationUsd({
++    committedInputTokens: campaign.inputTokensCommitted + campaign.inputTokensReserved,
++    committedOutputTokens: campaign.outputTokensCommitted + campaign.outputTokensReserved,
++    reservedInputTokens,
++    reservedOutputTokens,
++    doubleReservedInput: campaign.requireNativeInputBound,
++  });
++  if (usd == null || usd > cap) {
++    return {
++      ok: false,
++      reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
++      reason: `QUALIFICATION_USD_CEILING usd=${usd ?? "unpriced"} cap=${cap}`,
++    };
++  }
++  return null;
++}
++
+ export function reserveHttpEmission(input: {
+   kind?: EmissionAttemptKind;
+   url: string;
+@@ -2093,6 +2136,30 @@ export function reserveHttpEmission(input: {
+         reason: `inputTokenCountReserved=${campaign.inputTokenCountAttemptsReserved}+1 max=${campaign.maxInputTokenCountAttempts}`,
+       };
+     }
++    if (qualificationUsdCap(env) != null) {
++      if (campaign.httpAttemptsReserved + 1 > campaign.maxHttpAttempts) {
++        campaign.suspended = true;
++        campaign.suspendReason = "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED";
++        persistCampaignEnvelope(campaign);
++        return {
++          ok: false,
++          reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
++          reason: `httpReserved=${campaign.httpAttemptsReserved}+1 max=${campaign.maxHttpAttempts}`,
++        };
++      }
++      const counted = Math.max(
++        demonstrableInputTokenBound(bodyJson) ?? 0,
++        conservativeBodyTokenEstimate(bodyJson) ?? 0,
++      );
++      const countUsd = qualificationUsdRefusal(env, campaign, counted, 0);
++      if (countUsd) {
++        campaign.suspended = true;
++        campaign.suspendReason = "QUALIFICATION_USD_CEILING";
++        persistCampaignEnvelope(campaign);
++        return countUsd;
++      }
++      campaign.httpAttemptsReserved += 1;
++    }
+     campaign.inputTokenCountAttemptsReserved += 1;
+     persistCampaignEnvelope(campaign);
+     const attemptId = newAttemptId();
+@@ -2333,6 +2400,13 @@ export function reserveHttpEmission(input: {
+       reason: cognitive.reason,
+     };
+   }
++  const usdRefusal = qualificationUsdRefusal(env, campaign, inTok, outTok);
++  if (usdRefusal) {
++    campaign.suspended = true;
++    campaign.suspendReason = "QUALIFICATION_USD_CEILING";
++    persistCampaignEnvelope(campaign);
++    return usdRefusal;
++  }
+   const attemptId = newAttemptId();
+   noteCognitiveEmissionOpened(attemptId, inTok, outTok);
+
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-index 8f56c5503..cca9b4842 100644
+index 8f56c5503..50f25ebc1 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
 @@ -10,6 +10,7 @@ import {
@@ -455,7 +553,7 @@ index 8f56c5503..cca9b4842 100644
        status: "UNKNOWN",
        streamingNotes: "ATTACHMENT_CLARIFY",
        toolCallsObserved: 0,
-@@ -1564,6 +1565,32 @@ export async function runNoraCognitiveTurn(
+@@ -1564,6 +1565,34 @@ export async function runNoraCognitiveTurn(
      return 3;
    })();
 
@@ -475,27 +573,27 @@ index 8f56c5503..cca9b4842 100644
 +          held: probeHeld,
 +        })
 +      : null;
-+  const seededPolicy =
-+    seededFromProbe &&
++  const proposalRefused = seededFromProbe?.reasonCodes.includes(
++    "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
++  );
++  const seededChangesCouple =
++    seededFromProbe != null &&
 +    (seededFromProbe.modelRequested !== probeHeld.modelId ||
-+      seededFromProbe.effortRequested !== probeHeld.effort) &&
-+    !seededFromProbe.reasonCodes.includes(
-+      "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
-+    )
-+      ? seededFromProbe
-+      : null;
++      seededFromProbe.effortRequested !== probeHeld.effort);
++  // A refused proposal stays the segment policy so Studio suspends it.
++  // Comparing only the resolved couple would hide the refusal behind Luna.
++  const seededPolicy =
++    proposalRefused || seededChangesCouple ? seededFromProbe : null;
 +
    const runConductorOnce = (workId: string | null | undefined, forceNew: boolean) =>
      runCognitiveConductor({
      pilotId: input.pilotId,
-@@ -1618,17 +1645,13 @@ export async function runNoraCognitiveTurn(
-         return fallback;
-       };
+@@ -1620,15 +1649,13 @@ export async function runNoraCognitiveTurn(
        let base =
--        segmentIndex === 0 && input.policyOverride
--          ? input.policyOverride
-+        segmentIndex === 0 && (seededPolicy || input.policyOverride)
-+          ? seededPolicy ?? input.policyOverride!
+         segmentIndex === 0 && input.policyOverride
+           ? input.policyOverride
++          : segmentIndex === 0 && seededPolicy
++            ? seededPolicy
            : restitutionPhase
              ? resolveContinuityCognitivePolicy({
                  seed,
@@ -509,7 +607,7 @@ index 8f56c5503..cca9b4842 100644
                  proposal,
                  held,
                })
-@@ -1636,10 +1659,7 @@ export async function runNoraCognitiveTurn(
+@@ -1636,10 +1663,7 @@ export async function runNoraCognitiveTurn(
                ? resolveContinuityCognitivePolicy({
                    seed,
                    profileHint: "investigation",
@@ -521,7 +619,7 @@ index 8f56c5503..cca9b4842 100644
                    proposal,
                    held,
                  })
-@@ -1647,10 +1667,7 @@ export async function runNoraCognitiveTurn(
+@@ -1647,10 +1671,7 @@ export async function runNoraCognitiveTurn(
                  ? resolveContinuityCognitivePolicy({
                      seed,
                      profileHint: "simple",
@@ -533,7 +631,7 @@ index 8f56c5503..cca9b4842 100644
                      proposal,
                      held,
                    })
-@@ -1841,7 +1858,10 @@ export async function runNoraCognitiveTurn(
+@@ -1841,7 +1862,10 @@ export async function runNoraCognitiveTurn(
            work.state.proposedCognitiveModel ?? policy.modelRequested;
          const refusedEffort =
            work.state.proposedCognitiveEffort ?? policy.effortRequested;
@@ -545,7 +643,16 @@ index 8f56c5503..cca9b4842 100644
          const suspendQualification = unavailableQualification(
            "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
          );
-@@ -1926,7 +1946,7 @@ export async function runNoraCognitiveTurn(
+@@ -1892,6 +1916,8 @@ export async function runNoraCognitiveTurn(
+           qualification: suspendQualification,
+           investigation: {
+             ...work.state,
++            proposedCognitiveModel: null,
++            proposedCognitiveEffort: null,
+             remainingWork: [
+               ...work.state.remainingWork,
+               `Allocation refusée sans substitution silencieuse: ${refusedModel}@${refusedEffort}`,
+@@ -1926,7 +1952,7 @@ export async function runNoraCognitiveTurn(
          !probeConsumed &&
          !hasPriorAcquis &&
          !attachmentProbeUsed &&
@@ -554,7 +661,7 @@ index 8f56c5503..cca9b4842 100644
        ) {
          probeConsumed = true;
          reply = probeReply;
-@@ -2088,7 +2108,8 @@ export async function runNoraCognitiveTurn(
+@@ -2088,7 +2114,8 @@ export async function runNoraCognitiveTurn(
            reply.usage?.provenance !== "substituted-accounting";
        }
        const observedProposal = reply.qualification?.proposedCognitiveModel ?? null;
@@ -564,7 +671,7 @@ index 8f56c5503..cca9b4842 100644
          try {
            const { appendActivityEvent } = await import("./activity-projection");
            await appendActivityEvent({
-@@ -2099,13 +2120,13 @@ export async function runNoraCognitiveTurn(
+@@ -2099,13 +2126,13 @@ export async function runNoraCognitiveTurn(
              phase: "allocation.proposal",
              nature: "OBSERVED",
              status: "COMPLETED",
@@ -580,7 +687,7 @@ index 8f56c5503..cca9b4842 100644
              },
            });
          } catch {
-@@ -2185,11 +2206,19 @@ export async function runNoraCognitiveTurn(
+@@ -2185,11 +2212,30 @@ export async function runNoraCognitiveTurn(
              interruptLiftedByPilot: resume.interruptLiftedByPilot,
            })
          : null;
@@ -594,18 +701,29 @@ index 8f56c5503..cca9b4842 100644
 +      // the remaining work, still inside this invocation.
 +      const proposedModel = reply.qualification?.proposedCognitiveModel ?? null;
 +      const proposedEffort = reply.qualification?.proposedCognitiveEffort ?? null;
-+      const resourceChange =
-+        (proposedModel != null && proposedModel !== policy.modelRequested) ||
-+        (proposedEffort != null && proposedEffort !== policy.effortRequested);
++      const nextCouple = resolveContinuityCognitivePolicy({
++        seed: work.objective || input.userText,
++        proposal: { modelId: proposedModel, effort: proposedEffort },
++        held: {
++          modelId: policy.modelRequested,
++          effort: policy.effortRequested,
++        },
++      });
++      const admittedChange =
++        !nextCouple.reasonCodes.includes(
++          "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
++        ) &&
++        (nextCouple.modelRequested !== policy.modelRequested ||
++          nextCouple.effortRequested !== policy.effortRequested);
 +      const continueWork =
 +        !technicalFailure &&
 +        !technicalBoundary &&
 +        reply.qualification?.workDisposition === "CONTINUE" &&
-+        resourceChange;
++        admittedChange;
        const usage = usageFromReply(reply);
        const remainder = segmentTokenRemainder({
          replyUsesDurableIncorporation,
-@@ -2238,6 +2267,7 @@ export async function runNoraCognitiveTurn(
+@@ -2238,6 +2284,7 @@ export async function runNoraCognitiveTurn(
                    usage.outputTokens,
                  ),
            limits: [
@@ -614,10 +732,31 @@ index 8f56c5503..cca9b4842 100644
                ? ["COGNITIVE_USAGE_UNRECONCILED"]
                : []),
 diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-index b399e73c0..d0f8ab1cb 100644
+index b399e73c0..9e6f0f7d9 100644
 --- a/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
 +++ b/projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-@@ -154,6 +154,23 @@ export function finOpsSliceModelLabel(
+@@ -67,11 +67,19 @@ export function filterBillableFinOpsRows<T extends { limitsJson?: string[] | nul
+ export function effectiveFinOpsProjectId(input: {
+   observationProjectId?: string | null;
+   workProjectId?: string | null;
++  /**
++   * Project of the conversational turn. Used only when the observation and the
++   * work both have no project. A contradiction with either of them is ignored
++   * here: the caller must not pass a turn project in that case.
++   */
++  turnProjectId?: string | null;
+ }): string | null {
+   const obs = input.observationProjectId?.trim() || null;
+   const work = input.workProjectId?.trim() || null;
++  const turn = input.turnProjectId?.trim() || null;
+   if (obs && work && obs !== work) return null;
+-  return work ?? obs ?? null;
++  if (obs || work) return work ?? obs;
++  return turn;
+ }
+
+ /**
+@@ -154,6 +162,23 @@ export function finOpsSliceModelLabel(
  }
 
  /** Subtext under « Couverture mesure » — avoids 100 % / 0 % estimation mismatch without lying. */
@@ -642,10 +781,60 @@ index b399e73c0..d0f8ab1cb 100644
    totalRequests: number;
    measuredRequests: number;
 diff --git a/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts b/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
-index b79a358d2..ec88fd7ce 100644
+index b79a358d2..faed87dcc 100644
 --- a/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/finops/usage-read-service.ts
-@@ -101,8 +101,18 @@ function baseObservationWhere(
+@@ -2,6 +2,8 @@ import { and, desc, eq, gte, ilike, inArray, or, sql } from "drizzle-orm";
+ import { db } from "@/db/client";
+ import {
+   cognitiveWorks,
++  conversationTurnCommands,
++  conversations,
+   projects,
+   providerUsageObservations,
+ } from "@/db/schema";
+@@ -20,6 +22,7 @@ import {
+   projectFinOpsWorkMeasures,
+   finOpsConfirmedValueLabel,
+   finOpsModelDisplayLabel,
++  finOpsOperationLabel,
+   finOpsSliceModelLabel,
+   isFinOpsWorkAttributionConflict,
+   sumBillableProviderRequests,
+@@ -93,16 +96,50 @@ function baseObservationWhere(
+             inArray(providerUsageObservations.cognitiveWorkId, worksOnA),
+           )
+         : null;
++    const viaTurn = sql`EXISTS (
++      SELECT 1
++      FROM conversation_turn_commands t
++      INNER JOIN conversations c ON c.id = t.conversation_id
++      LEFT JOIN cognitive_works w ON w.id = ${providerUsageObservations.cognitiveWorkId}
++      WHERE t.id = ${providerUsageObservations.turnId}
++        AND t.owner_pilot_id = ${providerUsageObservations.ownerPilotId}
++        AND c.owner_pilot_id = ${providerUsageObservations.ownerPilotId}
++        AND c.project_id = ${input.projectId}
++        AND ${providerUsageObservations.projectId} IS NULL
++        AND (
++          ${providerUsageObservations.cognitiveWorkId} IS NULL
++          OR w.project_id IS NULL
++        )
++        AND (
++          ${providerUsageObservations.conversationId} IS NULL
++          OR ${providerUsageObservations.conversationId} = t.conversation_id
++        )
++        AND (w.id IS NULL OR w.owner_pilot_id = t.owner_pilot_id)
++        AND (w.project_id IS NULL OR w.project_id = c.project_id)
++    )`;
+     conditions.push(
+-      viaWorkNullObs ? or(directConcordant, viaWorkNullObs)! : directConcordant!,
++      or(
++        viaWorkNullObs ? or(directConcordant, viaWorkNullObs)! : directConcordant!,
++        viaTurn,
++      )!,
+     );
+   }
+   if (input.model) {
      const pattern = `%${input.model}%`;
      conditions.push(
        or(
@@ -666,7 +855,73 @@ index b79a358d2..ec88fd7ce 100644
        )!,
      );
    }
-@@ -228,18 +238,33 @@ export async function loadFinOpsFilterOptions(pilotId: string) {
+@@ -203,21 +240,65 @@ async function loadObservations(
+     )
+     .orderBy(desc(providerUsageObservations.createdAt));
+   if (!input.projectId) return rows;
++  const turnById = await loadStrictTurnProjects(pilotId, rows);
+   // Defense in depth — drop residual conflicts (obs≠work) and multi-scope works.
+   return rows.filter((r) => {
+     if (r.cognitiveWorkId && conflictWorkIds.has(r.cognitiveWorkId)) return false;
+     const workPid = r.cognitiveWorkId
+       ? workProjectById.get(r.cognitiveWorkId) ?? null
+       : null;
++    const turn = r.turnId ? turnById.get(r.turnId) : undefined;
++    const turnProject =
++      turn &&
++      !r.projectId &&
++      !workPid &&
++      (!r.conversationId || r.conversationId === turn.conversationId)
++        ? turn.projectId
++        : null;
+     return (
+       effectiveFinOpsProjectId({
+         observationProjectId: r.projectId,
+         workProjectId: workPid,
++        turnProjectId: turnProject,
+       }) === input.projectId
+     );
+   });
+ }
+
++async function loadStrictTurnProjects(
++  pilotId: string,
++  rows: ObservationRow[],
++): Promise<Map<string, { conversationId: string; projectId: string | null }>> {
++  const turnIds = [...new Set(rows.flatMap((row) => (row.turnId ? [row.turnId] : [])))];
++  const out = new Map<string, { conversationId: string; projectId: string | null }>();
++  if (turnIds.length === 0) return out;
++  const found = await db
++    .select({
++      turnId: conversationTurnCommands.id,
++      conversationId: conversationTurnCommands.conversationId,
++      projectId: conversations.projectId,
++    })
++    .from(conversationTurnCommands)
++    .innerJoin(
++      conversations,
++      eq(conversations.id, conversationTurnCommands.conversationId),
++    )
++    .where(
++      and(
++        inArray(conversationTurnCommands.id, turnIds),
++        eq(conversationTurnCommands.ownerPilotId, pilotId),
++        eq(conversations.ownerPilotId, pilotId),
++      ),
++    );
++  for (const row of found) {
++    out.set(row.turnId, {
++      conversationId: row.conversationId,
++      projectId: row.projectId,
++    });
++  }
++  return out;
++}
++
+ export async function loadFinOpsFilterOptions(pilotId: string) {
+   const lane = studioLane();
+   const projectRows = await db
+@@ -228,18 +309,33 @@ export async function loadFinOpsFilterOptions(pilotId: string) {
 
    const modelRows = await db
      .select({
@@ -703,6 +958,125 @@ index b79a358d2..ec88fd7ce 100644
      );
 
    return {
+@@ -790,6 +886,38 @@ export async function loadFinOpsWorks(
+     };
+   });
+
++  const autonomous = new Map<string, ObservationRow[]>();
++  for (const row of rows) {
++    if (row.cognitiveWorkId || !isBillableFinOpsObservationRow(row)) continue;
++    const key = row.operation?.trim() || "__sans_operation__";
++    const list = autonomous.get(key) ?? [];
++    list.push(row);
++    autonomous.set(key, list);
++  }
++  for (const [operation, slice] of autonomous) {
++    const last = slice[0]?.createdAt ?? new Date();
++    items.push({
++      cognitiveWorkId: `svc:${encodeURIComponent(operation)}`,
++      title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
++      projectId: input.projectId ?? null,
++      projectName: null,
++      modelsLabel: uniqueModelsLabel(
++        slice.map((row) =>
++          finOpsModelDisplayLabel({
++            modelApplied: row.modelApplied,
++            modelRequested: row.modelRequested,
++          }),
++        ),
++      ),
++      tokens: aggregateTokenTotal(slice),
++      estimatedCostUsd: aggregateEstimatedCost(slice),
++      statusLabel: operation.startsWith("nora.")
++        ? "Sans travail cognitif"
++        : "Service autonome",
++      lastObservedAt: last.toISOString(),
++    });
++  }
++
+   items.sort(
+     (a, b) =>
+       new Date(b.lastObservedAt).getTime() - new Date(a.lastObservedAt).getTime(),
+@@ -845,6 +973,9 @@ export async function loadFinOpsWorkDetail(
+   pilotId: string,
+   cognitiveWorkId: string,
+ ): Promise<FinOpsWorkDetailDto> {
++  if (cognitiveWorkId.startsWith("svc:")) {
++    return loadAutonomousServiceDetail(pilotId, cognitiveWorkId);
++  }
+   const work = (
+     await db
+       .select({
+@@ -976,6 +1107,69 @@ export async function loadFinOpsWorkDetail(
+   };
+ }
+
++async function loadAutonomousServiceDetail(
++  pilotId: string,
++  cognitiveWorkId: string,
++): Promise<FinOpsWorkDetailDto> {
++  const operation = decodeURIComponent(cognitiveWorkId.slice(4));
++  const lane = studioLane();
++  const operationWhere =
++    operation === "__sans_operation__"
++      ? sql`${providerUsageObservations.operation} IS NULL OR ${providerUsageObservations.operation} = ''`
++      : eq(providerUsageObservations.operation, operation);
++  const rows = await db
++    .select()
++    .from(providerUsageObservations)
++    .where(
++      and(
++        eq(providerUsageObservations.ownerPilotId, pilotId),
++        sql`${providerUsageObservations.cognitiveWorkId} IS NULL`,
++        operationWhere,
++        sql`(${providerUsageObservations.lane} IS NULL OR ${providerUsageObservations.lane} = ${lane})`,
++      ),
++    )
++    .orderBy(desc(providerUsageObservations.createdAt));
++  if (rows.length === 0) throw new StudioError("NOT_FOUND", "Service introuvable");
++  const billableRows = filterBillableFinOpsRows(rows);
++  const measures = projectFinOpsWorkMeasures(rows);
++  const providerRequestsTotal = sumBillableProviderRequests(billableRows);
++  return {
++    cognitiveWorkId,
++    title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
++    projectId: null,
++    projectName: null,
++    statusLabel: operation.startsWith("nora.")
++      ? "Sans travail cognitif"
++      : "Service autonome",
++    kpis: {
++      estimatedCostUsd: aggregateEstimatedCost(rows),
++      totalTokens: aggregateTokenTotal(rows),
++      providerRequests:
++        billableRows.length === 0
++          ? { kind: "empty" }
++          : providerRequestsTotal > 0
++            ? { kind: "known", value: providerRequestsTotal }
++            : { kind: "unknown", reason: "Requêtes non observées" },
++      segmentCount: { kind: "empty" },
++    },
++    measures,
++    segments: [],
++    timeline: billableRows.map((row) => ({
++      id: row.id,
++      at: row.createdAt.toISOString(),
++      operation: row.operation,
++      model: finOpsModelDisplayLabel({
++        modelApplied: row.modelApplied,
++        modelRequested: row.modelRequested,
++      }),
++      status: row.status,
++      costCoverage: row.costCoverage,
++    })),
++    tariffVersion: rows.find((row) => row.tariffVersion)?.tariffVersion ?? null,
++    accountingScopes: groupAccountingScopes(rows),
++  };
++}
++
+ function groupAccountingScopes(
+   rows: Array<{
+     accountingScopeId?: string | null;
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-c16-cognitive-integration.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-c16-cognitive-integration.test.ts
 index 1f6305f01..5d30833be 100644
 --- a/projects/sfia-studio-next/web/tests/unit/ml5-c16-cognitive-integration.test.ts
@@ -731,6 +1105,146 @@ index 1f6305f01..5d30833be 100644
      });
      openOrResumeCognitiveWork.mockImplementation(async () => ({
        work: {
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-c2-c4-restitution-conductor.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-c2-c4-restitution-conductor.test.ts
+index 43034757b..d07324b99 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-c2-c4-restitution-conductor.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-c2-c4-restitution-conductor.test.ts
+@@ -3,7 +3,10 @@
+  * discarding restitution headroom; without acquis, soft-stop suspends.
+  */
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+-import { evaluateGlobalResourceEnvelope } from "@/domains/conversation/cognitive-work";
++import {
++  evaluateGlobalResourceEnvelope,
++  mergeCheckpointResources,
++} from "@/domains/conversation/cognitive-work";
+ import { buildResourceContinuitySuspendMessage } from "@/domains/conversation/cognitive-policy";
+ import {
+   createEmptyInvestigation,
+@@ -11,6 +14,7 @@ import {
+ } from "@/domains/conversation/investigation-state";
+
+ const openOrResumeCognitiveWork = vi.fn();
++const getCognitiveWork = vi.fn();
+ const heartbeatCognitiveWork = vi.fn();
+ const checkpointCognitiveWork = vi.fn();
+ const releaseCognitiveWorkLease = vi.fn();
+@@ -20,6 +24,7 @@ vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
+   return {
+     ...actual,
+     openOrResumeCognitiveWork: (...args: unknown[]) => openOrResumeCognitiveWork(...args),
++    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
+     heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
+     checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
+     releaseCognitiveWorkLease: (...args: unknown[]) => releaseCognitiveWorkLease(...args),
+@@ -56,6 +61,11 @@ describe("ML5 C2/C4 — restitution phase conductor", () => {
+     process.env.SFIA_COGNITIVE_MAX_SEGMENTS = ENVELOPE_ENV.SFIA_COGNITIVE_MAX_SEGMENTS;
+
+     let revision = 1;
++    const stored = new Map<string, Record<string, unknown>>();
++    const remember = (work: Record<string, unknown>) => {
++      stored.set(String(work.id), work);
++      return work;
++    };
+     const baseWork = {
+       id: "cgw_restitution",
+       ownerPilotId: "pilot",
+@@ -73,29 +83,42 @@ describe("ML5 C2/C4 — restitution phase conductor", () => {
+       production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
+       interruptCause: null as string | null,
+     };
+-    openOrResumeCognitiveWork.mockImplementation(async () => ({
+-      work: { ...baseWork, revision },
+-      resumed: false,
+-      ownerToken: "tok",
+-    }));
++    getCognitiveWork.mockImplementation(async (input: { workId: string }) => {
++      return stored.get(input.workId) ?? null;
++    });
++    openOrResumeCognitiveWork.mockImplementation(async () => {
++      const work = remember({ ...baseWork, revision });
++      return { work, resumed: false, ownerToken: "tok" };
++    });
+     heartbeatCognitiveWork.mockResolvedValue(true);
+     checkpointCognitiveWork.mockImplementation(
+       async (input: {
++        workId: string;
+         expectedRevision: number;
+         state: unknown;
+-        resources: unknown;
++        resources: { segmentCalls?: number; limits?: string[] };
++        tokenRemainder?: { inputTokens?: number | null; outputTokens?: number | null } | null;
+         production: unknown;
+         status?: string;
+       }) => {
++        const current = (stored.get(input.workId) ?? baseWork) as {
++          resources: { segmentCalls?: number; limits?: string[] };
++        };
+         revision = input.expectedRevision + 1;
+-        return {
++        const next = remember({
+           ...baseWork,
++          id: input.workId,
+           revision,
+           status: input.status ?? "RUNNING",
+           state: input.state,
+-          resources: input.resources,
++          resources: mergeCheckpointResources(
++            current.resources as never,
++            input.resources as never,
++            input.tokenRemainder,
++          ),
+           production: input.production,
+-        };
++        });
++        return next;
+       },
+     );
+     releaseCognitiveWorkLease.mockResolvedValue(undefined);
+@@ -173,24 +196,26 @@ describe("ML5 C2/C4 — restitution phase conductor", () => {
+   });
+
+   it("soft-stop without acquis suspends without RESTITUTION_PHASE", async () => {
++    const work = {
++      id: "cgw_no_acquis",
++      ownerPilotId: "pilot",
++      preparationId: "prep",
++      projectId: null,
++      conversationId: null,
++      status: "RUNNING" as const,
++      revision: 2,
++      ownerToken: "tok",
++      leaseUntil: new Date(Date.now() + 60_000),
++      objective: "vide",
++      expectedOutcome: null,
++      state: createEmptyInvestigation("vide"),
++      resources: { segmentCalls: 0, limits: [] as string[] },
++      production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
++      interruptCause: null,
++    };
++    getCognitiveWork.mockResolvedValue(work);
+     openOrResumeCognitiveWork.mockImplementation(async () => ({
+-      work: {
+-        id: "cgw_no_acquis",
+-        ownerPilotId: "pilot",
+-        preparationId: "prep",
+-        projectId: null,
+-        conversationId: null,
+-        status: "RUNNING" as const,
+-        revision: 2,
+-        ownerToken: "tok",
+-        leaseUntil: new Date(Date.now() + 60_000),
+-        objective: "vide",
+-        expectedOutcome: null,
+-        state: createEmptyInvestigation("vide"),
+-        resources: { segmentCalls: 0, limits: [] as string[] },
+-        production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
+-        interruptCause: null,
+-      },
++      work,
+       resumed: true,
+       ownerToken: "tok",
+     }));
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-cognitive-resource-suspend-turn.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-cognitive-resource-suspend-turn.test.ts
 index 6e1a82842..8aa2a0473 100644
 --- a/projects/sfia-studio-next/web/tests/unit/ml5-cognitive-resource-suspend-turn.test.ts
@@ -768,8 +1282,50 @@ index 6e1a82842..8aa2a0473 100644
      openOrResumeCognitiveWork.mockImplementation(async () => ({
        work: { ...baseWork, revision },
        resumed: true,
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-finops-tariff-resolve.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-finops-tariff-resolve.test.ts
+index 9c945ee08..97cec2318 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-finops-tariff-resolve.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-finops-tariff-resolve.test.ts
+@@ -3,6 +3,7 @@ import {
+   estimateCostUsd,
+   resolveTariffModel,
+ } from "@/domains/conversation/usage-accounting";
++import { conservativeAdmittedReservationUsd } from "@/domains/conversation/cognitive-resources/tariff-catalog";
+
+ describe("ML5 FinOps tariff model resolution", () => {
+   it("falls back from UNVERIFIED sentinel to modelRequested", () => {
+@@ -46,4 +47,29 @@ describe("ML5 FinOps tariff model resolution", () => {
+     expect(cost.estimatedCostUsd).toBeNull();
+     expect(cost.costCoverage).toBe("UNKNOWN");
+   });
++
++  it("prices a qualification reservation at Sol uncached rates", () => {
++    const atCeiling = conservativeAdmittedReservationUsd({
++      committedInputTokens: 0,
++      committedOutputTokens: 200_000,
++      reservedInputTokens: 0,
++      reservedOutputTokens: 0,
++    });
++    expect(atCeiling).toBeCloseTo(2, 6);
++    const over = conservativeAdmittedReservationUsd({
++      committedInputTokens: 0,
++      committedOutputTokens: 200_000,
++      reservedInputTokens: 0,
++      reservedOutputTokens: 1,
++    });
++    expect(over).toBeGreaterThan(2);
++    const doubled = conservativeAdmittedReservationUsd({
++      committedInputTokens: 0,
++      committedOutputTokens: 0,
++      reservedInputTokens: 1_000,
++      reservedOutputTokens: 0,
++      doubleReservedInput: true,
++    });
++    expect(doubled).toBeCloseTo(0.004, 6);
++  });
+ });
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
-index 2a87488a2..88f6b90ad 100644
+index 2a87488a2..5a2910f64 100644
 --- a/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ml5-finops-usage-projection.test.ts
 @@ -15,6 +15,7 @@ import {
@@ -780,10 +1336,33 @@ index 2a87488a2..88f6b90ad 100644
    finOpsModelDisplayLabel,
    effectiveFinOpsProjectId,
    effectiveFinOpsProjectIdForWork,
-@@ -186,6 +187,22 @@ describe("ML5 E06 — FinOps usage projection", () => {
+@@ -186,6 +187,45 @@ describe("ML5 E06 — FinOps usage projection", () => {
      expect(formatModelBreakdownCost({ costUsd: 1.2, coverage: "PARTIAL" })).toContain("1,20");
    });
 
++  it("uses a turn project only when the observation and the work have none", () => {
++    expect(
++      effectiveFinOpsProjectId({
++        observationProjectId: null,
++        workProjectId: null,
++        turnProjectId: "proj_a",
++      }),
++    ).toBe("proj_a");
++    expect(
++      effectiveFinOpsProjectId({
++        observationProjectId: "proj_b",
++        workProjectId: null,
++        turnProjectId: "proj_a",
++      }),
++    ).toBe("proj_b");
++    expect(
++      effectiveFinOpsProjectId({
++        observationProjectId: "proj_b",
++        workProjectId: "proj_a",
++      }),
++    ).toBeNull();
++  });
++
 +  it("labels known provider operations without inventing a purpose", () => {
 +    expect(finOpsOperationLabel("nora.generate_reply")).toBe(
 +      "Génération d'une réponse par Nora",
@@ -804,10 +1383,26 @@ index 2a87488a2..88f6b90ad 100644
      const sub = finOpsMeasureCoverageSubtext({
        totalRequests: 4,
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-luna-first-allocation.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-luna-first-allocation.test.ts
-index aeb597ee1..2dd16576b 100644
+index aeb597ee1..7accd809b 100644
 --- a/projects/sfia-studio-next/web/tests/unit/ml5-luna-first-allocation.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ml5-luna-first-allocation.test.ts
-@@ -82,7 +82,7 @@ describe("DEV Luna-first allocation path", () => {
+@@ -30,13 +30,14 @@ function reply(partial: {
+   model?: "gpt-6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol";
+   effort?: "low" | "medium" | "high";
+   disposition?: "CONTINUE" | "COMPLETE";
++  requested?: "gpt-6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol";
+ }): NoraGenerateResult {
+   return {
+     content: "Réponse du segment.",
+     status: "COMPLETE",
+     generationId: "gen_alloc",
+     mode: "deterministic-fixture",
+-    modelRequested: "gpt-6-luna",
++    modelRequested: partial.requested ?? "gpt-6-luna",
+     modelApplied: null,
+     effortRequested: "medium",
+     effortApplied: null,
+@@ -82,11 +83,13 @@ describe("DEV Luna-first allocation path", () => {
      process.env.SFIA_COGNITIVE_ADMISSION_MODE = "operational";
      process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
      listCognitiveWorksForPreparation.mockResolvedValue([]);
@@ -816,41 +1411,119 @@ index aeb597ee1..2dd16576b 100644
      heartbeatCognitiveWork.mockResolvedValue(true);
      releaseCognitiveWorkLease.mockResolvedValue(undefined);
      const works = new Map<string, Record<string, unknown>>();
-@@ -151,30 +151,46 @@ describe("DEV Luna-first allocation path", () => {
+-    openOrResumeCognitiveWork.mockImplementation(async () => {
++    openOrResumeCognitiveWork.mockImplementation(async (args: { workId?: string | null }) => {
++      const existing = args.workId ? works.get(args.workId) : undefined;
++      if (existing) return { work: existing, resumed: true, ownerToken: "tok" };
+       const work = {
+         id: "cgw_luna",
+         ownerPilotId: "pilot",
+@@ -132,7 +135,10 @@ describe("DEV Luna-first allocation path", () => {
+     }
+   });
+
+-  async function turn(generate: (input: NoraGenerateInput) => Promise<NoraGenerateResult>) {
++  async function turn(
++    generate: (input: NoraGenerateInput) => Promise<NoraGenerateResult>,
++    workId?: string,
++  ) {
+     const { runNoraCognitiveTurn } = await import(
+       "@/domains/conversation/run-nora-cognitive-turn"
+     );
+@@ -141,6 +147,7 @@ describe("DEV Luna-first allocation path", () => {
+       preparationId: "prep",
+       projectId: "proj",
+       conversationId: "conv",
++      workId,
+       turnCommandId: "tcmd_alloc",
+       userText: "Quelle heure est-il à Paris ?",
+       contextSnippets: [],
+@@ -151,49 +158,130 @@ describe("DEV Luna-first allocation path", () => {
      });
    }
 
 -  it("keeps the initial Luna admission when a later model is proposed", async () => {
-+  it("finishes a simple request on Luna without a second call", async () => {
++  it("holds the current couple when the proposal is refused", async () => {
      const seen: string[] = [];
++    const result = await turn(async (input) => {
++      seen.push(
++        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
++      );
++      return reply({ model: "gpt-6-luna", effort: "high", disposition: "CONTINUE" });
++    });
++    expect(seen).toEqual(["gpt-6-luna@medium"]);
++    expect(result.conductor?.suspended).toBe(false);
++  });
++
++  it("resumes the admitted couple without replaying the proposal", async () => {
++    const first: string[] = [];
      await turn(async (input) => {
 -      const policy = input.policyOverride;
 -      seen.push(`${policy?.modelRequested}@${policy?.effortRequested}`);
 -      if (seen.length === 1) {
 -        expect(policy?.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_DEV");
 -        return reply({ model: "gpt-6.1-terra", effort: "medium", disposition: "CONTINUE" });
--      }
-+      seen.push(
++      first.push(
 +        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
 +      );
-       return reply({ disposition: "COMPLETE" });
++      if (first.length === 1) {
++        return reply({
++          model: "gpt-6.1-terra",
++          effort: "medium",
++          disposition: "CONTINUE",
++          requested: "gpt-6-luna",
++        });
+       }
+-      return reply({ disposition: "COMPLETE" });
++      return reply({ disposition: "COMPLETE", requested: "gpt-6.1-terra" });
      });
-     expect(seen).toEqual(["gpt-6-luna@medium"]);
+-    expect(seen).toEqual(["gpt-6-luna@medium"]);
++    expect(first).toEqual(["gpt-6-luna@medium", "gpt-6.1-terra@medium"]);
++    listCognitiveWorksForPreparation.mockResolvedValue([
++      {
++        id: "cgw_luna",
++        status: "RUNNING",
++        ownerPilotId: "pilot",
++        preparationId: "prep",
++        state: createEmptyInvestigation("Répondre"),
++      },
++    ]);
++    const second: string[] = [];
++    await turn(async (input) => {
++      second.push(
++        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
++      );
++      return reply({ disposition: "COMPLETE", requested: "gpt-6.1-terra" });
++    }, "cgw_luna");
++    expect(second).toEqual(["gpt-6.1-terra@medium"]);
 +  });
 
 -    seen.length = 0;
-+  it("keeps the admitted couple when the reply continues without a new proposal", async () => {
++  it("finishes a simple request on Luna without a second call", async () => {
 +    const seen: string[] = [];
      await turn(async (input) => {
        seen.push(
          `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
        );
-+      if (seen.length === 1) {
+-      return reply({ disposition: "CONTINUE" });
++      return reply({ disposition: "COMPLETE" });
+     });
+     expect(seen).toEqual(["gpt-6-luna@medium"]);
+   });
+
+-  it("does not start another generation to apply a proposed effort", async () => {
++  it("keeps the admitted couple when the reply continues without a new proposal", async () => {
+     const seen: string[] = [];
+     await turn(async (input) => {
+       seen.push(
+         `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
+       );
+       if (seen.length === 1) {
+-        return reply({ model: "gpt-6-luna", effort: "low", disposition: "CONTINUE" });
 +        return reply({ model: "gpt-6.1-terra", effort: "medium", disposition: "CONTINUE" });
 +      }
-       return reply({ disposition: "CONTINUE" });
-     });
--    expect(seen).toEqual(["gpt-6-luna@medium"]);
++      return reply({ disposition: "CONTINUE" });
++    });
 +    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6.1-terra@medium"]);
 +  });
 +
@@ -862,33 +1535,32 @@ index aeb597ee1..2dd16576b 100644
 +      if (seen.length === 1) {
 +        expect(policy?.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_DEV");
 +        return reply({ model: "gpt-6.1-terra", effort: "medium", disposition: "CONTINUE" });
-+      }
-+      return reply({ disposition: "COMPLETE" });
-+    });
-+    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6.1-terra@medium"]);
-   });
-
--  it("does not start another generation to apply a proposed effort", async () => {
-+  it("applies an effort-only proposal on the next segment of the same turn", async () => {
-     const seen: string[] = [];
-     await turn(async (input) => {
-       seen.push(
-@@ -185,15 +201,32 @@ describe("DEV Luna-first allocation path", () => {
        }
        return reply({ disposition: "COMPLETE" });
      });
 -    expect(seen).toEqual(["gpt-6-luna@medium"]);
-+    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6-luna@low"]);
++    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6.1-terra@medium"]);
 +  });
 
 -    seen.length = 0;
-+  it("does not open a segment when the proposal has no remaining work", async () => {
++  it("applies an effort-only proposal on the next segment of the same turn", async () => {
 +    const seen: string[] = [];
      await turn(async (input) => {
--      seen.push(
--        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
--      );
+       seen.push(
+         `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
+       );
 -      return reply({ model: "gpt-6-luna", effort: "high", disposition: "CONTINUE" });
++      if (seen.length === 1) {
++        return reply({ model: "gpt-6-luna", effort: "low", disposition: "CONTINUE" });
++      }
++      return reply({ disposition: "COMPLETE" });
++    });
++    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6-luna@low"]);
++  });
++
++  it("does not open a segment when the proposal has no remaining work", async () => {
++    const seen: string[] = [];
++    await turn(async (input) => {
 +      seen.push(`${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`);
 +      return reply({ model: "gpt-6.2-sol", effort: "high", disposition: "COMPLETE" });
      });
