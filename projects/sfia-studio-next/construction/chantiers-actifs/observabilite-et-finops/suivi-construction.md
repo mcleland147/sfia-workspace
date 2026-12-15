@@ -1,6 +1,10 @@
 # TRA-01 — Suivi de construction
 
-## Checkpoint courant — 15/12/2026 — finition visuelle de l'inspection
+## Checkpoint courant — 15/12/2026 — hiérarchie finale de l'inspection
+
+La chronologie repliée est inchangée. Le détail déplié est compact : entrée, sortie, cache inclus, parts entrée/sortie, puis requêtes, couverture et segment s'il existe. Une observation de durée seule n'est plus une ligne de requête. Le bandeau permanent de la synthèse est retiré. Source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, BUILD_ID `w9ziWDKddsnH5PTcpHq_h`, port 3100, schéma 033, version `0.0.0-dev`. Les réserves comptables, tarifaires, de grain cognitif, d'observations non additives, d'outillage, de PostgreSQL isolé et B1/B2 restent ouvertes. Réception Morris non prononcée.
+
+## Checkpoint — 15/12/2026 — finition visuelle de l'inspection
 
 Correctif de présentation du détail uniquement. Source `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre web `9ebb037e0810243ee3d4def05e525bda3a78866b`, BUILD_ID `VEpCDoir2Xh88EPDR35DU`, port 3100, schéma 033, version `0.0.0-dev`. La synthèse n'est pas rouverte. Les réserves comptables et le grain cognitif restent ouverts pour la qualification intégrée. Réception visuelle Morris non prononcée.
 

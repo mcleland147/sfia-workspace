@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 15/12/2026 — hiérarchie finale de l'inspection FinOps
+
+delivery_id FINOPS-HIERARCHY-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. Source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, BUILD_ID `w9ziWDKddsnH5PTcpHq_h`. Retour arrière : rebuild de `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre `9ebb037e0810243ee3d4def05e525bda3a78866b`, build `VEpCDoir2Xh88EPDR35DU`. RECETTE inchangée : pid 52675, port 3200, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Population PostgreSQL relue : 2068 observations, inchangée par ce correctif. Aucune migration. Aucun appel fournisseur. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 15/12/2026 — finition visuelle de l'inspection FinOps
 
 delivery_id FINOPS-INSPECTION-UX-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. Source `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre web `9ebb037e0810243ee3d4def05e525bda3a78866b`, BUILD_ID `VEpCDoir2Xh88EPDR35DU`. Retour arrière : rebuild de `253fb448219c52fd5cffd82812e3e530c4d3689f`, arbre `96f211b892790db527ae1c3764e283e642ea719f`, build `xEo_pfv8gm825NMoW7out`. RECETTE non modifiée : pid 52675, port 3200, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Aucune migration. Aucun appel fournisseur. Réception Morris NOT PRONOUNCED.

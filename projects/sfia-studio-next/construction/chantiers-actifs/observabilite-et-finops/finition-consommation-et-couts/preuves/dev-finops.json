@@ -2,9 +2,9 @@
   "extractedAt": "2026-12-15T12:42:03Z",
   "environment": "DEV",
   "schemaVersion": "033",
-  "sourceSha": "727e6f78138d81447ee25e139c28ffa000c897c1",
-  "webTree": "9ebb037e0810243ee3d4def05e525bda3a78866b",
-  "buildId": "VEpCDoir2Xh88EPDR35DU",
+  "sourceSha": "26b01252272de49d0eeff3472c1d8f5822966833",
+  "webTree": "da3f1ee15d741b827b0d8a4567fce65bf0bbe237",
+  "buildId": "w9ziWDKddsnH5PTcpHq_h",
   "period": "all DEV rows at extraction, UTC timestamps as stored",
   "sql": "BEGIN READ ONLY;\nSET LOCAL statement_timeout = '60s';\nSET LOCAL lock_timeout = '3s';\n\n-- Executed on sfia-next-dev-pg, database sfia_next_dev, 15 Dec 2026.\n-- One read-only transaction. No SELECT FOR UPDATE. No write.\n-- excluded_project_id = 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\n-- Reason: real Notion synchronization project, including works attached to it.\n\nWITH excluded AS (\n  SELECT 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'::text AS id\n),\nobs AS (\n  SELECT o.*\n  FROM provider_usage_observations o\n  LEFT JOIN cognitive_works w ON w.id = o.cognitive_work_id\n  WHERE COALESCE(o.project_id, '') <> (SELECT id FROM excluded)\n    AND COALESCE(w.project_id, '') <> (SELECT id FROM excluded)\n)\nSELECT o.id, o.created_at, o.observed_at, o.lane, o.operation,\n       o.model_requested, o.model_applied, o.effort_requested, o.effort_applied,\n       o.input_tokens, o.output_tokens, o.cached_input_tokens, o.reasoning_tokens,\n       o.total_tokens, o.provider_requests, o.duration_ms, o.estimated_cost_usd,\n       o.cost_coverage, o.status, o.limits_json, o.tariff_version, o.granularity,\n       o.accounting_scope_id, o.accounting_role, o.segment_index, o.generation_id,\n       o.turn_id, o.conversation_id, o.cognitive_work_id, o.project_id,\n       o.preparation_id, o.owner_pilot_id\nFROM obs o\nORDER BY o.created_at, o.id;\n\nSELECT w.id, w.project_id, w.status, w.objective, w.interrupt_cause,\n       w.state_json::jsonb->>'sufficiency' AS sufficiency,\n       w.production_json::jsonb->>'status' AS production_status,\n       w.created_at, w.updated_at, w.owner_pilot_id\nFROM cognitive_works w\nWHERE COALESCE(w.project_id, '') <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY w.created_at, w.id;\n\nSELECT t.id, t.conversation_id, c.project_id, t.status, t.generation_id,\n       t.created_at, t.owner_pilot_id\nFROM conversation_turn_commands t\nLEFT JOIN conversations c ON c.id = t.conversation_id\nWHERE COALESCE(c.project_id, '') <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY t.created_at, t.id;\n\nSELECT p.id, p.name, p.owner_pilot_id, p.created_at\nFROM projects p\nWHERE p.id <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY p.created_at, p.id;\n\nROLLBACK;",
   "filters": {
@@ -96864,9 +96864,9 @@
       "createdAt": "2026-12-03T08:31:11.965+00:00"
     }
   ],
-  "verifiedAt": "2026-12-15T14:45:00Z",
+  "verifiedAt": "2026-12-15T15:25:00Z",
   "verification": {
-    "executed": "2026-12-15T14:45:00Z",
+    "executed": "2026-12-15T15:25:00Z",
     "transaction": "BEGIN READ ONLY; SET LOCAL statement_timeout=60s; SET LOCAL lock_timeout=3s; ... ROLLBACK",
     "matchedPublishedCorpus": true,
     "firstObservationId": "1e6fd691-44ac-4fb7-8c63-7345c274ccfa",
@@ -96878,6 +96878,7 @@
       "works": 288,
       "turns": 380,
       "projects": 244
-    }
+    },
+    "note": "Population relue identique. Ce correctif ne modifie pas le ledger."
   }
 }
