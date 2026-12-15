@@ -390,10 +390,12 @@
   font-size: 12px;
 }
 
-.finops-1306-table td:nth-child(1) {
-  max-width: 18rem;
-  max-height: 2.8em;
+.finops-1306-title-clip {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
+  max-width: 22rem;
 }
 
 .finops-1306-table td:nth-child(5),

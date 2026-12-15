@@ -435,7 +435,7 @@ function WorksTable({ works, query }: { works: FinOpsWorkListItem[]; query: stri
           <tbody>
             {works.map((w) => (
               <tr key={w.cognitiveWorkId} data-testid={`finops-work-row-${w.cognitiveWorkId}`}>
-                <td title={w.title}>{w.title}</td>
+                <td title={w.title}><span className="finops-1306-title-clip">{w.title}</span></td>
                 <td>{w.projectName ?? "—"}</td>
                 <td>{w.modelsLabel}</td>
                 <td>{cellTokens(w.tokens)}</td>
