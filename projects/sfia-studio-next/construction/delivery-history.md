@@ -1,6 +1,6 @@
 ## ÉTAT COURANT CANDIDAT — 15/12/2026 — ensemble 3 local, non publié
 
-Candidat construit sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`. Le build servi est celui que `qualify:start` produit depuis cette source. Le build de retour arrière `LAgowTj62v4Q-czFB5ZGl` est conservé hors du répertoire servi. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
+Candidat construit sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`. Build DEV servi `HjzD8dGmz7hp_siqJFsBj`, port 3100, schéma 033. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Le build de retour arrière `LAgowTj62v4Q-czFB5ZGl` est conservé hors du répertoire servi. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
 
 Allocation : un travail nominal v0.2 démarre sur Luna medium. Une qualification qui continue et propose un couple différent est admise avant le segment suivant du même tour. Une réponse complète ne relance pas. Une proposition d'effort seul est tracée et appliquée. Un couple refusé sans maintien suspend le travail, sans appel fournisseur et sans substitution. La cause du Luna observé depuis le 9 décembre est le défaut opérationnel Luna-first déjà en place, plus l'arrêt systématique après un segment. `continueWork = false` est déjà présent dans `7d4e83af` ; il est introduit le 4 décembre par `2611d9372`. Le merge de délégation `8bd4c59f` ne l'introduit pas. Le catalogue v0.2 est inchangé depuis la référence du 8 décembre. Les usages Terra et Sol antérieurs correspondent au défaut `legacy_sol` ou à un autre chemin, pas à une escalade adaptative démontrée.
 
