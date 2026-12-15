@@ -391,7 +391,9 @@
 }
 
 .finops-1306-table td:nth-child(1) {
-  max-width: 22rem;
+  max-width: 18rem;
+  max-height: 2.8em;
+  overflow: hidden;
 }
 
 .finops-1306-table td:nth-child(5),
