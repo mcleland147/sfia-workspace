@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 15/12/2026 — correctif continuité cognitive Atlas (candidat DEV)
+
+delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. PATCH compatible, `0.0.0-dev`, NO RELEASE, NOT MERGED, RECETTE non livrée. Périmètre : ATLAS-001 (carte Projet), ATLAS-002 (traçabilité allocation complémentaire), ATLAS-004 (rattachement, saturation enveloppe, `sourceEvidence`, restitution clarification), diagnostic read-only ATLAS-003. Gates : READY FOR CHATGPT TECHNICAL REVIEW — ATLAS-004 reste OPEN jusqu’au retest RECETTE Morris. HEAD de publication et SHA runtime DEV à renseigner après commit/push de ce cycle.
+
 ## ÉTAT COURANT — 15/12/2026 — réception Morris et intégration Git autorisée
 
 **MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES** (15/12/2026). Candidat reçu inchangé : code `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, schéma 033 sur DEV (:3100) et RECETTE (:3200). **INTEGRATION AUTHORIZED — MERGE PENDING** sous gates CI ; aucun merge prononcé dans cette entrée tant que la PR n’est pas qualifiée. Réserves cognitives Morris du 15/12 (proportionnalité des restitutions sur projets matures ; continuité LIVE Procura non établie — exit N08) : acceptées pour l’intégration, non diagnostiquées. Réserves techniques : B1/B2, C1, FIN-05, complétude financière, CONF-EXPORT, performance — registre inchangé. NOT MERGED. NO RELEASE.

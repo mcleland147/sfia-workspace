@@ -163,6 +163,15 @@ export function ActivityChronology(props: {
             <span>Modèle appliqué</span>
             <span>{view.resources.appliedModel || "non attesté"}</span>
           </p>
+          {view.resources.complementary?.map((row, index) => (
+            <p key={`complementary-${index}`}>
+              <span>Ressource complémentaire admise</span>
+              <span>
+                {row.admittedModel}
+                {row.effortLabel ? ` · effort ${row.effortLabel}` : ""}
+              </span>
+            </p>
+          ))}
         </div>
       ) : null}
     </div>

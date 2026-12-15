@@ -85,12 +85,31 @@ export function qualifiedAttachment(input: {
   };
 }
 
+/**
+ * Prep-only works without project_id stay valid for sas continuity,
+ * but must not appear as resume targets inside an active project conversation.
+ */
+export function filterWorksEligibleForAttachmentResume(
+  works: Array<{ id: string; status: string; projectId?: string | null }>,
+  ctx: { projectId?: string | null },
+): Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }> {
+  const projectId = ctx.projectId?.trim() || null;
+  return works.filter((work) => {
+    if (projectId && !work.projectId) return false;
+    return true;
+  });
+}
+
 export function attachmentResumeChoices(input: {
   userText: string;
-  works: Array<{ id: string; status: string; objective?: string | null }>;
+  works: Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }>;
+  projectId?: string | null;
 }): NonNullable<NoraTurnQualification["continueChoices"]> {
   const text = input.userText.trim();
   if (!text) return [];
+  const eligible = filterWorksEligibleForAttachmentResume(input.works, {
+    projectId: input.projectId,
+  });
   const choices: NonNullable<NoraTurnQualification["continueChoices"]> = [
     {
       id: "attach_independent",
@@ -99,7 +118,7 @@ export function attachmentResumeChoices(input: {
       forceNewCognitiveWork: true,
     },
   ];
-  for (const work of input.works) {
+  for (const work of eligible) {
     if (choices.length >= 6) break;
     if (work.status !== "OPEN" && work.status !== "RUNNING" && work.status !== "SUSPENDED") {
       continue;
@@ -117,7 +136,8 @@ export function attachmentResumeChoices(input: {
 
 export function attachmentLimitQualification(input: {
   userText: string;
-  works: Array<{ id: string; status: string; objective?: string | null }>;
+  works: Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }>;
+  projectId?: string | null;
   kind: "technical" | "clarify";
 }): NoraTurnQualification {
   return {
@@ -133,6 +153,10 @@ export function attachmentLimitQualification(input: {
       input.kind === "clarify"
         ? ATTACHMENT_SEMANTIC_CLARIFY
         : ATTACHMENT_TECHNICAL_LIMIT,
-    continueChoices: attachmentResumeChoices(input),
+    continueChoices: attachmentResumeChoices({
+      userText: input.userText,
+      works: input.works,
+      projectId: input.projectId,
+    }),
   };
 }

@@ -40,6 +40,7 @@ import {
 import {
   ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
   attachmentLimitQualification,
+  filterWorksEligibleForAttachmentResume,
 } from "./cognitive-work-attachment";
 import {
   generateNoraReply,
@@ -877,12 +878,79 @@ export function continueAfterTechnicalBoundary(
   return "stop";
 }
 
+export function cognitiveWorkUsageTotal(
+  work: Pick<CognitiveWorkRow, "resources">,
+): number {
+  return (work.resources.inputTokens ?? 0) + (work.resources.outputTokens ?? 0);
+}
+
+/** Envelope saturation — includes RUNNING works that exceeded the soft floor. */
+export function isWorkEnvelopeSaturated(
+  work: Pick<CognitiveWorkRow, "resources" | "interruptCause">,
+  saturatedFloor: number,
+): boolean {
+  const cause = work.interruptCause ?? "";
+  if (
+    cause === "GLOBAL_TOKEN_BUDGET_EXHAUSTED" ||
+    cause === "GLOBAL_SEGMENT_BUDGET_EXHAUSTED" ||
+    cause === "GLOBAL_BUDGET_EXHAUSTED"
+  ) {
+    return true;
+  }
+  return cognitiveWorkUsageTotal(work) >= saturatedFloor;
+}
+
+/** Structured documentary production signal (probe or full qualification). */
+export function qualificationSignalsDocumentProduction(
+  qualification?: NoraTurnQualification | null,
+): boolean {
+  if (!qualification) return false;
+  if (
+    (qualification.intents ?? []).some(
+      (i) =>
+        i.capabilityId === "d4.create_document" &&
+        (i.mode === "REQUEST_EFFECT" || i.mode === "PREPARE"),
+    )
+  ) {
+    return true;
+  }
+  return Boolean(qualification.documentProposal?.contentMarkdown?.trim());
+}
+
+function saturatedResumeDecision(input: {
+  work: CognitiveWorkRow;
+  priorWithAcquis: CognitiveWorkRow[];
+  saturatedFloor: number;
+  wantsDocumentProduction: boolean;
+}): Awaited<ReturnType<typeof resolveCognitiveWorkAttachment>> | null {
+  if (!isWorkEnvelopeSaturated(input.work, input.saturatedFloor)) return null;
+  const reuseAcquis =
+    input.priorWithAcquis.length > 0 &&
+    (input.wantsDocumentProduction ||
+      input.work.production?.kind === "REPLY" ||
+      input.work.production?.kind === "DOCUMENT");
+  if (reuseAcquis) {
+    return {
+      forceNew: true,
+      reason: "NEW_PRODUCTION_FROM_PRIOR_ACQUIS",
+      parentWorkId: input.work.id,
+    };
+  }
+  return {
+    forceNew: false,
+    workId: null,
+    reason: "EXHAUSTED_WORK_NEEDS_FORK_OR_CLARIFY",
+    needsClarify: true,
+  };
+}
+
 /**
  * C18 — semantic attachment: Nora may propose relation/workId; server validates.
  */
 export async function resolveCognitiveWorkAttachment(input: {
   pilotId: string;
   preparationId: string;
+  projectId?: string | null;
   workId?: string | null;
   forceNewWork?: boolean;
   userText?: string | null;
@@ -914,6 +982,11 @@ export async function resolveCognitiveWorkAttachment(input: {
     return works.some((work) => work.id === proposed) ? proposed : null;
   })();
   const provenanceParent = designatedParent;
+  const wantsCreateDoc = qualificationSignalsDocumentProduction(input.qualification);
+  const saturatedFloor = Math.max(
+    190_000,
+    Math.floor(cognitiveEnvelopeLimits().maxTokens * 0.95),
+  );
 
   if (input.forceNewWork === true) {
     return {
@@ -933,6 +1006,13 @@ export async function resolveCognitiveWorkAttachment(input: {
         needsClarify: true,
       };
     }
+    const saturated = saturatedResumeDecision({
+      work: hit,
+      priorWithAcquis,
+      saturatedFloor,
+      wantsDocumentProduction: wantsCreateDoc,
+    });
+    if (saturated) return saturated;
     return { workId: hit.id, forceNew: false, reason: "EXPLICIT_WORK_ID" };
   }
 
@@ -951,18 +1031,11 @@ export async function resolveCognitiveWorkAttachment(input: {
   // is a distinct cognitive work (own envelope). Never auto-continue a saturated work
   // for a create_document effect; Nora may still CONTINUE for true follow-up.
   // A — document-from-prior is driven by structured intents / relation, never lexical regex.
-  const wantsCreateDoc = (input.qualification?.intents ?? []).some(
-    (i) =>
-      i.capabilityId === "d4.create_document" &&
-      (i.mode === "REQUEST_EFFECT" || i.mode === "PREPARE"),
-  );
   // INDEPENDENT / MATERIAL_CHANGE already returned above; here only create_document fork.
   const semanticNewFromPrior =
     wantsCreateDoc &&
     (relation === "CONTINUE" || relation == null) &&
     priorWithAcquis.length > 0;
-  const { maxTokens: envelopeMax } = cognitiveEnvelopeLimits();
-  const saturatedFloor = Math.max(190_000, Math.floor(envelopeMax * 0.95));
   const exhausted = works.filter(
     (w) =>
       (w.status === "SUSPENDED" || w.status === "COMPLETE" || w.status === "FAILED") &&
@@ -1015,15 +1088,13 @@ export async function resolveCognitiveWorkAttachment(input: {
   if (relation === "CONTINUE" && proposed) {
     const hit = works.find((w) => w.id === proposed);
     if (hit) {
-      if (exhausted.some((w) => w.id === hit.id)) {
-        // Never re-enter a saturated envelope via proposed CONTINUE.
-        return {
-          forceNew: false,
-          workId: null,
-          reason: "EXHAUSTED_WORK_NEEDS_FORK_OR_CLARIFY",
-          needsClarify: true,
-        };
-      }
+      const saturated = saturatedResumeDecision({
+        work: hit,
+        priorWithAcquis,
+        saturatedFloor,
+        wantsDocumentProduction: wantsCreateDoc,
+      });
+      if (saturated) return saturated;
       return { workId: hit.id, forceNew: false, reason: "SEMANTIC_PROPOSED_WORK" };
     }
     return {
@@ -1051,13 +1122,25 @@ export async function resolveCognitiveWorkAttachment(input: {
   }
 
   // C19: never deduce continuation from sole open presence without CONTINUE.
-  const open = works.filter(
-    (w) => w.status === "OPEN" || w.status === "SUSPENDED" || w.status === "RUNNING",
-  );
+  const open = filterWorksEligibleForAttachmentResume(
+    works.filter(
+      (w) => w.status === "OPEN" || w.status === "SUSPENDED" || w.status === "RUNNING",
+    ),
+    { projectId: input.projectId },
+  ) as CognitiveWorkRow[];
   if (relation === "CONTINUE") {
     if (proposed) {
       const hit = works.find((w) => w.id === proposed);
-      if (hit) return { workId: hit.id, forceNew: false, reason: "SEMANTIC_CONTINUE_PROPOSED" };
+      if (hit) {
+        const saturated = saturatedResumeDecision({
+          work: hit,
+          priorWithAcquis,
+          saturatedFloor,
+          wantsDocumentProduction: wantsCreateDoc,
+        });
+        if (saturated) return saturated;
+        return { workId: hit.id, forceNew: false, reason: "SEMANTIC_CONTINUE_PROPOSED" };
+      }
       return {
         forceNew: false,
         workId: null,
@@ -1066,7 +1149,15 @@ export async function resolveCognitiveWorkAttachment(input: {
       };
     }
     if (open.length === 1) {
-      return { workId: open[0]!.id, forceNew: false, reason: "SEMANTIC_CONTINUE_SINGLE" };
+      const hit = open[0]!;
+      const saturated = saturatedResumeDecision({
+        work: hit,
+        priorWithAcquis,
+        saturatedFloor,
+        wantsDocumentProduction: wantsCreateDoc,
+      });
+      if (saturated) return saturated;
+      return { workId: hit.id, forceNew: false, reason: "SEMANTIC_CONTINUE_SINGLE" };
     }
     if (open.length > 1) {
       return {
@@ -1390,7 +1481,10 @@ export async function runNoraCognitiveTurn(
     if (attachmentProbeUsed && isTechnicalQualificationFailure(probeReply)) {
       const qualification = attachmentLimitQualification({
         userText: input.userText,
-        works: openWorks,
+        works: filterWorksEligibleForAttachmentResume(openWorks, {
+          projectId: input.projectId,
+        }),
+        projectId: input.projectId,
         kind: "technical",
       });
       const technicalStatus =
@@ -1441,6 +1535,7 @@ export async function runNoraCognitiveTurn(
       attachment = await resolveCognitiveWorkAttachment({
         pilotId: input.pilotId,
         preparationId: input.preparationId,
+        projectId: input.projectId,
         workId: input.workId,
         forceNewWork: input.forceNewWork,
         userText: input.userText,
@@ -1451,6 +1546,7 @@ export async function runNoraCognitiveTurn(
     attachment = await resolveCognitiveWorkAttachment({
       pilotId: input.pilotId,
       preparationId: input.preparationId,
+      projectId: input.projectId,
       workId: input.workId,
       forceNewWork: input.forceNewWork,
       userText: input.userText,
@@ -1462,12 +1558,16 @@ export async function runNoraCognitiveTurn(
   if (attachment.needsClarify) {
     const qualification = attachmentLimitQualification({
       userText: input.userText,
-      works: candidates.filter(
-        (work) =>
-          work.status === "OPEN" ||
-          work.status === "RUNNING" ||
-          work.status === "SUSPENDED",
+      works: filterWorksEligibleForAttachmentResume(
+        candidates.filter(
+          (work) =>
+            work.status === "OPEN" ||
+            work.status === "RUNNING" ||
+            work.status === "SUSPENDED",
+        ),
+        { projectId: input.projectId },
       ),
+      projectId: input.projectId,
       kind: "clarify",
     });
     const basePolicy = buildCognitivePolicy(input.userText, undefined, {

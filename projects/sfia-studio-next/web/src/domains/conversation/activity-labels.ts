@@ -931,6 +931,11 @@ export type ActivityPresentation = {
     proposedEffortLabel: string | null;
     /** Fact about the proposal, not a claim that Nora judged the couple. */
     allocationFact: string | null;
+    complementary?: Array<{
+      admittedModel: string;
+      effortLabel: string | null;
+      allocationFact: string | null;
+    }>;
   } | null;
 };
 
@@ -977,16 +982,42 @@ export function publicAllocationFact(raw: Record<string, unknown> | null | undef
   return null;
 }
 
+function isComplementaryAllocation(detail: Record<string, unknown> | null | undefined): boolean {
+  return detailString(detail, "allocationRole") === "COMPLEMENTARY";
+}
+
 function latestCorrelatedAllocation(
   events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
 ) {
   return [...events]
     .filter((event) => {
       const phase = (event.phase || "").toLowerCase();
-      return phase === "allocation.admission" || phase === "allocation.refusal";
+      if (phase !== "allocation.admission" && phase !== "allocation.refusal") return false;
+      return !isComplementaryAllocation(event.detail ?? null);
     })
     .sort((left, right) => left.sequence - right.sequence)
     .at(-1);
+}
+
+function complementaryAllocationsFromEvents(
+  events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
+) {
+  return [...events]
+    .filter((event) => {
+      const phase = (event.phase || "").toLowerCase();
+      return phase === "allocation.admission" && isComplementaryAllocation(event.detail ?? null);
+    })
+    .sort((left, right) => left.sequence - right.sequence)
+    .map((event) => {
+      const detail = event.detail ?? {};
+      const admittedModel = detailString(detail, "admittedModel") || "non attesté";
+      const effortKey = (detailString(detail, "admittedEffort") || "").toLowerCase();
+      return {
+        admittedModel,
+        effortLabel: EFFORT_LABEL[effortKey] || null,
+        allocationFact: allocationFactFromAdmission(detail) ?? ALLOCATION_FACT.admitted,
+      };
+    });
 }
 
 function allocationFactFromAdmission(
@@ -1338,6 +1369,7 @@ export function projectActivityPresentation(input: {
 
   const allocation = latestCorrelatedAllocation(events);
   const proposedEffort = detailString(allocation?.detail, "proposedEffort");
+  const complementary = complementaryAllocationsFromEvents(events);
   const resources = allocation
     ? {
         proposedModel: detailString(allocation.detail, "proposedModel"),
@@ -1347,8 +1379,20 @@ export function projectActivityPresentation(input: {
         effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
         proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
         allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,
+        ...(complementary.length > 0 ? { complementary } : {}),
       }
-    : null;
+    : complementary.length > 0
+      ? {
+          proposedModel: null,
+          admittedModel: null,
+          requestedModel: null,
+          appliedModel: null,
+          effortLabel: null,
+          proposedEffortLabel: null,
+          allocationFact: ALLOCATION_FACT.undocumented,
+          complementary,
+        }
+      : null;
 
   return {
     title,

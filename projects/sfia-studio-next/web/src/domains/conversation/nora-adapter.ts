@@ -1543,6 +1543,7 @@ async function runLiveWithToolsInner(
           conversationId: input.toolScope.activityContext?.conversationId ?? null,
           turnId: input.toolScope.activityContext?.turnCommandId ?? null,
           cognitiveWorkId: input.cognitiveWorkId ?? null,
+          segmentIndex: input.segmentIndex ?? null,
           parentInvocationId: getFrontierAlsStore()?.invocationId ?? null,
           parentGenerationId: generationId,
           operationId: input.toolScope.operationId ?? null,

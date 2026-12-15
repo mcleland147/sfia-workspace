@@ -5028,6 +5028,13 @@ export async function postUserMessageAndNora(
   let continueFailedAfterEffect = false;
   let restitutionPending = false;
   let assistantBody = reply.content;
+  const mayUseQualificationReplyDraft =
+    qualification.status === "NEEDS_CLARIFICATION" ||
+    qualification.cognitiveWorkRelation === "CLARIFY" ||
+    (qualification.continueChoices?.length ?? 0) > 0;
+  if (!assistantBody.trim() && mayUseQualificationReplyDraft && qualification.replyDraft?.trim()) {
+    assistantBody = qualification.replyDraft.trim();
+  }
   if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
     const reviseRefused = qualification.intents.some(
       (intent) =>

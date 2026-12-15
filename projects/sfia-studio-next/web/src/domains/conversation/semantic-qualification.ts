@@ -906,6 +906,51 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     detachedCollections = true;
     delete record[key];
   }
+  const trimmedProse: string[] = [];
+  const trimProseString = (value: unknown, maxLen: number): { text: string; cut: boolean } => {
+    if (typeof value !== "string") return { text: "", cut: false };
+    if (value.length <= maxLen) return { text: value, cut: false };
+    return { text: value.slice(0, maxLen), cut: true };
+  };
+  if (Array.isArray(record.sourceEvidence)) {
+    let cut = false;
+    record.sourceEvidence = record.sourceEvidence.slice(0, 8).map((item) => {
+      const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
+      if (trimmed.cut) cut = true;
+      return trimmed.text;
+    });
+    if (cut) trimmedProse.push("sourceEvidence");
+  }
+  if (Array.isArray(record.intents)) {
+    record.intents = record.intents.map((intent) => {
+      if (!intent || typeof intent !== "object" || Array.isArray(intent)) return intent;
+      const row = { ...(intent as Record<string, unknown>) };
+      const params =
+        row.parameters && typeof row.parameters === "object" && !Array.isArray(row.parameters)
+          ? { ...(row.parameters as Record<string, unknown>) }
+          : null;
+      if (params && Array.isArray(params.sourceEvidence)) {
+        let cut = false;
+        params.sourceEvidence = params.sourceEvidence.slice(0, 8).map((item) => {
+          const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
+          if (trimmed.cut) cut = true;
+          return trimmed.text;
+        });
+        if (cut) trimmedProse.push("intents.parameters.sourceEvidence");
+        row.parameters = params;
+      }
+      if (Array.isArray(row.sourceEvidence)) {
+        let cut = false;
+        row.sourceEvidence = row.sourceEvidence.slice(0, 8).map((item) => {
+          const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
+          if (trimmed.cut) cut = true;
+          return trimmed.text;
+        });
+        if (cut) trimmedProse.push("intents.sourceEvidence");
+      }
+      return row;
+    });
+  }
   if ("resourceReferences" in record) {
     const refs = record.resourceReferences;
     const valid =
@@ -933,7 +978,8 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     isolated.detached ||
     proposalChanged ||
     detachedEditorial ||
-    detachedCollections;
+    detachedCollections ||
+    trimmedProse.length > 0;
   if (!adjusted) {
     return {
       value: raw,

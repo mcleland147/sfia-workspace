@@ -197,6 +197,7 @@ export type SpecialistAccountingContext = {
   conversationId?: string | null;
   turnId?: string | null;
   cognitiveWorkId?: string | null;
+  segmentIndex?: number | null;
   parentInvocationId?: string | null;
   parentGenerationId?: string | null;
   operationId?: string | null;
@@ -234,7 +235,7 @@ export function launchPreparedSpecialist(input: {
     tools: prepared.tools as never,
     handoffs: [],
   });
-  return launchSpecialistMission({
+  const launched = launchSpecialistMission({
     turn: input.turn,
     parentSignal: input.parentSignal,
     start: (signal, missionId) =>
@@ -259,6 +260,7 @@ export function launchPreparedSpecialist(input: {
               modelRequested: prepared.modelId,
               effortRequested: prepared.effort,
               ...input.accounting,
+              segmentIndex: input.accounting?.segmentIndex ?? null,
             });
           } catch {
             try {
@@ -331,6 +333,59 @@ export function launchPreparedSpecialist(input: {
       });
     },
   });
+  if (launched.ok) {
+    void noteComplementaryAllocation({
+      accounting: input.accounting,
+      missionId: launched.missionId,
+      admittedModel: prepared.modelId,
+      admittedEffort: prepared.effort,
+      proposedModel: input.mission.proposedModelId,
+      proposedEffort: input.mission.proposedEffort,
+    });
+  }
+  return launched;
+}
+
+async function noteComplementaryAllocation(input: {
+  accounting?: SpecialistAccountingContext;
+  missionId: string;
+  admittedModel: string;
+  admittedEffort: string;
+  proposedModel: string;
+  proposedEffort: string;
+}): Promise<void> {
+  const conversationId = input.accounting?.conversationId;
+  const turnCommandId = input.accounting?.turnId;
+  const ownerPilotId = input.accounting?.ownerPilotId;
+  if (!conversationId || !turnCommandId || !ownerPilotId) return;
+  try {
+    const { appendActivityEvent } = await import("./activity-projection");
+    await appendActivityEvent({
+      conversationId,
+      turnCommandId,
+      ownerPilotId,
+      ownerToken: input.accounting?.ownerToken ?? null,
+      generationId: input.accounting?.parentGenerationId ?? null,
+      phase: "allocation.admission",
+      nature: "OBSERVED",
+      status: "COMPLETED",
+      summary: `Ressource complémentaire admise ${input.admittedModel}`,
+      detail: {
+        version: 1,
+        allocationRole: "COMPLEMENTARY",
+        actor: "STUDIO",
+        missionId: input.missionId,
+        workId: input.accounting?.cognitiveWorkId ?? null,
+        proposedModel: input.proposedModel,
+        proposedEffort: input.proposedEffort,
+        admittedModel: input.admittedModel,
+        admittedEffort: input.admittedEffort,
+        allocationFact: "Proposition admise",
+      },
+    });
+  } catch {
+    /* complementary allocation trace must not block the mission */
+  }
 }
 
 export async function recoverSpecialistMission(

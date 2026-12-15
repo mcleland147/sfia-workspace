@@ -408,6 +408,42 @@ describe("activity-labels functional completion", () => {
     expect(view.steps.some((step) => /mission/i.test(step.title))).toBe(false);
   });
 
+  it("surfaces complementary allocation admissions without replacing the primary row", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "allocation.admission",
+        summary: "Allocation admise gpt-6-luna",
+        detail: {
+          allocationRole: "PRIMARY",
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "medium",
+          allocationFact: ALLOCATION_FACT.admitted,
+        },
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "allocation.admission",
+        summary: "Ressource complémentaire admise gpt-6.1-terra",
+        detail: {
+          allocationRole: "COMPLEMENTARY",
+          admittedModel: "gpt-6.1-terra",
+          admittedEffort: "medium",
+          allocationFact: ALLOCATION_FACT.admitted,
+        },
+      },
+    ];
+    const view = projectActivityPresentation({ active: false, events });
+    expect(view.resources?.admittedModel).toBe("gpt-6-luna");
+    expect(view.resources?.complementary).toEqual([
+      { admittedModel: "gpt-6.1-terra", effortLabel: "moyen", allocationFact: ALLOCATION_FACT.admitted },
+    ]);
+  });
+
   it("uses a short Nora title and closes a consultation that returned a source", () => {
     const events = [
       {
