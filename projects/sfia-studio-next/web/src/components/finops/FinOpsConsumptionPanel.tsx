@@ -478,7 +478,7 @@ function WorksTable({ works }: { works: FinOpsWorkListItem[] }) {
                 <td>
                   <Link
                     className="finops-1306-link"
-                    href={`/settings/consumption/travaux/${w.cognitiveWorkId}`}
+                    href={`/settings/consumption/travaux/${w.cognitiveWorkId}?${query}`}
                   >
                     Voir le détail
                   </Link>

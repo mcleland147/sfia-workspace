@@ -134,6 +134,26 @@ export function resolveObservedProjectId(
   return null;
 }
 
+/** Applied model when it is attested. Otherwise the requested model. */
+export function finOpsModelIdentity(input: {
+  modelApplied?: string | null;
+  modelRequested?: string | null;
+}): string | null {
+  const applied = input.modelApplied?.trim() || null;
+  if (applied && !["UNVERIFIED", "INCONNU"].includes(applied.toUpperCase())) return applied;
+  return input.modelRequested?.trim() || null;
+}
+
+export function observationMatchesFinOpsModel(
+  input: { modelApplied?: string | null; modelRequested?: string | null },
+  model: string | null | undefined,
+): boolean {
+  const wanted = model?.trim();
+  if (!wanted) return true;
+  const identity = finOpsModelIdentity(input);
+  return Boolean(identity && identity.toLowerCase().includes(wanted.toLowerCase()));
+}
+
 /** Display label: never present UNVERIFIED/null applied as if it were the requested model. */
 export function finOpsModelDisplayLabel(input: {
   modelApplied?: string | null;

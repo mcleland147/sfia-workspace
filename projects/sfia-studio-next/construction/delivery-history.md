@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 15/12/2026 — restitution séparée du rattachement
+
+La qualification de rattachement n'est plus la réponse au Pilote. Elle reste comptée. Le traitement métier suit, et un COMPLETE sans texte métier n'est plus déclaré réussi. Le détail FinOps reprend la période, le projet et le modèle de la synthèse. Les deux tours LIVE précédents étaient des rattachements à contenu vide, pas une preuve de réponse.
+
 ## ÉTAT COURANT CANDIDAT — 15/12/2026 — ensemble 3 local, non publié
 
 Candidat construit sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`. Build DEV servi `HjzD8dGmz7hp_siqJFsBj`, port 3100, schéma 033. Retour arrière : `LAgowTj62v4Q-czFB5ZGl`. Le build de retour arrière `LAgowTj62v4Q-czFB5ZGl` est conservé hors du répertoire servi. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.

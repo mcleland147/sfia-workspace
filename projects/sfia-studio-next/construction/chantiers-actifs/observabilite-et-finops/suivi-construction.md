@@ -57,7 +57,7 @@ Le défaut v0.2 reste Luna medium. `continueWork = false` est déjà dans `7d4e8
 
 La carte de couverture affiche la complétude des estimations. Le filtre de modèle ignore `UNVERIFIED`. Les opérations connues ont un libellé. La largeur de page est 1 358 px. Le moteur de tarif n'est pas reconstruit. Les totaux historiques du diagnostic restent des références, pas des valeurs attendues.
 
-52 tests unitaires ciblés PASS. La qualification naturelle LIVE n'a pas été lancée. B2 reste OPEN tant que cette qualification n'est pas faite sous GO d'émission. Prochaine capacité : réception de l'ensemble 3, qualification intégrée TRA-01, puis N08 sous les gates applicables.
+La qualification de rattachement n'est plus consommée comme réponse. Le détail FinOps reprend les filtres de la synthèse. Deux tours LIVE du 15/12 étaient des rattachements à contenu vide. B2 reste OPEN tant qu'une réponse métier naturelle n'est pas lue. Prochaine capacité : recette Morris sur DEV, puis réception de l'ensemble 3.
 
 Les sections suivantes sont les snapshots historiques de construction, pas l'identité runtime actuelle.
 

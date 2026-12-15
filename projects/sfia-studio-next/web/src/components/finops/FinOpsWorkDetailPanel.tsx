@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { FinOpsWorkDetailDto } from "@/domains/finops/usage-read-service";
 import {
@@ -14,6 +15,8 @@ import {
 import "./finops-consumption.css";
 
 export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
+  const search = useSearchParams();
+  const selection = search.toString();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<FinOpsWorkDetailDto | null>(null);
@@ -22,7 +25,9 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/finops/works/${workId}`);
+      const res = await fetch(
+        `/api/finops/works/${workId}${selection ? `?${selection}` : ""}`,
+      );
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
         throw new Error(j.message ?? "Travail introuvable");
@@ -34,7 +39,7 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
     } finally {
       setLoading(false);
     }
-  }, [workId]);
+  }, [workId, selection]);
 
   useEffect(() => {
     void refresh();
@@ -80,7 +85,11 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
           Les consommations non observées restent inconnues — jamais présentées comme nulles.
         </p>
 
-        <Link href="/settings/consumption" className="finops-1306-back" data-testid="finops-back">
+        <Link
+          href={`/settings/consumption${selection ? `?${selection}` : ""}`}
+          className="finops-1306-back"
+          data-testid="finops-back"
+        >
           ← Retour aux travaux
         </Link>
 
@@ -100,6 +109,11 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
             <h2 className="text-lg font-semibold m-0" data-testid="finops-work-title">
               {detail.title} · {detail.statusLabel}
             </h2>
+            {detail.selectionLimits && detail.selectionLimits.length > 0 ? (
+              <p className="finops-1306-kpi-sub" data-testid="finops-detail-selection">
+                {detail.selectionLimits.join(" · ")}
+              </p>
+            ) : null}
 
             <div className="finops-1306-kpis" data-testid="finops-detail-kpis">
               <article className="finops-1306-kpi">

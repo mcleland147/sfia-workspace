@@ -16,6 +16,7 @@ import {
   formatUsdAxisFr,
   finOpsMeasureCoverageSubtext,
   finOpsOperationLabel,
+  observationMatchesFinOpsModel,
   finOpsModelDisplayLabel,
   effectiveFinOpsProjectId,
   effectiveFinOpsProjectIdForWork,
@@ -208,6 +209,27 @@ describe("ML5 E06 — FinOps usage projection", () => {
         workProjectId: "proj_a",
       }),
     ).toBeNull();
+  });
+
+  it("does not treat UNVERIFIED as the model selected by a filter", () => {
+    expect(
+      observationMatchesFinOpsModel(
+        { modelApplied: "UNVERIFIED", modelRequested: "gpt-6-luna" },
+        "gpt-6-luna",
+      ),
+    ).toBe(true);
+    expect(
+      observationMatchesFinOpsModel(
+        { modelApplied: "UNVERIFIED", modelRequested: "gpt-6-luna" },
+        "UNVERIFIED",
+      ),
+    ).toBe(false);
+    expect(
+      observationMatchesFinOpsModel(
+        { modelApplied: "gpt-6.1-terra", modelRequested: "gpt-6-luna" },
+        "terra",
+      ),
+    ).toBe(true);
   });
 
   it("labels known provider operations without inventing a purpose", () => {

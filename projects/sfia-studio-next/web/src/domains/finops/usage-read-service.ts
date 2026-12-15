@@ -22,6 +22,7 @@ import {
   projectFinOpsWorkMeasures,
   finOpsConfirmedValueLabel,
   finOpsModelDisplayLabel,
+  observationMatchesFinOpsModel,
   finOpsOperationLabel,
   finOpsSliceModelLabel,
   isFinOpsWorkAttributionConflict,
@@ -958,6 +959,8 @@ export type FinOpsWorkDetailDto = {
     costCoverage: string;
   }>;
   tariffVersion: string | null;
+  /** Present when the detail is narrower than the work's full history. */
+  selectionLimits?: string[];
   /** One entry per accounting scope. DETAIL rows explain quality and are not in kpis. */
   accountingScopes: Array<{
     accountingScopeId: string | null;
@@ -972,9 +975,10 @@ export type FinOpsWorkDetailDto = {
 export async function loadFinOpsWorkDetail(
   pilotId: string,
   cognitiveWorkId: string,
+  selection: FinOpsFilterInput = {},
 ): Promise<FinOpsWorkDetailDto> {
   if (cognitiveWorkId.startsWith("svc:")) {
-    return loadAutonomousServiceDetail(pilotId, cognitiveWorkId);
+    return loadAutonomousServiceDetail(pilotId, cognitiveWorkId, selection);
   }
   const work = (
     await db
@@ -1007,8 +1011,10 @@ export async function loadFinOpsWorkDetail(
       providerUsageObservations.segmentIndex,
       desc(providerUsageObservations.createdAt),
     );
+  const narrowed = narrowToSelection(rows, selection);
+  const selectedRows = narrowed.rows;
 
-  const billableRows = filterBillableFinOpsRows(rows);
+  const billableRows = filterBillableFinOpsRows(selectedRows);
 
   let projectName: string | null = null;
   const effectiveProjectId = effectiveFinOpsProjectIdForWork(work.projectId, rows);
@@ -1026,7 +1032,7 @@ export async function loadFinOpsWorkDetail(
   const title = work.objective?.trim() || "Travail cognitif";
   const bySegment = new Map<number, ObservationRow[]>();
   const unattributed: ObservationRow[] = [];
-  for (const r of rows) {
+  for (const r of selectedRows) {
     if (r.segmentIndex == null) {
       if (isBillableFinOpsObservationRow(r)) unattributed.push(r);
       continue;
@@ -1035,7 +1041,7 @@ export async function loadFinOpsWorkDetail(
     list.push(r);
     bySegment.set(r.segmentIndex, list);
   }
-  const measures = projectFinOpsWorkMeasures(rows);
+  const measures = projectFinOpsWorkMeasures(selectedRows);
   const segments: FinOpsWorkSegment[] = [...bySegment.entries()]
     .sort(([a], [b]) => a - b)
     .map(([segmentIndex, slice]) => {
@@ -1081,8 +1087,8 @@ export async function loadFinOpsWorkDetail(
     projectName,
     statusLabel: mapCognitiveWorkStatusLabel(work.status),
     kpis: {
-      estimatedCostUsd: aggregateEstimatedCost(rows),
-      totalTokens: aggregateTokenTotal(rows),
+      estimatedCostUsd: aggregateEstimatedCost(selectedRows),
+      totalTokens: aggregateTokenTotal(selectedRows),
       providerRequests,
       segmentCount,
     },
@@ -1102,14 +1108,43 @@ export async function loadFinOpsWorkDetail(
       status: r.status,
       costCoverage: r.costCoverage,
     })),
-    tariffVersion: rows.find((r) => r.tariffVersion)?.tariffVersion ?? null,
-    accountingScopes: groupAccountingScopes(rows),
+    tariffVersion: selectedRows.find((r) => r.tariffVersion)?.tariffVersion ?? null,
+    selectionLimits: narrowed.selectionLimits,
+    accountingScopes: groupAccountingScopes(selectedRows),
   };
+}
+
+function narrowToSelection(
+  rows: ObservationRow[],
+  selection: FinOpsFilterInput,
+): { rows: ObservationRow[]; selectionLimits: string[] } {
+  const periodDays = selection.periodDays ?? 30;
+  const since = periodStartDate(periodDays);
+  const model = selection.model?.trim() || null;
+  const projectId = selection.projectId?.trim() || null;
+  const kept = rows.filter((row) => {
+    if (row.createdAt < since) return false;
+    if (!observationMatchesFinOpsModel(row, model)) return false;
+    if (projectId && row.projectId && row.projectId !== projectId) return false;
+    return true;
+  });
+  const selectionLimits: string[] = [];
+  const excluded = rows.length - kept.length;
+  if (excluded > 0) {
+    selectionLimits.push(
+      `${excluded} observation(s) hors du filtre affiché ne sont pas dans ces totaux`,
+    );
+  }
+  if (model) selectionLimits.push(`Modèle : ${model}`);
+  if (projectId) selectionLimits.push("Projet : sélection de la synthèse");
+  selectionLimits.push(`Période : ${periodDays} jours`);
+  return { rows: kept, selectionLimits };
 }
 
 async function loadAutonomousServiceDetail(
   pilotId: string,
   cognitiveWorkId: string,
+  selection: FinOpsFilterInput = {},
 ): Promise<FinOpsWorkDetailDto> {
   const operation = decodeURIComponent(cognitiveWorkId.slice(4));
   const lane = studioLane();
@@ -1130,8 +1165,10 @@ async function loadAutonomousServiceDetail(
     )
     .orderBy(desc(providerUsageObservations.createdAt));
   if (rows.length === 0) throw new StudioError("NOT_FOUND", "Service introuvable");
-  const billableRows = filterBillableFinOpsRows(rows);
-  const measures = projectFinOpsWorkMeasures(rows);
+  const narrowed = narrowToSelection(rows, selection);
+  const selectedRows = narrowed.rows;
+  const billableRows = filterBillableFinOpsRows(selectedRows);
+  const measures = projectFinOpsWorkMeasures(selectedRows);
   const providerRequestsTotal = sumBillableProviderRequests(billableRows);
   return {
     cognitiveWorkId,
@@ -1142,8 +1179,8 @@ async function loadAutonomousServiceDetail(
       ? "Sans travail cognitif"
       : "Service autonome",
     kpis: {
-      estimatedCostUsd: aggregateEstimatedCost(rows),
-      totalTokens: aggregateTokenTotal(rows),
+      estimatedCostUsd: aggregateEstimatedCost(selectedRows),
+      totalTokens: aggregateTokenTotal(selectedRows),
       providerRequests:
         billableRows.length === 0
           ? { kind: "empty" }
@@ -1165,8 +1202,9 @@ async function loadAutonomousServiceDetail(
       status: row.status,
       costCoverage: row.costCoverage,
     })),
-    tariffVersion: rows.find((row) => row.tariffVersion)?.tariffVersion ?? null,
-    accountingScopes: groupAccountingScopes(rows),
+    tariffVersion: selectedRows.find((row) => row.tariffVersion)?.tariffVersion ?? null,
+    selectionLimits: narrowed.selectionLimits,
+    accountingScopes: groupAccountingScopes(selectedRows),
   };
 }
 

@@ -1952,6 +1952,7 @@ export async function runNoraCognitiveTurn(
         !probeConsumed &&
         !hasPriorAcquis &&
         !attachmentProbeUsed &&
+        !attachmentQualProbeRan &&
         !seededPolicy
       ) {
         probeConsumed = true;
@@ -2326,6 +2327,11 @@ export async function runNoraCognitiveTurn(
     : lastReply.status;
 
   let content = conductor.replyText || lastReply.content;
+  const visibleQualification = conductor.qualification ?? lastReply.qualification;
+  if (!content.trim()) {
+    const draft = visibleQualification?.replyDraft?.trim() ?? "";
+    if (draft) content = draft;
+  }
   if (conductor.suspended) {
     if (
       conductor.suspendReason ===
@@ -2339,11 +2345,25 @@ export async function runNoraCognitiveTurn(
     }
   }
 
+  const noBusinessProseExpected =
+    conductor.suspended ||
+    visibleQualification?.status === "NEEDS_CLARIFICATION" ||
+    visibleQualification?.status === "UNAVAILABLE" ||
+    visibleQualification?.workDisposition === "AWAIT_PILOT" ||
+    visibleQualification?.workDisposition === "SUSPEND" ||
+    alignedStatus === "INTERRUPTED" ||
+    alignedStatus === "FAILED" ||
+    alignedStatus === "UNKNOWN";
+  const publishedStatus: NoraGenerateResult["status"] =
+    alignedStatus === "COMPLETE" && !content.trim() && !noBusinessProseExpected
+      ? "UNKNOWN"
+      : alignedStatus;
+
   const reply: NoraGenerateResult = {
     ...lastReply,
     content,
-    qualification: conductor.qualification ?? lastReply.qualification,
-    status: alignedStatus,
+    qualification: visibleQualification,
+    status: publishedStatus,
   };
 
   return {

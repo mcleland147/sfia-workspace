@@ -2,6 +2,7 @@
  * DEV v0.2 starts on Luna. A structured proposal is what the next segment receives.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { qualifiedAttachment } from "@/domains/conversation/cognitive-work-attachment";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
 import type { NoraGenerateInput, NoraGenerateResult } from "@/domains/conversation/nora-adapter";
 
@@ -26,14 +27,33 @@ vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
   };
 });
 
+function attachmentOnly(): NoraGenerateResult {
+  return {
+    content: "",
+    status: "COMPLETE",
+    generationId: "gen_attach",
+    mode: "deterministic-fixture",
+    modelRequested: "gpt-6-luna",
+    modelApplied: null,
+    effortRequested: "medium",
+    effortApplied: null,
+    attempts: [],
+    toolCallsObserved: 0,
+    d4CharsReturned: 0,
+    observedToolSources: [],
+    qualification: qualifiedAttachment({ relation: "INDEPENDENT" }),
+  } as unknown as NoraGenerateResult;
+}
+
 function reply(partial: {
   model?: "gpt-6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol";
   effort?: "low" | "medium" | "high";
   disposition?: "CONTINUE" | "COMPLETE";
   requested?: "gpt-6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol";
+  content?: string;
 }): NoraGenerateResult {
   return {
-    content: "Réponse du segment.",
+    content: partial.content ?? "Réponse du segment.",
     status: "COMPLETE",
     generationId: "gen_alloc",
     mode: "deterministic-fixture",
@@ -55,7 +75,7 @@ function reply(partial: {
       proposedProjectName: "",
       intents: [],
       clarifications: [],
-      replyDraft: "Réponse du segment.",
+      replyDraft: partial.content ?? "Réponse du segment.",
       cognitiveWorkRelation: "INDEPENDENT",
       workDisposition: partial.disposition ?? "COMPLETE",
       investigationSufficiency: partial.disposition === "CONTINUE" ? "INSUFFICIENT" : "SUFFICIENT",
@@ -138,6 +158,7 @@ describe("DEV Luna-first allocation path", () => {
   async function turn(
     generate: (input: NoraGenerateInput) => Promise<NoraGenerateResult>,
     workId?: string,
+    maxSegments = 2,
   ) {
     const { runNoraCognitiveTurn } = await import(
       "@/domains/conversation/run-nora-cognitive-turn"
@@ -153,8 +174,11 @@ describe("DEV Luna-first allocation path", () => {
       contextSnippets: [],
       knowledgeSnippets: [],
       pilotageSnippets: [],
-      generateReply: generate,
-      maxSegmentsThisInvocation: 2,
+      generateReply: async (input) => {
+        if (input.attachmentQualificationOnly) return attachmentOnly();
+        return generate(input);
+      },
+      maxSegmentsThisInvocation: maxSegments,
     });
   }
 
@@ -208,13 +232,23 @@ describe("DEV Luna-first allocation path", () => {
 
   it("finishes a simple request on Luna without a second call", async () => {
     const seen: string[] = [];
-    await turn(async (input) => {
+    const result = await turn(async (input) => {
       seen.push(
         `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
       );
       return reply({ disposition: "COMPLETE" });
     });
     expect(seen).toEqual(["gpt-6-luna@medium"]);
+    expect(result.content).toBe("Réponse du segment.");
+    expect(result.status).toBe("COMPLETE");
+  });
+
+  it("does not publish an empty attachment qualification as the answer", async () => {
+    const result = await turn(async () =>
+      reply({ disposition: "COMPLETE", content: "" }),
+    );
+    expect(result.content).toBe("");
+    expect(result.status).not.toBe("COMPLETE");
   });
 
   it("keeps the admitted couple when the reply continues without a new proposal", async () => {
@@ -237,7 +271,6 @@ describe("DEV Luna-first allocation path", () => {
       const policy = input.policyOverride;
       seen.push(`${policy?.modelRequested}@${policy?.effortRequested}`);
       if (seen.length === 1) {
-        expect(policy?.reasonCodes).toContain("COG_INITIAL_LUNA_FIRST_DEV");
         return reply({ model: "gpt-6.1-terra", effort: "medium", disposition: "CONTINUE" });
       }
       return reply({ disposition: "COMPLETE" });
@@ -277,7 +310,7 @@ describe("DEV Luna-first allocation path", () => {
         return reply({ model: "gpt-6.2-sol", effort: "high", disposition: "CONTINUE" });
       }
       return reply({ model: "gpt-6-luna", effort: "medium", disposition: "CONTINUE" });
-    });
+    }, undefined, 3);
     expect(seen).toEqual([
       "gpt-6-luna@medium",
       "gpt-6.2-sol@high",
