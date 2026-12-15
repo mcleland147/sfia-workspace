@@ -1,6 +1,6 @@
 ## ÉTAT COURANT — 15/12/2026 — correctif continuité cognitive Atlas (candidat DEV)
 
-delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. PATCH compatible, `0.0.0-dev`, NO RELEASE, NOT MERGED, RECETTE non livrée. Périmètre : ATLAS-001 (carte Projet), ATLAS-002 (traçabilité allocation complémentaire), ATLAS-004 (rattachement, saturation enveloppe, `sourceEvidence`, restitution clarification), diagnostic read-only ATLAS-003. Gates : READY FOR CHATGPT TECHNICAL REVIEW — ATLAS-004 reste OPEN jusqu’au retest RECETTE Morris. HEAD de publication et SHA runtime DEV à renseigner après commit/push de ce cycle.
+delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Source servie DEV `c1407a99b4b273c7861d592c81b765898a74c676`, arbre web `8a3aece1e541d47729d6e87b7f44ac809bc44f23`, BUILD_ID `tGMTyKFmKd4fzo-lUYlMI`, port 3100. PATCH compatible, `0.0.0-dev`, NO RELEASE, NOT MERGED, RECETTE non livrée. Handoff `9db82ec2221b729cd7d32f333768767554b6010f` (blob `b96dddf8`). Périmètre : ATLAS-001/002/004 correctifs ; ATLAS-003 diagnostic deferred. READY FOR CHATGPT TECHNICAL REVIEW — ATLAS-004 OPEN jusqu’au retest RECETTE Morris.
 
 ## ÉTAT COURANT — 15/12/2026 — réception Morris et intégration Git autorisée
 
