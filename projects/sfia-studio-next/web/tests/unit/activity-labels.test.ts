@@ -416,12 +416,12 @@ describe("activity-labels functional completion", () => {
         status: "COMPLETED",
         phase: "allocation.admission",
         summary: "Allocation admise gpt-6-luna",
-        detail: {
+        detail: projectPublicActivityDetail({
           allocationRole: "PRIMARY",
           admittedModel: "gpt-6-luna",
           admittedEffort: "medium",
           allocationFact: ALLOCATION_FACT.admitted,
-        },
+        }),
       },
       {
         sequence: 2,
@@ -429,12 +429,12 @@ describe("activity-labels functional completion", () => {
         status: "COMPLETED",
         phase: "allocation.admission",
         summary: "Ressource complémentaire admise gpt-6.1-terra",
-        detail: {
+        detail: projectPublicActivityDetail({
           allocationRole: "COMPLEMENTARY",
           admittedModel: "gpt-6.1-terra",
           admittedEffort: "medium",
           allocationFact: ALLOCATION_FACT.admitted,
-        },
+        }),
       },
     ];
     const view = projectActivityPresentation({ active: false, events });

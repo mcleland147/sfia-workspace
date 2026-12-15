@@ -1592,6 +1592,19 @@ async function runLiveWithToolsInner(
           onDelegated: () => {
             sourceJournal.operations.delegation += 1;
           },
+          accounting: {
+            ownerPilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId ?? null,
+            preparationId: input.toolScope.preparationId ?? null,
+            conversationId: input.toolScope.activityContext?.conversationId ?? null,
+            turnId: input.toolScope.activityContext?.turnCommandId ?? null,
+            cognitiveWorkId: input.cognitiveWorkId ?? null,
+            segmentIndex: input.segmentIndex ?? null,
+            parentInvocationId: getFrontierAlsStore()?.invocationId ?? null,
+            parentGenerationId: generationId,
+            operationId: input.toolScope.operationId ?? null,
+            ownerToken: input.toolScope.activityContext?.ownerToken ?? null,
+          },
         }),
       ];
     }

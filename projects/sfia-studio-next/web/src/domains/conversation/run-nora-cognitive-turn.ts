@@ -41,6 +41,8 @@ import {
   ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
   attachmentLimitQualification,
   filterWorksEligibleForAttachmentResume,
+  findWorkEligibleForAttachmentResume,
+  resolveProvenanceParentId,
 } from "./cognitive-work-attachment";
 import {
   generateNoraReply,
@@ -955,6 +957,8 @@ export async function resolveCognitiveWorkAttachment(input: {
   forceNewWork?: boolean;
   userText?: string | null;
   qualification?: NoraTurnQualification | null;
+  /** Probe-only qualification cannot carry documentary intents — tighten saturated CONTINUE. */
+  attachmentProbePass?: boolean;
 }): Promise<{
   workId?: string | null;
   forceNew: boolean;
@@ -968,6 +972,12 @@ export async function resolveCognitiveWorkAttachment(input: {
     pilotId: input.pilotId,
     preparationId: input.preparationId,
   });
+  const attachmentCtx = {
+    projectId: input.projectId,
+    preparationId: input.preparationId,
+  };
+  const eligibleWork = (workId: string | null | undefined) =>
+    workId ? findWorkEligibleForAttachmentResume(works, workId, attachmentCtx) : null;
   // C2 — pick parent by acquis relevance to this request, not revision count alone.
   const priorWithAcquis = works.filter(
     (w) =>
@@ -976,12 +986,11 @@ export async function resolveCognitiveWorkAttachment(input: {
         ["CONSULTED", "VERIFIED", "PARTIAL"].includes(s.coverage),
       ),
   );
-  const designatedParent = (() => {
-    const proposed = input.qualification?.proposedCognitiveWorkId?.trim() || null;
-    if (!proposed) return null;
-    return works.some((work) => work.id === proposed) ? proposed : null;
-  })();
-  const provenanceParent = designatedParent;
+  const provenanceParent = resolveProvenanceParentId(
+    works,
+    input.qualification?.proposedCognitiveWorkId,
+    attachmentCtx,
+  );
   const wantsCreateDoc = qualificationSignalsDocumentProduction(input.qualification);
   const saturatedFloor = Math.max(
     190_000,
@@ -997,7 +1006,7 @@ export async function resolveCognitiveWorkAttachment(input: {
     };
   }
   if (input.workId) {
-    const hit = works.find((work) => work.id === input.workId);
+    const hit = eligibleWork(input.workId);
     if (!hit || hit.status === "FAILED" || hit.status === "ABANDONED") {
       return {
         forceNew: false,
@@ -1086,7 +1095,7 @@ export async function resolveCognitiveWorkAttachment(input: {
     };
   }
   if (relation === "CONTINUE" && proposed) {
-    const hit = works.find((w) => w.id === proposed);
+    const hit = eligibleWork(proposed);
     if (hit) {
       const saturated = saturatedResumeDecision({
         work: hit,
@@ -1114,8 +1123,24 @@ export async function resolveCognitiveWorkAttachment(input: {
         (w.interruptCause ?? "").startsWith("SEGMENT")),
   );
   if (relation === "CONTINUE" && segmentSuspended.length === 1 && !proposed) {
+    const hit = eligibleWork(segmentSuspended[0]!.id);
+    if (!hit) {
+      return {
+        forceNew: false,
+        workId: null,
+        reason: "TECHNICAL_SUSPEND_INELIGIBLE",
+        needsClarify: true,
+      };
+    }
+    const saturated = saturatedResumeDecision({
+      work: hit,
+      priorWithAcquis,
+      saturatedFloor,
+      wantsDocumentProduction: wantsCreateDoc,
+    });
+    if (saturated) return saturated;
     return {
-      workId: segmentSuspended[0]!.id,
+      workId: hit.id,
       forceNew: false,
       reason: "TECHNICAL_SUSPEND_RESUME",
     };
@@ -1130,7 +1155,7 @@ export async function resolveCognitiveWorkAttachment(input: {
   ) as CognitiveWorkRow[];
   if (relation === "CONTINUE") {
     if (proposed) {
-      const hit = works.find((w) => w.id === proposed);
+      const hit = eligibleWork(proposed);
       if (hit) {
         const saturated = saturatedResumeDecision({
           work: hit,
@@ -1176,6 +1201,7 @@ export async function resolveCognitiveWorkAttachment(input: {
       needsClarify: true,
     };
   }
+
   // Without structured relation, do not auto-attach to an open work.
   return { forceNew: true, reason: "NEW_OR_NEEDS_SEMANTIC_RELATION" };
 }
@@ -1540,6 +1566,7 @@ export async function runNoraCognitiveTurn(
         forceNewWork: input.forceNewWork,
         userText: input.userText,
         qualification: probeReply.qualification,
+        attachmentProbePass: true,
       });
     }
   } else {
@@ -1844,10 +1871,17 @@ export async function runNoraCognitiveTurn(
             pilotId: input.pilotId,
             workId: attachment.parentWorkId,
           });
-          parentAcquisBlock = [
-            `[Acquis du travail parent ${parent.id} — réutiliser, ne pas tout relire]`,
-            formatInvestigationContinuationContext(parent.state, { maxChars: 6500 }),
-          ].join("\n");
+          if (
+            parent.preparationId === input.preparationId &&
+            (!input.projectId ||
+              !parent.projectId ||
+              parent.projectId === input.projectId)
+          ) {
+            parentAcquisBlock = [
+              `[Acquis du travail parent ${parent.id} — réutiliser, ne pas tout relire]`,
+              formatInvestigationContinuationContext(parent.state, { maxChars: 6500 }),
+            ].join("\n");
+          }
         } catch {
           parentAcquisBlock = "";
         }

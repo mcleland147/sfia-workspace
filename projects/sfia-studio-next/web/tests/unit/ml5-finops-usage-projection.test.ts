@@ -367,6 +367,7 @@ describe("ML5 E06 — FinOps usage projection", () => {
     expect(finOpsOperationLabel("embeddings.derived_query")).toBe(
       "Embedding d'une recherche dérivée",
     );
+    expect(finOpsOperationLabel("nora.specialist_read")).toBe("Lecture déléguée au spécialiste");
     expect(finOpsOperationLabel("custom.operation")).toBe("Opération non cataloguée");
   });
 

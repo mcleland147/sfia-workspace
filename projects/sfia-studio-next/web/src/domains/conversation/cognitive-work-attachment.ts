@@ -31,9 +31,9 @@ export const ATTACHMENT_PROBE_INSTRUCTIONS = [
   "Tu ne proposes pas de traitement, de synthèse, de lien, ni de reprise métier.",
   "Tu n'as aucun outil. Leur absence ne signifie pas que la capacité est indisponible pour le traitement ultérieur.",
   "Le seul champ de relation est relation.",
-  "relation=CONTINUE si la demande poursuit clairement un travail candidat.",
+  "relation=CONTINUE si la demande poursuit clairement un travail candidat sans exiger une nouvelle enveloppe.",
   "relation=INDEPENDENT si c'est une demande nouvelle.",
-  "relation=MATERIAL_CHANGE si l'objectif change assez pour une nouvelle enveloppe.",
+  "relation=MATERIAL_CHANGE si l'objectif change assez pour une nouvelle enveloppe, y compris une production documentaire gouvernée capitalisant des acquis antérieurs.",
   "relation=UNRELATED si la demande ne concerne pas les travaux candidats.",
   "relation=CLARIFY seulement si la relation reste réellement ambiguë.",
   "proposedCognitiveWorkId : l'identifiant candidat lorsque relation=CONTINUE vise un travail précis.",
@@ -103,6 +103,57 @@ export function filterWorksEligibleForAttachmentResume(
     if (!hasProjectScoped) return true;
     return work.status !== "OPEN";
   });
+}
+
+export type AttachmentResumeContext = {
+  projectId?: string | null;
+  preparationId?: string | null;
+};
+
+/** Resume / claim target must pass project-scoped eligibility, not only id equality. */
+export function findWorkEligibleForAttachmentResume<
+  T extends { id: string; status: string; projectId?: string | null; preparationId?: string },
+>(
+  works: T[],
+  workId: string,
+  ctx: AttachmentResumeContext,
+): T | null {
+  const hit = works.find((work) => work.id === workId);
+  if (!hit) return null;
+  if (ctx.preparationId && hit.preparationId !== ctx.preparationId) return null;
+  const eligible = filterWorksEligibleForAttachmentResume(works, { projectId: ctx.projectId });
+  if (!eligible.some((work) => work.id === workId)) return null;
+  return hit;
+}
+
+/** B4 provenance parent must stay inside preparation and project scope. */
+export function resolveProvenanceParentId(
+  works: Array<{ id: string; preparationId?: string; projectId?: string | null }>,
+  parentId: string | null | undefined,
+  ctx: AttachmentResumeContext,
+): string | null {
+  const trimmed = parentId?.trim() || null;
+  if (!trimmed) return null;
+  const hit = works.find((work) => work.id === trimmed);
+  if (!hit) return null;
+  if (ctx.preparationId && hit.preparationId !== ctx.preparationId) return null;
+  if (ctx.projectId && hit.projectId && hit.projectId !== ctx.projectId) return null;
+  return hit.id;
+}
+
+/** Full qualification overrides probe-only relation fields when both exist. */
+export function mergeQualificationForAttachment(
+  probe: NoraTurnQualification | null | undefined,
+  full: NoraTurnQualification | null | undefined,
+): NoraTurnQualification | null {
+  if (!full && !probe) return null;
+  if (!probe) return full ?? null;
+  if (!full) return probe;
+  return {
+    ...full,
+    cognitiveWorkRelation: full.cognitiveWorkRelation ?? probe.cognitiveWorkRelation,
+    proposedCognitiveWorkId: full.proposedCognitiveWorkId ?? probe.proposedCognitiveWorkId,
+  };
 }
 
 export function attachmentResumeChoices(input: {

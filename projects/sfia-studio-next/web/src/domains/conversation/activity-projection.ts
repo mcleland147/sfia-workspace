@@ -216,6 +216,7 @@ const PUBLIC_DETAIL_KEYS = [
   "parentMissionId",
   "recovered",
   "limit",
+  "allocationRole",
 ] as const;
 
 const TERMINAL_TURN = new Set([
@@ -275,6 +276,10 @@ export function projectPublicActivityDetail(raw: Record<string, unknown>): Recor
     if (key === "openUrl" && typeof value === "string") {
       const url = publicUrl(value);
       if (url) detail.openUrl = url;
+      continue;
+    }
+    if (key === "allocationRole") {
+      if (value === "PRIMARY" || value === "COMPLEMENTARY") detail.allocationRole = value;
       continue;
     }
     if (typeof value === "string") detail[key] = redactPublicText(value).slice(0, 500);

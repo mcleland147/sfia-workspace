@@ -114,6 +114,25 @@ describe("activity read contract", () => {
     );
   });
 
+  it("keeps allocationRole through public activity detail projection", () => {
+    const projected = projectPublicActivityDetail({
+      allocationRole: "COMPLEMENTARY",
+      admittedModel: "gpt-6.1-terra",
+      admittedEffort: "medium",
+      allocationFact: "Proposition admise",
+      ownerToken: "secret",
+    });
+    expect(projected.allocationRole).toBe("COMPLEMENTARY");
+    expect(projected.admittedModel).toBe("gpt-6.1-terra");
+    expect(projected.ownerToken).toBeUndefined();
+    expect(
+      projectPublicActivityDetail({
+        allocationRole: "SIDE_CHANNEL",
+        admittedModel: "gpt-6-luna",
+      }).allocationRole,
+    ).toBeUndefined();
+  });
+
   it("drops nested secrets inside an allowed field", () => {
     const detail = projectPublicActivityDetail({
       coverage: "CONSULTED",

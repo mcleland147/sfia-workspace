@@ -331,6 +331,63 @@ describe("structured output failure boundary", () => {
     );
   });
 
+  it("trims sourceEvidence cardinality before schema validation", () => {
+    const items = Array.from({ length: 9 }, (_, index) => `proof-${index}`);
+    const prepared = prepareLiveStructuredOutput({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      replyDraft: "ok",
+      cognitiveWorkRelation: "INDEPENDENT",
+      workDisposition: "AWAIT_PILOT",
+      sourceEvidence: items,
+      intents: [
+        {
+          id: "i1",
+          capabilityId: "d4.create_document",
+          mode: "REQUEST_EFFECT",
+          summary: "Créer",
+          parameters: {},
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: items,
+        },
+      ],
+    });
+    expect(prepared.adjusted).toBe(true);
+    const record = prepared.value as { sourceEvidence?: string[]; intents?: Array<{ sourceEvidence?: string[] }> };
+    expect(record.sourceEvidence).toHaveLength(8);
+    expect(record.intents?.[0]?.sourceEvidence).toHaveLength(8);
+    expect(validateNoraTurnQualification(prepared.value).ok).toBe(true);
+  });
+
+  it("drops invalid sourceEvidence types without fabricating proof text", () => {
+    const prepared = prepareLiveStructuredOutput({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      replyDraft: "ok",
+      cognitiveWorkRelation: "INDEPENDENT",
+      workDisposition: "AWAIT_PILOT",
+      intents: [
+        {
+          id: "i1",
+          capabilityId: "d4.create_document",
+          mode: "REQUEST_EFFECT",
+          summary: "Créer",
+          parameters: {},
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: ["valid", 42, "also-valid"],
+        },
+      ],
+    });
+    expect(prepared.adjusted).toBe(true);
+    expect(
+      (prepared.value as { intents?: Array<{ sourceEvidence?: string[] }> }).intents?.[0]
+        ?.sourceEvidence,
+    ).toEqual(["valid", "also-valid"]);
+    expect(validateNoraTurnQualification(prepared.value).ok).toBe(true);
+  });
+
   it("trims oversize sourceEvidence before schema validation", () => {
     const long = "x".repeat(LIVE_PROSE_HARD_MAX + 400);
     const prepared = prepareLiveStructuredOutput({

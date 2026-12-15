@@ -1,6 +1,6 @@
-## ÉTAT COURANT — 15/12/2026 — correctif continuité cognitive Atlas (candidat DEV)
+## ÉTAT COURANT — 15/12/2026 — correctif continuité cognitive Atlas (finition post-revue)
 
-delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Source servie DEV `c1407a99b4b273c7861d592c81b765898a74c676`, arbre web `8a3aece1e541d47729d6e87b7f44ac809bc44f23`, BUILD_ID `tGMTyKFmKd4fzo-lUYlMI`, port 3100. PATCH compatible, `0.0.0-dev`, NO RELEASE, NOT MERGED, RECETTE non livrée. Handoff `9db82ec2221b729cd7d32f333768767554b6010f` (blob `b96dddf8`). Périmètre : ATLAS-001/002/004 correctifs ; ATLAS-003 diagnostic deferred. READY FOR CHATGPT TECHNICAL REVIEW — ATLAS-004 OPEN jusqu’au retest RECETTE Morris.
+delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-FINISH-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Candidat précédent : `9e58c012cf4d992c7ee7cbafc316624cdfa9ea09` (doc), code `c1407a99b45b9312b3c5a4edb1755d5ef54be001`. Finition : projection `allocationRole`, FinOps `nora.specialist_read`, traçabilité asTool specialist, `sourceEvidence` cardinalité/types, éligibilité rattachement uniforme, restitution interrupt plus factuelle. BUILD qualité `npm run build` → `1YzTYpzJXX-Pd1ko5zkdI` ; runtime DEV Turbopack distinct si servi. PATCH `0.0.0-dev`, NO RELEASE, RECETTE non touchée. ATLAS-003 deferred. Verdict visé : READY FOR CHATGPT TECHNICAL REVIEW — SHA source HEAD et handoff mis à jour après commit de finition.
 
 ## ÉTAT COURANT — 15/12/2026 — réception Morris et intégration Git autorisée
 

@@ -346,7 +346,7 @@ export function launchPreparedSpecialist(input: {
   return launched;
 }
 
-async function noteComplementaryAllocation(input: {
+export async function noteComplementaryAllocation(input: {
   accounting?: SpecialistAccountingContext;
   missionId: string;
   admittedModel: string;

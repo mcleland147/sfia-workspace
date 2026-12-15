@@ -237,6 +237,7 @@ export function buildReadOnlySpecialistTool(input: {
   parentEffort: string;
   readTools: SdkTool[];
   onDelegated?: () => void;
+  accounting?: import("./cognitive-mission").SpecialistAccountingContext;
 }) {
   return tool({
     name: READ_ONLY_SPECIALIST_TOOL,
@@ -294,11 +295,43 @@ export function buildReadOnlySpecialistTool(input: {
             : new DOMException("The operation was aborted.", "AbortError");
         }
         input.onDelegated?.();
-        return (
+        const mission = params as SpecialistMission;
+        const missionId = `dlt_${mission.objective.slice(0, 24).replace(/\W+/g, "_")}_${Date.now()}`;
+        void import("./cognitive-mission").then(({ noteComplementaryAllocation }) =>
+          noteComplementaryAllocation({
+            accounting: input.accounting,
+            missionId,
+            admittedModel: prepared.modelId,
+            admittedEffort: prepared.effort,
+            proposedModel: mission.proposedModelId,
+            proposedEffort: mission.proposedEffort,
+          }),
+        );
+        const result = await (
           nested as {
             invoke: (ctx: unknown, input: string, details?: unknown) => Promise<unknown>;
           }
         ).invoke(context, raw, details);
+        void import("./usage-accounting").then(({ recordSpecialistRunUsage }) =>
+          recordSpecialistRunUsage({
+            runResult: result,
+            missionId,
+            status: signal?.aborted ? "interrupted" : "succeeded",
+            modelRequested: prepared.modelId,
+            effortRequested: prepared.effort,
+            ownerPilotId: input.accounting?.ownerPilotId ?? null,
+            projectId: input.accounting?.projectId ?? null,
+            preparationId: input.accounting?.preparationId ?? null,
+            conversationId: input.accounting?.conversationId ?? null,
+            turnId: input.accounting?.turnId ?? null,
+            cognitiveWorkId: input.accounting?.cognitiveWorkId ?? null,
+            segmentIndex: input.accounting?.segmentIndex ?? null,
+            parentInvocationId: input.accounting?.parentInvocationId ?? null,
+            parentGenerationId: input.accounting?.parentGenerationId ?? null,
+            operationId: input.accounting?.operationId ?? null,
+          }),
+        );
+        return result;
       });
     },
   });
