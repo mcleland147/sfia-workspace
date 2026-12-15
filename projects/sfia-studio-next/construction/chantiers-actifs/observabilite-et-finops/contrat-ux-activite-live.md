@@ -1,5 +1,20 @@
 # SFIA Studio Next — Dossier d'architecture de l'activité LIVE de Nora
 
+## Réception finale des finitions LIVE — 15/12/2026 — DEV
+
+Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.
+
+**MORRIS FINAL ACCEPTANCE WITH RESERVES — DEV**, confirmée après consultation des trois historiques du projet de recette. Les captures utilisateur vérifient l'affichage des titres contextualisés, la hiérarchie repliée/dépliée, la lisibilité des sources, l'objectif complet sans outil et la distinction des faits d'allocation initiale et maintien. REC-01–03 et REC-08–10 reçus dans ce périmètre visuel ; pas de revendication d'une nouvelle qualification LIVE exhaustive.
+
+DEV : source [`399c9030`](https://github.com/mcleland147/sfia-workspace/commit/399c9030043cdf7caf8a0c8bb195615aaffffaaf), arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, BUILD_ID `NRDwm8L8woC0uRTDKcdQa`, port 3100, schéma 033, version `0.0.0-dev`. HEAD avant consolidation `9986ebb493ca59159d4ac7c8c8885361b29199e5` (note de livraison, même arbre web). RECETTE inchangée rapportée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`, inchangé. Runtime local non observé directement par ChatGPT ; source et arbre web vérifiés sur Git.
+
+[Handoff final LIVE](https://github.com/mcleland147/sfia-workspace/blob/04642cd908549b9950eac767ebe5bd3479fe2dd6/sfia-review-handoff/latest-chatgpt-review.md) (blob `1d7fbb0315507ee803e229bbabacdd9242e50cea`), relu avec le code distant ; 63 tests d'activité PASS rapportés, lint du delta sans erreur (avertissement préexistant), typecheck du delta propre, build réussi. Typecheck global non vert : 114 erreurs préexistantes dans d'autres tests d'intégration selon Cursor ; reproduire/qualifier leur impact avant gate d'intégration, sans abaisser les oracles.
+
+Contrat as-built : action + objet attesté, libellé neutre si objet inconnu, statut de consultation honnête ; détail individuel à la demande (finalité, source, limites), objectif cognitif complet accessible avec titre court ; faits d'allocation dérivés d'une projection publique bornée, pas de codes bruts. Effort proposé lié à l'événement d'admission/refus concerné, pas à une proposition globale du tour. Modèle appliqué non attesté demeure non attesté. Aucun appel IA supplémentaire, aucune narration privée, aucune modification du moteur cognitif ou de FinOps pour la dernière finition.
+
+Réserves de couverture LIVE, missions, sas/visionneuse, reprise réseau, bornes temporelles et ENV-01 maintenues au [suivi et exits](suivi-construction.md#registre-des-réserves-et-exits). Ne pas rouvrir l'UX reçue pour le lot FinOps ; qualification approfondie B2 à N08. Réception globale TRA-01 et promotion non prononcées.
+
+
 ## Checkpoint de réception — 15/12/2026
 
 Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.

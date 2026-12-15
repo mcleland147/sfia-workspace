@@ -1,5 +1,44 @@
 # TRA-01 — Suivi de construction
 
+## Checkpoint courant — 15/12/2026 — réception LIVE et reprise Consommation et coûts
+
+Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.
+
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES (socle confirmé satisfaisant par Morris) ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES — DEV ; ensemble 3 Consommation et coûts PARTIALLY DELIVERED / FINISHING REQUIRED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+DEV : source [`399c9030`](https://github.com/mcleland147/sfia-workspace/commit/399c9030043cdf7caf8a0c8bb195615aaffffaaf), arbre web `4b611cf6f46e2749b83bc9d1fccda3cff62b4699`, BUILD_ID `NRDwm8L8woC0uRTDKcdQa`, port 3100, schéma 033, version `0.0.0-dev`. HEAD avant consolidation `9986ebb493ca59159d4ac7c8c8885361b29199e5` (note de livraison, même arbre web). RECETTE inchangée rapportée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`, inchangé. Runtime local non observé directement par ChatGPT ; source et arbre web vérifiés sur Git.
+
+### Réception de l'activité LIVE et du socle
+
+Morris confirme le résultat satisfaisant après contrôle des trois historiques T1–T3 sur son projet DEV. REC-01 (sources sans chevauchement), REC-02 (dépliage indépendant), REC-03 (travail sans outil), REC-08 (action + objet), REC-09 (titre court et objectif entier), REC-10 (fait d'allocation corrélé) reçus visuellement. Les captures montrent les consultations nommées, les fichiers identifiables avant dépliage, les détails lisibles et les faits distincts d'allocation initiale / maintien. Ce contrôle historique sans nouvelle émission ne démontre pas à lui seul tous les parcours LIVE, les missions réelles ou la résilience. [Handoff final LIVE](https://github.com/mcleland147/sfia-workspace/blob/04642cd908549b9950eac767ebe5bd3479fe2dd6/sfia-review-handoff/latest-chatgpt-review.md) (blob `1d7fbb0315507ee803e229bbabacdd9242e50cea`), relu avec le code distant ; 63 tests d'activité PASS rapportés, lint du delta sans erreur (avertissement préexistant), typecheck du delta propre, build réussi. Typecheck global non vert : 114 erreurs préexistantes dans d'autres tests d'intégration selon Cursor ; reproduire/qualifier leur impact avant gate d'intégration, sans abaisser les oracles.
+
+### Qualification cognitive et efficience — acquises et limites
+
+Morris accepte les trois réponses naturelles de reprise, investigation et conception. T1 maintient une ressource déjà admise ; T2 et T3 utilisent la ressource initiale Luna Medium ; aucune proposition enregistrée. Ce n'est pas une qualification explicite du maintien et la pertinence adaptative n'est pas prouvée. Le mécanisme déterministe de changement modèle/effort est rétabli ; une continuation à couple inchangé garde le travail ouvert sans segment supplémentaire, sans garantie de poursuite autonome immédiate. La qualification comportementale approfondie et les réserves B1/B2 sont à poursuivre lors de N08 sur un nouveau projet complexe du corpus Studio Next/sfia-workspace, après réception et qualification intégrée TRA-01, sous gates distincts. Aucune diversification forcée, aucune réouverture cognitive dans le lot FinOps sauf régression bloquante ou invariant compromis.
+
+T2 : 13 requêtes fournisseur, un seul segment, 892 661 tokens d'entrée dont 796 926 en cache (environ 89,3 %), 15 630 tokens de sortie, 908 291 tokens au total ; estimation partielle d'environ 0,02536 USD au catalogue interne. Contexte enrichi par plusieurs dizaines de consultations ; lecture limitée puis complète d'une source justifiée, aucune duplication applicative évitable démontrée. Pas de réduction de budgets ni refonte de contexte. T1 comprend un historique antérieur : ne pas assimiler total du travail au seul tour du 15/12. [Handoff d'analyse et corrections](https://github.com/mcleland147/sfia-workspace/blob/f22758da3e2a0b5c26443cd4112a1a0167f9641d/sfia-review-handoff/latest-chatgpt-review.md).
+
+### Prochain lot : finition FinOps
+
+La finition dédiée commence par la qualification visuelle/fonctionnelle Morris des deux écrans actuels, puis consolidation des retours et des réserves dans un seul macro-lot de correction et de preuves. Aucun nouveau prompt Cursor avant ce recueil et le pré-check. Garder ledger unique, P1–P3, calculateur, composants et direction artistique existants. Pas de nouveau dashboard ni refonte du conducteur. Références Figma : fichier `itgvCulInEnFY6DvgIegvP`, synthèse `1334:321`, inspection `1334:706` ; comparer au runtime authentifié.
+
+Acquis : moteur de calcul conservé ; coût partiel/inconnu explicité, carte de complétude, filtre UNVERIFIED corrigé, libellés opérationnels partiels, consommations sans travail visibles (dont génération Nora distinguée d'un service autonome), attribution via le tour sous conditions, contexte de sélection transmis au détail, largeur 1358 px. Pas de réception FinOps finale. Réserves nouvelles / exits à traiter conjointement avec les réserves historiques ci-dessous :
+
+| Référence | Écart ou preuve manquante | Exit |
+|---|---|---|
+| REC-04 | Libellé de segment encore technique (ex. nora.generate_reply). | Libellé métier fondé sur les faits disponibles, cohérent entre segments et chronologie. |
+| REC-05 | Coût positif faible arrondi à 0,00 USD. | Précision adaptée ; zéro réel, inconnu, estimation partielle et montant positif distingués. |
+| REC-06 | Chronologie répétitive, granularité peu intelligible. | Restitution métier lisible sans inventer des opérations ; distinguer requête, segment, tour, travail et observation. |
+| REC-07 | Cohérence attribution / sélection / détail non démontrée. | Aligner les résolveurs de projet et filtres ; vérifier les lignes sans projet direct (narrowToSelection ne résout pas la relation via tour/travail), contradictions, droits/lane et non-double comptage par tests PostgreSQL. |
+| FIN-01 / FIN-04 | Tarifs commerciaux et complétude non attestés ; recensement des requêtes distinct de complétude des dépenses. | Sources de prix, dates, unités et correspondances attestées ou limites explicites ; aucun coût inconnu présenté comme gratuit. |
+| FIN-02 / FIN-03 / FIN-07 | Populations et projections à réconcilier ; coûts hors travail, unités natives, scopes. | Totaux synthèse/graphique/liste/détail réconciliables sur la même sélection ; attribution sûre, pas de réécriture historique automatique. |
+| FIN-06 | Retours visuels Morris non exhaustifs. | Qualifier les deux écrans sur DEV authentifié avant de figer les corrections ; comparer Figma et captures runtime. |
+| QUAL-TYPECHECK | 114 erreurs TypeScript préexistantes rapportées hors delta. | Qualifier l'impact et satisfaire les gates intégrés applicables, sans masquer les échecs ; pas de micro-cycle LIVE autonome. |
+| CONF-EXPORT | Export élémentaire historique publié sur dépôt public, SQL intégral manquant. | Pas de nouvel export élémentaire public ; preuves minimisées et expurgées, requêtes de contrôle exactes sur périmètre autorisé. Toute action sur historique nécessite GO spécifique. |
+
+Aucun nouveau chantier cognitif ni LIVE de confort avant N08. Les réserves non bloquantes du registre existant restent ouvertes à leurs exits ; aucune réception intégrée anticipée.
+
+
 ## Checkpoint courant — 15/12/2026 — réceptions et reprise TRA-01
 
 Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
