@@ -1,8 +1,8 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+## Checkpoint intégration TRA-01 — 15/12/2026
 
-**MORRIS ACCEPTANCE WITH RESERVES — DEV (candidat examiné le 15/12/2026).** Ensemble 1 socle confirmé satisfaisant avec réserves ; ensemble 2 LIVE reçu avec réserves ; ensemble 3 FinOps reçu fonctionnellement et visuellement avec deux micro-correctifs restant à livrer. TRA-01 IN PROGRESS / CANDIDATE ONLY / NOT MERGED ; qualification intégrée NOT RUN ; réception RECETTE en attente. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+**MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES.** Candidat `56381ab29` / BUILD `0-Rpg-Q32GoyN4SZztmNa` / schéma 033. **INTEGRATION AUTHORIZED — MERGE PENDING** (PR et gates CI). Réserves cognitives Morris (proportionnalité, LIVE Procura) — exit N08. B1/B2 OPEN. N08 NOT RUN. NOT MERGED. NO RELEASE.
 
 DEV rapportée et preuves Git relues : source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, build `w9ziWDKddsnH5PTcpHq_h`, schéma 033, port 3100, version `0.0.0-dev`, HEAD avant consolidation `b877eb7a5ceb060b55cd073b57881b64d7315584`. RECETTE précédente rapportée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, build `3gfTFBfm5MbMCKmnkIlks`, schéma 032, port 3200. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`. Runtime local non observé directement par ChatGPT ; aucune livraison RECETTE exécutée par cette écriture.
 
