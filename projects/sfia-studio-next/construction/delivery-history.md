@@ -8,6 +8,8 @@ Une continuation avec la même ressource laisse le travail ouvert et la producti
 
 L'activité replie le détail de chaque opération. Un travail sans outil affiche son objectif attesté et le fait qu'aucune consultation n'a eu lieu. Le fait d'allocation distingue ressource initiale, maintien et proposition admise.
 
+Le titre replié identifie l'objet lorsque la source est connue. L'objectif cognitif long reste entier dans le détail. Le fait d'allocation visible vient de la projection publique, pas d'un code filtré par l'API. L'effort proposé affiché est celui de l'admission ou du refus concerné. Une autre proposition du tour ne lui est pas associée.
+
 ## ÉTAT COURANT — 15/12/2026 — restitution séparée du rattachement
 
 La qualification de rattachement n'est plus la réponse au Pilote. Elle reste comptée. Le traitement métier suit, et un COMPLETE sans texte métier n'est plus déclaré réussi. Le détail FinOps reprend la période, le projet et le modèle de la synthèse. Les deux tours LIVE précédents étaient des rattachements à contenu vide, pas une preuve de réponse.

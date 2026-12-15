@@ -20,6 +20,8 @@ Projet de synchronisation Notion. Lecture seule, aucune émission. Morris juge l
 
 Les chiffres affichés de T2 (908 291, 892 661, 15 630, 13 requêtes, 1 segment) concordent avec le ledger additif. Le cache suit le contexte précédent ; le coût reste faible. Une source a été lue en limité puis en complet. Pas de duplication applicative corrigée. Aucune proposition de modèle ou d'effort n'est persistée. L'activité distingue désormais ce fait, replie chaque opération, et montre l'objectif attesté d'un travail sans outil.
 
+Le titre replié nomme l'objet connu, par exemple une lecture de fichier. Un objectif trop long pour une ligne n'est plus tronqué au milieu d'une phrase. La projection publique dérive une seule phrase d'allocation et ne republie pas les codes bruts. L'effort proposé reste celui de l'admission ou du refus affiché.
+
 | Lane | Source servie rapportée | BUILD_ID / accès | Schéma / dernier PID rapporté |
 |---|---|---|---|
 | DEV | [`8c04f9b9`](https://github.com/mcleland147/sfia-workspace/commit/8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb) ; arbre web `29386db30a50f94b6b655f1a815a0ba1cc955ed1` | `LAgowTj62v4Q-czFB5ZGl` / 3100 | 033 / 55699 |

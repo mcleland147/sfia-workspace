@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ActivityChronology } from "@/components/figma/NoraLiveActivity";
 import {
   buildActivityGroups,
   projectNoraActivityBadge,
@@ -13,7 +16,9 @@ import {
   publicQualificationGoal,
   projectMissionHeadline,
   resolveActivityDisplayHeadline,
+  ALLOCATION_FACT,
 } from "@/domains/conversation/activity-labels";
+import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
 
 describe("activity-labels functional completion", () => {
   it("contextualizes WEB discovery without claiming consultation", () => {
@@ -672,43 +677,177 @@ describe("projectNoraActivityBadge", () => {
   });
 });
 
+function presentPublic(
+  events: Array<{
+    sequence: number;
+    phase: string;
+    nature?: string;
+    status?: string;
+    summary?: string;
+    sourceRef?: string;
+    detail?: Record<string, unknown>;
+  }>,
+) {
+  return projectActivityPresentation({
+    active: false,
+    events: events.map((event) => ({
+      ...event,
+      detail: projectPublicActivityDetail(event.detail ?? {}),
+    })),
+  });
+}
+
 describe("cognitive allocation facts and tool-less work", () => {
   it("states that a default admission is not a qualified hold", () => {
-    const view = projectActivityPresentation({
-      active: false,
-      events: [
-        {
-          sequence: 1,
-          phase: "allocation.admission",
-          nature: "OBSERVED",
-          status: "COMPLETED",
-          detail: {
-            admittedModel: "gpt-6-luna",
-            admittedEffort: "medium",
-            reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT"],
-          },
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        nature: "OBSERVED",
+        status: "COMPLETED",
+        detail: {
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "medium",
+          reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT", "COG_POLICY_VERSION_v0.2"],
         },
-      ],
-    });
-    expect(view.resources?.allocationFact).toBe(
-      "Ressource initiale, aucune proposition de changement",
-    );
+      },
+    ]);
+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.initial);
   });
 
   it("states a hold of the already admitted resource", () => {
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        nature: "OBSERVED",
+        status: "COMPLETED",
+        detail: { admittedModel: "gpt-6-luna", reasonCodes: ["RESOURCE_CONTINUITY_HOLD"] },
+      },
+    ]);
+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.hold);
+  });
+
+  it("states an admitted effort-only proposal and a refused proposal", () => {
+    const effort = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: {
+          proposedEffort: "high",
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "high",
+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
+        },
+      },
+    ]);
+    expect(effort.resources?.allocationFact).toBe(ALLOCATION_FACT.effort);
+    expect(effort.resources?.proposedEffortLabel).toBe("élevé");
+    const refused = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: { reasonCodes: ["RESOURCE_CONTINUITY_HOLD_AFTER_REFUSAL"] },
+      },
+    ]);
+    expect(refused.resources?.allocationFact).toBe(ALLOCATION_FACT.refusedHeld);
+  });
+
+  it("does not attach another proposal to the admission being shown", () => {
+    const laterProposal = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: {
+          proposedEffort: "low",
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "low",
+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
+          workId: "cgw_a",
+        },
+      },
+      {
+        sequence: 2,
+        phase: "allocation.proposal",
+        detail: { proposedEffort: "high", workId: "cgw_a" },
+      },
+    ]);
+    expect(laterProposal.resources?.proposedEffortLabel).toBe("faible");
+    expect(laterProposal.resources?.allocationFact).toBe(ALLOCATION_FACT.effort);
+
+    const freshAdmission = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: {
+          proposedEffort: "high",
+          admittedEffort: "high",
+          reasonCodes: ["RESOURCE_CONTINUITY_ADMITTED", "RESOURCE_CONTINUITY_EFFORT_CHANGE"],
+        },
+      },
+      {
+        sequence: 2,
+        phase: "allocation.proposal",
+        detail: { proposedEffort: "high" },
+      },
+      {
+        sequence: 3,
+        phase: "allocation.admission",
+        detail: {
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "medium",
+          reasonCodes: ["RESOURCE_CONTINUITY_DEFAULT"],
+        },
+      },
+    ]);
+    expect(freshAdmission.resources?.proposedEffortLabel).toBeNull();
+    expect(freshAdmission.resources?.allocationFact).toBe(ALLOCATION_FACT.initial);
+    expect(freshAdmission.resources?.effortLabel).toBe("moyen");
+
+    const refused = presentPublic([
+      {
+        sequence: 1,
+        phase: "allocation.admission",
+        detail: {
+          proposedEffort: "low",
+          admittedEffort: "low",
+          reasonCodes: ["RESOURCE_CONTINUITY_HOLD"],
+        },
+      },
+      {
+        sequence: 2,
+        phase: "allocation.refusal",
+        detail: {
+          proposedEffort: "max",
+          reasonCodes: ["RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION"],
+        },
+      },
+    ]);
+    expect(refused.resources?.allocationFact).toBe(ALLOCATION_FACT.refused);
+    expect(refused.resources?.proposedEffortLabel).toBe("maximal");
+    expect(refused.resources?.effortLabel).toBeNull();
+  });
+
+  it("does not publish raw reason codes or an unauthorized allocation sentence", () => {
+    const forged = projectPublicActivityDetail({
+      allocationFact: "Nora a validé la suffisance cognitive",
+      reasonCodes: "RESOURCE_CONTINUITY_DEFAULT",
+      ownerToken: "secret-token",
+    });
+    expect(forged.allocationFact).toBeUndefined();
+    expect(forged.reasonCodes).toBeUndefined();
+    expect(forged.ownerToken).toBeUndefined();
     const view = projectActivityPresentation({
       active: false,
       events: [
         {
           sequence: 1,
           phase: "allocation.admission",
-          nature: "OBSERVED",
-          status: "COMPLETED",
-          detail: { admittedModel: "gpt-6-luna", reasonCodes: ["RESOURCE_CONTINUITY_HOLD"] },
+          detail: forged,
         },
       ],
     });
-    expect(view.resources?.allocationFact).toMatch(/sans nouvelle proposition/);
+    expect(view.resources?.allocationFact).toBe(ALLOCATION_FACT.undocumented);
   });
 
   it("shows one attested cognitive step when no tool was consulted", () => {
@@ -727,5 +866,183 @@ describe("cognitive allocation facts and tool-less work", () => {
     expect(view.steps).toHaveLength(1);
     expect(view.steps[0]?.description).toBe("Travail cognitif sans consultation d'outil");
     expect(view.steps[0]?.title).toMatch(/architecture/);
+  });
+
+  it("keeps a long cognitive objective intact behind a neutral title", () => {
+    const objective =
+      "Challenger l'architecture existante de synchronisation, comparer les approches possibles et recommander une trajectoire tenable pour la suite du projet.";
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.objective",
+        status: "COMPLETED",
+        detail: { objective, provisional: false },
+      },
+    ]);
+    expect(objective.length).toBeGreaterThan(80);
+    expect(view.steps[0]?.title).toBe("Travail cognitif");
+    expect(view.steps[0]?.description).toContain(objective);
+    expect(view.steps[0]?.description).toContain("Travail cognitif sans consultation d'outil");
+    expect(view.steps[0]?.title).not.toBe(objective.slice(0, 160));
+  });
+
+  it("uses an attested short title when the objective is long", () => {
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.objective",
+        status: "COMPLETED",
+        detail: {
+          objective: "x".repeat(120),
+          activityTitle: "Recommandation architecturale",
+          provisional: false,
+        },
+      },
+    ]);
+    expect(view.steps[0]?.title).toBe("Recommandation architecturale");
+    expect(view.steps[0]?.description).toContain("x".repeat(120));
+  });
+});
+
+describe("contextual operation titles", () => {
+  const read = (sequence: number, operationId: string, title: string, path: string, coverage = "CONSULTED") => ({
+    sequence,
+    phase: "nora.source.git",
+    status: coverage === "DENIED" ? "FAILED" : "COMPLETED",
+    sourceRef: `git-file:arepo_x:${path}@main`,
+    summary: `Consultation Git — ${title}`,
+    detail: {
+      operation: "read_git_file",
+      operationId,
+      title,
+      ref: `git-file:arepo_x:${path}@main`,
+      coverage,
+      kind: "GIT",
+      activityPurpose: "Comprendre le fichier",
+    },
+  });
+
+  it("names a git read from the structured file, including when the source arrives after engagement", () => {
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.operation.engaged",
+        status: "RUNNING",
+        detail: {
+          operation: "read_git_file",
+          operationId: "op-readme",
+          activityPurpose: "Comprendre les usages déclarés",
+        },
+      },
+      read(2, "op-readme", "README.md", "README.md"),
+    ]);
+    expect(view.steps).toHaveLength(1);
+    expect(view.steps[0]?.key).toBe("op-readme");
+    expect(view.steps[0]?.title).toBe("Lecture — README.md");
+    expect(view.steps[0]?.description).toMatch(/usages/);
+    expect(view.steps[0]?.details[0]?.title).toBe("Git — README.md");
+  });
+
+  it("summarizes several sources and keeps an unknown read generic", () => {
+    const many = presentPublic([
+      read(1, "op", "README.md", "README.md"),
+      read(2, "op", "package.json", "package.json"),
+      read(3, "op", "cli.js", "src/cli.js"),
+    ]);
+    expect(many.steps[0]?.title).toBe("Lecture — README.md et 2 autres");
+    expect(many.steps[0]?.details).toHaveLength(3);
+    const unknown = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.operation.engaged",
+        status: "RUNNING",
+        detail: { operation: "read_git_file", operationId: "op-unknown" },
+      },
+    ]);
+    expect(unknown.steps[0]?.title).toBe("Lecture d'un fichier");
+  });
+
+  it("does not present an inaccessible source as consulted and disambiguates homonyms", () => {
+    const denied = presentPublic([read(1, "op-denied", "package-lock.json", "package-lock.json", "DENIED")]);
+    expect(denied.steps[0]?.title).toBe("Lecture inaccessible — package-lock.json");
+    expect(denied.steps[0]?.title).not.toMatch(/consult/);
+    const twins = presentPublic([
+      read(1, "op-a", "index.ts", "src/a/index.ts"),
+      read(2, "op-b", "index.ts", "src/b/index.ts"),
+    ]);
+    expect(twins.steps.map((step) => step.title)).toEqual([
+      "Lecture — src/a/index.ts",
+      "Lecture — src/b/index.ts",
+    ]);
+  });
+
+  it("names a document, a web search, and truncates a long object without losing it", () => {
+    const long = `${"Analyse ".repeat(20)}v2`;
+    const view = presentPublic([
+      {
+        sequence: 1,
+        phase: "nora.source.d4",
+        status: "COMPLETED",
+        detail: {
+          operation: "read_project_document_revision",
+          operationId: "op-doc",
+          title: "Analyse d'impact v2",
+          ref: "document:doc_1/revision:drev_1",
+          coverage: "CONSULTED",
+          kind: "D4",
+        },
+      },
+      {
+        sequence: 2,
+        phase: "nora.source.web",
+        status: "COMPLETED",
+        detail: {
+          operation: "public_web_search",
+          operationId: "op-web",
+          title: "Tarif public",
+          coverage: "DISCOVERED",
+          kind: "WEB",
+        },
+      },
+      {
+        sequence: 3,
+        phase: "nora.source.d4",
+        status: "COMPLETED",
+        detail: {
+          operation: "read_project_document_revision",
+          operationId: "op-long",
+          title: long,
+          coverage: "CONSULTED",
+          kind: "D4",
+        },
+      },
+    ]);
+    expect(view.steps[0]?.title).toBe("Consultation — Analyse d'impact v2");
+    expect(view.steps[1]?.title).toBe("Recherche — Tarif public");
+    expect(view.steps[2]?.title.endsWith("…")).toBe(true);
+    expect(view.steps[2]?.title.length).toBeLessThan(long.length);
+    expect(view.steps[2]?.details[0]?.title).toContain(long);
+  });
+
+  it("renders the collapsed contextual title through the chronology component", () => {
+    const view = presentPublic([read(2, "op-readme", "README.md", "README.md")]);
+    const html = renderToStaticMarkup(
+      createElement(ActivityChronology, {
+        events: [
+          {
+            sequence: 2,
+            phase: "nora.source.git",
+            nature: "OBSERVED",
+            status: "COMPLETED",
+            summary: "Consultation Git — README.md",
+            detail: projectPublicActivityDetail(read(2, "op-readme", "README.md", "README.md").detail),
+          },
+        ],
+      }),
+    );
+    expect(view.steps[0]?.title).toBe("Lecture — README.md");
+    expect(html).toContain("Lecture — README.md");
+    expect(html).toContain("aria-expanded=\"false\"");
+    expect(html).not.toContain("Git — README.md");
   });
 });

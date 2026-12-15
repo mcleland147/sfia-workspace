@@ -3,6 +3,7 @@ import { db } from "@/db/client";
 import { conversationTurnCommands, conversations, noraActivityEvents, projects } from "@/db/schema";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
+import { publicAllocationFact } from "./activity-labels";
 
 export type ActivityNature = "ANNOUNCED" | "OBSERVED" | "COMPLETED" | "UNCERTAIN";
 export type ActivityStatus = "RUNNING" | "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN";
@@ -280,6 +281,8 @@ export function projectPublicActivityDetail(raw: Record<string, unknown>): Recor
     else if (typeof value === "number" && Number.isFinite(value)) detail[key] = value;
     else if (typeof value === "boolean") detail[key] = value;
   }
+  const allocationFact = publicAllocationFact(raw);
+  if (allocationFact) detail.allocationFact = allocationFact;
   return detail;
 }
 

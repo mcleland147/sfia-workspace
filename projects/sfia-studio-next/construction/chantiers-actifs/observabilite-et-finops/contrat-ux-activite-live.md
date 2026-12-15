@@ -16,6 +16,8 @@ Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO doc
 
 **Complément de restitution — 15/12/2026.** Chaque opération de la chronologie est repliée par défaut et se déplie seule. Un travail sans consultation d'outil affiche son objectif attesté. Le fait d'allocation distingue une ressource initiale sans proposition, un maintien sans nouvelle proposition, et une proposition admise. Ce complément ne rouvre pas la réception de l'ensemble 2 et ne change pas le contrat validé.
 
+**Lisibilité repliée — 15/12/2026.** Le titre replié porte l'action et l'objet connu. L'objectif long n'est plus coupé : un intitulé attesté ou le libellé neutre « Travail cognitif » reste visible, et l'objectif complet est dans le détail. Le fait d'allocation publié est une phrase dérivée des codes de continuité, pas la liste brute. L'absence de fait documenté n'est pas présentée comme une absence de proposition. L'effort proposé est celui de l'admission ou du refus affiché.
+
 **Réserves de réception :** cohérence des bornes temporelles API/historique, missions réelles, sas/visionneuse, résilience réseau et couverture LIVE-Q01–16 non exhaustive ; limite non streamée avant tout outil. Le défaut de restitution du brouillon V3 est distinct. Voir [registre et conditions de sortie](suivi-construction.md#registre-des-réserves-et-exits). Le contrat fonctionnel validé reste inchangé ; les sections §17–24 et les mentions NO BUILD GO ci-dessous sont historiques. Aucune nouvelle exigence normative, réouverture UX ou preuve ADOPTED.
 
 | Champ | Valeur |

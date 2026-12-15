@@ -143,11 +143,12 @@ export function ActivityChronology(props: {
       ) : null}
       {view.resources ? (
         <div className="fig-nora-activity-resources" data-testid="nora-activity-resources">
-          {view.resources.allocationFact ? (
-            <p><span>Allocation</span><span>{view.resources.allocationFact}</span></p>
-          ) : null}
+          <p><span>Allocation</span><span>{view.resources.allocationFact}</span></p>
           {view.resources.proposedModel ? (
             <p><span>Ressource proposée</span><span>{view.resources.proposedModel}</span></p>
+          ) : null}
+          {view.resources.proposedEffortLabel ? (
+            <p><span>Effort proposé</span><span>{view.resources.proposedEffortLabel}</span></p>
           ) : null}
           {view.resources.admittedModel ? (
             <p><span>Ressource admise</span><span>{view.resources.admittedModel}</span></p>
