@@ -1,10 +1,10 @@
 # TRA-01 — Cadrage de finition : Consommation et coûts
 
-## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+## Checkpoint de réception Morris — 15/12/2026
 
-**MORRIS ACCEPTANCE WITH RESERVES — DEV (candidat examiné le 15/12/2026).** Ensemble 1 socle confirmé satisfaisant avec réserves ; ensemble 2 LIVE reçu avec réserves ; ensemble 3 FinOps reçu fonctionnellement et visuellement avec deux micro-correctifs restant à livrer. TRA-01 IN PROGRESS / CANDIDATE ONLY / NOT MERGED ; qualification intégrée NOT RUN ; réception RECETTE en attente. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+**MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES.** Candidat `56381ab29`, BUILD `0-Rpg-Q32GoyN4SZztmNa`, schéma 033. UX-01, UX-02 et correction du numérateur de couverture (698/709 estimées sur filtre 30 j) reçus. **INTEGRATION AUTHORIZED — MERGE PENDING.** NOT MERGED. NO RELEASE.
 
-Restitution FinOps reçue : quatre KPI, graphique dépenses/tokens/travaux, répartition par ressource, activité récente et filtres ; pas de panneau de comparaison ni bandeau permanent. Inspection à quatre KPI, allocation intégrée à la chronologie ; ligne repliée date/activité/ressource-effort/tokens/coût ; vue dépliée entrée/sortie/cache inclus, parts explicites, mesures secondaires, tableau de requêtes/contributions attestées. Deux finitions restant à implémenter : grille pleine largeur et libellés « Requêtes fournisseur », « Couverture de l'estimation », « Segment associé » (trois colonnes si segment, deux sinon) ; provenance demandée commune à plusieurs modèles écrite une seule fois dans Activité récente (ex. `Luna · Terra (demandés)`), distinctions préservées si provenance mixte ou inconnue. Aucun changement de calcul pour ces deux finitions.
+Restitution FinOps reçue : synthèse, inspection, chronologie, activité récente ; mesures secondaires pleine largeur ; provenance modèles groupée (`Luna · Terra (demandés)`).
 
 Preuves : [handoff final](https://github.com/mcleland147/sfia-workspace/blob/adb07d6095e9aea4be506c049c4eb167f52b2d6a/sfia-review-handoff/latest-chatgpt-review.md), 41 tests PASS et build rapportés ; sept captures examinées en revue indépendante ; Figma indisponible. Export DEV de qualification blob `cb4ed7dd77fdf330a275976d72e539f23fb0fe7f` : 2 068 observations, 965 selon filtre additif, 823 requêtes recensées, entrée 12 066 348, sortie 521 145, cache 8 558 731, 4,69736985 USD ; comparaison indépendante inchangée. 99 observations de durée seule retirées du tableau de requêtes uniquement et conservées au ledger. Population exportée autorisée, non totalité des consommations du Pilote.
 

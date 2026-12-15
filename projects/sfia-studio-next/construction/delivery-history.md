@@ -1,6 +1,10 @@
-## ÉTAT COURANT — 15/12/2026 — qualification intégrée TRA-01 et livraison RECETTE
+## ÉTAT COURANT — 15/12/2026 — réception Morris et intégration Git autorisée
 
-delivery_id TRA01-INTEGRATED-QUALIFICATION-2026-12-15. Candidat unique `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, version `0.0.0-dev`, NO RELEASE. DEV : port 3100, schéma 033, worktree feat/next-observability-finops. RECETTE : port 3200, worktree `sfia-wt-next-recette-reliability-20261214`, même SHA/build, schéma 033 après migration additive `033_provider_usage_accounting_scope.sql` ; sauvegarde `recette-pre-tra01-033-20261215T155721Z.dump` ; restauration drill validée. Micro-correctifs UX-01/UX-02 et numérateur de couverture (PARTIAL sans montant exclu du ratio) livrés. Qualification intégrée exécutée avec réserves documentées ; réception Morris RECETTE PENDING. NOT MERGED. Manifeste : `exploitation/manifestes/tra01-recette-manifest-20261215.md`.
+**MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES** (15/12/2026). Candidat reçu inchangé : code `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, schéma 033 sur DEV (:3100) et RECETTE (:3200). **INTEGRATION AUTHORIZED — MERGE PENDING** sous gates CI ; aucun merge prononcé dans cette entrée tant que la PR n’est pas qualifiée. Réserves cognitives Morris du 15/12 (proportionnalité des restitutions sur projets matures ; continuité LIVE Procura non établie — exit N08) : acceptées pour l’intégration, non diagnostiquées. Réserves techniques : B1/B2, C1, FIN-05, complétude financière, CONF-EXPORT, performance — registre inchangé. NOT MERGED. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 15/12/2026 — qualification intégrée TRA-01 et livraison RECETTE
+
+delivery_id TRA01-INTEGRATED-QUALIFICATION-2026-12-15. Candidat unique `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, version `0.0.0-dev`, NO RELEASE. DEV : port 3100, schéma 033. RECETTE : port 3200, schéma 033, migration `033_provider_usage_accounting_scope.sql`, sauvegarde `recette-pre-tra01-033-20261215T155721Z.dump`. Micro-correctifs UX-01/UX-02 et numérateur de couverture livrés. Manifeste : `exploitation/manifestes/tra01-recette-manifest-20261215.md`.
 
 ## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
 
