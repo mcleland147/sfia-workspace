@@ -4,7 +4,7 @@
 |---|---|
 | Date d'ouverture du dossier | 15/12/2026 — Europe/Paris |
 | Programme | R5 / ML5 / N08 — boucle intégrée N01 à N08 |
-| Statut | IN PROGRESS — N01 réalisé au périmètre observé, réception Morris à prononcer ; Atlas créé |
+| Statut | IN PROGRESS — N01 ACCEPTED WITH MINOR RESERVES BY MORRIS ; N02 autorisé, investigation à engager |
 | Autorité de recette | Morris (Pilote dans Studio) |
 | Accompagnement et revue indépendante | ChatGPT ; Cursor intégrateur seulement pour les corrections produit autorisées |
 | Environnement principal | RECETTE — usage nominal LIVE/REAL |
@@ -81,8 +81,8 @@ N01–N08 sont les étapes internes de la campagne Atlas, toutes initialement NO
 
 | Étape | Verdict | Preuves / anomalies / décision |
 |---|---|---|
-| N01 | IN PROGRESS — revue favorable, réception à prononcer | Création consentie, transfert fonctionnel, Journal initial et trajectoire PASS UI ; unicité portefeuille non observée ; ATLAS-001 mineure. Voir checkpoint du 15/12. |
-| N02 | NOT RUN | — |
+| N01 | ACCEPTED WITH MINOR RESERVES BY MORRIS — 15/12/2026 | Création consentie, transfert fonctionnel, Journal initial et trajectoire PASS UI ; unicité portefeuille confirmée par Morris ; ATLAS-001 mineure ouverte. Voir checkpoint du 15/12 et complément de réception. |
+| N02 | NOT RUN — lancement autorisé par Morris | Investigation réelle de Studio Next, puis dossier de cadrage durable ; association Git si nécessaire. |
 | N03 | NOT RUN | — |
 | N04 | NOT RUN | — |
 | N05 | NOT RUN | — |
@@ -137,7 +137,7 @@ Statuts OPEN / INVESTIGATING / FIX CANDIDATE / RETEST / CLOSED / ACCEPTED WITH R
 
 | ID | Date / scénario / SHA-build | Attendu vs observé / reproduction / preuve | Sévérité / impact / bloquant ? | Décision Morris / contournement / owner / exit | Statut / correction / preuve de retest |
 |---|---|---|---|---|---|
-| ATLAS-001 | 15/12/2026 — N01 — build attendu 0-Rpg-Q32GoyN4SZztmNa (identité effective non attestée) | Vue Projet, carte « Aucun cycle en cours » : lien « Voir la trajectoire » visuellement rogné par le bord inférieur. Capture 19:42:24, archive Morris. Reproduction à confirmer dans les mêmes conditions d'affichage ; clic non testé. | Mineure proposée — présentation, non bloquante | Poursuite recommandée ; décision Morris à recueillir ; correction UX groupée ultérieure, propriétaire technique à confirmer ; exit : lien intégralement visible et utilisable. | OPEN — aucun correctif ni retest. |
+| ATLAS-001 | 15/12/2026 — N01 — build attendu 0-Rpg-Q32GoyN4SZztmNa (identité effective non attestée) | Vue Projet, carte « Aucun cycle en cours » : lien « Voir la trajectoire » visuellement rogné par le bord inférieur. Capture 19:42:24, archive Morris. Reproduction à confirmer dans les mêmes conditions d'affichage ; clic non testé. | Mineure proposée — présentation, non bloquante | Poursuite autorisée par Morris à la réception N01 ; correction UX groupée ultérieure, propriétaire technique à confirmer ; exit : lien intégralement visible et utilisable. | OPEN — aucun correctif ni retest. |
 
 Identifiants ATLAS-001, ATLAS-002… à attribuer au constat, sans réutiliser les IDs historiques. Détail en sous-section si nécessaire. Préserver la chronologie, distinguer fait/hypothèse ; un FAIL suivi d'un PASS ne supprime pas le FAIL historique.
 
@@ -159,6 +159,12 @@ Verdicts : NOT RUN, IN PROGRESS, PASS (attendu observé au périmètre indiqué)
 - Journal : un sujet autonome « Objectif et périmètre d'Atlas », une première synthèse fidèle, quatre acquis (maintenance, périmètre Git, priorité cartographie, objectif d'intégration/intervention) et deux contributions Pilote liées ; vue agrandie et dépliage des acquis observés. Filtre Points ouverts : aucun point listé, compatible avec les clarifications initiales résolues ; les questions d'investigation restent à traiter dans les travaux. Lien à l'échange de référence affiché, navigation vers message exact non exercée. B1 : capitalisation initiale favorable au périmètre UI, entretien dynamique et réutilisation durable encore à qualifier.
 - Performance : durées affichées sas 20 s et 16 s (moyenne indicative 18 s, deux observations) ; préparation post-création environ 45–50 s d'après la vidéo (estimation, pas mesure serveur). Première réponse : Luna effort moyen admis, aucune proposition de changement, travail sans consultation d'outil, terminé, modèle appliqué non attesté. Allocation du deuxième échange et du travail de création non observée ; tokens/coûts non observés ; activité post-réponse consultable, détail progressif LIVE non prouvé par les captures. B2 non évalué au-delà de l'allocation initiale ; pas de benchmark ni de clôture des réserves TRA-01.
 - UX : ATLAS-001, lien rogné dans la vue Projet. Aucun blocage observé. Unicité dans le portefeuille non attestée (archive contenant Trajectoire, Journal et Projet, pas Portefeuille) ; à vérifier naturellement. Pas de création répétée pour tester. Réception proposée favorable avec réserve mineure et limites de preuve ; décision Morris non encore prononcée. N02 à engager après cette décision, avec investigation réelle depuis l'espace Atlas et association Git si nécessaire. Aucun cycle, mandat externe ou correction produit imposé par ce checkpoint.
+
+### Complément de réception N01 — 15/12/2026
+
+- Portefeuille : capture 19:50:34, 17 projets, 0 préparation à reprendre, 2 favoris ; Atlas proposé à la reprise et visible dans la liste partielle (5/17), Procura et Intervenio visibles. Aucun doublon dans la portion affichée. Morris confirme ensuite avoir contrôlé la liste complète : aucun projet Atlas en doublon, aucune préparation dupliquée ou résiduelle, cohérence avec la liste précédente. Contrôle exhaustif rapporté par le Pilote, non revu indépendamment par ChatGPT.
+- Décision explicite Morris : « je valide N01 » et « tu peux réceptionner N01 et on peut attaquer N02 ». N01 ACCEPTED WITH MINOR RESERVES BY MORRIS. ATLAS-001 OPEN, mineure, non bloquante ; aucun cycle correctif demandé. B1 : initialisation favorable, entretien dynamique à qualifier ; B2 et réserves TRA-01 maintenues. Identité runtime effective, IDs, coûts et preuve exhaustive côté serveur restent non attestés dans ce checkpoint.
+- N02 autorisé par Morris : ouvrir/reprendre Atlas, associer le dépôt si nécessaire puis demander une investigation réelle du patrimoine pour établir une compréhension initiale vérifiée et préparer le cadrage. Conserver une conversation naturelle, sans imposer outils, modèle, architecture Atlas ni conclusions attendues. Aucune autorisation d'écriture Git métier ou d'exécution Cursor déduite. R5 IN PROGRESS ; ML5 OPEN ; campagne intégrée N08 IN PROGRESS (étape interne N08 NOT RUN) ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.
 
 **Sortie de campagne** : toutes les étapes et opérations Git ont un verdict explicite, preuves et limites ; résultat métier Atlas exploitable ; réserves B1/B2 et TRA-01 requalifiées avec exit ; anomalies bloquantes traitées et retestées ou campagne non reçue ; autres risques arbitrés ; bilan de couverture, performance, consommation et coût ; réception consolidée Morris. ML5/R5, R6 et adoption restent des gates distincts.
 
