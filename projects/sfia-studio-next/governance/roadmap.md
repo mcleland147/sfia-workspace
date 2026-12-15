@@ -1,5 +1,23 @@
 # SFIA Studio Next — Living Roadmap
 
+## CHECKPOINT DE CONTINUITÉ CANDIDAT — 15/12/2026 — TRA-01 ensembles 1–2 et dictée
+
+Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
+
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée DEV et RECETTE rétablies fonctionnellement (retours Morris) ; ensemble 3 NOT STARTED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+| Ordre | Capacité | État / prochaine preuve |
+|---|---|---|
+| 1 | Socle TRA-01 | Implémenté DEV, réserves C1/couverture SDK et performance à qualifier dans la qualification intégrée ; réception globale non prononcée. |
+| 2 | Activité LIVE de Nora | Réception finale Morris favorable avec réserves sur DEV ; pas de réouverture UX ni streaming à ce stade. |
+| Incident transverse | Dictée | Résolue fonctionnellement sur DEV et RECETTE selon Morris, correction durable de configuration, pas de promotion TRA-01. Mesures/finalisation et preuve terminale RECETTE à compléter. |
+| 3 | Consommation et coûts | NOT STARTED — prochaine capacité : cadrage, conception fonctionnelle, UX et architecture à partir de l'existant ; mandat Cursor distinct après validation. |
+| 4 | Qualification intégrée TRA-01 | NOT RUN ; preuves et réserves puis gates Git/ENV-01 appropriés, réception avant N08. |
+| 5 | N08 | NOT RUN ; continuité et qualification nominale, B1/B2 ouverts, nouveau projet sur corpus sfia-workspace, Procura préservé ; dossier d'écriture métier à cadrer et autoriser. |
+| 6 | Sortie ML5/R5 puis R6 | Gates distincts, aucune clôture ni adoption automatique. |
+
+Référentiel courant : [suivi de construction et réserves](../construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md), [conception globale](../construction/chantiers-actifs/observabilite-et-finops/dossier-conception-observabilite-et-finops.md), [contrat physique](../construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md), [contrat LIVE et réception](../construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md). La section suivante est le checkpoint de baseline main, conservé sans changement de trajectoire. Aucun GO technique supplémentaire.
+
 ## ÉTAT COURANT — 14/12/2026 — fiabilisation intégrée, TRA-01 avant N08
 
 **Arbitrage de trajectoire VALIDATED IN CONTENT BY MORRIS — 14/12/2026 ; intégré sur main par la PR #707.** Cette section remplace l'ordre antérieur N08 → TRA-01 (checkpoint historique du 09/12). Elle ne vaut pas GO de construction TRA-01/N08. Le GO Morris d'intégration et de livraison de la fiabilisation du 14/12 a été consommé ; aucune promotion STABLE.

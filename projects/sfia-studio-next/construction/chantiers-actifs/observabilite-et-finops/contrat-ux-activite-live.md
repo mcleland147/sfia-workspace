@@ -1,5 +1,21 @@
 # SFIA Studio Next — Dossier d'architecture de l'activité LIVE de Nora
 
+## Checkpoint de réception — 15/12/2026
+
+Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
+
+### Ensemble 2 — réception finale de l'activité LIVE
+
+**MORRIS FINAL ACCEPTANCE WITH RESERVES — DEV** (échanges du 14–15/12/2026, capture finale Morris : historique extérieur, finalité de consultation, modèle `gpt-6-luna` admis, effort moyen, modèle appliqué non attesté). La réception porte sur la capacité et son rendu ; elle ne prononce pas la réception globale TRA-01, la promotion RECETTE ou l'adoption.
+
+- LIVE-A1 : `activityTitle` / `activityPurpose` descriptifs facultatifs dans les outils significatifs, avant conversion SDK, retirés des arguments métier ; Nora exprime la finalité, Studio restitue les faits, aucune nouvelle invocation ni streaming (`stream: false`). Sans finalité, fallback neutre, pas de plan inventé.
+- LIVE-A2–A4 : bandeau compact avec anneau, titre et description complémentaires, détail à la demande ; chronologie des opérations distinctes avec sources, limites, états et ressources, sans triple répétition ; historique frère de la bulle, par réponse, même projection, sans doublon terminal ni animation historique. Ressources proposées/admises/demandées/appliquées distinguées ; modèle appliqué non attesté reste inconnu. Accès aux sources supplémentaires implémenté.
+- Lecture partagée projet/sas, pagination bornée, continuité et reprise sans POST après lecture incertaine ; E5 régression de session corrigée, cause du cookie encore inconnue. Borne conversationnelle de clôture écrite seulement avec CAS terminal appliqué ; une erreur de lecture observationnelle ne retire pas le message durable.
+- Deux tours LIVE antérieurs sur Adaptive S3 : `tcmd_eb5245f6-e6d7-4913-80a8-98352349ff27` et `tcmd_3798f73f-54f7-4efd-910c-1f908d04eccb` (finalités réelles, refus Git local à l'opération, aucune mission exercée). Contributions rapportées 81 590 tokens d'entrée et 2 398 de sortie. Ne pas assimiler cette preuve ciblée à une couverture exhaustive du candidat final. [Handoff F1–F6](https://github.com/mcleland147/sfia-workspace/blob/3369d5b66617e915f42a9022b9c2b5dba8620081/sfia-review-handoff/latest-chatgpt-review.md), [consolidation UX](https://github.com/mcleland147/sfia-workspace/blob/1f42a8826d7d4ed1d623253749c7bff436f1d0f8/sfia-review-handoff/latest-chatgpt-review.md), [clôture finale](https://github.com/mcleland147/sfia-workspace/blob/95e9abc4f2ef0680298b814fdd7997baa8a1e153/sfia-review-handoff/latest-chatgpt-review.md) (40 tests ciblés rapportés PASS, navigateur 390 px et reduced motion, sas/visionneuse non réexercés, pas de nouveau LIVE dans ce dernier cycle).
+- Source de réception `10aba7bcc7dd1a26e491b15fb8e48003daacc3b6`, arbre web `691368e4728b14e5d319baf629447d33107bfd6b`, BUILD_ID `EVg2G8B15XPmywuvspghK`. La livraison dictée ultérieure conserve la capacité ; ne pas confondre ce build de réception et le build DEV courant.
+
+**Réserves de réception :** cohérence des bornes temporelles API/historique, missions réelles, sas/visionneuse, résilience réseau et couverture LIVE-Q01–16 non exhaustive ; limite non streamée avant tout outil. Le défaut de restitution du brouillon V3 est distinct. Voir [registre et conditions de sortie](suivi-construction.md#registre-des-réserves-et-exits). Le contrat fonctionnel validé reste inchangé ; les sections §17–24 et les mentions NO BUILD GO ci-dessous sont historiques. Aucune nouvelle exigence normative, réouverture UX ou preuve ADOPTED.
+
 | Champ | Valeur |
 |---|---|
 | Macro-lot | TRA-01 — R5 / ML5 — ensemble 2 : Activité LIVE de Nora |

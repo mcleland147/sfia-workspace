@@ -1,5 +1,25 @@
 # SFIA Studio Next — Dossier de conception fonctionnelle et architecturale de l'observabilité et de FinOps
 
+## Checkpoint courant — 15/12/2026 — continuité des trois ensembles
+
+Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
+
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée DEV et RECETTE rétablies fonctionnellement (retours Morris) ; ensemble 3 NOT STARTED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+- Ensemble 1 : socle construit, E1–E6 et C1–C3 consolidés dans les limites démontrées ; migration 033 additive au ledger existant, historique conservé. Voir [contrat physique](contrat-physique-donnees-observabilite-et-finops.md) et [suivi de construction](suivi-construction.md).
+- Ensemble 2 : reçu fonctionnellement par Morris sur DEV, finalités métier Nora, chronologie sobre, historique extérieur à la bulle, ressources admises rétablies ; aucun appel IA dédié ni changement de politique cognitive. [Réception et as-built](contrat-ux-activite-live.md#checkpoint-de-réception--15122026).
+- Incident dictée indépendant : rétabli par réglage de démarrage avant chargement de ws, DEV et RECETTE reçus par Morris. Première observation audio réelle DEV disponible avec durée PCM, modèle appliqué et coût estimé partiel ; limites de preuve et finalisation à conserver. Pas de promotion TRA-01 en RECETTE.
+- Ensemble 3 : La prochaine capacité est **ensemble 3 — Consommation et coûts : cadrage et conception à engager, NOT STARTED**. Examiner l'interface et les lecteurs existants, les mesures effectivement disponibles, puis définir résultat utilisateur, périmètres et attribution, UX, calculs et architecture ; ledger unique, unités natives, coûts estimés/facturés/inconnus, couverture, budgets et non-double comptage. Pas de GO de construction. Après réception de cet ensemble : qualification intégrée TRA-01 (preuves sécurité/lecture/mesures/performance et réserves), puis gates d'intégration et livraison appropriés avant N08. N08 reste la qualification naturelle sur nouveau projet complexe, avec B1/B2 et Procura préservé ; écritures métier confinées à un dossier à cadrer sous GO distinct.
+
+| Lane | Source servie rapportée | BUILD_ID / accès | Schéma / dernier PID rapporté |
+|---|---|---|---|
+| DEV | [`8c04f9b9`](https://github.com/mcleland147/sfia-workspace/commit/8c04f9b9cfab7d80ebb3f0902e96fa159750e6bb) ; arbre web `29386db30a50f94b6b655f1a815a0ba1cc955ed1` | `LAgowTj62v4Q-czFB5ZGl` / 3100 | 033 / 55699 |
+| RECETTE | [`31c98231`](https://github.com/mcleland147/sfia-workspace/commit/31c982319230c38560a4b65e46d7a6f1978c0ec6) ; candidat antérieur à TRA-01 | `3gfTFBfm5MbMCKmnkIlks` / 3200 | 032 / 52675 |
+
+Les deux builds restent inchangés après la correction configurationnelle ; `0.0.0-dev`, aucun STABLE. Identités et configuration effective rapportées par Cursor dans le [handoff du 15/12](https://github.com/mcleland147/sfia-workspace/blob/aa7e87c44f63c0e0e92367ba946c859057bcc99f/sfia-review-handoff/latest-chatgpt-review.md), non réobservées directement par ChatGPT. Source Git et handoffs relus ; Git local NON OBSERVÉ.
+
+La consolidation ne change pas les orientations de conception validées aux §2–14, ni P1–P3. Le [registre des réserves et exits](suivi-construction.md#registre-des-réserves-et-exits) est la référence courante. Les statuts de conception et NO BUILD GO antérieurs restent historiques.
+
 | Champ | Qualification |
 |---|---|
 | Macro-lot | TRA-01 — Traçabilité, observabilité et FinOps — R5 / ML5 |
