@@ -1,5 +1,12 @@
 # SFIA Studio Next — Dossier d'architecture de l'activité LIVE de Nora
 
+## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+
+Morris confirme le 15/12/2026 la réception fonctionnelle et visuelle DEV de FinOps avec deux finitions résiduelles à livrer (alignement pleine largeur et libellés complets des mesures secondaires ; déduplication de la provenance demandée commune dans Activité récente). Socle et LIVE restent reçus dans leur périmètre avec réserves. Qualification intégrée TRA-01 NOT RUN ; RECETTE non encore livrée ni reçue ; B1/B2 OPEN ; N08 NOT RUN ; NOT MERGED ; NO RELEASE ; NOT ADOPTED.
+
+La réception LIVE du 15/12 reste acquise sur DEV (REC-01–03 et REC-08–10). Aucun changement LIVE demandé dans les deux corrections FinOps. La qualification intégrée et le déploiement RECETTE doivent préserver les parcours, corrélations, autorité, et continuité LIVE ; les réserves de preuve LIVE/REAL, performance et sécurité restent ouvertes. DEV rapportée : source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, build `w9ziWDKddsnH5PTcpHq_h`, schéma 033, port 3100. RECETTE précédente rapportée : `31c982319230c38560a4b65e46d7a6f1978c0ec6`, build `3gfTFBfm5MbMCKmnkIlks`, schéma 032, port 3200. Main inchangée `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`. État local non observé directement par ChatGPT. Voir [suivi](suivi-construction.md).
+
+
 ## Réception finale des finitions LIVE — 15/12/2026 — DEV
 
 Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.

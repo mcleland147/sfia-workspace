@@ -1,5 +1,14 @@
 # SFIA Studio Next — Contrat physique des données d'observabilité et de FinOps
 
+## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+
+DEV rapportée et preuves Git relues : source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, build `w9ziWDKddsnH5PTcpHq_h`, schéma 033, port 3100, version `0.0.0-dev`, HEAD avant consolidation `b877eb7a5ceb060b55cd073b57881b64d7315584`. RECETTE précédente rapportée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, build `3gfTFBfm5MbMCKmnkIlks`, schéma 032, port 3200. Main `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`. Runtime local non observé directement par ChatGPT ; aucune livraison RECETTE exécutée par cette écriture.
+
+Preuves : [handoff final](https://github.com/mcleland147/sfia-workspace/blob/adb07d6095e9aea4be506c049c4eb167f52b2d6a/sfia-review-handoff/latest-chatgpt-review.md), 41 tests PASS et build rapportés ; sept captures examinées en revue indépendante ; Figma indisponible. Export DEV de qualification blob `cb4ed7dd77fdf330a275976d72e539f23fb0fe7f` : 2 068 observations, 965 selon filtre additif, 823 requêtes recensées, entrée 12 066 348, sortie 521 145, cache 8 558 731, 4,69736985 USD ; comparaison indépendante inchangée. 99 observations de durée seule retirées du tableau de requêtes uniquement et conservées au ledger. Population exportée autorisée, non totalité des consommations du Pilote.
+
+Migration 033 existante : quatre colonnes nullables `accounting_scope_id`, `accounting_role`, `observed_at`, `observation_context`, contrainte de rôle et index partiel ; historique laissé NULL, sans backfill. Application RECETTE à exécuter et prouver sous ENV-01. P1–P3 inchangés. Couverture, attribution et contributions mixtes à qualifier en PostgreSQL isolé.
+
+
 ## Checkpoint as-built — 15/12/2026 — données FinOps à réceptionner
 
 Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.

@@ -1,5 +1,14 @@
 # SFIA Studio Next — Dossier de conception fonctionnelle et architecturale de l'observabilité et de FinOps
 
+## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+
+**MORRIS ACCEPTANCE WITH RESERVES — DEV (candidat examiné le 15/12/2026).** Ensemble 1 socle confirmé satisfaisant avec réserves ; ensemble 2 LIVE reçu avec réserves ; ensemble 3 FinOps reçu fonctionnellement et visuellement avec deux micro-correctifs restant à livrer. TRA-01 IN PROGRESS / CANDIDATE ONLY / NOT MERGED ; qualification intégrée NOT RUN ; réception RECETTE en attente. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Restitution FinOps reçue : quatre KPI, graphique dépenses/tokens/travaux, répartition par ressource, activité récente et filtres ; pas de panneau de comparaison ni bandeau permanent. Inspection à quatre KPI, allocation intégrée à la chronologie ; ligne repliée date/activité/ressource-effort/tokens/coût ; vue dépliée entrée/sortie/cache inclus, parts explicites, mesures secondaires, tableau de requêtes/contributions attestées. Deux finitions restant à implémenter : grille pleine largeur et libellés « Requêtes fournisseur », « Couverture de l'estimation », « Segment associé » (trois colonnes si segment, deux sinon) ; provenance demandée commune à plusieurs modèles écrite une seule fois dans Activité récente (ex. `Luna · Terra (demandés)`), distinctions préservées si provenance mixte ou inconnue. Aucun changement de calcul pour ces deux finitions.
+
+P1–P3, ledger unique, conducteur et contrats d'autorité inchangés. Voir [suivi](suivi-construction.md) pour preuves et réserves. Cette note as-built n'est pas une nouvelle conception.
+
+
 ## Checkpoint courant — 15/12/2026 — conception acquise, finition FinOps
 
 Consolidation documentaire demandée par Morris le 15/12/2026 après son contrôle visuel et sa confirmation de réception. Transcription factuelle des acquis et de la suite décidée, sans modification normative. Périmètre borné aux six documents de continuité déjà utilisés pour TRA-01, sur `feat/next-observability-finops` à partir de `9986ebb493ca59159d4ac7c8c8885361b29199e5`. Aucun changement de code, schéma, runtime, décision, SEF, méthode, main, PR, merge, promotion, émission fournisseur ni adoption. Les checkpoints antérieurs ci-dessous sont historiques et ne décrivent plus l'identité DEV ou l'état courant.

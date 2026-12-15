@@ -1,3 +1,11 @@
+## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+
+Morris confirme le 15/12/2026 la réception fonctionnelle et visuelle DEV de FinOps avec deux finitions résiduelles à livrer (alignement pleine largeur et libellés complets des mesures secondaires ; déduplication de la provenance demandée commune dans Activité récente). Socle et LIVE restent reçus dans leur périmètre avec réserves. Qualification intégrée TRA-01 NOT RUN ; RECETTE non encore livrée ni reçue ; B1/B2 OPEN ; N08 NOT RUN ; NOT MERGED ; NO RELEASE ; NOT ADOPTED.
+
+DEV rapportée : source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, build `w9ziWDKddsnH5PTcpHq_h`, schéma 033, port 3100. RECETTE précédente rapportée : `31c982319230c38560a4b65e46d7a6f1978c0ec6`, build `3gfTFBfm5MbMCKmnkIlks`, schéma 032, port 3200. Main inchangée `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d`. État local non observé directement par ChatGPT.
+
+Ce checkpoint enregistre une décision de réception DEV, pas un nouveau delivery de code. [Handoff final](https://github.com/mcleland147/sfia-workspace/blob/adb07d6095e9aea4be506c049c4eb167f52b2d6a/sfia-review-handoff/latest-chatgpt-review.md) : 41 tests PASS et build rapportés. La nouvelle livraison DEV et RECETTE de l'ensemble, incluant la migration additive existante 033 sous ENV-01, sera enregistrée après exécution. Le GO d'intégration Git est conditionné à la réception Morris RECETTE liée au candidat figé et aux gates de readiness, CI et post-merge. N08 sous mandat distinct. Les entrées suivantes sont historiques.
+
 ## ÉTAT COURANT — 15/12/2026 — hiérarchie finale de l'inspection FinOps
 
 delivery_id FINOPS-HIERARCHY-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. Source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, BUILD_ID `w9ziWDKddsnH5PTcpHq_h`. Retour arrière : rebuild de `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre `9ebb037e0810243ee3d4def05e525bda3a78866b`, build `VEpCDoir2Xh88EPDR35DU`. RECETTE inchangée : pid 52675, port 3200, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Population PostgreSQL relue : 2068 observations, inchangée par ce correctif. Aucune migration. Aucun appel fournisseur. Réception Morris NOT PRONOUNCED.
