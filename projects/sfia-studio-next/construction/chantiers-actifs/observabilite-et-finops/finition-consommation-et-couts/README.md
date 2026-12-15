@@ -84,7 +84,7 @@ Conserver les KPI Requêtes et Segments. Le nombre de requêtes observées n'est
 
 **Décision Morris :** retenir la proposition de chronologie progressivement détaillable. Sa plus-value : comprendre d'où vient la consommation et inspecter les faits sous-jacents au lieu de parcourir des dizaines de lignes répétitives.
 
-**Arbitrage ultérieur du 15/12/2026 :** le panneau autonome « Allocation des ressources par segment » n'est plus une restitution. Les segments restent dans les données, le KPI Segments et la chronologie. La ligne repliée tient en six informations : chevron, date, activité, ressource et effort, tokens, coût estimé. Les requêtes, la couverture et les observations individuelles sont dans la vue dépliée. DET-04 reste la hiérarchie d'information, désormais portée par la chronologie et non par un second panneau. L'illustration des segments n'est plus le contrat d'écran.
+**Arbitrage ultérieur du 15/12/2026 :** le panneau autonome « Allocation des ressources par segment » n'est plus une restitution. Les segments restent dans les données, le KPI Segments et la chronologie. La ligne repliée tient en six informations alignées : chevron, date, activité, ressource et effort, tokens, coût estimé. Une provenance demandée commune au modèle et à l'effort n'est écrite qu'une fois. La vue dépliée sépare l'estimation, les requêtes et les tokens, puis le tableau des observations. Le bandeau permanent d'invariant n'est pas répété sur l'inspection. DET-04 reste la hiérarchie d'information, désormais portée par la chronologie. L'illustration des segments n'est plus le contrat d'écran.
 
 ![Chronologie progressivement détaillable](illustrations/chronologie-detail.svg)
 

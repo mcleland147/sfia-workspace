@@ -1,6 +1,10 @@
 # TRA-01 — Suivi de construction
 
-## Checkpoint courant — 15/12/2026 — convergence FinOps
+## Checkpoint courant — 15/12/2026 — finition visuelle de l'inspection
+
+Correctif de présentation du détail uniquement. Source `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre web `9ebb037e0810243ee3d4def05e525bda3a78866b`, BUILD_ID `VEpCDoir2Xh88EPDR35DU`, port 3100, schéma 033, version `0.0.0-dev`. La synthèse n'est pas rouverte. Les réserves comptables et le grain cognitif restent ouverts pour la qualification intégrée. Réception visuelle Morris non prononcée.
+
+## Checkpoint — 15/12/2026 — convergence FinOps
 
 Le candidat de convergence est servi sur DEV. Source de construction `253fb448219c52fd5cffd82812e3e530c4d3689f`, arbre web `96f211b892790db527ae1c3764e283e642ea719f`. BUILD_ID servi `xEo_pfv8gm825NMoW7out`, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. RECETTE non modifiée. Le panneau autonome d'allocation n'est plus affiché. La chronologie repliée porte la date, l'activité, la ressource et l'effort, les tokens et le coût. La vue dépliée porte les mesures et les observations. La carte de couverture affiche le ratio des estimations disponibles et le taux d'estimations complètes. Réception Morris non prononcée. Les checkpoints ci-dessous sont historiques.
 

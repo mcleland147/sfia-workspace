@@ -1,3 +1,7 @@
+## ÉTAT COURANT — 15/12/2026 — finition visuelle de l'inspection FinOps
+
+delivery_id FINOPS-INSPECTION-UX-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. Source `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre web `9ebb037e0810243ee3d4def05e525bda3a78866b`, BUILD_ID `VEpCDoir2Xh88EPDR35DU`. Retour arrière : rebuild de `253fb448219c52fd5cffd82812e3e530c4d3689f`, arbre `96f211b892790db527ae1c3764e283e642ea719f`, build `xEo_pfv8gm825NMoW7out`. RECETTE non modifiée : pid 52675, port 3200, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Aucune migration. Aucun appel fournisseur. Réception Morris NOT PRONOUNCED.
+
 ## ÉTAT COURANT — 15/12/2026 — convergence FinOps servie sur DEV
 
 delivery_id FINOPS-FINAL-CONVERGENCE-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. BUILD_ID `xEo_pfv8gm825NMoW7out`. Retour arrière : rebuild de `5439707e140650e78b1fff89b9721b6708f28dc6`, arbre `06eaa08ac657645f4dc72b1d274d926f2033143e`, build `cZklMIM2HBRycqaH7Z3sv`. RECETTE non modifiée : source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, port 3200, schéma 032. Qualification intégrée TRA-01 NOT RUN. Réception Morris NOT PRONOUNCED.
