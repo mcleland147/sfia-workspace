@@ -1,767 +1,556 @@
-# SFIA Review Pack LIGHT — finition UX inspection FinOps
+# SFIA Review Pack LIGHT — hiérarchie finale inspection FinOps
 
-Date : 15 décembre 2026, 15:50 Europe/Paris
+Date : 15 décembre 2026, 16:30 Europe/Paris
 Cycle : 8 — Delivery
 Profil : Standard
-Objectif : qualité visuelle de l'inspection détaillée. La synthèse et le moteur FinOps ne sont pas rouverts.
+Objectif : hiérarchie visuelle finale de l'inspection. La chronologie repliée et les agrégats restent en place.
 
-## Git Truth Check
+## Git Truth
 
-Dépôt mcleland147/sfia-workspace. Branche feat/next-observability-finops.
-Entrée distante c0a565616b11edc3bd1ab21000d824e5ce4d294a.
-HEAD local et distant 220b06e80aee8b7f42bb7a5629da78d7d080f968.
-Push fast-forward c0a565616..220b06e80. Base main e5fe0de5fde9f35de073f3f4116cbdc318b0f26d, inchangée.
-Code UI : 727e6f78138d81447ee25e139c28ffa000c897c1. Arbre web 9ebb037e0810243ee3d4def05e525bda3a78866b.
-Preuves : 220b06e80aee8b7f42bb7a5629da78d7d080f968.
-Aucun usage-read-service.ts, usage-projection.ts, schéma, API ou ledger modifié.
+Worktree /Users/morris/Projects/sfia-wt-next-observability-finops.
+Entrée locale et distante 220b06e80aee8b7f42bb7a5629da78d7d080f968.
+Main e5fe0de5fde9f35de073f3f4116cbdc318b0f26d.
+HEAD final local et distant b877eb7a5ceb060b55cd073b57881b64d7315584.
+Push fast-forward 220b06e80..b877eb7a5.
+Code 26b01252272de49d0eeff3472c1d8f5822966833. Arbre web da3f1ee15d741b827b0d8a4567fce65bf0bbe237.
+Aucun usage-read-service.ts ni usage-projection.ts modifié. Aucun staged résiduel hors le Review Pack local non versionné.
+
+## Diagnostic des lignes vides
+
+99 groupes du corpus mêlent une observation GENERATION_DURATION_ONLY à des requêtes réelles. Ces lignes sont additives au sens du filtre billable, donc présentes dans le DTO de chronologie, mais exclues des agrégats de tokens et de requêtes par summarizeFinOpsTimelineGroup. Le tableau parcourait group.events et affichait donc une ligne sans entrée, sortie ni estimation. Exemple observé avant correction : requête 01 chiffrée, requête 02 entièrement « — ».
+
+Le correctif retire ces observations du tableau, dans la présentation seulement. Elles restent en base. Une requête réelle dont les mesures sont inconnues, sans cette limite, reste affichée.
 
 ## Contrat visuel
 
-MCP Figma absent dans cette session. La frame 1334-706 n'a pas été ouverte. Le contrat exécuté est celui du mandat, prioritaire sur l'illustration chronologie-detail.svg, qui montrait encore couverture et requêtes sur la ligne repliée.
+MCP Figma indisponible. Aucune conformité Figma formelle revendiquée. Le contrat exécuté est celui du mandat du 15 décembre 2026.
 
-Composition retenue :
-
-- quatre cartes, le bloc tokens plus large ;
-- Entrée, Sortie et Total sur une ligne, cache en dessous ;
-- une grille commune à toutes les lignes : chevron, date, activité, ressource, tokens, estimation ;
-- « Luna · Moyen (demandés) » quand les deux sont demandés ;
-- vue dépliée : estimation, requêtes, tokens avec barre entrée/sortie, segment seulement s'il existe, tableau d'observations ;
-- pas de bandeau permanent sur l'inspection.
-
-## Défauts constatés avant correction
-
-Le bandeau d'invariant occupait une ligne. Entrée et Sortie étaient au-dessus d'un sous-texte Total et Cache. Chaque ligne de chronologie dimensionnait ses colonnes auto, donc les ressources ne partageaient pas une abscisse. Le libellé répétait « (demandé) ». La vue dépliée alignait sept mesures puis un tableau brut.
-
-## Blast radius
-
-CSS partagé. Les nouvelles règles sont préfixées finops-detail-. La synthèse conserve ses quatre cartes à valeur unique et son bandeau. Contrôle navigateur : Estimation 4,15 $, tokens 11,3 M, travaux 21, couverture 100 % et 709/709 estimées · 0 % complètes. Aucune grille à trois mesures sur la synthèse.
+La ligne repliée est inchangée. Le détail ne répète pas le total de tokens ni le coût de la ligne. Il montre Entrée, Sortie, Cache inclus, la barre et les pourcentages, puis Requêtes, Couverture et Segment seulement s'il existe, puis le tableau des requêtes.
 
 ## Preuves
 
-37 tests unitaires PASS, dont 5 nouveaux sur la présentation.
-Build Next réussi. Typecheck du build : une erreur de narrowing corrigée avant livraison. Aucun diagnostic nouveau laissé dans le delta. Les avertissements lint du build sont préexistants et hors de ces fichiers.
-DEV http://127.0.0.1:3100, BUILD_ID VEpCDoir2Xh88EPDR35DU, pid d'écoute 61640, schéma 033, version 0.0.0-dev.
-Alignement mesuré à 1440 px sur deux lignes de longueurs différentes : dates x=338, activités x=470, ressources x=869, tokens x=1143, estimations x=1260. Identique sur les deux lignes.
-Totaux inchangés sur le travail de qualification : entrée 119 362, sortie 4 015, total 123 377, cache 91 043, requêtes 8, segments 2. Le groupe déplié réconcilie 82 390 + 2 607 = 84 997 sur cinq observations.
-Clavier : la seconde ligne passe à aria-expanded true sans refermer la première.
-Largeur 390 : pas de défilement horizontal, montant « 0,0529 $ » inséparable.
-RECETTE pid 52675, port 3200, build 3gfTFBfm5MbMCKmnkIlks, schéma 032, inchangée.
-Export relu : 2 068 observations, même population. Blob 948dc2024c6538318369fe88a94dc422366baf60. SHA-256 3b4aa44985b2afa36f0a557a0ac910e56952d7fe9e7e27f3bdd2c46917ab3b71. Taille 3 664 528. Le projet Notion reste exclu. Le SQL du fichier est celui déjà exécuté.
+41 tests unitaires PASS. Baseline précédente 37. Quatre cas ajoutés : 16 732 / 1 381 = 92,4 % / 7,6 %, 100 % entrée, 100 % sortie, proportion non inventée, durée seule retirée et requête inconnue conservée.
+Build Next réussi. Pas de nouveau diagnostic bloquant dans le delta. Avertissements lint préexistants hors de ces fichiers.
+DEV http://127.0.0.1:3100, BUILD_ID w9ziWDKddsnH5PTcpHq_h, pid d'écoute 85108, schéma 033, version 0.0.0-dev.
+Travail de qualification à deux segments : entrée 119 362, sortie 4 015, total 123 377, cache 91 043, requêtes 8, segments 2. Identique au rendu précédent.
+Groupe déplié : entrée 82 390, sortie 2 607, cache 58 629, 96,9 % / 3,1 %, 5 requêtes, segment 01, cinq lignes chiffrées, aucune ligne vide.
+Activité mono-requête : une seule ligne 01. Avant : deux lignes dont une vide.
+Consommation non rattachée : pas de colonne Segment. Segments de la carte : « — ».
+Synthèse : bandeau absent. Cartes 4,15 $, 11,3 M, 21, 100 % et 709/709 estimées · 0 % complètes.
+Largeur 390 : pas de défilement horizontal. Montant « 0,002467 $ ».
+Clavier : la seconde activité passe à aria-expanded true sans refermer la première.
+RECETTE pid 52675, port 3200, build 3gfTFBfm5MbMCKmnkIlks, schéma 032.
+Export : population relue 2068, identique. Blob cb4ed7dd77fdf330a275976d72e539f23fb0fe7f. SHA-256 a126c67c9f3bf3ca6aa93d44d937af90a57a3fe031545db02732a7279517a51d. Taille 3664610. Le projet Notion reste exclu. Le SQL déjà exécuté est inchangé. Ce correctif n'a pas modifié le ledger.
 
-Captures sur 220b06e80, dossier preuves/captures :
+Captures sur b877eb7a5, preuves/captures :
 
-- cycle-ux-avant-detail.png
-- cycle-ux-apres-repli.png
-- cycle-ux-apres-deplie.png
-- cycle-ux-apres-etroit.png
-- cycle-ux-synthese.png
+- cycle-hierarchie-avant.png
+- cycle-hierarchie-repli.png
+- cycle-hierarchie-mono.png
+- cycle-hierarchie-multi.png
+- cycle-hierarchie-non-rattache.png
+- cycle-hierarchie-synthese.png
+- cycle-hierarchie-etroit.png
 
-## Comparaison
+## UX-01 à UX-07
 
-| Exigence | Avant | Après | Verdict |
-| --- | --- | --- | --- |
-| UX-01 tokens | Entrée et Sortie, total dans le sous-texte | Trois colonnes et cache en dessous | Tenu |
-| UX-02 alignement | Colonnes auto | Grille commune, abscisses identiques | Tenu |
-| UX-03 provenance | Luna (demandé) · moyen (demandé) | Terra · Moyen (demandés) | Tenu |
-| UX-04 déplié | Rangée de mesures puis tableau | Estimation, requêtes, tokens, observations | Tenu |
-| UX-05 bandeau | Présent sur l'inspection | Retiré. Bandeau de synthèse conservé | Tenu |
-| UX-06 interaction | Chevron faible | Chevron visible, clavier, 390 sans débordement | Tenu |
+UX-01 repliée : tenue, grille et libellés inchangés.
+UX-02 dépliée compacte : cartes imbriquées retirées.
+UX-03 cache : troisième colonne, non additionnée au total.
+UX-04 barre : pourcentages explicites, absents si le dénominateur ne permet pas la comparaison.
+UX-05 complément : une ligne, segment omis s'il n'existe pas.
+UX-06 requêtes : la durée seule n'est plus une ligne. Une contribution agrégée n'est pas découpée.
+UX-07 synthèse : bandeau retiré, reste de l'écran inchangé.
 
-## Réserves maintenues, hors cycle
+## Réserves maintenues
 
-Couverture, graphique de synthèse, grain cognitif, observations non additives, compteurs d'outillage, tests PostgreSQL isolés, attribution contradictoire, contrats propriétaires, exclusion Notion indirecte, tarifs, qualification multi-segments. Non closes.
+Complétude comptable, tarifs, grain cognitif, observations non additives hors tableau de requêtes, compteurs d'outillage, qualification PostgreSQL isolée, B1/B2. Non closes. Aucune décision Morris supplémentaire requise pour ce rendu.
 
 ## Fake / Real
 
-Rendu observé sur le DEV authentifié avec des travaux de qualification déjà présents. Aucune donnée créée. Aucun appel fournisseur. DETERMINISTIC PROVEN n'implique pas READY FOR REAL.
+Navigateur authentifié sur des observations DEV déjà présentes. Aucune donnée créée. Aucun appel fournisseur. DETERMINISTIC PROVEN n'implique pas READY FOR REAL. N08 non démarré.
 
-## Diff du code
+## Diff
 
 ```
-diff --git a/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx b/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
-index 507cb8fc4..99807429c 100644
---- a/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
-+++ b/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
-@@ -4,17 +4,19 @@ import Link from "next/link";
- import { useSearchParams } from "next/navigation";
- import { useCallback, useEffect, useState } from "react";
- import type { FinOpsWorkDetailDto } from "@/domains/finops/usage-read-service";
--import type { FinOpsTimelineEvent } from "@/domains/finops/usage-projection";
-+import type { FinOpsTimelineEvent, MeasuredValue } from "@/domains/finops/usage-projection";
- import {
-   finOpsOperationLabel,
-   finOpsResourceLabel,
-   formatIntegerFr,
--  formatMeasuredTokens,
-   formatMeasuredUsd,
-   groupFinOpsTimeline,
--  mapCostCoverageLabel,
-   summarizeFinOpsTimelineGroup,
- } from "@/domains/finops/usage-projection";
-+import {
-+  estimationCoverageLine,
-+  presentResourceEffort,
-+} from "./finops-detail-presentation";
- import "./finops-consumption.css";
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/README.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/README.md
+index adf032078..5a5750b93 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/README.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/README.md
+@@ -84,7 +84,7 @@ Conserver les KPI Requêtes et Segments. Le nombre de requêtes observées n'est
 
- export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-@@ -84,10 +86,6 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
+ **Décision Morris :** retenir la proposition de chronologie progressivement détaillable. Sa plus-value : comprendre d'où vient la consommation et inspecter les faits sous-jacents au lieu de parcourir des dizaines de lignes répétitives.
+
+-**Arbitrage ultérieur du 15/12/2026 :** le panneau autonome « Allocation des ressources par segment » n'est plus une restitution. Les segments restent dans les données, le KPI Segments et la chronologie. La ligne repliée tient en six informations alignées : chevron, date, activité, ressource et effort, tokens, coût estimé. Une provenance demandée commune au modèle et à l'effort n'est écrite qu'une fois. La vue dépliée sépare l'estimation, les requêtes et les tokens, puis le tableau des observations. Le bandeau permanent d'invariant n'est pas répété sur l'inspection. DET-04 reste la hiérarchie d'information, désormais portée par la chronologie. L'illustration des segments n'est plus le contrat d'écran.
++**Arbitrage ultérieur du 15/12/2026 :** le panneau autonome « Allocation des ressources par segment » n'est plus une restitution. Les segments restent dans les données, le KPI Segments et la chronologie. La ligne repliée tient en six informations alignées : chevron, date, activité, ressource et effort, tokens, coût estimé. Une provenance demandée commune au modèle et à l'effort n'est écrite qu'une fois. La vue dépliée ne répète pas le total de la ligne. Elle montre l'entrée, la sortie et le cache inclus, puis la part entrée/sortie, puis les requêtes, la couverture et le segment lorsqu'il existe. Le tableau ne reprend pas une observation de durée seule. Le bandeau permanent de la synthèse est retiré. Les mentions d'estimation restent dans les cartes. DET-04 reste la hiérarchie d'information, désormais portée par la chronologie. L'illustration des segments n'est plus le contrat d'écran.
+
+ ![Chronologie progressivement détaillable](illustrations/chronologie-detail.svg)
+
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/preuves/dev-finops.json b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/preuves/dev-finops.json
+index 948dc2024..cb4ed7dd7 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/preuves/dev-finops.json
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/finition-consommation-et-couts/preuves/dev-finops.json
+@@ -2,9 +2,9 @@
+   "extractedAt": "2026-12-15T12:42:03Z",
+   "environment": "DEV",
+   "schemaVersion": "033",
+-  "sourceSha": "727e6f78138d81447ee25e139c28ffa000c897c1",
+-  "webTree": "9ebb037e0810243ee3d4def05e525bda3a78866b",
+-  "buildId": "VEpCDoir2Xh88EPDR35DU",
++  "sourceSha": "26b01252272de49d0eeff3472c1d8f5822966833",
++  "webTree": "da3f1ee15d741b827b0d8a4567fce65bf0bbe237",
++  "buildId": "w9ziWDKddsnH5PTcpHq_h",
+   "period": "all DEV rows at extraction, UTC timestamps as stored",
+   "sql": "BEGIN READ ONLY;\nSET LOCAL statement_timeout = '60s';\nSET LOCAL lock_timeout = '3s';\n\n-- Executed on sfia-next-dev-pg, database sfia_next_dev, 15 Dec 2026.\n-- One read-only transaction. No SELECT FOR UPDATE. No write.\n-- excluded_project_id = 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\n-- Reason: real Notion synchronization project, including works attached to it.\n\nWITH excluded AS (\n  SELECT 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'::text AS id\n),\nobs AS (\n  SELECT o.*\n  FROM provider_usage_observations o\n  LEFT JOIN cognitive_works w ON w.id = o.cognitive_work_id\n  WHERE COALESCE(o.project_id, '') <> (SELECT id FROM excluded)\n    AND COALESCE(w.project_id, '') <> (SELECT id FROM excluded)\n)\nSELECT o.id, o.created_at, o.observed_at, o.lane, o.operation,\n       o.model_requested, o.model_applied, o.effort_requested, o.effort_applied,\n       o.input_tokens, o.output_tokens, o.cached_input_tokens, o.reasoning_tokens,\n       o.total_tokens, o.provider_requests, o.duration_ms, o.estimated_cost_usd,\n       o.cost_coverage, o.status, o.limits_json, o.tariff_version, o.granularity,\n       o.accounting_scope_id, o.accounting_role, o.segment_index, o.generation_id,\n       o.turn_id, o.conversation_id, o.cognitive_work_id, o.project_id,\n       o.preparation_id, o.owner_pilot_id\nFROM obs o\nORDER BY o.created_at, o.id;\n\nSELECT w.id, w.project_id, w.status, w.objective, w.interrupt_cause,\n       w.state_json::jsonb->>'sufficiency' AS sufficiency,\n       w.production_json::jsonb->>'status' AS production_status,\n       w.created_at, w.updated_at, w.owner_pilot_id\nFROM cognitive_works w\nWHERE COALESCE(w.project_id, '') <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY w.created_at, w.id;\n\nSELECT t.id, t.conversation_id, c.project_id, t.status, t.generation_id,\n       t.created_at, t.owner_pilot_id\nFROM conversation_turn_commands t\nLEFT JOIN conversations c ON c.id = t.conversation_id\nWHERE COALESCE(c.project_id, '') <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY t.created_at, t.id;\n\nSELECT p.id, p.name, p.owner_pilot_id, p.created_at\nFROM projects p\nWHERE p.id <> 'proj_597aaef0-c38d-49f1-9dbd-46687af9cd31'\nORDER BY p.created_at, p.id;\n\nROLLBACK;",
+   "filters": {
+@@ -96864,9 +96864,9 @@
+       "createdAt": "2026-12-03T08:31:11.965+00:00"
+     }
+   ],
+-  "verifiedAt": "2026-12-15T14:45:00Z",
++  "verifiedAt": "2026-12-15T15:25:00Z",
+   "verification": {
+-    "executed": "2026-12-15T14:45:00Z",
++    "executed": "2026-12-15T15:25:00Z",
+     "transaction": "BEGIN READ ONLY; SET LOCAL statement_timeout=60s; SET LOCAL lock_timeout=3s; ... ROLLBACK",
+     "matchedPublishedCorpus": true,
+     "firstObservationId": "1e6fd691-44ac-4fb7-8c63-7345c274ccfa",
+@@ -96878,6 +96878,7 @@
+       "works": 288,
+       "turns": 380,
+       "projects": 244
+-    }
++    },
++    "note": "Population relue identique. Ce correctif ne modifie pas le ledger."
+   }
+ }
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
+index 54e908a8d..0fecef950 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
+@@ -1,6 +1,10 @@
+ # TRA-01 — Suivi de construction
+
+-## Checkpoint courant — 15/12/2026 — finition visuelle de l'inspection
++## Checkpoint courant — 15/12/2026 — hiérarchie finale de l'inspection
++
++La chronologie repliée est inchangée. Le détail déplié est compact : entrée, sortie, cache inclus, parts entrée/sortie, puis requêtes, couverture et segment s'il existe. Une observation de durée seule n'est plus une ligne de requête. Le bandeau permanent de la synthèse est retiré. Source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, BUILD_ID `w9ziWDKddsnH5PTcpHq_h`, port 3100, schéma 033, version `0.0.0-dev`. Les réserves comptables, tarifaires, de grain cognitif, d'observations non additives, d'outillage, de PostgreSQL isolé et B1/B2 restent ouvertes. Réception Morris non prononcée.
++
++## Checkpoint — 15/12/2026 — finition visuelle de l'inspection
+
+ Correctif de présentation du détail uniquement. Source `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre web `9ebb037e0810243ee3d4def05e525bda3a78866b`, BUILD_ID `VEpCDoir2Xh88EPDR35DU`, port 3100, schéma 033, version `0.0.0-dev`. La synthèse n'est pas rouverte. Les réserves comptables et le grain cognitif restent ouverts pour la qualification intégrée. Réception visuelle Morris non prononcée.
+
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 770209d62..f0a8da5c1 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,3 +1,7 @@
++## ÉTAT COURANT — 15/12/2026 — hiérarchie finale de l'inspection FinOps
++
++delivery_id FINOPS-HIERARCHY-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. Source `26b01252272de49d0eeff3472c1d8f5822966833`, arbre web `da3f1ee15d741b827b0d8a4567fce65bf0bbe237`, BUILD_ID `w9ziWDKddsnH5PTcpHq_h`. Retour arrière : rebuild de `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre `9ebb037e0810243ee3d4def05e525bda3a78866b`, build `VEpCDoir2Xh88EPDR35DU`. RECETTE inchangée : pid 52675, port 3200, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Population PostgreSQL relue : 2068 observations, inchangée par ce correctif. Aucune migration. Aucun appel fournisseur. Réception Morris NOT PRONOUNCED.
++
+ ## ÉTAT COURANT — 15/12/2026 — finition visuelle de l'inspection FinOps
+
+ delivery_id FINOPS-INSPECTION-UX-2026-12-15. Lane DEV, port 3100, schéma 033, version `0.0.0-dev`. NO RELEASE. Source `727e6f78138d81447ee25e139c28ffa000c897c1`, arbre web `9ebb037e0810243ee3d4def05e525bda3a78866b`, BUILD_ID `VEpCDoir2Xh88EPDR35DU`. Retour arrière : rebuild de `253fb448219c52fd5cffd82812e3e530c4d3689f`, arbre `96f211b892790db527ae1c3764e283e642ea719f`, build `xEo_pfv8gm825NMoW7out`. RECETTE non modifiée : pid 52675, port 3200, source `31c982319230c38560a4b65e46d7a6f1978c0ec6`, BUILD_ID `3gfTFBfm5MbMCKmnkIlks`, schéma 032. Aucune migration. Aucun appel fournisseur. Réception Morris NOT PRONOUNCED.
+diff --git a/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx b/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
+index f29abfa42..7a001c7c5 100644
+--- a/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
++++ b/projects/sfia-studio-next/web/src/components/finops/FinOpsConsumptionPanel.tsx
+@@ -164,11 +164,6 @@ export function FinOpsConsumptionPanel() {
            </p>
          </header>
 
--        <p className="finops-1306-banner" data-testid="finops-detail-disclaimer">
--          Les consommations non observées restent inconnues — jamais présentées comme nulles.
+-        <p className="finops-1306-banner" data-testid="finops-disclaimer">
+-          Données observées Studio — estimations tarifaires locales, non rapprochées d&apos;une
+-          facture fournisseur.
 -        </p>
 -
-         <Link
-           href={`/settings/consumption${selection ? `?${selection}` : ""}`}
-           className="finops-1306-back"
-@@ -118,7 +116,7 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-               </p>
-             ) : null}
+         <div className="finops-1306-filters" data-testid="finops-filters">
+           <select
+             className="finops-1306-select"
+diff --git a/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx b/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
+index 99807429c..33dbf8433 100644
+--- a/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
++++ b/projects/sfia-studio-next/web/src/components/finops/FinOpsWorkDetailPanel.tsx
+@@ -14,8 +14,11 @@ import {
+   summarizeFinOpsTimelineGroup,
+ } from "@/domains/finops/usage-projection";
+ import {
+-  estimationCoverageLine,
++  coverageShortLabel,
++  formatSplitPercent,
+   presentResourceEffort,
++  tokenSplitPercents,
++  visibleRequestEvents,
+ } from "./finops-detail-presentation";
+ import "./finops-consumption.css";
 
--            <div className="finops-1306-kpis" data-testid="finops-detail-kpis">
-+            <div className="finops-1306-kpis finops-detail-kpis" data-testid="finops-detail-kpis">
-               <article className="finops-1306-kpi">
-                 <p className="finops-1306-kpi-label">Estimation Studio</p>
-                 <p className="finops-1306-kpi-value">
-@@ -126,22 +124,14 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-                 </p>
-                 <p className="finops-1306-kpi-sub">{detail.measures.coverageLabel}</p>
-               </article>
--              <article className="finops-1306-kpi finops-1306-kpi-tokens">
-+              <article className="finops-1306-kpi finops-detail-kpi-tokens">
-                 <p className="finops-1306-kpi-label">Consommation de tokens</p>
--                <div className="finops-1306-token-split">
--                  <p>
--                    <span>Entrée</span>
--                    <strong>{formatMeasuredTokens(detail.measures.inputTokens)}</strong>
--                  </p>
--                  <p>
--                    <span>Sortie</span>
--                    <strong>{formatMeasuredTokens(detail.measures.outputTokens)}</strong>
--                  </p>
--                </div>
--                <p className="finops-1306-kpi-sub">
--                  Total {formatMeasuredTokens(detail.kpis.totalTokens)}. Cache{" "}
--                  {formatMeasuredTokens(detail.measures.cachedInputTokens)}, inclus dans l&apos;entrée.
--                </p>
-+                <TokenMeasures
-+                  input={detail.measures.inputTokens}
-+                  output={detail.measures.outputTokens}
-+                  total={detail.kpis.totalTokens}
-+                  cache={detail.measures.cachedInputTokens}
-+                />
-               </article>
-               <article className="finops-1306-kpi">
-                 <p className="finops-1306-kpi-label">Requêtes</p>
-@@ -163,7 +153,7 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
-               </article>
-             </div>
-
--            <section className="finops-1306-panel" data-testid="finops-timeline">
-+            <section className="finops-1306-panel finops-detail-timeline-panel" data-testid="finops-timeline">
-               <h2>Chronologie des observations</h2>
-               {timelineChrono.length === 0 ? (
-                 <p className="finops-1306-state">Aucune observation datée pour ce travail.</p>
-@@ -178,6 +168,46 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
+@@ -208,6 +211,97 @@ function TokenMeasures(props: {
    );
  }
 
-+function inspectionTokens(metric: MeasuredValue<number>): string {
-+  if (metric.kind === "known" || metric.kind === "partial") return formatIntegerFr(metric.value);
-+  return "—";
++function measuredOrNull(metric: MeasuredValue<number>): number | null {
++  return metric.kind === "known" || metric.kind === "partial" ? metric.value : null;
 +}
 +
-+function cacheCaption(metric: MeasuredValue<number>): string {
-+  if (metric.kind !== "known" && metric.kind !== "partial") return "Cache non mesuré.";
-+  const word = metric.value === 1 ? "token inclus" : "tokens inclus";
-+  return `Cache : ${formatIntegerFr(metric.value)} ${word} dans l'entrée.`;
-+}
-+
-+function TokenMeasures(props: {
-+  input: MeasuredValue<number>;
-+  output: MeasuredValue<number>;
-+  total: MeasuredValue<number>;
-+  cache: MeasuredValue<number>;
-+  showBar?: boolean;
++function ExpandedActivity(props: {
++  summary: ReturnType<typeof summarizeFinOpsTimelineGroup>;
++  events: FinOpsTimelineEvent[];
++  requests: string;
++  segment: string | null;
++  operations: Set<string>;
++  correlated: boolean;
 +}) {
-+  const inputValue = props.input.kind === "known" || props.input.kind === "partial" ? props.input.value : null;
-+  const outputValue = props.output.kind === "known" || props.output.kind === "partial" ? props.output.value : null;
-+  const sum = inputValue != null && outputValue != null ? inputValue + outputValue : 0;
-+  const inputShare = sum > 0 && inputValue != null ? (inputValue / sum) * 100 : 0;
++  const split = tokenSplitPercents(
++    measuredOrNull(props.summary.inputTokens),
++    measuredOrNull(props.summary.outputTokens),
++  );
++  const partial = props.summary.inputTokens.kind === "partial" || props.summary.outputTokens.kind === "partial";
++  const rows = visibleRequestEvents(props.events);
++  const requestCount = props.summary.requests.kind === "known" || props.summary.requests.kind === "partial"
++    ? props.summary.requests.value
++    : null;
++  const aggregated = rows.length === 1 && (rows[0]?.providerRequests ?? 0) > 1;
++  const ventilationGap = requestCount != null && rows.length > 0 && rows.length < requestCount && !aggregated;
 +  return (
-+    <>
-+      <div className="finops-detail-token-metrics">
-+        <p><span>Entrée</span><strong>{inspectionTokens(props.input)}</strong></p>
-+        <p><span>Sortie</span><strong>{inspectionTokens(props.output)}</strong></p>
-+        <p><span>Total</span><strong>{inspectionTokens(props.total)}</strong></p>
++    <div className="finops-detail-inspect">
++      <p className="finops-detail-kicker">Décomposition de la consommation</p>
++      <div className="finops-detail-split">
++        <p><span>Entrée</span><strong>{inspectionTokens(props.summary.inputTokens)}</strong></p>
++        <p><span>Sortie</span><strong>{inspectionTokens(props.summary.outputTokens)}</strong></p>
++        <p><span>Cache inclus</span><strong>{inspectionTokens(props.summary.cachedInputTokens)}</strong></p>
 +      </div>
-+      {props.showBar && sum > 0 ? (
-+        <div className="finops-detail-token-bar" aria-hidden="true">
-+          <span style={{ width: `${inputShare}%` }} />
-+          <span style={{ width: `${100 - inputShare}%` }} />
-+        </div>
++      {split ? (
++        <>
++          <div className="finops-detail-token-bar" aria-hidden="true">
++            <span style={{ width: `${split.input}%` }} />
++            <span style={{ width: `${split.output}%` }} />
++          </div>
++          <p className="finops-detail-legend">
++            <span><i className="finops-detail-swatch-in" /> Entrée {formatSplitPercent(split.input)}</span>
++            <span>Sortie {formatSplitPercent(split.output)} <i className="finops-detail-swatch-out" /></span>
++          </p>
++          {partial ? <p className="finops-detail-limit">Répartition des tokens recensés.</p> : null}
++        </>
 +      ) : null}
-+      <p className="finops-1306-kpi-sub">{cacheCaption(props.cache)}</p>
-+    </>
++      <div className="finops-detail-facts">
++        <p><span>Requêtes</span><strong>{props.requests}</strong></p>
++        <p><span>Couverture</span><strong>{coverageShortLabel(props.summary.cost.kind)}</strong></p>
++        {props.segment ? <p><span>Segment</span><strong>{props.segment}</strong></p> : null}
++      </div>
++      {rows.length > 0 ? (
++        <section className="finops-detail-observations">
++          <h3>Détail des requêtes</h3>
++          <table className="finops-detail-obs">
++            <thead>
++              <tr>
++                <th>Requête</th>
++                <th>Entrée</th>
++                <th>Sortie</th>
++                <th>Estimation</th>
++              </tr>
++            </thead>
++            <tbody>
++              {rows.map((event, index) => (
++                <tr key={event.id}>
++                  <td>
++                    {aggregated && event.providerRequests
++                      ? `Contribution · ${formatIntegerFr(event.providerRequests)} requêtes`
++                      : String(index + 1).padStart(2, "0")}
++                    {props.operations.size > 1 ? ` · ${finOpsOperationLabel(event.operation)}` : ""}
++                  </td>
++                  <td>{event.inputTokens == null ? "—" : formatIntegerFr(event.inputTokens)}</td>
++                  <td>{event.outputTokens == null ? "—" : formatIntegerFr(event.outputTokens)}</td>
++                  <td>
++                    {event.estimatedCostUsd == null
++                      ? "—"
++                      : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
++                  </td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++          {aggregated || ventilationGap ? (
++            <p className="finops-detail-limit">Ventilation individuelle non disponible.</p>
++          ) : null}
++        </section>
++      ) : null}
++      {!props.correlated ? <p className="finops-detail-limit">Corrélation de génération non attestée.</p> : null}
++    </div>
 +  );
 +}
 +
  function FinOpsTimeline(props: {
    events: FinOpsTimelineEvent[];
    formatAt: (iso: string) => string;
-@@ -185,87 +215,110 @@ function FinOpsTimeline(props: {
-   const [open, setOpen] = useState<Record<string, boolean>>({});
-   const groups = groupFinOpsTimeline(props.events);
-   return (
--    <div className="finops-1306-timeline">
-+    <div className="finops-detail-timeline">
-+      <div className="finops-detail-timeline-head" aria-hidden="true">
-+        <span />
-+        <span>Date</span>
-+        <span>Activité</span>
-+        <span>Ressource</span>
-+        <span>Tokens</span>
-+        <span>Estimation</span>
-+      </div>
-       {groups.map((group) => {
-         const first = group.events[0]!;
--        const operation = new Set(group.events.map((event) => event.operation ?? "")).size === 1
-+        const operations = new Set(group.events.map((event) => event.operation ?? ""));
-+        const operation = operations.size === 1
-           ? finOpsOperationLabel(first.operation)
-           : "Plusieurs opérations";
-         const summary = summarizeFinOpsTimelineGroup(group.events);
--        const resources = summary.resources.length > 1
--          ? "Ressources multiples"
--          : finOpsResourceLabel(summary.resources[0]);
--        const efforts = [...new Set(group.events.map((event) => event.effort).filter((value): value is string => Boolean(value)))];
--        const effort = efforts.length > 1 ? "Efforts multiples" : efforts[0] ?? null;
--        const resourceEffort = [resources, effort].filter(Boolean).join(" · ");
-+        const resourceEffort = presentResourceEffort(
-+          summary.resources.map((resource) => finOpsResourceLabel(resource)),
-+          group.events.map((event) => event.effort),
-+        );
-         const expanded = open[group.key] === true;
-         const requests =
-           summary.requests.kind === "known" || summary.requests.kind === "partial"
-             ? formatIntegerFr(summary.requests.value)
--            : summary.requests.kind === "unknown"
--              ? "Inconnu"
--              : "—";
--        const segment = first.segmentIndex != null && first.segmentIndex >= 0
--          ? `Segment ${String(first.segmentIndex + 1).padStart(2, "0")}`
--          : null;
-+            : "—";
-+        const segments = [...new Set(group.events.map((event) => event.segmentIndex))].filter(
-+          (index): index is number => index != null && index >= 0,
-+        );
-+        const segment = segments.length === 1
-+          ? `Segment ${String(segments[0]! + 1).padStart(2, "0")}`
-+          : segments.length > 1
-+            ? "Plusieurs segments"
-+            : null;
+@@ -244,9 +338,9 @@ function FinOpsTimeline(props: {
+           (index): index is number => index != null && index >= 0,
+         );
+         const segment = segments.length === 1
+-          ? `Segment ${String(segments[0]! + 1).padStart(2, "0")}`
++          ? String(segments[0]! + 1).padStart(2, "0")
+           : segments.length > 1
+-            ? "Plusieurs segments"
++            ? "Plusieurs"
+             : null;
          return (
--          <div key={group.key} className="finops-1306-timeline-group" data-testid={`finops-timeline-${group.key}`}>
-+          <div key={group.key} className="finops-detail-timeline-group" data-testid={`finops-timeline-${group.key}`}>
-             <button
-               type="button"
--              className="finops-1306-timeline-row"
-+              className="finops-detail-timeline-row"
-               aria-expanded={expanded}
-               onClick={() => setOpen((current) => ({ ...current, [group.key]: !current[group.key] }))}
-             >
--              <span aria-hidden>{expanded ? "▾" : "▸"}</span>
--              <span className="finops-1306-timeline-at">{props.formatAt(first.at)}</span>
--              <span className="finops-1306-timeline-op">{operation}</span>
--              <span>{resourceEffort}</span>
--              <span>{formatMeasuredTokens(summary.totalTokens)}</span>
--              <span>{formatMeasuredUsd(summary.cost)}</span>
-+              <span className="finops-detail-chevron" aria-hidden="true" />
-+              <span className="finops-detail-timeline-at">{props.formatAt(first.at)}</span>
-+              <span className="finops-detail-timeline-op">{operation}</span>
-+              <span className="finops-detail-timeline-resource">{resourceEffort}</span>
-+              <span className="finops-detail-timeline-num">{inspectionTokens(summary.totalTokens)}</span>
-+              <span className="finops-detail-timeline-num">{formatMeasuredUsd(summary.cost)}</span>
+           <div key={group.key} className="finops-detail-timeline-group" data-testid={`finops-timeline-${group.key}`}>
+@@ -264,62 +358,14 @@ function FinOpsTimeline(props: {
+               <span className="finops-detail-timeline-num">{formatMeasuredUsd(summary.cost)}</span>
              </button>
              {expanded ? (
--              <div className="finops-1306-timeline-detail">
--                <div className="finops-1306-token-split">
--                  <p><span>Estimation</span><strong>{formatMeasuredUsd(summary.cost)}</strong></p>
--                  <p><span>Couverture</span><strong>{mapCostCoverageLabel(summary.cost.kind === "partial" ? "PARTIAL" : summary.cost.kind === "known" ? "KNOWN" : "UNKNOWN")}</strong></p>
--                  <p><span>Requêtes</span><strong>{requests}</strong></p>
--                  <p><span>Entrée</span><strong>{formatMeasuredTokens(summary.inputTokens)}</strong></p>
--                  <p><span>Sortie</span><strong>{formatMeasuredTokens(summary.outputTokens)}</strong></p>
--                  <p><span>Total</span><strong>{formatMeasuredTokens(summary.totalTokens)}</strong></p>
--                  <p><span>Cache inclus</span><strong>{formatMeasuredTokens(summary.cachedInputTokens)}</strong></p>
--                  {segment ? <p><span>Segment</span><strong>{segment}</strong></p> : null}
-+              <div className="finops-detail-inspect">
-+                <div className="finops-detail-inspect-top">
-+                  <article className="finops-detail-mini">
-+                    <p className="finops-1306-kpi-label">Estimation Studio</p>
-+                    <p className="finops-detail-mini-value">{formatMeasuredUsd(summary.cost)}</p>
-+                    <p className="finops-1306-kpi-sub">{estimationCoverageLine(summary.cost.kind)}</p>
-+                  </article>
-+                  <article className="finops-detail-mini">
-+                    <p className="finops-1306-kpi-label">Requêtes fournisseur</p>
-+                    <p className="finops-detail-mini-value">{requests}</p>
-+                  </article>
-                 </div>
--                <table className="finops-1306-obs-table">
--                  <thead>
--                    <tr>
--                      <th>Observation</th>
--                      <th>Entrée</th>
--                      <th>Sortie</th>
--                      <th>Estimation</th>
--                    </tr>
--                  </thead>
--                  <tbody>
--                    {group.events.map((event, index) => (
--                      <tr key={event.id}>
--                        <td>
--                          {String(index + 1).padStart(2, "0")}
--                          {event.accountingRole === "DETAIL" ? " · non additif" : ""}
--                          {new Set(group.events.map((item) => item.operation)).size > 1
--                            ? ` · ${finOpsOperationLabel(event.operation)}`
--                            : ""}
--                        </td>
--                        <td>{event.inputTokens ?? "—"}</td>
--                        <td>{event.outputTokens ?? "—"}</td>
--                        <td>
--                          {event.accountingRole === "DETAIL" || event.estimatedCostUsd == null
--                            ? "—"
--                            : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
--                        </td>
-+                <article className="finops-detail-mini">
-+                  <p className="finops-1306-kpi-label">Consommation de tokens</p>
-+                  <TokenMeasures
-+                    input={summary.inputTokens}
-+                    output={summary.outputTokens}
-+                    total={summary.totalTokens}
-+                    cache={summary.cachedInputTokens}
-+                    showBar
-+                  />
-+                </article>
-+                {segment ? <p className="finops-detail-segment">{segment}</p> : null}
-+                <section className="finops-detail-observations">
-+                  <h3>Observations individuelles</h3>
-+                  <table className="finops-detail-obs">
-+                    <thead>
-+                      <tr>
-+                        <th>Observation</th>
-+                        <th>Entrée</th>
-+                        <th>Sortie</th>
-+                        <th>Estimation</th>
-                       </tr>
--                    ))}
--                  </tbody>
--                </table>
--                {!group.correlated ? <p>Corrélation de génération non attestée.</p> : null}
-+                    </thead>
-+                    <tbody>
-+                      {group.events.map((event, index) => (
-+                        <tr key={event.id}>
-+                          <td>
-+                            {String(index + 1).padStart(2, "0")}
-+                            {event.accountingRole === "DETAIL" ? " · non additif" : ""}
-+                            {operations.size > 1 ? ` · ${finOpsOperationLabel(event.operation)}` : ""}
-+                          </td>
-+                          <td>{event.inputTokens == null ? "—" : formatIntegerFr(event.inputTokens)}</td>
-+                          <td>{event.outputTokens == null ? "—" : formatIntegerFr(event.outputTokens)}</td>
-+                          <td>
-+                            {event.accountingRole === "DETAIL" || event.estimatedCostUsd == null
-+                              ? "—"
-+                              : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
-+                          </td>
-+                        </tr>
-+                      ))}
-+                    </tbody>
-+                  </table>
-+                </section>
-+                {!group.correlated ? <p className="finops-detail-limit">Corrélation de génération non attestée.</p> : null}
-               </div>
+-              <div className="finops-detail-inspect">
+-                <div className="finops-detail-inspect-top">
+-                  <article className="finops-detail-mini">
+-                    <p className="finops-1306-kpi-label">Estimation Studio</p>
+-                    <p className="finops-detail-mini-value">{formatMeasuredUsd(summary.cost)}</p>
+-                    <p className="finops-1306-kpi-sub">{estimationCoverageLine(summary.cost.kind)}</p>
+-                  </article>
+-                  <article className="finops-detail-mini">
+-                    <p className="finops-1306-kpi-label">Requêtes fournisseur</p>
+-                    <p className="finops-detail-mini-value">{requests}</p>
+-                  </article>
+-                </div>
+-                <article className="finops-detail-mini">
+-                  <p className="finops-1306-kpi-label">Consommation de tokens</p>
+-                  <TokenMeasures
+-                    input={summary.inputTokens}
+-                    output={summary.outputTokens}
+-                    total={summary.totalTokens}
+-                    cache={summary.cachedInputTokens}
+-                    showBar
+-                  />
+-                </article>
+-                {segment ? <p className="finops-detail-segment">{segment}</p> : null}
+-                <section className="finops-detail-observations">
+-                  <h3>Observations individuelles</h3>
+-                  <table className="finops-detail-obs">
+-                    <thead>
+-                      <tr>
+-                        <th>Observation</th>
+-                        <th>Entrée</th>
+-                        <th>Sortie</th>
+-                        <th>Estimation</th>
+-                      </tr>
+-                    </thead>
+-                    <tbody>
+-                      {group.events.map((event, index) => (
+-                        <tr key={event.id}>
+-                          <td>
+-                            {String(index + 1).padStart(2, "0")}
+-                            {event.accountingRole === "DETAIL" ? " · non additif" : ""}
+-                            {operations.size > 1 ? ` · ${finOpsOperationLabel(event.operation)}` : ""}
+-                          </td>
+-                          <td>{event.inputTokens == null ? "—" : formatIntegerFr(event.inputTokens)}</td>
+-                          <td>{event.outputTokens == null ? "—" : formatIntegerFr(event.outputTokens)}</td>
+-                          <td>
+-                            {event.accountingRole === "DETAIL" || event.estimatedCostUsd == null
+-                              ? "—"
+-                              : formatMeasuredUsd({ kind: "known", value: event.estimatedCostUsd })}
+-                          </td>
+-                        </tr>
+-                      ))}
+-                    </tbody>
+-                  </table>
+-                </section>
+-                {!group.correlated ? <p className="finops-detail-limit">Corrélation de génération non attestée.</p> : null}
+-              </div>
++              <ExpandedActivity
++                summary={summary}
++                events={group.events}
++                requests={requests}
++                segment={segment}
++                operations={operations}
++                correlated={group.correlated}
++              />
              ) : null}
            </div>
+         );
 diff --git a/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css b/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
-index 17b42052f..e2994db0a 100644
+index e2994db0a..e4371607b 100644
 --- a/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
 +++ b/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
-@@ -568,10 +568,228 @@ button.finops-1306-link {
-   font-size: 14px;
+@@ -721,6 +721,68 @@ button.finops-1306-link {
+   border-top: 1px solid #243044;
  }
 
-+.finops-detail-kpis {
-+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.55fr) minmax(0, 0.75fr) minmax(0, 0.8fr);
-+}
-+
-+.finops-detail-token-metrics {
-+  display: grid;
-+  grid-template-columns: 1fr 1fr 1fr;
-+  gap: 12px;
++.finops-detail-kicker {
 +  margin: 0;
++  font-size: 12px;
++  font-weight: 600;
++  color: #c5cedf;
 +}
 +
-+.finops-detail-token-metrics p {
++.finops-detail-split {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 16px;
++}
++
++.finops-detail-split p,
++.finops-detail-facts p {
 +  display: flex;
 +  flex-direction: column;
 +  gap: 4px;
 +  margin: 0;
-+  min-width: 0;
 +}
 +
-+.finops-detail-token-metrics span {
-+  font-size: 11px;
-+  color: #94a2bb;
++.finops-detail-split span,
++.finops-detail-facts span,
++.finops-detail-legend {
++  font-size: 12px;
++  color: #8ea0bb;
 +}
 +
-+.finops-detail-token-metrics strong {
-+  font-size: 20px;
++.finops-detail-split strong,
++.finops-detail-facts strong {
++  font-size: 18px;
 +  font-weight: 600;
 +  color: #f3f5ff;
 +  font-variant-numeric: tabular-nums;
-+  white-space: nowrap;
 +}
 +
-+.finops-detail-token-metrics p:last-child {
-+  text-align: right;
-+}
-+
-+.finops-detail-token-bar {
++.finops-detail-legend {
 +  display: flex;
-+  height: 6px;
-+  margin-top: 10px;
-+  border-radius: 99px;
-+  overflow: hidden;
-+  background: #243044;
-+}
-+
-+.finops-detail-token-bar span:first-child {
-+  background: #7c86f0;
-+}
-+
-+.finops-detail-token-bar span:last-child {
-+  background: #3a4d6e;
-+}
-+
-+.finops-detail-timeline {
-+  display: grid;
-+  grid-template-columns: 1.4rem 7.4rem minmax(8rem, 1.7fr) minmax(9rem, 1.15fr) 6.4rem 7.8rem;
-+  column-gap: 14px;
-+  row-gap: 8px;
-+  align-items: center;
-+}
-+
-+.finops-detail-timeline-head,
-+.finops-detail-timeline-group,
-+.finops-detail-timeline-row {
-+  display: grid;
-+  grid-template-columns: subgrid;
-+  grid-column: 1 / -1;
-+}
-+
-+.finops-detail-timeline-head {
-+  padding: 0 12px 2px;
-+  font-size: 11px;
-+  color: #7d8aa3;
-+}
-+
-+.finops-detail-timeline-head span:nth-child(5),
-+.finops-detail-timeline-head span:nth-child(6) {
-+  text-align: right;
-+}
-+
-+.finops-detail-timeline-group {
-+  border: 1px solid #1f2738;
-+  border-radius: 10px;
-+  background: #101722;
-+}
-+
-+.finops-detail-timeline-row {
-+  width: 100%;
-+  padding: 10px 12px;
-+  border: 0;
-+  background: transparent;
-+  color: #c5cedf;
-+  font-size: 13px;
-+  text-align: left;
-+  cursor: pointer;
-+  border-radius: 10px;
-+}
-+
-+.finops-detail-timeline-row:hover {
-+  background: #162033;
-+}
-+
-+.finops-detail-timeline-row:focus-visible {
-+  outline: 2px solid #9095f3;
-+  outline-offset: 2px;
-+}
-+
-+.finops-detail-chevron {
-+  width: 0.45rem;
-+  height: 0.45rem;
-+  margin-left: 0.15rem;
-+  border-right: 2px solid #d7def2;
-+  border-bottom: 2px solid #d7def2;
-+  transform: rotate(-45deg);
-+}
-+
-+.finops-detail-timeline-row[aria-expanded="true"] .finops-detail-chevron {
-+  transform: rotate(45deg);
-+  margin-top: -0.15rem;
-+}
-+
-+.finops-detail-timeline-at,
-+.finops-detail-timeline-num {
-+  font-variant-numeric: tabular-nums;
-+  white-space: nowrap;
-+}
-+
-+.finops-detail-timeline-op,
-+.finops-detail-timeline-resource {
-+  overflow: hidden;
-+  text-overflow: ellipsis;
-+  white-space: nowrap;
-+}
-+
-+.finops-detail-timeline-op {
-+  color: #e8ecfa;
-+}
-+
-+.finops-detail-timeline-num {
-+  text-align: right;
-+  color: #f3f5ff;
-+}
-+
-+.finops-detail-inspect {
-+  grid-column: 1 / -1;
-+  display: flex;
-+  flex-direction: column;
-+  gap: 12px;
-+  margin: 0 12px 12px;
-+  padding-top: 12px;
-+  border-top: 1px solid #243044;
-+}
-+
-+.finops-detail-inspect-top {
-+  display: grid;
-+  grid-template-columns: 1fr 1fr;
-+  gap: 12px;
-+}
-+
-+.finops-detail-mini {
-+  border: 1px solid #243044;
-+  background: #161e2c;
-+  border-radius: 10px;
-+  padding: 12px 14px;
-+}
-+
-+.finops-detail-mini-value {
-+  margin: 2px 0 0;
-+  font-size: 22px;
-+  font-weight: 600;
-+  color: #f3f5ff;
-+  font-variant-numeric: tabular-nums;
-+  white-space: nowrap;
-+}
-+
-+.finops-detail-segment,
-+.finops-detail-limit {
++  justify-content: space-between;
 +  margin: 0;
-+  font-size: 12px;
-+  color: #8ea0bb;
 +}
 +
-+.finops-detail-observations h3 {
-+  margin: 0 0 8px;
-+  font-size: 13px;
-+  font-weight: 600;
-+  color: #e8ecfa;
++.finops-detail-legend i {
++  display: inline-block;
++  width: 8px;
++  height: 8px;
++  margin: 0 6px;
++  border-radius: 2px;
++  vertical-align: baseline;
 +}
 +
-+.finops-detail-obs {
-+  width: 100%;
-+  border-collapse: collapse;
-+  font-size: 12px;
-+}
++.finops-detail-swatch-in { background: #7c86f0; }
++.finops-detail-swatch-out { background: #3a4d6e; }
 +
-+.finops-detail-obs th,
-+.finops-detail-obs td {
-+  padding: 7px 8px;
++.finops-detail-facts {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 28px;
++  padding-top: 10px;
 +  border-top: 1px solid #243044;
-+  white-space: nowrap;
 +}
 +
-+.finops-detail-obs th:nth-child(n + 2),
-+.finops-detail-obs td:nth-child(n + 2) {
-+  text-align: right;
-+  font-variant-numeric: tabular-nums;
-+}
-+
-+.finops-detail-obs th {
-+  color: #8ea0bb;
-+  font-weight: 500;
-+}
-+
- @media (max-width: 960px) {
--  .finops-1306-kpis {
-+  .finops-1306-kpis,
-+  .finops-1306-kpis.finops-detail-kpis {
-     grid-template-columns: repeat(2, minmax(0, 1fr));
-   }
-+  .finops-detail-timeline {
-+    grid-template-columns: 1.2rem 6.4rem minmax(6rem, 1.5fr) minmax(7rem, 1fr) 5.2rem 6.6rem;
-+    column-gap: 10px;
-+  }
-   .finops-1306-charts {
-     grid-template-columns: 1fr;
-   }
-@@ -590,4 +808,36 @@ button.finops-1306-link {
-   .finops-1306-kpi-value {
-     font-size: 22px;
-   }
-+  .finops-detail-timeline,
-+  .finops-detail-timeline-head,
-+  .finops-detail-timeline-group,
-+  .finops-detail-timeline-row {
-+    display: block;
-+  }
-+  .finops-detail-timeline-head {
-+    display: none;
-+  }
-+  .finops-detail-timeline-row {
-+    display: grid;
-+    grid-template-columns: 1.2rem minmax(0, 1fr) auto;
-+    grid-template-areas:
-+      "chev date cost"
-+      "chev activity cost"
-+      "chev resource tokens";
-+    row-gap: 4px;
-+  }
-+  .finops-detail-chevron { grid-area: chev; align-self: center; }
-+  .finops-detail-timeline-at { grid-area: date; }
-+  .finops-detail-timeline-op { grid-area: activity; }
-+  .finops-detail-timeline-resource { grid-area: resource; }
-+  .finops-detail-timeline-row > :nth-child(5) { grid-area: tokens; }
-+  .finops-detail-timeline-row > :nth-child(6) { grid-area: cost; align-self: start; }
-+  .finops-detail-inspect-top,
-+  .finops-detail-token-metrics {
-+    grid-template-columns: 1fr;
-+  }
-+  .finops-detail-obs {
-+    display: block;
-+    overflow-x: auto;
-+  }
+ .finops-detail-inspect-top {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+@@ -767,6 +829,7 @@ button.finops-1306-link {
+ .finops-detail-obs td {
+   padding: 7px 8px;
+   border-top: 1px solid #243044;
++  text-align: left;
+   white-space: nowrap;
  }
-\ No newline at end of file
+
 diff --git a/projects/sfia-studio-next/web/src/components/finops/finops-detail-presentation.ts b/projects/sfia-studio-next/web/src/components/finops/finops-detail-presentation.ts
-new file mode 100644
-index 000000000..79844e9d1
---- /dev/null
+index 79844e9d1..005d64e78 100644
+--- a/projects/sfia-studio-next/web/src/components/finops/finops-detail-presentation.ts
 +++ b/projects/sfia-studio-next/web/src/components/finops/finops-detail-presentation.ts
-@@ -0,0 +1,54 @@
-+const REQUESTED = /\s*\(demandé\)\s*$/i;
+@@ -52,3 +52,40 @@ export function estimationCoverageLine(kind: string): string {
+   if (kind === "unknown") return "Estimation inconnue";
+   return "Estimation non observée";
+ }
 +
-+function splitProvenance(label: string): { name: string; requested: boolean } {
-+  return {
-+    requested: REQUESTED.test(label),
-+    name: label.replace(REQUESTED, "").trim(),
-+  };
++export function coverageShortLabel(kind: string): string {
++  if (kind === "known") return "Connue";
++  if (kind === "partial") return "Partielle";
++  if (kind === "unknown") return "Inconnue";
++  return "Non observée";
 +}
 +
-+function capitalizeWord(value: string): string {
-+  if (!value) return value;
-+  return value.charAt(0).toLocaleUpperCase("fr-FR") + value.slice(1);
++/** Duration rows explain a generation. They are not provider requests. */
++export function isDurationOnlyObservation(limits: readonly string[] | null | undefined): boolean {
++  return limits?.includes("GENERATION_DURATION_ONLY") === true;
++}
++
++export function visibleRequestEvents<T extends { limits: readonly string[] }>(events: readonly T[]): T[] {
++  return events.filter((event) => !isDurationOnlyObservation(event.limits));
 +}
 +
 +/**
-+ * One provenance mark when the model and the effort share it.
-+ * A requested resource is never shown as applied.
++ * Input and output shares of the counted tokens.
++ * Null when the two measures cannot be compared. Cache is not a third share.
 + */
-+export function presentResourceEffort(
-+  resources: Array<string | null | undefined>,
-+  efforts: Array<string | null | undefined>,
-+): string {
-+  const resourceParts = [...new Set(resources.filter((value): value is string => Boolean(value)))].map(splitProvenance);
-+  const effortParts = [...new Set(efforts.filter((value): value is string => Boolean(value)))].map(splitProvenance);
-+  if (resourceParts.length === 0 && effortParts.length === 0) return "Ressource non identifiée";
-+
-+  const parts = [...resourceParts, ...effortParts];
-+  const allRequested = parts.every((part) => part.requested);
-+  const noneRequested = parts.every((part) => !part.requested);
-+  const resourceText = resourceParts.map((part) => part.name).join(" · ");
-+  const effortText = effortParts.map((part) => capitalizeWord(part.name)).join(" · ");
-+  const body = [resourceText, effortText].filter(Boolean).join(" · ");
-+
-+  if (allRequested) return `${body} (demandés)`;
-+  if (noneRequested) return body;
-+
-+  const resourceShown = resourceParts
-+    .map((part) => (part.requested ? `${part.name} (demandé)` : part.name))
-+    .join(" · ");
-+  const effortShown = effortParts
-+    .map((part) => {
-+      const name = capitalizeWord(part.name);
-+      return part.requested ? `${name} (demandé)` : name;
-+    })
-+    .join(" · ");
-+  return [resourceShown, effortShown].filter(Boolean).join(" · ");
++export function tokenSplitPercents(
++  input: number | null,
++  output: number | null,
++): { input: number; output: number } | null {
++  if (input == null || output == null) return null;
++  if (input < 0 || output < 0) return null;
++  const sum = input + output;
++  if (sum <= 0) return null;
++  const inputPercent = Math.round((input / sum) * 1000) / 10;
++  const outputPercent = Math.round((100 - inputPercent) * 10) / 10;
++  return { input: inputPercent, output: outputPercent };
 +}
 +
-+export function estimationCoverageLine(kind: string): string {
-+  if (kind === "known") return "Estimation connue";
-+  if (kind === "partial") return "Estimation partielle";
-+  if (kind === "unknown") return "Estimation inconnue";
-+  return "Estimation non observée";
++export function formatSplitPercent(value: number): string {
++  return `${value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 +}
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-finops-detail-presentation.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-finops-detail-presentation.test.ts
-new file mode 100644
-index 000000000..3a86a46ae
---- /dev/null
+index 3a86a46ae..9bf505741 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-finops-detail-presentation.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ml5-finops-detail-presentation.test.ts
-@@ -0,0 +1,34 @@
-+import { describe, expect, it } from "vitest";
-+import {
-+  estimationCoverageLine,
-+  presentResourceEffort,
-+} from "../../src/components/finops/finops-detail-presentation";
-+
-+describe("presentResourceEffort", () => {
-+  it("mentions a shared requested provenance once", () => {
-+    expect(presentResourceEffort(["Luna (demandé)"], ["moyen (demandé)"])).toBe(
-+      "Luna · Moyen (demandés)",
-+    );
-+  });
-+
-+  it("keeps a requested effort distinct from an applied model", () => {
-+    expect(presentResourceEffort(["Luna"], ["moyen (demandé)"])).toBe("Luna · Moyen (demandé)");
-+  });
-+
-+  it("keeps a requested model distinct from an applied effort", () => {
-+    expect(presentResourceEffort(["Terra (demandé)"], ["élevé"])).toBe("Terra (demandé) · Élevé");
-+  });
-+
-+  it("lists several resources without inventing a single representative", () => {
-+    expect(presentResourceEffort(["Luna (demandé)", "Terra (demandé)"], ["moyen (demandé)"])).toBe(
-+      "Luna · Terra · Moyen (demandés)",
-+    );
+@@ -1,7 +1,12 @@
+ import { describe, expect, it } from "vitest";
+ import {
++  coverageShortLabel,
+   estimationCoverageLine,
++  formatSplitPercent,
++  isDurationOnlyObservation,
+   presentResourceEffort,
++  tokenSplitPercents,
++  visibleRequestEvents,
+ } from "../../src/components/finops/finops-detail-presentation";
+
+ describe("presentResourceEffort", () => {
+@@ -30,5 +35,35 @@ describe("estimationCoverageLine", () => {
+   it("names partial coverage as a subtitle, not a status column", () => {
+     expect(estimationCoverageLine("partial")).toBe("Estimation partielle");
+     expect(estimationCoverageLine("unknown")).toBe("Estimation inconnue");
++    expect(coverageShortLabel("partial")).toBe("Partielle");
 +  });
 +});
 +
-+describe("estimationCoverageLine", () => {
-+  it("names partial coverage as a subtitle, not a status column", () => {
-+    expect(estimationCoverageLine("partial")).toBe("Estimation partielle");
-+    expect(estimationCoverageLine("unknown")).toBe("Estimation inconnue");
++describe("expanded token split", () => {
++  it("splits the Morris example without counting cache as a third share", () => {
++    expect(tokenSplitPercents(16732, 1381)).toEqual({ input: 92.4, output: 7.6 });
++    expect(formatSplitPercent(92.4)).toBe("92,4 %");
++  });
++
++  it("keeps a pure input or pure output comparable", () => {
++    expect(tokenSplitPercents(100, 0)).toEqual({ input: 100, output: 0 });
++    expect(tokenSplitPercents(0, 40)).toEqual({ input: 0, output: 100 });
++  });
++
++  it("does not invent a proportion when a measure is missing or the denominator is zero", () => {
++    expect(tokenSplitPercents(null, 10)).toBeNull();
++    expect(tokenSplitPercents(0, 0)).toBeNull();
++    expect(tokenSplitPercents(null, null)).toBeNull();
 +  });
 +});
++
++describe("visibleRequestEvents", () => {
++  it("drops a duration-only companion and keeps a request whose consumption is unknown", () => {
++    const rows = visibleRequestEvents([
++      { id: "req", limits: ["MODEL_APPLIED_UNVERIFIED"], inputTokens: null },
++      { id: "dur", limits: ["GENERATION_DURATION_ONLY"], inputTokens: null },
++    ]);
++    expect(rows.map((row) => row.id)).toEqual(["req"]);
++    expect(isDurationOnlyObservation(["GENERATION_DURATION_ONLY"])).toBe(true);
+   });
+ });
 ```
 
 ## Verdict
 
-FINOPS INSPECTION UX FINISHING DELIVERED ON DEV — READY FOR INDEPENDENT REVIEW AND MORRIS VISUAL ACCEPTANCE.
+FINOPS FINAL UX FINISHING DELIVERED ON DEV — READY FOR INDEPENDENT REVIEW AND MORRIS FINAL ACCEPTANCE.
 
 Non prononcé : réception Morris, TRA-01 CLOSED, qualification intégrée, ML5 CLOSED, R5 CLOSED, R6, N08, ADOPTED, STABLE.
 
-ChatGPT lit ce handoff, le commit 727e6f781, les cinq captures et l'export, puis juge la composition visuelle du détail.
+ChatGPT lit ce handoff, le commit 26b012522, les captures cycle-hierarchie-* et l'export, puis juge la hiérarchie du détail déplié.
