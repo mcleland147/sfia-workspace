@@ -105,6 +105,38 @@ export function applyLongContextMultipliers(
   };
 }
 
+/**
+ * Upper bound of an admitted couple, using Sol short-context uncached rates.
+ * The upcoming input is priced twice when a mandatory input-count call has no
+ * tariff of its own. This does not claim that call is free, and it does not
+ * invent a provider slug.
+ */
+export function conservativeAdmittedReservationUsd(input: {
+  committedInputTokens: number;
+  committedOutputTokens: number;
+  reservedInputTokens: number;
+  reservedOutputTokens: number;
+  doubleReservedInput?: boolean;
+}): number | null {
+  const sol = getTariffEntry("gpt-6.2-sol");
+  if (!sol) return null;
+  const short = sol.shortContextStandard;
+  const reservedInput = Math.max(0, input.reservedInputTokens);
+  const reservedOutput = Math.max(0, input.reservedOutputTokens);
+  const reservedRates = resolvesLongContextTier(reservedInput)
+    ? applyLongContextMultipliers(short)
+    : short;
+  return (
+    (Math.max(0, input.committedInputTokens) * short.inputUncachedUsdPerMillion +
+      reservedInput *
+        (input.doubleReservedInput ? 2 : 1) *
+        reservedRates.inputUncachedUsdPerMillion +
+      Math.max(0, input.committedOutputTokens) * short.outputUsdPerMillion +
+      reservedOutput * reservedRates.outputUsdPerMillion) /
+    1_000_000
+  );
+}
+
 export function effectiveTariffRates(
   modelId: CognitiveModelId,
   inputTokens: number,

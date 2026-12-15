@@ -15,6 +15,7 @@ import {
   formatModelBreakdownCost,
   formatUsdAxisFr,
   finOpsMeasureCoverageSubtext,
+  finOpsOperationLabel,
   finOpsModelDisplayLabel,
   effectiveFinOpsProjectId,
   effectiveFinOpsProjectIdForWork,
@@ -184,6 +185,45 @@ describe("ML5 E06 — FinOps usage projection", () => {
   it("formatModelBreakdownCost never shows zero for unknown coverage", () => {
     expect(formatModelBreakdownCost({ costUsd: null, coverage: "UNKNOWN" })).toBe("Inconnu");
     expect(formatModelBreakdownCost({ costUsd: 1.2, coverage: "PARTIAL" })).toContain("1,20");
+  });
+
+  it("uses a turn project only when the observation and the work have none", () => {
+    expect(
+      effectiveFinOpsProjectId({
+        observationProjectId: null,
+        workProjectId: null,
+        turnProjectId: "proj_a",
+      }),
+    ).toBe("proj_a");
+    expect(
+      effectiveFinOpsProjectId({
+        observationProjectId: "proj_b",
+        workProjectId: null,
+        turnProjectId: "proj_a",
+      }),
+    ).toBe("proj_b");
+    expect(
+      effectiveFinOpsProjectId({
+        observationProjectId: "proj_b",
+        workProjectId: "proj_a",
+      }),
+    ).toBeNull();
+  });
+
+  it("labels known provider operations without inventing a purpose", () => {
+    expect(finOpsOperationLabel("nora.generate_reply")).toBe(
+      "Génération d'une réponse par Nora",
+    );
+    expect(finOpsOperationLabel("public_web.isolated_search")).toBe(
+      "Recherche web publique",
+    );
+    expect(finOpsOperationLabel("audio.composer_dictation")).toBe(
+      "Transcription d'une dictée",
+    );
+    expect(finOpsOperationLabel("embeddings.derived_query")).toBe(
+      "Embedding d'une recherche dérivée",
+    );
+    expect(finOpsOperationLabel("custom.operation")).toBe("custom.operation");
   });
 
   it("finOpsMeasureCoverageSubtext explains zero KNOWN estimation with observed requests", () => {

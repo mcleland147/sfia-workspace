@@ -35,6 +35,7 @@ import {
 } from "./provider-response-continuity";
 import {
   admitModelEffort,
+  conservativeAdmittedReservationUsd,
   getResourceCatalogEntry,
   type CognitiveEffort,
   type CognitiveModelId,
@@ -788,9 +789,12 @@ export function attachConfiguredLiveCampaignFromEnv(
     maxOutputTokens: num("SFIA_LIVE_MAX_OUTPUT_TOKENS", web ? 100_000 : 60_000),
     maxInputTokensPerRequest: num("SFIA_LIVE_MAX_INPUT_TOKENS_PER_REQ", 100_000),
     maxOutputTokensPerRequest: num("SFIA_LIVE_MAX_OUTPUT_TOKENS_PER_REQ", 10_000),
-    maxHostedSearches: web
-      ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 5)
-      : null,
+    maxHostedSearches:
+      (env.SFIA_QUALIFICATION_MAX_USD || "").trim() !== ""
+        ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 0)
+        : web
+          ? num("SFIA_LIVE_MAX_HOSTED_SEARCHES", 5)
+          : null,
     maxDirectOpens: web ? num("SFIA_LIVE_MAX_DIRECT_OPENS", 10) : null,
   });
 }
@@ -1900,6 +1904,45 @@ function settleCognitiveEmission(
  * Reserve one HTTP emission attempt before network contact.
  * Prefer calling via createFrontierAwareFetch — do not count run() as HTTP.
  */
+function qualificationUsdCap(env: NodeJS.ProcessEnv): number | null {
+  const raw = (env.SFIA_QUALIFICATION_MAX_USD || "").trim();
+  if (!raw) return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function qualificationUsdRefusal(
+  env: NodeJS.ProcessEnv,
+  campaign: CampaignEnvelope,
+  reservedInputTokens: number,
+  reservedOutputTokens: number,
+): { ok: false; reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED"; reason: string } | null {
+  const cap = qualificationUsdCap(env);
+  if (cap == null) return null;
+  if (reservedInputTokens <= 0 && reservedOutputTokens <= 0) {
+    return {
+      ok: false,
+      reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+      reason: "QUALIFICATION_USD_UNPRICED",
+    };
+  }
+  const usd = conservativeAdmittedReservationUsd({
+    committedInputTokens: campaign.inputTokensCommitted + campaign.inputTokensReserved,
+    committedOutputTokens: campaign.outputTokensCommitted + campaign.outputTokensReserved,
+    reservedInputTokens,
+    reservedOutputTokens,
+    doubleReservedInput: campaign.requireNativeInputBound,
+  });
+  if (usd == null || usd > cap) {
+    return {
+      ok: false,
+      reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+      reason: `QUALIFICATION_USD_CEILING usd=${usd ?? "unpriced"} cap=${cap}`,
+    };
+  }
+  return null;
+}
+
 export function reserveHttpEmission(input: {
   kind?: EmissionAttemptKind;
   url: string;
@@ -2092,6 +2135,30 @@ export function reserveHttpEmission(input: {
         reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
         reason: `inputTokenCountReserved=${campaign.inputTokenCountAttemptsReserved}+1 max=${campaign.maxInputTokenCountAttempts}`,
       };
+    }
+    if (qualificationUsdCap(env) != null) {
+      if (campaign.httpAttemptsReserved + 1 > campaign.maxHttpAttempts) {
+        campaign.suspended = true;
+        campaign.suspendReason = "CAMPAIGN_HTTP_ATTEMPTS_EXHAUSTED";
+        persistCampaignEnvelope(campaign);
+        return {
+          ok: false,
+          reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
+          reason: `httpReserved=${campaign.httpAttemptsReserved}+1 max=${campaign.maxHttpAttempts}`,
+        };
+      }
+      const counted = Math.max(
+        demonstrableInputTokenBound(bodyJson) ?? 0,
+        conservativeBodyTokenEstimate(bodyJson) ?? 0,
+      );
+      const countUsd = qualificationUsdRefusal(env, campaign, counted, 0);
+      if (countUsd) {
+        campaign.suspended = true;
+        campaign.suspendReason = "QUALIFICATION_USD_CEILING";
+        persistCampaignEnvelope(campaign);
+        return countUsd;
+      }
+      campaign.httpAttemptsReserved += 1;
     }
     campaign.inputTokenCountAttemptsReserved += 1;
     persistCampaignEnvelope(campaign);
@@ -2332,6 +2399,13 @@ export function reserveHttpEmission(input: {
       reasonCode: "CAMPAIGN_ENVELOPE_EXHAUSTED",
       reason: cognitive.reason,
     };
+  }
+  const usdRefusal = qualificationUsdRefusal(env, campaign, inTok, outTok);
+  if (usdRefusal) {
+    campaign.suspended = true;
+    campaign.suspendReason = "QUALIFICATION_USD_CEILING";
+    persistCampaignEnvelope(campaign);
+    return usdRefusal;
   }
   const attemptId = newAttemptId();
   noteCognitiveEmissionOpened(attemptId, inTok, outTok);

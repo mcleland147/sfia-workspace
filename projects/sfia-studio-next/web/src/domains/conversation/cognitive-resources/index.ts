@@ -57,6 +57,7 @@ export {
   TARIFF_CATALOG_VERSION,
   TARIFF_PROVENANCE,
   applyLongContextMultipliers,
+  conservativeAdmittedReservationUsd,
   effectiveTariffRates,
   getTariffEntry,
   resolvesLongContextTier,

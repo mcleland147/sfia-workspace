@@ -67,11 +67,19 @@ export function filterBillableFinOpsRows<T extends { limitsJson?: string[] | nul
 export function effectiveFinOpsProjectId(input: {
   observationProjectId?: string | null;
   workProjectId?: string | null;
+  /**
+   * Project of the conversational turn. Used only when the observation and the
+   * work both have no project. A contradiction with either of them is ignored
+   * here: the caller must not pass a turn project in that case.
+   */
+  turnProjectId?: string | null;
 }): string | null {
   const obs = input.observationProjectId?.trim() || null;
   const work = input.workProjectId?.trim() || null;
+  const turn = input.turnProjectId?.trim() || null;
   if (obs && work && obs !== work) return null;
-  return work ?? obs ?? null;
+  if (obs || work) return work ?? obs;
+  return turn;
 }
 
 /**
@@ -154,6 +162,23 @@ export function finOpsSliceModelLabel(
 }
 
 /** Subtext under « Couverture mesure » — avoids 100 % / 0 % estimation mismatch without lying. */
+export function finOpsOperationLabel(operation: string | null | undefined): string {
+  switch ((operation || "").trim()) {
+    case "nora.generate_reply":
+      return "Génération d'une réponse par Nora";
+    case "audio.composer_dictation":
+      return "Transcription d'une dictée";
+    case "public_web.isolated_search":
+      return "Recherche web publique";
+    case "embeddings.derived_query":
+      return "Embedding d'une recherche dérivée";
+    case "":
+      return "Observation fournisseur";
+    default:
+      return operation!.trim();
+  }
+}
+
 export function finOpsMeasureCoverageSubtext(kpis: {
   totalRequests: number;
   measuredRequests: number;

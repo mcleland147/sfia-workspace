@@ -30,13 +30,14 @@ function reply(partial: {
   model?: "gpt-6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol";
   effort?: "low" | "medium" | "high";
   disposition?: "CONTINUE" | "COMPLETE";
+  requested?: "gpt-6-luna" | "gpt-6.1-terra" | "gpt-6.2-sol";
 }): NoraGenerateResult {
   return {
     content: "Réponse du segment.",
     status: "COMPLETE",
     generationId: "gen_alloc",
     mode: "deterministic-fixture",
-    modelRequested: "gpt-6-luna",
+    modelRequested: partial.requested ?? "gpt-6-luna",
     modelApplied: null,
     effortRequested: "medium",
     effortApplied: null,
@@ -82,11 +83,13 @@ describe("DEV Luna-first allocation path", () => {
     process.env.SFIA_COGNITIVE_ADMISSION_MODE = "operational";
     process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
     listCognitiveWorksForPreparation.mockResolvedValue([]);
-    getCognitiveWork.mockResolvedValue(null);
+    getCognitiveWork.mockImplementation(async (input: { workId: string }) => works.get(input.workId) ?? null);
     heartbeatCognitiveWork.mockResolvedValue(true);
     releaseCognitiveWorkLease.mockResolvedValue(undefined);
     const works = new Map<string, Record<string, unknown>>();
-    openOrResumeCognitiveWork.mockImplementation(async () => {
+    openOrResumeCognitiveWork.mockImplementation(async (args: { workId?: string | null }) => {
+      const existing = args.workId ? works.get(args.workId) : undefined;
+      if (existing) return { work: existing, resumed: true, ownerToken: "tok" };
       const work = {
         id: "cgw_luna",
         ownerPilotId: "pilot",
@@ -132,7 +135,10 @@ describe("DEV Luna-first allocation path", () => {
     }
   });
 
-  async function turn(generate: (input: NoraGenerateInput) => Promise<NoraGenerateResult>) {
+  async function turn(
+    generate: (input: NoraGenerateInput) => Promise<NoraGenerateResult>,
+    workId?: string,
+  ) {
     const { runNoraCognitiveTurn } = await import(
       "@/domains/conversation/run-nora-cognitive-turn"
     );
@@ -141,6 +147,7 @@ describe("DEV Luna-first allocation path", () => {
       preparationId: "prep",
       projectId: "proj",
       conversationId: "conv",
+      workId,
       turnCommandId: "tcmd_alloc",
       userText: "Quelle heure est-il à Paris ?",
       contextSnippets: [],
@@ -151,7 +158,80 @@ describe("DEV Luna-first allocation path", () => {
     });
   }
 
-  it("keeps the initial Luna admission when a later model is proposed", async () => {
+  it("holds the current couple when the proposal is refused", async () => {
+    const seen: string[] = [];
+    const result = await turn(async (input) => {
+      seen.push(
+        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
+      );
+      return reply({ model: "gpt-6-luna", effort: "high", disposition: "CONTINUE" });
+    });
+    expect(seen).toEqual(["gpt-6-luna@medium"]);
+    expect(result.conductor?.suspended).toBe(false);
+  });
+
+  it("resumes the admitted couple without replaying the proposal", async () => {
+    const first: string[] = [];
+    await turn(async (input) => {
+      first.push(
+        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
+      );
+      if (first.length === 1) {
+        return reply({
+          model: "gpt-6.1-terra",
+          effort: "medium",
+          disposition: "CONTINUE",
+          requested: "gpt-6-luna",
+        });
+      }
+      return reply({ disposition: "COMPLETE", requested: "gpt-6.1-terra" });
+    });
+    expect(first).toEqual(["gpt-6-luna@medium", "gpt-6.1-terra@medium"]);
+    listCognitiveWorksForPreparation.mockResolvedValue([
+      {
+        id: "cgw_luna",
+        status: "RUNNING",
+        ownerPilotId: "pilot",
+        preparationId: "prep",
+        state: createEmptyInvestigation("Répondre"),
+      },
+    ]);
+    const second: string[] = [];
+    await turn(async (input) => {
+      second.push(
+        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
+      );
+      return reply({ disposition: "COMPLETE", requested: "gpt-6.1-terra" });
+    }, "cgw_luna");
+    expect(second).toEqual(["gpt-6.1-terra@medium"]);
+  });
+
+  it("finishes a simple request on Luna without a second call", async () => {
+    const seen: string[] = [];
+    await turn(async (input) => {
+      seen.push(
+        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
+      );
+      return reply({ disposition: "COMPLETE" });
+    });
+    expect(seen).toEqual(["gpt-6-luna@medium"]);
+  });
+
+  it("keeps the admitted couple when the reply continues without a new proposal", async () => {
+    const seen: string[] = [];
+    await turn(async (input) => {
+      seen.push(
+        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
+      );
+      if (seen.length === 1) {
+        return reply({ model: "gpt-6.1-terra", effort: "medium", disposition: "CONTINUE" });
+      }
+      return reply({ disposition: "CONTINUE" });
+    });
+    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6.1-terra@medium"]);
+  });
+
+  it("admits a Terra proposal for the segment that still has work", async () => {
     const seen: string[] = [];
     await turn(async (input) => {
       const policy = input.policyOverride;
@@ -162,19 +242,10 @@ describe("DEV Luna-first allocation path", () => {
       }
       return reply({ disposition: "COMPLETE" });
     });
-    expect(seen).toEqual(["gpt-6-luna@medium"]);
-
-    seen.length = 0;
-    await turn(async (input) => {
-      seen.push(
-        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
-      );
-      return reply({ disposition: "CONTINUE" });
-    });
-    expect(seen).toEqual(["gpt-6-luna@medium"]);
+    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6.1-terra@medium"]);
   });
 
-  it("does not start another generation to apply a proposed effort", async () => {
+  it("applies an effort-only proposal on the next segment of the same turn", async () => {
     const seen: string[] = [];
     await turn(async (input) => {
       seen.push(
@@ -185,15 +256,32 @@ describe("DEV Luna-first allocation path", () => {
       }
       return reply({ disposition: "COMPLETE" });
     });
-    expect(seen).toEqual(["gpt-6-luna@medium"]);
+    expect(seen).toEqual(["gpt-6-luna@medium", "gpt-6-luna@low"]);
+  });
 
-    seen.length = 0;
+  it("does not open a segment when the proposal has no remaining work", async () => {
+    const seen: string[] = [];
     await turn(async (input) => {
-      seen.push(
-        `${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`,
-      );
-      return reply({ model: "gpt-6-luna", effort: "high", disposition: "CONTINUE" });
+      seen.push(`${input.policyOverride?.modelRequested}@${input.policyOverride?.effortRequested}`);
+      return reply({ model: "gpt-6.2-sol", effort: "high", disposition: "COMPLETE" });
     });
     expect(seen).toEqual(["gpt-6-luna@medium"]);
+  });
+
+  it("de-escalates Sol to Luna on the following segment", async () => {
+    const seen: string[] = [];
+    await turn(async (input) => {
+      const model = input.policyOverride?.modelRequested;
+      seen.push(`${model}@${input.policyOverride?.effortRequested}`);
+      if (seen.length === 1) {
+        return reply({ model: "gpt-6.2-sol", effort: "high", disposition: "CONTINUE" });
+      }
+      return reply({ model: "gpt-6-luna", effort: "medium", disposition: "CONTINUE" });
+    });
+    expect(seen).toEqual([
+      "gpt-6-luna@medium",
+      "gpt-6.2-sol@high",
+      "gpt-6-luna@medium",
+    ]);
   });
 });

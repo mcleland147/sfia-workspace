@@ -1,5 +1,7 @@
 .finops-1306-page {
-  max-width: 1180px;
+  width: 100%;
+  max-width: 1358px;
+  margin-inline: auto;
 }
 
 .finops-1306 {

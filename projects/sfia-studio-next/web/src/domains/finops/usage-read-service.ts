@@ -2,6 +2,8 @@ import { and, desc, eq, gte, ilike, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   cognitiveWorks,
+  conversationTurnCommands,
+  conversations,
   projects,
   providerUsageObservations,
 } from "@/db/schema";
@@ -20,6 +22,7 @@ import {
   projectFinOpsWorkMeasures,
   finOpsConfirmedValueLabel,
   finOpsModelDisplayLabel,
+  finOpsOperationLabel,
   finOpsSliceModelLabel,
   isFinOpsWorkAttributionConflict,
   sumBillableProviderRequests,
@@ -93,16 +96,50 @@ function baseObservationWhere(
             inArray(providerUsageObservations.cognitiveWorkId, worksOnA),
           )
         : null;
+    const viaTurn = sql`EXISTS (
+      SELECT 1
+      FROM conversation_turn_commands t
+      INNER JOIN conversations c ON c.id = t.conversation_id
+      LEFT JOIN cognitive_works w ON w.id = ${providerUsageObservations.cognitiveWorkId}
+      WHERE t.id = ${providerUsageObservations.turnId}
+        AND t.owner_pilot_id = ${providerUsageObservations.ownerPilotId}
+        AND c.owner_pilot_id = ${providerUsageObservations.ownerPilotId}
+        AND c.project_id = ${input.projectId}
+        AND ${providerUsageObservations.projectId} IS NULL
+        AND (
+          ${providerUsageObservations.cognitiveWorkId} IS NULL
+          OR w.project_id IS NULL
+        )
+        AND (
+          ${providerUsageObservations.conversationId} IS NULL
+          OR ${providerUsageObservations.conversationId} = t.conversation_id
+        )
+        AND (w.id IS NULL OR w.owner_pilot_id = t.owner_pilot_id)
+        AND (w.project_id IS NULL OR w.project_id = c.project_id)
+    )`;
     conditions.push(
-      viaWorkNullObs ? or(directConcordant, viaWorkNullObs)! : directConcordant!,
+      or(
+        viaWorkNullObs ? or(directConcordant, viaWorkNullObs)! : directConcordant!,
+        viaTurn,
+      )!,
     );
   }
   if (input.model) {
     const pattern = `%${input.model}%`;
     conditions.push(
       or(
-        ilike(providerUsageObservations.modelApplied, pattern),
-        ilike(providerUsageObservations.modelRequested, pattern),
+        and(
+          sql`${providerUsageObservations.modelApplied} IS NOT NULL`,
+          sql`upper(${providerUsageObservations.modelApplied}) NOT IN ('UNVERIFIED', 'INCONNU')`,
+          ilike(providerUsageObservations.modelApplied, pattern),
+        ),
+        and(
+          sql`(
+            ${providerUsageObservations.modelApplied} IS NULL
+            OR upper(${providerUsageObservations.modelApplied}) IN ('UNVERIFIED', 'INCONNU')
+          )`,
+          ilike(providerUsageObservations.modelRequested, pattern),
+        ),
       )!,
     );
   }
@@ -203,19 +240,63 @@ async function loadObservations(
     )
     .orderBy(desc(providerUsageObservations.createdAt));
   if (!input.projectId) return rows;
+  const turnById = await loadStrictTurnProjects(pilotId, rows);
   // Defense in depth — drop residual conflicts (obs≠work) and multi-scope works.
   return rows.filter((r) => {
     if (r.cognitiveWorkId && conflictWorkIds.has(r.cognitiveWorkId)) return false;
     const workPid = r.cognitiveWorkId
       ? workProjectById.get(r.cognitiveWorkId) ?? null
       : null;
+    const turn = r.turnId ? turnById.get(r.turnId) : undefined;
+    const turnProject =
+      turn &&
+      !r.projectId &&
+      !workPid &&
+      (!r.conversationId || r.conversationId === turn.conversationId)
+        ? turn.projectId
+        : null;
     return (
       effectiveFinOpsProjectId({
         observationProjectId: r.projectId,
         workProjectId: workPid,
+        turnProjectId: turnProject,
       }) === input.projectId
     );
   });
+}
+
+async function loadStrictTurnProjects(
+  pilotId: string,
+  rows: ObservationRow[],
+): Promise<Map<string, { conversationId: string; projectId: string | null }>> {
+  const turnIds = [...new Set(rows.flatMap((row) => (row.turnId ? [row.turnId] : [])))];
+  const out = new Map<string, { conversationId: string; projectId: string | null }>();
+  if (turnIds.length === 0) return out;
+  const found = await db
+    .select({
+      turnId: conversationTurnCommands.id,
+      conversationId: conversationTurnCommands.conversationId,
+      projectId: conversations.projectId,
+    })
+    .from(conversationTurnCommands)
+    .innerJoin(
+      conversations,
+      eq(conversations.id, conversationTurnCommands.conversationId),
+    )
+    .where(
+      and(
+        inArray(conversationTurnCommands.id, turnIds),
+        eq(conversationTurnCommands.ownerPilotId, pilotId),
+        eq(conversations.ownerPilotId, pilotId),
+      ),
+    );
+  for (const row of found) {
+    out.set(row.turnId, {
+      conversationId: row.conversationId,
+      projectId: row.projectId,
+    });
+  }
+  return out;
 }
 
 export async function loadFinOpsFilterOptions(pilotId: string) {
@@ -228,18 +309,33 @@ export async function loadFinOpsFilterOptions(pilotId: string) {
 
   const modelRows = await db
     .select({
-      model: sql<string>`COALESCE(${providerUsageObservations.modelApplied}, ${providerUsageObservations.modelRequested})`,
+      model: sql<string>`CASE
+        WHEN ${providerUsageObservations.modelApplied} IS NOT NULL
+          AND upper(${providerUsageObservations.modelApplied}) NOT IN ('UNVERIFIED', 'INCONNU')
+        THEN ${providerUsageObservations.modelApplied}
+        ELSE ${providerUsageObservations.modelRequested}
+      END`,
     })
     .from(providerUsageObservations)
     .where(
       and(
         eq(providerUsageObservations.ownerPilotId, pilotId),
         sql`(${providerUsageObservations.lane} IS NULL OR ${providerUsageObservations.lane} = ${lane})`,
-        sql`COALESCE(${providerUsageObservations.modelApplied}, ${providerUsageObservations.modelRequested}) IS NOT NULL`,
+        sql`CASE
+          WHEN ${providerUsageObservations.modelApplied} IS NOT NULL
+            AND upper(${providerUsageObservations.modelApplied}) NOT IN ('UNVERIFIED', 'INCONNU')
+          THEN ${providerUsageObservations.modelApplied}
+          ELSE ${providerUsageObservations.modelRequested}
+        END IS NOT NULL`,
       ),
     )
     .groupBy(
-      sql`COALESCE(${providerUsageObservations.modelApplied}, ${providerUsageObservations.modelRequested})`,
+      sql`CASE
+        WHEN ${providerUsageObservations.modelApplied} IS NOT NULL
+          AND upper(${providerUsageObservations.modelApplied}) NOT IN ('UNVERIFIED', 'INCONNU')
+        THEN ${providerUsageObservations.modelApplied}
+        ELSE ${providerUsageObservations.modelRequested}
+      END`,
     );
 
   return {
@@ -790,6 +886,36 @@ export async function loadFinOpsWorks(
     };
   });
 
+  const autonomous = new Map<string, ObservationRow[]>();
+  for (const row of rows) {
+    if (row.cognitiveWorkId || !isBillableFinOpsObservationRow(row)) continue;
+    const key = row.operation?.trim() || "__sans_operation__";
+    const list = autonomous.get(key) ?? [];
+    list.push(row);
+    autonomous.set(key, list);
+  }
+  for (const [operation, slice] of autonomous) {
+    const last = slice[0]?.createdAt ?? new Date();
+    items.push({
+      cognitiveWorkId: `svc:${encodeURIComponent(operation)}`,
+      title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
+      projectId: input.projectId ?? null,
+      projectName: null,
+      modelsLabel: uniqueModelsLabel(
+        slice.map((row) =>
+          finOpsModelDisplayLabel({
+            modelApplied: row.modelApplied,
+            modelRequested: row.modelRequested,
+          }),
+        ),
+      ),
+      tokens: aggregateTokenTotal(slice),
+      estimatedCostUsd: aggregateEstimatedCost(slice),
+      statusLabel: "Service autonome",
+      lastObservedAt: last.toISOString(),
+    });
+  }
+
   items.sort(
     (a, b) =>
       new Date(b.lastObservedAt).getTime() - new Date(a.lastObservedAt).getTime(),
@@ -845,6 +971,9 @@ export async function loadFinOpsWorkDetail(
   pilotId: string,
   cognitiveWorkId: string,
 ): Promise<FinOpsWorkDetailDto> {
+  if (cognitiveWorkId.startsWith("svc:")) {
+    return loadAutonomousServiceDetail(pilotId, cognitiveWorkId);
+  }
   const work = (
     await db
       .select({
@@ -972,6 +1101,67 @@ export async function loadFinOpsWorkDetail(
       costCoverage: r.costCoverage,
     })),
     tariffVersion: rows.find((r) => r.tariffVersion)?.tariffVersion ?? null,
+    accountingScopes: groupAccountingScopes(rows),
+  };
+}
+
+async function loadAutonomousServiceDetail(
+  pilotId: string,
+  cognitiveWorkId: string,
+): Promise<FinOpsWorkDetailDto> {
+  const operation = decodeURIComponent(cognitiveWorkId.slice(4));
+  const lane = studioLane();
+  const operationWhere =
+    operation === "__sans_operation__"
+      ? sql`${providerUsageObservations.operation} IS NULL OR ${providerUsageObservations.operation} = ''`
+      : eq(providerUsageObservations.operation, operation);
+  const rows = await db
+    .select()
+    .from(providerUsageObservations)
+    .where(
+      and(
+        eq(providerUsageObservations.ownerPilotId, pilotId),
+        sql`${providerUsageObservations.cognitiveWorkId} IS NULL`,
+        operationWhere,
+        sql`(${providerUsageObservations.lane} IS NULL OR ${providerUsageObservations.lane} = ${lane})`,
+      ),
+    )
+    .orderBy(desc(providerUsageObservations.createdAt));
+  if (rows.length === 0) throw new StudioError("NOT_FOUND", "Service introuvable");
+  const billableRows = filterBillableFinOpsRows(rows);
+  const measures = projectFinOpsWorkMeasures(rows);
+  const providerRequestsTotal = sumBillableProviderRequests(billableRows);
+  return {
+    cognitiveWorkId,
+    title: finOpsOperationLabel(operation === "__sans_operation__" ? "" : operation),
+    projectId: null,
+    projectName: null,
+    statusLabel: "Service autonome",
+    kpis: {
+      estimatedCostUsd: aggregateEstimatedCost(rows),
+      totalTokens: aggregateTokenTotal(rows),
+      providerRequests:
+        billableRows.length === 0
+          ? { kind: "empty" }
+          : providerRequestsTotal > 0
+            ? { kind: "known", value: providerRequestsTotal }
+            : { kind: "unknown", reason: "Requêtes non observées" },
+      segmentCount: { kind: "empty" },
+    },
+    measures,
+    segments: [],
+    timeline: billableRows.map((row) => ({
+      id: row.id,
+      at: row.createdAt.toISOString(),
+      operation: row.operation,
+      model: finOpsModelDisplayLabel({
+        modelApplied: row.modelApplied,
+        modelRequested: row.modelRequested,
+      }),
+      status: row.status,
+      costCoverage: row.costCoverage,
+    })),
+    tariffVersion: rows.find((row) => row.tariffVersion)?.tariffVersion ?? null,
     accountingScopes: groupAccountingScopes(rows),
   };
 }

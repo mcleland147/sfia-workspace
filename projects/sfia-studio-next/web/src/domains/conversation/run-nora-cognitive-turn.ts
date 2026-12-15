@@ -10,6 +10,7 @@ import {
 } from "./cognitive-conductor";
 import {
   buildCognitivePolicy,
+  buildResourceContinuitySuspendMessage,
   resolveContinuityCognitivePolicy,
 } from "./cognitive-policy";
 import {
@@ -1490,7 +1491,7 @@ export async function runNoraCognitiveTurn(
     };
     return {
       ...shell,
-      content: "",
+      content: qualification.replyDraft,
       status: "UNKNOWN",
       streamingNotes: "ATTACHMENT_CLARIFY",
       toolCallsObserved: 0,
@@ -1564,6 +1565,34 @@ export async function runNoraCognitiveTurn(
     return 3;
   })();
 
+  const probeProposal = {
+    modelId: probeReply?.qualification?.proposedCognitiveModel ?? null,
+    effort: probeReply?.qualification?.proposedCognitiveEffort ?? null,
+  };
+  const probeHeld = {
+    modelId: probeReply?.modelRequested ?? null,
+    effort: probeReply?.effortRequested ?? null,
+  };
+  const seededFromProbe =
+    probeReply?.qualification?.workDisposition === "CONTINUE"
+      ? resolveContinuityCognitivePolicy({
+          seed: input.objective ?? input.userText,
+          proposal: probeProposal,
+          held: probeHeld,
+        })
+      : null;
+  const proposalRefused = seededFromProbe?.reasonCodes.includes(
+    "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
+  );
+  const seededChangesCouple =
+    seededFromProbe != null &&
+    (seededFromProbe.modelRequested !== probeHeld.modelId ||
+      seededFromProbe.effortRequested !== probeHeld.effort);
+  // A refused proposal stays the segment policy so Studio suspends it.
+  // Comparing only the resolved couple would hide the refusal behind Luna.
+  const seededPolicy =
+    proposalRefused || seededChangesCouple ? seededFromProbe : null;
+
   const runConductorOnce = (workId: string | null | undefined, forceNew: boolean) =>
     runCognitiveConductor({
     pilotId: input.pilotId,
@@ -1620,15 +1649,13 @@ export async function runNoraCognitiveTurn(
       let base =
         segmentIndex === 0 && input.policyOverride
           ? input.policyOverride
+          : segmentIndex === 0 && seededPolicy
+            ? seededPolicy
           : restitutionPhase
             ? resolveContinuityCognitivePolicy({
                 seed,
                 profileHint: hint === "simple" ? "simple" : "analyse",
-                // Prefer Nora proposal / held couple; medium only as technical default.
-                effortHint: asEffortHint(
-                  proposal.effort || held.effort,
-                  "medium",
-                ),
+                effortHint: asEffortHint(proposal.effort || held.effort, "medium"),
                 proposal,
                 held,
               })
@@ -1636,10 +1663,7 @@ export async function runNoraCognitiveTurn(
               ? resolveContinuityCognitivePolicy({
                   seed,
                   profileHint: "investigation",
-                  effortHint: asEffortHint(
-                    proposal.effort || held.effort,
-                    "high",
-                  ),
+                  effortHint: asEffortHint(proposal.effort || held.effort, "medium"),
                   proposal,
                   held,
                 })
@@ -1647,10 +1671,7 @@ export async function runNoraCognitiveTurn(
                 ? resolveContinuityCognitivePolicy({
                     seed,
                     profileHint: "simple",
-                    effortHint: asEffortHint(
-                      proposal.effort || held.effort,
-                      "low",
-                    ),
+                    effortHint: asEffortHint(proposal.effort || held.effort, "medium"),
                     proposal,
                     held,
                   })
@@ -1841,7 +1862,10 @@ export async function runNoraCognitiveTurn(
           work.state.proposedCognitiveModel ?? policy.modelRequested;
         const refusedEffort =
           work.state.proposedCognitiveEffort ?? policy.effortRequested;
-        const suspendReplyText = "";
+        const suspendReplyText = buildResourceContinuitySuspendMessage(
+          refusedModel,
+          refusedEffort,
+        );
         const suspendQualification = unavailableQualification(
           "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
         );
@@ -1892,6 +1916,8 @@ export async function runNoraCognitiveTurn(
           qualification: suspendQualification,
           investigation: {
             ...work.state,
+            proposedCognitiveModel: null,
+            proposedCognitiveEffort: null,
             remainingWork: [
               ...work.state.remainingWork,
               `Allocation refusée sans substitution silencieuse: ${refusedModel}@${refusedEffort}`,
@@ -1926,7 +1952,7 @@ export async function runNoraCognitiveTurn(
         !probeConsumed &&
         !hasPriorAcquis &&
         !attachmentProbeUsed &&
-        !attachmentQualProbeRan
+        !seededPolicy
       ) {
         probeConsumed = true;
         reply = probeReply;
@@ -2088,7 +2114,8 @@ export async function runNoraCognitiveTurn(
           reply.usage?.provenance !== "substituted-accounting";
       }
       const observedProposal = reply.qualification?.proposedCognitiveModel ?? null;
-      if (observedProposal && input.conversationId && input.turnCommandId) {
+      const observedEffort = reply.qualification?.proposedCognitiveEffort ?? null;
+      if ((observedProposal || observedEffort) && input.conversationId && input.turnCommandId) {
         try {
           const { appendActivityEvent } = await import("./activity-projection");
           await appendActivityEvent({
@@ -2099,13 +2126,13 @@ export async function runNoraCognitiveTurn(
             phase: "allocation.proposal",
             nature: "OBSERVED",
             status: "COMPLETED",
-            summary: `Proposition d'allocation ${observedProposal}`,
+            summary: `Proposition d'allocation ${observedProposal ?? "même modèle"} ${observedEffort ?? ""}`.trim(),
             detail: {
               version: 1,
               workId: work.id,
               actor: "NORA",
               proposedModel: observedProposal,
-              proposedEffort: reply.qualification?.proposedCognitiveEffort ?? null,
+              proposedEffort: observedEffort,
             },
           });
         } catch {
@@ -2185,11 +2212,30 @@ export async function runNoraCognitiveTurn(
             interruptLiftedByPilot: resume.interruptLiftedByPilot,
           })
         : null;
-      // Native conduction: the Runner already held the tool loop. Studio does not
-      // relaunch because of CONTINUE, a discovered URL, a technical boundary, or
-      // remaining work. A real envelope soft-stop can still fund one restitution
-      // segment inside the conductor.
-      const continueWork = false;
+      // A CONTINUE alone does not open another segment. A proposal that changes
+      // the admitted couple does: the next segment runs on that resource before
+      // the remaining work, still inside this invocation.
+      const proposedModel = reply.qualification?.proposedCognitiveModel ?? null;
+      const proposedEffort = reply.qualification?.proposedCognitiveEffort ?? null;
+      const nextCouple = resolveContinuityCognitivePolicy({
+        seed: work.objective || input.userText,
+        proposal: { modelId: proposedModel, effort: proposedEffort },
+        held: {
+          modelId: policy.modelRequested,
+          effort: policy.effortRequested,
+        },
+      });
+      const admittedChange =
+        !nextCouple.reasonCodes.includes(
+          "RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTITUTION",
+        ) &&
+        (nextCouple.modelRequested !== policy.modelRequested ||
+          nextCouple.effortRequested !== policy.effortRequested);
+      const continueWork =
+        !technicalFailure &&
+        !technicalBoundary &&
+        reply.qualification?.workDisposition === "CONTINUE" &&
+        admittedChange;
       const usage = usageFromReply(reply);
       const remainder = segmentTokenRemainder({
         replyUsesDurableIncorporation,
@@ -2238,6 +2284,7 @@ export async function runNoraCognitiveTurn(
                   usage.outputTokens,
                 ),
           limits: [
+            ...(continueWork ? ["RESOURCE_CHANGE_CONTINUATION"] : []),
             ...(probeCarry.unknownUnreconciled || probeCarry.partialUnreconciled
               ? ["COGNITIVE_USAGE_UNRECONCILED"]
               : []),

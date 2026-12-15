@@ -285,9 +285,9 @@ export function FinOpsConsumptionPanel() {
                 </p>
               </article>
               <article className="finops-1306-kpi">
-                <p className="finops-1306-kpi-label">Couverture mesure</p>
+                <p className="finops-1306-kpi-label">Couverture des estimations</p>
                 <p className="finops-1306-kpi-value">
-                  {formatMeasuredPercent(summary.kpis.measureCoveragePercent)}
+                  {formatMeasuredPercent(summary.kpis.estimationCompletenessPercent)}
                 </p>
                 <p className="finops-1306-kpi-sub">{kpiSubCoverage(summary.kpis)}</p>
               </article>

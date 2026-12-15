@@ -420,7 +420,14 @@ export async function runCognitiveConductor(
       segment.resourcesDelta ?? {};
     void remainderInput;
     void remainderOutput;
-    resources = accumulateResources(persistedNow.resources, {
+    const persistedLimits = new Set(persistedNow.resources.limits ?? []);
+    const carriedLimits = [
+      ...(persistedNow.resources.limits ?? []),
+      ...(resources.limits ?? []).filter((limit) => !persistedLimits.has(limit)),
+    ];
+    resources = accumulateResources(
+      { ...persistedNow.resources, limits: carriedLimits },
+      {
       ...metadataDelta,
       segmentCalls: 1,
       durationMs: Date.now() - started,
@@ -581,10 +588,9 @@ export async function runCognitiveConductor(
       break;
     }
 
-    // Nominal native conduction: a CONTINUE, a discovered URL, or a progress
-    // fingerprint does not open another intellectual segment. The Runner already
-    // held the tool loop. One further segment exists only to spend the
-    // restitution reserve after a real envelope soft-stop.
+    // continueThis can be set by a boundary or a resource change. Only the
+    // resource-change limit below opens another segment. A discovered URL or a
+    // progress fingerprint does not.
     const againNow = evaluateGlobalResourceEnvelope(resources, process.env, {
       reserveForRestitution: restitutionPhase ? 0 : 24_000,
       projectedNextSegmentTokens: restitutionPhase
@@ -627,7 +633,16 @@ export async function runCognitiveConductor(
       suspendReason = againNow.reason ?? "GLOBAL_BUDGET_EXHAUSTED";
       break;
     }
-    break;
+    // RESOURCE_CHANGE_CONTINUATION only asks for the next admission. It is not
+    // itself an admission: the next segment admits, refuses, or holds. A bare
+    // CONTINUE stops here.
+    if (
+      !(segment.resourcesDelta?.limits ?? []).includes(
+        "RESOURCE_CHANGE_CONTINUATION",
+      )
+    ) {
+      break;
+    }
   }
 
   // C17: only a real global envelope exhaustion poisons sufficiency as BUDGET_EXHAUSTED.

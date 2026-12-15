@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { FinOpsWorkDetailDto } from "@/domains/finops/usage-read-service";
 import {
+  finOpsOperationLabel,
   finOpsShortModelLabel,
   formatIntegerFr,
   formatMeasuredTokens,
@@ -188,7 +189,7 @@ export function FinOpsWorkDetailPanel({ workId }: { workId: string }) {
                     >
                       <span className="finops-1306-timeline-at">{formatTimelineAt(ev.at)}</span>
                       <span className="finops-1306-timeline-op">
-                        {ev.operation?.trim() || "Observation fournisseur"}
+                        {finOpsOperationLabel(ev.operation)}
                       </span>
                       <span>{finOpsShortModelLabel(ev.model) ?? "—"}</span>
                       <span className="finops-1306-timeline-coverage">

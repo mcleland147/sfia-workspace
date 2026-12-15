@@ -4,7 +4,7 @@
 
 Le présent état, consolidé le 15/12/2026 sur la branche candidate sous GO documentaire Morris, supersède le [checkpoint de reprise du 14/12](https://github.com/mcleland147/sfia-workspace/commit/e859104b8fa6ee6a375e6da4f677154b284841d8) et les anciens statuts de construction/réception ci-dessous. Le checkpoint séparé reste conservé ; pas de cherry-pick ni de merge de ses anciens états. Main reste `e5fe0de5fde9f35de073f3f4116cbdc318b0f26d` ; base de cette consolidation `51c45be5afd4dfda502d8ca39c0b08968e6748e9`. Le changement est documentaire, sans nouveau mandat technique, modification de doctrine, PR, merge, promotion, émission fournisseur ou adoption.
 
-**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée DEV et RECETTE rétablies fonctionnellement (retours Morris) ; ensemble 3 NOT STARTED ; qualification intégrée NOT RUN. B1/B2 OPEN ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+**TRA-01 IN PROGRESS — CANDIDATE ONLY / NOT MERGED / GLOBAL ACCEPTANCE NOT PRONOUNCED.** Ensemble 1 IMPLEMENTED WITH RESERVES ; ensemble 2 MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV) ; dictée FUNCTIONALLY RESTORED ; ensemble 3 IMPLEMENTED locally, deterministic validation reported, LIVE not proven, source not published ; qualification intégrée NOT RUN. B1 OPEN ; B2 OPEN until natural qualification ; N08 NOT RUN ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
 | Lane | Source servie rapportée | BUILD_ID / accès | Schéma / dernier PID rapporté |
 |---|---|---|---|
@@ -49,7 +49,15 @@ Correctif transport DEV déjà publié : conservation des événements précoces
 | Restitution cognitive / Notion V3 | Tour `tcmd_34aa84c7-2248-42bb-b026-cbf7e120577a` : réponse « contrat non modifié » alors qu'un brouillon V3 existe ; cohérence réponse/effet à qualifier, pas de preuve d'approbation non autorisée. B1/B2 restent ouverts ; aucun changement de conducteur induit. |
 | Dictée — mesure et finalisation | Transcription DEV observée, session annulée et non finalisée nominalement ; RECETTE confirmée par Morris, trace terminale non collectée. PCM accepté et envoi mis en file distincts d'un acquittement fournisseur ; aligner volume/durée/base `PCM_SENT` si divergence, vérifier arrêt nominal, unicité et couverture. Tarif 0,017 USD/min historique non revérifié ; aucune facture attestée. Ces limites sont des réserves de preuve/mesure, non une nouvelle panne de transcription. |
 
-La prochaine capacité est **ensemble 3 — Consommation et coûts : cadrage et conception à engager, NOT STARTED**. Examiner l'interface et les lecteurs existants, les mesures effectivement disponibles, puis définir résultat utilisateur, périmètres et attribution, UX, calculs et architecture ; ledger unique, unités natives, coûts estimés/facturés/inconnus, couverture, budgets et non-double comptage. Pas de GO de construction. Après réception de cet ensemble : qualification intégrée TRA-01 (preuves sécurité/lecture/mesures/performance et réserves), puis gates d'intégration et livraison appropriés avant N08. N08 reste la qualification naturelle sur nouveau projet complexe, avec B1/B2 et Procura préservé ; écritures métier confinées à un dossier à cadrer sous GO distinct.
+### Ensemble 3 — candidat local du 15/12/2026
+
+Implémenté sur la base `5cdf5c0d`. Build de production `-_QlR4IJflUBi7hYECP3m`. Retour arrière DEV : `LAgowTj62v4Q-czFB5ZGl`, conservé hors du répertoire servi. RECETTE inchangée.
+
+Le défaut v0.2 reste Luna medium. `continueWork = false` est déjà dans `7d4e83af`, introduit le 4 décembre par `2611d9372`, et non par le merge `8bd4c59f`. Une proposition n'ouvrait pas le segment suivant. Le conducteur n'ouvre désormais un segment supplémentaire que si la qualification continue et que Studio admet un couple différent. Une réponse complète ne relance pas. Une proposition d'effort seul est enregistrée. Un refus sans ressource déjà admise suspend, avec le message existant, sans émission. Le catalogue n'est pas élargi. Les usages historiques Terra et Sol ne sont pas une preuve d'escalade.
+
+La carte de couverture affiche la complétude des estimations. Le filtre de modèle ignore `UNVERIFIED`. Les opérations connues ont un libellé. La largeur de page est 1 358 px. Le moteur de tarif n'est pas reconstruit. Les totaux historiques du diagnostic restent des références, pas des valeurs attendues.
+
+52 tests unitaires ciblés PASS. La qualification naturelle LIVE n'a pas été lancée. B2 reste OPEN tant que cette qualification n'est pas faite sous GO d'émission. Prochaine capacité : réception de l'ensemble 3, qualification intégrée TRA-01, puis N08 sous les gates applicables.
 
 Les sections suivantes sont les snapshots historiques de construction, pas l'identité runtime actuelle.
 

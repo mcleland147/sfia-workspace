@@ -1,3 +1,13 @@
+## ÉTAT COURANT CANDIDAT — 15/12/2026 — ensemble 3 local, non publié
+
+Candidat construit sur `5cdf5c0d7857485fd8df24bb905c8f5d23be4760`. Build de production `-_QlR4IJflUBi7hYECP3m`. Le build de retour arrière `LAgowTj62v4Q-czFB5ZGl` est conservé hors du répertoire servi. RECETTE non modifiée. Version `0.0.0-dev`. NO RELEASE.
+
+Allocation : un travail nominal v0.2 démarre sur Luna medium. Une qualification qui continue et propose un couple différent est admise avant le segment suivant du même tour. Une réponse complète ne relance pas. Une proposition d'effort seul est tracée et appliquée. Un couple refusé sans maintien suspend le travail, sans appel fournisseur et sans substitution. La cause du Luna observé depuis le 9 décembre est le défaut opérationnel Luna-first déjà en place, plus l'arrêt systématique après un segment. `continueWork = false` est déjà présent dans `7d4e83af` ; il est introduit le 4 décembre par `2611d9372`. Le merge de délégation `8bd4c59f` ne l'introduit pas. Le catalogue v0.2 est inchangé depuis la référence du 8 décembre. Les usages Terra et Sol antérieurs correspondent au défaut `legacy_sol` ou à un autre chemin, pas à une escalade adaptative démontrée.
+
+FinOps : la quatrième carte affiche la complétude des estimations, plus le recensement des requêtes à 100 %. Un modèle `UNVERIFIED` n'est plus traité comme modèle appliqué dans les filtres. Les opérations connues ont un libellé fonctionnel. La page est bornée à 1 358 px. Le moteur de coût n'est pas reconstruit.
+
+Preuves déterministes ciblées : 52 tests PASS sur les suites d'allocation, de continuité, de refus, de projection et de conduite C16. Qualification naturelle LIVE non lancée : GO d'émission Morris requis. B2 reste OPEN. Réception Morris non prononcée.
+
 ## ÉTAT COURANT CANDIDAT — 15/12/2026 — DELIV-2026-12-15-TRA01-LIVE-ACCEPTANCE-DICTATION-RESTORE
 
 **TRA-01 ensemble 2 — MORRIS FINAL ACCEPTANCE WITH RESERVES (DEV)** ; [source de réception](https://github.com/mcleland147/sfia-workspace/commit/10aba7bcc7dd1a26e491b15fb8e48003daacc3b6), BUILD_ID `EVg2G8B15XPmywuvspghK`, [handoff clôture](https://github.com/mcleland147/sfia-workspace/blob/95e9abc4f2ef0680298b814fdd7997baa8a1e153/sfia-review-handoff/latest-chatgpt-review.md). Rendu reçu : titre métier contextualisé, chronologie sans triple répétition, historique extérieur, modèle/effort admis visibles. Durées : borne transactionnelle ; API détaillée et historique à harmoniser. Candidat ultérieur dictée conserve l'activité LIVE.

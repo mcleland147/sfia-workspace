@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
 
 const openOrResumeCognitiveWork = vi.fn();
+const getCognitiveWork = vi.fn();
 const heartbeatCognitiveWork = vi.fn();
 const checkpointCognitiveWork = vi.fn();
 const releaseCognitiveWorkLease = vi.fn();
@@ -17,6 +18,7 @@ vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
     ...actual,
     openOrResumeCognitiveWork: (...args: unknown[]) =>
       openOrResumeCognitiveWork(...args),
+    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
     heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
     checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
     releaseCognitiveWorkLease: (...args: unknown[]) =>
@@ -48,6 +50,7 @@ describe("runNoraCognitiveTurn — RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTIT
     process.env.SFIA_COG_PROVISIONAL_POLICY = "v0.2";
 
     listCognitiveWorksForPreparation.mockResolvedValue([]);
+    getCognitiveWork.mockResolvedValue(null);
     heartbeatCognitiveWork.mockResolvedValue(true);
     releaseCognitiveWorkLease.mockResolvedValue(undefined);
     generateNoraReply.mockRejectedValue(
@@ -77,6 +80,8 @@ describe("runNoraCognitiveTurn — RESOURCE_CONTINUITY_SUSPEND_NO_SILENT_SUBSTIT
       interruptCause: null as string | null,
     };
 
+    listCognitiveWorksForPreparation.mockResolvedValue([baseWork]);
+    getCognitiveWork.mockResolvedValue(baseWork);
     openOrResumeCognitiveWork.mockImplementation(async () => ({
       work: { ...baseWork, revision },
       resumed: true,
