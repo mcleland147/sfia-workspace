@@ -9,6 +9,7 @@ import {
   SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
 } from "@/domains/conversation/semantic-qualification";
 import { REPLY_DRAFT_MAX_CHARS } from "@/domains/conversation/conversational-composition/derive-text";
+import { isExplicitConserveOnlyOwnerTurn } from "@/domains/conversation/document-candidate";
 import { enrichStreamingNotesWithValidationDiagnostics } from "@/domains/conversation/nora-adapter";
 import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
 import { readFileSync } from "node:fs";
@@ -101,6 +102,21 @@ describe("ATLAS-007 pilot restitution admission", () => {
     expect(text.length).toBe(REPLY_DRAFT_MAX_CHARS);
     const live = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
     expect(live.success).toBe(true);
+  });
+
+  it("detects explicit CONSERVE_ONLY owner command without Nora reply", () => {
+    expect(
+      isExplicitConserveOnlyOwnerTurn({
+        mode: "deterministic-fixture",
+        attempts: [{ notes: "CONSERVE_ONLY_NO_PROVIDER" }],
+      }),
+    ).toBe(true);
+    expect(
+      isExplicitConserveOnlyOwnerTurn({
+        mode: "deterministic-fixture",
+        attempts: [{ notes: "structured_non_stream_finalOutput" }],
+      }),
+    ).toBe(false);
   });
 
   it("propagates schema diagnostics into streaming notes", () => {

@@ -69,6 +69,7 @@ import {
 import {
   DOC_CONSERVE_PROPOSAL,
   buildConserveOnlyQualification,
+  isExplicitConserveOnlyOwnerTurn,
   isConserveProposalTransmit,
   isHistoricalSourceChoiceTransmit,
   loadHistoricalSourceAuthorization,
@@ -4038,9 +4039,12 @@ export async function postUserMessageAndNora(
   // C17: segment-limit suspension keeps work SUSPENDED (honest) but may still
   // carry a complete document fence for D4 — do not require conversational COMPLETE.
   const interruptedWithDocument = interruptedWithDocumentEarly;
+  const explicitConserveOnlyOwnerCommand = isExplicitConserveOnlyOwnerTurn(reply);
   const replyAllowsOwnerEffects =
     allowOwnerEffects &&
-    ((reply.status === "COMPLETE" && conversationalRestitutionForEffects) || interruptedWithDocument);
+    ((reply.status === "COMPLETE" &&
+      (conversationalRestitutionForEffects || explicitConserveOnlyOwnerCommand)) ||
+      interruptedWithDocument);
 
   if (replyAllowsOwnerEffects) {
     if (turnRaceHooks.beforeD4Effect) {

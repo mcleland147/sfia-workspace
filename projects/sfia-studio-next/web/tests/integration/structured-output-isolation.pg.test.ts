@@ -273,12 +273,18 @@ describe("structured output isolation (PG)", () => {
       .select({
         phase: noraActivityEvents.phase,
         status: noraActivityEvents.status,
+        summary: noraActivityEvents.summary,
       })
       .from(noraActivityEvents)
       .where(eq(noraActivityEvents.turnCommandId, turn.turnCommandId ?? ""));
-    expect(activity.some((row) => row.phase === "nora.effect.document" && row.status === "LIMITED")).toBe(
-      true,
-    );
+    expect(
+      activity.some(
+        (row) =>
+          row.phase === "nora.effect.document" &&
+          row.status === "LIMITED" &&
+          row.summary.includes("n'a pas été retenue"),
+      ),
+    ).toBe(true);
     expect(activity.some((row) => row.phase === "nora.effect.document" && row.status === "COMPLETED")).toBe(
       false,
     );
@@ -291,7 +297,7 @@ describe("structured output isolation (PG)", () => {
     const messages = await listMessages(pilotId, prep.id);
     const assistant = messages.filter((message) => message.role === "assistant").map((message) => message.content).join("\n");
     expect(assistant).toContain(REPLY);
-    expect(assistant).toContain("n'a pas été retenue");
+    expect(assistant).not.toContain("n'a pas été retenue");
     expect(assistant).not.toContain(FORBIDDEN);
 
     const works = await db
