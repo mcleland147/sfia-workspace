@@ -637,7 +637,6 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
       classifyPublicationPath("atlas/architecture/dossier-architecture-fonctionnelle/v2.md").allowed,
     ).toBe(true);
     expect(classifyPublicationPath(".github/workflows/ci.md").allowed).toBe(true);
-  });
 
     const { pilotId, projectId, preparationId } = await seedProject("git-path");
     const { repoId } = await connectAndAttach(pilotId, projectId);
