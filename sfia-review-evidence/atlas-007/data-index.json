@@ -1,0 +1,25 @@
+{
+  "dataset": "atlas-007-incidents",
+  "extracted_at": "2026-12-16T11:30:00+01:00",
+  "database": "sfia_next_recette_ml4",
+  "port": 5434,
+  "schema": "033",
+  "source_code_sha": "c09d195c6cff0189082e989a58f1f1d01a0aed41",
+  "note": "Historical RECETTE observations. Post-correction behavior is proven by unit and PG tests on the isolated DEV database, not by a new Atlas turn.",
+  "files": {
+    "turns.json": {
+      "bytes": 2431,
+      "sha256": "d49d377b666cbd1b431d508b9ec2f327a36adb8f803bc738ca2296fb096a39e0",
+      "rows": 5,
+      "lane": "RECETTE",
+      "provenance": "read-only historical incidents 2026-12-16, not post-fix DEV rows"
+    },
+    "activity.json": {
+      "bytes": 14974,
+      "sha256": "df614d0014e094f549a12da281d65688093b4787ed8326a8846201ae93ea6ca2",
+      "rows": 51,
+      "lane": "RECETTE",
+      "provenance": "read-only historical incidents 2026-12-16, not post-fix DEV rows"
+    }
+  }
+}

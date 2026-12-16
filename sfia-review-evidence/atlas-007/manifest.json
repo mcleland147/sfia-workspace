@@ -1,0 +1,18 @@
+{
+  "lane": "DEV",
+  "url": "http://127.0.0.1:3100",
+  "source_sha": "c09d195c6cff0189082e989a58f1f1d01a0aed41",
+  "parent_sha": "70da6d640cef16777e5cbf213da026b785ae75f2",
+  "repository_tree": "ee4fab867e6cc4b36ae3d6b208a0851cee43e8bf",
+  "web_tree": "fa15ce4046bdd90c323362b6a73b019a96791992",
+  "build_id": "geTGkSep7ghm45Cq2_Hp_",
+  "schema": "033",
+  "worktree": "/Users/morris/Projects/sfia-wt-next-cognitive-production-continuity",
+  "served_at": "2026-12-16T11:28:00+01:00",
+  "recette_unchanged": {
+    "sha": "70da6d640cef16777e5cbf213da026b785ae75f2",
+    "build_id": "ZfDbVYkDQaOrtoquAX_p2",
+    "url": "http://127.0.0.1:3200"
+  },
+  "tests": "unit atlas-007, mission-continuity, activity-labels, conduct, ownership PG PASS"
+}
