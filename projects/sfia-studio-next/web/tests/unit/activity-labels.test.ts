@@ -1081,4 +1081,39 @@ describe("contextual operation titles", () => {
     expect(html).toContain("aria-expanded=\"false\"");
     expect(html).not.toContain("Git — README.md");
   });
+
+  it("surfaces capitalisation in the activity chronology without duplicating internal writes", () => {
+    const view = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "d4.capitalisation",
+          status: "COMPLETED",
+          summary: "Capitalisation D4 exécutée",
+          detail: {},
+        },
+        {
+          sequence: 2,
+          phase: "nora.effect.knowledge",
+          status: "COMPLETED",
+          summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
+          detail: { kind: "KNOWLEDGE_EFFECT" },
+        },
+        {
+          sequence: 3,
+          phase: "nora.effect.knowledge",
+          status: "COMPLETED",
+          summary: "La mise à jour du sujet a bien été enregistrée dans le Journal.",
+          detail: { kind: "KNOWLEDGE_EFFECT" },
+        },
+      ],
+    });
+    const step = view.steps.find((item) => item.title === "Capitalisation");
+    expect(step).toBeTruthy();
+    expect(step?.details.map((detail) => detail.title)).toEqual([
+      "La connaissance capitalisée a bien été enregistrée dans le Journal.",
+      "La mise à jour du sujet a bien été enregistrée dans le Journal.",
+    ]);
+  });
 });

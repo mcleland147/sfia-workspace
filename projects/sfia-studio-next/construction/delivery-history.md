@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 16/12/2026 — régression CONSERVE_ONLY ATLAS-007 (DEV local, non poussé)
+## ÉTAT COURANT — 16/12/2026 — macro-lot robustesse ATLAS-007 (DEV)
+
+delivery_id ATLAS-007-ROBUSTNESS-2026-12-16. Branche `fix/next-cognitive-production-continuity`, base `70da6d640cef16777e5cbf213da026b785ae75f2`. Quatre axes, sans modification des règles de capitalisation ni du Journal : récupération bornée de `replyDraft` (champ prose unique) et conservation des intents valides indépendants ; si la continuation post-effets échoue alors que la réponse primaire est utilisable et que les faits attestés sont knowledge/pilotage (pas une identité documentaire absente), la réponse primaire reste et `restitutionPending` n'est pas levé ; l'historique d'activité reste accessible sans bulle assistant ; la présentation d'activité regroupe `d4.capitalisation` / `nora.effect.knowledge` sous « Capitalisation ». PATCH `0.0.0-dev`, NO RELEASE. RECETTE `70da6d640` / `ZfDbVYkDQaOrtoquAX_p2` non mutée. ATLAS-007 OPEN jusqu'au retest.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — régression CONSERVE_ONLY ATLAS-007
 
 delivery_id ATLAS-007-CONSERVE-REGRESSION-2026-12-16. Branche `fix/next-cognitive-production-continuity`. Base distant publiée `08cc4df6d` (cycle 13) — **nouveau commit local uniquement**, pas de push projet dans ce mandat. Cause : `conversationalRestitutionForEffects` bloquait `replyAllowsOwnerEffects` sur le chemin Studio `CONSERVE_ONLY_NO_PROVIDER` (replyDraft vide légitime). Correction : `isExplicitConserveOnlyOwnerTurn` (empreinte `CONSERVE_ONLY_NO_PROVIDER`) borne l’admission D4 REVISE pilote sans affaiblir ATLAS-007. Oracle `structured-output-isolation` aligné sur activité durable `nora.effect.document`. Validations : **94** tests (58 unit + 36 PG cycle 13), build `8UbTKwRNn-8Gy9kQZxoSx`. ATLAS-007 OPEN. READY FOR CHATGPT TECHNICAL REVIEW.
 

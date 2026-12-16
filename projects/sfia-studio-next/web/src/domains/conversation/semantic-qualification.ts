@@ -724,6 +724,33 @@ function rejectMissingPilotRestitution(
   return { ok: false, reason: "REPLY_EMPTY" };
 }
 
+/**
+ * Recover replyDraft only when the prose is already a string.
+ * A one-field object { markdown|text|content: string } is the only non-string
+ * form treated as deterministic. Numbers, arrays and multi-field objects are refused.
+ */
+export function recoverReplyDraftField(value: unknown):
+  | { ok: true; text: string; recovered: boolean }
+  | { ok: false; reason: "REPLY_ABSENT" | "REPLY_NON_STRING" } {
+  if (typeof value === "string") {
+    if (value.length > REPLY_DRAFT_MAX_CHARS) return { ok: false, reason: "REPLY_ABSENT" };
+    return { ok: true, text: value, recovered: false };
+  }
+  if (value == null) return { ok: false, reason: "REPLY_ABSENT" };
+  if (typeof value === "object" && !Array.isArray(value)) {
+    const obj = value as Record<string, unknown>;
+    const keys = (["markdown", "text", "content"] as const).filter(
+      (key) => typeof obj[key] === "string" && (obj[key] as string).trim().length > 0,
+    );
+    if (keys.length === 1) {
+      const text = obj[keys[0]!] as string;
+      if (text.length > REPLY_DRAFT_MAX_CHARS) return { ok: false, reason: "REPLY_ABSENT" };
+      return { ok: true, text, recovered: true };
+    }
+  }
+  return { ok: false, reason: "REPLY_NON_STRING" };
+}
+
 export function acceptConversationalOutput(raw: unknown):
   | { ok: true; value: NoraTurnQualification; droppedEffects: boolean }
   | { ok: false; reason: string } {
@@ -735,10 +762,9 @@ export function acceptConversationalOutput(raw: unknown):
   delete record.editorialProduction;
   delete record.intentAdmissionRefusals;
   delete record.documentProposalIsolation;
-  const reply = record.replyDraft;
-  if (typeof reply !== "string" || reply.length > REPLY_DRAFT_MAX_CHARS) {
-    return { ok: false, reason: "REPLY_ABSENT" };
-  }
+  const recoveredReply = recoverReplyDraftField(record.replyDraft);
+  if (!recoveredReply.ok) return { ok: false, reason: recoveredReply.reason };
+  record.replyDraft = recoveredReply.text;
   const refused = new Map<string, string>();
   if (Array.isArray(record.intents)) {
     const parsed: QualifiedIntentItem[] = [];
@@ -802,7 +828,7 @@ export function acceptConversationalOutput(raw: unknown):
   const replyOnly = validateNoraTurnQualification({
     schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     status: "QUALIFIED",
-    replyDraft: reply,
+    replyDraft: recoveredReply.text,
     intents: [],
     intentAdmissionRefusals: refusalRows(refused),
   });

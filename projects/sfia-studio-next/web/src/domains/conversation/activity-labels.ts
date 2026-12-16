@@ -1227,6 +1227,48 @@ export function projectActivityPresentation(input: {
       const missionId = detailString(event.detail, "missionId") || `mission:${event.sequence}`;
       missionState.set(missionId, (event.status || "").toUpperCase());
     }
+    if (
+      phase === "d4.capitalisation" ||
+      phase.startsWith("nora.effect.knowledge") ||
+      phase.startsWith("nora.effect.pilotage") ||
+      phase.startsWith("nora.effect.document")
+    ) {
+      const family = phase.startsWith("nora.effect.pilotage")
+        ? "pilotage"
+        : phase.startsWith("nora.effect.document")
+          ? "document"
+          : "knowledge";
+      const stepKey = `owner-effect:${family}`;
+      const summary = (event.summary || "").trim();
+      const generic = /capitalisation d4 exécutée/i.test(summary);
+      let step = steps.find((item) => item.key === stepKey);
+      if (!step) {
+        step = {
+          key: stepKey,
+          offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
+          state: stepState(event.status),
+          title: family === "pilotage" ? "Pilotage" : family === "document" ? "Document" : "Capitalisation",
+          description: null,
+          cognitiveTitle: null,
+          cognitivePurpose: null,
+          details: [],
+        };
+        steps.push(step);
+      }
+      if (summary && !generic && !step.details.some((detail) => detail.title === summary)) {
+        step.details.push({
+          key: `${stepKey}:${event.sequence}`,
+          title: summary.slice(0, 180),
+          coverage: (event.status || "").toUpperCase() === "FAILED" ? "FAILED" : "COMPLETE",
+          kind: "EFFECT",
+        });
+      }
+      const status = (event.status || "").toUpperCase();
+      if (status === "FAILED" || status === "UNKNOWN" || status === "LIMITED") {
+        step.state = stepState(event.status);
+      }
+      continue;
+    }
     if (phase === "nora.operation.settled") {
       const operationId = detailString(event.detail, "operationId");
       const step = operationId ? byOperation.get(operationId) : undefined;

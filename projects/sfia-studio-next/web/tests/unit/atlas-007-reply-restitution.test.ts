@@ -119,6 +119,52 @@ describe("ATLAS-007 pilot restitution admission", () => {
     ).toBe(false);
   });
 
+  it("recovers a replyDraft that is a single markdown string field", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: { markdown: "Les orientations sont retenues." },
+      intents: [],
+    });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    expect(accepted.value.replyDraft).toBe("Les orientations sont retenues.");
+  });
+
+  it("refuses a non-string replyDraft that is not a single prose field", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: { markdown: "A", text: "B" },
+      intents: [],
+    });
+    expect(accepted.ok).toBe(false);
+    if (accepted.ok) return;
+    expect(accepted.reason).toBe("REPLY_NON_STRING");
+  });
+
+  it("keeps a valid intent when a later intent has an invalid type", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: "Voici les exemples demandés.",
+      intents: [
+        {
+          id: "keep-me",
+          capabilityId: "d4.record_knowledge",
+          mode: "REQUEST_EFFECT",
+          summary: "Acquis de maintenance",
+          parameters: {
+            knowledgeKind: "ACQUIS",
+            knowledgeStatement: "La maintenance est intégrée aux interventions ordinaires.",
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+        },
+        { id: "intents.1", capabilityId: 12, mode: "REQUEST_EFFECT" },
+      ],
+    });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    expect(accepted.value.intents?.map((item) => item.id)).toEqual(["keep-me"]);
+    expect(accepted.droppedEffects).toBe(true);
+  });
+
   it("propagates schema diagnostics into streaming notes", () => {
     const notes = enrichStreamingNotesWithValidationDiagnostics(
       "PROVIDER_SCHEMA_OR_OUTPUT",

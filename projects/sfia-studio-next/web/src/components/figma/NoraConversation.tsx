@@ -194,7 +194,8 @@ export function NoraConversation(props: {
           {props.messages.map((m) => {
             const isNora = m.role === "assistant";
             const proj = isNora ? projectionByMessage.get(m.id) : undefined;
-            if (m.systemNotice && !m.content.trim()) {
+            const showHistory = Boolean(proj?.turnCommandId && props.activityHistoryBase);
+            if (m.systemNotice && !m.content.trim() && !showHistory && !proj?.restitutionPending) {
               return (
                 <div
                   key={m.id}
@@ -207,9 +208,14 @@ export function NoraConversation(props: {
               );
             }
             const showBubble = m.content.trim().length > 0 || Boolean(proj?.contractPreparation) || Boolean(proj?.bilanEffect);
-            if (!showBubble && !proj?.restitutionPending) return null;
+            if (!showBubble && !proj?.restitutionPending && !showHistory && !(m.systemNotice && !m.content.trim())) return null;
             return (
               <Fragment key={m.id}>
+              {m.systemNotice && !m.content.trim() ? (
+                <div className="fig-alert" role="status" data-testid="nora-system-notice">
+                  {m.systemNotice}
+                </div>
+              ) : null}
               {showBubble ? (
               <article
                 className={`fig-msg ${isNora ? "fig-msg-nora" : "fig-msg-pilot"}`}

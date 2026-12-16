@@ -23,6 +23,33 @@ import { getDocumentRevision } from "@/domains/document/service";
 /** Marker the substituted transport recognizes. Not a sentence shown to the Pilote. */
 export const APPLICATIVE_FACTS_MARKER = "### Faits applicatifs confirmés";
 
+/**
+ * When continuation fails, a usable primary reply can stand if the only
+ * attested facts are knowledge or pilotage outcomes already projected in
+ * activity. A new document, publication or contract identity still requires
+ * the continuation (or an explicit pending) so the Pilot sees that identity.
+ */
+export function primaryReplyStandsWithoutContinuation(input: {
+  factsBlock: string;
+  primaryContent: string;
+}): boolean {
+  const primary = input.primaryContent.trim();
+  if (!primary) return false;
+  if (/status=UNKNOWN/i.test(input.factsBlock)) return false;
+  if (/activityInscription status=MISSED/.test(input.factsBlock)) return false;
+  for (const line of input.factsBlock.split("\n")) {
+    if (line.startsWith("document ") && /status=(AVAILABLE|CREATED|SAVING)/.test(line)) {
+      const id = line.match(/documentId=(\S+)/)?.[1];
+      if (!id || !primary.includes(id)) return false;
+    }
+    if (line.startsWith("publication ") && /outcome=/.test(line)) {
+      if (!/outcome=(REFUSED|NOT_EXECUTED|FAILED|REJECTED)/.test(line)) return false;
+    }
+    if (line.startsWith("contract ") && /recorded=true/.test(line)) return false;
+  }
+  return true;
+}
+
 export type MissionStatus =
   | "ACTIVE"
   | "AWAITING_PILOT_ACT"

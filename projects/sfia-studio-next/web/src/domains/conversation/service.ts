@@ -172,6 +172,7 @@ import {
 import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
 import {
   applicativeFactsForNora,
+  primaryReplyStandsWithoutContinuation,
   cognitiveContinueFromFacts,
   isPublicationPathClarificationResume,
   missionCorrelationKeys,
@@ -5892,9 +5893,19 @@ export async function postUserMessageAndNora(
             carriedResources = null;
           }
         }
+        const primaryStands = () =>
+          primaryReplyStandsWithoutContinuation({
+            factsBlock,
+            primaryContent: reply.content,
+          });
         if (workId && !carriedResources) {
-          continueFailedAfterEffect = true;
-          restitutionPending = true;
+          if (primaryStands()) {
+            continueFailedAfterEffect = false;
+            restitutionPending = false;
+          } else {
+            continueFailedAfterEffect = true;
+            restitutionPending = true;
+          }
         } else {
         const continued = await cognitiveContinueFromFacts({
           userText: content,
@@ -5929,6 +5940,10 @@ export async function postUserMessageAndNora(
           continued.qualification.status !== "UNAVAILABLE";
         if (restitutionUsable) {
           assistantBody = continued.content.trim();
+        } else if (primaryStands()) {
+          // Owner facts stay in durable activity. The primary cognitive reply remains.
+          continueFailedAfterEffect = false;
+          restitutionPending = false;
         } else {
           continueFailedAfterEffect = true;
           restitutionPending = true;
@@ -5939,7 +5954,7 @@ export async function postUserMessageAndNora(
             workId,
             state: "UNKNOWN",
           });
-          if (!persisted) {
+          if (!persisted && !primaryStands()) {
             continueFailedAfterEffect = true;
             restitutionPending = true;
           }
@@ -5949,17 +5964,32 @@ export async function postUserMessageAndNora(
             workId,
             state: "UNRECONCILED",
           });
-          if (!persisted) {
+          if (!persisted && !primaryStands()) {
             continueFailedAfterEffect = true;
             restitutionPending = true;
           }
         }
         }
       } catch {
-        continueFailedAfterEffect = true;
-        restitutionPending = true;
+        if (
+          primaryReplyStandsWithoutContinuation({
+            factsBlock,
+            primaryContent: reply.content,
+          })
+        ) {
+          continueFailedAfterEffect = false;
+          restitutionPending = false;
+        } else {
+          continueFailedAfterEffect = true;
+          restitutionPending = true;
+        }
       }
-    } else {
+    } else if (
+      !primaryReplyStandsWithoutContinuation({
+        factsBlock,
+        primaryContent: reply.content,
+      })
+    ) {
       continueFailedAfterEffect = true;
       restitutionPending = true;
     }

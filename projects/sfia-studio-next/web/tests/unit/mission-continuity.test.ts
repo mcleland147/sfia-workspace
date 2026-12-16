@@ -4,6 +4,7 @@ import {
   attemptIsNoraMission,
   isNoraMissionPublicationKey,
   missionCorrelationKeys,
+  primaryReplyStandsWithoutContinuation,
 } from "@/domains/conversation/mission-continuity";
 
 describe("mission-continuity helpers", () => {
@@ -34,5 +35,48 @@ describe("mission-continuity helpers", () => {
     expect(facts).toContain("outcome=REFUSED_WRITE_DISABLED");
     expect(facts).toContain("version=2");
     expect(facts).not.toMatch(/Résultat applicatif|J'ai |### Restitution/);
+  });
+
+  it("keeps a usable primary reply when only knowledge facts are attested", () => {
+    const facts = applicativeFactsForNora({
+      knowledge: [
+        {
+          attempted: true,
+          status: "APPLIED",
+          proposalKind: "ACQUIS",
+          ownerRef: "acq_1",
+        },
+      ],
+    });
+    expect(
+      primaryReplyStandsWithoutContinuation({
+        factsBlock: facts,
+        primaryContent: "Voici les exemples.",
+      }),
+    ).toBe(true);
+    expect(
+      primaryReplyStandsWithoutContinuation({
+        factsBlock: facts,
+        primaryContent: "",
+      }),
+    ).toBe(false);
+  });
+
+  it("still requires continuation when a new document identity is absent from the reply", () => {
+    const facts = applicativeFactsForNora({
+      document: {
+        act: "CREATE",
+        status: "AVAILABLE",
+        documentId: "doc_9",
+        revisionId: "rev_9",
+        revisionNumber: 1,
+      },
+    });
+    expect(
+      primaryReplyStandsWithoutContinuation({
+        factsBlock: facts,
+        primaryContent: "```sfia-document\n# Cadrage\n```",
+      }),
+    ).toBe(false);
   });
 });
