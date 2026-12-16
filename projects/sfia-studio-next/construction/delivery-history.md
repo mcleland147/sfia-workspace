@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 16/12/2026 — capacités Git natives (DEV, non livré RECETTE)
+## ÉTAT COURANT — 16/12/2026 — capacités Git natives complètes (DEV)
+
+delivery_id GIT-NATIVE-CAPABILITIES-20261216. Branche `fix/next-git-native-capabilities`. Plus de `STUDIO_GITHUB_ALLOW_MUTATIONS`, plus d'allowlist READ/WRITE comme condition d'accès, plus de refus par nom de fichier. Identité d'App et propriétaire d'installation conservés. Outil Nora `git_native` : branches, fichiers, PR, commentaires, reviews, merge, issues, Actions, déploiements, lecture dépôt. Preuve scriptée, pas REAL. RECETTE non mutée. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — capacités Git natives (première passe)
 
 delivery_id GIT-NATIVE-CAPABILITIES-20261216. Branche `fix/next-git-native-capabilities` depuis `bd519c686`. `classifyPublicationPath` n'impose plus de zone documentaire : un chemin Git valide (dont `atlas/…/v2.md`, `README.md`, sources, workflows) est publiable. Refus conservés : traversée, `.git/`, noms secret/`.env`. Mutations REAL armées par `documentary` ou `native`, sans liste `GITHUB_APP_WRITE_ALLOWED_REPOS` comme condition du gate de publication. Les protections de branche `main`/`master` ne sont plus dupliquées dans Studio. RECETTE `a70fcb6c1` / `UCNiZ_XNCEfUsNgBIYwdL` non mutée. NO RELEASE. Réception DEV Morris requise avant toute promotion.
 

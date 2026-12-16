@@ -624,8 +624,6 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
     const denied = [
       "docs/../src/secret.md",
       "docs/%2e%2e/src/secret.md",
-      "docs/secret-notes.md",
-      "docs/.env.local.md",
       "docs/x/../../.github/workflows/x.md",
     ];
     for (const p of denied) {

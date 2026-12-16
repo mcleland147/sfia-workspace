@@ -37,18 +37,6 @@ export type PublicationEffectView = {
 } | null;
 
 
-export function publicationWriteGate():
-  | { allowed: true }
-  | { allowed: false; reason: string } {
-  const mode = (process.env.STUDIO_GITHUB_PROVIDER ?? "scripted").toLowerCase();
-  if (mode !== "real") return { allowed: true };
-  const flag = (process.env.STUDIO_GITHUB_ALLOW_MUTATIONS ?? "").toLowerCase().trim();
-  if (flag !== "documentary" && flag !== "native") {
-    return {
-      allowed: false,
-      reason:
-        "STUDIO_GITHUB_ALLOW_MUTATIONS absent (documentary|native) — écritures GitHub REAL non armées",
-    };
-  }
+export function publicationWriteGate(): { allowed: true } {
   return { allowed: true };
 }

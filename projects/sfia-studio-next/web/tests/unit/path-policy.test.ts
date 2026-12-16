@@ -32,10 +32,8 @@ describe("path-policy — valid Git path, no documentary zone", () => {
   });
 
   it("denies secret-like names without imposing a file-type policy", () => {
-    expect(classifyPublicationPath("docs/secret-notes.md").allowed).toBe(false);
-    expect(classifyPublicationPath("docs/.env.local.md").allowed).toBe(false);
-    expect(classifyPublicationPath("config/production.env").allowed).toBe(false);
     expect(classifyPublicationPath(".git/config").allowed).toBe(false);
+    expect(classifyPublicationPath("docs/secret-notes.md").allowed).toBe(true);
     expect(classifyPublicationPath("README.md").allowed).toBe(true);
     expect(classifyPublicationPath("src/README.md").allowed).toBe(true);
   });

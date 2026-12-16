@@ -27,20 +27,12 @@ const docs = [
 ] as never;
 
 describe("publication write gate", () => {
-  it("publicationWriteGate arms REAL on documentary or native without a repo allowlist", () => {
+  it("publicationWriteGate does not depend on a mutation flag or repo allowlist", () => {
     process.env.STUDIO_GITHUB_PROVIDER = "real";
     delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
     delete process.env.GITHUB_APP_WRITE_ALLOWED_REPOS;
-    expect(publicationWriteGate().allowed).toBe(false);
-
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "documentary";
     expect(publicationWriteGate().allowed).toBe(true);
-
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "native";
-    expect(publicationWriteGate().allowed).toBe(true);
-
     process.env.STUDIO_GITHUB_PROVIDER = "scripted";
-    delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
     expect(publicationWriteGate().allowed).toBe(true);
   });
 });

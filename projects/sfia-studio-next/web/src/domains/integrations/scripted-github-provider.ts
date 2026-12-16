@@ -785,6 +785,16 @@ class ScriptedGitHubProvider implements GitHubProvider {
         "SCRIPTED status — mergeability ≠ autorisation D6. Protections/rulesets non simulées ici.",
     };
   }
+
+  async nativeGit(input: {
+    pilotId: string;
+    fullName: string;
+    operation: import("./native-git-operations").NativeGitOperation;
+    params: Record<string, unknown>;
+  }) {
+    const { runScriptedNativeGit } = await import("./native-git-operations");
+    return runScriptedNativeGit(input);
+  }
 }
 
 export function getScriptedGitHubProvider(): GitHubProvider {

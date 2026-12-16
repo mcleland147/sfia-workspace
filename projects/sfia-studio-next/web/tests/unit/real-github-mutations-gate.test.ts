@@ -10,23 +10,9 @@ describe("REAL bounded mutation gate", () => {
     else process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = prev;
   });
 
-  it("refuses mutations when flag absent", () => {
+  it("does not use an env mutation flag", () => {
     delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
-    expect(isBoundedRealMutationAllowed()).toBe(false);
-  });
-
-  it("allows documentary and native arming flags", () => {
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "documentary";
     expect(isBoundedRealMutationAllowed()).toBe(true);
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "native";
-    expect(isBoundedRealMutationAllowed()).toBe(true);
-  });
-
-  it("rejects unrelated aliases", () => {
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "1";
-    expect(isBoundedRealMutationAllowed()).toBe(false);
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "bounded";
-    expect(isBoundedRealMutationAllowed()).toBe(false);
   });
 
   it("allows atlas and source paths once the path is technically valid", () => {

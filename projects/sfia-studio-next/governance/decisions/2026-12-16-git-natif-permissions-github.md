@@ -2,19 +2,19 @@
 
 Morris, 16 décembre 2026, dans le cadre de la qualification N08 Atlas.
 
-Le refus `MARKDOWN_OUTSIDE_DOCUMENTARY_ZONE` sur `atlas/architecture/dossier-architecture-fonctionnelle/v2.md` est une restriction applicative Studio, pas une règle GitHub.
+Le refus `MARKDOWN_OUTSIDE_DOCUMENTARY_ZONE` et les listes de dépôts ou de noms de fichiers ne sont pas des règles GitHub.
 
 ## Arbitrage
 
 - Le Pilote définit le besoin.
 - Nora qualifie et conduit les opérations Git.
 - Studio exécute et restitue.
-- GitHub applique les permissions de l'App et les accès aux dépôts accordés.
+- GitHub applique les permissions de l'App, l'installation et les dépôts accordés.
 
-Studio n'ajoute pas de zone documentaire, d'allowlist de chemins, ni d'interdiction de `README.md`, de code, de workflows ou de branches `main`/`master` en supplément de GitHub.
+Studio ne conserve pas `STUDIO_GITHUB_ALLOW_MUTATIONS`, ni d'allowlist READ/WRITE, ni de refus fondé sur le nom du fichier. Il conserve la forme du chemin, l'identité d'App par lane, le propriétaire d'installation et le jeton de l'intégration du Pilote.
 
-Conservé : forme technique du chemin (pas de traversée), refus des noms à caractère de secret, armement explicite des mutations REAL (`STUDIO_GITHUB_ALLOW_MUTATIONS=documentary|native`), identité de l'intégration du Pilote.
+`git_native` expose à Nora branches, fichiers, pull requests, commentaires, reviews, merge, issues, Actions, déploiements et lecture du dépôt. Le merge n'exige pas une publication documentaire Studio.
 
-Les décisions historiques ML4 ne sont pas réécrites. Elles décrivent le périmètre de qualification d'alors. Ce document les supplante pour le fonctionnement nominal Git.
+Les décisions historiques ML4 ne sont pas réécrites. Ce document les supplante pour le fonctionnement nominal.
 
 Profil GitHub App inchangé (Contents, Pull requests, Actions, Workflows, Issues en écriture ; Administration, Checks, Commit statuses, Deployments, Metadata en lecture).

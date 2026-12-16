@@ -227,6 +227,13 @@ export interface GitHubProvider {
     statusCoverage: "COMPLETE" | "PARTIAL" | "DENIED" | "UNAVAILABLE";
     statusNote: string;
   }>;
+  /** Issues, reviews, Actions, deployments — GitHub remains the permission authority. */
+  nativeGit(input: {
+    pilotId: string;
+    fullName: string;
+    operation: import("./native-git-operations").NativeGitOperation;
+    params: Record<string, unknown>;
+  }): Promise<Record<string, unknown>>;
   /** Deterministic mutation counters for SCRIPTED concurrency proofs (optionally per repo). */
   getMutationCounts?(
     pilotId?: string,

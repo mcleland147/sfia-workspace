@@ -61,7 +61,7 @@ function mapGitHubHttpError(status: number, bodyText: string): StudioError {
   );
 }
 
-async function ghJson<T>(
+export async function ghJson<T>(
   fetchImpl: GitHubFetch,
   path: string,
   init: RequestInit & { timeoutMs?: number },
@@ -567,10 +567,8 @@ export async function createGitRef(input: {
   const fetchImpl = input.fetchImpl ?? fetch;
   const { owner, name } = parseFullName(input.fullName);
   const branch = input.branch.replace(/^refs\/heads\//, "");
-  if (!branch || branch === "main" || branch === "master") {
-    throw new StudioError("ACCESS_DENIED", "Création de branche interdite sur main/master", {
-      httpStatus: 403,
-    });
+  if (!branch || branch.includes("..") || /\s/.test(branch)) {
+    throw new StudioError("INVALID_REQUEST", "Référence de branche invalide", { httpStatus: 400 });
   }
   if (!/^[0-9a-f]{40}$/i.test(input.fromSha)) {
     throw new StudioError("INVALID_REQUEST", "fromSha invalide", { httpStatus: 400 });
@@ -610,10 +608,8 @@ export async function createFileContents(input: {
   const fetchImpl = input.fetchImpl ?? fetch;
   const { owner, name } = parseFullName(input.fullName);
   const branch = input.branch.replace(/^refs\/heads\//, "");
-  if (!branch || branch === "main" || branch === "master") {
-    throw new StudioError("ACCESS_DENIED", "Écriture directe sur main/master interdite", {
-      httpStatus: 403,
-    });
+  if (!branch || branch.includes("..") || /\s/.test(branch)) {
+    throw new StudioError("INVALID_REQUEST", "Référence de branche invalide", { httpStatus: 400 });
   }
   const path = input.path.replace(/^\/+/, "");
   // Preflight: path must not exist on branch.
@@ -1388,19 +1384,6 @@ export async function authenticateInstallationReadOnly(
   }
 
   const access = await createInstallationAccessToken(creds, jwt, fetchImpl);
-  const allow = creds.allowedFullNames?.length
-    ? creds.allowedFullNames
-    : [creds.allowedFullName];
-  const allowSet = new Set(allow.map((n) => n.toLowerCase()));
-  const allowed = access.repositories.some((r) => allowSet.has(r.fullName.toLowerCase()));
-  // GitHub may omit repositories array on some responses — verify via list endpoint next.
-  if (access.repositories.length > 0 && !allowed) {
-    throw new StudioError(
-      "ACCESS_DENIED",
-      `Aucun dépôt allowlist (${allow.join(", ")}) absent du jeton restreint`,
-      { httpStatus: 403 },
-    );
-  }
 
   return { app, installation, access };
 }

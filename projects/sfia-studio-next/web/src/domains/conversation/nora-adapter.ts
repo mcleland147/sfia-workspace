@@ -17,6 +17,7 @@ import {
   type D4ToolScope,
 } from "./d4-read-tools";
 import { buildNoraGitReadTools } from "./git-read-tools";
+import { buildNoraGitNativeTool } from "./git-native-tool";
 import {
   currentActivityObservation,
   currentActivityOperation,
@@ -1540,7 +1541,14 @@ async function runLiveWithToolsInner(
           }),
         }),
       });
-      tools = [...tools, ...gitTools];
+      tools = [...tools, ...gitTools, buildNoraGitNativeTool({
+        pilotId: input.toolScope.pilotId,
+        projectId: input.toolScope.projectId,
+        operationId: input.toolScope.operationId,
+        generationId,
+        budget: sharedToolBudget,
+        sourceJournal,
+      })];
     }
     const ordinaryDelegation =
       input.finalizationOnly !== true &&
@@ -1562,6 +1570,7 @@ async function runLiveWithToolsInner(
           name !== "submit_cursor_contract_production" &&
           name !== "submit_realization_bilan" &&
           name !== "request_consultation_extension" &&
+          name !== "git_native" &&
           name !== "list_project_decisions" &&
           name !== "read_project_decision" &&
           name !== "read_project_trajectory" &&

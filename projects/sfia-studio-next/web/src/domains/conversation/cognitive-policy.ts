@@ -312,6 +312,7 @@ export type CognitivePolicy = {
     | "read_git_commit"
     | "compare_git_refs"
     | "read_git_commit_status"
+    | "git_native"
     | "list_realization_evidence"
     | "read_realization_handoff_report"
     | "read_attempt_workspace_file"
@@ -534,6 +535,7 @@ export function buildCognitivePolicy(
     "read_git_commit",
     "compare_git_refs",
     "read_git_commit_status",
+    "git_native",
     "list_realization_evidence",
     "read_realization_handoff_report",
     "read_attempt_workspace_file",

@@ -186,7 +186,6 @@ import {
 import { admitConversationalPublicationMandate } from "./conversation-publication-authority";
 import { admitConversationalMergeMandate } from "./conversation-merge-authority";
 import {
-  publicationWriteGate,
   type PublicationEffectView,
 } from "./publication-effect-restitution";
 import {
@@ -5145,8 +5144,6 @@ export async function postUserMessageAndNora(
       });
     }
 
-    const writeGate = publicationWriteGate();
-
     const resolvedPath = resolvePublicationPathAfterClarification({
       userText: content,
       qualifiedPath: missionIntent.targetPath,
@@ -5220,44 +5217,6 @@ export async function postUserMessageAndNora(
         documentTitle: pubTarget.title,
         revisionNumber: pubTarget.revisionNumber,
       };
-    } else if (!writeGate.allowed) {
-      steps.push({
-        id: "d7_prepare",
-        capabilityId: "d7.prepare_publication",
-        status: "FAILED",
-        correlationKey: missionKeys.publication,
-        documentId: pubTarget.documentId,
-        revisionId: pubTarget.revisionId,
-        reason: "WRITE_DISABLED",
-      });
-      missionProjection = {
-        clientIntentKey,
-        status: "PARTIAL_FAILED_STEP",
-        goalSummary: "Publication refusée — écritures GitHub désactivées",
-        steps,
-        restitution: "DELIVERED",
-      };
-      publicationEffectView = {
-        attempted: true,
-        outcome: "REFUSED_WRITE_DISABLED",
-        reason: writeGate.reason,
-        documentTitle: pubTarget.title,
-        revisionNumber: pubTarget.revisionNumber,
-        repositoryFullName: missionIntent.repositoryHint,
-      };
-      emitObs({
-        event_name: "d3.mission.publication_write_disabled",
-        component: "d3.mission_continuity",
-        request_id: requestId,
-        operation_id: reserved.operationId,
-        generation_id: reply.generationId,
-        outcome: "DENIED",
-        meta: {
-          document_id: pubTarget.documentId,
-          revision_id: pubTarget.revisionId,
-          reason: writeGate.reason,
-        },
-      });
     } else if (effectiveNeedsExplicitPath) {
       // P1-E: no silent path/branch deduction — clarify before D7 prepare.
       steps.push({

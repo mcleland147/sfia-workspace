@@ -49,12 +49,10 @@ describe("REAL mutation gate contract", () => {
     else process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = prev;
   });
 
-  it("rejects legacy aliases 1 and bounded", () => {
+  it("does not consult STUDIO_GITHUB_ALLOW_MUTATIONS", () => {
     process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "1";
-    expect(isBoundedRealMutationAllowed()).toBe(false);
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "bounded";
-    expect(isBoundedRealMutationAllowed()).toBe(false);
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "documentary";
+    expect(isBoundedRealMutationAllowed()).toBe(true);
+    delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
     expect(isBoundedRealMutationAllowed()).toBe(true);
   });
 });

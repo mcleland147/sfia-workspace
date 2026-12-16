@@ -171,3 +171,7 @@ Checks : dual 403 → `ACCESS_DENIED` (retry `withReadToken`) ; un seul endpoint
 | Nora LIVE E2E sélection outil | Browser/LIVE post-cutover | Morris UAT |
 | Cutover RECETTE nouveau triplet | ENV-01 + GO sur SHA/TREE/BUILD | Morris |
 | Product versioning | NO RELEASE / STABLE NOT AVAILABLE | — |
+
+## Complément 16/12/2026 — Git natif
+
+La matrice du 22/11 reste l'historique de qualification ML4. Le fonctionnement nominal est désormais : dépôt accessible par l'installation du Pilote, outil `git_native`, opérations `create_branch`, `put_file`, `create_pull_request`, `merge_pull_request`, `comment_pull_request`, `review_pull_request`, issues, workflows, runs, logs, artefacts, dispatch, rerun, cancel, deployments, `read_repository`. Pas de zone documentaire, pas de flag `STUDIO_GITHUB_ALLOW_MUTATIONS`, pas d'allowlist de dépôts Studio. Preuve de ce complément : tests scriptés. REAL non exécuté.

@@ -7,9 +7,6 @@ export type PathPolicyResult = {
   normalizedPath?: string;
 };
 
-/** Integrity only — not a documentary or repository policy. GitHub remains the permission authority. */
-const SECRET_NAME_TOKENS = ["secret", ".env", "credential", "private-key", "private_key"] as const;
-
 function reject(reason: string, classification: PathClassification = "UNKNOWN"): PathPolicyResult {
   return { allowed: false, reason, classification };
 }
@@ -140,28 +137,10 @@ export function classifyPublicationPath(rawPath: string): PathPolicyResult {
   }
   const norm = normResult.normalizedPath;
   const base = basenameOf(norm.toLowerCase());
-  if (base === ".git" || norm.toLowerCase().startsWith(".git/")) {
+  if (base === ".git" || norm.toLowerCase() === ".git" || norm.toLowerCase().startsWith(".git/")) {
     return {
       allowed: false,
       reason: "DENIED_GIT_METADATA",
-      classification: "PROTECTED",
-      normalizedPath: norm,
-    };
-  }
-  for (const token of SECRET_NAME_TOKENS) {
-    if (base.includes(token)) {
-      return {
-        allowed: false,
-        reason: `DENIED_SECRET_NAME:${token}`,
-        classification: "PROTECTED",
-        normalizedPath: norm,
-      };
-    }
-  }
-  if (base.startsWith(".env")) {
-    return {
-      allowed: false,
-      reason: "DENIED_SECRET_NAME:.env",
       classification: "PROTECTED",
       normalizedPath: norm,
     };
