@@ -11,7 +11,6 @@ import { newId } from "@/lib/ids";
 import { isTokenEncryptionConfigured, openSecret, sealSecret } from "@/lib/token-crypto";
 import { resolveGitHubProvider } from "./github-provider";
 import {
-  assertSandboxRepoInList,
   listAuthorizedInstallations,
   listReposAcrossInstallations,
   buildGitHubAppUserAuthorizeUrl,
@@ -500,7 +499,6 @@ export async function completeGitHubAuthorization(input: {
       installs,
       input.fetchImpl,
     );
-    assertSandboxRepoInList(repos, config.allowedFullName);
     const install = installs[0]!;
 
     const sealedAccess = sealSecret(tokens.accessToken);
@@ -746,7 +744,6 @@ export async function refreshRepositories(
       if (!(error instanceof StudioError) || error.code !== "ACCESS_DENIED") throw error;
     }
     const repos = await listReposAcrossInstallations(accessToken, installs, opts?.fetchImpl);
-    assertSandboxRepoInList(repos, config.allowedFullName);
     repoSeed = repos.map((r) => {
       const [owner, name] = r.fullName.split("/");
       const perms = (r as { permissions?: { contents?: string; pull_requests?: string } })

@@ -13,7 +13,7 @@ Le refus `MARKDOWN_OUTSIDE_DOCUMENTARY_ZONE` et les listes de dépôts ou de nom
 
 Studio ne conserve pas `STUDIO_GITHUB_ALLOW_MUTATIONS`, ni d'allowlist READ/WRITE, ni de refus fondé sur le nom du fichier. Il conserve la forme du chemin, l'identité d'App par lane, le propriétaire d'installation et le jeton de l'intégration du Pilote.
 
-`git_native` expose à Nora branches, fichiers, pull requests, commentaires, reviews, merge, issues, Actions, déploiements et lecture du dépôt. Le merge n'exige pas une publication documentaire Studio.
+`git_native` crée ou met à jour un fichier via l'API Contents (sha du blob existant). Le jeton d'installation reprend les dépôts et permissions de l'installation, sans dépôt sandbox. Les logs Actions suivent la redirection GitHub et distinguent une archive zip d'un texte.
 
 Les décisions historiques ML4 ne sont pas réécrites. Ce document les supplante pour le fonctionnement nominal.
 

@@ -187,15 +187,15 @@ export async function fetchGitHubInstallationIdentity(
 }
 
 /**
- * Mint an ephemeral installation token restricted to the sandbox repository
- * and read-only permission subset.
+ * Mint an installation token with the permissions and repositories
+ * already granted to the GitHub App installation. No sandbox repository
+ * and no read-only downgrade.
  */
 export async function createInstallationAccessToken(
   creds: GitHubAppLoadedCredentials,
   jwt: string,
   fetchImpl: GitHubFetch = fetch,
 ): Promise<InstallationAccessToken> {
-  const { name } = parseFullName(creds.allowedFullName);
   const raw = await ghJson<{
     token: string;
     expires_at: string;
@@ -208,14 +208,7 @@ export async function createInstallationAccessToken(
       Authorization: `Bearer ${jwt}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      repositories: [name],
-      permissions: {
-        contents: "read",
-        metadata: "read",
-        pull_requests: "read",
-      },
-    }),
+    body: JSON.stringify({}),
   });
 
   if (!raw.token || !raw.expires_at) {
@@ -223,15 +216,6 @@ export async function createInstallationAccessToken(
   }
 
   const permissions = raw.permissions ?? {};
-  for (const [k, v] of Object.entries(permissions)) {
-    if (v === "write" || v === "admin") {
-      throw new StudioError(
-        "ACCESS_DENIED",
-        `Jeton d'installation non restreint en lecture (${k}=${v})`,
-        { httpStatus: 403 },
-      );
-    }
-  }
 
   return {
     token: raw.token,
@@ -593,8 +577,7 @@ export async function createGitRef(input: {
 }
 
 /**
- * Create a new file on a branch (fail if path already exists).
- * Does not update existing files — no overwrite.
+ * Create or update a file on a branch. An existing blob is updated with its sha.
  */
 export async function createFileContents(input: {
   token: string;
@@ -612,10 +595,10 @@ export async function createFileContents(input: {
     throw new StudioError("INVALID_REQUEST", "Référence de branche invalide", { httpStatus: 400 });
   }
   const path = input.path.replace(/^\/+/, "");
-  // Preflight: path must not exist on branch.
   const q = new URLSearchParams({ ref: branch });
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 15_000);
+  let existingSha: string | undefined;
   try {
     const probe = await fetchImpl(
       `${API}/repos/${owner}/${name}/contents/${path}?${q}`,
@@ -631,13 +614,14 @@ export async function createFileContents(input: {
       },
     );
     if (probe.status === 200) {
-      throw new StudioError(
-        "CONFLICT",
-        `Fichier cible déjà présent — overwrite interdit (${path})`,
-        { httpStatus: 409 },
-      );
-    }
-    if (probe.status !== 404) {
+      const existing = (await probe.json()) as { sha?: string };
+      if (!existing.sha) {
+        throw new StudioError("AMBIGUOUS", `SHA du fichier existant illisible (${path})`, {
+          httpStatus: 409,
+        });
+      }
+      existingSha = existing.sha;
+    } else if (probe.status !== 404) {
       const text = await probe.text();
       throw mapGitHubHttpError(probe.status, text);
     }
@@ -658,6 +642,7 @@ export async function createFileContents(input: {
       message: input.message,
       content: Buffer.from(input.contentUtf8, "utf8").toString("base64"),
       branch,
+      ...(existingSha ? { sha: existingSha } : {}),
     }),
   });
   const commitSha = raw.commit?.sha;
@@ -668,6 +653,56 @@ export async function createFileContents(input: {
     });
   }
   return { commitSha, contentSha: contentSha ?? commitSha };
+}
+
+/** GitHub returns 302 then a zip archive, or sometimes plain text. */
+export async function readWorkflowRunLogs(input: {
+  token: string;
+  fullName: string;
+  runId: number;
+  fetchImpl?: GitHubFetch;
+}): Promise<{
+  format: "zip" | "text";
+  byteLength: number;
+  logExcerpt: string | null;
+  truncated: boolean;
+}> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const headers = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${input.token}`,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "sfia-studio-next-dev-d9",
+  };
+  let response = await fetchImpl(
+    `${API}/repos/${owner}/${name}/actions/runs/${input.runId}/logs`,
+    { method: "GET", redirect: "manual", headers },
+  );
+  if (response.status === 301 || response.status === 302 || response.status === 307) {
+    const location = response.headers.get("location");
+    if (!location) {
+      throw new StudioError("AMBIGUOUS", "Redirection de logs Actions sans cible", { httpStatus: 409 });
+    }
+    response = await fetchImpl(location, { method: "GET", redirect: "follow" });
+  }
+  if (!response.ok) {
+    throw mapGitHubHttpError(response.status, await response.text());
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const type = (response.headers.get("content-type") ?? "").toLowerCase();
+  const isZip = type.includes("zip") || (bytes[0] === 0x50 && bytes[1] === 0x4b);
+  if (isZip) {
+    return { format: "zip", byteLength: bytes.length, logExcerpt: null, truncated: true };
+  }
+  const text = bytes.toString("utf8");
+  const excerpt = text.slice(0, 4_000);
+  return {
+    format: "text",
+    byteLength: bytes.length,
+    logExcerpt: excerpt,
+    truncated: text.length > excerpt.length,
+  };
 }
 
 export async function createPullRequestRemote(input: {

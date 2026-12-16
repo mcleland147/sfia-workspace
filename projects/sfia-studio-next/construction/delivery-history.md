@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 16/12/2026 — capacités Git natives complètes (DEV)
+## ÉTAT COURANT — 16/12/2026 — Git natif : mise à jour de fichiers, jeton d'installation, logs Actions
+
+delivery_id GIT-NATIVE-CAPABILITIES-20261216. Suite du HEAD `e354ff8ad`. `createFileContents` met à jour un fichier existant. `createInstallationAccessToken` n'épingle plus le dépôt sandbox ni un sous-ensemble lecture. `assertSandboxRepoInList` n'est plus appelé à l'autorisation. Les logs Actions suivent la redirection et acceptent le zip GitHub. Livraison DEV :3100 et RECETTE :3200 du même SHA après build. RECETTE précédente sauvegardée. NO RELEASE. Aucune mutation GitHub métier.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — capacités Git natives complètes (DEV)
 
 delivery_id GIT-NATIVE-CAPABILITIES-20261216. Branche `fix/next-git-native-capabilities`. Plus de `STUDIO_GITHUB_ALLOW_MUTATIONS`, plus d'allowlist READ/WRITE comme condition d'accès, plus de refus par nom de fichier. Identité d'App et propriétaire d'installation conservés. Outil Nora `git_native` : branches, fichiers, PR, commentaires, reviews, merge, issues, Actions, déploiements, lecture dépôt. Preuve scriptée, pas REAL. RECETTE non mutée. NO RELEASE.
 

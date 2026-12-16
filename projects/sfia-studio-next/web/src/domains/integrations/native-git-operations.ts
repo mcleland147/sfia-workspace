@@ -1,5 +1,5 @@
 import { parseFullName } from "./github-app-config";
-import { ghJson, type GitHubFetch } from "./github-app-auth";
+import { ghJson, readWorkflowRunLogs, type GitHubFetch } from "./github-app-auth";
 
 export const NATIVE_GIT_OPERATIONS = [
   "create_branch",
@@ -183,8 +183,6 @@ export async function runRealNativeGit(input: NativeGitInput & {
         return { path: `${base}/actions/workflows?per_page=20`, method: "GET" };
       case "list_workflow_runs":
         return { path: `${base}/actions/runs?per_page=10`, method: "GET" };
-      case "read_workflow_logs":
-        return { path: `${base}/actions/runs/${num(input.params, "runId")}/logs`, method: "GET" };
       case "list_artifacts":
         return { path: `${base}/actions/artifacts?per_page=10`, method: "GET" };
       case "dispatch_workflow":
@@ -206,6 +204,15 @@ export async function runRealNativeGit(input: NativeGitInput & {
     }
   };
   const call = pathFor();
+  if (input.operation === "read_workflow_logs") {
+    const logs = await readWorkflowRunLogs({
+      token: input.token,
+      fullName: input.fullName,
+      runId: num(input.params, "runId"),
+      fetchImpl,
+    });
+    return { status: "AVAILABLE", operation: input.operation, ...logs };
+  }
   if (!call.path) {
     return { status: "INVALID_REQUEST", operation: op, reason: "USE_PROVIDER_MUTATION" };
   }

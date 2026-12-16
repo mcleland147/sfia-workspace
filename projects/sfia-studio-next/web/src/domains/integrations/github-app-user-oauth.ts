@@ -455,7 +455,7 @@ export function assertInstallationAuthorized(
   return listAuthorizedInstallations(installations, config)[0]!;
 }
 
-/** An empty selection is a valid inventory. It does not authorize another repository. */
+/** @deprecated Sandbox membership is not an access rule. Kept so older imports compile. */
 export function assertSandboxRepoInList(
   _repos: Array<{ fullName: string }>,
   _allowedFullName: string,
