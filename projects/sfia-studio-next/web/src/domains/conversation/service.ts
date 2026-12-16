@@ -113,6 +113,7 @@ import {
   pilotageEffectActivityFacts,
 } from "@/domains/conversation/pilotage-effect-restitution";
 import { knowledgeEffectActivityFacts } from "@/domains/conversation/knowledge-effect-restitution";
+import { ownerSubjectTitleForIntent } from "@/domains/knowledge/service";
 import {
   ambiguousPilotageEffectRecord,
   crossCapOutcomeFromCapitalisations,
@@ -3293,6 +3294,8 @@ export async function postUserMessageAndNora(
               },
             });
             knowledgeEffectsConducted = true;
+            const subjectTitleFromOwner = (intentId: string) =>
+              ownerSubjectTitleForIntent(intentId, step.capitalisations);
             capitalisation = {
               capitalisations: [
                 ...capitalisation.capitalisations,
@@ -3337,6 +3340,7 @@ export async function postUserMessageAndNora(
                       proposalKind: proposalsForIntent[0]?.kind ?? null,
                       ownerRef:
                         typeof primary.id === "string" ? primary.id : null,
+                      subjectTitle: subjectTitleFromOwner(id),
                       reason:
                         "reason" in primary
                           ? String((primary as { reason?: string }).reason ?? "") ||
@@ -3451,6 +3455,7 @@ export async function postUserMessageAndNora(
                     status: primaryOk ? "APPLIED" : primary.status,
                     proposalKind: proposalsForIntent[0]?.kind ?? null,
                     ownerRef: typeof primary.id === "string" ? primary.id : null,
+                    subjectTitle: subjectTitleFromOwner(id),
                     reason: primaryOk
                       ? ("reason" in primary ? String(primary.reason ?? "") : "") || null
                       : (ownerProblem?.reason ??
@@ -3470,6 +3475,7 @@ export async function postUserMessageAndNora(
                     status: outcome,
                     proposalKind: proposalsForIntent[0]?.kind ?? null,
                     ownerRef: null,
+                    subjectTitle: subjectTitleFromOwner(id),
                     reason: null,
                     attempted: true,
                   }),
@@ -3484,6 +3490,7 @@ export async function postUserMessageAndNora(
                     status: relation.status,
                     proposalKind: "knowledge_relation",
                     ownerRef: typeof relation.id === "string" ? relation.id : null,
+                    subjectTitle: subjectTitleFromOwner(id),
                     reason: relation.reason ?? null,
                     attempted: true,
                   }),
@@ -5787,6 +5794,7 @@ export async function postUserMessageAndNora(
         phase: "nora.effect.knowledge",
         kind: "KNOWLEDGE_EFFECT",
         ownerRef: fact.ownerRef,
+        subjectTitle: fact.subjectTitle,
       })),
       ...pilotageEffectActivityFacts(pilotageEffectRecords).map((fact) => ({
         ...fact,
@@ -5830,6 +5838,9 @@ export async function postUserMessageAndNora(
           detail: {
             kind: fact.kind,
             ...(ownerRef ? { ownerRef } : {}),
+            ...("subjectTitle" in fact && fact.subjectTitle
+              ? { subjectTitle: fact.subjectTitle }
+              : {}),
           },
           ownerToken: reserved.ownerToken,
         });

@@ -1,4 +1,20 @@
-## ÉTAT COURANT — 16/12/2026 — sécurisation ATLAS-007 avant RECETTE
+## ÉTAT COURANT — 16/12/2026 — closeout handoff ba31f9b69 (Git + capitalisation)
+
+delivery_id GIT-CAPITALISATION-CLOSEOUT-20261216 (suite REVIEW-CORRECTIONS). Base `dea88e489`, branche `fix/next-cognitive-production-continuity`, candidat local non commité. Closeout ChatGPT : `resolveGitConsultationRecovery` (tour fermé, extension non exposée chemin SPECIALIST) ; `fitGitTextReturn` sur frontières Unicode ; sync `lastResolvedSubjectTitle` après résolution explicite (vague Alpha→Beta→implicite). Tests : `git-consultation-recovery-context`, emoji `git-text-page`, PG vague Beta. Vitest ciblé closeout 69+ tests verts ; build DEV `tOjMvhBqB79p_RXpWesIm`. Playwright capitalisation : réserve si `project-unavailable`. PATCH `0.0.0-dev`, NO RELEASE. RECETTE inchangée. Handoff L3 `29c7cb5b4` / blob `bfb8fdbc`. READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — corrections post-revue ChatGPT (Git + capitalisation)
+
+delivery_id GIT-CAPITALISATION-REVIEW-CORRECTIONS-20261216. Supersédé par closeout du même jour (handoff entrant `ba31f9b69`).
+
+## ÉTAT HISTORIQUE — 16/12/2026 — finalisation Git + capitalisation LIVE (post-revue ChatGPT)
+
+delivery_id GIT-CAPITALISATION-FINALIZATION-20261216. Supersédé par corrections post-revue du même jour.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — fiabilisation consultations Git et titre capitalisation LIVE (patch initial)
+
+delivery_id GIT-CAPITALISATION-ACTIVITY-FINISH-20261216. Base `dea88e489`. Lecteur Git : `noteConsultationBoundary` raccordé au budget partagé (`readBoundaries` sur `createSharedToolBudget`) ; épuisement caractères renvoie `CONSULTATION_BUDGET_EXHAUSTED` avec `sourceRef`, `fingerprint`, `nextCharOffset` et indication `request_consultation_extension` ; lecture progressive 64k inchangée ; pas de retry automatique. Activité LIVE : titre `Capitalisation — {sujet}` quand `subjectTitle` attesté par la proposition propriétaire D4 ; émission `nora.effect.knowledge` enrichie. Journal inchangé. PATCH `0.0.0-dev`, NO RELEASE. RECETTE `dea88e489` / `tVc2L6H_8zUojuf9J1Diq` non mutée. Supersédé par finalisation du même jour.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — sécurisation ATLAS-007 avant RECETTE
 
 delivery_id ATLAS-007-ROBUSTNESS-FINALIZATION-20261216. Base `2fae956`. Un document, une publication ou un contrat non établi empêche de lever `restitutionPending` même si un effet knowledge est déjà APPLIED. `ownerRef` et `subjectTitle` passent l'allowlist publique sous contrôle de forme ; la déduplication suit cette identité projetée et une mise à jour ultérieure remplace le statut. Journal inchangé. NO RELEASE. RECETTE non mutée.
 

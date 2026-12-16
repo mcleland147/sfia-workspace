@@ -1200,6 +1200,23 @@ function toolLessPresentation(objective: string, attested: string | null): { tit
   };
 }
 
+/** Collective knowledge step title from effect details — order-independent. */
+export function knowledgeCapitalisationCollectiveTitle(
+  details: Array<{ kind?: string; title?: string | null }>,
+): string {
+  const titles = new Set<string>();
+  for (const detail of details) {
+    if (detail.kind !== "EFFECT") continue;
+    const label = detail.title?.trim() ?? "";
+    if (!label.startsWith("Capitalisation — ")) continue;
+    const subject = label.slice("Capitalisation — ".length).trim();
+    if (subject.length >= 3) titles.add(subject.slice(0, 120));
+  }
+  if (titles.size === 0) return "Capitalisation";
+  if (titles.size === 1) return `Capitalisation — ${[...titles][0]}`;
+  return "Capitalisation";
+}
+
 /**
  * One presentation for the banner, the chronology and the technical footer.
  * The same sentence is not selected again as title, description and step.
@@ -1254,13 +1271,23 @@ export function projectActivityPresentation(input: {
       const ownerRef = detailString(event.detail, "ownerRef");
       const subjectTitle = detailString(event.detail, "subjectTitle");
       const identity = ownerRef || `${phase}:${event.sequence}`;
+      const effectLabel =
+        family === "knowledge"
+          ? phase === "d4.capitalisation"
+            ? "Capitalisation"
+            : subjectTitle
+              ? `Capitalisation — ${subjectTitle.slice(0, 120)}`
+              : "Capitalisation"
+          : family === "pilotage"
+            ? "Pilotage"
+            : "Document";
       let step = steps.find((item) => item.key === stepKey);
       if (!step) {
         step = {
           key: stepKey,
           offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
           state: stepState(event.status),
-          title: family === "pilotage" ? "Pilotage" : family === "document" ? "Document" : "Capitalisation",
+          title: family === "knowledge" ? "Capitalisation" : effectLabel,
           description: null,
           cognitiveTitle: null,
           cognitivePurpose: null,
@@ -1271,19 +1298,32 @@ export function projectActivityPresentation(input: {
       const coverage = effectCoverage(event.status);
       const detailKey = `${stepKey}:${identity}`;
       const existing = step.details.find((detail) => detail.key === detailKey);
+      const detailTitle =
+        family === "knowledge" && subjectTitle
+          ? `Capitalisation — ${subjectTitle.slice(0, 120)}`
+          : summary && !generic
+            ? summary.slice(0, 180)
+            : null;
       if (existing) {
         existing.coverage = coverage;
-        if (summary && !generic) existing.title = summary.slice(0, 180);
-      } else if (summary && !generic) {
+        if (detailTitle) existing.title = detailTitle;
+      } else if (detailTitle) {
         step.details.push({
           key: detailKey,
-          title: summary.slice(0, 180),
+          title: detailTitle,
           coverage,
           kind: "EFFECT",
         });
       }
-      if (subjectTitle && !step.description) step.description = subjectTitle.slice(0, 160);
-      else if (!step.description && summary && !generic) step.description = summary.slice(0, 180);
+      if (family === "knowledge") {
+        step.title = knowledgeCapitalisationCollectiveTitle(step.details);
+      }
+      if (family === "knowledge" && subjectTitle && !step.description) {
+        const failureVisible = summary && !generic && !/enregistrée dans le Journal/i.test(summary);
+        if (failureVisible) step.description = summary.slice(0, 180);
+      } else if (!step.description && summary && !generic) {
+        step.description = summary.slice(0, 180);
+      }
       const status = (event.status || "").toUpperCase();
       if (status === "FAILED" || status === "UNKNOWN" || status === "LIMITED" || status === "REJECTED") {
         step.state = stepState(status === "REJECTED" ? "FAILED" : event.status);

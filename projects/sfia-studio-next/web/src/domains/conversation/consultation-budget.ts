@@ -70,39 +70,55 @@ export function consultationExtensionKey(sourceRef: string, offset: number): str
   return `${sourceRef.trim()}@${offset}`;
 }
 
+/** Pure admission check — does not mutate the budget. */
+export function evaluateConsultationExtensionAdmission(
+  budget: ConsultationBudget,
+  input: { chars: number; sourceRef: string; offset: number; fingerprint?: string | null },
+  gate?: { aborted?: boolean },
+): { admissible: true } | { admissible: false; reason: string } {
+  if (gate?.aborted) return { admissible: false, reason: "TURN_AUTHORITY_CLOSED" };
+  const chars = input.chars;
+  const sourceRef = input.sourceRef?.trim() ?? "";
+  const offset = input.offset;
+  if (!Number.isInteger(chars) || chars < 1 || chars > CONSULTATION_EXTENSION_MAX_CHARS) {
+    return { admissible: false, reason: "EXTENSION_SIZE_REFUSED" };
+  }
+  if (sourceRef.length < 3 || sourceRef.length > 200) {
+    return { admissible: false, reason: "EXTENSION_SOURCE_REQUIRED" };
+  }
+  if (!Number.isInteger(offset) || offset < 0) {
+    return { admissible: false, reason: "EXTENSION_OFFSET_REFUSED" };
+  }
+  const boundary = (budget.readBoundaries ?? []).find((item) => item.sourceRef === sourceRef);
+  if (!boundary) return { admissible: false, reason: "SOURCE_NOT_ESTABLISHED" };
+  if (!input.fingerprint || input.fingerprint !== boundary.fingerprint) {
+    return { admissible: false, reason: "IDENTITY_MISMATCH" };
+  }
+  if (budget.remainingChars >= chars) {
+    return { admissible: false, reason: "BUDGET_STILL_AVAILABLE" };
+  }
+  if (offset !== boundary.nextOffset) return { admissible: false, reason: "OFFSET_NOT_ESTABLISHED" };
+  const keys = budget.grantKeys ?? [];
+  const key = consultationExtensionKey(sourceRef, offset);
+  if (keys.includes(key)) return { admissible: false, reason: "SAME_PAGE_ALREADY_EXTENDED" };
+  if (keys.length >= CONSULTATION_EXTENSION_PAGE_LIMIT) {
+    return { admissible: false, reason: "EXTENSION_REPETITION_LIMIT" };
+  }
+  return { admissible: true };
+}
+
 export function admitConsultationExtension(
   budget: ConsultationBudget,
   input: { chars: number; sourceRef: string; offset: number; fingerprint?: string | null },
   gate?: { aborted?: boolean },
 ): { admitted: true; granted: number; remainingChars: number } | { admitted: false; reason: string } {
-  if (gate?.aborted) return { admitted: false, reason: "TURN_AUTHORITY_CLOSED" };
+  const decision = evaluateConsultationExtensionAdmission(budget, input, gate);
+  if (!decision.admissible) return { admitted: false, reason: decision.reason };
   const chars = input.chars;
   const sourceRef = input.sourceRef?.trim() ?? "";
   const offset = input.offset;
-  if (!Number.isInteger(chars) || chars < 1 || chars > CONSULTATION_EXTENSION_MAX_CHARS) {
-    return { admitted: false, reason: "EXTENSION_SIZE_REFUSED" };
-  }
-  if (sourceRef.length < 3 || sourceRef.length > 200) {
-    return { admitted: false, reason: "EXTENSION_SOURCE_REQUIRED" };
-  }
-  if (!Number.isInteger(offset) || offset < 0) {
-    return { admitted: false, reason: "EXTENSION_OFFSET_REFUSED" };
-  }
-  const boundary = (budget.readBoundaries ?? []).find((item) => item.sourceRef === sourceRef);
-  if (!boundary) return { admitted: false, reason: "SOURCE_NOT_ESTABLISHED" };
-  if (!input.fingerprint || input.fingerprint !== boundary.fingerprint) {
-    return { admitted: false, reason: "IDENTITY_MISMATCH" };
-  }
-  if (budget.remainingChars >= chars) {
-    return { admitted: false, reason: "BUDGET_STILL_AVAILABLE" };
-  }
-  if (offset !== boundary.nextOffset) return { admitted: false, reason: "OFFSET_NOT_ESTABLISHED" };
   const keys = budget.grantKeys ?? [];
   const key = consultationExtensionKey(sourceRef, offset);
-  if (keys.includes(key)) return { admitted: false, reason: "SAME_PAGE_ALREADY_EXTENDED" };
-  if (keys.length >= CONSULTATION_EXTENSION_PAGE_LIMIT) {
-    return { admitted: false, reason: "EXTENSION_REPETITION_LIMIT" };
-  }
   budget.grantedChars = (budget.grantedChars ?? 0) + chars;
   budget.remainingChars += chars;
   budget.grantKeys = [...keys, key];

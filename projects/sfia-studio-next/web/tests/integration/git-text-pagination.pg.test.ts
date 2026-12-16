@@ -212,7 +212,9 @@ describe("git text pagination through the owner service", () => {
     const serialized = JSON.stringify(fitted).length;
     expect(serialized).toBe(fitted.charsCharged);
     expect(serialized).toBeLessThanOrEqual(1_200);
+    expect(Number(fitted.charsReturned)).toBeGreaterThan(0);
     expect(Number(fitted.charsReturned)).toBeLessThan(4_000);
+    expect(Number(fitted.nextCharOffset)).toBeGreaterThan(0);
 
     scriptedPutFile(pilotId, fullName, "notes/blob.bin", "main", "BINARY:xyz");
     const binaryRead = await read.execute({

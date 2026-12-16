@@ -1701,6 +1701,36 @@ async function authorizedMessageIds(
   return new Set(rows.map((row) => row.id));
 }
 
+function ownerRestitutionSubjectTitle(title: string | null | undefined): string | undefined {
+  const clean = title?.trim();
+  if (!clean || clean.length < 3) return undefined;
+  return clean.slice(0, 120);
+}
+
+export type CapitalisationOutcomeRow = {
+  kind: string;
+  id?: string;
+  status: string;
+  epistemicNote?: string;
+  reason?: string;
+  intentId?: string;
+  /** Title resolved by D4 at write time — not Nora prose. */
+  subjectTitle?: string;
+};
+
+/** Owner-resolved subject title for activity restitution (per intent). */
+export function ownerSubjectTitleForIntent(
+  intentId: string,
+  capitalisations: CapitalisationOutcomeRow[],
+): string | null {
+  for (const row of capitalisations) {
+    if (row.intentId !== intentId) continue;
+    const title = row.subjectTitle?.trim();
+    if (title && title.length >= 3) return title.slice(0, 120);
+  }
+  return null;
+}
+
 /**
  * Selective D4 capitalisation from typed Nora proposals (RG-KNOW-001).
  * No lexical detection. Never creates HumanDecision. Owner validates each write.
@@ -1762,15 +1792,7 @@ export async function maybeCapitalizeFromExchange(
     }>;
   },
 ) {
-  const results: Array<{
-    kind: string;
-    id?: string;
-    status: string;
-    epistemicNote?: string;
-    reason?: string;
-    /** Semantic intent id when known — enables D4→D5 same-turn precondition checks. */
-    intentId?: string;
-  }> = [];
+  const results: CapitalisationOutcomeRow[] = [];
   const proposals = input.proposals ?? [];
   if (proposals.length === 0) {
     return {
@@ -1784,6 +1806,8 @@ export async function maybeCapitalizeFromExchange(
 
   const fence = input.turnFence;
   let subjectId: string | null = null;
+  let lastResolvedSubjectId: string | null = null;
+  let lastResolvedSubjectTitle: string | undefined;
   const ctx = await assertPrep(pilotId, preparationId);
   const projectId = ctx.project?.id ?? null;
   const explicitAllow = input.allowedMessageIds ? new Set(input.allowedMessageIds) : null;
@@ -1958,14 +1982,18 @@ export async function maybeCapitalizeFromExchange(
       const batchCreated = batchSubjects.createdByIntentId.get(p.intentId);
       if (batchCreated) {
         subjectId = batchCreated;
+        const title = (p.subjectTitle ?? p.statement).trim().slice(0, 120);
+        const batchTitle = ownerRestitutionSubjectTitle(title);
+        lastResolvedSubjectId = batchCreated;
+        lastResolvedSubjectTitle = batchTitle;
         results.push({
           intentId: p.intentId,
           kind: "subject",
           id: batchCreated,
           status: "AVAILABLE",
           epistemicNote: p.continuityReason,
+          subjectTitle: ownerRestitutionSubjectTitle(title),
         });
-        const title = (p.subjectTitle ?? p.statement).trim().slice(0, 120);
         queueSubjectSummary(batchCreated, p.statement.trim(), title.trim(), p);
         continue;
       }
@@ -2157,19 +2185,18 @@ export async function maybeCapitalizeFromExchange(
             // E1-REL-02 — do not mask a failed rename with a subsequent AVAILABLE subject result.
             if (renamed.status !== "AVAILABLE") continue;
           }
+          const resolvedTitle = (p.subjectTitle ?? check.subject.title).trim();
+          lastResolvedSubjectId = subjectId;
+          lastResolvedSubjectTitle = ownerRestitutionSubjectTitle(resolvedTitle);
           results.push({
             kind: "subject",
             id: subjectId,
             status: "AVAILABLE",
             epistemicNote: p.continuityReason,
             intentId: p.intentId,
+            subjectTitle: lastResolvedSubjectTitle,
           });
-          queueSubjectSummary(
-            subjectId,
-            p.statement.trim(),
-            (p.subjectTitle ?? check.subject.title).trim(),
-            p,
-          );
+          queueSubjectSummary(subjectId, p.statement.trim(), resolvedTitle, p);
           continue;
         }
       }
@@ -2204,12 +2231,15 @@ export async function maybeCapitalizeFromExchange(
       }
       if (s.status === "AVAILABLE" && s.subjectId) {
         subjectId = s.subjectId;
+        lastResolvedSubjectId = s.subjectId;
+        lastResolvedSubjectTitle = ownerRestitutionSubjectTitle(title);
         results.push({
           intentId: p.intentId,
           kind: "subject",
           id: s.subjectId,
           status: s.status,
           epistemicNote: p.continuityReason,
+          subjectTitle: lastResolvedSubjectTitle,
         });
         queueSubjectSummary(s.subjectId, p.statement.trim(), title.trim(), p);
       }
@@ -2220,6 +2250,7 @@ export async function maybeCapitalizeFromExchange(
     // E1-REL-02 — never silently inherit a prior loop subjectId when an explicit ref fails.
     let recordSubjectId: string | null = null;
     let subjectRefFailed = false;
+    let resolvedSubjectTitle: string | undefined;
     if (p.subjectId) {
       const check = await assertSubjectRef(pilotId, preparationId, p.subjectId);
       if (check && "error" in check) {
@@ -2233,6 +2264,7 @@ export async function maybeCapitalizeFromExchange(
         subjectRefFailed = true;
       } else if (check?.subject) {
         recordSubjectId = check.subject.id;
+        resolvedSubjectTitle = ownerRestitutionSubjectTitle(check.subject.title);
         // Conflict: explicit subjectId + subjectTitle that does not match owned title.
         if (
           p.subjectTitle &&
@@ -2256,11 +2288,13 @@ export async function maybeCapitalizeFromExchange(
       const fromBatch = batchTitleToId.get(norm);
       if (fromBatch) {
         recordSubjectId = fromBatch;
+        resolvedSubjectTitle = ownerRestitutionSubjectTitle(title);
       } else if (title.length >= 3) {
         // Title-only: require unique ACTIVE match — never invent a target under ambiguous homonyms.
         const unique = await findActiveSubjectByTitle(pilotId, preparationId, title);
         if (unique) {
           recordSubjectId = unique.id;
+          resolvedSubjectTitle = ownerRestitutionSubjectTitle(title);
         } else {
           const existingHomonyms = (
             await db
@@ -2313,7 +2347,9 @@ export async function maybeCapitalizeFromExchange(
               id: s.subjectId,
               status: s.status,
               epistemicNote: p.continuityReason,
+              subjectTitle: ownerRestitutionSubjectTitle(title),
             });
+            resolvedSubjectTitle = ownerRestitutionSubjectTitle(title);
           }
         }
       }
@@ -2321,8 +2357,25 @@ export async function maybeCapitalizeFromExchange(
     if (!recordSubjectId && !p.subjectId && !p.subjectTitle) {
       // Same-turn continuity: attach to last successfully resolved subject only when no explicit ref.
       recordSubjectId = subjectId;
+      if (!resolvedSubjectTitle && subjectId && subjectId === lastResolvedSubjectId) {
+        resolvedSubjectTitle = lastResolvedSubjectTitle;
+      }
     }
-    if (recordSubjectId) subjectId = recordSubjectId;
+    if (recordSubjectId) {
+      subjectId = recordSubjectId;
+      if (!resolvedSubjectTitle && recordSubjectId === lastResolvedSubjectId) {
+        resolvedSubjectTitle = lastResolvedSubjectTitle;
+      }
+    }
+    if (recordSubjectId) {
+      if (resolvedSubjectTitle) {
+        lastResolvedSubjectId = recordSubjectId;
+        lastResolvedSubjectTitle = resolvedSubjectTitle;
+      } else if (recordSubjectId !== lastResolvedSubjectId) {
+        lastResolvedSubjectId = recordSubjectId;
+        lastResolvedSubjectTitle = undefined;
+      }
+    }
 
     if (p.kind === "OPEN_POINT") {
       const op = await openPoint(pilotId, preparationId, {
@@ -2360,6 +2413,7 @@ export async function maybeCapitalizeFromExchange(
         id: "openPointId" in op ? op.openPointId : undefined,
         status: op.status,
         epistemicNote: p.continuityReason,
+        subjectTitle: resolvedSubjectTitle,
       });
       continue;
     }
@@ -2434,6 +2488,7 @@ export async function maybeCapitalizeFromExchange(
         id: acquisId,
         status: cap.status,
         epistemicNote: epistemicNote,
+        subjectTitle: resolvedSubjectTitle,
         reason:
           cap.status === "AVAILABLE" && p.epistemic === "established"
             ? "FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE"

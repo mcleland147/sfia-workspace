@@ -1,4 +1,11 @@
+import { createHash } from "node:crypto";
 import { defineObservedReadTool } from "./activity-purpose";
+import {
+  CONSULTATION_EXTENSION_MAX_CHARS,
+  evaluateConsultationExtensionAdmission,
+  noteConsultationBoundary,
+  type ConsultationBudget,
+} from "./consultation-budget";
 import {
   FILE_ABSENT_AT_VERIFIED_REF,
   NOT_A_DIRECTORY,
@@ -21,14 +28,20 @@ import type { ToolCoverage } from "./d4-read-tools";
 import { noteGitToolSource } from "./git-activity-note";
 import { noteToolOperation, type ToolSourceJournal } from "./tool-source-journal";
 
+export type GitConsultationRecoveryContext = {
+  turnAborted: boolean;
+  /** False when request_consultation_extension is not on this caller's tool surface. */
+  consultationExtensionExposed: boolean;
+};
+
 export type GitToolScope = {
   pilotId: string;
   projectId: string;
   operationId: string;
   generationId: string;
-  budget: {
-    /** Shared char budget with D4 (file excerpts dominate). */
-    remainingChars: number;
+  /** Per-invocation recovery hints — must not cache mutable cross-path state on the scope object. */
+  resolveGitConsultationRecovery?: () => GitConsultationRecoveryContext;
+  budget: ConsultationBudget & {
     /**
      * Git-only call budget (separate from D4/history remainingCalls).
      * Prefer remainingGitCalls; fall back to remainingCalls for older callers.
@@ -84,6 +97,112 @@ function budgetExhaustedPayload() {
 /** One textual Git page. Default and maximum, aligned with the D4 window. */
 export const GIT_FILE_READ_MAX_CHARS = 64_000;
 
+/** Room left for tool JSON metadata after a text page — same order as shared consultation readers. */
+export const GIT_CONSULTATION_METADATA_SLACK = 8_000;
+
+const CONSULTATION_EXTENSION_HINT =
+  "Si le solde global de consultation est nul ou insuffisant pour restituer la suite utile avec les métadonnées JSON, " +
+  "utiliser request_consultation_extension avec sourceRef, offset, fingerprint et suggestedExtensionChars renvoyés ici — pas de nouvelle enveloppe automatique.";
+
+/** Deterministic consultation identity — pinned revision + path; hash fallback resists prefix collisions. */
+export function gitFileConsultationSourceRef(
+  repositoryId: string,
+  path: string,
+  revisionIdentity: string,
+): string {
+  const revision = revisionIdentity.trim();
+  const canonical = `git-file:${repositoryId}:${path}@${revision}`;
+  if (canonical.length <= 200) return canonical;
+  const digest = createHash("sha256").update(canonical, "utf8").digest("hex").slice(0, 40);
+  return `git-file:${repositoryId}:${digest}`;
+}
+
+export function gitFileConsultationFingerprint(blobSha: string): string {
+  return blobSha.trim().toLowerCase();
+}
+
+function gitRecoveryFromScope(scope: GitToolScope): GitConsultationRecoveryContext {
+  return (
+    scope.resolveGitConsultationRecovery?.() ?? {
+      turnAborted: false,
+      consultationExtensionExposed: true,
+    }
+  );
+}
+
+export function gitConsultationBudgetDenied(input: {
+  budget: GitToolScope["budget"];
+  sourceRef: string;
+  fingerprint: string;
+  nextCharOffset: number;
+  remainingGitCalls: number;
+  reason?: string;
+  turnAborted?: boolean;
+  consultationExtensionExposed?: boolean;
+}): Record<string, unknown> {
+  noteConsultationBoundary(input.budget, {
+    sourceRef: input.sourceRef,
+    fingerprint: input.fingerprint,
+    nextOffset: input.nextCharOffset,
+  });
+  const consultationBalanceRemaining = Math.max(0, input.budget.remainingChars);
+  const suggestedExtensionChars = Math.min(
+    CONSULTATION_EXTENSION_MAX_CHARS,
+    Math.max(
+      1,
+      GIT_FILE_READ_MAX_CHARS + GIT_CONSULTATION_METADATA_SLACK - consultationBalanceRemaining,
+    ),
+  );
+  let recoverable = false;
+  let extensionRefusalReason: string | null = null;
+  let recoveryAction: string;
+  const extensionExposed = input.consultationExtensionExposed !== false;
+  const turnAborted = input.turnAborted === true;
+  if (input.remainingGitCalls <= 0) {
+    recoveryAction = "GIT_TOOL_BUDGET_EXHAUSTED — aucune reprise Git possible dans ce tour.";
+  } else if (turnAborted) {
+    recoveryAction = "TURN_AUTHORITY_CLOSED — prolongation et reprise interdites.";
+  } else if (!extensionExposed) {
+    extensionRefusalReason = "EXTENSION_TOOL_NOT_EXPOSED";
+    recoveryAction =
+      "request_consultation_extension indisponible sur ce chemin d'exécution — la Nora principale doit prolonger si besoin.";
+  } else {
+    const admission = evaluateConsultationExtensionAdmission(
+      input.budget,
+      {
+        chars: suggestedExtensionChars,
+        sourceRef: input.sourceRef,
+        offset: input.nextCharOffset,
+        fingerprint: input.fingerprint,
+      },
+      { aborted: turnAborted },
+    );
+    if (admission.admissible) {
+      recoverable = true;
+      recoveryAction =
+        "request_consultation_extension admissible avec sourceRef, fingerprint, offset et suggestedExtensionChars.";
+    } else {
+      extensionRefusalReason = admission.reason;
+      recoveryAction = `Prolongation refusée (${admission.reason}) — ne pas promettre de reprise automatique.`;
+    }
+  }
+  return {
+    status: "INVALID_REQUEST" as const,
+    reason: input.reason ?? "CONSULTATION_BUDGET_EXHAUSTED",
+    coverage: "DENIED" as ToolCoverage,
+    sourceRef: input.sourceRef,
+    fingerprint: input.fingerprint,
+    nextCharOffset: input.nextCharOffset,
+    consultationBalanceRemaining,
+    suggestedExtensionChars: recoverable ? suggestedExtensionChars : null,
+    recoverable,
+    extensionRefusalReason,
+    recoveryAction,
+    guidance: recoverable ? CONSULTATION_EXTENSION_HINT : recoveryAction,
+    charsCharged: 0,
+  };
+}
+
 export type GitTextPage =
   | { ok: false; status: "INVALID_REQUEST"; reason: string }
   | {
@@ -138,7 +257,11 @@ export function pageGitTextRead(input: {
     return { ok: false, status: "INVALID_REQUEST", reason: "budget de lecture insuffisant" };
   }
   const take = Math.min(asked, room, input.content.length - offset);
-  const excerpt = input.content.slice(offset, offset + take);
+  let excerpt = input.content.slice(offset, offset + take);
+  const lastUnit = excerpt.length > 0 ? excerpt.charCodeAt(excerpt.length - 1) : 0;
+  if (lastUnit >= 0xd800 && lastUnit <= 0xdbff) {
+    excerpt = excerpt.slice(0, -1);
+  }
   const next = offset + excerpt.length;
   const done = next >= input.content.length;
   return {
@@ -167,7 +290,22 @@ export function gitRangesCoverFile(
   return cursor >= totalChars;
 }
 
-/** Shrink the excerpt until the serialized payload, including charsCharged, fits the budget. */
+function finalizeGitTextPayload(
+  compose: (excerpt: string) => Record<string, unknown>,
+  excerpt: string,
+): { payload: Record<string, unknown>; serializedSize: number } {
+  let payload: Record<string, unknown> = { ...compose(excerpt), charsCharged: 0 };
+  for (let step = 0; step < 4; step += 1) {
+    payload = { ...payload, charsCharged: JSON.stringify(payload).length };
+  }
+  const serializedSize = JSON.stringify(payload).length;
+  if (payload.charsCharged !== serializedSize) {
+    payload = { ...payload, charsCharged: serializedSize };
+  }
+  return { payload, serializedSize };
+}
+
+/** Largest useful prefix whose serialized payload fits the consultation balance. */
 export function fitGitTextReturn(input: {
   remainingChars: number;
   excerpt: string;
@@ -175,26 +313,37 @@ export function fitGitTextReturn(input: {
 }):
   | { ok: true; payload: Record<string, unknown>; charsCharged: number }
   | { ok: false; reason: string } {
-  let text = input.excerpt;
-  const attempt = (value: string) => {
-    let payload: Record<string, unknown> = { ...input.compose(value), charsCharged: 0 };
-    for (let step = 0; step < 4; step += 1) {
-      payload = { ...payload, charsCharged: JSON.stringify(payload).length };
-    }
-    const size = JSON.stringify(payload).length;
-    if (payload.charsCharged !== size) payload = { ...payload, charsCharged: size };
-    return payload;
+  const budget = Math.max(0, Math.floor(input.remainingChars));
+  const excerpt = input.excerpt;
+  const codePoints = [...excerpt];
+  const fits = (codePointCount: number) => {
+    const prefix = codePoints.slice(0, codePointCount).join("");
+    const { payload, serializedSize } = finalizeGitTextPayload(input.compose, prefix);
+    return serializedSize <= budget && payload.charsCharged === serializedSize
+      ? { payload, serializedSize, codePointCount }
+      : null;
   };
-  while (true) {
-    const payload = attempt(text);
-    const size = JSON.stringify(payload).length;
-    if (size <= input.remainingChars && payload.charsCharged === size) {
-      return { ok: true, payload, charsCharged: size };
-    }
-    if (text.length === 0) return { ok: false, reason: "budget de lecture insuffisant" };
-    const overflow = Math.max(1, size - Math.max(0, input.remainingChars));
-    text = text.slice(0, Math.max(0, text.length - overflow));
+  if (codePoints.length === 0) {
+    const empty = fits(0);
+    if (!empty) return { ok: false, reason: "budget de lecture insuffisant" };
+    return { ok: true, payload: empty.payload, charsCharged: empty.serializedSize };
   }
+  let lo = 0;
+  let hi = codePoints.length;
+  let best: { payload: Record<string, unknown>; serializedSize: number; codePointCount: number } | null =
+    null;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const candidate = fits(mid);
+    if (candidate) {
+      best = candidate;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  if (!best || best.codePointCount < 1) return { ok: false, reason: "budget de lecture insuffisant" };
+  return { ok: true, payload: best.payload, charsCharged: best.serializedSize };
 }
 
 export type GitReadToolStatus =
@@ -668,6 +817,12 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
               coverage: "PARTIAL" as ToolCoverage,
             };
           }
+          const consultationRef = gitFileConsultationSourceRef(
+            args.repositoryId,
+            args.path,
+            prov.commitSha || readRef,
+          );
+          const consultationFp = gitFileConsultationFingerprint(prov.blobSha);
           const page = pageGitTextRead({
             content: result.content,
             charOffset: pageOffset,
@@ -675,6 +830,21 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             remainingChars: scope.budget.remainingChars,
           });
           if (!page.ok) {
+            if (
+              pageOffset < result.content.length &&
+              page.reason === "budget de lecture insuffisant"
+            ) {
+              const recovery = gitRecoveryFromScope(scope);
+              return gitConsultationBudgetDenied({
+                budget: scope.budget,
+                sourceRef: consultationRef,
+                fingerprint: consultationFp,
+                nextCharOffset: pageOffset,
+                remainingGitCalls: gitCallsRemaining(scope),
+                turnAborted: recovery.turnAborted,
+                consultationExtensionExposed: recovery.consultationExtensionExposed,
+              });
+            }
             return { status: page.status, reason: page.reason, coverage: "DENIED" as ToolCoverage };
           }
           const known = prior?.ranges ?? [];
@@ -720,20 +890,65 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
             },
           });
           if (!fitted.ok) {
+            if (pageOffset < page.totalChars) {
+              const recovery = gitRecoveryFromScope(scope);
+              return gitConsultationBudgetDenied({
+                budget: scope.budget,
+                sourceRef: consultationRef,
+                fingerprint: consultationFp,
+                nextCharOffset: pageOffset,
+                remainingGitCalls: gitCallsRemaining(scope),
+                turnAborted: recovery.turnAborted,
+                consultationExtensionExposed: recovery.consultationExtensionExposed,
+              });
+            }
             return {
               status: "INVALID_REQUEST" as const,
               reason: fitted.reason,
               coverage: "DENIED" as ToolCoverage,
+              recoverable: false,
+              charsCharged: 0,
             };
           }
           const payload = fitted.payload as {
             coverage: ToolCoverage;
             charOffset: number;
             charsReturned: number;
+            nextCharOffset?: number | null;
           };
+          if (
+            page.totalChars > 0 &&
+            pageOffset < page.totalChars &&
+            (payload.charsReturned ?? 0) < 1
+          ) {
+            const recovery = gitRecoveryFromScope(scope);
+            return gitConsultationBudgetDenied({
+              budget: scope.budget,
+              sourceRef: consultationRef,
+              fingerprint: consultationFp,
+              nextCharOffset: pageOffset,
+              remainingGitCalls: gitCallsRemaining(scope),
+              turnAborted: recovery.turnAborted,
+              consultationExtensionExposed: recovery.consultationExtensionExposed,
+            });
+          }
           scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - fitted.charsCharged);
+          if (
+            typeof payload.nextCharOffset === "number" &&
+            payload.nextCharOffset < page.totalChars &&
+            scope.budget.remainingChars < GIT_CONSULTATION_METADATA_SLACK
+          ) {
+            noteConsultationBoundary(scope.budget, {
+              sourceRef: consultationRef,
+              fingerprint: consultationFp,
+              nextOffset: payload.nextCharOffset,
+            });
+          }
           const observedEnd = payload.charOffset + payload.charsReturned;
-          const nextRanges = [...known, { start: payload.charOffset, end: observedEnd }];
+          const nextRanges =
+            observedEnd > payload.charOffset
+              ? [...known, { start: payload.charOffset, end: observedEnd }]
+              : known;
           if (!scope.gitReadObservations) scope.gitReadObservations = new Map();
           scope.gitReadObservations.set(observationKey, {
             commitSha: prov.commitSha,

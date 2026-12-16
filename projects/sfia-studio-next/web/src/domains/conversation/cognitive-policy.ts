@@ -466,6 +466,7 @@ export function createSharedToolBudget(budgets: BudgetLimits): {
   grantedChars: number;
   /** Source pages already granted an extension in this generation. */
   grantKeys: string[];
+  readBoundaries: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }>;
 } {
   return {
     remainingCalls: budgets.maxD4ToolCalls,
@@ -473,6 +474,7 @@ export function createSharedToolBudget(budgets: BudgetLimits): {
     remainingGitCalls: budgets.maxGitToolCalls,
     grantedChars: 0,
     grantKeys: [],
+    readBoundaries: [],
   };
 }
 

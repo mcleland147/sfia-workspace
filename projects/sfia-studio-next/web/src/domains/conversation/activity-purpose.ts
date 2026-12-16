@@ -8,6 +8,18 @@ const TITLE_MAX = 80;
 
 export type ActivityActor = "NORA" | "SPECIALIST" | "STUDIO" | "UNKNOWN";
 
+/** True only when request_consultation_extension is on the tool surface of this invocation. */
+export function consultationExtensionExposedForInvoker(input: {
+  exposedToolNames: Iterable<string>;
+  actor: ActivityActor;
+}): boolean {
+  if (input.actor === "SPECIALIST") return false;
+  for (const name of input.exposedToolNames) {
+    if (name === "request_consultation_extension") return true;
+  }
+  return false;
+}
+
 export type ActivityObservationContext = {
   conversationId: string;
   turnCommandId: string;

@@ -1084,6 +1084,34 @@ describe("contextual operation titles", () => {
     expect(html).not.toContain("Git — README.md");
   });
 
+  it("aggregates knowledge titles without order sensitivity", () => {
+    const mk = (sequence: number, ownerRef: string, subjectTitle?: string) => ({
+      sequence,
+      phase: "nora.effect.knowledge",
+      status: "COMPLETED",
+      summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
+      detail: {
+        kind: "KNOWLEDGE_EFFECT",
+        ownerRef,
+        ...(subjectTitle ? { subjectTitle } : {}),
+      },
+    });
+    const cases: Array<{ events: ReturnType<typeof mk>[]; title: string }> = [
+      { events: [mk(1, "acq_a", "Alpha")], title: "Capitalisation — Alpha" },
+      { events: [mk(1, "acq_a", "Alpha"), mk(2, "acq_b", "Alpha")], title: "Capitalisation — Alpha" },
+      { events: [mk(1, "acq_a", "Alpha"), mk(2, "acq_b", "Beta")], title: "Capitalisation" },
+      { events: [mk(1, "acq_a", "Alpha"), mk(2, "acq_b", "Beta"), mk(3, "acq_c", "Gamma")], title: "Capitalisation" },
+      { events: [mk(1, "acq_a", "Alpha"), mk(2, "acq_b", "Beta"), mk(3, "acq_d", "Alpha")], title: "Capitalisation" },
+      { events: [mk(2, "acq_b", "Beta"), mk(1, "acq_a", "Alpha")], title: "Capitalisation" },
+      { events: [mk(1, "acq_a")], title: "Capitalisation" },
+    ];
+    for (const sample of cases) {
+      const view = projectActivityPresentation({ active: false, events: sample.events });
+      const step = view.steps.find((item) => item.key === "owner-effect:knowledge");
+      expect(step?.title).toBe(sample.title);
+    }
+  });
+
   it("surfaces capitalisation in the activity chronology without duplicating internal writes", () => {
     const view = projectActivityPresentation({
       active: false,
@@ -1173,12 +1201,27 @@ describe("contextual operation titles", () => {
     expect(events[0]?.detail.ownerRef).toBe("acq_acc9e86f-136d-4dad-998c");
     expect(events[0]?.detail.subjectTitle).toBe("Objectif et périmètre d’Atlas");
     const view = projectActivityPresentation({ active: false, events });
-    const step = view.steps.find((item) => item.title === "Capitalisation");
-    expect(step?.description).toBe("Objectif et périmètre d’Atlas");
+    const step = view.steps.find((item) =>
+      item.title.startsWith("Capitalisation —"),
+    );
+    expect(step?.title).toBe("Capitalisation — Objectif et périmètre d’Atlas");
+    expect(step?.description).toBe("Nouvel acquis enregistré.");
     expect(step?.details).toHaveLength(2);
     expect(step?.details.find((detail) => detail.key.endsWith("acq_acc9e86f-136d-4dad-998c"))?.coverage).toBe(
       "UNKNOWN",
     );
+    const html = renderToStaticMarkup(
+      createElement(ActivityChronology, {
+        events: events.map((event) => ({
+          ...event,
+          nature: "OBSERVED",
+          phase: event.phase,
+          summary: event.summary,
+          createdAt: "2026-12-16T12:00:00Z",
+        })),
+      }),
+    );
+    expect(html).toContain("Capitalisation — Objectif et périmètre d’Atlas");
   });
 
   it("keeps the activity history link when the assistant bubble is empty", () => {

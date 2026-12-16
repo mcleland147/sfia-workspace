@@ -1519,6 +1519,9 @@ async function runLiveWithToolsInner(
       (name) => name.startsWith("list_git") || name.startsWith("read_git") || name.startsWith("compare_git") || name === "list_project_git_sources",
     );
     if (input.toolScope.projectId && gitReadRequested) {
+      const { consultationExtensionExposedForInvoker, currentActivityObservation } = await import(
+        "./activity-purpose"
+      );
       const gitTools = await buildNoraGitReadTools({
         pilotId: input.toolScope.pilotId,
         projectId: input.toolScope.projectId,
@@ -1527,6 +1530,15 @@ async function runLiveWithToolsInner(
         budget: sharedToolBudget,
         // RB-15 — Git READ must emit the same LIVE source journal as D4/WEB.
         sourceJournal,
+        resolveGitConsultationRecovery: () => ({
+          turnAborted: parentSignal.signal?.aborted === true,
+          consultationExtensionExposed: consultationExtensionExposedForInvoker({
+            exposedToolNames: tools
+              .map((item) => (item as { name?: string }).name)
+              .filter((name): name is string => typeof name === "string" && name.length > 0),
+            actor: currentActivityObservation()?.actor ?? "NORA",
+          }),
+        }),
       });
       tools = [...tools, ...gitTools];
     }

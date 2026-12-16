@@ -6,6 +6,22 @@
 
 import type { TurnKnowledgeEffect } from "@/domains/conversation/pilotage-effect-aggregate";
 
+/** Owner-proposal subject title only — never derived from Nora reply prose. */
+export function attestedSubjectTitleFromProposal(
+  proposals: Array<{ intentId: string; subjectTitle?: string }>,
+  intentId: string,
+): string | null {
+  const title = proposals.find((p) => p.intentId === intentId)?.subjectTitle?.trim();
+  if (!title || title.length < 3) return null;
+  return title.slice(0, 120);
+}
+
+export function capitalisationActivityTitle(subjectTitle: string | null | undefined): string {
+  const clean = subjectTitle?.trim();
+  if (clean && clean.length >= 3) return `Capitalisation — ${clean.slice(0, 120)}`;
+  return "Capitalisation";
+}
+
 function proposalLabel(kind: string | null | undefined): string {
   switch ((kind ?? "").toUpperCase()) {
     case "ACQUIS":
@@ -182,6 +198,7 @@ export type KnowledgeActivityFact = {
   status: "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN";
   /** Present only when the owner returned a reference. */
   ownerRef: string | null;
+  subjectTitle: string | null;
 };
 
 export function knowledgeEffectActivityFacts(
@@ -202,6 +219,7 @@ export function knowledgeEffectActivityFacts(
       summary,
       status,
       ownerRef: effect.ownerRef?.trim() || null,
+      subjectTitle: effect.subjectTitle?.trim() ? effect.subjectTitle.trim().slice(0, 120) : null,
     }));
   });
 }
