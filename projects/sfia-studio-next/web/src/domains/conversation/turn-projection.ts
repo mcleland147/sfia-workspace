@@ -34,7 +34,10 @@ export function interruptionActivityNotice(
   if (/QUALIFICATION_REPLY_WHITESPACE_ONLY|REPLY_WHITESPACE_ONLY/.test(n)) {
     return "La restitution structurée était vide. Aucune réponse n'a été écrite à la place de Nora.";
   }
-  if (/PROVIDER_SCHEMA_OR_OUTPUT|QUALIFICATION_/.test(n)) {
+  if (/zod_path:|validation_hint:/.test(n) || /PROVIDER_SCHEMA_OR_OUTPUT/.test(n)) {
+    return "La sortie structurée n'a pas pu être validée pour ce tour. Aucune réponse n'a été écrite à la place de Nora.";
+  }
+  if (/QUALIFICATION_/.test(n)) {
     return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
   }
   if (/restitution_reserve|ProviderEmissionRefused|RESTITUTION_RESERVE/.test(n)) {

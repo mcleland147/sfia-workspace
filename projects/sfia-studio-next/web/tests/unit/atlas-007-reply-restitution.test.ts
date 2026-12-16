@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   acceptConversationalOutput,
-  hasMaterializedDocumentRestitution,
+  hasTypedDocumentProposalBody,
+  NoraTurnQualificationLiveOutputSchema,
   pilotRestitutionAdmissible,
   pilotRestitutionText,
+  prepareLiveStructuredOutput,
+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
 } from "@/domains/conversation/semantic-qualification";
+import { REPLY_DRAFT_MAX_CHARS } from "@/domains/conversation/conversational-composition/derive-text";
+import { enrichStreamingNotesWithValidationDiagnostics } from "@/domains/conversation/nora-adapter";
 import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,6 +35,27 @@ describe("ATLAS-007 pilot restitution admission", () => {
     expect(accepted.reason).toBe("REPLY_WHITESPACE_ONLY");
   });
 
+  it("does not treat documentProposal alone as conversational restitution", () => {
+    const q = {
+      schemaVersion: "ml4c-sem-qual-v1" as const,
+      status: "QUALIFIED" as const,
+      replyDraft: "",
+      intents: [],
+      documentProposal: {
+        title: "Brief",
+        contentMarkdown: "# Section\nCorps documentaire.",
+      },
+    };
+    expect(hasTypedDocumentProposalBody(q)).toBe(true);
+    expect(pilotRestitutionAdmissible(q)).toBe(false);
+    const accepted = acceptConversationalOutput({
+      replyDraft: "",
+      documentProposal: q.documentProposal,
+      intents: [],
+    });
+    expect(accepted.ok).toBe(false);
+  });
+
   it("accepts a valid reply with a receivable knowledge intent", () => {
     const accepted = acceptConversationalOutput({
       replyDraft: "Voici l'analyse demandée.",
@@ -49,36 +75,61 @@ describe("ATLAS-007 pilot restitution admission", () => {
     expect(pilotRestitutionText(accepted.value)).toContain("analyse");
   });
 
-  it("allows document-only restitution when contentMarkdown is present", () => {
-    const q = {
-      schemaVersion: "ml4c-sem-qual-v1" as const,
-      status: "QUALIFIED" as const,
-      replyDraft: "",
-      intents: [],
-      documentProposal: {
-        title: "Brief",
-        contentMarkdown: "# Section\nCorps documentaire.",
-      },
-    };
-    expect(hasMaterializedDocumentRestitution(q)).toBe(true);
-    expect(pilotRestitutionAdmissible(q)).toBe(true);
-  });
-
   it("maps REPLY_EMPTY to a pilot-facing interruption notice", () => {
     const notice = interruptionActivityNotice("QUALIFICATION_REPLY_EMPTY", false);
     expect(notice).toMatch(/aucune restitution/i);
     expect(notice).not.toMatch(/intention d'effet/i);
   });
+
+  it("LIVE output schema requires non-empty replyDraft", () => {
+    const parsed = NoraTurnQualificationLiveOutputSchema.safeParse({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      replyDraft: "",
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it("prepareLiveStructuredOutput soft-truncates oversized replyDraft", () => {
+    const huge = "x".repeat(REPLY_DRAFT_MAX_CHARS + 500);
+    const prepared = prepareLiveStructuredOutput({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      replyDraft: huge,
+    });
+    const text = (prepared.value as { replyDraft?: string }).replyDraft ?? "";
+    expect(text.length).toBe(REPLY_DRAFT_MAX_CHARS);
+    const live = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
+    expect(live.success).toBe(true);
+  });
+
+  it("propagates schema diagnostics into streaming notes", () => {
+    const notes = enrichStreamingNotesWithValidationDiagnostics(
+      "PROVIDER_SCHEMA_OR_OUTPUT",
+      { path: "replyDraft", rule: "too_big", sdkRedacted: false } as never,
+      {
+        zod_issue_path: "replyDraft",
+        validation_rule_hint: "max_length",
+        error_kind: "structured_output_schema_validation",
+      } as never,
+    );
+    expect(notes).toContain("zod_path:replyDraft");
+    expect(notes).toContain("validation_hint:max_length");
+    expect(
+      interruptionActivityNotice(notes, false),
+    ).toMatch(/validée pour ce tour/i);
+  });
 });
 
 describe("Nora activity error banner — pending effect copy", () => {
-  it("branches copy on unresolvedPending", () => {
+  it("branches copy on unresolvedPending without unproven mutation claims", () => {
     const src = readFileSync(
       join(process.cwd(), "src/components/figma/NoraConversation.tsx"),
       "utf8",
     );
     expect(src).toMatch(/unresolvedPending/);
-    expect(src).toMatch(/n&apos;a été enregistrée/);
-    expect(src).toMatch(/intention d&apos;effet reste ouverte/);
+    expect(src).toMatch(/intention d’effet reste ouverte/);
+    expect(src).not.toMatch(/mutation n.&apos;a été enregistrée/);
+    expect(src).not.toMatch(/Aucune mutation n&apos;a été enregistrée/);
   });
 });

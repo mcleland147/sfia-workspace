@@ -589,6 +589,25 @@ function writeEphemeralNoraDiag(input: {
  * R05 / UAT-03 — bounded extraction of provider/SDK diagnostics for OBS allowlist only.
  * Walks nested `cause` up to depth 4. Survives minified Error.name. Never returns raw bodies.
  */
+export function enrichStreamingNotesWithValidationDiagnostics(
+  base: string,
+  structuredCapture: LiveStructuredOutputCapture | null,
+  diag: ReturnType<typeof extractProviderErrorDiagnostics>,
+): string {
+  const bits = [base];
+  const path = diag.zod_issue_path ?? structuredCapture?.path;
+  const hint =
+    diag.validation_rule_hint ??
+    structuredCapture?.rule ??
+    (structuredCapture?.sdkRedacted ? "sdk_redacted" : null);
+  if (path) bits.push(`zod_path:${path}`);
+  if (hint) bits.push(`validation_hint:${hint}`);
+  if (diag.error_kind && diag.error_kind !== "unclassified") {
+    bits.push(`error_kind:${diag.error_kind}`);
+  }
+  return bits.filter(Boolean).join("|");
+}
+
 export function extractProviderErrorDiagnostics(
   err: unknown,
   opts?: { phase?: string; streamingDelivered?: boolean; toolCallsObserved?: number },
@@ -1701,7 +1720,7 @@ async function runLiveWithToolsInner(
     "",
     "SORTIE : replyDraft est la réponse au Pilote. Une conversation ordinaire n'a pas à remplir le reste.",
     "- Les opérations (intents, documentProposal) ne sont présentes que si un effet est réellement demandé. Un champ omis n'est pas un effet.",
-    "- replyDraft = texte destiné au Pilote (français, Markdown utile). Vise la concision utile (souvent ≤8k) ; plafond technique 20000. GEL E05 (19/11/2026) : n'émets PAS visualComposition — toute la substance dans replyDraft (titres, listes, tableaux Markdown si utiles). Structure textuelle libre et proportionnée à la question — pas un transcript.",
+    "- replyDraft = texte destiné au Pilote (français, Markdown utile). Jamais vide ni uniquement des espaces : la réponse conversationnelle y figure intégralement. Vise la concision utile (souvent ≤8k) ; plafond technique 20000 (au-delà, Studio tronque pour validation). GEL E05 (19/11/2026) : n'émets PAS visualComposition — toute la substance dans replyDraft (titres, listes, tableaux Markdown si utiles). Structure textuelle libre et proportionnée à la question — pas un transcript.",
     "- goal = compréhension du TOUR courant (demande immédiate / reformulation locale), sans invention.",
     "- projectIntention = intention MÉTIER DURABLE du projet. Distincte de goal et de proposedProjectName.",
     "- Demande ordinaire, conseil local, prochaines étapes, renommage ou confirmation ponctuelle : projectIntention = chaîne vide (conserver l'intention antérieure). Ne jamais recopier goal dans projectIntention.",
@@ -2101,12 +2120,19 @@ async function runLiveWithToolsInner(
         providerContacted,
       });
       if (!restitutionAdmissible) {
+        const toolCallsAtRestitution =
+          policy.budgets.maxD4ToolCalls -
+          initialBudget.remainingCalls +
+          sourceJournal.operations.delegation;
         const qualificationReason =
           qualification.status === "UNAVAILABLE"
             ? qualification.clarifications?.[0] ?? null
             : pilotRestitutionText(qualification).length === 0
               ? "REPLY_EMPTY"
               : "EMPTY_OR_INVALID_OUTPUT";
+        if (!validated.ok && "reason" in validated) {
+          streamingNotes = `${streamingNotes}|QUALIFICATION_${validated.reason}`;
+        }
         try {
           emitObs({
             event_name: "d3.nora.restitution_rejected",
@@ -2122,7 +2148,7 @@ async function runLiveWithToolsInner(
                 qualificationReason ??
                 (!validated.ok && "reason" in validated ? validated.reason : "REPLY_EMPTY"),
               has_structured_final_output: maybeResult.finalOutput != null,
-              tool_calls_observed: 0,
+              tool_calls_observed: toolCallsAtRestitution,
             },
           });
         } catch {
@@ -2151,14 +2177,6 @@ async function runLiveWithToolsInner(
           ? "YES"
           : "UNCERTAIN";
       providerContacted = contact;
-      attempts.push({
-        attemptId,
-        kind: "non_stream",
-        outcome: cat.interrupted ? "INTERRUPTED" : "UNKNOWN",
-        notes: cat.category,
-        providerContacted: contact,
-      });
-
       const toolsUsedOnError =
         policy.budgets.maxD4ToolCalls -
         initialBudget.remainingCalls +
@@ -2167,6 +2185,18 @@ async function runLiveWithToolsInner(
         phase: streamingDelivered ? "non_stream_after_output" : "non_stream_run",
         streamingDelivered,
         toolCallsObserved: toolsUsedOnError,
+      });
+      streamingNotes = enrichStreamingNotesWithValidationDiagnostics(
+        cat.category,
+        structuredCapture,
+        diag,
+      );
+      attempts.push({
+        attemptId,
+        kind: "non_stream",
+        outcome: cat.interrupted ? "INTERRUPTED" : "UNKNOWN",
+        notes: streamingNotes,
+        providerContacted: contact,
       });
       // DEV-only ephemeral forensic dump — never OBS / never RECETTE / never handoff.
       writeEphemeralNoraDiag({
@@ -2439,10 +2469,7 @@ async function runLiveWithToolsInner(
         qualification.status === "UNAVAILABLE"
           ? qualification
           : unavailableQualification(
-              pilotRestitutionText(qualification).length === 0 &&
-                !qualification.documentProposal?.contentMarkdown?.trim()
-                ? "REPLY_EMPTY"
-                : "EMPTY_OR_INVALID_OUTPUT",
+              pilotRestitutionText(qualification).length === 0 ? "REPLY_EMPTY" : "EMPTY_OR_INVALID_OUTPUT",
             ),
     };
   }

@@ -619,6 +619,8 @@ export const NoraTurnQualificationLiveOutputSchema =
   }).extend({
     schemaVersion: z.literal(SEMANTIC_QUALIFICATION_SCHEMA_VERSION).optional(),
     status: QualificationStatusSchema.optional(),
+    /** LIVE contract: conversational tours must carry pilot-visible substance (soft-trimmed in prepare). */
+    replyDraft: z.string().min(1).max(REPLY_DRAFT_MAX_CHARS),
   });
 
 /**
@@ -698,8 +700,8 @@ export function pilotRestitutionText(q: NoraTurnQualification): string {
   return (q.replyDraft ?? "").trim();
 }
 
-/** Typed document body may carry the restitution when Studio materializes D4 separately. */
-export function hasMaterializedDocumentRestitution(q: NoraTurnQualification): boolean {
+/** documentProposal alone is not pilot restitution — D4 admission is separate from conversational COMPLETE. */
+export function hasTypedDocumentProposalBody(q: NoraTurnQualification): boolean {
   const proposal = q.documentProposal;
   if (!proposal || typeof proposal !== "object") return false;
   const text = (proposal as { contentMarkdown?: string }).contentMarkdown?.trim() ?? "";
@@ -708,14 +710,13 @@ export function hasMaterializedDocumentRestitution(q: NoraTurnQualification): bo
 
 export function pilotRestitutionAdmissible(q: NoraTurnQualification): boolean {
   if (q.status === "UNAVAILABLE") return false;
-  return pilotRestitutionText(q).length > 0 || hasMaterializedDocumentRestitution(q);
+  return pilotRestitutionText(q).length > 0;
 }
 
 function rejectMissingPilotRestitution(
   q: NoraTurnQualification,
 ): { ok: true } | { ok: false; reason: string } {
   if (pilotRestitutionText(q).length > 0) return { ok: true };
-  if (hasMaterializedDocumentRestitution(q)) return { ok: true };
   const raw = q.replyDraft ?? "";
   if (typeof raw === "string" && raw.length > 0 && raw.trim().length === 0) {
     return { ok: false, reason: "REPLY_WHITESPACE_ONLY" };
@@ -730,6 +731,7 @@ export function acceptConversationalOutput(raw: unknown):
     return { ok: false, reason: "NOT_OBJECT" };
   }
   const record = { ...(raw as Record<string, unknown>) };
+  delete record.visualComposition;
   delete record.editorialProduction;
   delete record.intentAdmissionRefusals;
   delete record.documentProposalIsolation;
@@ -1017,6 +1019,10 @@ export function prepareLiveStructuredOutput(raw: unknown): {
       delete record.resourceReferences;
       detachedCollections = true;
     }
+  }
+  if (typeof record.replyDraft === "string" && record.replyDraft.length > REPLY_DRAFT_MAX_CHARS) {
+    record.replyDraft = record.replyDraft.slice(0, REPLY_DRAFT_MAX_CHARS);
+    trimmedProse.push("replyDraft");
   }
   const beforeProposal = record.documentProposal;
   const isolated = isolateInvalidDocumentProposal(record);

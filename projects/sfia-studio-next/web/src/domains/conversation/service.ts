@@ -3044,8 +3044,13 @@ export async function postUserMessageAndNora(
     reply.status === "INTERRUPTED" &&
     Boolean(cognitiveWorkMeta?.suspended) &&
     extractContractualDocumentProposal(reply.content).ok;
+  const conversationalRestitutionForEffects =
+    Boolean(qualification.replyDraft?.trim()) ||
+    extractContractualDocumentProposal(reply.content).ok ||
+    interruptedWithDocumentEarly;
   const replyAllowsKnowledgeEffects =
-    reply.status === "COMPLETE" || interruptedWithDocumentEarly;
+    (reply.status === "COMPLETE" && conversationalRestitutionForEffects) ||
+    interruptedWithDocumentEarly;
 
   if (
     allowOwnerEffects &&
@@ -4035,7 +4040,7 @@ export async function postUserMessageAndNora(
   const interruptedWithDocument = interruptedWithDocumentEarly;
   const replyAllowsOwnerEffects =
     allowOwnerEffects &&
-    (reply.status === "COMPLETE" || interruptedWithDocument);
+    ((reply.status === "COMPLETE" && conversationalRestitutionForEffects) || interruptedWithDocument);
 
   if (replyAllowsOwnerEffects) {
     if (turnRaceHooks.beforeD4Effect) {
