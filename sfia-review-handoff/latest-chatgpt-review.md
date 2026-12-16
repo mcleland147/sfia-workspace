@@ -1,52 +1,65 @@
-# ATLAS-007 — Publication candidat corrigé (cycle 13 push verification)
+# ATLAS-007 — Livraison RECETTE candidat corrigé (cycle 11)
 
-Date et heure : 2026-12-16 10:27 CET
-delivery_id : ATLAS-007-PUSH-VERIFICATION-2026-12-16
-Objectif : fast-forward du candidat **70da6d640** sur fix/next-cognitive-production-continuity (GO Morris push).
-Verdict cycle : **CANDIDATE PUSHED — READY FOR PR WITH RESERVES**
+Date et heure : 2026-12-16 10:38 CET
+delivery_id : ATLAS-007-CORRECTED-RECETTE-2026-12-16
+Objectif : servir RECETTE le SHA **70da6d640** pour reprise naturelle campagne Atlas / N04.
+Verdict : **RECETTE DELIVERED — READY FOR MORRIS RETEST**
 
 ## Instruction ChatGPT
 
-Vérifier sur GitHub le SHA distant 70da6d640, le delta 08cc4df6d..70da6d640, et le handoff correctif revu (16a4decbf). Soumettre à Morris un GO PR distinct ; pas de merge ni RECETTE dans ce cycle.
+Relire ce handoff distant, contrôler SHA/BUILD_ID/preservation données et isolation lanes, accompagner Morris pour le retest de la sollicitation métier interrompue par ATLAS-007. Pas de PR ni merge dans ce cycle.
 
 ## Git truth
 
-| Étape | Valeur |
+| Élément | Valeur |
 | --- | --- |
-| Worktree | /Users/morris/Projects/sfia-wt-next-cognitive-production-continuity |
+| Worktree source | /Users/morris/Projects/sfia-wt-next-cognitive-production-continuity |
 | Branche | fix/next-cognitive-production-continuity |
-| HEAD local (après push) | 70da6d640cef16777e5cbf213da026b785ae75f2 |
-| Parent publié précédent | 08cc4df6d629a85b1cedc75aa2559b0818ee0536 |
-| origin/main | c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4 (inchangé) |
-| Push | 08cc4df6d..70da6d640 fast-forward |
-| git ls-remote | 70da6d640 |
+| HEAD local/distant | 70da6d640cef16777e5cbf213da026b785ae75f2 |
+| origin/main | c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4 |
+| Delta depuis RECETTE précédente | 78ab76967..70da6d640 — 4 commits, 11 fichiers, pas de migration |
 
-Untracked attendus (non poussés) : .tmp-sfia-review/, manifeste RECETTE préexistant.
+## Runtime RECETTE servi
 
-## Delta publication (08cc4df6d → 70da6d640)
+| Champ | Valeur |
+| --- | --- |
+| URL | http://127.0.0.1:3200 |
+| BUILD_ID | ZfDbVYkDQaOrtoquAX_p2 |
+| SFIA_SOURCE_SHA | 70da6d640 |
+| Arbre repo / web | 4d9b714aada96ec5d37d6d130d5687835ee08fa8 / 341f554cd3758168c02c11ecbee3444c9a7746a2 |
+| Worktree | sfia-wt-atlas-007-recette-20261216 |
+| PID | 63234 |
+| Modes (log) | cursor=LIVE github=REAL lane=RECETTE |
+| STUDIO_DEV_TEST_LOGIN | 0 |
 
-5 fichiers, +52 / −6 lignes : document-candidate.ts, service.ts, structured-output-isolation.pg.test.ts, atlas-007-reply-restitution.test.ts, delivery-history.md.
+Worktree précédent 78ab76967 conservé : sfia-wt-atlas-continuity-recette-20261216.
 
-Contenu technique détaillé et diff consolidé ATLAS-007 : handoff **16a4decbf** (blob cae3594ed3432d747ad211fa2cd84b23c05f55f6).
+## DEV
 
-## Preuves attachées au candidat (non rejouées ce cycle)
+:3100 login 200 — lane non touchée.
 
-Campagne validation régression CONSERVE_ONLY (arbre 70da6d640) :
+## Sauvegarde et rollback
 
-- 94/94 tests PASS (14 fichiers Vitest, STUDIO_DEV_TEST_LOGIN=1 sur PG)
-- Ventilation : 59 unitaires · 35 intégration PG
-- Build : npm run build → BUILD_ID **8UbTKwRNn-8Gy9kQZxoSx**
-- DETERMINISTIC PROVEN · BEHAVIOR PROVEN RECETTE NOT RUN
+Dump recette-pre-atlas-007-70da6d640-20261216T093301Z.dump · SHA-256 73e7c5579d50ce36a3ee3ddeba3af1a95bd94f14a942dbfbe67ad5e1942593dc
+Rollback : ROLLBACK-ATLAS-007-RECETTE-70da6d640-20261216.sh → 78ab76967 / ShxbfWI1hel12IQm8rJ3U
 
-## Environnements
+## Données
 
-RECETTE inchangée : 78ab76967…, BUILD ShxbfWI1hel12IQm8rJ3U, :3200, schéma 033.
-Version 0.0.0-dev, PATCH, NO RELEASE.
+Comptages identiques avant/après : projets 35, messages 1092, FinOps 2258, Atlas travaux 9, messages Atlas 47, révisions doc 2.
 
-## PR readiness
+## Preuves qualité (non rejouées)
 
-Candidat distant PUBLIÉ 70da6d640 · PR non ouverte · ATLAS-007 OPEN · B1 OPEN · N04 suspendu · N08 IN PROGRESS.
+94/94 PASS (59 unit · 35 PG) ; build DEV 8UbTKwRNn-8Gy9kQZxoSx.
+DETERMINISTIC PROVEN · DELIVERY RECETTE · BEHAVIOR PROVEN ATLAS-007 NOT RUN.
 
-## Gate Morris suivant
+## Manifeste ENV-01
 
-GO PR distinct → revue merge → GO promotion RECETTE sur nouveau BUILD → retest naturel N04.
+projects/sfia-studio-next/exploitation/manifestes/atlas-007-recette-manifest-20261216.md (local, non commité).
+
+## Programme
+
+ATLAS-007 OPEN · B1 OPEN · N04 suspendu · N08 IN PROGRESS · NO RELEASE · NOT MERGED
+
+## Gate Morris
+
+Retest naturel N04 sur http://127.0.0.1:3200 puis réception / PR / merge.
