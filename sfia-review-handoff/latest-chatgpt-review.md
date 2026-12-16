@@ -1,83 +1,140 @@
-# Review Pack LIGHT — ATLAS-007 RECETTE promotion R3
+# Review Pack FULL — Git consultation reliability & capitalisation LIVE title
 
-**Date/heure** : 2026-12-16T13:33+01:00 (Europe/Paris)
-**Mandat Morris** : GO explicite promotion RECETTE candidat `dea88e489` — Delivery ID `ATLAS-007-RECETTE-20261216-R3`
-**Cycle** : 11 — Déploiement / release (RUN, profil Standard)
-**Verdict** : **RECETTE DELIVERED — READY FOR MORRIS RETEST WITH KNOWN RESERVES**
+**Date/heure** : 2026-12-16T14:50+01:00 (Europe/Paris)
+**Delivery ID** : GIT-CAPITALISATION-ACTIVITY-FINISH-20261216
+**Cycle** : 8 — Delivery / implémentation (INC / finition UX)
+**Verdict** : **READY FOR CHATGPT TECHNICAL REVIEW** (WITH KNOWN RESERVES — pas de preuve Nora LIVE post-patch)
 
 ---
 
-## Git Review Index
+## Instruction ChatGPT obligatoire
 
-| Référence | SHA / valeur |
+Relire les diffs, le diagnostic RECETTE du tour `tcmd_fba7c873` (16/12 ~13:44 Paris), et les tests ajoutés. Confirmer que le raccordement `readBoundaries` / `request_consultation_extension` pour Git est cohérent avec le contrat lecture progressive existant, et que le titre `Capitalisation — {sujet}` n’invente pas de libellé hors `subjectTitle` attesté. Aucune promotion RECETTE ni merge dans ce cycle.
+
+---
+
+## Local Git Truth Check
+
+| Élément | Valeur |
 | --- | --- |
-| `origin/main` | `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` |
-| `origin/fix/next-cognitive-production-continuity` | `70da6d640cef16777e5cbf213da026b785ae75f2` |
-| HEAD construction (branche locale) | `dea88e489d082ebcb68a5d1204a408dcb8af4068` (ahead 4, **non poussé**) |
-| Arbre repo candidat | `cc620176bfbceb040e02bece56097801a3aad77b` |
-| Arbre web candidat | `45add213e44f86b6bacb6f6e50154cdfba8b9727` |
-| Branche revue r3 (artefacts) | `sfia/review-atlas-007-dev-20261216-r3` @ `eea30aa81` (parent servi = `dea88e489`) |
-| Handoff DEV r3 référence | `e6aabe16a8cefee3ec6005b547cfdc4648216a3f` |
-| Nouveau commit produit ce cycle | **aucun** |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-cognitive-production-continuity` |
+| Branche | `fix/next-cognitive-production-continuity` |
+| HEAD (départ + modifications locales non commitées) | `dea88e489d082ebcb68a5d1204a408dcb8af4068` |
+| origin/main | `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` |
+| origin/fix/next-cognitive-production-continuity | `70da6d640cef16777e5cbf213da026b785ae75f2` (ahead 4 local inchangé, **non poussé**) |
+| Commit produit ce cycle | **aucun** (modifications locales seulement) |
+| RECETTE | `dea88e489` / BUILD `tVc2L6H_8zUojuf9J1Diq` — **non mutée** (`/login` 200) |
+| DEV qualité locale post-build | BUILD `7x7g0LNWTTv6VzX2bRLLR` (validation uniquement) |
 
-Worktree construction : `/Users/morris/Projects/sfia-wt-next-cognitive-production-continuity` — branche `fix/next-cognitive-production-continuity` @ `dea88e489`.
-
----
-
-## Git Truth Check
-
-**Avant** : RECETTE `70da6d640` / BUILD `ZfDbVYkDQaOrtoquAX_p2` (`sfia-wt-atlas-007-recette-20261216`). DEV `dea88e489` / BUILD `WWfxR0tbFwMWDKNa0lvrt` (`:3100`).
-
-**Après** : RECETTE `dea88e489` / BUILD `tVc2L6H_8zUojuf9J1Diq` (`sfia-wt-atlas-007-r3-recette-20261216`, PID 33438). DEV inchangé. Distants inchangés.
+`git diff --check` : PASS. Untracked : `.tmp-sfia-review/`, manifestes locaux historiques, nouveaux tests unitaires.
 
 ---
 
-## Sauvegardes
+## Diagnostic RECETTE (lecture seule) — tour Atlas comparateur V1/V2
 
-- `/Users/morris/Projects/sfia-recette-backups/recette-pre-atlas-007-dea88e489-20261216T122456Z.dump`
-- SHA-256 `6b722ad9019ebcf9ffc673a26e5416c19724fc86e99e687862d8c606aeebe8d0` · 3 250 151 octets · TOC 404
-- Config `~/.local/share/sfia-studio-next/backups/recette-before-atlas-007-dea88e489-20261216T122456Z/`
-- Rollback `/Users/morris/Projects/sfia-recette-backups/ROLLBACK-ATLAS-007-RECETTE-dea88e489-20261216.sh`
+**Tour** : `tcmd_fba7c873-bfe3-4e66-a1b6-465a6e399b59` · `2026-12-16T12:44:27Z` (~13:44 Paris) · statut `COMPLETE`.
 
----
+**Lectures Git partielles observées** (LIVE activity) :
+- `page.tsx` (PARTIAL), `tokens.css` (PARTIAL, répété seq. 62/66).
 
-## Build / cutover
+**Échecs d’opération `read_git_file` (status FAILED, sans reprise visible dans l’activité)** :
+- seq. 68 · purpose « Flux de navigation documentaire » — handlers documentaires (`read_git_file:1745222f…`).
+- seq. 70 · purpose « Styles de navigation verticale » — suite `tokens.css` (`read_git_file:63e6869c…`).
 
-Worktree `/Users/morris/Projects/sfia-wt-atlas-007-r3-recette-20261216` detached `dea88e489`. `npm ci` + `npm run build` (DSN RECETTE pour collect page data). LaunchAgent `com.sfia.studio.next.recette.ml4d-ux004`. Log : `SFIA_EFFECTIVE_MODE cursor=LIVE github=REAL lane=RECETTE`. `/login` 200.
-
-Manifeste : `~/.local/share/sfia-studio-next/manifestes/ATLAS-007-RECETTE-20261216-R3-env01.md`
-
----
-
-## Intégrité PostgreSQL (avant = après)
-
-projets 35 · messages 1096 · FinOps obs 2296 · cognitive_works 94 · documents 131 · document_revisions 208 · knowledge_subjects 24 · knowledge_acquis 115 · summary_revisions 36 · human_decisions 37 · nora_activity_events 1745 · turn_commands 542 · project_cycles 10 · realization_continuity_operations 17.
-
-Schéma 033 (marqueurs `accounting_scope_id`, `accounting_role`). Aucune migration. Tours actifs avant cutover : 0.
-
-JSON : `/Users/morris/Projects/sfia-recette-backups/atlas-007-recette-promotion-evidence.json`
-
-Atlas : `proj_c1cb3e41-24d3-4991-8418-2a6942d0863f` · sujet `subj_e6d774ab-4bea-44aa-b2ce-596eda21076c` · synthèse rev.2 `ksr_59a46eb0-78e0-4538-98f3-f698d403874f` · doc `doc_ec206292-ec13-40cd-800e-7517f9cff065` · tours incidents `tcmd_73fff036`, `tcmd_8755ca04`, `tcmd_d68d8a32` inchangés.
-
----
-
-## Contrôles
-
-| Contrôle | Statut |
+**Distinction établie** :
+| Mécanisme | Observation sur ce tour |
 | --- | --- |
-| ENV-01 / identité candidat / DB | PASS |
-| DETERMINISTIC PROVEN | oui |
-| AUTHENTICATED SMOKE | NOT RUN |
-| BEHAVIOR PROVEN ATLAS-007 | NOT RUN |
-| Tests 109 sur build RECETTE | NOT RUN |
-| Nora/Git/Cursor par intégrateur | aucun |
+| Lecture progressive 64k | PARTIAL réussi sur plusieurs fichiers (p.ex. `page.tsx`, `tokens.css`) |
+| Épuisement budget caractères global | **confirmé comme cause plausible** des FAILED : pas de `request_consultation_extension` dans l’activité (0 événement) |
+| Raccordement extension ↔ Git | **confirmé manquant sur `dea88e489`** : `noteConsultationBoundary` non appelé par `read_git_file` ; refus générique « budget de lecture insuffisant » sans `sourceRef`/`fingerprint` |
+| Budget appels Git | nombreuses lectures COMPLETED — échecs ciblés, pas exhaustion `GIT_TOOL_BUDGET_EXHAUSTED` global |
 
-Réserves ChatGPT maintenues (navigateur, titre Journal, regroupement pilotage, LIVE, campagne historique). Pas de nouveau correctif dans ce mandat.
+**Hypothèse ChatGPT (raccordement boundary Git)** : **confirmée statiquement** ; **corrigée** dans ce diff local. Lien causal direct avec les deux FAILED du 16/12 : **probable** (offsets partiels sur gros fichiers + solde chars), sans trace outil exacte persistée en DB.
+
+**Complémentarité analyse** : restitution Nora a annoncé limites ; échecs concernent surtout suites de handlers/CSS — **complémentaires**, pas bloquants pour la thèse principale comparateur.
 
 ---
 
-## Instruction ChatGPT
+## Sujet A — Correction (résumé technique)
 
-Confirmer mise à disposition RECETTE au SHA `dea88e489` avec DB intacte. Préparer reprise Atlas Morris (N04) sans clôture ATLAS-007 / N08.
+Fichier principal : `git-read-tools.ts`
+- Budget scope typé `ConsultationBudget` (partagé avec D4/history/extension).
+- `createSharedToolBudget` initialise `readBoundaries: []`.
+- Helpers `gitFileConsultationSourceRef`, `gitFileConsultationFingerprint`.
+- Sur épuisement chars (`pageGitTextRead` / `fitGitTextReturn`) : `noteConsultationBoundary` + payload `CONSULTATION_BUDGET_EXHAUSTED` avec `sourceRef`, `fingerprint`, `nextCharOffset`, `recoverable: true`, guidance extension.
+- Après page PARTIAL et solde < 8k metadata slack : boundary pour continuation progressive.
 
-ATLAS-007 OPEN · N08 IN PROGRESS · NO RELEASE · NOT MERGED · NOT ADOPTED
+**Non modifié** : plafond 64k, politique budget globale, retry automatique, conducteur cognitif.
+
+---
+
+## Sujet B — Titre capitalisation LIVE
+
+- `TurnKnowledgeEffect.subjectTitle` + propagation depuis proposition D4 (`attestedSubjectTitleFromProposal` — **pas** prose Nora).
+- `nora.effect.knowledge` detail inclut `subjectTitle` quand attesté.
+- `activity-labels.ts` : titre / détail `Capitalisation — {subjectTitle}`.
+- Rendu statique : test `ActivityChronology` contient le libellé attendu Morris.
+
+**Non modifié** : règles Journal, backfill historique, Figma.
+
+---
+
+## Fichiers modifiés (git diff — stat)
+
+```
+delivery-history.md (+6)
+activity-labels.ts (+24)
+cognitive-policy.ts (+2)
+git-read-tools.ts (+94)
+knowledge-effect-restitution.ts (+18)
+pilotage-effect-aggregate.ts (+4)
+service.ts (+12)
+activity-labels.test.ts (+5)
+```
+
+## Fichiers créés
+
+- `tests/unit/git-consultation-extension.test.ts` (4 tests)
+- `tests/unit/knowledge-activity-subject-title.test.ts` (3 tests)
+
+---
+
+## Validations exécutées
+
+| Contrôle | Résultat |
+| --- | --- |
+| Unit `git-consultation-extension.test.ts` | PASS (4) |
+| Unit `git-text-page.test.ts` | PASS |
+| Unit `knowledge-activity-subject-title.test.ts` | PASS (3) |
+| Unit `activity-labels.test.ts` | PASS (43) |
+| Unit `consultation-autonomy.test.ts` | PASS |
+| `npm run lint` | PASS (warnings préexistants) |
+| `npm run build` (DEV DSN) | PASS → BUILD `7x7g0LNWTTv6VzX2bRLLR` |
+| `git diff --check` | PASS |
+| Nora LIVE / Git REAL post-patch | **NOT RUN** |
+| Parcours Atlas rejoué | **NOT RUN** |
+| RECETTE mutation | **aucune** |
+
+---
+
+## Fake / Real
+
+- **DETERMINISTIC PROVEN** : boundary Git + extension admission + titre capitalisation (unit + render statique).
+- **BEHAVIOR PROVEN (Atlas Git + capitalisation LIVE)** : NOT RUN — qualification naturelle Morris après GO RECETTE.
+
+---
+
+## Réserves ouvertes
+
+1. Preuve comportementale Nora LIVE/Git REAL sur candidat patché.
+2. Rejeu tour Atlas comparateur avec extension manuelle Nora.
+3. Événements historiques sans `subjectTitle` restent « Capitalisation » neutre (pas de backfill).
+4. Campagne non-régression complète non rejouée.
+
+---
+
+## Programme
+
+ATLAS-007 **OPEN** · N08 **IN PROGRESS** · **NO RELEASE** · **NOT MERGED** · **NOT ADOPTED** · RECETTE inchangée.
+
+ATLAS-004/007 acquis préservés (pas de réouverture conducteur, Journal, ATLAS-004).
