@@ -1,208 +1,509 @@
-# ATLAS-007 — Diagnostic causal comparatif post-correctif RECETTE (cycle 9 QA)
+# ATLAS-007 — Macro-lot robustesse Nora–Studio (cycle 8)
 
-Date et heure : 2026-12-16 11:05 CET
-delivery_id : ATLAS-007-CAUSAL-DIAGNOSIS-2026-12-16
-Objectif : établir les causes des incidents Morris du 16/12/2026 sur RECETTE `70da6d640`, sans correctif.
-Verdict cycle : **DIAGNOSTIC COMPLETE WITH RESERVES — ROOT CAUSE PARTIALLY ESTABLISHED**
+Date et heure : 2026-12-16 11:32 CET
+delivery_id : ATLAS-007-ROBUSTNESS-2026-12-16
+Verdict : READY FOR CHATGPT TECHNICAL REVIEW
 
----
+## Instruction ChatGPT
 
-## Instruction ChatGPT (template §9.1)
+Revoir le commit source `c09d195c6cff0189082e989a58f1f1d01a0aed41` (pas le parent `70da6d640`), le runtime DEV `http://127.0.0.1:3100` BUILD `geTGkSep7ghm45Cq2_Hp_`, les tests cités et les JSON historiques RECETTE. Vérifier les quatre axes, l'absence de modification des règles de capitalisation, et que la continuation échouée ne masque plus une réponse primaire utilisable lorsque seuls des faits knowledge/pilotage sont attestés. Arbitrer ensuite un GO RECETTE distinct. Branche projet distante volontairement non poussée.
 
-Relire ce handoff distant et les preuves SQL/logs citées. Valider la frontière **échec de sortie structurée fournisseur** vs **échec de continuation post-effets** vs **projection UX activité**. Proposer à Morris un macro-lot correctif distinct (pas d’implémentation sans GO) : (1) résilience `replyDraft` / intents après tours outillés ; (2) continuation `cognitiveContinueFromFacts` ; (3) affichage historique d’activité sur tours sans bulle assistant. B1 : constater qu’une capitalisation partielle a eu lieu sur la tentative B — arbitrer visibilité Journal vs attentes Morris. N04 reste suspendu jusqu’à correctif + retest.
+## Git truth
 
----
-
-## Git Review Index
-
-| Objet | Valeur |
+| Élément | Valeur |
 | --- | --- |
-| Worktree | `/Users/morris/Projects/sfia-wt-next-cognitive-production-continuity` |
-| Branche | `fix/next-cognitive-production-continuity` |
-| HEAD local/distant | `70da6d640cef16777e5cbf213da026b785ae75f2` |
-| main | `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` |
-| RECETTE servie | SHA `70da6d640` · BUILD `ZfDbVYkDQaOrtoquAX_p2` · PID 63234 · :3200 |
-| Worktree RECETTE | `/Users/morris/Projects/sfia-wt-atlas-007-recette-20261216` |
-| DEV | :3100 inchangé |
-| Fichiers untracked | manifestes RECETTE + `.tmp-sfia-review/` (conservés) |
-| Mutations | **aucune** (lecture seule) |
+| HEAD initial | 70da6d640cef16777e5cbf213da026b785ae75f2 |
+| HEAD local final | c09d195c6cff0189082e989a58f1f1d01a0aed41 |
+| origin/fix/next-cognitive-production-continuity | 70da6d640 (non poussé) |
+| origin/main | c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4 |
+| Branche revue | sfia/review-atlas-007-dev-20261216 |
+| SHA artefacts | 485eec7976671a876a5ee5e5bd5e4d4fd6cd65c0 |
+| Arbre repo / web | ee4fab867e6cc4b36ae3d6b208a0851cee43e8bf / fa15ce4046bdd90c323362b6a73b019a96791992 |
 
----
+## Quatre axes
 
-## Sources consultées
+1. Sorties structurées : `recoverReplyDraftField` n'accepte un non-string que s'il s'agit d'un seul champ markdown, text ou content. Les intents invalides sont écartés ; un intent valide indépendant est conservé. Pas de prose inventée.
+2. Continuation : `primaryReplyStandsWithoutContinuation` laisse la réponse primaire en place si la continuation échoue et que les faits ne portent pas une identité documentaire, une publication ou un contrat encore absents du texte, ni un statut UNKNOWN. Le test documentaire qui exige `restitutionPending` reste vert.
+3. Historique : une ligne sans bulle reste rendue dès qu'un `turnCommandId` et une base d'historique existent.
+4. Activité : `d4.capitalisation` et `nora.effect.knowledge` forment une étape Capitalisation, sans répéter la ligne technique « Capitalisation D4 exécutée ».
 
-- Gouvernance ENV-01 / SEF / décisions 04–06/12 (refs main applicables)
-- Candidat servi `70da6d640` : `service.ts`, `mission-continuity.ts`, `NoraConversation.tsx`, `nora-adapter.ts`, `semantic-qualification.ts`, `turn-projection.ts`
-- Handoffs historiques : `036d61a1`, `cac5c1ce`, `16a4decb`, `a73cc084` (statuts passés, non confondus avec l’état courant)
-- Preuves runtime : PostgreSQL RECETTE read-only, `recette-ml5.out.log` (SFIA_OBS)
+Les règles métier du Journal et de la capitalisation ne sont pas modifiées.
 
----
+## Preuves
 
-## Contexte métier
-
-Projet Atlas `proj_c1cb3e41-24d3-4991-8418-2a6942d0863f`. Message Pilote unique (2247 caractères) réutilisé sur les tentatives — `client_turn_key_fp` identique `f62e61cf3b5e` sur les tours Atlas-007 du 16/12.
-
----
-
-## Tableau comparatif — quatre incidents ATLAS-007
-
-| # | Heure Paris | SHA BUILD | `tcmd` / `op` | Mécanisme causal principal | Preuve | Qualification | Effets propriétaires | Restitution | Journal |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **1** | 06:16 | `78ab769` / `ShxbfWI1…` | `tcmd_d68d8a32` / `op_46112d81` | Tour primaire : fournisseur contacté, **0 tool_calls**, fin en `semanticQualificationStatus=UNAVAILABLE`, message assistant vide (`status=UNKNOWN`). **Pas de ligne SFIA_OBS `PROVIDER_SCHEMA_OR_OUTPUT` terminale** — cause exacte (reply vide vs autre refus) **indéterminée** sans payload fournisseur persisté. | DB + logs 05:16:17–47 UTC | `SEMANTIC_NONE` documentaire · intents 0 | Aucun D4 | Aucune bulle exploitable | Inchangé |
-| **2** | 06:32 | `78ab769` | `tcmd_8755ca04` / `op_5d69e32d` | **`PROVIDER_SCHEMA_OR_OUTPUT`** après lecture V2 complète : `zod_issue_path=intents.1`, `invalid_type`, 4 tool_calls. Qualification non persistée (`UNAVAILABLE`). | SFIA_OBS 05:33:15Z | idem | Aucun | Assistant `INTERRUPTED` len 0 | Inchangé |
-| **3 — Tentative A** | 10:43–10:44 | `70da6d640` / `ZfDbVYk…` | `tcmd_73fff036` / `op_c96acc5f` | Même famille que **#2** mais chemin **`replyDraft`** (`invalid_type`) après **5 tool_calls** et lecture doc V2. Correctifs ATLAS-007 **ne couvrent pas** le type invalide (non chaîne vide). | SFIA_OBS 09:44:09Z · 15 événements activité persistés | `UNAVAILABLE` | Aucun | `INTERRUPTED` len 0 · activité DB présente | Inchangé |
-| **4 — Tentative B** | 10:44–10:46 | `70da6d640` | `tcmd_dd8a6b8c` / `op_ae60cc79` | **Phase primaire réussie** : qualification `QUALIFIED`, 3 intents, 6 tool_calls, réponse assistant **4029** car. **Capitalisation D4 exécutée** (3 écritures journalières loguées). **Phase continuation** (`tcmd_dd8a6b8c` / gen continuation) : **`PROVIDER_SCHEMA_OR_OUTPUT` sur `replyDraft`** → `restitutionPending=true` alors que la réponse initiale subsiste. | SFIA_OBS 09:45:28–53Z · `result_json.turnProjection` | `QUALIFIED` | Knowledge APPLIED (2 effets) · pas de D4 documentaire | Bannière UX · cognitif partiellement livré | **+1 acquis** + révision synthèse sujet |
-
-**Lecture transverse :** les correctifs ATLAS-007 (admission reply vide, diagnostics, CONSERVE_ONLY) **n’éliminent pas** la classe d’échecs **`structured_output_invalid_type` sur `replyDraft` (et historiquement `intents.*`)** après contexte outillé lourd. La tentative B montre une **deuxième frontière** : enchaînement **effets D4 réussis → `cognitiveContinueFromFacts` obligatoire** qui échoue sur la même validation.
-
----
-
-## Chronologie — Tentative A (10:43–10:44 Paris)
-
-1. 10:43:03 — `d3.turn.accepted` `op_c96acc5f` (même empreinte client que les autres essais).
-2. 10:43:11–10:43:40 — génération `gen_4b87a9c0` : outils, lecture **Dossier architecture V2** (19 737 car.).
-3. 10:44:09 — `d3.nora.provider_attempt` **UNKNOWN** `PROVIDER_SCHEMA_OR_OUTPUT` · `replyDraft` · `tool_calls_observed=5`.
-4. 10:44:09 — tour `completed` meta `turn_status=UNKNOWN` · qualification documentaire `NONE`.
-5. Persistance : assistant `msg_4d5cc695` `INTERRUPTED` contenu **0** · **15** lignes `nora_activity_events` dont clôture « Tour interrompu ».
-
-## Chronologie — Tentative B (10:44–10:46 Paris)
-
-1. 10:44:27 — nouvel `op_ae60cc79` (relance même texte).
-2. 10:44:30–10:45:28 — primaire `gen_d3c6abe5` : investigations, lecture V2, qualification **3 intents** (`d6-atlas-principes-v1`, `d4-atlas-sujet`, `d4-atlas-acquis-maintenance`).
-3. 10:45:28 — `d3.turn.knowledge_capitalisation` **SUCCESS** `capitalisation_written=3` · effets knowledge **APPLIED**.
-4. 10:45:28 — démarrage continuation (`tcmd_dd8a6b8c`, `maxTurns=2`).
-5. 10:45:53 — continuation **échoue** `PROVIDER_SCHEMA_OR_OUTPUT` · `replyDraft` · `tool_calls_observed=0`.
-6. Tour durable `COMPLETE` · `turnProjection.restitutionPending=true` · assistant `COMPLETE` 4029 car.
-
----
-
-## Axe B — B1 / capitalisation
-
-| Question | Constat |
-| --- | --- |
-| Intentions qualifiées (tentative B) | 3 intents mémoire / pilotage dont principes de conception + sujet + acquis maintenance |
-| Capitalisation tentée | Oui — `capitalisation_written=3` (obs) |
-| Persisté | **1 nouvel acquis** `acq_acc9e86f…` (10:45:28) · **révision synthèse** `ksr_59a46eb0…` · sujet `subj_e6d774ab…` mis à jour |
-| Refus épistémique | `FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE` sur acquis (effet APPLIED avec raison métier) |
-| Position B1 | **Situation mixte 3+4** : effets durables partiels **réussis** mais **mal intégrés à la restitution** ; visibilité Journal possiblement sous-perçue (1 acquis + synthèse vs attente d’événements visibles à l’écran) |
-
-Tentatives A et incidents #1/#2 : **situation 1** (pas de qualification exploitable / pas d’effet).
-
----
-
-## Axe C — Restitution incomplète (tentative B)
-
-- `factsBlock` alimenté par **`applicativeFactsForNora`** après effets knowledge (pas D4 documentaire — `document_act_qualification` = `NONE`).
-- `service.ts` ~5843–5966 : si `factsBlock` non vide → **`cognitiveContinueFromFacts`** ; succès seulement si continuation `COMPLETE` + texte + qualification ≠ `UNAVAILABLE`.
-- Échec continuation → `continueFailedAfterEffect=true` · **`restitutionPending=true`** · **`assistantBody` conserve la réponse primaire** (4029 car.) → bannière « n'a pas intégré le résultat de l'opération ».
-- **Ne pas inférer** un échec D4 : les événements activité montrent `d4.capitalisation` / `nora.effect.knowledge` **COMPLETED**.
-
-Extrait déterminant (`service.ts` servi) :
-
-```typescript
-const restitutionUsable =
-  continued.status === "COMPLETE" &&
-  continued.content.trim().length > 0 &&
-  continued.qualification.status !== "UNAVAILABLE";
-if (restitutionUsable) {
-  assistantBody = continued.content.trim();
-} else {
-  continueFailedAfterEffect = true;
-  restitutionPending = true;
-}
-```
-
-Continuation (`mission-continuity.ts`) : `specialistMaxTurns: 2`, `continuationReadOnly: true`, réutilise `generateNoraReply` — donc **même contrat structuré** que le primaire.
-
----
-
-## Axe D — Activité LIVE tentative A
-
-| Hypothèse | Verdict |
-| --- | --- |
-| Perte des traces | **Rejetée** — 15 `nora_activity_events` pour `tcmd_73fff036` |
-| Non projection | **Confirmée (UX)** — `NoraConversation.tsx` : `if (!showBubble && !proj?.restitutionPending) return null` masque **toute la ligne** message, **y compris** le lien `NoraTurnActivityHistory` quand assistant vide |
-| Qualification anomalie | **ATLAS-007-OBS-01** (séparée de la cause schema) — indisponibilité perçue de l’historique après interruption |
-
-Tentative B : activité visible (bulle non vide + 20 événements).
-
----
-
-## Verdict sur correctifs ATLAS-007 précédents
-
-| Correctif | Pertinence | Efficacité observée RECETTE |
-| --- | --- | --- |
-| Refus reply vide / `pilotRestitutionAdmissible` | Pertinent pour empty/whitespace | **Non déclenché** sur ces incidents (échec **type** invalide, pas chaîne vide) |
-| Diagnostics schema / `streamingNotes` | Pertinent | **Peu ou pas exposés au Pilote** sur tours `INTERRUPTED` (champs vides en DB sur échecs) |
-| CONSERVE_ONLY / owner effects | Hors chemin critique ici | N/A |
-| Troncature `prepareLiveStructuredOutput` | Pertinente pour sur-longueur | **Insuffisante** face à `replyDraft` non-string |
-
----
-
-## Causes (synthèse)
-
-| Classe | Certitude |
-| --- | --- |
-| **C1** — Validation sortie structurée OpenAI (`ModelBehaviorError` / `invalid_type` sur `replyDraft` ou `intents.*`) après contexte riche | **Certaine** (#2, #3, continuation #4) |
-| **C2** — Enchaînement **effets applicatifs réussis → continuation cognitive obligatoire** qui échoue alors que le primaire est acceptable | **Certaine** (#4) |
-| **C3** — **Projection UX** masque l’historique d’activité si pas de bulle | **Certaine** (#3) |
-| **C4** — Incident 06:16 sans obs terminale | **Probable** empty/UNAVAILABLE (famille ATLAS-007 initiale) **Indéterminé** sans payload |
-
----
-
-## Risques de régression & périmètre correctif recommandé (sans implémentation)
-
-1. **Résilience structurée** : normalisation/salvage `replyDraft` non-string + intents partiellement invalides après tools (sans affaiblir D4/D6) — tests PG sur tours outillés + continuation.
-2. **Continuation** : politique explicite quand le primaire est `COMPLETE` et effets knowledge confirmés — éviter de bloquer le Pilote sur une **deuxième** émission structurée fragile (options : restitution canonique des faits applicatifs, continuation text-only bornée, ou fusion primaire+faits si continuation échoue avec garde-fous).
-3. **UX observabilité** : rendre `turnCommandId`/historique même si `content` assistant vide.
-4. **Journal** : améliorer la surface UX des écritures acquis/synthèse (hors bug causal principal).
-
-Scénarios de non-régression proposés : message Atlas multi-intentions ; reprise après capitalisation ; tour interrompu avec consultation activité ; comparaison primaire vs continuation schema.
-
----
-
-## Requêtes SQL reproductibles (READ ONLY)
-
-```sql
--- Tours Atlas 16/12
-SELECT operation_id, status, error_category,
-       created_at AT TIME ZONE 'Europe/Paris' AS paris,
-       result_json::jsonb ->> 'semanticQualificationStatus' AS sem,
-       result_json::jsonb -> 'turnProjection' ->> 'restitutionPending' AS rest_pending
-FROM conversation_turn_commands tc
-JOIN conversations c ON c.id = tc.conversation_id
-WHERE c.project_id = 'proj_c1cb3e41-24d3-4991-8418-2a6942d0863f'
-  AND tc.created_at >= '2026-12-16'
-ORDER BY tc.created_at;
-
--- Activité par tour
-SELECT tc.operation_id, count(e.id)
-FROM conversation_turn_commands tc
-LEFT JOIN nora_activity_events e ON e.turn_command_id = tc.id
-WHERE tc.operation_id IN ('op_c96acc5f-5982-4fe9-bbe5-0d2e3e6bbc21','op_ae60cc79-f70b-47fa-b23d-8b829176c3c5')
-GROUP BY tc.operation_id;
-
--- Journal Atlas
-SELECT id, created_at AT TIME ZONE 'Europe/Paris', left(statement,80)
-FROM knowledge_acquis
-WHERE project_id = 'proj_c1cb3e41-24d3-4991-8418-2a6942d0863f'
-ORDER BY created_at DESC LIMIT 5;
-```
-
----
+- Unitaires : atlas-007, mission-continuity, activity-labels, knowledge-effect, activity banner : PASS.
+- `nora-conversational-conduct` et `nora-conversational-ownership` (PG isolé port 5433) : PASS après correction de la référence `reply`.
+- Build DEV : `geTGkSep7ghm45Cq2_Hp_`. Smoke `/login` 200.
+- RECETTE inchangée : BUILD `ZfDbVYkDQaOrtoquAX_p2`, login 200.
+- BEHAVIOR PROVEN Atlas : NOT RUN. Pas de nouveau tour Nora.
 
 ## Limites
 
-- Contenu exact du JSON fournisseur non persisté (SDK redacted) — impossible de prouver la valeur `replyDraft` rejetée.
-- Pas de nouveau LIVE / pas de rejeu du message (mandat).
-- BEHAVIOR PROVEN ATLAS-007 : **NOT RUN** · ADOPTED : **NOT**.
+- Pas de rejeu navigateur authentifié du fil Atlas (interdit par le mandat, données sur RECETTE).
+- La récupération ne couvre pas un payload SDK entièrement redacté : l'échec explicite demeure.
+- Campagne unitaire complète des 94 tests historiques non rejouée en bloc ; les suites directement touchées et la non-régression d'ownership le sont.
 
----
+## Artefacts distants
 
-## État programme
+- Code servi : https://github.com/mcleland147/sfia-workspace/commit/c09d195c6cff0189082e989a58f1f1d01a0aed41
+- Manifeste : https://github.com/mcleland147/sfia-workspace/blob/485eec7976671a876a5ee5e5bd5e4d4fd6cd65c0/sfia-review-evidence/atlas-007/manifest.json
+- Index : https://github.com/mcleland147/sfia-workspace/blob/485eec7976671a876a5ee5e5bd5e4d4fd6cd65c0/sfia-review-evidence/atlas-007/data-index.json
+- Tours : https://github.com/mcleland147/sfia-workspace/blob/485eec7976671a876a5ee5e5bd5e4d4fd6cd65c0/sfia-review-evidence/atlas-007/turns.json
+- Activité : https://github.com/mcleland147/sfia-workspace/blob/485eec7976671a876a5ee5e5bd5e4d4fd6cd65c0/sfia-review-evidence/atlas-007/activity.json
 
-ATLAS-007 **OPEN** · B1 **OPEN** (capitalisation partielle + restitution) · N04 **suspendu** · N08 **IN PROGRESS** · **NO RELEASE** · **NOT MERGED** · **NOT ADOPTED**
+## Diff intégral 70da6d640..c09d195c6
 
-## Gate Morris suivant
+```diff
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index d79b60405..9fc31c394 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,4 +1,8 @@
+-## ÉTAT COURANT — 16/12/2026 — régression CONSERVE_ONLY ATLAS-007 (DEV local, non poussé)
++## ÉTAT COURANT — 16/12/2026 — macro-lot robustesse ATLAS-007 (DEV)
++
++delivery_id ATLAS-007-ROBUSTNESS-2026-12-16. Branche `fix/next-cognitive-production-continuity`, base `70da6d640cef16777e5cbf213da026b785ae75f2`. Quatre axes, sans modification des règles de capitalisation ni du Journal : récupération bornée de `replyDraft` (champ prose unique) et conservation des intents valides indépendants ; si la continuation post-effets échoue alors que la réponse primaire est utilisable et que les faits attestés sont knowledge/pilotage (pas une identité documentaire absente), la réponse primaire reste et `restitutionPending` n'est pas levé ; l'historique d'activité reste accessible sans bulle assistant ; la présentation d'activité regroupe `d4.capitalisation` / `nora.effect.knowledge` sous « Capitalisation ». PATCH `0.0.0-dev`, NO RELEASE. RECETTE `70da6d640` / `ZfDbVYkDQaOrtoquAX_p2` non mutée. ATLAS-007 OPEN jusqu'au retest.
++
++## ÉTAT HISTORIQUE — 16/12/2026 — régression CONSERVE_ONLY ATLAS-007
 
-GO distinct sur macro-lot correctif (résilience schema + continuation + UX activité) avant reprise N04 naturelle.
+ delivery_id ATLAS-007-CONSERVE-REGRESSION-2026-12-16. Branche `fix/next-cognitive-production-continuity`. Base distant publiée `08cc4df6d` (cycle 13) — **nouveau commit local uniquement**, pas de push projet dans ce mandat. Cause : `conversationalRestitutionForEffects` bloquait `replyAllowsOwnerEffects` sur le chemin Studio `CONSERVE_ONLY_NO_PROVIDER` (replyDraft vide légitime). Correction : `isExplicitConserveOnlyOwnerTurn` (empreinte `CONSERVE_ONLY_NO_PROVIDER`) borne l’admission D4 REVISE pilote sans affaiblir ATLAS-007. Oracle `structured-output-isolation` aligné sur activité durable `nora.effect.document`. Validations : **94** tests (58 unit + 36 PG cycle 13), build `8UbTKwRNn-8Gy9kQZxoSx`. ATLAS-007 OPEN. READY FOR CHATGPT TECHNICAL REVIEW.
+
+diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
+index 3901d61ca..042dd1d08 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
+@@ -194,7 +194,8 @@ export function NoraConversation(props: {
+           {props.messages.map((m) => {
+             const isNora = m.role === "assistant";
+             const proj = isNora ? projectionByMessage.get(m.id) : undefined;
+-            if (m.systemNotice && !m.content.trim()) {
++            const showHistory = Boolean(proj?.turnCommandId && props.activityHistoryBase);
++            if (m.systemNotice && !m.content.trim() && !showHistory && !proj?.restitutionPending) {
+               return (
+                 <div
+                   key={m.id}
+@@ -207,9 +208,14 @@ export function NoraConversation(props: {
+               );
+             }
+             const showBubble = m.content.trim().length > 0 || Boolean(proj?.contractPreparation) || Boolean(proj?.bilanEffect);
+-            if (!showBubble && !proj?.restitutionPending) return null;
++            if (!showBubble && !proj?.restitutionPending && !showHistory && !(m.systemNotice && !m.content.trim())) return null;
+             return (
+               <Fragment key={m.id}>
++              {m.systemNotice && !m.content.trim() ? (
++                <div className="fig-alert" role="status" data-testid="nora-system-notice">
++                  {m.systemNotice}
++                </div>
++              ) : null}
+               {showBubble ? (
+               <article
+                 className={`fig-msg ${isNora ? "fig-msg-nora" : "fig-msg-pilot"}`}
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+index a7dfa16f2..23392d3a3 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+@@ -1227,6 +1227,48 @@ export function projectActivityPresentation(input: {
+       const missionId = detailString(event.detail, "missionId") || `mission:${event.sequence}`;
+       missionState.set(missionId, (event.status || "").toUpperCase());
+     }
++    if (
++      phase === "d4.capitalisation" ||
++      phase.startsWith("nora.effect.knowledge") ||
++      phase.startsWith("nora.effect.pilotage") ||
++      phase.startsWith("nora.effect.document")
++    ) {
++      const family = phase.startsWith("nora.effect.pilotage")
++        ? "pilotage"
++        : phase.startsWith("nora.effect.document")
++          ? "document"
++          : "knowledge";
++      const stepKey = `owner-effect:${family}`;
++      const summary = (event.summary || "").trim();
++      const generic = /capitalisation d4 exécutée/i.test(summary);
++      let step = steps.find((item) => item.key === stepKey);
++      if (!step) {
++        step = {
++          key: stepKey,
++          offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
++          state: stepState(event.status),
++          title: family === "pilotage" ? "Pilotage" : family === "document" ? "Document" : "Capitalisation",
++          description: null,
++          cognitiveTitle: null,
++          cognitivePurpose: null,
++          details: [],
++        };
++        steps.push(step);
++      }
++      if (summary && !generic && !step.details.some((detail) => detail.title === summary)) {
++        step.details.push({
++          key: `${stepKey}:${event.sequence}`,
++          title: summary.slice(0, 180),
++          coverage: (event.status || "").toUpperCase() === "FAILED" ? "FAILED" : "COMPLETE",
++          kind: "EFFECT",
++        });
++      }
++      const status = (event.status || "").toUpperCase();
++      if (status === "FAILED" || status === "UNKNOWN" || status === "LIMITED") {
++        step.state = stepState(event.status);
++      }
++      continue;
++    }
+     if (phase === "nora.operation.settled") {
+       const operationId = detailString(event.detail, "operationId");
+       const step = operationId ? byOperation.get(operationId) : undefined;
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts b/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
+index fc02afbab..b28f6eab9 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
+@@ -23,6 +23,33 @@ import { getDocumentRevision } from "@/domains/document/service";
+ /** Marker the substituted transport recognizes. Not a sentence shown to the Pilote. */
+ export const APPLICATIVE_FACTS_MARKER = "### Faits applicatifs confirmés";
+
++/**
++ * When continuation fails, a usable primary reply can stand if the only
++ * attested facts are knowledge or pilotage outcomes already projected in
++ * activity. A new document, publication or contract identity still requires
++ * the continuation (or an explicit pending) so the Pilot sees that identity.
++ */
++export function primaryReplyStandsWithoutContinuation(input: {
++  factsBlock: string;
++  primaryContent: string;
++}): boolean {
++  const primary = input.primaryContent.trim();
++  if (!primary) return false;
++  if (/status=UNKNOWN/i.test(input.factsBlock)) return false;
++  if (/activityInscription status=MISSED/.test(input.factsBlock)) return false;
++  for (const line of input.factsBlock.split("\n")) {
++    if (line.startsWith("document ") && /status=(AVAILABLE|CREATED|SAVING)/.test(line)) {
++      const id = line.match(/documentId=(\S+)/)?.[1];
++      if (!id || !primary.includes(id)) return false;
++    }
++    if (line.startsWith("publication ") && /outcome=/.test(line)) {
++      if (!/outcome=(REFUSED|NOT_EXECUTED|FAILED|REJECTED)/.test(line)) return false;
++    }
++    if (line.startsWith("contract ") && /recorded=true/.test(line)) return false;
++  }
++  return true;
++}
++
+ export type MissionStatus =
+   | "ACTIVE"
+   | "AWAITING_PILOT_ACT"
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
+index 987e72a43..1a9d59694 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
+@@ -724,6 +724,33 @@ function rejectMissingPilotRestitution(
+   return { ok: false, reason: "REPLY_EMPTY" };
+ }
+
++/**
++ * Recover replyDraft only when the prose is already a string.
++ * A one-field object { markdown|text|content: string } is the only non-string
++ * form treated as deterministic. Numbers, arrays and multi-field objects are refused.
++ */
++export function recoverReplyDraftField(value: unknown):
++  | { ok: true; text: string; recovered: boolean }
++  | { ok: false; reason: "REPLY_ABSENT" | "REPLY_NON_STRING" } {
++  if (typeof value === "string") {
++    if (value.length > REPLY_DRAFT_MAX_CHARS) return { ok: false, reason: "REPLY_ABSENT" };
++    return { ok: true, text: value, recovered: false };
++  }
++  if (value == null) return { ok: false, reason: "REPLY_ABSENT" };
++  if (typeof value === "object" && !Array.isArray(value)) {
++    const obj = value as Record<string, unknown>;
++    const keys = (["markdown", "text", "content"] as const).filter(
++      (key) => typeof obj[key] === "string" && (obj[key] as string).trim().length > 0,
++    );
++    if (keys.length === 1) {
++      const text = obj[keys[0]!] as string;
++      if (text.length > REPLY_DRAFT_MAX_CHARS) return { ok: false, reason: "REPLY_ABSENT" };
++      return { ok: true, text, recovered: true };
++    }
++  }
++  return { ok: false, reason: "REPLY_NON_STRING" };
++}
++
+ export function acceptConversationalOutput(raw: unknown):
+   | { ok: true; value: NoraTurnQualification; droppedEffects: boolean }
+   | { ok: false; reason: string } {
+@@ -735,10 +762,9 @@ export function acceptConversationalOutput(raw: unknown):
+   delete record.editorialProduction;
+   delete record.intentAdmissionRefusals;
+   delete record.documentProposalIsolation;
+-  const reply = record.replyDraft;
+-  if (typeof reply !== "string" || reply.length > REPLY_DRAFT_MAX_CHARS) {
+-    return { ok: false, reason: "REPLY_ABSENT" };
+-  }
++  const recoveredReply = recoverReplyDraftField(record.replyDraft);
++  if (!recoveredReply.ok) return { ok: false, reason: recoveredReply.reason };
++  record.replyDraft = recoveredReply.text;
+   const refused = new Map<string, string>();
+   if (Array.isArray(record.intents)) {
+     const parsed: QualifiedIntentItem[] = [];
+@@ -802,7 +828,7 @@ export function acceptConversationalOutput(raw: unknown):
+   const replyOnly = validateNoraTurnQualification({
+     schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+     status: "QUALIFIED",
+-    replyDraft: reply,
++    replyDraft: recoveredReply.text,
+     intents: [],
+     intentAdmissionRefusals: refusalRows(refused),
+   });
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
+index e3c618132..97493d0f4 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
+@@ -172,6 +172,7 @@ import {
+ import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
+ import {
+   applicativeFactsForNora,
++  primaryReplyStandsWithoutContinuation,
+   cognitiveContinueFromFacts,
+   isPublicationPathClarificationResume,
+   missionCorrelationKeys,
+@@ -5892,9 +5893,19 @@ export async function postUserMessageAndNora(
+             carriedResources = null;
+           }
+         }
++        const primaryStands = () =>
++          primaryReplyStandsWithoutContinuation({
++            factsBlock,
++            primaryContent: reply.content,
++          });
+         if (workId && !carriedResources) {
+-          continueFailedAfterEffect = true;
+-          restitutionPending = true;
++          if (primaryStands()) {
++            continueFailedAfterEffect = false;
++            restitutionPending = false;
++          } else {
++            continueFailedAfterEffect = true;
++            restitutionPending = true;
++          }
+         } else {
+         const continued = await cognitiveContinueFromFacts({
+           userText: content,
+@@ -5929,6 +5940,10 @@ export async function postUserMessageAndNora(
+           continued.qualification.status !== "UNAVAILABLE";
+         if (restitutionUsable) {
+           assistantBody = continued.content.trim();
++        } else if (primaryStands()) {
++          // Owner facts stay in durable activity. The primary cognitive reply remains.
++          continueFailedAfterEffect = false;
++          restitutionPending = false;
+         } else {
+           continueFailedAfterEffect = true;
+           restitutionPending = true;
+@@ -5939,7 +5954,7 @@ export async function postUserMessageAndNora(
+             workId,
+             state: "UNKNOWN",
+           });
+-          if (!persisted) {
++          if (!persisted && !primaryStands()) {
+             continueFailedAfterEffect = true;
+             restitutionPending = true;
+           }
+@@ -5949,17 +5964,32 @@ export async function postUserMessageAndNora(
+             workId,
+             state: "UNRECONCILED",
+           });
+-          if (!persisted) {
++          if (!persisted && !primaryStands()) {
+             continueFailedAfterEffect = true;
+             restitutionPending = true;
+           }
+         }
+         }
+       } catch {
+-        continueFailedAfterEffect = true;
+-        restitutionPending = true;
++        if (
++          primaryReplyStandsWithoutContinuation({
++            factsBlock,
++            primaryContent: reply.content,
++          })
++        ) {
++          continueFailedAfterEffect = false;
++          restitutionPending = false;
++        } else {
++          continueFailedAfterEffect = true;
++          restitutionPending = true;
++        }
+       }
+-    } else {
++    } else if (
++      !primaryReplyStandsWithoutContinuation({
++        factsBlock,
++        primaryContent: reply.content,
++      })
++    ) {
+       continueFailedAfterEffect = true;
+       restitutionPending = true;
+     }
+diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
+index 0626ade17..b163a622a 100644
+--- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
+@@ -1081,4 +1081,39 @@ describe("contextual operation titles", () => {
+     expect(html).toContain("aria-expanded=\"false\"");
+     expect(html).not.toContain("Git — README.md");
+   });
++
++  it("surfaces capitalisation in the activity chronology without duplicating internal writes", () => {
++    const view = projectActivityPresentation({
++      active: false,
++      events: [
++        {
++          sequence: 1,
++          phase: "d4.capitalisation",
++          status: "COMPLETED",
++          summary: "Capitalisation D4 exécutée",
++          detail: {},
++        },
++        {
++          sequence: 2,
++          phase: "nora.effect.knowledge",
++          status: "COMPLETED",
++          summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
++          detail: { kind: "KNOWLEDGE_EFFECT" },
++        },
++        {
++          sequence: 3,
++          phase: "nora.effect.knowledge",
++          status: "COMPLETED",
++          summary: "La mise à jour du sujet a bien été enregistrée dans le Journal.",
++          detail: { kind: "KNOWLEDGE_EFFECT" },
++        },
++      ],
++    });
++    const step = view.steps.find((item) => item.title === "Capitalisation");
++    expect(step).toBeTruthy();
++    expect(step?.details.map((detail) => detail.title)).toEqual([
++      "La connaissance capitalisée a bien été enregistrée dans le Journal.",
++      "La mise à jour du sujet a bien été enregistrée dans le Journal.",
++    ]);
++  });
+ });
+diff --git a/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts b/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts
+index e7aad32e6..5c9073a9a 100644
+--- a/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts
+@@ -119,6 +119,52 @@ describe("ATLAS-007 pilot restitution admission", () => {
+     ).toBe(false);
+   });
+
++  it("recovers a replyDraft that is a single markdown string field", () => {
++    const accepted = acceptConversationalOutput({
++      replyDraft: { markdown: "Les orientations sont retenues." },
++      intents: [],
++    });
++    expect(accepted.ok).toBe(true);
++    if (!accepted.ok) return;
++    expect(accepted.value.replyDraft).toBe("Les orientations sont retenues.");
++  });
++
++  it("refuses a non-string replyDraft that is not a single prose field", () => {
++    const accepted = acceptConversationalOutput({
++      replyDraft: { markdown: "A", text: "B" },
++      intents: [],
++    });
++    expect(accepted.ok).toBe(false);
++    if (accepted.ok) return;
++    expect(accepted.reason).toBe("REPLY_NON_STRING");
++  });
++
++  it("keeps a valid intent when a later intent has an invalid type", () => {
++    const accepted = acceptConversationalOutput({
++      replyDraft: "Voici les exemples demandés.",
++      intents: [
++        {
++          id: "keep-me",
++          capabilityId: "d4.record_knowledge",
++          mode: "REQUEST_EFFECT",
++          summary: "Acquis de maintenance",
++          parameters: {
++            knowledgeKind: "ACQUIS",
++            knowledgeStatement: "La maintenance est intégrée aux interventions ordinaires.",
++          },
++          constraints: [],
++          dependsOn: [],
++          sourceEvidence: [],
++        },
++        { id: "intents.1", capabilityId: 12, mode: "REQUEST_EFFECT" },
++      ],
++    });
++    expect(accepted.ok).toBe(true);
++    if (!accepted.ok) return;
++    expect(accepted.value.intents?.map((item) => item.id)).toEqual(["keep-me"]);
++    expect(accepted.droppedEffects).toBe(true);
++  });
++
+   it("propagates schema diagnostics into streaming notes", () => {
+     const notes = enrichStreamingNotesWithValidationDiagnostics(
+       "PROVIDER_SCHEMA_OR_OUTPUT",
+diff --git a/projects/sfia-studio-next/web/tests/unit/mission-continuity.test.ts b/projects/sfia-studio-next/web/tests/unit/mission-continuity.test.ts
+index ceb81e9ae..98f585c1a 100644
+--- a/projects/sfia-studio-next/web/tests/unit/mission-continuity.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/mission-continuity.test.ts
+@@ -4,6 +4,7 @@ import {
+   attemptIsNoraMission,
+   isNoraMissionPublicationKey,
+   missionCorrelationKeys,
++  primaryReplyStandsWithoutContinuation,
+ } from "@/domains/conversation/mission-continuity";
+
+ describe("mission-continuity helpers", () => {
+@@ -35,4 +36,47 @@ describe("mission-continuity helpers", () => {
+     expect(facts).toContain("version=2");
+     expect(facts).not.toMatch(/Résultat applicatif|J'ai |### Restitution/);
+   });
++
++  it("keeps a usable primary reply when only knowledge facts are attested", () => {
++    const facts = applicativeFactsForNora({
++      knowledge: [
++        {
++          attempted: true,
++          status: "APPLIED",
++          proposalKind: "ACQUIS",
++          ownerRef: "acq_1",
++        },
++      ],
++    });
++    expect(
++      primaryReplyStandsWithoutContinuation({
++        factsBlock: facts,
++        primaryContent: "Voici les exemples.",
++      }),
++    ).toBe(true);
++    expect(
++      primaryReplyStandsWithoutContinuation({
++        factsBlock: facts,
++        primaryContent: "",
++      }),
++    ).toBe(false);
++  });
++
++  it("still requires continuation when a new document identity is absent from the reply", () => {
++    const facts = applicativeFactsForNora({
++      document: {
++        act: "CREATE",
++        status: "AVAILABLE",
++        documentId: "doc_9",
++        revisionId: "rev_9",
++        revisionNumber: 1,
++      },
++    });
++    expect(
++      primaryReplyStandsWithoutContinuation({
++        factsBlock: facts,
++        primaryContent: "```sfia-document\n# Cadrage\n```",
++      }),
++    ).toBe(false);
++  });
+ });
+```
+
+## Programme
+
+ATLAS-007 OPEN. B1 non modifié. N04 suspendu. N08 IN PROGRESS. NO RELEASE. NOT MERGED. NOT ADOPTED. Branche projet non poussée.
