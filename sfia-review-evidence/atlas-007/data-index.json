@@ -1,0 +1,22 @@
+{
+  "code_sha": "2fae956852b876e4c48da47c5970b2464420c946",
+  "historical_unchanged_r1": "485eec7976671a876a5ee5e5bd5e4d4fd6cd65c0",
+  "files": {
+    "historical-acquis.json": {
+      "bytes": 1426,
+      "sha256": "62c1f2261be558f8fc9ae540b737ea88a8bc7774a02eb2ed4565c2ca870eac85"
+    },
+    "historical-decisions-window.json": {
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "historical-synthesis.json": {
+      "bytes": 922,
+      "sha256": "7a510332c2b8aa6c2c7268ebc189c7dfbdfb927211261a69f936e81033599f1f"
+    },
+    "post-correction-limit.json": {
+      "bytes": 669,
+      "sha256": "91e89aa7e39c25709918937f8faa2f0a0afd562527adc396589c12ae8c8e81e9"
+    }
+  }
+}

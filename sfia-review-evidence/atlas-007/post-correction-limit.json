@@ -1,0 +1,7 @@
+{
+  "kind": "post_correction_limit",
+  "code_sha": "2fae956852b876e4c48da47c5970b2464420c946",
+  "statement": "PostgreSQL integration tests roll back. No durable post-correction business rows were left to export. The historical RECETTE extracts are not results of this candidate.",
+  "browser": "Playwright tests/e2e/atlas-007-activity-without-bubble.spec.ts FAILED: project shell stayed on Chargement du contexte projet. Component render proof is in activity-labels.test.ts (history link present, no assistant bubble).",
+  "d6_window": "historical-decisions-window.json is an empty array: no human_decisions row for Atlas between 09:40 and 10:00 UTC on 2026-12-16."
+}

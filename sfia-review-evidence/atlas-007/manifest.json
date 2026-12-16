@@ -1,0 +1,17 @@
+{
+  "lane": "DEV",
+  "url": "http://127.0.0.1:3100",
+  "source_sha": "2fae956852b876e4c48da47c5970b2464420c946",
+  "parent_finish": "6d5b4874855ae4557a74231b2ca7848436c5fe9f",
+  "base": "c09d195c6cff0189082e989a58f1f1d01a0aed41",
+  "repository_tree": "c6bb24c28ad1f12898ce6705a212cf6bbadfee7c",
+  "web_tree": "3b355eaa207097ab0650660c62f83372004f2bff",
+  "build_id": "XzMqFLH4YHGexY0nmMINa",
+  "schema": "033",
+  "recette_unchanged": {
+    "sha": "70da6d640cef16777e5cbf213da026b785ae75f2",
+    "build_id": "ZfDbVYkDQaOrtoquAX_p2"
+  },
+  "browser_q3": "FAILED \u2014 project context did not finish loading on :3101",
+  "component_q3": "PASS renderToStaticMarkup history without bubble"
+}
