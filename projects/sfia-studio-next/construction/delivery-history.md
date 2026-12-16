@@ -1,6 +1,10 @@
-## ÉTAT COURANT — 16/12/2026 — closeout handoff ba31f9b69 (Git + capitalisation)
+## ÉTAT COURANT — 16/12/2026 — ATLAS Git/capitalisation RECETTE (FINAL)
 
-delivery_id GIT-CAPITALISATION-CLOSEOUT-20261216 (suite REVIEW-CORRECTIONS). Base `dea88e489`, branche `fix/next-cognitive-production-continuity`, candidat local non commité. Closeout ChatGPT : `resolveGitConsultationRecovery` (tour fermé, extension non exposée chemin SPECIALIST) ; `fitGitTextReturn` sur frontières Unicode ; sync `lastResolvedSubjectTitle` après résolution explicite (vague Alpha→Beta→implicite). Tests : `git-consultation-recovery-context`, emoji `git-text-page`, PG vague Beta. Vitest ciblé closeout 69+ tests verts ; build DEV `tOjMvhBqB79p_RXpWesIm`. Playwright capitalisation : réserve si `project-unavailable`. PATCH `0.0.0-dev`, NO RELEASE. RECETTE inchangée. Handoff L3 `29c7cb5b4` / blob `bfb8fdbc`. READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES.
+delivery_id **ATLAS-GIT-CAPITALISATION-FINAL-20261216**. Candidat consolidé [`a70fcb6c1`](https://github.com/mcleland147/sfia-workspace/commit/a70fcb6c1f0ca8a3a584de9fcfd8a9e11046c3a9) sur branche review [`sfia/review-atlas-007-dev-20261216-final`](https://github.com/mcleland147/sfia-workspace/tree/sfia/review-atlas-007-dev-20261216-final) ; commit local identique sur `fix/next-cognitive-production-continuity` (**non poussé**). Arbre web `cca2676f0c5c…`. Corrections finales : extension Git raccordée à la **surface d’outils réelle** (`consultationExtensionExposedForInvoker` + liste `tools`, pas l’allowlist seule) ; paires sujet/titre D4 via `lastResolvedSubjectId` (Alpha→IA→implicite sans titre Alpha périmé). Tests ciblés **73 PASS** ; build DEV/RECETTE worktree `UCNiZ_XNCEfUsNgBIYwdL`. **RECETTE livrée** : `http://127.0.0.1:3200`, worktree `sfia-wt-atlas-git-cap-final-20261216`, `SFIA_SOURCE_SHA=a70fcb6c1`, schéma 033, sauvegarde `recette-pre-atlas-git-cap-a70fcb6c1-20261216T173200Z.dump` (SHA-256 `b30cfffe…`). RECETTE précédente `dea88e489` / `tVc2L6H_8zUojuf9J1Diq`. Playwright capitalisation : réserve `project-unavailable`. N04 reprise Morris ; ATLAS-007/008/009 non clôturés. NO RELEASE / NOT MERGED.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — closeout handoff ba31f9b69 (Git + capitalisation)
+
+delivery_id GIT-CAPITALISATION-CLOSEOUT-20261216. Supersédé par livraison RECETTE final du même jour.
 
 ## ÉTAT HISTORIQUE — 16/12/2026 — corrections post-revue ChatGPT (Git + capitalisation)
 

@@ -473,7 +473,7 @@ Candidat local sur base `dea88e489`, non promu RECETTE dans ce cycle. Libellé L
 
 Sujet unique : titre contextualisé sur l'étape et le détail. Plusieurs sujets distincts : détails séparés par `ownerRef` ; le titre d'étape redevient `Capitalisation` générique si les titres divergent. Événements historiques sans titre : compatibles, pas de backfill. Statuts refus, conflit, partiel et inconnu inchangés.
 
-D4 maintient `lastResolvedSubjectTitle` aligné sur chaque résolution explicite de la vague (sujet + titre attestés) : un acquis implicite après bascule `subjectId` vers Beta affiche `Capitalisation — Beta`, pas un titre Alpha périmé. Preuves : PG `knowledge-activity-subject-title.pg.test.ts` (C03, vague Alpha/Beta/implicite), unitaires activité. Preuve navigateur Playwright : réservée si `project-unavailable` persiste sur :3101. Qualification LIVE post-livraison requise.
+D4 maintient la paire `lastResolvedSubjectId` / `lastResolvedSubjectTitle` : un changement de sujet sans titre restituable (ex. « IA ») invalide le titre mémorisé ; l'implicite reste sur le bon `subjectId` avec libellé neutre si besoin. Preuves : PG `knowledge-activity-subject-title.pg.test.ts` (C03, vague Alpha/Beta/implicite), unitaires activité. Preuve navigateur Playwright : réservée si `project-unavailable` persiste sur :3101. Qualification LIVE post-livraison requise.
 
 ## 21. As-built — alignement UX de l'activité, 14/12/2026
 
