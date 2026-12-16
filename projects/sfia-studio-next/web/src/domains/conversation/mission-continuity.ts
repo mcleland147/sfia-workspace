@@ -23,31 +23,81 @@ import { getDocumentRevision } from "@/domains/document/service";
 /** Marker the substituted transport recognizes. Not a sentence shown to the Pilote. */
 export const APPLICATIVE_FACTS_MARKER = "### Faits applicatifs confirmés";
 
+const OWNER_TERMINAL = new Set([
+  "AVAILABLE",
+  "APPLIED",
+  "CREATED",
+  "UPDATED",
+  "REJECTED",
+  "FORBIDDEN",
+  "FAILED",
+  "NOT_EXECUTED",
+  "SKIPPED",
+]);
+
+const PUBLICATION_CLOSED = new Set(["REFUSED", "NOT_EXECUTED", "FAILED", "REJECTED", "REFUSED_WRITE_DISABLED"]);
+
 /**
- * When continuation fails, a usable primary reply can stand if the only
- * attested facts are knowledge or pilotage outcomes already projected in
- * activity. A new document, publication or contract identity still requires
- * the continuation (or an explicit pending) so the Pilot sees that identity.
+ * Decide from structured owner results whether a further Nora generation is
+ * required. A non-empty primary reply is not enough. Technical gaps (ownership,
+ * missed activity inscription) stay visible and never clear a pending state.
  */
-export function primaryReplyStandsWithoutContinuation(input: {
-  factsBlock: string;
+export function ownerRestitutionStance(input: {
   primaryContent: string;
-}): boolean {
+  primaryStatus: string;
+  activityMissed: number;
+  ownershipHeld: boolean;
+  document?: { status?: string | null; documentId?: string | null } | null;
+  publicationAttempted?: boolean;
+  publicationOutcome?: string | null;
+  contractRecorded?: boolean;
+  knowledge?: Array<{ status?: string | null; attempted?: boolean } | null> | null;
+  pilotage?: Array<{ status?: string | null; attempted?: boolean } | null> | null;
+}): {
+  keepPrimaryWithoutContinuation: boolean;
+  continuationStillRequired: boolean;
+  technicalGap: boolean;
+} {
+  const technicalGap = !input.ownershipHeld || input.activityMissed > 0;
   const primary = input.primaryContent.trim();
-  if (!primary) return false;
-  if (/status=UNKNOWN/i.test(input.factsBlock)) return false;
-  if (/activityInscription status=MISSED/.test(input.factsBlock)) return false;
-  for (const line of input.factsBlock.split("\n")) {
-    if (line.startsWith("document ") && /status=(AVAILABLE|CREATED|SAVING)/.test(line)) {
-      const id = line.match(/documentId=(\S+)/)?.[1];
-      if (!id || !primary.includes(id)) return false;
-    }
-    if (line.startsWith("publication ") && /outcome=/.test(line)) {
-      if (!/outcome=(REFUSED|NOT_EXECUTED|FAILED|REJECTED)/.test(line)) return false;
-    }
-    if (line.startsWith("contract ") && /recorded=true/.test(line)) return false;
-  }
-  return true;
+  const primaryComplete = input.primaryStatus === "COMPLETE" && primary.length > 0;
+  const unsettled = (status: string | null | undefined, attempted: boolean | undefined) => {
+    if (attempted === false && !status) return false;
+    const st = (status ?? "").toUpperCase();
+    if (!st) return Boolean(attempted);
+    return !OWNER_TERMINAL.has(st);
+  };
+  const knowledgeOpen = (input.knowledge ?? []).some(
+    (row) => row && unsettled(row.status, row.attempted),
+  );
+  const pilotageOpen = (input.pilotage ?? []).some(
+    (row) => row && unsettled(row.status, row.attempted),
+  );
+  const docStatus = (input.document?.status ?? "").toUpperCase();
+  const documentNeedsVoice =
+    (docStatus === "AVAILABLE" || docStatus === "CREATED" || docStatus === "SAVING") &&
+    Boolean(input.document?.documentId) &&
+    !primary.includes(input.document?.documentId ?? "");
+  const publicationOutcome = (input.publicationOutcome ?? "").toUpperCase();
+  const publicationNeedsVoice =
+    Boolean(input.publicationAttempted) &&
+    publicationOutcome.length > 0 &&
+    !PUBLICATION_CLOSED.has(publicationOutcome);
+  const continuationStillRequired =
+    documentNeedsVoice ||
+    publicationNeedsVoice ||
+    Boolean(input.contractRecorded) ||
+    knowledgeOpen ||
+    pilotageOpen;
+  const hasTerminalOwnerEffect = [...(input.knowledge ?? []), ...(input.pilotage ?? [])].some(
+    (row) => row && row.attempted !== false && OWNER_TERMINAL.has((row.status ?? "").toUpperCase()),
+  );
+  return {
+    technicalGap,
+    continuationStillRequired,
+    keepPrimaryWithoutContinuation:
+      primaryComplete && !technicalGap && !continuationStillRequired && hasTerminalOwnerEffect,
+  };
 }
 
 export type MissionStatus =

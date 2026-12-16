@@ -1098,22 +1098,21 @@ describe("contextual operation titles", () => {
           phase: "nora.effect.knowledge",
           status: "COMPLETED",
           summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
-          detail: { kind: "KNOWLEDGE_EFFECT" },
+          detail: { kind: "KNOWLEDGE_EFFECT", ownerRef: "acq_1" },
         },
         {
           sequence: 3,
           phase: "nora.effect.knowledge",
-          status: "COMPLETED",
-          summary: "La mise à jour du sujet a bien été enregistrée dans le Journal.",
-          detail: { kind: "KNOWLEDGE_EFFECT" },
+          status: "LIMITED",
+          summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
+          detail: { kind: "KNOWLEDGE_EFFECT", ownerRef: "acq_2" },
         },
       ],
     });
     const step = view.steps.find((item) => item.title === "Capitalisation");
     expect(step).toBeTruthy();
-    expect(step?.details.map((detail) => detail.title)).toEqual([
-      "La connaissance capitalisée a bien été enregistrée dans le Journal.",
-      "La mise à jour du sujet a bien été enregistrée dans le Journal.",
-    ]);
+    expect(step?.description).toContain("Journal");
+    expect(step?.details.map((detail) => detail.coverage)).toEqual(["CONFIRMED", "LIMITED"]);
+    expect(step?.details).toHaveLength(2);
   });
 });

@@ -1196,7 +1196,15 @@ export function bindLiveStructuredOutputGuard(agent: {
         salvagedRaw = null;
       }
       const salvaged = acceptConversationalOutput(salvagedRaw);
-      if (salvaged.ok && salvaged.value.replyDraft.trim()) {
+      const salvageReasons = salvaged.ok
+        ? (salvaged.value.intentAdmissionRefusals ?? []).map((row) => row.reason)
+        : [];
+      const salvageIsBounded =
+        salvaged.ok &&
+        salvageReasons.every(
+          (reason) => reason === "SCHEMA_INVALID" || reason.startsWith("DOCUMENT_PROPOSAL_INVALID"),
+        );
+      if (salvaged.ok && salvaged.value.replyDraft.trim() && salvageIsBounded) {
         capture.recoveredLocallyValid = true;
         capture.locallyValid = false;
         capture.rule = salvaged.droppedEffects

@@ -726,8 +726,9 @@ function rejectMissingPilotRestitution(
 
 /**
  * Recover replyDraft only when the prose is already a string.
- * A one-field object { markdown|text|content: string } is the only non-string
- * form treated as deterministic. Numbers, arrays and multi-field objects are refused.
+ * The only non-string form accepted is an object whose single own property
+ * is markdown, text or content, and whose value is a non-empty string.
+ * Extra fields, numbers, arrays and multi-field objects are refused.
  */
 export function recoverReplyDraftField(value: unknown):
   | { ok: true; text: string; recovered: boolean }
@@ -739,14 +740,18 @@ export function recoverReplyDraftField(value: unknown):
   if (value == null) return { ok: false, reason: "REPLY_ABSENT" };
   if (typeof value === "object" && !Array.isArray(value)) {
     const obj = value as Record<string, unknown>;
-    const keys = (["markdown", "text", "content"] as const).filter(
-      (key) => typeof obj[key] === "string" && (obj[key] as string).trim().length > 0,
-    );
-    if (keys.length === 1) {
-      const text = obj[keys[0]!] as string;
-      if (text.length > REPLY_DRAFT_MAX_CHARS) return { ok: false, reason: "REPLY_ABSENT" };
-      return { ok: true, text, recovered: true };
+    const ownKeys = Object.keys(obj);
+    if (ownKeys.length !== 1) return { ok: false, reason: "REPLY_NON_STRING" };
+    const key = ownKeys[0]!;
+    if (key !== "markdown" && key !== "text" && key !== "content") {
+      return { ok: false, reason: "REPLY_NON_STRING" };
     }
+    const text = obj[key];
+    if (typeof text !== "string" || text.trim().length === 0) {
+      return { ok: false, reason: "REPLY_NON_STRING" };
+    }
+    if (text.length > REPLY_DRAFT_MAX_CHARS) return { ok: false, reason: "REPLY_ABSENT" };
+    return { ok: true, text, recovered: true };
   }
   return { ok: false, reason: "REPLY_NON_STRING" };
 }
@@ -784,6 +789,9 @@ export function acceptConversationalOutput(raw: unknown):
   if ("documentProposal" in record && record.documentProposal != null) {
     const parsed = DocumentProposalSchema.safeParse(record.documentProposal);
     if (!parsed.success) {
+      if (record.documentSource != null) {
+        return { ok: false, reason: "DOCUMENT_SOURCE_AND_PROPOSAL_CONFLICT" };
+      }
       delete record.documentProposal;
       refused.set("documentProposal", "DOCUMENT_PROPOSAL_INVALID");
     }
@@ -795,12 +803,7 @@ export function acceptConversationalOutput(raw: unknown):
     preserveServerEditorialNotes: true,
   });
   if (!validated.ok && validated.reason === "DOCUMENT_SOURCE_AND_PROPOSAL_CONFLICT") {
-    delete record.documentProposal;
-    refused.set("documentProposal", validated.reason);
-    record.intentAdmissionRefusals = refusalRows(refused);
-    validated = validateNoraTurnQualification(record, {
-      preserveServerEditorialNotes: true,
-    });
+    return { ok: false, reason: validated.reason };
   }
   if (validated.ok) {
     dropUndiagnosedRefusals(validated.value, refused.keys());
@@ -833,8 +836,8 @@ export function acceptConversationalOutput(raw: unknown):
     intentAdmissionRefusals: refusalRows(refused),
   });
   if (!replyOnly.ok) return { ok: false, reason: "REPLY_UNUSABLE" };
-  const restitution = rejectMissingPilotRestitution(replyOnly.value);
-  if (!restitution.ok) return { ok: false, reason: restitution.reason };
+  const replyRestitution = rejectMissingPilotRestitution(replyOnly.value);
+  if (!replyRestitution.ok) return { ok: false, reason: replyRestitution.reason };
   return { ok: true, value: replyOnly.value, droppedEffects: refused.size > 0 };
 }
 

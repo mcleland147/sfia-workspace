@@ -172,7 +172,7 @@ import {
 import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
 import {
   applicativeFactsForNora,
-  primaryReplyStandsWithoutContinuation,
+  ownerRestitutionStance,
   cognitiveContinueFromFacts,
   isPublicationPathClarificationResume,
   missionCorrelationKeys,
@@ -5863,6 +5863,22 @@ export async function postUserMessageAndNora(
         contract: contractPreparation,
         activityMissed: activityMissedCount,
       });
+  const restitutionStance = ownerRestitutionStance({
+    primaryContent: reply.content,
+    primaryStatus: reply.status,
+    activityMissed: activityMissedCount,
+    ownershipHeld: !ownershipLostBeforeD4,
+    document: documentSave
+      ? { status: documentSave.status, documentId: documentSave.documentId ?? null }
+      : documentEffectForAck
+        ? { status: documentEffectForAck.status, documentId: documentEffectForAck.documentId ?? null }
+        : null,
+    publicationAttempted: Boolean(publicationEffectView?.attempted),
+    publicationOutcome: publicationEffectView?.outcome ?? null,
+    contractRecorded: Boolean(contractPreparation?.recorded),
+    knowledge: knowledgeEffectRecords,
+    pilotage: pilotageEffectRecords,
+  });
   if (!ownershipLostBeforeD4 && factsBlock.trim()) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       try {
@@ -5893,19 +5909,9 @@ export async function postUserMessageAndNora(
             carriedResources = null;
           }
         }
-        const primaryStands = () =>
-          primaryReplyStandsWithoutContinuation({
-            factsBlock,
-            primaryContent: reply.content,
-          });
         if (workId && !carriedResources) {
-          if (primaryStands()) {
-            continueFailedAfterEffect = false;
-            restitutionPending = false;
-          } else {
-            continueFailedAfterEffect = true;
-            restitutionPending = true;
-          }
+          continueFailedAfterEffect = true;
+          restitutionPending = true;
         } else {
         const continued = await cognitiveContinueFromFacts({
           userText: content,
@@ -5940,8 +5946,10 @@ export async function postUserMessageAndNora(
           continued.qualification.status !== "UNAVAILABLE";
         if (restitutionUsable) {
           assistantBody = continued.content.trim();
-        } else if (primaryStands()) {
-          // Owner facts stay in durable activity. The primary cognitive reply remains.
+        } else if (
+          restitutionStance.keepPrimaryWithoutContinuation &&
+          !restitutionStance.technicalGap
+        ) {
           continueFailedAfterEffect = false;
           restitutionPending = false;
         } else {
@@ -5954,7 +5962,7 @@ export async function postUserMessageAndNora(
             workId,
             state: "UNKNOWN",
           });
-          if (!persisted && !primaryStands()) {
+          if (!persisted) {
             continueFailedAfterEffect = true;
             restitutionPending = true;
           }
@@ -5964,32 +5972,17 @@ export async function postUserMessageAndNora(
             workId,
             state: "UNRECONCILED",
           });
-          if (!persisted && !primaryStands()) {
+          if (!persisted) {
             continueFailedAfterEffect = true;
             restitutionPending = true;
           }
         }
         }
       } catch {
-        if (
-          primaryReplyStandsWithoutContinuation({
-            factsBlock,
-            primaryContent: reply.content,
-          })
-        ) {
-          continueFailedAfterEffect = false;
-          restitutionPending = false;
-        } else {
-          continueFailedAfterEffect = true;
-          restitutionPending = true;
-        }
+        continueFailedAfterEffect = true;
+        restitutionPending = true;
       }
-    } else if (
-      !primaryReplyStandsWithoutContinuation({
-        factsBlock,
-        primaryContent: reply.content,
-      })
-    ) {
+    } else {
       continueFailedAfterEffect = true;
       restitutionPending = true;
     }

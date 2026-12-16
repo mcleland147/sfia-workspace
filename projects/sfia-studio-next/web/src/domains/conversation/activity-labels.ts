@@ -1028,6 +1028,16 @@ function allocationFactFromAdmission(
   return fact;
 }
 
+function effectCoverage(status: string | null | undefined): string {
+  const value = (status || "").toUpperCase();
+  if (value === "COMPLETED" || value === "AVAILABLE" || value === "APPLIED") return "CONFIRMED";
+  if (value === "FAILED" || value === "REJECTED" || value === "FORBIDDEN") return "REFUSED";
+  if (value === "LIMITED" || value === "PARTIAL") return "LIMITED";
+  if (value === "NOT_EXECUTED" || value === "SKIPPED") return "NOT_EXECUTED";
+  if (value === "UNKNOWN") return "UNKNOWN";
+  return "UNKNOWN";
+}
+
 function stepState(status: string | null | undefined): ActivityPresentationStep["state"] {
   const value = (status || "").toUpperCase();
   if (value === "FAILED" || value === "DENIED") return "failed";
@@ -1241,6 +1251,8 @@ export function projectActivityPresentation(input: {
       const stepKey = `owner-effect:${family}`;
       const summary = (event.summary || "").trim();
       const generic = /capitalisation d4 exécutée/i.test(summary);
+      const ownerRef = detailString(event.detail, "ownerRef");
+      const identity = ownerRef || `${phase}:${event.sequence}`;
       let step = steps.find((item) => item.key === stepKey);
       if (!step) {
         step = {
@@ -1255,17 +1267,19 @@ export function projectActivityPresentation(input: {
         };
         steps.push(step);
       }
-      if (summary && !generic && !step.details.some((detail) => detail.title === summary)) {
+      const coverage = effectCoverage(event.status);
+      if (summary && !generic && !step.details.some((detail) => detail.key.endsWith(`:${identity}`))) {
         step.details.push({
-          key: `${stepKey}:${event.sequence}`,
+          key: `${stepKey}:${identity}`,
           title: summary.slice(0, 180),
-          coverage: (event.status || "").toUpperCase() === "FAILED" ? "FAILED" : "COMPLETE",
+          coverage,
           kind: "EFFECT",
         });
+        if (!step.description) step.description = summary.slice(0, 180);
       }
       const status = (event.status || "").toUpperCase();
-      if (status === "FAILED" || status === "UNKNOWN" || status === "LIMITED") {
-        step.state = stepState(event.status);
+      if (status === "FAILED" || status === "UNKNOWN" || status === "LIMITED" || status === "REJECTED") {
+        step.state = stepState(status === "REJECTED" ? "FAILED" : event.status);
       }
       continue;
     }
@@ -1322,6 +1336,11 @@ export function projectActivityPresentation(input: {
       steps.push(step);
       if (operationId) byOperation.set(operationId, step);
     }
+  }
+
+  for (const step of steps) {
+    if (!step.key.startsWith("owner-effect:") || step.details.length > 0 || step.description) continue;
+    step.description = "Effet propriétaire signalé — détail métier non fourni.";
   }
 
   const ambiguous = ambiguousSourceNames([...factsByStep.values()].flat());

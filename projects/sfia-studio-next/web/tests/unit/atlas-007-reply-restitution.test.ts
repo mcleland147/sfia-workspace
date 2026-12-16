@@ -10,7 +10,7 @@ import {
 } from "@/domains/conversation/semantic-qualification";
 import { REPLY_DRAFT_MAX_CHARS } from "@/domains/conversation/conversational-composition/derive-text";
 import { isExplicitConserveOnlyOwnerTurn } from "@/domains/conversation/document-candidate";
-import { enrichStreamingNotesWithValidationDiagnostics } from "@/domains/conversation/nora-adapter";
+import { bindLiveStructuredOutputGuard, enrichStreamingNotesWithValidationDiagnostics } from "@/domains/conversation/nora-adapter";
 import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -129,14 +129,32 @@ describe("ATLAS-007 pilot restitution admission", () => {
     expect(accepted.value.replyDraft).toBe("Les orientations sont retenues.");
   });
 
-  it("refuses a non-string replyDraft that is not a single prose field", () => {
+  it("refuses a replyDraft object that carries any extra field", () => {
     const accepted = acceptConversationalOutput({
-      replyDraft: { markdown: "A", text: "B" },
+      replyDraft: { markdown: "Texte déjà produit.", note: "" },
       intents: [],
     });
     expect(accepted.ok).toBe(false);
     if (accepted.ok) return;
     expect(accepted.reason).toBe("REPLY_NON_STRING");
+  });
+
+  it("recovers a single-field replyDraft at the SDK output guard", () => {
+    const agent = {
+      processFinalOutput(_output: string): unknown {
+        throw new Error("Invalid output type");
+      },
+    };
+    bindLiveStructuredOutputGuard(agent);
+    const value = agent.processFinalOutput(
+      JSON.stringify({
+        schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+        status: "QUALIFIED",
+        replyDraft: { markdown: "Texte déjà produit par Nora." },
+        intents: [],
+      }),
+    ) as { replyDraft?: string };
+    expect(value.replyDraft).toBe("Texte déjà produit par Nora.");
   });
 
   it("keeps a valid intent when a later intent has an invalid type", () => {

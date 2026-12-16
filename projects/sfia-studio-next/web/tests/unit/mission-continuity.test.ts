@@ -4,7 +4,7 @@ import {
   attemptIsNoraMission,
   isNoraMissionPublicationKey,
   missionCorrelationKeys,
-  primaryReplyStandsWithoutContinuation,
+  ownerRestitutionStance,
 } from "@/domains/conversation/mission-continuity";
 
 describe("mission-continuity helpers", () => {
@@ -37,46 +37,58 @@ describe("mission-continuity helpers", () => {
     expect(facts).not.toMatch(/Résultat applicatif|J'ai |### Restitution/);
   });
 
-  it("keeps a usable primary reply when only knowledge facts are attested", () => {
-    const facts = applicativeFactsForNora({
-      knowledge: [
-        {
-          attempted: true,
-          status: "APPLIED",
-          proposalKind: "ACQUIS",
-          ownerRef: "acq_1",
-        },
-      ],
+  it("keeps a usable primary reply when knowledge effects are terminal and inscribed", () => {
+    const stance = ownerRestitutionStance({
+      primaryContent: "Voici les exemples.",
+      primaryStatus: "COMPLETE",
+      activityMissed: 0,
+      ownershipHeld: true,
+      knowledge: [{ attempted: true, status: "APPLIED" }],
     });
+    expect(stance.keepPrimaryWithoutContinuation).toBe(true);
+    expect(stance.technicalGap).toBe(false);
+    expect(stance.continuationStillRequired).toBe(false);
+  });
+
+  it("does not hide a technical gap or an unknown owner result behind the primary reply", () => {
     expect(
-      primaryReplyStandsWithoutContinuation({
-        factsBlock: facts,
+      ownerRestitutionStance({
         primaryContent: "Voici les exemples.",
-      }),
+        primaryStatus: "COMPLETE",
+        activityMissed: 1,
+        ownershipHeld: true,
+        knowledge: [{ attempted: true, status: "APPLIED" }],
+      }).keepPrimaryWithoutContinuation,
+    ).toBe(false);
+    expect(
+      ownerRestitutionStance({
+        primaryContent: "Voici les exemples.",
+        primaryStatus: "COMPLETE",
+        activityMissed: 0,
+        ownershipHeld: false,
+        knowledge: [{ attempted: true, status: "APPLIED" }],
+      }).technicalGap,
     ).toBe(true);
     expect(
-      primaryReplyStandsWithoutContinuation({
-        factsBlock: facts,
-        primaryContent: "",
-      }),
-    ).toBe(false);
+      ownerRestitutionStance({
+        primaryContent: "Voici les exemples.",
+        primaryStatus: "COMPLETE",
+        activityMissed: 0,
+        ownershipHeld: true,
+        knowledge: [{ attempted: true, status: "UNKNOWN" }],
+      }).continuationStillRequired,
+    ).toBe(true);
   });
 
   it("still requires continuation when a new document identity is absent from the reply", () => {
-    const facts = applicativeFactsForNora({
-      document: {
-        act: "CREATE",
-        status: "AVAILABLE",
-        documentId: "doc_9",
-        revisionId: "rev_9",
-        revisionNumber: 1,
-      },
+    const stance = ownerRestitutionStance({
+      primaryContent: "```sfia-document\n# Cadrage\n```",
+      primaryStatus: "COMPLETE",
+      activityMissed: 0,
+      ownershipHeld: true,
+      document: { status: "AVAILABLE", documentId: "doc_9" },
     });
-    expect(
-      primaryReplyStandsWithoutContinuation({
-        factsBlock: facts,
-        primaryContent: "```sfia-document\n# Cadrage\n```",
-      }),
-    ).toBe(false);
+    expect(stance.keepPrimaryWithoutContinuation).toBe(false);
+    expect(stance.continuationStillRequired).toBe(true);
   });
 });
