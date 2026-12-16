@@ -406,7 +406,9 @@ export function NoraConversation(props: {
           ) : null}
           {props.activity === "error" ? (
             <div className="fig-alert" role="alert" data-testid="nora-activity-error">
-              La réponse de Nora a été interrompue. Aucune mutation n&apos;est relancée automatiquement. L&apos;intention d&apos;effet reste ouverte.
+              {props.unresolvedPending
+                ? "La réponse de Nora a été interrompue. Aucune mutation n&apos;est relancée automatiquement. L&apos;intention d&apos;effet reste ouverte."
+                : "La réponse de Nora a été interrompue. Aucune mutation n&apos;a été enregistrée. Vous pouvez reprendre votre échange."}
             </div>
           ) : null}
         </div>

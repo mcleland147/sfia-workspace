@@ -28,6 +28,12 @@ export function interruptionActivityNotice(
   if (/TECHNICAL_SEGMENT_BOUNDARY/.test(n)) {
     return "La qualification structurée n'a pas pu être achevée pour ce segment. La suite de la conduite s'est interrompue côté Studio ; reprenez ou choisissez une autre poursuite si proposée.";
   }
+  if (/QUALIFICATION_REPLY_EMPTY|REPLY_EMPTY/.test(n)) {
+    return "Nora n'a produit aucune restitution exploitable pour ce tour. Aucune réponse n'a été écrite à sa place.";
+  }
+  if (/QUALIFICATION_REPLY_WHITESPACE_ONLY|REPLY_WHITESPACE_ONLY/.test(n)) {
+    return "La restitution structurée était vide. Aucune réponse n'a été écrite à la place de Nora.";
+  }
   if (/PROVIDER_SCHEMA_OR_OUTPUT|QUALIFICATION_/.test(n)) {
     return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
   }

@@ -693,6 +693,36 @@ function peelBrokenDependencies(
   return kept;
 }
 
+/** Pilot-visible restitution after validation / canonical section derive. */
+export function pilotRestitutionText(q: NoraTurnQualification): string {
+  return (q.replyDraft ?? "").trim();
+}
+
+/** Typed document body may carry the restitution when Studio materializes D4 separately. */
+export function hasMaterializedDocumentRestitution(q: NoraTurnQualification): boolean {
+  const proposal = q.documentProposal;
+  if (!proposal || typeof proposal !== "object") return false;
+  const text = (proposal as { contentMarkdown?: string }).contentMarkdown?.trim() ?? "";
+  return text.length > 0;
+}
+
+export function pilotRestitutionAdmissible(q: NoraTurnQualification): boolean {
+  if (q.status === "UNAVAILABLE") return false;
+  return pilotRestitutionText(q).length > 0 || hasMaterializedDocumentRestitution(q);
+}
+
+function rejectMissingPilotRestitution(
+  q: NoraTurnQualification,
+): { ok: true } | { ok: false; reason: string } {
+  if (pilotRestitutionText(q).length > 0) return { ok: true };
+  if (hasMaterializedDocumentRestitution(q)) return { ok: true };
+  const raw = q.replyDraft ?? "";
+  if (typeof raw === "string" && raw.length > 0 && raw.trim().length === 0) {
+    return { ok: false, reason: "REPLY_WHITESPACE_ONLY" };
+  }
+  return { ok: false, reason: "REPLY_EMPTY" };
+}
+
 export function acceptConversationalOutput(raw: unknown):
   | { ok: true; value: NoraTurnQualification; droppedEffects: boolean }
   | { ok: false; reason: string } {
@@ -700,7 +730,6 @@ export function acceptConversationalOutput(raw: unknown):
     return { ok: false, reason: "NOT_OBJECT" };
   }
   const record = { ...(raw as Record<string, unknown>) };
-  delete record.visualComposition;
   delete record.editorialProduction;
   delete record.intentAdmissionRefusals;
   delete record.documentProposalIsolation;
@@ -747,6 +776,8 @@ export function acceptConversationalOutput(raw: unknown):
   }
   if (validated.ok) {
     dropUndiagnosedRefusals(validated.value, refused.keys());
+    const restitution = rejectMissingPilotRestitution(validated.value);
+    if (!restitution.ok) return { ok: false, reason: restitution.reason };
     return {
       ok: true,
       value: validated.value,
@@ -762,6 +793,8 @@ export function acceptConversationalOutput(raw: unknown):
   const blocked = NoraTurnQualificationSchema.safeParse(record);
   if (blocked.success) {
     dropUndiagnosedRefusals(blocked.data, refused.keys());
+    const restitution = rejectMissingPilotRestitution(blocked.data);
+    if (!restitution.ok) return { ok: false, reason: restitution.reason };
     return { ok: true, value: blocked.data, droppedEffects: true };
   }
   const replyOnly = validateNoraTurnQualification({
@@ -772,6 +805,8 @@ export function acceptConversationalOutput(raw: unknown):
     intentAdmissionRefusals: refusalRows(refused),
   });
   if (!replyOnly.ok) return { ok: false, reason: "REPLY_UNUSABLE" };
+  const restitution = rejectMissingPilotRestitution(replyOnly.value);
+  if (!restitution.ok) return { ok: false, reason: restitution.reason };
   return { ok: true, value: replyOnly.value, droppedEffects: refused.size > 0 };
 }
 
