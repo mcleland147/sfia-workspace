@@ -1,65 +1,51 @@
-# ATLAS-007 — Candidat intégration pour revue ChatGPT (cycle 13)
+# ATLAS-007 — Correction régression CONSERVE_ONLY (DEV local)
 
-Date et heure du rapport : 2026-12-16 10:14 CET (2026-12-16T09:14:00Z UTC)
-Cycle : 13 — PR readiness (publication candidat uniquement, **pas de PR ouverte**)
-delivery_id : ATLAS-007-CANDIDATE-INTEGRATION-2026-12-16
-Verdict cycle : **CANDIDATE PUSHED — REVIEW WITH RESERVES**
+Date et heure : 2026-12-16 10:21 CET
+Cycle : 8 — Delivery corrective (régression cycle 13)
+delivery_id : ATLAS-007-CONSERVE-REGRESSION-2026-12-16
+Verdict : **READY FOR CHATGPT TECHNICAL REVIEW**
 
 ## Instruction ChatGPT
 
-Relire sur GitHub le commit projet `08cc4df6d`, le diff consolidé ci-dessous, les résultats de contrôles et ce handoff **autonome** (sans en-tête du premier livrable 06:42). Arbitrer PR et promotion RECETTE distinctement.
+Vérifier le diff `70da6d640` depuis le candidat publié `08cc4df6d`, la chaîne causale, les **94/94** tests et la conservation des garde-fous ATLAS-007 avant GO push projet / PR / RECETTE.
 
-## Identité candidat
+## Identité Git
 
 | Champ | Valeur |
 | --- | --- |
-| Repository | `mcleland147/sfia-workspace` |
-| Branche projet | `fix/next-cognitive-production-continuity` |
-| **SHA candidat (local = distant après push)** | **`08cc4df6d629a85b1cedc75aa2559b0818ee0536`** |
-| Historique | `3ccaeee1b` → `cb00708f2` → `08cc4df6d` |
-| `origin/main` | `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` |
-| Arbre candidat | `82a37b831c0ceb62d98f44bff9fb1e8b42fa4b54` |
-| Handoff précédent (finition doc) | `cac5c1ce6…` (remplacé par ce rapport) |
+| HEAD local (nouveau) | **`70da6d640cef16777e5cbf213da026b785ae75f2`** |
+| Remote projet (inchangé ce mandat) | `08cc4df6d629a85b1cedc75aa2559b0818ee0536` |
+| Historique ATLAS-007 | `3ccaeee1b` → `cb00708f2` → `08cc4df6d` → **`70da6d640`** |
+| Handoff cycle 13 | `92755bfb…` |
 
-## Publication Git (Morris GO push — exécuté)
+**Aucun push branche projet** dans ce mandat.
 
-```
-git push origin fix/next-cognitive-production-continuity
-# To https://github.com/mcleland147/sfia-workspace.git
-# 3ccaeee1b..08cc4df6d  fix/next-cognitive-production-continuity -> fix/next-cognitive-production-continuity
-```
+## Chaîne causale (confirmée)
 
-Vérification : `git ls-remote origin refs/heads/fix/next-cognitive-production-continuity` → `08cc4df6d629a85b1cedc75aa2559b0818ee0536`.
+1. `buildConserveOnlyQualification()` : `QUALIFIED` + `d4.revise_document` + `replyDraft=""` (volontaire).
+2. Chemin `conserveOnly` dans `service.ts` : tour `deterministic-fixture`, notes `CONSERVE_ONLY_NO_PROVIDER`, sans appel fournisseur.
+3. Depuis `08cc4df6d`, `replyAllowsOwnerEffects` exigeait `conversationalRestitutionForEffects` (reply non vide).
+4. Bloc D4 conserve (empreinte incorrecte, puis nominal V2) **jamais atteint** → `documentSave.reason` undefined au refus.
+5. **Ce n’était pas un oracle obsolète** sur `ml5-conserve-only-nominal.pg.test.ts`.
 
-**Aucun** commit produit supplémentaire, amend, merge, PR ni modification de `main`.
+## Correction
 
-## Environnements
+- `isExplicitConserveOnlyOwnerTurn()` : empreinte Studio `CONSERVE_ONLY_NO_PROVIDER` uniquement.
+- `replyAllowsOwnerEffects` : `conversationalRestitutionForEffects || explicitConserveOnlyOwnerCommand`.
+- **Pas** d’assouplissement pour capitalisation (`replyAllowsKnowledgeEffects` inchangé).
+- Oracle `structured-output-isolation` : refus documentaire vérifié sur **`nora.effect.document` LIMITED** (summary), pas dans le corps assistant (règle service L5775).
 
-| Lane | Source / BUILD | Port | Touché |
-| --- | --- | --- | --- |
-| DEV contrôles | candidat `08cc4df6d`, BUILD `_uu-6wLIkzOzhl7zeFmTr` (build cycle 13) | 3100 | tests/build only |
-| RECETTE | `78ab76967…`, BUILD `ShxbfWI1hel12IQm8rJ3U` | 3200 | **inchangée** (pas de deploy, DB, runtime) |
+## Validations (après correction)
 
-Version technique `0.0.0-dev`, PATCH, **NO RELEASE**.
+### Avant — reproduction
 
-## Causalité deux incidents (RECETTE — lecture seule)
+`ml5-conserve-only-nominal` : `documentSave.reason` undefined · `structured-output-isolation` : phrase absente du corps assistant.
 
-**Incident 1 — `tcmd_d68d8a32` (~06:16)** : appel fournisseur **réussi** (24k in / 4k out, 0 outil), `replyDraft` vide → pas de restitution pilote.
-
-**Incident 2 — `tcmd_8755ca04` (~06:32)** : consultations D4 multiples, usage **uncertain**, `PROVIDER_SCHEMA_OR_OUTPUT` → frontière qualification structurée. **Chemin Zod précis non établi** (payload non persisté).
-
-Symptôme UI commun ; mécanismes distincts. **BEHAVIOR PROVEN RECETTE non acquis.**
-
-## Traitement des six écarts ChatGPT (finition `08cc4df6d`)
-
-E1 diagnostic incident 2 + notes `zod_path`/`validation_hint` · E2 LIVE `min(1)` + troncature `prepare` · E3 `pilotRestitutionAdmissible` reply-only + garde `service.ts` · E4 gel E05 `visualComposition` strip · E5 `tool_calls_observed` réel · E6 bannière neutre.
-
-## Validations exécutées (cycle 13, code `08cc4df6d`)
-
-### Commande — 58 tests unitaires ciblés
+### Après — commande unique
 
 ```
-cd projects/sfia-studio-next/web && npx vitest run \
+cd projects/sfia-studio-next/web
+STUDIO_DEV_TEST_LOGIN=1 npx vitest run \
   tests/unit/atlas-007-reply-restitution.test.ts \
   tests/unit/ml5-structured-output-failure.test.ts \
   tests/unit/nora-conversational-conduct.test.ts \
@@ -67,204 +53,174 @@ cd projects/sfia-studio-next/web && npx vitest run \
   tests/unit/cognitive-saturated-attachment.test.ts \
   tests/unit/ml5-c24-dossier-attachment-continuity.test.ts \
   tests/unit/nora-activity-error-banner.test.ts \
-  --reporter=verbose
-```
-
-**Résultat : Test Files 7 passed (7) · Tests 58 passed (58)** — durée ~2,8 s.
-
-Répartition attestée :
-- ATLAS-007 : **9** (`atlas-007-reply-restitution.test.ts`)
-- ML5 structured output : **17** (`ml5-structured-output-failure.test.ts`)
-- conversational conduct : **15** (`nora-conversational-conduct.test.ts`)
-- attachment ATLAS-004 : **16** (eligibility 7 + saturated 2 + c24 7)
-- bannière : **1**
-
-### Build et lint
-
-```
-npm run build   # OK — BUILD_ID _uu-6wLIkzOzhl7zeFmTr
-npm run lint    # OK — avertissements préexistants hors delta uniquement
-```
-
-Typecheck global non exécuté (hors périmètre cycle 13 ; nombreuses erreurs préexistantes hors delta signalées en cycles antérieurs).
-
-### Intégration D4 / capitalisation (PG DEV isolé)
-
-```
-STUDIO_DEV_TEST_LOGIN=1 npx vitest run \
+  tests/integration/ml5-conserve-only-nominal.pg.test.ts \
+  tests/integration/structured-output-isolation.pg.test.ts \
   tests/integration/ml4c-s05-idempotence-knowledge.pg.test.ts \
   tests/integration/ml5-documentary-autonomy.pg.test.ts \
   tests/integration/ml2-knowledge-documents.pg.test.ts \
   tests/integration/nora-conversational-ownership.pg.test.ts \
   tests/integration/ml4c-document-command.pg.test.ts \
-  tests/integration/structured-output-isolation.pg.test.ts \
-  tests/integration/ml5-conserve-only-nominal.pg.test.ts \
   --reporter=verbose
 ```
 
-**Résultat : Test Files 5 passed | 2 failed (7) · Tests 33 passed | 2 failed (35).**
+**Résultat : Test Files 14 passed · Tests 94 passed** (58 unit + 36 PG).
 
-Invariants **passés** (extraits) :
-- `structured-output-isolation` : `documentSave.status=NOT_EXECUTED`, pas de document en base, effet knowledge **COMPLETED**, tour `COMPLETE`.
-- `ml4c-s05-idempotence-knowledge`, `ml5-documentary-autonomy`, `ml2-knowledge-documents`, `nora-conversational-ownership`, `ml4c-document-command` : **PASS**.
+`npm run build` OK — BUILD_ID **`8UbTKwRNn-8Gy9kQZxoSx`**
 
-**Échecs / réserves (non bloquants push revue ; oracles affichage)** :
-1. `structured-output-isolation.pg.test.ts` — assertion texte assistant `"n'a pas été retenue"` absente du corps persisté (effets D4/knowledge conformes aux assertions structurelles).
-2. `ml5-conserve-only-nominal.pg.test.ts` — `documentSave.reason` **undefined** alors que `status≠AVAILABLE` (oracle champ reason, pas régression autorité constatée).
-
-**Limite explicite** : aucun test PG dédié nommé pour `conversationalRestitutionForEffects` ; la preuve service repose sur les PG ci-dessus + tests unitaires d’admission. **Pas de preuve d’intégration exhaustive service.ts isolée.**
-
-## Fichier nouveau — contenu intégral
-
-### `projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts`
-
-```typescript
-import { describe, expect, it } from "vitest";
-import {
-  acceptConversationalOutput,
-  hasTypedDocumentProposalBody,
-  NoraTurnQualificationLiveOutputSchema,
-  pilotRestitutionAdmissible,
-  pilotRestitutionText,
-  prepareLiveStructuredOutput,
-  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-} from "@/domains/conversation/semantic-qualification";
-import { REPLY_DRAFT_MAX_CHARS } from "@/domains/conversation/conversational-composition/derive-text";
-import { enrichStreamingNotesWithValidationDiagnostics } from "@/domains/conversation/nora-adapter";
-import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
-describe("ATLAS-007 pilot restitution admission", () => {
-  it("rejects an empty replyDraft after provider-shaped output", () => {
-    const accepted = acceptConversationalOutput({
-      replyDraft: "",
-      intents: [],
-    });
-    expect(accepted.ok).toBe(false);
-    if (accepted.ok) return;
-    expect(accepted.reason).toBe("REPLY_EMPTY");
-  });
-
-  it("rejects whitespace-only replyDraft", () => {
-    const accepted = acceptConversationalOutput({
-      replyDraft: "   \n\t  ",
-      intents: [],
-    });
-    expect(accepted.ok).toBe(false);
-    if (accepted.ok) return;
-    expect(accepted.reason).toBe("REPLY_WHITESPACE_ONLY");
-  });
-
-  it("does not treat documentProposal alone as conversational restitution", () => {
-    const q = {
-      schemaVersion: "ml4c-sem-qual-v1" as const,
-      status: "QUALIFIED" as const,
-      replyDraft: "",
-      intents: [],
-      documentProposal: {
-        title: "Brief",
-        contentMarkdown: "# Section\nCorps documentaire.",
-      },
-    };
-    expect(hasTypedDocumentProposalBody(q)).toBe(true);
-    expect(pilotRestitutionAdmissible(q)).toBe(false);
-    const accepted = acceptConversationalOutput({
-      replyDraft: "",
-      documentProposal: q.documentProposal,
-      intents: [],
-    });
-    expect(accepted.ok).toBe(false);
-  });
-
-  it("accepts a valid reply with a receivable knowledge intent", () => {
-    const accepted = acceptConversationalOutput({
-      replyDraft: "Voici l'analyse demandée.",
-      intents: [
-        {
-          id: "cap-1",
-          capabilityId: "d4.create_knowledge_item",
-          mode: "REQUEST_EFFECT",
-          parameters: { title: "Note", bodyMarkdown: "Contenu" },
-          dependsOn: [],
-        },
-      ],
-    });
-    expect(accepted.ok).toBe(true);
-    if (!accepted.ok) return;
-    expect(pilotRestitutionAdmissible(accepted.value)).toBe(true);
-    expect(pilotRestitutionText(accepted.value)).toContain("analyse");
-  });
-
-  it("maps REPLY_EMPTY to a pilot-facing interruption notice", () => {
-    const notice = interruptionActivityNotice("QUALIFICATION_REPLY_EMPTY", false);
-    expect(notice).toMatch(/aucune restitution/i);
-    expect(notice).not.toMatch(/intention d'effet/i);
-  });
-
-  it("LIVE output schema requires non-empty replyDraft", () => {
-    const parsed = NoraTurnQualificationLiveOutputSchema.safeParse({
-      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-      status: "QUALIFIED",
-      replyDraft: "",
-    });
-    expect(parsed.success).toBe(false);
-  });
-
-  it("prepareLiveStructuredOutput soft-truncates oversized replyDraft", () => {
-    const huge = "x".repeat(REPLY_DRAFT_MAX_CHARS + 500);
-    const prepared = prepareLiveStructuredOutput({
-      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-      status: "QUALIFIED",
-      replyDraft: huge,
-    });
-    const text = (prepared.value as { replyDraft?: string }).replyDraft ?? "";
-    expect(text.length).toBe(REPLY_DRAFT_MAX_CHARS);
-    const live = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
-    expect(live.success).toBe(true);
-  });
-
-  it("propagates schema diagnostics into streaming notes", () => {
-    const notes = enrichStreamingNotesWithValidationDiagnostics(
-      "PROVIDER_SCHEMA_OR_OUTPUT",
-      { path: "replyDraft", rule: "too_big", sdkRedacted: false } as never,
-      {
-        zod_issue_path: "replyDraft",
-        validation_rule_hint: "max_length",
-        error_kind: "structured_output_schema_validation",
-      } as never,
-    );
-    expect(notes).toContain("zod_path:replyDraft");
-    expect(notes).toContain("validation_hint:max_length");
-    expect(
-      interruptionActivityNotice(notes, false),
-    ).toMatch(/validée pour ce tour/i);
-  });
-});
-
-describe("Nora activity error banner — pending effect copy", () => {
-  it("branches copy on unresolvedPending without unproven mutation claims", () => {
-    const src = readFileSync(
-      join(process.cwd(), "src/components/figma/NoraConversation.tsx"),
-      "utf8",
-    );
-    expect(src).toMatch(/unresolvedPending/);
-    expect(src).toMatch(/intention d’effet reste ouverte/);
-    expect(src).not.toMatch(/mutation n.&apos;a été enregistrée/);
-    expect(src).not.toMatch(/Aucune mutation n&apos;a été enregistrée/);
-  });
-});
-```
-
-## Diff consolidé (`3ccaeee1b` → `08cc4df6d`)
+## Diff exact (`08cc4df6d` → `70da6d640`)
 
 ```diff
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index b5c4d0de0..347da59f1 100644
+index 347da59f1..d79b60405 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,3 +1,11 @@
-+## ÉTAT COURANT — 16/12/2026 — finition ATLAS-007 post-revue ChatGPT (DEV candidat)
+@@ -1,4 +1,8 @@
+-## ÉTAT COURANT — 16/12/2026 — finition ATLAS-007 post-revue ChatGPT (DEV candidat)
++## ÉTAT COURANT — 16/12/2026 — régression CONSERVE_ONLY ATLAS-007 (DEV local, non poussé)
++
++delivery_id ATLAS-007-CONSERVE-REGRESSION-2026-12-16. Branche `fix/next-cognitive-production-continuity`. Base distant publiée `08cc4df6d` (cycle 13) — **nouveau commit local uniquement**, pas de push projet dans ce mandat. Cause : `conversationalRestitutionForEffects` bloquait `replyAllowsOwnerEffects` sur le chemin Studio `CONSERVE_ONLY_NO_PROVIDER` (replyDraft vide légitime). Correction : `isExplicitConserveOnlyOwnerTurn` (empreinte `CONSERVE_ONLY_NO_PROVIDER`) borne l’admission D4 REVISE pilote sans affaiblir ATLAS-007. Oracle `structured-output-isolation` aligné sur activité durable `nora.effect.document`. Validations : **94** tests (58 unit + 36 PG cycle 13), build `8UbTKwRNn-8Gy9kQZxoSx`. ATLAS-007 OPEN. READY FOR CHATGPT TECHNICAL REVIEW.
++
++## ÉTAT HISTORIQUE — 16/12/2026 — finition ATLAS-007 post-revue ChatGPT (DEV candidat publié)
+
+ delivery_id ATLAS-007-FINISH-2026-12-16. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Historique : `3ccaeee1b…`, correctif intermédiaire `cb00708f2…`. Finition : gel E05 rétabli (`delete visualComposition` à l’admission) ; `pilotRestitutionAdmissible` = reply pilote uniquement (pas de faux COMPLETE sur `documentProposal`) ; LIVE `replyDraft.min(1)` + soft-troncature `prepareLiveStructuredOutput` ; diagnostics `zod_path` / `validation_hint` / `error_kind` dans `streamingNotes` ; `tool_calls_observed` réel sur `restitution_rejected` ; garde D3 `conversationalRestitutionForEffects` pour capitalisation/D4 ; bannière sans claim « aucune mutation » non prouvé. Incident 2 RECETTE (`tcmd_8755ca04`, ~06:32) : échec post-outils (`PROVIDER_SCHEMA_OR_OUTPUT`, usage `uncertain`, 88k in / ~4,8k out, 3+ lectures D4) — cause racine champ non persistée ; traitement par normalisation reply oversized + traçabilité schéma (re-test requis). Incident 1 : reply vide après succès fournisseur (24k in). PATCH `0.0.0-dev`, NO RELEASE, RECETTE inchangée (`78ab76967…`, BUILD `ShxbfWI1hel12IQm8rJ3U`). ATLAS-007 **OPEN** — retest Morris. READY FOR CHATGPT TECHNICAL REVIEW — NOT MERGED, pas de push projet.
+
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/document-candidate.ts b/projects/sfia-studio-next/web/src/domains/conversation/document-candidate.ts
+index dc82c11f0..848ebaf99 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/document-candidate.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/document-candidate.ts
+@@ -63,6 +63,22 @@ export function isConserveProposalTransmit(text: string): boolean {
+  * D — conserve-only qualification: REVISE intent for the focused document
+  * without a new provider investigation. Body authority remains the sealed pdoc.
+  */
++/**
++ * Studio-built conserve path: explicit Pilote command + sealed pdoc, no Nora generation.
++ * Distinct from conversational restitution admission (ATLAS-007).
++ */
++export function isExplicitConserveOnlyOwnerTurn(reply: {
++  mode?: string;
++  attempts?: Array<{ notes?: string | null }>;
++}): boolean {
++  return (
++    reply.mode === "deterministic-fixture" &&
++    (reply.attempts ?? []).some((a) =>
++      String(a.notes ?? "").includes("CONSERVE_ONLY_NO_PROVIDER"),
++    )
++  );
++}
++
+ export function buildConserveOnlyQualification(input: {
+   documentId: string;
+   documentTitle?: string | null;
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
+index 050763c4b..e3c618132 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
+@@ -69,6 +69,7 @@ import {
+ import {
+   DOC_CONSERVE_PROPOSAL,
+   buildConserveOnlyQualification,
++  isExplicitConserveOnlyOwnerTurn,
+   isConserveProposalTransmit,
+   isHistoricalSourceChoiceTransmit,
+   loadHistoricalSourceAuthorization,
+@@ -4038,9 +4039,12 @@ export async function postUserMessageAndNora(
+   // C17: segment-limit suspension keeps work SUSPENDED (honest) but may still
+   // carry a complete document fence for D4 — do not require conversational COMPLETE.
+   const interruptedWithDocument = interruptedWithDocumentEarly;
++  const explicitConserveOnlyOwnerCommand = isExplicitConserveOnlyOwnerTurn(reply);
+   const replyAllowsOwnerEffects =
+     allowOwnerEffects &&
+-    ((reply.status === "COMPLETE" && conversationalRestitutionForEffects) || interruptedWithDocument);
++    ((reply.status === "COMPLETE" &&
++      (conversationalRestitutionForEffects || explicitConserveOnlyOwnerCommand)) ||
++      interruptedWithDocument);
+
+   if (replyAllowsOwnerEffects) {
+     if (turnRaceHooks.beforeD4Effect) {
+diff --git a/projects/sfia-studio-next/web/tests/integration/structured-output-isolation.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/structured-output-isolation.pg.test.ts
+index c6405b543..723987543 100644
+--- a/projects/sfia-studio-next/web/tests/integration/structured-output-isolation.pg.test.ts
++++ b/projects/sfia-studio-next/web/tests/integration/structured-output-isolation.pg.test.ts
+@@ -273,12 +273,18 @@ describe("structured output isolation (PG)", () => {
+       .select({
+         phase: noraActivityEvents.phase,
+         status: noraActivityEvents.status,
++        summary: noraActivityEvents.summary,
+       })
+       .from(noraActivityEvents)
+       .where(eq(noraActivityEvents.turnCommandId, turn.turnCommandId ?? ""));
+-    expect(activity.some((row) => row.phase === "nora.effect.document" && row.status === "LIMITED")).toBe(
+-      true,
+-    );
++    expect(
++      activity.some(
++        (row) =>
++          row.phase === "nora.effect.document" &&
++          row.status === "LIMITED" &&
++          row.summary.includes("n'a pas été retenue"),
++      ),
++    ).toBe(true);
+     expect(activity.some((row) => row.phase === "nora.effect.document" && row.status === "COMPLETED")).toBe(
+       false,
+     );
+@@ -291,7 +297,7 @@ describe("structured output isolation (PG)", () => {
+     const messages = await listMessages(pilotId, prep.id);
+     const assistant = messages.filter((message) => message.role === "assistant").map((message) => message.content).join("\n");
+     expect(assistant).toContain(REPLY);
+-    expect(assistant).toContain("n'a pas été retenue");
++    expect(assistant).not.toContain("n'a pas été retenue");
+     expect(assistant).not.toContain(FORBIDDEN);
+
+     const works = await db
+diff --git a/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts b/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts
+index 10e51f404..e7aad32e6 100644
+--- a/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts
+@@ -9,6 +9,7 @@ import {
+   SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+ } from "@/domains/conversation/semantic-qualification";
+ import { REPLY_DRAFT_MAX_CHARS } from "@/domains/conversation/conversational-composition/derive-text";
++import { isExplicitConserveOnlyOwnerTurn } from "@/domains/conversation/document-candidate";
+ import { enrichStreamingNotesWithValidationDiagnostics } from "@/domains/conversation/nora-adapter";
+ import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
+ import { readFileSync } from "node:fs";
+@@ -103,6 +104,21 @@ describe("ATLAS-007 pilot restitution admission", () => {
+     expect(live.success).toBe(true);
+   });
+
++  it("detects explicit CONSERVE_ONLY owner command without Nora reply", () => {
++    expect(
++      isExplicitConserveOnlyOwnerTurn({
++        mode: "deterministic-fixture",
++        attempts: [{ notes: "CONSERVE_ONLY_NO_PROVIDER" }],
++      }),
++    ).toBe(true);
++    expect(
++      isExplicitConserveOnlyOwnerTurn({
++        mode: "deterministic-fixture",
++        attempts: [{ notes: "structured_non_stream_finalOutput" }],
++      }),
++    ).toBe(false);
++  });
++
+   it("propagates schema diagnostics into streaming notes", () => {
+     const notes = enrichStreamingNotesWithValidationDiagnostics(
+       "PROVIDER_SCHEMA_OR_OUTPUT",
+```
+
+## Diff consolidé ATLAS-007 (`3ccaeee1b` → `70da6d640`)
+
+```diff
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index b5c4d0de0..d79b60405 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,3 +1,15 @@
++## ÉTAT COURANT — 16/12/2026 — régression CONSERVE_ONLY ATLAS-007 (DEV local, non poussé)
++
++delivery_id ATLAS-007-CONSERVE-REGRESSION-2026-12-16. Branche `fix/next-cognitive-production-continuity`. Base distant publiée `08cc4df6d` (cycle 13) — **nouveau commit local uniquement**, pas de push projet dans ce mandat. Cause : `conversationalRestitutionForEffects` bloquait `replyAllowsOwnerEffects` sur le chemin Studio `CONSERVE_ONLY_NO_PROVIDER` (replyDraft vide légitime). Correction : `isExplicitConserveOnlyOwnerTurn` (empreinte `CONSERVE_ONLY_NO_PROVIDER`) borne l’admission D4 REVISE pilote sans affaiblir ATLAS-007. Oracle `structured-output-isolation` aligné sur activité durable `nora.effect.document`. Validations : **94** tests (58 unit + 36 PG cycle 13), build `8UbTKwRNn-8Gy9kQZxoSx`. ATLAS-007 OPEN. READY FOR CHATGPT TECHNICAL REVIEW.
++
++## ÉTAT HISTORIQUE — 16/12/2026 — finition ATLAS-007 post-revue ChatGPT (DEV candidat publié)
 +
 +delivery_id ATLAS-007-FINISH-2026-12-16. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Historique : `3ccaeee1b…`, correctif intermédiaire `cb00708f2…`. Finition : gel E05 rétabli (`delete visualComposition` à l’admission) ; `pilotRestitutionAdmissible` = reply pilote uniquement (pas de faux COMPLETE sur `documentProposal`) ; LIVE `replyDraft.min(1)` + soft-troncature `prepareLiveStructuredOutput` ; diagnostics `zod_path` / `validation_hint` / `error_kind` dans `streamingNotes` ; `tool_calls_observed` réel sur `restitution_rejected` ; garde D3 `conversationalRestitutionForEffects` pour capitalisation/D4 ; bannière sans claim « aucune mutation » non prouvé. Incident 2 RECETTE (`tcmd_8755ca04`, ~06:32) : échec post-outils (`PROVIDER_SCHEMA_OR_OUTPUT`, usage `uncertain`, 88k in / ~4,8k out, 3+ lectures D4) — cause racine champ non persistée ; traitement par normalisation reply oversized + traçabilité schéma (re-test requis). Incident 1 : reply vide après succès fournisseur (24k in). PATCH `0.0.0-dev`, NO RELEASE, RECETTE inchangée (`78ab76967…`, BUILD `ShxbfWI1hel12IQm8rJ3U`). ATLAS-007 **OPEN** — retest Morris. READY FOR CHATGPT TECHNICAL REVIEW — NOT MERGED, pas de push projet.
 +
@@ -290,6 +246,33 @@ index cc6b16547..3901d61ca 100644
              </div>
            ) : null}
          </div>
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/document-candidate.ts b/projects/sfia-studio-next/web/src/domains/conversation/document-candidate.ts
+index dc82c11f0..848ebaf99 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/document-candidate.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/document-candidate.ts
+@@ -63,6 +63,22 @@ export function isConserveProposalTransmit(text: string): boolean {
+  * D — conserve-only qualification: REVISE intent for the focused document
+  * without a new provider investigation. Body authority remains the sealed pdoc.
+  */
++/**
++ * Studio-built conserve path: explicit Pilote command + sealed pdoc, no Nora generation.
++ * Distinct from conversational restitution admission (ATLAS-007).
++ */
++export function isExplicitConserveOnlyOwnerTurn(reply: {
++  mode?: string;
++  attempts?: Array<{ notes?: string | null }>;
++}): boolean {
++  return (
++    reply.mode === "deterministic-fixture" &&
++    (reply.attempts ?? []).some((a) =>
++      String(a.notes ?? "").includes("CONSERVE_ONLY_NO_PROVIDER"),
++    )
++  );
++}
++
+ export function buildConserveOnlyQualification(input: {
+   documentId: string;
+   documentTitle?: string | null;
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
 index b179bbf28..79a70fdd8 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
@@ -542,10 +525,18 @@ index 6d7aafb50..987e72a43 100644
    const isolated = isolateInvalidDocumentProposal(record);
    const proposalChanged = record.documentProposal !== beforeProposal;
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 29ec48e23..050763c4b 100644
+index 29ec48e23..e3c618132 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -3044,8 +3044,13 @@ export async function postUserMessageAndNora(
+@@ -69,6 +69,7 @@ import {
+ import {
+   DOC_CONSERVE_PROPOSAL,
+   buildConserveOnlyQualification,
++  isExplicitConserveOnlyOwnerTurn,
+   isConserveProposalTransmit,
+   isHistoricalSourceChoiceTransmit,
+   loadHistoricalSourceAuthorization,
+@@ -3044,8 +3045,13 @@ export async function postUserMessageAndNora(
      reply.status === "INTERRUPTED" &&
      Boolean(cognitiveWorkMeta?.suspended) &&
      extractContractualDocumentProposal(reply.content).ok;
@@ -560,12 +551,17 @@ index 29ec48e23..050763c4b 100644
 
    if (
      allowOwnerEffects &&
-@@ -4035,7 +4040,7 @@ export async function postUserMessageAndNora(
+@@ -4033,9 +4039,12 @@ export async function postUserMessageAndNora(
+   // C17: segment-limit suspension keeps work SUSPENDED (honest) but may still
+   // carry a complete document fence for D4 — do not require conversational COMPLETE.
    const interruptedWithDocument = interruptedWithDocumentEarly;
++  const explicitConserveOnlyOwnerCommand = isExplicitConserveOnlyOwnerTurn(reply);
    const replyAllowsOwnerEffects =
      allowOwnerEffects &&
 -    (reply.status === "COMPLETE" || interruptedWithDocument);
-+    ((reply.status === "COMPLETE" && conversationalRestitutionForEffects) || interruptedWithDocument);
++    ((reply.status === "COMPLETE" &&
++      (conversationalRestitutionForEffects || explicitConserveOnlyOwnerCommand)) ||
++      interruptedWithDocument);
 
    if (replyAllowsOwnerEffects) {
      if (turnRaceHooks.beforeD4Effect) {
@@ -591,12 +587,47 @@ index 91e34dadb..473bffb7b 100644
      return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
    }
    if (/restitution_reserve|ProviderEmissionRefused|RESTITUTION_RESERVE/.test(n)) {
+diff --git a/projects/sfia-studio-next/web/tests/integration/structured-output-isolation.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/structured-output-isolation.pg.test.ts
+index c6405b543..723987543 100644
+--- a/projects/sfia-studio-next/web/tests/integration/structured-output-isolation.pg.test.ts
++++ b/projects/sfia-studio-next/web/tests/integration/structured-output-isolation.pg.test.ts
+@@ -273,12 +273,18 @@ describe("structured output isolation (PG)", () => {
+       .select({
+         phase: noraActivityEvents.phase,
+         status: noraActivityEvents.status,
++        summary: noraActivityEvents.summary,
+       })
+       .from(noraActivityEvents)
+       .where(eq(noraActivityEvents.turnCommandId, turn.turnCommandId ?? ""));
+-    expect(activity.some((row) => row.phase === "nora.effect.document" && row.status === "LIMITED")).toBe(
+-      true,
+-    );
++    expect(
++      activity.some(
++        (row) =>
++          row.phase === "nora.effect.document" &&
++          row.status === "LIMITED" &&
++          row.summary.includes("n'a pas été retenue"),
++      ),
++    ).toBe(true);
+     expect(activity.some((row) => row.phase === "nora.effect.document" && row.status === "COMPLETED")).toBe(
+       false,
+     );
+@@ -291,7 +297,7 @@ describe("structured output isolation (PG)", () => {
+     const messages = await listMessages(pilotId, prep.id);
+     const assistant = messages.filter((message) => message.role === "assistant").map((message) => message.content).join("\n");
+     expect(assistant).toContain(REPLY);
+-    expect(assistant).toContain("n'a pas été retenue");
++    expect(assistant).not.toContain("n'a pas été retenue");
+     expect(assistant).not.toContain(FORBIDDEN);
+
+     const works = await db
 diff --git a/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts b/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts
 new file mode 100644
-index 000000000..10e51f404
+index 000000000..e7aad32e6
 --- /dev/null
 +++ b/projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,151 @@
 +import { describe, expect, it } from "vitest";
 +import {
 +  acceptConversationalOutput,
@@ -608,6 +639,7 @@ index 000000000..10e51f404
 +  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
 +} from "@/domains/conversation/semantic-qualification";
 +import { REPLY_DRAFT_MAX_CHARS } from "@/domains/conversation/conversational-composition/derive-text";
++import { isExplicitConserveOnlyOwnerTurn } from "@/domains/conversation/document-candidate";
 +import { enrichStreamingNotesWithValidationDiagnostics } from "@/domains/conversation/nora-adapter";
 +import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
 +import { readFileSync } from "node:fs";
@@ -702,6 +734,21 @@ index 000000000..10e51f404
 +    expect(live.success).toBe(true);
 +  });
 +
++  it("detects explicit CONSERVE_ONLY owner command without Nora reply", () => {
++    expect(
++      isExplicitConserveOnlyOwnerTurn({
++        mode: "deterministic-fixture",
++        attempts: [{ notes: "CONSERVE_ONLY_NO_PROVIDER" }],
++      }),
++    ).toBe(true);
++    expect(
++      isExplicitConserveOnlyOwnerTurn({
++        mode: "deterministic-fixture",
++        attempts: [{ notes: "structured_non_stream_finalOutput" }],
++      }),
++    ).toBe(false);
++  });
++
 +  it("propagates schema diagnostics into streaming notes", () => {
 +    const notes = enrichStreamingNotesWithValidationDiagnostics(
 +      "PROVIDER_SCHEMA_OR_OUTPUT",
@@ -771,20 +818,8 @@ index 56ff838c9..1b0895d8a 100644
  function intent(id: string, dependsOn: string[] = []) {
 ```
 
-## Programme et gates
+## Programme
 
-| Item | État |
-| --- | --- |
-| ATLAS-007 | **OPEN** (retest RECETTE Morris après PR/promotion distincts) |
-| B1 | OPEN |
-| N04 | Suspendu |
-| N08 | IN PROGRESS |
-| PR / merge / RECETTE / release | **Non exécutés** — attendre Morris |
+ATLAS-007 OPEN · B1 OPEN · N04 suspendu · NO RELEASE · NOT MERGED
 
-## Prochaine décision Morris
-
-1. Revue ChatGPT sur candidat distant `08cc4df6d`.
-2. GO PR distinct.
-3. GO promotion RECETTE distinct + retest naturel N04.
-
-FAKE/REAL : DETERMINISTIC PROVEN dans périmètre tests ci-dessus uniquement.
+Prochaine décision Morris : revue ChatGPT → **push projet** `70da6d640` (GO distinct) → PR / RECETTE.
