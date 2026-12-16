@@ -36,14 +36,14 @@ export const ATTACHMENT_PROBE_INSTRUCTIONS = [
   "relation=MATERIAL_CHANGE si l'objectif change assez pour une nouvelle enveloppe, y compris une production documentaire gouvernée capitalisant des acquis antérieurs.",
   "relation=UNRELATED si la demande ne concerne pas les travaux candidats.",
   "relation=CLARIFY seulement si la relation reste réellement ambiguë.",
-  "proposedCognitiveWorkId : l'identifiant candidat lorsque relation=CONTINUE vise un travail précis.",
+  "proposedCognitiveWorkId : pour CONTINUE, le travail à poursuivre ; pour MATERIAL_CHANGE, le travail source dont capitaliser les acquis sans reprendre son enveloppe.",
   "Si aucun identifiant ne s'applique, omets proposedCognitiveWorkId ou envoie null. N'invente pas d'identifiant.",
   "N'émets pas cognitiveWorkRelation. Ce nom appartient à un autre contrat.",
 ].join("\n");
 
 export const ATTACHMENT_PROBE_CANDIDATE_CONTRACT = [
   "Contrat exclusif : relation=CONTINUE|INDEPENDENT|CLARIFY|MATERIAL_CHANGE|UNRELATED.",
-  "proposedCognitiveWorkId seulement si relation=CONTINUE vise un identifiant de cette liste.",
+  "proposedCognitiveWorkId pour relation=CONTINUE ou MATERIAL_CHANGE (source d'acquis), jamais pour INDEPENDENT ni UNRELATED.",
   "Omets proposedCognitiveWorkId, ou envoie null, s'il n'y a pas d'identifiant.",
   "N'émets pas cognitiveWorkRelation.",
 ].join("\n");
@@ -85,18 +85,62 @@ export function qualifiedAttachment(input: {
   };
 }
 
+export type AttachmentResumeContext = {
+  projectId?: string | null;
+  preparationId?: string | null;
+  /** Set from full preparation catalog — COMPLETE project works count even if not in an active slice. */
+  hasProjectScopedWork?: boolean;
+};
+
 /**
  * Prep-only OPEN works without project_id stay valid while the preparation is still sas-only.
  * Once at least one project-scoped work exists for the active project, stale prep-only OPEN
  * orphans must not be offered as resume targets (Atlas cgw_6705c715 class).
  */
+export function preparationHasProjectScopedWork(
+  works: Array<{ projectId?: string | null; preparationId?: string }>,
+  projectId: string | null | undefined,
+  preparationId?: string | null,
+): boolean {
+  const project = projectId?.trim() || null;
+  if (!project) return false;
+  return works.some(
+    (work) =>
+      work.projectId === project &&
+      (!preparationId || !work.preparationId || work.preparationId === preparationId),
+  );
+}
+
+export function buildAttachmentResumeContext(
+  works: Array<{ projectId?: string | null; preparationId?: string }>,
+  input: { projectId?: string | null; preparationId: string },
+): AttachmentResumeContext {
+  const projectId = input.projectId?.trim() || null;
+  return {
+    projectId,
+    preparationId: input.preparationId,
+    hasProjectScopedWork: preparationHasProjectScopedWork(works, projectId, input.preparationId),
+  };
+}
+
+const ACTIVE_ATTACHMENT_STATUSES = new Set(["OPEN", "RUNNING", "SUSPENDED"]);
+
+/** Active-only slice, with project orphan rule computed from the full preparation catalog. */
+export function activeWorksEligibleForAttachmentResume<
+  T extends { id: string; status: string; projectId?: string | null },
+>(catalogWorks: T[], ctx: AttachmentResumeContext): T[] {
+  const active = catalogWorks.filter((work) => ACTIVE_ATTACHMENT_STATUSES.has(work.status));
+  return filterWorksEligibleForAttachmentResume(active, ctx) as T[];
+}
+
 export function filterWorksEligibleForAttachmentResume(
   works: Array<{ id: string; status: string; projectId?: string | null }>,
-  ctx: { projectId?: string | null },
+  ctx: AttachmentResumeContext,
 ): Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }> {
   const projectId = ctx.projectId?.trim() || null;
   if (!projectId) return works;
-  const hasProjectScoped = works.some((work) => work.projectId === projectId);
+  const hasProjectScoped =
+    ctx.hasProjectScopedWork ?? works.some((work) => work.projectId === projectId);
   return works.filter((work) => {
     if (work.projectId === projectId) return true;
     if (work.projectId && work.projectId !== projectId) return false;
@@ -104,11 +148,6 @@ export function filterWorksEligibleForAttachmentResume(
     return work.status !== "OPEN";
   });
 }
-
-export type AttachmentResumeContext = {
-  projectId?: string | null;
-  preparationId?: string | null;
-};
 
 /** Resume / claim target must pass project-scoped eligibility, not only id equality. */
 export function findWorkEligibleForAttachmentResume<
@@ -121,7 +160,7 @@ export function findWorkEligibleForAttachmentResume<
   const hit = works.find((work) => work.id === workId);
   if (!hit) return null;
   if (ctx.preparationId && hit.preparationId !== ctx.preparationId) return null;
-  const eligible = filterWorksEligibleForAttachmentResume(works, { projectId: ctx.projectId });
+  const eligible = filterWorksEligibleForAttachmentResume(works, ctx);
   if (!eligible.some((work) => work.id === workId)) return null;
   return hit;
 }
@@ -159,13 +198,18 @@ export function mergeQualificationForAttachment(
 export function attachmentResumeChoices(input: {
   userText: string;
   works: Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }>;
+  catalogWorks?: Array<{ id: string; status: string; projectId?: string | null; preparationId?: string }>;
   projectId?: string | null;
+  preparationId?: string | null;
 }): NonNullable<NoraTurnQualification["continueChoices"]> {
   const text = input.userText.trim();
   if (!text) return [];
-  const eligible = filterWorksEligibleForAttachmentResume(input.works, {
+  const catalog = input.catalogWorks ?? input.works;
+  const ctx = buildAttachmentResumeContext(catalog, {
     projectId: input.projectId,
+    preparationId: input.preparationId ?? "",
   });
+  const eligible = filterWorksEligibleForAttachmentResume(input.works, ctx);
   const choices: NonNullable<NoraTurnQualification["continueChoices"]> = [
     {
       id: "attach_independent",
@@ -193,7 +237,9 @@ export function attachmentResumeChoices(input: {
 export function attachmentLimitQualification(input: {
   userText: string;
   works: Array<{ id: string; status: string; objective?: string | null; projectId?: string | null }>;
+  catalogWorks?: Array<{ id: string; status: string; projectId?: string | null; preparationId?: string }>;
   projectId?: string | null;
+  preparationId?: string | null;
   kind: "technical" | "clarify";
 }): NoraTurnQualification {
   return {
@@ -212,7 +258,9 @@ export function attachmentLimitQualification(input: {
     continueChoices: attachmentResumeChoices({
       userText: input.userText,
       works: input.works,
+      catalogWorks: input.catalogWorks,
       projectId: input.projectId,
+      preparationId: input.preparationId,
     }),
   };
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  activeWorksEligibleForAttachmentResume,
   attachmentResumeChoices,
+  buildAttachmentResumeContext,
   filterWorksEligibleForAttachmentResume,
   findWorkEligibleForAttachmentResume,
   resolveProvenanceParentId,
@@ -47,14 +49,33 @@ describe("cognitive work attachment resume eligibility", () => {
     expect(findWorkEligibleForAttachmentResume(works, "cgw_live", { preparationId: "prep_a", projectId: "proj_a" })?.id).toBe("cgw_live");
   });
 
+  it("excludes orphan OPEN from active slice when COMPLETE project work exists (pre-filter gap)", () => {
+    const catalog = [
+      { id: "cgw_complete", status: "COMPLETE", projectId: "proj_a", preparationId: "prep_a" },
+      { id: "cgw_orphan", status: "OPEN", projectId: null, preparationId: "prep_a", objective: "Sas" },
+    ];
+    const ctx = buildAttachmentResumeContext(catalog, { projectId: "proj_a", preparationId: "prep_a" });
+    const active = activeWorksEligibleForAttachmentResume(catalog, ctx);
+    expect(active).toHaveLength(0);
+    const wronglyScoped = filterWorksEligibleForAttachmentResume(
+      catalog.filter((w) => w.status === "OPEN"),
+      { projectId: "proj_a" },
+    );
+    expect(wronglyScoped).toHaveLength(1);
+    expect(activeWorksEligibleForAttachmentResume(catalog, ctx)).toHaveLength(0);
+  });
+
   it("does not offer orphan prep work when a project-scoped work is present", () => {
+    const catalog = [
+      { id: "cgw_orphan", status: "OPEN", projectId: null, objective: "Démarrer Atlas", preparationId: "prep_a" },
+      { id: "cgw_live", status: "RUNNING", projectId: "proj_a", objective: "Investigation Atlas", preparationId: "prep_a" },
+    ];
     const choices = attachmentResumeChoices({
       userText: "Produire un dossier",
       projectId: "proj_a",
-      works: [
-        { id: "cgw_orphan", status: "OPEN", projectId: null, objective: "Démarrer Atlas" },
-        { id: "cgw_live", status: "RUNNING", projectId: "proj_a", objective: "Investigation Atlas" },
-      ],
+      preparationId: "prep_a",
+      catalogWorks: catalog,
+      works: catalog.filter((w) => w.status === "OPEN" || w.status === "RUNNING"),
     });
     expect(choices.map((c) => c.label)).toEqual(
       expect.arrayContaining([

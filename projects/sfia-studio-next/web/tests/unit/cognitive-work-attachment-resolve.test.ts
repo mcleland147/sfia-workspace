@@ -59,7 +59,6 @@ describe("resolveCognitiveWorkAttachment integration", () => {
       pilotId: "pilot",
       preparationId: "prep",
       projectId: "proj",
-      attachmentProbePass: true,
       qualification: {
         schemaVersion: "ml4c-sem-qual-v1",
         status: "QUALIFIED",
@@ -99,5 +98,100 @@ describe("resolveCognitiveWorkAttachment integration", () => {
     });
     expect(decision.needsClarify).toBe(true);
     expect(decision.reason).toBe("EXPLICIT_WORK_OUT_OF_SCOPE");
+  });
+
+  it("does not auto-select orphan OPEN when only COMPLETE work is project-scoped", async () => {
+    listCognitiveWorksForPreparation.mockResolvedValue([
+      {
+        ...saturatedWork(),
+        id: "cgw_complete",
+        status: "COMPLETE",
+        resources: { segmentCalls: 4, inputTokens: 50_000, outputTokens: 10_000 },
+      },
+      {
+        ...saturatedWork(),
+        id: "cgw_orphan",
+        projectId: null,
+        status: "OPEN",
+        resources: { segmentCalls: 1, inputTokens: 1000, outputTokens: 200 },
+      },
+    ]);
+    const decision = await resolveCognitiveWorkAttachment({
+      pilotId: "pilot",
+      preparationId: "prep",
+      projectId: "proj",
+      qualification: {
+        schemaVersion: "ml4c-sem-qual-v1",
+        status: "QUALIFIED",
+        goal: "",
+        projectIntention: "",
+        desiredOutcome: "",
+        initialScope: "",
+        proposedProjectName: "",
+        intents: [],
+        clarifications: [],
+        replyDraft: "",
+        cognitiveWorkRelation: "CONTINUE",
+      },
+    });
+    expect(decision.workId).toBeUndefined();
+    expect(decision.forceNew).toBe(true);
+    expect(decision.reason).toBe("NEW_OR_NEEDS_SEMANTIC_RELATION");
+  });
+
+  it("uses validated proposed parent for MATERIAL_CHANGE without blind fallback", async () => {
+    listCognitiveWorksForPreparation.mockResolvedValue([
+      {
+        ...saturatedWork(),
+        id: "cgw_complete",
+        status: "COMPLETE",
+        resources: { segmentCalls: 4, inputTokens: 50_000, outputTokens: 10_000 },
+      },
+    ]);
+    const decision = await resolveCognitiveWorkAttachment({
+      pilotId: "pilot",
+      preparationId: "prep",
+      projectId: "proj",
+      qualification: {
+        schemaVersion: "ml4c-sem-qual-v1",
+        status: "QUALIFIED",
+        goal: "",
+        projectIntention: "",
+        desiredOutcome: "",
+        initialScope: "",
+        proposedProjectName: "",
+        intents: [],
+        clarifications: [],
+        replyDraft: "",
+        cognitiveWorkRelation: "MATERIAL_CHANGE",
+        proposedCognitiveWorkId: "cgw_complete",
+      },
+    });
+    expect(decision.forceNew).toBe(true);
+    expect(decision.parentWorkId).toBe("cgw_complete");
+  });
+
+  it("rejects out-of-scope parent ids for MATERIAL_CHANGE", async () => {
+    listCognitiveWorksForPreparation.mockResolvedValue([saturatedWork()]);
+    const decision = await resolveCognitiveWorkAttachment({
+      pilotId: "pilot",
+      preparationId: "prep",
+      projectId: "proj",
+      qualification: {
+        schemaVersion: "ml4c-sem-qual-v1",
+        status: "QUALIFIED",
+        goal: "",
+        projectIntention: "",
+        desiredOutcome: "",
+        initialScope: "",
+        proposedProjectName: "",
+        intents: [],
+        clarifications: [],
+        replyDraft: "",
+        cognitiveWorkRelation: "MATERIAL_CHANGE",
+        proposedCognitiveWorkId: "cgw_missing",
+      },
+    });
+    expect(decision.parentWorkId).toBeNull();
   });
 });

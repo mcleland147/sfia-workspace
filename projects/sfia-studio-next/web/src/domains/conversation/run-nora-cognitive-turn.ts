@@ -39,7 +39,9 @@ import {
 } from "./investigation-state";
 import {
   ATTACHMENT_PROBE_CANDIDATE_CONTRACT,
+  activeWorksEligibleForAttachmentResume,
   attachmentLimitQualification,
+  buildAttachmentResumeContext,
   filterWorksEligibleForAttachmentResume,
   findWorkEligibleForAttachmentResume,
   resolveProvenanceParentId,
@@ -957,8 +959,6 @@ export async function resolveCognitiveWorkAttachment(input: {
   forceNewWork?: boolean;
   userText?: string | null;
   qualification?: NoraTurnQualification | null;
-  /** Probe-only qualification cannot carry documentary intents — tighten saturated CONTINUE. */
-  attachmentProbePass?: boolean;
 }): Promise<{
   workId?: string | null;
   forceNew: boolean;
@@ -972,10 +972,10 @@ export async function resolveCognitiveWorkAttachment(input: {
     pilotId: input.pilotId,
     preparationId: input.preparationId,
   });
-  const attachmentCtx = {
+  const attachmentCtx = buildAttachmentResumeContext(works, {
     projectId: input.projectId,
     preparationId: input.preparationId,
-  };
+  });
   const eligibleWork = (workId: string | null | undefined) =>
     workId ? findWorkEligibleForAttachmentResume(works, workId, attachmentCtx) : null;
   // C2 — pick parent by acquis relevance to this request, not revision count alone.
@@ -1028,11 +1028,18 @@ export async function resolveCognitiveWorkAttachment(input: {
   const relation = input.qualification?.cognitiveWorkRelation;
   const proposed = input.qualification?.proposedCognitiveWorkId?.trim() || null;
 
-  if (relation === "INDEPENDENT" || relation === "MATERIAL_CHANGE" || relation === "UNRELATED") {
+  if (relation === "INDEPENDENT" || relation === "UNRELATED") {
     return {
       forceNew: true,
       reason: `SEMANTIC_${relation}`,
-      parentWorkId: provenanceParent ?? proposed,
+      parentWorkId: null,
+    };
+  }
+  if (relation === "MATERIAL_CHANGE") {
+    return {
+      forceNew: true,
+      reason: "SEMANTIC_MATERIAL_CHANGE",
+      parentWorkId: provenanceParent,
     };
   }
 
@@ -1064,7 +1071,9 @@ export async function resolveCognitiveWorkAttachment(input: {
     return {
       forceNew: true,
       reason: "NEW_PRODUCTION_FROM_PRIOR_ACQUIS",
-      parentWorkId: provenanceParent ?? (proposedExhausted ? proposed : null),
+      parentWorkId: proposedExhausted
+        ? resolveProvenanceParentId(works, proposed, attachmentCtx)
+        : provenanceParent,
     };
   }
   if (semanticNewFromPrior && priorWithAcquis.length > 0) {
@@ -1147,12 +1156,7 @@ export async function resolveCognitiveWorkAttachment(input: {
   }
 
   // C19: never deduce continuation from sole open presence without CONTINUE.
-  const open = filterWorksEligibleForAttachmentResume(
-    works.filter(
-      (w) => w.status === "OPEN" || w.status === "SUSPENDED" || w.status === "RUNNING",
-    ),
-    { projectId: input.projectId },
-  ) as CognitiveWorkRow[];
+  const open = activeWorksEligibleForAttachmentResume(works, attachmentCtx) as CognitiveWorkRow[];
   if (relation === "CONTINUE") {
     if (proposed) {
       const hit = eligibleWork(proposed);
@@ -1421,12 +1425,20 @@ export async function runNoraCognitiveTurn(
     pilotId: input.pilotId,
     preparationId: input.preparationId,
   });
+  const attachmentResumeCtx = buildAttachmentResumeContext(candidates, {
+    projectId: input.projectId,
+    preparationId: input.preparationId,
+  });
+  const eligibleCatalogIds = new Set(
+    filterWorksEligibleForAttachmentResume(candidates, attachmentResumeCtx).map((w) => w.id),
+  );
+  const probeCandidates = candidates.filter((w) => eligibleCatalogIds.has(w.id));
   const candidateLines =
-    candidates.length === 0
+    probeCandidates.length === 0
       ? ["Travaux cognitifs candidats: (aucun)"]
       : [
           "Travaux cognitifs candidats (serveur valide; ne pas inventer d'id):",
-          ...candidates.slice(0, 8).map(
+          ...probeCandidates.slice(0, 8).map(
             (w) =>
               `- ${w.id} status=${w.status} rev=${w.revision} obj=${(w.objective || "").slice(0, 120)}`,
           ),
@@ -1498,19 +1510,14 @@ export async function runNoraCognitiveTurn(
     segmentBox.reply = probeReply;
     // An unavailable qualification stops here. A discovered URL does not
     // turn that failure into a business work or a second generation.
-    const openWorks = candidates.filter(
-      (work) =>
-        work.status === "OPEN" ||
-        work.status === "RUNNING" ||
-        work.status === "SUSPENDED",
-    );
+    const openWorks = activeWorksEligibleForAttachmentResume(candidates, attachmentResumeCtx);
     if (attachmentProbeUsed && isTechnicalQualificationFailure(probeReply)) {
       const qualification = attachmentLimitQualification({
         userText: input.userText,
-        works: filterWorksEligibleForAttachmentResume(openWorks, {
-          projectId: input.projectId,
-        }),
+        works: openWorks,
+        catalogWorks: candidates,
         projectId: input.projectId,
+        preparationId: input.preparationId,
         kind: "technical",
       });
       const technicalStatus =
@@ -1566,7 +1573,6 @@ export async function runNoraCognitiveTurn(
         forceNewWork: input.forceNewWork,
         userText: input.userText,
         qualification: probeReply.qualification,
-        attachmentProbePass: true,
       });
     }
   } else {
@@ -1585,16 +1591,10 @@ export async function runNoraCognitiveTurn(
   if (attachment.needsClarify) {
     const qualification = attachmentLimitQualification({
       userText: input.userText,
-      works: filterWorksEligibleForAttachmentResume(
-        candidates.filter(
-          (work) =>
-            work.status === "OPEN" ||
-            work.status === "RUNNING" ||
-            work.status === "SUSPENDED",
-        ),
-        { projectId: input.projectId },
-      ),
+      works: activeWorksEligibleForAttachmentResume(candidates, attachmentResumeCtx),
+      catalogWorks: candidates,
       projectId: input.projectId,
+      preparationId: input.preparationId,
       kind: "clarify",
     });
     const basePolicy = buildCognitivePolicy(input.userText, undefined, {
