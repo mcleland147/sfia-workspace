@@ -1,18 +1,13 @@
 # SFIA Studio Next — Review Pack FULL
 
-**Date/heure (Europe/Paris)** : 2026-12-16 16:30:53 CET
-**Cycle** : 8 — INC — Delivery / corrections post-revue
-**delivery_id** : GIT-CAPITALISATION-REVIEW-CORRECTIONS-20261216
-**Profil** : Standard
+**Date/heure (Europe/Paris)** : 2026-12-16 18:04:44 CET
+**delivery_id** : GIT-CAPITALISATION-CLOSEOUT-20261216
+**Profil** : Standard | Cycle 8 INC
 **Base** : dea88e489d082ebcb68a5d1204a408dcb8af4068
-**Branche projet** : fix/next-cognitive-production-continuity (local non commité — STOP final mandat)
-**HEAD** : dea88e489d082ebcb68a5d1204a408dcb8af4068 (identique début/fin mandat)
-**origin/main** : c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4
-**origin/fix/next-cognitive-production-continuity** : 70da6d640cef16777e5cbf213da026b785ae75f2 (4 commits derrière HEAD local commité)
-**BUILD local (npm run build)** : wWVG16EUMw94hyJUnX-IR
-**RECETTE** : inchangée dea88e489 / tVc2L6H_8zUojuf9J1Diq / :3200 / schéma 033
-**Handoff précédent** : 7312728a04955898c447aa5ea3183eed1f47bcc8 (FINALIZATION — remplacé par ce pack)
-**Passages antérieurs** : GIT-CAPITALISATION-ACTIVITY-FINISH ec3c5718 ; GIT-CAPITALISATION-FINALIZATION 7312728a
+**HEAD** : dea88e489 (candidat local non commité)
+**BUILD** : tOjMvhBqB79p_RXpWesIm
+**Handoff entrant** : ba31f9b69 / blob 91b49c1f
+**RECETTE** : dea88e489 / tVc2L6H_8zUojuf9J1Diq inchangée
 
 ## Instruction ChatGPT obligatoire
 
@@ -23,173 +18,39 @@
 > branche : `sfia/review-handoff`
 > fichier : `sfia-review-handoff/latest-chatgpt-review.md`
 >
-> ChatGPT doit vérifier sa cohérence avec le rapport Cursor, notamment :
-> - le cycle et le profil ;
-> - la branche projet ;
-> - le HEAD initial et final ;
-> - la base main ;
-> - les sources consultées ;
-> - les fichiers créés ou modifiés ;
-> - le contenu complet des fichiers créés ;
-> - les sections complètes modifiées ou le diff utile ;
-> - l'identité du contenu avant et après synchronisation, si applicable ;
-> - les validations réalisées ;
-> - la mergeabilité ou le statut Git attendu ;
-> - les risques, réserves et écarts ;
-> - les décisions Morris ;
-> - le verdict du review pack ;
-> - le commit et la vérification distante du handoff.
+> ChatGPT doit vérifier sa cohérence avec le rapport Cursor, notamment le cycle, la branche, HEAD, main, fichiers, diffs, validations, réserves, verdict, commit et vérification distante du handoff.
 >
-> **Après cette vérification**, ChatGPT doit produire une **synthèse globale du cycle** à destination de Morris comprenant **au minimum** :
-> 1. l'objectif et le périmètre du cycle ;
-> 2. les actions et changements réellement réalisés ;
-> 3. les principaux résultats et validations ;
-> 4. les risques, réserves, écarts ou éléments non couverts ;
-> 5. la distinction entre observations, recommandations et décisions déjà validées ;
-> 6. le verdict ChatGPT ;
-> 7. la prochaine décision ou action attendue de Morris.
+> Après vérification, synthèse globale pour Morris (7 points du template §9.1).
 >
-> La synthèse doit être compréhensible sans devoir relire l'intégralité du rapport Cursor ou du review pack, tout en restant fidèle au contenu du handoff Git.
->
-> Elle ne doit **pas** transformer une recommandation, une hypothèse ou un résultat technique en décision validée sans GO Morris.
->
-> Si le handoff est absent, obsolète, incohérent, incomplet ou synthesis-only, ChatGPT doit répondre :
->
-> **REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING**
->
-> Si Cursor annonce un handoff publié mais que le fichier distant reste ancien, absent ou incomplet, ChatGPT doit répondre :
->
-> **REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED**
->
-> **Le rapport Cursor seul ne remplace pas le handoff Git.** ChatGPT doit lire depuis Git :
-> branche `sfia/review-handoff` · fichier `sfia-review-handoff/latest-chatgpt-review.md`
-> (jamais le fichier racine historique comme canonique).
+> Si handoff incomplet : **REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING**
+> Si distant non à jour : **REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED**
+> **Le rapport Cursor seul ne remplace pas le handoff Git.**
 
 ## Verdict agent
+**READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES** — Playwright : `project-unavailable` / historique non atteint.
 
-**READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES** — preuve navigateur Playwright indisponible (project-unavailable sur serveur E2E :3101 ; atlas-007 échoue aussi) ; pas de qualification Nora LIVE / Git REAL post-patch.
+## Trois écarts ba31f9b69 — reproduction et correction
+A. `resolveGitConsultationRecovery` par invocation (tour fermé, SPECIALIST sans extension).
+B. `fitGitTextReturn` sur code points Unicode ; `pageGitTextRead` sans demi-paire.
+C. `lastResolvedSubjectTitle` mis à jour après résolution explicite — vague Alpha/Beta/implicite.
 
-## Écarts revue ChatGPT traités (cycle présent)
+## Contrôles
+- vitest ciblé closeout : 69 passed
+- npm run lint : PASS (warnings hors périmètre)
+- npm run build : PASS → tOjMvhBqB79p_RXpWesIm
+- Playwright knowledge-activity-subject-title : 2 failed (project-unavailable)
 
-- `fitGitTextReturn` : dichotomie sur taille JSON réelle (G12).
-- `gitConsultationBudgetDenied` : recoverability alignée admission + appels Git + autorité tour.
-- Agrégation multi-sujets : titre collectif recomputé depuis détails, pas depuis libellé mémoire.
-- C03 chaîne intégrée PG ; C04 rattachement implicite ; consultation-autonomy refs `decision:`.
-- Contrat §21/§22 replacé ; delivery-history synchronisé.
+## Réponses Morris
+- Extension proposée : Nora principale avec outil en allowlist et actor≠SPECIALIST ; délégué `EXTENSION_TOOL_NOT_EXPOSED`.
+- Unicode 😀x : préfixe `😀`, offset 2, reprise `x`.
+- Implicite après Beta : sujet Beta, titre `Capitalisation — Beta`.
+- Tests : unit recovery + emoji + PG Beta wave ; e2e non atteint.
+- Décision : revue ChatGPT puis GO Morris consolidation/RECETTE.
 
-## Git status
-
-```
-M projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md
- M projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
- M projects/sfia-studio-next/construction/delivery-history.md
- M projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
- M projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
- M projects/sfia-studio-next/web/src/domains/conversation/consultation-budget.ts
- M projects/sfia-studio-next/web/src/domains/conversation/consultation-extension-tool.ts
- M projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts
- M projects/sfia-studio-next/web/src/domains/conversation/knowledge-effect-restitution.ts
- M projects/sfia-studio-next/web/src/domains/conversation/pilotage-effect-aggregate.ts
- M projects/sfia-studio-next/web/src/domains/conversation/service.ts
- M projects/sfia-studio-next/web/src/domains/knowledge/service.ts
- M projects/sfia-studio-next/web/tests/integration/consultation-autonomy.pg.test.ts
- M projects/sfia-studio-next/web/tests/integration/git-text-pagination.pg.test.ts
- M projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
- M projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts
-?? .tmp-sfia-review/
-?? projects/sfia-studio-next/exploitation/manifestes/atlas-007-recette-manifest-20261216.md
-?? projects/sfia-studio-next/exploitation/manifestes/atlas-continuity-recette-manifest-20261216.md
-?? projects/sfia-studio-next/web/tests/e2e/knowledge-activity-subject-title.spec.ts
-?? projects/sfia-studio-next/web/tests/integration/git-consultation-extension.pg.test.ts
-?? projects/sfia-studio-next/web/tests/integration/knowledge-activity-subject-title.pg.test.ts
-?? projects/sfia-studio-next/web/tests/unit/git-consultation-extension.test.ts
-?? projects/sfia-studio-next/web/tests/unit/knowledge-activity-subject-title.test.ts
-```
-
-Manifestes hors mandat (non modifiés, non stagés) : `exploitation/manifestes/atlas-007-recette-manifest-20261216.md`, `atlas-continuity-recette-manifest-20261216.md`.
-
-## Contrôles exécutés
-
-- `git diff --check` : PASS
-- `npm run lint` (web) : PASS (warnings préexistants hors périmètre)
-- `npm run build` (web) : PASS → BUILD_ID `wWVG16EUMw94hyJUnX-IR`
-- `npx vitest run` (10 fichiers ciblés) : **71 passed**
-- `npm run test:e2e` knowledge-activity-subject-title.spec.ts : **2 failed** (`project-unavailable` persistant)
-- `npm run test:e2e` atlas-007-activity-without-bubble.spec.ts : **1 failed** (`thread-draft` absent — régression infra E2E)
-
-## Matrice G01–G18
-
-| Id | Niveau | Test / preuve | Assertion | Commande | Résultat |
-|----|--------|---------------|-----------|----------|----------|
-| G01 | PASS | git-text-pagination.pg short file | COMPLETE, offset avance | vitest git-text-pagination.pg | vert |
-| G02 | PASS | git-text-pagination.pg 100k | reconstruction exacte | idem | vert |
-| G03 | PASS | git-text-pagination maxChars 10k | demande <64k | idem | vert |
-| G04 | PASS | git-consultation-extension unit/pg | solde 0, recoverable cohérent | vitest git-consultation-extension* | vert |
-| G05 | PASS | git-consultation-extension unit fitGit + pg blocked | solde insuffisant | idem | vert |
-| G06 | PASS | git-consultation-extension.pg | extension + reprise budget partagé | vitest pg | vert |
-| G07 | PASS | consultation-autonomy unit | refus source/offset | vitest | vert |
-| G08 | PASS | consultation-autonomy unit | SAME_PAGE + page limit 8 | vitest | vert |
-| G09 | PASS | git-consultation-extension.test.ts | chemins >200 → digest `git-file:repo_1:<40hex>` | vitest unit | vert |
-| G10 | PASS | git-text-pagination.pg | branche/commit move | vitest pg | vert |
-| G11 | PASS | git-text-pagination.pg | fin isolée PARTIAL | vitest pg | vert |
-| G12 | PASS | git-text-page.test.ts 4k quotes / 1.2k | charsReturned=440, offset=440, charged=1199 | vitest + tsx repro | vert |
-| G13 | DOCUMENTÉ | pas de retry auto | code + absence test dédié | revue git-read-tools | réserve |
-| G14 | PASS | git-consultation-extension + unit admission | recoverable false si refus | vitest | vert |
-| G15 | PASS | git-read-tools budgetExhausted + pg | dernier appel Git | vitest | vert |
-| G16 | RÉSERVE | turn aborted | gitConsultationBudgetDenied turnAborted | unit partiel | non rejoué PG |
-| G17 | PASS | consultation-autonomy.pg 3/3 + suites ciblées | non-régression | vitest 71 tests | vert |
-| G18 | PASS | nora-adapter filtre extension délégué | doc §22 | revue code | documenté |
-
-## Matrice C01–C14
-
-| Id | Niveau | Test / preuve | Assertion | Commande | Résultat |
-|----|--------|---------------|-----------|----------|----------|
-| C01 | PASS | knowledge-activity-subject-title.pg | création + titre owner | vitest pg | vert |
-| C02 | PASS | idem ensureSubject by title | titre attesté | vitest pg | vert |
-| C03 | PASS | knowledge-activity-subject-title.pg | subjectId seul → projection | crossCapOutcome + projectActivityPresentation | vert |
-| C04 | PASS | knowledge-activity-subject-title.pg | rattachement même vague | lastResolvedSubjectTitle | vert |
-| C05 | PASS | activity-labels + knowledge tests | ACQUIS / OPEN_POINT | vitest unit | vert |
-| C06 | PASS | activity-labels.test | sans titre → Capitalisation | vitest | vert |
-| C07 | PASS | activity-labels | refus/conflit lisibles | vitest | vert |
-| C08 | PASS | activity-labels | PARTIAL/UNKNOWN | vitest | vert |
-| C09 | PASS | activity-labels.test A,B,C matrix | collectif stable | vitest | vert |
-| C10 | PASS | activity-labels.test | même ownerRef / effets distincts | vitest | vert |
-| C11 | RÉSERVE | compat historique | pas de backfill | unit | non exhaustif navigateur |
-| C12 | PASS | knowledge-activity-subject-title | allowlist projection | pg + unit | vert |
-| C13 | PARTIEL | activity-labels static PASS ; Playwright FAIL | infra project-unavailable :3101 | npm run test:e2e | 2 failed |
-| C14 | PASS | suites activité + consultation-autonomy | pas de fuite journal | vitest | vert |
-
-## Preuve navigateur
-
-Serveur Playwright `127.0.0.1:3101`, DB `sfia_next_e2e`, Nora FAKE (`playwright.config.ts`).
-Échec : `getByTestId("project-unavailable")` reste visible >60s après `goto` projet ; historique activité non atteint.
-Captures : non produites (timeouts). Logs : `web/test-results/knowledge-activity-subject-*/error-context.md`.
-Substitut : rendu statique `activity-labels.test.ts` + PG projection.
-
-## Réponses Morris (§17)
-
-1. **Lecture vide faussement réussie — reproductible avant correction ?** Oui. L'ancienne réduction soustrayait au texte l'écart JSON sans réévaluer `JSON.stringify` ; 4 000 guillemets + enveloppe serrée pouvaient produire `AVAILABLE` avec `charsReturned=0`, offset inchangé.
-2. **Caractères utiles (4 000 guillemets, budget 1 200) ?** `charsReturned=440`, `nextCharOffset=440`, `charsCharged=1199`.
-3. **Succès sans progresser hors EOF ?** Non sur le chemin corrigé : dichotomie + garde refusent `AVAILABLE` sans portion utile ; EOF/fichier vide distingués.
-4. **Extension proposée cohérente ?** Oui via `evaluateConsultationExtensionAdmission` partagée avec `admitConsultationExtension` ; `recoverable`/`suggestedExtensionChars` seulement si admissible.
-5. **Limites différenciées ?** Oui : solde caractères, `remainingGitCalls`, autorité tour (`turnAborted`), règles extension (page déjà prolongée, 8 pages, identité).
-6. **Reprise par cas ?** Voir `gitConsultationBudgetDenied` : appels Git=0 → pas de reprise ; tour fermé → interdit ; admission OK → `request_consultation_extension` ; sinon `extensionRefusalReason`.
-7. **Chemin digest exécuté ?** Oui — test unitaire chemins >200 caractères → `git-file:repo_1:<sha256-40>`.
-8. **Plafonds / délégation inchangés ?** Oui — 64k/page, 300k enveloppe, 8 pages, pas d'auto-extension ; délégué sans extension.
-9. **Titre propriétaire création/modif/rattachement ?** Oui — `ownerSubjectTitleForIntent`, `lastResolvedSubjectTitle` (C03/C04 PG).
-10. **Séquences A/B/C et A/B/A ?** Oui — `knowledgeCapitalisationCollectiveTitle` depuis détails, ordre indépendant (activity-labels tests).
-11. **Chaîne D4 → navigateur ?** Prouvée jusqu'à projection UI via PG + rendu statique ; navigateur Playwright bloqué par `project-unavailable` (infra E2E).
-12. **Erreurs/statuts lisibles ?** Oui — refus/conflit conservés dans descriptions ; pas de faux titre préliminaire sur `d4.capitalisation`.
-13. **consultation-autonomy.pg vert ?** Oui 3/3 — attente obsolète `hdec_*` nu corrigée en `decision:${id}` (format production `decision-read-tools`).
-14. **Contrôles exécutés / manques ?** lint PASS ; build PASS `wWVG16EUMw94hyJUnX-IR` ; vitest ciblé 71 PASS ; Playwright 2+1 FAIL infra ; pas Nora LIVE / Git REAL.
-15. **Blocage avant consolidation ?** Non sur le code ciblé ; réserve preuve navigateur et qualification REAL.
-16. **RECETTE préservée ?** Oui — `dea88e489` / `tVc2L6H_8zUojuf9J1Diq` / :3200 non touchée.
-
-## DIFFS COMPLETS (vs dea88e489)
-
+## DIFFS (vs dea88e489)
 ```diff
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md
-index 7785116f3..cb07a011d 100644
+index 7785116f3..29bfafee2 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md
 @@ -344,3 +344,9 @@ S0 à S5 et S7 sont des preuves d'entrée sur `33c4cb39`, pas des exécutions de
@@ -201,9 +62,9 @@ index 7785116f3..cb07a011d 100644
 +
 +Candidat local sur base `dea88e489`, non promu RECETTE dans ce cycle. `read_git_file` et `request_consultation_extension` partagent `createSharedToolBudget` (`readBoundaries`, `grantKeys`, `grantedChars`). L'identité de reprise `gitFileConsultationSourceRef` est déterministe : dépôt, chemin complet, révision épinglée (`commitSha` observé) ; si la chaîne canonique dépasse 200 caractères, un digest SHA-256 tronqué évite les collisions de préfixe entre chemins longs. L'empreinte de page reste le `blobSha` normalisé.
 +
-+`fitGitTextReturn` choisit le plus long préfixe utile par recherche dichotomique sur la taille JSON réelle (échappements compris) : aucun succès `AVAILABLE` sans progression hors EOF, pas de plage nulle enregistrée. Deux épuisements caractères distincts mènent à `CONSULTATION_BUDGET_EXHAUSTED` avec frontière `noteConsultationBoundary`. La récupérabilité annoncée s'appuie sur `evaluateConsultationExtensionAdmission` (sans mutation) et distingue épuisement des appels Git, autorité fermée et refus d'extension (`extensionRefusalReason`). Plafonds inchangés (64k/page, enveloppe 300k, huit pages prolongées max). Missions déléguées : `request_consultation_extension` filtré — Nora principale conserve l'outil. Preuves : unitaires, `git-text-pagination.pg.test.ts`, `git-consultation-extension.pg.test.ts`. Atlas `tcmd_fba7c873` : cause exacte non prouvée ; NOT READY FOR REAL.
++`fitGitTextReturn` choisit le plus long préfixe utile par dichotomie sur la taille JSON réelle, en respectant les frontières de caractères Unicode (pas de paire UTF-16 scindée ni d'offset au-delà du texte rendu). `pageGitTextRead` retire un demi-pair en fin de tranche. Deux épuisements caractères mènent à `CONSULTATION_BUDGET_EXHAUSTED` avec frontière `noteConsultationBoundary`. La récupérabilité s'appuie sur `evaluateConsultationExtensionAdmission` et un contexte d'appel résolu à l'exécution (`resolveGitConsultationRecovery`) : tour fermé, appels Git épuisés, extension absente du chemin (SPECIALIST) ou admission refusée — sans promesse impossible. Plafonds inchangés. Preuves : `git-text-page`, `git-consultation-recovery-context`, PG extension/pagination. Atlas `tcmd_fba7c873` : cause exacte non prouvée ; NOT READY FOR REAL.
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
-index 8f0152b9b..efa363e51 100644
+index 8f0152b9b..414eb48b7 100644
 --- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
 +++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
 @@ -467,6 +467,14 @@ Le titre du bandeau est l'objectif attesté du tour, sinon le titre court de Nor
@@ -216,20 +77,24 @@ index 8f0152b9b..efa363e51 100644
 +
 +Sujet unique : titre contextualisé sur l'étape et le détail. Plusieurs sujets distincts : détails séparés par `ownerRef` ; le titre d'étape redevient `Capitalisation` générique si les titres divergent. Événements historiques sans titre : compatibles, pas de backfill. Statuts refus, conflit, partiel et inconnu inchangés.
 +
-+Preuves : unitaires `knowledge-activity-subject-title`, intégration PG `knowledge-activity-subject-title.pg.test.ts` (C03 subjectId seul), rendu statique `ActivityChronology`. Preuve navigateur DEV Playwright : NOT RUN dans ce cycle (substitut statique). Qualification LIVE post-livraison requise.
++D4 maintient `lastResolvedSubjectTitle` aligné sur chaque résolution explicite de la vague (sujet + titre attestés) : un acquis implicite après bascule `subjectId` vers Beta affiche `Capitalisation — Beta`, pas un titre Alpha périmé. Preuves : PG `knowledge-activity-subject-title.pg.test.ts` (C03, vague Alpha/Beta/implicite), unitaires activité. Preuve navigateur Playwright : réservée si `project-unavailable` persiste sur :3101. Qualification LIVE post-livraison requise.
 +
  ## 21. As-built — alignement UX de l'activité, 14/12/2026
 
  La section 20 reste la finition précédente. Elle n'est plus la composition visée.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 3616e771a..2b1f366a2 100644
+index 3616e771a..dcd20cff3 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,4 +1,16 @@
+@@ -1,4 +1,20 @@
 -## ÉTAT COURANT — 16/12/2026 — sécurisation ATLAS-007 avant RECETTE
-+## ÉTAT COURANT — 16/12/2026 — corrections post-revue ChatGPT (Git + capitalisation)
++## ÉTAT COURANT — 16/12/2026 — closeout handoff ba31f9b69 (Git + capitalisation)
 +
-+delivery_id GIT-CAPITALISATION-REVIEW-CORRECTIONS-20261216 (suite FINISH + FINALIZATION). Base `dea88e489`, branche `fix/next-cognitive-production-continuity`, candidat local non commité. Corrections : `fitGitTextReturn` dichotomique (JSON échappé, pas de succès sans progression) ; récupérabilité extension via `evaluateConsultationExtensionAdmission` + distinction appels Git ; agrégation titres `knowledgeCapitalisationCollectiveTitle` ; rattachement implicite `lastResolvedSubjectTitle` ; test `consultation-autonomy.pg` aligné `decision:${id}` ; preuves PG chaîne D4→projection et Playwright `knowledge-activity-subject-title.spec.ts`. Contrôles : lint, vitest ciblé, build DEV, e2e si serveur :3101 disponible. PATCH `0.0.0-dev`, NO RELEASE. RECETTE `dea88e489` / `tVc2L6H_8zUojuf9J1Diq` inchangée. Handoff L3 à publier. READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES.
++delivery_id GIT-CAPITALISATION-CLOSEOUT-20261216 (suite REVIEW-CORRECTIONS). Base `dea88e489`, branche `fix/next-cognitive-production-continuity`, candidat local non commité. Closeout ChatGPT : `resolveGitConsultationRecovery` (tour fermé, extension non exposée chemin SPECIALIST) ; `fitGitTextReturn` sur frontières Unicode ; sync `lastResolvedSubjectTitle` après résolution explicite (vague Alpha→Beta→implicite). Tests : `git-consultation-recovery-context`, emoji `git-text-page`, PG vague Beta. Vitest ciblé closeout 69+ tests verts ; build DEV `tOjMvhBqB79p_RXpWesIm`. Playwright capitalisation : réserve si `project-unavailable`. PATCH `0.0.0-dev`, NO RELEASE. RECETTE inchangée. Handoff L3 à publier. READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES.
++
++## ÉTAT HISTORIQUE — 16/12/2026 — corrections post-revue ChatGPT (Git + capitalisation)
++
++delivery_id GIT-CAPITALISATION-REVIEW-CORRECTIONS-20261216. Supersédé par closeout du même jour (handoff entrant `ba31f9b69`).
 +
 +## ÉTAT HISTORIQUE — 16/12/2026 — finalisation Git + capitalisation LIVE (post-revue ChatGPT)
 +
@@ -440,7 +305,7 @@ index 32cf893cc..82807fb47 100644
        chars: z.number().int().min(1).max(CONSULTATION_EXTENSION_MAX_CHARS),
        sourceRef: z.string().min(3).max(200),
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts b/projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts
-index 85c1c1464..80b91f475 100644
+index 85c1c1464..9f1e042f9 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/git-read-tools.ts
 @@ -1,4 +1,11 @@
@@ -455,18 +320,31 @@ index 85c1c1464..80b91f475 100644
  import {
    FILE_ABSENT_AT_VERIFIED_REF,
    NOT_A_DIRECTORY,
-@@ -26,9 +33,7 @@ export type GitToolScope = {
+@@ -21,14 +28,20 @@ import type { ToolCoverage } from "./d4-read-tools";
+ import { noteGitToolSource } from "./git-activity-note";
+ import { noteToolOperation, type ToolSourceJournal } from "./tool-source-journal";
+
++export type GitConsultationRecoveryContext = {
++  turnAborted: boolean;
++  /** False when request_consultation_extension is not on this caller's tool surface. */
++  consultationExtensionExposed: boolean;
++};
++
+ export type GitToolScope = {
+   pilotId: string;
    projectId: string;
    operationId: string;
    generationId: string;
 -  budget: {
 -    /** Shared char budget with D4 (file excerpts dominate). */
 -    remainingChars: number;
++  /** Per-invocation recovery hints — must not cache mutable cross-path state on the scope object. */
++  resolveGitConsultationRecovery?: () => GitConsultationRecoveryContext;
 +  budget: ConsultationBudget & {
      /**
       * Git-only call budget (separate from D4/history remainingCalls).
       * Prefer remainingGitCalls; fall back to remainingCalls for older callers.
-@@ -84,6 +89,96 @@ function budgetExhaustedPayload() {
+@@ -84,6 +97,112 @@ function budgetExhaustedPayload() {
  /** One textual Git page. Default and maximum, aligned with the D4 window. */
  export const GIT_FILE_READ_MAX_CHARS = 64_000;
 
@@ -494,7 +372,16 @@ index 85c1c1464..80b91f475 100644
 +  return blobSha.trim().toLowerCase();
 +}
 +
-+function gitConsultationBudgetDenied(input: {
++function gitRecoveryFromScope(scope: GitToolScope): GitConsultationRecoveryContext {
++  return (
++    scope.resolveGitConsultationRecovery?.() ?? {
++      turnAborted: false,
++      consultationExtensionExposed: true,
++    }
++  );
++}
++
++export function gitConsultationBudgetDenied(input: {
 +  budget: GitToolScope["budget"];
 +  sourceRef: string;
 +  fingerprint: string;
@@ -502,6 +389,7 @@ index 85c1c1464..80b91f475 100644
 +  remainingGitCalls: number;
 +  reason?: string;
 +  turnAborted?: boolean;
++  consultationExtensionExposed?: boolean;
 +}): Record<string, unknown> {
 +  noteConsultationBoundary(input.budget, {
 +    sourceRef: input.sourceRef,
@@ -519,10 +407,16 @@ index 85c1c1464..80b91f475 100644
 +  let recoverable = false;
 +  let extensionRefusalReason: string | null = null;
 +  let recoveryAction: string;
++  const extensionExposed = input.consultationExtensionExposed !== false;
++  const turnAborted = input.turnAborted === true;
 +  if (input.remainingGitCalls <= 0) {
 +    recoveryAction = "GIT_TOOL_BUDGET_EXHAUSTED — aucune reprise Git possible dans ce tour.";
-+  } else if (input.turnAborted) {
++  } else if (turnAborted) {
 +    recoveryAction = "TURN_AUTHORITY_CLOSED — prolongation et reprise interdites.";
++  } else if (!extensionExposed) {
++    extensionRefusalReason = "EXTENSION_TOOL_NOT_EXPOSED";
++    recoveryAction =
++      "request_consultation_extension indisponible sur ce chemin d'exécution — la Nora principale doit prolonger si besoin.";
 +  } else {
 +    const admission = evaluateConsultationExtensionAdmission(
 +      input.budget,
@@ -532,7 +426,7 @@ index 85c1c1464..80b91f475 100644
 +        offset: input.nextCharOffset,
 +        fingerprint: input.fingerprint,
 +      },
-+      { aborted: false },
++      { aborted: turnAborted },
 +    );
 +    if (admission.admissible) {
 +      recoverable = true;
@@ -563,7 +457,20 @@ index 85c1c1464..80b91f475 100644
  export type GitTextPage =
    | { ok: false; status: "INVALID_REQUEST"; reason: string }
    | {
-@@ -167,7 +262,22 @@ export function gitRangesCoverFile(
+@@ -138,7 +257,11 @@ export function pageGitTextRead(input: {
+     return { ok: false, status: "INVALID_REQUEST", reason: "budget de lecture insuffisant" };
+   }
+   const take = Math.min(asked, room, input.content.length - offset);
+-  const excerpt = input.content.slice(offset, offset + take);
++  let excerpt = input.content.slice(offset, offset + take);
++  const lastUnit = excerpt.length > 0 ? excerpt.charCodeAt(excerpt.length - 1) : 0;
++  if (lastUnit >= 0xd800 && lastUnit <= 0xdbff) {
++    excerpt = excerpt.slice(0, -1);
++  }
+   const next = offset + excerpt.length;
+   const done = next >= input.content.length;
+   return {
+@@ -167,7 +290,22 @@ export function gitRangesCoverFile(
    return cursor >= totalChars;
  }
 
@@ -587,7 +494,7 @@ index 85c1c1464..80b91f475 100644
  export function fitGitTextReturn(input: {
    remainingChars: number;
    excerpt: string;
-@@ -175,26 +285,34 @@ export function fitGitTextReturn(input: {
+@@ -175,26 +313,37 @@ export function fitGitTextReturn(input: {
  }):
    | { ok: true; payload: Record<string, unknown>; charsCharged: number }
    | { ok: false; reason: string } {
@@ -602,10 +509,12 @@ index 85c1c1464..80b91f475 100644
 -    return payload;
 +  const budget = Math.max(0, Math.floor(input.remainingChars));
 +  const excerpt = input.excerpt;
-+  const fits = (length: number) => {
-+    const { payload, serializedSize } = finalizeGitTextPayload(input.compose, excerpt.slice(0, length));
++  const codePoints = [...excerpt];
++  const fits = (codePointCount: number) => {
++    const prefix = codePoints.slice(0, codePointCount).join("");
++    const { payload, serializedSize } = finalizeGitTextPayload(input.compose, prefix);
 +    return serializedSize <= budget && payload.charsCharged === serializedSize
-+      ? { payload, serializedSize, length }
++      ? { payload, serializedSize, codePointCount }
 +      : null;
    };
 -  while (true) {
@@ -613,14 +522,15 @@ index 85c1c1464..80b91f475 100644
 -    const size = JSON.stringify(payload).length;
 -    if (size <= input.remainingChars && payload.charsCharged === size) {
 -      return { ok: true, payload, charsCharged: size };
-+  if (excerpt.length === 0) {
++  if (codePoints.length === 0) {
 +    const empty = fits(0);
 +    if (!empty) return { ok: false, reason: "budget de lecture insuffisant" };
 +    return { ok: true, payload: empty.payload, charsCharged: empty.serializedSize };
 +  }
 +  let lo = 0;
-+  let hi = excerpt.length;
-+  let best: { payload: Record<string, unknown>; serializedSize: number; length: number } | null = null;
++  let hi = codePoints.length;
++  let best: { payload: Record<string, unknown>; serializedSize: number; codePointCount: number } | null =
++    null;
 +  while (lo <= hi) {
 +    const mid = Math.floor((lo + hi) / 2);
 +    const candidate = fits(mid);
@@ -634,12 +544,12 @@ index 85c1c1464..80b91f475 100644
 -    const overflow = Math.max(1, size - Math.max(0, input.remainingChars));
 -    text = text.slice(0, Math.max(0, text.length - overflow));
    }
-+  if (!best || best.length < 1) return { ok: false, reason: "budget de lecture insuffisant" };
++  if (!best || best.codePointCount < 1) return { ok: false, reason: "budget de lecture insuffisant" };
 +  return { ok: true, payload: best.payload, charsCharged: best.serializedSize };
  }
 
  export type GitReadToolStatus =
-@@ -668,6 +786,12 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
+@@ -668,6 +817,12 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
                coverage: "PARTIAL" as ToolCoverage,
              };
            }
@@ -652,7 +562,7 @@ index 85c1c1464..80b91f475 100644
            const page = pageGitTextRead({
              content: result.content,
              charOffset: pageOffset,
-@@ -675,6 +799,18 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
+@@ -675,6 +830,21 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
              remainingChars: scope.budget.remainingChars,
            });
            if (!page.ok) {
@@ -660,28 +570,34 @@ index 85c1c1464..80b91f475 100644
 +              pageOffset < result.content.length &&
 +              page.reason === "budget de lecture insuffisant"
 +            ) {
++              const recovery = gitRecoveryFromScope(scope);
 +              return gitConsultationBudgetDenied({
 +                budget: scope.budget,
 +                sourceRef: consultationRef,
 +                fingerprint: consultationFp,
 +                nextCharOffset: pageOffset,
 +                remainingGitCalls: gitCallsRemaining(scope),
++                turnAborted: recovery.turnAborted,
++                consultationExtensionExposed: recovery.consultationExtensionExposed,
 +              });
 +            }
              return { status: page.status, reason: page.reason, coverage: "DENIED" as ToolCoverage };
            }
            const known = prior?.ranges ?? [];
-@@ -720,20 +856,59 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
+@@ -720,20 +890,65 @@ export async function buildNoraGitReadTools(scope: GitToolScope) {
              },
            });
            if (!fitted.ok) {
 +            if (pageOffset < page.totalChars) {
++              const recovery = gitRecoveryFromScope(scope);
 +              return gitConsultationBudgetDenied({
 +                budget: scope.budget,
 +                sourceRef: consultationRef,
 +                fingerprint: consultationFp,
 +                nextCharOffset: pageOffset,
 +                remainingGitCalls: gitCallsRemaining(scope),
++                turnAborted: recovery.turnAborted,
++                consultationExtensionExposed: recovery.consultationExtensionExposed,
 +              });
 +            }
              return {
@@ -703,12 +619,15 @@ index 85c1c1464..80b91f475 100644
 +            pageOffset < page.totalChars &&
 +            (payload.charsReturned ?? 0) < 1
 +          ) {
++            const recovery = gitRecoveryFromScope(scope);
 +            return gitConsultationBudgetDenied({
 +              budget: scope.budget,
 +              sourceRef: consultationRef,
 +              fingerprint: consultationFp,
 +              nextCharOffset: pageOffset,
 +              remainingGitCalls: gitCallsRemaining(scope),
++              turnAborted: recovery.turnAborted,
++              consultationExtensionExposed: recovery.consultationExtensionExposed,
 +            });
 +          }
            scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - fitted.charsCharged);
@@ -775,6 +694,31 @@ index 0a8f0e4d7..db5c60f2f 100644
      }));
    });
  }
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+index 721fdb0c5..dbfa8d308 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+@@ -1519,6 +1519,8 @@ async function runLiveWithToolsInner(
+       (name) => name.startsWith("list_git") || name.startsWith("read_git") || name.startsWith("compare_git") || name === "list_project_git_sources",
+     );
+     if (input.toolScope.projectId && gitReadRequested) {
++      const { currentActivityObservation } = await import("./activity-purpose");
++      const extensionOnAllowlist = policy.toolAllowlist.includes("request_consultation_extension");
+       const gitTools = await buildNoraGitReadTools({
+         pilotId: input.toolScope.pilotId,
+         projectId: input.toolScope.projectId,
+@@ -1527,6 +1529,11 @@ async function runLiveWithToolsInner(
+         budget: sharedToolBudget,
+         // RB-15 — Git READ must emit the same LIVE source journal as D4/WEB.
+         sourceJournal,
++        resolveGitConsultationRecovery: () => ({
++          turnAborted: parentSignal.signal?.aborted === true,
++          consultationExtensionExposed:
++            extensionOnAllowlist && currentActivityObservation()?.actor !== "SPECIALIST",
++        }),
+       });
+       tools = [...tools, ...gitTools];
+     }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/pilotage-effect-aggregate.ts b/projects/sfia-studio-next/web/src/domains/conversation/pilotage-effect-aggregate.ts
 index 32edadf6d..7108b4afd 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/pilotage-effect-aggregate.ts
@@ -876,7 +820,7 @@ index 009af74ee..9bdbc0eb0 100644
            ownerToken: reserved.ownerToken,
          });
 diff --git a/projects/sfia-studio-next/web/src/domains/knowledge/service.ts b/projects/sfia-studio-next/web/src/domains/knowledge/service.ts
-index e53e46c5d..abe2686c4 100644
+index e53e46c5d..213a2c424 100644
 --- a/projects/sfia-studio-next/web/src/domains/knowledge/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/knowledge/service.ts
 @@ -1701,6 +1701,36 @@ async function authorizedMessageIds(
@@ -1038,7 +982,7 @@ index e53e46c5d..abe2686c4 100644
            }
          }
        }
-@@ -2321,8 +2352,16 @@ export async function maybeCapitalizeFromExchange(
+@@ -2321,8 +2352,19 @@ export async function maybeCapitalizeFromExchange(
      if (!recordSubjectId && !p.subjectId && !p.subjectTitle) {
        // Same-turn continuity: attach to last successfully resolved subject only when no explicit ref.
        recordSubjectId = subjectId;
@@ -1051,12 +995,15 @@ index e53e46c5d..abe2686c4 100644
 +      if (!resolvedSubjectTitle && recordSubjectId === subjectId && lastResolvedSubjectTitle) {
 +        resolvedSubjectTitle = lastResolvedSubjectTitle;
 +      }
++    }
++    if (resolvedSubjectTitle) {
++      lastResolvedSubjectTitle = resolvedSubjectTitle;
      }
 -    if (recordSubjectId) subjectId = recordSubjectId;
 
      if (p.kind === "OPEN_POINT") {
        const op = await openPoint(pilotId, preparationId, {
-@@ -2360,6 +2399,7 @@ export async function maybeCapitalizeFromExchange(
+@@ -2360,6 +2402,7 @@ export async function maybeCapitalizeFromExchange(
          id: "openPointId" in op ? op.openPointId : undefined,
          status: op.status,
          epistemicNote: p.continuityReason,
@@ -1064,7 +1011,7 @@ index e53e46c5d..abe2686c4 100644
        });
        continue;
      }
-@@ -2434,6 +2474,7 @@ export async function maybeCapitalizeFromExchange(
+@@ -2434,6 +2477,7 @@ export async function maybeCapitalizeFromExchange(
          id: acquisId,
          status: cap.status,
          epistemicNote: epistemicNote,
@@ -1171,10 +1118,10 @@ index 4435976e1..4080a21d3 100644
 
    it("keeps the activity history link when the assistant bubble is empty", () => {
 diff --git a/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts b/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts
-index 67ffd3b58..370b3adba 100644
+index 67ffd3b58..d3817db25 100644
 --- a/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts
-@@ -78,7 +78,45 @@ describe("git text page", () => {
+@@ -78,11 +78,85 @@ describe("git text page", () => {
      if (!fitted.ok) return;
      expect(JSON.stringify(fitted.payload).length).toBe(fitted.charsCharged);
      expect(fitted.charsCharged).toBeLessThanOrEqual(180);
@@ -1220,12 +1167,166 @@ index 67ffd3b58..370b3adba 100644
    });
 
    it("refuses an offset past the file and a budget that cannot return a page", () => {
+     expect(pageGitTextRead({ content: "abc", charOffset: 4, remainingChars: 100 }).ok).toBe(false);
+     expect(pageGitTextRead({ content: "abc", remainingChars: 0 }).ok).toBe(false);
+   });
++
++  it("returns a full emoji prefix under a tight JSON budget without splitting the pair", () => {
++    const content = "😀x";
++    const compose = (excerpt: string) => ({
++      status: "AVAILABLE",
++      contentKind: "text",
++      excerpt,
++      charOffset: 0,
++      charsReturned: excerpt.length,
++      totalChars: content.length,
++      nextCharOffset: excerpt.length < content.length ? excerpt.length : null,
++      provenance: { blobSha: "a".repeat(40), commitSha: "b".repeat(40), commitShaVerified: true },
++      coverage: "PARTIAL",
++    });
++    const emojiProbe = fitGitTextReturn({
++      remainingChars: 10_000,
++      excerpt: "😀",
++      compose,
++    });
++    expect(emojiProbe.ok).toBe(true);
++    if (!emojiProbe.ok) return;
++    const tightBudget = emojiProbe.charsCharged;
++    const tight = fitGitTextReturn({
++      remainingChars: tightBudget,
++      excerpt: content,
++      compose,
++    });
++    expect(tight.ok).toBe(true);
++    if (!tight.ok) return;
++    expect((tight.payload as { excerpt: string }).excerpt).toBe("😀");
++    expect((tight.payload as { nextCharOffset: number }).nextCharOffset).toBe(2);
++    expect(tight.charsCharged).toBe(tightBudget);
++    const tail = pageGitTextRead({ content, charOffset: 2, remainingChars: 300_000 });
++    expect(tail.ok && tail.excerpt).toBe("x");
++    expect(tail.ok && tail.nextCharOffset).toBeNull();
++  });
+ });
 ```
 
-## Fichiers nouveaux (contenu intégral)
+## Nouveaux fichiers
+### `projects/sfia-studio-next/web/tests/unit/git-consultation-recovery-context.test.ts`
+```typescript
+import { describe, expect, it } from "vitest";
+import {
+  admitConsultationExtension,
+  evaluateConsultationExtensionAdmission,
+  noteConsultationBoundary,
+} from "@/domains/conversation/consultation-budget";
+import {
+  createSharedToolBudget,
+  OPERATIONAL_CONSULTATION_CAPACITY,
+} from "@/domains/conversation/cognitive-policy";
+import {
+  gitConsultationBudgetDenied,
+  gitFileConsultationFingerprint,
+  gitFileConsultationSourceRef,
+} from "@/domains/conversation/git-read-tools";
+
+describe("git consultation recovery context", () => {
+  const boundary = () => {
+    const budget = createSharedToolBudget({
+      maxProviderCalls: 8,
+      maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
+      maxGitToolCalls: 12,
+      wallClockMs: 600_000,
+      maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
+    });
+    const sourceRef = gitFileConsultationSourceRef("repo_1", "src/a.ts", "main");
+    const fingerprint = gitFileConsultationFingerprint("f".repeat(40));
+    noteConsultationBoundary(budget, { sourceRef, fingerprint, nextOffset: 8 });
+    budget.remainingChars = 0;
+    return { budget, sourceRef, fingerprint };
+  };
+
+  it("marks recovery admissible for an open main path with extension exposed", () => {
+    const { budget, sourceRef, fingerprint } = boundary();
+    const denied = gitConsultationBudgetDenied({
+      budget,
+      sourceRef,
+      fingerprint,
+      nextCharOffset: 8,
+      remainingGitCalls: 3,
+      turnAborted: false,
+      consultationExtensionExposed: true,
+    });
+    expect(denied.recoverable).toBe(true);
+    expect(denied.suggestedExtensionChars).not.toBeNull();
+    const admission = evaluateConsultationExtensionAdmission(
+      budget,
+      {
+        chars: Number(denied.suggestedExtensionChars),
+        sourceRef,
+        offset: 8,
+        fingerprint,
+      },
+      { aborted: false },
+    );
+    expect(admission.admissible).toBe(true);
+    expect(
+      admitConsultationExtension(budget, {
+        chars: Number(denied.suggestedExtensionChars),
+        sourceRef,
+        offset: 8,
+        fingerprint,
+      }).admitted,
+    ).toBe(true);
+  });
+
+  it("refuses recovery when turn authority is closed", () => {
+    const { budget, sourceRef, fingerprint } = boundary();
+    const denied = gitConsultationBudgetDenied({
+      budget,
+      sourceRef,
+      fingerprint,
+      nextCharOffset: 8,
+      remainingGitCalls: 3,
+      turnAborted: true,
+      consultationExtensionExposed: true,
+    });
+    expect(denied.recoverable).toBe(false);
+    expect(denied.suggestedExtensionChars).toBeNull();
+    expect(String(denied.recoveryAction)).toContain("TURN_AUTHORITY_CLOSED");
+  });
+
+  it("does not promise extension on a path where the tool is not exposed", () => {
+    const { budget, sourceRef, fingerprint } = boundary();
+    const denied = gitConsultationBudgetDenied({
+      budget,
+      sourceRef,
+      fingerprint,
+      nextCharOffset: 8,
+      remainingGitCalls: 3,
+      turnAborted: false,
+      consultationExtensionExposed: false,
+    });
+    expect(denied.recoverable).toBe(false);
+    expect(denied.suggestedExtensionChars).toBeNull();
+    expect(denied.extensionRefusalReason).toBe("EXTENSION_TOOL_NOT_EXPOSED");
+  });
+
+  it("distinguishes exhausted Git calls from a char budget denial", () => {
+    const { budget, sourceRef, fingerprint } = boundary();
+    const denied = gitConsultationBudgetDenied({
+      budget,
+      sourceRef,
+      fingerprint,
+      nextCharOffset: 8,
+      remainingGitCalls: 0,
+      consultationExtensionExposed: true,
+    });
+    expect(denied.recoverable).toBe(false);
+    expect(String(denied.recoveryAction)).toContain("GIT_TOOL_BUDGET_EXHAUSTED");
+  });
+});
+```
 
 ### `projects/sfia-studio-next/web/tests/e2e/knowledge-activity-subject-title.spec.ts`
-
 ```typescript
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
@@ -1416,7 +1517,6 @@ test.describe("knowledge activity subject titles (DEV E2E)", () => {
 ```
 
 ### `projects/sfia-studio-next/web/tests/integration/git-consultation-extension.pg.test.ts`
-
 ```typescript
 /**
  * Production read_git_file + request_consultation_extension on one shared budget.
@@ -1594,7 +1694,6 @@ describe("Git consultation extension on isolated PostgreSQL", () => {
 ```
 
 ### `projects/sfia-studio-next/web/tests/integration/knowledge-activity-subject-title.pg.test.ts`
-
 ```typescript
 /**
  * Owner D4 title → public activity facts (subjectId-only proposal).
@@ -1713,6 +1812,92 @@ describe("knowledge activity subject title from owner D4", () => {
     );
   });
 
+  it("keeps Beta as implicit subject after explicit subjectId switch in one wave", async () => {
+    const { pilotId, prep } = await seedLinkedProject("Alpha Beta wave");
+    const alphaIntent = "intent_alpha_subject";
+    const betaSubjectId = newId("subj");
+    const betaTitle = "Beta";
+    await db.insert(knowledgeSubjects).values({
+      id: betaSubjectId,
+      preparationId: prep.id,
+      ownerPilotId: pilotId,
+      title: betaTitle,
+      status: "ACTIVE",
+    });
+    const betaIntent = "intent_beta_explicit";
+    const implicitIntent = "intent_implicit_after_beta";
+    const wave = await maybeCapitalizeFromExchange(pilotId, prep.id, {
+      userText: "Trois capitalisations",
+      assistantText: "Alpha, Beta explicite, puis implicite",
+      generationId: "gen-alpha-beta",
+      userMessageId: "msg-a",
+      assistantMessageId: "msg-nora-a",
+      proposals: [
+        {
+          intentId: alphaIntent,
+          kind: "SUBJECT",
+          statement: "Création du sujet Alpha",
+          epistemic: "recommended",
+          subjectTitle: "Alpha",
+        },
+        {
+          intentId: betaIntent,
+          kind: "ACQUIS",
+          statement: "Acquis rattaché explicitement à Beta",
+          epistemic: "recommended",
+          subjectId: betaSubjectId,
+        },
+        {
+          intentId: implicitIntent,
+          kind: "ACQUIS",
+          statement: "Acquis implicite sur le sujet courant de la vague",
+          epistemic: "recommended",
+        },
+      ],
+    });
+    expect(ownerSubjectTitleForIntent(betaIntent, wave.capitalisations)).toBe(betaTitle);
+    expect(ownerSubjectTitleForIntent(implicitIntent, wave.capitalisations)).toBe(betaTitle);
+    const implicitCap = wave.capitalisations.find(
+      (c) => c.intentId === implicitIntent && c.kind === "acquis",
+    );
+    expect(implicitCap?.status).toBe("AVAILABLE");
+    const outcome = crossCapOutcomeFromCapitalisations({
+      intentId: implicitIntent,
+      capitalisations: wave.capitalisations,
+      hadProposal: true,
+      ownershipLost: false,
+      proposalKind: "ACQUIS",
+    });
+    const effect = knowledgeEffectFromCapitalisation({
+      intentId: implicitIntent,
+      status: outcome === "APPLIED" ? "APPLIED" : implicitCap?.status ?? outcome,
+      proposalKind: "ACQUIS",
+      ownerRef: typeof implicitCap?.id === "string" ? implicitCap.id : null,
+      subjectTitle: ownerSubjectTitleForIntent(implicitIntent, wave.capitalisations),
+      reason: null,
+      attempted: true,
+    });
+    const facts = knowledgeEffectActivityFacts([effect]);
+    expect(facts[0]?.subjectTitle).toBe(betaTitle);
+    const view = projectActivityPresentation({
+      active: false,
+      events: facts.map((fact, index) => ({
+        sequence: index + 1,
+        phase: "nora.effect.knowledge",
+        status: fact.status === "COMPLETED" ? "COMPLETED" : fact.status,
+        summary: fact.summary,
+        detail: projectPublicActivityDetail({
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: fact.ownerRef,
+          subjectTitle: fact.subjectTitle,
+        }),
+      })),
+    });
+    expect(view.steps.find((s) => s.key === "owner-effect:knowledge")?.title).toBe(
+      "Capitalisation — Beta",
+    );
+  });
+
   it("C04 — reuses the last resolved subject title on implicit attachment in one wave", async () => {
     const { pilotId, prep } = await seedLinkedProject("Implicit attach");
     const firstIntent = "intent_subject_create";
@@ -1745,7 +1930,6 @@ describe("knowledge activity subject title from owner D4", () => {
 ```
 
 ### `projects/sfia-studio-next/web/tests/unit/git-consultation-extension.test.ts`
-
 ```typescript
 import { describe, expect, it } from "vitest";
 import {
@@ -1889,7 +2073,6 @@ describe("Git consultation extension boundary", () => {
 ```
 
 ### `projects/sfia-studio-next/web/tests/unit/knowledge-activity-subject-title.test.ts`
-
 ```typescript
 import { describe, expect, it } from "vitest";
 import {
