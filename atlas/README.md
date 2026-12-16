@@ -1,13 +1,13 @@
 # Atlas
 
-Atlas is a maintainable knowledge space for helping a new technical team understand and evolve SFIA Studio Next. It turns functional understanding of the product into contextualized, reusable knowledge that can guide future technical interventions, while linking to the existing product heritage rather than duplicating it.
+Atlas est un espace de connaissances maintenable destiné à aider une nouvelle équipe technique à comprendre et faire évoluer SFIA Studio Next. Il transforme la compréhension fonctionnelle du produit en connaissances contextualisées et réutilisables pour guider de futures interventions, en renvoyant au patrimoine existant plutôt qu’en le dupliquant.
 
-Its initial operational knowledge area is the document lifecycle: responsibilities, stages, interactions, invariants and evidence levels. Atlas distinguishes documented design, code findings, written or executed tests, and behavior observed in an environment; a static or historical reference should not be mistaken for proof of current runtime behavior.
+Son premier domaine de connaissance opérationnelle porte sur le cycle de vie documentaire : responsabilités, étapes, interactions, invariants et niveaux de preuve. Atlas distingue la conception documentée, les constats issus du code, les tests écrits ou exécutés et les comportements observés dans un environnement. Une référence statique ou historique ne constitue pas, à elle seule, une preuve du comportement actuel à l’exécution.
 
-## Documents currently available
+## Documents actuellement disponibles
 
-- [Dossier d’architecture fonctionnelle de SFIA Studio Next — V2](architecture/dossier-architecture-fonctionnelle/v2.md) — functional architecture overview of the product’s domains, responsibilities, boundaries and mechanisms. It is the initial reference foundation for Atlas; it is a preserved publication of Studio revision 2, not a claim that this is the latest Studio revision.
+- [Dossier d’architecture fonctionnelle de SFIA Studio Next — V2](architecture/dossier-architecture-fonctionnelle/v2.md) — synthèse fonctionnelle des domaines, responsabilités, frontières et mécanismes du produit. C’est le premier document de référence d’Atlas. Il s’agit de la publication conservée de la révision 2 dans Studio, et non d’une affirmation selon laquelle cette révision serait la plus récente dans Studio.
 
-  The file was integrated into `main` in commit `2f075779b77af35524445ef643998c69caa745c5`.
+  Le fichier a été intégré dans `main` au commit `2f075779b77af35524445ef643998c69caa745c5`.
 
-This index reflects the Atlas documents present in Git on `main` at that commit. Future Atlas knowledge products can be added here with their purpose and provenance, keeping the repository index aligned with what is actually published.
+Cet index reflète les documents Atlas présents dans Git sur `main` à ce commit. Les prochaines productions Atlas pourront y être ajoutées avec leur finalité et leur provenance, afin que l’index reste aligné sur les contenus effectivement publiés.
