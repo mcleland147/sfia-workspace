@@ -799,7 +799,7 @@ export function acceptConversationalOutput(raw: unknown):
   if (!record.schemaVersion) record.schemaVersion = SEMANTIC_QUALIFICATION_SCHEMA_VERSION;
   if (!record.status) record.status = "QUALIFIED";
   record.intentAdmissionRefusals = refusalRows(refused);
-  let validated = validateNoraTurnQualification(record, {
+  const validated = validateNoraTurnQualification(record, {
     preserveServerEditorialNotes: true,
   });
   if (!validated.ok && validated.reason === "DOCUMENT_SOURCE_AND_PROPOSAL_CONFLICT") {

@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ActivityChronology } from "@/components/figma/NoraLiveActivity";
+import { NoraConversation } from "@/components/figma/NoraConversation";
 import {
   buildActivityGroups,
   projectNoraActivityBadge,
@@ -1114,5 +1115,34 @@ describe("contextual operation titles", () => {
     expect(step?.description).toContain("Journal");
     expect(step?.details.map((detail) => detail.coverage)).toEqual(["CONFIRMED", "LIMITED"]);
     expect(step?.details).toHaveLength(2);
+  });
+
+  it("keeps the activity history link when the assistant bubble is empty", () => {
+    const html = renderToStaticMarkup(
+      createElement(NoraConversation, {
+        messages: [
+          { id: "msg_user", role: "user", content: "Bonjour", status: "COMPLETE" },
+          { id: "msg_nora", role: "assistant", content: "", status: "INTERRUPTED" },
+        ],
+        draft: "",
+        onDraft: () => undefined,
+        onSend: () => undefined,
+        activityHistoryBase: "/api/projects/proj_test/turns",
+        projections: [
+          {
+            messageId: "msg_nora",
+            turnCommandId: "tcmd_empty",
+            status: "UNKNOWN",
+            finalized: true,
+            actionable: false,
+            choices: [],
+            references: [],
+          },
+        ],
+      }),
+    );
+    expect(html).toContain("data-testid=\"nora-activity-history\"");
+    expect(html).toContain("Activité de cette réponse");
+    expect(html).not.toContain("nora-msg-assistant");
   });
 });
