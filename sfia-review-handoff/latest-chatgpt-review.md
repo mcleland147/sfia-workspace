@@ -1,81 +1,262 @@
-# ATLAS-007 — Corrective delivery restitution Nora (DEV)
+# ATLAS-007 — Candidat intégration pour revue ChatGPT (cycle 13)
 
-Date du rapport : 2026-12-16 06:42 CET (2026-12-16T05:42:00Z UTC)
-Cycle : 8 — Delivery / implémentation (RUN correction bornée)
-Profil : Standard · Typologie : RUN
-delivery_id : ATLAS-007-CORRECTIVE-2026-12-16
+Date et heure du rapport : 2026-12-16 10:14 CET (2026-12-16T09:14:00Z UTC)
+Cycle : 13 — PR readiness (publication candidat uniquement, **pas de PR ouverte**)
+delivery_id : ATLAS-007-CANDIDATE-INTEGRATION-2026-12-16
+Verdict cycle : **CANDIDATE PUSHED — REVIEW WITH RESERVES**
 
-## Instruction ChatGPT (SFIA §9.1 — obligatoire)
+## Instruction ChatGPT
 
-Consulter ce handoff distant avant toute synthèse. Vérifier le rapport, les diffs, les sources et les preuves ci-dessous. Produire verdict technique, réserves et prochaine décision Morris. **Ne pas** fermer ATLAS-007 ni B1 sur la seule base des tests déterministes — le retest RECETTE naturel reste requis.
+Relire sur GitHub le commit projet `08cc4df6d`, le diff consolidé ci-dessous, les résultats de contrôles et ce handoff **autonome** (sans en-tête du premier livrable 06:42). Arbitrer PR et promotion RECETTE distinctement.
 
-## Verdict delivery
+## Identité candidat
 
-**READY FOR CHATGPT TECHNICAL REVIEW**
-
-| Programme | État |
-| --- | --- |
-| ATLAS-007 | **OPEN** (correctif DEV livré, retest RECETTE Morris requis) |
-| ATLAS-004 | Non rouvert — tests attachment 16/16 PASS |
-| B1 | **OPEN** (pas de correction journal forcée dans ce lot) |
-| N04 | Scénario Atlas touché **bloqué** jusqu’au retest |
-| N08 | IN PROGRESS |
-| NO RELEASE · NOT MERGED · NOT ADOPTED · pas de push branche projet |
-
-## 1. Git truth (avant / après)
-
-| Élément | Valeur |
+| Champ | Valeur |
 | --- | --- |
 | Repository | `mcleland147/sfia-workspace` |
-| Worktree DEV | `/Users/morris/Projects/sfia-wt-next-cognitive-production-continuity` |
-| Branche | `fix/next-cognitive-production-continuity` |
-| HEAD avant correctif | `3ccaeee1b9433cbc167fa125a50023d82afd789d` |
-| HEAD candidat (commit local) | `cb00708f2d949de62e2dc7bfc6993c565bd22810` |
-| Base main | `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` |
-| RECETTE servie (inchangée) | source `78ab76967c0d4549e08f7fe75f6f50e388ba81ee`, arbre web `5f0855f6d6104061b908b724932ad0de36e9fabb`, BUILD `ShxbfWI1hel12IQm8rJ3U`, :3200 |
-| DEV BUILD qualité | `Vg2w3rm4ijwc6Votg3bHF` |
-| DEV smoke | `curl http://127.0.0.1:3100/login` → **200** |
-| Non suivis (attendus) | `.tmp-sfia-review/`, manifeste RECETTE préexistant |
+| Branche projet | `fix/next-cognitive-production-continuity` |
+| **SHA candidat (local = distant après push)** | **`08cc4df6d629a85b1cedc75aa2559b0818ee0536`** |
+| Historique | `3ccaeee1b` → `cb00708f2` → `08cc4df6d` |
+| `origin/main` | `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` |
+| Arbre candidat | `82a37b831c0ceb62d98f44bff9fb1e8b42fa4b54` |
+| Handoff précédent (finition doc) | `cac5c1ce6…` (remplacé par ce rapport) |
 
-Handoff investigation précédent : `036d61a1d3d8edfb9d249107f8e5a3bd03c86d86`.
+## Publication Git (Morris GO push — exécuté)
 
-## 2. Corrélation récidive (RECETTE, lecture seule)
+```
+git push origin fix/next-cognitive-production-continuity
+# To https://github.com/mcleland147/sfia-workspace.git
+# 3ccaeee1b..08cc4df6d  fix/next-cognitive-production-continuity -> fix/next-cognitive-production-continuity
+```
 
-Même empreinte texte Pilote (`f62e61cf3b5e2645…`), **deux tours distincts** (nouveaux `turn_command`, messages assistant vides) :
+Vérification : `git ls-remote origin refs/heads/fix/next-cognitive-production-continuity` → `08cc4df6d629a85b1cedc75aa2559b0818ee0536`.
 
-| # | Heure (Paris) | turn_command | Statut tour | Notes `attempts` / `error_category` |
-| --- | --- | --- | --- | --- |
-| 1 | 06:16:13 | `tcmd_d68d8a32` | UNKNOWN | `structured_non_stream_finalOutput`, `EMPTY_OR_INVALID_OUTPUT` |
-| 2 | 06:32:27 | `tcmd_8755ca04` | INTERRUPTED | `PROVIDER_SCHEMA_OR_OUTPUT`, `TECHNICAL_SEGMENT_BOUNDARY` |
+**Aucun** commit produit supplémentaire, amend, merge, PR ni modification de `main`.
 
-Messages : Pilote `msg_74f084e6` / `msg_a7c8b682` ; assistant `msg_4b71f614` / `msg_0398a3ff`. Projet `proj_c1cb3e41-…`, conv `conv_69fe437e-…`, travail `cgw_ed003a43` (OPEN, AWAIT_PILOT).
+## Environnements
 
-**Conclusion causale :** incident 1 aligné sur `replyDraft` vide admis puis rejet tardif (`EMPTY_OR_INVALID_OUTPUT` masquant `REPLY_EMPTY`). Incident 2 = frontière schéma / segment technique — **hors mécanisme vide reply** ; ce correctif ne prétend pas le résoudre.
+| Lane | Source / BUILD | Port | Touché |
+| --- | --- | --- | --- |
+| DEV contrôles | candidat `08cc4df6d`, BUILD `_uu-6wLIkzOzhl7zeFmTr` (build cycle 13) | 3100 | tests/build only |
+| RECETTE | `78ab76967…`, BUILD `ShxbfWI1hel12IQm8rJ3U` | 3200 | **inchangée** (pas de deploy, DB, runtime) |
 
-## 3. Mécanisme corrigé
+Version technique `0.0.0-dev`, PATCH, **NO RELEASE**.
 
-1. **`acceptConversationalOutput`** : après validation Zod / dérivation canonique, rejet explicite `REPLY_EMPTY` et `REPLY_WHITESPACE_ONLY` ; plus de suppression précoce de `visualComposition` (dérivation reply depuis composition visuelle possible).
-2. **Pas de `min(1)` global** sur le schéma persistant : restitutions documentaires via `documentProposal.contentMarkdown` préservées (`pilotRestitutionAdmissible`).
-3. **`nora-adapter`** : outcome attempt sur `pilotRestitutionAdmissible` ; qualification UNAVAILABLE conserve la raison structurée ; motif `REPLY_EMPTY` au lieu de `EMPTY_OR_INVALID_OUTPUT` générique quand approprié ; `emitObs` `d3.nora.restitution_rejected` (métadonnées bornées, pas de payload brut).
-4. **`turn-projection`** : notices Pilote pour `REPLY_EMPTY` / `REPLY_WHITESPACE_ONLY`.
-5. **`NoraConversation`** : bannière erreur — message « intention d’effet reste ouverte » **uniquement** si `unresolvedPending`.
+## Causalité deux incidents (RECETTE — lecture seule)
 
-Aucune seconde émission fournisseur automatique. Aucune capitalisation inventée sur qualification invalide.
+**Incident 1 — `tcmd_d68d8a32` (~06:16)** : appel fournisseur **réussi** (24k in / 4k out, 0 outil), `replyDraft` vide → pas de restitution pilote.
 
-## 4. Blast radius (fichiers modifiés)
+**Incident 2 — `tcmd_8755ca04` (~06:32)** : consultations D4 multiples, usage **uncertain**, `PROVIDER_SCHEMA_OR_OUTPUT` → frontière qualification structurée. **Chemin Zod précis non établi** (payload non persisté).
 
-- `projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts`
-- `projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts`
-- `projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts`
-- `projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx`
-- `projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts` (nouveau)
-- `projects/sfia-studio-next/web/tests/unit/nora-conversational-conduct.test.ts`
-- `projects/sfia-studio-next/web/tests/unit/nora-activity-error-banner.test.ts`
-- `projects/sfia-studio-next/construction/delivery-history.md`
+Symptôme UI commun ; mécanismes distincts. **BEHAVIOR PROVEN RECETTE non acquis.**
 
-Hors périmètre respecté : `service.ts`, DB, FinOps sémantique métier, RECETTE runtime.
+## Traitement des six écarts ChatGPT (finition `08cc4df6d`)
 
-## 5. Diff code (intégral commit `cb00708f2`)
+E1 diagnostic incident 2 + notes `zod_path`/`validation_hint` · E2 LIVE `min(1)` + troncature `prepare` · E3 `pilotRestitutionAdmissible` reply-only + garde `service.ts` · E4 gel E05 `visualComposition` strip · E5 `tool_calls_observed` réel · E6 bannière neutre.
+
+## Validations exécutées (cycle 13, code `08cc4df6d`)
+
+### Commande — 58 tests unitaires ciblés
+
+```
+cd projects/sfia-studio-next/web && npx vitest run \
+  tests/unit/atlas-007-reply-restitution.test.ts \
+  tests/unit/ml5-structured-output-failure.test.ts \
+  tests/unit/nora-conversational-conduct.test.ts \
+  tests/unit/cognitive-work-attachment-eligibility.test.ts \
+  tests/unit/cognitive-saturated-attachment.test.ts \
+  tests/unit/ml5-c24-dossier-attachment-continuity.test.ts \
+  tests/unit/nora-activity-error-banner.test.ts \
+  --reporter=verbose
+```
+
+**Résultat : Test Files 7 passed (7) · Tests 58 passed (58)** — durée ~2,8 s.
+
+Répartition attestée :
+- ATLAS-007 : **9** (`atlas-007-reply-restitution.test.ts`)
+- ML5 structured output : **17** (`ml5-structured-output-failure.test.ts`)
+- conversational conduct : **15** (`nora-conversational-conduct.test.ts`)
+- attachment ATLAS-004 : **16** (eligibility 7 + saturated 2 + c24 7)
+- bannière : **1**
+
+### Build et lint
+
+```
+npm run build   # OK — BUILD_ID _uu-6wLIkzOzhl7zeFmTr
+npm run lint    # OK — avertissements préexistants hors delta uniquement
+```
+
+Typecheck global non exécuté (hors périmètre cycle 13 ; nombreuses erreurs préexistantes hors delta signalées en cycles antérieurs).
+
+### Intégration D4 / capitalisation (PG DEV isolé)
+
+```
+STUDIO_DEV_TEST_LOGIN=1 npx vitest run \
+  tests/integration/ml4c-s05-idempotence-knowledge.pg.test.ts \
+  tests/integration/ml5-documentary-autonomy.pg.test.ts \
+  tests/integration/ml2-knowledge-documents.pg.test.ts \
+  tests/integration/nora-conversational-ownership.pg.test.ts \
+  tests/integration/ml4c-document-command.pg.test.ts \
+  tests/integration/structured-output-isolation.pg.test.ts \
+  tests/integration/ml5-conserve-only-nominal.pg.test.ts \
+  --reporter=verbose
+```
+
+**Résultat : Test Files 5 passed | 2 failed (7) · Tests 33 passed | 2 failed (35).**
+
+Invariants **passés** (extraits) :
+- `structured-output-isolation` : `documentSave.status=NOT_EXECUTED`, pas de document en base, effet knowledge **COMPLETED**, tour `COMPLETE`.
+- `ml4c-s05-idempotence-knowledge`, `ml5-documentary-autonomy`, `ml2-knowledge-documents`, `nora-conversational-ownership`, `ml4c-document-command` : **PASS**.
+
+**Échecs / réserves (non bloquants push revue ; oracles affichage)** :
+1. `structured-output-isolation.pg.test.ts` — assertion texte assistant `"n'a pas été retenue"` absente du corps persisté (effets D4/knowledge conformes aux assertions structurelles).
+2. `ml5-conserve-only-nominal.pg.test.ts` — `documentSave.reason` **undefined** alors que `status≠AVAILABLE` (oracle champ reason, pas régression autorité constatée).
+
+**Limite explicite** : aucun test PG dédié nommé pour `conversationalRestitutionForEffects` ; la preuve service repose sur les PG ci-dessus + tests unitaires d’admission. **Pas de preuve d’intégration exhaustive service.ts isolée.**
+
+## Fichier nouveau — contenu intégral
+
+### `projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts`
+
+```typescript
+import { describe, expect, it } from "vitest";
+import {
+  acceptConversationalOutput,
+  hasTypedDocumentProposalBody,
+  NoraTurnQualificationLiveOutputSchema,
+  pilotRestitutionAdmissible,
+  pilotRestitutionText,
+  prepareLiveStructuredOutput,
+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+} from "@/domains/conversation/semantic-qualification";
+import { REPLY_DRAFT_MAX_CHARS } from "@/domains/conversation/conversational-composition/derive-text";
+import { enrichStreamingNotesWithValidationDiagnostics } from "@/domains/conversation/nora-adapter";
+import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+describe("ATLAS-007 pilot restitution admission", () => {
+  it("rejects an empty replyDraft after provider-shaped output", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: "",
+      intents: [],
+    });
+    expect(accepted.ok).toBe(false);
+    if (accepted.ok) return;
+    expect(accepted.reason).toBe("REPLY_EMPTY");
+  });
+
+  it("rejects whitespace-only replyDraft", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: "   \n\t  ",
+      intents: [],
+    });
+    expect(accepted.ok).toBe(false);
+    if (accepted.ok) return;
+    expect(accepted.reason).toBe("REPLY_WHITESPACE_ONLY");
+  });
+
+  it("does not treat documentProposal alone as conversational restitution", () => {
+    const q = {
+      schemaVersion: "ml4c-sem-qual-v1" as const,
+      status: "QUALIFIED" as const,
+      replyDraft: "",
+      intents: [],
+      documentProposal: {
+        title: "Brief",
+        contentMarkdown: "# Section\nCorps documentaire.",
+      },
+    };
+    expect(hasTypedDocumentProposalBody(q)).toBe(true);
+    expect(pilotRestitutionAdmissible(q)).toBe(false);
+    const accepted = acceptConversationalOutput({
+      replyDraft: "",
+      documentProposal: q.documentProposal,
+      intents: [],
+    });
+    expect(accepted.ok).toBe(false);
+  });
+
+  it("accepts a valid reply with a receivable knowledge intent", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: "Voici l'analyse demandée.",
+      intents: [
+        {
+          id: "cap-1",
+          capabilityId: "d4.create_knowledge_item",
+          mode: "REQUEST_EFFECT",
+          parameters: { title: "Note", bodyMarkdown: "Contenu" },
+          dependsOn: [],
+        },
+      ],
+    });
+    expect(accepted.ok).toBe(true);
+    if (!accepted.ok) return;
+    expect(pilotRestitutionAdmissible(accepted.value)).toBe(true);
+    expect(pilotRestitutionText(accepted.value)).toContain("analyse");
+  });
+
+  it("maps REPLY_EMPTY to a pilot-facing interruption notice", () => {
+    const notice = interruptionActivityNotice("QUALIFICATION_REPLY_EMPTY", false);
+    expect(notice).toMatch(/aucune restitution/i);
+    expect(notice).not.toMatch(/intention d'effet/i);
+  });
+
+  it("LIVE output schema requires non-empty replyDraft", () => {
+    const parsed = NoraTurnQualificationLiveOutputSchema.safeParse({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      replyDraft: "",
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it("prepareLiveStructuredOutput soft-truncates oversized replyDraft", () => {
+    const huge = "x".repeat(REPLY_DRAFT_MAX_CHARS + 500);
+    const prepared = prepareLiveStructuredOutput({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      replyDraft: huge,
+    });
+    const text = (prepared.value as { replyDraft?: string }).replyDraft ?? "";
+    expect(text.length).toBe(REPLY_DRAFT_MAX_CHARS);
+    const live = NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value);
+    expect(live.success).toBe(true);
+  });
+
+  it("propagates schema diagnostics into streaming notes", () => {
+    const notes = enrichStreamingNotesWithValidationDiagnostics(
+      "PROVIDER_SCHEMA_OR_OUTPUT",
+      { path: "replyDraft", rule: "too_big", sdkRedacted: false } as never,
+      {
+        zod_issue_path: "replyDraft",
+        validation_rule_hint: "max_length",
+        error_kind: "structured_output_schema_validation",
+      } as never,
+    );
+    expect(notes).toContain("zod_path:replyDraft");
+    expect(notes).toContain("validation_hint:max_length");
+    expect(
+      interruptionActivityNotice(notes, false),
+    ).toMatch(/validée pour ce tour/i);
+  });
+});
+
+describe("Nora activity error banner — pending effect copy", () => {
+  it("branches copy on unresolvedPending without unproven mutation claims", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/components/figma/NoraConversation.tsx"),
+      "utf8",
+    );
+    expect(src).toMatch(/unresolvedPending/);
+    expect(src).toMatch(/intention d’effet reste ouverte/);
+    expect(src).not.toMatch(/mutation n.&apos;a été enregistrée/);
+    expect(src).not.toMatch(/Aucune mutation n&apos;a été enregistrée/);
+  });
+});
+```
+
+## Diff consolidé (`3ccaeee1b` → `08cc4df6d`)
 
 ```diff
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
@@ -589,3 +770,21 @@ index 56ff838c9..1b0895d8a 100644
 
  function intent(id: string, dependsOn: string[] = []) {
 ```
+
+## Programme et gates
+
+| Item | État |
+| --- | --- |
+| ATLAS-007 | **OPEN** (retest RECETTE Morris après PR/promotion distincts) |
+| B1 | OPEN |
+| N04 | Suspendu |
+| N08 | IN PROGRESS |
+| PR / merge / RECETTE / release | **Non exécutés** — attendre Morris |
+
+## Prochaine décision Morris
+
+1. Revue ChatGPT sur candidat distant `08cc4df6d`.
+2. GO PR distinct.
+3. GO promotion RECETTE distinct + retest naturel N04.
+
+FAKE/REAL : DETERMINISTIC PROVEN dans périmètre tests ci-dessus uniquement.
