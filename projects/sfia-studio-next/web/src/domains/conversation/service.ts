@@ -596,7 +596,9 @@ export async function listMessages(pilotId: string, preparationId: string) {
         ...m,
         content: "",
         systemNotice:
-          "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
+          m.status === "INTERRUPTED"
+            ? "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange."
+            : "Nora n'a pas pu produire de réponse utilisable. Vous pouvez reprendre votre échange.",
         ...activity,
       };
     }

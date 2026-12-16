@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 16/12/2026 — Git natif : mise à jour de fichiers, jeton d'installation, logs Actions
+## ÉTAT COURANT — 16/12/2026 — restauration conversationnelle Nora
+
+delivery_id GIT-NATIVE-CONVERSATION-RESTORE-20261216. Cause : `git_native` déclarait `payload` comme objet libre (`z.record` / `z.unknown`). Le SDK refuse ce schéma en mode strict avant l'appel fournisseur (`additionalProperties: false`). Le tour tombe en `UNKNOWN` et l'interface disait « interrompue ». Correction : paramètres explicites nullables. Un échec `UNKNOWN` ou `FAILED` sans texte n'est plus libellé comme une interruption. Preuve fournisseur : deux tours `gpt-6-luna` avec l'outil exposé, réponse `ok`. RECETTE et DEV à reconstruire sur ce SHA. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — Git natif : mise à jour de fichiers, jeton d'installation, logs Actions
 
 delivery_id GIT-NATIVE-CAPABILITIES-20261216. Suite du HEAD `e354ff8ad`. `createFileContents` met à jour un fichier existant. `createInstallationAccessToken` n'épingle plus le dépôt sandbox ni un sous-ensemble lecture. `assertSandboxRepoInList` n'est plus appelé à l'autorisation. Les logs Actions suivent la redirection et acceptent le zip GitHub. Livraison DEV :3100 et RECETTE :3200 du même SHA après build. RECETTE précédente sauvegardée. NO RELEASE. Aucune mutation GitHub métier.
 
