@@ -1,192 +1,311 @@
-# ATLAS-007 — Investigation causale interruption Nora (RECETTE)
+# ATLAS-007 — Corrective delivery restitution Nora (DEV)
 
-Date du rapport : 2026-12-16 06:24 CET (2026-12-16T05:24:51Z UTC)
-Cycle : 9 — QA / validation (RUN investigation, READ ONLY)
-Profil : Standard · Typologie : RUN — incident
-delivery_id : ATLAS-007-CAUSAL-INVESTIGATION-2026-12-16
+Date du rapport : 2026-12-16 06:42 CET (2026-12-16T05:42:00Z UTC)
+Cycle : 8 — Delivery / implémentation (RUN correction bornée)
+Profil : Standard · Typologie : RUN
+delivery_id : ATLAS-007-CORRECTIVE-2026-12-16
 
 ## Instruction ChatGPT (SFIA §9.1 — obligatoire)
 
-Consulter ce handoff distant et **ne pas** inférer de cause depuis la consommation FinOps seule. Vérifier sur le candidat RECETTE servi (`78ab76967…`, BUILD `ShxbfWI1hel12IQm8rJ3U`, :3200) les corrélations SQL et `result_json` reproduites ci-dessous. Distinction impérative : **verdict causal** (section Verdict) ≠ **verdict handoff** (`HANDOFF UPDATED — REMOTE VERIFIED`). Accompagner Morris pour la reprise N04 uniquement après arbitrage — aucune correction ni relance automatique dans ce cycle.
+Consulter ce handoff distant avant toute synthèse. Vérifier le rapport, les diffs, les sources et les preuves ci-dessous. Produire verdict technique, réserves et prochaine décision Morris. **Ne pas** fermer ATLAS-007 ni B1 sur la seule base des tests déterministes — le retest RECETTE naturel reste requis.
 
-## Verdict causal principal
+## Verdict delivery
 
-**DIAGNOSTIC COMPLETE WITH RESERVES — ROOT CAUSE PARTIALLY ESTABLISHED**
+**READY FOR CHATGPT TECHNICAL REVIEW**
 
 | Programme | État |
 | --- | --- |
-| ATLAS-007 | **OPEN** |
-| ATLAS-004 | Non rouvert (pas de preuve de régression rattachement / sourceEvidence) |
-| ATLAS-003 | DEFERRED BY MORRIS |
-| B1 | OPEN / PARTIALLY PROVEN (absence capitalisation sur session N04, pas d’échec propriétaire ce tour) |
-| N04 reprise | Suspendue jusqu’à décision Morris |
+| ATLAS-007 | **OPEN** (correctif DEV livré, retest RECETTE Morris requis) |
+| ATLAS-004 | Non rouvert — tests attachment 16/16 PASS |
+| B1 | **OPEN** (pas de correction journal forcée dans ce lot) |
+| N04 | Scénario Atlas touché **bloqué** jusqu’au retest |
 | N08 | IN PROGRESS |
-| NO CORRECTIVE DELIVERY · NO RELEASE · NOT MERGED |
+| NO RELEASE · NOT MERGED · NOT ADOPTED · pas de push branche projet |
 
-### Cause établie (chaîne)
+## 1. Git truth (avant / après)
 
-1. Tour `tcmd_d68d8a32` (06:16:13 Paris) sur message Pilote `msg_74f084e6` (principes modèle de connaissance + demande d’exemples).
-2. Génération `gen_5ad59568` : appel fournisseur **réussi** (`provider_usage_observations` : 24 451 in / 4 031 out, `succeeded`), **0** tool call, notes `structured_non_stream_finalOutput`.
-3. **Aucun texte Pilote** persisté (`messages.content` assistant vide, `status=UNKNOWN`).
-4. `conversation_turn_commands.result_json` : `status=UNKNOWN`, `semanticQualificationStatus=UNAVAILABLE`, `clarifications=["EMPTY_OR_INVALID_OUTPUT"]`, `capitalisationAttempted=[]`.
-5. Mécanisme code (SHA servi) : après `acceptConversationalOutput`, si `content` vide (ex. `replyDraft` vide autorisé par `acceptConversationalOutput` ligne 708 : longueur 0 non rejetée), `generateNoraReplyStructured` renvoie `UNKNOWN` + `EMPTY_OR_INVALID_OUTPUT` (`nora-adapter.ts` ~2385–2408). **Pas** `ModelBehaviorError sourceEvidence too_big`, **pas** `ProviderEmissionRefusedError` saturation, **pas** `ATTACHMENT_CLARIFY`.
-
-### Réserves / non établi
-
-- **Payload structuré fournisseur non persisté** en base : impossible de prouver si le modèle a émis des `intents` (ex. `d4.record_knowledge`) ensuite peelés vs. `replyDraft` seul vide.
-- Logs `SFIA_OBS` ne contiennent pas `QUALIFICATION_REPLY_ABSENT` / `QUALIFICATION_SCHEMA_INVALID` pour ce tour (streaming notes non répliquées dans `result_json.attempts`).
-- **B1** : sur tous les tours COMPLETE du 16/12 (05:01→06:09), `capitalisationAttempted=0` — absence de proposition structurée capitalisable **établie** pour la session ; pas de preuve qu’une intention métier durable aurait dû être écrite sans qualification Nora.
-
-## 1. Git truth (local, avant/après investigation)
-
-| Élément | Valeur observée |
+| Élément | Valeur |
 | --- | --- |
-| Worktree investigation | `/Users/morris/Projects/sfia-wt-next-cognitive-production-continuity` |
-| Branche | `fix/next-cognitive-production-continuity` @ `3ccaeee1b9433cbc167fa125a50023d82afd789d` (doc) |
-| SHA source RECETTE (mandat) | `78ab76967c0d4549e08f7fe75f6f50e388ba81ee` — **ancêtre de** `origin/fix/next-cognitive-production-continuity` (vérifié `git merge-base --is-ancestor`) |
-| Arbre web | `5f0855f6d6104061b908b724932ad0de36e9fabb` |
-| Worktree RECETTE servi | `/Users/morris/Projects/sfia-wt-atlas-continuity-recette-20261216` @ detached `78ab76967c0d4549e08f7fe75f6f50e388ba81ee` |
-| BUILD_ID servi | `ShxbfWI1hel12IQm8rJ3U` (logs `SFIA_OBS` + `.next/BUILD_ID`) |
-| `SFIA_SOURCE_SHA` start script | `78ab76967c0d4549e08f7fe75f6f50e388ba81ee` |
-| PID :3200 | 42271 (cwd worktree RECETTE ci-dessus) |
-| DEV :3100 | Inchangé (non muté) |
-| PostgreSQL | `sfia-next-recette-pg:5434` / `sfia_next_recette_ml4` |
-| git status après | `?? .tmp-sfia-review/`, `?? …/atlas-continuity-recette-manifest-20261216.md` (pré-existant livraison) — **aucun commit projet** |
+| Repository | `mcleland147/sfia-workspace` |
+| Worktree DEV | `/Users/morris/Projects/sfia-wt-next-cognitive-production-continuity` |
+| Branche | `fix/next-cognitive-production-continuity` |
+| HEAD avant correctif | `3ccaeee1b9433cbc167fa125a50023d82afd789d` |
+| HEAD candidat (commit local) | `cb00708f2d949de62e2dc7bfc6993c565bd22810` |
+| Base main | `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` |
+| RECETTE servie (inchangée) | source `78ab76967c0d4549e08f7fe75f6f50e388ba81ee`, arbre web `5f0855f6d6104061b908b724932ad0de36e9fabb`, BUILD `ShxbfWI1hel12IQm8rJ3U`, :3200 |
+| DEV BUILD qualité | `Vg2w3rm4ijwc6Votg3bHF` |
+| DEV smoke | `curl http://127.0.0.1:3100/login` → **200** |
+| Non suivis (attendus) | `.tmp-sfia-review/`, manifeste RECETTE préexistant |
 
-## 2. Chronologie corrélée (Europe/Paris)
+Handoff investigation précédent : `036d61a1d3d8edfb9d249107f8e5a3bd03c86d86`.
 
-| Heure | Événement | Identifiants |
-| --- | --- | --- |
-| 06:16:13.512 | Tour accepté | `req_a9eac793`, `op_46112d81`, `tcmd_d68d8a32`, `client_turn_key` `turn-fefe8b23…`, `request_fingerprint` `f62e61cf3b5e2645…` |
-| 06:16:13 | Message Pilote persisté | `msg_74f084e6` ord. 44, len 2247, ancre texte confirmée |
-| 06:16:17 | Policy + provider attempt | `gen_5ad59568`, `att_75c0da696eeaaf28` |
-| 06:16:47 | Tour terminé UNKNOWN | `msg_4b71f614` ord. 45, assistant vide |
-| FinOps segment 03 (UI Morris ~06:16) | Observation | `segment_index=2`, 24 451 / 4 031 tokens, 1 requête (agrégat travail `cgw_ed003a43`) |
+## 2. Corrélation récidive (RECETTE, lecture seule)
 
-**Travail cognitif** : `cgw_ed003a43` (objectif modèle hybride c4fdfe4 vs 78ab769), `resumed:true`, `revision=26`, `parent_work_id=cgw_dc1c0069`, statut **OPEN**, `interrupt_cause=AWAIT_PILOT`, `state.sufficiency=SUFFICIENT`, `production.status=COMPLETE` (synthèses segments 05:51 et 06:10). **Pas** reprise enveloppe saturée Atlas-004 (`cgw_89181999`).
+Même empreinte texte Pilote (`f62e61cf3b5e2645…`), **deux tours distincts** (nouveaux `turn_command`, messages assistant vides) :
 
-## 3. État persistant métier / B1
+| # | Heure (Paris) | turn_command | Statut tour | Notes `attempts` / `error_category` |
+| --- | --- | --- | --- | --- |
+| 1 | 06:16:13 | `tcmd_d68d8a32` | UNKNOWN | `structured_non_stream_finalOutput`, `EMPTY_OR_INVALID_OUTPUT` |
+| 2 | 06:32:27 | `tcmd_8755ca04` | INTERRUPTED | `PROVIDER_SCHEMA_OR_OUTPUT`, `TECHNICAL_SEGMENT_BOUNDARY` |
 
-| Objet | Observation read-only |
-| --- | --- |
-| Capitalisation tour incident | `capitalisationAttempted=[]`, `capitalisation=[]`, `humanDecisionCreated=false` |
-| Knowledge effects | `replyAllowsKnowledgeEffects=false` (statut ≠ COMPLETE) — chemin `REPLY_NOT_ADMISSIBLE` **non déclenché** (aucun intent intégré) |
-| Sujets / acquis | 1 sujet, 4 acquis — dernier acquis **15/12** ; `knowledge_subject_events` count **0** |
-| Décisions humaines | 1 décision (15/12 20:00), **aucune** liée au message 06:16 |
-| Tours 16/12 COMPLETE | Tous `capitalisationAttempted=0` (05:01–06:09) |
+Messages : Pilote `msg_74f084e6` / `msg_a7c8b682` ; assistant `msg_4b71f614` / `msg_0398a3ff`. Projet `proj_c1cb3e41-…`, conv `conv_69fe437e-…`, travail `cgw_ed003a43` (OPEN, AWAIT_PILOT).
 
-**UI « intention d’effet reste ouverte »** : bannière `NoraConversation` `activity===error` (texte figé), **pas** preuve d’effet métier persisté `pending` — `pendingEffectBlocked=false`, `nextTurnKind=INCERTAIN` dans `result_json`.
+**Conclusion causale :** incident 1 aligné sur `replyDraft` vide admis puis rejet tardif (`EMPTY_OR_INVALID_OUTPUT` masquant `REPLY_EMPTY`). Incident 2 = frontière schéma / segment technique — **hors mécanisme vide reply** ; ce correctif ne prétend pas le résoudre.
 
-## 4. FinOps « Abouti » vs tour interrompu
+## 3. Mécanisme corrigé
 
-`mapCognitiveResultLabel` : `sufficiency===SUFFICIENT` && `production===COMPLETE` ⇒ **Abouti**, indépendamment du dernier tour UNKNOWN. Le travail agrège 3 segments réussis ; le segment 03 a consommé des tokens sans production textuelle nouveau.
+1. **`acceptConversationalOutput`** : après validation Zod / dérivation canonique, rejet explicite `REPLY_EMPTY` et `REPLY_WHITESPACE_ONLY` ; plus de suppression précoce de `visualComposition` (dérivation reply depuis composition visuelle possible).
+2. **Pas de `min(1)` global** sur le schéma persistant : restitutions documentaires via `documentProposal.contentMarkdown` préservées (`pilotRestitutionAdmissible`).
+3. **`nora-adapter`** : outcome attempt sur `pilotRestitutionAdmissible` ; qualification UNAVAILABLE conserve la raison structurée ; motif `REPLY_EMPTY` au lieu de `EMPTY_OR_INVALID_OUTPUT` générique quand approprié ; `emitObs` `d3.nora.restitution_rejected` (métadonnées bornées, pas de payload brut).
+4. **`turn-projection`** : notices Pilote pour `REPLY_EMPTY` / `REPLY_WHITESPACE_ONLY`.
+5. **`NoraConversation`** : bannière erreur — message « intention d’effet reste ouverte » **uniquement** si `unresolvedPending`.
 
-## 5. Comparaison ATLAS-004
+Aucune seconde émission fournisseur automatique. Aucune capitalisation inventée sur qualification invalide.
 
-| ATLAS-004 | ATLAS-007 (ce tour) |
-| --- | --- |
-| Enveloppe saturée / restitution_reserve | Non — ressources ~305k in cumul, segment 03 modeste |
-| Orphelin prep clarify | Non — reprise `cgw_ed003a43` légitime |
-| `sourceEvidence too_big` | Non — `SEMANTIC_NONE` document act, pas d’intents |
-| `ATTACHMENT_CLARIFY` | Non |
+## 4. Blast radius (fichiers modifiés)
 
-**Conclusion** : incident **indépendant** de la famille ATLAS-004 ; correctif 78ab769 **non contredit** par les faits observés.
+- `projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts`
+- `projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts`
+- `projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts`
+- `projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx`
+- `projects/sfia-studio-next/web/tests/unit/atlas-007-reply-restitution.test.ts` (nouveau)
+- `projects/sfia-studio-next/web/tests/unit/nora-conversational-conduct.test.ts`
+- `projects/sfia-studio-next/web/tests/unit/nora-activity-error-banner.test.ts`
+- `projects/sfia-studio-next/construction/delivery-history.md`
 
-## 6. Extraits code (SHA `78ab76967c0d4549e08f7fe75f6f50e388ba81ee`)
+Hors périmètre respecté : `service.ts`, DB, FinOps sémantique métier, RECETTE runtime.
 
-### acceptConversationalOutput — replyDraft vide admis
-`projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts` — test longueur ne rejette pas `""` :
+## 5. Diff code (intégral commit `cb00708f2`)
 
+```diff
+diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
+index cc6b16547..32f47750e 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
+@@ -406,7 +406,9 @@ export function NoraConversation(props: {
+           ) : null}
+           {props.activity === "error" ? (
+             <div className="fig-alert" role="alert" data-testid="nora-activity-error">
+-              La réponse de Nora a été interrompue. Aucune mutation n&apos;est relancée automatiquement. L&apos;intention d&apos;effet reste ouverte.
++              {props.unresolvedPending
++                ? "La réponse de Nora a été interrompue. Aucune mutation n&apos;est relancée automatiquement. L&apos;intention d&apos;effet reste ouverte."
++                : "La réponse de Nora a été interrompue. Aucune mutation n&apos;a été enregistrée. Vous pouvez reprendre votre échange."}
+             </div>
+           ) : null}
+         </div>
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+index b179bbf28..00fba42ea 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+@@ -58,6 +58,8 @@ import {
+   applyDocumentProposalIsolation,
+   inspectLiveStructuredOutput,
+   acceptConversationalOutput,
++  pilotRestitutionAdmissible,
++  pilotRestitutionText,
+   NoraTurnQualificationLiveOutputSchema,
+   NoraTurnQualificationSchema,
+   prepareLiveStructuredOutput,
+@@ -2079,7 +2081,7 @@ async function runLiveWithToolsInner(
+             },
+           });
+         }
+-        content = qualification.replyDraft.trim();
++        content = pilotRestitutionText(qualification);
+         providerContacted = "YES";
+       } else {
+         // TV-05: no lexical fallback on invalid structured output.
+@@ -2089,13 +2091,44 @@ async function runLiveWithToolsInner(
+         streamingNotes = `${streamingNotes}|QUALIFICATION_${validated.reason}`;
+       }
+
++      const restitutionAdmissible =
++        validated.ok && pilotRestitutionAdmissible(qualification);
+       attempts.push({
+         attemptId,
+         kind: "non_stream",
+-        outcome: validated.ok && content ? "SUCCESS" : "UNKNOWN",
++        outcome: restitutionAdmissible ? "SUCCESS" : "UNKNOWN",
+         notes: streamingNotes,
+         providerContacted,
+       });
++      if (!restitutionAdmissible) {
++        const qualificationReason =
++          qualification.status === "UNAVAILABLE"
++            ? qualification.clarifications?.[0] ?? null
++            : pilotRestitutionText(qualification).length === 0
++              ? "REPLY_EMPTY"
++              : "EMPTY_OR_INVALID_OUTPUT";
++        try {
++          emitObs({
++            event_name: "d3.nora.restitution_rejected",
++            component: "d3.nora_adapter",
++            operation_id: input.toolScope?.operationId,
++            generation_id: generationId,
++            attempt_id: attemptId,
++            outcome: "UNKNOWN",
++            policy_version: policy.policyVersion,
++            meta: {
++              provider_contacted: providerContacted,
++              qualification_reason:
++                qualificationReason ??
++                (!validated.ok && "reason" in validated ? validated.reason : "REPLY_EMPTY"),
++              has_structured_final_output: maybeResult.finalOutput != null,
++              tool_calls_observed: 0,
++            },
++          });
++        } catch {
++          /* diagnostic only */
++        }
++      }
+     } catch (streamErr) {
+       const cat = categorizeProviderError(streamErr);
+       streamingNotes = cat.category;
+@@ -2382,7 +2415,7 @@ async function runLiveWithToolsInner(
+     sourceJournal.operations.delegation;
+   const d4CharsReturned = consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned);
+
+-  if (!content || qualification.status === "UNAVAILABLE") {
++  if (qualification.status === "UNAVAILABLE" || !pilotRestitutionAdmissible(qualification)) {
+     return {
+       generationId,
+       mode: "openai-agents-sdk-live",
+@@ -2405,7 +2438,12 @@ async function runLiveWithToolsInner(
+       qualification:
+         qualification.status === "UNAVAILABLE"
+           ? qualification
+-          : unavailableQualification("EMPTY_OR_INVALID_OUTPUT"),
++          : unavailableQualification(
++              pilotRestitutionText(qualification).length === 0 &&
++                !qualification.documentProposal?.contentMarkdown?.trim()
++                ? "REPLY_EMPTY"
++                : "EMPTY_OR_INVALID_OUTPUT",
++            ),
+     };
+   }
+
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
+index 6d7aafb50..9ba485b6d 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
+@@ -693,6 +693,36 @@ function peelBrokenDependencies(
+   return kept;
+ }
+
++/** Pilot-visible restitution after validation / canonical section derive. */
++export function pilotRestitutionText(q: NoraTurnQualification): string {
++  return (q.replyDraft ?? "").trim();
++}
++
++/** Typed document body may carry the restitution when Studio materializes D4 separately. */
++export function hasMaterializedDocumentRestitution(q: NoraTurnQualification): boolean {
++  const proposal = q.documentProposal;
++  if (!proposal || typeof proposal !== "object") return false;
++  const text = (proposal as { contentMarkdown?: string }).contentMarkdown?.trim() ?? "";
++  return text.length > 0;
++}
++
++export function pilotRestitutionAdmissible(q: NoraTurnQualification): boolean {
++  if (q.status === "UNAVAILABLE") return false;
++  return pilotRestitutionText(q).length > 0 || hasMaterializedDocumentRestitution(q);
++}
++
++function rejectMissingPilotRestitution(
++  q: NoraTurnQualification,
++): { ok: true } | { ok: false; reason: string } {
++  if (pilotRestitutionText(q).length > 0) return { ok: true };
++  if (hasMaterializedDocumentRestitution(q)) return { ok: true };
++  const raw = q.replyDraft ?? "";
++  if (typeof raw === "string" && raw.length > 0 && raw.trim().length === 0) {
++    return { ok: false, reason: "REPLY_WHITESPACE_ONLY" };
++  }
++  return { ok: false, reason: "REPLY_EMPTY" };
++}
++
+ export function acceptConversationalOutput(raw: unknown):
+   | { ok: true; value: NoraTurnQualification; droppedEffects: boolean }
+   | { ok: false; reason: string } {
+@@ -700,7 +730,6 @@ export function acceptConversationalOutput(raw: unknown):
+     return { ok: false, reason: "NOT_OBJECT" };
+   }
+   const record = { ...(raw as Record<string, unknown>) };
+-  delete record.visualComposition;
+   delete record.editorialProduction;
+   delete record.intentAdmissionRefusals;
+   delete record.documentProposalIsolation;
+@@ -747,6 +776,8 @@ export function acceptConversationalOutput(raw: unknown):
+   }
+   if (validated.ok) {
+     dropUndiagnosedRefusals(validated.value, refused.keys());
++    const restitution = rejectMissingPilotRestitution(validated.value);
++    if (!restitution.ok) return { ok: false, reason: restitution.reason };
+     return {
+       ok: true,
+       value: validated.value,
+@@ -762,6 +793,8 @@ export function acceptConversationalOutput(raw: unknown):
+   const blocked = NoraTurnQualificationSchema.safeParse(record);
+   if (blocked.success) {
+     dropUndiagnosedRefusals(blocked.data, refused.keys());
++    const restitution = rejectMissingPilotRestitution(blocked.data);
++    if (!restitution.ok) return { ok: false, reason: restitution.reason };
+     return { ok: true, value: blocked.data, droppedEffects: true };
+   }
+   const replyOnly = validateNoraTurnQualification({
+@@ -772,6 +805,8 @@ export function acceptConversationalOutput(raw: unknown):
+     intentAdmissionRefusals: refusalRows(refused),
+   });
+   if (!replyOnly.ok) return { ok: false, reason: "REPLY_UNUSABLE" };
++  const restitution = rejectMissingPilotRestitution(replyOnly.value);
++  if (!restitution.ok) return { ok: false, reason: restitution.reason };
+   return { ok: true, value: replyOnly.value, droppedEffects: refused.size > 0 };
+ }
+
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
+index 91e34dadb..1aef3db08 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
+@@ -28,6 +28,12 @@ export function interruptionActivityNotice(
+   if (/TECHNICAL_SEGMENT_BOUNDARY/.test(n)) {
+     return "La qualification structurée n'a pas pu être achevée pour ce segment. La suite de la conduite s'est interrompue côté Studio ; reprenez ou choisissez une autre poursuite si proposée.";
+   }
++  if (/QUALIFICATION_REPLY_EMPTY|REPLY_EMPTY/.test(n)) {
++    return "Nora n'a produit aucune restitution exploitable pour ce tour. Aucune réponse n'a été écrite à sa place.";
++  }
++  if (/QUALIFICATION_REPLY_WHITESPACE_ONLY|REPLY_WHITESPACE_ONLY/.test(n)) {
++    return "La restitution structurée était vide. Aucune réponse n'a été écrite à la place de Nora.";
++  }
+   if (/PROVIDER_SCHEMA_OR_OUTPUT|QUALIFICATION_/.test(n)) {
+     return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
+   }
 ```
-696:710:projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-export function acceptConversationalOutput(raw: unknown): ...
-  const reply = record.replyDraft;
-  if (typeof reply !== "string" || reply.length > REPLY_DRAFT_MAX_CHARS) {
-    return { ok: false, reason: "REPLY_ABSENT" };
-  }
+
+## 6. Validations exécutées (DEV / test isolés)
+
+```text
+vitest: atlas-007-reply-restitution.test.ts (6)
+vitest: nora-conversational-conduct.test.ts (15)
+vitest: nora-activity-error-banner.test.ts (1)
+vitest: ml5-structured-output-failure.test.ts (17)
+vitest: cognitive-work-attachment-eligibility (7)
+vitest: cognitive-saturated-attachment (2)
+vitest: ml5-c24-dossier-attachment-continuity (7)
+npm run build → OK (BUILD_ID Vg2w3rm4ijwc6Votg3bHF)
 ```
 
-### Clôture UNKNOWN si pas de contenu
-```
-2385:2408:projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-  if (!content || qualification.status === "UNAVAILABLE") {
-    return {
-      status: "UNKNOWN",
-      content: "",
-      qualification:
-        qualification.status === "UNAVAILABLE"
-          ? qualification
-          : unavailableQualification("EMPTY_OR_INVALID_OUTPUT"),
-    };
-  }
-```
+**Fake / Real Qualification :** frontière fournisseur + admission structurée couverte par fixtures unitaires ; **DETERMINISTIC PROVEN**, pas BEHAVIOR PROVEN en RECETTE.
 
-### Knowledge effects — REPLY_NOT_ADMISSIBLE si pas COMPLETE
-```
-3047:3070:projects/sfia-studio-next/web/src/domains/conversation/service.ts
-  const replyAllowsKnowledgeEffects =
-    reply.status === "COMPLETE" || interruptedWithDocumentEarly;
-  ...
-  reasonCode: "REPLY_NOT_ADMISSIBLE",
-```
+## 7. Retour arrière
 
-### FinOps Abouti
-```
-277:292:projects/sfia-studio-next/web/src/domains/finops/usage-projection.ts
-  if (sufficiency === "SUFFICIENT" && finalized) return "Abouti";
-```
+Rebuild DEV depuis `3ccaeee1b…` ou reset branche locale ; RECETTE candidat `78ab76967` / BUILD `ShxbfWI1hel12IQm8rJ3U` et dump `recette-pre-atlas-continuity-20261216T015753Z` inchangés.
 
-## 7. Preuves SQL reproductibles (READ ONLY)
+## 8. Prochaine décision Morris
 
-```sql
--- Tour incident
-SELECT id, status, operation_id, generation_id, user_message_id, assistant_message_id, error_category
-FROM conversation_turn_commands WHERE id = 'tcmd_d68d8a32-571f-4967-a0c0-49b32bfb4bb1';
+1. Revue ChatGPT sur ce handoff.
+2. GO distinct : push branche projet, PR, merge, promotion RECETTE sur nouveau SHA/BUILD.
+3. Retest naturel N04 Atlas sur RECETTE (même sollicitation métier) pour fermer ATLAS-007.
 
-SELECT id, status, length(content) FROM messages WHERE id IN (
-  'msg_74f084e6-12b0-4a2f-b1f2-ba1e3eadb4e4',
-  'msg_4b71f614-24ff-479e-9b85-16163060242a');
+## 9. Publication handoff
 
-SELECT observed_at, segment_index, input_tokens, output_tokens, provider_requests, status
-FROM provider_usage_observations
-WHERE operation_id = 'op_46112d81-61db-4d62-8960-d341a1deb3a1';
-```
+Commit message attendu : `docs(review-handoff): publish Atlas-007 corrective delivery`
 
-## 8. Logs SFIA_OBS (extrait)
-
-```
-2026-12-16T05:16:13.521Z d3.turn.accepted op_46112d81…
-2026-12-16T05:16:17.630Z d3.nora.provider_attempt gen_5ad59568 att_75c0da696eeaaf28
-2026-12-16T05:16:47.195Z d3.turn.completed outcome UNKNOWN turn_status UNKNOWN tool_calls 0
-```
-
-(Fichier : `~/.local/share/sfia-studio-next/logs/recette-ml5.out.log`)
-
-## 9. Hypothèses écartées
-
-- Interruption réseau / timeout explicite (pas dans notes ; ~30s génération normale)
-- Refus fournisseur saturation / restitution_reserve
-- Échec attachment / orphelin prep
-- `ModelBehaviorError` `sourceEvidence` (ATLAS-004)
-- Exécution capitalisation propriétaire (aucune tentative enregistrée)
-- `TERMINAL_TX_EXCEPTION` sur commit tour (tour en UNKNOWN mais `result_json` cohérent)
-
-## 10. Recommandation de sortie (sans implémentation)
-
-| Option | Pertinence |
-| --- | --- |
-| **A — Reprise naturelle sécurisée** | **Pertinent** si Morris accepte le risque modèle : travail `AWAIT_PILOT`, pas de mutation knowledge ; **recommandation conditionnelle** — reformuler ou reprendre le même texte en surveillant capitalisation/intents. |
-| **B — Correctif ciblé** | **Pertinent** si récurrence : refuser `replyDraft` vide après appel fournisseur réussi (`acceptConversationalOutput` min length ou garde `nora-adapter`) ; journaliser `QUALIFICATION_*` dans `result_json.attempts` ; optionnel persistance diagnostic `finalOutput` hash. Périmètre minimal : qualification/restitution, pas FinOps seul. |
-| **C — Investigation complémentaire** | **Si** Morris exige preuve intents fournisseur : activer trace diagnostique **sans** rejouer LIVE (rétention contrôlée / export provider metadata) — hors scope ce cycle. |
-
-**Conditions reprise N04** : confirmer avec Morris lecture Journal inchangée attendue ; éviter double capitalisation si future reprise émet `d4.record_knowledge` ; ne pas modifier manuellement travaux `cgw_*`.
-
-## 11. Limites
-
-- Investigation read-only ; pas de reproduction.
-- Payload LLM brut non disponible en RECETTE.
-- Heure UI FinOps vs horodatage DB : cohérent à ±1 min (Paris = UTC+1).
-
-## 12. Handoff publication
-
-Verdict handoff attendu : **HANDOFF UPDATED — REMOTE VERIFIED** (cycle distinct du verdict causal).
+Verdict publication : *(complété après push — voir sortie script)*
