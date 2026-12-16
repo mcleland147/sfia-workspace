@@ -1,53 +1,35 @@
-# SFIA Studio Next — Review Pack FULL
+# Review Pack FULL — ATLAS-GIT-CAPITALISATION-FINAL-20261216
 
-**Date/heure (Europe/Paris)** : 2026-12-16 18:04:44 CET
-**delivery_id** : GIT-CAPITALISATION-CLOSEOUT-20261216
-**Profil** : Standard | Cycle 8 INC
-**Base** : dea88e489d082ebcb68a5d1204a408dcb8af4068
-**HEAD** : dea88e489 (candidat local non commité)
-**BUILD** : tOjMvhBqB79p_RXpWesIm
-**Handoff entrant** : ba31f9b69 / blob 91b49c1f
-**RECETTE** : dea88e489 / tVc2L6H_8zUojuf9J1Diq inchangée
+**Date/heure** : 2026-12-16 18:34:55 CET
 
-## Instruction ChatGPT obligatoire
+**Verdict** : RECETTE DELIVERED — READY FOR MORRIS RETEST WITH KNOWN RESERVES
 
-> **Instruction ChatGPT obligatoire :**
->
-> Avant de répondre à Morris sur ce rapport, ChatGPT doit consulter le fichier Git suivant :
->
-> branche : `sfia/review-handoff`
-> fichier : `sfia-review-handoff/latest-chatgpt-review.md`
->
-> ChatGPT doit vérifier sa cohérence avec le rapport Cursor, notamment le cycle, la branche, HEAD, main, fichiers, diffs, validations, réserves, verdict, commit et vérification distante du handoff.
->
-> Après vérification, synthèse globale pour Morris (7 points du template §9.1).
->
-> Si handoff incomplet : **REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING**
-> Si distant non à jour : **REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED**
-> **Le rapport Cursor seul ne remplace pas le handoff Git.**
+## Tableau synthèse
+| Correction A | PASS |
+| Correction B | PASS |
+| Unicode 😀x | PASS |
+| Tests ciblés | 73/73 PASS |
+| SHA source runtime | a70fcb6c1f0ca8a3a584de9fcfd8a9e11046c3a9 |
+| URL source | https://github.com/mcleland147/sfia-workspace/commit/a70fcb6c1f0ca8a3a584de9fcfd8a9e11046c3a9 |
+| Branche review | sfia/review-atlas-007-dev-20261216-final |
+| BUILD_ID RECETTE | UCNiZ_XNCEfUsNgBIYwdL |
+| RECETTE précédente | dea88e489 / tVc2L6H_8zUojuf9J1Diq |
+| Schéma | 033 |
+| Playwright capitalisation | RÉSERVE project-unavailable |
 
-## Verdict agent
-**READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES** — Playwright : `project-unavailable` / historique non atteint.
+## Correction A
+`consultationExtensionExposedForInvoker` + liste réelle `tools` dans `resolveGitConsultationRecovery` (finalizationOnly sans extension). Tests `nora-consultation-surface.test.ts`.
 
-## Trois écarts ba31f9b69 — reproduction et correction
-A. `resolveGitConsultationRecovery` par invocation (tour fermé, SPECIALIST sans extension).
-B. `fitGitTextReturn` sur code points Unicode ; `pageGitTextRead` sans demi-paire.
-C. `lastResolvedSubjectTitle` mis à jour après résolution explicite — vague Alpha/Beta/implicite.
+## Correction B
+`lastResolvedSubjectId` + titre invalidé si non restituable. PG Beta + Alpha/IA implicite.
 
-## Contrôles
-- vitest ciblé closeout : 69 passed
-- npm run lint : PASS (warnings hors périmètre)
-- npm run build : PASS → tOjMvhBqB79p_RXpWesIm
-- Playwright knowledge-activity-subject-title : 2 failed (project-unavailable)
+## RECETTE ENV-01
+Worktree `/Users/morris/Projects/sfia-wt-atlas-git-cap-final-20261216`. Backup `recette-pre-atlas-git-cap-a70fcb6c1-20261216T173200Z.dump`. projects=35 messages=1098 inchangés.
 
-## Réponses Morris
-- Extension proposée : Nora principale avec outil en allowlist et actor≠SPECIALIST ; délégué `EXTENSION_TOOL_NOT_EXPOSED`.
-- Unicode 😀x : préfixe `😀`, offset 2, reprise `x`.
-- Implicite après Beta : sujet Beta, titre `Capitalisation — Beta`.
-- Tests : unit recovery + emoji + PG Beta wave ; e2e non atteint.
-- Décision : revue ChatGPT puis GO Morris consolidation/RECETTE.
+## Evidence
+https://github.com/mcleland147/sfia-workspace/tree/bd519c686/sfia-review-evidence/atlas-007
 
-## DIFFS (vs dea88e489)
+## Diff consolidé (dea88e489..a70fcb6c1)
 ```diff
 diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md b/projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md
 index 7785116f3..29bfafee2 100644
@@ -83,14 +65,14 @@ index 8f0152b9b..414eb48b7 100644
 
  La section 20 reste la finition précédente. Elle n'est plus la composition visée.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 3616e771a..dcd20cff3 100644
+index 3616e771a..ccd1d2272 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,4 +1,20 @@
 -## ÉTAT COURANT — 16/12/2026 — sécurisation ATLAS-007 avant RECETTE
 +## ÉTAT COURANT — 16/12/2026 — closeout handoff ba31f9b69 (Git + capitalisation)
 +
-+delivery_id GIT-CAPITALISATION-CLOSEOUT-20261216 (suite REVIEW-CORRECTIONS). Base `dea88e489`, branche `fix/next-cognitive-production-continuity`, candidat local non commité. Closeout ChatGPT : `resolveGitConsultationRecovery` (tour fermé, extension non exposée chemin SPECIALIST) ; `fitGitTextReturn` sur frontières Unicode ; sync `lastResolvedSubjectTitle` après résolution explicite (vague Alpha→Beta→implicite). Tests : `git-consultation-recovery-context`, emoji `git-text-page`, PG vague Beta. Vitest ciblé closeout 69+ tests verts ; build DEV `tOjMvhBqB79p_RXpWesIm`. Playwright capitalisation : réserve si `project-unavailable`. PATCH `0.0.0-dev`, NO RELEASE. RECETTE inchangée. Handoff L3 à publier. READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES.
++delivery_id GIT-CAPITALISATION-CLOSEOUT-20261216 (suite REVIEW-CORRECTIONS). Base `dea88e489`, branche `fix/next-cognitive-production-continuity`, candidat local non commité. Closeout ChatGPT : `resolveGitConsultationRecovery` (tour fermé, extension non exposée chemin SPECIALIST) ; `fitGitTextReturn` sur frontières Unicode ; sync `lastResolvedSubjectTitle` après résolution explicite (vague Alpha→Beta→implicite). Tests : `git-consultation-recovery-context`, emoji `git-text-page`, PG vague Beta. Vitest ciblé closeout 69+ tests verts ; build DEV `tOjMvhBqB79p_RXpWesIm`. Playwright capitalisation : réserve si `project-unavailable`. PATCH `0.0.0-dev`, NO RELEASE. RECETTE inchangée. Handoff L3 `29c7cb5b4` / blob `bfb8fdbc`. READY FOR CHATGPT TECHNICAL REVIEW WITH RESERVES.
 +
 +## ÉTAT HISTORIQUE — 16/12/2026 — corrections post-revue ChatGPT (Git + capitalisation)
 +
@@ -199,6 +181,29 @@ index a1e33be18..7a9f3fd3a 100644
        const status = (event.status || "").toUpperCase();
        if (status === "FAILED" || status === "UNKNOWN" || status === "LIMITED" || status === "REJECTED") {
          step.state = stepState(status === "REJECTED" ? "FAILED" : event.status);
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-purpose.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-purpose.ts
+index 6fc241290..a7de79fee 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/activity-purpose.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-purpose.ts
+@@ -8,6 +8,18 @@ const TITLE_MAX = 80;
+
+ export type ActivityActor = "NORA" | "SPECIALIST" | "STUDIO" | "UNKNOWN";
+
++/** True only when request_consultation_extension is on the tool surface of this invocation. */
++export function consultationExtensionExposedForInvoker(input: {
++  exposedToolNames: Iterable<string>;
++  actor: ActivityActor;
++}): boolean {
++  if (input.actor === "SPECIALIST") return false;
++  for (const name of input.exposedToolNames) {
++    if (name === "request_consultation_extension") return true;
++  }
++  return false;
++}
++
+ export type ActivityObservationContext = {
+   conversationId: string;
+   turnCommandId: string;
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
 index fd6fc067a..3ca1fdb49 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
@@ -695,26 +700,31 @@ index 0a8f0e4d7..db5c60f2f 100644
    });
  }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index 721fdb0c5..dbfa8d308 100644
+index 721fdb0c5..fc450d468 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -1519,6 +1519,8 @@ async function runLiveWithToolsInner(
+@@ -1519,6 +1519,9 @@ async function runLiveWithToolsInner(
        (name) => name.startsWith("list_git") || name.startsWith("read_git") || name.startsWith("compare_git") || name === "list_project_git_sources",
      );
      if (input.toolScope.projectId && gitReadRequested) {
-+      const { currentActivityObservation } = await import("./activity-purpose");
-+      const extensionOnAllowlist = policy.toolAllowlist.includes("request_consultation_extension");
++      const { consultationExtensionExposedForInvoker, currentActivityObservation } = await import(
++        "./activity-purpose"
++      );
        const gitTools = await buildNoraGitReadTools({
          pilotId: input.toolScope.pilotId,
          projectId: input.toolScope.projectId,
-@@ -1527,6 +1529,11 @@ async function runLiveWithToolsInner(
+@@ -1527,6 +1530,15 @@ async function runLiveWithToolsInner(
          budget: sharedToolBudget,
          // RB-15 — Git READ must emit the same LIVE source journal as D4/WEB.
          sourceJournal,
 +        resolveGitConsultationRecovery: () => ({
 +          turnAborted: parentSignal.signal?.aborted === true,
-+          consultationExtensionExposed:
-+            extensionOnAllowlist && currentActivityObservation()?.actor !== "SPECIALIST",
++          consultationExtensionExposed: consultationExtensionExposedForInvoker({
++            exposedToolNames: tools
++              .map((item) => (item as { name?: string }).name)
++              .filter((name): name is string => typeof name === "string" && name.length > 0),
++            actor: currentActivityObservation()?.actor ?? "NORA",
++          }),
 +        }),
        });
        tools = [...tools, ...gitTools];
@@ -820,7 +830,7 @@ index 009af74ee..9bdbc0eb0 100644
            ownerToken: reserved.ownerToken,
          });
 diff --git a/projects/sfia-studio-next/web/src/domains/knowledge/service.ts b/projects/sfia-studio-next/web/src/domains/knowledge/service.ts
-index e53e46c5d..213a2c424 100644
+index e53e46c5d..4012c1ae6 100644
 --- a/projects/sfia-studio-next/web/src/domains/knowledge/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/knowledge/service.ts
 @@ -1701,6 +1701,36 @@ async function authorizedMessageIds(
@@ -877,20 +887,23 @@ index e53e46c5d..213a2c424 100644
    const proposals = input.proposals ?? [];
    if (proposals.length === 0) {
      return {
-@@ -1784,6 +1806,7 @@ export async function maybeCapitalizeFromExchange(
+@@ -1784,6 +1806,8 @@ export async function maybeCapitalizeFromExchange(
 
    const fence = input.turnFence;
    let subjectId: string | null = null;
++  let lastResolvedSubjectId: string | null = null;
 +  let lastResolvedSubjectTitle: string | undefined;
    const ctx = await assertPrep(pilotId, preparationId);
    const projectId = ctx.project?.id ?? null;
    const explicitAllow = input.allowedMessageIds ? new Set(input.allowedMessageIds) : null;
-@@ -1958,14 +1981,16 @@ export async function maybeCapitalizeFromExchange(
+@@ -1958,14 +1982,18 @@ export async function maybeCapitalizeFromExchange(
        const batchCreated = batchSubjects.createdByIntentId.get(p.intentId);
        if (batchCreated) {
          subjectId = batchCreated;
 +        const title = (p.subjectTitle ?? p.statement).trim().slice(0, 120);
-+        lastResolvedSubjectTitle = ownerRestitutionSubjectTitle(title);
++        const batchTitle = ownerRestitutionSubjectTitle(title);
++        lastResolvedSubjectId = batchCreated;
++        lastResolvedSubjectTitle = batchTitle;
          results.push({
            intentId: p.intentId,
            kind: "subject",
@@ -903,11 +916,12 @@ index e53e46c5d..213a2c424 100644
          queueSubjectSummary(batchCreated, p.statement.trim(), title.trim(), p);
          continue;
        }
-@@ -2157,19 +2182,17 @@ export async function maybeCapitalizeFromExchange(
+@@ -2157,19 +2185,18 @@ export async function maybeCapitalizeFromExchange(
              // E1-REL-02 — do not mask a failed rename with a subsequent AVAILABLE subject result.
              if (renamed.status !== "AVAILABLE") continue;
            }
 +          const resolvedTitle = (p.subjectTitle ?? check.subject.title).trim();
++          lastResolvedSubjectId = subjectId;
 +          lastResolvedSubjectTitle = ownerRestitutionSubjectTitle(resolvedTitle);
            results.push({
              kind: "subject",
@@ -927,10 +941,11 @@ index e53e46c5d..213a2c424 100644
            continue;
          }
        }
-@@ -2204,12 +2227,14 @@ export async function maybeCapitalizeFromExchange(
+@@ -2204,12 +2231,15 @@ export async function maybeCapitalizeFromExchange(
        }
        if (s.status === "AVAILABLE" && s.subjectId) {
          subjectId = s.subjectId;
++        lastResolvedSubjectId = s.subjectId;
 +        lastResolvedSubjectTitle = ownerRestitutionSubjectTitle(title);
          results.push({
            intentId: p.intentId,
@@ -942,7 +957,7 @@ index e53e46c5d..213a2c424 100644
          });
          queueSubjectSummary(s.subjectId, p.statement.trim(), title.trim(), p);
        }
-@@ -2220,6 +2245,7 @@ export async function maybeCapitalizeFromExchange(
+@@ -2220,6 +2250,7 @@ export async function maybeCapitalizeFromExchange(
      // E1-REL-02 — never silently inherit a prior loop subjectId when an explicit ref fails.
      let recordSubjectId: string | null = null;
      let subjectRefFailed = false;
@@ -950,7 +965,7 @@ index e53e46c5d..213a2c424 100644
      if (p.subjectId) {
        const check = await assertSubjectRef(pilotId, preparationId, p.subjectId);
        if (check && "error" in check) {
-@@ -2233,6 +2259,7 @@ export async function maybeCapitalizeFromExchange(
+@@ -2233,6 +2264,7 @@ export async function maybeCapitalizeFromExchange(
          subjectRefFailed = true;
        } else if (check?.subject) {
          recordSubjectId = check.subject.id;
@@ -958,7 +973,7 @@ index e53e46c5d..213a2c424 100644
          // Conflict: explicit subjectId + subjectTitle that does not match owned title.
          if (
            p.subjectTitle &&
-@@ -2256,11 +2283,13 @@ export async function maybeCapitalizeFromExchange(
+@@ -2256,11 +2288,13 @@ export async function maybeCapitalizeFromExchange(
        const fromBatch = batchTitleToId.get(norm);
        if (fromBatch) {
          recordSubjectId = fromBatch;
@@ -972,7 +987,7 @@ index e53e46c5d..213a2c424 100644
          } else {
            const existingHomonyms = (
              await db
-@@ -2313,7 +2342,9 @@ export async function maybeCapitalizeFromExchange(
+@@ -2313,7 +2347,9 @@ export async function maybeCapitalizeFromExchange(
                id: s.subjectId,
                status: s.status,
                epistemicNote: p.continuityReason,
@@ -982,28 +997,34 @@ index e53e46c5d..213a2c424 100644
            }
          }
        }
-@@ -2321,8 +2352,19 @@ export async function maybeCapitalizeFromExchange(
+@@ -2321,8 +2357,25 @@ export async function maybeCapitalizeFromExchange(
      if (!recordSubjectId && !p.subjectId && !p.subjectTitle) {
        // Same-turn continuity: attach to last successfully resolved subject only when no explicit ref.
        recordSubjectId = subjectId;
-+      if (!resolvedSubjectTitle && lastResolvedSubjectTitle) {
++      if (!resolvedSubjectTitle && subjectId && subjectId === lastResolvedSubjectId) {
 +        resolvedSubjectTitle = lastResolvedSubjectTitle;
 +      }
 +    }
 +    if (recordSubjectId) {
 +      subjectId = recordSubjectId;
-+      if (!resolvedSubjectTitle && recordSubjectId === subjectId && lastResolvedSubjectTitle) {
++      if (!resolvedSubjectTitle && recordSubjectId === lastResolvedSubjectId) {
 +        resolvedSubjectTitle = lastResolvedSubjectTitle;
 +      }
 +    }
-+    if (resolvedSubjectTitle) {
-+      lastResolvedSubjectTitle = resolvedSubjectTitle;
++    if (recordSubjectId) {
++      if (resolvedSubjectTitle) {
++        lastResolvedSubjectId = recordSubjectId;
++        lastResolvedSubjectTitle = resolvedSubjectTitle;
++      } else if (recordSubjectId !== lastResolvedSubjectId) {
++        lastResolvedSubjectId = recordSubjectId;
++        lastResolvedSubjectTitle = undefined;
++      }
      }
 -    if (recordSubjectId) subjectId = recordSubjectId;
 
      if (p.kind === "OPEN_POINT") {
        const op = await openPoint(pilotId, preparationId, {
-@@ -2360,6 +2402,7 @@ export async function maybeCapitalizeFromExchange(
+@@ -2360,6 +2413,7 @@ export async function maybeCapitalizeFromExchange(
          id: "openPointId" in op ? op.openPointId : undefined,
          status: op.status,
          epistemicNote: p.continuityReason,
@@ -1011,7 +1032,7 @@ index e53e46c5d..213a2c424 100644
        });
        continue;
      }
-@@ -2434,6 +2477,7 @@ export async function maybeCapitalizeFromExchange(
+@@ -2434,6 +2488,7 @@ export async function maybeCapitalizeFromExchange(
          id: acquisId,
          status: cap.status,
          epistemicNote: epistemicNote,
@@ -1019,6 +1040,199 @@ index e53e46c5d..213a2c424 100644
          reason:
            cap.status === "AVAILABLE" && p.epistemic === "established"
              ? "FACT_PROMOTION_REFUSED_NO_INDEPENDENT_SOURCE"
+diff --git a/projects/sfia-studio-next/web/tests/e2e/knowledge-activity-subject-title.spec.ts b/projects/sfia-studio-next/web/tests/e2e/knowledge-activity-subject-title.spec.ts
+new file mode 100644
+index 000000000..3005acc07
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/e2e/knowledge-activity-subject-title.spec.ts
+@@ -0,0 +1,186 @@
++import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
++
++async function login(page: Page) {
++  await page.goto("/login");
++  await page.getByRole("button", { name: "Pilote A (DEV)" }).click();
++  await page.waitForURL("**/portfolio");
++}
++
++async function createProject(request: APIRequestContext) {
++  const prep = await request.post("/api/preparations");
++  expect(prep.ok()).toBeTruthy();
++  const prepBody = (await prep.json()) as { preparationId: string; creationRevision: number };
++  const name = `Capitalisation titre ${Date.now()}`;
++  const patch = await request.patch(`/api/preparations/${prepBody.preparationId}`, {
++    data: {
++      previewName: name,
++      previewSummary: "Preuve navigateur des titres de capitalisation.",
++      expectedCreationRevision: prepBody.creationRevision,
++    },
++  });
++  expect(patch.ok()).toBeTruthy();
++  const patched = (await patch.json()) as {
++    creationRevision?: number;
++    preparation?: { creationRevision?: number };
++  };
++  const revision =
++    patched.creationRevision ?? patched.preparation?.creationRevision ?? prepBody.creationRevision + 1;
++  const created = await request.post(`/api/preparations/${prepBody.preparationId}/create-project`, {
++    data: {
++      projectName: name,
++      expectedCreationRevision: revision,
++      idempotencyKey: `e2e-cap-title-${Date.now()}`,
++    },
++  });
++  expect(created.ok()).toBeTruthy();
++  const body = (await created.json()) as { projectId?: string };
++  expect(body.projectId).toBeTruthy();
++  return body.projectId!;
++}
++
++async function sendFixtureTurn(page: Page, turnCommandId: string) {
++  await page.route("**/api/preparations/*/messages", async (route) => {
++    if (route.request().method() !== "POST") {
++      await route.continue();
++      return;
++    }
++    const sent = route.request().postDataJSON() as { content?: string };
++    await route.fulfill({
++      status: 200,
++      contentType: "application/json",
++      body: JSON.stringify({
++        status: "COMPLETE",
++        messages: [
++          { id: "msg_pilot", role: "user", content: sent.content ?? "", status: "COMPLETE" },
++          { id: "msg_nora", role: "assistant", content: "Réponse fixture.", status: "COMPLETE" },
++        ],
++        turnProjection: {
++          messageId: "msg_nora",
++          turnCommandId,
++          status: "COMPLETE",
++          finalized: true,
++          continueChoices: [],
++          references: [],
++        },
++      }),
++    });
++  });
++  const draft = page.getByTestId("thread-draft");
++  await expect(draft).toBeVisible({ timeout: 30_000 });
++  await draft.evaluate((el) => {
++    const field = el as HTMLTextAreaElement;
++    field.disabled = false;
++    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
++    setter?.call(field, "Affiche l'activité de capitalisation.");
++    field.dispatchEvent(new Event("input", { bubbles: true }));
++  });
++  await page.getByTestId("thread-send").evaluate((el) => {
++    (el as HTMLButtonElement).disabled = false;
++  });
++  await page.getByTestId("thread-send").click({ force: true });
++}
++
++const singleTitleEvents = [
++  {
++    sequence: 1,
++    phase: "nora.effect.knowledge",
++    nature: "COMPLETED",
++    status: "COMPLETED",
++    summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
++    detail: {
++      kind: "KNOWLEDGE_EFFECT",
++      ownerRef: "acq_alpha",
++      subjectTitle: "Objectif et périmètre d’Atlas",
++    },
++    createdAt: "2026-12-16T15:00:00.000Z",
++  },
++];
++
++const multiSubjectEvents = [
++  {
++    sequence: 1,
++    phase: "nora.effect.knowledge",
++    nature: "COMPLETED",
++    status: "COMPLETED",
++    summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
++    detail: { kind: "KNOWLEDGE_EFFECT", ownerRef: "acq_a", subjectTitle: "Alpha" },
++    createdAt: "2026-12-16T15:00:01.000Z",
++  },
++  {
++    sequence: 2,
++    phase: "nora.effect.knowledge",
++    nature: "COMPLETED",
++    status: "COMPLETED",
++    summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
++    detail: { kind: "KNOWLEDGE_EFFECT", ownerRef: "acq_b", subjectTitle: "Beta" },
++    createdAt: "2026-12-16T15:00:02.000Z",
++  },
++];
++
++test.describe("knowledge activity subject titles (DEV E2E)", () => {
++  test("shows a single attested subject title in history", async ({ page }) => {
++    test.setTimeout(120_000);
++    await login(page);
++    const projectId = await createProject(page.request);
++    const turnCommandId = "tcmd_e2e_cap_single";
++    await page.route("**/api/projects/*/turns/*/activity**", async (route) => {
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({
++          turnCommandId,
++          turnStatus: "COMPLETE",
++          complete: true,
++          startedAt: "2026-12-16T15:00:00.000Z",
++          closedAt: "2026-12-16T15:00:05.000Z",
++          events: singleTitleEvents,
++        }),
++      });
++    });
++    await page.goto(`/projects/${projectId}?surface=travail`);
++    await expect(page.getByTestId("project-unavailable")).toHaveCount(0, { timeout: 60_000 });
++    await sendFixtureTurn(page, turnCommandId);
++    const history = page.getByTestId("nora-activity-history");
++    await expect(history).toBeVisible();
++    await history.locator("summary").click();
++    await expect(page.getByText("Capitalisation — Objectif et périmètre d’Atlas")).toBeVisible();
++    await page.screenshot({
++      path: "test-results/knowledge-activity-single-title.png",
++      fullPage: true,
++    });
++  });
++
++  test("keeps a collective label with distinct detail titles", async ({ page }) => {
++    test.setTimeout(120_000);
++    await login(page);
++    const projectId = await createProject(page.request);
++    const turnCommandId = "tcmd_e2e_cap_multi";
++    await page.route("**/api/projects/*/turns/*/activity**", async (route) => {
++      await route.fulfill({
++        status: 200,
++        contentType: "application/json",
++        body: JSON.stringify({
++          turnCommandId,
++          turnStatus: "COMPLETE",
++          complete: true,
++          startedAt: "2026-12-16T15:00:00.000Z",
++          closedAt: "2026-12-16T15:00:05.000Z",
++          events: multiSubjectEvents,
++        }),
++      });
++    });
++    await page.goto(`/projects/${projectId}?surface=travail`);
++    await expect(page.getByTestId("project-unavailable")).toHaveCount(0, { timeout: 60_000 });
++    await sendFixtureTurn(page, turnCommandId);
++    const history = page.getByTestId("nora-activity-history");
++    await expect(history).toBeVisible();
++    await history.locator("summary").click();
++    await expect(page.getByText("Capitalisation", { exact: true })).toBeVisible();
++    await expect(page.getByText("Capitalisation — Alpha")).toBeVisible();
++    await expect(page.getByText("Capitalisation — Beta")).toBeVisible();
++    await page.screenshot({
++      path: "test-results/knowledge-activity-multi-subject.png",
++      fullPage: true,
++    });
++  });
++});
+\ No newline at end of file
 diff --git a/projects/sfia-studio-next/web/tests/integration/consultation-autonomy.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/consultation-autonomy.pg.test.ts
 index 056b3e5dc..6618cb60f 100644
 --- a/projects/sfia-studio-next/web/tests/integration/consultation-autonomy.pg.test.ts
@@ -1034,6 +1248,186 @@ index 056b3e5dc..6618cb60f 100644
      const discovered = journal.observedThisTurn.filter((item) => item.coverage === "DISCOVERED");
      expect(discovered.length).toBeGreaterThan(0);
    });
+diff --git a/projects/sfia-studio-next/web/tests/integration/git-consultation-extension.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/git-consultation-extension.pg.test.ts
+new file mode 100644
+index 000000000..acb3bfaaf
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/integration/git-consultation-extension.pg.test.ts
+@@ -0,0 +1,173 @@
++/**
++ * Production read_git_file + request_consultation_extension on one shared budget.
++ */
++import { afterAll, describe, expect, it } from "vitest";
++import { eq } from "drizzle-orm";
++import { db } from "@/db/client";
++import {
++  authorizedRepositories,
++  integrationAuthorizations,
++  pilots,
++  projectGitLinks,
++  projects,
++} from "@/db/schema";
++import { buildConsultationExtensionTool } from "@/domains/conversation/consultation-extension-tool";
++import {
++  createSharedToolBudget,
++  OPERATIONAL_CONSULTATION_CAPACITY,
++} from "@/domains/conversation/cognitive-policy";
++import { buildNoraGitReadTools } from "@/domains/conversation/git-read-tools";
++import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
++import { consultationCharsConsumed } from "@/domains/conversation/consultation-budget";
++import { resetScriptedStore, scriptedPutFile } from "@/domains/integrations/scripted-github-provider";
++import { newId } from "@/lib/ids";
++
++const pilotId = newId("pilot");
++const projectId = newId("proj");
++const authorizationId = newId("auth");
++const repositoryId = newId("repo");
++const linkId = newId("link");
++const fullName = "example/extension";
++
++async function gitReader(budget: ReturnType<typeof createSharedToolBudget>) {
++  const journal = createToolSourceJournal();
++  const gitTools = await buildNoraGitReadTools({
++    pilotId,
++    projectId,
++    operationId: "op-git-ext",
++    generationId: "gen-git-ext",
++    budget,
++    sourceJournal: journal,
++  });
++  const readTool = gitTools.find((item) => (item as { name?: string }).name === "read_git_file") as {
++    invoke: (context: unknown, input: string) => Promise<unknown>;
++  };
++  const extension = buildConsultationExtensionTool(budget);
++  const initialCeiling = budget.remainingChars;
++  return {
++    journal,
++    initialCeiling,
++    read: async (args: Record<string, unknown>) => {
++      const raw = await readTool.invoke({}, JSON.stringify(args));
++      return (typeof raw === "string" ? JSON.parse(raw) : raw) as Record<string, unknown>;
++    },
++    extend: async (args: { chars: number; sourceRef: string; offset: number; fingerprint: string }) => {
++      const invoke = (extension as { invoke?: (ctx: unknown, input: string) => Promise<unknown> }).invoke;
++      if (!invoke) throw new Error("extension tool missing invoke");
++      const raw = await invoke({}, JSON.stringify(args));
++      return (typeof raw === "string" ? JSON.parse(raw) : raw) as Record<string, unknown>;
++    },
++  };
++}
++
++describe("Git consultation extension on isolated PostgreSQL", () => {
++  const previousProvider = process.env.STUDIO_GITHUB_PROVIDER;
++
++  afterAll(async () => {
++    process.env.STUDIO_GITHUB_PROVIDER = previousProvider;
++    resetScriptedStore(pilotId);
++    await db.delete(projectGitLinks).where(eq(projectGitLinks.id, linkId));
++    await db.delete(authorizedRepositories).where(eq(authorizedRepositories.id, repositoryId));
++    await db.delete(integrationAuthorizations).where(eq(integrationAuthorizations.id, authorizationId));
++    await db.delete(projects).where(eq(projects.id, projectId));
++    await db.delete(pilots).where(eq(pilots.id, pilotId));
++  });
++
++  it("admits extension after a real read exhausts balance, then completes the file", async () => {
++    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
++    resetScriptedStore(pilotId);
++    await db.insert(pilots).values({
++      id: pilotId,
++      githubUserId: `git-ext-${pilotId.slice(-6)}`,
++      displayName: "Pilote",
++    });
++    await db.insert(projects).values({ id: projectId, ownerPilotId: pilotId, name: "GitExt" });
++    await db.insert(integrationAuthorizations).values({
++      id: authorizationId,
++      pilotId,
++      provider: "github",
++      status: "CONNECTED",
++    });
++    await db.insert(authorizedRepositories).values({
++      id: repositoryId,
++      pilotId,
++      authorizationId,
++      owner: "example",
++      name: "extension",
++      fullName,
++      status: "ACTIVE",
++    });
++    await db.insert(projectGitLinks).values({
++      id: linkId,
++      projectId,
++      pilotId,
++      repositoryId,
++      status: "ATTACHED",
++    });
++
++    const large = "q".repeat(100_000);
++    const commitA = scriptedPutFile(pilotId, fullName, "notes/large.txt", "main", large);
++
++    const budget = createSharedToolBudget({
++      maxProviderCalls: 8,
++      maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
++      maxGitToolCalls: 12,
++      wallClockMs: 600_000,
++      maxD4CharsReturned: 65_200,
++    });
++    const { read, extend, initialCeiling, journal } = await gitReader(budget);
++
++    const first = await read({
++      repositoryId,
++      path: "notes/large.txt",
++      ref: "main",
++    });
++    expect(first.status).toBe("AVAILABLE");
++    expect(first.coverage).toBe("PARTIAL");
++    expect(first.nextCharOffset).toBe(64_000);
++    const firstProv = first.provenance as { commitSha: string; blobSha: string };
++    expect(firstProv.commitSha).toBe(commitA);
++
++    const blocked = await read({
++      repositoryId,
++      path: "notes/large.txt",
++      ref: "main",
++      charOffset: 64_000,
++      continuationCommitSha: firstProv.commitSha,
++    });
++    expect(blocked.reason).toBe("CONSULTATION_BUDGET_EXHAUSTED");
++    expect(blocked.sourceRef).toBeTruthy();
++    expect(blocked.fingerprint).toBe(firstProv.blobSha.toLowerCase());
++    expect(blocked.nextCharOffset).toBe(64_000);
++    const suggested = Number(blocked.suggestedExtensionChars);
++    expect(suggested).toBeGreaterThan(0);
++    expect(suggested).toBeLessThanOrEqual(64_000);
++
++    const admitted = await extend({
++      chars: suggested,
++      sourceRef: String(blocked.sourceRef),
++      offset: 64_000,
++      fingerprint: String(blocked.fingerprint),
++    });
++    expect(admitted).toMatchObject({ admitted: true });
++
++    const tail = await read({
++      repositoryId,
++      path: "notes/large.txt",
++      ref: "main",
++      charOffset: 64_000,
++      continuationCommitSha: firstProv.commitSha,
++    });
++    expect(tail.status).toBe("AVAILABLE");
++    expect(tail.coverage).toBe("COMPLETE");
++    expect(tail.nextCharOffset).toBeNull();
++    const head = String(first.excerpt);
++    const rest = String(tail.excerpt);
++    expect(head.length + rest.length).toBe(100_000);
++    expect(head + rest).toBe(large);
++
++    const observed = journal.entries.find((entry) => entry.ref.includes("notes/large.txt"));
++    expect(observed?.coverage).toBe("CONSULTED");
++    expect(consultationCharsConsumed(budget, initialCeiling)).toBeGreaterThan(64_000);
++  });
++});
+\ No newline at end of file
 diff --git a/projects/sfia-studio-next/web/tests/integration/git-text-pagination.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/git-text-pagination.pg.test.ts
 index 1f701a605..499146603 100644
 --- a/projects/sfia-studio-next/web/tests/integration/git-text-pagination.pg.test.ts
@@ -1048,6 +1442,311 @@ index 1f701a605..499146603 100644
 
      scriptedPutFile(pilotId, fullName, "notes/blob.bin", "main", "BINARY:xyz");
      const binaryRead = await read.execute({
+diff --git a/projects/sfia-studio-next/web/tests/integration/knowledge-activity-subject-title.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/knowledge-activity-subject-title.pg.test.ts
+new file mode 100644
+index 000000000..9aa2dfa72
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/integration/knowledge-activity-subject-title.pg.test.ts
+@@ -0,0 +1,298 @@
++/**
++ * Owner D4 title → public activity facts (subjectId-only proposal).
++ */
++import { describe, expect, it } from "vitest";
++import { eq } from "drizzle-orm";
++import { db } from "@/db/client";
++import { knowledgeAcquis, knowledgeSubjects, pilots, preparations } from "@/db/schema";
++import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
++import { projectActivityPresentation } from "@/domains/conversation/activity-labels";
++import {
++  capitalisationActivityTitle,
++  knowledgeEffectActivityFacts,
++} from "@/domains/conversation/knowledge-effect-restitution";
++import {
++  crossCapOutcomeFromCapitalisations,
++  knowledgeEffectFromCapitalisation,
++} from "@/domains/conversation/pilotage-effect-aggregate";
++import {
++  maybeCapitalizeFromExchange,
++  ownerSubjectTitleForIntent,
++} from "@/domains/knowledge/service";
++import { createProjectCommand } from "@/domains/preparation/create-project";
++import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
++import { newId } from "@/lib/ids";
++
++async function seedLinkedProject(label: string) {
++  const pilotId = newId("pilot");
++  await db.insert(pilots).values({ id: pilotId, displayName: label, githubUserId: `gh-${pilotId}` });
++  const prep = await openOrCreatePreparation(pilotId);
++  await updatePreview(pilotId, prep.id, label, "Capitalisation titre");
++  const row = (await db.select().from(preparations).where(eq(preparations.id, prep.id)))[0]!;
++  const created = await createProjectCommand({
++    pilotId,
++    preparationId: prep.id,
++    expectedCreationRevision: row.creationRevision,
++    projectName: label,
++    previewSummary: "Capitalisation titre",
++    idempotencyKey: newId("idem"),
++  });
++  if (created.status !== "CREATED" || !created.projectId) throw new Error(created.status);
++  return { pilotId, prep, projectId: created.projectId };
++}
++
++describe("knowledge activity subject title from owner D4", () => {
++  it("C03 — resolves title from an existing subject referenced only by subjectId", async () => {
++    const { pilotId, prep } = await seedLinkedProject("Owner title");
++    const subjectId = newId("subj");
++    const title = "Objectif et périmètre d'Atlas";
++    await db.insert(knowledgeSubjects).values({
++      id: subjectId,
++      preparationId: prep.id,
++      ownerPilotId: pilotId,
++      title,
++      status: "ACTIVE",
++    });
++
++    const intentId = "intent_atlas_acquis";
++    const step = await maybeCapitalizeFromExchange(pilotId, prep.id, {
++      userText: "Confirmation Pilote",
++      assistantText: "Enregistrement proposé.",
++      generationId: "gen-owner-title",
++      userMessageId: "msg-user",
++      assistantMessageId: "msg-nora",
++      proposals: [
++        {
++          intentId,
++          kind: "ACQUIS",
++          statement: "Le périmètre Atlas inclut la fiabilisation Git et l'activité LIVE.",
++          epistemic: "recommended",
++          subjectId,
++        },
++      ],
++    });
++
++    expect(ownerSubjectTitleForIntent(intentId, step.capitalisations)).toBe(title);
++
++    const outcome = crossCapOutcomeFromCapitalisations({
++      intentId,
++      capitalisations: step.capitalisations,
++      hadProposal: true,
++      ownershipLost: false,
++      proposalKind: "ACQUIS",
++    });
++    const primary = step.capitalisations.find((c) => c.intentId === intentId && c.kind === "acquis");
++    const effect = knowledgeEffectFromCapitalisation({
++      intentId,
++      status: outcome === "APPLIED" ? "APPLIED" : primary?.status ?? outcome,
++      proposalKind: "ACQUIS",
++      ownerRef: typeof primary?.id === "string" ? primary.id : null,
++      subjectTitle: ownerSubjectTitleForIntent(intentId, step.capitalisations),
++      reason: null,
++      attempted: true,
++    });
++    const facts = knowledgeEffectActivityFacts([effect]);
++    expect(facts[0]?.subjectTitle).toBe(title);
++    expect(capitalisationActivityTitle(facts[0]?.subjectTitle)).toBe(
++      "Capitalisation — Objectif et périmètre d'Atlas",
++    );
++    const view = projectActivityPresentation({
++      active: false,
++      events: facts.map((fact, index) => ({
++        sequence: index + 1,
++        phase: "nora.effect.knowledge",
++        status: fact.status === "COMPLETED" ? "COMPLETED" : fact.status,
++        summary: fact.summary,
++        detail: projectPublicActivityDetail({
++          kind: "KNOWLEDGE_EFFECT",
++          ownerRef: fact.ownerRef,
++          subjectTitle: fact.subjectTitle,
++        }),
++      })),
++    });
++    expect(view.steps.find((s) => s.key === "owner-effect:knowledge")?.title).toBe(
++      "Capitalisation — Objectif et périmètre d'Atlas",
++    );
++  });
++
++  it("keeps Beta as implicit subject after explicit subjectId switch in one wave", async () => {
++    const { pilotId, prep } = await seedLinkedProject("Alpha Beta wave");
++    const alphaIntent = "intent_alpha_subject";
++    const betaSubjectId = newId("subj");
++    const betaTitle = "Beta";
++    await db.insert(knowledgeSubjects).values({
++      id: betaSubjectId,
++      preparationId: prep.id,
++      ownerPilotId: pilotId,
++      title: betaTitle,
++      status: "ACTIVE",
++    });
++    const betaIntent = "intent_beta_explicit";
++    const implicitIntent = "intent_implicit_after_beta";
++    const wave = await maybeCapitalizeFromExchange(pilotId, prep.id, {
++      userText: "Trois capitalisations",
++      assistantText: "Alpha, Beta explicite, puis implicite",
++      generationId: "gen-alpha-beta",
++      userMessageId: "msg-a",
++      assistantMessageId: "msg-nora-a",
++      proposals: [
++        {
++          intentId: alphaIntent,
++          kind: "SUBJECT",
++          statement: "Création du sujet Alpha",
++          epistemic: "recommended",
++          subjectTitle: "Alpha",
++        },
++        {
++          intentId: betaIntent,
++          kind: "ACQUIS",
++          statement: "Acquis rattaché explicitement à Beta",
++          epistemic: "recommended",
++          subjectId: betaSubjectId,
++        },
++        {
++          intentId: implicitIntent,
++          kind: "ACQUIS",
++          statement: "Acquis implicite sur le sujet courant de la vague",
++          epistemic: "recommended",
++        },
++      ],
++    });
++    expect(ownerSubjectTitleForIntent(betaIntent, wave.capitalisations)).toBe(betaTitle);
++    expect(ownerSubjectTitleForIntent(implicitIntent, wave.capitalisations)).toBe(betaTitle);
++    const implicitCap = wave.capitalisations.find(
++      (c) => c.intentId === implicitIntent && c.kind === "acquis",
++    );
++    expect(implicitCap?.status).toBe("AVAILABLE");
++    const outcome = crossCapOutcomeFromCapitalisations({
++      intentId: implicitIntent,
++      capitalisations: wave.capitalisations,
++      hadProposal: true,
++      ownershipLost: false,
++      proposalKind: "ACQUIS",
++    });
++    const effect = knowledgeEffectFromCapitalisation({
++      intentId: implicitIntent,
++      status: outcome === "APPLIED" ? "APPLIED" : implicitCap?.status ?? outcome,
++      proposalKind: "ACQUIS",
++      ownerRef: typeof implicitCap?.id === "string" ? implicitCap.id : null,
++      subjectTitle: ownerSubjectTitleForIntent(implicitIntent, wave.capitalisations),
++      reason: null,
++      attempted: true,
++    });
++    const facts = knowledgeEffectActivityFacts([effect]);
++    expect(facts[0]?.subjectTitle).toBe(betaTitle);
++    const view = projectActivityPresentation({
++      active: false,
++      events: facts.map((fact, index) => ({
++        sequence: index + 1,
++        phase: "nora.effect.knowledge",
++        status: fact.status === "COMPLETED" ? "COMPLETED" : fact.status,
++        summary: fact.summary,
++        detail: projectPublicActivityDetail({
++          kind: "KNOWLEDGE_EFFECT",
++          ownerRef: fact.ownerRef,
++          subjectTitle: fact.subjectTitle,
++        }),
++      })),
++    });
++    expect(view.steps.find((s) => s.key === "owner-effect:knowledge")?.title).toBe(
++      "Capitalisation — Beta",
++    );
++  });
++
++  it("does not reuse Alpha title after switching to a non-restituable subject", async () => {
++    const { pilotId, prep } = await seedLinkedProject("Alpha IA wave");
++    const iaSubjectId = newId("subj");
++    await db.insert(knowledgeSubjects).values({
++      id: iaSubjectId,
++      preparationId: prep.id,
++      ownerPilotId: pilotId,
++      title: "IA",
++      status: "ACTIVE",
++    });
++    const implicitIntent = "intent_implicit_after_ia";
++    const wave = await maybeCapitalizeFromExchange(pilotId, prep.id, {
++      userText: "Alpha puis IA explicite",
++      assistantText: "Vague sujet + bascule IA",
++      generationId: "gen-alpha-ia",
++      userMessageId: "msg-ia-1",
++      assistantMessageId: "msg-nora-ia-1",
++      proposals: [
++        {
++          intentId: "intent_alpha",
++          kind: "SUBJECT",
++          statement: "Création Alpha",
++          epistemic: "recommended",
++          subjectTitle: "Alpha",
++        },
++        {
++          intentId: "intent_ia_explicit",
++          kind: "ACQUIS",
++          statement: "Acquis sur le sujet IA par subjectId",
++          epistemic: "recommended",
++          subjectId: iaSubjectId,
++        },
++        {
++          intentId: implicitIntent,
++          kind: "ACQUIS",
++          statement: "Acquis implicite après IA",
++          epistemic: "recommended",
++        },
++      ],
++    });
++    expect(ownerSubjectTitleForIntent(implicitIntent, wave.capitalisations)).toBeNull();
++    const implicitCap = wave.capitalisations.find(
++      (c) => c.intentId === implicitIntent && c.kind === "acquis",
++    );
++    expect(implicitCap?.status).toBe("AVAILABLE");
++    expect(implicitCap?.subjectTitle).toBeFalsy();
++    const rows = await db
++      .select({ subjectId: knowledgeAcquis.subjectId, id: knowledgeAcquis.id })
++      .from(knowledgeAcquis)
++      .where(eq(knowledgeAcquis.preparationId, prep.id));
++    const implicitRow = rows.find((row) => row.id === implicitCap?.id);
++    expect(implicitRow?.subjectId).toBe(iaSubjectId);
++    const effect = knowledgeEffectFromCapitalisation({
++      intentId: implicitIntent,
++      status: "APPLIED",
++      proposalKind: "ACQUIS",
++      ownerRef: implicitCap?.id ?? null,
++      subjectTitle: ownerSubjectTitleForIntent(implicitIntent, wave.capitalisations),
++      reason: null,
++      attempted: true,
++    });
++    const facts = knowledgeEffectActivityFacts([effect]);
++    expect(facts[0]?.subjectTitle).toBeFalsy();
++    expect(capitalisationActivityTitle(facts[0]?.subjectTitle)).toBe("Capitalisation");
++  });
++
++  it("C04 — reuses the last resolved subject title on implicit attachment in one wave", async () => {
++    const { pilotId, prep } = await seedLinkedProject("Implicit attach");
++    const firstIntent = "intent_subject_create";
++    const secondIntent = "intent_implicit_acquis";
++    const wave = await maybeCapitalizeFromExchange(pilotId, prep.id, {
++      userText: "Création puis acquis",
++      assistantText: "Deux propositions dans la même vague",
++      generationId: "gen-wave",
++      userMessageId: "msg-1",
++      assistantMessageId: "msg-nora-1",
++      proposals: [
++        {
++          intentId: firstIntent,
++          kind: "SUBJECT",
++          statement: "Sujet de continuité pour la capitalisation",
++          epistemic: "recommended",
++          subjectTitle: "Continuité Atlas",
++        },
++        {
++          intentId: secondIntent,
++          kind: "ACQUIS",
++          statement: "Point capitalisé sur le même sujet",
++          epistemic: "recommended",
++        },
++      ],
++    });
++    expect(ownerSubjectTitleForIntent(secondIntent, wave.capitalisations)).toBe("Continuité Atlas");
++  });
++});
+\ No newline at end of file
 diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
 index 4435976e1..4080a21d3 100644
 --- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
@@ -1117,6 +1816,271 @@ index 4435976e1..4080a21d3 100644
    });
 
    it("keeps the activity history link when the assistant bubble is empty", () => {
+diff --git a/projects/sfia-studio-next/web/tests/unit/git-consultation-extension.test.ts b/projects/sfia-studio-next/web/tests/unit/git-consultation-extension.test.ts
+new file mode 100644
+index 000000000..d0f3e4830
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/git-consultation-extension.test.ts
+@@ -0,0 +1,139 @@
++import { describe, expect, it } from "vitest";
++import {
++  admitConsultationExtension,
++  noteConsultationBoundary,
++} from "@/domains/conversation/consultation-budget";
++import {
++  createSharedToolBudget,
++  OPERATIONAL_CONSULTATION_CAPACITY,
++} from "@/domains/conversation/cognitive-policy";
++import {
++  fitGitTextReturn,
++  gitFileConsultationFingerprint,
++  gitFileConsultationSourceRef,
++  pageGitTextRead,
++} from "@/domains/conversation/git-read-tools";
++
++describe("Git consultation extension boundary", () => {
++  it("keeps sourceRef within extension tool limits", () => {
++    const ref = gitFileConsultationSourceRef(
++      "repo_1",
++      "projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx",
++      "c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4",
++    );
++    expect(ref.length).toBeLessThanOrEqual(200);
++    expect(ref.startsWith("git-file:repo_1:")).toBe(true);
++  });
++
++  it("does not collapse two long paths that share a prefix", () => {
++    const revision = "c".repeat(64);
++    const prefix =
++      "projects/sfia-studio-next/web/src/app/(workspace)/projects/[projectId]/components/deep/nested/segment/child/branch/leaf/";
++    const pathA = `${prefix}handlers/route.tsx`;
++    const pathB = `${prefix}styles/tokens.css`;
++    expect(`git-file:repo_1:${pathA}@${revision}`.length).toBeGreaterThan(200);
++    const refA = gitFileConsultationSourceRef("repo_1", pathA, revision);
++    const refB = gitFileConsultationSourceRef("repo_1", pathB, revision);
++    expect(refA).not.toBe(refB);
++    expect(refA).toMatch(/^git-file:repo_1:[a-f0-9]{40}$/);
++    expect(refB).toMatch(/^git-file:repo_1:[a-f0-9]{40}$/);
++    expect(refA.length).toBeLessThanOrEqual(200);
++    expect(refB.length).toBeLessThanOrEqual(200);
++  });
++
++  it("admits extension after a recorded Git boundary when balance is zero", () => {
++    const budget = createSharedToolBudget({
++      maxProviderCalls: 8,
++      maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
++      maxGitToolCalls: 12,
++      wallClockMs: 600_000,
++      maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
++    });
++    const sourceRef = gitFileConsultationSourceRef("repo_1", "src/a.ts", "main");
++    const fingerprint = gitFileConsultationFingerprint("f".repeat(40));
++    noteConsultationBoundary(budget, {
++      sourceRef,
++      fingerprint,
++      nextOffset: 12_000,
++    });
++    budget.remainingChars = 0;
++    const admitted = admitConsultationExtension(budget, {
++      chars: 4_000,
++      sourceRef,
++      offset: 12_000,
++      fingerprint,
++    });
++    expect(admitted).toMatchObject({ admitted: true, granted: 4_000 });
++  });
++
++  it("records the same offset when fitGitTextReturn cannot fit metadata in the balance", () => {
++    const budget = createSharedToolBudget({
++      maxProviderCalls: 8,
++      maxD4ToolCalls: 50,
++      maxGitToolCalls: 50,
++      wallClockMs: 600_000,
++      maxD4CharsReturned: 2_000,
++    });
++    budget.remainingChars = 90;
++    const content = "z".repeat(400);
++    const page = pageGitTextRead({
++      content,
++      charOffset: 0,
++      remainingChars: budget.remainingChars,
++    });
++    expect(page.ok).toBe(true);
++    if (!page.ok) return;
++    const fitted = fitGitTextReturn({
++      remainingChars: budget.remainingChars,
++      excerpt: page.excerpt,
++      compose: (excerpt) => ({
++        status: "AVAILABLE",
++        excerpt,
++        charOffset: 0,
++        totalChars: content.length,
++        nextCharOffset: excerpt.length < content.length ? excerpt.length : null,
++        provenance: {
++          blobSha: "a".repeat(40),
++          commitSha: "b".repeat(40),
++        },
++      }),
++    });
++    expect(fitted.ok).toBe(false);
++    const sourceRef = gitFileConsultationSourceRef("repo_x", "src/big.ts", "main");
++    const fingerprint = gitFileConsultationFingerprint("a".repeat(40));
++    noteConsultationBoundary(budget, { sourceRef, fingerprint, nextOffset: 0 });
++    budget.remainingChars = 0;
++    expect(
++      admitConsultationExtension(budget, {
++        chars: 2_000,
++        sourceRef,
++        offset: 0,
++        fingerprint,
++      }),
++    ).toMatchObject({ admitted: true });
++  });
++
++  it("refuses extension without a prior Git boundary", () => {
++    const budget = createSharedToolBudget({
++      maxProviderCalls: 8,
++      maxD4ToolCalls: 50,
++      maxGitToolCalls: 50,
++      wallClockMs: 600_000,
++      maxD4CharsReturned: 300_000,
++    });
++    budget.remainingChars = 0;
++    noteConsultationBoundary(budget, {
++      sourceRef: "decision:hdec_1",
++      fingerprint: "a".repeat(64),
++      nextOffset: 12,
++    });
++    expect(
++      admitConsultationExtension(budget, {
++        chars: 1_000,
++        sourceRef: gitFileConsultationSourceRef("repo", "p.ts", "main"),
++        offset: 12,
++        fingerprint: "b".repeat(40),
++      }),
++    ).toMatchObject({ admitted: false, reason: "SOURCE_NOT_ESTABLISHED" });
++  });
++});
+\ No newline at end of file
+diff --git a/projects/sfia-studio-next/web/tests/unit/git-consultation-recovery-context.test.ts b/projects/sfia-studio-next/web/tests/unit/git-consultation-recovery-context.test.ts
+new file mode 100644
+index 000000000..36f262b9b
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/git-consultation-recovery-context.test.ts
+@@ -0,0 +1,112 @@
++import { describe, expect, it } from "vitest";
++import {
++  admitConsultationExtension,
++  evaluateConsultationExtensionAdmission,
++  noteConsultationBoundary,
++} from "@/domains/conversation/consultation-budget";
++import {
++  createSharedToolBudget,
++  OPERATIONAL_CONSULTATION_CAPACITY,
++} from "@/domains/conversation/cognitive-policy";
++import {
++  gitConsultationBudgetDenied,
++  gitFileConsultationFingerprint,
++  gitFileConsultationSourceRef,
++} from "@/domains/conversation/git-read-tools";
++
++describe("git consultation recovery context", () => {
++  const boundary = () => {
++    const budget = createSharedToolBudget({
++      maxProviderCalls: 8,
++      maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
++      maxGitToolCalls: 12,
++      wallClockMs: 600_000,
++      maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
++    });
++    const sourceRef = gitFileConsultationSourceRef("repo_1", "src/a.ts", "main");
++    const fingerprint = gitFileConsultationFingerprint("f".repeat(40));
++    noteConsultationBoundary(budget, { sourceRef, fingerprint, nextOffset: 8 });
++    budget.remainingChars = 0;
++    return { budget, sourceRef, fingerprint };
++  };
++
++  it("marks recovery admissible for an open main path with extension exposed", () => {
++    const { budget, sourceRef, fingerprint } = boundary();
++    const denied = gitConsultationBudgetDenied({
++      budget,
++      sourceRef,
++      fingerprint,
++      nextCharOffset: 8,
++      remainingGitCalls: 3,
++      turnAborted: false,
++      consultationExtensionExposed: true,
++    });
++    expect(denied.recoverable).toBe(true);
++    expect(denied.suggestedExtensionChars).not.toBeNull();
++    const admission = evaluateConsultationExtensionAdmission(
++      budget,
++      {
++        chars: Number(denied.suggestedExtensionChars),
++        sourceRef,
++        offset: 8,
++        fingerprint,
++      },
++      { aborted: false },
++    );
++    expect(admission.admissible).toBe(true);
++    expect(
++      admitConsultationExtension(budget, {
++        chars: Number(denied.suggestedExtensionChars),
++        sourceRef,
++        offset: 8,
++        fingerprint,
++      }).admitted,
++    ).toBe(true);
++  });
++
++  it("refuses recovery when turn authority is closed", () => {
++    const { budget, sourceRef, fingerprint } = boundary();
++    const denied = gitConsultationBudgetDenied({
++      budget,
++      sourceRef,
++      fingerprint,
++      nextCharOffset: 8,
++      remainingGitCalls: 3,
++      turnAborted: true,
++      consultationExtensionExposed: true,
++    });
++    expect(denied.recoverable).toBe(false);
++    expect(denied.suggestedExtensionChars).toBeNull();
++    expect(String(denied.recoveryAction)).toContain("TURN_AUTHORITY_CLOSED");
++  });
++
++  it("does not promise extension on a path where the tool is not exposed", () => {
++    const { budget, sourceRef, fingerprint } = boundary();
++    const denied = gitConsultationBudgetDenied({
++      budget,
++      sourceRef,
++      fingerprint,
++      nextCharOffset: 8,
++      remainingGitCalls: 3,
++      turnAborted: false,
++      consultationExtensionExposed: false,
++    });
++    expect(denied.recoverable).toBe(false);
++    expect(denied.suggestedExtensionChars).toBeNull();
++    expect(denied.extensionRefusalReason).toBe("EXTENSION_TOOL_NOT_EXPOSED");
++  });
++
++  it("distinguishes exhausted Git calls from a char budget denial", () => {
++    const { budget, sourceRef, fingerprint } = boundary();
++    const denied = gitConsultationBudgetDenied({
++      budget,
++      sourceRef,
++      fingerprint,
++      nextCharOffset: 8,
++      remainingGitCalls: 0,
++      consultationExtensionExposed: true,
++    });
++    expect(denied.recoverable).toBe(false);
++    expect(String(denied.recoveryAction)).toContain("GIT_TOOL_BUDGET_EXHAUSTED");
++  });
++});
+\ No newline at end of file
 diff --git a/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts b/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts
 index 67ffd3b58..d3817db25 100644
 --- a/projects/sfia-studio-next/web/tests/unit/git-text-page.test.ts
@@ -1207,916 +2171,143 @@ index 67ffd3b58..d3817db25 100644
 +    expect(tail.ok && tail.nextCharOffset).toBeNull();
 +  });
  });
-```
-
-## Nouveaux fichiers
-### `projects/sfia-studio-next/web/tests/unit/git-consultation-recovery-context.test.ts`
-```typescript
-import { describe, expect, it } from "vitest";
-import {
-  admitConsultationExtension,
-  evaluateConsultationExtensionAdmission,
-  noteConsultationBoundary,
-} from "@/domains/conversation/consultation-budget";
-import {
-  createSharedToolBudget,
-  OPERATIONAL_CONSULTATION_CAPACITY,
-} from "@/domains/conversation/cognitive-policy";
-import {
-  gitConsultationBudgetDenied,
-  gitFileConsultationFingerprint,
-  gitFileConsultationSourceRef,
-} from "@/domains/conversation/git-read-tools";
-
-describe("git consultation recovery context", () => {
-  const boundary = () => {
-    const budget = createSharedToolBudget({
-      maxProviderCalls: 8,
-      maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
-      maxGitToolCalls: 12,
-      wallClockMs: 600_000,
-      maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
-    });
-    const sourceRef = gitFileConsultationSourceRef("repo_1", "src/a.ts", "main");
-    const fingerprint = gitFileConsultationFingerprint("f".repeat(40));
-    noteConsultationBoundary(budget, { sourceRef, fingerprint, nextOffset: 8 });
-    budget.remainingChars = 0;
-    return { budget, sourceRef, fingerprint };
-  };
-
-  it("marks recovery admissible for an open main path with extension exposed", () => {
-    const { budget, sourceRef, fingerprint } = boundary();
-    const denied = gitConsultationBudgetDenied({
-      budget,
-      sourceRef,
-      fingerprint,
-      nextCharOffset: 8,
-      remainingGitCalls: 3,
-      turnAborted: false,
-      consultationExtensionExposed: true,
-    });
-    expect(denied.recoverable).toBe(true);
-    expect(denied.suggestedExtensionChars).not.toBeNull();
-    const admission = evaluateConsultationExtensionAdmission(
-      budget,
-      {
-        chars: Number(denied.suggestedExtensionChars),
-        sourceRef,
-        offset: 8,
-        fingerprint,
-      },
-      { aborted: false },
-    );
-    expect(admission.admissible).toBe(true);
-    expect(
-      admitConsultationExtension(budget, {
-        chars: Number(denied.suggestedExtensionChars),
-        sourceRef,
-        offset: 8,
-        fingerprint,
-      }).admitted,
-    ).toBe(true);
-  });
-
-  it("refuses recovery when turn authority is closed", () => {
-    const { budget, sourceRef, fingerprint } = boundary();
-    const denied = gitConsultationBudgetDenied({
-      budget,
-      sourceRef,
-      fingerprint,
-      nextCharOffset: 8,
-      remainingGitCalls: 3,
-      turnAborted: true,
-      consultationExtensionExposed: true,
-    });
-    expect(denied.recoverable).toBe(false);
-    expect(denied.suggestedExtensionChars).toBeNull();
-    expect(String(denied.recoveryAction)).toContain("TURN_AUTHORITY_CLOSED");
-  });
-
-  it("does not promise extension on a path where the tool is not exposed", () => {
-    const { budget, sourceRef, fingerprint } = boundary();
-    const denied = gitConsultationBudgetDenied({
-      budget,
-      sourceRef,
-      fingerprint,
-      nextCharOffset: 8,
-      remainingGitCalls: 3,
-      turnAborted: false,
-      consultationExtensionExposed: false,
-    });
-    expect(denied.recoverable).toBe(false);
-    expect(denied.suggestedExtensionChars).toBeNull();
-    expect(denied.extensionRefusalReason).toBe("EXTENSION_TOOL_NOT_EXPOSED");
-  });
-
-  it("distinguishes exhausted Git calls from a char budget denial", () => {
-    const { budget, sourceRef, fingerprint } = boundary();
-    const denied = gitConsultationBudgetDenied({
-      budget,
-      sourceRef,
-      fingerprint,
-      nextCharOffset: 8,
-      remainingGitCalls: 0,
-      consultationExtensionExposed: true,
-    });
-    expect(denied.recoverable).toBe(false);
-    expect(String(denied.recoveryAction)).toContain("GIT_TOOL_BUDGET_EXHAUSTED");
-  });
-});
-```
-
-### `projects/sfia-studio-next/web/tests/e2e/knowledge-activity-subject-title.spec.ts`
-```typescript
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-
-async function login(page: Page) {
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Pilote A (DEV)" }).click();
-  await page.waitForURL("**/portfolio");
-}
-
-async function createProject(request: APIRequestContext) {
-  const prep = await request.post("/api/preparations");
-  expect(prep.ok()).toBeTruthy();
-  const prepBody = (await prep.json()) as { preparationId: string; creationRevision: number };
-  const name = `Capitalisation titre ${Date.now()}`;
-  const patch = await request.patch(`/api/preparations/${prepBody.preparationId}`, {
-    data: {
-      previewName: name,
-      previewSummary: "Preuve navigateur des titres de capitalisation.",
-      expectedCreationRevision: prepBody.creationRevision,
-    },
-  });
-  expect(patch.ok()).toBeTruthy();
-  const patched = (await patch.json()) as {
-    creationRevision?: number;
-    preparation?: { creationRevision?: number };
-  };
-  const revision =
-    patched.creationRevision ?? patched.preparation?.creationRevision ?? prepBody.creationRevision + 1;
-  const created = await request.post(`/api/preparations/${prepBody.preparationId}/create-project`, {
-    data: {
-      projectName: name,
-      expectedCreationRevision: revision,
-      idempotencyKey: `e2e-cap-title-${Date.now()}`,
-    },
-  });
-  expect(created.ok()).toBeTruthy();
-  const body = (await created.json()) as { projectId?: string };
-  expect(body.projectId).toBeTruthy();
-  return body.projectId!;
-}
-
-async function sendFixtureTurn(page: Page, turnCommandId: string) {
-  await page.route("**/api/preparations/*/messages", async (route) => {
-    if (route.request().method() !== "POST") {
-      await route.continue();
-      return;
-    }
-    const sent = route.request().postDataJSON() as { content?: string };
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        status: "COMPLETE",
-        messages: [
-          { id: "msg_pilot", role: "user", content: sent.content ?? "", status: "COMPLETE" },
-          { id: "msg_nora", role: "assistant", content: "Réponse fixture.", status: "COMPLETE" },
-        ],
-        turnProjection: {
-          messageId: "msg_nora",
-          turnCommandId,
-          status: "COMPLETE",
-          finalized: true,
-          continueChoices: [],
-          references: [],
-        },
-      }),
-    });
-  });
-  const draft = page.getByTestId("thread-draft");
-  await expect(draft).toBeVisible({ timeout: 30_000 });
-  await draft.evaluate((el) => {
-    const field = el as HTMLTextAreaElement;
-    field.disabled = false;
-    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
-    setter?.call(field, "Affiche l'activité de capitalisation.");
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  await page.getByTestId("thread-send").evaluate((el) => {
-    (el as HTMLButtonElement).disabled = false;
-  });
-  await page.getByTestId("thread-send").click({ force: true });
-}
-
-const singleTitleEvents = [
-  {
-    sequence: 1,
-    phase: "nora.effect.knowledge",
-    nature: "COMPLETED",
-    status: "COMPLETED",
-    summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
-    detail: {
-      kind: "KNOWLEDGE_EFFECT",
-      ownerRef: "acq_alpha",
-      subjectTitle: "Objectif et périmètre d’Atlas",
-    },
-    createdAt: "2026-12-16T15:00:00.000Z",
-  },
-];
-
-const multiSubjectEvents = [
-  {
-    sequence: 1,
-    phase: "nora.effect.knowledge",
-    nature: "COMPLETED",
-    status: "COMPLETED",
-    summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
-    detail: { kind: "KNOWLEDGE_EFFECT", ownerRef: "acq_a", subjectTitle: "Alpha" },
-    createdAt: "2026-12-16T15:00:01.000Z",
-  },
-  {
-    sequence: 2,
-    phase: "nora.effect.knowledge",
-    nature: "COMPLETED",
-    status: "COMPLETED",
-    summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
-    detail: { kind: "KNOWLEDGE_EFFECT", ownerRef: "acq_b", subjectTitle: "Beta" },
-    createdAt: "2026-12-16T15:00:02.000Z",
-  },
-];
-
-test.describe("knowledge activity subject titles (DEV E2E)", () => {
-  test("shows a single attested subject title in history", async ({ page }) => {
-    test.setTimeout(120_000);
-    await login(page);
-    const projectId = await createProject(page.request);
-    const turnCommandId = "tcmd_e2e_cap_single";
-    await page.route("**/api/projects/*/turns/*/activity**", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          turnCommandId,
-          turnStatus: "COMPLETE",
-          complete: true,
-          startedAt: "2026-12-16T15:00:00.000Z",
-          closedAt: "2026-12-16T15:00:05.000Z",
-          events: singleTitleEvents,
-        }),
-      });
-    });
-    await page.goto(`/projects/${projectId}?surface=travail`);
-    await expect(page.getByTestId("project-unavailable")).toHaveCount(0, { timeout: 60_000 });
-    await sendFixtureTurn(page, turnCommandId);
-    const history = page.getByTestId("nora-activity-history");
-    await expect(history).toBeVisible();
-    await history.locator("summary").click();
-    await expect(page.getByText("Capitalisation — Objectif et périmètre d’Atlas")).toBeVisible();
-    await page.screenshot({
-      path: "test-results/knowledge-activity-single-title.png",
-      fullPage: true,
-    });
-  });
-
-  test("keeps a collective label with distinct detail titles", async ({ page }) => {
-    test.setTimeout(120_000);
-    await login(page);
-    const projectId = await createProject(page.request);
-    const turnCommandId = "tcmd_e2e_cap_multi";
-    await page.route("**/api/projects/*/turns/*/activity**", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          turnCommandId,
-          turnStatus: "COMPLETE",
-          complete: true,
-          startedAt: "2026-12-16T15:00:00.000Z",
-          closedAt: "2026-12-16T15:00:05.000Z",
-          events: multiSubjectEvents,
-        }),
-      });
-    });
-    await page.goto(`/projects/${projectId}?surface=travail`);
-    await expect(page.getByTestId("project-unavailable")).toHaveCount(0, { timeout: 60_000 });
-    await sendFixtureTurn(page, turnCommandId);
-    const history = page.getByTestId("nora-activity-history");
-    await expect(history).toBeVisible();
-    await history.locator("summary").click();
-    await expect(page.getByText("Capitalisation", { exact: true })).toBeVisible();
-    await expect(page.getByText("Capitalisation — Alpha")).toBeVisible();
-    await expect(page.getByText("Capitalisation — Beta")).toBeVisible();
-    await page.screenshot({
-      path: "test-results/knowledge-activity-multi-subject.png",
-      fullPage: true,
-    });
-  });
-});
-```
-
-### `projects/sfia-studio-next/web/tests/integration/git-consultation-extension.pg.test.ts`
-```typescript
-/**
- * Production read_git_file + request_consultation_extension on one shared budget.
- */
-import { afterAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-import { db } from "@/db/client";
-import {
-  authorizedRepositories,
-  integrationAuthorizations,
-  pilots,
-  projectGitLinks,
-  projects,
-} from "@/db/schema";
-import { buildConsultationExtensionTool } from "@/domains/conversation/consultation-extension-tool";
-import {
-  createSharedToolBudget,
-  OPERATIONAL_CONSULTATION_CAPACITY,
-} from "@/domains/conversation/cognitive-policy";
-import { buildNoraGitReadTools } from "@/domains/conversation/git-read-tools";
-import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
-import { consultationCharsConsumed } from "@/domains/conversation/consultation-budget";
-import { resetScriptedStore, scriptedPutFile } from "@/domains/integrations/scripted-github-provider";
-import { newId } from "@/lib/ids";
-
-const pilotId = newId("pilot");
-const projectId = newId("proj");
-const authorizationId = newId("auth");
-const repositoryId = newId("repo");
-const linkId = newId("link");
-const fullName = "example/extension";
-
-async function gitReader(budget: ReturnType<typeof createSharedToolBudget>) {
-  const journal = createToolSourceJournal();
-  const gitTools = await buildNoraGitReadTools({
-    pilotId,
-    projectId,
-    operationId: "op-git-ext",
-    generationId: "gen-git-ext",
-    budget,
-    sourceJournal: journal,
-  });
-  const readTool = gitTools.find((item) => (item as { name?: string }).name === "read_git_file") as {
-    invoke: (context: unknown, input: string) => Promise<unknown>;
-  };
-  const extension = buildConsultationExtensionTool(budget);
-  const initialCeiling = budget.remainingChars;
-  return {
-    journal,
-    initialCeiling,
-    read: async (args: Record<string, unknown>) => {
-      const raw = await readTool.invoke({}, JSON.stringify(args));
-      return (typeof raw === "string" ? JSON.parse(raw) : raw) as Record<string, unknown>;
-    },
-    extend: async (args: { chars: number; sourceRef: string; offset: number; fingerprint: string }) => {
-      const invoke = (extension as { invoke?: (ctx: unknown, input: string) => Promise<unknown> }).invoke;
-      if (!invoke) throw new Error("extension tool missing invoke");
-      const raw = await invoke({}, JSON.stringify(args));
-      return (typeof raw === "string" ? JSON.parse(raw) : raw) as Record<string, unknown>;
-    },
-  };
-}
-
-describe("Git consultation extension on isolated PostgreSQL", () => {
-  const previousProvider = process.env.STUDIO_GITHUB_PROVIDER;
-
-  afterAll(async () => {
-    process.env.STUDIO_GITHUB_PROVIDER = previousProvider;
-    resetScriptedStore(pilotId);
-    await db.delete(projectGitLinks).where(eq(projectGitLinks.id, linkId));
-    await db.delete(authorizedRepositories).where(eq(authorizedRepositories.id, repositoryId));
-    await db.delete(integrationAuthorizations).where(eq(integrationAuthorizations.id, authorizationId));
-    await db.delete(projects).where(eq(projects.id, projectId));
-    await db.delete(pilots).where(eq(pilots.id, pilotId));
-  });
-
-  it("admits extension after a real read exhausts balance, then completes the file", async () => {
-    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
-    resetScriptedStore(pilotId);
-    await db.insert(pilots).values({
-      id: pilotId,
-      githubUserId: `git-ext-${pilotId.slice(-6)}`,
-      displayName: "Pilote",
-    });
-    await db.insert(projects).values({ id: projectId, ownerPilotId: pilotId, name: "GitExt" });
-    await db.insert(integrationAuthorizations).values({
-      id: authorizationId,
-      pilotId,
-      provider: "github",
-      status: "CONNECTED",
-    });
-    await db.insert(authorizedRepositories).values({
-      id: repositoryId,
-      pilotId,
-      authorizationId,
-      owner: "example",
-      name: "extension",
-      fullName,
-      status: "ACTIVE",
-    });
-    await db.insert(projectGitLinks).values({
-      id: linkId,
-      projectId,
-      pilotId,
-      repositoryId,
-      status: "ATTACHED",
-    });
-
-    const large = "q".repeat(100_000);
-    const commitA = scriptedPutFile(pilotId, fullName, "notes/large.txt", "main", large);
-
-    const budget = createSharedToolBudget({
-      maxProviderCalls: 8,
-      maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
-      maxGitToolCalls: 12,
-      wallClockMs: 600_000,
-      maxD4CharsReturned: 65_200,
-    });
-    const { read, extend, initialCeiling, journal } = await gitReader(budget);
-
-    const first = await read({
-      repositoryId,
-      path: "notes/large.txt",
-      ref: "main",
-    });
-    expect(first.status).toBe("AVAILABLE");
-    expect(first.coverage).toBe("PARTIAL");
-    expect(first.nextCharOffset).toBe(64_000);
-    const firstProv = first.provenance as { commitSha: string; blobSha: string };
-    expect(firstProv.commitSha).toBe(commitA);
-
-    const blocked = await read({
-      repositoryId,
-      path: "notes/large.txt",
-      ref: "main",
-      charOffset: 64_000,
-      continuationCommitSha: firstProv.commitSha,
-    });
-    expect(blocked.reason).toBe("CONSULTATION_BUDGET_EXHAUSTED");
-    expect(blocked.sourceRef).toBeTruthy();
-    expect(blocked.fingerprint).toBe(firstProv.blobSha.toLowerCase());
-    expect(blocked.nextCharOffset).toBe(64_000);
-    const suggested = Number(blocked.suggestedExtensionChars);
-    expect(suggested).toBeGreaterThan(0);
-    expect(suggested).toBeLessThanOrEqual(64_000);
-
-    const admitted = await extend({
-      chars: suggested,
-      sourceRef: String(blocked.sourceRef),
-      offset: 64_000,
-      fingerprint: String(blocked.fingerprint),
-    });
-    expect(admitted).toMatchObject({ admitted: true });
-
-    const tail = await read({
-      repositoryId,
-      path: "notes/large.txt",
-      ref: "main",
-      charOffset: 64_000,
-      continuationCommitSha: firstProv.commitSha,
-    });
-    expect(tail.status).toBe("AVAILABLE");
-    expect(tail.coverage).toBe("COMPLETE");
-    expect(tail.nextCharOffset).toBeNull();
-    const head = String(first.excerpt);
-    const rest = String(tail.excerpt);
-    expect(head.length + rest.length).toBe(100_000);
-    expect(head + rest).toBe(large);
-
-    const observed = journal.entries.find((entry) => entry.ref.includes("notes/large.txt"));
-    expect(observed?.coverage).toBe("CONSULTED");
-    expect(consultationCharsConsumed(budget, initialCeiling)).toBeGreaterThan(64_000);
-  });
-});
-```
-
-### `projects/sfia-studio-next/web/tests/integration/knowledge-activity-subject-title.pg.test.ts`
-```typescript
-/**
- * Owner D4 title → public activity facts (subjectId-only proposal).
- */
-import { describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-import { db } from "@/db/client";
-import { knowledgeSubjects, pilots, preparations } from "@/db/schema";
-import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
-import { projectActivityPresentation } from "@/domains/conversation/activity-labels";
-import {
-  capitalisationActivityTitle,
-  knowledgeEffectActivityFacts,
-} from "@/domains/conversation/knowledge-effect-restitution";
-import {
-  crossCapOutcomeFromCapitalisations,
-  knowledgeEffectFromCapitalisation,
-} from "@/domains/conversation/pilotage-effect-aggregate";
-import {
-  maybeCapitalizeFromExchange,
-  ownerSubjectTitleForIntent,
-} from "@/domains/knowledge/service";
-import { createProjectCommand } from "@/domains/preparation/create-project";
-import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
-import { newId } from "@/lib/ids";
-
-async function seedLinkedProject(label: string) {
-  const pilotId = newId("pilot");
-  await db.insert(pilots).values({ id: pilotId, displayName: label, githubUserId: `gh-${pilotId}` });
-  const prep = await openOrCreatePreparation(pilotId);
-  await updatePreview(pilotId, prep.id, label, "Capitalisation titre");
-  const row = (await db.select().from(preparations).where(eq(preparations.id, prep.id)))[0]!;
-  const created = await createProjectCommand({
-    pilotId,
-    preparationId: prep.id,
-    expectedCreationRevision: row.creationRevision,
-    projectName: label,
-    previewSummary: "Capitalisation titre",
-    idempotencyKey: newId("idem"),
-  });
-  if (created.status !== "CREATED" || !created.projectId) throw new Error(created.status);
-  return { pilotId, prep, projectId: created.projectId };
-}
-
-describe("knowledge activity subject title from owner D4", () => {
-  it("C03 — resolves title from an existing subject referenced only by subjectId", async () => {
-    const { pilotId, prep } = await seedLinkedProject("Owner title");
-    const subjectId = newId("subj");
-    const title = "Objectif et périmètre d'Atlas";
-    await db.insert(knowledgeSubjects).values({
-      id: subjectId,
-      preparationId: prep.id,
-      ownerPilotId: pilotId,
-      title,
-      status: "ACTIVE",
-    });
-
-    const intentId = "intent_atlas_acquis";
-    const step = await maybeCapitalizeFromExchange(pilotId, prep.id, {
-      userText: "Confirmation Pilote",
-      assistantText: "Enregistrement proposé.",
-      generationId: "gen-owner-title",
-      userMessageId: "msg-user",
-      assistantMessageId: "msg-nora",
-      proposals: [
-        {
-          intentId,
-          kind: "ACQUIS",
-          statement: "Le périmètre Atlas inclut la fiabilisation Git et l'activité LIVE.",
-          epistemic: "recommended",
-          subjectId,
-        },
-      ],
-    });
-
-    expect(ownerSubjectTitleForIntent(intentId, step.capitalisations)).toBe(title);
-
-    const outcome = crossCapOutcomeFromCapitalisations({
-      intentId,
-      capitalisations: step.capitalisations,
-      hadProposal: true,
-      ownershipLost: false,
-      proposalKind: "ACQUIS",
-    });
-    const primary = step.capitalisations.find((c) => c.intentId === intentId && c.kind === "acquis");
-    const effect = knowledgeEffectFromCapitalisation({
-      intentId,
-      status: outcome === "APPLIED" ? "APPLIED" : primary?.status ?? outcome,
-      proposalKind: "ACQUIS",
-      ownerRef: typeof primary?.id === "string" ? primary.id : null,
-      subjectTitle: ownerSubjectTitleForIntent(intentId, step.capitalisations),
-      reason: null,
-      attempted: true,
-    });
-    const facts = knowledgeEffectActivityFacts([effect]);
-    expect(facts[0]?.subjectTitle).toBe(title);
-    expect(capitalisationActivityTitle(facts[0]?.subjectTitle)).toBe(
-      "Capitalisation — Objectif et périmètre d'Atlas",
-    );
-    const view = projectActivityPresentation({
-      active: false,
-      events: facts.map((fact, index) => ({
-        sequence: index + 1,
-        phase: "nora.effect.knowledge",
-        status: fact.status === "COMPLETED" ? "COMPLETED" : fact.status,
-        summary: fact.summary,
-        detail: projectPublicActivityDetail({
-          kind: "KNOWLEDGE_EFFECT",
-          ownerRef: fact.ownerRef,
-          subjectTitle: fact.subjectTitle,
-        }),
-      })),
-    });
-    expect(view.steps.find((s) => s.key === "owner-effect:knowledge")?.title).toBe(
-      "Capitalisation — Objectif et périmètre d'Atlas",
-    );
-  });
-
-  it("keeps Beta as implicit subject after explicit subjectId switch in one wave", async () => {
-    const { pilotId, prep } = await seedLinkedProject("Alpha Beta wave");
-    const alphaIntent = "intent_alpha_subject";
-    const betaSubjectId = newId("subj");
-    const betaTitle = "Beta";
-    await db.insert(knowledgeSubjects).values({
-      id: betaSubjectId,
-      preparationId: prep.id,
-      ownerPilotId: pilotId,
-      title: betaTitle,
-      status: "ACTIVE",
-    });
-    const betaIntent = "intent_beta_explicit";
-    const implicitIntent = "intent_implicit_after_beta";
-    const wave = await maybeCapitalizeFromExchange(pilotId, prep.id, {
-      userText: "Trois capitalisations",
-      assistantText: "Alpha, Beta explicite, puis implicite",
-      generationId: "gen-alpha-beta",
-      userMessageId: "msg-a",
-      assistantMessageId: "msg-nora-a",
-      proposals: [
-        {
-          intentId: alphaIntent,
-          kind: "SUBJECT",
-          statement: "Création du sujet Alpha",
-          epistemic: "recommended",
-          subjectTitle: "Alpha",
-        },
-        {
-          intentId: betaIntent,
-          kind: "ACQUIS",
-          statement: "Acquis rattaché explicitement à Beta",
-          epistemic: "recommended",
-          subjectId: betaSubjectId,
-        },
-        {
-          intentId: implicitIntent,
-          kind: "ACQUIS",
-          statement: "Acquis implicite sur le sujet courant de la vague",
-          epistemic: "recommended",
-        },
-      ],
-    });
-    expect(ownerSubjectTitleForIntent(betaIntent, wave.capitalisations)).toBe(betaTitle);
-    expect(ownerSubjectTitleForIntent(implicitIntent, wave.capitalisations)).toBe(betaTitle);
-    const implicitCap = wave.capitalisations.find(
-      (c) => c.intentId === implicitIntent && c.kind === "acquis",
-    );
-    expect(implicitCap?.status).toBe("AVAILABLE");
-    const outcome = crossCapOutcomeFromCapitalisations({
-      intentId: implicitIntent,
-      capitalisations: wave.capitalisations,
-      hadProposal: true,
-      ownershipLost: false,
-      proposalKind: "ACQUIS",
-    });
-    const effect = knowledgeEffectFromCapitalisation({
-      intentId: implicitIntent,
-      status: outcome === "APPLIED" ? "APPLIED" : implicitCap?.status ?? outcome,
-      proposalKind: "ACQUIS",
-      ownerRef: typeof implicitCap?.id === "string" ? implicitCap.id : null,
-      subjectTitle: ownerSubjectTitleForIntent(implicitIntent, wave.capitalisations),
-      reason: null,
-      attempted: true,
-    });
-    const facts = knowledgeEffectActivityFacts([effect]);
-    expect(facts[0]?.subjectTitle).toBe(betaTitle);
-    const view = projectActivityPresentation({
-      active: false,
-      events: facts.map((fact, index) => ({
-        sequence: index + 1,
-        phase: "nora.effect.knowledge",
-        status: fact.status === "COMPLETED" ? "COMPLETED" : fact.status,
-        summary: fact.summary,
-        detail: projectPublicActivityDetail({
-          kind: "KNOWLEDGE_EFFECT",
-          ownerRef: fact.ownerRef,
-          subjectTitle: fact.subjectTitle,
-        }),
-      })),
-    });
-    expect(view.steps.find((s) => s.key === "owner-effect:knowledge")?.title).toBe(
-      "Capitalisation — Beta",
-    );
-  });
-
-  it("C04 — reuses the last resolved subject title on implicit attachment in one wave", async () => {
-    const { pilotId, prep } = await seedLinkedProject("Implicit attach");
-    const firstIntent = "intent_subject_create";
-    const secondIntent = "intent_implicit_acquis";
-    const wave = await maybeCapitalizeFromExchange(pilotId, prep.id, {
-      userText: "Création puis acquis",
-      assistantText: "Deux propositions dans la même vague",
-      generationId: "gen-wave",
-      userMessageId: "msg-1",
-      assistantMessageId: "msg-nora-1",
-      proposals: [
-        {
-          intentId: firstIntent,
-          kind: "SUBJECT",
-          statement: "Sujet de continuité pour la capitalisation",
-          epistemic: "recommended",
-          subjectTitle: "Continuité Atlas",
-        },
-        {
-          intentId: secondIntent,
-          kind: "ACQUIS",
-          statement: "Point capitalisé sur le même sujet",
-          epistemic: "recommended",
-        },
-      ],
-    });
-    expect(ownerSubjectTitleForIntent(secondIntent, wave.capitalisations)).toBe("Continuité Atlas");
-  });
-});
-```
-
-### `projects/sfia-studio-next/web/tests/unit/git-consultation-extension.test.ts`
-```typescript
-import { describe, expect, it } from "vitest";
-import {
-  admitConsultationExtension,
-  noteConsultationBoundary,
-} from "@/domains/conversation/consultation-budget";
-import {
-  createSharedToolBudget,
-  OPERATIONAL_CONSULTATION_CAPACITY,
-} from "@/domains/conversation/cognitive-policy";
-import {
-  fitGitTextReturn,
-  gitFileConsultationFingerprint,
-  gitFileConsultationSourceRef,
-  pageGitTextRead,
-} from "@/domains/conversation/git-read-tools";
-
-describe("Git consultation extension boundary", () => {
-  it("keeps sourceRef within extension tool limits", () => {
-    const ref = gitFileConsultationSourceRef(
-      "repo_1",
-      "projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx",
-      "c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4",
-    );
-    expect(ref.length).toBeLessThanOrEqual(200);
-    expect(ref.startsWith("git-file:repo_1:")).toBe(true);
-  });
-
-  it("does not collapse two long paths that share a prefix", () => {
-    const revision = "c".repeat(64);
-    const prefix =
-      "projects/sfia-studio-next/web/src/app/(workspace)/projects/[projectId]/components/deep/nested/segment/child/branch/leaf/";
-    const pathA = `${prefix}handlers/route.tsx`;
-    const pathB = `${prefix}styles/tokens.css`;
-    expect(`git-file:repo_1:${pathA}@${revision}`.length).toBeGreaterThan(200);
-    const refA = gitFileConsultationSourceRef("repo_1", pathA, revision);
-    const refB = gitFileConsultationSourceRef("repo_1", pathB, revision);
-    expect(refA).not.toBe(refB);
-    expect(refA).toMatch(/^git-file:repo_1:[a-f0-9]{40}$/);
-    expect(refB).toMatch(/^git-file:repo_1:[a-f0-9]{40}$/);
-    expect(refA.length).toBeLessThanOrEqual(200);
-    expect(refB.length).toBeLessThanOrEqual(200);
-  });
-
-  it("admits extension after a recorded Git boundary when balance is zero", () => {
-    const budget = createSharedToolBudget({
-      maxProviderCalls: 8,
-      maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
-      maxGitToolCalls: 12,
-      wallClockMs: 600_000,
-      maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
-    });
-    const sourceRef = gitFileConsultationSourceRef("repo_1", "src/a.ts", "main");
-    const fingerprint = gitFileConsultationFingerprint("f".repeat(40));
-    noteConsultationBoundary(budget, {
-      sourceRef,
-      fingerprint,
-      nextOffset: 12_000,
-    });
-    budget.remainingChars = 0;
-    const admitted = admitConsultationExtension(budget, {
-      chars: 4_000,
-      sourceRef,
-      offset: 12_000,
-      fingerprint,
-    });
-    expect(admitted).toMatchObject({ admitted: true, granted: 4_000 });
-  });
-
-  it("records the same offset when fitGitTextReturn cannot fit metadata in the balance", () => {
-    const budget = createSharedToolBudget({
-      maxProviderCalls: 8,
-      maxD4ToolCalls: 50,
-      maxGitToolCalls: 50,
-      wallClockMs: 600_000,
-      maxD4CharsReturned: 2_000,
-    });
-    budget.remainingChars = 90;
-    const content = "z".repeat(400);
-    const page = pageGitTextRead({
-      content,
-      charOffset: 0,
-      remainingChars: budget.remainingChars,
-    });
-    expect(page.ok).toBe(true);
-    if (!page.ok) return;
-    const fitted = fitGitTextReturn({
-      remainingChars: budget.remainingChars,
-      excerpt: page.excerpt,
-      compose: (excerpt) => ({
-        status: "AVAILABLE",
-        excerpt,
-        charOffset: 0,
-        totalChars: content.length,
-        nextCharOffset: excerpt.length < content.length ? excerpt.length : null,
-        provenance: {
-          blobSha: "a".repeat(40),
-          commitSha: "b".repeat(40),
-        },
-      }),
-    });
-    expect(fitted.ok).toBe(false);
-    const sourceRef = gitFileConsultationSourceRef("repo_x", "src/big.ts", "main");
-    const fingerprint = gitFileConsultationFingerprint("a".repeat(40));
-    noteConsultationBoundary(budget, { sourceRef, fingerprint, nextOffset: 0 });
-    budget.remainingChars = 0;
-    expect(
-      admitConsultationExtension(budget, {
-        chars: 2_000,
-        sourceRef,
-        offset: 0,
-        fingerprint,
-      }),
-    ).toMatchObject({ admitted: true });
-  });
-
-  it("refuses extension without a prior Git boundary", () => {
-    const budget = createSharedToolBudget({
-      maxProviderCalls: 8,
-      maxD4ToolCalls: 50,
-      maxGitToolCalls: 50,
-      wallClockMs: 600_000,
-      maxD4CharsReturned: 300_000,
-    });
-    budget.remainingChars = 0;
-    noteConsultationBoundary(budget, {
-      sourceRef: "decision:hdec_1",
-      fingerprint: "a".repeat(64),
-      nextOffset: 12,
-    });
-    expect(
-      admitConsultationExtension(budget, {
-        chars: 1_000,
-        sourceRef: gitFileConsultationSourceRef("repo", "p.ts", "main"),
-        offset: 12,
-        fingerprint: "b".repeat(40),
-      }),
-    ).toMatchObject({ admitted: false, reason: "SOURCE_NOT_ESTABLISHED" });
-  });
-});
-```
-
-### `projects/sfia-studio-next/web/tests/unit/knowledge-activity-subject-title.test.ts`
-```typescript
-import { describe, expect, it } from "vitest";
-import {
-  capitalisationActivityTitle,
-  knowledgeEffectActivityFacts,
-} from "@/domains/conversation/knowledge-effect-restitution";
-import { knowledgeEffectFromCapitalisation } from "@/domains/conversation/pilotage-effect-aggregate";
-import { ownerSubjectTitleForIntent } from "@/domains/knowledge/service";
-
-describe("knowledge activity subject title", () => {
-  it("reads owner-resolved subjectTitle from capitalisation rows", () => {
-    expect(
-      ownerSubjectTitleForIntent("intent_1", [
-        {
-          intentId: "intent_1",
-          kind: "acquis",
-          status: "AVAILABLE",
-          subjectTitle: "Objectif et périmètre d’Atlas",
-        },
-      ]),
-    ).toBe("Objectif et périmètre d’Atlas");
-    expect(
-      ownerSubjectTitleForIntent("intent_1", [
-        { intentId: "intent_1", kind: "acquis", status: "FAILED" },
-      ]),
-    ).toBeNull();
-  });
-
-  it("formats capitalisation LIVE titles", () => {
-    expect(capitalisationActivityTitle("Atlas")).toBe("Capitalisation — Atlas");
-    expect(capitalisationActivityTitle(null)).toBe("Capitalisation");
-  });
-
-  it("carries subjectTitle into activity facts", () => {
-    const facts = knowledgeEffectActivityFacts([
-      knowledgeEffectFromCapitalisation({
-        intentId: "intent_1",
-        status: "APPLIED",
-        proposalKind: "ACQUIS",
-        ownerRef: "acq_1",
-        subjectTitle: "Objectif et périmètre d’Atlas",
-      }),
-    ]);
-    expect(facts[0]?.subjectTitle).toBe("Objectif et périmètre d’Atlas");
-  });
-});
+diff --git a/projects/sfia-studio-next/web/tests/unit/knowledge-activity-subject-title.test.ts b/projects/sfia-studio-next/web/tests/unit/knowledge-activity-subject-title.test.ts
+new file mode 100644
+index 000000000..4064f787c
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/knowledge-activity-subject-title.test.ts
+@@ -0,0 +1,45 @@
++import { describe, expect, it } from "vitest";
++import {
++  capitalisationActivityTitle,
++  knowledgeEffectActivityFacts,
++} from "@/domains/conversation/knowledge-effect-restitution";
++import { knowledgeEffectFromCapitalisation } from "@/domains/conversation/pilotage-effect-aggregate";
++import { ownerSubjectTitleForIntent } from "@/domains/knowledge/service";
++
++describe("knowledge activity subject title", () => {
++  it("reads owner-resolved subjectTitle from capitalisation rows", () => {
++    expect(
++      ownerSubjectTitleForIntent("intent_1", [
++        {
++          intentId: "intent_1",
++          kind: "acquis",
++          status: "AVAILABLE",
++          subjectTitle: "Objectif et périmètre d’Atlas",
++        },
++      ]),
++    ).toBe("Objectif et périmètre d’Atlas");
++    expect(
++      ownerSubjectTitleForIntent("intent_1", [
++        { intentId: "intent_1", kind: "acquis", status: "FAILED" },
++      ]),
++    ).toBeNull();
++  });
++
++  it("formats capitalisation LIVE titles", () => {
++    expect(capitalisationActivityTitle("Atlas")).toBe("Capitalisation — Atlas");
++    expect(capitalisationActivityTitle(null)).toBe("Capitalisation");
++  });
++
++  it("carries subjectTitle into activity facts", () => {
++    const facts = knowledgeEffectActivityFacts([
++      knowledgeEffectFromCapitalisation({
++        intentId: "intent_1",
++        status: "APPLIED",
++        proposalKind: "ACQUIS",
++        ownerRef: "acq_1",
++        subjectTitle: "Objectif et périmètre d’Atlas",
++      }),
++    ]);
++    expect(facts[0]?.subjectTitle).toBe("Objectif et périmètre d’Atlas");
++  });
++});
+\ No newline at end of file
+diff --git a/projects/sfia-studio-next/web/tests/unit/nora-consultation-surface.test.ts b/projects/sfia-studio-next/web/tests/unit/nora-consultation-surface.test.ts
+new file mode 100644
+index 000000000..030765e25
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/nora-consultation-surface.test.ts
+@@ -0,0 +1,80 @@
++import { describe, expect, it } from "vitest";
++import {
++  consultationExtensionExposedForInvoker,
++  runWithActivityObservation,
++} from "@/domains/conversation/activity-purpose";
++import {
++  createSharedToolBudget,
++  OPERATIONAL_CONSULTATION_CAPACITY,
++} from "@/domains/conversation/cognitive-policy";
++import {
++  gitConsultationBudgetDenied,
++  gitFileConsultationFingerprint,
++  gitFileConsultationSourceRef,
++} from "@/domains/conversation/git-read-tools";
++import { noteConsultationBoundary } from "@/domains/conversation/consultation-budget";
++
++describe("consultation extension surface wiring", () => {
++  it("matches the exposed tool list, not the policy allowlist alone", () => {
++    const nominal = ["read_git_file", "request_consultation_extension"];
++    const finalizationOnly = ["read_git_file", "list_project_decisions"];
++    expect(
++      consultationExtensionExposedForInvoker({
++        exposedToolNames: nominal,
++        actor: "NORA",
++      }),
++    ).toBe(true);
++    expect(
++      consultationExtensionExposedForInvoker({
++        exposedToolNames: finalizationOnly,
++        actor: "NORA",
++      }),
++    ).toBe(false);
++  });
++
++  it("denies recoverable extension on finalizationOnly even when allowlist would permit it", async () => {
++    const budget = createSharedToolBudget({
++      maxProviderCalls: 8,
++      maxD4ToolCalls: OPERATIONAL_CONSULTATION_CAPACITY.maxD4ToolCalls,
++      maxGitToolCalls: 12,
++      wallClockMs: 600_000,
++      maxD4CharsReturned: OPERATIONAL_CONSULTATION_CAPACITY.maxD4CharsReturned,
++    });
++    const sourceRef = gitFileConsultationSourceRef("repo_1", "src/a.ts", "main");
++    const fingerprint = gitFileConsultationFingerprint("f".repeat(40));
++    noteConsultationBoundary(budget, { sourceRef, fingerprint, nextOffset: 4 });
++    budget.remainingChars = 0;
++    const exposed = consultationExtensionExposedForInvoker({
++      exposedToolNames: ["read_git_file"],
++      actor: "NORA",
++    });
++    const denied = gitConsultationBudgetDenied({
++      budget,
++      sourceRef,
++      fingerprint,
++      nextCharOffset: 4,
++      remainingGitCalls: 2,
++      consultationExtensionExposed: exposed,
++    });
++    expect(denied.recoverable).toBe(false);
++    expect(denied.extensionRefusalReason).toBe("EXTENSION_TOOL_NOT_EXPOSED");
++  });
++
++  it("keeps extension off the delegated actor surface", async () => {
++    await runWithActivityObservation(
++      {
++        conversationId: "conv_1",
++        turnCommandId: "tcmd_1",
++        ownerPilotId: "pilot_1",
++        actor: "SPECIALIST",
++      },
++      async () => {
++        const exposed = consultationExtensionExposedForInvoker({
++          exposedToolNames: ["read_git_file", "request_consultation_extension"],
++          actor: "SPECIALIST",
++        });
++        expect(exposed).toBe(false);
++      },
++    );
++  });
++});
+\ No newline at end of file
 ```
