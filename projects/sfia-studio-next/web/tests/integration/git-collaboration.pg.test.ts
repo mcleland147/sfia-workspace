@@ -620,22 +620,24 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
-  it("AT-17/B5: technical and traversal paths refused", async () => {
+  it("AT-17/B5: traversal and secret paths refused; native paths allowed", async () => {
     const denied = [
       "docs/../src/secret.md",
       "docs/%2e%2e/src/secret.md",
       "docs/secret-notes.md",
       "docs/.env.local.md",
       "docs/x/../../.github/workflows/x.md",
-      "docs/Dockerfile.md",
-      ".github/workflows/ci.md",
-      "src/README.md",
-      "README.md",
     ];
     for (const p of denied) {
       expect(classifyPublicationPath(p).allowed, p).toBe(false);
     }
     expect(classifyPublicationPath("docs/architecture.md").allowed).toBe(true);
+    expect(classifyPublicationPath("README.md").allowed).toBe(true);
+    expect(
+      classifyPublicationPath("atlas/architecture/dossier-architecture-fonctionnelle/v2.md").allowed,
+    ).toBe(true);
+    expect(classifyPublicationPath(".github/workflows/ci.md").allowed).toBe(true);
+  });
 
     const { pilotId, projectId, preparationId } = await seedProject("git-path");
     const { repoId } = await connectAndAttach(pilotId, projectId);

@@ -5,18 +5,21 @@ import {
   normalizePublicationPath,
 } from "@/domains/integrations/path-policy";
 
-describe("path-policy fail-closed (B5)", () => {
-  it("allows documentary paths under docs/", () => {
-    const r = classifyPublicationPath("docs/spec.md");
-    expect(r.allowed).toBe(true);
-    expect(r.classification).toBe("DOCUMENTARY");
-    expect(r.normalizedPath).toBe("docs/spec.md");
-  });
-
-  it("denies root README as protected", () => {
-    const r = classifyPublicationPath("README.md");
-    expect(r.allowed).toBe(false);
-    expect(r.classification).toBe("PROTECTED");
+describe("path-policy — valid Git path, no documentary zone", () => {
+  it("allows atlas, root README, source and workflows", () => {
+    for (const path of [
+      "docs/spec.md",
+      "README.md",
+      "atlas/architecture/dossier-architecture-fonctionnelle/v2.md",
+      "src/app/page.tsx",
+      ".github/workflows/ci.yml",
+      "notes-at-root.md",
+    ]) {
+      const r = classifyPublicationPath(path);
+      expect(r.allowed, path).toBe(true);
+      expect(r.reason).toBe("GIT_PATH_VALID");
+      expect(r.normalizedPath).toBe(path);
+    }
   });
 
   it("denies adversarial traversal and encodings", () => {
@@ -28,33 +31,13 @@ describe("path-policy fail-closed (B5)", () => {
     expect(normalizePublicationPath("docs/\0x.md").allowed).toBe(false);
   });
 
-  it("denies secret/technical disguises even under docs/", () => {
+  it("denies secret-like names without imposing a file-type policy", () => {
     expect(classifyPublicationPath("docs/secret-notes.md").allowed).toBe(false);
     expect(classifyPublicationPath("docs/.env.local.md").allowed).toBe(false);
-    expect(classifyPublicationPath("docs/Dockerfile.md").allowed).toBe(false);
-    expect(classifyPublicationPath(".github/workflows/ci.md").allowed).toBe(false);
-    expect(classifyPublicationPath("src/README.md").allowed).toBe(false);
-  });
-
-  it("denies src and secrets and case variants", () => {
-    expect(classifyPublicationPath("src/index.ts").allowed).toBe(false);
-    expect(classifyPublicationPath("SRC/index.ts").allowed).toBe(false);
     expect(classifyPublicationPath("config/production.env").allowed).toBe(false);
-    expect(classifyPublicationPath(".github/workflows/ci.yml").allowed).toBe(false);
-  });
-
-  it("allows repo-root documentary markdown (DOCUMENTARY_ROOT)", () => {
-    const r = classifyPublicationPath("notes-at-root.md");
-    expect(r.allowed).toBe(true);
-    expect(r.reason).toBe("DOCUMENTARY_ROOT");
-    expect(r.classification).toBe("DOCUMENTARY");
-  });
-
-  it("still denies markdown under non-documentary nested zones", () => {
-    expect(classifyPublicationPath("random/notes.md").allowed).toBe(false);
-    expect(classifyPublicationPath("random/notes.md").reason).toBe(
-      "MARKDOWN_OUTSIDE_DOCUMENTARY_ZONE",
-    );
+    expect(classifyPublicationPath(".git/config").allowed).toBe(false);
+    expect(classifyPublicationPath("README.md").allowed).toBe(true);
+    expect(classifyPublicationPath("src/README.md").allowed).toBe(true);
   });
 });
 

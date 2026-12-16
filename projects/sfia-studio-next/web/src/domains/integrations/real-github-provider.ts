@@ -44,15 +44,14 @@ import type {
 } from "./github-provider";
 
 /**
- * Bounded REAL documentary mutations (create branch / new file / open PR / merge PR).
- * Requires explicit operator flag — never inferred from OAuth CONNECTED alone.
- * Merge uses the same documentary gate plus SHA preconditions at the provider.
- * WRITE allowlist emptiness is enforced per-repo via {@link assertWritableRepo}.
+ * Lane arming for REAL GitHub mutations (branch, file, PR, merge).
+ * Not a documentary path policy. `documentary` remains accepted so existing
+ * lane configs keep working; `native` is the same gate.
+ * Never inferred from OAuth CONNECTED alone.
  */
 export function isBoundedRealMutationAllowed(): boolean {
   const v = (process.env.STUDIO_GITHUB_ALLOW_MUTATIONS ?? "").toLowerCase().trim();
-  // Contract: only `documentary` opens the gate. `1`/`bounded` are rejected.
-  return v === "documentary";
+  return v === "documentary" || v === "native";
 }
 
 /** Exact line match for publication marker — substring/prefix matches refuse. */
@@ -65,18 +64,18 @@ export function prBodyHasPublicationMarker(body: string | null | undefined, mark
 function mutationBlocked(op: string): never {
   throw new StudioError(
     "ACCESS_DENIED",
-    `Mutation GitHub REAL interdite (${op}) — STUDIO_GITHUB_ALLOW_MUTATIONS≠documentary ou merge hors périmètre`,
+    `Mutation GitHub REAL non armée (${op}) — STUDIO_GITHUB_ALLOW_MUTATIONS absent (documentary|native)`,
     { httpStatus: 403 },
   );
 }
 
 function assertMutableBranch(branch: string, op: string) {
-  const b = branch.replace(/^refs\/heads\//, "").toLowerCase();
-  if (!b || b === "main" || b === "master") {
+  const b = branch.replace(/^refs\/heads\//, "").trim();
+  if (!b || b.includes("..") || /\s/.test(b)) {
     throw new StudioError(
-      "ACCESS_DENIED",
-      `Branche protégée refusée pour ${op}`,
-      { httpStatus: 403 },
+      "INVALID_REQUEST",
+      `Référence de branche invalide pour ${op}`,
+      { httpStatus: 400 },
     );
   }
 }
