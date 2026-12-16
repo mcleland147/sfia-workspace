@@ -1,0 +1,13 @@
+{
+  "code_sha": "dea88e489d082ebcb68a5d1204a408dcb8af4068",
+  "historical_r1": "485eec7976671a876a5ee5e5bd5e4d4fd6cd65c0",
+  "historical_r2": "2fb04f8a84475c70351857f48526a9a83634d781",
+  "files": {
+    "e1-e2-observed.json": {
+      "bytes": 1426,
+      "sha256": "133c0f77d5bdca631df0965374224709a0b1932237f26c394d55748f55eb99d3",
+      "rows": 1,
+      "kind": "fixture"
+    }
+  }
+}

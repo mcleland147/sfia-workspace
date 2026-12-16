@@ -1,0 +1,42 @@
+{
+  "kind": "deterministic_fixture",
+  "code_sha": "dea88e489d082ebcb68a5d1204a408dcb8af4068",
+  "lane": "unit_and_isolated_pg",
+  "note": "PostgreSQL tests roll back. No durable business rows were captured. These are the assertions executed on this SHA, not RECETTE observations.",
+  "e1": [
+    {
+      "case": "knowledge APPLIED + document UNKNOWN",
+      "keepPrimaryWithoutContinuation": false,
+      "continuationStillRequired": true
+    },
+    {
+      "case": "publication attempted without outcome",
+      "keepPrimaryWithoutContinuation": false,
+      "continuationStillRequired": true
+    },
+    {
+      "case": "knowledge APPLIED alone",
+      "keepPrimaryWithoutContinuation": true,
+      "continuationStillRequired": false
+    }
+  ],
+  "e2": {
+    "public_projection_drops_ownerToken": true,
+    "ownerRef_retained": "acq_acc9e86f-136d-4dad-998c",
+    "subjectTitle_retained": "Objectif et périmètre d’Atlas",
+    "distinct_effects_after_replay_and_status_update": 2,
+    "updated_coverage": "UNKNOWN"
+  },
+  "tests": {
+    "files": [
+      "tests/unit/mission-continuity.test.ts",
+      "tests/unit/activity-labels.test.ts",
+      "tests/unit/atlas-007-reply-restitution.test.ts",
+      "tests/unit/structured-output-isolation.test.ts",
+      "tests/unit/nora-conversational-conduct.test.ts",
+      "tests/integration/nora-conversational-ownership.pg.test.ts"
+    ],
+    "passed": 109,
+    "failed": 0
+  }
+}

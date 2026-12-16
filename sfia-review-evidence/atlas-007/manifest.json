@@ -1,0 +1,17 @@
+{
+  "lane": "DEV",
+  "url": "http://127.0.0.1:3100",
+  "source_sha": "dea88e489d082ebcb68a5d1204a408dcb8af4068",
+  "base": "2fae956852b876e4c48da47c5970b2464420c946",
+  "repository_tree": "cc620176bfbceb040e02bece56097801a3aad77b",
+  "web_tree": "45add213e44f86b6bacb6f6e50154cdfba8b9727",
+  "build_id": "WWfxR0tbFwMWDKNa0lvrt",
+  "schema": "033",
+  "recette": {
+    "sha": "70da6d640cef16777e5cbf213da026b785ae75f2",
+    "build_id": "ZfDbVYkDQaOrtoquAX_p2",
+    "unchanged": true
+  },
+  "browser": "NOT RE-RUN. Previous Playwright failure on project context load is kept.",
+  "pg_rows": "NOT EXPORTED. Tests roll back."
+}
