@@ -1252,6 +1252,7 @@ export function projectActivityPresentation(input: {
       const summary = (event.summary || "").trim();
       const generic = /capitalisation d4 exécutée/i.test(summary);
       const ownerRef = detailString(event.detail, "ownerRef");
+      const subjectTitle = detailString(event.detail, "subjectTitle");
       const identity = ownerRef || `${phase}:${event.sequence}`;
       let step = steps.find((item) => item.key === stepKey);
       if (!step) {
@@ -1268,15 +1269,21 @@ export function projectActivityPresentation(input: {
         steps.push(step);
       }
       const coverage = effectCoverage(event.status);
-      if (summary && !generic && !step.details.some((detail) => detail.key.endsWith(`:${identity}`))) {
+      const detailKey = `${stepKey}:${identity}`;
+      const existing = step.details.find((detail) => detail.key === detailKey);
+      if (existing) {
+        existing.coverage = coverage;
+        if (summary && !generic) existing.title = summary.slice(0, 180);
+      } else if (summary && !generic) {
         step.details.push({
-          key: `${stepKey}:${identity}`,
+          key: detailKey,
           title: summary.slice(0, 180),
           coverage,
           kind: "EFFECT",
         });
-        if (!step.description) step.description = summary.slice(0, 180);
       }
+      if (subjectTitle && !step.description) step.description = subjectTitle.slice(0, 160);
+      else if (!step.description && summary && !generic) step.description = summary.slice(0, 180);
       const status = (event.status || "").toUpperCase();
       if (status === "FAILED" || status === "UNKNOWN" || status === "LIMITED" || status === "REJECTED") {
         step.state = stepState(status === "REJECTED" ? "FAILED" : event.status);

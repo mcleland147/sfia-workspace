@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ActivityChronology } from "@/components/figma/NoraLiveActivity";
+import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
 import { NoraConversation } from "@/components/figma/NoraConversation";
 import {
   buildActivityGroups,
@@ -1115,6 +1116,69 @@ describe("contextual operation titles", () => {
     expect(step?.description).toContain("Journal");
     expect(step?.details.map((detail) => detail.coverage)).toEqual(["CONFIRMED", "LIMITED"]);
     expect(step?.details).toHaveLength(2);
+  });
+
+  it("keeps distinct owner effects after the public projection allowlist", () => {
+    const raw = [
+      {
+        sequence: 1,
+        phase: "nora.effect.knowledge",
+        status: "COMPLETED",
+        summary: "Nouvel acquis enregistré.",
+        detail: {
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: "acq_acc9e86f-136d-4dad-998c",
+          subjectTitle: "Objectif et périmètre d’Atlas",
+          ownerToken: "secret-token",
+        },
+      },
+      {
+        sequence: 2,
+        phase: "nora.effect.knowledge",
+        status: "COMPLETED",
+        summary: "Nouvel acquis enregistré.",
+        detail: {
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: "acq_93922a58-2143-4910-a66f",
+          subjectTitle: "Objectif et périmètre d’Atlas",
+        },
+      },
+      {
+        sequence: 3,
+        phase: "nora.effect.knowledge",
+        status: "COMPLETED",
+        summary: "Nouvel acquis enregistré.",
+        detail: {
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: "acq_acc9e86f-136d-4dad-998c",
+          subjectTitle: "Objectif et périmètre d’Atlas",
+        },
+      },
+      {
+        sequence: 4,
+        phase: "nora.effect.knowledge",
+        status: "UNKNOWN",
+        summary: "L'issue de la connaissance capitalisée reste à confirmer.",
+        detail: {
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: "acq_acc9e86f-136d-4dad-998c",
+        },
+      },
+    ];
+    const events = raw.map((event) => ({
+      ...event,
+      detail: projectPublicActivityDetail(event.detail),
+    }));
+    expect(events[0]?.detail.ownerToken).toBeUndefined();
+    expect(events[0]?.detail.ownerRef).toBe("acq_acc9e86f-136d-4dad-998c");
+    expect(events[0]?.detail.subjectTitle).toBe("Objectif et périmètre d’Atlas");
+    const view = projectActivityPresentation({ active: false, events });
+    const step = view.steps.find((item) => item.title === "Capitalisation");
+    expect(step?.description).toBe("Objectif et périmètre d’Atlas");
+    expect(step?.details).toHaveLength(2);
+    expect(step?.details.find((detail) => detail.key.endsWith("acq_acc9e86f-136d-4dad-998c"))?.coverage).toBe(
+      "UNKNOWN",
+    );
   });
 
   it("keeps the activity history link when the assistant bubble is empty", () => {

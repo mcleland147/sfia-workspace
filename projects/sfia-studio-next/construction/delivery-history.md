@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 16/12/2026 — finition ATLAS-007 après revue ChatGPT
+## ÉTAT COURANT — 16/12/2026 — sécurisation ATLAS-007 avant RECETTE
+
+delivery_id ATLAS-007-ROBUSTNESS-FINALIZATION-20261216. Base `2fae956`. Un document, une publication ou un contrat non établi empêche de lever `restitutionPending` même si un effet knowledge est déjà APPLIED. `ownerRef` et `subjectTitle` passent l'allowlist publique sous contrôle de forme ; la déduplication suit cette identité projetée et une mise à jour ultérieure remplace le statut. Journal inchangé. NO RELEASE. RECETTE non mutée.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — finition ATLAS-007 après revue ChatGPT
 
 delivery_id ATLAS-007-ROBUSTNESS-FINISH-2026-12-16. Base `c09d195c6`. Finition : `recoverReplyDraftField` n'accepte qu'un objet à une seule propriété `markdown|text|content` ; le garde SDK ne reprend une sortie rejetée que si les refus sont `SCHEMA_INVALID` ou `DOCUMENT_PROPOSAL_INVALID` ; un conflit source/proposition documentaire n'est pas effacé ; `ownerRestitutionStance` décide sur les états propriétaires, et un écart technique (ownership, activité non inscrite, ressources, réconciliation) maintient `restitutionPending` ; l'activité distingue un effet enregistré d'une source consultée et déduplique par `ownerRef`. Journal inchangé. NO RELEASE. RECETTE non mutée.
 

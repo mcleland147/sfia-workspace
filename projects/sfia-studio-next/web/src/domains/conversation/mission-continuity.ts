@@ -74,17 +74,28 @@ export function ownerRestitutionStance(input: {
     (row) => row && unsettled(row.status, row.attempted),
   );
   const docStatus = (input.document?.status ?? "").toUpperCase();
-  const documentNeedsVoice =
-    (docStatus === "AVAILABLE" || docStatus === "CREATED" || docStatus === "SAVING") &&
+  const documentPresent = Boolean(input.document && (input.document.status || input.document.documentId));
+  const documentUnsettled =
+    documentPresent &&
+    (docStatus === "UNKNOWN" ||
+      docStatus === "FAILED" ||
+      docStatus === "SAVING" ||
+      docStatus === "PARTIAL" ||
+      docStatus === "");
+  const documentIdentityMissing =
+    (docStatus === "AVAILABLE" || docStatus === "CREATED") &&
     Boolean(input.document?.documentId) &&
     !primary.includes(input.document?.documentId ?? "");
   const publicationOutcome = (input.publicationOutcome ?? "").toUpperCase();
   const publicationNeedsVoice =
     Boolean(input.publicationAttempted) &&
-    publicationOutcome.length > 0 &&
-    !PUBLICATION_CLOSED.has(publicationOutcome);
+    (publicationOutcome.length === 0 ||
+      publicationOutcome === "UNKNOWN" ||
+      publicationOutcome === "PARTIAL" ||
+      !PUBLICATION_CLOSED.has(publicationOutcome));
   const continuationStillRequired =
-    documentNeedsVoice ||
+    documentUnsettled ||
+    documentIdentityMissing ||
     publicationNeedsVoice ||
     Boolean(input.contractRecorded) ||
     knowledgeOpen ||

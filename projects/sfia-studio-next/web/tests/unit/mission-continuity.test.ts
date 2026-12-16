@@ -80,6 +80,34 @@ describe("mission-continuity helpers", () => {
     ).toBe(true);
   });
 
+  it("does not let a confirmed knowledge effect hide a document UNKNOWN", () => {
+    const stance = ownerRestitutionStance({
+      primaryContent: "Voici les exemples demandés.",
+      primaryStatus: "COMPLETE",
+      activityMissed: 0,
+      ownershipHeld: true,
+      knowledge: [{ attempted: true, status: "APPLIED" }],
+      document: { status: "UNKNOWN", documentId: null },
+    });
+    expect(stance.keepPrimaryWithoutContinuation).toBe(false);
+    expect(stance.continuationStillRequired).toBe(true);
+    expect(stance.technicalGap).toBe(false);
+  });
+
+  it("treats an attempted publication without an established outcome as unresolved", () => {
+    const stance = ownerRestitutionStance({
+      primaryContent: "Voici les exemples demandés.",
+      primaryStatus: "COMPLETE",
+      activityMissed: 0,
+      ownershipHeld: true,
+      knowledge: [{ attempted: true, status: "APPLIED" }],
+      publicationAttempted: true,
+      publicationOutcome: "",
+    });
+    expect(stance.keepPrimaryWithoutContinuation).toBe(false);
+    expect(stance.continuationStillRequired).toBe(true);
+  });
+
   it("still requires continuation when a new document identity is absent from the reply", () => {
     const stance = ownerRestitutionStance({
       primaryContent: "```sfia-document\n# Cadrage\n```",
