@@ -2873,17 +2873,11 @@ export async function postUserMessageAndNora(
       pendingEffectBlocked = true;
       pendingBlockReason = siblingPolicy.pendingBlockReason;
     }
-    // Do not S05-block a clarifying USER turn against its own path-awaiting publication mission.
-    if (blockingMission && !publicationClarificationResume) {
-      allowOwnerEffects = false;
-      pendingEffectBlocked = true;
-      if (!pendingBlockReason) {
-        pendingBlockReason =
-          nextTurnKind === "INTENTION_EFFET"
-            ? `S05_MISSION_BLOCKS_EFFECT:${blockingMission.clientIntentKey ?? "mission"}`
-            : `S05_MISSION_BLOCKS_AMBIGUOUS:${blockingMission.clientIntentKey ?? "mission"}`;
-      }
-    } else if (publicationClarificationResume && clarifyingPublicationMission) {
+    // A mission is continuity for Nora, not a global veto on later authorized effects.
+    // In-flight turn commands stay on the sibling policy above. Resource conflicts
+    // stay on the owner (correlation, fingerprint, claim). Clarification resume
+    // still reuses the same publication intention when the path was the open question.
+    if (publicationClarificationResume && clarifyingPublicationMission) {
       emitObs({
         event_name: "d3.mission.publication_clarification_resume",
         component: "d3.mission_continuity",
@@ -5827,12 +5821,16 @@ export async function postUserMessageAndNora(
             }
           : s,
       );
+      const stillOpen = steps.some((s) => s.status === "WAITING" || s.status === "PENDING");
       missionProjection = {
         ...carriedMission,
         steps,
-        status: steps.some((s) => s.status === "WAITING" || s.status === "PENDING")
-          ? "ACTIVE"
-          : "COMPLETED",
+        status:
+          carriedMission.status === "AWAITING_PILOT_ACT"
+            ? "AWAITING_PILOT_ACT"
+            : stillOpen
+              ? "ACTIVE"
+              : "COMPLETED",
         restitution: continueFailedAfterEffect ? "PENDING" : "DELIVERED",
       };
     } else {
@@ -5919,6 +5917,48 @@ export async function postUserMessageAndNora(
       missed = facts;
     }
     activityMissedCount = missed.length;
+  }
+
+  if (ctx.project?.id && !publicationEffectView?.attempted) {
+    const nativePrepared = await listGitNativePublicationAttemptsForTurn({
+      pilotId,
+      projectId: ctx.project.id,
+      clientTurnKey,
+    });
+    const currentPrepared = nativePrepared.find((row) =>
+      ["PREPARED", "AUTHORIZED", "DISPATCHED", "AMBIGUOUS", "COMPLETED"].includes(row.status),
+    );
+    if (currentPrepared) {
+      let plan: {
+        publicationBranch?: string;
+        targetPath?: string;
+        targetBranch?: string;
+        repositoryFullName?: string;
+      } = {};
+      try {
+        plan = JSON.parse(currentPrepared.planJson) as typeof plan;
+      } catch {
+        plan = {};
+      }
+      publicationEffectView = {
+        attempted: true,
+        outcome:
+          currentPrepared.status === "COMPLETED"
+            ? "COMPLETED"
+            : currentPrepared.status === "AMBIGUOUS" || currentPrepared.status === "DISPATCHED"
+              ? "UNKNOWN"
+              : "PREPARED_AWAITING_AUTH",
+        attemptId: currentPrepared.id,
+        publicationBranch: plan.publicationBranch ?? null,
+        targetPath: plan.targetPath ?? null,
+        baseBranch: plan.targetBranch ?? null,
+        repositoryFullName: plan.repositoryFullName ?? null,
+        reason:
+          currentPrepared.status === "PREPARED"
+            ? "Préparation enregistrée — dispatch non commencé"
+            : currentPrepared.status,
+      };
+    }
   }
 
   const factsBlock = ownershipLostBeforeD4

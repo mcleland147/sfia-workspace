@@ -5,13 +5,14 @@
  * projects refs, reconstructs prior mission state, and continues after
  * owner-confirmed acts when the original intention already required it.
  */
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "@/db/client";
 import {
   conversationTurnCommands,
   conversations,
   createProjectCommands,
+  effectAttempts,
   messages,
 } from "@/db/schema";
 import { savePreparationDocument } from "@/domains/document/service";
@@ -32,6 +33,7 @@ import {
 } from "./cognitive-work";
 import { TURN_RUNNING_STALE_MS, turnClock } from "./turn-command";
 import {
+  alignMissionProjectionWithOwnerStatus,
   applicativeFactsForNora,
   cognitiveContinueFromFacts,
   type MissionOwnerActBinding,
@@ -323,6 +325,18 @@ export async function loadLatestMissionsByIntentKey(
     } catch {
       /* skip */
     }
+  }
+  const attemptIds = [...latest.values()].flatMap((mission) =>
+    mission.steps.map((step) => step.attemptId).filter((id): id is string => Boolean(id)),
+  );
+  if (attemptIds.length === 0) return latest;
+  const attemptRows = await db
+    .select({ id: effectAttempts.id, status: effectAttempts.status })
+    .from(effectAttempts)
+    .where(inArray(effectAttempts.id, attemptIds));
+  const byId = new Map(attemptRows.map((row) => [row.id, row.status]));
+  for (const [key, mission] of latest) {
+    latest.set(key, alignMissionProjectionWithOwnerStatus(mission, byId));
   }
   return latest;
 }

@@ -2,7 +2,7 @@
 
 ## Checkpoint factuel — 17/12/2026 — livraison Git native DEV + RECETTE
 
-Candidat de construction `fix/next-git-native-capabilities` (finition autonomie Nora, postérieur à `45e492382`). Trajectoire : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS, ATLAS-018 ouverte (retest LIVE/REAL Morris), R6 NOT STARTED, NO RELEASE, NOT ADOPTED. La publication documentaire native respecte la destination qualifiée, transmet l'autorité conversationnelle quel que soit l'outil, et distingue les opérations d'un même tour. Réconciliation effective Atlas V2 non faite (ATLAS-011 ouverte). Réception fonctionnelle Morris attendue en RECETTE après livraison ENV-01 de ce lot. Les checkpoints ci-dessous restent historiques.
+Candidat de construction `fix/next-git-native-capabilities`. Trajectoire : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS, ATLAS-018 ouverte (retest LIVE/REAL Morris), R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Une mission est une continuité de Nora, pas un blocage global des effets suivants. La publication sur une branche explicitement désignée reste le résultat nominal attendu. Réconciliation Atlas V2 non faite. Les checkpoints ci-dessous restent historiques.
 
 ## Checkpoint intégration TRA-01 — 15/12/2026
 

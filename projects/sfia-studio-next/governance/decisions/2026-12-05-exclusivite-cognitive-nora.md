@@ -1,6 +1,12 @@
 # SFIA Studio Next — Exclusivité cognitive de Nora et neutralité linguistique de Studio
 
 
+## Complément d'arbitrage validé — 17/12/2026 — Continuité des missions
+
+**Autorité : Morris. VALIDATED IN CONTENT. NOT ADOPTED.**
+
+Une mission est un objet de continuité opérationnelle de Nora, et non une autorité de blocage globale. Studio protège les invariants des opérations et des ressources concernées, sans imposer une sérialisation métier injustifiée. Une mission ancienne, en attente, en échec ou au résultat incertain reste consultable, reprenable ou abandonnable. Elle n'interdit pas une opération indépendante déjà autorisée. L'abandon ne réécrit pas l'historique et n'annule pas un effet distant déjà réalisé. Un résultat distant incertain n'est pas rejoué automatiquement.
+
 ## Complément d'arbitrage validé — 17/12/2026 — Autonomie opérationnelle de Nora
 
 **Autorité : Morris. VALIDATED IN CONTENT — application initiale N08, construction autorisée ; NOT IMPLEMENTED / NOT ADOPTED.**

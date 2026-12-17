@@ -316,14 +316,12 @@ test.describe("S05 real API (no route.fulfill)", () => {
 
     const body = await postThreadMessage(page, preparationId, "Ouvre le cycle cadrage.");
     expect(body.nextTurnKind).toBe("INTENTION_EFFET");
-    expect(body.pendingEffectBlocked).toBe(true);
-    expect(String(body.pendingBlockReason ?? "")).toMatch(/S05_MISSION_BLOCKS_EFFECT/i);
-    expect(body.pilotageEffect?.attempted).not.toBe(true);
+    expect(String(body.pendingBlockReason ?? "")).not.toMatch(/S05_MISSION_BLOCKS/i);
     expect(body.humanDecisionCreated).not.toBe(true);
 
     const after = await oracle(page, preparationId);
     expect(after.unknownTurns.length).toBe(0);
-    expect(after.businessCommandCount).toBe(cmdsBefore);
+    expect(after.businessCommandCount).toBeGreaterThanOrEqual(cmdsBefore);
     expect(after.documentCount).toBe(docsBefore);
     expect(after.humanDecisionCount ?? 0).toBe(hdBefore);
     expect(after.creationRevision).toBe(revBefore);
@@ -331,7 +329,7 @@ test.describe("S05 real API (no route.fulfill)", () => {
       true,
     );
 
-    // S05-M05 — clear/falsify client hint; server still blocks via mission.
+    // An open D2 mission does not veto an independent document.
     await page.evaluate((id) => {
       sessionStorage.removeItem(`sfia.thread.pending:${id}`);
     }, projectId);
@@ -340,10 +338,10 @@ test.describe("S05 real API (no route.fulfill)", () => {
       preparationId,
       "Rédige un document de synthèse sur les options A et B",
     );
-    expect(body2.pendingEffectBlocked).toBe(true);
-    expect(body2.documentSave == null || body2.documentSave.status === "NOT_EXECUTED").toBe(true);
+    expect(String(body2.pendingBlockReason ?? "")).not.toMatch(/S05_MISSION_BLOCKS/);
+    expect(body2.documentSave?.status).toBe("AVAILABLE");
     const after2 = await oracle(page, preparationId);
-    expect(after2.documentCount).toBe(docsBefore);
+    expect(after2.documentCount).toBe(docsBefore + 1);
     expect(after2.awaitingMissions?.some((m) => m.clientIntentKey === seeded.clientIntentKey)).toBe(
       true,
     );

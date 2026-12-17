@@ -130,17 +130,12 @@ test.describe("Q1 real D2 mission + S05", () => {
     await page.getByTestId("prep-send").click();
     const bodyB = await (await respBPromise).json();
     expect(bodyB.nextTurnKind).toBe("INTENTION_EFFET");
-    expect(bodyB.pendingEffectBlocked).toBe(true);
-    expect(String(bodyB.pendingBlockReason ?? "")).toMatch(/S05_MISSION_BLOCKS_EFFECT/i);
-    expect(
-      bodyB.documentSave == null ||
-        bodyB.documentSave.status === "NOT_EXECUTED" ||
-        bodyB.documentSave.status === "SKIPPED",
-    ).toBe(true);
+    expect(String(bodyB.pendingBlockReason ?? "")).not.toMatch(/S05_MISSION_BLOCKS/i);
+    expect(bodyB.documentSave?.status).toBe("AVAILABLE");
 
     const afterB = await oracle(page, prepId);
     expect(afterB.projectId).toBeNull();
-    expect(afterB.documentCount).toBe(docsA);
+    expect(afterB.documentCount).toBe(docsA + 1);
     expect(afterB.humanDecisionCount ?? 0).toBe(hdA);
     expect(afterB.creationRevision).toBe(revA);
     expect(afterB.awaitingMissions?.some((m) => m.clientIntentKey === intentKey)).toBe(true);

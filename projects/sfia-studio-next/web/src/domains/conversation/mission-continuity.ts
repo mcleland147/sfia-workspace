@@ -142,6 +142,43 @@ export type MissionStep = {
   reason?: string;
 };
 
+/**
+ * Reflect the owner attempt on a continuity projection.
+ * Does not rewrite the attempt, its decision, or its history.
+ */
+export function alignMissionProjectionWithOwnerStatus(
+  mission: MissionProjection,
+  attemptStatusById: ReadonlyMap<string, string>,
+): MissionProjection {
+  let changed = false;
+  const steps = mission.steps.map((step) => {
+    if (!step.attemptId) return step;
+    const owner = attemptStatusById.get(step.attemptId);
+    if (!owner) return step;
+    changed = true;
+    if (owner === "COMPLETED") return { ...step, status: "DONE" as const, reason: "OWNER_COMPLETED" };
+    if (owner === "FAILED") return { ...step, status: "FAILED" as const, reason: "OWNER_FAILED" };
+    if (owner === "SUPERSEDED") return { ...step, status: "SKIPPED" as const, reason: "OWNER_SUPERSEDED" };
+    if (owner === "AMBIGUOUS") return { ...step, status: "WAITING" as const, reason: "OWNER_AMBIGUOUS" };
+    if (owner === "PREPARED") return { ...step, status: "WAITING" as const, reason: "PREPARED_AWAITING_AUTH" };
+    if (owner === "DISPATCHED") return { ...step, status: "WAITING" as const, reason: "OWNER_DISPATCHED" };
+    if (owner === "AUTHORIZED") return { ...step, status: "WAITING" as const, reason: "OWNER_AUTHORIZED" };
+    return step;
+  });
+  if (!changed) return mission;
+  const ambiguous = steps.some((step) => step.reason === "OWNER_AMBIGUOUS");
+  const failed = steps.some((step) => step.status === "FAILED");
+  const open = steps.some((step) => step.status === "WAITING" || step.status === "PENDING");
+  return {
+    ...mission,
+    steps,
+    status: ambiguous ? "ACTIVE" : failed ? "PARTIAL_FAILED_STEP" : open ? mission.status : "COMPLETED",
+    goalSummary: ambiguous
+      ? "Effet — résultat distant incertain, pas un dispatch en cours"
+      : mission.goalSummary,
+  };
+}
+
 export type MissionOwnerActBinding = {
   kind: "D2_CREATE_PROJECT";
   preparationId: string;

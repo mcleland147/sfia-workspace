@@ -8,7 +8,14 @@ config({ path: ".env.local" });
 
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { documentPublicationRefs, effectAttempts, pilots, preparations } from "@/db/schema";
+import {
+  conversationTurnCommands,
+  conversations,
+  documentPublicationRefs,
+  effectAttempts,
+  pilots,
+  preparations,
+} from "@/db/schema";
 import { newId } from "@/lib/ids";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
 import { createProjectCommand } from "@/domains/preparation/create-project";
@@ -19,7 +26,11 @@ import {
 } from "@/domains/integrations/authorization-service";
 import { attachRepositoryToProject } from "@/domains/integrations/project-link-service";
 import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
-import { resetScriptedStore } from "@/domains/integrations/scripted-github-provider";
+import {
+  getScriptedMutationCounts,
+  resetScriptedMutationCounts,
+  resetScriptedStore,
+} from "@/domains/integrations/scripted-github-provider";
 import { executeGitNativePublishDocument } from "@/domains/conversation/git-native-tool";
 import { postUserMessageAndNora } from "@/domains/conversation/service";
 import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
@@ -122,6 +133,9 @@ describe("N08 conversational git_native chain (PG / SCRIPTED)", () => {
           capabilityId: "d7.prepare_publication",
           mode: "REQUEST_EFFECT",
           summary: "Publier la révision V1",
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
           parameters: {
             documentHint: "Système documentaire",
             objectRef: world.documentId,
@@ -152,7 +166,7 @@ describe("N08 conversational git_native chain (PG / SCRIPTED)", () => {
                 projectId: world.projectId,
                 operationId: input.toolScope?.operationId ?? "op-r01",
                 generationId: "gen-r01",
-                budget: { remainingGitCalls: 4, remainingCalls: 4 },
+                budget: { remainingChars: 4000, remainingGitCalls: 4, remainingCalls: 4 },
                 clientTurnKey: turnKey,
               },
               {
@@ -193,5 +207,144 @@ describe("N08 conversational git_native chain (PG / SCRIPTED)", () => {
     expect(refs[0]!.status).toBe("COMMITTED");
     expect(refs[0]!.targetBranch).toBe(BRANCH);
     expect(refs[0]!.prNumber).toBeNull();
+  }, 30_000);
+
+  it("M01: mission AMBIGUOUS active ne bloque pas une publication directe nouvelle", async () => {
+    const world = await seed();
+    const conversation = (
+      await db.select().from(conversations).where(eq(conversations.projectId, world.projectId)).limit(1)
+    )[0]!;
+    const oldAttemptId = newId("efx");
+    const oldKey = "turn-45336cd5-9782-46e6-8414-ed4367472055";
+    await db.insert(effectAttempts).values({
+      id: oldAttemptId,
+      pilotId: world.pilotId,
+      projectId: world.projectId,
+      kind: "GIT_PUBLICATION",
+      status: "AMBIGUOUS",
+      correlationKey: `pub:mission:${oldKey}`,
+      fingerprint: "f".repeat(32),
+      planJson: JSON.stringify({
+        documentId: world.documentId,
+        revisionId: world.revisionId,
+        targetBranch: "main",
+        publicationBranch: "docs/atlas-documentation",
+        targetPath: "atlas/architecture/systeme-documentaire/v1.md",
+        steps: ["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"],
+      }),
+      resultJson: "{}",
+    });
+    await db.insert(conversationTurnCommands).values({
+      id: newId("tcmd"),
+      conversationId: conversation.id,
+      ownerPilotId: world.pilotId,
+      clientTurnKey: oldKey,
+      requestFingerprint: oldKey,
+      operationId: newId("op"),
+      status: "COMPLETE",
+      resultJson: JSON.stringify({
+        missionProjection: {
+          clientIntentKey: oldKey,
+          status: "ACTIVE",
+          goalSummary: "Publication Git (mandat conversationnel — dispatch en cours)",
+          restitution: "DELIVERED",
+          steps: [
+            {
+              id: "d7_prepare",
+              capabilityId: "d7.prepare_publication",
+              status: "WAITING",
+              attemptId: oldAttemptId,
+              documentId: world.documentId,
+              revisionId: world.revisionId,
+            },
+          ],
+        },
+      }),
+    });
+
+    const clientTurnKey = newId("turn-m01");
+    const path = "atlas/architecture/systeme-documentaire/v1.md";
+    const qualification = asNoraQualification({
+      status: "QUALIFIED",
+      goal: "Publier sur la branche existante",
+      replyDraft: "Publication demandée.",
+      intents: [
+        {
+          id: "dispatch-publication-v1",
+          capabilityId: "d7.dispatch_publication",
+          mode: "REQUEST_EFFECT",
+          summary: "Publier sans branche dédiée ni PR",
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: [],
+          parameters: {
+            objectRef: world.documentId,
+            publicationPath: path,
+            publicationBranch: BRANCH,
+            openPullRequest: "false",
+            repositoryFullName: FULL_NAME,
+            effectConditionStatus: "NONE",
+          },
+        },
+      ],
+    });
+    resetScriptedMutationCounts(world.pilotId);
+    const turn = await postUserMessageAndNora(
+      world.pilotId,
+      world.preparationId,
+      "Publie la V1 sur docs/atlas-documentation sans nouvelle branche ni pull request. Je t'autorise.",
+      {
+        clientTurnKey,
+        generateReply: async (input) => {
+          const turnKey = input.toolScope?.activityContext?.clientTurnKey;
+          if (turnKey) {
+            await executeGitNativePublishDocument(
+              {
+                pilotId: world.pilotId,
+                projectId: world.projectId,
+                operationId: input.toolScope?.operationId ?? "op-m01",
+                generationId: "gen-m01",
+                budget: { remainingChars: 4000, remainingGitCalls: 4, remainingCalls: 4 },
+                clientTurnKey: turnKey,
+              },
+              {
+                repositoryId: world.repositoryId,
+                branch: BRANCH,
+                head: null,
+                path,
+                documentId: world.documentId,
+                revisionId: world.revisionId,
+                openPullRequest: "false",
+              },
+            );
+          }
+          return scriptedReply(input, qualification);
+        },
+      },
+    );
+
+    expect(String(turn.pendingBlockReason ?? "")).not.toMatch(/S05_MISSION_BLOCKS/);
+    expect(turn.missionProjection?.status).toBe("COMPLETED");
+    const counts = getScriptedMutationCounts(world.pilotId);
+    expect(counts.createBranch).toBe(0);
+    expect(counts.createPR).toBe(0);
+    expect(counts.putFileContents).toBe(1);
+    const old = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, oldAttemptId)).limit(1)
+    )[0]!;
+    expect(old.status).toBe("AMBIGUOUS");
+    const native = (
+      await db
+        .select()
+        .from(effectAttempts)
+        .where(eq(effectAttempts.correlationKey, `git-native-pub:${clientTurnKey}:doc:${world.documentId}:${world.revisionId}:${path}`))
+    )[0]!;
+    expect(native.status).toBe("COMPLETED");
+    const refs = await db
+      .select()
+      .from(documentPublicationRefs)
+      .where(eq(documentPublicationRefs.effectAttemptId, native.id));
+    expect(refs[0]?.status).toBe("COMMITTED");
+    expect(refs[0]?.prNumber).toBeNull();
   }, 30_000);
 });

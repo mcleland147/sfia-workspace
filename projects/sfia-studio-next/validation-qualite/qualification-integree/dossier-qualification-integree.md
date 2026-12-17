@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 17/12/2026 — N08 autonomie Nora, livraison RECETTE en cours de qualification
+## ÉTAT COURANT — 17/12/2026 — N08 mission de continuité, pas un veto
+
+N08 IN PROGRESS. Une mission ancienne n'interdit plus une opération indépendante autorisée. ATLAS-018 reste ouverte jusqu'au retest LIVE/REAL de Morris sur la conversation Atlas. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 autonomie Nora, livraison RECETTE en cours de qualification
 
 N08 IN PROGRESS. ATLAS-018 IMPLEMENTED, couverture PostgreSQL scriptée vérifiée (chaîne conversationnelle `git_native` + mandat + dispatch), LIVE/REAL RETEST PENDING. Pas de clôture N08, pas de réconciliation Atlas V2, NO RELEASE, NOT ADOPTED. Les sections N07 ci-dessous restent historiques.
 

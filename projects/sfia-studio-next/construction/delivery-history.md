@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 17/12/2026 — N08 autonomie Nora, finition et livraison RECETTE
+## ÉTAT COURANT — 17/12/2026 — N08 découplage mission / admission
+
+delivery_id N08-MISSION-CONTINUITY-DECOUPLE-20261217. Une mission n'est plus un veto global (retrait de `S05_MISSION_BLOCKS_*`). La projection relit l'état propriétaire de la tentative : une tentative AMBIGUOUS n'est plus présentée comme un dispatch en cours. Une préparation `git_native` du tour est restituée comme préparation, et le statut d'outil `PREPARED` n'est plus UNKNOWN. L'ancienne tentative incertaine n'est pas rejouée. Identités de build dans le handoff de ce cycle. ATLAS-018 ouverte jusqu'au retest LIVE/REAL. NO RELEASE. N08 IN PROGRESS.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 autonomie Nora, finition et livraison RECETTE
 
 delivery_id N08-NORA-OPERATIONAL-AUTONOMY-RECETTE-20261217. Finition R01–R03 : chaîne conversationnelle scriptée, corrélation par opération dans le tour, remplacement PREPARED transactionnel (`SUPERSEDED`), destination explicite y compris `main`. Identités de build dans le manifeste de ce lot. RECETTE précédente `45e492382` / `HhIOg3Pm5yywLGvisBL5M`. ATLAS-018 ouverte. NO RELEASE. N08 IN PROGRESS.
 
