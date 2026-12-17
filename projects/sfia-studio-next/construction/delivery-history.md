@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 16/12/2026 — restauration conversationnelle Nora
+## ÉTAT COURANT — 17/12/2026 — fiabilisation Git natives (macro-lot cycle 8)
+
+delivery_id GIT-NATIVE-OPERATIONAL-COMPLETENESS-20261217. Branche locale `fix/next-git-native-capabilities` (parent `9e955ecb7`). Axes A–D : pont D7 `publish_document_revision`, réconciliation Publications (`POST …/git/publications/reconcile`), opérations `delete_file` / `move_file` / `delete_branch` / `update_issue` / `update_pull_request` / `list_workflow_run_jobs`, logs Actions ZIP extraits, restitution statuts commit enrichie. Qualification : tests unitaires ciblés PASS, `next build` PASS. **DEV uniquement** — livraison `:3100` sur SHA candidat local ; **RECETTE :3200 inchangée** (pas de migration, pas de réconciliation Atlas effective). Handoff L3 `sfia/review-handoff`. NO RELEASE. READY FOR MORRIS DEV ACCEPTANCE.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — restauration conversationnelle Nora
 
 delivery_id GIT-NATIVE-CONVERSATION-RESTORE-20261216. Cause : `git_native` déclarait `payload` comme objet libre (`z.record` / `z.unknown`). Le SDK refuse ce schéma en mode strict avant l'appel fournisseur (`additionalProperties: false`). Le tour tombe en `UNKNOWN` et l'interface disait « interrompue ». Correction : paramètres explicites nullables. Un échec `UNKNOWN` ou `FAILED` sans texte n'est plus libellé comme une interruption. Preuve fournisseur : deux tours `gpt-6-luna` avec l'outil exposé, réponse `ok`. RECETTE et DEV à reconstruire sur ce SHA. NO RELEASE.
 

@@ -792,6 +792,9 @@ export async function readGitCommitStatus(input: {
       matchedCheckCount: s.matchedCheckCount,
       statusCoverage: s.statusCoverage,
       statusNote: s.statusNote,
+      legacyCombinedPendingWithoutStatuses: s.legacyCombinedPendingWithoutStatuses,
+      checkRunsArePrimary: s.checkRunsArePrimary,
+      interpretationNote: s.interpretationNote,
       protectionCoverage: "DENIED" as const,
       protectionNote:
         "Protections/rulesets de branche non exposées via cet outil (souvent admin). " +

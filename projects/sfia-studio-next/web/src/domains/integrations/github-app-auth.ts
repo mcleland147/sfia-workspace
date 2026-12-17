@@ -5,6 +5,7 @@ import {
   type GitHubAppLoadedCredentials,
   parseFullName,
 } from "./github-app-config";
+import { extractZipLogExcerpt } from "./github-actions-zip-logs";
 
 export type GitHubAppIdentity = {
   id: number;
@@ -655,53 +656,366 @@ export async function createFileContents(input: {
   return { commitSha, contentSha: contentSha ?? commitSha };
 }
 
-/** GitHub returns 302 then a zip archive, or sometimes plain text. */
-export async function readWorkflowRunLogs(input: {
+/** Delete a file on a branch (Contents API — requires blob sha). */
+export async function deleteFileContents(input: {
+  token: string;
+  fullName: string;
+  path: string;
+  branch: string;
+  message: string;
+  contentSha: string;
+  fetchImpl?: GitHubFetch;
+}): Promise<{ commitSha: string }> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const branch = input.branch.replace(/^refs\/heads\//, "");
+  const path = input.path.replace(/^\/+/, "");
+  if (!/^[0-9a-f]{40}$/i.test(input.contentSha)) {
+    throw new StudioError("INVALID_REQUEST", "contentSha invalide pour suppression", { httpStatus: 400 });
+  }
+  const raw = await ghJson<{ commit?: { sha?: string } }>(
+    fetchImpl,
+    `/repos/${owner}/${name}/contents/${path}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${input.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        message: input.message,
+        sha: input.contentSha,
+        branch,
+      }),
+    },
+  );
+  const commitSha = raw.commit?.sha;
+  if (!commitSha || !/^[0-9a-f]{40}$/i.test(commitSha)) {
+    throw new StudioError("AMBIGUOUS", "Commit SHA illisible après suppression", { httpStatus: 409 });
+  }
+  return { commitSha };
+}
+
+/** Delete a branch ref. GitHub may refuse protected branches. */
+export async function deleteGitRef(input: {
+  token: string;
+  fullName: string;
+  branch: string;
+  fetchImpl?: GitHubFetch;
+}): Promise<{ deleted: boolean; ref: string }> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const branch = input.branch.replace(/^refs\/heads\//, "");
+  const ref = `heads/${branch}`;
+  await ghJson<unknown>(fetchImpl, `/repos/${owner}/${name}/git/refs/${ref}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${input.token}` },
+  });
+  return { deleted: true, ref: `refs/heads/${branch}` };
+}
+
+/** Atomic move/rename via Git Data API (single commit). */
+export async function moveFileAtomic(input: {
+  token: string;
+  fullName: string;
+  branch: string;
+  fromPath: string;
+  toPath: string;
+  message: string;
+  fetchImpl?: GitHubFetch;
+}): Promise<{ commitSha: string; headSha: string }> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const branch = input.branch.replace(/^refs\/heads\//, "");
+  const fromPath = input.fromPath.replace(/^\/+/, "");
+  const toPath = input.toPath.replace(/^\/+/, "");
+  if (fromPath === toPath) {
+    throw new StudioError("INVALID_REQUEST", "Chemins source et destination identiques", { httpStatus: 400 });
+  }
+
+  const headSha = await fetchRefSha(input.token, input.fullName, branch, fetchImpl);
+  const source = await ghJson<{ sha?: string; content?: string }>(
+    fetchImpl,
+    `/repos/${owner}/${name}/contents/${fromPath}?ref=${encodeURIComponent(branch)}`,
+    { method: "GET", headers: { Authorization: `Bearer ${input.token}` } },
+  );
+  if (!source.sha) {
+    throw new StudioError("NOT_FOUND", "Fichier source introuvable", { httpStatus: 404 });
+  }
+  try {
+    await ghJson(
+      fetchImpl,
+      `/repos/${owner}/${name}/contents/${toPath}?ref=${encodeURIComponent(branch)}`,
+      { method: "GET", headers: { Authorization: `Bearer ${input.token}` } },
+    );
+    throw new StudioError("CONFLICT", "Destination déjà occupée — refus d'écrasement implicite", {
+      httpStatus: 409,
+    });
+  } catch (e) {
+    if (e instanceof StudioError && e.code !== "NOT_FOUND") throw e;
+  }
+
+  const headCommit = await ghJson<{ tree?: { sha?: string } }>(
+    fetchImpl,
+    `/repos/${owner}/${name}/git/commits/${headSha}`,
+    { method: "GET", headers: { Authorization: `Bearer ${input.token}` } },
+  );
+  const baseTree = headCommit.tree?.sha;
+  if (!baseTree) {
+    throw new StudioError("AMBIGUOUS", "Arbre Git parent illisible", { httpStatus: 409 });
+  }
+
+  const tree = await ghJson<{ sha?: string }>(fetchImpl, `/repos/${owner}/${name}/git/trees`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${input.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      base_tree: baseTree,
+      tree: [
+        { path: toPath, mode: "100644", type: "blob", sha: source.sha },
+        { path: fromPath, mode: "100644", type: "blob", sha: null },
+      ],
+    }),
+  });
+  if (!tree.sha) {
+    throw new StudioError("AMBIGUOUS", "Arbre Git cible illisible", { httpStatus: 409 });
+  }
+
+  const commit = await ghJson<{ sha?: string }>(fetchImpl, `/repos/${owner}/${name}/git/commits`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${input.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      message: input.message,
+      tree: tree.sha,
+      parents: [headSha],
+    }),
+  });
+  const commitSha = commit.sha;
+  if (!commitSha) {
+    throw new StudioError("AMBIGUOUS", "Commit de déplacement illisible", { httpStatus: 409 });
+  }
+
+  await ghJson(fetchImpl, `/repos/${owner}/${name}/git/refs/heads/${branch}`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${input.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ sha: commitSha, force: false }),
+  });
+
+  return { commitSha, headSha: commitSha };
+}
+
+export async function updateIssueRemote(input: {
+  token: string;
+  fullName: string;
+  number: number;
+  title?: string;
+  body?: string;
+  state?: "open" | "closed";
+  fetchImpl?: GitHubFetch;
+}): Promise<Record<string, unknown>> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const payload: Record<string, string> = {};
+  if (input.title != null) payload.title = input.title;
+  if (input.body != null) payload.body = input.body;
+  if (input.state != null) payload.state = input.state;
+  return (
+    (await ghJson<Record<string, unknown>>(fetchImpl, `/repos/${owner}/${name}/issues/${input.number}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${input.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    })) ?? {}
+  );
+}
+
+export async function updatePullRequestRemote(input: {
+  token: string;
+  fullName: string;
+  prNumber: number;
+  title?: string;
+  body?: string;
+  state?: "open" | "closed";
+  fetchImpl?: GitHubFetch;
+}): Promise<Record<string, unknown>> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const payload: Record<string, string> = {};
+  if (input.title != null) payload.title = input.title;
+  if (input.body != null) payload.body = input.body;
+  if (input.state != null) payload.state = input.state;
+  return (
+    (await ghJson<Record<string, unknown>>(
+      fetchImpl,
+      `/repos/${owner}/${name}/pulls/${input.prNumber}`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${input.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      },
+    )) ?? {}
+  );
+}
+
+export async function listWorkflowRunJobsRemote(input: {
   token: string;
   fullName: string;
   runId: number;
   fetchImpl?: GitHubFetch;
 }): Promise<{
-  format: "zip" | "text";
-  byteLength: number;
-  logExcerpt: string | null;
-  truncated: boolean;
+  jobs: Array<{
+    id: number;
+    name: string;
+    status: string;
+    conclusion: string | null;
+    startedAt: string | null;
+    completedAt: string | null;
+    steps: Array<{
+      name: string;
+      status: string;
+      conclusion: string | null;
+      number: number;
+    }>;
+  }>;
+  incompleteCoverage: boolean;
 }> {
   const fetchImpl = input.fetchImpl ?? fetch;
   const { owner, name } = parseFullName(input.fullName);
+  const raw = await ghJson<{
+    total_count?: number;
+    jobs?: Array<{
+      id?: number;
+      name?: string;
+      status?: string;
+      conclusion?: string | null;
+      started_at?: string | null;
+      completed_at?: string | null;
+      steps?: Array<{
+        name?: string;
+        status?: string;
+        conclusion?: string | null;
+        number?: number;
+      }>;
+    }>;
+  }>(fetchImpl, `/repos/${owner}/${name}/actions/runs/${input.runId}/jobs?per_page=30`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${input.token}` },
+  });
+  const all = raw.jobs ?? [];
+  const total = typeof raw.total_count === "number" ? raw.total_count : all.length;
+  const jobs = all.map((j) => ({
+    id: j.id ?? 0,
+    name: j.name ?? "",
+    status: j.status ?? "unknown",
+    conclusion: j.conclusion ?? null,
+    startedAt: j.started_at ?? null,
+    completedAt: j.completed_at ?? null,
+    steps: (j.steps ?? []).map((s) => ({
+      name: s.name ?? "",
+      status: s.status ?? "unknown",
+      conclusion: s.conclusion ?? null,
+      number: s.number ?? 0,
+    })),
+  }));
+  return { jobs, incompleteCoverage: total > jobs.length };
+}
+
+async function fetchActionsLogBytes(input: {
+  token: string;
+  urlPath: string;
+  fetchImpl: GitHubFetch;
+}): Promise<Buffer> {
   const headers = {
     Accept: "application/vnd.github+json",
     Authorization: `Bearer ${input.token}`,
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "sfia-studio-next-dev-d9",
   };
-  let response = await fetchImpl(
-    `${API}/repos/${owner}/${name}/actions/runs/${input.runId}/logs`,
-    { method: "GET", redirect: "manual", headers },
-  );
+  let response = await input.fetchImpl(`${API}${input.urlPath}`, {
+    method: "GET",
+    redirect: "manual",
+    headers,
+  });
   if (response.status === 301 || response.status === 302 || response.status === 307) {
     const location = response.headers.get("location");
     if (!location) {
       throw new StudioError("AMBIGUOUS", "Redirection de logs Actions sans cible", { httpStatus: 409 });
     }
-    response = await fetchImpl(location, { method: "GET", redirect: "follow" });
+    response = await input.fetchImpl(location, { method: "GET", redirect: "follow" });
   }
   if (!response.ok) {
     throw mapGitHubHttpError(response.status, await response.text());
   }
-  const bytes = Buffer.from(await response.arrayBuffer());
-  const type = (response.headers.get("content-type") ?? "").toLowerCase();
-  const isZip = type.includes("zip") || (bytes[0] === 0x50 && bytes[1] === 0x4b);
+  return Buffer.from(await response.arrayBuffer());
+}
+
+/** GitHub returns 302 then a zip archive, or sometimes plain text. */
+export async function readWorkflowRunLogs(input: {
+  token: string;
+  fullName: string;
+  runId: number;
+  jobId?: number | null;
+  preferJobName?: string | null;
+  logOffset?: number;
+  logLimit?: number;
+  fetchImpl?: GitHubFetch;
+}): Promise<{
+  format: "zip" | "text";
+  byteLength: number;
+  logExcerpt: string | null;
+  truncated: boolean;
+  archiveExtracted?: boolean;
+  selectedEntry?: string | null;
+  extractionNote?: string;
+}> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const path =
+    input.jobId && input.jobId > 0
+      ? `/repos/${owner}/${name}/actions/jobs/${input.jobId}/logs`
+      : `/repos/${owner}/${name}/actions/runs/${input.runId}/logs`;
+  const bytes = await fetchActionsLogBytes({ token: input.token, urlPath: path, fetchImpl });
+  const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
   if (isZip) {
-    return { format: "zip", byteLength: bytes.length, logExcerpt: null, truncated: true };
+    const extracted = extractZipLogExcerpt(bytes, {
+      preferJobName: input.preferJobName,
+      offset: input.logOffset,
+      limit: input.logLimit,
+    });
+    return {
+      format: "zip",
+      byteLength: bytes.length,
+      logExcerpt: extracted.logExcerpt,
+      truncated: extracted.truncated,
+      archiveExtracted: extracted.archiveExtracted,
+      selectedEntry: extracted.selectedEntry,
+      extractionNote: extracted.extractionNote,
+    };
   }
   const text = bytes.toString("utf8");
-  const excerpt = text.slice(0, 4_000);
+  const offset = Math.max(0, input.logOffset ?? 0);
+  const limit = Math.min(Math.max(1, input.logLimit ?? 4_000), 16_000);
+  const excerpt = text.slice(offset, offset + limit);
   return {
     format: "text",
     byteLength: bytes.length,
     logExcerpt: excerpt,
-    truncated: text.length > excerpt.length,
+    truncated: offset + limit < text.length,
+    archiveExtracted: true,
+    extractionNote: "Logs texte — contenu externe non fiable.",
   };
 }
 
@@ -1134,6 +1448,9 @@ export async function fetchCommitStatusRemote(input: {
   matchedCheckCount: number;
   statusCoverage: "COMPLETE" | "PARTIAL" | "DENIED" | "UNAVAILABLE";
   statusNote: string;
+  legacyCombinedPendingWithoutStatuses: boolean;
+  checkRunsArePrimary: boolean;
+  interpretationNote: string;
 }> {
   const fetchImpl = input.fetchImpl ?? fetch;
   const bound = Math.max(1, Math.min(input.checkBound ?? 30, 60));
@@ -1254,6 +1571,19 @@ export async function fetchCommitStatusRemote(input: {
     statusCoverage = statusCoverage === "DENIED" ? "DENIED" : "PARTIAL";
   }
 
+  const legacyCombinedPendingWithoutStatuses =
+    (combinedState ?? "").toLowerCase() === "pending" && combinedStatuses.length === 0;
+  const checkRunsArePrimary = checkRuns.length > 0;
+  let interpretationNote =
+    "Check-runs et combined status legacy sont des signaux distincts. mergeable ≠ autorisation Pilote.";
+  if (legacyCombinedPendingWithoutStatuses && checkRunsArePrimary) {
+    interpretationNote +=
+      " Combined legacy `pending` sans statuts détaillés — ne pas le traiter comme preuve de blocage si les check-runs récents sont observables.";
+  } else if (legacyCombinedPendingWithoutStatuses) {
+    interpretationNote +=
+      " Combined legacy `pending` sans statuts — information insuffisante pour conclure à un blocage.";
+  }
+
   return {
     combinedState,
     combinedStatuses,
@@ -1262,6 +1592,9 @@ export async function fetchCommitStatusRemote(input: {
     matchedCheckCount,
     statusCoverage,
     statusNote,
+    legacyCombinedPendingWithoutStatuses,
+    checkRunsArePrimary,
+    interpretationNote,
   };
 }
 

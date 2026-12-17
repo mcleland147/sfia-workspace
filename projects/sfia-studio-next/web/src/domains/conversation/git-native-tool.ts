@@ -3,6 +3,7 @@ import { defineObservedReadTool } from "./activity-purpose";
 import { NATIVE_GIT_OPERATIONS } from "@/domains/integrations/native-git-operations";
 import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
 import { listProjectGitSources } from "@/domains/integrations/resource-service";
+import { publishDocumentRevisionThroughD7 } from "@/domains/integrations/publication-native-bridge";
 import type { GitToolScope } from "./git-read-tools";
 
 export const GIT_NATIVE_TOOL = "git_native" as const;
@@ -28,6 +29,17 @@ export const gitNativeParameterSchema = z.object({
   workflow: z.string().nullable(),
   ref: z.string().nullable(),
   runId: z.number().nullable(),
+  documentId: z.string().nullable(),
+  revisionId: z.string().nullable(),
+  mandateStatement: z.string().nullable(),
+  correlationKey: z.string().nullable(),
+  destPath: z.string().nullable(),
+  contentSha: z.string().nullable(),
+  issueState: z.string().nullable(),
+  jobId: z.number().nullable(),
+  logOffset: z.number().nullable(),
+  logLimit: z.number().nullable(),
+  preferJobName: z.string().nullable(),
 });
 
 function paramsFrom(args: z.infer<typeof gitNativeParameterSchema>): Record<string, unknown> {
@@ -49,13 +61,23 @@ function paramsFrom(args: z.infer<typeof gitNativeParameterSchema>): Record<stri
     workflow: args.workflow,
     ref: args.ref,
     runId: args.runId,
+    documentId: args.documentId,
+    revisionId: args.revisionId,
+    mandateStatement: args.mandateStatement,
+    correlationKey: args.correlationKey,
+    destPath: args.destPath,
+    contentSha: args.contentSha,
+    issueState: args.issueState,
+    jobId: args.jobId,
+    logOffset: args.logOffset,
+    logLimit: args.logLimit,
+    preferJobName: args.preferJobName,
   };
 }
 
 /**
  * One Nora tool, one operation enum. Branch, file, PR and merge use the
- * existing provider mutations. The rest use nativeGit. No documentary
- * publication is required.
+ * existing provider mutations when applicable. Document publications use D7.
  */
 export function buildNoraGitNativeTool(scope: GitToolScope) {
   return defineObservedReadTool({
@@ -64,10 +86,11 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
       "Opération Git native sur un dépôt rattaché au projet. " +
       "GitHub applique les permissions. Ne pas inventer un succès si le statut n'est pas AVAILABLE. " +
       `Opérations: ${NATIVE_GIT_OPERATIONS.join(", ")}. ` +
-      "create_branch: branch + fromSha. put_file: path, branch, message, content. " +
+      "Publication document interne Studio: publish_document_revision (D7) — put_file ne crée pas l'onglet Publications Studio. " +
+      "create_branch: branch + fromSha. put_file/delete_file/move_file: path, branch, message (+ contentSha pour delete, destPath pour move). " +
+      "delete_branch: branch. update_issue/update_pull_request: number/prNumber, title, body, issueState open|closed. " +
       "create_pull_request: title, head, base, body. merge_pull_request: prNumber, expectedHeadSha. " +
-      "comment_pull_request / review_pull_request: prNumber, body. " +
-      "Issues: title, body, number. Actions: workflow, ref, runId.",
+      "Actions: workflow, ref, runId, jobId, logOffset, logLimit, preferJobName.",
     parameters: gitNativeParameterSchema,
     execute: async (args) => {
       const sources = await listProjectGitSources(scope.pilotId, scope.projectId);
@@ -83,6 +106,39 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
       }
       const provider = resolveGitHubProvider();
       const params = paramsFrom(args);
+
+      if (args.operation === "publish_document_revision") {
+        const documentId = args.documentId?.trim();
+        const revisionId = args.revisionId?.trim();
+        const targetPath = args.path?.trim();
+        const targetBranch =
+          args.branch?.trim() || source.defaultBranch?.trim() || "main";
+        if (!documentId || !revisionId || !targetPath) {
+          return {
+            status: "INVALID_REQUEST" as const,
+            operation: args.operation,
+            reason: "documentId, revisionId et path requis",
+          };
+        }
+        const correlationKey =
+          args.correlationKey?.trim() ||
+          `git-native:${documentId}:${revisionId}:${targetPath}`;
+        const outcome = await publishDocumentRevisionThroughD7({
+          pilotId: scope.pilotId,
+          projectId: scope.projectId,
+          documentId,
+          revisionId,
+          repositoryId: source.repositoryId,
+          targetPath,
+          targetBranch,
+          publicationBranch: args.head,
+          correlationKey,
+          mandateStatement: args.mandateStatement,
+          dispatch: Boolean(args.mandateStatement?.trim()),
+        });
+        return { operation: args.operation, ...outcome, status: "AVAILABLE" as const };
+      }
+
       if (args.operation === "create_branch") {
         const created = await provider.createBranch(
           scope.pilotId,
@@ -102,7 +158,13 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
           content: String(params.content ?? ""),
           expectedHeadSha: typeof params.expectedHeadSha === "string" ? params.expectedHeadSha : undefined,
         });
-        return { status: "AVAILABLE" as const, operation: args.operation, ...written };
+        return {
+          status: "AVAILABLE" as const,
+          operation: args.operation,
+          ...written,
+          publicationStudioNote:
+            "Aucune entrée Publications Studio — utiliser publish_document_revision pour un document interne.",
+        };
       }
       if (args.operation === "create_pull_request") {
         const pr = await provider.createPullRequest({
