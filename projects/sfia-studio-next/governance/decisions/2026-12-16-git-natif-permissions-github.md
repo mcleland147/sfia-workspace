@@ -37,3 +37,55 @@ Transcription du candidat de complétion, sans nouvelle doctrine.
 - Cycles ajoutés ou complétés : suppression et déplacement de fichier, suppression de branche, mise à jour d'issue (titre, corps, état, labels, assignations sans effacement implicite), mise à jour de PR, commentaires et reviews de PR, jobs d'un run par tentative, logs ZIP, lecture d'artefact textuel ou archive, expiration distinguée.
 - Check runs et commit statuses sont restitués sans hiérarchie. `legacyCombinedPendingWithoutStatuses` signale un combined `pending` sans statuts détaillés, sans en faire un blocage ni une autorisation.
 - Preuve de ce complément : tests unitaires ciblés et `git-collaboration.pg.test.ts` (93 PASS) sur PostgreSQL DEV. Pas de retest LIVE/REAL Atlas. NO RELEASE.
+
+## Complément du 17 décembre 2026 — Accès Git transverse et rattachement contextuel
+
+**Autorité : Morris**
+
+### Accès aux ressources Git
+
+Nora dispose, depuis tout projet Studio, des capacités Git effectivement accordées par l'intégration GitHub du Pilote.
+
+Le périmètre des dépôts accessibles est déterminé par l'intégration GitHub et ses permissions effectives. Studio n'introduit aucune restriction supplémentaire fondée sur le projet depuis lequel Nora travaille.
+
+### Rattachement contextuel
+
+Le rattachement d'un dépôt à un projet constitue exclusivement une information de contexte permettant d'identifier les ressources habituelles de travail.
+
+Il ne constitue ni une autorisation, ni une condition préalable d'accès, ni une frontière de sécurité.
+
+L'absence de rattachement ne doit empêcher aucune opération Git par ailleurs autorisée.
+
+La consultation ou l'utilisation d'un dépôt non rattaché n'entraîne pas automatiquement son rattachement au projet.
+
+### Identification des ressources
+
+Nora utilise les références naturelles des ressources Git, notamment l'identité `owner/repository`, les branches, les chemins et les commits.
+
+La résolution des identifiants techniques internes relève exclusivement de Studio.
+
+Aucune capacité Git ne doit imposer à Nora une découverte préalable d'identifiants internes lorsque la ressource est déjà identifiable.
+
+Les identifiants techniques nécessaires à la persistance, à la corrélation et à la provenance restent des détails d'implémentation.
+
+### Responsabilités
+
+Le Pilote définit l'autorité métier applicable aux opérations à effet.
+
+Nora conduit les opérations et les investigations selon le besoin et les capacités disponibles.
+
+Studio fournit les capacités, résout les références, exécute les opérations et restitue leurs résultats réels.
+
+GitHub applique les permissions effectives de l'intégration.
+
+Aucun contrôle compensatoire ne doit être introduit pour remplacer la restriction de rattachement supprimée.
+
+### Investigation et refus d'accès
+
+Nora respecte les refus d'accès réellement opposés par les capacités disponibles.
+
+La profondeur de son investigation relève de son appréciation cognitive, selon le besoin, le contrat, les résultats obtenus et les incertitudes pertinentes.
+
+Studio n'impose ni stratégie de récupération, ni ordre de consultation, ni quantité minimale de sources, ni approfondissement systématique.
+
+La qualification N07 doit apprécier la pertinence de l'investigation et la solidité du bilan, et non le nombre d'outils mobilisés.
