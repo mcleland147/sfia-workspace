@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 17/12/2026 — N07 correction de l'investigation du bilan
+## ÉTAT COURANT — 17/12/2026 — Git transverse finalisé (D7 + DEV + RECETTE)
+
+delivery_id GIT-TRANSVERSE-FINAL-20261217. Finalisation sur `fix/next-git-native-capabilities` : `preparePublicationForMission` via `resolvePilotGitRepository` ; nouveaux contrats Cursor en obligations `stable` (v1 figé préservé) ; même SHA sur DEV :3100 et RECETTE :3200 ; sauvegarde PG RECETTE et manifeste ENV-01. Reprise qualification LIVE Atlas (`efx_7bf027dd`, livrable `cycle-publication-git.md` @ `08070bc`) possible sans nouvelle réalisation Cursor. N07 BEHAVIOR NOT PROVEN. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N07 correction de l'investigation du bilan
 
 delivery_id N07-INVESTIGATION-AUTONOMY-20261217. Correction d'implémentation sur `fix/next-git-native-capabilities`, à partir de `5432b798c`. Diagnostic de référence : handoff `a1c51db10`. Nora organise l'investigation du bilan ; Studio fournit les références structurées et conserve le bilan. `read_held_production` retiré comme lecture redondante. Les bilans historiques qui citent encore cette référence restent lisibles. RECETTE non livrée dans ce cycle. Qualification LIVE non prononcée. NO RELEASE.
 

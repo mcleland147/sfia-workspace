@@ -16,7 +16,10 @@ import {
 } from "@/domains/execution/effect-service";
 import { resolveQualifiedPublicationHead } from "@/domains/execution/publication-steps";
 import type { PublicationPlan } from "@/domains/execution/types";
-import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
+import {
+  listProjectGitSources,
+  resolvePilotGitRepository,
+} from "@/domains/integrations/resource-service";
 import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
 import { generateNoraReply } from "./nora-adapter";
@@ -724,35 +727,54 @@ export async function preparePublicationForMission(input: {
         "Chemin de publication non précisé — aucune préparation D7 (pas de défaut silencieux).",
     };
   }
-  const links = await listProjectGitLinks(input.pilotId, input.projectId);
-  if (links.length === 0) {
-    return {
-      ok: false,
-      code: "NO_GIT_LINK",
-      message: "Aucun dépôt Git rattaché au projet — rattachement requis avant préparation.",
-    };
-  }
   const namedRepository = input.repositoryFullName?.trim() || null;
-  const selected = namedRepository
-    ? links.filter((link) => link.fullName.toLowerCase() === namedRepository.toLowerCase())
-    : links;
-  if (namedRepository && selected.length !== 1) {
-    return {
-      ok: false,
-      code: "REPOSITORY_MISMATCH",
-      message: "Le dépôt désigné n'est pas un dépôt rattaché et autorisé pour ce projet.",
-    };
-  }
-  if (!namedRepository && links.length > 1) {
-    return {
-      ok: false,
-      code: "AMBIGUOUS_GIT_LINK",
-      message: "Plusieurs dépôts rattachés — préciser le dépôt cible.",
-    };
-  }
-  const repository = selected[0]!;
-  const repositoryId = repository.repositoryId;
   const targetPath = input.targetPath;
+  let repositoryId: string;
+  let defaultBranch: string | null = null;
+
+  if (namedRepository) {
+    try {
+      const resolved = await resolvePilotGitRepository({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        repositoryRef: namedRepository,
+      });
+      repositoryId = resolved.repo.id;
+      defaultBranch = resolved.repo.defaultBranch;
+    } catch (e) {
+      if (e instanceof StudioError) {
+        return { ok: false, code: e.code, message: e.message };
+      }
+      return {
+        ok: false,
+        code: "REPOSITORY_UNAVAILABLE",
+        message: "Dépôt inaccessible ou hors périmètre GitHub du Pilote",
+      };
+    }
+  } else {
+    const sources = await listProjectGitSources(input.pilotId, input.projectId);
+    const accessible = sources.filter((s) => s.access === "current");
+    const contextual = accessible.filter((s) => s.projectAttachment === "attached");
+    const pool = contextual.length > 0 ? contextual : accessible;
+    if (pool.length === 0) {
+      return {
+        ok: false,
+        code: "REPOSITORY_REQUIRED",
+        message:
+          "Dépôt de publication non précisé — indiquer owner/repository ou rattacher un dépôt habituel au projet.",
+      };
+    }
+    if (pool.length > 1) {
+      return {
+        ok: false,
+        code: "AMBIGUOUS_REPOSITORY",
+        message: "Plusieurs dépôts accessibles — préciser owner/repository pour la publication.",
+      };
+    }
+    repositoryId = pool[0]!.repositoryId;
+    defaultBranch = pool[0]!.defaultBranch;
+  }
+
   const designatedBase = input.targetBranch?.trim() || null;
   const explicitHead = input.publicationBranch?.trim() || null;
   const qualifiedHead = resolveQualifiedPublicationHead({
@@ -760,7 +782,7 @@ export async function preparePublicationForMission(input: {
     designatedBase,
     openPullRequest: input.openPullRequest ?? null,
   });
-  let targetBranch = designatedBase || repository.defaultBranch?.trim() || "main";
+  let targetBranch = designatedBase || defaultBranch?.trim() || "main";
   if (explicitHead && !designatedBase) {
     targetBranch = explicitHead;
   }

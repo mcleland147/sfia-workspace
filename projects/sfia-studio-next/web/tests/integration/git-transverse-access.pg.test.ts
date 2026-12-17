@@ -6,11 +6,16 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   authorizedRepositories,
+  documentRevisions,
+  documents,
+  effectAttempts,
   integrationAuthorizations,
   pilots,
+  preparations,
   projectGitLinks,
   projects,
 } from "@/db/schema";
+import { preparePublicationForMission } from "@/domains/conversation/mission-continuity";
 import { buildNoraGitReadTools } from "@/domains/conversation/git-read-tools";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
@@ -20,11 +25,15 @@ import { newId } from "@/lib/ids";
 
 const pilotId = newId("pilot");
 const projectId = newId("proj");
+const preparationId = newId("prep");
+const documentId = newId("doc");
+const revisionId = newId("rev");
 const authorizationId = newId("auth");
 const repositoryId = newId("arepo");
 const fullName = "mcleland147/sfia-workspace";
 const filePath = "atlas/architecture/systeme-documentaire/cycle-publication-git.md";
 const branchRef = "main";
+const publicationPath = "docs/publish/transverse-test.md";
 
 describe("git transverse access", () => {
   const previousProvider = process.env.STUDIO_GITHUB_PROVIDER;
@@ -32,6 +41,10 @@ describe("git transverse access", () => {
   afterAll(async () => {
     process.env.STUDIO_GITHUB_PROVIDER = previousProvider;
     resetScriptedStore(pilotId);
+    await db.delete(effectAttempts).where(eq(effectAttempts.projectId, projectId));
+    await db.delete(documentRevisions).where(eq(documentRevisions.id, revisionId));
+    await db.delete(documents).where(eq(documents.id, documentId));
+    await db.delete(preparations).where(eq(preparations.id, preparationId));
     await db.delete(authorizedRepositories).where(eq(authorizedRepositories.id, repositoryId));
     await db.delete(integrationAuthorizations).where(eq(integrationAuthorizations.id, authorizationId));
     await db.delete(projects).where(eq(projects.id, projectId));
@@ -48,12 +61,29 @@ describe("git transverse access", () => {
       githubUserId: `trx-${pilotId.slice(-6)}`,
       displayName: "Pilote",
     });
+    await db.insert(preparations).values({ id: preparationId, ownerPilotId: pilotId });
     await db.insert(projects).values({ id: projectId, ownerPilotId: pilotId, name: "Atlas" });
+    await db.insert(documents).values({
+      id: documentId,
+      preparationId,
+      projectId,
+      ownerPilotId: pilotId,
+      title: "Doc transverse",
+    });
+    await db.insert(documentRevisions).values({
+      id: revisionId,
+      documentId,
+      revisionNumber: 1,
+      contentMarkdown: "# test",
+      status: "AVAILABLE",
+    });
     await db.insert(integrationAuthorizations).values({
       id: authorizationId,
       pilotId,
       provider: "github",
       status: "CONNECTED",
+      installationId: "scripted-install-trx",
+      accountLogin: "trx-pilot",
     });
     await db.insert(authorizedRepositories).values({
       id: repositoryId,
@@ -123,5 +153,51 @@ describe("git transverse access", () => {
       repositoryRef: repositoryId,
     });
     expect(resolved.repo.fullName).toBe(fullName);
+  });
+
+  it("D7 — prepare publication accepts owner/repo without project attachment", async () => {
+    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
+    const prepared = await preparePublicationForMission({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      clientIntentKey: "intent-d7-transverse",
+      targetPath: publicationPath,
+      targetBranch: "main",
+      repositoryFullName: fullName,
+    });
+    expect(prepared.ok, prepared.ok ? "" : JSON.stringify(prepared)).toBe(true);
+    if (prepared.ok) {
+      expect(prepared.repositoryId).toBe(repositoryId);
+    }
+    const links = await db.select().from(projectGitLinks).where(eq(projectGitLinks.projectId, projectId));
+    expect(links.length).toBe(0);
+  });
+
+  it("D7 — refuses ambiguous destination when several repos are accessible", async () => {
+    const secondRepoId = newId("arepo");
+    await db.insert(authorizedRepositories).values({
+      id: secondRepoId,
+      pilotId,
+      authorizationId,
+      owner: "mcleland147",
+      name: "chantiers360",
+      fullName: "mcleland147/chantiers360",
+      status: "ACTIVE",
+    });
+    const out = await preparePublicationForMission({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      clientIntentKey: "intent-d7-ambiguous",
+      targetPath: publicationPath,
+      targetBranch: "main",
+      repositoryFullName: null,
+    });
+    expect(out.ok).toBe(false);
+    if (!out.ok) expect(out.code).toBe("AMBIGUOUS_REPOSITORY");
+    await db.delete(authorizedRepositories).where(eq(authorizedRepositories.id, secondRepoId));
   });
 });
