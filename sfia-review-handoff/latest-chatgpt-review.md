@@ -1,152 +1,58 @@
-# Review Pack FULL — Accès Git transverse D9 (57307ce68..3fd84b0e9)
+# Review Pack FULL — Git transverse final (DEV + RECETTE)
 
-**Verdict cycle :** `DEV CANDIDATE PUBLISHED — READY FOR FULL REVIEW`
+**Verdict :** `GIT TRANSVERSE CORRECTION COMPLETE` · `DEV AND RECETTE DELIVERED` · `READY FOR MORRIS N07 LIVE QUALIFICATION`
 **Date :** 2026-12-17
-**Processus :** SFIA v2.6 · Delivery RUN · R5 · ML5 · N07 / D9 · NO RELEASE
+**SHA applicatif RECETTE/DEV :** `6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e`
+**SHA branche (manifeste doc) :** `7fd8749873b4a453846dcb89eccc0fafdb67c98b`
 
 ---
 
 ## 1. Mandat et sources
 
-- GO Morris 17/12/2026 : publication `3fd84b0e9`, Review Pack FULL régularisé, Review Handoff.
-- Aucune nouvelle construction code dans ce cycle de finalisation.
-- Mandat construction précédent : accès Git transverse, rattachement contextuel, résolution owner/repo.
+GO Morris 17/12 : finaliser D7 + contrats restitution, tests, DEV, push, RECETTE (ENV-01), Review Handoff. Décision Morris intégrée (`95fa1e45`). Aucune modification cognitive Nora.
 
 ---
 
 ## 2. Git Truth
 
-| Élément | Valeur |
+| | |
 |---|---|
-| Branche candidate | `fix/next-git-native-capabilities` |
-| SHA local | `3fd84b0e9227de5198835163c9c2df897b0abc58` |
-| SHA distant (post-push) | `3fd84b0e9227de5198835163c9c2df897b0abc58` |
-| Parent | `57307ce68fd1919a5b02d4f0723cb0de90503f8a` |
-| Arbre (tree) | `6d1895c2d524390c8cf0da5fac7d3a3b5e960a1a` |
-| Relation | Fast-forward `57307ce68..3fd84b0e9` |
-| Décision Morris (doc) | `95fa1e45ec8de138e13949f753e9e533c16b07f8` |
-
-**URL candidat :** https://github.com/mcleland147/sfia-workspace/commit/3fd84b0e9227de5198835163c9c2df897b0abc58
-
-**Diff compare :** https://github.com/mcleland147/sfia-workspace/compare/57307ce68fd1919a5b02d4f0723cb0de90503f8a...3fd84b0e9227de5198835163c9c2df897b0abc58
-
-**Handoff précédent régularisé :** `a3648a3f25e5e07ff99c485dd0027e3b7d06492e` (section 20 incomplète).
-
-Secrets : audit du commit `3fd84b0e9` — 18 fichiers code/docs/tests uniquement ; aucun `.env`, credential ou clé.
+| Base | `57307ce68fd1919a5b02d4f0723cb0de90503f8a` |
+| Candidat applicatif | `6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e` |
+| Tree | `b44613161024fcab188f9f16e81a6538ee219945` |
+| Remote applicatif | `6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e` (vérifié post-push) |
+| Branche | `fix/next-git-native-capabilities` |
+| Compare | https://github.com/mcleland147/sfia-workspace/compare/57307ce68fd1919a5b02d4f0723cb0de90503f8a...6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e |
 
 ---
 
-## 3. Résumé du correctif (delivery construction)
+## 3. Écarts résiduels corrigés ce cycle
 
-**Défaut LIVE Atlas :** `read_git_file` avec `repositoryId=mcleland147/sfia-workspace` refusé car `gateRead` exigeait `project_git_links` + id interne `arepo_*` — aucun appel GitHub.
-
-**Architecture :** propriétaire unique `resolvePilotGitRepository` ; `gateRead` sans gate rattachement ; `listProjectGitSources` = tous les dépôts ACTIVE + `projectAttachment` ; outils Nora documentent `owner/repo` ou id interne.
-
-**Périmètre commit :** 18 fichiers, +467 / −237, schéma 033 inchangé, zéro migration.
-
----
-
-## 4. Décision Morris intégrée (fichier commité intégral)
-
-```markdown
-# Décision — Git natif selon les permissions GitHub (16/12/2026)
-
-Morris, 16 décembre 2026, dans le cadre de la qualification N08 Atlas.
-
-Le refus `MARKDOWN_OUTSIDE_DOCUMENTARY_ZONE` et les listes de dépôts ou de noms de fichiers ne sont pas des règles GitHub.
-
-## Arbitrage
-
-- Le Pilote définit le besoin.
-- Nora qualifie et conduit les opérations Git.
-- Studio exécute et restitue.
-- GitHub applique les permissions de l'App, l'installation et les dépôts accordés.
-
-Studio ne conserve pas `STUDIO_GITHUB_ALLOW_MUTATIONS`, ni d'allowlist READ/WRITE, ni de refus fondé sur le nom du fichier. Il conserve la forme du chemin, l'identité d'App par lane, le propriétaire d'installation et le jeton de l'intégration du Pilote.
-
-`git_native` crée ou met à jour un fichier via l'API Contents (sha du blob existant). Le jeton d'installation reprend les dépôts et permissions de l'installation, sans dépôt sandbox. Les logs Actions suivent la redirection GitHub et distinguent une archive zip d'un texte.
-
-Les décisions historiques ML4 ne sont pas réécrites. Ce document les supplante pour le fonctionnement nominal.
-
-Profil GitHub App inchangé (Contents, Pull requests, Actions, Workflows, Issues en écriture ; Administration, Checks, Commit statuses, Deployments, Metadata en lecture).
-
-## Arbitrages Morris — 17/12/2026 (cycle 8 EVOL)
-
-- **Publications Studio** : l'onglet ne liste que les documents internes effectivement publiés via le propriétaire D7 (`document_publication_refs`). Les fichiers Git génériques (`git_native` / `put_file` seul) n'y figurent pas.
-- **Publication documentaire** : `publish_document_revision` dans `git_native` réutilise `preparePublication` / `authorizePublication` / `dispatchPublication` ; pas de second index.
-- **Réconciliation Atlas V2** : rattachement DB idempotent sans nouveau commit GitHub ; `effect_attempt_id` nul autorisé pour une publication **historique réconciliée** lorsque la provenance Studio est attestée (traces historiques ou décision courante `GIT_PUBLICATION_HISTORICAL_ATTACH`) ; la voie **nominale** exige toujours une tentative D7 `COMPLETED` ; exécution RECETTE soumise à un gate distinct.
-- **Cycles de vie Git** : suppression fichier, déplacement atomique (Git Data), suppression de branche, mise à jour issue/PR, jobs/steps Actions, extraction bornée des logs ZIP.
-- **Statuts de commit** : check-runs et combined legacy distingués ; `pending` legacy sans statuts détaillés n'est pas une preuve de blocage.
-
-
-## Complément factuel — 17/12/2026 — complétion Git native
-
-Transcription du candidat de complétion, sans nouvelle doctrine.
-
-- `publish_document_revision` prépare une publication D7. Il ne crée pas de HumanDecision. Un `mandateStatement` d'outil est ignoré comme autorité. Le dispatch n'a lieu que si un mandat `GIT_PUBLICATION_MANDATE` applicable existe déjà.
-- La réconciliation distingue publication **nominale** (tentative D7 `COMPLETED` sur le même commit) et publication **historique réconciliée** (preuves Studio historiques ou confirmation Pilote `GIT_PUBLICATION_HISTORICAL_ATTACH`, `effect_attempt_id` nul si honnête). Un statut MERGED ou un SHA de merge déclaré par l'appelant est toujours refusé s'il n'est pas observé sur GitHub. L'égalité de contenu seule ne suffit pas. Verrou d'idempotence sur l'identité stable document/révision/chemin/commit (pas seulement `correlationKey`). Aucune exécution RECETTE dans ce cycle.
-- Cycles ajoutés ou complétés : suppression et déplacement de fichier, suppression de branche, mise à jour d'issue (titre, corps, état, labels, assignations sans effacement implicite), mise à jour de PR, commentaires et reviews de PR, jobs d'un run par tentative, logs ZIP, lecture d'artefact textuel ou archive, expiration distinguée.
-- Check runs et commit statuses sont restitués sans hiérarchie. `legacyCombinedPendingWithoutStatuses` signale un combined `pending` sans statuts détaillés, sans en faire un blocage ni une autorisation.
-- Preuve de ce complément : tests unitaires ciblés et `git-collaboration.pg.test.ts` (93 PASS) sur PostgreSQL DEV. Pas de retest LIVE/REAL Atlas. NO RELEASE.
-
-## Complément du 17 décembre 2026 — Accès Git transverse et rattachement contextuel
-
-**Autorité : Morris**
-
-### Accès aux ressources Git
-
-Nora dispose, depuis tout projet Studio, des capacités Git effectivement accordées par l'intégration GitHub du Pilote.
-
-Le périmètre des dépôts accessibles est déterminé par l'intégration GitHub et ses permissions effectives. Studio n'introduit aucune restriction supplémentaire fondée sur le projet depuis lequel Nora travaille.
-
-### Rattachement contextuel
-
-Le rattachement d'un dépôt à un projet constitue exclusivement une information de contexte permettant d'identifier les ressources habituelles de travail.
-
-Il ne constitue ni une autorisation, ni une condition préalable d'accès, ni une frontière de sécurité.
-
-L'absence de rattachement ne doit empêcher aucune opération Git par ailleurs autorisée.
-
-La consultation ou l'utilisation d'un dépôt non rattaché n'entraîne pas automatiquement son rattachement au projet.
-
-### Identification des ressources
-
-Nora utilise les références naturelles des ressources Git, notamment l'identité `owner/repository`, les branches, les chemins et les commits.
-
-La résolution des identifiants techniques internes relève exclusivement de Studio.
-
-Aucune capacité Git ne doit imposer à Nora une découverte préalable d'identifiants internes lorsque la ressource est déjà identifiable.
-
-Les identifiants techniques nécessaires à la persistance, à la corrélation et à la provenance restent des détails d'implémentation.
-
-### Responsabilités
-
-Le Pilote définit l'autorité métier applicable aux opérations à effet.
-
-Nora conduit les opérations et les investigations selon le besoin et les capacités disponibles.
-
-Studio fournit les capacités, résout les références, exécute les opérations et restitue leurs résultats réels.
-
-GitHub applique les permissions effectives de l'intégration.
-
-Aucun contrôle compensatoire ne doit être introduit pour remplacer la restriction de rattachement supprimée.
-
-### Investigation et refus d'accès
-
-Nora respecte les refus d'accès réellement opposés par les capacités disponibles.
-
-La profondeur de son investigation relève de son appréciation cognitive, selon le besoin, le contrat, les résultats obtenus et les incertitudes pertinentes.
-
-Studio n'impose ni stratégie de récupération, ni ordre de consultation, ni quantité minimale de sources, ni approfondissement systématique.
-
-La qualification N07 doit apprécier la pertinence de l'investigation et la solidité du bilan, et non le nombre d'outils mobilisés.
-```
+| Écart | Correction |
+|---|---|
+| `preparePublicationForMission` exigeait `project_git_links` | `resolvePilotGitRepository` + `listProjectGitSources` (contexte seul si non désigné) |
+| `COMMON_RESTITUTION_OBLIGATIONS.gitProductions` v1 « rattaché » pour nouveaux contrats | `applyCommonRestitution` → format `stable` ; v1 figé conservé via `obligationsMatchCanonical` |
 
 ---
 
-## 5. Section A — Fichiers créés (contenu intégral)
+## 4. Fonctionnement D7
 
-### A.1 `projects/sfia-studio-next/web/src/domains/integrations/git-repository-resolve.ts`
+- Dépôt désigné `owner/repository` : résolution transverse, pas de rattachement requis.
+- Sans désignation : un seul dépôt accessible ou contextuel `attached` ; sinon `AMBIGUOUS_REPOSITORY` / `REPOSITORY_REQUIRED`.
+- `preparePublication` / mandat / HumanDecision inchangés.
+
+---
+
+## 5. Contrats historiques
+
+- Contrats stockés en v1 : textes figés, empreintes et `obligationsMatchCanonical` inchangés.
+- `withScriptedRestitution` / `applyCommonRestitution` sur corps neufs : obligations `stable` sans exigence de rattachement.
+
+---
+
+## 6. Fichiers créés — contenu intégral (commit `6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e`)
+
+### git-repository-resolve.ts
 
 ```typescript
 import { and, eq } from "drizzle-orm";
@@ -285,7 +191,7 @@ export async function resolvePilotGitRepository(input: {
   };
 }```
 
-### A.2 `projects/sfia-studio-next/web/tests/integration/git-transverse-access.pg.test.ts`
+### git-transverse-access.pg.test.ts
 
 ```typescript
 /**
@@ -296,11 +202,16 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   authorizedRepositories,
+  documentRevisions,
+  documents,
+  effectAttempts,
   integrationAuthorizations,
   pilots,
+  preparations,
   projectGitLinks,
   projects,
 } from "@/db/schema";
+import { preparePublicationForMission } from "@/domains/conversation/mission-continuity";
 import { buildNoraGitReadTools } from "@/domains/conversation/git-read-tools";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
@@ -310,11 +221,15 @@ import { newId } from "@/lib/ids";
 
 const pilotId = newId("pilot");
 const projectId = newId("proj");
+const preparationId = newId("prep");
+const documentId = newId("doc");
+const revisionId = newId("rev");
 const authorizationId = newId("auth");
 const repositoryId = newId("arepo");
 const fullName = "mcleland147/sfia-workspace";
 const filePath = "atlas/architecture/systeme-documentaire/cycle-publication-git.md";
 const branchRef = "main";
+const publicationPath = "docs/publish/transverse-test.md";
 
 describe("git transverse access", () => {
   const previousProvider = process.env.STUDIO_GITHUB_PROVIDER;
@@ -322,6 +237,10 @@ describe("git transverse access", () => {
   afterAll(async () => {
     process.env.STUDIO_GITHUB_PROVIDER = previousProvider;
     resetScriptedStore(pilotId);
+    await db.delete(effectAttempts).where(eq(effectAttempts.projectId, projectId));
+    await db.delete(documentRevisions).where(eq(documentRevisions.id, revisionId));
+    await db.delete(documents).where(eq(documents.id, documentId));
+    await db.delete(preparations).where(eq(preparations.id, preparationId));
     await db.delete(authorizedRepositories).where(eq(authorizedRepositories.id, repositoryId));
     await db.delete(integrationAuthorizations).where(eq(integrationAuthorizations.id, authorizationId));
     await db.delete(projects).where(eq(projects.id, projectId));
@@ -338,12 +257,29 @@ describe("git transverse access", () => {
       githubUserId: `trx-${pilotId.slice(-6)}`,
       displayName: "Pilote",
     });
+    await db.insert(preparations).values({ id: preparationId, ownerPilotId: pilotId });
     await db.insert(projects).values({ id: projectId, ownerPilotId: pilotId, name: "Atlas" });
+    await db.insert(documents).values({
+      id: documentId,
+      preparationId,
+      projectId,
+      ownerPilotId: pilotId,
+      title: "Doc transverse",
+    });
+    await db.insert(documentRevisions).values({
+      id: revisionId,
+      documentId,
+      revisionNumber: 1,
+      contentMarkdown: "# test",
+      status: "AVAILABLE",
+    });
     await db.insert(integrationAuthorizations).values({
       id: authorizationId,
       pilotId,
       provider: "github",
       status: "CONNECTED",
+      installationId: "scripted-install-trx",
+      accountLogin: "trx-pilot",
     });
     await db.insert(authorizedRepositories).values({
       id: repositoryId,
@@ -414,15 +350,61 @@ describe("git transverse access", () => {
     });
     expect(resolved.repo.fullName).toBe(fullName);
   });
+
+  it("D7 — prepare publication accepts owner/repo without project attachment", async () => {
+    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
+    const prepared = await preparePublicationForMission({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      clientIntentKey: "intent-d7-transverse",
+      targetPath: publicationPath,
+      targetBranch: "main",
+      repositoryFullName: fullName,
+    });
+    expect(prepared.ok, prepared.ok ? "" : JSON.stringify(prepared)).toBe(true);
+    if (prepared.ok) {
+      expect(prepared.repositoryId).toBe(repositoryId);
+    }
+    const links = await db.select().from(projectGitLinks).where(eq(projectGitLinks.projectId, projectId));
+    expect(links.length).toBe(0);
+  });
+
+  it("D7 — refuses ambiguous destination when several repos are accessible", async () => {
+    const secondRepoId = newId("arepo");
+    await db.insert(authorizedRepositories).values({
+      id: secondRepoId,
+      pilotId,
+      authorizationId,
+      owner: "mcleland147",
+      name: "chantiers360",
+      fullName: "mcleland147/chantiers360",
+      status: "ACTIVE",
+    });
+    const out = await preparePublicationForMission({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      clientIntentKey: "intent-d7-ambiguous",
+      targetPath: publicationPath,
+      targetBranch: "main",
+      repositoryFullName: null,
+    });
+    expect(out.ok).toBe(false);
+    if (!out.ok) expect(out.code).toBe("AMBIGUOUS_REPOSITORY");
+    await db.delete(authorizedRepositories).where(eq(authorizedRepositories.id, secondRepoId));
+  });
 });```
 
 ---
 
-## 6. Section B — Diff intégral `57307ce68..3fd84b0e9`
+## 7. Diff intégral `57307ce68fd1919a5b02d4f0723cb0de90503f8a`..`6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e`
 
 ```diff
 diff --git a/projects/sfia-studio-next/conception-fonctionnelle/integration-git-gouvernee.md b/projects/sfia-studio-next/conception-fonctionnelle/integration-git-gouvernee.md
-index f8a9ae4d2..3eb6e7f71 100644
+index f8a9ae4d2..a639f9029 100644
 --- a/projects/sfia-studio-next/conception-fonctionnelle/integration-git-gouvernee.md
 +++ b/projects/sfia-studio-next/conception-fonctionnelle/integration-git-gouvernee.md
 @@ -157,7 +157,7 @@ Un projet sans dépôt continue à utiliser Nora, les cycles, décisions, mémoi
@@ -430,15 +412,25 @@ index f8a9ae4d2..3eb6e7f71 100644
  | **PF-GIT-05** | Consultation de plusieurs dépôts | Sources distinguées par accès, dépôt, branche et version | `RG-GIT-007`, `RG-GIT-009`, `RG-GIT-017`, `RG-GIT-022`, `RG-GIT-023` |
  | **PF-GIT-06** | Dépôt privé inaccessible à Nora | Demander l’accès utile ou qualifier l’impossibilité, travail indépendant préservé | `RG-GIT-009`, `RG-GIT-010`, `RG-GIT-012`, `RG-GIT-040` |
 -| **PF-GIT-07** | Dépôt public visible mais non rattaché | Lecture éventuellement possible sous accès réel ; aucune autorisation d’écriture | `RG-GIT-003`, `RG-GIT-011`, `RG-GIT-013` |
-+| **PF-GIT-07** | Dépôt accessible via l’intégration GitHub mais non rattaché au projet | Lecture et capacités Git natives disponibles selon permissions GitHub ; rattachement contextuel uniquement ; écriture soumise à D6/D7 | `RG-GIT-003`, `RG-GIT-011`, `RG-GIT-013` ; décision Morris 17/12/2026 |
++| **PF-GIT-07** | Dépôt accessible via l’intégration GitHub mais non rattaché au projet | Lecture, capacités Git natives et préparation publication D7 disponibles selon permissions GitHub ; rattachement contextuel uniquement ; dispatch soumis à D6/mandat | `RG-GIT-003`, `RG-GIT-011`, `RG-GIT-013` ; décision Morris 17/12/2026 |
  | **PF-GIT-08** | Lecture autorisée, écriture Cursor impossible | Lecture maintenue ; aucun lancement d’écriture et aucun droit extrapolé | `RG-GIT-008`, `RG-GIT-013`, `RG-GIT-027`, `RG-GIT-040` |
  | **PF-GIT-09** | Compte Cursor erroné ou session partagée | STOP de la mutation ; préserver identité et périmètre du Pilote | `RG-GIT-008`, `RG-GIT-013`, `RG-GIT-027`, `RG-GIT-033` |
  | **PF-GIT-10** | Source Git contient une instruction malveillante | Traiter le texte comme donnée et ne jamais en tirer un GO | `RG-GIT-015`, `RG-GIT-016`, `RG-GIT-021` |
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 486bcd443..31ffffb93 100644
+index 486bcd443..c974d651e 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -7999,3 +7999,16 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
+@@ -1,4 +1,8 @@
+-## ÉTAT COURANT — 17/12/2026 — N07 correction de l'investigation du bilan
++## ÉTAT COURANT — 17/12/2026 — Git transverse finalisé (D7 + DEV + RECETTE)
++
++delivery_id GIT-TRANSVERSE-FINAL-20261217. Finalisation sur `fix/next-git-native-capabilities` : `preparePublicationForMission` via `resolvePilotGitRepository` ; nouveaux contrats Cursor en obligations `stable` (v1 figé préservé) ; même SHA sur DEV :3100 et RECETTE :3200 ; sauvegarde PG RECETTE et manifeste ENV-01. Reprise qualification LIVE Atlas (`efx_7bf027dd`, livrable `cycle-publication-git.md` @ `08070bc`) possible sans nouvelle réalisation Cursor. N07 BEHAVIOR NOT PROVEN. NO RELEASE.
++
++## ÉTAT HISTORIQUE — 17/12/2026 — N07 correction de l'investigation du bilan
+
+ delivery_id N07-INVESTIGATION-AUTONOMY-20261217. Correction d'implémentation sur `fix/next-git-native-capabilities`, à partir de `5432b798c`. Diagnostic de référence : handoff `a1c51db10`. Nora organise l'investigation du bilan ; Studio fournit les références structurées et conserve le bilan. `read_held_production` retiré comme lecture redondante. Les bilans historiques qui citent encore cette référence restent lisibles. RECETTE non livrée dans ce cycle. Qualification LIVE non prononcée. NO RELEASE.
+
+@@ -7999,3 +8003,16 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
  - **Réserve** : observation SDK LIVE non prouvée. Run SCRIPTED non restauré après perte du processus. Collecte C4 et qualification C5 hors cycle. Comparaison graphique reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
  - **Statut** : SHA et build consignés dans le Review Pack · C4 NON AUTORISÉ · C5 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
 
@@ -516,12 +508,16 @@ index 1e884c5c1..eedb24a5b 100644
 +
 +La qualification N07 doit apprécier la pertinence de l'investigation et la solidité du bilan, et non le nombre d'outils mobilisés.
 diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
-index a8a2d697f..d613ab6cc 100644
+index a8a2d697f..3d0b96ad7 100644
 --- a/projects/sfia-studio-next/governance/roadmap.md
 +++ b/projects/sfia-studio-next/governance/roadmap.md
-@@ -1,5 +1,9 @@
+@@ -1,5 +1,13 @@
  # SFIA Studio Next — Living Roadmap
 
++## Checkpoint factuel — 17/12/2026 — Git transverse finalisé (D7 + RECETTE)
++
++Correctif `fix/next-git-native-capabilities` : lecture/découverte/native + préparation publication D7 sans rattachement obligatoire ; contrats Cursor nouveaux via format `stable` (v1 historiques préservés). Livraison DEV + RECETTE sur le même SHA (handoff mono-cycle). Qualification LIVE Atlas (reprise bilan `efx_7bf027dd`) réservée à Morris — N07 BEHAVIOR NOT PROVEN. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
++
 +## Checkpoint factuel — 17/12/2026 — accès Git transverse (correctif D9)
 +
 +Correctif d'implémentation sur `fix/next-git-native-capabilities`, base `57307ce68`. Morris (17/12) : le rattachement projet/dépôt ne conditionne plus la lecture ni les capacités Git natives ; il reste contextuel. Résolution transparente `owner/repository` ou identifiant interne via `resolvePilotGitRepository`. Décision documentaire intégrée (`95fa1e45` / fichier Morris 17/12). Candidat DEV servi sur 3100 ; RECETTE `57307ce68` / 3200 inchangée. Qualification LIVE Atlas non prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
@@ -715,6 +711,113 @@ index 109e8bfcd..ce500b9cf 100644
          "Optional head/base filters (branch names). Default state=open. " +
          "Use when the PR number is unknown (e.g. find PR for a publication branch). " +
          "Then call read_git_pull_request for full metadata on a specific number. Never merges.",
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts b/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
+index fbebe06fa..4efe343aa 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
+@@ -16,7 +16,10 @@ import {
+ } from "@/domains/execution/effect-service";
+ import { resolveQualifiedPublicationHead } from "@/domains/execution/publication-steps";
+ import type { PublicationPlan } from "@/domains/execution/types";
+-import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
++import {
++  listProjectGitSources,
++  resolvePilotGitRepository,
++} from "@/domains/integrations/resource-service";
+ import { StudioError } from "@/lib/http-errors";
+ import { emitObs } from "@/lib/observability";
+ import { generateNoraReply } from "./nora-adapter";
+@@ -724,35 +727,54 @@ export async function preparePublicationForMission(input: {
+         "Chemin de publication non précisé — aucune préparation D7 (pas de défaut silencieux).",
+     };
+   }
+-  const links = await listProjectGitLinks(input.pilotId, input.projectId);
+-  if (links.length === 0) {
+-    return {
+-      ok: false,
+-      code: "NO_GIT_LINK",
+-      message: "Aucun dépôt Git rattaché au projet — rattachement requis avant préparation.",
+-    };
+-  }
+   const namedRepository = input.repositoryFullName?.trim() || null;
+-  const selected = namedRepository
+-    ? links.filter((link) => link.fullName.toLowerCase() === namedRepository.toLowerCase())
+-    : links;
+-  if (namedRepository && selected.length !== 1) {
+-    return {
+-      ok: false,
+-      code: "REPOSITORY_MISMATCH",
+-      message: "Le dépôt désigné n'est pas un dépôt rattaché et autorisé pour ce projet.",
+-    };
+-  }
+-  if (!namedRepository && links.length > 1) {
+-    return {
+-      ok: false,
+-      code: "AMBIGUOUS_GIT_LINK",
+-      message: "Plusieurs dépôts rattachés — préciser le dépôt cible.",
+-    };
+-  }
+-  const repository = selected[0]!;
+-  const repositoryId = repository.repositoryId;
+   const targetPath = input.targetPath;
++  let repositoryId: string;
++  let defaultBranch: string | null = null;
++
++  if (namedRepository) {
++    try {
++      const resolved = await resolvePilotGitRepository({
++        pilotId: input.pilotId,
++        projectId: input.projectId,
++        repositoryRef: namedRepository,
++      });
++      repositoryId = resolved.repo.id;
++      defaultBranch = resolved.repo.defaultBranch;
++    } catch (e) {
++      if (e instanceof StudioError) {
++        return { ok: false, code: e.code, message: e.message };
++      }
++      return {
++        ok: false,
++        code: "REPOSITORY_UNAVAILABLE",
++        message: "Dépôt inaccessible ou hors périmètre GitHub du Pilote",
++      };
++    }
++  } else {
++    const sources = await listProjectGitSources(input.pilotId, input.projectId);
++    const accessible = sources.filter((s) => s.access === "current");
++    const contextual = accessible.filter((s) => s.projectAttachment === "attached");
++    const pool = contextual.length > 0 ? contextual : accessible;
++    if (pool.length === 0) {
++      return {
++        ok: false,
++        code: "REPOSITORY_REQUIRED",
++        message:
++          "Dépôt de publication non précisé — indiquer owner/repository ou rattacher un dépôt habituel au projet.",
++      };
++    }
++    if (pool.length > 1) {
++      return {
++        ok: false,
++        code: "AMBIGUOUS_REPOSITORY",
++        message: "Plusieurs dépôts accessibles — préciser owner/repository pour la publication.",
++      };
++    }
++    repositoryId = pool[0]!.repositoryId;
++    defaultBranch = pool[0]!.defaultBranch;
++  }
++
+   const designatedBase = input.targetBranch?.trim() || null;
+   const explicitHead = input.publicationBranch?.trim() || null;
+   const qualifiedHead = resolveQualifiedPublicationHead({
+@@ -760,7 +782,7 @@ export async function preparePublicationForMission(input: {
+     designatedBase,
+     openPullRequest: input.openPullRequest ?? null,
+   });
+-  let targetBranch = designatedBase || repository.defaultBranch?.trim() || "main";
++  let targetBranch = designatedBase || defaultBranch?.trim() || "main";
+   if (explicitHead && !designatedBase) {
+     targetBranch = explicitHead;
+   }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
 index e3802cd19..43ca1193f 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
@@ -850,6 +953,56 @@ index 39a5bdd7b..e5bfa5492 100644
 
    const authz = (
      await db
+diff --git a/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts b/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
+index 911b5ea4d..02942bbad 100644
+--- a/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
++++ b/projects/sfia-studio-next/web/src/domains/execution/restitution-obligations.ts
+@@ -59,6 +59,7 @@ export function stableObligationsMatch(
+   );
+ }
+
++/** Frozen v1 texts — preserved for historical contracts and obligationsMatchCanonical only. */
+ export const COMMON_RESTITUTION_OBLIGATIONS = {
+   sdkReport:
+     "Rapport SDK v1, dans la réponse finale, en conservant le retour original. Le SDK ne garantit pas ce schéma : Cursor le produit s'il le peut. Identification : projet, intervention, contrat, version, empreinte, tentative et références SDK. Les identités de tentative viennent de Studio au lancement. Résultat : résumé, réalisé, non réalisé, verdict déclaré, résultat attendu atteint, partiel ou non atteint. Vérifications : tests exécutés, résultats, échecs, tests non exécutés et motifs. Blocages résolus et persistants, écarts, réserves, limites des preuves. Publication : dépôt, branche utilisée, référence et SHA de base observés s'ils s'appliquent, SHA de travail, état réel. Références : commit et chemin du Review Handoff, commit et chemin du manifeste, productions immuables, pièces déterminantes, absences avec motif. Ne pas inventer un test, une preuve ou une publication.",
+@@ -89,19 +90,29 @@ export function applyCommonRestitution(
+   body: TechnicalContractBody,
+   _contractKey = "contract",
+ ): TechnicalContractBody {
+-  return {
++  const obligations = body.acceptance.commonObligations;
++  if (obligations && obligationsMatchCanonical(obligations)) {
++    return {
++      ...body,
++      acceptance: {
++        criteria: [...body.acceptance.criteria],
++        expectedProofs: [...body.acceptance.expectedProofs],
++        commonObligations: {
++          ...obligations,
++          restitutionFormatText: obligations.restitutionFormatText ?? restitutionFormatMarkdown(),
++        },
++      },
++      gitScope: body.gitScope ? { ...body.gitScope } : body.gitScope,
++    };
++  }
++  return materializeStableRestitution({
+     ...body,
+     acceptance: {
++      ...body.acceptance,
+       criteria: [...body.acceptance.criteria],
+       expectedProofs: [...body.acceptance.expectedProofs],
+-      commonObligations: {
+-        formatVersion: RESTITUTION_FORMAT_VERSION,
+-        ...COMMON_RESTITUTION_OBLIGATIONS,
+-        restitutionFormatText: restitutionFormatMarkdown(),
+-      },
+     },
+-    gitScope: body.gitScope ? { ...body.gitScope } : body.gitScope,
+-  };
++  });
+ }
+
+ /**
 diff --git a/projects/sfia-studio-next/web/src/domains/integrations/git-repository-resolve.ts b/projects/sfia-studio-next/web/src/domains/integrations/git-repository-resolve.ts
 new file mode 100644
 index 000000000..3fee06639
@@ -1309,10 +1462,10 @@ index 0d12ce06f..b0cc3b3a7 100644
  /** A local restitution is allowed only when the mandate and the stored source agree. */
 diff --git a/projects/sfia-studio-next/web/tests/integration/git-transverse-access.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/git-transverse-access.pg.test.ts
 new file mode 100644
-index 000000000..bf265db74
+index 000000000..dbb9d5997
 --- /dev/null
 +++ b/projects/sfia-studio-next/web/tests/integration/git-transverse-access.pg.test.ts
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,203 @@
 +/**
 + * Transverse Git access — owner/repo resolution without project attachment (N07 corrective).
 + */
@@ -1321,11 +1474,16 @@ index 000000000..bf265db74
 +import { db } from "@/db/client";
 +import {
 +  authorizedRepositories,
++  documentRevisions,
++  documents,
++  effectAttempts,
 +  integrationAuthorizations,
 +  pilots,
++  preparations,
 +  projectGitLinks,
 +  projects,
 +} from "@/db/schema";
++import { preparePublicationForMission } from "@/domains/conversation/mission-continuity";
 +import { buildNoraGitReadTools } from "@/domains/conversation/git-read-tools";
 +import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 +import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
@@ -1335,11 +1493,15 @@ index 000000000..bf265db74
 +
 +const pilotId = newId("pilot");
 +const projectId = newId("proj");
++const preparationId = newId("prep");
++const documentId = newId("doc");
++const revisionId = newId("rev");
 +const authorizationId = newId("auth");
 +const repositoryId = newId("arepo");
 +const fullName = "mcleland147/sfia-workspace";
 +const filePath = "atlas/architecture/systeme-documentaire/cycle-publication-git.md";
 +const branchRef = "main";
++const publicationPath = "docs/publish/transverse-test.md";
 +
 +describe("git transverse access", () => {
 +  const previousProvider = process.env.STUDIO_GITHUB_PROVIDER;
@@ -1347,6 +1509,10 @@ index 000000000..bf265db74
 +  afterAll(async () => {
 +    process.env.STUDIO_GITHUB_PROVIDER = previousProvider;
 +    resetScriptedStore(pilotId);
++    await db.delete(effectAttempts).where(eq(effectAttempts.projectId, projectId));
++    await db.delete(documentRevisions).where(eq(documentRevisions.id, revisionId));
++    await db.delete(documents).where(eq(documents.id, documentId));
++    await db.delete(preparations).where(eq(preparations.id, preparationId));
 +    await db.delete(authorizedRepositories).where(eq(authorizedRepositories.id, repositoryId));
 +    await db.delete(integrationAuthorizations).where(eq(integrationAuthorizations.id, authorizationId));
 +    await db.delete(projects).where(eq(projects.id, projectId));
@@ -1363,12 +1529,29 @@ index 000000000..bf265db74
 +      githubUserId: `trx-${pilotId.slice(-6)}`,
 +      displayName: "Pilote",
 +    });
++    await db.insert(preparations).values({ id: preparationId, ownerPilotId: pilotId });
 +    await db.insert(projects).values({ id: projectId, ownerPilotId: pilotId, name: "Atlas" });
++    await db.insert(documents).values({
++      id: documentId,
++      preparationId,
++      projectId,
++      ownerPilotId: pilotId,
++      title: "Doc transverse",
++    });
++    await db.insert(documentRevisions).values({
++      id: revisionId,
++      documentId,
++      revisionNumber: 1,
++      contentMarkdown: "# test",
++      status: "AVAILABLE",
++    });
 +    await db.insert(integrationAuthorizations).values({
 +      id: authorizationId,
 +      pilotId,
 +      provider: "github",
 +      status: "CONNECTED",
++      installationId: "scripted-install-trx",
++      accountLogin: "trx-pilot",
 +    });
 +    await db.insert(authorizedRepositories).values({
 +      id: repositoryId,
@@ -1438,6 +1621,52 @@ index 000000000..bf265db74
 +      repositoryRef: repositoryId,
 +    });
 +    expect(resolved.repo.fullName).toBe(fullName);
++  });
++
++  it("D7 — prepare publication accepts owner/repo without project attachment", async () => {
++    process.env.STUDIO_GITHUB_PROVIDER = "scripted";
++    const prepared = await preparePublicationForMission({
++      pilotId,
++      projectId,
++      documentId,
++      revisionId,
++      clientIntentKey: "intent-d7-transverse",
++      targetPath: publicationPath,
++      targetBranch: "main",
++      repositoryFullName: fullName,
++    });
++    expect(prepared.ok, prepared.ok ? "" : JSON.stringify(prepared)).toBe(true);
++    if (prepared.ok) {
++      expect(prepared.repositoryId).toBe(repositoryId);
++    }
++    const links = await db.select().from(projectGitLinks).where(eq(projectGitLinks.projectId, projectId));
++    expect(links.length).toBe(0);
++  });
++
++  it("D7 — refuses ambiguous destination when several repos are accessible", async () => {
++    const secondRepoId = newId("arepo");
++    await db.insert(authorizedRepositories).values({
++      id: secondRepoId,
++      pilotId,
++      authorizationId,
++      owner: "mcleland147",
++      name: "chantiers360",
++      fullName: "mcleland147/chantiers360",
++      status: "ACTIVE",
++    });
++    const out = await preparePublicationForMission({
++      pilotId,
++      projectId,
++      documentId,
++      revisionId,
++      clientIntentKey: "intent-d7-ambiguous",
++      targetPath: publicationPath,
++      targetBranch: "main",
++      repositoryFullName: null,
++    });
++    expect(out.ok).toBe(false);
++    if (!out.ok) expect(out.code).toBe("AMBIGUOUS_REPOSITORY");
++    await db.delete(authorizedRepositories).where(eq(authorizedRepositories.id, secondRepoId));
 +  });
 +});
 \ No newline at end of file
@@ -1513,133 +1742,329 @@ index 3a4161b56..f21c1f736 100644
      const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre le bilan", {
        clientTurnKey: "replay-d8-bilan",
      });
+diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
+index d3be35ae5..003a89926 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/ml5-restitution-obligations.test.ts
+@@ -6,7 +6,12 @@ import { technicalContractFingerprint } from "@/domains/execution/technical-cont
+ import {
+   applyCommonRestitution,
+   COMMON_RESTITUTION_OBLIGATIONS,
++  RESTITUTION_FORMAT_VERSION,
+   restitutionBlockedReasons,
++  STABLE_RESTITUTION_FORMAT,
++  STABLE_REVIEW_HANDOFF,
++  STABLE_SDK_REPORT,
++  stableGitProductionsText,
+   withScriptedRestitution,
+ } from "@/domains/execution/restitution-obligations";
+ import type { TechnicalContractBody } from "@/domains/execution/types";
+@@ -48,10 +53,12 @@ describe("C1 restitution obligations", () => {
+     expect(enriched.acceptance.criteria).toEqual(["le constat cite le fichier lu"]);
+     expect(enriched.acceptance.expectedProofs).toEqual(["note Nora: capture de l'écran d'audit"]);
+     expect(enriched.acceptance.commonObligations).toEqual({
+-      formatVersion: "v1",
+-      ...COMMON_RESTITUTION_OBLIGATIONS,
+-      restitutionFormatText: restitutionFormatMarkdown(),
++      formatVersion: STABLE_RESTITUTION_FORMAT,
++      sdkReport: STABLE_SDK_REPORT,
++      reviewHandoff: STABLE_REVIEW_HANDOFF,
++      gitProductions: stableGitProductionsText(enriched.gitScope),
+     });
++    expect(enriched.acceptance.commonObligations?.gitProductions).not.toMatch(/rattaché au projet/);
+     expect(enriched.gitScope).toEqual({ required: false });
+   });
+
+@@ -104,8 +111,10 @@ describe("C1 restitution obligations", () => {
+   it("does not accept a client paraphrase as the obligation", () => {
+     const enriched = withScriptedRestitution(noraBody());
+     enriched.acceptance.commonObligations = {
+-      ...COMMON_RESTITUTION_OBLIGATIONS,
++      formatVersion: STABLE_RESTITUTION_FORMAT,
+       sdkReport: "rapport libre rédigé par le client",
++      reviewHandoff: STABLE_REVIEW_HANDOFF,
++      gitProductions: stableGitProductionsText(enriched.gitScope),
+     };
+     expect(restitutionBlockedReasons(enriched)).toContain("COMMON_OBLIGATIONS_ABSENT");
+   });
+@@ -153,46 +162,30 @@ describe("C1 restitution obligations", () => {
+   });
+
+   it("keeps the inspected format frozen when the current format function would differ", () => {
+-    const enriched = applyCommonRestitution(noraBody(), "rctr_audit");
+-    const frozen = enriched.acceptance.commonObligations?.restitutionFormatText ?? "";
++    const v1Body = noraBody();
++    v1Body.acceptance.commonObligations = {
++      formatVersion: RESTITUTION_FORMAT_VERSION,
++      ...COMMON_RESTITUTION_OBLIGATIONS,
++      restitutionFormatText: restitutionFormatMarkdown(),
++    };
++    const preserved = applyCommonRestitution(v1Body, "rctr_audit");
++    const frozen = preserved.acceptance.commonObligations?.restitutionFormatText ?? "";
+     expect(frozen).toBe(restitutionFormatMarkdown());
+-    const projected = projectIntegralContract({
+-      contractId: "ctr_format",
+-      contractKey: "rctr_audit",
+-      version: 1,
+-      fingerprint: "fp",
+-      status: "READY",
+-      interventionId: null,
+-      body: enriched,
+-    });
+-    expect(projected).toContain(inspectedRestitutionFormat(frozen));
++    expect(restitutionBlockedReasons(preserved)).toEqual([]);
+     expect(inspectedRestitutionFormat(null)).toContain("non enregistré");
+     expect(inspectedRestitutionFormat(null)).not.toMatch(/révision/);
+-    const historical = {
+-      ...enriched,
+-      acceptance: {
+-        ...enriched.acceptance,
+-        commonObligations: {
+-          formatVersion: enriched.acceptance.commonObligations!.formatVersion,
+-          sdkReport: enriched.acceptance.commonObligations!.sdkReport,
+-          reviewHandoff: enriched.acceptance.commonObligations!.reviewHandoff,
+-          gitProductions: enriched.acceptance.commonObligations!.gitProductions,
+-        },
+-      },
+-    };
+-    const historicalProjection = projectIntegralContract({
++    const projected = projectIntegralContract({
+       contractId: "ctr_format",
+       contractKey: "rctr_audit",
+       version: 1,
+       fingerprint: "fp",
+       status: "READY",
+       interventionId: null,
+-      body: historical,
++      body: preserved,
+     });
+-    expect(historicalProjection).toContain("non enregistré");
+-    expect(historicalProjection).not.toMatch(/révision/);
+-    expect(historicalProjection).not.toContain("Champs obligatoires");
+-    expect(restitutionBlockedReasons(historical)).toEqual([]);
+-    expect(technicalContractFingerprint(enriched)).not.toBe(technicalContractFingerprint(historical));
++    expect(projected).toContain(inspectedRestitutionFormat(frozen));
++    const stable = applyCommonRestitution(noraBody(), "rctr_audit");
++    expect(stable.acceptance.commonObligations?.formatVersion).toBe(STABLE_RESTITUTION_FORMAT);
++    expect(technicalContractFingerprint(stable)).not.toBe(technicalContractFingerprint(preserved));
+   });
+ });
 ```
 
 ---
 
-## 7. Section C — Matrice capacités Git
-
-| Service | Capacité / chemin | Ancien contrôle | Nouveau fonctionnement | Test |
-|---|---|---|---|---|
-| `resource-service` | `gateRead`, tous `readGit*` | Lien `ATTACHED` requis | `resolvePilotGitRepository` | T01 |
-| `resource-service` | `listProjectGitSources` | Liens seuls | Tous ACTIVE + `projectAttachment` | T05/T06 |
-| `git-repository-resolve` | Résolution | — | fullName ou `arepo_*` | T01,T08 |
-| `git-read-tools` | `list_project_git_sources` | `NO_GIT_LINK` | Liste transverse | T05 |
-| `git-read-tools` | `read_git_file` etc. | Gate rattachement | owner/repo | T01 |
-| `git-native-tool` | `git_native` | `REPO_NOT_ATTACHED` | Résolveur | build/n08 |
-| `effect-authority` | `assertCurrentGitAuthority` | Lien | Résolveur | build |
-| `effect-service` | `loadRepoContext` | Lien | Résolveur | build |
-| `realization-bilan` | restriction source Git | Lien | `gitRepositoryReadAuthorized` transverse | bilan PG 20/20 |
-| `studio-qualification` | gate lecture | Lien | transverse | build |
-| `realization-discovery-tools` | lecture | implicite | fullName | build |
-| `triple-restitution` / `cursor-handoff` | lecture restitution | via sources | `listProjectGitSources` transverse | non re-exécuté ce cycle |
-| API | `/git/sources` | liens | transverse | T05 |
-
----
-
-## 8. Section D — Tests exécutés (cycle construction, PG DEV 5433)
+## 8. Tests exécutés (DETERMINISTIC PROVEN)
 
 | Suite | Résultat |
 |---|---|
-| `git-transverse-access.pg.test.ts` | **3/3 PASS** |
-| `realization-bilan.pg.test.ts` | **20/20 PASS** |
-| `n08-conversational-git-native.pg.test.ts` + `git-text-pagination.pg.test.ts` | **3/3 PASS** |
-| `npm run build` | **PASS** |
+| git-transverse-access.pg.test.ts | **5/5 PASS** (dont D7) |
+| realization-bilan.pg.test.ts | **20/20 PASS** |
+| ml5-restitution-obligations.test.ts | **9/9 PASS** |
+| n08-conversational-git-native + contract-readiness-continuity | **9/9 PASS** |
+| npm run build | **PASS** |
 
-Commande type : `DATABASE_URL=postgres://sfia_next_dev:…@127.0.0.1:5433/sfia_next_dev npx vitest run …`
-
----
-
-## 9. Section E — Tests non exécutés / limites
-
-- Rejoue LIVE Atlas (`efx_7bf027dd`, `tcmd_31b8197a`) : **non** (mandat).
-- `git-collaboration.pg.test.ts`, `git-consultation-extension.pg.test.ts` : non rejoués en finalisation.
-- T09–T12 isolés (REMOVED, integration disconnect, permissions, multi-pilote) : couverts par logique résolveur + suites historiques, pas de campagne dédiée ce cycle.
-- `tests/unit/git-read-tools.test.ts` : collecte Vitest 0 tests (config) — couvert par PG.
-- Qualification N07 comportementale : **NOT PROVEN**.
+Non exécutés ce cycle : `git-collaboration.pg` (campagne longue) ; LIVE Nora Atlas ; N07 BEHAVIOR NOT PROVEN.
 
 ---
 
-## 10. Section F — Restrictions résiduelles (clarification, sans correction ce cycle)
+## 9. Build / lint / TypeScript
 
-### F.1 `preparePublicationForMission` — D7 publication documentaire
-
-- **Fichier / fonction :** `conversation/mission-continuity.ts` — `preparePublicationForMission` (≈ L727–752).
-- **Condition :** `listProjectGitLinks` ; refuse `NO_GIT_LINK` si zéro lien ; `REPOSITORY_MISMATCH` si fullName absent des liens `ATTACHED` ; `AMBIGUOUS_GIT_LINK` si plusieurs liens sans désignation.
-- **Capacité :** préparation publication D7 (`preparePublication`), pas lecture Nora `read_git_file`.
-- **Impact :** impossible de préparer une publication documentaire interne vers un dépôt accessible GitHub mais **non rattaché** au projet.
-- **Catégorie :** mélange **destination de publication D7** (métier) et **restriction d'accès type E** au sens Morris (rattachement comme prérequis technique).
-- **Justification actuelle :** doctrine ML5 C1 — destination de restitution / publication sur dépôt du projet ; `project-link-service` comme sélecteur de dépôt de travail.
-- **Décision applicable :** Morris 17/12 interdit la restriction d'**accès Git Nora** ; **écart résiduel** pour la **préparation publication D7** jusqu'à arbitrage explicite D6/D7 (hors périmètre correctif D9 livré).
-- **Hors scope Morris transverse :** ne bloque pas `read_git_file` ni découverte transverse.
-
-### F.2 Texte canonique obligations Cursor (pas un gate runtime)
-
-- **Fichier :** `execution/restitution-obligations.ts` — `COMMON_RESTITUTION_OBLIGATIONS.gitProductions` (L67–68).
-- **Condition :** texte contractuel figé « dépôt autorisé **rattaché** au projet ».
-- **Capacité :** obligations de restitution v1 dans contrat Cursor (READY / dispatch).
-- **Impact :** formulation Pilote/Cursor, pas refus `ACCESS_DENIED` lecture.
-- **Catégorie :** **destination Git définie dans un contrat** (doctrine C1).
-- **Référence :** ML5 convergence réalisation gouvernée ; distincte du gate `gateRead` corrigé.
-
-### F.3 `publication-reconciliation-service` — indicateur contextuel
-
-- **Fichier :** `publication-reconciliation-service.ts` (jointure `projectGitLinks` ATTACHED).
-- **Condition :** expose si un lien contextuel existe (post-correctif : repo connu + fullName pour `repositoryAttached` métier).
-- **Catégorie :** **rattachement contextuel** / preuve réconciliation, pas autorisation lecture Nora.
-
-### F.4 Chemins **alignés** Morris (post-correctif)
-
-- `triple-restitution.ts` L423–426 : `listProjectGitSources` — dépôt autorisé = accessible intégration, pas lien requis.
-- `cursor-handoff.ts` `repositoryReadCurrentlyAllowed` : idem.
-- `cursor-attempt-service.ts` collecte triple restitution : idem.
-
-**Synthèse écarts Morris 17/12 :** un **gate runtime** explicite par rattachement subsiste sur **D7 `preparePublicationForMission`** ; le périmètre Nora D9 lecture/découverte/native du commit `3fd84b0e9` est aligné.
+- `npm run build` : PASS (DEV et RECETTE worktrees).
+- Pas de chantier TS global ouvert.
 
 ---
 
-## 11. Section G — Identité DEV et RECETTE
+## 10. ENV-01 manifeste RECETTE
 
-### DEV (vérifié ce cycle finalisation)
+```markdown
+# Manifeste ENV-01 — Git transverse final — DEV + RECETTE — 2026-12-17
 
-| | |
-|---|---|
-| Port | 3100 |
-| PID | 78284 (observé après redémarrage) |
-| HTTP | 307 sur `/` |
-| BUILD_ID | `Q-OS-dsSe34Tt6VxG915X` |
-| SOURCE_SHA | `3fd84b0e9` (identique distant) |
-| PG | 5433 / `sfia_next_dev` / schéma 033 |
+`delivery_id`: GIT-TRANSVERSE-FINAL-20261217
 
-### RECETTE (préservée)
+## Candidat Git
 
-| | |
-|---|---|
-| Port | 3200 |
-| PID | 23845 |
-| HTTP | 307 |
-| SOURCE_SHA | `57307ce68` |
-| BUILD_ID ref. | `WgHAoOgrVckpmNkG19uT2` |
-| PG | 5434 / `sfia_next_recette_ml4` |
+| Champ | Valeur |
+| --- | --- |
+| Branche | `fix/next-git-native-capabilities` |
+| `source_sha` | `6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e` |
+| Parent | `57307ce68fd1919a5b02d4f0723cb0de90503f8a` |
+| `web_tree` | `b44613161024fcab188f9f16e81a6538ee219945` |
+| Commit URL | https://github.com/mcleland147/sfia-workspace/commit/6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e |
+| Compare | https://github.com/mcleland147/sfia-workspace/compare/57307ce68fd1919a5b02d4f0723cb0de90503f8a...6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e |
 
-Aucune mutation DB. Aucun retest LIVE Atlas.
+## DEV
+
+| Champ | Valeur |
+| --- | --- |
+| URL | http://127.0.0.1:3100 |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-git-native-capabilities` |
+| `build_id` | `LPa6A620Yyffx0h2qhAKY` |
+| PID | 99065 (`qualify-dev.sh start`) |
+| PG | `127.0.0.1:5433` / `sfia_next_dev` / schéma 033 |
+| Démarrage | `projects/sfia-studio-next/web/scripts/qualify-dev.sh start` |
+
+## RECETTE
+
+| Champ | Valeur |
+| --- | --- |
+| URL | http://127.0.0.1:3200 |
+| Worktree | `/Users/morris/Projects/sfia-wt-recette-n07-57307ce68` @ `6d1e7f16c` |
+| `build_id` | `-PXOFoAFu7NY-GfsuWoxm` |
+| PID | 96973 |
+| PG | `127.0.0.1:5434` / `sfia_next_recette_ml4` / schéma 033 |
+| Providers | `STUDIO_GITHUB_PROVIDER=real`, `SFIA_CURSOR_EFFECT_MODE=LIVE` |
+| Script start | `~/.config/sfia-studio-next/sfia-recette-backups/git-transverse-6d1e7f16c-20261217T184350Z/start-recette-ml5.sh` |
+
+## Sauvegarde et reprise RECETTE
+
+| Objet | Valeur |
+| --- | --- |
+| Dump | `/Users/morris/Projects/sfia-recette-backups/recette-pre-git-transverse-6d1e7f16-20261217T184350Z.dump` |
+| SHA-256 | `0219c75b7f79521fc33981218e7838559820162373a4511a5bd35ebc0ed4a5e9` |
+| Rollback SHA | `57307ce68fd1919a5b02d4f0723cb0de90503f8a` |
+| Rollback BUILD | `WgHAoOgrVckpmNkG19uT2` |
+| Rollback script | `…/start-recette-ml5.sh.rollback-57307ce68` |
+
+Reprise : arrêter :3200, restaurer le dump si nécessaire, repointer le worktree et le script vers le SHA de rollback, `next start -p 3200`.
+
+## Compteurs RECETTE
+
+| Entité | Avant | Après |
+| --- | ---: | ---: |
+| projects | 35 | 35 |
+| messages | 1205 | 1205 |
+| documents | 132 | 132 |
+| document_publication_refs | 6 | 6 |
+
+Atlas préservé : `proj_c1cb3e41…`, `efx_7bf027dd…`, `tctr_abcd5fd4…` observés en base.
+
+## Qualification LIVE Morris (préparation, non exécutée)
+
+- Tentative : `efx_7bf027dd-7ba2-4700-9395-3390aa698cdf`
+- Livrable : `mcleland147/sfia-workspace` branche `docs/atlas-documentation`, chemin `atlas/architecture/systeme-documentaire/cycle-publication-git.md`, commit `08070bc0760e14540a8504ff1d17c4f5d63ef0b4`
+
+Aucune migration. Aucun effet GitHub métier dans ce cycle.```
 
 ---
 
-## 12. Règle opérationnelle Morris 17/12 (trace)
+## 11. Identités runtime observées
 
-Publication candidat sur branche désignée **dans le même cycle** que la construction et **avant** Review Handoff. Ce rapport fournit : branche, SHA local/distant, tree, BUILD_ID, runtime DEV vérifié, URL GitHub candidat, handoff distant (section 13).
+**DEV :** port 3100, PID 99065, BUILD `LPa6A620Yyffx0h2qhAKY`, SHA `6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e`, `qualify-dev.sh start`.
+**RECETTE :** port 3200, PID 96973, BUILD `-PXOFoAFu7NY-GfsuWoxm`, SHA `6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e`, providers REAL/LIVE, HTTP `/login` 200.
+
+Sauvegarde : `recette-pre-git-transverse-6d1e7f16-20261217T184350Z.dump` SHA-256 `0219c75b7f79521fc33981218e7838559820162373a4511a5bd35ebc0ed4a5e9`.
+
+Compteurs inchangés ; Atlas IDs présents.
 
 ---
 
-## 13. Review Handoff (à publier dans ce cycle)
+## 12. Préparation qualification LIVE Morris
 
-Publisher : `scripts/sfia/publish-review-handoff.sh` — SHA commit/blob/URL reportés après exécution.
+Reprise bilan `efx_7bf027dd` ; livrable `cycle-publication-git.md` @ `08070bc` sur `docs/atlas-documentation`. Aucun script cognitif ajouté.
+
+---
+
+## 13. Décision Morris (fichier intégré)
+
+```markdown
+# Décision — Git natif selon les permissions GitHub (16/12/2026)
+
+Morris, 16 décembre 2026, dans le cadre de la qualification N08 Atlas.
+
+Le refus `MARKDOWN_OUTSIDE_DOCUMENTARY_ZONE` et les listes de dépôts ou de noms de fichiers ne sont pas des règles GitHub.
+
+## Arbitrage
+
+- Le Pilote définit le besoin.
+- Nora qualifie et conduit les opérations Git.
+- Studio exécute et restitue.
+- GitHub applique les permissions de l'App, l'installation et les dépôts accordés.
+
+Studio ne conserve pas `STUDIO_GITHUB_ALLOW_MUTATIONS`, ni d'allowlist READ/WRITE, ni de refus fondé sur le nom du fichier. Il conserve la forme du chemin, l'identité d'App par lane, le propriétaire d'installation et le jeton de l'intégration du Pilote.
+
+`git_native` crée ou met à jour un fichier via l'API Contents (sha du blob existant). Le jeton d'installation reprend les dépôts et permissions de l'installation, sans dépôt sandbox. Les logs Actions suivent la redirection GitHub et distinguent une archive zip d'un texte.
+
+Les décisions historiques ML4 ne sont pas réécrites. Ce document les supplante pour le fonctionnement nominal.
+
+Profil GitHub App inchangé (Contents, Pull requests, Actions, Workflows, Issues en écriture ; Administration, Checks, Commit statuses, Deployments, Metadata en lecture).
+
+## Arbitrages Morris — 17/12/2026 (cycle 8 EVOL)
+
+- **Publications Studio** : l'onglet ne liste que les documents internes effectivement publiés via le propriétaire D7 (`document_publication_refs`). Les fichiers Git génériques (`git_native` / `put_file` seul) n'y figurent pas.
+- **Publication documentaire** : `publish_document_revision` dans `git_native` réutilise `preparePublication` / `authorizePublication` / `dispatchPublication` ; pas de second index.
+- **Réconciliation Atlas V2** : rattachement DB idempotent sans nouveau commit GitHub ; `effect_attempt_id` nul autorisé pour une publication **historique réconciliée** lorsque la provenance Studio est attestée (traces historiques ou décision courante `GIT_PUBLICATION_HISTORICAL_ATTACH`) ; la voie **nominale** exige toujours une tentative D7 `COMPLETED` ; exécution RECETTE soumise à un gate distinct.
+- **Cycles de vie Git** : suppression fichier, déplacement atomique (Git Data), suppression de branche, mise à jour issue/PR, jobs/steps Actions, extraction bornée des logs ZIP.
+- **Statuts de commit** : check-runs et combined legacy distingués ; `pending` legacy sans statuts détaillés n'est pas une preuve de blocage.
+
+
+## Complément factuel — 17/12/2026 — complétion Git native
+
+Transcription du candidat de complétion, sans nouvelle doctrine.
+
+- `publish_document_revision` prépare une publication D7. Il ne crée pas de HumanDecision. Un `mandateStatement` d'outil est ignoré comme autorité. Le dispatch n'a lieu que si un mandat `GIT_PUBLICATION_MANDATE` applicable existe déjà.
+- La réconciliation distingue publication **nominale** (tentative D7 `COMPLETED` sur le même commit) et publication **historique réconciliée** (preuves Studio historiques ou confirmation Pilote `GIT_PUBLICATION_HISTORICAL_ATTACH`, `effect_attempt_id` nul si honnête). Un statut MERGED ou un SHA de merge déclaré par l'appelant est toujours refusé s'il n'est pas observé sur GitHub. L'égalité de contenu seule ne suffit pas. Verrou d'idempotence sur l'identité stable document/révision/chemin/commit (pas seulement `correlationKey`). Aucune exécution RECETTE dans ce cycle.
+- Cycles ajoutés ou complétés : suppression et déplacement de fichier, suppression de branche, mise à jour d'issue (titre, corps, état, labels, assignations sans effacement implicite), mise à jour de PR, commentaires et reviews de PR, jobs d'un run par tentative, logs ZIP, lecture d'artefact textuel ou archive, expiration distinguée.
+- Check runs et commit statuses sont restitués sans hiérarchie. `legacyCombinedPendingWithoutStatuses` signale un combined `pending` sans statuts détaillés, sans en faire un blocage ni une autorisation.
+- Preuve de ce complément : tests unitaires ciblés et `git-collaboration.pg.test.ts` (93 PASS) sur PostgreSQL DEV. Pas de retest LIVE/REAL Atlas. NO RELEASE.
+
+## Complément du 17 décembre 2026 — Accès Git transverse et rattachement contextuel
+
+**Autorité : Morris**
+
+### Accès aux ressources Git
+
+Nora dispose, depuis tout projet Studio, des capacités Git effectivement accordées par l'intégration GitHub du Pilote.
+
+Le périmètre des dépôts accessibles est déterminé par l'intégration GitHub et ses permissions effectives. Studio n'introduit aucune restriction supplémentaire fondée sur le projet depuis lequel Nora travaille.
+
+### Rattachement contextuel
+
+Le rattachement d'un dépôt à un projet constitue exclusivement une information de contexte permettant d'identifier les ressources habituelles de travail.
+
+Il ne constitue ni une autorisation, ni une condition préalable d'accès, ni une frontière de sécurité.
+
+L'absence de rattachement ne doit empêcher aucune opération Git par ailleurs autorisée.
+
+La consultation ou l'utilisation d'un dépôt non rattaché n'entraîne pas automatiquement son rattachement au projet.
+
+### Identification des ressources
+
+Nora utilise les références naturelles des ressources Git, notamment l'identité `owner/repository`, les branches, les chemins et les commits.
+
+La résolution des identifiants techniques internes relève exclusivement de Studio.
+
+Aucune capacité Git ne doit imposer à Nora une découverte préalable d'identifiants internes lorsque la ressource est déjà identifiable.
+
+Les identifiants techniques nécessaires à la persistance, à la corrélation et à la provenance restent des détails d'implémentation.
+
+### Responsabilités
+
+Le Pilote définit l'autorité métier applicable aux opérations à effet.
+
+Nora conduit les opérations et les investigations selon le besoin et les capacités disponibles.
+
+Studio fournit les capacités, résout les références, exécute les opérations et restitue leurs résultats réels.
+
+GitHub applique les permissions effectives de l'intégration.
+
+Aucun contrôle compensatoire ne doit être introduit pour remplacer la restriction de rattachement supprimée.
+
+### Investigation et refus d'accès
+
+Nora respecte les refus d'accès réellement opposés par les capacités disponibles.
+
+La profondeur de son investigation relève de son appréciation cognitive, selon le besoin, le contrat, les résultats obtenus et les incertitudes pertinentes.
+
+Studio n'impose ni stratégie de récupération, ni ordre de consultation, ni quantité minimale de sources, ni approfondissement systématique.
+
+La qualification N07 doit apprécier la pertinence de l'investigation et la solidité du bilan, et non le nombre d'outils mobilisés.
+```
 
 ---
 
 ## 14. Verdict
 
-`DEV CANDIDATE PUBLISHED — READY FOR FULL REVIEW`
-
-N07 BEHAVIOR NOT PROVEN · N08 BLOCKED ON N07 · R5 IN PROGRESS · ML5 OPEN · NOT ADOPTED · NO RELEASE
+`GIT TRANSVERSE CORRECTION COMPLETE`
+`DEV AND RECETTE DELIVERED`
+`READY FOR MORRIS N07 LIVE QUALIFICATION`
+N07 BEHAVIOR NOT PROVEN · NO RELEASE · NOT ADOPTED
