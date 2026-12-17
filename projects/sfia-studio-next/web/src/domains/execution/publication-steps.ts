@@ -1,9 +1,13 @@
 import { StudioError } from "@/lib/http-errors";
+import {
+  publicationBranchFromCorrelationKey,
+  resolvePublicationBranchName,
+} from "./fingerprint";
 import type { PublicationPlan, PublicationProgress, PublicationStep } from "./types";
 
 /**
- * Canonical ML4 documentary publication sequence.
- * Contracted vertical: branch → file → PR. No empty/partial client override.
+ * Canonical ML4 documentary publication sequence (new branch + file + PR).
+ * Partial sequences are valid when the Pilote mandate does not require every step.
  */
 export const NOMINAL_PUBLICATION_STEPS: readonly PublicationStep[] = [
   "CREATE_BRANCH",
@@ -11,15 +15,21 @@ export const NOMINAL_PUBLICATION_STEPS: readonly PublicationStep[] = [
   "OPEN_PR",
 ] as const;
 
-const KNOWN = new Set<string>(NOMINAL_PUBLICATION_STEPS);
+const STEP_ORDER: readonly PublicationStep[] = [
+  "CREATE_BRANCH",
+  "PUBLISH_FILE",
+  "OPEN_PR",
+] as const;
+
+const KNOWN = new Set<string>(STEP_ORDER);
 
 function reject(message: string): never {
   throw new StudioError("INVALID_REQUEST", message, { exposeMessage: true, httpStatus: 400 });
 }
 
 /**
- * Strict validation of a steps list.
- * Rejects null, empty, non-array, unknown, duplicates, wrong order, partial sequences.
+ * Strict validation of a steps list: known steps, no duplicates, canonical order,
+ * PUBLISH_FILE mandatory.
  */
 export function validatePublicationSteps(raw: unknown): PublicationStep[] {
   if (raw === null) reject("steps null refusé");
@@ -31,17 +41,17 @@ export function validatePublicationSteps(raw: unknown): PublicationStep[] {
     if (!KNOWN.has(s)) reject(`étape inconnue refusée: ${s}`);
   }
   if (new Set(steps).size !== steps.length) reject("étape dupliquée refusée");
-
-  const expected = [...NOMINAL_PUBLICATION_STEPS];
-  if (steps.length !== expected.length) {
-    reject(
-      `séquence invalide — attendu exactement ${expected.join("→")} (PUBLISH_FILE obligatoire)`,
-    );
+  if (!steps.includes("PUBLISH_FILE")) {
+    reject("PUBLISH_FILE obligatoire dans la séquence");
   }
-  for (let i = 0; i < expected.length; i++) {
-    if (steps[i] !== expected[i]) {
-      reject(`ordre invalide — attendu ${expected.join("→")}, reçu ${steps.join("→")}`);
+
+  let lastOrder = -1;
+  for (const s of steps) {
+    const order = STEP_ORDER.indexOf(s as PublicationStep);
+    if (order <= lastOrder) {
+      reject(`ordre invalide — attendu sous-séquence de ${STEP_ORDER.join("→")}, reçu ${steps.join("→")}`);
     }
+    lastOrder = order;
   }
   return steps as PublicationStep[];
 }
@@ -54,6 +64,74 @@ export function resolvePublicationSteps(raw: unknown): PublicationStep[] {
 
 export function assertPlanPublicationSteps(plan: Pick<PublicationPlan, "steps">): void {
   validatePublicationSteps(plan.steps);
+}
+
+/**
+ * Resolve target head, publication head and steps from Pilote-qualified branches.
+ * When base and head coincide, publication is a direct commit on the existing branch (no CREATE_BRANCH / OPEN_PR).
+ */
+export function resolvePublicationBinding(input: {
+  correlationKey: string;
+  targetBranch: string;
+  publicationBranch?: string | null;
+  steps?: PublicationStep[] | null;
+  /** null/undefined: infer (PR only when distinct-head flow defaults). false: never OPEN_PR. true: include OPEN_PR when compatible. */
+  openPullRequest?: boolean | null;
+}): { targetBranch: string; publicationBranch: string; steps: PublicationStep[] } {
+  const base = input.targetBranch.trim();
+  if (!base) reject("Branche cible requise");
+
+  if (input.steps != null && Array.isArray(input.steps) && input.steps.length > 0) {
+    const steps = validatePublicationSteps(input.steps);
+    const headInput = input.publicationBranch?.trim() || null;
+    const resolved = resolvePublicationBranchName({
+      correlationKey: input.correlationKey,
+      targetBranch: base,
+      publicationBranch: headInput,
+      allowHeadEqualsTarget: !steps.includes("CREATE_BRANCH"),
+    });
+    if (!resolved.ok) {
+      throw new StudioError(
+        "INVALID_REQUEST",
+        resolved.reason === "SAME_AS_BASE"
+          ? "Branche de publication identique à la base avec CREATE_BRANCH — séquence incohérente"
+          : "Nom de branche de publication invalide",
+        { exposeMessage: true },
+      );
+    }
+    return { targetBranch: base, publicationBranch: resolved.publicationBranch, steps };
+  }
+
+  const explicitHead = input.publicationBranch?.trim() || null;
+
+  if (explicitHead && explicitHead === base) {
+    return {
+      targetBranch: base,
+      publicationBranch: explicitHead,
+      steps: ["PUBLISH_FILE"],
+    };
+  }
+
+  if (explicitHead && explicitHead !== base) {
+    const wantPr = input.openPullRequest !== false;
+    return {
+      targetBranch: base,
+      publicationBranch: explicitHead,
+      steps: wantPr
+        ? ["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"]
+        : ["CREATE_BRANCH", "PUBLISH_FILE"],
+    };
+  }
+
+  const publicationBranch = publicationBranchFromCorrelationKey(input.correlationKey);
+  const wantPr = input.openPullRequest !== false;
+  return {
+    targetBranch: base,
+    publicationBranch,
+    steps: wantPr
+      ? [...NOMINAL_PUBLICATION_STEPS]
+      : ["CREATE_BRANCH", "PUBLISH_FILE"],
+  };
 }
 
 /** Historical plans omit effectProviderMode → UNKNOWN (never invent REAL). */

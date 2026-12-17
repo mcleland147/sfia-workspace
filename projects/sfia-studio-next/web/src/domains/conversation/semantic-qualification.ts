@@ -152,6 +152,8 @@ export const QualifiedIntentItemSchema = z.object({
       publicationPath: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       /** Publication head branch named by Nora. Format is checked against the plan, not the sentence. */
       publicationBranch: z.string().max(200).optional(),
+      /** When false, D7 must not plan OPEN_PR. Absent: Studio infers from branches. */
+      openPullRequest: z.enum(["true", "false"]).optional(),
       /** Explicit PR number for d7.merge_publication — never invent. */
       prNumber: z.number().int().positive().max(999999).optional(),
       /** owner/name for merge target when the Pilote named a repository. */
@@ -1890,6 +1892,7 @@ export type SemanticStudioProjection = {
     targetPath: string | null;
     targetBranch: string | null;
     publicationBranch: string | null;
+    openPullRequest: boolean | null;
     documentHint: string | null;
     objectRef: string | null;
     repositoryHint: string | null;
@@ -2042,6 +2045,12 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
     targetPath: path,
     targetBranch: publish?.parameters.baseBranch?.trim() || null,
     publicationBranch: publish?.parameters.publicationBranch?.trim() || null,
+    openPullRequest:
+      publish?.parameters.openPullRequest === "true"
+        ? true
+        : publish?.parameters.openPullRequest === "false"
+          ? false
+          : null,
     documentHint:
       publish?.parameters.documentHint?.trim() ||
       reviseDoc?.parameters.documentHint?.trim() ||

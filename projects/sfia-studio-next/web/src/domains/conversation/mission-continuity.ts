@@ -530,6 +530,7 @@ export async function preparePublicationForMission(input: {
   targetBranch: string | null;
   /** Explicit publication head when the Pilote named one (never silently replaced). */
   publicationBranch?: string | null;
+  openPullRequest?: boolean | null;
   /** Repository Nora designated. Never replaced by the only attached repository. */
   repositoryFullName?: string | null;
 }): Promise<
@@ -583,7 +584,11 @@ export async function preparePublicationForMission(input: {
   const repositoryId = repository.repositoryId;
   const targetPath = input.targetPath;
   const designatedBase = input.targetBranch?.trim() || null;
-  const targetBranch = designatedBase || repository.defaultBranch?.trim() || "main";
+  const explicitHead = input.publicationBranch?.trim() || null;
+  let targetBranch = designatedBase || repository.defaultBranch?.trim() || "main";
+  if (explicitHead && !designatedBase) {
+    targetBranch = explicitHead;
+  }
   const keys = missionCorrelationKeys(input.clientIntentKey);
   try {
     const prepared = await preparePublication({
@@ -594,7 +599,8 @@ export async function preparePublicationForMission(input: {
       repositoryId,
       targetPath,
       targetBranch,
-      publicationBranch: input.publicationBranch ?? null,
+      publicationBranch: explicitHead,
+      openPullRequest: input.openPullRequest ?? null,
       correlationKey: keys.publication,
     });
     return {

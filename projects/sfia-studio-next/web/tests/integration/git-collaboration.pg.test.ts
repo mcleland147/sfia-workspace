@@ -3481,6 +3481,42 @@ describe("PostgreSQL ML4 publication integrity T01–T20 (SCRIPTED)", () => {
     expect(refs[0]!.headSha).not.toBe(prepared.plan.baseSha);
   });
 
+  it("T12b: publication directe sur branche existante — sans CREATE_BRANCH ni PR", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("t12b-direct");
+    const branch = "main";
+    const prepared = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/t12b.md",
+      targetBranch: branch,
+      publicationBranch: branch,
+      openPullRequest: false,
+      correlationKey: newId("t12b"),
+    });
+    expect(prepared.plan.steps).toEqual(["PUBLISH_FILE"]);
+    expect(prepared.plan.publicationBranch).toBe(branch);
+    expect(prepared.plan.targetBranch).toBe(branch);
+    await authzPub(pilotId, projectId, prepared);
+    resetScriptedMutationCounts(pilotId);
+    const done = await dispatchPublication({
+      pilotId,
+      projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(done.status).toBe("COMPLETED");
+    expect(done.prNumber).toBeNull();
+    expect(getScriptedMutationCounts(pilotId).createBranch).toBe(0);
+    expect(getScriptedMutationCounts(pilotId).putFileContents).toBe(1);
+    expect(getScriptedMutationCounts(pilotId).createPR).toBe(0);
+    const refs = await pubRefs(prepared.attemptId);
+    expect(refs).toHaveLength(1);
+    expect(refs[0]!.status).toBe("COMMITTED");
+    expect(refs[0]!.prNumber).toBeNull();
+  });
+
   it("T13: timeout/lost ACK — succès seulement si effet réellement prouvé", async () => {
     const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("t13-lost");
     const prepared = await preparePublication({

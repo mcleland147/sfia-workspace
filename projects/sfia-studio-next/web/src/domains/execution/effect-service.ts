@@ -57,6 +57,7 @@ import {
   assertPlanPublicationSteps,
   assertPublicationEffectProof,
   qualifyPlanEffectProviderMode,
+  resolvePublicationBinding,
   resolvePublicationSteps,
 } from "./publication-steps";
 
@@ -800,9 +801,18 @@ export async function preparePublication(input: {
   publicationBranch?: string | null;
   correlationKey: string;
   steps?: PublicationStep[] | null;
+  openPullRequest?: boolean | null;
 }) {
   await assertProject(input.pilotId, input.projectId);
-  const steps = resolvePublicationSteps(input.steps);
+  const binding = resolvePublicationBinding({
+    correlationKey: input.correlationKey,
+    targetBranch: input.targetBranch,
+    publicationBranch: input.publicationBranch,
+    steps: input.steps,
+    openPullRequest: input.openPullRequest,
+  });
+  const targetBranch = binding.targetBranch;
+  const steps = binding.steps;
   const policy = classifyPublicationPath(input.targetPath);
   if (!policy.allowed || !policy.normalizedPath) {
     throw new StudioError("ACCESS_DENIED", `Chemin refusé: ${policy.reason}`, { exposeMessage: true });
@@ -850,13 +860,13 @@ export async function preparePublication(input: {
     input.repositoryId,
   );
   const provider = resolveGitHubProvider();
-  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, input.targetBranch);
+  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, targetBranch);
   const revisionFp = revisionContentFingerprint(rev.contentMarkdown);
   const inspection = await buildInspection({
     pilotId: input.pilotId,
     fullName: repo.fullName,
     targetPath,
-    baseRef: input.targetBranch,
+    baseRef: targetBranch,
     baseSha,
     revisionId: input.revisionId,
     revisionFingerprint: revisionFp,
@@ -865,8 +875,9 @@ export async function preparePublication(input: {
 
   const resolvedBranch = resolvePublicationBranchName({
     correlationKey: input.correlationKey,
-    targetBranch: input.targetBranch,
-    publicationBranch: input.publicationBranch,
+    targetBranch,
+    publicationBranch: binding.publicationBranch,
+    allowHeadEqualsTarget: !steps.includes("CREATE_BRANCH"),
   });
   if (!resolvedBranch.ok) {
     throw new StudioError(
@@ -890,9 +901,9 @@ export async function preparePublication(input: {
     actorLogin: authz.accountLogin,
     permissions,
     targetPath,
-    targetBranch: input.targetBranch,
+    targetBranch,
     publicationBranch,
-    baseRef: input.targetBranch,
+    baseRef: targetBranch,
     baseSha,
     revisionFingerprint: revisionFp,
     contentMarkdown: rev.contentMarkdown,

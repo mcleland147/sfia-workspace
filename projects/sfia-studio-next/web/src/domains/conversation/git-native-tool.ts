@@ -150,7 +150,16 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
           correlationKey,
           mandateStatement: args.mandateStatement,
         });
-        return { operation: args.operation, ...outcome, status: "AVAILABLE" as const };
+        const status =
+          outcome.status === "COMPLETED" ||
+          outcome.status === "DISPATCHED" ||
+          outcome.status === "PREPARED" ||
+          outcome.status === "AUTHORIZED" ||
+          outcome.status === "AMBIGUOUS" ||
+          outcome.status === "FAILED"
+            ? outcome.status
+            : ("AVAILABLE" as const);
+        return { operation: args.operation, ...outcome, status };
       }
 
       if (args.operation === "create_branch") {

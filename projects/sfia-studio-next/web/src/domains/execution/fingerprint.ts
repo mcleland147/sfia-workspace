@@ -27,6 +27,8 @@ export function resolvePublicationBranchName(input: {
   correlationKey: string;
   targetBranch: string;
   publicationBranch?: string | null;
+  /** When true, head may equal target (direct publish on existing branch). */
+  allowHeadEqualsTarget?: boolean;
 }): { ok: true; publicationBranch: string } | { ok: false; reason: "INVALID_BRANCH" | "SAME_AS_BASE" } {
   const explicit = input.publicationBranch?.trim() || null;
   if (explicit) {
@@ -34,6 +36,9 @@ export function resolvePublicationBranchName(input: {
       return { ok: false, reason: "INVALID_BRANCH" };
     }
     if (explicit === input.targetBranch.trim()) {
+      if (input.allowHeadEqualsTarget) {
+        return { ok: true, publicationBranch: explicit };
+      }
       return { ok: false, reason: "SAME_AS_BASE" };
     }
     return { ok: true, publicationBranch: explicit };

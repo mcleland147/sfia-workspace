@@ -5256,6 +5256,7 @@ export async function postUserMessageAndNora(
         targetPath: effectiveTargetPath,
         targetBranch: designatedBase,
         publicationBranch: explicitPublicationBranch,
+        openPullRequest: missionIntent.openPullRequest ?? null,
         repositoryFullName: missionIntent.repositoryHint,
       });
       if (prepared.ok) {
