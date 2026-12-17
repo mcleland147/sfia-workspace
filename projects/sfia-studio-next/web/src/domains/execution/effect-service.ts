@@ -804,7 +804,7 @@ export async function preparePublication(input: {
   openPullRequest?: boolean | null;
 }) {
   await assertProject(input.pilotId, input.projectId);
-  const binding = resolvePublicationBinding({
+  let binding = resolvePublicationBinding({
     correlationKey: input.correlationKey,
     targetBranch: input.targetBranch,
     publicationBranch: input.publicationBranch,
@@ -812,7 +812,7 @@ export async function preparePublication(input: {
     openPullRequest: input.openPullRequest,
   });
   const targetBranch = binding.targetBranch;
-  const steps = binding.steps;
+  let steps = [...binding.steps];
   const policy = classifyPublicationPath(input.targetPath);
   if (!policy.allowed || !policy.normalizedPath) {
     throw new StudioError("ACCESS_DENIED", `Chemin refusé: ${policy.reason}`, { exposeMessage: true });
@@ -860,13 +860,31 @@ export async function preparePublication(input: {
     input.repositoryId,
   );
   const provider = resolveGitHubProvider();
-  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, targetBranch);
+  const publicationBranchCandidate = binding.publicationBranch;
+  if (
+    input.openPullRequest === true &&
+    publicationBranchCandidate !== targetBranch &&
+    steps.includes("CREATE_BRANCH")
+  ) {
+    try {
+      await provider.getRefSha(input.pilotId, repo.fullName, publicationBranchCandidate);
+      steps = ["PUBLISH_FILE", "OPEN_PR"];
+      binding = { ...binding, publicationBranch: publicationBranchCandidate };
+    } catch (e) {
+      const code =
+        e && typeof e === "object" && "code" in e ? String((e as { code: string }).code) : "";
+      if (code !== "NOT_FOUND") throw e;
+    }
+  }
+
+  const inspectionBaseRef = steps.includes("CREATE_BRANCH") ? targetBranch : binding.publicationBranch;
+  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, inspectionBaseRef);
   const revisionFp = revisionContentFingerprint(rev.contentMarkdown);
   const inspection = await buildInspection({
     pilotId: input.pilotId,
     fullName: repo.fullName,
     targetPath,
-    baseRef: targetBranch,
+    baseRef: inspectionBaseRef,
     baseSha,
     revisionId: input.revisionId,
     revisionFingerprint: revisionFp,
@@ -903,7 +921,7 @@ export async function preparePublication(input: {
     targetPath,
     targetBranch,
     publicationBranch,
-    baseRef: targetBranch,
+    baseRef: inspectionBaseRef,
     baseSha,
     revisionFingerprint: revisionFp,
     contentMarkdown: rev.contentMarkdown,

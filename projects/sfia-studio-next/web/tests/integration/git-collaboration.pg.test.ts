@@ -3481,6 +3481,32 @@ describe("PostgreSQL ML4 publication integrity T01–T20 (SCRIPTED)", () => {
     expect(refs[0]!.headSha).not.toBe(prepared.plan.baseSha);
   });
 
+  it("T02b: nouvelle branche distincte sans PR implicite", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("t02-nopr");
+    const prepared = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/t02.md",
+      targetBranch: "main",
+      publicationBranch: "sfia/pub-t02-nopr",
+      openPullRequest: false,
+      correlationKey: newId("t02"),
+    });
+    expect(prepared.plan.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE"]);
+    await authzPub(pilotId, projectId, prepared);
+    resetScriptedMutationCounts(pilotId);
+    const done = await dispatchPublication({
+      pilotId,
+      projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(done.status).toBe("COMPLETED");
+    expect(getScriptedMutationCounts(pilotId).createPR).toBe(0);
+  });
+
   it("T12b: publication directe sur branche existante — sans CREATE_BRANCH ni PR", async () => {
     const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("t12b-direct");
     const branch = "main";

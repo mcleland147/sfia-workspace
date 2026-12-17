@@ -81,8 +81,26 @@ export function resolvePublicationBinding(input: {
   const base = input.targetBranch.trim();
   if (!base) reject("Branche cible requise");
 
+  if (input.steps === null) reject("steps null refusé");
+  if (input.steps !== undefined && input.steps !== null && !Array.isArray(input.steps)) {
+    reject("steps doit être un tableau");
+  }
+  if (Array.isArray(input.steps) && input.steps.length === 0) {
+    reject("steps vide refusé — PUBLISH_FILE obligatoire");
+  }
+
   if (input.steps != null && Array.isArray(input.steps) && input.steps.length > 0) {
     const steps = validatePublicationSteps(input.steps);
+    if (input.openPullRequest === false && steps.includes("OPEN_PR")) {
+      reject("OPEN_PR incompatible avec openPullRequest=false");
+    }
+    if (
+      steps.includes("OPEN_PR") &&
+      input.publicationBranch?.trim() &&
+      input.publicationBranch.trim() === base
+    ) {
+      reject("OPEN_PR incompatible avec head=base — préciser une base de PR distincte");
+    }
     const headInput = input.publicationBranch?.trim() || null;
     const resolved = resolvePublicationBranchName({
       correlationKey: input.correlationKey,
@@ -113,18 +131,22 @@ export function resolvePublicationBinding(input: {
   }
 
   if (explicitHead && explicitHead !== base) {
-    const wantPr = input.openPullRequest !== false;
+    if (input.openPullRequest === true) {
+      return {
+        targetBranch: base,
+        publicationBranch: explicitHead,
+        steps: ["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"],
+      };
+    }
     return {
       targetBranch: base,
       publicationBranch: explicitHead,
-      steps: wantPr
-        ? ["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"]
-        : ["CREATE_BRANCH", "PUBLISH_FILE"],
+      steps: ["CREATE_BRANCH", "PUBLISH_FILE"],
     };
   }
 
   const publicationBranch = publicationBranchFromCorrelationKey(input.correlationKey);
-  const wantPr = input.openPullRequest !== false;
+  const wantPr = input.openPullRequest === true || input.openPullRequest == null;
   return {
     targetBranch: base,
     publicationBranch,

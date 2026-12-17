@@ -33,6 +33,7 @@ export const gitNativeParameterSchema = z.object({
   revisionId: z.string().nullable(),
   mandateStatement: z.string().nullable(),
   correlationKey: z.string().nullable(),
+  openPullRequest: z.enum(["true", "false"]).nullable(),
   destPath: z.string().nullable(),
   contentSha: z.string().nullable(),
   issueState: z.string().nullable(),
@@ -126,8 +127,18 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
         const documentId = args.documentId?.trim();
         const revisionId = args.revisionId?.trim();
         const targetPath = args.path?.trim();
-        const targetBranch =
-          args.branch?.trim() || source.defaultBranch?.trim() || "main";
+        const explicitHead = args.head?.trim() || null;
+        const designatedBase = args.branch?.trim() || null;
+        let targetBranch = designatedBase || source.defaultBranch?.trim() || "main";
+        if (explicitHead && !designatedBase) {
+          targetBranch = explicitHead;
+        }
+        const openPullRequest =
+          args.openPullRequest === "true"
+            ? true
+            : args.openPullRequest === "false"
+              ? false
+              : null;
         if (!documentId || !revisionId || !targetPath) {
           return {
             status: "INVALID_REQUEST" as const,
@@ -146,17 +157,23 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
           repositoryId: source.repositoryId,
           targetPath,
           targetBranch,
-          publicationBranch: args.head,
+          publicationBranch: explicitHead,
+          openPullRequest,
           correlationKey,
           mandateStatement: args.mandateStatement,
         });
+        const d7Statuses = new Set([
+          "PREPARED",
+          "AUTHORIZED",
+          "DISPATCHED",
+          "COMPLETED",
+          "AMBIGUOUS",
+          "FAILED",
+          "CONFLICT",
+          "REQUIRES_REQUALIFICATION",
+        ]);
         const status =
-          outcome.status === "COMPLETED" ||
-          outcome.status === "DISPATCHED" ||
-          outcome.status === "PREPARED" ||
-          outcome.status === "AUTHORIZED" ||
-          outcome.status === "AMBIGUOUS" ||
-          outcome.status === "FAILED"
+          outcome.status && d7Statuses.has(String(outcome.status))
             ? outcome.status
             : ("AVAILABLE" as const);
         return { operation: args.operation, ...outcome, status };

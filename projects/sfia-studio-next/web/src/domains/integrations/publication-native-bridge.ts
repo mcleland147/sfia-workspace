@@ -14,6 +14,7 @@ export type PublishDocumentRevisionInput = {
   targetPath: string;
   targetBranch: string;
   publicationBranch?: string | null;
+  openPullRequest?: boolean | null;
   correlationKey: string;
   /**
    * Ignored as authority. A model string is not a HumanDecision.
@@ -92,6 +93,7 @@ export async function publishDocumentRevisionThroughD7(input: PublishDocumentRev
     targetPath: policy.normalizedPath,
     targetBranch: input.targetBranch,
     publicationBranch: input.publicationBranch ?? null,
+    openPullRequest: input.openPullRequest ?? null,
     correlationKey: input.correlationKey,
   });
 

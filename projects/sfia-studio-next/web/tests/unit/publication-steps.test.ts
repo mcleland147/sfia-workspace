@@ -134,11 +134,21 @@ describe("resolvePublicationBinding", () => {
     expect(b.targetBranch).toBe("docs/atlas-documentation");
   });
 
-  it("head distinct sans openPullRequest false → séquence nominale", () => {
+  it("head distinct sans openPullRequest explicite → pas de PR implicite", () => {
     const b = resolvePublicationBinding({
       correlationKey: "pub:mission:turn-y",
       targetBranch: "main",
       publicationBranch: "sfia/pub-test",
+    });
+    expect(b.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE"]);
+  });
+
+  it("head distinct avec openPullRequest true → séquence avec PR", () => {
+    const b = resolvePublicationBinding({
+      correlationKey: "pub:mission:turn-y2",
+      targetBranch: "main",
+      publicationBranch: "sfia/pub-test",
+      openPullRequest: true,
     });
     expect(b.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"]);
   });
