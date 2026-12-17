@@ -1,8 +1,8 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint factuel — 17/12/2026 — complétion Git native
+## Checkpoint factuel — 17/12/2026 — livraison Git native DEV + RECETTE
 
-Candidat local de complétion sur `fix/next-git-native-capabilities`, parent `80021dd52`. Trajectoire inchangée : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS, R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Le lot complète l'autorité D7, la réconciliation (bloquée sans provenance D7, dont Atlas V2), les cycles Git, les jobs/logs/artefacts et la restitution des statuts. DEV seulement. RECETTE non livrée. Les checkpoints ci-dessous restent historiques.
+Candidat figé [`2b3c8771a`](https://github.com/mcleland147/sfia-workspace/commit/2b3c8771a7201fe5e3ee2728ab0fb4c4072ee001) sur `fix/next-git-native-capabilities`. Trajectoire : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS (reprise Morris en RECETTE), R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Capacités : autorité D7 sans mandat d'outil, réconciliation nominale et **historique réconciliée** (Option A — mécanisme livré, réconciliation effective Atlas V2 distincte, ATLAS-011 ouverte), cycles Git natifs, archives Actions bornées, encodage URL GitHub. Livraison ENV-01 DEV :3100 et RECETTE :3200 sur le même SHA/build qualifié ; données RECETTE préservées. Réception fonctionnelle Morris attendue en RECETTE. Les checkpoints ci-dessous restent historiques.
 
 ## Checkpoint intégration TRA-01 — 15/12/2026
 
