@@ -1,48 +1,66 @@
 # SFIA v2.6 — Review Pack FULL — N08 Diagnostic conduite cognitive des bilans Nora
 
 **Date :** 2026-12-17 (Europe/Paris)
-**Mandat :** Morris — cycle **EVOL / Audit projet** — **DIAGNOSTIC STRICTEMENT READ-ONLY**
-**Verdict cycle :** COGNITIVE ORCHESTRATION DIAGNOSTIC COMPLETE · CORRECTIVE SCOPE READY FOR MORRIS REVIEW
-**État produit :** R5 IN PROGRESS · ML5 OPEN · N08 IN PROGRESS · N07 BEHAVIOR NOT PROVEN · NO RELEASE · NOT ADOPTED
+**Mandat :** Morris — EVOL / Audit — DIAGNOSTIC READ-ONLY
+**Verdict :** COGNITIVE ORCHESTRATION DIAGNOSTIC COMPLETE · CORRECTIVE SCOPE READY FOR MORRIS REVIEW
+**État :** R5 IN PROGRESS · ML5 OPEN · N08 IN PROGRESS · N07 BEHAVIOR NOT PROVEN · NO RELEASE · NOT ADOPTED
 
-## Contrôles non-mutation
-Aucune modification code/config/DB write ; aucun restart service ; SELECT RECETTE uniquement ; handoff L3 seule exception autorisée.
+## 0. Non-mutation
+Aucun changement code, tests, config, décisions, DB write, restart service, invocation Nora/Cursor. SELECT RECETTE uniquement. Handoff L3 mono-fichier publié.
 
-## Git Truth
-- main distant: 2f075779b77af35524445ef643998c69caa745c5
-- branche: fix/next-git-native-capabilities @ 7fd874987 (tip doc ENV-01)
-- **app DEV/RECETTE: 6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e**
-- correction N07 bilan: 57307ce68 (ancêtre de 6d1e7f16c)
+## 1. Git Truth
+| Objet | Valeur |
+|-------|--------|
+| origin/main | 2f075779b77af35524445ef643998c69caa745c5 |
+| Branche | fix/next-git-native-capabilities |
+| HEAD tip | 7fd874987 (doc manifeste ENV-01) |
+| App DEV/RECETTE | 6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e |
+| Fix autonomie bilan | 57307ce68 |
 
-## RECETTE runtime
-- PID 96973, port 3200, BUILD_ID -PXOFoAFu7NY-GfsuWoxm, HEAD 6d1e7f16c
-- SFIA_REALIZATION_ANALYSIS_LIVE=1 → executeRealizationToolPlan inactif
+## 2. RECETTE
+PID 96973 · port 3200 · BUILD_ID -PXOFoAFu7NY-GfsuWoxm · HEAD 6d1e7f16c · SFIA_REALIZATION_ANALYSIS_LIVE=1.
 
-## Traces Atlas clés
-| tour | date UTC | held dans activité | bilan |
-|------|----------|-------------------|-------|
-| tcmd_8d159254 | 2026-12-13 | OUI appel réel seq7 | rqual_e67d971b ref d8:read_held_production |
-| tcmd_31b8197a | 2026-12-17 17:11 | NON | rqual_fb41277d efx_7bf027dd git-file/arepo |
-| tcmd_8a2d6b9d | 2026-12-17 19:56 | summary held MAIS detail ref git-file:arepo | INVESTIGATION COMPLÉMENTAIRE build/projection |
+## 3. Cartographie bilan canonique (AS-IS)
+Demander le bilan → realizationBilanDraft (UI) → turn D3 avec realizationAttachment.attemptId → resolveRealizationContinuityContext → continuityContextSnippets + realizationReferenceLines (explicitement sans ordre de lecture) → runNoraCognitiveTurn → cognitive-policy allowlist (Git + D8 + submit_realization_bilan, sans read_held_production) → nora-adapter assemble outils → fournisseur LIVE → submit_realization_bilan → writeRealizationBilan → activité depuis tool-source journal.
 
-## Cartographie bilan canonique
-UI ask-bilan → realizationBilanDraft → service → resolveRealizationContinuityContext → continuityContextSnippets (pas d ordre imposé) → runNoraCognitiveTurn → nora-adapter tools (D4, Git, D8, discovery, submit_realization_bilan) → provider LIVE → writeRealizationBilan.
+Parcours legacy (hors bouton bilan canonique): analyzePersistedRealization / attachNoraCognitive avec operationId d8-nora-{attemptId} et REALIZATION_ANALYSIS_TOOL_INSTRUCTION dans userText; conductRealizationAnalysis prélit 5 lectures D8 côté Studio; executeRealizationToolPlan si LIVE≠1 (inactif RECETTE).
 
-Parcours legacy parallèle: analyzePersistedRealization (d8-nora-* + REALIZATION_ANALYSIS_TOOL_INSTRUCTION), conductRealizationAnalysis (5 prélectures Studio), executeRealizationToolPlan si LIVE≠1.
+Extraits code @ 6d1e7f16c:
+- executeRealizationToolPlan séquence fixe: realization-analysis.ts L372-376
+- Gate substitution: nora-adapter.ts L1692-1697 (LIVE=1 évite)
+- Prélecture Studio: realization-analysis.ts L422-426
+- referenceLines: realization-continuity-context.ts L405-428
 
-## Mécanismes incompatible doctrine (registre)
-- E-01 executeRealizationToolPlan: séquence déterministe 5 outils — SUPPRIMER ou ISOLER TESTS
-- E-02 conductRealizationAnalysis prélectures: SUPPRIMER prélectures
-- E-03 injection liste D8 sur d8-nora: ALIGNER ou retirer parcours
-- E-05 label Atlas read_held sans outil catalogue: ALIGNER projection (cas tcmd_8a2d6b9d)
+## 4. Traces Atlas
+tcmd_8d159254 (2026-12-13): activité seq7 read_held_production = appel outil réel; bilan rqual_e67d971b consulted d8:read_held_production.
+tcmd_31b8197a (2026-12-17, efx_7bf027dd publication Git): pas de held; git refus puis git-file/arepo dans bilan rqual_fb41277d.
+tcmd_8a2d6b9d (2026-12-17 19:56): summary read_held_production mais detail_json.ref=git-file:arepo_* — investigation complémentaire (bundle vs projection journalD8 title=tool).
+tcmd_d84af14c (2026-12-17 14:08): held en activité (avant/après fenêtre deploy à clarifier).
 
-## read_held_production
-Historique: outil réel avant 57307ce68 (preuve tcmd_8d159254). Post-correction catalogue sans outil; bilan publication Git sans held. UI CanonicalBilanReading conserve libellé refs historiques. Cas 8a2d6b9d non tranché sans preuve bundle au moment du tour.
+## 5. read_held_production — conclusion G
+Retiré du SDK @ 57307ce68. Reste: restriction refs historiques realization-bilan.ts L608; libellés CanonicalBilanReading.tsx.
+Pre-13/12: appel réel prouvé. Post-correction efx_7bf027dd: absent. Cas 8a2d6b9d: label Atlas ambigu — ne pas qualifier de simple libellé sans preuve build au timestamp du tour.
 
-## Macro-lot correctif
-Cible: Nora seule conduit investigations bilan LIVE; supprimer substitution/prélecture D8; corriger projection activité; tests parcours bilan nominal. OUT: refonte cognitive, nouvelle checklist.
+## 6. Registre écarts
+| ID | Mécanisme | Orientation |
+|----|-----------|-------------|
+| E-01 | executeRealizationToolPlan | SUPPRIMER ou ISOLER TESTS |
+| E-02 | conductRealizationAnalysis prélectures | SUPPRIMER prélectures |
+| E-03 | REALIZATION_ANALYSIS_TOOL_INSTRUCTION sur d8-nora | ALIGNER / retirer parcours |
+| E-04 | Double branche substitution nora-adapter | SIMPLIFIER |
+| E-05 | Label activité read_held sans outil | ALIGNER projection |
+| E-07 | read_recorded_realization | CONSERVER |
 
-## Liens code 6d1e7f16c
+## 7. Macro-lot correctif
+Cible: Nora LIVE seule architecte des lectures sur bilan canonique; plus de substitution ni prélecture Studio sur avis D8; Atlas aligné sur opérations réelles.
+IN: E-01–E-05 + tests bilan nominal. OUT: refonte cognitive, nouvelle checklist, promotion auto.
+Preuve: tests statiques + bilans LIVE Morris sans held en activité (hors historique).
+
+## 8. Correction 57307ce68
+Retrait read_held du catalogue et enrichissement continuité confirmés. Non couvert: MEC-01/02/03, projection activité E-05.
+
+## 9. Liens
 https://github.com/mcleland147/sfia-workspace/blob/6d1e7f16cb7a3bff21b9cf1f8247f58fb56b4f0e/projects/sfia-studio-next/web/src/domains/proofs/realization-analysis.ts#L357-L397
+https://github.com/mcleland147/sfia-workspace/commit/57307ce68fd1919a5b02d4f0723cb0de90503f8a
 
 Non prononcé: CORRECTION IMPLEMENTED, BEHAVIOR PROVEN, N07 ACCEPTED, ADOPTED.
