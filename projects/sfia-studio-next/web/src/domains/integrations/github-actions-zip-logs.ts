@@ -1,6 +1,6 @@
 import { inflateRawSync } from "node:zlib";
 
-const MAX_ARCHIVE_BYTES = 12 * 1024 * 1024;
+export const MAX_ARCHIVE_BYTES = 12 * 1024 * 1024;
 const MAX_ENTRY_COUNT = 200;
 const MAX_UNCOMPRESSED_PER_ENTRY = 512 * 1024;
 const MAX_TOTAL_UNCOMPRESSED = 2 * 1024 * 1024;
@@ -105,7 +105,17 @@ export function extractZipLogExcerpt(
         if (compression === 0) {
           text = compressed.toString("utf8");
         } else if (compression === 8) {
-          text = inflateRawSync(compressed).toString("utf8");
+          if (uncompressedSize > MAX_UNCOMPRESSED_PER_ENTRY) {
+            text = null;
+          } else {
+            try {
+              text = inflateRawSync(compressed, { maxOutputLength: MAX_UNCOMPRESSED_PER_ENTRY }).toString(
+                "utf8",
+              );
+            } catch {
+              text = null;
+            }
+          }
         }
       } catch {
         text = null;

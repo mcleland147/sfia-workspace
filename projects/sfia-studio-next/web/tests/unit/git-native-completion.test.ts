@@ -62,6 +62,29 @@ describe("reconciliation proof", () => {
     expect(proof.reason).toContain("STUDIO_PROVENANCE_NOT_AVAILABLE");
   });
 
+  it("allows historical reconciliation with studio traces and null effectAttemptId", () => {
+    const proof = baseProof({
+      matchingEffectAttemptId: null,
+      attemptCommitMatchesHead: false,
+      provenanceMode: "historical_reconciled",
+      historicalProvenanceEstablished: true,
+    });
+    expect(proof.insert).toBe(true);
+    expect(proof.checks.studioEffectAttempt).toBe(false);
+    expect(proof.checks.historicalProvenance).toBe(true);
+  });
+
+  it("allows historical reconciliation via pilot attachment only", () => {
+    const proof = baseProof({
+      matchingEffectAttemptId: null,
+      attemptCommitMatchesHead: false,
+      provenanceMode: "historical_reconciled",
+      pilotAttachmentConfirmed: true,
+    });
+    expect(proof.insert).toBe(true);
+    expect(proof.checks.pilotAttachmentConfirmed).toBe(true);
+  });
+
   it("refuses a declared MERGED status that GitHub did not observe", () => {
     const proof = baseProof({ callerClaimsMerged: true, callerMergeSha: "b".repeat(40) });
     expect(proof.insert).toBe(false);
@@ -118,6 +141,23 @@ describe("reconciliation proof", () => {
 
 describe("scripted git lifecycle", () => {
   const repo = "octo/completion";
+
+  it("clears issue body when an empty string is provided", () => {
+    const created = runScriptedNativeGit({
+      pilotId: "p",
+      fullName: repo,
+      operation: "create_issue",
+      params: { title: "Titre", body: "Corps" },
+    });
+    const number = (created.issue as { number: number }).number;
+    const updated = runScriptedNativeGit({
+      pilotId: "p",
+      fullName: repo,
+      operation: "update_issue",
+      params: { number, body: "" },
+    });
+    expect(updated.issue).toMatchObject({ title: "Titre", body: "" });
+  });
 
   it("updates issue labels and assignees without clearing unrelated fields", () => {
     const created = runScriptedNativeGit({

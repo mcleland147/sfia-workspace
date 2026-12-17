@@ -12,6 +12,8 @@ export type ObservedPullRequest = {
   mergeCommitSha: string | null;
 };
 
+export type ReconciliationProvenanceMode = "nominal" | "historical_reconciled";
+
 export type ReconciliationProofInput = {
   documentProjectId: string | null;
   expectedProjectId: string;
@@ -28,6 +30,9 @@ export type ReconciliationProofInput = {
   callerMergeSha: string | null;
   matchingEffectAttemptId: string | null;
   attemptCommitMatchesHead: boolean;
+  provenanceMode?: ReconciliationProvenanceMode;
+  historicalProvenanceEstablished?: boolean;
+  pilotAttachmentConfirmed?: boolean;
 };
 
 export type ReconciliationProof = {
@@ -65,6 +70,12 @@ export function assessReconciliationProof(input: ReconciliationProofInput): Reco
             input.callerMergeSha.toLowerCase() !== pr.mergeCommitSha.toLowerCase(),
         );
 
+  const nominalD7 =
+    Boolean(input.matchingEffectAttemptId) && input.attemptCommitMatchesHead;
+  const historical =
+    input.provenanceMode === "historical_reconciled" &&
+    Boolean(input.historicalProvenanceEstablished || input.pilotAttachmentConfirmed);
+
   const checks: Record<string, boolean> = {
     documentAttachedToProject: identity,
     repositoryAttached: repoOk,
@@ -74,7 +85,9 @@ export function assessReconciliationProof(input: ReconciliationProofInput): Reco
     pullRequestHeadMatches: pr ? prHeadMatches : !input.pullRequestRequested,
     mergedObserved,
     callerMergeAccepted: !callerMergeContradicts,
-    studioEffectAttempt: Boolean(input.matchingEffectAttemptId) && input.attemptCommitMatchesHead,
+    studioEffectAttempt: nominalD7,
+    historicalProvenance: historical,
+    pilotAttachmentConfirmed: Boolean(input.pilotAttachmentConfirmed),
   };
 
   if (!identity) {
@@ -95,12 +108,39 @@ export function assessReconciliationProof(input: ReconciliationProofInput): Reco
   if (callerMergeContradicts) {
     return blocked("Statut MERGED ou SHA de merge déclaré non confirmé par GitHub.", checks);
   }
-  if (!input.matchingEffectAttemptId || !input.attemptCommitMatchesHead) {
-    return blocked(
-      "STUDIO_PROVENANCE_NOT_AVAILABLE — aucune tentative D7 terminée ne porte ce commit. Contenu identique ≠ publication Studio.",
+  if (nominalD7) {
+    return finalizeInsertReason(input, pr, mergedObserved, checks, "nominal");
+  }
+
+  if (input.provenanceMode === "historical_reconciled" && historical) {
+    return finalizeInsertReason(
+      input,
+      pr,
+      mergedObserved,
       checks,
+      input.pilotAttachmentConfirmed ? "pilot_attachment" : "historical_trace",
     );
   }
+
+  return blocked(
+    "STUDIO_PROVENANCE_NOT_AVAILABLE — aucune tentative D7 terminée ne porte ce commit. Contenu identique ≠ publication Studio.",
+    checks,
+  );
+}
+
+function finalizeInsertReason(
+  input: ReconciliationProofInput,
+  pr: ObservedPullRequest | null,
+  mergedObserved: boolean,
+  checks: Record<string, boolean>,
+  kind: "nominal" | "historical_trace" | "pilot_attachment",
+): ReconciliationProof {
+  const historicalSuffix =
+    kind === "historical_trace"
+      ? " Provenance historique réconciliée (sans republication)."
+      : kind === "pilot_attachment"
+        ? " Rattachement documentaire confirmé par le Pilote."
+        : "";
 
   if (mergedObserved && pr?.mergeCommitSha) {
     return {
@@ -108,7 +148,7 @@ export function assessReconciliationProof(input: ReconciliationProofInput): Reco
       status: "MERGED",
       mergeCommitSha: pr.mergeCommitSha.toLowerCase(),
       prNumber: pr.number,
-      reason: "Publication D7 retrouvée et fusion observée sur la pull request.",
+      reason: `Publication retrouvée et fusion observée sur la pull request.${historicalSuffix}`,
       checks,
     };
   }
@@ -118,7 +158,7 @@ export function assessReconciliationProof(input: ReconciliationProofInput): Reco
       status: "PR_OPEN",
       mergeCommitSha: null,
       prNumber: pr.number,
-      reason: "Publication D7 retrouvée — pull request ouverte observée.",
+      reason: `Publication retrouvée — pull request ouverte observée.${historicalSuffix}`,
       checks,
     };
   }
@@ -127,7 +167,7 @@ export function assessReconciliationProof(input: ReconciliationProofInput): Reco
     status: "COMMITTED",
     mergeCommitSha: null,
     prNumber: pr?.number ?? null,
-    reason: "Publication D7 retrouvée sur le commit — pas de fusion observée.",
+    reason: `Publication retrouvée sur le commit — pas de fusion observée.${historicalSuffix}`,
     checks,
   };
 }

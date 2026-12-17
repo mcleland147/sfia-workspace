@@ -27,6 +27,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ projectId: str
           ? body.status
           : undefined,
       correlationKey: String(body.correlationKey ?? ""),
+      reconciliationKind:
+        body.reconciliationKind === "historical_reconciled" || body.reconciliationKind === "nominal"
+          ? body.reconciliationKind
+          : undefined,
+      pilotAttachmentDecisionId:
+        typeof body.pilotAttachmentDecisionId === "string" ? body.pilotAttachmentDecisionId : null,
       preview: body.preview === true,
     });
     return NextResponse.json(result);

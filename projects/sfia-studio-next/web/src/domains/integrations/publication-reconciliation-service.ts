@@ -20,7 +20,12 @@ import {
   correlationIdentityCollision,
   gitBlobSha1,
   type ObservedPullRequest,
+  type ReconciliationProvenanceMode,
 } from "./publication-reconciliation-proof";
+import {
+  findHistoricalPublicationTrace,
+  validatePilotHistoricalAttachment,
+} from "./publication-historical-provenance";
 
 export type PublicationReconciliationInput = {
   pilotId: string;
@@ -39,6 +44,9 @@ export type PublicationReconciliationInput = {
   /** Ignored as authority. Status is derived from GitHub. */
   status?: string | null;
   correlationKey: string;
+  /** nominal = D7 COMPLETED ; historical_reconciled = provenance historique ou confirmation Pilote */
+  reconciliationKind?: ReconciliationProvenanceMode;
+  pilotAttachmentDecisionId?: string | null;
   preview?: boolean;
 };
 
@@ -68,9 +76,9 @@ function detailKey(raw: string): string | null {
 }
 
 /**
- * Reattach a publication only when GitHub facts and a completed D7 attempt agree.
- * Does not mutate GitHub. Does not invent a historical mandate.
- * Atlas V2 without a D7 attempt stays blocked (STUDIO_PROVENANCE_NOT_AVAILABLE).
+ * Reattach a publication when GitHub facts and Studio provenance agree.
+ * Nominal: completed D7 attempt on the same commit.
+ * Historical: traces Studio/Github history or an applicable pilot attachment decision — no invented mandate.
  */
 export async function reconcilePublicationRef(
   input: PublicationReconciliationInput,
@@ -234,6 +242,36 @@ export async function reconcilePublicationRef(
     }
   }
 
+  const provenanceMode: ReconciliationProvenanceMode =
+    input.reconciliationKind ??
+    (matchingEffectAttemptId && attemptCommitMatchesHead ? "nominal" : "historical_reconciled");
+
+  const historicalTrace =
+    provenanceMode === "historical_reconciled"
+      ? await findHistoricalPublicationTrace({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          documentId: input.documentId,
+          revisionId: input.revisionId,
+          repositoryId: input.repositoryId,
+          targetPath,
+          headSha,
+        })
+      : null;
+
+  const pilotAttachmentConfirmed = input.pilotAttachmentDecisionId
+    ? await validatePilotHistoricalAttachment({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        decisionId: input.pilotAttachmentDecisionId,
+        documentId: input.documentId,
+        revisionId: input.revisionId,
+        repositoryId: input.repositoryId,
+        targetPath,
+        headSha,
+      })
+    : false;
+
   const proof = assessReconciliationProof({
     documentProjectId: doc.projectId,
     expectedProjectId: input.projectId,
@@ -250,9 +288,12 @@ export async function reconcilePublicationRef(
     callerMergeSha: input.mergeCommitSha ?? null,
     matchingEffectAttemptId,
     attemptCommitMatchesHead,
+    provenanceMode,
+    historicalProvenanceEstablished: Boolean(historicalTrace?.established),
+    pilotAttachmentConfirmed,
   });
 
-  const lockKey = `${input.projectId}:${input.correlationKey}:${input.revisionId}:${targetPath}:${headSha}`;
+  const lockKey = `${input.projectId}:${input.documentId}:${input.revisionId}:${targetPath}:${headSha}`;
 
   return db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${lockKey}))`);
@@ -309,7 +350,20 @@ export async function reconcilePublicationRef(
       };
     }
 
-    if (!proof.insert || !proof.status || !matchingEffectAttemptId) {
+    const effectAttemptIdForInsert =
+      provenanceMode === "nominal" || (matchingEffectAttemptId && attemptCommitMatchesHead)
+        ? matchingEffectAttemptId
+        : null;
+    const provenanceReady =
+      provenanceMode === "nominal"
+        ? Boolean(matchingEffectAttemptId && attemptCommitMatchesHead)
+        : Boolean(
+            (matchingEffectAttemptId && attemptCommitMatchesHead) ||
+              historicalTrace?.established ||
+              pilotAttachmentConfirmed,
+          );
+
+    if (!proof.insert || !proof.status || !provenanceReady) {
       return {
         preview: Boolean(input.preview),
         wouldInsert: false,
@@ -352,11 +406,13 @@ export async function reconcilePublicationRef(
       headSha,
       prNumber: proof.prNumber,
       status: proof.status,
-      effectAttemptId: matchingEffectAttemptId,
+      effectAttemptId: effectAttemptIdForInsert,
       detailJson: JSON.stringify({
         reconciliationKey: input.correlationKey,
+        reconciliationKind: provenanceMode,
         reconciledWithoutInventedMandate: true,
-        historicalHumanDecision: "NOT_INVENTED",
+        historicalHumanDecision: pilotAttachmentConfirmed ? input.pilotAttachmentDecisionId : "NOT_INVENTED",
+        historicalTrace: historicalTrace?.sources ?? [],
         publicationBranch: input.publicationBranch ?? null,
         mergeCommitSha: proof.mergeCommitSha,
         callerStatusIgnored: input.status ?? null,

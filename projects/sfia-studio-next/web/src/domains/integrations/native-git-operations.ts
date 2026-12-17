@@ -125,6 +125,14 @@ function text(params: Record<string, unknown>, key: string, fallback = ""): stri
   return typeof value === "string" ? value : fallback;
 }
 
+/** Distinguish absent/null (unchanged) from an explicit string, including empty. */
+function explicitText(params: Record<string, unknown>, key: string): string | undefined {
+  if (!(key in params)) return undefined;
+  const value = params[key];
+  if (value === null || value === undefined) return undefined;
+  return typeof value === "string" ? value : undefined;
+}
+
 function num(params: Record<string, unknown>, key: string): number {
   const value = params[key];
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
@@ -173,7 +181,7 @@ export function runScriptedNativeGit(input: NativeGitInput): Record<string, unkn
       const issue = repo.issues.find((item) => item.number === num(input.params, "number"));
       if (!issue) return { status: "NOT_FOUND", operation: op, reason: "ISSUE_ABSENT" };
       if (text(input.params, "title")) issue.title = text(input.params, "title");
-      if (text(input.params, "body")) issue.body = text(input.params, "body");
+      if ("body" in input.params) issue.body = explicitText(input.params, "body") ?? "";
       const state = text(input.params, "issueState");
       if (state === "open" || state === "closed") issue.state = state;
       issue.labels = applyNameDelta(issue.labels, names(input.params, "labelsAdd"), names(input.params, "labelsRemove"));
@@ -236,7 +244,7 @@ export function runScriptedNativeGit(input: NativeGitInput): Record<string, unkn
       const pull = repo.pulls.find((item) => item.number === num(input.params, "prNumber"));
       if (!pull) return { status: "NOT_FOUND", operation: op, reason: "PULL_ABSENT" };
       if (text(input.params, "title")) pull.title = text(input.params, "title");
-      if (text(input.params, "body")) pull.body = text(input.params, "body");
+      if ("body" in input.params) pull.body = explicitText(input.params, "body") ?? "";
       const state = text(input.params, "issueState");
       if (state === "open" || state === "closed") pull.state = state;
       return { status: "AVAILABLE", operation: op, pull };
@@ -399,8 +407,8 @@ export async function runRealNativeGit(input: NativeGitInput & {
       token: input.token,
       fullName: input.fullName,
       number: num(input.params, "number"),
-      title: text(input.params, "title") || undefined,
-      body: text(input.params, "body") || undefined,
+      title: explicitText(input.params, "title"),
+      body: explicitText(input.params, "body"),
       state,
       fetchImpl,
     });
@@ -443,8 +451,8 @@ export async function runRealNativeGit(input: NativeGitInput & {
       token: input.token,
       fullName: input.fullName,
       prNumber: num(input.params, "prNumber"),
-      title: text(input.params, "title") || undefined,
-      body: text(input.params, "body") || undefined,
+      title: explicitText(input.params, "title"),
+      body: explicitText(input.params, "body"),
       state,
       fetchImpl,
     });

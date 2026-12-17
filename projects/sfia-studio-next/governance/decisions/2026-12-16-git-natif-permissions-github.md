@@ -23,7 +23,7 @@ Profil GitHub App inchangé (Contents, Pull requests, Actions, Workflows, Issues
 
 - **Publications Studio** : l'onglet ne liste que les documents internes effectivement publiés via le propriétaire D7 (`document_publication_refs`). Les fichiers Git génériques (`git_native` / `put_file` seul) n'y figurent pas.
 - **Publication documentaire** : `publish_document_revision` dans `git_native` réutilise `preparePublication` / `authorizePublication` / `dispatchPublication` ; pas de second index.
-- **Réconciliation Atlas V2** : rattachement DB idempotent sans nouveau commit GitHub ; `effect_attempt_id` nul autorisé avec provenance explicite ; exécution RECETTE soumise à un gate distinct.
+- **Réconciliation Atlas V2** : rattachement DB idempotent sans nouveau commit GitHub ; `effect_attempt_id` nul autorisé pour une publication **historique réconciliée** lorsque la provenance Studio est attestée (traces historiques ou décision courante `GIT_PUBLICATION_HISTORICAL_ATTACH`) ; la voie **nominale** exige toujours une tentative D7 `COMPLETED` ; exécution RECETTE soumise à un gate distinct.
 - **Cycles de vie Git** : suppression fichier, déplacement atomique (Git Data), suppression de branche, mise à jour issue/PR, jobs/steps Actions, extraction bornée des logs ZIP.
 - **Statuts de commit** : check-runs et combined legacy distingués ; `pending` legacy sans statuts détaillés n'est pas une preuve de blocage.
 
@@ -33,7 +33,7 @@ Profil GitHub App inchangé (Contents, Pull requests, Actions, Workflows, Issues
 Transcription du candidat de complétion, sans nouvelle doctrine.
 
 - `publish_document_revision` prépare une publication D7. Il ne crée pas de HumanDecision. Un `mandateStatement` d'outil est ignoré comme autorité. Le dispatch n'a lieu que si un mandat `GIT_PUBLICATION_MANDATE` applicable existe déjà.
-- La réconciliation n'inscrit une référence que si le contenu, le blob, le dépôt rattaché et une tentative D7 `COMPLETED` concordent. Un statut MERGED ou un SHA de merge déclaré par l'appelant est refusé s'il n'est pas observé. Sans tentative D7, le motif est `STUDIO_PROVENANCE_NOT_AVAILABLE` : le cas Atlas V2 reste bloqué tant que cette provenance n'est pas démontrée. Aucune exécution RECETTE.
+- La réconciliation distingue publication **nominale** (tentative D7 `COMPLETED` sur le même commit) et publication **historique réconciliée** (preuves Studio historiques ou confirmation Pilote `GIT_PUBLICATION_HISTORICAL_ATTACH`, `effect_attempt_id` nul si honnête). Un statut MERGED ou un SHA de merge déclaré par l'appelant est toujours refusé s'il n'est pas observé sur GitHub. L'égalité de contenu seule ne suffit pas. Verrou d'idempotence sur l'identité stable document/révision/chemin/commit (pas seulement `correlationKey`). Aucune exécution RECETTE dans ce cycle.
 - Cycles ajoutés ou complétés : suppression et déplacement de fichier, suppression de branche, mise à jour d'issue (titre, corps, état, labels, assignations sans effacement implicite), mise à jour de PR, commentaires et reviews de PR, jobs d'un run par tentative, logs ZIP, lecture d'artefact textuel ou archive, expiration distinguée.
 - Check runs et commit statuses sont restitués sans hiérarchie. `legacyCombinedPendingWithoutStatuses` signale un combined `pending` sans statuts détaillés, sans en faire un blocage ni une autorisation.
 - Preuve de ce complément : tests unitaires ciblés et `git-collaboration.pg.test.ts` (93 PASS) sur PostgreSQL DEV. Pas de retest LIVE/REAL Atlas. NO RELEASE.

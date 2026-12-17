@@ -5,7 +5,7 @@ import {
   type GitHubAppLoadedCredentials,
   parseFullName,
 } from "./github-app-config";
-import { extractZipLogExcerpt } from "./github-actions-zip-logs";
+import { extractZipLogExcerpt, MAX_ARCHIVE_BYTES } from "./github-actions-zip-logs";
 
 export type GitHubAppIdentity = {
   id: number;
@@ -36,7 +36,7 @@ export type GitHubFetch = typeof fetch;
 
 const API = "https://api.github.com";
 
-function mapGitHubHttpError(status: number, bodyText: string): StudioError {
+export function mapGitHubHttpError(status: number, bodyText: string): StudioError {
   const snippet = bodyText.slice(0, 180).replace(/\s+/g, " ");
   if (status === 401 || status === 403) {
     return new StudioError("ACCESS_DENIED", `GitHub FORBIDDEN/UNAUTHORIZED (${status})`, {
@@ -55,11 +55,50 @@ function mapGitHubHttpError(status: number, bodyText: string): StudioError {
       { httpStatus: 503 },
     );
   }
+  if (status === 410) {
+    return new StudioError("NOT_FOUND", `GitHub ressource expirée ou retirée (${status})`, {
+      httpStatus: 410,
+    });
+  }
   return new StudioError(
     "AMBIGUOUS",
     `GitHub réponse non qualificable (${status})`,
     { httpStatus: 409 },
   );
+}
+
+/** Percent-encode each path segment for GitHub Contents and Git Data APIs. */
+export function encodeGitHubRepoPath(path: string): string {
+  const trimmed = path.replace(/^\/+/, "").replace(/\/+$/, "");
+  return trimmed
+    ? trimmed
+        .split("/")
+        .filter(Boolean)
+        .map((seg) => encodeURIComponent(seg))
+        .join("/")
+    : "";
+}
+
+export function contentsApiPath(fullName: string, path: string): string {
+  const { owner, name } = parseFullName(fullName);
+  const encoded = encodeGitHubRepoPath(path);
+  const segment = encoded ? `/${encoded}` : "";
+  return `/repos/${owner}/${name}/contents${segment}`;
+}
+
+export function gitRefApiPath(fullName: string, refSuffix: string): string {
+  const { owner, name } = parseFullName(fullName);
+  const normalized = refSuffix.replace(/^\/+/, "");
+  if (normalized.startsWith("heads/")) {
+    const branch = normalized.slice("heads/".length);
+    return `/repos/${owner}/${name}/git/refs/heads/${encodeURIComponent(branch)}`;
+  }
+  const encoded = normalized
+    .split("/")
+    .filter((part) => part.length > 0)
+    .map((seg) => encodeURIComponent(seg))
+    .join("/");
+  return `/repos/${owner}/${name}/git/refs/${encoded}`;
 }
 
 export async function ghJson<T>(
@@ -380,16 +419,6 @@ type GitHubContentsItem = {
   type?: string;
 };
 
-function contentsApiPath(fullName: string, path: string): string {
-  const { owner, name } = parseFullName(fullName);
-  const trimmed = path.replace(/^\/+/, "").replace(/\/+$/, "");
-  const encoded = trimmed
-    ? trimmed.split("/").filter(Boolean).map((seg) => encodeURIComponent(seg)).join("/")
-    : "";
-  const segment = encoded ? `/${encoded}` : "";
-  return `/repos/${owner}/${name}/contents${segment}`;
-}
-
 /** List immediate children of a directory via GitHub Contents API (non-recursive). */
 export async function fetchDirectoryListing(
   installationToken: string,
@@ -472,7 +501,7 @@ export async function fetchFileContentUtf8(
     content?: string;
     sha?: string;
     path?: string;
-  }>(fetchImpl, `/repos/${owner}/${name}/contents/${path.replace(/^\/+/, "")}?${q}`, {
+  }>(fetchImpl, `${contentsApiPath(fullName, path)}?${q}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${installationToken}` },
   });
@@ -602,7 +631,7 @@ export async function createFileContents(input: {
   let existingSha: string | undefined;
   try {
     const probe = await fetchImpl(
-      `${API}/repos/${owner}/${name}/contents/${path}?${q}`,
+      `${API}${contentsApiPath(input.fullName, path)}?${q}`,
       {
         method: "GET",
         signal: ctrl.signal,
@@ -633,7 +662,7 @@ export async function createFileContents(input: {
   const raw = await ghJson<{
     content?: { sha?: string };
     commit?: { sha?: string };
-  }>(fetchImpl, `/repos/${owner}/${name}/contents/${path}`, {
+  }>(fetchImpl, contentsApiPath(input.fullName, path), {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${input.token}`,
@@ -675,7 +704,7 @@ export async function deleteFileContents(input: {
   }
   const raw = await ghJson<{ commit?: { sha?: string } }>(
     fetchImpl,
-    `/repos/${owner}/${name}/contents/${path}`,
+    contentsApiPath(input.fullName, path),
     {
       method: "DELETE",
       headers: {
@@ -707,7 +736,7 @@ export async function deleteGitRef(input: {
   const { owner, name } = parseFullName(input.fullName);
   const branch = input.branch.replace(/^refs\/heads\//, "");
   const ref = `heads/${branch}`;
-  await ghJson<unknown>(fetchImpl, `/repos/${owner}/${name}/git/refs/${ref}`, {
+  await ghJson<unknown>(fetchImpl, gitRefApiPath(input.fullName, ref), {
     method: "DELETE",
     headers: { Authorization: `Bearer ${input.token}` },
   });
@@ -736,18 +765,17 @@ export async function moveFileAtomic(input: {
   const headSha = await fetchRefSha(input.token, input.fullName, branch, fetchImpl);
   const source = await ghJson<{ sha?: string; content?: string }>(
     fetchImpl,
-    `/repos/${owner}/${name}/contents/${fromPath}?ref=${encodeURIComponent(branch)}`,
+    `${contentsApiPath(input.fullName, fromPath)}?ref=${encodeURIComponent(branch)}`,
     { method: "GET", headers: { Authorization: `Bearer ${input.token}` } },
   );
   if (!source.sha) {
     throw new StudioError("NOT_FOUND", "Fichier source introuvable", { httpStatus: 404 });
   }
   try {
-    await ghJson(
-      fetchImpl,
-      `/repos/${owner}/${name}/contents/${toPath}?ref=${encodeURIComponent(branch)}`,
-      { method: "GET", headers: { Authorization: `Bearer ${input.token}` } },
-    );
+    await ghJson(fetchImpl, `${contentsApiPath(input.fullName, toPath)}?ref=${encodeURIComponent(branch)}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${input.token}` },
+    });
     throw new StudioError("CONFLICT", "Destination déjà occupée — refus d'écrasement implicite", {
       httpStatus: 409,
     });
@@ -800,7 +828,7 @@ export async function moveFileAtomic(input: {
     throw new StudioError("AMBIGUOUS", "Commit de déplacement illisible", { httpStatus: 409 });
   }
 
-  await ghJson(fetchImpl, `/repos/${owner}/${name}/git/refs/heads/${branch}`, {
+  await ghJson(fetchImpl, gitRefApiPath(input.fullName, `heads/${branch}`), {
     method: "PATCH",
     headers: {
       Authorization: `Bearer ${input.token}`,
@@ -817,6 +845,7 @@ export async function updateIssueRemote(input: {
   fullName: string;
   number: number;
   title?: string;
+  /** undefined = unchanged ; string (including empty) = explicit value */
   body?: string;
   state?: "open" | "closed";
   fetchImpl?: GitHubFetch;
@@ -824,9 +853,9 @@ export async function updateIssueRemote(input: {
   const fetchImpl = input.fetchImpl ?? fetch;
   const { owner, name } = parseFullName(input.fullName);
   const payload: Record<string, string> = {};
-  if (input.title != null) payload.title = input.title;
-  if (input.body != null) payload.body = input.body;
-  if (input.state != null) payload.state = input.state;
+  if (input.title !== undefined) payload.title = input.title;
+  if (input.body !== undefined) payload.body = input.body;
+  if (input.state !== undefined) payload.state = input.state;
   return (
     (await ghJson<Record<string, unknown>>(fetchImpl, `/repos/${owner}/${name}/issues/${input.number}`, {
       method: "PATCH",
@@ -851,9 +880,9 @@ export async function updatePullRequestRemote(input: {
   const fetchImpl = input.fetchImpl ?? fetch;
   const { owner, name } = parseFullName(input.fullName);
   const payload: Record<string, string> = {};
-  if (input.title != null) payload.title = input.title;
-  if (input.body != null) payload.body = input.body;
-  if (input.state != null) payload.state = input.state;
+  if (input.title !== undefined) payload.title = input.title;
+  if (input.body !== undefined) payload.body = input.body;
+  if (input.state !== undefined) payload.state = input.state;
   return (
     (await ghJson<Record<string, unknown>>(
       fetchImpl,
@@ -1002,6 +1031,44 @@ export async function readWorkflowArtifact(input: {
   }
 }
 
+async function readResponseBodyBounded(response: Response, maxBytes: number): Promise<Buffer> {
+  const lengthHeader = response.headers.get("content-length");
+  if (lengthHeader) {
+    const declared = Number(lengthHeader);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      throw new StudioError("AMBIGUOUS", "Archive Actions trop volumineuse — téléchargement refusé.", {
+        httpStatus: 409,
+      });
+    }
+  }
+  if (!response.body) {
+    const buf = Buffer.from(await response.arrayBuffer());
+    if (buf.length > maxBytes) {
+      throw new StudioError("AMBIGUOUS", "Archive Actions trop volumineuse — téléchargement refusé.", {
+        httpStatus: 409,
+      });
+    }
+    return buf;
+  }
+  const reader = response.body.getReader();
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value?.length) continue;
+    total += value.length;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new StudioError("AMBIGUOUS", "Archive Actions trop volumineuse — téléchargement refusé.", {
+        httpStatus: 409,
+      });
+    }
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks);
+}
+
 async function fetchActionsLogBytes(input: {
   token: string;
   urlPath: string;
@@ -1028,7 +1095,7 @@ async function fetchActionsLogBytes(input: {
   if (!response.ok) {
     throw mapGitHubHttpError(response.status, await response.text());
   }
-  return Buffer.from(await response.arrayBuffer());
+  return readResponseBodyBounded(response, MAX_ARCHIVE_BYTES);
 }
 
 /** GitHub returns 302 then a zip archive, or sometimes plain text. */
