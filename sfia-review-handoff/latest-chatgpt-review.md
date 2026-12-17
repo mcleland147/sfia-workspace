@@ -1,210 +1,169 @@
-# Review Pack FULL — restauration conversationnelle Nora
+# Review Pack FULL — diagnostic des capacités Git natives
 
-**Date/heure (Europe/Paris)** : 2026-12-16 23:15:03 CET
-**Cycle** : 8 — Delivery / RUN — Critical
-**delivery_id** : GIT-NATIVE-CONVERSATION-RESTORE-20261216
-**Branche** : fix/next-git-native-capabilities
-**HEAD** : 9e955ecb71700edbde5788e72d1f98bd0a7ae1cb
-**Parent** : d55b2aca28a54374dde5f22b5f041e39835e1d2f
-**Base** : bd519c686e979dd443af065a58e191be86b9f1c1
-**origin/main** : c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4
-**BUILD** : NnHPUHrRKpb6kOeLEVHr-
-**DEV** : http://127.0.0.1:3100 login 200, build id présent dans la page
-**RECETTE** : http://127.0.0.1:3200 login 200, même SHA et même build id
-**Sauvegarde** : recette-pre-nora-restore-9e955ecb7-20261216T221343Z.dump
-**SHA-256** : 318918c0c72f46652b14e4f1a30c8f9469c91823edb2941f376351239d4ea825
-**Données** : 35 projets, 1128 messages, inchangés. Atlas et AtelierFlux non réécrits.
-**Push projet** : non
+**Date/heure (Europe/Paris)** : 2026-12-17 05:32:57 CET
+**Cycle** : 9 — QA / validation, diagnostic causal
+**Profil** : Critical
+**Typologie** : EVOL, investigation seulement
+**Produit** : SFIA Studio Next
+**Campagne** : N08 Atlas, sous-parcours Git de N04
+**Verdict** : READY FOR MORRIS ARBITRATION — DIAGNOSTIC COMPLETE
 
-## Verdict
-
-**READY FOR MORRIS RECETTE ACCEPTANCE — NORA LIVE RESTORED**
-
-## Cause racine
-
-Les tours RECETTE du 16/12 à 22:06 UTC (`op_4e387bfe`, `op_75ef21a4`, build `G7KOcrVluT7jVB3EjR8bT`) passent de la sélection d'outils à `turn_status=UNKNOWN` en moins d'une seconde, sans `provider_attempt`.
-
-`git_native` déclarait `payload: z.record(z.string(), z.unknown())` et l'outil est construit avec `strict: true`. Le SDK lève, avant l'appel réseau :
-
-`Unable to convert the provided Zod schema to JSON Schema. Upstream helper error: Object schema at properties/payload must set additionalProperties: false to be compatible with strict Structured Outputs.`
-
-L'interface affichait « Limite » parce que le statut est `UNKNOWN`, et « La réponse de Nora a été interrompue » parce que tout message assistant vide en `UNKNOWN` réutilisait la phrase d'interruption.
-
-## Correction
-
-Paramètres explicites et nullables. Le schéma strict se construit. Un statut `UNKNOWN` ou `FAILED` sans texte dit que Nora n'a pas pu produire de réponse utilisable. Une interruption reste réservée au statut `INTERRUPTED`.
-
-## Preuves
-
-Déterministe : `tests/unit/git-native-schema.test.ts` — l'ancien schéma lève `additionalProperties: false`, le nouveau se construit.
-
-LIVE fournisseur, modèle `gpt-6-luna`, outil `git_native` exposé, aucun appel d'outil :
-- premier tour : `ok`
-- second tour : `ok`
-
-Pas de tour HTTP authentifié : `STUDIO_DEV_TEST_LOGIN=0` des deux côtés, et l'historique Atlas / AtelierFlux ne devait pas être modifié. Le login 200 n'est pas la preuve conversationnelle.
+Ce cycle n'implémente rien. Aucun fichier projet n'est modifié. Aucune mutation GitHub, aucun workflow, aucun redéploiement.
 
 ## Instruction ChatGPT obligatoire
 
 > **Instruction ChatGPT obligatoire :**
 >
-> Consulter `sfia/review-handoff` · `sfia-review-handoff/latest-chatgpt-review.md`.
-> Vérifier HEAD `9e955ecb7`, parent `d55b2aca2`, BUILD `NnHPUHrRKpb6kOeLEVHr-` sur :3100 et :3200, la cause `additionalProperties: false`, les deux réponses LIVE `ok`, 35 projets et 1128 messages, et l'absence de push projet.
-> Ne pas clôturer N08.
-> Handoff incomplet : **REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING**.
+> Avant de répondre à Morris, consulter la branche `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`.
+> Vérifier le cycle 9, le profil Critical, le candidat `9e955ecb71700edbde5788e72d1f98bd0a7ae1cb`, le main `2f075779b77af35524445ef643998c69caa745c5`, la source documentaire `1ef7ba4a818a1bfbb495839fe843641e78f591ec`, l'absence de diff projet, et la distinction entre causes CONFIRMED et hypothèses.
+> Produire une synthèse d'arbitrage. Ne pas transformer les recommandations en décisions. Ne pas générer de prompt d'implémentation avant le périmètre validé par Morris.
+> Handoff absent ou incomplet : **REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING**.
 > Distant non à jour : **REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED**.
+> Le rapport Cursor seul ne remplace pas le handoff Git.
 
-## Diff
+## Git Truth
 
-```diff
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 4444c5f09..3dc98de6a 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,4 +1,8 @@
--## ÉTAT COURANT — 16/12/2026 — Git natif : mise à jour de fichiers, jeton d'installation, logs Actions
-+## ÉTAT COURANT — 16/12/2026 — restauration conversationnelle Nora
-+
-+delivery_id GIT-NATIVE-CONVERSATION-RESTORE-20261216. Cause : `git_native` déclarait `payload` comme objet libre (`z.record` / `z.unknown`). Le SDK refuse ce schéma en mode strict avant l'appel fournisseur (`additionalProperties: false`). Le tour tombe en `UNKNOWN` et l'interface disait « interrompue ». Correction : paramètres explicites nullables. Un échec `UNKNOWN` ou `FAILED` sans texte n'est plus libellé comme une interruption. Preuve fournisseur : deux tours `gpt-6-luna` avec l'outil exposé, réponse `ok`. RECETTE et DEV à reconstruire sur ce SHA. NO RELEASE.
-+
-+## ÉTAT HISTORIQUE — 16/12/2026 — Git natif : mise à jour de fichiers, jeton d'installation, logs Actions
+| Référence | Valeur |
+| --- | --- |
+| Worktree analysé | `/Users/morris/Projects/sfia-wt-next-git-native-capabilities` |
+| Branche | `fix/next-git-native-capabilities` |
+| HEAD local | `9e955ecb71700edbde5788e72d1f98bd0a7ae1cb` |
+| Parent | `d55b2aca28a54374dde5f22b5f041e39835e1d2f` |
+| Base historique du lot | `bd519c686e979dd443af065a58e191be86b9f1c1` |
+| Merge-base avec origin/main | `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` |
+| origin/main après fetch | `2f075779b77af35524445ef643998c69caa745c5` (merge métier #710) |
+| Branche candidate poussée | non |
+| docs/next-n08-entry | `1ef7ba4a818a1bfbb495839fe843641e78f591ec` |
+| RECETTE servie | SHA `9e955ecb7`, BUILD `NnHPUHrRKpb6kOeLEVHr-`, worktree `sfia-wt-git-native-recette-d55b2aca2`, port 3200 |
+| DEV observable | même SHA et même BUILD, port 3100 |
+| git status | uniquement `.tmp-sfia-review/` non suivi |
 
- delivery_id GIT-NATIVE-CAPABILITIES-20261216. Suite du HEAD `e354ff8ad`. `createFileContents` met à jour un fichier existant. `createInstallationAccessToken` n'épingle plus le dépôt sandbox ni un sous-ensemble lecture. `assertSandboxRepoInList` n'est plus appelé à l'autorisation. Les logs Actions suivent la redirection et acceptent le zip GitHub. Livraison DEV :3100 et RECETTE :3200 du même SHA après build. RECETTE précédente sauvegardée. NO RELEASE. Aucune mutation GitHub métier.
+Le candidat des observations Atlas est identifié : RECETTE et le HEAD local sont le même commit `9e955ecb7`. Le correctif de schéma `git_native` (ATLAS-010) est inclus. Il n'est pas rouvert.
 
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/git-native-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/git-native-tool.ts
-index 133137002..5e6089cde 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/git-native-tool.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/git-native-tool.ts
-@@ -7,7 +7,50 @@ import type { GitToolScope } from "./git-read-tools";
+## Sources
 
- export const GIT_NATIVE_TOOL = "git_native" as const;
+CKI du cycle 9 : absent des pilotes consultés. Orientation sans autorité : campagne Atlas au commit documentaire `1ef7ba4a`, décision locale `governance/decisions/2026-12-16-git-natif-permissions-github.md` sur le candidat, matrice historique du 22/11 (non preuve de couverture actuelle), code du HEAD `9e955ecb7`.
 
--const payloadSchema = z.record(z.string(), z.unknown()).optional();
-+/** Strict object: OpenAI rejects z.record / z.unknown under strict tools. */
-+export const gitNativeParameterSchema = z.object({
-+  repositoryId: z.string(),
-+  operation: z.enum(NATIVE_GIT_OPERATIONS),
-+  branch: z.string().nullable(),
-+  fromSha: z.string().nullable(),
-+  path: z.string().nullable(),
-+  message: z.string().nullable(),
-+  content: z.string().nullable(),
-+  expectedHeadSha: z.string().nullable(),
-+  title: z.string().nullable(),
-+  head: z.string().nullable(),
-+  base: z.string().nullable(),
-+  body: z.string().nullable(),
-+  prNumber: z.number().nullable(),
-+  expectedBaseSha: z.string().nullable(),
-+  number: z.number().nullable(),
-+  event: z.string().nullable(),
-+  workflow: z.string().nullable(),
-+  ref: z.string().nullable(),
-+  runId: z.number().nullable(),
-+});
-+
-+function paramsFrom(args: z.infer<typeof gitNativeParameterSchema>): Record<string, unknown> {
-+  return {
-+    branch: args.branch,
-+    fromSha: args.fromSha,
-+    path: args.path,
-+    message: args.message,
-+    content: args.content,
-+    expectedHeadSha: args.expectedHeadSha,
-+    title: args.title,
-+    head: args.head,
-+    base: args.base,
-+    body: args.body,
-+    prNumber: args.prNumber,
-+    expectedBaseSha: args.expectedBaseSha,
-+    number: args.number,
-+    event: args.event,
-+    workflow: args.workflow,
-+    ref: args.ref,
-+    runId: args.runId,
-+  };
-+}
+ENV-01 : N/A, lecture seule. Aucun service démarré, aucune écriture.
 
- /**
-  * One Nora tool, one operation enum. Branch, file, PR and merge use the
-@@ -21,15 +64,11 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
-       "Opération Git native sur un dépôt rattaché au projet. " +
-       "GitHub applique les permissions. Ne pas inventer un succès si le statut n'est pas AVAILABLE. " +
-       `Opérations: ${NATIVE_GIT_OPERATIONS.join(", ")}. ` +
--      "create_branch: payload.branch + payload.fromSha. put_file: path, branch, message, content. " +
-+      "create_branch: branch + fromSha. put_file: path, branch, message, content. " +
-       "create_pull_request: title, head, base, body. merge_pull_request: prNumber, expectedHeadSha. " +
-       "comment_pull_request / review_pull_request: prNumber, body. " +
-       "Issues: title, body, number. Actions: workflow, ref, runId.",
--    parameters: z.object({
--      repositoryId: z.string(),
--      operation: z.enum(NATIVE_GIT_OPERATIONS),
--      payload: payloadSchema,
--    }),
-+    parameters: gitNativeParameterSchema,
-     execute: async (args) => {
-       const sources = await listProjectGitSources(scope.pilotId, scope.projectId);
-       const source = sources.find(
-@@ -43,7 +82,7 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
-         };
-       }
-       const provider = resolveGitHubProvider();
--      const params = args.payload ?? {};
-+      const params = paramsFrom(args);
-       if (args.operation === "create_branch") {
-         const created = await provider.createBranch(
-           scope.pilotId,
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 2b9d81437..e42372c81 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -596,7 +596,9 @@ export async function listMessages(pilotId: string, preparationId: string) {
-         ...m,
-         content: "",
-         systemNotice:
--          "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
-+          m.status === "INTERRUPTED"
-+            ? "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange."
-+            : "Nora n'a pas pu produire de réponse utilisable. Vous pouvez reprendre votre échange.",
-         ...activity,
-       };
-     }
-diff --git a/projects/sfia-studio-next/web/tests/unit/git-native-schema.test.ts b/projects/sfia-studio-next/web/tests/unit/git-native-schema.test.ts
-new file mode 100644
-index 000000000..c3299f7bb
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/git-native-schema.test.ts
-@@ -0,0 +1,32 @@
-+import { describe, expect, it } from "vitest";
-+import { tool } from "@openai/agents";
-+import { z } from "zod";
-+import { gitNativeParameterSchema } from "@/domains/conversation/git-native-tool";
-+
-+describe("git_native strict schema", () => {
-+  it("rejects a free-form payload and accepts the explicit parameter object", () => {
-+    const loose = z.object({
-+      repositoryId: z.string(),
-+      operation: z.string(),
-+      payload: z.record(z.string(), z.unknown()),
-+    });
-+    expect(() =>
-+      tool({
-+        name: "git_native",
-+        description: "test",
-+        strict: true,
-+        parameters: loose,
-+        execute: async () => "ok",
-+      }),
-+    ).toThrow(/additionalProperties: false/);
-+    expect(() =>
-+      tool({
-+        name: "git_native",
-+        description: "test",
-+        strict: true,
-+        parameters: gitNativeParameterSchema,
-+        execute: async () => "ok",
-+      }),
-+    ).not.toThrow();
-+  });
-+});
-```
+Lecture base RECETTE, SELECT seulement : `document_publication_refs` compte 4 lignes, toutes `PR_OPEN`. Aucune ne porte le chemin `dossier-architecture-fonctionnelle/v2.md` ni le SHA `58d66a42`.
+
+## Synthèse
+
+La publication Git de la V2 a réussi sur GitHub. L'onglet Publications Studio est vide pour ce document parce que cet onglet ne lit que `document_publication_refs`, et cette publication n'y a pas été écrite. Le parcours `git_native` ne crée pas cette ligne. Ce n'est pas un filtre d'affichage qui cacherait une référence existante.
+
+Les opérations que Nora a dites indisponibles (suppression de fichier, suppression de branche, modification de titre d'issue) ne figurent pas dans `NATIVE_GIT_OPERATIONS`. Ce n'est pas un refus GitHub observé.
+
+Les logs Actions sont bien une archive ZIP. Le code la reconnaît puis renvoie `logExcerpt=null` et `truncated=true` sans extraire de texte. Il n'existe pas d'opération qui liste les jobs et les étapes.
+
+L'hésitation au merge de la PR #710 n'est pas un blocage applicatif du merge. L'outil de statut renvoie à la fois les check runs et l'ancien combined status. Nora a pondéré un `pending` historique. Le merge a ensuite réussi.
+
+## AXE 1 — ATLAS-011
+
+**Constat.** V2 publiée, PR #710 fusionnée, commit `58d66a42`, merge `2f075779`. Onglet Publications Studio vide.
+
+**Attendu.** Historique du projet : document, révision, dépôt, chemin, commit, PR, statut.
+
+**Code.** `listProjectPublications` dans `publication-projection-service.ts` joint `documentPublicationRefs` au dépôt et à l'effet, filtré par projet et pilote (lignes 46–64). L'insertion se fait dans `effect-service.ts` lors du dispatch documentaire D7 (insert vers la ligne 615), avec `documentId` et `revisionId`. `git_native` / `put_file` écrit le fichier via l'API Contents et ne touche pas `documentPublicationRefs`.
+
+**Preuve base.** 0 ligne pour ce chemin ou ce SHA. Les 4 références existantes sont d'autres publications `PR_OPEN`. L'onglet n'a donc rien à projeter pour la V2.
+
+**Cause.** CONFIRMED. Absence de persistance sur le parcours utilisé, pas une projection qui écarte une ligne existante. PROBABLE : le parcours réel a été `git_native`, qui contourne D7. Le succès GitHub ne crée pas la preuve Studio.
+
+**Ne pas faire dans un correctif.** Republier le fichier. Inventer une provenance. Créer un second index.
+
+**Options.**
+
+1. Correction : si l'effet est la publication d'une révision D4, le faire passer par le dispatch D7 existant, qui écrit déjà la référence. Les fichiers Git sans document interne restent hors de cet onglet.
+2. Réconciliation ponctuelle, séparée : rattacher `58d66a42` et la PR #710 à la révision V2 déjà en base, sans nouveau commit, seulement si l'identité document/révision/dépôt est retrouvée sans ambiguïté.
+3. Étendre `git_native` pour écrire aussi les références : non recommandé. Cela dupliquerait D7 et mélangerait fichier générique et publication de document.
+
+**Recommandation.** Option 1 pour la suite, option 2 seulement sur GO explicite de réconciliation. Priorité haute pour la traçabilité, pas pour refaire le merge.
+
+**Acceptation.** Une publication de révision D4 crée une ligne visible, avec chemin, SHA et PR. Un `put_file` générique n'apparaît pas comme publication Studio. La V2 déjà mergée n'est réaffichée que si la réconciliation est décidée et non ambiguë.
+
+## AXE 2 — ATLAS-012, 013, 014
+
+**Constat.** Création et modification de fichier réussies. Suppression de fichier, déplacement, suppression de branche et changement de titre d'issue déclarés indisponibles par Nora.
+
+**Code.** `NATIVE_GIT_OPERATIONS` (`native-git-operations.ts`, lignes 4–23) contient `put_file`, pas de suppression de contenu, pas de suppression de ref, pas de `PATCH` d'issue. `createFileContents` crée ou met à jour avec le sha du blob. Il ne déplace pas.
+
+**Cause.** CONFIRMED pour l'absence d'outil. Nora a décrit la surface réelle. Aucun refus GitHub n'est attesté pour ces trois demandes. Le déplacement n'a pas été exécuté : NOT PROVEN, et non implémenté comme opération unique.
+
+**Inventaire court du schéma `git_native`.**
+
+| Opération | État |
+| --- | --- |
+| create_branch, put_file, create_pull_request, merge_pull_request | Dans le schéma. put_file et merge prouvés LIVE/REAL sur Atlas. |
+| comment_pull_request, review_pull_request | Dans le schéma. Commentaire d'issue prouvé. Review de PR déclarée dans la campagne, pas ré-auditée ici. |
+| list_issues, create_issue, comment_issue | Dans le schéma. Création et commentaire #711 prouvés. |
+| list_workflows, list_workflow_runs, dispatch, rerun, cancel | Dans le schéma. Rerun du run 178 prouvé. Dispatch et cancel déclarés par Nora, pas prouvés en usage réel. |
+| read_workflow_logs | Implémenté, résultat inexploitable si ZIP. |
+| list_artifacts, list_deployments, read_repository | Dans le schéma. Liste d'artefacts vide observée, ce n'est pas un échec. |
+| Suppression de fichier, déplacement, suppression de branche, PATCH issue, fermeture d'issue, labels, jobs/steps | Absents du schéma. |
+
+Les lectures Git historiques (`read_git_file`, refs, commits, compare, statut) restent des outils séparés. Deux chemins d'écriture coexistent : D7 documentaire et `git_native`. Ce n'est pas un second provider. C'est un second contrat d'effet.
+
+**Options.** Ajouter trois opérations au même outil, sans nouveau moteur : suppression de fichier (API Contents DELETE avec sha), suppression de ref de branche (refus GitHub restitué tel quel si la branche est protégée), PATCH du titre d'issue. Le déplacement : un commit Git Data qui ajoute le nouveau chemin et supprime l'ancien, plutôt que deux appels dont le second peut échouer. Priorité moyenne, groupée. Pas d'allowlist nouvelle.
+
+## AXE 3 — ATLAS-015 et ATLAS-016
+
+**Constat.** Workflows et résultats globaux lus. Archive de logs reçue, texte non lu. Jobs et étapes non exploitables. Rerun du run 178 réussi.
+
+**Code.** `readWorkflowRunLogs` (`github-app-auth.ts`, lignes 678–696) suit la redirection puis, si le corps est un ZIP (`PK` ou content-type zip), retourne `format: "zip"`, `logExcerpt: null`, `truncated: true`. Aucune entrée de `NATIVE_GIT_OPERATIONS` n'appelle `/actions/runs/{id}/jobs`.
+
+**Cause.** CONFIRMED. Le ZIP est reconnu et non lu. L'absence de jobs/steps est une opération non implémentée, pas un refus d'accès observé. `truncated=true` avec excerpt null signifie « archive non extraite », pas « log tronqué après lecture ».
+
+**Risque.** Un extrait de log peut contenir des secrets ou des instructions. Le borner et le marquer comme contenu externe non fiable.
+
+**Recommandation.** Dans le même outil : lister les jobs et les steps du run ; pour un job en échec, extraire un extrait borné du fichier correspondant dans le ZIP, ou appeler le log de job s'il est disponible. Pas de plateforme d'observabilité. Priorité haute pour le diagnostic CI, parce que N08 et les réalisations Cursor en dépendent. Ne pas relancer de workflow pour le prouver.
+
+## AXE 4 — ATLAS-017
+
+**Constat.** Nora a hésité devant un combined status `pending`, puis a mergé #710 après GO Morris. Le merge a réussi.
+
+**Code.** `getCommitStatus` renvoie `combinedState`, les statuts legacy et les check runs, avec une note scriptée qui dit déjà que la mergeabilité n'est pas une autorisation. `merge_pull_request` appelle l'API de merge. Il n'y a pas de garde Studio qui interdit le merge quand le combined status est `pending`.
+
+**Cause.** PROBABLE pour l'interprétation : Nora a traité un statut legacy `pending` comme un blocage, alors que les check runs de la PR étaient terminés. CONFIRMED : le contrat d'outil juxtapose ces signaux sans dire lequel est actuel. Ce n'est pas un contrôle applicatif qui a empêché le merge. Le GO Morris n'a pas contourné une protection GitHub : GitHub a accepté la fusion.
+
+**Recommandation.** Préciser la restitution : check runs d'abord, combined status legacy signalé comme historique s'il n'a pas de statuts courants, mergeabilité GitHub séparée de l'autorisation du Pilote. Petit complément de contrat, pas une nouvelle règle de fusion. Priorité moyenne.
+
+## Challenge
+
+Les capacités natives réutilisent le provider et le rattachement projet. Elles ne réutilisent pas le propriétaire d'effet D7 pour une publication de document. C'est l'écart structurant.
+
+Il ne reste pas, dans ce périmètre, d'allowlist documentaire qui expliquerait ces anomalies. Les manques sont des opérations absentes ou des résultats non lus.
+
+Disproportionné maintenant : cloner l'API GitHub, un moteur d'observabilité, une réécriture du conducteur cognitif, une réconciliation automatique non demandée.
+
+Indispensable avant de faire piloter des réalisations Cursor par Nora : publications de documents traçables, lecture d'un échec CI au niveau du job, et une restitution de merge qui ne confond pas les signaux.
+
+## Matrice d'arbitrage
+
+| ID | Cause | Preuve | Options | Recommandation | Priorité | Complexité | Risque | Dépendances | Arbitrage Morris |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ATLAS-011 | CONFIRMED, pas de ligne `document_publication_refs` | SQL lecture seule + code D7 vs git_native | D7 pour les révisions ; réconciliation manuelle ; écrire depuis git_native | D7 pour la suite ; réconciliation seulement sur GO | Haute | Moyenne | Doublon si on republie | Identité révision V2 | Oui |
+| ATLAS-012 | CONFIRMED, opération absente | Schéma | DELETE Contents ; commit de déplacement | Ajouter au même outil | Moyenne | Moyenne | Effet partiel si deux appels | sha du blob | Oui |
+| ATLAS-013 | CONFIRMED, opération absente | Schéma + ref distante encore là | DELETE ref, refus GitHub restitué | Ajouter, sans suppression automatique | Moyenne | Faible | Branche protégée | Aucune | Oui |
+| ATLAS-014 | CONFIRMED, PATCH absent | Schéma + issue #711 | PATCH titre | Ajouter avec fermeture si le droit existe | Moyenne | Faible | Faible | Aucune | Oui |
+| ATLAS-015 | CONFIRMED, ZIP non extrait | Lignes 695–696 | Extrait borné du job en échec | Extraire, ne pas stocker l'archive | Haute | Moyenne | Secrets dans les logs | ATLAS-016 | Oui |
+| ATLAS-016 | CONFIRMED, pas d'endpoint jobs | Schéma | Lister jobs et steps | Même lot que 015 | Haute | Faible | Pagination | 015 | Oui |
+| ATLAS-017 | PROBABLE, lecture cognitive d'un statut legacy | Merge réussi + forme de getCommitStatus | Préciser le contrat d'outil | Restitution, pas une nouvelle garde | Moyenne | Faible | Sur-interdiction si on bloque sur pending | Aucune | Oui |
+
+## Macro-lot proposé
+
+Un seul lot : raccord des publications de documents au propriétaire D7, trois opérations de cycle de vie manquantes, lecture CI au grain job/log. La réconciliation de la V2 déjà mergée est un GO séparé, ou une tâche explicite du même lot si Morris veut la voir dans l'onglet sans republier.
+
+Hors lot : refonte cognitive, second moteur Git, observabilité générale, labels et assignations tant qu'un scénario ne les exige pas, dispatch/cancel tant qu'ils ne sont pas le blocage.
+
+N08 peut continuer sur la lecture et les effets déjà prouvés. G07 reste ouvert tant que l'onglet ne montre pas la publication. Ne pas clôturer N08.
+
+## Non-modification
+
+Aucun fichier sous `projects/` n'est modifié par ce cycle. Aucun test ajouté. Aucune migration. Aucun redémarrage. Aucune mutation GitHub. `git status` ne doit montrer que le review pack non suivi.
+
+Lint, build et tests d'implémentation : non exécutés, hors mandat.
+
+## Gates Morris
+
+Choisir le périmètre du lot. Décider si la V2 déjà publiée doit être rattachée sans nouveau commit. Ne pas traiter ce diagnostic comme une correction livrée.
