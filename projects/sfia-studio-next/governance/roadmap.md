@@ -2,7 +2,7 @@
 
 ## Checkpoint factuel — 17/12/2026 — livraison Git native DEV + RECETTE
 
-Candidat figé [`2b3c8771a`](https://github.com/mcleland147/sfia-workspace/commit/2b3c8771a7201fe5e3ee2728ab0fb4c4072ee001) sur `fix/next-git-native-capabilities`. Trajectoire : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS (reprise Morris en RECETTE), R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Capacités : autorité D7 sans mandat d'outil, réconciliation nominale et **historique réconciliée** (Option A — mécanisme livré, réconciliation effective Atlas V2 distincte, ATLAS-011 ouverte), cycles Git natifs, archives Actions bornées, encodage URL GitHub. Livraison ENV-01 DEV :3100 et RECETTE :3200 sur le même SHA/build qualifié ; données RECETTE préservées. Réception fonctionnelle Morris attendue en RECETTE. Les checkpoints ci-dessous restent historiques.
+Candidat de construction `fix/next-git-native-capabilities` (finition autonomie Nora, postérieur à `45e492382`). Trajectoire : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS, ATLAS-018 ouverte (retest LIVE/REAL Morris), R6 NOT STARTED, NO RELEASE, NOT ADOPTED. La publication documentaire native respecte la destination qualifiée, transmet l'autorité conversationnelle quel que soit l'outil, et distingue les opérations d'un même tour. Réconciliation effective Atlas V2 non faite (ATLAS-011 ouverte). Réception fonctionnelle Morris attendue en RECETTE après livraison ENV-01 de ce lot. Les checkpoints ci-dessous restent historiques.
 
 ## Checkpoint intégration TRA-01 — 15/12/2026
 

@@ -79,9 +79,6 @@ export function resolveQualifiedPublicationHead(input: {
   if (!designatedBase) return null;
   if (input.branchIsDestinationWhenHeadAbsent) return designatedBase;
   if (input.openPullRequest === false) return designatedBase;
-  if (input.openPullRequest !== true && designatedBase !== "main") {
-    return designatedBase;
-  }
   return null;
 }
 

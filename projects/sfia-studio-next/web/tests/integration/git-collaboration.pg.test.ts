@@ -3593,7 +3593,12 @@ describe("PostgreSQL ML4 publication integrity T01–T20 (SCRIPTED)", () => {
       ownerToken: newId("own"),
     });
 
-    const correlationKey = gitNativePublicationCorrelationKey(clientTurnKey);
+    const correlationKey = gitNativePublicationCorrelationKey({
+      clientTurnKey,
+      documentId,
+      revisionId,
+      targetPath: "atlas/n08-a01.md",
+    });
     const bridgePrep = await publishDocumentRevisionThroughD7({
       pilotId,
       projectId,
@@ -3678,6 +3683,122 @@ describe("PostgreSQL ML4 publication integrity T01–T20 (SCRIPTED)", () => {
       await db.select().from(effectAttempts).where(eq(effectAttempts.id, wrong.attemptId)).limit(1)
     )[0]!;
     expect(superseded.correlationKey).toContain("#superseded-");
+    expect(superseded.status).toBe("SUPERSEDED");
+    await expect(authzPub(pilotId, projectId, wrong)).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("N08-A17: deux publications du même tour gardent des corrélations distinctes", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("n08-a17");
+    const turn = newId("turn-a17");
+    const first = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/a17-one.md",
+      targetBranch: "main",
+      publicationBranch: "main",
+      openPullRequest: false,
+      correlationKey: gitNativePublicationCorrelationKey({
+        clientTurnKey: turn,
+        documentId,
+        revisionId,
+        targetPath: "docs/a17-one.md",
+      }),
+    });
+    const second = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/a17-two.md",
+      targetBranch: "main",
+      publicationBranch: "main",
+      openPullRequest: false,
+      correlationKey: gitNativePublicationCorrelationKey({
+        clientTurnKey: turn,
+        documentId,
+        revisionId,
+        targetPath: "docs/a17-two.md",
+      }),
+    });
+    expect(first.attemptId).not.toBe(second.attemptId);
+    expect(first.status).toBe("PREPARED");
+    expect(second.status).toBe("PREPARED");
+  });
+
+  it("N08-A19: préparations concurrentes — une corrélation active, historique SUPERSEDED", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("n08-a19");
+    const corr = newId("n08-a19");
+    const settled = await Promise.allSettled([
+      preparePublication({
+        pilotId,
+        projectId,
+        documentId,
+        revisionId,
+        repositoryId: repoId,
+        targetPath: "docs/a19-a.md",
+        targetBranch: "main",
+        correlationKey: corr,
+      }),
+      preparePublication({
+        pilotId,
+        projectId,
+        documentId,
+        revisionId,
+        repositoryId: repoId,
+        targetPath: "docs/a19-b.md",
+        targetBranch: "main",
+        correlationKey: corr,
+      }),
+    ]);
+    const rows = await db
+      .select()
+      .from(effectAttempts)
+      .where(and(eq(effectAttempts.pilotId, pilotId), eq(effectAttempts.projectId, projectId)));
+    const active = rows.filter((row) => row.correlationKey === corr);
+    expect(active).toHaveLength(1);
+    expect(active[0]!.status).toBe("PREPARED");
+    const superseded = rows.filter((row) => row.status === "SUPERSEDED");
+    expect(
+      superseded.length + settled.filter((item) => item.status === "rejected").length,
+    ).toBeGreaterThan(0);
+    if (superseded[0]) {
+      await expect(
+        authzPub(pilotId, projectId, { attemptId: superseded[0].id }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+    }
+  });
+
+  it("N08-A20: destination main explicite sans branche générée", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("n08-a20");
+    const prepared = await publishDocumentRevisionThroughD7({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/a20.md",
+      targetBranch: "main",
+      publicationBranch: null,
+      openPullRequest: null,
+      correlationKey: gitNativePublicationCorrelationKey({
+        clientTurnKey: newId("turn-a20"),
+        documentId,
+        revisionId,
+        targetPath: "docs/a20.md",
+      }),
+    });
+    expect(prepared.phase).toBe("PREPARED");
+    expect(prepared.publicationBranch).toBe("main");
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
+    )[0]!;
+    const plan = JSON.parse(row.planJson) as PublicationPlan;
+    expect(plan.steps).toEqual(["PUBLISH_FILE"]);
+    expect(plan.publicationBranch.startsWith("sfia/pub-")).toBe(false);
   });
 
   it("T13: timeout/lost ACK — succès seulement si effet réellement prouvé", async () => {

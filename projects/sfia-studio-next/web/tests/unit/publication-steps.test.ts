@@ -133,22 +133,29 @@ describe("resolveQualifiedPublicationHead", () => {
     ).toBe("docs/atlas-documentation");
   });
 
-  it("base non-main sans PR implicite → publish sur branche qualifiée", () => {
+  it("base seule sans signal de destination → null, quel que soit le nom", () => {
     expect(
       resolveQualifiedPublicationHead({
         designatedBase: "docs/atlas-documentation",
         openPullRequest: null,
       }),
-    ).toBe("docs/atlas-documentation");
-  });
-
-  it("main seul sans head → pas de substitution (correlation fallback aval)", () => {
+    ).toBeNull();
     expect(
       resolveQualifiedPublicationHead({
         designatedBase: "main",
         openPullRequest: null,
       }),
     ).toBeNull();
+  });
+
+  it("destination explicite main via git_native", () => {
+    expect(
+      resolveQualifiedPublicationHead({
+        designatedBase: "main",
+        openPullRequest: null,
+        branchIsDestinationWhenHeadAbsent: true,
+      }),
+    ).toBe("main");
   });
 });
 

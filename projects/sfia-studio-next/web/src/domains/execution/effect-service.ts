@@ -819,20 +819,6 @@ export async function preparePublication(input: {
   }
   const targetPath = policy.normalizedPath;
 
-  const prior = (
-    await db
-      .select()
-      .from(effectAttempts)
-      .where(
-        and(
-          eq(effectAttempts.pilotId, input.pilotId),
-          eq(effectAttempts.projectId, input.projectId),
-          eq(effectAttempts.correlationKey, input.correlationKey),
-        ),
-      )
-      .limit(1)
-  )[0];
-
   const { preparationId } = await assertDocumentForProject(
     input.pilotId,
     input.projectId,
@@ -931,48 +917,122 @@ export async function preparePublication(input: {
   };
   const fingerprint = publicationEffectFingerprint(plan);
 
-  if (prior) {
-    if (prior.fingerprint !== fingerprint) {
-      if (prior.status === "PREPARED") {
-        const supersededKey = `${prior.correlationKey}#superseded-${prior.id}`;
-        await db
+  try {
+    return await db.transaction(async (tx) => {
+      const current = (
+        await tx
+          .select()
+          .from(effectAttempts)
+          .where(
+            and(
+              eq(effectAttempts.pilotId, input.pilotId),
+              eq(effectAttempts.projectId, input.projectId),
+              eq(effectAttempts.correlationKey, input.correlationKey),
+            ),
+          )
+          .limit(1)
+      )[0];
+
+      if (current) {
+        if (current.fingerprint === fingerprint) {
+          return {
+            attemptId: current.id,
+            status: current.status,
+            idempotent: true as const,
+            fingerprint: current.fingerprint,
+            plan: JSON.parse(current.planJson) as PublicationPlan,
+            pathPolicy: policy,
+          };
+        }
+        if (current.status !== "PREPARED") {
+          throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
+            exposeMessage: true,
+          });
+        }
+        const supersededKey = `${current.correlationKey}#superseded-${current.id}`;
+        const released = await tx
           .update(effectAttempts)
-          .set({ correlationKey: supersededKey, updatedAt: new Date() })
-          .where(eq(effectAttempts.id, prior.id));
-      } else {
-        throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
-          exposeMessage: true,
-        });
+          .set({
+            correlationKey: supersededKey,
+            status: "SUPERSEDED",
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(effectAttempts.id, current.id),
+              eq(effectAttempts.status, "PREPARED"),
+              eq(effectAttempts.fingerprint, current.fingerprint),
+            ),
+          )
+          .returning({ id: effectAttempts.id });
+        if (released.length === 0) {
+          throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
+            exposeMessage: true,
+          });
+        }
       }
-    } else {
-      return {
-        attemptId: prior.id,
-        status: prior.status,
-        idempotent: true as const,
-        fingerprint: prior.fingerprint,
-        plan: JSON.parse(prior.planJson) as PublicationPlan,
-        pathPolicy: policy,
-      };
+
+      const attemptId = newId("efx");
+      const now = new Date();
+      await tx.insert(effectAttempts).values({
+        id: attemptId,
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        kind: "GIT_PUBLICATION",
+        status: "PREPARED",
+        correlationKey: input.correlationKey,
+        fingerprint,
+        planJson: JSON.stringify(plan),
+        resultJson: JSON.stringify({ policy }),
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      return { attemptId, status: "PREPARED" as const, fingerprint, plan, pathPolicy: policy };
+    });
+  } catch (e) {
+    if (e instanceof StudioError) throw e;
+    if (isUniqueViolation(e)) {
+      const again = (
+        await db
+          .select()
+          .from(effectAttempts)
+          .where(
+            and(
+              eq(effectAttempts.pilotId, input.pilotId),
+              eq(effectAttempts.projectId, input.projectId),
+              eq(effectAttempts.correlationKey, input.correlationKey),
+            ),
+          )
+          .limit(1)
+      )[0];
+      if (again && again.fingerprint === fingerprint) {
+        return {
+          attemptId: again.id,
+          status: again.status,
+          idempotent: true as const,
+          fingerprint: again.fingerprint,
+          plan: JSON.parse(again.planJson) as PublicationPlan,
+          pathPolicy: policy,
+        };
+      }
+      throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
+        exposeMessage: true,
+      });
     }
+    throw e;
   }
+}
 
-  const attemptId = newId("efx");
-  const now = new Date();
-  await db.insert(effectAttempts).values({
-    id: attemptId,
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    kind: "GIT_PUBLICATION",
-    status: "PREPARED",
-    correlationKey: input.correlationKey,
-    fingerprint,
-    planJson: JSON.stringify(plan),
-    resultJson: JSON.stringify({ policy }),
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  return { attemptId, status: "PREPARED" as const, fingerprint, plan, pathPolicy: policy };
+function isUniqueViolation(e: unknown): boolean {
+  const seen = new Set<unknown>();
+  let current: unknown = e;
+  while (current && typeof current === "object" && !seen.has(current)) {
+    seen.add(current);
+    if ("code" in current && String((current as { code: unknown }).code) === "23505") return true;
+    current = "cause" in current ? (current as { cause: unknown }).cause : null;
+  }
+  return false;
 }
 
 export async function authorizePublication(input: {

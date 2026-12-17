@@ -145,6 +145,7 @@ import {
   documentProposalIsolationReason,
   effectIntents,
   extractKnowledgeProposals,
+  structuredEffectCondition,
   summarizeKnowledgeProposals,
   extractKnowledgeSelectionHints,
   listPilotageEffectBindings,
@@ -177,8 +178,8 @@ import {
   cognitiveContinueFromFacts,
   isPublicationPathClarificationResume,
   missionCorrelationKeys,
-  findGitPublicationAttemptByCorrelation,
-  gitNativePublicationCorrelationKey,
+  gitNativePlanMatchesQualification,
+  listGitNativePublicationAttemptsForTurn,
   preparePublicationForMission,
   publicationPreparedFromExistingAttempt,
   publicationRefsFromClarifyingMission,
@@ -5251,12 +5252,29 @@ export async function postUserMessageAndNora(
     } else if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       const designatedBase = missionIntent.targetBranch?.trim() || null;
       const explicitPublicationBranch = missionIntent.publicationBranch?.trim() || null;
-      const gitNativeCorr = gitNativePublicationCorrelationKey(clientIntentKey);
-      const gitNativePrior = await findGitPublicationAttemptByCorrelation({
+      const namedDestination =
+        explicitPublicationBranch ||
+        (missionIntent.openPullRequest !== true ? designatedBase : null);
+      const nativeRows = await listGitNativePublicationAttemptsForTurn({
         pilotId,
         projectId: ctx.project.id,
-        correlationKey: gitNativeCorr,
+        clientTurnKey: clientIntentKey,
       });
+      const qualifiedDocumentId = pubTarget.documentId;
+      const qualifiedRevisionId = pubTarget.revisionId ?? "";
+      const gitNativePrior =
+        nativeRows.find((row) => {
+          try {
+            return gitNativePlanMatchesQualification(JSON.parse(row.planJson), {
+              documentId: qualifiedDocumentId,
+              revisionId: qualifiedRevisionId,
+              targetPath: effectiveTargetPath,
+              namedDestination,
+            });
+          } catch {
+            return false;
+          }
+        }) ?? null;
       const prepared = gitNativePrior
         ? publicationPreparedFromExistingAttempt(gitNativePrior)
         : await preparePublicationForMission({
@@ -5327,9 +5345,7 @@ export async function postUserMessageAndNora(
           clientTurnKey,
           missionClientIntentKey: clientIntentKey,
           qualifiedPath: effectiveTargetPath,
-          qualifiedBranch:
-            explicitPublicationBranch ??
-            (prepared.ok ? prepared.publicationBranch : null),
+          qualifiedBranch: namedDestination,
           wantsPublishFromQual: missionIntent.mayAuthorize,
           conditionStatus: missionIntent.conditionStatus,
         });
@@ -5507,6 +5523,84 @@ export async function postUserMessageAndNora(
         ...missionProjection,
         restitution: "PENDING",
       };
+    }
+  }
+
+  if (
+    allowOwnerEffects &&
+    !ownershipLostBeforeD4 &&
+    ctx.project?.id &&
+    reserved.userMessageId
+  ) {
+    const publicationIntents = effectIntents(qualification).filter(
+      (intent) =>
+        intent.capabilityId === "d7.prepare_publication" ||
+        intent.capabilityId === "d7.dispatch_publication",
+    );
+    if (publicationIntents.length > 1) {
+      const siblingDocs = await listDocuments(pilotId, preparationId);
+      const claimedAttemptIds = new Set(
+        (missionProjection?.steps ?? [])
+          .map((step) => step.attemptId)
+          .filter((id): id is string => Boolean(id)),
+      );
+      for (const intent of publicationIntents.slice(1)) {
+        const condition = structuredEffectCondition(intent.parameters ?? {});
+        if (condition.status !== "NONE") continue;
+        const siblingPath =
+          intent.parameters.publicationPath?.trim() ||
+          intent.parameters.pathHint?.trim() ||
+          null;
+        if (!siblingPath) continue;
+        const siblingTarget = resolvePublicationDocumentTarget({
+          sameTurnEffect: null,
+          docs: siblingDocs,
+          documentHint: intent.parameters.documentHint?.trim() || null,
+          objectRef: intent.parameters.objectRef?.trim() || null,
+          focus: null,
+        });
+        if (!siblingTarget.ok || !siblingTarget.documentId || !siblingTarget.revisionId) continue;
+        const siblingDocumentId = siblingTarget.documentId;
+        const siblingRevisionId = siblingTarget.revisionId;
+        const siblingDestination =
+          intent.parameters.publicationBranch?.trim() ||
+          (intent.parameters.openPullRequest !== "true"
+            ? intent.parameters.baseBranch?.trim() || null
+            : null);
+        const siblingRows = await listGitNativePublicationAttemptsForTurn({
+          pilotId,
+          projectId: ctx.project.id,
+          clientTurnKey: clientIntentKey,
+        });
+        const sibling = siblingRows.find((row) => {
+          if (claimedAttemptIds.has(row.id) || row.status !== "PREPARED") return false;
+          try {
+            return gitNativePlanMatchesQualification(JSON.parse(row.planJson), {
+              documentId: siblingDocumentId,
+              revisionId: siblingRevisionId,
+              targetPath: siblingPath,
+              namedDestination: siblingDestination,
+            });
+          } catch {
+            return false;
+          }
+        });
+        if (!sibling) continue;
+        const siblingAdmission = await admitConversationalPublicationMandate({
+          pilotId,
+          projectId: ctx.project.id,
+          attemptId: sibling.id,
+          userMessageId: reserved.userMessageId,
+          userStatement: content,
+          clientTurnKey,
+          missionClientIntentKey: clientIntentKey,
+          qualifiedPath: siblingPath,
+          qualifiedBranch: siblingDestination,
+          wantsPublishFromQual: true,
+          conditionStatus: "NONE",
+        });
+        if (siblingAdmission.authorized) claimedAttemptIds.add(sibling.id);
+      }
     }
   }
 

@@ -1,5 +1,7 @@
 # Ensemble 08 — As-built (consultation Git + conduite Nora)
 
+> Précision 17/12/2026 — lot N08 autonomie Nora, sans réouverture du merge E08. Publication directe : `PUBLISH_FILE` sur la destination qualifiée, preuve `document_publication_refs` statut `COMMITTED`, sans PR si elle n'est pas demandée. L'autorité reste le mandat conversationnel D6 du Pilote, pas le choix d'outil. ATLAS-018 ouverte jusqu'au retest LIVE/REAL.
+
 ## État courant post-merge (22 novembre 2026) — prioritaire sur les états historiques ci-dessous
 
 **Verdict : E08 MERGED / POST-MERGE CI VERIFIED / WITH DOCUMENTED RESERVES.** Les tableaux et mentions de candidats/branches précédents restent des jalons historiques, pas la situation courante.

@@ -183,13 +183,57 @@ export type PublicationMissionIntent = {
 export const NORA_MISSION_PUB_PREFIX = "pub:mission:";
 export const NORA_GIT_NATIVE_PUB_PREFIX = "git-native-pub:";
 
-export function gitNativePublicationCorrelationKey(clientTurnKey: string): string {
-  const key = clientTurnKey.trim();
-  return `${NORA_GIT_NATIVE_PUB_PREFIX}${key}`;
+export function gitNativeTurnCorrelationPrefix(clientTurnKey: string): string {
+  return `${NORA_GIT_NATIVE_PUB_PREFIX}${clientTurnKey.trim()}:`;
+}
+
+/** Stable per operation, still bound to the authenticated turn. */
+export function gitNativePublicationCorrelationKey(input: {
+  clientTurnKey: string;
+  documentId: string;
+  revisionId: string;
+  targetPath: string;
+  explicitCorrelation?: string | null;
+}): string {
+  const prefix = gitNativeTurnCorrelationPrefix(input.clientTurnKey);
+  const explicit = input.explicitCorrelation?.trim() || "";
+  if (explicit.startsWith(prefix)) return explicit;
+  const identity = explicit
+    ? `op:${explicit}`
+    : `doc:${input.documentId.trim()}:${input.revisionId.trim()}:${input.targetPath.replace(/^\/+/, "").trim()}`;
+  return `${prefix}${identity}`;
+}
+
+export function correlationIsGitNativeTurn(
+  correlationKey: string,
+  clientTurnKey: string,
+): boolean {
+  return correlationKey.startsWith(gitNativeTurnCorrelationPrefix(clientTurnKey));
 }
 
 export function isGitNativePublicationKey(correlationKey: string): boolean {
   return correlationKey.startsWith(NORA_GIT_NATIVE_PUB_PREFIX);
+}
+
+export function gitNativePlanMatchesQualification(
+  plan: Pick<PublicationPlan, "documentId" | "revisionId" | "targetPath" | "publicationBranch">,
+  qual: {
+    documentId: string;
+    revisionId: string;
+    targetPath: string | null;
+    namedDestination: string | null;
+  },
+): boolean {
+  const named = qual.namedDestination?.trim() || "";
+  const path = qual.targetPath?.trim() || "";
+  if (!named || !path) return false;
+  const norm = (value: string) => value.replace(/\\/g, "/").replace(/^\/+/, "").trim();
+  return (
+    plan.documentId === qual.documentId &&
+    plan.revisionId === qual.revisionId &&
+    norm(plan.targetPath) === norm(path) &&
+    plan.publicationBranch === named
+  );
 }
 
 export function attemptIsConversationalPublication(row: { correlationKey: string }): boolean {
@@ -277,6 +321,25 @@ export function missionCorrelationKeys(clientIntentKey: string): {
     document: `doc:mission:${key}`,
     publication: `${NORA_MISSION_PUB_PREFIX}${key}`,
   };
+}
+
+export async function listGitNativePublicationAttemptsForTurn(input: {
+  pilotId: string;
+  projectId: string;
+  clientTurnKey: string;
+}) {
+  const prefix = gitNativeTurnCorrelationPrefix(input.clientTurnKey);
+  return db
+    .select()
+    .from(effectAttempts)
+    .where(
+      and(
+        eq(effectAttempts.pilotId, input.pilotId),
+        eq(effectAttempts.projectId, input.projectId),
+        eq(effectAttempts.kind, "GIT_PUBLICATION"),
+        like(effectAttempts.correlationKey, `${prefix}%`),
+      ),
+    );
 }
 
 export async function findGitPublicationAttemptByCorrelation(input: {

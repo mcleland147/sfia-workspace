@@ -21,7 +21,7 @@ import { emitObs } from "@/lib/observability";
 import { assertPublicationMandateCoversPlan } from "./conversation-publication-mandate-guards";
 import {
   attemptIsConversationalPublication,
-  gitNativePublicationCorrelationKey,
+  correlationIsGitNativeTurn,
   missionCorrelationKeys,
   resumeMissionAfterPublicationAuthorize,
 } from "./mission-continuity";
@@ -249,10 +249,9 @@ export async function admitConversationalPublicationMandate(input: {
 
   if (missionKey) {
     const missionPublication = missionCorrelationKeys(missionKey).publication;
-    const gitNativePublication = gitNativePublicationCorrelationKey(missionKey);
     if (
       row.correlationKey !== missionPublication &&
-      row.correlationKey !== gitNativePublication
+      !correlationIsGitNativeTurn(row.correlationKey, missionKey)
     ) {
       return emptyOutcome({
         reasonCode: "CORRELATION_MISMATCH",

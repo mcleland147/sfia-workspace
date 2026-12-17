@@ -1,6 +1,10 @@
-## ÉTAT COURANT — 17/12/2026 — N08 autonomie opérationnelle Nora (DEV)
+## ÉTAT COURANT — 17/12/2026 — N08 autonomie Nora, finition et livraison RECETTE
 
-delivery_id N08-NORA-OPERATIONAL-AUTONOMY-DEV-20261217. Macro-lot convergence `git_native` / mission : destination qualifiée sans branche `sfia/pub-*` implicite (`resolveQualifiedPublicationHead`, pont D7), clé `git-native-pub:{turn}`, admission mandat conversationnel commune, reprise d'une préparation PREPARED incompatible (supersede correlation), service réutilise la tentative outil au post-tour. Complément décision 17/12 intégré dans `governance/decisions/2026-12-05-exclusivite-cognitive-nora.md`. **DEV :3100** — build `lOUUKQhpALBh_U9elM6MP` (post-implémentation locale, HEAD applicatif à committer). **RECETTE :3200 inchangée** (`45e492382` / `HhIOg3Pm5yywLGvisBL5M`, sauvegarde `recette-pre-n08-pub-45e4923-20261217T084819Z.dump`). Preuves : `git-collaboration.pg.test.ts` 97 PASS (N08-A01, N08-A11), `publication-steps` unit PASS, lint PASS, `next build` PASS. ATLAS-018 reste ouverte (retest LIVE/REAL Morris). NO RELEASE. **READY FOR MORRIS DEV ACCEPTANCE WITH RESERVES** (suite unitaire globale et tsc non rejoués dans ce cycle ; pas de livraison RECETTE).
+delivery_id N08-NORA-OPERATIONAL-AUTONOMY-RECETTE-20261217. Finition R01–R03 : chaîne conversationnelle scriptée, corrélation par opération dans le tour, remplacement PREPARED transactionnel (`SUPERSEDED`), destination explicite y compris `main`. Identités de build dans le manifeste de ce lot. RECETTE précédente `45e492382` / `HhIOg3Pm5yywLGvisBL5M`. ATLAS-018 ouverte. NO RELEASE. N08 IN PROGRESS.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 autonomie opérationnelle Nora (DEV)
+
+delivery_id N08-NORA-OPERATIONAL-AUTONOMY-DEV-20261217. Candidat `74f0b253e`, build DEV `lOUUKQhpALBh_U9elM6MP`. Réserves alors ouvertes : suite unitaire, typecheck, chaîne conversationnelle, opérations multiples, concurrence. RECETTE inchangée `45e492382`.
 
 ## ÉTAT HISTORIQUE — 17/12/2026 — N08 publication nominale — livraison RECETTE
 

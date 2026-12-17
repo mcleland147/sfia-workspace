@@ -93,6 +93,95 @@ function paramsFrom(args: z.infer<typeof gitNativeParameterSchema>): Record<stri
 }
 
 /**
+ * Document publication path used by git_native. The SDK tool object does not
+ * expose execute to tests; this is the same function the tool calls.
+ */
+export async function executeGitNativePublishDocument(
+  scope: GitToolScope,
+  args: {
+    documentId?: string | null;
+    revisionId?: string | null;
+    path?: string | null;
+    head?: string | null;
+    branch?: string | null;
+    openPullRequest?: "true" | "false" | null;
+    correlationKey?: string | null;
+    mandateStatement?: string | null;
+    repositoryId: string;
+  },
+) {
+  const sources = await listProjectGitSources(scope.pilotId, scope.projectId);
+  const source = sources.find(
+    (item) => item.repositoryId === args.repositoryId && item.access === "current",
+  );
+  if (!source) {
+    return {
+      status: "DENIED" as const,
+      operation: "publish_document_revision" as const,
+      reason: "REPO_NOT_ATTACHED",
+    };
+  }
+  const documentId = args.documentId?.trim();
+  const revisionId = args.revisionId?.trim();
+  const targetPath = args.path?.trim();
+  const explicitHead = args.head?.trim() || null;
+  const designatedBase = args.branch?.trim() || null;
+  let targetBranch = designatedBase || source.defaultBranch?.trim() || "main";
+  if (explicitHead && !designatedBase) targetBranch = explicitHead;
+  const openPullRequest =
+    args.openPullRequest === "true" ? true : args.openPullRequest === "false" ? false : null;
+  if (!documentId || !revisionId || !targetPath) {
+    return {
+      status: "INVALID_REQUEST" as const,
+      operation: "publish_document_revision" as const,
+      reason: "documentId, revisionId et path requis",
+    };
+  }
+  const publicationBranch = resolveQualifiedPublicationHead({
+    explicitHead,
+    designatedBase,
+    openPullRequest,
+    branchIsDestinationWhenHeadAbsent: true,
+  });
+  const turnKey = scope.clientTurnKey?.trim() || null;
+  const correlationKey = turnKey
+    ? gitNativePublicationCorrelationKey({
+        clientTurnKey: turnKey,
+        documentId,
+        revisionId,
+        targetPath,
+        explicitCorrelation: args.correlationKey,
+      })
+    : args.correlationKey?.trim() || `git-native:${documentId}:${revisionId}:${targetPath}`;
+  const outcome = await publishDocumentRevisionThroughD7({
+    pilotId: scope.pilotId,
+    projectId: scope.projectId,
+    documentId,
+    revisionId,
+    repositoryId: source.repositoryId,
+    targetPath,
+    targetBranch,
+    publicationBranch,
+    openPullRequest,
+    correlationKey,
+    mandateStatement: args.mandateStatement,
+  });
+  const d7Statuses = new Set([
+    "PREPARED",
+    "AUTHORIZED",
+    "DISPATCHED",
+    "COMPLETED",
+    "AMBIGUOUS",
+    "FAILED",
+    "CONFLICT",
+    "REQUIRES_REQUALIFICATION",
+  ]);
+  const status =
+    outcome.status && d7Statuses.has(String(outcome.status)) ? outcome.status : ("AVAILABLE" as const);
+  return { operation: "publish_document_revision" as const, ...outcome, status };
+}
+
+/**
  * One Nora tool, one operation enum. Branch, file, PR and merge use the
  * existing provider mutations when applicable. Document publications use D7.
  */
@@ -126,68 +215,7 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
       const params = paramsFrom(args);
 
       if (args.operation === "publish_document_revision") {
-        const documentId = args.documentId?.trim();
-        const revisionId = args.revisionId?.trim();
-        const targetPath = args.path?.trim();
-        const explicitHead = args.head?.trim() || null;
-        const designatedBase = args.branch?.trim() || null;
-        let targetBranch = designatedBase || source.defaultBranch?.trim() || "main";
-        if (explicitHead && !designatedBase) {
-          targetBranch = explicitHead;
-        }
-        const openPullRequest =
-          args.openPullRequest === "true"
-            ? true
-            : args.openPullRequest === "false"
-              ? false
-              : null;
-        if (!documentId || !revisionId || !targetPath) {
-          return {
-            status: "INVALID_REQUEST" as const,
-            operation: args.operation,
-            reason: "documentId, revisionId et path requis",
-          };
-        }
-        const publicationBranch = resolveQualifiedPublicationHead({
-          explicitHead,
-          designatedBase,
-          openPullRequest,
-          branchIsDestinationWhenHeadAbsent: true,
-        });
-        const turnKey = scope.clientTurnKey?.trim() || null;
-        const correlationKey =
-          args.correlationKey?.trim() ||
-          (turnKey
-            ? gitNativePublicationCorrelationKey(turnKey)
-            : `git-native:${documentId}:${revisionId}:${targetPath}`);
-        const outcome = await publishDocumentRevisionThroughD7({
-          pilotId: scope.pilotId,
-          projectId: scope.projectId,
-          documentId,
-          revisionId,
-          repositoryId: source.repositoryId,
-          targetPath,
-          targetBranch,
-          publicationBranch,
-          openPullRequest,
-          correlationKey,
-          mandateStatement: args.mandateStatement,
-        });
-        const d7Statuses = new Set([
-          "PREPARED",
-          "AUTHORIZED",
-          "DISPATCHED",
-          "COMPLETED",
-          "AMBIGUOUS",
-          "FAILED",
-          "CONFLICT",
-          "REQUIRES_REQUALIFICATION",
-        ]);
-        const status =
-          outcome.status && d7Statuses.has(String(outcome.status))
-            ? outcome.status
-            : ("AVAILABLE" as const);
-        return { operation: args.operation, ...outcome, status };
+        return executeGitNativePublishDocument(scope, args);
       }
 
       if (args.operation === "create_branch") {
