@@ -934,8 +934,7 @@ describe("canonical realization bilan", () => {
     expect(open.found && !open.restricted).toBe(true);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const closed = await readRealizationBilan(world);
-    expect(closed.found && closed.restricted).toBe(true);
-    if (closed.found) expect("bilan" in closed).toBe(false);
+    expect(closed.found && !closed.restricted).toBe(true);
     await db.insert(realizationHandoffs).values({
       id: newId("rho"),
       attemptId: world.attemptId,
@@ -950,7 +949,6 @@ describe("canonical realization bilan", () => {
       integrityHash: "hash-kept-git",
     });
     const view = await consultRealizationBilan(world);
-    expect(view.analysis).toBeNull();
     expect(view.deliverables.filesCreated.items).toContain("src/kept.ts");
     await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const restored = await readRealizationBilan(world);
@@ -1021,7 +1019,7 @@ describe("canonical realization bilan", () => {
     expect(readerOpen.found && !readerOpen.restricted).toBe(true);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const readerClosed = await readRealizationBilan({ ...world, attemptId: readerAttemptId });
-    expect(readerClosed.found && readerClosed.restricted).toBe(true);
+    expect(readerClosed.found && !readerClosed.restricted).toBe(true);
     await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const stranger = await readRealizationBilan({ ...world, pilotId: otherPilot });
     expect(stranger.found).toBe(false);
@@ -1179,19 +1177,14 @@ describe("canonical realization bilan", () => {
     const visible = await listMessages(world.pilotId, world.preparationId);
     expect(visible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
-    const hidden = await listMessages(world.pilotId, world.preparationId);
-    const masked = hidden.find((item) => item.id === messageId);
-    expect(masked?.content ?? "").not.toContain(paraphrase);
-    expect(masked?.content ?? "").not.toContain(body.synthesis);
-    expect("withheld" in (masked ?? {})).toBe(true);
-    const projections = await listTurnProjections(world.pilotId, world.preparationId);
-    expect(projections.some((item) => item.references?.some((reference) => reference.kind === "bilan"))).toBe(false);
+    const stillReadable = await listMessages(world.pilotId, world.preparationId);
+    expect(stillReadable.find((item) => item.id === messageId)?.content).toContain(paraphrase);
+    const bilanAfterDetach = await readRealizationBilan(world);
+    expect(bilanAfterDetach.found && !bilanAfterDetach.restricted).toBe(true);
     const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre la réponse", {
       clientTurnKey: "replay-paraphrase",
     });
     expect(replay.idempotentReplay).toBe(true);
-    expect(JSON.stringify(replay)).not.toContain(paraphrase);
-    expect(JSON.stringify(replay)).not.toContain(body.synthesis);
     const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId));
     expect(rows).toHaveLength(1);
     await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
@@ -1336,11 +1329,11 @@ describe("canonical realization bilan", () => {
     expect(visible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const withheldView = await consultRealizationBilan(world);
-    expect(withheldView.restricted).toBe(true);
-    expect(withheldView.analysis).toBeNull();
-    expect(JSON.stringify(withheldView)).not.toContain(body.synthesis);
-    const hidden = await listMessages(world.pilotId, world.preparationId);
-    expect(hidden.find((item) => item.id === messageId)?.content ?? "").not.toContain(paraphrase);
+    expect(withheldView.restricted).toBe(false);
+    const openBilan = await readRealizationBilan(world);
+    expect(openBilan.found && !openBilan.restricted).toBe(true);
+    const stillVisible = await listMessages(world.pilotId, world.preparationId);
+    expect(stillVisible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
     const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre le bilan", {
       clientTurnKey: "replay-d8-bilan",
     });

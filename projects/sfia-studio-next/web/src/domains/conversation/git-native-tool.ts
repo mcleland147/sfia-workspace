@@ -2,7 +2,6 @@ import { z } from "zod";
 import { defineObservedReadTool } from "./activity-purpose";
 import { NATIVE_GIT_OPERATIONS } from "@/domains/integrations/native-git-operations";
 import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
-import { listProjectGitSources } from "@/domains/integrations/resource-service";
 import { resolveQualifiedPublicationHead } from "@/domains/execution/publication-steps";
 import { publishDocumentRevisionThroughD7 } from "@/domains/integrations/publication-native-bridge";
 import { gitNativePublicationCorrelationKey } from "./mission-continuity";
@@ -110,15 +109,24 @@ export async function executeGitNativePublishDocument(
     repositoryId: string;
   },
 ) {
-  const sources = await listProjectGitSources(scope.pilotId, scope.projectId);
-  const source = sources.find(
-    (item) => item.repositoryId === args.repositoryId && item.access === "current",
-  );
-  if (!source) {
+  const { resolvePilotGitRepository } = await import("@/domains/integrations/resource-service");
+  let source: { repositoryId: string; fullName: string; defaultBranch: string | null };
+  try {
+    const resolved = await resolvePilotGitRepository({
+      pilotId: scope.pilotId,
+      projectId: scope.projectId,
+      repositoryRef: args.repositoryId,
+    });
+    source = {
+      repositoryId: resolved.repo.id,
+      fullName: resolved.repo.fullName,
+      defaultBranch: resolved.repo.defaultBranch,
+    };
+  } catch {
     return {
       status: "DENIED" as const,
       operation: "publish_document_revision" as const,
-      reason: "REPO_NOT_ATTACHED",
+      reason: "REPOSITORY_NOT_ACCESSIBLE",
     };
   }
   const documentId = args.documentId?.trim();
@@ -189,7 +197,7 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
   return defineObservedReadTool({
     name: GIT_NATIVE_TOOL,
     description:
-      "Opération Git native sur un dépôt rattaché au projet. " +
+      "Opération Git native sur un dépôt accessible via l'intégration GitHub du Pilote (owner/repo ou id interne). " +
       "GitHub applique les permissions. Ne pas inventer un succès si le statut n'est pas AVAILABLE. " +
       `Opérations: ${NATIVE_GIT_OPERATIONS.join(", ")}. ` +
       "Publication document interne Studio: publish_document_revision prépare seulement. Un mandateStatement n'est pas une décision du Pilote. " +
@@ -200,14 +208,19 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
       "Actions: workflow, ref, runId, jobId, logOffset, logLimit, preferJobName.",
     parameters: gitNativeParameterSchema,
     execute: async (args) => {
-      const sources = await listProjectGitSources(scope.pilotId, scope.projectId);
-      const source = sources.find(
-        (item) => item.repositoryId === args.repositoryId && item.access === "current",
-      );
-      if (!source) {
+      const { resolvePilotGitRepository } = await import("@/domains/integrations/resource-service");
+      let source: { repositoryId: string; fullName: string };
+      try {
+        const resolved = await resolvePilotGitRepository({
+          pilotId: scope.pilotId,
+          projectId: scope.projectId,
+          repositoryRef: args.repositoryId,
+        });
+        source = { repositoryId: resolved.repo.id, fullName: resolved.repo.fullName };
+      } catch {
         return {
           status: "DENIED" as const,
-          reason: "REPO_NOT_ATTACHED",
+          reason: "REPOSITORY_NOT_ACCESSIBLE",
           operation: args.operation,
         };
       }

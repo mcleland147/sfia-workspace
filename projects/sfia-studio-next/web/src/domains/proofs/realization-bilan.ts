@@ -577,22 +577,8 @@ async function heldProductionRestricted(
   }
   if (!repository || !commitSha) return true;
   if (versionOrSha && /^[0-9a-f]{40}$/i.test(versionOrSha) && commitSha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
-  const rows = await db
-    .select({ id: authorizedRepositories.id })
-    .from(projectGitLinks)
-    .innerJoin(authorizedRepositories, eq(projectGitLinks.repositoryId, authorizedRepositories.id))
-    .leftJoin(integrationAuthorizations, eq(authorizedRepositories.authorizationId, integrationAuthorizations.id))
-    .where(and(
-      eq(projectGitLinks.projectId, projectId),
-      eq(projectGitLinks.pilotId, pilotId),
-      eq(projectGitLinks.status, "ATTACHED"),
-      eq(authorizedRepositories.fullName, repository),
-      eq(authorizedRepositories.status, "ACTIVE"),
-      eq(integrationAuthorizations.status, "CONNECTED"),
-    ));
-  if (rows.length !== 1) return true;
   const { gitRepositoryReadAuthorized } = await import("@/domains/integrations/resource-service");
-  return !(await gitRepositoryReadAuthorized({ pilotId, projectId, repositoryId: rows[0]!.id }));
+  return !(await gitRepositoryReadAuthorized({ pilotId, projectId, repositoryId: repository }));
 }
 
 /** Historical D8 tool refs name an operation. The right is resolved on the object, never on the prefix. */

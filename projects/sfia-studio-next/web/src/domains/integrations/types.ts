@@ -49,16 +49,20 @@ export type GitFileProvenance = {
 };
 
 export type GitSourceSummary = {
-  linkId: string;
+  /** Present when the repo is contextually attached to the current project; informational only. */
+  linkId: string | null;
   repositoryId: string;
   fullName: string;
   defaultBranch: string | null;
-  attachedAt: string;
+  /** ISO timestamp when attached to the current project, if any. */
+  attachedAt: string | null;
   /**
    * Sanitized GitHub permission snapshot from Studio persistence (e.g. contents/pull_requests).
    * Never includes tokens/secrets. Empty when unknown.
    */
   permissions?: Record<string, string>;
-  /** current: selected on the pilot's installation. withdrawn: attached, but no longer authorized. */
+  /** current: selected on the pilot's installation. withdrawn: no longer authorized on GitHub. */
   access?: "current" | "withdrawn";
+  /** Contextual project link — does not gate Git access. */
+  projectAttachment?: "attached" | "none";
 };

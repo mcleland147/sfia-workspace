@@ -275,7 +275,7 @@ export async function reconcilePublicationRef(
   const proof = assessReconciliationProof({
     documentProjectId: doc.projectId,
     expectedProjectId: input.projectId,
-    repositoryAttached: Boolean(link),
+    repositoryAttached: Boolean(repo) && fullNameMatches,
     fullNameMatches,
     revisionFingerprint,
     remoteFingerprint,

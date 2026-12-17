@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint factuel — 17/12/2026 — accès Git transverse (correctif D9)
+
+Correctif d'implémentation sur `fix/next-git-native-capabilities`, base `57307ce68`. Morris (17/12) : le rattachement projet/dépôt ne conditionne plus la lecture ni les capacités Git natives ; il reste contextuel. Résolution transparente `owner/repository` ou identifiant interne via `resolvePilotGitRepository`. Décision documentaire intégrée (`95fa1e45` / fichier Morris 17/12). Candidat DEV servi sur 3100 ; RECETTE `57307ce68` / 3200 inchangée. Qualification LIVE Atlas non prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## Checkpoint factuel — 17/12/2026 — correction N07 investigation du bilan
 
 Décision Morris de correction d'implémentation, sans nouvelle doctrine. Le bilan de réalisation reste conduit par Nora. Le contexte transmet les identités structurées (dépôt, branche, chemin de fichier, commit) sans prescrire l'ordre des lectures. `read_held_production` n'est plus un outil de lecture : le contenu Git passe par les capacités natives, et une consultation hors inventaire de tentative ne crée pas une production. Le bilan canonique peut enregistrer les consultations transverses, y compris un échec, et être actualisé lorsque le Pilote le demande. La qualification LIVE Atlas n'est pas prononcée par cette construction. RECETTE non modifiée par ce cycle. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.

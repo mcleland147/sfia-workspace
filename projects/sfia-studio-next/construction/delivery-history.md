@@ -7999,3 +7999,16 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Réserve** : observation SDK LIVE non prouvée. Run SCRIPTED non restauré après perte du processus. Collecte C4 et qualification C5 hors cycle. Comparaison graphique reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
 - **Statut** : SHA et build consignés dans le Review Pack · C4 NON AUTORISÉ · C5 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
 
+## DELIV-2026-12-17-ML5-D9-GIT-TRANSVERSE-ACCESS
+
+- **Date** : 2026-12-17
+- **Cycle** : 08 Delivery / Standard · R5 · ML5 · N07 correctif transverse D9
+- **Base** : `57307ce68fd1919a5b02d4f0723cb0de90503f8a`
+- **Branche** : `fix/next-git-native-capabilities` (commit candidat local, sans push projet sans GO Morris)
+- **Nature** : suppression des contrôles d'accès Git fondés sur `project_git_links` pour la lecture et les capacités natives ; résolution `owner/repository` ou identifiant interne ; découverte transverse via `authorized_repositories` ; rattachement contextuel uniquement ; décision Morris 17/12 intégrée ; aucune modification cognitive Nora
+- **Schéma** : 033 inchangé · aucune migration
+- **Build DEV** : reconstruit et servi sur 127.0.0.1:3100 (worktree git-native) · RECETTE préservée port 3200 / même source `57307ce68`
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : qualification LIVE Atlas (efx/tcmd Atlas) non rejouée ; push branche projet et promotion RECETTE hors cycle
+- **Statut** : candidat DEV pour revue Morris · N07 BEHAVIOR NOT PROVEN · NOT ADOPTED
+

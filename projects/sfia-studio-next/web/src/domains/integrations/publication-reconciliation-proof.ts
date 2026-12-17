@@ -94,7 +94,7 @@ export function assessReconciliationProof(input: ReconciliationProofInput): Reco
     return blocked("Document non rattaché à ce projet.", checks);
   }
   if (!repoOk) {
-    return blocked("Dépôt non rattaché ou identité repositoryId/fullName divergente.", checks);
+    return blocked("Dépôt inaccessible ou identité repositoryId/fullName divergente.", checks);
   }
   if (!contentMatches || !blobMatches) {
     return blocked("Contenu ou blob Git non concordant avec la révision — provenance ambiguë.", checks);

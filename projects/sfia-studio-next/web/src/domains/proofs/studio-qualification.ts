@@ -61,37 +61,13 @@ export async function studioRepositoryGate(input: {
   repositoryFullName: string | null;
 }): Promise<"authorized" | "not_governed" | "not_current"> {
   if (!input.repositoryFullName) return "not_governed";
-  const rows = await db
-    .select({
-      linkStatus: projectGitLinks.status,
-      repoStatus: authorizedRepositories.status,
-      authStatus: integrationAuthorizations.status,
-    })
-    .from(projectGitLinks)
-    .innerJoin(authorizedRepositories, eq(projectGitLinks.repositoryId, authorizedRepositories.id))
-    .leftJoin(
-      integrationAuthorizations,
-      eq(authorizedRepositories.authorizationId, integrationAuthorizations.id),
-    )
-    .where(
-      and(
-        eq(projectGitLinks.projectId, input.projectId),
-        eq(projectGitLinks.pilotId, input.pilotId),
-        eq(authorizedRepositories.fullName, input.repositoryFullName),
-      ),
-    );
-  if (rows.length === 0) return "not_governed";
-  const current = rows.some(
-    (row) =>
-      row.linkStatus === "ATTACHED" &&
-      row.repoStatus === "ACTIVE" &&
-      row.authStatus === "CONNECTED",
-  );
-  if (!current) return "not_current";
-  const { listProjectGitSources } = await import("@/domains/integrations/resource-service");
-  const sources = await listProjectGitSources(input.pilotId, input.projectId);
-  const live = sources.find((item) => item.fullName === input.repositoryFullName);
-  return live?.access === "current" ? "authorized" : "not_current";
+  const { gitRepositoryReadAuthorized } = await import("@/domains/integrations/resource-service");
+  const ok = await gitRepositoryReadAuthorized({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    repositoryId: input.repositoryFullName,
+  });
+  return ok ? "authorized" : "not_current";
 }
 
 /** A local restitution is allowed only when the mandate and the stored source agree. */

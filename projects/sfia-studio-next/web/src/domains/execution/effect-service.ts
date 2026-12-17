@@ -73,36 +73,13 @@ async function assertProject(pilotId: string, projectId: string) {
 }
 
 async function loadRepoContext(pilotId: string, projectId: string, repositoryId: string) {
-  const link = (
-    await db
-      .select()
-      .from(projectGitLinks)
-      .where(
-        and(
-          eq(projectGitLinks.projectId, projectId),
-          eq(projectGitLinks.repositoryId, repositoryId),
-          eq(projectGitLinks.pilotId, pilotId),
-          eq(projectGitLinks.status, "ATTACHED"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!link) throw new StudioError("ACCESS_DENIED", "Dépôt non rattaché");
-
-  const repo = (
-    await db
-      .select()
-      .from(authorizedRepositories)
-      .where(
-        and(
-          eq(authorizedRepositories.id, repositoryId),
-          eq(authorizedRepositories.pilotId, pilotId),
-          eq(authorizedRepositories.status, "ACTIVE"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!repo) throw new StudioError("ACCESS_DENIED", "Dépôt inactif");
+  const { resolvePilotGitRepository } = await import("@/domains/integrations/resource-service");
+  const resolved = await resolvePilotGitRepository({
+    pilotId,
+    projectId,
+    repositoryRef: repositoryId,
+  });
+  const repo = resolved.repo;
 
   const authz = (
     await db

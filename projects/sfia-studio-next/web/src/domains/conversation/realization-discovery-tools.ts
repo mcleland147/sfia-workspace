@@ -330,16 +330,11 @@ async function readRecordedProductionFile(input: {
   if (!hit || !commitSha || !repository) {
     return { coverage: "NOT_FOUND", reason: "PRODUCTION_REFERENCE_INCOMPLETE", content: null, consulted: false };
   }
-  const sources = await listProjectGitSources(input.pilotId, input.projectId);
-  const source = sources.find((item) => item.fullName === repository && item.access === "current");
-  if (!source) {
-    return { coverage: "DENIED", reason: "REPOSITORY_NOT_ATTACHED", commitSha, content: null };
-  }
   try {
     const file = await readGitFile({
       pilotId: input.pilotId,
       projectId: input.projectId,
-      repositoryId: source.repositoryId,
+      repositoryId: repository,
       path: input.path,
       ref: commitSha,
     });
@@ -366,7 +361,7 @@ async function readRecordedProductionFile(input: {
       content: guarded.text,
       offset: input.request.charOffset,
       maxChars: input.request.maxChars,
-      sourceRef: `git-file:${source.repositoryId}:${input.path}@${commitSha}`,
+      sourceRef: `git-file:${repository}:${input.path}@${commitSha}`,
       fingerprint: contentSha,
       compose: (view) => ({
         coverage: view.coverage === "COMPLETE" ? "CONSULTED" : "PARTIAL",
