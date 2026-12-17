@@ -147,6 +147,14 @@ describe("cognitive policy — TEST vs OPERATIONAL separation", () => {
     expect(p.toolAllowlist).toContain("read_git_pull_request");
   });
 
+  it("exposes native git reads on a realization bilan turn and not read_held_production", () => {
+    const p = buildCognitivePolicy("Peux-tu établir le bilan de la réalisation ?", "TEST_BOUNDARY");
+    expect(p.toolAllowlist).toContain("read_git_file");
+    expect(p.toolAllowlist).toContain("submit_realization_bilan");
+    expect(p.toolAllowlist).toContain("read_authorized_contract");
+    expect(p.toolAllowlist).not.toContain("read_held_production");
+  });
+
   it("maxTurns follows policy budget without silent hard cap of 12", () => {
     const prevLane = process.env.STUDIO_LANE;
     const prevPolicy = process.env.SFIA_COG_PROVISIONAL_POLICY;

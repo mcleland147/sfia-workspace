@@ -348,9 +348,9 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
       contractFingerprint: "fp-c2b",
     });
     const consulted = probed.readings.journal.filter((entry) => entry.coverage === "CONSULTED").map((entry) => entry.ref);
-    expect(consulted.some((ref) => ref.includes("read_authorized_contract"))).toBe(true);
-    expect(consulted.some((ref) => ref.includes("read_sdk_original_report"))).toBe(true);
-    expect(consulted.some((ref) => ref.includes("read_realization_handoff_report"))).toBe(true);
+    expect(consulted.some((ref) => ref.startsWith("technical-contract:"))).toBe(true);
+    expect(consulted.some((ref) => ref.startsWith("sdk-report:"))).toBe(true);
+    expect(consulted.some((ref) => ref.startsWith("handoff-report:"))).toBe(true);
     expect(consulted.some((ref) => ref.includes("read_held_production"))).toBe(false);
     expect(probed.readings.sdk.content).toContain("annoncé PASS");
     expect(probed.readings.handoff.content).toContain("annoncé PASS");

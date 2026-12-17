@@ -18,7 +18,6 @@ import { db } from "@/db/client";
 import { effectAttempts, realizationQualifications } from "@/db/schema";
 import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
-import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import {
   authorizeCursorExecution,
   dispatchCursorExecution,
@@ -47,11 +46,10 @@ import {
   attachRepositoryToProject,
   detachProjectLink,
 } from "@/domains/integrations/project-link-service";
-import { listGitRefs } from "@/domains/integrations/resource-service";
+import { listGitRefs, readGitFile } from "@/domains/integrations/resource-service";
 import { resetScriptedStore, scriptedPutTree } from "@/domains/integrations/scripted-github-provider";
 import { POST } from "@/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route";
 import { requireStudioSession } from "@/domains/identity/session";
-import { readHeldProduction } from "@/domains/proofs/d8-evidence-read";
 import {
   analyzePersistedRealization,
   loadRealizationAnalysisForContinuity,
@@ -279,34 +277,23 @@ describe("realization analysis finalization", () => {
     const stored = live.tripleRestitution?.productionRefs?.find((item) => item.path === "docs/widget.md");
     expect(stored?.availability).toBe("accessible");
     expect(stored?.content ?? null).toBeNull();
-    const journal = createToolSourceJournal();
-    const read = await readHeldProduction(
-      {
-        pilotId: attached.seeded.pilotId,
-        projectId: attached.seeded.projectId,
-        attemptId,
-        budget: { remainingCalls: 4, remainingChars: 100_000 },
-        sourceJournal: journal,
-      },
-      "docs/widget.md",
-    );
-    expect(read.coverage).toBe("CONSULTED");
+    const read = await readGitFile({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      repositoryId: attached.repo.id,
+      path: "docs/widget.md",
+      ref: stored?.commitSha ?? "",
+    });
     expect(read.content).toContain("processWidget");
-    expect("commitSha" in read ? read.commitSha : null).toBe(stored?.commitSha);
-    expect(journal.entries.some((entry) => entry.coverage === "CONSULTED" && entry.ref.includes("docs/widget.md"))).toBe(true);
+    expect((read.provenance.commitSha ?? "").toLowerCase()).toBe((stored?.commitSha ?? "").toLowerCase());
     await detachProjectLink(attached.seeded.pilotId, attached.seeded.projectId, attached.linkId);
-    const refused = await readHeldProduction(
-      {
-        pilotId: attached.seeded.pilotId,
-        projectId: attached.seeded.projectId,
-        attemptId,
-        budget: { remainingCalls: 4, remainingChars: 100_000 },
-        sourceJournal: createToolSourceJournal(),
-      },
-      "docs/widget.md",
-    );
-    expect(refused.coverage).toBe("DENIED");
-    expect(refused.content).toBeNull();
+    await expect(readGitFile({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      repositoryId: attached.repo.id,
+      path: "docs/widget.md",
+      ref: stored?.commitSha ?? "",
+    })).rejects.toThrow();
   }, 60_000);
 
   it("uses the same analysis owner for the automatic path and the explicit call", async () => {
@@ -335,8 +322,8 @@ describe("realization analysis finalization", () => {
     const analysis = parseRealizationAnalysis(stored.limitsJson);
     expect(analysis?.provenance).toBe("NORA_SUBSTITUTE");
     expect(analysis?.qualificationId).toBe(stored.id);
-    expect(analysis?.consultedRefs.some((ref) => ref.includes("read_authorized_contract"))).toBe(true);
-    expect(analysis?.consultedRefs.some((ref) => ref.includes("read_held_production"))).toBe(true);
+    expect(analysis?.consultedRefs.some((ref) => ref.includes("read_authorized_contract") || ref.startsWith("technical-contract:"))).toBe(true);
+    expect(analysis?.consultedRefs.some((ref) => ref.includes("read_held_production"))).toBe(false);
     const explicit = await analyzePersistedRealization({
       pilotId: attached.seeded.pilotId,
       projectId: attached.seeded.projectId,

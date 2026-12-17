@@ -25,7 +25,6 @@ import {
 } from "./cognitive-work";
 import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
 import {
-  authorizedReaderLines,
   capitalizeResolvedRealization,
   continuityContextSnippets,
   continuityConductorObservation,
@@ -1878,15 +1877,6 @@ export async function postUserMessageAndNora(
       });
     }
   }
-  const readerLines =
-    continuity?.status === "authorized" && ctx.project?.id
-      ? await authorizedReaderLines({
-          pilotId,
-          projectId: ctx.project.id,
-          attemptId: continuity.attemptId,
-          snapshotRef: continuity.snapshotRef,
-        })
-      : [];
   const recentContext = selectRecentMessagesForContext(existing, reserved.userMessageId);
   const contextMessages = recentContext.included;
   let contractTruth = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
@@ -1938,7 +1928,6 @@ export async function postUserMessageAndNora(
         ]
       : []),
     ...(continuity ? continuityContextSnippets(continuity) : []),
-    ...readerLines,
   ];
   continuityConductorObservation.lines = contextSnippets;
 
@@ -2621,8 +2610,9 @@ export async function postUserMessageAndNora(
           });
         } else {
         const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
+        const keptCoverages = new Set(["CONSULTED", "PARTIAL", "DENIED", "NOT_FOUND", "DISCOVERED", "STALE"]);
         const consulted = (reply.observedToolSources ?? [])
-          .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
+          .filter((source) => keptCoverages.has(source.coverage))
           .map((source) => ({
             ref: source.ref,
             kind: source.kind,

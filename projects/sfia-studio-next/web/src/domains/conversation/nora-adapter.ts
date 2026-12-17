@@ -1673,7 +1673,6 @@ async function runLiveWithToolsInner(
         policy.toolAllowlist.includes("read_evidence_capture_meta") ||
         policy.toolAllowlist.includes("read_authorized_contract") ||
         policy.toolAllowlist.includes("read_sdk_original_report") ||
-        policy.toolAllowlist.includes("read_held_production") ||
         policy.toolAllowlist.includes("read_studio_qualification"))
     ) {
       const { buildNoraD8EvidenceTools } = await import(

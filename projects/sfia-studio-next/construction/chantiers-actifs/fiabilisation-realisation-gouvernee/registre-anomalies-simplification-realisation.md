@@ -2,6 +2,8 @@
 
 **État courant — 14/12/2026 :** N05–N06 intégrés avec réserves ; N07 reçu globalement avec réserves par Morris (§31), intégré sur main ; CI post-merge PASS (§32). N08 NOT RUN. Les checkpoints précédents sont historiques.
 
+**Note 17/12/2026 — correction d'implémentation, pas une réécriture de ce registre.** L'outil `read_held_production` est retiré. La lecture d'un fichier Git relève des capacités natives. Les lignes E4 et E8 ci-dessous restent le constat d'entrée de décembre ; elles ne décrivent plus un outil exposé à Nora. Les bilans historiques qui portent la référence `d8:read_held_production:` restent consultables.
+
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.
 Statut : périmètre validé par Morris ; fermeture de construction au candidat de ce lot. Les lignes du tableau 2 restent le constat d'entrée. La section 6 porte le résultat. D1 : publication documentaire explicitement autorisée par Morris dans la conversation du 12/12 (« je valide », « tu me fais le document sur Git », puis préparation du prompt). Pas de nouvelle doctrine ni de réception.
 Référence auditée : [ef53e981](https://github.com/mcleland147/sfia-workspace/commit/ef53e9811a055669b1a1921117a1f151d38fef3e), branche `fix/next-governed-realization` ; main c2fd6f0551ae396d07a6e1d108a7b906b1702a43 ; RECETTE rapportée 85835e4f, non observée localement par ChatGPT.

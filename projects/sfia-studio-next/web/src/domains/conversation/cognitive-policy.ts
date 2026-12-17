@@ -319,7 +319,6 @@ export type CognitivePolicy = {
     | "read_evidence_capture_meta"
     | "read_authorized_contract"
     | "read_sdk_original_report"
-    | "read_held_production"
     | "read_studio_qualification"
     | "public_web_search"
     | "public_web_open_page"
@@ -542,7 +541,6 @@ export function buildCognitivePolicy(
     "read_evidence_capture_meta",
     "read_authorized_contract",
     "read_sdk_original_report",
-    "read_held_production",
     "read_studio_qualification",
     "public_web_search",
     "public_web_open_page",

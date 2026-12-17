@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 17/12/2026 — N08 découplage mission / admission
+## ÉTAT COURANT — 17/12/2026 — N07 correction de l'investigation du bilan
+
+delivery_id N07-INVESTIGATION-AUTONOMY-20261217. Correction d'implémentation sur `fix/next-git-native-capabilities`, à partir de `5432b798c`. Diagnostic de référence : handoff `a1c51db10`. Nora organise l'investigation du bilan ; Studio fournit les références structurées et conserve le bilan. `read_held_production` retiré comme lecture redondante. Les bilans historiques qui citent encore cette référence restent lisibles. RECETTE non livrée dans ce cycle. Qualification LIVE non prononcée. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 découplage mission / admission
 
 delivery_id N08-MISSION-CONTINUITY-DECOUPLE-20261217. Une mission n'est plus un veto global (retrait de `S05_MISSION_BLOCKS_*`). La projection relit l'état propriétaire de la tentative : une tentative AMBIGUOUS n'est plus présentée comme un dispatch en cours. Une préparation `git_native` du tour est restituée comme préparation, et le statut d'outil `PREPARED` n'est plus UNKNOWN. L'ancienne tentative incertaine n'est pas rejouée. Identités de build dans le handoff de ce cycle. ATLAS-018 ouverte jusqu'au retest LIVE/REAL. NO RELEASE. N08 IN PROGRESS.
 

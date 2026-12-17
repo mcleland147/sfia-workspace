@@ -47,7 +47,6 @@ import { createToolSourceJournal } from "@/domains/conversation/tool-source-jour
 import { resolutionStats, runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import {
   readAuthorizedContract,
-  readHeldProduction,
   readRealizationHandoffReport,
   readSdkOriginalReport,
 } from "@/domains/proofs/d8-evidence-read";
@@ -1280,11 +1279,9 @@ describe("canonical realization bilan", () => {
     const contractRead = await readAuthorizedContract(scope);
     const sdkRead = await readSdkOriginalReport(scope);
     const handoffRead = await readRealizationHandoffReport(scope);
-    const missingProduction = await readHeldProduction(scope, "secret/not-a-production.md");
     expect(contractRead.coverage).toBe("CONSULTED");
     expect(sdkRead.coverage).toBe("CONSULTED");
     expect(handoffRead.coverage).toBe("CONSULTED");
-    expect(missingProduction.coverage).toBe("NOT_FOUND");
     const consultedRefs = journal.entries.filter((item) => item.coverage === "CONSULTED").map((item) => item.ref);
     expect(consultedRefs).toContain(`technical-contract:${world.contractId}`);
     expect(consultedRefs).toContain(`sdk-report:${world.attemptId}`);
@@ -1299,12 +1296,17 @@ describe("canonical realization bilan", () => {
         { ref: `d8:read_sdk_original_report:${world.attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: sdkFingerprint },
         { ref: `d8:read_realization_handoff_report:${handoffId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: handoffSha },
         { ref: "d8:read_held_production:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", kind: "REPORT", coverage: "CONSULTED", versionOrSha: commitSha },
+        { ref: `git-file:${repositoryId}:docs/side.md@${commitSha}`, kind: "GIT", coverage: "DENIED", versionOrSha: commitSha },
       ],
       turnFence: fence,
     });
     expect(created.result).toBe("created");
     const open = await readRealizationBilan(world);
     expect(open.found && !open.restricted).toBe(true);
+    if (open.found && !open.restricted) {
+      expect(open.bilan.consulted?.some((item) => item.coverage === "DENIED" && item.ref.includes("docs/side.md"))).toBe(true);
+      expect(open.bilan.consulted?.some((item) => item.coverage === "CONSULTED" && item.ref.includes("read_held_production"))).toBe(true);
+    }
     const paraphrase = "Le bilan historique reste lisible tant que les pièces le sont.";
     const messageId = newId("msg");
     const convs = await db.select().from(conversations).where(eq(conversations.preparationId, world.preparationId));

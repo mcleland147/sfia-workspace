@@ -7,7 +7,6 @@ import {
   readAttemptWorkspaceFile,
   readAuthorizedContract,
   readEvidenceCaptureMeta,
-  readHeldProduction,
   readRealizationHandoffReport,
   readSdkOriginalReport,
   readStudioQualification,
@@ -45,7 +44,7 @@ export async function buildNoraD8EvidenceTools(scope: D8ToolBuildScope) {
     tool({
       name: "list_realization_evidence",
       description:
-        "Liste les pièces D8 autorisées de la tentative (handoff, captures, workspace). Métadonnées seulement — ne pas inventer de chemins.",
+        "Identifie les pièces de cette tentative : handoff, captures, workspace et références Git structurées (dépôt, chemin de fichier, commit). Métadonnées seulement. Une branche n'est pas un chemin. Le contenu d'un fichier se lit avec les capacités Git natives.",
       parameters: z.object({}),
       execute: async () => listRealizationEvidence(d8),
     }),
@@ -88,16 +87,6 @@ export async function buildNoraD8EvidenceTools(scope: D8ToolBuildScope) {
         "Lit une page du rapport SDK original de cette tentative. 64 000 caractères au plus. byteLength est le nombre d'octets UTF-8 du texte entier, charLength son nombre de caractères. La suite reprend nextCharOffset et contentSha256. Ne remplace pas le rapport par un fichier du workspace.",
       parameters: z.object(page),
       execute: async (args) => readSdkOriginalReport(d8, args),
-    }),
-    tool({
-      name: "read_held_production",
-      description:
-        "Lit une production Git déjà détenue par cette tentative, à son chemin et son commit enregistrés. Un dépôt, un SHA ou une tentative fournis en plus sont ignorés.",
-      parameters: z.object({
-        path: z.string().min(1).max(400),
-        ...page,
-      }),
-      execute: async (args) => readHeldProduction(d8, args.path, args),
     }),
     tool({
       name: "read_studio_qualification",

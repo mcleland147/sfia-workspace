@@ -13,12 +13,6 @@ import {
   loadRealizationAnalysisForContinuity,
   type RealizationAnalysis,
 } from "@/domains/proofs/realization-analysis";
-import {
-  readAuthorizedContract,
-  readRealizationHandoffReport,
-  readSdkOriginalReport,
-  readStudioQualification,
-} from "@/domains/proofs/d8-evidence-read";
 import { resolveStudioRestitutionAccess } from "@/domains/proofs/studio-qualification";
 
 export const continuityMutationHook: {
@@ -62,6 +56,8 @@ export type RealizationContinuityContext = {
   analysisAvailable: boolean;
   bilanAvailable: boolean;
   bilanFingerprint: string | null;
+  bilanStateFingerprint: string | null;
+  referenceLines: string[];
   opinion: string | null;
   summary: string | null;
   gaps: string[];
@@ -101,6 +97,11 @@ export async function resolveRealizationContinuityContext(input: {
     contractVersion?: number;
     contractFingerprint?: string;
     modelId?: string;
+    gitScope?: {
+      repositoryFullName?: string | null;
+      workBranch?: string | null;
+      baseRef?: string | null;
+    } | null;
   };
   type AttemptLive = {
     restitutionDossierVersion?: number;
@@ -112,8 +113,14 @@ export async function resolveRealizationContinuityContext(input: {
     observations?: Array<{ kind?: string; summary?: string }> | null;
     tripleRestitution?: {
       sdk?: { availability?: string | null } | null;
-      handoff?: { availability?: string | null } | null;
-      productions?: { availability?: string | null } | null;
+      handoff?: { availability?: string | null; path?: string | null; commitSha?: string | null; repository?: string | null } | null;
+      productions?: { availability?: string | null; repository?: string | null; path?: string | null; commitSha?: string | null } | null;
+      productionRefs?: Array<{
+        path?: string | null;
+        repository?: string | null;
+        commitSha?: string | null;
+        availability?: string | null;
+      }> | null;
     } | null;
   };
   let plan: AttemptPlan | null = null;
@@ -197,6 +204,36 @@ export async function resolveRealizationContinuityContext(input: {
     observedSnapshotRef: observed,
     analysisAvailable: Boolean(analysis),
     ...(await canonicalBilanAvailability(input)),
+    referenceLines:
+      status === "authorized"
+        ? realizationReferenceLines({
+            attemptId: attempt.id,
+            contractId: contract?.id ?? plan?.contractId ?? null,
+            contractVersion: contract?.version ?? plan?.contractVersion ?? null,
+            contractFingerprint: contract?.fingerprint ?? plan?.contractFingerprint ?? null,
+            repository:
+              plan?.gitScope?.repositoryFullName ??
+              live?.tripleRestitution?.productions?.repository ??
+              live?.tripleRestitution?.handoff?.repository ??
+              null,
+            workBranch: plan?.gitScope?.workBranch ?? null,
+            baseRef: plan?.gitScope?.baseRef ?? null,
+            sdkIdentified: access.sdkAuthorized,
+            handoffId: access.handoff?.id ?? null,
+            handoffStatus: access.handoff?.status ?? null,
+            handoffPath: live?.tripleRestitution?.handoff?.path ?? null,
+            handoffCommit: live?.tripleRestitution?.handoff?.commitSha ?? null,
+            declaredBranch: access.handoff?.manifest?.git?.branch ?? null,
+            productions: (live?.tripleRestitution?.productionRefs ?? [])
+              .filter((item) => Boolean(item.path?.trim()))
+              .map((item) => ({
+                path: item.path!.trim(),
+                repository: item.repository ?? null,
+                commitSha: item.commitSha ?? null,
+                availability: item.availability ?? null,
+              })),
+          })
+        : [],
     opinion: analysis?.opinion ?? null,
     summary: analysis?.summary ?? null,
     gaps: analysis ? analysis.gaps.map((gap) => `${gap.nature}: ${gap.title}: ${gap.finding}`) : [],
@@ -340,50 +377,77 @@ export async function authorizedReaderLines(input: {
   attemptId: string;
   snapshotRef?: string | null;
 }): Promise<string[]> {
-  const scope = () => ({
+  const context = await resolveRealizationContinuityContext({
     pilotId: input.pilotId,
     projectId: input.projectId,
     attemptId: input.attemptId,
-    snapshotRef: input.snapshotRef ?? null,
-    budget: { remainingCalls: 4, remainingChars: 8_000 },
+    observedSnapshotRef: input.snapshotRef ?? null,
   });
-  const [contract, qualification, handoff, sdk] = await Promise.all([
-    readAuthorizedContract(scope()),
-    readStudioQualification(scope()),
-    readRealizationHandoffReport(scope()),
-    readSdkOriginalReport(scope()),
-  ]);
-  const lines: string[] = [];
-  const contractText = readableText(contract);
-  const instruction = contractText.split("\n").find((line) => line.startsWith("Instruction: "));
-  if (instruction) lines.push(`Contrat consulté. ${instruction.slice(0, 240)}`);
-  const verdict = "verdict" in qualification ? qualification.verdict : null;
-  if (typeof verdict === "string" && verdict.trim()) {
-    lines.push(`Qualification consultée : ${verdict}. Elle reste distincte de l'avis Nora.`);
-  }
-  const handoffText = readableText(handoff);
-  if (handoffText) lines.push(`Passation consultée. ${handoffText.slice(0, 180)}`);
-  const sdkText = readableText(sdk);
-  if (sdkText) lines.push(`Rapport Cursor consulté. ${sdkText.slice(0, 180)}`);
-  return lines;
+  return context.referenceLines;
 }
 
-function readableText(value: { coverage?: string; content?: string | null }): string {
-  if (value.coverage === "DENIED" || typeof value.content !== "string") return "";
-  return value.content;
+export function realizationReferenceLines(input: {
+  attemptId: string;
+  contractId: string | null;
+  contractVersion: number | null;
+  contractFingerprint: string | null;
+  repository: string | null;
+  workBranch: string | null;
+  baseRef: string | null;
+  sdkIdentified: boolean;
+  handoffId: string | null;
+  handoffStatus: string | null;
+  handoffPath: string | null;
+  handoffCommit: string | null;
+  declaredBranch: string | null;
+  productions: Array<{ path: string; repository: string | null; commitSha: string | null; availability: string | null }>;
+}): string[] {
+  const lines = [
+    "Références structurées de la réalisation. Elles identifient les objets. Elles ne sont pas une lecture déjà faite, ni un ordre de consultation.",
+    `Contrat autorisé : ${input.contractId ?? "non établi"} version ${input.contractVersion ?? "non établie"} empreinte ${input.contractFingerprint ?? "non établie"}.`,
+    `Rapport SDK : ${input.sdkIdentified ? `identifié, sdk-report:${input.attemptId}` : "non identifié"}.`,
+    `Review Handoff : ${input.handoffId ? `identifié, handoff-report:${input.handoffId}, statut ${input.handoffStatus ?? "non établi"}` : "non identifié"}${input.handoffPath ? `, chemin de fichier ${input.handoffPath}` : ""}${input.handoffCommit ? `, commit ${input.handoffCommit}` : ""}.`,
+  ];
+  if (input.repository) lines.push(`Dépôt : ${input.repository}.`);
+  if (input.workBranch) lines.push(`Branche de travail : ${input.workBranch}. Une branche n'est pas un chemin de fichier.`);
+  if (input.declaredBranch && input.declaredBranch !== input.workBranch) {
+    lines.push(`Branche déclarée au manifeste : ${input.declaredBranch}. Une branche n'est pas un chemin de fichier.`);
+  }
+  if (input.baseRef) lines.push(`Référence de base : ${input.baseRef}.`);
+  if (input.productions.length === 0) {
+    lines.push("Production Git structurée : aucune référence de fichier enregistrée sur cette tentative.");
+  } else {
+    for (const item of input.productions.slice(0, 12)) {
+      lines.push(
+        `Production Git structurée : dépôt ${item.repository ?? "non établi"}, chemin de fichier ${item.path}, commit ${item.commitSha ?? "non établi"}, disponibilité ${item.availability ?? "non établie"}.`,
+      );
+    }
+  }
+  lines.push(
+    "Le contenu d'un fichier se consulte avec les capacités Git autorisées, en nommant le dépôt, le chemin et le commit. Une ressource absente de ces références peut être consultée si les droits le permettent. Cette consultation ne l'inscrit pas comme production de la tentative.",
+  );
+  return lines;
 }
 
 async function canonicalBilanAvailability(input: {
   pilotId: string;
   projectId: string;
   attemptId: string;
-}): Promise<{ bilanAvailable: boolean; bilanFingerprint: string | null }> {
+}): Promise<{ bilanAvailable: boolean; bilanFingerprint: string | null; bilanStateFingerprint: string | null }> {
   const { readRealizationBilan } = await import("@/domains/proofs/realization-bilan");
   const read = await readRealizationBilan(input);
   if (!read.found || read.restricted || !("bilan" in read)) {
-    return { bilanAvailable: false, bilanFingerprint: read.found && read.restricted ? read.contentFingerprint : null };
+    return {
+      bilanAvailable: false,
+      bilanFingerprint: read.found && read.restricted ? read.contentFingerprint : null,
+      bilanStateFingerprint: null,
+    };
   }
-  return { bilanAvailable: true, bilanFingerprint: read.bilan.contentFingerprint };
+  return {
+    bilanAvailable: true,
+    bilanFingerprint: read.bilan.contentFingerprint,
+    bilanStateFingerprint: read.bilan.stateFingerprint,
+  };
 }
 
 function empty(
@@ -405,6 +469,8 @@ function empty(
     analysisAvailable: false,
     bilanAvailable: false,
     bilanFingerprint: null,
+    bilanStateFingerprint: null,
+    referenceLines: [],
     opinion: null,
     summary: null,
     gaps: [],
@@ -437,17 +503,20 @@ export function continuityContextSnippets(context: RealizationContinuityContext)
     ];
   }
   const lines = [
-    "Continuité de réalisation autorisée. Ne pas demander de recopier les pièces déjà détenues. Ne pas relancer l'analyse initiale.",
+    "Continuité de réalisation autorisée. Lorsque le Pilote demande le bilan de cette réalisation, Nora en organise l'investigation et l'analyse avec les capacités autorisées, puis restitue une appréciation argumentée.",
     `intervention=${context.interventionId ?? "non établie"}`,
     `contrat=${context.contractId ?? "absent"} version=${context.contractVersion ?? "absente"} empreinte=${context.contractFingerprint ?? "absente"}`,
     `tentative=${context.attemptId} dossier=${context.dossierVersion ?? "absente"} qualification=${context.qualificationId ?? "absente"} snapshot=${context.snapshotRef ?? "absent"}`,
+    ...context.referenceLines,
   ];
   if (context.bilanAvailable) {
-    lines.push(`Bilan canonique disponible, empreinte ${context.bilanFingerprint ?? "non établie"}. Le lire avec read_realization_bilan. Ne pas relancer l'analyse et ne pas l'écrire à nouveau.`);
+    lines.push(
+      `Bilan canonique déjà enregistré, empreinte ${context.bilanFingerprint ?? "non établie"}, état ${context.bilanStateFingerprint ?? "non établi"}. Le relire n'empêche pas de l'approfondir. L'actualiser seulement si le Pilote demande de compléter ou de corriger ce bilan. Un message ordinaire n'enregistre pas un nouveau bilan.`,
+    );
   } else if (context.analysisAvailable && context.summary) {
-    lines.push(`Avis historique (${context.opinion ?? "indéterminé"}) : ${context.summary}`);
+    lines.push(`Avis historique (${context.opinion ?? "indéterminé"}) : ${context.summary}. Un avis historique n'est pas un bilan canonique.`);
   } else {
-    lines.push("Bilan canonique absent. Un avis historique n'en est pas un substitut. Ne pas inventer de bilan.");
+    lines.push("Aucun bilan canonique enregistré.");
   }
   for (const criterion of context.criteria) {
     const proofs = criterion.evidenceRefs.join(", ");

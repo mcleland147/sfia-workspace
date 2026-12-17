@@ -4,21 +4,25 @@
  * Availability is not conformance and not human acceptance.
  */
 
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { defineObservedReadTool } from "./activity-purpose";
 import { listCursorAttempts } from "@/domains/execution/cursor-attempt-service";
+import { restrictIncomingContent } from "@/domains/execution/handoff-integrity";
+import { PRODUCTION_MAX_BYTES } from "@/domains/execution/restitution-format";
 import {
-  readHeldProduction,
   readRealizationHandoffReport,
   readSdkOriginalReport,
   type D8EvidenceScope,
 } from "@/domains/proofs/d8-evidence-read";
+import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
 import {
   chargeReturnedPayload,
   consumeConsultationCall,
   noteConsultationBoundary,
   refundConsultationChars,
   reserveConsultationChars,
+  settleTextConsultation,
 } from "./consultation-budget";
 import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
 import { TEXT_READ_MAX_CHARS } from "./text-read-window";
@@ -203,7 +207,13 @@ export async function readRecordedRealization(input: {
         ? await readSdkOriginalReport(scope, request)
         : input.part === "handoff"
           ? await readRealizationHandoffReport(scope, request)
-          : await readHeldProduction(scope, input.path!.trim(), request);
+          : await readRecordedProductionFile({
+              pilotId: input.pilotId,
+              projectId: input.projectId,
+              row,
+              path: input.path!.trim(),
+              request,
+            });
     const readingRecord = reading as {
       coverage?: string;
       reason?: string;
@@ -303,6 +313,78 @@ export async function readRecordedRealization(input: {
   }
 }
 
+async function readRecordedProductionFile(input: {
+  pilotId: string;
+  projectId: string;
+  row: ListedAttempt;
+  path: string;
+  request: { charOffset?: number; maxChars?: number; expectedSha256?: string };
+}): Promise<Record<string, unknown>> {
+  const hit = (input.row.live.tripleRestitution?.productionRefs ?? []).find((item) => item.path === input.path);
+  const commitSha = hit?.commitSha?.trim() ?? "";
+  const repository =
+    hit?.repository?.trim() ||
+    input.row.live.tripleRestitution?.productions?.repository?.trim() ||
+    input.row.plan.gitScope?.repositoryFullName?.trim() ||
+    "";
+  if (!hit || !commitSha || !repository) {
+    return { coverage: "NOT_FOUND", reason: "PRODUCTION_REFERENCE_INCOMPLETE", content: null, consulted: false };
+  }
+  const sources = await listProjectGitSources(input.pilotId, input.projectId);
+  const source = sources.find((item) => item.fullName === repository && item.access === "current");
+  if (!source) {
+    return { coverage: "DENIED", reason: "REPOSITORY_NOT_ATTACHED", commitSha, content: null };
+  }
+  try {
+    const file = await readGitFile({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      repositoryId: source.repositoryId,
+      path: input.path,
+      ref: commitSha,
+    });
+    const text = typeof file.content === "string" ? file.content.trim() : "";
+    if (!text || file.contentKind === "too_large" || file.contentKind === "binary") {
+      return { coverage: "FOUND", reason: "CONTENT_PRESENT_NOT_CONSULTABLE", commitSha, content: null, consulted: false };
+    }
+    const guarded = restrictIncomingContent(text, PRODUCTION_MAX_BYTES);
+    if (guarded.restricted || guarded.tooLarge || !guarded.text) {
+      return { coverage: "DENIED", reason: guarded.reason ?? "CONTENT_RESTRICTED", commitSha, content: null };
+    }
+    const contentSha = createHash("sha256").update(guarded.text, "utf8").digest("hex");
+    if ((input.request.charOffset ?? 0) > 0 && !input.request.expectedSha256) {
+      return { coverage: "DENIED", reason: "CONTINUATION_IDENTITY_REQUIRED", commitSha, contentSha256: contentSha, content: null };
+    }
+    if (
+      input.request.expectedSha256 &&
+      (input.request.charOffset ?? 0) > 0 &&
+      input.request.expectedSha256.toLowerCase() !== contentSha.toLowerCase()
+    ) {
+      return { coverage: "DENIED", reason: "VERSION_DIVERGED", commitSha, contentSha256: contentSha, content: null };
+    }
+    return settleTextConsultation({
+      content: guarded.text,
+      offset: input.request.charOffset,
+      maxChars: input.request.maxChars,
+      sourceRef: `git-file:${source.repositoryId}:${input.path}@${commitSha}`,
+      fingerprint: contentSha,
+      compose: (view) => ({
+        coverage: view.coverage === "COMPLETE" ? "CONSULTED" : "PARTIAL",
+        content: view.excerpt,
+        commitSha,
+        contentSha256: contentSha,
+        charOffset: view.charOffset,
+        charsReturned: view.charsReturned,
+        totalChars: view.totalChars,
+        nextCharOffset: view.nextCharOffset,
+        consulted: true,
+      }),
+    });
+  } catch {
+    return { coverage: "DENIED", reason: "GIT_READ_REFUSED", commitSha, content: null };
+  }
+}
+
 export function buildRealizationDiscoveryTools(scope: {
   pilotId: string;
   projectId: string;
@@ -321,7 +403,7 @@ export function buildRealizationDiscoveryTools(scope: {
   const readTool = defineObservedReadTool({
     name: "read_recorded_realization",
     description:
-      "Read one already stored result of one named attempt in the current project. Read only. part=sdk reads the SDK report, part=handoff reads the Review Handoff, part=production reads one project file and requires path. Does not dispatch, does not collect again, and does not judge conformance or acceptance. A later page repeats attemptId, part and expectedSha256.",
+      "Read one already stored result of one named attempt in the current project. Read only. part=sdk reads the SDK report, part=handoff reads the Review Handoff, part=production reads one file registered on that attempt, at its recorded commit, through Git, and requires path. A path absent from that attempt is not its production. Other authorized files are read with the Git tools. Does not dispatch, does not collect again, and does not judge conformance or acceptance. A later page repeats attemptId, part and expectedSha256.",
     parameters: z.object({
       attemptId: z.string().min(3).max(200),
       part: z.enum(["sdk", "handoff", "production"]),

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
+import {
+  continuityContextSnippets,
+  realizationReferenceLines,
+  type RealizationContinuityContext,
+} from "@/domains/conversation/realization-continuity-context";
 import { bilanEffectLabel, storedBilanEffect } from "@/domains/conversation/turn-projection";
 import { gitFileConsultation } from "@/components/figma/CanonicalBilanReading";
 import { bilanPresenceFromApiBody } from "@/components/figma/RealizationFollowup";
@@ -16,7 +21,68 @@ describe("realization bilan draft", () => {
     expect(text).toContain("Peux-tu établir le bilan");
     expect(text).toContain("Contrat : version 2.");
     expect(text).toContain("Terminée");
+    expect(text).toContain("appréciation argumentée");
+    expect(text).not.toContain("restitutions disponibles");
     expect(text).not.toContain("tctr_");
+  });
+
+  it("names file path and branch separately and does not forbid a later bilan update", () => {
+    const references = realizationReferenceLines({
+      attemptId: "efx_1",
+      contractId: "tctr_1",
+      contractVersion: 1,
+      contractFingerprint: "a".repeat(64),
+      repository: "mcleland147/sfia-workspace",
+      workBranch: "docs/atlas-documentation",
+      baseRef: "main",
+      sdkIdentified: true,
+      handoffId: "rhf_1",
+      handoffStatus: "INCOMPLETE",
+      handoffPath: "sfia-review-handoff/latest-chatgpt-review.md",
+      handoffCommit: "f5e2145b091d8219ced64aa584c8e9e4a532524c",
+      declaredBranch: null,
+      productions: [{
+        path: "atlas/architecture/systeme-documentaire/parcours-revision-concurrence-interruption.md",
+        repository: "mcleland147/sfia-workspace",
+        commitSha: "f5e2145b091d8219ced64aa584c8e9e4a532524c",
+        availability: "accessible",
+      }],
+    });
+    const text = references.join("\n");
+    expect(text).toContain("chemin de fichier atlas/architecture/systeme-documentaire/parcours-revision-concurrence-interruption.md");
+    expect(text).toContain("Branche de travail : docs/atlas-documentation");
+    expect(text).toContain("Une branche n'est pas un chemin de fichier.");
+    const context: RealizationContinuityContext = {
+      status: "authorized",
+      attemptId: "efx_1",
+      interventionId: null,
+      contractId: "tctr_1",
+      contractVersion: 1,
+      contractFingerprint: "a".repeat(64),
+      qualificationId: null,
+      dossierVersion: 1,
+      snapshotRef: null,
+      observedSnapshotRef: null,
+      analysisAvailable: false,
+      bilanAvailable: true,
+      bilanFingerprint: "b".repeat(64),
+      bilanStateFingerprint: "c".repeat(64),
+      referenceLines: references,
+      opinion: null,
+      summary: null,
+      gaps: [],
+      recommendations: [],
+      criteria: [],
+      establishedGaps: [],
+      declarations: [],
+      operationalFacts: [],
+    };
+    const snippets = continuityContextSnippets(context).join("\n");
+    expect(snippets).toContain("organise l'investigation");
+    expect(snippets).toContain("chemin de fichier atlas/architecture");
+    expect(snippets).not.toContain("Ne pas l'écrire à nouveau");
+    expect(snippets).not.toContain("Ne pas relancer l'analyse");
+    expect(snippets).toContain("Un message ordinaire n'enregistre pas un nouveau bilan");
   });
 
   it("does not ask to regenerate when discussing an existing bilan", () => {

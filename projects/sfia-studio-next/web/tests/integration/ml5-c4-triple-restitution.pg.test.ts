@@ -48,8 +48,8 @@ import { POST as postDispatch } from "@/app/api/projects/[projectId]/realization
 import { requireStudioSession } from "@/domains/identity/session";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import { contractRestitutionExpectations } from "@/domains/execution/git-mandate";
-import { readAttemptWorkspaceFile, readHeldProduction, readSdkOriginalReport, readStudioQualification } from "@/domains/proofs/d8-evidence-read";
-import { listProjectGitSources } from "@/domains/integrations/resource-service";
+import { readAttemptWorkspaceFile, readSdkOriginalReport, readStudioQualification } from "@/domains/proofs/d8-evidence-read";
+import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
 import {
   authorizedReaderLines,
   resolveRealizationContinuityContext,
@@ -1438,7 +1438,7 @@ describe("C4 triple restitution", () => {
       projectId: ready.seeded.projectId,
       attemptId: ready.attemptId,
     });
-    expect(lines.join("\n")).toContain("Rapport Cursor consulté");
+    expect(lines.join("\n")).toContain("Rapport SDK : identifié");
     const sdk = await readSdkOriginalReport({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,
@@ -1545,9 +1545,30 @@ describe("C4 triple restitution", () => {
       attemptId: ready.attemptId,
       budget: { remainingCalls: 4, remainingChars: 8000 },
     };
-    const file = await readHeldProduction(scope, "docs/note.md");
-    expect(file.coverage).toBe("CONSULTED");
+    const file = await readGitFile({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      repositoryId: attached.repo.id,
+      path: "docs/note.md",
+      ref: sha,
+    });
     expect(file.content).toContain("note parcours B");
+    const outsideSha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/parcours-b-side", {
+      "docs/side.md": "hors inventaire",
+    });
+    const outside = await readGitFile({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      repositoryId: attached.repo.id,
+      path: "docs/side.md",
+      ref: outsideSha,
+    });
+    expect(outside.content).toContain("hors inventaire");
+    const storedAfter = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1)
+    )[0]!;
+    const refsAfter = (JSON.parse(storedAfter.resultJson) as CursorLiveProjection).tripleRestitution?.productionRefs ?? [];
+    expect(refsAfter.some((item) => item.path === "docs/side.md")).toBe(false);
     const continuity = await resolveRealizationContinuityContext({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,
@@ -1562,12 +1583,13 @@ describe("C4 triple restitution", () => {
     });
     expect(sdkAfter.coverage).toBe("CONSULTED");
     expect(sdkAfter.content).toContain("Rapport documentaire");
-    const fileAfter = await readHeldProduction(
-      { ...scope, budget: { remainingCalls: 2, remainingChars: 4000 } },
-      "docs/note.md",
-    );
-    expect(fileAfter.coverage).toBe("DENIED");
-    expect(fileAfter.content).toBeNull();
+    await expect(readGitFile({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      repositoryId: attached.repo.id,
+      path: "docs/note.md",
+      ref: sha,
+    })).rejects.toThrow();
     const again = await collectTripleRestitution({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,

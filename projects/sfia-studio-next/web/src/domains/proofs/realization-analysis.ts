@@ -12,7 +12,6 @@ import { newId } from "@/lib/ids";
 import {
   listRealizationEvidence,
   readAuthorizedContract,
-  readHeldProduction,
   readRealizationHandoffReport,
   readSdkOriginalReport,
   readStudioQualification,
@@ -23,13 +22,14 @@ import { resolveStudioRestitutionAccess } from "./studio-qualification";
 export const REALIZATION_ANALYSIS_PREFIX = "REALIZATION_ANALYSIS:";
 
 export const REALIZATION_ANALYSIS_TOOL_INSTRUCTION = [
-  "OUTILS DE LECTURE, bornés à cette tentative :",
+  "Capacités de lecture disponibles pour cette tentative, sans ordre imposé :",
   "- read_authorized_contract",
   "- read_sdk_original_report",
   "- read_realization_handoff_report",
-  "- read_held_production pour une production déjà détenue",
   "- read_studio_qualification",
-  "- list_realization_evidence ne consulte pas le contenu",
+  "- list_realization_evidence identifie des pièces et ne consulte pas leur contenu",
+  "Le contenu d'un fichier Git se lit avec les capacités Git natives, au dépôt, au chemin et au commit choisis.",
+  "Une ressource absente de l'inventaire de la tentative peut rester consultable. Cette consultation ne l'inscrit pas comme production de la tentative.",
   "Une pièce listée, une métadonnée de capture ou un fichier non ouvert n'est pas une source consultée.",
   "Ne modifie ni le verdict Studio, ni Git, ni le contrat, ni la trajectoire.",
 ].join("\n");
@@ -369,18 +369,11 @@ export async function executeRealizationToolPlan(input: {
     calls -= 1;
     return null;
   };
-  const listed = (await call("list_realization_evidence", {})) as {
-    pieces?: Array<{ kind?: string; path?: string }>;
-  } | null;
+  await call("list_realization_evidence", {});
   await call("read_authorized_contract", {});
   await call("read_sdk_original_report", {});
   await call("read_realization_handoff_report", {});
   await call("read_studio_qualification", {});
-  for (const piece of listed?.pieces ?? []) {
-    if (piece.kind === "GIT_PRODUCTION" && piece.path) {
-      await call("read_held_production", { path: piece.path });
-    }
-  }
   const override = process.env.SFIA_REALIZATION_ANALYSIS_REPLY?.trim();
   if (override) return { content: override, calls };
   const consultedRefs = input.journal.entries.filter(consulted).map((entry) => entry.ref);
@@ -426,19 +419,12 @@ export async function conductRealizationAnalysis(input: {
     budget: { remainingCalls: 16, remainingChars: 200_000 },
     sourceJournal: journal,
   };
-  const listed = await listRealizationEvidence(scope);
+  await listRealizationEvidence(scope);
   const contract = await readAuthorizedContract(scope);
   const sdk = await readSdkOriginalReport(scope);
   const handoff = await readRealizationHandoffReport(scope);
   const qualification = await readStudioQualification(scope);
-  const productions = [];
-  for (const piece of listed.pieces ?? []) {
-    const item = piece as { kind?: string; path?: string };
-    if (item.kind === "GIT_PRODUCTION" && item.path) {
-      productions.push(await readHeldProduction(scope, item.path));
-    }
-  }
-  const readings = { contract, sdk, handoff, qualification, productions, journal: journal.entries.slice() };
+  const readings = { contract, sdk, handoff, qualification, productions: [] as unknown[], journal: journal.entries.slice() };
   if (!input.replyText?.trim()) {
     return { status: "unavailable" as const, analysis: null, readings };
   }

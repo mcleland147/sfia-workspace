@@ -1288,7 +1288,8 @@ export function projectBilanSurfaces(input: {
 }) {
   const factsKnown = input.dossierFacts != null;
   const sourcesKnown = input.consultedSources != null;
-  const consulted = (input.consultedSources ?? []).filter((item) => item.coverage === "CONSULTED" || item.coverage === "PARTIAL");
+  const visibleCoverages = new Set(["CONSULTED", "PARTIAL", "DENIED", "NOT_FOUND", "DISCOVERED", "STALE"]);
+  const consulted = (input.consultedSources ?? []).filter((item) => visibleCoverages.has(item.coverage));
   return {
     analysis: {
       synthesis: input.bilan.synthesis,

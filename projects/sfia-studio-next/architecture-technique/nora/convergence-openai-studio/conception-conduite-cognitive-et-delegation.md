@@ -193,7 +193,7 @@ Préserver capitalisation sélective, exactitude des acquis, provenance, distinc
 | Historique — history-tools-sdk.ts | search_conversation_history ; read_conversation_messages |
 | Git — git-read-tools.ts | list_project_git_sources ; read_git_file ; read_git_pdf ; list_git_refs ; list_git_directory ; read_git_pull_request ; list_git_pull_requests ; list_git_pull_request_files ; read_git_commit ; compare_git_refs ; read_git_commit_status |
 | WEB — public-web-search-frontier.ts | public_web_search ; public_web_open_page ; public_web_read_more ; public_web_read_pdf_pages ; public_web_search_in_page |
-| Preuves — ../proofs/d8-evidence-tools-sdk.ts | list_realization_evidence ; read_realization_handoff_report ; read_attempt_workspace_file ; read_evidence_capture_meta ; read_authorized_contract ; read_sdk_original_report ; read_held_production ; read_studio_qualification |
+| Preuves — ../proofs/d8-evidence-tools-sdk.ts | list_realization_evidence ; read_realization_handoff_report ; read_attempt_workspace_file ; read_evidence_capture_meta ; read_authorized_contract ; read_sdk_original_report ; read_studio_qualification. Le contenu d'un fichier Git passe par les capacités Git natives. |
 | Guidance — cognitive-guidance-tools.ts | consult_cognitive_guidance |
 | Production — cursor-contract-production-tool.ts | submit_cursor_contract_production |
 

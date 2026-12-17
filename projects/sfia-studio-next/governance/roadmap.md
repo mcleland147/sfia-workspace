@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint factuel — 17/12/2026 — correction N07 investigation du bilan
+
+Décision Morris de correction d'implémentation, sans nouvelle doctrine. Le bilan de réalisation reste conduit par Nora. Le contexte transmet les identités structurées (dépôt, branche, chemin de fichier, commit) sans prescrire l'ordre des lectures. `read_held_production` n'est plus un outil de lecture : le contenu Git passe par les capacités natives, et une consultation hors inventaire de tentative ne crée pas une production. Le bilan canonique peut enregistrer les consultations transverses, y compris un échec, et être actualisé lorsque le Pilote le demande. La qualification LIVE Atlas n'est pas prononcée par cette construction. RECETTE non modifiée par ce cycle. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
 ## Checkpoint factuel — 17/12/2026 — livraison Git native DEV + RECETTE
 
 Candidat de construction `fix/next-git-native-capabilities`. Trajectoire : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS, ATLAS-018 ouverte (retest LIVE/REAL Morris), R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Une mission est une continuité de Nora, pas un blocage global des effets suivants. La publication sur une branche explicitement désignée reste le résultat nominal attendu. Réconciliation Atlas V2 non faite. Les checkpoints ci-dessous restent historiques.
