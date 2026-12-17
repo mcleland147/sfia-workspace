@@ -53,6 +53,8 @@ export type GitToolScope = {
   sourceJournal?: ToolSourceJournal | null;
   /** Pages already read in this tool execution. Not a durable registry. */
   gitReadObservations?: Map<string, GitReadObservation>;
+  /** Turn-scoped publication correlation (git_native → D7 admission post-qualification). */
+  clientTurnKey?: string | null;
 };
 
 type GitReadObservation = {

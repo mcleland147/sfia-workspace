@@ -2,6 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, humanDecisions } from "@/db/schema";
 import { dispatchPublication, preparePublication } from "@/domains/execution/effect-service";
+import { resolveQualifiedPublicationHead } from "@/domains/execution/publication-steps";
+import { isGitNativePublicationKey } from "@/domains/conversation/mission-continuity";
 import { StudioError } from "@/lib/http-errors";
 import { classifyPublicationPath } from "./path-policy";
 
@@ -84,6 +86,15 @@ export async function publishDocumentRevisionThroughD7(input: PublishDocumentRev
     throw new StudioError("ACCESS_DENIED", `Chemin refusé: ${policy.reason}`, { exposeMessage: true });
   }
 
+  const publicationBranch =
+    input.publicationBranch ??
+    resolveQualifiedPublicationHead({
+      explicitHead: null,
+      designatedBase: input.targetBranch,
+      openPullRequest: input.openPullRequest ?? null,
+      branchIsDestinationWhenHeadAbsent: isGitNativePublicationKey(input.correlationKey),
+    });
+
   const prepared = await preparePublication({
     pilotId: input.pilotId,
     projectId: input.projectId,
@@ -92,7 +103,7 @@ export async function publishDocumentRevisionThroughD7(input: PublishDocumentRev
     repositoryId: input.repositoryId,
     targetPath: policy.normalizedPath,
     targetBranch: input.targetBranch,
-    publicationBranch: input.publicationBranch ?? null,
+    publicationBranch,
     openPullRequest: input.openPullRequest ?? null,
     correlationKey: input.correlationKey,
   });

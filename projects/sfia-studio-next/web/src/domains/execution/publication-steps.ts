@@ -62,6 +62,29 @@ export function resolvePublicationSteps(raw: unknown): PublicationStep[] {
   return validatePublicationSteps(raw);
 }
 
+/**
+ * Resolve the publication head Nora/Pilote qualified before correlation fallback.
+ * git_native: `branch` without `head` means publish on that existing branch.
+ */
+export function resolveQualifiedPublicationHead(input: {
+  explicitHead?: string | null;
+  designatedBase?: string | null;
+  openPullRequest?: boolean | null;
+  /** git_native publish_document_revision — branch alone names the destination. */
+  branchIsDestinationWhenHeadAbsent?: boolean;
+}): string | null {
+  const explicitHead = input.explicitHead?.trim() || null;
+  const designatedBase = input.designatedBase?.trim() || null;
+  if (explicitHead) return explicitHead;
+  if (!designatedBase) return null;
+  if (input.branchIsDestinationWhenHeadAbsent) return designatedBase;
+  if (input.openPullRequest === false) return designatedBase;
+  if (input.openPullRequest !== true && designatedBase !== "main") {
+    return designatedBase;
+  }
+  return null;
+}
+
 export function assertPlanPublicationSteps(plan: Pick<PublicationPlan, "steps">): void {
   validatePublicationSteps(plan.steps);
 }

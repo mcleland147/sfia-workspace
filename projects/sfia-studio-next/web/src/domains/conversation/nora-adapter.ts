@@ -94,6 +94,7 @@ export type NoraGenerateInput = {
       turnCommandId: string;
       ownerPilotId: string;
       ownerToken?: string | null;
+      clientTurnKey?: string | null;
     };
   };
   /** Optional policy override (tests). */
@@ -1548,6 +1549,10 @@ async function runLiveWithToolsInner(
         generationId,
         budget: sharedToolBudget,
         sourceJournal,
+        clientTurnKey:
+          input.toolScope.activityContext?.clientTurnKey ??
+          input.toolScope.activityContext?.turnCommandId ??
+          null,
       })];
     }
     const ordinaryDelegation =

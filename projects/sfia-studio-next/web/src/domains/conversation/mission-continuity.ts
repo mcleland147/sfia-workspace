@@ -14,6 +14,8 @@ import {
   preparePublication,
   reconcileAttempt,
 } from "@/domains/execution/effect-service";
+import { resolveQualifiedPublicationHead } from "@/domains/execution/publication-steps";
+import type { PublicationPlan } from "@/domains/execution/types";
 import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
 import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
@@ -179,6 +181,20 @@ export type PublicationMissionIntent = {
 
 /** Server-side marker: only attempts prepared with this prefix are Nora missions. */
 export const NORA_MISSION_PUB_PREFIX = "pub:mission:";
+export const NORA_GIT_NATIVE_PUB_PREFIX = "git-native-pub:";
+
+export function gitNativePublicationCorrelationKey(clientTurnKey: string): string {
+  const key = clientTurnKey.trim();
+  return `${NORA_GIT_NATIVE_PUB_PREFIX}${key}`;
+}
+
+export function isGitNativePublicationKey(correlationKey: string): boolean {
+  return correlationKey.startsWith(NORA_GIT_NATIVE_PUB_PREFIX);
+}
+
+export function attemptIsConversationalPublication(row: { correlationKey: string }): boolean {
+  return isNoraMissionPublicationKey(row.correlationKey) || isGitNativePublicationKey(row.correlationKey);
+}
 
 export function isNoraMissionPublicationKey(correlationKey: string): boolean {
   return correlationKey.startsWith(NORA_MISSION_PUB_PREFIX);
@@ -260,6 +276,60 @@ export function missionCorrelationKeys(clientIntentKey: string): {
   return {
     document: `doc:mission:${key}`,
     publication: `${NORA_MISSION_PUB_PREFIX}${key}`,
+  };
+}
+
+export async function findGitPublicationAttemptByCorrelation(input: {
+  pilotId: string;
+  projectId: string;
+  correlationKey: string;
+}) {
+  return (
+    await db
+      .select()
+      .from(effectAttempts)
+      .where(
+        and(
+          eq(effectAttempts.pilotId, input.pilotId),
+          eq(effectAttempts.projectId, input.projectId),
+          eq(effectAttempts.correlationKey, input.correlationKey),
+          eq(effectAttempts.kind, "GIT_PUBLICATION"),
+        ),
+      )
+      .limit(1)
+  )[0];
+}
+
+export function publicationPreparedFromExistingAttempt(row: {
+  id: string;
+  status: string;
+  fingerprint: string;
+  planJson: string;
+}):
+  | {
+      ok: true;
+      attemptId: string;
+      status: string;
+      fingerprint: string;
+      repositoryId: string;
+      targetPath: string;
+      publicationBranch: string;
+    }
+  | { ok: false; code: string; message: string } {
+  let plan: PublicationPlan;
+  try {
+    plan = JSON.parse(row.planJson) as PublicationPlan;
+  } catch {
+    return { ok: false, code: "INVALID_PLAN", message: "Plan publication illisible" };
+  }
+  return {
+    ok: true,
+    attemptId: row.id,
+    status: row.status,
+    fingerprint: row.fingerprint,
+    repositoryId: plan.repositoryId,
+    targetPath: plan.targetPath,
+    publicationBranch: plan.publicationBranch,
   };
 }
 
@@ -585,6 +655,11 @@ export async function preparePublicationForMission(input: {
   const targetPath = input.targetPath;
   const designatedBase = input.targetBranch?.trim() || null;
   const explicitHead = input.publicationBranch?.trim() || null;
+  const qualifiedHead = resolveQualifiedPublicationHead({
+    explicitHead,
+    designatedBase,
+    openPullRequest: input.openPullRequest ?? null,
+  });
   let targetBranch = designatedBase || repository.defaultBranch?.trim() || "main";
   if (explicitHead && !designatedBase) {
     targetBranch = explicitHead;
@@ -599,7 +674,7 @@ export async function preparePublicationForMission(input: {
       repositoryId,
       targetPath,
       targetBranch,
-      publicationBranch: explicitHead,
+      publicationBranch: qualifiedHead,
       openPullRequest: input.openPullRequest ?? null,
       correlationKey: keys.publication,
     });
@@ -682,15 +757,15 @@ export async function resumeMissionAfterPublicationAuthorize(input: {
     };
   }
 
-  if (!attemptIsNoraMission(row)) {
+  if (!attemptIsConversationalPublication(row)) {
     return {
       dispatched: false,
       reconciled: false,
       status: row.status,
       restitution:
-        "Tentative hors mission Nora — reprise auto refusée (parcours classique authorize→dispatch).",
+        "Tentative hors corrélation conversationnelle — reprise auto refusée (parcours classique authorize→dispatch).",
       conversationMessageId: null,
-      error: "NOT_NORA_MISSION",
+      error: "NOT_CONVERSATIONAL_PUBLICATION",
       cognitiveContinue: "SKIPPED",
     };
   }

@@ -4,6 +4,7 @@ import {
   NOMINAL_PUBLICATION_STEPS,
   qualifyPlanEffectProviderMode,
   resolvePublicationBinding,
+  resolveQualifiedPublicationHead,
   resolvePublicationSteps,
   validatePublicationSteps,
 } from "@/domains/execution/publication-steps";
@@ -119,6 +120,35 @@ describe("publication steps validation (T01–T08 helpers)", () => {
     expect(validatePublicationSteps([...NOMINAL_PUBLICATION_STEPS])).toEqual([
       ...NOMINAL_PUBLICATION_STEPS,
     ]);
+  });
+});
+
+describe("resolveQualifiedPublicationHead", () => {
+  it("git_native branch sans head → destination explicite", () => {
+    expect(
+      resolveQualifiedPublicationHead({
+        designatedBase: "docs/atlas-documentation",
+        branchIsDestinationWhenHeadAbsent: true,
+      }),
+    ).toBe("docs/atlas-documentation");
+  });
+
+  it("base non-main sans PR implicite → publish sur branche qualifiée", () => {
+    expect(
+      resolveQualifiedPublicationHead({
+        designatedBase: "docs/atlas-documentation",
+        openPullRequest: null,
+      }),
+    ).toBe("docs/atlas-documentation");
+  });
+
+  it("main seul sans head → pas de substitution (correlation fallback aval)", () => {
+    expect(
+      resolveQualifiedPublicationHead({
+        designatedBase: "main",
+        openPullRequest: null,
+      }),
+    ).toBeNull();
   });
 });
 

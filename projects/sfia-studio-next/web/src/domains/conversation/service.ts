@@ -177,7 +177,10 @@ import {
   cognitiveContinueFromFacts,
   isPublicationPathClarificationResume,
   missionCorrelationKeys,
+  findGitPublicationAttemptByCorrelation,
+  gitNativePublicationCorrelationKey,
   preparePublicationForMission,
+  publicationPreparedFromExistingAttempt,
   publicationRefsFromClarifyingMission,
   recoverAuthorizedNoraMissions,
   resolvePublicationPathAfterClarification,
@@ -2151,6 +2154,7 @@ export async function postUserMessageAndNora(
               turnCommandId: reserved.commandId,
               ownerPilotId: pilotId,
               ownerToken: reserved.ownerToken,
+              clientTurnKey,
             },
           },
         });
@@ -5247,18 +5251,26 @@ export async function postUserMessageAndNora(
     } else if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       const designatedBase = missionIntent.targetBranch?.trim() || null;
       const explicitPublicationBranch = missionIntent.publicationBranch?.trim() || null;
-      const prepared = await preparePublicationForMission({
+      const gitNativeCorr = gitNativePublicationCorrelationKey(clientIntentKey);
+      const gitNativePrior = await findGitPublicationAttemptByCorrelation({
         pilotId,
         projectId: ctx.project.id,
-        documentId: pubTarget.documentId,
-        revisionId: pubTarget.revisionId,
-        clientIntentKey,
-        targetPath: effectiveTargetPath,
-        targetBranch: designatedBase,
-        publicationBranch: explicitPublicationBranch,
-        openPullRequest: missionIntent.openPullRequest ?? null,
-        repositoryFullName: missionIntent.repositoryHint,
+        correlationKey: gitNativeCorr,
       });
+      const prepared = gitNativePrior
+        ? publicationPreparedFromExistingAttempt(gitNativePrior)
+        : await preparePublicationForMission({
+            pilotId,
+            projectId: ctx.project.id,
+            documentId: pubTarget.documentId,
+            revisionId: pubTarget.revisionId,
+            clientIntentKey,
+            targetPath: effectiveTargetPath,
+            targetBranch: designatedBase,
+            publicationBranch: explicitPublicationBranch,
+            openPullRequest: missionIntent.openPullRequest ?? null,
+            repositoryFullName: missionIntent.repositoryHint,
+          });
       if (prepared.ok) {
         const prepStep: MissionProjection["steps"][number] = {
           id: "d7_prepare",
@@ -5315,8 +5327,9 @@ export async function postUserMessageAndNora(
           clientTurnKey,
           missionClientIntentKey: clientIntentKey,
           qualifiedPath: effectiveTargetPath,
-          // Bind the publication head the Pilote named (not the base branch).
-          qualifiedBranch: explicitPublicationBranch,
+          qualifiedBranch:
+            explicitPublicationBranch ??
+            (prepared.ok ? prepared.publicationBranch : null),
           wantsPublishFromQual: missionIntent.mayAuthorize,
           conditionStatus: missionIntent.conditionStatus,
         });

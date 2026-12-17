@@ -3,7 +3,9 @@ import { defineObservedReadTool } from "./activity-purpose";
 import { NATIVE_GIT_OPERATIONS } from "@/domains/integrations/native-git-operations";
 import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
 import { listProjectGitSources } from "@/domains/integrations/resource-service";
+import { resolveQualifiedPublicationHead } from "@/domains/execution/publication-steps";
 import { publishDocumentRevisionThroughD7 } from "@/domains/integrations/publication-native-bridge";
+import { gitNativePublicationCorrelationKey } from "./mission-continuity";
 import type { GitToolScope } from "./git-read-tools";
 
 export const GIT_NATIVE_TOOL = "git_native" as const;
@@ -146,9 +148,18 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
             reason: "documentId, revisionId et path requis",
           };
         }
+        const publicationBranch = resolveQualifiedPublicationHead({
+          explicitHead,
+          designatedBase,
+          openPullRequest,
+          branchIsDestinationWhenHeadAbsent: true,
+        });
+        const turnKey = scope.clientTurnKey?.trim() || null;
         const correlationKey =
           args.correlationKey?.trim() ||
-          `git-native:${documentId}:${revisionId}:${targetPath}`;
+          (turnKey
+            ? gitNativePublicationCorrelationKey(turnKey)
+            : `git-native:${documentId}:${revisionId}:${targetPath}`);
         const outcome = await publishDocumentRevisionThroughD7({
           pilotId: scope.pilotId,
           projectId: scope.projectId,
@@ -157,7 +168,7 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
           repositoryId: source.repositoryId,
           targetPath,
           targetBranch,
-          publicationBranch: explicitHead,
+          publicationBranch,
           openPullRequest,
           correlationKey,
           mandateStatement: args.mandateStatement,

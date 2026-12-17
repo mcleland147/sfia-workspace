@@ -20,9 +20,9 @@ import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
 import { assertPublicationMandateCoversPlan } from "./conversation-publication-mandate-guards";
 import {
-  attemptIsNoraMission,
+  attemptIsConversationalPublication,
+  gitNativePublicationCorrelationKey,
   missionCorrelationKeys,
-  NORA_MISSION_PUB_PREFIX,
   resumeMissionAfterPublicationAuthorize,
 } from "./mission-continuity";
 
@@ -240,23 +240,25 @@ export async function admitConversationalPublicationMandate(input: {
 
   const missionKey =
     input.missionClientIntentKey?.trim() || input.clientTurnKey?.trim() || null;
-  const conversationalMission =
-    attemptIsNoraMission(row) ||
-    (missionKey
-      ? row.correlationKey === missionCorrelationKeys(missionKey).publication
-      : false);
-  if (!conversationalMission) {
+  if (!attemptIsConversationalPublication(row)) {
     return emptyOutcome({
       reasonCode: "NOT_CONVERSATIONAL",
-      reason: "Tentative hors corrélation mission Nora — autorisation panel requise",
+      reason: "Tentative hors corrélation conversationnelle — autorisation panel requise",
     });
   }
 
-  if (missionKey && row.correlationKey !== `${NORA_MISSION_PUB_PREFIX}${missionKey}`) {
-    return emptyOutcome({
-      reasonCode: "CORRELATION_MISMATCH",
-      reason: "Clé de corrélation mission non alignée au tour USER",
-    });
+  if (missionKey) {
+    const missionPublication = missionCorrelationKeys(missionKey).publication;
+    const gitNativePublication = gitNativePublicationCorrelationKey(missionKey);
+    if (
+      row.correlationKey !== missionPublication &&
+      row.correlationKey !== gitNativePublication
+    ) {
+      return emptyOutcome({
+        reasonCode: "CORRELATION_MISMATCH",
+        reason: "Clé de corrélation publication non alignée au tour USER",
+      });
+    }
   }
 
   if (row.status === "AUTHORIZED" || row.status === "DISPATCHED" || row.status === "COMPLETED") {

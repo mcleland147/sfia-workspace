@@ -933,18 +933,27 @@ export async function preparePublication(input: {
 
   if (prior) {
     if (prior.fingerprint !== fingerprint) {
-      throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
-        exposeMessage: true,
-      });
+      if (prior.status === "PREPARED") {
+        const supersededKey = `${prior.correlationKey}#superseded-${prior.id}`;
+        await db
+          .update(effectAttempts)
+          .set({ correlationKey: supersededKey, updatedAt: new Date() })
+          .where(eq(effectAttempts.id, prior.id));
+      } else {
+        throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
+          exposeMessage: true,
+        });
+      }
+    } else {
+      return {
+        attemptId: prior.id,
+        status: prior.status,
+        idempotent: true as const,
+        fingerprint: prior.fingerprint,
+        plan: JSON.parse(prior.planJson) as PublicationPlan,
+        pathPolicy: policy,
+      };
     }
-    return {
-      attemptId: prior.id,
-      status: prior.status,
-      idempotent: true as const,
-      fingerprint: prior.fingerprint,
-      plan: JSON.parse(prior.planJson) as PublicationPlan,
-      pathPolicy: policy,
-    };
   }
 
   const attemptId = newId("efx");
