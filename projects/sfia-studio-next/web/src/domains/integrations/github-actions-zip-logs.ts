@@ -59,12 +59,14 @@ export function extractZipLogExcerpt(
   const candidates: Candidate[] = [];
   let pos = 0;
   let entryCount = 0;
+  let sawEntry = false;
   let totalUncompressed = 0;
 
   while (pos + 30 <= bytes.length) {
     if (bytes[pos] !== 0x50 || bytes[pos + 1] !== 0x4b || bytes[pos + 2] !== 0x03 || bytes[pos + 3] !== 0x04) {
       break;
     }
+    sawEntry = true;
     entryCount += 1;
     if (entryCount > MAX_ENTRY_COUNT) {
       return {
@@ -120,6 +122,18 @@ export function extractZipLogExcerpt(
     }
 
     pos = dataEnd;
+  }
+
+  if (!sawEntry) {
+    return {
+      archiveReceived: true,
+      archiveExtracted: false,
+      selectedEntry: null,
+      logExcerpt: null,
+      truncated: false,
+      byteLength,
+      extractionNote: "Archive non reconnue — aucun en-tête ZIP.",
+    };
   }
 
   if (candidates.length === 0) {

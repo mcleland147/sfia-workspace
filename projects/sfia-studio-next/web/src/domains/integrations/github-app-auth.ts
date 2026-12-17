@@ -874,6 +874,8 @@ export async function listWorkflowRunJobsRemote(input: {
   token: string;
   fullName: string;
   runId: number;
+  attempt?: number | null;
+  page?: number | null;
   fetchImpl?: GitHubFetch;
 }): Promise<{
   jobs: Array<{
@@ -881,6 +883,7 @@ export async function listWorkflowRunJobsRemote(input: {
     name: string;
     status: string;
     conclusion: string | null;
+    attempt: number | null;
     startedAt: string | null;
     completedAt: string | null;
     steps: Array<{
@@ -891,9 +894,16 @@ export async function listWorkflowRunJobsRemote(input: {
     }>;
   }>;
   incompleteCoverage: boolean;
+  attempt: number | null;
+  page: number;
 }> {
   const fetchImpl = input.fetchImpl ?? fetch;
   const { owner, name } = parseFullName(input.fullName);
+  const page = Math.max(1, input.page ?? 1);
+  const attemptPath =
+    input.attempt && input.attempt > 0
+      ? `/repos/${owner}/${name}/actions/runs/${input.runId}/attempts/${input.attempt}/jobs`
+      : `/repos/${owner}/${name}/actions/runs/${input.runId}/jobs`;
   const raw = await ghJson<{
     total_count?: number;
     jobs?: Array<{
@@ -901,6 +911,7 @@ export async function listWorkflowRunJobsRemote(input: {
       name?: string;
       status?: string;
       conclusion?: string | null;
+      run_attempt?: number;
       started_at?: string | null;
       completed_at?: string | null;
       steps?: Array<{
@@ -910,7 +921,7 @@ export async function listWorkflowRunJobsRemote(input: {
         number?: number;
       }>;
     }>;
-  }>(fetchImpl, `/repos/${owner}/${name}/actions/runs/${input.runId}/jobs?per_page=30`, {
+  }>(fetchImpl, `${attemptPath}?per_page=30&page=${page}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${input.token}` },
   });
@@ -921,6 +932,7 @@ export async function listWorkflowRunJobsRemote(input: {
     name: j.name ?? "",
     status: j.status ?? "unknown",
     conclusion: j.conclusion ?? null,
+    attempt: typeof j.run_attempt === "number" ? j.run_attempt : input.attempt ?? null,
     startedAt: j.started_at ?? null,
     completedAt: j.completed_at ?? null,
     steps: (j.steps ?? []).map((s) => ({
@@ -930,7 +942,64 @@ export async function listWorkflowRunJobsRemote(input: {
       number: s.number ?? 0,
     })),
   }));
-  return { jobs, incompleteCoverage: total > jobs.length };
+  return {
+    jobs,
+    incompleteCoverage: (page - 1) * 30 + jobs.length < total,
+    attempt: input.attempt ?? null,
+    page,
+  };
+}
+
+export async function readWorkflowArtifact(input: {
+  token: string;
+  fullName: string;
+  artifactId: number;
+  fetchImpl?: GitHubFetch;
+}): Promise<Record<string, unknown>> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const meta = await ghJson<{
+    id?: number;
+    name?: string;
+    size_in_bytes?: number;
+    expires_at?: string | null;
+    expired?: boolean;
+  }>(fetchImpl, `/repos/${owner}/${name}/actions/artifacts/${input.artifactId}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${input.token}` },
+  });
+  const identity = {
+    id: meta.id ?? input.artifactId,
+    name: meta.name ?? "",
+    sizeInBytes: meta.size_in_bytes ?? null,
+    expiresAt: meta.expires_at ?? null,
+  };
+  if (meta.expired) {
+    return { availability: "EXPIRED", ...identity, logExcerpt: null, format: null };
+  }
+  try {
+    const bytes = await fetchActionsLogBytes({
+      token: input.token,
+      urlPath: `/repos/${owner}/${name}/actions/artifacts/${input.artifactId}/zip`,
+      fetchImpl,
+    });
+    const extracted = extractZipLogExcerpt(bytes);
+    return {
+      availability: extracted.archiveExtracted && extracted.logExcerpt ? "EXTRACTED" : "ARCHIVE_RECEIVED",
+      ...identity,
+      format: "zip",
+      logExcerpt: extracted.logExcerpt,
+      truncated: extracted.truncated,
+      selectedEntry: extracted.selectedEntry,
+      extractionNote: extracted.extractionNote,
+      externalContent: true,
+    };
+  } catch (error) {
+    if (error instanceof StudioError && error.httpStatus === 410) {
+      return { availability: "EXPIRED", ...identity, logExcerpt: null };
+    }
+    throw error;
+  }
 }
 
 async function fetchActionsLogBytes(input: {
@@ -1449,7 +1518,6 @@ export async function fetchCommitStatusRemote(input: {
   statusCoverage: "COMPLETE" | "PARTIAL" | "DENIED" | "UNAVAILABLE";
   statusNote: string;
   legacyCombinedPendingWithoutStatuses: boolean;
-  checkRunsArePrimary: boolean;
   interpretationNote: string;
 }> {
   const fetchImpl = input.fetchImpl ?? fetch;
@@ -1573,16 +1641,9 @@ export async function fetchCommitStatusRemote(input: {
 
   const legacyCombinedPendingWithoutStatuses =
     (combinedState ?? "").toLowerCase() === "pending" && combinedStatuses.length === 0;
-  const checkRunsArePrimary = checkRuns.length > 0;
-  let interpretationNote =
-    "Check-runs et combined status legacy sont des signaux distincts. mergeable ≠ autorisation Pilote.";
-  if (legacyCombinedPendingWithoutStatuses && checkRunsArePrimary) {
-    interpretationNote +=
-      " Combined legacy `pending` sans statuts détaillés — ne pas le traiter comme preuve de blocage si les check-runs récents sont observables.";
-  } else if (legacyCombinedPendingWithoutStatuses) {
-    interpretationNote +=
-      " Combined legacy `pending` sans statuts — information insuffisante pour conclure à un blocage.";
-  }
+  const interpretationNote = legacyCombinedPendingWithoutStatuses
+    ? "Combined status legacy pending sans statuts détaillés — insuffisant pour conclure à un blocage. Check runs et commit statuses restent des signaux distincts, sans hiérarchie imposée. mergeable ≠ autorisation du Pilote."
+    : "Check runs et commit statuses sont des signaux distincts, sans hiérarchie imposée. Aucun des deux n'autorise un merge. mergeable ≠ autorisation du Pilote.";
 
   return {
     combinedState,
@@ -1593,7 +1654,6 @@ export async function fetchCommitStatusRemote(input: {
     statusCoverage,
     statusNote,
     legacyCombinedPendingWithoutStatuses,
-    checkRunsArePrimary,
     interpretationNote,
   };
 }

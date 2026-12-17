@@ -793,7 +793,6 @@ export async function readGitCommitStatus(input: {
       statusCoverage: s.statusCoverage,
       statusNote: s.statusNote,
       legacyCombinedPendingWithoutStatuses: s.legacyCombinedPendingWithoutStatuses,
-      checkRunsArePrimary: s.checkRunsArePrimary,
       interpretationNote: s.interpretationNote,
       protectionCoverage: "DENIED" as const,
       protectionNote:

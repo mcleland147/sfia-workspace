@@ -31,4 +31,17 @@ describe("extractZipLogExcerpt", () => {
     expect(out.selectedEntry).toContain("tests");
     expect(out.logExcerpt).toContain("tests ok");
   });
+
+  it("does not treat a malformed or oversized archive as a truncated log", () => {
+    const malformed = extractZipLogExcerpt(Buffer.from("not-a-zip"));
+    expect(malformed.archiveExtracted).toBe(false);
+    expect(malformed.logExcerpt).toBeNull();
+    expect(malformed.truncated).toBe(false);
+    const huge = Buffer.alloc(13 * 1024 * 1024, 0);
+    huge[0] = 0x50;
+    huge[1] = 0x4b;
+    const refused = extractZipLogExcerpt(huge);
+    expect(refused.extractionNote).toContain("trop volumineuse");
+    expect(refused.logExcerpt).toBeNull();
+  });
 });

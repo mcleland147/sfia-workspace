@@ -892,3 +892,14 @@ Morris demande un diagnostic puis un traitement fiable et stable selon causes et
 Acquis : dictée et WEB reçus DEV/RECETTE avec réserves ; Luna-first validé ; PR #693 mergée et CI Next post-merge PASS. Ouverts : ML5 L1 global, L2 lots 1 et 3, lot 2 réserves, C4-R01, C4-R04, MP06/MP07, FinOps partiel, G-WEB-MIXED, confidentialité absolue, allocation adaptative LIVE différée, cookies ENV-01, droits Git REAL/ACK-loss et autres réserves historiques. Les éléments visuels fondateurs PNG n'ont pas été examinés dans cette préparation textuelle ; leur lecture sera requise si mobilisés pour un verdict. Les identités locales sont rapportées par Cursor et non observées directement par ChatGPT ; le dépôt de test n'est pas encore créé. Aucun appel fournisseur ni test exécuté par la publication v0.2. Roadmap, historique et cadrage sont réconciliés dans le même lot documentaire candidat ; pas de modification des contrats de sécurité ni de code.
 
 **Suite immédiate (03/12 — v0.7) :** attendre le GO Morris de préparation du mandat A ; A puis B puis C sous mandats séparés et revues, qualification commune DEV et gates RECETTE/intégration avant reprise N03. Aucun nouveau LIVE ni delivery autorisé par la publication documentaire. R5 IN PROGRESS / ML5 OPEN / R6 NOT STARTED / NOT ADOPTED.
+
+
+## Complément factuel — 17/12/2026 — complétion Git native
+
+Transcription du candidat de complétion, sans nouvelle doctrine.
+
+- `publish_document_revision` prépare une publication D7. Il ne crée pas de HumanDecision. Un `mandateStatement` d'outil est ignoré comme autorité. Le dispatch n'a lieu que si un mandat `GIT_PUBLICATION_MANDATE` applicable existe déjà.
+- La réconciliation n'inscrit une référence que si le contenu, le blob, le dépôt rattaché et une tentative D7 `COMPLETED` concordent. Un statut MERGED ou un SHA de merge déclaré par l'appelant est refusé s'il n'est pas observé. Sans tentative D7, le motif est `STUDIO_PROVENANCE_NOT_AVAILABLE` : le cas Atlas V2 reste bloqué tant que cette provenance n'est pas démontrée. Aucune exécution RECETTE.
+- Cycles ajoutés ou complétés : suppression et déplacement de fichier, suppression de branche, mise à jour d'issue (titre, corps, état, labels, assignations sans effacement implicite), mise à jour de PR, commentaires et reviews de PR, jobs d'un run par tentative, logs ZIP, lecture d'artefact textuel ou archive, expiration distinguée.
+- Check runs et commit statuses sont restitués sans hiérarchie. `legacyCombinedPendingWithoutStatuses` signale un combined `pending` sans statuts détaillés, sans en faire un blocage ni une autorisation.
+- Preuve de ce complément : tests unitaires ciblés et `git-collaboration.pg.test.ts` (93 PASS) sur PostgreSQL DEV. Pas de retest LIVE/REAL Atlas. NO RELEASE.

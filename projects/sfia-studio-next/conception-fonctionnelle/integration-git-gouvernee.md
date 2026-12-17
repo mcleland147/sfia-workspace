@@ -304,3 +304,14 @@ Un projet sans dépôt continue à utiliser Nora, les cycles, décisions, mémoi
 ## R2 D9 — Contrat UX ML4 en conception validée (2026-11-07)
 
 Morris a validé les [18 écrans 218–235 et leur INDEX](../ux-ui/integration-git-ux-ml4.md) ; les 36 liens d'actions et 27 liens d'INDEX ont été recontrôlés. Ce raccord n'ajoute ni ne renumérote les 41 `RG-GIT-*` ou 36 `PF-GIT-*` ; les N-01..27 restent des candidats de recette. **Attention à la transposition :** un lien de prototype 227→228 ne crée aucune publication, et 229→230 ne fusionne aucune PR ; seuls un mandat D6 courant, un déclenchement D7 et une observation réelle D9/D8 peuvent établir ces effets.
+
+
+## Complément factuel — 17/12/2026 — complétion Git native
+
+Transcription du candidat de complétion, sans nouvelle doctrine.
+
+- `publish_document_revision` prépare une publication D7. Il ne crée pas de HumanDecision. Un `mandateStatement` d'outil est ignoré comme autorité. Le dispatch n'a lieu que si un mandat `GIT_PUBLICATION_MANDATE` applicable existe déjà.
+- La réconciliation n'inscrit une référence que si le contenu, le blob, le dépôt rattaché et une tentative D7 `COMPLETED` concordent. Un statut MERGED ou un SHA de merge déclaré par l'appelant est refusé s'il n'est pas observé. Sans tentative D7, le motif est `STUDIO_PROVENANCE_NOT_AVAILABLE` : le cas Atlas V2 reste bloqué tant que cette provenance n'est pas démontrée. Aucune exécution RECETTE.
+- Cycles ajoutés ou complétés : suppression et déplacement de fichier, suppression de branche, mise à jour d'issue (titre, corps, état, labels, assignations sans effacement implicite), mise à jour de PR, commentaires et reviews de PR, jobs d'un run par tentative, logs ZIP, lecture d'artefact textuel ou archive, expiration distinguée.
+- Check runs et commit statuses sont restitués sans hiérarchie. `legacyCombinedPendingWithoutStatuses` signale un combined `pending` sans statuts détaillés, sans en faire un blocage ni une autorisation.
+- Preuve de ce complément : tests unitaires ciblés et `git-collaboration.pg.test.ts` (93 PASS) sur PostgreSQL DEV. Pas de retest LIVE/REAL Atlas. NO RELEASE.

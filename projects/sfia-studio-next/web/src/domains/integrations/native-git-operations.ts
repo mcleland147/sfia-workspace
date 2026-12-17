@@ -5,6 +5,7 @@ import {
   ghJson,
   listWorkflowRunJobsRemote,
   moveFileAtomic,
+  readWorkflowArtifact,
   readWorkflowRunLogs,
   updateIssueRemote,
   updatePullRequestRemote,
@@ -32,6 +33,9 @@ export const NATIVE_GIT_OPERATIONS = [
   "list_workflow_run_jobs",
   "read_workflow_logs",
   "list_artifacts",
+  "read_artifact",
+  "list_pull_request_comments",
+  "list_pull_request_reviews",
   "dispatch_workflow",
   "rerun_workflow_run",
   "cancel_workflow_run",
@@ -48,13 +52,34 @@ export type NativeGitInput = {
   params: Record<string, unknown>;
 };
 
+type ScriptedIssue = {
+  number: number;
+  title: string;
+  body: string;
+  state: string;
+  comments: string[];
+  labels: string[];
+  assignees: string[];
+};
+
+type ScriptedPull = { number: number; title: string; body: string; state: string };
+
 type ScriptedRepo = {
-  issues: Array<{ number: number; title: string; body: string; state: string; comments: string[] }>;
+  issues: ScriptedIssue[];
+  pulls: ScriptedPull[];
   prComments: Array<{ prNumber: number; body: string }>;
   reviews: Array<{ prNumber: number; body: string; event: string }>;
-  runs: Array<{ id: number; status: string; conclusion: string | null }>;
-  files: Map<string, string>;
+  runs: Array<{ id: number; status: string; conclusion: string | null; attempt: number }>;
+  files: Map<string, { content: string; sha: string }>;
   branches: Set<string>;
+  artifacts: Array<{
+    id: number;
+    name: string;
+    sizeInBytes: number;
+    expired: boolean;
+    expiresAt: string | null;
+    text: string | null;
+  }>;
 };
 
 const scripted = new Map<string, ScriptedRepo>();
@@ -65,11 +90,30 @@ function bucket(fullName: string): ScriptedRepo {
   if (!row) {
     row = {
       issues: [],
+      pulls: [{ number: 1, title: "Scripted", body: "corps", state: "open" }],
       prComments: [],
       reviews: [],
-      runs: [{ id: 1, status: "completed", conclusion: "success" }],
+      runs: [{ id: 1, status: "completed", conclusion: "success", attempt: 1 }],
       files: new Map(),
       branches: new Set(["main"]),
+      artifacts: [
+        {
+          id: 1,
+          name: "scripted-artifact",
+          sizeInBytes: 12,
+          expired: false,
+          expiresAt: "2099-01-01T00:00:00Z",
+          text: "artifact text",
+        },
+        {
+          id: 2,
+          name: "expired-artifact",
+          sizeInBytes: 4,
+          expired: true,
+          expiresAt: "2000-01-01T00:00:00Z",
+          text: null,
+        },
+      ],
     };
     scripted.set(key, row);
   }
@@ -86,6 +130,25 @@ function num(params: Record<string, unknown>, key: string): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+function names(params: Record<string, unknown>, key: string): string[] | null {
+  const value = params[key];
+  if (value == null) return null;
+  if (!Array.isArray(value)) return null;
+  return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+}
+
+function applyNameDelta(current: string[], add: string[] | null, remove: string[] | null): string[] {
+  const next = new Set(current);
+  for (const name of remove ?? []) next.delete(name);
+  for (const name of add ?? []) next.add(name);
+  return [...next];
+}
+
+/** Test-only seed. Scripted files stay inside this module. */
+export function seedScriptedNativeFile(fullName: string, path: string, content: string, sha = "c".repeat(40)) {
+  bucket(fullName).files.set(path, { content, sha });
+}
+
 /** Deterministic stand-in. Does not call GitHub. */
 export function runScriptedNativeGit(input: NativeGitInput): Record<string, unknown> {
   const repo = bucket(input.fullName);
@@ -100,6 +163,8 @@ export function runScriptedNativeGit(input: NativeGitInput): Record<string, unkn
         body: text(input.params, "body"),
         state: "open",
         comments: [] as string[],
+        labels: [],
+        assignees: [],
       };
       repo.issues.push(issue);
       return { status: "AVAILABLE", operation: op, issue };
@@ -111,6 +176,12 @@ export function runScriptedNativeGit(input: NativeGitInput): Record<string, unkn
       if (text(input.params, "body")) issue.body = text(input.params, "body");
       const state = text(input.params, "issueState");
       if (state === "open" || state === "closed") issue.state = state;
+      issue.labels = applyNameDelta(issue.labels, names(input.params, "labelsAdd"), names(input.params, "labelsRemove"));
+      issue.assignees = applyNameDelta(
+        issue.assignees,
+        names(input.params, "assigneesAdd"),
+        names(input.params, "assigneesRemove"),
+      );
       return { status: "AVAILABLE", operation: op, issue };
     }
     case "comment_issue": {
@@ -121,19 +192,24 @@ export function runScriptedNativeGit(input: NativeGitInput): Record<string, unkn
     }
     case "delete_file": {
       const path = text(input.params, "path");
-      if (!repo.files.has(path)) return { status: "NOT_FOUND", operation: op, reason: "FILE_ABSENT" };
+      const file = repo.files.get(path);
+      if (!file) return { status: "NOT_FOUND", operation: op, reason: "FILE_ABSENT" };
+      const expected = text(input.params, "contentSha");
+      if (expected && expected.toLowerCase() !== file.sha.toLowerCase()) {
+        return { status: "CONFLICT", operation: op, reason: "BLOB_SHA_MISMATCH" };
+      }
       repo.files.delete(path);
       return { status: "AVAILABLE", operation: op, commitSha: "a".repeat(40) };
     }
     case "move_file": {
       const from = text(input.params, "path");
       const to = text(input.params, "destPath");
-      const content = repo.files.get(from);
-      if (content == null) return { status: "NOT_FOUND", operation: op, reason: "FILE_ABSENT" };
+      const file = repo.files.get(from);
+      if (!file) return { status: "NOT_FOUND", operation: op, reason: "FILE_ABSENT" };
       if (repo.files.has(to)) return { status: "CONFLICT", operation: op, reason: "DEST_EXISTS" };
       repo.files.delete(from);
-      repo.files.set(to, content);
-      return { status: "AVAILABLE", operation: op, commitSha: "b".repeat(40) };
+      repo.files.set(to, file);
+      return { status: "AVAILABLE", operation: op, commitSha: "b".repeat(40), preserved: file.content };
     }
     case "delete_branch": {
       const branch = text(input.params, "branch");
@@ -156,8 +232,27 @@ export function runScriptedNativeGit(input: NativeGitInput): Record<string, unkn
       });
       return { status: "AVAILABLE", operation: op, reviewId: repo.reviews.length };
     }
-    case "update_pull_request":
-      return { status: "AVAILABLE", operation: op, accepted: true };
+    case "update_pull_request": {
+      const pull = repo.pulls.find((item) => item.number === num(input.params, "prNumber"));
+      if (!pull) return { status: "NOT_FOUND", operation: op, reason: "PULL_ABSENT" };
+      if (text(input.params, "title")) pull.title = text(input.params, "title");
+      if (text(input.params, "body")) pull.body = text(input.params, "body");
+      const state = text(input.params, "issueState");
+      if (state === "open" || state === "closed") pull.state = state;
+      return { status: "AVAILABLE", operation: op, pull };
+    }
+    case "list_pull_request_comments":
+      return {
+        status: "AVAILABLE",
+        operation: op,
+        comments: repo.prComments.filter((item) => item.prNumber === num(input.params, "prNumber")),
+      };
+    case "list_pull_request_reviews":
+      return {
+        status: "AVAILABLE",
+        operation: op,
+        reviews: repo.reviews.filter((item) => item.prNumber === num(input.params, "prNumber")),
+      };
     case "list_workflows":
       return {
         status: "AVAILABLE",
@@ -166,21 +261,20 @@ export function runScriptedNativeGit(input: NativeGitInput): Record<string, unkn
       };
     case "list_workflow_runs":
       return { status: "AVAILABLE", operation: op, runs: repo.runs };
-    case "list_workflow_run_jobs":
-      return {
-        status: "AVAILABLE",
-        operation: op,
-        jobs: [
-          {
-            id: 1,
-            name: "build",
-            status: "completed",
-            conclusion: "success",
-            steps: [{ name: "Checkout", status: "completed", conclusion: "success", number: 1 }],
-          },
-        ],
-        incompleteCoverage: false,
-      };
+    case "list_workflow_run_jobs": {
+      const attempt = num(input.params, "attempt") || 1;
+      const jobs = repo.runs
+        .filter((run) => run.id === (num(input.params, "runId") || run.id) && run.attempt === attempt)
+        .map((run) => ({
+          id: run.id,
+          name: "build",
+          status: run.status,
+          conclusion: run.conclusion,
+          attempt: run.attempt,
+          steps: [{ name: "Checkout", status: "completed", conclusion: "success", number: 1 }],
+        }));
+      return { status: "AVAILABLE", operation: op, jobs, attempt, incompleteCoverage: false };
+    }
     case "read_workflow_logs":
       return {
         status: "AVAILABLE",
@@ -191,9 +285,34 @@ export function runScriptedNativeGit(input: NativeGitInput): Record<string, unkn
         archiveExtracted: true,
       };
     case "list_artifacts":
-      return { status: "AVAILABLE", operation: op, artifacts: [{ id: 1, name: "scripted-artifact" }] };
+      return {
+        status: "AVAILABLE",
+        operation: op,
+        artifacts: repo.artifacts.map((item) => ({
+          id: item.id,
+          name: item.name,
+          sizeInBytes: item.sizeInBytes,
+          expired: item.expired,
+          expiresAt: item.expiresAt,
+        })),
+      };
+    case "read_artifact": {
+      const artifact = repo.artifacts.find((item) => item.id === num(input.params, "artifactId"));
+      if (!artifact) return { status: "NOT_FOUND", operation: op, availability: "ABSENT" };
+      if (artifact.expired || artifact.text == null) {
+        return { status: "AVAILABLE", operation: op, availability: "EXPIRED", logExcerpt: null };
+      }
+      return {
+        status: "AVAILABLE",
+        operation: op,
+        availability: "EXTRACTED",
+        format: "text",
+        logExcerpt: artifact.text,
+        truncated: false,
+      };
+    }
     case "dispatch_workflow":
-      repo.runs.push({ id: repo.runs.length + 1, status: "queued", conclusion: null });
+      repo.runs.push({ id: repo.runs.length + 1, status: "queued", conclusion: null, attempt: 1 });
       return { status: "AVAILABLE", operation: op, accepted: true };
     case "rerun_workflow_run":
       return { status: "AVAILABLE", operation: op, runId: num(input.params, "runId"), accepted: true };
@@ -285,6 +404,36 @@ export async function runRealNativeGit(input: NativeGitInput & {
       state,
       fetchImpl,
     });
+    const issueNumber = num(input.params, "number");
+    for (const label of names(input.params, "labelsAdd") ?? []) {
+      await ghJson(fetchImpl, `${base}/issues/${issueNumber}/labels`, {
+        method: "POST",
+        headers: auth,
+        body: JSON.stringify({ labels: [label] }),
+      });
+    }
+    for (const label of names(input.params, "labelsRemove") ?? []) {
+      await ghJson(fetchImpl, `${base}/issues/${issueNumber}/labels/${encodeURIComponent(label)}`, {
+        method: "DELETE",
+        headers: auth,
+      });
+    }
+    const assigneesAdd = names(input.params, "assigneesAdd") ?? [];
+    if (assigneesAdd.length > 0) {
+      await ghJson(fetchImpl, `${base}/issues/${issueNumber}/assignees`, {
+        method: "POST",
+        headers: auth,
+        body: JSON.stringify({ assignees: assigneesAdd }),
+      });
+    }
+    const assigneesRemove = names(input.params, "assigneesRemove") ?? [];
+    if (assigneesRemove.length > 0) {
+      await ghJson(fetchImpl, `${base}/issues/${issueNumber}/assignees`, {
+        method: "DELETE",
+        headers: auth,
+        body: JSON.stringify({ assignees: assigneesRemove }),
+      });
+    }
     return { status: "AVAILABLE", operation: op, github };
   }
   if (op === "update_pull_request") {
@@ -301,11 +450,22 @@ export async function runRealNativeGit(input: NativeGitInput & {
     });
     return { status: "AVAILABLE", operation: op, github };
   }
+  if (op === "read_artifact") {
+    const artifact = await readWorkflowArtifact({
+      token: input.token,
+      fullName: input.fullName,
+      artifactId: num(input.params, "artifactId"),
+      fetchImpl,
+    });
+    return { status: "AVAILABLE", operation: op, ...artifact };
+  }
   if (op === "list_workflow_run_jobs") {
     const jobs = await listWorkflowRunJobsRemote({
       token: input.token,
       fullName: input.fullName,
       runId: num(input.params, "runId"),
+      attempt: num(input.params, "attempt") || null,
+      page: num(input.params, "page") || null,
       fetchImpl,
     });
     return { status: "AVAILABLE", operation: op, ...jobs };
@@ -325,6 +485,10 @@ export async function runRealNativeGit(input: NativeGitInput & {
           method: "POST",
           body: { body: text(input.params, "body"), event: text(input.params, "event", "COMMENT") },
         };
+      case "list_pull_request_comments":
+        return { path: `${base}/issues/${num(input.params, "prNumber")}/comments?per_page=30`, method: "GET" };
+      case "list_pull_request_reviews":
+        return { path: `${base}/pulls/${num(input.params, "prNumber")}/reviews?per_page=30`, method: "GET" };
       case "list_issues":
         return { path: `${base}/issues?per_page=20`, method: "GET" };
       case "create_issue":

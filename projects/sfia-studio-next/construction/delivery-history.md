@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 17/12/2026 — fiabilisation Git natives (macro-lot cycle 8)
+## ÉTAT COURANT — 17/12/2026 — complétion Git natives
+
+delivery_id GIT-NATIVE-OPERATIONAL-COMPLETION-20261217. Suite du candidat `80021dd52`. Le pont D7 ne crée plus de mandat à partir d'un texte d'outil. La réconciliation exige une tentative D7 concordante et des faits GitHub observés ; Atlas V2 reste `STUDIO_PROVENANCE_NOT_AVAILABLE`, sans écriture RECETTE. Labels, assignations, état de PR, jobs par tentative, artefacts et statuts de commit sans hiérarchie sont couverts au niveau déterministe. `git-collaboration.pg.test.ts` : 93 PASS. Lint : warnings historiques, exit 0. Suite unitaire : 18 échecs préexistants hors de ce lot (Nora, FinOps, référence visuelle), plus les tests de ce lot au PASS. Build DEV à identifier au SHA de cette complétion. RECETTE :3200 inchangée (`9e955ecb7` / `NnHPUHrRKpb6kOeLEVHr-`). NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — fiabilisation Git natives (macro-lot cycle 8)
 
 delivery_id GIT-NATIVE-OPERATIONAL-COMPLETENESS-20261217. Branche locale `fix/next-git-native-capabilities` (parent `9e955ecb7`). Axes A–D : pont D7 `publish_document_revision`, réconciliation Publications (`POST …/git/publications/reconcile`), opérations `delete_file` / `move_file` / `delete_branch` / `update_issue` / `update_pull_request` / `list_workflow_run_jobs`, logs Actions ZIP extraits, restitution statuts commit enrichie. Qualification : tests unitaires ciblés PASS, `next build` PASS. **DEV uniquement** — livraison `:3100` sur SHA candidat local ; **RECETTE :3200 inchangée** (pas de migration, pas de réconciliation Atlas effective). Handoff L3 `sfia/review-handoff`. NO RELEASE. READY FOR MORRIS DEV ACCEPTANCE.
 

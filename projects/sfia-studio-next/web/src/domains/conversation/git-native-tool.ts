@@ -40,6 +40,13 @@ export const gitNativeParameterSchema = z.object({
   logOffset: z.number().nullable(),
   logLimit: z.number().nullable(),
   preferJobName: z.string().nullable(),
+  labelsAdd: z.array(z.string()).nullable(),
+  labelsRemove: z.array(z.string()).nullable(),
+  assigneesAdd: z.array(z.string()).nullable(),
+  assigneesRemove: z.array(z.string()).nullable(),
+  attempt: z.number().nullable(),
+  page: z.number().nullable(),
+  artifactId: z.number().nullable(),
 });
 
 function paramsFrom(args: z.infer<typeof gitNativeParameterSchema>): Record<string, unknown> {
@@ -72,6 +79,13 @@ function paramsFrom(args: z.infer<typeof gitNativeParameterSchema>): Record<stri
     logOffset: args.logOffset,
     logLimit: args.logLimit,
     preferJobName: args.preferJobName,
+    labelsAdd: args.labelsAdd,
+    labelsRemove: args.labelsRemove,
+    assigneesAdd: args.assigneesAdd,
+    assigneesRemove: args.assigneesRemove,
+    attempt: args.attempt,
+    page: args.page,
+    artifactId: args.artifactId,
   };
 }
 
@@ -86,7 +100,8 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
       "Opération Git native sur un dépôt rattaché au projet. " +
       "GitHub applique les permissions. Ne pas inventer un succès si le statut n'est pas AVAILABLE. " +
       `Opérations: ${NATIVE_GIT_OPERATIONS.join(", ")}. ` +
-      "Publication document interne Studio: publish_document_revision (D7) — put_file ne crée pas l'onglet Publications Studio. " +
+      "Publication document interne Studio: publish_document_revision prépare seulement. Un mandateStatement n'est pas une décision du Pilote. " +
+      "put_file ne crée pas l'onglet Publications Studio. " +
       "create_branch: branch + fromSha. put_file/delete_file/move_file: path, branch, message (+ contentSha pour delete, destPath pour move). " +
       "delete_branch: branch. update_issue/update_pull_request: number/prNumber, title, body, issueState open|closed. " +
       "create_pull_request: title, head, base, body. merge_pull_request: prNumber, expectedHeadSha. " +
@@ -134,7 +149,6 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
           publicationBranch: args.head,
           correlationKey,
           mandateStatement: args.mandateStatement,
-          dispatch: Boolean(args.mandateStatement?.trim()),
         });
         return { operation: args.operation, ...outcome, status: "AVAILABLE" as const };
       }

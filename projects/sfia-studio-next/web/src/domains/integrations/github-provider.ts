@@ -227,7 +227,6 @@ export interface GitHubProvider {
     statusCoverage: "COMPLETE" | "PARTIAL" | "DENIED" | "UNAVAILABLE";
     statusNote: string;
     legacyCombinedPendingWithoutStatuses: boolean;
-    checkRunsArePrimary: boolean;
     interpretationNote: string;
   }>;
   /** Issues, reviews, Actions, deployments — GitHub remains the permission authority. */

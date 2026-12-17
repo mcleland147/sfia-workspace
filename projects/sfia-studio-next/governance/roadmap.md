@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint factuel — 17/12/2026 — complétion Git native
+
+Candidat local de complétion sur `fix/next-git-native-capabilities`, parent `80021dd52`. Trajectoire inchangée : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS, R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Le lot complète l'autorité D7, la réconciliation (bloquée sans provenance D7, dont Atlas V2), les cycles Git, les jobs/logs/artefacts et la restitution des statuts. DEV seulement. RECETTE non livrée. Les checkpoints ci-dessous restent historiques.
+
 ## Checkpoint intégration TRA-01 — 15/12/2026
 
 **MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES.** Candidat `56381ab29` / BUILD `0-Rpg-Q32GoyN4SZztmNa` / schéma 033. **INTEGRATION AUTHORIZED — MERGE PENDING** (PR et gates CI). Réserves cognitives Morris (proportionnalité, LIVE Procura) — exit N08. B1/B2 OPEN. N08 NOT RUN. NOT MERGED. NO RELEASE.

@@ -1,11 +1,26 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { documentPublicationRefs, documentRevisions, documents, projects } from "@/db/schema";
+import {
+  authorizedRepositories,
+  documentPublicationRefs,
+  documentRevisions,
+  documents,
+  effectAttempts,
+  projectGitLinks,
+  projects,
+} from "@/db/schema";
 import { revisionContentFingerprint } from "@/domains/execution/fingerprint";
+import type { PublicationPlan } from "@/domains/execution/types";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 import { classifyPublicationPath } from "./path-policy";
 import { resolveGitHubProvider } from "./github-provider";
+import {
+  assessReconciliationProof,
+  correlationIdentityCollision,
+  gitBlobSha1,
+  type ObservedPullRequest,
+} from "./publication-reconciliation-proof";
 
 export type PublicationReconciliationInput = {
   pilotId: string;
@@ -21,9 +36,9 @@ export type PublicationReconciliationInput = {
   publicationBranch?: string | null;
   prNumber?: number | null;
   mergeCommitSha?: string | null;
-  status?: "PUBLISHED" | "PR_OPEN" | "MERGED";
+  /** Ignored as authority. Status is derived from GitHub. */
+  status?: string | null;
   correlationKey: string;
-  /** When true, validates only — no insert. */
   preview?: boolean;
 };
 
@@ -31,16 +46,48 @@ export type PublicationReconciliationResult = {
   preview: boolean;
   wouldInsert: boolean;
   idempotent: boolean;
+  blocked: boolean;
   publicationRefId: string | null;
   reason: string;
   checks: Record<string, boolean>;
+  observedStatus: string | null;
+  observedMergeCommitSha: string | null;
 };
 
-function sha40(s: string): boolean {
-  return /^[0-9a-f]{40}$/i.test(s.trim());
+function sha40(value: string): boolean {
+  return /^[0-9a-f]{40}$/i.test(value.trim());
 }
 
-async function assertProjectDocumentRevision(input: PublicationReconciliationInput) {
+function detailKey(raw: string): string | null {
+  try {
+    const parsed = JSON.parse(raw || "{}") as { reconciliationKey?: unknown };
+    return typeof parsed.reconciliationKey === "string" ? parsed.reconciliationKey : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reattach a publication only when GitHub facts and a completed D7 attempt agree.
+ * Does not mutate GitHub. Does not invent a historical mandate.
+ * Atlas V2 without a D7 attempt stays blocked (STUDIO_PROVENANCE_NOT_AVAILABLE).
+ */
+export async function reconcilePublicationRef(
+  input: PublicationReconciliationInput,
+): Promise<PublicationReconciliationResult> {
+  if (!input.correlationKey?.trim()) {
+    throw new StudioError("INVALID_REQUEST", "correlationKey requis pour la réconciliation");
+  }
+  if (!sha40(input.headSha)) {
+    throw new StudioError("INVALID_REQUEST", "headSha invalide");
+  }
+  const policy = classifyPublicationPath(input.targetPath);
+  if (!policy.allowed || !policy.normalizedPath) {
+    throw new StudioError("ACCESS_DENIED", `Chemin refusé: ${policy.reason}`);
+  }
+  const targetPath = policy.normalizedPath;
+  const headSha = input.headSha.toLowerCase();
+
   const project = (
     await db
       .select({ id: projects.id })
@@ -58,9 +105,6 @@ async function assertProjectDocumentRevision(input: PublicationReconciliationInp
       .limit(1)
   )[0];
   if (!doc) throw new StudioError("NOT_FOUND", "Document introuvable");
-  if (doc.projectId && doc.projectId !== input.projectId) {
-    throw new StudioError("ACCESS_DENIED", "Document d'un autre projet");
-  }
 
   const rev = (
     await db
@@ -76,52 +120,144 @@ async function assertProjectDocumentRevision(input: PublicationReconciliationInp
       .limit(1)
   )[0];
   if (!rev) throw new StudioError("INVALID_REQUEST", "Révision non AVAILABLE");
-  return rev;
-}
 
-/**
- * Idempotent DB reconciliation for a publication already observed on GitHub.
- * Does not call GitHub mutating APIs. Optional read verifies blob at headSha.
- */
-export async function reconcilePublicationRef(
-  input: PublicationReconciliationInput,
-): Promise<PublicationReconciliationResult> {
-  if (!input.correlationKey?.trim()) {
-    throw new StudioError("INVALID_REQUEST", "correlationKey requis pour la réconciliation");
-  }
-  if (!sha40(input.headSha)) {
-    throw new StudioError("INVALID_REQUEST", "headSha invalide");
-  }
-
-  const policy = classifyPublicationPath(input.targetPath);
-  if (!policy.allowed || !policy.normalizedPath) {
-    throw new StudioError("ACCESS_DENIED", `Chemin refusé: ${policy.reason}`);
-  }
-  const targetPath = policy.normalizedPath;
-
-  const rev = await assertProjectDocumentRevision(input);
-  const revisionFingerprint = revisionContentFingerprint(rev.contentMarkdown);
-
-  const existingByKey = (
+  const repo = (
     await db
       .select()
-      .from(documentPublicationRefs)
+      .from(authorizedRepositories)
       .where(
         and(
-          eq(documentPublicationRefs.projectId, input.projectId),
-          eq(documentPublicationRefs.pilotId, input.pilotId),
-          eq(documentPublicationRefs.documentId, input.documentId),
-          eq(documentPublicationRefs.revisionId, input.revisionId),
-          eq(documentPublicationRefs.repositoryId, input.repositoryId),
-          eq(documentPublicationRefs.targetPath, targetPath),
-          eq(documentPublicationRefs.headSha, input.headSha.toLowerCase()),
+          eq(authorizedRepositories.id, input.repositoryId),
+          eq(authorizedRepositories.pilotId, input.pilotId),
+          eq(authorizedRepositories.status, "ACTIVE"),
         ),
       )
       .limit(1)
   )[0];
+  const link = repo
+    ? (
+        await db
+          .select({ id: projectGitLinks.id })
+          .from(projectGitLinks)
+          .where(
+            and(
+              eq(projectGitLinks.projectId, input.projectId),
+              eq(projectGitLinks.pilotId, input.pilotId),
+              eq(projectGitLinks.repositoryId, repo.id),
+              eq(projectGitLinks.status, "ATTACHED"),
+            ),
+          )
+          .limit(1)
+      )[0]
+    : undefined;
+  const fullNameMatches = Boolean(
+    repo && repo.fullName.toLowerCase() === input.repositoryFullName.trim().toLowerCase(),
+  );
 
-  const existingByCorr = (
-    await db
+  const revisionFingerprint = revisionContentFingerprint(rev.contentMarkdown);
+  const revisionBlobSha = gitBlobSha1(rev.contentMarkdown);
+
+  let remoteFingerprint: string | null = null;
+  let remoteBlobSha: string | null = null;
+  if (repo && fullNameMatches && link) {
+    try {
+      const remote = await resolveGitHubProvider().getFileContent(
+        input.pilotId,
+        repo.fullName,
+        targetPath,
+        headSha,
+      );
+      remoteFingerprint = revisionContentFingerprint(remote.content);
+      remoteBlobSha = remote.sha?.toLowerCase() ?? gitBlobSha1(remote.content);
+    } catch {
+      remoteFingerprint = null;
+      remoteBlobSha = null;
+    }
+  }
+
+  let pullRequest: ObservedPullRequest | null = null;
+  if (input.prNumber && repo && fullNameMatches) {
+    try {
+      const pr = await resolveGitHubProvider().getPullRequest(
+        input.pilotId,
+        repo.fullName,
+        input.prNumber,
+      );
+      const state = pr.state === "merged" || pr.state === "open" || pr.state === "closed" ? pr.state : "closed";
+      pullRequest = {
+        number: pr.number,
+        state,
+        headSha: pr.headSha,
+        mergeCommitSha: pr.mergeCommitSha ?? null,
+      };
+    } catch {
+      pullRequest = null;
+    }
+  }
+
+  const attempts = await db
+    .select({
+      id: effectAttempts.id,
+      planJson: effectAttempts.planJson,
+      resultJson: effectAttempts.resultJson,
+    })
+    .from(effectAttempts)
+    .where(
+      and(
+        eq(effectAttempts.pilotId, input.pilotId),
+        eq(effectAttempts.projectId, input.projectId),
+        eq(effectAttempts.kind, "GIT_PUBLICATION"),
+        eq(effectAttempts.status, "COMPLETED"),
+      ),
+    );
+  let matchingEffectAttemptId: string | null = null;
+  let attemptCommitMatchesHead = false;
+  for (const attempt of attempts) {
+    let plan: Partial<PublicationPlan> = {};
+    let result: { commitSha?: string; headSha?: string } = {};
+    try {
+      plan = JSON.parse(attempt.planJson) as PublicationPlan;
+      result = JSON.parse(attempt.resultJson || "{}") as { commitSha?: string; headSha?: string };
+    } catch {
+      continue;
+    }
+    const sameIdentity =
+      plan.documentId === input.documentId &&
+      plan.revisionId === input.revisionId &&
+      plan.repositoryId === input.repositoryId &&
+      plan.targetPath === targetPath;
+    const commit = (result.commitSha || result.headSha || "").toLowerCase();
+    if (sameIdentity && commit === headSha) {
+      matchingEffectAttemptId = attempt.id;
+      attemptCommitMatchesHead = true;
+      break;
+    }
+  }
+
+  const proof = assessReconciliationProof({
+    documentProjectId: doc.projectId,
+    expectedProjectId: input.projectId,
+    repositoryAttached: Boolean(link),
+    fullNameMatches,
+    revisionFingerprint,
+    remoteFingerprint,
+    remoteBlobSha,
+    revisionBlobSha,
+    headSha,
+    pullRequest,
+    pullRequestRequested: input.prNumber != null,
+    callerClaimsMerged: (input.status ?? "").toUpperCase() === "MERGED",
+    callerMergeSha: input.mergeCommitSha ?? null,
+    matchingEffectAttemptId,
+    attemptCommitMatchesHead,
+  });
+
+  const lockKey = `${input.projectId}:${input.correlationKey}:${input.revisionId}:${targetPath}:${headSha}`;
+
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${lockKey}))`);
+
+    const rows = await tx
       .select()
       .from(documentPublicationRefs)
       .where(
@@ -129,106 +265,117 @@ export async function reconcilePublicationRef(
           eq(documentPublicationRefs.projectId, input.projectId),
           eq(documentPublicationRefs.pilotId, input.pilotId),
         ),
-      )
-  ).find((row) => {
-    try {
-      const detail = JSON.parse(row.detailJson || "{}") as { reconciliationKey?: string };
-      return detail.reconciliationKey === input.correlationKey;
-    } catch {
-      return false;
+      );
+    const byKey = rows.find((row) => detailKey(row.detailJson) === input.correlationKey) ?? null;
+    const collision = correlationIdentityCollision({
+      existing: byKey
+        ? {
+            documentId: byKey.documentId,
+            revisionId: byKey.revisionId,
+            targetPath: byKey.targetPath,
+            headSha: byKey.headSha ?? "",
+          }
+        : null,
+      incoming: {
+        documentId: input.documentId,
+        revisionId: input.revisionId,
+        targetPath,
+        headSha,
+      },
+    });
+    if (collision === "CONFLICT") {
+      throw new StudioError("CONFLICT", "correlationKey déjà utilisée pour une autre publication");
     }
-  });
+    const sameRef =
+      rows.find(
+        (row) =>
+          row.documentId === input.documentId &&
+          row.revisionId === input.revisionId &&
+          row.repositoryId === input.repositoryId &&
+          row.targetPath === targetPath &&
+          (row.headSha ?? "").toLowerCase() === headSha,
+      ) ?? (collision === "IDEMPOTENT" ? byKey : null);
+    if (sameRef) {
+      return {
+        preview: Boolean(input.preview),
+        wouldInsert: false,
+        idempotent: true,
+        blocked: false,
+        publicationRefId: sameRef.id,
+        reason: "Référence déjà présente — aucune duplication.",
+        checks: { ...proof.checks, duplicate: true },
+        observedStatus: sameRef.status,
+        observedMergeCommitSha: null,
+      };
+    }
 
-  if (existingByKey || existingByCorr) {
-    return {
-      preview: Boolean(input.preview),
-      wouldInsert: false,
-      idempotent: true,
-      publicationRefId: (existingByKey ?? existingByCorr)!.id,
-      reason: "Référence déjà présente — aucune duplication.",
-      checks: { identity: true, duplicate: true },
-    };
-  }
+    if (!proof.insert || !proof.status || !matchingEffectAttemptId) {
+      return {
+        preview: Boolean(input.preview),
+        wouldInsert: false,
+        idempotent: false,
+        blocked: true,
+        publicationRefId: null,
+        reason: proof.reason,
+        checks: proof.checks,
+        observedStatus: proof.status,
+        observedMergeCommitSha: proof.mergeCommitSha,
+      };
+    }
 
-  let remoteContentOk = false;
-  try {
-    const provider = resolveGitHubProvider();
-    const remote = await provider.getFileContent(
-      input.pilotId,
-      input.repositoryFullName,
+    if (input.preview) {
+      return {
+        preview: true,
+        wouldInsert: true,
+        idempotent: false,
+        blocked: false,
+        publicationRefId: null,
+        reason: proof.reason,
+        checks: proof.checks,
+        observedStatus: proof.status,
+        observedMergeCommitSha: proof.mergeCommitSha,
+      };
+    }
+
+    const now = new Date();
+    const pubId = newId("dpr");
+    await tx.insert(documentPublicationRefs).values({
+      id: pubId,
+      projectId: input.projectId,
+      pilotId: input.pilotId,
+      documentId: input.documentId,
+      revisionId: input.revisionId,
+      repositoryId: input.repositoryId,
       targetPath,
-      input.headSha,
-    );
-    const remoteFp = revisionContentFingerprint(remote.content);
-    remoteContentOk = remoteFp === revisionFingerprint;
-  } catch {
-    remoteContentOk = false;
-  }
+      targetBranch: input.targetBranch,
+      baseSha: input.baseSha ?? null,
+      headSha,
+      prNumber: proof.prNumber,
+      status: proof.status,
+      effectAttemptId: matchingEffectAttemptId,
+      detailJson: JSON.stringify({
+        reconciliationKey: input.correlationKey,
+        reconciledWithoutInventedMandate: true,
+        historicalHumanDecision: "NOT_INVENTED",
+        publicationBranch: input.publicationBranch ?? null,
+        mergeCommitSha: proof.mergeCommitSha,
+        callerStatusIgnored: input.status ?? null,
+        callerMergeShaIgnored: input.mergeCommitSha ?? null,
+      }),
+      createdAt: now,
+      updatedAt: now,
+    });
 
-  const checks: Record<string, boolean> = {
-    identity: true,
-    headSha: sha40(input.headSha),
-    revisionAvailable: true,
-    remoteContentMatches: remoteContentOk,
-  };
-
-  if (!remoteContentOk) {
     return {
-      preview: Boolean(input.preview),
-      wouldInsert: false,
-      idempotent: false,
-      publicationRefId: null,
-      reason:
-        "Provenance ambiguë — le contenu distant au headSha ne correspond pas à la révision AVAILABLE.",
-      checks,
-    };
-  }
-
-  if (input.preview) {
-    return {
-      preview: true,
+      preview: false,
       wouldInsert: true,
       idempotent: false,
-      publicationRefId: null,
-      reason: "Prévisualisation — insertion possible sans effet GitHub.",
-      checks,
+      blocked: false,
+      publicationRefId: pubId,
+      reason: proof.reason,
+      checks: proof.checks,
+      observedStatus: proof.status,
+      observedMergeCommitSha: proof.mergeCommitSha,
     };
-  }
-
-  const now = new Date();
-  const pubId = newId("dpr");
-  const status = input.status ?? (input.prNumber ? "PR_OPEN" : "PUBLISHED");
-  await db.insert(documentPublicationRefs).values({
-    id: pubId,
-    projectId: input.projectId,
-    pilotId: input.pilotId,
-    documentId: input.documentId,
-    revisionId: input.revisionId,
-    repositoryId: input.repositoryId,
-    targetPath,
-    targetBranch: input.targetBranch,
-    baseSha: input.baseSha ?? null,
-    headSha: input.headSha.toLowerCase(),
-    prNumber: input.prNumber ?? null,
-    status,
-    effectAttemptId: null,
-    detailJson: JSON.stringify({
-      reconciliationKey: input.correlationKey,
-      reconciledWithoutDispatch: true,
-      publicationBranch: input.publicationBranch ?? null,
-      mergeCommitSha: input.mergeCommitSha ?? null,
-      revisionFingerprint,
-    }),
-    createdAt: now,
-    updatedAt: now,
   });
-
-  return {
-    preview: false,
-    wouldInsert: true,
-    idempotent: false,
-    publicationRefId: pubId,
-    reason: "Réconciliation enregistrée — aucun effet GitHub.",
-    checks,
-  };
 }

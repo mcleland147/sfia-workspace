@@ -784,9 +784,8 @@ class ScriptedGitHubProvider implements GitHubProvider {
       statusNote:
         "SCRIPTED status — mergeability ≠ autorisation D6. Protections/rulesets non simulées ici.",
       legacyCombinedPendingWithoutStatuses: false,
-      checkRunsArePrimary: true,
       interpretationNote:
-        "SCRIPTED — check-runs prioritaires ; combined legacy distinct de l'autorisation Pilote.",
+        "SCRIPTED — check runs et commit statuses distincts, sans hiérarchie. mergeable ≠ autorisation du Pilote.",
     };
   }
 
