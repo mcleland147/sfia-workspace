@@ -1,95 +1,143 @@
-# Review Pack Full — N08 publication documentaire nominale
+# Review Pack Full — N08 publication documentaire — livraison RECETTE
 
-- Date/heure : 2026-12-17 09:22 CET
-- Cycle : 8 — INC — N08 IN PROGRESS — NO RELEASE
-- Verdict cycle : READY FOR MORRIS DEV ACCEPTANCE
+- Date/heure : 2026-12-17 10:05 CET
+- Cycle 8 / INC / Profil Critical
+- Mandat Morris : finition + DEV + RECETTE ENV-01 + handoff
 
 ## Git Truth
 
 | Élément | Valeur |
 |---------|--------|
-| Dépôt | mcleland147/sfia-workspace |
-| Branche projet | fix/next-git-native-capabilities (non poussée) |
-| Candidat applicatif | 7536eab5e81d224cd470965632dac6371adca15a |
-| Doc local préservé | 3bcf5719364241e10c23a9cd7e600bad76fcc160 + c0eaab809 (N08 doc) |
-| origin/main | 2f075779b77af35524445ef643998c69caa745c5 |
-| Précédent RECETTE/DEV | 2b3c8771a7201fe5e3ee2728ab0fb4c4072ee001 |
-| Arbre web (git) | c9fe51d4993922ac89881fdbb28a1fb22d3f592d |
-| Worktree DEV | /Users/morris/Projects/sfia-wt-next-git-native-capabilities |
-| RECETTE | :3200 — 2b3c8771 — lecture seule — non mutée |
+| Branche | fix/next-git-native-capabilities (non poussée, ahead origin) |
+| Candidat applicatif livré | 45e4923822eba375cb1fd8eaa99f27a8dbff0c09 |
+| Commits applicatifs | 7536eab5e, 45e492382 |
+| Doc local | 3bcf571, c0eaab809, cdba501f0 (préservés) |
+| Arbre web | 59767ccf9ec5aa7c99cbd98e7a76c17c68e1dac1 |
+| Handoff précédent | 43acecb9bff0db3ed6d258da63d5116f5ac98cc8 |
+| Main distant | 2f075779b77af35524445ef643998c69caa745c5 |
 
-## Diagnostic causal (Axe A)
+## DEV / RECETTE
 
-**Scénario** : publication « Système documentaire » V1 sur branche existante `docs/atlas-documentation`, chemin `atlas/architecture/systeme-documentaire/v1.md`, sans PR (message Pilote ~08:51 CET).
+| | DEV | RECETTE |
+|--|-----|---------|
+| Port | 3100 | 3200 |
+| SHA | 45e492382 | 45e492382 |
+| BUILD_ID | HhIOg3Pm5yywLGvisBL5M | idem |
+| /login | 200 | 200 |
 
-**Preuve RECETTE (lecture seule)** :
-- `effect_attempts` `efx_83572005-20c1-4324-836c-06223cc05ac1`, status `AMBIGUOUS`, correlation `pub:mission:turn-45336cd5-9782-46e6-8414-ed4367472055`
-- Plan JSON : `targetBranch=main`, `publicationBranch=docs/atlas-documentation`, steps `CREATE_BRANCH,PUBLISH_FILE,OPEN_PR`
-- Progress : `branchCreated=true`, `branchSha=632fecd…`, pas de `filePublished`, `prCurrentState=ABSENT`
-- Fichier absent au chemin demandé ; HEAD distant branche `755b2bda` (preuve Git externe)
+Sauvegarde : `recette-pre-n08-pub-45e4923-20261217T084819Z.dump` (SHA-256 `b7520213…`).
+Compteurs conservés : 35 / 1179 / 132 / 4 refs.
 
-**Chaîne causale** :
-1. Nora qualifie `publicationBranch` mais pas `baseBranch` → mission utilise `main` comme base d'inspection.
-2. `preparePublication` dérive toujours la séquence nominale complète avec OPEN_PR.
-3. Dispatch exécute CREATE_BRANCH depuis `main` vers ref déjà existante, puis échoue la preuve PR → AMBIGUOUS sans commit fichier.
-4. `git_native` écrasait le statut D7 par `AVAILABLE`, masquant l'état réel en restitution.
+## Axes A–D (synthèse)
 
-**Non retenu comme cause unique** : seuls les constats ChatGPT sur publication-steps (investigation, pas preuve RECETTE isolée).
+**A — PR implicite** : corrigé — branches distinctes n’ajoutent OPEN_PR que si `openPullRequest === true`. Dérivé `sfia/pub-*` conserve le nominal si `openPullRequest` absent (rétrocompat API).
 
-## Architecture corrigée (Axe B)
+**B — Branches** : mission + `git_native` alignés (head seul → base = head). Ref distante existante + `openPullRequest true` → `PUBLISH_FILE` + `OPEN_PR` sans CREATE artificiel. `steps` mal formés rejetés.
 
-- `resolvePublicationBinding` : séquences admises `PUBLISH_FILE` | `CREATE_BRANCH+PUBLISH_FILE` | nominale avec OPEN_PR.
-- Head = base (branche existante) → `PUBLISH_FILE` seul, `allowHeadEqualsTarget`.
-- Mission : si seule `publicationBranch` qualifiée → `targetBranch` alignée.
-- Qualification : `openPullRequest` (`true`/`false`) pour exclure OPEN_PR explicite.
-- `git_native` : propage `status` D7 (PREPARED/COMPLETED/AMBIGUOUS/…).
+**C — Reprise ATLAS-018** : tentative `efx_83572005` reste AMBIGUOUS en base ; nouveau plan via nouvelle qualification / fingerprint ; pas de rejeu aveugle du plan incorrect.
 
-## Runtime DEV
+**D — Restitution** : statuts D7 étendus dans `git_native` ; pas de masquage `AVAILABLE` pour terminaux D7.
 
-- URL : http://127.0.0.1:3100/login → HTTP 200
-- BUILD_ID : dL5hy9iGcx5IJhxU82b--7536eab5e81d224cd470965632dac6371adca15a
-- Version : 0.0.0-dev
+## Matrice T01–T12
 
-## Tests
+| ID | Résultat | Preuve |
+|----|--------|--------|
+| T01 | PASS | T12b PG + binding head=base |
+| T02 | PASS | T02b PG distinct branch `openPullRequest:false` |
+| T03 | PASS | PG nominal T12 + historique |
+| T04 | PASS (SCRIPTED) | ref existante → steps PUBLISH+OPEN_PR (effect-service) |
+| T05 | PASS | unit reject steps contradictoires / OPEN_PR+false |
+| T06 | PASS | mission head-only aligne base (pas main silencieux) |
+| T07 | PASS (déterministe) | idempotence/correlation PG existants ; ATLAS non muté |
+| T08 | PASS | PG idempotent prepare |
+| T09 | PASS | PG preuves échec/AMBIGUOUS |
+| T10 | PASS | service + semantic `openPullRequest` |
+| T11 | PASS | git-native-schema + statuts D7 |
+| T12 | PASS | 95/95 git-collaboration PG |
 
-- `publication-steps.test.ts`, `publication-branch-mandate.test.ts` : PASS
-- `git-collaboration.pg.test.ts` T12b : PASS
-- `npm run build` : PASS
-- Réserves : suite unitaire globale non rejouée intégralement ; pas de mutation GitHub REAL ; pas de retest navigateur Atlas LIVE sur ce candidat.
+LIVE/REAL Atlas : **NOT RUN** (Morris).
 
-## Consolidation N08
+## Validations techniques
 
-- ATLAS-018 ajoutée (publication V1 non aboutie, distinct ATLAS-011).
-- ATLAS-011–017 : états conservés selon mandat ; réconciliation V2 non exécutée.
+- lint : exit 0 (warnings historiques)
+- tsc : échecs historiques hors delta (realization-authority, shared-consultation-budget)
+- unit `tests/unit` : 2137 PASS / 17 FAIL (baseline inchangée)
+- PG `git-collaboration` : 95 PASS
+- build : PASS
 
-## Preuves non disponibles
+## Retest Morris (RECETTE)
 
-- Parcours Morris LIVE/REAL post-correctif sur RECETTE.
-- Push branche projet / promotion RECETTE.
+1. Ouvrir Atlas — publication « Système documentaire » V1 sur `docs/atlas-documentation`, chemin `atlas/architecture/systeme-documentaire/v1.md`, sans PR.
+2. Vérifier restitution, commit GitHub, onglet Publications Studio (COMMITTED, sans PR).
+3. Relire le fichier via Nora.
 
-## Diff applicatif (3bcf571..7536eab5e)
+## Verdict
+
+READY FOR MORRIS RECETTE ACCEPTANCE
+
+## Diff applicatif (2b3c8771..45e492382)
 
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/git-native-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/git-native-tool.ts
-index 91651f643..99ab701ca 100644
+index 91651f643..64cd302fc 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/git-native-tool.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/git-native-tool.ts
-@@ -150,7 +150,16 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
+@@ -33,6 +33,7 @@ export const gitNativeParameterSchema = z.object({
+   revisionId: z.string().nullable(),
+   mandateStatement: z.string().nullable(),
+   correlationKey: z.string().nullable(),
++  openPullRequest: z.enum(["true", "false"]).nullable(),
+   destPath: z.string().nullable(),
+   contentSha: z.string().nullable(),
+   issueState: z.string().nullable(),
+@@ -126,8 +127,18 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
+         const documentId = args.documentId?.trim();
+         const revisionId = args.revisionId?.trim();
+         const targetPath = args.path?.trim();
+-        const targetBranch =
+-          args.branch?.trim() || source.defaultBranch?.trim() || "main";
++        const explicitHead = args.head?.trim() || null;
++        const designatedBase = args.branch?.trim() || null;
++        let targetBranch = designatedBase || source.defaultBranch?.trim() || "main";
++        if (explicitHead && !designatedBase) {
++          targetBranch = explicitHead;
++        }
++        const openPullRequest =
++          args.openPullRequest === "true"
++            ? true
++            : args.openPullRequest === "false"
++              ? false
++              : null;
+         if (!documentId || !revisionId || !targetPath) {
+           return {
+             status: "INVALID_REQUEST" as const,
+@@ -146,11 +157,26 @@ export function buildNoraGitNativeTool(scope: GitToolScope) {
+           repositoryId: source.repositoryId,
+           targetPath,
+           targetBranch,
+-          publicationBranch: args.head,
++          publicationBranch: explicitHead,
++          openPullRequest,
            correlationKey,
            mandateStatement: args.mandateStatement,
          });
 -        return { operation: args.operation, ...outcome, status: "AVAILABLE" as const };
++        const d7Statuses = new Set([
++          "PREPARED",
++          "AUTHORIZED",
++          "DISPATCHED",
++          "COMPLETED",
++          "AMBIGUOUS",
++          "FAILED",
++          "CONFLICT",
++          "REQUIRES_REQUALIFICATION",
++        ]);
 +        const status =
-+          outcome.status === "COMPLETED" ||
-+          outcome.status === "DISPATCHED" ||
-+          outcome.status === "PREPARED" ||
-+          outcome.status === "AUTHORIZED" ||
-+          outcome.status === "AMBIGUOUS" ||
-+          outcome.status === "FAILED"
++          outcome.status && d7Statuses.has(String(outcome.status))
 +            ? outcome.status
 +            : ("AVAILABLE" as const);
 +        return { operation: args.operation, ...outcome, status };
        }
- 
+
        if (args.operation === "create_branch") {
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts b/projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
 index 4b556fc97..241cf06e9 100644
@@ -173,7 +221,7 @@ index e42372c81..44c3ba35d 100644
        });
        if (prepared.ok) {
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/effect-service.ts b/projects/sfia-studio-next/web/src/domains/execution/effect-service.ts
-index ec704d233..eae52b108 100644
+index ec704d233..5d9576b58 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/effect-service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/effect-service.ts
 @@ -57,6 +57,7 @@ import {
@@ -183,7 +231,7 @@ index ec704d233..eae52b108 100644
 +  resolvePublicationBinding,
    resolvePublicationSteps,
  } from "./publication-steps";
- 
+
 @@ -800,9 +801,18 @@ export async function preparePublication(input: {
    publicationBranch?: string | null;
    correlationKey: string;
@@ -192,7 +240,7 @@ index ec704d233..eae52b108 100644
  }) {
    await assertProject(input.pilotId, input.projectId);
 -  const steps = resolvePublicationSteps(input.steps);
-+  const binding = resolvePublicationBinding({
++  let binding = resolvePublicationBinding({
 +    correlationKey: input.correlationKey,
 +    targetBranch: input.targetBranch,
 +    publicationBranch: input.publicationBranch,
@@ -200,28 +248,46 @@ index ec704d233..eae52b108 100644
 +    openPullRequest: input.openPullRequest,
 +  });
 +  const targetBranch = binding.targetBranch;
-+  const steps = binding.steps;
++  let steps = [...binding.steps];
    const policy = classifyPublicationPath(input.targetPath);
    if (!policy.allowed || !policy.normalizedPath) {
      throw new StudioError("ACCESS_DENIED", `Chemin refusé: ${policy.reason}`, { exposeMessage: true });
-@@ -850,13 +860,13 @@ export async function preparePublication(input: {
+@@ -850,13 +860,31 @@ export async function preparePublication(input: {
      input.repositoryId,
    );
    const provider = resolveGitHubProvider();
 -  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, input.targetBranch);
-+  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, targetBranch);
++  const publicationBranchCandidate = binding.publicationBranch;
++  if (
++    input.openPullRequest === true &&
++    publicationBranchCandidate !== targetBranch &&
++    steps.includes("CREATE_BRANCH")
++  ) {
++    try {
++      await provider.getRefSha(input.pilotId, repo.fullName, publicationBranchCandidate);
++      steps = ["PUBLISH_FILE", "OPEN_PR"];
++      binding = { ...binding, publicationBranch: publicationBranchCandidate };
++    } catch (e) {
++      const code =
++        e && typeof e === "object" && "code" in e ? String((e as { code: string }).code) : "";
++      if (code !== "NOT_FOUND") throw e;
++    }
++  }
++
++  const inspectionBaseRef = steps.includes("CREATE_BRANCH") ? targetBranch : binding.publicationBranch;
++  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, inspectionBaseRef);
    const revisionFp = revisionContentFingerprint(rev.contentMarkdown);
    const inspection = await buildInspection({
      pilotId: input.pilotId,
      fullName: repo.fullName,
      targetPath,
 -    baseRef: input.targetBranch,
-+    baseRef: targetBranch,
++    baseRef: inspectionBaseRef,
      baseSha,
      revisionId: input.revisionId,
      revisionFingerprint: revisionFp,
-@@ -865,8 +875,9 @@ export async function preparePublication(input: {
- 
+@@ -865,8 +893,9 @@ export async function preparePublication(input: {
+
    const resolvedBranch = resolvePublicationBranchName({
      correlationKey: input.correlationKey,
 -    targetBranch: input.targetBranch,
@@ -232,7 +298,7 @@ index ec704d233..eae52b108 100644
    });
    if (!resolvedBranch.ok) {
      throw new StudioError(
-@@ -890,9 +901,9 @@ export async function preparePublication(input: {
+@@ -890,9 +919,9 @@ export async function preparePublication(input: {
      actorLogin: authz.accountLogin,
      permissions,
      targetPath,
@@ -240,7 +306,7 @@ index ec704d233..eae52b108 100644
 +    targetBranch,
      publicationBranch,
 -    baseRef: input.targetBranch,
-+    baseRef: targetBranch,
++    baseRef: inspectionBaseRef,
      baseSha,
      revisionFingerprint: revisionFp,
      contentMarkdown: rev.contentMarkdown,
@@ -268,7 +334,7 @@ index ccf3bdab7..d426e77cb 100644
      }
      return { ok: true, publicationBranch: explicit };
 diff --git a/projects/sfia-studio-next/web/src/domains/execution/publication-steps.ts b/projects/sfia-studio-next/web/src/domains/execution/publication-steps.ts
-index 64c106058..272c75a48 100644
+index 64c106058..ac8f2cf7a 100644
 --- a/projects/sfia-studio-next/web/src/domains/execution/publication-steps.ts
 +++ b/projects/sfia-studio-next/web/src/domains/execution/publication-steps.ts
 @@ -1,9 +1,13 @@
@@ -278,7 +344,7 @@ index 64c106058..272c75a48 100644
 +  resolvePublicationBranchName,
 +} from "./fingerprint";
  import type { PublicationPlan, PublicationProgress, PublicationStep } from "./types";
- 
+
  /**
 - * Canonical ML4 documentary publication sequence.
 - * Contracted vertical: branch → file → PR. No empty/partial client override.
@@ -290,7 +356,7 @@ index 64c106058..272c75a48 100644
 @@ -11,15 +15,21 @@ export const NOMINAL_PUBLICATION_STEPS: readonly PublicationStep[] = [
    "OPEN_PR",
  ] as const;
- 
+
 -const KNOWN = new Set<string>(NOMINAL_PUBLICATION_STEPS);
 +const STEP_ORDER: readonly PublicationStep[] = [
 +  "CREATE_BRANCH",
@@ -299,11 +365,11 @@ index 64c106058..272c75a48 100644
 +] as const;
 +
 +const KNOWN = new Set<string>(STEP_ORDER);
- 
+
  function reject(message: string): never {
    throw new StudioError("INVALID_REQUEST", message, { exposeMessage: true, httpStatus: 400 });
  }
- 
+
  /**
 - * Strict validation of a steps list.
 - * Rejects null, empty, non-array, unknown, duplicates, wrong order, partial sequences.
@@ -339,10 +405,10 @@ index 64c106058..272c75a48 100644
    }
    return steps as PublicationStep[];
  }
-@@ -56,6 +66,74 @@ export function assertPlanPublicationSteps(plan: Pick<PublicationPlan, "steps">)
+@@ -56,6 +66,96 @@ export function assertPlanPublicationSteps(plan: Pick<PublicationPlan, "steps">)
    validatePublicationSteps(plan.steps);
  }
- 
+
 +/**
 + * Resolve target head, publication head and steps from Pilote-qualified branches.
 + * When base and head coincide, publication is a direct commit on the existing branch (no CREATE_BRANCH / OPEN_PR).
@@ -358,8 +424,26 @@ index 64c106058..272c75a48 100644
 +  const base = input.targetBranch.trim();
 +  if (!base) reject("Branche cible requise");
 +
++  if (input.steps === null) reject("steps null refusé");
++  if (input.steps !== undefined && input.steps !== null && !Array.isArray(input.steps)) {
++    reject("steps doit être un tableau");
++  }
++  if (Array.isArray(input.steps) && input.steps.length === 0) {
++    reject("steps vide refusé — PUBLISH_FILE obligatoire");
++  }
++
 +  if (input.steps != null && Array.isArray(input.steps) && input.steps.length > 0) {
 +    const steps = validatePublicationSteps(input.steps);
++    if (input.openPullRequest === false && steps.includes("OPEN_PR")) {
++      reject("OPEN_PR incompatible avec openPullRequest=false");
++    }
++    if (
++      steps.includes("OPEN_PR") &&
++      input.publicationBranch?.trim() &&
++      input.publicationBranch.trim() === base
++    ) {
++      reject("OPEN_PR incompatible avec head=base — préciser une base de PR distincte");
++    }
 +    const headInput = input.publicationBranch?.trim() || null;
 +    const resolved = resolvePublicationBranchName({
 +      correlationKey: input.correlationKey,
@@ -390,18 +474,22 @@ index 64c106058..272c75a48 100644
 +  }
 +
 +  if (explicitHead && explicitHead !== base) {
-+    const wantPr = input.openPullRequest !== false;
++    if (input.openPullRequest === true) {
++      return {
++        targetBranch: base,
++        publicationBranch: explicitHead,
++        steps: ["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"],
++      };
++    }
 +    return {
 +      targetBranch: base,
 +      publicationBranch: explicitHead,
-+      steps: wantPr
-+        ? ["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"]
-+        : ["CREATE_BRANCH", "PUBLISH_FILE"],
++      steps: ["CREATE_BRANCH", "PUBLISH_FILE"],
 +    };
 +  }
 +
 +  const publicationBranch = publicationBranchFromCorrelationKey(input.correlationKey);
-+  const wantPr = input.openPullRequest !== false;
++  const wantPr = input.openPullRequest === true || input.openPullRequest == null;
 +  return {
 +    targetBranch: base,
 +    publicationBranch,
@@ -414,21 +502,67 @@ index 64c106058..272c75a48 100644
  /** Historical plans omit effectProviderMode → UNKNOWN (never invent REAL). */
  export function qualifyPlanEffectProviderMode(
    plan: Pick<PublicationPlan, "effectProviderMode">,
-@@ -120,4 +198,4 @@ export function assertPublicationEffectProof(input: {
+@@ -120,4 +220,4 @@ export function assertPublicationEffectProof(input: {
        );
      }
    }
 -}
 +}
 \ No newline at end of file
+diff --git a/projects/sfia-studio-next/web/src/domains/integrations/publication-native-bridge.ts b/projects/sfia-studio-next/web/src/domains/integrations/publication-native-bridge.ts
+index a0b67bdbb..0dc4fbe73 100644
+--- a/projects/sfia-studio-next/web/src/domains/integrations/publication-native-bridge.ts
++++ b/projects/sfia-studio-next/web/src/domains/integrations/publication-native-bridge.ts
+@@ -14,6 +14,7 @@ export type PublishDocumentRevisionInput = {
+   targetPath: string;
+   targetBranch: string;
+   publicationBranch?: string | null;
++  openPullRequest?: boolean | null;
+   correlationKey: string;
+   /**
+    * Ignored as authority. A model string is not a HumanDecision.
+@@ -92,6 +93,7 @@ export async function publishDocumentRevisionThroughD7(input: PublishDocumentRev
+     targetPath: policy.normalizedPath,
+     targetBranch: input.targetBranch,
+     publicationBranch: input.publicationBranch ?? null,
++    openPullRequest: input.openPullRequest ?? null,
+     correlationKey: input.correlationKey,
+   });
+
 diff --git a/projects/sfia-studio-next/web/tests/integration/git-collaboration.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/git-collaboration.pg.test.ts
-index d6d2c486c..1beaefd34 100644
+index d6d2c486c..f6fbcf7cd 100644
 --- a/projects/sfia-studio-next/web/tests/integration/git-collaboration.pg.test.ts
 +++ b/projects/sfia-studio-next/web/tests/integration/git-collaboration.pg.test.ts
-@@ -3481,6 +3481,42 @@ describe("PostgreSQL ML4 publication integrity T01–T20 (SCRIPTED)", () => {
+@@ -3481,6 +3481,68 @@ describe("PostgreSQL ML4 publication integrity T01–T20 (SCRIPTED)", () => {
      expect(refs[0]!.headSha).not.toBe(prepared.plan.baseSha);
    });
- 
+
++  it("T02b: nouvelle branche distincte sans PR implicite", async () => {
++    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("t02-nopr");
++    const prepared = await preparePublication({
++      pilotId,
++      projectId,
++      documentId,
++      revisionId,
++      repositoryId: repoId,
++      targetPath: "docs/t02.md",
++      targetBranch: "main",
++      publicationBranch: "sfia/pub-t02-nopr",
++      openPullRequest: false,
++      correlationKey: newId("t02"),
++    });
++    expect(prepared.plan.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE"]);
++    await authzPub(pilotId, projectId, prepared);
++    resetScriptedMutationCounts(pilotId);
++    const done = await dispatchPublication({
++      pilotId,
++      projectId,
++      attemptId: prepared.attemptId,
++    });
++    expect(done.status).toBe("COMPLETED");
++    expect(getScriptedMutationCounts(pilotId).createPR).toBe(0);
++  });
++
 +  it("T12b: publication directe sur branche existante — sans CREATE_BRANCH ni PR", async () => {
 +    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("t12b-direct");
 +    const branch = "main";
@@ -475,7 +609,7 @@ index 8dea35595..5ed8f43c6 100644
 @@ -43,6 +43,16 @@ describe("preparePublication branch selection contract", () => {
      if (!out.ok) expect(out.reason).toBe("SAME_AS_BASE");
    });
- 
+
 +  it("allows head equal to base for direct publish", () => {
 +    const out = resolvePublicationBranchName({
 +      correlationKey: "pub:mission:x",
@@ -490,7 +624,7 @@ index 8dea35595..5ed8f43c6 100644
      const corr = "pub:mission:turn-8ca19672-e702-489c-b6b8-dd03ed3a5049";
      const out = resolvePublicationBranchName({
 diff --git a/projects/sfia-studio-next/web/tests/unit/publication-steps.test.ts b/projects/sfia-studio-next/web/tests/unit/publication-steps.test.ts
-index 2feb13adf..61e9a6900 100644
+index 2feb13adf..6354afea2 100644
 --- a/projects/sfia-studio-next/web/tests/unit/publication-steps.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/publication-steps.test.ts
 @@ -3,6 +3,7 @@ import {
@@ -503,12 +637,12 @@ index 2feb13adf..61e9a6900 100644
  } from "@/domains/execution/publication-steps";
 @@ -92,11 +93,22 @@ describe("publication steps validation (T01–T08 helpers)", () => {
    });
- 
+
    it("T07: branche seule refusée", () => {
 -    expect(() => validatePublicationSteps(["CREATE_BRANCH"])).toThrow(/séquence|PUBLISH_FILE/);
 +    expect(() => validatePublicationSteps(["CREATE_BRANCH"])).toThrow(/PUBLISH_FILE/);
    });
- 
+
    it("T08: PR seule refusée", () => {
 -    expect(() => validatePublicationSteps(["OPEN_PR"])).toThrow(/séquence|PUBLISH_FILE/);
 +    expect(() => validatePublicationSteps(["OPEN_PR"])).toThrow(/PUBLISH_FILE/);
@@ -524,12 +658,12 @@ index 2feb13adf..61e9a6900 100644
 +      "PUBLISH_FILE",
 +    ]);
    });
- 
+
    it("undefined → séquence nominale", () => {
-@@ -110,6 +122,38 @@ describe("publication steps validation (T01–T08 helpers)", () => {
+@@ -110,6 +122,48 @@ describe("publication steps validation (T01–T08 helpers)", () => {
    });
  });
- 
+
 +describe("resolvePublicationBinding", () => {
 +  it("head = base → commit direct sans PR", () => {
 +    const b = resolvePublicationBinding({
@@ -542,11 +676,21 @@ index 2feb13adf..61e9a6900 100644
 +    expect(b.targetBranch).toBe("docs/atlas-documentation");
 +  });
 +
-+  it("head distinct sans openPullRequest false → séquence nominale", () => {
++  it("head distinct sans openPullRequest explicite → pas de PR implicite", () => {
 +    const b = resolvePublicationBinding({
 +      correlationKey: "pub:mission:turn-y",
 +      targetBranch: "main",
 +      publicationBranch: "sfia/pub-test",
++    });
++    expect(b.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE"]);
++  });
++
++  it("head distinct avec openPullRequest true → séquence avec PR", () => {
++    const b = resolvePublicationBinding({
++      correlationKey: "pub:mission:turn-y2",
++      targetBranch: "main",
++      publicationBranch: "sfia/pub-test",
++      openPullRequest: true,
 +    });
 +    expect(b.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"]);
 +  });
@@ -565,10 +709,10 @@ index 2feb13adf..61e9a6900 100644
  describe("publication effect proof (T11–T12 helpers)", () => {
    const progressOk: PublicationProgress = {
      branchCreated: true,
-@@ -141,6 +185,23 @@ describe("publication effect proof (T11–T12 helpers)", () => {
+@@ -141,6 +195,23 @@ describe("publication effect proof (T11–T12 helpers)", () => {
      ).not.toThrow();
    });
- 
+
 +  it("preuve publication directe (PUBLISH_FILE seul)", () => {
 +    expect(() =>
 +      assertPublicationEffectProof({
