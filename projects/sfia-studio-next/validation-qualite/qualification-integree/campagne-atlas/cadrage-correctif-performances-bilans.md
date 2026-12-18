@@ -88,3 +88,13 @@ Mesures RECETTE en lecture seule, après correctif, 3 échantillons, médiane :
 La part froide restante est la revalidation GitHub exigée à chaque requête. La mutualiser au-delà de la requête conserverait un droit révoqué. Ce n'est pas fait.
 
 ATLAS-020 et ATLAS-021 restent OPEN. Le LIVE progressif n'est pas clos par ces mesures de service. N08 reste suspendue. NO RELEASE. NOT ADOPTED.
+
+## 7. Complétude du 18/12/2026
+
+La décision des sections 1 à 5 reste inchangée. La complétude ajoute trois faits :
+
+- La disponibilité ne passe plus par la fonction qui restitue le texte. L'absence de bilan canonique ne déclenche pas les contrôles de sources. Les empreintes exigent toujours le JSON canonique, car elles n'ont pas de colonne séparée.
+- Le contexte transmis à Nora est comparé, taille par taille, au résultat de la sélection appliquée à la projection d'affichage. Les restrictions restent évaluées sur tout l'historique.
+- Sur PostgreSQL isolé et GitHub scripté, le contexte cognitif médian va de 23 ms sans bilan à 1 351 ms avec 150 bilans et 150 échanges. La cible de 2 s est tenue dans ces conditions. Elle n'inclut pas la revalidation GitHub réelle, mesurée auparavant sur RECETTE en lecture seule. Aucun index nouveau. Aucune migration.
+
+Les preuves brutes sont dans `evidence/bilan-read-performance/2026-12-18-completion/`.

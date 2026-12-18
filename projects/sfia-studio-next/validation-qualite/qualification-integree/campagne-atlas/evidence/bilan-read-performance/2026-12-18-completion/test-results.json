@@ -1,0 +1,16 @@
+{
+  "commands": [
+    {
+      "command": "vitest run tests/integration/bilan-read-scale.pg.test.ts",
+      "result": "PASS",
+      "durationMs": 58958,
+      "tests": 1
+    },
+    {
+      "command": "vitest run tests/integration/realization-bilan.pg.test.ts -t availability|SDK|reuse|cognitive|restitution",
+      "result": "PASS",
+      "tests": 5
+    }
+  ],
+  "preexisting": "studio-c3-finalization T3, S1, R02 and the revoked-knowledge assertion of T2 fail on c6156b891 without this change."
+}

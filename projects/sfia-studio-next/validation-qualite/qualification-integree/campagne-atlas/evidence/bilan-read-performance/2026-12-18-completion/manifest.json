@@ -1,0 +1,74 @@
+{
+  "cycle": "R5/ML5 bilan read completion",
+  "date": "2026-12-18",
+  "parentCandidate": "80aa36971547737699405677067c29937129bd08",
+  "database": "sfia_next_e2e",
+  "github": "scripted",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "82dad1181efcf2e384d9115ad879994273dfb8ef6b4f6e2ece1d444cda1e2d46",
+      "bytes": 622
+    },
+    {
+      "path": "activity-timeline.json",
+      "sha256": "867c8f8e91f7e027a83c5edd9a43277883b84aedea05b760c1894d3d0fe021e2",
+      "bytes": 249
+    },
+    {
+      "path": "benchmark-raw.json",
+      "sha256": "ca421075273762c742c3b9aa1ef9965e13d40a15fa1f4884802feaccc54c4de1",
+      "bytes": 2555783
+    },
+    {
+      "path": "benchmark-summary.json",
+      "sha256": "2a56002510d84393cb44e2d3e0791404ecaf4b81f35b20667455f14c440c7603",
+      "bytes": 2302
+    },
+    {
+      "path": "context-equivalence.json",
+      "sha256": "df665f42f01784d750884cde8cd4d74bf7262627fe4725140fd3e905d4e2f61e",
+      "bytes": 403
+    },
+    {
+      "path": "data-extracts.json",
+      "sha256": "46e588a1dfe49b983fb8c7751cd6e1b2f4080984777448813291c4341e2e2a3e",
+      "bytes": 554
+    },
+    {
+      "path": "dataset-profile.json",
+      "sha256": "d8211e9ff96c587ab2245af741e299ca35c93e8ab2447c1d15d9786ce11bd273",
+      "bytes": 1967
+    },
+    {
+      "path": "resolution-metrics.json",
+      "sha256": "5e42136434e3833ede55f84ad64cdb75b89f573bdf540656f976f423fde9efd8",
+      "bytes": 94061
+    },
+    {
+      "path": "runtime-manifest.json",
+      "sha256": "86b715533ab0806d13e1fcba7d483e36794c39149949457d12cc0a1bb1c22692",
+      "bytes": 206
+    },
+    {
+      "path": "security-results.json",
+      "sha256": "163d456dd49e7c8cb28ed828ce56dd58638439e072f27db372c69f2190ab5af4",
+      "bytes": 779
+    },
+    {
+      "path": "sql-plans.json",
+      "sha256": "1037005e148a8208c9d9f7dcee8607af74f5914beb8cbbe21ee7c4fcdcb1fe0e",
+      "bytes": 1627
+    },
+    {
+      "path": "test-results.json",
+      "sha256": "d178fad8d83bee7496a3eac6057d15051747dd529b09f31063f396baa072a0a0",
+      "bytes": 497
+    }
+  ],
+  "limitations": [
+    "Real GitHub revalidation is not included in these samples.",
+    "Authenticated browser activity timeline was not captured.",
+    "Final runtime SHA is recorded in the review handoff, not in this manifest, because the manifest is part of the commit it would otherwise name."
+  ]
+}

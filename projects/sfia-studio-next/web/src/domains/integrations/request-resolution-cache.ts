@@ -25,6 +25,13 @@ export function resolutionStats(): { loads: number; reuses: number } | null {
   return { loads: current.loads, reuses: current.reuses };
 }
 
+/** Keys resolved in the current phase. Qualification only; not a permission cache. */
+export function resolutionKeys(): string[] | null {
+  const current = store.getStore();
+  if (!current) return null;
+  return [...current.values.keys()];
+}
+
 export async function cachedResolution<T>(key: string, load: () => Promise<T>): Promise<T> {
   const current = store.getStore();
   if (!current) return load();

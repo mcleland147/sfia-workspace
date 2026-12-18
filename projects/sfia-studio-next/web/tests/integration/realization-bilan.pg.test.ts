@@ -42,6 +42,7 @@ import {
 } from "@/domains/proofs/realization-bilan";
 import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
 import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
+import { selectRecentMessagesForContext } from "@/domains/conversation/cognitive-policy";
 import { listMessages, listMessagesForCognitiveContext, listTurnProjections, postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
@@ -1529,5 +1530,72 @@ describe("canonical realization bilan", () => {
       display.map((message) => ({ id: message.id, content: message.content, status: message.status })),
     );
     expect(cognitive.every((message) => message.activityClosedAt == null)).toBe(true);
+    const currentId = newId("msg");
+    const displayed = selectRecentMessagesForContext(display, currentId);
+    const transmitted = selectRecentMessagesForContext(cognitive, currentId);
+    expect(transmitted.included.map((message) => ({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      ordinal: message.ordinal,
+      status: message.status,
+    }))).toEqual(displayed.included.map((message) => ({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      ordinal: message.ordinal,
+      status: message.status,
+    })));
+  });
+
+  it("stops availability before access checks when no canonical bilan exists", async () => {
+    const world = await seed();
+    const stats = await runWithRequestResolutionCache(async () => {
+      const availability = await readRealizationBilanAvailability(world);
+      expect(availability).toEqual({
+        bilanAvailable: false,
+        bilanFingerprint: null,
+        bilanStateFingerprint: null,
+      });
+      return resolutionStats();
+    });
+    expect(stats).toEqual({ loads: 1, reuses: 0 });
+  });
+
+  it("keeps an SDK piece restricted after a content piece on the same attempt", async () => {
+    async function restricted(order: "content-first" | "sdk-first") {
+      const world = await seed();
+      const otherId = newId("efx");
+      await db.insert(effectAttempts).values({
+        id: otherId,
+        pilotId: world.pilotId,
+        projectId: world.projectId,
+        kind: "CURSOR_EXECUTION",
+        status: "COMPLETED",
+        correlationKey: newId("ck"),
+        fingerprint: "s".repeat(16),
+        planJson: JSON.stringify({
+          kind: "CURSOR_EXECUTION",
+          effectProviderMode: "SCRIPTED",
+          contractId: world.contractId,
+          contractVersion: 1,
+          contractFingerprint: "c".repeat(64),
+        }),
+        resultJson: "{}",
+      });
+      const content = { ref: `realization:${otherId}`, kind: "REALIZATION", coverage: "CONSULTED" as const, versionOrSha: null };
+      const sdk = { ref: `realization:${otherId}:sdk`, kind: "REALIZATION", coverage: "CONSULTED" as const, versionOrSha: null };
+      const created = await recordBilan({
+        ...world,
+        write: { operation: "create", ...body },
+        consulted: order === "content-first" ? [content, sdk] : [sdk, content],
+        turnFence: await fenceFor(world),
+      });
+      expect(created.result).toBe("created");
+      const read = await readRealizationBilan(world);
+      return read.found && read.restricted;
+    }
+    expect(await restricted("content-first")).toBe(true);
+    expect(await restricted("sdk-first")).toBe(true);
   });
 });

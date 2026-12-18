@@ -1,0 +1,28 @@
+{
+  "nature": "synthetic",
+  "exampleConsulted": [
+    "contract:<contractId>@1",
+    "realization:<previousAttemptId> every 5th bilan, coverage PARTIAL"
+  ],
+  "limits": [
+    "BILAN_CANONICAL_NO_STUDIO_VERDICT",
+    "STUDIO_JUDGMENT:ABSENT"
+  ],
+  "counts": {
+    "controlledSizes": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      25,
+      50,
+      100,
+      150
+    ],
+    "matureBilans": 150,
+    "matureDocuments": 25,
+    "matureSubjects": 25
+  },
+  "note": "No authentication rows, no integration secrets, no RECETTE business content."
+}

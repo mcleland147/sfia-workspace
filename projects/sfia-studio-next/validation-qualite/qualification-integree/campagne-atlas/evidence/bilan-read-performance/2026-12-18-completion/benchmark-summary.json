@@ -1,0 +1,109 @@
+{
+  "summary": [
+    {
+      "bilans": 0,
+      "cognitiveMedianMs": 23,
+      "cognitiveMinMs": 15,
+      "cognitiveMaxMs": 24
+    },
+    {
+      "bilans": 1,
+      "cognitiveMedianMs": 30,
+      "cognitiveMinMs": 25,
+      "cognitiveMaxMs": 41
+    },
+    {
+      "bilans": 2,
+      "cognitiveMedianMs": 31,
+      "cognitiveMinMs": 29,
+      "cognitiveMaxMs": 32
+    },
+    {
+      "bilans": 5,
+      "cognitiveMedianMs": 57,
+      "cognitiveMinMs": 55,
+      "cognitiveMaxMs": 58
+    },
+    {
+      "bilans": 10,
+      "cognitiveMedianMs": 107,
+      "cognitiveMinMs": 101,
+      "cognitiveMaxMs": 128
+    },
+    {
+      "bilans": 25,
+      "cognitiveMedianMs": 243,
+      "cognitiveMinMs": 224,
+      "cognitiveMaxMs": 251
+    },
+    {
+      "bilans": 50,
+      "cognitiveMedianMs": 447,
+      "cognitiveMinMs": 443,
+      "cognitiveMaxMs": 468
+    },
+    {
+      "bilans": 100,
+      "cognitiveMedianMs": 987,
+      "cognitiveMinMs": 932,
+      "cognitiveMaxMs": 1153
+    },
+    {
+      "bilans": 150,
+      "cognitiveMedianMs": 1351,
+      "cognitiveMinMs": 1251,
+      "cognitiveMaxMs": 1811
+    }
+  ],
+  "samplesPerPoint": 3,
+  "projectContext": [
+    {
+      "bilans": 0,
+      "projectMedianMs": 90,
+      "cognitiveMedianMs": 23
+    },
+    {
+      "bilans": 1,
+      "projectMedianMs": 89,
+      "cognitiveMedianMs": 30
+    },
+    {
+      "bilans": 2,
+      "projectMedianMs": 87,
+      "cognitiveMedianMs": 31
+    },
+    {
+      "bilans": 5,
+      "projectMedianMs": 108,
+      "cognitiveMedianMs": 57
+    },
+    {
+      "bilans": 10,
+      "projectMedianMs": 161,
+      "cognitiveMedianMs": 107
+    },
+    {
+      "bilans": 25,
+      "projectMedianMs": 290,
+      "cognitiveMedianMs": 243
+    },
+    {
+      "bilans": 50,
+      "projectMedianMs": 502,
+      "cognitiveMedianMs": 447
+    },
+    {
+      "bilans": 100,
+      "projectMedianMs": 1041,
+      "cognitiveMedianMs": 987
+    },
+    {
+      "bilans": 150,
+      "projectMedianMs": 1632,
+      "cognitiveMedianMs": 1351
+    }
+  ],
+  "environment": "sfia_next_e2e, GitHub scripted by Vitest, 3 samples",
+  "targetPreConductorMs": 2000,
+  "verdict": "Pre-conductor median stays under 2s from 0 through 150 synthetic bilans on scripted GitHub. Real GitHub revalidation is additional and was measured on RECETTE in the previous cycle."
+}

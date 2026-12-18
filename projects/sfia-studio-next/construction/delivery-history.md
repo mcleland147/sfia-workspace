@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 18/12/2026 — Réactivité des lectures de bilans (DEV)
+## ÉTAT COURANT — 18/12/2026 — Complétude des lectures de bilans (DEV)
+
+delivery_id ATLAS-BILAN-READ-COMPLETION-20261218. La disponibilité d'un bilan ne passe plus par la restitution du texte. Une ligne non canonique s'arrête avant les contrôles de sources. Une vérification de contenu ne tient pas lieu de vérification SDK. Le contexte cognitif est comparé à la sélection de l'affichage sur des historiques de 0 à 150 bilans synthétiques. Sur `sfia_next_e2e` et GitHub scripté, la médiane cognitive est 23 ms sans bilan et 1 351 ms à 150 bilans. La revalidation GitHub réelle reste hors de ce chiffre. RECETTE non livrée. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT HISTORIQUE — 18/12/2026 — Réactivité des lectures de bilans (DEV)
 
 delivery_id ATLAS-BILAN-READ-PERFORMANCE-20261218. Macro-lot O1/O2/O3/O5/O6 sur `fix/next-git-native-capabilities`. Les résolutions de bilan, de tours et de dépôt Git sont mutualisées dans une frontière de requête qui se ferme avant le conducteur. Le contexte cognitif reprend la même rédaction que l'affichage, sans horloge d'activité. Étude d'index : plans déjà indexés, aucune migration. RECETTE non livrée et non mutée. ATLAS-020/021 restent ouverts : la cible froide de 500 ms n'est pas tenue à cause de la revalidation GitHub par requête ; le pré-conducteur Atlas passe d'environ 60 s à environ 1,1 s. NO RELEASE. NOT ADOPTED.
 

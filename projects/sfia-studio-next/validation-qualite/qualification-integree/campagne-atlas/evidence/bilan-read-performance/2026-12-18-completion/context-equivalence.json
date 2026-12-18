@@ -1,0 +1,17 @@
+{
+  "oracle": "selectRecentMessagesForContext(display) equals selectRecentMessagesForContext(cognitive)",
+  "sizes": [
+    0,
+    1,
+    2,
+    5,
+    10,
+    25,
+    50,
+    100,
+    150
+  ],
+  "verdict": "PASS",
+  "test": "tests/integration/bilan-read-scale.pg.test.ts",
+  "note": "Payloads are not copied here. The test fails if any included id, role, ordinal, status or redacted content differs."
+}

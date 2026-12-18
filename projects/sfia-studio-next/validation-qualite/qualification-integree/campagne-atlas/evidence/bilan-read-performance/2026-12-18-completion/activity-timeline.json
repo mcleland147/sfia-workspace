@@ -1,0 +1,4 @@
+{
+  "status": "N/A",
+  "justification": "No authenticated browser capture was run in this completion cycle. The progressive client and the pre-conductor event write were not re-timed end to end. Do not treat this file as a LIVE or browser proof."
+}

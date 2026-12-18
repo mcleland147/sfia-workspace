@@ -1,0 +1,4 @@
+{
+  "status": "PENDING_BUILD",
+  "note": "Filled in the review handoff after the production build of the commit that contains this evidence. The benchmark itself ran on sfia_next_e2e before that commit."
+}

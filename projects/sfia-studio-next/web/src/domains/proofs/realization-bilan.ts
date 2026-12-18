@@ -239,41 +239,111 @@ function planContract(planJson: string): { contractId: string | null; contractVe
   }
 }
 
+type BilanIdentity =
+  | { present: false; qualificationId: string | null }
+  | {
+      present: true;
+      qualificationId: string;
+      bilan: RealizationBilan;
+      studioVerdict: string | null;
+    };
+
+/**
+ * Row identity only. A non-canonical body is not parsed.
+ * Fingerprints and consulted sources live inside the canonical JSON, so a present
+ * bilan is parsed once. Access checks and source walks are separate.
+ */
+async function loadBilanIdentity(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<BilanIdentity> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `bilan-identity:${input.pilotId}:${input.projectId}:${input.attemptId}`,
+    async () => {
+      const row = (
+        await db
+          .select({
+            id: realizationQualifications.id,
+            verdict: realizationQualifications.verdict,
+            status: realizationQualifications.status,
+            limitsJson: realizationQualifications.limitsJson,
+            noraAnalysisMarkdown: realizationQualifications.noraAnalysisMarkdown,
+          })
+          .from(realizationQualifications)
+          .where(and(
+            eq(realizationQualifications.attemptId, input.attemptId),
+            eq(realizationQualifications.projectId, input.projectId),
+            eq(realizationQualifications.pilotId, input.pilotId),
+          ))
+          .limit(1)
+      )[0];
+      if (!row) return { present: false, qualificationId: null };
+      if (!row.noraAnalysisMarkdown?.startsWith(BILAN_PREFIX)) {
+        return { present: false, qualificationId: row.id };
+      }
+      const view = interpretD8Row(row);
+      if (!view.canonicalBilan) return { present: false, qualificationId: row.id };
+      return {
+        present: true,
+        qualificationId: row.id,
+        bilan: view.canonicalBilan,
+        studioVerdict: view.studioJudgment?.verdict ?? null,
+      };
+    },
+  );
+}
+
+async function assessBilanRestriction(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+  bilan: RealizationBilan;
+}): Promise<{ restricted: boolean; reason: string | null }> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `bilan-restriction:${input.pilotId}:${input.projectId}:${input.attemptId}:${input.bilan.stateFingerprint}`,
+    async () => {
+      const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+      const access = await resolveStudioRestitutionAccess(input);
+      const derived = await derivedSourcesRestricted(input.bilan, input.pilotId, input.projectId, input.attemptId);
+      if (!access.contentAuthorized || derived) {
+        return {
+          restricted: true,
+          reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
+        };
+      }
+      return { restricted: false, reason: null };
+    },
+  );
+}
+
 async function readRealizationBilanUncached(input: { pilotId: string; projectId: string; attemptId: string }) {
-  const row = (
-    await db
-      .select()
-      .from(realizationQualifications)
-      .where(and(
-        eq(realizationQualifications.attemptId, input.attemptId),
-        eq(realizationQualifications.projectId, input.projectId),
-        eq(realizationQualifications.pilotId, input.pilotId),
-      ))
-      .limit(1)
-  )[0];
-  if (!row) return { found: false as const, reason: "BILAN_ABSENT" };
-  const view = interpretD8Row(row);
-  if (!view.canonicalBilan) return { found: false as const, reason: "BILAN_ABSENT", qualificationId: row.id };
-  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
-  const access = await resolveStudioRestitutionAccess(input);
-  const derived = await derivedSourcesRestricted(view.canonicalBilan, input.pilotId, input.projectId, input.attemptId);
-  if (!access.contentAuthorized || derived) {
+  const identity = await loadBilanIdentity(input);
+  if (!identity.present) {
+    return identity.qualificationId
+      ? { found: false as const, reason: "BILAN_ABSENT" as const, qualificationId: identity.qualificationId }
+      : { found: false as const, reason: "BILAN_ABSENT" as const };
+  }
+  const restriction = await assessBilanRestriction({ ...input, bilan: identity.bilan });
+  if (restriction.restricted) {
     return {
       found: true as const,
       restricted: true as const,
-      qualificationId: row.id,
-      reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
-      studioVerdict: view.studioJudgment?.verdict ?? null,
-      contentFingerprint: view.canonicalBilan.contentFingerprint,
-      stateFingerprint: view.canonicalBilan.stateFingerprint,
+      qualificationId: identity.qualificationId,
+      reason: restriction.reason,
+      studioVerdict: identity.studioVerdict,
+      contentFingerprint: identity.bilan.contentFingerprint,
+      stateFingerprint: identity.bilan.stateFingerprint,
     };
   }
   return {
     found: true as const,
     restricted: false as const,
-    qualificationId: row.id,
-    bilan: view.canonicalBilan,
-    studioVerdict: view.studioJudgment?.verdict ?? null,
+    qualificationId: identity.qualificationId,
+    bilan: identity.bilan,
+    studioVerdict: identity.studioVerdict,
   };
 }
 
@@ -291,26 +361,30 @@ export async function readRealizationBilan(input: { pilotId: string; projectId: 
 
 /**
  * Metadata for continuity: existence, restriction and fingerprints.
- * Does not return the canonical text. A missing bilan stops before access and source walks.
- * Fingerprints of a restricted bilan stay those already returned by the canonical read.
+ * Does not call the content-returning read. A missing or non-canonical row stops
+ * before access resolution and source walks. Fingerprints require the canonical JSON.
  */
 export async function readRealizationBilanAvailability(input: {
   pilotId: string;
   projectId: string;
   attemptId: string;
 }): Promise<{ bilanAvailable: boolean; bilanFingerprint: string | null; bilanStateFingerprint: string | null }> {
-  const read = await readRealizationBilan(input);
-  if (!read.found || read.restricted || !("bilan" in read)) {
+  const identity = await loadBilanIdentity(input);
+  if (!identity.present) {
+    return { bilanAvailable: false, bilanFingerprint: null, bilanStateFingerprint: null };
+  }
+  const restriction = await assessBilanRestriction({ ...input, bilan: identity.bilan });
+  if (restriction.restricted) {
     return {
       bilanAvailable: false,
-      bilanFingerprint: read.found && read.restricted ? read.contentFingerprint : null,
+      bilanFingerprint: identity.bilan.contentFingerprint,
       bilanStateFingerprint: null,
     };
   }
   return {
     bilanAvailable: true,
-    bilanFingerprint: read.bilan.contentFingerprint,
-    bilanStateFingerprint: read.bilan.stateFingerprint,
+    bilanFingerprint: identity.bilan.contentFingerprint,
+    bilanStateFingerprint: identity.bilan.stateFingerprint,
   };
 }
 
@@ -320,8 +394,10 @@ export async function isCanonicalBilanRestricted(input: {
   projectId: string;
   attemptId: string;
 }): Promise<boolean> {
-  const read = await readRealizationBilan(input);
-  return read.found && read.restricted;
+  const identity = await loadBilanIdentity(input);
+  if (!identity.present) return false;
+  const restriction = await assessBilanRestriction({ ...input, bilan: identity.bilan });
+  return restriction.restricted;
 }
 
 function operationWasRecorded(bilan: RealizationBilan, admission: BilanAdmission): boolean {
@@ -767,12 +843,64 @@ async function trajectorySourceRestricted(
   return !row || row.revisionNumber !== revisionNumber;
 }
 
+type SourceWalk = {
+  /** Bilans whose consulted list is already being walked. Prevents cycles. */
+  walkedBilans: Set<string>;
+  /**
+   * One in-flight verdict per attempt and piece kind.
+   * A content check does not satisfy an SDK check, and the reverse is also true.
+   */
+  pieceChecks: Map<string, Promise<boolean>>;
+};
+
+function pieceCheckKey(attemptId: string, sdkPiece: boolean): string {
+  return `${attemptId}|${sdkPiece ? "sdk" : "content"}`;
+}
+
+async function linkedAttemptRestricted(
+  ref: string,
+  attemptId: string,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+  walk: SourceWalk,
+): Promise<boolean> {
+  if (attemptId === targetAttemptId) return false;
+  const sdkPiece = /:(?:sdk)(?:$|[:@])/.test(ref);
+  const key = pieceCheckKey(attemptId, sdkPiece);
+  const existing = walk.pieceChecks.get(key);
+  if (existing) return existing;
+  const job = (async () => {
+    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+    if (sdkPiece ? !access.sdkAuthorized : !access.contentAuthorized) return true;
+    if (walk.walkedBilans.has(attemptId)) return false;
+    walk.walkedBilans.add(attemptId);
+    const other = (
+      await db
+        .select({ markdown: realizationQualifications.noraAnalysisMarkdown })
+        .from(realizationQualifications)
+        .where(and(
+          eq(realizationQualifications.attemptId, attemptId),
+          eq(realizationQualifications.projectId, projectId),
+          eq(realizationQualifications.pilotId, pilotId),
+        ))
+        .limit(1)
+    )[0];
+    const nested = other?.markdown?.startsWith(BILAN_PREFIX) ? parseBilan(other.markdown) : null;
+    if (!nested) return false;
+    return consultedSourcesRestricted(nested, pilotId, projectId, attemptId, walk, true);
+  })();
+  walk.pieceChecks.set(key, job);
+  return job;
+}
+
 async function sourceRefRestricted(
   ref: string,
   pilotId: string,
   projectId: string,
   targetAttemptId: string,
-  visited: Set<string>,
+  walk: SourceWalk,
   versionOrSha?: string | null,
 ): Promise<boolean> {
   const trimmed = ref.trim();
@@ -796,27 +924,7 @@ async function sourceRefRestricted(
   if (inventory?.[1]) return !(await attemptOwned(inventory[1], pilotId, projectId));
   const attemptId = consultedAttemptId(trimmed);
   if (attemptId) {
-    if (attemptId === targetAttemptId) return false;
-    if (visited.has(attemptId)) return false;
-    visited.add(attemptId);
-    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
-    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
-    const sdkPiece = /:(?:sdk)(?:$|[:@])/.test(trimmed);
-    if (sdkPiece ? !access.sdkAuthorized : !access.contentAuthorized) return true;
-    const other = (
-      await db
-        .select({ markdown: realizationQualifications.noraAnalysisMarkdown })
-        .from(realizationQualifications)
-        .where(and(
-          eq(realizationQualifications.attemptId, attemptId),
-          eq(realizationQualifications.projectId, projectId),
-          eq(realizationQualifications.pilotId, pilotId),
-        ))
-        .limit(1)
-    )[0];
-    const nested = other ? parseBilan(other.markdown) : null;
-    if (nested && await consultedSourcesRestricted(nested, pilotId, projectId, attemptId, visited, true)) return true;
-    return false;
+    return linkedAttemptRestricted(trimmed, attemptId, pilotId, projectId, targetAttemptId, walk);
   }
   const git = /^git-(?:file|pdf|pr|pr-files|commit|repo):([^:@]+)/.exec(trimmed);
   if (git?.[1]) {
@@ -848,35 +956,46 @@ async function sourceRefRestricted(
   return true;
 }
 
+const SOURCE_CHECK_CONCURRENCY = 8;
+
 async function consultedSourcesRestricted(
   bilan: RealizationBilan,
   pilotId: string,
   projectId: string,
   targetAttemptId: string,
-  visited: Set<string>,
+  walk: SourceWalk,
   alreadyClaimed: boolean,
 ): Promise<boolean> {
   if (bilan.consulted == null) return false;
   if (!alreadyClaimed) {
-    if (visited.has(targetAttemptId)) return false;
-    visited.add(targetAttemptId);
+    if (walk.walkedBilans.has(targetAttemptId)) return false;
+    walk.walkedBilans.add(targetAttemptId);
   }
   const sources = bilan.consulted.filter(
     (source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL",
   );
   if (sources.length === 0) return false;
-  const verdicts = await Promise.all(
-    sources.map((source) =>
-      sourceRefRestricted(
-        source.ref,
-        pilotId,
-        projectId,
-        targetAttemptId,
-        visited,
-        source.versionOrSha,
-      ),
-    ),
+  const verdicts = new Array<boolean>(sources.length);
+  let cursor = 0;
+  const workers = Array.from(
+    { length: Math.min(SOURCE_CHECK_CONCURRENCY, sources.length) },
+    async () => {
+      while (cursor < sources.length) {
+        const index = cursor;
+        cursor += 1;
+        const source = sources[index]!;
+        verdicts[index] = await sourceRefRestricted(
+          source.ref,
+          pilotId,
+          projectId,
+          targetAttemptId,
+          walk,
+          source.versionOrSha,
+        );
+      }
+    },
   );
+  await Promise.all(workers);
   return verdicts.some(Boolean);
 }
 
@@ -887,7 +1006,8 @@ async function derivedSourcesRestricted(
   targetAttemptId: string,
   visited: Set<string> = new Set(),
 ): Promise<boolean> {
-  return consultedSourcesRestricted(bilan, pilotId, projectId, targetAttemptId, visited, false);
+  const walk: SourceWalk = { walkedBilans: visited, pieceChecks: new Map() };
+  return consultedSourcesRestricted(bilan, pilotId, projectId, targetAttemptId, walk, false);
 }
 
 export function heldSdkContentFingerprint(live: Record<string, unknown> | null | undefined): string | null {

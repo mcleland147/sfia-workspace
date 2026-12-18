@@ -618,11 +618,57 @@ export async function listMessages(pilotId: string, preparationId: string) {
 }
 
 /**
- * Cognitive context only. Same redaction and withheld replies as the display projection.
- * Activity clocks are a display concern and are not loaded here.
+ * Messages eligible for the cognitive selection.
+ * Historical restrictions still run on every turn: an old restricted source can mask
+ * a recent reply. Redaction runs before selection because it changes token cost.
+ * Activity clocks and display-only columns are not loaded.
  */
 export async function listMessagesForCognitiveContext(pilotId: string, preparationId: string) {
-  return projectConversationMessages(pilotId, preparationId, { activityClocks: false });
+  const ctx = await getPreparationContext(pilotId, preparationId);
+  if (!ctx.conversation) return [];
+  const rows = await db
+    .select({
+      id: messages.id,
+      role: messages.role,
+      content: messages.content,
+      status: messages.status,
+      ordinal: messages.ordinal,
+      generationId: messages.generationId,
+    })
+    .from(messages)
+    .where(eq(messages.conversationId, ctx.conversation.id))
+    .orderBy(asc(messages.ordinal));
+  const hidden = await withheldDerivedStatements(pilotId, preparationId);
+  const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
+  return rows.map((message) => {
+    if (masked.has(message.id)) {
+      return {
+        ...message,
+        content: "",
+        withheld: true as const,
+        systemNotice: WITHHELD_DERIVED_RESPONSE,
+        activityClosedAt: null,
+      };
+    }
+    if (
+      message.role === "assistant" &&
+      !message.content.trim() &&
+      (message.status === "INTERRUPTED" || message.status === "UNKNOWN" || message.status === "FAILED")
+    ) {
+      return { ...message, content: "", activityClosedAt: null };
+    }
+    if (
+      message.role === "assistant" &&
+      isTechnicalMissionAssistantContent(message.content, message.generationId)
+    ) {
+      return { ...message, content: "", activityClosedAt: null };
+    }
+    return {
+      ...message,
+      content: redactRestrictedText(message.content, hidden),
+      activityClosedAt: null,
+    };
+  });
 }
 
 /**
