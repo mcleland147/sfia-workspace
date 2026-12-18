@@ -28,7 +28,15 @@ import { GET as getAttempt } from "@/app/api/projects/[projectId]/realization/at
 import { GET as listAttempts } from "@/app/api/projects/[projectId]/realization/attempts/route";
 import { POST } from "@/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route";
 import { requireStudioSession } from "@/domains/identity/session";
-import { readAttemptWorkspaceFile } from "@/domains/proofs/d8-evidence-read";
+import {
+  listRealizationEvidence,
+  readAttemptWorkspaceFile,
+  readAuthorizedContract,
+  readRealizationHandoffReport,
+  readSdkOriginalReport,
+  readStudioQualification,
+} from "@/domains/proofs/d8-evidence-read";
+import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { storeEvidenceCapture } from "@/domains/proofs/evidence-captures";
 import {
   attachValidatedRealizationAnalysis,
@@ -339,22 +347,28 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
     const snapshot = (JSON.parse(qualification.limitsJson) as string[])
       .find((item) => item.startsWith("STUDIO_SNAPSHOT:"))!
       .slice("STUDIO_SNAPSHOT:".length);
-    const probed = await conductRealizationAnalysis({
+    const sourceJournal = createToolSourceJournal();
+    const evidenceScope = {
       pilotId,
       projectId,
       attemptId,
-      snapshotRef: snapshot,
-      qualificationId: qualId,
-      contractFingerprint: "fp-c2b",
-    });
-    const consulted = probed.readings.journal.filter((entry) => entry.coverage === "CONSULTED").map((entry) => entry.ref);
+      budget: { remainingCalls: 16, remainingChars: 200_000 },
+      sourceJournal,
+    };
+    await listRealizationEvidence(evidenceScope);
+    const contract = await readAuthorizedContract(evidenceScope);
+    const sdk = await readSdkOriginalReport(evidenceScope);
+    const handoff = await readRealizationHandoffReport(evidenceScope);
+    await readStudioQualification(evidenceScope);
+    const journal = sourceJournal.entries;
+    const consulted = journal.filter((entry) => entry.coverage === "CONSULTED").map((entry) => entry.ref);
     expect(consulted.some((ref) => ref.startsWith("technical-contract:"))).toBe(true);
     expect(consulted.some((ref) => ref.startsWith("sdk-report:"))).toBe(true);
     expect(consulted.some((ref) => ref.startsWith("handoff-report:"))).toBe(true);
     expect(consulted.some((ref) => ref.includes("read_held_production"))).toBe(false);
-    expect(probed.readings.sdk.content).toContain("annoncé PASS");
-    expect(probed.readings.handoff.content).toContain("annoncé PASS");
-    expect(probed.readings.contract.content).toContain("processWidget");
+    expect(String(sdk.content ?? sdk)).toContain("annoncé PASS");
+    expect(String(handoff.content ?? handoff)).toContain("annoncé PASS");
+    expect(String(contract.content ?? contract)).toContain("processWidget");
     const reply = {
       opinion: "reserved",
       objective: "Rendre le traitement explicite",
@@ -386,7 +400,8 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
       qualificationId: qualId,
       contractFingerprint: "fp-c2b",
       replyText: JSON.stringify(reply),
-      provenance: "NORA_SUBSTITUTE",
+      journal,
+      provenance: "NORA_COGNITIVE",
     });
     expect(accepted.status).toBe("sourced");
     expect(accepted.analysis?.opinion).toBe("reserved");
@@ -398,7 +413,8 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
       qualificationId: qualId,
       contractFingerprint: "fp-c2b",
       replyText: JSON.stringify({ ...reply, consultedRefs: [...consulted, "src/invented.ts"] }),
-      provenance: "NORA_SUBSTITUTE",
+      journal,
+      provenance: "NORA_COGNITIVE",
     });
     expect(invented.status).toBe("incomplete");
     expect(invented.analysis?.provenance).toBe("INCOMPLETE");

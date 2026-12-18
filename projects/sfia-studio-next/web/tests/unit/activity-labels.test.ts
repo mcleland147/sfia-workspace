@@ -10,6 +10,7 @@ import {
   buildActivitySteps,
   compactActivitySummary,
   formatSourceActivitySummary,
+  sourceActivityHeadline,
   projectActivityLabel,
   activityReadStillApplies,
   interpretActivityHistoryPayload,
@@ -23,6 +24,40 @@ import {
 import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
 
 describe("activity-labels functional completion", () => {
+  it("keeps a historical read_held_production call", () => {
+    const entry = {
+      kind: "REPORT",
+      coverage: "CONSULTED",
+      title: "read_held_production",
+      ref: "d8:read_held_production:procura/APPROVAL.md",
+      notes: "read_held_production",
+    };
+    expect(sourceActivityHeadline(entry)).toBeNull();
+    expect(formatSourceActivitySummary(entry)).toBe("read_held_production");
+  });
+
+  it("uses a recorded operation id when the title is a removed tool", () => {
+    const entry = {
+      kind: "GIT",
+      coverage: "CONSULTED",
+      title: "read_held_production",
+      ref: "git-file:arepo_1:atlas/doc.md@abc123",
+      notes: "read_git_file — content consulted at exact commit",
+    };
+    expect(sourceActivityHeadline(entry)).toBe("read_git_file");
+  });
+
+  it("does not treat a free note or a git-file prefix as the executed tool", () => {
+    const entry = {
+      kind: "REPORT",
+      coverage: "CONSULTED",
+      title: "read_held_production",
+      ref: "git-file:arepo_1:atlas/doc.md@abc123",
+      notes: "content consulted at exact commit",
+    };
+    expect(sourceActivityHeadline(entry)).toBe("Consultation Git — opération non établie");
+  });
+
   it("contextualizes WEB discovery without claiming consultation", () => {
     expect(
       projectActivityLabel({

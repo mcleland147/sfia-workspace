@@ -380,7 +380,7 @@ describe("governed realization chain", () => {
         projectId: seeded.projectId,
         attemptId: prepared.attemptId,
         preparationId: seeded.preparationId,
-        operationId: "d8-nora-ci",
+        operationId: "op-ci-analysis",
       },
     });
     expect(analysis.mode).not.toBe("openai-agents-sdk-live");

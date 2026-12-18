@@ -10,6 +10,49 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("@/domains/identity/session", () => ({
   requireStudioSession: vi.fn(),
 }));
+
+vi.mock("@/domains/conversation/run-nora-cognitive-turn", () => ({
+  runNoraCognitiveTurn: vi.fn(async () => {
+    const raw = process.env.SFIA_REALIZATION_ANALYSIS_REPLY?.trim();
+    if (!raw) {
+      return {
+        mode: "provider-offline",
+        status: "FAILED",
+        content: "",
+        observedToolSources: [],
+        policy: { policyVersion: "test", profileType: "TEST_BOUNDARY", profile: "simple", modelRequested: "test", effortRequested: "low", toolAllowlist: [], budgets: {}, reasonCodes: [] },
+        attempts: [],
+        toolCallsObserved: 0,
+        d4CharsReturned: 0,
+        qualification: { status: "UNAVAILABLE", goal: "" },
+        conductor: { workId: "", revision: 0, segmentsRun: 0, resumed: false, suspended: false, suspendReason: null, investigation: {}, production: { kind: "REPLY", status: "FAILED", parts: [] } },
+      };
+    }
+    let parsed: { consultedRefs?: string[] } = {};
+    try {
+      parsed = JSON.parse(raw) as { consultedRefs?: string[] };
+    } catch {
+      return { mode: "provider-offline", status: "FAILED", content: "", observedToolSources: [] };
+    }
+    const observedToolSources = (parsed.consultedRefs ?? []).map((ref) => ({
+      ref,
+      kind: "REPORT",
+      coverage: "CONSULTED",
+    }));
+    return {
+      mode: "openai-agents-sdk-live",
+      status: "COMPLETE",
+      content: raw,
+      observedToolSources,
+      policy: { policyVersion: "test", profileType: "TEST_BOUNDARY", profile: "simple", modelRequested: "test", effortRequested: "low", toolAllowlist: [], budgets: {}, reasonCodes: [] },
+      attempts: [{ attemptId: "nat_test", kind: "non_stream", outcome: "SUCCESS", providerContacted: "YES" }],
+      toolCallsObserved: observedToolSources.length,
+      d4CharsReturned: 0,
+      qualification: { status: "QUALIFIED", goal: "test" },
+      conductor: { workId: "wk_test", revision: 1, segmentsRun: 1, resumed: false, suspended: false, suspendReason: null, investigation: {}, production: { kind: "REPLY", status: "COMPLETE", parts: [] } },
+    };
+  }),
+}));
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
@@ -247,6 +290,19 @@ async function collectedProduction(fileText: string) {
   return { attached, contract, attemptId: prepared.attemptId };
 }
 
+const defaultAnalysisReply = () =>
+  JSON.stringify({
+    opinion: "reserved",
+    objective: "Publier",
+    summary: "Pièces accessibles consultées. Cet avis ne certifie ni la conformité ni l'adoption.",
+    works: ["Ajout du traitement"],
+    appreciation: "Avis consultatif, non certifiant.",
+    gaps: [],
+    impacts: [],
+    recommendations: [],
+    consultedRefs: ["technical-contract:proof", "sdk-report:attempt", "handoff-report:handoff"],
+  });
+
 describe("realization analysis finalization", () => {
   beforeAll(() => {
     if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
@@ -257,7 +313,10 @@ describe("realization analysis finalization", () => {
     process.env.SFIA_AUTONOMOUS_NORA_AVIS = "0";
     process.env.SFIA_CURSOR_WORKSPACE_ROOT = mkdtempSync(join(tmpdir(), "sfia-analysis-final-"));
     delete process.env.OPENAI_API_KEY;
-    delete process.env.SFIA_REALIZATION_ANALYSIS_LIVE;
+  });
+
+  beforeEach(() => {
+    process.env.SFIA_REALIZATION_ANALYSIS_REPLY = defaultAnalysisReply();
   });
 
   afterEach(() => {
@@ -320,7 +379,7 @@ describe("realization analysis finalization", () => {
       await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
     )[0]!;
     const analysis = parseRealizationAnalysis(stored.limitsJson);
-    expect(analysis?.provenance).toBe("NORA_SUBSTITUTE");
+    expect(analysis?.provenance).toBe("NORA_COGNITIVE");
     expect(analysis?.qualificationId).toBe(stored.id);
     expect(analysis?.consultedRefs.some((ref) => ref.includes("read_authorized_contract") || ref.startsWith("technical-contract:"))).toBe(true);
     expect(analysis?.consultedRefs.some((ref) => ref.includes("read_held_production"))).toBe(false);
@@ -330,7 +389,7 @@ describe("realization analysis finalization", () => {
       attemptId,
     });
     expect(explicit.reason).toBe("NORA_OPINION_ALREADY_ATTACHED");
-    expect(explicit.analysis?.provenance).toBe("NORA_SUBSTITUTE");
+    expect(explicit.analysis?.provenance).toBe("NORA_COGNITIVE");
     vi.mocked(requireStudioSession).mockResolvedValue({
       pilotId: attached.seeded.pilotId,
       sessionId: "analysis-final",
@@ -350,12 +409,12 @@ describe("realization analysis finalization", () => {
     );
     const body = await response.json();
     expect(response.status).toBe(200);
-    expect(body.noraAnalysisMarkdown).toContain("Analyse de substitution");
+    expect(body.noraAnalysisMarkdown).toContain("Avis consultatif Nora");
     const afterRoute = parseRealizationAnalysis(
       (await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1))[0]!
         .limitsJson,
     );
-    expect(afterRoute?.provenance).toBe("NORA_SUBSTITUTE");
+    expect(afterRoute?.provenance).toBe("NORA_COGNITIVE");
     expect(afterRoute?.qualificationId).toBe(analysis?.qualificationId);
   }, 60_000);
 
@@ -455,7 +514,7 @@ describe("realization analysis finalization", () => {
       (await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1))[0]!
         .limitsJson,
     );
-    expect(still?.provenance).toBe("NORA_SUBSTITUTE");
+    expect(still?.provenance).toBe("NORA_COGNITIVE");
     expect(still?.opinion).toBe("reserved");
   }, 60_000);
 

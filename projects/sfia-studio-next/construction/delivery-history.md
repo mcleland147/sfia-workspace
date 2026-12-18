@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 17/12/2026 — Git transverse finalisé (D7 + DEV + RECETTE)
+## ÉTAT COURANT — 18/12/2026 — Conformité orchestration cognitive Nora (DEV local)
+
+delivery_id N07-NORA-ORCHESTRATION-20261218. Sur `fix/next-git-native-capabilities` : suppression de `executeRealizationToolPlan`, des prélectures `conductRealizationAnalysis`, du parcours `d8-nora-*` et de l'injection de checklist D8 ; convergence de `analyzePersistedRealization` vers le conducteur commun avec indisponibilité explicite hors fournisseur LIVE ; correction projection activité `read_held_production` vs `git-file`. Tests de provenance d'activité et build DEV. RECETTE non touchée. N07 LIVE REQUALIFICATION PENDING. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — Git transverse finalisé (D7 + DEV + RECETTE)
 
 delivery_id GIT-TRANSVERSE-FINAL-20261217. Finalisation sur `fix/next-git-native-capabilities` : `preparePublicationForMission` via `resolvePilotGitRepository` ; nouveaux contrats Cursor en obligations `stable` (v1 figé préservé) ; même SHA sur DEV :3100 et RECETTE :3200 ; sauvegarde PG RECETTE et manifeste ENV-01. Reprise qualification LIVE Atlas (`efx_7bf027dd`, livrable `cycle-publication-git.md` @ `08070bc`) possible sans nouvelle réalisation Cursor. N07 BEHAVIOR NOT PROVEN. NO RELEASE.
 

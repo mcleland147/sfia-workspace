@@ -1,5 +1,9 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint factuel — 18/12/2026 — orchestration cognitive Nora (correctif local DEV)
+
+Suppression des chemins de substitution et prélecture D8 (`executeRealizationToolPlan`, `conductRealizationAnalysis` collecte imposée, parcours `d8-nora-*`) ; `analyzePersistedRealization` converge vers le conducteur commun et refuse un avis hors fournisseur LIVE ; projection activité alignée sur l'opération réelle (`read_git_file` vs libellé `read_held_production`). Candidat publié sur `fix/next-git-native-capabilities` et servi en DEV :3100 dans le même cycle. RECETTE inchangée. N07 LIVE REQUALIFICATION PENDING. NO RELEASE. NOT ADOPTED.
+
 ## Checkpoint factuel — 17/12/2026 — Git transverse finalisé (D7 + RECETTE)
 
 Correctif `fix/next-git-native-capabilities` : lecture/découverte/native + préparation publication D7 sans rattachement obligatoire ; contrats Cursor nouveaux via format `stable` (v1 historiques préservés). Livraison DEV + RECETTE sur le même SHA (handoff mono-cycle). Qualification LIVE Atlas (reprise bilan `efx_7bf027dd`) réservée à Morris — N07 BEHAVIOR NOT PROVEN. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.

@@ -6,32 +6,17 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationQualifications, technicalContracts } from "@/db/schema";
-import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
-import {
-  listRealizationEvidence,
-  readAuthorizedContract,
-  readRealizationHandoffReport,
-  readSdkOriginalReport,
-  readStudioQualification,
-  type D8EvidenceScope,
-} from "./d8-evidence-read";
 import { resolveStudioRestitutionAccess } from "./studio-qualification";
 
 export const REALIZATION_ANALYSIS_PREFIX = "REALIZATION_ANALYSIS:";
 
-export const REALIZATION_ANALYSIS_TOOL_INSTRUCTION = [
-  "Capacités de lecture disponibles pour cette tentative, sans ordre imposé :",
-  "- read_authorized_contract",
-  "- read_sdk_original_report",
-  "- read_realization_handoff_report",
-  "- read_studio_qualification",
-  "- list_realization_evidence identifie des pièces et ne consulte pas leur contenu",
-  "Le contenu d'un fichier Git se lit avec les capacités Git natives, au dépôt, au chemin et au commit choisis.",
-  "Une ressource absente de l'inventaire de la tentative peut rester consultable. Cette consultation ne l'inscrit pas comme production de la tentative.",
-  "Une pièce listée, une métadonnée de capture ou un fichier non ouvert n'est pas une source consultée.",
-  "Ne modifie ni le verdict Studio, ni Git, ni le contrat, ni la trajectoire.",
+/** Structured opinion contract for limitsJson — not an investigation checklist. */
+export const REALIZATION_ANALYSIS_REPLY_CONTRACT = [
+  "Répondre par un objet JSON (opinion, objective, summary, works, appreciation, gaps, impacts, recommendations, consultedRefs).",
+  "Une pièce seulement listée n'est pas une source consultée.",
+  "Ne revendiquer ni conformité, ni adoption, ni acceptation.",
 ].join("\n");
 
 export type RealizationOpinion = "favorable" | "reserved" | "unfavorable" | "indeterminate";
@@ -348,54 +333,6 @@ export function parseRealizationAnalysis(limitsJson: string | null | undefined):
   }
 }
 
-type CallableTool = {
-  name?: string;
-  execute?: (args: Record<string, unknown>) => Promise<unknown>;
-  invoke?: (context: unknown, input: string) => Promise<unknown>;
-};
-
-/** Provider substitute: the same D8 tools the model receives, then a bounded reply. */
-export async function executeRealizationToolPlan(input: {
-  tools: CallableTool[];
-  journal: { entries: SourceJournalLike[] };
-}): Promise<{ content: string; calls: number }> {
-  let calls = 0;
-  const call = async (name: string, args: Record<string, unknown>) => {
-    const tool = input.tools.find((item) => item.name === name);
-    if (!tool) return null;
-    calls += 1;
-    if (tool.invoke) return tool.invoke({}, JSON.stringify(args));
-    if (tool.execute) return tool.execute(args);
-    calls -= 1;
-    return null;
-  };
-  await call("list_realization_evidence", {});
-  await call("read_authorized_contract", {});
-  await call("read_sdk_original_report", {});
-  await call("read_realization_handoff_report", {});
-  await call("read_studio_qualification", {});
-  const override = process.env.SFIA_REALIZATION_ANALYSIS_REPLY?.trim();
-  if (override) return { content: override, calls };
-  const consultedRefs = input.journal.entries.filter(consulted).map((entry) => entry.ref);
-  return {
-    calls,
-    content: JSON.stringify({
-      opinion: consultedRefs.length > 0 ? "reserved" : "indeterminate",
-      objective: "Analyse de la réalisation persistée",
-      summary:
-        consultedRefs.length > 0
-          ? "Pièces accessibles consultées. Cet avis ne certifie ni la conformité ni l'adoption."
-          : "Aucune consultation établie.",
-      consultedRefs,
-      works: [],
-      appreciation: "Avis consultatif, non certifiant.",
-      gaps: [],
-      impacts: [],
-      recommendations: [],
-    }),
-  };
-}
-
 export function snapshotFromLimits(limits: string[]): string {
   const found = limits.find((item) => item.startsWith("STUDIO_SNAPSHOT:"));
   return found ? found.slice("STUDIO_SNAPSHOT:".length) : "";
@@ -409,35 +346,23 @@ export async function conductRealizationAnalysis(input: {
   qualificationId: string;
   contractFingerprint: string;
   replyText?: string | null;
+  journal?: SourceJournalLike[];
   provenance?: "NORA_COGNITIVE" | "NORA_SUBSTITUTE";
 }) {
-  const journal = createToolSourceJournal();
-  const scope: D8EvidenceScope = {
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    attemptId: input.attemptId,
-    budget: { remainingCalls: 16, remainingChars: 200_000 },
-    sourceJournal: journal,
-  };
-  await listRealizationEvidence(scope);
-  const contract = await readAuthorizedContract(scope);
-  const sdk = await readSdkOriginalReport(scope);
-  const handoff = await readRealizationHandoffReport(scope);
-  const qualification = await readStudioQualification(scope);
-  const readings = { contract, sdk, handoff, qualification, productions: [] as unknown[], journal: journal.entries.slice() };
+  const journal = input.journal ?? [];
   if (!input.replyText?.trim()) {
-    return { status: "unavailable" as const, analysis: null, readings };
+    return { status: "unavailable" as const, analysis: null, journal };
   }
   const interpreted = interpretRealizationReply({
     replyText: input.replyText,
-    journal: journal.entries,
+    journal,
     snapshotRef: input.snapshotRef,
     qualificationId: input.qualificationId,
     attemptId: input.attemptId,
     contractFingerprint: input.contractFingerprint,
-    provenance: input.provenance ?? "NORA_SUBSTITUTE",
+    provenance: input.provenance ?? "NORA_COGNITIVE",
   });
-  return { ...interpreted, readings };
+  return { ...interpreted, journal };
 }
 
 export async function analyzePersistedRealization(input: {
@@ -577,29 +502,48 @@ export async function analyzePersistedRealization(input: {
   if (!preparationId || !contractFingerprint) {
     return { attached: false, reason: "ANALYSIS_CONTEXT_ABSENT", analysis: null, mode: null };
   }
+  const {
+    resolveRealizationContinuityContext,
+    continuityContextSnippets,
+  } = await import("@/domains/conversation/realization-continuity-context");
+  const continuity = await resolveRealizationContinuityContext({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptId: input.attemptId,
+    observedSnapshotRef: snapshotRef,
+    observedQualificationId: row.id,
+  });
+  const operationId = newId("op");
   const { runNoraCognitiveTurn } = await import("@/domains/conversation/run-nora-cognitive-turn");
   const reply = await runNoraCognitiveTurn({
     pilotId: input.pilotId,
     preparationId,
     projectId: input.projectId,
     forceNewWork: true,
-    objective: `Analyse de réalisation ${input.attemptId}`,
+    objective: `Avis consultatif sur la réalisation ${input.attemptId}`,
     userText: [
-      REALIZATION_ANALYSIS_TOOL_INSTRUCTION,
-      "Répondre par un objet JSON. Une pièce seulement listée n'est pas une source consultée.",
-      "Ne revendiquer ni conformité, ni adoption, ni acceptation.",
+      "Le Pilote demande un avis consultatif structuré sur cette réalisation.",
+      REALIZATION_ANALYSIS_REPLY_CONTRACT,
     ].join("\n"),
-    contextSnippets: [`attemptId=${input.attemptId}`, `snapshot=${snapshotRef}`],
+    contextSnippets: continuityContextSnippets(continuity),
     toolScope: {
       pilotId: input.pilotId,
       preparationId,
-      operationId: `d8-nora-${input.attemptId}`,
+      operationId,
       projectId: input.projectId,
       attemptId: input.attemptId,
+      snapshotRef: continuity.snapshotRef ?? snapshotRef,
     },
-    maxSegmentsThisInvocation: 1,
   });
-  const provenance = reply.mode === "openai-agents-sdk-live" ? "NORA_COGNITIVE" : "NORA_SUBSTITUTE";
+  if (reply.mode !== "openai-agents-sdk-live" || reply.status !== "COMPLETE" || !reply.content?.trim()) {
+    return {
+      attached: false,
+      reason: "COGNITIVE_PROVIDER_UNAVAILABLE",
+      analysis: null,
+      mode: reply.mode ?? null,
+    };
+  }
+  const provenance = "NORA_COGNITIVE" as const;
   const interpreted = interpretRealizationReply({
     replyText: reply.content ?? "",
     journal: reply.observedToolSources ?? [],

@@ -42,6 +42,49 @@ function looksTechnical(summary: string): boolean {
   );
 }
 
+const REMOVED_TOOL_ACTIVITY_TITLES = new Set(["read_held_production"]);
+
+/** Operations Studio actually records in tool notes. A free note is not one of these. */
+const EXECUTED_OPERATION_IDS = new Set([
+  "read_git_file",
+  "read_git_commit",
+  "read_git_commit_status",
+  "compare_git_refs",
+  "list_git_directory",
+  "list_git_refs",
+  "read_recorded_realization",
+  "list_realization_evidence",
+  "read_authorized_contract",
+  "read_sdk_original_report",
+  "read_realization_handoff_report",
+  "read_studio_qualification",
+  "read_attempt_workspace_file",
+  "read_evidence_capture_meta",
+]);
+
+/**
+ * Headline when a journal title names a removed tool.
+ * Historical d8:read_held_production refs stay unchanged.
+ * A git-file prefix or a free note does not invent the executed operation.
+ */
+export function sourceActivityHeadline(entry: {
+  kind: string;
+  title?: string | null;
+  ref?: string | null;
+  notes?: string | null;
+}): string | null {
+  const title = entry.title?.trim() || null;
+  const ref = entry.ref?.trim() || "";
+  if (!title || !REMOVED_TOOL_ACTIVITY_TITLES.has(title)) return null;
+  if (ref.startsWith("d8:read_held_production:")) return null;
+  const op = entry.notes?.split(" — ")[0]?.trim() || "";
+  if (EXECUTED_OPERATION_IDS.has(op)) return op;
+  if (/^git-file:/i.test(ref) || /^git-pdf:/i.test(ref) || entry.kind.toUpperCase() === "GIT") {
+    return "Consultation Git — opération non établie";
+  }
+  return "Opération non établie";
+}
+
 /** Shared métier copy for tool-source journal → LIVE activity producers. */
 export function formatSourceActivitySummary(entry: {
   kind: string;
@@ -50,6 +93,10 @@ export function formatSourceActivitySummary(entry: {
   ref?: string | null;
   notes?: string | null;
 }): string {
+  const headline = sourceActivityHeadline(entry);
+  if (headline) {
+    return headline.slice(0, 200);
+  }
   const title = entry.title?.trim() || null;
   const kind = entry.kind.toUpperCase();
   const cov = entry.coverage.toUpperCase();
