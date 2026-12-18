@@ -36,13 +36,14 @@ describe("activity-labels functional completion", () => {
     expect(formatSourceActivitySummary(entry)).toBe("read_held_production");
   });
 
-  it("uses a recorded operation id when the title is a removed tool", () => {
+  it("uses a structured executed operation when the title is a removed tool", () => {
     const entry = {
       kind: "GIT",
       coverage: "CONSULTED",
       title: "read_held_production",
       ref: "git-file:arepo_1:atlas/doc.md@abc123",
-      notes: "read_git_file — content consulted at exact commit",
+      notes: "content consulted at exact commit",
+      executedOperation: "read_git_file",
     };
     expect(sourceActivityHeadline(entry)).toBe("read_git_file");
   });
@@ -53,9 +54,9 @@ describe("activity-labels functional completion", () => {
       coverage: "CONSULTED",
       title: "read_held_production",
       ref: "git-file:arepo_1:atlas/doc.md@abc123",
-      notes: "content consulted at exact commit",
+      notes: "read_git_file — content consulted at exact commit",
     };
-    expect(sourceActivityHeadline(entry)).toBe("Consultation Git — opération non établie");
+    expect(sourceActivityHeadline(entry)).toBe("Opération non établie");
   });
 
   it("contextualizes WEB discovery without claiming consultation", () => {

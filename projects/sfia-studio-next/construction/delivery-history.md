@@ -1,6 +1,6 @@
 ## ÉTAT COURANT — 18/12/2026 — Conformité orchestration cognitive Nora (DEV local)
 
-delivery_id N07-NORA-ORCHESTRATION-20261218. Sur `fix/next-git-native-capabilities` : suppression de `executeRealizationToolPlan`, des prélectures `conductRealizationAnalysis`, du parcours `d8-nora-*` et de l'injection de checklist D8 ; convergence de `analyzePersistedRealization` vers le conducteur commun avec indisponibilité explicite hors fournisseur LIVE ; correction projection activité `read_held_production` vs `git-file`. Tests de provenance d'activité et build DEV. RECETTE non touchée. N07 LIVE REQUALIFICATION PENDING. NO RELEASE.
+delivery_id N07-NORA-ORCHESTRATION-20261218. Sur `fix/next-git-native-capabilities` : suppression de `executeRealizationToolPlan`, des prélectures `conductRealizationAnalysis`, du parcours `d8-nora-*` et de l'injection de checklist D8 ; convergence de `analyzePersistedRealization` vers le conducteur commun avec indisponibilité explicite hors fournisseur LIVE ; correction projection activité `read_held_production` vs `git-file`. Tests unitaires de provenance et d'admission, plus les suites PostgreSQL d'analyse de réalisation. RECETTE non touchée. N07 LIVE REQUALIFICATION PENDING. NO RELEASE.
 
 ## ÉTAT HISTORIQUE — 17/12/2026 — Git transverse finalisé (D7 + DEV + RECETTE)
 

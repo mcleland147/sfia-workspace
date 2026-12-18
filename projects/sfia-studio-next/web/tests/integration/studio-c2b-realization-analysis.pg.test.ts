@@ -42,6 +42,7 @@ import {
   attachValidatedRealizationAnalysis,
   conductRealizationAnalysis,
   loadRealizationAnalysisForContinuity,
+  parseRealizationAnalysis,
   type RealizationAnalysis,
 } from "@/domains/proofs/realization-analysis";
 import { StudioError } from "@/lib/http-errors";
@@ -364,10 +365,14 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
     const consulted = journal.filter((entry) => entry.coverage === "CONSULTED").map((entry) => entry.ref);
     expect(consulted.some((ref) => ref.startsWith("technical-contract:"))).toBe(true);
     expect(consulted.some((ref) => ref.startsWith("sdk-report:"))).toBe(true);
-    expect(consulted.some((ref) => ref.startsWith("handoff-report:"))).toBe(true);
+    // This fixture revokes the repository. The handoff reader must record the refusal,
+    // not a consulted handoff-report ref.
+    const handoffEntry = journal.find((entry) => entry.executedOperation === "read_realization_handoff_report");
+    expect(handoffEntry?.coverage).toBe("DENIED");
+    expect(consulted.some((ref) => ref.startsWith("handoff-report:"))).toBe(false);
     expect(consulted.some((ref) => ref.includes("read_held_production"))).toBe(false);
     expect(String(sdk.content ?? sdk)).toContain("annoncé PASS");
-    expect(String(handoff.content ?? handoff)).toContain("annoncé PASS");
+    expect(handoff.coverage).toBe("DENIED");
     expect(String(contract.content ?? contract)).toContain("processWidget");
     const reply = {
       opinion: "reserved",
@@ -441,10 +446,14 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
         analysis: { ...analysis, snapshotRef: "snapshot-obsolete" },
       }),
     ).rejects.toBeInstanceOf(StudioError);
+    const stored = (
+      await db.select().from(realizationQualifications).where(eq(realizationQualifications.id, qualId)).limit(1)
+    )[0]!;
+    expect(parseRealizationAnalysis(stored.limitsJson)?.consultedRefs).toEqual(consulted);
     const continuity = await loadRealizationAnalysisForContinuity({ pilotId, projectId, attemptId });
     expect(continuity?.qualificationId).toBe(qualId);
     expect(continuity?.snapshotRef).toBe(snapshot);
-    expect(continuity?.analysis?.consultedRefs).toEqual(consulted);
-    expect(continuity?.analysis?.attemptId).toBe(attemptId);
+    expect(continuity?.contentAccess).toBe("restricted");
+    expect(continuity?.analysis).toBeNull();
   });
 });

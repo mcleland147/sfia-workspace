@@ -97,6 +97,7 @@ export async function listProjectRealizations(input: {
         coverage: "DISCOVERED",
         versionOrSha: item.plan.contractFingerprint,
         notes: "tentative listée, résultat non lu",
+        executedOperation: "list_project_realizations",
       });
     }
   }
@@ -292,6 +293,7 @@ export async function readRecordedRealization(input: {
         ? [`c:${readingRecord.charOffset}-${readingRecord.charOffset + readingRecord.charsReturned}`]
         : undefined,
       notes: readingRecord.coverage ?? "lecture non établie",
+      executedOperation: "read_recorded_realization",
     });
     if (
       input.budget &&

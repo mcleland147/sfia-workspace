@@ -365,6 +365,57 @@ export async function conductRealizationAnalysis(input: {
   return { ...interpreted, journal };
 }
 
+export type CognitiveAvisReply = {
+  mode?: string | null;
+  status?: string | null;
+  content?: string | null;
+  attempts?: Array<{ providerContacted?: string | null; outcome?: string | null }>;
+  conductor?: {
+    suspended?: boolean;
+    suspendReason?: string | null;
+    production?: { status?: string | null };
+  } | null;
+};
+
+/**
+ * Whether a conductor result may be interpreted as an opinion.
+ * Suspension and interruption stay distinct from provider absence.
+ * None of these reasons writes a substitute opinion or clears a previous one.
+ */
+export function classifyCognitiveAvisAdmission(
+  reply: CognitiveAvisReply,
+): { admit: true } | { admit: false; reason: string } {
+  if (reply.conductor?.suspended) {
+    return { admit: false, reason: "COGNITIVE_WORK_SUSPENDED" };
+  }
+  if (reply.status === "INTERRUPTED") {
+    return { admit: false, reason: "COGNITIVE_TURN_INTERRUPTED" };
+  }
+  const live = reply.mode === "openai-agents-sdk-live";
+  const contacted = reply.attempts?.some((attempt) => attempt.providerContacted === "YES") === true;
+  if (!live) {
+    return { admit: false, reason: "COGNITIVE_PROVIDER_UNAVAILABLE" };
+  }
+  if (reply.status === "FAILED" || reply.status === "UNKNOWN") {
+    if (!contacted) return { admit: false, reason: "COGNITIVE_PROVIDER_UNAVAILABLE" };
+    return {
+      admit: false,
+      reason: reply.status === "UNKNOWN" ? "COGNITIVE_TURN_UNCERTAIN" : "COGNITIVE_TURN_FAILED",
+    };
+  }
+  const production = reply.conductor?.production?.status;
+  if (production === "PARTIAL" || production === "IN_PROGRESS") {
+    return { admit: false, reason: "COGNITIVE_PRODUCTION_INCOMPLETE" };
+  }
+  if (reply.status === "COMPLETE" && !reply.content?.trim()) {
+    return { admit: false, reason: "COGNITIVE_REPLY_EMPTY" };
+  }
+  if (reply.status !== "COMPLETE") {
+    return { admit: false, reason: "COGNITIVE_TURN_INCOMPLETE" };
+  }
+  return { admit: true };
+}
+
 export async function analyzePersistedRealization(input: {
   pilotId: string;
   projectId: string;
@@ -535,10 +586,11 @@ export async function analyzePersistedRealization(input: {
       snapshotRef: continuity.snapshotRef ?? snapshotRef,
     },
   });
-  if (reply.mode !== "openai-agents-sdk-live" || reply.status !== "COMPLETE" || !reply.content?.trim()) {
+  const admission = classifyCognitiveAvisAdmission(reply);
+  if (!admission.admit) {
     return {
       attached: false,
-      reason: "COGNITIVE_PROVIDER_UNAVAILABLE",
+      reason: admission.reason,
       analysis: null,
       mode: reply.mode ?? null,
     };

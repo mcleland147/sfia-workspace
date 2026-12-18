@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cognitiveProgressFingerprint } from "@/domains/conversation/cognitive-conductor";
 import { aggregateEstimatedCost } from "@/domains/finops/usage-projection";
+import { projectActivityLabel, sourceActivityRecord } from "@/domains/conversation/activity-labels";
 import { noteGitToolSource } from "@/domains/conversation/git-activity-note";
 import { formatInvestigationContinuationContext } from "@/domains/conversation/investigation-continuation";
 import {
@@ -75,6 +76,7 @@ describe("consultation evidence reaches the producers", () => {
       sha: "commit-b",
       ranges: ["10-20"],
     });
+    expect(journal.entries[0]?.executedOperation).toBe("read_git_file");
     expect(journal.entries[0]?.ref).toBe(longRef);
     expect(journal.entries[0]?.ranges).toEqual(["10-20"]);
     expect(journal.entries).toHaveLength(2);
@@ -357,5 +359,59 @@ describe("consultation evidence reaches the producers", () => {
     expect(journal.operations.webRead).toBe(readsBefore);
     if (previous === undefined) delete process.env.SFIA_WEB_SEARCH_ENABLED;
     else process.env.SFIA_WEB_SEARCH_ENABLED = previous;
+  });
+
+  it("projects a Git read from the executed operation, not from a note", () => {
+    const journal = createToolSourceJournal();
+    noteGitToolSource({ sourceJournal: journal }, {
+      operation: "read_git_file",
+      ref: "git-file:arepo_1:docs/cycle.md@abc",
+      coverage: "CONSULTED",
+      path: "docs/cycle.md",
+      sha: "abc",
+      notes: "content consulted at exact commit",
+    });
+    const entry = journal.observedThisTurn[0]!;
+    expect(entry.executedOperation).toBe("read_git_file");
+    const recorded = sourceActivityRecord(entry);
+    expect(recorded.operation).toBe("read_git_file");
+    expect(recorded.summary).toContain("cycle.md");
+    expect(recorded.status).toBe("COMPLETED");
+    const denied = sourceActivityRecord({
+      ...entry,
+      coverage: "DENIED",
+      title: "read_held_production",
+      notes: "read_git_commit — note libre",
+      executedOperation: null,
+    });
+    expect(denied.operation).toBeNull();
+    expect(denied.status).toBe("FAILED");
+    expect(denied.summary).toBe("Opération non établie");
+    const durable = {
+      phase: "nora.source.git",
+      nature: "OBSERVED",
+      status: recorded.status,
+      summary: recorded.summary,
+      sourceRef: entry.ref,
+      detail: {
+        kind: entry.kind,
+        coverage: entry.coverage,
+        title: recorded.title,
+        ref: entry.ref,
+        operation: recorded.operation,
+      },
+    };
+    expect(projectActivityLabel(durable)).toContain("cycle.md");
+    const reloaded = JSON.parse(JSON.stringify(durable));
+    expect(projectActivityLabel(reloaded)).toBe(projectActivityLabel(durable));
+    const historical = projectActivityLabel({
+      phase: "nora.source.report",
+      nature: "OBSERVED",
+      status: "COMPLETED",
+      summary: "read_held_production",
+      sourceRef: "d8:read_held_production:procura/APPROVAL.md",
+      detail: { title: "read_held_production", ref: "d8:read_held_production:procura/APPROVAL.md", operation: null },
+    });
+    expect(historical).toBe("read_held_production");
   });
 });

@@ -84,6 +84,7 @@ function journalD8(
     title: entry.title ?? entry.tool,
     versionOrSha: entry.versionOrSha,
     notes: entry.notes,
+    executedOperation: entry.tool,
   });
 }
 

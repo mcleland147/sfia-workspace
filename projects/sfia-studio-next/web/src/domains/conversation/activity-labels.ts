@@ -44,55 +44,60 @@ function looksTechnical(summary: string): boolean {
 
 const REMOVED_TOOL_ACTIVITY_TITLES = new Set(["read_held_production"]);
 
-/** Operations Studio actually records in tool notes. A free note is not one of these. */
-const EXECUTED_OPERATION_IDS = new Set([
-  "read_git_file",
-  "read_git_commit",
-  "read_git_commit_status",
-  "compare_git_refs",
-  "list_git_directory",
-  "list_git_refs",
-  "read_recorded_realization",
-  "list_realization_evidence",
-  "read_authorized_contract",
-  "read_sdk_original_report",
-  "read_realization_handoff_report",
-  "read_studio_qualification",
-  "read_attempt_workspace_file",
-  "read_evidence_capture_meta",
-]);
-
-/**
- * Headline when a journal title names a removed tool.
- * Historical d8:read_held_production refs stay unchanged.
- * A git-file prefix or a free note does not invent the executed operation.
- */
-export function sourceActivityHeadline(entry: {
-  kind: string;
-  title?: string | null;
-  ref?: string | null;
-  notes?: string | null;
-}): string | null {
-  const title = entry.title?.trim() || null;
-  const ref = entry.ref?.trim() || "";
-  if (!title || !REMOVED_TOOL_ACTIVITY_TITLES.has(title)) return null;
-  if (ref.startsWith("d8:read_held_production:")) return null;
-  const op = entry.notes?.split(" — ")[0]?.trim() || "";
-  if (EXECUTED_OPERATION_IDS.has(op)) return op;
-  if (/^git-file:/i.test(ref) || /^git-pdf:/i.test(ref) || entry.kind.toUpperCase() === "GIT") {
-    return "Consultation Git — opération non établie";
-  }
-  return "Opération non établie";
-}
-
-/** Shared métier copy for tool-source journal → LIVE activity producers. */
-export function formatSourceActivitySummary(entry: {
+export type ObservedSourceActivity = {
   kind: string;
   coverage: string;
   title?: string | null;
   ref?: string | null;
   notes?: string | null;
-}): string {
+  /** Set only by the function that executed the operation. */
+  executedOperation?: string | null;
+};
+
+function trustedExecutedOperation(value: string | null | undefined): string | null {
+  const op = value?.trim() || "";
+  if (!/^[a-z][a-z0-9_]*$/.test(op)) return null;
+  return op;
+}
+
+/**
+ * Headline when a stored title names a removed tool.
+ * A historical d8:read_held_production ref stays unchanged.
+ * Notes, a Git ref, or the source kind never supply the operation.
+ */
+export function sourceActivityHeadline(entry: ObservedSourceActivity): string | null {
+  const title = entry.title?.trim() || null;
+  const ref = entry.ref?.trim() || "";
+  if (!title || !REMOVED_TOOL_ACTIVITY_TITLES.has(title)) return null;
+  if (ref.startsWith("d8:read_held_production:")) return null;
+  return trustedExecutedOperation(entry.executedOperation) ?? "Opération non établie";
+}
+
+/** Durable activity fields for one source observation. Coverage is not upgraded. */
+export function sourceActivityRecord(entry: ObservedSourceActivity): {
+  summary: string;
+  title: string | null;
+  operation: string | null;
+  status: "FAILED" | "LIMITED" | "COMPLETED";
+} {
+  const headline = sourceActivityHeadline(entry);
+  const human = formatSourceActivitySummary(entry);
+  const status =
+    entry.coverage === "DENIED"
+      ? ("FAILED" as const)
+      : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
+        ? ("LIMITED" as const)
+        : ("COMPLETED" as const);
+  return {
+    summary: (headline ?? human).slice(0, 200),
+    title: headline ?? (entry.title?.trim() || null),
+    operation: trustedExecutedOperation(entry.executedOperation),
+    status,
+  };
+}
+
+/** Shared métier copy for tool-source journal → LIVE activity producers. */
+export function formatSourceActivitySummary(entry: ObservedSourceActivity): string {
   const headline = sourceActivityHeadline(entry);
   if (headline) {
     return headline.slice(0, 200);

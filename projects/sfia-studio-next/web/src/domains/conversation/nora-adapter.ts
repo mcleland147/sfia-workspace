@@ -767,21 +767,13 @@ async function fixtureReply(
   const { appendActivityEvent } = await import("./activity-projection");
   /** Cycle 6 P1 — ordered durable activity; flushed before reply returns. */
   const activityFlushQueue: Promise<unknown>[] = [];
-  const { formatSourceActivitySummary, sourceActivityHeadline } = await import("./activity-labels");
+  const { sourceActivityRecord } = await import("./activity-labels");
   const sourceJournal = createToolSourceJournal({
     initialSources: input.priorSourceObservations,
     onRecord: (entry) => {
       const ctx = input.toolScope?.activityContext;
       if (!ctx) return;
-      const title = entry.title?.trim() || null;
-      const human = formatSourceActivitySummary(entry);
-      const headline = sourceActivityHeadline(entry);
-      const status =
-        entry.coverage === "DENIED"
-          ? ("FAILED" as const)
-          : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
-            ? ("LIMITED" as const)
-            : ("COMPLETED" as const);
+      const recorded = sourceActivityRecord(entry);
       activityFlushQueue.push(
         appendActivityEvent({
           conversationId: ctx.conversationId,
@@ -790,14 +782,14 @@ async function fixtureReply(
           generationId,
           phase: `nora.source.${entry.kind.toLowerCase()}`,
           nature: "OBSERVED",
-          status,
-          summary: (headline ?? human).slice(0, 200),
+          status: recorded.status,
+          summary: recorded.summary,
           detail: {
             kind: entry.kind,
             coverage: entry.coverage,
-            title: headline ?? title,
+            title: recorded.title,
             ref: entry.ref,
-            operation: entry.notes?.split(" — ")[0] || entry.kind,
+            operation: recorded.operation,
             activityPurpose: currentActivityPurpose(),
             operationId: currentActivityOperation()?.operationId ?? null,
             actor: currentActivityObservation()?.actor ?? "NORA",
@@ -1297,23 +1289,13 @@ async function runLiveWithToolsInner(
   const contractProdJournal = createCursorContractProductionJournal();
   const { latestRealizationBilan } = await import("./realization-bilan-tool");
   const bilanJournal: import("./realization-bilan-tool").RealizationBilanJournal = { submissions: [] };
-  const { formatSourceActivitySummary: formatLiveSourceSummary, sourceActivityHeadline } = await import(
-    "./activity-labels"
-  );
+  const { sourceActivityRecord } = await import("./activity-labels");
   const sourceJournal = createToolSourceJournal({
     initialSources: input.priorSourceObservations,
     onRecord: (entry) => {
       const ctx = input.toolScope?.activityContext;
       if (!ctx) return;
-      const title = entry.title?.trim() || null;
-      const human = formatLiveSourceSummary(entry);
-      const headline = sourceActivityHeadline(entry);
-      const status =
-        entry.coverage === "DENIED"
-          ? ("FAILED" as const)
-          : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
-            ? ("LIMITED" as const)
-            : ("COMPLETED" as const);
+      const recorded = sourceActivityRecord(entry);
       liveActivityFlushQueue.push(
         appendLiveActivity({
           conversationId: ctx.conversationId,
@@ -1322,14 +1304,14 @@ async function runLiveWithToolsInner(
           generationId,
           phase: `nora.source.${entry.kind.toLowerCase()}`,
           nature: "OBSERVED",
-          status,
-          summary: (headline ?? human).slice(0, 200),
+          status: recorded.status,
+          summary: recorded.summary,
           detail: {
             kind: entry.kind,
             coverage: entry.coverage,
-            title: headline ?? title,
+            title: recorded.title,
             ref: entry.ref,
-            operation: entry.notes?.split(" — ")[0] || entry.kind,
+            operation: recorded.operation,
             activityPurpose: currentActivityPurpose(),
             operationId: currentActivityOperation()?.operationId ?? null,
             actor: currentActivityObservation()?.actor ?? "NORA",

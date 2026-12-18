@@ -6,13 +6,54 @@ import { createHash } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/domains/identity/session", () => ({
   requireStudioSession: vi.fn(),
 }));
 
+function preparedObservedSources(): Array<Record<string, unknown>> {
+  const raw = process.env.SFIA_REALIZATION_ANALYSIS_OBSERVED?.trim();
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as Array<Record<string, unknown>>) : [];
+  } catch {
+    return [];
+  }
+}
+
 vi.mock("@/domains/conversation/run-nora-cognitive-turn", () => ({
   runNoraCognitiveTurn: vi.fn(async () => {
+    const policy = { policyVersion: "test", profileType: "TEST_BOUNDARY", profile: "simple", modelRequested: "test", effortRequested: "low", toolAllowlist: [], budgets: {}, reasonCodes: [] };
+    const scenario = process.env.SFIA_REALIZATION_ANALYSIS_SCENARIO?.trim();
+    if (scenario === "suspended") {
+      return {
+        mode: "openai-agents-sdk-live",
+        status: "COMPLETE",
+        content: "{\"opinion\":\"reserved\"}",
+        observedToolSources: [],
+        policy,
+        attempts: [{ attemptId: "nat_test", kind: "non_stream", outcome: "SUCCESS", providerContacted: "YES" }],
+        toolCallsObserved: 0,
+        d4CharsReturned: 0,
+        qualification: { status: "QUALIFIED", goal: "test" },
+        conductor: { workId: "wk_test", revision: 1, segmentsRun: 1, resumed: false, suspended: true, suspendReason: "PILOT", investigation: {}, production: { kind: "REPLY", status: "IN_PROGRESS", parts: [] } },
+      };
+    }
+    if (scenario === "interrupted") {
+      return {
+        mode: "openai-agents-sdk-live",
+        status: "INTERRUPTED",
+        content: "partiel",
+        observedToolSources: [],
+        policy,
+        attempts: [{ attemptId: "nat_test", kind: "non_stream", outcome: "INTERRUPTED", providerContacted: "YES" }],
+        toolCallsObserved: 0,
+        d4CharsReturned: 0,
+        qualification: { status: "QUALIFIED", goal: "test" },
+        conductor: { workId: "wk_test", revision: 1, segmentsRun: 1, resumed: false, suspended: false, suspendReason: null, investigation: {}, production: { kind: "REPLY", status: "PARTIAL", parts: [] } },
+      };
+    }
     const raw = process.env.SFIA_REALIZATION_ANALYSIS_REPLY?.trim();
     if (!raw) {
       return {
@@ -20,7 +61,7 @@ vi.mock("@/domains/conversation/run-nora-cognitive-turn", () => ({
         status: "FAILED",
         content: "",
         observedToolSources: [],
-        policy: { policyVersion: "test", profileType: "TEST_BOUNDARY", profile: "simple", modelRequested: "test", effortRequested: "low", toolAllowlist: [], budgets: {}, reasonCodes: [] },
+        policy,
         attempts: [],
         toolCallsObserved: 0,
         d4CharsReturned: 0,
@@ -28,23 +69,18 @@ vi.mock("@/domains/conversation/run-nora-cognitive-turn", () => ({
         conductor: { workId: "", revision: 0, segmentsRun: 0, resumed: false, suspended: false, suspendReason: null, investigation: {}, production: { kind: "REPLY", status: "FAILED", parts: [] } },
       };
     }
-    let parsed: { consultedRefs?: string[] } = {};
     try {
-      parsed = JSON.parse(raw) as { consultedRefs?: string[] };
+      JSON.parse(raw);
     } catch {
-      return { mode: "provider-offline", status: "FAILED", content: "", observedToolSources: [] };
+      return { mode: "provider-offline", status: "FAILED", content: "", observedToolSources: [], policy, attempts: [], toolCallsObserved: 0, d4CharsReturned: 0, qualification: { status: "UNAVAILABLE", goal: "" }, conductor: { workId: "", revision: 0, segmentsRun: 0, resumed: false, suspended: false, suspendReason: null, investigation: {}, production: { kind: "REPLY", status: "FAILED", parts: [] } } };
     }
-    const observedToolSources = (parsed.consultedRefs ?? []).map((ref) => ({
-      ref,
-      kind: "REPORT",
-      coverage: "CONSULTED",
-    }));
+    const observedToolSources = preparedObservedSources();
     return {
       mode: "openai-agents-sdk-live",
       status: "COMPLETE",
       content: raw,
       observedToolSources,
-      policy: { policyVersion: "test", profileType: "TEST_BOUNDARY", profile: "simple", modelRequested: "test", effortRequested: "low", toolAllowlist: [], budgets: {}, reasonCodes: [] },
+      policy,
       attempts: [{ attemptId: "nat_test", kind: "non_stream", outcome: "SUCCESS", providerContacted: "YES" }],
       toolCallsObserved: observedToolSources.length,
       d4CharsReturned: 0,
@@ -93,6 +129,7 @@ import { listGitRefs, readGitFile } from "@/domains/integrations/resource-servic
 import { resetScriptedStore, scriptedPutTree } from "@/domains/integrations/scripted-github-provider";
 import { POST } from "@/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route";
 import { requireStudioSession } from "@/domains/identity/session";
+import { runNoraCognitiveTurn } from "@/domains/conversation/run-nora-cognitive-turn";
 import {
   analyzePersistedRealization,
   loadRealizationAnalysisForContinuity,
@@ -317,16 +354,24 @@ describe("realization analysis finalization", () => {
 
   beforeEach(() => {
     process.env.SFIA_REALIZATION_ANALYSIS_REPLY = defaultAnalysisReply();
+    process.env.SFIA_REALIZATION_ANALYSIS_OBSERVED = JSON.stringify([
+      { ref: "technical-contract:proof", kind: "REPORT", coverage: "CONSULTED", executedOperation: "read_authorized_contract" },
+      { ref: "sdk-report:attempt", kind: "REPORT", coverage: "CONSULTED", executedOperation: "read_sdk_original_report" },
+      { ref: "handoff-report:handoff", kind: "REPORT", coverage: "CONSULTED", executedOperation: "read_realization_handoff_report" },
+    ]);
+    delete process.env.SFIA_REALIZATION_ANALYSIS_SCENARIO;
   });
 
   afterEach(() => {
     __resetScriptedCursorRunsForTests();
     delete process.env.SFIA_REALIZATION_ANALYSIS_REPLY;
+    delete process.env.SFIA_REALIZATION_ANALYSIS_OBSERVED;
+    delete process.env.SFIA_REALIZATION_ANALYSIS_SCENARIO;
     process.env.SFIA_AUTONOMOUS_NORA_AVIS = "0";
     process.env.SFIA_AUTONOMOUS_NORA_AVIS = "0";
   });
 
-  it("reads a collected production at its exact commit and refuses it after detachment", async () => {
+  it("reads a collected production at its exact commit after the project link is detached", async () => {
     const fileText = "export function processWidget() { return 1 }\n";
     const { attached, attemptId } = await collectedProduction(fileText);
     const row = (
@@ -346,13 +391,17 @@ describe("realization analysis finalization", () => {
     expect(read.content).toContain("processWidget");
     expect((read.provenance.commitSha ?? "").toLowerCase()).toBe((stored?.commitSha ?? "").toLowerCase());
     await detachProjectLink(attached.seeded.pilotId, attached.seeded.projectId, attached.linkId);
-    await expect(readGitFile({
+    // Decision 2026-12-16: project attachment is context, not an extra Git read restriction.
+    // Former expectation: detach rejects the read.
+    const afterDetach = await readGitFile({
       pilotId: attached.seeded.pilotId,
       projectId: attached.seeded.projectId,
       repositoryId: attached.repo.id,
       path: "docs/widget.md",
       ref: stored?.commitSha ?? "",
-    })).rejects.toThrow();
+    });
+    expect(afterDetach.content).toContain("processWidget");
+    expect((afterDetach.provenance.commitSha ?? "").toLowerCase()).toBe((stored?.commitSha ?? "").toLowerCase());
   }, 60_000);
 
   it("uses the same analysis owner for the automatic path and the explicit call", async () => {
@@ -375,6 +424,9 @@ describe("realization analysis finalization", () => {
       attemptId,
     });
     expect(firstOpinion.attached).toBe(true);
+    const turnCall = vi.mocked(runNoraCognitiveTurn).mock.calls.at(-1)?.[0];
+    expect(turnCall?.userText ?? "").not.toMatch(/read_held_production|sans ordre imposé/);
+    expect(String(turnCall?.toolScope?.operationId ?? "")).not.toMatch(/^d8-nora/);
     const stored = (
       await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
     )[0]!;
@@ -471,7 +523,7 @@ describe("realization analysis finalization", () => {
     });
     expect(claimed.attached).toBe(false);
     expect(claimed.reason).toBe("COGNITIVE_CLAIM_NOT_AUTHORITY");
-    delete process.env.SFIA_REALIZATION_ANALYSIS_REPLY;
+    process.env.SFIA_REALIZATION_ANALYSIS_REPLY = defaultAnalysisReply();
     const valid = await analyzePersistedRealization({
       pilotId: attached.seeded.pilotId,
       projectId: attached.seeded.projectId,
@@ -518,7 +570,39 @@ describe("realization analysis finalization", () => {
     expect(still?.opinion).toBe("reserved");
   }, 60_000);
 
-  it("hides an analysis when the repository is no longer attached", async () => {
+  it("does not attach an opinion when the conductor is suspended or interrupted", async () => {
+    const { attached, attemptId } = await collectedProduction("export function processWidget() { return 1 }\n");
+    process.env.SFIA_REALIZATION_ANALYSIS_SCENARIO = "suspended";
+    const suspended = await analyzePersistedRealization({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId,
+    });
+    expect(suspended.attached).toBe(false);
+    expect(suspended.reason).toBe("COGNITIVE_WORK_SUSPENDED");
+    process.env.SFIA_REALIZATION_ANALYSIS_SCENARIO = "interrupted";
+    const interrupted = await analyzePersistedRealization({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId,
+    });
+    expect(interrupted.reason).toBe("COGNITIVE_TURN_INTERRUPTED");
+    delete process.env.SFIA_REALIZATION_ANALYSIS_SCENARIO;
+    delete process.env.SFIA_REALIZATION_ANALYSIS_REPLY;
+    const unavailable = await analyzePersistedRealization({
+      pilotId: attached.seeded.pilotId,
+      projectId: attached.seeded.projectId,
+      attemptId,
+    });
+    expect(unavailable.reason).toBe("COGNITIVE_PROVIDER_UNAVAILABLE");
+    expect(unavailable.analysis).toBeNull();
+    const stored = (
+      await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)
+    )[0];
+    expect(parseRealizationAnalysis(stored?.limitsJson)?.provenance ?? null).not.toBe("NORA_SUBSTITUTE");
+  }, 60_000);
+
+  it("keeps a stored opinion readable when the project link is detached", async () => {
     const { attached, attemptId } = await collectedProduction("export function processWidget() { return 1 }\n");
     const produced = await analyzePersistedRealization({
       pilotId: attached.seeded.pilotId,
@@ -532,15 +616,16 @@ describe("realization analysis finalization", () => {
       projectId: attached.seeded.projectId,
       attemptId,
     });
-    expect(continuity?.contentAccess).toBe("restricted");
-    expect(continuity?.analysis).toBeNull();
+    // Former expectation: detach hides the opinion. The pilot repository remains authorized.
+    expect(continuity?.contentAccess).toBe("authorized");
+    expect(continuity?.analysis?.provenance).toBe("NORA_COGNITIVE");
     expect(continuity?.attemptId).toBe(attemptId);
     const reread = await analyzePersistedRealization({
       pilotId: attached.seeded.pilotId,
       projectId: attached.seeded.projectId,
       attemptId,
     });
-    expect(reread.analysis).toBeNull();
+    expect(reread.reason).toBe("NORA_OPINION_ALREADY_ATTACHED");
     expect(reread.attached).toBe(false);
     const stored = (
       await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, attemptId)).limit(1)

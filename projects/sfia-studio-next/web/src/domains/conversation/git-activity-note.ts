@@ -70,5 +70,6 @@ export function noteGitToolSource(
     versionOrSha: input.sha ?? null,
     ranges: input.ranges,
     notes: [input.operation, input.notes].filter(Boolean).join(" — ").slice(0, 220),
+    executedOperation: input.operation,
   });
 }

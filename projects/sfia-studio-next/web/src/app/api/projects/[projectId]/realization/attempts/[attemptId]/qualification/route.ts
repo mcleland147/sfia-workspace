@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, realizationQualifications } from "@/db/schema";
+import { effectAttempts, realizationHandoffs, realizationQualifications } from "@/db/schema";
 import { getCursorAttempt } from "@/domains/execution/cursor-attempt-service";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import type { HandoffManifest } from "@/domains/execution/handoff-integrity";
@@ -540,12 +540,27 @@ export async function POST(
       const q = evaluated.qualification;
       if (proofLimit) q.limits.push(proofLimit);
       const snapshotRef = evaluated.snapshotRef;
+      const storedHandoff = handoff?.id
+        ? (
+            await db
+              .select({ integrityHash: realizationHandoffs.integrityHash })
+              .from(realizationHandoffs)
+              .where(
+                and(
+                  eq(realizationHandoffs.id, handoff.id),
+                  eq(realizationHandoffs.pilotId, session.pilotId),
+                  eq(realizationHandoffs.projectId, projectId),
+                ),
+              )
+              .limit(1)
+          )[0]
+        : null;
       const txResult = await commitStudioRequalification({
         qualificationId: existing.id,
         observedUpdatedAt: existing.updatedAt.toISOString(),
         expectedUpdatedAt: body.expectedUpdatedAt,
         inputFingerprint: observationFingerprint({
-          handoffIntegrityHash: handoff?.integrityHash ?? null,
+          handoffIntegrityHash: storedHandoff?.integrityHash ?? null,
           observations: retainedObservations,
         }),
         nextObservations: requalifyMode === "new_proof" ? observationsForEvaluation : null,
@@ -554,7 +569,7 @@ export async function POST(
         proofRef,
         result: q,
         handoffId: handoff?.id ?? null,
-        handoffIntegrityHash: handoff?.integrityHash ?? null,
+        handoffIntegrityHash: storedHandoff?.integrityHash ?? null,
         snapshotRef,
         now,
       });

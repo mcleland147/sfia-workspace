@@ -110,6 +110,7 @@ export function recordToolSource(
     versionOrSha?: string | null;
     ranges?: string[];
     notes?: string;
+    executedOperation?: string | null;
   },
 ): void {
   if (!journal || !entry.ref) return;
@@ -134,6 +135,7 @@ export function recordToolSource(
     coverage,
     ranges: entry.ranges,
     notes: entry.notes,
+    executedOperation: entry.executedOperation?.trim() || null,
   };
   journal.entries = mergeSourceObservations(journal.entries, observation);
   journal.observedThisTurn = mergeSourceObservations(

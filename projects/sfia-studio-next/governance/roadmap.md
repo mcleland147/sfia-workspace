@@ -2,7 +2,7 @@
 
 ## Checkpoint factuel — 18/12/2026 — orchestration cognitive Nora (correctif local DEV)
 
-Suppression des chemins de substitution et prélecture D8 (`executeRealizationToolPlan`, `conductRealizationAnalysis` collecte imposée, parcours `d8-nora-*`) ; `analyzePersistedRealization` converge vers le conducteur commun et refuse un avis hors fournisseur LIVE ; projection activité alignée sur l'opération réelle (`read_git_file` vs libellé `read_held_production`). Candidat publié sur `fix/next-git-native-capabilities` et servi en DEV :3100 dans le même cycle. RECETTE inchangée. N07 LIVE REQUALIFICATION PENDING. NO RELEASE. NOT ADOPTED.
+Suppression des chemins de substitution et prélecture D8 (`executeRealizationToolPlan`, `conductRealizationAnalysis` collecte imposée, parcours `d8-nora-*`) ; `analyzePersistedRealization` converge vers le conducteur commun et refuse un avis hors fournisseur LIVE ; projection activité alignée sur l'opération réelle (`read_git_file` vs libellé `read_held_production`). Candidat publié sur `fix/next-git-native-capabilities` et servi en DEV :3100. La provenance d'activité vient du champ `executedOperation` posé à l'exécution. L'admission d'un avis distingue indisponibilité, interruption, suspension et réponse incomplète. RECETTE inchangée. N07 LIVE REQUALIFICATION PENDING. NO RELEASE. NOT ADOPTED.
 
 ## Checkpoint factuel — 17/12/2026 — Git transverse finalisé (D7 + RECETTE)
 
