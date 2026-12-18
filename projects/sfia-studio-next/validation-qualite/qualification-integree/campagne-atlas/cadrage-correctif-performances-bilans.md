@@ -1,0 +1,66 @@
+# Cadrage et décision — Réactivité applicative et lectures des bilans
+
+**18 décembre 2026 — Morris : trajectoire et contenu de cadrage VALIDATED, GO Git documentaire explicite.** R5 / ML5 — ATLAS-020 et ATLAS-021. Construction et preuves à venir ; NOT IMPLEMENTED / NOT ADOPTED.
+
+## 1. Contexte et diagnostic
+
+La campagne Atlas reproduit la dégradation observée sur Procura après création et accumulation des bilans canoniques : ouverture et navigation ralenties, démarrage apparent de Nora retardé, puis disparition de la progression LIVE (réponse et historique des activités restitués ensemble en fin de travail). La durée cognitive intrinsèque n'est pas le problème visé.
+
+Le [diagnostic Cursor du 18/12](https://github.com/mcleland147/sfia-workspace/blob/91391c4abfe3132c9582d7659332b6a84fb38b9a/sfia-review-handoff/latest-chatgpt-review.md), sur le runtime 343bd8b60facc84e5d35e05eb527b0008c3196a9, établit la répétition des lectures de bilan et des résolutions de restrictions dans les projections conversationnelles. Le chemin readRealizationBilan → resolveStudioRestitutionAccess → derivedSourcesRestricted parcourt les sources et éventuellement leurs dépendances transitives. listMessages et listTurnProjections répètent ces traitements ; le POST conversationnel lit l'historique avant le conducteur puis à nouveau en fin de traitement. La sélection du contexte récent intervient après la lecture complète.
+
+PERF-01 (53f6b44bb0dbb36623143e549ca088a249ba0c0c) mutualisait les résolutions sur les GET projet/bilan, sans couvrir le POST messages. Le cache existant est borné à la requête ; les droits doivent rester actuels.
+
+| Mesure RECETTE rapportée | Médiane |
+|---|---:|
+| Atlas listMessages sans cache (3 échantillons) | 60,06 s |
+| Atlas listMessages avec cache | 1,23 s |
+| Contexte Intervenio (0 bilan, 15 tours) | 151 ms |
+| Contexte CampusNova (0 bilan, 26 tours) | 212 ms |
+| Contexte Procura (5 bilans, 57 tours) | 1 117 ms |
+| Contexte Atlas (4 bilans, 83 tours) | 1 188 ms |
+
+ATLAS-020 : mécanisme causal fortement étayé. ATLAS-021 : retard pré-conducteur compatible avec les observations Morris (~70 s), mais disparition complète du LIVE non causalement démontrée. Les projets comparés ont des historiques différents ; pas de comparaison contrôlée à volumétrie constante ni de chronologie LIVE bout en bout ; scripts de mesure non intégralement reproduits dans le handoff. Ne pas confondre mesure de service et durée totale de réponse.
+
+## 2. Arbitrage d'architecture validé
+
+Un seul macro-lot correctif intégré, sans nouveau moteur ni nouvelle source de vérité.
+
+| Option | Décision Morris |
+|---|---|
+| O1 | Mutualiser les résolutions conversationnelles via le mécanisme de cache existant, borné aux phases sûres ; pas de cache d'autorisation couvrant aveuglément un long travail cognitif. |
+| O2 | Dédupliquer les verdicts de restriction et lectures redondantes, y compris dans les projections et messages dérivés. |
+| O3 | Séparer logiquement métadonnées (existence, état, empreintes), contrôle d'accès et lecture détaillée du bilan dans les services propriétaires D8. Ne pas exposer de métadonnée interdite. |
+| O4 — index | Étude ciblée uniquement : schéma déclaré vs index réels, plans des requêtes concernées et croissance représentative. Tout ajout/suppression d'index ou migration nécessite preuve et arbitrage Morris distinct. |
+| O4 — projection matérialisée | Exclue : aucune nouvelle persistance, invalidation durable ou duplication des verdicts de droits. |
+| O5 | Distinguer projection d'affichage et préparation du contexte cognitif ; identifier les messages nécessaires avant les traitements coûteux, conserver la politique de sélection et l'équivalence des restrictions directes/transitives, y compris redaction historique. Historique intégral accessible via les outils existants selon droits. |
+| O6 | Mutualiser les résolutions GitHub identiques dans une frontière d'autorisation maîtrisée ; revalider lorsque nécessaire, notamment après changement de droits ou avant effet sensible. |
+
+Le schéma Git déclare déjà des index sur conversations/messages, tours, contrats, réalisations, qualifications, handoffs et activités. Leur efficacité réelle reste à vérifier. Pas d'index préventif.
+
+## 3. Contrat de construction et invariants
+
+IN : O1/O2/O3/O5/O6, étude O4, tests, synchronisation architecture et documentation, qualification comparative et progressive. Corriger d'abord les mécanismes liés aux bilans puis retester le LIVE ; si le défaut subsiste, localiser et corriger sa cause dans le même macro-lot, sans chantier indépendant ni hypothèse de cause unique.
+
+OUT : projection matérialisée, migration non arbitrée, refonte générale, changement de modèle/effort, réduction arbitraire du contexte, FinOps, ATLAS-019, N08 métier.
+
+Préserver D8 canonique, historique, provenance, confidentialité fail-closed, révocation/restauration des droits, isolation, autorité HumanDecision, idempotence, concurrence, continuité et exclusivité cognitive Nora, capacités Git natives transverses. Les contrôles historiques nécessaires à la redaction des contenus retenus restent opposables. Pas de cache durable de droits, pas d'activité fictive. Vérifier l'équivalence fonctionnelle et sécuritaire avant/après, notamment les changements de droits pendant un tour et les dépendances inter-bilans.
+
+## 4. Qualification et objectifs validés
+
+| Indicateur | Baseline Atlas | Objectif nominal |
+|---|---:|---:|
+| Lecture conversationnelle avant conducteur | 60,06 s | ≤ 2 s |
+| Chargement contexte projet | 1,19 s | ≤ 500 ms |
+| Lecture messages avec cache | 1,23 s | ≤ 500 ms |
+| Projection tours | 1,08 s | ≤ 500 ms |
+| Événement persisté → affichage | Non mesuré | ≤ 2 s |
+
+Objectifs de qualification, non SLA ; conditions et mesures comparables à expliciter. Comparer 0/1/2/plusieurs bilans à volumétrie contrôlée, Procura/Atlas représentatifs, puis projet mature (ordre de grandeur 100–150 réalisations/contrats/bilans, 20–30 documents, 25–30 sujets Journal, historique long et portefeuille de 15–20 projets ou davantage). Dimensionnement indicatif, non limite produit. Mesurer durées, dispersion, appels SQL/Git, répétitions, payloads et croissance. Tests de sécurité et non-régression cognitive, preuve navigateur progressive puis réception LIVE Morris. Les tests isolés ne valent pas preuve LIVE.
+
+## 5. Gouvernance et suite
+
+Sources : [campagne Atlas](README.md), [dossier de qualification](../dossier-qualification-integree.md), [Roadmap](../../../governance/roadmap.md), [SEF](../../../governance/SEF.md), décisions exclusivité cognitive et Git natif applicables. Le présent cadrage complète le checkpoint du 18/12 sans modifier les statuts historiques.
+
+ATLAS-020/021 OPEN BLOCKING ; N07 cognitif ACCEPTED WITH RESERVES ; N08 interne SUSPENDUE ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.
+
+Suite : mandat Cursor SFIA v2.6 distinct, régularisation Git locale (le diagnostic n'avait pas résolu le commit documentaire 19a055627), construction intégrée, publication candidat DEV et handoff FULL, revue ChatGPT, gate Morris avant RECETTE, qualification LIVE et GO Morris avant reprise N08. Le GO documentaire ne vaut ni exécution technique ni promotion/PR/merge. Etat local NON OBSERVÉ par ChatGPT.
