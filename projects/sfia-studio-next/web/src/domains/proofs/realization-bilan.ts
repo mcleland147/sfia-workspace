@@ -332,7 +332,7 @@ async function readRealizationBilanUncached(input: { pilotId: string; projectId:
       found: true as const,
       restricted: true as const,
       qualificationId: identity.qualificationId,
-      reason: restriction.reason,
+      reason: restriction.reason ?? "DERIVED_SOURCE_RESTRICTED",
       studioVerdict: identity.studioVerdict,
       contentFingerprint: identity.bilan.contentFingerprint,
       stateFingerprint: identity.bilan.stateFingerprint,
