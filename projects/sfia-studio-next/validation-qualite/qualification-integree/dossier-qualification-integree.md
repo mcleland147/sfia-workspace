@@ -1,6 +1,29 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 18/12/2026 — clôture N07 et reprise N08
+## ÉTAT COURANT — 18/12/2026 — réception N08 et trajectoire de consolidation
+
+**N08 ACCEPTED WITH CARRIED RESERVES BY MORRIS — campagne nominale ATLAS reçue ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**
+
+Morris valide la réception N08 et les quatre macro-lots de consolidation. Le candidat runtime reçu reste d46037e098d6da055d0decf768246dc30fe4ec43 ; base documentaire d6c2402e2f6891b8b35200254b45bdb893fbc65f. Main observé 2f075779b77af35524445ef643998c69caa745c5. Git local, DB et runtime non inspectés directement par ChatGPT pour cette réception.
+
+N08 : reprise depuis le bilan avec référence et brouillon sans envoi automatique ; nouvelle contrainte métier, réutilisation des acquis, décision « Préparer une première intervention maîtrisée » en vigueur (dec_c6a3fd52-8fa4-4d92-aad1-795505a726c8), nouvelle intervention et contrat V1 « Définir le socle opérationnel minimal d’Atlas » en préparation. Après rechargement : 4 interventions, 6 contrats, 6 versions, aucune tentative pour le nouveau contrat, 5 réalisations antérieures conservées ; cycle Architecture fonctionnelle toujours actif, étapes envisagées visibles. Pas de nouveau dispatch autorisé. Absence exhaustive d'effets parasites, rapprochement DB, comparaison contrôlée tâches simples début/fin et conformité exhaustive N05/N06 non attestés. Réception humaine avec réserves, non certification exhaustive.
+
+Registre : 004/010/020/021 clôturées au périmètre reçu ; 001/002/008/009 correctifs candidats à requalifier ; 012–017 implémentées selon rapports, qualification différée ; 003/005/006/007/011/018/019/022/023/024 ouvertes ou différées selon registre. Sous-observations et B1/B2 conservées. ATLAS-023 : cohérence des acquis à diagnostiquer, aucune perte de données déduite. Handoffs métier incomplets et inventaire 2/3 restent réserves. Aucun statut individuel modifié par cette réception.
+
+Performance : contrat N08 ~124 s dont ~39–40 s avant première activité visible ; durée totale acceptable selon Morris, cause du délai initial inconnue. Distinguer travail utile, attente fournisseur, préparation contexte, orchestration et projection ; mesurer par type de tâche et croissance du projet, sans exposer de raisonnement privé ni inventer d'activité. Luna Medium admis sur cinq observations, modèle appliqué non attesté ; adaptation non démontrée. Cible froide 500 ms non démontrée. Pas de réouverture automatique ATLAS-020/021.
+
+Trajectoire validée : gate d'intégration candidat, puis consolidation en quatre macro-lots internes à ML5 (pas de nouveaux jalons) :
+- A — Fiabilisation de la conduite et des restitutions métier : Journal, acquis, trajectoire, versions, intégrité des publications, complétude résultats/bilans. Priorité haute proposée ; diagnostic causal et qualification des correctifs existants avant nouveaux changements.
+- B — Pertinence et allocation des ressources cognitives : proportionnalité, adaptation modèle/effort, délégation, profondeur et réutilisation ; aucune diversification forcée.
+- C — Performances, observabilité et FinOps : capitaliser TRA-01, corrélation, latences par phase, coûts, montée en charge, modèle demandé/appliqué si attestable ; pas de second ledger ni moteur concurrent.
+- D — Consolidation technique et qualification finale : réserves résiduelles, non-régressions, sécurité, autorité, reprise, cohérence documentaire et gates ; préparer sortie ML5/R5 puis entrée R6 distincte.
+
+Ordre de principe validé, dépendances et contrats d'acceptation à cadrer avant construction ; mutualiser instrumentation B/C et éviter doublons. Gate d'intégration : revue Git/risques/CI par Cursor, STOP pour GO Morris spécifique avant PR/merge/push projet. Aucun GO de construction A–D, promotion ou adoption. Mandat documentaire Morris : dossier campagne et Roadmap uniquement, branche candidate existante.
+
+
+**Gate d’intégration :** GO Morris explicite du 18/12 pour une séquence Cursor unique conditionnelle : synchronisation, commit si nécessaire, push candidat, PR, CI pré-merge, merge, CI post-merge. STOP sur anomalie bloquante ou changement imprévu ; aucune promotion runtime ni clôture ML5/R5 induite. Voir [campagne](campagne-atlas/README.md) et [roadmap](../../governance/roadmap.md).
+
+## ÉTAT HISTORIQUE — 18/12/2026 — clôture N07 et reprise N08
 
 **N07 CLOSED BY MORRIS — ACCEPTED WITH CARRIED RESERVES ; ATLAS-020/021 CLOSED au périmètre fonctionnel exercé ; étape interne N08 READY TO RESUME — GO MORRIS donné, non encore exécutée.** Campagne intégrée N08 IN PROGRESS ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
