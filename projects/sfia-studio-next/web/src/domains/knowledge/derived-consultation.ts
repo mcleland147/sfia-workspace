@@ -37,15 +37,24 @@ async function attemptStillConsultable(pilotId: string, attemptId: string): Prom
   return cachedResolution(`attempt-consultable:${pilotId}:${attemptId}`, () => attemptStillConsultableNow(pilotId, attemptId));
 }
 
+async function ownedAttemptProject(pilotId: string, attemptId: string): Promise<{ projectId: string } | null> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(`attempt-owner:${pilotId}:${attemptId}`, async () => {
+    const attempt = (
+      await db
+        .select({ projectId: effectAttempts.projectId, pilotId: effectAttempts.pilotId })
+        .from(effectAttempts)
+        .where(eq(effectAttempts.id, attemptId))
+        .limit(1)
+    )[0];
+    if (!attempt || attempt.pilotId !== pilotId) return null;
+    return { projectId: attempt.projectId };
+  });
+}
+
 async function attemptStillConsultableNow(pilotId: string, attemptId: string): Promise<boolean> {
-  const attempt = (
-    await db
-      .select({ projectId: effectAttempts.projectId, pilotId: effectAttempts.pilotId })
-      .from(effectAttempts)
-      .where(eq(effectAttempts.id, attemptId))
-      .limit(1)
-  )[0];
-  if (!attempt || attempt.pilotId !== pilotId) return false;
+  const attempt = await ownedAttemptProject(pilotId, attemptId);
+  if (!attempt) return false;
   const access = await resolveStudioRestitutionAccess({
     pilotId,
     projectId: attempt.projectId,
@@ -92,6 +101,11 @@ export async function withheldDerivedStatements(
         eq(knowledgeAcquis.ownerPilotId, pilotId),
       ),
     );
+  const attemptIds = rows
+    .map((row) => realizationAttemptId(row.provenanceJson))
+    .filter((id): id is string => Boolean(id));
+  const { preloadRealizationReads } = await import("@/domains/proofs/realization-bilan");
+  await preloadRealizationReads({ pilotId, attemptIds });
   const verdict = new Map<string, boolean>();
   const hidden: string[] = [];
   for (const row of rows) {
@@ -213,14 +227,8 @@ async function recordedBilanRestricted(pilotId: string, resultJson: string | nul
 
 async function recordedBilanRestrictedNow(pilotId: string, attemptId: string): Promise<boolean> {
   if (!attemptId) return false;
-  const attempt = (
-    await db
-      .select({ projectId: effectAttempts.projectId, pilotId: effectAttempts.pilotId })
-      .from(effectAttempts)
-      .where(eq(effectAttempts.id, attemptId))
-      .limit(1)
-  )[0];
-  if (!attempt || attempt.pilotId !== pilotId) return true;
+  const attempt = await ownedAttemptProject(pilotId, attemptId);
+  if (!attempt) return true;
   const { isCanonicalBilanRestricted } = await import("@/domains/proofs/realization-bilan");
   return isCanonicalBilanRestricted({ pilotId, projectId: attempt.projectId, attemptId });
 }
@@ -246,6 +254,21 @@ export async function loadConversationTurnSnapshots(conversationId: string) {
   );
 }
 
+/** Group the realization rows referenced by these turns before per-turn checks. */
+export async function preloadTurnRealizationReads(
+  pilotId: string,
+  turns: Array<{ resultJson: string | null }>,
+): Promise<void> {
+  const attemptIds = new Set<string>();
+  for (const turn of turns) {
+    for (const attemptId of attemptIdsConsultedByTurn(turn.resultJson)) attemptIds.add(attemptId);
+    const recorded = bilanAttemptIdFromResult(turn.resultJson);
+    if (recorded) attemptIds.add(recorded);
+  }
+  const { preloadRealizationReads } = await import("@/domains/proofs/realization-bilan");
+  await preloadRealizationReads({ pilotId, attemptIds: [...attemptIds] });
+}
+
 /** A turn whose own binding, an introduced source, or its recorded bilan can no longer be restituted. */
 export async function dependentSelectionRestricted(
   pilotId: string,
@@ -267,6 +290,7 @@ export async function withheldAssistantMessageIds(
   conversationId: string,
 ): Promise<Set<string>> {
   const turns = await loadConversationTurnSnapshots(conversationId);
+  await preloadTurnRealizationReads(pilotId, turns);
   const verdict = new Map<string, boolean>();
   const masked = new Set<string>();
   for (const turn of turns) {

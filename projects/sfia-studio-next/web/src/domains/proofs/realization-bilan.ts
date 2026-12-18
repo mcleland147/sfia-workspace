@@ -5,7 +5,7 @@
 
 import { createHash } from "node:crypto";
 import { matchPieceConsultation } from "./piece-consultation";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   conversationTurnCommands,
@@ -253,6 +253,114 @@ type BilanIdentity =
  * Fingerprints and consulted sources live inside the canonical JSON, so a present
  * bilan is parsed once. Access checks and source walks are separate.
  */
+function identityFromQualificationRow(row: {
+  id: string;
+  verdict: string;
+  status: string;
+  limitsJson: string | null;
+  noraAnalysisMarkdown: string | null;
+} | undefined): BilanIdentity {
+  if (!row) return { present: false, qualificationId: null };
+  if (!row.noraAnalysisMarkdown?.startsWith(BILAN_PREFIX)) {
+    return { present: false, qualificationId: row.id };
+  }
+  const view = interpretD8Row(row);
+  if (!view.canonicalBilan) return { present: false, qualificationId: row.id };
+  return {
+    present: true,
+    qualificationId: row.id,
+    bilan: view.canonicalBilan,
+    studioVerdict: view.studioJudgment?.verdict ?? null,
+  };
+}
+
+function bilanIdentityCacheKey(pilotId: string, projectId: string, attemptId: string): string {
+  return `bilan-identity:${pilotId}:${projectId}:${attemptId}`;
+}
+
+/**
+ * One qualification query and one handoff-existence query per project.
+ * Individual readers reuse these rows inside the current phase only.
+ * An attempt that is not owned by this pilot is not loaded.
+ */
+export async function preloadRealizationReads(input: { pilotId: string; attemptIds: string[] }): Promise<void> {
+  const ids = [...new Set(input.attemptIds.filter((id) => id.startsWith("efx_")))];
+  if (ids.length === 0) return;
+  const { cachedResolution, primeResolution } = await import("@/domains/integrations/request-resolution-cache");
+  const batchKey = `realization-read-batch:${input.pilotId}:${[...ids].sort().join(",")}`;
+  await cachedResolution(batchKey, async () => {
+    const attempts = await db
+      .select({
+        id: effectAttempts.id,
+        projectId: effectAttempts.projectId,
+        planJson: effectAttempts.planJson,
+        resultJson: effectAttempts.resultJson,
+      })
+      .from(effectAttempts)
+      .where(and(eq(effectAttempts.pilotId, input.pilotId), inArray(effectAttempts.id, ids)));
+    const owned = new Map(attempts.map((row) => [row.id, row]));
+    for (const id of ids) {
+      const row = owned.get(id);
+      primeResolution(
+        `attempt-owner:${input.pilotId}:${id}`,
+        row ? { projectId: row.projectId } : null,
+      );
+      if (!row) continue;
+      primeResolution(`attempt-plan:${input.pilotId}:${row.projectId}:${id}`, {
+        planJson: row.planJson,
+        resultJson: row.resultJson,
+      });
+    }
+    const byProject = new Map<string, string[]>();
+    for (const row of attempts) {
+      const list = byProject.get(row.projectId) ?? [];
+      list.push(row.id);
+      byProject.set(row.projectId, list);
+    }
+    for (const [projectId, projectAttemptIds] of byProject) {
+      const qualifications = await db
+        .select({
+          id: realizationQualifications.id,
+          attemptId: realizationQualifications.attemptId,
+          verdict: realizationQualifications.verdict,
+          status: realizationQualifications.status,
+          limitsJson: realizationQualifications.limitsJson,
+          noraAnalysisMarkdown: realizationQualifications.noraAnalysisMarkdown,
+        })
+        .from(realizationQualifications)
+        .where(and(
+          eq(realizationQualifications.pilotId, input.pilotId),
+          eq(realizationQualifications.projectId, projectId),
+          inArray(realizationQualifications.attemptId, projectAttemptIds),
+        ));
+      const qualificationByAttempt = new Map(qualifications.map((row) => [row.attemptId, row]));
+      const handoffs = await db
+        .select({ attemptId: realizationHandoffs.attemptId })
+        .from(realizationHandoffs)
+        .where(and(
+          eq(realizationHandoffs.pilotId, input.pilotId),
+          eq(realizationHandoffs.projectId, projectId),
+          inArray(realizationHandoffs.attemptId, projectAttemptIds),
+        ));
+      const withHandoff = new Set(handoffs.map((row) => row.attemptId));
+      for (const attemptId of projectAttemptIds) {
+        primeResolution(
+          bilanIdentityCacheKey(input.pilotId, projectId, attemptId),
+          identityFromQualificationRow(qualificationByAttempt.get(attemptId)),
+        );
+        if (!withHandoff.has(attemptId)) {
+          primeResolution(`handoff-view:${input.pilotId}:${projectId}:${attemptId}`, {
+            status: "MISSING" as const,
+            handoff: null,
+            limits: ["REPORT_MISSING"],
+          });
+        }
+      }
+    }
+    return true;
+  });
+}
+
 async function loadBilanIdentity(input: {
   pilotId: string;
   projectId: string;
@@ -260,7 +368,7 @@ async function loadBilanIdentity(input: {
 }): Promise<BilanIdentity> {
   const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
   return cachedResolution(
-    `bilan-identity:${input.pilotId}:${input.projectId}:${input.attemptId}`,
+    bilanIdentityCacheKey(input.pilotId, input.projectId, input.attemptId),
     async () => {
       const row = (
         await db
@@ -279,18 +387,7 @@ async function loadBilanIdentity(input: {
           ))
           .limit(1)
       )[0];
-      if (!row) return { present: false, qualificationId: null };
-      if (!row.noraAnalysisMarkdown?.startsWith(BILAN_PREFIX)) {
-        return { present: false, qualificationId: row.id };
-      }
-      const view = interpretD8Row(row);
-      if (!view.canonicalBilan) return { present: false, qualificationId: row.id };
-      return {
-        present: true,
-        qualificationId: row.id,
-        bilan: view.canonicalBilan,
-        studioVerdict: view.studioJudgment?.verdict ?? null,
-      };
+      return identityFromQualificationRow(row);
     },
   );
 }
@@ -549,6 +646,20 @@ function fingerprintMatches(stored: string | null | undefined, observed: string 
 }
 
 async function contractRefRestricted(
+  contractId: string,
+  version: number | null,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `contract-ref:${pilotId}:${projectId}:${contractId}:${version ?? ""}:${versionOrSha ?? ""}`,
+    () => contractRefRestrictedNow(contractId, version, versionOrSha, pilotId, projectId),
+  );
+}
+
+async function contractRefRestrictedNow(
   contractId: string,
   version: number | null,
   versionOrSha: string | null | undefined,
@@ -876,18 +987,8 @@ async function linkedAttemptRestricted(
     if (sdkPiece ? !access.sdkAuthorized : !access.contentAuthorized) return true;
     if (walk.walkedBilans.has(attemptId)) return false;
     walk.walkedBilans.add(attemptId);
-    const other = (
-      await db
-        .select({ markdown: realizationQualifications.noraAnalysisMarkdown })
-        .from(realizationQualifications)
-        .where(and(
-          eq(realizationQualifications.attemptId, attemptId),
-          eq(realizationQualifications.projectId, projectId),
-          eq(realizationQualifications.pilotId, pilotId),
-        ))
-        .limit(1)
-    )[0];
-    const nested = other?.markdown?.startsWith(BILAN_PREFIX) ? parseBilan(other.markdown) : null;
+    const identity = await loadBilanIdentity({ pilotId, projectId, attemptId });
+    const nested = identity.present ? identity.bilan : null;
     if (!nested) return false;
     return consultedSourcesRestricted(nested, pilotId, projectId, attemptId, walk, true);
   })();

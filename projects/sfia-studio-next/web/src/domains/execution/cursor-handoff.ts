@@ -295,6 +295,18 @@ export async function getRealizationHandoff(input: {
   projectId: string;
   attemptId: string;
 }) {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `handoff-view:${input.pilotId}:${input.projectId}:${input.attemptId}`,
+    () => readRealizationHandoffNow(input),
+  );
+}
+
+async function readRealizationHandoffNow(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}) {
   const row = (
     await db
       .select()

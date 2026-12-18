@@ -1,0 +1,5 @@
+{
+  "nature": "synthetic",
+  "batch": "effect attempts, qualifications and missing handoffs are loaded with IN lists scoped by pilot and project",
+  "absentAttempt": "efx_absent-not-owned is primed as not owned and is not readable"
+}

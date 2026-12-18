@@ -48,6 +48,7 @@ import {
   dependentSelectionRestricted,
   attemptIdsIntroducedByStoredTurn,
   loadConversationTurnSnapshots,
+  preloadTurnRealizationReads,
   maskDependentTurn,
   mergeMobilizedAttemptIds,
   redactRestrictedText,
@@ -812,6 +813,7 @@ export async function listTurnProjections(pilotId: string, preparationId: string
   const rows = (await loadConversationTurnSnapshots(ctx.conversation.id)).filter(
     (row) => row.ownerPilotId === pilotId,
   );
+  await preloadTurnRealizationReads(pilotId, rows);
   const out = [];
   for (const row of rows) {
     if (!row.assistantMessageId || !row.resultJson) continue;

@@ -35,6 +35,7 @@ import {
   projectBilanSurfaces,
   consultRealizationBilan,
   fingerprintBilanAdmission,
+  preloadRealizationReads,
   readRealizationBilan,
   readRealizationBilanAvailability,
   recoverPersistedBilan,
@@ -1597,5 +1598,38 @@ describe("canonical realization bilan", () => {
     }
     expect(await restricted("content-first")).toBe(true);
     expect(await restricted("sdk-first")).toBe(true);
+  });
+
+  it("keeps the same verdict when qualification rows are loaded together", async () => {
+    const world = await seed();
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      turnFence: await fenceFor(world),
+    });
+    expect(created.result).toBe("created");
+    const alone = await runWithRequestResolutionCache(() => readRealizationBilan(world));
+    const grouped = await runWithRequestResolutionCache(async () => {
+      await preloadRealizationReads({
+        pilotId: world.pilotId,
+        attemptIds: [world.attemptId, "efx_absent-not-owned"],
+      });
+      return readRealizationBilan(world);
+    });
+    expect(grouped.found).toBe(alone.found);
+    expect(grouped.restricted).toBe(alone.restricted);
+    const stranger = await seed();
+    const hidden = await runWithRequestResolutionCache(async () => {
+      await preloadRealizationReads({
+        pilotId: stranger.pilotId,
+        attemptIds: [world.attemptId],
+      });
+      return readRealizationBilan({
+        pilotId: stranger.pilotId,
+        projectId: stranger.projectId,
+        attemptId: world.attemptId,
+      });
+    });
+    expect(hidden.found).toBe(false);
   });
 });

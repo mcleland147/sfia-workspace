@@ -46,7 +46,7 @@ import { newId } from "@/lib/ids";
 
 const EVIDENCE = path.resolve(
   __dirname,
-  "../../../validation-qualite/qualification-integree/campagne-atlas/evidence/bilan-read-performance/2026-12-18-completion",
+  "../../../validation-qualite/qualification-integree/campagne-atlas/evidence/bilan-read-performance/2026-12-18-batched-reads",
 );
 const SIZES = [0, 1, 2, 5, 10, 25, 50, 100, 150] as const;
 const SAMPLES = 3;

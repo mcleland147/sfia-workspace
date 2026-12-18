@@ -32,6 +32,17 @@ export function resolutionKeys(): string[] | null {
   return [...current.values.keys()];
 }
 
+/**
+ * Store a value already loaded by a grouped query.
+ * Does not replace a verdict already resolved in this phase.
+ * Outside a phase this is a no-op: callers still load individually.
+ */
+export function primeResolution<T>(key: string, value: T): void {
+  const current = store.getStore();
+  if (!current || current.values.has(key)) return;
+  current.values.set(key, Promise.resolve(value));
+}
+
 export async function cachedResolution<T>(key: string, load: () => Promise<T>): Promise<T> {
   const current = store.getStore();
   if (!current) return load();

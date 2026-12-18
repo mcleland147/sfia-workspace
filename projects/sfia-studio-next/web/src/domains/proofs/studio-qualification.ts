@@ -130,19 +130,24 @@ async function resolveStudioRestitutionAccessNow(input: {
   attemptId: string;
 }): Promise<StudioRestitutionAccess> {
   const view = await getRealizationHandoff(input);
-  const attempt = (
-    await db
-      .select({ planJson: effectAttempts.planJson, resultJson: effectAttempts.resultJson })
-      .from(effectAttempts)
-      .where(
-        and(
-          eq(effectAttempts.id, input.attemptId),
-          eq(effectAttempts.projectId, input.projectId),
-          eq(effectAttempts.pilotId, input.pilotId),
-        ),
-      )
-      .limit(1)
-  )[0];
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  const attempt = await cachedResolution(
+    `attempt-plan:${input.pilotId}:${input.projectId}:${input.attemptId}`,
+    async () =>
+      (
+        await db
+          .select({ planJson: effectAttempts.planJson, resultJson: effectAttempts.resultJson })
+          .from(effectAttempts)
+          .where(
+            and(
+              eq(effectAttempts.id, input.attemptId),
+              eq(effectAttempts.projectId, input.projectId),
+              eq(effectAttempts.pilotId, input.pilotId),
+            ),
+          )
+          .limit(1)
+      )[0] ?? null,
+  );
   if (!attempt) {
     return deniedAccess({ reason: "MISSING", repositoryDeclared: false, sdkAuthorized: false });
   }

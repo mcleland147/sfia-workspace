@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 18/12/2026 — Complétude des lectures de bilans (DEV)
+## ÉTAT COURANT — 18/12/2026 — Lectures groupées et livraison DEV/RECETTE
+
+delivery_id ATLAS-BILAN-BATCHED-READS-20261218. Les tentatives, qualifications et handoffs absents d'un même fil sont chargés ensemble, filtrés par Pilote et projet. Sur `sfia_next_e2e` et GitHub scripté, le contexte cognitif à 150 bilans passe d'environ 1,35 s à environ 66 ms. La courbe précédente reste la référence acceptée par Morris comme base, pas comme réception. RECETTE est livrée dans ce cycle pour la qualification Atlas et Procura par Morris. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT HISTORIQUE — 18/12/2026 — Complétude des lectures de bilans (DEV)
 
 delivery_id ATLAS-BILAN-READ-COMPLETION-20261218. La disponibilité d'un bilan ne passe plus par la restitution du texte. Une ligne non canonique s'arrête avant les contrôles de sources. Une vérification de contenu ne tient pas lieu de vérification SDK. Le contexte cognitif est comparé à la sélection de l'affichage sur des historiques de 0 à 150 bilans synthétiques. Sur `sfia_next_e2e` et GitHub scripté, la médiane cognitive est 23 ms sans bilan et 1 351 ms à 150 bilans. La revalidation GitHub réelle reste hors de ce chiffre. RECETTE non livrée. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
 

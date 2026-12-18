@@ -1,0 +1,77 @@
+{
+  "synthetic": true,
+  "github": "scripted-vitest",
+  "database": "sfia_next_e2e",
+  "samples": 3,
+  "profiles": [
+    {
+      "bilanCount": 0,
+      "historyMode": "fixed-40-exchanges",
+      "messagePairs": 40,
+      "projectId": "proj_ceedea4f-6be8-4583-9bf7-a1cfe368c3d7",
+      "synthetic": true
+    },
+    {
+      "bilanCount": 1,
+      "historyMode": "fixed-40-exchanges",
+      "messagePairs": 40,
+      "projectId": "proj_56aa0a97-1383-4512-9bea-08fff3c34305",
+      "synthetic": true
+    },
+    {
+      "bilanCount": 2,
+      "historyMode": "fixed-40-exchanges",
+      "messagePairs": 40,
+      "projectId": "proj_d496d9bc-0e43-4d27-81ff-96479b6d3275",
+      "synthetic": true
+    },
+    {
+      "bilanCount": 5,
+      "historyMode": "fixed-40-exchanges",
+      "messagePairs": 40,
+      "projectId": "proj_affeb260-48b7-4cff-99dc-91d85c321a6a",
+      "synthetic": true
+    },
+    {
+      "bilanCount": 10,
+      "historyMode": "fixed-40-exchanges",
+      "messagePairs": 40,
+      "projectId": "proj_60c48b37-b156-4f1d-ba38-a562c2d73bb7",
+      "synthetic": true
+    },
+    {
+      "bilanCount": 25,
+      "historyMode": "fixed-40-exchanges",
+      "messagePairs": 40,
+      "projectId": "proj_5599f4f9-9f1c-4ce6-84dd-f517afc13ea4",
+      "synthetic": true
+    },
+    {
+      "bilanCount": 50,
+      "historyMode": "joint-with-bilans",
+      "messagePairs": 50,
+      "projectId": "proj_6e5031b7-bccb-4651-b0b7-33a43f83dff1",
+      "synthetic": true
+    },
+    {
+      "bilanCount": 100,
+      "historyMode": "joint-with-bilans",
+      "messagePairs": 100,
+      "projectId": "proj_9b4476b4-3884-4047-a4b0-87696d8a15e1",
+      "synthetic": true
+    },
+    {
+      "bilanCount": 150,
+      "historyMode": "joint-with-bilans",
+      "messagePairs": 150,
+      "projectId": "proj_1e13aad7-50a5-4d55-a352-2d6d7e094cd1",
+      "synthetic": true
+    }
+  ],
+  "mature": {
+    "bilans": 150,
+    "documents": 25,
+    "subjects": 25,
+    "messagePairs": 150
+  }
+}
