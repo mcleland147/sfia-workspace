@@ -1,15 +1,19 @@
 import { NextResponse } from "next/server";
 import { requireStudioSession } from "@/domains/identity/session";
-import { lookupDurableTurnByClientKey } from "@/domains/conversation/service";
+import {
+  lookupDurableTurnByClientKey,
+  lookupTurnIdentityByClientKey,
+} from "@/domains/conversation/service";
 import { studioErrorResponse } from "@/lib/http-errors";
 import { emitObs, newRequestId } from "@/lib/observability";
 
 /**
  * GET — R05 cognitive recovery read path.
  * Returns durable turn status by clientTurnKey. Never mutates, never calls Nora.
+ * `view=identity` answers only the live follower: durable id and technical status.
  */
 export async function GET(
-  _: Request,
+  req: Request,
   ctx: { params: Promise<{ preparationId: string; clientTurnKey: string }> },
 ) {
   const requestId = newRequestId();
@@ -17,6 +21,32 @@ export async function GET(
     const session = await requireStudioSession();
     const { preparationId, clientTurnKey } = await ctx.params;
     const decoded = decodeURIComponent(clientTurnKey);
+    if (new URL(req.url).searchParams.get("view") === "identity") {
+      const identity = await lookupTurnIdentityByClientKey(
+        session.pilotId,
+        preparationId,
+        decoded,
+      );
+      emitObs({
+        event_name: "d3.turn.identity_lookup",
+        component: "api.turns.by_key",
+        request_id: requestId,
+        outcome: identity.found ? "SUCCESS" : "UNKNOWN",
+        meta: { status: identity.status, found: identity.found, view: "identity" },
+      });
+      if (!identity.found) {
+        return NextResponse.json(
+          { found: false, turnCommandId: null, status: null, requestId, errorCategory: "TURN_NOT_FOUND" },
+          { status: 404 },
+        );
+      }
+      return NextResponse.json({
+        found: true,
+        turnCommandId: identity.turnCommandId,
+        status: identity.status,
+        requestId,
+      });
+    }
     const result = await lookupDurableTurnByClientKey(
       session.pilotId,
       preparationId,

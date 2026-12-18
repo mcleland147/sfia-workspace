@@ -3384,7 +3384,7 @@ export default function ProjectPage() {
           return null;
         }
         const look = await fetch(
-          `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+          `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}?view=identity`,
           { signal },
         );
         if (!look.ok) return null;

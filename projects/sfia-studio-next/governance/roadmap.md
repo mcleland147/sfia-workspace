@@ -9,11 +9,13 @@
 | Sujet | État | Dépendance / prochain gate |
 |---|---|---|
 | ATLAS-019 — inventaire incomplet | OPEN, non bloquant pour N07 cognitif | Qualification propriétaire distincte ; exactitude cognitive ne vaut pas complétude d'inventaire. |
-| ATLAS-020 — latence après création de bilans | OPEN BLOCKING — correctif candidat, non clos | Macro-lot O1/O2/O3/O5/O6 implémenté. Pré-conducteur Atlas ~1,1 s (cible 2 s). Ouverture froide encore au-dessus de 500 ms à cause de la revalidation GitHub par requête. |
-| ATLAS-021 — absence de progression visible en cours de travail | OPEN BLOCKING — goulot pré-conducteur traité, LIVE non clos | L'annonce d'activité est persistée après la préparation et avant le conducteur. Preuve navigateur LIVE réservée à Morris. |
+| ATLAS-020 — latence après création de bilans | OPEN BLOCKING — correctif candidat, non clos | Lectures groupées acquises. Le suivi LIVE n'emprunte plus la restitution métier. Ouverture froide et revalidation GitHub réelle restent à qualifier en usage. |
+| ATLAS-021 — absence de progression visible en cours de travail | OPEN BLOCKING — cause du suivi identifiée, LIVE non clos | Sur Atlas, le 18/12, l'identification du tour se terminait après l'abandon client de 4 s. Le suivi demande maintenant seulement l'identité du tour. L'affichage pendant un travail réel reste à recevoir par Morris. |
 | Bilan / cognition | ACCEPTED WITH RESERVES, scénario exercé | Profondeur/initiative, activité historique `tcmd_8a2d6b9d` et statut INCOMPLETE des handoffs non résolus ; pas d'acceptation générale. |
 
 PERF-01 historique Procura accepté en usage seulement, métriques non mesurées ; le constat Atlas ne retire pas rétroactivement cette réception étroite. Le volet performances TRA-01 reste à instruire, notamment la question des requêtes/cache si les mesures l'identifient. Ne pas traiter les symptômes comme preuve de cause.
+
+**Complément du 18/12, soir.** Le suivi d'activité n'appelle plus la reconstitution des effets ni les contrôles de restitution. La récupération durable conserve ce chemin. RECETTE n'est pas relivrée dans ce cycle. ATLAS-020 et ATLAS-021 restent ouverts jusqu'à l'usage Morris.
 
 **Suite arbitrée.** Consolider les preuves et constats maintenant ; ensuite cadrage ChatGPT du diagnostic de performances/activité et analyse causale Cursor en lecture seule sous mandat distinct SFIA v2.6. Distinguer latence préexistante et régression consécutive à la création des bilans, mesurer les parcours et la montée en charge, localiser le délai de projection progressive ; aucune cause ni cible chiffrée présumée. Définir un macro-lot correctif seulement après preuves causales, sans cache/refonte spéculatifs ni changement de modèle. Requalifier la réactivité et l'activité progressive en usage représentatif, sans régression cognitive, en préservant les données et décisions. Après levée des blocages et GO Morris, reprendre l'étape interne N08 : discussion du bilan, reprise de session, conservation des acquis/mandats, fermeture et ouverture de cycle selon le besoin, absence d'effets parasites ; puis réception consolidée et gates ML5/R5 avant R6.
 

@@ -405,21 +405,6 @@ describe("bilan read scale", () => {
       FROM conversation_turn_commands
       WHERE conversation_id = ${mature.conversationId}
     `);
-    mkdirSync(EVIDENCE, { recursive: true });
-    writeFileSync(path.join(EVIDENCE, "dataset-profile.json"), JSON.stringify({
-      synthetic: true,
-      github: "scripted-vitest",
-      database: "sfia_next_e2e",
-      samples: SAMPLES,
-      profiles,
-      mature: {
-        bilans: 150,
-        documents: 25,
-        subjects: 25,
-        messagePairs: 150,
-      },
-    }, null, 2));
-    writeFileSync(path.join(EVIDENCE, "benchmark-raw.json"), JSON.stringify({ samples }, null, 2));
     const summary = SIZES.map((count) => {
       const rows = samples.filter((sample) => sample.scenario === `bilans-${count}` && sample.operation.startsWith("cognitive"));
       const values = rows.map((row) => row.ms).sort((a, b) => a - b);
@@ -430,12 +415,29 @@ describe("bilan read scale", () => {
         cognitiveMaxMs: values.at(-1) ?? null,
       };
     });
-    writeFileSync(path.join(EVIDENCE, "benchmark-summary.json"), JSON.stringify({ summary, samplesPerPoint: SAMPLES }, null, 2));
-    writeFileSync(path.join(EVIDENCE, "sql-plans.json"), JSON.stringify(planRows, null, 2));
-    writeFileSync(path.join(EVIDENCE, "resolution-metrics.json"), JSON.stringify({
-      note: "Keys are request-boundary resolution names, not durable rights.",
-      lastMature: samples.filter((sample) => sample.scenario === "mature-150").at(-1) ?? null,
-    }, null, 2));
+    if (process.env.SFIA_WRITE_BILAN_EVIDENCE === "1") {
+      mkdirSync(EVIDENCE, { recursive: true });
+      writeFileSync(path.join(EVIDENCE, "dataset-profile.json"), JSON.stringify({
+        synthetic: true,
+        github: "scripted-vitest",
+        database: "sfia_next_e2e",
+        samples: SAMPLES,
+        profiles,
+        mature: {
+          bilans: 150,
+          documents: 25,
+          subjects: 25,
+          messagePairs: 150,
+        },
+      }, null, 2));
+      writeFileSync(path.join(EVIDENCE, "benchmark-raw.json"), JSON.stringify({ samples }, null, 2));
+      writeFileSync(path.join(EVIDENCE, "benchmark-summary.json"), JSON.stringify({ summary, samplesPerPoint: SAMPLES }, null, 2));
+      writeFileSync(path.join(EVIDENCE, "sql-plans.json"), JSON.stringify(planRows, null, 2));
+      writeFileSync(path.join(EVIDENCE, "resolution-metrics.json"), JSON.stringify({
+        note: "Keys are request-boundary resolution names, not durable rights.",
+        lastMature: samples.filter((sample) => sample.scenario === "mature-150").at(-1) ?? null,
+      }, null, 2));
+    }
     expect(summary.find((row) => row.bilans === 0)?.cognitiveMedianMs ?? 99999).toBeLessThan(2000);
     expect(summary.find((row) => row.bilans === 150)?.cognitiveMedianMs ?? 99999).toBeLessThan(2000);
   }, 300_000);

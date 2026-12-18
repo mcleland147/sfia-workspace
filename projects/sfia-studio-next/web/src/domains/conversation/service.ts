@@ -5,6 +5,7 @@ import {
   conversationTurnCommands,
   conversations,
   createProjectCommands,
+  preparations,
   documentRevisions,
   documents,
   effectAttempts,
@@ -673,9 +674,62 @@ export async function listMessagesForCognitiveContext(pilotId: string, preparati
 }
 
 /**
+ * Identity of a durable turn for the live activity follower.
+ * Session, pilot, preparation and conversation stay in scope.
+ * No business payload, no restitution, no external call, no write.
+ */
+export async function lookupTurnIdentityByClientKey(
+  pilotId: string,
+  preparationId: string,
+  clientTurnKey: string,
+): Promise<{ found: boolean; turnCommandId: string | null; status: string | null }> {
+  const key = clientTurnKey.trim();
+  const absent = { found: false as const, turnCommandId: null, status: null };
+  if (!key) return absent;
+  const preparation = (
+    await db
+      .select({ id: preparations.id })
+      .from(preparations)
+      .where(and(eq(preparations.id, preparationId), eq(preparations.ownerPilotId, pilotId)))
+      .limit(1)
+  )[0];
+  if (!preparation) return absent;
+  const conversation = (
+    await db
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(
+        and(eq(conversations.preparationId, preparationId), eq(conversations.ownerPilotId, pilotId)),
+      )
+      .limit(1)
+  )[0];
+  if (!conversation) return absent;
+  const row = (
+    await db
+      .select({
+        id: conversationTurnCommands.id,
+        status: conversationTurnCommands.status,
+      })
+      .from(conversationTurnCommands)
+      .where(
+        and(
+          eq(conversationTurnCommands.conversationId, conversation.id),
+          eq(conversationTurnCommands.ownerPilotId, pilotId),
+          eq(conversationTurnCommands.clientTurnKey, key),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!row) return absent;
+  return { found: true, turnCommandId: row.id, status: row.status };
+}
+
+/**
  * R05 — READ-ONLY durable turn lookup by clientTurnKey.
  * Never reserves, never calls Nora, never mutates. Used by cognitive recovery
  * so UI pending clear is grounded in server state (not a bare D7 404).
+ * The live follower must use lookupTurnIdentityByClientKey instead: this
+ * recovery also reconstitutes effects and current restitution rights.
  */
 export async function lookupDurableTurnByClientKey(
   pilotId: string,

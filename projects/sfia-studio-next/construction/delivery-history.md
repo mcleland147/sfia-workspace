@@ -1,5 +1,7 @@
 ## ÉTAT COURANT — 18/12/2026 — Lectures groupées et livraison DEV/RECETTE
 
+delivery_id ATLAS-TURN-IDENTITY-20261218. Le suivi d'activité identifie le tour sans restituer les effets, les bilans ni les connaissances. La récupération durable conserve la lecture complète. Sur la RECETTE `0621858d8`, le tour Atlas `op_495e4dba` était identifié avec un écart médian de 4,74 s, au-delà de l'abandon client de 4 s, alors que les événements existaient déjà. AtelierFlux restait dans le cycle de 800 ms. Le correctif est qualifié sur PostgreSQL isolé. RECETTE non relivrée. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
+
 delivery_id ATLAS-BILAN-BATCHED-READS-20261218. Les tentatives, qualifications et handoffs absents d'un même fil sont chargés ensemble, filtrés par Pilote et projet. Sur `sfia_next_e2e` et GitHub scripté, le contexte cognitif à 150 bilans passe d'environ 1,35 s à environ 66 ms. La courbe précédente reste la référence acceptée par Morris comme base, pas comme réception. RECETTE est livrée dans ce cycle pour la qualification Atlas et Procura par Morris. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
 
 ## ÉTAT HISTORIQUE — 18/12/2026 — Complétude des lectures de bilans (DEV)

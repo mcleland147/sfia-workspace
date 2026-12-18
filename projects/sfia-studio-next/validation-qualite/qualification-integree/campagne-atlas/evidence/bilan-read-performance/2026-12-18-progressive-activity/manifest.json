@@ -1,0 +1,30 @@
+{
+  "subject": "turn-identity-for-live-activity",
+  "measuredAt": "2026-12-18T12:40:00Z",
+  "baselineCandidate": "0621858d8dc3be0a564690850b7d1a7a7ad47285",
+  "baselineTree": "78e67db8ab1eb18be5bb1fa95e389d40f70751cb",
+  "candidateCommit": "same commit as this evidence directory",
+  "recetteRuntimeObserved": {
+    "url": "http://127.0.0.1:3200",
+    "sha": "0621858d8dc3be0a564690850b7d1a7a7ad47285",
+    "buildId": "HDTEDoc4DWwQD3YUn47dw",
+    "database": "sfia_next_recette_ml4",
+    "port": 5434,
+    "mutated": false
+  },
+  "probe": {
+    "database": "sfia_next_activity_probe",
+    "port": 5433,
+    "source": "pg_dump read-only of sfia_next_recette_ml4 at 2026-12-18T12:27Z",
+    "counts": "35 projects, 1223 messages, 11 qualifications, 605 turns",
+    "github": "blocked before socket; token refresh not performed",
+    "droppedAfterMeasurement": true
+  },
+  "limits": [
+    "The 32 second figure reported by Morris was not reproduced as a single sample.",
+    "The Atlas turn silence from reservation to completion was 126 seconds, with events persisted from second 19.",
+    "Isolated SQL time does not include a successful GitHub listing.",
+    "Browser paint of the clock before the final answer was not proven.",
+    "RECETTE was not upgraded."
+  ]
+}

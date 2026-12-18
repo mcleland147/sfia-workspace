@@ -4,7 +4,7 @@
 |---|---|
 | Date d'ouverture du dossier | 15/12/2026 — Europe/Paris |
 | Programme | R5 / ML5 / N08 — boucle intégrée N01 à N08 |
-| Statut | IN PROGRESS — N04 Git accepté pour continuation avec réserves le 17/12 ; N05/N06 exercés, réception exhaustive non prononcée ; N07 ACCEPTED WITH RESERVES au périmètre cognitif LIVE exercé (Morris, 18/12) ; N08 interne SUSPENDUE — ATLAS-020/021 OPEN BLOCKING ; ML5 OPEN |
+| Statut | IN PROGRESS — N04 Git accepté pour continuation avec réserves le 17/12 ; N05/N06 exercés, réception exhaustive non prononcée ; N07 ACCEPTED WITH RESERVES au périmètre cognitif LIVE exercé (Morris, 18/12) ; N08 interne SUSPENDUE — ATLAS-020/021 OPEN BLOCKING ; candidat d'identification du tour qualifié en DEV, RECETTE non relivrée ; ML5 OPEN |
 | Autorité de recette | Morris (Pilote dans Studio) |
 | Accompagnement et revue indépendante | ChatGPT ; Cursor intégrateur seulement pour les corrections produit autorisées |
 | Environnement principal | RECETTE — usage nominal LIVE/REAL |

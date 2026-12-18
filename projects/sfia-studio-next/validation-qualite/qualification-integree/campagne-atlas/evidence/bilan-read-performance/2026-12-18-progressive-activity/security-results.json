@@ -1,0 +1,20 @@
+{
+  "identityContract": {
+    "checks": ["session", "pilot owns preparation", "pilot owns conversation", "turn owner and client key"],
+    "returnedFields": ["found", "turnCommandId", "status", "requestId"],
+    "absentFields": ["pilotageEffect", "knowledgeEffects", "resultJson", "content", "userMessageId", "assistantMessageId", "generationId", "operationId"],
+    "otherPilot": "404 with turnCommandId null",
+    "otherPreparation": "found false",
+    "missingKey": "found false",
+    "missingSession": "401 SESSION_INVALID",
+    "mutation": "turn updatedAt and resultJson unchanged",
+    "restitutionFunctionOnIdentity": "withheldDerivedStatements not called",
+    "durableRecovery": "still returns pilotageEffect and calls withheldDerivedStatements"
+  },
+  "activityBeforeProviderReturn": {
+    "statusDuringProvider": "RUNNING",
+    "eventsAlreadyPersisted": true,
+    "startedAtPresent": true,
+    "provider": "deterministic fixture, no live model"
+  }
+}

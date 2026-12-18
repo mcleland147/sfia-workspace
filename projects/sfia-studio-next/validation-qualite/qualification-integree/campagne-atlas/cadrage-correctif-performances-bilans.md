@@ -98,3 +98,15 @@ La décision des sections 1 à 5 reste inchangée. La complétude ajoute trois f
 - Sur PostgreSQL isolé et GitHub scripté, le contexte cognitif médian va de 23 ms sans bilan à 1 351 ms avec 150 bilans et 150 échanges. La cible de 2 s est tenue dans ces conditions. Elle n'inclut pas la revalidation GitHub réelle, mesurée auparavant sur RECETTE en lecture seule. Aucun index nouveau. Aucune migration.
 
 Les preuves brutes sont dans `evidence/bilan-read-performance/2026-12-18-completion/`.
+
+## 8. Identification du tour — 18/12/2026
+
+Le suivi LIVE et la récupération durable utilisaient la même lecture. Cette lecture reconstitue les effets et évalue les restrictions de bilan et de connaissance, y compris les contrôles GitHub courants, sans frontière de résolution. Le navigateur abandonne cette lecture au bout de 4 s.
+
+Sur la RECETTE du candidat `0621858d8`, le 18/12 entre 12:02 et 12:05 UTC, le tour Atlas `op_495e4dba` a produit 30 lectures réussies dont l'écart médian est 4,74 s. Le premier événement d'activité était déjà persisté à 12:03:13, 19 s après la réservation, et n'a pas été lu par le suivi. Deux tours AtelierFlux du même intervalle ont été identifiés dans le cycle de 800 ms. AtelierFlux n'a pas de bilan canonique.
+
+La correction ajoute `lookupTurnIdentityByClientKey`. Elle vérifie le Pilote, la préparation et la conversation, puis retourne l'identifiant durable et le statut technique. Elle ne lit pas le résultat du tour, ne reconstitue pas les effets et n'appelle pas GitHub. Le paramètre `view=identity` est réservé au follower. La reprise de session conserve la lecture complète.
+
+La copie de la base utilisée pour le détail des phases ne pouvait pas exercer le jeton GitHub sans risquer de le renouveler. Le temps SQL isolé du tour Atlas est de 46 ms. Il ne remplace pas la mesure RECETTE.
+
+ATLAS-020 et ATLAS-021 restent ouverts. Le chronomètre et les tâches pendant un travail réel d'Atlas ou de Procura restent à observer par Morris. RECETTE n'est pas mise à jour dans ce cycle.
