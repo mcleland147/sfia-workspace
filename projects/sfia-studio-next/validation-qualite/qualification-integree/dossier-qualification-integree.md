@@ -1,6 +1,27 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 18/12/2026 — Atlas, réception cognitive N07 et suspension N08
+## ÉTAT COURANT — 18/12/2026 — clôture N07 et reprise N08
+
+**N07 CLOSED BY MORRIS — ACCEPTED WITH CARRIED RESERVES ; ATLAS-020/021 CLOSED au périmètre fonctionnel exercé ; étape interne N08 READY TO RESUME — GO MORRIS donné, non encore exécutée.** Campagne intégrée N08 IN PROGRESS ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Morris confirme le 18/12/2026 la réactivité et le retour de l'activité progressive pendant la préparation des réponses et la production du bilan en RECETTE. Il accepte le petit délai d'initialisation restant, décide la clôture N07 et des deux anomalies correspondantes, et autorise la reprise N08 après consolidation Git. Aucun seuil technique n'est déclaré atteint par cette décision ; l'objectif d'ouverture froide de 500 ms reste non démontré et n'est plus un blocage de la campagne selon cette réception fonctionnelle.
+
+Candidat reçu : [`d46037e098d6da055d0decf768246dc30fe4ec43`](https://github.com/mcleland147/sfia-workspace/commit/d46037e098d6da055d0decf768246dc30fe4ec43), arbre `e84829118f58bb19aee4e75fee9f386d8850d21c`, RECETTE `:3200`, BUILD_ID `ROlTvDnF_ksiq3gmUVQwK`, schéma 033, Cursor LIVE, GitHub REAL selon le [handoff de livraison du 18/12 à 14h35](https://github.com/mcleland147/sfia-workspace/blob/c01264f51d829357a41805915ed2388df8bd2d3a/sfia-review-handoff/latest-chatgpt-review.md). [Preuves techniques du correctif](https://github.com/mcleland147/sfia-workspace/tree/d46037e098d6da055d0decf768246dc30fe4ec43/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/evidence/bilan-read-performance/2026-12-18-progressive-activity). Le Git distant et les chemins de code du suivi ont été relus ; runtime, DB et worktree local NON OBSERVÉS directement par ChatGPT.
+
+| Sujet | État courant |
+|---|---|
+| ATLAS-020 | CLOSED — réception fonctionnelle ; cible froide 500 ms et coût GitHub non requalifiés. |
+| ATLAS-021 | CLOSED — restitution progressive LIVE acceptée en usage ; chronomètre et délai exact non mesurés. |
+| N07 | CLOSED BY MORRIS WITH CARRIED RESERVES — bilan et vérifications Git restituées par Nora jugés satisfaisants au périmètre exercé. |
+| N08 interne | READY TO RESUME — GO Morris après consolidation ; non exécutée. |
+
+**Réserves non effacées :** ATLAS-019 (inventaire), ATLAS-011/018 et réconciliation historique Atlas V2 (#710), réserves N01–N06, handoffs métier INCOMPLETE, activité historique `tcmd_8a2d6b9d`, profondeur/initiative et B1 au seul périmètre exercé ; B2 (allocation cognitive adaptative) reste ouvert. Aucune réception exhaustive N05/N06 n'est déduite. Les mesures d'ouverture froide, délai exact jusqu'au premier événement, affichage/arrêt du chronomètre, coût GitHub REAL, montée en charge et régression exhaustive ne sont pas requalifiés.
+
+**Reprise N08 :** continuer dans Atlas depuis le bilan existant, « En discuter avec Nora » ; vérifier le brouillon et la référence jointe sans envoi automatique ; reprendre en nouvelle session si utile ; introduire une contrainte nouvelle, demander la suite/révision ou prochaine mission, vérifier conservation des acquis et décisions, nouvelles versions/filiations et absence de réutilisation d'ancien mandat, dispatch ou effet parasite. Vérifier trajectoire, Journal, fermeture/ouverture du cycle selon le besoin et restitutions LIVE/FinOps. Comparer tâches simples de début/fin, consolider les verdicts, réserves et critères de sortie ; aucune mutation métier supplémentaire sans autorité applicable. N08 clôt le parcours nominal si reçu, pas automatiquement la qualification globale, ML5/R5 ni R6.
+
+Voir le [checkpoint courant de campagne](https://github.com/mcleland147/sfia-workspace/blob/fix/next-git-native-capabilities/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md#checkpoint-n07--clôture-morris-et-reprise-n08--18-décembre-2026) pour les preuves et limites. Mandat D1 Morris du 18/12 : synchronisation factuelle des quatre documents de suivi (campagne Atlas, cadrage correctif, dossier de qualification intégrée, checkpoint Roadmap) sur `fix/next-git-native-capabilities`, base vérifiée `d46037e098d6da055d0decf768246dc30fe4ec43`. Main observé `2f075779b77af35524445ef643998c69caa745c5`, base commune `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` (48 commits devant / 2 derrière avant consolidation), aucune PR associée retournée. Aucun code, doctrine, runtime, effet Atlas, test, PR, merge, rebase, promotion ni adoption.
+
+## ÉTAT HISTORIQUE — 18/12/2026 — Atlas, réception cognitive N07 et suspension N08
 
 **Campagne intégrée N08 IN PROGRESS — étape interne N08 SUSPENDUE (blocages performances et activité LIVE)**. ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Aucune réception exhaustive N05/N06/N08, intégration Git produit, PR, merge ou promotion déduite.
 
