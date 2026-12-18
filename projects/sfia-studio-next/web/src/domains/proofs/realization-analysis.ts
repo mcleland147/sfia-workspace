@@ -420,6 +420,11 @@ export async function analyzePersistedRealization(input: {
   pilotId: string;
   projectId: string;
   attemptId: string;
+  /**
+   * Test seam for the provider boundary. Routes must not set it.
+   * The conductor and the tool producers stay real.
+   */
+  generateReply?: import("@/domains/conversation/run-nora-cognitive-turn").NoraCognitiveTurnInput["generateReply"];
 }): Promise<{
   attached: boolean;
   reason: string;
@@ -585,6 +590,7 @@ export async function analyzePersistedRealization(input: {
       attemptId: input.attemptId,
       snapshotRef: continuity.snapshotRef ?? snapshotRef,
     },
+    generateReply: input.generateReply,
   });
   const admission = classifyCognitiveAvisAdmission(reply);
   if (!admission.admit) {
