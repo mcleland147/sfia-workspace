@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 18/12/2026 — Conformité orchestration cognitive Nora (DEV local)
+## ÉTAT COURANT — 18/12/2026 — Réactivité des lectures de bilans (DEV)
+
+delivery_id ATLAS-BILAN-READ-PERFORMANCE-20261218. Macro-lot O1/O2/O3/O5/O6 sur `fix/next-git-native-capabilities`. Les résolutions de bilan, de tours et de dépôt Git sont mutualisées dans une frontière de requête qui se ferme avant le conducteur. Le contexte cognitif reprend la même rédaction que l'affichage, sans horloge d'activité. Étude d'index : plans déjà indexés, aucune migration. RECETTE non livrée et non mutée. ATLAS-020/021 restent ouverts : la cible froide de 500 ms n'est pas tenue à cause de la revalidation GitHub par requête ; le pré-conducteur Atlas passe d'environ 60 s à environ 1,1 s. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT HISTORIQUE — 18/12/2026 — Conformité orchestration cognitive Nora (DEV local)
 
 delivery_id N07-NORA-ORCHESTRATION-20261218. Sur `fix/next-git-native-capabilities` : suppression de `executeRealizationToolPlan`, des prélectures `conductRealizationAnalysis`, du parcours `d8-nora-*` et de l'injection de checklist D8 ; convergence de `analyzePersistedRealization` vers le conducteur commun avec indisponibilité explicite hors fournisseur LIVE ; correction projection activité `read_held_production` vs `git-file`. Chaîne gouvernée exécutée sur PostgreSQL synthétique :5436. L'avis passe par le conducteur réel avec le fournisseur simulé au bord du test. RECETTE non basculée dans ce cycle : le bilan navigateur a été composé, pas envoyé. N07 LIVE REQUALIFICATION PENDING. NO RELEASE.
 

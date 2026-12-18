@@ -64,3 +64,27 @@ Sources : [campagne Atlas](README.md), [dossier de qualification](../dossier-qua
 ATLAS-020/021 OPEN BLOCKING ; N07 cognitif ACCEPTED WITH RESERVES ; N08 interne SUSPENDUE ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.
 
 Suite : mandat Cursor SFIA v2.6 distinct, régularisation Git locale (le diagnostic n'avait pas résolu le commit documentaire 19a055627), construction intégrée, publication candidat DEV et handoff FULL, revue ChatGPT, gate Morris avant RECETTE, qualification LIVE et GO Morris avant reprise N08. Le GO documentaire ne vaut ni exécution technique ni promotion/PR/merge. Etat local NON OBSERVÉ par ChatGPT.
+
+## 6. Résultat d'implémentation — 18/12/2026
+
+La décision des sections 1 à 5 est inchangée. Le macro-lot ajoute des frontières de lecture, sans nouvelle persistance ni cache durable de droits.
+
+- O1 : `runWithRequestResolutionCache` borne la préparation du tour et la projection finale. Le conducteur n'est pas inclus dans cette frontière. Un changement de droit pendant le tour, y compris le crochet `beforeRead`, ouvre une nouvelle frontière.
+- O2 : un bilan, un instantané de tours et un verdict de dépôt sont réutilisés dans la frontière. Les sources CONSULTED/PARTIAL d'un bilan sont vérifiées en parallèle, avec un ensemble `visited` revendiqué avant le premier await.
+- O3 : `readRealizationBilanAvailability` ne renvoie pas le texte. L'absence de bilan s'arrête avant les contrôles de sources. La restriction reste celle de la lecture canonique.
+- O5 : `listMessagesForCognitiveContext` applique les mêmes masques et la même rédaction que l'affichage, sans horloge d'activité.
+- O6 : `gitRepositoryReadAuthorized` mutualise une référence dans la frontière. L'échec reste fail-closed pour cette frontière et est rejoué à la requête suivante.
+- O4 : les lectures de messages, tours, qualifications et activités utilisées ici sont déjà indexées. `EXPLAIN` sur RECETTE montre un Index Scan pour les tours d'une conversation. Aucun index nouveau. Aucune migration.
+
+Mesures RECETTE en lecture seule, après correctif, 3 échantillons, médiane :
+
+| Indicateur | Baseline | Après | Cible | Verdict |
+|---|---:|---:|---:|---|
+| Pré-conducteur Atlas (`listMessagesForCognitiveContext`, première lecture de la frontière) | 60,06 s | 1,06 s | ≤ 2 s | Tenue |
+| Messages suivants dans la même frontière | 1,23 s | 0,06 s | ≤ 500 ms | Tenue |
+| Ouverture froide `getOwnedProjectContext` | 1,19 s | 0,96 s | ≤ 500 ms | Non tenue |
+| Intervenio, 0 bilan, contexte cognitif | 0,05 s environ | 0,03 s | — | Pas de régression visible |
+
+La part froide restante est la revalidation GitHub exigée à chaque requête. La mutualiser au-delà de la requête conserverait un droit révoqué. Ce n'est pas fait.
+
+ATLAS-020 et ATLAS-021 restent OPEN. Le LIVE progressif n'est pas clos par ces mesures de service. N08 reste suspendue. NO RELEASE. NOT ADOPTED.

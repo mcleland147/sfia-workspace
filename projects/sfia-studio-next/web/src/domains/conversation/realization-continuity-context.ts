@@ -434,20 +434,8 @@ async function canonicalBilanAvailability(input: {
   projectId: string;
   attemptId: string;
 }): Promise<{ bilanAvailable: boolean; bilanFingerprint: string | null; bilanStateFingerprint: string | null }> {
-  const { readRealizationBilan } = await import("@/domains/proofs/realization-bilan");
-  const read = await readRealizationBilan(input);
-  if (!read.found || read.restricted || !("bilan" in read)) {
-    return {
-      bilanAvailable: false,
-      bilanFingerprint: read.found && read.restricted ? read.contentFingerprint : null,
-      bilanStateFingerprint: null,
-    };
-  }
-  return {
-    bilanAvailable: true,
-    bilanFingerprint: read.bilan.contentFingerprint,
-    bilanStateFingerprint: read.bilan.stateFingerprint,
-  };
+  const { readRealizationBilanAvailability } = await import("@/domains/proofs/realization-bilan");
+  return readRealizationBilanAvailability(input);
 }
 
 function empty(

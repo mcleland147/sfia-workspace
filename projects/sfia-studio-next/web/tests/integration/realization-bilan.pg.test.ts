@@ -36,12 +36,13 @@ import {
   consultRealizationBilan,
   fingerprintBilanAdmission,
   readRealizationBilan,
+  readRealizationBilanAvailability,
   recoverPersistedBilan,
   writeRealizationBilan,
 } from "@/domains/proofs/realization-bilan";
 import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
 import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
-import { listMessages, listTurnProjections, postUserMessageAndNora } from "@/domains/conversation/service";
+import { listMessages, listMessagesForCognitiveContext, listTurnProjections, postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { resolutionStats, runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
@@ -1473,5 +1474,60 @@ describe("canonical realization bilan", () => {
       return resolutionStats();
     });
     expect(again?.loads ?? 0).toBeGreaterThan(0);
+  });
+
+  it("reuses one canonical bilan assessment across repeated readers in the same boundary", async () => {
+    const world = await seed();
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      turnFence: await fenceFor(world),
+    });
+    expect(created.result).toBe("created");
+    const stats = await runWithRequestResolutionCache(async () => {
+      for (let index = 0; index < 12; index += 1) {
+        const view = await readRealizationBilan(world);
+        expect(view.found && !view.restricted).toBe(true);
+      }
+      const availability = await readRealizationBilanAvailability(world);
+      expect(availability.bilanAvailable).toBe(true);
+      expect(availability.bilanStateFingerprint).toEqual(expect.any(String));
+      expect(availability).not.toHaveProperty("synthesis");
+      return resolutionStats();
+    });
+    expect(stats?.reuses ?? 0).toBeGreaterThanOrEqual(12);
+    const fresh = await runWithRequestResolutionCache(async () => {
+      await readRealizationBilan(world);
+      return resolutionStats();
+    });
+    expect(fresh?.reuses ?? 0).toBe(0);
+  });
+
+  it("aligns cognitive context text with the display projection without activity clocks", async () => {
+    const world = await seed();
+    await db.insert(messages).values([
+      {
+        id: newId("msg"),
+        conversationId: world.conversationId,
+        role: "user",
+        content: "Question de continuité.",
+        status: "COMPLETE",
+        ordinal: 1,
+      },
+      {
+        id: newId("msg"),
+        conversationId: world.conversationId,
+        role: "assistant",
+        content: "Réponse conservée.",
+        status: "COMPLETE",
+        ordinal: 2,
+      },
+    ]);
+    const display = await listMessages(world.pilotId, world.preparationId);
+    const cognitive = await listMessagesForCognitiveContext(world.pilotId, world.preparationId);
+    expect(cognitive.map((message) => ({ id: message.id, content: message.content, status: message.status }))).toEqual(
+      display.map((message) => ({ id: message.id, content: message.content, status: message.status })),
+    );
+    expect(cognitive.every((message) => message.activityClosedAt == null)).toBe(true);
   });
 });

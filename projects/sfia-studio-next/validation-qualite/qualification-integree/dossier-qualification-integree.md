@@ -13,8 +13,8 @@ Candidat runtime reçu : `343bd8b60facc84e5d35e05eb527b0008c3196a9`, arbre `ec77
 | Réserve / anomalie | État au 18/12 | Sortie attendue |
 |---|---|---|
 | ATLAS-019 — inventaire de productions | OPEN, non bloquante pour N07 cognitif | Inventaire confronté aux trois fichiers exacts ; cause et restitution qualifiées. |
-| ATLAS-020 — latence applicative après bilans | OPEN BLOCKING | Diagnostic causal et mesures reproductibles ; réactivité requalifiée sans régression. |
-| ATLAS-021 — activité non visible progressivement | OPEN BLOCKING | Progression démontrée pendant un travail réel, sans perte ni duplication. |
+| ATLAS-020 — latence applicative après bilans | OPEN BLOCKING — correctif candidat | Lectures mutualisées par phase de requête. Cible 2 s du pré-conducteur tenue sur Atlas RECETTE en lecture seule. Cible 500 ms d'ouverture froide non tenue : revalidation GitHub par requête. |
+| ATLAS-021 — activité non visible progressivement | OPEN BLOCKING — cause pré-conducteur traitée | Chaîne réelle d'événement conservée. Affichage pendant un travail LIVE non requalifié par Morris. |
 
 **Réserves conservées.** Cause de l'activité historique `read_held_production` sur `tcmd_8a2d6b9d` non établie ; statut contractuel INCOMPLETE des handoffs métier non recalculé ; profondeur et initiative cognitive encore perfectibles. B1 : progrès prouvé sur le seul scénario exercé ; B2 : étude comparative allocation Luna/Terra/Sol distincte, non réalisée ici. Les réserves N01–N06, Git ATLAS-011/018 et la réconciliation historique Atlas V2 (#710) restent selon leur statut propre.
 

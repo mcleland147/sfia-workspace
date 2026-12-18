@@ -7,8 +7,11 @@ type ResolutionStore = {
 };
 
 /**
- * One map for the current request. A later request starts empty, so a revoked
- * right is seen again. This is not a durable permission cache.
+ * One map for the current request phase. A later request, or a new phase after a
+ * relevant change, starts empty, so a revoked right is seen again.
+ * Do not wrap a multi-minute cognitive turn in one boundary: open a boundary for
+ * the preparation reads, close it before the conductor, and open another for the
+ * final conversation projection. This is not a durable permission cache.
  */
 const store = new AsyncLocalStorage<ResolutionStore>();
 

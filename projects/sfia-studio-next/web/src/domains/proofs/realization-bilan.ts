@@ -239,7 +239,7 @@ function planContract(planJson: string): { contractId: string | null; contractVe
   }
 }
 
-export async function readRealizationBilan(input: { pilotId: string; projectId: string; attemptId: string }) {
+async function readRealizationBilanUncached(input: { pilotId: string; projectId: string; attemptId: string }) {
   const row = (
     await db
       .select()
@@ -274,6 +274,43 @@ export async function readRealizationBilan(input: { pilotId: string; projectId: 
     qualificationId: row.id,
     bilan: view.canonicalBilan,
     studioVerdict: view.studioJudgment?.verdict ?? null,
+  };
+}
+
+/**
+ * Canonical read. Within one request-resolution boundary the same attempt is assessed once.
+ * A later request starts empty, so a revoked right is seen again. This is not a durable cache.
+ */
+export async function readRealizationBilan(input: { pilotId: string; projectId: string; attemptId: string }) {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `bilan-read:${input.pilotId}:${input.projectId}:${input.attemptId}`,
+    () => readRealizationBilanUncached(input),
+  );
+}
+
+/**
+ * Metadata for continuity: existence, restriction and fingerprints.
+ * Does not return the canonical text. A missing bilan stops before access and source walks.
+ * Fingerprints of a restricted bilan stay those already returned by the canonical read.
+ */
+export async function readRealizationBilanAvailability(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<{ bilanAvailable: boolean; bilanFingerprint: string | null; bilanStateFingerprint: string | null }> {
+  const read = await readRealizationBilan(input);
+  if (!read.found || read.restricted || !("bilan" in read)) {
+    return {
+      bilanAvailable: false,
+      bilanFingerprint: read.found && read.restricted ? read.contentFingerprint : null,
+      bilanStateFingerprint: null,
+    };
+  }
+  return {
+    bilanAvailable: true,
+    bilanFingerprint: read.bilan.contentFingerprint,
+    bilanStateFingerprint: read.bilan.stateFingerprint,
   };
 }
 
@@ -761,6 +798,7 @@ async function sourceRefRestricted(
   if (attemptId) {
     if (attemptId === targetAttemptId) return false;
     if (visited.has(attemptId)) return false;
+    visited.add(attemptId);
     const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
     const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
     const sdkPiece = /:(?:sdk)(?:$|[:@])/.test(trimmed);
@@ -777,7 +815,7 @@ async function sourceRefRestricted(
         .limit(1)
     )[0];
     const nested = other ? parseBilan(other.markdown) : null;
-    if (nested && await derivedSourcesRestricted(nested, pilotId, projectId, attemptId, visited)) return true;
+    if (nested && await consultedSourcesRestricted(nested, pilotId, projectId, attemptId, visited, true)) return true;
     return false;
   }
   const git = /^git-(?:file|pdf|pr|pr-files|commit|repo):([^:@]+)/.exec(trimmed);
@@ -810,6 +848,38 @@ async function sourceRefRestricted(
   return true;
 }
 
+async function consultedSourcesRestricted(
+  bilan: RealizationBilan,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+  visited: Set<string>,
+  alreadyClaimed: boolean,
+): Promise<boolean> {
+  if (bilan.consulted == null) return false;
+  if (!alreadyClaimed) {
+    if (visited.has(targetAttemptId)) return false;
+    visited.add(targetAttemptId);
+  }
+  const sources = bilan.consulted.filter(
+    (source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL",
+  );
+  if (sources.length === 0) return false;
+  const verdicts = await Promise.all(
+    sources.map((source) =>
+      sourceRefRestricted(
+        source.ref,
+        pilotId,
+        projectId,
+        targetAttemptId,
+        visited,
+        source.versionOrSha,
+      ),
+    ),
+  );
+  return verdicts.some(Boolean);
+}
+
 async function derivedSourcesRestricted(
   bilan: RealizationBilan,
   pilotId: string,
@@ -817,14 +887,7 @@ async function derivedSourcesRestricted(
   targetAttemptId: string,
   visited: Set<string> = new Set(),
 ): Promise<boolean> {
-  if (bilan.consulted == null) return false;
-  if (visited.has(targetAttemptId)) return false;
-  visited.add(targetAttemptId);
-  for (const source of bilan.consulted) {
-    if (source.coverage !== "CONSULTED" && source.coverage !== "PARTIAL") continue;
-    if (await sourceRefRestricted(source.ref, pilotId, projectId, targetAttemptId, visited, source.versionOrSha)) return true;
-  }
-  return false;
+  return consultedSourcesRestricted(bilan, pilotId, projectId, targetAttemptId, visited, false);
 }
 
 export function heldSdkContentFingerprint(live: Record<string, unknown> | null | undefined): string | null {

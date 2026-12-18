@@ -47,6 +47,7 @@ import {
 import {
   dependentSelectionRestricted,
   attemptIdsIntroducedByStoredTurn,
+  loadConversationTurnSnapshots,
   maskDependentTurn,
   mergeMobilizedAttemptIds,
   redactRestrictedText,
@@ -55,6 +56,7 @@ import {
   withheldAssistantMessageIds,
   withheldDerivedStatements,
 } from "@/domains/knowledge/derived-consultation";
+import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import { getDocumentRevision, listDocuments } from "@/domains/document/service";
 import {
   admitDocumentCommand,
@@ -524,7 +526,11 @@ export async function probeSiblingOwnerEffects(input: {
   }
 }
 
-export async function listMessages(pilotId: string, preparationId: string) {
+async function projectConversationMessages(
+  pilotId: string,
+  preparationId: string,
+  options: { activityClocks: boolean },
+) {
   // READ ≠ COMMAND: listing must not dispatch Git or mutate effects.
   const ctx = await getPreparationContext(pilotId, preparationId);
   if (!ctx.conversation) return [];
@@ -533,35 +539,19 @@ export async function listMessages(pilotId: string, preparationId: string) {
     .from(messages)
     .where(eq(messages.conversationId, ctx.conversation.id))
     .orderBy(asc(messages.ordinal));
-  const turns = await db
-    .select({
-      id: conversationTurnCommands.id,
-      assistantMessageId: conversationTurnCommands.assistantMessageId,
-      status: conversationTurnCommands.status,
-      createdAt: conversationTurnCommands.createdAt,
-    })
-    .from(conversationTurnCommands)
-    .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
+  const turns = await loadConversationTurnSnapshots(ctx.conversation.id);
   const turnByAssistant = new Map(
     turns
       .filter((turn) => turn.assistantMessageId)
       .map((turn) => [turn.assistantMessageId as string, turn]),
   );
   let messageCloses = new Map<string, string>();
-  const messageTurnIds = [...turnByAssistant.values()].map((turn) => turn.id);
-  if (messageTurnIds.length > 0) {
+  if (options.activityClocks && turnByAssistant.size > 0) {
     try {
       const { readStampedActivityClock } = await import("./activity-projection");
-      const stamped = await db
-        .select({
-          id: conversationTurnCommands.id,
-          resultJson: conversationTurnCommands.resultJson,
-        })
-        .from(conversationTurnCommands)
-        .where(inArray(conversationTurnCommands.id, messageTurnIds));
-      for (const row of stamped) {
-        const clock = readStampedActivityClock(row.resultJson);
-        if (clock.closedAt) messageCloses.set(row.id, clock.closedAt);
+      for (const turn of turnByAssistant.values()) {
+        const clock = readStampedActivityClock(turn.resultJson);
+        if (clock.closedAt) messageCloses.set(turn.id, clock.closedAt);
       }
     } catch {
       messageCloses = new Map();
@@ -620,6 +610,19 @@ export async function listMessages(pilotId: string, preparationId: string) {
       ...activity,
     };
   });
+}
+
+/** Display projection: messages, restriction masking and activity clocks. */
+export async function listMessages(pilotId: string, preparationId: string) {
+  return projectConversationMessages(pilotId, preparationId, { activityClocks: true });
+}
+
+/**
+ * Cognitive context only. Same redaction and withheld replies as the display projection.
+ * Activity clocks are a display concern and are not loaded here.
+ */
+export async function listMessagesForCognitiveContext(pilotId: string, preparationId: string) {
+  return projectConversationMessages(pilotId, preparationId, { activityClocks: false });
 }
 
 /**
@@ -760,21 +763,9 @@ export async function lookupDurableTurnByClientKey(
 export async function listTurnProjections(pilotId: string, preparationId: string) {
   const ctx = await getPreparationContext(pilotId, preparationId);
   if (!ctx.conversation) return [];
-  const rows = await db
-    .select({
-      id: conversationTurnCommands.id,
-      assistantMessageId: conversationTurnCommands.assistantMessageId,
-      status: conversationTurnCommands.status,
-      createdAt: conversationTurnCommands.createdAt,
-      resultJson: conversationTurnCommands.resultJson,
-    })
-    .from(conversationTurnCommands)
-    .where(
-      and(
-        eq(conversationTurnCommands.conversationId, ctx.conversation.id),
-        eq(conversationTurnCommands.ownerPilotId, pilotId),
-      ),
-    );
+  const rows = (await loadConversationTurnSnapshots(ctx.conversation.id)).filter(
+    (row) => row.ownerPilotId === pilotId,
+  );
   const out = [];
   for (const row of rows) {
     if (!row.assistantMessageId || !row.resultJson) continue;
@@ -1640,13 +1631,16 @@ export async function postUserMessageAndNora(
     parseStructuredDossierComposerAttachment(content)?.attemptId ||
     null;
   if (hintedAttempt && ctx.project?.id) {
-    continuity = await resolveRealizationContinuityContext({
-      pilotId,
-      projectId: ctx.project.id,
-      attemptId: hintedAttempt,
-      observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
-      observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
-    });
+    const projectId = ctx.project.id;
+    continuity = await runWithRequestResolutionCache(() =>
+      resolveRealizationContinuityContext({
+        pilotId,
+        projectId,
+        attemptId: hintedAttempt,
+        observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+        observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+      }),
+    );
   }
   const clientTurnKey =
     opts?.clientTurnKey?.trim() ||
@@ -1857,25 +1851,30 @@ export async function postUserMessageAndNora(
   const pilotageEffectRecords: TurnPilotageEffect[] = [];
   let conversationalHumanDecisionCreated = false;
 
-  const existing = await listMessages(pilotId, preparationId);
-  if (hintedAttempt && ctx.project?.id) {
-    continuity = await resolveRealizationContinuityContext({
+  const refreshContinuity = async () =>
+    resolveRealizationContinuityContext({
       pilotId,
-      projectId: ctx.project.id,
-      attemptId: hintedAttempt,
+      projectId: ctx.project!.id,
+      attemptId: hintedAttempt!,
       observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
       observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
     });
-    if (continuityMutationHook.beforeRead) {
-      await continuityMutationHook.beforeRead();
-      continuity = await resolveRealizationContinuityContext({
-        pilotId,
-        projectId: ctx.project.id,
-        attemptId: hintedAttempt,
-        observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
-        observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
-      });
+  // Preparation boundary only. It closes before the conductor, so a long cognitive
+  // turn does not keep a stale authorization map.
+  const prep = await runWithRequestResolutionCache(async () => {
+    const loaded = await listMessagesForCognitiveContext(pilotId, preparationId);
+    if (!hintedAttempt || !ctx.project?.id || continuityMutationHook.beforeRead) {
+      return { loaded, continuity };
     }
+    return { loaded, continuity: await refreshContinuity() };
+  });
+  const existing = prep.loaded;
+  if (hintedAttempt && ctx.project?.id && continuityMutationHook.beforeRead) {
+    continuity = await runWithRequestResolutionCache(() => refreshContinuity());
+    await continuityMutationHook.beforeRead();
+    continuity = await runWithRequestResolutionCache(() => refreshContinuity());
+  } else {
+    continuity = prep.continuity;
   }
   const recentContext = selectRecentMessagesForContext(existing, reserved.userMessageId);
   const contextMessages = recentContext.included;

@@ -9,8 +9,8 @@
 | Sujet | État | Dépendance / prochain gate |
 |---|---|---|
 | ATLAS-019 — inventaire incomplet | OPEN, non bloquant pour N07 cognitif | Qualification propriétaire distincte ; exactitude cognitive ne vaut pas complétude d'inventaire. |
-| ATLAS-020 — latence après création de bilans | OPEN BLOCKING | Mesures et cause à établir avant contrat correctif. |
-| ATLAS-021 — absence de progression visible en cours de travail | OPEN BLOCKING | Localisation du délai et preuve LIVE progressive. |
+| ATLAS-020 — latence après création de bilans | OPEN BLOCKING — correctif candidat, non clos | Macro-lot O1/O2/O3/O5/O6 implémenté. Pré-conducteur Atlas ~1,1 s (cible 2 s). Ouverture froide encore au-dessus de 500 ms à cause de la revalidation GitHub par requête. |
+| ATLAS-021 — absence de progression visible en cours de travail | OPEN BLOCKING — goulot pré-conducteur traité, LIVE non clos | L'annonce d'activité est persistée après la préparation et avant le conducteur. Preuve navigateur LIVE réservée à Morris. |
 | Bilan / cognition | ACCEPTED WITH RESERVES, scénario exercé | Profondeur/initiative, activité historique `tcmd_8a2d6b9d` et statut INCOMPLETE des handoffs non résolus ; pas d'acceptation générale. |
 
 PERF-01 historique Procura accepté en usage seulement, métriques non mesurées ; le constat Atlas ne retire pas rétroactivement cette réception étroite. Le volet performances TRA-01 reste à instruire, notamment la question des requêtes/cache si les mesures l'identifient. Ne pas traiter les symptômes comme preuve de cause.

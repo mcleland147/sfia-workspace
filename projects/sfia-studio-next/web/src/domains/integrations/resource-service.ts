@@ -51,18 +51,28 @@ async function gateRead(pilotId: string, projectId: string, repositoryRef: strin
   return resolved.repo;
 }
 
-/** Local read right for a repository ref (owner/repo or internal id). Does not download file content. */
+/**
+ * Local read right for a repository ref (owner/repo or internal id). Does not download file content.
+ * Repeated checks of the same ref share one resolution inside the current request boundary only.
+ * A provider failure stays fail-closed for that boundary and is retried on the next request.
+ */
 export async function gitRepositoryReadAuthorized(input: {
   pilotId: string;
   projectId: string;
   repositoryId: string;
 }): Promise<boolean> {
-  try {
-    await gateRead(input.pilotId, input.projectId, input.repositoryId);
-    return true;
-  } catch {
-    return false;
-  }
+  const { cachedResolution } = await import("./request-resolution-cache");
+  return cachedResolution(
+    `git-read:${input.pilotId}:${input.projectId}:${input.repositoryId}`,
+    async () => {
+      try {
+        await gateRead(input.pilotId, input.projectId, input.repositoryId);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  );
 }
 
 /**

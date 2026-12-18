@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireStudioSession } from "@/domains/identity/session";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
+import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import { studioErrorResponse } from "@/lib/http-errors";
 import { emitObs, newRequestId } from "@/lib/observability";
 
@@ -9,7 +10,9 @@ export async function GET(_: Request, ctx: { params: Promise<{ preparationId: st
   try {
     const session = await requireStudioSession();
     const { preparationId } = await ctx.params;
-    const messages = await listMessages(session.pilotId, preparationId);
+    const messages = await runWithRequestResolutionCache(() =>
+      listMessages(session.pilotId, preparationId),
+    );
     return NextResponse.json({ messages, requestId });
   } catch (e) {
     const mapped = studioErrorResponse(e);
@@ -83,7 +86,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         requestId,
       },
     );
-    const messages = await listMessages(session.pilotId, preparationId);
+    const messages = await runWithRequestResolutionCache(() =>
+      listMessages(session.pilotId, preparationId),
+    );
     // Pass through factual flags from the turn — never force humanDecisionCreated=false.
     return NextResponse.json({
       ...result,

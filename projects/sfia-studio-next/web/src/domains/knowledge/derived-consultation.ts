@@ -225,6 +225,27 @@ async function recordedBilanRestrictedNow(pilotId: string, attemptId: string): P
   return isCanonicalBilanRestricted({ pilotId, projectId: attempt.projectId, attemptId });
 }
 
+/**
+ * Turn rows for one conversation, shared by message projection, turn projection and restriction walks
+ * inside the current request-resolution boundary. Outside a boundary each call reads again.
+ */
+export async function loadConversationTurnSnapshots(conversationId: string) {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(`conv-turn-snapshots:${conversationId}`, () =>
+    db
+      .select({
+        id: conversationTurnCommands.id,
+        assistantMessageId: conversationTurnCommands.assistantMessageId,
+        status: conversationTurnCommands.status,
+        createdAt: conversationTurnCommands.createdAt,
+        ownerPilotId: conversationTurnCommands.ownerPilotId,
+        resultJson: conversationTurnCommands.resultJson,
+      })
+      .from(conversationTurnCommands)
+      .where(eq(conversationTurnCommands.conversationId, conversationId)),
+  );
+}
+
 /** A turn whose own binding, an introduced source, or its recorded bilan can no longer be restituted. */
 export async function dependentSelectionRestricted(
   pilotId: string,
@@ -245,13 +266,7 @@ export async function withheldAssistantMessageIds(
   pilotId: string,
   conversationId: string,
 ): Promise<Set<string>> {
-  const turns = await db
-    .select({
-      assistantMessageId: conversationTurnCommands.assistantMessageId,
-      resultJson: conversationTurnCommands.resultJson,
-    })
-    .from(conversationTurnCommands)
-    .where(eq(conversationTurnCommands.conversationId, conversationId));
+  const turns = await loadConversationTurnSnapshots(conversationId);
   const verdict = new Map<string, boolean>();
   const masked = new Set<string>();
   for (const turn of turns) {
