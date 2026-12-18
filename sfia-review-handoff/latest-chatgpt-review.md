@@ -1,99 +1,128 @@
-# SFIA v2.6 Review Pack FULL — qualification technique ML5
+# SFIA v2.6 Review Pack FULL — livraison RECETTE du candidat 343bd8b60
 
 Date: 2026-12-18
-Mandat: Morris GO — QA / Recette — livraison RECETTE conditionnelle
-Candidat d'entrée: 55831348f851f24fad9bbb892d46eb465fc7cfd5 tree 4ad5026a6e98a7b2d8360ec7ed99114c83d21d0d
-Handoff précédent: b9d36794baf8d198b5262d6e27afc528d3c4c782 blob f1e69090bc1c7927bd3e8c21fc1c728044b76544
+Mandat: Morris GO « yep je fais tous les check en recette donc go »
+G5 révisé: la qualification naturelle du bilan est transférée à Morris en RECETTE. L'absence d'envoi LIVE en DEV ne bloque plus la livraison.
+Aucun fichier produit n'a été modifié dans ce cycle. Aucun nouveau commit produit.
 
 ## Git
 
-Entrée: fix/next-git-native-capabilities, propre, égal au distant 55831348f.
-Main: 2f075779b77af35524445ef643998c69caa745c5
-Candidat final: 343bd8b60facc84e5d35e05eb527b0008c3196a9
+Branche: fix/next-git-native-capabilities
+HEAD local = distant = 343bd8b60facc84e5d35e05eb527b0008c3196a9
 Tree: ec7729c117f265bce59f58729e56476a2c70c203
+Main: 2f075779b77af35524445ef643998c69caa745c5
 URL: https://github.com/mcleland147/sfia-workspace/commit/343bd8b60facc84e5d35e05eb527b0008c3196a9
-Push fast-forward vérifié. 5 fichiers. Le code produit ajouté est le passage optionnel du seam fournisseur déjà existant. Les routes ne le renseignent pas.
+Worktree de livraison, détaché à ce SHA: /Users/morris/Projects/sfia-wt-recette-343bd8b60
+Handoff précédent: 1ee9e76066b2b9da7278ba37497411707f4f53ad blob e7a88cf7d1619a7d8c9d571fa22abfcfc78f3a8f
 
-## Blocage CI précédent
+## Réconciliation de l'ancien runtime
 
-La suite avait été lancée avec DATABASE_URL sur le port 5433. Le garde `assertApprovedCiDatabaseUrl` refuse les ports 5433 et 5434, les bases opérateur, et n'accepte en local que `postgresql://ci@127.0.0.1:5436/sfia_studio_next_ci` avec `SFIA_CI_DATABASE_ISOLATION=synthetic` et `STUDIO_LANE=CI`.
+Le processus qui écoutait 3200 était le service launchd com.sfia.studio.next.recette.ml4d-ux004.
+Répertoire effectif: /Users/morris/Projects/sfia-wt-git-native-recette-d55b2aca2/projects/sfia-studio-next/web
+Ce worktree est propre. HEAD 5432b798c3ffeb284bfdacf74bbefba64e9715ef, tree 0e8b7845512908f78b8d643738ce12e68167c444, message « stop unfinished missions from blocking new effects ».
+BUILD_ID servi: Yi74NkfLAGLai9dAFf1TF, dans le .next de ce worktree.
+PID avant arrêt: 96973, parent 96950.
 
-Configuration retenue: `scripts/ci/postgres-resource.sh` crée le conteneur `sfia-studio-next-ci-pg`, image postgres:16-alpine, port 127.0.0.1:5436, rôle ci, base sfia_studio_next_ci, sans montage du disque utilisateur. Schéma appliqué par `scripts/ci/apply-schema.ts` (33 migrations, déclencheur d'intervention présent). Le garde n'a pas été modifié.
+Trois étiquettes ne concordaient pas:
+- Le SHA 6d1e7f16c cité dans les cycles précédents est la valeur SFIA_SOURCE_SHA du fichier d'environnement RECETTE. Ce commit n'est pas ancêtre du HEAD du worktree servi.
+- Le script de lancement écrasait cette valeur avec 45e4923822eba375cb1fd8eaa99f27a8dbff0c09.
+- Le binaire réellement servi est le .next co-localisé avec le worktree 5432b798.
 
-## Chaîne gouvernée
+La provenance exacte de la compilation Yi74Nkf par rapport à un commit n'est pas reconstituée au-delà de cette co-localisation. Le worktree, son .next et l'ancien script sont conservés pour le retour arrière.
 
-Commande: npx vitest run --config vitest.continuous-integration.config.ts
-Environnement: DATABASE_URL synthétique, BETTER_AUTH_SECRET préfixé synthetic-ci-, OPENAI_API_KEY vide.
-Résultat: 7 fichiers, 37 tests, 0 échec, 0 ignoré. Sortie 0. Durée environ 20,5 s.
-Fichiers: governed-chain, synthetic-session, database-isolation, gate-controls, cognitive-orchestration-boundary, product-integrity, held-production-access.
-Le script complet `qualify-local.sh` (copie isolée, npm ci, Playwright) n'a pas été exécuté.
+## Qualification canonique
 
-## Conducteur commun
+Commande: bash scripts/ci/qualify-local.sh
+Environnement: copie isolée, npm ci, PostgreSQL synthétique 127.0.0.1:5436, rôle ci, base sfia_studio_next_ci, lane CI.
+Durée: environ 396 s. Code de sortie: 0.
+Le répertoire de rapport n'existait pas au premier écrit du snapshot; le script a poursuivi. Les contrôles suivants sont passés.
+- Typecheck: typescript.txt vide, pas d'erreur.
+- Lint CI: eslint-ci.txt vide sous --max-warnings 0.
+- Secrets: secret_scan=pass.
+- Schéma: 33 migrations, latest 033, évolution 029 vers courant refusant un contrat sans intervention.
+- Vitest gouverné: 7 fichiers, 37 réussis, 0 échec, 0 ignoré.
+- Build de la copie: passé. Le BUILD DEV opérateur est resté p02xhHCMyjcqb5ufyTveg.
+- Playwright: 2 réussis, 0 échec, 10,6 s. Entrée CI et session synthétique.
 
-Nouveau test `cognitive-orchestration-boundary.test.ts`, 1 test, environ 1,8 s, sortie 0.
-Parcours réel: `analyzePersistedRealization` appelle `runNoraCognitiveTurn`.
-Frontière simulée: `generateReply`, seam de test, non branché par les routes.
-Opérations réelles dans le scénario: `readSdkOriginalReport`, `readGitCommit` scripté, `noteGitToolSource`.
-Preuves: executedOperation contient read_sdk_original_report, read_git_commit et read_git_file. Une référence seulement déclarée n'entre pas dans l'avis. Un fournisseur non LIVE donne COGNITIVE_PROVIDER_UNAVAILABLE. Une interruption donne COGNITIVE_TURN_INTERRUPTED et n'efface pas l'avis ensuite attaché. La reprise du même avis renvoie NORA_OPINION_ALREADY_ATTACHED.
-La chaîne gouvernée existante couvre aussi la reprise d'un travail cognitif et un tour de conversation via le conducteur réel.
+## Sauvegarde
 
-## Autres suites
+Fichier, hors Git: /Users/morris/.config/sfia-studio-next/recette/backups/sfia_next_recette_ml4-20261218T055039Z-pre-343bd8b60.dump
+Format: pg_dump custom. Taille: 3962886 octets.
+SHA-256: d8eeac006839513f619c31e78292b1e285df331559c22fc90f927471a53f51a3
+Table des matières pg_restore: 415 lignes. Pas de restauration destructive.
+Base: sfia_next_recette_ml4 sur 127.0.0.1:5434. Schéma: les relations realization_interventions et realization_continuity_operations existent. Aucune migration nouvelle. Les fichiers de migration du candidat et de l'ancien worktree sont les mêmes jusqu'à 033.
 
-Sur sfia_next_e2e, port 5433, après le commit de travail et avant publication:
-- activity-labels, cognitive-policy, consultation-evidence, realization-analysis-admission, c2b, finalization
-- 6 fichiers, 80 tests, 0 échec. Durée environ 24 s. Sortie 0.
-Build DEV `npm run qualify:start`: compilation, lint et types passés. BUILD_ID p02xhHCMyjcqb5ufyTveg.
+Comptages avant et après, identiques:
+projets 35, pilotes 170, préparations 205, contrats 25, tentatives 29, qualifications 10, handoffs 11, autorisations 18, activités Nora 2927, travaux cognitifs 121.
 
-## Navigateur DEV
+## Rollback
 
-Candidat servi: 343bd8b60, BUILD p02xhHCMyjcqb5ufyTveg, PID à l'écoute 23245, http://127.0.0.1:3100
-Projet C18 FixCP, tentative efx_0237b061-1b11-4ca2-b106-0b2a9d071504.
-Le suivi affiche « Réalisation refusée », « Aucune observation enregistrée », les restitutions en attente, et le bouton « Demander le bilan à Nora ».
-Le bouton ouvre le travail avec la réalisation jointe et le texte de demande dans le compositeur. Le message n'a pas été envoyé: l'envoi contacterait Nora en LIVE et consommerait le scénario réservé à Morris.
-La restitution d'un bilan produit n'a donc pas été observée dans le navigateur.
+1. Restaurer start-recette-ml5.sh depuis start-recette-ml5.sh.20261218T055320Z.pre-343bd8b60.bak, ou le plist depuis son bak horodaté du même instant.
+2. launchctl kickstart -k gui/$UID/com.sfia.studio.next.recette.ml4d-ux004
+3. L'ancien .next Yi74Nkf reste dans le worktree 5432b798.
+4. Ne restaurer le dump que si les données ont divergé. Elles n'ont pas divergé.
 
-## Gate RECETTE
+## Livraison
 
-G1 Chaîne Vitest gouvernée: PASS. Le wrapper Playwright complet: NON EXÉCUTÉ.
-G2 Conducteur commun: PASS sur le test de frontière.
-G3 PostgreSQL réalisation: PASS, 11 tests.
-G4 Non-régression ciblée: PASS sur les suites rejouées.
-G5 Navigateur: PARTIEL. Suivi et composition du bilan observés. Envoi et restitution non exécutés.
-G6 Régression bloquante: aucune dans les suites exécutées.
-G7 Documentation: roadmap et registre mis à jour. Pas de changement de doctrine.
-G8 Candidat distant: PASS, 343bd8b60.
-G9 DEV: PASS, build p02xhHCMyjcqb5ufyTveg, PID 23245.
-G10 Isolation RECETTE: la lane n'a pas été touchée.
-G11 Sauvegarde: non réalisée, parce que la livraison n'est pas engagée.
-G12 Changement structurant: non.
+Le service a été redémarré par launchd après mise à jour du script et du répertoire de travail.
+Processus: PID 33204, parent 33181, cwd du nouveau worktree.
+Adresse: http://127.0.0.1:3200
+BUILD_ID: O3TNWOhvwAjpvpjtNyILW
+SHA: 343bd8b60facc84e5d35e05eb527b0008c3196a9
+Tree: ec7729c117f265bce59f58729e56476a2c70c203
+Le script exporte SFIA_SOURCE_SHA_EXPLICIT=1 et ce SHA. Il conserve STUDIO_LANE=RECETTE, retire les fixtures, et charge l'environnement RECETTE existant.
+/login répond 200. La page affiche « Continuer avec GitHub » et n'offre pas l'accès de test DEV.
+Aucun message Nora, aucun bilan, aucune réalisation, aucune écriture Git métier.
 
-G5 n'est pas satisfait. La livraison RECETTE est bloquée. Aucune mutation RECETTE.
+## Capacités configurées, non exercées
 
-## RECETTE observée, non modifiée
+Nora: OPENAI_API_KEY présent, pas de fixture, pas de fournisseur simulé. Aucun appel effectué.
+GitHub: STUDIO_GITHUB_PROVIDER=real, identifiants d'application et clé privée présents. Aucun appel effectué.
+Cursor: SFIA_CURSOR_EFFECT_MODE=LIVE. Pas de CURSOR_API_KEY dans l'environnement. Le magasin de credentials fichier est présent. Aucun appel effectué.
+SFIA_REALIZATION_ANALYSIS_LIVE=1 reste dans le fichier d'environnement. Le code du candidat ne s'en sert plus pour choisir une substitution.
 
-Worktree servi: /Users/morris/Projects/sfia-wt-git-native-recette-d55b2aca2
-HEAD: 5432b798c3ffeb284bfdacf74bbefba64e9715ef
-BUILD_ID: Yi74NkfLAGLai9dAFf1TF
-PID: 96973, parent 96950, http://127.0.0.1:3200
-Le SHA 6d1e7f16c cité avant ce cycle n'est pas le HEAD de ce worktree.
+## DEV et STABLE
+
+DEV inchangé: PID 23245, BUILD p02xhHCMyjcqb5ufyTveg, SHA 343bd8b60, http://127.0.0.1:3100, /login 200.
+STABLE non touché. Aucune release, aucun tag, aucun merge.
+
+## Gates
+
+G1 qualification canonique: PASS
+G2 conducteur: preuves déjà acquises sur ce SHA, non rouvertes
+G3 PostgreSQL réalisation: preuves déjà acquises, 80 tests du cycle précédent
+G4 non-régression de la campagne canonique: PASS
+G5 smoke technique: page de login réelle. Navigation authentifiée laissée à Morris. Le bilan LIVE n'est plus un blocage.
+G6 régression bloquante: aucune
+G7 documentation: ce handoff. Pas de commit produit.
+G8 candidat distant: PASS
+G9 DEV préservé: PASS
+G10 isolation: bases, ports et worktrees distincts. PASS
+G11 sauvegarde: PASS avant bascule
+G12 changement structurant: aucun
+G13 identité: ancien runtime réconcilié avec limite sur l'étiquette SHA, nouveau runtime identifié. PASS
 
 ## KNOWN GAPS
 
-tcmd_8a2d6b9d: cause historique non établie.
-Statut contractuel INCOMPLETE d'un Review Handoff de réalisation: non recalculé.
+Cause de read_held_production sur tcmd_8a2d6b9d non établie.
+Statut contractuel INCOMPLETE des handoffs de réalisation non recalculé.
+Boucle native LIVE et qualité du bilan: à qualifier par Morris.
 
 ## Verdict
 
-GOVERNED CHAIN VITEST VERIFIED
-COMMON CONDUCTOR INTEGRATION VERIFIED
-POSTGRESQL REALIZATION SUITES VERIFIED
-DEV RUNTIME VERIFIED
+FULL TECHNICAL QUALIFICATION VERIFIED
+RECETTE RUNTIME IDENTITY RECONCILED
+RECETTE BACKUP VERIFIED
+RECETTE CANDIDATE DELIVERED
+RECETTE RUNTIME VERIFIED
+RECETTE DATA INTEGRITY VERIFIED
 PRODUCT CANDIDATE REMOTE VERIFIED
-DEV BROWSER QUALIFICATION PARTIAL
-RECETTE DELIVERY BLOCKED
 HANDOFF UPDATED — REMOTE VERIFIED
+DOUBLE DELIVERY COMPLETE
 ENV ROUTING COMPLETE
+READY FOR MORRIS RECETTE ACCEPTANCE
 
-Non prononcé: RECETTE CANDIDATE DELIVERED, N07 BEHAVIOR PROVEN, N07 ACCEPTED, ADOPTED. NO RELEASE.
+Non prononcé: N07 BEHAVIOR PROVEN, N07 ACCEPTED, ADOPTED. NO RELEASE.
+Trajectoire: R5 IN PROGRESS, ML5 OPEN, N07 LIVE REQUALIFICATION PENDING, N08 IN PROGRESS, R6 NOT STARTED, NOT ADOPTED.
 
-Prochain gate: Morris peut envoyer le bilan composé sur C18 FixCP, ou désigner une réalisation exploitable. Ensuite revue du candidat 343bd8b60 et décision de livraison RECETTE.
+Prochain gate: Morris sur http://127.0.0.1:3200, sans séquence imposée à Nora.
