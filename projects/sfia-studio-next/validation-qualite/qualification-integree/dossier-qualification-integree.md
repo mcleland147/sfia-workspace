@@ -18,10 +18,11 @@ Trajectoire validée : gate d'intégration candidat, puis consolidation en quatr
 - C — Performances, observabilité et FinOps : capitaliser TRA-01, corrélation, latences par phase, coûts, montée en charge, modèle demandé/appliqué si attestable ; pas de second ledger ni moteur concurrent.
 - D — Consolidation technique et qualification finale : réserves résiduelles, non-régressions, sécurité, autorité, reprise, cohérence documentaire et gates ; préparer sortie ML5/R5 puis entrée R6 distincte.
 
-Ordre de principe validé, dépendances et contrats d'acceptation à cadrer avant construction ; mutualiser instrumentation B/C et éviter doublons. Gate d'intégration : revue Git/risques/CI par Cursor, STOP pour GO Morris spécifique avant PR/merge/push projet. Aucun GO de construction A–D, promotion ou adoption. Mandat documentaire Morris : dossier campagne et Roadmap uniquement, branche candidate existante.
+Ordre de principe validé, dépendances et contrats d'acceptation à cadrer avant construction ; mutualiser instrumentation B/C et éviter doublons.
 
+**Gate d’intégration — GO Morris explicite du 18/12/2026 :** sur `fix/next-git-native-capabilities` vers `main`, Cursor exécute une seule chaîne conditionnelle : revue Git/risques, commit si nécessaire dans le périmètre autorisé, push candidat, PR, CI pré-merge, merge puis CI et vérification post-merge. Aucun nouveau GO intermédiaire si tous les contrôles passent ; STOP sur anomalie bloquante, divergence non expliquée, contrôle requis en échec ou changement hors mandat. Ce GO remplace l'attente de GO séparés pour cette seule intégration ; il ne modifie pas les gates généraux du SEF et ne concerne aucun effet métier Atlas. Aucun GO de construction A–D, promotion STABLE, suppression de branche, adoption ni clôture ML5/R5 ou entrée R6. Mandat documentaire ChatGPT D1 : correction factuelle des trois documents de suivi (Roadmap, dossier campagne et dossier transversal de qualification) sur la branche candidate, sans exécuter l'intégration technique. Les checkpoints historiques gardent leurs mandats et états à leur date.
 
-**Gate d’intégration :** GO Morris explicite du 18/12 pour une séquence Cursor unique conditionnelle : synchronisation, commit si nécessaire, push candidat, PR, CI pré-merge, merge, CI post-merge. STOP sur anomalie bloquante ou changement imprévu ; aucune promotion runtime ni clôture ML5/R5 induite. Voir [campagne](campagne-atlas/README.md) et [roadmap](../../governance/roadmap.md).
+Voir [campagne](campagne-atlas/README.md) et [roadmap](../../governance/roadmap.md).
 
 ## ÉTAT HISTORIQUE — 18/12/2026 — clôture N07 et reprise N08
 
