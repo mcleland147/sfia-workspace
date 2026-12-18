@@ -4,7 +4,7 @@
 |---|---|
 | Date d'ouverture du dossier | 15/12/2026 — Europe/Paris |
 | Programme | R5 / ML5 / N08 — boucle intégrée N01 à N08 |
-| Statut | IN PROGRESS — N04 Git accepté pour continuation avec réserves le 17/12 ; N05/N06 exercés, réception exhaustive non prononcée ; N07 CLOSED BY MORRIS WITH CARRIED RESERVES (18/12) ; ATLAS-020/021 CLOSED au périmètre fonctionnel reçu ; N08 interne READY TO RESUME — GO Morris donné, non encore exécutée ; ML5 OPEN |
+| Statut | N08 ACCEPTED WITH CARRIED RESERVES BY MORRIS — 18/12/2026 ; campagne nominale reçue ; ML5 OPEN |
 | Autorité de recette | Morris (Pilote dans Studio) |
 | Accompagnement et revue indépendante | ChatGPT ; Cursor intégrateur seulement pour les corrections produit autorisées |
 | Environnement principal | RECETTE — usage nominal LIVE/REAL |
@@ -12,6 +12,26 @@
 | Portée | Dossier opérationnel de suivi, non normatif ; aucun GO d'effet métier ou de promotion induit |
 
 **Point de reprise du 18/12** · [Clôture Morris N07 et reprise N08](#checkpoint-n07--clôture-morris-et-reprise-n08--18-décembre-2026). Le [checkpoint N04 du 17/12](#checkpoint-n04--réception-du-sous-parcours-git-et-reprise-de-campagne--17-décembre-2026), le [journal des essais et correctifs antérieurs](journal-essais-n08-20261216.md), le [prompt de reprise précédent](prompt-reprise-n08.md) et le [cadrage ATLAS-007](atlas-007-cadrage-correctif.md) restent historiques ; les indications d'environnement et d'avancement antérieures ne sont pas l'état courant.
+
+## Checkpoint courant — 18/12/2026 — réception N08 et trajectoire de consolidation
+
+**N08 ACCEPTED WITH CARRIED RESERVES BY MORRIS — campagne nominale ATLAS reçue ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**
+
+Morris valide la réception N08 et les quatre macro-lots de consolidation. Le candidat runtime reçu reste d46037e098d6da055d0decf768246dc30fe4ec43 ; base documentaire d6c2402e2f6891b8b35200254b45bdb893fbc65f. Main observé 2f075779b77af35524445ef643998c69caa745c5. Git local, DB et runtime non inspectés directement par ChatGPT pour cette réception.
+
+N08 : reprise depuis le bilan avec référence et brouillon sans envoi automatique ; nouvelle contrainte métier, réutilisation des acquis, décision « Préparer une première intervention maîtrisée » en vigueur (dec_c6a3fd52-8fa4-4d92-aad1-795505a726c8), nouvelle intervention et contrat V1 « Définir le socle opérationnel minimal d’Atlas » en préparation. Après rechargement : 4 interventions, 6 contrats, 6 versions, aucune tentative pour le nouveau contrat, 5 réalisations antérieures conservées ; cycle Architecture fonctionnelle toujours actif, étapes envisagées visibles. Pas de nouveau dispatch autorisé. Absence exhaustive d'effets parasites, rapprochement DB, comparaison contrôlée tâches simples début/fin et conformité exhaustive N05/N06 non attestés. Réception humaine avec réserves, non certification exhaustive.
+
+Registre : 004/010/020/021 clôturées au périmètre reçu ; 001/002/008/009 correctifs candidats à requalifier ; 012–017 implémentées selon rapports, qualification différée ; 003/005/006/007/011/018/019/022/023/024 ouvertes ou différées selon registre. Sous-observations et B1/B2 conservées. ATLAS-023 : cohérence des acquis à diagnostiquer, aucune perte de données déduite. Handoffs métier incomplets et inventaire 2/3 restent réserves. Aucun statut individuel modifié par cette réception.
+
+Performance : contrat N08 ~124 s dont ~39–40 s avant première activité visible ; durée totale acceptable selon Morris, cause du délai initial inconnue. Distinguer travail utile, attente fournisseur, préparation contexte, orchestration et projection ; mesurer par type de tâche et croissance du projet, sans exposer de raisonnement privé ni inventer d'activité. Luna Medium admis sur cinq observations, modèle appliqué non attesté ; adaptation non démontrée. Cible froide 500 ms non démontrée. Pas de réouverture automatique ATLAS-020/021.
+
+Trajectoire validée : gate d'intégration candidat, puis consolidation en quatre macro-lots internes à ML5 (pas de nouveaux jalons) :
+- A — Fiabilisation de la conduite et des restitutions métier : Journal, acquis, trajectoire, versions, intégrité des publications, complétude résultats/bilans. Priorité haute proposée ; diagnostic causal et qualification des correctifs existants avant nouveaux changements.
+- B — Pertinence et allocation des ressources cognitives : proportionnalité, adaptation modèle/effort, délégation, profondeur et réutilisation ; aucune diversification forcée.
+- C — Performances, observabilité et FinOps : capitaliser TRA-01, corrélation, latences par phase, coûts, montée en charge, modèle demandé/appliqué si attestable ; pas de second ledger ni moteur concurrent.
+- D — Consolidation technique et qualification finale : réserves résiduelles, non-régressions, sécurité, autorité, reprise, cohérence documentaire et gates ; préparer sortie ML5/R5 puis entrée R6 distincte.
+
+Ordre de principe validé, dépendances et contrats d'acceptation à cadrer avant construction ; mutualiser instrumentation B/C et éviter doublons. Gate d'intégration : revue Git/risques/CI par Cursor, STOP pour GO Morris spécifique avant PR/merge/push projet. Aucun GO de construction A–D, promotion ou adoption. Mandat documentaire Morris : dossier campagne et Roadmap uniquement, branche candidate existante.
 
 ## 1. Finalité, contexte et périmètre
 
@@ -92,7 +112,7 @@ N01–N08 sont les étapes internes de la campagne Atlas, toutes initialement NO
 | N05 | EXERCISED — réception exhaustive non prononcée | Contrat préparé pour la réalisation Atlas ; écart contractuel relevé au bilan N07 ; pas de nouveau verdict de conformité du contrat. |
 | N06 | REAL EFFECT OBSERVED — réception exhaustive non prononcée | Trois livrables au [commit 928d4eed](https://github.com/mcleland147/sfia-workspace/commit/928d4eedac33b9bfcb309b48834de6e43af7479a) ; réalisation reprise dans le bilan efx_7bf027dd. Pas de nouvelle réception de l'ensemble des critères N06. |
 | N07 | CLOSED BY MORRIS — ACCEPTED WITH CARRIED RESERVES — 18/12 | BEHAVIOR PROVEN au périmètre exercé ; bilan cognitif et activité progressive reçus ; ATLAS-019 et réserves indépendantes maintenues au checkpoint §7. |
-| N08 | READY TO RESUME — GO MORRIS donné | Après cette consolidation documentaire, poursuivre depuis le bilan existant ; aucune réception N08 ni clôture globale prononcée. |
+| N08 | ACCEPTED WITH CARRIED RESERVES BY MORRIS — 18/12/2026 | Boucle de continuité exercée, décision et nouveau contrat V1 conservés après rechargement ; limites et réserves au checkpoint courant. |
 
 ## 5. Sous-parcours Git direct — extension explicite
 
