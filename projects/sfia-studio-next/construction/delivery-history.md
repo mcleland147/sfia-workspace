@@ -1,6 +1,6 @@
 ## ÉTAT COURANT — 23/12/2026 — Livraison RECETTE du candidat A
 
-delivery_id ML5-CONSOLIDATION-A-RECETTE-20261223. Candidat documentaire `e6a5c3165ba128f53049b2efbe18c35827b2b001`, code `96cad73c5748a0c952380426bad0ff901e9f2f85`, arbre web `7d16e857159e06d583fbece467c653753bd4d84c`. DEV :3100 build `uXjN17GfZ4GUBYD8xT-pz`. RECETTE :3200 build `0gAcPGvtbavOGgTGtRLh_`, worktree `sfia-wt-recette-96cad73c5`. Schéma 033. Compteurs métier inchangés. Sauvegarde `recette-pre-ml5-a-20261223T104525Z.dump`. Manifeste `exploitation/manifestes/ml5-consolidation-a-recette-manifest-20261223.md`. Réception Morris en attente. NO RELEASE. NOT ADOPTED.
+delivery_id ML5-CONSOLIDATION-A-RECETTE-20261223. Candidat `a05aadd083fe675b3875abc9886059374ad33bb2`, code `96cad73c5748a0c952380426bad0ff901e9f2f85`, arbre web `7d16e857159e06d583fbece467c653753bd4d84c`. DEV :3100 build `uXjN17GfZ4GUBYD8xT-pz`. RECETTE :3200 build `R2eY82aR3MIKmlefhAGzL`, worktree `sfia-wt-recette-96cad73c5`. Schéma 033. Compteurs métier inchangés. Sauvegarde `recette-pre-ml5-a-20261223T104525Z.dump`. Manifeste `exploitation/manifestes/ml5-consolidation-a-recette-manifest-20261223.md`. Réception Morris en attente. NO RELEASE. NOT ADOPTED.
 
 ## ÉTAT PRÉCÉDENT — 23/12/2026 — Consolidation du candidat A
 
