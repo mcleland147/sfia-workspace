@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 23/12/2026 — activité LIVE et délai initial
+## Checkpoint courant — 23/12/2026 — robustesse de la nomenclature LIVE
+
+**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** L'enrichissement du titre ne bloque plus une consultation autorisée. Le budget n'est plus recrédité après une lecture déjà réglée. Sans titre propriétaire, la projection affiche la nature de l'opération, pas le libellé générique de Nora. Le diagnostic de latence reste CAUSE PARTIALLY ESTABLISHED. CI locale PASS. Playwright ATLAS-007 non vert : l'historique d'activité n'est pas apparu.
+
+## Checkpoint précédent — 23/12/2026 — activité LIVE et délai initial
 
 **CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Le tour Atlas `tcmd_d3dfee57` a été identifié par `op_f385cc57`. La première activité détaillée est enregistrée 33,4 s après l'acceptation. Le client a identifié le tour en 0,8 s. Les 23,7 s avant le premier événement d'activité restent non découpées. Aucune correction de latence. Les consultations de bilan, rapport SDK et Review Handoff prennent le titre du contrat propriétaire. CI locale PASS. Playwright nommé toujours non vert.
 

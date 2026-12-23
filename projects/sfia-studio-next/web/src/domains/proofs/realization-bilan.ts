@@ -1757,3 +1757,28 @@ export async function readAttemptBusinessTitles(input: {
   }
   return found;
 }
+
+/** Observability only. A title lookup failure must not fail the owner read. */
+export async function observeAttemptBusinessTitle(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<string | null> {
+  try {
+    return await readAttemptBusinessTitle(input);
+  } catch {
+    return null;
+  }
+}
+
+export async function observeAttemptBusinessTitles(input: {
+  pilotId: string;
+  projectId: string;
+  attemptIds: string[];
+}): Promise<Map<string, string>> {
+  try {
+    return await readAttemptBusinessTitles(input);
+  } catch {
+    return new Map();
+  }
+}

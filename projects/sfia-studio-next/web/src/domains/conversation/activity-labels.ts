@@ -959,6 +959,9 @@ const TOOL_STEP_LABEL: Record<string, string> = {
   read_project_document_revision: "Consultation d'un document",
   compare_document_proposal: "Comparaison de versions",
   public_web_search: "Recherche publique",
+  list_project_realizations: "Identification des réalisations",
+  read_realization_bilan: "Consultation du bilan",
+  read_recorded_realization: "Consultation d'une réalisation",
 };
 
 const EFFORT_LABEL: Record<string, string> = {
@@ -1143,9 +1146,9 @@ const ACTION_BY_OPERATION: Record<string, string> = {
   compare_document_proposal: "Comparaison",
   list_project_git_sources: "Identification",
   list_project_contracts: "Identification",
-  list_project_realizations: "Identification",
+  list_project_realizations: "Identification des réalisations",
   read_realization_bilan: "Consultation du bilan",
-  read_recorded_realization: "Consultation",
+  read_recorded_realization: "Consultation d'une réalisation",
   list_git_directory: "Identification",
   public_web_search: "Recherche",
   search_project_resources: "Recherche",
@@ -1268,7 +1271,14 @@ function collapsedSourceTitle(
       ? `${verb} inaccessible — ${fitObject(blocked[0]!.text)}`
       : `${verb} inaccessible — ${blocked.length} sources`;
   }
-  if (blocked.length === 0 && open.length === 1) return `${verb} — ${fitObject(open[0]!.text)}`;
+  if (blocked.length === 0 && open.length === 1) {
+    const only = fitObject(open[0]!.text);
+    if (operation === "read_recorded_realization" && /^(rapport SDK|Review Handoff) — /.test(only)) {
+      return `Consultation du ${only}`;
+    }
+    if (operation === "list_project_realizations") return `Identification de la réalisation — ${only}`;
+    return `${verb} — ${only}`;
+  }
   if (blocked.length === 0 && open.length === 2) {
     return `${verb} — ${fitObject(open[0]!.text)}, ${fitObject(open[1]!.text)}`;
   }

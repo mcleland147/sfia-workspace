@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 23/12/2026 — activité LIVE et délai initial
+## ÉTAT COURANT — 23/12/2026 — robustesse de la nomenclature LIVE
+
+**CORRIGÉ — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Sur `b353fa0b`, une exception de titre faisait échouer la lecture et portait le budget de 20000 à 39319. Après correction, la lecture SDK reste restituée et le budget ne dépasse plus la valeur initiale. Sans titre, la projection affiche « Consultation du bilan ». CI locale PASS. Playwright ATLAS-007 non vert.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — activité LIVE et délai initial
 
 **DIAGNOSTIQUÉ — NOMENCLATURE CORRIGÉE — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Tour `tcmd_d3dfee57`, opération `op_f385cc57`. Première activité détaillée à +33,4 s. Identification client à +0,8 s. Découpage des 23,7 s de préparation non mesuré. Titres de consultation issus du contrat propriétaire. Tests unitaires et PostgreSQL ciblés PASS. CI locale PASS. Playwright ATLAS-007 non vert.
 

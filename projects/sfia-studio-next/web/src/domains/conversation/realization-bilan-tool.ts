@@ -7,7 +7,7 @@ import { z } from "zod";
 import { tool } from "@openai/agents";
 import { defineObservedReadTool } from "./activity-purpose";
 import { createHash } from "node:crypto";
-import { readAttemptBusinessTitle, readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
+import { observeAttemptBusinessTitle, readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
 import { chargeReturnedPayload, consumeConsultationCall, settleTextConsultation, type ConsultationBudget } from "./consultation-budget";
 import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
 
@@ -122,11 +122,18 @@ export async function readRealizationBilanPage(input: {
           contentFingerprint: read.contentFingerprint,
         });
       }
-      const businessTitle = await readAttemptBusinessTitle({
-        pilotId: input.pilotId,
-        projectId: input.projectId,
-        attemptId: input.attemptId,
-      });
+      let businessTitle: string | null = null;
+      if (input.journal) {
+        try {
+          businessTitle = await observeAttemptBusinessTitle({
+            pilotId: input.pilotId,
+            projectId: input.projectId,
+            attemptId: input.attemptId,
+          });
+        } catch {
+          businessTitle = null;
+        }
+      }
       const section = input.section ?? "index";
       if (section === "index") {
         recordToolSource(input.journal, {

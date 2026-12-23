@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 23/12/2026 — Activité LIVE du macro-lot A
+## ÉTAT COURANT — 23/12/2026 — Robustesse de la nomenclature LIVE
+
+delivery_id ML5-A-ACTIVITY-ROBUSTNESS-20261223. Titre d'activité non bloquant. Budget de consultation réglé une seule fois. Fallback de projection honnête. Latence inchangée, CAUSE PARTIALLY ESTABLISHED. CI locale PASS. Livraison RECETTE à constater après publication. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — Activité LIVE du macro-lot A
 
 delivery_id ML5-A-LIVE-ACTIVITY-RECETTE-20261223. SHA de construction `bcbd83a597e6567f026e9b8b3e3469ba9cf9e3ea`, arbre web `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1`. DEV build `8_ERFDrgwwH1iEPv25nfX`. RECETTE build de construction `7UaFZNcIuMpl2N8X38VW0`. Diagnostic du délai : CAUSE PARTIALLY ESTABLISHED. Manifeste `exploitation/manifestes/ml5-a-live-activity-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
 

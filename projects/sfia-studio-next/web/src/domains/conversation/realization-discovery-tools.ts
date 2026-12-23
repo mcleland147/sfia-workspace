@@ -18,7 +18,7 @@ import {
 import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
 import { declaredCommitGap, parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
 import { productionRefConsultable, resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
-import { readAttemptBusinessTitle, readAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
+import { observeAttemptBusinessTitle, observeAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
 import {
   chargeReturnedPayload,
   consumeConsultationCall,
@@ -126,11 +126,18 @@ export async function listProjectRealizations(input: {
     items: slice.map(realizationDiscoveryItem),
   });
   if (charged.coverage !== "DENIED") {
-    const titles = await readAttemptBusinessTitles({
-      pilotId: input.pilotId,
-      projectId: input.projectId,
-      attemptIds: slice.map((item) => item.attemptId),
-    });
+    let titles = new Map<string, string>();
+    if (input.journal) {
+      try {
+        titles = await observeAttemptBusinessTitles({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          attemptIds: slice.map((item) => item.attemptId),
+        });
+      } catch {
+        titles = new Map();
+      }
+    }
     for (const item of slice) {
       recordToolSource(input.journal, {
         kind: "REPORT",
@@ -265,6 +272,7 @@ export async function readRecordedRealization(input: {
     maxChars: input.maxChars,
     expectedSha256: input.expectedSha256,
   };
+  let budgetSettled = false;
   try {
     const reading =
       input.part === "sdk"
@@ -318,6 +326,7 @@ export async function readRecordedRealization(input: {
     const outer = JSON.stringify(payload).length;
     if (input.budget && outer > reserved) {
       refundConsultationChars(input.budget, reserved);
+      budgetSettled = true;
       const nextOffset = input.offset ?? 0;
       if (readingRecord.contentSha256) {
         noteConsultationBoundary(input.budget, {
@@ -340,6 +349,7 @@ export async function readRecordedRealization(input: {
     }
     const refund = Math.max(0, reserved - outer);
     refundConsultationChars(input.budget, refund);
+    budgetSettled = true;
     const observed = readingRecord.coverage === "PARTIAL"
       ? "PARTIAL"
       : readingRecord.coverage === "CONSULTED" || readingRecord.coverage === "COMPLETE"
@@ -347,13 +357,18 @@ export async function readRecordedRealization(input: {
         : readingRecord.coverage === "NOT_FOUND"
           ? "DISCOVERED"
           : "DENIED";
-    const businessTitle = observed === "DENIED"
-      ? null
-      : await readAttemptBusinessTitle({
+    let businessTitle: string | null = null;
+    if (observed !== "DENIED" && input.journal) {
+      try {
+        businessTitle = await observeAttemptBusinessTitle({
           pilotId: input.pilotId,
           projectId: input.projectId,
           attemptId: row.attemptId,
         });
+      } catch {
+        businessTitle = null;
+      }
+    }
     const partLabel =
       input.part === "sdk"
         ? "rapport SDK"
@@ -389,7 +404,7 @@ export async function readRecordedRealization(input: {
     }
     return { ...payload, charsCharged: Math.max(0, reserved - refund) };
   } catch (error) {
-    refundConsultationChars(input.budget, reserved);
+    if (!budgetSettled) refundConsultationChars(input.budget, reserved);
     throw error;
   }
 }
