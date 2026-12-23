@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 23/12/2026 — robustesse de la nomenclature LIVE
+## Checkpoint courant — 23/12/2026 — titres métier de l'activité Nora
+
+**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Le tour Atlas `tcmd_623ba413` a consulté le bilan, le rapport SDK et le Review Handoff de `efx_52ba341a`. Le contrat `tctr_2ec32c0a` porte le titre « Investigation de la chaîne d’autorité et des effets externes ». Les événements persistés avaient `title` nul. La fusion des sources ignorait un titre nouvellement attesté lorsque la même observation existait déjà sans titre. Après correction, une relecture restitue le titre propriétaire. CI locale PASS. Le parcours navigateur déterministe des titres est vert. Playwright ATLAS-007 reste non vert.
+
+## Checkpoint précédent — 23/12/2026 — robustesse de la nomenclature LIVE
 
 **CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** L'enrichissement du titre ne bloque plus une consultation autorisée. Le budget n'est plus recrédité après une lecture déjà réglée. Sans titre propriétaire, la projection affiche la nature de l'opération, pas le libellé générique de Nora. Le diagnostic de latence reste CAUSE PARTIALLY ESTABLISHED. CI locale PASS. Playwright ATLAS-007 non vert : l'historique d'activité n'est pas apparu.
 

@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 23/12/2026 — robustesse de la nomenclature LIVE
+## Checkpoint courant — 23/12/2026 — titres métier de l'activité
+
+**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. Le tour `tcmd_623ba413` n'a pas restitué le titre du contrat de `efx_52ba341a`. La cause est la fusion d'une observation déjà connue sans titre. Le correctif conserve le titre propriétaire lors de la relecture. Inventaire historique 2/3 conservé.
+
+## Checkpoint précédent — 23/12/2026 — robustesse de la nomenclature LIVE
 
 **CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. Une consultation autorisée reste restituable si le titre propriétaire est indisponible. Le budget de consultation n'est pas augmenté. Sans titre attesté, l'activité nomme l'opération sans reprendre le libellé générique de Nora.
 

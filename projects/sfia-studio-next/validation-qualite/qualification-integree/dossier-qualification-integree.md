@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 23/12/2026 — robustesse de la nomenclature LIVE
+## ÉTAT COURANT — 23/12/2026 — titres métier de l'activité Nora
+
+**CORRIGÉ — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Tour RECETTE `tcmd_623ba413`, durée 65,6 s. Le titre propriétaire existait et la résolution le retrouve. Le premier maillon de perte est la fusion du journal : une source déjà observée sans titre rejetait le titre attesté. Tests unitaires, PostgreSQL et navigateur déterministe PASS. CI locale PASS. Playwright ATLAS-007 non vert. Réception LIVE Morris en attente.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — robustesse de la nomenclature LIVE
 
 **CORRIGÉ — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Sur `b353fa0b`, une exception de titre faisait échouer la lecture et portait le budget de 20000 à 39319. Après correction, la lecture SDK reste restituée et le budget ne dépasse plus la valeur initiale. Sans titre, la projection affiche « Consultation du bilan ». CI locale PASS. Playwright ATLAS-007 non vert.
 
