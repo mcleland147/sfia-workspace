@@ -1,69 +1,574 @@
-# Review Pack FULL — ML5 A — robustesse de la nomenclature LIVE
+# Review Pack FULL — titres métier de l'activité Nora
 
-- Date : 2026-12-23 14:23 CET
-- Mandat : t345u
-- Cycle : SFIA v2.6 C08, qualification C09 intégrée
-- Profil : Critical
-- Review : Full
-- Handoff : required / publish-in-cycle
-- Branche : `fix/next-ml5-consolidation-a`
+Date : 2026-12-23 15:42 Europe/Paris.
+Mandat : t347u.
+Cycle : C08 Delivery / implémentation, qualification C09 intégrée.
+Typologie : INC.
+Profil : Critical.
+Review Pack : FULL.
+Review Handoff : required / publish-in-cycle.
 
-## Git Truth Check avant
+## Git
 
-- HEAD : `b353fa0bfc35922534a7f612a37e6545eefe0c6c`
-- Arbre web : `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1`
-- main : `a0f13d4ed805bed14b976f136f99fcaa4e52e417`
-- Handoff précédent : `b12ce89fbd635c62bc609502522a7f7cd7d61876`, blob `7328aed2a636e370397abe1a9e00626ed8cfec19`
-- Working tree : seulement `.tmp-sfia-review/` non suivi
+- Dépôt : mcleland147/sfia-workspace
+- Branche : fix/next-ml5-consolidation-a
+- HEAD initial : 875fa8dfaabd7f08d8d91a6d86fdf52b497f5630
+- SHA de construction : 1aa496310009f208c995245c77d03e225379da78
+- SHA documentaire final : 97666e5ffbeb9bb92d9dfba08bc794e3453e05ff
+- origin/main : a0f13d4ed805bed14b976f136f99fcaa4e52e417
+- Arbre web initial : 7634254c88433f07d02f19e82b9e5d181cbad06e
+- Arbre web final : 601e5a8c49ab6d0ba83453c2a7958a954bab2de9
+- Handoff précédent : 24a4dd2ec6f256a3acecf03469cdf6d28400295c
+- Ascendance : 875fa8df est ancêtre du candidat.
+- Fichiers staged initiaux : aucun.
+- Untracked initiaux : .tmp-sfia-review/ et projects/.tmp-sfia-review/
 
-## Git Truth Check après
+## Sources consultées
 
-- HEAD local et distant : `875fa8dfaabd7f08d8d91a6d86fdf52b497f5630`
-- Arbre : `e19044de1be12a1007e465bbfd0fcee5fa8151c4`
-- Arbre web : `7634254c88433f07d02f19e82b9e5d181cbad06e`
-- SHA de construction : `1b8c0315678b612243a4e9ebcb321cc53f997efb`
+- method/sfia-fast-track/core/sfia-cycle-routing-guide.md
+- prompts/templates/sfia-cycle-execution-template.md
+- method/sfia-fast-track/core/sfia-chatgpt-cursor-operating-model.md
+- method/sfia-fast-track/core/sfia-rules-and-guardrails.md
+- method/sfia-fast-track/documentation/capitalization/sfia-v2/sfia-v2.5-project-cycles-method-candidate.md
+- projects/sfia-studio-next/governance/SEF.md
+- projects/sfia-studio-next/governance/roadmap.md
+- projects/sfia-studio-next/governance/environnements-recette-et-promotions.md
+- projects/sfia-studio-next/governance/product-versioning.md
+- projects/sfia-studio-next/governance/product-naming-conventions.md
+- projects/sfia-studio-next/governance/decisions/2026-11-12-qualification-semantique-nora-mobilisation-capacites.md
+- projects/sfia-studio-next/governance/decisions/2026-12-05-exclusivite-cognitive-nora.md
+- projects/sfia-studio-next/governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md
+- projects/sfia-studio-next/governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md
+- projects/sfia-studio-next/architecture-technique/contrat-observabilite-transverse.md
+- projects/sfia-studio-next/construction/chantiers-actifs/fiabilisation-realisation-gouvernee/contrat-architecture-simplification-realisation.md
+- projects/sfia-studio-next/construction/delivery-history.md
+- projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
+- projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
+- projects/sfia-studio-next/exploitation/manifestes/ml5-a-activity-robustness-recette-manifest-20261223.md
+- Code de la chaîne listé au mandat, runtime RECETTE 875fa8df / build eQgPVokLNX4r5eR5Jbs9z
 
-## Écart 1 — enrichissement bloquant
+## Tour RECETTE
 
-Sur `b353fa0b`, `readRecordedRealization` et `listProjectRealizations` appelaient `readAttemptBusinessTitle` sans capture. Une exception injectée `title lookup failed` faisait échouer la lecture SDK et la liste. Après correction, l'appel passe par `observeAttemptBusinessTitle`, et l'appelant capture aussi une exception. La lecture autorisée reste restituée. Le titre absent reste absent.
+Tour nouveau, distinct de tcmd_d3dfee57 :
+- turn : tcmd_623ba413-621c-4855-abeb-7023bd9a756b
+- operation : op_a1e58495-29a3-446b-8d32-843e641ea707
+- conversation : conv_69fe437e-1820-4546-bb72-31e324109a8e
+- work : cgw_801a718f-3cec-4071-8814-1f774b1215ad
+- projet : Atlas / proj_c1cb3e41-24d3-4991-8418-2a6942d0863f
+- pilote : pilot_98a7a89e-ba00-42c6-84d5-680eff67b73c
+- début : 2026-12-23 13:51:02 UTC
+- durée : 65,63 s
+- tentative consultée : efx_52ba341a-a4cc-489c-addf-d5e06eb467e5
+- contrat : tctr_2ec32c0a-d1c8-41a6-926b-df94b062e2df version 1
+- titre propriétaire : Investigation de la chaîne d’autorité et des effets externes
 
-## Écart 2 — double crédit du budget
+## Diagnostic causal
 
-Reproduction sur `b353fa0b` : budget avant `20000`, après exception `39319`. La lecture avait déjà restitué la part inutilisée, puis le `catch` recréditait toute la réservation.
+Premier maillon de perte : F, observation enregistrée dans le journal.
 
-Correction : `budgetSettled` empêche un second remboursement après règlement. Après correction, l'exception injectée ne fait plus échouer la lecture, et le budget restant est inférieur à `20000` et non négatif.
+A. Tentative : efx_52ba341a. OK.
+B. Contrat : tctr_2ec32c0a v1. OK.
+C. Titre propriétaire présent. OK.
+D. Pièces : liste, bilan index et sections, rapport SDK, Review Handoff. OK.
+E. Résolution : readAttemptBusinessTitle retourne le titre propriétaire sur les données RECETTE. Le build servi contenait cette résolution. Rejeu des lecteurs sur un journal vide : titres présents.
+F. Journal du travail après le tour : title null sur bilan, SDK, handoff et liste. Premier écart.
+G. Événements persistés : detail.title null, summary « Consultation du bilan » / « Consultation d'une réalisation » / « Réalisation identifiée ».
+H. Payload public : title absent parce que persisté null.
+I. Projection client : sans nom de source.
+J. Interface Morris : « Consultation du bilan », « Consultée — Source ».
 
-## Écart 3 — fallback de projection
+Cause : mergeSourceObservations retournait l'observation antérieure inchangée lorsque couverture, notes, opération et version étaient identiques, même si un titre venait d'être attesté. Le travail cognitif Atlas reprenait des sources déjà enregistrées sans titre. onRecord persistait alors l'entrée fusionnée sans titre.
 
-Sur `b353fa0b`, sans source titrée, `projectActivityPresentation` affichait `Bilan Atlas`. Après correction, le même événement affiche `Consultation du bilan`. Quand le titre propriétaire arrive, le détail devient `Consultation du bilan — Investigation de la chaîne d'autorité`, avec la section.
+Reproduction avant correction : tests/unit/source-title-merge.test.ts, 2 échecs, titre reçu undefined.
 
-## Qualification
+## Matrice avant / après
 
-- Reproduction avant correction : fallback FAIL (`Bilan Atlas`), lecture SDK FAIL, liste FAIL, budget `20000` → `39319`
-- Après correction : `activity-title-fallback` 2 PASS, `activity-title-budget` 4 PASS, `attempt-business-title` 2 PASS, `activity-labels` 48 PASS
-- `realization-bilan.pg` 25 PASS en rejeu exclusif
-- `bilan-read-scale` PASS
-- `npm run ci:qualify` PASS, 37/37, schéma 033, exit 0
-- Playwright ATLAS-007 NON VERT : après envoi, `nora-activity-history` absent, timeout 120 s
-- DEV trajectoire `01`–`09`
+| Maillon | Attendu | Avant | Après, preuve déterministe |
+| --- | --- | --- | --- |
+| A tentative | efx_52ba341a | consultée | consultée |
+| B contrat | tctr_2ec32c0a v1 | associé | associé |
+| C titre propriétaire | Investigation de la chaîne d’autorité et des effets externes | présent | présent |
+| D pièce | bilan, SDK, handoff | consultées | consultées |
+| E résolution | titre exact | le résolveur retourne le titre | inchangé |
+| F journal | titre attesté | null après fusion | titre conservé |
+| G persistance | detail.title | null | titre persisté |
+| H API publique | title | absent | titre projeté |
+| I projection client | Consultation du bilan — titre | Consultation du bilan | titre nominal |
+| J interface | titre métier | Consultée — Source | historique et rechargement montrent le titre |
 
-## Runtime
+## Correction
 
-- DEV :3100, build `iZSI3LydRQ9mFD7Z6I7v9`, démarré avec `STUDIO_LANE=DEV` et `STUDIO_PORT=3100`
-- RECETTE :3200, SHA servi `875fa8dfaabd7f08d8d91a6d86fdf52b497f5630`, arbre web `7634254c88433f07d02f19e82b9e5d181cbad06e`, build `eQgPVokLNX4r5eR5Jbs9z`
-- `cursor=LIVE github=REAL lane=RECETTE`
-- Compteurs : 35 projets, 1235 messages, 132 documents, 6 publications
-- Sauvegarde `recette-pre-ml5-a-robust-20261223T131615Z.dump`, SHA-256 `ba69c37e64eecc7dd57234124ef6b732eba0a4b8af34447208b4679a4c176191`
+- investigation-state.ts : la fusion n'ignore plus un titre nouvellement attesté.
+- activity-labels.ts : plusieurs sections du même bilan gardent un seul titre métier.
+- nora-adapter.ts : parcours déterministe DEV/CI qui appelle les lecteurs propriétaires et le journal d'activité réel. Il ne s'exécute que si STUDIO_NORA_SIMULATED_PROVIDER=1 et STUDIO_LANE=DEV. Une fenêtre de 1,6 s laisse le poll d'activité observer le tour encore RUNNING. Ce n'est pas le chemin LIVE de RECETTE.
+
+## Tests
+
+- Reproduction avant correction : source-title-merge FAIL, titre undefined.
+- T01-T07, T09-T11 : activity-business-title-chain.pg.test.ts PASS ; attempt-business-title.pg.test.ts PASS.
+- T05 : activity-bilan-sections.test.ts PASS.
+- T08 : activity-business-titles.spec.ts PASS, fournisseur simulé, preuve DETERMINISTIC PROVEN. Activité RUNNING, historique et rechargement.
+- T09 : bilan réel found=true si la résolution de titre échoue ; fallback « Consultation du bilan ».
+- T10 : activity-title-budget.pg.test.ts PASS.
+- T12 : activity-labels.test.ts 48 PASS ; realization-bilan.pg.test.ts 25 PASS au rejeu complet du candidat.
+- CI : npm run ci:qualify PASS, schéma 033, :5436. Snapshot synthétique 91bcc60e9f950456efe827200556a39510fa94a6.
+- Typecheck CI PASS.
+- ATLAS-007 : FAIL préexistant, nora-activity-history absent. Même symptôme que le cycle précédent.
+- Un premier passage de realization-bilan a vu 2 échecs pendant que la base e2e était recréée. Le rejeu isolé du candidat est vert. Sur 875fa8df, le fichier complet a aussi échoué une fois sur le test d8 historique. Ce n'est pas retenu comme régression du correctif.
+
+## Captures
+
+- .tmp-sfia-review/activity-business-titles/01-history.png
+- .tmp-sfia-review/activity-business-titles/02-reload.png
+
+Les deux captures montrent « Consultation du bilan — Investigation de la chaîne d'autorité », « Consultation du rapport SDK — Investigation de la chaîne d'autorité » et « Consultation du Review Handoff — Investigation de la chaîne d'autorité ».
+
+## Identités servies
+
+- DEV :3100, SHA de construction 1aa49631, build dabUsEfqBjQ1jvHsNiAo_, login 200.
+- RECETTE :3200, worktree détaché sur 1aa49631, build jSjfPBdOmRG3eTzHw-2J9, login 200. Le commentaire HTML remplace le tiret par un underscore.
+- Compteurs RECETTE inchangés : projects 35, messages 1237, documents 132, publication refs 6.
+- Aucun appel Nora LIVE par Cursor.
+- SHA documentaire 97666e5f publié. RECETTE sert le build de construction.
 
 ## Réserves
 
-Latence CAUSE PARTIALLY ESTABLISHED. Playwright ATLAS-007 non vert. Six échecs d'intégration et quatre échecs C4 préexistants. Inventaire 2/3. ATLAS-005/011/018. LIVE/REAL à Morris. ML5 OPEN. R5 IN PROGRESS. NO RELEASE. NOT ADOPTED.
+- Latence CAUSE PARTIALLY ESTABLISHED. Tour 65,6 s, première activité détaillée observée par Morris à 00:28. Pas de comparaison contrôlée. Pas d'optimisation.
+- ATLAS-005, ATLAS-011, ATLAS-018, inventaire historique 2/3, réserves LIVE/REAL.
+- ATLAS-007 Playwright non vert.
+- Réception LIVE Morris en attente.
+- ML5 OPEN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 ## Verdict
 
-READY FOR MORRIS FINAL RECETTE ACCEPTANCE — CANDIDATE PUBLISHED AND DEPLOYED — WITH CARRIED RESERVES.
+READY FOR MORRIS FINAL RECETTE ACCEPTANCE — BUSINESS TITLES QUALIFIED — CANDIDATE PUBLISHED AND DEPLOYED — WITH CARRIED RESERVES.
 
-## Fichier créé — projects/sfia-studio-next/web/tests/integration/activity-title-budget.pg.test.ts
+Décision suivante attendue de Morris : rejouer le test LIVE RECETTE sur Atlas et accepter ou refuser la nomenclature des titres métier.
+
+## Diff investigation-state.ts et activity-labels.ts
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts b/projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts
+index f5d3e87be..be2c0a135 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts
+@@ -124,7 +124,8 @@ export function mergeSourceObservations(
+     (prior.executedOperation ?? "") === (incoming.executedOperation ?? "") &&
+     (prior.historicalCoverage ?? null) === (incoming.historicalCoverage ?? prior.historicalCoverage ?? null) &&
+     JSON.stringify(prior.ranges ?? []) ===
+-      JSON.stringify(unionObservedRanges(prior.ranges, incoming.ranges))
++      JSON.stringify(unionObservedRanges(prior.ranges, incoming.ranges)) &&
++    (prior.title ?? "") === (incoming.title || prior.title || "")
+   ) {
+     return sources;
+   }
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+index 4092a9c0b..424f9011b 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+@@ -1279,6 +1279,10 @@ function collapsedSourceTitle(
+     if (operation === "list_project_realizations") return `Identification de la réalisation — ${only}`;
+     return `${verb} — ${only}`;
+   }
++  if (operation === "read_realization_bilan" && blocked.length === 0) {
++    const names = [...new Set(open.map((item) => item.text))];
++    if (names.length === 1) return `${verb} — ${fitObject(names[0]!)}`;
++  }
+   if (blocked.length === 0 && open.length === 2) {
+     return `${verb} — ${fitObject(open[0]!.text)}, ${fitObject(open[1]!.text)}`;
+   }
+```
+
+## Diff nora-adapter.ts
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+index 442b1133e..244e62fc2 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
+@@ -2791,6 +2791,102 @@ async function runAttachmentQualification(
+   };
+ }
+ 
++/** DEV/CI deterministic consultation. It calls the owner readers and the live activity journal. */
++export const TITLE_QUALIFICATION_PROMPT =
++  "Consulte le bilan, le rapport SDK et le Review Handoff déjà enregistrés.";
++
++async function runTitleQualificationConsultation(
++  input: NoraGenerateInput,
++  generationId: string,
++  policy: CognitivePolicy,
++): Promise<import("./investigation-state").InvestigationSourceRef[]> {
++  const scope = input.toolScope;
++  if (!scope?.projectId || !scope.activityContext) return [];
++  const { createToolSourceJournal } = await import("./tool-source-journal");
++  const { appendActivityEvent } = await import("./activity-projection");
++  const { sourceActivityRecord } = await import("./activity-labels");
++  const { listProjectRealizations, readRecordedRealization } = await import("./realization-discovery-tools");
++  const { readRealizationBilanPage } = await import("./realization-bilan-tool");
++  const { listCursorAttempts } = await import("@/domains/execution/cursor-attempt-service");
++  const queue: Promise<unknown>[] = [];
++  const journal = createToolSourceJournal({
++    initialSources: input.priorSourceObservations,
++    onRecord: (entry) => {
++      const ctx = scope.activityContext;
++      if (!ctx) return;
++      const recorded = sourceActivityRecord(entry);
++      queue.push(
++        appendActivityEvent({
++          conversationId: ctx.conversationId,
++          turnCommandId: ctx.turnCommandId,
++          ownerPilotId: ctx.ownerPilotId,
++          generationId,
++          phase: `nora.source.${entry.kind.toLowerCase()}`,
++          nature: "OBSERVED",
++          status: recorded.status,
++          summary: recorded.summary,
++          detail: {
++            kind: entry.kind,
++            coverage: entry.coverage,
++            title: recorded.title,
++            ref: entry.ref,
++            operation: recorded.operation,
++            operationId: `${recorded.operation ?? "source"}:${entry.ref}`,
++            actor: "NORA",
++          },
++          sourceRef: entry.ref,
++          ownerToken: ctx.ownerToken,
++        }).catch(() => {
++          /* observational */
++        }),
++      );
++    },
++  });
++  const budget = createSharedToolBudget(policy.budgets);
++  const attempts = await listCursorAttempts({ pilotId: scope.pilotId, projectId: scope.projectId });
++  const attemptId = attempts[0]?.attemptId;
++  if (!attemptId) {
++    await Promise.all(queue);
++    return journal.observedThisTurn ?? [];
++  }
++  await listProjectRealizations({
++    pilotId: scope.pilotId,
++    projectId: scope.projectId,
++    journal,
++    budget,
++  });
++  for (const section of ["index", "synthesis", "analysis", "gaps", "impact", "recommendation"] as const) {
++    await readRealizationBilanPage({
++      pilotId: scope.pilotId,
++      projectId: scope.projectId,
++      attemptId,
++      section,
++      journal,
++      budget,
++    });
++  }
++  await readRecordedRealization({
++    pilotId: scope.pilotId,
++    projectId: scope.projectId,
++    attemptId,
++    part: "sdk",
++    journal,
++    budget,
++  });
++  await readRecordedRealization({
++    pilotId: scope.pilotId,
++    projectId: scope.projectId,
++    attemptId,
++    part: "handoff",
++    journal,
++    budget,
++  });
++  await Promise.all(queue);
++  // Keep the qualification turn open long enough for the browser activity poll.
++  await new Promise((resolve) => setTimeout(resolve, 1600));
++  return journal.observedThisTurn ?? [];
++}
++
+ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraGenerateResult> {
+   const generationId = newId("gen");
+ 
+@@ -2878,7 +2974,38 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
+   if (isDevLane() && process.env.STUDIO_NORA_SIMULATED_PROVIDER === "1") {
+     const { scriptedRealizationBilanFor } = await import("./realization-bilan-tool");
+     const scriptedTurn = scriptedContractTurnFor(input.userText);
++    const titleQualification =
++      input.userText.trim() === TITLE_QUALIFICATION_PROMPT
++        ? {
++            schemaVersion: "ml4c-sem-qual-v1" as const,
++            status: "QUALIFIED" as const,
++            goal: "Restituer les pièces déjà enregistrées",
++            projectIntention: "",
++            desiredOutcome: "",
++            initialScope: "",
++            proposedProjectName: "",
++            clarifications: [] as string[],
++            replyDraft: "Les pièces enregistrées ont été consultées. Le titre métier vient du contrat propriétaire.",
++            intents: [
++              {
++                id: "sim-title",
++                capabilityId: "d3.converse" as const,
++                mode: "EXPLAIN" as const,
++                summary: "Consultation",
++                parameters: {},
++                constraints: ["NO_EFFECT"],
++                dependsOn: [] as string[],
++                sourceEvidence: [] as string[],
++              },
++            ],
++            workDisposition: "COMPLETE" as const,
++          }
++        : null;
++    const observedTitleSources = titleQualification
++      ? await runTitleQualificationConsultation(input, generationId, policy)
++      : [];
+     const sim =
++      titleQualification ??
+       resolveProviderSimulatedQualification(input.userText) ??
+       (scriptedTurn
+         ? {
+@@ -3041,8 +3168,9 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
+               providerContacted: "NO",
+             },
+           ],
+-          toolCallsObserved: scriptedTurn?.production ? 1 : 0,
++          toolCallsObserved: titleQualification ? observedTitleSources.length : scriptedTurn?.production ? 1 : 0,
+           d4CharsReturned: 0,
++          observedToolSources: titleQualification ? observedTitleSources : undefined,
+           qualification: validated.value,
+           ...(scriptedTurn?.production
+             ? { cursorContractProduction: scriptedTurn.production }
+```
+
+## Diff documentaire
+
+```diff
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 0084bffb8..b26fbcb55 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,4 +1,8 @@
+-## ÉTAT COURANT — 23/12/2026 — Robustesse de la nomenclature LIVE
++## ÉTAT COURANT — 23/12/2026 — Titres métier de l'activité Nora
++
++delivery_id ML5-A-BUSINESS-TITLES-RECETTE-20261223. SHA de construction `1aa496310009f208c995245c77d03e225379da78`, arbre web `601e5a8c49ab6d0ba83453c2a7958a954bab2de9`. DEV build `dabUsEfqBjQ1jvHsNiAo_`. RECETTE build de construction `jSjfPBdOmRG3eTzHw-2J9`. Manifeste `exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
++
++## ÉTAT PRÉCÉDENT — 23/12/2026 — Robustesse de la nomenclature LIVE
+ 
+ delivery_id ML5-A-ACTIVITY-ROBUSTNESS-RECETTE-20261223. SHA de construction `1b8c0315678b612243a4e9ebcb321cc53f997efb`, arbre web `7634254c88433f07d02f19e82b9e5d181cbad06e`. DEV build `iZSI3LydRQ9mFD7Z6I7v9`. RECETTE build de construction `btFkqZx4A_TlUev0gv5RQ`. Manifeste `exploitation/manifestes/ml5-a-activity-robustness-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
+ 
+diff --git a/projects/sfia-studio-next/exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md b/projects/sfia-studio-next/exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md
+new file mode 100644
+index 000000000..778430118
+--- /dev/null
++++ b/projects/sfia-studio-next/exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md
+@@ -0,0 +1,58 @@
++# Manifeste ENV-01 — ML5 A titres métier — RECETTE — 2026-12-23
++
++`delivery_id`: ML5-A-BUSINESS-TITLES-RECETTE-20261223
++
++| Champ | DEV | RECETTE |
++| --- | --- | --- |
++| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
++| lane | DEV | RECETTE |
++| `source_branch` | `fix/next-ml5-consolidation-a` | idem |
++| SHA de construction | `1aa496310009f208c995245c77d03e225379da78` | idem |
++| `web_tree` de construction | `601e5a8c49ab6d0ba83453c2a7958a954bab2de9` | idem |
++| `build_id` observé à cette construction | `dabUsEfqBjQ1jvHsNiAo_` | `jSjfPBdOmRG3eTzHw-2J9` |
++| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-consolidation-a` | `/Users/morris/Projects/sfia-wt-recette-96cad73c5` |
++| Base | `sfia_next_dev` :5433 | `sfia_next_recette_ml4` :5434 |
++| Schéma | 033 | 033 |
++| Version | `0.0.0-dev` | `0.0.0-dev` |
++
++`source_repository`: `mcleland147/sfia-workspace`  
++`base_main_sha`: `a0f13d4ed805bed14b976f136f99fcaa4e52e417`  
++NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
++
++Le SHA documentaire qui contient ce manifeste peut être servi ensuite. L'arbre web doit rester `601e5a8c49ab6d0ba83453c2a7958a954bab2de9`. Le Review Handoff constate le SHA et le `build_id` réellement servis.
++
++## Rollback RECETTE
++
++| Objet | Valeur |
++| --- | --- |
++| SHA précédent | `875fa8dfaabd7f08d8d91a6d86fdf52b497f5630` |
++| BUILD précédent | `eQgPVokLNX4r5eR5Jbs9z` |
++| Sauvegarde PG | `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-a-titles-20261223T144136Z.dump` |
++| SHA-256 dump | `f7322286241c5b5bc8da43871c1654873c41bd2849d1efe5be5cbdc48e3df4a6` |
++| Script start sauvegardé | `/Users/morris/Projects/sfia-recette-backups/start-recette-ml5.sh.pre-1aa49631-20261223T144136Z` |
++
++## Compteurs RECETTE
++
++| Entité | Avant | Après |
++| --- | ---: | ---: |
++| projects | 35 | 35 |
++| messages | 1237 | 1237 |
++| documents | 132 | 132 |
++| document_publication_refs | 6 | 6 |
++
++Aucune migration. Aucune mutation métier. Aucun appel Nora LIVE déclenché par Cursor. Le compteur messages était déjà 1237 avant ce cutover, après le test LIVE de Morris.
++
++## Contrôles
++
++- `/login` RECETTE HTTP 200, build `jSjfPBdOmRG3eTzHw-2J9`, SHA `1aa496310009f208c995245c77d03e225379da78`.
++- `cursor=LIVE github=REAL lane=RECETTE`.
++- DEV :3100, build `dabUsEfqBjQ1jvHsNiAo_`.
++- CI locale :5436 PASS, schéma 033.
++- Démarrage DEV vérifié avec `STUDIO_LANE=DEV` et port 3100. RECETTE est restée sur :3200.
++
++## Réserves
++
++- Latence : CAUSE PARTIALLY ESTABLISHED.
++- Playwright ATLAS-007 non vert : `nora-activity-history` absent après envoi.
++- Réception LIVE Morris en attente.
++- Inventaire historique Atlas 2/3.
+diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
+index cc28eec23..2c8dd83a0 100644
+--- a/projects/sfia-studio-next/governance/roadmap.md
++++ b/projects/sfia-studio-next/governance/roadmap.md
+@@ -1,6 +1,10 @@
+ # SFIA Studio Next — Living Roadmap
+ 
+-## Checkpoint courant — 23/12/2026 — robustesse de la nomenclature LIVE
++## Checkpoint courant — 23/12/2026 — titres métier de l'activité Nora
++
++**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Le tour Atlas `tcmd_623ba413` a consulté le bilan, le rapport SDK et le Review Handoff de `efx_52ba341a`. Le contrat `tctr_2ec32c0a` porte le titre « Investigation de la chaîne d’autorité et des effets externes ». Les événements persistés avaient `title` nul. La fusion des sources ignorait un titre nouvellement attesté lorsque la même observation existait déjà sans titre. Après correction, une relecture restitue le titre propriétaire. CI locale PASS. Le parcours navigateur déterministe des titres est vert. Playwright ATLAS-007 reste non vert.
++
++## Checkpoint précédent — 23/12/2026 — robustesse de la nomenclature LIVE
+ 
+ **CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** L'enrichissement du titre ne bloque plus une consultation autorisée. Le budget n'est plus recrédité après une lecture déjà réglée. Sans titre propriétaire, la projection affiche la nature de l'opération, pas le libellé générique de Nora. Le diagnostic de latence reste CAUSE PARTIALLY ESTABLISHED. CI locale PASS. Playwright ATLAS-007 non vert : l'historique d'activité n'est pas apparu.
+ 
+diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
+index 644ac16ed..d042c00ca 100644
+--- a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
++++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
+@@ -1,6 +1,10 @@
+ # Atlas — Campagne de qualification intégrée finale
+ 
+-## Checkpoint courant — 23/12/2026 — robustesse de la nomenclature LIVE
++## Checkpoint courant — 23/12/2026 — titres métier de l'activité
++
++**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. Le tour `tcmd_623ba413` n'a pas restitué le titre du contrat de `efx_52ba341a`. La cause est la fusion d'une observation déjà connue sans titre. Le correctif conserve le titre propriétaire lors de la relecture. Inventaire historique 2/3 conservé.
++
++## Checkpoint précédent — 23/12/2026 — robustesse de la nomenclature LIVE
+ 
+ **CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. Une consultation autorisée reste restituable si le titre propriétaire est indisponible. Le budget de consultation n'est pas augmenté. Sans titre attesté, l'activité nomme l'opération sans reprendre le libellé générique de Nora.
+ 
+diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
+index 3c80a81cd..cdc799438 100644
+--- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
++++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
+@@ -1,6 +1,10 @@
+ # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
+ 
+-## ÉTAT COURANT — 23/12/2026 — robustesse de la nomenclature LIVE
++## ÉTAT COURANT — 23/12/2026 — titres métier de l'activité Nora
++
++**CORRIGÉ — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Tour RECETTE `tcmd_623ba413`, durée 65,6 s. Le titre propriétaire existait et la résolution le retrouve. Le premier maillon de perte est la fusion du journal : une source déjà observée sans titre rejetait le titre attesté. Tests unitaires, PostgreSQL et navigateur déterministe PASS. CI locale PASS. Playwright ATLAS-007 non vert. Réception LIVE Morris en attente.
++
++## ÉTAT PRÉCÉDENT — 23/12/2026 — robustesse de la nomenclature LIVE
+ 
+ **CORRIGÉ — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Sur `b353fa0b`, une exception de titre faisait échouer la lecture et portait le budget de 20000 à 39319. Après correction, la lecture SDK reste restituée et le budget ne dépasse plus la valeur initiale. Sans titre, la projection affiche « Consultation du bilan ». CI locale PASS. Playwright ATLAS-007 non vert.
+ 
+```
+
+## Fichier créé : projects/sfia-studio-next/web/tests/unit/source-title-merge.test.ts
+
+```
+import { describe, expect, it } from "vitest";
+import { mergeSourceObservations } from "@/domains/conversation/investigation-state";
+import { createToolSourceJournal, recordToolSource } from "@/domains/conversation/tool-source-journal";
+
+describe("source title merge", () => {
+  it("keeps a newly attested title when the prior observation is otherwise identical", () => {
+    const prior = {
+      kind: "REPORT" as const,
+      ref: "bilan:efx_1",
+      coverage: "DISCOVERED" as const,
+      notes: "INDEX",
+      executedOperation: "read_realization_bilan",
+      versionOrSha: null,
+    };
+    const merged = mergeSourceObservations([prior], {
+      ...prior,
+      title: "Investigation de la chaîne d'autorité",
+    });
+    expect(merged[0]?.title).toBe("Investigation de la chaîne d'autorité");
+  });
+
+  it("records the attested title on a journal seeded with the same untitled source", () => {
+    const journal = createToolSourceJournal({
+      initialSources: [
+        {
+          kind: "REPORT",
+          ref: "bilan:efx_1",
+          coverage: "DISCOVERED",
+          notes: "INDEX",
+          executedOperation: "read_realization_bilan",
+        },
+      ],
+    });
+    const seen: Array<string | null | undefined> = [];
+    journal.onRecord = (entry) => seen.push(entry.title);
+    recordToolSource(journal, {
+      kind: "REPORT",
+      ref: "bilan:efx_1",
+      coverage: "DISCOVERED",
+      title: "Investigation de la chaîne d'autorité",
+      notes: "INDEX",
+      executedOperation: "read_realization_bilan",
+    });
+    expect(journal.entries[0]?.title).toBe("Investigation de la chaîne d'autorité");
+    expect(seen).toEqual(["Investigation de la chaîne d'autorité"]);
+  });
+});
+
+```
+
+## Fichier créé : projects/sfia-studio-next/web/tests/unit/activity-bilan-sections.test.ts
+
+```
+import { describe, expect, it } from "vitest";
+import { projectActivityPresentation } from "@/domains/conversation/activity-labels";
+
+const title = "Investigation de la chaîne d'autorité";
+
+function section(sequence: number, name: string) {
+  return {
+    sequence,
+    phase: "nora.source.report",
+    status: "COMPLETED",
+    summary: `Consultation du bilan — ${title}`,
+    detail: {
+      kind: "REPORT",
+      coverage: "CONSULTED",
+      title,
+      ref: `bilan:efx_1:${name}`,
+      operation: "read_realization_bilan",
+      operationId: "read_realization_bilan:same",
+    },
+  };
+}
+
+describe("bilan section presentation", () => {
+  it("keeps one business title and names each consulted section", () => {
+    const view = projectActivityPresentation({
+      active: false,
+      events: [section(1, "synthesis"), section(2, "analysis"), section(3, "gaps")],
+    });
+    expect(view.steps).toHaveLength(1);
+    expect(view.steps[0]?.title).toBe(`Consultation du bilan — ${title}`);
+    expect(view.steps[0]?.details.map((detail) => detail.title)).toEqual([
+      `${title} — synthèse`,
+      `${title} — analyse`,
+      `${title} — écarts`,
+    ]);
+  });
+});
+
+```
+
+## Fichier créé : projects/sfia-studio-next/web/tests/integration/activity-business-title-chain.pg.test.ts
 
 ```
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -75,20 +580,39 @@ vi.mock("@/domains/proofs/realization-bilan", async (importOriginal) => {
   return {
     ...actual,
     observeAttemptBusinessTitle: vi.fn(actual.observeAttemptBusinessTitle),
-    observeAttemptBusinessTitles: vi.fn(actual.observeAttemptBusinessTitles),
   };
 });
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, pilots, preparations, realizationInterventions, technicalContracts } from "@/db/schema";
+import {
+  conversationTurnCommands,
+  conversations,
+  effectAttempts,
+  pilots,
+  preparations,
+  realizationHandoffs,
+  realizationInterventions,
+  technicalContracts,
+} from "@/db/schema";
 import { newId } from "@/lib/ids";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
 import { listProjectRealizations, readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
 import { readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
-import { observeAttemptBusinessTitle, observeAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
+import {
+  fingerprintBilanAdmission,
+  observeAttemptBusinessTitle,
+  readAttemptBusinessTitle,
+  writeRealizationBilan,
+} from "@/domains/proofs/realization-bilan";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
+import { sourceActivityRecord, projectActivityPresentation } from "@/domains/conversation/activity-labels";
+import { appendActivityEvent, listActivityEvents } from "@/domains/conversation/activity-projection";
+import type { InvestigationSourceRef } from "@/domains/conversation/investigation-state";
+
+const TITLE = "Investigation de la chaîne d'autorité";
+const OTHER_TITLE = "Investigation des situations dégradées";
 
 async function seedPilot(label: string) {
   const id = newId("pilot");
@@ -96,30 +620,35 @@ async function seedPilot(label: string) {
   return id;
 }
 
-async function seedAttempt(title: string) {
+async function seedWorld(title: string) {
   const pilotId = await seedPilot(title);
   const prep = await openOrCreatePreparation(pilotId);
   const projectName = `Projet ${newId("p")}`;
-  await updatePreview(pilotId, prep.id, projectName, "Budget titre");
+  await updatePreview(pilotId, prep.id, projectName, "Titre métier");
   const refreshed = (await db.select().from(preparations).where(eq(preparations.id, prep.id)))[0]!;
   const created = await createProjectCommand({
     pilotId,
     preparationId: prep.id,
     expectedCreationRevision: refreshed.creationRevision,
     projectName,
-    previewSummary: "Budget titre",
+    previewSummary: "Titre métier",
     idempotencyKey: newId("idem"),
   });
   if (!created.projectId) throw new Error(`project ${created.status}`);
+  const conversation = (
+    await db.select().from(conversations).where(eq(conversations.projectId, created.projectId))
+  )[0];
+  if (!conversation) throw new Error("conversation missing");
   const interventionId = newId("rint");
   await db.insert(realizationInterventions).values({
     id: interventionId,
     projectId: created.projectId,
     ownerPilotId: pilotId,
     title: "Intervention",
-    objective: "Budget",
+    objective: "Titre métier",
   });
   const contractId = newId("tctr");
+  const fingerprint = "c".repeat(64);
   await db.insert(technicalContracts).values({
     id: contractId,
     projectId: created.projectId,
@@ -127,10 +656,10 @@ async function seedAttempt(title: string) {
     interventionId,
     contractKey: newId("rctr"),
     version: 1,
-    fingerprint: "a".repeat(64),
-    status: "DRAFT",
+    fingerprint,
+    status: "READY",
     title,
-    instructionText: "Lire.",
+    instructionText: "Lire le contrat.",
   });
   const attemptId = newId("efx");
   await db.insert(effectAttempts).values({
@@ -140,192 +669,615 @@ async function seedAttempt(title: string) {
     kind: "CURSOR_EXECUTION",
     status: "COMPLETED",
     correlationKey: newId("corr"),
-    fingerprint: "b".repeat(64),
-    planJson: JSON.stringify({ contractId, effectProviderMode: "SCRIPTED" }),
+    fingerprint: "f".repeat(16),
+    planJson: JSON.stringify({
+      kind: "CURSOR_EXECUTION",
+      effectProviderMode: "SCRIPTED",
+      contractId,
+      contractVersion: 1,
+      contractFingerprint: fingerprint,
+    }),
     resultJson: JSON.stringify({
       sdkOriginalReport: { originalText: "Rapport SDK de qualification.", parseStatus: "ok" },
     }),
   });
-  return { pilotId, projectId: created.projectId, attemptId };
+  await db.insert(realizationHandoffs).values({
+    id: newId("rho"),
+    attemptId,
+    projectId: created.projectId,
+    pilotId,
+    contractId,
+    contractVersion: 1,
+    contractFingerprint: fingerprint,
+    status: "RECEIVED",
+    reportMarkdown: "Review Handoff de qualification.",
+    manifestJson: JSON.stringify({ filesCreated: [] }),
+    integrityHash: "hash-handoff",
+  });
+  return {
+    pilotId,
+    projectId: created.projectId,
+    preparationId: prep.id,
+    conversationId: conversation.id,
+    attemptId,
+    contractId,
+  };
 }
 
-describe("activity title enrichment budget (PG)", () => {
+async function recordBilan(world: Awaited<ReturnType<typeof seedWorld>>) {
+  const commandId = newId("tcmd");
+  const ownerToken = newId("own");
+  const write = {
+    operation: "create" as const,
+    synthesis: "Synthèse courte.",
+    analysis: "Analyse détaillée.",
+    gaps: "Une réserve.",
+    impact: "Impact limité.",
+    recommendation: "Poursuivre.",
+  };
+  await db.insert(conversationTurnCommands).values({
+    id: commandId,
+    conversationId: world.conversationId,
+    ownerPilotId: world.pilotId,
+    clientTurnKey: commandId,
+    requestFingerprint: commandId,
+    operationId: newId("op"),
+    status: "RUNNING",
+    ownerToken,
+    resultJson: JSON.stringify({
+      canonicalBilanOperation: {
+        commandId,
+        attemptId: world.attemptId,
+        operation: write.operation,
+        write,
+        fingerprint: fingerprintBilanAdmission({
+          attemptId: world.attemptId,
+          operation: write.operation,
+          write,
+        }),
+      },
+    }),
+  });
+  const written = await writeRealizationBilan({
+    pilotId: world.pilotId,
+    projectId: world.projectId,
+    attemptId: world.attemptId,
+    write,
+    turnFence: { commandId, ownerToken },
+    operationAnchor: commandId,
+  });
+  if (written.result !== "created") throw new Error(`bilan ${written.result}`);
+}
+
+async function consult(world: Awaited<ReturnType<typeof seedWorld>>, journal: ReturnType<typeof createToolSourceJournal>) {
+  const budget = { remainingCalls: 12, remainingChars: 40_000 };
+  const listed = await listProjectRealizations({
+    pilotId: world.pilotId,
+    projectId: world.projectId,
+    journal,
+    budget,
+  });
+  const index = await readRealizationBilanPage({
+    pilotId: world.pilotId,
+    projectId: world.projectId,
+    attemptId: world.attemptId,
+    section: "index",
+    journal,
+    budget,
+  });
+  const synthesis = await readRealizationBilanPage({
+    pilotId: world.pilotId,
+    projectId: world.projectId,
+    attemptId: world.attemptId,
+    section: "synthesis",
+    journal,
+    budget,
+  });
+  const analysis = await readRealizationBilanPage({
+    pilotId: world.pilotId,
+    projectId: world.projectId,
+    attemptId: world.attemptId,
+    section: "analysis",
+    journal,
+    budget,
+  });
+  const sdk = await readRecordedRealization({
+    pilotId: world.pilotId,
+    projectId: world.projectId,
+    attemptId: world.attemptId,
+    part: "sdk",
+    journal,
+    budget,
+  });
+  const handoff = await readRecordedRealization({
+    pilotId: world.pilotId,
+    projectId: world.projectId,
+    attemptId: world.attemptId,
+    part: "handoff",
+    journal,
+    budget,
+  });
+  return { listed, index, synthesis, analysis, sdk, handoff, budget };
+}
+
+function untitled(entries: InvestigationSourceRef[]): InvestigationSourceRef[] {
+  return entries.map((entry) => ({ ...entry, title: undefined }));
+}
+
+describe("business title chain (PG)", () => {
   beforeAll(() => {
     if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
   });
 
-  it("keeps an authorized SDK read and the exact budget when title lookup throws", async () => {
-    const world = await seedAttempt("Contrat budget");
-    vi.mocked(observeAttemptBusinessTitle).mockRejectedValueOnce(new Error("title lookup failed"));
-    const budget = { remainingCalls: 4, remainingChars: 20_000 };
-    const before = budget.remainingChars;
-    const journal = createToolSourceJournal();
-    let result: Awaited<ReturnType<typeof readRecordedRealization>> | null = null;
-    let thrown: unknown = null;
-    try {
-      result = await readRecordedRealization({
-        pilotId: world.pilotId,
-        projectId: world.projectId,
-        attemptId: world.attemptId,
-        part: "sdk",
-        budget,
-        journal,
-      });
-    } catch (error) {
-      thrown = error;
-    }
-    expect(thrown).toBeNull();
-    expect(result?.found).toBe(true);
-    expect(budget.remainingChars).toBeLessThanOrEqual(before);
-    expect(budget.remainingChars).toBeGreaterThanOrEqual(0);
-    const charged = before - budget.remainingChars;
-    expect(charged).toBeGreaterThan(0);
-    expect(charged).toBeLessThan(before);
-    expect(observeAttemptBusinessTitle).toHaveBeenCalled();
-  });
+  it("keeps owner titles from a real bilan, SDK report and handoff after a prior untitled observation", async () => {
+    const world = await seedWorld(TITLE);
+    const other = await seedWorld(OTHER_TITLE);
+    await db.update(effectAttempts).set({ projectId: world.projectId, pilotId: world.pilotId }).where(eq(effectAttempts.id, other.attemptId));
+    await db.update(technicalContracts).set({ projectId: world.projectId, pilotId: world.pilotId }).where(eq(technicalContracts.id, other.contractId));
+    await recordBilan(world);
 
-  it("keeps the realization list when title enrichment throws", async () => {
-    const world = await seedAttempt("Contrat liste");
-    vi.mocked(observeAttemptBusinessTitles).mockRejectedValueOnce(new Error("titles failed"));
-    const listed = await listProjectRealizations({
-      pilotId: world.pilotId,
-      projectId: world.projectId,
-      journal: createToolSourceJournal(),
-      budget: { remainingCalls: 2, remainingChars: 20_000 },
+    await expect(
+      readAttemptBusinessTitle({ pilotId: world.pilotId, projectId: world.projectId, attemptId: world.attemptId }),
+    ).resolves.toBe(TITLE);
+
+    const dry = createToolSourceJournal();
+    const first = await consult(world, dry);
+    expect(first.index.found).toBe(true);
+    expect(first.synthesis.found).toBe(true);
+    expect(first.sdk.found).toBe(true);
+    expect(first.handoff.found).toBe(true);
+
+    const journal = createToolSourceJournal({ initialSources: untitled(dry.entries) });
+    const before = 40_000;
+    const again = await consult(world, journal);
+    expect(again.index.found).toBe(true);
+    expect(again.synthesis.found).toBe(true);
+    expect(again.analysis.found).toBe(true);
+    expect(again.sdk.found).toBe(true);
+    expect(again.handoff.found).toBe(true);
+    expect(again.budget.remainingChars).toBeLessThanOrEqual(before);
+    expect(again.budget.remainingChars).toBeGreaterThanOrEqual(0);
+
+    const titles = journal.entries.map((entry) => entry.title ?? null);
+    expect(titles).toContain(TITLE);
+    expect(titles).toContain(OTHER_TITLE);
+    expect(titles).toContain(`rapport SDK — ${TITLE}`);
+    expect(titles).toContain(`Review Handoff — ${TITLE}`);
+
+    const turnId = newId("tcmd");
+    await db.insert(conversationTurnCommands).values({
+      id: turnId,
+      conversationId: world.conversationId,
+      ownerPilotId: world.pilotId,
+      clientTurnKey: turnId,
+      requestFingerprint: turnId,
+      operationId: newId("op"),
+      status: "COMPLETE",
+      ownerToken: newId("own"),
     });
-    expect(listed.coverage).not.toBe("DENIED");
-    expect(JSON.stringify(listed)).toContain(world.attemptId);
+    for (const entry of journal.observedThisTurn ?? []) {
+      const recorded = sourceActivityRecord(entry);
+      await appendActivityEvent({
+        conversationId: world.conversationId,
+        turnCommandId: turnId,
+        ownerPilotId: world.pilotId,
+        phase: `nora.source.${entry.kind.toLowerCase()}`,
+        nature: "OBSERVED",
+        status: recorded.status,
+        summary: recorded.summary,
+        detail: {
+          kind: entry.kind,
+          coverage: entry.coverage,
+          title: recorded.title,
+          ref: entry.ref,
+          operation: recorded.operation,
+          operationId: `${recorded.operation}:${entry.ref.startsWith("bilan:") ? "bilan" : entry.ref}`,
+        },
+        sourceRef: entry.ref,
+      });
+    }
+    const listedEvents = await listActivityEvents({ ownerPilotId: world.pilotId, turnCommandId: turnId });
+    const publicTitles = listedEvents.events.map((event) => event.detail.title ?? null);
+    expect(publicTitles).toContain(TITLE);
+    expect(publicTitles).toContain(`rapport SDK — ${TITLE}`);
+    expect(publicTitles).toContain(`Review Handoff — ${TITLE}`);
+
+    const presentation = projectActivityPresentation({
+      active: false,
+      events: listedEvents.events.map((event) => ({
+        sequence: event.sequence,
+        phase: event.phase,
+        status: event.status,
+        summary: event.summary,
+        detail: event.detail,
+        sourceRef: event.sourceRef,
+        createdAt: event.createdAt,
+      })),
+    });
+    const stepTitles = presentation.steps.map((step) => step.title);
+    expect(stepTitles.some((title) => title.includes(`Consultation du bilan — ${TITLE}`))).toBe(true);
+    expect(stepTitles.some((title) => title.includes(`Consultation du rapport SDK — ${TITLE}`))).toBe(true);
+    expect(stepTitles.some((title) => title.includes(`Consultation du Review Handoff — ${TITLE}`))).toBe(true);
+    const details = presentation.steps.flatMap((step) => step.details.map((detail) => detail.title));
+    expect(details.some((title) => title.includes("synthèse"))).toBe(true);
+    expect(details.some((title) => title.includes("analyse"))).toBe(true);
+    expect(details).toContain(OTHER_TITLE);
+
+    await expect(
+      listActivityEvents({ ownerPilotId: other.pilotId, turnCommandId: turnId }),
+    ).rejects.toThrow();
   });
 
-  it("keeps a bilan page when title lookup throws", async () => {
-    const world = await seedAttempt("Contrat bilan");
+
+  it("keeps a real bilan readable when title enrichment fails", async () => {
+    const world = await seedWorld(TITLE);
+    await recordBilan(world);
     vi.mocked(observeAttemptBusinessTitle).mockRejectedValueOnce(new Error("title lookup failed"));
+    const journal = createToolSourceJournal();
     const page = await readRealizationBilanPage({
       pilotId: world.pilotId,
       projectId: world.projectId,
       attemptId: world.attemptId,
-      section: "index",
+      section: "synthesis",
+      journal,
       budget: { remainingCalls: 2, remainingChars: 20_000 },
-      journal: createToolSourceJournal(),
     });
-    expect(page.found).toBe(false);
+    expect(page.found).toBe(true);
+    expect(journal.entries[0]?.title ?? null).toBeNull();
+    const recorded = sourceActivityRecord(journal.entries[0]!);
+    expect(recorded.summary).toBe("Consultation du bilan");
   });
 
-  it("records the budget left after a title exception on the starting path", async () => {
-    const world = await seedAttempt("Contrat mesure");
-    vi.mocked(observeAttemptBusinessTitle).mockRejectedValueOnce(new Error("title lookup failed"));
-    const budget = { remainingCalls: 4, remainingChars: 20_000 };
-    const before = budget.remainingChars;
-    let thrown = false;
-    try {
-      await readRecordedRealization({
-        pilotId: world.pilotId,
-        projectId: world.projectId,
-        attemptId: world.attemptId,
-        part: "sdk",
-        budget,
-        journal: createToolSourceJournal(),
-      });
-    } catch {
-      thrown = true;
-    }
-    expect(thrown).toBe(false);
-    expect(budget.remainingChars).toBeLessThan(before);
-    expect(budget.remainingChars).toBeGreaterThanOrEqual(0);
-    expect(before - budget.remainingChars).toBeLessThan(before);
+  it("does not reveal a foreign attempt title", async () => {
+    const owner = await seedWorld(TITLE);
+    const stranger = await seedPilot("Title-stranger");
+    await expect(
+      readAttemptBusinessTitle({
+        pilotId: stranger,
+        projectId: owner.projectId,
+        attemptId: owner.attemptId,
+      }),
+    ).resolves.toBeNull();
   });
 });
-
 ```
 
-## Fichier créé — projects/sfia-studio-next/web/tests/unit/activity-title-fallback.test.ts
+## Fichier créé : projects/sfia-studio-next/web/tests/e2e/activity-business-titles.spec.ts
 
 ```
-import { describe, expect, it } from "vitest";
-import { projectActivityPresentation } from "@/domains/conversation/activity-labels";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
-function engaged(operation: string, activityTitle: string) {
-  return {
-    sequence: 1,
-    phase: "nora.operation.engaged",
-    status: "RUNNING",
-    summary: activityTitle,
-    detail: {
-      operation,
-      operationId: `op-${operation}`,
-      activityTitle,
-      activityPurpose: "Consulter le résultat enregistré",
-    },
-  };
+const TITLE = "Investigation de la chaîne d'autorité";
+const PROMPT = "Consulte le bilan, le rapport SDK et le Review Handoff déjà enregistrés.";
+
+async function login(page: Page) {
+  await page.goto("/login");
+  if (!page.url().includes("/portfolio")) {
+    const button = page.getByRole("button", { name: "Pilote A (DEV)" });
+    if (await button.isVisible().catch(() => false)) await button.click();
+  }
+  await page.waitForURL("**/portfolio");
 }
 
-describe("realization activity fallback", () => {
-  it("does not present Nora's generic title as an attested owner title", () => {
-    const bilan = projectActivityPresentation({
-      active: true,
-      startedAt: "2026-12-23T11:49:05.157Z",
-      events: [engaged("read_realization_bilan", "Bilan Atlas")],
-    });
-    const sdk = projectActivityPresentation({
-      active: true,
-      startedAt: "2026-12-23T11:49:05.157Z",
-      events: [engaged("read_recorded_realization", "Rapport SDK Atlas")],
-    });
-    const listed = projectActivityPresentation({
-      active: true,
-      startedAt: "2026-12-23T11:49:05.157Z",
-      events: [engaged("list_project_realizations", "Réalisation Atlas")],
-    });
-    expect(bilan.steps[0]?.title).toBe("Consultation du bilan");
-    expect(sdk.steps[0]?.title).toBe("Consultation d'une réalisation");
-    expect(listed.steps[0]?.title).toBe("Identification des réalisations");
-    expect(bilan.steps[0]?.title).not.toBe("Bilan Atlas");
+async function createProject(request: APIRequestContext) {
+  const prep = await request.post("/api/preparations");
+  expect(prep.ok()).toBeTruthy();
+  const prepBody = (await prep.json()) as { preparationId: string; creationRevision: number };
+  const name = `Titres metier ${Date.now()}`;
+  const patch = await request.patch(`/api/preparations/${prepBody.preparationId}`, {
+    data: {
+      previewName: name,
+      previewSummary: "Qualification des titres métier.",
+      expectedCreationRevision: prepBody.creationRevision,
+    },
   });
+  expect(patch.ok()).toBeTruthy();
+  const patched = (await patch.json()) as {
+    creationRevision?: number;
+    preparation?: { creationRevision?: number };
+  };
+  const revision =
+    patched.creationRevision ?? patched.preparation?.creationRevision ?? prepBody.creationRevision + 1;
+  const created = await request.post(`/api/preparations/${prepBody.preparationId}/create-project`, {
+    data: {
+      projectName: name,
+      expectedCreationRevision: revision,
+      idempotencyKey: `e2e-titles-${Date.now()}`,
+    },
+  });
+  expect(created.ok()).toBeTruthy();
+  const body = (await created.json()) as { projectId?: string };
+  expect(body.projectId).toBeTruthy();
+  return { projectId: body.projectId!, preparationId: prepBody.preparationId };
+}
 
-  it("enriches the detailed step when an attested source title arrives", () => {
-    const view = projectActivityPresentation({
-      active: false,
-      startedAt: "2026-12-23T11:49:05.157Z",
-      events: [
-        engaged("read_realization_bilan", "Bilan Atlas"),
-        {
-          sequence: 2,
-          phase: "nora.source.report",
-          status: "COMPLETED",
-          sourceRef: "bilan:efx_1:synthesis",
-          detail: {
-            operation: "read_realization_bilan",
-            operationId: "op-read_realization_bilan",
-            kind: "REPORT",
-            coverage: "CONSULTED",
-            title: "Investigation de la chaîne d'autorité",
-            ref: "bilan:efx_1:synthesis",
-          },
-        },
-      ],
-    });
-    expect(view.steps[0]?.title).toBe("Consultation du bilan — Investigation de la chaîne d'autorité");
-    expect(view.steps[0]?.details[0]?.title).toContain("synthèse");
+test("business titles stay visible during the turn, in history, and after reload", async ({ page }) => {
+  test.skip(process.env.STUDIO_NORA_SIMULATED_PROVIDER !== "1", "requires the simulated provider lane");
+  test.setTimeout(180_000);
+  await login(page);
+  const { projectId, preparationId } = await createProject(page.request);
+  const seeded = execFileSync("npx", ["tsx", "scripts/seed-activity-business-titles.ts", projectId], {
+    cwd: path.resolve(__dirname, "../.."),
+    encoding: "utf8",
   });
+  expect(seeded).toContain(TITLE);
+
+  await page.goto(`/projects/${projectId}?surface=travail`);
+  await expect(page.getByText("Chargement du contexte projet")).toHaveCount(0, { timeout: 60_000 });
+  const draft = page.getByTestId("thread-draft");
+  await expect(draft).toBeVisible({ timeout: 60_000 });
+  await draft.fill(PROMPT);
+  let clientTurnKey = "";
+  page.on("request", (request) => {
+    if (request.method() !== "POST" || !request.url().includes("/messages")) return;
+    const body = request.postDataJSON() as { clientTurnKey?: string };
+    if (body.clientTurnKey) clientTurnKey = body.clientTurnKey;
+  });
+  await page.getByTestId("thread-send").click();
+  const liveTitles: string[] = [];
+  const deadline = Date.now() + 20_000;
+  while (Date.now() < deadline && !liveTitles.includes(TITLE)) {
+    if (clientTurnKey) {
+      const identity = await page.request.get(
+        `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}?view=identity`,
+      );
+      if (identity.ok()) {
+        const body = (await identity.json()) as { status?: string; turnCommandId?: string };
+        if (body.status === "RUNNING" && body.turnCommandId) {
+          const activity = await page.request.get(
+            `/api/projects/${projectId}/turns/${body.turnCommandId}/activity?limit=100`,
+          );
+          if (activity.ok()) {
+            const payload = (await activity.json()) as {
+              turnStatus?: string;
+              events?: Array<{ detail?: { title?: string } }>;
+            };
+            if (payload.turnStatus === "RUNNING") {
+              for (const event of payload.events ?? []) {
+                if (event.detail?.title) liveTitles.push(event.detail.title);
+              }
+            }
+          }
+        }
+      }
+    }
+    await page.waitForTimeout(40);
+  }
+  await expect(page.getByText("Les pièces enregistrées ont été consultées.")).toBeVisible({ timeout: 60_000 });
+  expect(liveTitles).toContain(TITLE);
+
+  const history = page.getByTestId("nora-activity-history").last();
+  await expect(history).toBeVisible({ timeout: 30_000 });
+  await history.locator("summary").click();
+  await expect(history.getByText(`Consultation du bilan — ${TITLE}`).first()).toBeVisible();
+  await expect(history.getByText(`Consultation du rapport SDK — ${TITLE}`)).toBeVisible();
+  await expect(history.getByText(`Consultation du Review Handoff — ${TITLE}`)).toBeVisible();
+  await history.getByTestId(/nora-activity-step-read_realization_bilan:bilan:[^:]+:synthesis/).click();
+  await expect(history.getByText(`${TITLE} — synthèse`)).toBeVisible();
+  await history.getByText(`Consultation du Review Handoff — ${TITLE}`).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "tests/e2e/artifacts/activity-business-titles/01-history.png", fullPage: true });
+
+  await page.reload();
+  await expect(page.getByText("Chargement du contexte projet")).toHaveCount(0, { timeout: 60_000 });
+  const reloaded = page.getByTestId("nora-activity-history").last();
+  await expect(reloaded).toBeVisible({ timeout: 30_000 });
+  await reloaded.locator("summary").click();
+  await expect(reloaded.getByText(`Consultation du bilan — ${TITLE}`).first()).toBeVisible();
+  await expect(reloaded.getByText(`Consultation du rapport SDK — ${TITLE}`)).toBeVisible();
+  await expect(reloaded.getByText(`Consultation du Review Handoff — ${TITLE}`)).toBeVisible();
+  await reloaded.getByText(`Consultation du Review Handoff — ${TITLE}`).scrollIntoViewIfNeeded();
+  await expect(reloaded.locator("summary")).toBeVisible();
+  await page.screenshot({ path: "tests/e2e/artifacts/activity-business-titles/02-reload.png", fullPage: true });
 });
 
 ```
 
-## Fichier créé — projects/sfia-studio-next/exploitation/manifestes/ml5-a-activity-robustness-recette-manifest-20261223.md
+## Fichier créé : projects/sfia-studio-next/web/scripts/seed-activity-business-titles.ts
 
 ```
-# Manifeste ENV-01 — ML5 A robustesse nomenclature — RECETTE — 2026-12-23
+/**
+ * Seed one project with a real bilan, SDK report and handoff, plus a prior
+ * untitled observation of those same sources. Prints ids only.
+ */
+import { config } from "dotenv";
+import path from "node:path";
+import { prepareVitestMutativeDatabaseUrl } from "../src/lib/e2e-pg-gate";
 
-`delivery_id`: ML5-A-ACTIVITY-ROBUSTNESS-RECETTE-20261223
+config({ path: path.resolve(__dirname, "../.env.local") });
+process.env.DATABASE_URL = prepareVitestMutativeDatabaseUrl(process.env.DATABASE_URL);
+process.env.STUDIO_LANE = "DEV";
+
+const projectId = process.argv[2]?.trim();
+if (!projectId) {
+  console.error("project id required");
+  process.exit(2);
+}
+
+const TITLE = "Investigation de la chaîne d'autorité";
+
+async function main() {
+  const { eq } = await import("drizzle-orm");
+  const { db } = await import("../src/db/client");
+  const {
+    cognitiveWorks,
+    conversations,
+    effectAttempts,
+    projects,
+    realizationHandoffs,
+    realizationInterventions,
+    technicalContracts,
+    conversationTurnCommands,
+  } = await import("../src/db/schema");
+  const { newId } = await import("../src/lib/ids");
+  const { fingerprintBilanAdmission, writeRealizationBilan } = await import("../src/domains/proofs/realization-bilan");
+  const { createEmptyInvestigation } = await import("../src/domains/conversation/investigation-state");
+  const { createToolSourceJournal } = await import("../src/domains/conversation/tool-source-journal");
+  const { listProjectRealizations, readRecordedRealization } = await import("../src/domains/conversation/realization-discovery-tools");
+  const { readRealizationBilanPage } = await import("../src/domains/conversation/realization-bilan-tool");
+
+  const project = (await db.select().from(projects).where(eq(projects.id, projectId)))[0];
+  if (!project) throw new Error("project missing");
+  const conversation = (await db.select().from(conversations).where(eq(conversations.projectId, projectId)))[0];
+  if (!conversation) throw new Error("conversation missing");
+
+  const interventionId = newId("rint");
+  await db.insert(realizationInterventions).values({
+    id: interventionId,
+    projectId,
+    ownerPilotId: project.ownerPilotId,
+    title: "Intervention",
+    objective: "Titre métier",
+  });
+  const contractId = newId("tctr");
+  const fingerprint = "c".repeat(64);
+  await db.insert(technicalContracts).values({
+    id: contractId,
+    projectId,
+    pilotId: project.ownerPilotId,
+    interventionId,
+    contractKey: newId("rctr"),
+    version: 1,
+    fingerprint,
+    status: "READY",
+    title: TITLE,
+    instructionText: "Lire le contrat.",
+  });
+  const attemptId = newId("efx");
+  await db.insert(effectAttempts).values({
+    id: attemptId,
+    pilotId: project.ownerPilotId,
+    projectId,
+    kind: "CURSOR_EXECUTION",
+    status: "COMPLETED",
+    correlationKey: newId("corr"),
+    fingerprint: "f".repeat(16),
+    planJson: JSON.stringify({
+      kind: "CURSOR_EXECUTION",
+      effectProviderMode: "SCRIPTED",
+      contractId,
+      contractVersion: 1,
+      contractFingerprint: fingerprint,
+    }),
+    resultJson: JSON.stringify({
+      sdkOriginalReport: { originalText: "Rapport SDK de qualification.", parseStatus: "ok" },
+    }),
+  });
+  await db.insert(realizationHandoffs).values({
+    id: newId("rho"),
+    attemptId,
+    projectId,
+    pilotId: project.ownerPilotId,
+    contractId,
+    contractVersion: 1,
+    contractFingerprint: fingerprint,
+    status: "RECEIVED",
+    reportMarkdown: "Review Handoff de qualification.",
+    manifestJson: JSON.stringify({ filesCreated: [] }),
+    integrityHash: "hash-handoff",
+  });
+
+  const commandId = newId("tcmd");
+  const ownerToken = newId("own");
+  const write = {
+    operation: "create" as const,
+    synthesis: "Synthèse courte.",
+    analysis: "Analyse détaillée.",
+    gaps: "Une réserve.",
+    impact: "Impact limité.",
+    recommendation: "Poursuivre.",
+  };
+  await db.insert(conversationTurnCommands).values({
+    id: commandId,
+    conversationId: conversation.id,
+    ownerPilotId: project.ownerPilotId,
+    clientTurnKey: commandId,
+    requestFingerprint: commandId,
+    operationId: newId("op"),
+    status: "RUNNING",
+    ownerToken,
+    resultJson: JSON.stringify({
+      canonicalBilanOperation: {
+        commandId,
+        attemptId,
+        operation: write.operation,
+        write,
+        fingerprint: fingerprintBilanAdmission({ attemptId, operation: write.operation, write }),
+      },
+    }),
+  });
+  const written = await writeRealizationBilan({
+    pilotId: project.ownerPilotId,
+    projectId,
+    attemptId,
+    write,
+    turnFence: { commandId, ownerToken },
+    operationAnchor: commandId,
+  });
+  if (written.result !== "created") {
+    throw new Error(`bilan ${written.result}${"reason" in written ? ` ${written.reason}` : ""}`);
+  }
+  await db.update(conversationTurnCommands).set({ status: "COMPLETE" }).where(eq(conversationTurnCommands.id, commandId));
+
+  const journal = createToolSourceJournal();
+  const budget = { remainingCalls: 16, remainingChars: 40_000 };
+  await listProjectRealizations({ pilotId: project.ownerPilotId, projectId, journal, budget });
+  for (const section of ["index", "synthesis", "analysis", "gaps", "impact", "recommendation"] as const) {
+    await readRealizationBilanPage({
+      pilotId: project.ownerPilotId,
+      projectId,
+      attemptId,
+      section,
+      journal,
+      budget,
+    });
+  }
+  await readRecordedRealization({ pilotId: project.ownerPilotId, projectId, attemptId, part: "sdk", journal, budget });
+  await readRecordedRealization({ pilotId: project.ownerPilotId, projectId, attemptId, part: "handoff", journal, budget });
+
+  const state = createEmptyInvestigation("Consultation des pièces enregistrées");
+  state.sources = journal.entries.map((entry) => ({ ...entry, title: undefined }));
+  await db.insert(cognitiveWorks).values({
+    id: newId("cgw"),
+    ownerPilotId: project.ownerPilotId,
+    preparationId: conversation.preparationId,
+    projectId,
+    conversationId: conversation.id,
+    status: "OPEN",
+    revision: 1,
+    objective: "Consultation des pièces enregistrées",
+    expectedOutcome: "",
+    stateJson: JSON.stringify(state),
+    resourcesJson: JSON.stringify({ segmentCalls: 0, webCalls: 0, durationMs: 0, limits: [] }),
+    productionJson: JSON.stringify({ kind: "NONE", status: "IDLE", parts: [] }),
+  });
+
+  console.log(JSON.stringify({ projectId, attemptId, title: TITLE, priorSources: state.sources.length }));
+}
+
+main().then(() => process.exit(0)).catch((error) => {
+  console.error(error instanceof Error ? error.message : "seed failed");
+  process.exit(1);
+});
+
+```
+
+## Fichier créé : projects/sfia-studio-next/exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md
+
+```
+# Manifeste ENV-01 — ML5 A titres métier — RECETTE — 2026-12-23
+
+`delivery_id`: ML5-A-BUSINESS-TITLES-RECETTE-20261223
 
 | Champ | DEV | RECETTE |
 | --- | --- | --- |
 | URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
 | lane | DEV | RECETTE |
 | `source_branch` | `fix/next-ml5-consolidation-a` | idem |
-| SHA de construction | `1b8c0315678b612243a4e9ebcb321cc53f997efb` | idem |
-| `web_tree` de construction | `7634254c88433f07d02f19e82b9e5d181cbad06e` | idem |
-| `build_id` observé à cette construction | `iZSI3LydRQ9mFD7Z6I7v9` | `btFkqZx4A_TlUev0gv5RQ` |
+| SHA de construction | `1aa496310009f208c995245c77d03e225379da78` | idem |
+| `web_tree` de construction | `601e5a8c49ab6d0ba83453c2a7958a954bab2de9` | idem |
+| `build_id` observé à cette construction | `dabUsEfqBjQ1jvHsNiAo_` | `jSjfPBdOmRG3eTzHw-2J9` |
 | Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-consolidation-a` | `/Users/morris/Projects/sfia-wt-recette-96cad73c5` |
 | Base | `sfia_next_dev` :5433 | `sfia_next_recette_ml4` :5434 |
 | Schéma | 033 | 033 |
@@ -335,36 +1287,36 @@ describe("realization activity fallback", () => {
 `base_main_sha`: `a0f13d4ed805bed14b976f136f99fcaa4e52e417`  
 NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-Le SHA documentaire qui contient ce manifeste peut être servi ensuite. L'arbre web doit rester `7634254c88433f07d02f19e82b9e5d181cbad06e`. Le Review Handoff constate le SHA et le `build_id` réellement servis.
+Le SHA documentaire qui contient ce manifeste peut être servi ensuite. L'arbre web doit rester `601e5a8c49ab6d0ba83453c2a7958a954bab2de9`. Le Review Handoff constate le SHA et le `build_id` réellement servis.
 
 ## Rollback RECETTE
 
 | Objet | Valeur |
 | --- | --- |
-| SHA précédent | `b353fa0bfc35922534a7f612a37e6545eefe0c6c` |
-| BUILD précédent | `ZqUIDNFFJICHVQeID1qpF` |
-| Sauvegarde PG | `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-a-robust-20261223T131615Z.dump` |
-| SHA-256 dump | `ba69c37e64eecc7dd57234124ef6b732eba0a4b8af34447208b4679a4c176191` |
-| Script start sauvegardé | `/Users/morris/Projects/sfia-recette-backups/start-recette-ml5.sh.pre-1b8c03156-20261223T132055Z` |
+| SHA précédent | `875fa8dfaabd7f08d8d91a6d86fdf52b497f5630` |
+| BUILD précédent | `eQgPVokLNX4r5eR5Jbs9z` |
+| Sauvegarde PG | `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-a-titles-20261223T144136Z.dump` |
+| SHA-256 dump | `f7322286241c5b5bc8da43871c1654873c41bd2849d1efe5be5cbdc48e3df4a6` |
+| Script start sauvegardé | `/Users/morris/Projects/sfia-recette-backups/start-recette-ml5.sh.pre-1aa49631-20261223T144136Z` |
 
 ## Compteurs RECETTE
 
 | Entité | Avant | Après |
 | --- | ---: | ---: |
 | projects | 35 | 35 |
-| messages | 1235 | 1235 |
+| messages | 1237 | 1237 |
 | documents | 132 | 132 |
 | document_publication_refs | 6 | 6 |
 
-Aucune migration. Aucune mutation métier. Aucun appel Nora LIVE déclenché par Cursor.
+Aucune migration. Aucune mutation métier. Aucun appel Nora LIVE déclenché par Cursor. Le compteur messages était déjà 1237 avant ce cutover, après le test LIVE de Morris.
 
 ## Contrôles
 
-- `/login` RECETTE HTTP 200, build `btFkqZx4A_TlUev0gv5RQ`, SHA `1b8c0315678b612243a4e9ebcb321cc53f997efb`.
+- `/login` RECETTE HTTP 200, build `jSjfPBdOmRG3eTzHw-2J9`, SHA `1aa496310009f208c995245c77d03e225379da78`.
 - `cursor=LIVE github=REAL lane=RECETTE`.
-- DEV :3100, build `iZSI3LydRQ9mFD7Z6I7v9`, trajectoire `01`–`09`.
-- CI locale :5436 PASS, 37 tests, schéma 033.
-- Démarrage DEV vérifié avec `STUDIO_LANE=DEV` et `STUDIO_PORT=3100`. RECETTE est restée sur :3200.
+- DEV :3100, build `dabUsEfqBjQ1jvHsNiAo_`.
+- CI locale :5436 PASS, schéma 033.
+- Démarrage DEV vérifié avec `STUDIO_LANE=DEV` et port 3100. RECETTE est restée sur :3200.
 
 ## Réserves
 
@@ -372,525 +1324,5 @@ Aucune migration. Aucune mutation métier. Aucun appel Nora LIVE déclenché par
 - Playwright ATLAS-007 non vert : `nora-activity-history` absent après envoi.
 - Réception LIVE Morris en attente.
 - Inventaire historique Atlas 2/3.
-
-```
-
-## Diff depuis b353fa0b
-
-```diff
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 13f77d240..0084bffb8 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,4 +1,8 @@
--## ÉTAT COURANT — 23/12/2026 — Activité LIVE du macro-lot A
-+## ÉTAT COURANT — 23/12/2026 — Robustesse de la nomenclature LIVE
-+
-+delivery_id ML5-A-ACTIVITY-ROBUSTNESS-RECETTE-20261223. SHA de construction `1b8c0315678b612243a4e9ebcb321cc53f997efb`, arbre web `7634254c88433f07d02f19e82b9e5d181cbad06e`. DEV build `iZSI3LydRQ9mFD7Z6I7v9`. RECETTE build de construction `btFkqZx4A_TlUev0gv5RQ`. Manifeste `exploitation/manifestes/ml5-a-activity-robustness-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
-+
-+## ÉTAT PRÉCÉDENT — 23/12/2026 — Activité LIVE du macro-lot A
- 
- delivery_id ML5-A-LIVE-ACTIVITY-RECETTE-20261223. SHA de construction `bcbd83a597e6567f026e9b8b3e3469ba9cf9e3ea`, arbre web `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1`. DEV build `8_ERFDrgwwH1iEPv25nfX`. RECETTE build de construction `7UaFZNcIuMpl2N8X38VW0`. Diagnostic du délai : CAUSE PARTIALLY ESTABLISHED. Manifeste `exploitation/manifestes/ml5-a-live-activity-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
- 
-diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
-index 71a534479..cc28eec23 100644
---- a/projects/sfia-studio-next/governance/roadmap.md
-+++ b/projects/sfia-studio-next/governance/roadmap.md
-@@ -1,6 +1,10 @@
- # SFIA Studio Next — Living Roadmap
- 
--## Checkpoint courant — 23/12/2026 — activité LIVE et délai initial
-+## Checkpoint courant — 23/12/2026 — robustesse de la nomenclature LIVE
-+
-+**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** L'enrichissement du titre ne bloque plus une consultation autorisée. Le budget n'est plus recrédité après une lecture déjà réglée. Sans titre propriétaire, la projection affiche la nature de l'opération, pas le libellé générique de Nora. Le diagnostic de latence reste CAUSE PARTIALLY ESTABLISHED. CI locale PASS. Playwright ATLAS-007 non vert : l'historique d'activité n'est pas apparu.
-+
-+## Checkpoint précédent — 23/12/2026 — activité LIVE et délai initial
- 
- **CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Le tour Atlas `tcmd_d3dfee57` a été identifié par `op_f385cc57`. La première activité détaillée est enregistrée 33,4 s après l'acceptation. Le client a identifié le tour en 0,8 s. Les 23,7 s avant le premier événement d'activité restent non découpées. Aucune correction de latence. Les consultations de bilan, rapport SDK et Review Handoff prennent le titre du contrat propriétaire. CI locale PASS. Playwright nommé toujours non vert.
- 
-diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
-index 73be8eb88..644ac16ed 100644
---- a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
-+++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
-@@ -1,6 +1,10 @@
- # Atlas — Campagne de qualification intégrée finale
- 
--## Checkpoint courant — 23/12/2026 — activité LIVE
-+## Checkpoint courant — 23/12/2026 — robustesse de la nomenclature LIVE
-+
-+**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. Une consultation autorisée reste restituable si le titre propriétaire est indisponible. Le budget de consultation n'est pas augmenté. Sans titre attesté, l'activité nomme l'opération sans reprendre le libellé générique de Nora.
-+
-+## Checkpoint précédent — 23/12/2026 — activité LIVE
- 
- **CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. Morris a exercé ATLAS-006, 024, 022, 023, 007, 009 et 019 sans validation exhaustive. ATLAS-019 : trois livrables consultés au commit `928d4eed`, inventaire historique 2/3 conservé. Le délai de 33 s est partiellement établi. Les lignes d'activité prennent le titre du contrat, pas le nom du projet.
- 
-diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-index e1b2b5bfc..3c80a81cd 100644
---- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-+++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-@@ -1,6 +1,10 @@
- # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
- 
--## ÉTAT COURANT — 23/12/2026 — activité LIVE et délai initial
-+## ÉTAT COURANT — 23/12/2026 — robustesse de la nomenclature LIVE
-+
-+**CORRIGÉ — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Sur `b353fa0b`, une exception de titre faisait échouer la lecture et portait le budget de 20000 à 39319. Après correction, la lecture SDK reste restituée et le budget ne dépasse plus la valeur initiale. Sans titre, la projection affiche « Consultation du bilan ». CI locale PASS. Playwright ATLAS-007 non vert.
-+
-+## ÉTAT PRÉCÉDENT — 23/12/2026 — activité LIVE et délai initial
- 
- **DIAGNOSTIQUÉ — NOMENCLATURE CORRIGÉE — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Tour `tcmd_d3dfee57`, opération `op_f385cc57`. Première activité détaillée à +33,4 s. Identification client à +0,8 s. Découpage des 23,7 s de préparation non mesuré. Titres de consultation issus du contrat propriétaire. Tests unitaires et PostgreSQL ciblés PASS. CI locale PASS. Playwright ATLAS-007 non vert.
- 
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-index c230e0da9..4092a9c0b 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-@@ -959,6 +959,9 @@ const TOOL_STEP_LABEL: Record<string, string> = {
-   read_project_document_revision: "Consultation d'un document",
-   compare_document_proposal: "Comparaison de versions",
-   public_web_search: "Recherche publique",
-+  list_project_realizations: "Identification des réalisations",
-+  read_realization_bilan: "Consultation du bilan",
-+  read_recorded_realization: "Consultation d'une réalisation",
- };
- 
- const EFFORT_LABEL: Record<string, string> = {
-@@ -1143,9 +1146,9 @@ const ACTION_BY_OPERATION: Record<string, string> = {
-   compare_document_proposal: "Comparaison",
-   list_project_git_sources: "Identification",
-   list_project_contracts: "Identification",
--  list_project_realizations: "Identification",
-+  list_project_realizations: "Identification des réalisations",
-   read_realization_bilan: "Consultation du bilan",
--  read_recorded_realization: "Consultation",
-+  read_recorded_realization: "Consultation d'une réalisation",
-   list_git_directory: "Identification",
-   public_web_search: "Recherche",
-   search_project_resources: "Recherche",
-@@ -1268,7 +1271,14 @@ function collapsedSourceTitle(
-       ? `${verb} inaccessible — ${fitObject(blocked[0]!.text)}`
-       : `${verb} inaccessible — ${blocked.length} sources`;
-   }
--  if (blocked.length === 0 && open.length === 1) return `${verb} — ${fitObject(open[0]!.text)}`;
-+  if (blocked.length === 0 && open.length === 1) {
-+    const only = fitObject(open[0]!.text);
-+    if (operation === "read_recorded_realization" && /^(rapport SDK|Review Handoff) — /.test(only)) {
-+      return `Consultation du ${only}`;
-+    }
-+    if (operation === "list_project_realizations") return `Identification de la réalisation — ${only}`;
-+    return `${verb} — ${only}`;
-+  }
-   if (blocked.length === 0 && open.length === 2) {
-     return `${verb} — ${fitObject(open[0]!.text)}, ${fitObject(open[1]!.text)}`;
-   }
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
-index e7f6465c4..1eaded0ad 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
-@@ -7,7 +7,7 @@ import { z } from "zod";
- import { tool } from "@openai/agents";
- import { defineObservedReadTool } from "./activity-purpose";
- import { createHash } from "node:crypto";
--import { readAttemptBusinessTitle, readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
-+import { observeAttemptBusinessTitle, readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
- import { chargeReturnedPayload, consumeConsultationCall, settleTextConsultation, type ConsultationBudget } from "./consultation-budget";
- import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
- 
-@@ -122,11 +122,18 @@ export async function readRealizationBilanPage(input: {
-           contentFingerprint: read.contentFingerprint,
-         });
-       }
--      const businessTitle = await readAttemptBusinessTitle({
--        pilotId: input.pilotId,
--        projectId: input.projectId,
--        attemptId: input.attemptId,
--      });
-+      let businessTitle: string | null = null;
-+      if (input.journal) {
-+        try {
-+          businessTitle = await observeAttemptBusinessTitle({
-+            pilotId: input.pilotId,
-+            projectId: input.projectId,
-+            attemptId: input.attemptId,
-+          });
-+        } catch {
-+          businessTitle = null;
-+        }
-+      }
-       const section = input.section ?? "index";
-       if (section === "index") {
-         recordToolSource(input.journal, {
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
-index a7e8b7d08..6468e763c 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
-@@ -18,7 +18,7 @@ import {
- import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
- import { declaredCommitGap, parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
- import { productionRefConsultable, resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
--import { readAttemptBusinessTitle, readAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
-+import { observeAttemptBusinessTitle, observeAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
- import {
-   chargeReturnedPayload,
-   consumeConsultationCall,
-@@ -126,11 +126,18 @@ export async function listProjectRealizations(input: {
-     items: slice.map(realizationDiscoveryItem),
-   });
-   if (charged.coverage !== "DENIED") {
--    const titles = await readAttemptBusinessTitles({
--      pilotId: input.pilotId,
--      projectId: input.projectId,
--      attemptIds: slice.map((item) => item.attemptId),
--    });
-+    let titles = new Map<string, string>();
-+    if (input.journal) {
-+      try {
-+        titles = await observeAttemptBusinessTitles({
-+          pilotId: input.pilotId,
-+          projectId: input.projectId,
-+          attemptIds: slice.map((item) => item.attemptId),
-+        });
-+      } catch {
-+        titles = new Map();
-+      }
-+    }
-     for (const item of slice) {
-       recordToolSource(input.journal, {
-         kind: "REPORT",
-@@ -265,6 +272,7 @@ export async function readRecordedRealization(input: {
-     maxChars: input.maxChars,
-     expectedSha256: input.expectedSha256,
-   };
-+  let budgetSettled = false;
-   try {
-     const reading =
-       input.part === "sdk"
-@@ -318,6 +326,7 @@ export async function readRecordedRealization(input: {
-     const outer = JSON.stringify(payload).length;
-     if (input.budget && outer > reserved) {
-       refundConsultationChars(input.budget, reserved);
-+      budgetSettled = true;
-       const nextOffset = input.offset ?? 0;
-       if (readingRecord.contentSha256) {
-         noteConsultationBoundary(input.budget, {
-@@ -340,6 +349,7 @@ export async function readRecordedRealization(input: {
-     }
-     const refund = Math.max(0, reserved - outer);
-     refundConsultationChars(input.budget, refund);
-+    budgetSettled = true;
-     const observed = readingRecord.coverage === "PARTIAL"
-       ? "PARTIAL"
-       : readingRecord.coverage === "CONSULTED" || readingRecord.coverage === "COMPLETE"
-@@ -347,13 +357,18 @@ export async function readRecordedRealization(input: {
-         : readingRecord.coverage === "NOT_FOUND"
-           ? "DISCOVERED"
-           : "DENIED";
--    const businessTitle = observed === "DENIED"
--      ? null
--      : await readAttemptBusinessTitle({
-+    let businessTitle: string | null = null;
-+    if (observed !== "DENIED" && input.journal) {
-+      try {
-+        businessTitle = await observeAttemptBusinessTitle({
-           pilotId: input.pilotId,
-           projectId: input.projectId,
-           attemptId: row.attemptId,
-         });
-+      } catch {
-+        businessTitle = null;
-+      }
-+    }
-     const partLabel =
-       input.part === "sdk"
-         ? "rapport SDK"
-@@ -389,7 +404,7 @@ export async function readRecordedRealization(input: {
-     }
-     return { ...payload, charsCharged: Math.max(0, reserved - refund) };
-   } catch (error) {
--    refundConsultationChars(input.budget, reserved);
-+    if (!budgetSettled) refundConsultationChars(input.budget, reserved);
-     throw error;
-   }
- }
-diff --git a/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts b/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
-index e04e587c5..97bca66c2 100644
---- a/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
-+++ b/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
-@@ -1757,3 +1757,28 @@ export async function readAttemptBusinessTitles(input: {
-   }
-   return found;
- }
-+
-+/** Observability only. A title lookup failure must not fail the owner read. */
-+export async function observeAttemptBusinessTitle(input: {
-+  pilotId: string;
-+  projectId: string;
-+  attemptId: string;
-+}): Promise<string | null> {
-+  try {
-+    return await readAttemptBusinessTitle(input);
-+  } catch {
-+    return null;
-+  }
-+}
-+
-+export async function observeAttemptBusinessTitles(input: {
-+  pilotId: string;
-+  projectId: string;
-+  attemptIds: string[];
-+}): Promise<Map<string, string>> {
-+  try {
-+    return await readAttemptBusinessTitles(input);
-+  } catch {
-+    return new Map();
-+  }
-+}
-diff --git a/projects/sfia-studio-next/web/tests/integration/activity-title-budget.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/activity-title-budget.pg.test.ts
-new file mode 100644
-index 000000000..9d81fbf09
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/integration/activity-title-budget.pg.test.ts
-@@ -0,0 +1,169 @@
-+import { beforeAll, describe, expect, it, vi } from "vitest";
-+import { config } from "dotenv";
-+config({ path: ".env.local" });
-+
-+vi.mock("@/domains/proofs/realization-bilan", async (importOriginal) => {
-+  const actual = await importOriginal<typeof import("@/domains/proofs/realization-bilan")>();
-+  return {
-+    ...actual,
-+    observeAttemptBusinessTitle: vi.fn(actual.observeAttemptBusinessTitle),
-+    observeAttemptBusinessTitles: vi.fn(actual.observeAttemptBusinessTitles),
-+  };
-+});
-+
-+import { eq } from "drizzle-orm";
-+import { db } from "@/db/client";
-+import { effectAttempts, pilots, preparations, realizationInterventions, technicalContracts } from "@/db/schema";
-+import { newId } from "@/lib/ids";
-+import { createProjectCommand } from "@/domains/preparation/create-project";
-+import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
-+import { listProjectRealizations, readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
-+import { readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
-+import { observeAttemptBusinessTitle, observeAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
-+import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
-+
-+async function seedPilot(label: string) {
-+  const id = newId("pilot");
-+  await db.insert(pilots).values({ id, displayName: label, githubUserId: `gh-${id}` });
-+  return id;
-+}
-+
-+async function seedAttempt(title: string) {
-+  const pilotId = await seedPilot(title);
-+  const prep = await openOrCreatePreparation(pilotId);
-+  const projectName = `Projet ${newId("p")}`;
-+  await updatePreview(pilotId, prep.id, projectName, "Budget titre");
-+  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, prep.id)))[0]!;
-+  const created = await createProjectCommand({
-+    pilotId,
-+    preparationId: prep.id,
-+    expectedCreationRevision: refreshed.creationRevision,
-+    projectName,
-+    previewSummary: "Budget titre",
-+    idempotencyKey: newId("idem"),
-+  });
-+  if (!created.projectId) throw new Error(`project ${created.status}`);
-+  const interventionId = newId("rint");
-+  await db.insert(realizationInterventions).values({
-+    id: interventionId,
-+    projectId: created.projectId,
-+    ownerPilotId: pilotId,
-+    title: "Intervention",
-+    objective: "Budget",
-+  });
-+  const contractId = newId("tctr");
-+  await db.insert(technicalContracts).values({
-+    id: contractId,
-+    projectId: created.projectId,
-+    pilotId,
-+    interventionId,
-+    contractKey: newId("rctr"),
-+    version: 1,
-+    fingerprint: "a".repeat(64),
-+    status: "DRAFT",
-+    title,
-+    instructionText: "Lire.",
-+  });
-+  const attemptId = newId("efx");
-+  await db.insert(effectAttempts).values({
-+    id: attemptId,
-+    pilotId,
-+    projectId: created.projectId,
-+    kind: "CURSOR_EXECUTION",
-+    status: "COMPLETED",
-+    correlationKey: newId("corr"),
-+    fingerprint: "b".repeat(64),
-+    planJson: JSON.stringify({ contractId, effectProviderMode: "SCRIPTED" }),
-+    resultJson: JSON.stringify({
-+      sdkOriginalReport: { originalText: "Rapport SDK de qualification.", parseStatus: "ok" },
-+    }),
-+  });
-+  return { pilotId, projectId: created.projectId, attemptId };
-+}
-+
-+describe("activity title enrichment budget (PG)", () => {
-+  beforeAll(() => {
-+    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
-+  });
-+
-+  it("keeps an authorized SDK read and the exact budget when title lookup throws", async () => {
-+    const world = await seedAttempt("Contrat budget");
-+    vi.mocked(observeAttemptBusinessTitle).mockRejectedValueOnce(new Error("title lookup failed"));
-+    const budget = { remainingCalls: 4, remainingChars: 20_000 };
-+    const before = budget.remainingChars;
-+    const journal = createToolSourceJournal();
-+    let result: Awaited<ReturnType<typeof readRecordedRealization>> | null = null;
-+    let thrown: unknown = null;
-+    try {
-+      result = await readRecordedRealization({
-+        pilotId: world.pilotId,
-+        projectId: world.projectId,
-+        attemptId: world.attemptId,
-+        part: "sdk",
-+        budget,
-+        journal,
-+      });
-+    } catch (error) {
-+      thrown = error;
-+    }
-+    expect(thrown).toBeNull();
-+    expect(result?.found).toBe(true);
-+    expect(budget.remainingChars).toBeLessThanOrEqual(before);
-+    expect(budget.remainingChars).toBeGreaterThanOrEqual(0);
-+    const charged = before - budget.remainingChars;
-+    expect(charged).toBeGreaterThan(0);
-+    expect(charged).toBeLessThan(before);
-+    expect(observeAttemptBusinessTitle).toHaveBeenCalled();
-+  });
-+
-+  it("keeps the realization list when title enrichment throws", async () => {
-+    const world = await seedAttempt("Contrat liste");
-+    vi.mocked(observeAttemptBusinessTitles).mockRejectedValueOnce(new Error("titles failed"));
-+    const listed = await listProjectRealizations({
-+      pilotId: world.pilotId,
-+      projectId: world.projectId,
-+      journal: createToolSourceJournal(),
-+      budget: { remainingCalls: 2, remainingChars: 20_000 },
-+    });
-+    expect(listed.coverage).not.toBe("DENIED");
-+    expect(JSON.stringify(listed)).toContain(world.attemptId);
-+  });
-+
-+  it("keeps a bilan page when title lookup throws", async () => {
-+    const world = await seedAttempt("Contrat bilan");
-+    vi.mocked(observeAttemptBusinessTitle).mockRejectedValueOnce(new Error("title lookup failed"));
-+    const page = await readRealizationBilanPage({
-+      pilotId: world.pilotId,
-+      projectId: world.projectId,
-+      attemptId: world.attemptId,
-+      section: "index",
-+      budget: { remainingCalls: 2, remainingChars: 20_000 },
-+      journal: createToolSourceJournal(),
-+    });
-+    expect(page.found).toBe(false);
-+  });
-+
-+  it("records the budget left after a title exception on the starting path", async () => {
-+    const world = await seedAttempt("Contrat mesure");
-+    vi.mocked(observeAttemptBusinessTitle).mockRejectedValueOnce(new Error("title lookup failed"));
-+    const budget = { remainingCalls: 4, remainingChars: 20_000 };
-+    const before = budget.remainingChars;
-+    let thrown = false;
-+    try {
-+      await readRecordedRealization({
-+        pilotId: world.pilotId,
-+        projectId: world.projectId,
-+        attemptId: world.attemptId,
-+        part: "sdk",
-+        budget,
-+        journal: createToolSourceJournal(),
-+      });
-+    } catch {
-+      thrown = true;
-+    }
-+    expect(thrown).toBe(false);
-+    expect(budget.remainingChars).toBeLessThan(before);
-+    expect(budget.remainingChars).toBeGreaterThanOrEqual(0);
-+    expect(before - budget.remainingChars).toBeLessThan(before);
-+  });
-+});
-diff --git a/projects/sfia-studio-next/web/tests/unit/activity-title-fallback.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-title-fallback.test.ts
-new file mode 100644
-index 000000000..8269fc491
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/activity-title-fallback.test.ts
-@@ -0,0 +1,67 @@
-+import { describe, expect, it } from "vitest";
-+import { projectActivityPresentation } from "@/domains/conversation/activity-labels";
-+
-+function engaged(operation: string, activityTitle: string) {
-+  return {
-+    sequence: 1,
-+    phase: "nora.operation.engaged",
-+    status: "RUNNING",
-+    summary: activityTitle,
-+    detail: {
-+      operation,
-+      operationId: `op-${operation}`,
-+      activityTitle,
-+      activityPurpose: "Consulter le résultat enregistré",
-+    },
-+  };
-+}
-+
-+describe("realization activity fallback", () => {
-+  it("does not present Nora's generic title as an attested owner title", () => {
-+    const bilan = projectActivityPresentation({
-+      active: true,
-+      startedAt: "2026-12-23T11:49:05.157Z",
-+      events: [engaged("read_realization_bilan", "Bilan Atlas")],
-+    });
-+    const sdk = projectActivityPresentation({
-+      active: true,
-+      startedAt: "2026-12-23T11:49:05.157Z",
-+      events: [engaged("read_recorded_realization", "Rapport SDK Atlas")],
-+    });
-+    const listed = projectActivityPresentation({
-+      active: true,
-+      startedAt: "2026-12-23T11:49:05.157Z",
-+      events: [engaged("list_project_realizations", "Réalisation Atlas")],
-+    });
-+    expect(bilan.steps[0]?.title).toBe("Consultation du bilan");
-+    expect(sdk.steps[0]?.title).toBe("Consultation d'une réalisation");
-+    expect(listed.steps[0]?.title).toBe("Identification des réalisations");
-+    expect(bilan.steps[0]?.title).not.toBe("Bilan Atlas");
-+  });
-+
-+  it("enriches the detailed step when an attested source title arrives", () => {
-+    const view = projectActivityPresentation({
-+      active: false,
-+      startedAt: "2026-12-23T11:49:05.157Z",
-+      events: [
-+        engaged("read_realization_bilan", "Bilan Atlas"),
-+        {
-+          sequence: 2,
-+          phase: "nora.source.report",
-+          status: "COMPLETED",
-+          sourceRef: "bilan:efx_1:synthesis",
-+          detail: {
-+            operation: "read_realization_bilan",
-+            operationId: "op-read_realization_bilan",
-+            kind: "REPORT",
-+            coverage: "CONSULTED",
-+            title: "Investigation de la chaîne d'autorité",
-+            ref: "bilan:efx_1:synthesis",
-+          },
-+        },
-+      ],
-+    });
-+    expect(view.steps[0]?.title).toBe("Consultation du bilan — Investigation de la chaîne d'autorité");
-+    expect(view.steps[0]?.details[0]?.title).toContain("synthèse");
-+  });
-+});
 
 ```
