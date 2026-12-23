@@ -1,6 +1,18 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 18/12/2026 — réception N08 et trajectoire de consolidation
+## ÉTAT COURANT — 23/12/2026 — intégration #713 et cadrage A
+
+**INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED — WITH CARRIED RESERVES.** N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Revue indépendante ChatGPT du 23/12 : [PR #713](https://github.com/mcleland147/sfia-workspace/pull/713), merge [`a0f13d4ed805bed14b976f136f99fcaa4e52e417`](https://github.com/mcleland147/sfia-workspace/commit/a0f13d4ed805bed14b976f136f99fcaa4e52e417) sur main, parents `2f075779b77af35524445ef643998c69caa745c5` et `ddc71341ab7fc2ff24f633b54ac5e1b52ca5eb42`. Branche candidate conservée. L'arbre web `a6767e276c3f9e21beaa08531980a348b0342f46` est identique au candidat reçu `d46037e098d6da055d0decf768246dc30fe4ec43` ; blob Atlas V2 `003e94c7f1c32c43dcd7116b915cd0a32345f0ce` conservé. CI pré-merge : [Next 51266801493](https://github.com/mcleland147/sfia-workspace/actions/runs/51266801493), [Studio 51266801473](https://github.com/mcleland147/sfia-workspace/actions/runs/51266801473), Required Gates PASS ; [Next post-merge 51267712341](https://github.com/mcleland147/sfia-workspace/actions/runs/51267712341) PASS. Les runs de première émission annulés n'ont pas servi de preuve ; la réouverture de la PR a déclenché les checks réussis. Studio historique non déclenché au push main (filtre de chemins). [Handoff d'intégration](https://github.com/mcleland147/sfia-workspace/blob/6a5097a5843a2c122d4a5a540c43b6a3affd89f4/sfia-review-handoff/latest-chatgpt-review.md), blob `dcd8b936312ab050efb056473bb41c9f1dbe15b0` relu.
+
+Cursor rapporte : 37 tests, schéma 033, build, 2 parcours navigateur sur CI isolée :5436 ; RECETTE :3200 toujours build `ROlTvDnF_ksiq3gmUVQwK`, ENV-01 préservé sans redéploiement, DEV :3100 non à l'écoute au contrôle. Git local, DB et runtime NON OBSERVÉS directement par ChatGPT ; aucun de ces essais rejoué par ChatGPT. L'intégration ne qualifie pas les réserves métier ni les mesures non démontrées du 18/12. Le mandat d'intégration du 18/12 est consommé pour #713, non réutilisable pour A–D.
+
+GO Morris du 23/12 : cadrage du macro-lot A et synchronisation documentaire D1 sur `docs/next-ml5-consolidation-a` depuis main@`a0f13d4e`, limitée aux trois documents de suivi (Roadmap, dossier transversal, README campagne ATLAS). La construction technique A et ses effets restent à autoriser ; ni PR, merge, code, migration, environnement, doctrine, promotion, clôture ni adoption inclus. B, C, D non ouverts.
+
+**A — cadrage en cours (D0/D1), pas de construction engagée.** Résultat cible : le Pilote retrouve une conduite et des restitutions cohérentes avec les décisions, versions, effets et preuves réellement enregistrés ; les faits, réserves, absences et états historiques restent distincts. Consolider le registre et requalifier les correctifs présents avant de développer. Les statuts individuels sont inchangés. [Cadrage détaillé et registre de campagne](campagne-atlas/README.md#macro-lot-a--cadrage-et-contrat-dacceptation-proposé).
+
+## ÉTAT HISTORIQUE — 18/12/2026 — réception N08 et trajectoire de consolidation
 
 **N08 ACCEPTED WITH CARRIED RESERVES BY MORRIS — campagne nominale ATLAS reçue ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**
 
