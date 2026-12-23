@@ -1,6 +1,14 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 23/12/2026 — intégration #713 et cadrage A
+## ÉTAT COURANT — 23/12/2026 — macro-lot A candidat local
+
+**CANDIDAT LOCAL — NON POUSSÉ — RECETTE NON RELIVRÉE.** ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Le candidat local part de `5f80c58e5b7af7bd8e4c64ec0a33c19d15a7373b`. CI locale isolée :5436 : TypeScript, lint, secret scan, schéma 033, 37 tests, build, 2 parcours navigateur CI, `LOCAL_CI_QUALIFICATION_COMPLETE`. Tests unitaires ciblés et suites d'intégration journal, identité de tour, révisions documentaires et bilan : passés sur `sfia_next_e2e` ou CI selon le garde du test. Six échecs publication/continuité reproduits à l'identique sur la référence non modifiée ; non neutralisés. Parcours Playwright nommés : échec préexistant, le helper attend le texte `deterministic-fixture` alors que la fixture affiche `Nora (fixture FAKE, not LIVE)`.
+
+Preuves navigateur DEV : lien de trajectoire entièrement visible sans cycle actif ; numérotation continue 01–03 sur Equipéo ; comparaison v1/v2 défilée jusqu'à la fin de la colonne de gauche. Atlas LIVE/REAL non rejoué. Aucun statut individuel n'est clôturé par ce checkpoint. Réserves : réconciliation historique Atlas V2 non écrite ; inventaire historique 2/3 sourcé par SHA incomplet, recollecte RECETTE non faite ; réception Morris requise.
+
+## ÉTAT HISTORIQUE — 23/12/2026 — intégration #713 et cadrage A
 
 **INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED — WITH CARRIED RESERVES.** N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 

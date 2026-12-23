@@ -1,6 +1,14 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 23/12/2026 — intégration #713 et cadrage A
+## Checkpoint courant — 23/12/2026 — macro-lot A candidat local
+
+**CANDIDAT LOCAL — NON POUSSÉ — RECETTE NON RELIVRÉE.** N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Branche locale `fix/next-ml5-consolidation-a`, base `5f80c58e5b7af7bd8e4c64ec0a33c19d15a7373b`. Main reste `a0f13d4ed805bed14b976f136f99fcaa4e52e417`. La branche documentaire distante n'est pas modifiée. DEV :3100 sert le build `c7gSOe4tQLAsuseUAIkY3`. RECETTE :3200 reste `ROlTvDnF_ksiq3gmUVQwK` sur `d46037e09`.
+
+Correctifs candidats, sans clôture Morris : numérotation continue des cycles réels et envisagés ; colonnes de comparaison documentaire défilables ; titre de mandat de publication tiré du document attesté ; limite « Analyse Nora absente » non capitalisée lorsqu'un bilan canonique existe, et retirée de la consultation courante sans suppression de la ligne ; production déclarée avec SHA incomplet conservée comme écart, sans réparation du commit. ATLAS-001 requalifié : le lien « Voir la trajectoire » est entièrement visible et ouvre la trajectoire sur DEV. ATLAS-011 : Atlas V2 `#710` / `atlas/architecture/dossier-architecture-fonctionnelle/v2.md` n'a pas de référence persistée sur la RECETTE ; aucun rattachement en écriture. ATLAS-005, 007, 009 et 018 : correctifs ou comportements existants requalifiés au périmètre déterministe ; preuve LIVE/REAL encore requise. Les six échecs d'intégration publication/continuité sont identiques sur la référence non modifiée. Les parcours navigateur nommés ont échoué sur une attente de fixture préexistante. B, C, D non ouverts.
+
+## Checkpoint historique — 23/12/2026 — intégration #713 et cadrage A
 
 **INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED — WITH CARRIED RESERVES.** N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 

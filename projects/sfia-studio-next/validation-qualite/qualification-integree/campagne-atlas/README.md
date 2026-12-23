@@ -1,5 +1,25 @@
 # Atlas — Campagne de qualification intégrée finale
 
+## Checkpoint courant — 23/12/2026 — macro-lot A candidat local
+
+**CANDIDAT LOCAL — NON POUSSÉ.** Les statuts du registre ci-dessous restent ceux du cadrage. Ce checkpoint ne clôture aucune anomalie.
+
+| Anomalie | Cause établie | Action | Preuve | Réserve |
+|---|---|---|---|---|
+| ATLAS-001 | Correctif de carte déjà présent ; retest absent | Requalifié, sans nouveau layout | DEV : lien entièrement visible et clic vers la trajectoire | Cycle Atlas actif : état sans cycle observé sur un autre projet DEV |
+| ATLAS-006 | Colonne de comparaison en `overflow: hidden` | Colonne défilable | DEV : corps v1 défilé jusqu'à la fin, retour historique présent | Documents Atlas longs non rejoués |
+| ATLAS-024 | Cycles réels numérotés par rang, envisagés par `step.order` | Rang d'affichage continu | Test unitaire 01–05 ; DEV Equipéo 01–03 | Parcours Atlas 01–05 LIVE non observé |
+| ATLAS-005 | Cause cognitive non établie dans ce lot | Aucune règle lexicale ajoutée | Hors correction | Macro-lot B ; LIVE non observé |
+| ATLAS-007 | Correctifs de continuation déjà présents | Requalifiés | Tests unitaires ATLAS-007 passés | Parcours navigateur nommé en échec préexistant ; LIVE non observé |
+| ATLAS-009 | Titre attesté déjà restitué | Requalifié | Tests unitaires et PG du titre passés | LIVE non observé |
+| ATLAS-011 | Aucune `document_publication_refs` pour `v2.md` / #710 sur RECETTE | Qualification lecture seule | Lecture RECETTE | Écriture de réconciliation non autorisée |
+| ATLAS-018 | Réserves de sélection et restitution déjà enregistrées | Pas de rejeu d'effet ambigu | Lecture du registre et des références v1 persistées | LIVE/REAL non rejoué |
+| ATLAS-019 | Troisième pièce déclarée avec SHA de 39 caractères, ignorée par le parseur | Écart conservé, commit non réparé | Rapport SDK stocké ; test du parseur | Inventaire historique RECETTE encore 2 tant qu'aucune recollecte |
+| ATLAS-022 | `objectRef` = `efx_…` sans titre éditorial ; libellé brut | Titre depuis le document de la référence de publication | Test unitaire ; lecture des 3 mandats RECETTE | Un mandat AMBIGUOUS sans référence : titre non inventé ; Journal Atlas LIVE non observé sur DEV |
+| ATLAS-023 | Bilan canonique présent, analyse structurée absente, LIMIT capitalisée et affichée comme acquis | Plus de nouvelle LIMIT si bilan présent ; consultation courante sans cette LIMIT contredite ; limites distinguées des acquis | Lecture RECETTE des 5 tentatives | Lignes historiques conservées ; reclassification DB non faite |
+
+## Checkpoint historique — 23/12/2026 — intégration #713 et cadrage A
+
 | Champ | Valeur |
 |---|---|
 | Date d'ouverture du dossier | 15/12/2026 — Europe/Paris |

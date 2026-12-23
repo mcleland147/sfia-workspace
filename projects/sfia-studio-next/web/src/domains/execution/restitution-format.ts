@@ -207,6 +207,34 @@ export function parseMinimalGitPieces(text: string): MinimalGitPiece[] {
   return pieces;
 }
 
+export type DeclaredGitPiece = {
+  repository: string;
+  commit: string | null;
+  declaredCommit: string;
+  path: string;
+  role: "review-handoff" | "production";
+};
+
+/**
+ * Keeps a declared piece whose commit is not a full SHA.
+ * The path stays visible. The incomplete commit is not repaired from a sibling piece.
+ */
+export function parseDeclaredGitPieces(text: string): DeclaredGitPiece[] {
+  const pieces: DeclaredGitPiece[] = [];
+  const fence = /```sfia-git-piece\r?\n([\s\S]*?)```/g;
+  for (const match of text.matchAll(fence)) {
+    const body = match[1] ?? "";
+    const repository = body.match(/^repository:\s*(\S+)\s*$/m)?.[1] ?? "";
+    const declaredCommit = body.match(/^commit:\s*(\S+)\s*$/im)?.[1] ?? "";
+    const path = body.match(/^path:\s*(\S+)\s*$/m)?.[1] ?? "";
+    const role = body.match(/^role:\s*(\S+)\s*$/m)?.[1] === "review-handoff" ? "review-handoff" : "production";
+    if (!repository || !declaredCommit || !path || path.includes("..")) continue;
+    const commit = SHA40.test(declaredCommit) ? declaredCommit.toLowerCase() : null;
+    pieces.push({ repository, commit, declaredCommit, path, role });
+  }
+  return pieces;
+}
+
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;

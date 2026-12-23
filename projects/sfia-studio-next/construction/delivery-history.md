@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 18/12/2026 — Lectures groupées et livraison DEV/RECETTE
+## ÉTAT COURANT — 23/12/2026 — Macro-lot A candidat local
+
+delivery_id ML5-CONSOLIDATION-A-20261223. Base `5f80c58e5b7af7bd8e4c64ec0a33c19d15a7373b` sur `fix/next-ml5-consolidation-a`. Correctifs candidats de conduite et de restitution : numérotation de trajectoire, défilement de comparaison, titre de mandat de publication, limite d'analyse contredite par un bilan, production déclarée à SHA incomplet. CI locale :5436 complète. DEV :3100 build `c7gSOe4tQLAsuseUAIkY3`. RECETTE non relivrée. Réserves : réconciliation Atlas V2 non écrite, inventaire historique non recollecté, LIVE/REAL à la réception Morris, six échecs d'intégration préexistants, parcours Playwright nommés en échec préexistant. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT HISTORIQUE — 18/12/2026 — Lectures groupées et livraison DEV/RECETTE
 
 delivery_id ATLAS-TURN-IDENTITY-20261218. Le suivi d'activité identifie le tour sans restituer les effets, les bilans ni les connaissances. La récupération durable conserve la lecture complète. Sur la RECETTE `0621858d8`, le tour Atlas `op_495e4dba` était identifié avec un écart médian de 4,74 s, au-delà de l'abandon client de 4 s, alors que les événements existaient déjà. AtelierFlux restait dans le cycle de 800 ms. Le correctif est qualifié sur PostgreSQL isolé. RECETTE non relivrée. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
 

@@ -39,3 +39,13 @@ export function cycleAcquisIsShown(status: string | null | undefined): boolean {
   const value = (status ?? "").trim();
   return !value || value === "CURRENT" || value === "ACTIVE" || value === "CONFIRMED";
 }
+
+/** A limit is not an acquis. Trajectory and Journal keep the two distinct. */
+export function cycleAcquisKindIsShown(kind: string | null | undefined): boolean {
+  return (kind ?? "").trim().toUpperCase() !== "LIMIT";
+}
+
+/** Display rank only. Closed, active and envisaged cycles share one continuous sequence. */
+export function continuousTrajectoryOrder(index: number): string {
+  return String(index + 1).padStart(2, "0");
+}

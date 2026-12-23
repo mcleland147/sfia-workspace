@@ -27,6 +27,7 @@ import {
   canonicalGitHubRepository,
   readHandoffIdentity,
   validateManifestText,
+  parseDeclaredGitPieces,
   parseMinimalGitPieces,
   validateSdkReportText,
   type ManifestV1,
@@ -914,6 +915,18 @@ export async function collectTripleRestitution(input: {
               : "CONTENT_ACCESSIBLE_ATTRIBUTION_UNPROVEN",
         });
       }
+      for (const piece of parseDeclaredGitPieces(original.originalText)) {
+        if (piece.role === "review-handoff" || piece.commit) continue;
+        const canonicalPiece = canonicalGitHubRepository(piece.repository).canonical;
+        if (nextRefs.some((item) => item.path === piece.path)) continue;
+        nextRefs.push({
+          path: piece.path,
+          commitSha: null,
+          repository: canonicalPiece,
+          availability: "rejected",
+          reason: "COMMIT_SHA_INCOMPLETE",
+        });
+      }
       productionRefs = nextRefs;
       const accessible = nextRefs.find((item) => item.availability === "accessible");
       if (accessible) {
@@ -926,6 +939,18 @@ export async function collectTripleRestitution(input: {
           reason: "MINIMAL_GIT_PIECE_ATTRIBUTION_UNPROVEN",
         });
       }
+    }
+  } else if (original?.originalText && !original.secretRestricted && !reportRejected) {
+    for (const piece of parseDeclaredGitPieces(original.originalText)) {
+      if (piece.role === "review-handoff" || piece.commit) continue;
+      if (productionRefs.some((item) => item.path === piece.path)) continue;
+      productionRefs.push({
+        path: piece.path,
+        commitSha: null,
+        repository: canonicalGitHubRepository(piece.repository).canonical,
+        availability: "rejected",
+        reason: "COMMIT_SHA_INCOMPLETE",
+      });
     }
   }
 

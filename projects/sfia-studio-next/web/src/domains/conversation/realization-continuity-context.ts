@@ -550,7 +550,7 @@ export async function capitalizeResolvedRealization(input: {
     kind: "FACT" | "HYPOTHESIS" | "RECOMMENDATION" | "LIMIT";
     epistemic: "established" | "hypothesized" | "recommended" | "limited";
   }> = [];
-  if (!input.context.analysisAvailable) {
+  if (!input.context.analysisAvailable && !input.context.bilanAvailable) {
     items.push({
       statement: `Analyse Nora absente pour la tentative ${input.context.attemptId}.`,
       kind: "LIMIT",

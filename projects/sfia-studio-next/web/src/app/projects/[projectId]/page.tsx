@@ -714,6 +714,7 @@ export default function ProjectPage() {
           sourceRef?: string;
           contractId?: string | null;
           contractTitle?: string | null;
+          publicationDocumentTitle?: string | null;
           contractVersion?: number | null;
           attemptStatus?: string | null;
           explanation?: JournalDecision["explanation"];
@@ -750,6 +751,7 @@ export default function ProjectPage() {
           sourceRef: d.sourceRef,
           contractId: d.contractId ?? null,
           contractTitle: d.contractTitle ?? null,
+          publicationDocumentTitle: d.publicationDocumentTitle ?? null,
           contractVersion: d.contractVersion ?? null,
           attemptStatus: d.attemptStatus ?? null,
           explanation: d.explanation ?? null,

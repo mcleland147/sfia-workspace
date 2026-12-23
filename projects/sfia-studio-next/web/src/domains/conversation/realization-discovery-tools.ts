@@ -16,6 +16,7 @@ import {
   type D8EvidenceScope,
 } from "@/domains/proofs/d8-evidence-read";
 import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
+import { parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
 import {
   chargeReturnedPayload,
   consumeConsultationCall,
@@ -34,6 +35,15 @@ const NOT_CONFORMANCE =
 
 type ListedAttempt = Awaited<ReturnType<typeof listCursorAttempts>>[number];
 
+/** Declared production whose commit is not a full SHA. The path is kept; the commit is not repaired. */
+function incompleteDeclaredProductionPaths(row: ListedAttempt): string[] {
+  const text = row.live.sdkOriginalReport?.originalText ?? "";
+  if (!text.trim() || row.live.sdkOriginalReport?.secretRestricted) return [];
+  return parseDeclaredGitPieces(text)
+    .filter((piece) => piece.role === "production" && !piece.commit)
+    .map((piece) => piece.path);
+}
+
 export function realizationDiscoveryItem(row: ListedAttempt) {
   const triple = row.live.tripleRestitution;
   const productions = (triple?.productionRefs ?? []).filter(
@@ -43,6 +53,10 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
       item.reason !== "SDK_NATIVE_REFERENCE" &&
       Boolean(item.path?.trim()),
   );
+  const productionPaths = productions.map((item) => item.path);
+  for (const path of incompleteDeclaredProductionPaths(row)) {
+    if (!productionPaths.includes(path)) productionPaths.push(path);
+  }
   return {
     attemptId: row.attemptId,
     status: row.status,
@@ -54,7 +68,7 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
     terminal: row.status === "COMPLETED" || row.status === "CANCELLED",
     sdkReportAvailable: Boolean(row.live.sdkOriginalReport?.originalText?.trim()) || triple?.sdk?.availability === "accessible" || triple?.sdk?.availability === "received",
     reviewHandoffAvailable: Boolean(triple?.handoffMarkdown?.trim()) || triple?.handoff?.availability === "accessible" || triple?.handoff?.availability === "received",
-    productionPaths: productions.map((item) => item.path),
+    productionPaths,
     updatedAt: row.updatedAt,
     distinction: NOT_CONFORMANCE,
   };
@@ -144,6 +158,24 @@ export async function readRecordedRealization(input: {
         : item.productionPaths.length === 0
           ? "Aucune production projet n'est enregistrée pour cette tentative."
           : "Indique ce chemin pour en lire le texte.",
+      distinction: NOT_CONFORMANCE,
+    });
+  }
+  if (
+    input.part === "production" &&
+    input.path &&
+    incompleteDeclaredProductionPaths(row).includes(input.path) &&
+    !(row.live.tripleRestitution?.productionRefs ?? []).some((ref) => ref.path === input.path && ref.commitSha)
+  ) {
+    if (!consumeConsultationCall(input.budget)) {
+      return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+    }
+    return chargeReturnedPayload(input.budget, {
+      found: true,
+      attemptId: row.attemptId,
+      coverage: "NOT_FOUND" as const,
+      reason: "COMMIT_SHA_INCOMPLETE",
+      path: input.path,
       distinction: NOT_CONFORMANCE,
     });
   }

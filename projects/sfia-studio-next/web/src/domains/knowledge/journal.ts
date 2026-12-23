@@ -6,7 +6,9 @@ import {
   conversations,
   documentRevisions,
   documents,
+  documentPublicationRefs,
   governanceRestrictions,
+  realizationQualifications,
   effectAttempts,
   humanDecisions,
   technicalContracts,
@@ -144,7 +146,11 @@ export async function listProjectKnowledge(pilotId: string, projectId: string) {
       ),
     )
     .orderBy(desc(knowledgeAcquis.createdAt));
-  const visibleAcquis = await filterAcquisForConsultation(pilotId, acquis);
+  const visibleAcquis = await withoutContradictedAbsenceLimits(
+    pilotId,
+    projectId,
+    await filterAcquisForConsultation(pilotId, acquis),
+  );
 
   const openPoints = await db
     .select()
@@ -1138,6 +1144,80 @@ export async function searchJournalDecisions(
   };
 }
 
+const ABSENT_ANALYSIS = /^Analyse Nora absente pour la tentative (efx_[0-9a-f-]+)\.$/i;
+
+/**
+ * A CURRENT limit that says the Nora analysis is absent is no longer current
+ * when the same attempt already holds a canonical bilan. The row stays.
+ */
+async function withoutContradictedAbsenceLimits<T extends { kind: string; status: string; statement: string }>(
+  pilotId: string,
+  projectId: string,
+  acquis: T[],
+): Promise<T[]> {
+  const attemptIds = [...new Set(
+    acquis.flatMap((row) => {
+      if (row.kind !== "LIMIT" || row.status !== "CURRENT") return [];
+      const match = row.statement.trim().match(ABSENT_ANALYSIS);
+      return match?.[1] ? [match[1]] : [];
+    }),
+  )];
+  if (attemptIds.length === 0) return acquis;
+  const rows = await db
+    .select({
+      attemptId: realizationQualifications.attemptId,
+      markdown: realizationQualifications.noraAnalysisMarkdown,
+    })
+    .from(realizationQualifications)
+    .where(and(
+      eq(realizationQualifications.projectId, projectId),
+      eq(realizationQualifications.pilotId, pilotId),
+      inArray(realizationQualifications.attemptId, attemptIds),
+    ));
+  const bilanAttempts = new Set(
+    rows
+      .filter((row) => row.markdown?.startsWith("nora-realization-bilan/v1\n"))
+      .map((row) => row.attemptId),
+  );
+  if (bilanAttempts.size === 0) return acquis;
+  return acquis.filter((row) => {
+    const match = row.statement.trim().match(ABSENT_ANALYSIS);
+    return !(row.kind === "LIMIT" && match?.[1] && bilanAttempts.has(match[1]));
+  });
+}
+
+async function publicationDocumentTitles(
+  pilotId: string,
+  projectId: string,
+  decisions: Array<{ kind: string; sourceRef: string | null; objectRef: string }>,
+) {
+  const attemptIds = [...new Set(
+    decisions
+      .filter((row) => row.kind === "GIT_PUBLICATION_MANDATE")
+      .map((row) => (row.sourceRef || row.objectRef || "").trim())
+      .filter((id) => id.startsWith("efx_")),
+  )];
+  const titles = new Map<string, string>();
+  if (attemptIds.length === 0) return titles;
+  const refs = await db
+    .select({
+      attemptId: documentPublicationRefs.effectAttemptId,
+      title: documents.title,
+    })
+    .from(documentPublicationRefs)
+    .innerJoin(documents, eq(documents.id, documentPublicationRefs.documentId))
+    .where(and(
+      eq(documentPublicationRefs.projectId, projectId),
+      eq(documentPublicationRefs.pilotId, pilotId),
+      inArray(documentPublicationRefs.effectAttemptId, attemptIds),
+    ));
+  for (const row of refs) {
+    const title = row.title?.trim();
+    if (row.attemptId && title && !titles.has(row.attemptId)) titles.set(row.attemptId, title);
+  }
+  return titles;
+}
+
 async function executionDecisionContext(
   pilotId: string,
   projectId: string,
@@ -1145,7 +1225,11 @@ async function executionDecisionContext(
 ) {
   const attemptIds = [...new Set(
     decisions
-      .filter((row) => row.kind === "CURSOR_EXECUTION_MANDATE" || row.kind === "CURSOR_EXECUTION_REFUSAL")
+      .filter((row) =>
+        row.kind === "CURSOR_EXECUTION_MANDATE" ||
+        row.kind === "CURSOR_EXECUTION_REFUSAL" ||
+        row.kind === "GIT_PUBLICATION_MANDATE",
+      )
       .map((row) => (row.sourceRef || row.objectRef || "").trim())
       .filter((id) => id.startsWith("efx_")),
   )];
@@ -1232,6 +1316,7 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
     .orderBy(desc(humanDecisions.createdAt));
 
   const executionContext = await executionDecisionContext(pilotId, projectId, decisionRows);
+  const publicationTitles = await publicationDocumentTitles(pilotId, projectId, decisionRows);
   const supersededDecisionIds = buildSupersededDecisionIds(decisionRows);
   const supersededBy = new Map<string, string>();
   for (const d of decisionRows) {
@@ -1290,6 +1375,7 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
       contractTitle: execution?.contractTitle ?? null,
       contractVersion: execution?.contractVersion ?? null,
       attemptStatus: execution?.attemptStatus ?? null,
+      publicationDocumentTitle: publicationTitles.get(attemptId) ?? null,
       applicable,
       supersededByDecisionId: supersededBy.get(d.id) ?? null,
       explanation:
