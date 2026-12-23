@@ -9,6 +9,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { effectAttempts, realizationQualifications, technicalContracts } from "@/db/schema";
 import type { CursorExecutionPlan, CursorLiveProjection } from "@/domains/execution/types";
+import { productionRefConsultable } from "@/domains/execution/attempt-observation";
 import type { ToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { recordToolSource } from "@/domains/conversation/tool-source-journal";
 import {
@@ -800,13 +801,20 @@ function identifiedRestitutions(resultJson: string | null): Array<Record<string,
     },
   ];
   for (const ref of live.tripleRestitution?.productionRefs ?? []) {
+    const consultable = productionRefConsultable(ref);
     pieces.push({
       kind: "GIT_PRODUCTION",
       path: ref.path,
+      repository: ref.repository ?? null,
       commitSha: ref.commitSha,
-      coverage: "FOUND",
+      availability: ref.availability ?? null,
+      reason: ref.reason ?? null,
+      coverage: consultable ? "FOUND" : "NOT_FOUND",
+      consultable,
       contentHeld: typeof ref.content === "string" && ref.content.trim().length > 0,
-      note: "Identifié — le contenu n'est pas consulté par cette liste",
+      note: consultable
+        ? "Production observée — le contenu n'est pas consulté par cette liste"
+        : "Déclaration non attestée — le contenu n'est pas consulté par cette liste",
     });
   }
   return pieces;

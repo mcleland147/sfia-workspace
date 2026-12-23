@@ -17,6 +17,7 @@ import {
 } from "@/domains/proofs/d8-evidence-read";
 import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
 import { declaredCommitGap, parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
+import { productionRefConsultable, resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
 import {
   chargeReturnedPayload,
   consumeConsultationCall,
@@ -64,12 +65,10 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
       item.reason !== "SDK_NATIVE_REFERENCE" &&
       Boolean(item.path?.trim()),
   );
-  const productionPaths = productions
-    .filter((item) => Boolean(item.commitSha?.trim()) && item.availability !== "rejected")
-    .map((item) => item.path);
-  const declaredUnverified = declaredUnverifiedProductions(row).filter(
-    (item) => !productionPaths.includes(item.path),
-  );
+  const productionPaths = [...new Set(
+    productions.filter((item) => productionRefConsultable(item)).map((item) => item.path),
+  )];
+  const declaredUnverified = declaredUnverifiedProductions(row);
   return {
     attemptId: row.attemptId,
     status: row.status,
@@ -82,6 +81,14 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
     sdkReportAvailable: Boolean(row.live.sdkOriginalReport?.originalText?.trim()) || triple?.sdk?.availability === "accessible" || triple?.sdk?.availability === "received",
     reviewHandoffAvailable: Boolean(triple?.handoffMarkdown?.trim()) || triple?.handoff?.availability === "accessible" || triple?.handoff?.availability === "received",
     productionPaths,
+    productionIdentities: productions.map((item) => ({
+      repository: item.repository ?? null,
+      commitSha: item.commitSha ?? null,
+      path: item.path,
+      availability: item.availability ?? null,
+      reason: item.reason ?? null,
+      consultable: productionRefConsultable(item),
+    })),
     declaredUnverified,
     updatedAt: row.updatedAt,
     distinction: NOT_CONFORMANCE,
@@ -175,25 +182,26 @@ export async function readRecordedRealization(input: {
       distinction: NOT_CONFORMANCE,
     });
   }
-  if (
-    input.part === "production" &&
-    input.path &&
-    declaredUnverifiedProductions(row).some((item) => item.path === input.path) &&
-    !(row.live.tripleRestitution?.productionRefs ?? []).some((ref) => ref.path === input.path && ref.commitSha)
-  ) {
-    if (!consumeConsultationCall(input.budget)) {
-      return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+  if (input.part === "production" && input.path) {
+    const target = resolveProductionReadTarget(
+      row.live.tripleRestitution?.productionRefs ?? [],
+      input.path,
+    );
+    if (target.kind !== "ready") {
+      if (!consumeConsultationCall(input.budget)) {
+        return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+      }
+      return chargeReturnedPayload(input.budget, {
+        found: true,
+        attemptId: row.attemptId,
+        coverage: target.kind === "ambiguous" ? "AMBIGUOUS" : "NOT_FOUND",
+        reason: target.kind === "ambiguous" ? "PRODUCTION_IDENTITY_AMBIGUOUS" : target.reason,
+        path: input.path,
+        identities: target.kind === "ambiguous" ? target.identities : undefined,
+        consulted: false,
+        distinction: NOT_CONFORMANCE,
+      });
     }
-    const unverified = declaredUnverifiedProductions(row).find((item) => item.path === input.path);
-    return chargeReturnedPayload(input.budget, {
-      found: true,
-      attemptId: row.attemptId,
-      coverage: "NOT_FOUND" as const,
-      reason: unverified?.reason ?? "COMMIT_SHA_INVALID",
-      path: input.path,
-      consulted: false,
-      distinction: NOT_CONFORMANCE,
-    });
   }
   if (input.part === "production" && input.path && !item.productionPaths.includes(input.path)) {
     if (!consumeConsultationCall(input.budget)) {
@@ -370,16 +378,21 @@ async function readRecordedProductionFile(input: {
   path: string;
   request: { charOffset?: number; maxChars?: number; expectedSha256?: string };
 }): Promise<Record<string, unknown>> {
-  const hit = (input.row.live.tripleRestitution?.productionRefs ?? []).find((item) => item.path === input.path);
-  const commitSha = hit?.commitSha?.trim() ?? "";
-  const repository =
-    hit?.repository?.trim() ||
-    input.row.live.tripleRestitution?.productions?.repository?.trim() ||
-    input.row.plan.gitScope?.repositoryFullName?.trim() ||
-    "";
-  if (!hit || !commitSha || !repository) {
-    return { coverage: "NOT_FOUND", reason: "PRODUCTION_REFERENCE_INCOMPLETE", content: null, consulted: false };
+  const target = resolveProductionReadTarget(
+    input.row.live.tripleRestitution?.productionRefs ?? [],
+    input.path,
+  );
+  if (target.kind !== "ready") {
+    return {
+      coverage: target.kind === "ambiguous" ? "AMBIGUOUS" : "NOT_FOUND",
+      reason: target.kind === "ambiguous" ? "PRODUCTION_IDENTITY_AMBIGUOUS" : target.reason,
+      identities: target.kind === "ambiguous" ? target.identities : undefined,
+      content: null,
+      consulted: false,
+    };
   }
+  const commitSha = target.commitSha;
+  const repository = target.repository;
   try {
     const file = await readGitFile({
       pilotId: input.pilotId,

@@ -167,6 +167,65 @@ export function productionRefIdentity(item: {
   ].join("\n");
 }
 
+export type ProductionRefFacts = {
+  path?: string | null;
+  commitSha?: string | null;
+  repository?: string | null;
+  availability?: string | null;
+  reason?: string | null;
+  currentAccess?: string | null;
+};
+
+const FULL_SHA = /^[0-9a-f]{40}$/i;
+
+/** A complete SHA is not, by itself, an observed production of this realization. */
+export function productionRefConsultable(ref: ProductionRefFacts): boolean {
+  const path = ref.path?.trim() ?? "";
+  const repository = ref.repository?.trim() ?? "";
+  const commitSha = ref.commitSha?.trim() ?? "";
+  if (!path || !repository || !FULL_SHA.test(commitSha)) return false;
+  if (ref.availability === "rejected" || ref.availability === "inaccessible" || ref.availability === "incoherent") {
+    return false;
+  }
+  if (ref.currentAccess === "inaccessible") return false;
+  return ref.availability === "accessible" || ref.availability === "received" || ref.availability === "publication_observed";
+}
+
+export function resolveProductionReadTarget(
+  refs: ProductionRefFacts[],
+  path: string,
+  hint?: { repository?: string | null; commitSha?: string | null },
+):
+  | { kind: "ready"; repository: string; commitSha: string; path: string }
+  | { kind: "ambiguous"; identities: Array<{ repository: string; commitSha: string; path: string }> }
+  | { kind: "refused"; reason: string } {
+  const wanted = path.trim();
+  const matches = refs.filter((ref) => (ref.path ?? "").trim() === wanted);
+  if (matches.length === 0) return { kind: "refused", reason: "PRODUCTION_NOT_ON_ATTEMPT" };
+  const hinted = matches.filter((ref) => {
+    if (hint?.repository?.trim() && (ref.repository ?? "").trim() !== hint.repository.trim()) return false;
+    if (hint?.commitSha?.trim() && (ref.commitSha ?? "").trim().toLowerCase() !== hint.commitSha.trim().toLowerCase()) {
+      return false;
+    }
+    return true;
+  });
+  const pool = hint?.repository || hint?.commitSha ? hinted : matches;
+  if (pool.length === 0) return { kind: "refused", reason: "PRODUCTION_IDENTITY_NOT_ON_ATTEMPT" };
+  const consultable = pool.filter(productionRefConsultable);
+  const identities = [...new Map(consultable.map((ref) => [
+    productionRefIdentity(ref),
+    {
+      repository: (ref.repository ?? "").trim(),
+      commitSha: (ref.commitSha ?? "").trim().toLowerCase(),
+      path: wanted,
+    },
+  ])).values()];
+  if (identities.length > 1) return { kind: "ambiguous", identities };
+  if (identities.length === 1) return { kind: "ready", ...identities[0]! };
+  const reason = pool.find((ref) => ref.reason?.trim())?.reason?.trim() || "PRODUCTION_NOT_CONSULTABLE";
+  return { kind: "refused", reason };
+}
+
 /** A concluded collection is not replayed. An unfinished one may resume. */
 export function restitutionCollectionConcluded(live: {
   restitutionPipelineStatus?: string | null;

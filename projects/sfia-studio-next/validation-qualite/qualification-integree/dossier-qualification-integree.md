@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 23/12/2026 — consolidation du candidat A
+## ÉTAT COURANT — 23/12/2026 — identité des productions et qualification A
+
+**IMPLÉMENTÉ — TESTÉ EN UNITAIRE ET POSTGRESQL — NAVIGATEUR E2E NON VERT — RÉCEPTION MORRIS NON RÉALISÉE.** Découverte, lecture et inventaire D8 alignés sur l'identité propriétaire. Tests : référence accessible, SHA incomplet, référence rejetée, même chemin et dépôts différents, ambiguïté de commits, déclaration masquée non. ATLAS-023 PostgreSQL : bilan valide, invalide, provenance, réserve distincte, historique, autre Pilote, bilan enregistré sans lecture autorisée. CI locale PASS. Échecs préexistants reproduits hors de ce delta. Playwright :3101 en chargement persistant ; DEV :3100 observé.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — consolidation du candidat A
 
 **IMPLÉMENTÉ ET TESTÉ AU PÉRIMÈTRE DÉTERMINISTE — COMPORTEMENT NAVIGATEUR DEV PARTIEL — RÉCEPTION MORRIS NON RÉALISÉE.** ATLAS-019 : collecte C4 conserve une pièce à SHA incomplet avec `COMMIT_SHA_INCOMPLETE`, sans lire Git ni réparer le SHA ; l'inventaire RECETTE historique reste 2 pièces attestées sur 3. ATLAS-023 : `parseBilan` du propriétaire, provenance de tentative, pas de déduction d'analyse structurée. CI locale PASS. Six échecs d'intégration identiques sur `7aee81c2`. Playwright nommé non qualifié vert. Réserves ATLAS-005/011/018 et LIVE/REAL conservées. RECETTE non relivrée.
 

@@ -14,6 +14,9 @@ import {
   parseMinimalGitPieces,
 } from "@/domains/execution/restitution-format";
 import { absenceLimitRecordedForAttempt } from "@/domains/knowledge/journal";
+import { resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
+import { parseBilan } from "@/domains/proofs/realization-bilan";
+import { realizationDiscoveryItem } from "@/domains/conversation/realization-discovery-tools";
 
 describe("ML5 consolidation A", () => {
   it("numbers closed, active and envisaged cycles on one continuous sequence", () => {
@@ -126,5 +129,136 @@ describe("ML5 consolidation A", () => {
         provenanceJson: provenance,
       }),
     ).toBeNull();
+  });
+
+  it("selects a production by repository, commit and path, and refuses a rejected sibling", () => {
+    const sha = "a".repeat(40);
+    const other = "b".repeat(40);
+    const ready = resolveProductionReadTarget(
+      [
+        {
+          path: "docs/note.md",
+          repository: "mcleland147/sfia-workspace",
+          commitSha: sha,
+          availability: "accessible",
+        },
+        {
+          path: "docs/note.md",
+          repository: "other/repository",
+          commitSha: other,
+          availability: "rejected",
+          reason: "MANDATE_REPOSITORY_MISMATCH",
+        },
+      ],
+      "docs/note.md",
+    );
+    expect(ready).toEqual({
+      kind: "ready",
+      repository: "mcleland147/sfia-workspace",
+      commitSha: sha,
+      path: "docs/note.md",
+    });
+    expect(
+      resolveProductionReadTarget(
+        [
+          {
+            path: "docs/note.md",
+            repository: "mcleland147/sfia-workspace",
+            commitSha: sha,
+            availability: "accessible",
+          },
+          {
+            path: "docs/note.md",
+            repository: "mcleland147/sfia-workspace",
+            commitSha: other,
+            availability: "accessible",
+          },
+        ],
+        "docs/note.md",
+      ).kind,
+    ).toBe("ambiguous");
+    expect(
+      resolveProductionReadTarget(
+        [
+          {
+            path: "docs/note.md",
+            repository: "mcleland147/sfia-workspace",
+            commitSha: sha,
+            availability: "rejected",
+            reason: "REPOSITORY_NOT_AUTHORIZED",
+          },
+        ],
+        "docs/note.md",
+      ),
+    ).toEqual({ kind: "refused", reason: "REPOSITORY_NOT_AUTHORIZED" });
+    expect(
+      resolveProductionReadTarget(
+        [
+          {
+            path: "docs/missing-sha.md",
+            repository: "mcleland147/sfia-workspace",
+            commitSha: null,
+            availability: "rejected",
+            reason: "COMMIT_SHA_INCOMPLETE",
+          },
+        ],
+        "docs/missing-sha.md",
+      ),
+    ).toEqual({ kind: "refused", reason: "COMMIT_SHA_INCOMPLETE" });
+  });
+
+  it("keeps a rejected declaration visible when another piece shares the path", () => {
+    const item = realizationDiscoveryItem({
+      attemptId: "efx_identity",
+      status: "COMPLETED",
+      fingerprint: "fp",
+      correlationKey: "ck",
+      decisionId: null,
+      refused: false,
+      plan: {
+        kind: "CURSOR_EXECUTION",
+        contractId: "tctr_1",
+        contractKey: "k",
+        contractVersion: 1,
+        contractFingerprint: "c".repeat(64),
+        instructionFingerprint: "d".repeat(64),
+        workspaceCwd: "/tmp/none",
+        effectProviderMode: "SCRIPTED",
+        mcpRequired: [],
+      },
+      live: {
+        tripleRestitution: {
+          productionRefs: [
+            {
+              path: "docs/note.md",
+              repository: "mcleland147/sfia-workspace",
+              commitSha: "a".repeat(40),
+              availability: "accessible",
+            },
+            {
+              path: "docs/note.md",
+              repository: "other/repository",
+              commitSha: "b".repeat(40),
+              availability: "rejected",
+              reason: "MANDATE_REPOSITORY_MISMATCH",
+            },
+          ],
+        },
+      },
+      createdAt: "2026-12-23T00:00:00.000Z",
+      updatedAt: "2026-12-23T00:00:00.000Z",
+    } as never);
+    expect(item.productionPaths).toEqual(["docs/note.md"]);
+    expect(item.declaredUnverified).toEqual([
+      { path: "docs/note.md", reason: "MANDATE_REPOSITORY_MISMATCH" },
+    ]);
+    expect(item.productionIdentities?.some((ref) => ref.consultable)).toBe(true);
+    expect(item.productionIdentities?.some((ref) => ref.reason === "MANDATE_REPOSITORY_MISMATCH")).toBe(true);
+  });
+
+  it("refuses a manifestly invalid canonical bilan", () => {
+    expect(parseBilan("nora-realization-bilan/v1\n{")).toBeNull();
+    expect(parseBilan("nora-realization-bilan/v1\n{\"kind\":\"other\"}")).toBeNull();
+    expect(parseBilan("analyse libre")).toBeNull();
   });
 });

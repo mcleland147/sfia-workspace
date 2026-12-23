@@ -44,7 +44,7 @@ describe("recorded realization discovery", () => {
         productions: { availability: "accessible", provenance: "git" },
         handoffMarkdown: "HANDOFF-SECRET",
         productionRefs: [
-          { path: "procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", commitSha: "a".repeat(40), availability: "accessible" },
+          { path: "procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", repository: "mcleland147/chantiers360", commitSha: "a".repeat(40), availability: "accessible" },
           { path: "manifest.json", commitSha: "b".repeat(40), availability: "received", reason: "MANIFEST_SELF_REFERENCE" },
         ],
       },

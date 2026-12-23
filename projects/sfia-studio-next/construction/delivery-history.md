@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 23/12/2026 — Consolidation du candidat A
+## ÉTAT COURANT — 23/12/2026 — Identité des productions A
+
+delivery_id ML5-CONSOLIDATION-A-IDENTITY-20261223. La consultation d'une production exige dépôt, commit complet et chemin, et une disponibilité observée. Un SHA seul n'atteste pas. Tests unitaires et PostgreSQL ATLAS-023 passés. CI locale PASS. Playwright nommé non vert : chargement e2e persistant. RECETTE pas encore basculée à ce checkpoint. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — Consolidation du candidat A
 
 delivery_id ML5-CONSOLIDATION-A-REQUAL-20261223. Ascendance `7aee81c2` conservée. Lecteur unique des pièces Git ; déclaration à SHA invalide non attestée ; bilan apprécié par `parseBilan` et provenance. CI locale :5436 PASS. DEV reconstruit. RECETTE non relivrée. Réserves : inventaire historique 2/3, V2 non réconciliée, LIVE/REAL, six échecs d'intégration préexistants, Playwright nommé non vert. NO RELEASE. NOT ADOPTED.
 
