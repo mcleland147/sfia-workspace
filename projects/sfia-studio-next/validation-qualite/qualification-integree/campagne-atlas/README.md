@@ -2,7 +2,7 @@
 
 ## Checkpoint courant — 23/12/2026 — identité des productions
 
-**CORRECTIF CANDIDAT — RÉCEPTION MORRIS NON RÉALISÉE.** Les statuts du registre restent inchangés. ATLAS-019 : une production n'est consultable que si dépôt, commit complet, chemin et disponibilité observée concordent. Une déclaration rejetée reste visible et n'est pas lue. L'inventaire historique RECETTE reste 2/3. ATLAS-023 : qualification PostgreSQL complémentaire passée. Playwright nommé non vert.
+**CANDIDAT LIVRÉ EN RECETTE — RÉCEPTION MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. ATLAS-019 : une production n'est consultable que si dépôt, commit complet, chemin et disponibilité observée concordent. Une déclaration rejetée reste visible et n'est pas lue. L'inventaire historique RECETTE reste 2/3. ATLAS-023 : qualification PostgreSQL complémentaire passée. Playwright nommé non vert.
 
 ## Checkpoint précédent — 23/12/2026 — consolidation du candidat A
 

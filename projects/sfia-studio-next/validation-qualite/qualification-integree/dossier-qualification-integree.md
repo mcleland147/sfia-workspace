@@ -2,7 +2,7 @@
 
 ## ÉTAT COURANT — 23/12/2026 — identité des productions et qualification A
 
-**IMPLÉMENTÉ — TESTÉ EN UNITAIRE ET POSTGRESQL — NAVIGATEUR E2E NON VERT — RÉCEPTION MORRIS NON RÉALISÉE.** Découverte, lecture et inventaire D8 alignés sur l'identité propriétaire. Tests : référence accessible, SHA incomplet, référence rejetée, même chemin et dépôts différents, ambiguïté de commits, déclaration masquée non. ATLAS-023 PostgreSQL : bilan valide, invalide, provenance, réserve distincte, historique, autre Pilote, bilan enregistré sans lecture autorisée. CI locale PASS. Échecs préexistants reproduits hors de ce delta. Playwright :3101 en chargement persistant ; DEV :3100 observé.
+**IMPLÉMENTÉ — TESTÉ EN UNITAIRE ET POSTGRESQL — LIVRÉ EN RECETTE — NAVIGATEUR E2E NON VERT — RÉCEPTION MORRIS EN ATTENTE.** Découverte, lecture et inventaire D8 alignés sur l'identité propriétaire. Tests : référence accessible, SHA incomplet, référence rejetée, même chemin et dépôts différents, ambiguïté de commits, déclaration masquée non. ATLAS-023 PostgreSQL : bilan valide, invalide, provenance, réserve distincte, historique, autre Pilote, bilan enregistré sans lecture autorisée. CI locale PASS. Échecs préexistants reproduits hors de ce delta. Playwright :3101 en chargement persistant ; DEV :3100 observé.
 
 ## ÉTAT PRÉCÉDENT — 23/12/2026 — consolidation du candidat A
 
