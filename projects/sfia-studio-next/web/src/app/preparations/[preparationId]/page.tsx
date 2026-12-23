@@ -505,7 +505,7 @@ export default function PreparationPage() {
       resolveTurn: async (signal) => {
         if (knownTurnCommandId) return knownTurnCommandId;
         const look = await fetch(
-          `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}`,
+          `/api/preparations/${preparationId}/turns/by-key/${encodeURIComponent(clientTurnKey)}?view=identity`,
           { signal },
         );
         if (!look.ok) return null;

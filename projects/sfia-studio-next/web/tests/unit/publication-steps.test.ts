@@ -3,6 +3,8 @@ import {
   assertPublicationEffectProof,
   NOMINAL_PUBLICATION_STEPS,
   qualifyPlanEffectProviderMode,
+  resolvePublicationBinding,
+  resolveQualifiedPublicationHead,
   resolvePublicationSteps,
   validatePublicationSteps,
 } from "@/domains/execution/publication-steps";
@@ -92,11 +94,22 @@ describe("publication steps validation (T01–T08 helpers)", () => {
   });
 
   it("T07: branche seule refusée", () => {
-    expect(() => validatePublicationSteps(["CREATE_BRANCH"])).toThrow(/séquence|PUBLISH_FILE/);
+    expect(() => validatePublicationSteps(["CREATE_BRANCH"])).toThrow(/PUBLISH_FILE/);
   });
 
   it("T08: PR seule refusée", () => {
-    expect(() => validatePublicationSteps(["OPEN_PR"])).toThrow(/séquence|PUBLISH_FILE/);
+    expect(() => validatePublicationSteps(["OPEN_PR"])).toThrow(/PUBLISH_FILE/);
+  });
+
+  it("publication directe sur branche existante — PUBLISH_FILE seul", () => {
+    expect(validatePublicationSteps(["PUBLISH_FILE"])).toEqual(["PUBLISH_FILE"]);
+  });
+
+  it("branche + fichier sans PR", () => {
+    expect(validatePublicationSteps(["CREATE_BRANCH", "PUBLISH_FILE"])).toEqual([
+      "CREATE_BRANCH",
+      "PUBLISH_FILE",
+    ]);
   });
 
   it("undefined → séquence nominale", () => {
@@ -107,6 +120,84 @@ describe("publication steps validation (T01–T08 helpers)", () => {
     expect(validatePublicationSteps([...NOMINAL_PUBLICATION_STEPS])).toEqual([
       ...NOMINAL_PUBLICATION_STEPS,
     ]);
+  });
+});
+
+describe("resolveQualifiedPublicationHead", () => {
+  it("git_native branch sans head → destination explicite", () => {
+    expect(
+      resolveQualifiedPublicationHead({
+        designatedBase: "docs/atlas-documentation",
+        branchIsDestinationWhenHeadAbsent: true,
+      }),
+    ).toBe("docs/atlas-documentation");
+  });
+
+  it("base seule sans signal de destination → null, quel que soit le nom", () => {
+    expect(
+      resolveQualifiedPublicationHead({
+        designatedBase: "docs/atlas-documentation",
+        openPullRequest: null,
+      }),
+    ).toBeNull();
+    expect(
+      resolveQualifiedPublicationHead({
+        designatedBase: "main",
+        openPullRequest: null,
+      }),
+    ).toBeNull();
+  });
+
+  it("destination explicite main via git_native", () => {
+    expect(
+      resolveQualifiedPublicationHead({
+        designatedBase: "main",
+        openPullRequest: null,
+        branchIsDestinationWhenHeadAbsent: true,
+      }),
+    ).toBe("main");
+  });
+});
+
+describe("resolvePublicationBinding", () => {
+  it("head = base → commit direct sans PR", () => {
+    const b = resolvePublicationBinding({
+      correlationKey: "pub:mission:turn-x",
+      targetBranch: "docs/atlas-documentation",
+      publicationBranch: "docs/atlas-documentation",
+    });
+    expect(b.steps).toEqual(["PUBLISH_FILE"]);
+    expect(b.publicationBranch).toBe("docs/atlas-documentation");
+    expect(b.targetBranch).toBe("docs/atlas-documentation");
+  });
+
+  it("head distinct sans openPullRequest explicite → pas de PR implicite", () => {
+    const b = resolvePublicationBinding({
+      correlationKey: "pub:mission:turn-y",
+      targetBranch: "main",
+      publicationBranch: "sfia/pub-test",
+    });
+    expect(b.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE"]);
+  });
+
+  it("head distinct avec openPullRequest true → séquence avec PR", () => {
+    const b = resolvePublicationBinding({
+      correlationKey: "pub:mission:turn-y2",
+      targetBranch: "main",
+      publicationBranch: "sfia/pub-test",
+      openPullRequest: true,
+    });
+    expect(b.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE", "OPEN_PR"]);
+  });
+
+  it("head distinct avec openPullRequest false → pas de OPEN_PR", () => {
+    const b = resolvePublicationBinding({
+      correlationKey: "pub:mission:turn-z",
+      targetBranch: "main",
+      publicationBranch: "sfia/pub-test",
+      openPullRequest: false,
+    });
+    expect(b.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE"]);
   });
 });
 
@@ -136,6 +227,23 @@ describe("publication effect proof (T11–T12 helpers)", () => {
       assertPublicationEffectProof({
         plan: samplePlan(),
         progress: progressOk,
+        commitSha: "doc-commit-sha",
+      }),
+    ).not.toThrow();
+  });
+
+  it("preuve publication directe (PUBLISH_FILE seul)", () => {
+    expect(() =>
+      assertPublicationEffectProof({
+        plan: samplePlan({
+          steps: ["PUBLISH_FILE"],
+          publicationBranch: "docs/atlas-documentation",
+          targetBranch: "docs/atlas-documentation",
+        }),
+        progress: {
+          filePublished: true,
+          commitSha: "doc-commit-sha",
+        },
         commitSha: "doc-commit-sha",
       }),
     ).not.toThrow();

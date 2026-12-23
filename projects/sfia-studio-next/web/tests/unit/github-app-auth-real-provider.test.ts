@@ -99,16 +99,12 @@ describe("github-app-auth + REAL provider (DET)", () => {
       }
       if (url.endsWith("/access_tokens") && method === "POST") {
         const body = JSON.parse(String(init?.body ?? "{}"));
-        expect(body.repositories).toEqual(["chantiers360"]);
-        expect(body.permissions).toEqual({
-          contents: "read",
-          metadata: "read",
-          pull_requests: "read",
-        });
+        expect(body.repositories).toBeUndefined();
+        expect(body.permissions).toBeUndefined();
         return jsonResponse(201, {
           token: "ghs_test_token_never_log",
           expires_at: new Date(Date.now() + 3600_000).toISOString(),
-          permissions: { contents: "read", metadata: "read", pull_requests: "read" },
+          permissions: { contents: "write", metadata: "read", pull_requests: "write", actions: "write" },
           repository_selection: "selected",
           repositories: [
             { id: 1, full_name: GITHUB_APP_ALLOWED_FULL_NAME, private: true },
@@ -121,11 +117,11 @@ describe("github-app-auth + REAL provider (DET)", () => {
     const result = await authenticateInstallationReadOnly(c, fetchImpl as unknown as typeof fetch);
     expect(result.app.id).toBe(Number(GITHUB_APP_EXPECTED_APP_ID));
     expect(result.installation.id).toBe(Number(GITHUB_APP_EXPECTED_INSTALLATION_ID));
-    expect(result.access.permissions.contents).toBe("read");
+    expect(result.access.permissions.contents).toBe("write");
     expect(result.access.repositories[0]?.fullName).toBe(GITHUB_APP_ALLOWED_FULL_NAME);
   });
 
-  it("rejects installation token that still has write permissions", async () => {
+  it("keeps an installation token that carries the App write permissions", async () => {
     const c = creds();
     const jwt = await createGitHubAppJwt(c.appId, c.privateKeyPem);
     const fetchImpl = vi.fn(async () =>
@@ -136,9 +132,8 @@ describe("github-app-auth + REAL provider (DET)", () => {
         repositories: [{ id: 1, full_name: GITHUB_APP_ALLOWED_FULL_NAME, private: true }],
       }),
     );
-    await expect(
-      createInstallationAccessToken(c, jwt, fetchImpl as unknown as typeof fetch),
-    ).rejects.toThrow(/non restreint en lecture/);
+    const token = await createInstallationAccessToken(c, jwt, fetchImpl as unknown as typeof fetch);
+    expect(token.permissions.contents).toBe("write");
   });
 
   it("maps 403 to ACCESS_DENIED and 503-ish to DEPENDENCY_UNAVAILABLE", async () => {
@@ -231,7 +226,7 @@ describe("github-app-auth + REAL provider (DET)", () => {
         message: "nope",
         content: "x",
       }),
-    ).rejects.toThrow(/Mutation GitHub REAL interdite/);
+    ).rejects.toThrow(/User OAuth CONNECTED requis/);
 
     await expect(
       provider.createPullRequest({
@@ -241,7 +236,7 @@ describe("github-app-auth + REAL provider (DET)", () => {
         head: "x",
         base: "main",
       }),
-    ).rejects.toThrow(/Mutation/);
+    ).rejects.toThrow(/User OAuth CONNECTED requis/);
 
     await expect(
       provider.mergePullRequest({
@@ -250,7 +245,7 @@ describe("github-app-auth + REAL provider (DET)", () => {
         prNumber: 1,
         expectedHeadSha: "a".repeat(40),
       }),
-    ).rejects.toThrow(/Mutation/);
+    ).rejects.toThrow(/User OAuth CONNECTED requis/);
 
     const observed = await provider.observeAllowedRepository();
     expect(observed.fullName).toBe(GITHUB_APP_ALLOWED_FULL_NAME);

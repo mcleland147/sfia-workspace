@@ -6,7 +6,12 @@ import { technicalContractFingerprint } from "@/domains/execution/technical-cont
 import {
   applyCommonRestitution,
   COMMON_RESTITUTION_OBLIGATIONS,
+  RESTITUTION_FORMAT_VERSION,
   restitutionBlockedReasons,
+  STABLE_RESTITUTION_FORMAT,
+  STABLE_REVIEW_HANDOFF,
+  STABLE_SDK_REPORT,
+  stableGitProductionsText,
   withScriptedRestitution,
 } from "@/domains/execution/restitution-obligations";
 import type { TechnicalContractBody } from "@/domains/execution/types";
@@ -48,10 +53,12 @@ describe("C1 restitution obligations", () => {
     expect(enriched.acceptance.criteria).toEqual(["le constat cite le fichier lu"]);
     expect(enriched.acceptance.expectedProofs).toEqual(["note Nora: capture de l'écran d'audit"]);
     expect(enriched.acceptance.commonObligations).toEqual({
-      formatVersion: "v1",
-      ...COMMON_RESTITUTION_OBLIGATIONS,
-      restitutionFormatText: restitutionFormatMarkdown(),
+      formatVersion: STABLE_RESTITUTION_FORMAT,
+      sdkReport: STABLE_SDK_REPORT,
+      reviewHandoff: STABLE_REVIEW_HANDOFF,
+      gitProductions: stableGitProductionsText(enriched.gitScope),
     });
+    expect(enriched.acceptance.commonObligations?.gitProductions).not.toMatch(/rattaché au projet/);
     expect(enriched.gitScope).toEqual({ required: false });
   });
 
@@ -104,8 +111,10 @@ describe("C1 restitution obligations", () => {
   it("does not accept a client paraphrase as the obligation", () => {
     const enriched = withScriptedRestitution(noraBody());
     enriched.acceptance.commonObligations = {
-      ...COMMON_RESTITUTION_OBLIGATIONS,
+      formatVersion: STABLE_RESTITUTION_FORMAT,
       sdkReport: "rapport libre rédigé par le client",
+      reviewHandoff: STABLE_REVIEW_HANDOFF,
+      gitProductions: stableGitProductionsText(enriched.gitScope),
     };
     expect(restitutionBlockedReasons(enriched)).toContain("COMMON_OBLIGATIONS_ABSENT");
   });
@@ -153,9 +162,18 @@ describe("C1 restitution obligations", () => {
   });
 
   it("keeps the inspected format frozen when the current format function would differ", () => {
-    const enriched = applyCommonRestitution(noraBody(), "rctr_audit");
-    const frozen = enriched.acceptance.commonObligations?.restitutionFormatText ?? "";
+    const v1Body = noraBody();
+    v1Body.acceptance.commonObligations = {
+      formatVersion: RESTITUTION_FORMAT_VERSION,
+      ...COMMON_RESTITUTION_OBLIGATIONS,
+      restitutionFormatText: restitutionFormatMarkdown(),
+    };
+    const preserved = applyCommonRestitution(v1Body, "rctr_audit");
+    const frozen = preserved.acceptance.commonObligations?.restitutionFormatText ?? "";
     expect(frozen).toBe(restitutionFormatMarkdown());
+    expect(restitutionBlockedReasons(preserved)).toEqual([]);
+    expect(inspectedRestitutionFormat(null)).toContain("non enregistré");
+    expect(inspectedRestitutionFormat(null)).not.toMatch(/révision/);
     const projected = projectIntegralContract({
       contractId: "ctr_format",
       contractKey: "rctr_audit",
@@ -163,36 +181,11 @@ describe("C1 restitution obligations", () => {
       fingerprint: "fp",
       status: "READY",
       interventionId: null,
-      body: enriched,
+      body: preserved,
     });
     expect(projected).toContain(inspectedRestitutionFormat(frozen));
-    expect(inspectedRestitutionFormat(null)).toContain("non enregistré");
-    expect(inspectedRestitutionFormat(null)).not.toMatch(/révision/);
-    const historical = {
-      ...enriched,
-      acceptance: {
-        ...enriched.acceptance,
-        commonObligations: {
-          formatVersion: enriched.acceptance.commonObligations!.formatVersion,
-          sdkReport: enriched.acceptance.commonObligations!.sdkReport,
-          reviewHandoff: enriched.acceptance.commonObligations!.reviewHandoff,
-          gitProductions: enriched.acceptance.commonObligations!.gitProductions,
-        },
-      },
-    };
-    const historicalProjection = projectIntegralContract({
-      contractId: "ctr_format",
-      contractKey: "rctr_audit",
-      version: 1,
-      fingerprint: "fp",
-      status: "READY",
-      interventionId: null,
-      body: historical,
-    });
-    expect(historicalProjection).toContain("non enregistré");
-    expect(historicalProjection).not.toMatch(/révision/);
-    expect(historicalProjection).not.toContain("Champs obligatoires");
-    expect(restitutionBlockedReasons(historical)).toEqual([]);
-    expect(technicalContractFingerprint(enriched)).not.toBe(technicalContractFingerprint(historical));
+    const stable = applyCommonRestitution(noraBody(), "rctr_audit");
+    expect(stable.acceptance.commonObligations?.formatVersion).toBe(STABLE_RESTITUTION_FORMAT);
+    expect(technicalContractFingerprint(stable)).not.toBe(technicalContractFingerprint(preserved));
   });
 });

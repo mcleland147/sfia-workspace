@@ -105,13 +105,10 @@ export function ProjectOverview(props: {
         data-testid="project-overview-cycle-card"
         style={{
           borderColor: "#2b3850",
-          height: 222,
           minHeight: 222,
-          maxHeight: 222,
           padding: "22px 28px",
           width: "100%",
           maxWidth: 1358,
-          overflow: "hidden",
         }}
       >
         {cycle ? (

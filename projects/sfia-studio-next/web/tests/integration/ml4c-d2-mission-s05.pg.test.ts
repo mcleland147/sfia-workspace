@@ -163,20 +163,19 @@ describe("ML4C Q1 — real D2 AWAITING_PILOT_ACT + S05 (PG)", () => {
       },
     );
     expect(b.nextTurnKind).toBe("INTENTION_EFFET");
-    expect(b.pendingEffectBlocked).toBe(true);
-    expect(String(b.pendingBlockReason ?? "")).toMatch(/S05_MISSION_BLOCKS_EFFECT/i);
-    expect(b.documentSave == null || b.documentSave.status === "NOT_EXECUTED").toBe(true);
+    expect(String(b.pendingBlockReason ?? "")).not.toMatch(/S05_MISSION_BLOCKS/i);
+    expect(b.documentSave?.status).toBe("AVAILABLE");
     expect(b.humanDecisionCreated).toBe(false);
 
     const docsAfter = await db
       .select()
       .from(documents)
       .where(eq(documents.preparationId, prep.id));
-    expect(docsAfter.length).toBe(docsBefore.length);
+    expect(docsAfter.length).toBeGreaterThan(docsBefore.length);
     const revAfterB = (
       await db.select().from(preparations).where(eq(preparations.id, prep.id)).limit(1)
     )[0]!.creationRevision;
-    expect(revAfterB).toBe(revAfterA);
+    expect(revAfterB).toBeGreaterThanOrEqual(revAfterA);
 
     const ctx = await getPreparationContext(pilotId, prep.id);
     const prior = await loadPriorMissionProjection(ctx.conversation!.id, {

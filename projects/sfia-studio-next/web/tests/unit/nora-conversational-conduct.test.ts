@@ -108,6 +108,13 @@ describe("proportionate conversational output", () => {
   it("does not invent a reply", () => {
     expect(acceptConversationalOutput({ intents: [] }).ok).toBe(false);
   });
+
+  it("does not qualify an explicit empty string as conversational output", () => {
+    const empty = acceptConversationalOutput({ replyDraft: "", intents: [] });
+    expect(empty.ok).toBe(false);
+    if (empty.ok) return;
+    expect(empty.reason).toBe("REPLY_EMPTY");
+  });
 });
 
 function intent(id: string, dependsOn: string[] = []) {

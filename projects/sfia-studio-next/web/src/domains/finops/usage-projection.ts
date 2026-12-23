@@ -187,6 +187,8 @@ export function finOpsOperationLabel(operation: string | null | undefined): stri
   switch ((operation || "").trim()) {
     case "nora.generate_reply":
       return "Génération d'une réponse par Nora";
+    case "nora.specialist_read":
+      return "Lecture déléguée au spécialiste";
     case "audio.composer_dictation":
       return "Transcription d'une dictée";
     case "public_web.isolated_search":

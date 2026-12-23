@@ -798,3 +798,14 @@ Le préflight GitHub de la PR #21 indique **mergeable=true / mergeable_state=uns
 **Sortie architecture du macro-lot :** code et documentation E08 candidats cohérents au niveau des changements examinés, **READY FOR GIT INTEGRATION REVIEW WITH DOCUMENTED RESERVES**. L'intégration projet, la CI de PR, le post-merge et la clôture restent soumis à gates distincts. **NO RELEASE / STABLE NOT AVAILABLE / E08 NON ADOPTED.**
 
 *Fin de l'addendum architecture E08 du 22 novembre 2026.*
+
+
+## Complément factuel — 17/12/2026 — complétion Git native
+
+Transcription du candidat de complétion, sans nouvelle doctrine.
+
+- `publish_document_revision` prépare une publication D7. Il ne crée pas de HumanDecision. Un `mandateStatement` d'outil est ignoré comme autorité. Le dispatch n'a lieu que si un mandat `GIT_PUBLICATION_MANDATE` applicable existe déjà.
+- La réconciliation n'inscrit une référence que si le contenu, le blob, le dépôt rattaché et une tentative D7 `COMPLETED` concordent. Un statut MERGED ou un SHA de merge déclaré par l'appelant est refusé s'il n'est pas observé. Sans tentative D7, le motif est `STUDIO_PROVENANCE_NOT_AVAILABLE` : le cas Atlas V2 reste bloqué tant que cette provenance n'est pas démontrée. Aucune exécution RECETTE.
+- Cycles ajoutés ou complétés : suppression et déplacement de fichier, suppression de branche, mise à jour d'issue (titre, corps, état, labels, assignations sans effacement implicite), mise à jour de PR, commentaires et reviews de PR, jobs d'un run par tentative, logs ZIP, lecture d'artefact textuel ou archive, expiration distinguée.
+- Check runs et commit statuses sont restitués sans hiérarchie. `legacyCombinedPendingWithoutStatuses` signale un combined `pending` sans statuts détaillés, sans en faire un blocage ni une autorisation.
+- Preuve de ce complément : tests unitaires ciblés et `git-collaboration.pg.test.ts` (93 PASS) sur PostgreSQL DEV. Pas de retest LIVE/REAL Atlas. NO RELEASE.

@@ -43,6 +43,16 @@ describe("preparePublication branch selection contract", () => {
     if (!out.ok) expect(out.reason).toBe("SAME_AS_BASE");
   });
 
+  it("allows head equal to base for direct publish", () => {
+    const out = resolvePublicationBranchName({
+      correlationKey: "pub:mission:x",
+      targetBranch: "docs/atlas-documentation",
+      publicationBranch: "docs/atlas-documentation",
+      allowHeadEqualsTarget: true,
+    });
+    expect(out).toEqual({ ok: true, publicationBranch: "docs/atlas-documentation" });
+  });
+
   it("uses the qualified branch and not the correlation hash", () => {
     const corr = "pub:mission:turn-8ca19672-e702-489c-b6b8-dd03ed3a5049";
     const out = resolvePublicationBranchName({

@@ -6,6 +6,7 @@ import {
 } from "@/domains/preparation/service";
 import { classifyPilotPatchWrite } from "@/domains/preparation/projection";
 import { listMessages } from "@/domains/conversation/service";
+import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import { getAwaitingMissionForPreparation } from "@/domains/conversation/intent-conduction";
 import { listDocuments } from "@/domains/document/service";
 import { listKnowledge } from "@/domains/knowledge/service";
@@ -15,14 +16,21 @@ export async function GET(_: Request, ctx: { params: Promise<{ preparationId: st
   try {
     const session = await requireStudioSession();
     const { preparationId } = await ctx.params;
-    const data = await getPreparationContext(session.pilotId, preparationId);
-    const msgs = await listMessages(session.pilotId, preparationId);
-    const docs = await listDocuments(session.pilotId, preparationId);
-    const knowledge = await listKnowledge(session.pilotId, preparationId);
-    // Structured awaiting mission — never parse Nora message text for binding.
-    const awaitingMission = await getAwaitingMissionForPreparation(
-      session.pilotId,
-      preparationId,
+    const { data, msgs, docs, knowledge, awaitingMission } = await runWithRequestResolutionCache(
+      async () => {
+        const loaded = await getPreparationContext(session.pilotId, preparationId);
+        const messages = await listMessages(session.pilotId, preparationId);
+        const documents = await listDocuments(session.pilotId, preparationId);
+        const knowledgeRows = await listKnowledge(session.pilotId, preparationId);
+        const mission = await getAwaitingMissionForPreparation(session.pilotId, preparationId);
+        return {
+          data: loaded,
+          msgs: messages,
+          docs: documents,
+          knowledge: knowledgeRows,
+          awaitingMission: mission,
+        };
+      },
     );
     return NextResponse.json({
       ...data,

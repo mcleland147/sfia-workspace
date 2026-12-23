@@ -247,16 +247,6 @@ export function assertGitHubAppEnvMatchesLane(input: {
       { httpStatus: 400 },
     );
   }
-  if (
-    input.allowedFullName != null &&
-    input.allowedFullName.toLowerCase() !== profile.allowedFullName.toLowerCase()
-  ) {
-    throw new StudioError(
-      "INVALID_REQUEST",
-      `GITHUB_APP_ALLOWED_REPO inattendu pour lane ${lane} (attendu ${profile.allowedFullName})`,
-      { httpStatus: 400 },
-    );
-  }
   if (input.callbackUrl != null && input.callbackUrl !== profile.callbackUrl) {
     throw new StudioError(
       "INVALID_REQUEST",

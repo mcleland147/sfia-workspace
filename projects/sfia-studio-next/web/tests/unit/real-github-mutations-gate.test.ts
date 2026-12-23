@@ -10,38 +10,24 @@ describe("REAL bounded mutation gate", () => {
     else process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = prev;
   });
 
-  it("refuses mutations when flag absent", () => {
+  it("does not use an env mutation flag", () => {
     delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
-    expect(isBoundedRealMutationAllowed()).toBe(false);
-  });
-
-  it("allows documentary flag only", () => {
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "documentary";
     expect(isBoundedRealMutationAllowed()).toBe(true);
   });
 
-  it("rejects non-documentary aliases", () => {
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "1";
-    expect(isBoundedRealMutationAllowed()).toBe(false);
-    process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "bounded";
-    expect(isBoundedRealMutationAllowed()).toBe(false);
-  });
-
-  it("allows sandbox documentary path", () => {
-    const p = classifyPublicationPath("docs/studio-next/publication-e2e.md");
-    expect(p.allowed).toBe(true);
-    expect(p.classification).toBe("DOCUMENTARY");
-  });
-
-  it("refuses code/CI paths for ML4 publication", () => {
-    expect(classifyPublicationPath("src/app/page.tsx").allowed).toBe(false);
-    expect(classifyPublicationPath(".github/workflows/ci.yml").allowed).toBe(false);
-    expect(classifyPublicationPath("scripts/publish.sh").allowed).toBe(false);
+  it("allows atlas and source paths once the path is technically valid", () => {
+    expect(classifyPublicationPath("docs/studio-next/publication-e2e.md").allowed).toBe(true);
+    expect(
+      classifyPublicationPath("atlas/architecture/dossier-architecture-fonctionnelle/v2.md").allowed,
+    ).toBe(true);
+    expect(classifyPublicationPath("src/app/page.tsx").allowed).toBe(true);
+    expect(classifyPublicationPath(".github/workflows/ci.yml").allowed).toBe(true);
+    expect(classifyPublicationPath("README.md").allowed).toBe(true);
   });
 });
 
-describe("REAL WRITE allowlist separation", () => {
-  it("documentary flag alone does not open publicationWriteGate without WRITE list", async () => {
+describe("REAL WRITE follows GitHub access, not a Studio repo list", () => {
+  it("arms REAL writes without GITHUB_APP_WRITE_ALLOWED_REPOS", async () => {
     const { publicationWriteGate } = await import(
       "@/domains/conversation/publication-effect-restitution"
     );
@@ -50,10 +36,8 @@ describe("REAL WRITE allowlist separation", () => {
     const prevW = process.env.GITHUB_APP_WRITE_ALLOWED_REPOS;
     try {
       process.env.STUDIO_GITHUB_PROVIDER = "real";
-      process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "documentary";
+      process.env.STUDIO_GITHUB_ALLOW_MUTATIONS = "native";
       delete process.env.GITHUB_APP_WRITE_ALLOWED_REPOS;
-      expect(publicationWriteGate().allowed).toBe(false);
-      process.env.GITHUB_APP_WRITE_ALLOWED_REPOS = "mcleland147/chantiers360";
       expect(publicationWriteGate().allowed).toBe(true);
     } finally {
       if (prevP === undefined) delete process.env.STUDIO_GITHUB_PROVIDER;

@@ -8,6 +8,18 @@ const TITLE_MAX = 80;
 
 export type ActivityActor = "NORA" | "SPECIALIST" | "STUDIO" | "UNKNOWN";
 
+/** True only when request_consultation_extension is on the tool surface of this invocation. */
+export function consultationExtensionExposedForInvoker(input: {
+  exposedToolNames: Iterable<string>;
+  actor: ActivityActor;
+}): boolean {
+  if (input.actor === "SPECIALIST") return false;
+  for (const name of input.exposedToolNames) {
+    if (name === "request_consultation_extension") return true;
+  }
+  return false;
+}
+
 export type ActivityObservationContext = {
   conversationId: string;
   turnCommandId: string;
@@ -95,17 +107,37 @@ function settlementStatus(result: unknown): "COMPLETED" | "FAILED" | "LIMITED" |
   }
   if (
     status === "COMPLETED" || status === "COMPLETE" || status === "OK" || status === "SUCCESS" ||
+    status === "PREPARED" || status === "AUTHORIZED" || status === "AVAILABLE" ||
     coverage === "CONSULTED" || coverage === "COMPLETE" || coverage === "VERIFIED"
   ) {
     return "COMPLETED";
+  }
+  if (
+    status === "AMBIGUOUS" || status === "CONFLICT" || status === "REQUIRES_REQUALIFICATION" ||
+    status === "SUPERSEDED" || status === "DISPATCHED"
+  ) {
+    return "LIMITED";
   }
   if (!status && !coverage) return "UNKNOWN";
   return "UNKNOWN";
 }
 
+export function qualifyObservedToolSettlement(
+  result: unknown,
+): "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN" {
+  return settlementStatus(result);
+}
+
+function rawToolStatus(result: unknown): string | null {
+  if (!result || typeof result !== "object") return null;
+  const status = (result as { status?: unknown }).status;
+  return typeof status === "string" ? status : null;
+}
+
 async function recordSettlement(
   frame: OperationFrame,
   status: "COMPLETED" | "FAILED" | "LIMITED" | "UNKNOWN",
+  toolStatus: string | null = null,
 ): Promise<void> {
   const observation = observationStore.getStore();
   if (!observation) return;
@@ -126,6 +158,7 @@ async function recordSettlement(
         activityTitle: frame.title,
         operationId: frame.operationId,
         operation: frame.tool,
+        toolStatus,
         actor: observation.actor,
         missionId: observation.missionId ?? null,
       },
@@ -219,7 +252,7 @@ export function defineObservedReadTool<T extends z.ZodRawShape>(options: ReadToo
         await recordSettlement(frame, "FAILED");
         throw error;
       }
-      await recordSettlement(frame, settlementStatus(result));
+      await recordSettlement(frame, settlementStatus(result), rawToolStatus(result));
       return result;
     },
   });

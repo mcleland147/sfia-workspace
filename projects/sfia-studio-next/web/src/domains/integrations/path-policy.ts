@@ -7,55 +7,6 @@ export type PathPolicyResult = {
   normalizedPath?: string;
 };
 
-const DOC_PREFIXES = ["docs/", "documentation/", "notes/"] as const;
-const DOC_EXTENSIONS = [".md", ".txt", ".adoc"] as const;
-
-const DENY_PREFIXES = [
-  ".github/",
-  "src/",
-  "scripts/",
-  "migrations/",
-  "infra/",
-  "workflows/",
-  "node_modules/",
-  ".git/",
-] as const;
-
-const DENY_BASENAME_SUBSTR = ["secret", ".env", "credential", "private-key", "private_key"] as const;
-
-const DENY_EXACT_BASENAMES = new Set([
-  "dockerfile",
-  "package.json",
-  "package-lock.json",
-  "pnpm-lock.yaml",
-  "yarn.lock",
-  "tsconfig.json",
-  "next.config.ts",
-  "next.config.js",
-  "next.config.mjs",
-  "vitest.config.ts",
-  "playwright.config.ts",
-  "readme.md",
-]);
-
-const DENY_EXTENSIONS = new Set([
-  ".ts",
-  ".tsx",
-  ".js",
-  ".jsx",
-  ".mjs",
-  ".cjs",
-  ".py",
-  ".sql",
-  ".sh",
-  ".bash",
-  ".zsh",
-  ".yml",
-  ".yaml",
-  ".toml",
-  ".env",
-]);
-
 function reject(reason: string, classification: PathClassification = "UNKNOWN"): PathPolicyResult {
   return { allowed: false, reason, classification };
 }
@@ -108,10 +59,6 @@ export function normalizePublicationPath(rawPath: string): PathPolicyResult & { 
     classification: "UNKNOWN",
     normalizedPath: out.join("/"),
   };
-}
-
-function underDocAllowlist(norm: string): boolean {
-  return DOC_PREFIXES.some((p) => norm === p.slice(0, -1) || norm.startsWith(p));
 }
 
 function basenameOf(norm: string): string {
@@ -174,8 +121,10 @@ export function normalizeGitReadPath(
 }
 
 /**
- * Classify whether a repository path may be targeted for documentary ML4 publication.
- * Markdown alone never grants allowance. Fail closed on any ambiguous path.
+ * Publication path validity for native Git operations.
+ * Studio checks path shape and refuses secret-like names.
+ * It does not impose a documentary zone, extension allowlist, or repository layout.
+ * GitHub permissions and branch protection remain the effective authority.
  */
 export function classifyPublicationPath(rawPath: string): PathPolicyResult {
   const normResult = normalizePublicationPath(rawPath);
@@ -187,118 +136,18 @@ export function classifyPublicationPath(rawPath: string): PathPolicyResult {
     };
   }
   const norm = normResult.normalizedPath;
-  const lower = norm.toLowerCase();
-  const base = basenameOf(lower);
-
-  if (base === "readme.md" || (base.startsWith("readme.") && base.endsWith(".md"))) {
-    // Root README protected; also deny README under non-doc zones.
-    if (!underDocAllowlist(norm) || base === "readme.md") {
-      // Allow docs/readme.md? Mandate adversarial includes README.md at root only.
-      // Keep root README protected; docs/readme.md treated as documentary if under allowlist.
-      if (!underDocAllowlist(norm)) {
-        return {
-          allowed: false,
-          reason: "ROOT_README_PROTECTED",
-          classification: "PROTECTED",
-          normalizedPath: norm,
-        };
-      }
-    }
-    if (norm === "README.md" || lower === "readme.md") {
-      return {
-        allowed: false,
-        reason: "ROOT_README_PROTECTED",
-        classification: "PROTECTED",
-        normalizedPath: norm,
-      };
-    }
-  }
-
-  for (const p of DENY_PREFIXES) {
-    if (lower === p.replace(/\/$/, "") || lower.startsWith(p)) {
-      return {
-        allowed: false,
-        reason: `DENIED_PREFIX:${p}`,
-        classification: "TECHNICAL",
-        normalizedPath: norm,
-      };
-    }
-  }
-
-  for (const token of DENY_BASENAME_SUBSTR) {
-    if (base.includes(token)) {
-      return {
-        allowed: false,
-        reason: `DENIED_SECRET_NAME:${token}`,
-        classification: "PROTECTED",
-        normalizedPath: norm,
-      };
-    }
-  }
-
-  if (DENY_EXACT_BASENAMES.has(base)) {
+  const base = basenameOf(norm.toLowerCase());
+  if (base === ".git" || norm.toLowerCase() === ".git" || norm.toLowerCase().startsWith(".git/")) {
     return {
       allowed: false,
-      reason: `DENIED_BASENAME:${base}`,
-      classification: base.includes("readme") ? "PROTECTED" : "TECHNICAL",
+      reason: "DENIED_GIT_METADATA",
+      classification: "PROTECTED",
       normalizedPath: norm,
     };
   }
-
-  const extIdx = base.lastIndexOf(".");
-  const ext = extIdx >= 0 ? base.slice(extIdx) : "";
-  if (ext && DENY_EXTENSIONS.has(ext)) {
-    return {
-      allowed: false,
-      reason: `DENIED_EXTENSION:${ext}`,
-      classification: "TECHNICAL",
-      normalizedPath: norm,
-    };
-  }
-
-  // Compound tricks: Dockerfile.md, .env.local.md under docs still denied by basename substr / exact.
-  if (base.startsWith("dockerfile") || base.startsWith(".env")) {
-    return {
-      allowed: false,
-      reason: "DENIED_TECHNICAL_DISGUISE",
-      classification: "TECHNICAL",
-      normalizedPath: norm,
-    };
-  }
-
-  const inDocZone = underDocAllowlist(norm);
-  const docExt = (DOC_EXTENSIONS as readonly string[]).includes(ext);
-  if (inDocZone && docExt) {
-    return {
-      allowed: true,
-      reason: "DOCUMENTARY_ALLOWLIST",
-      classification: "DOCUMENTARY",
-      normalizedPath: norm,
-    };
-  }
-
-  // Repo-root documentary file (single segment) — UAT "à la racine" without README/deny.
-  if (docExt && !norm.includes("/")) {
-    return {
-      allowed: true,
-      reason: "DOCUMENTARY_ROOT",
-      classification: "DOCUMENTARY",
-      normalizedPath: norm,
-    };
-  }
-
-  if (docExt) {
-    return {
-      allowed: false,
-      reason: "MARKDOWN_OUTSIDE_DOCUMENTARY_ZONE",
-      classification: "UNKNOWN",
-      normalizedPath: norm,
-    };
-  }
-
   return {
-    allowed: false,
-    reason: "UNSUPPORTED_OR_UNKNOWN",
+    allowed: true,
+    reason: "GIT_PATH_VALID",
     classification: "UNKNOWN",
     normalizedPath: norm,
   };

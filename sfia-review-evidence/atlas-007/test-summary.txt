@@ -1,0 +1,14 @@
+Vitest ciblés (2026-12-16): 9 files, 73 passed
+- nora-consultation-surface.test.ts
+- git-consultation-recovery-context.test.ts
+- git-text-page.test.ts (Unicode 😀x)
+- git-consultation-extension.test.ts
+- activity-labels.test.ts
+- knowledge-activity-subject-title.pg.test.ts (Beta wave + IA non-restituable)
+- git-consultation-extension.pg.test.ts
+- git-text-pagination.pg.test.ts
+- consultation-autonomy.pg.test.ts
+
+npm run build: PASS → UCNiZ_XNCEfUsNgBIYwdL
+
+Playwright knowledge-activity-subject-title: NOT PASS (project-unavailable)

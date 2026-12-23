@@ -312,13 +312,13 @@ export type CognitivePolicy = {
     | "read_git_commit"
     | "compare_git_refs"
     | "read_git_commit_status"
+    | "git_native"
     | "list_realization_evidence"
     | "read_realization_handoff_report"
     | "read_attempt_workspace_file"
     | "read_evidence_capture_meta"
     | "read_authorized_contract"
     | "read_sdk_original_report"
-    | "read_held_production"
     | "read_studio_qualification"
     | "public_web_search"
     | "public_web_open_page"
@@ -466,6 +466,7 @@ export function createSharedToolBudget(budgets: BudgetLimits): {
   grantedChars: number;
   /** Source pages already granted an extension in this generation. */
   grantKeys: string[];
+  readBoundaries: Array<{ sourceRef: string; fingerprint: string; nextOffset: number }>;
 } {
   return {
     remainingCalls: budgets.maxD4ToolCalls,
@@ -473,6 +474,7 @@ export function createSharedToolBudget(budgets: BudgetLimits): {
     remainingGitCalls: budgets.maxGitToolCalls,
     grantedChars: 0,
     grantKeys: [],
+    readBoundaries: [],
   };
 }
 
@@ -532,13 +534,13 @@ export function buildCognitivePolicy(
     "read_git_commit",
     "compare_git_refs",
     "read_git_commit_status",
+    "git_native",
     "list_realization_evidence",
     "read_realization_handoff_report",
     "read_attempt_workspace_file",
     "read_evidence_capture_meta",
     "read_authorized_contract",
     "read_sdk_original_report",
-    "read_held_production",
     "read_studio_qualification",
     "public_web_search",
     "public_web_open_page",

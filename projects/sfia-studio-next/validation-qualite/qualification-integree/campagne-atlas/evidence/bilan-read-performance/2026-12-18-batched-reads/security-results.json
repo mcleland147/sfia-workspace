@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "id": "grouped-equals-individual",
+      "verdict": "PASS",
+      "test": "keeps the same verdict when qualification rows are loaded together"
+    },
+    {
+      "id": "other-pilot-attempt-not-readable",
+      "verdict": "PASS",
+      "test": "same test, stranger pilot cannot read the grouped attempt"
+    },
+    {
+      "id": "sdk-versus-content",
+      "verdict": "PASS",
+      "test": "keeps an SDK piece restricted after a content piece on the same attempt"
+    },
+    {
+      "id": "absent-bilan",
+      "verdict": "PASS",
+      "test": "stops availability before access checks when no canonical bilan exists"
+    }
+  ]
+}

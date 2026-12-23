@@ -17,6 +17,7 @@ import {
   type D4ToolScope,
 } from "./d4-read-tools";
 import { buildNoraGitReadTools } from "./git-read-tools";
+import { buildNoraGitNativeTool } from "./git-native-tool";
 import {
   currentActivityObservation,
   currentActivityOperation,
@@ -58,6 +59,8 @@ import {
   applyDocumentProposalIsolation,
   inspectLiveStructuredOutput,
   acceptConversationalOutput,
+  pilotRestitutionAdmissible,
+  pilotRestitutionText,
   NoraTurnQualificationLiveOutputSchema,
   NoraTurnQualificationSchema,
   prepareLiveStructuredOutput,
@@ -91,6 +94,7 @@ export type NoraGenerateInput = {
       turnCommandId: string;
       ownerPilotId: string;
       ownerToken?: string | null;
+      clientTurnKey?: string | null;
     };
   };
   /** Optional policy override (tests). */
@@ -587,6 +591,25 @@ function writeEphemeralNoraDiag(input: {
  * R05 / UAT-03 — bounded extraction of provider/SDK diagnostics for OBS allowlist only.
  * Walks nested `cause` up to depth 4. Survives minified Error.name. Never returns raw bodies.
  */
+export function enrichStreamingNotesWithValidationDiagnostics(
+  base: string,
+  structuredCapture: LiveStructuredOutputCapture | null,
+  diag: ReturnType<typeof extractProviderErrorDiagnostics>,
+): string {
+  const bits = [base];
+  const path = diag.zod_issue_path ?? structuredCapture?.path;
+  const hint =
+    diag.validation_rule_hint ??
+    structuredCapture?.rule ??
+    (structuredCapture?.sdkRedacted ? "sdk_redacted" : null);
+  if (path) bits.push(`zod_path:${path}`);
+  if (hint) bits.push(`validation_hint:${hint}`);
+  if (diag.error_kind && diag.error_kind !== "unclassified") {
+    bits.push(`error_kind:${diag.error_kind}`);
+  }
+  return bits.filter(Boolean).join("|");
+}
+
 export function extractProviderErrorDiagnostics(
   err: unknown,
   opts?: { phase?: string; streamingDelivered?: boolean; toolCallsObserved?: number },
@@ -744,20 +767,13 @@ async function fixtureReply(
   const { appendActivityEvent } = await import("./activity-projection");
   /** Cycle 6 P1 — ordered durable activity; flushed before reply returns. */
   const activityFlushQueue: Promise<unknown>[] = [];
-  const { formatSourceActivitySummary } = await import("./activity-labels");
+  const { sourceActivityRecord } = await import("./activity-labels");
   const sourceJournal = createToolSourceJournal({
     initialSources: input.priorSourceObservations,
     onRecord: (entry) => {
       const ctx = input.toolScope?.activityContext;
       if (!ctx) return;
-      const title = entry.title?.trim() || null;
-      const human = formatSourceActivitySummary(entry);
-      const status =
-        entry.coverage === "DENIED"
-          ? ("FAILED" as const)
-          : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
-            ? ("LIMITED" as const)
-            : ("COMPLETED" as const);
+      const recorded = sourceActivityRecord(entry);
       activityFlushQueue.push(
         appendActivityEvent({
           conversationId: ctx.conversationId,
@@ -766,14 +782,14 @@ async function fixtureReply(
           generationId,
           phase: `nora.source.${entry.kind.toLowerCase()}`,
           nature: "OBSERVED",
-          status,
-          summary: human.slice(0, 200),
+          status: recorded.status,
+          summary: recorded.summary,
           detail: {
             kind: entry.kind,
             coverage: entry.coverage,
-            title,
+            title: recorded.title,
             ref: entry.ref,
-            operation: entry.notes?.split(" — ")[0] || entry.kind,
+            operation: recorded.operation,
             activityPurpose: currentActivityPurpose(),
             operationId: currentActivityOperation()?.operationId ?? null,
             actor: currentActivityObservation()?.actor ?? "NORA",
@@ -1175,7 +1191,15 @@ export function bindLiveStructuredOutputGuard(agent: {
         salvagedRaw = null;
       }
       const salvaged = acceptConversationalOutput(salvagedRaw);
-      if (salvaged.ok && salvaged.value.replyDraft.trim()) {
+      const salvageReasons = salvaged.ok
+        ? (salvaged.value.intentAdmissionRefusals ?? []).map((row) => row.reason)
+        : [];
+      const salvageIsBounded =
+        salvaged.ok &&
+        salvageReasons.every(
+          (reason) => reason === "SCHEMA_INVALID" || reason.startsWith("DOCUMENT_PROPOSAL_INVALID"),
+        );
+      if (salvaged.ok && salvaged.value.replyDraft.trim() && salvageIsBounded) {
         capture.recoveredLocallyValid = true;
         capture.locallyValid = false;
         capture.rule = salvaged.droppedEffects
@@ -1265,22 +1289,13 @@ async function runLiveWithToolsInner(
   const contractProdJournal = createCursorContractProductionJournal();
   const { latestRealizationBilan } = await import("./realization-bilan-tool");
   const bilanJournal: import("./realization-bilan-tool").RealizationBilanJournal = { submissions: [] };
-  const { formatSourceActivitySummary: formatLiveSourceSummary } = await import(
-    "./activity-labels"
-  );
+  const { sourceActivityRecord } = await import("./activity-labels");
   const sourceJournal = createToolSourceJournal({
     initialSources: input.priorSourceObservations,
     onRecord: (entry) => {
       const ctx = input.toolScope?.activityContext;
       if (!ctx) return;
-      const title = entry.title?.trim() || null;
-      const human = formatLiveSourceSummary(entry);
-      const status =
-        entry.coverage === "DENIED"
-          ? ("FAILED" as const)
-          : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
-            ? ("LIMITED" as const)
-            : ("COMPLETED" as const);
+      const recorded = sourceActivityRecord(entry);
       liveActivityFlushQueue.push(
         appendLiveActivity({
           conversationId: ctx.conversationId,
@@ -1289,14 +1304,14 @@ async function runLiveWithToolsInner(
           generationId,
           phase: `nora.source.${entry.kind.toLowerCase()}`,
           nature: "OBSERVED",
-          status,
-          summary: human.slice(0, 200),
+          status: recorded.status,
+          summary: recorded.summary,
           detail: {
             kind: entry.kind,
             coverage: entry.coverage,
-            title,
+            title: recorded.title,
             ref: entry.ref,
-            operation: entry.notes?.split(" — ")[0] || entry.kind,
+            operation: recorded.operation,
             activityPurpose: currentActivityPurpose(),
             operationId: currentActivityOperation()?.operationId ?? null,
             actor: currentActivityObservation()?.actor ?? "NORA",
@@ -1490,6 +1505,9 @@ async function runLiveWithToolsInner(
       (name) => name.startsWith("list_git") || name.startsWith("read_git") || name.startsWith("compare_git") || name === "list_project_git_sources",
     );
     if (input.toolScope.projectId && gitReadRequested) {
+      const { consultationExtensionExposedForInvoker, currentActivityObservation } = await import(
+        "./activity-purpose"
+      );
       const gitTools = await buildNoraGitReadTools({
         pilotId: input.toolScope.pilotId,
         projectId: input.toolScope.projectId,
@@ -1498,13 +1516,32 @@ async function runLiveWithToolsInner(
         budget: sharedToolBudget,
         // RB-15 — Git READ must emit the same LIVE source journal as D4/WEB.
         sourceJournal,
+        resolveGitConsultationRecovery: () => ({
+          turnAborted: parentSignal.signal?.aborted === true,
+          consultationExtensionExposed: consultationExtensionExposedForInvoker({
+            exposedToolNames: tools
+              .map((item) => (item as { name?: string }).name)
+              .filter((name): name is string => typeof name === "string" && name.length > 0),
+            actor: currentActivityObservation()?.actor ?? "NORA",
+          }),
+        }),
       });
-      tools = [...tools, ...gitTools];
+      tools = [...tools, ...gitTools, buildNoraGitNativeTool({
+        pilotId: input.toolScope.pilotId,
+        projectId: input.toolScope.projectId,
+        operationId: input.toolScope.operationId,
+        generationId,
+        budget: sharedToolBudget,
+        sourceJournal,
+        clientTurnKey:
+          input.toolScope.activityContext?.clientTurnKey ??
+          input.toolScope.activityContext?.turnCommandId ??
+          null,
+      })];
     }
     const ordinaryDelegation =
       input.finalizationOnly !== true &&
       input.boundedSpecialist !== true &&
-      !input.toolScope.operationId?.startsWith("d8-nora") &&
       input.durableEmission != null;
     const { buildReadOnlySpecialistTool } = await import("./cognitive-delegation");
     if (ordinaryDelegation) {
@@ -1521,6 +1558,7 @@ async function runLiveWithToolsInner(
           name !== "submit_cursor_contract_production" &&
           name !== "submit_realization_bilan" &&
           name !== "request_consultation_extension" &&
+          name !== "git_native" &&
           name !== "list_project_decisions" &&
           name !== "read_project_decision" &&
           name !== "read_project_trajectory" &&
@@ -1543,6 +1581,7 @@ async function runLiveWithToolsInner(
           conversationId: input.toolScope.activityContext?.conversationId ?? null,
           turnId: input.toolScope.activityContext?.turnCommandId ?? null,
           cognitiveWorkId: input.cognitiveWorkId ?? null,
+          segmentIndex: input.segmentIndex ?? null,
           parentInvocationId: getFrontierAlsStore()?.invocationId ?? null,
           parentGenerationId: generationId,
           operationId: input.toolScope.operationId ?? null,
@@ -1591,6 +1630,19 @@ async function runLiveWithToolsInner(
           onDelegated: () => {
             sourceJournal.operations.delegation += 1;
           },
+          accounting: {
+            ownerPilotId: input.toolScope.pilotId,
+            projectId: input.toolScope.projectId ?? null,
+            preparationId: input.toolScope.preparationId ?? null,
+            conversationId: input.toolScope.activityContext?.conversationId ?? null,
+            turnId: input.toolScope.activityContext?.turnCommandId ?? null,
+            cognitiveWorkId: input.cognitiveWorkId ?? null,
+            segmentIndex: input.segmentIndex ?? null,
+            parentInvocationId: getFrontierAlsStore()?.invocationId ?? null,
+            parentGenerationId: generationId,
+            operationId: input.toolScope.operationId ?? null,
+            ownerToken: input.toolScope.activityContext?.ownerToken ?? null,
+          },
         }),
       ];
     }
@@ -1604,7 +1656,6 @@ async function runLiveWithToolsInner(
         policy.toolAllowlist.includes("read_evidence_capture_meta") ||
         policy.toolAllowlist.includes("read_authorized_contract") ||
         policy.toolAllowlist.includes("read_sdk_original_report") ||
-        policy.toolAllowlist.includes("read_held_production") ||
         policy.toolAllowlist.includes("read_studio_qualification"))
     ) {
       const { buildNoraD8EvidenceTools } = await import(
@@ -1620,53 +1671,6 @@ async function runLiveWithToolsInner(
       });
       tools = [...tools, ...d8Tools];
     }
-    }
-    if (
-      input.toolScope?.operationId?.startsWith("d8-nora") &&
-      process.env.SFIA_REALIZATION_ANALYSIS_LIVE !== "1"
-    ) {
-      const { executeRealizationToolPlan } = await import("@/domains/proofs/realization-analysis");
-      const plan = await executeRealizationToolPlan({
-        tools: tools as Array<{
-          name?: string;
-          execute?: (args: Record<string, unknown>) => Promise<unknown>;
-        }>,
-        journal: sourceJournal,
-      });
-      const substituteAttempt = newAttemptId();
-      return {
-        generationId,
-        mode: "provider-simulated",
-        status: "COMPLETE",
-        streamingProvisional: false,
-        streamingAttempted: false,
-        streamingDelivered: false,
-        streamingNotes: "realization_analysis_substitute",
-        content: plan.content,
-        policy,
-        modelRequested: policy.modelRequested,
-        modelApplied: "provider-simulated",
-        effortRequested: policy.effortRequested,
-        effortApplied: policy.effortRequested,
-        attempts: [
-          {
-            attemptId: substituteAttempt,
-            kind: "non_stream",
-            outcome: "SUCCESS",
-            notes: "realization_analysis_substitute",
-            providerContacted: "NO",
-          },
-        ],
-        toolCallsObserved: plan.calls,
-        d4CharsReturned: 0,
-        observedToolSources: sourceJournal.entries.slice(),
-      toolOperations: { ...sourceJournal.operations },
-        qualification: {
-          ...unavailableQualification("REALIZATION_ANALYSIS_SUBSTITUTE"),
-          workDisposition: "COMPLETE",
-          investigationSufficiency: "SUFFICIENT",
-        },
-      };
     }
     // Hosted OpenAI webSearchTool remains detached — see public-web-search-frontier.
     if (policy.toolAllowlist.includes("consult_cognitive_guidance")) {
@@ -1685,7 +1689,7 @@ async function runLiveWithToolsInner(
     "",
     "SORTIE : replyDraft est la réponse au Pilote. Une conversation ordinaire n'a pas à remplir le reste.",
     "- Les opérations (intents, documentProposal) ne sont présentes que si un effet est réellement demandé. Un champ omis n'est pas un effet.",
-    "- replyDraft = texte destiné au Pilote (français, Markdown utile). Vise la concision utile (souvent ≤8k) ; plafond technique 20000. GEL E05 (19/11/2026) : n'émets PAS visualComposition — toute la substance dans replyDraft (titres, listes, tableaux Markdown si utiles). Structure textuelle libre et proportionnée à la question — pas un transcript.",
+    "- replyDraft = texte destiné au Pilote (français, Markdown utile). Jamais vide ni uniquement des espaces : la réponse conversationnelle y figure intégralement. Vise la concision utile (souvent ≤8k) ; plafond technique 20000 (au-delà, Studio tronque pour validation). GEL E05 (19/11/2026) : n'émets PAS visualComposition — toute la substance dans replyDraft (titres, listes, tableaux Markdown si utiles). Structure textuelle libre et proportionnée à la question — pas un transcript.",
     "- goal = compréhension du TOUR courant (demande immédiate / reformulation locale), sans invention.",
     "- projectIntention = intention MÉTIER DURABLE du projet. Distincte de goal et de proposedProjectName.",
     "- Demande ordinaire, conseil local, prochaines étapes, renommage ou confirmation ponctuelle : projectIntention = chaîne vide (conserver l'intention antérieure). Ne jamais recopier goal dans projectIntention.",
@@ -2065,7 +2069,7 @@ async function runLiveWithToolsInner(
             },
           });
         }
-        content = qualification.replyDraft.trim();
+        content = pilotRestitutionText(qualification);
         providerContacted = "YES";
       } else {
         // TV-05: no lexical fallback on invalid structured output.
@@ -2075,13 +2079,51 @@ async function runLiveWithToolsInner(
         streamingNotes = `${streamingNotes}|QUALIFICATION_${validated.reason}`;
       }
 
+      const restitutionAdmissible =
+        validated.ok && pilotRestitutionAdmissible(qualification);
       attempts.push({
         attemptId,
         kind: "non_stream",
-        outcome: validated.ok && content ? "SUCCESS" : "UNKNOWN",
+        outcome: restitutionAdmissible ? "SUCCESS" : "UNKNOWN",
         notes: streamingNotes,
         providerContacted,
       });
+      if (!restitutionAdmissible) {
+        const toolCallsAtRestitution =
+          policy.budgets.maxD4ToolCalls -
+          initialBudget.remainingCalls +
+          sourceJournal.operations.delegation;
+        const qualificationReason =
+          qualification.status === "UNAVAILABLE"
+            ? qualification.clarifications?.[0] ?? null
+            : pilotRestitutionText(qualification).length === 0
+              ? "REPLY_EMPTY"
+              : "EMPTY_OR_INVALID_OUTPUT";
+        if (!validated.ok && "reason" in validated) {
+          streamingNotes = `${streamingNotes}|QUALIFICATION_${validated.reason}`;
+        }
+        try {
+          emitObs({
+            event_name: "d3.nora.restitution_rejected",
+            component: "d3.nora_adapter",
+            operation_id: input.toolScope?.operationId,
+            generation_id: generationId,
+            attempt_id: attemptId,
+            outcome: "UNKNOWN",
+            policy_version: policy.policyVersion,
+            meta: {
+              provider_contacted: providerContacted,
+              qualification_reason:
+                qualificationReason ??
+                (!validated.ok && "reason" in validated ? validated.reason : "REPLY_EMPTY"),
+              has_structured_final_output: maybeResult.finalOutput != null,
+              tool_calls_observed: toolCallsAtRestitution,
+            },
+          });
+        } catch {
+          /* diagnostic only */
+        }
+      }
     } catch (streamErr) {
       const cat = categorizeProviderError(streamErr);
       streamingNotes = cat.category;
@@ -2104,14 +2146,6 @@ async function runLiveWithToolsInner(
           ? "YES"
           : "UNCERTAIN";
       providerContacted = contact;
-      attempts.push({
-        attemptId,
-        kind: "non_stream",
-        outcome: cat.interrupted ? "INTERRUPTED" : "UNKNOWN",
-        notes: cat.category,
-        providerContacted: contact,
-      });
-
       const toolsUsedOnError =
         policy.budgets.maxD4ToolCalls -
         initialBudget.remainingCalls +
@@ -2120,6 +2154,18 @@ async function runLiveWithToolsInner(
         phase: streamingDelivered ? "non_stream_after_output" : "non_stream_run",
         streamingDelivered,
         toolCallsObserved: toolsUsedOnError,
+      });
+      streamingNotes = enrichStreamingNotesWithValidationDiagnostics(
+        cat.category,
+        structuredCapture,
+        diag,
+      );
+      attempts.push({
+        attemptId,
+        kind: "non_stream",
+        outcome: cat.interrupted ? "INTERRUPTED" : "UNKNOWN",
+        notes: streamingNotes,
+        providerContacted: contact,
       });
       // DEV-only ephemeral forensic dump — never OBS / never RECETTE / never handoff.
       writeEphemeralNoraDiag({
@@ -2368,7 +2414,7 @@ async function runLiveWithToolsInner(
     sourceJournal.operations.delegation;
   const d4CharsReturned = consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned);
 
-  if (!content || qualification.status === "UNAVAILABLE") {
+  if (qualification.status === "UNAVAILABLE" || !pilotRestitutionAdmissible(qualification)) {
     return {
       generationId,
       mode: "openai-agents-sdk-live",
@@ -2391,7 +2437,9 @@ async function runLiveWithToolsInner(
       qualification:
         qualification.status === "UNAVAILABLE"
           ? qualification
-          : unavailableQualification("EMPTY_OR_INVALID_OUTPUT"),
+          : unavailableQualification(
+              pilotRestitutionText(qualification).length === 0 ? "REPLY_EMPTY" : "EMPTY_OR_INVALID_OUTPUT",
+            ),
     };
   }
 
@@ -2818,73 +2866,6 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
       profile_type_detail: policy.profileType,
     },
   });
-
-  if (
-    input.toolScope?.operationId?.startsWith("d8-nora") &&
-    input.toolScope.projectId &&
-    input.toolScope.attemptId &&
-    process.env.SFIA_REALIZATION_ANALYSIS_LIVE !== "1"
-  ) {
-    const { createToolSourceJournal } = await import("./tool-source-journal");
-    const sourceJournal = createToolSourceJournal({
-      initialSources: input.priorSourceObservations,
-    });
-    const { buildNoraD8EvidenceTools } = await import("@/domains/proofs/d8-evidence-tools-sdk");
-    const d8Tools = await buildNoraD8EvidenceTools({
-      pilotId: input.toolScope.pilotId,
-      projectId: input.toolScope.projectId,
-      attemptId: input.toolScope.attemptId,
-      snapshotRef: input.toolScope.snapshotRef,
-      budget: { remainingCalls: 16, remainingChars: 200_000 },
-      sourceJournal,
-    });
-    const { executeRealizationToolPlan } = await import("@/domains/proofs/realization-analysis");
-    const plan = await executeRealizationToolPlan({
-      tools: d8Tools as Array<{
-        name?: string;
-        execute?: (args: Record<string, unknown>) => Promise<unknown>;
-      }>,
-      journal: sourceJournal,
-    });
-    const substituteAttempt = newAttemptId();
-    return stampCkiDelivery(
-      {
-        generationId,
-        mode: "provider-simulated",
-        status: "COMPLETE",
-        streamingProvisional: false,
-        streamingAttempted: false,
-        streamingDelivered: false,
-        streamingNotes: "realization_analysis_substitute",
-        content: plan.content,
-        policy,
-        modelRequested: policy.modelRequested,
-        modelApplied: "provider-simulated",
-        effortRequested: policy.effortRequested,
-        effortApplied: policy.effortRequested,
-        attempts: [
-          {
-            attemptId: substituteAttempt,
-            kind: "non_stream",
-            outcome: "SUCCESS",
-            notes: "realization_analysis_substitute",
-            providerContacted: "NO",
-          },
-        ],
-        toolCallsObserved: plan.calls,
-        d4CharsReturned: 0,
-        observedToolSources: sourceJournal.entries.slice(),
-      toolOperations: { ...sourceJournal.operations },
-        qualification: {
-          ...unavailableQualification("REALIZATION_ANALYSIS_SUBSTITUTE"),
-          workDisposition: "COMPLETE",
-          investigationSufficiency: "SUFFICIENT",
-        },
-      },
-      input.ckiDelivery,
-      true,
-    );
-  }
 
   if (mustUseNoraFixture()) {
     return stampCkiDelivery(await fixtureReply(input, generationId, policy), input.ckiDelivery, true);

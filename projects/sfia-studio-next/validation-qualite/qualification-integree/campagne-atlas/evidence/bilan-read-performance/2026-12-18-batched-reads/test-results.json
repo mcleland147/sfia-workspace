@@ -1,0 +1,11 @@
+{
+  "scale": {
+    "command": "vitest run tests/integration/bilan-read-scale.pg.test.ts",
+    "result": "PASS",
+    "durationMs": 21344
+  },
+  "security": {
+    "command": "vitest run realization-bilan.pg.test.ts targeted",
+    "result": "PASS"
+  }
+}

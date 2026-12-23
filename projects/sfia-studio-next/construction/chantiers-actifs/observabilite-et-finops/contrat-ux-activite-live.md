@@ -467,6 +467,14 @@ Le titre du bandeau est l'objectif attesté du tour, sinon le titre court de Nor
 
 Tours relus, non modifiés : `tcmd_34aa84c7-2248-42bb-b026-cbf7e120577a` et `tcmd_ba310e9c-363c-4988-8368-ab8d878fac84`. Le brouillon V3 reste une réserve de restitution, pas une correction de ce cycle. `stream: false`. Aucune invocation ajoutée.
 
+## 22. As-built — titre de capitalisation propriétaire (16/12/2026)
+
+Candidat local sur base `dea88e489`, non promu RECETTE dans ce cycle. Libellé LIVE et historique pour les effets knowledge : `Capitalisation — {titre réel du sujet}` lorsque D4 a résolu un titre fiable ; sinon `Capitalisation` neutre. Le titre provient du résultat propriétaire (`subjectTitle` porté sur les lignes de capitalisation D4, résolution par `subjectId`, titre existant ou création), pas de la prose conversationnelle ni d'une simple proposition Nora non confirmée. `ownerSubjectTitleForIntent` alimente `TurnKnowledgeEffect.subjectTitle`, puis `nora.effect.knowledge` (`detail.subjectTitle`) et la projection `projectActivityPresentation`.
+
+Sujet unique : titre contextualisé sur l'étape et le détail. Plusieurs sujets distincts : détails séparés par `ownerRef` ; le titre d'étape redevient `Capitalisation` générique si les titres divergent. Événements historiques sans titre : compatibles, pas de backfill. Statuts refus, conflit, partiel et inconnu inchangés.
+
+D4 maintient la paire `lastResolvedSubjectId` / `lastResolvedSubjectTitle` : un changement de sujet sans titre restituable (ex. « IA ») invalide le titre mémorisé ; l'implicite reste sur le bon `subjectId` avec libellé neutre si besoin. Preuves : PG `knowledge-activity-subject-title.pg.test.ts` (C03, vague Alpha/Beta/implicite), unitaires activité. Preuve navigateur Playwright : réservée si `project-unavailable` persiste sur :3101. Qualification LIVE post-livraison requise.
+
 ## 21. As-built — alignement UX de l'activité, 14/12/2026
 
 La section 20 reste la finition précédente. Elle n'est plus la composition visée.

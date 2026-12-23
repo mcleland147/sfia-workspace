@@ -14,7 +14,12 @@ import {
   preparePublication,
   reconcileAttempt,
 } from "@/domains/execution/effect-service";
-import { listProjectGitLinks } from "@/domains/integrations/project-link-service";
+import { resolveQualifiedPublicationHead } from "@/domains/execution/publication-steps";
+import type { PublicationPlan } from "@/domains/execution/types";
+import {
+  listProjectGitSources,
+  resolvePilotGitRepository,
+} from "@/domains/integrations/resource-service";
 import { StudioError } from "@/lib/http-errors";
 import { emitObs } from "@/lib/observability";
 import { generateNoraReply } from "./nora-adapter";
@@ -22,6 +27,94 @@ import { getDocumentRevision } from "@/domains/document/service";
 
 /** Marker the substituted transport recognizes. Not a sentence shown to the Pilote. */
 export const APPLICATIVE_FACTS_MARKER = "### Faits applicatifs confirmés";
+
+const OWNER_TERMINAL = new Set([
+  "AVAILABLE",
+  "APPLIED",
+  "CREATED",
+  "UPDATED",
+  "REJECTED",
+  "FORBIDDEN",
+  "FAILED",
+  "NOT_EXECUTED",
+  "SKIPPED",
+]);
+
+const PUBLICATION_CLOSED = new Set(["REFUSED", "NOT_EXECUTED", "FAILED", "REJECTED", "REFUSED_WRITE_DISABLED"]);
+
+/**
+ * Decide from structured owner results whether a further Nora generation is
+ * required. A non-empty primary reply is not enough. Technical gaps (ownership,
+ * missed activity inscription) stay visible and never clear a pending state.
+ */
+export function ownerRestitutionStance(input: {
+  primaryContent: string;
+  primaryStatus: string;
+  activityMissed: number;
+  ownershipHeld: boolean;
+  document?: { status?: string | null; documentId?: string | null } | null;
+  publicationAttempted?: boolean;
+  publicationOutcome?: string | null;
+  contractRecorded?: boolean;
+  knowledge?: Array<{ status?: string | null; attempted?: boolean } | null> | null;
+  pilotage?: Array<{ status?: string | null; attempted?: boolean } | null> | null;
+}): {
+  keepPrimaryWithoutContinuation: boolean;
+  continuationStillRequired: boolean;
+  technicalGap: boolean;
+} {
+  const technicalGap = !input.ownershipHeld || input.activityMissed > 0;
+  const primary = input.primaryContent.trim();
+  const primaryComplete = input.primaryStatus === "COMPLETE" && primary.length > 0;
+  const unsettled = (status: string | null | undefined, attempted: boolean | undefined) => {
+    if (attempted === false && !status) return false;
+    const st = (status ?? "").toUpperCase();
+    if (!st) return Boolean(attempted);
+    return !OWNER_TERMINAL.has(st);
+  };
+  const knowledgeOpen = (input.knowledge ?? []).some(
+    (row) => row && unsettled(row.status, row.attempted),
+  );
+  const pilotageOpen = (input.pilotage ?? []).some(
+    (row) => row && unsettled(row.status, row.attempted),
+  );
+  const docStatus = (input.document?.status ?? "").toUpperCase();
+  const documentPresent = Boolean(input.document && (input.document.status || input.document.documentId));
+  const documentUnsettled =
+    documentPresent &&
+    (docStatus === "UNKNOWN" ||
+      docStatus === "FAILED" ||
+      docStatus === "SAVING" ||
+      docStatus === "PARTIAL" ||
+      docStatus === "");
+  const documentIdentityMissing =
+    (docStatus === "AVAILABLE" || docStatus === "CREATED") &&
+    Boolean(input.document?.documentId) &&
+    !primary.includes(input.document?.documentId ?? "");
+  const publicationOutcome = (input.publicationOutcome ?? "").toUpperCase();
+  const publicationNeedsVoice =
+    Boolean(input.publicationAttempted) &&
+    (publicationOutcome.length === 0 ||
+      publicationOutcome === "UNKNOWN" ||
+      publicationOutcome === "PARTIAL" ||
+      !PUBLICATION_CLOSED.has(publicationOutcome));
+  const continuationStillRequired =
+    documentUnsettled ||
+    documentIdentityMissing ||
+    publicationNeedsVoice ||
+    Boolean(input.contractRecorded) ||
+    knowledgeOpen ||
+    pilotageOpen;
+  const hasTerminalOwnerEffect = [...(input.knowledge ?? []), ...(input.pilotage ?? [])].some(
+    (row) => row && row.attempted !== false && OWNER_TERMINAL.has((row.status ?? "").toUpperCase()),
+  );
+  return {
+    technicalGap,
+    continuationStillRequired,
+    keepPrimaryWithoutContinuation:
+      primaryComplete && !technicalGap && !continuationStillRequired && hasTerminalOwnerEffect,
+  };
+}
 
 export type MissionStatus =
   | "ACTIVE"
@@ -51,6 +144,43 @@ export type MissionStep = {
   decisionId?: string;
   reason?: string;
 };
+
+/**
+ * Reflect the owner attempt on a continuity projection.
+ * Does not rewrite the attempt, its decision, or its history.
+ */
+export function alignMissionProjectionWithOwnerStatus(
+  mission: MissionProjection,
+  attemptStatusById: ReadonlyMap<string, string>,
+): MissionProjection {
+  let changed = false;
+  const steps = mission.steps.map((step) => {
+    if (!step.attemptId) return step;
+    const owner = attemptStatusById.get(step.attemptId);
+    if (!owner) return step;
+    changed = true;
+    if (owner === "COMPLETED") return { ...step, status: "DONE" as const, reason: "OWNER_COMPLETED" };
+    if (owner === "FAILED") return { ...step, status: "FAILED" as const, reason: "OWNER_FAILED" };
+    if (owner === "SUPERSEDED") return { ...step, status: "SKIPPED" as const, reason: "OWNER_SUPERSEDED" };
+    if (owner === "AMBIGUOUS") return { ...step, status: "WAITING" as const, reason: "OWNER_AMBIGUOUS" };
+    if (owner === "PREPARED") return { ...step, status: "WAITING" as const, reason: "PREPARED_AWAITING_AUTH" };
+    if (owner === "DISPATCHED") return { ...step, status: "WAITING" as const, reason: "OWNER_DISPATCHED" };
+    if (owner === "AUTHORIZED") return { ...step, status: "WAITING" as const, reason: "OWNER_AUTHORIZED" };
+    return step;
+  });
+  if (!changed) return mission;
+  const ambiguous = steps.some((step) => step.reason === "OWNER_AMBIGUOUS");
+  const failed = steps.some((step) => step.status === "FAILED");
+  const open = steps.some((step) => step.status === "WAITING" || step.status === "PENDING");
+  return {
+    ...mission,
+    steps,
+    status: ambiguous ? "ACTIVE" : failed ? "PARTIAL_FAILED_STEP" : open ? mission.status : "COMPLETED",
+    goalSummary: ambiguous
+      ? "Effet — résultat distant incertain, pas un dispatch en cours"
+      : mission.goalSummary,
+  };
+}
 
 export type MissionOwnerActBinding = {
   kind: "D2_CREATE_PROJECT";
@@ -91,6 +221,64 @@ export type PublicationMissionIntent = {
 
 /** Server-side marker: only attempts prepared with this prefix are Nora missions. */
 export const NORA_MISSION_PUB_PREFIX = "pub:mission:";
+export const NORA_GIT_NATIVE_PUB_PREFIX = "git-native-pub:";
+
+export function gitNativeTurnCorrelationPrefix(clientTurnKey: string): string {
+  return `${NORA_GIT_NATIVE_PUB_PREFIX}${clientTurnKey.trim()}:`;
+}
+
+/** Stable per operation, still bound to the authenticated turn. */
+export function gitNativePublicationCorrelationKey(input: {
+  clientTurnKey: string;
+  documentId: string;
+  revisionId: string;
+  targetPath: string;
+  explicitCorrelation?: string | null;
+}): string {
+  const prefix = gitNativeTurnCorrelationPrefix(input.clientTurnKey);
+  const explicit = input.explicitCorrelation?.trim() || "";
+  if (explicit.startsWith(prefix)) return explicit;
+  const identity = explicit
+    ? `op:${explicit}`
+    : `doc:${input.documentId.trim()}:${input.revisionId.trim()}:${input.targetPath.replace(/^\/+/, "").trim()}`;
+  return `${prefix}${identity}`;
+}
+
+export function correlationIsGitNativeTurn(
+  correlationKey: string,
+  clientTurnKey: string,
+): boolean {
+  return correlationKey.startsWith(gitNativeTurnCorrelationPrefix(clientTurnKey));
+}
+
+export function isGitNativePublicationKey(correlationKey: string): boolean {
+  return correlationKey.startsWith(NORA_GIT_NATIVE_PUB_PREFIX);
+}
+
+export function gitNativePlanMatchesQualification(
+  plan: Pick<PublicationPlan, "documentId" | "revisionId" | "targetPath" | "publicationBranch">,
+  qual: {
+    documentId: string;
+    revisionId: string;
+    targetPath: string | null;
+    namedDestination: string | null;
+  },
+): boolean {
+  const named = qual.namedDestination?.trim() || "";
+  const path = qual.targetPath?.trim() || "";
+  if (!named || !path) return false;
+  const norm = (value: string) => value.replace(/\\/g, "/").replace(/^\/+/, "").trim();
+  return (
+    plan.documentId === qual.documentId &&
+    plan.revisionId === qual.revisionId &&
+    norm(plan.targetPath) === norm(path) &&
+    plan.publicationBranch === named
+  );
+}
+
+export function attemptIsConversationalPublication(row: { correlationKey: string }): boolean {
+  return isNoraMissionPublicationKey(row.correlationKey) || isGitNativePublicationKey(row.correlationKey);
+}
 
 export function isNoraMissionPublicationKey(correlationKey: string): boolean {
   return correlationKey.startsWith(NORA_MISSION_PUB_PREFIX);
@@ -172,6 +360,79 @@ export function missionCorrelationKeys(clientIntentKey: string): {
   return {
     document: `doc:mission:${key}`,
     publication: `${NORA_MISSION_PUB_PREFIX}${key}`,
+  };
+}
+
+export async function listGitNativePublicationAttemptsForTurn(input: {
+  pilotId: string;
+  projectId: string;
+  clientTurnKey: string;
+}) {
+  const prefix = gitNativeTurnCorrelationPrefix(input.clientTurnKey);
+  return db
+    .select()
+    .from(effectAttempts)
+    .where(
+      and(
+        eq(effectAttempts.pilotId, input.pilotId),
+        eq(effectAttempts.projectId, input.projectId),
+        eq(effectAttempts.kind, "GIT_PUBLICATION"),
+        like(effectAttempts.correlationKey, `${prefix}%`),
+      ),
+    );
+}
+
+export async function findGitPublicationAttemptByCorrelation(input: {
+  pilotId: string;
+  projectId: string;
+  correlationKey: string;
+}) {
+  return (
+    await db
+      .select()
+      .from(effectAttempts)
+      .where(
+        and(
+          eq(effectAttempts.pilotId, input.pilotId),
+          eq(effectAttempts.projectId, input.projectId),
+          eq(effectAttempts.correlationKey, input.correlationKey),
+          eq(effectAttempts.kind, "GIT_PUBLICATION"),
+        ),
+      )
+      .limit(1)
+  )[0];
+}
+
+export function publicationPreparedFromExistingAttempt(row: {
+  id: string;
+  status: string;
+  fingerprint: string;
+  planJson: string;
+}):
+  | {
+      ok: true;
+      attemptId: string;
+      status: string;
+      fingerprint: string;
+      repositoryId: string;
+      targetPath: string;
+      publicationBranch: string;
+    }
+  | { ok: false; code: string; message: string } {
+  let plan: PublicationPlan;
+  try {
+    plan = JSON.parse(row.planJson) as PublicationPlan;
+  } catch {
+    return { ok: false, code: "INVALID_PLAN", message: "Plan publication illisible" };
+  }
+  return {
+    ok: true,
+    attemptId: row.id,
+    status: row.status,
+    fingerprint: row.fingerprint,
+    repositoryId: plan.repositoryId,
+    targetPath: plan.targetPath,
+    publicationBranch: plan.publicationBranch,
   };
 }
 
@@ -442,6 +703,7 @@ export async function preparePublicationForMission(input: {
   targetBranch: string | null;
   /** Explicit publication head when the Pilote named one (never silently replaced). */
   publicationBranch?: string | null;
+  openPullRequest?: boolean | null;
   /** Repository Nora designated. Never replaced by the only attached repository. */
   repositoryFullName?: string | null;
 }): Promise<
@@ -465,37 +727,65 @@ export async function preparePublicationForMission(input: {
         "Chemin de publication non précisé — aucune préparation D7 (pas de défaut silencieux).",
     };
   }
-  const links = await listProjectGitLinks(input.pilotId, input.projectId);
-  if (links.length === 0) {
-    return {
-      ok: false,
-      code: "NO_GIT_LINK",
-      message: "Aucun dépôt Git rattaché au projet — rattachement requis avant préparation.",
-    };
-  }
   const namedRepository = input.repositoryFullName?.trim() || null;
-  const selected = namedRepository
-    ? links.filter((link) => link.fullName.toLowerCase() === namedRepository.toLowerCase())
-    : links;
-  if (namedRepository && selected.length !== 1) {
-    return {
-      ok: false,
-      code: "REPOSITORY_MISMATCH",
-      message: "Le dépôt désigné n'est pas un dépôt rattaché et autorisé pour ce projet.",
-    };
-  }
-  if (!namedRepository && links.length > 1) {
-    return {
-      ok: false,
-      code: "AMBIGUOUS_GIT_LINK",
-      message: "Plusieurs dépôts rattachés — préciser le dépôt cible.",
-    };
-  }
-  const repository = selected[0]!;
-  const repositoryId = repository.repositoryId;
   const targetPath = input.targetPath;
+  let repositoryId: string;
+  let defaultBranch: string | null = null;
+
+  if (namedRepository) {
+    try {
+      const resolved = await resolvePilotGitRepository({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        repositoryRef: namedRepository,
+      });
+      repositoryId = resolved.repo.id;
+      defaultBranch = resolved.repo.defaultBranch;
+    } catch (e) {
+      if (e instanceof StudioError) {
+        return { ok: false, code: e.code, message: e.message };
+      }
+      return {
+        ok: false,
+        code: "REPOSITORY_UNAVAILABLE",
+        message: "Dépôt inaccessible ou hors périmètre GitHub du Pilote",
+      };
+    }
+  } else {
+    const sources = await listProjectGitSources(input.pilotId, input.projectId);
+    const accessible = sources.filter((s) => s.access === "current");
+    const contextual = accessible.filter((s) => s.projectAttachment === "attached");
+    const pool = contextual.length > 0 ? contextual : accessible;
+    if (pool.length === 0) {
+      return {
+        ok: false,
+        code: "REPOSITORY_REQUIRED",
+        message:
+          "Dépôt de publication non précisé — indiquer owner/repository ou rattacher un dépôt habituel au projet.",
+      };
+    }
+    if (pool.length > 1) {
+      return {
+        ok: false,
+        code: "AMBIGUOUS_REPOSITORY",
+        message: "Plusieurs dépôts accessibles — préciser owner/repository pour la publication.",
+      };
+    }
+    repositoryId = pool[0]!.repositoryId;
+    defaultBranch = pool[0]!.defaultBranch;
+  }
+
   const designatedBase = input.targetBranch?.trim() || null;
-  const targetBranch = designatedBase || repository.defaultBranch?.trim() || "main";
+  const explicitHead = input.publicationBranch?.trim() || null;
+  const qualifiedHead = resolveQualifiedPublicationHead({
+    explicitHead,
+    designatedBase,
+    openPullRequest: input.openPullRequest ?? null,
+  });
+  let targetBranch = designatedBase || defaultBranch?.trim() || "main";
+  if (explicitHead && !designatedBase) {
+    targetBranch = explicitHead;
+  }
   const keys = missionCorrelationKeys(input.clientIntentKey);
   try {
     const prepared = await preparePublication({
@@ -506,7 +796,8 @@ export async function preparePublicationForMission(input: {
       repositoryId,
       targetPath,
       targetBranch,
-      publicationBranch: input.publicationBranch ?? null,
+      publicationBranch: qualifiedHead,
+      openPullRequest: input.openPullRequest ?? null,
       correlationKey: keys.publication,
     });
     return {
@@ -588,15 +879,15 @@ export async function resumeMissionAfterPublicationAuthorize(input: {
     };
   }
 
-  if (!attemptIsNoraMission(row)) {
+  if (!attemptIsConversationalPublication(row)) {
     return {
       dispatched: false,
       reconciled: false,
       status: row.status,
       restitution:
-        "Tentative hors mission Nora — reprise auto refusée (parcours classique authorize→dispatch).",
+        "Tentative hors corrélation conversationnelle — reprise auto refusée (parcours classique authorize→dispatch).",
       conversationMessageId: null,
-      error: "NOT_NORA_MISSION",
+      error: "NOT_CONVERSATIONAL_PUBLICATION",
       cognitiveContinue: "SKIPPED",
     };
   }

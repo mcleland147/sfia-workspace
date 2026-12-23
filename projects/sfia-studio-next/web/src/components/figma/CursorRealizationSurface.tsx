@@ -645,7 +645,7 @@ export function CursorRealizationSurface(props: {
     setResultsOpen((prev) => ({ ...prev, [key]: true }));
   }, [mode, selectedAttempt, contracts]);
 
-  const readHeldProduction = useCallback((
+  const readProductionAtCommit = useCallback((
     attemptId: string,
     repository: string | null,
     item: HeldPieceFile,
@@ -1369,7 +1369,7 @@ export function CursorRealizationSurface(props: {
           }
           onPanel={setFollowPanel}
           onReadProduction={(item: FollowupProduction) => {
-            readHeldProduction(followedAttempt.attemptId, repository, item);
+            readProductionAtCommit(followedAttempt.attemptId, repository, item);
           }}
           onAction={(action: FollowupAction) => {
             if (action === "stop") void requestStop(followedAttempt.attemptId);
@@ -2490,7 +2490,7 @@ export function CursorRealizationSurface(props: {
                     selectedAttempt.live.tripleRestitution?.handoff.repository ??
                     focusContract?.body.gitScope?.repositoryFullName ??
                     null;
-                  readHeldProduction(selectedAttempt.attemptId, repository, file);
+                  readProductionAtCommit(selectedAttempt.attemptId, repository, file);
                 }}
                 initialSynthesisVariant={props.referencePreview?.variant}
                 identity={{

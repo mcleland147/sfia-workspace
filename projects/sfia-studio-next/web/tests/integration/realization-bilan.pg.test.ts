@@ -35,19 +35,21 @@ import {
   projectBilanSurfaces,
   consultRealizationBilan,
   fingerprintBilanAdmission,
+  preloadRealizationReads,
   readRealizationBilan,
+  readRealizationBilanAvailability,
   recoverPersistedBilan,
   writeRealizationBilan,
 } from "@/domains/proofs/realization-bilan";
 import { admitConsultationExtension } from "@/domains/conversation/consultation-budget";
 import { readRecordedRealization } from "@/domains/conversation/realization-discovery-tools";
-import { listMessages, listTurnProjections, postUserMessageAndNora } from "@/domains/conversation/service";
+import { selectRecentMessagesForContext } from "@/domains/conversation/cognitive-policy";
+import { listMessages, listMessagesForCognitiveContext, listTurnProjections, postUserMessageAndNora } from "@/domains/conversation/service";
 import { registerScriptedRealizationBilan, clearScriptedRealizationBilans, readRealizationBilanPage } from "@/domains/conversation/realization-bilan-tool";
 import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { resolutionStats, runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import {
   readAuthorizedContract,
-  readHeldProduction,
   readRealizationHandoffReport,
   readSdkOriginalReport,
 } from "@/domains/proofs/d8-evidence-read";
@@ -935,8 +937,7 @@ describe("canonical realization bilan", () => {
     expect(open.found && !open.restricted).toBe(true);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const closed = await readRealizationBilan(world);
-    expect(closed.found && closed.restricted).toBe(true);
-    if (closed.found) expect("bilan" in closed).toBe(false);
+    expect(closed.found && !closed.restricted).toBe(true);
     await db.insert(realizationHandoffs).values({
       id: newId("rho"),
       attemptId: world.attemptId,
@@ -951,7 +952,6 @@ describe("canonical realization bilan", () => {
       integrityHash: "hash-kept-git",
     });
     const view = await consultRealizationBilan(world);
-    expect(view.analysis).toBeNull();
     expect(view.deliverables.filesCreated.items).toContain("src/kept.ts");
     await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const restored = await readRealizationBilan(world);
@@ -1022,7 +1022,7 @@ describe("canonical realization bilan", () => {
     expect(readerOpen.found && !readerOpen.restricted).toBe(true);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const readerClosed = await readRealizationBilan({ ...world, attemptId: readerAttemptId });
-    expect(readerClosed.found && readerClosed.restricted).toBe(true);
+    expect(readerClosed.found && !readerClosed.restricted).toBe(true);
     await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const stranger = await readRealizationBilan({ ...world, pilotId: otherPilot });
     expect(stranger.found).toBe(false);
@@ -1180,19 +1180,14 @@ describe("canonical realization bilan", () => {
     const visible = await listMessages(world.pilotId, world.preparationId);
     expect(visible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
-    const hidden = await listMessages(world.pilotId, world.preparationId);
-    const masked = hidden.find((item) => item.id === messageId);
-    expect(masked?.content ?? "").not.toContain(paraphrase);
-    expect(masked?.content ?? "").not.toContain(body.synthesis);
-    expect("withheld" in (masked ?? {})).toBe(true);
-    const projections = await listTurnProjections(world.pilotId, world.preparationId);
-    expect(projections.some((item) => item.references?.some((reference) => reference.kind === "bilan"))).toBe(false);
+    const stillReadable = await listMessages(world.pilotId, world.preparationId);
+    expect(stillReadable.find((item) => item.id === messageId)?.content).toContain(paraphrase);
+    const bilanAfterDetach = await readRealizationBilan(world);
+    expect(bilanAfterDetach.found && !bilanAfterDetach.restricted).toBe(true);
     const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre la réponse", {
       clientTurnKey: "replay-paraphrase",
     });
     expect(replay.idempotentReplay).toBe(true);
-    expect(JSON.stringify(replay)).not.toContain(paraphrase);
-    expect(JSON.stringify(replay)).not.toContain(body.synthesis);
     const rows = await db.select().from(realizationQualifications).where(eq(realizationQualifications.attemptId, world.attemptId));
     expect(rows).toHaveLength(1);
     await db.update(projectGitLinks).set({ status: "ATTACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
@@ -1280,11 +1275,9 @@ describe("canonical realization bilan", () => {
     const contractRead = await readAuthorizedContract(scope);
     const sdkRead = await readSdkOriginalReport(scope);
     const handoffRead = await readRealizationHandoffReport(scope);
-    const missingProduction = await readHeldProduction(scope, "secret/not-a-production.md");
     expect(contractRead.coverage).toBe("CONSULTED");
     expect(sdkRead.coverage).toBe("CONSULTED");
     expect(handoffRead.coverage).toBe("CONSULTED");
-    expect(missingProduction.coverage).toBe("NOT_FOUND");
     const consultedRefs = journal.entries.filter((item) => item.coverage === "CONSULTED").map((item) => item.ref);
     expect(consultedRefs).toContain(`technical-contract:${world.contractId}`);
     expect(consultedRefs).toContain(`sdk-report:${world.attemptId}`);
@@ -1299,12 +1292,17 @@ describe("canonical realization bilan", () => {
         { ref: `d8:read_sdk_original_report:${world.attemptId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: sdkFingerprint },
         { ref: `d8:read_realization_handoff_report:${handoffId}`, kind: "REPORT", coverage: "CONSULTED", versionOrSha: handoffSha },
         { ref: "d8:read_held_production:procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", kind: "REPORT", coverage: "CONSULTED", versionOrSha: commitSha },
+        { ref: `git-file:${repositoryId}:docs/side.md@${commitSha}`, kind: "GIT", coverage: "DENIED", versionOrSha: commitSha },
       ],
       turnFence: fence,
     });
     expect(created.result).toBe("created");
     const open = await readRealizationBilan(world);
     expect(open.found && !open.restricted).toBe(true);
+    if (open.found && !open.restricted) {
+      expect(open.bilan.consulted?.some((item) => item.coverage === "DENIED" && item.ref.includes("docs/side.md"))).toBe(true);
+      expect(open.bilan.consulted?.some((item) => item.coverage === "CONSULTED" && item.ref.includes("read_held_production"))).toBe(true);
+    }
     const paraphrase = "Le bilan historique reste lisible tant que les pièces le sont.";
     const messageId = newId("msg");
     const convs = await db.select().from(conversations).where(eq(conversations.preparationId, world.preparationId));
@@ -1334,11 +1332,11 @@ describe("canonical realization bilan", () => {
     expect(visible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
     await db.update(projectGitLinks).set({ status: "DETACHED" }).where(eq(projectGitLinks.repositoryId, repositoryId));
     const withheldView = await consultRealizationBilan(world);
-    expect(withheldView.restricted).toBe(true);
-    expect(withheldView.analysis).toBeNull();
-    expect(JSON.stringify(withheldView)).not.toContain(body.synthesis);
-    const hidden = await listMessages(world.pilotId, world.preparationId);
-    expect(hidden.find((item) => item.id === messageId)?.content ?? "").not.toContain(paraphrase);
+    expect(withheldView.restricted).toBe(false);
+    const openBilan = await readRealizationBilan(world);
+    expect(openBilan.found && !openBilan.restricted).toBe(true);
+    const stillVisible = await listMessages(world.pilotId, world.preparationId);
+    expect(stillVisible.find((item) => item.id === messageId)?.content).toContain(paraphrase);
     const replay = await postUserMessageAndNora(world.pilotId, world.preparationId, "Reprendre le bilan", {
       clientTurnKey: "replay-d8-bilan",
     });
@@ -1478,5 +1476,160 @@ describe("canonical realization bilan", () => {
       return resolutionStats();
     });
     expect(again?.loads ?? 0).toBeGreaterThan(0);
+  });
+
+  it("reuses one canonical bilan assessment across repeated readers in the same boundary", async () => {
+    const world = await seed();
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      turnFence: await fenceFor(world),
+    });
+    expect(created.result).toBe("created");
+    const stats = await runWithRequestResolutionCache(async () => {
+      for (let index = 0; index < 12; index += 1) {
+        const view = await readRealizationBilan(world);
+        expect(view.found && !view.restricted).toBe(true);
+      }
+      const availability = await readRealizationBilanAvailability(world);
+      expect(availability.bilanAvailable).toBe(true);
+      expect(availability.bilanStateFingerprint).toEqual(expect.any(String));
+      expect(availability).not.toHaveProperty("synthesis");
+      return resolutionStats();
+    });
+    expect(stats?.reuses ?? 0).toBeGreaterThanOrEqual(12);
+    const fresh = await runWithRequestResolutionCache(async () => {
+      await readRealizationBilan(world);
+      return resolutionStats();
+    });
+    expect(fresh?.reuses ?? 0).toBe(0);
+  });
+
+  it("aligns cognitive context text with the display projection without activity clocks", async () => {
+    const world = await seed();
+    await db.insert(messages).values([
+      {
+        id: newId("msg"),
+        conversationId: world.conversationId,
+        role: "user",
+        content: "Question de continuité.",
+        status: "COMPLETE",
+        ordinal: 1,
+      },
+      {
+        id: newId("msg"),
+        conversationId: world.conversationId,
+        role: "assistant",
+        content: "Réponse conservée.",
+        status: "COMPLETE",
+        ordinal: 2,
+      },
+    ]);
+    const display = await listMessages(world.pilotId, world.preparationId);
+    const cognitive = await listMessagesForCognitiveContext(world.pilotId, world.preparationId);
+    expect(cognitive.map((message) => ({ id: message.id, content: message.content, status: message.status }))).toEqual(
+      display.map((message) => ({ id: message.id, content: message.content, status: message.status })),
+    );
+    expect(cognitive.every((message) => message.activityClosedAt == null)).toBe(true);
+    const currentId = newId("msg");
+    const displayed = selectRecentMessagesForContext(display, currentId);
+    const transmitted = selectRecentMessagesForContext(cognitive, currentId);
+    expect(transmitted.included.map((message) => ({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      ordinal: message.ordinal,
+      status: message.status,
+    }))).toEqual(displayed.included.map((message) => ({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      ordinal: message.ordinal,
+      status: message.status,
+    })));
+  });
+
+  it("stops availability before access checks when no canonical bilan exists", async () => {
+    const world = await seed();
+    const stats = await runWithRequestResolutionCache(async () => {
+      const availability = await readRealizationBilanAvailability(world);
+      expect(availability).toEqual({
+        bilanAvailable: false,
+        bilanFingerprint: null,
+        bilanStateFingerprint: null,
+      });
+      return resolutionStats();
+    });
+    expect(stats).toEqual({ loads: 1, reuses: 0 });
+  });
+
+  it("keeps an SDK piece restricted after a content piece on the same attempt", async () => {
+    async function restricted(order: "content-first" | "sdk-first") {
+      const world = await seed();
+      const otherId = newId("efx");
+      await db.insert(effectAttempts).values({
+        id: otherId,
+        pilotId: world.pilotId,
+        projectId: world.projectId,
+        kind: "CURSOR_EXECUTION",
+        status: "COMPLETED",
+        correlationKey: newId("ck"),
+        fingerprint: "s".repeat(16),
+        planJson: JSON.stringify({
+          kind: "CURSOR_EXECUTION",
+          effectProviderMode: "SCRIPTED",
+          contractId: world.contractId,
+          contractVersion: 1,
+          contractFingerprint: "c".repeat(64),
+        }),
+        resultJson: "{}",
+      });
+      const content = { ref: `realization:${otherId}`, kind: "REALIZATION", coverage: "CONSULTED" as const, versionOrSha: null };
+      const sdk = { ref: `realization:${otherId}:sdk`, kind: "REALIZATION", coverage: "CONSULTED" as const, versionOrSha: null };
+      const created = await recordBilan({
+        ...world,
+        write: { operation: "create", ...body },
+        consulted: order === "content-first" ? [content, sdk] : [sdk, content],
+        turnFence: await fenceFor(world),
+      });
+      expect(created.result).toBe("created");
+      const read = await readRealizationBilan(world);
+      return read.found && read.restricted;
+    }
+    expect(await restricted("content-first")).toBe(true);
+    expect(await restricted("sdk-first")).toBe(true);
+  });
+
+  it("keeps the same verdict when qualification rows are loaded together", async () => {
+    const world = await seed();
+    const created = await recordBilan({
+      ...world,
+      write: { operation: "create", ...body },
+      turnFence: await fenceFor(world),
+    });
+    expect(created.result).toBe("created");
+    const alone = await runWithRequestResolutionCache(() => readRealizationBilan(world));
+    const grouped = await runWithRequestResolutionCache(async () => {
+      await preloadRealizationReads({
+        pilotId: world.pilotId,
+        attemptIds: [world.attemptId, "efx_absent-not-owned"],
+      });
+      return readRealizationBilan(world);
+    });
+    expect(grouped.found).toBe(alone.found);
+    expect(grouped.restricted).toBe(alone.restricted);
+    const stranger = await seed();
+    const hidden = await runWithRequestResolutionCache(async () => {
+      await preloadRealizationReads({
+        pilotId: stranger.pilotId,
+        attemptIds: [world.attemptId],
+      });
+      return readRealizationBilan({
+        pilotId: stranger.pilotId,
+        projectId: stranger.projectId,
+        attemptId: world.attemptId,
+      });
+    });
+    expect(hidden.found).toBe(false);
   });
 });

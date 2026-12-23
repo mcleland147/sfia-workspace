@@ -380,16 +380,21 @@ describe("governed realization chain", () => {
         projectId: seeded.projectId,
         attemptId: prepared.attemptId,
         preparationId: seeded.preparationId,
-        operationId: "d8-nora-ci",
+        operationId: "op-ci-analysis",
       },
     });
     expect(analysis.mode).not.toBe("openai-agents-sdk-live");
+    expect(analysis.status).toBe("FAILED");
     expect(JSON.stringify(analysis)).not.toContain("sk-");
-    const analysisOffline =
-      (analysis.status === "FAILED" && analysis.content.includes("Aucun appel OpenAI")) ||
-      (analysis.mode === "provider-simulated" &&
-        analysis.attempts.some((attempt) => attempt.providerContacted === "NO"));
-    expect(analysisOffline).toBe(true);
+    expect(analysis.attempts.some((attempt) => attempt.providerContacted === "YES")).toBe(false);
+    // Former expectation accepted a provider-simulated substitute or the sentence
+    // "Aucun appel OpenAI". The lane now fails closed with an explicit unavailable reason.
+    const unavailable = JSON.stringify(analysis.qualification);
+    expect(
+      unavailable.includes("NORA_LIVE_KEY_REQUIRED") ||
+        unavailable.includes("Aucun appel OpenAI") ||
+        analysis.content.includes("Aucun appel OpenAI"),
+    ).toBe(true);
     expect(mustUseNoraFixture()).toBe(false);
     process.env.STUDIO_FORCE_NORA_FIXTURE = "1";
     expect(noraFixtureFlagsOutsideDev()).toBe(true);

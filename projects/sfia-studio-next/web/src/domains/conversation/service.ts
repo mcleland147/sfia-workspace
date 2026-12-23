@@ -5,6 +5,7 @@ import {
   conversationTurnCommands,
   conversations,
   createProjectCommands,
+  preparations,
   documentRevisions,
   documents,
   effectAttempts,
@@ -25,7 +26,6 @@ import {
 } from "./cognitive-work";
 import { parseStructuredDossierComposerAttachment } from "./dossier-composer-attachment";
 import {
-  authorizedReaderLines,
   capitalizeResolvedRealization,
   continuityContextSnippets,
   continuityConductorObservation,
@@ -48,6 +48,8 @@ import {
 import {
   dependentSelectionRestricted,
   attemptIdsIntroducedByStoredTurn,
+  loadConversationTurnSnapshots,
+  preloadTurnRealizationReads,
   maskDependentTurn,
   mergeMobilizedAttemptIds,
   redactRestrictedText,
@@ -56,6 +58,7 @@ import {
   withheldAssistantMessageIds,
   withheldDerivedStatements,
 } from "@/domains/knowledge/derived-consultation";
+import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import { getDocumentRevision, listDocuments } from "@/domains/document/service";
 import {
   admitDocumentCommand,
@@ -69,6 +72,7 @@ import {
 import {
   DOC_CONSERVE_PROPOSAL,
   buildConserveOnlyQualification,
+  isExplicitConserveOnlyOwnerTurn,
   isConserveProposalTransmit,
   isHistoricalSourceChoiceTransmit,
   loadHistoricalSourceAuthorization,
@@ -112,6 +116,7 @@ import {
   pilotageEffectActivityFacts,
 } from "@/domains/conversation/pilotage-effect-restitution";
 import { knowledgeEffectActivityFacts } from "@/domains/conversation/knowledge-effect-restitution";
+import { ownerSubjectTitleForIntent } from "@/domains/knowledge/service";
 import {
   ambiguousPilotageEffectRecord,
   crossCapOutcomeFromCapitalisations,
@@ -143,6 +148,7 @@ import {
   documentProposalIsolationReason,
   effectIntents,
   extractKnowledgeProposals,
+  structuredEffectCondition,
   summarizeKnowledgeProposals,
   extractKnowledgeSelectionHints,
   listPilotageEffectBindings,
@@ -171,10 +177,14 @@ import {
 import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
 import {
   applicativeFactsForNora,
+  ownerRestitutionStance,
   cognitiveContinueFromFacts,
   isPublicationPathClarificationResume,
   missionCorrelationKeys,
+  gitNativePlanMatchesQualification,
+  listGitNativePublicationAttemptsForTurn,
   preparePublicationForMission,
+  publicationPreparedFromExistingAttempt,
   publicationRefsFromClarifyingMission,
   recoverAuthorizedNoraMissions,
   resolvePublicationPathAfterClarification,
@@ -183,7 +193,6 @@ import {
 import { admitConversationalPublicationMandate } from "./conversation-publication-authority";
 import { admitConversationalMergeMandate } from "./conversation-merge-authority";
 import {
-  publicationWriteGate,
   type PublicationEffectView,
 } from "./publication-effect-restitution";
 import {
@@ -519,7 +528,11 @@ export async function probeSiblingOwnerEffects(input: {
   }
 }
 
-export async function listMessages(pilotId: string, preparationId: string) {
+async function projectConversationMessages(
+  pilotId: string,
+  preparationId: string,
+  options: { activityClocks: boolean },
+) {
   // READ ≠ COMMAND: listing must not dispatch Git or mutate effects.
   const ctx = await getPreparationContext(pilotId, preparationId);
   if (!ctx.conversation) return [];
@@ -528,35 +541,19 @@ export async function listMessages(pilotId: string, preparationId: string) {
     .from(messages)
     .where(eq(messages.conversationId, ctx.conversation.id))
     .orderBy(asc(messages.ordinal));
-  const turns = await db
-    .select({
-      id: conversationTurnCommands.id,
-      assistantMessageId: conversationTurnCommands.assistantMessageId,
-      status: conversationTurnCommands.status,
-      createdAt: conversationTurnCommands.createdAt,
-    })
-    .from(conversationTurnCommands)
-    .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
+  const turns = await loadConversationTurnSnapshots(ctx.conversation.id);
   const turnByAssistant = new Map(
     turns
       .filter((turn) => turn.assistantMessageId)
       .map((turn) => [turn.assistantMessageId as string, turn]),
   );
   let messageCloses = new Map<string, string>();
-  const messageTurnIds = [...turnByAssistant.values()].map((turn) => turn.id);
-  if (messageTurnIds.length > 0) {
+  if (options.activityClocks && turnByAssistant.size > 0) {
     try {
       const { readStampedActivityClock } = await import("./activity-projection");
-      const stamped = await db
-        .select({
-          id: conversationTurnCommands.id,
-          resultJson: conversationTurnCommands.resultJson,
-        })
-        .from(conversationTurnCommands)
-        .where(inArray(conversationTurnCommands.id, messageTurnIds));
-      for (const row of stamped) {
-        const clock = readStampedActivityClock(row.resultJson);
-        if (clock.closedAt) messageCloses.set(row.id, clock.closedAt);
+      for (const turn of turnByAssistant.values()) {
+        const clock = readStampedActivityClock(turn.resultJson);
+        if (clock.closedAt) messageCloses.set(turn.id, clock.closedAt);
       }
     } catch {
       messageCloses = new Map();
@@ -594,7 +591,9 @@ export async function listMessages(pilotId: string, preparationId: string) {
         ...m,
         content: "",
         systemNotice:
-          "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
+          m.status === "INTERRUPTED"
+            ? "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange."
+            : "Nora n'a pas pu produire de réponse utilisable. Vous pouvez reprendre votre échange.",
         ...activity,
       };
     }
@@ -615,10 +614,122 @@ export async function listMessages(pilotId: string, preparationId: string) {
   });
 }
 
+/** Display projection: messages, restriction masking and activity clocks. */
+export async function listMessages(pilotId: string, preparationId: string) {
+  return projectConversationMessages(pilotId, preparationId, { activityClocks: true });
+}
+
+/**
+ * Messages eligible for the cognitive selection.
+ * Historical restrictions still run on every turn: an old restricted source can mask
+ * a recent reply. Redaction runs before selection because it changes token cost.
+ * Activity clocks and display-only columns are not loaded.
+ */
+export async function listMessagesForCognitiveContext(pilotId: string, preparationId: string) {
+  const ctx = await getPreparationContext(pilotId, preparationId);
+  if (!ctx.conversation) return [];
+  const rows = await db
+    .select({
+      id: messages.id,
+      role: messages.role,
+      content: messages.content,
+      status: messages.status,
+      ordinal: messages.ordinal,
+      generationId: messages.generationId,
+    })
+    .from(messages)
+    .where(eq(messages.conversationId, ctx.conversation.id))
+    .orderBy(asc(messages.ordinal));
+  const hidden = await withheldDerivedStatements(pilotId, preparationId);
+  const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
+  return rows.map((message) => {
+    if (masked.has(message.id)) {
+      return {
+        ...message,
+        content: "",
+        withheld: true as const,
+        systemNotice: WITHHELD_DERIVED_RESPONSE,
+        activityClosedAt: null,
+      };
+    }
+    if (
+      message.role === "assistant" &&
+      !message.content.trim() &&
+      (message.status === "INTERRUPTED" || message.status === "UNKNOWN" || message.status === "FAILED")
+    ) {
+      return { ...message, content: "", activityClosedAt: null };
+    }
+    if (
+      message.role === "assistant" &&
+      isTechnicalMissionAssistantContent(message.content, message.generationId)
+    ) {
+      return { ...message, content: "", activityClosedAt: null };
+    }
+    return {
+      ...message,
+      content: redactRestrictedText(message.content, hidden),
+      activityClosedAt: null,
+    };
+  });
+}
+
+/**
+ * Identity of a durable turn for the live activity follower.
+ * Session, pilot, preparation and conversation stay in scope.
+ * No business payload, no restitution, no external call, no write.
+ */
+export async function lookupTurnIdentityByClientKey(
+  pilotId: string,
+  preparationId: string,
+  clientTurnKey: string,
+): Promise<{ found: boolean; turnCommandId: string | null; status: string | null }> {
+  const key = clientTurnKey.trim();
+  const absent = { found: false as const, turnCommandId: null, status: null };
+  if (!key) return absent;
+  const preparation = (
+    await db
+      .select({ id: preparations.id })
+      .from(preparations)
+      .where(and(eq(preparations.id, preparationId), eq(preparations.ownerPilotId, pilotId)))
+      .limit(1)
+  )[0];
+  if (!preparation) return absent;
+  const conversation = (
+    await db
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(
+        and(eq(conversations.preparationId, preparationId), eq(conversations.ownerPilotId, pilotId)),
+      )
+      .limit(1)
+  )[0];
+  if (!conversation) return absent;
+  const row = (
+    await db
+      .select({
+        id: conversationTurnCommands.id,
+        status: conversationTurnCommands.status,
+      })
+      .from(conversationTurnCommands)
+      .where(
+        and(
+          eq(conversationTurnCommands.conversationId, conversation.id),
+          eq(conversationTurnCommands.ownerPilotId, pilotId),
+          eq(conversationTurnCommands.clientTurnKey, key),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!row) return absent;
+  return { found: true, turnCommandId: row.id, status: row.status };
+}
+
 /**
  * R05 — READ-ONLY durable turn lookup by clientTurnKey.
  * Never reserves, never calls Nora, never mutates. Used by cognitive recovery
  * so UI pending clear is grounded in server state (not a bare D7 404).
+ * The live follower must use lookupTurnIdentityByClientKey instead: this
+ * recovery also reconstitutes effects and current restitution rights.
  */
 export async function lookupDurableTurnByClientKey(
   pilotId: string,
@@ -753,21 +864,10 @@ export async function lookupDurableTurnByClientKey(
 export async function listTurnProjections(pilotId: string, preparationId: string) {
   const ctx = await getPreparationContext(pilotId, preparationId);
   if (!ctx.conversation) return [];
-  const rows = await db
-    .select({
-      id: conversationTurnCommands.id,
-      assistantMessageId: conversationTurnCommands.assistantMessageId,
-      status: conversationTurnCommands.status,
-      createdAt: conversationTurnCommands.createdAt,
-      resultJson: conversationTurnCommands.resultJson,
-    })
-    .from(conversationTurnCommands)
-    .where(
-      and(
-        eq(conversationTurnCommands.conversationId, ctx.conversation.id),
-        eq(conversationTurnCommands.ownerPilotId, pilotId),
-      ),
-    );
+  const rows = (await loadConversationTurnSnapshots(ctx.conversation.id)).filter(
+    (row) => row.ownerPilotId === pilotId,
+  );
+  await preloadTurnRealizationReads(pilotId, rows);
   const out = [];
   for (const row of rows) {
     if (!row.assistantMessageId || !row.resultJson) continue;
@@ -1633,13 +1733,16 @@ export async function postUserMessageAndNora(
     parseStructuredDossierComposerAttachment(content)?.attemptId ||
     null;
   if (hintedAttempt && ctx.project?.id) {
-    continuity = await resolveRealizationContinuityContext({
-      pilotId,
-      projectId: ctx.project.id,
-      attemptId: hintedAttempt,
-      observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
-      observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
-    });
+    const projectId = ctx.project.id;
+    continuity = await runWithRequestResolutionCache(() =>
+      resolveRealizationContinuityContext({
+        pilotId,
+        projectId,
+        attemptId: hintedAttempt,
+        observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
+        observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
+      }),
+    );
   }
   const clientTurnKey =
     opts?.clientTurnKey?.trim() ||
@@ -1850,35 +1953,31 @@ export async function postUserMessageAndNora(
   const pilotageEffectRecords: TurnPilotageEffect[] = [];
   let conversationalHumanDecisionCreated = false;
 
-  const existing = await listMessages(pilotId, preparationId);
-  if (hintedAttempt && ctx.project?.id) {
-    continuity = await resolveRealizationContinuityContext({
+  const refreshContinuity = async () =>
+    resolveRealizationContinuityContext({
       pilotId,
-      projectId: ctx.project.id,
-      attemptId: hintedAttempt,
+      projectId: ctx.project!.id,
+      attemptId: hintedAttempt!,
       observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
       observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
     });
-    if (continuityMutationHook.beforeRead) {
-      await continuityMutationHook.beforeRead();
-      continuity = await resolveRealizationContinuityContext({
-        pilotId,
-        projectId: ctx.project.id,
-        attemptId: hintedAttempt,
-        observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
-        observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
-      });
+  // Preparation boundary only. It closes before the conductor, so a long cognitive
+  // turn does not keep a stale authorization map.
+  const prep = await runWithRequestResolutionCache(async () => {
+    const loaded = await listMessagesForCognitiveContext(pilotId, preparationId);
+    if (!hintedAttempt || !ctx.project?.id || continuityMutationHook.beforeRead) {
+      return { loaded, continuity };
     }
+    return { loaded, continuity: await refreshContinuity() };
+  });
+  const existing = prep.loaded;
+  if (hintedAttempt && ctx.project?.id && continuityMutationHook.beforeRead) {
+    continuity = await runWithRequestResolutionCache(() => refreshContinuity());
+    await continuityMutationHook.beforeRead();
+    continuity = await runWithRequestResolutionCache(() => refreshContinuity());
+  } else {
+    continuity = prep.continuity;
   }
-  const readerLines =
-    continuity?.status === "authorized" && ctx.project?.id
-      ? await authorizedReaderLines({
-          pilotId,
-          projectId: ctx.project.id,
-          attemptId: continuity.attemptId,
-          snapshotRef: continuity.snapshotRef,
-        })
-      : [];
   const recentContext = selectRecentMessagesForContext(existing, reserved.userMessageId);
   const contextMessages = recentContext.included;
   let contractTruth = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
@@ -1930,7 +2029,6 @@ export async function postUserMessageAndNora(
         ]
       : []),
     ...(continuity ? continuityContextSnippets(continuity) : []),
-    ...readerLines,
   ];
   continuityConductorObservation.lines = contextSnippets;
 
@@ -2147,6 +2245,7 @@ export async function postUserMessageAndNora(
               turnCommandId: reserved.commandId,
               ownerPilotId: pilotId,
               ownerToken: reserved.ownerToken,
+              clientTurnKey,
             },
           },
         });
@@ -2612,8 +2711,9 @@ export async function postUserMessageAndNora(
           });
         } else {
         const { writeRealizationBilan } = await import("@/domains/proofs/realization-bilan");
+        const keptCoverages = new Set(["CONSULTED", "PARTIAL", "DENIED", "NOT_FOUND", "DISCOVERED", "STALE"]);
         const consulted = (reply.observedToolSources ?? [])
-          .filter((source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL")
+          .filter((source) => keptCoverages.has(source.coverage))
           .map((source) => ({
             ref: source.ref,
             kind: source.kind,
@@ -2864,17 +2964,11 @@ export async function postUserMessageAndNora(
       pendingEffectBlocked = true;
       pendingBlockReason = siblingPolicy.pendingBlockReason;
     }
-    // Do not S05-block a clarifying USER turn against its own path-awaiting publication mission.
-    if (blockingMission && !publicationClarificationResume) {
-      allowOwnerEffects = false;
-      pendingEffectBlocked = true;
-      if (!pendingBlockReason) {
-        pendingBlockReason =
-          nextTurnKind === "INTENTION_EFFET"
-            ? `S05_MISSION_BLOCKS_EFFECT:${blockingMission.clientIntentKey ?? "mission"}`
-            : `S05_MISSION_BLOCKS_AMBIGUOUS:${blockingMission.clientIntentKey ?? "mission"}`;
-      }
-    } else if (publicationClarificationResume && clarifyingPublicationMission) {
+    // A mission is continuity for Nora, not a global veto on later authorized effects.
+    // In-flight turn commands stay on the sibling policy above. Resource conflicts
+    // stay on the owner (correlation, fingerprint, claim). Clarification resume
+    // still reuses the same publication intention when the path was the open question.
+    if (publicationClarificationResume && clarifyingPublicationMission) {
       emitObs({
         event_name: "d3.mission.publication_clarification_resume",
         component: "d3.mission_continuity",
@@ -3044,8 +3138,13 @@ export async function postUserMessageAndNora(
     reply.status === "INTERRUPTED" &&
     Boolean(cognitiveWorkMeta?.suspended) &&
     extractContractualDocumentProposal(reply.content).ok;
+  const conversationalRestitutionForEffects =
+    Boolean(qualification.replyDraft?.trim()) ||
+    extractContractualDocumentProposal(reply.content).ok ||
+    interruptedWithDocumentEarly;
   const replyAllowsKnowledgeEffects =
-    reply.status === "COMPLETE" || interruptedWithDocumentEarly;
+    (reply.status === "COMPLETE" && conversationalRestitutionForEffects) ||
+    interruptedWithDocumentEarly;
 
   if (
     allowOwnerEffects &&
@@ -3286,6 +3385,8 @@ export async function postUserMessageAndNora(
               },
             });
             knowledgeEffectsConducted = true;
+            const subjectTitleFromOwner = (intentId: string) =>
+              ownerSubjectTitleForIntent(intentId, step.capitalisations);
             capitalisation = {
               capitalisations: [
                 ...capitalisation.capitalisations,
@@ -3330,6 +3431,7 @@ export async function postUserMessageAndNora(
                       proposalKind: proposalsForIntent[0]?.kind ?? null,
                       ownerRef:
                         typeof primary.id === "string" ? primary.id : null,
+                      subjectTitle: subjectTitleFromOwner(id),
                       reason:
                         "reason" in primary
                           ? String((primary as { reason?: string }).reason ?? "") ||
@@ -3444,6 +3546,7 @@ export async function postUserMessageAndNora(
                     status: primaryOk ? "APPLIED" : primary.status,
                     proposalKind: proposalsForIntent[0]?.kind ?? null,
                     ownerRef: typeof primary.id === "string" ? primary.id : null,
+                    subjectTitle: subjectTitleFromOwner(id),
                     reason: primaryOk
                       ? ("reason" in primary ? String(primary.reason ?? "") : "") || null
                       : (ownerProblem?.reason ??
@@ -3463,6 +3566,7 @@ export async function postUserMessageAndNora(
                     status: outcome,
                     proposalKind: proposalsForIntent[0]?.kind ?? null,
                     ownerRef: null,
+                    subjectTitle: subjectTitleFromOwner(id),
                     reason: null,
                     attempted: true,
                   }),
@@ -3477,6 +3581,7 @@ export async function postUserMessageAndNora(
                     status: relation.status,
                     proposalKind: "knowledge_relation",
                     ownerRef: typeof relation.id === "string" ? relation.id : null,
+                    subjectTitle: subjectTitleFromOwner(id),
                     reason: relation.reason ?? null,
                     attempted: true,
                   }),
@@ -4033,9 +4138,12 @@ export async function postUserMessageAndNora(
   // C17: segment-limit suspension keeps work SUSPENDED (honest) but may still
   // carry a complete document fence for D4 — do not require conversational COMPLETE.
   const interruptedWithDocument = interruptedWithDocumentEarly;
+  const explicitConserveOnlyOwnerCommand = isExplicitConserveOnlyOwnerTurn(reply);
   const replyAllowsOwnerEffects =
     allowOwnerEffects &&
-    (reply.status === "COMPLETE" || interruptedWithDocument);
+    ((reply.status === "COMPLETE" &&
+      (conversationalRestitutionForEffects || explicitConserveOnlyOwnerCommand)) ||
+      interruptedWithDocument);
 
   if (replyAllowsOwnerEffects) {
     if (turnRaceHooks.beforeD4Effect) {
@@ -5028,6 +5136,13 @@ export async function postUserMessageAndNora(
   let continueFailedAfterEffect = false;
   let restitutionPending = false;
   let assistantBody = reply.content;
+  const attachmentClarifyDraft =
+    qualification.cognitiveWorkRelation === "CLARIFY" &&
+    (qualification.continueChoices?.length ?? 0) > 0 &&
+    Boolean(qualification.replyDraft?.trim());
+  if (!assistantBody.trim() && attachmentClarifyDraft) {
+    assistantBody = qualification.replyDraft!.trim();
+  }
   if (isolatedDocumentRefusal && documentSave?.status !== "AVAILABLE") {
     const reviseRefused = qualification.intents.some(
       (intent) =>
@@ -5121,8 +5236,6 @@ export async function postUserMessageAndNora(
       });
     }
 
-    const writeGate = publicationWriteGate();
-
     const resolvedPath = resolvePublicationPathAfterClarification({
       userText: content,
       qualifiedPath: missionIntent.targetPath,
@@ -5196,44 +5309,6 @@ export async function postUserMessageAndNora(
         documentTitle: pubTarget.title,
         revisionNumber: pubTarget.revisionNumber,
       };
-    } else if (!writeGate.allowed) {
-      steps.push({
-        id: "d7_prepare",
-        capabilityId: "d7.prepare_publication",
-        status: "FAILED",
-        correlationKey: missionKeys.publication,
-        documentId: pubTarget.documentId,
-        revisionId: pubTarget.revisionId,
-        reason: "WRITE_DISABLED",
-      });
-      missionProjection = {
-        clientIntentKey,
-        status: "PARTIAL_FAILED_STEP",
-        goalSummary: "Publication refusée — écritures GitHub désactivées",
-        steps,
-        restitution: "DELIVERED",
-      };
-      publicationEffectView = {
-        attempted: true,
-        outcome: "REFUSED_WRITE_DISABLED",
-        reason: writeGate.reason,
-        documentTitle: pubTarget.title,
-        revisionNumber: pubTarget.revisionNumber,
-        repositoryFullName: missionIntent.repositoryHint,
-      };
-      emitObs({
-        event_name: "d3.mission.publication_write_disabled",
-        component: "d3.mission_continuity",
-        request_id: requestId,
-        operation_id: reserved.operationId,
-        generation_id: reply.generationId,
-        outcome: "DENIED",
-        meta: {
-          document_id: pubTarget.documentId,
-          revision_id: pubTarget.revisionId,
-          reason: writeGate.reason,
-        },
-      });
     } else if (effectiveNeedsExplicitPath) {
       // P1-E: no silent path/branch deduction — clarify before D7 prepare.
       steps.push({
@@ -5262,17 +5337,43 @@ export async function postUserMessageAndNora(
     } else if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       const designatedBase = missionIntent.targetBranch?.trim() || null;
       const explicitPublicationBranch = missionIntent.publicationBranch?.trim() || null;
-      const prepared = await preparePublicationForMission({
+      const namedDestination =
+        explicitPublicationBranch ||
+        (missionIntent.openPullRequest !== true ? designatedBase : null);
+      const nativeRows = await listGitNativePublicationAttemptsForTurn({
         pilotId,
         projectId: ctx.project.id,
-        documentId: pubTarget.documentId,
-        revisionId: pubTarget.revisionId,
-        clientIntentKey,
-        targetPath: effectiveTargetPath,
-        targetBranch: designatedBase,
-        publicationBranch: explicitPublicationBranch,
-        repositoryFullName: missionIntent.repositoryHint,
+        clientTurnKey: clientIntentKey,
       });
+      const qualifiedDocumentId = pubTarget.documentId;
+      const qualifiedRevisionId = pubTarget.revisionId ?? "";
+      const gitNativePrior =
+        nativeRows.find((row) => {
+          try {
+            return gitNativePlanMatchesQualification(JSON.parse(row.planJson), {
+              documentId: qualifiedDocumentId,
+              revisionId: qualifiedRevisionId,
+              targetPath: effectiveTargetPath,
+              namedDestination,
+            });
+          } catch {
+            return false;
+          }
+        }) ?? null;
+      const prepared = gitNativePrior
+        ? publicationPreparedFromExistingAttempt(gitNativePrior)
+        : await preparePublicationForMission({
+            pilotId,
+            projectId: ctx.project.id,
+            documentId: pubTarget.documentId,
+            revisionId: pubTarget.revisionId,
+            clientIntentKey,
+            targetPath: effectiveTargetPath,
+            targetBranch: designatedBase,
+            publicationBranch: explicitPublicationBranch,
+            openPullRequest: missionIntent.openPullRequest ?? null,
+            repositoryFullName: missionIntent.repositoryHint,
+          });
       if (prepared.ok) {
         const prepStep: MissionProjection["steps"][number] = {
           id: "d7_prepare",
@@ -5329,8 +5430,7 @@ export async function postUserMessageAndNora(
           clientTurnKey,
           missionClientIntentKey: clientIntentKey,
           qualifiedPath: effectiveTargetPath,
-          // Bind the publication head the Pilote named (not the base branch).
-          qualifiedBranch: explicitPublicationBranch,
+          qualifiedBranch: namedDestination,
           wantsPublishFromQual: missionIntent.mayAuthorize,
           conditionStatus: missionIntent.conditionStatus,
         });
@@ -5508,6 +5608,84 @@ export async function postUserMessageAndNora(
         ...missionProjection,
         restitution: "PENDING",
       };
+    }
+  }
+
+  if (
+    allowOwnerEffects &&
+    !ownershipLostBeforeD4 &&
+    ctx.project?.id &&
+    reserved.userMessageId
+  ) {
+    const publicationIntents = effectIntents(qualification).filter(
+      (intent) =>
+        intent.capabilityId === "d7.prepare_publication" ||
+        intent.capabilityId === "d7.dispatch_publication",
+    );
+    if (publicationIntents.length > 1) {
+      const siblingDocs = await listDocuments(pilotId, preparationId);
+      const claimedAttemptIds = new Set(
+        (missionProjection?.steps ?? [])
+          .map((step) => step.attemptId)
+          .filter((id): id is string => Boolean(id)),
+      );
+      for (const intent of publicationIntents.slice(1)) {
+        const condition = structuredEffectCondition(intent.parameters ?? {});
+        if (condition.status !== "NONE") continue;
+        const siblingPath =
+          intent.parameters.publicationPath?.trim() ||
+          intent.parameters.pathHint?.trim() ||
+          null;
+        if (!siblingPath) continue;
+        const siblingTarget = resolvePublicationDocumentTarget({
+          sameTurnEffect: null,
+          docs: siblingDocs,
+          documentHint: intent.parameters.documentHint?.trim() || null,
+          objectRef: intent.parameters.objectRef?.trim() || null,
+          focus: null,
+        });
+        if (!siblingTarget.ok || !siblingTarget.documentId || !siblingTarget.revisionId) continue;
+        const siblingDocumentId = siblingTarget.documentId;
+        const siblingRevisionId = siblingTarget.revisionId;
+        const siblingDestination =
+          intent.parameters.publicationBranch?.trim() ||
+          (intent.parameters.openPullRequest !== "true"
+            ? intent.parameters.baseBranch?.trim() || null
+            : null);
+        const siblingRows = await listGitNativePublicationAttemptsForTurn({
+          pilotId,
+          projectId: ctx.project.id,
+          clientTurnKey: clientIntentKey,
+        });
+        const sibling = siblingRows.find((row) => {
+          if (claimedAttemptIds.has(row.id) || row.status !== "PREPARED") return false;
+          try {
+            return gitNativePlanMatchesQualification(JSON.parse(row.planJson), {
+              documentId: siblingDocumentId,
+              revisionId: siblingRevisionId,
+              targetPath: siblingPath,
+              namedDestination: siblingDestination,
+            });
+          } catch {
+            return false;
+          }
+        });
+        if (!sibling) continue;
+        const siblingAdmission = await admitConversationalPublicationMandate({
+          pilotId,
+          projectId: ctx.project.id,
+          attemptId: sibling.id,
+          userMessageId: reserved.userMessageId,
+          userStatement: content,
+          clientTurnKey,
+          missionClientIntentKey: clientIntentKey,
+          qualifiedPath: siblingPath,
+          qualifiedBranch: siblingDestination,
+          wantsPublishFromQual: true,
+          conditionStatus: "NONE",
+        });
+        if (siblingAdmission.authorized) claimedAttemptIds.add(sibling.id);
+      }
     }
   }
 
@@ -5734,12 +5912,16 @@ export async function postUserMessageAndNora(
             }
           : s,
       );
+      const stillOpen = steps.some((s) => s.status === "WAITING" || s.status === "PENDING");
       missionProjection = {
         ...carriedMission,
         steps,
-        status: steps.some((s) => s.status === "WAITING" || s.status === "PENDING")
-          ? "ACTIVE"
-          : "COMPLETED",
+        status:
+          carriedMission.status === "AWAITING_PILOT_ACT"
+            ? "AWAITING_PILOT_ACT"
+            : stillOpen
+              ? "ACTIVE"
+              : "COMPLETED",
         restitution: continueFailedAfterEffect ? "PENDING" : "DELIVERED",
       };
     } else {
@@ -5770,6 +5952,7 @@ export async function postUserMessageAndNora(
         phase: "nora.effect.knowledge",
         kind: "KNOWLEDGE_EFFECT",
         ownerRef: fact.ownerRef,
+        subjectTitle: fact.subjectTitle,
       })),
       ...pilotageEffectActivityFacts(pilotageEffectRecords).map((fact) => ({
         ...fact,
@@ -5813,6 +5996,9 @@ export async function postUserMessageAndNora(
           detail: {
             kind: fact.kind,
             ...(ownerRef ? { ownerRef } : {}),
+            ...("subjectTitle" in fact && fact.subjectTitle
+              ? { subjectTitle: fact.subjectTitle }
+              : {}),
           },
           ownerToken: reserved.ownerToken,
         });
@@ -5822,6 +6008,48 @@ export async function postUserMessageAndNora(
       missed = facts;
     }
     activityMissedCount = missed.length;
+  }
+
+  if (ctx.project?.id && !publicationEffectView?.attempted) {
+    const nativePrepared = await listGitNativePublicationAttemptsForTurn({
+      pilotId,
+      projectId: ctx.project.id,
+      clientTurnKey,
+    });
+    const currentPrepared = nativePrepared.find((row) =>
+      ["PREPARED", "AUTHORIZED", "DISPATCHED", "AMBIGUOUS", "COMPLETED"].includes(row.status),
+    );
+    if (currentPrepared) {
+      let plan: {
+        publicationBranch?: string;
+        targetPath?: string;
+        targetBranch?: string;
+        repositoryFullName?: string;
+      } = {};
+      try {
+        plan = JSON.parse(currentPrepared.planJson) as typeof plan;
+      } catch {
+        plan = {};
+      }
+      publicationEffectView = {
+        attempted: true,
+        outcome:
+          currentPrepared.status === "COMPLETED"
+            ? "COMPLETED"
+            : currentPrepared.status === "AMBIGUOUS" || currentPrepared.status === "DISPATCHED"
+              ? "UNKNOWN"
+              : "PREPARED_AWAITING_AUTH",
+        attemptId: currentPrepared.id,
+        publicationBranch: plan.publicationBranch ?? null,
+        targetPath: plan.targetPath ?? null,
+        baseBranch: plan.targetBranch ?? null,
+        repositoryFullName: plan.repositoryFullName ?? null,
+        reason:
+          currentPrepared.status === "PREPARED"
+            ? "Préparation enregistrée — dispatch non commencé"
+            : currentPrepared.status,
+      };
+    }
   }
 
   const factsBlock = ownershipLostBeforeD4
@@ -5846,6 +6074,22 @@ export async function postUserMessageAndNora(
         contract: contractPreparation,
         activityMissed: activityMissedCount,
       });
+  const restitutionStance = ownerRestitutionStance({
+    primaryContent: reply.content,
+    primaryStatus: reply.status,
+    activityMissed: activityMissedCount,
+    ownershipHeld: !ownershipLostBeforeD4,
+    document: documentSave
+      ? { status: documentSave.status, documentId: documentSave.documentId ?? null }
+      : documentEffectForAck
+        ? { status: documentEffectForAck.status, documentId: documentEffectForAck.documentId ?? null }
+        : null,
+    publicationAttempted: Boolean(publicationEffectView?.attempted),
+    publicationOutcome: publicationEffectView?.outcome ?? null,
+    contractRecorded: Boolean(contractPreparation?.recorded),
+    knowledge: knowledgeEffectRecords,
+    pilotage: pilotageEffectRecords,
+  });
   if (!ownershipLostBeforeD4 && factsBlock.trim()) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       try {
@@ -5913,6 +6157,12 @@ export async function postUserMessageAndNora(
           continued.qualification.status !== "UNAVAILABLE";
         if (restitutionUsable) {
           assistantBody = continued.content.trim();
+        } else if (
+          restitutionStance.keepPrimaryWithoutContinuation &&
+          !restitutionStance.technicalGap
+        ) {
+          continueFailedAfterEffect = false;
+          restitutionPending = false;
         } else {
           continueFailedAfterEffect = true;
           restitutionPending = true;

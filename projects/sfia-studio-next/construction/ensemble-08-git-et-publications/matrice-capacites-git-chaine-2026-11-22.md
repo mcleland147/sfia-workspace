@@ -171,3 +171,18 @@ Checks : dual 403 → `ACCESS_DENIED` (retry `withReadToken`) ; un seul endpoint
 | Nora LIVE E2E sélection outil | Browser/LIVE post-cutover | Morris UAT |
 | Cutover RECETTE nouveau triplet | ENV-01 + GO sur SHA/TREE/BUILD | Morris |
 | Product versioning | NO RELEASE / STABLE NOT AVAILABLE | — |
+
+## Complément 16/12/2026 — Git natif
+
+La matrice du 22/11 reste l'historique de qualification ML4. Le fonctionnement nominal est désormais : dépôt accessible par l'installation du Pilote, outil `git_native`, opérations `create_branch`, `put_file`, `create_pull_request`, `merge_pull_request`, `comment_pull_request`, `review_pull_request`, issues, workflows, runs, logs, artefacts, dispatch, rerun, cancel, deployments, `read_repository`. Pas de zone documentaire, pas de flag `STUDIO_GITHUB_ALLOW_MUTATIONS`, pas d'allowlist de dépôts Studio. Preuve de ce complément : tests scriptés. REAL non exécuté.
+
+
+## Complément factuel — 17/12/2026 — complétion Git native
+
+Transcription du candidat de complétion, sans nouvelle doctrine.
+
+- `publish_document_revision` prépare une publication D7. Il ne crée pas de HumanDecision. Un `mandateStatement` d'outil est ignoré comme autorité. Le dispatch n'a lieu que si un mandat `GIT_PUBLICATION_MANDATE` applicable existe déjà.
+- La réconciliation n'inscrit une référence que si le contenu, le blob, le dépôt rattaché et une tentative D7 `COMPLETED` concordent. Un statut MERGED ou un SHA de merge déclaré par l'appelant est refusé s'il n'est pas observé. Sans tentative D7, le motif est `STUDIO_PROVENANCE_NOT_AVAILABLE` : le cas Atlas V2 reste bloqué tant que cette provenance n'est pas démontrée. Aucune exécution RECETTE.
+- Cycles ajoutés ou complétés : suppression et déplacement de fichier, suppression de branche, mise à jour d'issue (titre, corps, état, labels, assignations sans effacement implicite), mise à jour de PR, commentaires et reviews de PR, jobs d'un run par tentative, logs ZIP, lecture d'artefact textuel ou archive, expiration distinguée.
+- Check runs et commit statuses sont restitués sans hiérarchie. `legacyCombinedPendingWithoutStatuses` signale un combined `pending` sans statuts détaillés, sans en faire un blocage ni une autorisation.
+- Preuve de ce complément : tests unitaires ciblés et `git-collaboration.pg.test.ts` (93 PASS) sur PostgreSQL DEV. Pas de retest LIVE/REAL Atlas. NO RELEASE.

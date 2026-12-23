@@ -17,8 +17,16 @@ export type NoraLiveActivityEvent = ActivityLabelInput & {
   createdAt?: string;
 };
 
-function coverageLabel(coverage: string): string {
+function coverageLabel(coverage: string, kind?: string): string {
   const value = coverage.toUpperCase();
+  if (kind === "EFFECT") {
+    if (value === "CONFIRMED" || value === "COMPLETED" || value === "COMPLETE") return "Enregistré";
+    if (value === "REFUSED" || value === "FAILED") return "Refusé";
+    if (value === "LIMITED" || value === "PARTIAL") return "Partiel";
+    if (value === "NOT_EXECUTED" || value === "SKIPPED") return "Non exécuté";
+    if (value === "UNKNOWN") return "Inconnu";
+    return "Observé";
+  }
   if (value === "DISCOVERED") return "Identifiée";
   if (value === "PARTIAL" || value === "LIMITED" || value === "STALE") return "Partielle";
   if (value === "DENIED" || value === "FAILED") return "Inaccessible";
@@ -113,7 +121,7 @@ export function ActivityChronology(props: {
                     <ul className="fig-nora-activity-step-sources">
                       {step.details.slice(0, shown[step.key] ?? 8).map((detail) => (
                         <li key={detail.key}>
-                          <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage)}</span>
+                          <span className="fig-nora-activity-coverage">{coverageLabel(detail.coverage, detail.kind)}</span>
                           <span className="fig-nora-activity-source-title">{detail.title}</span>
                         </li>
                       ))}
@@ -163,6 +171,15 @@ export function ActivityChronology(props: {
             <span>Modèle appliqué</span>
             <span>{view.resources.appliedModel || "non attesté"}</span>
           </p>
+          {view.resources.complementary?.map((row, index) => (
+            <p key={`complementary-${index}`}>
+              <span>Ressource complémentaire admise</span>
+              <span>
+                {row.admittedModel}
+                {row.effortLabel ? ` · effort ${row.effortLabel}` : ""}
+              </span>
+            </p>
+          ))}
         </div>
       ) : null}
     </div>

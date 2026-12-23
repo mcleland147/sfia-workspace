@@ -216,7 +216,12 @@ const PUBLIC_DETAIL_KEYS = [
   "parentMissionId",
   "recovered",
   "limit",
+  "allocationRole",
+  "ownerRef",
+  "subjectTitle",
 ] as const;
+
+const OWNER_REF_PUBLIC = /^(acq|subj|ksr|dec|doc|rev|opn)_[A-Za-z0-9-]{8,80}$/;
 
 const TERMINAL_TURN = new Set([
   "COMPLETE",
@@ -275,6 +280,21 @@ export function projectPublicActivityDetail(raw: Record<string, unknown>): Recor
     if (key === "openUrl" && typeof value === "string") {
       const url = publicUrl(value);
       if (url) detail.openUrl = url;
+      continue;
+    }
+    if (key === "allocationRole") {
+      if (value === "PRIMARY" || value === "COMPLEMENTARY") detail.allocationRole = value;
+      continue;
+    }
+    if (key === "ownerRef") {
+      if (typeof value === "string" && OWNER_REF_PUBLIC.test(value)) detail.ownerRef = value;
+      continue;
+    }
+    if (key === "subjectTitle" && typeof value === "string") {
+      const title = redactPublicText(value).trim().slice(0, 160);
+      if (title && !/^(acq|subj|ksr|tcmd|op)_/i.test(title) && !/token|secret/i.test(title)) {
+        detail.subjectTitle = title;
+      }
       continue;
     }
     if (typeof value === "string") detail[key] = redactPublicText(value).slice(0, 500);

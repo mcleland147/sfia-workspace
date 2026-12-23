@@ -42,14 +42,66 @@ function looksTechnical(summary: string): boolean {
   );
 }
 
-/** Shared métier copy for tool-source journal → LIVE activity producers. */
-export function formatSourceActivitySummary(entry: {
+const REMOVED_TOOL_ACTIVITY_TITLES = new Set(["read_held_production"]);
+
+export type ObservedSourceActivity = {
   kind: string;
   coverage: string;
   title?: string | null;
   ref?: string | null;
   notes?: string | null;
-}): string {
+  /** Set only by the function that executed the operation. */
+  executedOperation?: string | null;
+};
+
+function trustedExecutedOperation(value: string | null | undefined): string | null {
+  const op = value?.trim() || "";
+  if (!/^[a-z][a-z0-9_]*$/.test(op)) return null;
+  return op;
+}
+
+/**
+ * Headline when a stored title names a removed tool.
+ * A historical d8:read_held_production ref stays unchanged.
+ * Notes, a Git ref, or the source kind never supply the operation.
+ */
+export function sourceActivityHeadline(entry: ObservedSourceActivity): string | null {
+  const title = entry.title?.trim() || null;
+  const ref = entry.ref?.trim() || "";
+  if (!title || !REMOVED_TOOL_ACTIVITY_TITLES.has(title)) return null;
+  if (ref.startsWith("d8:read_held_production:")) return null;
+  return trustedExecutedOperation(entry.executedOperation) ?? "Opération non établie";
+}
+
+/** Durable activity fields for one source observation. Coverage is not upgraded. */
+export function sourceActivityRecord(entry: ObservedSourceActivity): {
+  summary: string;
+  title: string | null;
+  operation: string | null;
+  status: "FAILED" | "LIMITED" | "COMPLETED";
+} {
+  const headline = sourceActivityHeadline(entry);
+  const human = formatSourceActivitySummary(entry);
+  const status =
+    entry.coverage === "DENIED"
+      ? ("FAILED" as const)
+      : entry.coverage === "PARTIAL" || entry.coverage === "STALE"
+        ? ("LIMITED" as const)
+        : ("COMPLETED" as const);
+  return {
+    summary: (headline ?? human).slice(0, 200),
+    title: headline ?? (entry.title?.trim() || null),
+    operation: trustedExecutedOperation(entry.executedOperation),
+    status,
+  };
+}
+
+/** Shared métier copy for tool-source journal → LIVE activity producers. */
+export function formatSourceActivitySummary(entry: ObservedSourceActivity): string {
+  const headline = sourceActivityHeadline(entry);
+  if (headline) {
+    return headline.slice(0, 200);
+  }
   const title = entry.title?.trim() || null;
   const kind = entry.kind.toUpperCase();
   const cov = entry.coverage.toUpperCase();
@@ -931,6 +983,11 @@ export type ActivityPresentation = {
     proposedEffortLabel: string | null;
     /** Fact about the proposal, not a claim that Nora judged the couple. */
     allocationFact: string | null;
+    complementary?: Array<{
+      admittedModel: string;
+      effortLabel: string | null;
+      allocationFact: string | null;
+    }>;
   } | null;
 };
 
@@ -977,16 +1034,42 @@ export function publicAllocationFact(raw: Record<string, unknown> | null | undef
   return null;
 }
 
+function isComplementaryAllocation(detail: Record<string, unknown> | null | undefined): boolean {
+  return detailString(detail, "allocationRole") === "COMPLEMENTARY";
+}
+
 function latestCorrelatedAllocation(
   events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
 ) {
   return [...events]
     .filter((event) => {
       const phase = (event.phase || "").toLowerCase();
-      return phase === "allocation.admission" || phase === "allocation.refusal";
+      if (phase !== "allocation.admission" && phase !== "allocation.refusal") return false;
+      return !isComplementaryAllocation(event.detail ?? null);
     })
     .sort((left, right) => left.sequence - right.sequence)
     .at(-1);
+}
+
+function complementaryAllocationsFromEvents(
+  events: Array<{ sequence: number; phase?: string | null; detail?: Record<string, unknown> | null }>,
+) {
+  return [...events]
+    .filter((event) => {
+      const phase = (event.phase || "").toLowerCase();
+      return phase === "allocation.admission" && isComplementaryAllocation(event.detail ?? null);
+    })
+    .sort((left, right) => left.sequence - right.sequence)
+    .map((event) => {
+      const detail = event.detail ?? {};
+      const admittedModel = detailString(detail, "admittedModel") || "non attesté";
+      const effortKey = (detailString(detail, "admittedEffort") || "").toLowerCase();
+      return {
+        admittedModel,
+        effortLabel: EFFORT_LABEL[effortKey] || null,
+        allocationFact: allocationFactFromAdmission(detail) ?? ALLOCATION_FACT.admitted,
+      };
+    });
 }
 
 function allocationFactFromAdmission(
@@ -995,6 +1078,16 @@ function allocationFactFromAdmission(
   const fact = detailString(detail, "allocationFact");
   if (!fact || !ALLOCATION_FACT_VALUES.has(fact) || fact === ALLOCATION_FACT.undocumented) return null;
   return fact;
+}
+
+function effectCoverage(status: string | null | undefined): string {
+  const value = (status || "").toUpperCase();
+  if (value === "COMPLETED" || value === "AVAILABLE" || value === "APPLIED") return "CONFIRMED";
+  if (value === "FAILED" || value === "REJECTED" || value === "FORBIDDEN") return "REFUSED";
+  if (value === "LIMITED" || value === "PARTIAL") return "LIMITED";
+  if (value === "NOT_EXECUTED" || value === "SKIPPED") return "NOT_EXECUTED";
+  if (value === "UNKNOWN") return "UNKNOWN";
+  return "UNKNOWN";
 }
 
 function stepState(status: string | null | undefined): ActivityPresentationStep["state"] {
@@ -1159,6 +1252,23 @@ function toolLessPresentation(objective: string, attested: string | null): { tit
   };
 }
 
+/** Collective knowledge step title from effect details — order-independent. */
+export function knowledgeCapitalisationCollectiveTitle(
+  details: Array<{ kind?: string; title?: string | null }>,
+): string {
+  const titles = new Set<string>();
+  for (const detail of details) {
+    if (detail.kind !== "EFFECT") continue;
+    const label = detail.title?.trim() ?? "";
+    if (!label.startsWith("Capitalisation — ")) continue;
+    const subject = label.slice("Capitalisation — ".length).trim();
+    if (subject.length >= 3) titles.add(subject.slice(0, 120));
+  }
+  if (titles.size === 0) return "Capitalisation";
+  if (titles.size === 1) return `Capitalisation — ${[...titles][0]}`;
+  return "Capitalisation";
+}
+
 /**
  * One presentation for the banner, the chronology and the technical footer.
  * The same sentence is not selected again as title, description and step.
@@ -1195,6 +1305,82 @@ export function projectActivityPresentation(input: {
     if (phase.startsWith("nora.mission")) {
       const missionId = detailString(event.detail, "missionId") || `mission:${event.sequence}`;
       missionState.set(missionId, (event.status || "").toUpperCase());
+    }
+    if (
+      phase === "d4.capitalisation" ||
+      phase.startsWith("nora.effect.knowledge") ||
+      phase.startsWith("nora.effect.pilotage") ||
+      phase.startsWith("nora.effect.document")
+    ) {
+      const family = phase.startsWith("nora.effect.pilotage")
+        ? "pilotage"
+        : phase.startsWith("nora.effect.document")
+          ? "document"
+          : "knowledge";
+      const stepKey = `owner-effect:${family}`;
+      const summary = (event.summary || "").trim();
+      const generic = /capitalisation d4 exécutée/i.test(summary);
+      const ownerRef = detailString(event.detail, "ownerRef");
+      const subjectTitle = detailString(event.detail, "subjectTitle");
+      const identity = ownerRef || `${phase}:${event.sequence}`;
+      const effectLabel =
+        family === "knowledge"
+          ? phase === "d4.capitalisation"
+            ? "Capitalisation"
+            : subjectTitle
+              ? `Capitalisation — ${subjectTitle.slice(0, 120)}`
+              : "Capitalisation"
+          : family === "pilotage"
+            ? "Pilotage"
+            : "Document";
+      let step = steps.find((item) => item.key === stepKey);
+      if (!step) {
+        step = {
+          key: stepKey,
+          offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
+          state: stepState(event.status),
+          title: family === "knowledge" ? "Capitalisation" : effectLabel,
+          description: null,
+          cognitiveTitle: null,
+          cognitivePurpose: null,
+          details: [],
+        };
+        steps.push(step);
+      }
+      const coverage = effectCoverage(event.status);
+      const detailKey = `${stepKey}:${identity}`;
+      const existing = step.details.find((detail) => detail.key === detailKey);
+      const detailTitle =
+        family === "knowledge" && subjectTitle
+          ? `Capitalisation — ${subjectTitle.slice(0, 120)}`
+          : summary && !generic
+            ? summary.slice(0, 180)
+            : null;
+      if (existing) {
+        existing.coverage = coverage;
+        if (detailTitle) existing.title = detailTitle;
+      } else if (detailTitle) {
+        step.details.push({
+          key: detailKey,
+          title: detailTitle,
+          coverage,
+          kind: "EFFECT",
+        });
+      }
+      if (family === "knowledge") {
+        step.title = knowledgeCapitalisationCollectiveTitle(step.details);
+      }
+      if (family === "knowledge" && subjectTitle && !step.description) {
+        const failureVisible = summary && !generic && !/enregistrée dans le Journal/i.test(summary);
+        if (failureVisible) step.description = summary.slice(0, 180);
+      } else if (!step.description && summary && !generic) {
+        step.description = summary.slice(0, 180);
+      }
+      const status = (event.status || "").toUpperCase();
+      if (status === "FAILED" || status === "UNKNOWN" || status === "LIMITED" || status === "REJECTED") {
+        step.state = stepState(status === "REJECTED" ? "FAILED" : event.status);
+      }
+      continue;
     }
     if (phase === "nora.operation.settled") {
       const operationId = detailString(event.detail, "operationId");
@@ -1249,6 +1435,11 @@ export function projectActivityPresentation(input: {
       steps.push(step);
       if (operationId) byOperation.set(operationId, step);
     }
+  }
+
+  for (const step of steps) {
+    if (!step.key.startsWith("owner-effect:") || step.details.length > 0 || step.description) continue;
+    step.description = "Effet propriétaire signalé — détail métier non fourni.";
   }
 
   const ambiguous = ambiguousSourceNames([...factsByStep.values()].flat());
@@ -1338,6 +1529,7 @@ export function projectActivityPresentation(input: {
 
   const allocation = latestCorrelatedAllocation(events);
   const proposedEffort = detailString(allocation?.detail, "proposedEffort");
+  const complementary = complementaryAllocationsFromEvents(events);
   const resources = allocation
     ? {
         proposedModel: detailString(allocation.detail, "proposedModel"),
@@ -1347,8 +1539,20 @@ export function projectActivityPresentation(input: {
         effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
         proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
         allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,
+        ...(complementary.length > 0 ? { complementary } : {}),
       }
-    : null;
+    : complementary.length > 0
+      ? {
+          proposedModel: null,
+          admittedModel: null,
+          requestedModel: null,
+          appliedModel: null,
+          effortLabel: null,
+          proposedEffortLabel: null,
+          allocationFact: ALLOCATION_FACT.undocumented,
+          complementary,
+        }
+      : null;
 
   return {
     title,

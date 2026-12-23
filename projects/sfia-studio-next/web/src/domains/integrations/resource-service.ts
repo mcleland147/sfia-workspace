@@ -17,6 +17,9 @@ import {
   type GitFileOpenUrl,
   type GitPreviewState,
 } from "./git-preview";
+import { resolvePilotGitRepository } from "./git-repository-resolve";
+
+export { resolvePilotGitRepository } from "./git-repository-resolve";
 
 const SHA_RE = /^[0-9a-f]{40}$/i;
 const MAX_REFS = GIT_REFS_UI_BOUND;
@@ -42,81 +45,40 @@ async function currentInstallationNames(pilotId: string): Promise<Set<string> | 
   return listCurrentInstallationFullNames(pilotId);
 }
 
-async function gateRead(pilotId: string, projectId: string, repositoryId: string) {
-  const project = (
-    await db
-      .select({ id: projects.id })
-      .from(projects)
-      .where(and(eq(projects.id, projectId), eq(projects.ownerPilotId, pilotId)))
-      .limit(1)
-  )[0];
-  if (!project) throw new StudioError("NOT_FOUND", "Projet introuvable");
-
-  const auth = (
-    await db
-      .select()
-      .from(integrationAuthorizations)
-      .where(
-        and(
-          eq(integrationAuthorizations.pilotId, pilotId),
-          eq(integrationAuthorizations.status, "CONNECTED"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!auth) throw new StudioError("ACCESS_DENIED", "Intégration non connectée");
-
-  const link = (
-    await db
-      .select()
-      .from(projectGitLinks)
-      .where(
-        and(
-          eq(projectGitLinks.projectId, projectId),
-          eq(projectGitLinks.repositoryId, repositoryId),
-          eq(projectGitLinks.status, "ATTACHED"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!link) throw new StudioError("ACCESS_DENIED", "Dépôt non rattaché au projet");
-
-  const repo = (
-    await db
-      .select()
-      .from(authorizedRepositories)
-      .where(
-        and(
-          eq(authorizedRepositories.id, repositoryId),
-          eq(authorizedRepositories.pilotId, pilotId),
-          eq(authorizedRepositories.status, "ACTIVE"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!repo) throw new StudioError("ACCESS_DENIED", "Dépôt inactif");
-  const selected = await currentInstallationNames(pilotId);
-  if (selected && !selected.has(repo.fullName.toLowerCase())) {
-    await markRepositoryWithdrawn(repo.id);
-    throw new StudioError("ACCESS_DENIED", "Dépôt retiré du périmètre GitHub");
-  }
-  return repo;
+/** Git read gate: pilot integration + repository resolution (owner/repo or internal id). */
+async function gateRead(pilotId: string, projectId: string, repositoryRef: string) {
+  const resolved = await resolvePilotGitRepository({ pilotId, projectId, repositoryRef });
+  return resolved.repo;
 }
 
-/** Local read right for one attached repository. Does not download file content. */
+/**
+ * Local read right for a repository ref (owner/repo or internal id). Does not download file content.
+ * Repeated checks of the same ref share one resolution inside the current request boundary only.
+ * A provider failure stays fail-closed for that boundary and is retried on the next request.
+ */
 export async function gitRepositoryReadAuthorized(input: {
   pilotId: string;
   projectId: string;
   repositoryId: string;
 }): Promise<boolean> {
-  try {
-    await gateRead(input.pilotId, input.projectId, input.repositoryId);
-    return true;
-  } catch {
-    return false;
-  }
+  const { cachedResolution } = await import("./request-resolution-cache");
+  return cachedResolution(
+    `git-read:${input.pilotId}:${input.projectId}:${input.repositoryId}`,
+    async () => {
+      try {
+        await gateRead(input.pilotId, input.projectId, input.repositoryId);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  );
 }
 
+/**
+ * Git repositories accessible to the pilot via GitHub integration,
+ * with optional contextual attachment to the current project.
+ */
 export async function listProjectGitSources(
   pilotId: string,
   projectId: string,
@@ -130,29 +92,49 @@ export async function listProjectGitSources(
   )[0];
   if (!project) throw new StudioError("NOT_FOUND", "Projet introuvable");
 
-  const rows = await db
+  const linkRows = await db
     .select({
       linkId: projectGitLinks.id,
       repositoryId: projectGitLinks.repositoryId,
+      attachedAt: projectGitLinks.attachedAt,
+    })
+    .from(projectGitLinks)
+    .where(
+      and(
+        eq(projectGitLinks.projectId, projectId),
+        eq(projectGitLinks.pilotId, pilotId),
+        eq(projectGitLinks.status, "ATTACHED"),
+      ),
+    );
+  const linkByRepo = new Map(linkRows.map((row) => [row.repositoryId, row]));
+
+  const repoRows = await db
+    .select({
+      repositoryId: authorizedRepositories.id,
       fullName: authorizedRepositories.fullName,
       defaultBranch: authorizedRepositories.defaultBranch,
-      attachedAt: projectGitLinks.attachedAt,
       repoStatus: authorizedRepositories.status,
       authStatus: integrationAuthorizations.status,
       permissionsJson: authorizedRepositories.permissionsJson,
     })
-    .from(projectGitLinks)
-    .innerJoin(authorizedRepositories, eq(projectGitLinks.repositoryId, authorizedRepositories.id))
+    .from(authorizedRepositories)
     .leftJoin(
       integrationAuthorizations,
       eq(authorizedRepositories.authorizationId, integrationAuthorizations.id),
     )
-    .where(and(eq(projectGitLinks.projectId, projectId), eq(projectGitLinks.status, "ATTACHED")));
+    .where(
+      and(
+        eq(authorizedRepositories.pilotId, pilotId),
+        eq(authorizedRepositories.status, "ACTIVE"),
+      ),
+    );
 
   const selected = await currentInstallationNames(pilotId);
-  const visible = [];
-  for (const row of rows) {
-    const selectedNow = selected ? selected.has(row.fullName.toLowerCase()) : row.repoStatus === "ACTIVE";
+  const visible: GitSourceSummary[] = [];
+  for (const row of repoRows) {
+    const selectedNow = selected
+      ? selected.has(row.fullName.toLowerCase())
+      : row.repoStatus === "ACTIVE";
     const current = selectedNow && row.repoStatus === "ACTIVE" && row.authStatus === "CONNECTED";
     if (!current && row.repoStatus === "ACTIVE" && selected && !selectedNow) {
       await markRepositoryWithdrawn(row.repositoryId);
@@ -167,14 +149,16 @@ export async function listProjectGitSources(
     } catch {
       permissions = {};
     }
+    const link = linkByRepo.get(row.repositoryId);
     visible.push({
-      linkId: row.linkId,
+      linkId: link?.linkId ?? null,
       repositoryId: row.repositoryId,
       fullName: row.fullName,
       defaultBranch: row.defaultBranch,
-      attachedAt: row.attachedAt.toISOString(),
+      attachedAt: link ? link.attachedAt.toISOString() : null,
       permissions,
       access: current ? ("current" as const) : ("withdrawn" as const),
+      projectAttachment: link ? ("attached" as const) : ("none" as const),
     });
   }
   return visible;
@@ -229,6 +213,7 @@ export function permalinkOrNull(input: {
 export async function readGitFile(input: {
   pilotId: string;
   projectId: string;
+  /** owner/repo or internal Studio repository id */
   repositoryId: string;
   path: string;
   ref?: string;
@@ -792,6 +777,8 @@ export async function readGitCommitStatus(input: {
       matchedCheckCount: s.matchedCheckCount,
       statusCoverage: s.statusCoverage,
       statusNote: s.statusNote,
+      legacyCombinedPendingWithoutStatuses: s.legacyCombinedPendingWithoutStatuses,
+      interpretationNote: s.interpretationNote,
       protectionCoverage: "DENIED" as const,
       protectionNote:
         "Protections/rulesets de branche non exposées via cet outil (souvent admin). " +

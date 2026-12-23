@@ -5,6 +5,7 @@ import {
   type GitHubAppLoadedCredentials,
   parseFullName,
 } from "./github-app-config";
+import { extractZipLogExcerpt, MAX_ARCHIVE_BYTES } from "./github-actions-zip-logs";
 
 export type GitHubAppIdentity = {
   id: number;
@@ -35,7 +36,7 @@ export type GitHubFetch = typeof fetch;
 
 const API = "https://api.github.com";
 
-function mapGitHubHttpError(status: number, bodyText: string): StudioError {
+export function mapGitHubHttpError(status: number, bodyText: string): StudioError {
   const snippet = bodyText.slice(0, 180).replace(/\s+/g, " ");
   if (status === 401 || status === 403) {
     return new StudioError("ACCESS_DENIED", `GitHub FORBIDDEN/UNAUTHORIZED (${status})`, {
@@ -54,6 +55,11 @@ function mapGitHubHttpError(status: number, bodyText: string): StudioError {
       { httpStatus: 503 },
     );
   }
+  if (status === 410) {
+    return new StudioError("NOT_FOUND", `GitHub ressource expirée ou retirée (${status})`, {
+      httpStatus: 410,
+    });
+  }
   return new StudioError(
     "AMBIGUOUS",
     `GitHub réponse non qualificable (${status})`,
@@ -61,7 +67,41 @@ function mapGitHubHttpError(status: number, bodyText: string): StudioError {
   );
 }
 
-async function ghJson<T>(
+/** Percent-encode each path segment for GitHub Contents and Git Data APIs. */
+export function encodeGitHubRepoPath(path: string): string {
+  const trimmed = path.replace(/^\/+/, "").replace(/\/+$/, "");
+  return trimmed
+    ? trimmed
+        .split("/")
+        .filter(Boolean)
+        .map((seg) => encodeURIComponent(seg))
+        .join("/")
+    : "";
+}
+
+export function contentsApiPath(fullName: string, path: string): string {
+  const { owner, name } = parseFullName(fullName);
+  const encoded = encodeGitHubRepoPath(path);
+  const segment = encoded ? `/${encoded}` : "";
+  return `/repos/${owner}/${name}/contents${segment}`;
+}
+
+export function gitRefApiPath(fullName: string, refSuffix: string): string {
+  const { owner, name } = parseFullName(fullName);
+  const normalized = refSuffix.replace(/^\/+/, "");
+  if (normalized.startsWith("heads/")) {
+    const branch = normalized.slice("heads/".length);
+    return `/repos/${owner}/${name}/git/refs/heads/${encodeURIComponent(branch)}`;
+  }
+  const encoded = normalized
+    .split("/")
+    .filter((part) => part.length > 0)
+    .map((seg) => encodeURIComponent(seg))
+    .join("/");
+  return `/repos/${owner}/${name}/git/refs/${encoded}`;
+}
+
+export async function ghJson<T>(
   fetchImpl: GitHubFetch,
   path: string,
   init: RequestInit & { timeoutMs?: number },
@@ -187,15 +227,15 @@ export async function fetchGitHubInstallationIdentity(
 }
 
 /**
- * Mint an ephemeral installation token restricted to the sandbox repository
- * and read-only permission subset.
+ * Mint an installation token with the permissions and repositories
+ * already granted to the GitHub App installation. No sandbox repository
+ * and no read-only downgrade.
  */
 export async function createInstallationAccessToken(
   creds: GitHubAppLoadedCredentials,
   jwt: string,
   fetchImpl: GitHubFetch = fetch,
 ): Promise<InstallationAccessToken> {
-  const { name } = parseFullName(creds.allowedFullName);
   const raw = await ghJson<{
     token: string;
     expires_at: string;
@@ -208,14 +248,7 @@ export async function createInstallationAccessToken(
       Authorization: `Bearer ${jwt}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      repositories: [name],
-      permissions: {
-        contents: "read",
-        metadata: "read",
-        pull_requests: "read",
-      },
-    }),
+    body: JSON.stringify({}),
   });
 
   if (!raw.token || !raw.expires_at) {
@@ -223,15 +256,6 @@ export async function createInstallationAccessToken(
   }
 
   const permissions = raw.permissions ?? {};
-  for (const [k, v] of Object.entries(permissions)) {
-    if (v === "write" || v === "admin") {
-      throw new StudioError(
-        "ACCESS_DENIED",
-        `Jeton d'installation non restreint en lecture (${k}=${v})`,
-        { httpStatus: 403 },
-      );
-    }
-  }
 
   return {
     token: raw.token,
@@ -395,16 +419,6 @@ type GitHubContentsItem = {
   type?: string;
 };
 
-function contentsApiPath(fullName: string, path: string): string {
-  const { owner, name } = parseFullName(fullName);
-  const trimmed = path.replace(/^\/+/, "").replace(/\/+$/, "");
-  const encoded = trimmed
-    ? trimmed.split("/").filter(Boolean).map((seg) => encodeURIComponent(seg)).join("/")
-    : "";
-  const segment = encoded ? `/${encoded}` : "";
-  return `/repos/${owner}/${name}/contents${segment}`;
-}
-
 /** List immediate children of a directory via GitHub Contents API (non-recursive). */
 export async function fetchDirectoryListing(
   installationToken: string,
@@ -487,7 +501,7 @@ export async function fetchFileContentUtf8(
     content?: string;
     sha?: string;
     path?: string;
-  }>(fetchImpl, `/repos/${owner}/${name}/contents/${path.replace(/^\/+/, "")}?${q}`, {
+  }>(fetchImpl, `${contentsApiPath(fullName, path)}?${q}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${installationToken}` },
   });
@@ -567,10 +581,8 @@ export async function createGitRef(input: {
   const fetchImpl = input.fetchImpl ?? fetch;
   const { owner, name } = parseFullName(input.fullName);
   const branch = input.branch.replace(/^refs\/heads\//, "");
-  if (!branch || branch === "main" || branch === "master") {
-    throw new StudioError("ACCESS_DENIED", "Création de branche interdite sur main/master", {
-      httpStatus: 403,
-    });
+  if (!branch || branch.includes("..") || /\s/.test(branch)) {
+    throw new StudioError("INVALID_REQUEST", "Référence de branche invalide", { httpStatus: 400 });
   }
   if (!/^[0-9a-f]{40}$/i.test(input.fromSha)) {
     throw new StudioError("INVALID_REQUEST", "fromSha invalide", { httpStatus: 400 });
@@ -595,8 +607,7 @@ export async function createGitRef(input: {
 }
 
 /**
- * Create a new file on a branch (fail if path already exists).
- * Does not update existing files — no overwrite.
+ * Create or update a file on a branch. An existing blob is updated with its sha.
  */
 export async function createFileContents(input: {
   token: string;
@@ -610,19 +621,17 @@ export async function createFileContents(input: {
   const fetchImpl = input.fetchImpl ?? fetch;
   const { owner, name } = parseFullName(input.fullName);
   const branch = input.branch.replace(/^refs\/heads\//, "");
-  if (!branch || branch === "main" || branch === "master") {
-    throw new StudioError("ACCESS_DENIED", "Écriture directe sur main/master interdite", {
-      httpStatus: 403,
-    });
+  if (!branch || branch.includes("..") || /\s/.test(branch)) {
+    throw new StudioError("INVALID_REQUEST", "Référence de branche invalide", { httpStatus: 400 });
   }
   const path = input.path.replace(/^\/+/, "");
-  // Preflight: path must not exist on branch.
   const q = new URLSearchParams({ ref: branch });
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 15_000);
+  let existingSha: string | undefined;
   try {
     const probe = await fetchImpl(
-      `${API}/repos/${owner}/${name}/contents/${path}?${q}`,
+      `${API}${contentsApiPath(input.fullName, path)}?${q}`,
       {
         method: "GET",
         signal: ctrl.signal,
@@ -635,13 +644,14 @@ export async function createFileContents(input: {
       },
     );
     if (probe.status === 200) {
-      throw new StudioError(
-        "CONFLICT",
-        `Fichier cible déjà présent — overwrite interdit (${path})`,
-        { httpStatus: 409 },
-      );
-    }
-    if (probe.status !== 404) {
+      const existing = (await probe.json()) as { sha?: string };
+      if (!existing.sha) {
+        throw new StudioError("AMBIGUOUS", `SHA du fichier existant illisible (${path})`, {
+          httpStatus: 409,
+        });
+      }
+      existingSha = existing.sha;
+    } else if (probe.status !== 404) {
       const text = await probe.text();
       throw mapGitHubHttpError(probe.status, text);
     }
@@ -652,7 +662,7 @@ export async function createFileContents(input: {
   const raw = await ghJson<{
     content?: { sha?: string };
     commit?: { sha?: string };
-  }>(fetchImpl, `/repos/${owner}/${name}/contents/${path}`, {
+  }>(fetchImpl, contentsApiPath(input.fullName, path), {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${input.token}`,
@@ -662,6 +672,7 @@ export async function createFileContents(input: {
       message: input.message,
       content: Buffer.from(input.contentUtf8, "utf8").toString("base64"),
       branch,
+      ...(existingSha ? { sha: existingSha } : {}),
     }),
   });
   const commitSha = raw.commit?.sha;
@@ -672,6 +683,476 @@ export async function createFileContents(input: {
     });
   }
   return { commitSha, contentSha: contentSha ?? commitSha };
+}
+
+/** Delete a file on a branch (Contents API — requires blob sha). */
+export async function deleteFileContents(input: {
+  token: string;
+  fullName: string;
+  path: string;
+  branch: string;
+  message: string;
+  contentSha: string;
+  fetchImpl?: GitHubFetch;
+}): Promise<{ commitSha: string }> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const branch = input.branch.replace(/^refs\/heads\//, "");
+  const path = input.path.replace(/^\/+/, "");
+  if (!/^[0-9a-f]{40}$/i.test(input.contentSha)) {
+    throw new StudioError("INVALID_REQUEST", "contentSha invalide pour suppression", { httpStatus: 400 });
+  }
+  const raw = await ghJson<{ commit?: { sha?: string } }>(
+    fetchImpl,
+    contentsApiPath(input.fullName, path),
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${input.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        message: input.message,
+        sha: input.contentSha,
+        branch,
+      }),
+    },
+  );
+  const commitSha = raw.commit?.sha;
+  if (!commitSha || !/^[0-9a-f]{40}$/i.test(commitSha)) {
+    throw new StudioError("AMBIGUOUS", "Commit SHA illisible après suppression", { httpStatus: 409 });
+  }
+  return { commitSha };
+}
+
+/** Delete a branch ref. GitHub may refuse protected branches. */
+export async function deleteGitRef(input: {
+  token: string;
+  fullName: string;
+  branch: string;
+  fetchImpl?: GitHubFetch;
+}): Promise<{ deleted: boolean; ref: string }> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const branch = input.branch.replace(/^refs\/heads\//, "");
+  const ref = `heads/${branch}`;
+  await ghJson<unknown>(fetchImpl, gitRefApiPath(input.fullName, ref), {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${input.token}` },
+  });
+  return { deleted: true, ref: `refs/heads/${branch}` };
+}
+
+/** Atomic move/rename via Git Data API (single commit). */
+export async function moveFileAtomic(input: {
+  token: string;
+  fullName: string;
+  branch: string;
+  fromPath: string;
+  toPath: string;
+  message: string;
+  fetchImpl?: GitHubFetch;
+}): Promise<{ commitSha: string; headSha: string }> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const branch = input.branch.replace(/^refs\/heads\//, "");
+  const fromPath = input.fromPath.replace(/^\/+/, "");
+  const toPath = input.toPath.replace(/^\/+/, "");
+  if (fromPath === toPath) {
+    throw new StudioError("INVALID_REQUEST", "Chemins source et destination identiques", { httpStatus: 400 });
+  }
+
+  const headSha = await fetchRefSha(input.token, input.fullName, branch, fetchImpl);
+  const source = await ghJson<{ sha?: string; content?: string }>(
+    fetchImpl,
+    `${contentsApiPath(input.fullName, fromPath)}?ref=${encodeURIComponent(branch)}`,
+    { method: "GET", headers: { Authorization: `Bearer ${input.token}` } },
+  );
+  if (!source.sha) {
+    throw new StudioError("NOT_FOUND", "Fichier source introuvable", { httpStatus: 404 });
+  }
+  try {
+    await ghJson(fetchImpl, `${contentsApiPath(input.fullName, toPath)}?ref=${encodeURIComponent(branch)}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${input.token}` },
+    });
+    throw new StudioError("CONFLICT", "Destination déjà occupée — refus d'écrasement implicite", {
+      httpStatus: 409,
+    });
+  } catch (e) {
+    if (e instanceof StudioError && e.code !== "NOT_FOUND") throw e;
+  }
+
+  const headCommit = await ghJson<{ tree?: { sha?: string } }>(
+    fetchImpl,
+    `/repos/${owner}/${name}/git/commits/${headSha}`,
+    { method: "GET", headers: { Authorization: `Bearer ${input.token}` } },
+  );
+  const baseTree = headCommit.tree?.sha;
+  if (!baseTree) {
+    throw new StudioError("AMBIGUOUS", "Arbre Git parent illisible", { httpStatus: 409 });
+  }
+
+  const tree = await ghJson<{ sha?: string }>(fetchImpl, `/repos/${owner}/${name}/git/trees`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${input.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      base_tree: baseTree,
+      tree: [
+        { path: toPath, mode: "100644", type: "blob", sha: source.sha },
+        { path: fromPath, mode: "100644", type: "blob", sha: null },
+      ],
+    }),
+  });
+  if (!tree.sha) {
+    throw new StudioError("AMBIGUOUS", "Arbre Git cible illisible", { httpStatus: 409 });
+  }
+
+  const commit = await ghJson<{ sha?: string }>(fetchImpl, `/repos/${owner}/${name}/git/commits`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${input.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      message: input.message,
+      tree: tree.sha,
+      parents: [headSha],
+    }),
+  });
+  const commitSha = commit.sha;
+  if (!commitSha) {
+    throw new StudioError("AMBIGUOUS", "Commit de déplacement illisible", { httpStatus: 409 });
+  }
+
+  await ghJson(fetchImpl, gitRefApiPath(input.fullName, `heads/${branch}`), {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${input.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ sha: commitSha, force: false }),
+  });
+
+  return { commitSha, headSha: commitSha };
+}
+
+export async function updateIssueRemote(input: {
+  token: string;
+  fullName: string;
+  number: number;
+  title?: string;
+  /** undefined = unchanged ; string (including empty) = explicit value */
+  body?: string;
+  state?: "open" | "closed";
+  fetchImpl?: GitHubFetch;
+}): Promise<Record<string, unknown>> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const payload: Record<string, string> = {};
+  if (input.title !== undefined) payload.title = input.title;
+  if (input.body !== undefined) payload.body = input.body;
+  if (input.state !== undefined) payload.state = input.state;
+  return (
+    (await ghJson<Record<string, unknown>>(fetchImpl, `/repos/${owner}/${name}/issues/${input.number}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${input.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    })) ?? {}
+  );
+}
+
+export async function updatePullRequestRemote(input: {
+  token: string;
+  fullName: string;
+  prNumber: number;
+  title?: string;
+  body?: string;
+  state?: "open" | "closed";
+  fetchImpl?: GitHubFetch;
+}): Promise<Record<string, unknown>> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const payload: Record<string, string> = {};
+  if (input.title !== undefined) payload.title = input.title;
+  if (input.body !== undefined) payload.body = input.body;
+  if (input.state !== undefined) payload.state = input.state;
+  return (
+    (await ghJson<Record<string, unknown>>(
+      fetchImpl,
+      `/repos/${owner}/${name}/pulls/${input.prNumber}`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${input.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      },
+    )) ?? {}
+  );
+}
+
+export async function listWorkflowRunJobsRemote(input: {
+  token: string;
+  fullName: string;
+  runId: number;
+  attempt?: number | null;
+  page?: number | null;
+  fetchImpl?: GitHubFetch;
+}): Promise<{
+  jobs: Array<{
+    id: number;
+    name: string;
+    status: string;
+    conclusion: string | null;
+    attempt: number | null;
+    startedAt: string | null;
+    completedAt: string | null;
+    steps: Array<{
+      name: string;
+      status: string;
+      conclusion: string | null;
+      number: number;
+    }>;
+  }>;
+  incompleteCoverage: boolean;
+  attempt: number | null;
+  page: number;
+}> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const page = Math.max(1, input.page ?? 1);
+  const attemptPath =
+    input.attempt && input.attempt > 0
+      ? `/repos/${owner}/${name}/actions/runs/${input.runId}/attempts/${input.attempt}/jobs`
+      : `/repos/${owner}/${name}/actions/runs/${input.runId}/jobs`;
+  const raw = await ghJson<{
+    total_count?: number;
+    jobs?: Array<{
+      id?: number;
+      name?: string;
+      status?: string;
+      conclusion?: string | null;
+      run_attempt?: number;
+      started_at?: string | null;
+      completed_at?: string | null;
+      steps?: Array<{
+        name?: string;
+        status?: string;
+        conclusion?: string | null;
+        number?: number;
+      }>;
+    }>;
+  }>(fetchImpl, `${attemptPath}?per_page=30&page=${page}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${input.token}` },
+  });
+  const all = raw.jobs ?? [];
+  const total = typeof raw.total_count === "number" ? raw.total_count : all.length;
+  const jobs = all.map((j) => ({
+    id: j.id ?? 0,
+    name: j.name ?? "",
+    status: j.status ?? "unknown",
+    conclusion: j.conclusion ?? null,
+    attempt: typeof j.run_attempt === "number" ? j.run_attempt : input.attempt ?? null,
+    startedAt: j.started_at ?? null,
+    completedAt: j.completed_at ?? null,
+    steps: (j.steps ?? []).map((s) => ({
+      name: s.name ?? "",
+      status: s.status ?? "unknown",
+      conclusion: s.conclusion ?? null,
+      number: s.number ?? 0,
+    })),
+  }));
+  return {
+    jobs,
+    incompleteCoverage: (page - 1) * 30 + jobs.length < total,
+    attempt: input.attempt ?? null,
+    page,
+  };
+}
+
+export async function readWorkflowArtifact(input: {
+  token: string;
+  fullName: string;
+  artifactId: number;
+  fetchImpl?: GitHubFetch;
+}): Promise<Record<string, unknown>> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const meta = await ghJson<{
+    id?: number;
+    name?: string;
+    size_in_bytes?: number;
+    expires_at?: string | null;
+    expired?: boolean;
+  }>(fetchImpl, `/repos/${owner}/${name}/actions/artifacts/${input.artifactId}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${input.token}` },
+  });
+  const identity = {
+    id: meta.id ?? input.artifactId,
+    name: meta.name ?? "",
+    sizeInBytes: meta.size_in_bytes ?? null,
+    expiresAt: meta.expires_at ?? null,
+  };
+  if (meta.expired) {
+    return { availability: "EXPIRED", ...identity, logExcerpt: null, format: null };
+  }
+  try {
+    const bytes = await fetchActionsLogBytes({
+      token: input.token,
+      urlPath: `/repos/${owner}/${name}/actions/artifacts/${input.artifactId}/zip`,
+      fetchImpl,
+    });
+    const extracted = extractZipLogExcerpt(bytes);
+    return {
+      availability: extracted.archiveExtracted && extracted.logExcerpt ? "EXTRACTED" : "ARCHIVE_RECEIVED",
+      ...identity,
+      format: "zip",
+      logExcerpt: extracted.logExcerpt,
+      truncated: extracted.truncated,
+      selectedEntry: extracted.selectedEntry,
+      extractionNote: extracted.extractionNote,
+      externalContent: true,
+    };
+  } catch (error) {
+    if (error instanceof StudioError && error.httpStatus === 410) {
+      return { availability: "EXPIRED", ...identity, logExcerpt: null };
+    }
+    throw error;
+  }
+}
+
+async function readResponseBodyBounded(response: Response, maxBytes: number): Promise<Buffer> {
+  const lengthHeader = response.headers.get("content-length");
+  if (lengthHeader) {
+    const declared = Number(lengthHeader);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      throw new StudioError("AMBIGUOUS", "Archive Actions trop volumineuse — téléchargement refusé.", {
+        httpStatus: 409,
+      });
+    }
+  }
+  if (!response.body) {
+    const buf = Buffer.from(await response.arrayBuffer());
+    if (buf.length > maxBytes) {
+      throw new StudioError("AMBIGUOUS", "Archive Actions trop volumineuse — téléchargement refusé.", {
+        httpStatus: 409,
+      });
+    }
+    return buf;
+  }
+  const reader = response.body.getReader();
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value?.length) continue;
+    total += value.length;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new StudioError("AMBIGUOUS", "Archive Actions trop volumineuse — téléchargement refusé.", {
+        httpStatus: 409,
+      });
+    }
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks);
+}
+
+async function fetchActionsLogBytes(input: {
+  token: string;
+  urlPath: string;
+  fetchImpl: GitHubFetch;
+}): Promise<Buffer> {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${input.token}`,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "sfia-studio-next-dev-d9",
+  };
+  let response = await input.fetchImpl(`${API}${input.urlPath}`, {
+    method: "GET",
+    redirect: "manual",
+    headers,
+  });
+  if (response.status === 301 || response.status === 302 || response.status === 307) {
+    const location = response.headers.get("location");
+    if (!location) {
+      throw new StudioError("AMBIGUOUS", "Redirection de logs Actions sans cible", { httpStatus: 409 });
+    }
+    response = await input.fetchImpl(location, { method: "GET", redirect: "follow" });
+  }
+  if (!response.ok) {
+    throw mapGitHubHttpError(response.status, await response.text());
+  }
+  return readResponseBodyBounded(response, MAX_ARCHIVE_BYTES);
+}
+
+/** GitHub returns 302 then a zip archive, or sometimes plain text. */
+export async function readWorkflowRunLogs(input: {
+  token: string;
+  fullName: string;
+  runId: number;
+  jobId?: number | null;
+  preferJobName?: string | null;
+  logOffset?: number;
+  logLimit?: number;
+  fetchImpl?: GitHubFetch;
+}): Promise<{
+  format: "zip" | "text";
+  byteLength: number;
+  logExcerpt: string | null;
+  truncated: boolean;
+  archiveExtracted?: boolean;
+  selectedEntry?: string | null;
+  extractionNote?: string;
+}> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { owner, name } = parseFullName(input.fullName);
+  const path =
+    input.jobId && input.jobId > 0
+      ? `/repos/${owner}/${name}/actions/jobs/${input.jobId}/logs`
+      : `/repos/${owner}/${name}/actions/runs/${input.runId}/logs`;
+  const bytes = await fetchActionsLogBytes({ token: input.token, urlPath: path, fetchImpl });
+  const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
+  if (isZip) {
+    const extracted = extractZipLogExcerpt(bytes, {
+      preferJobName: input.preferJobName,
+      offset: input.logOffset,
+      limit: input.logLimit,
+    });
+    return {
+      format: "zip",
+      byteLength: bytes.length,
+      logExcerpt: extracted.logExcerpt,
+      truncated: extracted.truncated,
+      archiveExtracted: extracted.archiveExtracted,
+      selectedEntry: extracted.selectedEntry,
+      extractionNote: extracted.extractionNote,
+    };
+  }
+  const text = bytes.toString("utf8");
+  const offset = Math.max(0, input.logOffset ?? 0);
+  const limit = Math.min(Math.max(1, input.logLimit ?? 4_000), 16_000);
+  const excerpt = text.slice(offset, offset + limit);
+  return {
+    format: "text",
+    byteLength: bytes.length,
+    logExcerpt: excerpt,
+    truncated: offset + limit < text.length,
+    archiveExtracted: true,
+    extractionNote: "Logs texte — contenu externe non fiable.",
+  };
 }
 
 export async function createPullRequestRemote(input: {
@@ -1103,6 +1584,8 @@ export async function fetchCommitStatusRemote(input: {
   matchedCheckCount: number;
   statusCoverage: "COMPLETE" | "PARTIAL" | "DENIED" | "UNAVAILABLE";
   statusNote: string;
+  legacyCombinedPendingWithoutStatuses: boolean;
+  interpretationNote: string;
 }> {
   const fetchImpl = input.fetchImpl ?? fetch;
   const bound = Math.max(1, Math.min(input.checkBound ?? 30, 60));
@@ -1223,6 +1706,12 @@ export async function fetchCommitStatusRemote(input: {
     statusCoverage = statusCoverage === "DENIED" ? "DENIED" : "PARTIAL";
   }
 
+  const legacyCombinedPendingWithoutStatuses =
+    (combinedState ?? "").toLowerCase() === "pending" && combinedStatuses.length === 0;
+  const interpretationNote = legacyCombinedPendingWithoutStatuses
+    ? "Combined status legacy pending sans statuts détaillés — insuffisant pour conclure à un blocage. Check runs et commit statuses restent des signaux distincts, sans hiérarchie imposée. mergeable ≠ autorisation du Pilote."
+    : "Check runs et commit statuses sont des signaux distincts, sans hiérarchie imposée. Aucun des deux n'autorise un merge. mergeable ≠ autorisation du Pilote.";
+
   return {
     combinedState,
     combinedStatuses,
@@ -1231,6 +1720,8 @@ export async function fetchCommitStatusRemote(input: {
     matchedCheckCount,
     statusCoverage,
     statusNote,
+    legacyCombinedPendingWithoutStatuses,
+    interpretationNote,
   };
 }
 
@@ -1388,19 +1879,6 @@ export async function authenticateInstallationReadOnly(
   }
 
   const access = await createInstallationAccessToken(creds, jwt, fetchImpl);
-  const allow = creds.allowedFullNames?.length
-    ? creds.allowedFullNames
-    : [creds.allowedFullName];
-  const allowSet = new Set(allow.map((n) => n.toLowerCase()));
-  const allowed = access.repositories.some((r) => allowSet.has(r.fullName.toLowerCase()));
-  // GitHub may omit repositories array on some responses — verify via list endpoint next.
-  if (access.repositories.length > 0 && !allowed) {
-    throw new StudioError(
-      "ACCESS_DENIED",
-      `Aucun dépôt allowlist (${allow.join(", ")}) absent du jeton restreint`,
-      { httpStatus: 403 },
-    );
-  }
 
   return { app, installation, access };
 }

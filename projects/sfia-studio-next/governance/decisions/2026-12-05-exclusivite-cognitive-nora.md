@@ -1,5 +1,28 @@
 # SFIA Studio Next — Exclusivité cognitive de Nora et neutralité linguistique de Studio
 
+
+## Complément d'arbitrage validé — 17/12/2026 — Continuité des missions
+
+**Autorité : Morris. VALIDATED IN CONTENT. NOT ADOPTED.**
+
+Une mission est un objet de continuité opérationnelle de Nora, et non une autorité de blocage globale. Studio protège les invariants des opérations et des ressources concernées, sans imposer une sérialisation métier injustifiée. Une mission ancienne, en attente, en échec ou au résultat incertain reste consultable, reprenable ou abandonnable. Elle n'interdit pas une opération indépendante déjà autorisée. L'abandon ne réécrit pas l'historique et n'annule pas un effet distant déjà réalisé. Un résultat distant incertain n'est pas rejoué automatiquement.
+
+## Complément d'arbitrage validé — 17/12/2026 — Autonomie opérationnelle de Nora
+
+**Autorité : Morris. VALIDATED IN CONTENT — application initiale N08, construction autorisée ; NOT IMPLEMENTED / NOT ADOPTED.**
+
+Le Pilote définit l'autorité métier. Nora qualifie et conduit les opérations dans le périmètre applicable. Studio fournit les capacités, matérialise l'autorité, exécute et trace les résultats. Studio ne substitue pas sa stratégie opérationnelle à celle de Nora et n'ajoute pas de restriction métier sans justification explicite.
+
+- Une qualification métier unique par Nora ; liberté de choix, séquencement et adaptation des outils dans le périmètre autorisé. Aucun second interprète ni orchestrateur métier concurrent.
+- D6 matérialise l'autorité humaine applicable à partir du contexte authentifié et des décisions existantes ; aucun nouveau mandat ou confirmation du seul fait du changement d'outil. Une sortie modèle seule ne crée pas une autorisation humaine. Les restrictions effectivement décidées, révocations et gates sensibles applicables restent opposables.
+- D7 prépare et exécute les opérations qualifiées, sans modifier la destination ni imposer de branche, PR ou stratégie non demandée. D9 fournit les capacités Git selon les permissions effectives ; D4/D8 conservent les références documentaires et preuves réelles. Identité, isolation, intégrité, concurrence, reprise et idempotence restent nécessaires.
+- Supprimer les contraintes internes redondantes démontrées, sans les remplacer par des règles lexicales, une nouvelle couche de gouvernance ou un second moteur/registre. Ne pas imposer à Nora un outil particulier pour compenser une divergence d'intégration.
+- Première application bornée : convergence mission et git_native pour la publication de révisions internes, transmission de l'autorité applicable, respect de la branche explicitement qualifiée, traçabilité dans document_publication_refs via le propriétaire D7. Préparation sans autorisation reste sans mutation ; création de branche, PR et fusion seulement dans le périmètre effectivement autorisé. Pas de réconciliation historique Atlas V2 dans ce lot.
+
+Ce complément précise les clauses antérieures relatives aux mandats et gates D7/D9 : leur responsabilité est maintenue, leur articulation ne doit pas créer une autorité concurrente ni une autorisation redondante. Il ne supprime pas les protections indépendantes nécessaires aux effets sensibles et n'autorise pas une extension de périmètre.
+
+Diagnostic de référence : [handoff du 17/12](https://github.com/mcleland147/sfia-workspace/blob/46ea8fd5f63932d0376fd9a6e9f7d8e17600e6a4/sfia-review-handoff/latest-chatgpt-review.md). Candidat RECETTE rapporté 45e4923822eba375cb1fd8eaa99f27a8dbff0c09 : ATLAS-018 retest FAIL ; tentative efx_98d610b4 PREPARED, destination générée malgré branche explicite, mandat non transmis sur le chemin git_native. Code exact local et données non observés directement par ChatGPT. R5 IN PROGRESS, ML5 OPEN, N08 IN PROGRESS, R6 NOT STARTED, NO RELEASE. Retest naturel Morris requis après revue et livraison autorisée. Aucun GO PR, merge, promotion ou mutation métier par l'intégrateur.
+
 ## Complément d'arbitrage validé — 06/12/2026
 
 Trace des décisions Morris postérieures au texte initial (celui-ci est conservé comme historique) : option B, simplification du contrat d'intention ordinaire. `REQUEST_EFFECT` avec opération métier et paramètres structurés constitue la qualification canonique ; pas de second `humanAct` ni de référent redondant. `objectRef` désigne la trajectoire ; les contrôles d'identité, de propriété, d'état, de version applicable, de dépendance et de provenance restent propriétaires. Les gestes sensibles et gates D7/D9 existants sont conservés ; aucune condition déclarée satisfaite par Nora ne remplace une preuve applicative. La configuration d'écriture GitHub DEV est maintenue par décision Morris, sans autoriser son usage dans les retests du lot. La présentation éditoriale est distincte de l'autorité ; une motivation non exprimée n'est pas attribuée au Pilote. Les anciennes données ne sont pas reprises.

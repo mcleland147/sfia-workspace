@@ -152,6 +152,8 @@ export const QualifiedIntentItemSchema = z.object({
       publicationPath: z.string().max(LIVE_PROSE_HARD_MAX).optional(),
       /** Publication head branch named by Nora. Format is checked against the plan, not the sentence. */
       publicationBranch: z.string().max(200).optional(),
+      /** When false, D7 must not plan OPEN_PR. Absent: Studio infers from branches. */
+      openPullRequest: z.enum(["true", "false"]).optional(),
       /** Explicit PR number for d7.merge_publication — never invent. */
       prNumber: z.number().int().positive().max(999999).optional(),
       /** owner/name for merge target when the Pilote named a repository. */
@@ -619,6 +621,8 @@ export const NoraTurnQualificationLiveOutputSchema =
   }).extend({
     schemaVersion: z.literal(SEMANTIC_QUALIFICATION_SCHEMA_VERSION).optional(),
     status: QualificationStatusSchema.optional(),
+    /** LIVE contract: conversational tours must carry pilot-visible substance (soft-trimmed in prepare). */
+    replyDraft: z.string().min(1).max(REPLY_DRAFT_MAX_CHARS),
   });
 
 /**
@@ -693,6 +697,67 @@ function peelBrokenDependencies(
   return kept;
 }
 
+/** Pilot-visible restitution after validation / canonical section derive. */
+export function pilotRestitutionText(q: NoraTurnQualification): string {
+  return (q.replyDraft ?? "").trim();
+}
+
+/** documentProposal alone is not pilot restitution — D4 admission is separate from conversational COMPLETE. */
+export function hasTypedDocumentProposalBody(q: NoraTurnQualification): boolean {
+  const proposal = q.documentProposal;
+  if (!proposal || typeof proposal !== "object") return false;
+  const text = (proposal as { contentMarkdown?: string }).contentMarkdown?.trim() ?? "";
+  return text.length > 0;
+}
+
+export function pilotRestitutionAdmissible(q: NoraTurnQualification): boolean {
+  if (q.status === "UNAVAILABLE") return false;
+  return pilotRestitutionText(q).length > 0;
+}
+
+function rejectMissingPilotRestitution(
+  q: NoraTurnQualification,
+): { ok: true } | { ok: false; reason: string } {
+  if (pilotRestitutionText(q).length > 0) return { ok: true };
+  const raw = q.replyDraft ?? "";
+  if (typeof raw === "string" && raw.length > 0 && raw.trim().length === 0) {
+    return { ok: false, reason: "REPLY_WHITESPACE_ONLY" };
+  }
+  return { ok: false, reason: "REPLY_EMPTY" };
+}
+
+/**
+ * Recover replyDraft only when the prose is already a string.
+ * The only non-string form accepted is an object whose single own property
+ * is markdown, text or content, and whose value is a non-empty string.
+ * Extra fields, numbers, arrays and multi-field objects are refused.
+ */
+export function recoverReplyDraftField(value: unknown):
+  | { ok: true; text: string; recovered: boolean }
+  | { ok: false; reason: "REPLY_ABSENT" | "REPLY_NON_STRING" } {
+  if (typeof value === "string") {
+    if (value.length > REPLY_DRAFT_MAX_CHARS) return { ok: false, reason: "REPLY_ABSENT" };
+    return { ok: true, text: value, recovered: false };
+  }
+  if (value == null) return { ok: false, reason: "REPLY_ABSENT" };
+  if (typeof value === "object" && !Array.isArray(value)) {
+    const obj = value as Record<string, unknown>;
+    const ownKeys = Object.keys(obj);
+    if (ownKeys.length !== 1) return { ok: false, reason: "REPLY_NON_STRING" };
+    const key = ownKeys[0]!;
+    if (key !== "markdown" && key !== "text" && key !== "content") {
+      return { ok: false, reason: "REPLY_NON_STRING" };
+    }
+    const text = obj[key];
+    if (typeof text !== "string" || text.trim().length === 0) {
+      return { ok: false, reason: "REPLY_NON_STRING" };
+    }
+    if (text.length > REPLY_DRAFT_MAX_CHARS) return { ok: false, reason: "REPLY_ABSENT" };
+    return { ok: true, text, recovered: true };
+  }
+  return { ok: false, reason: "REPLY_NON_STRING" };
+}
+
 export function acceptConversationalOutput(raw: unknown):
   | { ok: true; value: NoraTurnQualification; droppedEffects: boolean }
   | { ok: false; reason: string } {
@@ -704,10 +769,9 @@ export function acceptConversationalOutput(raw: unknown):
   delete record.editorialProduction;
   delete record.intentAdmissionRefusals;
   delete record.documentProposalIsolation;
-  const reply = record.replyDraft;
-  if (typeof reply !== "string" || reply.length > REPLY_DRAFT_MAX_CHARS) {
-    return { ok: false, reason: "REPLY_ABSENT" };
-  }
+  const recoveredReply = recoverReplyDraftField(record.replyDraft);
+  if (!recoveredReply.ok) return { ok: false, reason: recoveredReply.reason };
+  record.replyDraft = recoveredReply.text;
   const refused = new Map<string, string>();
   if (Array.isArray(record.intents)) {
     const parsed: QualifiedIntentItem[] = [];
@@ -727,6 +791,9 @@ export function acceptConversationalOutput(raw: unknown):
   if ("documentProposal" in record && record.documentProposal != null) {
     const parsed = DocumentProposalSchema.safeParse(record.documentProposal);
     if (!parsed.success) {
+      if (record.documentSource != null) {
+        return { ok: false, reason: "DOCUMENT_SOURCE_AND_PROPOSAL_CONFLICT" };
+      }
       delete record.documentProposal;
       refused.set("documentProposal", "DOCUMENT_PROPOSAL_INVALID");
     }
@@ -734,19 +801,16 @@ export function acceptConversationalOutput(raw: unknown):
   if (!record.schemaVersion) record.schemaVersion = SEMANTIC_QUALIFICATION_SCHEMA_VERSION;
   if (!record.status) record.status = "QUALIFIED";
   record.intentAdmissionRefusals = refusalRows(refused);
-  let validated = validateNoraTurnQualification(record, {
+  const validated = validateNoraTurnQualification(record, {
     preserveServerEditorialNotes: true,
   });
   if (!validated.ok && validated.reason === "DOCUMENT_SOURCE_AND_PROPOSAL_CONFLICT") {
-    delete record.documentProposal;
-    refused.set("documentProposal", validated.reason);
-    record.intentAdmissionRefusals = refusalRows(refused);
-    validated = validateNoraTurnQualification(record, {
-      preserveServerEditorialNotes: true,
-    });
+    return { ok: false, reason: validated.reason };
   }
   if (validated.ok) {
     dropUndiagnosedRefusals(validated.value, refused.keys());
+    const restitution = rejectMissingPilotRestitution(validated.value);
+    if (!restitution.ok) return { ok: false, reason: restitution.reason };
     return {
       ok: true,
       value: validated.value,
@@ -762,16 +826,20 @@ export function acceptConversationalOutput(raw: unknown):
   const blocked = NoraTurnQualificationSchema.safeParse(record);
   if (blocked.success) {
     dropUndiagnosedRefusals(blocked.data, refused.keys());
+    const restitution = rejectMissingPilotRestitution(blocked.data);
+    if (!restitution.ok) return { ok: false, reason: restitution.reason };
     return { ok: true, value: blocked.data, droppedEffects: true };
   }
   const replyOnly = validateNoraTurnQualification({
     schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
     status: "QUALIFIED",
-    replyDraft: reply,
+    replyDraft: recoveredReply.text,
     intents: [],
     intentAdmissionRefusals: refusalRows(refused),
   });
   if (!replyOnly.ok) return { ok: false, reason: "REPLY_UNUSABLE" };
+  const replyRestitution = rejectMissingPilotRestitution(replyOnly.value);
+  if (!replyRestitution.ok) return { ok: false, reason: replyRestitution.reason };
   return { ok: true, value: replyOnly.value, droppedEffects: refused.size > 0 };
 }
 
@@ -906,6 +974,65 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     detachedCollections = true;
     delete record[key];
   }
+  const trimmedProse: string[] = [];
+  const trimProseString = (value: unknown, maxLen: number): { text: string; cut: boolean } => {
+    if (typeof value !== "string") return { text: "", cut: false };
+    if (value.length <= maxLen) return { text: value, cut: false };
+    return { text: value.slice(0, maxLen), cut: true };
+  };
+  const MAX_SOURCE_EVIDENCE_ITEMS = 8;
+  const normalizeSourceEvidenceArray = (
+    value: unknown,
+    pathLabel: string,
+  ): { items: string[]; adjusted: boolean } => {
+    if (!Array.isArray(value)) {
+      trimmedProse.push(`${pathLabel}:not_array`);
+      return { items: [], adjusted: true };
+    }
+    let adjusted = value.length > MAX_SOURCE_EVIDENCE_ITEMS;
+    const items: string[] = [];
+    for (const item of value) {
+      if (items.length >= MAX_SOURCE_EVIDENCE_ITEMS) break;
+      if (typeof item !== "string") {
+        adjusted = true;
+        trimmedProse.push(`${pathLabel}:non_string_dropped`);
+        continue;
+      }
+      const trimmed = trimProseString(item, LIVE_PROSE_HARD_MAX);
+      if (trimmed.cut) adjusted = true;
+      items.push(trimmed.text);
+    }
+    if (adjusted) trimmedProse.push(pathLabel);
+    return { items, adjusted };
+  };
+  if (Array.isArray(record.sourceEvidence)) {
+    const normalized = normalizeSourceEvidenceArray(record.sourceEvidence, "sourceEvidence");
+    record.sourceEvidence = normalized.items;
+  }
+  if (Array.isArray(record.intents)) {
+    record.intents = record.intents.map((intent) => {
+      if (!intent || typeof intent !== "object" || Array.isArray(intent)) return intent;
+      const row = { ...(intent as Record<string, unknown>) };
+      const params =
+        row.parameters && typeof row.parameters === "object" && !Array.isArray(row.parameters)
+          ? { ...(row.parameters as Record<string, unknown>) }
+          : null;
+      if (params && Array.isArray(params.sourceEvidence)) {
+        params.sourceEvidence = normalizeSourceEvidenceArray(
+          params.sourceEvidence,
+          "intents.parameters.sourceEvidence",
+        ).items;
+        row.parameters = params;
+      }
+      if (Array.isArray(row.sourceEvidence)) {
+        row.sourceEvidence = normalizeSourceEvidenceArray(
+          row.sourceEvidence,
+          "intents.sourceEvidence",
+        ).items;
+      }
+      return row;
+    });
+  }
   if ("resourceReferences" in record) {
     const refs = record.resourceReferences;
     const valid =
@@ -924,6 +1051,10 @@ export function prepareLiveStructuredOutput(raw: unknown): {
       detachedCollections = true;
     }
   }
+  if (typeof record.replyDraft === "string" && record.replyDraft.length > REPLY_DRAFT_MAX_CHARS) {
+    record.replyDraft = record.replyDraft.slice(0, REPLY_DRAFT_MAX_CHARS);
+    trimmedProse.push("replyDraft");
+  }
   const beforeProposal = record.documentProposal;
   const isolated = isolateInvalidDocumentProposal(record);
   const proposalChanged = record.documentProposal !== beforeProposal;
@@ -933,7 +1064,8 @@ export function prepareLiveStructuredOutput(raw: unknown): {
     isolated.detached ||
     proposalChanged ||
     detachedEditorial ||
-    detachedCollections;
+    detachedCollections ||
+    trimmedProse.length > 0;
   if (!adjusted) {
     return {
       value: raw,
@@ -1760,6 +1892,7 @@ export type SemanticStudioProjection = {
     targetPath: string | null;
     targetBranch: string | null;
     publicationBranch: string | null;
+    openPullRequest: boolean | null;
     documentHint: string | null;
     objectRef: string | null;
     repositoryHint: string | null;
@@ -1912,6 +2045,12 @@ export function projectStudioEffects(q: NoraTurnQualification): SemanticStudioPr
     targetPath: path,
     targetBranch: publish?.parameters.baseBranch?.trim() || null,
     publicationBranch: publish?.parameters.publicationBranch?.trim() || null,
+    openPullRequest:
+      publish?.parameters.openPullRequest === "true"
+        ? true
+        : publish?.parameters.openPullRequest === "false"
+          ? false
+          : null,
     documentHint:
       publish?.parameters.documentHint?.trim() ||
       reviseDoc?.parameters.documentHint?.trim() ||

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts, realizationQualifications } from "@/db/schema";
+import { effectAttempts, realizationHandoffs, realizationQualifications } from "@/db/schema";
 import { getCursorAttempt } from "@/domains/execution/cursor-attempt-service";
 import { getTechnicalContract } from "@/domains/execution/technical-contract";
 import type { HandoffManifest } from "@/domains/execution/handoff-integrity";
@@ -16,8 +16,9 @@ import {
   verifyNewProofRef,
 } from "@/domains/proofs/proof-ref-verify";
 import { listEvidenceCapturesForAttempt } from "@/domains/proofs/evidence-captures";
-import { readHeldProduction } from "@/domains/proofs/d8-evidence-read";
-import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
+import { restrictIncomingContent } from "@/domains/execution/handoff-integrity";
+import { PRODUCTION_MAX_BYTES } from "@/domains/execution/restitution-format";
+import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
 import { assessRealizationDossier } from "@/domains/execution/realization-dossier";
 import { contractRestitutionExpectations } from "@/domains/execution/git-mandate";
 import {
@@ -498,22 +499,34 @@ export async function POST(
       const proofRef = proofCheck.ok ? proofCheck.candidate.ref : newProofRef;
       let proofLimit: string | null = null;
       if (requalifyMode === "new_proof") {
-        const productionRead =
-          proofKind === "capture" || !access.contentAuthorized
-            ? null
-            : await readHeldProduction(
-                {
-                  pilotId: session.pilotId,
-                  projectId,
-                  attemptId,
-                  budget: { remainingCalls: 4, remainingChars: 100_000 },
-                  sourceJournal: createToolSourceJournal(),
-                },
-                proofRef,
-              );
-        const consultedText =
-          productionRead?.coverage === "CONSULTED" ? productionRead.content : null;
-        if (productionRead?.coverage === "PARTIAL") proofLimit = "PARTIAL_CONSULTATION";
+        let consultedText: string | null = null;
+        if (proofKind !== "capture" && access.contentAuthorized && held?.commitSha && held.path) {
+          const repository =
+            held.repository?.trim() ||
+            rawLive?.tripleRestitution?.productions?.repository?.trim() ||
+            "";
+          const sources = repository
+            ? await listProjectGitSources(session.pilotId, projectId)
+            : [];
+          const source = sources.find((item) => item.fullName === repository && item.access === "current");
+          if (source) {
+            try {
+              const file = await readGitFile({
+                pilotId: session.pilotId,
+                projectId,
+                repositoryId: source.repositoryId,
+                path: held.path,
+                ref: held.commitSha,
+              });
+              const text = typeof file.content === "string" ? file.content.trim() : "";
+              const guarded = text ? restrictIncomingContent(text, PRODUCTION_MAX_BYTES) : null;
+              consultedText = guarded && !guarded.restricted && !guarded.tooLarge ? guarded.text : null;
+              if (guarded && (guarded.restricted || guarded.tooLarge)) proofLimit = guarded.reason ?? "CONTENT_RESTRICTED";
+            } catch {
+              consultedText = null;
+            }
+          }
+        }
         const integrated = integrateConsultedProof({
           observations: retainedObservations,
           criteria: acceptanceCriteria,
@@ -527,12 +540,27 @@ export async function POST(
       const q = evaluated.qualification;
       if (proofLimit) q.limits.push(proofLimit);
       const snapshotRef = evaluated.snapshotRef;
+      const storedHandoff = handoff?.id
+        ? (
+            await db
+              .select({ integrityHash: realizationHandoffs.integrityHash })
+              .from(realizationHandoffs)
+              .where(
+                and(
+                  eq(realizationHandoffs.id, handoff.id),
+                  eq(realizationHandoffs.pilotId, session.pilotId),
+                  eq(realizationHandoffs.projectId, projectId),
+                ),
+              )
+              .limit(1)
+          )[0]
+        : null;
       const txResult = await commitStudioRequalification({
         qualificationId: existing.id,
         observedUpdatedAt: existing.updatedAt.toISOString(),
         expectedUpdatedAt: body.expectedUpdatedAt,
         inputFingerprint: observationFingerprint({
-          handoffIntegrityHash: handoff?.integrityHash ?? null,
+          handoffIntegrityHash: storedHandoff?.integrityHash ?? null,
           observations: retainedObservations,
         }),
         nextObservations: requalifyMode === "new_proof" ? observationsForEvaluation : null,
@@ -541,7 +569,7 @@ export async function POST(
         proofRef,
         result: q,
         handoffId: handoff?.id ?? null,
-        handoffIntegrityHash: handoff?.integrityHash ?? null,
+        handoffIntegrityHash: storedHandoff?.integrityHash ?? null,
         snapshotRef,
         now,
       });

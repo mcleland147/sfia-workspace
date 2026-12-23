@@ -59,6 +59,7 @@ export function stableObligationsMatch(
   );
 }
 
+/** Frozen v1 texts — preserved for historical contracts and obligationsMatchCanonical only. */
 export const COMMON_RESTITUTION_OBLIGATIONS = {
   sdkReport:
     "Rapport SDK v1, dans la réponse finale, en conservant le retour original. Le SDK ne garantit pas ce schéma : Cursor le produit s'il le peut. Identification : projet, intervention, contrat, version, empreinte, tentative et références SDK. Les identités de tentative viennent de Studio au lancement. Résultat : résumé, réalisé, non réalisé, verdict déclaré, résultat attendu atteint, partiel ou non atteint. Vérifications : tests exécutés, résultats, échecs, tests non exécutés et motifs. Blocages résolus et persistants, écarts, réserves, limites des preuves. Publication : dépôt, branche utilisée, référence et SHA de base observés s'ils s'appliquent, SHA de travail, état réel. Références : commit et chemin du Review Handoff, commit et chemin du manifeste, productions immuables, pièces déterminantes, absences avec motif. Ne pas inventer un test, une preuve ou une publication.",
@@ -89,19 +90,29 @@ export function applyCommonRestitution(
   body: TechnicalContractBody,
   _contractKey = "contract",
 ): TechnicalContractBody {
-  return {
+  const obligations = body.acceptance.commonObligations;
+  if (obligations && obligationsMatchCanonical(obligations)) {
+    return {
+      ...body,
+      acceptance: {
+        criteria: [...body.acceptance.criteria],
+        expectedProofs: [...body.acceptance.expectedProofs],
+        commonObligations: {
+          ...obligations,
+          restitutionFormatText: obligations.restitutionFormatText ?? restitutionFormatMarkdown(),
+        },
+      },
+      gitScope: body.gitScope ? { ...body.gitScope } : body.gitScope,
+    };
+  }
+  return materializeStableRestitution({
     ...body,
     acceptance: {
+      ...body.acceptance,
       criteria: [...body.acceptance.criteria],
       expectedProofs: [...body.acceptance.expectedProofs],
-      commonObligations: {
-        formatVersion: RESTITUTION_FORMAT_VERSION,
-        ...COMMON_RESTITUTION_OBLIGATIONS,
-        restitutionFormatText: restitutionFormatMarkdown(),
-      },
     },
-    gitScope: body.gitScope ? { ...body.gitScope } : body.gitScope,
-  };
+  });
 }
 
 /**

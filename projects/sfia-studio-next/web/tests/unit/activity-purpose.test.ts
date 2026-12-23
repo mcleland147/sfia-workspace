@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { tool } from "@openai/agents";
 import {
@@ -114,6 +114,25 @@ describe("activity read contract", () => {
     );
   });
 
+  it("keeps allocationRole through public activity detail projection", () => {
+    const projected = projectPublicActivityDetail({
+      allocationRole: "COMPLEMENTARY",
+      admittedModel: "gpt-6.1-terra",
+      admittedEffort: "medium",
+      allocationFact: "Proposition admise",
+      ownerToken: "secret",
+    });
+    expect(projected.allocationRole).toBe("COMPLEMENTARY");
+    expect(projected.admittedModel).toBe("gpt-6.1-terra");
+    expect(projected.ownerToken).toBeUndefined();
+    expect(
+      projectPublicActivityDetail({
+        allocationRole: "SIDE_CHANNEL",
+        admittedModel: "gpt-6-luna",
+      }).allocationRole,
+    ).toBeUndefined();
+  });
+
   it("drops nested secrets inside an allowed field", () => {
     const detail = projectPublicActivityDetail({
       coverage: "CONSULTED",
@@ -193,6 +212,52 @@ describe("activity follow", () => {
     follow.stop();
     expect(seen.at(-1)).toBe(2);
     expect(calls).toBeGreaterThanOrEqual(2);
+  });
+
+  it("aborts a slow identification and reads the activity on the next attempt", async () => {
+    vi.useFakeTimers();
+    let attempts = 0;
+    const updates: Array<{ events: number; startedAt: string | null }> = [];
+    const follow = followTurnActivity({
+      intervalMs: 800,
+      resolveTurn: (signal) => {
+        attempts += 1;
+        if (attempts === 1) {
+          return new Promise((resolve) => {
+            signal?.addEventListener("abort", () => resolve(null));
+          });
+        }
+        return Promise.resolve("t1");
+      },
+      pageUrl: (_turnId, after) => `/activity?after=${after ?? 0}`,
+      acceptTurn: (turnId) => turnId == null || turnId === "t1",
+      readPage: async () => ({
+        events: [
+          {
+            sequence: 1,
+            nature: "ANNOUNCED",
+            status: "RUNNING",
+            summary: "Orientation du travail",
+            phase: "nora.objective",
+          },
+        ],
+        hasMore: false,
+        nextAfterSequence: 1,
+        turnCommandId: "t1",
+        startedAt: "2026-12-18T12:02:54.000Z",
+      }),
+      onUpdate: (update) => {
+        updates.push({ events: update.events.length, startedAt: update.startedAt });
+      },
+    });
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(attempts).toBe(1);
+    expect(updates).toEqual([]);
+    await vi.advanceTimersByTimeAsync(800);
+    follow.stop();
+    vi.useRealTimers();
+    expect(attempts).toBe(2);
+    expect(updates.at(-1)).toEqual({ events: 1, startedAt: "2026-12-18T12:02:54.000Z" });
   });
 
   it("keeps facts when a later page fails and ignores another turn", async () => {

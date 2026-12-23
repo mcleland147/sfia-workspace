@@ -9,8 +9,11 @@ describe("Nora activity error banner copy", () => {
       "utf8",
     );
     expect(src).toMatch(/nora-activity-error/);
-    expect(src).toMatch(/Aucune mutation n&apos;est relancée automatiquement/);
-    expect(src).toMatch(/intention d&apos;effet reste ouverte/);
+    expect(src).toMatch(/unresolvedPending/);
+    expect(src).toMatch(/Aucune mutation n’est relancée automatiquement/);
+    expect(src).toMatch(/intention d’effet reste ouverte/);
+    expect(src).toMatch(/Vous pouvez reprendre votre échange/);
+    expect(src).not.toMatch(/mutation n.&apos;a été enregistrée/);
     // Old mutation-centric wording must not remain as the sole message.
     expect(src).not.toMatch(
       /La dernière tentative n&apos;a pas abouti clairement\. Le texte saisi est conservé ;\s*réessayez ou réconciliez si une intention reste ouverte\./,

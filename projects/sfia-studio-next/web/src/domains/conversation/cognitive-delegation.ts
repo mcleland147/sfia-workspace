@@ -8,6 +8,7 @@ import { z } from "zod";
 import { admitModelEffort, type CognitiveEffort, type CognitiveModelId } from "./cognitive-resources";
 import {
   assertSdkInvocationAdmission,
+  runWithCognitiveBranchAsync,
   runWithProviderEmissionStoreAsync,
 } from "./provider-emission-frontier";
 
@@ -237,6 +238,7 @@ export function buildReadOnlySpecialistTool(input: {
   parentEffort: string;
   readTools: SdkTool[];
   onDelegated?: () => void;
+  accounting?: import("./cognitive-mission").SpecialistAccountingContext;
 }) {
   return tool({
     name: READ_ONLY_SPECIALIST_TOOL,
@@ -279,27 +281,111 @@ export function buildReadOnlySpecialistTool(input: {
         inputBuilder: () => prepared.prompt,
       });
       const raw = JSON.stringify(params);
-      return runWithProviderEmissionStoreAsync(async () => {
-        const admission = assertSdkInvocationAdmission({
-          kind: "nora.generate_reply",
-          modelId: prepared.modelId,
-          effort: prepared.effort,
-        });
-        if (!admission.ok) {
-          throw new SpecialistResourceRefusedError(admission.reason);
-        }
-        if (signal?.aborted) {
-          throw signal.reason instanceof Error
-            ? signal.reason
-            : new DOMException("The operation was aborted.", "AbortError");
-        }
-        input.onDelegated?.();
-        return (
-          nested as {
-            invoke: (ctx: unknown, input: string, details?: unknown) => Promise<unknown>;
+      return runWithProviderEmissionStoreAsync(() =>
+        runWithCognitiveBranchAsync(async () => {
+          const admission = assertSdkInvocationAdmission({
+            kind: "nora.generate_reply",
+            modelId: prepared.modelId,
+            effort: prepared.effort,
+          });
+          if (!admission.ok) {
+            throw new SpecialistResourceRefusedError(admission.reason);
           }
-        ).invoke(context, raw, details);
-      });
+          if (signal?.aborted) {
+            throw signal.reason instanceof Error
+              ? signal.reason
+              : new DOMException("The operation was aborted.", "AbortError");
+          }
+          const mission = params as SpecialistMission;
+          const missionId = `spt_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+          const { bindAccountingScope } = await import("./provider-emission-frontier");
+          bindAccountingScope(`msn:${missionId}`);
+          const { noteComplementaryAllocation } = await import("./cognitive-mission");
+          await noteComplementaryAllocation({
+            accounting: input.accounting,
+            missionId,
+            admittedModel: prepared.modelId,
+            admittedEffort: prepared.effort,
+            proposedModel: mission.proposedModelId,
+            proposedEffort: mission.proposedEffort,
+          });
+          input.onDelegated?.();
+          let result: unknown = null;
+          const record = async (status: "succeeded" | "failed" | "interrupted") => {
+            if (!input.accounting) return;
+            try {
+              const { recordSpecialistRunUsage } = await import("./usage-accounting");
+              await recordSpecialistRunUsage({
+                runResult: result,
+                missionId,
+                status,
+                modelRequested: prepared.modelId,
+                effortRequested: prepared.effort,
+                ownerPilotId: input.accounting.ownerPilotId ?? null,
+                projectId: input.accounting.projectId ?? null,
+                preparationId: input.accounting.preparationId ?? null,
+                conversationId: input.accounting.conversationId ?? null,
+                turnId: input.accounting.turnId ?? null,
+                cognitiveWorkId: input.accounting.cognitiveWorkId ?? null,
+                segmentIndex: input.accounting.segmentIndex ?? null,
+                parentInvocationId: input.accounting.parentInvocationId ?? null,
+                parentGenerationId: input.accounting.parentGenerationId ?? null,
+                operationId: input.accounting.operationId ?? null,
+              });
+            } catch {
+              try {
+                const { emitObs } = await import("@/lib/observability");
+                emitObs({
+                  event_name: "finops.observation_lost",
+                  component: "cognitive_delegation",
+                  outcome: "DIAGNOSTIC_INCOMPLETE",
+                  mission_id: missionId,
+                  accounting_scope_id: `msn:${missionId}`,
+                });
+              } catch {
+                /* diagnostic loss stays non-blocking */
+              }
+            }
+          };
+          const invoke = async () => {
+            const nestedInvoke = nested as {
+              invoke: (ctx: unknown, input: string, details?: unknown) => Promise<unknown>;
+            };
+            result = await nestedInvoke.invoke(context, raw, details);
+            await record(signal?.aborted ? "interrupted" : "succeeded");
+            return result;
+          };
+          const accounting = input.accounting;
+          if (accounting?.conversationId && accounting.turnId && accounting.ownerPilotId) {
+            const { runWithActivityObservation } = await import("./activity-purpose");
+            try {
+              return await runWithActivityObservation(
+                {
+                  conversationId: accounting.conversationId,
+                  turnCommandId: accounting.turnId,
+                  ownerPilotId: accounting.ownerPilotId,
+                  ownerToken: accounting.ownerToken ?? null,
+                  generationId: accounting.parentGenerationId ?? null,
+                  actor: "SPECIALIST",
+                  missionId,
+                  parentInvocationId: accounting.parentInvocationId ?? null,
+                  workId: accounting.cognitiveWorkId ?? null,
+                },
+                invoke,
+              );
+            } catch (error) {
+              await record(signal?.aborted ? "interrupted" : "failed");
+              throw error;
+            }
+          }
+          try {
+            return await invoke();
+          } catch (error) {
+            await record(signal?.aborted ? "interrupted" : "failed");
+            throw error;
+          }
+        }),
+      );
     },
   });
 }

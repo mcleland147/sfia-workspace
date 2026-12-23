@@ -188,7 +188,9 @@ describe("consultation readers on isolated PostgreSQL", () => {
     expect(historical.state).toBe("SUPERSEDED");
     expect(historical.excerpt).toContain("Ancienne décision");
     const consulted = journal.observedThisTurn.filter((item) => item.coverage === "CONSULTED");
-    expect(consulted.map((item) => item.ref)).toEqual(expect.arrayContaining([applicableId, historicalId]));
+    expect(consulted.map((item) => item.ref)).toEqual(
+      expect.arrayContaining([`decision:${applicableId}`, `decision:${historicalId}`]),
+    );
     const discovered = journal.observedThisTurn.filter((item) => item.coverage === "DISCOVERED");
     expect(discovered.length).toBeGreaterThan(0);
   });

@@ -63,6 +63,22 @@ export function isConserveProposalTransmit(text: string): boolean {
  * D — conserve-only qualification: REVISE intent for the focused document
  * without a new provider investigation. Body authority remains the sealed pdoc.
  */
+/**
+ * Studio-built conserve path: explicit Pilote command + sealed pdoc, no Nora generation.
+ * Distinct from conversational restitution admission (ATLAS-007).
+ */
+export function isExplicitConserveOnlyOwnerTurn(reply: {
+  mode?: string;
+  attempts?: Array<{ notes?: string | null }>;
+}): boolean {
+  return (
+    reply.mode === "deterministic-fixture" &&
+    (reply.attempts ?? []).some((a) =>
+      String(a.notes ?? "").includes("CONSERVE_ONLY_NO_PROVIDER"),
+    )
+  );
+}
+
 export function buildConserveOnlyQualification(input: {
   documentId: string;
   documentTitle?: string | null;

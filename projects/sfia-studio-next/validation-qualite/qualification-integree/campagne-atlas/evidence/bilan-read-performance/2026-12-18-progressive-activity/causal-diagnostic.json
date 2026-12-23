@@ -1,0 +1,52 @@
+{
+  "hypothesis": "The by-key recovery read exceeds the 4 second follower abort on a project with realization bilans, so the client never loads activity events.",
+  "verdict": "confirmed on the live RECETTE process for the Atlas turn, not for AtelierFlux",
+  "clientAbortMs": 4000,
+  "pollIntervalMs": 800,
+  "atlas": {
+    "operationId": "op_495e4dba-fd6e-40fd-99f3-8784202ae0ea",
+    "turnCommandId": "tcmd_8ad6b233-abb6-441c-a739-073236f8bc1b",
+    "project": "Atlas",
+    "canonicalBilans": 4,
+    "derivedAcquis": 4,
+    "durableLookupCompletions": 30,
+    "completionGapSeconds": { "min": 3.8, "median": 4.74, "max": 11.46 },
+    "reservedAt": "2026-12-18T12:02:54.268Z",
+    "firstActivityAt": "2026-12-18T12:03:13.457Z",
+    "objectiveClosedAt": "2026-12-18T12:04:36.651Z",
+    "turnCompletedAt": "2026-12-18T12:05:00.689Z",
+    "activityEvents": 28
+  },
+  "atelierFlux": [
+    {
+      "operationId": "op_8ad1dd3d-df52-4fd3-9239-e6a06f95f5d9",
+      "canonicalBilans": 0,
+      "identityWithinOnePoll": true
+    },
+    {
+      "operationId": "op_d480ea1a-4073-48d3-9d90-3f57a29de8b4",
+      "canonicalBilans": 0,
+      "identityWithinOnePoll": true
+    }
+  ],
+  "probePhasesMs": {
+    "note": "GitHub socket blocked. Not comparable to the live 4.74 s cadence.",
+    "Atlas": {
+      "identitySelect": 0,
+      "withheldDerivedStatements": 32,
+      "dependentSelectionRestricted": 10,
+      "lookupDurableTurnByClientKey": 46,
+      "listActivityEvents": 2,
+      "listMessagesForCognitiveContext": 78
+    },
+    "AtelierFlux": {
+      "lookupDurableTurnByClientKey": 12,
+      "listMessagesForCognitiveContext": 14
+    },
+    "Procura": {
+      "withheldDerivedStatements": 353,
+      "lookupDurableTurnByClientKey": 63,
+      "listMessagesForCognitiveContext": 99
+    }
+  }
+}

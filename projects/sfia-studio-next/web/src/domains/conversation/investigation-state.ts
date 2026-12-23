@@ -28,6 +28,11 @@ export type InvestigationSourceRef = {
   /** Ranges actually read. The same range is stored once. */
   ranges?: string[];
   notes?: string;
+  /**
+   * Tool id written by the function that executed the operation.
+   * Absent means the operation is not established. Never copied from notes or titles.
+   */
+  executedOperation?: string | null;
 };
 
 function readingStrength(coverage: SourceCoverage | null | undefined): number {
@@ -116,6 +121,7 @@ export function mergeSourceObservations(
     prior.coverage === incoming.coverage &&
     (prior.lastAttempt ?? prior.coverage) === (incoming.lastAttempt ?? incoming.coverage) &&
     (prior.notes ?? "") === (incoming.notes ?? "") &&
+    (prior.executedOperation ?? "") === (incoming.executedOperation ?? "") &&
     (prior.historicalCoverage ?? null) === (incoming.historicalCoverage ?? prior.historicalCoverage ?? null) &&
     JSON.stringify(prior.ranges ?? []) ===
       JSON.stringify(unionObservedRanges(prior.ranges, incoming.ranges))

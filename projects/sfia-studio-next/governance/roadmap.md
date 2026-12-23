@@ -1,5 +1,89 @@
 # SFIA Studio Next — Living Roadmap
 
+## Checkpoint courant — 18/12/2026 — réception N08 et trajectoire de consolidation
+
+**N08 ACCEPTED WITH CARRIED RESERVES BY MORRIS — campagne nominale ATLAS reçue ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; NOT ADOPTED.**
+
+Morris valide la réception N08 et les quatre macro-lots de consolidation. Le candidat runtime reçu reste d46037e098d6da055d0decf768246dc30fe4ec43 ; base documentaire d6c2402e2f6891b8b35200254b45bdb893fbc65f. Main observé 2f075779b77af35524445ef643998c69caa745c5. Git local, DB et runtime non inspectés directement par ChatGPT pour cette réception.
+
+N08 : reprise depuis le bilan avec référence et brouillon sans envoi automatique ; nouvelle contrainte métier, réutilisation des acquis, décision « Préparer une première intervention maîtrisée » en vigueur (dec_c6a3fd52-8fa4-4d92-aad1-795505a726c8), nouvelle intervention et contrat V1 « Définir le socle opérationnel minimal d’Atlas » en préparation. Après rechargement : 4 interventions, 6 contrats, 6 versions, aucune tentative pour le nouveau contrat, 5 réalisations antérieures conservées ; cycle Architecture fonctionnelle toujours actif, étapes envisagées visibles. Pas de nouveau dispatch autorisé. Absence exhaustive d'effets parasites, rapprochement DB, comparaison contrôlée tâches simples début/fin et conformité exhaustive N05/N06 non attestés. Réception humaine avec réserves, non certification exhaustive.
+
+Registre : 004/010/020/021 clôturées au périmètre reçu ; 001/002/008/009 correctifs candidats à requalifier ; 012–017 implémentées selon rapports, qualification différée ; 003/005/006/007/011/018/019/022/023/024 ouvertes ou différées selon registre. Sous-observations et B1/B2 conservées. ATLAS-023 : cohérence des acquis à diagnostiquer, aucune perte de données déduite. Handoffs métier incomplets et inventaire 2/3 restent réserves. Aucun statut individuel modifié par cette réception.
+
+Performance : contrat N08 ~124 s dont ~39–40 s avant première activité visible ; durée totale acceptable selon Morris, cause du délai initial inconnue. Distinguer travail utile, attente fournisseur, préparation contexte, orchestration et projection ; mesurer par type de tâche et croissance du projet, sans exposer de raisonnement privé ni inventer d'activité. Luna Medium admis sur cinq observations, modèle appliqué non attesté ; adaptation non démontrée. Cible froide 500 ms non démontrée. Pas de réouverture automatique ATLAS-020/021.
+
+Trajectoire validée : gate d'intégration candidat, puis consolidation en quatre macro-lots internes à ML5 (pas de nouveaux jalons) :
+- A — Fiabilisation de la conduite et des restitutions métier : Journal, acquis, trajectoire, versions, intégrité des publications, complétude résultats/bilans. Priorité haute proposée ; diagnostic causal et qualification des correctifs existants avant nouveaux changements.
+- B — Pertinence et allocation des ressources cognitives : proportionnalité, adaptation modèle/effort, délégation, profondeur et réutilisation ; aucune diversification forcée.
+- C — Performances, observabilité et FinOps : capitaliser TRA-01, corrélation, latences par phase, coûts, montée en charge, modèle demandé/appliqué si attestable ; pas de second ledger ni moteur concurrent.
+- D — Consolidation technique et qualification finale : réserves résiduelles, non-régressions, sécurité, autorité, reprise, cohérence documentaire et gates ; préparer sortie ML5/R5 puis entrée R6 distincte.
+
+Ordre de principe validé, dépendances et contrats d'acceptation à cadrer avant construction ; mutualiser instrumentation B/C et éviter doublons.
+
+**Gate d’intégration — GO Morris explicite du 18/12/2026 :** sur `fix/next-git-native-capabilities` vers `main`, Cursor exécute une seule chaîne conditionnelle : revue Git/risques, commit si nécessaire dans le périmètre autorisé, push candidat, PR, CI pré-merge, merge puis CI et vérification post-merge. Aucun nouveau GO intermédiaire si tous les contrôles passent ; STOP sur anomalie bloquante, divergence non expliquée, contrôle requis en échec ou changement hors mandat. Ce GO remplace l'attente de GO séparés pour cette seule intégration ; il ne modifie pas les gates généraux du SEF et ne concerne aucun effet métier Atlas. Aucun GO de construction A–D, promotion STABLE, suppression de branche, adoption ni clôture ML5/R5 ou entrée R6. Mandat documentaire ChatGPT D1 : correction factuelle des trois documents de suivi (Roadmap, dossier campagne et dossier transversal de qualification) sur la branche candidate, sans exécuter l'intégration technique. Les checkpoints historiques gardent leurs mandats et états à leur date.
+
+## Checkpoint historique — 18/12/2026 — clôture N07 et reprise N08
+
+**N07 CLOSED BY MORRIS — ACCEPTED WITH CARRIED RESERVES ; ATLAS-020/021 CLOSED au périmètre fonctionnel exercé ; étape interne N08 READY TO RESUME — GO MORRIS donné, non encore exécutée.** Campagne intégrée N08 IN PROGRESS ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+Morris confirme le 18/12/2026 la réactivité et le retour de l'activité progressive pendant la préparation des réponses et la production du bilan en RECETTE. Il accepte le petit délai d'initialisation restant, décide la clôture N07 et des deux anomalies correspondantes, et autorise la reprise N08 après consolidation Git. Aucun seuil technique n'est déclaré atteint par cette décision ; l'objectif d'ouverture froide de 500 ms reste non démontré et n'est plus un blocage de la campagne selon cette réception fonctionnelle.
+
+Candidat reçu : [`d46037e098d6da055d0decf768246dc30fe4ec43`](https://github.com/mcleland147/sfia-workspace/commit/d46037e098d6da055d0decf768246dc30fe4ec43), arbre `e84829118f58bb19aee4e75fee9f386d8850d21c`, RECETTE `:3200`, BUILD_ID `ROlTvDnF_ksiq3gmUVQwK`, schéma 033, Cursor LIVE, GitHub REAL selon le [handoff de livraison du 18/12 à 14h35](https://github.com/mcleland147/sfia-workspace/blob/c01264f51d829357a41805915ed2388df8bd2d3a/sfia-review-handoff/latest-chatgpt-review.md). [Preuves techniques du correctif](https://github.com/mcleland147/sfia-workspace/tree/d46037e098d6da055d0decf768246dc30fe4ec43/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/evidence/bilan-read-performance/2026-12-18-progressive-activity). Le Git distant et les chemins de code du suivi ont été relus ; runtime, DB et worktree local NON OBSERVÉS directement par ChatGPT.
+
+| Sujet | État courant |
+|---|---|
+| ATLAS-020 | CLOSED — réception fonctionnelle ; cible froide 500 ms et coût GitHub non requalifiés. |
+| ATLAS-021 | CLOSED — restitution progressive LIVE acceptée en usage ; chronomètre et délai exact non mesurés. |
+| N07 | CLOSED BY MORRIS WITH CARRIED RESERVES — bilan et vérifications Git restituées par Nora jugés satisfaisants au périmètre exercé. |
+| N08 interne | READY TO RESUME — GO Morris après consolidation ; non exécutée. |
+
+**Réserves non effacées :** ATLAS-019 (inventaire), ATLAS-011/018 et réconciliation historique Atlas V2 (#710), réserves N01–N06, handoffs métier INCOMPLETE, activité historique `tcmd_8a2d6b9d`, profondeur/initiative et B1 au seul périmètre exercé ; B2 (allocation cognitive adaptative) reste ouvert. Aucune réception exhaustive N05/N06 n'est déduite. Les mesures d'ouverture froide, délai exact jusqu'au premier événement, affichage/arrêt du chronomètre, coût GitHub REAL, montée en charge et régression exhaustive ne sont pas requalifiés.
+
+**Reprise N08 :** continuer dans Atlas depuis le bilan existant, « En discuter avec Nora » ; vérifier le brouillon et la référence jointe sans envoi automatique ; reprendre en nouvelle session si utile ; introduire une contrainte nouvelle, demander la suite/révision ou prochaine mission, vérifier conservation des acquis et décisions, nouvelles versions/filiations et absence de réutilisation d'ancien mandat, dispatch ou effet parasite. Vérifier trajectoire, Journal, fermeture/ouverture du cycle selon le besoin et restitutions LIVE/FinOps. Comparer tâches simples de début/fin, consolider les verdicts, réserves et critères de sortie ; aucune mutation métier supplémentaire sans autorité applicable. N08 clôt le parcours nominal si reçu, pas automatiquement la qualification globale, ML5/R5 ni R6.
+
+Voir le [checkpoint courant de campagne](https://github.com/mcleland147/sfia-workspace/blob/fix/next-git-native-capabilities/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md#checkpoint-n07--clôture-morris-et-reprise-n08--18-décembre-2026) pour les preuves et limites. Mandat D1 Morris du 18/12 : synchronisation factuelle des quatre documents de suivi (campagne Atlas, cadrage correctif, dossier de qualification intégrée, checkpoint Roadmap) sur `fix/next-git-native-capabilities`, base vérifiée `d46037e098d6da055d0decf768246dc30fe4ec43`. Main observé `2f075779b77af35524445ef643998c69caa745c5`, base commune `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4` (48 commits devant / 2 derrière avant consolidation), aucune PR associée retournée. Aucun code, doctrine, runtime, effet Atlas, test, PR, merge, rebase, promotion ni adoption.
+
+## Checkpoint historique — 18/12/2026 — Atlas N07 reçu avec réserves, N08 suspendue
+
+**N07 ACCEPTED WITH RESERVES — MORRIS, 18/12 — BEHAVIOR PROVEN au périmètre cognitif exercé.** Premier bilan naturel Atlas `efx_7bf027dd` : trois productions identifiées, lues et analysées sans relance, commit exact vérifié de façon autonome par Nora, écart contractuel relevé, malgré inventaire Studio limité à deux. Candidat RECETTE `343bd8b60facc84e5d35e05eb527b0008c3196a9` / BUILD `O3TNWOhvwAjpvpjtNyILW` / :3200 / PG 033, selon [handoff de livraison](https://github.com/mcleland147/sfia-workspace/blob/8f5c9f70895647a20dd43303e732703580e4cce1/sfia-review-handoff/latest-chatgpt-review.md) ; [commit des productions](https://github.com/mcleland147/sfia-workspace/commit/928d4eedac33b9bfcb309b48834de6e43af7479a). Qualification technique rapportée : 37 tests gouvernés, 2 Playwright synthétiques, 80 tests ciblés capitalisés. Pas de nouveau runtime ni de test lors de la consolidation. N04 accepté pour continuation avec réserves le 17/12 ; N05/N06 exercés, réception exhaustive non prononcée. B1 prouvé au seul périmètre exercé ; B2 (comparaison Luna/Terra/Sol) reste ouvert, hors lot performances.
+
+**Campagne intégrée N08 IN PROGRESS — étape interne N08 SUSPENDUE (blocages performances et activité LIVE)**. ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED. Aucune réception exhaustive N05/N06/N08, intégration Git produit, PR, merge ou promotion déduite.
+
+| Sujet | État | Dépendance / prochain gate |
+|---|---|---|
+| ATLAS-019 — inventaire incomplet | OPEN, non bloquant pour N07 cognitif | Qualification propriétaire distincte ; exactitude cognitive ne vaut pas complétude d'inventaire. |
+| ATLAS-020 — latence après création de bilans | OPEN BLOCKING — correctif candidat, non clos | Lectures groupées acquises. Le suivi LIVE n'emprunte plus la restitution métier. Ouverture froide et revalidation GitHub réelle restent à qualifier en usage. |
+| ATLAS-021 — absence de progression visible en cours de travail | OPEN BLOCKING — cause du suivi identifiée, LIVE non clos | Sur Atlas, le 18/12, l'identification du tour se terminait après l'abandon client de 4 s. Le suivi demande maintenant seulement l'identité du tour. L'affichage pendant un travail réel reste à recevoir par Morris. |
+| Bilan / cognition | ACCEPTED WITH RESERVES, scénario exercé | Profondeur/initiative, activité historique `tcmd_8a2d6b9d` et statut INCOMPLETE des handoffs non résolus ; pas d'acceptation générale. |
+
+PERF-01 historique Procura accepté en usage seulement, métriques non mesurées ; le constat Atlas ne retire pas rétroactivement cette réception étroite. Le volet performances TRA-01 reste à instruire, notamment la question des requêtes/cache si les mesures l'identifient. Ne pas traiter les symptômes comme preuve de cause.
+
+**Complément du 18/12, soir.** Le suivi d'activité n'appelle plus la reconstitution des effets ni les contrôles de restitution. La récupération durable conserve ce chemin. RECETTE n'est pas relivrée dans ce cycle. ATLAS-020 et ATLAS-021 restent ouverts jusqu'à l'usage Morris.
+
+**Suite arbitrée.** Consolider les preuves et constats maintenant ; ensuite cadrage ChatGPT du diagnostic de performances/activité et analyse causale Cursor en lecture seule sous mandat distinct SFIA v2.6. Distinguer latence préexistante et régression consécutive à la création des bilans, mesurer les parcours et la montée en charge, localiser le délai de projection progressive ; aucune cause ni cible chiffrée présumée. Définir un macro-lot correctif seulement après preuves causales, sans cache/refonte spéculatifs ni changement de modèle. Requalifier la réactivité et l'activité progressive en usage représentatif, sans régression cognitive, en préservant les données et décisions. Après levée des blocages et GO Morris, reprendre l'étape interne N08 : discussion du bilan, reprise de session, conservation des acquis/mandats, fermeture et ouverture de cycle selon le besoin, absence d'effets parasites ; puis réception consolidée et gates ML5/R5 avant R6.
+
+**Sources et mandat** : [campagne Atlas](../validation-qualite/qualification-integree/campagne-atlas/README.md) et [dossier de qualification intégrée](../validation-qualite/qualification-integree/dossier-qualification-integree.md). Route N07 Procura #705 puis TRA-01 #709 (merge acquis), campagne Atlas en cours ; les checkpoints suivants sont historiques. Consolidation de ces trois documents autorisée par Morris le 18/12 sur `fix/next-git-native-capabilities`, base `343bd8b60facc84e5d35e05eb527b0008c3196a9`. Main `2f075779b77af35524445ef643998c69caa745c5` inchangé par le mandat ; état local NON OBSERVÉ. Pas de GO de code, PR, merge ou promotion.
+
+## Checkpoint historique — 18/12/2026 — orchestration cognitive Nora (correctif local DEV)
+
+Suppression des chemins de substitution et prélecture D8 (`executeRealizationToolPlan`, `conductRealizationAnalysis` collecte imposée, parcours `d8-nora-*`) ; `analyzePersistedRealization` converge vers le conducteur commun et refuse un avis hors fournisseur LIVE ; projection activité alignée sur l'opération réelle (`read_git_file` vs libellé `read_held_production`). Candidat publié sur `fix/next-git-native-capabilities`. La chaîne gouvernée s'exécute sur PostgreSQL synthétique `127.0.0.1:5436`, rôle `ci`, base `sfia_studio_next_ci`. L'avis de réalisation passe par le conducteur réel ; seul le fournisseur est substitué au bord du test. N07 LIVE REQUALIFICATION PENDING. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint factuel — 17/12/2026 — Git transverse finalisé (D7 + RECETTE)
+
+Correctif `fix/next-git-native-capabilities` : lecture/découverte/native + préparation publication D7 sans rattachement obligatoire ; contrats Cursor nouveaux via format `stable` (v1 historiques préservés). Livraison DEV + RECETTE sur le même SHA (handoff mono-cycle). Qualification LIVE Atlas (reprise bilan `efx_7bf027dd`) réservée à Morris — N07 BEHAVIOR NOT PROVEN. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint factuel — 17/12/2026 — accès Git transverse (correctif D9)
+
+Correctif d'implémentation sur `fix/next-git-native-capabilities`, base `57307ce68`. Morris (17/12) : le rattachement projet/dépôt ne conditionne plus la lecture ni les capacités Git natives ; il reste contextuel. Résolution transparente `owner/repository` ou identifiant interne via `resolvePilotGitRepository`. Décision documentaire intégrée (`95fa1e45` / fichier Morris 17/12). Candidat DEV servi sur 3100 ; RECETTE `57307ce68` / 3200 inchangée. Qualification LIVE Atlas non prononcée. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint factuel — 17/12/2026 — correction N07 investigation du bilan
+
+Décision Morris de correction d'implémentation, sans nouvelle doctrine. Le bilan de réalisation reste conduit par Nora. Le contexte transmet les identités structurées (dépôt, branche, chemin de fichier, commit) sans prescrire l'ordre des lectures. `read_held_production` n'est plus un outil de lecture : le contenu Git passe par les capacités natives, et une consultation hors inventaire de tentative ne crée pas une production. Le bilan canonique peut enregistrer les consultations transverses, y compris un échec, et être actualisé lorsque le Pilote le demande. La qualification LIVE Atlas n'est pas prononcée par cette construction. RECETTE non modifiée par ce cycle. R5 IN PROGRESS. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint factuel — 17/12/2026 — livraison Git native DEV + RECETTE
+
+Candidat de construction `fix/next-git-native-capabilities`. Trajectoire : R5 IN PROGRESS, ML5 OPEN, Atlas N08 IN PROGRESS, ATLAS-018 ouverte (retest LIVE/REAL Morris), R6 NOT STARTED, NO RELEASE, NOT ADOPTED. Une mission est une continuité de Nora, pas un blocage global des effets suivants. La publication sur une branche explicitement désignée reste le résultat nominal attendu. Réconciliation Atlas V2 non faite. Les checkpoints ci-dessous restent historiques.
+
 ## Checkpoint intégration TRA-01 — 15/12/2026
 
 **MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES.** Candidat `56381ab29` / BUILD `0-Rpg-Q32GoyN4SZztmNa` / schéma 033. **INTEGRATION AUTHORIZED — MERGE PENDING** (PR et gates CI). Réserves cognitives Morris (proportionnalité, LIVE Procura) — exit N08. B1/B2 OPEN. N08 NOT RUN. NOT MERGED. NO RELEASE.

@@ -1,3 +1,133 @@
+## ÉTAT COURANT — 18/12/2026 — Lectures groupées et livraison DEV/RECETTE
+
+delivery_id ATLAS-TURN-IDENTITY-20261218. Le suivi d'activité identifie le tour sans restituer les effets, les bilans ni les connaissances. La récupération durable conserve la lecture complète. Sur la RECETTE `0621858d8`, le tour Atlas `op_495e4dba` était identifié avec un écart médian de 4,74 s, au-delà de l'abandon client de 4 s, alors que les événements existaient déjà. AtelierFlux restait dans le cycle de 800 ms. Le correctif est qualifié sur PostgreSQL isolé. RECETTE non relivrée. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
+
+delivery_id ATLAS-BILAN-BATCHED-READS-20261218. Les tentatives, qualifications et handoffs absents d'un même fil sont chargés ensemble, filtrés par Pilote et projet. Sur `sfia_next_e2e` et GitHub scripté, le contexte cognitif à 150 bilans passe d'environ 1,35 s à environ 66 ms. La courbe précédente reste la référence acceptée par Morris comme base, pas comme réception. RECETTE est livrée dans ce cycle pour la qualification Atlas et Procura par Morris. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT HISTORIQUE — 18/12/2026 — Complétude des lectures de bilans (DEV)
+
+delivery_id ATLAS-BILAN-READ-COMPLETION-20261218. La disponibilité d'un bilan ne passe plus par la restitution du texte. Une ligne non canonique s'arrête avant les contrôles de sources. Une vérification de contenu ne tient pas lieu de vérification SDK. Le contexte cognitif est comparé à la sélection de l'affichage sur des historiques de 0 à 150 bilans synthétiques. Sur `sfia_next_e2e` et GitHub scripté, la médiane cognitive est 23 ms sans bilan et 1 351 ms à 150 bilans. La revalidation GitHub réelle reste hors de ce chiffre. RECETTE non livrée. ATLAS-020/021 ouverts. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT HISTORIQUE — 18/12/2026 — Réactivité des lectures de bilans (DEV)
+
+delivery_id ATLAS-BILAN-READ-PERFORMANCE-20261218. Macro-lot O1/O2/O3/O5/O6 sur `fix/next-git-native-capabilities`. Les résolutions de bilan, de tours et de dépôt Git sont mutualisées dans une frontière de requête qui se ferme avant le conducteur. Le contexte cognitif reprend la même rédaction que l'affichage, sans horloge d'activité. Étude d'index : plans déjà indexés, aucune migration. RECETTE non livrée et non mutée. ATLAS-020/021 restent ouverts : la cible froide de 500 ms n'est pas tenue à cause de la revalidation GitHub par requête ; le pré-conducteur Atlas passe d'environ 60 s à environ 1,1 s. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT HISTORIQUE — 18/12/2026 — Conformité orchestration cognitive Nora (DEV local)
+
+delivery_id N07-NORA-ORCHESTRATION-20261218. Sur `fix/next-git-native-capabilities` : suppression de `executeRealizationToolPlan`, des prélectures `conductRealizationAnalysis`, du parcours `d8-nora-*` et de l'injection de checklist D8 ; convergence de `analyzePersistedRealization` vers le conducteur commun avec indisponibilité explicite hors fournisseur LIVE ; correction projection activité `read_held_production` vs `git-file`. Chaîne gouvernée exécutée sur PostgreSQL synthétique :5436. L'avis passe par le conducteur réel avec le fournisseur simulé au bord du test. RECETTE non basculée dans ce cycle : le bilan navigateur a été composé, pas envoyé. N07 LIVE REQUALIFICATION PENDING. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — Git transverse finalisé (D7 + DEV + RECETTE)
+
+delivery_id GIT-TRANSVERSE-FINAL-20261217. Finalisation sur `fix/next-git-native-capabilities` : `preparePublicationForMission` via `resolvePilotGitRepository` ; nouveaux contrats Cursor en obligations `stable` (v1 figé préservé) ; même SHA sur DEV :3100 et RECETTE :3200 ; sauvegarde PG RECETTE et manifeste ENV-01. Reprise qualification LIVE Atlas (`efx_7bf027dd`, livrable `cycle-publication-git.md` @ `08070bc`) possible sans nouvelle réalisation Cursor. N07 BEHAVIOR NOT PROVEN. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N07 correction de l'investigation du bilan
+
+delivery_id N07-INVESTIGATION-AUTONOMY-20261217. Correction d'implémentation sur `fix/next-git-native-capabilities`, à partir de `5432b798c`. Diagnostic de référence : handoff `a1c51db10`. Nora organise l'investigation du bilan ; Studio fournit les références structurées et conserve le bilan. `read_held_production` retiré comme lecture redondante. Les bilans historiques qui citent encore cette référence restent lisibles. RECETTE non livrée dans ce cycle. Qualification LIVE non prononcée. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 découplage mission / admission
+
+delivery_id N08-MISSION-CONTINUITY-DECOUPLE-20261217. Une mission n'est plus un veto global (retrait de `S05_MISSION_BLOCKS_*`). La projection relit l'état propriétaire de la tentative : une tentative AMBIGUOUS n'est plus présentée comme un dispatch en cours. Une préparation `git_native` du tour est restituée comme préparation, et le statut d'outil `PREPARED` n'est plus UNKNOWN. L'ancienne tentative incertaine n'est pas rejouée. Identités de build dans le handoff de ce cycle. ATLAS-018 ouverte jusqu'au retest LIVE/REAL. NO RELEASE. N08 IN PROGRESS.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 autonomie Nora, finition et livraison RECETTE
+
+delivery_id N08-NORA-OPERATIONAL-AUTONOMY-RECETTE-20261217. Finition R01–R03 : chaîne conversationnelle scriptée, corrélation par opération dans le tour, remplacement PREPARED transactionnel (`SUPERSEDED`), destination explicite y compris `main`. Identités de build dans le manifeste de ce lot. RECETTE précédente `45e492382` / `HhIOg3Pm5yywLGvisBL5M`. ATLAS-018 ouverte. NO RELEASE. N08 IN PROGRESS.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 autonomie opérationnelle Nora (DEV)
+
+delivery_id N08-NORA-OPERATIONAL-AUTONOMY-DEV-20261217. Candidat `74f0b253e`, build DEV `lOUUKQhpALBh_U9elM6MP`. Réserves alors ouvertes : suite unitaire, typecheck, chaîne conversationnelle, opérations multiples, concurrence. RECETTE inchangée `45e492382`.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 publication nominale — livraison RECETTE
+
+delivery_id N08-NOMINAL-PUBLICATION-RECETTE-20261217. Candidat applicatif [`45e492382`](https://github.com/mcleland147/sfia-workspace/commit/45e4923822eba375cb1fd8eaa99f27a8dbff0c09) sur DEV :3100 et RECETTE :3200, `build_id` `HhIOg3Pm5yywLGvisBL5M`, arbre web `59767ccf9ec5aa7c99cbd98e7a76c17c68e1dac1`. Finition : PR sur opt-in explicite (`openPullRequest === true`), parité `git_native`, détection branche existante pour `PUBLISH_FILE+OPEN_PR`, rejet `steps` mal formés. Sauvegarde RECETTE `recette-pre-n08-pub-45e4923-20261217T084819Z.dump` (SHA-256 `b7520213…`). Compteurs inchangés après cutover (35 projets, 1179 messages, 132 documents, 4 refs publication). Rollback RECETTE : SHA `2b3c8771a` / build `9XzEjc2cUC33miVgMCCZ4` / dump `recette-pre-git-native-2b3c8771a-20261217T060313Z.dump`. **READY FOR MORRIS RECETTE ACCEPTANCE** — retest Atlas LIVE/REAL (publication V1 sans PR) requis ; ATLAS-018 non clos. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — N08 publication documentaire nominale (DEV)
+
+delivery_id N08-NOMINAL-PUBLICATION-20261217. Macro-lot fiabilisation publication D7. Cause RECETTE (lecture seule) : plan D7 incohérent avec mandat Pilote — `publicationBranch=docs/atlas-documentation` mais `targetBranch=main` par défaut, séquence toujours branche+PR ; effet partiel CREATE_BRANCH puis AMBIGUOUS sans `PUBLISH_FILE` prouvé (`efx_83572005`). Correctif [`7536eab5e`](https://github.com/mcleland147/sfia-workspace/commit/7536eab5e81d224cd470965632dac6371adca15a) : `resolvePublicationBinding`, base alignée en mission, `openPullRequest` qualifiable, preuve D8 sans PR si absent. DEV :3100 servi depuis worktree `sfia-wt-next-git-native-capabilities`, build `dL5hy9iGcx5IJhxU82b--7536eab5e81d224cd470965632dac6371adca15a`, arbre git web à relire post-build. RECETTE :3200 **inchangée** (`2b3c8771` / `9XzEjc2cUC33miVgMCCZ4`). Tests : publication-steps + branch mandate + `git-collaboration` T12b PASS ; build PASS. N08 **non clôturée**. NO RELEASE. **READY FOR MORRIS DEV ACCEPTANCE** — retest Atlas sur candidat après GO.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — livraison ENV Git natives DEV + RECETTE
+
+delivery_id GIT-NATIVE-ENV-DELIVERY-20261217. Candidat [`2b3c8771a`](https://github.com/mcleland147/sfia-workspace/commit/2b3c8771a7201fe5e3ee2728ab0fb4c4072ee001) servi sur DEV :3100 et RECETTE :3200 (même `build_id` `9XzEjc2cUC33miVgMCCZ4`, arbre git web `59a2fc93e81301d79d4d7ab967e52f5c14ad308c`, schéma 033). Sauvegarde RECETTE `recette-pre-git-native-2b3c8771a-20261217T060313Z.dump` (SHA-256 `b80f30c0…`). Compteurs inchangés (35 projets, 1154 messages, 131 documents, 4 refs publication). Rollback RECETTE : SHA `9e955ecb7` / build `NnHPUHrRKpb6kOeLEVHr-`. Manifeste `exploitation/manifestes/git-native-delivery-manifest-20261217.md`. Réconciliation Atlas effective non exécutée (ATLAS-011 ouverte). **READY FOR MORRIS RECETTE ACCEPTANCE** — réserves Playwright auto-session (TOOLING GAP) et 17 échecs unitaires préexistants hors lot. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — finalisation Git natives (Option A Atlas)
+
+delivery_id GIT-NATIVE-FINALIZATION-20261217. Suite de `ea193ffc0`. Option A Morris : réconciliation **historique réconciliée** (`reconciliationKind: historical_reconciled`, traces Studio ou décision `GIT_PUBLICATION_HISTORICAL_ATTACH`, `effect_attempt_id` nul si honnête) vs voie **nominale** (D7 `COMPLETED`). Verrou d'idempotence sur document/révision/chemin/commit. Archives Actions : téléchargement et décompression bornés pendant la consommation ; HTTP 410 préservé. URL GitHub encodées ; corps issue/PR vide explicite. Pont D7 inchangé (pas d'`authorizePublication` dans le bridge). `git-collaboration.pg.test.ts` 93 PASS ; build `6EMmvHMKmsXGvkvY-thqb`. Suite unitaire `2129 PASS / 17 FAIL` (comparaison baseline `80021dd52` non rejouée faute de `node_modules` isolé — échecs Nora/FinOps/visuel, pas les fichiers du lot). Navigateur : `/login` 200 sur `next start` ; Playwright `auto-session` PARTIAL (serveur production). RECETTE :3200 inchangée (`9e955ecb7`). NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — complétion Git natives
+
+delivery_id GIT-NATIVE-OPERATIONAL-COMPLETION-20261217. Suite du candidat `80021dd52`. Le pont D7 ne crée plus de mandat à partir d'un texte d'outil. La réconciliation exige une tentative D7 concordante et des faits GitHub observés ; Atlas V2 reste `STUDIO_PROVENANCE_NOT_AVAILABLE`, sans écriture RECETTE. Labels, assignations, état de PR, jobs par tentative, artefacts et statuts de commit sans hiérarchie sont couverts au niveau déterministe. `git-collaboration.pg.test.ts` : 93 PASS. Lint : warnings historiques, exit 0. Suite unitaire : 18 échecs préexistants hors de ce lot (Nora, FinOps, référence visuelle), plus les tests de ce lot au PASS. Candidat `0412817170707cd0f88ed5af6c7d641cecdd869d`, arbre web `e32abf099528fbd7fb9382a9fa14832ba7ddf5b4`, build DEV `Y6dtx8GIix6sBETos4qy2`, port 3100, version runtime `0.0.0-dev`, schéma code `032_human_expression_anchor`. RECETTE :3200 inchangée (`9e955ecb7` / `NnHPUHrRKpb6kOeLEVHr-`). NO RELEASE.
+
+## ÉTAT HISTORIQUE — 17/12/2026 — fiabilisation Git natives (macro-lot cycle 8)
+
+delivery_id GIT-NATIVE-OPERATIONAL-COMPLETENESS-20261217. Branche locale `fix/next-git-native-capabilities` (parent `9e955ecb7`). Axes A–D : pont D7 `publish_document_revision`, réconciliation Publications (`POST …/git/publications/reconcile`), opérations `delete_file` / `move_file` / `delete_branch` / `update_issue` / `update_pull_request` / `list_workflow_run_jobs`, logs Actions ZIP extraits, restitution statuts commit enrichie. Qualification : tests unitaires ciblés PASS, `next build` PASS. **DEV uniquement** — livraison `:3100` sur SHA candidat local ; **RECETTE :3200 inchangée** (pas de migration, pas de réconciliation Atlas effective). Handoff L3 `sfia/review-handoff`. NO RELEASE. READY FOR MORRIS DEV ACCEPTANCE.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — restauration conversationnelle Nora
+
+delivery_id GIT-NATIVE-CONVERSATION-RESTORE-20261216. Cause : `git_native` déclarait `payload` comme objet libre (`z.record` / `z.unknown`). Le SDK refuse ce schéma en mode strict avant l'appel fournisseur (`additionalProperties: false`). Le tour tombe en `UNKNOWN` et l'interface disait « interrompue ». Correction : paramètres explicites nullables. Un échec `UNKNOWN` ou `FAILED` sans texte n'est plus libellé comme une interruption. Preuve fournisseur : deux tours `gpt-6-luna` avec l'outil exposé, réponse `ok`. RECETTE et DEV à reconstruire sur ce SHA. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — Git natif : mise à jour de fichiers, jeton d'installation, logs Actions
+
+delivery_id GIT-NATIVE-CAPABILITIES-20261216. Suite du HEAD `e354ff8ad`. `createFileContents` met à jour un fichier existant. `createInstallationAccessToken` n'épingle plus le dépôt sandbox ni un sous-ensemble lecture. `assertSandboxRepoInList` n'est plus appelé à l'autorisation. Les logs Actions suivent la redirection et acceptent le zip GitHub. Livraison DEV :3100 et RECETTE :3200 du même SHA après build. RECETTE précédente sauvegardée. NO RELEASE. Aucune mutation GitHub métier.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — capacités Git natives complètes (DEV)
+
+delivery_id GIT-NATIVE-CAPABILITIES-20261216. Branche `fix/next-git-native-capabilities`. Plus de `STUDIO_GITHUB_ALLOW_MUTATIONS`, plus d'allowlist READ/WRITE comme condition d'accès, plus de refus par nom de fichier. Identité d'App et propriétaire d'installation conservés. Outil Nora `git_native` : branches, fichiers, PR, commentaires, reviews, merge, issues, Actions, déploiements, lecture dépôt. Preuve scriptée, pas REAL. RECETTE non mutée. NO RELEASE.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — capacités Git natives (première passe)
+
+delivery_id GIT-NATIVE-CAPABILITIES-20261216. Branche `fix/next-git-native-capabilities` depuis `bd519c686`. `classifyPublicationPath` n'impose plus de zone documentaire : un chemin Git valide (dont `atlas/…/v2.md`, `README.md`, sources, workflows) est publiable. Refus conservés : traversée, `.git/`, noms secret/`.env`. Mutations REAL armées par `documentary` ou `native`, sans liste `GITHUB_APP_WRITE_ALLOWED_REPOS` comme condition du gate de publication. Les protections de branche `main`/`master` ne sont plus dupliquées dans Studio. RECETTE `a70fcb6c1` / `UCNiZ_XNCEfUsNgBIYwdL` non mutée. NO RELEASE. Réception DEV Morris requise avant toute promotion.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — ATLAS Git/capitalisation RECETTE (FINAL)
+
+delivery_id **ATLAS-GIT-CAPITALISATION-FINAL-20261216**. Candidat consolidé [`a70fcb6c1`](https://github.com/mcleland147/sfia-workspace/commit/a70fcb6c1f0ca8a3a584de9fcfd8a9e11046c3a9) sur branche review [`sfia/review-atlas-007-dev-20261216-final`](https://github.com/mcleland147/sfia-workspace/tree/sfia/review-atlas-007-dev-20261216-final) ; commit local identique sur `fix/next-cognitive-production-continuity` (**non poussé**). Arbre web `cca2676f0c5c…`. Corrections finales : extension Git raccordée à la **surface d’outils réelle** (`consultationExtensionExposedForInvoker` + liste `tools`, pas l’allowlist seule) ; paires sujet/titre D4 via `lastResolvedSubjectId` (Alpha→IA→implicite sans titre Alpha périmé). Tests ciblés **73 PASS** ; build DEV/RECETTE worktree `UCNiZ_XNCEfUsNgBIYwdL`. **RECETTE livrée** : `http://127.0.0.1:3200`, worktree `sfia-wt-atlas-git-cap-final-20261216`, `SFIA_SOURCE_SHA=a70fcb6c1`, schéma 033, sauvegarde `recette-pre-atlas-git-cap-a70fcb6c1-20261216T173200Z.dump` (SHA-256 `b30cfffe…`). RECETTE précédente `dea88e489` / `tVc2L6H_8zUojuf9J1Diq`. Playwright capitalisation : réserve `project-unavailable`. N04 reprise Morris ; ATLAS-007/008/009 non clôturés. NO RELEASE / NOT MERGED.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — closeout handoff ba31f9b69 (Git + capitalisation)
+
+delivery_id GIT-CAPITALISATION-CLOSEOUT-20261216. Supersédé par livraison RECETTE final du même jour.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — corrections post-revue ChatGPT (Git + capitalisation)
+
+delivery_id GIT-CAPITALISATION-REVIEW-CORRECTIONS-20261216. Supersédé par closeout du même jour (handoff entrant `ba31f9b69`).
+
+## ÉTAT HISTORIQUE — 16/12/2026 — finalisation Git + capitalisation LIVE (post-revue ChatGPT)
+
+delivery_id GIT-CAPITALISATION-FINALIZATION-20261216. Supersédé par corrections post-revue du même jour.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — fiabilisation consultations Git et titre capitalisation LIVE (patch initial)
+
+delivery_id GIT-CAPITALISATION-ACTIVITY-FINISH-20261216. Base `dea88e489`. Lecteur Git : `noteConsultationBoundary` raccordé au budget partagé (`readBoundaries` sur `createSharedToolBudget`) ; épuisement caractères renvoie `CONSULTATION_BUDGET_EXHAUSTED` avec `sourceRef`, `fingerprint`, `nextCharOffset` et indication `request_consultation_extension` ; lecture progressive 64k inchangée ; pas de retry automatique. Activité LIVE : titre `Capitalisation — {sujet}` quand `subjectTitle` attesté par la proposition propriétaire D4 ; émission `nora.effect.knowledge` enrichie. Journal inchangé. PATCH `0.0.0-dev`, NO RELEASE. RECETTE `dea88e489` / `tVc2L6H_8zUojuf9J1Diq` non mutée. Supersédé par finalisation du même jour.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — sécurisation ATLAS-007 avant RECETTE
+
+delivery_id ATLAS-007-ROBUSTNESS-FINALIZATION-20261216. Base `2fae956`. Un document, une publication ou un contrat non établi empêche de lever `restitutionPending` même si un effet knowledge est déjà APPLIED. `ownerRef` et `subjectTitle` passent l'allowlist publique sous contrôle de forme ; la déduplication suit cette identité projetée et une mise à jour ultérieure remplace le statut. Journal inchangé. NO RELEASE. RECETTE non mutée.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — finition ATLAS-007 après revue ChatGPT
+
+delivery_id ATLAS-007-ROBUSTNESS-FINISH-2026-12-16. Base `c09d195c6`. Finition : `recoverReplyDraftField` n'accepte qu'un objet à une seule propriété `markdown|text|content` ; le garde SDK ne reprend une sortie rejetée que si les refus sont `SCHEMA_INVALID` ou `DOCUMENT_PROPOSAL_INVALID` ; un conflit source/proposition documentaire n'est pas effacé ; `ownerRestitutionStance` décide sur les états propriétaires, et un écart technique (ownership, activité non inscrite, ressources, réconciliation) maintient `restitutionPending` ; l'activité distingue un effet enregistré d'une source consultée et déduplique par `ownerRef`. Journal inchangé. NO RELEASE. RECETTE non mutée.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — macro-lot robustesse ATLAS-007 (DEV)
+
+delivery_id ATLAS-007-ROBUSTNESS-2026-12-16. Branche `fix/next-cognitive-production-continuity`, base `70da6d640cef16777e5cbf213da026b785ae75f2`. Quatre axes, sans modification des règles de capitalisation ni du Journal : récupération bornée de `replyDraft` (champ prose unique) et conservation des intents valides indépendants ; si la continuation post-effets échoue alors que la réponse primaire est utilisable et que les faits attestés sont knowledge/pilotage (pas une identité documentaire absente), la réponse primaire reste et `restitutionPending` n'est pas levé ; l'historique d'activité reste accessible sans bulle assistant ; la présentation d'activité regroupe `d4.capitalisation` / `nora.effect.knowledge` sous « Capitalisation ». PATCH `0.0.0-dev`, NO RELEASE. RECETTE `70da6d640` / `ZfDbVYkDQaOrtoquAX_p2` non mutée. ATLAS-007 OPEN jusqu'au retest.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — régression CONSERVE_ONLY ATLAS-007
+
+delivery_id ATLAS-007-CONSERVE-REGRESSION-2026-12-16. Branche `fix/next-cognitive-production-continuity`. Base distant publiée `08cc4df6d` (cycle 13) — **nouveau commit local uniquement**, pas de push projet dans ce mandat. Cause : `conversationalRestitutionForEffects` bloquait `replyAllowsOwnerEffects` sur le chemin Studio `CONSERVE_ONLY_NO_PROVIDER` (replyDraft vide légitime). Correction : `isExplicitConserveOnlyOwnerTurn` (empreinte `CONSERVE_ONLY_NO_PROVIDER`) borne l’admission D4 REVISE pilote sans affaiblir ATLAS-007. Oracle `structured-output-isolation` aligné sur activité durable `nora.effect.document`. Validations : **94** tests (58 unit + 36 PG cycle 13), build `8UbTKwRNn-8Gy9kQZxoSx`. ATLAS-007 OPEN. READY FOR CHATGPT TECHNICAL REVIEW.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — finition ATLAS-007 post-revue ChatGPT (DEV candidat publié)
+
+delivery_id ATLAS-007-FINISH-2026-12-16. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Historique : `3ccaeee1b…`, correctif intermédiaire `cb00708f2…`. Finition : gel E05 rétabli (`delete visualComposition` à l’admission) ; `pilotRestitutionAdmissible` = reply pilote uniquement (pas de faux COMPLETE sur `documentProposal`) ; LIVE `replyDraft.min(1)` + soft-troncature `prepareLiveStructuredOutput` ; diagnostics `zod_path` / `validation_hint` / `error_kind` dans `streamingNotes` ; `tool_calls_observed` réel sur `restitution_rejected` ; garde D3 `conversationalRestitutionForEffects` pour capitalisation/D4 ; bannière sans claim « aucune mutation » non prouvé. Incident 2 RECETTE (`tcmd_8755ca04`, ~06:32) : échec post-outils (`PROVIDER_SCHEMA_OR_OUTPUT`, usage `uncertain`, 88k in / ~4,8k out, 3+ lectures D4) — cause racine champ non persistée ; traitement par normalisation reply oversized + traçabilité schéma (re-test requis). Incident 1 : reply vide après succès fournisseur (24k in). PATCH `0.0.0-dev`, NO RELEASE, RECETTE inchangée (`78ab76967…`, BUILD `ShxbfWI1hel12IQm8rJ3U`). ATLAS-007 **OPEN** — retest Morris. READY FOR CHATGPT TECHNICAL REVIEW — NOT MERGED, pas de push projet.
+
+## ÉTAT HISTORIQUE — 16/12/2026 — correctif ATLAS-007 restitution Nora vide (1er candidat)
+
+delivery_id ATLAS-007-CORRECTIVE-2026-12-16 · commit `cb00708f2d949de62e2dc7bfc6993c565bd22810` · handoff `fd1813eef…` · réserves ChatGPT adressées dans la finition ci-dessus.
+
+## ÉTAT COURANT — 16/12/2026 — correctif continuité cognitive Atlas (3ᵉ finition ciblée)
+
+delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-FINISH2-2026-12-16. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Écarts résiduels : `hasProjectScopedWork` calculé sur le catalogue complet de préparation (contre-exemple COMPLETE + OPEN orphelin), contrat probe `proposedCognitiveWorkId` pour `MATERIAL_CHANGE`, suppression des fallbacks `provenanceParent ?? proposed`, comptabilisation asTool alignée sur `bindAccountingScope` + `recordSpecialistRunUsage` attendu (comme `launchPreparedSpecialist`). SHA source code `78ab76967c0d4549e08f7fe75f6f50e388ba81ee` ; arbre repo `bd15a230c03f72073f6b9fa0b88ed1bc73c7a0fb` ; arbre web `5f0855f6d6104061b908b724932ad0de36e9fabb` (≠ arbre repo). BUILD qualité `1ZMaGWpCa6piFE0cV_2MS` ; runtime DEV `qualify:start` pid 37849 · `127.0.0.1:3100` · smoke `/login` 200 · `SFIA_SOURCE_SHA=78ab76967…`. Finition précédente doc HEAD `17e72d1e492e4eb9580f9148f466e2bf4118b020`, code `d3e38c87783ab84df76a0a509db44d0b82251d62`. 154 tests ciblés PASS (dont PG attachment 7/7, `STUDIO_DEV_TEST_LOGIN=1`). PATCH `0.0.0-dev`, NO RELEASE, RECETTE non touchée, ATLAS-003 deferred. READY FOR CHATGPT TECHNICAL REVIEW — ATLAS-004 OPEN, N02 BLOCKED.
+
+## ÉTAT COURANT — 15/12/2026 — correctif continuité cognitive Atlas (finition post-revue)
+
+delivery_id ATLAS-COGNITIVE-CONTINUITY-FIX-FINISH-2026-12-15. Branche `fix/next-cognitive-production-continuity`, base `c4fdfe4b6ef1643b59e4e24c08fa0cca686596c4`. Candidat précédent : `9e58c012cf4d992c7ee7cbafc316624cdfa9ea09` (doc), code `c1407a99b45b9312b3c5a4edb1755d5ef54be001`. Finition : projection `allocationRole`, FinOps `nora.specialist_read`, traçabilité asTool specialist, `sourceEvidence` cardinalité/types, éligibilité rattachement uniforme, restitution interrupt plus factuelle. BUILD qualité `npm run build` → `1YzTYpzJXX-Pd1ko5zkdI` ; runtime DEV Turbopack distinct si servi. PATCH `0.0.0-dev`, NO RELEASE, RECETTE non touchée. ATLAS-003 deferred. SHA source HEAD=d3e38c87783ab84df76a0a509db44d0b82251d62, arbre web 339a3fad84421b87fdbcdc10e93a98a5f502e55a, BUILD qualité 1YzTYpzJXX-Pd1ko5zkdI, port 3100. READY FOR CHATGPT TECHNICAL REVIEW — ATLAS-004 OPEN."
+
 ## ÉTAT COURANT — 15/12/2026 — réception Morris et intégration Git autorisée
 
 **MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES** (15/12/2026). Candidat reçu inchangé : code `56381ab29dae428b164c3a04da5c59b9f88e84d3`, arbre web `8f333099a89d2e9980894cc84a4eb965c4cb90e1`, BUILD_ID `0-Rpg-Q32GoyN4SZztmNa`, schéma 033 sur DEV (:3100) et RECETTE (:3200). **INTEGRATION AUTHORIZED — MERGE PENDING** sous gates CI ; aucun merge prononcé dans cette entrée tant que la PR n’est pas qualifiée. Réserves cognitives Morris du 15/12 (proportionnalité des restitutions sur projets matures ; continuité LIVE Procura non établie — exit N08) : acceptées pour l’intégration, non diagnostiquées. Réserves techniques : B1/B2, C1, FIN-05, complétude financière, CONF-EXPORT, performance — registre inchangé. NOT MERGED. NO RELEASE.
@@ -7890,4 +8020,17 @@ Cette synchronisation ne modifie ni code ni RECETTE/STABLE, ne clôt pas les ré
 - **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
 - **Réserve** : observation SDK LIVE non prouvée. Run SCRIPTED non restauré après perte du processus. Collecte C4 et qualification C5 hors cycle. Comparaison graphique reportée à la RECETTE intégrée. Seize diagnostics TypeScript hors périmètre inchangés.
 - **Statut** : SHA et build consignés dans le Review Pack · C4 NON AUTORISÉ · C5 NON AUTORISÉ · LOT 1 NOT ACCEPTED · LOT 2 IN PROGRESS · NOT ADOPTED
+
+## DELIV-2026-12-17-ML5-D9-GIT-TRANSVERSE-ACCESS
+
+- **Date** : 2026-12-17
+- **Cycle** : 08 Delivery / Standard · R5 · ML5 · N07 correctif transverse D9
+- **Base** : `57307ce68fd1919a5b02d4f0723cb0de90503f8a`
+- **Branche** : `fix/next-git-native-capabilities` (commit candidat local, sans push projet sans GO Morris)
+- **Nature** : suppression des contrôles d'accès Git fondés sur `project_git_links` pour la lecture et les capacités natives ; résolution `owner/repository` ou identifiant interne ; découverte transverse via `authorized_repositories` ; rattachement contextuel uniquement ; décision Morris 17/12 intégrée ; aucune modification cognitive Nora
+- **Schéma** : 033 inchangé · aucune migration
+- **Build DEV** : reconstruit et servi sur 127.0.0.1:3100 (worktree git-native) · RECETTE préservée port 3200 / même source `57307ce68`
+- **Versioning** : 0.0.0-dev · NO RELEASE · STABLE NOT AVAILABLE
+- **Réserve** : qualification LIVE Atlas (efx/tcmd Atlas) non rejouée ; push branche projet et promotion RECETTE hors cycle
+- **Statut** : candidat DEV pour revue Morris · N07 BEHAVIOR NOT PROVEN · NOT ADOPTED
 

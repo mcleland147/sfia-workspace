@@ -6,10 +6,13 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   authorizedRepositories,
+  conversationTurnCommands,
+  conversations,
   documentPublicationRefs,
   documentRevisions,
   documents,
   effectAttempts,
+  messages,
   integrationAuthorizations,
   observedGitFacts,
   pilots,
@@ -26,6 +29,7 @@ import {
 import { OAuthConcurrencyBarrier } from "@/domains/integrations/oauth-concurrency-barrier";
 import { sealSecret } from "@/lib/token-crypto";
 import { attachRepositoryToProject } from "@/domains/integrations/project-link-service";
+import { resolveGitHubProvider } from "@/domains/integrations/github-provider";
 import { readGitFile } from "@/domains/integrations/resource-service";
 import {
   getScriptedMutationCounts,
@@ -38,6 +42,9 @@ import {
   scriptedSetPrMarker,
 } from "@/domains/integrations/scripted-github-provider";
 import { classifyPublicationPath } from "@/domains/integrations/path-policy";
+import { publishDocumentRevisionThroughD7 } from "@/domains/integrations/publication-native-bridge";
+import { admitConversationalPublicationMandate } from "@/domains/conversation/conversation-publication-authority";
+import { gitNativePublicationCorrelationKey } from "@/domains/conversation/mission-continuity";
 import {
   authorizeMerge,
   authorizePublication,
@@ -333,12 +340,12 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
     expect(getScriptedMutationCounts(pilotId).createBranch).toBe(0);
   });
 
-  it("B2: correlationKey payload mismatch conflicts", async () => {
+  it("B2: correlationKey payload mismatch on PREPARED supersede then reprepare", async () => {
     const { pilotId, projectId, preparationId } = await seedProject("git-b2m");
     const { repoId } = await connectAndAttach(pilotId, projectId);
     const { documentId, revisionId } = await availableDoc(pilotId, preparationId, "B2m");
     const key = newId("ck");
-    await preparePublication({
+    const first = await preparePublication({
       pilotId,
       projectId,
       documentId,
@@ -348,18 +355,22 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
       targetBranch: "main",
       correlationKey: key,
     });
-    await expect(
-      preparePublication({
-        pilotId,
-        projectId,
-        documentId,
-        revisionId,
-        repositoryId: repoId,
-        targetPath: "docs/other.md",
-        targetBranch: "main",
-        correlationKey: key,
-      }),
-    ).rejects.toMatchObject({ code: "CONFLICT" });
+    const second = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/other.md",
+      targetBranch: "main",
+      correlationKey: key,
+    });
+    expect(second.attemptId).not.toBe(first.attemptId);
+    expect(second.plan.targetPath).toBe("docs/other.md");
+    const superseded = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, first.attemptId)).limit(1)
+    )[0]!;
+    expect(superseded.correlationKey).toContain("#superseded-");
   });
 
   it("B3/AT-13: merge bound to publication attempt; arbitrary PR refused", async () => {
@@ -620,22 +631,21 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
-  it("AT-17/B5: technical and traversal paths refused", async () => {
+  it("AT-17/B5: traversal and secret paths refused; native paths allowed", async () => {
     const denied = [
       "docs/../src/secret.md",
       "docs/%2e%2e/src/secret.md",
-      "docs/secret-notes.md",
-      "docs/.env.local.md",
       "docs/x/../../.github/workflows/x.md",
-      "docs/Dockerfile.md",
-      ".github/workflows/ci.md",
-      "src/README.md",
-      "README.md",
     ];
     for (const p of denied) {
       expect(classifyPublicationPath(p).allowed, p).toBe(false);
     }
     expect(classifyPublicationPath("docs/architecture.md").allowed).toBe(true);
+    expect(classifyPublicationPath("README.md").allowed).toBe(true);
+    expect(
+      classifyPublicationPath("atlas/architecture/dossier-architecture-fonctionnelle/v2.md").allowed,
+    ).toBe(true);
+    expect(classifyPublicationPath(".github/workflows/ci.md").allowed).toBe(true);
 
     const { pilotId, projectId, preparationId } = await seedProject("git-path");
     const { repoId } = await connectAndAttach(pilotId, projectId);
@@ -3480,6 +3490,315 @@ describe("PostgreSQL ML4 publication integrity T01–T20 (SCRIPTED)", () => {
     const refs = await pubRefs(prepared.attemptId);
     expect(refs).toHaveLength(1);
     expect(refs[0]!.headSha).not.toBe(prepared.plan.baseSha);
+  });
+
+  it("T02b: nouvelle branche distincte sans PR implicite", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("t02-nopr");
+    const prepared = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/t02.md",
+      targetBranch: "main",
+      publicationBranch: "sfia/pub-t02-nopr",
+      openPullRequest: false,
+      correlationKey: newId("t02"),
+    });
+    expect(prepared.plan.steps).toEqual(["CREATE_BRANCH", "PUBLISH_FILE"]);
+    await authzPub(pilotId, projectId, prepared);
+    resetScriptedMutationCounts(pilotId);
+    const done = await dispatchPublication({
+      pilotId,
+      projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(done.status).toBe("COMPLETED");
+    expect(getScriptedMutationCounts(pilotId).createPR).toBe(0);
+  });
+
+  it("T12b: publication directe sur branche existante — sans CREATE_BRANCH ni PR", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("t12b-direct");
+    const branch = "main";
+    const prepared = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/t12b.md",
+      targetBranch: branch,
+      publicationBranch: branch,
+      openPullRequest: false,
+      correlationKey: newId("t12b"),
+    });
+    expect(prepared.plan.steps).toEqual(["PUBLISH_FILE"]);
+    expect(prepared.plan.publicationBranch).toBe(branch);
+    expect(prepared.plan.targetBranch).toBe(branch);
+    await authzPub(pilotId, projectId, prepared);
+    resetScriptedMutationCounts(pilotId);
+    const done = await dispatchPublication({
+      pilotId,
+      projectId,
+      attemptId: prepared.attemptId,
+    });
+    expect(done.status).toBe("COMPLETED");
+    expect(done.prNumber).toBeNull();
+    expect(getScriptedMutationCounts(pilotId).createBranch).toBe(0);
+    expect(getScriptedMutationCounts(pilotId).putFileContents).toBe(1);
+    expect(getScriptedMutationCounts(pilotId).createPR).toBe(0);
+    const refs = await pubRefs(prepared.attemptId);
+    expect(refs).toHaveLength(1);
+    expect(refs[0]!.status).toBe("COMMITTED");
+    expect(refs[0]!.prNumber).toBeNull();
+  });
+
+  it("N08-A01: git_native branch sans head + mandat conversationnel → COMPLETED sur branche qualifiée", async () => {
+    const { pilotId, projectId, preparationId, repoId, documentId, revisionId } =
+      await seedPub("n08-a01");
+    const branch = "docs/atlas-documentation";
+    const fullName = "acme/docs-projet";
+    const provider = resolveGitHubProvider();
+    const mainSha = await provider.getRefSha(pilotId, fullName, "main");
+    await provider.createBranch(pilotId, fullName, branch, mainSha);
+    const clientTurnKey = newId("turn-n08");
+    const conversationId = newId("conv");
+    await db.insert(conversations).values({
+      id: conversationId,
+      preparationId,
+      projectId,
+      ownerPilotId: pilotId,
+    });
+    const userMessageId = newId("msg");
+    const userStatement =
+      "Publie la révision sur docs/atlas-documentation — je t'autorise à exécuter la publication.";
+    await db.insert(messages).values({
+      id: userMessageId,
+      conversationId,
+      role: "user",
+      content: userStatement,
+      status: "COMPLETE",
+      ordinal: 1,
+    });
+    await db.insert(conversationTurnCommands).values({
+      id: newId("tcmd"),
+      conversationId,
+      ownerPilotId: pilotId,
+      clientTurnKey,
+      userMessageId,
+      requestFingerprint: clientTurnKey,
+      operationId: newId("op"),
+      status: "COMPLETE",
+      ownerToken: newId("own"),
+    });
+
+    const correlationKey = gitNativePublicationCorrelationKey({
+      clientTurnKey,
+      documentId,
+      revisionId,
+      targetPath: "atlas/n08-a01.md",
+    });
+    const bridgePrep = await publishDocumentRevisionThroughD7({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "atlas/n08-a01.md",
+      targetBranch: branch,
+      publicationBranch: null,
+      openPullRequest: false,
+      correlationKey,
+    });
+    expect(bridgePrep.phase).toBe("PREPARED");
+    expect(bridgePrep.publicationBranch).toBe(branch);
+
+    resetScriptedMutationCounts(pilotId);
+    const mandate = await admitConversationalPublicationMandate({
+      pilotId,
+      projectId,
+      attemptId: bridgePrep.attemptId,
+      userMessageId,
+      userStatement,
+      clientTurnKey,
+      missionClientIntentKey: clientTurnKey,
+      qualifiedPath: "atlas/n08-a01.md",
+      qualifiedBranch: branch,
+      wantsPublishFromQual: true,
+      conditionStatus: "NONE",
+      autoResumeMission: false,
+    });
+    expect(mandate.authorized).toBe(true);
+    expect(mandate.decisionId).toBeTruthy();
+
+    const done = await dispatchPublication({
+      pilotId,
+      projectId,
+      attemptId: bridgePrep.attemptId,
+    });
+    expect(done.status).toBe("COMPLETED");
+    expect(getScriptedMutationCounts(pilotId).createBranch).toBe(0);
+    expect(getScriptedMutationCounts(pilotId).createPR).toBe(0);
+    const refs = await pubRefs(bridgePrep.attemptId);
+    expect(refs).toHaveLength(1);
+    expect(refs[0]!.status).toBe("COMMITTED");
+    expect(refs[0]!.targetBranch).toBe(branch);
+  });
+
+  it("N08-A11: reprepare PREPARED incompatible — supersede puis nouvelle préparation", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("n08-a11");
+    const corr = newId("n08-a11-corr");
+    const wrong = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/n08-a11.md",
+      targetBranch: "main",
+      correlationKey: corr,
+    });
+    expect(wrong.status).toBe("PREPARED");
+    expect(wrong.plan.publicationBranch.startsWith("sfia/pub-")).toBe(true);
+
+    const fixed = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/n08-a11.md",
+      targetBranch: "main",
+      publicationBranch: "main",
+      openPullRequest: false,
+      correlationKey: corr,
+    });
+    expect(fixed.status).toBe("PREPARED");
+    expect(fixed.plan.steps).toEqual(["PUBLISH_FILE"]);
+    expect(fixed.plan.publicationBranch).toBe("main");
+    expect(fixed.attemptId).not.toBe(wrong.attemptId);
+
+    const superseded = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, wrong.attemptId)).limit(1)
+    )[0]!;
+    expect(superseded.correlationKey).toContain("#superseded-");
+    expect(superseded.status).toBe("SUPERSEDED");
+    await expect(authzPub(pilotId, projectId, wrong)).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("N08-A17: deux publications du même tour gardent des corrélations distinctes", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("n08-a17");
+    const turn = newId("turn-a17");
+    const first = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/a17-one.md",
+      targetBranch: "main",
+      publicationBranch: "main",
+      openPullRequest: false,
+      correlationKey: gitNativePublicationCorrelationKey({
+        clientTurnKey: turn,
+        documentId,
+        revisionId,
+        targetPath: "docs/a17-one.md",
+      }),
+    });
+    const second = await preparePublication({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/a17-two.md",
+      targetBranch: "main",
+      publicationBranch: "main",
+      openPullRequest: false,
+      correlationKey: gitNativePublicationCorrelationKey({
+        clientTurnKey: turn,
+        documentId,
+        revisionId,
+        targetPath: "docs/a17-two.md",
+      }),
+    });
+    expect(first.attemptId).not.toBe(second.attemptId);
+    expect(first.status).toBe("PREPARED");
+    expect(second.status).toBe("PREPARED");
+  });
+
+  it("N08-A19: préparations concurrentes — une corrélation active, historique SUPERSEDED", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("n08-a19");
+    const corr = newId("n08-a19");
+    const settled = await Promise.allSettled([
+      preparePublication({
+        pilotId,
+        projectId,
+        documentId,
+        revisionId,
+        repositoryId: repoId,
+        targetPath: "docs/a19-a.md",
+        targetBranch: "main",
+        correlationKey: corr,
+      }),
+      preparePublication({
+        pilotId,
+        projectId,
+        documentId,
+        revisionId,
+        repositoryId: repoId,
+        targetPath: "docs/a19-b.md",
+        targetBranch: "main",
+        correlationKey: corr,
+      }),
+    ]);
+    const rows = await db
+      .select()
+      .from(effectAttempts)
+      .where(and(eq(effectAttempts.pilotId, pilotId), eq(effectAttempts.projectId, projectId)));
+    const active = rows.filter((row) => row.correlationKey === corr);
+    expect(active).toHaveLength(1);
+    expect(active[0]!.status).toBe("PREPARED");
+    const superseded = rows.filter((row) => row.status === "SUPERSEDED");
+    expect(
+      superseded.length + settled.filter((item) => item.status === "rejected").length,
+    ).toBeGreaterThan(0);
+    if (superseded[0]) {
+      await expect(
+        authzPub(pilotId, projectId, { attemptId: superseded[0].id }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+    }
+  });
+
+  it("N08-A20: destination main explicite sans branche générée", async () => {
+    const { pilotId, projectId, repoId, documentId, revisionId } = await seedPub("n08-a20");
+    const prepared = await publishDocumentRevisionThroughD7({
+      pilotId,
+      projectId,
+      documentId,
+      revisionId,
+      repositoryId: repoId,
+      targetPath: "docs/a20.md",
+      targetBranch: "main",
+      publicationBranch: null,
+      openPullRequest: null,
+      correlationKey: gitNativePublicationCorrelationKey({
+        clientTurnKey: newId("turn-a20"),
+        documentId,
+        revisionId,
+        targetPath: "docs/a20.md",
+      }),
+    });
+    expect(prepared.phase).toBe("PREPARED");
+    expect(prepared.publicationBranch).toBe("main");
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, prepared.attemptId)).limit(1)
+    )[0]!;
+    const plan = JSON.parse(row.planJson) as PublicationPlan;
+    expect(plan.steps).toEqual(["PUBLISH_FILE"]);
+    expect(plan.publicationBranch.startsWith("sfia/pub-")).toBe(false);
   });
 
   it("T13: timeout/lost ACK — succès seulement si effet réellement prouvé", async () => {

@@ -57,6 +57,7 @@ import {
   assertPlanPublicationSteps,
   assertPublicationEffectProof,
   qualifyPlanEffectProviderMode,
+  resolvePublicationBinding,
   resolvePublicationSteps,
 } from "./publication-steps";
 
@@ -72,36 +73,13 @@ async function assertProject(pilotId: string, projectId: string) {
 }
 
 async function loadRepoContext(pilotId: string, projectId: string, repositoryId: string) {
-  const link = (
-    await db
-      .select()
-      .from(projectGitLinks)
-      .where(
-        and(
-          eq(projectGitLinks.projectId, projectId),
-          eq(projectGitLinks.repositoryId, repositoryId),
-          eq(projectGitLinks.pilotId, pilotId),
-          eq(projectGitLinks.status, "ATTACHED"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!link) throw new StudioError("ACCESS_DENIED", "Dépôt non rattaché");
-
-  const repo = (
-    await db
-      .select()
-      .from(authorizedRepositories)
-      .where(
-        and(
-          eq(authorizedRepositories.id, repositoryId),
-          eq(authorizedRepositories.pilotId, pilotId),
-          eq(authorizedRepositories.status, "ACTIVE"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!repo) throw new StudioError("ACCESS_DENIED", "Dépôt inactif");
+  const { resolvePilotGitRepository } = await import("@/domains/integrations/resource-service");
+  const resolved = await resolvePilotGitRepository({
+    pilotId,
+    projectId,
+    repositoryRef: repositoryId,
+  });
+  const repo = resolved.repo;
 
   const authz = (
     await db
@@ -800,28 +778,23 @@ export async function preparePublication(input: {
   publicationBranch?: string | null;
   correlationKey: string;
   steps?: PublicationStep[] | null;
+  openPullRequest?: boolean | null;
 }) {
   await assertProject(input.pilotId, input.projectId);
-  const steps = resolvePublicationSteps(input.steps);
+  let binding = resolvePublicationBinding({
+    correlationKey: input.correlationKey,
+    targetBranch: input.targetBranch,
+    publicationBranch: input.publicationBranch,
+    steps: input.steps,
+    openPullRequest: input.openPullRequest,
+  });
+  const targetBranch = binding.targetBranch;
+  let steps = [...binding.steps];
   const policy = classifyPublicationPath(input.targetPath);
   if (!policy.allowed || !policy.normalizedPath) {
     throw new StudioError("ACCESS_DENIED", `Chemin refusé: ${policy.reason}`, { exposeMessage: true });
   }
   const targetPath = policy.normalizedPath;
-
-  const prior = (
-    await db
-      .select()
-      .from(effectAttempts)
-      .where(
-        and(
-          eq(effectAttempts.pilotId, input.pilotId),
-          eq(effectAttempts.projectId, input.projectId),
-          eq(effectAttempts.correlationKey, input.correlationKey),
-        ),
-      )
-      .limit(1)
-  )[0];
 
   const { preparationId } = await assertDocumentForProject(
     input.pilotId,
@@ -850,13 +823,31 @@ export async function preparePublication(input: {
     input.repositoryId,
   );
   const provider = resolveGitHubProvider();
-  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, input.targetBranch);
+  const publicationBranchCandidate = binding.publicationBranch;
+  if (
+    input.openPullRequest === true &&
+    publicationBranchCandidate !== targetBranch &&
+    steps.includes("CREATE_BRANCH")
+  ) {
+    try {
+      await provider.getRefSha(input.pilotId, repo.fullName, publicationBranchCandidate);
+      steps = ["PUBLISH_FILE", "OPEN_PR"];
+      binding = { ...binding, publicationBranch: publicationBranchCandidate };
+    } catch (e) {
+      const code =
+        e && typeof e === "object" && "code" in e ? String((e as { code: string }).code) : "";
+      if (code !== "NOT_FOUND") throw e;
+    }
+  }
+
+  const inspectionBaseRef = steps.includes("CREATE_BRANCH") ? targetBranch : binding.publicationBranch;
+  const baseSha = await provider.getRefSha(input.pilotId, repo.fullName, inspectionBaseRef);
   const revisionFp = revisionContentFingerprint(rev.contentMarkdown);
   const inspection = await buildInspection({
     pilotId: input.pilotId,
     fullName: repo.fullName,
     targetPath,
-    baseRef: input.targetBranch,
+    baseRef: inspectionBaseRef,
     baseSha,
     revisionId: input.revisionId,
     revisionFingerprint: revisionFp,
@@ -865,8 +856,9 @@ export async function preparePublication(input: {
 
   const resolvedBranch = resolvePublicationBranchName({
     correlationKey: input.correlationKey,
-    targetBranch: input.targetBranch,
-    publicationBranch: input.publicationBranch,
+    targetBranch,
+    publicationBranch: binding.publicationBranch,
+    allowHeadEqualsTarget: !steps.includes("CREATE_BRANCH"),
   });
   if (!resolvedBranch.ok) {
     throw new StudioError(
@@ -890,9 +882,9 @@ export async function preparePublication(input: {
     actorLogin: authz.accountLogin,
     permissions,
     targetPath,
-    targetBranch: input.targetBranch,
+    targetBranch,
     publicationBranch,
-    baseRef: input.targetBranch,
+    baseRef: inspectionBaseRef,
     baseSha,
     revisionFingerprint: revisionFp,
     contentMarkdown: rev.contentMarkdown,
@@ -902,39 +894,122 @@ export async function preparePublication(input: {
   };
   const fingerprint = publicationEffectFingerprint(plan);
 
-  if (prior) {
-    if (prior.fingerprint !== fingerprint) {
+  try {
+    return await db.transaction(async (tx) => {
+      const current = (
+        await tx
+          .select()
+          .from(effectAttempts)
+          .where(
+            and(
+              eq(effectAttempts.pilotId, input.pilotId),
+              eq(effectAttempts.projectId, input.projectId),
+              eq(effectAttempts.correlationKey, input.correlationKey),
+            ),
+          )
+          .limit(1)
+      )[0];
+
+      if (current) {
+        if (current.fingerprint === fingerprint) {
+          return {
+            attemptId: current.id,
+            status: current.status,
+            idempotent: true as const,
+            fingerprint: current.fingerprint,
+            plan: JSON.parse(current.planJson) as PublicationPlan,
+            pathPolicy: policy,
+          };
+        }
+        if (current.status !== "PREPARED") {
+          throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
+            exposeMessage: true,
+          });
+        }
+        const supersededKey = `${current.correlationKey}#superseded-${current.id}`;
+        const released = await tx
+          .update(effectAttempts)
+          .set({
+            correlationKey: supersededKey,
+            status: "SUPERSEDED",
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(effectAttempts.id, current.id),
+              eq(effectAttempts.status, "PREPARED"),
+              eq(effectAttempts.fingerprint, current.fingerprint),
+            ),
+          )
+          .returning({ id: effectAttempts.id });
+        if (released.length === 0) {
+          throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
+            exposeMessage: true,
+          });
+        }
+      }
+
+      const attemptId = newId("efx");
+      const now = new Date();
+      await tx.insert(effectAttempts).values({
+        id: attemptId,
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        kind: "GIT_PUBLICATION",
+        status: "PREPARED",
+        correlationKey: input.correlationKey,
+        fingerprint,
+        planJson: JSON.stringify(plan),
+        resultJson: JSON.stringify({ policy }),
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      return { attemptId, status: "PREPARED" as const, fingerprint, plan, pathPolicy: policy };
+    });
+  } catch (e) {
+    if (e instanceof StudioError) throw e;
+    if (isUniqueViolation(e)) {
+      const again = (
+        await db
+          .select()
+          .from(effectAttempts)
+          .where(
+            and(
+              eq(effectAttempts.pilotId, input.pilotId),
+              eq(effectAttempts.projectId, input.projectId),
+              eq(effectAttempts.correlationKey, input.correlationKey),
+            ),
+          )
+          .limit(1)
+      )[0];
+      if (again && again.fingerprint === fingerprint) {
+        return {
+          attemptId: again.id,
+          status: again.status,
+          idempotent: true as const,
+          fingerprint: again.fingerprint,
+          plan: JSON.parse(again.planJson) as PublicationPlan,
+          pathPolicy: policy,
+        };
+      }
       throw new StudioError("CONFLICT", "PAYLOAD_MISMATCH pour correlationKey", {
         exposeMessage: true,
       });
     }
-    return {
-      attemptId: prior.id,
-      status: prior.status,
-      idempotent: true as const,
-      fingerprint: prior.fingerprint,
-      plan: JSON.parse(prior.planJson) as PublicationPlan,
-      pathPolicy: policy,
-    };
+    throw e;
   }
+}
 
-  const attemptId = newId("efx");
-  const now = new Date();
-  await db.insert(effectAttempts).values({
-    id: attemptId,
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    kind: "GIT_PUBLICATION",
-    status: "PREPARED",
-    correlationKey: input.correlationKey,
-    fingerprint,
-    planJson: JSON.stringify(plan),
-    resultJson: JSON.stringify({ policy }),
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  return { attemptId, status: "PREPARED" as const, fingerprint, plan, pathPolicy: policy };
+function isUniqueViolation(e: unknown): boolean {
+  const seen = new Set<unknown>();
+  let current: unknown = e;
+  while (current && typeof current === "object" && !seen.has(current)) {
+    seen.add(current);
+    if ("code" in current && String((current as { code: unknown }).code) === "23505") return true;
+    current = "cause" in current ? (current as { cause: unknown }).cause : null;
+  }
+  return false;
 }
 
 export async function authorizePublication(input: {

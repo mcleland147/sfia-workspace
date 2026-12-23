@@ -29,7 +29,7 @@ export function realizationBilanDraft(input: {
     version,
     status,
     "",
-    "Appuie-toi sur le contrat autorisé et les restitutions disponibles pour analyser les résultats de cette réalisation.",
+    "Établis une appréciation argumentée de cette réalisation.",
   ].join("\n");
 }
 

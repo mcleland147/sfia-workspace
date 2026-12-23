@@ -1,0 +1,64 @@
+{
+  "cycle": "R5/ML5 batched realization reads",
+  "date": "2026-12-18",
+  "parentCandidate": "8879bc1b608fad497e005d2a943357f5c4adec3f",
+  "database": "sfia_next_e2e",
+  "github": "scripted",
+  "comparison": "2026-12-18-completion",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "1ca2dd03bd88a94a24549b40bc0869176954bc24e6e241b19adfd749e20bb3f0",
+      "bytes": 336
+    },
+    {
+      "path": "benchmark-raw.json",
+      "sha256": "76b3088dbf2537396738cc477f133b9ebb5c11e7621b6c417f145db21eb66981",
+      "bytes": 4375190
+    },
+    {
+      "path": "benchmark-summary.json",
+      "sha256": "a30c7de4daf356ac0b9aea70eb9e412fb6adc11c43128bc7b7701bfc05ca28dd",
+      "bytes": 2578
+    },
+    {
+      "path": "context-equivalence.json",
+      "sha256": "16dd55a2cc7cac5d72321ef8bf570dee32b054b4f0d304579fabd6ad04315e24",
+      "bytes": 256
+    },
+    {
+      "path": "data-extracts.json",
+      "sha256": "9ed35fa9fa1028a133017fe97a884c43d55e63570d52309360c5cb227178d54c",
+      "bytes": 234
+    },
+    {
+      "path": "dataset-profile.json",
+      "sha256": "50f1593fd7bdf02c6f1c20c446548b1cc7c2a52ae0c788370cdac41f29cffc1e",
+      "bytes": 1967
+    },
+    {
+      "path": "resolution-metrics.json",
+      "sha256": "c4fc0f6a83d477d41f23066f877c36702aba95e6dd5db575456d7c639b71b19e",
+      "bytes": 160887
+    },
+    {
+      "path": "security-results.json",
+      "sha256": "41ea628a13df7e9635803a19411a74f3ea6ef5e63af5ccdbd0a457a45886f9f9",
+      "bytes": 655
+    },
+    {
+      "path": "sql-plans.json",
+      "sha256": "5eedae7530da4a4abdf64eb4e582e83270dcaeb7ea36559302150d4a230604b2",
+      "bytes": 1630
+    },
+    {
+      "path": "test-results.json",
+      "sha256": "b999d270d18ab1c4bdafb7b6d5ad30f5e6fe690dd9ca307f40aa9275aa512b8f",
+      "bytes": 251
+    }
+  ],
+  "limitations": [
+    "GitHub is scripted.",
+    "Final commit SHA is the commit that contains this manifest."
+  ]
+}

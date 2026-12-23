@@ -5,7 +5,6 @@ import {
   governanceRestrictions,
   humanDecisions,
   integrationAuthorizations,
-  projectGitLinks,
 } from "@/db/schema";
 import { evaluateCurrentAuthority } from "@/domains/decisions/authority";
 import type { AuthorityRestriction } from "@/domains/decisions/types";
@@ -165,36 +164,13 @@ export async function assertCurrentGitAuthority(ctx: CurrentGitAuthorityContext)
     throw new StudioError("ACCESS_DENIED", "Acteur GitHub non attribuable pour écriture");
   }
 
-  const link = (
-    await db
-      .select()
-      .from(projectGitLinks)
-      .where(
-        and(
-          eq(projectGitLinks.projectId, ctx.projectId),
-          eq(projectGitLinks.repositoryId, ctx.repositoryId),
-          eq(projectGitLinks.pilotId, ctx.pilotId),
-          eq(projectGitLinks.status, "ATTACHED"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!link) throw new StudioError("ACCESS_DENIED", "Dépôt non rattaché au projet");
-
-  const repo = (
-    await db
-      .select()
-      .from(authorizedRepositories)
-      .where(
-        and(
-          eq(authorizedRepositories.id, ctx.repositoryId),
-          eq(authorizedRepositories.pilotId, ctx.pilotId),
-          eq(authorizedRepositories.status, "ACTIVE"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  if (!repo) throw new StudioError("ACCESS_DENIED", "Dépôt inactif ou retiré");
+  const { resolvePilotGitRepository } = await import("@/domains/integrations/resource-service");
+  const resolved = await resolvePilotGitRepository({
+    pilotId: ctx.pilotId,
+    projectId: ctx.projectId,
+    repositoryRef: ctx.repositoryId,
+  });
+  const repo = resolved.repo;
   if (repo.authorizationId !== ctx.authorizationId) {
     throw new StudioError("REQUIRES_REQUALIFICATION", "Autorisation dépôt incohérente");
   }

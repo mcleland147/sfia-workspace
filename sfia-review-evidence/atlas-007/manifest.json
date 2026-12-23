@@ -1,0 +1,12 @@
+{
+  "delivery_id": "ATLAS-GIT-CAPITALISATION-FINAL-20261216",
+  "source_sha": "a70fcb6c1f0ca8a3a584de9fcfd8a9e11046c3a9",
+  "review_branch": "sfia/review-atlas-007-dev-20261216-final",
+  "recette_build_id": "UCNiZ_XNCEfUsNgBIYwdL",
+  "recette_port": 3200,
+  "schema": "033",
+  "backup_dump": "recette-pre-atlas-git-cap-a70fcb6c1-20261216T173200Z.dump",
+  "backup_sha256": "b30cfffe7ed910da351dc8dc1f229eea3dbbd371e3e9d085b19ac9f5d750798a",
+  "previous_recette_sha": "dea88e489d082ebcb68a5d1204a408dcb8af4068",
+  "previous_recette_build_id": "tVc2L6H_8zUojuf9J1Diq"
+}

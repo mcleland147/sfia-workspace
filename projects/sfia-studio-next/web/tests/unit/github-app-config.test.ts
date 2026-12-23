@@ -175,7 +175,7 @@ describe("github-app-config", () => {
     expect(() => resolveStudioGithubAppLane()).toThrow(/STUDIO_LANE invalide/);
   });
 
-  it("assertGitHubAppEnvMatchesLane rejects arbitrary allowlist override", () => {
+  it("does not reject a repository outside the historical sandbox name", () => {
     expect(() =>
       assertGitHubAppEnvMatchesLane({
         lane: "DEV",
@@ -183,7 +183,7 @@ describe("github-app-config", () => {
         installationId: GITHUB_APP_LANE_PROFILES.DEV.installationId,
         allowedFullName: "other/repo",
       }),
-    ).toThrow(/GITHUB_APP_ALLOWED_REPO inattendu/);
+    ).not.toThrow();
   });
 
   it("WRITE allowlist stays empty when env absent (READ never implies WRITE)", () => {

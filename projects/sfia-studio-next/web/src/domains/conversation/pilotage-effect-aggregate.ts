@@ -282,6 +282,8 @@ export type TurnKnowledgeEffect = {
   /** Owner subject/acquis/open_point id only when actually returned. */
   ownerRef?: string | null;
   proposalKind?: string | null;
+  /** Journal subject title when attested by the owner proposal (never inferred from Nora prose). */
+  subjectTitle?: string | null;
 };
 
 export function knowledgeEffectFromCapitalisation(input: {
@@ -289,6 +291,7 @@ export function knowledgeEffectFromCapitalisation(input: {
   status: string;
   proposalKind?: string | null;
   ownerRef?: string | null;
+  subjectTitle?: string | null;
   reason?: string | null;
   reasonCode?: string | null;
   attempted?: boolean;
@@ -302,6 +305,7 @@ export function knowledgeEffectFromCapitalisation(input: {
     reason: input.reason ?? null,
     ownerRef: input.ownerRef ?? null,
     proposalKind: input.proposalKind ?? null,
+    subjectTitle: input.subjectTitle?.trim() ? input.subjectTitle.trim().slice(0, 120) : null,
   };
 }
 

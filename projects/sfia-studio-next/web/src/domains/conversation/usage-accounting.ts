@@ -1675,6 +1675,7 @@ export async function recordSpecialistRunUsage(input: {
   conversationId?: string | null;
   turnId?: string | null;
   cognitiveWorkId?: string | null;
+  segmentIndex?: number | null;
   parentInvocationId?: string | null;
   parentGenerationId?: string | null;
   operationId?: string | null;
@@ -1699,6 +1700,7 @@ export async function recordSpecialistRunUsage(input: {
     conversationId: input.conversationId,
     turnId: input.turnId,
     cognitiveWorkId: input.cognitiveWorkId,
+    segmentIndex: input.segmentIndex ?? null,
     operationId: input.operationId,
     parentOperationId: input.parentGenerationId,
     correlationLimits: ["SPECIALIST_SCOPE"],

@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "id": "absent-availability",
+      "expected": "one resolution load, no access walk",
+      "observed": "loads 1 reuses 0",
+      "verdict": "PASS",
+      "test": "stops availability before access checks when no canonical bilan exists"
+    },
+    {
+      "id": "sdk-after-content",
+      "expected": "SDK piece stays restricted even if the content piece of the same attempt is allowed",
+      "observed": "restricted in both orders",
+      "verdict": "PASS",
+      "test": "keeps an SDK piece restricted after a content piece on the same attempt"
+    },
+    {
+      "id": "phase-isolation",
+      "expected": "a new phase does not reuse the previous verdict",
+      "observed": "unit test request-resolution-phase",
+      "verdict": "PASS"
+    }
+  ]
+}

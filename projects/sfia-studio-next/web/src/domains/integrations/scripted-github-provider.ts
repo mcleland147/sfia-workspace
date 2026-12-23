@@ -783,7 +783,20 @@ class ScriptedGitHubProvider implements GitHubProvider {
       statusCoverage: "COMPLETE" as const,
       statusNote:
         "SCRIPTED status — mergeability ≠ autorisation D6. Protections/rulesets non simulées ici.",
+      legacyCombinedPendingWithoutStatuses: false,
+      interpretationNote:
+        "SCRIPTED — check runs et commit statuses distincts, sans hiérarchie. mergeable ≠ autorisation du Pilote.",
     };
+  }
+
+  async nativeGit(input: {
+    pilotId: string;
+    fullName: string;
+    operation: import("./native-git-operations").NativeGitOperation;
+    params: Record<string, unknown>;
+  }) {
+    const { runScriptedNativeGit } = await import("./native-git-operations");
+    return runScriptedNativeGit(input);
   }
 }
 

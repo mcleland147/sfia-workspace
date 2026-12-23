@@ -25,8 +25,23 @@ export function interruptionActivityNotice(
   if (/ATTACHMENT_CLARIFY/.test(n)) {
     return "Plusieurs travaux restent ouverts. Le choix se fait parmi les propositions affichées. Nora n'a pas rédigé cette indication.";
   }
-  if (/PROVIDER_SCHEMA_OR_OUTPUT|QUALIFICATION_/.test(n)) {
+  if (/TECHNICAL_SEGMENT_BOUNDARY/.test(n)) {
+    return "La qualification structurée n'a pas pu être achevée pour ce segment. La suite de la conduite s'est interrompue côté Studio ; reprenez ou choisissez une autre poursuite si proposée.";
+  }
+  if (/QUALIFICATION_REPLY_EMPTY|REPLY_EMPTY/.test(n)) {
+    return "Nora n'a produit aucune restitution exploitable pour ce tour. Aucune réponse n'a été écrite à sa place.";
+  }
+  if (/QUALIFICATION_REPLY_WHITESPACE_ONLY|REPLY_WHITESPACE_ONLY/.test(n)) {
+    return "La restitution structurée était vide. Aucune réponse n'a été écrite à la place de Nora.";
+  }
+  if (/zod_path:|validation_hint:/.test(n) || /PROVIDER_SCHEMA_OR_OUTPUT/.test(n)) {
+    return "La sortie structurée n'a pas pu être validée pour ce tour. Aucune réponse n'a été écrite à la place de Nora.";
+  }
+  if (/QUALIFICATION_/.test(n)) {
     return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
+  }
+  if (/restitution_reserve|ProviderEmissionRefused|RESTITUTION_RESERVE/.test(n)) {
+    return "La limite de restitution de ce travail est atteinte. Aucune nouvelle génération n'a été lancée sur la même enveloppe ; vous pouvez reprendre avec une poursuite explicite.";
   }
   if (/max_turns|SEGMENT_MAX_TURNS/.test(n)) {
     return "Nora a atteint le plafond de tours de sa conduite. Vous pouvez reprendre votre échange.";

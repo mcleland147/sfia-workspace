@@ -78,11 +78,85 @@ describe("git text page", () => {
     if (!fitted.ok) return;
     expect(JSON.stringify(fitted.payload).length).toBe(fitted.charsCharged);
     expect(fitted.charsCharged).toBeLessThanOrEqual(180);
+    expect(String(fitted.payload.excerpt).length).toBeGreaterThan(0);
     expect(String(fitted.payload.excerpt).length).toBeLessThan(500);
+    expect((fitted.payload as { charsReturned: number }).charsReturned).toBeGreaterThan(0);
+  });
+
+  it("returns a useful prefix for 4 000 quotes inside a 1 200 char envelope", () => {
+    const quoted = `"`.repeat(4_000);
+    const fitted = fitGitTextReturn({
+      remainingChars: 1_200,
+      excerpt: quoted,
+      compose: (excerpt) => ({
+        status: "AVAILABLE",
+        contentKind: "text",
+        excerpt,
+        charOffset: 0,
+        charsReturned: excerpt.length,
+        totalChars: quoted.length,
+        nextCharOffset: excerpt.length < quoted.length ? excerpt.length : null,
+        provenance: {
+          blobSha: "a".repeat(40),
+          commitSha: "b".repeat(40),
+          commitShaVerified: true,
+        },
+        coverage: excerpt.length >= quoted.length ? "COMPLETE" : "PARTIAL",
+      }),
+    });
+    expect(fitted.ok).toBe(true);
+    if (!fitted.ok) return;
+    const payload = fitted.payload as {
+      excerpt: string;
+      charsReturned: number;
+      nextCharOffset: number | null;
+      charsCharged: number;
+    };
+    expect(payload.charsReturned).toBeGreaterThan(0);
+    expect(payload.excerpt.length).toBe(payload.charsReturned);
+    expect(payload.nextCharOffset).toBeGreaterThan(0);
+    expect(payload.charsCharged).toBe(JSON.stringify(fitted.payload).length);
+    expect(payload.charsCharged).toBeLessThanOrEqual(1_200);
   });
 
   it("refuses an offset past the file and a budget that cannot return a page", () => {
     expect(pageGitTextRead({ content: "abc", charOffset: 4, remainingChars: 100 }).ok).toBe(false);
     expect(pageGitTextRead({ content: "abc", remainingChars: 0 }).ok).toBe(false);
+  });
+
+  it("returns a full emoji prefix under a tight JSON budget without splitting the pair", () => {
+    const content = "😀x";
+    const compose = (excerpt: string) => ({
+      status: "AVAILABLE",
+      contentKind: "text",
+      excerpt,
+      charOffset: 0,
+      charsReturned: excerpt.length,
+      totalChars: content.length,
+      nextCharOffset: excerpt.length < content.length ? excerpt.length : null,
+      provenance: { blobSha: "a".repeat(40), commitSha: "b".repeat(40), commitShaVerified: true },
+      coverage: "PARTIAL",
+    });
+    const emojiProbe = fitGitTextReturn({
+      remainingChars: 10_000,
+      excerpt: "😀",
+      compose,
+    });
+    expect(emojiProbe.ok).toBe(true);
+    if (!emojiProbe.ok) return;
+    const tightBudget = emojiProbe.charsCharged;
+    const tight = fitGitTextReturn({
+      remainingChars: tightBudget,
+      excerpt: content,
+      compose,
+    });
+    expect(tight.ok).toBe(true);
+    if (!tight.ok) return;
+    expect((tight.payload as { excerpt: string }).excerpt).toBe("😀");
+    expect((tight.payload as { nextCharOffset: number }).nextCharOffset).toBe(2);
+    expect(tight.charsCharged).toBe(tightBudget);
+    const tail = pageGitTextRead({ content, charOffset: 2, remainingChars: 300_000 });
+    expect(tail.ok && tail.excerpt).toBe("x");
+    expect(tail.ok && tail.nextCharOffset).toBeNull();
   });
 });

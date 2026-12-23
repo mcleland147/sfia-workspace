@@ -36,7 +36,7 @@ export function buildRealizationBilanTool(input: { pilotId: string; projectId: s
   return tool({
     name: "submit_realization_bilan",
     description:
-      "Capture the canonical bilan of one realization attempt. Five texts. synthesis is a short orientation. analysis is the substantive examination: confront the authorized contract with the restitutions actually consulted, explain the findings, and distinguish declarations from observed facts. Write short paragraphs. Use a Markdown heading when a part of the reasoning changes, a list when several findings, gaps or consequences are enumerable, and a table when comparing several items is clearer than prose. Do not add a heading, list or table that does not help. Do not impose a fixed number of sections, bullets or words. A simple realization may stay short. A complex one must not be reduced to a paraphrase of the synthesis. gaps, impact and recommendation stay separate. references may carry declared checks with their origin; a declaration is not a Studio verification. operation=create captures the first bilan. operation=complement adds a dated note. operation=rectify replaces the current appreciation. This call does not write. Do not tell the pilot that the bilan is recorded or not recorded. Studio states that durable result once, after it still owns the turn. Do not use this tool for a contract, a human decision, or a Cursor dispatch. A consultation does not call it.",
+      "Capture the canonical bilan of one realization attempt after Nora has conducted the investigation. Five texts. synthesis is a short orientation. analysis is the substantive appreciation: distinguish Cursor declarations, observed facts, partial consultations and verification limits. Write short paragraphs. Use a Markdown heading when a part of the reasoning changes, a list when several findings, gaps or consequences are enumerable, and a table when comparing several items is clearer than prose. Do not add a heading, list or table that does not help. Do not impose a fixed number of sections, bullets or words. A simple realization may stay short. A complex one must not be reduced to a paraphrase of the synthesis. gaps, impact and recommendation stay separate. references may carry declared checks with their origin; a declaration is not a Studio verification. operation=create captures the first bilan. operation=complement adds a dated note. operation=rectify replaces the current appreciation when the Pilot asks to deepen or correct it, with expectedStateFingerprint from read_realization_bilan. Do not call this tool for an ordinary message that does not ask for the bilan. This call does not write. Do not tell the pilot that the bilan is recorded or not recorded. Studio states that durable result once, after it still owns the turn. Do not use this tool for a contract, a human decision, or a Cursor dispatch. A consultation does not call it.",
     parameters: z.object({
       attemptId: z.string().min(3).max(200),
       operation: z.enum(["create", "complement", "rectify"]),
@@ -110,11 +110,11 @@ export async function readRealizationBilanPage(input: {
         attemptId: input.attemptId,
       });
       if (!read.found) {
-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: read.reason });
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: read.reason, executedOperation: "read_realization_bilan" });
         return chargeReturnedPayload(input.budget, { found: false, reason: read.reason });
       }
       if (read.restricted) {
-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DENIED", notes: read.reason });
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DENIED", notes: read.reason, executedOperation: "read_realization_bilan" });
         return chargeReturnedPayload(input.budget, {
           found: true,
           restricted: true,
@@ -124,7 +124,7 @@ export async function readRealizationBilanPage(input: {
       }
       const section = input.section ?? "index";
       if (section === "index") {
-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: "INDEX" });
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: "INDEX", executedOperation: "read_realization_bilan" });
         return chargeReturnedPayload(input.budget, {
           found: true,
           section: "index",
@@ -146,7 +146,7 @@ export async function readRealizationBilanPage(input: {
       const text = sectionText(read.bilan, section);
       const fingerprint = createHash("sha256").update(text, "utf8").digest("hex");
       if (input.expectedSha256 && input.expectedSha256 !== fingerprint) {
-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "CONTRADICTORY", notes: "BILAN_CHANGED" });
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "CONTRADICTORY", notes: "BILAN_CHANGED", executedOperation: "read_realization_bilan" });
         return chargeReturnedPayload(input.budget, {
           found: true,
           section,
@@ -173,7 +173,7 @@ export async function readRealizationBilanPage(input: {
       });
       const coverage = page.coverage === "COMPLETE" ? "CONSULTED" : page.coverage === "PARTIAL" ? "PARTIAL" : "DENIED";
       if (page.coverage === "DENIED") {
-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "DENIED", notes: "reason" in page ? String(page.reason) : "DENIED" });
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "DENIED", notes: "reason" in page ? String(page.reason) : "DENIED", executedOperation: "read_realization_bilan" });
       } else {
         recordToolSource(input.journal, {
           kind: "REPORT",
@@ -183,6 +183,7 @@ export async function readRealizationBilanPage(input: {
           ranges: typeof page.charOffset === "number" && typeof page.charsReturned === "number"
             ? [`c:${page.charOffset}-${page.charOffset + page.charsReturned}`]
             : undefined,
+          executedOperation: "read_realization_bilan",
         });
       }
       return page;

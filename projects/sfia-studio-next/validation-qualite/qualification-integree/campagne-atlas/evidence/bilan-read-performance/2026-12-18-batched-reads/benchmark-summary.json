@@ -1,0 +1,107 @@
+{
+  "summary": [
+    {
+      "bilans": 0,
+      "cognitiveMedianMs": 14,
+      "cognitiveMinMs": 12,
+      "cognitiveMaxMs": 24
+    },
+    {
+      "bilans": 1,
+      "cognitiveMedianMs": 23,
+      "cognitiveMinMs": 21,
+      "cognitiveMaxMs": 28
+    },
+    {
+      "bilans": 2,
+      "cognitiveMedianMs": 17,
+      "cognitiveMinMs": 16,
+      "cognitiveMaxMs": 20
+    },
+    {
+      "bilans": 5,
+      "cognitiveMedianMs": 19,
+      "cognitiveMinMs": 17,
+      "cognitiveMaxMs": 21
+    },
+    {
+      "bilans": 10,
+      "cognitiveMedianMs": 25,
+      "cognitiveMinMs": 22,
+      "cognitiveMaxMs": 33
+    },
+    {
+      "bilans": 25,
+      "cognitiveMedianMs": 31,
+      "cognitiveMinMs": 28,
+      "cognitiveMaxMs": 32
+    },
+    {
+      "bilans": 50,
+      "cognitiveMedianMs": 36,
+      "cognitiveMinMs": 35,
+      "cognitiveMaxMs": 36
+    },
+    {
+      "bilans": 100,
+      "cognitiveMedianMs": 66,
+      "cognitiveMinMs": 51,
+      "cognitiveMaxMs": 68
+    },
+    {
+      "bilans": 150,
+      "cognitiveMedianMs": 66,
+      "cognitiveMinMs": 65,
+      "cognitiveMaxMs": 100
+    }
+  ],
+  "samplesPerPoint": 3,
+  "comparisonWithPreviousIndividualReads": [
+    {
+      "bilans": 0,
+      "beforeCognitiveMedianMs": 23,
+      "afterCognitiveMedianMs": 14,
+      "afterCognitiveLoads": 1,
+      "afterCognitiveReuses": 0,
+      "beforeProjectMs": 90,
+      "afterProjectMedianMs": 71,
+      "afterProjectLoads": 1,
+      "afterProjectReuses": 2
+    },
+    {
+      "bilans": 5,
+      "beforeCognitiveMedianMs": 57,
+      "afterCognitiveMedianMs": 19,
+      "afterCognitiveLoads": 18,
+      "afterCognitiveReuses": 59,
+      "beforeProjectMs": 108,
+      "afterProjectMedianMs": 66,
+      "afterProjectLoads": 18,
+      "afterProjectReuses": 102
+    },
+    {
+      "bilans": 50,
+      "beforeCognitiveMedianMs": 447,
+      "afterCognitiveMedianMs": 36,
+      "afterCognitiveLoads": 153,
+      "afterCognitiveReuses": 276,
+      "beforeProjectMs": 502,
+      "afterProjectMedianMs": 91,
+      "afterProjectLoads": 153,
+      "afterProjectReuses": 329
+    },
+    {
+      "bilans": 150,
+      "beforeCognitiveMedianMs": 1351,
+      "afterCognitiveMedianMs": 66,
+      "afterCognitiveLoads": 453,
+      "afterCognitiveReuses": 836,
+      "beforeProjectMs": 1632,
+      "afterProjectMedianMs": 135,
+      "afterProjectLoads": 453,
+      "afterProjectReuses": 989
+    }
+  ],
+  "environment": "sfia_next_e2e, GitHub scripted, 3 samples",
+  "note": "Previous column is the 2026-12-18-completion run. Loads remaining after batching are in-memory verdicts whose SQL inputs were primed."
+}

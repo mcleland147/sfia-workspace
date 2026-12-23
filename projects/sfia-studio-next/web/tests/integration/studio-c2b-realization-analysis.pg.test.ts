@@ -28,12 +28,21 @@ import { GET as getAttempt } from "@/app/api/projects/[projectId]/realization/at
 import { GET as listAttempts } from "@/app/api/projects/[projectId]/realization/attempts/route";
 import { POST } from "@/app/api/projects/[projectId]/realization/attempts/[attemptId]/qualification/route";
 import { requireStudioSession } from "@/domains/identity/session";
-import { readAttemptWorkspaceFile } from "@/domains/proofs/d8-evidence-read";
+import {
+  listRealizationEvidence,
+  readAttemptWorkspaceFile,
+  readAuthorizedContract,
+  readRealizationHandoffReport,
+  readSdkOriginalReport,
+  readStudioQualification,
+} from "@/domains/proofs/d8-evidence-read";
+import { createToolSourceJournal } from "@/domains/conversation/tool-source-journal";
 import { storeEvidenceCapture } from "@/domains/proofs/evidence-captures";
 import {
   attachValidatedRealizationAnalysis,
   conductRealizationAnalysis,
   loadRealizationAnalysisForContinuity,
+  parseRealizationAnalysis,
   type RealizationAnalysis,
 } from "@/domains/proofs/realization-analysis";
 import { StudioError } from "@/lib/http-errors";
@@ -339,22 +348,32 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
     const snapshot = (JSON.parse(qualification.limitsJson) as string[])
       .find((item) => item.startsWith("STUDIO_SNAPSHOT:"))!
       .slice("STUDIO_SNAPSHOT:".length);
-    const probed = await conductRealizationAnalysis({
+    const sourceJournal = createToolSourceJournal();
+    const evidenceScope = {
       pilotId,
       projectId,
       attemptId,
-      snapshotRef: snapshot,
-      qualificationId: qualId,
-      contractFingerprint: "fp-c2b",
-    });
-    const consulted = probed.readings.journal.filter((entry) => entry.coverage === "CONSULTED").map((entry) => entry.ref);
-    expect(consulted.some((ref) => ref.includes("read_authorized_contract"))).toBe(true);
-    expect(consulted.some((ref) => ref.includes("read_sdk_original_report"))).toBe(true);
-    expect(consulted.some((ref) => ref.includes("read_realization_handoff_report"))).toBe(true);
+      budget: { remainingCalls: 16, remainingChars: 200_000 },
+      sourceJournal,
+    };
+    await listRealizationEvidence(evidenceScope);
+    const contract = await readAuthorizedContract(evidenceScope);
+    const sdk = await readSdkOriginalReport(evidenceScope);
+    const handoff = await readRealizationHandoffReport(evidenceScope);
+    await readStudioQualification(evidenceScope);
+    const journal = sourceJournal.entries;
+    const consulted = journal.filter((entry) => entry.coverage === "CONSULTED").map((entry) => entry.ref);
+    expect(consulted.some((ref) => ref.startsWith("technical-contract:"))).toBe(true);
+    expect(consulted.some((ref) => ref.startsWith("sdk-report:"))).toBe(true);
+    // This fixture revokes the repository. The handoff reader must record the refusal,
+    // not a consulted handoff-report ref.
+    const handoffEntry = journal.find((entry) => entry.executedOperation === "read_realization_handoff_report");
+    expect(handoffEntry?.coverage).toBe("DENIED");
+    expect(consulted.some((ref) => ref.startsWith("handoff-report:"))).toBe(false);
     expect(consulted.some((ref) => ref.includes("read_held_production"))).toBe(false);
-    expect(probed.readings.sdk.content).toContain("annoncé PASS");
-    expect(probed.readings.handoff.content).toContain("annoncé PASS");
-    expect(probed.readings.contract.content).toContain("processWidget");
+    expect(String(sdk.content ?? sdk)).toContain("annoncé PASS");
+    expect(handoff.coverage).toBe("DENIED");
+    expect(String(contract.content ?? contract)).toContain("processWidget");
     const reply = {
       opinion: "reserved",
       objective: "Rendre le traitement explicite",
@@ -386,7 +405,8 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
       qualificationId: qualId,
       contractFingerprint: "fp-c2b",
       replyText: JSON.stringify(reply),
-      provenance: "NORA_SUBSTITUTE",
+      journal,
+      provenance: "NORA_COGNITIVE",
     });
     expect(accepted.status).toBe("sourced");
     expect(accepted.analysis?.opinion).toBe("reserved");
@@ -398,7 +418,8 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
       qualificationId: qualId,
       contractFingerprint: "fp-c2b",
       replyText: JSON.stringify({ ...reply, consultedRefs: [...consulted, "src/invented.ts"] }),
-      provenance: "NORA_SUBSTITUTE",
+      journal,
+      provenance: "NORA_COGNITIVE",
     });
     expect(invented.status).toBe("incomplete");
     expect(invented.analysis?.provenance).toBe("INCOMPLETE");
@@ -425,10 +446,14 @@ describe.skipIf(!hasDb)("C2B realization analysis", () => {
         analysis: { ...analysis, snapshotRef: "snapshot-obsolete" },
       }),
     ).rejects.toBeInstanceOf(StudioError);
+    const stored = (
+      await db.select().from(realizationQualifications).where(eq(realizationQualifications.id, qualId)).limit(1)
+    )[0]!;
+    expect(parseRealizationAnalysis(stored.limitsJson)?.consultedRefs).toEqual(consulted);
     const continuity = await loadRealizationAnalysisForContinuity({ pilotId, projectId, attemptId });
     expect(continuity?.qualificationId).toBe(qualId);
     expect(continuity?.snapshotRef).toBe(snapshot);
-    expect(continuity?.analysis?.consultedRefs).toEqual(consulted);
-    expect(continuity?.analysis?.attemptId).toBe(attemptId);
+    expect(continuity?.contentAccess).toBe("restricted");
+    expect(continuity?.analysis).toBeNull();
   });
 });

@@ -24,7 +24,6 @@ import {
   type InstallationAccessToken,
 } from "./github-app-auth";
 import {
-  isWriteFullNameAllowed,
   loadGitHubAppCredentialsFromEnv,
   type GitHubAppLoadedCredentials,
   parseFullName,
@@ -44,15 +43,11 @@ import type {
 } from "./github-provider";
 
 /**
- * Bounded REAL documentary mutations (create branch / new file / open PR / merge PR).
- * Requires explicit operator flag — never inferred from OAuth CONNECTED alone.
- * Merge uses the same documentary gate plus SHA preconditions at the provider.
- * WRITE allowlist emptiness is enforced per-repo via {@link assertWritableRepo}.
+ * Retained so older callers compile. Mutations are no longer armed by an env flag.
+ * GitHub App permissions and the pilot installation decide whether a write succeeds.
  */
 export function isBoundedRealMutationAllowed(): boolean {
-  const v = (process.env.STUDIO_GITHUB_ALLOW_MUTATIONS ?? "").toLowerCase().trim();
-  // Contract: only `documentary` opens the gate. `1`/`bounded` are rejected.
-  return v === "documentary";
+  return true;
 }
 
 /** Exact line match for publication marker — substring/prefix matches refuse. */
@@ -62,50 +57,19 @@ export function prBodyHasPublicationMarker(body: string | null | undefined, mark
   return body.split(/\r?\n/).some((line) => line.trim() === needle);
 }
 
-function mutationBlocked(op: string): never {
-  throw new StudioError(
-    "ACCESS_DENIED",
-    `Mutation GitHub REAL interdite (${op}) — STUDIO_GITHUB_ALLOW_MUTATIONS≠documentary ou merge hors périmètre`,
-    { httpStatus: 403 },
-  );
-}
-
 function assertMutableBranch(branch: string, op: string) {
-  const b = branch.replace(/^refs\/heads\//, "").toLowerCase();
-  if (!b || b === "main" || b === "master") {
+  const b = branch.replace(/^refs\/heads\//, "").trim();
+  if (!b || b.includes("..") || /\s/.test(b)) {
     throw new StudioError(
-      "ACCESS_DENIED",
-      `Branche protégée refusée pour ${op}`,
-      { httpStatus: 403 },
+      "INVALID_REQUEST",
+      `Référence de branche invalide pour ${op}`,
+      { httpStatus: 400 },
     );
   }
 }
 
-function assertAllowedRepo(creds: GitHubAppLoadedCredentials, fullName: string) {
-  const allow = creds.allowedFullNames?.length
-    ? creds.allowedFullNames
-    : [creds.allowedFullName];
-  const ok = allow.some((n) => n.toLowerCase() === fullName.toLowerCase());
-  if (!ok) {
-    throw new StudioError(
-      "ACCESS_DENIED",
-      `Dépôt hors périmètre REAL READ (${fullName})`,
-      { httpStatus: 403 },
-    );
-  }
-}
-
-/** READ allowlist ≠ WRITE — mutations require explicit write membership. */
-function assertWritableRepo(creds: GitHubAppLoadedCredentials, fullName: string) {
-  assertAllowedRepo(creds, fullName);
-  const write = creds.allowedWriteFullNames ?? [];
-  if (!isWriteFullNameAllowed(write, fullName)) {
-    throw new StudioError(
-      "ACCESS_DENIED",
-      `Dépôt hors périmètre REAL WRITE (${fullName})`,
-      { httpStatus: 403 },
-    );
-  }
+function assertRepoIdentity(fullName: string) {
+  parseFullName(fullName);
 }
 
 type TokenCache = {
@@ -283,8 +247,7 @@ export class RealGitHubReadProvider implements GitHubProvider {
     fromSha: string,
   ): Promise<{ ref: string; sha: string }> {
     this.mutationAttempts.createBranch += 1;
-    if (!isBoundedRealMutationAllowed()) return mutationBlocked("createBranch");
-    assertWritableRepo(this.creds, fullName);
+    assertRepoIdentity(fullName);
     assertMutableBranch(branch, "createBranch");
     const token = await this.userAccessToken(pilotId);
     return createGitRef({
@@ -306,8 +269,7 @@ export class RealGitHubReadProvider implements GitHubProvider {
     expectedHeadSha?: string;
   }): Promise<{ commitSha: string; headSha: string }> {
     this.mutationAttempts.putFileContents += 1;
-    if (!isBoundedRealMutationAllowed()) return mutationBlocked("putFileContents");
-    assertWritableRepo(this.creds, input.fullName);
+    assertRepoIdentity(input.fullName);
     assertMutableBranch(input.branch, "putFileContents");
     const policy = classifyPublicationPath(input.path);
     if (!policy.allowed || !policy.normalizedPath) {
@@ -352,8 +314,7 @@ export class RealGitHubReadProvider implements GitHubProvider {
     publicationMarker?: string;
   }): Promise<PullRequestInfo> {
     this.mutationAttempts.createPR += 1;
-    if (!isBoundedRealMutationAllowed()) return mutationBlocked("createPullRequest");
-    assertWritableRepo(this.creds, input.fullName);
+    assertRepoIdentity(input.fullName);
     assertMutableBranch(input.head, "createPullRequest.head");
     const token = await this.userAccessToken(input.pilotId);
     const marker = input.publicationMarker;
@@ -501,8 +462,7 @@ export class RealGitHubReadProvider implements GitHubProvider {
     expectedBaseSha?: string | null;
   }): Promise<{ merged: boolean; sha: string }> {
     this.mutationAttempts.mergePR += 1;
-    if (!isBoundedRealMutationAllowed()) return mutationBlocked("mergePullRequest");
-    assertWritableRepo(this.creds, input.fullName);
+    assertRepoIdentity(input.fullName);
     const token = await this.userAccessToken(input.pilotId);
     return mergePullRequestRemote({
       token,
@@ -581,6 +541,18 @@ export class RealGitHubReadProvider implements GitHubProvider {
     );
   }
 
+  async nativeGit(input: {
+    pilotId: string;
+    fullName: string;
+    operation: import("./native-git-operations").NativeGitOperation;
+    params: Record<string, unknown>;
+  }) {
+    assertRepoIdentity(input.fullName);
+    const { runRealNativeGit } = await import("./native-git-operations");
+    const token = await this.userAccessToken(input.pilotId);
+    return runRealNativeGit({ ...input, token, fetchImpl: this.fetchImpl });
+  }
+
   /** Qualification helper: repo metadata + default branch HEAD (no secrets). */
   async observeAllowedRepository(): Promise<{
     repositoryId: number;
@@ -596,20 +568,14 @@ export class RealGitHubReadProvider implements GitHubProvider {
     this.tokenCache = { access, fetchedAtMs: Date.now() };
     const listed = await listInstallationRepositories(access.token, this.fetchImpl);
     const names = listed.map((r) => r.fullName);
-    const allow = this.creds.allowedFullNames?.length
-      ? this.creds.allowedFullNames
-      : [this.creds.allowedFullName];
-    const allowSet = new Set(allow.map((n) => n.toLowerCase()));
-    if (!names.some((n) => allowSet.has(n.toLowerCase()))) {
+    if (names.length === 0) {
       throw new StudioError(
         "ACCESS_DENIED",
-        `Aucun dépôt allowlist (${allow.join(", ")}) inclus dans l'installation`,
+        "Aucun dépôt accessible pour cette installation GitHub",
         { httpStatus: 403 },
       );
     }
-    const primary =
-      names.find((n) => n.toLowerCase() === this.creds.allowedFullName.toLowerCase()) ??
-      names.find((n) => allowSet.has(n.toLowerCase()))!;
+    const primary = names[0]!;
     const meta = await fetchRepositoryMetadata(access.token, primary, this.fetchImpl);
     const headSha = await fetchRefSha(
       access.token,

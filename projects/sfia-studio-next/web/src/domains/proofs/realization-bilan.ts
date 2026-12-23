@@ -5,7 +5,7 @@
 
 import { createHash } from "node:crypto";
 import { matchPieceConsultation } from "./piece-consultation";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   conversationTurnCommands,
@@ -239,41 +239,249 @@ function planContract(planJson: string): { contractId: string | null; contractVe
   }
 }
 
-export async function readRealizationBilan(input: { pilotId: string; projectId: string; attemptId: string }) {
-  const row = (
-    await db
-      .select()
-      .from(realizationQualifications)
-      .where(and(
-        eq(realizationQualifications.attemptId, input.attemptId),
-        eq(realizationQualifications.projectId, input.projectId),
-        eq(realizationQualifications.pilotId, input.pilotId),
-      ))
-      .limit(1)
-  )[0];
-  if (!row) return { found: false as const, reason: "BILAN_ABSENT" };
+type BilanIdentity =
+  | { present: false; qualificationId: string | null }
+  | {
+      present: true;
+      qualificationId: string;
+      bilan: RealizationBilan;
+      studioVerdict: string | null;
+    };
+
+/**
+ * Row identity only. A non-canonical body is not parsed.
+ * Fingerprints and consulted sources live inside the canonical JSON, so a present
+ * bilan is parsed once. Access checks and source walks are separate.
+ */
+function identityFromQualificationRow(row: {
+  id: string;
+  verdict: string;
+  status: string;
+  limitsJson: string | null;
+  noraAnalysisMarkdown: string | null;
+} | undefined): BilanIdentity {
+  if (!row) return { present: false, qualificationId: null };
+  if (!row.noraAnalysisMarkdown?.startsWith(BILAN_PREFIX)) {
+    return { present: false, qualificationId: row.id };
+  }
   const view = interpretD8Row(row);
-  if (!view.canonicalBilan) return { found: false as const, reason: "BILAN_ABSENT", qualificationId: row.id };
-  const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
-  const access = await resolveStudioRestitutionAccess(input);
-  const derived = await derivedSourcesRestricted(view.canonicalBilan, input.pilotId, input.projectId, input.attemptId);
-  if (!access.contentAuthorized || derived) {
+  if (!view.canonicalBilan) return { present: false, qualificationId: row.id };
+  return {
+    present: true,
+    qualificationId: row.id,
+    bilan: view.canonicalBilan,
+    studioVerdict: view.studioJudgment?.verdict ?? null,
+  };
+}
+
+function bilanIdentityCacheKey(pilotId: string, projectId: string, attemptId: string): string {
+  return `bilan-identity:${pilotId}:${projectId}:${attemptId}`;
+}
+
+/**
+ * One qualification query and one handoff-existence query per project.
+ * Individual readers reuse these rows inside the current phase only.
+ * An attempt that is not owned by this pilot is not loaded.
+ */
+export async function preloadRealizationReads(input: { pilotId: string; attemptIds: string[] }): Promise<void> {
+  const ids = [...new Set(input.attemptIds.filter((id) => id.startsWith("efx_")))];
+  if (ids.length === 0) return;
+  const { cachedResolution, primeResolution } = await import("@/domains/integrations/request-resolution-cache");
+  const batchKey = `realization-read-batch:${input.pilotId}:${[...ids].sort().join(",")}`;
+  await cachedResolution(batchKey, async () => {
+    const attempts = await db
+      .select({
+        id: effectAttempts.id,
+        projectId: effectAttempts.projectId,
+        planJson: effectAttempts.planJson,
+        resultJson: effectAttempts.resultJson,
+      })
+      .from(effectAttempts)
+      .where(and(eq(effectAttempts.pilotId, input.pilotId), inArray(effectAttempts.id, ids)));
+    const owned = new Map(attempts.map((row) => [row.id, row]));
+    for (const id of ids) {
+      const row = owned.get(id);
+      primeResolution(
+        `attempt-owner:${input.pilotId}:${id}`,
+        row ? { projectId: row.projectId } : null,
+      );
+      if (!row) continue;
+      primeResolution(`attempt-plan:${input.pilotId}:${row.projectId}:${id}`, {
+        planJson: row.planJson,
+        resultJson: row.resultJson,
+      });
+    }
+    const byProject = new Map<string, string[]>();
+    for (const row of attempts) {
+      const list = byProject.get(row.projectId) ?? [];
+      list.push(row.id);
+      byProject.set(row.projectId, list);
+    }
+    for (const [projectId, projectAttemptIds] of byProject) {
+      const qualifications = await db
+        .select({
+          id: realizationQualifications.id,
+          attemptId: realizationQualifications.attemptId,
+          verdict: realizationQualifications.verdict,
+          status: realizationQualifications.status,
+          limitsJson: realizationQualifications.limitsJson,
+          noraAnalysisMarkdown: realizationQualifications.noraAnalysisMarkdown,
+        })
+        .from(realizationQualifications)
+        .where(and(
+          eq(realizationQualifications.pilotId, input.pilotId),
+          eq(realizationQualifications.projectId, projectId),
+          inArray(realizationQualifications.attemptId, projectAttemptIds),
+        ));
+      const qualificationByAttempt = new Map(qualifications.map((row) => [row.attemptId, row]));
+      const handoffs = await db
+        .select({ attemptId: realizationHandoffs.attemptId })
+        .from(realizationHandoffs)
+        .where(and(
+          eq(realizationHandoffs.pilotId, input.pilotId),
+          eq(realizationHandoffs.projectId, projectId),
+          inArray(realizationHandoffs.attemptId, projectAttemptIds),
+        ));
+      const withHandoff = new Set(handoffs.map((row) => row.attemptId));
+      for (const attemptId of projectAttemptIds) {
+        primeResolution(
+          bilanIdentityCacheKey(input.pilotId, projectId, attemptId),
+          identityFromQualificationRow(qualificationByAttempt.get(attemptId)),
+        );
+        if (!withHandoff.has(attemptId)) {
+          primeResolution(`handoff-view:${input.pilotId}:${projectId}:${attemptId}`, {
+            status: "MISSING" as const,
+            handoff: null,
+            limits: ["REPORT_MISSING"],
+          });
+        }
+      }
+    }
+    return true;
+  });
+}
+
+async function loadBilanIdentity(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<BilanIdentity> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    bilanIdentityCacheKey(input.pilotId, input.projectId, input.attemptId),
+    async () => {
+      const row = (
+        await db
+          .select({
+            id: realizationQualifications.id,
+            verdict: realizationQualifications.verdict,
+            status: realizationQualifications.status,
+            limitsJson: realizationQualifications.limitsJson,
+            noraAnalysisMarkdown: realizationQualifications.noraAnalysisMarkdown,
+          })
+          .from(realizationQualifications)
+          .where(and(
+            eq(realizationQualifications.attemptId, input.attemptId),
+            eq(realizationQualifications.projectId, input.projectId),
+            eq(realizationQualifications.pilotId, input.pilotId),
+          ))
+          .limit(1)
+      )[0];
+      return identityFromQualificationRow(row);
+    },
+  );
+}
+
+async function assessBilanRestriction(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+  bilan: RealizationBilan;
+}): Promise<{ restricted: boolean; reason: string | null }> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `bilan-restriction:${input.pilotId}:${input.projectId}:${input.attemptId}:${input.bilan.stateFingerprint}`,
+    async () => {
+      const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+      const access = await resolveStudioRestitutionAccess(input);
+      const derived = await derivedSourcesRestricted(input.bilan, input.pilotId, input.projectId, input.attemptId);
+      if (!access.contentAuthorized || derived) {
+        return {
+          restricted: true,
+          reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
+        };
+      }
+      return { restricted: false, reason: null };
+    },
+  );
+}
+
+async function readRealizationBilanUncached(input: { pilotId: string; projectId: string; attemptId: string }) {
+  const identity = await loadBilanIdentity(input);
+  if (!identity.present) {
+    return identity.qualificationId
+      ? { found: false as const, reason: "BILAN_ABSENT" as const, qualificationId: identity.qualificationId }
+      : { found: false as const, reason: "BILAN_ABSENT" as const };
+  }
+  const restriction = await assessBilanRestriction({ ...input, bilan: identity.bilan });
+  if (restriction.restricted) {
     return {
       found: true as const,
       restricted: true as const,
-      qualificationId: row.id,
-      reason: !access.contentAuthorized ? access.reason : "DERIVED_SOURCE_RESTRICTED",
-      studioVerdict: view.studioJudgment?.verdict ?? null,
-      contentFingerprint: view.canonicalBilan.contentFingerprint,
-      stateFingerprint: view.canonicalBilan.stateFingerprint,
+      qualificationId: identity.qualificationId,
+      reason: restriction.reason ?? "DERIVED_SOURCE_RESTRICTED",
+      studioVerdict: identity.studioVerdict,
+      contentFingerprint: identity.bilan.contentFingerprint,
+      stateFingerprint: identity.bilan.stateFingerprint,
     };
   }
   return {
     found: true as const,
     restricted: false as const,
-    qualificationId: row.id,
-    bilan: view.canonicalBilan,
-    studioVerdict: view.studioJudgment?.verdict ?? null,
+    qualificationId: identity.qualificationId,
+    bilan: identity.bilan,
+    studioVerdict: identity.studioVerdict,
+  };
+}
+
+/**
+ * Canonical read. Within one request-resolution boundary the same attempt is assessed once.
+ * A later request starts empty, so a revoked right is seen again. This is not a durable cache.
+ */
+export async function readRealizationBilan(input: { pilotId: string; projectId: string; attemptId: string }) {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `bilan-read:${input.pilotId}:${input.projectId}:${input.attemptId}`,
+    () => readRealizationBilanUncached(input),
+  );
+}
+
+/**
+ * Metadata for continuity: existence, restriction and fingerprints.
+ * Does not call the content-returning read. A missing or non-canonical row stops
+ * before access resolution and source walks. Fingerprints require the canonical JSON.
+ */
+export async function readRealizationBilanAvailability(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<{ bilanAvailable: boolean; bilanFingerprint: string | null; bilanStateFingerprint: string | null }> {
+  const identity = await loadBilanIdentity(input);
+  if (!identity.present) {
+    return { bilanAvailable: false, bilanFingerprint: null, bilanStateFingerprint: null };
+  }
+  const restriction = await assessBilanRestriction({ ...input, bilan: identity.bilan });
+  if (restriction.restricted) {
+    return {
+      bilanAvailable: false,
+      bilanFingerprint: identity.bilan.contentFingerprint,
+      bilanStateFingerprint: null,
+    };
+  }
+  return {
+    bilanAvailable: true,
+    bilanFingerprint: identity.bilan.contentFingerprint,
+    bilanStateFingerprint: identity.bilan.stateFingerprint,
   };
 }
 
@@ -283,8 +491,10 @@ export async function isCanonicalBilanRestricted(input: {
   projectId: string;
   attemptId: string;
 }): Promise<boolean> {
-  const read = await readRealizationBilan(input);
-  return read.found && read.restricted;
+  const identity = await loadBilanIdentity(input);
+  if (!identity.present) return false;
+  const restriction = await assessBilanRestriction({ ...input, bilan: identity.bilan });
+  return restriction.restricted;
 }
 
 function operationWasRecorded(bilan: RealizationBilan, admission: BilanAdmission): boolean {
@@ -442,6 +652,20 @@ async function contractRefRestricted(
   pilotId: string,
   projectId: string,
 ): Promise<boolean> {
+  const { cachedResolution } = await import("@/domains/integrations/request-resolution-cache");
+  return cachedResolution(
+    `contract-ref:${pilotId}:${projectId}:${contractId}:${version ?? ""}:${versionOrSha ?? ""}`,
+    () => contractRefRestrictedNow(contractId, version, versionOrSha, pilotId, projectId),
+  );
+}
+
+async function contractRefRestrictedNow(
+  contractId: string,
+  version: number | null,
+  versionOrSha: string | null | undefined,
+  pilotId: string,
+  projectId: string,
+): Promise<boolean> {
   const row = (
     await db
       .select({ version: technicalContracts.version, fingerprint: technicalContracts.fingerprint })
@@ -577,22 +801,8 @@ async function heldProductionRestricted(
   }
   if (!repository || !commitSha) return true;
   if (versionOrSha && /^[0-9a-f]{40}$/i.test(versionOrSha) && commitSha.toLowerCase() !== versionOrSha.toLowerCase()) return true;
-  const rows = await db
-    .select({ id: authorizedRepositories.id })
-    .from(projectGitLinks)
-    .innerJoin(authorizedRepositories, eq(projectGitLinks.repositoryId, authorizedRepositories.id))
-    .leftJoin(integrationAuthorizations, eq(authorizedRepositories.authorizationId, integrationAuthorizations.id))
-    .where(and(
-      eq(projectGitLinks.projectId, projectId),
-      eq(projectGitLinks.pilotId, pilotId),
-      eq(projectGitLinks.status, "ATTACHED"),
-      eq(authorizedRepositories.fullName, repository),
-      eq(authorizedRepositories.status, "ACTIVE"),
-      eq(integrationAuthorizations.status, "CONNECTED"),
-    ));
-  if (rows.length !== 1) return true;
   const { gitRepositoryReadAuthorized } = await import("@/domains/integrations/resource-service");
-  return !(await gitRepositoryReadAuthorized({ pilotId, projectId, repositoryId: rows[0]!.id }));
+  return !(await gitRepositoryReadAuthorized({ pilotId, projectId, repositoryId: repository }));
 }
 
 /** Historical D8 tool refs name an operation. The right is resolved on the object, never on the prefix. */
@@ -744,12 +954,54 @@ async function trajectorySourceRestricted(
   return !row || row.revisionNumber !== revisionNumber;
 }
 
+type SourceWalk = {
+  /** Bilans whose consulted list is already being walked. Prevents cycles. */
+  walkedBilans: Set<string>;
+  /**
+   * One in-flight verdict per attempt and piece kind.
+   * A content check does not satisfy an SDK check, and the reverse is also true.
+   */
+  pieceChecks: Map<string, Promise<boolean>>;
+};
+
+function pieceCheckKey(attemptId: string, sdkPiece: boolean): string {
+  return `${attemptId}|${sdkPiece ? "sdk" : "content"}`;
+}
+
+async function linkedAttemptRestricted(
+  ref: string,
+  attemptId: string,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+  walk: SourceWalk,
+): Promise<boolean> {
+  if (attemptId === targetAttemptId) return false;
+  const sdkPiece = /:(?:sdk)(?:$|[:@])/.test(ref);
+  const key = pieceCheckKey(attemptId, sdkPiece);
+  const existing = walk.pieceChecks.get(key);
+  if (existing) return existing;
+  const job = (async () => {
+    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
+    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
+    if (sdkPiece ? !access.sdkAuthorized : !access.contentAuthorized) return true;
+    if (walk.walkedBilans.has(attemptId)) return false;
+    walk.walkedBilans.add(attemptId);
+    const identity = await loadBilanIdentity({ pilotId, projectId, attemptId });
+    const nested = identity.present ? identity.bilan : null;
+    if (!nested) return false;
+    return consultedSourcesRestricted(nested, pilotId, projectId, attemptId, walk, true);
+  })();
+  walk.pieceChecks.set(key, job);
+  return job;
+}
+
 async function sourceRefRestricted(
   ref: string,
   pilotId: string,
   projectId: string,
   targetAttemptId: string,
-  visited: Set<string>,
+  walk: SourceWalk,
   versionOrSha?: string | null,
 ): Promise<boolean> {
   const trimmed = ref.trim();
@@ -773,26 +1025,7 @@ async function sourceRefRestricted(
   if (inventory?.[1]) return !(await attemptOwned(inventory[1], pilotId, projectId));
   const attemptId = consultedAttemptId(trimmed);
   if (attemptId) {
-    if (attemptId === targetAttemptId) return false;
-    if (visited.has(attemptId)) return false;
-    const { resolveStudioRestitutionAccess } = await import("./studio-qualification");
-    const access = await resolveStudioRestitutionAccess({ pilotId, projectId, attemptId });
-    const sdkPiece = /:(?:sdk)(?:$|[:@])/.test(trimmed);
-    if (sdkPiece ? !access.sdkAuthorized : !access.contentAuthorized) return true;
-    const other = (
-      await db
-        .select({ markdown: realizationQualifications.noraAnalysisMarkdown })
-        .from(realizationQualifications)
-        .where(and(
-          eq(realizationQualifications.attemptId, attemptId),
-          eq(realizationQualifications.projectId, projectId),
-          eq(realizationQualifications.pilotId, pilotId),
-        ))
-        .limit(1)
-    )[0];
-    const nested = other ? parseBilan(other.markdown) : null;
-    if (nested && await derivedSourcesRestricted(nested, pilotId, projectId, attemptId, visited)) return true;
-    return false;
+    return linkedAttemptRestricted(trimmed, attemptId, pilotId, projectId, targetAttemptId, walk);
   }
   const git = /^git-(?:file|pdf|pr|pr-files|commit|repo):([^:@]+)/.exec(trimmed);
   if (git?.[1]) {
@@ -824,6 +1057,49 @@ async function sourceRefRestricted(
   return true;
 }
 
+const SOURCE_CHECK_CONCURRENCY = 8;
+
+async function consultedSourcesRestricted(
+  bilan: RealizationBilan,
+  pilotId: string,
+  projectId: string,
+  targetAttemptId: string,
+  walk: SourceWalk,
+  alreadyClaimed: boolean,
+): Promise<boolean> {
+  if (bilan.consulted == null) return false;
+  if (!alreadyClaimed) {
+    if (walk.walkedBilans.has(targetAttemptId)) return false;
+    walk.walkedBilans.add(targetAttemptId);
+  }
+  const sources = bilan.consulted.filter(
+    (source) => source.coverage === "CONSULTED" || source.coverage === "PARTIAL",
+  );
+  if (sources.length === 0) return false;
+  const verdicts = new Array<boolean>(sources.length);
+  let cursor = 0;
+  const workers = Array.from(
+    { length: Math.min(SOURCE_CHECK_CONCURRENCY, sources.length) },
+    async () => {
+      while (cursor < sources.length) {
+        const index = cursor;
+        cursor += 1;
+        const source = sources[index]!;
+        verdicts[index] = await sourceRefRestricted(
+          source.ref,
+          pilotId,
+          projectId,
+          targetAttemptId,
+          walk,
+          source.versionOrSha,
+        );
+      }
+    },
+  );
+  await Promise.all(workers);
+  return verdicts.some(Boolean);
+}
+
 async function derivedSourcesRestricted(
   bilan: RealizationBilan,
   pilotId: string,
@@ -831,14 +1107,8 @@ async function derivedSourcesRestricted(
   targetAttemptId: string,
   visited: Set<string> = new Set(),
 ): Promise<boolean> {
-  if (bilan.consulted == null) return false;
-  if (visited.has(targetAttemptId)) return false;
-  visited.add(targetAttemptId);
-  for (const source of bilan.consulted) {
-    if (source.coverage !== "CONSULTED" && source.coverage !== "PARTIAL") continue;
-    if (await sourceRefRestricted(source.ref, pilotId, projectId, targetAttemptId, visited, source.versionOrSha)) return true;
-  }
-  return false;
+  const walk: SourceWalk = { walkedBilans: visited, pieceChecks: new Map() };
+  return consultedSourcesRestricted(bilan, pilotId, projectId, targetAttemptId, walk, false);
 }
 
 export function heldSdkContentFingerprint(live: Record<string, unknown> | null | undefined): string | null {
@@ -1288,7 +1558,8 @@ export function projectBilanSurfaces(input: {
 }) {
   const factsKnown = input.dossierFacts != null;
   const sourcesKnown = input.consultedSources != null;
-  const consulted = (input.consultedSources ?? []).filter((item) => item.coverage === "CONSULTED" || item.coverage === "PARTIAL");
+  const visibleCoverages = new Set(["CONSULTED", "PARTIAL", "DENIED", "NOT_FOUND", "DISCOVERED", "STALE"]);
+  const consulted = (input.consultedSources ?? []).filter((item) => visibleCoverages.has(item.coverage));
   return {
     analysis: {
       synthesis: input.bilan.synthesis,

@@ -8,7 +8,8 @@ export type EffectAttemptStatus =
   | "AMBIGUOUS"
   | "CONFLICT"
   | "REQUIRES_REQUALIFICATION"
-  | "FAILED";
+  | "FAILED"
+  | "SUPERSEDED";
 
 /** Four engagements immediately readable by the Pilote (D01/D04). */
 export type ContractEngagements = {

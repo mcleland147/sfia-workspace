@@ -2,12 +2,15 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ActivityChronology } from "@/components/figma/NoraLiveActivity";
+import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
+import { NoraConversation } from "@/components/figma/NoraConversation";
 import {
   buildActivityGroups,
   projectNoraActivityBadge,
   buildActivitySteps,
   compactActivitySummary,
   formatSourceActivitySummary,
+  sourceActivityHeadline,
   projectActivityLabel,
   activityReadStillApplies,
   interpretActivityHistoryPayload,
@@ -21,6 +24,41 @@ import {
 import { projectPublicActivityDetail } from "@/domains/conversation/activity-projection";
 
 describe("activity-labels functional completion", () => {
+  it("keeps a historical read_held_production call", () => {
+    const entry = {
+      kind: "REPORT",
+      coverage: "CONSULTED",
+      title: "read_held_production",
+      ref: "d8:read_held_production:procura/APPROVAL.md",
+      notes: "read_held_production",
+    };
+    expect(sourceActivityHeadline(entry)).toBeNull();
+    expect(formatSourceActivitySummary(entry)).toBe("read_held_production");
+  });
+
+  it("uses a structured executed operation when the title is a removed tool", () => {
+    const entry = {
+      kind: "GIT",
+      coverage: "CONSULTED",
+      title: "read_held_production",
+      ref: "git-file:arepo_1:atlas/doc.md@abc123",
+      notes: "content consulted at exact commit",
+      executedOperation: "read_git_file",
+    };
+    expect(sourceActivityHeadline(entry)).toBe("read_git_file");
+  });
+
+  it("does not treat a free note or a git-file prefix as the executed tool", () => {
+    const entry = {
+      kind: "REPORT",
+      coverage: "CONSULTED",
+      title: "read_held_production",
+      ref: "git-file:arepo_1:atlas/doc.md@abc123",
+      notes: "read_git_file — content consulted at exact commit",
+    };
+    expect(sourceActivityHeadline(entry)).toBe("Opération non établie");
+  });
+
   it("contextualizes WEB discovery without claiming consultation", () => {
     expect(
       projectActivityLabel({
@@ -406,6 +444,42 @@ describe("activity-labels functional completion", () => {
     expect(view.resources?.appliedModel).toBeNull();
     expect(view.resources?.effortLabel).toBe("moyen");
     expect(view.steps.some((step) => /mission/i.test(step.title))).toBe(false);
+  });
+
+  it("surfaces complementary allocation admissions without replacing the primary row", () => {
+    const events = [
+      {
+        sequence: 1,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "allocation.admission",
+        summary: "Allocation admise gpt-6-luna",
+        detail: projectPublicActivityDetail({
+          allocationRole: "PRIMARY",
+          admittedModel: "gpt-6-luna",
+          admittedEffort: "medium",
+          allocationFact: ALLOCATION_FACT.admitted,
+        }),
+      },
+      {
+        sequence: 2,
+        nature: "OBSERVED" as const,
+        status: "COMPLETED",
+        phase: "allocation.admission",
+        summary: "Ressource complémentaire admise gpt-6.1-terra",
+        detail: projectPublicActivityDetail({
+          allocationRole: "COMPLEMENTARY",
+          admittedModel: "gpt-6.1-terra",
+          admittedEffort: "medium",
+          allocationFact: ALLOCATION_FACT.admitted,
+        }),
+      },
+    ];
+    const view = projectActivityPresentation({ active: false, events });
+    expect(view.resources?.admittedModel).toBe("gpt-6-luna");
+    expect(view.resources?.complementary).toEqual([
+      { admittedModel: "gpt-6.1-terra", effortLabel: "moyen", allocationFact: ALLOCATION_FACT.admitted },
+    ]);
   });
 
   it("uses a short Nora title and closes a consultation that returned a source", () => {
@@ -1044,5 +1118,174 @@ describe("contextual operation titles", () => {
     expect(html).toContain("Lecture — README.md");
     expect(html).toContain("aria-expanded=\"false\"");
     expect(html).not.toContain("Git — README.md");
+  });
+
+  it("aggregates knowledge titles without order sensitivity", () => {
+    const mk = (sequence: number, ownerRef: string, subjectTitle?: string) => ({
+      sequence,
+      phase: "nora.effect.knowledge",
+      status: "COMPLETED",
+      summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
+      detail: {
+        kind: "KNOWLEDGE_EFFECT",
+        ownerRef,
+        ...(subjectTitle ? { subjectTitle } : {}),
+      },
+    });
+    const cases: Array<{ events: ReturnType<typeof mk>[]; title: string }> = [
+      { events: [mk(1, "acq_a", "Alpha")], title: "Capitalisation — Alpha" },
+      { events: [mk(1, "acq_a", "Alpha"), mk(2, "acq_b", "Alpha")], title: "Capitalisation — Alpha" },
+      { events: [mk(1, "acq_a", "Alpha"), mk(2, "acq_b", "Beta")], title: "Capitalisation" },
+      { events: [mk(1, "acq_a", "Alpha"), mk(2, "acq_b", "Beta"), mk(3, "acq_c", "Gamma")], title: "Capitalisation" },
+      { events: [mk(1, "acq_a", "Alpha"), mk(2, "acq_b", "Beta"), mk(3, "acq_d", "Alpha")], title: "Capitalisation" },
+      { events: [mk(2, "acq_b", "Beta"), mk(1, "acq_a", "Alpha")], title: "Capitalisation" },
+      { events: [mk(1, "acq_a")], title: "Capitalisation" },
+    ];
+    for (const sample of cases) {
+      const view = projectActivityPresentation({ active: false, events: sample.events });
+      const step = view.steps.find((item) => item.key === "owner-effect:knowledge");
+      expect(step?.title).toBe(sample.title);
+    }
+  });
+
+  it("surfaces capitalisation in the activity chronology without duplicating internal writes", () => {
+    const view = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "d4.capitalisation",
+          status: "COMPLETED",
+          summary: "Capitalisation D4 exécutée",
+          detail: {},
+        },
+        {
+          sequence: 2,
+          phase: "nora.effect.knowledge",
+          status: "COMPLETED",
+          summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
+          detail: { kind: "KNOWLEDGE_EFFECT", ownerRef: "acq_1" },
+        },
+        {
+          sequence: 3,
+          phase: "nora.effect.knowledge",
+          status: "LIMITED",
+          summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
+          detail: { kind: "KNOWLEDGE_EFFECT", ownerRef: "acq_2" },
+        },
+      ],
+    });
+    const step = view.steps.find((item) => item.title === "Capitalisation");
+    expect(step).toBeTruthy();
+    expect(step?.description).toContain("Journal");
+    expect(step?.details.map((detail) => detail.coverage)).toEqual(["CONFIRMED", "LIMITED"]);
+    expect(step?.details).toHaveLength(2);
+  });
+
+  it("keeps distinct owner effects after the public projection allowlist", () => {
+    const raw = [
+      {
+        sequence: 1,
+        phase: "nora.effect.knowledge",
+        status: "COMPLETED",
+        summary: "Nouvel acquis enregistré.",
+        detail: {
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: "acq_acc9e86f-136d-4dad-998c",
+          subjectTitle: "Objectif et périmètre d’Atlas",
+          ownerToken: "secret-token",
+        },
+      },
+      {
+        sequence: 2,
+        phase: "nora.effect.knowledge",
+        status: "COMPLETED",
+        summary: "Nouvel acquis enregistré.",
+        detail: {
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: "acq_93922a58-2143-4910-a66f",
+          subjectTitle: "Objectif et périmètre d’Atlas",
+        },
+      },
+      {
+        sequence: 3,
+        phase: "nora.effect.knowledge",
+        status: "COMPLETED",
+        summary: "Nouvel acquis enregistré.",
+        detail: {
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: "acq_acc9e86f-136d-4dad-998c",
+          subjectTitle: "Objectif et périmètre d’Atlas",
+        },
+      },
+      {
+        sequence: 4,
+        phase: "nora.effect.knowledge",
+        status: "UNKNOWN",
+        summary: "L'issue de la connaissance capitalisée reste à confirmer.",
+        detail: {
+          kind: "KNOWLEDGE_EFFECT",
+          ownerRef: "acq_acc9e86f-136d-4dad-998c",
+        },
+      },
+    ];
+    const events = raw.map((event) => ({
+      ...event,
+      detail: projectPublicActivityDetail(event.detail),
+    }));
+    expect(events[0]?.detail.ownerToken).toBeUndefined();
+    expect(events[0]?.detail.ownerRef).toBe("acq_acc9e86f-136d-4dad-998c");
+    expect(events[0]?.detail.subjectTitle).toBe("Objectif et périmètre d’Atlas");
+    const view = projectActivityPresentation({ active: false, events });
+    const step = view.steps.find((item) =>
+      item.title.startsWith("Capitalisation —"),
+    );
+    expect(step?.title).toBe("Capitalisation — Objectif et périmètre d’Atlas");
+    expect(step?.description).toBe("Nouvel acquis enregistré.");
+    expect(step?.details).toHaveLength(2);
+    expect(step?.details.find((detail) => detail.key.endsWith("acq_acc9e86f-136d-4dad-998c"))?.coverage).toBe(
+      "UNKNOWN",
+    );
+    const html = renderToStaticMarkup(
+      createElement(ActivityChronology, {
+        events: events.map((event) => ({
+          ...event,
+          nature: "OBSERVED",
+          phase: event.phase,
+          summary: event.summary,
+          createdAt: "2026-12-16T12:00:00Z",
+        })),
+      }),
+    );
+    expect(html).toContain("Capitalisation — Objectif et périmètre d’Atlas");
+  });
+
+  it("keeps the activity history link when the assistant bubble is empty", () => {
+    const html = renderToStaticMarkup(
+      createElement(NoraConversation, {
+        messages: [
+          { id: "msg_user", role: "user", content: "Bonjour", status: "COMPLETE" },
+          { id: "msg_nora", role: "assistant", content: "", status: "INTERRUPTED" },
+        ],
+        draft: "",
+        onDraft: () => undefined,
+        onSend: () => undefined,
+        activityHistoryBase: "/api/projects/proj_test/turns",
+        projections: [
+          {
+            messageId: "msg_nora",
+            turnCommandId: "tcmd_empty",
+            status: "UNKNOWN",
+            finalized: true,
+            actionable: false,
+            choices: [],
+            references: [],
+          },
+        ],
+      }),
+    );
+    expect(html).toContain("data-testid=\"nora-activity-history\"");
+    expect(html).toContain("Activité de cette réponse");
+    expect(html).not.toContain("nora-msg-assistant");
   });
 });
