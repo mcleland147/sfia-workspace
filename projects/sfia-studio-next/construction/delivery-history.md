@@ -1,6 +1,6 @@
 ## ÉTAT COURANT — 23/12/2026 — Activité LIVE du macro-lot A
 
-delivery_id ML5-A-LIVE-ACTIVITY-20261223. Diagnostic du délai initial : CAUSE PARTIALLY ESTABLISHED. Nomenclature des consultations de réalisation corrigée à partir du titre de contrat propriétaire. CI locale PASS. Livraison RECETTE à constater après publication du SHA. NO RELEASE. NOT ADOPTED.
+delivery_id ML5-A-LIVE-ACTIVITY-RECETTE-20261223. SHA de construction `bcbd83a597e6567f026e9b8b3e3469ba9cf9e3ea`, arbre web `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1`. DEV build `8_ERFDrgwwH1iEPv25nfX`. RECETTE build de construction `7UaFZNcIuMpl2N8X38VW0`. Diagnostic du délai : CAUSE PARTIALLY ESTABLISHED. Manifeste `exploitation/manifestes/ml5-a-live-activity-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
 
 ## ÉTAT PRÉCÉDENT — 23/12/2026 — Livraison RECETTE du candidat A
 
