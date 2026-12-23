@@ -1,101 +1,109 @@
-# Review Pack FULL — ML5 Macro-lot A — finalisation
+# Review Pack FULL — ML5 A — activité LIVE et délai initial
 
-- Date : 2026-12-23 12:05 CET
-- Mandat : t338u, GO Morris du 23 décembre 2026
-- Cycle : SFIA v2.6 C08 Delivery, qualification C09 intégrée
+- Date : 2026-12-23 13:26 CET
+- Mandat : t343u, GO Morris du 23 décembre 2026
+- Cycle : SFIA v2.6 C08, qualification C09 intégrée
 - Typologie : INC
 - Profil : Critical
 - Review : Full
 - Handoff : required / publish-in-cycle
 - Branche : `fix/next-ml5-consolidation-a`
-- Dépôt : `mcleland147/sfia-workspace`
 
 ## Git Truth Check avant
 
-- HEAD local et distant : `8697521db480097a4f83132ddf7cc47276fe67d0`
-- Arbre : `40882c1401e66f61a38f1c93b667843cee4c88ab`
-- Arbre web : `6279a9b5d330dd8bd311a34fcc97dffba9417afa`
-- Ascendance `7aee81c2fe7a0c767d6cf650558517c439e09168` : conservée
+- HEAD : `35a97da8ae8b486dc479950dfd1b3c2648d57833`
+- Arbre : `733027e5d7f7f4413608c902a18b42598d7e54ce`
+- Arbre web : `7d16e857159e06d583fbece467c653753bd4d84c`
 - main : `a0f13d4ed805bed14b976f136f99fcaa4e52e417`
-- Handoff précédent : `40fa1e165c6b1a3be67d0530ea63efd84c764cb2`, blob `558aba216b7facd82e560e8b62c0fc7ba147fdc3`
-- Working tree : aucun fichier versionné modifié ; `.tmp-sfia-review/` non suivi
+- Handoff précédent : `5139e163bece316c89799203ad21914d175b1e89`, blob `be9b3399cb12250cfd161d708939cf5019fe75b2`
+- Working tree : seulement `.tmp-sfia-review/` non suivi
 
 ## Git Truth Check après
 
-- HEAD local et distant : `35a97da8ae8b486dc479950dfd1b3c2648d57833`
-- Arbre : `733027e5d7f7f4413608c902a18b42598d7e54ce`
-- Arbre web : `7d16e857159e06d583fbece467c653753bd4d84c`
-- Commits depuis `8697521d` :
-  - `96cad73c5748a0c952380426bad0ff901e9f2f85` fix identité des productions
-  - `e6a5c3165ba128f53049b2efbe18c35827b2b001` docs livraison
-  - `a05aadd083fe675b3875abc9886059374ad33bb2` docs manifeste
-  - `2591581799781d58d62a194ad8292f9394c98d54` docs identité observée
-  - `35a97da8ae8b486dc479950dfd1b3c2648d57833` docs identité figée
-- Aucun rebase, amend, force-push, PR, merge, écriture sur main
-- CI distante : aucun run listé sur la branche candidate. Attendu sans PR.
+- HEAD local et distant : `b353fa0bfc35922534a7f612a37e6545eefe0c6c`
+- Arbre : `c6aed32f5e2ed6a7362244cf238bb6ad3de54c70`
+- Arbre web : `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1`
+- SHA de construction : `bcbd83a597e6567f026e9b8b3e3469ba9cf9e3ea`
+- Aucun rebase, amend, force-push, PR ou merge
 
-## Diagnostic et correction ATLAS-019
+## Sources lues
 
-La collecte des SHA incomplets restait correcte. L'écart résiduel était la sélection :
+Méthode SFIA v2.6, ENV-01 blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`, versioning blob `8bc93e0fafac0f981c446e978a37f5f93d183875`, diagnostic ATLAS-021 du 18/12, code d'activité, traces RECETTE en lecture seule, handoff précédent.
 
-- la découverte retenait un chemin dès qu'un SHA était présent et que la disponibilité n'était pas `rejected` ;
-- la lecture prenait la première référence du même chemin, puis pouvait emprunter le dépôt du plan ;
-- l'inventaire D8 marquait `coverage=FOUND` sans regarder l'état.
+## Sujet 1 — délai initial
 
-Correction : `productionRefConsultable` et `resolveProductionReadTarget` dans le propriétaire `attempt-observation.ts`. Une production consultable exige dépôt, SHA complet de 40 hex, chemin, et disponibilité observée (`accessible`, `received` ou `publication_observed`). Une référence rejetée, inaccessible ou incohérente n'est pas consultable. Plusieurs identités consultables sur le même chemin rendent `AMBIGUOUS` et restituent les identités. La lecture n'appelle Git qu'après cette résolution. Une déclaration rejetée reste visible même si une autre pièce a le même chemin. L'inventaire D8 utilise le même prédicat.
+Statut : **CAUSE PARTIALLY ESTABLISHED**.
 
-Pas de second moteur, pas de réparation de SHA, pas d'élargissement des droits.
+Tour identifié, pas par proximité seule :
+- conversation `conv_69fe437e-1820-4546-bb72-31e324109a8e`
+- tour `tcmd_d3dfee57-f4e1-43a0-897b-4bcf99437a23`
+- opération `op_f385cc57-ef3c-4760-8001-2dba1dd7f0d8`
+- génération d'attachement `gen_8bb92802-6d20-4a8a-8250-aec896519e47`
+- génération outillée `gen_5408b23b-a5d9-4234-8e3b-3e9b635bf967`
+- requête `req_ea42f6a5-b50a-43a9-b485-a8a87458dade`
+- travail `cgw_801a718f-3cec-4071-8814-1f774b1215ad`
+- tentative fournisseur `att_a608615692fe0e5a`
 
-## ATLAS-023
+| Phase | Début | Fin | Durée | Source | Nature |
+| --- | --- | --- | --- | --- | --- |
+| Acceptation du tour | 11:49:05.157Z | 11:49:05.167Z | 10 ms | DB + log `d3.turn.accepted` | utile |
+| Identification client | 11:49:05.104Z | 11:49:05.939Z | 0,8 s | `d3.turn.identity_lookup` found true | le client a le tour |
+| Préparation avant premier événement | 11:49:05.167Z | 11:49:28.888Z | 23,7 s | absence d'événement d'activité | découpage NON MESURÉ |
+| Objectif provisoire | 11:49:28.888Z | — | — | événement 1, exclu de l'affichage détaillé | annoncé, non affiché comme étape |
+| Qualification d'attachement sans outil | 11:49:28.910Z | 11:49:35.261Z | 6,4 s | policy `tools:""` puis usage `duration_ms=6287` | appel fournisseur |
+| Premier outil engagé | 11:49:35.318Z | 11:49:38.545Z | 3,2 s | `provider_attempt` puis événement 3 | première étape détaillée |
+| Fin du tour | 11:49:05.157Z | 11:50:48.442Z | 103,3 s | `d3.turn.completed` | correspond à 01:43 |
 
-Pas de nouvelle refonte. Tests PostgreSQL ajoutés : bilan canonique valide, bilan invalide, provenance exacte, réserve de libellé distinct, historique conservé, autre Pilote, relecture idempotente, bilan enregistré sans lecture autorisée. `parseBilan` refuse un JSON tronqué, un kind étranger et un texte libre.
+La première activité détaillée serveur est à +33,4 s. L'affichage navigateur des 33 s n'a pas été rejoué par Cursor. Le client avait déjà identifié le tour à +0,8 s : le dépassement ATLAS-021 de 4 s n'est pas reproduit sur ce tour.
+
+Le code prépare messages, contrats, connaissances, documents, pilotage et publications avant l'annonce provisoire. Cette préparation est un travail utile de contexte. Sa durée interne n'est pas instrumentée. Aucune cause évitable locale n'est démontrée. Runtime inchangé. Traitement complémentaire proposé pour le macro-lot C si Morris veut découper ces 23,7 s.
+
+## Sujet 2 — nomenclature
+
+Les six lignes « Bilan Atlas » sont six lectures `read_realization_bilan` de la même tentative `efx_52ba341a-a4cc-489c-addf-d5e06eb467e5` : index, puis synthesis, analysis, gaps, impact, recommendation. Le titre affiché vient de `activityTitle` fourni par Nora, pas du titre de contrat. Le contrat propriétaire `tctr_2ec32c0a` a pour titre `Investigation de la chaîne d’autorité et des effets externes`.
+
+Les lignes Rapport SDK, Handoff et Réalisation suivent le même mécanisme : `read_recorded_realization` ou `list_project_realizations`, titre Nora générique, source enregistrée sans titre métier.
+
+Correction : le titre est lu chez `technical_contracts` après contrôle Pilote/projet. Un titre absent ou étranger reste absent. Le nom du projet n'est pas substitué. Les événements historiques ne sont pas réécrits. Une nouvelle consultation affichera par exemple `Consultation du bilan — Investigation de la chaîne d’autorité et des effets externes`, avec la section dans le détail.
+
+| Activité | Identité | Ancien titre | Nouveau titre attendu | Couverture |
+| --- | --- | --- | --- | --- |
+| index bilan | efx_52ba… | Bilan Atlas | Consultation du bilan — titre du contrat | DISCOVERED |
+| synthèse | même tentative | Bilan Atlas | même titre, détail synthèse | CONSULTED |
+| rapport SDK | même tentative | Rapport SDK Atlas | Consultation — rapport SDK — titre | CONSULTED |
+| Review Handoff | même tentative | Handoff Atlas | Consultation — Review Handoff — titre | CONSULTED |
+| titre absent | contrat sans titre | nom de projet possible côté Nora | Consultation du bilan | honnête |
+| refus | lecture restreinte | — | Consultation refusée, sans titre | DENIED |
 
 ## Qualification
 
-| Contrôle | Résultat |
-| --- | --- |
-| `npx tsc -p tsconfig.continuous-integration.json --noEmit` | PASS |
-| unitaires `ml5-consolidation-a` + `nora-continuity-finalization` | 12 PASS |
-| `atlas-023-bilan-limits.pg.test.ts` | 3 PASS |
-| `npm run ci:qualify` :5436, schéma 033 | PASS, 37/37, 2 parcours CI, `LOCAL_CI_QUALIFICATION_COMPLETE` |
-| six échecs publication / continuité | reproduits sur `main@a0f13d4e` : 6 failed, mêmes titres |
-| quatre échecs de révocation C4 | reproduits sur `8697521d` non modifié |
-| Playwright nommé | NON VERT. :3101 reste sur « Chargement du contexte projet » ; `GET /api/projects` expire à 10 s. BROWSER-01 n'a pas été rejoué jusqu'au bout sur le dernier passage exclusif. |
-| DEV navigateur | trajectoire Equipéo `01`–`09` en ~300 ms après rebuild |
+- tsc CI : PASS
+- activity-labels : 48 PASS, dont les nouveaux cas
+- attempt-business-title.pg : 2 PASS
+- atlas-023, activity-project-access, realization-bilan 25/25, bilan-read-scale : PASS
+- `npm run ci:qualify` : PASS, 37/37, schéma 033, exit 0
+- Playwright ATLAS-007 : NON VERT, `page.goto` :3101 n'atteint pas `load` en 120 s
+- DEV : trajectoire Equipéo `01`–`09`, capture jointe au cycle. Ce n'est pas une capture LIVE des nouveaux libellés.
+- Aucun appel Nora LIVE ni effet Git REAL déclenché par Cursor en RECETTE
 
-Les échecs préexistants ne sont pas transformés en PASS. Ils ne portent pas sur la sélection d'identité ajoutée ici. Le test C4 « invalid declared piece » a passé sur le candidat courant.
+## Runtime
 
-Playwright reste une réserve. La preuve alternative est le chargement DEV du candidat reconstruit et les tests déterministes. Ce n'est pas une qualification navigateur des parcours nommés.
-
-## Identités runtime
-
-- DEV : `http://127.0.0.1:3100`, build `uXjN17GfZ4GUBYD8xT-pz`, login 200. Le build DEV a été produit sur le code `96cad73c5`. L'arbre web est resté `7d16e857159e06d583fbece467c653753bd4d84c` ensuite.
-- RECETTE : `http://127.0.0.1:3200`, SHA servi `35a97da8ae8b486dc479950dfd1b3c2648d57833`, arbre web identique, build observé `Hpq9tQic4Xe1KMkHBOwAK`, login 200, `cursor=LIVE github=REAL lane=RECETTE`.
-- Le manifeste versionné nomme encore `2591581799781d58d62a194ad8292f9394c98d54` et le build `0AAc7yJCNBr1DZXL7HEsP`, parce que le commit documentaire qui fige une identité est ensuite reconstruit. L'identité runtime observée prévaut. Aucun nouveau commit n'a été fait après ce dernier rebuild, pour ne pas relancer la même dérive.
-- Schéma 033, marqueur `accounting_scope_id`.
-- Compteurs avant/après inchangés : projects 35, messages 1233, documents 132, décisions 46, tentatives 31, publications 6.
-- Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-a-20261223T104525Z.dump`, SHA-256 `1f5468ca803bd9c0ed472108fb28e12f264bb1b7f1b1b135691b2bc009955383`, `pg_restore -l` lisible, 404 entrées.
-- Rollback : SHA `d46037e098d6da055d0decf768246dc30fe4ec43`, build `ROlTvDnF_ksiq3gmUVQwK`, script `start-recette-ml5.sh.pre-96cad73c5-20261223T105050Z`. Aucune restauration DB.
-- ENV-01 : lanes, ports, bases et worktrees distincts. DEV et RECETTE répondent tous deux.
+- DEV :3100, build `8_ERFDrgwwH1iEPv25nfX`, SHA de construction `bcbd83a5`
+- RECETTE :3200, SHA servi `b353fa0bfc35922534a7f612a37e6545eefe0c6c`, arbre web `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1`, build observé `ZqUIDNFFJICHVQeID1qpF`
+- `cursor=LIVE github=REAL lane=RECETTE`
+- Compteurs avant/après cutover : 35 projets, 1235 messages, 132 documents, 6 publications
+- Sauvegarde `recette-pre-ml5-a-live-20261223T122008Z.dump`, SHA-256 `494543f56f12810c0e1b7791b8788798e1ecabc9c6c81fec4e623a6c24c59d4b`
+- Un démarrage DEV a d'abord visé :3200 parce que `STUDIO_PORT=3200` restait dans le shell. Le processus RECETTE `Hpq9tQic` est resté en place. DEV a été relancé sur :3100 avant le cutover. Aucune contamination durable observée.
 
 ## Réserves
 
-- Réception Morris en attente. La livraison n'est pas la réception.
-- Playwright nommé non vert.
-- Six échecs d'intégration préexistants sur main.
-- Quatre échecs de révocation C4 préexistants sur `8697521d`.
-- Inventaire historique Atlas 2/3, troisième pièce SHA incomplet, non réconcilié.
-- LIVE/REAL non exécuté par ce cycle.
-- Manifeste versionné en retard d'un rebuild documentaire sur le build RECETTE observé.
-- ATLAS-005, ATLAS-011, ATLAS-018 conservés. ML5 OPEN. R5 IN PROGRESS. NO RELEASE. NOT ADOPTED.
+CAUSE PARTIALLY ESTABLISHED pour le délai. Playwright nommé non vert. Réception LIVE des libellés à Morris. Inventaire 2/3. ATLAS-005/011/018. ML5 OPEN. R5 IN PROGRESS. NO RELEASE. NOT ADOPTED.
 
 ## Verdict
 
-READY FOR MORRIS RECETTE ACCEPTANCE — CANDIDATE PUBLISHED AND DEPLOYED — WITH CARRIED RESERVES.
+READY FOR MORRIS FINAL RECETTE ACCEPTANCE — CANDIDATE PUBLISHED AND DEPLOYED — WITH CARRIED RESERVES.
 
-Décision Morris attendue : réception ou refus du candidat RECETTE, sans clôture ML5/R5 par ce cycle.
-
-## Fichier créé — tests/integration/atlas-023-bilan-limits.pg.test.ts
+## Fichier créé — attempt-business-title.pg.test.ts
 
 ```ts
 import { beforeAll, describe, expect, it } from "vitest";
@@ -104,19 +112,11 @@ config({ path: ".env.local" });
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import {
-  effectAttempts,
-  knowledgeAcquis,
-  pilots,
-  preparations,
-  realizationQualifications,
-} from "@/db/schema";
+import { effectAttempts, pilots, preparations, realizationInterventions, technicalContracts } from "@/db/schema";
 import { newId } from "@/lib/ids";
-import { capitalizeAcquis } from "@/domains/knowledge/service";
-import { listProjectKnowledge } from "@/domains/knowledge/journal";
 import { createProjectCommand } from "@/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
-import { parseBilan, readRealizationBilanAvailability } from "@/domains/proofs/realization-bilan";
+import { readAttemptBusinessTitle } from "@/domains/proofs/realization-bilan";
 
 async function seedPilot(label: string) {
   const id = newId("pilot");
@@ -126,205 +126,146 @@ async function seedPilot(label: string) {
 
 async function seedLinkedProject(pilotId: string, name: string) {
   const prep = await openOrCreatePreparation(pilotId);
-  await updatePreview(pilotId, prep.id, name, "Atlas 023");
+  await updatePreview(pilotId, prep.id, name, "Titre métier");
   const refreshed = (await db.select().from(preparations).where(eq(preparations.id, prep.id)))[0]!;
   const created = await createProjectCommand({
     pilotId,
     preparationId: prep.id,
     expectedCreationRevision: refreshed.creationRevision,
     projectName: name,
-    previewSummary: "Atlas 023",
+    previewSummary: "Titre métier",
     idempotencyKey: newId("idem"),
   });
   if (!created.projectId) throw new Error(`project create failed: ${created.status}`);
-  return { prepId: prep.id, projectId: created.projectId };
+  return created.projectId;
 }
 
-async function seedAttempt(pilotId: string, projectId: string) {
-  const id = newId("efx");
-  await db.insert(effectAttempts).values({
-    id,
-    pilotId,
-    projectId,
-    kind: "CURSOR_EXECUTION",
-    status: "COMPLETED",
-    correlationKey: newId("corr"),
-    fingerprint: "f".repeat(64),
-    planJson: JSON.stringify({ effectProviderMode: "SCRIPTED" }),
-  });
-  return id;
-}
-
-function bilanMarkdown() {
-  return `nora-realization-bilan/v1\n${JSON.stringify({
-    kind: "nora-realization-bilan",
-    version: 1,
-    analysis: "Bilan canonique de qualification.",
-    contentFingerprint: "a".repeat(64),
-    complements: [],
-    rectifications: [],
-    references: [],
-  })}`;
-}
-
-async function seedQualification(input: {
-  pilotId: string;
-  projectId: string;
-  attemptId: string;
-  markdown: string | null;
-}) {
-  const id = newId("rqual");
-  await db.insert(realizationQualifications).values({
-    id,
-    attemptId: input.attemptId,
-    pilotId: input.pilotId,
-    projectId: input.projectId,
-    status: "RECORDED",
-    noraAnalysisMarkdown: input.markdown,
-  });
-  return id;
-}
-
-describe("ATLAS-023 bilan and limits (PG)", () => {
+describe("attempt business title (PG)", () => {
   beforeAll(() => {
     if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
   });
 
-  it("hides only the provenance-matched absence limit when a canonical bilan exists", async () => {
-    const pilotId = await seedPilot("A023");
-    const { prepId, projectId } = await seedLinkedProject(pilotId, `A023 ${Date.now()}`);
-    const attemptId = await seedAttempt(pilotId, projectId);
-    const otherAttemptId = await seedAttempt(pilotId, projectId);
-    await seedQualification({ pilotId, projectId, attemptId, markdown: bilanMarkdown() });
-    expect(parseBilan(bilanMarkdown())?.kind).toBe("nora-realization-bilan");
-
-    await capitalizeAcquis(pilotId, prepId, {
-      statement: `Analyse Nora absente pour la tentative ${attemptId}.`,
-      kind: "LIMIT",
-      provenance: {
-        sourceKind: "nora",
-        sourceId: attemptId,
-        contributionKind: "nora_analysis",
-        epistemic: "limited",
-      },
+  it("returns the owner contract title and hides a foreign attempt", async () => {
+    const pilotId = await seedPilot("Title-owner");
+    const otherPilot = await seedPilot("Title-other");
+    const projectId = await seedLinkedProject(pilotId, `Projet ${Date.now()}`);
+    const interventionId = newId("rint");
+    await db.insert(realizationInterventions).values({
+      id: interventionId,
+      projectId,
+      ownerPilotId: pilotId,
+      title: "Intervention",
+      objective: "Titre métier",
     });
-    await capitalizeAcquis(pilotId, prepId, {
-      statement: `Analyse Nora absente pour la tentative ${otherAttemptId}.`,
-      kind: "LIMIT",
-      provenance: {
-        sourceKind: "nora",
-        sourceId: otherAttemptId,
-        contributionKind: "nora_analysis",
-        epistemic: "limited",
-      },
+    const contractId = newId("tctr");
+    await db.insert(technicalContracts).values({
+      id: contractId,
+      projectId,
+      pilotId,
+      interventionId,
+      contractKey: newId("rctr"),
+      version: 1,
+      fingerprint: "a".repeat(64),
+      status: "DRAFT",
+      title: "Investigation de la chaîne d'autorité",
+      instructionText: "Lire le contrat.",
     });
-    await capitalizeAcquis(pilotId, prepId, {
-      statement: "Preuve insuffisante, non une non-conformité avérée : couverture partielle",
-      kind: "LIMIT",
-      provenance: {
-        sourceKind: "nora",
-        sourceId: attemptId,
-        contributionKind: "nora_analysis",
-        epistemic: "limited",
-      },
-    });
-
-    const visible = await listProjectKnowledge(pilotId, projectId);
-    const statements = visible.acquis.map((row) => row.statement);
-    expect(statements).not.toContain(`Analyse Nora absente pour la tentative ${attemptId}.`);
-    expect(statements).toContain(`Analyse Nora absente pour la tentative ${otherAttemptId}.`);
-    expect(statements).toContain("Preuve insuffisante, non une non-conformité avérée : couverture partielle");
-
-    const stored = await db.select().from(knowledgeAcquis).where(eq(knowledgeAcquis.preparationId, prepId));
-    expect(stored.some((row) => row.statement.includes(attemptId))).toBe(true);
-
-    const again = await listProjectKnowledge(pilotId, projectId);
-    expect(again.acquis.map((row) => row.statement)).toEqual(statements);
-  });
-
-  it("keeps the absence limit when the bilan is missing or invalid, and does not cross pilots", async () => {
-    const pilotId = await seedPilot("A023-invalid");
-    const otherPilot = await seedPilot("A023-other");
-    const { prepId, projectId } = await seedLinkedProject(pilotId, `A023 invalid ${Date.now()}`);
-    const attemptId = await seedAttempt(pilotId, projectId);
-    await seedQualification({
+    const attemptId = newId("efx");
+    await db.insert(effectAttempts).values({
+      id: attemptId,
       pilotId,
       projectId,
-      attemptId,
-      markdown: "nora-realization-bilan/v1\n{",
+      kind: "CURSOR_EXECUTION",
+      status: "COMPLETED",
+      correlationKey: newId("corr"),
+      fingerprint: "b".repeat(64),
+      planJson: JSON.stringify({ contractId }),
     });
-    await capitalizeAcquis(pilotId, prepId, {
-      statement: `Analyse Nora absente pour la tentative ${attemptId}.`,
-      kind: "LIMIT",
-      provenance: {
-        sourceKind: "nora",
-        sourceId: attemptId,
-        contributionKind: "nora_analysis",
-        epistemic: "limited",
-      },
-    });
-    const visible = await listProjectKnowledge(pilotId, projectId);
-    expect(visible.acquis.map((row) => row.statement)).toContain(
-      `Analyse Nora absente pour la tentative ${attemptId}.`,
-    );
-    const foreign = await listProjectKnowledge(otherPilot, projectId).catch(() => null);
-    expect(foreign?.acquis ?? []).toEqual([]);
 
-    const availability = await readRealizationBilanAvailability({ pilotId, projectId, attemptId });
-    expect(availability.bilanAvailable).toBe(false);
+    await expect(readAttemptBusinessTitle({ pilotId, projectId, attemptId })).resolves.toBe(
+      "Investigation de la chaîne d'autorité",
+    );
+    await expect(readAttemptBusinessTitle({ pilotId: otherPilot, projectId, attemptId })).resolves.toBeNull();
   });
 
-  it("does not treat a recorded bilan as an authorized read when attempt content is withheld", async () => {
-    const pilotId = await seedPilot("A023-restrict");
-    const { projectId } = await seedLinkedProject(pilotId, `A023 restrict ${Date.now()}`);
-    const attemptId = await seedAttempt(pilotId, projectId);
-    await db.update(effectAttempts).set({
-      planJson: JSON.stringify({ effectProviderMode: "REAL" }),
-    }).where(eq(effectAttempts.id, attemptId));
-    await seedQualification({ pilotId, projectId, attemptId, markdown: bilanMarkdown() });
-    expect(parseBilan(bilanMarkdown())).not.toBeNull();
-    const availability = await readRealizationBilanAvailability({ pilotId, projectId, attemptId });
-    expect(availability.bilanAvailable).toBe(false);
+  it("does not substitute the project name when the contract title is blank", async () => {
+    const pilotId = await seedPilot("Title-blank");
+    const projectId = await seedLinkedProject(pilotId, `Atlas ${Date.now()}`);
+    const interventionId = newId("rint");
+    await db.insert(realizationInterventions).values({
+      id: interventionId,
+      projectId,
+      ownerPilotId: pilotId,
+      title: "Intervention",
+      objective: "Titre vide",
+    });
+    const contractId = newId("tctr");
+    await db.insert(technicalContracts).values({
+      id: contractId,
+      projectId,
+      pilotId,
+      interventionId,
+      contractKey: newId("rctr"),
+      version: 1,
+      fingerprint: "c".repeat(64),
+      status: "DRAFT",
+      title: "   ",
+      instructionText: "Lire le contrat.",
+    });
+    const attemptId = newId("efx");
+    await db.insert(effectAttempts).values({
+      id: attemptId,
+      pilotId,
+      projectId,
+      kind: "CURSOR_EXECUTION",
+      status: "COMPLETED",
+      correlationKey: newId("corr"),
+      fingerprint: "d".repeat(64),
+      planJson: JSON.stringify({ contractId }),
+    });
+    await expect(readAttemptBusinessTitle({ pilotId, projectId, attemptId })).resolves.toBeNull();
   });
 });
 
 ```
 
-## Fichier créé — exploitation/manifestes/ml5-consolidation-a-recette-manifest-20261223.md
+## Fichier créé — manifeste
 
 ```md
-# Manifeste ENV-01 — ML5 consolidation A — RECETTE — 2026-12-23
+# Manifeste ENV-01 — ML5 A activité LIVE — RECETTE — 2026-12-23
 
-`delivery_id`: ML5-CONSOLIDATION-A-RECETTE-20261223
+`delivery_id`: ML5-A-LIVE-ACTIVITY-RECETTE-20261223
 
 | Champ | DEV | RECETTE |
 | --- | --- | --- |
 | URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
 | lane | DEV | RECETTE |
 | `source_branch` | `fix/next-ml5-consolidation-a` | idem |
-| `source_sha` | `2591581799781d58d62a194ad8292f9394c98d54` | `2591581799781d58d62a194ad8292f9394c98d54` |
-| `web_tree` | `7d16e857159e06d583fbece467c653753bd4d84c` | idem |
-| `build_id` | `uXjN17GfZ4GUBYD8xT-pz` | `0AAc7yJCNBr1DZXL7HEsP` |
-| Code construit avant le commit documentaire | `96cad73c5748a0c952380426bad0ff901e9f2f85` | idem, arbre web identique |
+| SHA de construction | `bcbd83a597e6567f026e9b8b3e3469ba9cf9e3ea` | idem |
+| `web_tree` de construction | `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1` | idem |
+| `build_id` observé à cette construction | `8_ERFDrgwwH1iEPv25nfX` | `7UaFZNcIuMpl2N8X38VW0` |
 | Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-consolidation-a` | `/Users/morris/Projects/sfia-wt-recette-96cad73c5` |
 | Base | `sfia_next_dev` :5433 | `sfia_next_recette_ml4` :5434 |
-| Schéma | 033 | 033 (`accounting_scope_id` présent) |
+| Schéma | 033 | 033 |
 | Version | `0.0.0-dev` | `0.0.0-dev` |
 
 `source_repository`: `mcleland147/sfia-workspace`  
 `base_main_sha`: `a0f13d4ed805bed14b976f136f99fcaa4e52e417`  
 NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
+Le SHA documentaire qui contient ce manifeste peut être servi ensuite. L'arbre web de ce commit documentaire doit rester `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1`. Le Review Handoff constate le SHA et le `build_id` réellement servis après ce rebuild. Un rebuild documentaire peut changer le `build_id` sans changer l'arbre web.
+
+Le manifeste précédent `ml5-consolidation-a-recette-manifest-20261223.md` désignait `25915817` alors que le runtime servi était `35a97da8`. Cette livraison sépare le SHA de construction et le constat runtime.
+
 ## Rollback RECETTE
 
 | Objet | Valeur |
 | --- | --- |
-| SHA précédent | `d46037e098d6da055d0decf768246dc30fe4ec43` |
-| BUILD précédent | `ROlTvDnF_ksiq3gmUVQwK` |
-| Worktree précédent | `/Users/morris/Projects/sfia-wt-recette-d46037e09` |
-| Sauvegarde PG | `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-a-20261223T104525Z.dump` |
-| SHA-256 dump | `1f5468ca803bd9c0ed472108fb28e12f264bb1b7f1b1b135691b2bc009955383` |
-| Script start sauvegardé | `/Users/morris/Projects/sfia-recette-backups/start-recette-ml5.sh.pre-96cad73c5-20261223T105050Z` |
+| SHA précédent | `35a97da8ae8b486dc479950dfd1b3c2648d57833` |
+| BUILD précédent | `Hpq9tQic4Xe1KMkHBOwAK` |
+| Sauvegarde PG | `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-a-live-20261223T122008Z.dump` |
+| SHA-256 dump | `494543f56f12810c0e1b7791b8788798e1ecabc9c6c81fec4e623a6c24c59d4b` |
+| Script start sauvegardé | `/Users/morris/Projects/sfia-recette-backups/start-recette-ml5.sh.pre-bcbd83a59-20261223T122414Z` |
 
 Aucune restauration destructive de la base n'a été exécutée.
 
@@ -333,363 +274,383 @@ Aucune restauration destructive de la base n'a été exécutée.
 | Entité | Avant | Après |
 | --- | ---: | ---: |
 | projects | 35 | 35 |
-| messages | 1233 | 1233 |
+| messages | 1235 | 1235 |
 | documents | 132 | 132 |
-| document_revisions | 209 | 209 |
-| human_decisions | 46 | 46 |
-| technical_contracts | 28 | 28 |
-| effect_attempts | 31 | 31 |
-| realization_qualifications | 12 | 12 |
 | document_publication_refs | 6 | 6 |
 
-Aucune migration. Aucune mutation métier. Aucun seed.
+Aucune migration. Aucune mutation métier. Aucun seed. Aucun appel Nora LIVE déclenché par Cursor.
 
 ## Contrôles
 
-- `/login` RECETTE HTTP 200, build `0AAc7yJCNBr1DZXL7HEsP`, SHA servi `2591581799781d58d62a194ad8292f9394c98d54`.
+- `/login` RECETTE HTTP 200, build de construction `7UaFZNcIuMpl2N8X38VW0`, SHA `bcbd83a597e6567f026e9b8b3e3469ba9cf9e3ea`.
 - Journal de démarrage : `cursor=LIVE github=REAL lane=RECETTE`.
-- DEV reste sur :3100, build `uXjN17GfZ4GUBYD8xT-pz`, trajectoire Equipéo `01`–`09`.
+- DEV :3100, build `8_ERFDrgwwH1iEPv25nfX`, trajectoire Equipéo `01`–`09`.
 - CI locale :5436 PASS, 37 tests, schéma 033.
 
 ## Réserves
 
-- Playwright nommé :3101 reste en chargement ; `GET /api/projects` expire.
-- Six échecs d'intégration reproduits sur `main@a0f13d4e`.
-- Quatre échecs de révocation C4 reproduits sur `8697521d`.
+- Délai initial : CAUSE PARTIALLY ESTABLISHED. Les 23,7 s avant le premier événement d'activité ne sont pas découpées.
+- Playwright nommé non vert.
+- Réception LIVE des nouveaux libellés : Morris.
 - Inventaire historique Atlas 2/3.
-- LIVE/REAL : réception Morris.
-- Réception Morris en attente. La livraison n'est pas la réception.
+- Réception finale du macro-lot A en attente.
 
 ```
 
-## Diff depuis 8697521d
+## Diff depuis 35a97da8
 
 ```diff
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 8d608e645..6de23da03 100644
+index 6de23da03..13f77d240 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,4 +1,8 @@
--## ÉTAT COURANT — 23/12/2026 — Consolidation du candidat A
-+## ÉTAT COURANT — 23/12/2026 — Livraison RECETTE du candidat A
+-## ÉTAT COURANT — 23/12/2026 — Livraison RECETTE du candidat A
++## ÉTAT COURANT — 23/12/2026 — Activité LIVE du macro-lot A
 +
-+delivery_id ML5-CONSOLIDATION-A-RECETTE-20261223. Candidat `2591581799781d58d62a194ad8292f9394c98d54`, code `96cad73c5748a0c952380426bad0ff901e9f2f85`, arbre web `7d16e857159e06d583fbece467c653753bd4d84c`. DEV :3100 build `uXjN17GfZ4GUBYD8xT-pz`. RECETTE :3200 build `0AAc7yJCNBr1DZXL7HEsP`, worktree `sfia-wt-recette-96cad73c5`. Schéma 033. Compteurs métier inchangés. Sauvegarde `recette-pre-ml5-a-20261223T104525Z.dump`. Manifeste `exploitation/manifestes/ml5-consolidation-a-recette-manifest-20261223.md`. Réception Morris en attente. NO RELEASE. NOT ADOPTED.
++delivery_id ML5-A-LIVE-ACTIVITY-RECETTE-20261223. SHA de construction `bcbd83a597e6567f026e9b8b3e3469ba9cf9e3ea`, arbre web `66fa7f84364b8e3fca4be2a23f0d1d3659bd92e1`. DEV build `8_ERFDrgwwH1iEPv25nfX`. RECETTE build de construction `7UaFZNcIuMpl2N8X38VW0`. Diagnostic du délai : CAUSE PARTIALLY ESTABLISHED. Manifeste `exploitation/manifestes/ml5-a-live-activity-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
 +
-+## ÉTAT PRÉCÉDENT — 23/12/2026 — Consolidation du candidat A
++## ÉTAT PRÉCÉDENT — 23/12/2026 — Livraison RECETTE du candidat A
  
- delivery_id ML5-CONSOLIDATION-A-REQUAL-20261223. Ascendance `7aee81c2` conservée. Lecteur unique des pièces Git ; déclaration à SHA invalide non attestée ; bilan apprécié par `parseBilan` et provenance. CI locale :5436 PASS. DEV reconstruit. RECETTE non relivrée. Réserves : inventaire historique 2/3, V2 non réconciliée, LIVE/REAL, six échecs d'intégration préexistants, Playwright nommé non vert. NO RELEASE. NOT ADOPTED.
+ delivery_id ML5-CONSOLIDATION-A-RECETTE-20261223. Candidat `2591581799781d58d62a194ad8292f9394c98d54`, code `96cad73c5748a0c952380426bad0ff901e9f2f85`, arbre web `7d16e857159e06d583fbece467c653753bd4d84c`. DEV :3100 build `uXjN17GfZ4GUBYD8xT-pz`. RECETTE :3200 build `0AAc7yJCNBr1DZXL7HEsP`, worktree `sfia-wt-recette-96cad73c5`. Schéma 033. Compteurs métier inchangés. Sauvegarde `recette-pre-ml5-a-20261223T104525Z.dump`. Manifeste `exploitation/manifestes/ml5-consolidation-a-recette-manifest-20261223.md`. Réception Morris en attente. NO RELEASE. NOT ADOPTED.
  
 diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
-index c588666eb..8a5a58e50 100644
+index 8a5a58e50..71a534479 100644
 --- a/projects/sfia-studio-next/governance/roadmap.md
 +++ b/projects/sfia-studio-next/governance/roadmap.md
 @@ -1,6 +1,10 @@
  # SFIA Studio Next — Living Roadmap
  
--## Checkpoint courant — 23/12/2026 — consolidation du candidat A
-+## Checkpoint courant — 23/12/2026 — identité des productions et qualification A
+-## Checkpoint courant — 23/12/2026 — identité des productions et qualification A
++## Checkpoint courant — 23/12/2026 — activité LIVE et délai initial
 +
-+**CANDIDAT LIVRÉ EN RECETTE — RÉCEPTION MORRIS EN ATTENTE.** `2591581799781d58d62a194ad8292f9394c98d54`, RECETTE :3200 build `0AAc7yJCNBr1DZXL7HEsP`. Manifeste `exploitation/manifestes/ml5-consolidation-a-recette-manifest-20261223.md`. La découverte, la lecture et l'inventaire D8 utilisent l'identité dépôt / commit / chemin. Un SHA complet ne suffit pas. Une référence rejetée n'est pas lue comme production attestée. Plusieurs identités consultables sur le même chemin restent ambiguës. ATLAS-023 : tests PostgreSQL du bilan valide, invalide, provenance, réserve distincte, historique conservé, séparation Pilote, et lecture non autorisée d'un bilan enregistré. CI locale PASS. Six échecs d'intégration et quatre échecs de révocation C4 reproduits sur `main@a0f13d4e` ou `8697521d`. Playwright nommé : le serveur e2e :3101 reste en chargement et `GET /api/projects` expire ; DEV :3100 charge la trajectoire. Réception Morris non réalisée.
++**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Le tour Atlas `tcmd_d3dfee57` a été identifié par `op_f385cc57`. La première activité détaillée est enregistrée 33,4 s après l'acceptation. Le client a identifié le tour en 0,8 s. Les 23,7 s avant le premier événement d'activité restent non découpées. Aucune correction de latence. Les consultations de bilan, rapport SDK et Review Handoff prennent le titre du contrat propriétaire. CI locale PASS. Playwright nommé toujours non vert.
 +
-+## Checkpoint précédent — 23/12/2026 — consolidation du candidat A
++## Checkpoint précédent — 23/12/2026 — identité des productions et qualification A
  
- **CANDIDAT DEV — PUBLICATION DE BRANCHE AUTORISÉE — RECETTE NON RELIVRÉE.** Consolidation de `7aee81c2` : un seul lecteur de pièces Git ; une déclaration à SHA invalide reste visible et non attestée ; la limite d'absence d'analyse n'est retirée de la consultation courante que si la provenance désigne la tentative et que `parseBilan` reconnaît le bilan. CI locale :5436 PASS, schéma 033, 37 tests, 2 parcours CI. Six échecs d'intégration reproduits à l'identique sur `7aee81c2` non modifié. Parcours Playwright nommés non verts : un passage a franchi le helper fixture puis BROWSER-01 a reçu `status=APPLIED` au lieu de « appliquée » ; les rejeux suivants ont vu le serveur e2e rester en chargement. DEV reconstruit. RECETTE inchangée. Réception Morris non réalisée. ML5 OPEN. R5 IN PROGRESS. NO RELEASE. NOT ADOPTED.
+ **CANDIDAT LIVRÉ EN RECETTE — RÉCEPTION MORRIS EN ATTENTE.** `2591581799781d58d62a194ad8292f9394c98d54`, RECETTE :3200 build `0AAc7yJCNBr1DZXL7HEsP`. Manifeste `exploitation/manifestes/ml5-consolidation-a-recette-manifest-20261223.md`. La découverte, la lecture et l'inventaire D8 utilisent l'identité dépôt / commit / chemin. Un SHA complet ne suffit pas. Une référence rejetée n'est pas lue comme production attestée. Plusieurs identités consultables sur le même chemin restent ambiguës. ATLAS-023 : tests PostgreSQL du bilan valide, invalide, provenance, réserve distincte, historique conservé, séparation Pilote, et lecture non autorisée d'un bilan enregistré. CI locale PASS. Six échecs d'intégration et quatre échecs de révocation C4 reproduits sur `main@a0f13d4e` ou `8697521d`. Playwright nommé : le serveur e2e :3101 reste en chargement et `GET /api/projects` expire ; DEV :3100 charge la trajectoire. Réception Morris non réalisée.
  
 diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
-index 8b40c3b8b..e5f621be5 100644
+index e5f621be5..73be8eb88 100644
 --- a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
 +++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
 @@ -1,6 +1,10 @@
  # Atlas — Campagne de qualification intégrée finale
  
--## Checkpoint courant — 23/12/2026 — consolidation du candidat A
-+## Checkpoint courant — 23/12/2026 — identité des productions
+-## Checkpoint courant — 23/12/2026 — identité des productions
++## Checkpoint courant — 23/12/2026 — activité LIVE
 +
-+**CANDIDAT LIVRÉ EN RECETTE — RÉCEPTION MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. ATLAS-019 : une production n'est consultable que si dépôt, commit complet, chemin et disponibilité observée concordent. Une déclaration rejetée reste visible et n'est pas lue. L'inventaire historique RECETTE reste 2/3. ATLAS-023 : qualification PostgreSQL complémentaire passée. Playwright nommé non vert.
++**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. Morris a exercé ATLAS-006, 024, 022, 023, 007, 009 et 019 sans validation exhaustive. ATLAS-019 : trois livrables consultés au commit `928d4eed`, inventaire historique 2/3 conservé. Le délai de 33 s est partiellement établi. Les lignes d'activité prennent le titre du contrat, pas le nom du projet.
 +
-+## Checkpoint précédent — 23/12/2026 — consolidation du candidat A
++## Checkpoint précédent — 23/12/2026 — identité des productions
  
- **CONSOLIDATION CANDIDATE — RÉCEPTION MORRIS NON RÉALISÉE.** Les statuts du registre restent ceux du cadrage.
+ **CANDIDAT LIVRÉ EN RECETTE — RÉCEPTION MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. ATLAS-019 : une production n'est consultable que si dépôt, commit complet, chemin et disponibilité observée concordent. Une déclaration rejetée reste visible et n'est pas lue. L'inventaire historique RECETTE reste 2/3. ATLAS-023 : qualification PostgreSQL complémentaire passée. Playwright nommé non vert.
  
 diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
-index cd735bcf8..10a33ccec 100644
+index 10a33ccec..e1b2b5bfc 100644
 --- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
 +++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
 @@ -1,6 +1,10 @@
  # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
  
--## ÉTAT COURANT — 23/12/2026 — consolidation du candidat A
-+## ÉTAT COURANT — 23/12/2026 — identité des productions et qualification A
+-## ÉTAT COURANT — 23/12/2026 — identité des productions et qualification A
++## ÉTAT COURANT — 23/12/2026 — activité LIVE et délai initial
 +
-+**IMPLÉMENTÉ — TESTÉ EN UNITAIRE ET POSTGRESQL — LIVRÉ EN RECETTE — NAVIGATEUR E2E NON VERT — RÉCEPTION MORRIS EN ATTENTE.** Découverte, lecture et inventaire D8 alignés sur l'identité propriétaire. Tests : référence accessible, SHA incomplet, référence rejetée, même chemin et dépôts différents, ambiguïté de commits, déclaration masquée non. ATLAS-023 PostgreSQL : bilan valide, invalide, provenance, réserve distincte, historique, autre Pilote, bilan enregistré sans lecture autorisée. CI locale PASS. Échecs préexistants reproduits hors de ce delta. Playwright :3101 en chargement persistant ; DEV :3100 observé.
++**DIAGNOSTIQUÉ — NOMENCLATURE CORRIGÉE — TESTÉ — RÉCEPTION FINALE MORRIS EN ATTENTE.** Tour `tcmd_d3dfee57`, opération `op_f385cc57`. Première activité détaillée à +33,4 s. Identification client à +0,8 s. Découpage des 23,7 s de préparation non mesuré. Titres de consultation issus du contrat propriétaire. Tests unitaires et PostgreSQL ciblés PASS. CI locale PASS. Playwright ATLAS-007 non vert.
 +
-+## ÉTAT PRÉCÉDENT — 23/12/2026 — consolidation du candidat A
++## ÉTAT PRÉCÉDENT — 23/12/2026 — identité des productions et qualification A
  
- **IMPLÉMENTÉ ET TESTÉ AU PÉRIMÈTRE DÉTERMINISTE — COMPORTEMENT NAVIGATEUR DEV PARTIEL — RÉCEPTION MORRIS NON RÉALISÉE.** ATLAS-019 : collecte C4 conserve une pièce à SHA incomplet avec `COMMIT_SHA_INCOMPLETE`, sans lire Git ni réparer le SHA ; l'inventaire RECETTE historique reste 2 pièces attestées sur 3. ATLAS-023 : `parseBilan` du propriétaire, provenance de tentative, pas de déduction d'analyse structurée. CI locale PASS. Six échecs d'intégration identiques sur `7aee81c2`. Playwright nommé non qualifié vert. Réserves ATLAS-005/011/018 et LIVE/REAL conservées. RECETTE non relivrée.
+ **IMPLÉMENTÉ — TESTÉ EN UNITAIRE ET POSTGRESQL — LIVRÉ EN RECETTE — NAVIGATEUR E2E NON VERT — RÉCEPTION MORRIS EN ATTENTE.** Découverte, lecture et inventaire D8 alignés sur l'identité propriétaire. Tests : référence accessible, SHA incomplet, référence rejetée, même chemin et dépôts différents, ambiguïté de commits, déclaration masquée non. ATLAS-023 PostgreSQL : bilan valide, invalide, provenance, réserve distincte, historique, autre Pilote, bilan enregistré sans lecture autorisée. CI locale PASS. Échecs préexistants reproduits hors de ce delta. Playwright :3101 en chargement persistant ; DEV :3100 observé.
  
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+index e96606e7b..c230e0da9 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
+@@ -180,6 +180,19 @@ export function formatSourceActivitySummary(entry: ObservedSourceActivity): stri
+     }
+   } else if (kind === "HISTORY") {
+     human = "Historique conversationnel consulté";
++  } else if (kind === "REPORT") {
++    const operation = trustedExecutedOperation(entry.executedOperation);
++    if (operation === "read_realization_bilan") {
++      human = title ? `Consultation du bilan — ${title}` : "Consultation du bilan";
++    } else if (operation === "read_recorded_realization") {
++      human = title ? `Consultation — ${title}` : "Consultation d'une réalisation";
++    } else if (operation === "list_project_realizations") {
++      human = title ? `Réalisation identifiée — ${title}` : "Réalisation identifiée";
++    } else {
++      human = title || "Consultation de source";
++    }
++    if (cov === "DENIED") human = title ? `Consultation refusée — ${title}` : "Consultation refusée";
++    if (cov === "PARTIAL" && title) human = `${human} — lecture partielle`;
+   } else {
+     human = title || "Consultation de source";
+   }
+@@ -1130,6 +1143,9 @@ const ACTION_BY_OPERATION: Record<string, string> = {
+   compare_document_proposal: "Comparaison",
+   list_project_git_sources: "Identification",
+   list_project_contracts: "Identification",
++  list_project_realizations: "Identification",
++  read_realization_bilan: "Consultation du bilan",
++  read_recorded_realization: "Consultation",
+   list_git_directory: "Identification",
+   public_web_search: "Recherche",
+   search_project_resources: "Recherche",
+@@ -1139,6 +1155,7 @@ const ACTION_BY_OPERATION: Record<string, string> = {
+ type SourceFact = {
+   name: string | null;
+   path: string | null;
++  ref: string | null;
+   coverage: string;
+   kind: string;
+   operation: string | null;
+@@ -1164,6 +1181,7 @@ function sourceFactFrom(event: ActivityLabelInput): SourceFact {
+   return {
+     name: title || basename,
+     path,
++    ref: ref || null,
+     coverage: (detailString(event.detail, "coverage") || event.status || "OBSERVED").toUpperCase(),
+     kind: (kindFromDetail(event.detail) || "").toUpperCase(),
+     operation: detailString(event.detail, "operation"),
+@@ -1191,11 +1209,28 @@ function fitObject(value: string): string {
+   return `${clean.slice(0, 87).trimEnd()}…`;
+ }
+ 
++function bilanSectionLabel(ref: string): string | null {
++  const match = /^bilan:[^:]+:(synthesis|analysis|gaps|impact|recommendation|complements|rectifications)$/.exec(ref);
++  if (!match) return ref.startsWith("bilan:") ? "index" : null;
++  const labels: Record<string, string> = {
++    synthesis: "synthèse",
++    analysis: "analyse",
++    gaps: "écarts",
++    impact: "impact",
++    recommendation: "recommandation",
++    complements: "compléments",
++    rectifications: "rectifications",
++  };
++  return labels[match[1]!] ?? match[1]!;
++}
++
+ function sourceDetailTitle(fact: SourceFact): string {
+   const body = fact.path || fact.name || "Source";
+   const kind =
+     fact.kind === "GIT" ? "Git" : fact.kind === "WEB" ? "Web" : fact.kind === "D4" ? "Document" : null;
+-  return kind ? `${kind} — ${body}` : body;
++  const section = fact.kind === "REPORT" ? bilanSectionLabel(fact.ref || "") : null;
++  const titled = kind ? `${kind} — ${body}` : body;
++  return section && fact.name ? `${fact.name} — ${section}` : titled;
+ }
+ 
+ function ambiguousSourceNames(facts: SourceFact[]): Set<string> {
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
+index 7b7a227d6..e7f6465c4 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/realization-bilan-tool.ts
+@@ -7,7 +7,7 @@ import { z } from "zod";
+ import { tool } from "@openai/agents";
+ import { defineObservedReadTool } from "./activity-purpose";
+ import { createHash } from "node:crypto";
+-import { readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
++import { readAttemptBusinessTitle, readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
+ import { chargeReturnedPayload, consumeConsultationCall, settleTextConsultation, type ConsultationBudget } from "./consultation-budget";
+ import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
+ 
+@@ -122,9 +122,21 @@ export async function readRealizationBilanPage(input: {
+           contentFingerprint: read.contentFingerprint,
+         });
+       }
++      const businessTitle = await readAttemptBusinessTitle({
++        pilotId: input.pilotId,
++        projectId: input.projectId,
++        attemptId: input.attemptId,
++      });
+       const section = input.section ?? "index";
+       if (section === "index") {
+-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: "INDEX", executedOperation: "read_realization_bilan" });
++        recordToolSource(input.journal, {
++          kind: "REPORT",
++          ref: `bilan:${input.attemptId}`,
++          coverage: "DISCOVERED",
++          title: businessTitle ?? undefined,
++          notes: "INDEX",
++          executedOperation: "read_realization_bilan",
++        });
+         return chargeReturnedPayload(input.budget, {
+           found: true,
+           section: "index",
+@@ -146,7 +158,7 @@ export async function readRealizationBilanPage(input: {
+       const text = sectionText(read.bilan, section);
+       const fingerprint = createHash("sha256").update(text, "utf8").digest("hex");
+       if (input.expectedSha256 && input.expectedSha256 !== fingerprint) {
+-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "CONTRADICTORY", notes: "BILAN_CHANGED", executedOperation: "read_realization_bilan" });
++        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "CONTRADICTORY", title: businessTitle ?? undefined, notes: "BILAN_CHANGED", executedOperation: "read_realization_bilan" });
+         return chargeReturnedPayload(input.budget, {
+           found: true,
+           section,
+@@ -179,6 +191,7 @@ export async function readRealizationBilanPage(input: {
+           kind: "REPORT",
+           ref: `bilan:${input.attemptId}:${section}`,
+           coverage,
++          title: businessTitle ?? undefined,
+           versionOrSha: fingerprint,
+           ranges: typeof page.charOffset === "number" && typeof page.charsReturned === "number"
+             ? [`c:${page.charOffset}-${page.charOffset + page.charsReturned}`]
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts b/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
-index f11bf9d61..6a0a8f01d 100644
+index 6a0a8f01d..a7e8b7d08 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/realization-discovery-tools.ts
-@@ -17,6 +17,7 @@ import {
- } from "@/domains/proofs/d8-evidence-read";
+@@ -18,6 +18,7 @@ import {
  import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
  import { declaredCommitGap, parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
-+import { productionRefConsultable, resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
+ import { productionRefConsultable, resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
++import { readAttemptBusinessTitle, readAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
  import {
    chargeReturnedPayload,
    consumeConsultationCall,
-@@ -64,12 +65,10 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
-       item.reason !== "SDK_NATIVE_REFERENCE" &&
-       Boolean(item.path?.trim()),
-   );
--  const productionPaths = productions
--    .filter((item) => Boolean(item.commitSha?.trim()) && item.availability !== "rejected")
--    .map((item) => item.path);
--  const declaredUnverified = declaredUnverifiedProductions(row).filter(
--    (item) => !productionPaths.includes(item.path),
--  );
-+  const productionPaths = [...new Set(
-+    productions.filter((item) => productionRefConsultable(item)).map((item) => item.path),
-+  )];
-+  const declaredUnverified = declaredUnverifiedProductions(row);
-   return {
-     attemptId: row.attemptId,
-     status: row.status,
-@@ -82,6 +81,14 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
-     sdkReportAvailable: Boolean(row.live.sdkOriginalReport?.originalText?.trim()) || triple?.sdk?.availability === "accessible" || triple?.sdk?.availability === "received",
-     reviewHandoffAvailable: Boolean(triple?.handoffMarkdown?.trim()) || triple?.handoff?.availability === "accessible" || triple?.handoff?.availability === "received",
-     productionPaths,
-+    productionIdentities: productions.map((item) => ({
-+      repository: item.repository ?? null,
-+      commitSha: item.commitSha ?? null,
-+      path: item.path,
-+      availability: item.availability ?? null,
-+      reason: item.reason ?? null,
-+      consultable: productionRefConsultable(item),
-+    })),
-     declaredUnverified,
-     updatedAt: row.updatedAt,
-     distinction: NOT_CONFORMANCE,
-@@ -175,25 +182,26 @@ export async function readRecordedRealization(input: {
-       distinction: NOT_CONFORMANCE,
-     });
-   }
--  if (
--    input.part === "production" &&
--    input.path &&
--    declaredUnverifiedProductions(row).some((item) => item.path === input.path) &&
--    !(row.live.tripleRestitution?.productionRefs ?? []).some((ref) => ref.path === input.path && ref.commitSha)
--  ) {
--    if (!consumeConsultationCall(input.budget)) {
--      return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
-+  if (input.part === "production" && input.path) {
-+    const target = resolveProductionReadTarget(
-+      row.live.tripleRestitution?.productionRefs ?? [],
-+      input.path,
-+    );
-+    if (target.kind !== "ready") {
-+      if (!consumeConsultationCall(input.budget)) {
-+        return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
-+      }
-+      return chargeReturnedPayload(input.budget, {
-+        found: true,
-+        attemptId: row.attemptId,
-+        coverage: target.kind === "ambiguous" ? "AMBIGUOUS" : "NOT_FOUND",
-+        reason: target.kind === "ambiguous" ? "PRODUCTION_IDENTITY_AMBIGUOUS" : target.reason,
-+        path: input.path,
-+        identities: target.kind === "ambiguous" ? target.identities : undefined,
-+        consulted: false,
-+        distinction: NOT_CONFORMANCE,
-+      });
-     }
--    const unverified = declaredUnverifiedProductions(row).find((item) => item.path === input.path);
--    return chargeReturnedPayload(input.budget, {
--      found: true,
--      attemptId: row.attemptId,
--      coverage: "NOT_FOUND" as const,
--      reason: unverified?.reason ?? "COMMIT_SHA_INVALID",
--      path: input.path,
--      consulted: false,
--      distinction: NOT_CONFORMANCE,
--    });
-   }
-   if (input.part === "production" && input.path && !item.productionPaths.includes(input.path)) {
-     if (!consumeConsultationCall(input.budget)) {
-@@ -370,16 +378,21 @@ async function readRecordedProductionFile(input: {
-   path: string;
-   request: { charOffset?: number; maxChars?: number; expectedSha256?: string };
- }): Promise<Record<string, unknown>> {
--  const hit = (input.row.live.tripleRestitution?.productionRefs ?? []).find((item) => item.path === input.path);
--  const commitSha = hit?.commitSha?.trim() ?? "";
--  const repository =
--    hit?.repository?.trim() ||
--    input.row.live.tripleRestitution?.productions?.repository?.trim() ||
--    input.row.plan.gitScope?.repositoryFullName?.trim() ||
--    "";
--  if (!hit || !commitSha || !repository) {
--    return { coverage: "NOT_FOUND", reason: "PRODUCTION_REFERENCE_INCOMPLETE", content: null, consulted: false };
-+  const target = resolveProductionReadTarget(
-+    input.row.live.tripleRestitution?.productionRefs ?? [],
-+    input.path,
-+  );
-+  if (target.kind !== "ready") {
-+    return {
-+      coverage: target.kind === "ambiguous" ? "AMBIGUOUS" : "NOT_FOUND",
-+      reason: target.kind === "ambiguous" ? "PRODUCTION_IDENTITY_AMBIGUOUS" : target.reason,
-+      identities: target.kind === "ambiguous" ? target.identities : undefined,
-+      content: null,
-+      consulted: false,
-+    };
-   }
-+  const commitSha = target.commitSha;
-+  const repository = target.repository;
-   try {
-     const file = await readGitFile({
-       pilotId: input.pilotId,
-diff --git a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
-index db479ac9d..361b621d7 100644
---- a/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
-+++ b/projects/sfia-studio-next/web/src/domains/execution/attempt-observation.ts
-@@ -167,6 +167,65 @@ export function productionRefIdentity(item: {
-   ].join("\n");
+@@ -125,11 +126,17 @@ export async function listProjectRealizations(input: {
+     items: slice.map(realizationDiscoveryItem),
+   });
+   if (charged.coverage !== "DENIED") {
++    const titles = await readAttemptBusinessTitles({
++      pilotId: input.pilotId,
++      projectId: input.projectId,
++      attemptIds: slice.map((item) => item.attemptId),
++    });
+     for (const item of slice) {
+       recordToolSource(input.journal, {
+         kind: "REPORT",
+         ref: item.attemptId,
+         coverage: "DISCOVERED",
++        title: titles.get(item.attemptId),
+         versionOrSha: item.plan.contractFingerprint,
+         notes: "tentative listée, résultat non lu",
+         executedOperation: "list_project_realizations",
+@@ -340,10 +347,26 @@ export async function readRecordedRealization(input: {
+         : readingRecord.coverage === "NOT_FOUND"
+           ? "DISCOVERED"
+           : "DENIED";
++    const businessTitle = observed === "DENIED"
++      ? null
++      : await readAttemptBusinessTitle({
++          pilotId: input.pilotId,
++          projectId: input.projectId,
++          attemptId: row.attemptId,
++        });
++    const partLabel =
++      input.part === "sdk"
++        ? "rapport SDK"
++        : input.part === "handoff"
++          ? "Review Handoff"
++          : input.path?.trim()
++            ? `production ${input.path.trim()}`
++            : "réalisation";
+     recordToolSource(input.journal, {
+       kind: "REPORT",
+       ref: sourceRef,
+       coverage: observed,
++      title: businessTitle ? `${partLabel} — ${businessTitle}` : undefined,
+       versionOrSha: readingRecord.contentSha256 ?? item.contractFingerprint,
+       ranges: typeof readingRecord.charOffset === "number" && typeof readingRecord.charsReturned === "number"
+         ? [`c:${readingRecord.charOffset}-${readingRecord.charOffset + readingRecord.charsReturned}`]
+diff --git a/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts b/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
+index 8881bfa7d..e04e587c5 100644
+--- a/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
++++ b/projects/sfia-studio-next/web/src/domains/proofs/realization-bilan.ts
+@@ -1683,3 +1683,77 @@ function mergeMarker(limitsJson: string): string[] {
+   if (!limits.includes(BILAN_MARKER)) limits.push(BILAN_MARKER);
+   return limits;
  }
- 
-+export type ProductionRefFacts = {
-+  path?: string | null;
-+  commitSha?: string | null;
-+  repository?: string | null;
-+  availability?: string | null;
-+  reason?: string | null;
-+  currentAccess?: string | null;
-+};
 +
-+const FULL_SHA = /^[0-9a-f]{40}$/i;
-+
-+/** A complete SHA is not, by itself, an observed production of this realization. */
-+export function productionRefConsultable(ref: ProductionRefFacts): boolean {
-+  const path = ref.path?.trim() ?? "";
-+  const repository = ref.repository?.trim() ?? "";
-+  const commitSha = ref.commitSha?.trim() ?? "";
-+  if (!path || !repository || !FULL_SHA.test(commitSha)) return false;
-+  if (ref.availability === "rejected" || ref.availability === "inaccessible" || ref.availability === "incoherent") {
-+    return false;
-+  }
-+  if (ref.currentAccess === "inaccessible") return false;
-+  return ref.availability === "accessible" || ref.availability === "received" || ref.availability === "publication_observed";
-+}
-+
-+export function resolveProductionReadTarget(
-+  refs: ProductionRefFacts[],
-+  path: string,
-+  hint?: { repository?: string | null; commitSha?: string | null },
-+):
-+  | { kind: "ready"; repository: string; commitSha: string; path: string }
-+  | { kind: "ambiguous"; identities: Array<{ repository: string; commitSha: string; path: string }> }
-+  | { kind: "refused"; reason: string } {
-+  const wanted = path.trim();
-+  const matches = refs.filter((ref) => (ref.path ?? "").trim() === wanted);
-+  if (matches.length === 0) return { kind: "refused", reason: "PRODUCTION_NOT_ON_ATTEMPT" };
-+  const hinted = matches.filter((ref) => {
-+    if (hint?.repository?.trim() && (ref.repository ?? "").trim() !== hint.repository.trim()) return false;
-+    if (hint?.commitSha?.trim() && (ref.commitSha ?? "").trim().toLowerCase() !== hint.commitSha.trim().toLowerCase()) {
-+      return false;
-+    }
-+    return true;
++/**
++ * Owner title of the contract attached to one attempt.
++ * A missing, foreign or blank title stays absent. The project name is not a substitute.
++ */
++export async function readAttemptBusinessTitle(input: {
++  pilotId: string;
++  projectId: string;
++  attemptId: string;
++}): Promise<string | null> {
++  const titles = await readAttemptBusinessTitles({
++    pilotId: input.pilotId,
++    projectId: input.projectId,
++    attemptIds: [input.attemptId],
 +  });
-+  const pool = hint?.repository || hint?.commitSha ? hinted : matches;
-+  if (pool.length === 0) return { kind: "refused", reason: "PRODUCTION_IDENTITY_NOT_ON_ATTEMPT" };
-+  const consultable = pool.filter(productionRefConsultable);
-+  const identities = [...new Map(consultable.map((ref) => [
-+    productionRefIdentity(ref),
-+    {
-+      repository: (ref.repository ?? "").trim(),
-+      commitSha: (ref.commitSha ?? "").trim().toLowerCase(),
-+      path: wanted,
-+    },
-+  ])).values()];
-+  if (identities.length > 1) return { kind: "ambiguous", identities };
-+  if (identities.length === 1) return { kind: "ready", ...identities[0]! };
-+  const reason = pool.find((ref) => ref.reason?.trim())?.reason?.trim() || "PRODUCTION_NOT_CONSULTABLE";
-+  return { kind: "refused", reason };
++  return titles.get(input.attemptId) ?? null;
 +}
 +
- /** A concluded collection is not replayed. An unfinished one may resume. */
- export function restitutionCollectionConcluded(live: {
-   restitutionPipelineStatus?: string | null;
-diff --git a/projects/sfia-studio-next/web/src/domains/proofs/d8-evidence-read.ts b/projects/sfia-studio-next/web/src/domains/proofs/d8-evidence-read.ts
-index 8c03162a9..e071a893a 100644
---- a/projects/sfia-studio-next/web/src/domains/proofs/d8-evidence-read.ts
-+++ b/projects/sfia-studio-next/web/src/domains/proofs/d8-evidence-read.ts
-@@ -9,6 +9,7 @@ import { and, eq } from "drizzle-orm";
- import { db } from "@/db/client";
- import { effectAttempts, realizationQualifications, technicalContracts } from "@/db/schema";
- import type { CursorExecutionPlan, CursorLiveProjection } from "@/domains/execution/types";
-+import { productionRefConsultable } from "@/domains/execution/attempt-observation";
- import type { ToolSourceJournal } from "@/domains/conversation/tool-source-journal";
- import { recordToolSource } from "@/domains/conversation/tool-source-journal";
- import {
-@@ -800,13 +801,20 @@ function identifiedRestitutions(resultJson: string | null): Array<Record<string,
-     },
-   ];
-   for (const ref of live.tripleRestitution?.productionRefs ?? []) {
-+    const consultable = productionRefConsultable(ref);
-     pieces.push({
-       kind: "GIT_PRODUCTION",
-       path: ref.path,
-+      repository: ref.repository ?? null,
-       commitSha: ref.commitSha,
--      coverage: "FOUND",
-+      availability: ref.availability ?? null,
-+      reason: ref.reason ?? null,
-+      coverage: consultable ? "FOUND" : "NOT_FOUND",
-+      consultable,
-       contentHeld: typeof ref.content === "string" && ref.content.trim().length > 0,
--      note: "Identifié — le contenu n'est pas consulté par cette liste",
-+      note: consultable
-+        ? "Production observée — le contenu n'est pas consulté par cette liste"
-+        : "Déclaration non attestée — le contenu n'est pas consulté par cette liste",
-     });
-   }
-   return pieces;
-diff --git a/projects/sfia-studio-next/web/tests/e2e/ensemble07-browser-continuity.spec.ts b/projects/sfia-studio-next/web/tests/e2e/ensemble07-browser-continuity.spec.ts
-index 0553c4ad1..89634a187 100644
---- a/projects/sfia-studio-next/web/tests/e2e/ensemble07-browser-continuity.spec.ts
-+++ b/projects/sfia-studio-next/web/tests/e2e/ensemble07-browser-continuity.spec.ts
-@@ -319,7 +319,7 @@ test.describe("Ensemble 07 BROWSER continuity (01–06)", () => {
-     // Restitution métier in API messages (durable) — no pre-effect hedge, success facts.
-     const lastAssistant = [...open.messages].reverse().find((m) => m.role === "assistant");
-     expect(lastAssistant?.content ?? "").not.toMatch(/reste à confirmer par Studio/i);
--    expect(lastAssistant?.content ?? "").toMatch(/appliquée|déjà appliquée/i);
-+    expect(lastAssistant?.content ?? "").toMatch(/appliquée|déjà appliquée|status=APPLIED|status=ALREADY_APPLIED/i);
-     await expect(
-       page.getByText(/cycle demandé est maintenant ouvert|déjà en place|pas pu appliquer|conflit d'état|encore en vérification/i).last(),
-     ).toBeVisible({ timeout: 15000 });
-diff --git a/projects/sfia-studio-next/web/tests/integration/atlas-023-bilan-limits.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/atlas-023-bilan-limits.pg.test.ts
++export async function readAttemptBusinessTitles(input: {
++  pilotId: string;
++  projectId: string;
++  attemptIds: string[];
++}): Promise<Map<string, string>> {
++  const found = new Map<string, string>();
++  const ids = [...new Set(input.attemptIds.map((id) => id.trim()).filter(Boolean))];
++  if (ids.length === 0) return found;
++  const attempts = await db
++    .select({
++      id: effectAttempts.id,
++      planJson: effectAttempts.planJson,
++    })
++    .from(effectAttempts)
++    .where(
++      and(
++        eq(effectAttempts.pilotId, input.pilotId),
++        eq(effectAttempts.projectId, input.projectId),
++        inArray(effectAttempts.id, ids),
++      ),
++    );
++  const contractByAttempt = new Map<string, string>();
++  for (const attempt of attempts) {
++    try {
++      const plan = JSON.parse(attempt.planJson || "{}") as { contractId?: string };
++      if (plan.contractId?.trim()) contractByAttempt.set(attempt.id, plan.contractId.trim());
++    } catch {
++      /* an unreadable plan has no attested title */
++    }
++  }
++  const contractIds = [...new Set(contractByAttempt.values())];
++  if (contractIds.length === 0) return found;
++  const contracts = await db
++    .select({
++      id: technicalContracts.id,
++      title: technicalContracts.title,
++    })
++    .from(technicalContracts)
++    .where(
++      and(
++        eq(technicalContracts.pilotId, input.pilotId),
++        eq(technicalContracts.projectId, input.projectId),
++        inArray(technicalContracts.id, contractIds),
++      ),
++    );
++  const titleByContract = new Map(
++    contracts
++      .map((row) => [row.id, row.title.replace(/\s+/g, " ").trim()] as const)
++      .filter(([, title]) => title.length > 0),
++  );
++  for (const [attemptId, contractId] of contractByAttempt) {
++    const title = titleByContract.get(contractId);
++    if (title) found.set(attemptId, title);
++  }
++  return found;
++}
+diff --git a/projects/sfia-studio-next/web/tests/integration/attempt-business-title.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/attempt-business-title.pg.test.ts
 new file mode 100644
-index 000000000..5e89f7914
+index 000000000..90f290d9a
 --- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/integration/atlas-023-bilan-limits.pg.test.ts
-@@ -0,0 +1,189 @@
++++ b/projects/sfia-studio-next/web/tests/integration/attempt-business-title.pg.test.ts
+@@ -0,0 +1,120 @@
 +import { beforeAll, describe, expect, it } from "vitest";
 +import { config } from "dotenv";
 +config({ path: ".env.local" });
 +
 +import { eq } from "drizzle-orm";
 +import { db } from "@/db/client";
-+import {
-+  effectAttempts,
-+  knowledgeAcquis,
-+  pilots,
-+  preparations,
-+  realizationQualifications,
-+} from "@/db/schema";
++import { effectAttempts, pilots, preparations, realizationInterventions, technicalContracts } from "@/db/schema";
 +import { newId } from "@/lib/ids";
-+import { capitalizeAcquis } from "@/domains/knowledge/service";
-+import { listProjectKnowledge } from "@/domains/knowledge/journal";
 +import { createProjectCommand } from "@/domains/preparation/create-project";
 +import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
-+import { parseBilan, readRealizationBilanAvailability } from "@/domains/proofs/realization-bilan";
++import { readAttemptBusinessTitle } from "@/domains/proofs/realization-bilan";
 +
 +async function seedPilot(label: string) {
 +  const id = newId("pilot");
@@ -699,329 +660,196 @@ index 000000000..5e89f7914
 +
 +async function seedLinkedProject(pilotId: string, name: string) {
 +  const prep = await openOrCreatePreparation(pilotId);
-+  await updatePreview(pilotId, prep.id, name, "Atlas 023");
++  await updatePreview(pilotId, prep.id, name, "Titre métier");
 +  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, prep.id)))[0]!;
 +  const created = await createProjectCommand({
 +    pilotId,
 +    preparationId: prep.id,
 +    expectedCreationRevision: refreshed.creationRevision,
 +    projectName: name,
-+    previewSummary: "Atlas 023",
++    previewSummary: "Titre métier",
 +    idempotencyKey: newId("idem"),
 +  });
 +  if (!created.projectId) throw new Error(`project create failed: ${created.status}`);
-+  return { prepId: prep.id, projectId: created.projectId };
++  return created.projectId;
 +}
 +
-+async function seedAttempt(pilotId: string, projectId: string) {
-+  const id = newId("efx");
-+  await db.insert(effectAttempts).values({
-+    id,
-+    pilotId,
-+    projectId,
-+    kind: "CURSOR_EXECUTION",
-+    status: "COMPLETED",
-+    correlationKey: newId("corr"),
-+    fingerprint: "f".repeat(64),
-+    planJson: JSON.stringify({ effectProviderMode: "SCRIPTED" }),
-+  });
-+  return id;
-+}
-+
-+function bilanMarkdown() {
-+  return `nora-realization-bilan/v1\n${JSON.stringify({
-+    kind: "nora-realization-bilan",
-+    version: 1,
-+    analysis: "Bilan canonique de qualification.",
-+    contentFingerprint: "a".repeat(64),
-+    complements: [],
-+    rectifications: [],
-+    references: [],
-+  })}`;
-+}
-+
-+async function seedQualification(input: {
-+  pilotId: string;
-+  projectId: string;
-+  attemptId: string;
-+  markdown: string | null;
-+}) {
-+  const id = newId("rqual");
-+  await db.insert(realizationQualifications).values({
-+    id,
-+    attemptId: input.attemptId,
-+    pilotId: input.pilotId,
-+    projectId: input.projectId,
-+    status: "RECORDED",
-+    noraAnalysisMarkdown: input.markdown,
-+  });
-+  return id;
-+}
-+
-+describe("ATLAS-023 bilan and limits (PG)", () => {
++describe("attempt business title (PG)", () => {
 +  beforeAll(() => {
 +    if (!process.env.DATABASE_URL?.includes("sfia_next_e2e")) throw new Error("e2e only");
 +  });
 +
-+  it("hides only the provenance-matched absence limit when a canonical bilan exists", async () => {
-+    const pilotId = await seedPilot("A023");
-+    const { prepId, projectId } = await seedLinkedProject(pilotId, `A023 ${Date.now()}`);
-+    const attemptId = await seedAttempt(pilotId, projectId);
-+    const otherAttemptId = await seedAttempt(pilotId, projectId);
-+    await seedQualification({ pilotId, projectId, attemptId, markdown: bilanMarkdown() });
-+    expect(parseBilan(bilanMarkdown())?.kind).toBe("nora-realization-bilan");
-+
-+    await capitalizeAcquis(pilotId, prepId, {
-+      statement: `Analyse Nora absente pour la tentative ${attemptId}.`,
-+      kind: "LIMIT",
-+      provenance: {
-+        sourceKind: "nora",
-+        sourceId: attemptId,
-+        contributionKind: "nora_analysis",
-+        epistemic: "limited",
-+      },
++  it("returns the owner contract title and hides a foreign attempt", async () => {
++    const pilotId = await seedPilot("Title-owner");
++    const otherPilot = await seedPilot("Title-other");
++    const projectId = await seedLinkedProject(pilotId, `Projet ${Date.now()}`);
++    const interventionId = newId("rint");
++    await db.insert(realizationInterventions).values({
++      id: interventionId,
++      projectId,
++      ownerPilotId: pilotId,
++      title: "Intervention",
++      objective: "Titre métier",
 +    });
-+    await capitalizeAcquis(pilotId, prepId, {
-+      statement: `Analyse Nora absente pour la tentative ${otherAttemptId}.`,
-+      kind: "LIMIT",
-+      provenance: {
-+        sourceKind: "nora",
-+        sourceId: otherAttemptId,
-+        contributionKind: "nora_analysis",
-+        epistemic: "limited",
-+      },
++    const contractId = newId("tctr");
++    await db.insert(technicalContracts).values({
++      id: contractId,
++      projectId,
++      pilotId,
++      interventionId,
++      contractKey: newId("rctr"),
++      version: 1,
++      fingerprint: "a".repeat(64),
++      status: "DRAFT",
++      title: "Investigation de la chaîne d'autorité",
++      instructionText: "Lire le contrat.",
 +    });
-+    await capitalizeAcquis(pilotId, prepId, {
-+      statement: "Preuve insuffisante, non une non-conformité avérée : couverture partielle",
-+      kind: "LIMIT",
-+      provenance: {
-+        sourceKind: "nora",
-+        sourceId: attemptId,
-+        contributionKind: "nora_analysis",
-+        epistemic: "limited",
-+      },
-+    });
-+
-+    const visible = await listProjectKnowledge(pilotId, projectId);
-+    const statements = visible.acquis.map((row) => row.statement);
-+    expect(statements).not.toContain(`Analyse Nora absente pour la tentative ${attemptId}.`);
-+    expect(statements).toContain(`Analyse Nora absente pour la tentative ${otherAttemptId}.`);
-+    expect(statements).toContain("Preuve insuffisante, non une non-conformité avérée : couverture partielle");
-+
-+    const stored = await db.select().from(knowledgeAcquis).where(eq(knowledgeAcquis.preparationId, prepId));
-+    expect(stored.some((row) => row.statement.includes(attemptId))).toBe(true);
-+
-+    const again = await listProjectKnowledge(pilotId, projectId);
-+    expect(again.acquis.map((row) => row.statement)).toEqual(statements);
-+  });
-+
-+  it("keeps the absence limit when the bilan is missing or invalid, and does not cross pilots", async () => {
-+    const pilotId = await seedPilot("A023-invalid");
-+    const otherPilot = await seedPilot("A023-other");
-+    const { prepId, projectId } = await seedLinkedProject(pilotId, `A023 invalid ${Date.now()}`);
-+    const attemptId = await seedAttempt(pilotId, projectId);
-+    await seedQualification({
++    const attemptId = newId("efx");
++    await db.insert(effectAttempts).values({
++      id: attemptId,
 +      pilotId,
 +      projectId,
-+      attemptId,
-+      markdown: "nora-realization-bilan/v1\n{",
++      kind: "CURSOR_EXECUTION",
++      status: "COMPLETED",
++      correlationKey: newId("corr"),
++      fingerprint: "b".repeat(64),
++      planJson: JSON.stringify({ contractId }),
 +    });
-+    await capitalizeAcquis(pilotId, prepId, {
-+      statement: `Analyse Nora absente pour la tentative ${attemptId}.`,
-+      kind: "LIMIT",
-+      provenance: {
-+        sourceKind: "nora",
-+        sourceId: attemptId,
-+        contributionKind: "nora_analysis",
-+        epistemic: "limited",
-+      },
-+    });
-+    const visible = await listProjectKnowledge(pilotId, projectId);
-+    expect(visible.acquis.map((row) => row.statement)).toContain(
-+      `Analyse Nora absente pour la tentative ${attemptId}.`,
-+    );
-+    const foreign = await listProjectKnowledge(otherPilot, projectId).catch(() => null);
-+    expect(foreign?.acquis ?? []).toEqual([]);
 +
-+    const availability = await readRealizationBilanAvailability({ pilotId, projectId, attemptId });
-+    expect(availability.bilanAvailable).toBe(false);
++    await expect(readAttemptBusinessTitle({ pilotId, projectId, attemptId })).resolves.toBe(
++      "Investigation de la chaîne d'autorité",
++    );
++    await expect(readAttemptBusinessTitle({ pilotId: otherPilot, projectId, attemptId })).resolves.toBeNull();
 +  });
 +
-+  it("does not treat a recorded bilan as an authorized read when attempt content is withheld", async () => {
-+    const pilotId = await seedPilot("A023-restrict");
-+    const { projectId } = await seedLinkedProject(pilotId, `A023 restrict ${Date.now()}`);
-+    const attemptId = await seedAttempt(pilotId, projectId);
-+    await db.update(effectAttempts).set({
-+      planJson: JSON.stringify({ effectProviderMode: "REAL" }),
-+    }).where(eq(effectAttempts.id, attemptId));
-+    await seedQualification({ pilotId, projectId, attemptId, markdown: bilanMarkdown() });
-+    expect(parseBilan(bilanMarkdown())).not.toBeNull();
-+    const availability = await readRealizationBilanAvailability({ pilotId, projectId, attemptId });
-+    expect(availability.bilanAvailable).toBe(false);
++  it("does not substitute the project name when the contract title is blank", async () => {
++    const pilotId = await seedPilot("Title-blank");
++    const projectId = await seedLinkedProject(pilotId, `Atlas ${Date.now()}`);
++    const interventionId = newId("rint");
++    await db.insert(realizationInterventions).values({
++      id: interventionId,
++      projectId,
++      ownerPilotId: pilotId,
++      title: "Intervention",
++      objective: "Titre vide",
++    });
++    const contractId = newId("tctr");
++    await db.insert(technicalContracts).values({
++      id: contractId,
++      projectId,
++      pilotId,
++      interventionId,
++      contractKey: newId("rctr"),
++      version: 1,
++      fingerprint: "c".repeat(64),
++      status: "DRAFT",
++      title: "   ",
++      instructionText: "Lire le contrat.",
++    });
++    const attemptId = newId("efx");
++    await db.insert(effectAttempts).values({
++      id: attemptId,
++      pilotId,
++      projectId,
++      kind: "CURSOR_EXECUTION",
++      status: "COMPLETED",
++      correlationKey: newId("corr"),
++      fingerprint: "d".repeat(64),
++      planJson: JSON.stringify({ contractId }),
++    });
++    await expect(readAttemptBusinessTitle({ pilotId, projectId, attemptId })).resolves.toBeNull();
 +  });
 +});
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-consolidation-a.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-consolidation-a.test.ts
-index 437fda9e0..bc55d46ef 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-consolidation-a.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-consolidation-a.test.ts
-@@ -14,6 +14,9 @@ import {
-   parseMinimalGitPieces,
- } from "@/domains/execution/restitution-format";
- import { absenceLimitRecordedForAttempt } from "@/domains/knowledge/journal";
-+import { resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
-+import { parseBilan } from "@/domains/proofs/realization-bilan";
-+import { realizationDiscoveryItem } from "@/domains/conversation/realization-discovery-tools";
- 
- describe("ML5 consolidation A", () => {
-   it("numbers closed, active and envisaged cycles on one continuous sequence", () => {
-@@ -127,4 +130,135 @@ describe("ML5 consolidation A", () => {
-       }),
-     ).toBeNull();
+diff --git a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
+index 0b46eeac1..e83594d79 100644
+--- a/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/activity-labels.test.ts
+@@ -1288,4 +1288,86 @@ describe("contextual operation titles", () => {
+     expect(html).toContain("Activité de cette réponse");
+     expect(html).not.toContain("nora-msg-assistant");
    });
 +
-+  it("selects a production by repository, commit and path, and refuses a rejected sibling", () => {
-+    const sha = "a".repeat(40);
-+    const other = "b".repeat(40);
-+    const ready = resolveProductionReadTarget(
-+      [
++  it("names a bilan consultation from the attested contract title and keeps the section", () => {
++    const title = "Investigation de la chaîne d'autorité";
++    expect(
++      formatSourceActivitySummary({
++        kind: "REPORT",
++        coverage: "CONSULTED",
++        title,
++        ref: "bilan:efx_1:synthesis",
++        executedOperation: "read_realization_bilan",
++      }),
++    ).toBe(`Consultation du bilan — ${title}`);
++    expect(
++      formatSourceActivitySummary({
++        kind: "REPORT",
++        coverage: "CONSULTED",
++        title: null,
++        executedOperation: "read_realization_bilan",
++      }),
++    ).toBe("Consultation du bilan");
++    const view = projectActivityPresentation({
++      active: false,
++      startedAt: "2026-12-23T11:49:05.157Z",
++      events: [
 +        {
-+          path: "docs/note.md",
-+          repository: "mcleland147/sfia-workspace",
-+          commitSha: sha,
-+          availability: "accessible",
++          sequence: 1,
++          phase: "nora.operation.engaged",
++          status: "RUNNING",
++          summary: "Relire la synthèse",
++          detail: {
++            operation: "read_realization_bilan",
++            operationId: "op-bilan",
++            activityTitle: "Bilan projet",
++            activityPurpose: "Relire la synthèse",
++          },
 +        },
 +        {
-+          path: "docs/note.md",
-+          repository: "other/repository",
-+          commitSha: other,
-+          availability: "rejected",
-+          reason: "MANDATE_REPOSITORY_MISMATCH",
++          sequence: 2,
++          phase: "nora.source.report",
++          status: "COMPLETED",
++          sourceRef: "bilan:efx_1:synthesis",
++          detail: {
++            operation: "read_realization_bilan",
++            operationId: "op-bilan",
++            kind: "REPORT",
++            coverage: "CONSULTED",
++            title,
++            ref: "bilan:efx_1:synthesis",
++          },
 +        },
 +      ],
-+      "docs/note.md",
-+    );
-+    expect(ready).toEqual({
-+      kind: "ready",
-+      repository: "mcleland147/sfia-workspace",
-+      commitSha: sha,
-+      path: "docs/note.md",
 +    });
-+    expect(
-+      resolveProductionReadTarget(
-+        [
-+          {
-+            path: "docs/note.md",
-+            repository: "mcleland147/sfia-workspace",
-+            commitSha: sha,
-+            availability: "accessible",
-+          },
-+          {
-+            path: "docs/note.md",
-+            repository: "mcleland147/sfia-workspace",
-+            commitSha: other,
-+            availability: "accessible",
-+          },
-+        ],
-+        "docs/note.md",
-+      ).kind,
-+    ).toBe("ambiguous");
-+    expect(
-+      resolveProductionReadTarget(
-+        [
-+          {
-+            path: "docs/note.md",
-+            repository: "mcleland147/sfia-workspace",
-+            commitSha: sha,
-+            availability: "rejected",
-+            reason: "REPOSITORY_NOT_AUTHORIZED",
-+          },
-+        ],
-+        "docs/note.md",
-+      ),
-+    ).toEqual({ kind: "refused", reason: "REPOSITORY_NOT_AUTHORIZED" });
-+    expect(
-+      resolveProductionReadTarget(
-+        [
-+          {
-+            path: "docs/missing-sha.md",
-+            repository: "mcleland147/sfia-workspace",
-+            commitSha: null,
-+            availability: "rejected",
-+            reason: "COMMIT_SHA_INCOMPLETE",
-+          },
-+        ],
-+        "docs/missing-sha.md",
-+      ),
-+    ).toEqual({ kind: "refused", reason: "COMMIT_SHA_INCOMPLETE" });
++    expect(view.steps[0]?.title).toBe(`Consultation du bilan — ${title}`);
++    expect(view.steps[0]?.details[0]?.title).toBe(`${title} — synthèse`);
 +  });
 +
-+  it("keeps a rejected declaration visible when another piece shares the path", () => {
-+    const item = realizationDiscoveryItem({
-+      attemptId: "efx_identity",
-+      status: "COMPLETED",
-+      fingerprint: "fp",
-+      correlationKey: "ck",
-+      decisionId: null,
-+      refused: false,
-+      plan: {
-+        kind: "CURSOR_EXECUTION",
-+        contractId: "tctr_1",
-+        contractKey: "k",
-+        contractVersion: 1,
-+        contractFingerprint: "c".repeat(64),
-+        instructionFingerprint: "d".repeat(64),
-+        workspaceCwd: "/tmp/none",
-+        effectProviderMode: "SCRIPTED",
-+        mcpRequired: [],
-+      },
-+      live: {
-+        tripleRestitution: {
-+          productionRefs: [
-+            {
-+              path: "docs/note.md",
-+              repository: "mcleland147/sfia-workspace",
-+              commitSha: "a".repeat(40),
-+              availability: "accessible",
-+            },
-+            {
-+              path: "docs/note.md",
-+              repository: "other/repository",
-+              commitSha: "b".repeat(40),
-+              availability: "rejected",
-+              reason: "MANDATE_REPOSITORY_MISMATCH",
-+            },
-+          ],
-+        },
-+      },
-+      createdAt: "2026-12-23T00:00:00.000Z",
-+      updatedAt: "2026-12-23T00:00:00.000Z",
-+    } as never);
-+    expect(item.productionPaths).toEqual(["docs/note.md"]);
-+    expect(item.declaredUnverified).toEqual([
-+      { path: "docs/note.md", reason: "MANDATE_REPOSITORY_MISMATCH" },
-+    ]);
-+    expect(item.productionIdentities?.some((ref) => ref.consultable)).toBe(true);
-+    expect(item.productionIdentities?.some((ref) => ref.reason === "MANDATE_REPOSITORY_MISMATCH")).toBe(true);
-+  });
-+
-+  it("refuses a manifestly invalid canonical bilan", () => {
-+    expect(parseBilan("nora-realization-bilan/v1\n{")).toBeNull();
-+    expect(parseBilan("nora-realization-bilan/v1\n{\"kind\":\"other\"}")).toBeNull();
-+    expect(parseBilan("analyse libre")).toBeNull();
++  it("keeps SDK and Review Handoff consultations distinct", () => {
++    expect(
++      formatSourceActivitySummary({
++        kind: "REPORT",
++        coverage: "CONSULTED",
++        title: "rapport SDK — Contrat A",
++        executedOperation: "read_recorded_realization",
++      }),
++    ).toBe("Consultation — rapport SDK — Contrat A");
++    expect(
++      formatSourceActivitySummary({
++        kind: "REPORT",
++        coverage: "CONSULTED",
++        title: "Review Handoff — Contrat B",
++        executedOperation: "read_recorded_realization",
++      }),
++    ).toBe("Consultation — Review Handoff — Contrat B");
++    expect(
++      formatSourceActivitySummary({
++        kind: "REPORT",
++        coverage: "DENIED",
++        title: null,
++        executedOperation: "read_realization_bilan",
++      }),
++    ).toBe("Consultation refusée");
 +  });
  });
-diff --git a/projects/sfia-studio-next/web/tests/unit/nora-continuity-finalization.test.ts b/projects/sfia-studio-next/web/tests/unit/nora-continuity-finalization.test.ts
-index 67d4df939..4c79d60a9 100644
---- a/projects/sfia-studio-next/web/tests/unit/nora-continuity-finalization.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/nora-continuity-finalization.test.ts
-@@ -44,7 +44,7 @@ describe("recorded realization discovery", () => {
-         productions: { availability: "accessible", provenance: "git" },
-         handoffMarkdown: "HANDOFF-SECRET",
-         productionRefs: [
--          { path: "procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", commitSha: "a".repeat(40), availability: "accessible" },
-+          { path: "procura/approval-eligibility/APPROVAL-REFUSAL-DESIGN.md", repository: "mcleland147/chantiers360", commitSha: "a".repeat(40), availability: "accessible" },
-           { path: "manifest.json", commitSha: "b".repeat(40), availability: "received", reason: "MANIFEST_SELF_REFERENCE" },
-         ],
-       },
 
 ```
