@@ -1279,6 +1279,10 @@ function collapsedSourceTitle(
     if (operation === "list_project_realizations") return `Identification de la réalisation — ${only}`;
     return `${verb} — ${only}`;
   }
+  if (operation === "read_realization_bilan" && blocked.length === 0) {
+    const names = [...new Set(open.map((item) => item.text))];
+    if (names.length === 1) return `${verb} — ${fitObject(names[0]!)}`;
+  }
   if (blocked.length === 0 && open.length === 2) {
     return `${verb} — ${fitObject(open[0]!.text)}, ${fitObject(open[1]!.text)}`;
   }
