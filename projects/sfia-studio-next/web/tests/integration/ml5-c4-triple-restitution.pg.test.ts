@@ -542,6 +542,51 @@ describe("C4 triple restitution", () => {
     expect(foreignLive.tripleRestitution?.productions.availability).not.toBe("publication_observed");
   });
 
+  it("keeps an invalid declared piece unverified and still attests a valid sibling", async () => {
+    const attached = await attachedProject();
+    const ready = await readyContract(attached);
+    const sha = scriptedPutTree(ready.seeded.pilotId, attached.repo.fullName, "qualif/invalid-piece", {
+      "docs/note.md": "guide",
+    });
+    const valid = ["```sfia-git-piece", `repository: ${attached.repo.fullName}`, `commit: ${sha}`, "path: docs/note.md", "```"].join("\n");
+    const invalid = ["```sfia-git-piece", `repository: ${attached.repo.fullName}`, "commit: 928d4eedac33b9a48a9d2520374eec47a94d4e2", "path: docs/missing-sha.md", "```"].join("\n");
+    __setScriptedResultFactoryForTests(() => `Rapport.\n\n${valid}\n\n${invalid}`);
+    await dispatchCursorExecution({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      attemptId: ready.attemptId,
+    });
+    const row = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, ready.attemptId)).limit(1)
+    )[0]!;
+    const refs = (JSON.parse(row.resultJson) as CursorLiveProjection).tripleRestitution?.productionRefs ?? [];
+    expect(refs.find((item) => item.path === "docs/note.md")?.availability).toBe("accessible");
+    expect(refs.find((item) => item.path === "docs/note.md")?.commitSha).toBe(sha);
+    const unverified = refs.find((item) => item.path === "docs/missing-sha.md");
+    expect(unverified?.commitSha).toBeNull();
+    expect(unverified?.availability).toBe("rejected");
+    expect(unverified?.reason).toBe("COMMIT_SHA_INCOMPLETE");
+
+    const onlyAttached = await attachedProject();
+    const onlyInvalid = await readyContract(onlyAttached);
+    const onlyFence = ["```sfia-git-piece", `repository: ${onlyAttached.repo.fullName}`, "commit: 928d4eedac33b9a48a9d2520374eec47a94d4e2", "path: docs/missing-sha.md", "```"].join("\n");
+    __setScriptedResultFactoryForTests(() => `Rapport.\n\n${onlyFence}`);
+    await dispatchCursorExecution({
+      pilotId: onlyInvalid.seeded.pilotId,
+      projectId: onlyInvalid.seeded.projectId,
+      attemptId: onlyInvalid.attemptId,
+    });
+    const onlyRow = (
+      await db.select().from(effectAttempts).where(eq(effectAttempts.id, onlyInvalid.attemptId)).limit(1)
+    )[0]!;
+    const onlyRefs = (JSON.parse(onlyRow.resultJson) as CursorLiveProjection).tripleRestitution?.productionRefs ?? [];
+    expect(onlyRefs).toHaveLength(1);
+    expect(onlyRefs[0]?.path).toBe("docs/missing-sha.md");
+    expect(onlyRefs[0]?.commitSha).toBeNull();
+    expect(onlyRefs[0]?.reason).toBe("COMMIT_SHA_INCOMPLETE");
+    expect(onlyRefs[0]?.availability).toBe("rejected");
+  });
+
   it("collects a review handoff fence separately from a project deliverable", async () => {
     const attached = await attachedProject();
     const ready = await readyContract(attached);

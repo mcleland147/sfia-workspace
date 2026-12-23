@@ -6,7 +6,9 @@ import type { ForecastStep } from "@/domains/pilotage/forecast-builder";
 import type { InitialQualificationProjection } from "@/domains/pilotage/initial-qualification-types";
 import type { PilotageProjection } from "@/domains/pilotage/types";
 import {
+  continuousTrajectoryOrder,
   cycleAcquisIsShown,
+  cycleAcquisKindIsShown,
   displayableCycleObjective,
 } from "@/domains/pilotage/cycle-objective-display";
 import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
@@ -522,7 +524,7 @@ function ParcoursPrincipal(props: {
   props.closed.forEach((c, i) => {
     cards.push({
       key: c.id,
-      order: String(i + 1).padStart(2, "0"),
+      order: continuousTrajectoryOrder(i),
       title: labelCycle(c.cycleType),
       status: "closed",
       statusLabel: "Clôturé",
@@ -534,7 +536,7 @@ function ParcoursPrincipal(props: {
   if (props.cycle) {
     cards.push({
       key: props.cycle.id,
-      order: String(cards.length + 1).padStart(2, "0"),
+      order: continuousTrajectoryOrder(cards.length),
       title: labelCycle(props.cycle.cycleType),
       status: "active",
       statusLabel: "Actif",
@@ -561,7 +563,7 @@ function ParcoursPrincipal(props: {
   futureSteps.forEach((step) => {
     cards.push({
       key: `f-${step.order}-${step.cycleType}`,
-      order: String(step.order).padStart(2, "0"),
+      order: continuousTrajectoryOrder(cards.length),
       title: labelCycle(step.cycleType),
       status: "envisioned",
       statusLabel: "Envisagée",
@@ -574,14 +576,14 @@ function ParcoursPrincipal(props: {
   const activeCount = props.cycle ? 1 : 0;
   const cycleCount = cards.length;
   const acquisItems = (props.knowledge?.acquis ?? [])
-    .filter((a) => cycleAcquisIsShown(a.status))
+    .filter((a) => cycleAcquisIsShown(a.status) && cycleAcquisKindIsShown(a.kind))
     .slice(0, 2);
   const clarifierItems = (props.knowledge?.openPoints ?? [])
     .filter((o) => o.status === "OPEN")
     .slice(0, 2);
   const acquisExtra = Math.max(
     0,
-    (props.knowledge?.acquis ?? []).filter((a) => cycleAcquisIsShown(a.status)).length -
+    (props.knowledge?.acquis ?? []).filter((a) => cycleAcquisIsShown(a.status) && cycleAcquisKindIsShown(a.kind)).length -
       acquisItems.length,
   );
   const clarifierExtra = Math.max(

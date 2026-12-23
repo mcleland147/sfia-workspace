@@ -16,6 +16,9 @@ import {
   type D8EvidenceScope,
 } from "@/domains/proofs/d8-evidence-read";
 import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
+import { declaredCommitGap, parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
+import { productionRefConsultable, resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
+import { observeAttemptBusinessTitle, observeAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
 import {
   chargeReturnedPayload,
   consumeConsultationCall,
@@ -34,6 +37,26 @@ const NOT_CONFORMANCE =
 
 type ListedAttempt = Awaited<ReturnType<typeof listCursorAttempts>>[number];
 
+/** Declared production that the owner could not attest. The commit is not repaired. */
+function declaredUnverifiedProductions(row: ListedAttempt): Array<{ path: string; reason: string }> {
+  const stored = (row.live.tripleRestitution?.productionRefs ?? [])
+    .filter((item) => item.path && (item.availability === "rejected" || !item.commitSha))
+    .map((item) => ({ path: item.path, reason: item.reason ?? "COMMIT_SHA_INVALID" }));
+  const text = row.live.sdkOriginalReport?.originalText ?? "";
+  if (!text.trim() || row.live.sdkOriginalReport?.secretRestricted) return stored;
+  const declared = parseDeclaredGitPieces(text)
+    .filter((piece) => piece.role === "production" && !piece.commit)
+    .map((piece) => ({
+      path: piece.path,
+      reason: piece.path.includes("..") ? "PATH_UNSAFE" : declaredCommitGap(piece.declaredCommit) ?? "COMMIT_SHA_INVALID",
+    }));
+  const merged = [...stored];
+  for (const item of declared) {
+    if (!merged.some((seen) => seen.path === item.path)) merged.push(item);
+  }
+  return merged;
+}
+
 export function realizationDiscoveryItem(row: ListedAttempt) {
   const triple = row.live.tripleRestitution;
   const productions = (triple?.productionRefs ?? []).filter(
@@ -43,6 +66,10 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
       item.reason !== "SDK_NATIVE_REFERENCE" &&
       Boolean(item.path?.trim()),
   );
+  const productionPaths = [...new Set(
+    productions.filter((item) => productionRefConsultable(item)).map((item) => item.path),
+  )];
+  const declaredUnverified = declaredUnverifiedProductions(row);
   return {
     attemptId: row.attemptId,
     status: row.status,
@@ -54,7 +81,16 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
     terminal: row.status === "COMPLETED" || row.status === "CANCELLED",
     sdkReportAvailable: Boolean(row.live.sdkOriginalReport?.originalText?.trim()) || triple?.sdk?.availability === "accessible" || triple?.sdk?.availability === "received",
     reviewHandoffAvailable: Boolean(triple?.handoffMarkdown?.trim()) || triple?.handoff?.availability === "accessible" || triple?.handoff?.availability === "received",
-    productionPaths: productions.map((item) => item.path),
+    productionPaths,
+    productionIdentities: productions.map((item) => ({
+      repository: item.repository ?? null,
+      commitSha: item.commitSha ?? null,
+      path: item.path,
+      availability: item.availability ?? null,
+      reason: item.reason ?? null,
+      consultable: productionRefConsultable(item),
+    })),
+    declaredUnverified,
     updatedAt: row.updatedAt,
     distinction: NOT_CONFORMANCE,
   };
@@ -90,11 +126,24 @@ export async function listProjectRealizations(input: {
     items: slice.map(realizationDiscoveryItem),
   });
   if (charged.coverage !== "DENIED") {
+    let titles = new Map<string, string>();
+    if (input.journal) {
+      try {
+        titles = await observeAttemptBusinessTitles({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          attemptIds: slice.map((item) => item.attemptId),
+        });
+      } catch {
+        titles = new Map();
+      }
+    }
     for (const item of slice) {
       recordToolSource(input.journal, {
         kind: "REPORT",
         ref: item.attemptId,
         coverage: "DISCOVERED",
+        title: titles.get(item.attemptId),
         versionOrSha: item.plan.contractFingerprint,
         notes: "tentative listée, résultat non lu",
         executedOperation: "list_project_realizations",
@@ -146,6 +195,27 @@ export async function readRecordedRealization(input: {
           : "Indique ce chemin pour en lire le texte.",
       distinction: NOT_CONFORMANCE,
     });
+  }
+  if (input.part === "production" && input.path) {
+    const target = resolveProductionReadTarget(
+      row.live.tripleRestitution?.productionRefs ?? [],
+      input.path,
+    );
+    if (target.kind !== "ready") {
+      if (!consumeConsultationCall(input.budget)) {
+        return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
+      }
+      return chargeReturnedPayload(input.budget, {
+        found: true,
+        attemptId: row.attemptId,
+        coverage: target.kind === "ambiguous" ? "AMBIGUOUS" : "NOT_FOUND",
+        reason: target.kind === "ambiguous" ? "PRODUCTION_IDENTITY_AMBIGUOUS" : target.reason,
+        path: input.path,
+        identities: target.kind === "ambiguous" ? target.identities : undefined,
+        consulted: false,
+        distinction: NOT_CONFORMANCE,
+      });
+    }
   }
   if (input.part === "production" && input.path && !item.productionPaths.includes(input.path)) {
     if (!consumeConsultationCall(input.budget)) {
@@ -202,6 +272,7 @@ export async function readRecordedRealization(input: {
     maxChars: input.maxChars,
     expectedSha256: input.expectedSha256,
   };
+  let budgetSettled = false;
   try {
     const reading =
       input.part === "sdk"
@@ -255,6 +326,7 @@ export async function readRecordedRealization(input: {
     const outer = JSON.stringify(payload).length;
     if (input.budget && outer > reserved) {
       refundConsultationChars(input.budget, reserved);
+      budgetSettled = true;
       const nextOffset = input.offset ?? 0;
       if (readingRecord.contentSha256) {
         noteConsultationBoundary(input.budget, {
@@ -277,6 +349,7 @@ export async function readRecordedRealization(input: {
     }
     const refund = Math.max(0, reserved - outer);
     refundConsultationChars(input.budget, refund);
+    budgetSettled = true;
     const observed = readingRecord.coverage === "PARTIAL"
       ? "PARTIAL"
       : readingRecord.coverage === "CONSULTED" || readingRecord.coverage === "COMPLETE"
@@ -284,10 +357,31 @@ export async function readRecordedRealization(input: {
         : readingRecord.coverage === "NOT_FOUND"
           ? "DISCOVERED"
           : "DENIED";
+    let businessTitle: string | null = null;
+    if (observed !== "DENIED" && input.journal) {
+      try {
+        businessTitle = await observeAttemptBusinessTitle({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          attemptId: row.attemptId,
+        });
+      } catch {
+        businessTitle = null;
+      }
+    }
+    const partLabel =
+      input.part === "sdk"
+        ? "rapport SDK"
+        : input.part === "handoff"
+          ? "Review Handoff"
+          : input.path?.trim()
+            ? `production ${input.path.trim()}`
+            : "réalisation";
     recordToolSource(input.journal, {
       kind: "REPORT",
       ref: sourceRef,
       coverage: observed,
+      title: businessTitle ? `${partLabel} — ${businessTitle}` : undefined,
       versionOrSha: readingRecord.contentSha256 ?? item.contractFingerprint,
       ranges: typeof readingRecord.charOffset === "number" && typeof readingRecord.charsReturned === "number"
         ? [`c:${readingRecord.charOffset}-${readingRecord.charOffset + readingRecord.charsReturned}`]
@@ -310,7 +404,7 @@ export async function readRecordedRealization(input: {
     }
     return { ...payload, charsCharged: Math.max(0, reserved - refund) };
   } catch (error) {
-    refundConsultationChars(input.budget, reserved);
+    if (!budgetSettled) refundConsultationChars(input.budget, reserved);
     throw error;
   }
 }
@@ -322,16 +416,21 @@ async function readRecordedProductionFile(input: {
   path: string;
   request: { charOffset?: number; maxChars?: number; expectedSha256?: string };
 }): Promise<Record<string, unknown>> {
-  const hit = (input.row.live.tripleRestitution?.productionRefs ?? []).find((item) => item.path === input.path);
-  const commitSha = hit?.commitSha?.trim() ?? "";
-  const repository =
-    hit?.repository?.trim() ||
-    input.row.live.tripleRestitution?.productions?.repository?.trim() ||
-    input.row.plan.gitScope?.repositoryFullName?.trim() ||
-    "";
-  if (!hit || !commitSha || !repository) {
-    return { coverage: "NOT_FOUND", reason: "PRODUCTION_REFERENCE_INCOMPLETE", content: null, consulted: false };
+  const target = resolveProductionReadTarget(
+    input.row.live.tripleRestitution?.productionRefs ?? [],
+    input.path,
+  );
+  if (target.kind !== "ready") {
+    return {
+      coverage: target.kind === "ambiguous" ? "AMBIGUOUS" : "NOT_FOUND",
+      reason: target.kind === "ambiguous" ? "PRODUCTION_IDENTITY_AMBIGUOUS" : target.reason,
+      identities: target.kind === "ambiguous" ? target.identities : undefined,
+      content: null,
+      consulted: false,
+    };
   }
+  const commitSha = target.commitSha;
+  const repository = target.repository;
   try {
     const file = await readGitFile({
       pilotId: input.pilotId,

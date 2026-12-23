@@ -180,6 +180,19 @@ export function formatSourceActivitySummary(entry: ObservedSourceActivity): stri
     }
   } else if (kind === "HISTORY") {
     human = "Historique conversationnel consulté";
+  } else if (kind === "REPORT") {
+    const operation = trustedExecutedOperation(entry.executedOperation);
+    if (operation === "read_realization_bilan") {
+      human = title ? `Consultation du bilan — ${title}` : "Consultation du bilan";
+    } else if (operation === "read_recorded_realization") {
+      human = title ? `Consultation — ${title}` : "Consultation d'une réalisation";
+    } else if (operation === "list_project_realizations") {
+      human = title ? `Réalisation identifiée — ${title}` : "Réalisation identifiée";
+    } else {
+      human = title || "Consultation de source";
+    }
+    if (cov === "DENIED") human = title ? `Consultation refusée — ${title}` : "Consultation refusée";
+    if (cov === "PARTIAL" && title) human = `${human} — lecture partielle`;
   } else {
     human = title || "Consultation de source";
   }
@@ -946,6 +959,9 @@ const TOOL_STEP_LABEL: Record<string, string> = {
   read_project_document_revision: "Consultation d'un document",
   compare_document_proposal: "Comparaison de versions",
   public_web_search: "Recherche publique",
+  list_project_realizations: "Identification des réalisations",
+  read_realization_bilan: "Consultation du bilan",
+  read_recorded_realization: "Consultation d'une réalisation",
 };
 
 const EFFORT_LABEL: Record<string, string> = {
@@ -1130,6 +1146,9 @@ const ACTION_BY_OPERATION: Record<string, string> = {
   compare_document_proposal: "Comparaison",
   list_project_git_sources: "Identification",
   list_project_contracts: "Identification",
+  list_project_realizations: "Identification des réalisations",
+  read_realization_bilan: "Consultation du bilan",
+  read_recorded_realization: "Consultation d'une réalisation",
   list_git_directory: "Identification",
   public_web_search: "Recherche",
   search_project_resources: "Recherche",
@@ -1139,6 +1158,7 @@ const ACTION_BY_OPERATION: Record<string, string> = {
 type SourceFact = {
   name: string | null;
   path: string | null;
+  ref: string | null;
   coverage: string;
   kind: string;
   operation: string | null;
@@ -1164,6 +1184,7 @@ function sourceFactFrom(event: ActivityLabelInput): SourceFact {
   return {
     name: title || basename,
     path,
+    ref: ref || null,
     coverage: (detailString(event.detail, "coverage") || event.status || "OBSERVED").toUpperCase(),
     kind: (kindFromDetail(event.detail) || "").toUpperCase(),
     operation: detailString(event.detail, "operation"),
@@ -1191,11 +1212,28 @@ function fitObject(value: string): string {
   return `${clean.slice(0, 87).trimEnd()}…`;
 }
 
+function bilanSectionLabel(ref: string): string | null {
+  const match = /^bilan:[^:]+:(synthesis|analysis|gaps|impact|recommendation|complements|rectifications)$/.exec(ref);
+  if (!match) return ref.startsWith("bilan:") ? "index" : null;
+  const labels: Record<string, string> = {
+    synthesis: "synthèse",
+    analysis: "analyse",
+    gaps: "écarts",
+    impact: "impact",
+    recommendation: "recommandation",
+    complements: "compléments",
+    rectifications: "rectifications",
+  };
+  return labels[match[1]!] ?? match[1]!;
+}
+
 function sourceDetailTitle(fact: SourceFact): string {
   const body = fact.path || fact.name || "Source";
   const kind =
     fact.kind === "GIT" ? "Git" : fact.kind === "WEB" ? "Web" : fact.kind === "D4" ? "Document" : null;
-  return kind ? `${kind} — ${body}` : body;
+  const section = fact.kind === "REPORT" ? bilanSectionLabel(fact.ref || "") : null;
+  const titled = kind ? `${kind} — ${body}` : body;
+  return section && fact.name ? `${fact.name} — ${section}` : titled;
 }
 
 function ambiguousSourceNames(facts: SourceFact[]): Set<string> {
@@ -1233,7 +1271,18 @@ function collapsedSourceTitle(
       ? `${verb} inaccessible — ${fitObject(blocked[0]!.text)}`
       : `${verb} inaccessible — ${blocked.length} sources`;
   }
-  if (blocked.length === 0 && open.length === 1) return `${verb} — ${fitObject(open[0]!.text)}`;
+  if (blocked.length === 0 && open.length === 1) {
+    const only = fitObject(open[0]!.text);
+    if (operation === "read_recorded_realization" && /^(rapport SDK|Review Handoff) — /.test(only)) {
+      return `Consultation du ${only}`;
+    }
+    if (operation === "list_project_realizations") return `Identification de la réalisation — ${only}`;
+    return `${verb} — ${only}`;
+  }
+  if (operation === "read_realization_bilan" && blocked.length === 0) {
+    const names = [...new Set(open.map((item) => item.text))];
+    if (names.length === 1) return `${verb} — ${fitObject(names[0]!)}`;
+  }
   if (blocked.length === 0 && open.length === 2) {
     return `${verb} — ${fitObject(open[0]!.text)}, ${fitObject(open[1]!.text)}`;
   }

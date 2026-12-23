@@ -124,7 +124,8 @@ export function mergeSourceObservations(
     (prior.executedOperation ?? "") === (incoming.executedOperation ?? "") &&
     (prior.historicalCoverage ?? null) === (incoming.historicalCoverage ?? prior.historicalCoverage ?? null) &&
     JSON.stringify(prior.ranges ?? []) ===
-      JSON.stringify(unionObservedRanges(prior.ranges, incoming.ranges))
+      JSON.stringify(unionObservedRanges(prior.ranges, incoming.ranges)) &&
+    (prior.title ?? "") === (incoming.title || prior.title || "")
   ) {
     return sources;
   }

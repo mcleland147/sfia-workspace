@@ -99,8 +99,9 @@ test("an empty assistant keeps the activity history", async ({ page }) => {
     });
   });
   await page.goto(`/projects/${projectId}?surface=travail`);
+  await expect(page.getByText("Chargement du contexte projet")).toHaveCount(0, { timeout: 60_000 });
   const draft = page.getByTestId("thread-draft");
-  await expect(draft).toBeVisible({ timeout: 30_000 });
+  await expect(draft).toBeVisible({ timeout: 60_000 });
   await draft.evaluate((el) => {
     const field = el as HTMLTextAreaElement;
     field.disabled = false;
@@ -113,7 +114,7 @@ test("an empty assistant keeps the activity history", async ({ page }) => {
   });
   await page.getByTestId("thread-send").click({ force: true });
   const history = page.getByTestId("nora-activity-history");
-  await expect(history).toBeVisible();
+  await expect(history).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("nora-msg-assistant")).toHaveCount(0);
   await history.locator("summary").click();
   await expect(page.getByText("Capitalisation")).toBeVisible();

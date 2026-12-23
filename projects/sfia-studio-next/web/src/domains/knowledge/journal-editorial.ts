@@ -173,6 +173,17 @@ export function executionDecisionDisplayTitle(input: {
   return null;
 }
 
+/** Title only when the publication owner attests the document. Never invents a name. */
+export function publicationDecisionDisplayTitle(input: {
+  kind: string;
+  documentTitle?: string | null;
+}): string | null {
+  if (input.kind.trim().toUpperCase() !== "GIT_PUBLICATION_MANDATE") return null;
+  const title = input.documentTitle?.trim();
+  if (!title) return null;
+  return `Publication documentaire — ${title}`;
+}
+
 /**
  * Display title. Never mutates the official D6 statement.
  * A Nora title proposed in the same turn wins. A short human objectRef remains
@@ -379,6 +390,21 @@ export function decisionPresentation(input: {
     }
     return { badge: "AUTORISATION ACCORDÉE", tone: "ok", scopeDetail: `${scope} · autorisation accordée` };
   }
+  if (kind === "GIT_PUBLICATION_MANDATE") {
+    if (attempt === "COMPLETED") {
+      return { badge: "PUBLICATION ENREGISTRÉE", tone: "muted", scopeDetail: `${scope} · publication enregistrée` };
+    }
+    if (attempt === "AMBIGUOUS") {
+      return { badge: "PUBLICATION AMBIGUË", tone: "warn", scopeDetail: `${scope} · effet ambigu, non rejoué` };
+    }
+    if (attempt === "FAILED" || attempt === "CANCELLED") {
+      return { badge: "PUBLICATION CLOSE", tone: "muted", scopeDetail: `${scope} · publication close` };
+    }
+    if (!attempt) {
+      return { badge: "MANDAT ENREGISTRÉ", tone: "ok", scopeDetail: `${scope} · état de publication non établi` };
+    }
+    return { badge: "MANDAT ACCORDÉ", tone: "ok", scopeDetail: `${scope} · mandat de publication accordé` };
+  }
   if (
     state.includes("ACTIVE") ||
     state.includes("EFFECTIVE") ||
@@ -409,6 +435,7 @@ export function decisionKindDisplayLabel(kind: string): string {
   if (k === "LIFT_RESTRICTION") return "Levée de restriction";
   if (k === "CURSOR_EXECUTION_MANDATE") return "Autorisation de réalisation";
   if (k === "CURSOR_EXECUTION_REFUSAL") return "Refus de réalisation";
+  if (k === "GIT_PUBLICATION_MANDATE") return "Mandat de publication";
   if (k.includes("CYCLE")) return "Cycle";
   if (k.includes("METHOD")) return "Méthode";
   if (k.includes("TRAJECTORY")) return "Trajectoire";

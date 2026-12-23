@@ -138,7 +138,8 @@ test.describe("knowledge activity subject titles (DEV E2E)", () => {
       });
     });
     await page.goto(`/projects/${projectId}?surface=travail`);
-    await expect(page.getByTestId("project-unavailable")).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.locator('[data-unavailable-kind="loading"]')).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.getByTestId("project-unavailable")).toHaveCount(0, { timeout: 15_000 });
     await sendFixtureTurn(page, turnCommandId);
     const history = page.getByTestId("nora-activity-history");
     await expect(history).toBeVisible();
@@ -170,7 +171,8 @@ test.describe("knowledge activity subject titles (DEV E2E)", () => {
       });
     });
     await page.goto(`/projects/${projectId}?surface=travail`);
-    await expect(page.getByTestId("project-unavailable")).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.locator('[data-unavailable-kind="loading"]')).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.getByTestId("project-unavailable")).toHaveCount(0, { timeout: 15_000 });
     await sendFixtureTurn(page, turnCommandId);
     const history = page.getByTestId("nora-activity-history");
     await expect(history).toBeVisible();

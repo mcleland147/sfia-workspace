@@ -6,7 +6,9 @@ import {
   conversations,
   documentRevisions,
   documents,
+  documentPublicationRefs,
   governanceRestrictions,
+  realizationQualifications,
   effectAttempts,
   humanDecisions,
   technicalContracts,
@@ -144,7 +146,11 @@ export async function listProjectKnowledge(pilotId: string, projectId: string) {
       ),
     )
     .orderBy(desc(knowledgeAcquis.createdAt));
-  const visibleAcquis = await filterAcquisForConsultation(pilotId, acquis);
+  const visibleAcquis = await withoutContradictedAbsenceLimits(
+    pilotId,
+    projectId,
+    await filterAcquisForConsultation(pilotId, acquis),
+  );
 
   const openPoints = await db
     .select()
@@ -1138,6 +1144,119 @@ export async function searchJournalDecisions(
   };
 }
 
+type AcquisProvenance = {
+  sourceKind?: string;
+  sourceId?: string;
+  contributionKind?: string;
+  epistemic?: string;
+};
+
+function readAcquisProvenance(raw: string | null | undefined): AcquisProvenance {
+  try {
+    const parsed = JSON.parse(raw || "{}") as AcquisProvenance;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Owner sentence written for this attempt. The label alone never hides a reserve. */
+export function absenceLimitRecordedForAttempt(input: {
+  kind: string;
+  status: string;
+  statement: string;
+  provenanceJson?: string | null;
+}): string | null {
+  if (input.kind !== "LIMIT" || input.status !== "CURRENT") return null;
+  const provenance = readAcquisProvenance(input.provenanceJson);
+  const attemptId = provenance.sourceId?.trim() ?? "";
+  if (
+    provenance.sourceKind !== "nora" ||
+    provenance.contributionKind !== "nora_analysis" ||
+    provenance.epistemic !== "limited" ||
+    !attemptId.startsWith("efx_")
+  ) {
+    return null;
+  }
+  if (input.statement.trim() !== `Analyse Nora absente pour la tentative ${attemptId}.`) return null;
+  return attemptId;
+}
+
+/**
+ * A CURRENT absence limit stays historical when the same attempt holds a canonical bilan.
+ * The row is not deleted. Other reserves stay visible. Scope is this pilot and project.
+ */
+async function withoutContradictedAbsenceLimits<T extends {
+  kind: string;
+  status: string;
+  statement: string;
+  provenanceJson?: string | null;
+}>(
+  pilotId: string,
+  projectId: string,
+  acquis: T[],
+): Promise<T[]> {
+  const attemptIds = [...new Set(
+    acquis.flatMap((row) => {
+      const attemptId = absenceLimitRecordedForAttempt(row);
+      return attemptId ? [attemptId] : [];
+    }),
+  )];
+  if (attemptIds.length === 0) return acquis;
+  const rows = await db
+    .select({
+      attemptId: realizationQualifications.attemptId,
+      markdown: realizationQualifications.noraAnalysisMarkdown,
+    })
+    .from(realizationQualifications)
+    .where(and(
+      eq(realizationQualifications.projectId, projectId),
+      eq(realizationQualifications.pilotId, pilotId),
+      inArray(realizationQualifications.attemptId, attemptIds),
+    ));
+  const { parseBilan } = await import("@/domains/proofs/realization-bilan");
+  const bilanAttempts = new Set(
+    rows.filter((row) => parseBilan(row.markdown)).map((row) => row.attemptId),
+  );
+  if (bilanAttempts.size === 0) return acquis;
+  return acquis.filter((row) => {
+    const attemptId = absenceLimitRecordedForAttempt(row);
+    return !(attemptId && bilanAttempts.has(attemptId));
+  });
+}
+
+async function publicationDocumentTitles(
+  pilotId: string,
+  projectId: string,
+  decisions: Array<{ kind: string; sourceRef: string | null; objectRef: string }>,
+) {
+  const attemptIds = [...new Set(
+    decisions
+      .filter((row) => row.kind === "GIT_PUBLICATION_MANDATE")
+      .map((row) => (row.sourceRef || row.objectRef || "").trim())
+      .filter((id) => id.startsWith("efx_")),
+  )];
+  const titles = new Map<string, string>();
+  if (attemptIds.length === 0) return titles;
+  const refs = await db
+    .select({
+      attemptId: documentPublicationRefs.effectAttemptId,
+      title: documents.title,
+    })
+    .from(documentPublicationRefs)
+    .innerJoin(documents, eq(documents.id, documentPublicationRefs.documentId))
+    .where(and(
+      eq(documentPublicationRefs.projectId, projectId),
+      eq(documentPublicationRefs.pilotId, pilotId),
+      inArray(documentPublicationRefs.effectAttemptId, attemptIds),
+    ));
+  for (const row of refs) {
+    const title = row.title?.trim();
+    if (row.attemptId && title && !titles.has(row.attemptId)) titles.set(row.attemptId, title);
+  }
+  return titles;
+}
+
 async function executionDecisionContext(
   pilotId: string,
   projectId: string,
@@ -1145,7 +1264,11 @@ async function executionDecisionContext(
 ) {
   const attemptIds = [...new Set(
     decisions
-      .filter((row) => row.kind === "CURSOR_EXECUTION_MANDATE" || row.kind === "CURSOR_EXECUTION_REFUSAL")
+      .filter((row) =>
+        row.kind === "CURSOR_EXECUTION_MANDATE" ||
+        row.kind === "CURSOR_EXECUTION_REFUSAL" ||
+        row.kind === "GIT_PUBLICATION_MANDATE",
+      )
       .map((row) => (row.sourceRef || row.objectRef || "").trim())
       .filter((id) => id.startsWith("efx_")),
   )];
@@ -1232,6 +1355,7 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
     .orderBy(desc(humanDecisions.createdAt));
 
   const executionContext = await executionDecisionContext(pilotId, projectId, decisionRows);
+  const publicationTitles = await publicationDocumentTitles(pilotId, projectId, decisionRows);
   const supersededDecisionIds = buildSupersededDecisionIds(decisionRows);
   const supersededBy = new Map<string, string>();
   for (const d of decisionRows) {
@@ -1290,6 +1414,7 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
       contractTitle: execution?.contractTitle ?? null,
       contractVersion: execution?.contractVersion ?? null,
       attemptStatus: execution?.attemptStatus ?? null,
+      publicationDocumentTitle: publicationTitles.get(attemptId) ?? null,
       applicable,
       supersededByDecisionId: supersededBy.get(d.id) ?? null,
       explanation:

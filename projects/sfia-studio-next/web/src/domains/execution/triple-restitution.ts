@@ -27,6 +27,8 @@ import {
   canonicalGitHubRepository,
   readHandoffIdentity,
   validateManifestText,
+  declaredCommitGap,
+  parseDeclaredGitPieces,
   parseMinimalGitPieces,
   validateSdkReportText,
   type ManifestV1,
@@ -733,8 +735,9 @@ export async function collectTripleRestitution(input: {
   const reportRejected = sdk.availability === "rejected" || sdk.availability === "incoherent";
   const priorRefs = prior?.productionRefs ?? [];
   if (original?.originalText && !original.secretRestricted && !reportRejected) {
+    const declaredPieces = parseDeclaredGitPieces(original.originalText);
     const pieces = parseMinimalGitPieces(original.originalText);
-    if (pieces.length > 0) {
+    if (declaredPieces.length > 0) {
       const sources = await listProjectGitSources(input.pilotId, input.projectId);
       const seeded: NonNullable<TripleRestitution["productionRefs"]> = [...productionRefs];
       for (const earlier of priorRefs) {
@@ -912,6 +915,20 @@ export async function collectTripleRestitution(input: {
             : notConsultable
               ? "CONTENT_PRESENT_NOT_CONSULTABLE"
               : "CONTENT_ACCESSIBLE_ATTRIBUTION_UNPROVEN",
+        });
+      }
+      for (const piece of declaredPieces) {
+        if (piece.role === "review-handoff" || piece.commit) continue;
+        const canonicalPiece = canonicalGitHubRepository(piece.repository).canonical;
+        if (nextRefs.some((item) => item.path === piece.path && item.repository === canonicalPiece)) continue;
+        const pathReason = piece.path.includes("..") ? "PATH_UNSAFE" : null;
+        const repositoryMismatch = !mandateRepository || !canonicalPiece || canonicalPiece !== mandateRepository;
+        nextRefs.push({
+          path: piece.path,
+          commitSha: null,
+          repository: canonicalPiece,
+          availability: "rejected",
+          reason: pathReason ?? (repositoryMismatch ? "MANDATE_REPOSITORY_MISMATCH" : declaredCommitGap(piece.declaredCommit)),
         });
       }
       productionRefs = nextRefs;

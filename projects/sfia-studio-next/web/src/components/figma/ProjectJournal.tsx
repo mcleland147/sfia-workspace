@@ -8,6 +8,7 @@ import {
   composeDecisionDisplayTitle,
   decisionExplanationBody,
   executionDecisionDisplayTitle,
+  publicationDecisionDisplayTitle,
   parseDecisionEditorial,
   decisionKindDisplayLabel,
   decisionListMetaLabel,
@@ -60,6 +61,7 @@ export type JournalDecision = {
   sourceRef?: string;
   contractId?: string | null;
   contractTitle?: string | null;
+  publicationDocumentTitle?: string | null;
   contractVersion?: number | null;
   attemptStatus?: string | null;
   explanation?: {
@@ -293,6 +295,11 @@ function decisionTitle(d: JournalDecision): string {
     contractTitle: d.contractTitle,
   });
   if (fromContract) return fromContract;
+  const fromPublication = publicationDecisionDisplayTitle({
+    kind: d.kind,
+    documentTitle: d.publicationDocumentTitle,
+  });
+  if (fromPublication) return fromPublication;
   const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
   return composeDecisionDisplayTitle({
     statement: d.statement,
@@ -915,7 +922,10 @@ export function ProjectJournal(props: {
                                   data-subject-id={a.subjectId ?? ""}
                                   data-testid={`journal-acquis-${a.id}`}
                                 >
-                                  <AcquisStatement id={a.id} statement={a.statement} />
+                                  <AcquisStatement
+                                    id={a.id}
+                                    statement={a.kind === "LIMIT" ? `Limite — ${a.statement}` : a.statement}
+                                  />
                                 </li>
                               ))}
                             </ul>
@@ -928,7 +938,10 @@ export function ProjectJournal(props: {
                                 <ul className="journal-bullet-list">
                                   {overflowAcquis.map((a) => (
                                     <li key={a.id} className="journal-acquis-line">
-                                      <AcquisStatement id={a.id} statement={a.statement} />
+                                      <AcquisStatement
+                                        id={a.id}
+                                        statement={a.kind === "LIMIT" ? `Limite — ${a.statement}` : a.statement}
+                                      />
                                     </li>
                                   ))}
                                 </ul>

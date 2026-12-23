@@ -1288,4 +1288,86 @@ describe("contextual operation titles", () => {
     expect(html).toContain("Activité de cette réponse");
     expect(html).not.toContain("nora-msg-assistant");
   });
+
+  it("names a bilan consultation from the attested contract title and keeps the section", () => {
+    const title = "Investigation de la chaîne d'autorité";
+    expect(
+      formatSourceActivitySummary({
+        kind: "REPORT",
+        coverage: "CONSULTED",
+        title,
+        ref: "bilan:efx_1:synthesis",
+        executedOperation: "read_realization_bilan",
+      }),
+    ).toBe(`Consultation du bilan — ${title}`);
+    expect(
+      formatSourceActivitySummary({
+        kind: "REPORT",
+        coverage: "CONSULTED",
+        title: null,
+        executedOperation: "read_realization_bilan",
+      }),
+    ).toBe("Consultation du bilan");
+    const view = projectActivityPresentation({
+      active: false,
+      startedAt: "2026-12-23T11:49:05.157Z",
+      events: [
+        {
+          sequence: 1,
+          phase: "nora.operation.engaged",
+          status: "RUNNING",
+          summary: "Relire la synthèse",
+          detail: {
+            operation: "read_realization_bilan",
+            operationId: "op-bilan",
+            activityTitle: "Bilan projet",
+            activityPurpose: "Relire la synthèse",
+          },
+        },
+        {
+          sequence: 2,
+          phase: "nora.source.report",
+          status: "COMPLETED",
+          sourceRef: "bilan:efx_1:synthesis",
+          detail: {
+            operation: "read_realization_bilan",
+            operationId: "op-bilan",
+            kind: "REPORT",
+            coverage: "CONSULTED",
+            title,
+            ref: "bilan:efx_1:synthesis",
+          },
+        },
+      ],
+    });
+    expect(view.steps[0]?.title).toBe(`Consultation du bilan — ${title}`);
+    expect(view.steps[0]?.details[0]?.title).toBe(`${title} — synthèse`);
+  });
+
+  it("keeps SDK and Review Handoff consultations distinct", () => {
+    expect(
+      formatSourceActivitySummary({
+        kind: "REPORT",
+        coverage: "CONSULTED",
+        title: "rapport SDK — Contrat A",
+        executedOperation: "read_recorded_realization",
+      }),
+    ).toBe("Consultation — rapport SDK — Contrat A");
+    expect(
+      formatSourceActivitySummary({
+        kind: "REPORT",
+        coverage: "CONSULTED",
+        title: "Review Handoff — Contrat B",
+        executedOperation: "read_recorded_realization",
+      }),
+    ).toBe("Consultation — Review Handoff — Contrat B");
+    expect(
+      formatSourceActivitySummary({
+        kind: "REPORT",
+        coverage: "DENIED",
+        title: null,
+        executedOperation: "read_realization_bilan",
+      }),
+    ).toBe("Consultation refusée");
+  });
 });

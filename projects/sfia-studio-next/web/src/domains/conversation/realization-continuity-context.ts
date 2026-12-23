@@ -55,6 +55,8 @@ export type RealizationContinuityContext = {
   observedSnapshotRef: string | null;
   analysisAvailable: boolean;
   bilanAvailable: boolean;
+  /** Owner record of a canonical bilan. Not a structured Nora analysis, and not a readability grant. */
+  canonicalBilanRecorded: boolean;
   bilanFingerprint: string | null;
   bilanStateFingerprint: string | null;
   referenceLines: string[];
@@ -203,6 +205,7 @@ export async function resolveRealizationContinuityContext(input: {
     snapshotRef: requalified ? observed : currentSnapshot,
     observedSnapshotRef: observed,
     analysisAvailable: Boolean(analysis),
+    canonicalBilanRecorded: await canonicalBilanRecorded(input),
     ...(await canonicalBilanAvailability(input)),
     referenceLines:
       status === "authorized"
@@ -438,6 +441,15 @@ async function canonicalBilanAvailability(input: {
   return readRealizationBilanAvailability(input);
 }
 
+async function canonicalBilanRecorded(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<boolean> {
+  const { isCanonicalBilanRecorded } = await import("@/domains/proofs/realization-bilan");
+  return isCanonicalBilanRecorded(input);
+}
+
 function empty(
   attemptId: string,
   status: RealizationContinuityStatus,
@@ -456,6 +468,7 @@ function empty(
     observedSnapshotRef,
     analysisAvailable: false,
     bilanAvailable: false,
+    canonicalBilanRecorded: false,
     bilanFingerprint: null,
     bilanStateFingerprint: null,
     referenceLines: [],
@@ -550,7 +563,7 @@ export async function capitalizeResolvedRealization(input: {
     kind: "FACT" | "HYPOTHESIS" | "RECOMMENDATION" | "LIMIT";
     epistemic: "established" | "hypothesized" | "recommended" | "limited";
   }> = [];
-  if (!input.context.analysisAvailable) {
+  if (!input.context.analysisAvailable && !input.context.canonicalBilanRecorded) {
     items.push({
       statement: `Analyse Nora absente pour la tentative ${input.context.attemptId}.`,
       kind: "LIMIT",

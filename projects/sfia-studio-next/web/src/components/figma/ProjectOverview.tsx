@@ -182,6 +182,7 @@ export function ProjectOverview(props: {
                 type="button"
                 className="text-sm font-semibold text-[#7477ed] underline-offset-2 hover:underline"
                 onClick={props.onOpenTrajectoire}
+                data-testid="project-overview-see-trajectory"
               >
                 Voir la trajectoire ↗
               </button>

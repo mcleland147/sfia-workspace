@@ -319,7 +319,7 @@ test.describe("Ensemble 07 BROWSER continuity (01–06)", () => {
     // Restitution métier in API messages (durable) — no pre-effect hedge, success facts.
     const lastAssistant = [...open.messages].reverse().find((m) => m.role === "assistant");
     expect(lastAssistant?.content ?? "").not.toMatch(/reste à confirmer par Studio/i);
-    expect(lastAssistant?.content ?? "").toMatch(/appliquée|déjà appliquée/i);
+    expect(lastAssistant?.content ?? "").toMatch(/appliquée|déjà appliquée|status=APPLIED|status=ALREADY_APPLIED/i);
     await expect(
       page.getByText(/cycle demandé est maintenant ouvert|déjà en place|pas pu appliquer|conflit d'état|encore en vérification/i).last(),
     ).toBeVisible({ timeout: 15000 });

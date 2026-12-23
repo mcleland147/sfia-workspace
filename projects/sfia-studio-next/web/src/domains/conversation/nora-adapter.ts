@@ -2791,6 +2791,102 @@ async function runAttachmentQualification(
   };
 }
 
+/** DEV/CI deterministic consultation. It calls the owner readers and the live activity journal. */
+export const TITLE_QUALIFICATION_PROMPT =
+  "Consulte le bilan, le rapport SDK et le Review Handoff déjà enregistrés.";
+
+async function runTitleQualificationConsultation(
+  input: NoraGenerateInput,
+  generationId: string,
+  policy: CognitivePolicy,
+): Promise<import("./investigation-state").InvestigationSourceRef[]> {
+  const scope = input.toolScope;
+  if (!scope?.projectId || !scope.activityContext) return [];
+  const { createToolSourceJournal } = await import("./tool-source-journal");
+  const { appendActivityEvent } = await import("./activity-projection");
+  const { sourceActivityRecord } = await import("./activity-labels");
+  const { listProjectRealizations, readRecordedRealization } = await import("./realization-discovery-tools");
+  const { readRealizationBilanPage } = await import("./realization-bilan-tool");
+  const { listCursorAttempts } = await import("@/domains/execution/cursor-attempt-service");
+  const queue: Promise<unknown>[] = [];
+  const journal = createToolSourceJournal({
+    initialSources: input.priorSourceObservations,
+    onRecord: (entry) => {
+      const ctx = scope.activityContext;
+      if (!ctx) return;
+      const recorded = sourceActivityRecord(entry);
+      queue.push(
+        appendActivityEvent({
+          conversationId: ctx.conversationId,
+          turnCommandId: ctx.turnCommandId,
+          ownerPilotId: ctx.ownerPilotId,
+          generationId,
+          phase: `nora.source.${entry.kind.toLowerCase()}`,
+          nature: "OBSERVED",
+          status: recorded.status,
+          summary: recorded.summary,
+          detail: {
+            kind: entry.kind,
+            coverage: entry.coverage,
+            title: recorded.title,
+            ref: entry.ref,
+            operation: recorded.operation,
+            operationId: `${recorded.operation ?? "source"}:${entry.ref}`,
+            actor: "NORA",
+          },
+          sourceRef: entry.ref,
+          ownerToken: ctx.ownerToken,
+        }).catch(() => {
+          /* observational */
+        }),
+      );
+    },
+  });
+  const budget = createSharedToolBudget(policy.budgets);
+  const attempts = await listCursorAttempts({ pilotId: scope.pilotId, projectId: scope.projectId });
+  const attemptId = attempts[0]?.attemptId;
+  if (!attemptId) {
+    await Promise.all(queue);
+    return journal.observedThisTurn ?? [];
+  }
+  await listProjectRealizations({
+    pilotId: scope.pilotId,
+    projectId: scope.projectId,
+    journal,
+    budget,
+  });
+  for (const section of ["index", "synthesis", "analysis", "gaps", "impact", "recommendation"] as const) {
+    await readRealizationBilanPage({
+      pilotId: scope.pilotId,
+      projectId: scope.projectId,
+      attemptId,
+      section,
+      journal,
+      budget,
+    });
+  }
+  await readRecordedRealization({
+    pilotId: scope.pilotId,
+    projectId: scope.projectId,
+    attemptId,
+    part: "sdk",
+    journal,
+    budget,
+  });
+  await readRecordedRealization({
+    pilotId: scope.pilotId,
+    projectId: scope.projectId,
+    attemptId,
+    part: "handoff",
+    journal,
+    budget,
+  });
+  await Promise.all(queue);
+  // Keep the qualification turn open long enough for the browser activity poll.
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  return journal.observedThisTurn ?? [];
+}
+
 export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraGenerateResult> {
   const generationId = newId("gen");
 
@@ -2878,7 +2974,38 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
   if (isDevLane() && process.env.STUDIO_NORA_SIMULATED_PROVIDER === "1") {
     const { scriptedRealizationBilanFor } = await import("./realization-bilan-tool");
     const scriptedTurn = scriptedContractTurnFor(input.userText);
+    const titleQualification =
+      input.userText.trim() === TITLE_QUALIFICATION_PROMPT
+        ? {
+            schemaVersion: "ml4c-sem-qual-v1" as const,
+            status: "QUALIFIED" as const,
+            goal: "Restituer les pièces déjà enregistrées",
+            projectIntention: "",
+            desiredOutcome: "",
+            initialScope: "",
+            proposedProjectName: "",
+            clarifications: [] as string[],
+            replyDraft: "Les pièces enregistrées ont été consultées. Le titre métier vient du contrat propriétaire.",
+            intents: [
+              {
+                id: "sim-title",
+                capabilityId: "d3.converse" as const,
+                mode: "EXPLAIN" as const,
+                summary: "Consultation",
+                parameters: {},
+                constraints: ["NO_EFFECT"],
+                dependsOn: [] as string[],
+                sourceEvidence: [] as string[],
+              },
+            ],
+            workDisposition: "COMPLETE" as const,
+          }
+        : null;
+    const observedTitleSources = titleQualification
+      ? await runTitleQualificationConsultation(input, generationId, policy)
+      : [];
     const sim =
+      titleQualification ??
       resolveProviderSimulatedQualification(input.userText) ??
       (scriptedTurn
         ? {
@@ -3041,8 +3168,9 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
               providerContacted: "NO",
             },
           ],
-          toolCallsObserved: scriptedTurn?.production ? 1 : 0,
+          toolCallsObserved: titleQualification ? observedTitleSources.length : scriptedTurn?.production ? 1 : 0,
           d4CharsReturned: 0,
+          observedToolSources: titleQualification ? observedTitleSources : undefined,
           qualification: validated.value,
           ...(scriptedTurn?.production
             ? { cursorContractProduction: scriptedTurn.production }
