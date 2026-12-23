@@ -16,7 +16,7 @@ import {
   type D8EvidenceScope,
 } from "@/domains/proofs/d8-evidence-read";
 import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
-import { parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
+import { declaredCommitGap, parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
 import {
   chargeReturnedPayload,
   consumeConsultationCall,
@@ -35,13 +35,24 @@ const NOT_CONFORMANCE =
 
 type ListedAttempt = Awaited<ReturnType<typeof listCursorAttempts>>[number];
 
-/** Declared production whose commit is not a full SHA. The path is kept; the commit is not repaired. */
-function incompleteDeclaredProductionPaths(row: ListedAttempt): string[] {
+/** Declared production that the owner could not attest. The commit is not repaired. */
+function declaredUnverifiedProductions(row: ListedAttempt): Array<{ path: string; reason: string }> {
+  const stored = (row.live.tripleRestitution?.productionRefs ?? [])
+    .filter((item) => item.path && (item.availability === "rejected" || !item.commitSha))
+    .map((item) => ({ path: item.path, reason: item.reason ?? "COMMIT_SHA_INVALID" }));
   const text = row.live.sdkOriginalReport?.originalText ?? "";
-  if (!text.trim() || row.live.sdkOriginalReport?.secretRestricted) return [];
-  return parseDeclaredGitPieces(text)
+  if (!text.trim() || row.live.sdkOriginalReport?.secretRestricted) return stored;
+  const declared = parseDeclaredGitPieces(text)
     .filter((piece) => piece.role === "production" && !piece.commit)
-    .map((piece) => piece.path);
+    .map((piece) => ({
+      path: piece.path,
+      reason: piece.path.includes("..") ? "PATH_UNSAFE" : declaredCommitGap(piece.declaredCommit) ?? "COMMIT_SHA_INVALID",
+    }));
+  const merged = [...stored];
+  for (const item of declared) {
+    if (!merged.some((seen) => seen.path === item.path)) merged.push(item);
+  }
+  return merged;
 }
 
 export function realizationDiscoveryItem(row: ListedAttempt) {
@@ -53,10 +64,12 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
       item.reason !== "SDK_NATIVE_REFERENCE" &&
       Boolean(item.path?.trim()),
   );
-  const productionPaths = productions.map((item) => item.path);
-  for (const path of incompleteDeclaredProductionPaths(row)) {
-    if (!productionPaths.includes(path)) productionPaths.push(path);
-  }
+  const productionPaths = productions
+    .filter((item) => Boolean(item.commitSha?.trim()) && item.availability !== "rejected")
+    .map((item) => item.path);
+  const declaredUnverified = declaredUnverifiedProductions(row).filter(
+    (item) => !productionPaths.includes(item.path),
+  );
   return {
     attemptId: row.attemptId,
     status: row.status,
@@ -69,6 +82,7 @@ export function realizationDiscoveryItem(row: ListedAttempt) {
     sdkReportAvailable: Boolean(row.live.sdkOriginalReport?.originalText?.trim()) || triple?.sdk?.availability === "accessible" || triple?.sdk?.availability === "received",
     reviewHandoffAvailable: Boolean(triple?.handoffMarkdown?.trim()) || triple?.handoff?.availability === "accessible" || triple?.handoff?.availability === "received",
     productionPaths,
+    declaredUnverified,
     updatedAt: row.updatedAt,
     distinction: NOT_CONFORMANCE,
   };
@@ -164,18 +178,20 @@ export async function readRecordedRealization(input: {
   if (
     input.part === "production" &&
     input.path &&
-    incompleteDeclaredProductionPaths(row).includes(input.path) &&
+    declaredUnverifiedProductions(row).some((item) => item.path === input.path) &&
     !(row.live.tripleRestitution?.productionRefs ?? []).some((ref) => ref.path === input.path && ref.commitSha)
   ) {
     if (!consumeConsultationCall(input.budget)) {
       return { found: false, reason: "CALL_BUDGET_EXHAUSTED", charsCharged: 0 };
     }
+    const unverified = declaredUnverifiedProductions(row).find((item) => item.path === input.path);
     return chargeReturnedPayload(input.budget, {
       found: true,
       attemptId: row.attemptId,
       coverage: "NOT_FOUND" as const,
-      reason: "COMMIT_SHA_INCOMPLETE",
+      reason: unverified?.reason ?? "COMMIT_SHA_INVALID",
       path: input.path,
+      consulted: false,
       distinction: NOT_CONFORMANCE,
     });
   }

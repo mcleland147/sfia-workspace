@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 23/12/2026 — Macro-lot A candidat local
+## ÉTAT COURANT — 23/12/2026 — Consolidation du candidat A
+
+delivery_id ML5-CONSOLIDATION-A-REQUAL-20261223. Ascendance `7aee81c2` conservée. Lecteur unique des pièces Git ; déclaration à SHA invalide non attestée ; bilan apprécié par `parseBilan` et provenance. CI locale :5436 PASS. DEV reconstruit. RECETTE non relivrée. Réserves : inventaire historique 2/3, V2 non réconciliée, LIVE/REAL, six échecs d'intégration préexistants, Playwright nommé non vert. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — Macro-lot A candidat local
 
 delivery_id ML5-CONSOLIDATION-A-20261223. Base `5f80c58e5b7af7bd8e4c64ec0a33c19d15a7373b` sur `fix/next-ml5-consolidation-a`. Correctifs candidats de conduite et de restitution : numérotation de trajectoire, défilement de comparaison, titre de mandat de publication, limite d'analyse contredite par un bilan, production déclarée à SHA incomplet. CI locale :5436 complète. DEV :3100 build `c7gSOe4tQLAsuseUAIkY3`. RECETTE non relivrée. Réserves : réconciliation Atlas V2 non écrite, inventaire historique non recollecté, LIVE/REAL à la réception Morris, six échecs d'intégration préexistants, parcours Playwright nommés en échec préexistant. NO RELEASE. NOT ADOPTED.
 

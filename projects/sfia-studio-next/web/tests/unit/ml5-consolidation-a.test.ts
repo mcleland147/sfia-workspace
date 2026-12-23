@@ -8,7 +8,12 @@ import {
   decisionPresentation,
   publicationDecisionDisplayTitle,
 } from "@/domains/knowledge/journal-editorial";
-import { parseDeclaredGitPieces, parseMinimalGitPieces } from "@/domains/execution/restitution-format";
+import {
+  declaredCommitGap,
+  parseDeclaredGitPieces,
+  parseMinimalGitPieces,
+} from "@/domains/execution/restitution-format";
+import { absenceLimitRecordedForAttempt } from "@/domains/knowledge/journal";
 
 describe("ML5 consolidation A", () => {
   it("numbers closed, active and envisaged cycles on one continuous sequence", () => {
@@ -73,5 +78,53 @@ describe("ML5 consolidation A", () => {
     expect(declared[1]?.path).toBe(
       "atlas/architecture/chaine-autorite-effets/03-recommandations-trajectoire.md",
     );
+    expect(declaredCommitGap("928d4eedac33b9a48a9d2520374eec47a94d4e2")).toBe("COMMIT_SHA_INCOMPLETE");
+    expect(declaredCommitGap("not-a-sha")).toBe("COMMIT_SHA_INVALID");
+  });
+
+  it("keeps an exclusively invalid declaration visible without attesting it", () => {
+    const report = [
+      "```sfia-git-piece",
+      "repository: mcleland147/sfia-workspace",
+      "commit: 928d4eedac33b9a48a9d2520374eec47a94d4e2",
+      "path: atlas/architecture/chaine-autorite-effets/03-recommandations-trajectoire.md",
+      "```",
+    ].join("\n");
+    expect(parseMinimalGitPieces(report)).toEqual([]);
+    expect(parseDeclaredGitPieces(report)).toHaveLength(1);
+    expect(parseDeclaredGitPieces(report)[0]?.commit).toBeNull();
+  });
+
+  it("does not hide a reserve from its label alone", () => {
+    const provenance = JSON.stringify({
+      sourceKind: "nora",
+      sourceId: "efx_52ba341a-a4cc-489c-addf-d5e06eb467e5",
+      contributionKind: "nora_analysis",
+      epistemic: "limited",
+    });
+    expect(
+      absenceLimitRecordedForAttempt({
+        kind: "LIMIT",
+        status: "CURRENT",
+        statement: "Analyse Nora absente pour la tentative efx_52ba341a-a4cc-489c-addf-d5e06eb467e5.",
+        provenanceJson: provenance,
+      }),
+    ).toBe("efx_52ba341a-a4cc-489c-addf-d5e06eb467e5");
+    expect(
+      absenceLimitRecordedForAttempt({
+        kind: "LIMIT",
+        status: "CURRENT",
+        statement: "Analyse Nora absente pour la tentative efx_52ba341a-a4cc-489c-addf-d5e06eb467e5.",
+        provenanceJson: "{}",
+      }),
+    ).toBeNull();
+    expect(
+      absenceLimitRecordedForAttempt({
+        kind: "LIMIT",
+        status: "CURRENT",
+        statement: "Preuve insuffisante, non une non-conformité avérée : couverture partielle",
+        provenanceJson: provenance,
+      }),
+    ).toBeNull();
   });
 });

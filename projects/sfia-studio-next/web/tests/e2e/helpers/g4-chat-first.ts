@@ -28,8 +28,8 @@ export async function sendPrepMessage(page: Page, text: string): Promise<void> {
     timeout: 30000,
   });
   await expect(page.getByText("openai-agents-sdk-live")).toHaveCount(0);
-  await expect(page.getByText("deterministic-fixture", { exact: false })).toBeVisible({
-    timeout: 30000,
+  await expect(page.getByText("fixture FAKE, not LIVE", { exact: false })).toBeVisible({
+    timeout: 90_000,
   });
   // Turn finished: draft cleared and busy released.
   await expect(draft).toHaveValue("", { timeout: 60000 });

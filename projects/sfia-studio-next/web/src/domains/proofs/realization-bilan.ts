@@ -461,6 +461,16 @@ export async function readRealizationBilan(input: { pilotId: string; projectId: 
  * Does not call the content-returning read. A missing or non-canonical row stops
  * before access resolution and source walks. Fingerprints require the canonical JSON.
  */
+/** True when the owner row holds a canonical bilan. Restriction does not erase that record. */
+export async function isCanonicalBilanRecorded(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<boolean> {
+  const identity = await loadBilanIdentity(input);
+  return identity.present && Boolean(identity.bilan);
+}
+
 export async function readRealizationBilanAvailability(input: {
   pilotId: string;
   projectId: string;

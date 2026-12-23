@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 23/12/2026 — macro-lot A candidat local
+## Checkpoint courant — 23/12/2026 — consolidation du candidat A
+
+**CANDIDAT DEV — PUBLICATION DE BRANCHE AUTORISÉE — RECETTE NON RELIVRÉE.** Consolidation de `7aee81c2` : un seul lecteur de pièces Git ; une déclaration à SHA invalide reste visible et non attestée ; la limite d'absence d'analyse n'est retirée de la consultation courante que si la provenance désigne la tentative et que `parseBilan` reconnaît le bilan. CI locale :5436 PASS, schéma 033, 37 tests, 2 parcours CI. Six échecs d'intégration reproduits à l'identique sur `7aee81c2` non modifié. Parcours Playwright nommés non verts : un passage a franchi le helper fixture puis BROWSER-01 a reçu `status=APPLIED` au lieu de « appliquée » ; les rejeux suivants ont vu le serveur e2e rester en chargement. DEV reconstruit. RECETTE inchangée. Réception Morris non réalisée. ML5 OPEN. R5 IN PROGRESS. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint précédent — 23/12/2026 — macro-lot A candidat local
 
 **CANDIDAT LOCAL — NON POUSSÉ — RECETTE NON RELIVRÉE.** N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 

@@ -65,6 +65,7 @@ describe("realization bilan draft", () => {
       observedSnapshotRef: null,
       analysisAvailable: false,
       bilanAvailable: true,
+      canonicalBilanRecorded: true,
       bilanFingerprint: "b".repeat(64),
       bilanStateFingerprint: "c".repeat(64),
       referenceLines: references,

@@ -191,20 +191,16 @@ export type MinimalGitPiece = {
   role: "review-handoff" | "production";
 };
 
-/** Exact fence. No reading of surrounding prose or of the path. */
+/** Exact fence. No reading of surrounding prose or of the path. Attested pieces only. */
 export function parseMinimalGitPieces(text: string): MinimalGitPiece[] {
-  const pieces: MinimalGitPiece[] = [];
-  const fence = /```sfia-git-piece\r?\n([\s\S]*?)```/g;
-  for (const match of text.matchAll(fence)) {
-    const body = match[1] ?? "";
-    const repository = body.match(/^repository:\s*(\S+)\s*$/m)?.[1] ?? "";
-    const commit = body.match(/^commit:\s*([0-9a-f]{40})\s*$/im)?.[1]?.toLowerCase() ?? "";
-    const path = body.match(/^path:\s*(\S+)\s*$/m)?.[1] ?? "";
-    const role = body.match(/^role:\s*(\S+)\s*$/m)?.[1] === "review-handoff" ? "review-handoff" : "production";
-    if (!repository || !commit || !path || path.includes("..")) continue;
-    pieces.push({ repository, commit, path, role });
-  }
-  return pieces;
+  return parseDeclaredGitPieces(text)
+    .filter((piece): piece is DeclaredGitPiece & { commit: string } => Boolean(piece.commit) && !piece.path.includes(".."))
+    .map((piece) => ({
+      repository: piece.repository,
+      commit: piece.commit,
+      path: piece.path,
+      role: piece.role,
+    }));
 }
 
 export type DeclaredGitPiece = {
@@ -215,9 +211,18 @@ export type DeclaredGitPiece = {
   role: "review-handoff" | "production";
 };
 
+/** Why a declared commit cannot attest a Git piece. A valid SHA returns null. */
+export function declaredCommitGap(declaredCommit: string): "COMMIT_SHA_INCOMPLETE" | "COMMIT_SHA_INVALID" | null {
+  const value = declaredCommit.trim();
+  if (SHA40.test(value)) return null;
+  if (/^[0-9a-f]+$/i.test(value)) return "COMMIT_SHA_INCOMPLETE";
+  return "COMMIT_SHA_INVALID";
+}
+
 /**
- * Keeps a declared piece whose commit is not a full SHA.
- * The path stays visible. The incomplete commit is not repaired from a sibling piece.
+ * Single reader of sfia-git-piece fences.
+ * A declared piece stays visible when its commit cannot be attested.
+ * The commit is never repaired from a sibling piece.
  */
 export function parseDeclaredGitPieces(text: string): DeclaredGitPiece[] {
   const pieces: DeclaredGitPiece[] = [];
@@ -228,7 +233,7 @@ export function parseDeclaredGitPieces(text: string): DeclaredGitPiece[] {
     const declaredCommit = body.match(/^commit:\s*(\S+)\s*$/im)?.[1] ?? "";
     const path = body.match(/^path:\s*(\S+)\s*$/m)?.[1] ?? "";
     const role = body.match(/^role:\s*(\S+)\s*$/m)?.[1] === "review-handoff" ? "review-handoff" : "production";
-    if (!repository || !declaredCommit || !path || path.includes("..")) continue;
+    if (!repository || !declaredCommit || !path) continue;
     const commit = SHA40.test(declaredCommit) ? declaredCommit.toLowerCase() : null;
     pieces.push({ repository, commit, declaredCommit, path, role });
   }

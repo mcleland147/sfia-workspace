@@ -1,6 +1,16 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 23/12/2026 — macro-lot A candidat local
+## Checkpoint courant — 23/12/2026 — consolidation du candidat A
+
+**CONSOLIDATION CANDIDATE — RÉCEPTION MORRIS NON RÉALISÉE.** Les statuts du registre restent ceux du cadrage.
+
+| Point | Implémenté | Testé | Observé | Réserve |
+|---|---|---|---|---|
+| ATLAS-019 | Un lecteur de fences ; pièce invalide conservée rejetée, SHA non réparé | Unitaires parseur ; C4 mixte et exclusivement invalide | Collecte scriptée | RECETTE historique toujours 2/3 attestées, sans recollecte |
+| ATLAS-023 | Bilan reconnu par `parseBilan` ; limite masquée seulement avec provenance de tentative | Unitaires de provenance ; `parseBilan` refuse un préfixe seul | Consultation courante | Lignes historiques conservées ; PG croisé Pilote non rejoué exhaustivement |
+| Qualification | Répertoire de preuves CI créé | CI locale PASS ; six échecs identiques sur `7aee81c2` | DEV reconstruit | Playwright nommé non vert |
+
+## Checkpoint précédent — 23/12/2026 — macro-lot A candidat local
 
 **CANDIDAT LOCAL — NON POUSSÉ.** Les statuts du registre ci-dessous restent ceux du cadrage. Ce checkpoint ne clôture aucune anomalie.
 
