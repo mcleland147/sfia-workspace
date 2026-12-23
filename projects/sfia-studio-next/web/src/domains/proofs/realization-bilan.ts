@@ -1683,3 +1683,77 @@ function mergeMarker(limitsJson: string): string[] {
   if (!limits.includes(BILAN_MARKER)) limits.push(BILAN_MARKER);
   return limits;
 }
+
+/**
+ * Owner title of the contract attached to one attempt.
+ * A missing, foreign or blank title stays absent. The project name is not a substitute.
+ */
+export async function readAttemptBusinessTitle(input: {
+  pilotId: string;
+  projectId: string;
+  attemptId: string;
+}): Promise<string | null> {
+  const titles = await readAttemptBusinessTitles({
+    pilotId: input.pilotId,
+    projectId: input.projectId,
+    attemptIds: [input.attemptId],
+  });
+  return titles.get(input.attemptId) ?? null;
+}
+
+export async function readAttemptBusinessTitles(input: {
+  pilotId: string;
+  projectId: string;
+  attemptIds: string[];
+}): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  const ids = [...new Set(input.attemptIds.map((id) => id.trim()).filter(Boolean))];
+  if (ids.length === 0) return found;
+  const attempts = await db
+    .select({
+      id: effectAttempts.id,
+      planJson: effectAttempts.planJson,
+    })
+    .from(effectAttempts)
+    .where(
+      and(
+        eq(effectAttempts.pilotId, input.pilotId),
+        eq(effectAttempts.projectId, input.projectId),
+        inArray(effectAttempts.id, ids),
+      ),
+    );
+  const contractByAttempt = new Map<string, string>();
+  for (const attempt of attempts) {
+    try {
+      const plan = JSON.parse(attempt.planJson || "{}") as { contractId?: string };
+      if (plan.contractId?.trim()) contractByAttempt.set(attempt.id, plan.contractId.trim());
+    } catch {
+      /* an unreadable plan has no attested title */
+    }
+  }
+  const contractIds = [...new Set(contractByAttempt.values())];
+  if (contractIds.length === 0) return found;
+  const contracts = await db
+    .select({
+      id: technicalContracts.id,
+      title: technicalContracts.title,
+    })
+    .from(technicalContracts)
+    .where(
+      and(
+        eq(technicalContracts.pilotId, input.pilotId),
+        eq(technicalContracts.projectId, input.projectId),
+        inArray(technicalContracts.id, contractIds),
+      ),
+    );
+  const titleByContract = new Map(
+    contracts
+      .map((row) => [row.id, row.title.replace(/\s+/g, " ").trim()] as const)
+      .filter(([, title]) => title.length > 0),
+  );
+  for (const [attemptId, contractId] of contractByAttempt) {
+    const title = titleByContract.get(contractId);
+    if (title) found.set(attemptId, title);
+  }
+  return found;
+}

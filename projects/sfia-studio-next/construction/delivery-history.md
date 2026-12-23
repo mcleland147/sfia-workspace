@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 23/12/2026 — Livraison RECETTE du candidat A
+## ÉTAT COURANT — 23/12/2026 — Activité LIVE du macro-lot A
+
+delivery_id ML5-A-LIVE-ACTIVITY-20261223. Diagnostic du délai initial : CAUSE PARTIALLY ESTABLISHED. Nomenclature des consultations de réalisation corrigée à partir du titre de contrat propriétaire. CI locale PASS. Livraison RECETTE à constater après publication du SHA. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — Livraison RECETTE du candidat A
 
 delivery_id ML5-CONSOLIDATION-A-RECETTE-20261223. Candidat `2591581799781d58d62a194ad8292f9394c98d54`, code `96cad73c5748a0c952380426bad0ff901e9f2f85`, arbre web `7d16e857159e06d583fbece467c653753bd4d84c`. DEV :3100 build `uXjN17GfZ4GUBYD8xT-pz`. RECETTE :3200 build `0AAc7yJCNBr1DZXL7HEsP`, worktree `sfia-wt-recette-96cad73c5`. Schéma 033. Compteurs métier inchangés. Sauvegarde `recette-pre-ml5-a-20261223T104525Z.dump`. Manifeste `exploitation/manifestes/ml5-consolidation-a-recette-manifest-20261223.md`. Réception Morris en attente. NO RELEASE. NOT ADOPTED.
 

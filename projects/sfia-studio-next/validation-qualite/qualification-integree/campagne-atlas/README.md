@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 23/12/2026 — identité des productions
+## Checkpoint courant — 23/12/2026 — activité LIVE
+
+**CORRECTIF CANDIDAT — RÉCEPTION FINALE MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. Morris a exercé ATLAS-006, 024, 022, 023, 007, 009 et 019 sans validation exhaustive. ATLAS-019 : trois livrables consultés au commit `928d4eed`, inventaire historique 2/3 conservé. Le délai de 33 s est partiellement établi. Les lignes d'activité prennent le titre du contrat, pas le nom du projet.
+
+## Checkpoint précédent — 23/12/2026 — identité des productions
 
 **CANDIDAT LIVRÉ EN RECETTE — RÉCEPTION MORRIS EN ATTENTE.** Les statuts du registre restent inchangés. ATLAS-019 : une production n'est consultable que si dépôt, commit complet, chemin et disponibilité observée concordent. Une déclaration rejetée reste visible et n'est pas lue. L'inventaire historique RECETTE reste 2/3. ATLAS-023 : qualification PostgreSQL complémentaire passée. Playwright nommé non vert.
 

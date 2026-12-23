@@ -7,7 +7,7 @@ import { z } from "zod";
 import { tool } from "@openai/agents";
 import { defineObservedReadTool } from "./activity-purpose";
 import { createHash } from "node:crypto";
-import { readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
+import { readAttemptBusinessTitle, readRealizationBilan, type BilanOrigin, type BilanWrite, type RealizationBilan } from "@/domains/proofs/realization-bilan";
 import { chargeReturnedPayload, consumeConsultationCall, settleTextConsultation, type ConsultationBudget } from "./consultation-budget";
 import { recordToolSource, type ToolSourceJournal } from "./tool-source-journal";
 
@@ -122,9 +122,21 @@ export async function readRealizationBilanPage(input: {
           contentFingerprint: read.contentFingerprint,
         });
       }
+      const businessTitle = await readAttemptBusinessTitle({
+        pilotId: input.pilotId,
+        projectId: input.projectId,
+        attemptId: input.attemptId,
+      });
       const section = input.section ?? "index";
       if (section === "index") {
-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}`, coverage: "DISCOVERED", notes: "INDEX", executedOperation: "read_realization_bilan" });
+        recordToolSource(input.journal, {
+          kind: "REPORT",
+          ref: `bilan:${input.attemptId}`,
+          coverage: "DISCOVERED",
+          title: businessTitle ?? undefined,
+          notes: "INDEX",
+          executedOperation: "read_realization_bilan",
+        });
         return chargeReturnedPayload(input.budget, {
           found: true,
           section: "index",
@@ -146,7 +158,7 @@ export async function readRealizationBilanPage(input: {
       const text = sectionText(read.bilan, section);
       const fingerprint = createHash("sha256").update(text, "utf8").digest("hex");
       if (input.expectedSha256 && input.expectedSha256 !== fingerprint) {
-        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "CONTRADICTORY", notes: "BILAN_CHANGED", executedOperation: "read_realization_bilan" });
+        recordToolSource(input.journal, { kind: "REPORT", ref: `bilan:${input.attemptId}:${section}`, coverage: "CONTRADICTORY", title: businessTitle ?? undefined, notes: "BILAN_CHANGED", executedOperation: "read_realization_bilan" });
         return chargeReturnedPayload(input.budget, {
           found: true,
           section,
@@ -179,6 +191,7 @@ export async function readRealizationBilanPage(input: {
           kind: "REPORT",
           ref: `bilan:${input.attemptId}:${section}`,
           coverage,
+          title: businessTitle ?? undefined,
           versionOrSha: fingerprint,
           ranges: typeof page.charOffset === "number" && typeof page.charsReturned === "number"
             ? [`c:${page.charOffset}-${page.charOffset + page.charsReturned}`]

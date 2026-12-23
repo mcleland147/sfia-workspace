@@ -18,6 +18,7 @@ import {
 import { listProjectGitSources, readGitFile } from "@/domains/integrations/resource-service";
 import { declaredCommitGap, parseDeclaredGitPieces } from "@/domains/execution/restitution-format";
 import { productionRefConsultable, resolveProductionReadTarget } from "@/domains/execution/attempt-observation";
+import { readAttemptBusinessTitle, readAttemptBusinessTitles } from "@/domains/proofs/realization-bilan";
 import {
   chargeReturnedPayload,
   consumeConsultationCall,
@@ -125,11 +126,17 @@ export async function listProjectRealizations(input: {
     items: slice.map(realizationDiscoveryItem),
   });
   if (charged.coverage !== "DENIED") {
+    const titles = await readAttemptBusinessTitles({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      attemptIds: slice.map((item) => item.attemptId),
+    });
     for (const item of slice) {
       recordToolSource(input.journal, {
         kind: "REPORT",
         ref: item.attemptId,
         coverage: "DISCOVERED",
+        title: titles.get(item.attemptId),
         versionOrSha: item.plan.contractFingerprint,
         notes: "tentative listée, résultat non lu",
         executedOperation: "list_project_realizations",
@@ -340,10 +347,26 @@ export async function readRecordedRealization(input: {
         : readingRecord.coverage === "NOT_FOUND"
           ? "DISCOVERED"
           : "DENIED";
+    const businessTitle = observed === "DENIED"
+      ? null
+      : await readAttemptBusinessTitle({
+          pilotId: input.pilotId,
+          projectId: input.projectId,
+          attemptId: row.attemptId,
+        });
+    const partLabel =
+      input.part === "sdk"
+        ? "rapport SDK"
+        : input.part === "handoff"
+          ? "Review Handoff"
+          : input.path?.trim()
+            ? `production ${input.path.trim()}`
+            : "réalisation";
     recordToolSource(input.journal, {
       kind: "REPORT",
       ref: sourceRef,
       coverage: observed,
+      title: businessTitle ? `${partLabel} — ${businessTitle}` : undefined,
       versionOrSha: readingRecord.contentSha256 ?? item.contractFingerprint,
       ranges: typeof readingRecord.charOffset === "number" && typeof readingRecord.charsReturned === "number"
         ? [`c:${readingRecord.charOffset}-${readingRecord.charOffset + readingRecord.charsReturned}`]
