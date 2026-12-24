@@ -1,841 +1,745 @@
-# Review Pack FULL — ML5 Macro-lot C — candidat DEV performance, activité LIVE, ressources et FinOps
+# Review Pack FULL — ML5 Macro-lot C — consolidation finale et livraison RECETTE
 
-Date : 2026-12-24 16:00 CET (Europe/Paris)
-Mandat : GO Morris du 24/12/2026 — SFIA STUDIO NEXT — ML5 — MACRO-LOT C CORRECTIF
-Méthode : SFIA v2.6
-Cycle principal : C08 — Delivery / implémentation
-Cycles supports : C09 — QA / validation et C12 — Observabilité / RUN readiness
+Date : 2026-12-24 17:19 Europe/Paris
+Mandat : SFIA STUDIO NEXT — ML5 — MACRO-LOT C — CONSOLIDATION FINALE, QUALIFICATION ET LIVRAISON RECETTE
 Profil : Critical
 Typologie : EVOL / INC
-Review Pack : FULL
-Review Handoff : required / publish-in-cycle
-
-## Instruction ChatGPT
-
-Consulter depuis Git `sfia/review-handoff` et `sfia-review-handoff/latest-chatgpt-review.md` avant toute synthèse. Vérifier le mandat, les HEAD, les sources, les mesures, les réserves et le SHA distant du handoff. Examiner directement le candidat technique publié.
-
-## Verdict Cursor
-
-READY FOR INDEPENDENT REVIEW — MACRO-LOT C —
-DEV CANDIDATE PUBLISHED AND SERVED —
-WITH CARRIED RESERVES.
-
-États : MACRO-LOT A INTEGRATED. MACRO-LOT B INTEGRATED. MACRO-LOT C NOT ACCEPTED. MACRO-LOT D NOT STARTED. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. N07 CLOSED WITH CARRIED RESERVES. N08 ACCEPTED WITH CARRIED RESERVES. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+Cycle principal : C08
+Cycles supports : C09, C12
+CKC : C09 contrat candidat ; C08/C12 carte synthétique des quinze cycles. Guidance expérimentale uniquement.
 
 ## Git Truth
 
-Baseline `origin/main@9d714b9728afd8a0b5097a42622f162cb8a2211f`, arbre web `32dbca97231c2b87a213d93ae5ad38b578599f6b`.
-Worktree isolé `/Users/morris/Projects/sfia-wt-next-ml5-consolidation-c`.
-SHA de construction `f33c4cdd82fa77001e59d72cd099935577bc3275`.
-HEAD documentaire `dfb69ac302a612b7054b578a64396042ccaa63b2`.
-Arbre web candidat `7e6a2d3e306cc0daccfffd4690d99f7de0929872`.
-Commits : `e41850422`, `f33c4cdd8`, `dfb69ac30`.
-Handoff diagnostique précédent : `0b0813fcbd1f57b5596a8801519f28c2f2a87440` blob `80a547dced04f7928f3c2f7075a28b909d72658d`.
+- Dépôt : mcleland147/sfia-workspace
+- Branche : fix/next-ml5-consolidation-c
+- HEAD initial : dfb69ac302a612b7054b578a64396042ccaa63b2
+- SHA de construction : 52dd866d74f8982f45c0f4330799c7eb8994e9c8
+- HEAD documentaire : 00dd986abfae6e0fbe13d387f51c8de5f63ebcd8
+- Arbre web : 8cf86373f2770eb1dc706c7cb78ae206f3ffee4a
+- origin/main : 9d714b9728afd8a0b5097a42622f162cb8a2211f
+- Handoff précédent : 3388dfd72a0a8d93ce13f27c15404545f8016843 blob f11305e58e2afd8dc067e5e83aebaf0580f70090
+- Statut initial : aucun fichier versionné modifié ; `.tmp-sfia-review/` non suivi, hors commit.
 
-## ENV-01
+## Sources lues
 
-DEV :3100 build `CcldRFQwE73l_yFFshFtG`, worktree C, base `sfia_next_dev` :5433, schéma 033, OBS `source_sha=f33c4cdd82fa77001e59d72cd099935577bc3275`.
-RECETTE :3200 build `0ViqPa3tojKxc3S6Un_ND` inchangé, worktree `sfia-wt-recette-6e019a53d`, base `sfia_next_recette_ml4` :5434.
-CI :5436. Version `0.0.0-dev`. NO RELEASE.
-
-## Diagnostic et corrections
-
-C1. Le cache `runWithRequestResolutionCache` se fermait après les messages. Les acquis dérivés relançaient `resolveStudioRestitutionAccess` → `gitRepositoryReadAuthorized` → `listCurrentInstallationFullNames`. Mesure déterministe, délai GitHub simulé 40 ms, 6 tentatives, 18 acquis : avant 6 appels / 373–402 ms ; après 1 appel / 132–156 ms ; 18 acquis toujours visibles. LIVE DEV préparation `context_total` 79–145 ms sur projets isolés. Atlas ~24,7 s non rejoué.
-
-C2. Phases attestées `nora.context.prepare` et `nora.attachment.qualify`. LIVE : première activité vers 0,92–1,01 s. Navigateur : « Détermination du rattachement du travail » visible pendant le tour. Historique conservé après rechargement. Encadré des questions non réintroduit.
-
-C3. `rawResponses[].providerData.model` exploitable. LIVE `modelApplied=gpt-6-luna`. Effort reste UNVERIFIED. Escalade/délégation LIVE non provoquées.
-
-C4. `getHttpAttemptsSnapshot` expose RESERVED, COMMITTED, UNCERTAIN. Une réservation n’est pas une consommation. FinOps filtre COMMITTED/UNCERTAIN. Test historique requalifié. Protections résiduelles : erreur HTTP sans usage conserve l’incertitude ; succès sans usage et timeout bloquent ; plafond opposable ; pas de remboursement de l’incertitude.
-
-Transverse. P6 `tcmd_c6116400` COMPLETE avec restitution honnête d’accès Git indisponible. SHA DEV tamponné depuis le HEAD du worktree. RECETTE non modifiée.
-
-## LIVE DEV
-
-P1 `tcmd_0b1e9cb3` COMPLETE 6,071 s.
-P2 `tcmd_31e27b7e` COMPLETE 13,038 s.
-P5 `tcmd_b1f6e696` COMPLETE 10,929 s.
-P3 premier passage `tcmd_ba35f5e6` COMPLETE sans outil de ce tour — non retenu comme preuve de lecture. Rejeu `tcmd_68b99a90` : 2 outils, V1 CONSULTED, V2 DENIED.
-P4 `tcmd_ba7ec3a9` COMPLETE 8,406 s, 50 messages.
-P6 `tcmd_c6116400` COMPLETE 13,269 s, consultation Git observée, accès indisponible restitué.
-P8 navigateur observé.
-
-## CI
-
-`npm run ci:qualify` : 37/37, schéma 033, 2 browser PASS.
+Méthode : routing 3315bbae4757ad42255d16cba47d9e32be2a7842 ; template f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1.
+ENV-01 blob 5d5fa3e50b10060bf9161bac5d22e6650819c477. Product versioning blob 8bc93e0fafac0f981c446e978a37f5f93d183875.
+Gouvernance Next, décisions 2026-11-12 à 2026-12-12, contrats observabilité/FinOps/activité LIVE, dossier de qualification, campagne Atlas, manifeste C précédent.
 
 ## Matrice
 
 | Sujet | Écart | Cause | Correction | Test | Preuve | Résultat | Limite | Réserve | Décision attendue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C1 cache | Préparation hors cache | Frontière trop courte | Cache jusqu’au conducteur | ml5-c-prep-cache | 6→1 appels | PASS DEV | Atlas non rejoué | Latence Atlas | Revue |
-| C2 activité | Silence initial | Pas d’événement avant Nora | Phases attestées | activity-title + navigateur | prepare/attachment | PASS | Pas de SSE | — | Revue |
-| C3 modèle | UNVERIFIED | SDK non lu | providerData.model | unit + LIVE | gpt-6-luna | PASS DEV | Effort UNVERIFIED | Escalade LIVE | Revue |
-| C4 snapshot | Test vs contrat | RESERVED visible | Contrat clarifié | finops correlation | RESERVED≠mesure | PASS | Coût facturé absent | Réconciliation | Revue |
-| P6 UNKNOWN | Restitution honnête UNKNOWN | UNAVAILABLE inadmissible | Restitution limitée admissible | unit + LIVE | tcmd_c6116400 COMPLETE | PASS DEV | Git REAL Atlas | Accès Git DEV limité | Revue |
-| Identité | SHA RECETTE périmé | Env stamp stale | Stamp DEV worktree | OBS | source_sha=f33c4cdd8 | PASS DEV | RECETTE non touchée | SHA RECETTE historique | Revue |
+| C1 | Mesure précédente non identique à la préparation complète | Corpus réduit | Comparaison 200 messages, mêmes opérations | ml5-c-prep-cache.pg.test.ts | 12 appels sans cache, 1 avec cache, 2e requête = 1 | PASS déterministe | Durées machine-dépendantes | Latence Atlas 24,7 s | Réception Morris |
+| C1 OBS | prep_phase sans request/operation | emit local | Corrélation request_id/operation_id | LIVE DEV | req_5fc35c3d / op_728cf978 | PASS | loads/reuses cumulatifs | — | — |
+| C2 | Phases RUNNING sans fin | Pas d'événement de clôture | COMPLETED + fusion projecteur | activity-title-fallback + LIVE | P1 phases prepare/attachment COMPLETED | PASS | — | — | — |
+| C3 | Attestation partielle globale | réponses sans modèle ignorées | ATTESTED seulement si toutes les réponses | ml5-c-provider-reported-model | PARTIAL => null | PASS | effort UNVERIFIED | effort appliqué | — |
+| C4 | Propagation modèle global | recordPerRequestUsages | modèle par réponse | LIVE FinOps | P3 cached 18459 / input 19780 | PASS échantillon | facture absente | coût facturé | — |
+| P6 | UNAVAILABLE dès replyDraft non vide | critère trop large | goal non vide requis | ml5-c-limited-unavailable-restitution | stub et fallback refusés | PASS | — | — | — |
+| P3 | V2 refusée | Nora a demandé doc_…4fc0 au lieu de doc_…4fc4 | pas d'élargissement de droits | LIVE isolé tcmd_0d98ed12 | V1 et V2 CONSULTED | PASS nominal | — | — | — |
+
+## C1 mesures
+
+Corpus CI : 200 messages, 6 tentatives, 18 acquis, 6 snippets.
+Préparation identique : beforeCalls=12 beforeMs=595 ; afterCalls=1 afterMs=67 ; secondRequestCalls=1 ; stats loads=15 reuses=29.
+Invariants : même nombre de messages et snippets ; pas de seuil de durée.
+
+## P3 cause du refus précédent
+
+OBS 2026-12-24T14:56:01.221Z ACCESS_DENIED resource_ref document:doc_6b8a6962-0c29-4fc0-9b53-cba6134d3fb0.
+Document réel : doc_6b8a6962-0c29-4fc4-9b53-cba6134d3fb0. V1 SUCCESS v1. V2 AVAILABLE. Contrôle propriétaire : document introuvable pour l'identifiant fourni. Pas une régression C. Rejeu nominal isolé : drev_2222fdaa et drev_73a9d0d3 lus intégralement.
+
+## LIVE DEV
+
+- P1 tcmd_0bc9d19e COMPLETE 9,02 s modèle gpt-6-luna
+- P3 tcmd_0d98ed12 COMPLETE 18,709 s 2 outils V1+V2
+- P6 tcmd_a835aa83 COMPLETE 14,862 s restitution honnête sans dépôt
+- P8 navigateur : rattachement visible, phases clôturées, modèle appliqué gpt-6-luna, historique après rechargement, écran Consommation Luna
+
+## CI
+
+npm run ci:qualify LOCAL_CI_QUALIFICATION_COMPLETE. 37/37. 2 parcours navigateur. Schéma 033.
+
+Échecs unitaires préexistants, reproduits sur B 6e019a53d, hors CI qualify :
+1. d4-record-knowledge-conduction — vise ≤220
+2. intent-conduction GAP-05
+3. ml2-journal-hybrid-pg FinOps keys
+4. ml4c-s01-s03-guards portfolio
+5. ml5-a6-finops-read-attribution
+6. ml5-c18-cognitive-output productionInstruction
+7. ml5-c24-d8-safety
+8. native-nora-integrated-limit
+9-12. nora-e2e-fixture (4)
+13. provider-simulated-level-b
+14. semantic-qualification lexical routers
+15. visual-reference-access
+Aucun nouvel échec imputable au candidat dans CI.
+
+## RECETTE
+
+Build 4k-80c3RNj4_FKpFxG83c. Worktree sfia-wt-recette-52dd866d7. SHA start script 52dd866d74f8982f45c0f4330799c7eb8994e9c8.
+cursor=LIVE github=REAL lane=RECETTE.
+Compteurs 35/1253/132/6/620/130 inchangés.
+Dump SHA-256 458cda01cb66193baed074a2ec41d6c56f37cd09e942bead448551430c86859e
+Smoke authentifié NOT RUN. Aucun appel Nora LIVE Cursor en RECETTE.
+DEV reste sur g2QTjJGacEUyU9xNyiqXf.
 
 ## Réserves
 
-ATLAS-011, ATLAS-018, inventaire 2/3, Playwright ATLAS-007, six échecs d’intégration, quatre révocations C4, C18, isolation cookies, escalade/délégation LIVE, Git REAL Atlas, coût facturé, P3 V2 refusée sur le rejeu, 15 échecs unitaires préexistants reproduits sur baseline B.
+ATLAS-011, ATLAS-018, inventaire 2/3, six intégrations, quatre révocations C4, C18, Playwright ATLAS-007, isolation cookies, cause historique ATLAS-005, latence Atlas, coût facturé, effort UNVERIFIED, escalade et délégation LIVE, code HTTP S4.
 
-## Décision attendue
+## Verdict proposé
 
-Revue indépendante ChatGPT. Réception et intégration appartiennent à Morris. Aucune PR, aucun merge, aucune livraison RECETTE.
+READY FOR MORRIS FINAL RECETTE ACCEPTANCE — MACRO-LOT C CONSOLIDATED — CANDIDATE PUBLISHED AND DEPLOYED — WITH CARRIED RESERVES.
 
-## Fichiers créés
-### `projects/sfia-studio-next/web/src/domains/conversation/prep-phase-obs.ts`
+MACRO-LOT C NOT ACCEPTED. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 
-```
-/**
- * Bounded preparation-phase observations.
- * Reuses the existing OBS sink. Never logs secrets or source bodies.
- */
-import { emitObs } from "@/lib/observability";
-import { resolutionStats } from "@/domains/integrations/request-resolution-cache";
+## Fichiers créés — contenu intégral
 
-export type PrepPhaseName =
-  | "messages"
-  | "contracts"
-  | "knowledge"
-  | "prior_turns"
-  | "documents"
-  | "pilotage"
-  | "publications"
-  | "context_total";
-
-export async function measurePrepPhase<T>(
-  phase: PrepPhaseName,
-  work: () => Promise<T>,
-  extra?: Record<string, string | number | boolean | null>,
-): Promise<T> {
-  const started = Date.now();
-  try {
-    const value = await work();
-    const stats = resolutionStats();
-    emitObs({
-      event_name: "d3.turn.prep_phase",
-      component: "d3.conversation",
-      outcome: "SUCCESS",
-      duration_ms: Date.now() - started,
-      meta: {
-        kind: phase,
-        matched: stats?.loads ?? null,
-        returned: stats?.reuses ?? null,
-        ...(extra ?? {}),
-      },
-    });
-    return value;
-  } catch (error) {
-    emitObs({
-      event_name: "d3.turn.prep_phase",
-      component: "d3.conversation",
-      outcome: "FAILED",
-      duration_ms: Date.now() - started,
-      meta: { kind: phase },
-    });
-    throw error;
-  }
-}
+### projects/sfia-studio-next/exploitation/manifestes/ml5-c-final-recette-manifest-20261224.md
 
 ```
-### `projects/sfia-studio-next/web/src/domains/conversation/provider-reported-model.ts`
+# Manifeste ENV-01 — ML5 C consolidé — RECETTE — 2026-12-24
+
+`delivery_id`: ML5-C-FINAL-RECETTE-20261224
+
+| Champ | DEV | RECETTE |
+| --- | --- | --- |
+| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
+| lane | DEV | RECETTE |
+| SHA de construction | `52dd866d74f8982f45c0f4330799c7eb8994e9c8` | idem |
+| `web_tree` | `8cf86373f2770eb1dc706c7cb78ae206f3ffee4a` | idem |
+| `build_id` | `g2QTjJGacEUyU9xNyiqXf` | `4k-80c3RNj4_FKpFxG83c` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-consolidation-c` | `/Users/morris/Projects/sfia-wt-recette-52dd866d7` |
+| Base | `sfia_next_dev` :5433 | `sfia_next_recette_ml4` :5434 |
+| Schéma | 033 | 033 |
+| Version | `0.0.0-dev` | `0.0.0-dev` |
+
+Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-c-20261224T161427Z.dump`
+SHA-256 : `458cda01cb66193baed074a2ec41d6c56f37cd09e942bead448551430c86859e`
+Rollback runtime : worktree `sfia-wt-recette-6e019a53d`, build `0ViqPa3tojKxc3S6Un-ND`.
+Compteurs avant/après : 35 / 1253 / 132 / 6 / 620 / 130.
+Smoke authentifié RECETTE : NOT RUN. Aucun appel Nora LIVE Cursor en RECETTE.
+NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+```
+
+## Fichier créé — provider-reported-model.ts
 
 ```
 /**
  * Provider-reported model identity from Agents SDK raw responses.
  * Never infer from the requested model, agent name, or tariff catalog.
+ * A uniform applied model is admissible only when every relevant response
+ * attests the same identity.
  */
-export function extractProviderReportedModel(result: unknown): string | null {
-  if (!result || typeof result !== "object") return null;
-  const raw = (result as { rawResponses?: unknown }).rawResponses;
-  if (!Array.isArray(raw) || raw.length === 0) return null;
-  const models = new Set<string>();
-  for (const item of raw) {
-    if (!item || typeof item !== "object") continue;
-    const providerData = (item as { providerData?: unknown }).providerData;
-    if (!providerData || typeof providerData !== "object") continue;
-    const model = (providerData as { model?: unknown }).model;
-    if (typeof model === "string" && model.trim()) models.add(model.trim());
+
+export type ProviderModelAttestation = {
+  status: "ATTESTED" | "PARTIAL" | "ABSENT" | "MIXED" | "MALFORMED";
+  model: string | null;
+  attestedCount: number;
+  responseCount: number;
+  models: Array<string | null>;
+};
+
+function readResponseModel(item: unknown): string | null | "malformed" {
+  if (!item || typeof item !== "object") return "malformed";
+  const providerData = (item as { providerData?: unknown }).providerData;
+  if (providerData == null) return null;
+  if (typeof providerData !== "object") return "malformed";
+  const model = (providerData as { model?: unknown }).model;
+  if (model == null) return null;
+  if (typeof model !== "string") return "malformed";
+  const trimmed = model.trim();
+  return trimmed ? trimmed : null;
+}
+
+export function inspectProviderReportedModels(result: unknown): ProviderModelAttestation {
+  if (!result || typeof result !== "object") {
+    return { status: "ABSENT", model: null, attestedCount: 0, responseCount: 0, models: [] };
   }
-  if (models.size !== 1) return null;
-  return [...models][0] ?? null;
+  const raw = (result as { rawResponses?: unknown }).rawResponses;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return { status: "ABSENT", model: null, attestedCount: 0, responseCount: 0, models: [] };
+  }
+  const models: Array<string | null> = [];
+  let malformed = false;
+  for (const item of raw) {
+    const value = readResponseModel(item);
+    if (value === "malformed") {
+      malformed = true;
+      models.push(null);
+      continue;
+    }
+    models.push(value);
+  }
+  const attested = models.filter((model): model is string => Boolean(model));
+  const unique = new Set(attested);
+  if (malformed) {
+    return {
+      status: "MALFORMED",
+      model: null,
+      attestedCount: attested.length,
+      responseCount: raw.length,
+      models,
+    };
+  }
+  if (attested.length === 0) {
+    return {
+      status: "ABSENT",
+      model: null,
+      attestedCount: 0,
+      responseCount: raw.length,
+      models,
+    };
+  }
+  if (unique.size > 1) {
+    return {
+      status: "MIXED",
+      model: null,
+      attestedCount: attested.length,
+      responseCount: raw.length,
+      models,
+    };
+  }
+  if (attested.length !== raw.length) {
+    return {
+      status: "PARTIAL",
+      model: null,
+      attestedCount: attested.length,
+      responseCount: raw.length,
+      models,
+    };
+  }
+  return {
+    status: "ATTESTED",
+    model: attested[0] ?? null,
+    attestedCount: attested.length,
+    responseCount: raw.length,
+    models,
+  };
+}
+
+export function extractProviderReportedModel(result: unknown): string | null {
+  const inspection = inspectProviderReportedModels(result);
+  return inspection.status === "ATTESTED" ? inspection.model : null;
 }
 
 export function attestedModelApplied(result: unknown): string {
   return extractProviderReportedModel(result) ?? "UNVERIFIED";
 }
 
-```
-### `projects/sfia-studio-next/web/tests/integration/ml5-c-prep-cache.pg.test.ts`
+/** Per-response model, or UNVERIFIED when that response itself is not attested. */
+export function attestedModelForResponse(result: unknown, index: number): string {
+  const inspection = inspectProviderReportedModels(result);
+  const model = inspection.models[index];
+  return model && inspection.status !== "MALFORMED" ? model : "UNVERIFIED";
+}
 
 ```
-/**
- * ML5-C — preparation cache vs repeated Git access checks.
- * Deterministic GitHub delay. Not a REAL Git proof.
- */
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { db } from "@/db/client";
-import {
-  authorizedRepositories,
-  effectAttempts,
-  integrationAuthorizations,
-  knowledgeAcquis,
-  pilots,
-  projectGitLinks,
-  projects,
-} from "@/db/schema";
-import { newId } from "@/lib/ids";
-import { openOrCreatePreparation } from "@/domains/preparation/service";
-import { listKnowledge } from "@/domains/knowledge/service";
-import { listMessagesForCognitiveContext } from "@/domains/conversation/service";
-import {
-  resolutionStats,
-  runWithRequestResolutionCache,
-} from "@/domains/integrations/request-resolution-cache";
 
-const hasDb = Boolean(process.env.DATABASE_URL);
-const DELAY_MS = 40;
-
-describe.skipIf(!hasDb)("ML5-C preparation resolution cache (PostgreSQL)", () => {
-  const pilotId = newId("pilot");
-  const projectId = newId("proj");
-  let preparationId = "";
-  const attemptIds = Array.from({ length: 6 }, () => newId("efx"));
-
-  beforeAll(async () => {
-    await db.insert(pilots).values({
-      id: pilotId,
-      githubUserId: `c-${pilotId.slice(-6)}`,
-      displayName: "ML5-C",
-    });
-    const prep = await openOrCreatePreparation(pilotId);
-    preparationId = prep.id;
-    await db.insert(projects).values({
-      id: projectId,
-      ownerPilotId: pilotId,
-      name: "ML5-C corpus",
-    });
-    const authorizationId = newId("auth");
-    const repositoryId = newId("repo");
-    await db.insert(integrationAuthorizations).values({
-      id: authorizationId,
-      pilotId,
-      provider: "github",
-      status: "CONNECTED",
-      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH" }),
-    });
-    await db.insert(authorizedRepositories).values({
-      id: repositoryId,
-      pilotId,
-      authorizationId,
-      owner: "example",
-      name: "ml5c",
-      fullName: "example/ml5c",
-      status: "ACTIVE",
-    });
-    await db.insert(projectGitLinks).values({
-      id: newId("link"),
-      projectId,
-      pilotId,
-      repositoryId,
-      status: "ATTACHED",
-    });
-    const now = new Date();
-    for (const attemptId of attemptIds) {
-      await db.insert(effectAttempts).values({
-        id: attemptId,
-        pilotId,
-        projectId,
-        kind: "CURSOR_EXECUTION",
-        status: "COMPLETED",
-        correlationKey: `c-${attemptId}`,
-        fingerprint: `fp-${attemptId}`,
-        planJson: JSON.stringify({
-          gitScope: { repositoryFullName: "example/ml5c", required: false },
-        }),
-        resultJson: JSON.stringify({ terminalStatus: "finished" }),
-        createdAt: now,
-        updatedAt: now,
-      });
-    }
-    for (let i = 0; i < 18; i += 1) {
-      const attemptId = attemptIds[i % attemptIds.length]!;
-      await db.insert(knowledgeAcquis).values({
-        id: newId("acq"),
-        preparationId,
-        projectId,
-        ownerPilotId: pilotId,
-        kind: "FACT",
-        statement: `Acquis dérivé ${i + 1}`,
-        provenanceJson: JSON.stringify({
-          sourceKind: "nora",
-          sourceId: attemptId,
-          contributionKind: "nora_analysis",
-        }),
-        status: "CURRENT",
-      });
-    }
-  });
-
-  afterAll(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("reuses Git installation listing across derived acquis inside one preparation", async () => {
-    const auth = await import("@/domains/integrations/authorization-service");
-    let githubCalls = 0;
-    const spy = vi
-      .spyOn(auth, "listCurrentInstallationFullNames")
-      .mockImplementation(async () => {
-        githubCalls += 1;
-        await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
-        return new Set(["example/ml5c"]);
-      });
-
-    const beforeStarted = Date.now();
-    const before = await listKnowledge(pilotId, preparationId);
-    const beforeMs = Date.now() - beforeStarted;
-    const beforeCalls = githubCalls;
-
-    githubCalls = 0;
-    const afterStarted = Date.now();
-    const after = await runWithRequestResolutionCache(async () => {
-      await listMessagesForCognitiveContext(pilotId, preparationId);
-      const knowledge = await listKnowledge(pilotId, preparationId);
-      return { knowledge, stats: resolutionStats() };
-    });
-    const afterMs = Date.now() - afterStarted;
-
-    spy.mockRestore();
-
-    expect(before.acquis.length).toBe(after.knowledge.acquis.length);
-    expect(beforeCalls).toBeGreaterThan(1);
-    expect(githubCalls).toBe(1);
-    expect(after.stats?.reuses ?? 0).toBeGreaterThan(0);
-    expect(afterMs).toBeLessThan(beforeMs);
-    // Persist measured values for the review pack via assertion messages.
-    expect({ beforeMs, afterMs, beforeCalls, afterCalls: githubCalls }).toEqual(
-      expect.objectContaining({
-        afterCalls: 1,
-      }),
-    );
-    console.log(
-      JSON.stringify({
-        kind: "ml5-c-prep-cache",
-        beforeMs,
-        afterMs,
-        beforeCalls,
-        afterCalls: githubCalls,
-        visibleAcquis: after.knowledge.acquis.length,
-        stats: after.stats,
-      }),
-    );
-  });
-});
-
-```
-### `projects/sfia-studio-next/web/tests/unit/ml5-c-limited-unavailable-restitution.test.ts`
-
-```
-import { describe, expect, it } from "vitest";
-import {
-  limitedUnavailableRestitution,
-  pilotRestitutionAdmissible,
-  unavailableQualification,
-} from "@/domains/conversation/semantic-qualification";
-
-describe("ML5-C limited UNAVAILABLE restitution", () => {
-  it("admits a schema-valid Nora reply that reports a blocked consultation", () => {
-    const q = {
-      ...unavailableQualification("unused"),
-      status: "UNAVAILABLE" as const,
-      goal: "Lire le README",
-      replyDraft:
-        "Je n’ai pas pu lire le README : aucun dépôt n’est accessible via l’intégration GitHub.",
-    };
-    expect(pilotRestitutionAdmissible(q)).toBe(true);
-    expect(limitedUnavailableRestitution(q)).toBe(true);
-  });
-
-  it("keeps a Studio stub without replyDraft inadmissible", () => {
-    const stub = unavailableQualification("QUALIFICATION_INVALID");
-    expect(stub.replyDraft).toBe("");
-    expect(pilotRestitutionAdmissible(stub)).toBe(false);
-    expect(limitedUnavailableRestitution(stub)).toBe(false);
-  });
-});
-
-```
-### `projects/sfia-studio-next/web/tests/unit/ml5-c-provider-reported-model.test.ts`
-
-```
-import { describe, expect, it } from "vitest";
-import {
-  attestedModelApplied,
-  extractProviderReportedModel,
-} from "@/domains/conversation/provider-reported-model";
-
-describe("ML5-C provider-reported model", () => {
-  it("returns the single model attested in rawResponses.providerData", () => {
-    expect(
-      extractProviderReportedModel({
-        rawResponses: [{ providerData: { model: "gpt-6-luna" } }],
-      }),
-    ).toBe("gpt-6-luna");
-  });
-
-  it("does not infer a model from the requested name or mixed responses", () => {
-    expect(extractProviderReportedModel({ model: "gpt-6-luna" })).toBeNull();
-    expect(
-      extractProviderReportedModel({
-        rawResponses: [
-          { providerData: { model: "gpt-6-luna" } },
-          { providerData: { model: "gpt-6.1-terra" } },
-        ],
-      }),
-    ).toBeNull();
-    expect(attestedModelApplied({})).toBe("UNVERIFIED");
-  });
-});
-
-```
-### `projects/sfia-studio-next/web/tests/unit/ml5-c-request-resolution-cache.test.ts`
-
-```
-import { describe, expect, it } from "vitest";
-import {
-  cachedResolution,
-  resolutionStats,
-  runWithRequestResolutionCache,
-} from "@/domains/integrations/request-resolution-cache";
-
-describe("ML5-C request resolution cache", () => {
-  it("reuses one GitHub installation listing inside a preparation boundary", async () => {
-    let loads = 0;
-    const load = async () => {
-      loads += 1;
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      return new Set(["owner/repo"]);
-    };
-    const outside = await load();
-    expect(outside.has("owner/repo")).toBe(true);
-    expect(loads).toBe(1);
-
-    await runWithRequestResolutionCache(async () => {
-      const first = await cachedResolution("github-installations:pilot", load);
-      const second = await cachedResolution("github-installations:pilot", load);
-      expect(first).toBe(second);
-      expect(resolutionStats()).toEqual({ loads: 1, reuses: 1 });
-    });
-    expect(loads).toBe(2);
-
-    await load();
-    expect(loads).toBe(3);
-  });
-});
-
-```
-## Diff candidat vs main
+## Diff depuis HEAD initial
 
 ```diff
-diff --git a/projects/sfia-studio-next/web/scripts/qualify-dev.sh b/projects/sfia-studio-next/web/scripts/qualify-dev.sh
-index 800aeefab..dc5211365 100755
---- a/projects/sfia-studio-next/web/scripts/qualify-dev.sh
-+++ b/projects/sfia-studio-next/web/scripts/qualify-dev.sh
-@@ -36,6 +36,10 @@ load_env() {
-   export NEXT_PUBLIC_STUDIO_E2E=
-   export SFIA_QUALIFY_MODE=1
-   export SFIA_QUALIFY_PORT="${PORT}"
-+  # Stamp the construction SHA of this worktree. Do not inherit a stale shell value.
-+  export SFIA_SOURCE_SHA
-+  SFIA_SOURCE_SHA="$(git -C "${ROOT}/../../.." rev-parse HEAD 2>/dev/null || true)"
-+  export SFIA_SOURCE_SHA_EXPLICIT=1
-   # Session overrides (workspace root, effect mode) after .env.local — never silent SCRIPTED.
-   if [[ -f "${ROOT}/.sfia-evidence/qualify-session.env" ]]; then
-     # shellcheck disable=SC1091
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
+index 2778c2fc7..bfcf2ea6e 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/contrat-ux-activite-live.md
+@@ -1,5 +1,9 @@
+ # SFIA Studio Next — Dossier d'architecture de l'activité LIVE de Nora
+
++## Checkpoint as-built ML5 C — 24/12/2026
++
++Les phases `nora.context.prepare` et `nora.attachment.qualify` sont annoncées puis clôturées sur la même identité de phase. Le projecteur fusionne début et fin. Le modèle appliqué n’est affiché que s’il est attesté pour le travail courant. Disposition factuelle, non normative.
++
+ ## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+
+ Morris confirme le 15/12/2026 la réception fonctionnelle et visuelle DEV de FinOps avec deux finitions résiduelles à livrer (alignement pleine largeur et libellés complets des mesures secondaires ; déduplication de la provenance demandée commune dans Activité récente). Socle et LIVE restent reçus dans leur périmètre avec réserves. Qualification intégrée TRA-01 NOT RUN ; RECETTE non encore livrée ni reçue ; B1/B2 OPEN ; N08 NOT RUN ; NOT MERGED ; NO RELEASE ; NOT ADOPTED.
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
+index 35512eff0..489b9ac5d 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
+@@ -1,5 +1,9 @@
+ # TRA-01 — Suivi de construction
+
++## Checkpoint ML5 C consolidé — 24/12/2026
++
++Candidat `52dd866d7` servi en DEV et RECETTE. Préparation corrélée `d3.turn.prep_phase`. Phases LIVE clôturées. Modèle appliqué attesté seulement si toutes les réponses fournisseur portent la même identité. Ledger unique conservé. C non réceptionné. NO RELEASE.
++
+ ## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
+
+ **MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES — INTEGRATION AUTHORIZED (15/12/2026).** Candidat reçu `56381ab29` / arbre web `8f333099` / BUILD `0-Rpg-Q32GoyN4SZztmNa` / schéma 033. TRA-01 macro-lot qualifié avec réserves ; intégration Git autorisée sous gates CI — **MERGE PENDING**. Réserves cognitives Morris (recette 15/12) : (A) temps/longueur de restitution sur projets riches — hypothèse amplification de contexte, exit N08 ; (B) Procura « Nora prépare sa réponse » sans détail progressif pendant l’attente — cause non établie, Intervenio LIVE OK ; exit N08. Réserves techniques : B1/B2, C1, FIN-05, complétude, CONF-EXPORT. N08 NOT RUN. NOT MERGED. NO RELEASE.
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 5a041926d..d894f1418 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,4 +1,8 @@
+-## ÉTAT COURANT — 24/12/2026 — Candidat DEV du macro-lot C
++## ÉTAT COURANT — 24/12/2026 — Candidat consolidé du macro-lot C, RECETTE mise à disposition
++
++delivery_id ML5-C-FINAL-RECETTE-20261224. SHA de construction `52dd866d74f8982f45c0f4330799c7eb8994e9c8`. Arbre web `8cf86373f2770eb1dc706c7cb78ae206f3ffee4a`. DEV build `g2QTjJGacEUyU9xNyiqXf`. RECETTE build `4k-80c3RNj4_FKpFxG83c`. Sauvegarde `recette-pre-ml5-c-20261224T161427Z.dump`. Compteurs 35 / 1253 / 132 / 6 / 620 / 130 inchangés au cutover. Aucun appel Nora LIVE Cursor en RECETTE. C non réceptionné. NO RELEASE. NOT ADOPTED.
++
++## ÉTAT PRÉCÉDENT — 24/12/2026 — Candidat DEV du macro-lot C
+
+ delivery_id ML5-C-DEV-CANDIDATE-20261224. Date 24/12/2026. Macro-lot C. Base `main@9d714b9728afd8a0b5097a42622f162cb8a2211f`. SHA de construction `f33c4cdd82fa77001e59d72cd099935577bc3275`. Arbre web `7e6a2d3e306cc0daccfffd4690d99f7de0929872`. DEV :3100 build `CcldRFQwE73l_yFFshFtG`. RECETTE inchangée, build `0ViqPa3tojKxc3S6Un_ND`. CI locale :5436 PASS 37/37. Correctifs : cache de préparation, activité LIVE attestée, restitution Git limitée COMPLETE, modèle fournisseur attesté, contrat snapshot HTTP, SHA DEV tamponné. Atlas RECETTE non rejoué. C non réceptionné. NO RELEASE. NOT ADOPTED.
+
+diff --git a/projects/sfia-studio-next/exploitation/manifestes/ml5-c-final-recette-manifest-20261224.md b/projects/sfia-studio-next/exploitation/manifestes/ml5-c-final-recette-manifest-20261224.md
+new file mode 100644
+index 000000000..717e6c27d
+--- /dev/null
++++ b/projects/sfia-studio-next/exploitation/manifestes/ml5-c-final-recette-manifest-20261224.md
+@@ -0,0 +1,22 @@
++# Manifeste ENV-01 — ML5 C consolidé — RECETTE — 2026-12-24
++
++`delivery_id`: ML5-C-FINAL-RECETTE-20261224
++
++| Champ | DEV | RECETTE |
++| --- | --- | --- |
++| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
++| lane | DEV | RECETTE |
++| SHA de construction | `52dd866d74f8982f45c0f4330799c7eb8994e9c8` | idem |
++| `web_tree` | `8cf86373f2770eb1dc706c7cb78ae206f3ffee4a` | idem |
++| `build_id` | `g2QTjJGacEUyU9xNyiqXf` | `4k-80c3RNj4_FKpFxG83c` |
++| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-consolidation-c` | `/Users/morris/Projects/sfia-wt-recette-52dd866d7` |
++| Base | `sfia_next_dev` :5433 | `sfia_next_recette_ml4` :5434 |
++| Schéma | 033 | 033 |
++| Version | `0.0.0-dev` | `0.0.0-dev` |
++
++Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-c-20261224T161427Z.dump`
++SHA-256 : `458cda01cb66193baed074a2ec41d6c56f37cd09e942bead448551430c86859e`
++Rollback runtime : worktree `sfia-wt-recette-6e019a53d`, build `0ViqPa3tojKxc3S6Un-ND`.
++Compteurs avant/après : 35 / 1253 / 132 / 6 / 620 / 130.
++Smoke authentifié RECETTE : NOT RUN. Aucun appel Nora LIVE Cursor en RECETTE.
++NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
+index 5aa7e4602..fb24f2268 100644
+--- a/projects/sfia-studio-next/governance/roadmap.md
++++ b/projects/sfia-studio-next/governance/roadmap.md
+@@ -1,6 +1,10 @@
+ # SFIA Studio Next — Living Roadmap
+
+-## Checkpoint courant — 24/12/2026 — candidat DEV du macro-lot C
++## Checkpoint courant — 24/12/2026 — candidat consolidé du macro-lot C, RECETTE mise à disposition
++
++**MACRO-LOT C — CONSOLIDATED CANDIDATE PUBLISHED AND DEPLOYED / NOT ACCEPTED.** SHA de construction `52dd866d74f8982f45c0f4330799c7eb8994e9c8`, arbre web `8cf86373f2770eb1dc706c7cb78ae206f3ffee4a`. DEV :3100 build `g2QTjJGacEUyU9xNyiqXf`. RECETTE :3200 build `4k-80c3RNj4_FKpFxG83c`, worktree `sfia-wt-recette-52dd866d7`. Préparation complète 200 messages : 12 lectures GitHub sans cache, 1 avec cache, seconde requête revérifiée. LIVE DEV : P3 `tcmd_0d98ed12` a relu V1 et V2 ; P6 `tcmd_a835aa83` COMPLETE ; modèle `gpt-6-luna` attesté. Le refus V2 précédent venait d’un identifiant documentaire erroné `doc_…4fc0` au lieu de `doc_…4fc4`. Atlas LIVE réservé à Morris. CI :5436 PASS 37/37. Réserves : ATLAS-011, ATLAS-018, inventaire 2/3, Playwright ATLAS-007, six échecs d’intégration, quatre révocations C4, C18, isolation cookies, latence Atlas, coût facturé, effort UNVERIFIED, escalade et délégation LIVE. MACRO-LOT A INTEGRATED. MACRO-LOT B INTEGRATED. ML5 OPEN. NO RELEASE. NOT ADOPTED.
++
++## Checkpoint précédent — 24/12/2026 — candidat DEV du macro-lot C
+
+ **MACRO-LOT C — DEV CANDIDATE PUBLISHED AND SERVED / NOT ACCEPTED.** Candidat technique `fix/next-ml5-consolidation-c@f33c4cdd82fa77001e59d72cd099935577bc3275`, arbre web `7e6a2d3e306cc0daccfffd4690d99f7de0929872`. DEV :3100 build `CcldRFQwE73l_yFFshFtG`, OBS `source_sha` aligné sur le SHA de construction. RECETTE inchangée, build `0ViqPa3tojKxc3S6Un_ND`. Préparation Studio instrumentée ; cache de résolution étendu à toute la préparation pré-conducteur. Mesure déterministe : 6 lectures d’installation GitHub avant, 1 après, 18 acquis toujours visibles. LIVE DEV : première activité `nora.context.prepare` vers 1 s ; P6 `tcmd_c6116400` COMPLETE avec restitution honnête d’accès Git indisponible ; modèle fournisseur `gpt-6-luna` attesté. P3 `tcmd_68b99a90` a relu V1 dans le tour ; V2 a été refusée. Atlas LIVE RECETTE non rejoué. CI locale :5436 PASS 37/37, schéma 033, deux parcours navigateur. Macro-lot C non réceptionné. Réserves conservées : ATLAS-011, ATLAS-018, inventaire 2/3, Playwright ATLAS-007, six échecs d’intégration, quatre révocations C4, C18 productionInstruction, isolation cookies, escalade et délégation LIVE non démontrées, Git REAL Atlas non rejoué, coût facturé non réconcilié. MACRO-LOT A INTEGRATED. MACRO-LOT B INTEGRATED ON MAIN `9d714b9728afd8a0b5097a42622f162cb8a2211f` PR #715. N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
+index 970025f23..80fd97fcf 100644
+--- a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
++++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
+@@ -1,6 +1,10 @@
+ # Atlas — Campagne de qualification intégrée finale
+
+-## Checkpoint courant — 24/12/2026 — macro-lot C, candidat DEV, Atlas non rejoué
++## Checkpoint courant — 24/12/2026 — macro-lot C consolidé, Atlas réservé à Morris
++
++**MACRO-LOT C — RECETTE DEPLOYED / NOT ACCEPTED.** Aucun rejeu Atlas par Cursor. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. Latence Atlas 24,7 s non déclarée résolue.
++
++## Checkpoint précédent — 24/12/2026 — macro-lot C, candidat DEV, Atlas non rejoué
+
+ **MACRO-LOT C — DEV CANDIDATE / NOT ACCEPTED.** Aucun rejeu Atlas RECETTE dans ce cycle. ATLAS-005 reste CLOSED WITH CARRIED HISTORICAL RESERVE. ATLAS-011 et ATLAS-018 non traités. La latence Atlas S1 (~24,7 s avant le premier appel fournisseur) n’est pas déclarée résolue sur Atlas réel. Preuves C : corpus DEV isolé, simulation de délai GitHub, LIVE DEV.
+
+diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
+index 00288f10c..7ed0154d5 100644
+--- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
++++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
+@@ -1,6 +1,10 @@
+ # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
+
+-## ÉTAT COURANT — 24/12/2026 — candidat DEV du macro-lot C
++## ÉTAT COURANT — 24/12/2026 — candidat consolidé du macro-lot C
++
++**MACRO-LOT C — CONSOLIDATED / NOT ACCEPTED.** CI 37/37. Préparation complète 200 messages : 12→1 lectures GitHub. LIVE DEV P3 V1+V2 lues. P6 COMPLETE. RECETTE mise à disposition pour réception Morris. Atlas LIVE NOT RUN par Cursor.
++
++## ÉTAT PRÉCÉDENT — 24/12/2026 — candidat DEV du macro-lot C
+
+ **MACRO-LOT C — DEV CANDIDATE / NOT ACCEPTED.** CI locale :5436 PASS, 37/37, schéma 033, deux parcours navigateur. Mesure déterministe de préparation : 6 appels d’installation avant correction, 1 après, couverture des 18 acquis inchangée. LIVE DEV : activité initiale attestée ; P1/P2/P4/P5/P6 COMPLETE ; P6 `tcmd_c6116400` COMPLETE ; P3 `tcmd_68b99a90` lecture V1 de ce tour, V2 refusée. Navigateur : phase « Détermination du rattachement du travail » visible pendant le tour, historique conservé après rechargement. Protections budgétaires résiduelles rejouées. Atlas LIVE RECETTE requis pour réception. Réserves B conservées, plus Git REAL Atlas et coût facturé.
+
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-index 424f9011b..5b633427c 100644
+index 5b633427c..4b575ad71 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-@@ -15,6 +15,8 @@ export type ActivityLabelInput = {
-
- const PHASE_FALLBACKS: Array<{ match: RegExp; label: string }> = [
-   { match: /^nora\.generate$/i, label: "Préparation de la réponse" },
-+  { match: /^nora\.context\.prepare$/i, label: "Préparation du contexte du projet" },
-+  { match: /^nora\.attachment\.qualify$/i, label: "Détermination du rattachement du travail" },
-   { match: /^nora\.investigation\.engaged$/i, label: "Investigation engagée" },
-   { match: /^nora\.investigation$/i, label: "Investigation en cours" },
-   { match: /^nora\.contract\.prepare$/i, label: "Préparation du contrat" },
-@@ -22,6 +24,7 @@ const PHASE_FALLBACKS: Array<{ match: RegExp; label: string }> = [
-   { match: /^nora\.purpose$/i, label: "Finalité exprimée" },
-   { match: /^nora\.mission/i, label: "Mission spécialisée" },
-   { match: /^allocation\./i, label: "Allocation cognitive" },
-+  { match: /^allocation\.applied$/i, label: "Modèle rapporté par le fournisseur" },
-   { match: /^nora\.source\.d4/i, label: "Consultation documentaire" },
-   { match: /^nora\.source\.git/i, label: "Consultation Git" },
-   { match: /^nora\.source\.web/i, label: "Consultation web publique" },
-@@ -616,7 +619,14 @@ function groupKeyForPhase(phase: string): string {
-   const name = phase.toLowerCase();
-   if (name.startsWith("allocation.")) return "allocation";
-   if (name.startsWith("nora.mission")) return "mission";
--  if (name.startsWith("nora.objective") || name.startsWith("nora.operation") || name === "nora.purpose" || name.startsWith("nora.investigation")) {
-+  if (
-+    name.startsWith("nora.objective") ||
-+    name.startsWith("nora.operation") ||
-+    name === "nora.purpose" ||
-+    name.startsWith("nora.investigation") ||
-+    name.startsWith("nora.context.") ||
-+    name.startsWith("nora.attachment.")
-+  ) {
-     return "understand";
-   }
-   if (name.startsWith("nora.source.")) return "sources";
-@@ -1355,6 +1365,24 @@ export function projectActivityPresentation(input: {
-       const missionId = detailString(event.detail, "missionId") || `mission:${event.sequence}`;
-       missionState.set(missionId, (event.status || "").toUpperCase());
+@@ -1371,16 +1371,26 @@ export function projectActivityPresentation(input: {
+         (event.summary || "").trim() ||
+         phaseFallback(phase) ||
+         "Préparation du contexte du projet";
+-      steps.push({
+-        key: `${phase}:${event.sequence}`,
+-        offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
+-        state: stepState(event.status),
+-        title,
+-        description: null,
+-        cognitiveTitle: title,
+-        cognitivePurpose: title,
+-        details: [],
+-      });
++      const key = phase;
++      const existing = steps.find((step) => step.key === key);
++      const nextState = stepState(event.status);
++      if (existing) {
++        existing.state = nextState;
++        existing.title = title;
++        existing.cognitiveTitle = title;
++        existing.cognitivePurpose = title;
++      } else {
++        steps.push({
++          key,
++          offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
++          state: nextState,
++          title,
++          description: null,
++          cognitiveTitle: title,
++          cognitivePurpose: title,
++          details: [],
++        });
++      }
+       continue;
      }
-+    if (phase === "nora.context.prepare" || phase === "nora.attachment.qualify") {
-+      const title =
-+        detailString(event.detail, "activityTitle") ||
-+        (event.summary || "").trim() ||
-+        phaseFallback(phase) ||
-+        "Préparation du contexte du projet";
-+      steps.push({
-+        key: `${phase}:${event.sequence}`,
-+        offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
-+        state: stepState(event.status),
-+        title,
-+        description: null,
-+        cognitiveTitle: title,
-+        cognitivePurpose: title,
-+        details: [],
-+      });
-+      continue;
-+    }
      if (
-       phase === "d4.capitalisation" ||
-       phase.startsWith("nora.effect.knowledge") ||
-@@ -1577,6 +1605,9 @@ export function projectActivityPresentation(input: {
+@@ -1605,9 +1615,16 @@ export function projectActivityPresentation(input: {
    if (missions > 0) factBits.push(`${missions} mission${missions > 1 ? "s" : ""} en cours`);
 
    const allocation = latestCorrelatedAllocation(events);
-+  const appliedFact = [...events]
-+    .reverse()
-+    .find((event) => (event.phase || "").toLowerCase() === "allocation.applied");
++  const allocationWorkId = detailString(allocation?.detail, "workId");
+   const appliedFact = [...events]
+     .reverse()
+-    .find((event) => (event.phase || "").toLowerCase() === "allocation.applied");
++    .find((event) => {
++      if ((event.phase || "").toLowerCase() !== "allocation.applied") return false;
++      const workId = detailString(event.detail, "workId");
++      if (allocationWorkId && workId && workId !== allocationWorkId) return false;
++      if (allocation && event.sequence < allocation.sequence) return false;
++      return true;
++    });
    const proposedEffort = detailString(allocation?.detail, "proposedEffort");
    const complementary = complementaryAllocationsFromEvents(events);
    const resources = allocation
-@@ -1584,7 +1615,9 @@ export function projectActivityPresentation(input: {
-         proposedModel: detailString(allocation.detail, "proposedModel"),
-         admittedModel: detailString(allocation.detail, "admittedModel"),
-         requestedModel: detailString(allocation.detail, "modelRequested"),
--        appliedModel: detailString(allocation.detail, "modelApplied"),
-+        appliedModel:
-+          detailString(appliedFact?.detail, "modelApplied") ||
-+          detailString(allocation.detail, "modelApplied"),
-         effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
-         proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
-         allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-index 027b6c6dc..19e358742 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-@@ -32,6 +32,7 @@ import { fixtureSemanticQualify } from "./fixture-semantic-qualify";
- import { scriptedContractTurnFor } from "./cursor-contract-production-tool";
- import { resolveProviderSimulatedQualification } from "./provider-simulated-qualification";
- import { extractProviderUsageFromRunResult } from "./provider-usage";
-+import { attestedModelApplied } from "./provider-reported-model";
- import {
-   assertSdkInvocationAdmission,
-   attachConfiguredLiveCampaignFromEnv,
-@@ -60,6 +61,7 @@ import {
-   inspectLiveStructuredOutput,
-   acceptConversationalOutput,
-   pilotRestitutionAdmissible,
-+  limitedUnavailableRestitution,
-   pilotRestitutionText,
-   NoraTurnQualificationLiveOutputSchema,
-   NoraTurnQualificationSchema,
-@@ -1895,6 +1897,7 @@ async function runLiveWithToolsInner(
-   let qualification: NoraTurnQualification = unavailableQualification("NOT_YET_QUALIFIED");
-   let providerContacted: "YES" | "NO" | "UNCERTAIN" = "NO";
-   let providerUsage = extractProviderUsageFromRunResult(null);
-+  let lastRunResult: unknown = null;
-
-   try {
-     // HTTP attempts are gated by the frontier-aware OpenAI client fetch.
-@@ -2005,6 +2008,7 @@ async function runLiveWithToolsInner(
-         await closeTurnMissions(missionTurn);
-       }
-
-+      lastRunResult = result;
-       providerUsage = extractProviderUsageFromRunResult(result);
-       // E03/E04 — durable FinOps observation (idempotent; never invents zeros).
-       const usageIdentity = input.usageIdentity;
-@@ -2036,7 +2040,7 @@ async function runLiveWithToolsInner(
-         effortRequested: policy.effortRequested,
-         // E2 A.1/A.7 — persist explicit UNVERIFIED when provider model is not confirmed;
-         // never leave applied null so FinOps copies requested into the applied column.
--        modelApplied: "UNVERIFIED",
-+        modelApplied: attestedModelApplied(result),
-         effortApplied: "UNVERIFIED",
-         callOrdinal: 0,
-         durationMs: Date.now() - generationStarted,
-@@ -2114,7 +2118,9 @@ async function runLiveWithToolsInner(
-       }
-
-       const restitutionAdmissible =
--        validated.ok && pilotRestitutionAdmissible(qualification);
-+        validated.ok &&
-+        (pilotRestitutionAdmissible(qualification) ||
-+          limitedUnavailableRestitution(qualification));
-       attempts.push({
-         attemptId,
-         kind: "non_stream",
-@@ -2448,7 +2454,11 @@ async function runLiveWithToolsInner(
-     sourceJournal.operations.delegation;
-   const d4CharsReturned = consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned);
-
--  if (qualification.status === "UNAVAILABLE" || !pilotRestitutionAdmissible(qualification)) {
-+  if (
-+    (qualification.status === "UNAVAILABLE" &&
-+      !limitedUnavailableRestitution(qualification)) ||
-+    !pilotRestitutionAdmissible(qualification)
-+  ) {
-     return {
-       generationId,
-       mode: "openai-agents-sdk-live",
-@@ -2489,8 +2499,8 @@ async function runLiveWithToolsInner(
-     content,
-     policy,
-     modelRequested: policy.modelRequested,
--    // Content received ≠ verified model id from provider metadata.
--    modelApplied: "UNVERIFIED",
-+    // Persist a provider-reported model only when rawResponses attest one identity.
-+    modelApplied: attestedModelApplied(lastRunResult),
-     effortRequested: policy.effortRequested,
-     effortApplied: "UNVERIFIED",
-     attempts,
-@@ -2760,7 +2770,7 @@ async function runAttachmentQualification(
-     ownerPilotId: usageIdentity?.ownerPilotId ?? null,
-     modelRequested: emptyTools.modelRequested,
-     effortRequested: emptyTools.effortRequested,
--    modelApplied: "UNVERIFIED",
-+    modelApplied: attestedModelApplied(result),
-     effortApplied: "UNVERIFIED",
-     callOrdinal: 0,
-     durationMs: Date.now() - started,
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/prep-phase-obs.ts b/projects/sfia-studio-next/web/src/domains/conversation/prep-phase-obs.ts
-new file mode 100644
-index 000000000..3c05b67d2
---- /dev/null
+index 3c05b67d2..32e192bd9 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/prep-phase-obs.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/prep-phase-obs.ts
-@@ -0,0 +1,50 @@
-+/**
-+ * Bounded preparation-phase observations.
-+ * Reuses the existing OBS sink. Never logs secrets or source bodies.
-+ */
-+import { emitObs } from "@/lib/observability";
-+import { resolutionStats } from "@/domains/integrations/request-resolution-cache";
+@@ -2,9 +2,19 @@
+  * Bounded preparation-phase observations.
+  * Reuses the existing OBS sink. Never logs secrets or source bodies.
+  */
++import { AsyncLocalStorage } from "node:async_hooks";
+ import { emitObs } from "@/lib/observability";
+ import { resolutionStats } from "@/domains/integrations/request-resolution-cache";
+
++const prepCorrelation = new AsyncLocalStorage<PrepPhaseCorrelation>();
 +
-+export type PrepPhaseName =
-+  | "messages"
-+  | "contracts"
-+  | "knowledge"
-+  | "prior_turns"
-+  | "documents"
-+  | "pilotage"
-+  | "publications"
-+  | "context_total";
-+
-+export async function measurePrepPhase<T>(
-+  phase: PrepPhaseName,
++export function runWithPrepPhaseCorrelation<T>(
++  correlation: PrepPhaseCorrelation,
 +  work: () => Promise<T>,
-+  extra?: Record<string, string | number | boolean | null>,
 +): Promise<T> {
-+  const started = Date.now();
-+  try {
-+    const value = await work();
-+    const stats = resolutionStats();
-+    emitObs({
-+      event_name: "d3.turn.prep_phase",
-+      component: "d3.conversation",
-+      outcome: "SUCCESS",
-+      duration_ms: Date.now() - started,
-+      meta: {
-+        kind: phase,
-+        matched: stats?.loads ?? null,
-+        returned: stats?.reuses ?? null,
-+        ...(extra ?? {}),
-+      },
-+    });
-+    return value;
-+  } catch (error) {
-+    emitObs({
-+      event_name: "d3.turn.prep_phase",
-+      component: "d3.conversation",
-+      outcome: "FAILED",
-+      duration_ms: Date.now() - started,
-+      meta: { kind: phase },
-+    });
-+    throw error;
-+  }
++  return prepCorrelation.run(correlation, work);
 +}
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-index 18e841eab..f9e101962 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/provider-emission-frontier.ts
-@@ -1449,7 +1449,11 @@ export function observeEmissions(): EmissionObservation {
-   };
++
+ export type PrepPhaseName =
+   | "messages"
+   | "contracts"
+@@ -15,24 +25,39 @@ export type PrepPhaseName =
+   | "publications"
+   | "context_total";
+
++export type PrepPhaseCorrelation = {
++  requestId?: string | null;
++  operationId?: string | null;
++  turnCommandId?: string | null;
++};
++
+ export async function measurePrepPhase<T>(
+   phase: PrepPhaseName,
+   work: () => Promise<T>,
+   extra?: Record<string, string | number | boolean | null>,
++  correlation?: PrepPhaseCorrelation,
+ ): Promise<T> {
+   const started = Date.now();
++  const statsBefore = resolutionStats();
++  const corr = correlation ?? prepCorrelation.getStore();
+   try {
+     const value = await work();
+     const stats = resolutionStats();
+     emitObs({
+       event_name: "d3.turn.prep_phase",
+       component: "d3.conversation",
++      request_id: corr?.requestId ?? undefined,
++      operation_id: corr?.operationId ?? undefined,
+       outcome: "SUCCESS",
+       duration_ms: Date.now() - started,
+       meta: {
+         kind: phase,
+-        matched: stats?.loads ?? null,
+-        returned: stats?.reuses ?? null,
++        loads: stats?.loads ?? null,
++        reuses: stats?.reuses ?? null,
++        matched: statsBefore?.loads ?? null,
++        returned: statsBefore?.reuses ?? null,
++        phase,
++        ...(corr?.turnCommandId ? { work_id: corr.turnCommandId } : {}),
+         ...(extra ?? {}),
+       },
+     });
+@@ -41,9 +66,11 @@ export async function measurePrepPhase<T>(
+     emitObs({
+       event_name: "d3.turn.prep_phase",
+       component: "d3.conversation",
++      request_id: corr?.requestId ?? undefined,
++      operation_id: corr?.operationId ?? undefined,
+       outcome: "FAILED",
+       duration_ms: Date.now() - started,
+-      meta: { kind: phase },
++      meta: { kind: phase, phase },
+     });
+     throw error;
+   }
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/provider-reported-model.ts b/projects/sfia-studio-next/web/src/domains/conversation/provider-reported-model.ts
+index eb981895e..5856bda2d 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/provider-reported-model.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/provider-reported-model.ts
+@@ -1,23 +1,108 @@
+ /**
+  * Provider-reported model identity from Agents SDK raw responses.
+  * Never infer from the requested model, agent name, or tariff catalog.
++ * A uniform applied model is admissible only when every relevant response
++ * attests the same identity.
+  */
+-export function extractProviderReportedModel(result: unknown): string | null {
+-  if (!result || typeof result !== "object") return null;
++
++export type ProviderModelAttestation = {
++  status: "ATTESTED" | "PARTIAL" | "ABSENT" | "MIXED" | "MALFORMED";
++  model: string | null;
++  attestedCount: number;
++  responseCount: number;
++  models: Array<string | null>;
++};
++
++function readResponseModel(item: unknown): string | null | "malformed" {
++  if (!item || typeof item !== "object") return "malformed";
++  const providerData = (item as { providerData?: unknown }).providerData;
++  if (providerData == null) return null;
++  if (typeof providerData !== "object") return "malformed";
++  const model = (providerData as { model?: unknown }).model;
++  if (model == null) return null;
++  if (typeof model !== "string") return "malformed";
++  const trimmed = model.trim();
++  return trimmed ? trimmed : null;
++}
++
++export function inspectProviderReportedModels(result: unknown): ProviderModelAttestation {
++  if (!result || typeof result !== "object") {
++    return { status: "ABSENT", model: null, attestedCount: 0, responseCount: 0, models: [] };
++  }
+   const raw = (result as { rawResponses?: unknown }).rawResponses;
+-  if (!Array.isArray(raw) || raw.length === 0) return null;
+-  const models = new Set<string>();
++  if (!Array.isArray(raw) || raw.length === 0) {
++    return { status: "ABSENT", model: null, attestedCount: 0, responseCount: 0, models: [] };
++  }
++  const models: Array<string | null> = [];
++  let malformed = false;
+   for (const item of raw) {
+-    if (!item || typeof item !== "object") continue;
+-    const providerData = (item as { providerData?: unknown }).providerData;
+-    if (!providerData || typeof providerData !== "object") continue;
+-    const model = (providerData as { model?: unknown }).model;
+-    if (typeof model === "string" && model.trim()) models.add(model.trim());
++    const value = readResponseModel(item);
++    if (value === "malformed") {
++      malformed = true;
++      models.push(null);
++      continue;
++    }
++    models.push(value);
++  }
++  const attested = models.filter((model): model is string => Boolean(model));
++  const unique = new Set(attested);
++  if (malformed) {
++    return {
++      status: "MALFORMED",
++      model: null,
++      attestedCount: attested.length,
++      responseCount: raw.length,
++      models,
++    };
+   }
+-  if (models.size !== 1) return null;
+-  return [...models][0] ?? null;
++  if (attested.length === 0) {
++    return {
++      status: "ABSENT",
++      model: null,
++      attestedCount: 0,
++      responseCount: raw.length,
++      models,
++    };
++  }
++  if (unique.size > 1) {
++    return {
++      status: "MIXED",
++      model: null,
++      attestedCount: attested.length,
++      responseCount: raw.length,
++      models,
++    };
++  }
++  if (attested.length !== raw.length) {
++    return {
++      status: "PARTIAL",
++      model: null,
++      attestedCount: attested.length,
++      responseCount: raw.length,
++      models,
++    };
++  }
++  return {
++    status: "ATTESTED",
++    model: attested[0] ?? null,
++    attestedCount: attested.length,
++    responseCount: raw.length,
++    models,
++  };
++}
++
++export function extractProviderReportedModel(result: unknown): string | null {
++  const inspection = inspectProviderReportedModels(result);
++  return inspection.status === "ATTESTED" ? inspection.model : null;
  }
 
--/** Read-only ALS view of HTTP attempts that reached commit, uncertain, or are still open. */
-+/**
-+ * Read-only ALS view of HTTP attempts that reached commit, uncertain, or are still open.
-+ * A RESERVED attempt is visible here and is not a consumption proof.
-+ * FinOps correlation must keep only COMMITTED and UNCERTAIN.
-+ */
- export function getHttpAttemptsSnapshot(): HttpAttemptSnapshot[] {
-   return observeEmissions().attempts;
+ export function attestedModelApplied(result: unknown): string {
+   return extractProviderReportedModel(result) ?? "UNVERIFIED";
  }
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/provider-reported-model.ts b/projects/sfia-studio-next/web/src/domains/conversation/provider-reported-model.ts
-new file mode 100644
-index 000000000..eb981895e
---- /dev/null
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/provider-reported-model.ts
-@@ -0,0 +1,23 @@
-+/**
-+ * Provider-reported model identity from Agents SDK raw responses.
-+ * Never infer from the requested model, agent name, or tariff catalog.
-+ */
-+export function extractProviderReportedModel(result: unknown): string | null {
-+  if (!result || typeof result !== "object") return null;
-+  const raw = (result as { rawResponses?: unknown }).rawResponses;
-+  if (!Array.isArray(raw) || raw.length === 0) return null;
-+  const models = new Set<string>();
-+  for (const item of raw) {
-+    if (!item || typeof item !== "object") continue;
-+    const providerData = (item as { providerData?: unknown }).providerData;
-+    if (!providerData || typeof providerData !== "object") continue;
-+    const model = (providerData as { model?: unknown }).model;
-+    if (typeof model === "string" && model.trim()) models.add(model.trim());
-+  }
-+  if (models.size !== 1) return null;
-+  return [...models][0] ?? null;
-+}
 +
-+export function attestedModelApplied(result: unknown): string {
-+  return extractProviderReportedModel(result) ?? "UNVERIFIED";
++/** Per-response model, or UNVERIFIED when that response itself is not attested. */
++export function attestedModelForResponse(result: unknown, index: number): string {
++  const inspection = inspectProviderReportedModels(result);
++  const model = inspection.models[index];
++  return model && inspection.status !== "MALFORMED" ? model : "UNVERIFIED";
 +}
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-index 5d6589606..61691672b 100644
+index 61691672b..0521ca1ba 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-@@ -1463,6 +1463,27 @@ export async function runNoraCognitiveTurn(
-   // C19: when attachment is not forced/explicit, qualify first then resolve with structured fields.
-   if (!input.workId && input.forceNewWork !== true) {
-     attachmentQualProbeRan = true;
+@@ -1479,6 +1479,7 @@ export async function runNoraCognitiveTurn(
+             kind: "TECHNICAL_PHASE",
+             activityTitle: "Détermination du rattachement du travail",
+           },
++          ownerToken: input.toolScope?.activityContext?.ownerToken ?? null,
+         });
+       } catch {
+         /* activity is observational */
+@@ -1531,6 +1532,34 @@ export async function runNoraCognitiveTurn(
+       },
+     });
+     segmentBox.reply = probeReply;
 +    if (input.conversationId && input.turnCommandId) {
 +      try {
 +        const { appendActivityEvent } = await import("./activity-projection");
++        const probeStatus = (probeReply?.status || "UNKNOWN").toUpperCase();
 +        await appendActivityEvent({
 +          conversationId: input.conversationId,
 +          turnCommandId: input.turnCommandId,
 +          ownerPilotId: input.pilotId,
-+          generationId: null,
++          generationId: probeReply?.generationId ?? null,
 +          phase: "nora.attachment.qualify",
-+          nature: "ANNOUNCED",
-+          status: "RUNNING",
++          nature: probeStatus === "COMPLETE" ? "COMPLETED" : "UNCERTAIN",
++          status:
++            probeStatus === "COMPLETE"
++              ? "COMPLETED"
++              : probeStatus === "INTERRUPTED"
++                ? "FAILED"
++                : "UNKNOWN",
 +          summary: "Détermination du rattachement du travail",
 +          detail: {
 +            kind: "TECHNICAL_PHASE",
 +            activityTitle: "Détermination du rattachement du travail",
 +          },
++          ownerToken: input.toolScope?.activityContext?.ownerToken ?? null,
 +        });
 +      } catch {
 +        /* activity is observational */
 +      }
 +    }
-     const probePolicy =
-       input.policyOverride ??
-       buildCognitivePolicy(input.userText, undefined, { profileHint: "analyse" });
-@@ -2250,6 +2271,37 @@ export async function runNoraCognitiveTurn(
-         replyUsesDurableIncorporation =
-           reply.usage?.provenance !== "substituted-accounting";
-       }
-+      const appliedModel = (reply.modelApplied || "").trim();
-+      if (
-+        appliedModel &&
-+        appliedModel !== "UNVERIFIED" &&
-+        input.conversationId &&
-+        input.turnCommandId
-+      ) {
-+        try {
-+          const { appendActivityEvent } = await import("./activity-projection");
-+          await appendActivityEvent({
-+            conversationId: input.conversationId,
-+            turnCommandId: input.turnCommandId,
-+            ownerPilotId: input.pilotId,
-+            generationId: reply.generationId,
-+            phase: "allocation.applied",
-+            nature: "OBSERVED",
-+            status: "COMPLETED",
-+            summary: `Modèle rapporté par le fournisseur ${appliedModel}`,
-+            detail: {
-+              version: 1,
-+              workId: work.id,
-+              actor: "STUDIO",
-+              modelApplied: appliedModel,
-+              admittedModel: policy.modelRequested,
-+              admittedEffort: policy.effortRequested,
-+            },
-+          });
-+        } catch {
-+          /* applied-model fact must not block the invocation */
-+        }
-+      }
-       const observedProposal = reply.qualification?.proposedCognitiveModel ?? null;
-       const observedEffort = reply.qualification?.proposedCognitiveEffort ?? null;
-       if ((observedProposal || observedEffort) && input.conversationId && input.turnCommandId) {
+     // An unavailable qualification stops here. A discovered URL does not
+     // turn that failure into a business work or a second generation.
+     const openWorks = activeWorksEligibleForAttachmentResume(candidates, attachmentResumeCtx);
+@@ -2296,7 +2325,9 @@ export async function runNoraCognitiveTurn(
+               modelApplied: appliedModel,
+               admittedModel: policy.modelRequested,
+               admittedEffort: policy.effortRequested,
++              invocationId: reply.generationId,
+             },
++            ownerToken: input.toolScope?.activityContext?.ownerToken ?? null,
+           });
+         } catch {
+           /* applied-model fact must not block the invocation */
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-index 0475c69b0..e2662cd3e 100644
+index e2662cd3e..f31eded64 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-@@ -706,10 +706,16 @@ export function hasTypedDocumentProposalBody(q: NoraTurnQualification): boolean
+@@ -706,14 +706,18 @@ export function hasTypedDocumentProposalBody(q: NoraTurnQualification): boolean
  }
 
  export function pilotRestitutionAdmissible(q: NoraTurnQualification): boolean {
--  if (q.status === "UNAVAILABLE") return false;
-+  // A schema-valid Nora restitution may be UNAVAILABLE when a consultation failed.
-+  // Studio stubs stay inadmissible when they carry no replyDraft.
+-  // A schema-valid Nora restitution may be UNAVAILABLE when a consultation failed.
+-  // Studio stubs stay inadmissible when they carry no replyDraft.
++  if (q.status === "UNAVAILABLE") return limitedUnavailableRestitution(q);
    return pilotRestitutionText(q).length > 0;
  }
 
-+/** Limited but valid: Nora reported a blocked consultation and still restituted. */
-+export function limitedUnavailableRestitution(q: NoraTurnQualification): boolean {
-+  return q.status === "UNAVAILABLE" && pilotRestitutionText(q).length > 0;
-+}
-+
+-/** Limited but valid: Nora reported a blocked consultation and still restituted. */
++/**
++ * Limited but valid: a schema-shaped Nora qualification that reports a blocked
++ * consultation and still restitutes. Studio stubs keep an empty goal.
++ */
+ export function limitedUnavailableRestitution(q: NoraTurnQualification): boolean {
+-  return q.status === "UNAVAILABLE" && pilotRestitutionText(q).length > 0;
++  if (q.status !== "UNAVAILABLE") return false;
++  if (pilotRestitutionText(q).length === 0) return false;
++  return (q.goal ?? "").trim().length > 0;
+ }
+
  function rejectMissingPilotRestitution(
-   q: NoraTurnQualification,
- ): { ok: true } | { ok: false; reason: string } {
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 3c5eb8691..55f74b512 100644
+index 55f74b512..522778f8d 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -60,6 +60,7 @@ import {
+@@ -60,7 +60,7 @@ import {
    withheldDerivedStatements,
  } from "@/domains/knowledge/derived-consultation";
  import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
-+import { measurePrepPhase } from "./prep-phase-obs";
+-import { measurePrepPhase } from "./prep-phase-obs";
++import { measurePrepPhase, runWithPrepPhaseCorrelation } from "./prep-phase-obs";
  import {
    formatDocumentContextSnippet,
    getDocumentRevision,
-@@ -1946,6 +1947,24 @@ export async function postUserMessageAndNora(
-     meta: { client_turn_key_fp: reserved.requestFingerprint.slice(0, 12) },
-   });
-
+@@ -1990,7 +1990,13 @@ export async function postUserMessageAndNora(
+   // access checks. It closes before the conductor so a long cognitive turn
+   // does not keep a stale authorization map.
+   const prepStarted = Date.now();
+-  const prep = await runWithRequestResolutionCache(async () => {
++  const prepCorr = {
++    requestId,
++    operationId: reserved.operationId,
++    turnCommandId: reserved.commandId,
++  };
++  const prep = await runWithPrepPhaseCorrelation(prepCorr, () =>
++    runWithRequestResolutionCache(async () => {
+     const loaded = await measurePrepPhase("messages", () =>
+       listMessagesForCognitiveContext(pilotId, preparationId),
+     );
+@@ -2120,7 +2126,25 @@ export async function postUserMessageAndNora(
+       pilotage,
+       publications,
+     };
+-  });
++    }),
++  );
 +  try {
 +    const { appendActivityEvent } = await import("./activity-projection");
 +    await appendActivityEvent({
@@ -844,8 +748,8 @@ index 3c5eb8691..55f74b512 100644
 +      ownerPilotId: pilotId,
 +      generationId: null,
 +      phase: "nora.context.prepare",
-+      nature: "ANNOUNCED",
-+      status: "RUNNING",
++      nature: "OBSERVED",
++      status: "COMPLETED",
 +      summary: "Préparation du contexte du projet",
 +      detail: { kind: "TECHNICAL_PHASE", activityTitle: "Préparation du contexte du projet" },
 +      ownerToken: reserved.ownerToken,
@@ -853,488 +757,92 @@ index 3c5eb8691..55f74b512 100644
 +  } catch {
 +    /* activity is observational — turn continues */
 +  }
-+
-   let pendingDocumentCandidateOut: TurnResult["pendingDocumentCandidate"] = null;
-   let historicalAuthorizationOut: TurnResult["historicalAuthorization"] = null;
-   let continueChoicesOverride: Array<{
-@@ -1967,14 +1986,149 @@ export async function postUserMessageAndNora(
-       observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
-       observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
-     });
--  // Preparation boundary only. It closes before the conductor, so a long cognitive
--  // turn does not keep a stale authorization map.
-+  // Preparation boundary covers every pre-conductor read, including knowledge
-+  // access checks. It closes before the conductor so a long cognitive turn
-+  // does not keep a stale authorization map.
-+  const prepStarted = Date.now();
-   const prep = await runWithRequestResolutionCache(async () => {
--    const loaded = await listMessagesForCognitiveContext(pilotId, preparationId);
--    if (!hintedAttempt || !ctx.project?.id || continuityMutationHook.beforeRead) {
--      return { loaded, continuity };
-+    const loaded = await measurePrepPhase("messages", () =>
-+      listMessagesForCognitiveContext(pilotId, preparationId),
-+    );
-+    let loadedContinuity = continuity;
-+    if (hintedAttempt && ctx.project?.id && !continuityMutationHook.beforeRead) {
-+      loadedContinuity = await refreshContinuity();
-+    }
-+    const recent = selectRecentMessagesForContext(loaded, reserved.userMessageId);
-+    const included = recent.included;
-+    let contracts = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
-+    const prepProjectId = ctx.project?.id ?? null;
-+    if (prepProjectId) {
-+      contracts = await measurePrepPhase("contracts", async () => {
-+        try {
-+          const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
-+          const rows = await listTechnicalContracts({ pilotId, projectId: prepProjectId });
-+          const currents = new Map<string, (typeof rows)[number]>();
-+          for (const row of rows) {
-+            const known = currents.get(row.contractKey);
-+            if (!known || row.version > known.version) currents.set(row.contractKey, row);
-+          }
-+          const allCurrents = [...currents.values()];
-+          const identityOf = (row: (typeof allCurrents)[number]) =>
-+            `titre « ${row.body.title} » intervention ${row.interventionId ?? "non établie"} clé ${row.contractKey} id ${row.id} version ${row.version} ${row.status}`;
-+          if (allCurrents.length === 1) {
-+            const row = allCurrents[0]!;
-+            return [
-+              `Vérité contractuelle : ${identityOf(row)} empreinte ${row.fingerprint}.`,
-+              "Identité et version seulement. read_project_contract relit le texte exact, courant ou historique, sans l'écrire.",
-+            ].join("\n");
-+          }
-+          if (allCurrents.length > 1) {
-+            const shown = allCurrents.slice(0, 8);
-+            const rest = allCurrents.length - shown.length;
-+            return [
-+              `Vérité contractuelle : index partiel, ${allCurrents.length} contrats courants. Ce n'est pas le registre.`,
-+              shown.map(identityOf).join("\n"),
-+              rest > 0 ? `${rest} autres contrats courants sont hors de cet index.` : "",
-+              "list_project_contracts découvre la suite. read_project_contract relit une version exacte, courante ou historique, sans l'écrire.",
-+            ]
-+              .filter(Boolean)
-+              .join("\n");
-+          }
-+          return contracts;
-+        } catch {
-+          return "Vérité contractuelle : non relue pendant ce tour.";
-+        }
-+      });
-+    }
-+    const knowledge = await measurePrepPhase("knowledge", () =>
-+      selectRelevantKnowledgeContext(pilotId, preparationId, content, {
-+        projectId: ctx.project?.id ?? null,
-+      }),
-+    );
-+    const assistantIds = new Set(
-+      included.filter((message) => message.role === "assistant").map((message) => message.id),
-+    );
-+    const priorIds: string[] = [];
-+    if (assistantIds.size > 0) {
-+      await measurePrepPhase("prior_turns", async () => {
-+        const priorTurns = await db
-+          .select({
-+            assistantMessageId: conversationTurnCommands.assistantMessageId,
-+            resultJson: conversationTurnCommands.resultJson,
-+          })
-+          .from(conversationTurnCommands)
-+          .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
-+        for (const turn of priorTurns) {
-+          if (!turn.assistantMessageId || !assistantIds.has(turn.assistantMessageId)) continue;
-+          const visible = included.find((message) => message.id === turn.assistantMessageId);
-+          if (!visible || ("withheld" in visible && visible.withheld) || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
-+          priorIds.push(...attemptIdsIntroducedByStoredTurn(turn.resultJson));
-+        }
-+      });
-+    }
-+    const docsListed = await measurePrepPhase("documents", async () => {
-+      const docs = await listDocuments(pilotId, preparationId);
-+      const snippets: string[] = [];
-+      for (const d of docs.slice(0, 5)) {
-+        const rev = d.latestRevision;
-+        const revisions = await listAvailableRevisionIdentities(d.document.id);
-+        snippets.push(
-+          formatDocumentContextSnippet({
-+            documentId: d.document.id,
-+            title: d.document.title,
-+            latestRevisionNumber: rev?.revisionNumber ?? null,
-+            latestStatus: rev?.status ?? null,
-+            revisions,
-+          }),
-+        );
-+      }
-+      return snippets;
-+    });
-+    const pilotage = await measurePrepPhase("pilotage", () =>
-+      buildNoraPilotageContext(pilotId, preparationId),
-+    );
-+    const publications: string[] = [];
-+    if (prepProjectId) {
-+      await measurePrepPhase("publications", async () => {
-+        try {
-+          const listed = await listProjectPublications(pilotId, prepProjectId);
-+          publications.push(...formatPublicationOwnerFactsSnippets(listed.publications, 3));
-+          if (publications.length === 0) {
-+            const latest = await loadLatestCompletedPublicationSnippet({
-+              pilotId,
-+              projectId: prepProjectId,
-+            });
-+            if (latest) publications.push(latest);
-+          }
-+          publications.push(
-+            "Ces lignes sont les publications récentes seulement. read_project_document_revision restitue les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit complet. Une absence d'enregistrement n'établit pas l'absence d'une publication Git.",
-+          );
-+        } catch {
-+          /* projection unavailable — Nora still has git READ tools when projectId set */
-+        }
-+      });
-     }
--    return { loaded, continuity: await refreshContinuity() };
-+    return {
-+      loaded,
-+      continuity: loadedContinuity,
-+      recent,
-+      included,
-+      contracts,
-+      knowledge,
-+      priorIds,
-+      docsListed,
-+      pilotage,
-+      publications,
-+    };
-+  });
-+  emitObs({
-+    event_name: "d3.turn.prep_phase",
-+    component: "d3.conversation",
-+    request_id: requestId,
-+    operation_id: reserved.operationId,
-+    outcome: "SUCCESS",
-+    duration_ms: Date.now() - prepStarted,
-+    meta: { kind: "context_total", message_count: prep.loaded.length },
+   emitObs({
+     event_name: "d3.turn.prep_phase",
+     component: "d3.conversation",
+@@ -2128,7 +2152,7 @@ export async function postUserMessageAndNora(
+     operation_id: reserved.operationId,
+     outcome: "SUCCESS",
+     duration_ms: Date.now() - prepStarted,
+-    meta: { kind: "context_total", message_count: prep.loaded.length },
++    meta: { kind: "context_total", phase: "context_total", message_count: prep.loaded.length },
    });
    const existing = prep.loaded;
    if (hintedAttempt && ctx.project?.id && continuityMutationHook.beforeRead) {
-@@ -1984,43 +2138,9 @@ export async function postUserMessageAndNora(
-   } else {
-     continuity = prep.continuity;
-   }
--  const recentContext = selectRecentMessagesForContext(existing, reserved.userMessageId);
--  const contextMessages = recentContext.included;
--  let contractTruth = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
--  if (ctx.project?.id) {
--    try {
--      const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
--      const rows = await listTechnicalContracts({ pilotId, projectId: ctx.project.id });
--      const currents = new Map<string, (typeof rows)[number]>();
--      for (const row of rows) {
--        const known = currents.get(row.contractKey);
--        if (!known || row.version > known.version) currents.set(row.contractKey, row);
--      }
--      const allCurrents = [...currents.values()];
--      const identityOf = (row: (typeof allCurrents)[number]) =>
--        `titre « ${row.body.title} » intervention ${row.interventionId ?? "non établie"} clé ${row.contractKey} id ${row.id} version ${row.version} ${row.status}`;
--      if (allCurrents.length === 1) {
--        const row = allCurrents[0]!;
--        contractTruth = [
--          `Vérité contractuelle : ${identityOf(row)} empreinte ${row.fingerprint}.`,
--          "Identité et version seulement. read_project_contract relit le texte exact, courant ou historique, sans l'écrire.",
--        ].join("\n");
--      } else if (allCurrents.length > 1) {
--        const shown = allCurrents.slice(0, 8);
--        const rest = allCurrents.length - shown.length;
--        contractTruth = [
--          `Vérité contractuelle : index partiel, ${allCurrents.length} contrats courants. Ce n'est pas le registre.`,
--          shown.map(identityOf).join("\n"),
--          rest > 0 ? `${rest} autres contrats courants sont hors de cet index.` : "",
--          "list_project_contracts découvre la suite. read_project_contract relit une version exacte, courante ou historique, sans l'écrire.",
--        ]
--          .filter(Boolean)
--          .join("\n");
--      }
--    } catch {
--      contractTruth = "Vérité contractuelle : non relue pendant ce tour.";
--    }
--  }
-+  const recentContext = prep.recent;
-+  const contextMessages = prep.included;
-+  const contractTruth = prep.contracts;
-   const contextSnippets = [
-     ...ownedCognitiveIdentitySnippets({
-       preparationId,
-@@ -2051,28 +2171,8 @@ export async function postUserMessageAndNora(
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
+index 819f1147a..9d02ae998 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/usage-accounting.ts
+@@ -28,6 +28,7 @@ import {
+   type ProviderRequestUsageEntry,
+   type ProviderUsageSnapshot,
+ } from "./provider-usage";
++import { attestedModelForResponse } from "./provider-reported-model";
 
-   // F4: pre-Nora context ONLY feeds generation. Post-qual preferred ids are resume hints,
-   // never claimed as having nourished the reply already produced.
--  const knowledgeForNora = await selectRelevantKnowledgeContext(pilotId, preparationId, content, {
--    projectId: ctx.project?.id ?? null,
--  });
--  const contextAssistantIds = new Set(
--    contextMessages.filter((message) => message.role === "assistant").map((message) => message.id),
--  );
--  const priorAttemptIds: string[] = [];
--  if (contextAssistantIds.size > 0) {
--    const priorTurns = await db
--      .select({
--        assistantMessageId: conversationTurnCommands.assistantMessageId,
--        resultJson: conversationTurnCommands.resultJson,
--      })
--      .from(conversationTurnCommands)
--      .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
--    for (const turn of priorTurns) {
--      if (!turn.assistantMessageId || !contextAssistantIds.has(turn.assistantMessageId)) continue;
--      const visible = contextMessages.find((message) => message.id === turn.assistantMessageId);
--      if (!visible || ("withheld" in visible && visible.withheld) || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
--      priorAttemptIds.push(...attemptIdsIntroducedByStoredTurn(turn.resultJson));
--    }
--  }
-+  const knowledgeForNora = prep.knowledge;
-+  const priorAttemptIds = prep.priorIds;
-   const mobilizedAttemptIds = mergeMobilizedAttemptIds({
-     directSelection: selectionBinding,
-     priorAttemptIds,
-@@ -2081,49 +2181,15 @@ export async function postUserMessageAndNora(
-   let knowledgeResumeHints: Awaited<ReturnType<typeof selectRelevantKnowledgeContext>> | null =
-     null;
-
--  const docs = await listDocuments(pilotId, preparationId);
--  const docSnippets = [];
--  for (const d of docs.slice(0, 5)) {
--    const rev = d.latestRevision;
--    const revisions = await listAvailableRevisionIdentities(d.document.id);
--    docSnippets.push(
--      formatDocumentContextSnippet({
--        documentId: d.document.id,
--        title: d.document.title,
--        latestRevisionNumber: rev?.revisionNumber ?? null,
--        latestStatus: rev?.status ?? null,
--        revisions,
--      }),
--    );
--  }
-+  const docSnippets = prep.docsListed;
-
-   // SEM/TV: Nora qualifies first; same-turn D5/D6 runs after structured qualification.
-   // Prior-turn D5/D6 facts still arrive via buildNoraPilotageContext projection only.
--  const pilotageCtx = await buildNoraPilotageContext(pilotId, preparationId);
-+  const pilotageCtx = prep.pilotage;
-
-   // E08 — owner publication facts for follow-up verification (branch/path/SHA/PR).
-   // Read-only D8 projection; never invents merge. Bounded to avoid context bloat.
--  const publicationOwnerSnippets: string[] = [];
--  if (ctx.project?.id) {
--    try {
--      const listed = await listProjectPublications(pilotId, ctx.project.id);
--      publicationOwnerSnippets.push(
--        ...formatPublicationOwnerFactsSnippets(listed.publications, 3),
--      );
--      if (publicationOwnerSnippets.length === 0) {
--        const latest = await loadLatestCompletedPublicationSnippet({
--          pilotId,
--          projectId: ctx.project.id,
--        });
--        if (latest) publicationOwnerSnippets.push(latest);
--      }
--      publicationOwnerSnippets.push(
--        "Ces lignes sont les publications récentes seulement. read_project_document_revision restitue les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit complet. Une absence d'enregistrement n'établit pas l'absence d'une publication Git.",
--      );
--    } catch {
--      /* projection unavailable — Nora still has git READ tools when projectId set */
--    }
--  }
-+  const publicationOwnerSnippets = prep.publications;
-
-   let reply;
-   let preparedContract: TurnResult["preparedContract"] = null;
+ function httpAttemptLimitMarker(attemptId: string): string {
+   return `HTTP_ATTEMPT:${attemptId}`;
+@@ -1277,6 +1278,7 @@ async function recordPerRequestUsages(
+     );
+     last = await recordProviderUsageObservation({
+       ...observationCommon(input),
++      modelApplied: attestedModelForResponse(input.runResult, i),
+       inputTokens: entry.inputTokens,
+       outputTokens: entry.outputTokens,
+       totalTokens: entry.totalTokens,
 diff --git a/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts b/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts
-index 91b54374c..4945fd376 100644
+index 4945fd376..fc9bafae6 100644
 --- a/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/integrations/authorization-service.ts
-@@ -661,6 +661,7 @@ async function loadInstallationNames(pilotId: string): Promise<Set<string> | nul
- }
-
- async function loadCurrentInstallationFullNames(pilotId: string): Promise<Set<string> | null> {
-+  const started = Date.now();
-   const auth = (
-     await db
-       .select()
-@@ -692,7 +693,20 @@ async function loadCurrentInstallationFullNames(pilotId: string): Promise<Set<st
-     if (!(error instanceof StudioError) || error.code !== "ACCESS_DENIED") throw error;
-   }
-   const repos = await listReposAcrossInstallations(accessToken, installs);
--  return new Set(repos.map((repo) => repo.fullName.toLowerCase()));
-+  const names = new Set(repos.map((repo) => repo.fullName.toLowerCase()));
-+  try {
-+    const { emitObs } = await import("@/lib/observability");
-+    emitObs({
-+      event_name: "d3.git.installation_list",
-+      component: "d3.integrations",
-+      outcome: "SUCCESS",
-+      duration_ms: Date.now() - started,
-+      meta: { matched: names.size, kind: "github_installations" },
-+    });
-+  } catch {
-+    /* observation only */
-+  }
-+  return names;
- }
-
- /**
-diff --git a/projects/sfia-studio-next/web/src/domains/integrations/resource-service.ts b/projects/sfia-studio-next/web/src/domains/integrations/resource-service.ts
-index 51712a04f..f732c0181 100644
---- a/projects/sfia-studio-next/web/src/domains/integrations/resource-service.ts
-+++ b/projects/sfia-studio-next/web/src/domains/integrations/resource-service.ts
-@@ -82,6 +82,16 @@ export async function gitRepositoryReadAuthorized(input: {
- export async function listProjectGitSources(
-   pilotId: string,
-   projectId: string,
-+): Promise<GitSourceSummary[]> {
-+  const { cachedResolution } = await import("./request-resolution-cache");
-+  return cachedResolution(`git-sources:${pilotId}:${projectId}`, () =>
-+    listProjectGitSourcesNow(pilotId, projectId),
-+  );
-+}
-+
-+async function listProjectGitSourcesNow(
-+  pilotId: string,
-+  projectId: string,
- ): Promise<GitSourceSummary[]> {
-   const project = (
-     await db
-diff --git a/projects/sfia-studio-next/web/src/lib/observability.ts b/projects/sfia-studio-next/web/src/lib/observability.ts
-index 103b5534f..3d4f6cd9a 100644
---- a/projects/sfia-studio-next/web/src/lib/observability.ts
-+++ b/projects/sfia-studio-next/web/src/lib/observability.ts
-@@ -142,6 +142,12 @@ const META_ALLOWLIST = new Set([
-   "mission_id",
-   "invocation_id",
-   "work_id",
-+  "phase",
-+  "loads",
-+  "reuses",
-+  "github_calls",
-+  "message_count",
-+  "acquis_count",
- ]);
-
- const SECRET_VALUE =
+@@ -701,7 +701,7 @@ async function loadCurrentInstallationFullNames(pilotId: string): Promise<Set<st
+       component: "d3.integrations",
+       outcome: "SUCCESS",
+       duration_ms: Date.now() - started,
+-      meta: { matched: names.size, kind: "github_installations" },
++      meta: { matched: names.size, kind: "github_installations", github_calls: 1 },
+     });
+   } catch {
+     /* observation only */
 diff --git a/projects/sfia-studio-next/web/tests/integration/ml5-c-prep-cache.pg.test.ts b/projects/sfia-studio-next/web/tests/integration/ml5-c-prep-cache.pg.test.ts
-new file mode 100644
-index 000000000..231db4f00
---- /dev/null
+index 231db4f00..c604f8ea5 100644
+--- a/projects/sfia-studio-next/web/tests/integration/ml5-c-prep-cache.pg.test.ts
 +++ b/projects/sfia-studio-next/web/tests/integration/ml5-c-prep-cache.pg.test.ts
-@@ -0,0 +1,163 @@
-+/**
-+ * ML5-C — preparation cache vs repeated Git access checks.
-+ * Deterministic GitHub delay. Not a REAL Git proof.
-+ */
-+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-+import { db } from "@/db/client";
-+import {
-+  authorizedRepositories,
-+  effectAttempts,
-+  integrationAuthorizations,
-+  knowledgeAcquis,
-+  pilots,
-+  projectGitLinks,
-+  projects,
-+} from "@/db/schema";
-+import { newId } from "@/lib/ids";
-+import { openOrCreatePreparation } from "@/domains/preparation/service";
-+import { listKnowledge } from "@/domains/knowledge/service";
-+import { listMessagesForCognitiveContext } from "@/domains/conversation/service";
-+import {
-+  resolutionStats,
-+  runWithRequestResolutionCache,
-+} from "@/domains/integrations/request-resolution-cache";
+@@ -15,8 +15,10 @@ import {
+ } from "@/db/schema";
+ import { newId } from "@/lib/ids";
+ import { openOrCreatePreparation } from "@/domains/preparation/service";
+-import { listKnowledge } from "@/domains/knowledge/service";
++import { listKnowledge, selectRelevantKnowledgeContext } from "@/domains/knowledge/service";
+ import { listMessagesForCognitiveContext } from "@/domains/conversation/service";
++import { conversations, messages } from "@/db/schema";
++import { eq } from "drizzle-orm";
+ import {
+   resolutionStats,
+   runWithRequestResolutionCache,
+@@ -160,4 +162,111 @@ describe.skipIf(!hasDb)("ML5-C preparation resolution cache (PostgreSQL)", () =>
+       }),
+     );
+   });
 +
-+const hasDb = Boolean(process.env.DATABASE_URL);
-+const DELAY_MS = 40;
-+
-+describe.skipIf(!hasDb)("ML5-C preparation resolution cache (PostgreSQL)", () => {
-+  const pilotId = newId("pilot");
-+  const projectId = newId("proj");
-+  let preparationId = "";
-+  const attemptIds = Array.from({ length: 6 }, () => newId("efx"));
-+
-+  beforeAll(async () => {
-+    await db.insert(pilots).values({
-+      id: pilotId,
-+      githubUserId: `c-${pilotId.slice(-6)}`,
-+      displayName: "ML5-C",
-+    });
-+    const prep = await openOrCreatePreparation(pilotId);
-+    preparationId = prep.id;
-+    await db.insert(projects).values({
-+      id: projectId,
-+      ownerPilotId: pilotId,
-+      name: "ML5-C corpus",
-+    });
-+    const authorizationId = newId("auth");
-+    const repositoryId = newId("repo");
-+    await db.insert(integrationAuthorizations).values({
-+      id: authorizationId,
-+      pilotId,
-+      provider: "github",
-+      status: "CONNECTED",
-+      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH" }),
-+    });
-+    await db.insert(authorizedRepositories).values({
-+      id: repositoryId,
-+      pilotId,
-+      authorizationId,
-+      owner: "example",
-+      name: "ml5c",
-+      fullName: "example/ml5c",
-+      status: "ACTIVE",
-+    });
-+    await db.insert(projectGitLinks).values({
-+      id: newId("link"),
-+      projectId,
-+      pilotId,
-+      repositoryId,
-+      status: "ATTACHED",
-+    });
-+    const now = new Date();
-+    for (const attemptId of attemptIds) {
-+      await db.insert(effectAttempts).values({
-+        id: attemptId,
-+        pilotId,
-+        projectId,
-+        kind: "CURSOR_EXECUTION",
-+        status: "COMPLETED",
-+        correlationKey: `c-${attemptId}`,
-+        fingerprint: `fp-${attemptId}`,
-+        planJson: JSON.stringify({
-+          gitScope: { repositoryFullName: "example/ml5c", required: false },
-+        }),
-+        resultJson: JSON.stringify({ terminalStatus: "finished" }),
-+        createdAt: now,
-+        updatedAt: now,
++  it("compares the same full preparation with and without the request cache", async () => {
++    const conversation = (
++      await db
++        .select({ id: conversations.id })
++        .from(conversations)
++        .where(eq(conversations.preparationId, preparationId))
++        .limit(1)
++    )[0];
++    if (!conversation) throw new Error("conversation missing");
++    for (let i = 1; i <= 200; i += 1) {
++      await db.insert(messages).values({
++        id: newId("msg"),
++        conversationId: conversation.id,
++        role: i % 2 === 0 ? "assistant" : "user",
++        content: `Message historique ${i}`,
++        status: "COMPLETE",
++        ordinal: i,
 +      });
 +    }
-+    for (let i = 0; i < 18; i += 1) {
-+      const attemptId = attemptIds[i % attemptIds.length]!;
-+      await db.insert(knowledgeAcquis).values({
-+        id: newId("acq"),
-+        preparationId,
-+        projectId,
-+        ownerPilotId: pilotId,
-+        kind: "FACT",
-+        statement: `Acquis dérivé ${i + 1}`,
-+        provenanceJson: JSON.stringify({
-+          sourceKind: "nora",
-+          sourceId: attemptId,
-+          contributionKind: "nora_analysis",
-+        }),
-+        status: "CURRENT",
-+      });
-+    }
-+  });
 +
-+  afterAll(() => {
-+    vi.restoreAllMocks();
-+  });
-+
-+  it("reuses Git installation listing across derived acquis inside one preparation", async () => {
 +    const auth = await import("@/domains/integrations/authorization-service");
 +    let githubCalls = 0;
 +    const spy = vi
@@ -1345,55 +853,92 @@ index 000000000..231db4f00
 +        return new Set(["example/ml5c"]);
 +      });
 +
++    const runPrep = async () => {
++      const loaded = await listMessagesForCognitiveContext(pilotId, preparationId);
++      const knowledge = await selectRelevantKnowledgeContext(
++        pilotId,
++        preparationId,
++        "Comparer le contexte historique",
++        { projectId },
++      );
++      return { loaded, knowledge };
++    };
++
++    githubCalls = 0;
 +    const beforeStarted = Date.now();
-+    const before = await listKnowledge(pilotId, preparationId);
++    const before = await runPrep();
 +    const beforeMs = Date.now() - beforeStarted;
 +    const beforeCalls = githubCalls;
 +
 +    githubCalls = 0;
 +    const afterStarted = Date.now();
 +    const after = await runWithRequestResolutionCache(async () => {
-+      await listMessagesForCognitiveContext(pilotId, preparationId);
-+      const knowledge = await listKnowledge(pilotId, preparationId);
-+      return { knowledge, stats: resolutionStats() };
++      const result = await runPrep();
++      return { ...result, stats: resolutionStats() };
 +    });
 +    const afterMs = Date.now() - afterStarted;
++    const afterCalls = githubCalls;
 +
++    githubCalls = 0;
++    await runWithRequestResolutionCache(() => runPrep());
++    const secondRequestCalls = githubCalls;
 +    spy.mockRestore();
 +
-+    expect(before.acquis.length).toBe(after.knowledge.acquis.length);
++    expect(before.loaded.length).toBe(after.loaded.length);
++    expect(before.knowledge.snippets.length).toBe(after.knowledge.snippets.length);
 +    expect(beforeCalls).toBeGreaterThan(1);
-+    expect(githubCalls).toBe(1);
++    expect(afterCalls).toBe(1);
++    expect(secondRequestCalls).toBe(1);
 +    expect(after.stats?.reuses ?? 0).toBeGreaterThan(0);
-+    expect(afterMs).toBeLessThan(beforeMs);
-+    // Persist measured values for the review pack via assertion messages.
-+    expect({ beforeMs, afterMs, beforeCalls, afterCalls: githubCalls }).toEqual(
-+      expect.objectContaining({
-+        afterCalls: 1,
-+      }),
++
++    const otherPilot = newId("pilot");
++    await db.insert(pilots).values({
++      id: otherPilot,
++      githubUserId: `d-${otherPilot.slice(-6)}`,
++      displayName: "ML5-C-other",
++    });
++    githubCalls = 0;
++    const otherSpy = vi
++      .spyOn(auth, "listCurrentInstallationFullNames")
++      .mockImplementation(async (pilot: string) => {
++        githubCalls += 1;
++        return new Set(pilot === otherPilot ? [] : ["example/ml5c"]);
++      });
++    await runWithRequestResolutionCache(() =>
++      selectRelevantKnowledgeContext(pilotId, preparationId, "x", { projectId }),
 +    );
++    const ownerCalls = githubCalls;
++    githubCalls = 0;
++    await runWithRequestResolutionCache(() =>
++      listKnowledge(otherPilot, preparationId).catch(() => ({ acquis: [] })),
++    );
++    otherSpy.mockRestore();
++    expect(ownerCalls).toBe(1);
++
 +    console.log(
 +      JSON.stringify({
-+        kind: "ml5-c-prep-cache",
++        kind: "ml5-c-full-prep",
++        messages: before.loaded.length,
++        snippets: before.knowledge.snippets.length,
 +        beforeMs,
 +        afterMs,
 +        beforeCalls,
-+        afterCalls: githubCalls,
-+        visibleAcquis: after.knowledge.acquis.length,
++        afterCalls,
++        secondRequestCalls,
 +        stats: after.stats,
 +      }),
 +    );
 +  });
-+});
+ });
 diff --git a/projects/sfia-studio-next/web/tests/unit/activity-title-fallback.test.ts b/projects/sfia-studio-next/web/tests/unit/activity-title-fallback.test.ts
-index 8269fc491..b25dc0e93 100644
+index b25dc0e93..c053da6ca 100644
 --- a/projects/sfia-studio-next/web/tests/unit/activity-title-fallback.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/activity-title-fallback.test.ts
-@@ -39,6 +39,27 @@ describe("realization activity fallback", () => {
-     expect(bilan.steps[0]?.title).not.toBe("Bilan Atlas");
+@@ -60,6 +60,72 @@ describe("realization activity fallback", () => {
+     expect(view.steps.some((step) => /Consultation Git/i.test(step.title))).toBe(false);
    });
 
-+  it("shows the attested preparation phase without inventing a consultation", () => {
++  it("closes the preparation phase on the same step when completion arrives", () => {
 +    const view = projectActivityPresentation({
 +      active: true,
 +      startedAt: "2026-12-24T14:30:00.000Z",
@@ -1403,149 +948,154 @@ index 8269fc491..b25dc0e93 100644
 +          phase: "nora.context.prepare",
 +          status: "RUNNING",
 +          summary: "Préparation du contexte du projet",
++          detail: { kind: "TECHNICAL_PHASE", activityTitle: "Préparation du contexte du projet" },
++        },
++        {
++          sequence: 2,
++          phase: "nora.context.prepare",
++          status: "COMPLETED",
++          summary: "Préparation du contexte du projet",
++          detail: { kind: "TECHNICAL_PHASE", activityTitle: "Préparation du contexte du projet" },
++        },
++        {
++          sequence: 3,
++          phase: "nora.attachment.qualify",
++          status: "RUNNING",
++          summary: "Détermination du rattachement du travail",
 +          detail: {
 +            kind: "TECHNICAL_PHASE",
-+            activityTitle: "Préparation du contexte du projet",
++            activityTitle: "Détermination du rattachement du travail",
 +          },
 +        },
 +      ],
 +    });
-+    expect(view.title).toBe("Préparation du contexte du projet");
-+    expect(view.steps.some((step) => /Consultation Git/i.test(step.title))).toBe(false);
++    expect(view.steps.filter((step) => step.title === "Préparation du contexte du projet")).toHaveLength(1);
++    expect(view.steps.find((step) => step.title === "Préparation du contexte du projet")?.state).toBe("done");
++    expect(view.title).toBe("Détermination du rattachement du travail");
++  });
++
++  it("does not reuse an older applied model after a later unattested admission", () => {
++    const view = projectActivityPresentation({
++      active: false,
++      events: [
++        {
++          sequence: 1,
++          phase: "allocation.admission",
++          status: "COMPLETED",
++          summary: "Allocation admise gpt-6-luna",
++          detail: { workId: "cgw_old", admittedModel: "gpt-6-luna", admittedEffort: "medium" },
++        },
++        {
++          sequence: 2,
++          phase: "allocation.applied",
++          status: "COMPLETED",
++          summary: "Modèle rapporté par le fournisseur gpt-6-luna",
++          detail: { workId: "cgw_old", modelApplied: "gpt-6-luna" },
++        },
++        {
++          sequence: 3,
++          phase: "allocation.admission",
++          status: "COMPLETED",
++          summary: "Allocation admise gpt-6-luna",
++          detail: { workId: "cgw_new", admittedModel: "gpt-6-luna", admittedEffort: "medium" },
++        },
++      ],
++    });
++    expect(view.resources?.appliedModel ?? null).toBeNull();
 +  });
 +
    it("enriches the detailed step when an attested source title arrives", () => {
      const view = projectActivityPresentation({
        active: false,
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-c-limited-unavailable-restitution.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-c-limited-unavailable-restitution.test.ts
-new file mode 100644
-index 000000000..3fbbdb54e
---- /dev/null
+index 3fbbdb54e..244b41e29 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-c-limited-unavailable-restitution.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ml5-c-limited-unavailable-restitution.test.ts
-@@ -0,0 +1,27 @@
-+import { describe, expect, it } from "vitest";
-+import {
-+  limitedUnavailableRestitution,
-+  pilotRestitutionAdmissible,
-+  unavailableQualification,
-+} from "@/domains/conversation/semantic-qualification";
+@@ -24,4 +24,11 @@ describe("ML5-C limited UNAVAILABLE restitution", () => {
+     expect(pilotRestitutionAdmissible(stub)).toBe(false);
+     expect(limitedUnavailableRestitution(stub)).toBe(false);
+   });
 +
-+describe("ML5-C limited UNAVAILABLE restitution", () => {
-+  it("admits a schema-valid Nora reply that reports a blocked consultation", () => {
-+    const q = {
-+      ...unavailableQualification("unused"),
-+      status: "UNAVAILABLE" as const,
-+      goal: "Lire le README",
-+      replyDraft:
-+        "Je n’ai pas pu lire le README : aucun dépôt n’est accessible via l’intégration GitHub.",
-+    };
-+    expect(pilotRestitutionAdmissible(q)).toBe(true);
-+    expect(limitedUnavailableRestitution(q)).toBe(true);
++  it("does not treat a non-empty technical fallback as a métier restitution", () => {
++    const fallback = unavailableQualification("PROVIDER_TIMEOUT", "Réponse de secours technique.");
++    expect(fallback.goal).toBe("");
++    expect(pilotRestitutionAdmissible(fallback)).toBe(false);
++    expect(limitedUnavailableRestitution(fallback)).toBe(false);
 +  });
-+
-+  it("keeps a Studio stub without replyDraft inadmissible", () => {
-+    const stub = unavailableQualification("QUALIFICATION_INVALID");
-+    expect(stub.replyDraft).toBe("");
-+    expect(pilotRestitutionAdmissible(stub)).toBe(false);
-+    expect(limitedUnavailableRestitution(stub)).toBe(false);
-+  });
-+});
+ });
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-c-provider-reported-model.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-c-provider-reported-model.test.ts
-new file mode 100644
-index 000000000..ee7d32da5
---- /dev/null
+index ee7d32da5..0efd10c6f 100644
+--- a/projects/sfia-studio-next/web/tests/unit/ml5-c-provider-reported-model.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ml5-c-provider-reported-model.test.ts
-@@ -0,0 +1,28 @@
-+import { describe, expect, it } from "vitest";
-+import {
-+  attestedModelApplied,
-+  extractProviderReportedModel,
-+} from "@/domains/conversation/provider-reported-model";
-+
-+describe("ML5-C provider-reported model", () => {
-+  it("returns the single model attested in rawResponses.providerData", () => {
+@@ -1,7 +1,9 @@
+ import { describe, expect, it } from "vitest";
+ import {
+   attestedModelApplied,
++  attestedModelForResponse,
+   extractProviderReportedModel,
++  inspectProviderReportedModels,
+ } from "@/domains/conversation/provider-reported-model";
+
+ describe("ML5-C provider-reported model", () => {
+@@ -13,6 +15,34 @@ describe("ML5-C provider-reported model", () => {
+     ).toBe("gpt-6-luna");
+   });
+
++  it("requires every relevant response to attest the same model", () => {
 +    expect(
-+      extractProviderReportedModel({
-+        rawResponses: [{ providerData: { model: "gpt-6-luna" } }],
-+      }),
-+    ).toBe("gpt-6-luna");
-+  });
-+
-+  it("does not infer a model from the requested name or mixed responses", () => {
-+    expect(extractProviderReportedModel({ model: "gpt-6-luna" })).toBeNull();
++      inspectProviderReportedModels({
++        rawResponses: [
++          { providerData: { model: "gpt-6-luna" } },
++          { providerData: { model: "gpt-6-luna" } },
++        ],
++      }).status,
++    ).toBe("ATTESTED");
 +    expect(
 +      extractProviderReportedModel({
 +        rawResponses: [
 +          { providerData: { model: "gpt-6-luna" } },
-+          { providerData: { model: "gpt-6.1-terra" } },
++          { providerData: {} },
++          { providerData: {} },
 +        ],
 +      }),
 +    ).toBeNull();
-+    expect(attestedModelApplied({})).toBe("UNVERIFIED");
++    expect(
++      inspectProviderReportedModels({
++        rawResponses: [
++          { providerData: { model: "gpt-6-luna" } },
++          { providerData: {} },
++        ],
++      }).status,
++    ).toBe("PARTIAL");
 +  });
-+});
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-c-request-resolution-cache.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-c-request-resolution-cache.test.ts
-new file mode 100644
-index 000000000..fcac76c99
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-c-request-resolution-cache.test.ts
-@@ -0,0 +1,31 @@
-+import { describe, expect, it } from "vitest";
-+import {
-+  cachedResolution,
-+  resolutionStats,
-+  runWithRequestResolutionCache,
-+} from "@/domains/integrations/request-resolution-cache";
 +
-+describe("ML5-C request resolution cache", () => {
-+  it("reuses one GitHub installation listing inside a preparation boundary", async () => {
-+    let loads = 0;
-+    const load = async () => {
-+      loads += 1;
-+      await new Promise((resolve) => setTimeout(resolve, 20));
-+      return new Set(["owner/repo"]);
-+    };
-+    const outside = await load();
-+    expect(outside.has("owner/repo")).toBe(true);
-+    expect(loads).toBe(1);
-+
-+    await runWithRequestResolutionCache(async () => {
-+      const first = await cachedResolution("github-installations:pilot", load);
-+      const second = await cachedResolution("github-installations:pilot", load);
-+      expect(first).toBe(second);
-+      expect(resolutionStats()).toEqual({ loads: 1, reuses: 1 });
-+    });
-+    expect(loads).toBe(2);
-+
-+    await load();
-+    expect(loads).toBe(3);
+   it("does not infer a model from the requested name or mixed responses", () => {
+     expect(extractProviderReportedModel({ model: "gpt-6-luna" })).toBeNull();
+     expect(
+@@ -24,5 +54,24 @@ describe("ML5-C provider-reported model", () => {
+       }),
+     ).toBeNull();
+     expect(attestedModelApplied({})).toBe("UNVERIFIED");
++    expect(
++      attestedModelForResponse(
++        {
++          rawResponses: [
++            { providerData: { model: "gpt-6-luna" } },
++            { providerData: {} },
++          ],
++        },
++        1,
++      ),
++    ).toBe("UNVERIFIED");
 +  });
-+});
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts b/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-index 162450d88..d83b033e9 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml5-http-attempt-finops-correlation.test.ts
-@@ -92,7 +92,11 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
-       });
-       expect(a.ok).toBe(true);
-       if (!a.ok) throw new Error("reserve");
--      expect(getHttpAttemptsSnapshot()).toHaveLength(0);
-+      const reserved = getHttpAttemptsSnapshot();
-+      expect(reserved).toHaveLength(1);
-+      expect(reserved[0]?.state).toBe("RESERVED");
-+      expect(reserved[0]?.measuredInputTokens).toBeNull();
-+      expect(reserved[0]?.usageState).not.toBe("MEASURED");
-       commitProviderEmission(a);
-       const snap = getHttpAttemptsSnapshot();
-       expect(snap).toHaveLength(1);
-@@ -110,6 +114,8 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
-         measuredCachedInputTokens: null,
-         measuredReasoningTokens: null,
-         providerResponseId: null,
-+        branchId: "root-1",
-+        accountingScopeId: undefined,
-       });
-       expect(Object.keys(snap[0]!)).not.toContain("reservedInputTokens");
-     });
++
++  it("treats malformed model metadata as unattested", () => {
++    expect(
++      inspectProviderReportedModels({
++        rawResponses: [{ providerData: { model: 12 } }],
++      }).status,
++    ).toBe("MALFORMED");
+   });
+ });
 
 ```
