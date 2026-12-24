@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 24/12/2026 — candidat consolidé du macro-lot C
+## ÉTAT COURANT — 24/12/2026 — qualification technique C après LIVE RECETTE Morris
+
+**MACRO-LOT C — NOT ACCEPTED.** Tours RECETTE Morris corrélés. Premier `read_git_file` du dossier 03 : `REF_UNRESOLVED` sur un SHA de 38 caractères ; seconde lecture réussie au commit `928d4eedac33b9bfcb309b48834de6e43af7479a`, blob `adb6b180be44114605624585eeb0af56285841ff`. Défaut d’attribution de modèle par index reproduit et corrigé localement. RECETTE inchangée. Push projet non autorisé dans ce cycle.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — candidat consolidé du macro-lot C
 
 **MACRO-LOT C — CONSOLIDATED / NOT ACCEPTED.** CI 37/37. Préparation complète 200 messages : 12→1 lectures GitHub. LIVE DEV P3 V1+V2 lues. P6 COMPLETE. RECETTE mise à disposition pour réception Morris. Atlas LIVE NOT RUN par Cursor.
 

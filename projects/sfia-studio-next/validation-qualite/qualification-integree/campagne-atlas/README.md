@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 24/12/2026 — macro-lot C consolidé, Atlas réservé à Morris
+## Checkpoint courant — 24/12/2026 — LIVE RECETTE Atlas Morris corrélé
+
+**MACRO-LOT C — NOT ACCEPTED.** Morris a rejoué Atlas en RECETTE. Préparation observée sous 2 s. Premier accès au dossier 03 : `REF_UNRESOLVED` sur SHA incomplet ; seconde lecture réussie. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. ATLAS-011 et ATLAS-018 non clôturés. Latence historique 24,7 s non transformée en SLA.
+
+## Checkpoint précédent — 24/12/2026 — macro-lot C consolidé, Atlas réservé à Morris
 
 **MACRO-LOT C — RECETTE DEPLOYED / NOT ACCEPTED.** Aucun rejeu Atlas par Cursor. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. Latence Atlas 24,7 s non déclarée résolue.
 

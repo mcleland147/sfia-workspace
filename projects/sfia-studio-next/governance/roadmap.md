@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 24/12/2026 — candidat consolidé du macro-lot C, RECETTE mise à disposition
+## Checkpoint courant — 24/12/2026 — qualification technique C après LIVE RECETTE Morris
+
+**MACRO-LOT C — NOT ACCEPTED.** LIVE RECETTE Morris corrélé. RECETTE reste sur `52dd866d7` / build `4k-80c3RNj4_FKpFxG83c`. Un correctif local d’attestation FinOps est qualifié ; push projet et nouvelle livraison RECETTE attendent un GO distinct. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint précédent — 24/12/2026 — candidat consolidé du macro-lot C, RECETTE mise à disposition
 
 **MACRO-LOT C — CONSOLIDATED CANDIDATE PUBLISHED AND DEPLOYED / NOT ACCEPTED.** SHA de construction `52dd866d74f8982f45c0f4330799c7eb8994e9c8`, arbre web `8cf86373f2770eb1dc706c7cb78ae206f3ffee4a`. DEV :3100 build `g2QTjJGacEUyU9xNyiqXf`. RECETTE :3200 build `4k-80c3RNj4_FKpFxG83c`, worktree `sfia-wt-recette-52dd866d7`. Préparation complète 200 messages : 12 lectures GitHub sans cache, 1 avec cache, seconde requête revérifiée. LIVE DEV : P3 `tcmd_0d98ed12` a relu V1 et V2 ; P6 `tcmd_a835aa83` COMPLETE ; modèle `gpt-6-luna` attesté. Le refus V2 précédent venait d’un identifiant documentaire erroné `doc_…4fc0` au lieu de `doc_…4fc4`. Atlas LIVE réservé à Morris. CI :5436 PASS 37/37. Réserves : ATLAS-011, ATLAS-018, inventaire 2/3, Playwright ATLAS-007, six échecs d’intégration, quatre révocations C4, C18, isolation cookies, latence Atlas, coût facturé, effort UNVERIFIED, escalade et délégation LIVE. MACRO-LOT A INTEGRATED. MACRO-LOT B INTEGRATED. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 

@@ -106,3 +106,14 @@ export function attestedModelForResponse(result: unknown, index: number): string
   const model = inspection.models[index];
   return model && inspection.status !== "MALFORMED" ? model : "UNVERIFIED";
 }
+
+/**
+ * Model identity for a usage observation.
+ * The Agents SDK RequestUsage contract exposes tokens and endpoint only — no
+ * response id and no model. A per-request model is therefore admissible only
+ * when every relevant raw response attests the same identity. Index alignment
+ * between requestUsageEntries and rawResponses is not an SDK-proven correlation.
+ */
+export function attestedModelForUsageObservation(result: unknown): string {
+  return attestedModelApplied(result);
+}
