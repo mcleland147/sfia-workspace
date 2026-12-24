@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 24/12/2026 — macro-lot C, candidat DEV, Atlas non rejoué
+## Checkpoint courant — 24/12/2026 — macro-lot C consolidé, Atlas réservé à Morris
+
+**MACRO-LOT C — RECETTE DEPLOYED / NOT ACCEPTED.** Aucun rejeu Atlas par Cursor. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. Latence Atlas 24,7 s non déclarée résolue.
+
+## Checkpoint précédent — 24/12/2026 — macro-lot C, candidat DEV, Atlas non rejoué
 
 **MACRO-LOT C — DEV CANDIDATE / NOT ACCEPTED.** Aucun rejeu Atlas RECETTE dans ce cycle. ATLAS-005 reste CLOSED WITH CARRIED HISTORICAL RESERVE. ATLAS-011 et ATLAS-018 non traités. La latence Atlas S1 (~24,7 s avant le premier appel fournisseur) n’est pas déclarée résolue sur Atlas réel. Preuves C : corpus DEV isolé, simulation de délai GitHub, LIVE DEV.
 

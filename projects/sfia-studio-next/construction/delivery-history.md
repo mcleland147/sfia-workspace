@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 24/12/2026 — Candidat DEV du macro-lot C
+## ÉTAT COURANT — 24/12/2026 — Candidat consolidé du macro-lot C, RECETTE mise à disposition
+
+delivery_id ML5-C-FINAL-RECETTE-20261224. SHA de construction `52dd866d74f8982f45c0f4330799c7eb8994e9c8`. Arbre web `8cf86373f2770eb1dc706c7cb78ae206f3ffee4a`. DEV build `g2QTjJGacEUyU9xNyiqXf`. RECETTE build `4k-80c3RNj4_FKpFxG83c`. Sauvegarde `recette-pre-ml5-c-20261224T161427Z.dump`. Compteurs 35 / 1253 / 132 / 6 / 620 / 130 inchangés au cutover. Aucun appel Nora LIVE Cursor en RECETTE. C non réceptionné. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — Candidat DEV du macro-lot C
 
 delivery_id ML5-C-DEV-CANDIDATE-20261224. Date 24/12/2026. Macro-lot C. Base `main@9d714b9728afd8a0b5097a42622f162cb8a2211f`. SHA de construction `f33c4cdd82fa77001e59d72cd099935577bc3275`. Arbre web `7e6a2d3e306cc0daccfffd4690d99f7de0929872`. DEV :3100 build `CcldRFQwE73l_yFFshFtG`. RECETTE inchangée, build `0ViqPa3tojKxc3S6Un_ND`. CI locale :5436 PASS 37/37. Correctifs : cache de préparation, activité LIVE attestée, restitution Git limitée COMPLETE, modèle fournisseur attesté, contrat snapshot HTTP, SHA DEV tamponné. Atlas RECETTE non rejoué. C non réceptionné. NO RELEASE. NOT ADOPTED.
 

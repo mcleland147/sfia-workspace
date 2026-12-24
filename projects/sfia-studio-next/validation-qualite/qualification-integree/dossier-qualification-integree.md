@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 24/12/2026 — candidat DEV du macro-lot C
+## ÉTAT COURANT — 24/12/2026 — candidat consolidé du macro-lot C
+
+**MACRO-LOT C — CONSOLIDATED / NOT ACCEPTED.** CI 37/37. Préparation complète 200 messages : 12→1 lectures GitHub. LIVE DEV P3 V1+V2 lues. P6 COMPLETE. RECETTE mise à disposition pour réception Morris. Atlas LIVE NOT RUN par Cursor.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — candidat DEV du macro-lot C
 
 **MACRO-LOT C — DEV CANDIDATE / NOT ACCEPTED.** CI locale :5436 PASS, 37/37, schéma 033, deux parcours navigateur. Mesure déterministe de préparation : 6 appels d’installation avant correction, 1 après, couverture des 18 acquis inchangée. LIVE DEV : activité initiale attestée ; P1/P2/P4/P5/P6 COMPLETE ; P6 `tcmd_c6116400` COMPLETE ; P3 `tcmd_68b99a90` lecture V1 de ce tour, V2 refusée. Navigateur : phase « Détermination du rattachement du travail » visible pendant le tour, historique conservé après rechargement. Protections budgétaires résiduelles rejouées. Atlas LIVE RECETTE requis pour réception. Réserves B conservées, plus Git REAL Atlas et coût facturé.
 

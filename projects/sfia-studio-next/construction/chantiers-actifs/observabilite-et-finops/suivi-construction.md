@@ -1,5 +1,9 @@
 # TRA-01 — Suivi de construction
 
+## Checkpoint ML5 C consolidé — 24/12/2026
+
+Candidat `52dd866d7` servi en DEV et RECETTE. Préparation corrélée `d3.turn.prep_phase`. Phases LIVE clôturées. Modèle appliqué attesté seulement si toutes les réponses fournisseur portent la même identité. Ledger unique conservé. C non réceptionné. NO RELEASE.
+
 ## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
 
 **MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES — INTEGRATION AUTHORIZED (15/12/2026).** Candidat reçu `56381ab29` / arbre web `8f333099` / BUILD `0-Rpg-Q32GoyN4SZztmNa` / schéma 033. TRA-01 macro-lot qualifié avec réserves ; intégration Git autorisée sous gates CI — **MERGE PENDING**. Réserves cognitives Morris (recette 15/12) : (A) temps/longueur de restitution sur projets riches — hypothèse amplification de contexte, exit N08 ; (B) Procura « Nora prépare sa réponse » sans détail progressif pendant l’attente — cause non établie, Intervenio LIVE OK ; exit N08. Réserves techniques : B1/B2, C1, FIN-05, complétude, CONF-EXPORT. N08 NOT RUN. NOT MERGED. NO RELEASE.
