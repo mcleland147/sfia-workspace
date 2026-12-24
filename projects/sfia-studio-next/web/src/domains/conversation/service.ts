@@ -39,6 +39,7 @@ import {
   getPreparationContext,
   openOrCreatePreparation,
 } from "@/domains/preparation/service";
+import { ownedCognitiveIdentitySnippets } from "@/domains/preparation/cognitive-identity-context";
 import { applyFirstPreparationTitle } from "@/domains/preparation/space-naming";
 import {
   maybeCapitalizeFromExchange,
@@ -59,7 +60,12 @@ import {
   withheldDerivedStatements,
 } from "@/domains/knowledge/derived-consultation";
 import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
-import { getDocumentRevision, listDocuments } from "@/domains/document/service";
+import {
+  formatDocumentContextSnippet,
+  getDocumentRevision,
+  listAvailableRevisionIdentities,
+  listDocuments,
+} from "@/domains/document/service";
 import {
   admitDocumentCommand,
   canonicalizeDocumentProposal,
@@ -2016,6 +2022,17 @@ export async function postUserMessageAndNora(
     }
   }
   const contextSnippets = [
+    ...ownedCognitiveIdentitySnippets({
+      preparationId,
+      preparationTitle: ctx.preparation.title,
+      previewName: ctx.preparation.previewName,
+      project: ctx.project
+        ? { id: ctx.project.id, name: ctx.project.name }
+        : null,
+      intention: ctx.projection?.intention?.value ?? null,
+      desiredOutcome: ctx.projection?.desiredOutcome?.value ?? null,
+      initialScope: ctx.projection?.initialScope?.value ?? null,
+    }),
     contractTruth,
     "Messages récents complets, du plus ancien au plus récent. Le message courant est transmis à part. search_conversation_history et read_conversation_messages relisent un message ancien non inclus ici.",
     ...contextMessages.map(
@@ -2065,10 +2082,20 @@ export async function postUserMessageAndNora(
     null;
 
   const docs = await listDocuments(pilotId, preparationId);
-  const docSnippets = docs.slice(0, 5).map((d) => {
+  const docSnippets = [];
+  for (const d of docs.slice(0, 5)) {
     const rev = d.latestRevision;
-    return `DOCUMENT[${d.document.id}] «${d.document.title}» v${rev?.revisionNumber ?? "?"} status=${rev?.status ?? "∅"}`;
-  });
+    const revisions = await listAvailableRevisionIdentities(d.document.id);
+    docSnippets.push(
+      formatDocumentContextSnippet({
+        documentId: d.document.id,
+        title: d.document.title,
+        latestRevisionNumber: rev?.revisionNumber ?? null,
+        latestStatus: rev?.status ?? null,
+        revisions,
+      }),
+    );
+  }
 
   // SEM/TV: Nora qualifies first; same-turn D5/D6 runs after structured qualification.
   // Prior-turn D5/D6 facts still arrive via buildNoraPilotageContext projection only.

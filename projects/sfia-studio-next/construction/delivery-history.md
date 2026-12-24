@@ -1,6 +1,10 @@
-## ÉTAT COURANT — 24/12/2026 — Candidat DEV du macro-lot B
+## ÉTAT COURANT — 24/12/2026 — Finalisation DEV du macro-lot B
 
-Branche `fix/next-ml5-consolidation-b`. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. Candidat DEV uniquement. RECETTE non modifiée. B non réceptionné. NO RELEASE. NOT ADOPTED.
+Branche `fix/next-ml5-consolidation-b`. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. Contexte projet, priorité des questions déterminantes et identités de révisions conservées. CI locale :5436 PASS. RECETTE encore sur A au moment de cette note. B non réceptionné. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — Candidat DEV du macro-lot B
+
+delivery_id ML5-B-DEV-CANDIDATE-20261224. SHA de construction `3d52157d91c3e5ebb24a4203454147ce657d493e`. HEAD documentaire `6cdb753122fe4681fe5d0349edf83828371ef49a`. Arbre web `74bfaccd34d6825b0425363a5ffecdbe2f9d7213`. DEV :3100 build `iceSesTGjhTZSguZnnqEJ`. RECETTE inchangée, build `jSjfPBdOmRG3eTzHw-2J9`. Handoff `e696f98f8d375c499af3e042a705cf270b88b89f`. B non réceptionné. NO RELEASE. NOT ADOPTED.
 
 ## ÉTAT PRÉCÉDENT — 24/12/2026 — Intégration du macro-lot A
 

@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 24/12/2026 — macro-lot B, candidat DEV
+## Checkpoint courant — 24/12/2026 — macro-lot B, finalisation DEV
+
+**MACRO-LOT B — FINALIZATION CANDIDATE / NOT ACCEPTED.** ATLAS-005 reste une réserve historique RECETTE, non clôturée. Sur DEV isolé, `tcmd_ce1fd911` a comparé les révisions conservées 1 et 2 d’un document StockTrack de qualification, a restitué RM-02 et REC-03, et n’a créé aucune révision. Une lecture de 75 616 caractères a d’abord été déclarée partielle, puis complétée par continuation. `documentProposal` n’est pas réapparu sur ces consultations. ATLAS-018 non rejouée. RECETTE encore sur le candidat A au moment de cette note.
+
+## Checkpoint précédent — 24/12/2026 — macro-lot B, candidat DEV
 
 **MACRO-LOT B — DEV CANDIDATE / NOT ACCEPTED.** ATLAS-005 reste une réserve historique RECETTE : le rejeu n’a pas recopié les données Atlas vers DEV. Sur DEV, une consultation en lecture seule de deux révisions StockTrack a restitué les changements RM-02 et REC-03 sans prétendre que le texte était indisponible, et sans nouvelle révision. ATLAS-018 non rejouée. ATLAS-002 : une admission Terra a été observée comme maintien d’un travail déjà alloué, pas comme nouvelle proposition de ce tour. ATLAS-003/008 : lecture V2 complète observée sur DEV. RECETTE inchangée.
 

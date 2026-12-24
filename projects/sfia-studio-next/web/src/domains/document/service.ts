@@ -1119,6 +1119,45 @@ export async function listDocuments(pilotId: string, preparationId: string) {
   return out;
 }
 
+/** Conserved AVAILABLE revision identities. Content still requires a targeted read. */
+export async function listAvailableRevisionIdentities(documentId: string) {
+  return db
+    .select({
+      id: documentRevisions.id,
+      revisionNumber: documentRevisions.revisionNumber,
+      status: documentRevisions.status,
+    })
+    .from(documentRevisions)
+    .where(
+      and(
+        eq(documentRevisions.documentId, documentId),
+        eq(documentRevisions.status, "AVAILABLE"),
+      ),
+    )
+    .orderBy(asc(documentRevisions.revisionNumber));
+}
+
+export function formatDocumentContextSnippet(input: {
+  documentId: string;
+  title: string;
+  latestRevisionNumber?: number | null;
+  latestStatus?: string | null;
+  revisions: Array<{ id: string; revisionNumber: number; status: string }>;
+}): string {
+  const conserved =
+    input.revisions.length > 0
+      ? input.revisions
+          .slice(0, 8)
+          .map((revision) => `v${revision.revisionNumber} ${revision.id} ${revision.status}`)
+          .join("; ")
+      : "aucune révision AVAILABLE";
+  const extra =
+    input.revisions.length > 8
+      ? `; ${input.revisions.length - 8} autres révisions conservées hors de cet index`
+      : "";
+  return `DOCUMENT[${input.documentId}] «${input.title}» v${input.latestRevisionNumber ?? "?"} status=${input.latestStatus ?? "∅"} révisions conservées: ${conserved}${extra}. Le contenu se lit avec read_project_document_revision.`;
+}
+
 export async function listDocumentRevisions(
   pilotId: string,
   preparationId: string,

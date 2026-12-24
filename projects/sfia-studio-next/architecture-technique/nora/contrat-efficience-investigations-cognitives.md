@@ -20,7 +20,11 @@ Morris autorise, pour ce candidat DEV, 100 appels Git, 50 lectures internes et 3
 
 # SFIA Studio Next — Contrat de transformation : efficience des investigations cognitives
 
-## État courant — 24/12/2026 — mode d’investigation LIVE
+## État courant — 24/12/2026 — identités de révisions conservées
+
+`search_project_resources` et l’index documentaire transmis à Nora exposent les identités des révisions AVAILABLE conservées, y compris les plus anciennes. Le contenu reste lu par `read_project_document_revision`. Les budgets 64 000 / 300 000 restent inchangés. Candidat de finalisation B, non réceptionné.
+
+## État précédent — 24/12/2026 — mode d’investigation LIVE
 
 Le mode `TARGETED|EXHAUSTIVE|OPEN` est de nouveau porté par la sortie structurée LIVE et persisté sur le travail cognitif. Les budgets de consultation restent inchangés. Candidat DEV du macro-lot B, non réceptionné.
 

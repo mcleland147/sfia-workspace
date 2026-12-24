@@ -4,6 +4,7 @@ import { humanDecisions, preparationProjectLinks, projects } from "@/db/schema";
 import { getQualificationProjectionForClient } from "@/domains/pilotage/initial-qualification";
 import { listMessages, listTurnProjections } from "@/domains/conversation/service";
 import { listCognitiveWorksForPreparation } from "@/domains/conversation/cognitive-work";
+import { selectProjectedCognitiveQuestions } from "@/domains/preparation/cognitive-question-projection";
 import { listDocuments } from "@/domains/document/service";
 import { listProjectKnowledge } from "@/domains/knowledge/journal";
 import { getPilotageProjection } from "@/domains/pilotage/service";
@@ -58,22 +59,7 @@ export async function getOwnedProjectContext(pilotId: string, projectId: string)
     pilotId,
     preparationId: link.preparationId,
   });
-  const cognitiveQuestions = cognitiveWorks
-    .filter((work) => work.status === "OPEN" || work.status === "SUSPENDED")
-    .flatMap((work) =>
-      work.state.questions
-        .filter((question) => question.status === "OPEN" || question.status === "BLOCKED")
-        .map((question) => ({
-          id: question.id,
-          workId: work.id,
-          text: question.text,
-          status: question.status,
-          importance: question.importance,
-          workStatus: work.status,
-          interruptCause: work.interruptCause,
-        })),
-    )
-    .slice(0, 8);
+  const cognitiveQuestions = selectProjectedCognitiveQuestions(cognitiveWorks);
   const knowledge = {
     preparationIds: knowledgeBundle.preparationIds,
     subjects: knowledgeBundle.subjects.map((s) => ({

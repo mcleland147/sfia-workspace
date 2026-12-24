@@ -505,6 +505,20 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
             .orderBy(desc(documentRevisions.revisionNumber))
             .limit(1)
         )[0];
+        const availableRevisions = await db
+          .select({
+            id: documentRevisions.id,
+            revisionNumber: documentRevisions.revisionNumber,
+            status: documentRevisions.status,
+          })
+          .from(documentRevisions)
+          .where(
+            and(
+              eq(documentRevisions.documentId, d.id),
+              eq(documentRevisions.status, "AVAILABLE"),
+            ),
+          )
+          .orderBy(asc(documentRevisions.revisionNumber));
         page.push({
           type: "document",
           id: d.id,
@@ -512,8 +526,9 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
           latestRevisionId: rev?.id ?? null,
           latestRevisionNumber: rev?.revisionNumber ?? null,
           latestStatus: rev?.status ?? null,
+          availableRevisions: availableRevisions.slice(0, 8),
           resource_ref: `document:${d.id}`,
-          note: "Title/metadata only — content requires read_project_document_revision",
+          note: "Title/metadata only — content requires read_project_document_revision. availableRevisions lists conserved AVAILABLE identities, including older ones.",
         });
       }
     }
@@ -1449,7 +1464,7 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
     defineObservedReadTool({
       name: "search_project_resources",
       description:
-        "Index of acquis, open points, subjects and document titles in the CURRENT preparation. Results orient the search. They are not the full Journal: use read_subject_knowledge for a subject and read_project_document_revision for a document body. Paginate with offset while hasMore is true.",
+        "Index of acquis, open points, subjects and document titles in the CURRENT preparation. Document hits include conserved AVAILABLE revision identities, including older ones. Results orient the search. They are not the full Journal: use read_subject_knowledge for a subject and read_project_document_revision for a document body. Paginate with offset while hasMore is true.",
       parameters: z.object({
         query: z.string().nullable().optional(),
         types: z

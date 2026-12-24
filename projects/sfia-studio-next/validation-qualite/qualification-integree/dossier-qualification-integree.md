@@ -1,8 +1,12 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 24/12/2026 — candidat DEV du macro-lot B
+## ÉTAT COURANT — 24/12/2026 — finalisation DEV du macro-lot B
 
-**MACRO-LOT B — DEV CANDIDATE / NOT ACCEPTED.** Construction corrective après diagnostic `f517bd17bef6b42b37eeef6f8252767179422797`. DEV seul. RECETTE non redéployée. Réserves portées : ATLAS-018 non rejouée ; modèle appliqué toujours non attesté, hors C ; une demande simple LIVE n’a pas restitué le nom de projet pourtant affiché ; ATLAS-005 historique non rejouée sur les données RECETTE. N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+**MACRO-LOT B — FINALIZATION CANDIDATE / NOT ACCEPTED.** Le nom de projet manquant en S1 venait d’une omission de transmission : le nom propriétaire n’était pas dans le contexte Nora. Après correction, LIVE DEV `tcmd_80dbaf3e` a restitué « Atelier Boréal ML5B ». Une préparation sans projet a été reconnue comme telle. Un Pilote distinct n’accède pas au projet. S3 `tcmd_ce1fd911` a comparé les révisions 1 et 2 sans `documentProposal` ni nouvelle révision. Lecture partielle `tcmd_ad1c6100` puis continuation `tcmd_b8490de6`. CI locale :5436 PASS, 37/37, schéma 033. Réserves : ATLAS-018 non rejouée ; modèle appliqué UNVERIFIED, hors C ; ATLAS-005 historique RECETTE non clôturée ; tour `tcmd_28d7af57` au statut UNKNOWN malgré une réponse honnête sur l’absence de dépôt. N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — candidat DEV du macro-lot B
+
+**MACRO-LOT B — DEV CANDIDATE / NOT ACCEPTED.** Construction corrective après diagnostic `f517bd17bef6b42b37eeef6f8252767179422797`. DEV seul. RECETTE non redéployée. Réserves portées : ATLAS-018 non rejouée ; modèle appliqué toujours non attesté, hors C ; une demande simple LIVE n’a pas restitué le nom de projet pourtant affiché ; ATLAS-005 historique non rejouée sur les données RECETTE.
 
 ## ÉTAT PRÉCÉDENT — 24/12/2026 — intégration du macro-lot A
 
