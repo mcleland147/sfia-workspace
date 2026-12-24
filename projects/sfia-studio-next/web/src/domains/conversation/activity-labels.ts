@@ -1371,16 +1371,26 @@ export function projectActivityPresentation(input: {
         (event.summary || "").trim() ||
         phaseFallback(phase) ||
         "Préparation du contexte du projet";
-      steps.push({
-        key: `${phase}:${event.sequence}`,
-        offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
-        state: stepState(event.status),
-        title,
-        description: null,
-        cognitiveTitle: title,
-        cognitivePurpose: title,
-        details: [],
-      });
+      const key = phase;
+      const existing = steps.find((step) => step.key === key);
+      const nextState = stepState(event.status);
+      if (existing) {
+        existing.state = nextState;
+        existing.title = title;
+        existing.cognitiveTitle = title;
+        existing.cognitivePurpose = title;
+      } else {
+        steps.push({
+          key,
+          offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
+          state: nextState,
+          title,
+          description: null,
+          cognitiveTitle: title,
+          cognitivePurpose: title,
+          details: [],
+        });
+      }
       continue;
     }
     if (
@@ -1605,9 +1615,16 @@ export function projectActivityPresentation(input: {
   if (missions > 0) factBits.push(`${missions} mission${missions > 1 ? "s" : ""} en cours`);
 
   const allocation = latestCorrelatedAllocation(events);
+  const allocationWorkId = detailString(allocation?.detail, "workId");
   const appliedFact = [...events]
     .reverse()
-    .find((event) => (event.phase || "").toLowerCase() === "allocation.applied");
+    .find((event) => {
+      if ((event.phase || "").toLowerCase() !== "allocation.applied") return false;
+      const workId = detailString(event.detail, "workId");
+      if (allocationWorkId && workId && workId !== allocationWorkId) return false;
+      if (allocation && event.sequence < allocation.sequence) return false;
+      return true;
+    });
   const proposedEffort = detailString(allocation?.detail, "proposedEffort");
   const complementary = complementaryAllocationsFromEvents(events);
   const resources = allocation

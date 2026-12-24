@@ -15,8 +15,10 @@ import {
 } from "@/db/schema";
 import { newId } from "@/lib/ids";
 import { openOrCreatePreparation } from "@/domains/preparation/service";
-import { listKnowledge } from "@/domains/knowledge/service";
+import { listKnowledge, selectRelevantKnowledgeContext } from "@/domains/knowledge/service";
 import { listMessagesForCognitiveContext } from "@/domains/conversation/service";
+import { conversations, messages } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import {
   resolutionStats,
   runWithRequestResolutionCache,
@@ -156,6 +158,113 @@ describe.skipIf(!hasDb)("ML5-C preparation resolution cache (PostgreSQL)", () =>
         beforeCalls,
         afterCalls: githubCalls,
         visibleAcquis: after.knowledge.acquis.length,
+        stats: after.stats,
+      }),
+    );
+  });
+
+  it("compares the same full preparation with and without the request cache", async () => {
+    const conversation = (
+      await db
+        .select({ id: conversations.id })
+        .from(conversations)
+        .where(eq(conversations.preparationId, preparationId))
+        .limit(1)
+    )[0];
+    if (!conversation) throw new Error("conversation missing");
+    for (let i = 1; i <= 200; i += 1) {
+      await db.insert(messages).values({
+        id: newId("msg"),
+        conversationId: conversation.id,
+        role: i % 2 === 0 ? "assistant" : "user",
+        content: `Message historique ${i}`,
+        status: "COMPLETE",
+        ordinal: i,
+      });
+    }
+
+    const auth = await import("@/domains/integrations/authorization-service");
+    let githubCalls = 0;
+    const spy = vi
+      .spyOn(auth, "listCurrentInstallationFullNames")
+      .mockImplementation(async () => {
+        githubCalls += 1;
+        await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
+        return new Set(["example/ml5c"]);
+      });
+
+    const runPrep = async () => {
+      const loaded = await listMessagesForCognitiveContext(pilotId, preparationId);
+      const knowledge = await selectRelevantKnowledgeContext(
+        pilotId,
+        preparationId,
+        "Comparer le contexte historique",
+        { projectId },
+      );
+      return { loaded, knowledge };
+    };
+
+    githubCalls = 0;
+    const beforeStarted = Date.now();
+    const before = await runPrep();
+    const beforeMs = Date.now() - beforeStarted;
+    const beforeCalls = githubCalls;
+
+    githubCalls = 0;
+    const afterStarted = Date.now();
+    const after = await runWithRequestResolutionCache(async () => {
+      const result = await runPrep();
+      return { ...result, stats: resolutionStats() };
+    });
+    const afterMs = Date.now() - afterStarted;
+    const afterCalls = githubCalls;
+
+    githubCalls = 0;
+    await runWithRequestResolutionCache(() => runPrep());
+    const secondRequestCalls = githubCalls;
+    spy.mockRestore();
+
+    expect(before.loaded.length).toBe(after.loaded.length);
+    expect(before.knowledge.snippets.length).toBe(after.knowledge.snippets.length);
+    expect(beforeCalls).toBeGreaterThan(1);
+    expect(afterCalls).toBe(1);
+    expect(secondRequestCalls).toBe(1);
+    expect(after.stats?.reuses ?? 0).toBeGreaterThan(0);
+
+    const otherPilot = newId("pilot");
+    await db.insert(pilots).values({
+      id: otherPilot,
+      githubUserId: `d-${otherPilot.slice(-6)}`,
+      displayName: "ML5-C-other",
+    });
+    githubCalls = 0;
+    const otherSpy = vi
+      .spyOn(auth, "listCurrentInstallationFullNames")
+      .mockImplementation(async (pilot: string) => {
+        githubCalls += 1;
+        return new Set(pilot === otherPilot ? [] : ["example/ml5c"]);
+      });
+    await runWithRequestResolutionCache(() =>
+      selectRelevantKnowledgeContext(pilotId, preparationId, "x", { projectId }),
+    );
+    const ownerCalls = githubCalls;
+    githubCalls = 0;
+    await runWithRequestResolutionCache(() =>
+      listKnowledge(otherPilot, preparationId).catch(() => ({ acquis: [] })),
+    );
+    otherSpy.mockRestore();
+    expect(ownerCalls).toBe(1);
+
+    console.log(
+      JSON.stringify({
+        kind: "ml5-c-full-prep",
+        messages: before.loaded.length,
+        snippets: before.knowledge.snippets.length,
+        beforeMs,
+        afterMs,
+        beforeCalls,
+        afterCalls,
+        secondRequestCalls,
         stats: after.stats,
       }),
     );

@@ -701,7 +701,7 @@ async function loadCurrentInstallationFullNames(pilotId: string): Promise<Set<st
       component: "d3.integrations",
       outcome: "SUCCESS",
       duration_ms: Date.now() - started,
-      meta: { matched: names.size, kind: "github_installations" },
+      meta: { matched: names.size, kind: "github_installations", github_calls: 1 },
     });
   } catch {
     /* observation only */

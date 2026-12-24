@@ -60,6 +60,72 @@ describe("realization activity fallback", () => {
     expect(view.steps.some((step) => /Consultation Git/i.test(step.title))).toBe(false);
   });
 
+  it("closes the preparation phase on the same step when completion arrives", () => {
+    const view = projectActivityPresentation({
+      active: true,
+      startedAt: "2026-12-24T14:30:00.000Z",
+      events: [
+        {
+          sequence: 1,
+          phase: "nora.context.prepare",
+          status: "RUNNING",
+          summary: "Préparation du contexte du projet",
+          detail: { kind: "TECHNICAL_PHASE", activityTitle: "Préparation du contexte du projet" },
+        },
+        {
+          sequence: 2,
+          phase: "nora.context.prepare",
+          status: "COMPLETED",
+          summary: "Préparation du contexte du projet",
+          detail: { kind: "TECHNICAL_PHASE", activityTitle: "Préparation du contexte du projet" },
+        },
+        {
+          sequence: 3,
+          phase: "nora.attachment.qualify",
+          status: "RUNNING",
+          summary: "Détermination du rattachement du travail",
+          detail: {
+            kind: "TECHNICAL_PHASE",
+            activityTitle: "Détermination du rattachement du travail",
+          },
+        },
+      ],
+    });
+    expect(view.steps.filter((step) => step.title === "Préparation du contexte du projet")).toHaveLength(1);
+    expect(view.steps.find((step) => step.title === "Préparation du contexte du projet")?.state).toBe("done");
+    expect(view.title).toBe("Détermination du rattachement du travail");
+  });
+
+  it("does not reuse an older applied model after a later unattested admission", () => {
+    const view = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "allocation.admission",
+          status: "COMPLETED",
+          summary: "Allocation admise gpt-6-luna",
+          detail: { workId: "cgw_old", admittedModel: "gpt-6-luna", admittedEffort: "medium" },
+        },
+        {
+          sequence: 2,
+          phase: "allocation.applied",
+          status: "COMPLETED",
+          summary: "Modèle rapporté par le fournisseur gpt-6-luna",
+          detail: { workId: "cgw_old", modelApplied: "gpt-6-luna" },
+        },
+        {
+          sequence: 3,
+          phase: "allocation.admission",
+          status: "COMPLETED",
+          summary: "Allocation admise gpt-6-luna",
+          detail: { workId: "cgw_new", admittedModel: "gpt-6-luna", admittedEffort: "medium" },
+        },
+      ],
+    });
+    expect(view.resources?.appliedModel ?? null).toBeNull();
+  });
+
   it("enriches the detailed step when an attested source title arrives", () => {
     const view = projectActivityPresentation({
       active: false,

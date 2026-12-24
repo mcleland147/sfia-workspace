@@ -24,4 +24,11 @@ describe("ML5-C limited UNAVAILABLE restitution", () => {
     expect(pilotRestitutionAdmissible(stub)).toBe(false);
     expect(limitedUnavailableRestitution(stub)).toBe(false);
   });
+
+  it("does not treat a non-empty technical fallback as a métier restitution", () => {
+    const fallback = unavailableQualification("PROVIDER_TIMEOUT", "Réponse de secours technique.");
+    expect(fallback.goal).toBe("");
+    expect(pilotRestitutionAdmissible(fallback)).toBe(false);
+    expect(limitedUnavailableRestitution(fallback)).toBe(false);
+  });
 });

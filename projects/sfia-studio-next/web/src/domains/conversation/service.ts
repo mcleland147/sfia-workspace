@@ -60,7 +60,7 @@ import {
   withheldDerivedStatements,
 } from "@/domains/knowledge/derived-consultation";
 import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
-import { measurePrepPhase } from "./prep-phase-obs";
+import { measurePrepPhase, runWithPrepPhaseCorrelation } from "./prep-phase-obs";
 import {
   formatDocumentContextSnippet,
   getDocumentRevision,
@@ -1990,7 +1990,13 @@ export async function postUserMessageAndNora(
   // access checks. It closes before the conductor so a long cognitive turn
   // does not keep a stale authorization map.
   const prepStarted = Date.now();
-  const prep = await runWithRequestResolutionCache(async () => {
+  const prepCorr = {
+    requestId,
+    operationId: reserved.operationId,
+    turnCommandId: reserved.commandId,
+  };
+  const prep = await runWithPrepPhaseCorrelation(prepCorr, () =>
+    runWithRequestResolutionCache(async () => {
     const loaded = await measurePrepPhase("messages", () =>
       listMessagesForCognitiveContext(pilotId, preparationId),
     );
@@ -2120,7 +2126,25 @@ export async function postUserMessageAndNora(
       pilotage,
       publications,
     };
-  });
+    }),
+  );
+  try {
+    const { appendActivityEvent } = await import("./activity-projection");
+    await appendActivityEvent({
+      conversationId: reserved.conversationId,
+      turnCommandId: reserved.commandId,
+      ownerPilotId: pilotId,
+      generationId: null,
+      phase: "nora.context.prepare",
+      nature: "OBSERVED",
+      status: "COMPLETED",
+      summary: "Préparation du contexte du projet",
+      detail: { kind: "TECHNICAL_PHASE", activityTitle: "Préparation du contexte du projet" },
+      ownerToken: reserved.ownerToken,
+    });
+  } catch {
+    /* activity is observational — turn continues */
+  }
   emitObs({
     event_name: "d3.turn.prep_phase",
     component: "d3.conversation",
@@ -2128,7 +2152,7 @@ export async function postUserMessageAndNora(
     operation_id: reserved.operationId,
     outcome: "SUCCESS",
     duration_ms: Date.now() - prepStarted,
-    meta: { kind: "context_total", message_count: prep.loaded.length },
+    meta: { kind: "context_total", phase: "context_total", message_count: prep.loaded.length },
   });
   const existing = prep.loaded;
   if (hintedAttempt && ctx.project?.id && continuityMutationHook.beforeRead) {

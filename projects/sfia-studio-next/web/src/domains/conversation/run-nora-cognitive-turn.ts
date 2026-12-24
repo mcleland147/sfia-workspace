@@ -1479,6 +1479,7 @@ export async function runNoraCognitiveTurn(
             kind: "TECHNICAL_PHASE",
             activityTitle: "Détermination du rattachement du travail",
           },
+          ownerToken: input.toolScope?.activityContext?.ownerToken ?? null,
         });
       } catch {
         /* activity is observational */
@@ -1531,6 +1532,34 @@ export async function runNoraCognitiveTurn(
       },
     });
     segmentBox.reply = probeReply;
+    if (input.conversationId && input.turnCommandId) {
+      try {
+        const { appendActivityEvent } = await import("./activity-projection");
+        const probeStatus = (probeReply?.status || "UNKNOWN").toUpperCase();
+        await appendActivityEvent({
+          conversationId: input.conversationId,
+          turnCommandId: input.turnCommandId,
+          ownerPilotId: input.pilotId,
+          generationId: probeReply?.generationId ?? null,
+          phase: "nora.attachment.qualify",
+          nature: probeStatus === "COMPLETE" ? "COMPLETED" : "UNCERTAIN",
+          status:
+            probeStatus === "COMPLETE"
+              ? "COMPLETED"
+              : probeStatus === "INTERRUPTED"
+                ? "FAILED"
+                : "UNKNOWN",
+          summary: "Détermination du rattachement du travail",
+          detail: {
+            kind: "TECHNICAL_PHASE",
+            activityTitle: "Détermination du rattachement du travail",
+          },
+          ownerToken: input.toolScope?.activityContext?.ownerToken ?? null,
+        });
+      } catch {
+        /* activity is observational */
+      }
+    }
     // An unavailable qualification stops here. A discovered URL does not
     // turn that failure into a business work or a second generation.
     const openWorks = activeWorksEligibleForAttachmentResume(candidates, attachmentResumeCtx);
@@ -2296,7 +2325,9 @@ export async function runNoraCognitiveTurn(
               modelApplied: appliedModel,
               admittedModel: policy.modelRequested,
               admittedEffort: policy.effortRequested,
+              invocationId: reply.generationId,
             },
+            ownerToken: input.toolScope?.activityContext?.ownerToken ?? null,
           });
         } catch {
           /* applied-model fact must not block the invocation */

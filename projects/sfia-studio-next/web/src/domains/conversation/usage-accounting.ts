@@ -28,6 +28,7 @@ import {
   type ProviderRequestUsageEntry,
   type ProviderUsageSnapshot,
 } from "./provider-usage";
+import { attestedModelForResponse } from "./provider-reported-model";
 
 function httpAttemptLimitMarker(attemptId: string): string {
   return `HTTP_ATTEMPT:${attemptId}`;
@@ -1277,6 +1278,7 @@ async function recordPerRequestUsages(
     );
     last = await recordProviderUsageObservation({
       ...observationCommon(input),
+      modelApplied: attestedModelForResponse(input.runResult, i),
       inputTokens: entry.inputTokens,
       outputTokens: entry.outputTokens,
       totalTokens: entry.totalTokens,
