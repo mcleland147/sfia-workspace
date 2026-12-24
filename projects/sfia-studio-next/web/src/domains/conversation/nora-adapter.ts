@@ -408,6 +408,33 @@ export function categorizeProviderError(err: unknown): {
   return { category, interrupted, preContactLikely };
 }
 
+/** A retry refused for unknown usage must not erase the first transport failure. */
+export function preservePriorGenerationFailure(cat: {
+  category: string;
+  interrupted: boolean;
+  preContactLikely: boolean;
+}): {
+  category: string;
+  interrupted: boolean;
+  preContactLikely: boolean;
+} {
+  if (cat.category !== "cognitive_usage_unknown") return cat;
+  const prior = getFrontierAlsStore()?.lastGenerationFailure;
+  if (!prior) return cat;
+  if (prior.interrupted) {
+    return {
+      category: "PROVIDER_INTERRUPTED",
+      interrupted: true,
+      preContactLikely: false,
+    };
+  }
+  return {
+    category: "PROVIDER_ERROR",
+    interrupted: false,
+    preContactLikely: false,
+  };
+}
+
 export function isTechnicalSegmentBoundaryCategory(
   category: string,
   notes: string,
@@ -2132,7 +2159,7 @@ async function runLiveWithToolsInner(
         }
       }
     } catch (streamErr) {
-      const cat = categorizeProviderError(streamErr);
+      const cat = preservePriorGenerationFailure(categorizeProviderError(streamErr));
       streamingNotes = cat.category;
       if (
         structuredCapture &&
@@ -2607,7 +2634,7 @@ async function runAttachmentQualification(
     });
   } catch (error) {
     clearTimeout(wallTimer);
-    const cat = categorizeProviderError(error);
+    const cat = preservePriorGenerationFailure(categorizeProviderError(error));
     // run() has started. Exception text is not proof that nothing was sent.
     // Only a committed generation attempt is confirmed contact. A count call is not.
     const failedEmission = summarizeFailedEmissionUsage(getHttpAttemptsSnapshot());
@@ -3324,7 +3351,7 @@ export async function generateNoraReply(input: NoraGenerateInput): Promise<NoraG
       true,
     );
   } catch (e) {
-    const cat = categorizeProviderError(e);
+    const cat = preservePriorGenerationFailure(categorizeProviderError(e));
     return stampCkiDelivery({
       generationId,
       mode: "openai-agents-sdk-live",
