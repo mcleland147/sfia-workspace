@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 24/12/2026 — Réception Morris du macro-lot B, intégration autorisée
+## ÉTAT COURANT — 24/12/2026 — Candidat DEV du macro-lot C
+
+delivery_id ML5-C-DEV-CANDIDATE-20261224. Date 24/12/2026. Macro-lot C. Base `main@9d714b9728afd8a0b5097a42622f162cb8a2211f`. SHA de construction `f33c4cdd82fa77001e59d72cd099935577bc3275`. Arbre web `7e6a2d3e306cc0daccfffd4690d99f7de0929872`. DEV :3100 build `CcldRFQwE73l_yFFshFtG`. RECETTE inchangée, build `0ViqPa3tojKxc3S6Un_ND`. CI locale :5436 PASS 37/37. Correctifs : cache de préparation, activité LIVE attestée, restitution Git limitée COMPLETE, modèle fournisseur attesté, contrat snapshot HTTP, SHA DEV tamponné. Atlas RECETTE non rejoué. C non réceptionné. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — Réception Morris du macro-lot B, intégration autorisée
 
 delivery_id ML5-B-FINAL-ACCEPTANCE-RECETTE-20261224. Date 24/12/2026. Macro-lot B. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. SHA de construction `6e019a53d0b932338e2b0a30af3649ab6a6458c5`. Arbre web `32dbca97231c2b87a213d93ae5ad38b578599f6b`. DEV :3100 build `Suu_RreBKIgIGJta0f0d0`. RECETTE :3200 build `0ViqPa3tojKxc3S6Un-ND`, worktree `sfia-wt-recette-6e019a53d`. Morris a accepté la réception LIVE Atlas. Dernier rejeu S4 `tcmd_6de1e07a`. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. Intégration autorisée, merge non encore exécuté à ce checkpoint. RECETTE non redéployée. Macro-lot C non ouvert. NO RELEASE. NOT ADOPTED.
 

@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 24/12/2026 — réception Morris du macro-lot B
+## ÉTAT COURANT — 24/12/2026 — candidat DEV du macro-lot C
+
+**MACRO-LOT C — DEV CANDIDATE / NOT ACCEPTED.** CI locale :5436 PASS, 37/37, schéma 033, deux parcours navigateur. Mesure déterministe de préparation : 6 appels d’installation avant correction, 1 après, couverture des 18 acquis inchangée. LIVE DEV : activité initiale attestée ; P1/P2/P4/P5/P6 COMPLETE ; P6 `tcmd_c6116400` COMPLETE ; P3 `tcmd_68b99a90` lecture V1 de ce tour, V2 refusée. Navigateur : phase « Détermination du rattachement du travail » visible pendant le tour, historique conservé après rechargement. Protections budgétaires résiduelles rejouées. Atlas LIVE RECETTE requis pour réception. Réserves B conservées, plus Git REAL Atlas et coût facturé.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — réception Morris du macro-lot B
 
 **MACRO-LOT B — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Réception LIVE Atlas RECETTE. S1, S2 et S3 PASS. S4 premier passage FAIL `tcmd_ca78b3d6`. Reprise indépendante `tcmd_e6aa090b` PASS. Dernier rejeu `tcmd_6de1e07a` COMPLETE, 40 s, relation réelle CONTINUE, travail `cgw_03493af7` repris, aucun outil, aucune révision créée. Panneau : encadré des questions retiré ; questions internes toujours persistées. Diagnostic S4 : CAUSE PARTIALLY ESTABLISHED ; code HTTP historique non conservé. Protections résiduelles vérifiées sans modification de l’arbre web. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. CI locale :5436 PASS, 37/37, schéma 033. Merge non exécuté à ce checkpoint. Macro-lot C non ouvert. Réserves transférées : ATLAS-011, ATLAS-018, inventaire 2/3, Playwright ATLAS-007, six échecs d’intégration, quatre révocations C4, C18 productionInstruction, `tcmd_28d7af57` UNKNOWN, isolation cookies, modèle appliqué UNVERIFIED, escalade et délégation LIVE non démontrées, latence partiellement expliquée. N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 

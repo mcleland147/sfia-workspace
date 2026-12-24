@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 24/12/2026 — ATLAS-005 clôturée avec réserve historique
+## Checkpoint courant — 24/12/2026 — macro-lot C, candidat DEV, Atlas non rejoué
+
+**MACRO-LOT C — DEV CANDIDATE / NOT ACCEPTED.** Aucun rejeu Atlas RECETTE dans ce cycle. ATLAS-005 reste CLOSED WITH CARRIED HISTORICAL RESERVE. ATLAS-011 et ATLAS-018 non traités. La latence Atlas S1 (~24,7 s avant le premier appel fournisseur) n’est pas déclarée résolue sur Atlas réel. Preuves C : corpus DEV isolé, simulation de délai GitHub, LIVE DEV.
+
+## Checkpoint précédent — 24/12/2026 — ATLAS-005 clôturée avec réserve historique
 
 **ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE.** Morris a accepté les critères de sortie fonctionnels après réception LIVE Atlas. S2 `tcmd_9144d7fe` a consulté intégralement V1 `drev_bf950523` et V2 `drev_7dbb41b3`, restitué la comparaison, et n’a créé aucune révision. Conservé : écart du 16/12, payload brut historique absent, cause exacte non établie rétrospectivement, portée limitée du rejeu nominal. Ce n’est pas une garantie universelle de fidélité documentaire de Nora. ATLAS-018 non rejouée. S4 `tcmd_6de1e07a` a réussi sur le candidat consolidé.
 
