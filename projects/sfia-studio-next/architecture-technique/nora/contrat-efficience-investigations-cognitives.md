@@ -1,3 +1,7 @@
+# Note factuelle — 24/12/2026 — erreur HTTP de sonde et relance déjà autorisée
+
+Une génération Responses en erreur HTTP, sans usage mesuré, ne transforme plus la sonde de rattachement en `cognitive_usage_unknown` avant la relance SDK déjà prévue par `maxRetries`. Les plafonds, délais et ressources ne changent pas. Un timeout reste une interruption distincte.
+
 # Note factuelle — 08/12/2026 — une enveloppe pour les deux Runners
 
 Nora et le spécialiste partagent les 300 000 caractères, les 100 lectures Git et les 50 lectures internes. L'enfant n'a pas le web et ne dépense pas la réserve de restitution. Les plafonds ne changent pas.

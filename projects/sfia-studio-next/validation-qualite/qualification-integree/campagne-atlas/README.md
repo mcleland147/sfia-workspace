@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 24/12/2026 — macro-lot B, finalisation DEV
+## Checkpoint courant — 24/12/2026 — macro-lot B, réception Morris et ATLAS-005
+
+**MACRO-LOT B — CONSOLIDATED CANDIDATE / NOT ACCEPTED.** Réception Morris S2 RECETTE `tcmd_9144d7fe` : lectures COMPLETE de `drev_bf950523` (16 030 caractères) et `drev_7dbb41b3` (19 737 caractères), comparaison restituée, aucune révision créée. Verdict ATLAS-005 : EXIT CRITERIA SATISFIED — MORRIS ACCEPTANCE REQUIRED. La cause de l’écart du 16/12 n’est pas établie par ce rejeu. Le payload fournisseur historique n’est pas conservé : la preuve maximale est le retour outil Studio. ATLAS-018 non rejouée. S4 `tcmd_ca78b3d6` n’est pas assimilé à ATLAS-007 ni ATLAS-018.
+
+## Checkpoint précédent — 24/12/2026 — macro-lot B, finalisation DEV
 
 **MACRO-LOT B — FINALIZATION CANDIDATE / NOT ACCEPTED.** ATLAS-005 reste une réserve historique RECETTE, non clôturée. Sur DEV isolé, `tcmd_ce1fd911` a comparé les révisions conservées 1 et 2 d’un document StockTrack de qualification, a restitué RM-02 et REC-03, et n’a créé aucune révision. Une lecture de 75 616 caractères a d’abord été déclarée partielle, puis complétée par continuation. `documentProposal` n’est pas réapparu sur ces consultations. ATLAS-018 non rejouée. RECETTE sert désormais le candidat B `f5bad9ace` ; ATLAS-005 historique n’est pas clôturée.
 

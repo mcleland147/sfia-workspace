@@ -1,6 +1,10 @@
 # SFIA Studio Next — Conception de la conduite cognitive et de la délégation
 
-## État courant — 24/12/2026 — contexte propriétaire et restitution documentaire
+## État courant — 24/12/2026 — sonde de rattachement et panneau Travail
+
+Une réponse HTTP d’erreur de génération, sans usage mesuré, ne marque plus la consommation comme inconnue au point de bloquer la relance SDK déjà autorisée. La réservation incertaine reste engagée. Un timeout ou une interruption conserve une signification distincte de `cognitive_usage_unknown`. Le panneau Travail n’affiche plus « Questions du travail en cours » ; les questions cognitives internes restent persistées. Candidat de réception B, non réceptionné.
+
+## État précédent — 24/12/2026 — contexte propriétaire et restitution documentaire
 
 Le contexte transmis à Nora porte l’identité propriétaire du projet créé, ou l’absence de projet et le nom de travail de la préparation. Les identités des révisions documentaires AVAILABLE, y compris les plus anciennes, figurent dans l’index documentaire et dans `search_project_resources`. Une consultation n’émet `documentProposal` que si une production est demandée. Candidat de finalisation B, non réceptionné.
 
