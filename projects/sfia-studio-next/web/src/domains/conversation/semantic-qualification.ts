@@ -706,8 +706,14 @@ export function hasTypedDocumentProposalBody(q: NoraTurnQualification): boolean 
 }
 
 export function pilotRestitutionAdmissible(q: NoraTurnQualification): boolean {
-  if (q.status === "UNAVAILABLE") return false;
+  // A schema-valid Nora restitution may be UNAVAILABLE when a consultation failed.
+  // Studio stubs stay inadmissible when they carry no replyDraft.
   return pilotRestitutionText(q).length > 0;
+}
+
+/** Limited but valid: Nora reported a blocked consultation and still restituted. */
+export function limitedUnavailableRestitution(q: NoraTurnQualification): boolean {
+  return q.status === "UNAVAILABLE" && pilotRestitutionText(q).length > 0;
 }
 
 function rejectMissingPilotRestitution(

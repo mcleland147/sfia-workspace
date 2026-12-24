@@ -39,6 +39,27 @@ describe("realization activity fallback", () => {
     expect(bilan.steps[0]?.title).not.toBe("Bilan Atlas");
   });
 
+  it("shows the attested preparation phase without inventing a consultation", () => {
+    const view = projectActivityPresentation({
+      active: true,
+      startedAt: "2026-12-24T14:30:00.000Z",
+      events: [
+        {
+          sequence: 1,
+          phase: "nora.context.prepare",
+          status: "RUNNING",
+          summary: "Préparation du contexte du projet",
+          detail: {
+            kind: "TECHNICAL_PHASE",
+            activityTitle: "Préparation du contexte du projet",
+          },
+        },
+      ],
+    });
+    expect(view.title).toBe("Préparation du contexte du projet");
+    expect(view.steps.some((step) => /Consultation Git/i.test(step.title))).toBe(false);
+  });
+
   it("enriches the detailed step when an attested source title arrives", () => {
     const view = projectActivityPresentation({
       active: false,

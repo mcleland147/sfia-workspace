@@ -15,6 +15,8 @@ export type ActivityLabelInput = {
 
 const PHASE_FALLBACKS: Array<{ match: RegExp; label: string }> = [
   { match: /^nora\.generate$/i, label: "Préparation de la réponse" },
+  { match: /^nora\.context\.prepare$/i, label: "Préparation du contexte du projet" },
+  { match: /^nora\.attachment\.qualify$/i, label: "Détermination du rattachement du travail" },
   { match: /^nora\.investigation\.engaged$/i, label: "Investigation engagée" },
   { match: /^nora\.investigation$/i, label: "Investigation en cours" },
   { match: /^nora\.contract\.prepare$/i, label: "Préparation du contrat" },
@@ -616,7 +618,14 @@ function groupKeyForPhase(phase: string): string {
   const name = phase.toLowerCase();
   if (name.startsWith("allocation.")) return "allocation";
   if (name.startsWith("nora.mission")) return "mission";
-  if (name.startsWith("nora.objective") || name.startsWith("nora.operation") || name === "nora.purpose" || name.startsWith("nora.investigation")) {
+  if (
+    name.startsWith("nora.objective") ||
+    name.startsWith("nora.operation") ||
+    name === "nora.purpose" ||
+    name.startsWith("nora.investigation") ||
+    name.startsWith("nora.context.") ||
+    name.startsWith("nora.attachment.")
+  ) {
     return "understand";
   }
   if (name.startsWith("nora.source.")) return "sources";
@@ -1354,6 +1363,24 @@ export function projectActivityPresentation(input: {
     if (phase.startsWith("nora.mission")) {
       const missionId = detailString(event.detail, "missionId") || `mission:${event.sequence}`;
       missionState.set(missionId, (event.status || "").toUpperCase());
+    }
+    if (phase === "nora.context.prepare" || phase === "nora.attachment.qualify") {
+      const title =
+        detailString(event.detail, "activityTitle") ||
+        (event.summary || "").trim() ||
+        phaseFallback(phase) ||
+        "Préparation du contexte du projet";
+      steps.push({
+        key: `${phase}:${event.sequence}`,
+        offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
+        state: stepState(event.status),
+        title,
+        description: null,
+        cognitiveTitle: title,
+        cognitivePurpose: title,
+        details: [],
+      });
+      continue;
     }
     if (
       phase === "d4.capitalisation" ||

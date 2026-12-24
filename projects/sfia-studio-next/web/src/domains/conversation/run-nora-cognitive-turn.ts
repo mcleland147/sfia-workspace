@@ -1463,6 +1463,27 @@ export async function runNoraCognitiveTurn(
   // C19: when attachment is not forced/explicit, qualify first then resolve with structured fields.
   if (!input.workId && input.forceNewWork !== true) {
     attachmentQualProbeRan = true;
+    if (input.conversationId && input.turnCommandId) {
+      try {
+        const { appendActivityEvent } = await import("./activity-projection");
+        await appendActivityEvent({
+          conversationId: input.conversationId,
+          turnCommandId: input.turnCommandId,
+          ownerPilotId: input.pilotId,
+          generationId: null,
+          phase: "nora.attachment.qualify",
+          nature: "ANNOUNCED",
+          status: "RUNNING",
+          summary: "Détermination du rattachement du travail",
+          detail: {
+            kind: "TECHNICAL_PHASE",
+            activityTitle: "Détermination du rattachement du travail",
+          },
+        });
+      } catch {
+        /* activity is observational */
+      }
+    }
     const probePolicy =
       input.policyOverride ??
       buildCognitivePolicy(input.userText, undefined, { profileHint: "analyse" });

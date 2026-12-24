@@ -661,6 +661,7 @@ async function loadInstallationNames(pilotId: string): Promise<Set<string> | nul
 }
 
 async function loadCurrentInstallationFullNames(pilotId: string): Promise<Set<string> | null> {
+  const started = Date.now();
   const auth = (
     await db
       .select()
@@ -692,7 +693,20 @@ async function loadCurrentInstallationFullNames(pilotId: string): Promise<Set<st
     if (!(error instanceof StudioError) || error.code !== "ACCESS_DENIED") throw error;
   }
   const repos = await listReposAcrossInstallations(accessToken, installs);
-  return new Set(repos.map((repo) => repo.fullName.toLowerCase()));
+  const names = new Set(repos.map((repo) => repo.fullName.toLowerCase()));
+  try {
+    const { emitObs } = await import("@/lib/observability");
+    emitObs({
+      event_name: "d3.git.installation_list",
+      component: "d3.integrations",
+      outcome: "SUCCESS",
+      duration_ms: Date.now() - started,
+      meta: { matched: names.size, kind: "github_installations" },
+    });
+  } catch {
+    /* observation only */
+  }
+  return names;
 }
 
 /**

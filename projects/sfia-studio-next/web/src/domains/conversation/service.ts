@@ -60,6 +60,7 @@ import {
   withheldDerivedStatements,
 } from "@/domains/knowledge/derived-consultation";
 import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
+import { measurePrepPhase } from "./prep-phase-obs";
 import {
   formatDocumentContextSnippet,
   getDocumentRevision,
@@ -1946,6 +1947,24 @@ export async function postUserMessageAndNora(
     meta: { client_turn_key_fp: reserved.requestFingerprint.slice(0, 12) },
   });
 
+  try {
+    const { appendActivityEvent } = await import("./activity-projection");
+    await appendActivityEvent({
+      conversationId: reserved.conversationId,
+      turnCommandId: reserved.commandId,
+      ownerPilotId: pilotId,
+      generationId: null,
+      phase: "nora.context.prepare",
+      nature: "ANNOUNCED",
+      status: "RUNNING",
+      summary: "Préparation du contexte du projet",
+      detail: { kind: "TECHNICAL_PHASE", activityTitle: "Préparation du contexte du projet" },
+      ownerToken: reserved.ownerToken,
+    });
+  } catch {
+    /* activity is observational — turn continues */
+  }
+
   let pendingDocumentCandidateOut: TurnResult["pendingDocumentCandidate"] = null;
   let historicalAuthorizationOut: TurnResult["historicalAuthorization"] = null;
   let continueChoicesOverride: Array<{
@@ -1967,14 +1986,149 @@ export async function postUserMessageAndNora(
       observedSnapshotRef: opts?.realizationAttachment?.observedSnapshotRef ?? null,
       observedQualificationId: opts?.realizationAttachment?.observedQualificationId ?? null,
     });
-  // Preparation boundary only. It closes before the conductor, so a long cognitive
-  // turn does not keep a stale authorization map.
+  // Preparation boundary covers every pre-conductor read, including knowledge
+  // access checks. It closes before the conductor so a long cognitive turn
+  // does not keep a stale authorization map.
+  const prepStarted = Date.now();
   const prep = await runWithRequestResolutionCache(async () => {
-    const loaded = await listMessagesForCognitiveContext(pilotId, preparationId);
-    if (!hintedAttempt || !ctx.project?.id || continuityMutationHook.beforeRead) {
-      return { loaded, continuity };
+    const loaded = await measurePrepPhase("messages", () =>
+      listMessagesForCognitiveContext(pilotId, preparationId),
+    );
+    let loadedContinuity = continuity;
+    if (hintedAttempt && ctx.project?.id && !continuityMutationHook.beforeRead) {
+      loadedContinuity = await refreshContinuity();
     }
-    return { loaded, continuity: await refreshContinuity() };
+    const recent = selectRecentMessagesForContext(loaded, reserved.userMessageId);
+    const included = recent.included;
+    let contracts = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
+    const prepProjectId = ctx.project?.id ?? null;
+    if (prepProjectId) {
+      contracts = await measurePrepPhase("contracts", async () => {
+        try {
+          const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
+          const rows = await listTechnicalContracts({ pilotId, projectId: prepProjectId });
+          const currents = new Map<string, (typeof rows)[number]>();
+          for (const row of rows) {
+            const known = currents.get(row.contractKey);
+            if (!known || row.version > known.version) currents.set(row.contractKey, row);
+          }
+          const allCurrents = [...currents.values()];
+          const identityOf = (row: (typeof allCurrents)[number]) =>
+            `titre « ${row.body.title} » intervention ${row.interventionId ?? "non établie"} clé ${row.contractKey} id ${row.id} version ${row.version} ${row.status}`;
+          if (allCurrents.length === 1) {
+            const row = allCurrents[0]!;
+            return [
+              `Vérité contractuelle : ${identityOf(row)} empreinte ${row.fingerprint}.`,
+              "Identité et version seulement. read_project_contract relit le texte exact, courant ou historique, sans l'écrire.",
+            ].join("\n");
+          }
+          if (allCurrents.length > 1) {
+            const shown = allCurrents.slice(0, 8);
+            const rest = allCurrents.length - shown.length;
+            return [
+              `Vérité contractuelle : index partiel, ${allCurrents.length} contrats courants. Ce n'est pas le registre.`,
+              shown.map(identityOf).join("\n"),
+              rest > 0 ? `${rest} autres contrats courants sont hors de cet index.` : "",
+              "list_project_contracts découvre la suite. read_project_contract relit une version exacte, courante ou historique, sans l'écrire.",
+            ]
+              .filter(Boolean)
+              .join("\n");
+          }
+          return contracts;
+        } catch {
+          return "Vérité contractuelle : non relue pendant ce tour.";
+        }
+      });
+    }
+    const knowledge = await measurePrepPhase("knowledge", () =>
+      selectRelevantKnowledgeContext(pilotId, preparationId, content, {
+        projectId: ctx.project?.id ?? null,
+      }),
+    );
+    const assistantIds = new Set(
+      included.filter((message) => message.role === "assistant").map((message) => message.id),
+    );
+    const priorIds: string[] = [];
+    if (assistantIds.size > 0) {
+      await measurePrepPhase("prior_turns", async () => {
+        const priorTurns = await db
+          .select({
+            assistantMessageId: conversationTurnCommands.assistantMessageId,
+            resultJson: conversationTurnCommands.resultJson,
+          })
+          .from(conversationTurnCommands)
+          .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
+        for (const turn of priorTurns) {
+          if (!turn.assistantMessageId || !assistantIds.has(turn.assistantMessageId)) continue;
+          const visible = included.find((message) => message.id === turn.assistantMessageId);
+          if (!visible || ("withheld" in visible && visible.withheld) || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
+          priorIds.push(...attemptIdsIntroducedByStoredTurn(turn.resultJson));
+        }
+      });
+    }
+    const docsListed = await measurePrepPhase("documents", async () => {
+      const docs = await listDocuments(pilotId, preparationId);
+      const snippets: string[] = [];
+      for (const d of docs.slice(0, 5)) {
+        const rev = d.latestRevision;
+        const revisions = await listAvailableRevisionIdentities(d.document.id);
+        snippets.push(
+          formatDocumentContextSnippet({
+            documentId: d.document.id,
+            title: d.document.title,
+            latestRevisionNumber: rev?.revisionNumber ?? null,
+            latestStatus: rev?.status ?? null,
+            revisions,
+          }),
+        );
+      }
+      return snippets;
+    });
+    const pilotage = await measurePrepPhase("pilotage", () =>
+      buildNoraPilotageContext(pilotId, preparationId),
+    );
+    const publications: string[] = [];
+    if (prepProjectId) {
+      await measurePrepPhase("publications", async () => {
+        try {
+          const listed = await listProjectPublications(pilotId, prepProjectId);
+          publications.push(...formatPublicationOwnerFactsSnippets(listed.publications, 3));
+          if (publications.length === 0) {
+            const latest = await loadLatestCompletedPublicationSnippet({
+              pilotId,
+              projectId: prepProjectId,
+            });
+            if (latest) publications.push(latest);
+          }
+          publications.push(
+            "Ces lignes sont les publications récentes seulement. read_project_document_revision restitue les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit complet. Une absence d'enregistrement n'établit pas l'absence d'une publication Git.",
+          );
+        } catch {
+          /* projection unavailable — Nora still has git READ tools when projectId set */
+        }
+      });
+    }
+    return {
+      loaded,
+      continuity: loadedContinuity,
+      recent,
+      included,
+      contracts,
+      knowledge,
+      priorIds,
+      docsListed,
+      pilotage,
+      publications,
+    };
+  });
+  emitObs({
+    event_name: "d3.turn.prep_phase",
+    component: "d3.conversation",
+    request_id: requestId,
+    operation_id: reserved.operationId,
+    outcome: "SUCCESS",
+    duration_ms: Date.now() - prepStarted,
+    meta: { kind: "context_total", message_count: prep.loaded.length },
   });
   const existing = prep.loaded;
   if (hintedAttempt && ctx.project?.id && continuityMutationHook.beforeRead) {
@@ -1984,43 +2138,9 @@ export async function postUserMessageAndNora(
   } else {
     continuity = prep.continuity;
   }
-  const recentContext = selectRecentMessagesForContext(existing, reserved.userMessageId);
-  const contextMessages = recentContext.included;
-  let contractTruth = "Vérité contractuelle : aucun contrat enregistré pour ce projet. Une annonce dans le fil n'est pas une preuve.";
-  if (ctx.project?.id) {
-    try {
-      const { listTechnicalContracts } = await import("@/domains/execution/technical-contract");
-      const rows = await listTechnicalContracts({ pilotId, projectId: ctx.project.id });
-      const currents = new Map<string, (typeof rows)[number]>();
-      for (const row of rows) {
-        const known = currents.get(row.contractKey);
-        if (!known || row.version > known.version) currents.set(row.contractKey, row);
-      }
-      const allCurrents = [...currents.values()];
-      const identityOf = (row: (typeof allCurrents)[number]) =>
-        `titre « ${row.body.title} » intervention ${row.interventionId ?? "non établie"} clé ${row.contractKey} id ${row.id} version ${row.version} ${row.status}`;
-      if (allCurrents.length === 1) {
-        const row = allCurrents[0]!;
-        contractTruth = [
-          `Vérité contractuelle : ${identityOf(row)} empreinte ${row.fingerprint}.`,
-          "Identité et version seulement. read_project_contract relit le texte exact, courant ou historique, sans l'écrire.",
-        ].join("\n");
-      } else if (allCurrents.length > 1) {
-        const shown = allCurrents.slice(0, 8);
-        const rest = allCurrents.length - shown.length;
-        contractTruth = [
-          `Vérité contractuelle : index partiel, ${allCurrents.length} contrats courants. Ce n'est pas le registre.`,
-          shown.map(identityOf).join("\n"),
-          rest > 0 ? `${rest} autres contrats courants sont hors de cet index.` : "",
-          "list_project_contracts découvre la suite. read_project_contract relit une version exacte, courante ou historique, sans l'écrire.",
-        ]
-          .filter(Boolean)
-          .join("\n");
-      }
-    } catch {
-      contractTruth = "Vérité contractuelle : non relue pendant ce tour.";
-    }
-  }
+  const recentContext = prep.recent;
+  const contextMessages = prep.included;
+  const contractTruth = prep.contracts;
   const contextSnippets = [
     ...ownedCognitiveIdentitySnippets({
       preparationId,
@@ -2051,28 +2171,8 @@ export async function postUserMessageAndNora(
 
   // F4: pre-Nora context ONLY feeds generation. Post-qual preferred ids are resume hints,
   // never claimed as having nourished the reply already produced.
-  const knowledgeForNora = await selectRelevantKnowledgeContext(pilotId, preparationId, content, {
-    projectId: ctx.project?.id ?? null,
-  });
-  const contextAssistantIds = new Set(
-    contextMessages.filter((message) => message.role === "assistant").map((message) => message.id),
-  );
-  const priorAttemptIds: string[] = [];
-  if (contextAssistantIds.size > 0) {
-    const priorTurns = await db
-      .select({
-        assistantMessageId: conversationTurnCommands.assistantMessageId,
-        resultJson: conversationTurnCommands.resultJson,
-      })
-      .from(conversationTurnCommands)
-      .where(eq(conversationTurnCommands.conversationId, ctx.conversation.id));
-    for (const turn of priorTurns) {
-      if (!turn.assistantMessageId || !contextAssistantIds.has(turn.assistantMessageId)) continue;
-      const visible = contextMessages.find((message) => message.id === turn.assistantMessageId);
-      if (!visible || ("withheld" in visible && visible.withheld) || visible.content === WITHHELD_DERIVED_RESPONSE) continue;
-      priorAttemptIds.push(...attemptIdsIntroducedByStoredTurn(turn.resultJson));
-    }
-  }
+  const knowledgeForNora = prep.knowledge;
+  const priorAttemptIds = prep.priorIds;
   const mobilizedAttemptIds = mergeMobilizedAttemptIds({
     directSelection: selectionBinding,
     priorAttemptIds,
@@ -2081,49 +2181,15 @@ export async function postUserMessageAndNora(
   let knowledgeResumeHints: Awaited<ReturnType<typeof selectRelevantKnowledgeContext>> | null =
     null;
 
-  const docs = await listDocuments(pilotId, preparationId);
-  const docSnippets = [];
-  for (const d of docs.slice(0, 5)) {
-    const rev = d.latestRevision;
-    const revisions = await listAvailableRevisionIdentities(d.document.id);
-    docSnippets.push(
-      formatDocumentContextSnippet({
-        documentId: d.document.id,
-        title: d.document.title,
-        latestRevisionNumber: rev?.revisionNumber ?? null,
-        latestStatus: rev?.status ?? null,
-        revisions,
-      }),
-    );
-  }
+  const docSnippets = prep.docsListed;
 
   // SEM/TV: Nora qualifies first; same-turn D5/D6 runs after structured qualification.
   // Prior-turn D5/D6 facts still arrive via buildNoraPilotageContext projection only.
-  const pilotageCtx = await buildNoraPilotageContext(pilotId, preparationId);
+  const pilotageCtx = prep.pilotage;
 
   // E08 — owner publication facts for follow-up verification (branch/path/SHA/PR).
   // Read-only D8 projection; never invents merge. Bounded to avoid context bloat.
-  const publicationOwnerSnippets: string[] = [];
-  if (ctx.project?.id) {
-    try {
-      const listed = await listProjectPublications(pilotId, ctx.project.id);
-      publicationOwnerSnippets.push(
-        ...formatPublicationOwnerFactsSnippets(listed.publications, 3),
-      );
-      if (publicationOwnerSnippets.length === 0) {
-        const latest = await loadLatestCompletedPublicationSnippet({
-          pilotId,
-          projectId: ctx.project.id,
-        });
-        if (latest) publicationOwnerSnippets.push(latest);
-      }
-      publicationOwnerSnippets.push(
-        "Ces lignes sont les publications récentes seulement. read_project_document_revision restitue les publications enregistrées d'un document, y compris les plus anciennes, avec le SHA de commit complet. Une absence d'enregistrement n'établit pas l'absence d'une publication Git.",
-      );
-    } catch {
-      /* projection unavailable — Nora still has git READ tools when projectId set */
-    }
-  }
+  const publicationOwnerSnippets = prep.publications;
 
   let reply;
   let preparedContract: TurnResult["preparedContract"] = null;

@@ -83,6 +83,16 @@ export async function listProjectGitSources(
   pilotId: string,
   projectId: string,
 ): Promise<GitSourceSummary[]> {
+  const { cachedResolution } = await import("./request-resolution-cache");
+  return cachedResolution(`git-sources:${pilotId}:${projectId}`, () =>
+    listProjectGitSourcesNow(pilotId, projectId),
+  );
+}
+
+async function listProjectGitSourcesNow(
+  pilotId: string,
+  projectId: string,
+): Promise<GitSourceSummary[]> {
   const project = (
     await db
       .select({ id: projects.id })
