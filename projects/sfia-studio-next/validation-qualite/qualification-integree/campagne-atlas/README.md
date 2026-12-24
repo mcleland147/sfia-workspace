@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 24/12/2026 — macro-lot B, réception Morris et ATLAS-005
+## Checkpoint courant — 24/12/2026 — ATLAS-005 clôturée avec réserve historique
+
+**ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE.** Morris a accepté les critères de sortie fonctionnels après réception LIVE Atlas. S2 `tcmd_9144d7fe` a consulté intégralement V1 `drev_bf950523` et V2 `drev_7dbb41b3`, restitué la comparaison, et n’a créé aucune révision. Conservé : écart du 16/12, payload brut historique absent, cause exacte non établie rétrospectivement, portée limitée du rejeu nominal. Ce n’est pas une garantie universelle de fidélité documentaire de Nora. ATLAS-018 non rejouée. S4 `tcmd_6de1e07a` a réussi sur le candidat consolidé.
+
+## Checkpoint précédent — 24/12/2026 — macro-lot B, réception Morris et ATLAS-005
 
 **MACRO-LOT B — CONSOLIDATED CANDIDATE / NOT ACCEPTED.** Réception Morris S2 RECETTE `tcmd_9144d7fe` : lectures COMPLETE de `drev_bf950523` (16 030 caractères) et `drev_7dbb41b3` (19 737 caractères), comparaison restituée, aucune révision créée. Verdict ATLAS-005 : EXIT CRITERIA SATISFIED — MORRIS ACCEPTANCE REQUIRED. La cause de l’écart du 16/12 n’est pas établie par ce rejeu. Le payload fournisseur historique n’est pas conservé : la preuve maximale est le retour outil Studio. ATLAS-018 non rejouée. S4 `tcmd_ca78b3d6` n’est pas assimilé à ATLAS-007 ni ATLAS-018.
 
