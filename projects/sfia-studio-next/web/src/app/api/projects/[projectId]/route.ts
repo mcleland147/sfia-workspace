@@ -26,6 +26,7 @@ export async function GET(_: Request, ctx: { params: Promise<{ projectId: string
       turnProjections: data.turnProjections,
       documents: data.documents,
       knowledge: data.knowledge,
+      cognitiveQuestions: data.cognitiveQuestions,
       pilotage: data.pilotage,
       initialQualification: data.initialQualification,
       activity: data.activity,

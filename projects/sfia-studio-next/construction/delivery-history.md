@@ -1,4 +1,24 @@
-## ÉTAT COURANT — 23/12/2026 — Titres métier de l'activité Nora
+## ÉTAT COURANT — 24/12/2026 — Réception Morris du macro-lot B, intégration autorisée
+
+delivery_id ML5-B-FINAL-ACCEPTANCE-RECETTE-20261224. Date 24/12/2026. Macro-lot B. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. SHA de construction `6e019a53d0b932338e2b0a30af3649ab6a6458c5`. Arbre web `32dbca97231c2b87a213d93ae5ad38b578599f6b`. DEV :3100 build `Suu_RreBKIgIGJta0f0d0`. RECETTE :3200 build `0ViqPa3tojKxc3S6Un-ND`, worktree `sfia-wt-recette-6e019a53d`. Morris a accepté la réception LIVE Atlas. Dernier rejeu S4 `tcmd_6de1e07a`. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. Intégration autorisée, merge non encore exécuté à ce checkpoint. RECETTE non redéployée. Macro-lot C non ouvert. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — Livraison RECETTE du candidat de réception B
+
+delivery_id ML5-B-FINAL-ACCEPTANCE-RECETTE-20261224. Date 24/12/2026. Macro-lot B. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. SHA de construction `6e019a53d0b932338e2b0a30af3649ab6a6458c5`. Arbre web `32dbca97231c2b87a213d93ae5ad38b578599f6b`. DEV :3100 build `Suu_RreBKIgIGJta0f0d0`. RECETTE :3200 build `0ViqPa3tojKxc3S6Un-ND`, worktree `sfia-wt-recette-6e019a53d`. Schéma 033. CI locale :5436 PASS 37/37. Sauvegarde `recette-pre-ml5-b-acceptance-20261224T112323Z.dump`. Compteurs 35 / 1251 / 132 / 6 / 619 / 130 inchangés au cutover. Manifeste `exploitation/manifestes/ml5-b-final-acceptance-recette-manifest-20261224.md`. S4 corrigé au premier maillon démontré. ATLAS-005 : EXIT CRITERIA SATISFIED — MORRIS ACCEPTANCE REQUIRED. Décision attendue : réception Morris. Statut : livré, non réceptionné. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — Livraison RECETTE du macro-lot B
+
+delivery_id ML5-B-FINALIZATION-RECETTE-20261224. Date 24/12/2026. Macro-lot B. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. HEAD / SHA de construction `f5bad9aceef22a16af841a0abbe5e08db0cfe3e4`. Arbre web `dbe1672aada057e42f14708aab5bbd560c6d8a66`. DEV :3100 build `_4tgF4Z9ImQUzQq458kRd`. RECETTE :3200 build `hgee7tsvleRsl_yKL1S81`, worktree `sfia-wt-recette-f5bad9ace`. Schéma 033. CI locale :5436 PASS 37/37. Sauvegarde `recette-pre-ml5-b-20261224T094304Z.dump`. Compteurs 35 / 1241 / 132 / 6 inchangés. Manifeste `exploitation/manifestes/ml5-b-finalization-recette-manifest-20261224.md`. Réserves : ATLAS-005, ATLAS-018, modèle appliqué UNVERIFIED, Playwright ATLAS-007. Décision attendue : réception Morris. Statut : livré, non réceptionné. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — Candidat DEV du macro-lot B
+
+delivery_id ML5-B-DEV-CANDIDATE-20261224. SHA de construction `3d52157d91c3e5ebb24a4203454147ce657d493e`. HEAD documentaire `6cdb753122fe4681fe5d0349edf83828371ef49a`. Arbre web `74bfaccd34d6825b0425363a5ffecdbe2f9d7213`. DEV :3100 build `iceSesTGjhTZSguZnnqEJ`. RECETTE inchangée, build `jSjfPBdOmRG3eTzHw-2J9`. Handoff `e696f98f8d375c499af3e042a705cf270b88b89f`. B non réceptionné. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — Intégration du macro-lot A
+
+PR #714 mergée sur `main@51430bafe96396b793c6362a57f058098d5809cf`. CI pré-merge `51364381895` SUCCESS. CI post-merge `51365330481` SUCCESS. Handoff `24d0c1b849a9fc6fdfc3020ce19a62ca0cc6082f`.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — Titres métier de l'activité Nora
 
 delivery_id ML5-A-BUSINESS-TITLES-RECETTE-20261223. SHA de construction `1aa496310009f208c995245c77d03e225379da78`, arbre web `601e5a8c49ab6d0ba83453c2a7958a954bab2de9`. DEV build `dabUsEfqBjQ1jvHsNiAo_`. RECETTE build de construction `jSjfPBdOmRG3eTzHw-2J9`. Manifeste `exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
 

@@ -218,6 +218,13 @@ describe("DEV Luna-first allocation path", () => {
         ownerPilotId: "pilot",
         preparationId: "prep",
         state: createEmptyInvestigation("Répondre"),
+        resources: {
+          segmentCalls: 1,
+          modelRequested: "gpt-6.1-terra",
+          effortRequested: "medium",
+          inputTokens: 0,
+          outputTokens: 0,
+        },
       },
     ]);
     const second: string[] = [];

@@ -1,6 +1,26 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 23/12/2026 — réception finale du macro-lot A et GO d’intégration
+## Checkpoint courant — 24/12/2026 — ATLAS-005 clôturée avec réserve historique
+
+**ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE.** Morris a accepté les critères de sortie fonctionnels après réception LIVE Atlas. S2 `tcmd_9144d7fe` a consulté intégralement V1 `drev_bf950523` et V2 `drev_7dbb41b3`, restitué la comparaison, et n’a créé aucune révision. Conservé : écart du 16/12, payload brut historique absent, cause exacte non établie rétrospectivement, portée limitée du rejeu nominal. Ce n’est pas une garantie universelle de fidélité documentaire de Nora. ATLAS-018 non rejouée. S4 `tcmd_6de1e07a` a réussi sur le candidat consolidé.
+
+## Checkpoint précédent — 24/12/2026 — macro-lot B, réception Morris et ATLAS-005
+
+**MACRO-LOT B — CONSOLIDATED CANDIDATE / NOT ACCEPTED.** Réception Morris S2 RECETTE `tcmd_9144d7fe` : lectures COMPLETE de `drev_bf950523` (16 030 caractères) et `drev_7dbb41b3` (19 737 caractères), comparaison restituée, aucune révision créée. Verdict ATLAS-005 : EXIT CRITERIA SATISFIED — MORRIS ACCEPTANCE REQUIRED. La cause de l’écart du 16/12 n’est pas établie par ce rejeu. Le payload fournisseur historique n’est pas conservé : la preuve maximale est le retour outil Studio. ATLAS-018 non rejouée. S4 `tcmd_ca78b3d6` n’est pas assimilé à ATLAS-007 ni ATLAS-018.
+
+## Checkpoint précédent — 24/12/2026 — macro-lot B, finalisation DEV
+
+**MACRO-LOT B — FINALIZATION CANDIDATE / NOT ACCEPTED.** ATLAS-005 reste une réserve historique RECETTE, non clôturée. Sur DEV isolé, `tcmd_ce1fd911` a comparé les révisions conservées 1 et 2 d’un document StockTrack de qualification, a restitué RM-02 et REC-03, et n’a créé aucune révision. Une lecture de 75 616 caractères a d’abord été déclarée partielle, puis complétée par continuation. `documentProposal` n’est pas réapparu sur ces consultations. ATLAS-018 non rejouée. RECETTE sert désormais le candidat B `f5bad9ace` ; ATLAS-005 historique n’est pas clôturée.
+
+## Checkpoint précédent — 24/12/2026 — macro-lot B, candidat DEV
+
+**MACRO-LOT B — DEV CANDIDATE / NOT ACCEPTED.** ATLAS-005 reste une réserve historique RECETTE : le rejeu n’a pas recopié les données Atlas vers DEV. Sur DEV, une consultation en lecture seule de deux révisions StockTrack a restitué les changements RM-02 et REC-03 sans prétendre que le texte était indisponible, et sans nouvelle révision. ATLAS-018 non rejouée. ATLAS-002 : une admission Terra a été observée comme maintien d’un travail déjà alloué, pas comme nouvelle proposition de ce tour. ATLAS-003/008 : lecture V2 complète observée sur DEV. RECETTE inchangée.
+
+## Checkpoint précédent — 24/12/2026 — intégration du macro-lot A
+
+**MACRO-LOT A — MERGED ON MAIN** via PR #714, `main@51430baf`. Le checkpoint du 23/12 reste l’historique de réception.
+
+## Checkpoint précédent — 23/12/2026 — réception finale du macro-lot A et GO d’intégration
 
 **MACRO-LOT A — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Réception finale RECETTE et accord explicite de Morris le 23/12/2026 (« c'est good je valide », puis GO d'intégration). Le périmètre reçu est le runtime construit sur `1aa496310009f208c995245c77d03e225379da78`, arbre web `601e5a8c49ab6d0ba83453c2a7958a954bab2de9`, build RECETTE rapporté `jSjfPBdOmRG3eTzHw-2J9` (:3200, schéma 033), sur la branche `fix/next-ml5-consolidation-a` à `97666e5ffbeb9bb92d9dfba08bc794e3453e05ff` avant cette consolidation. Base main observée `a0f13d4ed805bed14b976f136f99fcaa4e52e417`. [Handoff technique figé](https://github.com/mcleland147/sfia-workspace/blob/4467193f9e6a20709f0830ec33de0a9c38def40f/sfia-review-handoff/latest-chatgpt-review.md), blob `a3ecb839250470e1290524dfc590e476fb502cef` ; manifeste final `exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md`. Identités runtime rapportées par Cursor, réception visuelle LIVE par Morris ; aucune nouvelle observation runtime instrumentée par ChatGPT.
  

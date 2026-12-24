@@ -276,6 +276,14 @@ type FrontierStore = {
   cognitiveGuard: CognitiveResourceGuard | null;
   /** Financial scope of the operation that owns this invocation. Not the branch id. */
   accountingScopeId: string | null;
+  /**
+   * Last generation transport outcome for this ALS turn.
+   * A later usage-unknown refusal must not erase an HTTP error or a timeout.
+   */
+  lastGenerationFailure: {
+    interrupted: boolean;
+    httpStatus: number | null;
+  } | null;
 };
 
 /**
@@ -553,6 +561,7 @@ function emptyStore(): FrontierStore {
     durableEmission: null,
     cognitiveGuard: null,
     accountingScopeId: null,
+    lastGenerationFailure: null,
   };
 }
 
@@ -1873,13 +1882,20 @@ function settleCognitiveEmission(
         output: number | null;
       }
     | "released"
-    | "uncertain",
+    | "uncertain"
+    | "http_error",
 ): void {
   const guard = store().cognitiveGuard;
   if (!guard) return;
   const hold = takeHold(guard, attemptId);
   if (!hold) return;
   if (measure === "released") return;
+  if (measure === "http_error") {
+    // The provider answered with an error. Consumption stays reserved as
+    // uncertain, but the SDK retry already authorized by maxRetries may proceed.
+    guard.uncertainTokens += hold.reservedInput + hold.reservedOutput;
+    return;
+  }
   if (measure === "uncertain") {
     // Contact may have consumed tokens. The reservation stays engaged.
     guard.uncertainTokens += hold.reservedInput + hold.reservedOutput;
@@ -2490,6 +2506,8 @@ export function commitProviderEmission(reservation: {
   measuredInputTokens?: number | null;
   measuredOutputTokens?: number | null;
   hostedSearchDelta?: number;
+  /** Provider HTTP error without a completed generation. */
+  httpError?: boolean;
 }): void {
   const s = store();
   const rec = s.attempts.get(reservation.attemptId);
@@ -2508,18 +2526,20 @@ export function commitProviderEmission(reservation: {
   // A token count is not a generation. Settling it would decrement another
   // slot or invent an unknown generation usage.
   if (rec.kind !== "http.input_tokens_count") {
-    settleCognitiveEmission(reservation.attemptId, {
-      input:
-        reservation.measuredInputTokens != null &&
-        Number.isFinite(reservation.measuredInputTokens)
-          ? reservation.measuredInputTokens
-          : null,
-      output:
-        reservation.measuredOutputTokens != null &&
-        Number.isFinite(reservation.measuredOutputTokens)
-          ? reservation.measuredOutputTokens
-          : null,
-    });
+    const inputKnown =
+      reservation.measuredInputTokens != null &&
+      Number.isFinite(reservation.measuredInputTokens);
+    const outputKnown =
+      reservation.measuredOutputTokens != null &&
+      Number.isFinite(reservation.measuredOutputTokens);
+    if (reservation.httpError === true && !inputKnown && !outputKnown) {
+      settleCognitiveEmission(reservation.attemptId, "http_error");
+    } else {
+      settleCognitiveEmission(reservation.attemptId, {
+        input: inputKnown ? reservation.measuredInputTokens ?? null : null,
+        output: outputKnown ? reservation.measuredOutputTokens ?? null : null,
+      });
+    }
   }
   const campaign = s.campaign;
   if (campaign && rec.campaignId === campaign.campaignId) {
@@ -2713,6 +2733,7 @@ function invocationChildStore(
     durableEmission: parent.durableEmission,
     cognitiveGuard: parent.cognitiveGuard,
     accountingScopeId: branch === "child" ? null : parent.accountingScopeId,
+    lastGenerationFailure: parent.lastGenerationFailure,
   };
 }
 
@@ -3444,6 +3465,9 @@ export function createFrontierAwareFetch(
           : hostedSearchDelta > 0
             ? hostedSearchDelta
             : 0;
+      alsStore.lastGenerationFailure = res.ok
+        ? null
+        : { interrupted: false, httpStatus: res.status };
       commitProviderEmission({
         attemptId: reservation.attemptId,
         reservedSlots: reservation.reservedSlots,
@@ -3452,6 +3476,7 @@ export function createFrontierAwareFetch(
         measuredInputTokens,
         measuredOutputTokens,
         hostedSearchDelta: envelopeHostedDelta,
+        httpError: !res.ok,
       });
       if (durable) {
         const { settleDurableEmissionHold } = await import("./cognitive-work");
@@ -3482,6 +3507,11 @@ export function createFrontierAwareFetch(
       }
       return res;
     } catch (e) {
+      const message = e instanceof Error ? `${e.name} ${e.message}` : String(e);
+      alsStore.lastGenerationFailure = {
+        interrupted: /abort|timeout|timed\s*out|AbortError/i.test(message),
+        httpStatus: null,
+      };
       markProviderEmissionUncertain({ attemptId: reservation.attemptId });
       if (durable) {
         const { settleDurableEmissionHold } = await import("./cognitive-work");

@@ -3,6 +3,8 @@ import { db } from "@/db/client";
 import { humanDecisions, preparationProjectLinks, projects } from "@/db/schema";
 import { getQualificationProjectionForClient } from "@/domains/pilotage/initial-qualification";
 import { listMessages, listTurnProjections } from "@/domains/conversation/service";
+import { listCognitiveWorksForPreparation } from "@/domains/conversation/cognitive-work";
+import { selectProjectedCognitiveQuestions } from "@/domains/preparation/cognitive-question-projection";
 import { listDocuments } from "@/domains/document/service";
 import { listProjectKnowledge } from "@/domains/knowledge/journal";
 import { getPilotageProjection } from "@/domains/pilotage/service";
@@ -53,6 +55,11 @@ export async function getOwnedProjectContext(pilotId: string, projectId: string)
   const turnProjections = await listTurnProjections(pilotId, link.preparationId);
   const documents = await listDocuments(pilotId, link.preparationId);
   const knowledgeBundle = await listProjectKnowledge(pilotId, projectId);
+  const cognitiveWorks = await listCognitiveWorksForPreparation({
+    pilotId,
+    preparationId: link.preparationId,
+  });
+  const cognitiveQuestions = selectProjectedCognitiveQuestions(cognitiveWorks);
   const knowledge = {
     preparationIds: knowledgeBundle.preparationIds,
     subjects: knowledgeBundle.subjects.map((s) => ({
@@ -128,6 +135,7 @@ export async function getOwnedProjectContext(pilotId: string, projectId: string)
     turnProjections,
     documents,
     knowledge,
+    cognitiveQuestions,
     pilotage,
     initialQualification,
     activity,

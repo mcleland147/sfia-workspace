@@ -310,11 +310,13 @@ export function mergeQuestions(
       });
       continue;
     }
+    // A clarification is not automatically a blocking determinant.
+    // Nora marks importance through determiningQuestions when the LIVE contract carries them.
     byId.set(id, {
       id,
       text: trimmed,
       status: "OPEN",
-      importance: "DETERMINANT",
+      importance: "USEFUL",
     });
   }
   return consolidateAttachedDossierQuestions(

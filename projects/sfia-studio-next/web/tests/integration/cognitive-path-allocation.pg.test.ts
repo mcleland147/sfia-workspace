@@ -71,9 +71,18 @@ describe("integrated next-invocation allocation", () => {
             headers: { "content-type": "application/json" },
           });
         }
-        const body = JSON.parse(String(init?.body ?? "{}")) as { model?: string };
+        const raw = String(init?.body ?? "{}");
+        const body = JSON.parse(raw) as { model?: string };
         const model = String(body.model ?? "");
         models.push(model);
+        // The product path qualifies attachment before the cognitive segment.
+        if (raw.includes("attachment=PENDING_SEMANTIC")) {
+          const attachment = {
+            relation: turn === 1 ? "INDEPENDENT" : "CONTINUE",
+            proposedCognitiveWorkId: turn === 1 ? null : workId,
+          };
+          return reply(JSON.stringify(attachment), `resp_attach_${models.length}`, model);
+        }
         const qualification = {
           schemaVersion: "ml4c-sem-qual-v1",
           status: "QUALIFIED",
