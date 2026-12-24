@@ -2,7 +2,7 @@
 
 ## Checkpoint courant — 24/12/2026 — macro-lot B, finalisation DEV
 
-**MACRO-LOT B — FINALIZATION CANDIDATE / NOT ACCEPTED.** ATLAS-005 reste une réserve historique RECETTE, non clôturée. Sur DEV isolé, `tcmd_ce1fd911` a comparé les révisions conservées 1 et 2 d’un document StockTrack de qualification, a restitué RM-02 et REC-03, et n’a créé aucune révision. Une lecture de 75 616 caractères a d’abord été déclarée partielle, puis complétée par continuation. `documentProposal` n’est pas réapparu sur ces consultations. ATLAS-018 non rejouée. RECETTE encore sur le candidat A au moment de cette note.
+**MACRO-LOT B — FINALIZATION CANDIDATE / NOT ACCEPTED.** ATLAS-005 reste une réserve historique RECETTE, non clôturée. Sur DEV isolé, `tcmd_ce1fd911` a comparé les révisions conservées 1 et 2 d’un document StockTrack de qualification, a restitué RM-02 et REC-03, et n’a créé aucune révision. Une lecture de 75 616 caractères a d’abord été déclarée partielle, puis complétée par continuation. `documentProposal` n’est pas réapparu sur ces consultations. ATLAS-018 non rejouée. RECETTE sert désormais le candidat B `f5bad9ace` ; ATLAS-005 historique n’est pas clôturée.
 
 ## Checkpoint précédent — 24/12/2026 — macro-lot B, candidat DEV
 

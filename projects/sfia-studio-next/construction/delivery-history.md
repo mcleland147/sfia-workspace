@@ -1,6 +1,6 @@
-## ÉTAT COURANT — 24/12/2026 — Finalisation DEV du macro-lot B
+## ÉTAT COURANT — 24/12/2026 — Livraison RECETTE du macro-lot B
 
-Branche `fix/next-ml5-consolidation-b`. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. Contexte projet, priorité des questions déterminantes et identités de révisions conservées. CI locale :5436 PASS. RECETTE encore sur A au moment de cette note. B non réceptionné. NO RELEASE. NOT ADOPTED.
+delivery_id ML5-B-FINALIZATION-RECETTE-20261224. Date 24/12/2026. Macro-lot B. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. HEAD / SHA de construction `f5bad9aceef22a16af841a0abbe5e08db0cfe3e4`. Arbre web `dbe1672aada057e42f14708aab5bbd560c6d8a66`. DEV :3100 build `_4tgF4Z9ImQUzQq458kRd`. RECETTE :3200 build `hgee7tsvleRsl_yKL1S81`, worktree `sfia-wt-recette-f5bad9ace`. Schéma 033. CI locale :5436 PASS 37/37. Sauvegarde `recette-pre-ml5-b-20261224T094304Z.dump`. Compteurs 35 / 1241 / 132 / 6 inchangés. Manifeste `exploitation/manifestes/ml5-b-finalization-recette-manifest-20261224.md`. Réserves : ATLAS-005, ATLAS-018, modèle appliqué UNVERIFIED, Playwright ATLAS-007. Décision attendue : réception Morris. Statut : livré, non réceptionné. NO RELEASE. NOT ADOPTED.
 
 ## ÉTAT PRÉCÉDENT — 24/12/2026 — Candidat DEV du macro-lot B
 

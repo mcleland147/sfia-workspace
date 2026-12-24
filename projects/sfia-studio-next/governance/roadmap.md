@@ -1,8 +1,8 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 24/12/2026 — finalisation DEV du macro-lot B
+## Checkpoint courant — 24/12/2026 — candidat B livré en RECETTE
 
-**MACRO-LOT B — FINALIZATION CANDIDATE / NOT ACCEPTED.** GO Morris du 24/12/2026. Branche `fix/next-ml5-consolidation-b`, base `main@51430bafe96396b793c6362a57f058098d5809cf`. Le nom du projet créé, ou l’absence de projet, est désormais transmis dans le contexte propriétaire de Nora. Les questions déterminantes restent visibles malgré le plafond de huit. Les identités des révisions documentaires conservées sont transmises pour une comparaison. LIVE DEV : S1 a restitué « Atelier Boréal ML5B » ; S3 a comparé deux révisions sans écriture ; une lecture partielle puis sa continuation ont été déclarées. Le modèle appliqué reste UNVERIFIED, sujet C. ATLAS-005 historique non clôturée. Réception Morris non prononcée. Macro-lot C non ouvert. N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+**MACRO-LOT B — FINAL CANDIDATE PUBLISHED AND DEPLOYED / NOT ACCEPTED.** GO Morris du 24/12/2026. SHA de construction `f5bad9aceef22a16af841a0abbe5e08db0cfe3e4`, arbre web `dbe1672aada057e42f14708aab5bbd560c6d8a66`. DEV :3100 build `_4tgF4Z9ImQUzQq458kRd`. RECETTE :3200 build `hgee7tsvleRsl_yKL1S81`. Manifeste `exploitation/manifestes/ml5-b-finalization-recette-manifest-20261224.md`. Le nom du projet créé est transmis à Nora. Les questions déterminantes restent visibles. LIVE DEV a restitué le nom du projet, comparé deux révisions sans écriture, et déclaré une lecture partielle puis sa continuation. Le modèle appliqué reste UNVERIFIED, sujet C. ATLAS-005 historique non clôturée. Réception Morris non prononcée. Macro-lot C non ouvert. N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 
 ## Checkpoint précédent — 24/12/2026 — candidat DEV du macro-lot B
 
