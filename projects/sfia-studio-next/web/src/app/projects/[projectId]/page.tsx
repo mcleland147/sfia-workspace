@@ -323,6 +323,17 @@ export default function ProjectPage() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [documents, setDocuments] = useState<Doc[]>([]);
   const [knowledge, setKnowledge] = useState<Knowledge | null>(null);
+  const [cognitiveQuestions, setCognitiveQuestions] = useState<
+    Array<{
+      id: string;
+      workId: string;
+      text: string;
+      status: string;
+      importance: string;
+      workStatus: string;
+      interruptCause: string | null;
+    }>
+  >([]);
   const [journalDecisions, setJournalDecisions] = useState<JournalDecision[]>([]);
   const [journalRestrictions, setJournalRestrictions] = useState<JournalRestriction[]>([]);
   const [journalSources, setJournalSources] = useState<JournalSourceLink[]>([]);
@@ -2125,6 +2136,15 @@ export default function ProjectPage() {
           messages?: Msg[];
           documents?: Doc[];
           knowledge?: Knowledge | null;
+          cognitiveQuestions?: Array<{
+            id: string;
+            workId: string;
+            text: string;
+            status: string;
+            importance: string;
+            workStatus: string;
+            interruptCause: string | null;
+          }>;
           activity?: ActivitySnapshot | null;
         };
         if (!stillApplicable()) return;
@@ -2132,6 +2152,7 @@ export default function ProjectPage() {
         if (Array.isArray(pj.messages)) setMessages(pj.messages);
         if (Array.isArray(pj.documents)) setDocuments(pj.documents);
         if (pj.knowledge !== undefined) setKnowledge(pj.knowledge ?? null);
+        if (Array.isArray(pj.cognitiveQuestions)) setCognitiveQuestions(pj.cognitiveQuestions);
         const hasActivity =
           Object.prototype.hasOwnProperty.call(pj, "activity") && pj.activity != null;
         const applied = activityAfterProjectRead({
@@ -2268,6 +2289,7 @@ export default function ProjectPage() {
       if (!still()) return [];
       setDocuments(pj.documents ?? []);
       setKnowledge(pj.knowledge ?? null);
+      if (Array.isArray(pj.cognitiveQuestions)) setCognitiveQuestions(pj.cognitiveQuestions);
       if (pj.activity) {
         projectActivityRef.current = pj.activity;
         setProjectActivity(pj.activity);
@@ -2594,6 +2616,7 @@ export default function ProjectPage() {
         setChoiceFrozen(true);
       }
       setKnowledge(j.knowledge ?? null);
+      if (Array.isArray(j.cognitiveQuestions)) setCognitiveQuestions(j.cognitiveQuestions);
       setPilotageProjection((j.pilotage as PilotageProjection) ?? null);
       setInitialQualification((j.initialQualification as InitialQualificationProjection) ?? null);
       const loadedActivity = j.activity ?? null;
@@ -2868,6 +2891,7 @@ export default function ProjectPage() {
                 setMessages(rj.messages ?? []);
                 setDocuments(rj.documents ?? []);
                 setKnowledge(rj.knowledge ?? null);
+                if (Array.isArray(rj.cognitiveQuestions)) setCognitiveQuestions(rj.cognitiveQuestions);
                 if (rj.activity) {
                   projectActivityRef.current = rj.activity;
                   setProjectActivity(rj.activity);
@@ -2957,6 +2981,7 @@ export default function ProjectPage() {
         setInitialQualification(j.initialQualification as InitialQualificationProjection);
       }
       setMessages((j.messages ?? []) as Msg[]);
+      if (Array.isArray(j.cognitiveQuestions)) setCognitiveQuestions(j.cognitiveQuestions);
       if (j.activity) {
         projectActivityRef.current = j.activity;
         setProjectActivity(j.activity);
@@ -4445,6 +4470,19 @@ export default function ProjectPage() {
                   </ul>
                 )}
               </div>
+              <div className="fig-inspector-rule" aria-hidden />
+              <p className="fig-inspector-section">Questions du travail en cours</p>
+              <ul className="list-disc pl-4" data-testid="travail-aside-cognitive-questions">
+                {cognitiveQuestions.map((question) => (
+                  <li key={`${question.workId}:${question.id}`} data-testid={`travail-cognitive-question-${question.id}`}>
+                    {question.text}
+                    {question.importance === "DETERMINANT" ? " — déterminante" : ""}
+                  </li>
+                ))}
+              </ul>
+              {cognitiveQuestions.length === 0 ? (
+                <p className="fig-inspector-card-body">Aucune question cognitive ouverte.</p>
+              ) : null}
               <div className="fig-inspector-rule" aria-hidden />
               <p className="fig-inspector-section">Points à clarifier</p>
               <ul className="list-disc pl-4" data-testid="travail-aside-clarifier">
