@@ -24,6 +24,7 @@ const PHASE_FALLBACKS: Array<{ match: RegExp; label: string }> = [
   { match: /^nora\.purpose$/i, label: "Finalité exprimée" },
   { match: /^nora\.mission/i, label: "Mission spécialisée" },
   { match: /^allocation\./i, label: "Allocation cognitive" },
+  { match: /^allocation\.applied$/i, label: "Modèle rapporté par le fournisseur" },
   { match: /^nora\.source\.d4/i, label: "Consultation documentaire" },
   { match: /^nora\.source\.git/i, label: "Consultation Git" },
   { match: /^nora\.source\.web/i, label: "Consultation web publique" },
@@ -1604,6 +1605,9 @@ export function projectActivityPresentation(input: {
   if (missions > 0) factBits.push(`${missions} mission${missions > 1 ? "s" : ""} en cours`);
 
   const allocation = latestCorrelatedAllocation(events);
+  const appliedFact = [...events]
+    .reverse()
+    .find((event) => (event.phase || "").toLowerCase() === "allocation.applied");
   const proposedEffort = detailString(allocation?.detail, "proposedEffort");
   const complementary = complementaryAllocationsFromEvents(events);
   const resources = allocation
@@ -1611,7 +1615,9 @@ export function projectActivityPresentation(input: {
         proposedModel: detailString(allocation.detail, "proposedModel"),
         admittedModel: detailString(allocation.detail, "admittedModel"),
         requestedModel: detailString(allocation.detail, "modelRequested"),
-        appliedModel: detailString(allocation.detail, "modelApplied"),
+        appliedModel:
+          detailString(appliedFact?.detail, "modelApplied") ||
+          detailString(allocation.detail, "modelApplied"),
         effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
         proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
         allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,

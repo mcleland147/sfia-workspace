@@ -2271,6 +2271,37 @@ export async function runNoraCognitiveTurn(
         replyUsesDurableIncorporation =
           reply.usage?.provenance !== "substituted-accounting";
       }
+      const appliedModel = (reply.modelApplied || "").trim();
+      if (
+        appliedModel &&
+        appliedModel !== "UNVERIFIED" &&
+        input.conversationId &&
+        input.turnCommandId
+      ) {
+        try {
+          const { appendActivityEvent } = await import("./activity-projection");
+          await appendActivityEvent({
+            conversationId: input.conversationId,
+            turnCommandId: input.turnCommandId,
+            ownerPilotId: input.pilotId,
+            generationId: reply.generationId,
+            phase: "allocation.applied",
+            nature: "OBSERVED",
+            status: "COMPLETED",
+            summary: `Modèle rapporté par le fournisseur ${appliedModel}`,
+            detail: {
+              version: 1,
+              workId: work.id,
+              actor: "STUDIO",
+              modelApplied: appliedModel,
+              admittedModel: policy.modelRequested,
+              admittedEffort: policy.effortRequested,
+            },
+          });
+        } catch {
+          /* applied-model fact must not block the invocation */
+        }
+      }
       const observedProposal = reply.qualification?.proposedCognitiveModel ?? null;
       const observedEffort = reply.qualification?.proposedCognitiveEffort ?? null;
       if ((observedProposal || observedEffort) && input.conversationId && input.turnCommandId) {
