@@ -1,6 +1,14 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 23/12/2026 — réception finale du macro-lot A et GO d’intégration
+## Checkpoint courant — 24/12/2026 — macro-lot B, candidat DEV
+
+**MACRO-LOT B — DEV CANDIDATE / NOT ACCEPTED.** ATLAS-005 reste une réserve historique RECETTE : le rejeu n’a pas recopié les données Atlas vers DEV. Sur DEV, une consultation en lecture seule de deux révisions StockTrack a restitué les changements RM-02 et REC-03 sans prétendre que le texte était indisponible, et sans nouvelle révision. ATLAS-018 non rejouée. ATLAS-002 : une admission Terra a été observée comme maintien d’un travail déjà alloué, pas comme nouvelle proposition de ce tour. ATLAS-003/008 : lecture V2 complète observée sur DEV. RECETTE inchangée.
+
+## Checkpoint précédent — 24/12/2026 — intégration du macro-lot A
+
+**MACRO-LOT A — MERGED ON MAIN** via PR #714, `main@51430baf`. Le checkpoint du 23/12 reste l’historique de réception.
+
+## Checkpoint précédent — 23/12/2026 — réception finale du macro-lot A et GO d’intégration
 
 **MACRO-LOT A — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Réception finale RECETTE et accord explicite de Morris le 23/12/2026 (« c'est good je valide », puis GO d'intégration). Le périmètre reçu est le runtime construit sur `1aa496310009f208c995245c77d03e225379da78`, arbre web `601e5a8c49ab6d0ba83453c2a7958a954bab2de9`, build RECETTE rapporté `jSjfPBdOmRG3eTzHw-2J9` (:3200, schéma 033), sur la branche `fix/next-ml5-consolidation-a` à `97666e5ffbeb9bb92d9dfba08bc794e3453e05ff` avant cette consolidation. Base main observée `a0f13d4ed805bed14b976f136f99fcaa4e52e417`. [Handoff technique figé](https://github.com/mcleland147/sfia-workspace/blob/4467193f9e6a20709f0830ec33de0a9c38def40f/sfia-review-handoff/latest-chatgpt-review.md), blob `a3ecb839250470e1290524dfc590e476fb502cef` ; manifeste final `exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md`. Identités runtime rapportées par Cursor, réception visuelle LIVE par Morris ; aucune nouvelle observation runtime instrumentée par ChatGPT.
  

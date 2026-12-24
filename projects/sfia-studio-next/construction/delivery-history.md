@@ -1,4 +1,12 @@
-## ÉTAT COURANT — 23/12/2026 — Titres métier de l'activité Nora
+## ÉTAT COURANT — 24/12/2026 — Candidat DEV du macro-lot B
+
+Branche `fix/next-ml5-consolidation-b`. Base `main@51430bafe96396b793c6362a57f058098d5809cf`. Candidat DEV uniquement. RECETTE non modifiée. B non réceptionné. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — Intégration du macro-lot A
+
+PR #714 mergée sur `main@51430bafe96396b793c6362a57f058098d5809cf`. CI pré-merge `51364381895` SUCCESS. CI post-merge `51365330481` SUCCESS. Handoff `24d0c1b849a9fc6fdfc3020ce19a62ca0cc6082f`.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — Titres métier de l'activité Nora
 
 delivery_id ML5-A-BUSINESS-TITLES-RECETTE-20261223. SHA de construction `1aa496310009f208c995245c77d03e225379da78`, arbre web `601e5a8c49ab6d0ba83453c2a7958a954bab2de9`. DEV build `dabUsEfqBjQ1jvHsNiAo_`. RECETTE build de construction `jSjfPBdOmRG3eTzHw-2J9`. Manifeste `exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md`. Le handoff constate le SHA documentaire servi. NO RELEASE. NOT ADOPTED.
 

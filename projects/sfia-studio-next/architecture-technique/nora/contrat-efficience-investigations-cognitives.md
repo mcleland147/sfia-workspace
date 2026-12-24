@@ -20,7 +20,11 @@ Morris autorise, pour ce candidat DEV, 100 appels Git, 50 lectures internes et 3
 
 # SFIA Studio Next — Contrat de transformation : efficience des investigations cognitives
 
-## État courant — 08/12/2026 — consultation et délégation
+## État courant — 24/12/2026 — mode d’investigation LIVE
+
+Le mode `TARGETED|EXHAUSTIVE|OPEN` est de nouveau porté par la sortie structurée LIVE et persisté sur le travail cognitif. Les budgets de consultation restent inchangés. Candidat DEV du macro-lot B, non réceptionné.
+
+## État précédent — 08/12/2026 — consultation et délégation
 
 Acquis à 7d4e83af : 100 appels Git, 50 internes, 300 000 caractères partagés sur chaque profil opérationnel, D4 défaut/max 64 000 caractères avec pagination ; 32 tours SDK, contexte récent 12 000 tokens, seuils 1M/2M/120, réserve 12 000 et TEST_BOUNDARY distinct inchangés. Usage d'un seul côté PARTIAL et incertitude antérieure conservée sur le chemin restitution ; rejeu DUPLICATE testé. Git textuel reste 8 000 caractères sans offset à ce SHA. Morris confirme le 08/12 les trois tests naturels de réception du candidat [7d4e83af](https://github.com/mcleland147/sfia-workspace/commit/7d4e83afb91c42eef13a8162c72d16ac29a07ce1) (investigation Git, documents internes dont une révision longue, Exécuter puis Non). Réception fonctionnelle ciblée avec réserves. [Handoff 92372e8a](https://github.com/mcleland147/sfia-workspace/blob/92372e8aeb906173850fbf1145356de9f97532e8/sfia-review-handoff/latest-chatgpt-review.md), blob 03888ee59fdde6dac0f5a8b8e74b3c7d6253d593, et diff distant vérifiés. Les résultats techniques restent rapportés par Cursor, pas réexécutés par ChatGPT ; aucune preuve de dispatch ni clôture globale N05.
 

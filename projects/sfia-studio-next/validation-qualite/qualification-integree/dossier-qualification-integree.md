@@ -1,6 +1,14 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 23/12/2026 — réception finale du macro-lot A et GO d’intégration
+## ÉTAT COURANT — 24/12/2026 — candidat DEV du macro-lot B
+
+**MACRO-LOT B — DEV CANDIDATE / NOT ACCEPTED.** Construction corrective après diagnostic `f517bd17bef6b42b37eeef6f8252767179422797`. DEV seul. RECETTE non redéployée. Réserves portées : ATLAS-018 non rejouée ; modèle appliqué toujours non attesté, hors C ; une demande simple LIVE n’a pas restitué le nom de projet pourtant affiché ; ATLAS-005 historique non rejouée sur les données RECETTE. N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — intégration du macro-lot A
+
+**MACRO-LOT A — MERGED ON MAIN.** PR #714, `main@51430bafe96396b793c6362a57f058098d5809cf`, CI pré-merge `51364381895` SUCCESS, CI post-merge `51365330481` SUCCESS. Le bloc du 23/12 reste l’historique de réception.
+
+## ÉTAT PRÉCÉDENT — 23/12/2026 — réception finale du macro-lot A et GO d’intégration
 
 **MACRO-LOT A — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Réception finale RECETTE et accord explicite de Morris le 23/12/2026 (« c'est good je valide », puis GO d'intégration). Le périmètre reçu est le runtime construit sur `1aa496310009f208c995245c77d03e225379da78`, arbre web `601e5a8c49ab6d0ba83453c2a7958a954bab2de9`, build RECETTE rapporté `jSjfPBdOmRG3eTzHw-2J9` (:3200, schéma 033), sur la branche `fix/next-ml5-consolidation-a` à `97666e5ffbeb9bb92d9dfba08bc794e3453e05ff` avant cette consolidation. Base main observée `a0f13d4ed805bed14b976f136f99fcaa4e52e417`. [Handoff technique figé](https://github.com/mcleland147/sfia-workspace/blob/4467193f9e6a20709f0830ec33de0a9c38def40f/sfia-review-handoff/latest-chatgpt-review.md), blob `a3ecb839250470e1290524dfc590e476fb502cef` ; manifeste final `exploitation/manifestes/ml5-a-business-titles-recette-manifest-20261223.md`. Identités runtime rapportées par Cursor, réception visuelle LIVE par Morris ; aucune nouvelle observation runtime instrumentée par ChatGPT.
  

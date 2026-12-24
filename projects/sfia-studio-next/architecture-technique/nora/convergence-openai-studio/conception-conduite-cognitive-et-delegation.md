@@ -1,5 +1,9 @@
 # SFIA Studio Next — Conception de la conduite cognitive et de la délégation
 
+## État courant — 24/12/2026 — contrat LIVE du macro-lot B
+
+Le schéma réellement utilisé par la frontière fournisseur LIVE porte à nouveau `proposedCognitiveModel`, `proposedCognitiveEffort`, `investigationMode`, `determiningQuestions` et `remainingWorkItems`. Le schéma LIVE n’est pas remplacé par le schéma générique complet : `visualComposition` et les champs serveur restent omis. Une clarification seule n’est plus convertie en question déterminante. Un `CONTINUE` sans changement d’allocation admis n’ouvre pas de nouveau segment : le Runner tient déjà la boucle d’outils. Candidat DEV, non réceptionné.
+
 ## Évolution de cible validée — 08/12/2026
 
 Morris valide la solution C bornée : Nora + un seul spécialiste actif simultanément, missions successives possibles, Runners natifs Agents SDK indépendants dans le même tour, registre volatile, lecture seule et droits existants, consolidation par Nora seule, protection et persistance principale communes. Perte du résultat intermédiaire non consolidé au crash acceptée si acquis durables et consommations certaines/incertaines protégés. Pas de nouvelle DB, worker, orchestration générale, UI, mémoire, refonte D7/FinOps ni reprise autonome enfant. Approche A de confirmation inchangée ; pas de nouveau gate humain. STOP si complexité structurante non couverte.
