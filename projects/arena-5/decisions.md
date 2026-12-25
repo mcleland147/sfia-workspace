@@ -17,7 +17,7 @@
 
 ## À décider ou à confirmer
 
-- **R2 — Paiements.** Confirmer les délais avec Karim. Une seule modification en attente est proposée. Trancher le traitement des paiements tardifs.
+- **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
 - **R3 — Notifications.** Le rappel trois heures avant est une proposition. Définir les canaux essentiels, les réservations tardives et les clients sans compte.
 - **R4 — Accès.** Confirmer le compte obligatoire en autonomie, facultatif au téléphone, et le rapprochement avec les réservations déjà saisies.
 - **R5 — Offre.** Comparer les coûts initiaux et récurrents des scénarios, isoler les acomptes et faire arbitrer Karim.

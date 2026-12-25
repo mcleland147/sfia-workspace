@@ -8,7 +8,7 @@ Karim gère trois terrains de foot à cinq. Il veut éviter les doubles réserva
 
 1. [Entretiens métier](01-cadrage/entretiens.md) — synthèse des échanges avec Karim et des précisions ultérieures.
 2. [Cadrage validé et processus actuel](01-cadrage/cadrage.md) — objectifs, périmètres, contraintes et exclusions.
-3. [Conception fonctionnelle v0.2](02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md) — modèle, parcours, habilitations, paiements, notifications et 20 cas de recette.
+3. [Conception fonctionnelle v0.2](02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md) — modèle, parcours, habilitations, paiements, notifications et 23 cas de recette.
 4. [Décisions et réserves](decisions.md) — statut des arbitrages et reprise du travail.
 
 ## Point de reprise

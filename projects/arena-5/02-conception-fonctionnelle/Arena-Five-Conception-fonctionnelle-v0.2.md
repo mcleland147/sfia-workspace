@@ -60,7 +60,7 @@ Trois terrains identiques. Départs à l’heure pleine. Chaque heure doit être
 1. Le personnel ou le client habilité choisit une durée et un terrain disponible. Le personnel identifie le réservataire par son prénom et son téléphone.
 2. À la confirmation, vérifier à nouveau toutes les heures demandées. En cas de conflit, refuser la demande entière et proposer une autre disponibilité.
 3. Sans acompte requis, confirmer immédiatement. Si un acompte est requis, appliquer le délai ci-dessous. Paiement à distance uniquement par carte.
-4. Si le paiement aboutit à temps, confirmer. À l’expiration, libérer les heures. Un paiement tardif ne doit jamais provoquer de double réservation. Son traitement reste à préciser.
+4. Si le paiement aboutit à temps, confirmer. À l’expiration, libérer les heures. Si un versement est effectué après expiration, déclencher automatiquement son remboursement intégral sans réactiver la demande. Pour un déplacement expiré, conserver la réservation initiale. Vérifier l’heure effective du paiement si seule la confirmation bancaire arrive en retard.
 5. À l’accueil, enregistrer chaque versement en carte ou espèces. Le solde correspond au tarif diminué des sommes déjà encaissées et non remboursées. Distinguer une somme conservée après annulation d’un solde à réclamer pour un match.
 
 **Délai de paiement de l’acompte à distance.** Proposition validée par le pilote, à présenter à Karim. Le temps restant est calculé à la demande. Le délai accordé reste fixe, même si le client franchit ensuite un seuil.
@@ -86,7 +86,7 @@ Le délai normal est de 24 h avant le début, sauf dérogation. Vérifier la dis
 
 - Du vendredi à 19 h vers le lundi à 15 h, avec 20 € versés, le nouveau solde est de 40 €.
 - Du lundi à 15 h vers le samedi à 19 h, si l’acompte devient exigible, conserver le lundi et retenir le samedi pendant le délai applicable au nouveau créneau. Paiement réussi, confirmer le samedi et libérer le lundi. Sinon, libérer uniquement le samedi.
-- Une seule modification en attente par réservation est proposée pour limiter l’immobilisation de plusieurs terrains.
+- Autoriser une seule modification en attente par réservation. Refuser toute deuxième demande simultanée sans retenir un autre terrain ni prolonger le délai initial.
 
 ### Annuler ou immobiliser un terrain
 
@@ -161,13 +161,16 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-18 | Match vendredi à 19 h avec acompte. Demandes indépendantes à 18 h, 18 h 15 et 18 h 30 | Délai de 30 minutes. Échéances respectives à 18 h 30, 18 h 45 et 19 h. |
 | CA-19 | Même match. Demandes indépendantes à 18 h 31 et 18 h 50 | Délai de 10 minutes. Échéances à 18 h 41 et 19 h. |
 | CA-20 | Même match. Demande à 18 h 51 | Aucun créneau retenu à distance. À l’accueil, si le terrain est libre, encaisser sur place et confirmer immédiatement. |
+| CA-21 | Après expiration, un acompte de 20 € est payé alors que le créneau a été réattribué. | Déclencher automatiquement le remboursement de 20 €. La demande reste expirée et la nouvelle réservation est préservée. |
+| CA-22 | Un déplacement du lundi au samedi expire avant le paiement effectif. | Rembourser automatiquement le versement tardif. Le lundi reste confirmé et le samedi ne revient pas au demandeur. |
+| CA-23 | Une modification attend un acompte. Le client demande un autre déplacement. | Refuser la deuxième demande sans bloquer de créneau supplémentaire. La première échéance reste inchangée. |
 
 ## 8. Revue de sortie et réserves
 
 | Réserve | Recommandation ou décision attendue | Échéance |
 |---|---|---|
 | R1 · Droits et journal | Consultation globale en lecture seule pour tout le personnel. Voir § 5 et CA-15 à CA-17. | Levée par le pilote |
-| R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Restent le paiement tardif et la limitation à une modification en attente. | Avant engagement du module |
+| R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Le pilote a retenu le remboursement automatique des versements tardifs et une seule modification en attente (CA-21 à CA-23). | Avant engagement du module |
 | R3 · Communications | Fixer l’heure du rappel le jour même, les canaux des messages essentiels et le traitement des clients sans compte. | Avant chiffrage ferme des envois |
 | R4 · Accès client | Confirmer le compte obligatoire en autonomie et le rapprochement avec les réservations déjà saisies par le personnel. | Avant engagement de B |
 | R5 · Offre | Comparer A, B et l’option d’acompte, en séparant coûts initiaux et récurrents. Karim arbitre le périmètre. | Avant engagement commercial |
