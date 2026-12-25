@@ -63,13 +63,13 @@ Trois terrains identiques. Départs à l’heure pleine. Chaque heure doit être
 4. Si le paiement aboutit à temps, confirmer. À l’expiration, libérer les heures. Un paiement tardif ne doit jamais provoquer de double réservation. Son traitement reste à préciser.
 5. À l’accueil, enregistrer chaque versement en carte ou espèces. Le solde correspond au tarif diminué des sommes déjà encaissées et non remboursées. Distinguer une somme conservée après annulation d’un solde à réclamer pour un match.
 
-**Délai de paiement de l’acompte à distance.** Le temps restant est calculé à la demande. Le délai accordé reste fixe, même si le client franchit ensuite un seuil.
+**Délai de paiement de l’acompte à distance.** Proposition validée par le pilote, à présenter à Karim. Le temps restant est calculé à la demande. Le délai accordé reste fixe, même si le client franchit ensuite un seuil.
 
 | Temps restant avant le début | Délai accordé |
 |---|---|
 | 30 minutes ou plus, y compris entre 30 et 60 minutes | 30 minutes |
-| De 5 minutes incluses à moins de 30 minutes | 5 minutes |
-| Moins de 5 minutes | Accueil uniquement, sans blocage en ligne |
+| De 10 minutes incluses à moins de 30 minutes | 10 minutes |
+| Moins de 10 minutes | Accueil uniquement. Si le terrain est libre, encaissement sur place et confirmation immédiate, sans blocage provisoire en ligne. |
 
 | Élément | États utiles et transitions |
 |---|---|
@@ -159,15 +159,15 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-16 | Le gérant ou un collaborateur tente de modifier ou de supprimer une entrée du journal. | Les deux actions sont refusées. Une correction métier autorisée ajoute une entrée sans altérer l’original. |
 | CA-17 | Un client tente de consulter le journal global. | L’accès est refusé. Le client conserve la consultation de ses propres réservations. |
 | CA-18 | Match vendredi à 19 h avec acompte. Demandes indépendantes à 18 h, 18 h 15 et 18 h 30 | Délai de 30 minutes. Échéances respectives à 18 h 30, 18 h 45 et 19 h. |
-| CA-19 | Même match. Demandes indépendantes à 18 h 31 et 18 h 55 | Délai de 5 minutes. Échéances à 18 h 36 et 19 h. |
-| CA-20 | Même match. Demande à 18 h 56 | Orientation vers l’accueil. Aucun créneau retenu à distance. |
+| CA-19 | Même match. Demandes indépendantes à 18 h 31 et 18 h 50 | Délai de 10 minutes. Échéances à 18 h 41 et 19 h. |
+| CA-20 | Même match. Demande à 18 h 51 | Aucun créneau retenu à distance. À l’accueil, si le terrain est libre, encaisser sur place et confirmer immédiatement. |
 
 ## 8. Revue de sortie et réserves
 
 | Réserve | Recommandation ou décision attendue | Échéance |
 |---|---|---|
 | R1 · Droits et journal | Consultation globale en lecture seule pour tout le personnel. Voir § 5 et CA-15 à CA-17. | Levée par le pilote |
-| R2 · Acompte | Délais validés (CA-18 à CA-20). Restent le paiement tardif et la limitation à une modification en attente. | Avant engagement du module |
+| R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Restent le paiement tardif et la limitation à une modification en attente. | Avant engagement du module |
 | R3 · Communications | Fixer l’heure du rappel le jour même, les canaux des messages essentiels et le traitement des clients sans compte. | Avant chiffrage ferme des envois |
 | R4 · Accès client | Confirmer le compte obligatoire en autonomie et le rapprochement avec les réservations déjà saisies par le personnel. | Avant engagement de B |
 | R5 · Offre | Comparer A, B et l’option d’acompte, en séparant coûts initiaux et récurrents. Karim arbitre le périmètre. | Avant engagement commercial |
