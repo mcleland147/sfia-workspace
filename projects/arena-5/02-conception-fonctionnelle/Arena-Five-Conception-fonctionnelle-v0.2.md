@@ -126,6 +126,12 @@ Pour un client sans compte, le numéro renseigné sert de destinataire par défa
 
 Pour le scénario B, l’orientation proposée prévoit la création d’un compte, la connexion et la récupération autonome de l’accès. Recueillir et vérifier l’e-mail et le téléphone. Aucun besoin d’adresse postale identifié.
 
+**Rattachement du compte à la fiche client — option B validée par le pilote.** À l’inscription, vérifier le numéro par SMS puis rechercher une fiche existante. Le code SMS confirme le contrôle actuel du numéro. À lui seul, il ne prouve pas que les réservations antérieures appartiennent au titulaire.
+
+- Si aucune fiche ne correspond, créer une fiche et la rattacher au compte.
+- Si l’identité et l’appartenance des réservations sont vérifiées sans ambiguïté, rattacher automatiquement le compte à la fiche existante. Afficher ses réservations passées et à venir sans les dupliquer.
+- Si le numéro est partagé, réattribué ou associé à plusieurs fiches, ou si un doute subsiste, suspendre le rattachement et demander une vérification au personnel. Ne révéler aucune réservation antérieure avant validation.
+
 Le client choisit e-mail, SMS ou les deux pour ses rappels. Le lien du message ouvre la réservation concernée après contrôle d’accès. L’espace personnel affiche toujours le dernier état connu, même si le message n’arrive pas.
 
 | Déclencheur | Comportement |
@@ -176,6 +182,8 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-27 | Appel sans compte ni e-mail, numéro nouveau, aucun acompte | Le personnel saisit le prénom et le numéro. La confirmation part automatiquement par SMS et les rappels futurs sont programmés. |
 | CA-28 | Appel pour un créneau soumis à acompte | Le SMS contient le lien et l’échéance. Le SMS de confirmation suit le règlement dans le délai. |
 | CA-29 | Un habitué rappelle avec son numéro | Après vérification, le personnel réutilise sa fiche. Les deux réservations figurent dans son historique sans création de doublon. |
+| CA-30 | Un habitué crée son compte. Son numéro et son identité sont vérifiés. Sa fiche comporte cinq réservations passées et deux à venir dont il est le réservataire. | Le compte est rattaché à la fiche existante. Les sept réservations sont visibles une seule fois. |
+| CA-31 | Le code SMS est valide mais le numéro correspond à deux clients ou l’appartenance des réservations reste incertaine. | Aucun rattachement automatique et aucune divulgation. Après contrôle du personnel, seules les réservations du titulaire vérifié sont accessibles. |
 
 ## 8. Revue de sortie et réserves
 
@@ -184,7 +192,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | R1 · Droits et journal | Consultation globale en lecture seule pour tout le personnel. Voir § 5 et CA-15 à CA-17. | Levée par le pilote |
 | R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Le pilote a retenu le remboursement automatique des versements tardifs et une seule modification en attente (CA-21 à CA-23). | Avant engagement du module |
 | R3 · Communications | Horaires validés (CA-24 à CA-26). SMS sans compte validés. Préciser les canaux des messages essentiels pour les comptes en ligne. | Avant chiffrage ferme des envois |
-| R4 · Accès client | Confirmer le compte obligatoire en autonomie et le rapprochement avec les réservations déjà saisies par le personnel. | Avant engagement de B |
+| R4 · Accès client | Rattachement vérifié validé (CA-30 et CA-31). Préciser les éléments de vérification au-delà du SMS et confirmer si le compte est obligatoire en autonomie. | Avant engagement de B |
 | R5 · Offre | Comparer A, B et l’option d’acompte, en séparant coûts initiaux et récurrents. Karim arbitre le périmètre. | Avant engagement commercial |
 
 **Verdict proposé.** La conception permet d’étudier les frontières entre planning, réservations, paiements, droits et notifications. Le cycle 02 reste soumis à validation. Le cycle 03 n’est pas ouvert. Un conflit non résolu sur les droits, les encaissements ou le périmètre doit être soumis au pilote avant tout engagement sur la partie concernée.
