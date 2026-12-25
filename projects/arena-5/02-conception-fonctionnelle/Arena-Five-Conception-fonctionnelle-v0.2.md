@@ -1,11 +1,11 @@
 # Arena Five | Conception fonctionnelle
 
 **Version 0.2 · 24 décembre 2026 · SFIA v2.6 · Cycle 02 · Profil Standard**  
-Exercice de pilotage assisté par IA · Revue de sortie soumise au pilote
+Exercice de pilotage assisté par IA · Passage au cycle 03 avec réserves R2 et R5
 
 ## 1. Décision à prendre
 
-Le socle interne peut servir de base à l’étude de l’architecture fonctionnelle. Le pilote doit encore accepter les réserves de la section 8 ou les trancher. Karim choisira le périmètre commercial après comparaison des devis.
+Le socle interne peut servir de base à l’étude de l’architecture fonctionnelle. Les réserves commerciales R2 et R5 sont reportées à la restitution. Karim choisira le périmètre commercial après comparaison des devis.
 
 **Objectif métier.** Karim et son collègue doivent pouvoir gérer les mêmes disponibilités depuis le téléphone et l’ordinateur d’accueil, sans double réservation. Les clients habitués peuvent continuer à appeler. La réservation autonome et les rappels doivent réduire les sollicitations et les absences.
 
@@ -38,7 +38,7 @@ erDiagram
 - Une réservation a un réservataire et couvre une ou deux heures consécutives du même terrain. Plusieurs réservations peuvent figurer dans l’historique d’un créneau. Une seule peut l’occuper à un instant donné.
 - La saisie interne est facultative pour une réservation en ligne. L’auteur de la saisie et le client bénéficiaire sont deux personnes potentiellement différentes.
 - Un paiement est rattaché à une réservation. Plusieurs joueurs peuvent régler le même match sans devenir chacun réservataire.
-- Le compte client, le journal des actions et les notifications sont décrits séparément. La proposition prévoit un compte pour réserver en autonomie et la possibilité de rester sans compte au téléphone.
+- Le compte client, le journal des actions et les notifications sont décrits séparément. Le compte est obligatoire pour réserver en autonomie et facultatif au téléphone ou à l’accueil.
 
 ## 3. Planning et prix
 
@@ -124,12 +124,12 @@ Une réservation annulée sur un terrain bloqué ne rend pas le créneau réserv
 
 Pour un client sans compte, le numéro renseigné sert de destinataire par défaut des SMS automatiques. Si un acompte est exigé, envoyer le lien de paiement et l’échéance, puis la confirmation après paiement dans le délai. Sinon, envoyer la confirmation dès l’enregistrement. Appliquer les rappels encore à venir. Aucun compte ni installation nécessaires.
 
-Pour le scénario B, l’orientation proposée prévoit la création d’un compte, la connexion et la récupération autonome de l’accès. Recueillir et vérifier l’e-mail et le téléphone. Aucun besoin d’adresse postale identifié.
+La réservation en autonomie exige un compte avec connexion et récupération d’accès. Recueillir et vérifier l’e-mail et le téléphone. Aucun besoin d’adresse postale identifié.
 
 **Rattachement du compte à la fiche client — option B validée par le pilote.** À l’inscription, vérifier le numéro par SMS puis rechercher une fiche existante. Le code SMS confirme le contrôle actuel du numéro. À lui seul, il ne prouve pas que les réservations antérieures appartiennent au titulaire.
 
 - Si aucune fiche ne correspond, créer une fiche et la rattacher au compte.
-- Si l’identité et l’appartenance des réservations sont vérifiées sans ambiguïté, rattacher automatiquement le compte à la fiche existante. Afficher ses réservations passées et à venir sans les dupliquer.
+- Après vérification du téléphone par SMS et contrôle d’une référence de réservation antérieure, si le rapprochement est sans ambiguïté, rattacher automatiquement le compte à la fiche existante. Afficher ses réservations passées et à venir sans les dupliquer.
 - Si le numéro est partagé, réattribué ou associé à plusieurs fiches, ou si un doute subsiste, suspendre le rattachement et demander une vérification au personnel. Ne révéler aucune réservation antérieure avant validation.
 
 **Changement de numéro.** La fiche conserve un identifiant permanent, indépendant du téléphone. Les réservations passées et futures restent rattachées à cette fiche.
@@ -137,7 +137,7 @@ Pour le scénario B, l’orientation proposée prévoit la création d’un comp
 - Avec compte, le client se réauthentifie puis valide son nouveau numéro par SMS. Après validation, les futurs SMS utilisent le nouveau numéro, y compris les rappels déjà planifiés.
 - Sans compte et avec un ancien numéro, le personnel recherche la fiche et contrôle l’identité et le lien avec les réservations. Si la vérification aboutit, il actualise le numéro, rattache la fiche au compte créé et journalise son intervention. Si le doute persiste, aucune modification ni divulgation.
 
-Le client choisit e-mail, SMS ou les deux pour ses rappels. Le lien du message ouvre la réservation concernée après contrôle d’accès. L’espace personnel affiche toujours le dernier état connu, même si le message n’arrive pas.
+Pour un client inscrit, envoyer les confirmations courantes par e-mail et les annulations imputables au centre par SMS et e-mail. Le client choisit e-mail, SMS ou les deux pour ses rappels. Le lien du message ouvre la réservation concernée après contrôle d’accès. L’espace personnel affiche toujours le dernier état connu, même si le message n’arrive pas.
 
 | Déclencheur | Comportement |
 |---|---|
@@ -192,6 +192,8 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-32 | Client connecté, réauthentifié et nouveau numéro confirmé par SMS | Identifiant et historique inchangés. Le prochain rappel SMS part au nouveau numéro uniquement. |
 | CA-33 | Client sans compte ayant changé de numéro, puis contrôle concluant par le personnel | Fiche réutilisée, coordonnées mises à jour, rattachement tracé et réservations conservées. |
 | CA-34 | Changement de numéro avec contrôle non concluant | Aucun changement de coordonnées, aucun rattachement ni accès à l’historique pour le demandeur. |
+| CA-35 | Client inscrit ayant choisi les rappels par SMS uniquement | Confirmation courante par e-mail, rappel par SMS et annulation par le centre sur les deux canaux. |
+| CA-36 | Téléphone vérifié, référence ancienne fournie mais incohérente | Aucun historique divulgué. Le personnel doit vérifier le rapprochement. |
 
 ## 8. Revue de sortie et réserves
 
@@ -199,13 +201,13 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 |---|---|---|
 | R1 · Droits et journal | Consultation globale en lecture seule pour tout le personnel. Voir § 5 et CA-15 à CA-17. | Levée par le pilote |
 | R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Le pilote a retenu le remboursement automatique des versements tardifs et une seule modification en attente (CA-21 à CA-23). | Avant engagement du module |
-| R3 · Communications | Horaires validés (CA-24 à CA-26). SMS sans compte validés. Préciser les canaux des messages essentiels pour les comptes en ligne. | Avant chiffrage ferme des envois |
-| R4 · Accès client | Rattachement et changement de numéro validés (CA-30 à CA-34). Préciser les éléments de vérification au-delà du SMS et confirmer si le compte est obligatoire en autonomie. | Avant engagement de B |
+| R3 · Communications | Horaires et canaux retenus selon le § 6. | Levée par le pilote |
+| R4 · Accès client | Compte obligatoire en autonomie, rattachement vérifié et traitement manuel du doute. | Levée par le pilote |
 | R5 · Offre | Comparer A, B et l’option d’acompte, en séparant coûts initiaux et récurrents. Karim arbitre le périmètre. | Avant engagement commercial |
 
-**Verdict proposé.** La conception permet d’étudier les frontières entre planning, réservations, paiements, droits et notifications. Le cycle 02 reste soumis à validation. Le cycle 03 n’est pas ouvert. Un conflit non résolu sur les droits, les encaissements ou le périmètre doit être soumis au pilote avant tout engagement sur la partie concernée.
+**Revue du 25 décembre 2026.** La conception permet d’étudier les frontières entre planning, réservations, paiements, droits et notifications. Le pilote autorise le passage au cycle 03 avec R2 et R5 reportées. Un conflit non résolu sur les droits, les encaissements ou le périmètre doit être soumis au pilote avant tout engagement sur la partie concernée.
 
-**Périmètre de revue.** Profil Standard, car le travail formalise les règles métier sans choix d’architecture. Pièces de revue intégrées au présent document — modèle, règles, cas de recette et réserves. Aucune modification du dépôt, aucun mandat Cursor, aucune décision d’architecture ou de mise en production.
+**Périmètre de revue.** Profil Standard, car le travail formalise les règles métier sans choix d’architecture. Pièces de revue intégrées au présent document — modèle, règles, cas de recette et réserves. Documentation locale uniquement, aucun mandat Cursor, aucune décision d’architecture ou de mise en production.
 
 ## Sources
 
