@@ -207,7 +207,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 
 **Revue du 25 décembre 2026.** La conception permet d’étudier les frontières entre planning, réservations, paiements, droits et notifications. Le pilote autorise le passage au cycle 03 avec R2 et R5 reportées. Un conflit non résolu sur les droits, les encaissements ou le périmètre doit être soumis au pilote avant tout engagement sur la partie concernée.
 
-**Périmètre de revue.** Profil Standard, car le travail formalise les règles métier sans choix d’architecture. Pièces de revue intégrées au présent document — modèle, règles, cas de recette et réserves. Documentation locale uniquement, aucun mandat Cursor, aucune décision d’architecture ou de mise en production.
+**Périmètre de revue.** Profil Standard, car le travail formalise les règles métier sans choix d’architecture. Pièces de revue intégrées au présent document — modèle, règles, cas de recette et réserves. Documentation locale au moment de cette revue, transférée le 25 décembre vers GitHub suivant le [journal de décisions](../decisions.md#publication-sur-github). Aucun mandat Cursor, aucune décision d’architecture ou de mise en production.
 
 ## Sources
 

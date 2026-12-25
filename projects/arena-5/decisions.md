@@ -47,3 +47,32 @@ R3 et R4 levées pour la conception. Les confirmations courantes des inscrits pa
 - **R5 — Offre.** Comparer les coûts initiaux et récurrents des scénarios, isoler les acomptes et faire arbitrer Karim.
 
 La [spécification v0.2](02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md) détaille les cas de recette. Le [découpage fonctionnel](03-architecture-fonctionnelle/README.md) est en revue. Aucune décision technique ni réalisation engagée.
+
+## Publication sur GitHub
+
+**25 décembre 2026 — transfert documentaire / Standard — VALIDÉ (autorisation de publication uniquement).** Sur demande explicite du pilote, suivie de son GO après rappel du caractère public du dépôt et du gate Morris, l'exercice est transféré vers `mcleland147/sfia-workspace`, branche `docs/arena-5`, sous `projects/arena-5/`. La branche est dédiée et ne constitue pas un merge dans `main`. Aucun changement de statut métier ou de doctrine. Le transfert remplace le maintien du Git local comme source active.
+
+- **Options :** conserver uniquement le local (historique non accessible sur GitHub), publier seulement le dernier état (perte de consultation distante des jets antérieurs), ou rejouer les 13 commits existants dans leur ordre réel. Le pilote a retenu GitHub ; le transfert conserve les jets historiques pour répondre à la traçabilité demandée. Aucun jet fictif n'a été reconstitué.
+- **Sources :** `main` officiel au commit `9d714b9728afd8a0b5097a42622f162cb8a2211f`, template canonique v2.6, guide de routage, règles et garde-fous, `projects/README.md` (dossier normalement dédié aux projets réels ; exception limitée à cet exercice fictif) ; état local source `e90462a2009ca86a29f8330f6d463df5f481e34d`. L'historique transféré ne couvre que les 13 commits Arena 5 réellement présents. Les six fichiers de l'état importé ont été comparés intégralement avec les sources locales avant la mise à jour des mentions de référentiel ; chaque commit a été contrôlé pour son périmètre de fichiers.
+- **Contrat documentaire de suivi :** écriture limitée au dossier Arena 5 sur cette branche. Conserver un chemin stable par document et la distinction dernier jet/dernière version validée ; journal à chaque évolution ; lecture préalable de Git. Aucun autre projet, outil, doctrine, code, PR, fusion ou synchronisation Notion/CMP. Les jetons, données personnelles et éléments confidentiels sont exclus de ce dépôt public.
+- **Prochaine étape :** reprendre l'arbitrage de la cartographie V1 (dernier jet PROPOSÉ), puis AF-01. La carte globale DAF-03 reste VALIDÉE ; R2/R5 sont toujours à soumettre à Karim (simulation). Cycle 03 : INCOMPLETE. Ce transfert n'est ni une validation applicative ni une promotion de baseline.
+
+### Correspondance des commits historiques
+
+Les identifiants locaux sont conservés comme références historiques. Les dates indiquées sont celles des commits de départ (heure de Paris), les commits GitHub ayant été créés lors du transfert.
+
+| Commit local source | Commit GitHub rejoué | Date et heure source |
+|---|---|---|
+| `3102587` | [`39a8ff5`](https://github.com/mcleland147/sfia-workspace/commit/39a8ff5b92c72612358ccc5837559f9e0489c0d3) | 2026-12-24T18:49:23+01:00 |
+| `1586ccf` | [`7d5d20e`](https://github.com/mcleland147/sfia-workspace/commit/7d5d20e777e41af363d8b41f42639f30795ad7c0) | 2026-12-24T21:58:59+01:00 |
+| `e13cd23` | [`6947a76`](https://github.com/mcleland147/sfia-workspace/commit/6947a764548b55a6b07f1ac69be4f71f77f72d08) | 2026-12-24T22:16:46+01:00 |
+| `3c1e4e5` | [`dc6e829`](https://github.com/mcleland147/sfia-workspace/commit/dc6e829a746f42e13e51e6a00dc786539b00db57) | 2026-12-24T22:17:30+01:00 |
+| `ce76b6e` | [`6d29f76`](https://github.com/mcleland147/sfia-workspace/commit/6d29f76964b7b1223b5304b5044cce97481ac072) | 2026-12-24T22:31:16+01:00 |
+| `1c3857c` | [`2f637c5`](https://github.com/mcleland147/sfia-workspace/commit/2f637c5bb1f85d7e0252197ec3be990d2b259e7e) | 2026-12-25T14:47:58+01:00 |
+| `17871d8` | [`ebb785d`](https://github.com/mcleland147/sfia-workspace/commit/ebb785dc0b1ae38b0a2dd2827c299a2e3c7367e4) | 2026-12-25T15:14:11+01:00 |
+| `b7f4af2` | [`f8dcde6`](https://github.com/mcleland147/sfia-workspace/commit/f8dcde690dfd71153473848b17b6e9770222ffb8) | 2026-12-25T15:17:32+01:00 |
+| `72ed6c2` | [`1e6ea79`](https://github.com/mcleland147/sfia-workspace/commit/1e6ea79819f93fccef003d851f42d2a0cf795e13) | 2026-12-25T15:22:18+01:00 |
+| `1c1aeb3` | [`31177e5`](https://github.com/mcleland147/sfia-workspace/commit/31177e5a5e97f2fb85a48dfe12b15b6e0085059b) | 2026-12-25T16:28:29+01:00 |
+| `ee3517f` | [`f3407c8`](https://github.com/mcleland147/sfia-workspace/commit/f3407c8a8287d3a3cb171bc1ab13808ad5b58a3c) | 2026-12-25T16:37:44+01:00 |
+| `104ed5b` | [`59f29a6`](https://github.com/mcleland147/sfia-workspace/commit/59f29a62d509713b572ce90f5b10d1b66c5a0445) | 2026-12-25T17:26:17+01:00 |
+| `e90462a` | [`9a7c776`](https://github.com/mcleland147/sfia-workspace/commit/9a7c7762bbde9410df2baf6ca7c4796d64173fb4) | 2026-12-25T21:09:27+01:00 |
