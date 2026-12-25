@@ -2,21 +2,20 @@
 
 [Projet](../README.md) · Cycle 03 · 25 décembre 2026 · Profil Standard · Découpage retenu · AF-01 en revue
 
-## Une application, deux espaces, un planning partagé
+## 1. Navigation · Que peut ouvrir chaque utilisateur ?
 
-Dans l’offre B, les trois rôles accèdent au même domaine Planning et réservations. L’offre A conserve uniquement l’espace de gestion.
+Chaque branche relie un espace à ses rubriques. Elles sont accessibles indépendamment après connexion. L’offre A comprend l’espace de gestion. L’offre B y ajoute l’espace client.
 
 ```mermaid
-flowchart TD
-    C["Client"] --> EC["Espace client"]
-    K["Karim, gérant"] --> EG["Espace de gestion"]
-    L["Collaborateur"] --> EG
-    EC --> R["Réserver un terrain"]
-    EC --> M["Mes réservations"]
-    EG --> G["Gérer le planning et les réservations"]
-    R --> P["Planning et réservations partagés"]
-    M --> P
-    G --> P
+flowchart LR
+    C["Espace client"] --- R["Réserver un terrain"]
+    C --- M["Mes réservations"]
+    C --- P["Mes paiements"]
+    C --- A["Mon compte"]
+    G["Espace de gestion · Gérant et collaborateur"] --- F["Planning et réservations"]
+    G --- E["Encaissements et remboursements"]
+    G --- J["Historique des opérations"]
+    G --- T["Paramétrage du centre · Gérant seul"]
 ```
 
 | Rubrique | Actions accessibles |
@@ -30,15 +29,49 @@ flowchart TD
 
 Les rôles internes assistent les clients depuis la gestion. Ils ne donnent aucun accès à leur espace personnel.
 
+## 2. Parcours · Comment le client réserve-t-il un terrain ?
+
+Les flèches indiquent la suite des actions. Le client est connecté et la réservation en ligne est ouverte pour l’horaire demandé.
+
+```mermaid
+flowchart TD
+    A["Ouvrir Réserver un terrain"] --> B["Choisir la date et la durée"]
+    B --> C["Choisir un terrain et un horaire disponibles"]
+    C --> D["Vérifier le prix et valider la demande"]
+    D --> E{"Toutes les heures sont encore libres ?"}
+    E -->|Non| F["Afficher les autres disponibilités sans encaisser"]
+    F --> C
+    E -->|Oui| G{"Acompte requis ?"}
+    G -->|Non| H["Réservation confirmée"]
+    G -->|Oui| I["Créneau retenu pendant le délai de paiement"]
+    I --> K{"Acompte versé à temps ?"}
+    K -->|Oui| H
+    K -->|Non| L["Demande expirée et créneau libéré"]
+```
+
+La réservation confirmée apparaît dans « Mes réservations ». Le client peut la retrouver sans refaire le parcours de création. Le personnel peut saisir une demande par téléphone ou à l’accueil avec les mêmes contrôles de disponibilité.
+
+À moins de dix minutes d’un match soumis à acompte, la proposition prévoit uniquement l’accueil avec encaissement immédiat. Voir la [conception fonctionnelle](../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md).
+
+## 3. Fonctions communes · Comment les deux espaces restent-ils synchronisés ?
+
+Chaque flèche signifie « utilise ». Le schéma montre les deux usages du planning commun.
+
+```mermaid
+flowchart TD
+    C["Espace client"] -->|Consulter les disponibilités et gérer ses réservations| P["Planning et réservations"]
+    G["Espace de gestion"] -->|Gérer toutes les réservations et les blocages| P
+```
+
 **Contrôle croisé à tester.** Le collaborateur bloque le terrain 2 samedi à 16 h. Le client ne peut plus le sélectionner, même si sa vue était déjà ouverte. Après déblocage, si le terrain est libre, le client peut le réserver. Sa réservation apparaît alors dans Mes réservations et dans le planning complet du personnel. Aucun autre client ne voit son identité.
 
-## Question de conception
+### Deux demandes simultanées
 
 Deux personnes voient le terrain 1 libre vendredi à 19 h. Karim le demande pour un habitué au téléphone. Au même moment, un client le sélectionne en ligne. Comment garantir une seule attribution, même si les deux écrans affichaient « disponible » ?
 
 **Règle commune.** Le personnel et les clients passent par le même planning. Une consultation ne bloque rien. Au moment où la demande est enregistrée, le planning vérifie et attribue ensemble toutes les heures demandées. Seule la première attribution réussie ouvre le droit de payer ou de confirmer.
 
-## Responsabilités
+### Responsabilités des trois domaines
 
 | Domaine fonctionnel | Décide ou conserve | Résultat transmis |
 |---|---|---|
@@ -47,24 +80,6 @@ Deux personnes voient le terrain 1 libre vendredi à 19 h. Karim le demande pour
 | Encaissements | Acomptes, règlements individuels, sommes remboursées et solde | Résultat du règlement et montant net encaissé |
 
 Les notifications et le journal accompagnent ces trois domaines. Un échec de SMS ne change pas la validité d’une réservation. Un remboursement en échec ne rouvre pas une réservation annulée. Les accès au journal restent en lecture seule pour le personnel.
-
-## Parcours commun
-
-```mermaid
-flowchart TD
-    A["Personnel au téléphone ou à l’accueil"] --> C["Demande de réservation"]
-    B["Client connecté · offre B"] --> C
-    C --> D{"Le planning peut-il attribuer toutes les heures ?"}
-    D -->|Non| E["Refuser sans encaisser et proposer des disponibilités"]
-    D -->|Oui| F{"Acompte à distance requis ?"}
-    F -->|Non| G["Confirmer la réservation"]
-    F -->|Oui| H["Retenir le créneau et demander le paiement"]
-    H --> I{"Paiement à temps ?"}
-    I -->|Oui| G
-    I -->|Non| J["Expirer la demande et libérer la retenue"]
-```
-
-Le parcours suppose le canal autorisé et les règles de délai appliquées. À moins de dix minutes d’un match soumis à acompte, la proposition prévoit uniquement l’accueil avec encaissement immédiat. Les règles détaillées restent dans la [conception fonctionnelle](../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md).
 
 ## Vérifier le découpage par les exceptions
 
