@@ -130,10 +130,12 @@ Le client choisit e-mail, SMS ou les deux pour ses rappels. Le lien du message o
 | Acompte attendu | Communiquer le montant et l’échéance. Pour une réservation téléphonique, fournir le lien de paiement. |
 | Expiration | Signaler la fin de la retenue. Pour un déplacement expiré, rappeler que le créneau initial reste confirmé. |
 | 48 h avant le match | Rappeler les horaires et la limite d’annulation. Donner accès aux actions encore permises. |
-| Jour du match | Envoyer un rappel avant le début. Heure à définir. |
+| 12 h avant le match | Envoyer le second rappel. Les deux rappels sont programmés entre 8 h et 21 h, heure locale du centre. Si une échéance tombe hors plage, avancer le rappel au dernier 21 h précédent. |
 | Annulation et remboursement | Distinguer la notification d’annulation de la confirmation du remboursement effectif. |
 
-**Garde-fous proposés.** Replanifier les rappels après déplacement, supprimer ceux d’un match annulé et ignorer les échéances déjà passées. Signaler les échecs d’envoi au personnel et permettre une relance. Prévoir le cas d’un client sans compte joignable uniquement par téléphone.
+**Planification.** Recalculer les rappels après déplacement, supprimer ceux d’un match annulé et ignorer les échéances déjà passées après ajustement. À moins de 12 h du match, envoyer uniquement la confirmation. La plage horaire concerne les rappels.
+
+**Proposition.** Signaler les échecs d’envoi au personnel et permettre une relance. Prévoir le cas d’un client sans compte joignable uniquement par téléphone.
 
 ## 7. Critères d’acceptation pour la future recette
 
@@ -152,7 +154,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-09 | Terrain endommagé, réservation avec 20 € versés | Blocage maintenu, réservation annulée, 20 € à rembourser, confirmation de remboursement après succès. |
 | CA-10 | Collaborateur tente une dérogation sans motif puis avec motif | Première action refusée. Seconde tracée et retrouvable par le gérant avec les filtres. |
 | CA-11 | Client ouvre le lien d’une réservation appartenant à un tiers | Aucun détail accessible, aucune modification possible. |
-| CA-12 | Réservation déplacée après le premier rappel | Aucun rappel à l’ancien horaire. Vérifier les échéances futures selon la règle proposée. |
+| CA-12 | Réservation déplacée après le premier rappel | Aucun rappel à l’ancien horaire. Recalculer les échéances futures à partir du nouveau départ. |
 | CA-13 | Collaborateur tente de modifier un tarif | Tarif inchangé. Le gérant peut effectuer cette opération. |
 | CA-14 | Remboursement en échec après annulation | Réservation toujours annulée, aucune fausse confirmation, suivi visible pour le personnel. |
 | CA-15 | Karim est absent. Un collaborateur recherche les remboursements du mois réalisés par Karim. | Le collaborateur retrouve les opérations et consulte leur détail, avec auteur, date, heure, motif et référence. |
@@ -164,6 +166,9 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-21 | Après expiration, un acompte de 20 € est payé alors que le créneau a été réattribué. | Déclencher automatiquement le remboursement de 20 €. La demande reste expirée et la nouvelle réservation est préservée. |
 | CA-22 | Un déplacement du lundi au samedi expire avant le paiement effectif. | Rembourser automatiquement le versement tardif. Le lundi reste confirmé et le samedi ne revient pas au demandeur. |
 | CA-23 | Une modification attend un acompte. Le client demande un autre déplacement. | Refuser la deuxième demande sans bloquer de créneau supplémentaire. La première échéance reste inchangée. |
+| CA-24 | Match samedi à 10 h confirmé le mercredi | Premier rappel jeudi à 10 h. Second rappel vendredi à 21 h au lieu de 22 h. |
+| CA-25 | Match vendredi à 20 h confirmé le mardi | Rappels mercredi à 20 h et vendredi à 8 h. |
+| CA-26 | Match samedi à 10 h confirmé vendredi à 21 h 30 | Confirmation seule. Aucun rattrapage du rappel avancé à 21 h. |
 
 ## 8. Revue de sortie et réserves
 
@@ -171,7 +176,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 |---|---|---|
 | R1 · Droits et journal | Consultation globale en lecture seule pour tout le personnel. Voir § 5 et CA-15 à CA-17. | Levée par le pilote |
 | R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Le pilote a retenu le remboursement automatique des versements tardifs et une seule modification en attente (CA-21 à CA-23). | Avant engagement du module |
-| R3 · Communications | Fixer l’heure du rappel le jour même, les canaux des messages essentiels et le traitement des clients sans compte. | Avant chiffrage ferme des envois |
+| R3 · Communications | Horaires validés (CA-24 à CA-26). Préciser les canaux des messages essentiels et le traitement des clients sans compte. | Avant chiffrage ferme des envois |
 | R4 · Accès client | Confirmer le compte obligatoire en autonomie et le rapprochement avec les réservations déjà saisies par le personnel. | Avant engagement de B |
 | R5 · Offre | Comparer A, B et l’option d’acompte, en séparant coûts initiaux et récurrents. Karim arbitre le périmètre. | Avant engagement commercial |
 
