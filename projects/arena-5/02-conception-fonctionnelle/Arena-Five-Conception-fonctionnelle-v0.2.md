@@ -132,6 +132,11 @@ Pour le scénario B, l’orientation proposée prévoit la création d’un comp
 - Si l’identité et l’appartenance des réservations sont vérifiées sans ambiguïté, rattacher automatiquement le compte à la fiche existante. Afficher ses réservations passées et à venir sans les dupliquer.
 - Si le numéro est partagé, réattribué ou associé à plusieurs fiches, ou si un doute subsiste, suspendre le rattachement et demander une vérification au personnel. Ne révéler aucune réservation antérieure avant validation.
 
+**Changement de numéro.** La fiche conserve un identifiant permanent, indépendant du téléphone. Les réservations passées et futures restent rattachées à cette fiche.
+
+- Avec compte, le client se réauthentifie puis valide son nouveau numéro par SMS. Après validation, les futurs SMS utilisent le nouveau numéro, y compris les rappels déjà planifiés.
+- Sans compte et avec un ancien numéro, le personnel recherche la fiche et contrôle l’identité et le lien avec les réservations. Si la vérification aboutit, il actualise le numéro, rattache la fiche au compte créé et journalise son intervention. Si le doute persiste, aucune modification ni divulgation.
+
 Le client choisit e-mail, SMS ou les deux pour ses rappels. Le lien du message ouvre la réservation concernée après contrôle d’accès. L’espace personnel affiche toujours le dernier état connu, même si le message n’arrive pas.
 
 | Déclencheur | Comportement |
@@ -184,6 +189,9 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-29 | Un habitué rappelle avec son numéro | Après vérification, le personnel réutilise sa fiche. Les deux réservations figurent dans son historique sans création de doublon. |
 | CA-30 | Un habitué crée son compte. Son numéro et son identité sont vérifiés. Sa fiche comporte cinq réservations passées et deux à venir dont il est le réservataire. | Le compte est rattaché à la fiche existante. Les sept réservations sont visibles une seule fois. |
 | CA-31 | Le code SMS est valide mais le numéro correspond à deux clients ou l’appartenance des réservations reste incertaine. | Aucun rattachement automatique et aucune divulgation. Après contrôle du personnel, seules les réservations du titulaire vérifié sont accessibles. |
+| CA-32 | Client connecté, réauthentifié et nouveau numéro confirmé par SMS | Identifiant et historique inchangés. Le prochain rappel SMS part au nouveau numéro uniquement. |
+| CA-33 | Client sans compte ayant changé de numéro, puis contrôle concluant par le personnel | Fiche réutilisée, coordonnées mises à jour, rattachement tracé et réservations conservées. |
+| CA-34 | Changement de numéro avec contrôle non concluant | Aucun changement de coordonnées, aucun rattachement ni accès à l’historique pour le demandeur. |
 
 ## 8. Revue de sortie et réserves
 
@@ -192,7 +200,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | R1 · Droits et journal | Consultation globale en lecture seule pour tout le personnel. Voir § 5 et CA-15 à CA-17. | Levée par le pilote |
 | R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Le pilote a retenu le remboursement automatique des versements tardifs et une seule modification en attente (CA-21 à CA-23). | Avant engagement du module |
 | R3 · Communications | Horaires validés (CA-24 à CA-26). SMS sans compte validés. Préciser les canaux des messages essentiels pour les comptes en ligne. | Avant chiffrage ferme des envois |
-| R4 · Accès client | Rattachement vérifié validé (CA-30 et CA-31). Préciser les éléments de vérification au-delà du SMS et confirmer si le compte est obligatoire en autonomie. | Avant engagement de B |
+| R4 · Accès client | Rattachement et changement de numéro validés (CA-30 à CA-34). Préciser les éléments de vérification au-delà du SMS et confirmer si le compte est obligatoire en autonomie. | Avant engagement de B |
 | R5 · Offre | Comparer A, B et l’option d’acompte, en séparant coûts initiaux et récurrents. Karim arbitre le périmètre. | Avant engagement commercial |
 
 **Verdict proposé.** La conception permet d’étudier les frontières entre planning, réservations, paiements, droits et notifications. Le cycle 02 reste soumis à validation. Le cycle 03 n’est pas ouvert. Un conflit non résolu sur les droits, les encaissements ou le périmètre doit être soumis au pilote avant tout engagement sur la partie concernée.
