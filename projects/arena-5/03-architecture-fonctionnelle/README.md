@@ -2,32 +2,44 @@
 
 [Projet](../README.md) · Cycle 03 · 25 décembre 2026 · Profil Standard · Découpage retenu · AF-01 en revue
 
-## 1. Navigation · Que peut ouvrir chaque utilisateur ?
+## 1. Vue fonctionnelle globale · Une application, deux espaces
 
-Chaque branche relie un espace à ses rubriques. Elles sont accessibles indépendamment après connexion. L’offre A comprend l’espace de gestion. L’offre B y ajoute l’espace client.
+L’offre A comprend l’espace de gestion. L’offre B y ajoute l’espace client. Les deux espaces utilisent le même planning. Le paiement à distance reste une option à chiffrer.
 
 ```mermaid
 flowchart LR
-    C["Espace client"] --- R["Réserver un terrain"]
+    APP["Arena Five"] --- C["Espace client"]
+    APP --- G["Espace de gestion"]
+    C --- R["Réserver un terrain"]
     C --- M["Mes réservations"]
     C --- P["Mes paiements"]
     C --- A["Mon compte"]
-    G["Espace de gestion · Gérant et collaborateur"] --- F["Planning et réservations"]
+    G --- F["Planning et réservations"]
+    G --- U["Fiches clients"]
     G --- E["Encaissements et remboursements"]
     G --- J["Historique des opérations"]
-    G --- T["Paramétrage du centre · Gérant seul"]
+    G --- T["Paramétrage du centre"]
+    style APP fill:#1e293b,stroke:#0f172a,color:#ffffff
+    style C fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style G fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style T fill:#fef3c7,stroke:#d97706,color:#92400e
 ```
+
+Le client accède à son espace personnel. Le gérant et le collaborateur partagent l’espace de gestion. Seul le gérant accède au paramétrage du centre.
 
 | Rubrique | Actions accessibles |
 |---|---|
 | Client · Réserver un terrain | Consulter les disponibilités par date, durée et terrain, sélectionner un créneau libre, connaître le prix et réserver. Les coordonnées des autres clients restent invisibles. |
 | Client · Mes réservations | Retrouver ses matchs passés et à venir. Déplacer ou annuler une réservation autorisée. Un déplacement consulte les mêmes disponibilités. |
-| Client · Mes paiements et Mon compte | Régler ses acomptes, consulter ses paiements et gérer ses coordonnées et préférences. |
+| Client · Mes paiements | Régler ses acomptes si l’option est active, consulter les versements, les soldes et les remboursements. |
+| Client · Mon compte | Gérer ses coordonnées, son mot de passe et ses préférences de notification. |
 | Gestion · Planning et réservations | Le gérant et le collaborateur voient le planning complet, saisissent les réservations, les modifient, les annulent et bloquent des créneaux. |
-| Gestion · Encaissements et historique | Le personnel enregistre les paiements, rembourse et consulte le journal global en lecture seule. |
+| Gestion · Fiches clients | Rechercher, créer et actualiser les fiches. Vérifier les demandes de rattachement ambiguës. |
+| Gestion · Encaissements et remboursements | Enregistrer les paiements individuels ou collectifs, suivre les soldes et rembourser. |
+| Gestion · Historique des opérations | Consulter et filtrer le journal global en lecture seule. |
 | Gestion · Paramétrage du centre | Seul le gérant modifie les tarifs, horaires et conditions d’acompte. |
 
-Les rôles internes assistent les clients depuis la gestion. Ils ne donnent aucun accès à leur espace personnel.
+Les confirmations et rappels sont automatiques. Le personnel accompagne chaque client depuis l’espace de gestion, sans se connecter à sa place.
 
 ## 2. Parcours · Comment le client réserve-t-il un terrain ?
 

@@ -26,6 +26,7 @@ R3 et R4 levées pour la conception. Les confirmations courantes des inscrits pa
 
 - DAF-01 — Regrouper planning et réservations dans un seul domaine pour préserver la simplicité du MVP.
 - DAF-02 — Dans l’offre B, le client peut réserver et gérer ses réservations. Le gérant et le collaborateur utilisent le planning complet depuis la gestion, sans accès à l’espace client. Paramétrage commercial réservé au gérant.
+- DAF-03 — Le pilote valide la [vue fonctionnelle globale](03-architecture-fonctionnelle/README.md) en ouverture du document. Les quatre rubriques client et cinq rubriques de gestion sont détaillées dans le tableau associé. AF-01 reste en revue.
 
 ## À décider ou à confirmer
 
