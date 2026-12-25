@@ -22,6 +22,11 @@
 
 R3 et R4 levées pour la conception. Les confirmations courantes des inscrits passent par e-mail et les annulations du centre par e-mail et SMS. Le compte est exigé en autonomie uniquement. Le rapprochement vérifie le téléphone et une référence antérieure. Le personnel traite les situations ambiguës.
 
+## Cycle 03 · Accès au planning
+
+- DAF-01 — Regrouper planning et réservations dans un seul domaine pour préserver la simplicité du MVP.
+- DAF-02 — Dans l’offre B, le client peut réserver et gérer ses réservations. Le gérant et le collaborateur utilisent le planning complet depuis la gestion, sans accès à l’espace client. Paramétrage commercial réservé au gérant.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
