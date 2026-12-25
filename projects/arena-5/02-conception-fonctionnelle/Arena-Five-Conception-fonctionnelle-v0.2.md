@@ -120,6 +120,10 @@ Une réservation annulée sur un terrain bloqué ne rend pas le créneau réserv
 
 ## 6. Accès client et notifications
 
+**Réservation par téléphone, avec ou sans compte.** Le personnel recherche les fiches par numéro avant de créer une fiche. Il confirme le prénom et le numéro avec l’appelant puis réutilise la fiche correspondante. Le prénom et le numéro sont requis, l’e-mail reste facultatif. Un numéro partagé ne suffit pas pour fusionner des fiches ou donner accès aux anciennes réservations.
+
+Pour un client sans compte, le numéro renseigné sert de destinataire par défaut des SMS automatiques. Si un acompte est exigé, envoyer le lien de paiement et l’échéance, puis la confirmation après paiement dans le délai. Sinon, envoyer la confirmation dès l’enregistrement. Appliquer les rappels encore à venir. Aucun compte ni installation nécessaires.
+
 Pour le scénario B, l’orientation proposée prévoit la création d’un compte, la connexion et la récupération autonome de l’accès. Recueillir et vérifier l’e-mail et le téléphone. Aucun besoin d’adresse postale identifié.
 
 Le client choisit e-mail, SMS ou les deux pour ses rappels. Le lien du message ouvre la réservation concernée après contrôle d’accès. L’espace personnel affiche toujours le dernier état connu, même si le message n’arrive pas.
@@ -135,7 +139,7 @@ Le client choisit e-mail, SMS ou les deux pour ses rappels. Le lien du message o
 
 **Planification.** Recalculer les rappels après déplacement, supprimer ceux d’un match annulé et ignorer les échéances déjà passées après ajustement. À moins de 12 h du match, envoyer uniquement la confirmation. La plage horaire concerne les rappels.
 
-**Proposition.** Signaler les échecs d’envoi au personnel et permettre une relance. Prévoir le cas d’un client sans compte joignable uniquement par téléphone.
+**Proposition.** Signaler les échecs d’envoi au personnel et permettre une relance.
 
 ## 7. Critères d’acceptation pour la future recette
 
@@ -169,6 +173,9 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-24 | Match samedi à 10 h confirmé le mercredi | Premier rappel jeudi à 10 h. Second rappel vendredi à 21 h au lieu de 22 h. |
 | CA-25 | Match vendredi à 20 h confirmé le mardi | Rappels mercredi à 20 h et vendredi à 8 h. |
 | CA-26 | Match samedi à 10 h confirmé vendredi à 21 h 30 | Confirmation seule. Aucun rattrapage du rappel avancé à 21 h. |
+| CA-27 | Appel sans compte ni e-mail, numéro nouveau, aucun acompte | Le personnel saisit le prénom et le numéro. La confirmation part automatiquement par SMS et les rappels futurs sont programmés. |
+| CA-28 | Appel pour un créneau soumis à acompte | Le SMS contient le lien et l’échéance. Le SMS de confirmation suit le règlement dans le délai. |
+| CA-29 | Un habitué rappelle avec son numéro | Après vérification, le personnel réutilise sa fiche. Les deux réservations figurent dans son historique sans création de doublon. |
 
 ## 8. Revue de sortie et réserves
 
@@ -176,7 +183,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 |---|---|---|
 | R1 · Droits et journal | Consultation globale en lecture seule pour tout le personnel. Voir § 5 et CA-15 à CA-17. | Levée par le pilote |
 | R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Le pilote a retenu le remboursement automatique des versements tardifs et une seule modification en attente (CA-21 à CA-23). | Avant engagement du module |
-| R3 · Communications | Horaires validés (CA-24 à CA-26). Préciser les canaux des messages essentiels et le traitement des clients sans compte. | Avant chiffrage ferme des envois |
+| R3 · Communications | Horaires validés (CA-24 à CA-26). SMS sans compte validés. Préciser les canaux des messages essentiels pour les comptes en ligne. | Avant chiffrage ferme des envois |
 | R4 · Accès client | Confirmer le compte obligatoire en autonomie et le rapprochement avec les réservations déjà saisies par le personnel. | Avant engagement de B |
 | R5 · Offre | Comparer A, B et l’option d’acompte, en séparant coûts initiaux et récurrents. Karim arbitre le périmètre. | Avant engagement commercial |
 
