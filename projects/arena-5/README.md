@@ -14,7 +14,7 @@ Dans cet exercice simulé, Karim gère trois terrains de foot à cinq. Il veut �
 
 ## Point de reprise
 
-Instructions de mentorat V1.1 validées et intégrées aux instructions de projet selon Aibō le 26 décembre 2026. Reprise avec AF-01 ; aucune modification d’AGENTS.md local ni de la méthode officielle.
+Instructions de mentorat V1.2-b2 : texte de révision validé et déclaré intégré par Aibō le 26 décembre 2026 (V1.2, selon la convention de versionnement ; configuration non inspectée directement). GitHub est le référentiel documentaire unique pour les exercices ; un dossier distinct `projects/<nom-du-projet>/` sur une branche dédiée autorisée pour tout futur projet. L'autorisation actuelle d'écriture reste limitée à Arena 5. Aucune modification de la méthode officielle.
 
 Convention de versionnement DEX-01 validée, applicable aux commits publiés sur GitHub : v0.x pour les premiers jets, v1.0 à la première validation, incrément mineur ou majeur selon la portée ; chaque jet est historisé par son commit. Voir [décisions et réserves](decisions.md).
 
