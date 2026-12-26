@@ -1,352 +1,292 @@
-# Review Pack FULL — ML5 Macro-lot C — contrôle technique final avant réception Morris
+# Review Pack FULL — ML5 Macro-lot C — réception et intégration Git
 
-Date : 2026-12-26 17:18 Europe/Paris
-Mandat : SFIA STUDIO NEXT — ML5 — MACRO-LOT C — CONTRÔLE TECHNIQUE FINAL AVANT RÉCEPTION MORRIS
+Date : 2026-12-26 18:10 Europe/Paris
+Mandat : SFIA STUDIO NEXT — ML5 — MACRO-LOT C — FINAL ACCEPTANCE RECORDING AND GIT INTEGRATION
+Décision Morris : MACRO-LOT C ACCEPTED WITH CARRIED RESERVES BY MORRIS. INTEGRATION AUTHORIZED.
 Profil : Standard
 Typologie : RUN
-Cycle principal : C09 — QA / validation
-Cycle support : C12 — Observabilité / RUN readiness
-CKC : C09 contrat candidat ; C12 carte synthétique des quinze cycles. Guidance expérimentale uniquement.
+Cycle principal : C13 — PR readiness
+Cycles supports : C14 — Post-merge, C09 — QA / validation
+CKC : C13/C14 carte synthétique ; C09 contrat candidat. Guidance expérimentale uniquement.
 Processus : SFIA v2.6
 Review Pack : FULL
 Review Handoff : required / publish-in-cycle
-Mode : lecture seule. Aucun fichier produit créé ou modifié. Aucun appel Nora LIVE ou Cursor LIVE. RECETTE interrogée en transactions PostgreSQL READ ONLY.
 
-## Sources relues
-
-Depuis Git, relatives à `projects/sfia-studio-next/` :
-
-- `governance/SEF.md`
-- `governance/roadmap.md`
-- `governance/environnements-recette-et-promotions.md`
-- `governance/product-versioning.md`
-- `governance/decisions/2026-12-03-efficience-investigations-cognitives.md`
-- `governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md`
-- `governance/decisions/2026-12-12-restitutions-obligatoires-et-lecture-progressive.md`
-- `governance/decisions/2026-12-16-git-natif-permissions-github.md`
-- `construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md`
-- `construction/chantiers-actifs/observabilite-et-finops/contrat-physique-donnees-observabilite-et-finops.md`
-- `validation-qualite/qualification-integree/dossier-qualification-integree.md`
-- `exploitation/manifestes/ml5-c-final-consolidation-recette-manifest-20261226.md`
-
-Méthode :
-
-- `method/sfia-fast-track/core/sfia-cycle-routing-guide.md`
-- `prompts/templates/sfia-cycle-execution-template.md`
-- `method/sfia-fast-track/core/sfia-chatgpt-cursor-operating-model.md`
-- `method/sfia-fast-track/core/sfia-rules-and-guardrails.md`
-- `method/sfia-fast-track/checklists/sfia-validation-checklist.md`
-
-Review Handoff de référence relu au SHA immuable `a8344e29289e40327ef0a22b71e5818be88d328f`, blob `4e87c6110df072d757b0bef98fbee567576463c8`.
-
-Routage Next appliqué. Gouvernance de l'ancien Studio non importée.
+Instruction ChatGPT : relire ce pack depuis Git, branche `sfia/review-handoff`, fichier `sfia-review-handoff/latest-chatgpt-review.md`, au SHA publié, avant toute synthèse. Vérifier le merge, les parents, l'arbre web, les checks, les réserves et l'absence de promotion runtime.
 
 ## Git Truth initial
 
-- Dépôt : `mcleland147/sfia-workspace`
+- Dépôt : `mcleland147/sfia-workspace` (GitHub ; remote `origin` = github.com)
 - Workspace : `/Users/morris/Projects/sfia-wt-next-ml5-consolidation-c`
-- Machine : `macbook-air.home`, macOS 27.4, arm64. Machine source, pas le second Mac.
+- Machine : `macbook-air.home`, macOS 27.4, arm64. Mac source RECETTE, pas le second Mac.
 - Branche : `fix/next-ml5-consolidation-c`
-- HEAD local : `e6ee2a94c809384433c7160d128464b9ac3e8bf9`
-- HEAD distant : `e6ee2a94c809384433c7160d128464b9ac3e8bf9`
-- SHA de construction : `8b7e8df73ab151f360fc6c5bdea3836150aeea92`
-- Arbre web HEAD : `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
-- Arbre web construction : `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
-- `origin/main` : `9d714b9728afd8a0b5097a42622f162cb8a2211f`
-- `origin/main` ancêtre de HEAD : oui
-- Review Handoff distant avant publication : `a8344e29289e40327ef0a22b71e5818be88d328f`
-- Staged : aucun
-- Modifications suivies : aucune
-- Non suivis : `.tmp-sfia-review/` uniquement
-- Travaux locaux préservés. Aucun reset, stash, rebase ou changement de branche destructif.
-
-Les identités correspondent au mandat. L'état local ne compromet pas le contrôle.
-
-## Identité DEV et RECETTE
-
-Contrôle ENV-01 en lecture seule. Aucun redémarrage, rebuild, cutover, migration ou changement de configuration.
-
-| Champ | DEV observé | RECETTE observée |
-| --- | --- | --- |
-| URL | `http://127.0.0.1:3100` | `http://127.0.0.1:3200` |
-| Build login | `LBbICKS2A3EWwQoDY-mIZ` | `7Anxz_EngMLVzJUbbUM6Z` |
-| Fichier `.next/BUILD_ID` | `LBbICKS2A3EWwQoDY-mIZ` | `7Anxz_EngMLVzJUbbUM6Z` |
-| cwd processus | worktree C `/projects/sfia-studio-next/web` | `/Users/morris/Projects/sfia-wt-recette-8b7e8df73/projects/sfia-studio-next/web` |
-| Worktree RECETTE HEAD | — | `8b7e8df73ab151f360fc6c5bdea3836150aeea92` |
-| Base | `sfia_next_dev` | `sfia_next_recette_ml4` |
-| Colonnes schéma 033 | 4/4 | 4/4 |
-| Version technique | `0.0.0-dev` | `0.0.0-dev` |
-| GitHub | `STUDIO_GITHUB_PROVIDER=real` | `STUDIO_GITHUB_PROVIDER=real` |
-| Cursor | `SFIA_CURSOR_EFFECT_MODE=LIVE` | `SFIA_CURSOR_EFFECT_MODE=LIVE` |
-
-OBS RECETTE du tour portent `source_sha=8b7e8df73ab151f360fc6c5bdea3836150aeea92` et `build_id=7Anxz_EngMLVzJUbbUM6Z`. Script de démarrage RECETTE tamponne le même SHA. Secrets non affichés.
-
-Classe : NO RELEASE. STABLE : NOT AVAILABLE.
-
-## Distinction observé / déclaré / démontré
-
-- Observé : captures Morris du 26/12 vers 17h06 CET, durée affichée 15 s, phases terminées, modèle admis et appliqué `gpt-6-luna`, effort moyen, ressource maintenue, aucun outil métier affiché.
-- Déclaré par Nora : restitution des acquis antérieurs ; aucune nouvelle réalisation ; aucun document modifié ; Review Handoff métier Atlas `INCOMPLETE` ; dernière relecture du dossier 03 en `REF_UNRESOLVED`.
-- Démontré techniquement : tour unique du 26/12 corrélé ci-dessous ; 0 outil métier ; 0 effet ; chronologie Git réelle du 24/12.
-
-## Corrélation exacte du tour Morris
-
-Fenêtre : 2026-12-26 16:04:30Z–16:04:46Z, soit 17:04:30–17:04:46 CET. Seul tour RECETTE du 26/12.
-
-Projet Atlas `proj_c1cb3e41-24d3-4991-8418-2a6942d0863f`.
-Conversation `conv_69fe437e-1820-4546-bb72-31e324109a8e`.
-Demande `msg_76e3096d-0a66-4768-918f-b6004a88612f` :
-
-> Retrouve les résultats de notre investigation sur la chaîne d'autorité et les effets externes. Présente-moi une synthèse des principaux acquis et des réserves, sans lancer de nouvelle réalisation ni modifier de document.
-
-| Objet | Identifiant |
-| --- | --- |
-| turn command | `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` |
-| request_id | `req_4e8419fb-1da2-457a-b8a0-defeac7a79d5` |
-| operation_id | `op_504f79ce-7680-417d-826a-1b8c9619b8e9` |
-| message assistant | `msg_cdc023de-ad5d-4dbf-a87a-8e1cb894696b` |
-| travail cognitif | `cgw_801a718f-3cec-4071-8814-1f774b1215ad` |
-| révision / relation | 94, `CONTINUE`, `resumed=true`, `segmentsRun=1` |
-| génération rattachement | `gen_1851613e-f5e4-4755-8314-55c2110ce465` |
-| génération restitution | `gen_3b7033dd-1344-4426-9cfb-e75739d70f54` |
-| statut | `COMPLETE` |
-| noraMode | `openai-agents-sdk-live` |
-| toolCallsObserved | 0 |
-| documentSave | null |
-| humanDecisionCreated | false |
-
-Résultat : `activityStartedAt=2026-12-26T16:04:30.613Z`, `activityClosedAt=2026-12-26T16:04:46.314Z`. Qualification sémantique `QUALIFIED`. Objectif : restituer les acquis et réserves, sans réalisation ni modification documentaire. `investigationSufficiency=SUFFICIENT`. `workDisposition=COMPLETE`.
-
-Les `mobilizedAttemptIds` listés dans le résultat sont des effets historiques des 17, 18 et 23/12. Aucun `effect_attempts` créé dans la fenêtre du tour.
-
-## Performance et activité
-
-Mesures de ce tour, sans valeur de SLA.
-
-| Mesure | Observation | Preuve |
-| --- | --- | --- |
-| Préparation Studio | 948 ms activité ; `context_total` OBS 946 ms | activité seq 1–2 ; OBS `d3.turn.prep_phase` |
-| Qualification rattachement | 4 402 ms | activité seq 4–5, 16:04:31.603Z → 16:04:36.005Z |
-| Fournisseur sonde | 4 387 ms | ledger DETAIL durée `gen_1851613e` |
-| Fournisseur restitution | 10 055 ms | ledger DETAIL durée `gen_3b7033dd` |
-| Tentative fournisseur restitution | 16:04:36.108Z → clôture 16:04:46.308Z | OBS `d3.nora.provider_attempt` puis `d3.turn.completed` |
-| Durée totale | 15 701 ms, affichage 15 s cohérent | `created_at` / `updated_at` du turn command |
-| Consultations métier | 0 | `toolCallsObserved=0`, limites `TOOL_GIT_READ:0` |
-| Requêtes fournisseur du tour | 2 contributions | sonde + restitution |
-
-Phases d'activité, toutes clôturées :
-
-1. `nora.context.prepare` RUNNING 16:04:30.630Z → COMPLETED 16:04:31.578Z
-2. `nora.objective` RUNNING 16:04:31.584Z
-3. `nora.attachment.qualify` RUNNING 16:04:31.603Z → COMPLETED 16:04:36.005Z
-4. `allocation.admission` COMPLETED 16:04:36.059Z, `gpt-6-luna` / `medium`, `RESOURCE_CONTINUITY_HOLD`
-5. `allocation.applied` COMPLETED 16:04:46.175Z, modèle rapporté `gpt-6-luna`
-6. `nora.objective` COMPLETED 16:04:46.221Z
-
-Comparaison à périmètre comparable uniquement : tour 24/12 sans outil métier `tcmd_41978fea-7229-4bbd-b963-478ab552956d`, COMPLETE en 13 772 ms, préparation 1 878 ms, rattachement 4 043 ms, fournisseur restitution 5 844 ms, sortie 391 tokens. Le tour 26/12 restitue 1 802 tokens de sortie. Le tour 24/12 `tcmd_23d873e4` avec lectures Git n'est pas comparable. Aucune optimisation ouverte.
-
-Les événements `d3.git.installation_list` autour du tour sont des lectures d'intégration GitHub d'interface, hors consultations métier Nora.
-
-## Modèle et allocation
-
-- Demandé : `gpt-6-luna`, effort `medium`
-- Admis : `gpt-6-luna`, effort `medium`, raison `RESOURCE_CONTINUITY_HOLD`
-- Appliqué ledger et activité : `gpt-6-luna`
-- Provenance : modèle rapporté par le fournisseur, persisté `model_applied=gpt-6-luna` sur les contributions
-- Effort appliqué : `UNVERIFIED` dans activité, OBS de politique et ledger
-- OBS : `d3.nora.policy_selected` modèle `gpt-6-luna`, effort `medium`, pour les deux générations
-- Travail repris : `cgw_801a718f`, allocation maintenue
-- Absence d'escalade ou de délégation : conforme à une restitution bornée, pas une anomalie
-
-## Contrôle FinOps du tour exact
-
-Périmètre : `turn_id=tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7`. Distinct du cumul historique du travail.
-
-### Contributions additives
-
-| Génération | Rôle | Entrée | Sortie | Total | Cache | Raisonnement | Requêtes | Coût estimé Studio | Couverture |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `gen_1851613e` sonde | CONTRIBUTION REQUEST | 15 253 | 91 | 15 344 | 0 | 44 | 1 | 0.0015708000 | KNOWN |
-| `gen_3b7033dd` restitution | CONTRIBUTION REQUEST | 30 897 | 1 802 | 32 699 | 0 | 457 | 1 | 0.0039907000 | KNOWN |
-| Total tour | | 46 150 | 1 893 | 48 043 | 0 | 501 | 2 | 0.0055615000 | estimation Studio |
-
-Cache inclus dans l'entrée. Raisonnement inclus dans la sortie. Les deux contributions ont entrée et sortie renseignées.
-
-Sonde : `cognitive_work_id` vide, limite `ATTACHMENT_PROBE`. Restitution : attribuée à `cgw_801a718f`, `segment_index=6`.
-
-### Détails non additifs
-
-Par génération : 1 DETAIL `GENERATION_AGGREGATE` de durée seule, plus 2 DETAIL REQUEST de corrélation HTTP avec `HTTP_ATTEMPT_USAGE_UNKNOWN`. Tokens nuls. Non billables.
-
-Sonde HTTP : `att_eeeac576365e2acf`, `att_2e50e503bf2f0e4b`, SDK `att_941dfad878d38303`.
-Restitution HTTP : `att_eb4f2cd61911b449`, `att_aab748bdb508df30`, SDK `att_0bc259ab76e2c8c9`.
-Limite contribution : `MULTI_HTTP_ATTEMPT_AGGREGATE`. Les tentatives HTTP ne s'ajoutent pas aux totaux.
-
-Somme billable du tour : 2 lignes CONTRIBUTION, 46 150 / 1 893 / 2 requêtes. Pas de double comptage observé. Pas de perte silencieuse sur ce tour : les agrégats SDK sont complets.
-
-Cumul travail `cgw_801a718f` au moment du contrôle : 1 630 728 entrée, 40 921 sortie, 1 671 649 total, 38 requêtes. Ce cumul n'est pas la consommation du tour.
-
-Les montants sont des estimations Studio tarifées, pas une facture fournisseur. Coût facturé : non attesté, réserve portée.
-
-Projection Consommation : les lignes DETAIL sont exclues par `accountingRole === "DETAIL"` ; `UNKNOWN ≠ 0`. Pour ce tour, les contributions billables ont des totaux connus.
-
-## Contrôle complémentaire FinOps — agrégat partiel
-
-Question ChatGPT : `aggregateUsageAvailable` est vrai dès qu'au moins `inputTokens` ou `outputTokens` est présent. Cas : agrégat entrée 30, sortie absente, deux détails 10/2, une entrée malformée. Les 4 tokens de sortie restent-ils représentés honnêtement, sans double compte de l'entrée ? Toutes les entrées de détail peuvent-elles être rejetées ?
-
-Reproduction pure en mémoire, extracteur et logique de décision du candidat, sans écriture ledger, sans modification de code.
-
-### Cas ChatGPT, snapshot objet simple
-
-Extracteur :
-
-- `inputTokens=30`, `outputTokens=null`, `totalTokens=null`
-- détails parsés : deux entrées 10/2
-- `REQUEST_USAGE_ENTRIES_DROPPED`
-- décision : contribution agrégée entrée 30, sortie `null` ; détails 20/4 conservés en DETAIL
-
-Entrée 30 non additionnée deux fois. Les 4 tokens de sortie observés restent dans le ledger en DETAIL, hors totaux billables. La contribution billable ne porte pas ces 4 tokens. Le coût estimé serait `UNKNOWN` car la sortie agrégée manque. `tokenTotalForRow` rend `null` si l'une des deux mesures manque : le total billable n'invente pas 30.
-
-### Toutes les entrées de détail rejetées, snapshot objet simple
-
-- sans agrégat : `requestUsageEntries=null`, contribution tokens `null`, `REQUEST_COUNT_UNKNOWN`, `REQUEST_USAGE_ENTRIES_DROPPED`. Aucun détail persistable. Mesure inconnue, pas un zéro inventé.
-- avec agrégat 30/6 : contribution 30/6 conservée ; détails non persistés car aucune entrée parsée. Agrégat connu non perdu.
-
-### SDK installé `@openai/agents-core` 0.21.0 et chemins actifs
-
-- `UsageData` et `RequestUsageData` exigent `inputTokens` et `outputTokens` numériques.
-- `Usage` et `RequestUsage` remplacent une mesure absente par `0`.
-- Le chemin succès passe `result` SDK ; `state.usage` est une instance `Usage`.
-- `new Usage({ inputTokens: 30, requestUsageEntries: [10/2, 10/2] })` produit `outputTokens=0`, pas `null`. Décision alors : contribution 30/0, détails 20/4 en DETAIL. La sortie billable 0 diverge des 4 tokens de détail.
-- Des entrées malformées `{ endpoint }` deviennent `RequestUsage` 0/0, non rejetées. Avec agrégat 30/6 divergent, contribution agrégée 30/6 conservée, détails 0/0 en DETAIL.
-- Le chemin d'échec reconstruit un objet d'agrégats sans `requestUsageEntries`. Le cas combiné agrégat partiel + détails + malformé n'y apparaît pas.
-
-### Classement
-
-| Forme | Classement |
-| --- | --- |
-| Tour Morris 26/12, agrégats complets | comportement démontré, invariant tenu |
-| Cas ChatGPT objet simple, sortie absente | comportement démontré en mémoire ; 4 tokens de sortie hors contribution billable ; entrée non doublée |
-| Même cas via `Usage` SDK, sortie défaut 0 | comportement démontré en mémoire ; contribution sortie 0 alors que les détails portent 4 |
-| Forme exacte sortie `null` + détails, chemin succès SDK | cas impossible selon `UsageData` / instance `Usage` |
-| Rejet de toutes les entrées SDK | cas impossible selon `RequestUsage` : défaut 0/0, pas rejet |
-| Rejet de toutes les entrées objet simple | admissible à l'extracteur ; agrégat conservé s'il existe |
-| Exercice LIVE du cas partiel le 26/12 | non exercé |
-
-Aucun invariant comptable du tour Morris n'est compromis. Le cas complémentaire n'est pas un STOP de réception : la forme exacte demandée n'est pas produite par le contrat SDK du chemin succès actif. Réserve portée : si un snapshot objet simple à sortie absente, ou une instance `Usage` à sortie défaut 0 avec détails divergents, atteignait le writer, la contribution billable ne reprendrait pas la sortie connue des détails. Correction non exécutée dans ce mandat. Proposition bornée, hors GO : ne considérer l'agrégat comme disponible pour remplacer les détails que si les deux mesures entrée et sortie sont présentes ; sinon conserver les détails parsés en contribution partielle, sans additionner l'agrégat incomplet.
-
-## Fidélité documentaire et Git
-
-Chronologie technique du 24/12, tour `tcmd_23d873e4-d401-4b56-a6d2-053da70446c4` :
-
-1. 16:45:55.335Z — `read_git_file` dossier 03, ref `928d4eedac33bfcb309b48834de6e43af7479a` (38 caractères) → `REF_UNRESOLVED` / FAILED
-2. 16:46:01.045Z — même fichier, commit exact `928d4eedac33b9bfcb309b48834de6e43af7479a` (40 caractères) → CONSULTED / COMPLETED
-
-Blob relu : `adb6b180be44114605624585eeb0af56285841ff`. Aucune lecture ultérieure du dossier 03 après cette consultation réussie.
-
-Tour 26/12 : 0 lecture Git. La réponse cite le commit exact, le blob `adb6b180…`, distingue blob et SHA de commit, et déclare s'appuyer sur une lecture antérieure sans nouvelle vérification. Elle mentionne le Review Handoff métier Atlas `INCOMPLETE`, distinct du Review Handoff engineering du macro-lot C.
-
-Écart de chronologie déclaré : « La dernière tentative de relecture du dossier 03 a échoué avec `REF_UNRESOLVED` ». La dernière tentative technique du 24/12 a réussi après le refus du SHA mal formé. Un seul message Atlas contient `REF_UNRESOLVED` : la réponse du 26/12. Aucun acquis de connaissance Atlas ne porte cette phrase.
-
-Cet écart est une réserve de fidélité de restitution. Il ne transforme pas une consultation historique en lecture de ce tour. Il ne bloque pas la réception technique du candidat C.
-
-## Autorité et non-effets
-
-Fenêtre 16:04:00Z–16:10:00Z, RECETTE READ ONLY :
-
-- `effect_attempts` : 0
-- `document_revisions` : 0
-- `document_publication_refs` : 0
-- `human_decisions` : 0
-- `realization_handoffs` : 0
-- `realization_interventions` : 0
-- `realization_continuity_operations` : 0
-- `business_command_effects` : 0
-- `observed_git_facts` : 0
-- documents Atlas créés : 0
-- `knowledge_acquis` créés : 0
-- messages créés : 2, écriture conversationnelle attendue
-
-OBS : `d3.turn.document_act_qualification` `qualification_kind=NONE`, `d4_attempted=false`. `d3.turn.completed` `tool_calls=0`.
-
-Écritures attendues du tour : commande, messages, activité, observations fournisseur. Aucune réalisation Cursor nouvelle, aucun effet externe non autorisé, aucune publication Git métier, aucune décision prise à la place du Pilote. La trajectoire est restituée comme proposition non décidée.
-
-## Validations et limites
-
-CI du candidat exact : 37/37, schéma 033, deux parcours navigateur, déjà rapportée. Non rejouée dans ce mandat. Aucun nouveau passage CI annoncé.
-
-Fake/Real : traces du tour Morris = frontière LIVE réelle. Contrôle complémentaire = reproduction déterministe en mémoire. Aucun nouveau scénario LIVE.
-
-Pas de campagne de qualification globale.
-
-## Matrice de qualification
-
-| Critère | Attendu | Observation | Preuve primaire | Niveau | Verdict | Réserve | Bloquant | Sortie |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Git Truth | Identités mandat, état local sûr | HEAD `e6ee2a94`, arbre `013ee11e`, seul `.tmp-sfia-review/` | `git rev-parse`, `git status` | démontré | PASS | aucune | non | identités stables |
-| ENV-01 DEV | :3100, build `LBbICKS2A3EWwQoDY-mIZ`, `sfia_next_dev` | conforme | login HTML, BUILD_ID, `current_database` | démontré | PASS | aucune | non | runtime inchangé |
-| ENV-01 RECETTE | :3200, build `7Anxz_EngMLVzJUbbUM6Z`, worktree `8b7e8df73`, base ml4, 033, GitHub REAL, Cursor LIVE | conforme | login HTML, cwd, HEAD worktree, env modes, colonnes 033 | démontré | PASS | aucune | non | runtime inchangé |
-| Versioning | `0.0.0-dev`, NO RELEASE, STABLE NOT AVAILABLE | conforme | `product-version.ts` | démontré | PASS | aucune | non | pas de promotion |
-| Tour Morris | identifier sans inventer | `tcmd_f80fb62c` unique le 26/12, demande et synthèse Atlas | SQL turn + message | démontré | PASS | captures ~17:06 vs 17:04:30 | non | corrélation conservée |
-| Activité | phases préparation et rattachement closes | 8 événements, clôture 16:04:46.221Z | `nora_activity_events` | démontré | PASS | aucune | non | — |
-| Performance | mesures réelles, pas de SLA | 15 701 ms ; prep 948 ms ; rattachement 4 402 ms ; fournisseur 10 055 ms | activité, OBS, ledger durée | démontré | PASS | comparaison 24/12 bornée | non | pas d'optimisation |
-| Outils métier | aucun si restitution suffisante | 0 | résultat + OBS + limites TOOL_* :0 | démontré | PASS | aucune | non | — |
-| Modèle | Luna admis et attesté | `gpt-6-luna` activité, OBS, ledger | allocation + observations | démontré | PASS | aucune | non | — |
-| Effort appliqué | UNVERIFIED si non attesté | `UNVERIFIED` | ledger + résultat | démontré | PASS | réserve historique | non | attestation fournisseur future |
-| Allocation | maintien ressource admise | `RESOURCE_CONTINUITY_HOLD` | activité seq 6 | démontré | PASS | aucune | non | — |
-| FinOps tour | contributions additives, détails non additifs, pas de double compte | 2 contributions, 6 DETAIL, 46 150 / 1 893 / 2 req | ledger tour | démontré | PASS | coût facturé non attesté | non | facture fournisseur hors Studio |
-| Cache / raisonnement | inclus, non ajoutés | cache 0 ; raisonnement 44+457 dans la sortie | ledger | démontré | PASS | aucune | non | — |
-| Sonde | hors cumul travail | `cognitive_work_id` vide, `ATTACHMENT_PROBE` | ledger | démontré | PASS | aucune | non | — |
-| Contrôle complémentaire | examiner agrégat partiel | voir section dédiée | extracteur + SDK + décision en mémoire | démontré synthétique ; LIVE non exercé | PASS | réserve writer si snapshot partiel | non | GO distinct si correction |
-| Fidélité acquis | commit, blob, pas de nouvelle lecture | commit et blob exacts ; 0 lecture ce tour | message + git blob | démontré | PASS | aucune | non | — |
-| Chronologie REF_UNRESOLVED | restituer l'ordre réel | dernière tentative 24/12 réussie ; réponse dit échec | activité 24/12 seq 47 puis 52 ; réponse 26/12 | démontré | FAIL | réserve de restitution | non | correction cognitive hors C, ou acceptation Morris |
-| Handoff métier vs engineering | ne pas confondre | réponse cite INCOMPLETE Atlas | message | déclaré + historique | PASS | handoff métier Atlas INCOMPLETE porté | non | hors réception C |
-| Non-effets | 0 réalisation, 0 doc, 0 Git métier, 0 décision | compteurs nuls | SQL READ ONLY + OBS | démontré | PASS | aucune | non | — |
-| CI candidat | réutiliser 37/37 | non rejouée | handoff `a8344e29` et dossier ML5 | rapporté antérieur | NOT RUN | CI non rejouée ici | non | CI déjà liée au candidat |
-| Diff produit | aucun | aucun fichier produit modifié | `git status` | démontré | PASS | aucune | non | — |
-
-## Réserves
-
-Portées, déjà identifiées, non rouvertes :
-
-- ATLAS-011, ATLAS-018, inventaire 2/3
-- Playwright ATLAS-007, six échecs d'intégration, quatre révocations C4
-- C18, isolation cookies
-- effort appliqué `UNVERIFIED`
-- escalade et délégation LIVE non provoquées
-- coût facturé fournisseur non attesté
-- réserves propres à l'investigation Atlas : preuve statique, SHA contractuel erroné, handoff métier `INCOMPLETE`, référence SDK `fea8cfa1…` non vérifiée indépendamment
-- MACRO-LOT C NOT ACCEPTED jusqu'à décision Morris
-
-Nouvelles, non bloquantes :
-
-- Restitution 26/12 : « dernière tentative » dossier 03 dite `REF_UNRESOLVED`, alors que la dernière lecture 24/12 a réussi au commit exact.
-- Writer FinOps : un agrégat partiel peut laisser la sortie connue des détails hors contribution billable. Forme exacte `null` non produite par le SDK du chemin succès. Non exercé le 26/12.
-
-## Absence de diff produit
-
-HEAD projet inchangé `e6ee2a94c809384433c7160d128464b9ac3e8bf9`. Aucun fichier suivi modifié. Seul artefact local : `.tmp-sfia-review/`. RECETTE et DEV non redémarrés. Compteur de turn commands RECETTE après contrôle : 623, inchangé par cette investigation en lecture.
-
-## Git Truth final avant publication
-
-- Branche projet : `fix/next-ml5-consolidation-c`
 - HEAD local et distant : `e6ee2a94c809384433c7160d128464b9ac3e8bf9`
-- Arbre web : `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
 - `origin/main` : `9d714b9728afd8a0b5097a42622f162cb8a2211f`
-- Worktree handoff : `sfia/review-handoff` @ `a8344e29289e40327ef0a22b71e5818be88d328f`, propre
-- Runtime DEV et RECETTE inchangés après contrôle
+- merge-base : `9d714b9728afd8a0b5097a42622f162cb8a2211f`
+- SHA de construction : `8b7e8df73ab151f360fc6c5bdea3836150aeea92`
+- Arbre web : `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
+- Handoff de référence : `55c0921cf3e0b62e49eb74dc82300f5ebe9ac0a1`, blob `912b10b1e28a1dd2240ea75b63dcfee617b50258`
+- Staged : aucun. Tracked modifié : aucun. Untracked : `.tmp-sfia-review/`
+- Diff main → candidat avant consolidation : 29 chemins, tous sous `projects/sfia-studio-next/`
+
+## Sources
+
+Depuis `origin/main` : routing guide, execution template, operating model, rules and guardrails, validation checklist, `docs/architecture/sfia-delivery-pipeline.md`, templates PR readiness et post-merge.
+
+Depuis Next : SEF, roadmap, ENV-01 blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`, product-versioning blob `8bc93e0fafac0f981c446e978a37f5f93d183875`, décisions 03/12, 06/12, 12/12, 16/12, delivery-history, chantier observabilité-et-finops, dossier de qualification intégrée, manifeste RECETTE 26/12.
+
+Handoff de qualification finale relu au SHA `55c0921cf3e0b62e49eb74dc82300f5ebe9ac0a1`.
+
+## ENV-01 avant intégration
+
+| Champ | DEV | RECETTE |
+| --- | --- | --- |
+| Port | 3100 | 3200 |
+| Build | `LBbICKS2A3EWwQoDY-mIZ` | `7Anxz_EngMLVzJUbbUM6Z` |
+| Worktree | consolidation-c | `sfia-wt-recette-8b7e8df73` @ `8b7e8df73` |
+| Base | `sfia_next_dev` :5433 | `sfia_next_recette_ml4` :5434 |
+| Schéma | 033 | 033 |
+| GitHub / Cursor | REAL / LIVE | REAL / LIVE |
+
+Version `0.0.0-dev`. NO RELEASE. STABLE NOT AVAILABLE.
+Aucun redémarrage, rebuild ou redéploiement.
+
+CI locale : base isolée `sfia_studio_next_ci` :5436, distincte de DEV et RECETTE.
+
+## Consolidation documentaire
+
+Cinq fichiers autorisés uniquement. Historique des checkpoints conservé. Merge non annoncé avant réalisation.
+
+Fichiers :
+
+- `projects/sfia-studio-next/governance/roadmap.md`
+- `projects/sfia-studio-next/construction/delivery-history.md`
+- `projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md`
+- `projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md`
+- `projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md`
+
+Commit documentaire : `0fa9ce828411dd65b62e2b3222e05453cf6f7a7e`
+Message : `docs(next): record ML5 macro-lot C acceptance with reserves`
+Arbre web après commit : `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
+
+### Diff complet du commit documentaire
+
+```
+diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
+index 31d987d11..46b4a7b45 100644
+--- a/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
++++ b/projects/sfia-studio-next/construction/chantiers-actifs/observabilite-et-finops/suivi-construction.md
+@@ -1,6 +1,10 @@
+ # TRA-01 — Suivi de construction
+
+-## Checkpoint ML5 C consolidé — 26/12/2026
++## Checkpoint ML5 C — réception Morris, intégration autorisée — 26/12/2026
++
++MACRO-LOT C ACCEPTED WITH CARRIED RESERVES. INTEGRATION AUTHORIZED. Merge non encore exécuté. Tour `tcmd_f80fb62c` : 46 150 / 1 893 / 2 requêtes SDK, estimation Studio 0,0055615 USD, 6 DETAIL non additives. Réserve FinOps portée : un agrégat partiel ou `outputTokens=0` par défaut peut laisser hors contribution une sortie de détail connue. Défaut démontré sur données construites, non observé LIVE Morris. Dette avant qualification finale et STABLE. C reçu avec réserves. NO RELEASE.
++
++## Checkpoint précédent — ML5 C consolidé — 26/12/2026
+
+ Candidat `8b7e8df73` servi en DEV et RECETTE. Si les détails de consommation sont incomplets ou divergents, l'agrégat SDK fiable reste la contribution comptable. Les détails restants sont conservés en DETAIL. C non réceptionné. NO RELEASE.
+
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index c97238b6c..adc3e30f0 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,4 +1,8 @@
+-## ÉTAT COURANT — 26/12/2026 — candidat C consolidé, RECETTE livrée
++## ÉTAT COURANT — 26/12/2026 — Réception Morris du macro-lot C, intégration autorisée
++
++MACRO-LOT C ACCEPTED WITH CARRIED RESERVES BY MORRIS. INTEGRATION AUTHORIZED. Merge non encore exécuté à ce checkpoint. SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`. Arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV :3100 build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE :3200 build `7Anxz_EngMLVzJUbbUM6Z`, worktree `sfia-wt-recette-8b7e8df73`. Tour Morris `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` COMPLETE en 15 701 ms. Handoff de qualification `55c0921cf3e0b62e49eb74dc82300f5ebe9ac0a1`, blob `912b10b1e28a1dd2240ea75b63dcfee617b50258`. RECETTE non redéployée. Macro-lot D non ouvert. NO RELEASE. NOT ADOPTED.
++
++## ÉTAT PRÉCÉDENT — 26/12/2026 — candidat C consolidé, RECETTE livrée
+
+ delivery_id ML5-C-FINAL-CONSOLIDATION-RECETTE-20261226. SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`. Arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE build `7Anxz_EngMLVzJUbbUM6Z`. Sauvegarde `recette-pre-ml5-c-final-20261226T151941Z.dump`. Compteurs 35 / 1257 / 132 / 6 / 622 / 130 inchangés au cutover. Aucun appel Nora LIVE Cursor en RECETTE. C non réceptionné. NO RELEASE. NOT ADOPTED.
+
+diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
+index fcbc88fc7..c2c62f8da 100644
+--- a/projects/sfia-studio-next/governance/roadmap.md
++++ b/projects/sfia-studio-next/governance/roadmap.md
+@@ -1,6 +1,10 @@
+ # SFIA Studio Next — Living Roadmap
+
+-## Checkpoint courant — 26/12/2026 — candidat C consolidé, RECETTE livrée
++## Checkpoint courant — 26/12/2026 — réception Morris du macro-lot C, intégration autorisée
++
++**MACRO-LOT C — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Réception LIVE Atlas RECETTE le 26/12/2026. Dernier tour `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` COMPLETE en 15 701 ms, relation CONTINUE, aucun outil métier, modèle admis et attesté `gpt-6-luna`, effort admis `medium`, effort appliqué `UNVERIFIED`. Préparation 948 ms, rattachement 4 402 ms, restitution fournisseur 10 055 ms. FinOps du tour : 46 150 entrée, 1 893 sortie, 2 requêtes SDK mesurées, raisonnement 501 inclus dans la sortie, 6 lignes DETAIL non additives, estimation Studio 0,0055615 USD, distincte d'une facture. SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`, arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV :3100 build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE :3200 build `7Anxz_EngMLVzJUbbUM6Z`, worktree `sfia-wt-recette-8b7e8df73`. Acquis Morris du 24/12 conservés : préparation Atlas 0,9–1,9 s, modèle appliqué attesté, lecture Git au commit exact, aucune réalisation ni mutation documentaire. Aucun SLA nouveau. Le merge n'est pas encore exécuté. Macro-lot D non ouvert. Réserves : ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE, cause historique non établie ; ATLAS-011 ; ATLAS-018 ; inventaire 2/3 ; Playwright ATLAS-007 ; six échecs d'intégration ; quatre révocations C4 ; C18 productionInstruction ; `tcmd_28d7af57` UNKNOWN ; isolation cookies ; code HTTP S4 non conservé ; coût facturé non attesté ; effort UNVERIFIED ; escalade et délégation LIVE non démontrées ; absence de garantie générale de latence ; writer FinOps pouvant exclure une sortie de détail connue si un agrégat partiel ou `outputTokens=0` par défaut est retenu, défaut démontré sur données construites, non observé LIVE Morris, dette avant qualification finale et STABLE ; écart de chronologie Nora du 26/12 sur `REF_UNRESOLVED` du dossier 03. MACRO-LOT A INTEGRATED. MACRO-LOT B INTEGRATED. N07 CLOSED WITH CARRIED RESERVES. N08 ACCEPTED WITH CARRIED RESERVES. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
++
++## Checkpoint précédent — 26/12/2026 — candidat C consolidé, RECETTE livrée
+
+ **MACRO-LOT C — CONSOLIDATED CANDIDATE PUBLISHED AND DEPLOYED / NOT ACCEPTED.** SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`, arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV :3100 build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE :3200 build `7Anxz_EngMLVzJUbbUM6Z`, worktree `sfia-wt-recette-8b7e8df73`. Correctif FinOps : un détail incomplet ne remplace plus un agrégat SDK fiable. CI :5436 PASS 37/37. C non réceptionné. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
+index d761e40cc..93eac708b 100644
+--- a/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
++++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/campagne-atlas/README.md
+@@ -1,6 +1,10 @@
+ # Atlas — Campagne de qualification intégrée finale
+
+-## Checkpoint courant — 26/12/2026 — candidat C consolidé, Atlas réservé à Morris
++## Checkpoint courant — 26/12/2026 — réception Morris Atlas, macro-lot C
++
++**MACRO-LOT C — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Tour Atlas `tcmd_f80fb62c` COMPLETE en 15 701 ms, restitution des acquis sans nouvelle lecture Git. Acquis du 24/12 conservés : préparation 0,9–1,9 s, modèle attesté, lecture Git au commit exact après `REF_UNRESOLVED` sur SHA incomplet. Écart porté : la restitution du 26/12 présente `REF_UNRESOLVED` comme dernière tentative, alors que la lecture réussie était postérieure. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. ATLAS-011 et ATLAS-018 non clôturés. Latence historique 24,7 s non transformée en SLA. Aucun rejeu Atlas par Cursor dans ce cycle.
++
++## Checkpoint précédent — 26/12/2026 — candidat C consolidé, Atlas réservé à Morris
+
+ **MACRO-LOT C — RECETTE DEPLOYED / NOT ACCEPTED.** Acquis Atlas Morris du 24/12 préservés. Aucun nouveau rejeu Atlas par Cursor. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. ATLAS-011 et ATLAS-018 non clôturés. Latence historique 24,7 s non transformée en SLA.
+
+diff --git a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
+index 69dc54395..e63147f12 100644
+--- a/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
++++ b/projects/sfia-studio-next/validation-qualite/qualification-integree/dossier-qualification-integree.md
+@@ -1,6 +1,10 @@
+ # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
+
+-## ÉTAT COURANT — 26/12/2026 — candidat C consolidé
++## ÉTAT COURANT — 26/12/2026 — réception Morris du macro-lot C
++
++**MACRO-LOT C — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Tour RECETTE `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` COMPLETE en 15 701 ms, CONTINUE, 0 outil métier, `gpt-6-luna` attesté, effort appliqué UNVERIFIED. Handoff `55c0921cf3e0b62e49eb74dc82300f5ebe9ac0a1`. Réserve FinOps : agrégat partiel ou sortie SDK par défaut 0 peut exclure une mesure de détail connue ; non observé LIVE. Réserve de fidélité : le 26/12, Nora dit que la dernière relecture du dossier 03 a échoué en `REF_UNRESOLVED`, alors que la lecture du 24/12 au commit exact `928d4eedac33b9bfcb309b48834de6e43af7479a` avait réussi ensuite. Réserves historiques A/B/N07/N08 conservées. Merge non encore exécuté. Macro-lot D non ouvert.
++
++## ÉTAT PRÉCÉDENT — 26/12/2026 — candidat C consolidé
+
+ **MACRO-LOT C — CONSOLIDATED / NOT ACCEPTED.** Défaut reproduit : agrégat 36 tokens, détails incomplets, contributions persistées 24. Correction : contribution agrégée 30/6. CI 37/37. LIVE DEV `tcmd_854b6150` COMPLETE, `gpt-6-luna`. RECETTE livrée pour réception Morris.
+```
+
+Les checkpoints documentaires restent au statut d'autorisation d'intégration, conformément à l'interdiction d'annoncer le merge avant sa réalisation. La preuve d'intégration est Git et ce handoff post-merge.
+
+## Preuves d'acceptation capitalisées
+
+Tour `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` COMPLETE en 15 701 ms.
+Préparation 948 ms. Rattachement 4 402 ms. Restitution fournisseur 10 055 ms.
+Relation CONTINUE. Aucun outil métier. `gpt-6-luna` admis et attesté. Effort admis `medium`. Effort appliqué `UNVERIFIED`.
+FinOps du tour : 46 150 entrée, 1 893 sortie, 2 requêtes SDK mesurées, raisonnement 501 inclus dans la sortie, 6 DETAIL non additives, estimation Studio 0,0055615 USD.
+L'estimation Studio n'est pas une facture. Les deux requêtes SDK mesurées ne prouvent pas l'exhaustivité de tous les contacts HTTP fournisseur.
+
+Acquis Morris du 24/12 conservés : préparation Atlas 0,9–1,9 s ; modèle appliqué attesté ; lecture Git au commit exact ; aucune réalisation ni mutation documentaire. Aucun SLA nouveau.
+
+## Réserves portées
+
+- ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE ; cause historique non établie
+- ATLAS-011 et ATLAS-018
+- inventaire 2/3
+- Playwright ATLAS-007
+- six échecs historiques d'intégration
+- quatre échecs historiques de révocation C4
+- C18 productionInstruction
+- `tcmd_28d7af57` UNKNOWN historique
+- isolation cookies
+- code HTTP historique S4 non conservé
+- coût réellement facturé non attesté
+- effort appliqué UNVERIFIED
+- escalade et délégation LIVE non démontrées
+- absence de garantie générale de latence
+- N07 CLOSED WITH CARRIED RESERVES
+- N08 ACCEPTED WITH CARRIED RESERVES
+- réserves historiques A et B conservées
+
+Réserve FinOps complémentaire : le writer peut exclure des contributions additives des mesures de détail observées lorsqu'un agrégat partiel ou incohérent est retenu. Le SDK peut produire `outputTokens=0` par défaut alors que les détails portent une sortie positive. Défaut démontré sur données construites. Non observé LIVE Morris. Dette acceptée pour l'intégration C, à résorber avant qualification finale et STABLE. Critères de sortie : aucune perte silencieuse ; aucun zéro inventé ; couverture partielle explicite ; pas de double comptage ; cohérence agrégat/détails ; tests déterministes adaptés au SDK réel.
+
+Réserve de fidélité Nora : le 26/12, Nora indique que la dernière relecture du dossier 03 a échoué en `REF_UNRESOLVED`, alors qu'une lecture réussie était intervenue ensuite le 24/12. Écart de chronologie, sans prétention de nouvelle lecture.
+
+Aucune de ces réserves n'a été corrigée dans ce cycle.
+
+## PR readiness
+
+Après consolidation :
+
+- seuls les cinq fichiers documentaires modifiés
+- arbre web identique `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
+- aucune migration nouvelle
+- aucun changement de dépendance
+- `git diff --check` PASS
+- scan secrets CI `secret_scan=pass`
+- merge prospectif sans conflit
+- arbre web prospectif `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
+
+## CI locale
+
+`npm run ci:qualify` dans `projects/sfia-studio-next/web`, base isolée :5436.
+
+- schéma 033 : `fresh_install files=33 latest=033_provider_usage_accounting_scope.sql`
+- Vitest : 37/37 PASS, 23 suites
+- build CI réussi
+- navigateur : 2/2 PASS
+- `operator_build_preserved=LBbICKS2A3EWwQoDY-mIZ`
+- `LOCAL_CI_QUALIFICATION_COMPLETE`
+
+Aucun test supprimé, neutralisé ou rendu optionnel. Aucun appel Nora/Cursor/Git métier applicatif.
+
+## PR et CI pré-merge
+
+Push fast-forward : `e6ee2a94c` → `0fa9ce828411dd65b62e2b3222e05453cf6f7a7e`
+HEAD distant = HEAD local. Arbre web inchangé.
+
+PR : https://github.com/mcleland147/sfia-workspace/pull/716
+Titre : `fix(next): integrate ML5 macro-lot C consolidation`
+SHA PR : `0fa9ce828411dd65b62e2b3222e05453cf6f7a7e`
+Base : `main`
+Mergeable : MERGEABLE / CLEAN
+Aucune PR concurrente pour cette intégration.
+
+Checks pré-merge, run `51979264850` :
+
+- Detect SFIA Studio Next changes : PASS
+- Technical integrity : PASS
+- Functional and data integrity : PASS
+- Browser journey : PASS
+- SFIA Studio Next Required Gate : PASS
+- Detect SFIA Studio changes : PASS
+- SFIA Studio Required Gate : PASS (contrôle requis ruleset main)
+- Build and validate SFIA Studio : SKIPPED — workflow legacy `projects/sfia-studio/**`, hors chemins Next, non requis pour Next
+
+## Merge
+
+Merge commit, deux parents, sans squash ni rebase, sans bypass :
+
+- SHA merge : `0f37383901a3e3298a56352542a6638045aff842`
+- Parent 1 : `9d714b9728afd8a0b5097a42622f162cb8a2211f`
+- Parent 2 : `0fa9ce828411dd65b62e2b3222e05453cf6f7a7e`
+- Merged at : 2026-12-26T17:05:01Z
+- Candidat présent dans main : oui
+- Arbre web main : `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
+- Diff `9d714b972..0f3738390` : 29 chemins, tous `projects/sfia-studio-next`
+- Branche candidate conservée localement et à distance : `fix/next-ml5-consolidation-c` @ `0fa9ce828`
+
+## CI post-merge
+
+Run `51979807563` : https://github.com/mcleland147/sfia-workspace/actions/runs/51979807563
+SHA : `0f37383901a3e3298a56352542a6638045aff842`
+Conclusion : SUCCESS
+
+- Detect SFIA Studio Next changes : SUCCESS
+- Technical integrity : SUCCESS
+- Functional and data integrity : SUCCESS
+- Browser journey : SUCCESS
+- SFIA Studio Next Required Gate : SUCCESS
+
+Le workflow legacy Studio ne s'est pas déclenché au push main : filtre de chemins `projects/sfia-studio/**`. Inapplicable, non requis Next.
+
+## ENV-01 après intégration
+
+DEV :3100 build `LBbICKS2A3EWwQoDY-mIZ`, base `sfia_next_dev`.
+RECETTE :3200 build `7Anxz_EngMLVzJUbbUM6Z`, worktree `sfia-wt-recette-8b7e8df73` @ `8b7e8df73`, base `sfia_next_recette_ml4`.
+Runtime inchangé. Merge Git ≠ promotion runtime.
+
+## Git Truth final
+
+- Branche projet : `fix/next-ml5-consolidation-c` @ `0fa9ce828411dd65b62e2b3222e05453cf6f7a7e`
+- `origin/main` : `0f37383901a3e3298a56352542a6638045aff842`
+- Arbre web HEAD et main : `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`
+- Worktree local : seul `.tmp-sfia-review/` non suivi
+- Worktree `sfia-workspace` sur `main` local : divergé (`ahead 1258, behind 1167`) et sale (`?? .tmp-sfia-review/`, `?? projects/sfia-studio-next/`). Non synchronisé. Réserve d'état local hors candidat.
 
 ## Verdict
 
-FINAL TECHNICAL QUALIFICATION COMPLETE —
-MACRO-LOT C READY FOR MORRIS ACCEPTANCE —
-WITH CARRIED RESERVES.
-
-L'acceptation n'est pas prononcée à la place de Morris.
+INTEGRATION COMPLETE — MACRO-LOT C MERGED ON MAIN —
+POST-MERGE CI PASSED — WITH CARRIED RESERVES.
 
 MACRO-LOT A INTEGRATED.
 MACRO-LOT B INTEGRATED.
-MACRO-LOT C NOT ACCEPTED.
+MACRO-LOT C INTEGRATED WITH CARRIED RESERVES.
 MACRO-LOT D NOT STARTED.
 N07 CLOSED WITH CARRIED RESERVES.
 N08 ACCEPTED WITH CARRIED RESERVES.
@@ -357,10 +297,4 @@ NO RELEASE.
 STABLE NOT AVAILABLE.
 NOT ADOPTED.
 
-## Décision Morris attendue
-
-1. Revue indépendante ChatGPT de ce pack.
-2. Décision de réception du macro-lot C, avec les réserves portées, y compris l'écart de chronologie de restitution et la réserve writer FinOps non exercée LIVE.
-3. GO distinct d'intégration du macro-lot C, s'il est donné.
-
-Prochaine étape : revue indépendante ChatGPT, décision de réception Morris, puis GO distinct d'intégration du macro-lot C.
+Prochaine étape : revue indépendante ChatGPT de l'intégration C, puis préparation du macro-lot D pour arbitrage Morris. D n'est pas démarré.
