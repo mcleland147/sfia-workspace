@@ -1,6 +1,6 @@
-# Arena 5 · UX/UI
+# Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V1.0 · VALIDÉ (socle avec ajustements) · 26 décembre 2026**
+[Projet](../README.md) · Cycle 04 · Standard · **V1.1-b1 · PROPOSÉ · 26 décembre 2026** · Socle V1.0 VALIDÉ avec ajustements
 
 ## Objectif du cycle
 
@@ -82,3 +82,28 @@ Sources de vérification : règles de planning §3–4, droits §5, DAF-03/05/06
 
 - Première version validée du socle UX-01 = V1.0, snapshot de V0.4, [GitHub V0.4](https://github.com/mcleland147/sfia-workspace/commit/ed39a72402a48907905ac855415f68e3b70bfbad), version Figma `2437357128320937721` « UX-01 · V1.0 — socle du planning de gestion validé ». La validation est limitée à l'organisation et à la direction du design ; elle ne vaut pas approbation sans réserve des détails visuels, ni validation du cycle 04. Les ajustements doivent faire l'objet d'un jet V1.1-b1 avant validation.
 - R2/R5, mobile, parcours détaillés, contrat visuel final, interaction de thème et sortie de session réelle restent ouverts. La déconnexion visible est une exigence de navigation et de sécurité de session, pas une nouvelle règle de réservation. Les noms techniques, chemins GitHub et droits ne changent pas. Le choix du nom affiché est autorisé par le pilote de l'exercice ; aucune décision commerciale du commanditaire.
+
+
+## UX-01 · Planning de gestion — V1.1-b1 · PROPOSÉ
+
+**Objectif :** répondre aux quatre ajustements émis lors de la validation du socle V1.0 sans changer la structure du planning quotidien ni ses règles métier.
+
+| Élément | Proposition et justification |
+|---|---|
+| Thème | Soleil + « Clair », lune + « Sombre », en haut à droite du planning à côté de l'action principale, choix actif souligné par fond et bordure verts. Plus repérable que le contrôle en pied de menu et plus compréhensible que les icônes seules ; conserver les libellés accessibles lors de l'implémentation. |
+| Statuts et légende | Vert doux = Libre, bleu = Réservé, ambre doux = Bloqué (au lieu de gris, pour distinguer visuellement indisponibilité et neutralité du fond). Trois pastilles de 124 × 30 px en bas avec texte 15 px, fonds et textes exactement liés aux mêmes variables sémantiques que les créneaux. Légende indicative, non filtre. |
+| Nom | Afficher Arena Five, conserver l'identifiant et le dossier historique `projects/arena-5/`. |
+| Déconnexion | Icône de sortie et libellé explicite au pied de la navigation, sous le rôle Gérant. Proposer la même disponibilité pour les collaborateurs et, ultérieurement, l'espace client si retenu. Fin de session réelle, retour à la connexion et accès protégé après déconnexion à vérifier en réalisation/recette, pas de comportement implémenté ici. |
+
+**Palette proposée** (fond/texte) :
+
+| État | Clair | Sombre | Ratio texte/fond calculé (clair / sombre) |
+|---|---|---|---|
+| Libre | #E0EFE4 / #285B40 | #254536 / #A9E3BE | 6,63 / 7,27 |
+| Réservé | #D6E6F7 / #244C70 | #294763 / #BDDDF7 | 7,05 / 6,82 |
+| Bloqué | #F2E3CD / #70471E | #4B3726 / #F5D4A8 | 6,38 / 7,93 |
+
+Ratios calculés pour ces paires de couleurs uniquement, pas un audit d'accessibilité complet. Les statuts restent identifiés par du texte. Les trois fonds et le texte Bloqué ont été ajustés dans la collection sémantique existante ; composants de créneau conservés. Icônes Sun, Moon et Log out réutilisées du Simple Design System. Aucun système parallèle.
+
+- **Frames :** [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) / [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253), 1440 × 900. IDs inchangés, liens directs vers le dernier jet ; version Figma `2437333815246281673`. Socle V1.0 conservé par version enregistrée `2437357128320937721` et [commit de validation](https://github.com/mcleland147/sfia-workspace/commit/6391e1f33e843bb8fa012efeabe2a3e1fcd98356). Captures des deux modes contrôlées ; défaut initial de contraste du texte de légende corrigé et vérifié par nouvelles captures, icônes et déconnexion lisibles.
+- **Statut et portée :** V1.1-b1 PROPOSÉ, dernière validation V1.0 (socle uniquement). Aucun prototype interactif, test runtime ou décision d'architecture technique. La position des contrôles et la palette ambre sont propositions ChatGPT ; les exigences d'affichage Arena Five et Déconnexion émanent du pilote. Thème initial/persistance, adaptation mobile, comportement logout et parcours détaillés à spécifier avant réalisation. Aucun changement de R2/R5, de droit ni d'offre commerciale. Le cycle 04 reste ouvert.
