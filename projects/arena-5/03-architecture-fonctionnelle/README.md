@@ -1,6 +1,6 @@
 # Arena 5 · Architecture fonctionnelle
 
-[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V3 VALIDÉE (DAF-05, V9 de discussion) · AF-01 V1.0 VALIDÉE (DAF-06) · Clôture proposée avec réserves
+[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V3 VALIDÉE (DAF-05, V9 de discussion) · AF-01 V1.0 VALIDÉE (DAF-06) · Cycle 03 clôturé avec réserves (DAF-07)
 
 ## 1. Vue fonctionnelle globale · Une application, deux espaces
 
@@ -175,7 +175,7 @@ L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paieme
 
 **AF-01 · V1.0 · VALIDÉ (DAF-06, clarification du déplacement).** Le pilote confirme le principe : déplacement possible vers un créneau disponible, impossible vers un créneau indisponible, sous réserve des conditions métier existantes. L'interface ne propose que les créneaux compatibles. Pour le déplacement autorisé de 17 h–19 h à 18 h–20 h sur le même terrain, l'heure 18 h–19 h appartenant à la réservation déplacée ne constitue pas un conflit avec elle-même. La disponibilité se vérifie donc sur 19 h–20 h dans cet exemple. Si cette heure est indisponible ou le devient avant confirmation, le déplacement n'aboutit pas ; la réservation initiale reste inchangée. Si le déplacement aboutit, libérer 17 h–18 h. Les exigences de paiement et de maintien de la réservation initiale pendant une éventuelle attente restent inchangées (CA-06/22/23). Cette précision fonctionnelle est acceptée par le pilote (V0.1 au commit `22692a5`, DAF-06) ; aucune nouvelle règle commerciale ni solution technique. Voir CA-37 dans la conception fonctionnelle.
 
-### Revue de sortie du cycle 03 — Proposition
+### Revue de sortie du cycle 03 — VALIDÉE avec réserves (DAF-07)
 
 | Attendu du guide de routage §6.3 | Éléments documentés |
 |---|---|
@@ -185,8 +185,8 @@ L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paieme
 | Flux et responsabilités | Planning partagé, cartographie DAF-05, responsabilités des domaines et fonctions transversales |
 | Décisions et réserves | DAF-01 à DAF-06, R2/R5 Karim ; cohérence des parcours A et B sans duplication |
 
-**Verdict recommandé · FUNCTIONAL ARCHITECTURE COMPLETE WITH RESERVES.** AF-01 V1.0 est validée. R2 (conditions liées aux acomptes à distance) et R5 (choix commercial parmi les offres A/B et l'option d'acompte) restent à présenter à Karim avant engagement concerné. Le pilote doit approuver la clôture du cycle. Le verdict du cycle reste INCOMPLETE jusqu'à cet arbitrage. Les contrôles sont documentaires ; les critères de recette ne sont pas des tests exécutés. Aucun choix de stack, stockage, prestataire ou réalisation décidé.
+**Verdict validé · FUNCTIONAL ARCHITECTURE COMPLETE WITH RESERVES (DAF-07).** AF-01 V1.0 est validée. Le 26 décembre 2026, le pilote accepte de poursuivre à condition qu'il n'y ait pas d'impact bloquant et de revenir aux réserves au moment voulu. R2 (conditions d'acompte à distance) et R5 (choix A/B et option d'acompte) restent à présenter à Karim. Les arbitrages peuvent affecter les écrans et parcours conditionnels de paiement ou d'accès client, mais ne bloquent pas le planning et les usages de gestion communs. Ne pas traiter ces options comme des engagements. Les contrôles sont documentaires ; les critères ne sont pas des tests exécutés. Aucun choix de stack, stockage, prestataire ou réalisation décidé.
 
-**Suite proposée après clôture :** cycle 04 · UX/UI (template §4.1, routage §6.5), parcours et écrans clés adaptés à une seule application à deux espaces ; conserver les périmètres et options conditionnels, sans engagement commercial. Le cycle 04 n'est pas encore ouvert.
+**Suite autorisée :** cycle 04 · UX/UI (template §4.1, routage §6.5). Commencer par le socle de gestion, commun aux offres A et B ; traiter ensuite les parcours conditionnels en fonction de R2/R5. Une application à deux espaces selon l'offre, sans engagement commercial ni choix technique.
 
 Références en lecture seule — [routage SFIA § 6.3](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/method/sfia-fast-track/core/sfia-cycle-routing-guide.md) et [principes d’ingénierie](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/docs/foundation/sfia-engineering-principles.md). Base locale de départ b7f4af2.
