@@ -204,6 +204,18 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Livraison et portée :** texte complet fourni dans la réponse et le review pack local, prêt à être collé dans les instructions de projet par le pilote. Aucun changement appliqué à AGENTS.md, à la configuration ChatGPT ou à la méthode officielle ; pas de publication. DEX-01 reste applicable aux exercices Arena 5.
 - **Suite :** reprendre AF-01 après configuration par le pilote ; R2/R5 Karim ; cycle INCOMPLETE.
 
+### 26 décembre 2026 — Mentorat V1.1 en cours de rédaction · PROPOSÉ
+
+- Cycle 03, pilotage de l’exercice. Aibō demande de reprendre DEX-01 et les contrôles de reprise dans le texte fourni, sous 8 000 caractères. Sources consultées en lecture seule, AGENTS.md V1, DEX-01 (`7ca6ae1`), proposition `1a1c9e4` et préparation `c5b3aa4`.
+- Le brouillon précédent annonçait une livraison restée inachevée dans la conversation. Le jet V1.1-b2 remplace ce brouillon pour la copie manuelle. Texte contrôlé de 7 777 caractères. La V1 locale reste en place. Ni modification des réglages ChatGPT ni changement de doctrine.
+- Pour distinguer un brouillon d’une validation, les points 2 et 6 de la section 3 reprennent les dispositions suivantes.
+
+> 2. Applique DEX-01 aux prochains livrables. V0.1, V0.2… pour les jets initiaux, V1.0 à la première validation, V1.x pour les révisions mineures validées, V2.0 pour une évolution majeure validée. Identifie les brouillons de révision (V1.1-b1, V1.1-b2…). Un commit local par jet, variante ou correction, à chemin stable. Ne réécris ni ne renumérote l’historique. Si seul un constat change, versionne le journal.
+
+> 6. À toute reprise, même après changement de conversation ou de branche, vérifie dépôt, branche et HEAD. Retrouve dans Git le dernier jet et la dernière version validée avec leurs commits respectifs, les décisions, les réserves et la prochaine étape. Signale toute divergence avant de poursuivre. N’invente jamais l’historique. En sortie de cycle, consolide acquis, écarts, preuves, réserves et décisions attendues.
+
+- Le texte proposé maintient les exercices en local. Pas de publication ni de renumérotation. Le cycle reste ouvert, AF-01 à examiner et R2/R5 à présenter à Karim.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
