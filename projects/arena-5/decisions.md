@@ -174,6 +174,14 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impacts :** libellé côté gestion du schéma modifié ; exception précisée dans les règles et CA-20 ; index et R2 mis à jour. Pas d'autre modification des schémas, droits, planning, autres critères ni périmètre A/B. R2 demeure une proposition commerciale à faire confirmer par Karim. Aucune hypothèse de nouveau moyen de paiement.
 - **Suite :** AF-01 à examiner avant clôture du cycle ; R2/R5 à soumettre à Karim. Verdict cycle INCOMPLETE. Revue documentaire et contrôle du diff uniquement, pas de test runtime ni preuve visuelle.
 
+### Convention de versionnement des prochains livrables — PROPOSÉE
+
+- **Question du pilote :** les corrections mineures ne devraient pas déclencher systématiquement une nouvelle version majeure ; pouvoir distinguer les jets successifs des jalons validés.
+- **Sources :** instruction de documentation continue d'AGENTS.md § 3 ; historique Git local jusqu'au commit `3c05e12`, cartographie V3 locale / V9 de discussion validée (DAF-05).
+- **Options :** incrément majeur pour chaque jet (simple mais peu discriminant) ; version majeure.mineure et statut séparé (recommandé). Pour un nouveau livrable : v0.1, v0.2… pour les jets avant première validation ; v1.0 pour la première version validée ; v1.1 pour une amélioration mineure validée ; v2.0 uniquement pour une évolution importante validée. Si plusieurs jets d'une révision après validation, identifier le statut et le numéro de jet (par ex. v1.1-b1, v1.1-b2) ; chaque jet conserve son commit distinct.
+- **Impacts :** convention locale de lisibilité, chemins stables, statuts explicites ; aucun changement de la doctrine SFIA ni renumérotation rétroactive ou réécriture de Git. Aucun changement de contenu de la cartographie demandée en aperçu.
+- **Suite :** arbitrage d'Aibō pour appliquer la convention aux prochains livrables ; AF-01 reste à examiner. R2/R5 à présenter à Karim. Verdict cycle INCOMPLETE.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
