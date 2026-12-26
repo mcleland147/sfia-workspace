@@ -1,6 +1,6 @@
 # Arena 5 · Architecture fonctionnelle
 
-[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V4 PROPOSÉE · AF-01 en revue
+[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V5 PROPOSÉE · AF-01 en revue
 
 ## 1. Vue fonctionnelle globale · Une application, deux espaces
 
@@ -83,32 +83,30 @@ Deux personnes voient le terrain 1 libre vendredi à 19 h. Karim le demande pour
 
 **Règle commune.** Le personnel et les clients passent par le même planning. Une consultation ne bloque rien. Au moment où la demande est enregistrée, le planning vérifie et attribue ensemble toutes les heures demandées. Seule la première attribution réussie ouvre le droit de payer ou de confirmer.
 
-### Cartographie des échanges entre domaines — V4 · PROPOSÉE
+### Cartographie des échanges entre domaines — V5 · PROPOSÉE
 
-**Fil conducteur : réserver un terrain.** Depuis la vue globale (§ 1), le client ouvre « Réserver un terrain » ou le personnel ouvre « Planning et réservations » pour saisir une réservation à l'accueil ou par téléphone. Le parcours fonctionnel (§ 2) détaille les actions du client. La cartographie ci-dessous (§ 3) montre le domaine commun mobilisé depuis ces rubriques et les échanges nécessaires à la réservation.
-
-**Convention visuelle.** Espace client à gauche en bleu, espace de gestion à droite en vert, dans un même bandeau d'entrée orienté de gauche à droite. Les deux rubriques utilisent le planning commun représenté en dessous ; la flèche en pointillé matérialise leur jonction. Les flèches pleines indiquent les informations échangées entre les fonctions. Elles ne décrivent ni un ordre chronologique ni des autorisations d'accès. Il s'agit du cas illustré de réservation, pas d'un point d'entrée obligatoire pour toutes les actions de l'application.
+Depuis les rubriques de réservation de la carte globale (§ 1), les fonctions échangent les informations nécessaires au parcours (§ 2).
 
 ```mermaid
 flowchart TD
-    subgraph ENT["Points d'entrée · carte globale"]
+    subgraph ENT["Points d'entrée"]
         direction LR
         EC["Espace client · Réserver un terrain"] ~~~ EG["Espace de gestion · Planning et réservations"]
     end
-    ENT -.->|Même planning| R["Planning et réservations · domaine commun"]
+    ENT -.-> R["Planning et réservations"]
     C["Informations clients"] -->|Identité du réservataire| R
-    R -->|Montants, échéance et remboursement demandé| P["Gestion des paiements"]
-    P -->|Règlements, remboursements et solde| R
-    C -->|Coordonnées et préférences| N["Notifications · fonction transversale"]
-    R -->|État de la réservation et échéances| N
+    R -->|Montants et échéances| P["Gestion des paiements"]
+    P -->|Versements, remboursements, solde| R
+    C -->|Coordonnées et préférences| N["Notifications"]
+    R -->|État et échéances| N
     P -->|Résultat financier| N
     style EC fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     style EG fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-**Lecture.** Dans les deux espaces, la consultation et l'attribution des créneaux utilisent le même planning, selon les droits du rôle. L'identité du réservataire est utilisée lors de la demande ; les paiements interviennent lorsque requis ; les notifications informent sur les résultats constatés. D'autres rubriques (par exemple « Mon compte » ou « Mes paiements ») sollicitent principalement leur propre domaine sans devoir passer par une nouvelle réservation. La [note de lecture](../decisions.md) précise la correspondance avec ces autres rubriques.
+Pointillé : fonction utilisée. Traits pleins : informations échangées, sans ordre chronologique ni droit d'accès implicite. Client à gauche, gestion à droite. Les autres rubriques ont leurs propres points d'entrée, décrits dans la [note de lecture](../decisions.md).
 
-La V4 reprend les échanges V3 et la jonction avec la carte globale, avec un bandeau d'entrée en deux colonnes cohérent avec la convention visuelle demandée par le pilote. Historique : [V3](https://github.com/mcleland147/sfia-workspace/commit/5b0cc0f7c458b57e22ad270e3072489b5babc1da), [V2](https://github.com/mcleland147/sfia-workspace/commit/cf7e43af7e27e75f0c0096e376dd45e00270a169), [V1](https://github.com/mcleland147/sfia-workspace/commit/9a7c7762bbde9410df2baf6ca7c4796d64173fb4). V4 proposée, V3 remplacée comme dernier jet sans validation de fond.
+V5 proposée ; [V4](https://github.com/mcleland147/sfia-workspace/commit/62d14d591f713a3a7ef78042c3abdcab81f260b5) conservée. Les détails des échanges, y compris les instructions de remboursement et l'heure effective du règlement, restent dans les responsabilités ci-dessous.
 
 | Domaine fonctionnel | Responsabilité propre |
 |---|---|
@@ -145,6 +143,6 @@ L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paieme
 
 **Point ouvert AF-01.** Un client demande à passer de 17 h–19 h à 18 h–20 h sur le même terrain. Proposition à challenger — conserver 18 h–19 h, vérifier 19 h–20 h et libérer 17 h–18 h seulement si le déplacement aboutit. En cas d’échec, conserver intégralement le créneau initial.
 
-**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V4 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
+**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V5 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
 
 Références en lecture seule — [routage SFIA § 6.3](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/method/sfia-fast-track/core/sfia-cycle-routing-guide.md) et [principes d’ingénierie](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/docs/foundation/sfia-engineering-principles.md). Base locale de départ b7f4af2.

@@ -91,6 +91,16 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Arbitrage :** orientation gauche-droite demandée explicitement par Aibō. La V4 reste PROPOSÉE pour validation de l'ensemble de la cartographie. Carte globale et parcours inchangés ; aucune nouvelle fonctionnalité, aucun changement de domaine, droits ou règles. Contrôle documentaire du schéma, pas de preuve du rendu visuel GitHub ni de test applicatif.
 - **Réserves et suite :** AF-01, R2 et R5 inchangés ; arbitrer V4, puis examiner AF-01. Cycle 03 INCOMPLETE.
 
+### Cartographie des échanges V5 — PROPOSÉE
+
+- **Question / challenge du pilote :** supprimer les mentions redondantes et conserver seulement les points d'entrée, les fonctions et la nature des informations échangées.
+- **Antériorité :** V4 (`62d14d591f713a3a7ef78042c3abdcab81f260b5`) REMPLACÉE comme dernier jet. Convention client à gauche / gestion à droite conservée ; DAF-03 reste VALIDÉE.
+- **Sources :** architecture V4, note de lecture V2, décisions DAF-01/02/03 ; main `9d714b9728afd8a0b5097a42622f162cb8a2211f` (template v2.6, routage §6.3, principes d'ingénierie, modèle de domaine, méta-modèle, Decision Engine, Knowledge Layer). Principe : privilégier la solution et la représentation utiles les plus simples.
+- **Options :** V4 explicite au prix de redites ; V5 conserver six nœuds utiles et les mêmes flux, retirer les qualificatifs « domaine commun », « même planning », « fonction transversale » et réduire les libellés. Supprimer des échanges métier nécessaires serait une perte d'information : non recommandé.
+- **Recommandation :** V5 ; les détails des montants dus, instructions de remboursement, échéances et heure effective du paiement restent dans le tableau de responsabilités. Aucun besoin de répéter dans le dessin ce que le rapprochement des rubriques et la légende montrent déjà.
+- **Impacts :** représentation et rédaction épurées ; carte globale, parcours, domaines, flux, règles métier, habilitations et périmètre A/B inchangés. Conserver le même bandeau d'entrée gauche-droite. Contrôle documentaire uniquement, rendu GitHub à vérifier visuellement.
+- **Arbitrage :** à obtenir d'Aibō ; publication autorisée, contenu non validé. AF-01, R2 et R5 inchangés ; cycle 03 INCOMPLETE. Après validation de la cartographie, examiner AF-01.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
