@@ -1,16 +1,16 @@
 # Arena 5 · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V0.1 · PROPOSÉ · 26 décembre 2026**
+[Projet](../README.md) · Cycle 04 · Standard · **V0.2 · PROPOSÉ · 26 décembre 2026**
 
 ## Objectif du cycle
 
-Transformer l'architecture fonctionnelle clôturée avec réserves (DAF-07) en parcours et écrans utilisables. Le pilote apprend à arbitrer l'expérience utilisateur ; ChatGPT produit les jets documentaires. Aucune maquette existante dans le dossier Arena 5.
+Transformer l'architecture fonctionnelle clôturée avec réserves (DAF-07) en parcours et écrans utilisables. Le pilote apprend à arbitrer l'expérience utilisateur ; ChatGPT produit les jets documentaires. Sur décision du pilote, la conception UX/UI s'effectue directement dans [Figma — Arena 5](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV). GitHub reste la source de vérité des décisions, règles UX et versions référencées. Le premier jet Markdown V0.1 est conservé dans Git.
 
 - Socle : espace de gestion pour le gérant et le collaborateur, mobile et ordinateur d'accueil. Les deux offres A/B partagent ces usages.
 - Extensions conditionnelles : accès client (B) et acompte à distance (R2/R5). Elles restent des options à qualifier et ne doivent pas empêcher la progression du socle.
-- Résultat attendu, proportionné à l'exercice : parcours, écrans clés, règles UX et composants utiles, écarts, décisions de design, contraintes d'interface. D'abord le parcours et la structure, puis une revue visuelle Figma (frames/dimensions à confirmer) avant tout code ; aucun design system complet imposé. Contrat visuel et comparaison runtime lors de l'exécution future, pas de verdict visuel fort à ce stade. Pas de backlog, choix de stack, stockage, paiement fournisseur, livraison ou engagement commercial.
+- Résultat attendu, proportionné à l'exercice : parcours, écrans clés, règles UX et composants utiles, écarts, décisions de design, contraintes d'interface. Le parcours, la structure et la revue visuelle s'effectuent progressivement dans Figma (frames/dimensions à confirmer) avant tout code ; aucun design system complet imposé. Contrat visuel et comparaison runtime lors de l'exécution future, pas de verdict visuel fort à ce stade. Pas de backlog, choix de stack, stockage, paiement fournisseur, livraison ou engagement commercial.
 - Sources : [cadrage](../01-cadrage/cadrage.md), [conception](../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md), [architecture](../03-architecture-fonctionnelle/README.md). Méthode officielle en lecture seule à `9d714b9728afd8a0b5097a42622f162cb8a2211f` : template §4.1, routing §6.5, Engineering Principles, Knowledge Layer §6. Les standards de reprise UX/UI et de design Figma (drafts) éclairent la progression, sans leur attribuer un statut de baseline. Dossier `04-ux-ui/` cohérent avec les trois dossiers précédents ; destination projet au sens du routage.
-- Gates : revue humaine par le pilote de chaque proposition ; arbitrages Karim avant de figer les écrans/options concernés ; sortie du cycle selon les livrables et preuves (DESIGN READY / DESIGN READY WITH RESERVES / NEEDS DESIGN ARBITRATION). Aucun READY aujourd'hui. Le seul périmètre d'écriture est Arena 5 sur sa branche dédiée ; aucun Cursor, code, PR, merge, main ni outil externe modifié. Stop en cas de divergence Git ou décision métier nécessaire non qualifiée.
+- Gates : revue humaine par le pilote de chaque proposition ; arbitrages Karim avant de figer les écrans/options concernés ; sortie du cycle selon les livrables et preuves (DESIGN READY / DESIGN READY WITH RESERVES / NEEDS DESIGN ARBITRATION). Aucun READY aujourd'hui. Le seul périmètre d'écriture est Arena 5 sur sa branche dédiée ; aucun Cursor, code, PR, merge ni main modifié ; Figma autorisé pour le fichier d'exercice dédié uniquement. Stop en cas de divergence Git ou décision métier nécessaire non qualifiée.
 
 ## UX-01 · Planning et réservations — premier jet V0.1
 
@@ -45,3 +45,13 @@ Extrait, pas une journée entière ni un relevé de réservation réel. Les cré
 - La couleur ne sera pas la seule indication de statut. Aucun choix de disposition mobile, de densité, de détail de carte, de charte ou de composant définitif n'est arrêté ici.
 
 Sources de vérification : règles de planning §3–4, droits §5, DAF-03/05/06, CA-01/02/09/37. Aucune nouvelle exigence métier ; aucun test exécuté. L'échange suivant porte uniquement sur la vue principale du planning : la disposition quotidienne des trois terrains est-elle la plus utile au personnel ?
+
+## UX-01 · Planning et réservations — V0.2 · PROPOSÉ
+
+**Décision UX-00 :** Aibō choisit Figma plutôt que les aperçus textuels du chat pour construire et challenger les écrans. GitHub conserve les sources fonctionnelles, décisions, réserves, références de frames et versions ; les modifications des maquettes se font dans Figma, sans remplacer la validation humaine. Aucun changement de périmètre métier.
+
+- **Fichier :** [Arena 5 — UX/UI](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV). [Frame UX-01 · Planning · V0.2](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=2-129) (ID `2:129`, page `0:1`). Version Figma enregistrée `2437316735223562701`, « UX-01 · V0.2 — planning de gestion proposé ». Aucun changement de partage.
+- **Transposition du jet V0.1 :** vue jour des trois terrains, navigation date, plage vendredi 14 h–minuit, action Nouvelle réservation et navigation du gérant conforme à DAF-03. Les deux heures réservées ou bloquées d'une même opération sont représentées par un seul bloc. Les autres créneaux sont fictifs, aucune donnée réelle. Le choix de vue principale demeure ouvert.
+- **Choix visuels provisoires :** frame bureau 1440 × 900 proposée (non validée), navigation latérale, typographie Inter, texte d'état et coloration distincte ; composants de créneau locaux éditables et boutons issus de Simple Design System, sans adoption d'un design system complet. Mobilité, charte, contenu détaillé de réservation et ergonomie restent à arbitrer. Les écrans conditionnels d'acompte et accès client restent R2/R5.
+- **Contrôle :** capture Figma 1440 × 900 inspectée ; structure éditable, 37 frames, 60 textes, 6 rectangles et 32 instances, aucune image aplatie de l'écran. Aucun runtime, prototype interactif, test ni verdict visuel fort. V0.1 [historisée](https://github.com/mcleland147/sfia-workspace/commit/7001de3d7a7a94ea5f714d20be295898c7c88d17). Dernier jet V0.2 PROPOSÉ, aucune version validée du planning.
+- **Arbitrage suivant :** le pilote examine la frame dans Figma, challenge l'organisation et valide ou demande une variante. Confirmer les dimensions et la déclinaison mobile avant contrat visuel ; ne pas passer au code.
