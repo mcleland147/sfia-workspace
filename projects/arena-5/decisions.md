@@ -121,6 +121,16 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Sources :** architecture sections 1–3 et V6 au HEAD `11e66ccd485f1cb0d13fac527045191937359620`, décisions DAF-01/02/03 ; main `9d714b9728afd8a0b5097a42622f162cb8a2211f` (template v2.6, guide de routage §6.3, principes et références applicables).
 - **Statut :** consigne du pilote enregistrée, reformulation à confirmer avant la prochaine représentation. V6 reste PROPOSÉE, pas de modification du dessin ni de validation métier. AF-01, R2 et R5 inchangés. Cycle INCOMPLETE.
 
+### Cartographie des échanges V7 — PROPOSÉE
+
+- **Question / consigne du pilote :** les deux rubriques client et gestion seules en haut, puis les échanges dans l'ordre des actions de réservation. GO du pilote à la reformulation de la note précédente ; autorisation de produire la V7, pas de validation du nouveau dessin.
+- **Antériorité :** V6 (`11e66cc`) et clarification au HEAD `2935c6e9be3425bd2e00132e25130cddc14edb38`. V6 REMPLACÉE comme dernier jet ; sa vue statique reste accessible dans Git. DAF-03 reste VALIDÉE.
+- **Sources :** architecture sections 1–3, note de lecture descendante, conception v0.2 (CA-01, CA-03, CA-04, CA-05, CA-21, CA-27/28), DAF-01/02/03 ; main `9d714b9728afd8a0b5097a42622f162cb8a2211f` (template v2.6, routage §6.3, principes d'ingénierie, modèle de domaine, méta-modèle, Decision Engine, Knowledge Layer).
+- **Options :** conserver la vue statique V6 (flux complets, ordre d'action peu lisible) ; représenter les échanges de la réservation qui aboutit par étapes descendantes, avec branche sans acompte (recommandé). Ne pas dupliquer toute la navigation, tous les cas de recette ou les exceptions déjà documentées.
+- **Proposition :** V7, deux entrées en tête qui convergent vers le planning ; disponibilité et tarif, identification, enregistrement et retenue si nécessaire, acompte conditionnel, confirmation par le planning, notification. Les blocs Planning répétés désignent des actions du même domaine. Les coordonnées nécessaires à la notification et les échanges financiers de remboursement restent décrits dans les responsabilités et règles, sans créer de flèche qui court-circuite la confirmation.
+- **Impacts :** représentation ordonnée d'un scénario qui aboutit, sans prétendre couvrir tous les échanges ni toutes les exceptions dans un seul dessin. Correspondance des neuf rubriques et carte globale conservées, parcours et règles inchangés ; aucune nouvelle fonctionnalité ou architecture technique. La branche sans acompte reste visible. Aucun test applicatif ; rendu GitHub à vérifier visuellement.
+- **Arbitrage :** Aibō décide sur le dessin V7 ; AF-01, R2 et R5 inchangés ; cycle 03 INCOMPLETE. Après validation de la cartographie, examiner AF-01.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.

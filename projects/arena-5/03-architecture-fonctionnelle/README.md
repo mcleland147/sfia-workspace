@@ -1,6 +1,6 @@
 # Arena 5 · Architecture fonctionnelle
 
-[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V6 PROPOSÉE · AF-01 en revue
+[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V7 PROPOSÉE · AF-01 en revue
 
 ## 1. Vue fonctionnelle globale · Une application, deux espaces
 
@@ -83,7 +83,7 @@ Deux personnes voient le terrain 1 libre vendredi à 19 h. Karim le demande pour
 
 **Règle commune.** Le personnel et les clients passent par le même planning. Une consultation ne bloque rien. Au moment où la demande est enregistrée, le planning vérifie et attribue ensemble toutes les heures demandées. Seule la première attribution réussie ouvre le droit de payer ou de confirmer.
 
-### Cartographie des échanges entre domaines — V6 · PROPOSÉE
+### Cartographie des échanges entre domaines — V7 · PROPOSÉE
 
 #### Correspondance avec la carte globale
 
@@ -98,7 +98,7 @@ Les neuf rubriques sont rattachées à leur fonction principale, sans modifier l
 
 #### Échanges pour une réservation
 
-Depuis « Réserver un terrain » ou « Planning et réservations » (§ 1), le schéma illustre les informations nécessaires au parcours de réservation (§ 2).
+Depuis les deux rubriques de la carte globale (§ 1), les échanges sont présentés dans l'ordre d'une réservation qui aboutit.
 
 ```mermaid
 flowchart TD
@@ -106,20 +106,20 @@ flowchart TD
         direction LR
         EC["Espace client · Réserver un terrain"] ~~~ EG["Espace de gestion · Planning et réservations"]
     end
-    ENT -.-> R["Planning et réservations"]
-    C["Informations clients"] -->|Identité du réservataire| R
-    R -->|Montants et échéances| P["Gestion des paiements"]
-    P -->|Versements, remboursements, solde| R
-    C -->|Coordonnées et préférences| N["Notifications"]
-    R -->|État et échéances| N
-    P -->|Résultat financier| N
+    ENT --> A["Planning et réservations · Disponibilités et tarif"]
+    A -->|Identification demandée| C["Informations clients"]
+    C -->|Identité du réservataire| R["Planning et réservations · Enregistrer la demande"]
+    R -->|Acompte requis : montant et échéance| P["Gestion des paiements"]
+    R -->|Sans acompte| F["Planning et réservations · Confirmer"]
+    P -->|Acompte payé à temps, solde| F
+    F -->|Confirmation et solde| N["Notifications"]
     style EC fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     style EG fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-Pointillé : fonction utilisée. Traits pleins : informations échangées, sans ordre chronologique ni droit d'accès implicite. Client à gauche, gestion à droite.
+Le planning revérifie les heures demandées à l'enregistrement et retient le créneau pendant l'attente de l'acompte, si requis. Les notifications utilisent les coordonnées et préférences issues d'Informations clients. Refus de disponibilité et expiration : voir le parcours (§ 2). Les étapes répétant « Planning et réservations » représentent des actions différentes du même domaine, non des composants distincts.
 
-V6 proposée ; schéma V5 inchangé, [version précédente](https://github.com/mcleland147/sfia-workspace/commit/40a2e8e5c5c2368497f61d896a6bb6b7348cac68) conservée. Les détails des échanges restent dans les responsabilités ci-dessous.
+V7 proposée ; [V6](https://github.com/mcleland147/sfia-workspace/commit/11e66ccd485f1cb0d13fac527045191937359620) conservée pour la vue statique des échanges. Les responsabilités et règles métier restent inchangées.
 
 | Domaine fonctionnel | Responsabilité propre |
 |---|---|
@@ -156,6 +156,6 @@ L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paieme
 
 **Point ouvert AF-01.** Un client demande à passer de 17 h–19 h à 18 h–20 h sur le même terrain. Proposition à challenger — conserver 18 h–19 h, vérifier 19 h–20 h et libérer 17 h–18 h seulement si le déplacement aboutit. En cas d’échec, conserver intégralement le créneau initial.
 
-**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V6 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
+**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V7 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
 
 Références en lecture seule — [routage SFIA § 6.3](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/method/sfia-fast-track/core/sfia-cycle-routing-guide.md) et [principes d’ingénierie](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/docs/foundation/sfia-engineering-principles.md). Base locale de départ b7f4af2.
