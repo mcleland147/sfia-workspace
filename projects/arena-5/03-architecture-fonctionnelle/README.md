@@ -1,6 +1,6 @@
 # Arena 5 · Architecture fonctionnelle
 
-[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V3 VALIDÉE (DAF-05, V9 de discussion) · AF-01 en revue
+[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V3 VALIDÉE (DAF-05, V9 de discussion) · AF-01 V1.0 VALIDÉE (DAF-06) · Clôture proposée avec réserves
 
 ## 1. Vue fonctionnelle globale · Une application, deux espaces
 
@@ -164,7 +164,7 @@ Antériorité GitHub : [V7](https://github.com/mcleland147/sfia-workspace/commit
 |---|---|
 | CA-01 · Deux canaux concurrents | Le planning accorde une seule occupation. Le second demandeur ne reçoit ni lien de paiement ni confirmation. |
 | CA-05, CA-21 · Expiration puis paiement tardif | Les réservations expirent la demande. Le planning libère seulement sa retenue. Les encaissements remboursent le versement tardif sans toucher à une autre attribution. |
-| CA-06, CA-22, CA-23 · Déplacement | Protéger la réservation initiale pendant l’attente. En cas d’échec, libérer seulement le nouveau créneau. |
+| CA-06, CA-22, CA-23, CA-37 · Déplacement | Protéger la réservation initiale pendant l’attente ; le chevauchement avec la réservation déplacée ne constitue pas un conflit. En cas d’échec, libérer seulement la retenue supplémentaire. |
 | CA-09, CA-14 · Terrain impraticable | Le blocage du personnel reste prioritaire après annulation. Le remboursement se suit séparément. |
 | CA-15 à CA-17 · Investigation | Le collaborateur retrouve l’action du gérant. Aucun droit de modifier l’historique ni les tarifs n’en découle. |
 | CA-30 à CA-34 · Client déjà connu | Le rattachement vérifié conserve la fiche et ses réservations. Un doute suspend la divulgation. |
@@ -173,8 +173,20 @@ Antériorité GitHub : [V7](https://github.com/mcleland147/sfia-workspace/commit
 
 L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paiement à distance peut compléter les deux, sans dupliquer les règles du planning. R2 et R5 restent à présenter à Karim. Aucune hypothèse de stockage, de prestataire ou de déploiement.
 
-**AF-01 · V0.1 · PROPOSÉ (clarification du déplacement).** Le pilote confirme le principe : déplacement possible vers un créneau disponible, impossible vers un créneau indisponible, sous réserve des conditions métier existantes. L'interface ne propose que les créneaux compatibles. Pour le déplacement autorisé de 17 h–19 h à 18 h–20 h sur le même terrain, l'heure 18 h–19 h appartenant à la réservation déplacée ne constitue pas un conflit avec elle-même. La disponibilité se vérifie donc sur 19 h–20 h dans cet exemple. Si cette heure est indisponible ou le devient avant confirmation, le déplacement n'aboutit pas ; la réservation initiale reste inchangée. Si le déplacement aboutit, libérer 17 h–18 h. Les exigences de paiement et de maintien de la réservation initiale pendant une éventuelle attente restent inchangées (CA-06/22/23). Cette interprétation est une précision fonctionnelle soumise à l'arbitrage du pilote ; aucune nouvelle règle commerciale ni solution technique.
+**AF-01 · V1.0 · VALIDÉ (DAF-06, clarification du déplacement).** Le pilote confirme le principe : déplacement possible vers un créneau disponible, impossible vers un créneau indisponible, sous réserve des conditions métier existantes. L'interface ne propose que les créneaux compatibles. Pour le déplacement autorisé de 17 h–19 h à 18 h–20 h sur le même terrain, l'heure 18 h–19 h appartenant à la réservation déplacée ne constitue pas un conflit avec elle-même. La disponibilité se vérifie donc sur 19 h–20 h dans cet exemple. Si cette heure est indisponible ou le devient avant confirmation, le déplacement n'aboutit pas ; la réservation initiale reste inchangée. Si le déplacement aboutit, libérer 17 h–18 h. Les exigences de paiement et de maintien de la réservation initiale pendant une éventuelle attente restent inchangées (CA-06/22/23). Cette précision fonctionnelle est acceptée par le pilote (V0.1 au commit `22692a5`, DAF-06) ; aucune nouvelle règle commerciale ni solution technique. Voir CA-37 dans la conception fonctionnelle.
 
-**Verdict provisoire · INCOMPLETE.** La cartographie V3 (V9 de discussion) est validée par le pilote ; examiner AF-01 avant validation finale du cycle. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
+### Revue de sortie du cycle 03 — Proposition
+
+| Attendu du guide de routage §6.3 | Éléments documentés |
+|---|---|
+| Rôles et droits | Carte globale DAF-03, conception §5, droits R1/R4 |
+| Parcours et cas d'usage | Réserver, gérer, déplacer, annuler, encaisser, notifier ; conception §4 à 6 ; parcours §2 |
+| Règles fonctionnelles et objets métier | Conception §2 à 7, modèle à sept objets, 37 critères de recette rédigés (dont CA-37 issu d'AF-01) |
+| Flux et responsabilités | Planning partagé, cartographie DAF-05, responsabilités des domaines et fonctions transversales |
+| Décisions et réserves | DAF-01 à DAF-06, R2/R5 Karim ; cohérence des parcours A et B sans duplication |
+
+**Verdict recommandé · FUNCTIONAL ARCHITECTURE COMPLETE WITH RESERVES.** AF-01 V1.0 est validée. R2 (conditions liées aux acomptes à distance) et R5 (choix commercial parmi les offres A/B et l'option d'acompte) restent à présenter à Karim avant engagement concerné. Le pilote doit approuver la clôture du cycle. Le verdict du cycle reste INCOMPLETE jusqu'à cet arbitrage. Les contrôles sont documentaires ; les critères de recette ne sont pas des tests exécutés. Aucun choix de stack, stockage, prestataire ou réalisation décidé.
+
+**Suite proposée après clôture :** cycle 04 · UX/UI (template §4.1, routage §6.5), parcours et écrans clés adaptés à une seule application à deux espaces ; conserver les périmètres et options conditionnels, sans engagement commercial. Le cycle 04 n'est pas encore ouvert.
 
 Références en lecture seule — [routage SFIA § 6.3](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/method/sfia-fast-track/core/sfia-cycle-routing-guide.md) et [principes d’ingénierie](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/docs/foundation/sfia-engineering-principles.md). Base locale de départ b7f4af2.

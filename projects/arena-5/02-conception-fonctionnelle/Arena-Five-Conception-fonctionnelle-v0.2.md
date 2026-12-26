@@ -1,6 +1,6 @@
 # Arena Five | Conception fonctionnelle
 
-**Version 0.2 · 24 décembre 2026 · Révision R2 du 26 décembre 2026 · SFIA v2.6 · Cycle 02 · Profil Standard**
+**Version 0.2 · 24 décembre 2026 · Révisions R2 et AF-01 du 26 décembre 2026 · SFIA v2.6 · Cycle 02 · Profil Standard**
 
 Exercice de pilotage assisté par IA · Passage au cycle 03 avec réserves R2 et R5
 
@@ -83,7 +83,7 @@ Trois terrains identiques. Départs à l’heure pleine. Chaque heure doit être
 
 ### Modifier
 
-Le délai normal est de 24 h avant le début, sauf dérogation. Vérifier la disponibilité, recalculer le prix et présenter le nouveau solde. Reporter les sommes déjà versées sur la réservation déplacée.
+Le délai normal est de 24 h avant le début, sauf dérogation. Vérifier la disponibilité, recalculer le prix et présenter le nouveau solde. Reporter les sommes déjà versées sur la réservation déplacée. Pour un déplacement sur le même terrain avec chevauchement, les heures appartenant à la réservation déplacée ne constituent pas un conflit avec elle-même. Vérifier les heures supplémentaires ; si le déplacement échoue, conserver l'intégralité de la réservation initiale, et libérer les heures abandonnées seulement à la confirmation (AF-01 V1.0, DAF-06).
 
 - Du vendredi à 19 h vers le lundi à 15 h, avec 20 € versés, le nouveau solde est de 40 €.
 - Du lundi à 15 h vers le samedi à 19 h, si l’acompte devient exigible, conserver le lundi et retenir le samedi pendant le délai applicable au nouveau créneau. Paiement réussi, confirmer le samedi et libérer le lundi. Sinon, libérer uniquement le samedi.
@@ -195,6 +195,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-34 | Changement de numéro avec contrôle non concluant | Aucun changement de coordonnées, aucun rattachement ni accès à l’historique pour le demandeur. |
 | CA-35 | Client inscrit ayant choisi les rappels par SMS uniquement | Confirmation courante par e-mail, rappel par SMS et annulation par le centre sur les deux canaux. |
 | CA-36 | Téléphone vérifié, référence ancienne fournie mais incohérente | Aucun historique divulgué. Le personnel doit vérifier le rapprochement. |
+| CA-37 | Déplacement autorisé de 17 h–19 h vers 18 h–20 h sur le même terrain ; cas indépendants avec 19 h–20 h libre ou occupée/bloquée | 18 h–19 h ne bloque pas sa propre réservation. Si 19 h–20 h est libre et le déplacement confirmé, réserver 18 h–20 h et libérer 17 h–18 h. Si 19 h–20 h est indisponible ou le devient avant confirmation, aucune modification de la réservation initiale. |
 
 ## 8. Revue de sortie et réserves
 

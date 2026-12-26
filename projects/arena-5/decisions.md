@@ -233,6 +233,21 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impacts :** clarification AF-01 V0.1 dans le livrable d'architecture, sans modifier la carte globale, les schémas validés, la conception v0.2 ni les critères existants. La disponibilité est un préalable ; les règles de paiement, de délai et de maintien de l'initial restent valides. Aucune nouvelle exigence commerciale, pas de choix d'architecture technique.
 - **Suite :** soumettre cette formulation précise à Aibō ; vérifier la cohérence du cycle 03 après validation d'AF-01. R2/R5 Karim inchangés. Statut du cycle INCOMPLETE.
 
+### AF-01 · V1.0 · VALIDÉE — Décision DAF-06
+
+- **Décision du pilote :** Aibō approuve la formulation V0.1 en poursuivant après sa présentation ; accord interprété comme validation de la précision AF-01 et non de la clôture du cycle 03. V0.1 (`22692a5`) reste historisée. Une réservation à déplacer ne constitue pas un conflit avec sa propre occupation ; autres réservations/blocages continuent à empêcher le déplacement. Le créneau initial reste protégé si le déplacement n'aboutit pas.
+- **Sources :** formulation AF-01 V0.1, conception v0.2 §4/CA-06/22/23, DAF-01/03/05. Aucun nouvel arbitrage métier demandé à Karim.
+- **Impacts :** version V1.0 validée, clarification reprise dans la conception et nouveau CA-37 (cas de recette rédigé, non exécuté). Versions historiques, chemin stable, modèle, droits, schémas validés et conditions commerciales inchangés.
+
+### Revue de sortie cycle 03 · PROPOSÉE
+
+- **Question :** les livrables d'architecture fonctionnelle sont-ils suffisants pour avancer vers l'UX/UI malgré les réserves commerciales ?
+- **Sources :** conception v0.2 révisée R2/AF-01, carte globale DAF-03, cartographie des échanges DAF-05, DAF-06 ; template canonique §4.1 et guide de routage §6.3/6.5 relus sur la ref officielle `9d714b9` ; Engineering Principles, Domain Model, Meta-Model, Decision Engine, Knowledge Layer consultés à cette ref. Carte synthétique CKC consultée à titre candidat, non baseline ; aucun contrat détaillé cycle 03 revendiqué.
+- **Options :** clôturer sans réserves (écarté : R2/R5 Karim en attente), maintenir le cycle ouvert jusqu'aux arbitrages commerciaux (inutile si l'UX/UI reste conditionnel), clôturer l'architecture fonctionnelle avec réserves (recommandé par ChatGPT). Cadrage, rôle, parcours, usages, objets métier, flux, règles, responsabilités et critères de recette sont documentés dans les livrables existants ; aucune preuve d'implémentation.
+- **Évaluation mentor :** Aibō a corrigé les frontières des accès et les ambiguïtés de représentation, isolé l'acompte à distance du paiement sur place et recentré AF-01 sur la disponibilité. Point à consolider : distinguer, dans les livrables, les décisions métier, leurs conséquences fonctionnelles et les critères de vérification. Pas de niveau de compétence attribué.
+- **Recommandation :** FUNCTIONAL ARCHITECTURE COMPLETE WITH RESERVES. R2 (conditions de l'acompte à distance, dont règlement immédiat sous 10 min) et R5 (offres A/B et option d'acompte) restent à arbitrer par Karim. Le verdict demeure INCOMPLETE avant décision explicite de clôture par Aibō.
+- **Suite si accord :** cycle 04 UX/UI (template §4.1, guide §6.5). Préparer les parcours et écrans clés pour le petit centre, respecter une application à deux espaces et les options commerciales en suspens ; ne figer aucun choix technique. Cycle 04 non ouvert à ce stade.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
