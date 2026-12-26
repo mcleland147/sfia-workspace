@@ -112,6 +112,15 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impacts :** contrôle de couverture documentaire exhaustif des rubriques (4 client, 5 gestion), sans prétendre représenter tous les scénarios d'échange. Dessin et flux V5, carte globale, parcours, règles et périmètre A/B inchangés. Aucun choix technique ni test applicatif ; rendu GitHub non vérifié visuellement.
 - **Arbitrage :** Aibō décide sur V6 ; aucune validation implicite. AF-01, R2 et R5 inchangés ; cycle 03 INCOMPLETE. Après validation de la cartographie, examiner AF-01.
 
+### Consigne de lecture descendante — clarification à confirmer
+
+- **Demande du pilote :** les deux points d'entrée et eux seuls en haut (client à gauche, gestion à droite) ; échanges de haut en bas dans l'ordre des actions de réservation, avec continuité.
+- **Constat :** la V6 montre les connexions entre domaines mais le moteur de disposition peut placer un domaine source, notamment Informations clients, à côté du bandeau d'entrée. Elle ne représente pas une progression chronologique.
+- **Reformulation ChatGPT :** une lecture de la réservation depuis les deux rubriques vers le planning ; vérifier les disponibilités et identifier le réservataire pour enregistrer la demande ; solliciter les paiements si un acompte est requis ; appliquer le résultat à la confirmation par le planning ; notifier le client. Sans acompte, confirmation sans paiement préalable. En cas d'échec ou d'expiration, pas de fausse confirmation. Les informations échangées doivent être explicites. Le dessin ne doit pas obliger le lecteur à commencer par un nœud isolé à côté des deux rubriques.
+- **Point de méthode :** une vue des échanges ordonnée par le scénario de réservation, et non une cartographie statique universelle ni une duplication du parcours utilisateur détaillé. Conserver la correspondance des neuf rubriques, la terminologie et les règles. Préférer une lecture descendante simple à une accumulation de flèches.
+- **Sources :** architecture sections 1–3 et V6 au HEAD `11e66ccd485f1cb0d13fac527045191937359620`, décisions DAF-01/02/03 ; main `9d714b9728afd8a0b5097a42622f162cb8a2211f` (template v2.6, guide de routage §6.3, principes et références applicables).
+- **Statut :** consigne du pilote enregistrée, reformulation à confirmer avant la prochaine représentation. V6 reste PROPOSÉE, pas de modification du dessin ni de validation métier. AF-01, R2 et R5 inchangés. Cycle INCOMPLETE.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
