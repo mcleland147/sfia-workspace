@@ -28,6 +28,8 @@ R3 et R4 levées pour la conception. Les confirmations courantes des inscrits pa
 - DAF-02 — Dans l’offre B, le client peut réserver et gérer ses réservations. Le gérant et le collaborateur utilisent le planning complet depuis la gestion, sans accès à l’espace client. Paramétrage commercial réservé au gérant.
 - DAF-03 — Le pilote valide la [vue fonctionnelle globale](03-architecture-fonctionnelle/README.md) en ouverture du document. Les quatre rubriques client et cinq rubriques de gestion sont détaillées dans le tableau associé. AF-01 reste en revue.
 
+- DAF-04 — Le pilote valide le 26 décembre 2026 la cartographie des échanges V2 locale (V8 de discussion, proposition au commit `be491b4`). Le compte est exigé uniquement pour la réservation autonome ; une fiche suffit pour la saisie par le personnel. Aucune modification du schéma ni des règles métier ; AF-01 demeure ouvert.
+
 ## Journal · 25 décembre 2026 — Cycle 03 · Architecte fonctionnel
 
 ### Cartographie des échanges V1 — PROPOSÉE
@@ -142,6 +144,15 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Recommandation ChatGPT :** conserver les deux entrées de la carte globale, les disponibilités et le prix communs, les fiches uniquement côté gestion, le compte connecté côté client, les modalités d'acompte selon le canal et une confirmation unique. Le paramétrage commercial reste réservé au gérant.
 - **Impacts :** représentation et nom de responsabilité clarifiés ; carte globale, droits, critères métier, offre A/B, modalités de paiement et périmètre inchangés. Aucun choix technique, aucun test runtime. La proposition ne vaut pas validation du pilote ni décision de Karim.
 - **Réserves :** R2 et R5 à présenter à Karim ; AF-01 à examiner après arbitrage de la cartographie. Verdict INCOMPLETE. Prochain pas : demander au pilote si la vue des échanges est désormais lisible et fidèle à DAF-03.
+
+### Validation de la cartographie V2 locale (V8 de discussion) — VALIDÉE
+
+- **Question :** dernier contrôle de cohérence et de lisibilité ; distinguer compte client obligatoire en autonomie, fiche client avec ou sans compte pour la gestion, et acompte conditionnel selon les règles métier.
+- **Sources :** carte globale DAF-03, schéma V2 au commit `be491b4`, conception v0.2 § 1, 3, 4 et 6 ; template canonique et routage SFIA v2.6 consultés en lecture seule à la ref officielle `9d714b9`.
+- **Options :** enrichir le schéma (redondance avec les règles et le parcours) ou le conserver et expliciter les conditions dans le texte associé. Recommandation ChatGPT : conserver le schéma, sans ajout fonctionnel.
+- **Décision :** Aibō, pilote de l'exercice, approuve la cartographie et autorise sa validation si aucune autre modification n'est nécessaire. Revue sans modification structurelle requise ; validation DAF-04 enregistrée. La précision textuelle rappelle une règle déjà définie, pas un nouvel arbitrage métier.
+- **Impacts et preuve :** schémas Mermaid inchangés, carte globale et parcours intacts, droits et critères métier inchangés ; validation documentaire. Aucun test runtime ni rendu visuel vérifié.
+- **Réserves et suite :** traiter AF-01 (gestion d'un déplacement partiellement superposé) avant la clôture du cycle 03 ; R2/R5 restent à présenter à Karim. Verdict du cycle INCOMPLETE. Aucun GO sur un autre livrable, aucune publication distante.
 
 ## À décider ou à confirmer
 
