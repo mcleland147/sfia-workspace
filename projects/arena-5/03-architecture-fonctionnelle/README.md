@@ -1,6 +1,6 @@
 # Arena 5 · Architecture fonctionnelle
 
-[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V2 PROPOSÉE · AF-01 en revue
+[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V3 PROPOSÉE · AF-01 en revue
 
 ## 1. Vue fonctionnelle globale · Une application, deux espaces
 
@@ -83,21 +83,29 @@ Deux personnes voient le terrain 1 libre vendredi à 19 h. Karim le demande pour
 
 **Règle commune.** Le personnel et les clients passent par le même planning. Une consultation ne bloque rien. Au moment où la demande est enregistrée, le planning vérifie et attribue ensemble toutes les heures demandées. Seule la première attribution réussie ouvre le droit de payer ou de confirmer.
 
-### Cartographie des échanges entre domaines — V2 · PROPOSÉE
+### Cartographie des échanges entre domaines — V3 · PROPOSÉE
 
-Cette vue interne complète la carte de navigation validée en section 1. Elle répond à une seule question : quelles informations les fonctions métier se transmettent-elles pour assurer une réservation cohérente ? Elle ne représente ni des écrans, ni des services techniques séparés. Les flèches représentent des échanges d'informations, non un ordre chronologique ni des autorisations d'accès. Les notifications s'appuient sur les informations des trois domaines ; elles ne décident pas de la réservation ou du règlement.
+**Fil conducteur : réserver un terrain.** Depuis la vue globale (§ 1), le client ouvre « Réserver un terrain » ou le personnel ouvre « Planning et réservations » pour saisir une réservation à l'accueil ou par téléphone. Le parcours fonctionnel (§ 2) détaille les actions du client. La cartographie ci-dessous (§ 3) montre le domaine commun mobilisé depuis ces rubriques et les échanges nécessaires à la réservation.
 
-La V2 précise les échanges avec les notifications, absentes du dessin de la V1, et les échéances et résultats financiers. La V1 reste consultable au commit GitHub [`9a7c776`](https://github.com/mcleland147/sfia-workspace/commit/9a7c7762bbde9410df2baf6ca7c4796d64173fb4). Elle est remplacée comme dernier jet, non comme décision validée.
+Les flèches en pointillé indiquent le point d'entrée de chaque espace vers la fonction métier commune ; les flèches pleines indiquent les informations échangées entre les fonctions. Elles ne décrivent ni un ordre chronologique ni des autorisations d'accès. Il s'agit du cas illustré de réservation, pas d'un point d'entrée obligatoire pour toutes les actions de l'application.
 
 ```mermaid
 flowchart TD
-    C["Informations clients"] -->|Identité du réservataire| R["Planning et réservations"]
+    EC["Espace client · Réserver un terrain"] -.->|Utilise| R["Planning et réservations · domaine commun"]
+    EG["Espace de gestion · Planning et réservations"] -.->|Utilise| R
+    C["Informations clients"] -->|Identité du réservataire| R
     R -->|Montants, échéance et remboursement demandé| P["Gestion des paiements"]
     P -->|Règlements, remboursements et solde| R
     C -->|Coordonnées et préférences| N["Notifications · fonction transversale"]
     R -->|État de la réservation et échéances| N
     P -->|Résultat financier| N
+    style EC fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style EG fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
+
+**Lecture.** Dans les deux espaces, la consultation et l'attribution des créneaux utilisent le même planning, selon les droits du rôle. L'identité du réservataire est utilisée lors de la demande ; les paiements interviennent lorsque requis ; les notifications informent sur les résultats constatés. D'autres rubriques (par exemple « Mon compte » ou « Mes paiements ») sollicitent principalement leur propre domaine sans devoir passer par une nouvelle réservation. La [note de lecture](../decisions.md) précise la correspondance avec ces autres rubriques.
+
+La V3 reprend les échanges V2 sans modification de fond et matérialise la jonction avec la carte globale. V2 conservée au commit GitHub [`cf7e43a`](https://github.com/mcleland147/sfia-workspace/commit/cf7e43af7e27e75f0c0096e376dd45e00270a169) ; V1 conservée au commit [`9a7c776`](https://github.com/mcleland147/sfia-workspace/commit/9a7c7762bbde9410df2baf6ca7c4796d64173fb4). V3 proposée, V2 remplacée comme dernier jet sans validation de fond.
 
 | Domaine fonctionnel | Responsabilité propre |
 |---|---|
@@ -134,6 +142,6 @@ L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paieme
 
 **Point ouvert AF-01.** Un client demande à passer de 17 h–19 h à 18 h–20 h sur le même terrain. Proposition à challenger — conserver 18 h–19 h, vérifier 19 h–20 h et libérer 17 h–18 h seulement si le déplacement aboutit. En cas d’échec, conserver intégralement le créneau initial.
 
-**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V2 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
+**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V3 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
 
 Références en lecture seule — [routage SFIA § 6.3](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/method/sfia-fast-track/core/sfia-cycle-routing-guide.md) et [principes d’ingénierie](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/docs/foundation/sfia-engineering-principles.md). Base locale de départ b7f4af2.

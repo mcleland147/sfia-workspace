@@ -71,6 +71,17 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impact / décision :** explication et correspondance des vues uniquement ; pas de nouvelle version du dessin, pas de modification des règles ou des droits, aucun arbitrage implicite. V2 reste PROPOSÉE. AF-01, R2 et R5 restent ouverts ; cycle INCOMPLETE.
 - **Suite :** soumettre V2 à l'arbitrage du pilote avant AF-01.
 
+### Cartographie des échanges V3 — PROPOSÉE
+
+- **Question / challenge du pilote :** rendre intuitive la jonction entre la première vue globale, le parcours et la cartographie des échanges ; matérialiser les rubriques d'entrée sur le dessin.
+- **Antériorité :** V2 (`cf7e43a`), note de lecture au HEAD `4d38bb934b8816145335f5d115f6edca9ff994e7`. V2 REMPLACÉE comme dernier jet, sans décision de fond ; DAF-03 reste VALIDÉE.
+- **Sources :** architecture sections 1–3, note de lecture V2, conception v0.2 (CA-01, CA-03, CA-27 à CA-29), DAF-01/02/03 ; main `9d714b9728afd8a0b5097a42622f162cb8a2211f` (template v2.6, routage §6.3, principes d'ingénierie, modèle de domaine, méta-modèle, Decision Engine, Knowledge Layer).
+- **Options :** texte de jonction seul (minimal mais dépend de la lecture de la légende) ; deux entrées nommées sur le diagramme avec une phrase explicite (recommandé) ; intégrer toutes les rubriques (écarté pour lisibilité). Les pointillés indiquent « utilise », les traits pleins les échanges d'informations. Ni nouvelle navigation, ni ordre chronologique imposé.
+- **Recommandation :** relier les deux rubriques de réservation existantes au domaine Planning et réservations commun. Le parcours de § 2 détaille le cheminement du client à partir de sa rubrique ; § 3 explicite les flux. Les autres rubriques restent décrites dans leur propre vue, avec leur domaine principal dans la note de lecture.
+- **Impacts :** modification de représentation uniquement ; carte globale, parcours, échanges V2, règles, responsabilités, droits et périmètre A/B inchangés. Aucun choix technique, aucun test applicatif.
+- **Arbitrage :** à obtenir d'Aibō ; publication autorisée, contenu non validé. AF-01, R2 et R5 inchangés ; cycle 03 INCOMPLETE.
+- **Suite :** arbitrer V3, puis examiner AF-01.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
