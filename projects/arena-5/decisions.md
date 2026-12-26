@@ -131,6 +131,18 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impacts :** représentation ordonnée d'un scénario qui aboutit, sans prétendre couvrir tous les échanges ni toutes les exceptions dans un seul dessin. Correspondance des neuf rubriques et carte globale conservées, parcours et règles inchangés ; aucune nouvelle fonctionnalité ou architecture technique. La branche sans acompte reste visible. Aucun test applicatif ; rendu GitHub à vérifier visuellement.
 - **Arbitrage :** Aibō décide sur le dessin V7 ; AF-01, R2 et R5 inchangés ; cycle 03 INCOMPLETE. Après validation de la cartographie, examiner AF-01.
 
+## Journal · 26 décembre 2026 — Cycle 03 · Architecte fonctionnel — reprise locale (historique)
+
+### Cartographie des échanges V2 locale (V8 de discussion) — PROPOSÉE
+
+- **Question :** distinguer les accès propres au client et à la gestion, et les véritables échanges communs, dans l'ordre des actions. Le pilote relève que « Informations clients » ne doit pas laisser croire à une rubrique partagée.
+- **Antériorité :** carte globale DAF-03 VALIDÉE (`104ed5b`), cartographie V1 locale (`e90462a`) remplacée par ce jet, sans réécriture ni reconstruction des versions intermédiaires. V8 est le numéro de discussion ; le Git local ne contient pas les jets distants V2–V7. Le V7 distant (`8ee5a37`) est uniquement une référence de lecture, sans écriture ni synchronisation.
+- **Sources :** carte globale § 1, conception v0.2 § 3, 5 et 6 (CA-01, CA-03, CA-11, CA-18 à CA-21, CA-27 à CA-34), [décisions acquises](#décisions-acquises) et références SFIA v2.6 consultées en lecture seule sur le main officiel `9d714b9`. Base locale `e90462a`, branche locale main.
+- **Options :** bloc générique d'informations clients (ambiguïté d'accès) ; deux colonnes distinguant compte connecté et fiches clients, puis regroupement des contrôles communs (recommandé). Deux plannings distincts écartés : contradiction avec DAF-01.
+- **Recommandation ChatGPT :** conserver les deux entrées de la carte globale, les disponibilités et le prix communs, les fiches uniquement côté gestion, le compte connecté côté client, les modalités d'acompte selon le canal et une confirmation unique. Le paramétrage commercial reste réservé au gérant.
+- **Impacts :** représentation et nom de responsabilité clarifiés ; carte globale, droits, critères métier, offre A/B, modalités de paiement et périmètre inchangés. Aucun choix technique, aucun test runtime. La proposition ne vaut pas validation du pilote ni décision de Karim.
+- **Réserves :** R2 et R5 à présenter à Karim ; AF-01 à examiner après arbitrage de la cartographie. Verdict INCOMPLETE. Prochain pas : demander au pilote si la vue des échanges est désormais lisible et fidèle à DAF-03.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.

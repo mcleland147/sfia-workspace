@@ -14,7 +14,7 @@ Dans cet exercice simulé, Karim gère trois terrains de foot à cinq. Il veut �
 
 ## Point de reprise
 
-Le pilote a validé le cadrage et le modèle à sept objets. La consultation globale du journal est ouverte en lecture seule au personnel. Cycle 03 ouvert. Planning partagé et carte globale validés (DAF-03). Cartographie des échanges V7 proposée (correspondance des neuf rubriques et lecture descendante de la réservation) ; versions précédentes conservées dans Git ; arbitrage du pilote attendu. Examiner ensuite AF-01. R2 et R5 restent à présenter à Karim. Les cas de recette sont rédigés. Aucune application n’a été testée.
+Le pilote a validé le cadrage et le modèle à sept objets. La consultation globale du journal est ouverte en lecture seule au personnel. Cycle 03 ouvert. Planning partagé et carte globale validés (DAF-03). Cartographie des échanges V2 proposée (V8 de discussion), V1 locale remplacée ; arbitrage du pilote attendu. Examiner ensuite AF-01. R2 et R5 restent à présenter à Karim. Les cas de recette sont rédigés. Aucune application n’a été testée.
 
 Les deux premiers documents reconstituent les entretiens simulés. La spécification reprend le fichier source v0.2, y compris les critères CA-15 à CA-17. Les échanges pédagogiques et les hypothèses économiques du plan d’affaires ne valent pas engagements envers Karim.
 
