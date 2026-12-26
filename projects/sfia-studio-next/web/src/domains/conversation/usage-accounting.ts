@@ -1349,6 +1349,52 @@ async function recordPerRequestUsages(
   return last;
 }
 
+function sumRequestUsageField(
+  entries: ProviderRequestUsageEntry[],
+  key: "inputTokens" | "outputTokens",
+): number | null {
+  let sum = 0;
+  for (const entry of entries) {
+    if (entry[key] == null) return null;
+    sum += entry[key]!;
+  }
+  return sum;
+}
+
+function requestUsageDetailsIncomplete(snapshot: ProviderUsageSnapshot): boolean {
+  const entries = snapshot.requestUsageEntries;
+  if (!entries || entries.length === 0) return false;
+  if (snapshot.limits.includes("REQUEST_USAGE_ENTRIES_DROPPED")) return true;
+  if (snapshot.providerRequests != null && entries.length !== snapshot.providerRequests) {
+    return true;
+  }
+  const sumIn = sumRequestUsageField(entries, "inputTokens");
+  const sumOut = sumRequestUsageField(entries, "outputTokens");
+  if (snapshot.inputTokens != null && (sumIn == null || sumIn !== snapshot.inputTokens)) {
+    return true;
+  }
+  if (snapshot.outputTokens != null && (sumOut == null || sumOut !== snapshot.outputTokens)) {
+    return true;
+  }
+  return false;
+}
+
+function aggregateUsageAvailable(snapshot: ProviderUsageSnapshot): boolean {
+  return snapshot.inputTokens != null || snapshot.outputTokens != null;
+}
+
+async function recordObservedRequestDetails(
+  input: NoraProviderUsageHookInput,
+  entries: ProviderRequestUsageEntry[],
+  baseLimits: string[],
+): Promise<void> {
+  const detailInput = { ...input, accountingRole: "DETAIL" as const };
+  await recordPerRequestUsages(detailInput, entries, [
+    ...baseLimits,
+    "PER_REQUEST_USAGE_DETAIL_ONLY",
+  ]);
+}
+
 export async function recordNoraProviderUsageFromRunResult(
   input: NoraProviderUsageHookInput,
 ): Promise<RecordProviderUsageObservationResult> {
@@ -1367,11 +1413,8 @@ export async function recordNoraProviderUsageFromRunResult(
 
   const perRequest = snapshot.requestUsageEntries;
   const requestCount = snapshot.providerRequests;
-  const perRequestIncomplete =
-    perRequest != null &&
-    perRequest.length > 0 &&
-    requestCount != null &&
-    perRequest.length < requestCount;
+  const perRequestIncomplete = requestUsageDetailsIncomplete(snapshot);
+  const aggregateAvailable = aggregateUsageAvailable(snapshot);
 
   if (
     perRequest &&
@@ -1380,6 +1423,20 @@ export async function recordNoraProviderUsageFromRunResult(
     !perRequestIncomplete
   ) {
     return recordPerRequestUsages(input, perRequest, baseLimits);
+  }
+
+  if (
+    perRequestIncomplete &&
+    perRequest &&
+    perRequest.length > 0 &&
+    !aggregateAvailable &&
+    forcedGranularity !== "GENERATION_AGGREGATE"
+  ) {
+    return recordPerRequestUsages(input, perRequest, [
+      ...baseLimits,
+      "PER_REQUEST_USAGE_INCOMPLETE",
+      "PARTIAL_USAGE_COVERAGE",
+    ]);
   }
 
   const multiRequestWithoutBreakdown =
@@ -1405,6 +1462,10 @@ export async function recordNoraProviderUsageFromRunResult(
     if (perRequestIncomplete) {
       aggregateLimits.push("PER_REQUEST_USAGE_INCOMPLETE");
     }
+  }
+
+  if (perRequestIncomplete && perRequest && perRequest.length > 0 && aggregateAvailable) {
+    await recordObservedRequestDetails(input, perRequest, aggregateLimits);
   }
 
   const scope = idempotencyScope(input);
