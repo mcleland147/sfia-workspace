@@ -154,6 +154,15 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impacts et preuve :** schémas Mermaid inchangés, carte globale et parcours intacts, droits et critères métier inchangés ; validation documentaire. Aucun test runtime ni rendu visuel vérifié.
 - **Réserves et suite :** traiter AF-01 (gestion d'un déplacement partiellement superposé) avant la clôture du cycle 03 ; R2/R5 restent à présenter à Karim. Verdict du cycle INCOMPLETE. Aucun GO sur un autre livrable, aucune publication distante.
 
+### Clarification de l'encaissement sur place — PROPOSÉE, liée à R2
+
+- **Question du pilote :** pourquoi l'encaissement sur place figure-t-il dans « Paiement de l'acompte » du schéma validé V2 (V8 de discussion) ?
+- **Sources :** DAF-04 (commit `dc27f48`), conception v0.2 § 4 et CA-18 à CA-20, R2 ; SFIA v2.6, template et routage consultés lors de la validation à la ref officielle `9d714b9`.
+- **Constat :** R2 prévoit, pour un créneau soumis à acompte, une réservation exclusivement à l'accueil à moins de 10 minutes du début (CA-20), encaissement immédiat si disponible et confirmation sans retenue à distance. Le texte ne spécifie pas si l'encaissement doit être de 20 € ou du total. Un acompte payé à l'accueil pour une réservation future serait un autre cas possible mais n'a pas été explicitement arbitré.
+- **Options :** conserver la mention générique, au risque de confondre acompte et paiement du match ; distinguer l'acompte à distance du règlement immédiat de dernière minute (recommandé par ChatGPT). Pour le second cas, proposer le règlement intégral sur place, à soumettre au pilote puis à Karim au titre de R2. Aucun nouveau choix métier adopté.
+- **Impacts :** éventuelle clarification du bloc acompte dans la cartographie et, si arbitrage métier, de CA-20 et du parcours ; aucun changement apporté au schéma validé ni aux critères à ce stade. Pas de nouvelle fonctionnalité ni d'impact technique décidé.
+- **Réserves et suite :** demander l'arbitrage du pilote sur cette distinction ; conserver R2/R5 à présenter à Karim et AF-01 à examiner. DAF-04 reste valide dans sa portée, cycle INCOMPLETE.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
