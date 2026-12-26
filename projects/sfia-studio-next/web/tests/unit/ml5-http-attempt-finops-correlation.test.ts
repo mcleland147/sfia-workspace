@@ -92,7 +92,11 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
       });
       expect(a.ok).toBe(true);
       if (!a.ok) throw new Error("reserve");
-      expect(getHttpAttemptsSnapshot()).toHaveLength(0);
+      const reserved = getHttpAttemptsSnapshot();
+      expect(reserved).toHaveLength(1);
+      expect(reserved[0]?.state).toBe("RESERVED");
+      expect(reserved[0]?.measuredInputTokens).toBeNull();
+      expect(reserved[0]?.usageState).not.toBe("MEASURED");
       commitProviderEmission(a);
       const snap = getHttpAttemptsSnapshot();
       expect(snap).toHaveLength(1);
@@ -110,6 +114,8 @@ describe("ML5 Contract D — HTTP attempt FinOps correlation", () => {
         measuredCachedInputTokens: null,
         measuredReasoningTokens: null,
         providerResponseId: null,
+        branchId: "root-1",
+        accountingScopeId: undefined,
       });
       expect(Object.keys(snap[0]!)).not.toContain("reservedInputTokens");
     });

@@ -15,6 +15,8 @@ export type ActivityLabelInput = {
 
 const PHASE_FALLBACKS: Array<{ match: RegExp; label: string }> = [
   { match: /^nora\.generate$/i, label: "Préparation de la réponse" },
+  { match: /^nora\.context\.prepare$/i, label: "Préparation du contexte du projet" },
+  { match: /^nora\.attachment\.qualify$/i, label: "Détermination du rattachement du travail" },
   { match: /^nora\.investigation\.engaged$/i, label: "Investigation engagée" },
   { match: /^nora\.investigation$/i, label: "Investigation en cours" },
   { match: /^nora\.contract\.prepare$/i, label: "Préparation du contrat" },
@@ -22,6 +24,7 @@ const PHASE_FALLBACKS: Array<{ match: RegExp; label: string }> = [
   { match: /^nora\.purpose$/i, label: "Finalité exprimée" },
   { match: /^nora\.mission/i, label: "Mission spécialisée" },
   { match: /^allocation\./i, label: "Allocation cognitive" },
+  { match: /^allocation\.applied$/i, label: "Modèle rapporté par le fournisseur" },
   { match: /^nora\.source\.d4/i, label: "Consultation documentaire" },
   { match: /^nora\.source\.git/i, label: "Consultation Git" },
   { match: /^nora\.source\.web/i, label: "Consultation web publique" },
@@ -616,7 +619,14 @@ function groupKeyForPhase(phase: string): string {
   const name = phase.toLowerCase();
   if (name.startsWith("allocation.")) return "allocation";
   if (name.startsWith("nora.mission")) return "mission";
-  if (name.startsWith("nora.objective") || name.startsWith("nora.operation") || name === "nora.purpose" || name.startsWith("nora.investigation")) {
+  if (
+    name.startsWith("nora.objective") ||
+    name.startsWith("nora.operation") ||
+    name === "nora.purpose" ||
+    name.startsWith("nora.investigation") ||
+    name.startsWith("nora.context.") ||
+    name.startsWith("nora.attachment.")
+  ) {
     return "understand";
   }
   if (name.startsWith("nora.source.")) return "sources";
@@ -1355,6 +1365,34 @@ export function projectActivityPresentation(input: {
       const missionId = detailString(event.detail, "missionId") || `mission:${event.sequence}`;
       missionState.set(missionId, (event.status || "").toUpperCase());
     }
+    if (phase === "nora.context.prepare" || phase === "nora.attachment.qualify") {
+      const title =
+        detailString(event.detail, "activityTitle") ||
+        (event.summary || "").trim() ||
+        phaseFallback(phase) ||
+        "Préparation du contexte du projet";
+      const key = phase;
+      const existing = steps.find((step) => step.key === key);
+      const nextState = stepState(event.status);
+      if (existing) {
+        existing.state = nextState;
+        existing.title = title;
+        existing.cognitiveTitle = title;
+        existing.cognitivePurpose = title;
+      } else {
+        steps.push({
+          key,
+          offsetMs: offsetFrom(started, detailString(event.detail, "occurredAt") || event.createdAt),
+          state: nextState,
+          title,
+          description: null,
+          cognitiveTitle: title,
+          cognitivePurpose: title,
+          details: [],
+        });
+      }
+      continue;
+    }
     if (
       phase === "d4.capitalisation" ||
       phase.startsWith("nora.effect.knowledge") ||
@@ -1577,6 +1615,16 @@ export function projectActivityPresentation(input: {
   if (missions > 0) factBits.push(`${missions} mission${missions > 1 ? "s" : ""} en cours`);
 
   const allocation = latestCorrelatedAllocation(events);
+  const allocationWorkId = detailString(allocation?.detail, "workId");
+  const appliedFact = [...events]
+    .reverse()
+    .find((event) => {
+      if ((event.phase || "").toLowerCase() !== "allocation.applied") return false;
+      const workId = detailString(event.detail, "workId");
+      if (allocationWorkId && workId && workId !== allocationWorkId) return false;
+      if (allocation && event.sequence < allocation.sequence) return false;
+      return true;
+    });
   const proposedEffort = detailString(allocation?.detail, "proposedEffort");
   const complementary = complementaryAllocationsFromEvents(events);
   const resources = allocation
@@ -1584,7 +1632,9 @@ export function projectActivityPresentation(input: {
         proposedModel: detailString(allocation.detail, "proposedModel"),
         admittedModel: detailString(allocation.detail, "admittedModel"),
         requestedModel: detailString(allocation.detail, "modelRequested"),
-        appliedModel: detailString(allocation.detail, "modelApplied"),
+        appliedModel:
+          detailString(appliedFact?.detail, "modelApplied") ||
+          detailString(allocation.detail, "modelApplied"),
         effortLabel: EFFORT_LABEL[(detailString(allocation.detail, "admittedEffort") || "").toLowerCase()] || null,
         proposedEffortLabel: EFFORT_LABEL[(proposedEffort || "").toLowerCase()] || null,
         allocationFact: allocationFactFromAdmission(allocation.detail) ?? ALLOCATION_FACT.undocumented,

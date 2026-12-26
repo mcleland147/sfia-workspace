@@ -32,6 +32,7 @@ import { fixtureSemanticQualify } from "./fixture-semantic-qualify";
 import { scriptedContractTurnFor } from "./cursor-contract-production-tool";
 import { resolveProviderSimulatedQualification } from "./provider-simulated-qualification";
 import { extractProviderUsageFromRunResult } from "./provider-usage";
+import { attestedModelApplied } from "./provider-reported-model";
 import {
   assertSdkInvocationAdmission,
   attachConfiguredLiveCampaignFromEnv,
@@ -60,6 +61,7 @@ import {
   inspectLiveStructuredOutput,
   acceptConversationalOutput,
   pilotRestitutionAdmissible,
+  limitedUnavailableRestitution,
   pilotRestitutionText,
   NoraTurnQualificationLiveOutputSchema,
   NoraTurnQualificationSchema,
@@ -1895,6 +1897,7 @@ async function runLiveWithToolsInner(
   let qualification: NoraTurnQualification = unavailableQualification("NOT_YET_QUALIFIED");
   let providerContacted: "YES" | "NO" | "UNCERTAIN" = "NO";
   let providerUsage = extractProviderUsageFromRunResult(null);
+  let lastRunResult: unknown = null;
 
   try {
     // HTTP attempts are gated by the frontier-aware OpenAI client fetch.
@@ -2005,6 +2008,7 @@ async function runLiveWithToolsInner(
         await closeTurnMissions(missionTurn);
       }
 
+      lastRunResult = result;
       providerUsage = extractProviderUsageFromRunResult(result);
       // E03/E04 — durable FinOps observation (idempotent; never invents zeros).
       const usageIdentity = input.usageIdentity;
@@ -2036,7 +2040,7 @@ async function runLiveWithToolsInner(
         effortRequested: policy.effortRequested,
         // E2 A.1/A.7 — persist explicit UNVERIFIED when provider model is not confirmed;
         // never leave applied null so FinOps copies requested into the applied column.
-        modelApplied: "UNVERIFIED",
+        modelApplied: attestedModelApplied(result),
         effortApplied: "UNVERIFIED",
         callOrdinal: 0,
         durationMs: Date.now() - generationStarted,
@@ -2114,7 +2118,9 @@ async function runLiveWithToolsInner(
       }
 
       const restitutionAdmissible =
-        validated.ok && pilotRestitutionAdmissible(qualification);
+        validated.ok &&
+        (pilotRestitutionAdmissible(qualification) ||
+          limitedUnavailableRestitution(qualification));
       attempts.push({
         attemptId,
         kind: "non_stream",
@@ -2448,7 +2454,11 @@ async function runLiveWithToolsInner(
     sourceJournal.operations.delegation;
   const d4CharsReturned = consultationCharsConsumed(initialBudget, policy.budgets.maxD4CharsReturned);
 
-  if (qualification.status === "UNAVAILABLE" || !pilotRestitutionAdmissible(qualification)) {
+  if (
+    (qualification.status === "UNAVAILABLE" &&
+      !limitedUnavailableRestitution(qualification)) ||
+    !pilotRestitutionAdmissible(qualification)
+  ) {
     return {
       generationId,
       mode: "openai-agents-sdk-live",
@@ -2489,8 +2499,8 @@ async function runLiveWithToolsInner(
     content,
     policy,
     modelRequested: policy.modelRequested,
-    // Content received ≠ verified model id from provider metadata.
-    modelApplied: "UNVERIFIED",
+    // Persist a provider-reported model only when rawResponses attest one identity.
+    modelApplied: attestedModelApplied(lastRunResult),
     effortRequested: policy.effortRequested,
     effortApplied: "UNVERIFIED",
     attempts,
@@ -2760,7 +2770,7 @@ async function runAttachmentQualification(
     ownerPilotId: usageIdentity?.ownerPilotId ?? null,
     modelRequested: emptyTools.modelRequested,
     effortRequested: emptyTools.effortRequested,
-    modelApplied: "UNVERIFIED",
+    modelApplied: attestedModelApplied(result),
     effortApplied: "UNVERIFIED",
     callOrdinal: 0,
     durationMs: Date.now() - started,

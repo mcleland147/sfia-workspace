@@ -1,5 +1,9 @@
 # SFIA Studio Next — Dossier d'architecture de l'activité LIVE de Nora
 
+## Checkpoint as-built ML5 C — 24/12/2026
+
+Les phases `nora.context.prepare` et `nora.attachment.qualify` sont annoncées puis clôturées sur la même identité de phase. Le projecteur fusionne début et fin. Le modèle appliqué n’est affiché que s’il est attesté pour le travail courant. Disposition factuelle, non normative.
+
 ## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
 
 Morris confirme le 15/12/2026 la réception fonctionnelle et visuelle DEV de FinOps avec deux finitions résiduelles à livrer (alignement pleine largeur et libellés complets des mesures secondaires ; déduplication de la provenance demandée commune dans Activité récente). Socle et LIVE restent reçus dans leur périmètre avec réserves. Qualification intégrée TRA-01 NOT RUN ; RECETTE non encore livrée ni reçue ; B1/B2 OPEN ; N08 NOT RUN ; NOT MERGED ; NO RELEASE ; NOT ADOPTED.

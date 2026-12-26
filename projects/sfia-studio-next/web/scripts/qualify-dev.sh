@@ -36,6 +36,10 @@ load_env() {
   export NEXT_PUBLIC_STUDIO_E2E=
   export SFIA_QUALIFY_MODE=1
   export SFIA_QUALIFY_PORT="${PORT}"
+  # Stamp the construction SHA of this worktree. Do not inherit a stale shell value.
+  export SFIA_SOURCE_SHA
+  SFIA_SOURCE_SHA="$(git -C "${ROOT}/../../.." rev-parse HEAD 2>/dev/null || true)"
+  export SFIA_SOURCE_SHA_EXPLICIT=1
   # Session overrides (workspace root, effect mode) after .env.local — never silent SCRIPTED.
   if [[ -f "${ROOT}/.sfia-evidence/qualify-session.env" ]]; then
     # shellcheck disable=SC1091

@@ -1449,7 +1449,11 @@ export function observeEmissions(): EmissionObservation {
   };
 }
 
-/** Read-only ALS view of HTTP attempts that reached commit, uncertain, or are still open. */
+/**
+ * Read-only ALS view of HTTP attempts that reached commit, uncertain, or are still open.
+ * A RESERVED attempt is visible here and is not a consumption proof.
+ * FinOps correlation must keep only COMMITTED and UNCERTAIN.
+ */
 export function getHttpAttemptsSnapshot(): HttpAttemptSnapshot[] {
   return observeEmissions().attempts;
 }

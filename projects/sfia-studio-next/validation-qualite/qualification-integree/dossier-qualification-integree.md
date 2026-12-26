@@ -1,6 +1,26 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 24/12/2026 — réception Morris du macro-lot B
+## ÉTAT COURANT — 26/12/2026 — réception Morris du macro-lot C
+
+**MACRO-LOT C — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Tour RECETTE `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` COMPLETE en 15 701 ms, CONTINUE, 0 outil métier, `gpt-6-luna` attesté, effort appliqué UNVERIFIED. Handoff `55c0921cf3e0b62e49eb74dc82300f5ebe9ac0a1`. Réserve FinOps : agrégat partiel ou sortie SDK par défaut 0 peut exclure une mesure de détail connue ; non observé LIVE. Réserve de fidélité : le 26/12, Nora dit que la dernière relecture du dossier 03 a échoué en `REF_UNRESOLVED`, alors que la lecture du 24/12 au commit exact `928d4eedac33b9bfcb309b48834de6e43af7479a` avait réussi ensuite. Réserves historiques A/B/N07/N08 conservées. Merge non encore exécuté. Macro-lot D non ouvert.
+
+## ÉTAT PRÉCÉDENT — 26/12/2026 — candidat C consolidé
+
+**MACRO-LOT C — CONSOLIDATED / NOT ACCEPTED.** Défaut reproduit : agrégat 36 tokens, détails incomplets, contributions persistées 24. Correction : contribution agrégée 30/6. CI 37/37. LIVE DEV `tcmd_854b6150` COMPLETE, `gpt-6-luna`. RECETTE livrée pour réception Morris.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — qualification technique C après LIVE RECETTE Morris
+
+**MACRO-LOT C — NOT ACCEPTED.** Tours RECETTE Morris corrélés. Premier `read_git_file` du dossier 03 : `REF_UNRESOLVED` sur un SHA de 38 caractères ; seconde lecture réussie au commit `928d4eedac33b9bfcb309b48834de6e43af7479a`, blob `adb6b180be44114605624585eeb0af56285841ff`. Défaut d’attribution de modèle par index reproduit et corrigé localement. RECETTE inchangée. Push projet non autorisé dans ce cycle.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — candidat consolidé du macro-lot C
+
+**MACRO-LOT C — CONSOLIDATED / NOT ACCEPTED.** CI 37/37. Préparation complète 200 messages : 12→1 lectures GitHub. LIVE DEV P3 V1+V2 lues. P6 COMPLETE. RECETTE mise à disposition pour réception Morris. Atlas LIVE NOT RUN par Cursor.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — candidat DEV du macro-lot C
+
+**MACRO-LOT C — DEV CANDIDATE / NOT ACCEPTED.** CI locale :5436 PASS, 37/37, schéma 033, deux parcours navigateur. Mesure déterministe de préparation : 6 appels d’installation avant correction, 1 après, couverture des 18 acquis inchangée. LIVE DEV : activité initiale attestée ; P1/P2/P4/P5/P6 COMPLETE ; P6 `tcmd_c6116400` COMPLETE ; P3 `tcmd_68b99a90` lecture V1 de ce tour, V2 refusée. Navigateur : phase « Détermination du rattachement du travail » visible pendant le tour, historique conservé après rechargement. Protections budgétaires résiduelles rejouées. Atlas LIVE RECETTE requis pour réception. Réserves B conservées, plus Git REAL Atlas et coût facturé.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — réception Morris du macro-lot B
 
 **MACRO-LOT B — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Réception LIVE Atlas RECETTE. S1, S2 et S3 PASS. S4 premier passage FAIL `tcmd_ca78b3d6`. Reprise indépendante `tcmd_e6aa090b` PASS. Dernier rejeu `tcmd_6de1e07a` COMPLETE, 40 s, relation réelle CONTINUE, travail `cgw_03493af7` repris, aucun outil, aucune révision créée. Panneau : encadré des questions retiré ; questions internes toujours persistées. Diagnostic S4 : CAUSE PARTIALLY ESTABLISHED ; code HTTP historique non conservé. Protections résiduelles vérifiées sans modification de l’arbre web. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. CI locale :5436 PASS, 37/37, schéma 033. Merge non exécuté à ce checkpoint. Macro-lot C non ouvert. Réserves transférées : ATLAS-011, ATLAS-018, inventaire 2/3, Playwright ATLAS-007, six échecs d’intégration, quatre révocations C4, C18 productionInstruction, `tcmd_28d7af57` UNKNOWN, isolation cookies, modèle appliqué UNVERIFIED, escalade et délégation LIVE non démontrées, latence partiellement expliquée. N07 CLOSED WITH CARRIED RESERVES ; N08 ACCEPTED WITH CARRIED RESERVES ; ML5 OPEN ; R5 IN PROGRESS ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 

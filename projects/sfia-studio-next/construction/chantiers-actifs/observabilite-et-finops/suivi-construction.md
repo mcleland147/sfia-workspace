@@ -1,5 +1,21 @@
 # TRA-01 — Suivi de construction
 
+## Checkpoint ML5 C — réception Morris, intégration autorisée — 26/12/2026
+
+MACRO-LOT C ACCEPTED WITH CARRIED RESERVES. INTEGRATION AUTHORIZED. Merge non encore exécuté. Tour `tcmd_f80fb62c` : 46 150 / 1 893 / 2 requêtes SDK, estimation Studio 0,0055615 USD, 6 DETAIL non additives. Réserve FinOps portée : un agrégat partiel ou `outputTokens=0` par défaut peut laisser hors contribution une sortie de détail connue. Défaut démontré sur données construites, non observé LIVE Morris. Dette avant qualification finale et STABLE. C reçu avec réserves. NO RELEASE.
+
+## Checkpoint précédent — ML5 C consolidé — 26/12/2026
+
+Candidat `8b7e8df73` servi en DEV et RECETTE. Si les détails de consommation sont incomplets ou divergents, l’agrégat SDK fiable reste la contribution comptable. Les détails restants sont conservés en DETAIL. C non réceptionné. NO RELEASE.
+
+## Checkpoint ML5 C — qualification technique après LIVE RECETTE — 24/12/2026
+
+Les tours Morris `tcmd_41978fea` et `tcmd_23d873e4` sont corrélés. Un modèle par consommation n’est retenu que si toutes les réponses fournisseur attestent la même identité. L’alignement d’index entre `requestUsageEntries` et `rawResponses` n’est pas un contrat SDK. C non réceptionné. NO RELEASE.
+
+## Checkpoint ML5 C consolidé — 24/12/2026
+
+Candidat `52dd866d7` servi en DEV et RECETTE. Préparation corrélée `d3.turn.prep_phase`. Phases LIVE clôturées. Modèle appliqué attesté seulement si toutes les réponses fournisseur portent la même identité. Ledger unique conservé. C non réceptionné. NO RELEASE.
+
 ## Checkpoint de réception DEV et préparation RECETTE TRA-01 — 15/12/2026
 
 **MORRIS DEV AND RECETTE ACCEPTANCE WITH RESERVES — INTEGRATION AUTHORIZED (15/12/2026).** Candidat reçu `56381ab29` / arbre web `8f333099` / BUILD `0-Rpg-Q32GoyN4SZztmNa` / schéma 033. TRA-01 macro-lot qualifié avec réserves ; intégration Git autorisée sous gates CI — **MERGE PENDING**. Réserves cognitives Morris (recette 15/12) : (A) temps/longueur de restitution sur projets riches — hypothèse amplification de contexte, exit N08 ; (B) Procura « Nora prépare sa réponse » sans détail progressif pendant l’attente — cause non établie, Intervenio LIVE OK ; exit N08. Réserves techniques : B1/B2, C1, FIN-05, complétude, CONF-EXPORT. N08 NOT RUN. NOT MERGED. NO RELEASE.

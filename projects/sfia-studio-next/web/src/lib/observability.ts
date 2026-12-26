@@ -142,6 +142,12 @@ const META_ALLOWLIST = new Set([
   "mission_id",
   "invocation_id",
   "work_id",
+  "phase",
+  "loads",
+  "reuses",
+  "github_calls",
+  "message_count",
+  "acquis_count",
 ]);
 
 const SECRET_VALUE =
