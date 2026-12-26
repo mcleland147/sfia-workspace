@@ -188,6 +188,14 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Portée :** convention locale de l'exercice uniquement, sans changement du contenu de la proposition, sans renumérotation ni réécriture du passé, sans modification de la méthode officielle SFIA.
 - **Suite :** appliquer la convention aux nouveaux livrables, reprendre avec AF-01. R2/R5 restent à présenter à Karim ; cycle INCOMPLETE.
 
+### Continuité du versionnement dans les instructions de mentorat — PROPOSÉE
+
+- **Question :** étendre la convention DEX-01 aux instructions de mentorat pour retrouver la même discipline documentaire lors d'une reprise ou d'un changement de branche/conversation.
+- **Sources :** AGENTS.md §3 points 1, 2, 4 et 6 ; DEX-01 validée au commit `7ca6ae1`.
+- **Options :** conserver uniquement la décision locale (risque d'oubli hors contexte Arena 5), ou proposer un ajustement ciblé des instructions de mentorat (recommandé) : versions v0.x avant première validation, v1.0 puis v1.x pour les révisions mineures validées, v2.0 pour une évolution importante validée ; identifier les jets de révision et commit distinct ; à la reprise vérifier dépôt, branche et HEAD, retrouver dernier jet et dernière version validée avec leurs commits, signaler les divergences et ne pas reconstruire l'historique.
+- **Portée :** proposition d'instruction réutilisable, pas une promotion de doctrine ni une modification de la méthode officielle. AGENTS.md et instructions ChatGPT générales restent inchangés. Aucun changement de branche, fusion ou publication.
+- **Suite :** soumettre le texte à l'autorité compétente pour les instructions transverses ; DEX-01 continue de s'appliquer localement. AF-01 reste à examiner. R2/R5 Karim ; cycle INCOMPLETE.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
