@@ -283,3 +283,28 @@ Les identifiants locaux sont conservés comme références historiques. Les date
 | `ee3517f` | [`f3407c8`](https://github.com/mcleland147/sfia-workspace/commit/f3407c8a8287d3a3cb171bc1ab13808ad5b58a3c) | 2026-12-25T16:37:44+01:00 |
 | `104ed5b` | [`59f29a6`](https://github.com/mcleland147/sfia-workspace/commit/59f29a62d509713b572ce90f5b10d1b66c5a0445) | 2026-12-25T17:26:17+01:00 |
 | `e90462a` | [`9a7c776`](https://github.com/mcleland147/sfia-workspace/commit/9a7c7762bbde9410df2baf6ca7c4796d64173fb4) | 2026-12-25T21:09:27+01:00 |
+
+## Référentiel GitHub rétabli — 26 décembre 2026 · VALIDÉ (périmètre documentaire)
+
+- Horodatage de revue : 2026-12-26 14:43:12 +0100 CET. Cycle 03, Standard, documentation de l'exercice uniquement. Contrôle en lecture seule de la branche GitHub `docs/arena-5` au HEAD `8ee5a37a6fb932e7124e952939946ed29a687525` et de la méthode officielle sur `main` à `9d714b9728afd8a0b5097a42622f162cb8a2211f`. Dernier état de l'archive source : `7e06840`.
+- **Constat :** malgré la dérogation initiale de publication, la consigne contradictoire du mentorat V1.1 avait conduit à poursuivre temporairement dans le dépôt local. GitHub était resté à la V7 de discussion proposée ; le dernier état source incluait V9 validée, AF-01 V1.0 validée, CA-37 et proposition de clôture du cycle 03 avec réserves. Les versions antérieures et les événements de la reprise locale restent historiques.
+- **Décision DEX-02 :** Aibō réaffirme explicitement le recours exclusif à GitHub, avec publication de tous les jets et validations dans `mcleland147/sfia-workspace`, branche `docs/arena-5`, dossier `projects/arena-5/`. Aucun maintien documentaire local ni repli local en cas d'indisponibilité. Dérogation Arena 5 uniquement, conformément à l'autorisation de publication déjà tracée. Les éventuels fichiers de contrôle temporaires ne sont pas un référentiel documentaire. Révision du texte de mentorat V1.2-b1 proposée pour supprimer la contradiction ; l'intégration dans la configuration reste à effectuer par le pilote. Aucun changement de la méthode officielle.
+- **Options :** état final seul (jets consultables uniquement dans l'ancien dépôt), ou reprise des douze commits documentaires source dans l'ordre réel (retenue). Les quatre fichiers modifiés sont strictement dans Arena 5, les deux fichiers de cadrage inchangés. Les anciens journaux V2–V7, la correspondance des neuf rubriques et les précisions de responsabilités présentes à distance ont été conservés en plus des changements validés. Contrôle intégral du contenu des six fichiers sur le candidat `69505cf11d07e53d29faa91e06c4b17bb26d8808` ; comparaison avec `8ee5a37a6fb932e7124e952939946ed29a687525` : 12 commits en avance, 0 en retard, quatre fichiers modifiés. Les diagrammes du dernier état source, les 37 critères et les statuts fonctionnels sont préservés.
+- **Garde-fous :** publication uniquement sur la branche dédiée, en avance simple, sans réécriture de GitHub. Pas de modification de main, d'autre projet, de code, de PR ou de fusion. Pas de données personnelles/confidentielles ni de pack temporaire publié. Source méthode : template, routage et références du cycle 03 déjà relus à la ref ci-dessus. La décision porte sur le référentiel documentaire, pas sur la clôture du cycle 03, encore à valider avec réserves. R2/R5 restent à présenter à Karim.
+
+### Correspondance des douze commits repris
+
+| Commit source de l'archive | Commit GitHub | Date source (Paris) |
+|---|---|---|
+| `be491b4` | [`adef4cc`](https://github.com/mcleland147/sfia-workspace/commit/adef4cc6258f2e6273a5669d762276aa9c5602b8) | 2026-12-26T13:32:38+01:00 |
+| `dc27f48` | [`14a02f4`](https://github.com/mcleland147/sfia-workspace/commit/14a02f475bc985ffa360535e7c395b7eeebb9967) | 2026-12-26T13:46:20+01:00 |
+| `f2324b5` | [`97eeb10`](https://github.com/mcleland147/sfia-workspace/commit/97eeb1029fcd9f8f2e64b4757fdf38f80c7c69c2) | 2026-12-26T13:48:33+01:00 |
+| `3c05e12` | [`008223b`](https://github.com/mcleland147/sfia-workspace/commit/008223b344b70ff9b5624414d1902ddc38b5dd38) | 2026-12-26T13:52:52+01:00 |
+| `c90ff89` | [`fbd8e4f`](https://github.com/mcleland147/sfia-workspace/commit/fbd8e4ff6059ddd85013023814845ad3366f8463) | 2026-12-26T13:55:41+01:00 |
+| `7ca6ae1` | [`bc36329`](https://github.com/mcleland147/sfia-workspace/commit/bc363299ae64c0ef915d7e6747bd2f0097692563) | 2026-12-26T13:58:24+01:00 |
+| `1a1c9e4` | [`c042c84`](https://github.com/mcleland147/sfia-workspace/commit/c042c84bdfb17f61d71e90d2925a1a2f5fb43476) | 2026-12-26T13:59:28+01:00 |
+| `c5b3aa4` | [`41306d9`](https://github.com/mcleland147/sfia-workspace/commit/41306d947317598ffdea8fd97e45b894ad1ecf1a) | 2026-12-26T14:03:05+01:00 |
+| `1a2a6f8` | [`a0f04a2`](https://github.com/mcleland147/sfia-workspace/commit/a0f04a21484005ce1eabd404deef6a282c076904) | 2026-12-26T14:14:41+01:00 |
+| `166a2b6` | [`0e6b5b8`](https://github.com/mcleland147/sfia-workspace/commit/0e6b5b899bf5a8bb201a4882e80352f6646b60e2) | 2026-12-26T14:20:42+01:00 |
+| `22692a5` | [`1150125`](https://github.com/mcleland147/sfia-workspace/commit/11501257ededf06970f0856c61a9f5b118eb7fb8) | 2026-12-26T14:32:14+01:00 |
+| `7e06840` | [`69505cf`](https://github.com/mcleland147/sfia-workspace/commit/69505cf11d07e53d29faa91e06c4b17bb26d8808) | 2026-12-26T14:34:43+01:00 |
