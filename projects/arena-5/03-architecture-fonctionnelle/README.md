@@ -1,6 +1,6 @@
 # Arena 5 · Architecture fonctionnelle
 
-[Projet](../README.md) · Cycle 03 · 25 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V1 PROPOSÉE · AF-01 en revue
+[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V2 PROPOSÉE · AF-01 en revue
 
 ## 1. Vue fonctionnelle globale · Une application, deux espaces
 
@@ -83,30 +83,37 @@ Deux personnes voient le terrain 1 libre vendredi à 19 h. Karim le demande pour
 
 **Règle commune.** Le personnel et les clients passent par le même planning. Une consultation ne bloque rien. Au moment où la demande est enregistrée, le planning vérifie et attribue ensemble toutes les heures demandées. Seule la première attribution réussie ouvre le droit de payer ou de confirmer.
 
-### Cartographie des échanges entre domaines — V1 · PROPOSÉE
+### Cartographie des échanges entre domaines — V2 · PROPOSÉE
 
-Cette vue interne complète la carte de navigation validée en section 1. Elle répond à une seule question : quelles informations les fonctions métier se transmettent-elles pour assurer une réservation cohérente ? Elle ne représente ni des écrans, ni des services techniques séparés.
+Cette vue interne complète la carte de navigation validée en section 1. Elle répond à une seule question : quelles informations les fonctions métier se transmettent-elles pour assurer une réservation cohérente ? Elle ne représente ni des écrans, ni des services techniques séparés. Les flèches représentent des échanges d'informations, non un ordre chronologique ni des autorisations d'accès. Les notifications s'appuient sur les informations des trois domaines ; elles ne décident pas de la réservation ou du règlement.
+
+La V2 précise les échanges avec les notifications, absentes du dessin de la V1, et les échéances et résultats financiers. La V1 reste consultable au commit GitHub [`9a7c776`](https://github.com/mcleland147/sfia-workspace/commit/9a7c7762bbde9410df2baf6ca7c4796d64173fb4). Elle est remplacée comme dernier jet, non comme décision validée.
 
 ```mermaid
 flowchart TD
-    C["Informations clients"] -->|Identité du réservataire et coordonnées utiles| R["Planning et réservations"]
-    R -->|Référence, somme à encaisser ou instruction de remboursement| P["Gestion des paiements"]
-    P -->|Résultat, heure effective et montants encaissés ou remboursés| R
+    C["Informations clients"] -->|Identité du réservataire| R["Planning et réservations"]
+    R -->|Montants, échéance et remboursement demandé| P["Gestion des paiements"]
+    P -->|Règlements, remboursements et solde| R
+    C -->|Coordonnées et préférences| N["Notifications · fonction transversale"]
+    R -->|État de la réservation et échéances| N
+    P -->|Résultat financier| N
 ```
 
 | Domaine fonctionnel | Responsabilité propre |
 |---|---|
 | Informations clients | Conserver une fiche de référence, l'identité stable, le contact et le rapprochement vérifié avec un compte éventuel. |
-| Planning et réservations | Appliquer les horaires, tarifs et conditions fixés par le gérant ; gérer toutes les heures, blocages, disponibilités et demandes. Déterminer le total, l'acompte requis et son échéance. Seul ce domaine décide de confirmer, déplacer ou annuler une réservation selon les règles métier. |
-| Gestion des paiements | Suivre les acomptes, encaissements et remboursements effectifs ; déterminer les sommes nettes et le solde d'une réservation active à partir du total dû. Transmettre le résultat du paiement et son heure effective. Ne pas attribuer, confirmer ou réactiver un créneau de sa propre initiative. Un remboursement en échec ne rouvre pas une réservation annulée. |
+| Planning et réservations | Gérer les horaires, tarifs et conditions d'acompte paramétrables uniquement par le gérant ; les appliquer aux créneaux, blocages, disponibilités et demandes. Déterminer le total, l'acompte requis et son échéance. Seul ce domaine décide de confirmer, déplacer ou annuler une réservation selon les règles métier. |
+| Gestion des paiements | Suivre les acomptes, encaissements et remboursements effectifs ; déterminer les sommes nettes et le solde d'une réservation active à partir du total dû. Recevoir les montants dus, les échéances et les instructions de remboursement autorisées ; transmettre le résultat du règlement ou remboursement, l'heure effective et le solde. Ne pas attribuer, confirmer ou réactiver un créneau de sa propre initiative. Un remboursement en échec ne rouvre pas une réservation annulée. |
 
 | Fonction transversale | Responsabilité |
 |---|---|
 | Connexion et droits | Identifier la personne qui agit et contrôler les actions autorisées. Le réservataire n'est pas nécessairement cette personne (réservation téléphonique). Le paramétrage commercial reste réservé au gérant. |
-| Notifications | Informer sur les événements constatés et les échéances, avec les coordonnées et canaux autorisés. Ne pas annoncer un remboursement avant sa réussite. Un échec de SMS ne change pas la validité d'une réservation. |
+| Notifications | Informer sur les événements métier constatés : Planning transmet les confirmations, annulations, échéances et éléments du match ; Paiements transmet le résultat financier et les sommes ; Informations clients fournit les coordonnées et préférences applicables. Un paiement constaté ne constitue pas à lui seul une confirmation de réservation, et un remboursement ne peut être confirmé avant sa réussite. Un échec de SMS ne change pas la validité d'une réservation. |
 | Historique des opérations | Tracer les opérations, leurs auteurs, heures, références et les motifs requis. Consultation globale en lecture seule par les deux rôles de gestion. |
 
 **Exemple de cohérence (CA-03, option d'acompte active).** Le vendredi de 17 h à 19 h coûte 140 €. Planning et réservations vérifie les deux heures et protège le créneau pendant l'attente de l'acompte de 20 €. Gestion des paiements constate le règlement effectif dans le délai. Planning et réservations confirme selon la règle métier ; le solde de 120 € devient consultable par le client et le personnel habilité. La notification communique les informations appropriées. À l'accueil, le personnel enregistre le solde. Un versement effectué après expiration déclenche son remboursement sans réactivation de la demande (CA-21) ; le cas d'une confirmation bancaire retardée reste distingué, conformément à la conception.
+
+**Lecture des fonctions transversales.** Connexion et droits et Historique des opérations s'appliquent aux trois domaines ; ils ne sont pas représentés par des flèches supplémentaires, pour conserver la lisibilité de cette vue des échanges. Le paramétrage du centre demeure dans le domaine Planning et réservations, avec des droits réservés au gérant.
 
 **Choix proposé.** Conserver les trois domaines dans une même application, avec des responsabilités distinctes. Ni dupliquer le planning selon le canal, ni multiplier les modules techniques ni les interfaces. Aucun changement de périmètre, aucune nouvelle fonctionnalité. Ne pas confondre les trois domaines fonctionnels avec trois applications ou trois bases de données.
 
@@ -127,6 +134,6 @@ L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paieme
 
 **Point ouvert AF-01.** Un client demande à passer de 17 h–19 h à 18 h–20 h sur le même terrain. Proposition à challenger — conserver 18 h–19 h, vérifier 19 h–20 h et libérer 17 h–18 h seulement si le déplacement aboutit. En cas d’échec, conserver intégralement le créneau initial.
 
-**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V1 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
+**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V2 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
 
 Références en lecture seule — [routage SFIA § 6.3](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/method/sfia-fast-track/core/sfia-cycle-routing-guide.md) et [principes d’ingénierie](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/docs/foundation/sfia-engineering-principles.md). Base locale de départ b7f4af2.

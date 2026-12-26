@@ -1,6 +1,6 @@
 # Décisions et réserves
 
-[Retour au projet](README.md) · Revue du 25 décembre 2026
+[Retour au projet](README.md) · Revue du 26 décembre 2026
 
 ## Décisions acquises
 
@@ -40,6 +40,19 @@ R3 et R4 levées pour la conception. Les confirmations courantes des inscrits pa
 - **Impacts :** carte de navigation inchangée, offre A/B inchangée, critères de recette et règles déjà définis conservés. Une distinction plus claire entre réservataire et auteur d'une action, paiement constaté et réservation confirmée. Pas de preuve runtime.
 - **Arbitrage :** à obtenir d'Aibō ; aucun nouveau GO Karim, aucune évolution de doctrine. R2, R5 et AF-01 restent ouverts.
 - **Suite :** revoir les frontières fonctionnelles, puis traiter AF-01 et vérifier la possibilité de clore le cycle. Verdict actuel : INCOMPLETE.
+
+## Journal · 26 décembre 2026 — Cycle 03 · Architecte fonctionnel
+
+### Cartographie des échanges V2 — PROPOSÉE
+
+- **Question :** rendre lisibles les échanges entre domaines et les notifications, sans transformer la carte en un parcours ou une architecture technique.
+- **Antériorité :** V1 (commit GitHub `9a7c776`, reprise au HEAD `4d3b98980bb0eeccdb16e3c120a56ac1576794ff`) est REMPLACÉE comme dernier jet, sans validation ni rejet des responsabilités proposées. Dernière carte globale VALIDÉE : DAF-03. Les périmètres et les décisions acquises restent inchangés.
+- **Sources :** conception v0.2 (CA-03, CA-05, CA-07, CA-12, CA-14, CA-21, CA-24 à CA-29, CA-35), architecture V1 et décisions. Main officiel `9d714b9728afd8a0b5097a42622f162cb8a2211f` consulté en lecture seule : template v2.6, guide de routage §6.3, principes d'ingénierie, modèle de domaine, méta-modèle, Decision Engine et Knowledge Layer.
+- **Options :** conserver V1 avec fonctions transversales uniquement en tableau (lecture simple, échanges de notification implicites) ; ajouter Notifications aux flux métier représentés avec droits et historique en tableau (meilleure compréhension, peu de complexité documentaire). Un schéma exhaustif mêlant espaces, parcours, habilitations et flux serait surchargé.
+- **Recommandation ChatGPT :** V2 avec trois domaines inchangés, échanges de notification visibles. La responsabilité de confirmer reste au planning, le paiement constate les règlements, les notifications informent. Les horaires, tarifs et conditions d'acompte restent dans Planning et réservations, paramétrables par le gérant seulement. Les flèches ne sont pas un ordre d'exécution ni un droit d'accès.
+- **Impacts :** clarification du dessin et des responsabilités transversales ; carte de navigation et offre A/B inchangées ; aucune fonctionnalité ni règle métier ajoutée ; aucun choix technique, aucun test runtime. Exemple CA-03 : total 140 €, acompte 20 €, solde 120 €. Une confirmation tardive reste distincte d'un paiement effectif tardif.
+- **Arbitrage :** Aibō décide sur la V2 ; aucun GO de Karim sur R2/R5. Publication de la proposition autorisée, validation de contenu non acquise. AF-01 reste ouvert, sans traitement anticipé.
+- **Suite :** arbitrer la cartographie seule, puis traiter AF-01. Cycle 03 : INCOMPLETE.
 
 ## À décider ou à confirmer
 
