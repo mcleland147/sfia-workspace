@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 26/12/2026 — candidat C consolidé, RECETTE livrée
+## ÉTAT COURANT — 26/12/2026 — Réception Morris du macro-lot C, intégration autorisée
+
+MACRO-LOT C ACCEPTED WITH CARRIED RESERVES BY MORRIS. INTEGRATION AUTHORIZED. Merge non encore exécuté à ce checkpoint. SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`. Arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV :3100 build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE :3200 build `7Anxz_EngMLVzJUbbUM6Z`, worktree `sfia-wt-recette-8b7e8df73`. Tour Morris `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` COMPLETE en 15 701 ms. Handoff de qualification `55c0921cf3e0b62e49eb74dc82300f5ebe9ac0a1`, blob `912b10b1e28a1dd2240ea75b63dcfee617b50258`. RECETTE non redéployée. Macro-lot D non ouvert. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 26/12/2026 — candidat C consolidé, RECETTE livrée
 
 delivery_id ML5-C-FINAL-CONSOLIDATION-RECETTE-20261226. SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`. Arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE build `7Anxz_EngMLVzJUbbUM6Z`. Sauvegarde `recette-pre-ml5-c-final-20261226T151941Z.dump`. Compteurs 35 / 1257 / 132 / 6 / 622 / 130 inchangés au cutover. Aucun appel Nora LIVE Cursor en RECETTE. C non réceptionné. NO RELEASE. NOT ADOPTED.
 
