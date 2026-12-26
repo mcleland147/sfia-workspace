@@ -14,6 +14,8 @@ Dans cet exercice simulé, Karim gère trois terrains de foot à cinq. Il veut �
 
 ## Point de reprise
 
+Convention de versionnement locale DEX-01 validée : v0.x pour les premiers jets, v1.0 à la première validation, incrément mineur ou majeur selon la portée ; chaque jet est historisé par son commit. Voir [décisions et réserves](decisions.md).
+
 Le pilote a validé le cadrage et le modèle à sept objets. La consultation globale du journal est ouverte en lecture seule au personnel. Cycle 03 ouvert. Planning partagé et carte globale validés (DAF-03). Cartographie des échanges V3 validée (DAF-05, V9 de discussion), V2 locale remplacée. R2 précisée : règlement intégral à l'accueil sous 10 minutes, à confirmer avec Karim. Prochaine étape : examiner AF-01 avant clôture du cycle 03. R2 et R5 restent à présenter à Karim. Les cas de recette sont rédigés. Aucune application n’a été testée.
 
 Les deux premiers documents reconstituent les entretiens simulés. La spécification reprend le fichier source v0.2, y compris les critères CA-15 à CA-17. Les échanges pédagogiques et les hypothèses économiques du plan d’affaires ne valent pas engagements envers Karim.

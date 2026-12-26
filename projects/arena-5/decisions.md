@@ -182,6 +182,12 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impacts :** convention locale de lisibilité, chemins stables, statuts explicites ; aucun changement de la doctrine SFIA ni renumérotation rétroactive ou réécriture de Git. Aucun changement de contenu de la cartographie demandée en aperçu.
 - **Suite :** arbitrage d'Aibō pour appliquer la convention aux prochains livrables ; AF-01 reste à examiner. R2/R5 à présenter à Karim. Verdict cycle INCOMPLETE.
 
+### Validation de la convention de versionnement — VALIDÉE
+
+- **Décision DEX-01 :** le 26 décembre 2026, Aibō approuve la convention proposée au commit `c90ff89` pour les prochains livrables d'Arena 5. Les jets avant première validation portent v0.1, v0.2… ; première version validée v1.0, révision mineure validée v1.1, évolution majeure validée v2.0 ; jets intermédiaires identifiables (v1.1-b1, v1.1-b2…) et commit distinct. Les statuts restent explicites.
+- **Portée :** convention locale de l'exercice uniquement, sans changement du contenu de la proposition, sans renumérotation ni réécriture du passé, sans modification de la méthode officielle SFIA.
+- **Suite :** appliquer la convention aux nouveaux livrables, reprendre avec AF-01. R2/R5 restent à présenter à Karim ; cycle INCOMPLETE.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
