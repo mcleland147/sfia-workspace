@@ -196,6 +196,14 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Portée :** proposition d'instruction réutilisable, pas une promotion de doctrine ni une modification de la méthode officielle. AGENTS.md et instructions ChatGPT générales restent inchangés. Aucun changement de branche, fusion ou publication.
 - **Suite :** soumettre le texte à l'autorité compétente pour les instructions transverses ; DEX-01 continue de s'appliquer localement. AF-01 reste à examiner. R2/R5 Karim ; cycle INCOMPLETE.
 
+### Instructions de mentorat V1.1 — Texte préparé sur demande du pilote
+
+- **Demande :** intégrer DEX-01 et la continuité de reprise au texte fourni par Aibō, maximum 8 000 caractères, en préservant les garde-fous.
+- **Sources :** DEX-01 (`7ca6ae1`), proposition de continuité (`1a1c9e4`), instructions de mentorat V1 fournies et AGENTS.md en lecture seule.
+- **Décision :** Aibō autorise la rédaction du texte consolidé ; ChatGPT prépare la V1.1 de mentorat (7 714 caractères). Section 3 adaptée, quelques formulations raccourcies sans modification recherchée des garde-fous. Historique proportionné, commits distincts, reprise inter-conversation/branche et contrôle des divergences explicités.
+- **Livraison et portée :** texte complet fourni dans la réponse et le review pack local, prêt à être collé dans les instructions de projet par le pilote. Aucun changement appliqué à AGENTS.md, à la configuration ChatGPT ou à la méthode officielle ; pas de publication. DEX-01 reste applicable aux exercices Arena 5.
+- **Suite :** reprendre AF-01 après configuration par le pilote ; R2/R5 Karim ; cycle INCOMPLETE.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
