@@ -1,6 +1,6 @@
 # Arena 5 · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V0.4 · PROPOSÉ · 26 décembre 2026**
+[Projet](../README.md) · Cycle 04 · Standard · **V1.0 · VALIDÉ (socle avec ajustements) · 26 décembre 2026**
 
 ## Objectif du cycle
 
@@ -74,3 +74,11 @@ Sources de vérification : règles de planning §3–4, droits §5, DAF-03/05/06
 
 - [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) et [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253) : six libellés corrigés, noms des deux frames actualisés, IDs conservés. Version Figma `2437327519387793104` ; V0.3 conservée dans l'historique Figma (`2437320609314195970`) et [GitHub](https://github.com/mcleland147/sfia-workspace/commit/b10ab60ff909090bcae0a8a4784bf96a3e1f7e1e). Les liens directs des frames désignent désormais leur état courant V0.4.
 - Captures des deux modes inspectées, textes correctement visibles sans troncature. Pas de test runtime ni prototype interactif. R2/R5 inchangées. Dernier jet V0.4 PROPOSÉ, aucune version UX-01 validée. Poursuivre la revue du planning avec Aibō.
+
+
+## UX-01 · Planning de gestion — V1.0 · VALIDÉ (socle avec ajustements)
+
+**Validation Aibō :** « J'aime bien, je valide », pour le premier jet de l'espace de gestion. Socle V0.4 : vue quotidienne commune des trois terrains, repérage des créneaux, navigation et sobriété, principe des deux thèmes. Le pilote demande simultanément quatre ajustements : sélecteur de thème plus explicite (icônes à challenger), légende Libre/Réservé/Bloqué suffisamment visible et cohérente avec les couleurs du planning, marque affichée « Arena Five », action Déconnexion.
+
+- Première version validée du socle UX-01 = V1.0, snapshot de V0.4, [GitHub V0.4](https://github.com/mcleland147/sfia-workspace/commit/ed39a72402a48907905ac855415f68e3b70bfbad), version Figma `2437357128320937721` « UX-01 · V1.0 — socle du planning de gestion validé ». La validation est limitée à l'organisation et à la direction du design ; elle ne vaut pas approbation sans réserve des détails visuels, ni validation du cycle 04. Les ajustements doivent faire l'objet d'un jet V1.1-b1 avant validation.
+- R2/R5, mobile, parcours détaillés, contrat visuel final, interaction de thème et sortie de session réelle restent ouverts. La déconnexion visible est une exigence de navigation et de sécurité de session, pas une nouvelle règle de réservation. Les noms techniques, chemins GitHub et droits ne changent pas. Le choix du nom affiché est autorisé par le pilote de l'exercice ; aucune décision commerciale du commanditaire.
