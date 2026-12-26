@@ -1,6 +1,6 @@
 # Arena 5 · Architecture fonctionnelle
 
-[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V5 PROPOSÉE · AF-01 en revue
+[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V6 PROPOSÉE · AF-01 en revue
 
 ## 1. Vue fonctionnelle globale · Une application, deux espaces
 
@@ -83,9 +83,22 @@ Deux personnes voient le terrain 1 libre vendredi à 19 h. Karim le demande pour
 
 **Règle commune.** Le personnel et les clients passent par le même planning. Une consultation ne bloque rien. Au moment où la demande est enregistrée, le planning vérifie et attribue ensemble toutes les heures demandées. Seule la première attribution réussie ouvre le droit de payer ou de confirmer.
 
-### Cartographie des échanges entre domaines — V5 · PROPOSÉE
+### Cartographie des échanges entre domaines — V6 · PROPOSÉE
 
-Depuis les rubriques de réservation de la carte globale (§ 1), les fonctions échangent les informations nécessaires au parcours (§ 2).
+#### Correspondance avec la carte globale
+
+| Espace client | Espace de gestion | Fonction principale |
+|---|---|---|
+| Réserver un terrain ; Mes réservations | Planning et réservations ; Paramétrage du centre (gérant uniquement) | Planning et réservations |
+| Mon compte | Fiches clients | Informations clients ; Connexion et droits pour les accès |
+| Mes paiements | Encaissements et remboursements | Gestion des paiements |
+| — | Historique des opérations (lecture seule) | Historique des opérations |
+
+Les neuf rubriques sont rattachées à leur fonction principale, sans modifier les droits. Les notifications s'appliquent aux opérations des domaines concernés ; elles ne constituent pas une rubrique de navigation.
+
+#### Échanges pour une réservation
+
+Depuis « Réserver un terrain » ou « Planning et réservations » (§ 1), le schéma illustre les informations nécessaires au parcours de réservation (§ 2).
 
 ```mermaid
 flowchart TD
@@ -104,9 +117,9 @@ flowchart TD
     style EG fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-Pointillé : fonction utilisée. Traits pleins : informations échangées, sans ordre chronologique ni droit d'accès implicite. Client à gauche, gestion à droite. Les autres rubriques ont leurs propres points d'entrée, décrits dans la [note de lecture](../decisions.md).
+Pointillé : fonction utilisée. Traits pleins : informations échangées, sans ordre chronologique ni droit d'accès implicite. Client à gauche, gestion à droite.
 
-V5 proposée ; [V4](https://github.com/mcleland147/sfia-workspace/commit/62d14d591f713a3a7ef78042c3abdcab81f260b5) conservée. Les détails des échanges, y compris les instructions de remboursement et l'heure effective du règlement, restent dans les responsabilités ci-dessous.
+V6 proposée ; schéma V5 inchangé, [version précédente](https://github.com/mcleland147/sfia-workspace/commit/40a2e8e5c5c2368497f61d896a6bb6b7348cac68) conservée. Les détails des échanges restent dans les responsabilités ci-dessous.
 
 | Domaine fonctionnel | Responsabilité propre |
 |---|---|
@@ -143,6 +156,6 @@ L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paieme
 
 **Point ouvert AF-01.** Un client demande à passer de 17 h–19 h à 18 h–20 h sur le même terrain. Proposition à challenger — conserver 18 h–19 h, vérifier 19 h–20 h et libérer 17 h–18 h seulement si le déplacement aboutit. En cas d’échec, conserver intégralement le créneau initial.
 
-**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V5 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
+**Verdict provisoire · INCOMPLETE.** Soumettre la cartographie V6 au pilote et examiner AF-01 avant validation finale. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
 
 Références en lecture seule — [routage SFIA § 6.3](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/method/sfia-fast-track/core/sfia-cycle-routing-guide.md) et [principes d’ingénierie](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/docs/foundation/sfia-engineering-principles.md). Base locale de départ b7f4af2.

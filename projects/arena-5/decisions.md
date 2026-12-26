@@ -101,6 +101,17 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impacts :** représentation et rédaction épurées ; carte globale, parcours, domaines, flux, règles métier, habilitations et périmètre A/B inchangés. Conserver le même bandeau d'entrée gauche-droite. Contrôle documentaire uniquement, rendu GitHub à vérifier visuellement.
 - **Arbitrage :** à obtenir d'Aibō ; publication autorisée, contenu non validé. AF-01, R2 et R5 inchangés ; cycle 03 INCOMPLETE. Après validation de la cartographie, examiner AF-01.
 
+### Cartographie des échanges V6 — PROPOSÉE
+
+- **Question / challenge du pilote :** la représentation V5 satisfait-elle les critères de cohérence, simplicité et continuité avec la carte globale ?
+- **Antériorité :** V5 (`40a2e8e5c5c2368497f61d896a6bb6b7348cac68`) conservée à l'identique pour le dessin des échanges de réservation, REMPLACÉE comme dernière version du livrable seulement. DAF-03 reste VALIDÉE.
+- **Constat :** la V5 satisfait le critère de simplicité du schéma et conserve les termes, couleurs et points d'entrée de la réservation ; elle ne permet pas, seule, de retrouver les neuf rubriques de la carte globale. Elle est une vue de réservation, pas une représentation exhaustive de toutes les opérations. La correspondance existait dans la note de lecture V2 du journal ; elle manquait dans le livrable d'architecture lui-même pour l'historique et la lecture directe des deux espaces.
+- **Sources :** architecture sections 1–3, note de lecture V2, décisions DAF-01/02/03 ; main `9d714b9728afd8a0b5097a42622f162cb8a2211f` (template v2.6, routage §6.3, principes d'ingénierie, modèle de domaine, méta-modèle, Decision Engine, Knowledge Layer).
+- **Options :** V5 seule (lisible mais couverture implicite hors réservation) ; ajouter toutes les rubriques et leurs flux au dessin (risque de surcharge et confusion des vues) ; reprendre la correspondance des rubriques dans un tableau court et conserver le dessin de réservation (recommandé). Préciser le périmètre illustré.
+- **Proposition :** V6 avec correspondance des neuf rubriques par fonction principale, dans l'architecture avant le dessin V5. Mon compte inclut Connexion et droits pour les accès ; gérant seul pour Paramétrage ; Historique en lecture seule côté gestion ; Notifications transversales. Aucun droit ou parcours nouveau.
+- **Impacts :** contrôle de couverture documentaire exhaustif des rubriques (4 client, 5 gestion), sans prétendre représenter tous les scénarios d'échange. Dessin et flux V5, carte globale, parcours, règles et périmètre A/B inchangés. Aucun choix technique ni test applicatif ; rendu GitHub non vérifié visuellement.
+- **Arbitrage :** Aibō décide sur V6 ; aucune validation implicite. AF-01, R2 et R5 inchangés ; cycle 03 INCOMPLETE. Après validation de la cartographie, examiner AF-01.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
