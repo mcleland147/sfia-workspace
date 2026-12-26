@@ -82,6 +82,15 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Arbitrage :** à obtenir d'Aibō ; publication autorisée, contenu non validé. AF-01, R2 et R5 inchangés ; cycle 03 INCOMPLETE.
 - **Suite :** arbitrer V3, puis examiner AF-01.
 
+### Cartographie des échanges V4 — PROPOSÉE
+
+- **Question / consigne du pilote :** conserver la même convention de lecture d'une carte à l'autre, espace client à gauche et gestion à droite ; ordonner les points d'entrée.
+- **Antériorité :** V3 (`5b0cc0f7c458b57e22ad270e3072489b5babc1da`) REMPLACÉE comme dernier jet, sans décision de fond ; DAF-03 reste VALIDÉE.
+- **Sources :** architecture sections 1–3, V3 et convention visuelle bleu/vert de la carte globale ; main `9d714b9728afd8a0b5097a42622f162cb8a2211f` (template v2.6, routage §6.3, principes d'ingénierie, modèle de domaine, méta-modèle, Decision Engine, Knowledge Layer).
+- **Options :** ordre implicite des deux nœuds (peu maîtrisable par le moteur de rendu) ; bandeau d'entrée avec direction gauche-droite explicite et jonction commune (recommandé). Les deux rubriques conservent leurs couleurs ; le lien pointillé descend vers le planning commun. Le lien invisible du diagramme contraint uniquement l'agencement, sans relation fonctionnelle entre les espaces.
+- **Arbitrage :** orientation gauche-droite demandée explicitement par Aibō. La V4 reste PROPOSÉE pour validation de l'ensemble de la cartographie. Carte globale et parcours inchangés ; aucune nouvelle fonctionnalité, aucun changement de domaine, droits ou règles. Contrôle documentaire du schéma, pas de preuve du rendu visuel GitHub ni de test applicatif.
+- **Réserves et suite :** AF-01, R2 et R5 inchangés ; arbitrer V4, puis examiner AF-01. Cycle 03 INCOMPLETE.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
