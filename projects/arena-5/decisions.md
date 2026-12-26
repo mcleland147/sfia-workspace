@@ -54,6 +54,23 @@ R3 et R4 levées pour la conception. Les confirmations courantes des inscrits pa
 - **Arbitrage :** Aibō décide sur la V2 ; aucun GO de Karim sur R2/R5. Publication de la proposition autorisée, validation de contenu non acquise. AF-01 reste ouvert, sans traitement anticipé.
 - **Suite :** arbitrer la cartographie seule, puis traiter AF-01. Cycle 03 : INCOMPLETE.
 
+### Note de lecture V2 — articulation des vues (clarification, sans arbitrage)
+
+- **Question du pilote :** à quel moment commence la cartographie des échanges par rapport à la carte fonctionnelle globale validée ?
+- **Réponse pédagogique :** la carte globale identifie les rubriques accessibles dans les deux espaces ; le parcours fonctionnel représente la succession des actions d'un utilisateur ; la cartographie des échanges représente les domaines mobilisés par ces actions et les informations échangées. Ce ne sont pas trois étapes de navigation. La cartographie n'a pas de point de départ chronologique unique : on peut solliciter un domaine indépendamment des autres.
+
+| Domaine principalement sollicité | Rubriques de l'espace client | Rubriques de l'espace gestion |
+|---|---|---|
+| Planning et réservations | Réserver un terrain ; Mes réservations | Planning et réservations ; Paramétrage du centre (gérant uniquement) |
+| Informations clients | Mon compte (avec Connexion et droits pour les accès) | Fiches clients |
+| Gestion des paiements | Mes paiements | Encaissements et remboursements |
+
+Exemple : depuis « Réserver un terrain », la consultation des disponibilités mobilise Planning et réservations, sans demander un encaissement. Quand le client valide sa demande, avant la confirmation effective de la réservation, le domaine utilise l'identité du réservataire ; si l'acompte est requis, il échange avec Gestion des paiements. Dès confirmation effective par le planning, Notifications informe le client avec les coordonnées autorisées. Sans acompte requis, la réservation peut être confirmée sans paiement préalable. Modifier uniquement ses coordonnées dans « Mon compte » ne nécessite pas de refaire le parcours de réservation. Les permissions, l'historique et les notifications restent transversaux ; le tableau indique le domaine principal, pas une exclusivité ni un nouveau droit.
+
+- **Sources :** architecture fonctionnelle V2, sections 1 à 3, conception v0.2, DAF-01/02/03 ; HEAD `cf7e43af7e27e75f0c0096e376dd45e00270a169`, méthode officielle en lecture seule `9d714b9728afd8a0b5097a42622f162cb8a2211f`.
+- **Impact / décision :** explication et correspondance des vues uniquement ; pas de nouvelle version du dessin, pas de modification des règles ou des droits, aucun arbitrage implicite. V2 reste PROPOSÉE. AF-01, R2 et R5 restent ouverts ; cycle INCOMPLETE.
+- **Suite :** soumettre V2 à l'arbitrage du pilote avant AF-01.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
