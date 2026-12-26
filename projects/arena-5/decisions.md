@@ -16,7 +16,7 @@
 | Pilote | Recherche par numéro et réutilisation de la fiche vérifiée. Réservation téléphonique sans compte et SMS automatiques. | CA-27 à CA-29 |
 | Pilote · R4 | Option B de rapprochement validée. Rattacher le compte après vérification, avec contrôle du personnel en cas de doute. | CA-30 et CA-31 |
 | Pilote · R4 | Identifiant permanent. Changement de numéro par réauthentification et SMS avec compte, ou contrôle manuel tracé sans compte. Aucun rattachement en cas de doute. | CA-32 à CA-34 |
-| Pilote · R2 partielle | Acompte à distance — 30 min dès 30 min restantes, 10 min de 10 à moins de 30 min, accueil uniquement sous 10 min avec encaissement sur place et confirmation immédiate si disponible. Proposition à soumettre à Karim. | CA-18 à CA-20 |
+| Pilote · R2 partielle | Acompte à distance — 30 min dès 30 min restantes, 10 min de 10 à moins de 30 min, accueil uniquement sous 10 min avec règlement intégral sur place (sans acompte distinct), puis confirmation immédiate si disponible. Proposition à soumettre à Karim. | CA-18 à CA-20 |
 
 ## Passage au cycle 03 — 25 décembre 2026
 
@@ -29,6 +29,8 @@ R3 et R4 levées pour la conception. Les confirmations courantes des inscrits pa
 - DAF-03 — Le pilote valide la [vue fonctionnelle globale](03-architecture-fonctionnelle/README.md) en ouverture du document. Les quatre rubriques client et cinq rubriques de gestion sont détaillées dans le tableau associé. AF-01 reste en revue.
 
 - DAF-04 — Le pilote valide le 26 décembre 2026 la cartographie des échanges V2 locale (V8 de discussion, proposition au commit `be491b4`). Le compte est exigé uniquement pour la réservation autonome ; une fiche suffit pour la saisie par le personnel. Aucune modification du schéma ni des règles métier ; AF-01 demeure ouvert.
+
+- DAF-05 — Le 26 décembre 2026, le pilote valide la suppression de l'encaissement sur place du bloc acompte (V3 locale / V9 de discussion). Le règlement intégral à l'accueil pour une réservation de dernière minute sur un créneau soumis à acompte est retenu comme proposition R2 à confirmer par Karim. Seuil existant inchangé : strictement moins de 10 minutes. DAF-04 conservée dans l'historique ; AF-01 reste ouvert.
 
 ## Journal · 25 décembre 2026 — Cycle 03 · Architecte fonctionnel
 
@@ -163,9 +165,18 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Impacts :** éventuelle clarification du bloc acompte dans la cartographie et, si arbitrage métier, de CA-20 et du parcours ; aucun changement apporté au schéma validé ni aux critères à ce stade. Pas de nouvelle fonctionnalité ni d'impact technique décidé.
 - **Réserves et suite :** demander l'arbitrage du pilote sur cette distinction ; conserver R2/R5 à présenter à Karim et AF-01 à examiner. DAF-04 reste valide dans sa portée, cycle INCOMPLETE.
 
+### Cartographie V3 locale (V9 de discussion) — VALIDÉE par le pilote, R2 en attente Karim
+
+- **Question :** distinguer un acompte à distance du règlement immédiat lorsque les joueurs sont déjà présents.
+- **Antériorité :** V2 locale / V8 de discussion validée (`dc27f48`), clarification proposée (`f2324b5`). Carte globale DAF-03 inchangée.
+- **Sources :** DAF-04, conception v0.2 § 4 et cas CA-18 à CA-20, R2 ; question et décision explicite du pilote ; template et routage SFIA v2.6 consultés lors de la validation, ref officielle `9d714b9`.
+- **Options et décision :** conserver l'encaissement sur place comme acompte (écarté pour ce cas), ou limiter le bloc d'acompte aux paiements à distance et traiter le règlement intégral de dernière minute à part (recommandation ChatGPT approuvée par Aibō). Aucun acompte distinct pour l'exception de dernière minute. Le seuil R2 reste strictement inférieur à 10 minutes ; à 10 minutes exactement, la règle de délai CA-19 reste applicable. Un encaissement sur place ordinaire ou le solde d'une réservation n'est pas supprimé.
+- **Impacts :** libellé côté gestion du schéma modifié ; exception précisée dans les règles et CA-20 ; index et R2 mis à jour. Pas d'autre modification des schémas, droits, planning, autres critères ni périmètre A/B. R2 demeure une proposition commerciale à faire confirmer par Karim. Aucune hypothèse de nouveau moyen de paiement.
+- **Suite :** AF-01 à examiner avant clôture du cycle ; R2/R5 à soumettre à Karim. Verdict cycle INCOMPLETE. Revue documentaire et contrôle du diff uniquement, pas de test runtime ni preuve visuelle.
+
 ## À décider ou à confirmer
 
-- **R2 — Paiements.** Confirmer les délais avec Karim. Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
+- **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
 - **R5 — Offre.** Comparer les coûts initiaux et récurrents des scénarios, isoler les acomptes et faire arbitrer Karim.
 
 La [spécification v0.2](02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md) détaille les cas de recette. Le [découpage fonctionnel](03-architecture-fonctionnelle/README.md) est en revue. Aucune décision technique ni réalisation engagée.

@@ -1,6 +1,6 @@
 # Arena 5 · Architecture fonctionnelle
 
-[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V2 VALIDÉE (DAF-04, V8 de discussion) · AF-01 en revue
+[Projet](../README.md) · Cycle 03 · 26 décembre 2026 · Profil Standard · Carte globale VALIDÉE (DAF-03, 104ed5b) · Cartographie des échanges V3 VALIDÉE (DAF-05, V9 de discussion) · AF-01 en revue
 
 ## 1. Vue fonctionnelle globale · Une application, deux espaces
 
@@ -63,7 +63,7 @@ flowchart TD
 
 La réservation confirmée apparaît dans « Mes réservations ». Le client peut la retrouver sans refaire le parcours de création. Le personnel peut saisir une demande par téléphone ou à l’accueil avec les mêmes contrôles de disponibilité.
 
-À moins de dix minutes d’un match soumis à acompte, la proposition prévoit uniquement l’accueil avec encaissement immédiat. Voir la [conception fonctionnelle](../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md).
+À moins de dix minutes d’un match soumis à acompte, la proposition R2 retenue par le pilote prévoit uniquement l’accueil : règlement intégral sur place, sans acompte distinct, puis confirmation immédiate si le terrain est libre. À confirmer avec Karim. Voir la [conception fonctionnelle](../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md).
 
 ## 3. Fonctions communes · Comment les deux espaces restent-ils synchronisés ?
 
@@ -83,7 +83,7 @@ Deux personnes voient le terrain 1 libre vendredi à 19 h. Karim le demande pour
 
 **Règle commune.** Le personnel et les clients passent par le même planning. Une consultation ne bloque rien. Au moment où la demande est enregistrée, le planning vérifie et attribue ensemble toutes les heures demandées. Seule la première attribution réussie ouvre le droit de payer ou de confirmer.
 
-### Cartographie des échanges entre domaines — V2 · VALIDÉE (DAF-04, V8 de discussion)
+### Cartographie des échanges entre domaines — V3 · VALIDÉE (DAF-05, V9 de discussion)
 
 #### Correspondance avec la carte globale
 
@@ -98,7 +98,7 @@ Les neuf rubriques sont rattachées à leur fonction principale, sans modifier l
 
 #### Échanges pour une réservation
 
-Depuis la carte globale (§ 1, DAF-03), la réservation part de « Réserver un terrain » à gauche ou de « Planning et réservations » à droite. Les deux espaces partagent les mêmes disponibilités et le tarif appliqué. Les opérations propres à chaque espace restent dans leur colonne. Cette vue montre les échanges métier d'une réservation qui aboutit, sans représenter des écrans ou une architecture technique.
+Depuis la carte globale (§ 1, DAF-03), la réservation part de « Réserver un terrain » à gauche ou de « Planning et réservations » à droite. Les deux espaces partagent les mêmes disponibilités et le tarif appliqué. Les opérations propres à chaque espace restent dans leur colonne. Cette vue montre les échanges métier d'une réservation qui aboutit, hors exception de dernière minute (voir § 2), sans représenter des écrans ou une architecture technique.
 
 ```mermaid
 flowchart TD
@@ -115,7 +115,7 @@ flowchart TD
     ID -->|Identité du réservataire| R["Enregistrer la demande"]
     subgraph P["Paiement de l'acompte"]
         direction LR
-        PC["Paiement en ligne"] ~~~ PG["Lien SMS ou encaissement sur place"]
+        PC["Paiement en ligne"] ~~~ PG["Lien de paiement par SMS"]
     end
     R -->|Acompte requis : montant et délai| P
     R -->|Sans acompte| F["Confirmer la réservation"]
@@ -133,10 +133,10 @@ Le bleu correspond au client, le vert à la gestion. Les actions de chaque paire
 
 - Pour réserver en autonomie, le compte connecté est obligatoire ; le client est identifié automatiquement, sans devoir ouvrir « Mon compte ». Il n'a pas accès à « Fiches clients », réservé au personnel. Pour une réservation par téléphone ou à l'accueil, le personnel recherche ou crée une fiche à partir des coordonnées du réservataire, avec ou sans compte client. L'exigence d'acompte est indépendante de l'existence du compte : elle dépend des règles métier du créneau et de l'option retenue.
 - Disponibilités et tarif appliqué sont consultables des deux côtés. Seul le gérant peut modifier les conditions et tarifs via « Paramétrage du centre ».
-- Si l'option d'acompte est active et requise, le planning revérifie et retient le créneau pendant le délai applicable. À distance, le client paie par carte en ligne (directement ou via le lien SMS envoyé automatiquement pour une réservation téléphonique) ; à l'accueil, le personnel peut enregistrer l'encaissement sur place. Sans acompte, confirmation immédiate si attribution réussie. Refus et expiration : voir § 2.
+- Si l'option d'acompte est active et requise, le planning revérifie et retient le créneau pendant le délai applicable. À distance, le client paie par carte en ligne (directement ou via le lien SMS envoyé automatiquement pour une réservation téléphonique). Sans acompte, confirmation immédiate si attribution réussie. Exception de dernière minute : à moins de 10 minutes d'un créneau soumis à acompte, règlement intégral à l'accueil avant confirmation, sans acompte distinct (proposition R2 à confirmer avec Karim). Refus et expiration : voir § 2.
 - Les notifications utilisent les coordonnées et préférences applicables. La confirmation est envoyée après confirmation effective de la réservation.
 
-Dernière version locale précédente : V1 (`e90462a`, remplacée comme proposition). V8 désigne le numéro du jet dans la discussion, sans inventer des commits locaux V2 à V7 antérieurs. Carte globale VALIDÉE (DAF-03) ; cartographie des échanges VALIDÉE par le pilote le 26 décembre 2026 (DAF-04). Schéma inchangé depuis le commit de proposition V2 (be491b4). Cette validation est documentaire et ne clôt pas le cycle 03.
+Carte globale VALIDÉE (DAF-03). Cartographie V2 locale (V8 de discussion), validée au commit `dc27f48` (DAF-04), remplacée par V3 (V9 de discussion, DAF-05) validée par le pilote le 26 décembre 2026 : seule la modalité d'acompte côté gestion a été clarifiée dans le schéma. Les versions antérieures sont conservées dans Git. Cette validation est documentaire, ne clôt pas le cycle 03 et n'anticipe pas l'arbitrage commercial de Karim (R2).
 
 Antériorité GitHub : [V7](https://github.com/mcleland147/sfia-workspace/commit/8ee5a37a6fb932e7124e952939946ed29a687525) est remplacée par la clarification V8 de discussion (V2 locale) ou sa révision ultérieure. Le tableau de correspondance et les responsabilités détaillées issus des V6/V7 sont conservés.
 
@@ -175,6 +175,6 @@ L’offre A utilise le parcours interne. B ajoute l’accès autonome. Le paieme
 
 **Point ouvert AF-01.** Un client demande à passer de 17 h–19 h à 18 h–20 h sur le même terrain. Proposition à challenger — conserver 18 h–19 h, vérifier 19 h–20 h et libérer 17 h–18 h seulement si le déplacement aboutit. En cas d’échec, conserver intégralement le créneau initial.
 
-**Verdict provisoire · INCOMPLETE.** La cartographie V2 (V8 de discussion) est validée par le pilote ; examiner AF-01 avant validation finale du cycle. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
+**Verdict provisoire · INCOMPLETE.** La cartographie V3 (V9 de discussion) est validée par le pilote ; examiner AF-01 avant validation finale du cycle. Les contrôles sont documentaires. Aucun test applicatif exécuté. Toute décision d’architecture structurante ou de réalisation reste hors du présent exercice de découpage.
 
 Références en lecture seule — [routage SFIA § 6.3](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/method/sfia-fast-track/core/sfia-cycle-routing-guide.md) et [principes d’ingénierie](https://github.com/mcleland147/sfia-workspace/blob/9d714b9728afd8a0b5097a42622f162cb8a2211f/docs/foundation/sfia-engineering-principles.md). Base locale de départ b7f4af2.

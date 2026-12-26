@@ -1,6 +1,7 @@
 # Arena Five | Conception fonctionnelle
 
-**Version 0.2 · 24 décembre 2026 · SFIA v2.6 · Cycle 02 · Profil Standard**  
+**Version 0.2 · 24 décembre 2026 · Révision R2 du 26 décembre 2026 · SFIA v2.6 · Cycle 02 · Profil Standard**
+
 Exercice de pilotage assisté par IA · Passage au cycle 03 avec réserves R2 et R5
 
 ## 1. Décision à prendre
@@ -69,7 +70,7 @@ Trois terrains identiques. Départs à l’heure pleine. Chaque heure doit être
 |---|---|
 | 30 minutes ou plus, y compris entre 30 et 60 minutes | 30 minutes |
 | De 10 minutes incluses à moins de 30 minutes | 10 minutes |
-| Moins de 10 minutes | Accueil uniquement. Si le terrain est libre, encaissement sur place et confirmation immédiate, sans blocage provisoire en ligne. |
+| Moins de 10 minutes | Accueil uniquement. Si le terrain est libre, règlement intégral sur place, sans acompte distinct, puis confirmation immédiate, sans blocage provisoire en ligne. Proposition du pilote à confirmer par Karim. |
 
 | Élément | États utiles et transitions |
 |---|---|
@@ -177,7 +178,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | CA-17 | Un client tente de consulter le journal global. | L’accès est refusé. Le client conserve la consultation de ses propres réservations. |
 | CA-18 | Match vendredi à 19 h avec acompte. Demandes indépendantes à 18 h, 18 h 15 et 18 h 30 | Délai de 30 minutes. Échéances respectives à 18 h 30, 18 h 45 et 19 h. |
 | CA-19 | Même match. Demandes indépendantes à 18 h 31 et 18 h 50 | Délai de 10 minutes. Échéances à 18 h 41 et 19 h. |
-| CA-20 | Même match. Demande à 18 h 51 | Aucun créneau retenu à distance. À l’accueil, si le terrain est libre, encaisser sur place et confirmer immédiatement. |
+| CA-20 | Même match. Demande à 18 h 51 | Aucun créneau retenu à distance. À l’accueil, si le terrain est libre, encaisser la totalité du prix du match, sans acompte distinct, puis confirmer immédiatement. |
 | CA-21 | Après expiration, un acompte de 20 € est payé alors que le créneau a été réattribué. | Déclencher automatiquement le remboursement de 20 €. La demande reste expirée et la nouvelle réservation est préservée. |
 | CA-22 | Un déplacement du lundi au samedi expire avant le paiement effectif. | Rembourser automatiquement le versement tardif. Le lundi reste confirmé et le samedi ne revient pas au demandeur. |
 | CA-23 | Une modification attend un acompte. Le client demande un autre déplacement. | Refuser la deuxième demande sans bloquer de créneau supplémentaire. La première échéance reste inchangée. |
@@ -200,7 +201,7 @@ Ces exemples décrivent les résultats à vérifier. Aucun test applicatif n’a
 | Réserve | Recommandation ou décision attendue | Échéance |
 |---|---|---|
 | R1 · Droits et journal | Consultation globale en lecture seule pour tout le personnel. Voir § 5 et CA-15 à CA-17. | Levée par le pilote |
-| R2 · Acompte | Délais à confirmer par Karim (CA-18 à CA-20). Le pilote a retenu le remboursement automatique des versements tardifs et une seule modification en attente (CA-21 à CA-23). | Avant engagement du module |
+| R2 · Acompte | Délais et règlement intégral sur place à moins de 10 minutes à confirmer par Karim (CA-18 à CA-20). Le pilote a retenu le remboursement automatique des versements tardifs et une seule modification en attente (CA-21 à CA-23). | Avant engagement du module |
 | R3 · Communications | Horaires et canaux retenus selon le § 6. | Levée par le pilote |
 | R4 · Accès client | Compte obligatoire en autonomie, rattachement vérifié et traitement manuel du doute. | Levée par le pilote |
 | R5 · Offre | Comparer A, B et l’option d’acompte, en séparant coûts initiaux et récurrents. Karim arbitre le périmètre. | Avant engagement commercial |
