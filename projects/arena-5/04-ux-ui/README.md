@@ -1,6 +1,6 @@
 # Arena 5 · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V0.2 · PROPOSÉ · 26 décembre 2026**
+[Projet](../README.md) · Cycle 04 · Standard · **V0.3 · PROPOSÉ · 26 décembre 2026**
 
 ## Objectif du cycle
 
@@ -55,3 +55,14 @@ Sources de vérification : règles de planning §3–4, droits §5, DAF-03/05/06
 - **Choix visuels provisoires :** frame bureau 1440 × 900 proposée (non validée), navigation latérale, typographie Inter, texte d'état et coloration distincte ; composants de créneau locaux éditables et boutons issus de Simple Design System, sans adoption d'un design system complet. Mobilité, charte, contenu détaillé de réservation et ergonomie restent à arbitrer. Les écrans conditionnels d'acompte et accès client restent R2/R5.
 - **Contrôle :** capture Figma 1440 × 900 inspectée ; structure éditable, 37 frames, 60 textes, 6 rectangles et 32 instances, aucune image aplatie de l'écran. Aucun runtime, prototype interactif, test ni verdict visuel fort. V0.1 [historisée](https://github.com/mcleland147/sfia-workspace/commit/7001de3d7a7a94ea5f714d20be295898c7c88d17). Dernier jet V0.2 PROPOSÉ, aucune version validée du planning.
 - **Arbitrage suivant :** le pilote examine la frame dans Figma, challenge l'organisation et valide ou demande une variante. Confirmer les dimensions et la déclinaison mobile avant contrat visuel ; ne pas passer au code.
+
+
+## UX-01 · Planning et réservations — V0.3 · PROPOSÉ
+
+**Retour du pilote :** nommer les terrains plutôt que les numéroter, conserver une interface sobre et proposer les modes clair et sombre. Les noms « Terrain Pastoret », « Terrain Becam » et « Terrain Bodemer » sont les exemples retenus dans les maquettes, non des noms métier confirmés par Karim. L'avis favorable provisoire sur l'écran ne valide ni le planning complet ni une charte définitive.
+
+- **Frames :** [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) (ID `7:62`) et [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253) (ID `7:253`), 1440 × 900 chacune, dimensions bureau toujours proposées. Version Figma enregistrée `2437320609314195970`, « UX-01 · V0.3 — noms des terrains et thèmes clair/sombre ». [V0.2 préservée](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=2-129), [trace Git](https://github.com/mcleland147/sfia-workspace/commit/9d72dba8269994a2fd3a0bc4943c19b5d8124067). Aucun changement de partage.
+- **Choix de design :** palette neutre, blanc cassé/gris clair ou anthracite, accent vert discret ; vert pour Libre, bleu pour Réservé, gris pour Bloqué, toujours accompagnés du texte d'état. Les deux modes conservent une disposition et une hiérarchie identiques. Une collection de 13 variables sémantiques de couleur (`Arena 5 · Thème`) et deux modes Clair/Sombre évitent de dissocier la conception du planning ; composants de créneau locaux V0.3 et boutons SDS réutilisés. Police Inter conservée. Pas de charte finalisée.
+- **Sélecteur :** en bas de la navigation latérale, proposition visuelle statique Clair/Sombre. Interaction, mémorisation de préférence et comportement initial restent à préciser avant réalisation. Les noms affichés ne changent pas l'identité des terrains ni les règles de réservation ; aucune nouvelle fonctionnalité de paramétrage déduite.
+- **Contrôle :** captures Figma des deux frames inspectées (1024 × 640, source 1440 × 900) ; titres, noms, états, légende et sélecteur lisibles à l'échelle de revue. Chaque frame contient 39 frames, 63 textes, 6 rectangles et 34 instances ; aucune image aplatie. Contrôle visuel de maquette uniquement, ni mesure formelle d'accessibilité, ni prototype interactif, ni runtime, ni validation d'écran. R2/R5 inchangées.
+- **Impacts / suite :** les deux thèmes ajoutent un besoin d'interface à intégrer aux futurs écrans et à la recette ; charge non chiffrée, aucun engagement commercial. Le planning reste le même socle commun. Le pilote examine les deux déclinaisons, puis poursuit les ajustements au fil de l'eau. Dernier jet V0.3 PROPOSÉ ; aucune version UX-01 validée.
