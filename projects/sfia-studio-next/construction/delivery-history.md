@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 24/12/2026 — qualification technique C après LIVE RECETTE Morris
+## ÉTAT COURANT — 26/12/2026 — candidat C consolidé, RECETTE livrée
+
+delivery_id ML5-C-FINAL-CONSOLIDATION-RECETTE-20261226. SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`. Arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE build `7Anxz_EngMLVzJUbbUM6Z`. Sauvegarde `recette-pre-ml5-c-final-20261226T151941Z.dump`. Compteurs 35 / 1257 / 132 / 6 / 622 / 130 inchangés au cutover. Aucun appel Nora LIVE Cursor en RECETTE. C non réceptionné. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 24/12/2026 — qualification technique C après LIVE RECETTE Morris
 
 Candidat RECETTE toujours servi : construction `52dd866d74f8982f45c0f4330799c7eb8994e9c8`, build `4k-80c3RNj4_FKpFxG83c`. Tours Morris `tcmd_41978fea` et `tcmd_23d873e4` corrélés. Correctif local d’attestation de modèle par consommation : pas de livraison RECETTE ni de push projet dans ce cycle. C non réceptionné. NO RELEASE. NOT ADOPTED.
 

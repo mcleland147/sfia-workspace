@@ -1,5 +1,9 @@
 # TRA-01 — Suivi de construction
 
+## Checkpoint ML5 C consolidé — 26/12/2026
+
+Candidat `8b7e8df73` servi en DEV et RECETTE. Si les détails de consommation sont incomplets ou divergents, l’agrégat SDK fiable reste la contribution comptable. Les détails restants sont conservés en DETAIL. C non réceptionné. NO RELEASE.
+
 ## Checkpoint ML5 C — qualification technique après LIVE RECETTE — 24/12/2026
 
 Les tours Morris `tcmd_41978fea` et `tcmd_23d873e4` sont corrélés. Un modèle par consommation n’est retenu que si toutes les réponses fournisseur attestent la même identité. L’alignement d’index entre `requestUsageEntries` et `rawResponses` n’est pas un contrat SDK. C non réceptionné. NO RELEASE.

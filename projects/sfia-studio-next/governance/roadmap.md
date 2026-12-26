@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 24/12/2026 — qualification technique C après LIVE RECETTE Morris
+## Checkpoint courant — 26/12/2026 — candidat C consolidé, RECETTE livrée
+
+**MACRO-LOT C — CONSOLIDATED CANDIDATE PUBLISHED AND DEPLOYED / NOT ACCEPTED.** SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`, arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV :3100 build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE :3200 build `7Anxz_EngMLVzJUbbUM6Z`, worktree `sfia-wt-recette-8b7e8df73`. Correctif FinOps : un détail incomplet ne remplace plus un agrégat SDK fiable. CI :5436 PASS 37/37. C non réceptionné. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint précédent — 24/12/2026 — qualification technique C après LIVE RECETTE Morris
 
 **MACRO-LOT C — NOT ACCEPTED.** LIVE RECETTE Morris corrélé. RECETTE reste sur `52dd866d7` / build `4k-80c3RNj4_FKpFxG83c`. Un correctif local d’attestation FinOps est qualifié ; push projet et nouvelle livraison RECETTE attendent un GO distinct. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 
