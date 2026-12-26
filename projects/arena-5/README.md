@@ -10,7 +10,8 @@ Dans cet exercice simulé, Karim gère trois terrains de foot à cinq. Il veut �
 2. [Cadrage validé et processus actuel](01-cadrage/cadrage.md) — objectifs, périmètres, contraintes et exclusions.
 3. [Conception fonctionnelle v0.2](02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md) — modèle, parcours, habilitations, paiements, notifications et 37 cas de recette.
 4. [Architecture fonctionnelle clôturée avec réserves](03-architecture-fonctionnelle/README.md)
-5. [Décisions et réserves](decisions.md) — statut des arbitrages et reprise du travail.
+5. [UX/UI — V0.1 proposée](04-ux-ui/README.md) — cycle 04 ouvert, premier jet du planning.
+6. [Décisions et réserves](decisions.md) — statut des arbitrages et reprise du travail.
 
 ## Point de reprise
 
@@ -18,7 +19,7 @@ Instructions de mentorat V1.2-b2 : texte de révision validé et déclaré inté
 
 Convention de versionnement DEX-01 validée, applicable aux commits publiés sur GitHub : v0.x pour les premiers jets, v1.0 à la première validation, incrément mineur ou majeur selon la portée ; chaque jet est historisé par son commit. Voir [décisions et réserves](decisions.md).
 
-Le pilote a validé le cadrage et le modèle à sept objets. La consultation globale du journal est ouverte en lecture seule au personnel. Cycle 03 clôturé avec réserves (DAF-07). Planning partagé et carte globale validés (DAF-03). Cartographie des échanges V3 validée (DAF-05, V9 de discussion), V2 locale remplacée. R2 précisée : règlement intégral à l'accueil sous 10 minutes, à confirmer avec Karim. AF-01 V1.0 validée (DAF-06) ; critère CA-37 ajouté. Clôture du cycle 03 validée par le pilote ; cycle 04 UX/UI autorisé sur le socle commun. R2 et R5 restent à présenter à Karim. Les cas de recette sont rédigés. Aucune application n’a été testée.
+Le pilote a validé le cadrage et le modèle à sept objets. La consultation globale du journal est ouverte en lecture seule au personnel. Cycle 03 clôturé avec réserves (DAF-07). Planning partagé et carte globale validés (DAF-03). Cartographie des échanges V3 validée (DAF-05, V9 de discussion), V2 locale remplacée. R2 précisée : règlement intégral à l'accueil sous 10 minutes, à confirmer avec Karim. AF-01 V1.0 validée (DAF-06) ; critère CA-37 ajouté. Clôture du cycle 03 validée par le pilote ; cycle 04 UX/UI ouvert sur le socle commun : UX-01 V0.1 proposée, première vue de planning à challenger. R2 et R5 restent à présenter à Karim. Les cas de recette sont rédigés. Aucune application n’a été testée.
 
 Les deux premiers documents reconstituent les entretiens simulés. La spécification reprend le fichier source v0.2, y compris les critères CA-15 à CA-17. Les échanges pédagogiques et les hypothèses économiques du plan d’affaires ne valent pas engagements envers Karim.
 
