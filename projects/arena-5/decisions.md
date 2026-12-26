@@ -225,6 +225,14 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 - **Options et recommandation déjà proposée :** rejeter la demande à cause du chevauchement avec elle-même (blocage injustifié) ; libérer d'abord toute la réservation initiale (risque de perte) ; conserver l'occupation commune, vérifier et réserver uniquement l'heure supplémentaire, libérer l'heure abandonnée après succès (recommandation à challenger). Si la nouvelle heure n'est pas disponible ou si le déplacement échoue, l'intégralité de la réservation initiale reste protégée.
 - **Impacts, réserves et suite :** reprendre l'exercice avec Aibō sur AF-01 avant validation du cycle. Aucun nouvel arbitrage métier, aucun changement de schéma/critère, aucun mandat technique. R2/R5 Karim inchangés.
 
+### AF-01 · V0.1 · PROPOSÉ — Reformulation de la disponibilité
+
+- **Question / retour du pilote :** la question précédente était mal posée ; un déplacement est autorisé si le créneau demandé est disponible et impossible s'il ne l'est pas, sous réserve des conditions de déplacement déjà convenues. Principe confirmé par Aibō. Le risque de perte de l'ancienne réservation est déjà couvert par les règles de maintien.
+- **Sources :** AF-01 existant, conception v0.2 § 4 et CA-06/22/23, reprise `166a2b6`, DAF-01/03/05. Template et routage SFIA v2.6 consultés lors de la reprise à la ref officielle `9d714b9`.
+- **Options / recommandation :** conserver le cas de chevauchement uniquement pour préciser la disponibilité : dans le déplacement 17 h–19 h vers 18 h–20 h sur le même terrain, l'heure commune est déjà attribuée à la réservation déplacée, donc ne la bloque pas ; seule 19 h–20 h doit être libre. Si celle-ci est indisponible, aucune modification ; si elle est libre et le déplacement confirmé, libérer 17 h–18 h. Une autre réservation ou un blocage reste un conflit. Rejeter le chevauchement avec soi-même ou libérer prématurément l'initial serait incohérent.
+- **Impacts :** clarification AF-01 V0.1 dans le livrable d'architecture, sans modifier la carte globale, les schémas validés, la conception v0.2 ni les critères existants. La disponibilité est un préalable ; les règles de paiement, de délai et de maintien de l'initial restent valides. Aucune nouvelle exigence commerciale, pas de choix d'architecture technique.
+- **Suite :** soumettre cette formulation précise à Aibō ; vérifier la cohérence du cycle 03 après validation d'AF-01. R2/R5 Karim inchangés. Statut du cycle INCOMPLETE.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
