@@ -216,6 +216,15 @@ Exemple : depuis « Réserver un terrain », la consultation des disponibilités
 
 - Le texte proposé maintient les exercices en local. Pas de publication ni de renumérotation. Le cycle reste ouvert, AF-01 à examiner et R2/R5 à présenter à Karim.
 
+### 26 décembre 2026 — Instructions de mentorat V1.1 · VALIDÉES et reprise AF-01
+
+- **Décision du pilote :** Aibō confirme avoir validé et intégré les instructions V1.1 dans les instructions de projet ChatGPT fournies en conversation. La décision couvre le mentorat et la convention de versionnement/reprise ; elle ne modifie ni SFIA v2.6, ni les doctrines Studio, ni les fichiers d'instructions officiels. Le fichier AGENTS.md local reste titré V1 ; il n'a pas été modifié. L'intégration côté configuration est déclarée par le pilote, sans inspection indépendante.
+- **État de reprise :** dépôt SFIA local, branche main, HEAD de départ `1a2a6f8`. Cadrage, modèle conceptuel, carte globale DAF-03, cartographie des échanges DAF-05 (V3 locale / V9 de discussion) et DEX-01 validés dans leur portée. R2 et R5 restent à arbitrer par Karim. Cycle 03, rôle d'architecte fonctionnel, Standard, INCOMPLETE.
+- **Sources :** index et décisions locaux, architecture fonctionnelle § Périmètres et revue, conception v0.2 § 4 et CA-06/22/23, DEX-01 (`7ca6ae1`) ; template et routage SFIA v2.6 relus en lecture seule à la ref officielle `9d714b9`.
+- **AF-01, question de reprise :** pour un déplacement autorisé de 17 h–19 h à 18 h–20 h sur le même terrain, comment gérer les disponibilités sans considérer la propre réservation comme un conflit et sans perdre le créneau initial ? Le cas suppose les autres conditions de déplacement satisfaites.
+- **Options et recommandation déjà proposée :** rejeter la demande à cause du chevauchement avec elle-même (blocage injustifié) ; libérer d'abord toute la réservation initiale (risque de perte) ; conserver l'occupation commune, vérifier et réserver uniquement l'heure supplémentaire, libérer l'heure abandonnée après succès (recommandation à challenger). Si la nouvelle heure n'est pas disponible ou si le déplacement échoue, l'intégralité de la réservation initiale reste protégée.
+- **Impacts, réserves et suite :** reprendre l'exercice avec Aibō sur AF-01 avant validation du cycle. Aucun nouvel arbitrage métier, aucun changement de schéma/critère, aucun mandat technique. R2/R5 Karim inchangés.
+
 ## À décider ou à confirmer
 
 - **R2 — Paiements.** Confirmer les délais et le règlement intégral sur place à moins de 10 minutes avec Karim (DAF-05, CA-20). Le pilote a retenu une seule modification en attente par réservation et le remboursement automatique des versements effectués après expiration, sans réactivation. Voir CA-21 à CA-23.
