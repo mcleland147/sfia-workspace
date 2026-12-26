@@ -1,6 +1,6 @@
 # Arena 5 · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V0.3 · PROPOSÉ · 26 décembre 2026**
+[Projet](../README.md) · Cycle 04 · Standard · **V0.4 · PROPOSÉ · 26 décembre 2026**
 
 ## Objectif du cycle
 
@@ -66,3 +66,11 @@ Sources de vérification : règles de planning §3–4, droits §5, DAF-03/05/06
 - **Sélecteur :** en bas de la navigation latérale, proposition visuelle statique Clair/Sombre. Interaction, mémorisation de préférence et comportement initial restent à préciser avant réalisation. Les noms affichés ne changent pas l'identité des terrains ni les règles de réservation ; aucune nouvelle fonctionnalité de paramétrage déduite.
 - **Contrôle :** captures Figma des deux frames inspectées (1024 × 640, source 1440 × 900) ; titres, noms, états, légende et sélecteur lisibles à l'échelle de revue. Chaque frame contient 39 frames, 63 textes, 6 rectangles et 34 instances ; aucune image aplatie. Contrôle visuel de maquette uniquement, ni mesure formelle d'accessibilité, ni prototype interactif, ni runtime, ni validation d'écran. R2/R5 inchangées.
 - **Impacts / suite :** les deux thèmes ajoutent un besoin d'interface à intégrer aux futurs écrans et à la recette ; charge non chiffrée, aucun engagement commercial. Le planning reste le même socle commun. Le pilote examine les deux déclinaisons, puis poursuit les ajustements au fil de l'eau. Dernier jet V0.3 PROPOSÉ ; aucune version UX-01 validée.
+
+
+## UX-01 · Planning et réservations — V0.4 · PROPOSÉ
+
+**Correction explicite du pilote (validée pour les libellés de l'exercice uniquement) :** Terrain Pastore, Terrain Beckham, Terrain Bodmer. Ces noms remplacent les exemples V0.3. Aucun changement de structure, de palette, de dimensions, de droits ou de fonction ; aucune validation globale du planning ni arbitrage de Karim.
+
+- [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) et [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253) : six libellés corrigés, noms des deux frames actualisés, IDs conservés. Version Figma `2437327519387793104` ; V0.3 conservée dans l'historique Figma (`2437320609314195970`) et [GitHub](https://github.com/mcleland147/sfia-workspace/commit/b10ab60ff909090bcae0a8a4784bf96a3e1f7e1e). Les liens directs des frames désignent désormais leur état courant V0.4.
+- Captures des deux modes inspectées, textes correctement visibles sans troncature. Pas de test runtime ni prototype interactif. R2/R5 inchangées. Dernier jet V0.4 PROPOSÉ, aucune version UX-01 validée. Poursuivre la revue du planning avec Aibō.
