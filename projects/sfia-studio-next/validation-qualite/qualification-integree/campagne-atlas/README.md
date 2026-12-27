@@ -1,6 +1,18 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 26/12/2026 — réception Morris Atlas, macro-lot C
+## Checkpoint courant — 27/12/2026 — essais Morris RECETTE, D accepté avec réserves
+
+**MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED.** Cursor n’a lancé aucun nouveau tour. Essai 1 `tcmd_a060dac8` 15:47:18–15:47:36 UTC : restitution des consultations historiques, `tool_calls=0`, modèle `gpt-6-luna`. Essai 2 `tcmd_ae473048` 15:48:53–15:49:10 UTC : `read_git_file` AVAILABLE au commit `928d4eedac33b9bfcb309b48834de6e43af7479a`, blob `adb6b180be44114605624585eeb0af56285841ff`, 8665 caractères. Aucune mutation métier. ATLAS-011 OPEN. Réserve D3 : restitution du 27/12 présente encore `REF_UNRESOLVED` comme tentative ultérieure alors que le 24/12 l’échec précède la lecture réussie. ATLAS-018 non rejouée.
+
+## Checkpoint précédent — 27/12/2026 — consolidation D, ATLAS-011 toujours OPEN
+
+**MACRO-LOT D — CONSOLIDATED / NOT ACCEPTED.** Aucun rejeu Atlas RECETTE par Cursor. ATLAS-011 : PR #710 HEAD `58d66a425947859b8c0e9c102dcdf63777e14c00`, merge `2f075779b77af35524445ef643998c69caa745c5`, blob `003e94c7f1c32c43dcd7116b915cd0a32345f0ce` ; aucune `document_publication_refs` V2 ; aucune décision `GIT_PUBLICATION_HISTORICAL_ATTACH` Atlas. Réconciliation RECETTE sous GO d’écriture distinct. ATLAS-018 non rejouée. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE.
+
+## Checkpoint précédent — 27/12/2026 — macro-lot D, Atlas RECETTE non rejoué
+
+**MACRO-LOT D — DEV CANDIDATE / NOT ACCEPTED.** Aucun rejeu Atlas RECETTE par Cursor. ATLAS-011 : lecture seule — révision D4 V2 `drev_7dbb41b3` blob `003e94c7f1c32c43dcd7116b915cd0a32345f0ce` identique au fichier GitHub au merge `#710` `2f075779b77af35524445ef643998c69caa745c5` ; `document_publication_refs` Atlas RECETTE toujours sans V2. Réconciliation RECETTE sous GO Morris distinct. ATLAS-018 non rejouée LIVE/REAL ; pas de relance automatique d’un effet AMBIGUOUS. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. Écart de chronologie `REF_UNRESOLVED` corrigé dans le contexte de continuation, LIVE Atlas NOT RUN.
+
+## Checkpoint précédent — 26/12/2026 — réception Morris Atlas, macro-lot C
 
 **MACRO-LOT C — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Tour Atlas `tcmd_f80fb62c` COMPLETE en 15 701 ms, restitution des acquis sans nouvelle lecture Git. Acquis du 24/12 conservés : préparation 0,9–1,9 s, modèle attesté, lecture Git au commit exact après `REF_UNRESOLVED` sur SHA incomplet. Écart porté : la restitution du 26/12 présente `REF_UNRESOLVED` comme dernière tentative, alors que la lecture réussie était postérieure. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. ATLAS-011 et ATLAS-018 non clôturés. Latence historique 24,7 s non transformée en SLA. Aucun rejeu Atlas par Cursor dans ce cycle.
 

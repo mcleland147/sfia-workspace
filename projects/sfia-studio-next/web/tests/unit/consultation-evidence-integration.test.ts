@@ -260,6 +260,192 @@ describe("consultation evidence reaches the producers", () => {
     expect(text).toContain("accès maintenant refusé");
   });
 
+  it("does not present an earlier REF_UNRESOLVED as the last successful Git reading", () => {
+    const failed = mergeSourceObservations([], {
+      kind: "GIT",
+      ref: "git-file:mcleland147/sfia-workspace:atlas/architecture/dossier-architecture-fonctionnelle/03-recommandations-trajectoire.md@928d4eedac33b9bfcb309b48",
+      title: "03-recommandations-trajectoire.md",
+      coverage: "DENIED",
+      versionOrSha: null,
+      notes: "read_git_file — REF_UNRESOLVED: ref Git inaccessible ou inexistante",
+      executedOperation: "read_git_file",
+    });
+    const recovered = mergeSourceObservations(failed, {
+      kind: "GIT",
+      ref: "git-file:mcleland147/sfia-workspace:atlas/architecture/dossier-architecture-fonctionnelle/03-recommandations-trajectoire.md@928d4eedac33b9bfcb309b48834de6e43af7479a",
+      title: "03-recommandations-trajectoire.md",
+      coverage: "CONSULTED",
+      versionOrSha: "928d4eedac33b9bfcb309b48834de6e43af7479a",
+      notes: "commit 928d4eedac33b9bfcb309b48834de6e43af7479a ; blob adb6b180be44114605624585eeb0af56285841ff",
+      executedOperation: "read_git_file",
+    });
+    const state = createEmptyInvestigation("reprise atlas");
+    state.sources = recovered;
+    const text = formatInvestigationContinuationContext(state);
+    expect(text).toContain("Lectures effectuées:");
+    expect(text).toContain("928d4eedac33b9bfcb309b48834de6e43af7479a");
+    expect(text).toContain("tentative antérieure échouée");
+    expect(text).not.toMatch(/Restrictions et contradictions de source:[\s\S]*03-recommandations-trajectoire/);
+    expect(recovered).toHaveLength(2);
+  });
+
+  it("keeps a later ACCESS_DENIED visible after a successful Git reading", () => {
+    const failed = mergeSourceObservations([], {
+      kind: "GIT",
+      ref: "git-file:mcleland147/sfia-workspace:docs/note.md@abc",
+      title: "note.md",
+      coverage: "DENIED",
+      versionOrSha: null,
+      notes: "read_git_file — REF_UNRESOLVED: ref Git inaccessible ou inexistante",
+      executedOperation: "read_git_file",
+    });
+    const recovered = mergeSourceObservations(failed, {
+      kind: "GIT",
+      ref: "git-file:mcleland147/sfia-workspace:docs/note.md@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      title: "note.md",
+      coverage: "CONSULTED",
+      versionOrSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      notes: "commit exact",
+      executedOperation: "read_git_file",
+    });
+    const denied = mergeSourceObservations(recovered, {
+      kind: "GIT",
+      ref: "git-file:mcleland147/sfia-workspace:docs/note.md@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      title: "note.md",
+      coverage: "DENIED",
+      versionOrSha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      notes: "ACCESS_DENIED",
+      executedOperation: "read_git_file",
+    });
+    const state = createEmptyInvestigation("revocation after read");
+    state.sources = denied;
+    const text = formatInvestigationContinuationContext(state);
+    expect(text).toMatch(/accès maintenant refusé|Restrictions et contradictions de source/);
+    expect(text).not.toMatch(/Lectures effectuées:[\s\S]*note\.md/);
+    expect(denied.find((item) => item.versionOrSha)?.lastAttempt).toBe("DENIED");
+    expect(denied.find((item) => item.versionOrSha)?.historicalCoverage).toBe("CONSULTED");
+  });
+
+  it("uses last attempt rather than array position after success, failure, then success", () => {
+    const first = mergeSourceObservations([], {
+      kind: "GIT",
+      ref: "git-file:org/alpha:src/app.ts@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      title: "app.ts",
+      coverage: "CONSULTED",
+      versionOrSha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      notes: "first read",
+      executedOperation: "read_git_file",
+    });
+    const failed = mergeSourceObservations(first, {
+      kind: "GIT",
+      ref: "git-file:org/alpha:src/app.ts@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      title: "app.ts",
+      coverage: "DENIED",
+      versionOrSha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      notes: "ACCESS_DENIED",
+      executedOperation: "read_git_file",
+    });
+    const again = mergeSourceObservations(failed, {
+      kind: "GIT",
+      ref: "git-file:org/alpha:src/app.ts@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      title: "app.ts",
+      coverage: "CONSULTED",
+      versionOrSha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      notes: "second read",
+      executedOperation: "read_git_file",
+    });
+    expect(again).toHaveLength(1);
+    expect(again[0]?.coverage).toBe("CONSULTED");
+    expect(again[0]?.lastAttempt).toBe("CONSULTED");
+    const state = createEmptyInvestigation("reread");
+    state.sources = again;
+    const text = formatInvestigationContinuationContext(state);
+    expect(text).toContain("Lectures effectuées:");
+    expect(text).not.toMatch(/Restrictions et contradictions de source:[\s\S]*app\.ts/);
+  });
+
+  it("does not confuse two Git repositories or paths in continuation", () => {
+    let sources = mergeSourceObservations([], {
+      kind: "GIT",
+      ref: "git-file:org/alpha:docs/a.md@cccccccccccccccccccccccccccccccccccccccc",
+      title: "a.md",
+      coverage: "CONSULTED",
+      versionOrSha: "cccccccccccccccccccccccccccccccccccccccc",
+      executedOperation: "read_git_file",
+    });
+    sources = mergeSourceObservations(sources, {
+      kind: "GIT",
+      ref: "git-file:org/beta:docs/a.md@dddddddddddddddddddddddddddddddddddddddd",
+      title: "a.md",
+      coverage: "DENIED",
+      versionOrSha: null,
+      notes: "REF_UNRESOLVED",
+      executedOperation: "read_git_file",
+    });
+    const state = createEmptyInvestigation("two repos");
+    state.sources = sources;
+    const text = formatInvestigationContinuationContext(state);
+    expect(text).toContain("cccccccccccccccccccccccccccccccccccccccc");
+    expect(text).toMatch(/REF_UNRESOLVED|échec de résolution|inaccessible/);
+    expect(sources).toHaveLength(2);
+  });
+
+  it("keeps partial ranges and a later complete reading distinct", () => {
+    const partial = mergeSourceObservations([], {
+      kind: "GIT",
+      ref: "git-file:org/alpha:docs/long.md@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      title: "long.md",
+      coverage: "PARTIAL",
+      versionOrSha: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      ranges: ["1-20"],
+      executedOperation: "read_git_file",
+    });
+    const complete = mergeSourceObservations(partial, {
+      kind: "GIT",
+      ref: "git-file:org/alpha:docs/long.md@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      title: "long.md",
+      coverage: "CONSULTED",
+      versionOrSha: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      ranges: ["1-80"],
+      executedOperation: "read_git_file",
+    });
+    expect(complete[0]?.coverage).toBe("CONSULTED");
+    expect(complete[0]?.ranges).toEqual(["1-80"]);
+    const state = createEmptyInvestigation("ranges");
+    state.sources = complete;
+    const text = formatInvestigationContinuationContext(state);
+    expect(text).toContain("Lectures effectuées:");
+    expect(text).toContain("1-80");
+  });
+
+  it("does not treat concatenated REF_UNRESOLVED notes as the current ACCESS_DENIED cause", () => {
+    const failed = mergeSourceObservations([], {
+      kind: "GIT",
+      ref: "git-file:org/alpha:docs/note.md@abc",
+      title: "note.md",
+      coverage: "DENIED",
+      versionOrSha: null,
+      notes: "read_git_file — REF_UNRESOLVED: ref Git inaccessible ou inexistante",
+      executedOperation: "read_git_file",
+    });
+    const denied = mergeSourceObservations(failed, {
+      kind: "GIT",
+      ref: "git-file:org/alpha:docs/note.md@abc",
+      title: "note.md",
+      coverage: "DENIED",
+      versionOrSha: null,
+      notes: "ACCESS_DENIED",
+      executedOperation: "read_git_file",
+    });
+    expect(denied[0]?.lastNotes).toBe("ACCESS_DENIED");
+    const state = createEmptyInvestigation("later denial");
+    state.sources = denied;
+    const text = formatInvestigationContinuationContext(state);
+    expect(text).toContain("Restrictions et contradictions de source:");
+    expect(text).toContain("inaccessible maintenant");
+    expect(text).not.toContain("pas une révocation du dépôt");
+  });
+
   it("B-R04 replaying a consolidated observation does not grow its notes", () => {
     const once = mergeSourceObservations([], {
       kind: "GIT",

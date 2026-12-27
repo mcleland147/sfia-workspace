@@ -1,4 +1,16 @@
-## ÉTAT COURANT — 26/12/2026 — Réception Morris du macro-lot C, intégration autorisée
+## ÉTAT COURANT — 27/12/2026 — réception Morris du macro-lot D
+
+MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED. SHA de construction `f54069d3219b964d2f01ad076233e7938bd06f7d`. Arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. Essais RECETTE Morris corrélés : `tcmd_a060dac8` continuité sans nouvelle lecture ; `tcmd_ae473048` lecture Git dossier 03 AVAILABLE. FinOps 08/09 et cumul 0,0771 USD partiel concordants. Réserve D3 chronologie conservée. ATLAS-011 OPEN. Merge non encore exécuté. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — consolidation finale du macro-lot D
+
+MACRO-LOT D NOT ACCEPTED. SHA de construction `f54069d3219b964d2f01ad076233e7938bd06f7d`. Arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. DEV build `tthNxCqGj_cb5ZeIvFIK0`. RECETTE build `N89uatYhPfyfysTE5FbWT`. Sauvegarde `recette-pre-ml5-d-final-20261227T151923Z.dump`. Compteurs 35 / 623 / 3896 / 6 / 32 / 132 inchangés. FinOps contradictoire et couverture d’estimation partielle corrigés. ATLAS-011 OPEN, aucune écriture RECETTE. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — candidat DEV du macro-lot D
+
+MACRO-LOT D NOT ACCEPTED. SHA de construction `ca9865f7ce0706b683568fd4b28c14ae93e26af2`. Arbre web `37eee54018f8e775f28bce7432fd986392b239d6`. Branche `fix/next-ml5-consolidation-d`. CI 37/37. C4/C5/C6/C18 requalifiés. FinOps : sortie de détail connue conservée si agrégat partiel ou zéro SDK contredit. Chronologie Git : tentative `REF_UNRESOLVED` conservée sans écraser la lecture réussie ultérieure. ATLAS-011 non clôturée : égalité de contenu RECETTE/GitHub prouvée en lecture, réconciliation RECETTE sous GO distinct. Playwright ATLAS-007 FAIL à froid. RECETTE inchangée. MACRO-LOT C INTEGRATED WITH CARRIED RESERVES sur `main@0f373839`. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 26/12/2026 — Réception Morris du macro-lot C, intégration autorisée
 
 MACRO-LOT C ACCEPTED WITH CARRIED RESERVES BY MORRIS. INTEGRATION AUTHORIZED. Merge non encore exécuté à ce checkpoint. SHA de construction `8b7e8df73ab151f360fc6c5bdea3836150aeea92`. Arbre web `013ee11ee03ddc4e526f1385e3e594e9bee3f0d3`. DEV :3100 build `LBbICKS2A3EWwQoDY-mIZ`. RECETTE :3200 build `7Anxz_EngMLVzJUbbUM6Z`, worktree `sfia-wt-recette-8b7e8df73`. Tour Morris `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` COMPLETE en 15 701 ms. Handoff de qualification `55c0921cf3e0b62e49eb74dc82300f5ebe9ac0a1`, blob `912b10b1e28a1dd2240ea75b63dcfee617b50258`. RECETTE non redéployée. Macro-lot D non ouvert. NO RELEASE. NOT ADOPTED.
 

@@ -1,6 +1,18 @@
 # TRA-01 — Suivi de construction
 
-## Checkpoint ML5 C — réception Morris, intégration autorisée — 26/12/2026
+## Checkpoint ML5 D — réception Morris — 27/12/2026
+
+Ledger RECETTE lu sans réécriture. Travail `cgw_801a718f` : 9 segments, 40 contributions, 41 requêtes, entrée 1726145, sortie 44912, total 1771057, cache 1311020, estimation 0,0771 USD, couverture partielle (29 PARTIAL / 11 KNOWN). Segment 08 (`segment_index` 7) : 30565/2534, cache 0, 1 requête, 0,0043235 USD. Segment 09 (`segment_index` 8) : deux contributions additives 30837/135 + 34015/1322 = 64852/1457, cache 50004, 2 requêtes, 0,002713 USD. Sondes de rattachement `gen_93d894c5` et `gen_e9746a97` hors cumul du travail. DETAIL non additives. Effort appliqué UNVERIFIED. Estimation Studio ≠ facture fournisseur. NO RELEASE.
+
+## Checkpoint précédent — ML5 D — consolidation finale — 27/12/2026
+
+Writer : un agrégat positif inférieur aux détails connus (ex. 30/1 contre 20/4) ne sous-représente plus la consommation additive. Une estimation calculable avec détails incomplets ou `PER_REQUEST_USAGE_INCOMPLETE` reste PARTIAL, même si cache et raisonnement sont attestés. Agrégat fiable 30/6 conservé. Pas de second ledger ni de réécriture d’historique. NO RELEASE.
+
+## Checkpoint précédent — ML5 D — candidat DEV — 27/12/2026
+
+Writer : un agrégat SDK avec sortie absente ou `outputTokens=0` contredit par des détails connus ne persiste plus une contribution qui perd la sortie connue ni un zéro inventé. Couverture partielle honnête (`PARTIAL_USAGE_COVERAGE`, `AGGREGATE_OUTPUT_SDK_DEFAULT_ZERO`). Agrégat fiable 30/6 conservé. DETAIL non additives. Pas de second ledger, pas de nouveau tarif, pas de réécriture d’historique. Preuve PG e2e. LIVE Morris non rejoué dans ce cycle. NO RELEASE.
+
+## Checkpoint précédent — ML5 C — réception Morris, intégration autorisée — 26/12/2026
 
 MACRO-LOT C ACCEPTED WITH CARRIED RESERVES. INTEGRATION AUTHORIZED. Merge non encore exécuté. Tour `tcmd_f80fb62c` : 46 150 / 1 893 / 2 requêtes SDK, estimation Studio 0,0055615 USD, 6 DETAIL non additives. Réserve FinOps portée : un agrégat partiel ou `outputTokens=0` par défaut peut laisser hors contribution une sortie de détail connue. Défaut démontré sur données construites, non observé LIVE Morris. Dette avant qualification finale et STABLE. C reçu avec réserves. NO RELEASE.
 

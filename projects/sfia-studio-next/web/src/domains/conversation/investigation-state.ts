@@ -33,6 +33,11 @@ export type InvestigationSourceRef = {
    * Absent means the operation is not established. Never copied from notes or titles.
    */
   executedOperation?: string | null;
+  /**
+   * Notes of the latest observation only. Concatenated historical notes are not
+   * a proof of the current failure cause. Absent on older persisted rows.
+   */
+  lastNotes?: string | null;
 };
 
 function readingStrength(coverage: SourceCoverage | null | undefined): number {
@@ -179,6 +184,7 @@ export function mergeSourceObservations(
       incoming.notes,
       prior && prior.coverage !== current ? `${prior.coverage}->${current}` : null,
     ),
+    lastNotes: incoming.notes?.trim() || prior?.lastNotes || null,
   };
   let next = index < 0 ? [...sources, merged] : sources.slice();
   if (index >= 0) next[index] = merged;

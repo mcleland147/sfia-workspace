@@ -6,7 +6,6 @@ import {
   documentRevisions,
   documents,
   effectAttempts,
-  projectGitLinks,
   projects,
 } from "@/db/schema";
 import { revisionContentFingerprint } from "@/domains/execution/fingerprint";
@@ -15,6 +14,7 @@ import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 import { classifyPublicationPath } from "./path-policy";
 import { resolveGitHubProvider } from "./github-provider";
+import { resolvePilotGitRepository } from "./git-repository-resolve";
 import {
   assessReconciliationProof,
   correlationIdentityCollision,
@@ -129,35 +129,17 @@ export async function reconcilePublicationRef(
   )[0];
   if (!rev) throw new StudioError("INVALID_REQUEST", "Révision non AVAILABLE");
 
-  const repo = (
-    await db
-      .select()
-      .from(authorizedRepositories)
-      .where(
-        and(
-          eq(authorizedRepositories.id, input.repositoryId),
-          eq(authorizedRepositories.pilotId, input.pilotId),
-          eq(authorizedRepositories.status, "ACTIVE"),
-        ),
-      )
-      .limit(1)
-  )[0];
-  const link = repo
-    ? (
-        await db
-          .select({ id: projectGitLinks.id })
-          .from(projectGitLinks)
-          .where(
-            and(
-              eq(projectGitLinks.projectId, input.projectId),
-              eq(projectGitLinks.pilotId, input.pilotId),
-              eq(projectGitLinks.repositoryId, repo.id),
-              eq(projectGitLinks.status, "ATTACHED"),
-            ),
-          )
-          .limit(1)
-      )[0]
-    : undefined;
+  let repo: typeof authorizedRepositories.$inferSelect | undefined;
+  try {
+    const resolved = await resolvePilotGitRepository({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      repositoryRef: input.repositoryId,
+    });
+    repo = resolved.repo;
+  } catch {
+    repo = undefined;
+  }
   const fullNameMatches = Boolean(
     repo && repo.fullName.toLowerCase() === input.repositoryFullName.trim().toLowerCase(),
   );
@@ -167,7 +149,9 @@ export async function reconcilePublicationRef(
 
   let remoteFingerprint: string | null = null;
   let remoteBlobSha: string | null = null;
-  if (repo && fullNameMatches && link) {
+  // 17/12: project attachment is contextual. Remote identity is checked against
+  // the pilot GitHub repository, not against an ATTACHED project link.
+  if (repo && fullNameMatches) {
     try {
       const remote = await resolveGitHubProvider().getFileContent(
         input.pilotId,

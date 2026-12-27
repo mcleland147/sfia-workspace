@@ -240,6 +240,9 @@ const INCOMPLETE_AGGREGATE_LIMITS = [
   "TOKEN_AGGREGATES_INCOMPLETE",
   "PER_REQUEST_USAGE_INCOMPLETE",
   "AGGREGATE_USAGE_UNAVAILABLE",
+  "PARTIAL_USAGE_COVERAGE",
+  "REQUEST_USAGE_ENTRIES_DROPPED",
+  "AGGREGATE_DIMENSION_CONTRADICTED",
 ];
 
 /** Both sides measured, and no declared gap. Missing numbers are not coverage. */
@@ -513,6 +516,12 @@ export function estimateCostUsd(
   }
 
   if (modelAppliedUnverified && costCoverage === "KNOWN") {
+    costCoverage = "PARTIAL";
+  }
+  if (
+    costCoverage === "KNOWN" &&
+    limits.some((item) => INCOMPLETE_AGGREGATE_LIMITS.includes(item))
+  ) {
     costCoverage = "PARTIAL";
   }
 
@@ -917,7 +926,8 @@ export async function recordProviderUsageObservation(
   const mergedLimits = [...new Set([...(input.limits ?? []), ...cost.limits])];
   const costCoverage =
     cost.costCoverage === "KNOWN" &&
-    mergedLimits.includes("WEB_SEARCH_FEE_NOT_IN_TOKEN_TARIFF")
+    (mergedLimits.includes("WEB_SEARCH_FEE_NOT_IN_TOKEN_TARIFF") ||
+      mergedLimits.some((item) => INCOMPLETE_AGGREGATE_LIMITS.includes(item)))
       ? "PARTIAL"
       : cost.costCoverage;
   const id = randomUUID();
@@ -1383,6 +1393,95 @@ function aggregateUsageAvailable(snapshot: ProviderUsageSnapshot): boolean {
   return snapshot.inputTokens != null || snapshot.outputTokens != null;
 }
 
+function knownDetailDimensionSum(
+  entries: ProviderRequestUsageEntry[] | null | undefined,
+  key: "inputTokens" | "outputTokens",
+): number | null {
+  if (!entries || entries.length === 0) return null;
+  let sum = 0;
+  let found = false;
+  for (const entry of entries) {
+    if (entry[key] == null) continue;
+    sum += entry[key]!;
+    found = true;
+  }
+  return found ? sum : null;
+}
+
+/** SDK Usage defaults a missing outputTokens field to 0. A contradicted 0 is not a measured zero. */
+function aggregateOutputIsUnreliableDefault(snapshot: ProviderUsageSnapshot): boolean {
+  if (snapshot.outputTokens !== 0) return false;
+  const known = knownDetailDimensionSum(snapshot.requestUsageEntries, "outputTokens");
+  return known != null && known > 0;
+}
+
+function aggregateDimensionContradicted(
+  snapshot: ProviderUsageSnapshot,
+  dimension: "input" | "output",
+): boolean {
+  const aggregate = dimension === "input" ? snapshot.inputTokens : snapshot.outputTokens;
+  if (aggregate == null) return false;
+  const known = knownDetailDimensionSum(
+    snapshot.requestUsageEntries,
+    dimension === "input" ? "inputTokens" : "outputTokens",
+  );
+  return known != null && known > aggregate;
+}
+
+function aggregateDimensionReliable(
+  snapshot: ProviderUsageSnapshot,
+  dimension: "input" | "output",
+): boolean {
+  if (dimension === "input") {
+    if (snapshot.inputTokens == null) return false;
+    return !aggregateDimensionContradicted(snapshot, "input");
+  }
+  if (snapshot.outputTokens == null) return false;
+  if (aggregateOutputIsUnreliableDefault(snapshot)) return false;
+  return !aggregateDimensionContradicted(snapshot, "output");
+}
+
+function aggregateFullyReliable(snapshot: ProviderUsageSnapshot): boolean {
+  return (
+    aggregateDimensionReliable(snapshot, "input") &&
+    aggregateDimensionReliable(snapshot, "output")
+  );
+}
+
+function honestContributionFromPartialAggregate(snapshot: ProviderUsageSnapshot): {
+  inputTokens: number | null;
+  outputTokens: number | null;
+  totalTokens: number | null;
+  limits: string[];
+} {
+  const detailInput = knownDetailDimensionSum(snapshot.requestUsageEntries, "inputTokens");
+  const detailOutput = knownDetailDimensionSum(snapshot.requestUsageEntries, "outputTokens");
+  const inputTokens = aggregateDimensionReliable(snapshot, "input")
+    ? snapshot.inputTokens
+    : detailInput;
+  const outputTokens = aggregateDimensionReliable(snapshot, "output")
+    ? snapshot.outputTokens
+    : detailOutput;
+  const limits = ["PARTIAL_USAGE_COVERAGE", "TOKEN_AGGREGATES_INCOMPLETE"];
+  if (snapshot.outputTokens == null) limits.push("AGGREGATE_OUTPUT_ABSENT");
+  if (aggregateOutputIsUnreliableDefault(snapshot)) {
+    limits.push("AGGREGATE_OUTPUT_SDK_DEFAULT_ZERO");
+  }
+  if (
+    aggregateDimensionContradicted(snapshot, "input") ||
+    aggregateDimensionContradicted(snapshot, "output")
+  ) {
+    limits.push("AGGREGATE_DIMENSION_CONTRADICTED");
+  }
+  return {
+    inputTokens,
+    outputTokens,
+    totalTokens:
+      inputTokens != null && outputTokens != null ? inputTokens + outputTokens : null,
+    limits,
+  };
+}
+
 async function recordObservedRequestDetails(
   input: NoraProviderUsageHookInput,
   entries: ProviderRequestUsageEntry[],
@@ -1415,6 +1514,7 @@ export async function recordNoraProviderUsageFromRunResult(
   const requestCount = snapshot.providerRequests;
   const perRequestIncomplete = requestUsageDetailsIncomplete(snapshot);
   const aggregateAvailable = aggregateUsageAvailable(snapshot);
+  const aggregateReliable = aggregateFullyReliable(snapshot);
 
   if (
     perRequest &&
@@ -1437,6 +1537,60 @@ export async function recordNoraProviderUsageFromRunResult(
       "PER_REQUEST_USAGE_INCOMPLETE",
       "PARTIAL_USAGE_COVERAGE",
     ]);
+  }
+
+  // Incomplete or contradicted aggregate: keep every known dimension, never
+  // drop a known detail output and never persist an SDK default zero as measured.
+  if (aggregateAvailable && !aggregateReliable) {
+    const honest = honestContributionFromPartialAggregate(snapshot);
+    if (perRequest && perRequest.length > 0) {
+      await recordObservedRequestDetails(input, perRequest, [
+        ...baseLimits,
+        ...honest.limits,
+      ]);
+    }
+    const scope = idempotencyScope(input);
+    const keyInput = {
+      ...scope,
+      granularity: "GENERATION_AGGREGATE" as const,
+      operation: input.operation,
+      attemptId: input.attemptId,
+      generationId: input.generationId,
+      segmentIndex: input.segmentIndex,
+      providerResponseId: input.providerResponseId,
+      callOrdinal: input.callOrdinal,
+    };
+    const existing = await reuseStableEmission(keyInput, {
+      cognitiveWorkId: input.cognitiveWorkId,
+      segmentIndex: input.segmentIndex,
+    });
+    if (existing) return { inserted: false, id: existing.id };
+    const legacyKey = buildIdempotencyKey(keyInput);
+    const accounted = accountingWrite(input, "contribution:aggregate", legacyKey);
+    return recordProviderUsageObservation({
+      ...observationCommon(input),
+      inputTokens: honest.inputTokens,
+      outputTokens: honest.outputTokens,
+      totalTokens: honest.totalTokens,
+      cachedInputTokens: snapshot.cachedInputTokens,
+      reasoningTokens: snapshot.reasoningTokens,
+      providerRequests: accounted.accountingRole === "DETAIL" ? null : snapshot.providerRequests,
+      granularity: "GENERATION_AGGREGATE",
+      idempotencyKey: accounted.idempotencyKey,
+      legacyIdempotencyKeys: accounted.legacyIdempotencyKeys,
+      accountingScopeId: accounted.accountingScopeId,
+      accountingRole: accounted.accountingRole,
+      observedAt: accounted.observedAt,
+      observationContext: accounted.observationContext,
+      lane: accounted.lane,
+      limits: uniqueLimits([
+        ...baseLimits,
+        ...honest.limits,
+        "MULTI_REQUEST_AGGREGATE_ONLY",
+        ...(perRequestIncomplete ? ["PER_REQUEST_USAGE_INCOMPLETE"] : []),
+        ...(accounted.limits ?? []),
+      ]),
+    });
   }
 
   const multiRequestWithoutBreakdown =
@@ -1464,7 +1618,7 @@ export async function recordNoraProviderUsageFromRunResult(
     }
   }
 
-  if (perRequestIncomplete && perRequest && perRequest.length > 0 && aggregateAvailable) {
+  if (perRequestIncomplete && perRequest && perRequest.length > 0 && aggregateReliable) {
     await recordObservedRequestDetails(input, perRequest, aggregateLimits);
   }
 

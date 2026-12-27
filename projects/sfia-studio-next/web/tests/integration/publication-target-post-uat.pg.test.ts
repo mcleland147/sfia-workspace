@@ -209,16 +209,18 @@ describe("POST-UAT publication target + WRITE-off (PG / SCRIPTED)", () => {
     process.env.STUDIO_GITHUB_PROVIDER = "real";
     delete process.env.STUDIO_GITHUB_ALLOW_MUTATIONS;
 
-    expect(publicationWriteGate().allowed).toBe(false);
+    // 16/12: STUDIO_GITHUB_ALLOW_MUTATIONS is no longer a Studio write gate.
+    expect(publicationWriteGate().allowed).toBe(true);
     const narrative = applicativeFactsForNora({
       publication: {
         attempted: true,
-        outcome: "REFUSED_WRITE_DISABLED",
+        outcome: "DISPATCH_FAILED",
         documentTitle: "Références externes",
         revisionNumber: 2,
+        reason: "GitHub FORBIDDEN/UNAUTHORIZED (401)",
       },
     });
-    expect(narrative).toContain("outcome=REFUSED_WRITE_DISABLED");
+    expect(narrative).toContain("outcome=DISPATCH_FAILED");
     expect(narrative).not.toMatch(/Je publie|a été publié/);
 
     // Restore SCRIPTED for other suites in-process
