@@ -327,4 +327,111 @@ describe.skipIf(!hasDb)("ML5-C usage model and aggregate correlation (PostgreSQL
       contributions.some((row) => (row.limitsJson ?? []).includes("AGGREGATE_OUTPUT_SDK_DEFAULT_ZERO")),
     ).toBe(true);
   });
+
+  it("does not keep a contradicted positive aggregate output below known details", async () => {
+    const generationId = `gen_contradict_out_${Date.now()}`;
+    await recordNoraProviderUsageFromRunResult({
+      runResult: {
+        rawResponses: [{ providerData: { model: "gpt-6-luna" } }],
+        state: {
+          usage: {
+            requests: 3,
+            inputTokens: 30,
+            outputTokens: 1,
+            totalTokens: 31,
+            cachedInputTokens: 0,
+            requestUsageEntries: [
+              { inputTokens: 10, outputTokens: 2 },
+              { endpoint: "responses.create" },
+              { inputTokens: 10, outputTokens: 2 },
+            ],
+          },
+        },
+      },
+      status: "succeeded",
+      generationId,
+      attemptId: `att_contradict_out_${Date.now()}`,
+      operation: "test.contradicted_aggregate_output",
+      modelRequested: "gpt-6-luna",
+      modelApplied: "gpt-6-luna",
+      segmentIndex: 0,
+    });
+    const rows = await rowsFor(generationId);
+    const contributions = billable(rows);
+    expect(sum(contributions).output).toBeGreaterThanOrEqual(4);
+    expect(sum(contributions).output).not.toBe(1);
+    expect(contributions.some((row) => (row.limitsJson ?? []).includes("PARTIAL_USAGE_COVERAGE"))).toBe(true);
+    expect(contributions.every((row) => row.costCoverage !== "KNOWN")).toBe(true);
+    const details = rows.filter((row) => row.accountingRole === "DETAIL");
+    expect(details.some((row) => row.outputTokens === 2)).toBe(true);
+  });
+
+  it("does not keep a contradicted aggregate input below known details", async () => {
+    const generationId = `gen_contradict_in_${Date.now()}`;
+    await recordNoraProviderUsageFromRunResult({
+      runResult: {
+        rawResponses: [{ providerData: { model: "gpt-6-luna" } }],
+        state: {
+          usage: {
+            requests: 3,
+            inputTokens: 10,
+            outputTokens: 6,
+            totalTokens: 16,
+            cachedInputTokens: 0,
+            requestUsageEntries: [
+              { inputTokens: 10, outputTokens: 2 },
+              { endpoint: "responses.create" },
+              { inputTokens: 10, outputTokens: 2 },
+            ],
+          },
+        },
+      },
+      status: "succeeded",
+      generationId,
+      attemptId: `att_contradict_in_${Date.now()}`,
+      operation: "test.contradicted_aggregate_input",
+      modelRequested: "gpt-6-luna",
+      modelApplied: "gpt-6-luna",
+      segmentIndex: 0,
+    });
+    const contributions = billable(await rowsFor(generationId));
+    expect(sum(contributions).input).toBeGreaterThanOrEqual(20);
+    expect(sum(contributions).input).not.toBe(10);
+    expect(contributions.every((row) => row.costCoverage !== "KNOWN")).toBe(true);
+  });
+
+  it("does not classify a partial contribution as a complete estimate", async () => {
+    const generationId = `gen_partial_known_${Date.now()}`;
+    await recordNoraProviderUsageFromRunResult({
+      runResult: {
+        rawResponses: [{ providerData: { model: "gpt-6-luna" } }],
+        state: {
+          usage: {
+            requests: 3,
+            inputTokens: 30,
+            outputTokens: 6,
+            totalTokens: 36,
+            inputTokensDetails: [{ cached_tokens: 0 }],
+            outputTokensDetails: [{ reasoning_tokens: 0 }],
+            requestUsageEntries: [
+              { inputTokens: 10, outputTokens: 2 },
+              { endpoint: "responses.create" },
+              { inputTokens: 10, outputTokens: 2 },
+            ],
+          },
+        },
+      },
+      status: "succeeded",
+      generationId,
+      attemptId: `att_partial_known_${Date.now()}`,
+      operation: "test.partial_coverage_estimate",
+      modelRequested: "gpt-6-luna",
+      modelApplied: "gpt-6-luna",
+      segmentIndex: 0,
+    });
+    const contributions = billable(await rowsFor(generationId));
+    expect(sum(contributions)).toEqual({ input: 30, output: 6 });
+    expect(contributions.some((row) => row.estimatedCostUsd != null)).toBe(true);
+    expect(contributions.every((row) => row.costCoverage !== "KNOWN")).toBe(true);
+  });
 });

@@ -15,23 +15,63 @@ function gitFileResourceKey(source: InvestigationSourceRef): string | null {
   return at > "git-file:".length ? ref.slice(0, at) : ref;
 }
 
+function currentObservationNotes(source: InvestigationSourceRef): string {
+  const latest = source.lastNotes?.trim();
+  if (latest) return latest;
+  return source.notes ?? "";
+}
+
+function isCurrentAccessDenial(source: InvestigationSourceRef): boolean {
+  return /ACCESS_DENIED|FORBIDDEN|UNAUTHORIZED|intégration non connectée|dépôt retiré/i.test(
+    currentObservationNotes(source),
+  );
+}
+
 function isRefResolutionFailure(source: InvestigationSourceRef): boolean {
-  const notes = `${source.notes ?? ""} ${source.executedOperation ?? ""}`;
+  if (isCurrentAccessDenial(source)) return false;
+  const notes = currentObservationNotes(source);
+  if (source.lastNotes?.trim()) {
+    return /REF_UNRESOLVED|ref Git inaccessible|référence.*incompl/i.test(notes);
+  }
+  // Historical rows without lastNotes: concatenated notes are not a current cause
+  // when a later access denial is also present.
+  if (/ACCESS_DENIED|FORBIDDEN|UNAUTHORIZED/i.test(source.notes ?? "")) return false;
   return /REF_UNRESOLVED|ref Git inaccessible|référence.*incompl/i.test(notes);
 }
 
-function laterSuccessfulGitRead(
+function successfulGitReadExists(
   sources: InvestigationSourceRef[],
   failed: InvestigationSourceRef,
 ): boolean {
   const key = gitFileResourceKey(failed);
   if (!key) return false;
-  const failedIndex = sources.indexOf(failed);
-  return sources.some((item, index) => {
-    if (index <= failedIndex) return false;
+  return sources.some((item) => {
+    if (item === failed) return false;
     if (gitFileResourceKey(item) !== key) return false;
-    return item.coverage === "CONSULTED" || item.coverage === "VERIFIED";
+    if (item.coverage === "DENIED" && isCurrentAccessDenial(item)) return false;
+    return (
+      item.coverage === "CONSULTED" ||
+      item.coverage === "VERIFIED" ||
+      item.historicalCoverage === "CONSULTED" ||
+      item.historicalCoverage === "VERIFIED"
+    );
   });
+}
+
+function currentResourceAccessDenied(
+  sources: InvestigationSourceRef[],
+  source: InvestigationSourceRef,
+): boolean {
+  const key = gitFileResourceKey(source);
+  if (!key) return source.coverage === "DENIED" && isCurrentAccessDenial(source);
+  return sources.some(
+    (item) =>
+      gitFileResourceKey(item) === key &&
+      item.coverage === "DENIED" &&
+      (isCurrentAccessDenial(item) ||
+        item.historicalCoverage === "CONSULTED" ||
+        item.historicalCoverage === "VERIFIED"),
+  );
 }
 
 function sourceReach(s: InvestigationSourceRef, sources: InvestigationSourceRef[] = []): string {
@@ -39,8 +79,11 @@ function sourceReach(s: InvestigationSourceRef, sources: InvestigationSourceRef[
     if (s.historicalCoverage === "CONSULTED" || s.historicalCoverage === "VERIFIED") {
       return "lecture antérieure conservée, accès maintenant refusé";
     }
-    if (laterSuccessfulGitRead(sources, s) || isRefResolutionFailure(s)) {
-      return laterSuccessfulGitRead(sources, s)
+    if (currentResourceAccessDenied(sources, s) && !isRefResolutionFailure(s)) {
+      return "inaccessible maintenant";
+    }
+    if (successfulGitReadExists(sources, s) || isRefResolutionFailure(s)) {
+      return successfulGitReadExists(sources, s)
         ? "tentative antérieure échouée — lecture ultérieure réussie conservée"
         : "échec de résolution de référence — pas une révocation du dépôt";
     }
@@ -119,7 +162,8 @@ export function formatInvestigationContinuationContext(
     (s) =>
       s.coverage === "DENIED" &&
       !(s.historicalCoverage === "CONSULTED" || s.historicalCoverage === "VERIFIED") &&
-      (laterSuccessfulGitRead(state.sources, s) || isRefResolutionFailure(s)),
+      (successfulGitReadExists(state.sources, s) || isRefResolutionFailure(s)) &&
+      !currentResourceAccessDenied(state.sources, s),
   );
   const restricted = state.sources.filter((s) => {
     if (historicalFailures.includes(s)) return false;

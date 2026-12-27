@@ -14,6 +14,7 @@ import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 import { classifyPublicationPath } from "./path-policy";
 import { resolveGitHubProvider } from "./github-provider";
+import { resolvePilotGitRepository } from "./git-repository-resolve";
 import {
   assessReconciliationProof,
   correlationIdentityCollision,
@@ -128,19 +129,17 @@ export async function reconcilePublicationRef(
   )[0];
   if (!rev) throw new StudioError("INVALID_REQUEST", "Révision non AVAILABLE");
 
-  const repo = (
-    await db
-      .select()
-      .from(authorizedRepositories)
-      .where(
-        and(
-          eq(authorizedRepositories.id, input.repositoryId),
-          eq(authorizedRepositories.pilotId, input.pilotId),
-          eq(authorizedRepositories.status, "ACTIVE"),
-        ),
-      )
-      .limit(1)
-  )[0];
+  let repo: typeof authorizedRepositories.$inferSelect | undefined;
+  try {
+    const resolved = await resolvePilotGitRepository({
+      pilotId: input.pilotId,
+      projectId: input.projectId,
+      repositoryRef: input.repositoryId,
+    });
+    repo = resolved.repo;
+  } catch {
+    repo = undefined;
+  }
   const fullNameMatches = Boolean(
     repo && repo.fullName.toLowerCase() === input.repositoryFullName.trim().toLowerCase(),
   );
