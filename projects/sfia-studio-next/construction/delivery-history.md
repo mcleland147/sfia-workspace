@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 27/12/2026 — candidat DEV du macro-lot D
+## ÉTAT COURANT — 27/12/2026 — consolidation finale du macro-lot D
+
+MACRO-LOT D NOT ACCEPTED. SHA de construction `f54069d3219b964d2f01ad076233e7938bd06f7d`. Arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. FinOps contradictoire et couverture d’estimation partielle corrigés. Chronologie : dernière tentative et `ACCESS_DENIED` courant distingués des notes historiques. ATLAS-011 OPEN, aucune écriture RECETTE. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — candidat DEV du macro-lot D
 
 MACRO-LOT D NOT ACCEPTED. SHA de construction `ca9865f7ce0706b683568fd4b28c14ae93e26af2`. Arbre web `37eee54018f8e775f28bce7432fd986392b239d6`. Branche `fix/next-ml5-consolidation-d`. CI 37/37. C4/C5/C6/C18 requalifiés. FinOps : sortie de détail connue conservée si agrégat partiel ou zéro SDK contredit. Chronologie Git : tentative `REF_UNRESOLVED` conservée sans écraser la lecture réussie ultérieure. ATLAS-011 non clôturée : égalité de contenu RECETTE/GitHub prouvée en lecture, réconciliation RECETTE sous GO distinct. Playwright ATLAS-007 FAIL à froid. RECETTE inchangée. MACRO-LOT C INTEGRATED WITH CARRIED RESERVES sur `main@0f373839`. NO RELEASE. NOT ADOPTED.
 

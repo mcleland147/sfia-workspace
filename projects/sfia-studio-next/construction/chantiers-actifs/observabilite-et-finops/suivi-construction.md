@@ -1,6 +1,10 @@
 # TRA-01 — Suivi de construction
 
-## Checkpoint ML5 D — candidat DEV — 27/12/2026
+## Checkpoint ML5 D — consolidation finale — 27/12/2026
+
+Writer : un agrégat positif inférieur aux détails connus (ex. 30/1 contre 20/4) ne sous-représente plus la consommation additive. Une estimation calculable avec détails incomplets ou `PER_REQUEST_USAGE_INCOMPLETE` reste PARTIAL, même si cache et raisonnement sont attestés. Agrégat fiable 30/6 conservé. Pas de second ledger ni de réécriture d’historique. NO RELEASE.
+
+## Checkpoint précédent — ML5 D — candidat DEV — 27/12/2026
 
 Writer : un agrégat SDK avec sortie absente ou `outputTokens=0` contredit par des détails connus ne persiste plus une contribution qui perd la sortie connue ni un zéro inventé. Couverture partielle honnête (`PARTIAL_USAGE_COVERAGE`, `AGGREGATE_OUTPUT_SDK_DEFAULT_ZERO`). Agrégat fiable 30/6 conservé. DETAIL non additives. Pas de second ledger, pas de nouveau tarif, pas de réécriture d’historique. Preuve PG e2e. LIVE Morris non rejoué dans ce cycle. NO RELEASE.
 

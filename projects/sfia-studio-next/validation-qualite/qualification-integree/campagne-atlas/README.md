@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 27/12/2026 — macro-lot D, Atlas RECETTE non rejoué
+## Checkpoint courant — 27/12/2026 — consolidation D, ATLAS-011 toujours OPEN
+
+**MACRO-LOT D — CONSOLIDATED / NOT ACCEPTED.** Aucun rejeu Atlas RECETTE par Cursor. ATLAS-011 : PR #710 HEAD `58d66a425947859b8c0e9c102dcdf63777e14c00`, merge `2f075779b77af35524445ef643998c69caa745c5`, blob `003e94c7f1c32c43dcd7116b915cd0a32345f0ce` ; aucune `document_publication_refs` V2 ; aucune décision `GIT_PUBLICATION_HISTORICAL_ATTACH` Atlas. Réconciliation RECETTE sous GO d’écriture distinct. ATLAS-018 non rejouée. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE.
+
+## Checkpoint précédent — 27/12/2026 — macro-lot D, Atlas RECETTE non rejoué
 
 **MACRO-LOT D — DEV CANDIDATE / NOT ACCEPTED.** Aucun rejeu Atlas RECETTE par Cursor. ATLAS-011 : lecture seule — révision D4 V2 `drev_7dbb41b3` blob `003e94c7f1c32c43dcd7116b915cd0a32345f0ce` identique au fichier GitHub au merge `#710` `2f075779b77af35524445ef643998c69caa745c5` ; `document_publication_refs` Atlas RECETTE toujours sans V2. Réconciliation RECETTE sous GO Morris distinct. ATLAS-018 non rejouée LIVE/REAL ; pas de relance automatique d’un effet AMBIGUOUS. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. Écart de chronologie `REF_UNRESOLVED` corrigé dans le contexte de continuation, LIVE Atlas NOT RUN.
 

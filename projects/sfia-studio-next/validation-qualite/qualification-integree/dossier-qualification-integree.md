@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 27/12/2026 — candidat DEV du macro-lot D
+## ÉTAT COURANT — 27/12/2026 — consolidation finale du macro-lot D
+
+**MACRO-LOT D — NOT ACCEPTED.** SHA `f54069d3219b964d2f01ad076233e7938bd06f7d`, arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. FinOps contradictoire PG DETERMINISTIC PROVEN. Chronologie `lastNotes` DETERMINISTIC PROVEN. Réconciliation PR fusionnée PG DETERMINISTIC PROVEN. CI 37/37. ATLAS-011 OPEN. ATLAS-007 FAIL sur build production isolé après chargement, fixture de route. 14 unitaires hors CI. Cookie DEV→RECETTE 401 ; inverse RECETTE NOT PROVEN. MACRO-LOT C INTEGRATED WITH CARRIED RESERVES. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — candidat DEV du macro-lot D
 
 **MACRO-LOT D — NOT ACCEPTED.** SHA `ca9865f7ce0706b683568fd4b28c14ae93e26af2`, arbre web `37eee54018f8e775f28bce7432fd986392b239d6`. CI 37/37 DETERMINISTIC PROVEN. C4 : détachement requalifié selon 17/12 ; retrait GitHub `REMOVED` retire le droit courant et conserve l’historique. FinOps partiel PG DETERMINISTIC PROVEN. Chronologie continuation DETERMINISTIC PROVEN. Réconciliation historique DEV PG DETERMINISTIC PROVEN ; RECETTE ATLAS-011 NOT RUN. Playwright ATLAS-007 FAIL à froid. Isolation cookies : cookie DEV refusé par l’API RECETTE ; session RECETTE authentifiée inverse NOT PROVEN. RECETTE lecture seule. MACRO-LOT C INTEGRATED WITH CARRIED RESERVES. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 
