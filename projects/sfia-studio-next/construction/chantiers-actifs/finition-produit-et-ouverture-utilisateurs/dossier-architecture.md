@@ -2,7 +2,7 @@
 
 Date d'ouverture : 27/12/2026 (Europe/Paris)  
 Périmètre : ML5, dernier macro-lot de consolidation E envisagé par Morris, avant qualification de sortie.  
-État : **E1 — CONTRAT FONCTIONNEL VALIDÉ EN CONTENU PAR MORRIS — PUBLICATION DOCUMENTAIRE AUTORISÉE — CONTRAT TECHNIQUE À FINALISER.** E2, E3 et E4 restent à concevoir et arbitrer. **NO BUILD GO / NOT IMPLEMENTED / NOT ADOPTED.**
+État : **E1 ET E2 — CONTRATS FONCTIONNELS / VISUELS VALIDÉS EN CONTENU PAR MORRIS — PUBLICATION DOCUMENTAIRE AUTORISÉE — CONTRATS TECHNIQUES À FINALISER.** E3 et E4 restent à concevoir et arbitrer. **NO BUILD GO / NOT IMPLEMENTED / NOT ADOPTED.**
 
 Morris arbitre et autorise ; ChatGPT conçoit, documente et revoit ; Cursor diagnostique puis réalise sous contrat autorisé. Dans Studio, le Pilote reste l'autorité métier, Nora l'interlocutrice cognitive, Studio le propriétaire des effets, droits et preuves. Ce dossier unique sera complété au fil des arbitrages, puis servira à préparer le mandat d'exécution intégré du macro-lot. Il ne modifie ni SEF, ni doctrine, ni Roadmap, ni version produit.
 
@@ -24,7 +24,7 @@ Objectif : terminer la qualité d'usage du produit sans refonte graphique ni ind
 | Volet | Résultat attendu | Statut du cadrage |
 | --- | --- | --- |
 | E1 Sources importées et continuité | Import, lecture, capitalisation, réutilisation et suppression de fichiers dans le projet et le sas. | Contrat fonctionnel validé ; contrat technique à finaliser. |
-| E2 Finitions UX/UI | Responsive/zoom, cohérence des rails, icônes et repères, contexte projet, filtre de décisions et transitions d'onglets ; autres finitions mineures pertinentes à constater. Préserver la direction visuelle. | À concevoir et arbitrer. |
+| E2 Finitions UX/UI | Menus contextuels, dictée avec envoi direct, recherche/filtres des décisions, contexte projet, rails et pictogrammes, bibliothèque E1, shell/scroll ; présentation soignée de 75 à 150 % et accessibilité des contenus au-delà. Préserver la direction visuelle. | Contrat fonctionnel/visuel validé ; contrat technique à finaliser. |
 | E3 Identité | Afficher l'identité GitHub authentifiée au lieu du nom générique « Pilote » dans le shell ; ne pas confondre identité et rôle métier. | À concevoir et arbitrer. |
 | E4 GitHub App | Workflow d'intégration ouvert aux autres utilisateurs, installations et ressources isolées, indépendance vis-à-vis du compte personnel Morris. | À concevoir et arbitrer ; administration non observée, aucune mutation autorisée. |
 
@@ -142,9 +142,97 @@ Tous les scénarios ci-dessous sont **NOT RUN** (conception et diagnostic unique
 | Performance/FinOps et reprise | Cumul correct et ledger unique, activité réellement attestée, extraction interrompue rejouable, pas de double effet après ACK perdu ; observer coût/latence, modèle et limites, sans SLA improvisé. | DET/INTEGRATION + LIVE |
 | Régression | Parcours actuels D4/Git/Journal/décision/dictée/D8, isolation DEV/RECETTE ; migration/version et CI canonique, build, preuves navigateur. | CI + BROWSER + LIVE/REAL appropriés |
 
-## 6. E2 — Finitions UX et responsive (section à concevoir)
+## 6. E2 — Contrat fonctionnel et visuel des finitions UX/UI validé en contenu
 
-Besoins Morris identifiés : zoom et cohérence d'affichage à différentes tailles, navigation accessible y compris à faible largeur, rail gauche et icônes adaptées aux fonctions, repères documents avec représentations pertinentes au lieu de « Bil », contexte projet/cycle et trajectoire du rail droit, filtre catégoriel des décisions du Journal, cohérence des onglets E1. Trajectoire, Documents existants, Sources Git, Exécution et Résultats/Preuves globalement satisfaisants : pas de refonte. Possibilité de traiter d'autres défauts de finition mineurs observés et arbitrés, sans glissement de périmètre. Diagnostic de base : zoom 200 % et RECETTE visuelle non observés ; navigation directe incomplète à 390 px en DEV. Contrat et critères E2 à établir avec Morris.
+### 6.1 Finalité, sources et frontières
+
+Validation Morris du 27/12/2026 : périmètre présenté par ChatGPT, observations complémentaires incluses, avec arbitrage explicite sur le zoom (§6.7). Publication dans ce dossier unique autorisée sur la branche documentaire `docs/next-ml5-consolidation-e`, à partir de `5d1d76ddeba029662b5dc250678a431ad0b2ad0a`. **VALIDATED SPEC fonctionnelle/visuelle — contrat technique intégré à finaliser — NOT IMPLEMENTED / NOT RUN.**
+
+Préserver l'identité visuelle, les tokens, la hiérarchie, les parcours et les responsabilités existants. Finitions ciblées, pas de refonte, pas de nouveau moteur de navigation, de recherche cognitive, de dictée ou d'autorité métier. Réutiliser le shell et ses variantes, le compositeur partagé, les projections et composants existants ; les ajustements aux contrats visuels historiques sont bornés aux comportements explicitement arbitrés ici. La fidélité de référence reste applicable hors modifications validées, à conditions comparables ; pas de changement arbitraire des fondations ni de nouveau seuil de fidélité.
+
+Sources relues à la base main citée au §1 : [décision parcours et fidélité UX](../../../governance/decisions/2026-11-07-convergence-ux-parcours-fondations-fidelite.md), [contrat visuel dictée du 27/11](../../../ux-ui/composer-dictation-visual-contract-20261127.md), [contrat portefeuille](../../../ux-ui/contrat-visuel-ux004-portefeuille-20261116.md), [interaction Pilote-Nora](../../../ux-ui/espace-projet-interaction-pilote-nora.md), [intégration Git UX](../../../ux-ui/integration-git-ux-ml4.md), diagnostic E FULL §6. Captures Morris et enregistrement de dictée du 27/12 examinés par ChatGPT ; nouvelle capture portefeuille au zoom 200 % fournie par Morris montrant la barre de commandes tronquée à droite. Le diagnostic Cursor initial n'avait pas observé ce zoom ; la capture constitue une observation visuelle Morris, pas un test navigateur rejoué ni une preuve exhaustive. État local et runtime directement NON OBSERVÉS par ChatGPT.
+
+Constats de code inspectés (relatifs à `web/`) : `src/components/portfolio/PersonalPortfolio.tsx` (menu, position estimée, fermeture clavier existante mais pas de clic extérieur) ; `src/components/figma/ComposerDictationControl.tsx`, `NoraSharedComposer.tsx`, `tokens.css` (36 barres fixes alignées à droite, finalisation en brouillon, envoi indisponible pendant l'écoute) ; `ProjectJournal.tsx` (filtre sur statement/explanation, titre projeté distinct), `src/domains/knowledge/journal-editorial.ts`, `journal.ts` et route API de recherche ; `src/app/projects/[projectId]/page.tsx` (statut brut, orientation tronquée à 180 caractères, recentItemGlyph), `src/components/shell/StudioShell.tsx`, `studio-shell.css`, `studio-rail.ts`, `src/components/figma/ProjectChrome.tsx` (shell, scroll et glyphes). Le diagnostic DEV constate à 390 px l'absence des accès directs dans la navigation compacte. L'identification précise des causes CSS par surface et la qualification runtime restent à réaliser.
+
+### 6.2 Portefeuille — menus contextuels
+
+- Un clic en dehors du menu non modal le ferme ; un seul menu de cette famille est ouvert simultanément. Échap ferme et restitue le focus au déclencheur lorsque pertinent ; conserver la navigation clavier et le traitement de Tab déjà présents.
+- Rendre identifiable le projet/préparation d'origine : déclencheur actif, léger surlignage de l'élément, titre du menu conservé. Ancrage correct et placement adapté à l'espace disponible (y compris ouverture vers le haut et menu défilable si nécessaire). Repositionner ou fermer proprement si le déclencheur sort de la zone visible.
+- Ne pas déclencher une navigation/mutation implicite lors de la fermeture ; une action explicitement choisie sur un autre contrôle conserve son comportement normal. Les confirmations d'archivage/suppression/restauration, droits et effets existants restent inchangés.
+- Appliquer le même principe aux menus contextuels équivalents présentant le défaut, sans transformer les dialogues modaux/confirmations ni inventer d'autres actions.
+
+### 6.3 Travail — contexte projet et repères
+
+Dans le rail droit, conserver l'espace « En bref », l'identité du projet et les informations existantes. Hiérarchiser « Cycle en cours », intitulé lisible et état métier traduit (ex. « Actif », pas `ACTIVE`) ; afficher séparément l'orientation de trajectoire réellement retenue ou envisagée, en conservant cette distinction. Pas de nouvelle synthèse cognitive, ni de déduction d'un cycle ou d'une orientation absente. Donner accès à la trajectoire détaillée ; maîtriser les textes longs sans tronquer l'information de façon irréversible. L'état sans cycle doit rester explicite.
+
+Consultations récentes : remplacer les glyphes textuels `Bil`, `Doc` etc. par des pictogrammes cohérents avec la nature réelle de l'objet (bilan, document Nora, fichier/document Git, exécution, résultat, preuve et source importée E1). Maintenir métadonnées et cible de consultation/version existantes, accès en un clic et titres longs identifiables (titre complet accessible au besoin à la souris/clavier ou à l'ouverture). Pas d'image décorative simulant une miniature ou de consultation fictive. Pour E1, un pictogramme de famille/format réel et son libellé/extension ; miniature uniquement si réellement disponible et pertinente.
+
+### 6.4 Compositeur partagé — dictée et envoi direct
+
+Conserver la dictée dans le compositeur, transcription provisoire visible par défaut et éditable, mécanisme existant de réconciliation, politique de verrouillage, statut/erreur, brouillon préexistant et accessibilité. Travail et sas bénéficient du même comportement. Ne pas changer le fournisseur, le protocole audio ou reconstruire la dictée pour ce seul besoin.
+
+- Onde d'amplitude réelle sur toute la largeur disponible dans la barre de commande, fluide, sans grande zone vide artificielle ; le minuteur et les contrôles ne sont pas écrasés. Garder l'historique glissant, le comportement silence et reduced-motion, sans signal inventé.
+- Pendant l'écoute, rendre Arrêter et Envoyer disponibles simultanément sous réserve des états/verrouillages réels. Annuler abandonne la dictée de session et restaure le brouillon de départ ; ne supprime pas les pièces jointes déjà sélectionnées. La bascule masque la transcription (chevron bas quand visible), la réaffiche (chevron haut quand masquée), sans interrompre la capture. Libellés accessibles, état déplié/replié explicite.
+- Arrêter = finaliser et restituer le brouillon éditable, sans envoi. Envoyer = intention explicite de finaliser ET d'envoyer, sans devoir cliquer auparavant sur Arrêter.
+- Pour Envoyer : terminer la capture, drainer les derniers segments audio, obtenir et réconcilier la transcription finale avec le texte préexistant et les corrections manuelles, préserver les pièces jointes E1 et soumettre exactement une fois le message finalisé selon le chemin d'envoi canonique. Ne jamais envoyer une valeur provisoire/obsolète ; un verrou, une demande non admissible, une finalisation échouée, partielle ou ambiguë ne doit pas engendrer un envoi automatique. Conserver le brouillon et les pièces jointes, signaler le problème ; le Pilote peut vérifier/corriger puis envoyer explicitement. Les doubles clics et courses arrêt/envoi ne créent pas un second message ; en cas d'incertitude d'envoi, réconcilier selon les protections existantes avant tout rejeu. Les états de connexion/finalisation empêchent les commandes incompatibles ; ne pas réactiver Enter du compositeur pendant la dictée pour envoyer un provisoire.
+- Harmoniser le contour de focus du champ avec les tokens Studio sans supprimer la visibilité du focus clavier. Le texte long reste éditable et défilable dans le champ sans masquer le fil ou les commandes.
+
+Amendement fonctionnel ciblé du contrat dictée du 27/11 : l'indisponibilité historique d'Envoyer pendant l'écoute et la géométrie fixe des 36 barres sont les deux règles à faire évoluer, avec la convention du chevron. Le reste des invariants de brouillon/finalisation reste applicable. Synchroniser les contrats spécifiques au moment de la construction, sans modifier ceux-ci lors de cette publication documentaire. Référence ChatGPT de Morris : comportement (arrêter ou envoyer), pas reproduction de son interface ; conserver le style Studio.
+
+### 6.5 Journal — décisions
+
+Ajouter deux filtres indépendants et cumulables (type de décision, état de décision) avec la recherche texte. Par défaut « Tous les types » / « Tous les états », reset des filtres et de la recherche, état vide compréhensible. Utiliser la nomenclature canonique et les états métier présentés (ex. mandat consommé, en vigueur), pas de nouvelle classification ou mutation D6. Les types et états réellement disponibles déterminent les valeurs de filtrage.
+
+Corriger la recherche : une carte peut afficher « Autorisation de réalisation — Définir le socle opérationnel minimal d’Atlas » via le titre de contrat/projection éditoriale alors que le filtre actuel n'inspecte que l'énoncé et l'explication. Rechercher au minimum le titre réellement affiché (y compris titres de mandat/publication projetés et anciens titres), le résumé présenté, l'énoncé officiel et l'explication enregistrée. Insensible à la casse et aux accents ; critères combinés avec les filtres. Rechercher sur la collection autorisée du projet, pas uniquement les lignes visibles ou une page silencieusement tronquée ; préserver ordre et accès aux détails. Pas d'appel à Nora, de coût cognitif ni de recherche dans le contenu des sources liées par simple filtre. Vérifier les usages du service de recherche et éviter une divergence de projection dans le parcours UI ; ne pas élargir les outils cognitifs par défaut. L'affichage, les filtres et la recherche n'altèrent pas les décisions. L'onglet Sujets reste inchangé hors shell transversal.
+
+### 6.6 Rail de navigation, bibliothèque et cohérence des surfaces
+
+- Remplacer les glyphes Unicode ambigus/dupliqués par une famille de pictogrammes homogène et sémantique (style trait, taille et épaisseur cohérentes), avec libellés accessibles, état sélectionné et focus. Réemploi des ressources adéquates, une seule grammaire d'icônes ; le choix final des assets et leur implémentation restent au contrat technique.
+- Sémantique validée : Travail (conversation), Projet (vue d'ensemble), Journal (livre/journal), Trajectoire (parcours), Documents (fichiers), Sources Git (branche), Exécution (lancer/suivre), Résultats & preuves (liste/preuves). Conserver l'ordre, les groupes, les routes, les droits et les variantes du shell.
+- Renommer le libellé de navigation « Documents Nora » en « Documents » puisque la Bibliothèque du projet héberge deux onglets : Documents Nora (par défaut, D4) et Sources importées (E1), même grammaire visuelle que Journal Sujets / Décisions. Conserver la liste et l'inspection existantes ; les sources importées n'acquièrent pas de statut/révision de document Nora par leur présence dans la bibliothèque. Mettre la vue Projet (« Documents du projet » et compteurs) en cohérence avec E1 sans confondre les familles ni compter une pièce deux fois. Pas de nouvelle rubrique de navigation principale.
+
+### 6.7 Shell partagé — scroll, responsive et zoom (arbitrage Morris)
+
+**Deux niveaux distincts, pas une exigence de refonte responsive à 200 %.**
+
+- **Zone nominale 75 % à 150 % inclus :** présentation adaptée à l'espace réellement disponible, cohérente, lisible, proportions et navigation maîtrisées. Réorganiser cartes, barres de commandes, rails, panneaux et champs là où nécessaire ; aucun chevauchement ni action masquée/inatteignable. Un tableau ou document large peut conserver son défilement horizontal justifié.
+- **Hors de cette zone — notamment zoom 200 % :** pas de garantie de présentation parfaitement redistribuée ni d'optimisation graphique pour chaque niveau de zoom. En revanche, tous les contenus, commandes et voies de navigation autorisés doivent rester atteignables et utilisables. Quand la largeur ne suffit pas, autoriser un défilement horizontal effectif jusqu'au bord droit (et retour à gauche), de préférence dans la zone ou le conteneur pertinent, sinon la zone de contenu générale. Ne pas masquer les débordements avec un `overflow-x: hidden/clip` empêchant l'accès. Le défilement vertical reste utilisable ; aucun élément bloqué par un rail, un bandeau, un menu ou un compositeur. Cette exigence vaut également pour un fort dézoom ; aucun redimensionnement de texte forcé pour simuler l'adaptation.
+- Le comportement dépend de la largeur/hauteur disponible et des contraintes de contenu, pas de règles CSS spécifiques à des pourcentages de zoom. Tester fenêtres desktop usuelles, intermédiaires et étroites, zoom navigateur réel sur un ensemble représentatif (75/100/125/150 %, 200 % en mode accès minimum ; dézoom supplémentaire si disponible), sans assimiler un changement de viewport à une preuve du zoom réel. Pas de nouvelle exigence d'optimisation mobile exhaustive ; préserver les obligations existantes de navigation mobile/clavier et permettre d'atteindre les quatre accès directs actuellement manquants à 390 px.
+- Bandeau supérieur du shell (fil d'Ariane) fixe, opaque, avec ordre de superposition et zone de défilement cohérents ; le contenu ne passe ni au-dessus ni visiblement à travers. Rail de gauche stable et accessible, éventuellement compact à faible largeur. Le contexte droit peut se réorganiser/replier à condition d'être accessible. Ne pas rendre tous les en-têtes de page fixes sans besoin : laisser le contenu de Sources Git défiler normalement sous le bandeau. Vérifier portefeuille, projet, journal, trajectoire, documents, Git, exécution, résultats/preuves et paramètres ; conserver la lisibilité et le focus des commandes du compositeur/visionneuses.
+- Cas de réception concret : capture Morris Portefeuille à 200 %, barre « Mes espaces » / filtre / tri coupée à droite. À 200 %, l'utilisateur doit pouvoir accéder effectivement au tri et aux autres contrôles situés hors écran, notamment par scroll gauche-droite si nécessaire ; le rendu compact parfait n'est pas exigé.
+
+### 6.8 Périmètre et impacts
+
+| Surface | IN E2 |
+| --- | --- |
+| Portefeuille | Menu contextuel, état de déclencheur/ligne, comportement transversal du shell. |
+| Travail et sas | Compositeur partagé, dictée, contexte du projet et repères pour Travail. |
+| Projet | Cohérence documentaire E1 et contrôles transversaux. |
+| Journal | Recherche et filtres Décisions ; Sujets sans évolution métier. |
+| Documents | Onglets et pictogrammes E1, navigation et cohérence de la bibliothèque. |
+| Sources Git | Bandeau/scroll, navigation et contrôles transversaux ; aucun changement métier Git. |
+| Trajectoire, Exécution, Résultats & preuves | Préserver le fonctionnement et la présentation hors corrections transversales. |
+| Shell / paramètres | Pictogrammes pertinents, accessibilité et qualification d'affichage ; E3/E4 traitent identité/installation séparément. |
+
+Autres finitions mineures uniquement lorsqu'un défaut concret est constaté et borné dans le périmètre validé ; signaler les nouveautés hors mandat pour arbitrage Morris. Blast radius prévisible : styles, composants shell et portfolio, Journal/projections, compositeur et chaîne nominale d'envoi, intégration E1. Pas de changement attendu du modèle métier ou du schéma pour E2 seul ; si une dépendance technique impose autre chose, requalifier avant mandat. Contrats, fichiers, régressions et impacts exacts à préciser avec E1–E4 au contrat technique intégré. Mise à jour des références UX spécifiques en construction au même lot. Pas de modification des règles de décision, du fournisseur dictée, de Git ou des droits sous prétexte de finition.
+
+### 6.9 Matrice d'acceptation cible
+
+Tests ci-dessous **NOT RUN**. Qualification ciblée sur le candidat réel DEV/RECETTE, preuves déterministes et navigateur distinctes ; la capture ne prouve pas une mutation ou la dictée LIVE. Réutiliser la CI canonique et compléter seulement les parcours/contrôles pertinents. Pas de seuil global de diff image improvisé.
+
+| Cas | Oracle minimal | Preuve cible |
+| --- | --- | --- |
+| Menus portefeuille | Listes courtes/longues, mode liste/cartes, ouverture près des bords, clic extérieur, déclencheur, Échap, clavier, vrai contrôle externe ; un seul menu, bon objet, pas d'effet implicite. Confirmations existantes inchangées. | BROWSER + DET |
+| Rail / repères / contexte | Icônes différenciées, labels et destination corrects, cycle/état français et orientation retenue/envisagée fidèle ; titre long identifiable, version conservée, aucun faux repère, toutes rubriques atteignables à faible largeur. | DET + BROWSER |
+| Dictée — onde et bascule | Signal réel occupe la largeur, temps/actions accessibles ; texte visible par défaut, chevrons conformes, masquage sans arrêter ni perdre la capture. | DET + BROWSER + observation dictée réelle |
+| Dictée — Arrêter / Envoyer | Arrêt restitue le brouillon sans message ; envoi direct finalise puis soumet un seul message complet, dernier segment et corrections conservés, pièces E1 intactes ; sas et Travail. | DET/INTEGRATION + BROWSER + LIVE ciblé |
+| Dictée — dégradé et concurrence | Annulation, refus micro, échec/partiel, texte vide, verrou, double clic ou arrêt/envoi concurrent, reprise après erreur/ACK incertain : brouillon préservé selon action, aucun envoi automatique invalide ou dupliqué. | DET/INTEGRATION + BROWSER |
+| Recherche décisions | « autorisation » et « socle operationnel » retrouvent le titre Atlas projeté ; recherche résumé/énoncé/explication, accents/casse, recherche + type + état, reset et zéro résultat. Collection autorisée uniquement ; zéro action métier/cognitive. | DET/INTEGRATION + BROWSER |
+| Bibliothèque | Onglets E1 lisibles dans le style du Journal, navigation « Documents », sélection/détail, distinction et compteurs cohérents ; non-régression D4. | BROWSER + INTEGRATION E1 |
+| Affichage nominal | 75–150 %, fenêtres représentatives : pas de collision, tronquage irréversible, commande inaccessible ; long texte/tableau/fil de discussion, menus/visionneuses et focus. | BROWSER, captures |
+| Accès hors nominal / 200 % | Reproduire Portefeuille Morris ; tri et contrôles hors largeur atteignables par scroll horizontal si besoin, vertical intact ; vérifier surfaces et navigation directe, fermeture des overlays, pas de contenu perdu. Aucun critère d'esthétique responsive parfaite hors nominal. | BROWSER, captures et preuve d'accès effectif |
+| Scroll shell / non-régression | Bandeau fixe opaque, pas de contenu au-dessus ou à travers, Git/Portefeuille/Trajectoire et autres surfaces ; pas de rupture de navigation, état projet, routes et fonctionnalités existantes. | CI + BROWSER |
+
 
 ## 7. E3 — Identité utilisateur (section à concevoir)
 
@@ -157,6 +245,6 @@ Besoins Morris : intégration GitHub utilisable par plusieurs personnes, non dé
 ## 9. Gates et prochaine étape
 
 1. Cadrage E1 validé en contenu par Morris dans ses échanges du 27/12 : source durable et mobilisable, capitalisation des sujets/décisions, formats étendus dont Office historiques, OpenDocument et textes/code génériques, PostgreSQL, suppression définitive des sources sans suppression des objets métier, onglets et pictogrammes, lecture progressive productive. Consolidation et publication du présent document expressément autorisées. Les décisions structurantes ou techniques non arbitrées sont distinguées ci-dessus.
-2. **Prochaine étape : conception E2 avec Morris**, puis E3/E4 et consolidation du contrat technique intégré. Ne pas ouvrir un mini-chantier technique E1 seul par défaut ; le macro-lot conserve un responsable d'intégration, des preuves communes et un gate de sortie cohérent.
+2. E2 validé en contenu par Morris le 27/12, y compris les observations complémentaires et l'arbitrage 75–150 % nominal / accès garanti en dehors de la plage, notamment à 200 % avec scroll horizontal si nécessaire. GO de consolidation et publication de ce seul dossier sur la branche documentaire existante (pas de PR/merge). **Prochaine étape : conception E3 avec Morris**, puis E4 et consolidation du contrat technique intégré. Ne pas ouvrir de mini-chantier technique E1/E2 seul par défaut ; le macro-lot conserve un responsable d'intégration, des preuves communes et un gate de sortie cohérent.
 3. Revue du dossier complet, validation explicite du contenu fonctionnel/UX/technique, mandat Cursor distinct conforme SFIA v2.6 après pré-check Git ; contrat détaillé, STOP, tests, baselines, Review Pack et handoff. No build GO à ce stade.
 4. Qualification DEV, revue indépendante, livraison RECETTE autorisée, recette Morris et intégration Git sous décisions distinctes ; aucune clôture ML5, R6, release, STABLE ou adoption automatique. Préserver les réserves existantes.
