@@ -45,6 +45,7 @@ export async function replaceDerivedChunksPg(input: {
     await tx`
       DELETE FROM derived_embedding_chunks
       WHERE project_id = ${input.projectId}
+        AND source_kind <> 'imported_source'
     `;
     for (const e of input.entries) {
       const vector = input.vectors.get(e.sourceId);
@@ -59,7 +60,7 @@ export async function replaceDerivedChunksPg(input: {
         ) VALUES (
           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15,now()
         )
-        ON CONFLICT (project_id, source_id, content_fingerprint, model)
+        ON CONFLICT ((COALESCE(project_id, '')), preparation_id, source_id, content_fingerprint, model)
         DO UPDATE SET
           vector_json = EXCLUDED.vector_json,
           text_excerpt = EXCLUDED.text_excerpt,
@@ -131,7 +132,7 @@ export async function upsertDerivedChunkPg(input: {
       ) VALUES (
         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15,now()
       )
-      ON CONFLICT (project_id, source_id, content_fingerprint, model)
+      ON CONFLICT ((COALESCE(project_id, '')), preparation_id, source_id, content_fingerprint, model)
       DO UPDATE SET
         vector_json = EXCLUDED.vector_json,
         text_excerpt = EXCLUDED.text_excerpt,

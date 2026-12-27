@@ -23,7 +23,7 @@ function familyGlyph(family: string) {
   return "FIC";
 }
 
-export function ImportedSourcesLibrary(props: { preparationId: string }) {
+export function ImportedSourcesLibrary(props: { preparationId: string; initialSourceId?: string | null }) {
   const [sources, setSources] = useState<SourceItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<string>("");
@@ -42,6 +42,10 @@ export function ImportedSourcesLibrary(props: { preparationId: string }) {
     const timer = setInterval(() => void reload(), 4000);
     return () => clearInterval(timer);
   }, [props.preparationId]);
+
+  useEffect(() => {
+    if (props.initialSourceId) void openSource(props.initialSourceId);
+  }, [props.initialSourceId]);
 
   async function openSource(id: string) {
     setSelectedId(id);

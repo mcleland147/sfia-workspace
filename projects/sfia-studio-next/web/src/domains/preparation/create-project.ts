@@ -249,6 +249,12 @@ export async function createProjectCommand(input: CreateProjectInput): Promise<C
         .update(importedSources)
         .set({ projectId, updatedAt: now })
         .where(eq(importedSources.preparationId, input.preparationId));
+      await tx.execute(sql`
+        UPDATE derived_embedding_chunks
+        SET project_id = ${projectId}, updated_at = now()
+        WHERE preparation_id = ${input.preparationId}
+          AND source_kind = 'imported_source'
+      `);
 
       // Record command AFTER mutations but still inside TX. Unique violation / fingerprint
       // mismatch must ROLLBACK — never return CONFLICT after orphan inserts.

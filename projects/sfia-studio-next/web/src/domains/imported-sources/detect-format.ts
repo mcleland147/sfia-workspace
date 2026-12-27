@@ -61,9 +61,36 @@ function decodePreview(bytes: Uint8Array): string {
   return Buffer.from(bytes.subarray(0, Math.min(bytes.length, 4096))).toString("utf8");
 }
 
+function zipExceedsLimits(bytes: Uint8Array): boolean {
+  const buf = Buffer.from(bytes);
+  let offset = 0;
+  let entries = 0;
+  let uncompressed = 0;
+  while (offset + 30 <= buf.length) {
+    if (buf.readUInt32LE(offset) !== 0x04034b50) break;
+    entries += 1;
+    uncompressed += buf.readUInt32LE(offset + 22);
+    const nameLen = buf.readUInt16LE(offset + 26);
+    const extraLen = buf.readUInt16LE(offset + 28);
+    const compressed = buf.readUInt32LE(offset + 18);
+    offset += 30 + nameLen + extraLen + compressed;
+    if (entries > 4_000 || uncompressed > 80 * 1024 * 1024) return true;
+  }
+  return false;
+}
+
 function zipFamily(bytes: Uint8Array, filename: string): FormatDetection | null {
   if (!startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]) && !startsWith(bytes, [0x50, 0x4b, 0x05, 0x06])) {
     return null;
+  }
+  if (zipExceedsLimits(bytes)) {
+    return {
+      family: "UNSUPPORTED",
+      mediaType: "application/zip",
+      supported: false,
+      refusalCode: "LIMIT",
+      reason: "Limite de traitement atteinte.",
+    };
   }
   const preview = Buffer.from(bytes.subarray(0, Math.min(bytes.length, 64_000))).toString("latin1");
   if (preview.includes("word/") || preview.includes("wordprocessingml")) {

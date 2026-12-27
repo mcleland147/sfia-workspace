@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 27/12/2026 — consolidation technique E1-A
+## ÉTAT COURANT — 28/12/2026 — candidat DEV E1 complet A+B
+
+MACRO-LOT E1 NOT ACCEPTED. Continuité cognitive des sources importées et sécurisation résiduelle E1-A. Schéma 035. CI 44/44, build, navigateur 2/2. Restore opérationnel isolé. Worker `--network none`. RECETTE inchangée `N89uatYhPfyfysTE5FbWT`. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — consolidation technique E1-A
 
 MACRO-LOT E1-A NOT ACCEPTED. Consolidation des anomalies E-ANO-001 à E-ANO-007. CI 42/42, build, navigateur 2/2. Restore isolé sans réexposition. DEV build `ldIoOhlRoE9JBsauQXelp`. RECETTE inchangée `N89uatYhPfyfysTE5FbWT`. E1-B non commencé. NO RELEASE. NOT ADOPTED.
 

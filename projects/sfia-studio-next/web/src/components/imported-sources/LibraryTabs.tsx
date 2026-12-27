@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { ImportedSourcesLibrary } from "./ImportedSourcesLibrary";
 
 export function LibraryTabs(props: { preparationId: string | null; documents: ReactNode }) {
-  const [tab, setTab] = useState<"nora" | "imported">("nora");
+  const params = useSearchParams();
+  const requestedSource = params.get("importedSource");
+  const [tab, setTab] = useState<"nora" | "imported">(requestedSource ? "imported" : "nora");
+  const initialSourceId = useMemo(() => requestedSource, [requestedSource]);
   return (
     <div data-testid="document-library-tabs">
       <div className="journal-tabs" role="tablist" data-testid="library-tabs">
@@ -31,7 +35,7 @@ export function LibraryTabs(props: { preparationId: string | null; documents: Re
       </div>
       {tab === "nora" ? props.documents : null}
       {tab === "imported" && props.preparationId ? (
-        <ImportedSourcesLibrary preparationId={props.preparationId} />
+        <ImportedSourcesLibrary preparationId={props.preparationId} initialSourceId={initialSourceId} />
       ) : null}
     </div>
   );

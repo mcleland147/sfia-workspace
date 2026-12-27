@@ -54,7 +54,7 @@ export async function purgeExpiredImportedUploads() {
     .delete(importedSourceUploads)
     .where(
       and(
-        inArray(importedSourceUploads.status, ["ABANDONED", "REFUSED", "CONSUMED"]),
+        inArray(importedSourceUploads.status, ["ABANDONED", "REFUSED"]),
         lt(importedSourceUploads.expiresAt, now),
       ),
     );
@@ -234,8 +234,29 @@ export async function admitImportedSourcesInTurn(input: {
   uploads: ResolvedUpload[];
 }) {
   const created: string[] = [];
+  const uploadIds = input.uploads.map((upload) => upload.id);
   await db.transaction(async (tx) => {
-    for (const [index, upload] of input.uploads.entries()) {
+    for (const [index, requested] of input.uploads.entries()) {
+      const locked = await tx
+        .select()
+        .from(importedSourceUploads)
+        .where(
+          and(
+            eq(importedSourceUploads.id, requested.id),
+            eq(importedSourceUploads.ownerPilotId, input.pilotId),
+            eq(importedSourceUploads.preparationId, input.preparationId),
+          ),
+        )
+        .for("update")
+        .limit(1);
+      const upload = locked[0];
+      if (!upload) continue;
+      const deletedUpload = await tx
+        .select({ sourceId: importedSourceDeletions.sourceId })
+        .from(importedSourceDeletions)
+        .where(eq(importedSourceDeletions.originUploadId, upload.id))
+        .limit(1);
+      if (deletedUpload[0]) continue;
       const existing = await tx
         .select({ id: importedSources.id })
         .from(importedSources)
@@ -248,7 +269,7 @@ export async function admitImportedSourcesInTurn(input: {
       if (upload.status === "CONSUMED") {
         continue;
       }
-      if (!upload.stagingBytes) {
+      if (upload.status !== "STAGED" || !upload.stagingBytes || upload.expiresAt.getTime() < Date.now()) {
         throw new StudioError("INVALID_REQUEST", "Fichier illisible.");
       }
       const sourceId = newId("src");
@@ -301,6 +322,7 @@ export async function admitImportedSourcesInTurn(input: {
 }
 
 export async function listImportedSources(pilotId: string, preparationId: string): Promise<ImportedSourceInventoryItem[]> {
+  await reapplyImportedSourceDeletions();
   await assertPreparationOwner(pilotId, preparationId);
   const rows = await db
     .select({
@@ -446,9 +468,16 @@ async function persistExtraction(
       .select()
       .from(importedSourceJobs)
       .where(and(eq(importedSourceJobs.id, jobId), eq(importedSourceJobs.leaseOwner, leaseOwner)))
+      .for("update")
       .limit(1);
     if (!jobs[0] || jobs[0].status !== "RUNNING") return false;
-    const current = await tx.select().from(importedSources).where(eq(importedSources.id, sourceId)).limit(1);
+    if (jobs[0].leaseExpiresAt && jobs[0].leaseExpiresAt.getTime() < Date.now()) return false;
+    const current = await tx
+      .select()
+      .from(importedSources)
+      .where(eq(importedSources.id, sourceId))
+      .for("update")
+      .limit(1);
     if (!current[0] || current[0].extractionVersion !== extractionVersion) return false;
     const deleted = await tx
       .select({ sourceId: importedSourceDeletions.sourceId })
@@ -486,9 +515,77 @@ async function persistExtraction(
 }
 
 function inlineExtractionAllowed() {
-  if (process.env.SFIA_EXTRACTION_INLINE !== "1") return false;
-  if (process.env.SFIA_EXTRACTION_ALLOW_INLINE === "1") return true;
-  return process.env.VITEST === "true" || (process.env.STUDIO_LANE ?? "") === "CI";
+  return process.env.VITEST === "true" && process.env.SFIA_EXTRACTION_INLINE === "1";
+}
+
+function multipartBody(filename: string, bytes: Buffer) {
+  const boundary = `----sfia${Date.now()}`;
+  const safe = filename.replace(/"/g, "");
+  const head = Buffer.from(
+    `--${boundary}\r\nContent-Disposition: form-data; name="filename"\r\n\r\n${safe}\r\n` +
+      `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${safe}"\r\n` +
+      `Content-Type: application/octet-stream\r\n\r\n`,
+  );
+  const tail = Buffer.from(`\r\n--${boundary}--\r\n`);
+  return {
+    body: Buffer.concat([head, bytes, tail]),
+    contentType: `multipart/form-data; boundary=${boundary}`,
+  };
+}
+
+async function postWorkerExtract(bytes: Buffer, filename: string, timeoutMs: number): Promise<ExtractionResult> {
+  const container = (process.env.SFIA_EXTRACTION_CONTAINER ?? "").trim();
+  if (container) {
+    const { spawn } = await import("node:child_process");
+    const stdout = await new Promise<string>((resolve, reject) => {
+      const child = spawn(
+        "docker",
+        [
+          "exec",
+          "-i",
+          "-e",
+          `SFIA_EXTRACT_FILENAME_B64=${Buffer.from(filename, "utf8").toString("base64")}`,
+          container,
+          "npx",
+          "tsx",
+          "scripts/extract-stdin.ts",
+        ],
+        { stdio: ["pipe", "pipe", "pipe"] },
+      );
+      const chunks: Buffer[] = [];
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        reject(new Error("TIMEOUT"));
+      }, timeoutMs);
+      child.stdout.on("data", (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+      child.on("error", (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+      child.on("close", () => {
+        clearTimeout(timer);
+        resolve(Buffer.concat(chunks).toString("utf8"));
+      });
+      child.stdin.end(bytes);
+    });
+    return JSON.parse(stdout) as ExtractionResult;
+  }
+  const packed = multipartBody(filename, bytes);
+  const limits = importedSourceLimits();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${limits.workerUrl}/v1/extract`, {
+      method: "POST",
+      headers: { "content-type": packed.contentType },
+      body: packed.body,
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error("WORKER");
+    return (await res.json()) as ExtractionResult;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function runExtraction(bytes: Buffer, filename: string): Promise<ExtractionResult> {
@@ -496,30 +593,8 @@ async function runExtraction(bytes: Buffer, filename: string): Promise<Extractio
   if (inlineExtractionAllowed()) {
     return extractImportedBytes(bytes, filename);
   }
-  const form = new FormData();
-  form.set("filename", filename);
-  form.set("file", new Blob([new Uint8Array(bytes)]), filename);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), limits.extractionTimeoutMs);
   try {
-    const res = await fetch(`${limits.workerUrl}/v1/extract`, {
-      method: "POST",
-      body: form,
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      return {
-        status: "FAILED",
-        coverage: "NONE",
-        family: "UNSUPPORTED",
-        mediaType: "application/octet-stream",
-        fragments: [],
-        errorCode: "RETRY",
-        errorMessage: "Traitement à reprendre.",
-        reader: "worker",
-      };
-    }
-    return (await res.json()) as ExtractionResult;
+    return await postWorkerExtract(bytes, filename, limits.extractionTimeoutMs);
   } catch {
     return {
       status: "FAILED",
@@ -531,8 +606,6 @@ async function runExtraction(bytes: Buffer, filename: string): Promise<Extractio
       errorMessage: "Traitement à reprendre.",
       reader: "worker",
     };
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -583,13 +656,24 @@ async function processOneJob(job: { id: string; source_id: string }, leaseOwner:
       .where(and(eq(importedSourceJobs.id, job.id), eq(importedSourceJobs.leaseOwner, leaseOwner)));
     return;
   }
-  await sql`
-    UPDATE imported_source_jobs
-    SET lease_expires_at = now() + interval '4 minutes', updated_at = now()
-    WHERE id = ${job.id} AND lease_owner = ${leaseOwner}
-  `;
-  const result = await runExtraction(originals[0].bytes as Buffer, source.originalFilename);
+  const heartbeat = setInterval(() => {
+    void sql`
+      UPDATE imported_source_jobs
+      SET lease_expires_at = now() + interval '4 minutes', updated_at = now()
+      WHERE id = ${job.id} AND lease_owner = ${leaseOwner} AND status = 'RUNNING'
+    `;
+  }, 30_000);
+  let result: ExtractionResult;
+  try {
+    result = await runExtraction(originals[0].bytes as Buffer, source.originalFilename);
+  } finally {
+    clearInterval(heartbeat);
+  }
   const persisted = await persistExtraction(source.id, source.extractionVersion, job.id, leaseOwner, result);
+  if (persisted && result.status !== "FAILED") {
+    const { indexImportedSource } = await import("./cognitive-index");
+    await indexImportedSource(source.id).catch(() => undefined);
+  }
   await db
     .update(importedSourceJobs)
     .set({
@@ -614,29 +698,54 @@ export async function processImportedSourceJobs(limit = 1) {
 
 export async function drainImportedSourceJobs(maxJobs = 32) {
   let total = 0;
-  while (total < maxJobs) {
+  const deadline = Date.now() + 120_000;
+  while (total < maxJobs && Date.now() < deadline) {
     const n = await processImportedSourceJobs(1);
-    if (n === 0) break;
-    total += n;
+    if (n > 0) {
+      total += n;
+      continue;
+    }
+    const pending = await sql`
+      SELECT count(*)::int AS n
+      FROM imported_source_jobs
+      WHERE status IN ('QUEUED', 'RUNNING')
+    `;
+    if (Number((pending as unknown as Array<{ n: number }>)[0]?.n ?? 0) === 0) break;
+    await new Promise((resolve) => setTimeout(resolve, 250));
   }
   return total;
 }
 
 export async function retryImportedSourceExtraction(pilotId: string, preparationId: string, sourceId: string) {
   const source = await getImportedSourceForScope(pilotId, preparationId, sourceId);
-  await db
-    .update(importedSources)
-    .set({
-      status: "ADMITTED",
-      extractionVersion: source.extractionVersion + 1,
-      userStatusLabel: userFacingStatus("ADMITTED", "NONE"),
-      updatedAt: new Date(),
-    })
-    .where(eq(importedSources.id, source.id));
-  await db.insert(importedSourceJobs).values({
-    id: newId("job"),
-    sourceId: source.id,
-    status: "QUEUED",
+  await db.transaction(async (tx) => {
+    const locked = await tx
+      .select()
+      .from(importedSources)
+      .where(eq(importedSources.id, source.id))
+      .for("update")
+      .limit(1);
+    if (!locked[0]) throw new StudioError("NOT_FOUND", "Source introuvable");
+    await tx.delete(importedSourceFragments).where(eq(importedSourceFragments.sourceId, source.id));
+    await tx
+      .update(importedSourceJobs)
+      .set({ status: "CANCELLED", updatedAt: new Date() })
+      .where(and(eq(importedSourceJobs.sourceId, source.id), inArray(importedSourceJobs.status, ["QUEUED", "RUNNING"])));
+    await tx
+      .update(importedSources)
+      .set({
+        status: "ADMITTED",
+        coverage: "NONE",
+        extractionVersion: locked[0].extractionVersion + 1,
+        userStatusLabel: userFacingStatus("ADMITTED", "NONE"),
+        updatedAt: new Date(),
+      })
+      .where(eq(importedSources.id, source.id));
+    await tx.insert(importedSourceJobs).values({
+      id: newId("job"),
+      sourceId: source.id,
+      status: "QUEUED",
+    });
   });
   void drainImportedSourceJobs().catch(() => undefined);
 }
@@ -652,6 +761,14 @@ async function purgeSourceRows(sourceId: string) {
 export async function deleteImportedSource(pilotId: string, preparationId: string, sourceId: string) {
   const source = await getImportedSourceForScope(pilotId, preparationId, sourceId);
   const deletedAt = new Date();
+  await appendDeletionLedger({
+    sourceId: source.id,
+    ownerPilotId: source.ownerPilotId,
+    preparationId: source.preparationId,
+    contentSha256: source.contentSha256,
+    originUploadId: source.originUploadId,
+    deletedAt: deletedAt.toISOString(),
+  });
   await db.transaction(async (tx) => {
     await tx
       .insert(importedSourceDeletions)
@@ -660,6 +777,7 @@ export async function deleteImportedSource(pilotId: string, preparationId: strin
         ownerPilotId: source.ownerPilotId,
         preparationId: source.preparationId,
         contentSha256: source.contentSha256,
+        originUploadId: source.originUploadId,
         deletedAt,
       })
       .onConflictDoNothing();
@@ -669,13 +787,8 @@ export async function deleteImportedSource(pilotId: string, preparationId: strin
     await tx.delete(importedSourceOriginals).where(eq(importedSourceOriginals.sourceId, source.id));
     await tx.delete(importedSources).where(eq(importedSources.id, source.id));
   });
-  await appendDeletionLedger({
-    sourceId: source.id,
-    ownerPilotId: source.ownerPilotId,
-    preparationId: source.preparationId,
-    contentSha256: source.contentSha256,
-    deletedAt: deletedAt.toISOString(),
-  });
+  const { purgeImportedSourceProjection } = await import("./cognitive-index");
+  await purgeImportedSourceProjection(source.id).catch(() => undefined);
 }
 
 export async function attachImportedSourcesToProject(preparationId: string, projectId: string) {

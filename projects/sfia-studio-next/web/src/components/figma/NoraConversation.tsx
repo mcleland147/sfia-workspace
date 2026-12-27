@@ -291,7 +291,10 @@ export function NoraConversation(props: {
                   <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
                     {m.importedSources.map((source) => (
                       <li key={source.sourceId}>
-                        <a href={`?surface=document`} data-source-id={source.sourceId}>
+                        <a
+                          href={`?surface=document&importedSource=${encodeURIComponent(source.sourceId)}`}
+                          data-source-id={source.sourceId}
+                        >
                           {source.filename}
                         </a>
                         <span>{source.userStatusLabel}</span>

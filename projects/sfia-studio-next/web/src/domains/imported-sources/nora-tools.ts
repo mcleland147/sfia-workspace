@@ -45,10 +45,9 @@ export async function buildNoraImportedSourceTools(scope: D4ToolScope) {
           expectedSha256: args.expectedSha256 ?? undefined,
           remainingChars: scope.budget.remainingChars,
         });
-        if (result.page && "ok" in result.page && result.page.ok) {
-          scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - result.page.charsReturned);
-          scope.budget.remainingCalls = Math.max(0, scope.budget.remainingCalls - 1);
-        }
+        scope.budget.remainingCalls = Math.max(0, scope.budget.remainingCalls - 1);
+        const charged = JSON.stringify(result).length;
+        scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - charged);
         return result;
       },
     }),

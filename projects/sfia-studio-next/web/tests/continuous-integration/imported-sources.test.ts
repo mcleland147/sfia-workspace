@@ -64,8 +64,6 @@ async function admitFiles(owner: string, preparationId: string, files: Array<{ n
 
 describe("imported sources", () => {
   it("stages, admits, extracts, isolates and hard-deletes a text source", async () => {
-    process.env.SFIA_EXTRACTION_INLINE = "1";
-    process.env.SFIA_EXTRACTION_ALLOW_INLINE = "1";
     const owner = await pilot("Pilote import");
     const other = await pilot("Pilote autre");
     const preparation = await openOrCreatePreparation(owner);
@@ -86,6 +84,7 @@ describe("imported sources", () => {
 
     const inventory = await listImportedSources(owner, preparation.id);
     expect(inventory).toHaveLength(1);
+    expect(inventory[0]?.status).toBe("AVAILABLE");
     expect(JSON.stringify(inventory[0])).not.toMatch(/Exigence Atlas/);
 
     const read = await readImportedSourceText({
@@ -114,8 +113,6 @@ describe("imported sources", () => {
   });
 
   it("re-resolves consumed uploads for the same turn binding", async () => {
-    process.env.SFIA_EXTRACTION_INLINE = "1";
-    process.env.SFIA_EXTRACTION_ALLOW_INLINE = "1";
     const owner = await pilot("Pilote rejeu");
     const preparation = await openOrCreatePreparation(owner);
     const first = await admitFiles(owner, preparation.id, [{ name: "rejeu.txt", body: "contenu de rejeu" }]);
@@ -139,8 +136,6 @@ describe("imported sources", () => {
   });
 
   it("drains a ten-document batch", async () => {
-    process.env.SFIA_EXTRACTION_INLINE = "1";
-    process.env.SFIA_EXTRACTION_ALLOW_INLINE = "1";
     const owner = await pilot("Pilote lot");
     const preparation = await openOrCreatePreparation(owner);
     const files = Array.from({ length: 10 }, (_, i) => ({ name: `lot-${i}.txt`, body: `document ${i}` }));
@@ -160,5 +155,43 @@ describe("imported sources", () => {
     const extracted = await extractImportedBytes(Buffer.from("abc", "utf8"), "note.txt");
     expect(extracted.status).toBe("AVAILABLE");
     expect(extracted.coverage).toBe("COMPLETE");
+  });
+
+  it("finds an imported source by content beyond the filename", async () => {
+    const owner = await pilot("Pilote recherche");
+    const preparation = await openOrCreatePreparation(owner);
+    const admitted = await admitFiles(owner, preparation.id, [
+      { name: "pj-042.txt", body: "Le jalon Helios reste ouvert jusqu'a la recette." },
+    ]);
+    await drainImportedSourceJobs();
+    const { searchImportedSources } = await import("@/domains/imported-sources/cognitive-index");
+    const hits = await searchImportedSources({
+      pilotId: owner,
+      preparationId: preparation.id,
+      query: "Helios",
+    });
+    expect(hits.some((hit) => hit.id === admitted.ids[0] && hit.matchKind === "content")).toBe(true);
+  });
+
+  it("does not recreate a deleted source on replay of the same upload", async () => {
+    const owner = await pilot("Pilote suppression rejeu");
+    const preparation = await openOrCreatePreparation(owner);
+    const first = await admitFiles(owner, preparation.id, [{ name: "gone.txt", body: "a supprimer" }]);
+    await deleteImportedSource(owner, preparation.id, first.ids[0]!);
+    const replay = await resolveUploadsForTurn({
+      pilotId: owner,
+      preparationId: preparation.id,
+      sessionId: first.sessionId,
+      uploadIds: first.uploadIds,
+    });
+    const again = await admitImportedSourcesInTurn({
+      pilotId: owner,
+      preparationId: preparation.id,
+      projectId: null,
+      messageId: first.reserved.userMessageId,
+      uploads: [...replay.admitted, ...replay.replayable],
+    });
+    expect(again).toHaveLength(0);
+    expect(await listImportedSources(owner, preparation.id)).toHaveLength(0);
   });
 });

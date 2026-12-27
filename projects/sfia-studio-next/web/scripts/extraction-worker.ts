@@ -2,10 +2,15 @@
  * Isolated extraction worker. No database access, no Studio secrets.
  * Studio posts file bytes; the worker returns structured fragments.
  */
+import { unlinkSync } from "node:fs";
 import { createServer } from "node:http";
 import { extractImportedBytes } from "../src/domains/imported-sources/extract-pipeline";
 
+console.log = (...args: unknown[]) => {
+  console.error(...args);
+};
 const port = Number(process.env.SFIA_EXTRACTION_WORKER_PORT ?? 3410);
+const socketPath = (process.env.SFIA_EXTRACTION_SOCKET ?? "").trim();
 
 function readBody(req: import("node:http").IncomingMessage): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -68,6 +73,17 @@ const server = createServer(async (req, res) => {
   res.end();
 });
 
-server.listen(port, "0.0.0.0", () => {
-  process.stdout.write(`extraction-worker listening on ${port}\n`);
-});
+if (socketPath) {
+  try {
+    unlinkSync(socketPath);
+  } catch {
+    /* first start */
+  }
+  server.listen(socketPath, () => {
+    process.stdout.write(`extraction-worker listening on ${socketPath}\n`);
+  });
+} else {
+  server.listen(port, "0.0.0.0", () => {
+    process.stdout.write(`extraction-worker listening on ${port}\n`);
+  });
+}

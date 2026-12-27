@@ -1466,8 +1466,9 @@ export const importedSourceDeletions = pgTable("imported_source_deletions", {
   ownerPilotId: text("owner_pilot_id").notNull(),
   preparationId: text("preparation_id").notNull(),
   contentSha256: text("content_sha256").notNull(),
+  originUploadId: text("origin_upload_id"),
   deletedAt: timestamp("deleted_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 /** Declarative expected revision. It does not observe a live database. */
-export const schemaRevision = "034_imported_sources";
+export const schemaRevision = "035_imported_source_continuity";

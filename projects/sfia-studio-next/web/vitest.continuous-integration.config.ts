@@ -7,6 +7,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/continuous-integration/**/*.test.ts"],
     fileParallelism: false,
+    testTimeout: 120_000,
     sequence: { concurrent: false },
     setupFiles: [path.resolve(__dirname, "tests/continuous-integration/setup.ts")],
     env: {

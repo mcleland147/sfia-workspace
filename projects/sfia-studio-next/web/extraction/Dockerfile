@@ -15,6 +15,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY tsconfig.json ./
 COPY scripts/extraction-worker.ts ./scripts/extraction-worker.ts
+COPY scripts/extract-stdin.ts ./scripts/extract-stdin.ts
 COPY src ./src
 RUN chown -R node:node /app
 

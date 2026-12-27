@@ -136,10 +136,30 @@ async function extractPdf(bytes: Uint8Array): Promise<ExtractionResult> {
     locator: { page: page.pageNumber },
     text: page.text,
   }));
+  const emptyPages = fragments.filter((fragment) => !fragment.text.trim());
+  if (emptyPages.length > 0) {
+    const ocr = await ocrPdf(bytes);
+    if (ocr) {
+      const byPage = new Map(ocr.fragments.map((fragment) => [Number(fragment.locator.page), fragment]));
+      const merged = fragments.map((fragment) => {
+        if (fragment.text.trim()) return fragment;
+        return byPage.get(Number(fragment.locator.page)) ?? fragment;
+      });
+      const covered = merged.filter((fragment) => fragment.text.trim()).length;
+      const complete = covered === merged.length && result.pageCount === merged.length;
+      return {
+        status: complete ? "AVAILABLE" : "PARTIAL",
+        coverage: complete ? "COMPLETE" : "PARTIAL",
+        family: "PDF",
+        mediaType: "application/pdf",
+        fragments: merged,
+        reader: "pdfjs+ocr",
+        errorMessage: complete ? undefined : "Extraction partielle.",
+      };
+    }
+  }
   const textChars = fragments.reduce((n, f) => n + f.text.trim().length, 0);
   if (textChars === 0) {
-    const ocr = await ocrPdf(bytes);
-    if (ocr) return ocr;
     return {
       status: "PARTIAL",
       coverage: "PARTIAL",
@@ -151,7 +171,8 @@ async function extractPdf(bytes: Uint8Array): Promise<ExtractionResult> {
       reader: "pdfjs",
     };
   }
-  const partial = result.coverage === "PARTIAL" || result.pageCount > pages.length;
+  const partial =
+    result.coverage === "PARTIAL" || result.pageCount > pages.length || emptyPages.length > 0;
   return {
     status: partial ? "PARTIAL" : "AVAILABLE",
     coverage: partial ? "PARTIAL" : "COMPLETE",
@@ -159,6 +180,7 @@ async function extractPdf(bytes: Uint8Array): Promise<ExtractionResult> {
     mediaType: "application/pdf",
     fragments,
     reader: "pdfjs",
+    errorMessage: partial ? "Extraction partielle." : undefined,
   };
 }
 
@@ -329,19 +351,23 @@ async function extractWithLibreOffice(
     }
     const txtName = `${path.parse(input).name}.txt`;
     const clipped = clip(await readFile(path.join(dir, txtName), "utf8").catch(() => ""));
-    const locatorKind = family === "PRESENTATION" ? "slide" : "paragraph";
     const chunks = clipped.text.split(/\n{2,}/).map((chunk, index) => ({
-      locatorKind,
-      locator: family === "PRESENTATION" ? { slide: index + 1 } : { paragraph: index + 1 },
+      locatorKind: "paragraph",
+      locator: { paragraph: index + 1 },
       text: chunk.trim(),
     }));
     const honest = coverageFromText(clipped.text, clipped.clipped);
     return {
-      ...honest,
+      status: family === "PRESENTATION" ? "PARTIAL" : honest.status,
+      coverage: family === "PRESENTATION" ? "PARTIAL" : honest.coverage,
       family,
       mediaType,
-      fragments: chunks.length ? chunks : [{ locatorKind, locator: { paragraph: 1 }, text: "" }],
+      fragments: chunks.length ? chunks : [{ locatorKind: "paragraph", locator: { paragraph: 1 }, text: "" }],
       reader: "libreoffice",
+      errorMessage:
+        family === "PRESENTATION"
+          ? "Diapositives non identifiées ; extraction textuelle partielle."
+          : honest.errorMessage,
     };
   } finally {
     await rm(dir, { recursive: true, force: true });
