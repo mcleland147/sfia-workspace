@@ -2,7 +2,7 @@
 
 Date d'ouverture : 27/12/2026 (Europe/Paris)  
 Périmètre : ML5, dernier macro-lot de consolidation E envisagé par Morris, avant qualification de sortie.  
-État : **E1 ET E2 — CONTRATS FONCTIONNELS / VISUELS VALIDÉS EN CONTENU PAR MORRIS — PUBLICATION DOCUMENTAIRE AUTORISÉE — CONTRATS TECHNIQUES À FINALISER.** E3 et E4 restent à concevoir et arbitrer. **NO BUILD GO / NOT IMPLEMENTED / NOT ADOPTED.**
+État : **E1, E2 ET E3 — CONTRATS FONCTIONNELS / VISUELS VALIDÉS EN CONTENU PAR MORRIS — PUBLICATION DOCUMENTAIRE AUTORISÉE — CONTRATS TECHNIQUES À FINALISER.** E4 reste à concevoir et arbitrer. **NO BUILD GO / NOT IMPLEMENTED / NOT ADOPTED.**
 
 Morris arbitre et autorise ; ChatGPT conçoit, documente et revoit ; Cursor diagnostique puis réalise sous contrat autorisé. Dans Studio, le Pilote reste l'autorité métier, Nora l'interlocutrice cognitive, Studio le propriétaire des effets, droits et preuves. Ce dossier unique sera complété au fil des arbitrages, puis servira à préparer le mandat d'exécution intégré du macro-lot. Il ne modifie ni SEF, ni doctrine, ni Roadmap, ni version produit.
 
@@ -25,7 +25,7 @@ Objectif : terminer la qualité d'usage du produit sans refonte graphique ni ind
 | --- | --- | --- |
 | E1 Sources importées et continuité | Import, lecture, capitalisation, réutilisation et suppression de fichiers dans le projet et le sas. | Contrat fonctionnel validé ; contrat technique à finaliser. |
 | E2 Finitions UX/UI | Menus contextuels, dictée avec envoi direct, recherche/filtres des décisions, contexte projet, rails et pictogrammes, bibliothèque E1, shell/scroll ; présentation soignée de 75 à 150 % et accessibilité des contenus au-delà. Préserver la direction visuelle. | Contrat fonctionnel/visuel validé ; contrat technique à finaliser. |
-| E3 Identité | Afficher l'identité GitHub authentifiée au lieu du nom générique « Pilote » dans le shell ; ne pas confondre identité et rôle métier. | À concevoir et arbitrer. |
+| E3 Identité | Login et avatar GitHub du compte authentifié dans le shell ; continuité du Pilote, des projets et des droits. | Contrat fonctionnel/visuel validé ; contrat technique à finaliser. |
 | E4 GitHub App | Workflow d'intégration ouvert aux autres utilisateurs, installations et ressources isolées, indépendance vis-à-vis du compte personnel Morris. | À concevoir et arbitrer ; administration non observée, aucune mutation autorisée. |
 
 Hors périmètre de ce checkpoint : code, migration, tests exécutés, redéploiement, publication de GitHub App, intégration/merge, promotion STABLE, adoption, déploiement industriel, changement transversal de doctrine. Les intitulés E1–E4 sont des repères de conception, pas des noms de composants produit. L'objectif de fin de chantier ne vaut pas clôture ML5 ou ouverture R6.
@@ -234,9 +234,46 @@ Tests ci-dessous **NOT RUN**. Qualification ciblée sur le candidat réel DEV/RE
 | Scroll shell / non-régression | Bandeau fixe opaque, pas de contenu au-dessus ou à travers, Git/Portefeuille/Trajectoire et autres surfaces ; pas de rupture de navigation, état projet, routes et fonctionnalités existantes. | CI + BROWSER |
 
 
-## 7. E3 — Identité utilisateur (section à concevoir)
+## 7. E3 — Identité utilisateur : contrat fonctionnel validé en contenu
 
-Besoins Morris : affichage de l'identité GitHub authentifiée dans le shell, pas du nom générique « Pilote ». Conserver la distinction rôle Pilote/identité et stabilité de l'identité technique. Contrat de projection, fallback, confidentialité, portée et preuve multi-utilisateur à arbitrer.
+### 7.1 Résultat et référentiel
+
+Morris valide les sept arbitrages E3 le 27/12/2026 et autorise la consolidation de ce dossier sur la branche documentaire existante. Résultat utilisateur : reconnaître le compte GitHub réellement connecté sur toutes les surfaces personnelles du shell, sans évolution des droits, des responsabilités ni du modèle métier du Pilote.
+
+Base : main@dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de, diagnostic E et [Accès et portefeuille](../../../conception-fonctionnelle/acces-et-portefeuille.md) (RG-ACC, notamment 001–006, 027). Code consulté sous `web/src/` : `lib/auth.ts`, `domains/identity/provision-pilot.ts`, `domains/identity/session.ts`, `db/schema.ts`, `app/api/portfolio/route.ts`, `components/shell/StudioShell.tsx`. Le shell contient aujourd'hui « Pilote » et « P » en dur ; le provisionnement utilise l'identifiant GitHub numérique pour l'association au Pilote, et le displayName existant peut contenir un e-mail. L'image de profil et l'identité OAuth existent partiellement dans le socle ; le login de l'installation GitHub App n'est pas l'identité de la session OAuth. E3 à cette base : NON IMPLÉMENTÉ. Code et diagnostic lus, runtime et état local NON OBSERVÉS directement.
+
+### 7.2 Arbitrages validés par Morris
+
+| ID | Contrat |
+| --- | --- |
+| E3-01 | Le nom d'utilisateur GitHub (`login` vérifié du compte authentifié) constitue l'identité visuelle principale. |
+| E3-02 | L'avatar du profil GitHub personnalise l'interface lorsqu'il est disponible ; sinon une initiale issue du login, dans la grammaire visuelle actuelle. |
+| E3-03 | « Pilote » reste le rôle métier dans le fil, les décisions, mandats et opérations de gouvernance ; ne pas réécrire les acteurs historiques. |
+| E3-04 | Identifiants techniques, `PilotId`, rattachements, droits et patrimoine existants inchangés. Le login est une projection, pas une clé d'autorité. |
+| E3-05 | Le profil est actualisé à chaque nouvelle authentification GitHub réussie, sans appel fournisseur à chaque navigation. Les utilisateurs existants complètent leur profil à la prochaine authentification. |
+| E3-06 | Authentification OAuth et intégration GitHub App restent deux mécanismes distincts ; aucune permission Git supplémentaire par la simple authentification. |
+| E3-07 | Aucun nouveau système de gestion des comptes, écran de profil dédié, rôle administrateur, partage de portefeuille ou collaboration multi-utilisateurs. |
+
+### 7.3 Projection UI, continuité et confidentialité
+
+- Afficher le login dans le rail du portefeuille et du projet, et le bandeau supérieur, ainsi que dans les paramètres personnels lorsqu'ils présentent déjà l'identité du compte. Préserver les mentions « Connecté » / « Espace personnel » pertinentes et l'accès Paramètres. Le nom complet GitHub est facultatif, seulement si utile et sans remplacer le login ni ajouter de surface. Aucun e-mail affiché par défaut au titre du login.
+- Projection issue de la session authentifiée et du profil attesté par OAuth pour la même identité GitHub numérique. Ne pas dériver le login d'un e-mail, d'un propriétaire de dépôt, d'un compte d'installation App ou d'un identifiant technique. Si le login n'est pas encore connu, afficher honnêtement une identité neutre (« Compte GitHub » pour une session GitHub réelle), sans fabriquer d'identité ; la prochaine authentification complète la projection. Avatar absent/indisponible : initiale ou repère neutre. Un mode test DEV reste explicitement distinct d'une authentification réelle.
+- Un changement de login ou d'avatar ne crée pas un nouveau Pilote, ne déplace pas les projets et ne modifie pas les décisions. Préserver la résolution d'identité actuelle par ID numérique et les contrôles de conflit, de session, d'autorité et d'isolation. Une incohérence d'identité ne doit jamais provoquer de reliaison implicite. Ne pas divulguer token, e-mail, identifiant interne ou données d'un autre compte dans la projection UI/logs ; ne pas maintenir de profil visible après déconnexion ou changement de compte.
+- Orientations techniques pour le contrat intégré (pas mandat) : réutiliser l'identité et la session serveur canoniques, éviter une nouvelle source d'identité concurrente ; enrichir de façon minimale la persistance/projection du profil OAuth vérifié, sans réinterpréter silencieusement le displayName métier ni les autorisations App. Étudier le point de capture fiable du login au callback OAuth, le rafraîchissement du profil et les usages de session/API/shell existants ; si modification de schéma nécessaire, migration additive compatible avec les comptes existants. Ne projeter que les informations nécessaires aux surfaces ; gérer indisponibilité de l'image, provenance de l'URL et cache privé. Prévoir retour arrière et régressions dans le contrat technique intégré E. Aucune modification du fournisseur d'authentification ni extension des scopes Git au titre d'E3.
+- Dépendances : E2 shell et pictogrammes ; E4 consomme la même identité canonique sans la confondre avec l'installation. L'isolation des sessions/cookies reste une réserve existante à qualifier, non levée par ce cadrage.
+
+### 7.4 Matrice d'acceptation cible
+
+Scénarios **NOT RUN** au stade du cadrage. La preuve réelle sur deux comptes GitHub distincts est attendue ; ne pas substituer une fixture à cette preuve. Si un second compte n'est pas disponible, le déclarer et soumettre la réserve au gate Morris, sans prétendre à une séparation REAL démontrée.
+
+| Cas | Oracle | Preuve cible |
+| --- | --- | --- |
+| Connexion profil | Login réel et avatar (ou initiale) cohérents dans les surfaces concernées ; pas d'e-mail ni de login d'installation substitué. | DET + BROWSER + REAL OAuth |
+| Reconnexion et compte initial | Actualisation des informations, ancien compte sans login complété ; projets, PilotId et historique stables. | DET/INTEGRATION + BROWSER + REAL ciblé |
+| Changement de login | Même ID GitHub, login modifié, même Pilote et patrimoine ; conflit d'identité sécurisé. Simuler le changement sans renommer un compte réel pour le test. | DET/INTEGRATION |
+| Deux comptes | Identités et portefeuilles distincts, session et accès isolés ; aucune exposition croisée. | DET + BROWSER + REAL deux comptes |
+| Dégradé / déconnexion | Pas de profil inventé, fallback cohérent, aucune donnée résiduelle en cas d'expiration/déconnexion/changement de compte ; test DEV distinct. | DET/INTEGRATION + BROWSER |
+| Gouvernance et Git | Rôle Pilote et décisions inchangés ; aucune extension de droits, aucun effet Git et aucune migration d'autorité implicite. | CI + INTEGRATION |
 
 ## 8. E4 — GitHub App publique (section à concevoir)
 
@@ -245,6 +282,7 @@ Besoins Morris : intégration GitHub utilisable par plusieurs personnes, non dé
 ## 9. Gates et prochaine étape
 
 1. Cadrage E1 validé en contenu par Morris dans ses échanges du 27/12 : source durable et mobilisable, capitalisation des sujets/décisions, formats étendus dont Office historiques, OpenDocument et textes/code génériques, PostgreSQL, suppression définitive des sources sans suppression des objets métier, onglets et pictogrammes, lecture progressive productive. Consolidation et publication du présent document expressément autorisées. Les décisions structurantes ou techniques non arbitrées sont distinguées ci-dessus.
-2. E2 validé en contenu par Morris le 27/12, y compris les observations complémentaires et l'arbitrage 75–150 % nominal / accès garanti en dehors de la plage, notamment à 200 % avec scroll horizontal si nécessaire. GO de consolidation et publication de ce seul dossier sur la branche documentaire existante (pas de PR/merge). **Prochaine étape : conception E3 avec Morris**, puis E4 et consolidation du contrat technique intégré. Ne pas ouvrir de mini-chantier technique E1/E2 seul par défaut ; le macro-lot conserve un responsable d'intégration, des preuves communes et un gate de sortie cohérent.
-3. Revue du dossier complet, validation explicite du contenu fonctionnel/UX/technique, mandat Cursor distinct conforme SFIA v2.6 après pré-check Git ; contrat détaillé, STOP, tests, baselines, Review Pack et handoff. No build GO à ce stade.
-4. Qualification DEV, revue indépendante, livraison RECETTE autorisée, recette Morris et intégration Git sous décisions distinctes ; aucune clôture ML5, R6, release, STABLE ou adoption automatique. Préserver les réserves existantes.
+2. E2 validé en contenu par Morris le 27/12, y compris les observations complémentaires et l'arbitrage 75–150 % nominal / accès garanti en dehors de la plage, notamment à 200 % avec scroll horizontal si nécessaire. GO de consolidation et publication de ce seul dossier sur la branche documentaire existante (pas de PR/merge). Poursuite du cadrage E3/E4 et consolidation du contrat technique intégré. Ne pas ouvrir de mini-chantier technique E1/E2 seul par défaut ; le macro-lot conserve un responsable d'intégration, des preuves communes et un gate de sortie cohérent.
+3. E3 validé en contenu par Morris le 27/12 (E3-01 à E3-07) ; GO de consolidation et publication de ce seul dossier sur la branche documentaire existante. **Prochaine étape : conception E4 avec Morris**, puis contrat technique intégré E1–E4. Aucune autorisation de mutation de la GitHub App ni de code.
+4. Revue du dossier complet, validation explicite du contenu fonctionnel/UX/technique, mandat Cursor distinct conforme SFIA v2.6 après pré-check Git ; contrat détaillé, STOP, tests, baselines, Review Pack et handoff. No build GO à ce stade.
+5. Qualification DEV, revue indépendante, livraison RECETTE autorisée, recette Morris et intégration Git sous décisions distinctes ; aucune clôture ML5, R6, release, STABLE ou adoption automatique. Préserver les réserves existantes.
