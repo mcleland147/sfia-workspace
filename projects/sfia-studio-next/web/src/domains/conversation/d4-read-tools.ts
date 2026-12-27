@@ -658,8 +658,10 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
           }
         } else {
           derivedMeta = {
-            derivedUsed: false,
-            derivedSkippedReason: "PROJECT_UNRESOLVED",
+            derivedUsed: derivedEmbeddingSearchEnabled(),
+            derivedSkippedReason: derivedEmbeddingSearchEnabled()
+              ? "SAS_IMPORTED_SOURCE_SCOPE"
+              : "PROJECT_UNRESOLVED",
           };
         }
       } else {

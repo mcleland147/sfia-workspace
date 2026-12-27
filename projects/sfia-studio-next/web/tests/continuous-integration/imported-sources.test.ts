@@ -173,6 +173,61 @@ describe("imported sources", () => {
     expect(hits.some((hit) => hit.id === admitted.ids[0] && hit.matchKind === "content")).toBe(true);
   });
 
+  it("indexes content beyond 8000 characters and finds a semantic neighbour", async () => {
+    process.env.SFIA_DERIVED_EMBEDDING_SEARCH = "1";
+    process.env.SFIA_DERIVED_EMBEDDING_BACKEND = "pg";
+    const owner = await pilot("Pilote semantique");
+    const preparation = await openOrCreatePreparation(owner);
+    const tail = "ZEPHYRTOKEN information tardive du dossier.";
+    const body = `${"a".repeat(8_200)}\n${tail}`;
+    const admitted = await admitFiles(owner, preparation.id, [{ name: "pj-sem.txt", body }]);
+    await drainImportedSourceJobs();
+    const { indexImportedSource, searchImportedSources } = await import(
+      "@/domains/imported-sources/cognitive-index"
+    );
+    const embedder = {
+      embed: async (text: string) => (text.includes("ZEPHYRTOKEN") || text.includes("late dossier marker") ? [1, 0, 0] : [0, 1, 0]),
+    };
+    const indexed = await indexImportedSource(admitted.ids[0]!, { embedder });
+    expect(indexed.ok).toBe(true);
+    expect(indexed.chunks).toBeGreaterThan(1);
+    const lexical = await searchImportedSources({
+      pilotId: owner,
+      preparationId: preparation.id,
+      query: "ZEPHYRTOKEN",
+    });
+    expect(lexical.some((hit) => hit.id === admitted.ids[0])).toBe(true);
+    const semantic = await searchImportedSources({
+      pilotId: owner,
+      preparationId: preparation.id,
+      query: "late dossier marker",
+      embedder,
+    });
+    expect(semantic.some((hit) => hit.id === admitted.ids[0] && (hit.matchKind === "semantic" || (hit.score ?? 0) > 0.9))).toBe(
+      true,
+    );
+  });
+
+  it("does not recreate a projection after delete even if indexing finishes late", async () => {
+    process.env.SFIA_DERIVED_EMBEDDING_BACKEND = "pg";
+    const owner = await pilot("Pilote fence");
+    const preparation = await openOrCreatePreparation(owner);
+    const admitted = await admitFiles(owner, preparation.id, [{ name: "late.txt", body: "contenu tardif" }]);
+    await drainImportedSourceJobs();
+    await deleteImportedSource(owner, preparation.id, admitted.ids[0]!);
+    const { indexImportedSource } = await import("@/domains/imported-sources/cognitive-index");
+    const late = await indexImportedSource(admitted.ids[0]!, {
+      embedder: { embed: async () => [0, 1, 0] },
+    });
+    expect(late.ok).toBe(false);
+    const { sql } = await import("@/db/client");
+    const rows = await sql`
+      SELECT count(*)::int AS n FROM derived_embedding_chunks
+      WHERE source_id = ${admitted.ids[0]!} AND source_kind = 'imported_source'
+    `;
+    expect(Number(rows[0]?.n ?? 0)).toBe(0);
+  });
+
   it("does not recreate a deleted source on replay of the same upload", async () => {
     const owner = await pilot("Pilote suppression rejeu");
     const preparation = await openOrCreatePreparation(owner);

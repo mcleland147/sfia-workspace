@@ -515,7 +515,9 @@ async function persistExtraction(
 }
 
 function inlineExtractionAllowed() {
-  return process.env.VITEST === "true" && process.env.SFIA_EXTRACTION_INLINE === "1";
+  if (process.env.SFIA_EXTRACTION_INLINE !== "1") return false;
+  if (process.env.VITEST === "true") return true;
+  return (process.env.STUDIO_LANE ?? "") === "RESTORE";
 }
 
 function multipartBody(filename: string, bytes: Buffer) {
@@ -746,6 +748,10 @@ export async function retryImportedSourceExtraction(pilotId: string, preparation
       sourceId: source.id,
       status: "QUEUED",
     });
+    await tx.execute(dsql`
+      DELETE FROM derived_embedding_chunks
+      WHERE source_id = ${source.id} AND source_kind = 'imported_source'
+    `);
   });
   void drainImportedSourceJobs().catch(() => undefined);
 }
@@ -755,6 +761,10 @@ async function purgeSourceRows(sourceId: string) {
   await db.delete(importedSourceJobs).where(eq(importedSourceJobs.sourceId, sourceId));
   await db.delete(importedSourceFragments).where(eq(importedSourceFragments.sourceId, sourceId));
   await db.delete(importedSourceOriginals).where(eq(importedSourceOriginals.sourceId, sourceId));
+  await sql`
+    DELETE FROM derived_embedding_chunks
+    WHERE source_id = ${sourceId} AND source_kind = 'imported_source'
+  `;
   await db.delete(importedSources).where(eq(importedSources.id, sourceId));
 }
 
@@ -785,10 +795,12 @@ export async function deleteImportedSource(pilotId: string, preparationId: strin
     await tx.delete(importedSourceJobs).where(eq(importedSourceJobs.sourceId, source.id));
     await tx.delete(importedSourceFragments).where(eq(importedSourceFragments.sourceId, source.id));
     await tx.delete(importedSourceOriginals).where(eq(importedSourceOriginals.sourceId, source.id));
+    await tx.execute(dsql`
+      DELETE FROM derived_embedding_chunks
+      WHERE source_id = ${source.id} AND source_kind = 'imported_source'
+    `);
     await tx.delete(importedSources).where(eq(importedSources.id, source.id));
   });
-  const { purgeImportedSourceProjection } = await import("./cognitive-index");
-  await purgeImportedSourceProjection(source.id).catch(() => undefined);
 }
 
 export async function attachImportedSourcesToProject(preparationId: string, projectId: string) {

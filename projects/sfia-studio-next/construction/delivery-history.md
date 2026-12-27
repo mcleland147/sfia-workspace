@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 28/12/2026 — candidat DEV E1 complet A+B
+## ÉTAT COURANT — 28/12/2026 — consolidation technique finale E1
+
+MACRO-LOT E1 NOT ACCEPTED. Correction E-ANO-008 recherche sémantique et E-ANO-009 purge des projections. CI 46/46. Restore opérationnel avec projections. RECETTE inchangée `N89uatYhPfyfysTE5FbWT`. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — candidat DEV E1 complet A+B
 
 MACRO-LOT E1 NOT ACCEPTED. Continuité cognitive des sources importées et sécurisation résiduelle E1-A. Schéma 035. CI 44/44, build, navigateur 2/2. Restore opérationnel isolé. Worker `--network none`. RECETTE inchangée `N89uatYhPfyfysTE5FbWT`. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
 

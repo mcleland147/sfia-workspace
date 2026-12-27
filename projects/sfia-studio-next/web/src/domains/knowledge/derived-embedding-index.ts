@@ -19,7 +19,12 @@ import { join } from "node:path";
 export const DERIVED_EMBEDDING_MODEL = "text-embedding-3-small";
 export const DERIVED_INDEX_SCHEMA = "ml2-derived-emb-v1";
 
-export type DerivedSourceKind = "acquis" | "subject" | "open_point" | "document_excerpt";
+export type DerivedSourceKind =
+  | "acquis"
+  | "subject"
+  | "open_point"
+  | "document_excerpt"
+  | "imported_source";
 
 export type DerivedIndexEntry = {
   sourceId: string;

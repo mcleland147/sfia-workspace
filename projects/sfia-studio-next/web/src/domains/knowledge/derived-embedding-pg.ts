@@ -199,24 +199,35 @@ export async function markDerivedChunkLifecyclePg(input: {
 }
 
 export async function searchDerivedChunksPg(input: {
-  projectId: string;
+  projectId?: string | null;
+  preparationId?: string | null;
   queryVector: number[];
   limit?: number;
   model?: string;
+  sourceKind?: string;
 }): Promise<MobilizableHit[]> {
   if (!pgDerivedStoreActive()) {
     throw new Error("PG_DERIVED_STORE_INACTIVE");
   }
   const model = input.model ?? DERIVED_EMBEDDING_MODEL;
   const limit = Math.min(Math.max(input.limit ?? 8, 1), 20);
+  const projectId = input.projectId ?? null;
+  const preparationId = input.preparationId ?? null;
+  const sourceKind = input.sourceKind ?? null;
   const rows = await pg`
     SELECT source_id, source_kind, preparation_id, version_label, index_ref,
            vector_json, text_excerpt
     FROM derived_embedding_chunks
-    WHERE project_id = ${input.projectId}
-      AND model = ${model}
+    WHERE model = ${model}
       AND revoked = false
       AND deleted = false
+      AND (${projectId}::text IS NULL OR project_id = ${projectId})
+      AND (${preparationId}::text IS NULL OR preparation_id = ${preparationId})
+      AND (${sourceKind}::text IS NULL OR source_kind = ${sourceKind})
+      AND (
+        ${projectId}::text IS NOT NULL
+        OR ${preparationId}::text IS NOT NULL
+      )
   `;
   const hits: MobilizableHit[] = [];
   for (const row of rows) {

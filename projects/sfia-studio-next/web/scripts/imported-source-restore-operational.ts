@@ -57,6 +57,17 @@ async function main() {
   const dump = process.env.SFIA_RESTORE_DUMP_CMD;
   const restore = process.env.SFIA_RESTORE_RESTORE_CMD;
   if (!dump || !restore) throw new Error("restore commands required");
+  const { drainImportedSourceJobs } = await import("@/domains/imported-sources/service");
+  await drainImportedSourceJobs();
+  const { indexImportedSource } = await import("@/domains/imported-sources/cognitive-index");
+  const indexed = await indexImportedSource(ids[0]!, {
+    embedder: {
+      embed: async () => [1, 0, 0],
+    },
+  });
+  if (!indexed.ok || indexed.chunks < 1) {
+    throw new Error("restore proof requires indexed projections before dump");
+  }
   execFileSync("bash", ["-lc", dump], { stdio: "inherit" });
   await deleteImportedSource(pilotId, preparation.id, ids[0]!);
   execFileSync("bash", ["-lc", restore], { stdio: "inherit" });

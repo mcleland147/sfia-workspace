@@ -28,6 +28,9 @@ done
 export DATABASE_URL="postgres://rst:rst@127.0.0.1:${PORT}/rst"
 export STUDIO_LANE=RESTORE
 export SFIA_IMPORT_DELETION_LEDGER="$LEDGER"
+export SFIA_DERIVED_EMBEDDING_BACKEND=pg
+export SFIA_DERIVED_EMBEDDING_SEARCH=1
+export SFIA_EXTRACTION_INLINE=1
 export SFIA_RESTORE_DUMP_CMD="docker exec $NAME pg_dump -U rst -d rst -Fc > $WORKDIR/before.dump"
 export SFIA_RESTORE_RESTORE_CMD="docker exec -i $NAME pg_restore -U rst -d rst --clean --if-exists < $WORKDIR/before.dump"
 cd "$ROOT"
@@ -35,8 +38,9 @@ npx tsx scripts/imported-source-restore-operational.ts "$WORKDIR/before.dump"
 LEFT=$(docker exec "$NAME" psql -U rst -d rst -At -c "SELECT count(*) FROM imported_sources")
 ORIG=$(docker exec "$NAME" psql -U rst -d rst -At -c "SELECT count(*) FROM imported_source_originals")
 FRAG=$(docker exec "$NAME" psql -U rst -d rst -At -c "SELECT count(*) FROM imported_source_fragments")
-if [[ "$LEFT" != "0" || "$ORIG" != "0" || "$FRAG" != "0" ]]; then
-  echo "RESTORE_REEXPOSED sources=$LEFT originals=$ORIG fragments=$FRAG" >&2
+PROJ=$(docker exec "$NAME" psql -U rst -d rst -At -c "SELECT count(*) FROM derived_embedding_chunks WHERE source_kind='imported_source'")
+if [[ "$LEFT" != "0" || "$ORIG" != "0" || "$FRAG" != "0" || "$PROJ" != "0" ]]; then
+  echo "RESTORE_REEXPOSED sources=$LEFT originals=$ORIG fragments=$FRAG projections=$PROJ" >&2
   exit 1
 fi
 echo "RESTORE_OPERATIONAL_OK"
