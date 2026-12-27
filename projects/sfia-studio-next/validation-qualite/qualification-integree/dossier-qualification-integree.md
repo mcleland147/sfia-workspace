@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 26/12/2026 — réception Morris du macro-lot C
+## ÉTAT COURANT — 27/12/2026 — candidat DEV du macro-lot D
+
+**MACRO-LOT D — NOT ACCEPTED.** SHA `ca9865f7ce0706b683568fd4b28c14ae93e26af2`, arbre web `37eee54018f8e775f28bce7432fd986392b239d6`. CI 37/37 DETERMINISTIC PROVEN. C4 : détachement requalifié selon 17/12 ; retrait GitHub `REMOVED` retire le droit courant et conserve l’historique. FinOps partiel PG DETERMINISTIC PROVEN. Chronologie continuation DETERMINISTIC PROVEN. Réconciliation historique DEV PG DETERMINISTIC PROVEN ; RECETTE ATLAS-011 NOT RUN. Playwright ATLAS-007 FAIL à froid. Isolation cookies : cookie DEV refusé par l’API RECETTE ; session RECETTE authentifiée inverse NOT PROVEN. RECETTE lecture seule. MACRO-LOT C INTEGRATED WITH CARRIED RESERVES. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 26/12/2026 — réception Morris du macro-lot C
 
 **MACRO-LOT C — ACCEPTED WITH CARRIED RESERVES BY MORRIS — INTEGRATION AUTHORIZED / NOT YET MERGED.** Tour RECETTE `tcmd_f80fb62c-16d3-4fba-9a7f-66908fb60bd7` COMPLETE en 15 701 ms, CONTINUE, 0 outil métier, `gpt-6-luna` attesté, effort appliqué UNVERIFIED. Handoff `55c0921cf3e0b62e49eb74dc82300f5ebe9ac0a1`. Réserve FinOps : agrégat partiel ou sortie SDK par défaut 0 peut exclure une mesure de détail connue ; non observé LIVE. Réserve de fidélité : le 26/12, Nora dit que la dernière relecture du dossier 03 a échoué en `REF_UNRESOLVED`, alors que la lecture du 24/12 au commit exact `928d4eedac33b9bfcb309b48834de6e43af7479a` avait réussi ensuite. Réserves historiques A/B/N07/N08 conservées. Merge non encore exécuté. Macro-lot D non ouvert.
 
