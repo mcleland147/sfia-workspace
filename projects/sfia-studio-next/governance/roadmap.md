@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 27/12/2026 — consolidation finale du macro-lot D
+## Checkpoint courant — 27/12/2026 — réception Morris du macro-lot D
+
+**MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED.** SHA de construction réceptionné `f54069d3219b964d2f01ad076233e7938bd06f7d`, arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. Essais Morris RECETTE 27/12 ~16:47 et ~16:49 CET corrélés en lecture seule : continuité `tcmd_a060dac8` sans nouvelle lecture Git ; lecture dossier 03 `tcmd_ae473048` `read_git_file` AVAILABLE, commit `928d4eed`, blob `adb6b180`, 8665 caractères. FinOps segments 08/09 et cumul travail `cgw_801a718f` concordants. Réserve D3 chronologie de restitution conservée : l’ordre réel du 24/12 est échec `REF_UNRESOLVED` 16:45:55 UTC puis lecture réussie 16:46:01 UTC ; la restitution peut encore présenter l’échec comme postérieur. ATLAS-011 OPEN. Merge non encore exécuté à ce checkpoint. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint précédent — 27/12/2026 — consolidation finale du macro-lot D
 
 **MACRO-LOT D — CONSOLIDATED CANDIDATE / NOT ACCEPTED.** SHA de construction `f54069d3219b964d2f01ad076233e7938bd06f7d`, arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. FinOps : un agrégat positif inférieur aux détails connus ne sous-représente plus la consommation ; une estimation calculable d’une couverture partielle n’est plus classée KNOWN. Chronologie : la dernière tentative s’appuie sur `lastNotes` / `lastAttempt`, pas sur l’ordre du tableau ni sur des notes concaténées ; un `ACCESS_DENIED` postérieur reste visible. Réconciliation : autorité Git canonique `resolvePilotGitRepository` ; PR fusionnée qualifiée sur HEAD de publication distinct du merge. CI 37/37. DEV `tthNxCqGj_cb5ZeIvFIK0`. RECETTE `N89uatYhPfyfysTE5FbWT`, compteurs inchangés. ATLAS-011 OPEN. ATLAS-007 FAIL après chargement production isolé (fixture de route). 14 unitaires hors CI inchangés. MACRO-LOT D NOT ACCEPTED. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 

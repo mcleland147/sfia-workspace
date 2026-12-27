@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 27/12/2026 — consolidation D, ATLAS-011 toujours OPEN
+## Checkpoint courant — 27/12/2026 — essais Morris RECETTE, D accepté avec réserves
+
+**MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED.** Cursor n’a lancé aucun nouveau tour. Essai 1 `tcmd_a060dac8` 15:47:18–15:47:36 UTC : restitution des consultations historiques, `tool_calls=0`, modèle `gpt-6-luna`. Essai 2 `tcmd_ae473048` 15:48:53–15:49:10 UTC : `read_git_file` AVAILABLE au commit `928d4eedac33b9bfcb309b48834de6e43af7479a`, blob `adb6b180be44114605624585eeb0af56285841ff`, 8665 caractères. Aucune mutation métier. ATLAS-011 OPEN. Réserve D3 : restitution du 27/12 présente encore `REF_UNRESOLVED` comme tentative ultérieure alors que le 24/12 l’échec précède la lecture réussie. ATLAS-018 non rejouée.
+
+## Checkpoint précédent — 27/12/2026 — consolidation D, ATLAS-011 toujours OPEN
 
 **MACRO-LOT D — CONSOLIDATED / NOT ACCEPTED.** Aucun rejeu Atlas RECETTE par Cursor. ATLAS-011 : PR #710 HEAD `58d66a425947859b8c0e9c102dcdf63777e14c00`, merge `2f075779b77af35524445ef643998c69caa745c5`, blob `003e94c7f1c32c43dcd7116b915cd0a32345f0ce` ; aucune `document_publication_refs` V2 ; aucune décision `GIT_PUBLICATION_HISTORICAL_ATTACH` Atlas. Réconciliation RECETTE sous GO d’écriture distinct. ATLAS-018 non rejouée. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE.
 

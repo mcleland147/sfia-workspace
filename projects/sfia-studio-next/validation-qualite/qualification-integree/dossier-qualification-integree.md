@@ -1,6 +1,10 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 27/12/2026 — consolidation finale du macro-lot D
+## ÉTAT COURANT — 27/12/2026 — réception Morris du macro-lot D
+
+**MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED.** SHA `f54069d3219b964d2f01ad076233e7938bd06f7d`, arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. LIVE RECETTE Morris corrélé : continuité sans `read_git_file` ; lecture dossier 03 AVAILABLE / 8665 caractères. FinOps concordant. Réserve D3 : chronologie de restitution encore insuffisamment discriminante. ATLAS-011 OPEN. ATLAS-007 FAIL. 14 unitaires hors CI. Cookie inverse NOT PROVEN. Merge non encore exécuté. ML5 OPEN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — consolidation finale du macro-lot D
 
 **MACRO-LOT D — NOT ACCEPTED.** SHA `f54069d3219b964d2f01ad076233e7938bd06f7d`, arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. FinOps contradictoire PG DETERMINISTIC PROVEN. Chronologie `lastNotes` DETERMINISTIC PROVEN. Réconciliation PR fusionnée PG DETERMINISTIC PROVEN. CI 37/37. ATLAS-011 OPEN. ATLAS-007 FAIL sur build production isolé après chargement, fixture de route. 14 unitaires hors CI. Cookie DEV→RECETTE 401 ; inverse RECETTE NOT PROVEN. MACRO-LOT C INTEGRATED WITH CARRIED RESERVES. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 
