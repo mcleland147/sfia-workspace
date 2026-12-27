@@ -1,347 +1,219 @@
-# Review Pack FULL — ML5 Macro-lot E — diagnostic technique préalable au dossier d'architecture
+# Review Pack FULL — ML5 Macro-lot E1-A — Importation, conservation et lecture des sources importées
 
-Date : 2026-12-27 18:15 Europe/Paris
-Mandat : SFIA STUDIO NEXT — ML5 — MACRO-LOT E — DIAGNOSTIC TECHNIQUE PRÉALABLE AU DOSSIER D'ARCHITECTURE
+Date : 2026-12-27 23:05 Europe/Paris
+Mandat : SFIA STUDIO NEXT — ML5 — MACRO-LOT E — FINITION PRODUIT ET OUVERTURE UTILISATEURS — MANDAT D'EXÉCUTION E1-A
 Profil : Critical
 Typologie : EVOL
-Cycle principal : C06 — Architecture technique
-Cycles supports : C04 — UX/UI ; C10 — Sécurité / RSSI
+Cycle principal : C08 — Delivery / implémentation
+Cycles supports : C09 — QA / validation ; C10 — Sécurité / RSSI
 Processus : SFIA v2.6
 Review Pack : FULL
 Review Handoff : required / publish-in-cycle
 Review pack réinitialisé au début du cycle : oui
 
-Posture : Cursor investigateur uniquement. Aucune architecture cible, aucun contrat d'implémentation, aucune correction, aucune dépendance nouvelle, aucune modification GitHub App.
+Verdict candidat : READY FOR INDEPENDENT REVIEW — MACRO-LOT E1-A — DEV CANDIDATE PUBLISHED AND SERVED — WITH CARRIED RESERVES
 
-Instruction ChatGPT : consulter depuis Git la branche sfia/review-handoff et sfia-review-handoff/latest-chatgpt-review.md avant toute synthèse.
+E1-A n'est pas accepté. E1 n'est pas complet. E1-B n'est pas commencé.
 
-## 1. Mandat et périmètre
-
-Diagnostiquer l'existant Next pour fournir à ChatGPT et Morris la matière du dossier d'architecture E. Quatre axes : E1 pièces jointes et sources importées ; E2 finition UX/UI ; E3 identité GitHub affichée ; E4 GitHub App publique multi-utilisateurs.
-
-Hors mandat : cadrage définitif, arbitrage fonctionnel, architecture cible, implémentation, CI nouvelle, LIVE/REAL nouveaux, mutation runtime/DB.
-
-## 2. Git Truth
+## 1. Git Truth Check
 
 - Dépôt : `mcleland147/sfia-workspace`
 - Remote : `https://github.com/mcleland147/sfia-workspace.git`
-- Worktree d'exécution : `/Users/morris/Projects/sfia-wt-next-ml5-consolidation-d`
-- Branche locale : `fix/next-ml5-consolidation-d`
-- HEAD local : `2ff9e04222d646332f88e7ed6da1057d7bddeb03`
-- `origin/main` : `dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de` (PR #717)
-- Parent 2 du merge : `2ff9e04222d646332f88e7ed6da1057d7bddeb03`
-- Arbre web HEAD et main : `6e747679a8d13a580749dde7219417c583fdbf22`
-- `git status --short` : `?? .tmp-sfia-review/` uniquement
-- staged / unstaged projet : aucun
-- Worktree principal `/Users/morris/Projects/sfia-workspace` : divergé et sale, non modifié
-- Snapshot diagnostiqué : code Next identique entre HEAD D et `origin/main` (même arbre web). Sources documentaires lues dans le worktree D, dont le contenu Next correspond au merge.
-- Handoff d'entrée : `8b4561e8ebd8a82b65fd83cd69591af28dfd5abf` blob `7df9eef8ac26450bbeabec49dddd4071dbb5a16f`
-- Aucun commit projet
+- Worktree d'exécution : `/Users/morris/Projects/sfia-wt-next-ml5-e1-a`
+- Branche : `fix/next-ml5-consolidation-e1-a`
+- Base : `main@dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de`
+- Arbre web de base : `6e747679a8d13a580749dde7219417c583fdbf22`
+- HEAD local et distant : `e15b1a921b5fed66bb607f69ec858398553a90e9`
+- Arbre web candidat : `35342d4a44a9ad9decdfb84b4f9b9b7750ca79c8`
+- Branche absente avant création : oui
+- Worktree principal `sfia-workspace` : divergé et sale, non modifié
+- Branche documentaire consommée en lecture : `docs/next-ml5-consolidation-e@1d1ac83bdc779ac47fadf344f12b367805a3d928`
+- Dossier architecture blob : `f7a81fa53c83166e3216d105611ba3e934c93b2e`
+- Suivi blob : `181a92b06b5ed8385c76f346df5d7684f42f534f`
+- Diagnostic E : `814d9bf54f7d51a84b3a796472c9883c01230e66` blob `c2bbcf1ff427146f631d558d689097eff72e74d1`
+- Push candidat : fast-forward, nouvelle branche, pas de force, pas de PR, pas de merge
 
-Worktrees nombreux existent ; seuls D, RECETTE `sfia-wt-recette-f54069d32` et handoff ont été observés pour identité. Les autres n'ont pas été modifiés.
+Liens :
+- Commit : https://github.com/mcleland147/sfia-workspace/commit/e15b1a921b5fed66bb607f69ec858398553a90e9
+- Compare : https://github.com/mcleland147/sfia-workspace/compare/dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de...fix/next-ml5-consolidation-e1-a
 
-## 3. Sources consultées
+## 2. Sources lues
 
-Méthode v2.6, ref worktree D / objets Git :
-- `method/sfia-fast-track/core/sfia-cycle-routing-guide.md` — routage
-- `prompts/templates/sfia-cycle-execution-template.md` — §9 rapport, handoff
-- `method/sfia-fast-track/core/sfia-chatgpt-cursor-operating-model.md` — posture
-- `method/sfia-fast-track/core/sfia-rules-and-guardrails.md` — garde-fous
-- `method/sfia-fast-track/checklists/sfia-validation-checklist.md` — sortie
-- `docs/foundation/sfia-engineering-principles.md` — principes
-- `docs/architecture/sfia-repository-blueprint.md` — blueprint
-- `docs/architecture/2026-06-27-sfia-decision-engine.md` — moteur de décision
-- CKC C06 `method/sfia-fast-track/documentation/capitalization/cycle-knowledge-contracts/pilots/03-architecture-technique.md` — candidate, sans autorité d'exécution ; options multiples, pas d'implémentation
+Méthode v2.6, gouvernance Next, décisions 12/11, 05/12, 12/12, dossier d'architecture E §§3–5 et 9, suivi E1-A-01 à E1-A-11, diagnostic E. Doctrine v3 utilisée comme contrainte de provenance, runtime v3 non adopté.
 
-Next :
-- `governance/SEF.md`, `roadmap.md` checkpoint D réception, `product-naming-conventions.md`
-- ENV-01 blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`
-- versioning blob `8bc93e0fafac0f981c446e978a37f5f93d183875`
-- décisions 2026-12-05, 06, 12, 16 dont compléments 17/12
-- `cadrage/vision-cible/README.md` — vision, pas architecture validée
-- specs R2 accès, SAS, conduite Nora, connaissance, décisions, Git, FinOps
-- `architecture-technique/conducteur-cognitif-et-production-nora.md` notes 13–18/12
-- UX `espace-projet-interaction-pilote-nora.md`, `integration-git-ux-ml4.md`
-- `construction/delivery-history.md`
-- doctrine v3 `projects/sfia-studio/sfia-v3-framing/30`, `33`, `34`, `35` — doctrine Studio v3, runtime v3 NON ADOPTED ; utilisée comme contrainte de provenance, pas comme runtime Next
+## 3. Environnements
 
-Handoff D relu avant investigation.
+Entrée observée :
+- DEV `:3100` build `tthNxCqGj_cb5ZeIvFIK0`, PostgreSQL `:5433`, schéma 033, worktree D
+- RECETTE `:3200` build `N89uatYhPfyfysTE5FbWT`, PostgreSQL `:5434`, schéma 033, worktree `sfia-wt-recette-f54069d32`
+- CI `:5436`
 
-## 4. Environnements et limites d'observation
+Sortie :
+- DEV `:3100` build `ZZcxAyrIqdF4XRGcRnUdT`, worktree E1-A, schéma 034, URL `http://127.0.0.1:3100`
+- RECETTE `:3200` build `N89uatYhPfyfysTE5FbWT` rétabli sans rebuild ni migration ; table `imported_sources` absente
+- Extraction worker DEV `127.0.0.1:3410` ; CI worker `127.0.0.1:3411`
+- Réserve cookies inverse RECETTE→DEV : non levée
 
-Observé sans mutation :
-- DEV `:3100` BUILD_ID `tthNxCqGj_cb5ZeIvFIK0`, cwd worktree D, login 200
-- RECETTE `:3200` BUILD_ID `N89uatYhPfyfysTE5FbWT`, worktree `sfia-wt-recette-f54069d32` HEAD `d1b97dbc4`, arbre web identique, login 200
-- CI `:5436` à l'écoute ; aucune CI relancée
-- Schéma 033 non rejoué ; identité runtime D déjà livrée
+Incident d'exploitation : les listeners DEV et RECETTE ont disparu pendant le cycle. RECETTE a été relancée depuis le même worktree, le même build et le même `.env.local`, sans rebuild. Aucune mutation RECETTE.
 
-RECETTE non inspectée visuellement au-delà du login. Aucun tour Nora. Aucun rebuild/restart.
+Sauvegarde DEV avant migration : `/Users/morris/Projects/sfia-recette-backups/dev-pre-ml5-e1a-034-20261227T215837Z.dump`
+SHA-256 : `cbd45fe8749c9268853930f4e143e2eeba93108fdd029a8d68bbfa2ca6683020`
+Compteurs DEV avant/après migration : préparations 301, projets 259, messages 1177, documents 97, révisions 112. `imported_sources` = 0 juste après migration.
 
-Inspection DEV non mutante : Travail 1920, Documents 1280, Journal 1280, Travail 768 et 390. Zoom 200 % NON OBSERVÉ. Captures : `.tmp-sfia-review/captures/`.
+## 4. Résultat utilisateur réalisé
 
-NO RELEASE. STABLE NOT AVAILABLE. Version technique `0.0.0-dev`.
+Le bouton `+` du compositeur partagé ouvre une sélection multiple, y compris successive. Chaque pièce est visible et retirable avant envoi. Un message peut partir sans texte si au moins un fichier est admissible. L'upload est multipart ; le tour JSON ne transporte que des références opaques.
 
-## 5. Diagnostic E1 — pièces jointes et sources importées
+Une pièce admise devient une source importée durable, distincte d'un document Nora et d'une pièce D8. La bibliothèque projet expose les onglets Documents Nora / Sources importées. Consultation, téléchargement de l'original et suppression définitive sont disponibles. Nora reçoit un inventaire compact et les outils `list_imported_sources` / `read_imported_source`.
 
-### Fonctionnement actuel
+## 5. Architecture as-built
 
-Le compositeur unique `NoraSharedComposer` sert SAS (`variant="prep"`) et Travail (`variant="travail"`). Le `+` visible est décoratif : `span.fig-travail-composer-plus`, `aria-hidden`, sans `input[type=file]`. Runtime DEV Travail : `fileInputs=0`, `plus=true`.
+- Staging privé `imported_source_uploads` lié au Pilote, à la préparation et à la session
+- Admission dans le tour après `reserveTurnCommand`, empreinte liée aux upload ids et SHA-256
+- Originaux `bytea` dans `imported_source_originals`, séparés des métadonnées et fragments
+- Jobs PostgreSQL claim/lease ; worker Docker sans DB ni secrets
+- Transfert SAS→projet : `imported_sources.project_id` mis à jour dans `createProjectCommand`
+- Suppression dure + registre `imported_source_deletions` sans contenu
+- Lecture progressive via `text-read-window` 64 000 caractères
 
-Pièces déjà présentes, distinctes d'un import fichier Pilote :
-- puce dossier D8 `dossierAttachment` en Travail seulement, retirable avant envoi (`dossier-composer-attachment.ts`)
-- dictation audio (`ComposerDictationControl`)
-- captures D8 PNG/JPEG base64, plafond 2 Mo (`evidence-captures.ts`)
+Worker : image `sfia-studio-next-extraction:e1a`, LibreOffice, Tesseract fra+eng, poppler, PDF.js, SheetJS CE 0.20.3. Conteneur `--read-only`, tmpfs `/tmp`, no-new-privileges, mémoire 1g, CPU 1.
 
-Transport : `POST /api/preparations/[preparationId]/messages` avec `content`, `clientTurnKey`, optionnel `realizationAttachment`. Pas de route projet dédiée. SAS n'envoie pas `realizationAttachment`.
+Limites techniques : 40 Mo / fichier, 20 fichiers / tour, 200 pages PDF import, timeout 120 s. Les plafonds historiques Git/WEB 8 Mo / 80 pages ne sont pas réutilisés comme limites d'import. `extractPdfText` accepte désormais un `limitsOverride` pour le chemin d'import.
 
-Création de projet : `createProjectCommand` rattache `conversations` et `documents` au `projectId`. Pas de table de fichiers importés à transférer.
+## 6. Dépendances qualifiées
 
-### Traitement documentaire réutilisable
+| Composant | Version / provenance | Licence | Preuve |
+| --- | --- | --- | --- |
+| pdfjs-dist | 4.10.38 déjà présent | Apache-2.0 | PDF natif worker AVAILABLE |
+| SheetJS CE | 0.20.3 `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` | Apache-2.0 | XLSX et XLS AVAILABLE |
+| LibreOffice | image Debian bookworm du worker | MPL | RTF, DOC AVAILABLE |
+| Tesseract | fra+eng dans l'image | Apache-2.0 | installé ; OCR scan/image non exercé sur fixture dédiée dans ce cycle |
+| Node | 24.16.0 hôte ; image node:24-bookworm | — | worker health OK |
 
-- PDF : `pdfjs-dist` ^4.10.38 ; `extractPdfText` ; limites `DEFAULT_PDF_READ_LIMITS` maxBytes 8_000_000, maxPages 80 ; refus `ENCRYPTED`, `SCANNED_NO_TEXT`, `DECOMPRESS_BUDGET_EXCEEDED`, `TOO_LARGE`
-- Vision ponctuelle : `document-vision-punctual.ts`, `store: false`, flag `SFIA_DOCUMENT_VISION_PUNCTUAL`
-- Visionneuse : `PdfViewer.tsx`, jeton `/api/web/pdf-viewer/[viewerToken]`
-- Lecture progressive : `text-read-window.ts`, budgets de consultation
-- Outils Nora : `read_project_document_revision`, `read_git_file`, `read_git_pdf`, WEB PDF, D8 workspace
-- Documents D4 : markdown en `document_revisions.content_markdown`
-- Aucune dépendance npm docx/pptx/xlsx/csv/OCR
+Le paquet npm historique `xlsx@0.18.5` n'a pas été utilisé.
 
-Qualification des formats demandés — liste à qualifier, pas un support déclaré :
+## 7. Fichiers créés
 
-| Format | Extraction texte | Structure | Visuel | OCR | État actuel |
+- `web/src/db/migrations/034_imported_sources.sql`
+- `web/src/domains/imported-sources/{limits,detect-format,extract-pipeline,service,nora-tools}.ts`
+- `web/src/app/api/preparations/[preparationId]/imported-sources/**`
+- `web/src/components/figma/imported-source-client.ts`
+- `web/src/components/imported-sources/{LibraryTabs,ImportedSourcesLibrary}.tsx`
+- `web/scripts/extraction-worker.ts`
+- `web/scripts/extraction-worker-up.sh`
+- `web/extraction/Dockerfile`
+- `web/.dockerignore`
+- tests unitaires, fixture PDF, test CI imported-sources
+
+## 8. Fichiers modifiés
+
+Compositeur, conversation SAS/Travail, route messages, `postUserMessageAndNora`, politique cognitive, adaptateur Nora, `create-project`, schéma, migration script, CI controls, `pdf-extract-server`, `package.json` / lockfile, `delivery-history.md`.
+
+Diff stat du commit : 40 files, +2590 / −206.
+
+## 9. Matrice formats
+
+| Famille | Lecteur | Fixture | Attendu | Obtenu | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| PDF | oui, pdfjs, Git/WEB | pages | vision ponctuelle optionnelle | non, scan sans texte refusé | supporté sous plafonds |
-| DOCX | absent | absent | absent | absent | non supporté |
-| PPTX | absent | absent | absent | absent | non supporté |
-| XLSX | absent | absent | absent | absent | non supporté |
-| CSV | absent comme parseur dédié | absent | n/a | n/a | non supporté comme source importée |
-| TXT / Markdown | possible seulement si déjà document D4, Git ou WEB | faible | n/a | n/a | pas d'import conversationnel |
-| Images usuelles | non comme pièce jointe | n/a | vision PDF/Git ponctuelle ; captures D8 | non | pas d'import conversationnel |
-| Fichiers protégés / malformés | PDF chiffré refusé | — | — | — | autres formats non admis |
+| Texte sans extension | text-generic | `NOTE` | lecture fidèle | AVAILABLE | PROVEN unit |
+| CSV | csv-text | `table.csv` | lignes | AVAILABLE | PROVEN unit |
+| PDF natif | pdfjs | `minimal-text.pdf` | page + texte | AVAILABLE `Exigence Atlas page unique` | REAL worker |
+| XLSX | SheetJS CE 0.20.3 | `suivi.xlsx` | feuille/cellules | AVAILABLE | REAL worker |
+| XLS réel | SheetJS CE 0.20.3 | `e1a.xls` généré par LibreOffice MS Excel 97 | feuille/cellules | AVAILABLE | REAL worker |
+| RTF | LibreOffice | `note.rtf` | texte | AVAILABLE | REAL worker |
+| DOC réel | LibreOffice | `note.doc` MS Word 97 | texte | AVAILABLE `Exigence DOC Atlas` | REAL worker |
+| PPTX synthétique minimal | LibreOffice | pptx artisanal | texte diapositive | PARTIAL vide | PARTIAL |
+| Binaire renommé `.txt` | detect-format | MZ | refus | FAILED format non pris en charge | PROVEN |
+| OCR scan / image texte | Tesseract | non exercé sur fixture image/scan dédiée | OCR | NOT RUN | RÉSERVE |
+| PDF > 50 pages | pdfjs import | non exercé | lecture progressive | NOT RUN | RÉSERVE |
+| 10 documents simultanés | pipeline | non exercé | 10 sources | NOT RUN | RÉSERVE |
 
-### Persistance et cycle de vie
+## 10. Preuves
 
-Tables utiles : `documents`, `document_revisions`, `knowledge_*`, `messages`, `nora_activity_events`, `derived_embedding_chunks`, `provider_usage_observations`. Aucune table binaire d'import Pilote.
+DETERMINISTIC :
+- unit detect/formats : 6/6
+- CI `npm run ci:qualify` : 39/39, build production, navigateur 2/2
+- migration CI fresh 001→034
 
-Stockage durable = PostgreSQL. Fichiers : captures D8 sur disque ; PDF WEB en mémoire de session. Sauvegarde actuelle = dump PG ; les originaux importés n'existent pas encore.
+REAL :
+- worker health
+- extraction TXT, RTF, PDF, XLSX, XLS, DOC
+- refus binaire déguisé
 
-Cycle de vie import / disponibilité / consultation / réutilisation / remplacement / retrait / suppression / historique / références citées / transfert SAS / archivage projet : non implémenté pour des fichiers joints.
+BROWSER DEV authentifié test-login, pas une preuve OAuth :
+- SAS : bouton Ajouter des fichiers visible
+- Travail : bouton Ajouter des fichiers visible
+- Bibliothèque : onglets Documents Nora / Sources importées
 
-### Frontières
+LIVE DEV borné, données synthétiques :
+- préparation `prep_03b22914-17c3-4ffd-ba1f-14de8cf4974c`
+- tour fichier seul `tcmd_05d581b9-99b5-4821-8f1b-9e35c8973d78` / `op_c59008e1-f6fa-41fe-a0d0-361ddac0d527` COMPLETE
+- source `src_a3308df3-fccb-48be-ac46-7ab5508b10c7` AVAILABLE COMPLETE
+- tour lecture `tcmd_2d50dbd8-3f14-4228-875b-f6bcda4fb348` / `op_9a146231-3c34-434e-99cf-2634718d076d` COMPLETE
+- Nora : inventaire ≠ lecture ; exigence restituée après lecture
+- activité : « Lire la note importée pour en extraire l'exigence demandée. »
+- modèle demandé/appliqué `gpt-6-luna` ; effort appliqué UNVERIFIED
+- contributions observées, détails non additionnés
+- OCR local : aucun coût fournisseur
+- suppression : inventaire vide, lecture 404, download 404, original absent, registre de suppression = 1
 
-Encodé aujourd'hui : document Nora D4 ; connaissance Journal ; publication Git ; preuve de consultation par outil exécuté ; rattachement Git contextuel. Absent : source importée durable distincte. Un texte de fichier, s'il était admis, devrait rester une donnée, jamais une autorité — aligné doctrine 33.
+Aucun tour Nora RECETTE.
 
-### Sécurité et FinOps
+## 11. Suivi E1-A-01 à E1-A-11
 
-Contrôles existants réutilisables : session, `ownerPilotId`, plafonds PDF, viewer token non suffisant seul, isolation dictation. Absents pour upload : validation MIME/taille d'import, zip bomb hors logs Actions, antivirus, politique de conservation fournisseur pour fichiers Pilote.
-
-FinOps : ledger unique `provider_usage_observations`. Pas d'opération FinOps dédiée « import fichier ».
-
-### Options non arbitrées — conservation
-
-1. Originaux en PostgreSQL bytea / large object — simple sauvegarde dump, coût volume.
-2. Originaux sur filesystem hors Git, métadonnées PG — dump DB insuffisant seul.
-3. Originaux éphémères + texte extrait durable — moins de secrets au repos, perte de relecture fidèle.
-4. Extraction à la demande sans persistance d'original — réversible, faible continuité.
-
-Aucune option n'est retenue.
-
-## 6. Diagnostic E2 — finition UX/UI
-
-Identité visuelle actuelle observée : rail sombre, surfaces projet, compositeur, Journal à onglets.
-
-### Responsive
-
-Code : shell `100dvh` + `overflow: hidden` ; rail 246 px ; Travail grille deux colonnes puis empilement ≤1100 px ; Journal viewer `min-width: 784px` ; hero exécution titre `height: 40px; overflow: hidden`.
-
-Runtime DEV :
-- 1920 Travail : pas de débordement horizontal ; `+` décoratif ; compte « Pilote »
-- 1280 Documents : bibliothèque D4 vide, pas d'onglets, pas de débordement
-- 1280 Journal : onglets Sujets / Décisions, soulignement actif, recherche
-- 768 Travail : rail encore visible ; contexte projet empilé sous le compositeur ; pas de débordement horizontal
-- 390 Travail : rail masqué ; bandeau `Portefeuille Travail Projet Journal Trajectoire` ; Documents Nora / Sources Git / Exécution / Résultats absents du bandeau ; contexte empilé
-
-Zoom 200 % NON OBSERVÉ.
-
-### Rail gauche
-
-Pas de bibliothèque d'icônes. Glyphes Unicode dans `railNavGlyph` et liens directs : Travail `◉`, Projet `▦`, Journal `▤`, Trajectoire `◇`, Documents `▤`, Git `◇`, Exécution `▷`, Résultats `▦`. Doublons Journal/Documents et Projet/Résultats. Runtime confirme ces glyphes.
-
-### Rail droit
-
-Inspecteur inline `travail-aside-inspector` : En bref, cycle, trajectoire, consultations récentes, points à clarifier. Abréviations : `recentItemGlyph()` dans `project-recent-consultation.ts` — bilan → `Bil`, document → `Doc`, etc. Pas de miniatures image. Projet D observé : aucune consultation récente, donc `Bil` non revu en runtime sur cet écran.
-
-### Journal
-
-`ProjectJournal` onglets `journal-tab-subjects` / `journal-tab-decisions`, recherche client. Filtre Points ouverts sur Sujets seulement. Pas de filtre par type de décision. `human_decisions.kind` texte libre, libellés dans `journal-editorial.ts`. Route `/journal/search` présente, non appelée par l'UI.
-
-### Autres surfaces
-
-Portefeuille, Projet, Git, Trajectoire, Exécution, Résultats, Paramètres : revue code proportionnée. Écart mobile Accès directs observé. Documents : pas d'onglets Sources importées.
-
-### Constats classés
-
-| Constat | Source | Nature | Impact | Priorité proposée, non décidée |
+| ID | Attendu | État | Preuve | Réserve |
 | --- | --- | --- | --- | --- |
-| `+` compositeur non fonctionnel | runtime + code | fonctionnel E1 | pas d'import | haute si E1 retenu |
-| Documents sans onglets | runtime | écart vs intention UX Morris | Sources importées invisibles | haute si E1 retenu |
-| Identité « Pilote » | runtime | E3 | identité réelle absente | moyenne |
-| Bandeau 390 sans Accès directs | runtime | fonctionnel navigation | Documents/Git inatteignables depuis le bandeau | moyenne |
-| Glyphes rail dupliqués | runtime + code | finition | reconnaissance | basse |
-| `Bil` / `Doc` | code | finition | lisibilité type | basse |
-| Journal sans filtre type | code + runtime | finition / fonctionnel léger | recherche décisions | basse |
-| Viewer Journal 784 px | code | risque responsive | NON OBSERVÉ en overflow | à qualifier |
-| Zoom 200 % | doc UX | réserve historique | a11y | à qualifier |
+| E1-A-01 | Compositeur SAS/Travail, multiple, retrait, pièce seule | IMPLEMENTED | BROWSER + API file-only | sélection multiple navigateur non filmée fichier par fichier |
+| E1-A-02 | Staging, admission, idempotence, invalide, reprise | IMPLEMENTED | CI + API | rejeu ACK perdu non rejoué en LIVE |
+| E1-A-03 | PG bytea, provenance, transfert SAS→projet | IMPLEMENTED | migration + create-project | transfert SAS→projet non rejoué en navigateur |
+| E1-A-04 | PDF natif/scan >50 pages, OCR, worker | PARTIAL | PDF natif REAL | scan, OCR, >50 pages NOT RUN |
+| E1-A-05 | DOC/DOCX/ODT, PPT/PPTX/ODP | PARTIAL | DOC et RTF REAL | PPTX fixture PARTIAL ; ODT/ODP/PPT NOT RUN |
+| E1-A-06 | XLS/XLSX/ODS/CSV/TSV | PARTIAL | XLS/XLSX/CSV REAL | ODS/TSV NOT RUN |
+| E1-A-07 | Images, texte, extension inconnue, faux type | PARTIAL | texte + faux MIME | image/OCR NOT RUN |
+| E1-A-08 | 10 documents, lecture progressive | PARTIAL | lecture 64k disponible | 10 documents NOT RUN |
+| E1-A-09 | Onglets, pictogrammes, aperçu, download, fil | IMPLEMENTED | BROWSER onglets | pictogrammes encore textuels DOC/XLS |
+| E1-A-10 | Suppression dure, concurrence, restore, isolation | PARTIAL | suppression + 404 + CI isolation | restore isolé non rejoué |
+| E1-A-11 | Ledger, migrations, non-régression D4/D8 | IMPLEMENTED | CI 39/39 + FinOps LIVE | réserves historiques A–D conservées |
 
-## 7. Diagnostic E3 — identité utilisateur GitHub
+E1-B-01 à E1-B-07 : NOT IMPLEMENTED par conception.
 
-Better Auth GitHub OAuth Studio : `src/lib/auth.ts`, scopes dépôt absents. Provision : `ensurePilotForAuthUser` mappe `accounts.accountId` numérique vers `pilots.github_user_id`. `displayName` initial = `users.name` ou email ou `"Pilote"`. Pas de resynchronisation ensuite.
+## 12. Sécurité
 
-Stocké : `pilots.display_name`, `users.name`, `users.image` (jamais lu par l'UI), `integration_authorizations.account_login` après connexion App.
+Contrôle session + propriété à l'upload, inventaire, lecture, download, preview, suppression. Un identifiant seul ne suffit pas. Worker sans DB. HTML/SVG non rendus comme contenu actif. Contenu importé traité comme donnée. Journalisation sans binaire ni contenu privé dans ce pack.
 
-`GET /api/portfolio` expose `session.displayName` ; le portefeuille ne l'affiche pas.
+## 13. Réserves
 
-Origine du libellé générique observé : `StudioShell.tsx` lignes 440 et 494, texte dur « Pilote », monogramme « P ». Runtime DEV confirme « P / Pilote / Connecté ». Les bulles de conversation utilisent aussi le rôle « Pilote », distinct du nom de compte.
+1. Couverture formats incomplète : OCR scan/image, PDF > 50 pages, PPT/PPTX/ODP, ODT/ODP/ODS, TSV, 10 documents simultanés.
+2. Restore isolé et réapplication des suppressions non rejoués sur une base restaurée.
+3. Transfert SAS→projet non prouvé en navigateur.
+4. Réserve cookies ENV-01 inchangée.
+5. Effort appliqué UNVERIFIED ; estimation ≠ facture.
+6. PPTX synthétique trop pauvre : extraction partielle.
+7. E1-B non commencé.
+8. ATLAS-011 OPEN et réserves A–D conservées.
 
-Faisabilité technique, non décidée : afficher `displayName` déjà projeté ; ou login App `accountLogin` ; avatar `users.image` si URL présente. Fallback nécessaire. Ne pas recréer de PilotId. Login GitHub changeant : l'id numérique reste la clé.
+## 14. Conditions de sortie
 
-Utilisateurs DEV de test : libellés « Pilote A/B (DEV) » sur l'entrée, hors session GitHub réelle.
+Revue indépendante ChatGPT, puis arbitrage Morris pour livraison RECETTE. Pas de merge, pas de RECETTE E1-A, pas de release.
 
-## 8. Diagnostic E4 — GitHub App publique et multi-utilisateurs
+## 15. Instruction ChatGPT obligatoire
 
-Deux piles distinctes :
-- D1 login Studio : `GITHUB_CLIENT_ID/SECRET`
-- D9 App user-to-server : `GITHUB_APP_*`, tokens scellés `INTEGRATION_TOKEN_ENCRYPTION_KEY`
+Avant de répondre à Morris sur ce rapport, ChatGPT doit consulter :
+- branche `sfia/review-handoff`
+- fichier `sfia-review-handoff/latest-chatgpt-review.md`
 
-Données déjà multi-Pilotes : `integration_authorizations` une CONNECTED par pilote×provider ; `authorized_repositories` par pilote ; lectures REAL par jeton utilisateur uniquement.
-
-Couplage mono-opérateur dans le code, identifiants non secrets :
-- `GITHUB_APP_LANE_PROFILES.DEV` appId `5670639`, installation `179935689`, owner `mcleland147`, repo `mcleland147/chantiers360`, callback `127.0.0.1:3100`
-- RECETTE appId `5677465`, installation `180092114`, même owner/repo, callback `:3200`
-- `assertGitHubAppEnvMatchesLane` exige App ID et installation ID égaux au profil
-- lanes autorisées : DEV et RECETTE seulement
-- commentaire source : allowlist sandbox encore mono-repo `chantiers360`
-
-Décision 16/12 : plus d'allowlist READ/WRITE comme gate d'autorité. Code : `GITHUB_APP_ALLOWED_REPOS` / `WRITE_ALLOWED_REPOS` encore parsés ; `isFullNameAllowed` non appliqué sur les chemins produit. RECETTE conserve la clé d'env `GITHUB_APP_WRITE_ALLOWED_REPOS`. Écart documentation/code à traiter en conception, pas corrigé ici.
-
-Connexion D9 : identité OAuth App doit égaler `pilots.githubUserId`. Inventaire = installations visibles de l'App pour cet utilisateur. `installationId` persisté = première installation ; liste complète dans `metadataJson.installationIds`.
-
-Disconnect : révocation locale ; pas de révocation distante GitHub observée dans le service.
-
-Restrictions de qualification légitimes : provider scripted en tests ; D6/D7 ; retrait live d'inventaire ; rattachement projet non gate (17/12).
-
-Bloqueurs d'une App publique, factuels :
-- identité App et installation figées par lane dans le source
-- callbacks loopback figés
-- owner attendu `mcleland147`
-- pas de lane STABLE
-- admin GitHub App (visibilité, installations org, Marketplace) NON OBSERVÉ
-
-Prérequis à qualifier plus tard, non exécutés : App installable par comptes tiers ; installations multiples ; org ; sélection dynamique ; autorisations séparées ; révocation/désinstallation ; callbacks de déploiement ; conservation des intégrations historiques ; preuve à deux comptes indépendants, accès croisé interdit, révocation.
-
-Aucun essai REAL ce cycle. Paramètres d'administration GitHub NON OBSERVÉS.
-
-Noms d'env inventoriés sans valeurs : voir clés DEV/RECETTE listées en investigation ; secrets non exportés.
-
-## 9. Impacts et dépendances
-
-Chemin critique probable, non décidé :
-- E4 conditionne l'usage multi-comptes de Git et donc toute source Git liée à E1
-- E1 dépend du compositeur, du transport de tour, de D4/PDF existants, du ledger, de l'isolation Pilote
-- E3 est surtout présentation + projection session, faible couplage E1/E4 sauf si l'avatar/login App est choisi comme source
-- E2 onglets Documents dépend de la frontière E1 Documents Nora / Sources importées
-- E2 rail/responsive peut avancer sans E1/E4
-
-Impacts : API messages, schéma, stockage binaire, UI compositeur et Documents, outils Nora, FinOps, OAuth/App, tests PG et navigateur.
-
-## 10. Options techniques non arbitrées
-
-E1 conservation : §5.
-E1 extraction : réutiliser pdfjs ; ajouter parseurs Office ; ou extraction fournisseur ponctuelle déjà esquissée pour PDF/image. Chaque option a un coût FinOps et un risque de contenu non fiable.
-E3 : afficher `displayName` ; afficher login GitHub ; afficher les deux ; garder le rôle « Pilote » dans le fil.
-E4 : App unique publique multi-installations ; Apps séparées par environnement ; conserver l'App actuelle privée et ajouter une App publique. Callbacks et secrets par lane.
-E2 : réutiliser onglets Journal ; glyphes actuels ou jeu d'icônes déjà absent.
-
-Aucune option n'est une décision.
-
-## 11. Questions de conception
-
-1. Un fichier joint au tour est-il éphémère, ou devient-il une source importée durable ?
-2. Les originaux sont-ils conservés, et où, avec quelle sauvegarde ?
-3. Quels formats sont dans le premier contrat, et que faire des formats refusés ?
-4. Nora lit-elle une source importée seulement via outil gouverné, jamais par injection automatique à chaque tour ?
-5. Les onglets Documents Nora / Sources importées existent-ils aussi dans le SAS ?
-6. Que devient une source citée après retrait ou suppression ?
-7. L'identité affichée est-elle le nom GitHub, le login, l'avatar, ou une combinaison, avec quel fallback ?
-8. Le rôle « Pilote » reste-t-il dans le fil et le Journal ?
-9. L'App E4 est-elle la même App rendue publique, ou une App distincte par environnement ?
-10. Comment migrer les installations `mcleland147` existantes sans casser DEV/RECETTE ?
-11. Quelle preuve minimale à deux comptes GitHub indépendants avant tout REAL ?
-12. Le bandeau mobile doit-il exposer les Accès directs ?
-
-## 12. Matrice de qualification future
-
-| Scénario | Statut ce cycle |
-| --- | --- |
-| Import nominal PDF puis lecture Nora | NOT RUN |
-| Import DOCX/XLSX/image | NOT RUN |
-| Fichier trop gros / chiffré / malformé | NOT RUN |
-| Retrait avant envoi, doublon, interruption | NOT RUN |
-| Persistance après rechargement | NOT RUN |
-| Transfert SAS → projet | NOT RUN pour fichiers ; documents D4 déjà transférés en code |
-| Isolation inter-Pilotes sur source importée | NOT RUN |
-| Texte de fichier non traité comme mandat | NOT RUN |
-| Onglets Documents | NOT RUN — absents |
-| Responsive 1280/768/390 | OBSERVÉ partiellement DEV, sans zoom 200 % |
-| Affichage identité GitHub | NOT RUN — UI montre « Pilote » |
-| Connexion App second compte | NOT RUN — non autorisé |
-| Accès croisé interdit / révocation | NOT RUN |
-| Non-régression A–D | preuves D existantes ; pas de rejeu ce cycle |
-| Nora LIVE / GitHub REAL nouveaux | non autorisés |
-
-## 13. Réserves et risques
-
-Réserves A–D préservées, interactions E seulement :
-- ATLAS-011 OPEN : réconciliation historique, distincte d'un import fichier
-- ATLAS-018 : effets incertains, pertinent si import/effet
-- D3 chronologie : restitution Git, pas E1
-- ATLAS-007 Playwright FAIL
-- 14 unitaires hors CI
-- cookies inverse RECETTE→DEV non prouvés
-- effort UNVERIFIED
-- D1 REAL REMOVED sous intégration connectée non isolé
-- FinOps ledger unique à préserver si extraction facturable
-
-Risques E : contenu non fiable ; fuite inter-Pilotes ; secrets dans fichiers ; explosion zip/PDF ; App encore liée au compte Morris ; confusion document Nora / source importée.
-
-## 14. Contrôle de non-mutation
-
-- Aucun fichier projet modifié
-- Aucun commit projet
-- DEV/RECETTE non reconstruits ni redémarrés
-- BUILD_ID inchangés
-- Aucune écriture DB
-- Aucun tour Nora
-- GitHub App non modifiée
-- Seuls `.tmp-sfia-review/` et captures locales
-
-Git Truth final : HEAD `2ff9e0422`, `origin/main` `dddf3fcb`, arbre web `6e747679`, status uniquement `.tmp-sfia-review/`.
-
-## 15. Verdict
-
-MACRO-LOT E DIAGNOSTIC COMPLETE —
-READY FOR CHATGPT/MORRIS ARCHITECTURE DESIGN.
+Puis consulter directement le candidat E1-A publié `fix/next-ml5-consolidation-e1-a@e15b1a921b5fed66bb607f69ec858398553a90e9` et comparer base, diff, migrations, dépendances et tests. Ne pas se limiter à la synthèse Cursor.
 
 MACRO-LOT A INTEGRATED.
 MACRO-LOT B INTEGRATED.
 MACRO-LOT C INTEGRATED WITH CARRIED RESERVES.
 MACRO-LOT D INTEGRATED WITH CARRIED RESERVES.
-MACRO-LOT E IN DIAGNOSTIC.
+MACRO-LOT E1-A NOT ACCEPTED.
+MACRO-LOT E1-B NOT STARTED.
+MACRO-LOT E NOT ACCEPTED.
 ML5 OPEN.
 R5 IN PROGRESS.
 R6 NOT STARTED.
 NO RELEASE.
 STABLE NOT AVAILABLE.
 NOT ADOPTED.
-
-Ce verdict n'est ni une architecture validée, ni READY FOR BUILD, ni une autorisation d'implémentation.
