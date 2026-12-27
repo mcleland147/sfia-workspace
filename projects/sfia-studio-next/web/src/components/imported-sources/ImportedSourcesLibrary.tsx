@@ -50,8 +50,21 @@ export function ImportedSourcesLibrary(props: { preparationId: string }) {
       setDetail("Source introuvable.");
       return;
     }
-    const body = (await res.json()) as { detail?: { page?: { text?: string }; message?: string } };
-    setDetail(body.detail?.page?.text || body.detail?.message || "Aucun contenu exploitable pour le moment.");
+    const body = (await res.json()) as {
+      detail?: { page?: { excerpt?: string; text?: string }; message?: string };
+    };
+    setDetail(
+      body.detail?.page?.excerpt ||
+        body.detail?.page?.text ||
+        body.detail?.message ||
+        "Aucun contenu exploitable pour le moment.",
+    );
+  }
+
+  async function retrySource(id: string) {
+    await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`, { method: "POST" });
+    await reload();
+    await openSource(id);
   }
 
   async function removeSource(id: string) {
@@ -80,7 +93,7 @@ export function ImportedSourcesLibrary(props: { preparationId: string }) {
               data-testid={`imported-source-card-${source.id}`}
               onClick={() => void openSource(source.id)}
             >
-              <span aria-hidden>{familyGlyph(source.detectedFamily)}</span>
+              <span aria-label={source.detectedFamily}>{familyGlyph(source.detectedFamily)}</span>
               <span>{source.originalFilename}</span>
               <span>{source.userStatusLabel}</span>
               <span>{Math.max(1, Math.round(source.byteSize / 1024))} Ko</span>
@@ -100,12 +113,19 @@ export function ImportedSourcesLibrary(props: { preparationId: string }) {
                 style={{ width: "100%", minHeight: 240, border: 0 }}
               />
             )}
-            <pre style={{ whiteSpace: "pre-wrap" }}>{detail}</pre>
+            <pre style={{ whiteSpace: "pre-wrap" }} data-testid="imported-source-excerpt">
+              {detail}
+            </pre>
             <p>
               <a href={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/original`}>
                 Télécharger l&apos;original
               </a>
             </p>
+            {selected.status === "FAILED" ? (
+              <button type="button" data-testid="imported-source-retry" onClick={() => void retrySource(selected.id)}>
+                Reprendre l&apos;extraction
+              </button>
+            ) : null}
             {confirmId === selected.id ? (
               <div data-testid="imported-source-delete-confirm">
                 <p>Cette suppression est définitive. Le fichier ne pourra plus être consulté.</p>

@@ -36,14 +36,20 @@ export async function buildNoraImportedSourceTools(scope: D4ToolScope) {
         expectedSha256: z.string().nullable().optional(),
       }),
       execute: async (args) => {
-        return readImportedSourceText({
+        const result = await readImportedSourceText({
           pilotId: scope.pilotId,
           preparationId: scope.preparationId,
           sourceId: args.sourceId,
           charOffset: args.charOffset ?? undefined,
           maxChars: args.maxChars ?? undefined,
           expectedSha256: args.expectedSha256 ?? undefined,
+          remainingChars: scope.budget.remainingChars,
         });
+        if (result.page && "ok" in result.page && result.page.ok) {
+          scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - result.page.charsReturned);
+          scope.budget.remainingCalls = Math.max(0, scope.budget.remainingCalls - 1);
+        }
+        return result;
       },
     }),
   ];

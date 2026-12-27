@@ -204,6 +204,42 @@ export async function deleteOwnedSpace(
       )
     `;
     await tx`DELETE FROM documents WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}`;
+    const imported = await tx<{ name: string | null }[]>`SELECT to_regclass('public.imported_sources') AS name`;
+    if (imported[0]?.name) {
+      await tx`
+        DELETE FROM imported_source_message_links
+        WHERE source_id IN (
+          SELECT id FROM imported_sources
+          WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        )
+      `;
+      await tx`
+        DELETE FROM imported_source_jobs
+        WHERE source_id IN (
+          SELECT id FROM imported_sources
+          WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        )
+      `;
+      await tx`
+        DELETE FROM imported_source_fragments
+        WHERE source_id IN (
+          SELECT id FROM imported_sources
+          WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        )
+      `;
+      await tx`
+        DELETE FROM imported_source_originals
+        WHERE source_id IN (
+          SELECT id FROM imported_sources
+          WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        )
+      `;
+      await tx`
+        DELETE FROM imported_sources
+        WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+      `;
+      await tx`DELETE FROM imported_source_uploads WHERE preparation_id = ANY(${scope})`;
+    }
     await tx`
       DELETE FROM messages
       WHERE conversation_id IN (

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { requireStudioSession } from "@/domains/identity/session";
 import {
   deleteImportedSource,
-  getImportedSourceForPilot,
   readImportedSourceText,
   retryImportedSourceExtraction,
 } from "@/domains/imported-sources/service";
@@ -23,7 +22,8 @@ export async function GET(
       charOffset: Number(url.searchParams.get("charOffset") ?? 0),
       maxChars: Number(url.searchParams.get("maxChars") ?? 64_000),
     });
-    const source = await getImportedSourceForPilot(session.pilotId, sourceId);
+    const { getImportedSourceForScope } = await import("@/domains/imported-sources/service");
+    const source = await getImportedSourceForScope(session.pilotId, preparationId, sourceId);
     return NextResponse.json({ source, detail });
   } catch (e) {
     const mapped = studioErrorResponse(e);
@@ -37,8 +37,8 @@ export async function DELETE(
 ) {
   try {
     const session = await requireStudioSession();
-    const { sourceId } = await ctx.params;
-    await deleteImportedSource(session.pilotId, sourceId);
+    const { preparationId, sourceId } = await ctx.params;
+    await deleteImportedSource(session.pilotId, preparationId, sourceId);
     return NextResponse.json({ ok: true, deleted: true });
   } catch (e) {
     const mapped = studioErrorResponse(e);
@@ -52,8 +52,8 @@ export async function POST(
 ) {
   try {
     const session = await requireStudioSession();
-    const { sourceId } = await ctx.params;
-    await retryImportedSourceExtraction(session.pilotId, sourceId);
+    const { preparationId, sourceId } = await ctx.params;
+    await retryImportedSourceExtraction(session.pilotId, preparationId, sourceId);
     return NextResponse.json({ ok: true });
   } catch (e) {
     const mapped = studioErrorResponse(e);

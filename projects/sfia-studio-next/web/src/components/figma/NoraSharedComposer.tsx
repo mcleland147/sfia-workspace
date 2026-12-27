@@ -22,7 +22,7 @@ export type NoraSharedComposerProps = {
   draft: string;
   onDraft: (value: string) => void;
   busy: boolean;
-  onSend: () => void;
+  onSend: () => void | Promise<void>;
   variant: "prep" | "travail";
   projectId?: string;
   preparationId?: string;
@@ -148,13 +148,17 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     setUploads((prev) => prev.filter((row) => row.localId !== item.localId));
   }
 
-  function emitSend() {
+  async function emitSend() {
     setPendingImportedUploadIds(
       scopeKey,
       stagedUploads.map((item) => item.uploadId!).filter(Boolean),
     );
-    props.onSend();
-    setUploads((prev) => prev.filter((item) => item.status !== "staged"));
+    try {
+      await props.onSend();
+      setUploads((prev) => prev.filter((item) => item.status !== "staged"));
+    } catch {
+      /* keep staged files and draft after a recoverable send failure */
+    }
   }
 
   function onTextareaKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {

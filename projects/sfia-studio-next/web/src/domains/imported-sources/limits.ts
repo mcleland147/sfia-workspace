@@ -23,5 +23,6 @@ export function importedSourceLimits() {
       process.env.SFIA_IMPORT_EXTRACT_TIMEOUT_MS ?? IMPORTED_SOURCE_LIMITS.extractionTimeoutMs,
     ),
     workerUrl: process.env.SFIA_EXTRACTION_WORKER_URL ?? IMPORTED_SOURCE_LIMITS.workerUrl,
+    stagingTtlMs: Number(process.env.SFIA_IMPORT_STAGING_TTL_MS ?? IMPORTED_SOURCE_LIMITS.stagingTtlMs),
   };
 }

@@ -12,7 +12,7 @@ export async function GET(
   try {
     const session = await requireStudioSession();
     const { preparationId, sourceId } = await ctx.params;
-    const { source, bytes } = await readImportedSourceOriginal(session.pilotId, sourceId);
+    const { source, bytes } = await readImportedSourceOriginal(session.pilotId, preparationId, sourceId);
     if (source.preparationId !== preparationId) {
       return NextResponse.json({ error: "NOT_FOUND", errorCategory: "NOT_FOUND" }, { status: 404 });
     }

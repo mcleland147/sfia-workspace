@@ -66,9 +66,19 @@ function runCommand(
   });
 }
 
-function clip(text: string): string {
-  if (text.length <= IMPORTED_SOURCE_LIMITS.maxExtractedChars) return text;
-  return text.slice(0, IMPORTED_SOURCE_LIMITS.maxExtractedChars);
+function clip(text: string): { text: string; clipped: boolean } {
+  if (text.length <= IMPORTED_SOURCE_LIMITS.maxExtractedChars) return { text, clipped: false };
+  return { text: text.slice(0, IMPORTED_SOURCE_LIMITS.maxExtractedChars), clipped: true };
+}
+
+function coverageFromText(text: string, clipped: boolean): Pick<ExtractionResult, "status" | "coverage" | "errorMessage"> {
+  if (!text.trim()) {
+    return { status: "PARTIAL", coverage: "PARTIAL", errorMessage: "Extraction partielle." };
+  }
+  if (clipped) {
+    return { status: "PARTIAL", coverage: "PARTIAL", errorMessage: "Extraction partielle." };
+  }
+  return { status: "AVAILABLE", coverage: "COMPLETE" };
 }
 
 function textFragments(text: string): ExtractedFragment[] {
@@ -281,22 +291,57 @@ async function extractWithLibreOffice(
         reader: "libreoffice",
       };
     }
+    if (family === "PRESENTATION") {
+      const pdfConv = await runCommand(
+        "soffice",
+        [
+          "--headless",
+          "--nologo",
+          "--nolockcheck",
+          "--norestore",
+          `-env:UserInstallation=file://${profile}`,
+          "--convert-to",
+          "pdf",
+          "--outdir",
+          dir,
+          input,
+        ],
+        IMPORTED_SOURCE_LIMITS.extractionTimeoutMs,
+        dir,
+      );
+      if (pdfConv.code === 0) {
+        const pdfBytes = await readFile(path.join(dir, `${path.parse(input).name}.pdf`)).catch(() => null);
+        if (pdfBytes) {
+          const pdf = await extractPdf(pdfBytes);
+          return {
+            ...pdf,
+            family: "PRESENTATION",
+            mediaType,
+            fragments: pdf.fragments.map((fragment, index) => ({
+              locatorKind: "slide",
+              locator: { slide: Number(fragment.locator.page ?? index + 1) },
+              text: fragment.text,
+            })),
+            reader: "libreoffice+pdfjs",
+          };
+        }
+      }
+    }
     const txtName = `${path.parse(input).name}.txt`;
-    const text = clip(await readFile(path.join(dir, txtName), "utf8").catch(() => ""));
+    const clipped = clip(await readFile(path.join(dir, txtName), "utf8").catch(() => ""));
     const locatorKind = family === "PRESENTATION" ? "slide" : "paragraph";
-    const chunks = text.split(/\n{2,}/).map((chunk, index) => ({
+    const chunks = clipped.text.split(/\n{2,}/).map((chunk, index) => ({
       locatorKind,
       locator: family === "PRESENTATION" ? { slide: index + 1 } : { paragraph: index + 1 },
       text: chunk.trim(),
     }));
+    const honest = coverageFromText(clipped.text, clipped.clipped);
     return {
-      status: text.trim() ? "AVAILABLE" : "PARTIAL",
-      coverage: text.trim() ? "COMPLETE" : "PARTIAL",
+      ...honest,
       family,
       mediaType,
       fragments: chunks.length ? chunks : [{ locatorKind, locator: { paragraph: 1 }, text: "" }],
       reader: "libreoffice",
-      errorMessage: text.trim() ? undefined : "Extraction partielle.",
     };
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -363,29 +408,29 @@ export async function extractImportedBytes(
     };
   }
   if (detected.family === "TEXT") {
-    const text = clip(Buffer.from(bytes).toString("utf8"));
+    const clipped = clip(Buffer.from(bytes).toString("utf8"));
+    const honest = coverageFromText(clipped.text, clipped.clipped);
     return {
-      status: "AVAILABLE",
-      coverage: "COMPLETE",
+      ...honest,
       family: "TEXT",
       mediaType: detected.mediaType,
-      fragments: textFragments(text),
+      fragments: textFragments(clipped.text),
       reader: "text-generic",
     };
   }
   if (detected.family === "PDF") return extractPdf(bytes);
   if (detected.family === "SPREADSHEET") {
     if (detected.mediaType.includes("csv") || detected.mediaType.includes("tab-separated") || filename.endsWith(".csv") || filename.endsWith(".tsv")) {
-      const text = clip(Buffer.from(bytes).toString("utf8"));
+      const clipped = clip(Buffer.from(bytes).toString("utf8"));
       const delimiter = filename.endsWith(".tsv") || detected.mediaType.includes("tab") ? "\t" : ",";
-      const fragments = text.split(/\r?\n/).map((line, index) => ({
+      const fragments = clipped.text.split(/\r?\n/).map((line, index) => ({
         locatorKind: "row",
         locator: { row: index + 1 },
         text: line.split(delimiter).join(" | "),
       }));
+      const honest = coverageFromText(clipped.text, clipped.clipped);
       return {
-        status: "AVAILABLE",
-        coverage: "COMPLETE",
+        ...honest,
         family: "SPREADSHEET",
         mediaType: detected.mediaType,
         fragments,

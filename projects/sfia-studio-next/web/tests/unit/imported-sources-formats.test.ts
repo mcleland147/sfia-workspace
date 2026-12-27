@@ -10,10 +10,10 @@ describe("imported source format readers", () => {
     );
     const extracted = await extractImportedBytes(bytes, "note.pdf");
     expect(extracted.reader).toBe("pdfjs");
-    expect(["AVAILABLE", "PARTIAL", "FAILED"]).toContain(extracted.status);
-    if (extracted.status !== "FAILED") {
-      expect(extracted.fragments[0]?.locatorKind).toBe("page");
-    }
+    expect(extracted.status).toBe("AVAILABLE");
+    expect(extracted.coverage).toBe("COMPLETE");
+    expect(extracted.fragments[0]?.locatorKind).toBe("page");
+    expect(extracted.fragments.some((fragment) => fragment.text.includes("Exigence Atlas"))).toBe(true);
   });
 
   it("reads an XLSX workbook with sheet and cell values, without inventing formulas", async () => {

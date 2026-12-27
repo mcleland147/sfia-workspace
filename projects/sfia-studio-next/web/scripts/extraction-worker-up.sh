@@ -15,6 +15,8 @@ docker run -d \
   --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,size=256m \
   --security-opt no-new-privileges \
+  --cap-drop ALL \
+  --dns 127.0.0.1 \
   -p "127.0.0.1:${PORT}:3410" \
   "$IMAGE"
 echo "extraction worker up on 127.0.0.1:${PORT}"

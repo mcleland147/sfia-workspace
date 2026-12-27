@@ -26,6 +26,13 @@ export type NoraMsg = {
   status: string;
   /** System information. Not a Nora reply. */
   systemNotice?: string | null;
+  importedSources?: Array<{
+    sourceId: string;
+    filename: string;
+    family: string;
+    status: string;
+    userStatusLabel: string;
+  }>;
 };
 
 export function NoraConversation(props: {
@@ -280,6 +287,18 @@ export function NoraConversation(props: {
                 ) : (
                   <div className="fig-msg-body whitespace-pre-wrap">{m.content}</div>
                 )}
+                {m.importedSources && m.importedSources.length > 0 ? (
+                  <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
+                    {m.importedSources.map((source) => (
+                      <li key={source.sourceId}>
+                        <a href={`?surface=document`} data-source-id={source.sourceId}>
+                          {source.filename}
+                        </a>
+                        <span>{source.userStatusLabel}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {proj &&
                 proj.choices.length > 0 &&
                 !compositionAnchorsChoices(proj.visualComposition) ? (

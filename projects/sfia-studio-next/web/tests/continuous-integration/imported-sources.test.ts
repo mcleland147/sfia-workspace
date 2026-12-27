@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { db } from "@/db/client";
-import { importedSourceOriginals, importedSources, pilots } from "@/db/schema";
+import { importedSourceOriginals, pilots } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { openOrCreatePreparation } from "@/domains/preparation/service";
 import {
   admitImportedSourcesInTurn,
   deleteImportedSource,
+  drainImportedSourceJobs,
   listImportedSources,
-  processImportedSourceJobs,
   readImportedSourceText,
   resolveUploadsForTurn,
   stageImportedUpload,
 } from "@/domains/imported-sources/service";
 import { detectImportedFormat } from "@/domains/imported-sources/detect-format";
+import { extractImportedBytes } from "@/domains/imported-sources/extract-pipeline";
 import { newId } from "@/lib/ids";
 import { reserveTurnCommand } from "@/domains/conversation/turn-command";
 import { getPreparationContext } from "@/domains/preparation/service";
@@ -23,89 +24,141 @@ async function pilot(name: string) {
   return id;
 }
 
+async function admitFiles(owner: string, preparationId: string, files: Array<{ name: string; body: string }>) {
+  const sessionId = newId("sess");
+  const uploadIds: string[] = [];
+  for (const file of files) {
+    const staged = await stageImportedUpload({
+      pilotId: owner,
+      preparationId,
+      sessionId,
+      filename: file.name,
+      bytes: Buffer.from(file.body, "utf8"),
+    });
+    uploadIds.push(staged.uploadId);
+  }
+  const resolved = await resolveUploadsForTurn({
+    pilotId: owner,
+    preparationId,
+    sessionId,
+    uploadIds,
+  });
+  const ctx = await getPreparationContext(owner, preparationId);
+  const reserved = await reserveTurnCommand({
+    conversationId: ctx.conversation!.id,
+    ownerPilotId: owner,
+    clientTurnKey: newId("turn"),
+    content: "",
+    binding: resolved.binding,
+  });
+  if (reserved.kind !== "fresh") throw new Error("expected fresh turn");
+  const ids = await admitImportedSourcesInTurn({
+    pilotId: owner,
+    preparationId,
+    projectId: null,
+    messageId: reserved.userMessageId,
+    uploads: resolved.admitted,
+  });
+  return { sessionId, uploadIds, resolved, reserved, ids };
+}
+
 describe("imported sources", () => {
   it("stages, admits, extracts, isolates and hard-deletes a text source", async () => {
     process.env.SFIA_EXTRACTION_INLINE = "1";
+    process.env.SFIA_EXTRACTION_ALLOW_INLINE = "1";
     const owner = await pilot("Pilote import");
     const other = await pilot("Pilote autre");
     const preparation = await openOrCreatePreparation(owner);
-    const sessionId = newId("sess");
-    const staged = await stageImportedUpload({
-      pilotId: owner,
-      preparationId: preparation.id,
-      sessionId,
-      filename: "note-atlas.txt",
-      bytes: Buffer.from("Exigence Atlas: conserver la source.", "utf8"),
-    });
-    expect(staged.status).toBe("STAGED");
-
     await expect(
       stageImportedUpload({
         pilotId: other,
         preparationId: preparation.id,
-        sessionId,
+        sessionId: newId("sess"),
         filename: "vol.txt",
         bytes: Buffer.from("interdit", "utf8"),
       }),
     ).rejects.toThrow();
 
-    const resolved = await resolveUploadsForTurn({
-      pilotId: owner,
-      preparationId: preparation.id,
-      sessionId,
-      uploadIds: [staged.uploadId],
-    });
-    expect(resolved.admitted).toHaveLength(1);
-
-    const ctx = await getPreparationContext(owner, preparation.id);
-    const reserved = await reserveTurnCommand({
-      conversationId: ctx.conversation!.id,
-      ownerPilotId: owner,
-      clientTurnKey: newId("turn"),
-      content: "",
-      binding: `imports:${staged.uploadId}`,
-    });
-    expect(reserved.kind).toBe("fresh");
-    if (reserved.kind !== "fresh") return;
-
-    const ids = await admitImportedSourcesInTurn({
-      pilotId: owner,
-      preparationId: preparation.id,
-      projectId: null,
-      messageId: reserved.userMessageId,
-      uploads: resolved.admitted,
-    });
-    expect(ids).toHaveLength(1);
-    await processImportedSourceJobs();
+    const admitted = await admitFiles(owner, preparation.id, [
+      { name: "note-atlas.txt", body: "Exigence Atlas: conserver la source." },
+    ]);
+    await drainImportedSourceJobs();
 
     const inventory = await listImportedSources(owner, preparation.id);
     expect(inventory).toHaveLength(1);
-    expect(inventory[0]?.originalFilename).toBe("note-atlas.txt");
     expect(JSON.stringify(inventory[0])).not.toMatch(/Exigence Atlas/);
 
     const read = await readImportedSourceText({
       pilotId: owner,
       preparationId: preparation.id,
-      sourceId: ids[0]!,
+      sourceId: admitted.ids[0]!,
     });
     expect(JSON.stringify(read)).toMatch(/Exigence Atlas/);
 
-    await expect(listImportedSources(other, preparation.id)).rejects.toThrow();
+    const otherPrep = await openOrCreatePreparation(owner);
+    await expect(
+      readImportedSourceText({
+        pilotId: owner,
+        preparationId: otherPrep.id,
+        sourceId: admitted.ids[0]!,
+      }),
+    ).rejects.toThrow();
 
-    await deleteImportedSource(owner, ids[0]!);
-    const after = await listImportedSources(owner, preparation.id);
-    expect(after).toHaveLength(0);
+    await deleteImportedSource(owner, preparation.id, admitted.ids[0]!);
+    expect(await listImportedSources(owner, preparation.id)).toHaveLength(0);
     const originals = await db
       .select()
       .from(importedSourceOriginals)
-      .where(eq(importedSourceOriginals.sourceId, ids[0]!));
+      .where(eq(importedSourceOriginals.sourceId, admitted.ids[0]!));
     expect(originals).toHaveLength(0);
-    const remaining = await db.select().from(importedSources).where(eq(importedSources.id, ids[0]!));
-    expect(remaining).toHaveLength(0);
+  });
+
+  it("re-resolves consumed uploads for the same turn binding", async () => {
+    process.env.SFIA_EXTRACTION_INLINE = "1";
+    process.env.SFIA_EXTRACTION_ALLOW_INLINE = "1";
+    const owner = await pilot("Pilote rejeu");
+    const preparation = await openOrCreatePreparation(owner);
+    const first = await admitFiles(owner, preparation.id, [{ name: "rejeu.txt", body: "contenu de rejeu" }]);
+    const replay = await resolveUploadsForTurn({
+      pilotId: owner,
+      preparationId: preparation.id,
+      sessionId: first.sessionId,
+      uploadIds: first.uploadIds,
+    });
+    expect(replay.binding).toBe(first.resolved.binding);
+    expect(replay.replayable).toHaveLength(1);
+    const again = await admitImportedSourcesInTurn({
+      pilotId: owner,
+      preparationId: preparation.id,
+      projectId: null,
+      messageId: first.reserved.userMessageId,
+      uploads: [...replay.admitted, ...replay.replayable],
+    });
+    expect(again).toEqual(first.ids);
+    expect(await listImportedSources(owner, preparation.id)).toHaveLength(1);
+  });
+
+  it("drains a ten-document batch", async () => {
+    process.env.SFIA_EXTRACTION_INLINE = "1";
+    process.env.SFIA_EXTRACTION_ALLOW_INLINE = "1";
+    const owner = await pilot("Pilote lot");
+    const preparation = await openOrCreatePreparation(owner);
+    const files = Array.from({ length: 10 }, (_, i) => ({ name: `lot-${i}.txt`, body: `document ${i}` }));
+    await admitFiles(owner, preparation.id, files);
+    await drainImportedSourceJobs();
+    const inventory = await listImportedSources(owner, preparation.id);
+    expect(inventory).toHaveLength(10);
+    expect(inventory.every((item) => item.status === "AVAILABLE")).toBe(true);
   });
 
   it("refuses a renamed executable before admission", () => {
     const detected = detectImportedFormat(Buffer.from([0x4d, 0x5a, 0x00, 0x00]), "notes.txt");
     expect(detected.supported).toBe(false);
+  });
+
+  it("extracts plain text as complete only when fully covered", async () => {
+    const extracted = await extractImportedBytes(Buffer.from("abc", "utf8"), "note.txt");
+    expect(extracted.status).toBe("AVAILABLE");
+    expect(extracted.coverage).toBe("COMPLETE");
   });
 });

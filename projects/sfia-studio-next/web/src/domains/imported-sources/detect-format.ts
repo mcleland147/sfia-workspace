@@ -84,16 +84,6 @@ function zipFamily(bytes: Uint8Array, filename: string): FormatDetection | null 
   if (preview.includes("mimetypeapplication/vnd.oasis.opendocument.presentation") || preview.includes("opendocument.presentation")) {
     return { family: "PRESENTATION", mediaType: "application/vnd.oasis.opendocument.presentation", supported: true };
   }
-  const ext = extensionOf(filename);
-  if (ext === "docx" || ext === "odt") {
-    return { family: "WORD", mediaType: "application/zip", supported: true };
-  }
-  if (ext === "xlsx" || ext === "ods") {
-    return { family: "SPREADSHEET", mediaType: "application/zip", supported: true };
-  }
-  if (ext === "pptx" || ext === "odp") {
-    return { family: "PRESENTATION", mediaType: "application/zip", supported: true };
-  }
   return {
     family: "UNSUPPORTED",
     mediaType: "application/zip",
@@ -165,24 +155,28 @@ export function detectImportedFormat(bytes: Uint8Array, filename: string): Forma
     return { family: "WORD", mediaType: "application/rtf", supported: true };
   }
   const ext = extensionOf(filename);
-  if (ext === "csv" || ext === "tsv") {
-    return {
-      family: "SPREADSHEET",
-      mediaType: ext === "tsv" ? "text/tab-separated-values" : "text/csv",
-      supported: true,
-    };
-  }
-  if (looksLikeText(bytes) || TEXT_EXT.has(ext) || filename === "Dockerfile" || filename === "Makefile") {
-    if (!looksLikeText(bytes)) {
+  if (looksLikeText(bytes)) {
+    const text = decodePreview(bytes);
+    const lines = text.split(/\r?\n/).filter((line) => line.length > 0).slice(0, 8);
+    const csvLike = lines.length >= 2 && lines.every((line) => line.includes(",") || line.includes("\t"));
+    if (csvLike || ext === "csv" || ext === "tsv") {
+      const tsv = ext === "tsv" || (lines[0]?.includes("\t") && !lines[0]?.includes(","));
       return {
-        family: "UNSUPPORTED",
-        mediaType: "application/octet-stream",
-        supported: false,
-        refusalCode: "UNREADABLE",
-        reason: "Fichier illisible.",
+        family: "SPREADSHEET",
+        mediaType: tsv ? "text/tab-separated-values" : "text/csv",
+        supported: true,
       };
     }
     return { family: "TEXT", mediaType: "text/plain", supported: true };
+  }
+  if (TEXT_EXT.has(ext) || filename === "Dockerfile" || filename === "Makefile") {
+    return {
+      family: "UNSUPPORTED",
+      mediaType: "application/octet-stream",
+      supported: false,
+      refusalCode: "UNREADABLE",
+      reason: "Fichier illisible.",
+    };
   }
   return {
     family: "UNSUPPORTED",

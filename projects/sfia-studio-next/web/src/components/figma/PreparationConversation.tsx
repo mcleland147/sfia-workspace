@@ -15,6 +15,13 @@ export type PrepMessage = {
   activityStartedAt?: string | null;
   activityClosedAt?: string | null;
   turnStatus?: string | null;
+  importedSources?: Array<{
+    sourceId: string;
+    filename: string;
+    family: string;
+    status: string;
+    userStatusLabel: string;
+  }>;
 };
 
 export type PrepLiveActivityEvent = {
@@ -130,6 +137,16 @@ export function PreparationConversation(props: {
                 ) : (
                   <div className="whitespace-pre-wrap">{m.content}</div>
                 )}
+                {m.importedSources && m.importedSources.length > 0 ? (
+                  <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
+                    {m.importedSources.map((source) => (
+                      <li key={source.sourceId}>
+                        <span>{source.filename}</span>
+                        <span>{source.userStatusLabel}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             </article>
             {isNora && m.turnCommandId && props.activityHistoryBase ? (

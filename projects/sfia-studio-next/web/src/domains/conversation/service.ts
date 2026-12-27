@@ -623,7 +623,25 @@ async function projectConversationMessages(
 
 /** Display projection: messages, restriction masking and activity clocks. */
 export async function listMessages(pilotId: string, preparationId: string) {
-  return projectConversationMessages(pilotId, preparationId, { activityClocks: true });
+  const projected = await projectConversationMessages(pilotId, preparationId, { activityClocks: true });
+  const { listSourcesForMessages } = await import("@/domains/imported-sources/service");
+  const links = await listSourcesForMessages(projected.map((message) => message.id));
+  const byMessage = new Map<string, typeof links>();
+  for (const link of links) {
+    const list = byMessage.get(link.messageId) ?? [];
+    list.push(link);
+    byMessage.set(link.messageId, list);
+  }
+  return projected.map((message) => ({
+    ...message,
+    importedSources: (byMessage.get(message.id) ?? []).map((link) => ({
+      sourceId: link.sourceId,
+      filename: link.filename,
+      family: link.family,
+      status: link.status,
+      userStatusLabel: link.userStatusLabel,
+    })),
+  }));
 }
 
 /**
@@ -1780,14 +1798,15 @@ export async function postUserMessageAndNora(
       sessionId: opts.sessionId,
       uploadIds: importedUploadIds,
     });
-    if (resolvedUploads.admitted.length === 0 && !content.trim()) {
+    if (
+      resolvedUploads.admitted.length === 0 &&
+      resolvedUploads.replayable.length === 0 &&
+      !content.trim()
+    ) {
       throw new StudioError("INVALID_REQUEST", "Aucun fichier admissible.");
     }
   }
-  const importBinding =
-    resolvedUploads && resolvedUploads.admitted.length > 0
-      ? `imports:${resolvedUploads.admitted.map((row) => `${row.id}:${row.contentSha256}`).join(",")}`
-      : "";
+  const importBinding = resolvedUploads?.binding ?? "";
   const turnBinding = [selectionBinding, importBinding].filter(Boolean).join("|") || undefined;
 
   const reserved = await reserveTurnCommand({
@@ -1799,6 +1818,16 @@ export async function postUserMessageAndNora(
   });
 
   if (reserved.kind === "replay") {
+    if (resolvedUploads && reserved.userMessageId) {
+      const imported = await import("@/domains/imported-sources/service");
+      await imported.admitImportedSourcesInTurn({
+        pilotId,
+        preparationId,
+        projectId: ctx.project?.id ?? null,
+        messageId: reserved.userMessageId,
+        uploads: [...resolvedUploads.admitted, ...resolvedUploads.replayable],
+      });
+    }
     const hiddenDerived = await withheldDerivedStatements(pilotId, preparationId);
     const restrictedReplay = await dependentSelectionRestricted(pilotId, reserved.resultJson);
     const presentReplay = <T,>(value: T) => {
@@ -2013,14 +2042,14 @@ export async function postUserMessageAndNora(
   // Preparation boundary covers every pre-conductor read, including knowledge
   // access checks. It closes before the conductor so a long cognitive turn
   // does not keep a stale authorization map.
-  if (resolvedUploads && resolvedUploads.admitted.length > 0 && reserved.userMessageId) {
+  if (resolvedUploads && reserved.userMessageId) {
     const imported = await import("@/domains/imported-sources/service");
     await imported.admitImportedSourcesInTurn({
       pilotId,
       preparationId,
       projectId: ctx.project?.id ?? null,
       messageId: reserved.userMessageId,
-      uploads: resolvedUploads.admitted,
+      uploads: [...resolvedUploads.admitted, ...resolvedUploads.replayable],
     });
   }
 
