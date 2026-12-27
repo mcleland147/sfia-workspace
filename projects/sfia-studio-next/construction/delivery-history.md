@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 28/12/2026 — consolidation technique finale E1
+## ÉTAT COURANT — 28/12/2026 — consolidation résiduelle E1 et livraison RECETTE
+
+MACRO-LOT E1 NOT ACCEPTED. Découpage des fragments d'indexation, fencing transfert/suppression/version. CI 50/50. Livraison RECETTE du même candidat après gates. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation technique finale E1
 
 MACRO-LOT E1 NOT ACCEPTED. Correction E-ANO-008 recherche sémantique et E-ANO-009 purge des projections. CI 46/46. Restore opérationnel avec projections. RECETTE inchangée `N89uatYhPfyfysTE5FbWT`. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
 

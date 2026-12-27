@@ -41,17 +41,27 @@ export type ImportedSourceEmbedder = {
   embed: (text: string) => Promise<number[] | null>;
 };
 
+function splitOversized(piece: string): string[] {
+  if (piece.length <= CHUNK_CHARS) return [piece];
+  const parts: string[] = [];
+  for (let offset = 0; offset < piece.length; offset += CHUNK_CHARS) {
+    parts.push(piece.slice(offset, offset + CHUNK_CHARS));
+  }
+  return parts;
+}
+
 function chunkTexts(fragments: Array<{ contentText: string }>): string[] {
   const chunks: string[] = [];
   let current = "";
   for (const fragment of fragments) {
-    const piece = fragment.contentText ?? "";
-    if (!piece) continue;
-    if (current && current.length + piece.length + 1 > CHUNK_CHARS) {
-      chunks.push(current);
-      current = piece;
-    } else {
-      current = current ? `${current}\n${piece}` : piece;
+    for (const piece of splitOversized(fragment.contentText ?? "")) {
+      if (!piece) continue;
+      if (current && current.length + piece.length + 1 > CHUNK_CHARS) {
+        chunks.push(current);
+        current = piece;
+      } else {
+        current = current ? `${current}\n${piece}` : piece;
+      }
     }
   }
   if (current) chunks.push(current);
@@ -190,6 +200,7 @@ export async function indexImportedSource(
 ) {
   const source = await sourceIsAdmissible(sourceId);
   if (!source) return { ok: false, reason: "NOT_ADMISSIBLE", chunks: 0 };
+  const startedVersion = source.extractionVersion;
   const fragments = await db
     .select()
     .from(importedSourceFragments)
@@ -215,14 +226,9 @@ export async function indexImportedSource(
     }
     const fingerprint = contentFingerprint(`${source.contentSha256}:${text}`);
     const id = `${source.preparationId}:${source.id}:${fingerprint}:${DERIVED_EMBEDDING_MODEL}`;
-    const indexRef = makeIndexRef({
-      projectId: source.projectId ?? source.preparationId,
-      sourceId: source.id,
-      contentFingerprint: fingerprint,
-    });
     const persisted = await sql.begin(async (tx) => {
       const locked = await tx`
-        SELECT id, status, content_sha256, extraction_version
+        SELECT id, status, content_sha256, extraction_version, project_id, preparation_id, owner_pilot_id
         FROM imported_sources
         WHERE id = ${source.id}
         FOR UPDATE
@@ -230,17 +236,26 @@ export async function indexImportedSource(
       if (!locked[0]) return false;
       if (locked[0].status !== "AVAILABLE" && locked[0].status !== "PARTIAL") return false;
       if (String(locked[0].content_sha256) !== source.contentSha256) return false;
+      if (Number(locked[0].extraction_version) !== startedVersion) return false;
+      if (String(locked[0].preparation_id) !== source.preparationId) return false;
+      if (String(locked[0].owner_pilot_id) !== source.ownerPilotId) return false;
       const deleted = await tx`
         SELECT source_id FROM imported_source_deletions WHERE source_id = ${source.id}
       `;
       if (deleted[0]) return false;
+      const currentProjectId = (locked[0].project_id as string | null) ?? null;
+      const indexRef = makeIndexRef({
+        projectId: currentProjectId ?? source.preparationId,
+        sourceId: source.id,
+        contentFingerprint: fingerprint,
+      });
       await tx`
         INSERT INTO derived_embedding_chunks (
           id, project_id, preparation_id, owner_pilot_id,
           source_id, source_kind, content_fingerprint, model, dims,
           vector_json, text_excerpt, revoked, deleted, version_label, index_ref, updated_at
         ) VALUES (
-          ${id}, ${source.projectId}, ${source.preparationId}, ${source.ownerPilotId},
+          ${id}, ${currentProjectId}, ${source.preparationId}, ${source.ownerPilotId},
           ${source.id}, 'imported_source', ${fingerprint}, ${DERIVED_EMBEDDING_MODEL}, ${vector.length},
           ${JSON.stringify(vector)}::jsonb, ${text.slice(0, 480)}, false, false,
           ${source.contentSha256}, ${indexRef}, now()

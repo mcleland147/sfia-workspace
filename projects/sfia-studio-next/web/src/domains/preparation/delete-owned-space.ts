@@ -216,6 +216,7 @@ export async function deleteOwnedSpace(
         SELECT id, owner_pilot_id, preparation_id, content_sha256, origin_upload_id
         FROM imported_sources
         WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        FOR UPDATE
       `;
       const { appendDeletionLedger } = await import("@/domains/imported-sources/deletion-ledger");
       for (const row of doomed) {

@@ -780,6 +780,13 @@ export async function deleteImportedSource(pilotId: string, preparationId: strin
     deletedAt: deletedAt.toISOString(),
   });
   await db.transaction(async (tx) => {
+    const locked = await tx
+      .select({ id: importedSources.id })
+      .from(importedSources)
+      .where(eq(importedSources.id, source.id))
+      .for("update")
+      .limit(1);
+    if (!locked[0]) throw new StudioError("NOT_FOUND", "Source introuvable");
     await tx
       .insert(importedSourceDeletions)
       .values({

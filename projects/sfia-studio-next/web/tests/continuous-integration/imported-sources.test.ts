@@ -208,6 +208,151 @@ describe("imported sources", () => {
     );
   });
 
+  it("splits a single oversized fragment and keeps the tail indexable", async () => {
+    process.env.SFIA_DERIVED_EMBEDDING_BACKEND = "pg";
+    const owner = await pilot("Pilote borne");
+    const preparation = await openOrCreatePreparation(owner);
+    const body = `${"b".repeat(2_400)}TAILTOKEN`;
+    const admitted = await admitFiles(owner, preparation.id, [{ name: "long-line.txt", body }]);
+    await drainImportedSourceJobs();
+    const { indexImportedSource, searchImportedSources } = await import(
+      "@/domains/imported-sources/cognitive-index"
+    );
+    const seen: number[] = [];
+    const indexed = await indexImportedSource(admitted.ids[0]!, {
+      embedder: {
+        embed: async (text: string) => {
+          seen.push(text.length);
+          return text.includes("TAILTOKEN") ? [1, 0, 0] : [0, 1, 0];
+        },
+      },
+    });
+    expect(indexed.ok).toBe(true);
+    expect(seen.length).toBeGreaterThan(1);
+    expect(seen.every((size) => size <= 2_000)).toBe(true);
+    const hits = await searchImportedSources({
+      pilotId: owner,
+      preparationId: preparation.id,
+      query: "TAILTOKEN",
+    });
+    expect(hits.some((hit) => hit.id === admitted.ids[0])).toBe(true);
+  });
+
+  it("persists the current project attachment after a transfer during indexing", async () => {
+    process.env.SFIA_DERIVED_EMBEDDING_BACKEND = "pg";
+    const owner = await pilot("Pilote transfert");
+    const preparation = await openOrCreatePreparation(owner);
+    const admitted = await admitFiles(owner, preparation.id, [{ name: "xfer.txt", body: "contenu transfert" }]);
+    await drainImportedSourceJobs();
+    const { indexImportedSource } = await import("@/domains/imported-sources/cognitive-index");
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let entered = false;
+    const indexing = indexImportedSource(admitted.ids[0]!, {
+      embedder: {
+        embed: async () => {
+          entered = true;
+          await gate;
+          return [1, 0, 0];
+        },
+      },
+    });
+    while (!entered) await new Promise((resolve) => setTimeout(resolve, 10));
+    const projectName = `E1 transfert ${owner.slice(-6)}`;
+    const { updatePreview } = await import("@/domains/preparation/service");
+    await updatePreview(owner, preparation.id, projectName, "transfert sas");
+    const { createProjectCommand } = await import("@/domains/preparation/create-project");
+    const { preparations } = await import("@/db/schema");
+    const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
+    const created = await createProjectCommand({
+      pilotId: owner,
+      preparationId: preparation.id,
+      expectedCreationRevision: refreshed?.creationRevision ?? 1,
+      projectName,
+      previewSummary: "transfert sas",
+      idempotencyKey: newId("cmd"),
+    });
+    expect(created.status === "CREATED" || created.status === "ALREADY_CREATED").toBe(true);
+    release();
+    const indexed = await indexing;
+    expect(indexed.ok).toBe(true);
+    const { sql } = await import("@/db/client");
+    const rows = await sql`
+      SELECT project_id FROM derived_embedding_chunks
+      WHERE source_id = ${admitted.ids[0]!} AND source_kind = 'imported_source'
+    `;
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.project_id && row.project_id === (created as { projectId: string }).projectId)).toBe(
+      true,
+    );
+  });
+
+  it("does not persist a projection after concurrent delete during embedding", async () => {
+    process.env.SFIA_DERIVED_EMBEDDING_BACKEND = "pg";
+    const owner = await pilot("Pilote concurrence");
+    const preparation = await openOrCreatePreparation(owner);
+    const admitted = await admitFiles(owner, preparation.id, [{ name: "race.txt", body: "contenu concurrent" }]);
+    await drainImportedSourceJobs();
+    const { indexImportedSource } = await import("@/domains/imported-sources/cognitive-index");
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let entered = false;
+    const indexing = indexImportedSource(admitted.ids[0]!, {
+      embedder: {
+        embed: async () => {
+          entered = true;
+          await gate;
+          return [0, 1, 0];
+        },
+      },
+    });
+    while (!entered) await new Promise((resolve) => setTimeout(resolve, 10));
+    await deleteImportedSource(owner, preparation.id, admitted.ids[0]!);
+    release();
+    const indexed = await indexing;
+    expect(indexed.ok).toBe(false);
+    const { sql } = await import("@/db/client");
+    const rows = await sql`
+      SELECT count(*)::int AS n FROM derived_embedding_chunks
+      WHERE source_id = ${admitted.ids[0]!} AND source_kind = 'imported_source'
+    `;
+    expect(Number(rows[0]?.n ?? 0)).toBe(0);
+  });
+
+  it("refuses to persist a projection from an obsolete extraction version", async () => {
+    process.env.SFIA_DERIVED_EMBEDDING_BACKEND = "pg";
+    const owner = await pilot("Pilote version");
+    const preparation = await openOrCreatePreparation(owner);
+    const admitted = await admitFiles(owner, preparation.id, [{ name: "ver.txt", body: "contenu version" }]);
+    await drainImportedSourceJobs();
+    const { indexImportedSource } = await import("@/domains/imported-sources/cognitive-index");
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let entered = false;
+    const indexing = indexImportedSource(admitted.ids[0]!, {
+      embedder: {
+        embed: async () => {
+          entered = true;
+          await gate;
+          return [1, 1, 0];
+        },
+      },
+    });
+    while (!entered) await new Promise((resolve) => setTimeout(resolve, 10));
+    const { retryImportedSourceExtraction } = await import("@/domains/imported-sources/service");
+    await retryImportedSourceExtraction(owner, preparation.id, admitted.ids[0]!);
+    release();
+    const indexed = await indexing;
+    expect(indexed.ok).toBe(false);
+    expect(indexed.reason).toBe("FENCED");
+  });
+
   it("does not recreate a projection after delete even if indexing finishes late", async () => {
     process.env.SFIA_DERIVED_EMBEDDING_BACKEND = "pg";
     const owner = await pilot("Pilote fence");

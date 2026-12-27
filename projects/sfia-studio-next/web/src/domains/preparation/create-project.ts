@@ -245,6 +245,11 @@ export async function createProjectCommand(input: CreateProjectInput): Promise<C
         .set({ projectId })
         .where(eq(documents.preparationId, input.preparationId));
       const { importedSources } = await import("@/db/schema");
+      await tx.execute(sql`
+        SELECT id FROM imported_sources
+        WHERE preparation_id = ${input.preparationId}
+        FOR UPDATE
+      `);
       await tx
         .update(importedSources)
         .set({ projectId, updatedAt: now })
