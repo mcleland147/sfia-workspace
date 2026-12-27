@@ -1,6 +1,6 @@
 ## ÉTAT COURANT — 27/12/2026 — consolidation finale du macro-lot D
 
-MACRO-LOT D NOT ACCEPTED. SHA de construction `f54069d3219b964d2f01ad076233e7938bd06f7d`. Arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. FinOps contradictoire et couverture d’estimation partielle corrigés. Chronologie : dernière tentative et `ACCESS_DENIED` courant distingués des notes historiques. ATLAS-011 OPEN, aucune écriture RECETTE. NO RELEASE. NOT ADOPTED.
+MACRO-LOT D NOT ACCEPTED. SHA de construction `f54069d3219b964d2f01ad076233e7938bd06f7d`. Arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. DEV build `tthNxCqGj_cb5ZeIvFIK0`. RECETTE build `N89uatYhPfyfysTE5FbWT`. Sauvegarde `recette-pre-ml5-d-final-20261227T151923Z.dump`. Compteurs 35 / 623 / 3896 / 6 / 32 / 132 inchangés. FinOps contradictoire et couverture d’estimation partielle corrigés. ATLAS-011 OPEN, aucune écriture RECETTE. NO RELEASE. NOT ADOPTED.
 
 ## ÉTAT PRÉCÉDENT — 27/12/2026 — candidat DEV du macro-lot D
 
