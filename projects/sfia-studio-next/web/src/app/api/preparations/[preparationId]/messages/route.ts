@@ -44,6 +44,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         observedSnapshotRef?: string | null;
         observedQualificationId?: string | null;
       } | null;
+      importedUploadIds?: string[];
       documentFocus?: {
         documentId: string;
         sourceRevisionId: string;
@@ -65,7 +66,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         pendingCandidateContentSha256?: string;
       } | null;
     };
-    if (!body.content?.trim()) {
+    const importedUploadIds = Array.isArray(body.importedUploadIds)
+      ? body.importedUploadIds.filter((id) => typeof id === "string" && id.trim())
+      : [];
+    if (!body.content?.trim() && importedUploadIds.length === 0) {
       return NextResponse.json(
         { error: "INVALID_REQUEST", errorCategory: "INVALID_REQUEST" },
         { status: 400 },
@@ -74,7 +78,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
     const result = await postUserMessageAndNora(
       session.pilotId,
       preparationId,
-      body.content.trim(),
+      (body.content ?? "").trim(),
       {
         correlationKey: body.correlationKey,
         clientTurnKey: body.clientTurnKey ?? body.correlationKey,
@@ -83,6 +87,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         cognitiveWorkId: body.cognitiveWorkId ?? null,
         forceNewCognitiveWork: body.forceNewCognitiveWork === true,
         realizationAttachment: body.realizationAttachment ?? null,
+        importedUploadIds,
+        sessionId: session.sessionId,
         requestId,
       },
     );

@@ -5,6 +5,11 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
+import {
+  peekPendingImportedUploadIds,
+  takePendingImportedUploadIds,
+} from "@/components/figma/imported-source-client";
+import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
@@ -3313,7 +3318,7 @@ export default function ProjectPage() {
     // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
     const raw = (overrideText ?? draft).trim();
     const text = raw;
-    if (!text || !preparationId) return;
+    if ((!text && peekPendingImportedUploadIds(preparationId ?? "").length === 0) || !preparationId) return;
     const turnGen = ++documentTurnGenRef.current;
     const focusDocumentAtSend = documentFocusRef.current?.documentId ?? null;
     const viewerOpenAtSend = viewerOpenRef.current;
@@ -3441,6 +3446,7 @@ export default function ProjectPage() {
         body: JSON.stringify({
           content: text,
           clientTurnKey,
+          importedUploadIds: takePendingImportedUploadIds(preparationId),
           unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey,
           ...(opts?.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
           ...(opts?.cognitiveWorkId ? { cognitiveWorkId: opts.cognitiveWorkId } : {}),
@@ -4127,6 +4133,7 @@ export default function ProjectPage() {
           messages={messages}
           draft={draft}
           busy={busy || !preparationId}
+          preparationId={preparationId ?? undefined}
           composerLocked={Boolean(initialQualification?.composerLocked)}
           composerLockReason={initialQualification?.composerLockReason}
           qualificationBanner={qualificationLockActive}
@@ -4578,6 +4585,9 @@ export default function ProjectPage() {
       ) : null}
 
       {surface === "document" && docView === "library" ? (
+        <LibraryTabs
+          preparationId={preparationId}
+          documents={
         <DocumentBibliothequeSurface
           documents={docListItems}
           selectedId={selectedLibraryId}
@@ -4614,6 +4624,8 @@ export default function ProjectPage() {
               setHistorySelectedRevisionId(head?.id ?? rows[0]?.id ?? null);
             })();
           }}
+        />
+          }
         />
       ) : null}
 

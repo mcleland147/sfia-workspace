@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 27/12/2026 — réception Morris du macro-lot D
+## ÉTAT COURANT — 27/12/2026 — candidat DEV du macro-lot E1-A
+
+MACRO-LOT E1-A NOT ACCEPTED. Branche `fix/next-ml5-consolidation-e1-a`. Base `main@dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de`. Migration additive `034_imported_sources`. CI 39/39, build, navigateur 2/2. DEV servi après sauvegarde `dev-pre-ml5-e1a-034-20261227T215837Z.dump`. RECETTE inchangée : build `N89uatYhPfyfysTE5FbWT`, schéma 033. E1-B non commencé. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — réception Morris du macro-lot D
 
 MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED. SHA de construction `f54069d3219b964d2f01ad076233e7938bd06f7d`. Arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. Essais RECETTE Morris corrélés : `tcmd_a060dac8` continuité sans nouvelle lecture ; `tcmd_ae473048` lecture Git dossier 03 AVAILABLE. FinOps 08/09 et cumul 0,0771 USD partiel concordants. Réserve D3 chronologie conservée. ATLAS-011 OPEN. Merge non encore exécuté. NO RELEASE. NOT ADOPTED.
 

@@ -11,7 +11,14 @@ import {
   uuid,
   bigint,
   numeric,
+  customType,
 } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
 
 /** D1 — Studio pilot identity (internal stable id). */
 export const pilots = pgTable(
@@ -1345,5 +1352,122 @@ export const pilotSpaceOrganization = pgTable(
   ],
 );
 
+/** Durable imported sources — metadata only. Original bytes live in imported_source_originals. */
+export const importedSources = pgTable(
+  "imported_sources",
+  {
+    id: text("id").primaryKey(),
+    ownerPilotId: text("owner_pilot_id")
+      .notNull()
+      .references(() => pilots.id),
+    preparationId: text("preparation_id")
+      .notNull()
+      .references(() => preparations.id),
+    projectId: text("project_id").references(() => projects.id),
+    originMessageId: text("origin_message_id").references(() => messages.id),
+    originUploadId: text("origin_upload_id"),
+    originalFilename: text("original_filename").notNull(),
+    detectedMediaType: text("detected_media_type").notNull(),
+    detectedFamily: text("detected_family").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    contentSha256: text("content_sha256").notNull(),
+    status: text("status").notNull(),
+    coverage: text("coverage").notNull(),
+    userStatusLabel: text("user_status_label").notNull(),
+    errorCode: text("error_code"),
+    errorMessage: text("error_message"),
+    provenanceJson: jsonb("provenance_json").notNull().default({}),
+    extractionVersion: integer("extraction_version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("imported_sources_prep_idx").on(t.preparationId, t.createdAt),
+    index("imported_sources_project_idx").on(t.projectId, t.createdAt),
+  ],
+);
+
+export const importedSourceUploads = pgTable("imported_source_uploads", {
+  id: text("id").primaryKey(),
+  ownerPilotId: text("owner_pilot_id")
+    .notNull()
+    .references(() => pilots.id),
+  preparationId: text("preparation_id")
+    .notNull()
+    .references(() => preparations.id),
+  sessionId: text("session_id").notNull(),
+  originalFilename: text("original_filename").notNull(),
+  detectedMediaType: text("detected_media_type"),
+  byteSize: integer("byte_size").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  status: text("status").notNull(),
+  refusalCode: text("refusal_code"),
+  refusalMessage: text("refusal_message"),
+  stagingBytes: bytea("staging_bytes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+export const importedSourceOriginals = pgTable("imported_source_originals", {
+  sourceId: text("source_id")
+    .primaryKey()
+    .references(() => importedSources.id),
+  contentSha256: text("content_sha256").notNull(),
+  bytes: bytea("bytes").notNull(),
+});
+
+export const importedSourceFragments = pgTable(
+  "imported_source_fragments",
+  {
+    id: text("id").primaryKey(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => importedSources.id),
+    ordinal: integer("ordinal").notNull(),
+    locatorKind: text("locator_kind").notNull(),
+    locatorJson: jsonb("locator_json").notNull().default({}),
+    contentText: text("content_text").notNull(),
+    contentSha256: text("content_sha256").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("imported_source_fragments_ordinal_uidx").on(t.sourceId, t.ordinal)],
+);
+
+export const importedSourceJobs = pgTable("imported_source_jobs", {
+  id: text("id").primaryKey(),
+  sourceId: text("source_id")
+    .notNull()
+    .references(() => importedSources.id),
+  status: text("status").notNull(),
+  attemptCount: integer("attempt_count").notNull().default(0),
+  leaseOwner: text("lease_owner"),
+  leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const importedSourceMessageLinks = pgTable(
+  "imported_source_message_links",
+  {
+    messageId: text("message_id")
+      .notNull()
+      .references(() => messages.id),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => importedSources.id),
+    ordinal: integer("ordinal").notNull(),
+  },
+  (t) => [uniqueIndex("imported_source_message_links_pk").on(t.messageId, t.sourceId)],
+);
+
+export const importedSourceDeletions = pgTable("imported_source_deletions", {
+  sourceId: text("source_id").primaryKey(),
+  ownerPilotId: text("owner_pilot_id").notNull(),
+  preparationId: text("preparation_id").notNull(),
+  contentSha256: text("content_sha256").notNull(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Declarative expected revision. It does not observe a live database. */
-export const schemaRevision = "032_human_expression_anchor";
+export const schemaRevision = "034_imported_sources";

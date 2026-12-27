@@ -82,6 +82,7 @@ export function NoraConversation(props: {
   onRemoveDossierAttachment?: () => void;
   /** ML3 — project id for dictation session admission. */
   projectId?: string;
+  preparationId?: string;
   /** Base for on-demand history, e.g. `/api/projects/{id}/turns`. */
   activityHistoryBase?: string;
   /** ML3 — SFIA_COMPOSER_DICTATION mirrored from server (optional). */
@@ -455,6 +456,7 @@ export function NoraConversation(props: {
           busy={props.busy}
           onSend={props.onSend}
           projectId={props.projectId}
+          preparationId={props.preparationId}
           dictationEnabled={props.dictationEnabled}
           composerLocked={composerLocked}
           composerLockReason={props.composerLockReason}

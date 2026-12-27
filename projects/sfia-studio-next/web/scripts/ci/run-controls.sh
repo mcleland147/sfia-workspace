@@ -55,6 +55,16 @@ echo "secrets"
 node scripts/ci/secret-scan.mjs | tee "$report_dir/secrets.txt"
 echo "schema"
 npx tsx scripts/ci/apply-schema.ts --prove-evolution | tee "$report_dir/schema.txt"
+echo "extraction-worker"
+if docker image inspect sfia-studio-next-extraction:e1a >/dev/null 2>&1; then
+  docker rm -f sfia-next-extraction-ci >/dev/null 2>&1 || true
+  docker run -d --name sfia-next-extraction-ci --memory 1g --cpus 1 --pids-limit 256 \
+    --read-only --tmpfs /tmp:rw,noexec,nosuid,size=256m --security-opt no-new-privileges \
+    -p 127.0.0.1:3411:3410 sfia-studio-next-extraction:e1a >/dev/null
+  export SFIA_EXTRACTION_WORKER_URL=http://127.0.0.1:3411
+else
+  export SFIA_EXTRACTION_INLINE=1
+fi
 echo "vitest"
 npx vitest run --config vitest.continuous-integration.config.ts --reporter=json --outputFile "$report_dir/vitest.json"
 echo "build"

@@ -4,6 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { PreparationConversation } from "@/components/figma/PreparationConversation";
+import {
+  peekPendingImportedUploadIds,
+  takePendingImportedUploadIds,
+} from "@/components/figma/imported-source-client";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { PreparationProposal } from "@/components/figma/PreparationProposal";
@@ -468,7 +472,7 @@ export default function PreparationPage() {
   }, [preparationId, surface]);
 
   async function sendMessage() {
-    if (!draft.trim()) return;
+    if (!draft.trim() && peekPendingImportedUploadIds(preparationId).length === 0) return;
     setBusy(true);
     setNoraActivity("preparing");
     setLiveActivityEvents([]);
@@ -539,6 +543,7 @@ export default function PreparationPage() {
           content: text,
           clientTurnKey,
           correlationKey: clientTurnKey,
+          importedUploadIds: takePendingImportedUploadIds(preparationId),
         }),
       });
       let j: Record<string, unknown> = {};

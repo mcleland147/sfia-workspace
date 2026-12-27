@@ -106,12 +106,14 @@ export type ExtractPdfInput = {
   maxSearchHits?: number;
   /** Cancel in-flight extract (destroys loadingTask). */
   signal?: AbortSignal;
+  /** Import path may raise bounds without changing the historical Git/WEB reader defaults. */
+  limitsOverride?: Partial<ReturnType<typeof resolvePdfReadLimits>>;
 };
 
 export async function extractPdfText(
   input: ExtractPdfInput,
 ): Promise<PdfReadResult> {
-  const limits = resolvePdfReadLimits();
+  const limits = { ...resolvePdfReadLimits(), ...(input.limitsOverride ?? {}) };
   const byteLength = input.bytes.byteLength;
   const identity: PdfSourceIdentity = {
     ...input.identity,

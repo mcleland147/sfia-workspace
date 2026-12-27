@@ -1682,6 +1682,8 @@ export async function postUserMessageAndNora(
       observedSnapshotRef?: string | null;
       observedQualificationId?: string | null;
     } | null;
+    importedUploadIds?: string[];
+    sessionId?: string;
     /**
      * Test seam for the provider boundary. HTTP routes do not pass it.
      * The cognitive conductor, persistence and governed effects stay in place.
@@ -1766,12 +1768,34 @@ export async function postUserMessageAndNora(
       : null,
   );
 
+  const importedUploadIds = [...new Set((opts?.importedUploadIds ?? []).map((id) => id.trim()).filter(Boolean))];
+  let resolvedUploads: Awaited<ReturnType<typeof import("@/domains/imported-sources/service").resolveUploadsForTurn>> | null =
+    null;
+  if (importedUploadIds.length > 0) {
+    if (!opts?.sessionId) throw new StudioError("INVALID_REQUEST", "Session requise pour les pièces jointes.");
+    const imported = await import("@/domains/imported-sources/service");
+    resolvedUploads = await imported.resolveUploadsForTurn({
+      pilotId,
+      preparationId,
+      sessionId: opts.sessionId,
+      uploadIds: importedUploadIds,
+    });
+    if (resolvedUploads.admitted.length === 0 && !content.trim()) {
+      throw new StudioError("INVALID_REQUEST", "Aucun fichier admissible.");
+    }
+  }
+  const importBinding =
+    resolvedUploads && resolvedUploads.admitted.length > 0
+      ? `imports:${resolvedUploads.admitted.map((row) => `${row.id}:${row.contentSha256}`).join(",")}`
+      : "";
+  const turnBinding = [selectionBinding, importBinding].filter(Boolean).join("|") || undefined;
+
   const reserved = await reserveTurnCommand({
     conversationId: ctx.conversation.id,
     ownerPilotId: pilotId,
     clientTurnKey,
     content,
-    binding: selectionBinding || undefined,
+    binding: turnBinding,
   });
 
   if (reserved.kind === "replay") {
@@ -1989,6 +2013,17 @@ export async function postUserMessageAndNora(
   // Preparation boundary covers every pre-conductor read, including knowledge
   // access checks. It closes before the conductor so a long cognitive turn
   // does not keep a stale authorization map.
+  if (resolvedUploads && resolvedUploads.admitted.length > 0 && reserved.userMessageId) {
+    const imported = await import("@/domains/imported-sources/service");
+    await imported.admitImportedSourcesInTurn({
+      pilotId,
+      preparationId,
+      projectId: ctx.project?.id ?? null,
+      messageId: reserved.userMessageId,
+      uploads: resolvedUploads.admitted,
+    });
+  }
+
   const prepStarted = Date.now();
   const prepCorr = {
     requestId,

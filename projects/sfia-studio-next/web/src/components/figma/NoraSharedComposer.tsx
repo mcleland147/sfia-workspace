@@ -12,6 +12,11 @@ import {
   ComposerDictationControl,
   applyComposerFieldBox,
 } from "@/components/figma/ComposerDictationControl";
+import {
+  composerScopeKey,
+  setPendingImportedUploadIds,
+  type ComposerImportedUpload,
+} from "@/components/figma/imported-source-client";
 
 export type NoraSharedComposerProps = {
   draft: string;
@@ -50,13 +55,21 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
   const [imeComposing, setImeComposing] = useState(false);
   const [dictationActive, setDictationActive] = useState(false);
   const [dictationErrorSlot, setDictationErrorSlot] = useState<HTMLDivElement | null>(null);
+  const [uploads, setUploads] = useState<ComposerImportedUpload[]>([]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const scopeKey = composerScopeKey(props.preparationId, props.projectId);
 
   const dictationProjectId = props.projectId;
   const dictationPreparationId = props.projectId ? undefined : props.preparationId;
   const dictationMount = Boolean(dictationProjectId || dictationPreparationId);
 
+  const stagedUploads = uploads.filter((item) => item.status === "staged" && item.uploadId);
   const sendDisabled =
-    props.busy || dictationActive || (!props.draft.trim() && !hasDossier) || composerLocked;
+    props.busy ||
+    dictationActive ||
+    (!props.draft.trim() && !hasDossier && stagedUploads.length === 0) ||
+    composerLocked ||
+    uploads.some((item) => item.status === "uploading");
 
   const isMobile =
     typeof window !== "undefined" &&
@@ -75,7 +88,73 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
 
   function canAdmitSend(): boolean {
     if (props.busy || composerLocked || dictationActive) return false;
-    return Boolean(props.draft.trim() || hasDossier);
+    if (uploads.some((item) => item.status === "uploading")) return false;
+    return Boolean(props.draft.trim() || hasDossier || stagedUploads.length > 0);
+  }
+
+  async function uploadFiles(fileList: FileList | null) {
+    if (!fileList || !props.preparationId || composerLocked || props.busy) return;
+    const files = Array.from(fileList);
+    for (const file of files) {
+      const localId = `${file.name}-${file.size}-${Date.now()}-${Math.random()}`;
+      setUploads((prev) => [
+        ...prev,
+        { localId, filename: file.name, byteSize: file.size, status: "uploading" },
+      ]);
+      try {
+        const form = new FormData();
+        form.set("file", file);
+        const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/uploads`, {
+          method: "POST",
+          body: form,
+        });
+        const body = (await res.json()) as {
+          uploadId?: string;
+          status?: string;
+          detectedFamily?: string;
+          refusalMessage?: string;
+        };
+        setUploads((prev) =>
+          prev.map((item) =>
+            item.localId === localId
+              ? {
+                  ...item,
+                  uploadId: body.uploadId,
+                  family: body.detectedFamily,
+                  status: body.status === "STAGED" ? "staged" : "refused",
+                  message: body.refusalMessage,
+                }
+              : item,
+          ),
+        );
+      } catch {
+        setUploads((prev) =>
+          prev.map((item) =>
+            item.localId === localId ? { ...item, status: "error", message: "Envoi impossible." } : item,
+          ),
+        );
+      }
+    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  async function removeUpload(item: ComposerImportedUpload) {
+    if (item.uploadId && props.preparationId) {
+      await fetch(
+        `/api/preparations/${props.preparationId}/imported-sources/uploads/${item.uploadId}`,
+        { method: "DELETE" },
+      ).catch(() => undefined);
+    }
+    setUploads((prev) => prev.filter((row) => row.localId !== item.localId));
+  }
+
+  function emitSend() {
+    setPendingImportedUploadIds(
+      scopeKey,
+      stagedUploads.map((item) => item.uploadId!).filter(Boolean),
+    );
+    props.onSend();
+    setUploads((prev) => prev.filter((item) => item.status !== "staged"));
   }
 
   function onTextareaKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -87,7 +166,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     if (isMobile) return;
     if (e.key === "Enter" && !e.shiftKey && canAdmitSend()) {
       e.preventDefault();
-      props.onSend();
+      emitSend();
     }
   }
 
@@ -204,14 +283,43 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           </button>
         </div>
       ) : null}
+      {uploads.length > 0 ? (
+        <ul className="fig-imported-uploads" data-testid="composer-imported-uploads">
+          {uploads.map((item) => (
+            <li key={item.localId} data-status={item.status}>
+              <span>{item.filename}</span>
+              <span>{item.status === "uploading" ? "Envoi…" : item.message || item.family || item.status}</span>
+              <button
+                type="button"
+                onClick={() => void removeUpload(item)}
+                aria-label={`Retirer ${item.filename}`}
+              >
+                Retirer
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="fig-travail-composer-row">
-        <span
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          hidden
+          data-testid="composer-file-input"
+          onChange={(e) => void uploadFiles(e.target.files)}
+        />
+        <button
+          type="button"
           className="fig-travail-composer-plus"
-          aria-hidden
+          data-testid="composer-add-files"
+          aria-label="Ajouter des fichiers"
+          disabled={composerLocked || props.busy || dictationActive || !props.preparationId}
           data-dictation-hide={dictationActive ? "1" : undefined}
+          onClick={() => fileInputRef.current?.click()}
         >
           +
-        </span>
+        </button>
         <textarea
           {...sharedTextareaProps}
           className="fig-travail-composer-input"
@@ -225,7 +333,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           className="fig-travail-composer-send"
           disabled={sendDisabled}
           onClick={() => {
-            if (canAdmitSend()) props.onSend();
+            if (canAdmitSend()) emitSend();
           }}
           data-testid={prep ? "prep-send" : "thread-send"}
           aria-label="Envoyer"
