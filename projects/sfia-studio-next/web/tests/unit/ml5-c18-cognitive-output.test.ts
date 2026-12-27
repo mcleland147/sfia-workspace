@@ -101,7 +101,7 @@ describe("ML5 C18 cognitive output contract", () => {
   });
 
   it("takes productionInstruction from a D7 qualification, not from prose", () => {
-    const merged = mergeInvestigationFromReply(
+    const qualificationOnly = mergeInvestigationFromReply(
       createEmptyInvestigation("prepare"),
       reply(
         qual({
@@ -123,8 +123,24 @@ describe("ML5 C18 cognitive output contract", () => {
       ),
       "prepare",
     );
-    expect(merged.productionInstruction).toContain("Do the thing");
-    expect(merged.acceptanceCriteria).toEqual(["A", "B", "C"]);
+    // Current contract: submit_cursor_contract_production is the only content owner.
+    expect(qualificationOnly.productionInstruction).toBeFalsy();
+    expect(qualificationOnly.acceptanceCriteria ?? []).toEqual([]);
+
+    const fromTool = mergeInvestigationFromReply(
+      createEmptyInvestigation("prepare"),
+      {
+        ...reply(qual({ workDisposition: "COMPLETE" })),
+        cursorContractProduction: {
+          productionInstruction: "# Instruction\nDo the thing via the typed tool",
+          acceptanceCriteria: ["A", "B", "C"],
+          desiredOutcome: "contract ready",
+        },
+      } as NoraGenerateResult,
+      "prepare",
+    );
+    expect(fromTool.productionInstruction).toContain("typed tool");
+    expect(fromTool.acceptanceCriteria).toEqual(["A", "B", "C"]);
   });
 
   it("does not keep documentary production fields as contract content", () => {

@@ -789,8 +789,11 @@ describe("C4 triple restitution", () => {
         .resultJson,
     ) as CursorLiveProjection;
     expect(live.sdkOriginalReport?.originalText).toContain(ready.attemptId);
-    expect(live.tripleRestitution?.handoff.availability).toBe("inaccessible");
-    expect(live.tripleRestitution?.handoffMarkdown ?? null).toBeNull();
+    // 17/12: attachment is contextual. Detach is not a GitHub permission revocation.
+    expect(live.tripleRestitution?.handoff.availability).toBe("accessible");
+    const sources = await listProjectGitSources(ready.seeded.pilotId, ready.seeded.projectId);
+    expect(sources.find((item) => item.fullName === attached.repo.fullName)?.projectAttachment).toBe("none");
+    expect(sources.find((item) => item.fullName === attached.repo.fullName)?.access).toBe("current");
     const quals = await db
       .select()
       .from(realizationQualifications)
@@ -1001,7 +1004,10 @@ describe("C4 triple restitution", () => {
       attemptId: ready.attemptId,
     });
     expect(before.handoff?.reportMarkdown).toContain("Identification");
-    await detachProjectLink(ready.seeded.pilotId, ready.seeded.projectId, attached.linkId);
+    await db
+      .update(authorizedRepositories)
+      .set({ status: "REMOVED" })
+      .where(eq(authorizedRepositories.id, attached.repo.id));
     const after = await getRealizationHandoff({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,
@@ -1628,6 +1634,18 @@ describe("C4 triple restitution", () => {
     });
     expect(sdkAfter.coverage).toBe("CONSULTED");
     expect(sdkAfter.content).toContain("Rapport documentaire");
+    const afterDetach = await readGitFile({
+      pilotId: ready.seeded.pilotId,
+      projectId: ready.seeded.projectId,
+      repositoryId: attached.repo.id,
+      path: "docs/note.md",
+      ref: sha,
+    });
+    expect(afterDetach.content).toContain("note parcours B");
+    await db
+      .update(authorizedRepositories)
+      .set({ status: "REMOVED" })
+      .where(eq(authorizedRepositories.id, attached.repo.id));
     await expect(readGitFile({
       pilotId: ready.seeded.pilotId,
       projectId: ready.seeded.projectId,

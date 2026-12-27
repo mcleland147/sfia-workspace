@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   authorizedRepositories,
@@ -135,7 +135,9 @@ async function listProjectGitSourcesNow(
     .where(
       and(
         eq(authorizedRepositories.pilotId, pilotId),
-        eq(authorizedRepositories.status, "ACTIVE"),
+        // ACTIVE feeds current rights. REMOVED stays visible as withdrawn history
+        // for the owning pilot; it is never a current read right.
+        inArray(authorizedRepositories.status, ["ACTIVE", "REMOVED"]),
       ),
     );
 

@@ -260,6 +260,35 @@ describe("consultation evidence reaches the producers", () => {
     expect(text).toContain("accès maintenant refusé");
   });
 
+  it("does not present an earlier REF_UNRESOLVED as the last successful Git reading", () => {
+    const failed = mergeSourceObservations([], {
+      kind: "GIT",
+      ref: "git-file:mcleland147/sfia-workspace:atlas/architecture/dossier-architecture-fonctionnelle/03-recommandations-trajectoire.md@928d4eedac33b9bfcb309b48",
+      title: "03-recommandations-trajectoire.md",
+      coverage: "DENIED",
+      versionOrSha: null,
+      notes: "read_git_file — REF_UNRESOLVED: ref Git inaccessible ou inexistante",
+      executedOperation: "read_git_file",
+    });
+    const recovered = mergeSourceObservations(failed, {
+      kind: "GIT",
+      ref: "git-file:mcleland147/sfia-workspace:atlas/architecture/dossier-architecture-fonctionnelle/03-recommandations-trajectoire.md@928d4eedac33b9bfcb309b48834de6e43af7479a",
+      title: "03-recommandations-trajectoire.md",
+      coverage: "CONSULTED",
+      versionOrSha: "928d4eedac33b9bfcb309b48834de6e43af7479a",
+      notes: "commit 928d4eedac33b9bfcb309b48834de6e43af7479a ; blob adb6b180be44114605624585eeb0af56285841ff",
+      executedOperation: "read_git_file",
+    });
+    const state = createEmptyInvestigation("reprise atlas");
+    state.sources = recovered;
+    const text = formatInvestigationContinuationContext(state);
+    expect(text).toContain("Lectures effectuées:");
+    expect(text).toContain("928d4eedac33b9bfcb309b48834de6e43af7479a");
+    expect(text).toContain("tentative antérieure échouée");
+    expect(text).not.toMatch(/Restrictions et contradictions de source:[\s\S]*03-recommandations-trajectoire/);
+    expect(recovered).toHaveLength(2);
+  });
+
   it("B-R04 replaying a consolidated observation does not grow its notes", () => {
     const once = mergeSourceObservations([], {
       kind: "GIT",

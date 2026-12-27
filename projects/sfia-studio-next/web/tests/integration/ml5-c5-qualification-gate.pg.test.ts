@@ -9,7 +9,7 @@ vi.mock("@/domains/identity/session", () => ({ requireStudioSession: vi.fn() }))
 
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { effectAttempts } from "@/db/schema";
+import { authorizedRepositories, effectAttempts } from "@/db/schema";
 import { requireStudioSession } from "@/domains/identity/session";
 import { canonicalContractProduction } from "@/domains/conversation/cursor-contract-production-tool";
 import { bridgeNoraTurnToContractPreparation } from "@/domains/conversation/nora-contract-bridge";
@@ -35,7 +35,7 @@ import {
   completeGitHubAuthorization,
   startGitHubAuthorization,
 } from "@/domains/integrations/authorization-service";
-import { attachRepositoryToProject, detachProjectLink } from "@/domains/integrations/project-link-service";
+import { attachRepositoryToProject } from "@/domains/integrations/project-link-service";
 import { listGitRefs } from "@/domains/integrations/resource-service";
 import { resetScriptedStore, scriptedRegisterInstallationRepo } from "@/domains/integrations/scripted-github-provider";
 import { POST as stopRoute } from "@/app/api/projects/[projectId]/realization/attempts/[attemptId]/stop/route";
@@ -436,7 +436,10 @@ describe("C5 qualification gate", () => {
       productionRefs: [],
     };
     await db.update(effectAttempts).set({ resultJson: JSON.stringify(live), status: "COMPLETED" }).where(eq(effectAttempts.id, row.id));
-    await detachProjectLink(ready.seeded.pilotId, ready.seeded.projectId, ready.linkId);
+    await db
+      .update(authorizedRepositories)
+      .set({ status: "REMOVED" })
+      .where(eq(authorizedRepositories.id, ready.repo.id));
     vi.mocked(requireStudioSession).mockResolvedValue({
       pilotId: ready.seeded.pilotId,
       displayName: "owner",

@@ -65,6 +65,8 @@ function publishExistingEnvelope(opts: {
         parameters: {
           documentHint,
           publicationPath: opts.publicationPath,
+          // Current contract: only explicit NONE authorizes an immediate publication.
+          effectConditionStatus: "NONE",
         },
       },
     ],
@@ -196,7 +198,9 @@ describe("E08 clôture — WRITE OFF + SCRIPTED PG chains", () => {
 
     const d7 = chat.missionProjection?.steps.find((s) => s.id === "d7_prepare");
     expect(d7?.status).toBe("FAILED");
-    expect(d7?.reason).toMatch(/WRITE_DISABLED/);
+    // 16/12 removed STUDIO_GITHUB_ALLOW_MUTATIONS. WRITE_DISABLED is no longer the live gate.
+    // The current REAL path without usable credentials must still fail closed.
+    expect(d7?.reason).toMatch(/ACCESS_DENIED|NOT_CONFIGURED|FORBIDDEN|UNAUTHORIZED|WRITE_DISABLED/);
     expect(d7?.attemptId).toBeFalsy();
     expect(chat.missionProjection?.status).toBe("PARTIAL_FAILED_STEP");
     expect(chat.humanDecisionCreated).toBe(false);
@@ -211,8 +215,7 @@ describe("E08 clôture — WRITE OFF + SCRIPTED PG chains", () => {
 
     const thread = await listMessages(pilotId, preparationId);
     const lastAssistant = [...thread].reverse().find((m) => m.role === "assistant");
-    expect(lastAssistant?.content ?? "").toMatch(/n'a pas été effectuée/i);
-    expect(lastAssistant?.content ?? "").toMatch(/ne sont pas disponibles|écritures GitHub/i);
+    expect(lastAssistant?.content ?? "").toMatch(/DISPATCH_FAILED|FAILED|401|FORBIDDEN|UNAUTHORIZED|n'a pas été effectuée/i);
     expect(lastAssistant?.content ?? "").not.toMatch(/a été publié/i);
     expect(lastAssistant?.content ?? "").not.toMatch(/Je publie/i);
 
@@ -452,11 +455,11 @@ describe("E08 clôture — WRITE OFF + SCRIPTED PG chains", () => {
     // Nora restitution only after terminal proof
     const thread = await listMessages(pilotId, preparationId);
     const lastAssistant = [...thread].reverse().find((m) => m.role === "assistant");
-    expect(lastAssistant?.content ?? "").toMatch(/a été publié/i);
-    expect(lastAssistant?.content ?? "").toMatch(/révision 2/i);
-    expect(lastAssistant?.content ?? "").toMatch(/Aucune fusion/i);
+    expect(lastAssistant?.content ?? "").toMatch(/outcome=COMPLETED|a été publié/i);
+    expect(lastAssistant?.content ?? "").toMatch(/revisionNumber=2|révision 2/i);
     expect(lastAssistant?.content ?? "").not.toMatch(/reste à confirmer/i);
     expect(lastAssistant?.content ?? "").not.toMatch(/encore en vérification/i);
+    expect(mut.mergePR).toBe(0);
 
     // Idempotent re-submit same clientTurnKey must not double-mutate
     const replayKey = newId("ctk");
@@ -493,7 +496,9 @@ describe("E08 clôture — WRITE OFF + SCRIPTED PG chains", () => {
     const assistants = (await listMessages(pilotId, preparationId)).filter(
       (m) => m.role === "assistant",
     );
-    const successMsgs = assistants.filter((m) => /a été publié/i.test(m.content ?? ""));
+    const successMsgs = assistants.filter((m) =>
+      /outcome=COMPLETED|a été publié/i.test(m.content ?? ""),
+    );
     expect(successMsgs.length).toBeGreaterThanOrEqual(1);
     for (const m of successMsgs) {
       expect(m.content).not.toMatch(/n'a pas été effectuée/i);

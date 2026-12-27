@@ -260,4 +260,71 @@ describe.skipIf(!hasDb)("ML5-C usage model and aggregate correlation (PostgreSQL
     expect(contributions.every((row) => row.modelApplied === "UNVERIFIED")).toBe(true);
     expect(sum(contributions)).toEqual({ input: 20, output: 4 });
   });
+
+  it("keeps known detail output when the aggregate output is absent", async () => {
+    const generationId = `gen_partial_out_${Date.now()}`;
+    await recordNoraProviderUsageFromRunResult({
+      runResult: {
+        rawResponses: [{ providerData: { model: "gpt-6-luna" } }],
+        state: {
+          usage: {
+            requests: 3,
+            inputTokens: 30,
+            requestUsageEntries: [
+              { inputTokens: 10, outputTokens: 2 },
+              { endpoint: "responses.create" },
+              { inputTokens: 10, outputTokens: 2 },
+            ],
+          },
+        },
+      },
+      status: "succeeded",
+      generationId,
+      attemptId: `att_partial_out_${Date.now()}`,
+      operation: "test.partial_aggregate_output",
+      modelRequested: "gpt-6-luna",
+      modelApplied: "UNVERIFIED",
+      segmentIndex: 0,
+    });
+    const rows = await rowsFor(generationId);
+    const contributions = billable(rows);
+    expect(sum(contributions)).toEqual({ input: 30, output: 4 });
+    expect(contributions.some((row) => (row.limitsJson ?? []).includes("PARTIAL_USAGE_COVERAGE"))).toBe(true);
+    expect(contributions.every((row) => row.outputTokens !== 0 || row.outputTokens == null || row.outputTokens === 4)).toBe(true);
+  });
+
+  it("does not persist an SDK default zero when details expose a known output", async () => {
+    const generationId = `gen_zero_${Date.now()}`;
+    await recordNoraProviderUsageFromRunResult({
+      runResult: {
+        rawResponses: [{ providerData: { model: "gpt-6-luna" } }],
+        state: {
+          usage: {
+            requests: 3,
+            inputTokens: 30,
+            outputTokens: 0,
+            totalTokens: 30,
+            requestUsageEntries: [
+              { inputTokens: 10, outputTokens: 2 },
+              { endpoint: "responses.create" },
+              { inputTokens: 10, outputTokens: 2 },
+            ],
+          },
+        },
+      },
+      status: "succeeded",
+      generationId,
+      attemptId: `att_zero_${Date.now()}`,
+      operation: "test.sdk_default_zero",
+      modelRequested: "gpt-6-luna",
+      modelApplied: "UNVERIFIED",
+      segmentIndex: 0,
+    });
+    const contributions = billable(await rowsFor(generationId));
+    expect(sum(contributions)).toEqual({ input: 30, output: 4 });
+    expect(contributions.some((row) => row.outputTokens === 0)).toBe(false);
+    expect(
+      contributions.some((row) => (row.limitsJson ?? []).includes("AGGREGATE_OUTPUT_SDK_DEFAULT_ZERO")),
+    ).toBe(true);
+  });
 });

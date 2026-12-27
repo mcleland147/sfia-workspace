@@ -6,7 +6,6 @@ import {
   documentRevisions,
   documents,
   effectAttempts,
-  projectGitLinks,
   projects,
 } from "@/db/schema";
 import { revisionContentFingerprint } from "@/domains/execution/fingerprint";
@@ -142,22 +141,6 @@ export async function reconcilePublicationRef(
       )
       .limit(1)
   )[0];
-  const link = repo
-    ? (
-        await db
-          .select({ id: projectGitLinks.id })
-          .from(projectGitLinks)
-          .where(
-            and(
-              eq(projectGitLinks.projectId, input.projectId),
-              eq(projectGitLinks.pilotId, input.pilotId),
-              eq(projectGitLinks.repositoryId, repo.id),
-              eq(projectGitLinks.status, "ATTACHED"),
-            ),
-          )
-          .limit(1)
-      )[0]
-    : undefined;
   const fullNameMatches = Boolean(
     repo && repo.fullName.toLowerCase() === input.repositoryFullName.trim().toLowerCase(),
   );
@@ -167,7 +150,9 @@ export async function reconcilePublicationRef(
 
   let remoteFingerprint: string | null = null;
   let remoteBlobSha: string | null = null;
-  if (repo && fullNameMatches && link) {
+  // 17/12: project attachment is contextual. Remote identity is checked against
+  // the pilot GitHub repository, not against an ATTACHED project link.
+  if (repo && fullNameMatches) {
     try {
       const remote = await resolveGitHubProvider().getFileContent(
         input.pilotId,
