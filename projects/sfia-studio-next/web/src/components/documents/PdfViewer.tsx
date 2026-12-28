@@ -80,6 +80,7 @@ export function PdfViewer(props: PdfViewerProps) {
     destroy: () => Promise<void>;
   } | null>(null);
   const renderGen = useRef(0);
+  const renderTaskRef = useRef<{ cancel: () => void } | null>(null);
   const sourceKey = props.viewerToken
     ? `token:${props.viewerToken}`
     : props.src
@@ -160,6 +161,11 @@ export function PdfViewer(props: PdfViewerProps) {
     const canvas = canvasRef.current;
     if (!cur || !canvas || pageCount < 1) return;
     let cancelled = false;
+    try {
+      renderTaskRef.current?.cancel();
+    } catch {
+      /* previous render already finished */
+    }
     (async () => {
       try {
         const pdfPage = await cur.doc.getPage(page);
@@ -171,9 +177,6 @@ export function PdfViewer(props: PdfViewerProps) {
         const frame = frameRef.current;
         const available = Math.max(160, (frame?.clientWidth ?? 640) - 24);
         const nextFit = Math.max(0.5, Math.min(2.5, available / base.width));
-        if (fitMode && Math.abs(nextFit - fitScale) > 0.01) {
-          setFitScale(nextFit);
-        }
         const scale = fitMode ? nextFit : zoom;
         const dpr = Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
         let viewport = pdfPage.getViewport({ scale });
@@ -194,7 +197,9 @@ export function PdfViewer(props: PdfViewerProps) {
         canvas.style.height = `${Math.floor(viewport.height)}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const task = pdfPage.render({ canvasContext: ctx, viewport });
+        renderTaskRef.current = task;
         await task.promise;
+        if (!cancelled && fitMode) setFitScale(nextFit);
         if (cancelled) {
           try {
             task.cancel();
@@ -203,21 +208,34 @@ export function PdfViewer(props: PdfViewerProps) {
           }
         }
       } catch (e) {
-        if (!cancelled) setError(String((e as Error)?.message ?? e).slice(0, 200));
+        const message = String((e as Error)?.message ?? e);
+        if (!cancelled && !/cancel/i.test(message)) setError(message.slice(0, 200));
       }
     })();
     return () => {
       cancelled = true;
+      try {
+        renderTaskRef.current?.cancel();
+      } catch {
+        /* best effort */
+      }
     };
-  }, [page, zoom, pageCount, fitMode, fitScale, frameTick, props.fitToken]);
+  }, [page, zoom, pageCount, fitMode, frameTick, props.fitToken]);
 
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setFrameTick((n) => n + 1));
+    let timer = 0;
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setFrameTick((n) => n + 1), 50);
+    });
     observer.observe(frame);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [pageCount]);
 
   async function runSearch() {
     const cur = pdfRef.current;
