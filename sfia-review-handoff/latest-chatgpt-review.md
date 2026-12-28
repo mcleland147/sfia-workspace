@@ -1,335 +1,209 @@
-# Review Pack FULL — Orion E1 corrective DEV delivery
+# Review Pack FULL — Orion E1-B stabilisation, publication et livraison DEV/RECETTE
 
-Date : 2026-12-28 20:51 CET
+Date : 2026-12-28 21:54 CET
 Cycle : C08 Delivery / Critical / INC+EVOL
-Verdict candidat : READY FOR INDEPENDENT CODE REVIEW — DEV DELIVERED
-Réserve de publication Git projet : commit/push projet non exécutés (GO explicite absent)
+Macro-lot : ML5 / E1-B
+Verdict candidat : READY FOR MORRIS RECETTE ACCEPTANCE — CANDIDATE PUBLISHED AND DELIVERED IN DEV AND RECETTE
+
+MORRIS ACCEPTANCE PENDING.
+E1 NOT ACCEPTED.
+E2 NOT STARTED.
+ML5 OPEN.
+R5 IN PROGRESS.
+R6 NOT STARTED.
+NO MERGE.
+NO RELEASE.
+STABLE NOT AVAILABLE.
+NOT ADOPTED.
 
 ## Identité Git
 
 - Dépôt : mcleland147/sfia-workspace
-- Worktree : /Users/morris/Projects/sfia-wt-next-ml5-e1-a
+- Worktree construction : /Users/morris/Projects/sfia-wt-next-ml5-e1-a
 - Branche : fix/next-ml5-consolidation-e1-a
-- HEAD initial et final : f21e863e09944e9bd0390b69f537251c3a8df7ff
+- HEAD initial : f21e863e09944e9bd0390b69f537251c3a8df7ff
 - origin/main : dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de
-- Code précédemment servi : 258ab786407483a7328cc7d91a160e66c882a511
-- Arbre web HEAD : 535d0d3563e3e021c5c9d7fc93e957ac2cc820b5
-- Candidat : worktree modifié, non commité
-- Branche documentaire : docs/next-ml5-consolidation-e @ 84bf77be60bbe4a6eaa53a5ac3d808bfc7706964
-- PV Orion 28/12/2026 : non publié sur la branche documentaire consultée
+- merge-base : dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de
+- Avance initiale vs main : 20 / 0
+- HEAD final publié : ab711211c84835ced0f6e3cd4f7eaa0dafb8f524
+- origin/fix/next-ml5-consolidation-e1-a : ab711211c84835ced0f6e3cd4f7eaa0dafb8f524
+- Arbre : 072e3c6d8eb226fec0a06b544881970df41cffd5
+- Arbre web : c441868718b21378454f5edb0a5926cdd1e82eb5
+- Avance finale vs main : 22 / 0
+- Commit code : 092e9e87d65c0825a6ea56c25706af9ed677fc63
+- Commit identité de livraison : ab711211c84835ced0f6e3cd4f7eaa0dafb8f524
+- Worktree propre hors .tmp-sfia-review/
+- Handoff E1-A immuable : ef93c2a8e3bb530ee4fecaab7ff22e4d8ba06b0a blob f8409c52dd2f9f4373f546b8394e36246bb88f16
+
+Le travail E1-A non commité a été conservé. Aucun reset, rebase ou nettoyage destructif.
 
 ## ENV-01
 
 ENV ROUTING COMPLETE.
-DEV autorisé. RECETTE lecture seule.
-DEV livré : :3100 build ctm9U_xJ9FVn2pbaSDd8E digest 833fd6722d9988a11fb433e4f18e68de09e96463611641094f5dcdaa9c277c73 PID 49434 cwd worktree e1-a.
-RECETTE inchangée : :3200 build _m0UfaNETzaPcvhxbF09q PID 19217 worktree sfia-wt-recette-258ab7864 HEAD 258ab7864.
-Compteurs RECETTE avant/après : projects 37, preparations 208, imported_sources 5, messages 1298.
-Schéma 035 (marqueur origin_upload_id présent). Aucune migration. Aucun tour Nora RECETTE.
-Isolation : DEV PostgreSQL 5433 / sfia_next_dev ; RECETTE 5434 / sfia_next_recette_ml4 ; CI 5436.
+DEV et RECETTE livrés après gates.
+DEV : http://127.0.0.1:3100 build CRXucuEgz6bfdgffZvgLt digest aa57d8ed3d160c9c97ef6ea9ea07ffae940fea8f46c007fc14be59e596697397 PID 88305 cwd worktree e1-a HEAD ab711211c.
+RECETTE : http://127.0.0.1:3200 build 1janoHxvRInEbxu7KbH16 PID 88418 worktree sfia-wt-recette-092e9e87d HEAD ab711211c.
+PostgreSQL DEV 5433 / RECETTE 5434. Extraction DEV sfia-next-extraction, RECETTE sfia-next-extraction-recette.
+Schéma 035, marqueur origin_upload_id présent.
+Compteurs RECETTE avant/après : 37 / 208 / 5 / 1298.
+Sauvegarde : /Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e1b-20261228T205108Z.dump
+SHA-256 : 1c1fe58cc9feb9e0cb777dffeeae02b29512a610602e217a528197066fa7d28f
+Restore isolé postgres:16 : compteurs 37/208/5/1298, conteneur détruit ensuite.
+Retour arrière : worktree sfia-wt-recette-258ab7864, SHA 258ab786407483a7328cc7d91a160e66c882a511, build _m0UfaNETzaPcvhxbF09q, dump ci-dessus, script/plist sauvegardés sous ~/.config/sfia-studio-next/sfia-recette-backups/e1b-20261228T205241Z.
+RECETTE : STUDIO_LANE=RECETTE, GitHub REAL, Cursor LIVE, OPENAI présent, TEST_LOGIN=0. Aucun tour Nora métier lancé.
+Réserve cookies même host 127.0.0.1 : déjà connue ENV-01, non aggravée.
 
 ## Sources lues
 
 - method/sfia-fast-track/core/sfia-cycle-routing-guide.md
 - prompts/templates/sfia-cycle-execution-template.md
-- governance SEF, roadmap, naming, environnements (blob 5d5fa3e50b10060bf9161bac5d22e6650819c477), product-versioning (blob 8bc93e0fafac0f981c446e978a37f5f93d183875)
+- method/sfia-fast-track/core/sfia-rules-and-guardrails.md
+- method/sfia-fast-track/core/sfia-chatgpt-cursor-operating-model.md
+- method/sfia-fast-track/checklists/sfia-validation-checklist.md
+- docs/architecture/sfia-delivery-pipeline.md
+- docs/architecture/2026-06-27-sfia-decision-engine.md
+- governance SEF, roadmap, naming, environnements blob 5d5fa3e50b10060bf9161bac5d22e6650819c477, product-versioning blob 8bc93e0fafac0f981c446e978a37f5f93d183875
 - décisions 2026-11-12 et 2026-12-06
-- conception fonctionnelle Nora / connaissance / continuité / décisions
-- architecture conducteur, as-built, observabilité
+- conception continuité, qualification sémantique, convergence CP2
+- contrats techniques qualification et efficience
+- architecture-technique/e1-continuite-cognitive-as-built.md
 - construction/delivery-history.md
-- traces RECETTE lecture seule : messages, tours, activité, journal, logs OBS
+- code conducteur, adapter, compositeur, activité, journal, PDF
+- handoff E1-A immuable
 
-## Diagnostic causal ORION-001
+## Causes et arbitrages
 
-Incidents :
-1. tcmd_604b1881-8c7a-4cbe-b078-4e0a690d6450 — 16:08:07Z → 16:08:31Z — budget
-2. tcmd_03a4c6d6-1dd8-4085-8bba-9c7b4e2f2d42 — 18:36:43Z → 18:37:17Z — retour arrière
+ORION-001. Cause confirmée : replyDraft invalid_type, payload exact toujours masqué. E1-A rétablissait markdown/text/content et posait continueThis, mais la boucle exigeait encore RESOURCE_CHANGE_CONTINUATION, absent après une frontière technique. Correction minimale : la continuation canonique ouvre le segment suivant si continueAfterTechnicalBoundary demande reevaluate ou continue. Checkpoint et activité suivent continueThis. replyDraft reste la restitution Pilote. Pas de second moteur, pas de retry adaptateur, pas de hausse de budget. Une réévaluation bornée reste nécessaire pour une sortie définitivement non récupérable ; elle est maintenant réellement exécutable.
 
-OBS RECETTE, build _m0UfaNETzaPcvhxbF09q, SHA 258ab7864 :
-- provider_attempt UNKNOWN
-- ModelBehaviorError / structured_output_invalid_type
-- zod_issue_path replyDraft
-- validation_rule_hint sdk_redacted:invalid_type
-- 1 tool call, provider contacted YES
-- pas un timeout
+ORION-002. Notices, bandeau d'erreur et statut compositeur se recouvraient. Une interruption admise est restituée par la notice persistée, sans jargon de qualification structurée. Le bandeau reste pour un échec d'envoi encore sans notice.
 
-Cause observable : la sortie structurée a été rejetée parce que replyDraft n'était pas une chaîne admissible, puis le conducteur n'a pas ouvert la réévaluation bornée déjà prévue (`continueThis` restait faux).
-Cause non établie : la valeur runtime exacte de replyDraft. Le SDK a masqué la sortie. Aucun dump forensic RECETTE.
+ORION-003. Pas de cascade déterministe. Consigne Nora de relecture du parent conservée.
 
-Correctifs :
-- prepareLiveStructuredOutput rétablit une forme déjà admise markdown/text/content
-- le garde enregistre replyDraftShape sans payload
-- le conducteur pose continueThis=true pour reevaluate/continue
-- les qualifications invalides restent rejetées
-- pas de regex, pas de retry adaptateur, pas de second conducteur
+ORION-004. Consolidation SAS→projet conservée : réévaluer les questions, ne pas recopier mécaniquement.
+
+ORION-005. proposedProjectNameConfirmed conservé : une confirmation peut arriver sans répéter le nom. Studio réutilise alors le nom déjà projeté. Pas de confirmation fictive.
+
+ORION-006. Lectures DOM data-testid retirées du parcours nominal. Le brouillon contrôlé est la source d'envoi. Le pending conserve le snapshot jusqu'à l'ACK. Un échec ou un rechargement d'envoi non acquitté peut restaurer ce payload pour rejeu idempotent. Le fallback Suspense du layout reste un texte de chargement.
+
+ORION-007. closedAt lit activityClosedAt persisté. updatedAt n'est qu'un repli pour les tours antérieurs au tampon.
+
+ORION-008. Attribution par rôle persisté conservée.
+
+ORION-009. proposalKind persisté pilote Acquis / Sujet / Point ouvert. Les résumés historiques restent un repli de présentation. Pas de registre concurrent.
+
+ORION-010. Consigne D6 conservée : décision applicable distincte d'un fait externe.
+
+ORION-011. Texte complet des points ouverts et acquis dépliables conservé.
+
+ORION-012. PdfViewer ne rappelle getPage et ne garde de canvas que pour la page courante et ±2. Pas de nouvelle infrastructure de virtualisation.
 
 ## Matrice ORION-001 à ORION-012
 
-| ID | Cause confirmée | Correction | Preuve | Réserve |
+| ID | Cause | Correction | Preuve | Limite / retest Morris |
 | --- | --- | --- | --- | --- |
-| 001 | replyDraft invalid_type + réévaluation non ouverte | recover borné + continueThis | OBS RECETTE + tests unitaires | payload exact non récupéré ; LIVE NOT RUN |
-| 002 | bandeau générique + notice spécifique ; reprise possible | notice persistée unique ; payload conservé | code + tests source | LIVE reprise NOT RUN |
-| 003 | synthèse parent Orion restée en rév. 1 après màj enfants | consigne Nora de relecture/révision parent | lecture RECETTE | pas de réécriture déterministe ; LIVE NOT RUN |
-| 004 | 3 questions SAS absentes à la création ; OPEN_POINT plus tard | consolidation demande de réévaluer sans copie mécanique | lecture RECETTE | LIVE consolidation NOT RUN |
-| 005 | nom Orion resté NORA_PROPOSED ; intention documentaire / périmètre | proposedProjectNameConfirmed + consignes projectIntention/scope | test projection | confirmation LIVE NOT RUN ; aperçu DEV synthétique encore historique |
-| 006 | compositeur conservé jusqu'à ACK ; fallback Suspense recopiait la page | clear visuel, snapshot jusqu'à ACK, layout sans duplication | CI F10 13/13 + 10/10 reload SAS | LIVE envoi NOT RUN |
-| 007 | 55s/34s et 46s/32s = mur vs nora.objective | closedAt = updatedAt terminal | traces activité RECETTE | |
-| 008 | inversion relatedMessageIds ; message Nora lu Information Pilote | rôle persisté fait autorité | DEV journal Contribution Nora | |
-| 009 | deux effets même sujet, même libellé | Acquis / Sujet / Point ouvert distincts | test activité | |
-| 010 | D6 enregistrée puis Nora exigeait source indépendante | consigne : décision applicable ≠ fait externe | lecture décision RECETTE | LIVE restitution NOT RUN |
-| 011 | troncature points ouverts ; « acte D6 » | texte complet ; copie métier | DEV journal | liste sujets garde un aperçu |
-| 012 | une page canvas, pas de défilement continu | pile de pages, scroll sync, toolbar | DEV harness citation p.6 | |
+| 001 | réévaluation E1-A non exécutable | continuation canonique bornée | tests conducteur runCognitiveConductor | LIVE NOT RUN ; payload RECETTE toujours masqué |
+| 002 | restitutions concurrentes | notice unique, jargon retiré | tests notice + source SAS | LIVE interruption NOT RUN |
+| 003 | synthèse parent obsolète | consigne Nora, pas de cascade | code + as-built | LIVE journal NOT RUN |
+| 004 | questions SAS perdues à la création | consolidation existante | code consolidation | LIVE création NOT RUN |
+| 005 | confirmation sans répétition du nom | réemploi du nom projeté | test merge projection | LIVE nom NOT RUN |
+| 006 | DOM fallback et snapshot réinjecté | brouillon contrôlé | CI F10 13/13 dont reload SAS/Travail | LIVE envoi NOT RUN |
+| 007 | updatedAt mutable | activityClosedAt | test tampon | LIVE durée NOT RUN |
+| 008 | inversion d'auteur | rôle persisté | code journal | |
+| 009 | libellés regex / doublons | proposalKind | test activité inter-familles | |
+| 010 | D6 exigée comme fait externe | consigne conservée | code adapter | LIVE restitution NOT RUN |
+| 011 | troncature / jargon | texte complet conservé | source Journal | |
+| 012 | getPage et canvas sur tout le PDF | fenêtre de pages proches | source PdfViewer | fluidité LIVE PDF volumineux à revoir |
 
-## Diff stat
+## Simplifications
+
+Supprimé : lectures DOM du compositeur ; exigence RESOURCE_CHANGE_CONTINUATION pour une frontière technique déjà décidée ; usage nominal de updatedAt pour la durée close ; jargon Pilote de qualification structurée.
+Consolidé : une continuation de conducteur ; un brouillon contrôlé ; un horodatage terminal persisté ; proposalKind pour les libellés d'activité.
+Conservé : replyDraft, garde SDK, récupération markdown/text/content, continueAfterTechnicalBoundary, pending idempotent, proposedProjectNameConfirmed, budgets 300000/64000.
+Nouveau mécanisme : aucun moteur, routeur ou chronomètre supplémentaire.
+Complexité résiduelle : pending de reprise, nécessaire à l'idempotence ; repli updatedAt pour les tours historiques sans tampon ; repli de libellé sur résumé pour événements antérieurs à proposalKind.
+
+## Validations
+
+- npx vitest run tests/unit/orion-e1-corrective.test.ts tests/unit/nora-conversational-conduct.test.ts tests/unit/atlas-007-reply-restitution.test.ts tests/unit/ml5-c16-cognitive-integration.test.ts : PASS
+- npx vitest run tests/unit/activity-labels.test.ts : 48/48
+- npm run ci:qualify : 66/66, navigateur 13/13, F10 SAS reload PASS, F10 Travail reload PASS
+- npx tsc -p tsconfig.continuous-integration.json : PASS
+- next lint via CI et builds : warnings historiques, exit 0
+- npm run test:unit : 16 failed | 2247 passed. Les 16 échecs sont identiques sur baseline f21e863, y compris semantic-qualification.test.ts qui lit conversation-authority.ts non modifié. Aucun nouvel échec.
+- Smoke DEV : /login 200 puis portefeuille accessible
+- Smoke RECETTE : /login 200, page d'accès GitHub visible, aucun tour Nora
+
+CI initiale exécutée sur le worktree candidat avant commit ; le commit publie ce même contenu code. Le commit documentaire ultérieur ne change pas l'arbre web.
+
+## Réserves
+
+- LIVE / REAL métier NOT RUN. DETERMINISTIC PROVEN n'est pas REAL BOUNDARY PROVEN.
+- Payload replyDraft RECETTE toujours non récupérable.
+- Recette Orion 28/12 non acceptée. PV Orion non publié.
+- 16 unitaires hors CI préexistants, identiques à la baseline.
+- Cookie same-host DEV/RECETTE : réserve ENV-01 historique.
+- delivery-history enregistre les builds du premier cutover 092e9e87d ; les builds attestés du HEAD publié ab711211c sont ceux de ce pack.
+
+## Fichiers
+
+Créé :
+- projects/sfia-studio-next/web/tests/unit/orion-e1-corrective.test.ts
+
+Modifiés : voir diff stat ci-dessous. Périmètre Next uniquement. Pas de migration. Pas de secret.
+
+## Diff stat f21e863..HEAD
 
 ```
- .../e1-continuite-cognitive-as-built.md            |  11 ++
- .../construction/delivery-history.md               |   6 +-
+ .../e1-continuite-cognitive-as-built.md            |  22 +
+ .../construction/delivery-history.md               |  10 +-
  projects/sfia-studio-next/web/src/app/layout.tsx   |   2 +-
- .../src/app/preparations/[preparationId]/page.tsx  |  85 ++++++---
- .../web/src/app/projects/[projectId]/page.tsx      |  47 +++--
- .../web/src/components/documents/PdfViewer.tsx     | 202 ++++++++++++++-------
- .../src/components/figma/NoraSharedComposer.tsx    |  22 ++-
+ .../src/app/preparations/[preparationId]/page.tsx  | 106 +++--
+ .../web/src/app/projects/[projectId]/page.tsx      |  57 ++-
+ .../web/src/components/documents/PdfViewer.tsx     | 216 ++++++----
+ .../src/components/figma/NoraSharedComposer.tsx    |  24 +-
  .../web/src/components/figma/ProjectJournal.tsx    |  16 +-
- .../web/src/components/figma/tokens.css            |  21 +++
- .../src/domains/conversation/activity-labels.ts    |  14 +-
- .../domains/conversation/activity-projection.ts    |  19 +-
- .../domains/conversation/cognitive-conductor.ts    |  15 +-
- .../web/src/domains/conversation/nora-adapter.ts   |  32 +++-
+ .../web/src/components/figma/tokens.css            |  21 +
+ .../src/domains/conversation/activity-labels.ts    |  24 +-
+ .../domains/conversation/activity-projection.ts    |  21 +-
+ .../domains/conversation/cognitive-conductor.ts    |  37 +-
+ .../conversation/knowledge-effect-restitution.ts   |   2 +
+ .../web/src/domains/conversation/nora-adapter.ts   |  32 +-
  .../conversation/run-nora-cognitive-turn.ts        |   2 +-
  .../domains/conversation/semantic-qualification.ts |  10 +
- .../web/src/domains/conversation/service.ts        |  26 ++-
+ .../web/src/domains/conversation/service.ts        |  41 +-
+ .../src/domains/conversation/turn-projection.ts    |   8 +-
  .../src/domains/knowledge/derived-consultation.ts  |   1 +
  .../web/src/domains/knowledge/journal-cognition.ts |   7 +-
  .../web/src/domains/knowledge/journal.ts           |   3 +-
  .../preparation/initial-context-consolidation.ts   |   4 +-
  .../web/src/domains/preparation/projection.ts      |   8 +-
- 21 files changed, 395 insertions(+), 158 deletions(-)
-
+ .../tests/unit/nora-conversational-conduct.test.ts |   3 +-
+ .../web/tests/unit/orion-e1-corrective.test.ts     | 459 +++++++++++++++++++++
+ 25 files changed, 941 insertions(+), 195 deletions(-)
 ```
 
-Fichier créé non suivi : `projects/sfia-studio-next/web/tests/unit/orion-e1-corrective.test.ts`
-
-## Fichier créé — contenu intégral
-
-`projects/sfia-studio-next/web/tests/unit/orion-e1-corrective.test.ts`
-
-```ts
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import {
-  acceptConversationalOutput,
-  NoraTurnQualificationLiveOutputSchema,
-  prepareLiveStructuredOutput,
-  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-} from "@/domains/conversation/semantic-qualification";
-import { bindLiveStructuredOutputGuard } from "@/domains/conversation/nora-adapter";
-import { draftProjectionFromQualification } from "@/domains/preparation/projection";
-import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
-import { projectActivityPresentation } from "@/domains/conversation/activity-labels";
-
-const root = process.cwd();
-
-function readSrc(rel: string): string {
-  return readFileSync(join(root, rel), "utf8");
-}
-
-describe("ORION-001 structured qualification reliability", () => {
-  it("recovers an already-admitted single-field replyDraft before LIVE schema validation", () => {
-    const prepared = prepareLiveStructuredOutput({
-      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-      status: "QUALIFIED",
-      replyDraft: { markdown: "Répartition confirmée : 40 000 € pour le pilote." },
-      intents: [],
-    });
-    expect((prepared.value as { replyDraft?: string }).replyDraft).toContain("40 000");
-    expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
-  });
-
-  it("keeps a non-string non-recoverable replyDraft inadmissible", () => {
-    const accepted = acceptConversationalOutput({
-      replyDraft: 12,
-      intents: [],
-    });
-    expect(accepted.ok).toBe(false);
-    if (accepted.ok) return;
-    expect(accepted.reason).toBe("REPLY_NON_STRING");
-  });
-
-  it("opens one bounded reevaluation after a technical boundary", () => {
-    const src = readSrc("src/domains/conversation/cognitive-conductor.ts");
-    expect(src).toMatch(/boundaryAction === "reevaluate"/);
-    expect(src).toMatch(/continueThis = true/);
-    expect(src).toMatch(/segmentIntent = "reevaluate"/);
-  });
-
-  it("still recovers a single-field replyDraft at the SDK guard", () => {
-    const agent = {
-      processFinalOutput(_output: string): unknown {
-        throw new Error("Invalid output type");
-      },
-    };
-    bindLiveStructuredOutputGuard(agent);
-    const value = agent.processFinalOutput(
-      JSON.stringify({
-        schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
-        status: "QUALIFIED",
-        replyDraft: { text: "Le processus de retour arrière reste à confirmer." },
-        intents: [],
-      }),
-    ) as { replyDraft?: string };
-    expect(value.replyDraft).toContain("retour arrière");
-  });
-});
-
-describe("ORION-002 interruption notice", () => {
-  it("keeps the structured-qualification interruption honest", () => {
-    expect(interruptionActivityNotice("TECHNICAL_SEGMENT_BOUNDARY", false)).toMatch(
-      /qualification structurée n'a pas pu être achevée/,
-    );
-  });
-});
-
-describe("ORION-005 SAS name confirmation", () => {
-  it("marks a Nora-qualified Pilot confirmation as expressed", () => {
-    const draft = draftProjectionFromQualification({
-      preparationId: "prep_test",
-      turnKey: "turn-confirm",
-      qualificationStatus: "QUALIFIED",
-      goal: "confirmer le nom",
-      proposedProjectName: "Orion",
-      proposedProjectNameConfirmed: true,
-    });
-    expect(draft?.name?.status).toBe("PILOT_EXPRESSED");
-    expect(draft?.name?.value).toBe("Orion");
-  });
-
-  it("keeps an unconfirmed name as a Nora proposal", () => {
-    const draft = draftProjectionFromQualification({
-      preparationId: "prep_test",
-      turnKey: "turn-propose",
-      qualificationStatus: "QUALIFIED",
-      goal: "proposer un nom",
-      proposedProjectName: "Orion",
-    });
-    expect(draft?.name?.status).toBe("NORA_PROPOSED");
-  });
-});
-
-describe("ORION-006 composer send contract", () => {
-  it("clears the SAS composer on send while keeping the pending snapshot", () => {
-    const src = readSrc("src/app/preparations/[preparationId]/page.tsx");
-    const composer = readSrc("src/components/figma/NoraSharedComposer.tsx");
-    expect(src).toMatch(/payload stays until ACK/);
-    expect(src).not.toMatch(/composer stays until ACK/);
-    expect(src).toMatch(/setDraft\(\(current\) => \(current\.trim\(\) === text \? "" : current\)\)/);
-    expect(src).toMatch(/submittedUploadSnapshot/);
-    expect(src).toMatch(/data-testid="prep-draft"/);
-    const layout = readSrc("src/app/layout.tsx");
-    expect(layout).toMatch(/Chargement de Studio/);
-    expect(layout).not.toMatch(/<main className="flex-1 p-4 md:p-8">\{children\}<\/main>/);
-    expect(src).toMatch(/useLayoutEffect/);
-    expect(src).toMatch(/current\.trim\(\) \? current : restoredDraft/);
-    expect(composer).toMatch(/pending snapshot stays until ACK/);
-    expect(composer).not.toMatch(/persistComposerUploads\(scopeKey, \[\]\)/);
-  });
-
-  it("clears Travail draft on send without dropping a newer draft", () => {
-    const src = readSrc("src/app/projects/[projectId]/page.tsx");
-    expect(src).toMatch(/setDraft\(\(current\) => \(current\.trim\(\) === text \? "" : current\)\)/);
-    expect(src).toMatch(/current\.trim\(\) \? current : text/);
-    expect(src).toMatch(/data-testid="thread-draft"/);
-  });
-});
-
-describe("ORION-007 canonical turn duration", () => {
-  it("closes activity on the terminal turn clock, not the objective event", () => {
-    const src = readSrc("src/domains/conversation/activity-projection.ts");
-    expect(src).toMatch(/closedAt = turn\.updatedAt\.toISOString\(\)/);
-    expect(src).toMatch(/admission → terminal commit/);
-  });
-});
-
-describe("ORION-008 provenance labels", () => {
-  it("does not invert related-message authors", () => {
-    const src = readSrc("src/domains/knowledge/journal.ts");
-    expect(src).not.toMatch(/nora_analysis" \? "pilot_fact" : "nora_analysis"/);
-    const cognition = readSrc("src/domains/knowledge/journal-cognition.ts");
-    expect(cognition).toMatch(/row\.role === "assistant"/);
-    expect(cognition).toMatch(/\? "nora_analysis"/);
-  });
-});
-
-describe("ORION-009 capitalization activity", () => {
-  it("keeps distinct owner-effect summaries instead of identical subject titles", () => {
-    const presentation = projectActivityPresentation({
-      active: false,
-      events: [
-        {
-          sequence: 1,
-          phase: "nora.effect.knowledge",
-          nature: "COMPLETED",
-          status: "COMPLETED",
-          summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
-          detail: {
-            ownerRef: "acq_55e47bf0-b69e-440e-a276-0551da7b5d0e",
-            subjectTitle: "Déploiement et contraintes opérationnelles",
-          },
-        },
-        {
-          sequence: 2,
-          phase: "nora.effect.knowledge",
-          nature: "COMPLETED",
-          status: "COMPLETED",
-          summary: "La mise à jour du sujet a bien été enregistrée dans le Journal.",
-          detail: {
-            ownerRef: "subj_034c8672-de1a-46d0-836e-0b6a8d15187a",
-            subjectTitle: "Déploiement et contraintes opérationnelles",
-          },
-        },
-      ],
-      startedAt: "2026-12-28T18:11:00.586Z",
-    });
-    const details = presentation.steps.flatMap((step) => step.details.map((detail) => detail.title));
-    expect(details).toContain("Acquis — Déploiement et contraintes opérationnelles");
-    expect(details).toContain("Sujet — Déploiement et contraintes opérationnelles");
-    expect(new Set(details).size).toBe(details.length);
-  });
-});
-
-describe("ORION-011 journal presentation", () => {
-  it("keeps full open-point text accessible and removes D6 jargon from decision copy", () => {
-    const src = readSrc("src/components/figma/ProjectJournal.tsx");
-    expect(src).toMatch(/\{o\.statement\}/);
-    expect(src).not.toMatch(/ne modifie pas l’acte D6/);
-    expect(src).toMatch(/ne modifie pas la décision/);
-  });
-});
-
-describe("ORION-012 PDF continuous reading", () => {
-  it("renders a scrollable page stack and keeps navigation commands", () => {
-    const src = readSrc("src/components/documents/PdfViewer.tsx");
-    expect(src).toMatch(/pdf-viewer-pages/);
-    expect(src).toMatch(/frame\.scrollTop/);
-    expect(src).toMatch(/Page précédente/);
-    expect(src).toMatch(/pdf-page-indicator/);
-  });
-});
-
-```
-
-## Diff candidat complet
+## Diff complet f21e863..HEAD
 
 ```diff
 diff --git a/projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md b/projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md
-index f53244786..9a4038c0a 100644
+index f53244786..4f3358ab6 100644
 --- a/projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md
 +++ b/projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md
-@@ -3,6 +3,17 @@
+@@ -3,6 +3,28 @@
  Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
  `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
++## Stabilisation E1-B (28/12/2026)
++
++- `replyDraft` reste la restitution Pilote. Une forme déjà admise (`markdown` / `text` / `content`) est rétablie avant la validation LIVE. Une valeur réellement invalide reste inadmissible. Le SDK, l'adaptateur et le conducteur conservent leurs rôles : validation, récupération bornée, puis au plus une réévaluation.
++- La réévaluation E1-A posait `continueThis`, mais la boucle exigeait encore `RESOURCE_CHANGE_CONTINUATION`. La continuation canonique ouvre désormais le segment suivant lorsque `continueAfterTechnicalBoundary` demande `reevaluate` ou `continue`. Le checkpoint et l'activité suivent cette décision effective. Il n'y a ni second moteur, ni retry adaptateur, ni hausse de budget.
++- Une interruption a une restitution Pilote unique, sans jargon de qualification structurée. Le bandeau d'erreur reste réservé à un échec d'envoi encore sans notice persistée.
++- Le compositeur SAS et Travail lit le brouillon contrôlé. Les lectures DOM `data-testid` ne sont plus une source de payload. Le snapshot soumis reste dans le pending jusqu'à l'ACK ; il ne réécrit le brouillon que pour une reprise après échec ou rechargement d'un envoi non acquitté.
++- La durée close d'un tour lit l'horodatage terminal persisté `activityClosedAt`. `updatedAt` n'est plus la source nominale.
++- Une confirmation de nom sans répétition du nom réutilise le nom déjà projeté lorsque Nora qualifie `proposedProjectNameConfirmed`.
++- Les libellés d'activité de capitalisation lisent `proposalKind` persisté. Les résumés historiques restent un repli de présentation.
++- `PdfViewer` ne rappelle `getPage` et ne conserve de canvas que pour la page courante et ses voisines. Les pages éloignées gardent une hauteur de réserve.
++
 +## Correctif transverse Orion E1 (28/12/2026)
 +
 +- Les deux interruptions RECETTE Orion sont corrélées à `PROVIDER_SCHEMA_OR_OUTPUT` / `replyDraft` `invalid_type`. La valeur runtime exacte du champ n'est pas récupérable : le SDK a masqué la sortie et aucune empreinte de forme n'était encore persistée. Une forme déjà admise (`markdown` / `text` / `content`) est désormais rétablie avant la validation LIVE. Une qualification réellement invalide reste inadmissible.
@@ -345,12 +219,16 @@ index f53244786..9a4038c0a 100644
 
  - L'extraction DEV/RECETTE passe par le worker isolé de la lane (`docker exec`), y compris si `SFIA_EXTRACTION_CONTAINER` n'est pas exporté. Le repli HTTP vers `:3410` n'est plus le chemin nominal, car les workers n'ont pas de réseau.
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index aab0cdf12..5ed461094 100644
+index aab0cdf12..3fbcb23c7 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,4 +1,8 @@
+@@ -1,4 +1,12 @@
 -## ÉTAT COURANT — 28/12/2026 — correction extraction isolée et finitions E1
-+## ÉTAT COURANT — 28/12/2026 — correctif transverse Orion E1, livraison DEV
++## ÉTAT COURANT — 28/12/2026 — stabilisation E1-B du candidat Orion
++
++MACRO-LOT E1 NOT ACCEPTED. Stabilisation E1-B publiée sur `fix/next-ml5-consolidation-e1-a`. Premier commit candidat `092e9e87d65c0825a6ea56c25706af9ed677fc63`, arbre `6158ddc5683b86c25ab6b0e3ed6ba6f80a342de8`, arbre web `c441868718b21378454f5edb0a5926cdd1e82eb5`. DEV `http://127.0.0.1:3100` build `tiRe3U655hNbhAyK48eII`, digest `aa57d8ed3d160c9c97ef6ea9ea07ffae940fea8f46c007fc14be59e596697397`. RECETTE `http://127.0.0.1:3200` build `n3w62RGoRdDRfqAgYSmlS`, worktree `sfia-wt-recette-092e9e87d`. Schéma 035. Compteurs RECETTE 37/208/5/1298 conservés. Sauvegarde `recette-pre-ml5-e1b-20261228T205108Z.dump` SHA-256 `1c1fe58cc9feb9e0cb777dffeeae02b29512a610602e217a528197066fa7d28f`, restore isolé vérifié. CI 66/66, navigateur 13/13. Suite unitaire hors CI : 16 échecs identiques à la baseline `f21e863e`. LIVE cognitif NOT RUN. Recette métier Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
++
++## ÉTAT PRÉCÉDENT — 28/12/2026 — correctif transverse Orion E1, livraison DEV
 +
 +MACRO-LOT E1 NOT ACCEPTED. Correctif ORION-001 à ORION-012 livré en DEV uniquement. HEAD Git projet inchangé `f21e863e09944e9bd0390b69f537251c3a8df7ff` : le commit et le push projet n'ont pas été exécutés, faute de GO explicite couvrant `fix/next-ml5-consolidation-e1-a`. Le runtime DEV sert le worktree candidat non commité. DEV `http://127.0.0.1:3100` build `ctm9U_xJ9FVn2pbaSDd8E`, digest `833fd6722d9988a11fb433e4f18e68de09e96463611641094f5dcdaa9c277c73`, PID 49434. RECETTE inchangée `http://127.0.0.1:3200` build `_m0UfaNETzaPcvhxbF09q`, worktree `sfia-wt-recette-258ab7864`, PID 19217, compteurs 37/208/5/1298. Schéma 035 inchangé. CI 66/66, navigateur 13/13. Tests unitaires ciblés Orion 14/14. LIVE cognitif NOT RUN. RECETTE NOT DELIVERED. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
 +
@@ -372,7 +250,7 @@ index 91e893a99..d19358afc 100644
            }
          >
 diff --git a/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx b/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
-index e0fc4d075..e5b69314b 100644
+index e0fc4d075..65e109181 100644
 --- a/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
 +++ b/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
 @@ -1,6 +1,6 @@
@@ -399,6 +277,17 @@ index e0fc4d075..e5b69314b 100644
          restorePendingComposerPayload(preparationId, restoredPending);
          messageTurnKeyRef.current = {
            content:
+@@ -441,8 +442,8 @@ export default function PreparationPage() {
+         };
+         window.dispatchEvent(new Event("sfia-restore-composer-payload"));
+         window.dispatchEvent(new Event("sfia-reference-imported-source"));
+-      } else if (record?.text && record.pilotId === sessionPilotId) {
+-        setDraft(record.text);
++      } else if (record && record.pilotId === sessionPilotId) {
++        setDraft(record.text ?? "");
+         draftVersionRef.current = record.version;
+       } else if (!sessionStorage.getItem(prepPendingStorageKey(preparationId))) {
+         setDraft((current) => current);
 @@ -452,8 +453,10 @@ export default function PreparationPage() {
          const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
          const restoredPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
@@ -430,36 +319,46 @@ index e0fc4d075..e5b69314b 100644
        restorePendingComposerPayload(preparationId, restoredPending);
        messageTurnKeyRef.current = {
          content:
-@@ -589,8 +593,15 @@ export default function PreparationPage() {
+@@ -538,7 +542,7 @@ export default function PreparationPage() {
+       const pendingRaw = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+       if (pendingRaw) return;
+       const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+-      if (fallback) setDraft(fallback);
++      if (fallback != null) setDraft(fallback);
+     } catch {
+       /* local draft aid only */
+     }
+@@ -589,8 +593,19 @@ export default function PreparationPage() {
      } catch {
        /* pending restore is best-effort; send still uses the live composer payload */
      }
-+    const liveDraft =
-+      typeof document === "undefined"
-+        ? ""
-+        : ([...document.querySelectorAll<HTMLTextAreaElement>('[data-testid="prep-draft"]')]
-+            .find((field) => field.offsetWidth > 0 || field.offsetHeight > 0)
-+            ?.value ?? "");
++    let capturedPending: ThreadPendingTurn | null = null;
++    try {
++      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
++      capturedPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
++    } catch {
++      capturedPending = null;
++    }
++    const pendingReplay =
++      capturedPending?.payloadCaptured === true &&
++      (!draft.trim() || draft.trim() === capturedPending.content.trim());
      if (
        !draft.trim() &&
-+      !liveDraft.trim() &&
++      !pendingReplay &&
        pendingUploads.length === 0 &&
        pendingRefs.length === 0
      ) {
-@@ -600,7 +611,11 @@ export default function PreparationPage() {
+@@ -600,8 +615,7 @@ export default function PreparationPage() {
      setNoraActivity("preparing");
      setLiveActivityEvents([]);
      setLiveActivityHeadline("Nora prépare une réponse…");
 -    let text = draft.trim() || sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`) || "";
-+    let text =
-+      draft.trim() ||
-+      liveDraft.trim() ||
-+      sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`) ||
-+      "";
-     text = text.trim();
+-    text = text.trim();
++    let text = (pendingReplay ? capturedPending?.content ?? draft : draft).trim();
      let turnIdentity = composerTurnIdentity({
        text,
-@@ -657,6 +672,14 @@ export default function PreparationPage() {
+       uploadIds: pendingUploads,
+@@ -657,6 +671,14 @@ export default function PreparationPage() {
          filename: row.filename,
          family: row.family,
        }));
@@ -474,7 +373,7 @@ index e0fc4d075..e5b69314b 100644
      const rememberPrepPending = () => {
        const pending: ThreadPendingTurn = {
          content: text,
-@@ -665,28 +688,40 @@ export default function PreparationPage() {
+@@ -665,28 +687,40 @@ export default function PreparationPage() {
          payloadCaptured: true,
          turnIdentity,
          importedUploadIds: submittedUploads,
@@ -490,7 +389,7 @@ index e0fc4d075..e5b69314b 100644
          referencedImportedSources: submittedRefs,
        };
        sessionStorage.setItem(prepPendingStorageKey(preparationId), JSON.stringify(pending));
-       persistPrepDraft(text);
+-      persistPrepDraft(text);
      };
 -    // UAT-02 — message joins the sas thread immediately; composer stays until ACK.
 +    // Message and attachments leave the composer on a valid send; payload stays until ACK.
@@ -522,10 +421,11 @@ index e0fc4d075..e5b69314b 100644
        ];
      });
 +    setDraft((current) => (current.trim() === text ? "" : current));
++    persistPrepDraft("");
      let knownTurnCommandId: string | null = null;
      const pollEpoch = ++activityPollEpochRef.current;
      const follower = followTurnActivity({
-@@ -751,7 +786,7 @@ export default function PreparationPage() {
+@@ -751,7 +785,7 @@ export default function PreparationPage() {
        }, res.status);
        if (admission.status === "ADMITTED") {
          messageTurnKeyRef.current = null;
@@ -534,9 +434,22 @@ index e0fc4d075..e5b69314b 100644
          const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
          if (fallback == null || fallback.trim() === text) {
            sessionStorage.removeItem(`sfia.prep.draft-fallback:${preparationId}`);
-@@ -809,6 +844,10 @@ export default function PreparationPage() {
+@@ -798,17 +832,15 @@ export default function PreparationPage() {
+               : "";
+         // IT-01 — the assistant message itself marks completion; no redundant
+         // « Réponse disponible » when nothing else is useful to say.
+-        const métier =
+-          turnStatus === "INTERRUPTED"
+-            ? "Réponse partielle — reprise possible"
+-            : turnStatus === "FAILED" || turnStatus === "UNKNOWN"
+-              ? "Réponse non aboutie"
+-              : "";
+-        setStatus([métier, docPart].filter(Boolean).join(" · "));
++        setStatus(docPart);
+         await reload();
        } else {
-         setNoraActivity("error");
+-        setNoraActivity("error");
++        setNoraActivity("idle");
          rememberPrepPending();
 +        setDraft((current) => (current.trim() ? current : text));
 +        if (!sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`)?.trim()) {
@@ -545,9 +458,12 @@ index e0fc4d075..e5b69314b 100644
          // Keep turn key on network/conflict so retry reuses the same intention.
          const cat = String(j.errorCategory ?? j.error ?? "échec message");
          setStatus(
-@@ -820,6 +859,10 @@ export default function PreparationPage() {
+@@ -818,8 +850,12 @@ export default function PreparationPage() {
+         );
+       }
      } catch {
-       setNoraActivity("error");
+-      setNoraActivity("error");
++      setNoraActivity("idle");
        rememberPrepPending();
 +      setDraft((current) => (current.trim() ? current : text));
 +      if (!sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`)?.trim()) {
@@ -557,25 +473,33 @@ index e0fc4d075..e5b69314b 100644
        setStatus("échec réseau — intention de tour conservée");
      } finally {
 diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-index a232a5fb5..47d9f85c5 100644
+index a232a5fb5..b5c1de4fb 100644
 --- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
 +++ b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-@@ -3357,7 +3357,13 @@ export default function ProjectPage() {
+@@ -2608,7 +2608,7 @@ export default function ProjectPage() {
+         if (record && record.pilotId === sessionPilotId) {
+           setDraft(record.text ?? "");
+           draftVersionRef.current = record.version;
+-          restoredCurrentDraft = true;
++          restoredCurrentDraft = Boolean(record.text?.trim());
+         } else {
+           setDraft("");
+           draftVersionRef.current = 0;
+@@ -3357,7 +3357,12 @@ export default function ProjectPage() {
      },
    ): Promise<ComposerAdmissionResult> {
      // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
 -    const raw = (overrideText ?? draft).trim();
-+    const liveDraft =
-+      typeof document === "undefined"
-+        ? ""
-+        : ([...document.querySelectorAll<HTMLTextAreaElement>('[data-testid="thread-draft"]')]
-+            .find((field) => field.offsetWidth > 0 || field.offsetHeight > 0)
-+            ?.value ?? "");
-+    const raw = (overrideText ?? (draft.trim() || liveDraft)).trim();
++    const pendingAtSend = unresolvedPending ?? readPending();
++    const pendingReplay =
++      !overrideText &&
++      pendingAtSend?.payloadCaptured === true &&
++      (!draft.trim() || draft.trim() === (pendingAtSend.content ?? "").trim());
++    const raw = (overrideText ?? (pendingReplay ? pendingAtSend?.content ?? draft : draft)).trim();
      const text = raw;
      if (
        (!text &&
-@@ -3421,6 +3427,14 @@ export default function ProjectPage() {
+@@ -3421,6 +3426,14 @@ export default function ProjectPage() {
      const clientCommandKey = conversationalClientCommandKey(clientTurnKey);
      const submittedUploads = [...pendingUploads];
      const submittedRefs = referencedImportedSourcesPayload(preparationId);
@@ -590,7 +514,7 @@ index a232a5fb5..47d9f85c5 100644
      const submittedFocus = documentFocusRef.current;
      const submittedAttachment = dossierAttachment?.attemptId
        ? {
-@@ -3437,14 +3451,7 @@ export default function ProjectPage() {
+@@ -3437,14 +3450,7 @@ export default function ProjectPage() {
        payloadCaptured: true,
        turnIdentity,
        importedUploadIds: submittedUploads,
@@ -606,7 +530,7 @@ index a232a5fb5..47d9f85c5 100644
        referencedImportedSources: peekReferencedImportedSources(preparationId).map((row) => ({
          sourceId: row.sourceId,
          expectedSha256: row.contentSha256,
-@@ -3507,6 +3514,17 @@ export default function ProjectPage() {
+@@ -3507,6 +3513,17 @@ export default function ProjectPage() {
      // UAT-02 — pilot message joins the thread immediately (optimistic; server remains authority).
      // L6.1 — identity is the turn key, never message text equality (duplicate texts OK).
      const optimisticId = `local:${clientTurnKey}`;
@@ -624,7 +548,7 @@ index a232a5fb5..47d9f85c5 100644
      setMessages((prev) => {
        if (prev.some((m) => m.id === optimisticId)) {
          return prev;
-@@ -3516,12 +3534,13 @@ export default function ProjectPage() {
+@@ -3516,12 +3533,14 @@ export default function ProjectPage() {
          {
            id: optimisticId,
            role: "user",
@@ -636,23 +560,35 @@ index a232a5fb5..47d9f85c5 100644
        ];
      });
 +    setDraft((current) => (current.trim() === text ? "" : current));
++    if (!fromChoice && draft.trim() === text) persistDraft("");
      let metierConfirmed = false;
      let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
      try {
-@@ -3906,11 +3925,7 @@ export default function ProjectPage() {
+@@ -3904,20 +3923,12 @@ export default function ProjectPage() {
+               : "Intention précédente non résolue — réconcilier avant un nouveau tour.",
+           );
          } else if (j.status === "UNKNOWN" || j.status === "FAILED" || j.status === "INTERRUPTED") {
-           setNoraActivity("error");
+-          setNoraActivity("error");
++          setNoraActivity("idle");
            if (shouldClearDraft) {
 -            setStatus(
 -              typeof j.activityNotice === "string" && j.activityNotice.trim()
 -                ? j.activityNotice
 -                : "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
 -            );
-+            setStatus("Réponse non aboutie — reprise possible");
++            setStatus("");
            }
          }
-         setNoraActivity(
-@@ -3957,6 +3972,7 @@ export default function ProjectPage() {
+-        setNoraActivity(
+-          j.status === "UNKNOWN" || j.status === "FAILED" || j.status === "INTERRUPTED"
+-            ? "error"
+-            : "idle",
+-        );
++        setNoraActivity("idle");
+         // R05: cognitive UNKNOWN/INTERRUPTED without métier clears pending → unfreeze.
+         // Métier UNKNOWN keeps freeze via shouldClearDraft === false.
+         if (
+@@ -3957,6 +3968,7 @@ export default function ProjectPage() {
          } else if (pendingBefore) {
            rememberPending(pendingBefore);
          }
@@ -660,7 +596,7 @@ index a232a5fb5..47d9f85c5 100644
          if (res.status === 401 || errCat.toUpperCase() === "SESSION_INVALID") {
            setNoraActivity("idle");
            setStatus(SESSION_RECONNECT_STATUS);
-@@ -3996,6 +4012,7 @@ export default function ProjectPage() {
+@@ -3996,6 +4008,7 @@ export default function ProjectPage() {
          // Network loss before a confirmed turn: fail closed.
          setChoiceFrozen(true);
          rememberPending(buildPending());
@@ -669,7 +605,7 @@ index a232a5fb5..47d9f85c5 100644
          setStatus("échec réseau — intention de tour conservée");
        }
 diff --git a/projects/sfia-studio-next/web/src/components/documents/PdfViewer.tsx b/projects/sfia-studio-next/web/src/components/documents/PdfViewer.tsx
-index 4bd7d04e7..f9e04e4b7 100644
+index 4bd7d04e7..da7b53641 100644
 --- a/projects/sfia-studio-next/web/src/components/documents/PdfViewer.tsx
 +++ b/projects/sfia-studio-next/web/src/components/documents/PdfViewer.tsx
 @@ -62,9 +62,17 @@ async function resolvePdfBytes(props: PdfViewerProps): Promise<Uint8Array> {
@@ -691,7 +627,7 @@ index 4bd7d04e7..f9e04e4b7 100644
    const [pageCount, setPageCount] = useState(0);
    const [fitScale, setFitScale] = useState(1);
    const [frameTick, setFrameTick] = useState(0);
-@@ -74,13 +82,9 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -74,13 +82,10 @@ export function PdfViewer(props: PdfViewerProps) {
    const [error, setError] = useState<string | null>(null);
    const [query, setQuery] = useState("");
    const [hitNote, setHitNote] = useState<string | null>(null);
@@ -702,12 +638,13 @@ index 4bd7d04e7..f9e04e4b7 100644
 -  } | null>(null);
 +  const [pageHeights, setPageHeights] = useState<number[]>([]);
 +  const pdfRef = useRef<PdfDocHandle | null>(null);
++  const pageSizeRef = useRef<Array<{ width: number; height: number } | null>>([]);
    const renderGen = useRef(0);
 -  const renderTaskRef = useRef<{ cancel: () => void } | null>(null);
    const sourceKey = props.viewerToken
      ? `token:${props.viewerToken}`
      : props.src
-@@ -97,6 +101,16 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -97,6 +102,16 @@ export function PdfViewer(props: PdfViewerProps) {
      else setUncontrolledZoom(value);
    };
 
@@ -724,7 +661,7 @@ index 4bd7d04e7..f9e04e4b7 100644
    useEffect(() => {
      let cancelled = false;
      const gen = ++renderGen.current;
-@@ -105,13 +119,11 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -105,13 +120,11 @@ export function PdfViewer(props: PdfViewerProps) {
          setError(null);
          setPageCount(0);
          const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
@@ -738,7 +675,15 @@ index 4bd7d04e7..f9e04e4b7 100644
          const loadingTask = pdfjs.getDocument({
            data: bytes,
            isEvalSupported: false,
-@@ -148,9 +160,14 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -127,6 +140,7 @@ export function PdfViewer(props: PdfViewerProps) {
+         const prev = pdfRef.current;
+         pdfRef.current = { doc, destroy: () => doc.destroy() };
+         void prev?.destroy();
++        pageSizeRef.current = [];
+         setPageCount(doc.numPages);
+         const initial = Math.max(1, props.initialPage ?? 1);
+         setPage(Math.min(initial, doc.numPages));
+@@ -148,9 +162,14 @@ export function PdfViewer(props: PdfViewerProps) {
 
    useEffect(() => {
      if (props.initialPage && pageCount > 0) {
@@ -755,7 +700,7 @@ index 4bd7d04e7..f9e04e4b7 100644
 
    useEffect(() => {
      setManualZoom(false);
-@@ -158,54 +175,59 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -158,54 +177,71 @@ export function PdfViewer(props: PdfViewerProps) {
 
    useEffect(() => {
      const cur = pdfRef.current;
@@ -801,34 +746,20 @@ index 4bd7d04e7..f9e04e4b7 100644
 -            return;
 +        const heights: number[] = [];
 +        const maxRenderPixels = 8_000_000;
++        const fallbackSize = { width: base.width, height: base.height };
 +        for (let index = 1; index <= pageCount; index++) {
-+          const pdfPage = index === 1 ? first : await cur.doc.getPage(index);
-+          if (cancelled) return;
-+          let viewport = pdfPage.getViewport({ scale });
-+          const product = viewport.width * viewport.height * dpr * dpr;
-+          if (product > maxRenderPixels) {
-+            const factor = Math.sqrt(maxRenderPixels / product);
-+            viewport = pdfPage.getViewport({ scale: scale * factor });
-+            if (viewport.width * viewport.height * dpr * dpr > maxRenderPixels) {
-+              setError("RENDER_DIMS_EXCEEDED");
-+              return;
-+            }
-           }
-+          heights.push(Math.floor(viewport.height));
 +          const nearCurrent = Math.abs(index - page) <= 2;
 +          const canvas = canvasRefs.current[index - 1];
-+          if (!canvas || !nearCurrent) continue;
-+          const ctx = canvas.getContext("2d");
-+          if (!ctx) continue;
-+          canvas.width = Math.floor(viewport.width * dpr);
-+          canvas.height = Math.floor(viewport.height * dpr);
-+          canvas.style.width = `${Math.floor(viewport.width)}px`;
-+          canvas.style.height = `${Math.floor(viewport.height)}px`;
-+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-+          const task = pdfPage.render({ canvasContext: ctx, viewport });
-+          renderTasks.current[index - 1] = task;
-+          await task.promise;
-         }
++          if (!nearCurrent) {
++            const known = pageSizeRef.current[index - 1] ?? fallbackSize;
++            heights.push(Math.floor(known.height * scale));
++            if (canvas && (canvas.width > 0 || canvas.height > 0)) {
++              canvas.width = 0;
++              canvas.height = 0;
++            }
++            continue;
+           }
+-        }
 -        const ctx = canvas.getContext("2d");
 -        if (!ctx) return;
 -        canvas.width = Math.floor(viewport.width * dpr);
@@ -845,14 +776,40 @@ index 4bd7d04e7..f9e04e4b7 100644
 -            task.cancel();
 -          } catch {
 -            /* best effort */
--          }
++          const pdfPage = index === 1 ? first : await cur.doc.getPage(index);
++          if (cancelled) return;
++          const unscaled = pdfPage.getViewport({ scale: 1 });
++          pageSizeRef.current[index - 1] = { width: unscaled.width, height: unscaled.height };
++          let viewport = pdfPage.getViewport({ scale });
++          const product = viewport.width * viewport.height * dpr * dpr;
++          if (product > maxRenderPixels) {
++            const factor = Math.sqrt(maxRenderPixels / product);
++            viewport = pdfPage.getViewport({ scale: scale * factor });
++            if (viewport.width * viewport.height * dpr * dpr > maxRenderPixels) {
++              setError("RENDER_DIMS_EXCEEDED");
++              return;
++            }
+           }
++          heights.push(Math.floor(viewport.height));
++          if (!canvas) continue;
++          const ctx = canvas.getContext("2d");
++          if (!ctx) continue;
++          canvas.width = Math.floor(viewport.width * dpr);
++          canvas.height = Math.floor(viewport.height * dpr);
++          canvas.style.width = `${Math.floor(viewport.width)}px`;
++          canvas.style.height = `${Math.floor(viewport.height)}px`;
++          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++          const task = pdfPage.render({ canvasContext: ctx, viewport });
++          renderTasks.current[index - 1] = task;
++          await task.promise;
++        }
 +        if (!cancelled) {
 +          setPageHeights(heights);
 +          if (fitMode) setFitScale(nextFit);
          }
        } catch (e) {
          const message = String((e as Error)?.message ?? e);
-@@ -214,13 +236,15 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -214,13 +250,15 @@ export function PdfViewer(props: PdfViewerProps) {
      })();
      return () => {
        cancelled = true;
@@ -873,7 +830,7 @@ index 4bd7d04e7..f9e04e4b7 100644
 
    useEffect(() => {
      const frame = frameRef.current;
-@@ -237,6 +261,23 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -237,6 +275,23 @@ export function PdfViewer(props: PdfViewerProps) {
      };
    }, [pageCount]);
 
@@ -897,7 +854,7 @@ index 4bd7d04e7..f9e04e4b7 100644
    async function runSearch() {
      const cur = pdfRef.current;
      const q = query.trim().toLowerCase();
-@@ -252,7 +293,7 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -252,7 +307,7 @@ export function PdfViewer(props: PdfViewerProps) {
          .join(" ")
          .toLowerCase();
        if (text.includes(q)) {
@@ -906,7 +863,7 @@ index 4bd7d04e7..f9e04e4b7 100644
          setHitNote(`Trouvé page ${p}`);
          return;
        }
-@@ -270,12 +311,12 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -270,12 +325,12 @@ export function PdfViewer(props: PdfViewerProps) {
 
    return (
      <div className={props.className} data-testid="pdf-viewer">
@@ -921,7 +878,7 @@ index 4bd7d04e7..f9e04e4b7 100644
            aria-label="Page précédente"
          >
            Précédente
-@@ -287,7 +328,7 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -287,7 +342,7 @@ export function PdfViewer(props: PdfViewerProps) {
            type="button"
            className="git-btn-secondary"
            disabled={pageCount > 0 && page >= pageCount}
@@ -930,7 +887,7 @@ index 4bd7d04e7..f9e04e4b7 100644
            aria-label="Page suivante"
          >
            Suivante
-@@ -333,18 +374,41 @@ export function PdfViewer(props: PdfViewerProps) {
+@@ -333,18 +388,41 @@ export function PdfViewer(props: PdfViewerProps) {
            </span>
          ) : null}
        </div>
@@ -985,7 +942,7 @@ index 4bd7d04e7..f9e04e4b7 100644
      </div>
    );
 diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
-index f51df6576..103b11bf7 100644
+index f51df6576..dccd29a22 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
 @@ -187,13 +187,25 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
@@ -1029,6 +986,15 @@ index f51df6576..103b11bf7 100644
      }
    }
 
+@@ -426,7 +442,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
+       </div>
+       <div ref={setDictationErrorSlot} className="fig-dictation-error-slot" />
+       {props.status ? (
+-        /interrompue|échec|erreur|indisponible|délai|reprise/i.test(props.status) ? (
++        /échec|erreur|indisponible|délai|conservée|réconcil/i.test(props.status) ? (
+           <p className="fig-nora-activity" data-testid="thread-system-notice" role="status">
+             {props.status}
+           </p>
 diff --git a/projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx b/projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx
 index 6468b7bc9..4a5a3d977 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx
@@ -1132,7 +1098,7 @@ index e1f50a1fd..9a4b4a2d1 100644
  .git-preview-head > div:first-child {
    min-width: 0;
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-index 92ec25b8e..f81c20501 100644
+index 92ec25b8e..b740e4fb9 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
 @@ -1344,8 +1344,9 @@ export function knowledgeCapitalisationCollectiveTitle(
@@ -1147,17 +1113,27 @@ index 92ec25b8e..f81c20501 100644
      if (subject.length >= 3) titles.add(subject.slice(0, 120));
    }
    if (titles.size === 0) return "Capitalisation";
-@@ -1462,9 +1463,16 @@ export function projectActivityPresentation(input: {
+@@ -1462,9 +1463,26 @@ export function projectActivityPresentation(input: {
        const coverage = effectCoverage(event.status);
        const detailKey = `${stepKey}:${identity}`;
        const existing = step.details.find((detail) => detail.key === detailKey);
-+      const knowledgeKindLabel = /mise à jour du sujet/i.test(summary)
-+        ? "Sujet"
-+        : /question ouverte/i.test(summary)
-+          ? "Point ouvert"
-+          : /connaissance capitalisée|acquis enregistré/i.test(summary)
-+            ? "Acquis"
-+            : "Capitalisation";
++      const proposalKind = (detailString(event.detail, "proposalKind") || "").toUpperCase();
++      const knowledgeKindLabel =
++        proposalKind === "SUBJECT"
++          ? "Sujet"
++          : proposalKind === "OPEN_POINT"
++            ? "Point ouvert"
++            : proposalKind === "ACQUIS"
++              ? "Acquis"
++              : proposalKind === "DECISION"
++                ? "Décision"
++                : /mise à jour du sujet/i.test(summary)
++                  ? "Sujet"
++                  : /question ouverte/i.test(summary)
++                    ? "Point ouvert"
++                    : /connaissance capitalisée|acquis enregistré/i.test(summary)
++                      ? "Acquis"
++                      : "Capitalisation";
        const detailTitle =
          family === "knowledge" && subjectTitle
 -          ? `Capitalisation — ${subjectTitle.slice(0, 120)}`
@@ -1166,10 +1142,18 @@ index 92ec25b8e..f81c20501 100644
              ? summary.slice(0, 180)
              : null;
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-index a7c1efe10..cd49a5c2b 100644
+index a7c1efe10..cc7fb981f 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-@@ -232,6 +232,7 @@ const TERMINAL_TURN = new Set([
+@@ -219,6 +219,7 @@ const PUBLIC_DETAIL_KEYS = [
+   "allocationRole",
+   "ownerRef",
+   "subjectTitle",
++  "proposalKind",
+ ] as const;
+
+ const OWNER_REF_PUBLIC = /^(acq|subj|ksr|dec|doc|rev|opn)_[A-Za-z0-9-]{8,80}$/;
+@@ -232,6 +233,7 @@ const TERMINAL_TURN = new Set([
    "SUSPENDED",
    "DONE",
    "SUCCEEDED",
@@ -1177,7 +1161,7 @@ index a7c1efe10..cd49a5c2b 100644
  ]);
 
  function redactPublicText(value: string): string {
-@@ -400,21 +401,9 @@ export async function listActivityEvents(input: {
+@@ -400,21 +402,10 @@ export async function listActivityEvents(input: {
    });
    let closedAt: string | null = null;
    if (TERMINAL_TURN.has(turn.status)) {
@@ -1196,14 +1180,15 @@ index a7c1efe10..cd49a5c2b 100644
 -        .limit(1)
 -    )[0];
 -    closedAt = objective?.createdAt.toISOString() ?? null;
-+    // Canonical turn duration is admission → terminal commit, not the earlier
-+    // nora.objective completion which excludes owner effects and restitution.
-+    closedAt = turn.updatedAt.toISOString();
++    // Canonical duration is admission → stamped terminal commit. updatedAt is
++    // only a fallback for turns closed before the stamp existed.
++    const stamped = readStampedActivityClock(turn.resultJson);
++    closedAt = stamped.closedAt ?? turn.updatedAt.toISOString();
    }
 
    return {
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-index 06cae17c1..b60d5b7c0 100644
+index 06cae17c1..33d740a93 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
 @@ -468,10 +468,21 @@ export async function runCognitiveConductor(
@@ -1230,6 +1215,84 @@ index 06cae17c1..b60d5b7c0 100644
        continueThis = false;
      }
      if (segment.production) {
+@@ -498,7 +509,7 @@ export async function runCognitiveConductor(
+       expectedRevision: revision,
+       cause: resourceSuspend
+         ? "BUDGET"
+-        : segment.continueWork
++        : continueThis
+           ? "SEGMENT_CONTINUE"
+           : "SEGMENT_COMPLETE",
+       state: investigation,
+@@ -534,7 +545,7 @@ export async function runCognitiveConductor(
+           typeof investigation.inventoryTotal === "number"
+             ? investigation.inventoryTotal
+             : null;
+-        const progressSummary = segment.continueWork
++        const progressSummary = continueThis
+           ? consulted > 0
+             ? inventoryTotal != null && inventoryTotal > 0
+               ? `Approfondissement — ${consulted}/${inventoryTotal} sources examinées`
+@@ -550,8 +561,8 @@ export async function runCognitiveConductor(
+           turnCommandId: input.turnCommandId,
+           ownerPilotId: input.pilotId,
+           phase: "nora.investigation",
+-          nature: segment.continueWork ? "OBSERVED" : "COMPLETED",
+-          status: segment.continueWork ? "RUNNING" : "COMPLETED",
++          nature: continueThis ? "OBSERVED" : "COMPLETED",
++          status: continueThis ? "RUNNING" : "COMPLETED",
+           summary: progressSummary,
+           detail: {
+             workId: work.id,
+@@ -588,9 +599,13 @@ export async function runCognitiveConductor(
+       break;
+     }
+
+-    // continueThis can be set by a boundary or a resource change. Only the
+-    // resource-change limit below opens another segment. A discovered URL or a
+-    // progress fingerprint does not.
++    // continueThis is the effective continuation: resource change, or one
++    // bounded technical-boundary continue/reevaluate. A discovered URL or a
++    // progress fingerprint does not open another segment.
++    const boundaryOpensNextSegment =
++      segment.technicalBoundary === true &&
++      continueThis &&
++      (segment.boundaryAction === "reevaluate" || segment.boundaryAction === "continue");
+     const againNow = evaluateGlobalResourceEnvelope(resources, process.env, {
+       reserveForRestitution: restitutionPhase ? 0 : 24_000,
+       projectedNextSegmentTokens: restitutionPhase
+@@ -635,8 +650,10 @@ export async function runCognitiveConductor(
+     }
+     // RESOURCE_CHANGE_CONTINUATION only asks for the next admission. It is not
+     // itself an admission: the next segment admits, refuses, or holds. A bare
+-    // CONTINUE stops here.
++    // CONTINUE stops here. A technical boundary already decided by
++    // continueAfterTechnicalBoundary uses the same loop, without a second engine.
+     if (
++      !boundaryOpensNextSegment &&
+       !(segment.resourcesDelta?.limits ?? []).includes(
+         "RESOURCE_CHANGE_CONTINUATION",
+       )
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/knowledge-effect-restitution.ts b/projects/sfia-studio-next/web/src/domains/conversation/knowledge-effect-restitution.ts
+index db5c60f2f..fe6dd3b74 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/knowledge-effect-restitution.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/knowledge-effect-restitution.ts
+@@ -199,6 +199,7 @@ export type KnowledgeActivityFact = {
+   /** Present only when the owner returned a reference. */
+   ownerRef: string | null;
+   subjectTitle: string | null;
++  proposalKind: string | null;
+ };
+
+ export function knowledgeEffectActivityFacts(
+@@ -220,6 +221,7 @@ export function knowledgeEffectActivityFacts(
+       status,
+       ownerRef: effect.ownerRef?.trim() || null,
+       subjectTitle: effect.subjectTitle?.trim() ? effect.subjectTitle.trim().slice(0, 120) : null,
++      proposalKind: effect.proposalKind?.trim() || null,
+     }));
+   });
+ }
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts b/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
 index 91b1c1290..ca04c56c9 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
@@ -1382,21 +1445,39 @@ index f0215a657..541adfeb8 100644
      record.replyDraft = record.replyDraft.slice(0, REPLY_DRAFT_MAX_CHARS);
      trimmedProse.push("replyDraft");
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index 0cec1d7b5..a837cf6c7 100644
+index 0cec1d7b5..4c7d2e71c 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -576,8 +576,8 @@ async function projectConversationMessages(
+@@ -224,6 +224,7 @@ import {
+   recoverPendingMissionContinuation,
+ } from "./intent-conduction";
+ import { draftProjectionFromQualification } from "@/domains/preparation/projection";
++import { readStampedActivityClock } from "./activity-projection";
+ import {
+   applyPersistedContractProvenance,
+   attachProducedContractReferences,
+@@ -558,7 +559,6 @@ async function projectConversationMessages(
+   let messageCloses = new Map<string, string>();
+   if (options.activityClocks && turnByAssistant.size > 0) {
+     try {
+-      const { readStampedActivityClock } = await import("./activity-projection");
+       for (const turn of turnByAssistant.values()) {
+         const clock = readStampedActivityClock(turn.resultJson);
+         if (clock.closedAt) messageCloses.set(turn.id, clock.closedAt);
+@@ -576,8 +576,10 @@ async function projectConversationMessages(
        turnCommandId: turn?.id ?? null,
        activityStartedAt: turn ? turn.createdAt.toISOString() : null,
        activityClosedAt:
 -        turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(turn.status)
 -          ? messageCloses.get(turn.id) ?? null
 +        turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED", "UNKNOWN"].includes(turn.status)
-+          ? messageCloses.get(turn.id) ?? turn.updatedAt.toISOString()
++          ? messageCloses.get(turn.id) ??
++            readStampedActivityClock(turn.resultJson).closedAt ??
++            turn.updatedAt.toISOString()
            : null,
        turnStatus: turn?.status ?? null,
      };
-@@ -598,10 +598,21 @@ async function projectConversationMessages(
+@@ -598,10 +600,21 @@ async function projectConversationMessages(
        return {
          ...m,
          content: "",
@@ -1421,18 +1502,32 @@ index 0cec1d7b5..a837cf6c7 100644
          ...activity,
        };
      }
-@@ -950,8 +961,8 @@ export async function listTurnProjections(pilotId: string, preparationId: string
+@@ -950,8 +963,10 @@ export async function listTurnProjections(pilotId: string, preparationId: string
        status: proj.status || row.status,
        activityStartedAt: proj.activityStartedAt ?? row.createdAt.toISOString(),
        activityClosedAt:
 -        ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(row.status)
 -          ? proj.activityClosedAt ?? null
 +        ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED", "UNKNOWN"].includes(row.status)
-+          ? proj.activityClosedAt ?? row.updatedAt.toISOString()
++          ? proj.activityClosedAt ??
++            readStampedActivityClock(row.resultJson).closedAt ??
++            row.updatedAt.toISOString()
            : null,
        pilotageEffect,
        ...(bilanEffect ? { bilanEffect } : {}),
-@@ -6151,6 +6162,7 @@ export async function postUserMessageAndNora(
+@@ -6139,7 +6154,10 @@ export async function postUserMessageAndNora(
+       (qualification.proposedProjectName?.trim()
+         ? qualification.proposedProjectName.trim()
+         : null) ||
+-      studioIntent.proposedProjectName;
++      studioIntent.proposedProjectName ||
++      (qualification.proposedProjectNameConfirmed === true
++        ? ctx.projection?.name?.value?.trim() || null
++        : null);
+     preparationProjectionDraft = draftProjectionFromQualification({
+       preparationId,
+       turnKey: clientIntentKey,
+@@ -6151,6 +6169,7 @@ export async function postUserMessageAndNora(
        // Pass through undefined when envelope omitted clarifications (≠ explicit []).
        clarifications: qualification.clarifications,
        proposedProjectName: proposedName,
@@ -1440,6 +1535,52 @@ index 0cec1d7b5..a837cf6c7 100644
        openPointStatements: openFromQual,
        preparationAssessment: qualification.preparationAssessment ?? null,
        preparationAssessmentExplanation:
+@@ -6255,6 +6274,7 @@ export async function postUserMessageAndNora(
+         kind: "KNOWLEDGE_EFFECT",
+         ownerRef: fact.ownerRef,
+         subjectTitle: fact.subjectTitle,
++        proposalKind: fact.proposalKind,
+       })),
+       ...pilotageEffectActivityFacts(pilotageEffectRecords).map((fact) => ({
+         ...fact,
+@@ -6301,6 +6321,9 @@ export async function postUserMessageAndNora(
+             ...("subjectTitle" in fact && fact.subjectTitle
+               ? { subjectTitle: fact.subjectTitle }
+               : {}),
++            ...("proposalKind" in fact && fact.proposalKind
++              ? { proposalKind: fact.proposalKind }
++              : {}),
+           },
+           ownerToken: reserved.ownerToken,
+         });
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
+index 2ecab0ef6..28003eca3 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
+@@ -26,19 +26,19 @@ export function interruptionActivityNotice(
+     return "Plusieurs travaux restent ouverts. Le choix se fait parmi les propositions affichées. Nora n'a pas rédigé cette indication.";
+   }
+   if (/TECHNICAL_SEGMENT_BOUNDARY/.test(n)) {
+-    return "La qualification structurée n'a pas pu être achevée pour ce segment. La suite de la conduite s'est interrompue côté Studio ; reprenez ou choisissez une autre poursuite si proposée.";
++    return "La réponse de Nora n'a pas pu être achevée. Aucune réponse n'a été écrite à sa place. Vous pouvez reprendre votre échange.";
+   }
+   if (/QUALIFICATION_REPLY_EMPTY|REPLY_EMPTY/.test(n)) {
+     return "Nora n'a produit aucune restitution exploitable pour ce tour. Aucune réponse n'a été écrite à sa place.";
+   }
+   if (/QUALIFICATION_REPLY_WHITESPACE_ONLY|REPLY_WHITESPACE_ONLY/.test(n)) {
+-    return "La restitution structurée était vide. Aucune réponse n'a été écrite à la place de Nora.";
++    return "La restitution de Nora était vide. Aucune réponse n'a été écrite à sa place.";
+   }
+   if (/zod_path:|validation_hint:/.test(n) || /PROVIDER_SCHEMA_OR_OUTPUT/.test(n)) {
+-    return "La sortie structurée n'a pas pu être validée pour ce tour. Aucune réponse n'a été écrite à la place de Nora.";
++    return "La réponse de Nora n'a pas pu être validée pour ce tour. Aucune réponse n'a été écrite à sa place. Vous pouvez reprendre votre échange.";
+   }
+   if (/QUALIFICATION_/.test(n)) {
+-    return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
++    return "La réponse de Nora n'a pas pu être utilisée. Aucune réponse n'a été écrite à sa place. Vous pouvez reprendre votre échange.";
+   }
+   if (/restitution_reserve|ProviderEmissionRefused|RESTITUTION_RESERVE/.test(n)) {
+     return "La limite de restitution de ce travail est atteinte. Aucune nouvelle génération n'a été lancée sur la même enveloppe ; vous pouvez reprendre avec une poursuite explicite.";
 diff --git a/projects/sfia-studio-next/web/src/domains/knowledge/derived-consultation.ts b/projects/sfia-studio-next/web/src/domains/knowledge/derived-consultation.ts
 index 9e9356a33..341b3167a 100644
 --- a/projects/sfia-studio-next/web/src/domains/knowledge/derived-consultation.ts
@@ -1525,41 +1666,967 @@ index d7bde678a..4a402bdd4 100644
    const intention = intentionRaw
      ? noraProposedField(intentionRaw.slice(0, 500), turnKey, "NEEDS_CONFIRMATION")
      : null;
+diff --git a/projects/sfia-studio-next/web/tests/unit/nora-conversational-conduct.test.ts b/projects/sfia-studio-next/web/tests/unit/nora-conversational-conduct.test.ts
+index 1b0895d8a..0ccd3c152 100644
+--- a/projects/sfia-studio-next/web/tests/unit/nora-conversational-conduct.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/nora-conversational-conduct.test.ts
+@@ -194,7 +194,8 @@ describe("applicative validation stays in front of effects", () => {
+ describe("interruptions are not phrases", () => {
+   it("names a schema failure without speaking as Nora", () => {
+     const notice = interruptionActivityNotice("PROVIDER_SCHEMA_OR_OUTPUT", false);
+-    expect(notice).toMatch(/sortie structurée/i);
++    expect(notice).toMatch(/n'a pas pu être validée/i);
++    expect(notice).not.toMatch(/qualification structurée/i);
+     expect(notice).not.toMatch(/^J'ai /);
+   });
+ });
+diff --git a/projects/sfia-studio-next/web/tests/unit/orion-e1-corrective.test.ts b/projects/sfia-studio-next/web/tests/unit/orion-e1-corrective.test.ts
+new file mode 100644
+index 000000000..f42e00591
+--- /dev/null
++++ b/projects/sfia-studio-next/web/tests/unit/orion-e1-corrective.test.ts
+@@ -0,0 +1,459 @@
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++import {
++  acceptConversationalOutput,
++  NoraTurnQualificationLiveOutputSchema,
++  prepareLiveStructuredOutput,
++  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
++} from "@/domains/conversation/semantic-qualification";
++import { bindLiveStructuredOutputGuard } from "@/domains/conversation/nora-adapter";
++import {
++  draftProjectionFromQualification,
++  mergeNoraDraftWithPrior,
++} from "@/domains/preparation/projection";
++import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
++import { projectActivityPresentation } from "@/domains/conversation/activity-labels";
++import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
++import { readStampedActivityClock, stampTurnProjectionClock } from "@/domains/conversation/activity-projection";
++import { continueAfterTechnicalBoundary } from "@/domains/conversation/run-nora-cognitive-turn";
++
++const openOrResumeCognitiveWork = vi.fn();
++const getCognitiveWork = vi.fn();
++const heartbeatCognitiveWork = vi.fn();
++const checkpointCognitiveWork = vi.fn();
++const releaseCognitiveWorkLease = vi.fn();
++
++vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
++  const actual = await importOriginal<typeof import("@/domains/conversation/cognitive-work")>();
++  return {
++    ...actual,
++    openOrResumeCognitiveWork: (...args: unknown[]) => openOrResumeCognitiveWork(...args),
++    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
++    heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
++    checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
++    releaseCognitiveWorkLease: (...args: unknown[]) => releaseCognitiveWorkLease(...args),
++  };
++});
++
++const root = process.cwd();
++
++function readSrc(rel: string): string {
++  return readFileSync(join(root, rel), "utf8");
++}
++
++function qualified(reply: string) {
++  return {
++    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
++    status: "QUALIFIED" as const,
++    goal: "mission",
++    desiredOutcome: "result",
++    intents: [],
++    workDisposition: "COMPLETE" as const,
++    investigationSufficiency: "SUFFICIENT" as const,
++    replyDraft: reply,
++  };
++}
++
++describe("ORION-001 structured qualification reliability", () => {
++  beforeEach(() => {
++    vi.clearAllMocks();
++    let revision = 1;
++    const baseWork = {
++      id: "cgw_orion",
++      ownerPilotId: "pilot",
++      preparationId: "prep",
++      projectId: null as string | null,
++      conversationId: null as string | null,
++      status: "RUNNING" as const,
++      revision: 1,
++      ownerToken: "tok",
++      leaseUntil: new Date(Date.now() + 60_000),
++      objective: "mission",
++      expectedOutcome: "result",
++      state: createEmptyInvestigation("mission"),
++      resources: { segmentCalls: 0 },
++      production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
++      interruptCause: null as string | null,
++    };
++    getCognitiveWork.mockResolvedValue({
++      ...baseWork,
++      status: "OPEN",
++      interruptCause: null,
++    });
++    openOrResumeCognitiveWork.mockImplementation(async () => ({
++      work: { ...baseWork, revision, interruptCause: null },
++      resumed: false,
++      ownerToken: "tok",
++    }));
++    heartbeatCognitiveWork.mockResolvedValue(true);
++    checkpointCognitiveWork.mockImplementation(async (input: {
++      expectedRevision: number;
++      state: unknown;
++      resources: unknown;
++      production: unknown;
++      status?: string;
++    }) => {
++      revision = input.expectedRevision + 1;
++      return {
++        ...baseWork,
++        revision,
++        status: input.status ?? "RUNNING",
++        state: input.state,
++        resources: input.resources,
++        production: input.production,
++      };
++    });
++    releaseCognitiveWorkLease.mockResolvedValue(undefined);
++  });
++
++  it("accepts a valid string replyDraft", () => {
++    const prepared = prepareLiveStructuredOutput({
++      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
++      status: "QUALIFIED",
++      replyDraft: "Le budget retenu est 220 000 EUR.",
++      intents: [],
++    });
++    expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
++  });
++
++  it("recovers an already-admitted single-field replyDraft before LIVE schema validation", () => {
++    const prepared = prepareLiveStructuredOutput({
++      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
++      status: "QUALIFIED",
++      replyDraft: { markdown: "Répartition confirmée : 40 000 € pour le pilote." },
++      intents: [],
++    });
++    expect((prepared.value as { replyDraft?: string }).replyDraft).toContain("40 000");
++    expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
++  });
++
++  it("keeps a non-string non-recoverable replyDraft inadmissible", () => {
++    const accepted = acceptConversationalOutput({
++      replyDraft: 12,
++      intents: [],
++    });
++    expect(accepted.ok).toBe(false);
++    if (accepted.ok) return;
++    expect(accepted.reason).toBe("REPLY_NON_STRING");
++  });
++
++  it("still recovers a single-field replyDraft at the SDK guard", () => {
++    const agent = {
++      processFinalOutput(_output: string): unknown {
++        throw new Error("Invalid output type");
++      },
++    };
++    bindLiveStructuredOutputGuard(agent);
++    const value = agent.processFinalOutput(
++      JSON.stringify({
++        schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
++        status: "QUALIFIED",
++        replyDraft: { text: "Le processus de retour arrière reste à confirmer." },
++        intents: [],
++      }),
++    ) as { replyDraft?: string };
++    expect(value.replyDraft).toContain("retour arrière");
++  });
++
++  it("runs one bounded reevaluation after a recoverable technical boundary", async () => {
++    const { runCognitiveConductor } = await import(
++      "@/domains/conversation/cognitive-conductor"
++    );
++    const intents: string[] = [];
++    const investigation = {
++      ...createEmptyInvestigation("mission"),
++      intentSummary: "mission",
++      sources: [{ kind: "D4" as const, ref: "note", coverage: "CONSULTED" as const }],
++    };
++    expect(continueAfterTechnicalBoundary(investigation, null)).toBe("reevaluate");
++    const result = await runCognitiveConductor({
++      pilotId: "pilot",
++      preparationId: "prep",
++      objective: "mission",
++      maxSegmentsThisInvocation: 3,
++      runSegment: async ({ segmentIndex, segmentIntent }) => {
++        intents.push(segmentIntent ?? "continue");
++        if (segmentIndex === 0) {
++          return {
++            replyText: "",
++            qualification: null,
++            investigation,
++            continueWork: false,
++            technicalBoundary: true,
++            boundaryAction: "reevaluate",
++            resourcesDelta: {},
++          };
++        }
++        return {
++          replyText: "Le budget révisé est 220 000 EUR.",
++          qualification: qualified("Le budget révisé est 220 000 EUR.") as never,
++          investigation: {
++            ...investigation,
++            sufficiency: "SUFFICIENT",
++            desiredOutcome: "result",
++          },
++          continueWork: false,
++          resourcesDelta: {},
++        };
++      },
++    });
++    expect(intents).toEqual(["continue", "reevaluate"]);
++    expect(result.segmentsRun).toBe(2);
++    expect(result.replyText).toContain("220 000");
++    expect(result.qualification?.replyDraft).toContain("220 000");
++  });
++
++  it("does not open a second reevaluation or replay a completed segment", async () => {
++    const { runCognitiveConductor } = await import(
++      "@/domains/conversation/cognitive-conductor"
++    );
++    let calls = 0;
++    const investigation = {
++      ...createEmptyInvestigation("mission"),
++      intentSummary: "mission",
++      sources: [{ kind: "D4" as const, ref: "note", coverage: "CONSULTED" as const }],
++    };
++    const result = await runCognitiveConductor({
++      pilotId: "pilot",
++      preparationId: "prep",
++      objective: "mission",
++      maxSegmentsThisInvocation: 3,
++      runSegment: async () => {
++        calls += 1;
++        return {
++          replyText: "",
++          qualification: null,
++          investigation,
++          continueWork: false,
++          technicalBoundary: true,
++          boundaryAction: "reevaluate",
++          resourcesDelta: {},
++        };
++      },
++    });
++    expect(calls).toBe(2);
++    expect(result.segmentsRun).toBe(2);
++    expect(result.qualification).toBeNull();
++  });
++
++  it("stops on a definitive technical boundary without another provider segment", async () => {
++    const { runCognitiveConductor } = await import(
++      "@/domains/conversation/cognitive-conductor"
++    );
++    let calls = 0;
++    const result = await runCognitiveConductor({
++      pilotId: "pilot",
++      preparationId: "prep",
++      objective: "mission",
++      maxSegmentsThisInvocation: 3,
++      runSegment: async () => {
++        calls += 1;
++        return {
++          replyText: "",
++          qualification: null,
++          investigation: createEmptyInvestigation("mission"),
++          continueWork: false,
++          technicalBoundary: true,
++          boundaryAction: "stop",
++          resourcesDelta: {},
++        };
++      },
++    });
++    expect(calls).toBe(1);
++    expect(result.segmentsRun).toBe(1);
++  });
++});
++
++describe("ORION-002 interruption notice", () => {
++  it("keeps one pilot-facing interruption without structured-qualification jargon", () => {
++    const notice = interruptionActivityNotice("TECHNICAL_SEGMENT_BOUNDARY", false);
++    expect(notice).toMatch(/n'a pas pu être achevée/);
++    expect(notice).not.toMatch(/qualification structurée/);
++    const conversation = readSrc("src/components/figma/PreparationConversation.tsx");
++    const travail = readSrc("src/components/figma/NoraConversation.tsx");
++    const sas = readSrc("src/app/preparations/[preparationId]/page.tsx");
++    expect(conversation).toMatch(/nora-activity-error/);
++    expect(travail).toMatch(/nora-activity-error/);
++    expect(sas).not.toMatch(/Réponse partielle — reprise possible/);
++    expect(sas).not.toMatch(/Réponse non aboutie/);
++  });
++});
++
++describe("ORION-005 SAS name confirmation", () => {
++  it("marks a Nora-qualified Pilot confirmation as expressed", () => {
++    const draft = draftProjectionFromQualification({
++      preparationId: "prep_test",
++      turnKey: "turn-confirm",
++      qualificationStatus: "QUALIFIED",
++      goal: "confirmer le nom",
++      proposedProjectName: "Orion",
++      proposedProjectNameConfirmed: true,
++    });
++    expect(draft?.name?.status).toBe("PILOT_EXPRESSED");
++    expect(draft?.name?.value).toBe("Orion");
++  });
++
++  it("confirms the current name when the Pilot does not repeat it", () => {
++    const prior = mergeNoraDraftWithPrior(null, draftProjectionFromQualification({
++      preparationId: "prep_test",
++      turnKey: "turn-propose",
++      qualificationStatus: "QUALIFIED",
++      goal: "proposer un nom",
++      proposedProjectName: "Orion",
++    })!);
++    const confirmed = draftProjectionFromQualification({
++      preparationId: "prep_test",
++      turnKey: "turn-confirm-implicit",
++      qualificationStatus: "QUALIFIED",
++      goal: "oui, ce nom convient",
++      proposedProjectName: prior.name?.value ?? null,
++      proposedProjectNameConfirmed: true,
++    });
++    const merged = mergeNoraDraftWithPrior(
++      { ...prior, revision: 1, observedAt: "2026-12-28T00:00:00.000Z" },
++      confirmed!,
++    );
++    expect(merged.name?.status).toBe("PILOT_EXPRESSED");
++    expect(merged.name?.value).toBe("Orion");
++  });
++
++  it("keeps an unconfirmed name as a Nora proposal", () => {
++    const draft = draftProjectionFromQualification({
++      preparationId: "prep_test",
++      turnKey: "turn-propose",
++      qualificationStatus: "QUALIFIED",
++      goal: "proposer un nom",
++      proposedProjectName: "Orion",
++    });
++    expect(draft?.name?.status).toBe("NORA_PROPOSED");
++  });
++});
++
++describe("ORION-006 composer send contract", () => {
++  it("uses the controlled SAS draft and keeps the pending snapshot until ACK", () => {
++    const src = readSrc("src/app/preparations/[preparationId]/page.tsx");
++    const composer = readSrc("src/components/figma/NoraSharedComposer.tsx");
++    expect(src).toMatch(/payload stays until ACK/);
++    expect(src).not.toMatch(/querySelectorAll<HTMLTextAreaElement>/);
++    expect(src).toMatch(/setDraft\(\(current\) => \(current\.trim\(\) === text \? "" : current\)\)/);
++    expect(src).toMatch(/submittedUploadSnapshot/);
++    const layout = readSrc("src/app/layout.tsx");
++    expect(layout).toMatch(/Chargement de Studio/);
++    expect(layout).not.toMatch(/<main className="flex-1 p-4 md:p-8">\{children\}<\/main>/);
++    expect(composer).toMatch(/pending snapshot stays until ACK/);
++    expect(composer).not.toMatch(/persistComposerUploads\(scopeKey, \[\]\)/);
++  });
++
++  it("uses the controlled Travail draft without a DOM fallback", () => {
++    const src = readSrc("src/app/projects/[projectId]/page.tsx");
++    expect(src).toMatch(/setDraft\(\(current\) => \(current\.trim\(\) === text \? "" : current\)\)/);
++    expect(src).toMatch(/current\.trim\(\) \? current : text/);
++    expect(src).not.toMatch(/querySelectorAll<HTMLTextAreaElement>/);
++  });
++});
++
++describe("ORION-007 canonical turn duration", () => {
++  it("prefers the stamped terminal clock over a later updatedAt", () => {
++    const stamped = stampTurnProjectionClock(
++      JSON.stringify({ turnProjection: { schemaVersion: "e05-turn-projection-v1" } }),
++      "2026-12-28T16:08:07.000Z",
++      "2026-12-28T16:08:31.000Z",
++    );
++    expect(readStampedActivityClock(stamped).closedAt).toBe("2026-12-28T16:08:31.000Z");
++    const src = readSrc("src/domains/conversation/activity-projection.ts");
++    expect(src).toMatch(/stamped\.closedAt \?\? turn\.updatedAt/);
++  });
++});
++
++describe("ORION-008 provenance labels", () => {
++  it("does not invert related-message authors", () => {
++    const src = readSrc("src/domains/knowledge/journal.ts");
++    expect(src).not.toMatch(/nora_analysis" \? "pilot_fact" : "nora_analysis"/);
++    const cognition = readSrc("src/domains/knowledge/journal-cognition.ts");
++    expect(cognition).toMatch(/row\.role === "assistant"/);
++    expect(cognition).toMatch(/\? "nora_analysis"/);
++  });
++});
++
++describe("ORION-009 capitalization activity", () => {
++  it("keeps distinct owner-effect kinds from structured proposalKind", () => {
++    const presentation = projectActivityPresentation({
++      active: false,
++      events: [
++        {
++          sequence: 1,
++          phase: "d4.capitalisation",
++          nature: "COMPLETED",
++          status: "COMPLETED",
++          summary: "Capitalisation D4 exécutée",
++          detail: {},
++        },
++        {
++          sequence: 2,
++          phase: "nora.effect.knowledge",
++          nature: "COMPLETED",
++          status: "COMPLETED",
++          summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
++          detail: {
++            ownerRef: "acq_55e47bf0-b69e-440e-a276-0551da7b5d0e",
++            subjectTitle: "Déploiement et contraintes opérationnelles",
++            proposalKind: "ACQUIS",
++          },
++        },
++        {
++          sequence: 3,
++          phase: "nora.effect.knowledge",
++          nature: "COMPLETED",
++          status: "COMPLETED",
++          summary: "La mise à jour du sujet a bien été enregistrée dans le Journal.",
++          detail: {
++            ownerRef: "subj_034c8672-de1a-46d0-836e-0b6a8d15187a",
++            subjectTitle: "Déploiement et contraintes opérationnelles",
++            proposalKind: "SUBJECT",
++          },
++        },
++        {
++          sequence: 4,
++          phase: "nora.effect.knowledge",
++          nature: "COMPLETED",
++          status: "COMPLETED",
++          summary: "La question ouverte a bien été enregistrée dans le Journal.",
++          detail: {
++            ownerRef: "opn_034c8672-de1a-46d0-836e-0b6a8d15187b",
++            subjectTitle: "Déploiement et contraintes opérationnelles",
++            proposalKind: "OPEN_POINT",
++          },
++        },
++      ],
++      startedAt: "2026-12-28T18:11:00.586Z",
++    });
++    const details = presentation.steps.flatMap((step) => step.details.map((detail) => detail.title));
++    expect(details).toContain("Acquis — Déploiement et contraintes opérationnelles");
++    expect(details).toContain("Sujet — Déploiement et contraintes opérationnelles");
++    expect(details).toContain("Point ouvert — Déploiement et contraintes opérationnelles");
++    expect(new Set(details).size).toBe(details.length);
++  });
++});
++
++describe("ORION-011 journal presentation", () => {
++  it("keeps full open-point text accessible and removes D6 jargon from decision copy", () => {
++    const src = readSrc("src/components/figma/ProjectJournal.tsx");
++    expect(src).toMatch(/\{o\.statement\}/);
++    expect(src).not.toMatch(/ne modifie pas l’acte D6/);
++    expect(src).toMatch(/ne modifie pas la décision/);
++    expect(src).toMatch(/journal-acquis-fold-full/);
++  });
++});
++
++describe("ORION-012 PDF continuous reading", () => {
++  it("renders a nearby page window and keeps navigation commands", () => {
++    const src = readSrc("src/components/documents/PdfViewer.tsx");
++    expect(src).toMatch(/pdf-viewer-pages/);
++    expect(src).toMatch(/frame\.scrollTop/);
++    expect(src).toMatch(/Page précédente/);
++    expect(src).toMatch(/pdf-page-indicator/);
++    expect(src).toMatch(/Math\.abs\(index - page\) <= 2/);
++    expect(src).toMatch(/pageSizeRef/);
++  });
++});
 
 ```
 
-## Tests
+## Contenu intégral du fichier créé
 
-- Unitaires ciblés Orion : 14/14 PASS
-- activity-labels : 48/48 PASS
-- Suite unitaire complète locale : 14 échecs préexistants hors fichiers du lot, reproduits aussi sur HEAD pour semantic-qualification, intent-conduction, visual-reference-access, nora-e2e-fixture
-- CI canonique finale : 66/66 PASS, browser 13/13 PASS, schéma 035, secrets pass
-- F10 SAS reload : 10/10 PASS après correction du fallback layout
-- Typecheck CI : PASS
-- Lint : warnings préexistants, pas d'erreur bloquante
-- Navigateur DEV : PDF harness citation p.6, SAS une seule page/compositeur, Travail, Journal Contribution Nora
-- LIVE Nora : NOT RUN
-- BEHAVIOR PROVEN LIVE : non revendiqué
+```ts
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  acceptConversationalOutput,
+  NoraTurnQualificationLiveOutputSchema,
+  prepareLiveStructuredOutput,
+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+} from "@/domains/conversation/semantic-qualification";
+import { bindLiveStructuredOutputGuard } from "@/domains/conversation/nora-adapter";
+import {
+  draftProjectionFromQualification,
+  mergeNoraDraftWithPrior,
+} from "@/domains/preparation/projection";
+import { interruptionActivityNotice } from "@/domains/conversation/turn-projection";
+import { projectActivityPresentation } from "@/domains/conversation/activity-labels";
+import { createEmptyInvestigation } from "@/domains/conversation/investigation-state";
+import { readStampedActivityClock, stampTurnProjectionClock } from "@/domains/conversation/activity-projection";
+import { continueAfterTechnicalBoundary } from "@/domains/conversation/run-nora-cognitive-turn";
 
-## Captures DEV
+const openOrResumeCognitiveWork = vi.fn();
+const getCognitiveWork = vi.fn();
+const heartbeatCognitiveWork = vi.fn();
+const checkpointCognitiveWork = vi.fn();
+const releaseCognitiveWorkLease = vi.fn();
 
-- .tmp-sfia-review/orion-e1-dev/orion-pdf-harness-dev.png
-- .tmp-sfia-review/orion-e1-dev/orion-sas-prep-dev.png
-- .tmp-sfia-review/orion-e1-dev/orion-journal-provenance-dev.png
+vi.mock("@/domains/conversation/cognitive-work", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/domains/conversation/cognitive-work")>();
+  return {
+    ...actual,
+    openOrResumeCognitiveWork: (...args: unknown[]) => openOrResumeCognitiveWork(...args),
+    getCognitiveWork: (...args: unknown[]) => getCognitiveWork(...args),
+    heartbeatCognitiveWork: (...args: unknown[]) => heartbeatCognitiveWork(...args),
+    checkpointCognitiveWork: (...args: unknown[]) => checkpointCognitiveWork(...args),
+    releaseCognitiveWorkLease: (...args: unknown[]) => releaseCognitiveWorkLease(...args),
+  };
+});
 
-## Risques et exit criteria
+const root = process.cwd();
 
-- Publication Git projet restante
-- Réévaluation LIVE d'une qualification invalide non rejouée
-- Parent/open points/D6/intention SAS dépendent encore de la qualification Nora
-- E1 NOT ACCEPTED, E2 NOT STARTED, NO RELEASE
+function readSrc(rel: string): string {
+  return readFileSync(join(root, rel), "utf8");
+}
 
-## Points de revue indépendante
+function qualified(reply: string) {
+  return {
+    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    status: "QUALIFIED" as const,
+    goal: "mission",
+    desiredOutcome: "result",
+    intents: [],
+    workDisposition: "COMPLETE" as const,
+    investigationSufficiency: "SUFFICIENT" as const,
+    replyDraft: reply,
+  };
+}
 
-1. Vérifier que replyDraft non récupérable reste rejeté
-2. Vérifier continueThis sur reevaluate
-3. Vérifier durée closedAt
-4. Vérifier compositeur SAS/Travail, snapshot jusqu'à ACK, absence de page dupliquée
-5. Vérifier provenance rôle vs contributionKind
-6. Vérifier absence de mutation RECETTE
-7. Ne pas traiter DET comme preuve LIVE
+describe("ORION-001 structured qualification reliability", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    let revision = 1;
+    const baseWork = {
+      id: "cgw_orion",
+      ownerPilotId: "pilot",
+      preparationId: "prep",
+      projectId: null as string | null,
+      conversationId: null as string | null,
+      status: "RUNNING" as const,
+      revision: 1,
+      ownerToken: "tok",
+      leaseUntil: new Date(Date.now() + 60_000),
+      objective: "mission",
+      expectedOutcome: "result",
+      state: createEmptyInvestigation("mission"),
+      resources: { segmentCalls: 0 },
+      production: { kind: "NONE" as const, status: "IDLE" as const, parts: [] },
+      interruptCause: null as string | null,
+    };
+    getCognitiveWork.mockResolvedValue({
+      ...baseWork,
+      status: "OPEN",
+      interruptCause: null,
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => ({
+      work: { ...baseWork, revision, interruptCause: null },
+      resumed: false,
+      ownerToken: "tok",
+    }));
+    heartbeatCognitiveWork.mockResolvedValue(true);
+    checkpointCognitiveWork.mockImplementation(async (input: {
+      expectedRevision: number;
+      state: unknown;
+      resources: unknown;
+      production: unknown;
+      status?: string;
+    }) => {
+      revision = input.expectedRevision + 1;
+      return {
+        ...baseWork,
+        revision,
+        status: input.status ?? "RUNNING",
+        state: input.state,
+        resources: input.resources,
+        production: input.production,
+      };
+    });
+    releaseCognitiveWorkLease.mockResolvedValue(undefined);
+  });
+
+  it("accepts a valid string replyDraft", () => {
+    const prepared = prepareLiveStructuredOutput({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      replyDraft: "Le budget retenu est 220 000 EUR.",
+      intents: [],
+    });
+    expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
+  });
+
+  it("recovers an already-admitted single-field replyDraft before LIVE schema validation", () => {
+    const prepared = prepareLiveStructuredOutput({
+      schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+      status: "QUALIFIED",
+      replyDraft: { markdown: "Répartition confirmée : 40 000 € pour le pilote." },
+      intents: [],
+    });
+    expect((prepared.value as { replyDraft?: string }).replyDraft).toContain("40 000");
+    expect(NoraTurnQualificationLiveOutputSchema.safeParse(prepared.value).success).toBe(true);
+  });
+
+  it("keeps a non-string non-recoverable replyDraft inadmissible", () => {
+    const accepted = acceptConversationalOutput({
+      replyDraft: 12,
+      intents: [],
+    });
+    expect(accepted.ok).toBe(false);
+    if (accepted.ok) return;
+    expect(accepted.reason).toBe("REPLY_NON_STRING");
+  });
+
+  it("still recovers a single-field replyDraft at the SDK guard", () => {
+    const agent = {
+      processFinalOutput(_output: string): unknown {
+        throw new Error("Invalid output type");
+      },
+    };
+    bindLiveStructuredOutputGuard(agent);
+    const value = agent.processFinalOutput(
+      JSON.stringify({
+        schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+        status: "QUALIFIED",
+        replyDraft: { text: "Le processus de retour arrière reste à confirmer." },
+        intents: [],
+      }),
+    ) as { replyDraft?: string };
+    expect(value.replyDraft).toContain("retour arrière");
+  });
+
+  it("runs one bounded reevaluation after a recoverable technical boundary", async () => {
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    const intents: string[] = [];
+    const investigation = {
+      ...createEmptyInvestigation("mission"),
+      intentSummary: "mission",
+      sources: [{ kind: "D4" as const, ref: "note", coverage: "CONSULTED" as const }],
+    };
+    expect(continueAfterTechnicalBoundary(investigation, null)).toBe("reevaluate");
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      maxSegmentsThisInvocation: 3,
+      runSegment: async ({ segmentIndex, segmentIntent }) => {
+        intents.push(segmentIntent ?? "continue");
+        if (segmentIndex === 0) {
+          return {
+            replyText: "",
+            qualification: null,
+            investigation,
+            continueWork: false,
+            technicalBoundary: true,
+            boundaryAction: "reevaluate",
+            resourcesDelta: {},
+          };
+        }
+        return {
+          replyText: "Le budget révisé est 220 000 EUR.",
+          qualification: qualified("Le budget révisé est 220 000 EUR.") as never,
+          investigation: {
+            ...investigation,
+            sufficiency: "SUFFICIENT",
+            desiredOutcome: "result",
+          },
+          continueWork: false,
+          resourcesDelta: {},
+        };
+      },
+    });
+    expect(intents).toEqual(["continue", "reevaluate"]);
+    expect(result.segmentsRun).toBe(2);
+    expect(result.replyText).toContain("220 000");
+    expect(result.qualification?.replyDraft).toContain("220 000");
+  });
+
+  it("does not open a second reevaluation or replay a completed segment", async () => {
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    let calls = 0;
+    const investigation = {
+      ...createEmptyInvestigation("mission"),
+      intentSummary: "mission",
+      sources: [{ kind: "D4" as const, ref: "note", coverage: "CONSULTED" as const }],
+    };
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      maxSegmentsThisInvocation: 3,
+      runSegment: async () => {
+        calls += 1;
+        return {
+          replyText: "",
+          qualification: null,
+          investigation,
+          continueWork: false,
+          technicalBoundary: true,
+          boundaryAction: "reevaluate",
+          resourcesDelta: {},
+        };
+      },
+    });
+    expect(calls).toBe(2);
+    expect(result.segmentsRun).toBe(2);
+    expect(result.qualification).toBeNull();
+  });
+
+  it("stops on a definitive technical boundary without another provider segment", async () => {
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    let calls = 0;
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      objective: "mission",
+      maxSegmentsThisInvocation: 3,
+      runSegment: async () => {
+        calls += 1;
+        return {
+          replyText: "",
+          qualification: null,
+          investigation: createEmptyInvestigation("mission"),
+          continueWork: false,
+          technicalBoundary: true,
+          boundaryAction: "stop",
+          resourcesDelta: {},
+        };
+      },
+    });
+    expect(calls).toBe(1);
+    expect(result.segmentsRun).toBe(1);
+  });
+});
+
+describe("ORION-002 interruption notice", () => {
+  it("keeps one pilot-facing interruption without structured-qualification jargon", () => {
+    const notice = interruptionActivityNotice("TECHNICAL_SEGMENT_BOUNDARY", false);
+    expect(notice).toMatch(/n'a pas pu être achevée/);
+    expect(notice).not.toMatch(/qualification structurée/);
+    const conversation = readSrc("src/components/figma/PreparationConversation.tsx");
+    const travail = readSrc("src/components/figma/NoraConversation.tsx");
+    const sas = readSrc("src/app/preparations/[preparationId]/page.tsx");
+    expect(conversation).toMatch(/nora-activity-error/);
+    expect(travail).toMatch(/nora-activity-error/);
+    expect(sas).not.toMatch(/Réponse partielle — reprise possible/);
+    expect(sas).not.toMatch(/Réponse non aboutie/);
+  });
+});
+
+describe("ORION-005 SAS name confirmation", () => {
+  it("marks a Nora-qualified Pilot confirmation as expressed", () => {
+    const draft = draftProjectionFromQualification({
+      preparationId: "prep_test",
+      turnKey: "turn-confirm",
+      qualificationStatus: "QUALIFIED",
+      goal: "confirmer le nom",
+      proposedProjectName: "Orion",
+      proposedProjectNameConfirmed: true,
+    });
+    expect(draft?.name?.status).toBe("PILOT_EXPRESSED");
+    expect(draft?.name?.value).toBe("Orion");
+  });
+
+  it("confirms the current name when the Pilot does not repeat it", () => {
+    const prior = mergeNoraDraftWithPrior(null, draftProjectionFromQualification({
+      preparationId: "prep_test",
+      turnKey: "turn-propose",
+      qualificationStatus: "QUALIFIED",
+      goal: "proposer un nom",
+      proposedProjectName: "Orion",
+    })!);
+    const confirmed = draftProjectionFromQualification({
+      preparationId: "prep_test",
+      turnKey: "turn-confirm-implicit",
+      qualificationStatus: "QUALIFIED",
+      goal: "oui, ce nom convient",
+      proposedProjectName: prior.name?.value ?? null,
+      proposedProjectNameConfirmed: true,
+    });
+    const merged = mergeNoraDraftWithPrior(
+      { ...prior, revision: 1, observedAt: "2026-12-28T00:00:00.000Z" },
+      confirmed!,
+    );
+    expect(merged.name?.status).toBe("PILOT_EXPRESSED");
+    expect(merged.name?.value).toBe("Orion");
+  });
+
+  it("keeps an unconfirmed name as a Nora proposal", () => {
+    const draft = draftProjectionFromQualification({
+      preparationId: "prep_test",
+      turnKey: "turn-propose",
+      qualificationStatus: "QUALIFIED",
+      goal: "proposer un nom",
+      proposedProjectName: "Orion",
+    });
+    expect(draft?.name?.status).toBe("NORA_PROPOSED");
+  });
+});
+
+describe("ORION-006 composer send contract", () => {
+  it("uses the controlled SAS draft and keeps the pending snapshot until ACK", () => {
+    const src = readSrc("src/app/preparations/[preparationId]/page.tsx");
+    const composer = readSrc("src/components/figma/NoraSharedComposer.tsx");
+    expect(src).toMatch(/payload stays until ACK/);
+    expect(src).not.toMatch(/querySelectorAll<HTMLTextAreaElement>/);
+    expect(src).toMatch(/setDraft\(\(current\) => \(current\.trim\(\) === text \? "" : current\)\)/);
+    expect(src).toMatch(/submittedUploadSnapshot/);
+    const layout = readSrc("src/app/layout.tsx");
+    expect(layout).toMatch(/Chargement de Studio/);
+    expect(layout).not.toMatch(/<main className="flex-1 p-4 md:p-8">\{children\}<\/main>/);
+    expect(composer).toMatch(/pending snapshot stays until ACK/);
+    expect(composer).not.toMatch(/persistComposerUploads\(scopeKey, \[\]\)/);
+  });
+
+  it("uses the controlled Travail draft without a DOM fallback", () => {
+    const src = readSrc("src/app/projects/[projectId]/page.tsx");
+    expect(src).toMatch(/setDraft\(\(current\) => \(current\.trim\(\) === text \? "" : current\)\)/);
+    expect(src).toMatch(/current\.trim\(\) \? current : text/);
+    expect(src).not.toMatch(/querySelectorAll<HTMLTextAreaElement>/);
+  });
+});
+
+describe("ORION-007 canonical turn duration", () => {
+  it("prefers the stamped terminal clock over a later updatedAt", () => {
+    const stamped = stampTurnProjectionClock(
+      JSON.stringify({ turnProjection: { schemaVersion: "e05-turn-projection-v1" } }),
+      "2026-12-28T16:08:07.000Z",
+      "2026-12-28T16:08:31.000Z",
+    );
+    expect(readStampedActivityClock(stamped).closedAt).toBe("2026-12-28T16:08:31.000Z");
+    const src = readSrc("src/domains/conversation/activity-projection.ts");
+    expect(src).toMatch(/stamped\.closedAt \?\? turn\.updatedAt/);
+  });
+});
+
+describe("ORION-008 provenance labels", () => {
+  it("does not invert related-message authors", () => {
+    const src = readSrc("src/domains/knowledge/journal.ts");
+    expect(src).not.toMatch(/nora_analysis" \? "pilot_fact" : "nora_analysis"/);
+    const cognition = readSrc("src/domains/knowledge/journal-cognition.ts");
+    expect(cognition).toMatch(/row\.role === "assistant"/);
+    expect(cognition).toMatch(/\? "nora_analysis"/);
+  });
+});
+
+describe("ORION-009 capitalization activity", () => {
+  it("keeps distinct owner-effect kinds from structured proposalKind", () => {
+    const presentation = projectActivityPresentation({
+      active: false,
+      events: [
+        {
+          sequence: 1,
+          phase: "d4.capitalisation",
+          nature: "COMPLETED",
+          status: "COMPLETED",
+          summary: "Capitalisation D4 exécutée",
+          detail: {},
+        },
+        {
+          sequence: 2,
+          phase: "nora.effect.knowledge",
+          nature: "COMPLETED",
+          status: "COMPLETED",
+          summary: "La connaissance capitalisée a bien été enregistrée dans le Journal.",
+          detail: {
+            ownerRef: "acq_55e47bf0-b69e-440e-a276-0551da7b5d0e",
+            subjectTitle: "Déploiement et contraintes opérationnelles",
+            proposalKind: "ACQUIS",
+          },
+        },
+        {
+          sequence: 3,
+          phase: "nora.effect.knowledge",
+          nature: "COMPLETED",
+          status: "COMPLETED",
+          summary: "La mise à jour du sujet a bien été enregistrée dans le Journal.",
+          detail: {
+            ownerRef: "subj_034c8672-de1a-46d0-836e-0b6a8d15187a",
+            subjectTitle: "Déploiement et contraintes opérationnelles",
+            proposalKind: "SUBJECT",
+          },
+        },
+        {
+          sequence: 4,
+          phase: "nora.effect.knowledge",
+          nature: "COMPLETED",
+          status: "COMPLETED",
+          summary: "La question ouverte a bien été enregistrée dans le Journal.",
+          detail: {
+            ownerRef: "opn_034c8672-de1a-46d0-836e-0b6a8d15187b",
+            subjectTitle: "Déploiement et contraintes opérationnelles",
+            proposalKind: "OPEN_POINT",
+          },
+        },
+      ],
+      startedAt: "2026-12-28T18:11:00.586Z",
+    });
+    const details = presentation.steps.flatMap((step) => step.details.map((detail) => detail.title));
+    expect(details).toContain("Acquis — Déploiement et contraintes opérationnelles");
+    expect(details).toContain("Sujet — Déploiement et contraintes opérationnelles");
+    expect(details).toContain("Point ouvert — Déploiement et contraintes opérationnelles");
+    expect(new Set(details).size).toBe(details.length);
+  });
+});
+
+describe("ORION-011 journal presentation", () => {
+  it("keeps full open-point text accessible and removes D6 jargon from decision copy", () => {
+    const src = readSrc("src/components/figma/ProjectJournal.tsx");
+    expect(src).toMatch(/\{o\.statement\}/);
+    expect(src).not.toMatch(/ne modifie pas l’acte D6/);
+    expect(src).toMatch(/ne modifie pas la décision/);
+    expect(src).toMatch(/journal-acquis-fold-full/);
+  });
+});
+
+describe("ORION-012 PDF continuous reading", () => {
+  it("renders a nearby page window and keeps navigation commands", () => {
+    const src = readSrc("src/components/documents/PdfViewer.tsx");
+    expect(src).toMatch(/pdf-viewer-pages/);
+    expect(src).toMatch(/frame\.scrollTop/);
+    expect(src).toMatch(/Page précédente/);
+    expect(src).toMatch(/pdf-page-indicator/);
+    expect(src).toMatch(/Math\.abs\(index - page\) <= 2/);
+    expect(src).toMatch(/pageSizeRef/);
+  });
+});
+
+```
+
+## Diff documentaire 092e9e87d..HEAD
+
+```diff
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index cd3f69cf8..3fbcb23c7 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,6 +1,6 @@
+ ## ÉTAT COURANT — 28/12/2026 — stabilisation E1-B du candidat Orion
+
+-MACRO-LOT E1 NOT ACCEPTED. Stabilisation E1-B : la réévaluation après frontière technique emprunte désormais la continuation canonique du conducteur ; le compositeur lit le brouillon contrôlé ; la durée close lit l'horodatage terminal persisté. CI `npm run ci:qualify` 66/66, navigateur 13/13, F10 SAS et Travail PASS. Tests Orion comportementaux PASS. Suite unitaire hors CI : 16 échecs identiques à la baseline `f21e863e09944e9bd0390b69f537251c3a8df7ff`, aucun nouvel échec. LIVE cognitif NOT RUN. Schéma 035 inchangé. PATCH, NO RELEASE. Publication Git, livraisons DEV/RECETTE et identités runtime : à constater après le commit de ce cycle. E2 NOT STARTED. NOT ADOPTED.
++MACRO-LOT E1 NOT ACCEPTED. Stabilisation E1-B publiée sur `fix/next-ml5-consolidation-e1-a`. Premier commit candidat `092e9e87d65c0825a6ea56c25706af9ed677fc63`, arbre `6158ddc5683b86c25ab6b0e3ed6ba6f80a342de8`, arbre web `c441868718b21378454f5edb0a5926cdd1e82eb5`. DEV `http://127.0.0.1:3100` build `tiRe3U655hNbhAyK48eII`, digest `aa57d8ed3d160c9c97ef6ea9ea07ffae940fea8f46c007fc14be59e596697397`. RECETTE `http://127.0.0.1:3200` build `n3w62RGoRdDRfqAgYSmlS`, worktree `sfia-wt-recette-092e9e87d`. Schéma 035. Compteurs RECETTE 37/208/5/1298 conservés. Sauvegarde `recette-pre-ml5-e1b-20261228T205108Z.dump` SHA-256 `1c1fe58cc9feb9e0cb777dffeeae02b29512a610602e217a528197066fa7d28f`, restore isolé vérifié. CI 66/66, navigateur 13/13. Suite unitaire hors CI : 16 échecs identiques à la baseline `f21e863e`. LIVE cognitif NOT RUN. Recette métier Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+ ## ÉTAT PRÉCÉDENT — 28/12/2026 — correctif transverse Orion E1, livraison DEV
+
+
+```
