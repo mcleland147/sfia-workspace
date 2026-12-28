@@ -32,6 +32,39 @@ export function composerScopeKey(preparationId?: string, projectId?: string) {
   return preparationId || projectId || "composer";
 }
 
+export type ComposerAdmissionStatus = "ADMITTED" | "REJECTED" | "UNKNOWN";
+
+export type ComposerAdmissionResult = {
+  status: ComposerAdmissionStatus;
+  userMessageId?: string | null;
+  turnCommandId?: string | null;
+  reason?: string | null;
+};
+
+export function admissionFromHttpResponse(
+  ok: boolean,
+  body: {
+    admission?: { status?: string; userMessageId?: string | null; turnCommandId?: string | null } | null;
+    userMessageId?: string | null;
+    turnCommandId?: string | null;
+    error?: string;
+    errorCategory?: string;
+  } | null,
+): ComposerAdmissionResult {
+  if (!ok) {
+    return {
+      status: "REJECTED",
+      reason: body?.errorCategory ?? body?.error ?? "admission refusée",
+    };
+  }
+  const userMessageId = body?.admission?.userMessageId ?? body?.userMessageId ?? null;
+  const turnCommandId = body?.admission?.turnCommandId ?? body?.turnCommandId ?? null;
+  if (body?.admission?.status === "ADMITTED" || userMessageId) {
+    return { status: "ADMITTED", userMessageId, turnCommandId };
+  }
+  return { status: "UNKNOWN", reason: "admission non confirmée" };
+}
+
 export type ComposerReferencedImportedSource = {
   sourceId: string;
   filename: string;

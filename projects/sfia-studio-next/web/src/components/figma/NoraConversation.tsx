@@ -43,7 +43,7 @@ export function NoraConversation(props: {
   activity?: "idle" | "preparing" | "error";
   status?: string;
   onDraft: (v: string) => void;
-  onSend: () => void;
+  onSend: () => void | Promise<void | import("@/components/figma/imported-source-client").ComposerAdmissionResult>;
   onReconcile?: () => void;
   aside?: React.ReactNode;
   /** When set, participates in project-travail-stage CSS grid via display:contents. */

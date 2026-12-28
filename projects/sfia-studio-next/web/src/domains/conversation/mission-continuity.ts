@@ -98,13 +98,28 @@ export function ownerRestitutionStance(input: {
       publicationOutcome === "UNKNOWN" ||
       publicationOutcome === "PARTIAL" ||
       !PUBLICATION_CLOSED.has(publicationOutcome));
+  const SUCCESS = new Set(["AVAILABLE", "APPLIED", "CREATED", "UPDATED", "OK", "SUCCESS", "COMPLETED"]);
+  const effectNeedsVoice = (status: string | null | undefined, attempted: boolean | undefined) => {
+    if (attempted === false && !status) return false;
+    const st = (status ?? "").toUpperCase();
+    if (!st) return Boolean(attempted);
+    return !SUCCESS.has(st);
+  };
+  const knowledgeNeedsVoice = (input.knowledge ?? []).some(
+    (row) => row && effectNeedsVoice(row.status, row.attempted),
+  );
+  const pilotageNeedsVoice = (input.pilotage ?? []).some(
+    (row) => row && effectNeedsVoice(row.status, row.attempted),
+  );
   const continuationStillRequired =
     documentUnsettled ||
     documentIdentityMissing ||
     publicationNeedsVoice ||
     Boolean(input.contractRecorded) ||
     knowledgeOpen ||
-    pilotageOpen;
+    pilotageOpen ||
+    knowledgeNeedsVoice ||
+    pilotageNeedsVoice;
   const hasTerminalOwnerEffect = [...(input.knowledge ?? []), ...(input.pilotage ?? [])].some(
     (row) => row && row.attempted !== false && OWNER_TERMINAL.has((row.status ?? "").toUpperCase()),
   );
@@ -112,7 +127,12 @@ export function ownerRestitutionStance(input: {
     technicalGap,
     continuationStillRequired,
     keepPrimaryWithoutContinuation:
-      primaryComplete && !technicalGap && !continuationStillRequired && hasTerminalOwnerEffect,
+      primaryComplete &&
+      !technicalGap &&
+      !continuationStillRequired &&
+      hasTerminalOwnerEffect &&
+      !knowledgeNeedsVoice &&
+      !pilotageNeedsVoice,
   };
 }
 

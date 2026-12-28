@@ -13,6 +13,8 @@ import {
   peekReferencedImportedSources,
   referencedImportedSourcesPayload,
   offerReferencedImportedSource,
+  admissionFromHttpResponse,
+  type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
 import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
@@ -3319,7 +3321,7 @@ export default function ProjectPage() {
       forceNewCognitiveWork?: boolean;
       cognitiveWorkId?: string | null;
     },
-  ) {
+  ): Promise<ComposerAdmissionResult> {
     // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
     const raw = (overrideText ?? draft).trim();
     const text = raw;
@@ -3329,7 +3331,7 @@ export default function ProjectPage() {
         peekReferencedImportedSources(preparationId ?? "").length === 0) ||
       !preparationId
     ) {
-      return;
+      return { status: "REJECTED", reason: "empty" };
     }
     const turnGen = ++documentTurnGenRef.current;
     const focusDocumentAtSend = documentFocusRef.current?.documentId ?? null;
@@ -3455,6 +3457,7 @@ export default function ProjectPage() {
       ];
     });
     let metierConfirmed = false;
+    let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
@@ -3486,6 +3489,16 @@ export default function ProjectPage() {
         j = (await res.json()) as Record<string, unknown>;
       } catch {
         j = { errorCategory: "RESPONSE_PARSE_FAILED" };
+      }
+      admission = admissionFromHttpResponse(res.ok, j as {
+        admission?: { status?: string; userMessageId?: string | null; turnCommandId?: string | null } | null;
+        userMessageId?: string | null;
+        error?: string;
+        errorCategory?: string;
+      });
+      if (admission.status === "ADMITTED") {
+        clearPendingImportedUploadIds(preparationId);
+        clearReferencedImportedSources(preparationId);
       }
       if (res.ok && turnGen < lastAppliedTurnGenRef.current) {
         // An older response arrived after a newer turn was painted.
@@ -3825,10 +3838,7 @@ export default function ProjectPage() {
             setDraft("");
           }
         }
-        if (shouldClearDraft) {
-          clearPendingImportedUploadIds(preparationId);
-          clearReferencedImportedSources(preparationId);
-        } else if (effectBlocked || (distinctFromUnresolved && serverKind === "INTENTION_EFFET")) {
+        if (effectBlocked || (distinctFromUnresolved && serverKind === "INTENTION_EFFET")) {
           setStatus(
             effectBlocked
               ? `Effet retenu — pending non résolu (${String(j.unresolvedPendingClientTurnKey ?? pendingBefore?.clientTurnKey ?? "A")})`
@@ -3891,12 +3901,12 @@ export default function ProjectPage() {
         if (res.status === 401 || errCat.toUpperCase() === "SESSION_INVALID") {
           setNoraActivity("idle");
           setStatus(SESSION_RECONNECT_STATUS);
-          return;
+          return admission;
         }
         if (res.status === 403 || errCat.toUpperCase() === "ACCESS_DENIED") {
           setNoraActivity("idle");
           setStatus("Accès refusé. La tentative est conservée et n'est pas renvoyée.");
-          return;
+          return admission;
         }
         setNoraActivity("error");
         if (res.status === 409 && errCat.toUpperCase() === "TURN_IN_PROGRESS") {
@@ -3938,6 +3948,7 @@ export default function ProjectPage() {
       }
       setBusy(false);
     }
+    return admission;
   }
 
   if (unavailableKind) {
@@ -4194,7 +4205,7 @@ export default function ProjectPage() {
           dictationEnabled={dictationEnabled}
           dossierAttachment={dossierAttachment}
           onRemoveDossierAttachment={() => setDossierAttachment(null)}
-          onSend={() => void sendMessage()}
+          onSend={() => sendMessage()}
           onReconcile={
             unresolvedPending
               ? () => void reconcilePending(unresolvedPending)

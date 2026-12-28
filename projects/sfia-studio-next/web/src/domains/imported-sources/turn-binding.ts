@@ -208,9 +208,10 @@ export async function linkExistingImportedSourcesToMessage(input: {
   projectId?: string | null;
   messageId: string;
   sources: ReferencedImportedSource[];
+  executor?: QueryExecutor;
 }): Promise<void> {
   if (input.sources.length === 0) return;
-  await db.transaction(async (tx) => {
+  const link = async (tx: QueryExecutor) => {
     const fresh = await resolveReferencedImportedSources({
       pilotId: input.pilotId,
       preparationId: input.preparationId,
@@ -244,5 +245,12 @@ export async function linkExistingImportedSourcesToMessage(input: {
       linked.add(source.sourceId);
       ordinal += 1;
     }
+  };
+  if (input.executor) {
+    await link(input.executor);
+    return;
+  }
+  await db.transaction(async (tx) => {
+    await link(tx);
   });
 }

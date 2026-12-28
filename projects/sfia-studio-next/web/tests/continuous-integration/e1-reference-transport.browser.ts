@@ -131,3 +131,160 @@ test("F10 transports the selected source fingerprint through the real composer a
   expect(remaining).toHaveLength(1);
   expect(remaining[0]?.id).toBe(source!.id);
 });
+
+test("F10 keeps the Travail draft and reference when admission is rejected", async ({ page }) => {
+  test.setTimeout(120_000);
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  const marker = `Projet ack ${newId("mark").slice(-8)}`;
+  await updatePreview(session.pilotId, preparation.id, marker, "Admission synthétique");
+  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
+  const created = await createProjectCommand({
+    pilotId: session.pilotId,
+    preparationId: preparation.id,
+    expectedCreationRevision: refreshed?.creationRevision ?? 0,
+    projectName: marker,
+    previewSummary: "Admission synthétique",
+    idempotencyKey: newId("idem"),
+  });
+  expect(created.status).toBe("CREATED");
+  if (created.status !== "CREATED") return;
+
+  await page.context().addCookies([
+    {
+      name: session.cookieName,
+      value: session.cookieValue,
+      url: "http://127.0.0.1:3310",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+
+  const upload = await page.request.post(
+    `/api/preparations/${preparation.id}/imported-sources/uploads`,
+    {
+      multipart: {
+        file: {
+          name: "note-ack.txt",
+          mimeType: "text/plain",
+          buffer: Buffer.from("Note synthetique admission.", "utf8"),
+        },
+      },
+    },
+  );
+  const staged = (await upload.json()) as { uploadId?: string };
+  await page.request.post(`/api/preparations/${preparation.id}/messages`, {
+    data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
+  });
+  let sourceId = "";
+  for (let i = 0; i < 20; i += 1) {
+    const rows = await db
+      .select()
+      .from(importedSources)
+      .where(eq(importedSources.preparationId, preparation.id));
+    if (rows[0]?.id) {
+      sourceId = rows[0].id;
+      break;
+    }
+    await page.waitForTimeout(250);
+  }
+  expect(sourceId).toBeTruthy();
+
+  await page.goto(`/projects/${created.projectId}`);
+  await expect(page.getByTestId("nora-composer")).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId("nav-documents").click();
+  await page.getByTestId("library-tab-imported").click();
+  await page.getByTestId(`imported-source-card-${sourceId}`).click();
+  await page.getByTestId("imported-source-exchange-nora").click();
+  await expect(page.getByTestId("composer-referenced-sources")).toContainText("note-ack.txt");
+  await page.getByTestId("thread-draft").fill("Brouillon à conserver");
+
+  await page.route(`**/api/preparations/${preparation.id}/messages`, async (route) => {
+    if (route.request().method() === "POST") {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "ADMISSION_FAILED", errorCategory: "DEPENDENCY_UNAVAILABLE" }),
+      });
+      return;
+    }
+    await route.continue();
+  });
+  await page.getByTestId("thread-send").click();
+  await expect(page.getByTestId("composer-referenced-sources")).toContainText("note-ack.txt");
+  await expect(page.getByTestId("thread-draft")).toHaveValue("Brouillon à conserver");
+});
+
+test("F10 sends a SAS reference alone and confirms admission", async ({ page }) => {
+  test.setTimeout(120_000);
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  await page.context().addCookies([
+    {
+      name: session.cookieName,
+      value: session.cookieValue,
+      url: "http://127.0.0.1:3310",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  const upload = await page.request.post(
+    `/api/preparations/${preparation.id}/imported-sources/uploads`,
+    {
+      multipart: {
+        file: {
+          name: "note-sas.txt",
+          mimeType: "text/plain",
+          buffer: Buffer.from("Note synthetique SAS.", "utf8"),
+        },
+      },
+    },
+  );
+  const staged = (await upload.json()) as { uploadId?: string };
+  await page.request.post(`/api/preparations/${preparation.id}/messages`, {
+    data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
+  });
+  let source: { id: string; contentSha256: string } | undefined;
+  for (let i = 0; i < 20; i += 1) {
+    const rows = await db
+      .select()
+      .from(importedSources)
+      .where(eq(importedSources.preparationId, preparation.id));
+    if (rows[0]?.contentSha256) {
+      source = { id: rows[0].id, contentSha256: rows[0].contentSha256 };
+      break;
+    }
+    await page.waitForTimeout(250);
+  }
+  expect(source?.id).toBeTruthy();
+
+  await page.goto(`/preparations/${preparation.id}`);
+  const composer = page.getByRole("main").getByTestId("prep-composer");
+  await expect(composer).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(
+    ({ scope, sourceId, sha }) => {
+      sessionStorage.setItem(
+        `sfia.composer.imported-refs:v1:${scope}`,
+        JSON.stringify([{ sourceId, filename: "note-sas.txt", contentSha256: sha }]),
+      );
+      window.dispatchEvent(new Event("sfia-reference-imported-source"));
+    },
+    { scope: preparation.id, sourceId: source!.id, sha: source!.contentSha256 },
+  );
+  await expect(composer.getByTestId("composer-referenced-sources")).toContainText("note-sas.txt");
+  await expect(composer.getByTestId("prep-send")).toBeEnabled();
+  const postPromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().includes(`/api/preparations/${preparation.id}/messages`),
+  );
+  await composer.getByTestId("prep-send").click();
+  const posted = await postPromise;
+  expect(posted.ok()).toBe(true);
+  const body = (await posted.json()) as {
+    admission?: { status?: string; userMessageId?: string | null };
+    userMessageId?: string | null;
+  };
+  expect(body.admission?.status ?? (body.userMessageId ? "ADMITTED" : "")).toBe("ADMITTED");
+  await expect(composer.getByTestId("composer-referenced-sources")).toHaveCount(0);
+});

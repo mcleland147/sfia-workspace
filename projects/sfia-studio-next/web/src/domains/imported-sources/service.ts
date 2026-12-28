@@ -226,16 +226,19 @@ export function uploadBinding(uploadIds: string[], hashes: string[]): string {
   return `imports:${uploadIds.join(",")}:${hashes.join(",")}`;
 }
 
+type AdmissionTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 export async function admitImportedSourcesInTurn(input: {
   pilotId: string;
   preparationId: string;
   projectId: string | null;
   messageId: string;
   uploads: ResolvedUpload[];
+  executor?: AdmissionTx;
 }) {
   const created: string[] = [];
   const uploadIds = input.uploads.map((upload) => upload.id);
-  await db.transaction(async (tx) => {
+  const admit = async (tx: AdmissionTx) => {
     for (const [index, requested] of input.uploads.entries()) {
       const locked = await tx
         .select()
@@ -316,8 +319,15 @@ export async function admitImportedSourcesInTurn(input: {
         .where(and(eq(importedSourceUploads.id, upload.id), eq(importedSourceUploads.status, "STAGED")));
       created.push(sourceId);
     }
-  });
-  void drainImportedSourceJobs().catch(() => undefined);
+  };
+  if (input.executor) {
+    await admit(input.executor);
+  } else {
+    await db.transaction(async (tx) => {
+      await admit(tx);
+    });
+    void drainImportedSourceJobs().catch(() => undefined);
+  }
   return created;
 }
 

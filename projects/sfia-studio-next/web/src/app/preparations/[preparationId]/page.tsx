@@ -11,6 +11,8 @@ import {
   composerTurnIdentity,
   peekReferencedImportedSources,
   referencedImportedSourcesPayload,
+  admissionFromHttpResponse,
+  type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
@@ -475,13 +477,13 @@ export default function PreparationPage() {
     };
   }, [preparationId, surface]);
 
-  async function sendMessage() {
+  async function sendMessage(): Promise<ComposerAdmissionResult> {
     if (
       !draft.trim() &&
       peekPendingImportedUploadIds(preparationId).length === 0 &&
       peekReferencedImportedSources(preparationId).length === 0
     ) {
-      return;
+      return { status: "REJECTED", reason: "empty" };
     }
     setBusy(true);
     setNoraActivity("preparing");
@@ -547,6 +549,7 @@ export default function PreparationPage() {
         setLiveActivityIncomplete(!update.complete || update.freshness === "incomplete");
       },
     });
+    let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
@@ -565,7 +568,13 @@ export default function PreparationPage() {
       } catch {
         j = { errorCategory: "RESPONSE_PARSE_FAILED" };
       }
-      if (res.ok) {
+      admission = admissionFromHttpResponse(res.ok, j as {
+        admission?: { status?: string; userMessageId?: string | null; turnCommandId?: string | null } | null;
+        userMessageId?: string | null;
+        error?: string;
+        errorCategory?: string;
+      });
+      if (admission.status === "ADMITTED") {
         messageTurnKeyRef.current = null;
         setDraft("");
         if (pilotId) {
@@ -636,6 +645,7 @@ export default function PreparationPage() {
       }
       setBusy(false);
     }
+    return admission;
   }
 
   async function saveDoc() {
@@ -1137,7 +1147,7 @@ export default function PreparationPage() {
               setDraft(v);
               persistPrepDraft(v);
             }}
-            onSend={() => void sendMessage()}
+            onSend={() => sendMessage()}
             showResumeBanner={isResumedPrep}
             liveActivityEvents={liveActivityEvents}
             liveActivityHeadline={liveActivityHeadline}

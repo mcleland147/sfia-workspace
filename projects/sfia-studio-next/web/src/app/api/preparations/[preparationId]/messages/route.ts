@@ -113,6 +113,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
       messages,
       humanDecisionCreated: Boolean(result.humanDecisionCreated),
       pilotageEffect: result.pilotageEffect ?? null,
+      admission: result.userMessageId
+        ? {
+            status: "ADMITTED",
+            userMessageId: result.userMessageId,
+            turnCommandId: result.operationId ?? null,
+          }
+        : { status: "UNKNOWN", userMessageId: null, turnCommandId: null },
       requestId,
     });
   } catch (e) {

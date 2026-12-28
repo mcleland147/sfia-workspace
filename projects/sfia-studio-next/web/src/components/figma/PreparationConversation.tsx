@@ -40,7 +40,7 @@ export function PreparationConversation(props: {
   busy: boolean;
   noraActivity: "idle" | "preparing" | "error";
   onDraftChange: (v: string) => void;
-  onSend: () => void;
+  onSend: () => void | Promise<void | import("@/components/figma/imported-source-client").ComposerAdmissionResult>;
   /** Resume banner when preparation is reopened (state 05). */
   showResumeBanner?: boolean;
   footer?: React.ReactNode;

@@ -3,6 +3,12 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Consolidation résiduelle finale E1 (28/12/2026)
+
+- Le compositeur ne retire texte, pièces staged et références qu'après une admission `ADMITTED` confirmée par le serveur. Un rejet ou un résultat indéterminé conserve le brouillon, la clé de tour et le payload.
+- La réservation du tour, le message utilisateur, l'admission des pièces nouvelles et le rattachement des références partagent la même transaction. Un échec avant commit ne laisse ni commande, ni message, ni association partielle. L'appel fournisseur commence après ce commit.
+- Dès qu'un fait applicatif existe, Nora restitue à partir de ces faits et de l'analyse déjà produite. Un effet refusé, échoué, partiel ou non exécuté exige cette continuation. La réponse primaire ne masque plus le résultat réel.
+
 ## Consolidation du correctif fonctionnel et cognitif E1 (28/12/2026)
 
 - Le contrat de référence d'une pièce existante exige `expectedSha256`. `contentSha256` reste un alias de compatibilité. Une empreinte absente, invalide ou divergente est refusée. Aucune autre version n'est substituée.

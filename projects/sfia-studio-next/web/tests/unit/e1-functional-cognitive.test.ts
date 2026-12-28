@@ -4,6 +4,7 @@ import {
   pilotFacingApplicativeFacts,
 } from "@/domains/conversation/mission-continuity";
 import { normalizeReferencedImportedSourceDto } from "@/domains/imported-sources/turn-binding";
+import { admissionFromHttpResponse } from "@/components/figma/imported-source-client";
 import { extractKnowledgeProposals } from "@/domains/conversation/semantic-qualification";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
 import {
@@ -138,6 +139,14 @@ describe("E1 functional and cognitive correction (DET)", () => {
     expect(() =>
       normalizeReferencedImportedSourceDto({ sourceId: "src_1", expectedSha256: "not-a-hash" }),
     ).toThrow(/empreinte/i);
+  });
+
+  it("distinguishes confirmed admission, rejection, and an indeterminate result", () => {
+    expect(admissionFromHttpResponse(true, { admission: { status: "ADMITTED", userMessageId: "msg_1" } }).status).toBe(
+      "ADMITTED",
+    );
+    expect(admissionFromHttpResponse(false, { errorCategory: "CONFLICT" }).status).toBe("REJECTED");
+    expect(admissionFromHttpResponse(true, { status: "COMPLETE" } as never).status).toBe("UNKNOWN");
   });
 
   it("labels an attested imported-source reading by filename", () => {

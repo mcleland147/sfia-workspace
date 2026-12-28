@@ -17,6 +17,7 @@ import {
   readReferencedImportedSources,
   setPendingImportedUploadIds,
   writeReferencedImportedSources,
+  type ComposerAdmissionResult,
   type ComposerImportedUpload,
   type ComposerReferencedImportedSource,
 } from "@/components/figma/imported-source-client";
@@ -25,7 +26,7 @@ export type NoraSharedComposerProps = {
   draft: string;
   onDraft: (value: string) => void;
   busy: boolean;
-  onSend: () => void | Promise<void>;
+  onSend: () => void | Promise<void | ComposerAdmissionResult>;
   variant: "prep" | "travail";
   projectId?: string;
   preparationId?: string;
@@ -167,7 +168,11 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       stagedUploads.map((item) => item.uploadId!).filter(Boolean),
     );
     try {
-      await props.onSend();
+      const admission = await props.onSend();
+      if (!admission || admission.status !== "ADMITTED") {
+        setReferencedSources(readReferencedImportedSources(scopeKey));
+        return;
+      }
       setUploads((prev) => prev.filter((item) => item.status !== "staged"));
       setReferencedSources(readReferencedImportedSources(scopeKey));
     } catch {

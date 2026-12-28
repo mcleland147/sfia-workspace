@@ -69,6 +69,20 @@ describe("mission-continuity helpers", () => {
     expect(stance.continuationStillRequired).toBe(false);
   });
 
+  it("requires continuation when a terminal effect was refused, failed, or not executed", () => {
+    for (const status of ["REJECTED", "FAILED", "NOT_EXECUTED", "PARTIAL", "UNKNOWN"]) {
+      const stance = ownerRestitutionStance({
+        primaryContent: "La décision est enregistrée.",
+        primaryStatus: "COMPLETE",
+        activityMissed: 0,
+        ownershipHeld: true,
+        knowledge: [{ attempted: true, status }],
+      });
+      expect(stance.keepPrimaryWithoutContinuation).toBe(false);
+      expect(stance.continuationStillRequired).toBe(true);
+    }
+  });
+
   it("does not hide a technical gap or an unknown owner result behind the primary reply", () => {
     expect(
       ownerRestitutionStance({

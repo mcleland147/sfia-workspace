@@ -1861,29 +1861,38 @@ export async function postUserMessageAndNora(
     clientTurnKey,
     content,
     binding: turnBinding,
+    admitInTx: async (tx, current) => {
+      if (!current.userMessageId) return;
+      if (resolvedUploads) {
+        const imported = await import("@/domains/imported-sources/service");
+        await imported.admitImportedSourcesInTurn({
+          pilotId,
+          preparationId,
+          projectId: ctx.project?.id ?? null,
+          messageId: current.userMessageId,
+          uploads: [...resolvedUploads.admitted, ...resolvedUploads.replayable],
+          executor: tx,
+        });
+      }
+      if (resolvedReferences.length > 0) {
+        const binding = await import("@/domains/imported-sources/turn-binding");
+        await binding.linkExistingImportedSourcesToMessage({
+          pilotId,
+          preparationId,
+          projectId: ctx.project?.id ?? null,
+          messageId: current.userMessageId,
+          sources: resolvedReferences,
+          executor: tx,
+        });
+      }
+    },
   });
+  if (resolvedUploads) {
+    const imported = await import("@/domains/imported-sources/service");
+    void imported.drainImportedSourceJobs().catch(() => undefined);
+  }
 
   if (reserved.kind === "replay") {
-    if (resolvedUploads && reserved.userMessageId) {
-      const imported = await import("@/domains/imported-sources/service");
-      await imported.admitImportedSourcesInTurn({
-        pilotId,
-        preparationId,
-        projectId: ctx.project?.id ?? null,
-        messageId: reserved.userMessageId,
-        uploads: [...resolvedUploads.admitted, ...resolvedUploads.replayable],
-      });
-    }
-    if (resolvedReferences.length > 0 && reserved.userMessageId) {
-      const binding = await import("@/domains/imported-sources/turn-binding");
-      await binding.linkExistingImportedSourcesToMessage({
-        pilotId,
-        preparationId,
-        projectId: ctx.project?.id ?? null,
-        messageId: reserved.userMessageId,
-        sources: resolvedReferences,
-      });
-    }
     const hiddenDerived = await withheldDerivedStatements(pilotId, preparationId);
     const restrictedReplay = await dependentSelectionRestricted(pilotId, reserved.resultJson);
     const presentReplay = <T,>(value: T) => {
@@ -2098,26 +2107,8 @@ export async function postUserMessageAndNora(
   // Preparation boundary covers every pre-conductor read, including knowledge
   // access checks. It closes before the conductor so a long cognitive turn
   // does not keep a stale authorization map.
-  if (resolvedUploads && reserved.userMessageId) {
-    const imported = await import("@/domains/imported-sources/service");
-    await imported.admitImportedSourcesInTurn({
-      pilotId,
-      preparationId,
-      projectId: ctx.project?.id ?? null,
-      messageId: reserved.userMessageId,
-      uploads: [...resolvedUploads.admitted, ...resolvedUploads.replayable],
-    });
-  }
-  if (resolvedReferences.length > 0 && reserved.userMessageId) {
-    const binding = await import("@/domains/imported-sources/turn-binding");
-    await binding.linkExistingImportedSourcesToMessage({
-      pilotId,
-      preparationId,
-      projectId: ctx.project?.id ?? null,
-      messageId: reserved.userMessageId,
-      sources: resolvedReferences,
-    });
-  }
+  // Source admission is bound to the reservation transaction above.
+  // Provider work starts only after that admission has committed.
 
   const prepStarted = Date.now();
   const prepCorr = {
@@ -6374,9 +6365,7 @@ export async function postUserMessageAndNora(
     knowledge: knowledgeEffectRecords,
     pilotage: pilotageEffectRecords,
   });
-  if (!ownershipLostBeforeD4 && factsBlock.trim() && restitutionStance.keepPrimaryWithoutContinuation) {
-    assistantBody = (qualification.replyDraft || reply.content || assistantBody).trim() || assistantBody;
-  } else if (!ownershipLostBeforeD4 && factsBlock.trim()) {
+  if (!ownershipLostBeforeD4 && factsBlock.trim()) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       try {
         const workId = cognitiveWorkMeta?.workId ?? null;

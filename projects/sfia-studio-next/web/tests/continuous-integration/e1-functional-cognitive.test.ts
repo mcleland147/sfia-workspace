@@ -3,12 +3,16 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   humanDecisions,
+  conversationTurnCommands,
   importedSourceMessageLinks,
+  importedSourceUploads,
   importedSources,
   knowledgeAcquis,
+  messages,
   pilots,
   preparations,
 } from "@/db/schema";
+import { turnRaceHooks } from "@/domains/conversation/turn-command";
 import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
 import type { NoraGenerateInput, NoraGenerateResult } from "@/domains/conversation/nora-adapter";
 import { postUserMessageAndNora } from "@/domains/conversation/service";
@@ -603,5 +607,98 @@ describe("E1 functional and cognitive correction", () => {
           replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
       }),
     ).rejects.toThrow(/plus disponible|introuvable/i);
+  });
+
+  it("F12 rolls back reservation and source admission together, then replays without duplication", async () => {
+    const owner = await pilot("Pilote F12d");
+    const { prep } = await seedProject(owner, "Projet F12d");
+    const sessionId = newId("sess");
+    const staged = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: prep.id,
+      sessionId,
+      filename: "admission-synthetique.txt",
+      bytes: Buffer.from("Admission synthetique.", "utf8"),
+    });
+    await postUserMessageAndNora(owner, prep.id, "", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [staged.uploadId],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Accuser", replyDraft: "Pièce reçue." })),
+    });
+    await drainImportedSourceJobs();
+    const source = (await listImportedSources(owner, prep.id))[0]!;
+    const failKey = newId("turn");
+    let providerCalled = false;
+    turnRaceHooks.afterReserveBeforeAdmit = async () => {
+      throw new Error("INJECTED_ADMISSION_FAILURE");
+    };
+    try {
+      await expect(
+        postUserMessageAndNora(owner, prep.id, "Référence après réservation", {
+          clientTurnKey: failKey,
+          referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+          generateReply: async (input) => {
+            providerCalled = true;
+            return replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" }));
+          },
+        }),
+      ).rejects.toThrow(/INJECTED_ADMISSION_FAILURE/);
+    } finally {
+      delete turnRaceHooks.afterReserveBeforeAdmit;
+    }
+    expect(providerCalled).toBe(false);
+    const failedCommands = await db
+      .select()
+      .from(conversationTurnCommands)
+      .where(eq(conversationTurnCommands.clientTurnKey, failKey));
+    expect(failedCommands).toHaveLength(0);
+    const failedMessages = await db.select().from(messages).where(eq(messages.content, "Référence après réservation"));
+    expect(failedMessages).toHaveLength(0);
+    const linksAfterFail = await db
+      .select()
+      .from(importedSourceMessageLinks)
+      .where(eq(importedSourceMessageLinks.sourceId, source.id));
+    const linksBeforeReplay = linksAfterFail.length;
+
+    const replayKey = newId("turn");
+    const first = await postUserMessageAndNora(owner, prep.id, "Référence atomique", {
+      clientTurnKey: replayKey,
+      referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Réf", replyDraft: "Référence admise." })),
+    });
+    expect(first.status).toBe("COMPLETE");
+    expect(first.userMessageId).toBeTruthy();
+    const replay = await postUserMessageAndNora(owner, prep.id, "Référence atomique", {
+      clientTurnKey: replayKey,
+      referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Réf", replyDraft: "ne doit pas repartir" })),
+    });
+    expect(replay.idempotentReplay).toBe(true);
+    await expect(
+      postUserMessageAndNora(owner, prep.id, "Contenu incompatible", {
+        clientTurnKey: replayKey,
+        referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/payload|divergent|conflit/i);
+    const links = await db
+      .select()
+      .from(importedSourceMessageLinks)
+      .where(eq(importedSourceMessageLinks.sourceId, source.id));
+    expect(links.length).toBe(linksBeforeReplay + 1);
+    const commands = await db
+      .select()
+      .from(conversationTurnCommands)
+      .where(eq(conversationTurnCommands.clientTurnKey, replayKey));
+    expect(commands).toHaveLength(1);
+    const upload = (
+      await db.select().from(importedSourceUploads).where(eq(importedSourceUploads.id, staged.uploadId))
+    )[0];
+    expect(upload?.status).toBe("CONSUMED");
   });
 });
