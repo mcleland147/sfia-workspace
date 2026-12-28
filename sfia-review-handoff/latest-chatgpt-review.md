@@ -1,20 +1,18 @@
-# Review Pack FULL — ML5 E1 macro-lot correctif UX/UI
+# Review Pack FULL — ML5 E1 reprise corrective UX/UI après revue visuelle FAIL
 
-Date : 2026-12-28T11:29:37+01:00
+Date : 2026-12-28T13:06:06+01:00
 Cycle : C08 Delivery / implémentation
-Supports : C09, C10, C12, C15
+Supports : C04, C09, C10, C12, C15
 Profil : Critical
-Typologie : EVOL
+Typologie : INC + EVOL
 Branche : fix/next-ml5-consolidation-e1-a
-HEAD initial : 96bb2561134b3c495fd9ddb41c5246d95ba1fa42
-HEAD final : ee40a198992427085f6dafd2a398f08f777ef544
-Commit code livré : 27287599c144ea0687671778034f62ceb56686b0
-Arbre Git code : 765a35ed9335f2b9331f72dd4a4984cb3eba97dd
-Arbre web servi : bae79e330c9365cafebe9f440771d232fb9845a3
+HEAD initial : ee40a198992427085f6dafd2a398f08f777ef544
+HEAD final : c9cfc3abc3c11734dd20946a30c87095586b8e54
+Commit code livré : 04d5562244d28786e5c50b02aa9c8c2e3720b8ff
+Arbre web servi : 1d81f4fa4a3147a9ad6f8cb7a98a844b19fea178
 Base origin/main : dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de
-Branche documentaire E : docs/next-ml5-consolidation-e @ f50f00963e781ef22833758d3eedcd533e831573
-Handoff précédent : c621cd3b7c38cd830eee4230523cba293b4619ba
-Blob handoff précédent : 6556f9c1b3ff8c5adcc216c87056b5da9fc4159c
+Branche documentaire E : docs/next-ml5-consolidation-e @ 26b9099721bed8bbde9e73e5c7269830fc8fb9ef
+Handoff précédent : 7a950429732c4252462f212ed7a2b562a27ca461
 
 ## Verdict proposé
 
@@ -37,444 +35,176 @@ NOT ADOPTED.
 
 - Worktree /Users/morris/Projects/sfia-wt-next-ml5-e1-a
 - Branche fix/next-ml5-consolidation-e1-a
-- HEAD 96bb2561134b3c495fd9ddb41c5246d95ba1fa42
-- Arbre 998ddb58840895d0a0efa4d1300c3d084ebb3440
-- Arbre web 82fd9f420a10be12ab811cc1450d5993e682d424
+- HEAD ee40a198992427085f6dafd2a398f08f777ef544 = origin
 - origin/main dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de
-- Worktree propre hors .tmp-sfia-review/
-- Fetch effectué, identités distantes alignées
+- arbre web bae79e330c9365cafebe9f440771d232fb9845a3
+- docs 26b9099721bed8bbde9e73e5c7269830fc8fb9ef, blobs 7eaaf770 / c13e6065
+- handoff 7a950429732c4252462f212ed7a2b562a27ca461
+- worktree propre hors .tmp-sfia-review/
+- DEV :3100 build cjwqSZYjwCMOQRFKkule8, RECETTE :3200 build 3eXXIAQy4zg-DT1Zi_7RM, schéma 035
 
-## Sources lues
+## Sources consultées
 
-- method/sfia-fast-track et template SFIA v2.6
-- governance/SEF.md, roadmap, ENV-01 blob 5d5fa3e50b10060bf9161bac5d22e6650819c477, product-versioning blob 8bc93e0fafac0f981c446e978a37f5f93d183875
-- architecture-technique/e1-continuite-cognitive-as-built.md
-- construction/delivery-history.md
-- docs/next-ml5-consolidation-e @ f50f0096 : dossier-architecture.md blob f7a81fa53c83166e3216d105611ba3e934c93b2e, suivi-travaux.md blob 1e0d24a2f3e7f0bcc42e76248c470306ccc128d3, §§4.5.2, 4.5.3, 4.8, 5.1, NEXT
-- Review Handoff précédent c621cd3b blob 6556f9c1
-- Code candidat : LibraryTabs, ImportedSourcesLibrary, NoraSharedComposer, NoraConversation, PreparationConversation, pages SAS/Travail, imported-source-client, thread-recovery, imported-sources service/turn-binding, conversation service/turn-command, preview/original routes
+Méthode SFIA v2.6, gouvernance Next, décisions applicables, dossier E §3.2.1 blob 7eaaf770, suivi §§4.5.2/4.8/4.9/5.1 blob c13e6065, illustrations e1-bibliotheque-liste.svg, e1-bibliotheque-lecture.svg, e1-pieces-compositeur-fil.svg visualisées, handoff précédent, ProjectJournal, GitRepositoriesSurface, DocumentSurfaces, NoraSharedComposer, tokens.css, PersonalPortfolio menu.
 
-## Diagnostic résiduel
+## Diagnostic
 
-### E-ANO-014.b
-Le candidat précédent capturait le payload, mais le SAS ne restaurait pas après rechargement la clé et le payload soumis. Le brouillon pouvait revenir vide. Travail restaurait la clé avec une identité incomplète (`pending.content` au lieu de l'identité composite). Correction : restauration locale du pending capturé, conservation de `clientTurnKey`, uploads, références et empreintes, distinction rejeu / nouvelle intention, rejeu HTTP limité à `sourceId` + `expectedSha256`.
+Le candidat 27287599c passait CI et navigateur, mais la revue visuelle Morris a constaté : onglets peu distincts hors Journal, liste de textes, lecteur non aligné Sources Git, Markdown avec marqueurs [Ligne n], menu ⋯ inutilisable, chips Image · IMAGE. Causes : variables --journal-* hors contexte, .doc-card-list posé sur le bouton, lecture cognitive servie au lecteur humain, menu dans un conteneur overflow, chips non unifiées.
 
-### E-ANO-013.a
-Lorsque la continuation échouait, le tour pouvait rester UNKNOWN avec `restitutionPending`, tout en conservant le corps primaire contradictoire. Correction : si l'effet n'est pas confirmé et que la continuation est requise, le corps visible reprend `pilotFacingApplicativeFacts`. La projection expose `applicativeFacts` pour le rechargement. Pas de regex sémantique.
+## Mapping de réemploi
 
-### E-ANO-014.c
-Architecture d'admission non rouverte. Oracles PG précédents conservés.
+| Surface cible | Référence | Réemploi | Adaptation |
+| --- | --- | --- | --- |
+| Onglets | ProjectJournal journal-tabs/journal-tab | classes Journal | tokens --journal-* définis sur .document-library ; soulignement 100% |
+| Liste fermée | DocumentSurfaces doc-card-list/doc-card | structure liste/élément | pictogramme, type, taille, statut, menu |
+| Liste/lecteur ouvert | GitRepositoriesSurface git-split / git-tree-panel / git-preview-panel | panneaux et SafeMarkdown | grille 30/70, lignes compactes git-tree-row |
+| Menu | PersonalPortfolio menu fixe, Escape, focus | conventions overlay | overlay fixed, cible de ligne |
+| Markdown | SafeMarkdown Sources Git | rendu sûr | contenu original via view=consultation |
+| Pièces | NoraSharedComposer / conversations | compositeur partagé | ImportedSourceChip commun |
 
-## Contrat visuel produit avant code
+## Changements
 
-# Contrat visuel synthétique — E1 UX/UI documentaire
+- LibraryTabs et tokens Journal hors contexte journal.
+- Bibliothèque fermée pleine largeur, ouverte 30/70, fermeture X.
+- Consultation originale Markdown/texte sans [Ligne n] ; lecture Nora inchangée.
+- Menu ⋯ fixed, Escape, clic extérieur, cible indépendante du lecteur.
+- Suppression confirmée nommant la cible.
+- Chips compactes SAS/Travail/fil, X seulement au brouillon.
+- SAS ?importedSource= ouvre la bibliothèque sans créer de projet.
+- Séquence de requête du lecteur ; métadonnées de reprise ; ACK limité aux pièces soumises.
+- Branches restitutionPending résiduelles reprennent les faits propriétaires.
 
-Produit avant le code UX. Aucune nouvelle maquette Figma. Réutilise le design system existant (`journal-tabs`, `doc-workspace-7030`, `fig-imported-uploads`, tokens Journal).
+## Preuves
 
-## Structure
-- Bibliothèque projet : onglets Documents Nora / Sources importées, même grammaire que le Journal.
-- État fermé : liste/grille pleine largeur.
-- État ouvert : liste ~30 % à gauche, visionneuse ~70 % à droite.
-- Compositeur SAS/Travail : chips communes pour uploads et références.
-- Fil : pièces envoyées consultables.
+- DET unit 9/9
+- PG E1 13/13 dont U06 consultation sans [Ligne
+- CI canonique 63/63
+- Navigateur 12/12 dont U01-U16
+- Captures internes synthétiques DEV : liste fermée, lecture ouverte, menu
+- LIVE / REAL métier NOT RUN
+- F05 PARTIAL historique
 
-## Composants réutilisés
-- `LibraryTabs`, `ImportedSourcesLibrary`, `NoraSharedComposer`, `NoraConversation`, `PreparationConversation`, `SafeMarkdown`.
+## U01-U16
 
-## Layout
-- Onglets avec soulignement actif Journal.
-- Fermeture X, défilements indépendants, sélection visible.
-- Responsive : sous 700 px, liste puis lecteur empilés.
+| ID | Résultat | Preuve |
+| --- | --- | --- |
+| U01 | PASS | styles calculés onglet actif, soulignement 3px |
+| U02 | PASS | quatre fichiers identifiés en liste fermée |
+| U03 | PASS | lecteur plus large que la liste |
+| U04 | PASS | fermeture, data-open=0, overflow <= 1 |
+| U05 | PARTIAL | bascule rapide A→B conserve l'identité ; inversion réseau retardée non rejouée après hang Playwright |
+| U06 | PASS | Markdown titres/liste/tableau/code, sans [Ligne |
+| U07 | PASS | PDF iframe, image, fallback Office |
+| U08 | PASS | menu visible, Escape |
+| U09 | PASS | Échanger depuis menu d'une source non ouverte |
+| U10 | PASS | brouillon conservé |
+| U11 | PASS | rechargement SAS/Travail existants |
+| U12 | PASS | chips sans Image · IMAGE |
+| U13 | PASS | consultation SAS ?importedSource= |
+| U14 | PASS | annulation puis suppression synthétique, absence après reload |
+| U15 | PASS | Journal et Sources Git joignables |
+| U16 | PARTIAL | chemins service corrigés ; pas de nouveau scénario navigateur d'échec de continuation |
 
-## Typographie et tokens
-- `--journal-ink`, `--journal-muted`, `--journal-accent`, `--journal-line`.
-- Cartes `doc-card-list`.
+## Identités livrées
 
-## États
-- Vide : « Aucune source importée. »
-- Chargement : statut de pièce.
-- Erreur / aperçu indisponible : « Aperçu non disponible » + téléchargement.
-- Suppression : confirmation, annulation.
+- DEV http://127.0.0.1:3100 build rjL5uLjrDQoP5aSPnwm6o digest 9ce010434b222ae42acac0fe8b6bc5da326d2201b57ed0a55f8bcd71ede69bed PID 79349
+- RECETTE http://127.0.0.1:3200 build Z_ZwYIfWwciiLCfDxJDoA worktree sfia-wt-recette-04d556224 PID 80701
+- SHA code servi 04d5562244d28786e5c50b02aa9c8c2e3720b8ff, arbre web 1d81f4fa4a3147a9ad6f8cb7a98a844b19fea178
+- HEAD documentaire de livraison c9cfc3abc3c11734dd20946a30c87095586b8e54
+- sauvegarde recette-pre-ml5-e1-visual-20261228T120342Z.dump SHA-256 ebbc2aeedee4e4b993d7f4b4781994c821fb60838d199743b371ac2ec644d50f
+- restore isolé 36/207/4/1281
+- schéma 035
 
-## Interactions
-- Ouvrir, télécharger, échanger avec Nora, supprimer.
-- Échanger : retour Travail, brouillon conservé, référence `sourceId` + `expectedSha256`, pas d'envoi auto.
-- Retrait compositeur ≠ suppression durable.
+## Réserves
 
-## Écarts connus
-- Pas d'aperçu Office fidèle : état honnête.
-- Revue visuelle Morris en RECETTE encore pending.
+- Revue visuelle Morris pending.
+- U05 inversion réseau retardée PARTIAL.
+- U16 navigateur PARTIAL.
+- F05 PARTIAL.
+- Pas de moteur Office.
+- Cookie same-host DEV/RECETTE réserve ENV-01 historique.
 
+## Décisions Morris restantes
 
-## Changements réalisés
+Revue visuelle RECETTE, qualification intégrée E1-REC-01..08, réception E1 distincte.
 
-- Restauration SAS/Travail du tour documentaire après rechargement
-- Restitution visible des faits applicatifs si continuation indisponible
-- Bibliothèque projet : onglets Journal, liste pleine largeur, split 30/70, fermeture X
-- Visionneuse PDF/image/Markdown/texte, fallback Office « Aperçu non disponible »
-- Actions ouvrir, télécharger, échanger avec Nora, supprimer avec confirmation
-- Chips compositeur et fil harmonisés
+## Fake / Real
 
-## Fichiers créés
+DET/PG/BROWSER prouvés sur fixtures synthétiques. LIVE Nora/OpenAI NOT RUN. REAL GitHub/Cursor NOT RUN.
 
-Aucun fichier de production créé. Contrat visuel local : `.tmp-sfia-review/visual-contract.md`.
+## Fichiers créés — contenu complet
 
-## Contenu complet — ImportedSourcesLibrary.tsx
+### projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourceChip.tsx
 
 ```tsx
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { SafeMarkdown } from "@/components/SafeMarkdown";
-
-type SourceItem = {
-  id: string;
-  originalFilename: string;
-  detectedFamily: string;
-  detectedMediaType: string;
-  byteSize: number;
-  userStatusLabel: string;
-  status: string;
-  createdAt: string;
-  contentSha256?: string;
-};
-
-function familyLabel(family: string) {
-  if (family === "IMAGE") return "Image";
-  if (family === "PDF") return "PDF";
-  if (family === "TEXT") return "Texte";
-  if (family === "WORD") return "Document";
-  if (family === "SPREADSHEET") return "Tableur";
-  if (family === "PRESENTATION") return "Présentation";
+export function importedSourceFamilyLabel(family?: string | null, filename?: string | null) {
+  const name = (filename ?? "").toLowerCase();
+  if (family === "IMAGE" || /\.(png|jpe?g|webp|gif)$/.test(name)) return "Image";
+  if (family === "PDF" || name.endsWith(".pdf")) return "PDF";
+  if (name.endsWith(".md") || name.endsWith(".markdown")) return "Markdown";
   return "Document";
 }
 
-function familyGlyph(family: string) {
-  if (family === "PDF") return "PDF";
+export function importedSourceFamilyGlyph(family?: string | null, filename?: string | null) {
+  const name = (filename ?? "").toLowerCase();
+  if (family === "PDF" || name.endsWith(".pdf")) return "PDF";
   if (family === "WORD") return "DOC";
   if (family === "SPREADSHEET") return "XLS";
   if (family === "PRESENTATION") return "PPT";
-  if (family === "IMAGE") return "IMG";
+  if (family === "IMAGE" || /\.(png|jpe?g|webp|gif)$/.test(name)) return "IMG";
+  if (name.endsWith(".md") || name.endsWith(".markdown")) return "MD";
   if (family === "TEXT") return "TXT";
-  return "FIC";
+  return "DOC";
 }
 
-function isMarkdown(source: SourceItem) {
-  return (
-    source.detectedMediaType.includes("markdown") ||
-    source.originalFilename.toLowerCase().endsWith(".md")
-  );
-}
-
-function isTextLike(source: SourceItem) {
-  return (
-    source.detectedFamily === "TEXT" ||
-    source.detectedMediaType.startsWith("text/") ||
-    isMarkdown(source)
-  );
-}
-
-function canPreviewOriginal(source: SourceItem) {
-  return source.detectedMediaType.startsWith("image/") || source.detectedMediaType === "application/pdf";
-}
-
-export function ImportedSourcesLibrary(props: {
-  preparationId: string;
-  initialSourceId?: string | null;
-  onExchangeWithNora?: (source: {
-    sourceId: string;
-    filename: string;
-    contentSha256: string;
-  }) => void;
+export function ImportedSourceChip(props: {
+  filename: string;
+  family?: string | null;
+  statusLabel?: string | null;
+  href?: string;
+  onRemove?: () => void;
+  removeLabel?: string;
+  testId?: string;
 }) {
-  const [sources, setSources] = useState<SourceItem[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [detail, setDetail] = useState<string>("");
-  const [detailError, setDetailError] = useState<string>("");
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [menuId, setMenuId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const selected = sources.find((s) => s.id === selectedId) ?? null;
-  const open = Boolean(selected);
-
-  async function reload() {
-    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources`);
-    if (!res.ok) {
-      setLoading(false);
-      return;
-    }
-    const body = (await res.json()) as { sources: SourceItem[] };
-    setSources(body.sources ?? []);
-    setLoading(false);
-  }
-
-  useEffect(() => {
-    void reload();
-    const timer = setInterval(() => void reload(), 4000);
-    return () => clearInterval(timer);
-  }, [props.preparationId]);
-
-  useEffect(() => {
-    if (props.initialSourceId) void openSource(props.initialSourceId);
-  }, [props.initialSourceId]);
-
-  async function openSource(id: string) {
-    setSelectedId(id);
-    setMenuId(null);
-    setZoom(1);
-    setDetail("");
-    setDetailError("");
-    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`);
-    if (!res.ok) {
-      setDetailError("Cette source n'est plus disponible.");
-      return;
-    }
-    const body = (await res.json()) as {
-      source?: SourceItem;
-      detail?: { page?: { excerpt?: string; text?: string }; message?: string };
-    };
-    if (body.source?.id && body.source.id !== id) {
-      setDetailError("La source affichée ne correspond pas à la sélection.");
-      return;
-    }
-    setDetail(
-      body.detail?.page?.text ||
-        body.detail?.page?.excerpt ||
-        body.detail?.message ||
-        "",
-    );
-  }
-
-  function closeViewer() {
-    setSelectedId(null);
-    setDetail("");
-    setDetailError("");
-    setConfirmId(null);
-    setMenuId(null);
-    setZoom(1);
-  }
-
-  async function retrySource(id: string) {
-    await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`, { method: "POST" });
-    await reload();
-    await openSource(id);
-  }
-
-  async function removeSource(id: string) {
-    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      setConfirmId(null);
-      if (selectedId === id) closeViewer();
-      await reload();
-    }
-  }
-
-  const preview = useMemo(() => {
-    if (!selected) return null;
-    if (detailError) {
-      return <p data-testid="imported-source-unavailable">{detailError}</p>;
-    }
-    if (canPreviewOriginal(selected)) {
-      if (selected.detectedMediaType.startsWith("image/")) {
-        return (
-          <img
-            data-testid="imported-source-image"
-            alt={selected.originalFilename}
-            src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
-            style={{ maxWidth: "100%", height: "auto", transform: `scale(${zoom})`, transformOrigin: "top left" }}
-          />
-        );
-      }
-      return (
-        <iframe
-          data-testid="imported-source-pdf"
-          title={`Aperçu ${selected.originalFilename}`}
-          src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
-          style={{ width: "100%", minHeight: 480, border: 0, transform: `scale(${zoom})`, transformOrigin: "top left" }}
-        />
-      );
-    }
-    if (isMarkdown(selected) && detail) {
-      return (
-        <div data-testid="imported-source-markdown">
-          <SafeMarkdown content={detail} />
-        </div>
-      );
-    }
-    if (isTextLike(selected) && detail) {
-      return (
-        <pre data-testid="imported-source-text" style={{ whiteSpace: "pre-wrap", overflowX: "auto" }}>
-          {detail}
-        </pre>
-      );
-    }
-    return (
-      <p data-testid="imported-source-preview-unavailable">
-        Aperçu non disponible
-      </p>
-    );
-  }, [detail, detailError, props.preparationId, selected, zoom]);
-
+  const name = props.filename.trim() || "Pièce jointe";
+  const body = (
+    <>
+      <span className="imported-source-chip-glyph" aria-hidden>
+        {importedSourceFamilyGlyph(props.family)}
+      </span>
+      <span className="imported-source-chip-body">
+        <span className="imported-source-chip-name">{name}</span>
+        <span className="imported-source-chip-meta">
+          {importedSourceFamilyLabel(props.family)}
+          {props.statusLabel ? ` · ${props.statusLabel}` : ""}
+        </span>
+      </span>
+    </>
+  );
   return (
-    <div
-      className={`imported-library${open ? " is-open" : " is-closed"}`}
-      data-testid="imported-sources-library"
-      data-open={open ? "1" : "0"}
-    >
-      <div className="imported-library-list" data-testid="imported-sources-list">
-        {loading ? <p>Chargement des sources…</p> : null}
-        {!loading && sources.length === 0 ? (
-          <p data-testid="imported-sources-empty">Aucune source importée.</p>
-        ) : (
-          sources.map((source) => (
-            <div
-              key={source.id}
-              className={`imported-library-card${selectedId === source.id ? " is-selected" : ""}`}
-            >
-              <button
-                type="button"
-                className="doc-card-list"
-                data-testid={`imported-source-card-${source.id}`}
-                aria-pressed={selectedId === source.id}
-                onClick={() => void openSource(source.id)}
-              >
-                <span aria-label={source.detectedFamily}>{familyGlyph(source.detectedFamily)}</span>
-                <span>{source.originalFilename}</span>
-                <span>{familyLabel(source.detectedFamily)}</span>
-                <span>{source.userStatusLabel}</span>
-              </button>
-              <button
-                type="button"
-                data-testid={`imported-source-menu-${source.id}`}
-                aria-label={`Actions ${source.originalFilename}`}
-                onClick={() => setMenuId((cur) => (cur === source.id ? null : source.id))}
-              >
-                ⋯
-              </button>
-              {menuId === source.id ? (
-                <div className="imported-library-menu" data-testid={`imported-source-actions-${source.id}`}>
-                  <button type="button" onClick={() => void openSource(source.id)}>
-                    Ouvrir
-                  </button>
-                  <a href={`/api/preparations/${props.preparationId}/imported-sources/${source.id}/original`}>
-                    Télécharger l&apos;original
-                  </a>
-                  {props.onExchangeWithNora ? (
-                    <button
-                      type="button"
-                      data-testid="imported-source-exchange-nora"
-                      onClick={() =>
-                        props.onExchangeWithNora?.({
-                          sourceId: source.id,
-                          filename: source.originalFilename,
-                          contentSha256: source.contentSha256 ?? "",
-                        })
-                      }
-                    >
-                      Échanger avec Nora
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    data-testid="imported-source-delete"
-                    onClick={() => setConfirmId(source.id)}
-                  >
-                    Supprimer
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          ))
-        )}
-      </div>
-      {open && selected ? (
-        <section className="imported-library-viewer" data-testid="imported-source-detail">
-          <header className="imported-library-viewer-bar">
-            <h2>{selected.originalFilename}</h2>
-            <p>
-              {familyLabel(selected.detectedFamily)} · {selected.userStatusLabel}
-            </p>
-            <div className="imported-library-viewer-tools">
-              {canPreviewOriginal(selected) ? (
-                <>
-                  <button type="button" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}>
-                    Zoom −
-                  </button>
-                  <button type="button" onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}>
-                    Zoom +
-                  </button>
-                </>
-              ) : null}
-              <a href={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/original`}>
-                Télécharger l&apos;original
-              </a>
-              {props.onExchangeWithNora ? (
-                <button
-                  type="button"
-                  data-testid="imported-source-exchange-nora"
-                  onClick={() =>
-                    props.onExchangeWithNora?.({
-                      sourceId: selected.id,
-                      filename: selected.originalFilename,
-                      contentSha256: selected.contentSha256 ?? "",
-                    })
-                  }
-                >
-                  Échanger avec Nora
-                </button>
-              ) : null}
-              <button
-                type="button"
-                data-testid="imported-source-close"
-                aria-label="Fermer la visionneuse"
-                onClick={closeViewer}
-              >
-                X
-              </button>
-            </div>
-          </header>
-          <div className="imported-library-viewer-body">{preview}</div>
-          {selected.status === "FAILED" ? (
-            <button type="button" data-testid="imported-source-retry" onClick={() => void retrySource(selected.id)}>
-              Reprendre l&apos;extraction
-            </button>
-          ) : null}
-          {confirmId === selected.id ? (
-            <div data-testid="imported-source-delete-confirm">
-              <p>
-                Cette suppression est définitive. Le fichier ne pourra plus être lu, téléchargé ni réutilisé.
-                Les documents Nora, sujets et décisions déjà produits restent inchangés.
-              </p>
-              <button type="button" onClick={() => void removeSource(selected.id)}>
-                Supprimer définitivement
-              </button>
-              <button type="button" onClick={() => setConfirmId(null)}>
-                Annuler
-              </button>
-            </div>
-          ) : (
-            <button type="button" data-testid="imported-source-delete" onClick={() => setConfirmId(selected.id)}>
-              Supprimer
-            </button>
-          )}
-        </section>
-      ) : null}
-      {confirmId && !open ? (
-        <div data-testid="imported-source-delete-confirm">
-          <p>
-            Cette suppression est définitive. Le fichier ne pourra plus être lu, téléchargé ni réutilisé.
-            Les documents Nora, sujets et décisions déjà produits restent inchangés.
-          </p>
-          <button type="button" onClick={() => void removeSource(confirmId)}>
-            Supprimer définitivement
-          </button>
-          <button type="button" onClick={() => setConfirmId(null)}>
-            Annuler
-          </button>
-        </div>
+    <div className="imported-source-chip" data-testid={props.testId}>
+      {props.href ? (
+        <a className="imported-source-chip-main" href={props.href}>
+          {body}
+        </a>
+      ) : (
+        <div className="imported-source-chip-main">{body}</div>
+      )}
+      {props.onRemove ? (
+        <button
+          type="button"
+          className="imported-source-chip-remove"
+          onClick={props.onRemove}
+          aria-label={props.removeLabel ?? `Retirer ${name}`}
+        >
+          ×
+        </button>
+      ) : props.href ? (
+        <span className="imported-source-chip-open" aria-hidden>
+          ↗
+        </span>
       ) : null}
     </div>
   );
@@ -482,1019 +212,1412 @@ export function ImportedSourcesLibrary(props: {
 
 ```
 
-## Diff utile du commit code 27287599c
+## Diffs complets des fichiers modifiés
+
+### projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md
 
 ```diff
 diff --git a/projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md b/projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md
-index 84943ee9a..a1df2acab 100644
+index a1df2acab..e3cb7d5bb 100644
 --- a/projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md
 +++ b/projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md
-@@ -3,6 +3,12 @@
+@@ -3,6 +3,15 @@
  Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
  `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
-
-+## Macro-lot correctif E1 UX/UI (28/12/2026)
+ 
++## Reprise corrective UX/UI E1 après revue visuelle FAIL (28/12/2026)
 +
-+- Après rechargement, le SAS et Travail restaurent le payload capturé, la clé de tour, les uploads et les références avec leurs empreintes. Un brouillon différent n'est pas substitué au tour soumis. Le rejeu HTTP n'envoie que `sourceId` et `expectedSha256`.
-+- Si la continuation cognitive échoue alors qu'un effet n'est pas confirmé, le corps visible reprend les faits applicatifs du propriétaire. `restitutionPending` reste vrai et le tour n'est pas COMPLETE. Les faits restent consultables après rechargement via la projection du tour.
-+- La bibliothèque projet distingue l'état fermé pleine largeur et l'état ouvert liste/visionneuse. PDF, image, Markdown et texte ont un rendu adapté. Word, tableur et présentation affichent « Aperçu non disponible » avec téléchargement de l'original. La suppression durable demande une confirmation. « Échanger avec Nora » revient au Travail, conserve le brouillon et référence la source sans envoi automatique.
++- Les onglets de bibliothèque réemploient `journal-tabs` / `journal-tab` et définissent les tokens `--journal-*` dans `.document-library`, hors du seul contexte Journal.
++- Sans document ouvert, les sources sont une liste verticale de cartes Studio (`doc-card-list` / `doc-card`) avec pictogramme, nom, type, taille, statut et menu ⋯. Avec document ouvert, la disposition reprend les panneaux Sources Git en grille 30/70, avec fermeture X.
++- La visionneuse Markdown/texte lit le contenu original autorisé via `view=consultation`. Les marqueurs cognitifs `[Ligne n]` restent réservés à la lecture Nora. PDF et image conservent l'aperçu de l'original. Office sans capacité locale affiche « Aperçu non disponible ».
++- Le menu ⋯ est un overlay fixe, fermé par Escape et clic extérieur, et cible la source de la ligne, indépendamment du document ouvert. La confirmation de suppression nomme cette cible.
++- Les pièces du compositeur et du fil utilisent une carte compacte commune : pictogramme, nom, type une seule fois, X seulement avant envoi.
++- Une réponse de consultation obsolète est ignorée si la sélection a changé. Les métadonnées de pièces sont persistées pour la reprise. Les branches résiduelles `restitutionPending` reprennent les faits propriétaires lorsqu'une continuation est encore requise.
 +
- ## Consolidation technique finale E1 (28/12/2026)
+ ## Macro-lot correctif E1 UX/UI (28/12/2026)
+ 
+ - Après rechargement, le SAS et Travail restaurent le payload capturé, la clé de tour, les uploads et les références avec leurs empreintes. Un brouillon différent n'est pas substitué au tour soumis. Le rejeu HTTP n'envoie que `sourceId` et `expectedSha256`.
 
- - Le pending de reprise conserve le payload soumis : texte, `clientTurnKey`, uploads, références et empreintes SHA-256, ainsi que les autres paramètres applicatifs du tour. Un pending ancien sans payload capturé n'est jamais rejoué en texte seul.
+```
+
+### projects/sfia-studio-next/construction/delivery-history.md
+
+```diff
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 69725c13f..750315a34 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,4 +1,8 @@
+-## ÉTAT COURANT — 28/12/2026 — macro-lot correctif E1 UX/UI
++## ÉTAT COURANT — 28/12/2026 — reprise corrective UX/UI E1 après revue visuelle FAIL
++
++MACRO-LOT E1 NOT ACCEPTED. Réemploi Journal / Sources Git / cartes Documents / chips compactes. Candidat code `04d5562244d28786e5c50b02aa9c8c2e3720b8ff`, arbre web `1d81f4fa4a3147a9ad6f8cb7a98a844b19fea178`. DEV `http://127.0.0.1:3100` build `rjL5uLjrDQoP5aSPnwm6o`, digest `9ce010434b222ae42acac0fe8b6bc5da326d2201b57ed0a55f8bcd71ede69bed`. RECETTE `http://127.0.0.1:3200` build `Z_ZwYIfWwciiLCfDxJDoA`, worktree `sfia-wt-recette-04d556224`, PID 80701. Schéma 035 inchangé. CI 63/63, navigateur 12/12. Sauvegarde RECETTE `recette-pre-ml5-e1-visual-20261228T120342Z.dump` SHA-256 `ebbc2aeedee4e4b993d7f4b4781994c821fb60838d199743b371ac2ec644d50f`, restore isolé vérifié, compteurs 36/207/4/1281 conservés. LIVE métier NOT RUN. Revue visuelle Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
++
++## ÉTAT PRÉCÉDENT — 28/12/2026 — macro-lot correctif E1 UX/UI
+ 
+ MACRO-LOT E1 NOT ACCEPTED. Seuil résiduel E-ANO-014.b / 013.a puis expérience documentaire E-ANO-014/015/016/017. Candidat code `27287599c144ea0687671778034f62ceb56686b0`, arbre web `bae79e330c9365cafebe9f440771d232fb9845a3`. DEV `http://127.0.0.1:3100` build `cjwqSZYjwCMOQRFKkule8`, digest `431637dd31f5bc33b74f268d3a9ce5c7ab8132ee20357d6405fa2c6a5d1d4e55`. RECETTE `http://127.0.0.1:3200` build `3eXXIAQy4zg-DT1Zi_7RM`, worktree `sfia-wt-recette-27287599c`, PID 10672. Schéma 035 inchangé. CI 62/62, navigateur 11/11. Sauvegarde RECETTE `recette-pre-ml5-e1-ux-20261228T102649Z.dump` SHA-256 `b7e6d056503006532f43f833e7a6b9000cb896675f3d6a37df21cf26cc52ed47`, restore isolé vérifié, compteurs 36/207/4/1281 conservés. LIVE métier NOT RUN. Revue visuelle Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+ 
+
+```
+
+### projects/sfia-studio-next/web/playwright.continuous-integration.config.ts
+
+```diff
+diff --git a/projects/sfia-studio-next/web/playwright.continuous-integration.config.ts b/projects/sfia-studio-next/web/playwright.continuous-integration.config.ts
+index 921fa066f..af792bdb9 100644
+--- a/projects/sfia-studio-next/web/playwright.continuous-integration.config.ts
++++ b/projects/sfia-studio-next/web/playwright.continuous-integration.config.ts
+@@ -38,6 +38,7 @@ export default defineConfig({
+       "GITHUB_CLIENT_SECRET=",
+       "BETTER_AUTH_SECRET=synthetic-ci-better-auth-not-a-secret",
+       "BETTER_AUTH_URL=http://127.0.0.1:3310",
++      "SFIA_EXTRACTION_CONTAINER=sfia-next-extraction-ci",
+       "npx", "next", "start", "-H", "127.0.0.1", "-p", String(port),
+     ].join(" "),
+     url: `http://127.0.0.1:${port}/login`,
+
+```
+
+### projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/[sourceId]/route.ts
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/[sourceId]/route.ts b/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/[sourceId]/route.ts
+index d5d229a6d..3a51db1b2 100644
+--- a/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/[sourceId]/route.ts
++++ b/projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/[sourceId]/route.ts
+@@ -15,6 +15,18 @@ export async function GET(
+     const session = await requireStudioSession();
+     const { preparationId, sourceId } = await ctx.params;
+     const url = new URL(req.url);
++    const { getImportedSourceForScope, readImportedSourceConsultation } = await import(
++      "@/domains/imported-sources/service"
++    );
++    const source = await getImportedSourceForScope(session.pilotId, preparationId, sourceId);
++    if (url.searchParams.get("view") === "consultation") {
++      const consultation = await readImportedSourceConsultation(
++        session.pilotId,
++        preparationId,
++        sourceId,
++      );
++      return NextResponse.json({ source, consultation });
++    }
+     const detail = await readImportedSourceText({
+       pilotId: session.pilotId,
+       preparationId,
+@@ -22,8 +34,6 @@ export async function GET(
+       charOffset: Number(url.searchParams.get("charOffset") ?? 0),
+       maxChars: Number(url.searchParams.get("maxChars") ?? 64_000),
+     });
+-    const { getImportedSourceForScope } = await import("@/domains/imported-sources/service");
+-    const source = await getImportedSourceForScope(session.pilotId, preparationId, sourceId);
+     return NextResponse.json({ source, detail });
+   } catch (e) {
+     const mapped = studioErrorResponse(e);
+
+```
+
+### projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
+
+```diff
 diff --git a/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx b/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
-index 182f80b06..854d8d862 100644
+index 854d8d862..311faf614 100644
 --- a/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
 +++ b/projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
-@@ -12,6 +12,7 @@ import {
-   peekReferencedImportedSources,
+@@ -13,8 +13,10 @@ import {
    admissionFromHttpResponse,
    prepPendingStorageKey,
-+  restorePendingComposerPayload,
+   restorePendingComposerPayload,
++  readComposerUploads,
    type ComposerAdmissionResult,
  } from "@/components/figma/imported-source-client";
++import { ImportedSourcesLibrary } from "@/components/imported-sources/ImportedSourcesLibrary";
  import { type ThreadPendingTurn } from "@/domains/pilotage/thread-recovery";
-@@ -403,7 +404,32 @@ export default function PreparationPage() {
-         pilotId: sessionPilotId,
-         preparationId,
-       });
--      if (record?.text && record.pilotId === sessionPilotId) {
-+      let restoredPending: ThreadPendingTurn | null = null;
-+      try {
-+        const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
-+        restoredPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
-+      } catch {
-+        restoredPending = null;
-+      }
-+      if (restoredPending?.payloadCaptured === true) {
-+        setDraft(restoredPending.content);
-+        restorePendingComposerPayload(preparationId, restoredPending);
-+        messageTurnKeyRef.current = {
-+          content:
-+            restoredPending.turnIdentity ||
-+            composerTurnIdentity({
-+              text: restoredPending.content,
-+              uploadIds: restoredPending.importedUploadIds ?? [],
-+              references: (restoredPending.referencedImportedSources ?? []).map((row) => ({
-+                sourceId: row.sourceId,
-+                contentSha256: row.expectedSha256,
-+              })),
-+            }),
-+          key: restoredPending.clientTurnKey,
-+        };
-+        window.dispatchEvent(new Event("sfia-restore-composer-payload"));
-+        window.dispatchEvent(new Event("sfia-reference-imported-source"));
-+      } else if (record?.text && record.pilotId === sessionPilotId) {
+ import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
+ import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
+@@ -124,7 +126,9 @@ export default function PreparationPage() {
+   const [liveActivityStartedAt, setLiveActivityStartedAt] = useState<string | null>(null);
+   const [liveActivityClosedAt, setLiveActivityClosedAt] = useState<string | null>(null);
+   const [liveActivityIncomplete, setLiveActivityIncomplete] = useState(false);
+-  const [surface, setSurface] = useState<Surface>("travail");
++  const [surface, setSurface] = useState<Surface>(
++    searchParams.get("importedSource") ? "document" : "travail",
++  );
+   const [inspectDocId, setInspectDocId] = useState<string | null>(null);
+   const [diffText, setDiffText] = useState("");
+   const [splitSubjectId, setSplitSubjectId] = useState<string | null>(null);
+@@ -372,6 +376,11 @@ export default function PreparationPage() {
+   }, [preparationId]);
+ 
+   function persistPrepDraft(text: string) {
++    try {
++      sessionStorage.setItem(`sfia.prep.draft-fallback:${preparationId}`, text);
++    } catch {
++      /* local draft aid only */
++    }
+     if (!pilotId) return;
+     draftVersionRef.current += 1;
+     const prior = readPrepComposerDraft({ pilotId, preparationId });
+@@ -411,7 +420,7 @@ export default function PreparationPage() {
+       } catch {
+         restoredPending = null;
+       }
+-      if (restoredPending?.payloadCaptured === true) {
++      if (restoredPending?.payloadCaptured === true && restoredPending.content != null) {
+         setDraft(restoredPending.content);
+         restorePendingComposerPayload(preparationId, restoredPending);
+         messageTurnKeyRef.current = {
+@@ -432,7 +441,7 @@ export default function PreparationPage() {
+       } else if (record?.text && record.pilotId === sessionPilotId) {
          setDraft(record.text);
          draftVersionRef.current = record.version;
-       } else {
-@@ -411,8 +437,19 @@ export default function PreparationPage() {
+-      } else {
++      } else if (!sessionStorage.getItem(prepPendingStorageKey(preparationId))) {
+         setDraft("");
          draftVersionRef.current = 0;
        }
-     } else {
--      setDraft("");
--      draftVersionRef.current = 0;
-+      try {
-+        const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
-+        const restoredPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
-+        if (restoredPending?.payloadCaptured === true) {
-+          setDraft(restoredPending.content);
-+        } else {
-+          setDraft("");
-+          draftVersionRef.current = 0;
-+        }
-+      } catch {
-+        setDraft("");
-+        draftVersionRef.current = 0;
-+      }
+@@ -499,7 +508,7 @@ export default function PreparationPage() {
+       if (!rawPending) return;
+       const restoredPending = JSON.parse(rawPending) as ThreadPendingTurn;
+       if (restoredPending.payloadCaptured !== true) return;
+-      setDraft(restoredPending.content);
++      setDraft(restoredPending.content || sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`) || "");
+       restorePendingComposerPayload(preparationId, restoredPending);
+       messageTurnKeyRef.current = {
+         content:
+@@ -521,6 +530,17 @@ export default function PreparationPage() {
      }
-     setMessages(j.messages ?? []);
-     setDocs(j.documents ?? []);
-@@ -456,6 +493,34 @@ export default function PreparationPage() {
-     // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [preparationId]);
-
+ 
 +  useEffect(() => {
 +    try {
-+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
-+      if (!rawPending) return;
-+      const restoredPending = JSON.parse(rawPending) as ThreadPendingTurn;
-+      if (restoredPending.payloadCaptured !== true) return;
-+      setDraft(restoredPending.content);
-+      restorePendingComposerPayload(preparationId, restoredPending);
-+      messageTurnKeyRef.current = {
-+        content:
-+          restoredPending.turnIdentity ||
-+          composerTurnIdentity({
-+            text: restoredPending.content,
-+            uploadIds: restoredPending.importedUploadIds ?? [],
-+            references: (restoredPending.referencedImportedSources ?? []).map((row) => ({
-+              sourceId: row.sourceId,
-+              contentSha256: row.expectedSha256,
-+            })),
-+          }),
-+        key: restoredPending.clientTurnKey,
-+      };
-+      window.dispatchEvent(new Event("sfia-restore-composer-payload"));
-+      window.dispatchEvent(new Event("sfia-reference-imported-source"));
++      const pendingRaw = sessionStorage.getItem(prepPendingStorageKey(preparationId));
++      if (pendingRaw) return;
++      const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
++      if (fallback) setDraft(fallback);
 +    } catch {
-+      /* pending restore is local; durable truth stays on the server */
++      /* local draft aid only */
 +    }
 +  }, [preparationId]);
 +
    useEffect(() => {
      if (surface !== "travail") return;
      let cancelled = false;
-@@ -492,7 +557,7 @@ export default function PreparationPage() {
-           if (pendingRefs.length === 0 && (stored.referencedImportedSources?.length ?? 0) > 0) {
-             pendingRefs = (stored.referencedImportedSources ?? []).map((row) => ({
-               sourceId: row.sourceId,
--              filename: row.sourceId,
-+              filename: row.filename || row.sourceId,
-               contentSha256: row.expectedSha256,
-             }));
-           }
-@@ -512,12 +577,43 @@ export default function PreparationPage() {
-     setNoraActivity("preparing");
-     setLiveActivityEvents([]);
-     setLiveActivityHeadline("Nora prépare une réponse…");
--    const text = draft.trim();
--    const turnIdentity = composerTurnIdentity({
-+    let text = draft.trim();
-+    let turnIdentity = composerTurnIdentity({
-       text,
-       uploadIds: pendingUploads,
-       references: pendingRefs,
-     });
-+    try {
-+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
-+      if (rawPending) {
-+        const stored = JSON.parse(rawPending) as ThreadPendingTurn;
-+        if (stored.payloadCaptured === true) {
-+          const storedIdentity =
-+            stored.turnIdentity ||
-+            composerTurnIdentity({
-+              text: stored.content,
-+              uploadIds: stored.importedUploadIds ?? [],
-+              references: (stored.referencedImportedSources ?? []).map((row) => ({
-+                sourceId: row.sourceId,
-+                contentSha256: row.expectedSha256,
-+              })),
-+            });
-+          if (storedIdentity === turnIdentity) {
-+            text = stored.content;
-+            pendingUploads = stored.importedUploadIds ?? pendingUploads;
-+            pendingRefs = (stored.referencedImportedSources ?? []).map((row) => ({
-+              sourceId: row.sourceId,
-+              filename: row.filename || row.sourceId,
-+              contentSha256: row.expectedSha256,
-+            }));
-+            turnIdentity = storedIdentity;
-+            messageTurnKeyRef.current = { content: storedIdentity, key: stored.clientTurnKey };
-+          }
-+        }
-+      }
-+    } catch {
-+      /* replay uses the live composer payload only when no captured pending exists */
-+    }
-     if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== turnIdentity) {
-       messageTurnKeyRef.current = {
-         content: turnIdentity,
-@@ -531,17 +627,23 @@ export default function PreparationPage() {
-     const submittedUploads = [...pendingUploads];
-     const submittedRefs = pendingRefs
-       .filter((row) => row.sourceId && row.contentSha256)
--      .map((row) => ({ sourceId: row.sourceId, expectedSha256: row.contentSha256 }));
-+      .map((row) => ({
-+        sourceId: row.sourceId,
-+        expectedSha256: row.contentSha256,
-+        filename: row.filename,
-+      }));
-     const rememberPrepPending = () => {
-       const pending: ThreadPendingTurn = {
-         content: text,
-         clientTurnKey,
-         clientCommandKey: clientTurnKey,
+@@ -640,6 +660,14 @@ export default function PreparationPage() {
          payloadCaptured: true,
-+        turnIdentity,
+         turnIdentity,
          importedUploadIds: submittedUploads,
++        importedUploads: readComposerUploads(preparationId)
++          .filter((item) => item.uploadId && submittedUploads.includes(item.uploadId))
++          .map((item) => ({
++            uploadId: item.uploadId!,
++            filename: item.filename,
++            family: item.family,
++            byteSize: item.byteSize,
++          })),
          referencedImportedSources: submittedRefs,
        };
        sessionStorage.setItem(prepPendingStorageKey(preparationId), JSON.stringify(pending));
-+      persistPrepDraft(text);
-     };
-     // UAT-02 — message joins the sas thread immediately; composer stays until ACK.
-     const optimisticId = `local:${clientTurnKey}`;
-@@ -596,7 +698,10 @@ export default function PreparationPage() {
-           clientTurnKey,
-           correlationKey: clientTurnKey,
-           importedUploadIds: submittedUploads,
--          referencedImportedSources: submittedRefs,
-+          referencedImportedSources: submittedRefs.map((row) => ({
-+            sourceId: row.sourceId,
-+            expectedSha256: row.expectedSha256,
-+          })),
-         }),
-       });
-       let j: Record<string, unknown> = {};
+@@ -1323,7 +1351,14 @@ export default function PreparationPage() {
+         </div>
+       ) : null}
+ 
+-      {surface === "document" ? (
++      {surface === "document" && searchParams.get("importedSource") ? (
++        <ImportedSourcesLibrary
++          preparationId={preparationId}
++          initialSourceId={searchParams.get("importedSource")}
++        />
++      ) : null}
++
++      {surface === "document" && !searchParams.get("importedSource") ? (
+         <div className="fig-workspace-3" data-figma-frame="94:370">
+           <div className="space-y-2">
+             <DocumentLibrary
+
+```
+
+### projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
+
+```diff
 diff --git a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-index 9a4a59f4f..b0097324b 100644
+index b0097324b..8d42056aa 100644
 --- a/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
 +++ b/projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-@@ -14,6 +14,7 @@ import {
-   referencedImportedSourcesPayload,
+@@ -15,6 +15,7 @@ import {
    offerReferencedImportedSource,
    admissionFromHttpResponse,
-+  restorePendingComposerPayload,
+   restorePendingComposerPayload,
++  readComposerUploads,
    type ComposerAdmissionResult,
  } from "@/components/figma/imported-source-client";
  import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
-@@ -2833,8 +2834,24 @@ export default function ProjectPage() {
-       const pending = readPending();
-       if (pending) {
-         setUnresolvedPending(pending);
-+        const pendingPrepId = (j.preparation?.id as string | undefined) ?? null;
-+        if (pending.payloadCaptured === true && pendingPrepId) {
-+          restorePendingComposerPayload(pendingPrepId, pending);
-+          setDraft(pending.content);
-+          window.dispatchEvent(new Event("sfia-restore-composer-payload"));
-+          window.dispatchEvent(new Event("sfia-reference-imported-source"));
-+        }
-         messageTurnKeyRef.current = {
--          content: pending.content,
-+          content:
-+            pending.turnIdentity ||
-+            composerTurnIdentity({
-+              text: pending.content,
-+              uploadIds: pending.importedUploadIds ?? [],
-+              references: (pending.referencedImportedSources ?? []).map((row) => ({
-+                sourceId: row.sourceId,
-+                contentSha256: row.expectedSha256,
-+              })),
-+            }),
-           key: pending.clientTurnKey,
-         };
-         setPilotageStatus("Reprise en attente · tentative conservée");
-@@ -3415,8 +3432,13 @@ export default function ProjectPage() {
-       clientCommandKey,
-       ...pendingMeta,
+@@ -3434,6 +3435,14 @@ export default function ProjectPage() {
        payloadCaptured: true,
-+      turnIdentity,
+       turnIdentity,
        importedUploadIds: submittedUploads,
--      referencedImportedSources: submittedRefs,
-+      referencedImportedSources: peekReferencedImportedSources(preparationId).map((row) => ({
-+        sourceId: row.sourceId,
-+        expectedSha256: row.contentSha256,
-+        filename: row.filename,
-+      })),
-       unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey ?? null,
-       forceNewCognitiveWork: opts?.forceNewCognitiveWork === true,
-       cognitiveWorkId: opts?.cognitiveWorkId ?? null,
++      importedUploads: readComposerUploads(preparationId)
++        .filter((item) => item.uploadId && submittedUploads.includes(item.uploadId))
++        .map((item) => ({
++          uploadId: item.uploadId!,
++          filename: item.filename,
++          family: item.family,
++          byteSize: item.byteSize,
++        })),
+       referencedImportedSources: peekReferencedImportedSources(preparationId).map((row) => ({
+         sourceId: row.sourceId,
+         expectedSha256: row.contentSha256,
+
+```
+
+### projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
+
+```diff
 diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
-index 0ef037a85..159e13bce 100644
+index 159e13bce..e14e86406 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
 +++ b/projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
-@@ -297,6 +297,7 @@ export function NoraConversation(props: {
-                         >
-                           {source.filename}
-                         </a>
-+                        <span>{source.family === "IMAGE" ? "Image" : "Document"}</span>
-                         <span>{source.userStatusLabel}</span>
-                       </li>
-                     ))}
-@@ -386,9 +387,18 @@ export function NoraConversation(props: {
-               ) : null}
-               {proj?.restitutionPending ? (
-                 <div className="fig-alert" role="status" data-testid="nora-restitution-pending">
--                  {proj.contractPreparation?.recorded
--                    ? `Contrat enregistré${proj.contractPreparation.version != null ? `, version ${proj.contractPreparation.version}` : ""}${proj.contractPreparation.title ? ` — ${proj.contractPreparation.title}` : ""}. La réponse de Nora n'a pas intégré ce résultat.`
--                    : "La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange."}
-+                  <p>Restitution incomplète. Les faits applicatifs ci-dessous font autorité.</p>
-+                  {proj.applicativeFacts ? (
-+                    <pre className="whitespace-pre-wrap" data-testid="nora-applicative-facts">
-+                      {proj.applicativeFacts}
-+                    </pre>
-+                  ) : proj.contractPreparation?.recorded ? (
-+                    <p>
-+                      {`Contrat enregistré${proj.contractPreparation.version != null ? `, version ${proj.contractPreparation.version}` : ""}${proj.contractPreparation.title ? ` — ${proj.contractPreparation.title}` : ""}.`}
-+                    </p>
-+                  ) : (
-+                    <p>Le résultat réel de l&apos;opération n&apos;a pas pu être reformulé par Nora.</p>
-+                  )}
-                 </div>
-               ) : null}
-               </Fragment>
-diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
-index b629ea60c..1f74f3dc3 100644
---- a/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
-@@ -14,6 +14,8 @@ import {
- } from "@/components/figma/ComposerDictationControl";
- import {
-   composerScopeKey,
-+  persistComposerUploads,
-+  readComposerUploads,
-   readReferencedImportedSources,
-   setPendingImportedUploadIds,
-   writeReferencedImportedSources,
-@@ -59,7 +61,9 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
-   const [imeComposing, setImeComposing] = useState(false);
-   const [dictationActive, setDictationActive] = useState(false);
-   const [dictationErrorSlot, setDictationErrorSlot] = useState<HTMLDivElement | null>(null);
--  const [uploads, setUploads] = useState<ComposerImportedUpload[]>([]);
-+  const [uploads, setUploads] = useState<ComposerImportedUpload[]>(() =>
-+    readComposerUploads(composerScopeKey(props.preparationId, props.projectId)),
-+  );
-   const [referencedSources, setReferencedSources] = useState<ComposerReferencedImportedSource[]>([]);
-   const fileInputRef = useRef<HTMLInputElement | null>(null);
-   const scopeKey = composerScopeKey(props.preparationId, props.projectId);
-@@ -86,12 +90,23 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
-   }, [props.draft]);
-
-   useEffect(() => {
--    const sync = () => setReferencedSources(readReferencedImportedSources(scopeKey));
-+    const sync = () => {
-+      setReferencedSources(readReferencedImportedSources(scopeKey));
-+      setUploads(readComposerUploads(scopeKey));
-+    };
-     sync();
-     window.addEventListener("sfia-reference-imported-source", sync);
--    return () => window.removeEventListener("sfia-reference-imported-source", sync);
-+    window.addEventListener("sfia-restore-composer-payload", sync);
-+    return () => {
-+      window.removeEventListener("sfia-reference-imported-source", sync);
-+      window.removeEventListener("sfia-restore-composer-payload", sync);
-+    };
-   }, [scopeKey]);
-
-+  useEffect(() => {
-+    persistComposerUploads(scopeKey, uploads);
-+  }, [scopeKey, uploads]);
-+
-   const placeholder =
-     props.placeholder ??
-     (props.variant === "prep"
-@@ -171,9 +186,14 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
-       const admission = await props.onSend();
-       if (!admission || admission.status !== "ADMITTED") {
-         setReferencedSources(readReferencedImportedSources(scopeKey));
-+        setUploads(readComposerUploads(scopeKey));
-         return;
-       }
--      setUploads((prev) => prev.filter((item) => item.status !== "staged"));
-+      setUploads((prev) => {
-+        const next = prev.filter((item) => item.status !== "staged");
-+        persistComposerUploads(scopeKey, next);
-+        return next;
-+      });
-       setReferencedSources(readReferencedImportedSources(scopeKey));
-     } catch {
-       /* keep staged files and draft after a recoverable send failure */
-@@ -311,7 +331,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
-           {referencedSources.map((item) => (
-             <li key={item.sourceId} data-status="referenced">
-               <span>{item.filename}</span>
--              <span>Pièce existante</span>
-+              <span>Document · pièce existante</span>
-               <button
-                 type="button"
-                 onClick={() => {
-@@ -321,7 +341,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
-                 }}
-                 aria-label={`Retirer ${item.filename}`}
-               >
--                Retirer
-+                ×
-               </button>
-             </li>
-           ))}
-@@ -332,13 +352,23 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
-           {uploads.map((item) => (
-             <li key={item.localId} data-status={item.status}>
-               <span>{item.filename}</span>
--              <span>{item.status === "uploading" ? "Envoi…" : item.message || item.family || item.status}</span>
-+              <span>
-+                {item.family === "IMAGE" ? "Image" : "Document"}
-+                {" · "}
-+                {item.status === "uploading"
-+                  ? "Envoi…"
-+                  : item.status === "refused"
-+                    ? item.message || "Refusé"
-+                    : item.status === "error"
-+                      ? item.message || "Échec"
-+                      : item.message || item.family || "Prêt"}
-+              </span>
-               <button
-                 type="button"
-                 onClick={() => void removeUpload(item)}
-                 aria-label={`Retirer ${item.filename}`}
-               >
--                Retirer
-+                ×
-               </button>
-             </li>
-           ))}
-diff --git a/projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx b/projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx
-index 522cc5fff..aa7d847b3 100644
---- a/projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx
-@@ -141,7 +141,13 @@ export function PreparationConversation(props: {
+@@ -18,6 +18,7 @@ import { closedHistoryLabel, historyActivityLabel, NoraLiveActivity } from "@/co
+ import { drainActivityPages, mergeActivityEvents } from "@/domains/conversation/activity-client";
+ import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
+ import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
++import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
+ 
+ export type NoraMsg = {
+   id: string;
+@@ -291,14 +292,11 @@ export function NoraConversation(props: {
                    <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
                      {m.importedSources.map((source) => (
                        <li key={source.sourceId}>
--                        <span>{source.filename}</span>
-+                        <a
-+                          href={`?importedSource=${encodeURIComponent(source.sourceId)}`}
-+                          data-source-id={source.sourceId}
-+                        >
-+                          {source.filename}
-+                        </a>
-+                        <span>{source.family === "IMAGE" ? "Image" : "Document"}</span>
-                         <span>{source.userStatusLabel}</span>
+-                        <a
++                        <ImportedSourceChip
++                          filename={source.filename}
++                          family={source.family}
+                           href={`?surface=document&importedSource=${encodeURIComponent(source.sourceId)}`}
+-                          data-source-id={source.sourceId}
+-                        >
+-                          {source.filename}
+-                        </a>
+-                        <span>{source.family === "IMAGE" ? "Image" : "Document"}</span>
+-                        <span>{source.userStatusLabel}</span>
++                        />
                        </li>
                      ))}
+                   </ul>
+
+```
+
+### projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
+index 1f74f3dc3..64e7668ad 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
+@@ -23,6 +23,7 @@ import {
+   type ComposerImportedUpload,
+   type ComposerReferencedImportedSource,
+ } from "@/components/figma/imported-source-client";
++import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
+ 
+ export type NoraSharedComposerProps = {
+   draft: string;
+@@ -178,10 +179,9 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
+   }
+ 
+   async function emitSend() {
+-    setPendingImportedUploadIds(
+-      scopeKey,
+-      stagedUploads.map((item) => item.uploadId!).filter(Boolean),
+-    );
++    const submittedIds = stagedUploads.map((item) => item.uploadId!).filter(Boolean);
++    setPendingImportedUploadIds(scopeKey, submittedIds);
++    persistComposerUploads(scopeKey, uploads);
+     try {
+       const admission = await props.onSend();
+       if (!admission || admission.status !== "ADMITTED") {
+@@ -190,7 +190,8 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
+         return;
+       }
+       setUploads((prev) => {
+-        const next = prev.filter((item) => item.status !== "staged");
++        const submitted = new Set(submittedIds);
++        const next = prev.filter((item) => !item.uploadId || !submitted.has(item.uploadId));
+         persistComposerUploads(scopeKey, next);
+         return next;
+       });
+@@ -330,19 +331,15 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
+         <ul className="fig-imported-uploads" data-testid="composer-referenced-sources">
+           {referencedSources.map((item) => (
+             <li key={item.sourceId} data-status="referenced">
+-              <span>{item.filename}</span>
+-              <span>Document · pièce existante</span>
+-              <button
+-                type="button"
+-                onClick={() => {
++              <ImportedSourceChip
++                filename={item.filename}
++                family={/\.(png|jpe?g|webp|gif)$/i.test(item.filename) ? "IMAGE" : "TEXT"}
++                onRemove={() => {
+                   const next = referencedSources.filter((row) => row.sourceId !== item.sourceId);
+                   writeReferencedImportedSources(scopeKey, next);
+                   setReferencedSources(next);
+                 }}
+-                aria-label={`Retirer ${item.filename}`}
+-              >
+-                ×
+-              </button>
++              />
+             </li>
+           ))}
+         </ul>
+@@ -351,25 +348,20 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
+         <ul className="fig-imported-uploads" data-testid="composer-imported-uploads">
+           {uploads.map((item) => (
+             <li key={item.localId} data-status={item.status}>
+-              <span>{item.filename}</span>
+-              <span>
+-                {item.family === "IMAGE" ? "Image" : "Document"}
+-                {" · "}
+-                {item.status === "uploading"
+-                  ? "Envoi…"
+-                  : item.status === "refused"
+-                    ? item.message || "Refusé"
+-                    : item.status === "error"
+-                      ? item.message || "Échec"
+-                      : item.message || item.family || "Prêt"}
+-              </span>
+-              <button
+-                type="button"
+-                onClick={() => void removeUpload(item)}
+-                aria-label={`Retirer ${item.filename}`}
+-              >
+-                ×
+-              </button>
++              <ImportedSourceChip
++                filename={item.filename}
++                family={item.family}
++                statusLabel={
++                  item.status === "uploading"
++                    ? "Envoi…"
++                    : item.status === "refused"
++                      ? item.message || "Refusé"
++                      : item.status === "error"
++                        ? item.message || "Échec"
++                        : null
++                }
++                onRemove={() => void removeUpload(item)}
++              />
+             </li>
+           ))}
+         </ul>
+
+```
+
+### projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx b/projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx
+index aa7d847b3..ea1ec2b51 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx
++++ b/projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx
+@@ -4,6 +4,7 @@ import { SafeMarkdown } from "@/components/SafeMarkdown";
+ import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
+ import { NoraTurnActivityHistory } from "@/components/figma/NoraConversation";
+ import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
++import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
+ 
+ export type PrepMessage = {
+   id: string;
+@@ -141,14 +142,11 @@ export function PreparationConversation(props: {
+                   <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
+                     {m.importedSources.map((source) => (
+                       <li key={source.sourceId}>
+-                        <a
++                        <ImportedSourceChip
++                          filename={source.filename}
++                          family={source.family}
+                           href={`?importedSource=${encodeURIComponent(source.sourceId)}`}
+-                          data-source-id={source.sourceId}
+-                        >
+-                          {source.filename}
+-                        </a>
+-                        <span>{source.family === "IMAGE" ? "Image" : "Document"}</span>
+-                        <span>{source.userStatusLabel}</span>
++                        />
+                       </li>
+                     ))}
+                   </ul>
+
+```
+
+### projects/sfia-studio-next/web/src/components/figma/imported-source-client.ts
+
+```diff
 diff --git a/projects/sfia-studio-next/web/src/components/figma/imported-source-client.ts b/projects/sfia-studio-next/web/src/components/figma/imported-source-client.ts
-index 839ae0680..290099ddc 100644
+index 290099ddc..5a71ef114 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/imported-source-client.ts
 +++ b/projects/sfia-studio-next/web/src/components/figma/imported-source-client.ts
-@@ -72,6 +72,73 @@ export function composerScopeKey(preparationId?: string, projectId?: string) {
-   return preparationId || projectId || "composer";
+@@ -58,6 +58,10 @@ export function clearAcknowledgedImportedUploads(scope: string, acknowledgedIds:
+     scope,
+     peekPendingImportedUploadIds(scope).filter((id) => !acked.has(id)),
+   );
++  persistComposerUploads(
++    scope,
++    readComposerUploads(scope).filter((item) => !item.uploadId || !acked.has(item.uploadId)),
++  );
  }
+ 
+ export function clearAcknowledgedReferencedSources(scope: string, acknowledgedSourceIds: string[]) {
+@@ -116,13 +120,17 @@ export function restorePendingComposerPayload(
+           family: row.family,
+           status: "staged" as const,
+         }))
+-      : uploadIds.map((uploadId) => ({
+-          localId: uploadId,
+-          uploadId,
+-          filename: uploadId,
+-          byteSize: 0,
+-          status: "staged" as const,
+-        }));
++      : uploadIds.map((uploadId) => {
++          const existing = readComposerUploads(scope).find((item) => item.uploadId === uploadId);
++          return {
++            localId: existing?.localId ?? uploadId,
++            uploadId,
++            filename: existing?.filename && existing.filename !== uploadId ? existing.filename : existing?.filename || "Pièce jointe",
++            byteSize: existing?.byteSize ?? 0,
++            family: existing?.family,
++            status: "staged" as const,
++          };
++        });
+   if (items.length > 0) persistComposerUploads(scope, items);
+   if ((pending.referencedImportedSources?.length ?? 0) > 0) {
+     writeReferencedImportedSources(
 
-+function composerUploadStorageKey(scope: string) {
-+  return `sfia.composer.imported-upload-items:v1:${scope}`;
-+}
-+
-+export function persistComposerUploads(scope: string, uploads: ComposerImportedUpload[]) {
-+  if (typeof sessionStorage === "undefined") return;
-+  const kept = uploads.filter((item) => item.status === "staged" || item.status === "refused" || item.status === "error");
-+  if (kept.length === 0) sessionStorage.removeItem(composerUploadStorageKey(scope));
-+  else sessionStorage.setItem(composerUploadStorageKey(scope), JSON.stringify(kept));
-+}
-+
-+export function readComposerUploads(scope: string): ComposerImportedUpload[] {
-+  if (typeof sessionStorage === "undefined") return [];
-+  try {
-+    const raw = sessionStorage.getItem(composerUploadStorageKey(scope));
-+    if (!raw) return [];
-+    const parsed = JSON.parse(raw) as ComposerImportedUpload[];
-+    if (!Array.isArray(parsed)) return [];
-+    return parsed.filter((row) => row && typeof row.localId === "string" && typeof row.filename === "string");
-+  } catch {
-+    return [];
-+  }
-+}
-+
-+export function restorePendingComposerPayload(
-+  scope: string,
-+  pending: {
-+    importedUploadIds?: string[];
-+    importedUploads?: Array<{ uploadId: string; filename: string; family?: string; byteSize?: number }>;
-+    referencedImportedSources?: Array<{ sourceId: string; expectedSha256: string; filename?: string }>;
-+  },
-+) {
-+  const uploadIds = pending.importedUploadIds ?? [];
-+  if (uploadIds.length > 0) setPendingImportedUploadIds(scope, uploadIds);
-+  const items =
-+    pending.importedUploads && pending.importedUploads.length > 0
-+      ? pending.importedUploads.map((row) => ({
-+          localId: row.uploadId,
-+          uploadId: row.uploadId,
-+          filename: row.filename,
-+          byteSize: row.byteSize ?? 0,
-+          family: row.family,
-+          status: "staged" as const,
-+        }))
-+      : uploadIds.map((uploadId) => ({
-+          localId: uploadId,
-+          uploadId,
-+          filename: uploadId,
-+          byteSize: 0,
-+          status: "staged" as const,
-+        }));
-+  if (items.length > 0) persistComposerUploads(scope, items);
-+  if ((pending.referencedImportedSources?.length ?? 0) > 0) {
-+    writeReferencedImportedSources(
-+      scope,
-+      (pending.referencedImportedSources ?? []).map((row) => {
-+        const existing = readReferencedImportedSources(scope).find((item) => item.sourceId === row.sourceId);
-+        return {
-+          sourceId: row.sourceId,
-+          filename: row.filename || existing?.filename || row.sourceId,
-+          contentSha256: row.expectedSha256,
-+        };
-+      }),
-+    );
-+  }
-+}
-+
- export type ComposerAdmissionStatus = "ADMITTED" | "REJECTED" | "UNKNOWN";
+```
 
- export type ComposerAdmissionResult = {
+### projects/sfia-studio-next/web/src/components/figma/tokens.css
+
+```diff
 diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-index b8c95c580..9f2bcd1ea 100644
+index 9f2bcd1ea..090a83a34 100644
 --- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
 +++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-@@ -9186,3 +9186,70 @@ button.fig-travail-composer-plus {
-   color: inherit;
+@@ -9187,69 +9187,184 @@ button.fig-travail-composer-plus {
    cursor: pointer;
  }
-+
-+.imported-library {
-+  display: grid;
-+  gap: 16px;
+ 
++.document-library {
++  --journal-ink: #f4f6fd;
++  --journal-muted: #96a2ba;
++  --journal-line: #273049;
++  --journal-accent: #7172ea;
++  display: flex;
++  flex-direction: column;
 +  min-height: 0;
 +  flex: 1 1 auto;
 +}
-+.imported-library.is-closed {
-+  grid-template-columns: minmax(0, 1fr);
++.library-tabs .journal-tab.is-active::after {
++  width: 100%;
 +}
-+.imported-library.is-open {
-+  grid-template-columns: minmax(220px, 30%) minmax(0, 70%);
-+}
-+.imported-library-list,
-+.imported-library-viewer,
-+.imported-library-viewer-body {
-+  min-height: 0;
-+  overflow: auto;
-+}
-+.imported-library-list {
-+  display: grid;
-+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-+  gap: 12px;
-+  align-content: start;
-+}
-+.imported-library.is-open .imported-library-list {
-+  grid-template-columns: minmax(0, 1fr);
-+}
-+.imported-library-card {
-+  position: relative;
-+  display: flex;
-+  gap: 8px;
-+  align-items: stretch;
-+}
-+.imported-library-card.is-selected .doc-card-list {
-+  outline: 2px solid var(--journal-accent, #7477ed);
-+}
-+.imported-library-menu {
-+  position: absolute;
-+  right: 0;
-+  top: 100%;
-+  z-index: 3;
+ .imported-library {
+-  display: grid;
+-  gap: 16px;
 +  display: flex;
 +  flex-direction: column;
-+  gap: 6px;
-+  padding: 8px;
-+  background: #151c2b;
-+  border: 1px solid #29334b;
-+  border-radius: 8px;
-+}
-+.imported-library-viewer-bar {
+   min-height: 0;
+   flex: 1 1 auto;
++  gap: 16px;
+ }
+-.imported-library.is-closed {
+-  grid-template-columns: minmax(0, 1fr);
++.imported-library-full,
++.imported-library-split {
++  min-height: 0;
++  flex: 1 1 auto;
+ }
+-.imported-library.is-open {
++.imported-library-split {
++  display: grid;
+   grid-template-columns: minmax(220px, 30%) minmax(0, 70%);
++  gap: 18px;
+ }
+-.imported-library-list,
+-.imported-library-viewer,
+-.imported-library-viewer-body {
+-  min-height: 0;
+-  overflow: auto;
++.imported-library-split .git-tree-panel,
++.imported-library-split .git-preview-panel {
++  max-width: none;
++  min-width: 0;
++  flex: none;
+ }
+ .imported-library-list {
+-  display: grid;
+-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 +  display: flex;
-+  flex-wrap: wrap;
++  flex-direction: column;
+   gap: 12px;
+-  align-content: start;
+-}
+-.imported-library.is-open .imported-library-list {
+-  grid-template-columns: minmax(0, 1fr);
+ }
+-.imported-library-card {
+-  position: relative;
++.imported-library-row {
+   display: flex;
+-  gap: 8px;
+   align-items: stretch;
 +  gap: 8px;
+ }
+-.imported-library-card.is-selected .doc-card-list {
+-  outline: 2px solid var(--journal-accent, #7477ed);
++.imported-library-row .doc-card {
++  min-height: 72px;
++  padding: 14px 16px;
++  gap: 12px;
+ }
+-.imported-library-menu {
+-  position: absolute;
+-  right: 0;
+-  top: 100%;
+-  z-index: 3;
++.imported-library-compact {
++  min-height: 56px;
++  padding: 8px 10px;
++  gap: 10px;
 +  align-items: center;
-+  justify-content: space-between;
 +}
-+.imported-library-viewer-tools {
++.imported-library-compact .doc-card-title {
++  font-size: 13px;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++.imported-library-compact .doc-card-sub {
++  margin-top: 2px;
++  font-size: 11px;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++.imported-library.is-open .imported-library-row .git-btn-icon {
++  min-height: 56px;
++}
++.imported-source-chip {
+   display: flex;
+-  flex-direction: column;
+-  gap: 6px;
+-  padding: 8px;
+-  background: #151c2b;
++  align-items: center;
++  gap: 10px;
++  min-width: 180px;
++  max-width: 280px;
++  padding: 8px 10px;
+   border: 1px solid #29334b;
++  border-radius: 10px;
++  background: #101624;
++  color: #f5f6fe;
++}
++.imported-source-chip-main {
 +  display: flex;
-+  flex-wrap: wrap;
-+  gap: 8px;
++  align-items: center;
++  gap: 10px;
++  min-width: 0;
++  flex: 1 1 auto;
++  color: inherit;
++  text-decoration: none;
 +}
-+@media (max-width: 700px) {
-+  .imported-library.is-open {
-+    grid-template-columns: minmax(0, 1fr);
-+  }
++.imported-source-chip-glyph {
++  flex: 0 0 32px;
++  width: 32px;
++  height: 32px;
+   border-radius: 8px;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  background: #1e2544;
++  color: #ada5ff;
++  font-size: 10px;
++  font-weight: 700;
+ }
+-.imported-library-viewer-bar {
++.imported-source-chip-body {
++  display: flex;
++  flex-direction: column;
++  min-width: 0;
 +}
-diff --git a/projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx b/projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx
-index 4813ed49d..0ec6f273f 100644
---- a/projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx
-+++ b/projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx
-@@ -1,6 +1,7 @@
- "use client";
-
--import { useEffect, useState } from "react";
-+import { useEffect, useMemo, useState } from "react";
-+import { SafeMarkdown } from "@/components/SafeMarkdown";
-
- type SourceItem = {
-   id: string;
-@@ -14,6 +15,16 @@ type SourceItem = {
-   contentSha256?: string;
- };
-
-+function familyLabel(family: string) {
-+  if (family === "IMAGE") return "Image";
-+  if (family === "PDF") return "PDF";
-+  if (family === "TEXT") return "Texte";
-+  if (family === "WORD") return "Document";
-+  if (family === "SPREADSHEET") return "Tableur";
-+  if (family === "PRESENTATION") return "Présentation";
-+  return "Document";
++.imported-source-chip-name {
++  font-size: 13px;
++  font-weight: 600;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
 +}
-+
- function familyGlyph(family: string) {
-   if (family === "PDF") return "PDF";
-   if (family === "WORD") return "DOC";
-@@ -24,6 +35,25 @@ function familyGlyph(family: string) {
-   return "FIC";
++.imported-source-chip-meta {
++  font-size: 12px;
++  color: #a3b0c7;
++}
++.imported-source-chip-remove,
++.imported-source-chip-open {
++  flex: 0 0 auto;
++  background: transparent;
++  border: 0;
++  color: #a3b0c7;
++  cursor: pointer;
++}
++.imported-source-menu {
++  position: fixed;
++  z-index: 40;
++  width: 240px;
++  padding: 8px;
++  display: flex;
++  flex-direction: column;
++  gap: 4px;
++  background: #151c2a;
++  border: 1px solid #273049;
++  border-radius: 10px;
++}
++.imported-source-menu button,
++.imported-source-menu a {
+   display: flex;
+-  flex-wrap: wrap;
+-  gap: 8px;
+   align-items: center;
+-  justify-content: space-between;
++  min-height: 35px;
++  padding: 0 10px;
++  border: 0;
++  background: transparent;
++  color: #f4f6fd;
++  text-align: left;
++  text-decoration: none;
++  cursor: pointer;
+ }
+-.imported-library-viewer-tools {
++.imported-source-confirm {
++  position: fixed;
++  z-index: 41;
++  left: 50%;
++  top: 20%;
++  transform: translateX(-50%);
++  width: min(480px, calc(100vw - 32px));
++  padding: 18px;
++  background: #151c2a;
++  border: 1px solid #273049;
++  border-radius: 10px;
+   display: flex;
+-  flex-wrap: wrap;
+-  gap: 8px;
++  flex-direction: column;
++  gap: 10px;
++}
++.fig-imported-uploads li {
++  border: 0;
++  padding: 0;
++  background: transparent;
+ }
+ @media (max-width: 700px) {
+-  .imported-library.is-open {
+-    grid-template-columns: minmax(0, 1fr);
++  .imported-library-split {
++    flex-direction: column;
+   }
  }
 
-+function isMarkdown(source: SourceItem) {
-+  return (
-+    source.detectedMediaType.includes("markdown") ||
-+    source.originalFilename.toLowerCase().endsWith(".md")
-+  );
-+}
-+
-+function isTextLike(source: SourceItem) {
-+  return (
-+    source.detectedFamily === "TEXT" ||
-+    source.detectedMediaType.startsWith("text/") ||
-+    isMarkdown(source)
-+  );
-+}
-+
+```
+
+### projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx b/projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx
+index 0ec6f273f..60bed6a59 100644
+--- a/projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx
++++ b/projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx
+@@ -1,7 +1,11 @@
+ "use client";
+ 
+-import { useEffect, useMemo, useState } from "react";
++import { useEffect, useRef, useState } from "react";
+ import { SafeMarkdown } from "@/components/SafeMarkdown";
++import {
++  importedSourceFamilyGlyph,
++  importedSourceFamilyLabel,
++} from "./ImportedSourceChip";
+ 
+ type SourceItem = {
+   id: string;
+@@ -15,24 +19,16 @@ type SourceItem = {
+   contentSha256?: string;
+ };
+ 
+-function familyLabel(family: string) {
+-  if (family === "IMAGE") return "Image";
+-  if (family === "PDF") return "PDF";
+-  if (family === "TEXT") return "Texte";
+-  if (family === "WORD") return "Document";
+-  if (family === "SPREADSHEET") return "Tableur";
+-  if (family === "PRESENTATION") return "Présentation";
+-  return "Document";
+-}
++type Consultation = {
++  kind?: string;
++  text?: string | null;
++  truncated?: boolean;
++  contentSha256?: string;
++};
+ 
+-function familyGlyph(family: string) {
+-  if (family === "PDF") return "PDF";
+-  if (family === "WORD") return "DOC";
+-  if (family === "SPREADSHEET") return "XLS";
+-  if (family === "PRESENTATION") return "PPT";
+-  if (family === "IMAGE") return "IMG";
+-  if (family === "TEXT") return "TXT";
+-  return "FIC";
++function formatSize(bytes: number) {
++  if (bytes < 1024) return `${bytes} o`;
++  return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
+ }
+ 
+ function isMarkdown(source: SourceItem) {
+@@ -42,18 +38,18 @@ function isMarkdown(source: SourceItem) {
+   );
+ }
+ 
+-function isTextLike(source: SourceItem) {
 +function canPreviewOriginal(source: SourceItem) {
-+  return source.detectedMediaType.startsWith("image/") || source.detectedMediaType === "application/pdf";
-+}
-+
++  const name = source.originalFilename.toLowerCase();
+   return (
+-    source.detectedFamily === "TEXT" ||
+-    source.detectedMediaType.startsWith("text/") ||
+-    isMarkdown(source)
++    source.detectedFamily === "PDF" ||
++    source.detectedFamily === "IMAGE" ||
++    source.detectedMediaType.startsWith("image/") ||
++    source.detectedMediaType === "application/pdf" ||
++    name.endsWith(".pdf") ||
++    /\.(png|jpe?g|webp|gif)$/.test(name)
+   );
+ }
+ 
+-function canPreviewOriginal(source: SourceItem) {
+-  return source.detectedMediaType.startsWith("image/") || source.detectedMediaType === "application/pdf";
+-}
+-
  export function ImportedSourcesLibrary(props: {
    preparationId: string;
    initialSourceId?: string | null;
-@@ -36,14 +66,23 @@ export function ImportedSourcesLibrary(props: {
+@@ -65,23 +61,29 @@ export function ImportedSourcesLibrary(props: {
+ }) {
    const [sources, setSources] = useState<SourceItem[]>([]);
    const [selectedId, setSelectedId] = useState<string | null>(null);
-   const [detail, setDetail] = useState<string>("");
-+  const [detailError, setDetailError] = useState<string>("");
-   const [confirmId, setConfirmId] = useState<string | null>(null);
-+  const [menuId, setMenuId] = useState<string | null>(null);
-+  const [zoom, setZoom] = useState(1);
-+  const [loading, setLoading] = useState(true);
+-  const [detail, setDetail] = useState<string>("");
+-  const [detailError, setDetailError] = useState<string>("");
+-  const [confirmId, setConfirmId] = useState<string | null>(null);
+-  const [menuId, setMenuId] = useState<string | null>(null);
++  const [consultation, setConsultation] = useState<Consultation | null>(null);
++  const [detailError, setDetailError] = useState("");
++  const [confirm, setConfirm] = useState<SourceItem | null>(null);
++  const [menu, setMenu] = useState<{ source: SourceItem; top: number; left: number } | null>(null);
+   const [zoom, setZoom] = useState(1);
+   const [loading, setLoading] = useState(true);
++  const [loadError, setLoadError] = useState("");
++  const [actionError, setActionError] = useState("");
++  const requestSeq = useRef(0);
++  const menuTrigger = useRef<HTMLButtonElement | null>(null);
    const selected = sources.find((s) => s.id === selectedId) ?? null;
-+  const open = Boolean(selected);
-
+   const open = Boolean(selected);
+ 
    async function reload() {
      const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources`);
--    if (!res.ok) return;
-+    if (!res.ok) {
-+      setLoading(false);
-+      return;
-+    }
-     const body = (await res.json()) as { sources: SourceItem[] };
-     setSources(body.sources ?? []);
-+    setLoading(false);
-   }
-
-   useEffect(() => {
-@@ -58,22 +97,40 @@ export function ImportedSourcesLibrary(props: {
-
-   async function openSource(id: string) {
-     setSelectedId(id);
-+    setMenuId(null);
-+    setZoom(1);
-+    setDetail("");
-+    setDetailError("");
-     const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`);
      if (!res.ok) {
--      setDetail("Source introuvable.");
-+      setDetailError("Cette source n'est plus disponible.");
++      setLoadError("Les sources importées n'ont pas pu être chargées.");
+       setLoading(false);
        return;
      }
-     const body = (await res.json()) as {
-+      source?: SourceItem;
-       detail?: { page?: { excerpt?: string; text?: string }; message?: string };
-     };
-+    if (body.source?.id && body.source.id !== id) {
-+      setDetailError("La source affichée ne correspond pas à la sélection.");
+     const body = (await res.json()) as { sources: SourceItem[] };
+     setSources(body.sources ?? []);
++    setLoadError("");
+     setLoading(false);
+   }
+ 
+@@ -95,39 +97,67 @@ export function ImportedSourcesLibrary(props: {
+     if (props.initialSourceId) void openSource(props.initialSourceId);
+   }, [props.initialSourceId]);
+ 
++  useEffect(() => {
++    if (!menu) return;
++    const onKey = (event: KeyboardEvent) => {
++      if (event.key === "Escape") {
++        setMenu(null);
++        menuTrigger.current?.focus();
++      }
++    };
++    const onPointer = (event: MouseEvent) => {
++      const target = event.target as HTMLElement | null;
++      if (target?.closest("[data-imported-source-menu]")) return;
++      if (target?.closest("[data-imported-source-menu-trigger]")) return;
++      setMenu(null);
++    };
++    window.addEventListener("keydown", onKey);
++    window.addEventListener("mousedown", onPointer);
++    return () => {
++      window.removeEventListener("keydown", onKey);
++      window.removeEventListener("mousedown", onPointer);
++    };
++  }, [menu]);
++
+   async function openSource(id: string) {
++    const seq = ++requestSeq.current;
+     setSelectedId(id);
+-    setMenuId(null);
++    setMenu(null);
+     setZoom(1);
+-    setDetail("");
++    setConsultation(null);
+     setDetailError("");
+-    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`);
++    const res = await fetch(
++      `/api/preparations/${props.preparationId}/imported-sources/${id}?view=consultation`,
++    );
++    if (seq !== requestSeq.current) return;
+     if (!res.ok) {
+       setDetailError("Cette source n'est plus disponible.");
+       return;
+     }
+-    const body = (await res.json()) as {
+-      source?: SourceItem;
+-      detail?: { page?: { excerpt?: string; text?: string }; message?: string };
+-    };
++    const body = (await res.json()) as { source?: SourceItem; consultation?: Consultation };
++    if (seq !== requestSeq.current) return;
+     if (body.source?.id && body.source.id !== id) {
+       setDetailError("La source affichée ne correspond pas à la sélection.");
+       return;
+     }
+-    setDetail(
+-      body.detail?.page?.text ||
+-        body.detail?.page?.excerpt ||
+-        body.detail?.message ||
+-        "",
+-    );
++    if (
++      body.source?.contentSha256 &&
++      body.consultation?.contentSha256 &&
++      body.source.contentSha256 !== body.consultation.contentSha256
++    ) {
++      setDetailError("La version consultée ne correspond plus à la source sélectionnée.");
 +      return;
 +    }
-     setDetail(
--      body.detail?.page?.excerpt ||
--        body.detail?.page?.text ||
-+      body.detail?.page?.text ||
-+        body.detail?.page?.excerpt ||
-         body.detail?.message ||
--        "Aucun contenu exploitable pour le moment.",
-+        "",
-     );
++    setConsultation(body.consultation ?? null);
    }
-
-+  function closeViewer() {
-+    setSelectedId(null);
-+    setDetail("");
-+    setDetailError("");
-+    setConfirmId(null);
-+    setMenuId(null);
-+    setZoom(1);
+ 
+   function closeViewer() {
++    requestSeq.current += 1;
+     setSelectedId(null);
+-    setDetail("");
++    setConsultation(null);
+     setDetailError("");
+-    setConfirmId(null);
+-    setMenuId(null);
++    setConfirm(null);
++    setMenu(null);
+     setZoom(1);
+   }
+ 
+@@ -137,24 +167,38 @@ export function ImportedSourcesLibrary(props: {
+     await openSource(id);
+   }
+ 
+-  async function removeSource(id: string) {
+-    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`, {
++  async function removeSource(source: SourceItem) {
++    setActionError("");
++    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${source.id}`, {
+       method: "DELETE",
+     });
+-    if (res.ok) {
+-      setConfirmId(null);
+-      if (selectedId === id) closeViewer();
+-      await reload();
++    if (!res.ok) {
++      setActionError(`La suppression de « ${source.originalFilename} » n'a pas abouti.`);
++      return;
+     }
++    setConfirm(null);
++    if (selectedId === source.id) closeViewer();
++    await reload();
 +  }
 +
-   async function retrySource(id: string) {
-     await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`, { method: "POST" });
-     await reload();
-@@ -86,94 +143,215 @@ export function ImportedSourcesLibrary(props: {
-     });
-     if (res.ok) {
-       setConfirmId(null);
--      setSelectedId(null);
--      setDetail("");
-+      if (selectedId === id) closeViewer();
-       await reload();
-     }
++  function openMenu(source: SourceItem, trigger: HTMLButtonElement) {
++    const box = trigger.getBoundingClientRect();
++    menuTrigger.current = trigger;
++    setMenu({
++      source,
++      top: Math.min(box.bottom + 6, window.innerHeight - 220),
++      left: Math.min(box.right - 240, window.innerWidth - 256),
++    });
    }
-
-+  const preview = useMemo(() => {
-+    if (!selected) return null;
+ 
+-  const preview = useMemo(() => {
++  const preview = (() => {
+     if (!selected) return null;
+-    if (detailError) {
+-      return <p data-testid="imported-source-unavailable">{detailError}</p>;
+-    }
+     if (canPreviewOriginal(selected)) {
+-      if (selected.detectedMediaType.startsWith("image/")) {
++      if (
++        selected.detectedFamily === "IMAGE" ||
++        selected.detectedMediaType.startsWith("image/") ||
++        /\.(png|jpe?g|webp|gif)$/i.test(selected.originalFilename)
++      ) {
+         return (
+           <img
+             data-testid="imported-source-image"
+@@ -169,30 +213,93 @@ export function ImportedSourcesLibrary(props: {
+           data-testid="imported-source-pdf"
+           title={`Aperçu ${selected.originalFilename}`}
+           src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
+-          style={{ width: "100%", minHeight: 480, border: 0, transform: `scale(${zoom})`, transformOrigin: "top left" }}
++          style={{ width: "100%", minHeight: 480, border: 0 }}
+         />
+       );
+     }
+-    if (isMarkdown(selected) && detail) {
 +    if (detailError) {
-+      return <p data-testid="imported-source-unavailable">{detailError}</p>;
-+    }
-+    if (canPreviewOriginal(selected)) {
-+      if (selected.detectedMediaType.startsWith("image/")) {
-+        return (
-+          <img
-+            data-testid="imported-source-image"
-+            alt={selected.originalFilename}
-+            src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
-+            style={{ maxWidth: "100%", height: "auto", transform: `scale(${zoom})`, transformOrigin: "top left" }}
-+          />
-+        );
-+      }
-+      return (
-+        <iframe
-+          data-testid="imported-source-pdf"
-+          title={`Aperçu ${selected.originalFilename}`}
-+          src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
-+          style={{ width: "100%", minHeight: 480, border: 0, transform: `scale(${zoom})`, transformOrigin: "top left" }}
-+        />
-+      );
-+    }
-+    if (isMarkdown(selected) && detail) {
-+      return (
-+        <div data-testid="imported-source-markdown">
-+          <SafeMarkdown content={detail} />
+       return (
+-        <div data-testid="imported-source-markdown">
+-          <SafeMarkdown content={detail} />
+-        </div>
++        <p className="git-error" data-testid="imported-source-unavailable" role="alert">
++          {detailError}
++        </p>
+       );
+     }
+-    if (isTextLike(selected) && detail) {
++    if (consultation?.kind === "text" && consultation.text != null) {
+       return (
+-        <pre data-testid="imported-source-text" style={{ whiteSpace: "pre-wrap", overflowX: "auto" }}>
+-          {detail}
+-        </pre>
++        <div data-testid={isMarkdown(selected) ? "imported-source-markdown" : "imported-source-text"}>
++          {isMarkdown(selected) ? (
++            <SafeMarkdown content={consultation.text} />
++          ) : (
++            <pre className="git-preview-pre">{consultation.text}</pre>
++          )}
++          {consultation.truncated ? (
++            <p className="git-muted">Lecture partielle. Le téléchargement de l&apos;original reste disponible.</p>
++          ) : null}
 +        </div>
-+      );
+       );
+     }
+-    return (
+-      <p data-testid="imported-source-preview-unavailable">
+-        Aperçu non disponible
+-      </p>
+-    );
+-  }, [detail, detailError, props.preparationId, selected, zoom]);
++    if (!consultation && !detailError) {
++      return <p className="git-muted">Chargement de la source…</p>;
 +    }
-+    if (isTextLike(selected) && detail) {
-+      return (
-+        <pre data-testid="imported-source-text" style={{ whiteSpace: "pre-wrap", overflowX: "auto" }}>
-+          {detail}
-+        </pre>
-+      );
-+    }
-+    return (
-+      <p data-testid="imported-source-preview-unavailable">
-+        Aperçu non disponible
-+      </p>
-+    );
-+  }, [detail, detailError, props.preparationId, selected, zoom]);
++    return <p data-testid="imported-source-preview-unavailable">Aperçu non disponible</p>;
++  })();
 +
++  const list = (
++    <ul className="doc-card-list imported-library-list" data-testid="imported-sources-list">
++      {loading ? <li className="git-muted">Chargement des sources…</li> : null}
++      {loadError ? (
++        <li className="git-error" role="alert">
++          {loadError}
++        </li>
++      ) : null}
++      {!loading && !loadError && sources.length === 0 ? (
++        <li data-testid="imported-sources-empty">Aucune source importée.</li>
++      ) : (
++        sources.map((source) => (
++          <li key={source.id} className="imported-library-row">
++            <button
++              type="button"
++              className={
++                open
++                  ? `git-tree-row imported-library-compact${selectedId === source.id ? " is-selected" : ""}`
++                  : `doc-card${selectedId === source.id ? " doc-card-selected" : ""}`
++              }
++              data-testid={`imported-source-card-${source.id}`}
++              aria-pressed={selectedId === source.id}
++              onClick={() => void openSource(source.id)}
++            >
++              <span className="imported-source-chip-glyph" aria-hidden>
++                {importedSourceFamilyGlyph(source.detectedFamily, source.originalFilename)}
++              </span>
++              <div className="doc-card-body">
++                <div className="doc-card-title">{source.originalFilename}</div>
++                <div className="doc-card-sub">
++                  {importedSourceFamilyLabel(source.detectedFamily, source.originalFilename)} · {formatSize(source.byteSize)}
++                  {open ? ` · ${source.userStatusLabel}` : ""}
++                </div>
++              </div>
++              {open ? null : <span className="git-badge-ok">{source.userStatusLabel}</span>}
++            </button>
++            <button
++              type="button"
++              className="git-btn-icon"
++              data-testid={`imported-source-menu-${source.id}`}
++              data-imported-source-menu-trigger="1"
++              aria-label={`Actions ${source.originalFilename}`}
++              aria-haspopup="menu"
++              onMouseDown={(event) => event.stopPropagation()}
++              onClick={(event) => {
++                event.stopPropagation();
++                openMenu(source, event.currentTarget);
++              }}
++            >
++              ⋯
++            </button>
++          </li>
++        ))
++      )}
++    </ul>
++  );
+ 
    return (
--    <div className="doc-workspace-7030" data-testid="imported-sources-library">
--      <div className="doc-panel-list">
--        {sources.length === 0 ? (
-+    <div
-+      className={`imported-library${open ? " is-open" : " is-closed"}`}
-+      data-testid="imported-sources-library"
-+      data-open={open ? "1" : "0"}
-+    >
-+      <div className="imported-library-list" data-testid="imported-sources-list">
-+        {loading ? <p>Chargement des sources…</p> : null}
-+        {!loading && sources.length === 0 ? (
-           <p data-testid="imported-sources-empty">Aucune source importée.</p>
-         ) : (
-           sources.map((source) => (
--            <button
-+            <div
-               key={source.id}
--              type="button"
--              className="doc-card-list"
--              data-testid={`imported-source-card-${source.id}`}
--              onClick={() => void openSource(source.id)}
-+              className={`imported-library-card${selectedId === source.id ? " is-selected" : ""}`}
-             >
--              <span aria-label={source.detectedFamily}>{familyGlyph(source.detectedFamily)}</span>
--              <span>{source.originalFilename}</span>
--              <span>{source.userStatusLabel}</span>
--              <span>{Math.max(1, Math.round(source.byteSize / 1024))} Ko</span>
--            </button>
+     <div
+@@ -200,154 +307,161 @@ export function ImportedSourcesLibrary(props: {
+       data-testid="imported-sources-library"
+       data-open={open ? "1" : "0"}
+     >
+-      <div className="imported-library-list" data-testid="imported-sources-list">
+-        {loading ? <p>Chargement des sources…</p> : null}
+-        {!loading && sources.length === 0 ? (
+-          <p data-testid="imported-sources-empty">Aucune source importée.</p>
+-        ) : (
+-          sources.map((source) => (
+-            <div
+-              key={source.id}
+-              className={`imported-library-card${selectedId === source.id ? " is-selected" : ""}`}
+-            >
+-              <button
+-                type="button"
+-                className="doc-card-list"
+-                data-testid={`imported-source-card-${source.id}`}
+-                aria-pressed={selectedId === source.id}
+-                onClick={() => void openSource(source.id)}
+-              >
+-                <span aria-label={source.detectedFamily}>{familyGlyph(source.detectedFamily)}</span>
+-                <span>{source.originalFilename}</span>
+-                <span>{familyLabel(source.detectedFamily)}</span>
+-                <span>{source.userStatusLabel}</span>
+-              </button>
+-              <button
+-                type="button"
+-                data-testid={`imported-source-menu-${source.id}`}
+-                aria-label={`Actions ${source.originalFilename}`}
+-                onClick={() => setMenuId((cur) => (cur === source.id ? null : source.id))}
+-              >
+-                ⋯
+-              </button>
+-              {menuId === source.id ? (
+-                <div className="imported-library-menu" data-testid={`imported-source-actions-${source.id}`}>
+-                  <button type="button" onClick={() => void openSource(source.id)}>
+-                    Ouvrir
+-                  </button>
+-                  <a href={`/api/preparations/${props.preparationId}/imported-sources/${source.id}/original`}>
+-                    Télécharger l&apos;original
+-                  </a>
+-                  {props.onExchangeWithNora ? (
++      {open ? (
++        <div className="git-split-3070 imported-library-split">
++          <section className="git-tree-panel" data-testid="imported-sources-panel">
++            <h2>Sources importées</h2>
++            <span className="git-badge-soft">{sources.length} fichier{sources.length > 1 ? "s" : ""}</span>
++            {list}
++          </section>
++          <section className="git-preview-panel" data-testid="imported-source-detail">
++            {selected ? (
++              <>
++                <header className="git-preview-head">
++                  <div>
++                    <h2 className="git-preview-title">{selected.originalFilename}</h2>
++                    <p className="git-preview-path">
++                      {importedSourceFamilyLabel(selected.detectedFamily, selected.originalFilename)} · {selected.userStatusLabel}
++                    </p>
++                  </div>
++                  <div className="git-preview-actions">
++                    {canPreviewOriginal(selected) ? (
++                      <>
++                        <button
++                          type="button"
++                          className="git-btn-secondary"
++                          onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
++                        >
++                          Zoom −
++                        </button>
++                        <button
++                          type="button"
++                          className="git-btn-secondary"
++                          onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}
++                        >
++                          Zoom +
++                        </button>
++                      </>
++                    ) : null}
++                    <a
++                      className="git-btn-secondary"
++                      href={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/original`}
++                    >
++                      Télécharger
++                    </a>
++                    {props.onExchangeWithNora ? (
++                      <button
++                        type="button"
++                        className="git-btn-secondary"
++                        data-testid="imported-source-exchange-nora"
++                        onClick={() =>
++                          props.onExchangeWithNora?.({
++                            sourceId: selected.id,
++                            filename: selected.originalFilename,
++                            contentSha256: selected.contentSha256 ?? "",
++                          })
++                        }
++                      >
++                        Échanger avec Nora
++                      </button>
++                    ) : null}
+                     <button
+                       type="button"
+-                      data-testid="imported-source-exchange-nora"
+-                      onClick={() =>
+-                        props.onExchangeWithNora?.({
+-                          sourceId: source.id,
+-                          filename: source.originalFilename,
+-                          contentSha256: source.contentSha256 ?? "",
+-                        })
+-                      }
++                      className="git-btn-icon"
++                      data-testid="imported-source-close"
++                      aria-label="Fermer la visionneuse"
++                      onClick={closeViewer}
+                     >
+-                      Échanger avec Nora
++                      ×
+                     </button>
+-                  ) : null}
++                  </div>
++                </header>
++                <div className="git-preview-body">{preview}</div>
++                {selected.status === "FAILED" ? (
+                   <button
+                     type="button"
+-                    data-testid="imported-source-delete"
+-                    onClick={() => setConfirmId(source.id)}
++                    className="git-btn-secondary"
++                    data-testid="imported-source-retry"
++                    onClick={() => void retrySource(selected.id)}
+                   >
+-                    Supprimer
+-                  </button>
+-                </div>
+-              ) : null}
+-            </div>
 -          ))
 -        )}
 -      </div>
--      <aside>
--        {selected ? (
--          <div data-testid="imported-source-detail">
+-      {open && selected ? (
+-        <section className="imported-library-viewer" data-testid="imported-source-detail">
+-          <header className="imported-library-viewer-bar">
 -            <h2>{selected.originalFilename}</h2>
--            <p>{selected.userStatusLabel}</p>
--            {props.onExchangeWithNora ? (
-               <button
-                 type="button"
--                data-testid="imported-source-exchange-nora"
--                onClick={() =>
--                  props.onExchangeWithNora?.({
--                    sourceId: selected.id,
--                    filename: selected.originalFilename,
--                    contentSha256: selected.contentSha256 ?? "",
--                  })
--                }
-+                className="doc-card-list"
-+                data-testid={`imported-source-card-${source.id}`}
-+                aria-pressed={selectedId === source.id}
-+                onClick={() => void openSource(source.id)}
-               >
--                Échanger avec Nora
-+                <span aria-label={source.detectedFamily}>{familyGlyph(source.detectedFamily)}</span>
-+                <span>{source.originalFilename}</span>
-+                <span>{familyLabel(source.detectedFamily)}</span>
-+                <span>{source.userStatusLabel}</span>
-               </button>
--            ) : null}
--            {(selected.detectedMediaType.startsWith("image/") || selected.detectedMediaType === "application/pdf") && (
--              <iframe
--                title={`Aperçu ${selected.originalFilename}`}
--                src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
--                style={{ width: "100%", minHeight: 240, border: 0 }}
--              />
--            )}
--            <pre style={{ whiteSpace: "pre-wrap" }} data-testid="imported-source-excerpt">
--              {detail}
--            </pre>
-+              <button
-+                type="button"
-+                data-testid={`imported-source-menu-${source.id}`}
-+                aria-label={`Actions ${source.originalFilename}`}
-+                onClick={() => setMenuId((cur) => (cur === source.id ? null : source.id))}
-+              >
-+                ⋯
-+              </button>
-+              {menuId === source.id ? (
-+                <div className="imported-library-menu" data-testid={`imported-source-actions-${source.id}`}>
-+                  <button type="button" onClick={() => void openSource(source.id)}>
-+                    Ouvrir
-+                  </button>
-+                  <a href={`/api/preparations/${props.preparationId}/imported-sources/${source.id}/original`}>
-+                    Télécharger l&apos;original
-+                  </a>
-+                  {props.onExchangeWithNora ? (
-+                    <button
-+                      type="button"
-+                      data-testid="imported-source-exchange-nora"
-+                      onClick={() =>
-+                        props.onExchangeWithNora?.({
-+                          sourceId: source.id,
-+                          filename: source.originalFilename,
-+                          contentSha256: source.contentSha256 ?? "",
-+                        })
-+                      }
-+                    >
-+                      Échanger avec Nora
-+                    </button>
-+                  ) : null}
-+                  <button
-+                    type="button"
-+                    data-testid="imported-source-delete"
-+                    onClick={() => setConfirmId(source.id)}
-+                  >
-+                    Supprimer
-+                  </button>
-+                </div>
-+              ) : null}
-+            </div>
-+          ))
-+        )}
-+      </div>
-+      {open && selected ? (
-+        <section className="imported-library-viewer" data-testid="imported-source-detail">
-+          <header className="imported-library-viewer-bar">
-+            <h2>{selected.originalFilename}</h2>
-             <p>
-+              {familyLabel(selected.detectedFamily)} · {selected.userStatusLabel}
-+            </p>
-+            <div className="imported-library-viewer-tools">
-+              {canPreviewOriginal(selected) ? (
-+                <>
-+                  <button type="button" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}>
-+                    Zoom −
-+                  </button>
-+                  <button type="button" onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}>
-+                    Zoom +
-+                  </button>
-+                </>
-+              ) : null}
-               <a href={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/original`}>
-                 Télécharger l&apos;original
-               </a>
+-            <p>
+-              {familyLabel(selected.detectedFamily)} · {selected.userStatusLabel}
 -            </p>
--            {selected.status === "FAILED" ? (
--              <button type="button" data-testid="imported-source-retry" onClick={() => void retrySource(selected.id)}>
--                Reprendre l&apos;extraction
--              </button>
--            ) : null}
--            {confirmId === selected.id ? (
--              <div data-testid="imported-source-delete-confirm">
--                <p>Cette suppression est définitive. Le fichier ne pourra plus être consulté.</p>
--                <button type="button" onClick={() => void removeSource(selected.id)}>
--                  Supprimer définitivement
+-            <div className="imported-library-viewer-tools">
+-              {canPreviewOriginal(selected) ? (
+-                <>
+-                  <button type="button" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}>
+-                    Zoom −
++                    Reprendre l&apos;extraction
+                   </button>
+-                  <button type="button" onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}>
+-                    Zoom +
+-                  </button>
+-                </>
+-              ) : null}
+-              <a href={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/original`}>
+-                Télécharger l&apos;original
+-              </a>
+-              {props.onExchangeWithNora ? (
+-                <button
+-                  type="button"
+-                  data-testid="imported-source-exchange-nora"
+-                  onClick={() =>
+-                    props.onExchangeWithNora?.({
+-                      sourceId: selected.id,
+-                      filename: selected.originalFilename,
+-                      contentSha256: selected.contentSha256 ?? "",
+-                    })
+-                  }
+-                >
+-                  Échanger avec Nora
 -                </button>
--                <button type="button" onClick={() => setConfirmId(null)}>
--                  Annuler
-+              {props.onExchangeWithNora ? (
-+                <button
-+                  type="button"
-+                  data-testid="imported-source-exchange-nora"
-+                  onClick={() =>
-+                    props.onExchangeWithNora?.({
-+                      sourceId: selected.id,
-+                      filename: selected.originalFilename,
-+                      contentSha256: selected.contentSha256 ?? "",
-+                    })
-+                  }
-+                >
-+                  Échanger avec Nora
-                 </button>
--              </div>
--            ) : (
--              <button type="button" data-testid="imported-source-delete" onClick={() => setConfirmId(selected.id)}>
--                Supprimer
-+              ) : null}
-+              <button
-+                type="button"
-+                data-testid="imported-source-close"
-+                aria-label="Fermer la visionneuse"
-+                onClick={closeViewer}
-+              >
-+                X
-               </button>
--            )}
--          </div>
--        ) : (
--          <p>Sélectionnez une source importée.</p>
--        )}
--      </aside>
-+            </div>
-+          </header>
-+          <div className="imported-library-viewer-body">{preview}</div>
-+          {selected.status === "FAILED" ? (
-+            <button type="button" data-testid="imported-source-retry" onClick={() => void retrySource(selected.id)}>
-+              Reprendre l&apos;extraction
-+            </button>
-+          ) : null}
-+          {confirmId === selected.id ? (
-+            <div data-testid="imported-source-delete-confirm">
-+              <p>
-+                Cette suppression est définitive. Le fichier ne pourra plus être lu, téléchargé ni réutilisé.
-+                Les documents Nora, sujets et décisions déjà produits restent inchangés.
-+              </p>
-+              <button type="button" onClick={() => void removeSource(selected.id)}>
-+                Supprimer définitivement
-+              </button>
-+              <button type="button" onClick={() => setConfirmId(null)}>
-+                Annuler
-+              </button>
-+            </div>
-+          ) : (
-+            <button type="button" data-testid="imported-source-delete" onClick={() => setConfirmId(selected.id)}>
-+              Supprimer
-+            </button>
-+          )}
+-              ) : null}
+-              <button
+-                type="button"
+-                data-testid="imported-source-close"
+-                aria-label="Fermer la visionneuse"
+-                onClick={closeViewer}
+-              >
+-                X
+-              </button>
+-            </div>
++                ) : null}
++              </>
++            ) : null}
++          </section>
++        </div>
++      ) : (
++        <section className="git-preview-panel imported-library-full" data-testid="imported-sources-panel">
++          <header className="git-preview-head">
++            <h2 className="git-preview-title">Sources importées</h2>
++            <span className="git-muted">{sources.length} fichier{sources.length > 1 ? "s" : ""}</span>
+           </header>
+-          <div className="imported-library-viewer-body">{preview}</div>
+-          {selected.status === "FAILED" ? (
+-            <button type="button" data-testid="imported-source-retry" onClick={() => void retrySource(selected.id)}>
+-              Reprendre l&apos;extraction
++          {list}
 +        </section>
-+      ) : null}
-+      {confirmId && !open ? (
-+        <div data-testid="imported-source-delete-confirm">
-+          <p>
-+            Cette suppression est définitive. Le fichier ne pourra plus être lu, téléchargé ni réutilisé.
-+            Les documents Nora, sujets et décisions déjà produits restent inchangés.
-+          </p>
-+          <button type="button" onClick={() => void removeSource(confirmId)}>
-+            Supprimer définitivement
++      )}
++      {menu ? (
++        <div
++          className="imported-source-menu"
++          role="menu"
++          data-imported-source-menu="1"
++          data-testid={`imported-source-actions-${menu.source.id}`}
++          style={{ top: menu.top, left: Math.max(8, menu.left) }}
++        >
++          <button type="button" role="menuitem" onClick={() => void openSource(menu.source.id)}>
++            Ouvrir
 +          </button>
-+          <button type="button" onClick={() => setConfirmId(null)}>
-+            Annuler
++          <a
++            role="menuitem"
++            href={`/api/preparations/${props.preparationId}/imported-sources/${menu.source.id}/original`}
++          >
++            Télécharger l&apos;original
++          </a>
++          {props.onExchangeWithNora ? (
++            <button
++              type="button"
++              role="menuitem"
++              data-testid="imported-source-exchange-nora"
++              onClick={() => {
++                props.onExchangeWithNora?.({
++                  sourceId: menu.source.id,
++                  filename: menu.source.originalFilename,
++                  contentSha256: menu.source.contentSha256 ?? "",
++                });
++                setMenu(null);
++              }}
++            >
++              Échanger avec Nora
+             </button>
+           ) : null}
+-          {confirmId === selected.id ? (
+-            <div data-testid="imported-source-delete-confirm">
+-              <p>
+-                Cette suppression est définitive. Le fichier ne pourra plus être lu, téléchargé ni réutilisé.
+-                Les documents Nora, sujets et décisions déjà produits restent inchangés.
+-              </p>
+-              <button type="button" onClick={() => void removeSource(selected.id)}>
+-                Supprimer définitivement
+-              </button>
+-              <button type="button" onClick={() => setConfirmId(null)}>
+-                Annuler
+-              </button>
+-            </div>
+-          ) : (
+-            <button type="button" data-testid="imported-source-delete" onClick={() => setConfirmId(selected.id)}>
+-              Supprimer
+-            </button>
+-          )}
+-        </section>
++          <button
++            type="button"
++            role="menuitem"
++            data-testid="imported-source-delete"
++            onClick={() => {
++              setConfirm(menu.source);
++              setMenu(null);
++            }}
++          >
++            Supprimer
 +          </button>
 +        </div>
-+      ) : null}
-     </div>
-   );
- }
+       ) : null}
+-      {confirmId && !open ? (
+-        <div data-testid="imported-source-delete-confirm">
++      {confirm ? (
++        <div className="imported-source-confirm" data-testid="imported-source-delete-confirm" role="dialog">
+           <p>
+-            Cette suppression est définitive. Le fichier ne pourra plus être lu, téléchargé ni réutilisé.
+-            Les documents Nora, sujets et décisions déjà produits restent inchangés.
++            Supprimer définitivement « {confirm.originalFilename} » ? Le fichier ne pourra plus être lu,
++            téléchargé ni réutilisé. Les documents Nora, sujets et décisions déjà produits restent inchangés.
+           </p>
+-          <button type="button" onClick={() => void removeSource(confirmId)}>
++          {actionError ? (
++            <p className="git-error" role="alert">
++              {actionError}
++            </p>
++          ) : null}
++          <button type="button" className="git-btn-secondary" onClick={() => void removeSource(confirm)}>
+             Supprimer définitivement
+           </button>
+-          <button type="button" onClick={() => setConfirmId(null)}>
++          <button type="button" className="git-btn-secondary" onClick={() => setConfirm(null)}>
+             Annuler
+           </button>
+         </div>
+
+```
+
+### projects/sfia-studio-next/web/src/components/imported-sources/LibraryTabs.tsx
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/components/imported-sources/LibraryTabs.tsx b/projects/sfia-studio-next/web/src/components/imported-sources/LibraryTabs.tsx
+index 05090ea9e..d0540b7b7 100644
+--- a/projects/sfia-studio-next/web/src/components/imported-sources/LibraryTabs.tsx
++++ b/projects/sfia-studio-next/web/src/components/imported-sources/LibraryTabs.tsx
+@@ -18,8 +18,8 @@ export function LibraryTabs(props: {
+   const [tab, setTab] = useState<"nora" | "imported">(requestedSource ? "imported" : "nora");
+   const initialSourceId = useMemo(() => requestedSource, [requestedSource]);
+   return (
+-    <div data-testid="document-library-tabs">
+-      <div className="journal-tabs" role="tablist" data-testid="library-tabs">
++    <div className="document-library" data-testid="document-library-tabs">
++      <div className="journal-tabs library-tabs" role="tablist" data-testid="library-tabs">
+         <button
+           type="button"
+           role="tab"
+
+```
+
+### projects/sfia-studio-next/web/src/domains/conversation/service.ts
+
+```diff
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/service.ts b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-index a615fd9d5..2f5c1de39 100644
+index 2f5c1de39..0cec1d7b5 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/service.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/service.ts
-@@ -184,6 +184,7 @@ import {
- import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
- import {
-   applicativeFactsForNora,
-+  pilotFacingApplicativeFacts,
-   ownerRestitutionStance,
-   cognitiveContinueFromFacts,
-   isPublicationPathClarificationResume,
-@@ -6481,9 +6482,29 @@ export async function postUserMessageAndNora(
+@@ -6425,6 +6425,29 @@ export async function postUserMessageAndNora(
+         if (workId && !carriedResources) {
            continueFailedAfterEffect = true;
            restitutionPending = true;
-           if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
--            // Keep Nora's analysis, but do not let an unconfirmed primary claim
--            // stand as the completed restitution of a refused, failed, or incomplete effect.
--            assistantBody = (qualification.replyDraft || reply.content || assistantBody).trim();
++          if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
 +            const visibleFacts = pilotFacingApplicativeFacts({
 +              document: documentSave
 +                ? {
@@ -1515,356 +1638,231 @@ index a615fd9d5..2f5c1de39 100644
 +              contract: contractPreparation,
 +              activityMissed: activityMissedCount,
 +            }).trim();
-+            if (visibleFacts) {
-+              assistantBody = visibleFacts;
-+            }
-           }
-         }
-         if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
-@@ -6511,6 +6532,29 @@ export async function postUserMessageAndNora(
-       } catch {
-         continueFailedAfterEffect = true;
-         restitutionPending = true;
-+        if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
-+          const visibleFacts = pilotFacingApplicativeFacts({
-+            document: documentSave
-+              ? {
-+                  act: documentSave.act ?? documentEffectForAck?.act ?? null,
-+                  status: documentSave.status,
-+                  documentId: documentSave.documentId ?? null,
-+                  revisionId: documentSave.revisionId ?? null,
-+                  revisionNumber: documentSave.revisionNumber ?? null,
-+                  reason: documentSave.reason ?? null,
-+                  idempotentReplay: documentSave.idempotentReplay ?? null,
-+                }
-+              : documentEffectForAck,
-+            pilotage: pilotageEffectRecords,
-+            knowledge: knowledgeEffectRecords,
-+            publication: publicationEffectView,
-+            publicationRecognizedWithoutAttempt:
-+              Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
-+            contract: contractPreparation,
-+            activityMissed: activityMissedCount,
-+          }).trim();
-+          if (visibleFacts) assistantBody = visibleFacts;
-+        }
-       }
++            if (visibleFacts) assistantBody = visibleFacts;
++          }
+         } else {
+         const continued = await cognitiveContinueFromFacts({
+           userText: content,
+@@ -6559,6 +6582,29 @@ export async function postUserMessageAndNora(
      } else {
        continueFailedAfterEffect = true;
-@@ -6703,6 +6747,28 @@ export async function postUserMessageAndNora(
-       documentSave,
-       visualComposition: qualification.visualComposition,
-       restitutionPending,
-+      applicativeFacts: restitutionPending
-+        ? pilotFacingApplicativeFacts({
-+            document: documentSave
-+              ? {
-+                  act: documentSave.act ?? documentEffectForAck?.act ?? null,
-+                  status: documentSave.status,
-+                  documentId: documentSave.documentId ?? null,
-+                  revisionId: documentSave.revisionId ?? null,
-+                  revisionNumber: documentSave.revisionNumber ?? null,
-+                  reason: documentSave.reason ?? null,
-+                  idempotentReplay: documentSave.idempotentReplay ?? null,
-+                }
-+              : documentEffectForAck,
-+            pilotage: pilotageEffectRecords,
-+            knowledge: knowledgeEffectRecords,
-+            publication: publicationEffectView,
-+            publicationRecognizedWithoutAttempt:
-+              Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
-+            contract: contractPreparation,
-+            activityMissed: activityMissedCount,
-+          })
-+        : null,
-     }),
-     },
-     realizationSelection: selectionBinding || null,
-diff --git a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-index 473bffb7b..2ecab0ef6 100644
---- a/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-+++ b/projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-@@ -126,6 +126,8 @@ export type TurnProjection = {
-    * The conversational body, if any, is her earlier text. Not a second reply.
-    */
-   restitutionPending?: boolean;
-+  /** Owner facts shown when cognitive continuation did not complete. */
-+  applicativeFacts?: string | null;
-   /**
-    * Owner result of a bilan effect, shown with the terminal reply.
-    * Absent until that reply exists. Not a rewrite of Nora's prose.
-@@ -182,6 +184,7 @@ export function buildTurnProjection(input: {
-   /** Set only by the server for a technical attachment recovery. */
-   attachmentRecovery?: boolean;
-   restitutionPending?: boolean;
-+  applicativeFacts?: string | null;
- }): TurnProjection {
-   const choices: TurnChoice[] = [];
-   const seen = new Set<string>();
-@@ -259,6 +262,7 @@ export function buildTurnProjection(input: {
-     ...(visualComposition ? { visualComposition } : {}),
-     ...(input.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
-     ...(input.restitutionPending === true ? { restitutionPending: true } : {}),
-+    ...(input.applicativeFacts?.trim() ? { applicativeFacts: input.applicativeFacts.trim() } : {}),
-   };
+       restitutionPending = true;
++      if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
++        const visibleFacts = pilotFacingApplicativeFacts({
++          document: documentSave
++            ? {
++                act: documentSave.act ?? documentEffectForAck?.act ?? null,
++                status: documentSave.status,
++                documentId: documentSave.documentId ?? null,
++                revisionId: documentSave.revisionId ?? null,
++                revisionNumber: documentSave.revisionNumber ?? null,
++                reason: documentSave.reason ?? null,
++                idempotentReplay: documentSave.idempotentReplay ?? null,
++              }
++            : documentEffectForAck,
++          pilotage: pilotageEffectRecords,
++          knowledge: knowledgeEffectRecords,
++          publication: publicationEffectView,
++          publicationRecognizedWithoutAttempt:
++            Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
++          contract: contractPreparation,
++          activityMissed: activityMissedCount,
++        }).trim();
++        if (visibleFacts) assistantBody = visibleFacts;
++      }
+     }
+   }
+   if (
+
+```
+
+### projects/sfia-studio-next/web/src/domains/imported-sources/service.ts
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/domains/imported-sources/service.ts b/projects/sfia-studio-next/web/src/domains/imported-sources/service.ts
+index ff9aa5132..d10072942 100644
+--- a/projects/sfia-studio-next/web/src/domains/imported-sources/service.ts
++++ b/projects/sfia-studio-next/web/src/domains/imported-sources/service.ts
+@@ -421,6 +421,47 @@ export async function getImportedSourceForPilot(pilotId: string, sourceId: strin
+   return rows[0];
  }
+ 
++const CONSULTATION_TEXT_LIMIT = 200_000;
++
++export async function readImportedSourceConsultation(
++  pilotId: string,
++  preparationId: string,
++  sourceId: string,
++) {
++  const { source, bytes } = await readImportedSourceOriginal(pilotId, preparationId, sourceId);
++  const textLike =
++    source.detectedFamily === "TEXT" ||
++    source.detectedMediaType.startsWith("text/") ||
++    source.detectedMediaType.includes("markdown") ||
++    source.originalFilename.toLowerCase().endsWith(".md");
++  if (!textLike) {
++    return {
++      sourceId: source.id,
++      filename: source.originalFilename,
++      family: source.detectedFamily,
++      mediaType: source.detectedMediaType,
++      contentSha256: source.contentSha256,
++      kind: source.detectedMediaType === "application/pdf" || source.detectedMediaType.startsWith("image/")
++        ? "original"
++        : "unavailable",
++      text: null as string | null,
++      truncated: false,
++    };
++  }
++  const decoded = bytes.toString("utf8");
++  const truncated = decoded.length > CONSULTATION_TEXT_LIMIT;
++  return {
++    sourceId: source.id,
++    filename: source.originalFilename,
++    family: source.detectedFamily,
++    mediaType: source.detectedMediaType,
++    contentSha256: source.contentSha256,
++    kind: "text" as const,
++    text: truncated ? decoded.slice(0, CONSULTATION_TEXT_LIMIT) : decoded,
++    truncated,
++  };
++}
++
+ export async function readImportedSourceOriginal(pilotId: string, preparationId: string, sourceId: string) {
+   const source = await getImportedSourceForScope(pilotId, preparationId, sourceId);
+   const originals = await db
 
-@@ -292,6 +296,9 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
-     ...(visualComposition ? { visualComposition } : {}),
-     ...(o.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
-     ...(o.restitutionPending === true ? { restitutionPending: true } : {}),
-+    ...(typeof o.applicativeFacts === "string" && o.applicativeFacts.trim()
-+      ? { applicativeFacts: o.applicativeFacts.trim() }
-+      : {}),
-     ...(typeof o.activityStartedAt === "string" ? { activityStartedAt: o.activityStartedAt } : {}),
-     ...(typeof o.activityClosedAt === "string" ? { activityClosedAt: o.activityClosedAt } : {}),
-     ...parseContractPreparation(o.contractPreparation),
-diff --git a/projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts b/projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts
-index 27515614a..7f848aa8b 100644
---- a/projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts
-+++ b/projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts
-@@ -16,6 +16,7 @@ export type ThreadPendingOrigin = "choice" | "composer";
- export type ThreadPendingReferencedSource = {
-   sourceId: string;
-   expectedSha256: string;
-+  filename?: string;
- };
+```
 
- export type ThreadPendingTurn = {
-@@ -40,7 +41,14 @@ export type ThreadPendingTurn = {
-    * if a documentary payload cannot be recovered.
-    */
-   payloadCaptured?: boolean;
-+  turnIdentity?: string;
-   importedUploadIds?: string[];
-+  importedUploads?: Array<{
-+    uploadId: string;
-+    filename: string;
-+    family?: string;
-+    byteSize?: number;
-+  }>;
-   referencedImportedSources?: ThreadPendingReferencedSource[];
-   unresolvedPendingClientTurnKey?: string | null;
-   forceNewCognitiveWork?: boolean;
-@@ -63,7 +71,10 @@ export function pendingReplayBody(pending: ThreadPendingTurn): Record<string, un
-     content: pending.content,
-     clientTurnKey: pending.clientTurnKey,
-     importedUploadIds: pending.importedUploadIds ?? [],
--    referencedImportedSources: pending.referencedImportedSources ?? [],
-+    referencedImportedSources: (pending.referencedImportedSources ?? []).map((row) => ({
-+      sourceId: row.sourceId,
-+      expectedSha256: row.expectedSha256,
-+    })),
-     ...(pending.unresolvedPendingClientTurnKey
-       ? { unresolvedPendingClientTurnKey: pending.unresolvedPendingClientTurnKey }
-       : {}),
+### projects/sfia-studio-next/web/tests/continuous-integration/e1-functional-cognitive.test.ts
+
+```diff
 diff --git a/projects/sfia-studio-next/web/tests/continuous-integration/e1-functional-cognitive.test.ts b/projects/sfia-studio-next/web/tests/continuous-integration/e1-functional-cognitive.test.ts
-index f8054a035..f7ff5765d 100644
+index f7ff5765d..7c959c6f3 100644
 --- a/projects/sfia-studio-next/web/tests/continuous-integration/e1-functional-cognitive.test.ts
 +++ b/projects/sfia-studio-next/web/tests/continuous-integration/e1-functional-cognitive.test.ts
-@@ -960,6 +960,12 @@ describe("E1 functional and cognitive correction", () => {
-       expect(journal.knowledge.acquis).toHaveLength(0);
-       expect(turn.turnProjection?.restitutionPending).toBe(true);
-       expect(turn.status).not.toBe("COMPLETE");
-+      const assistant = (
-+        await db.select().from(messages).where(eq(messages.id, turn.assistantMessageId ?? ""))
-+      )[0];
-+      expect(assistant?.content ?? "").not.toMatch(/enregistré dans le Journal/i);
-+      expect(assistant?.content ?? "").toMatch(/échec|refusé|non exécuté|à confirmer|partiel/i);
-+      expect(turn.turnProjection?.applicativeFacts ?? "").toMatch(/échec|refusé|non exécuté|à confirmer|partiel/i);
-     } finally {
+@@ -24,6 +24,7 @@ import {
+   deleteImportedSource,
+   drainImportedSourceJobs,
+   listImportedSources,
++  readImportedSourceConsultation,
+   readImportedSourceText,
+   stageImportedUpload,
+ } from "@/domains/imported-sources/service";
+@@ -970,4 +971,35 @@ describe("E1 functional and cognitive correction", () => {
        delete process.env.STUDIO_NORA_FACTS_CONTINUE;
      }
-diff --git a/projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts b/projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts
-index 99b7ce548..8f81ddde0 100644
---- a/projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts
-+++ b/projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts
-@@ -405,6 +405,61 @@ test("F10 replays the real Travail recovery path with the original documentary p
-     .toBeGreaterThan(1);
+   });
++
++  it("U06 consultation Markdown returns original text without cognitive line markers", async () => {
++    const owner = await pilot("Pilote U06");
++    const prep = await openOrCreatePreparation(owner);
++    const sessionId = newId("sess");
++    const staged = await stageImportedUpload({
++      pilotId: owner,
++      preparationId: prep.id,
++      sessionId,
++      filename: "note-consultation.md",
++      bytes: Buffer.from("# Titre consultation\n\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n", "utf8"),
++    });
++    await postUserMessageAndNora(owner, prep.id, "", {
++      clientTurnKey: newId("turn"),
++      sessionId,
++      importedUploadIds: [staged.uploadId],
++      generateReply: async (input) =>
++        replyFor(input, qualification({ goal: "Recevoir", replyDraft: "Pièce reçue." })),
++    });
++    await drainImportedSourceJobs();
++    const source = (await listImportedSources(owner, prep.id))[0]!;
++    const cognitive = await readImportedSourceText({
++      pilotId: owner,
++      preparationId: prep.id,
++      sourceId: source.id,
++    });
++    const consultation = await readImportedSourceConsultation(owner, prep.id, source.id);
++    expect(JSON.stringify(cognitive)).toMatch(/\[Ligne/);
++    expect(consultation.text ?? "").toContain("# Titre consultation");
++    expect(consultation.text ?? "").not.toMatch(/\[Ligne/);
++  });
  });
 
-+test("F10 restores the Travail documentary turn after reload and replays the same key", async ({
-+  page,
-+}) => {
-+  test.setTimeout(120_000);
-+  const seeded = await seedTravailReference(page, "note-travail-reload.txt");
-+  await page.getByTestId("thread-draft").fill("Relis après rechargement Travail");
-+  await page.route(`**/api/preparations/${seeded.preparation.id}/messages`, async (route) => {
-+    if (route.request().method() === "POST") {
-+      await route.abort("failed");
-+      return;
-+    }
-+    await route.continue();
-+  });
-+  const firstPromise = page.waitForRequest(
-+    (request) =>
-+      request.method() === "POST" &&
-+      request.url().includes(`/api/preparations/${seeded.preparation.id}/messages`),
-+  );
-+  await page.getByTestId("thread-send").click();
-+  const first = await firstPromise;
-+  const firstPayload = first.postDataJSON() as { clientTurnKey?: string };
-+  await expect(page.getByTestId("thread-reconcile-pending")).toBeVisible({ timeout: 20_000 });
-+  await page.unroute(`**/api/preparations/${seeded.preparation.id}/messages`);
-+  await page.reload();
-+  await expect(page.getByTestId("thread-reconcile-pending")).toBeVisible({ timeout: 20_000 });
-+  await expect(page.getByTestId("thread-draft")).toHaveValue("Relis après rechargement Travail");
-+  await expect(page.getByTestId("composer-referenced-sources")).toContainText("note-travail-reload.txt");
-+  const replayPromise = page.waitForRequest(
-+    (request) =>
-+      request.method() === "POST" &&
-+      request.url().includes(`/api/preparations/${seeded.preparation.id}/messages`),
-+  );
-+  await page.getByTestId("thread-reconcile-pending").click();
-+  const replay = await replayPromise;
-+  const payload = replay.postDataJSON() as {
-+    content?: string;
-+    clientTurnKey?: string;
-+    referencedImportedSources?: Array<{ sourceId?: string; expectedSha256?: string }>;
-+  };
-+  expect(payload.clientTurnKey).toBe(firstPayload.clientTurnKey);
-+  expect(payload.content).toBe("Relis après rechargement Travail");
-+  expect(payload.referencedImportedSources).toEqual([
-+    { sourceId: seeded.source.id, expectedSha256: seeded.source.contentSha256 },
-+  ]);
-+  await expect
-+    .poll(async () => {
-+      const links = await db
-+        .select()
-+        .from(importedSourceMessageLinks)
-+        .where(eq(importedSourceMessageLinks.sourceId, seeded.source.id));
-+      return links.length;
-+    })
-+    .toBeGreaterThan(1);
-+});
-+
- test("F10 reconciles a lost ACK after admission without dropping the source link", async ({ page }) => {
-   test.setTimeout(120_000);
-   const seeded = await seedTravailReference(page, "note-ack-perdu.txt");
-@@ -518,3 +573,192 @@ test("F10 retries a preparation send with the original documentary payload", asy
-     { sourceId: source!.id, expectedSha256: source!.contentSha256 },
-   ]);
+```
+
+### projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts
+
+```diff
+diff --git a/projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts b/projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts
+index 8f81ddde0..e05e7d3d1 100644
+--- a/projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts
++++ b/projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts
+@@ -762,3 +762,204 @@ test("E1 UX opens, switches, closes imported sources and cancels deletion", asyn
+   await page.getByRole("button", { name: "Annuler" }).click();
+   await expect(page.getByTestId(`imported-source-card-${rows[0]!.id}`)).toBeVisible();
  });
 +
-+test("F10 restores the SAS documentary turn after reload and replays the same key", async ({ page }) => {
-+  test.setTimeout(120_000);
-+  const session = await createSyntheticCiSession();
-+  const preparation = await openOrCreatePreparation(session.pilotId);
-+  await page.context().addCookies([
-+    {
-+      name: session.cookieName,
-+      value: session.cookieValue,
-+      url: "http://127.0.0.1:3310",
-+      httpOnly: true,
-+      sameSite: "Lax",
-+    },
-+  ]);
-+  const upload = await page.request.post(
-+    `/api/preparations/${preparation.id}/imported-sources/uploads`,
-+    {
-+      multipart: {
-+        file: {
-+          name: "note-sas-reload.txt",
-+          mimeType: "text/plain",
-+          buffer: Buffer.from("Note synthetique SAS reload.", "utf8"),
-+        },
-+      },
-+    },
-+  );
++const PNG_1X1 = Buffer.from(
++  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
++  "base64",
++);
++const PDF_MIN = Buffer.from(
++  `%PDF-1.4
++1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
++2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj
++3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 144]/Contents 4 0 R>>endobj
++4 0 obj<</Length 44>>stream
++BT /F1 12 Tf 20 100 Td (Guide synthetique) Tj ET
++endstream
++endobj
++trailer<</Size 5/Root 1 0 R>>
++startxref
++0
++%%EOF
++`,
++  "utf8",
++);
++const DOCX_MIN = Buffer.from(
++  "UEsDBBQAAAAAAF1hnF0S/wjaoQEAAKEBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbDw/eG1sIHZlcnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+CjxUeXBlcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9jb250ZW50LXR5cGVzIj4KPERlZmF1bHQgRXh0ZW5zaW9uPSJyZWxzIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLXBhY2thZ2UucmVsYXRpb25zaGlwcyt4bWwiLz4KPERlZmF1bHQgRXh0ZW5zaW9uPSJ4bWwiIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi94bWwiLz4KPE92ZXJyaWRlIFBhcnROYW1lPSIvd29yZC9kb2N1bWVudC54bWwiIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQud29yZHByb2Nlc3NpbmdtbC5kb2N1bWVudC5tYWluK3htbCIvPgo8L1R5cGVzPlBLAwQUAAAAAABdYZxdqwqpbdEAAADRAAAAEQAAAHdvcmQvZG9jdW1lbnQueG1sPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHc6ZG9jdW1lbnQgeG1sbnM6dz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3dvcmRwcm9jZXNzaW5nbWwvMjAwNi9tYWluIj48dzpib2R5Pjx3OnA+PHc6cj48dzp0PkNvbXB0ZSByZW5kdSBzeW50aGV0aXF1ZTwvdzp0PjwvdzpyPjwvdzpib2R5Pjwvdzpkb2N1bWVudD5QSwMEFAAAAAAAXWGcXYVtYKYbAQAAGwEAAAsAAABfcmVscy8ucmVsczw/eG1sIHZlcnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+CjxSZWxhdGlvbnNoaXBzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L3JlbGF0aW9uc2hpcHMiPgo8UmVsYXRpb25zaGlwIElkPSJySWQxIiBUeXBlPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9yZWxhdGlvbnNoaXBzL29mZmljZURvY3VtZW50IiBUYXJnZXQ9IndvcmQvZG9jdW1lbnQueG1sIi8+CjwvUmVsYXRpb25zaGlwcz5QSwECFAMUAAAAAABdYZxdEv8I2qEBAAChAQAAEwAAAAAAAAAAAAAAgAEAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLAQIUAxQAAAAAAF1hnF2rCqlt0QAAANEAAAARAAAAAAAAAAAAAACAAdIBAAB3b3JkL2RvY3VtZW50LnhtbFBLAQIUAxQAAAAAAF1hnF2FbWCmGwEAABsBAAALAAAAAAAAAAAAAACAAdICAABfcmVscy8ucmVsc1BLBQYAAAAAAwADALkAAAAWBAAAAAA=",
++  "base64",
++);
++const MD_RICH = `# Note de projet
++
++## Objectif
++
++Préparer un dossier.
++
++- Identifier les contraintes
++- Confirmer les interlocuteurs
++
++| Étape | Résultat |
++| --- | --- |
++| Cadrage | Périmètre partagé |
++
++\`\`\`ts
++const ready = true;
++\`\`\`
++`;
++
++async function admitNamedFile(
++  page: import("@playwright/test").Page,
++  preparationId: string,
++  name: string,
++  mimeType: string,
++  buffer: Buffer,
++) {
++  const upload = await page.request.post(`/api/preparations/${preparationId}/imported-sources/uploads`, {
++    multipart: { file: { name, mimeType, buffer } },
++  });
 +  const staged = (await upload.json()) as { uploadId?: string };
-+  await page.request.post(`/api/preparations/${preparation.id}/messages`, {
++  await page.request.post(`/api/preparations/${preparationId}/messages`, {
 +    data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
 +  });
-+  let source: { id: string; contentSha256: string } | undefined;
-+  for (let i = 0; i < 20; i += 1) {
-+    const rows = await db
-+      .select()
-+      .from(importedSources)
-+      .where(eq(importedSources.preparationId, preparation.id));
-+    if (rows[0]?.contentSha256) {
-+      source = { id: rows[0].id, contentSha256: rows[0].contentSha256 };
-+      break;
-+    }
-+    await page.waitForTimeout(250);
-+  }
-+  expect(source?.id).toBeTruthy();
-+  await page.goto(`/preparations/${preparation.id}`);
-+  const composer = page.getByRole("main").getByTestId("prep-composer");
-+  await expect(composer).toBeVisible({ timeout: 20_000 });
-+  await page.evaluate(
-+    ({ scope, sourceId, sha }) => {
-+      sessionStorage.setItem(
-+        `sfia.composer.imported-refs:v1:${scope}`,
-+        JSON.stringify([{ sourceId, filename: "note-sas-reload.txt", contentSha256: sha }]),
-+      );
-+      window.dispatchEvent(new Event("sfia-reference-imported-source"));
-+    },
-+    { scope: preparation.id, sourceId: source!.id, sha: source!.contentSha256 },
-+  );
-+  await composer.getByTestId("prep-draft").fill("Relis après rechargement");
-+  await page.route(`**/api/preparations/${preparation.id}/messages`, async (route) => {
-+    if (route.request().method() === "POST") {
-+      await route.abort("failed");
-+      return;
-+    }
-+    await route.continue();
-+  });
-+  const firstPromise = page.waitForRequest(
-+    (request) =>
-+      request.method() === "POST" &&
-+      request.url().includes(`/api/preparations/${preparation.id}/messages`),
-+  );
-+  await composer.getByTestId("prep-send").click();
-+  const first = await firstPromise;
-+  const firstPayload = first.postDataJSON() as { clientTurnKey?: string };
-+  await expect
-+    .poll(async () =>
-+      page.evaluate(
-+        (id) => sessionStorage.getItem(`sfia.prep.pending:${id}`),
-+        preparation.id,
-+      ),
-+    )
-+    .toBeTruthy();
-+  await page.unroute(`**/api/preparations/${preparation.id}/messages`);
-+  await page.reload();
-+  const restored = page.getByRole("main").getByTestId("prep-composer");
-+  await expect(restored.getByTestId("prep-draft")).toHaveValue("Relis après rechargement", {
-+    timeout: 15_000,
-+  });
-+  await expect(restored.getByTestId("composer-referenced-sources")).toContainText("note-sas-reload.txt");
-+  const retryPromise = page.waitForRequest(
-+    (request) =>
-+      request.method() === "POST" &&
-+      request.url().includes(`/api/preparations/${preparation.id}/messages`),
-+  );
-+  await restored.getByTestId("prep-send").click();
-+  const retry = await retryPromise;
-+  const payload = retry.postDataJSON() as {
-+    clientTurnKey?: string;
-+    content?: string;
-+    referencedImportedSources?: Array<{ sourceId?: string; expectedSha256?: string }>;
-+  };
-+  expect(payload.clientTurnKey).toBe(firstPayload.clientTurnKey);
-+  expect(payload.content).toBe("Relis après rechargement");
-+  expect(payload.referencedImportedSources).toEqual([
-+    { sourceId: source!.id, expectedSha256: source!.contentSha256 },
-+  ]);
-+  await expect
-+    .poll(async () => {
-+      const links = await db
-+        .select()
-+        .from(importedSourceMessageLinks)
-+        .where(eq(importedSourceMessageLinks.sourceId, source!.id));
-+      return links.length;
-+    })
-+    .toBeGreaterThan(1);
-+});
++}
 +
-+test("E1 UX opens, switches, closes imported sources and cancels deletion", async ({ page }) => {
-+  test.setTimeout(120_000);
++test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ page }) => {
++  test.setTimeout(180_000);
 +  const session = await createSyntheticCiSession();
 +  const preparation = await openOrCreatePreparation(session.pilotId);
-+  const marker = `Projet ux ${newId("mark").slice(-8)}`;
++  const marker = `Projet u ${newId("mark").slice(-8)}`;
 +  await updatePreview(session.pilotId, preparation.id, marker, "UX synthétique");
 +  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
 +  const created = await createProjectCommand({
@@ -1886,117 +1884,121 @@ index 99b7ce548..8f81ddde0 100644
 +      sameSite: "Lax",
 +    },
 +  ]);
-+  for (const name of ["ux-a.txt", "ux-b.md"]) {
-+    const upload = await page.request.post(
-+      `/api/preparations/${preparation.id}/imported-sources/uploads`,
-+      {
-+        multipart: {
-+          file: {
-+            name,
-+            mimeType: "text/plain",
-+            buffer: Buffer.from(name.endsWith(".md") ? "# Titre UX\n\nParagraphe." : "Texte UX.", "utf8"),
-+          },
-+        },
-+      },
-+    );
-+    const staged = (await upload.json()) as { uploadId?: string };
-+    await page.request.post(`/api/preparations/${preparation.id}/messages`, {
-+      data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
-+    });
-+  }
++  await admitNamedFile(page, preparation.id, "guide.pdf", "application/pdf", PDF_MIN);
++  await admitNamedFile(page, preparation.id, "schema.png", "image/png", PNG_1X1);
++  await admitNamedFile(
++    page,
++    preparation.id,
++    "compte.docx",
++    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
++    DOCX_MIN,
++  );
++  await admitNamedFile(page, preparation.id, "note.md", "text/markdown", Buffer.from(MD_RICH, "utf8"));
 +  await expect
 +    .poll(async () => {
 +      const rows = await db
 +        .select()
 +        .from(importedSources)
 +        .where(eq(importedSources.preparationId, preparation.id));
-+      return rows.length;
-+    })
-+    .toBe(2);
++      return rows.filter((row) => row.status === "AVAILABLE" || row.status === "PARTIAL").length;
++    }, { timeout: 30_000 })
++    .toBe(4);
 +  const rows = await db
 +    .select()
 +    .from(importedSources)
 +    .where(eq(importedSources.preparationId, preparation.id));
++  const byName = Object.fromEntries(rows.map((row) => [row.originalFilename, row]));
++
 +  await page.goto(`/projects/${created.projectId}`);
 +  await page.getByTestId("nav-documents").click();
-+  await page.getByTestId("library-tab-imported").click();
++  const noraTab = page.getByTestId("library-tab-nora");
++  const importedTab = page.getByTestId("library-tab-imported");
++  await importedTab.click();
++  const importedStyles = await importedTab.evaluate((el) => {
++    const style = getComputedStyle(el);
++    const after = getComputedStyle(el, "::after");
++    return { color: style.color, afterHeight: after.height, afterBg: after.backgroundColor };
++  });
++  const noraStyles = await noraTab.evaluate((el) => getComputedStyle(el).color);
++  expect(importedStyles.afterHeight).toBe("3px");
++  expect(importedStyles.color).not.toBe(noraStyles);
++
 +  await expect(page.getByTestId("imported-sources-library")).toHaveAttribute("data-open", "0");
-+  await page.getByTestId(`imported-source-card-${rows[0]!.id}`).click();
++  for (const name of ["guide.pdf", "schema.png", "compte.docx", "note.md"]) {
++    await expect(page.getByTestId(`imported-source-card-${byName[name]!.id}`)).toContainText(name);
++  }
++  const closedBox = await page.getByTestId("imported-sources-panel").boundingBox();
++  expect(closedBox?.width ?? 0).toBeGreaterThan(500);
++
++  await page.getByTestId(`imported-source-card-${byName["note.md"]!.id}`).click();
 +  await expect(page.getByTestId("imported-source-detail")).toBeVisible();
-+  await expect(page.getByTestId("imported-source-detail")).toContainText(rows[0]!.originalFilename);
-+  await page.getByTestId(`imported-source-card-${rows[1]!.id}`).click();
-+  await expect(page.getByTestId("imported-source-detail")).toContainText(rows[1]!.originalFilename);
++  const listBox = await page.getByTestId("imported-sources-panel").boundingBox();
++  const viewerBox = await page.getByTestId("imported-source-detail").boundingBox();
++  expect(viewerBox?.width ?? 0).toBeGreaterThan(listBox?.width ?? 0);
++  await expect(page.getByTestId("imported-source-markdown")).toContainText("Note de projet");
++  await expect(page.getByTestId("imported-source-markdown")).toContainText("Identifier les contraintes");
++  await expect(page.getByTestId("imported-source-markdown")).not.toContainText("[Ligne");
++  await expect(page.getByTestId("imported-source-markdown").locator("table")).toHaveCount(1);
++
++  await page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).click();
++  await expect(page.getByTestId("imported-source-pdf")).toBeVisible();
++  await page.getByTestId(`imported-source-card-${byName["schema.png"]!.id}`).click();
++  await expect(page.getByTestId("imported-source-image")).toBeVisible();
++  await page.getByTestId(`imported-source-card-${byName["compte.docx"]!.id}`).click();
++  await expect(page.getByTestId("imported-source-preview-unavailable")).toContainText("Aperçu non disponible");
++
++  await page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).click();
++  await page.getByTestId(`imported-source-card-${byName["note.md"]!.id}`).click();
++  await expect(page.getByTestId("imported-source-detail")).toContainText("note.md");
++  await expect(page.getByTestId("imported-source-markdown")).toBeVisible();
++  await expect(page.getByTestId("imported-source-detail")).not.toContainText("guide.pdf");
++
 +  await page.getByTestId("imported-source-close").click();
 +  await expect(page.getByTestId("imported-sources-library")).toHaveAttribute("data-open", "0");
-+  await page.getByTestId(`imported-source-menu-${rows[0]!.id}`).click();
++  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++  expect(overflow).toBeLessThanOrEqual(1);
++
++  await page.getByTestId(`imported-source-card-${byName["note.md"]!.id}`).click();
++  await page.getByTestId(`imported-source-menu-${byName["schema.png"]!.id}`).click();
++  const menu = page.getByTestId(`imported-source-actions-${byName["schema.png"]!.id}`);
++  await expect(menu).toBeVisible({ timeout: 5_000 });
++  const menuBox = await menu.boundingBox();
++  expect(menuBox?.width ?? 0).toBeGreaterThan(100);
++  await page.keyboard.press("Escape");
++  await expect(menu).toHaveCount(0);
++
++  await page.goto(`/projects/${created.projectId}`);
++  await page.getByTestId("thread-draft").fill("Brouillon conservé");
++  await page.getByTestId("nav-documents").click();
++  await page.getByTestId("library-tab-imported").click();
++  await page.getByTestId(`imported-source-menu-${byName["schema.png"]!.id}`).click();
++  await page.getByTestId(`imported-source-actions-${byName["schema.png"]!.id}`).getByTestId("imported-source-exchange-nora").click();
++  await expect(page.getByTestId("thread-draft")).toHaveValue("Brouillon conservé");
++  await expect(page.getByTestId("composer-referenced-sources")).toContainText("schema.png");
++  await expect(page.getByTestId("composer-referenced-sources")).not.toContainText("Image · IMAGE");
++
++  await page.getByTestId("nav-documents").click();
++  await page.getByTestId("library-tab-imported").click();
++  await page.getByTestId(`imported-source-menu-${byName["compte.docx"]!.id}`).click();
 +  await page.getByTestId("imported-source-delete").click();
-+  await expect(page.getByTestId("imported-source-delete-confirm")).toBeVisible();
++  await expect(page.getByTestId("imported-source-delete-confirm")).toContainText("compte.docx");
 +  await page.getByRole("button", { name: "Annuler" }).click();
-+  await expect(page.getByTestId(`imported-source-card-${rows[0]!.id}`)).toBeVisible();
++  await page.getByTestId(`imported-source-menu-${byName["compte.docx"]!.id}`).click();
++  await page.getByTestId("imported-source-delete").click();
++  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
++  await expect(page.getByTestId(`imported-source-card-${byName["compte.docx"]!.id}`)).toHaveCount(0);
++  await page.reload();
++  await page.getByTestId("nav-documents").click();
++  await page.getByTestId("library-tab-imported").click();
++  await expect(page.getByTestId(`imported-source-card-${byName["compte.docx"]!.id}`)).toHaveCount(0);
++
++  await page.goto(`/preparations/${preparation.id}?importedSource=${byName["note.md"]!.id}`);
++  await expect(page.getByTestId("imported-source-detail")).toContainText("note.md");
++
++  await page.goto(`/projects/${created.projectId}?surface=journal`);
++  await expect(page.getByTestId("journal-tabs")).toBeVisible();
++  await page.getByTestId("nav-sources-git").click();
++  await expect(page.getByTestId("git-split").or(page.getByTestId("nav-sources-git"))).toBeVisible();
 +});
+
 ```
-
-## Preuves
-
-- DET unitaire E1 : 9/9 PASS
-- PG e1-functional-cognitive : 12/12 PASS, dont restitution contradictoire empêchée
-- CI canonique `npm run ci:qualify` : 62/62 PASS, build, navigateur 11/11 PASS
-- Snapshot CI synthetic_commit=07a48db0ee2e93e3a393f478820ea7afbd2d3263 synthetic_tree=9efb71182cb0f1c0a599f326ebed7d01fa0a7ee0
-- Navigateur : transport empreinte, rejet, SAS référence seule, rejeu Travail, rechargement Travail, ACK perdu, rejeu SAS, rechargement SAS, UX bibliothèque ouverture/changement/fermeture/annulation suppression
-- LIVE DEV : NOT RUN
-- REAL métier : NOT RUN
-
-## Matrice anomalies
-
-| ID | Résultat technique |
-| --- | --- |
-| E-ANO-013.a | Corps visible = faits propriétaire si continuation échoue et effet non confirmé ; projection `applicativeFacts` |
-| E-ANO-014.b | Rechargement SAS et Travail restaure payload, clé, références et empreintes |
-| E-ANO-014.c | Non-régression PG conservée |
-| E-ANO-014 | Action Échanger avec Nora déjà raccordée, présentation menu/visionneuse |
-| E-ANO-015 | Bibliothèque et visionneuse adaptées |
-| E-ANO-016 | Suppression UI avec confirmation ; geste métier Morris encore à exercer en RECETTE |
-| E-ANO-017 | Chips SAS/Travail/fil harmonisés |
-
-## Non-régression
-
-Admission atomique, rollback, idempotence, fencing, rejeu sans résurrection : tests PG précédents toujours PASS. Dictée non modifiée. E2 non engagé.
-
-## ENV-01
-
-### Avant
-- DEV :3100 build pNzCvR6PMWPqVTaS5KDrP, PID 73802, PG :5433, schéma 035
-- RECETTE :3200 build lBxfx0HHggDQQXJCL34h-, PID 32684, worktree sfia-wt-recette-856476170, PG :5434, schéma 035
-- CI :5436
-
-### Après
-- DEV :3100 build cjwqSZYjwCMOQRFKkule8, PID 9130, digest 431637dd31f5bc33b74f268d3a9ce5c7ab8132ee20357d6405fa2c6a5d1d4e55, SHA servi 27287599c
-- RECETTE :3200 build 3eXXIAQy4zg-DT1Zi_7RM, PID 10672, worktree sfia-wt-recette-27287599c, SHA 27287599c, arbre web bae79e33
-- BUILD_ID distincts car builds Next indépendants ; SHA et arbre web identiques
-- Sauvegarde `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e1-ux-20261228T102649Z.dump`
-- SHA-256 b7e6d056503006532f43f833e7a6b9000cb896675f3d6a37df21cf26cc52ed47
-- Taille 5953170, TOC 455
-- Restore isolé sur sfia-next-recette-restore-20261202 : compteurs 36/207/4/1281, schéma 035
-- Compteurs RECETTE après livraison inchangés 36/207/4/1281
-- Repli : dump ci-dessus + runtime backup `/Users/morris/Projects/sfia-recette-backups/recette-runtime-pre-ml5-e1-ux-20261228T102649Z` + worktree précédent sfia-wt-recette-856476170 build lBxfx0HHggDQQXJCL34h-
-- Smoke login DEV 200, RECETTE 200
-- Aucune migration
-- Verdict ENV : ENV ROUTING COMPLETE
-
-## Réserves
-
-- Revue visuelle Morris en RECETTE pending
-- Qualification métier F04/F05/F06, réemploi, suppression E1-REC-06, parcours naturels : pending Morris
-- F05 PARTIAL historique, non rejoué en LIVE DEV
-- Aperçu Office fidèle non disponible : état honnête
-- PDF multi-pages dépend du viewer navigateur natif
-- BUILD_ID DEV et RECETTE distincts
-- E1 NOT ACCEPTED
-
-## Scénarios Morris RECETTE
-
-E1-REC-01 à E1-REC-08, dont suppression durable, lecture PDF/image/Markdown/Office, Échanger avec Nora, conservation brouillon, reload, restitution des effets.
-
-## Fake / Real
-
-Fixtures CI pour admission, rejeu, restitution, UX. Frontière REAL : OpenAI, usage documentaire naturel, RECETTE Morris. DETERMINISTIC PROVEN n'est pas BEHAVIOR PROVEN.
