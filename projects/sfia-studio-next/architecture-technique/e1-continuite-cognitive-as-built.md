@@ -3,6 +3,14 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Correction extraction isolée et finitions E1 (28/12/2026)
+
+- L'extraction DEV/RECETTE passe par le worker isolé de la lane (`docker exec`), y compris si `SFIA_EXTRACTION_CONTAINER` n'est pas exporté. Le repli HTTP vers `:3410` n'est plus le chemin nominal, car les workers n'ont pas de réseau.
+- Une indisponibilité du worker produit `FAILED` / `WORKER_UNAVAILABLE` sans reclasser un TXT, MD ou PDF reconnu en `UNSUPPORTED`. La reprise relit l'original, restaure la classification et réextrait sans dupliquer la source.
+- L'intention durable du projet n'est plus initialisée à partir du `goal` conversationnel du tour. Un premier envoi de pièces sans message est un acquittement, pas un blocage de rattachement.
+- La restauration du compositeur distingue une liste ou un brouillon volontairement vidés d'une absence d'état courant.
+- Les menus occupent une colonne fixe. Le PDF est rendu avec densité d'affichage, ajustement à la largeur utile et commandes internes. L'image conserve ses proportions dans un cadre qui occupe la hauteur utile.
+
 ## Finitions ciblées E1 après deuxième revue visuelle (28/12/2026)
 
 - La liste reste à 100 % sans document ouvert, puis 30/70 à l'ouverture, avec fermeture X. Les boutons ⋯ ont une largeur et une hauteur fixes ; le nom long reste flexible.

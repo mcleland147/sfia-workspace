@@ -22,18 +22,18 @@ function asProjection(
 }
 
 describe("R1/R2 consolidation discriminants", () => {
-  it("R1-A — initialise first intention when none prior (goal bootstrap only then)", () => {
+  it("R1-A — does not copy a turn-local goal into the durable project intention", () => {
     const draft = draftProjectionFromQualification({
       preparationId: "prep-1",
       turnKey: "t-init",
       qualificationStatus: "QUALIFIED",
-      goal: "Suivre les décisions de projet",
+      goal: "Expliquer les documents",
       projectIntention: "",
       proposedProjectName: null,
       clarifications: [],
       allowGoalIntentionBootstrap: true,
-    })!;
-    expect(draft.intention?.value).toBe("Suivre les décisions de projet");
+    });
+    expect(draft?.intention?.value ?? "").toBe("");
   });
 
   it("R1-B — ordinary turn with empty projectIntention must not overwrite durable intention", () => {

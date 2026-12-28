@@ -981,6 +981,15 @@ test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ p
     .boundingBox();
   expect(Math.round(shortMenu?.width ?? 0)).toBe(Math.round(longMenu?.width ?? -1));
   expect(Math.round(shortMenu?.height ?? 0)).toBe(Math.round(longMenu?.height ?? -1));
+  expect(Math.round(shortMenu?.x ?? 0)).toBe(Math.round(longMenu?.x ?? -1));
+  const menuBoxes = await page.locator("[data-imported-source-menu-trigger]").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const box = node.getBoundingClientRect();
+      return { x: Math.round(box.x), w: Math.round(box.width), h: Math.round(box.height) };
+    }),
+  );
+  expect(new Set(menuBoxes.map((box) => box.x)).size).toBe(1);
+  expect(new Set(menuBoxes.map((box) => `${box.w}x${box.h}`)).size).toBe(1);
   await expect(page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).locator("[data-format='pdf']")).toHaveCount(1);
   const closedBox = await page.getByTestId("imported-sources-panel").boundingBox();
   expect(closedBox?.width ?? 0).toBeGreaterThan(500);
@@ -998,15 +1007,35 @@ test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ p
   await page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).click();
   await expect(page.getByTestId("imported-source-pdf")).toBeVisible();
   await expect(page.getByTestId("pdf-canvas")).toBeVisible({ timeout: 15_000 });
-  const pdfBefore = await page.getByTestId("pdf-canvas").evaluate((el) => (el as HTMLCanvasElement).width);
+  await expect(page.getByTestId("imported-source-zoom-in")).toHaveCount(0);
+  await expect(page.getByTestId("imported-source-zoom-out")).toHaveCount(0);
+  const pdfMetrics = await page.getByTestId("pdf-canvas").evaluate((el) => {
+    const canvas = el as HTMLCanvasElement;
+    return { width: canvas.width, clientWidth: canvas.clientWidth, dpr: canvas.dataset.dpr };
+  });
+  expect(pdfMetrics.width).toBeGreaterThanOrEqual(pdfMetrics.clientWidth);
+  const pdfBefore = pdfMetrics.clientWidth;
   const viewerBody = await page.getByTestId("imported-source-detail").locator(".git-preview-body").boundingBox();
   expect(viewerBody?.height ?? 0).toBeGreaterThan(280);
-  await page.getByTestId("imported-source-zoom-in").click();
+  await page.getByRole("button", { name: "Augmenter le zoom" }).click();
   await expect
-    .poll(async () => page.getByTestId("pdf-canvas").evaluate((el) => (el as HTMLCanvasElement).width))
+    .poll(async () => page.getByTestId("pdf-canvas").evaluate((el) => (el as HTMLCanvasElement).clientWidth))
     .toBeGreaterThan(pdfBefore);
+  await page.getByTestId("imported-source-zoom-fit").click();
   await page.getByTestId(`imported-source-card-${byName["schema.png"]!.id}`).click();
   await expect(page.getByTestId("imported-source-image")).toBeVisible();
+  const imageFrame = await page.getByTestId("imported-source-image-frame").boundingBox();
+  const imageBody = await page.getByTestId("imported-source-detail").locator(".git-preview-body").boundingBox();
+  expect(imageFrame?.height ?? 0).toBeGreaterThan((imageBody?.height ?? 0) * 0.8);
+  const imageRatio = await page.getByTestId("imported-source-image").evaluate((el) => {
+    const img = el as HTMLImageElement;
+    return { cw: img.clientWidth, ch: img.clientHeight, nw: img.naturalWidth, nh: img.naturalHeight };
+  });
+  expect(Math.abs(imageRatio.cw / imageRatio.ch - imageRatio.nw / imageRatio.nh)).toBeLessThan(0.05);
+  const actionTops = await page.getByTestId("imported-source-detail").locator(".git-preview-actions button, .git-preview-actions a").evaluateAll((nodes) =>
+    nodes.map((node) => Math.round(node.getBoundingClientRect().top)),
+  );
+  expect(Math.max(...actionTops) - Math.min(...actionTops)).toBeLessThanOrEqual(2);
   const imageBefore = await page.getByTestId("imported-source-image").evaluate((el) => (el as HTMLImageElement).clientWidth);
   await page.getByTestId("imported-source-zoom-in").click();
   await expect

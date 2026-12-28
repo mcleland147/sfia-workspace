@@ -424,11 +424,7 @@ export default function PreparationPage() {
         const currentDraft =
           sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`) ??
           (record?.pilotId === sessionPilotId ? record.text : null);
-        setDraft(
-          currentDraft && restoredPending.content && currentDraft !== restoredPending.content
-            ? currentDraft
-            : restoredPending.content || currentDraft || "",
-        );
+        setDraft(currentDraft != null ? currentDraft : restoredPending.content);
         restorePendingComposerPayload(preparationId, restoredPending);
         messageTurnKeyRef.current = {
           content:
@@ -515,11 +511,7 @@ export default function PreparationPage() {
       const restoredPending = JSON.parse(rawPending) as ThreadPendingTurn;
       if (restoredPending.payloadCaptured !== true) return;
       const currentDraft = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
-      setDraft(
-        currentDraft && restoredPending.content && currentDraft !== restoredPending.content
-          ? currentDraft
-          : restoredPending.content || currentDraft || "",
-      );
+      setDraft(currentDraft != null ? currentDraft : restoredPending.content);
       restorePendingComposerPayload(preparationId, restoredPending);
       messageTurnKeyRef.current = {
         content:

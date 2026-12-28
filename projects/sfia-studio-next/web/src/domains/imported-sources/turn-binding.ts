@@ -124,7 +124,7 @@ export function currentTurnImportedSourcesBlock(input: {
   ];
   if (!input.textualInstruction) {
     lines.push(
-      "Le Pilote n'a joint aucune instruction textuelle. Reconnais les pièces reçues, demande l'usage souhaité si nécessaire, ne relance pas une investigation exhaustive uniquement parce qu'elles sont présentes, et n'affirme pas les avoir lues.",
+      "Le Pilote n'a joint aucune instruction textuelle. Accueille simplement les pièces reçues. S'il n'existe aucun travail antérieur ouvert, ce premier envoi n'exige pas de choisir un rattachement. Ne relance pas une investigation exhaustive uniquement parce qu'elles sont présentes, et n'affirme pas les avoir lues.",
     );
   }
   if (input.referencedExisting) {

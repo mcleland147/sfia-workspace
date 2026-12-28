@@ -29,6 +29,7 @@ export type PdfViewerProps = {
   className?: string;
   zoom?: number;
   onZoomChange?: (zoom: number) => void;
+  fitToken?: number;
 };
 
 async function resolvePdfBytes(props: PdfViewerProps): Promise<Uint8Array> {
@@ -63,7 +64,11 @@ async function resolvePdfBytes(props: PdfViewerProps): Promise<Uint8Array> {
 
 export function PdfViewer(props: PdfViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const [pageCount, setPageCount] = useState(0);
+  const [fitScale, setFitScale] = useState(1);
+  const [frameTick, setFrameTick] = useState(0);
+  const [manualZoom, setManualZoom] = useState(false);
   const [page, setPage] = useState(Math.max(1, props.initialPage ?? 1));
   const [uncontrolledZoom, setUncontrolledZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -81,8 +86,12 @@ export function PdfViewer(props: PdfViewerProps) {
       ? `src:${props.src}`
       : `b64:${props.base64?.slice(0, 64) ?? ""}`;
   const zoom = props.zoom ?? uncontrolledZoom;
+  const fitMode = props.fitToken != null && !manualZoom;
+  const effectiveZoom = fitMode ? fitScale : zoom;
   const setZoom = (next: number | ((current: number) => number)) => {
-    const value = typeof next === "function" ? next(zoom) : next;
+    const current = fitMode ? fitScale : zoom;
+    const value = typeof next === "function" ? next(current) : next;
+    setManualZoom(true);
     if (props.onZoomChange) props.onZoomChange(value);
     else setUncontrolledZoom(value);
   };
@@ -143,6 +152,10 @@ export function PdfViewer(props: PdfViewerProps) {
   }, [props.initialPage, pageCount]);
 
   useEffect(() => {
+    setManualZoom(false);
+  }, [props.fitToken, sourceKey]);
+
+  useEffect(() => {
     const cur = pdfRef.current;
     const canvas = canvasRef.current;
     if (!cur || !canvas || pageCount < 1) return;
@@ -154,20 +167,32 @@ export function PdfViewer(props: PdfViewerProps) {
         // Client render dim cap — mirrors SFIA_PDF_MAX_RENDER_PIXELS default (8MP).
         // Path cannot be secured unbounded under mandate → refuse explicitly.
         const maxRenderPixels = 8_000_000;
-        let viewport = pdfPage.getViewport({ scale: zoom });
-        const product = viewport.width * viewport.height;
+        const base = pdfPage.getViewport({ scale: 1 });
+        const frame = frameRef.current;
+        const available = Math.max(160, (frame?.clientWidth ?? 640) - 24);
+        const nextFit = Math.max(0.5, Math.min(2.5, available / base.width));
+        if (fitMode && Math.abs(nextFit - fitScale) > 0.01) {
+          setFitScale(nextFit);
+        }
+        const scale = fitMode ? nextFit : zoom;
+        const dpr = Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
+        let viewport = pdfPage.getViewport({ scale });
+        const product = viewport.width * viewport.height * dpr * dpr;
         if (product > maxRenderPixels) {
           const factor = Math.sqrt(maxRenderPixels / product);
-          viewport = pdfPage.getViewport({ scale: zoom * factor });
-          if (viewport.width * viewport.height > maxRenderPixels) {
+          viewport = pdfPage.getViewport({ scale: scale * factor });
+          if (viewport.width * viewport.height * dpr * dpr > maxRenderPixels) {
             setError("RENDER_DIMS_EXCEEDED");
             return;
           }
         }
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const task = pdfPage.render({ canvasContext: ctx, viewport });
         await task.promise;
         if (cancelled) {
@@ -184,7 +209,15 @@ export function PdfViewer(props: PdfViewerProps) {
     return () => {
       cancelled = true;
     };
-  }, [page, zoom, pageCount]);
+  }, [page, zoom, pageCount, fitMode, fitScale, frameTick, props.fitToken]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setFrameTick((n) => n + 1));
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
 
   async function runSearch() {
     const cur = pdfRef.current;
@@ -249,8 +282,8 @@ export function PdfViewer(props: PdfViewerProps) {
         >
           −
         </button>
-        <span aria-label={`Zoom ${Math.round(zoom * 100)} pour cent`}>
-          {Math.round(zoom * 100)}%
+        <span aria-label={`Zoom ${Math.round(effectiveZoom * 100)} pour cent`}>
+          {Math.round(effectiveZoom * 100)}%
         </span>
         <button
           type="button"
@@ -282,10 +315,11 @@ export function PdfViewer(props: PdfViewerProps) {
           </span>
         ) : null}
       </div>
-      <div className="overflow-auto border border-neutral-200 bg-neutral-50">
+      <div ref={frameRef} className="pdf-viewer-frame overflow-auto border border-neutral-200 bg-neutral-50">
         <canvas
           ref={canvasRef}
           data-testid="pdf-canvas"
+          data-dpr={typeof window !== "undefined" ? String(Math.min(2, window.devicePixelRatio || 1)) : "1"}
           role="img"
           aria-label={
             props.title

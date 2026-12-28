@@ -267,9 +267,7 @@ export function draftProjectionFromQualification(input: {
    * Bootstrap: goal may seed intention only when allowGoalIntentionBootstrap is true.
    */
   const durableIntention = (input.projectIntention ?? "").trim();
-  const intentionRaw =
-    durableIntention ||
-    (input.allowGoalIntentionBootstrap === true ? input.goal.trim() : "");
+  const intentionRaw = durableIntention;
   const outcomeRaw = (input.desiredOutcome ?? "").trim();
   const scopeRaw = (input.initialScope ?? "").trim();
   const clarificationsProvided = input.clarifications !== undefined;

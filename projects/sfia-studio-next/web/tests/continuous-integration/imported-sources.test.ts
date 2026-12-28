@@ -10,8 +10,10 @@ import {
   listImportedSources,
   readImportedSourceText,
   resolveUploadsForTurn,
+  retryImportedSourceExtraction,
   stageImportedUpload,
 } from "@/domains/imported-sources/service";
+import { importedSourceFragments } from "@/db/schema";
 import { detectImportedFormat } from "@/domains/imported-sources/detect-format";
 import { extractImportedBytes } from "@/domains/imported-sources/extract-pipeline";
 import { newId } from "@/lib/ids";
@@ -393,5 +395,102 @@ describe("imported sources", () => {
     });
     expect(again).toHaveLength(0);
     expect(await listImportedSources(owner, preparation.id)).toHaveLength(0);
+  });
+
+  it("EX01 EX02 EX03 extract TXT Markdown and textual PDF through the isolated worker", async () => {
+    const owner = await pilot("Pilote EX");
+    const preparation = await openOrCreatePreparation(owner);
+    const pdf = Buffer.from(
+      "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 144]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n4 0 obj<</Length 68>>stream\nBT /F1 12 Tf 20 100 Td (Guide synthetique Orion) Tj ET\nendstream\nendobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Size 6/Root 1 0 R>>\nstartxref\n0\n%%EOF\n",
+      "utf8",
+    );
+    const sessionId = newId("sess");
+    const uploads = [];
+    for (const file of [
+      { name: "note-01.txt", bytes: Buffer.from("Alpha distinctif TXT.", "utf8"), mime: "text/plain" },
+      { name: "note-01.md", bytes: Buffer.from("# Titre MD\n\nBeta distinctif Markdown.", "utf8"), mime: "text/markdown" },
+      { name: "guide.pdf", bytes: pdf, mime: "application/pdf" },
+    ]) {
+      const staged = await stageImportedUpload({
+        pilotId: owner,
+        preparationId: preparation.id,
+        sessionId,
+        filename: file.name,
+        bytes: file.bytes,
+      });
+      uploads.push(staged.uploadId);
+    }
+    const resolved = await resolveUploadsForTurn({
+      pilotId: owner,
+      preparationId: preparation.id,
+      sessionId,
+      uploadIds: uploads,
+    });
+    const ctx = await getPreparationContext(owner, preparation.id);
+    const reserved = await reserveTurnCommand({
+      conversationId: ctx.conversation!.id,
+      ownerPilotId: owner,
+      clientTurnKey: newId("turn"),
+      content: "",
+      binding: resolved.binding,
+    });
+    if (reserved.kind !== "fresh") throw new Error("expected fresh turn");
+    await admitImportedSourcesInTurn({
+      pilotId: owner,
+      preparationId: preparation.id,
+      projectId: null,
+      messageId: reserved.userMessageId,
+      uploads: resolved.admitted,
+    });
+    await drainImportedSourceJobs();
+    const inventory = await listImportedSources(owner, preparation.id);
+    expect(inventory.every((row) => row.status === "AVAILABLE" || row.status === "PARTIAL")).toBe(true);
+    expect(inventory.find((row) => row.originalFilename === "note-01.txt")?.detectedFamily).toBe("TEXT");
+    expect(inventory.find((row) => row.originalFilename === "note-01.md")?.detectedFamily).toBe("TEXT");
+    expect(inventory.find((row) => row.originalFilename === "guide.pdf")?.detectedFamily).toBe("PDF");
+    const txt = inventory.find((row) => row.originalFilename === "note-01.txt")!;
+    const md = inventory.find((row) => row.originalFilename === "note-01.md")!;
+    const pdfRow = inventory.find((row) => row.originalFilename === "guide.pdf")!;
+    expect(JSON.stringify(await readImportedSourceText({ pilotId: owner, preparationId: preparation.id, sourceId: txt.id }))).toMatch(/Alpha distinctif TXT/);
+    expect(JSON.stringify(await readImportedSourceText({ pilotId: owner, preparationId: preparation.id, sourceId: md.id }))).toMatch(/Beta distinctif Markdown/);
+    expect(JSON.stringify(await readImportedSourceText({ pilotId: owner, preparationId: preparation.id, sourceId: pdfRow.id }))).toMatch(/Guide synthetique Orion/);
+    const fragments = await db.select().from(importedSourceFragments).where(eq(importedSourceFragments.sourceId, txt.id));
+    expect(fragments.length).toBeGreaterThan(0);
+  });
+
+  it("EX05 EX06 keep classification when the worker is unavailable, then retry the same source", async () => {
+    const owner = await pilot("Pilote EX worker");
+    const preparation = await openOrCreatePreparation(owner);
+    const previous = process.env.SFIA_EXTRACTION_CONTAINER;
+    process.env.SFIA_EXTRACTION_CONTAINER = "sfia-next-extraction-missing";
+    try {
+      const admitted = await admitFiles(owner, preparation.id, [
+        { name: "note-worker.txt", body: "Gamma distinctif reprise." },
+      ]);
+      await drainImportedSourceJobs();
+      const failed = (await listImportedSources(owner, preparation.id))[0]!;
+      expect(failed.status).toBe("FAILED");
+      expect(failed.detectedFamily).toBe("TEXT");
+      expect(failed.detectedMediaType).toMatch(/text\/plain/);
+      process.env.SFIA_EXTRACTION_CONTAINER = previous || "sfia-next-extraction-ci";
+      await retryImportedSourceExtraction(owner, preparation.id, admitted.ids[0]!);
+      await drainImportedSourceJobs();
+      const restored = (await listImportedSources(owner, preparation.id))[0]!;
+      expect(restored.status).toBe("AVAILABLE");
+      expect(restored.detectedFamily).toBe("TEXT");
+      expect(JSON.stringify(await readImportedSourceText({
+        pilotId: owner,
+        preparationId: preparation.id,
+        sourceId: admitted.ids[0]!,
+      }))).toMatch(/Gamma distinctif reprise/);
+      const fragments = await db
+        .select()
+        .from(importedSourceFragments)
+        .where(eq(importedSourceFragments.sourceId, admitted.ids[0]!));
+      expect(fragments.length).toBeGreaterThan(0);
+    } finally {
+      if (previous) process.env.SFIA_EXTRACTION_CONTAINER = previous;
+      else delete process.env.SFIA_EXTRACTION_CONTAINER;
+    }
   });
 });

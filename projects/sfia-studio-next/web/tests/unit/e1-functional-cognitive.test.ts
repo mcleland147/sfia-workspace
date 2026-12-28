@@ -223,6 +223,17 @@ describe("E1 functional and cognitive correction (DET)", () => {
     });
     expect(readComposerUploads(scope).map((row) => row.uploadId)).toEqual(["upl_keep"]);
     expect(readReferencedImportedSources(scope).map((row) => row.sourceId)).toEqual(["src_keep"]);
+    persistComposerUploads(scope, []);
+    writeReferencedImportedSources(scope, []);
+    restorePendingComposerPayload(scope, {
+      importedUploadIds: ["upl_old"],
+      importedUploads: [{ uploadId: "upl_old", filename: "soumis.txt", family: "TEXT" }],
+      referencedImportedSources: [
+        { sourceId: "src_old", expectedSha256: "c".repeat(64), filename: "ancien.pdf", family: "PDF" },
+      ],
+    });
+    expect(readComposerUploads(scope)).toEqual([]);
+    expect(readReferencedImportedSources(scope)).toEqual([]);
   });
 
   it("labels an attested imported-source reading by filename", () => {

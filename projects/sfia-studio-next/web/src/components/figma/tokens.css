@@ -9231,16 +9231,24 @@ button.fig-travail-composer-plus {
   gap: 12px;
 }
 .imported-library-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
   align-items: stretch;
   gap: 8px;
+}
+.imported-library-row .doc-card,
+.imported-library-row .git-tree-row {
+  min-width: 0;
+  width: 100%;
+}
+.imported-library-row .doc-card-body,
+.imported-library-row .doc-card-title {
+  min-width: 0;
 }
 .imported-library-row .doc-card {
   min-height: 72px;
   padding: 14px 16px;
   gap: 12px;
-  min-width: 0;
-  flex: 1 1 auto;
 }
 .imported-library-menu-btn {
   flex: 0 0 42px;
@@ -9254,10 +9262,40 @@ button.fig-travail-composer-plus {
   height: 100%;
   min-height: 0;
   overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
 }
 .imported-library-media img {
   display: block;
-  max-width: none;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.pdf-viewer-frame {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+.git-preview-head > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.git-preview-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-preview-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .git-preview-actions {
+    flex-wrap: wrap;
+  }
 }
 .imported-source-detail .git-preview-body,
 [data-testid="imported-source-detail"] .git-preview-body {
@@ -9290,7 +9328,7 @@ button.fig-travail-composer-plus {
   text-overflow: ellipsis;
 }
 .imported-library.is-open .imported-library-row .git-btn-icon {
-  min-height: 56px;
+  min-height: 42px;
 }
 .imported-source-chip {
   display: flex;

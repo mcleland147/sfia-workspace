@@ -83,8 +83,17 @@ function composerUploadStorageKey(scope: string) {
 export function persistComposerUploads(scope: string, uploads: ComposerImportedUpload[]) {
   if (typeof sessionStorage === "undefined") return;
   const kept = uploads.filter((item) => item.status === "staged" || item.status === "refused" || item.status === "error");
-  if (kept.length === 0) sessionStorage.removeItem(composerUploadStorageKey(scope));
-  else sessionStorage.setItem(composerUploadStorageKey(scope), JSON.stringify(kept));
+  sessionStorage.setItem(composerUploadStorageKey(scope), JSON.stringify(kept));
+}
+
+export function composerUploadsStatePresent(scope: string) {
+  if (typeof sessionStorage === "undefined") return false;
+  return sessionStorage.getItem(composerUploadStorageKey(scope)) != null;
+}
+
+export function composerRefsStatePresent(scope: string) {
+  if (typeof sessionStorage === "undefined") return false;
+  return sessionStorage.getItem(referencedStorageKey(scope)) != null;
 }
 
 export function readComposerUploads(scope: string): ComposerImportedUpload[] {
@@ -116,7 +125,7 @@ export function restorePendingComposerPayload(
   const uploadIds = pending.importedUploadIds ?? [];
   if (uploadIds.length > 0) setPendingImportedUploadIds(scope, uploadIds);
   const currentUploads = readComposerUploads(scope);
-  if (currentUploads.length === 0) {
+  if (!composerUploadsStatePresent(scope) && currentUploads.length === 0) {
     const items =
       pending.importedUploads && pending.importedUploads.length > 0
         ? pending.importedUploads.map((row) => ({
@@ -152,7 +161,7 @@ export function restorePendingComposerPayload(
     );
   }
   const currentRefs = readReferencedImportedSources(scope);
-  if (currentRefs.length === 0 && (pending.referencedImportedSources?.length ?? 0) > 0) {
+  if (!composerRefsStatePresent(scope) && currentRefs.length === 0 && (pending.referencedImportedSources?.length ?? 0) > 0) {
     writeReferencedImportedSources(
       scope,
       (pending.referencedImportedSources ?? []).map((row) => ({

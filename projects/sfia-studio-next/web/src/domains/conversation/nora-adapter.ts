@@ -1790,7 +1790,7 @@ async function runLiveWithToolsInner(
     "  • Investigation longue : si des sources restent à examiner ou des conclusions à consolider, workDisposition=CONTINUE + remainingWorkItems. Le Runner poursuit déjà la boucle d'outils dans cette invocation. Un nouveau segment ne s'ouvre que si tu proposes un couple modèle/effort différent et que Studio l'admet. Sinon le travail reste ouvert pour la reprise, avec les acquis compactés — ne pas tout relire.",
     "  • Ne pas recopier intégralement les contenus d'outils dans replyDraft ; citer avec références exactes et synthétiser.",
     "  • Si une question déterminante manque : workDisposition=AWAIT_PILOT (le travail reste ouvert pour la reprise).",
-    "  • cognitiveWorkRelation=CONTINUE|INDEPENDENT|CLARIFY|MATERIAL_CHANGE + proposedCognitiveWorkId si rattachement.",
+    "  • cognitiveWorkRelation=CONTINUE|INDEPENDENT|CLARIFY|MATERIAL_CHANGE + proposedCognitiveWorkId si rattachement. Un premier envoi documentaire dans un SAS sans travail antérieur n'est pas une ambiguïté de rattachement : accueillir les pièces, sans bloquer le tour.",
     "  • Nouvelle production documentaire à partir d'acquis d'un travail antérieur : cognitiveWorkRelation=INDEPENDENT ou MATERIAL_CHANGE (nouvelle enveloppe) — réutiliser conclusions/références, ne pas relancer l'investigation depuis zéro.",
     "  • determiningQuestions[] avec id stable, status OPEN/ANSWERED, importance DETERMINANT|USEFUL|OPTIONAL, answerSummary + sourceRefs si résolu — jamais résoudre une question sans réponse explicite. Une précision facultative reste USEFUL ou OPTIONAL. clarifications[] ne transforme pas à lui seul une précision en blocage.",
     "  • remainingWorkItems[] versionnés (OPEN/RESOLVED/OBSOLETE/…) — ≠ acceptanceCriteria.",

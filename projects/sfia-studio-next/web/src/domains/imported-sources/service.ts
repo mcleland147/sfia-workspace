@@ -607,6 +607,30 @@ function inlineExtractionAllowed() {
   return (process.env.STUDIO_LANE ?? "") === "RESTORE";
 }
 
+export function extractionContainerName() {
+  const explicit = (process.env.SFIA_EXTRACTION_CONTAINER ?? "").trim();
+  if (explicit) return explicit;
+  const lane = (process.env.STUDIO_LANE ?? "").trim();
+  if (lane === "RECETTE") return "sfia-next-extraction-recette";
+  if (lane === "CI") return "sfia-next-extraction-ci";
+  if (lane === "DEV") return "sfia-next-extraction";
+  return "";
+}
+
+function workerUnavailableResult(bytes: Buffer, filename: string): ExtractionResult {
+  const detected = detectImportedFormat(bytes, filename);
+  return {
+    status: "FAILED",
+    coverage: "NONE",
+    family: detected.family,
+    mediaType: detected.mediaType,
+    fragments: [],
+    errorCode: "WORKER_UNAVAILABLE",
+    errorMessage: "Le traitement des pièces est temporairement indisponible. Vous pouvez reprendre l'extraction.",
+    reader: "worker",
+  };
+}
+
 function multipartBody(filename: string, bytes: Buffer) {
   const boundary = `----sfia${Date.now()}`;
   const safe = filename.replace(/"/g, "");
@@ -623,7 +647,7 @@ function multipartBody(filename: string, bytes: Buffer) {
 }
 
 async function postWorkerExtract(bytes: Buffer, filename: string, timeoutMs: number): Promise<ExtractionResult> {
-  const container = (process.env.SFIA_EXTRACTION_CONTAINER ?? "").trim();
+  const container = extractionContainerName();
   if (container) {
     const { spawn } = await import("node:child_process");
     const stdout = await new Promise<string>((resolve, reject) => {
@@ -651,9 +675,14 @@ async function postWorkerExtract(bytes: Buffer, filename: string, timeoutMs: num
         clearTimeout(timer);
         reject(error);
       });
-      child.on("close", () => {
+      child.on("close", (code) => {
         clearTimeout(timer);
-        resolve(Buffer.concat(chunks).toString("utf8"));
+        const stdout = Buffer.concat(chunks).toString("utf8").trim();
+        if (!stdout) {
+          reject(new Error(code === 0 ? "WORKER_EMPTY" : "WORKER_EXIT"));
+          return;
+        }
+        resolve(stdout);
       });
       child.stdin.end(bytes);
     });
@@ -685,16 +714,7 @@ async function runExtraction(bytes: Buffer, filename: string): Promise<Extractio
   try {
     return await postWorkerExtract(bytes, filename, limits.extractionTimeoutMs);
   } catch {
-    return {
-      status: "FAILED",
-      coverage: "NONE",
-      family: "UNSUPPORTED",
-      mediaType: "application/octet-stream",
-      fragments: [],
-      errorCode: "RETRY",
-      errorMessage: "Traitement à reprendre.",
-      reader: "worker",
-    };
+    return workerUnavailableResult(bytes, filename);
   }
 }
 
@@ -815,6 +835,14 @@ export async function retryImportedSourceExtraction(pilotId: string, preparation
       .for("update")
       .limit(1);
     if (!locked[0]) throw new StudioError("NOT_FOUND", "Source introuvable");
+    const originals = await tx
+      .select()
+      .from(importedSourceOriginals)
+      .where(eq(importedSourceOriginals.sourceId, source.id))
+      .limit(1);
+    const detected = originals[0]
+      ? detectImportedFormat(originals[0].bytes as Buffer, locked[0].originalFilename)
+      : null;
     await tx.delete(importedSourceFragments).where(eq(importedSourceFragments.sourceId, source.id));
     await tx
       .update(importedSourceJobs)
@@ -827,6 +855,10 @@ export async function retryImportedSourceExtraction(pilotId: string, preparation
         coverage: "NONE",
         extractionVersion: locked[0].extractionVersion + 1,
         userStatusLabel: userFacingStatus("ADMITTED", "NONE"),
+        detectedFamily: detected?.family ?? locked[0].detectedFamily,
+        detectedMediaType: detected?.mediaType ?? locked[0].detectedMediaType,
+        errorCode: null,
+        errorMessage: null,
         updatedAt: new Date(),
       })
       .where(eq(importedSources.id, source.id));

@@ -68,6 +68,7 @@ export function ImportedSourcesLibrary(props: {
   const [confirm, setConfirm] = useState<SourceItem | null>(null);
   const [menu, setMenu] = useState<{ source: SourceItem; top: number; left: number } | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [pdfFitToken, setPdfFitToken] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
@@ -207,7 +208,11 @@ export function ImportedSourcesLibrary(props: {
               data-testid="imported-source-image"
               alt={selected.originalFilename}
               src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
-              style={{ width: `${Math.round(zoom * 100)}%`, height: "auto", maxWidth: "none" }}
+              style={
+                zoom === 1
+                  ? { maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain" }
+                  : { width: `${Math.round(zoom * 100)}%`, height: "auto", maxWidth: "none" }
+              }
             />
           </div>
         );
@@ -219,6 +224,7 @@ export function ImportedSourcesLibrary(props: {
             title={selected.originalFilename}
             zoom={zoom}
             onZoomChange={setZoom}
+            fitToken={pdfFitToken}
           />
         </div>
       );
@@ -352,32 +358,45 @@ export function ImportedSourcesLibrary(props: {
                   </div>
                   <div className="git-preview-actions">
                     {canPreviewOriginal(selected) ? (
-                      <>
-                        <button
-                          type="button"
-                          className="git-btn-secondary"
-                          data-testid="imported-source-zoom-out"
-                          onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
-                        >
-                          Zoom −
-                        </button>
-                        <button
-                          type="button"
-                          className="git-btn-secondary"
-                          data-testid="imported-source-zoom-in"
-                          onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.25).toFixed(2))))}
-                        >
-                          Zoom +
-                        </button>
+                      selected.detectedFamily === "PDF" ||
+                      selected.detectedMediaType === "application/pdf" ||
+                      selected.originalFilename.toLowerCase().endsWith(".pdf") ? (
                         <button
                           type="button"
                           className="git-btn-secondary"
                           data-testid="imported-source-zoom-fit"
-                          onClick={() => setZoom(1)}
+                          onClick={() => setPdfFitToken((n) => n + 1)}
                         >
                           Ajuster
                         </button>
-                      </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="git-btn-secondary"
+                            data-testid="imported-source-zoom-out"
+                            onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
+                          >
+                            Zoom −
+                          </button>
+                          <button
+                            type="button"
+                            className="git-btn-secondary"
+                            data-testid="imported-source-zoom-in"
+                            onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.25).toFixed(2))))}
+                          >
+                            Zoom +
+                          </button>
+                          <button
+                            type="button"
+                            className="git-btn-secondary"
+                            data-testid="imported-source-zoom-fit"
+                            onClick={() => setZoom(1)}
+                          >
+                            Ajuster
+                          </button>
+                        </>
+                      )
                     ) : null}
                     <a
                       className="git-btn-secondary"
