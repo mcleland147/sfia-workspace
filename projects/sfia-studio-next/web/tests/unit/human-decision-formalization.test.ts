@@ -291,6 +291,7 @@ describe("human decision formalization", () => {
     expect(statement.length).toBeGreaterThan(500);
     const admitted = admissibleRecordDecisionStatement(statement);
     expect(admitted.ok).toBe(true);
+    if (admitted.ok) expect(admitted.statement.length).toBe(statement.length);
   });
 
   it("refuses a decision statement that would be silently truncated", () => {

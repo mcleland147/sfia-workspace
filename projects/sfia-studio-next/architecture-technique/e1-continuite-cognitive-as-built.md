@@ -8,7 +8,7 @@ Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonction
 - Un nouveau tour Pilote qui reprend un travail déjà `SUFFICIENT` réévalue l'objectif courant. La suffisance du tour précédent ne place plus ce tour en restitution seule et n'arrête plus la réévaluation bornée après une frontière technique.
 - Le premier segment d'un tour conservé garde le fil récent, y compris les identifiants de messages. Le message courant expose son identifiant canonique. Nora n'a pas à le rechercher dans l'historique. Une recherche historique reste possible pour un message antérieur.
 - Un acquis ou un point ouvert peut citer l'intent id ou le titre exact d'un SUBJECT co-proposé. Studio résout cette référence vers le sujet créé dans le même lot. Un identifiant inconnu reste refusé.
-- Une décision Pilote précise n'est plus refusée au seul motif qu'elle dépasse 500 caractères. Le plafond aligné sur la prose durable est 2 000 caractères, sans troncature silencieuse.
+- Une décision Pilote précise n'est plus refusée au seul motif qu'elle dépasse 500 caractères. Le plafond d'admission et le contrôle propriétaire sont alignés sur 2 000 caractères, sans troncature silencieuse.
 - Dès l'envoi, SAS et Travail affichent les cartes compactes de pièces. Le corps du message Pilote ne reçoit plus de texte technique entre crochets. L'ouverture n'est proposée que lorsque l'identifiant durable `src_*` existe.
 - La restitution d'activité de capitalisation n'expose plus « D4 ». Les consignes demandent un langage métier, sans filtre lexical de réécriture des réponses.
 

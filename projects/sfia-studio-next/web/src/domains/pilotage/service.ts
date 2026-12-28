@@ -493,7 +493,12 @@ function fromClearIntent(
           : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
     )
       .trim()
-      .slice(0, 500),
+      .slice(
+        0,
+        qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
+          ? 2000
+          : 500,
+      ),
     expressionAnchor: body.expressionAnchor ?? null,
     balanceNote: fromDurable ? "" : (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim() || sourceRef,
@@ -773,7 +778,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     if (humanActRequired(matched.operation)) {
       if (
         (matched.operation === "RECORD_DECISION" || matched.operation === "REVISE_DECISION") &&
-        (matched.statement ?? "").trim().length > 500
+        (matched.statement ?? "").trim().length > 2000
       ) {
         return {
           ok: false,
@@ -984,7 +989,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
       operation === "OPEN_CYCLE" || operation === "TRANSITION_CYCLE"
         ? (body.statement ?? "")
         : (body.statement ?? body.objective ?? body.orientation ?? "")
-    ).trim().slice(0, 500),
+    ).trim().slice(0, operation === "RECORD_DECISION" || operation === "REVISE_DECISION" ? 2000 : 500),
     expressionAnchor: null,
     balanceNote: (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim(),
