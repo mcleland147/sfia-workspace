@@ -30,10 +30,13 @@ describe("mission-continuity helpers", () => {
       publication: { attempted: true, outcome: "REFUSED_WRITE_DISABLED", attemptId: "efx_1" },
       contract: { recorded: true, contractId: "ctr_1", version: 2, status: "DRAFT" },
     });
-    expect(facts).toContain("documentId=doc_1");
-    expect(facts).toContain("revisionNumber=1");
-    expect(facts).toContain("outcome=REFUSED_WRITE_DISABLED");
-    expect(facts).toContain("version=2");
+    expect(facts).toContain("création documentaire : enregistré");
+    expect(facts).toContain("version 1");
+    expect(facts).toContain("publication : refusé");
+    expect(facts).toContain("version 2");
+    expect(facts).not.toContain("doc_1");
+    expect(facts).not.toContain("efx_1");
+    expect(facts).not.toContain("ctr_1");
     expect(facts).not.toMatch(/Résultat applicatif|J'ai |### Restitution/);
   });
 

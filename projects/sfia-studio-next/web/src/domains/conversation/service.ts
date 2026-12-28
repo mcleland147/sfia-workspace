@@ -667,6 +667,15 @@ export async function listMessagesForCognitiveContext(pilotId: string, preparati
     .orderBy(asc(messages.ordinal));
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
+  const { listSourcesForMessages } = await import("@/domains/imported-sources/service");
+  const { cognitiveMessageWithImportedSources } = await import("@/domains/imported-sources/turn-binding");
+  const links = await listSourcesForMessages(rows.map((message) => message.id));
+  const sourcesByMessage = new Map<string, typeof links>();
+  for (const link of links) {
+    const list = sourcesByMessage.get(link.messageId) ?? [];
+    list.push(link);
+    sourcesByMessage.set(link.messageId, list);
+  }
   return rows.map((message) => {
     if (masked.has(message.id)) {
       return {
@@ -690,9 +699,17 @@ export async function listMessagesForCognitiveContext(pilotId: string, preparati
     ) {
       return { ...message, content: "", activityClosedAt: null };
     }
+    const attached = (sourcesByMessage.get(message.id) ?? []).map((link) => ({
+      filename: link.filename,
+      family: link.family,
+      userStatusLabel: link.userStatusLabel,
+    }));
     return {
       ...message,
-      content: redactRestrictedText(message.content, hidden),
+      content: cognitiveMessageWithImportedSources(
+        redactRestrictedText(message.content, hidden),
+        attached,
+      ),
       activityClosedAt: null,
     };
   });
@@ -1701,6 +1718,7 @@ export async function postUserMessageAndNora(
       observedQualificationId?: string | null;
     } | null;
     importedUploadIds?: string[];
+    referencedImportedSources?: Array<{ sourceId: string; expectedSha256?: string | null }>;
     sessionId?: string;
     /**
      * Test seam for the provider boundary. HTTP routes do not pass it.
@@ -1787,8 +1805,12 @@ export async function postUserMessageAndNora(
   );
 
   const importedUploadIds = [...new Set((opts?.importedUploadIds ?? []).map((id) => id.trim()).filter(Boolean))];
+  const referencedImportedSources = (opts?.referencedImportedSources ?? []).filter((ref) => ref.sourceId?.trim());
   let resolvedUploads: Awaited<ReturnType<typeof import("@/domains/imported-sources/service").resolveUploadsForTurn>> | null =
     null;
+  let resolvedReferences: Awaited<
+    ReturnType<typeof import("@/domains/imported-sources/turn-binding").resolveReferencedImportedSources>
+  > = [];
   if (importedUploadIds.length > 0) {
     if (!opts?.sessionId) throw new StudioError("INVALID_REQUEST", "Session requise pour les pièces jointes.");
     const imported = await import("@/domains/imported-sources/service");
@@ -1801,13 +1823,26 @@ export async function postUserMessageAndNora(
     if (
       resolvedUploads.admitted.length === 0 &&
       resolvedUploads.replayable.length === 0 &&
+      referencedImportedSources.length === 0 &&
       !content.trim()
     ) {
       throw new StudioError("INVALID_REQUEST", "Aucun fichier admissible.");
     }
   }
+  if (referencedImportedSources.length > 0) {
+    const binding = await import("@/domains/imported-sources/turn-binding");
+    resolvedReferences = await binding.resolveReferencedImportedSources({
+      pilotId,
+      preparationId,
+      projectId: ctx.project?.id ?? null,
+      refs: referencedImportedSources,
+    });
+  }
   const importBinding = resolvedUploads?.binding ?? "";
-  const turnBinding = [selectionBinding, importBinding].filter(Boolean).join("|") || undefined;
+  const referenceBinding = resolvedReferences.length
+    ? (await import("@/domains/imported-sources/turn-binding")).referencedSourcesBinding(resolvedReferences)
+    : "";
+  const turnBinding = [selectionBinding, importBinding, referenceBinding].filter(Boolean).join("|") || undefined;
 
   const reserved = await reserveTurnCommand({
     conversationId: ctx.conversation.id,
@@ -1826,6 +1861,16 @@ export async function postUserMessageAndNora(
         projectId: ctx.project?.id ?? null,
         messageId: reserved.userMessageId,
         uploads: [...resolvedUploads.admitted, ...resolvedUploads.replayable],
+      });
+    }
+    if (resolvedReferences.length > 0 && reserved.userMessageId) {
+      const binding = await import("@/domains/imported-sources/turn-binding");
+      await binding.linkExistingImportedSourcesToMessage({
+        pilotId,
+        preparationId,
+        projectId: ctx.project?.id ?? null,
+        messageId: reserved.userMessageId,
+        sources: resolvedReferences,
       });
     }
     const hiddenDerived = await withheldDerivedStatements(pilotId, preparationId);
@@ -2052,6 +2097,16 @@ export async function postUserMessageAndNora(
       uploads: [...resolvedUploads.admitted, ...resolvedUploads.replayable],
     });
   }
+  if (resolvedReferences.length > 0 && reserved.userMessageId) {
+    const binding = await import("@/domains/imported-sources/turn-binding");
+    await binding.linkExistingImportedSourcesToMessage({
+      pilotId,
+      preparationId,
+      projectId: ctx.project?.id ?? null,
+      messageId: reserved.userMessageId,
+      sources: resolvedReferences,
+    });
+  }
 
   const prepStarted = Date.now();
   const prepCorr = {
@@ -2255,6 +2310,27 @@ export async function postUserMessageAndNora(
       : []),
     ...(continuity ? continuityContextSnippets(continuity) : []),
   ];
+  const { listSourcesForMessage } = await import("@/domains/imported-sources/service");
+  const { currentTurnImportedSourcesBlock } = await import("@/domains/imported-sources/turn-binding");
+  const currentTurnSources = reserved.userMessageId
+    ? await listSourcesForMessage(reserved.userMessageId)
+    : [];
+  const currentTurnBlock = currentTurnImportedSourcesBlock({
+    sources: currentTurnSources.map((source) => ({
+      filename: source.filename,
+      family: source.family,
+      userStatusLabel: source.userStatusLabel,
+      status: source.status,
+    })),
+    textualInstruction: Boolean(content.trim()),
+    referencedExisting: resolvedReferences.length > 0,
+  });
+  if (currentTurnBlock) contextSnippets.push(currentTurnBlock);
+  const noraUserText = content.trim()
+    ? content
+    : currentTurnSources.length > 0
+      ? "(Le Pilote a transmis des pièces sans instruction textuelle. Voir les pièces attestées de ce tour.)"
+      : content;
   continuityConductorObservation.lines = contextSnippets;
 
   // F4: pre-Nora context ONLY feeds generation. Post-qual preferred ids are resume hints,
@@ -2403,8 +2479,8 @@ export async function postUserMessageAndNora(
           turnCommandId: reserved.commandId,
           forceNewWork: opts?.forceNewCognitiveWork === true,
           workId: opts?.cognitiveWorkId ?? null,
-          objective: content.slice(0, 2000),
-          userText: content,
+          objective: noraUserText.slice(0, 2000),
+          userText: noraUserText,
           contextSnippets,
           knowledgeSnippets: [
             ...knowledgeForNora.snippets,
@@ -3558,6 +3634,22 @@ export async function postUserMessageAndNora(
               userMessageId: reserved.userMessageId,
               assistantMessageId: assistantMessageIdForEffects,
               proposals: proposalsForWave,
+              consultedImportedSources: (reply.observedToolSources ?? [])
+                .filter(
+                  (source) =>
+                    source.executedOperation === "read_imported_source" &&
+                    (source.coverage === "CONSULTED" ||
+                      source.coverage === "PARTIAL" ||
+                      source.coverage === "VERIFIED") &&
+                    source.ref.startsWith("imported_source:"),
+                )
+                .map((source) => ({
+                  sourceId: source.ref.slice("imported_source:".length),
+                  contentSha256: source.versionOrSha ?? "",
+                  filename: source.title ?? source.ref,
+                  coverage: source.coverage,
+                }))
+                .filter((source) => source.sourceId && source.contentSha256),
               priorConfirmedAcquisByIntent: createdAcquisByIntentId,
               turnFence: {
                 commandId: reserved.commandId,

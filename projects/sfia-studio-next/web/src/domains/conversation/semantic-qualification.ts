@@ -212,6 +212,11 @@ export const QualifiedIntentItemSchema = z.object({
        * with a generic anchor.
        */
       sourceMessageIds: z.array(z.string().max(120)).max(12).optional(),
+      /**
+       * Imported sources actually consulted for this proposal.
+       * Studio keeps only authorized identities that were read. Absence is not filled.
+       */
+      sourceImportedSourceIds: z.array(z.string().max(120)).max(8).optional(),
       subjectTitle: z.string().max(120).optional(),
       subjectId: z.string().max(120).optional(),
       /**
@@ -2138,6 +2143,7 @@ export type KnowledgeCapitalisationProposal = {
   subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
   mergeSourceSubjectId?: string;
   sourceMessageIds?: string[];
+  sourceImportedSourceIds?: string[];
   materialContradiction?: {
     leftRef: string;
     rightRef: string;
@@ -2226,6 +2232,9 @@ export function extractKnowledgeProposals(
         subjectOrganization: intent.parameters.subjectOrganization,
         mergeSourceSubjectId: intent.parameters.mergeSourceSubjectId?.trim() || undefined,
         sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
+        sourceImportedSourceIds: intent.parameters.sourceImportedSourceIds
+          ?.map((id) => id.trim())
+          .filter(Boolean),
         materialContradiction,
       });
       continue;
@@ -2239,6 +2248,9 @@ export function extractKnowledgeProposals(
       subjectId: intent.parameters.subjectId?.trim() || undefined,
       continuityReason: intent.parameters.continuityReason?.trim() || undefined,
       sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
+      sourceImportedSourceIds: intent.parameters.sourceImportedSourceIds
+        ?.map((id) => id.trim())
+        .filter(Boolean),
       materialContradiction,
     });
   }

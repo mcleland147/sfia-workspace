@@ -95,10 +95,10 @@ describe("Nora conversational ownership", () => {
     const msgs = await listMessages(seeded.pilotId, seeded.preparationId);
     const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
     expect(assistant?.content).toContain("restitution à partir des faits reçus");
-    expect(assistant?.content).toContain(`documentId=${turn.documentSave?.documentId}`);
-    expect(assistant?.content).toContain(`revisionId=${turn.documentSave?.revisionId}`);
-    expect(assistant?.content).toContain("revisionNumber=1");
-    expect(assistant?.content).toContain("status=AVAILABLE");
+    expect(assistant?.content).toMatch(/enregistré/);
+    expect(assistant?.content).toContain("version 1");
+    expect(assistant?.content).not.toContain(`documentId=${turn.documentSave?.documentId}`);
+    expect(assistant?.content).not.toContain(`revisionId=${turn.documentSave?.revisionId}`);
     expect(assistant?.content).not.toMatch(
       /Résultat applicatif|Résultat d'enregistrement|Nouvelle version disponible/,
     );
@@ -156,7 +156,7 @@ describe("Nora conversational ownership", () => {
     const msgs = await listMessages(seeded.pilotId, seeded.preparationId);
     const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
     expect(assistant?.content).toContain("restitution à partir des faits reçus");
-    expect(assistant?.content).toContain("pilotage");
+    expect(assistant?.content).toMatch(/cycle|pilotage/);
     expect(assistant?.content).not.toMatch(/J'ai enregistré|Résultat applicatif|C'est enregistré/);
     expect(turn.turnProjection?.restitutionPending).toBeUndefined();
   });

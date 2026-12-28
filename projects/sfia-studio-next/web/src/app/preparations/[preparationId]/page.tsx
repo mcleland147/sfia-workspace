@@ -7,6 +7,7 @@ import { PreparationConversation } from "@/components/figma/PreparationConversat
 import {
   peekPendingImportedUploadIds,
   takePendingImportedUploadIds,
+  takeReferencedImportedSources,
 } from "@/components/figma/imported-source-client";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
@@ -544,6 +545,7 @@ export default function PreparationPage() {
           clientTurnKey,
           correlationKey: clientTurnKey,
           importedUploadIds: takePendingImportedUploadIds(preparationId),
+          referencedImportedSources: takeReferencedImportedSources(preparationId),
         }),
       });
       let j: Record<string, unknown> = {};

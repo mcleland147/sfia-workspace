@@ -8,6 +8,8 @@ import { NoraConversation } from "@/components/figma/NoraConversation";
 import {
   peekPendingImportedUploadIds,
   takePendingImportedUploadIds,
+  takeReferencedImportedSources,
+  offerReferencedImportedSource,
 } from "@/components/figma/imported-source-client";
 import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
@@ -3447,6 +3449,7 @@ export default function ProjectPage() {
           content: text,
           clientTurnKey,
           importedUploadIds: takePendingImportedUploadIds(preparationId),
+          referencedImportedSources: takeReferencedImportedSources(preparationId),
           unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey,
           ...(opts?.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
           ...(opts?.cognitiveWorkId ? { cognitiveWorkId: opts.cognitiveWorkId } : {}),
@@ -4587,6 +4590,12 @@ export default function ProjectPage() {
       {surface === "document" && docView === "library" ? (
         <LibraryTabs
           preparationId={preparationId}
+          onExchangeWithNora={(source) => {
+            if (!preparationId) return;
+            offerReferencedImportedSource(preparationId, source);
+            window.dispatchEvent(new Event("sfia-reference-imported-source"));
+            selectSurface("travail");
+          }}
           documents={
         <DocumentBibliothequeSurface
           documents={docListItems}

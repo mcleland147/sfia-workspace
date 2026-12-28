@@ -309,9 +309,10 @@ describe("human decision formalization", () => {
         },
       ],
     });
-    expect(text).toContain("status=NOT_EXECUTED");
-    expect(text).toContain("PILOTAGE_OPERATION_REQUIRED:decision-validation-dsi");
-    expect(text).toContain("decisionId=dec_ok");
+    expect(text).toContain("décision : non exécuté");
+    expect(text).toContain("décision : enregistré");
+    expect(text).not.toContain("PILOTAGE_OPERATION_REQUIRED");
+    expect(text).not.toContain("dec_ok");
     expect(text).not.toMatch(/bien été enregistrée|Je prépare/);
   });
 });

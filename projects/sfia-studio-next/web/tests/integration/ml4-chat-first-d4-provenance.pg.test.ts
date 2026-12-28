@@ -125,7 +125,7 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
     const msgs = await listMessages(pilotId, prep.id);
     const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
     expect(assistant?.content).toMatch(/restitution à partir des faits reçus/);
-    expect(assistant?.content).toMatch(/status=AVAILABLE/);
+    expect(assistant?.content).toMatch(/enregistré/);
     expect(assistant?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(assistant?.content).not.toMatch(/Proposition non enregistrée/i);
     expect(assistant?.content).not.toMatch(/Aucun succès d'écriture/i);
@@ -160,7 +160,7 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
     const msgs = await listMessages(pilotId, prep.id);
     const assistant = msgs.filter((m) => m.role === "assistant").at(-1);
     expect(assistant?.content).toMatch(/restitution à partir des faits reçus/);
-    expect(assistant?.content).toMatch(/status=AVAILABLE/);
+    expect(assistant?.content).toMatch(/enregistré/);
     expect(assistant?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(assistant?.content).not.toMatch(/Proposition non enregistrée/i);
     expect(assistant?.content).not.toMatch(/Aucun enregistrement documentaire/i);
@@ -378,7 +378,7 @@ describe("ML4 chat-first D4 + Git provenance (PG / SCRIPTED)", () => {
     const msgs = await listMessages(pilotId, prep.id);
     const last = msgs.filter((m) => m.role === "assistant").at(-1);
     expect(last?.content).toMatch(/restitution à partir des faits reçus/);
-    expect(last?.content).toMatch(/status=AVAILABLE/);
+    expect(last?.content).toMatch(/enregistré/);
     expect(last?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(last?.content).not.toMatch(/Proposition non enregistrée/i);
   });
@@ -779,8 +779,8 @@ Aucune écriture GitHub.
     const msgs = await listMessages(pilotId, prep.id);
     const last = msgs.filter((m) => m.role === "assistant").at(-1)!;
     expect(last.content).toMatch(/restitution à partir des faits reçus/);
-    expect(last.content).toMatch(/status=AVAILABLE/);
-    expect(last.content).toContain(`revisionNumber=2`);
+    expect(last.content).toMatch(/enregistré/);
+    expect(last.content).toContain("version 2");
     expect(last.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(result.documentSave?.documentId).toBe(seeded.documentId);
     expect(result.documentSave?.status).toBe("AVAILABLE");

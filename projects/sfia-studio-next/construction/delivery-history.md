@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 28/12/2026 — consolidation résiduelle E1 et livraison RECETTE
+## ÉTAT COURANT — 28/12/2026 — correctif intégré fonctionnel et cognitif E1
+
+MACRO-LOT E1 NOT ACCEPTED. Correctif E-ANO-010 à 014 : acquittement des pièces sans texte, autonomie documentaire, capitalisation durable avec provenance des lectures importées, restitution métier, référence d'une pièce existante. Schéma 035 inchangé. CI 53/53, build, navigateur 2/2. LIVE DEV borné : acquittement sans lecture inventée, puis lecture attestée du brief synthétique. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation résiduelle E1 et livraison RECETTE
 
 MACRO-LOT E1 NOT ACCEPTED. Découpage des fragments d'indexation, fencing transfert/suppression/version. CI 50/50. Livraison RECETTE du même candidat après gates. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
 

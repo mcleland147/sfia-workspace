@@ -46,8 +46,10 @@ describe("knowledge-effect-restitution (E3 D.3)", () => {
         }),
       ],
     });
-    expect(out).toContain("ownerRef=acq_1");
-    expect(out).toContain("status=UNKNOWN");
+    expect(out).toContain("connaissance : enregistré");
+    expect(out).toContain("point ouvert : à confirmer");
+    expect(out).not.toContain("acq_1");
+    expect(out).not.toContain("ownerRef");
     expect(out).not.toContain("Voici ce que je retiens.");
     expect(out).not.toMatch(/Résultat Studio|Je transmets/);
     const activity = knowledgeEffectActivityFacts([

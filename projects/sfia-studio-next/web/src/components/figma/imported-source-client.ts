@@ -27,3 +27,57 @@ export function peekPendingImportedUploadIds(scope: string): string[] {
 export function composerScopeKey(preparationId?: string, projectId?: string) {
   return preparationId || projectId || "composer";
 }
+
+export type ComposerReferencedImportedSource = {
+  sourceId: string;
+  filename: string;
+  contentSha256: string;
+};
+
+const referencedByScope = new Map<string, ComposerReferencedImportedSource[]>();
+
+function referencedStorageKey(scope: string) {
+  return `sfia.composer.imported-refs:v1:${scope}`;
+}
+
+export function readReferencedImportedSources(scope: string): ComposerReferencedImportedSource[] {
+  const memory = referencedByScope.get(scope);
+  if (memory) return memory;
+  if (typeof sessionStorage === "undefined") return [];
+  try {
+    const raw = sessionStorage.getItem(referencedStorageKey(scope));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as ComposerReferencedImportedSource[];
+    if (!Array.isArray(parsed)) return [];
+    const kept = parsed.filter(
+      (row) => row && typeof row.sourceId === "string" && typeof row.filename === "string",
+    );
+    referencedByScope.set(scope, kept);
+    return kept;
+  } catch {
+    return [];
+  }
+}
+
+export function writeReferencedImportedSources(
+  scope: string,
+  sources: ComposerReferencedImportedSource[],
+) {
+  referencedByScope.set(scope, sources);
+  if (typeof sessionStorage === "undefined") return;
+  sessionStorage.setItem(referencedStorageKey(scope), JSON.stringify(sources));
+}
+
+export function offerReferencedImportedSource(
+  scope: string,
+  source: ComposerReferencedImportedSource,
+) {
+  const current = readReferencedImportedSources(scope).filter((row) => row.sourceId !== source.sourceId);
+  writeReferencedImportedSources(scope, [...current, source]);
+}
+
+export function takeReferencedImportedSources(scope: string): ComposerReferencedImportedSource[] {
+  const sources = readReferencedImportedSources(scope);
+  writeReferencedImportedSources(scope, []);
+  return sources;
+}

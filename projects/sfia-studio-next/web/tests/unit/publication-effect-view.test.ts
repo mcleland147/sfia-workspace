@@ -37,9 +37,9 @@ describe("publication-effect-view owner hydration", () => {
     expect(view.baseBranch).toBe("main");
 
     const text = applicativeFactsForNora({ publication: view });
-    expect(text).toContain("branch=sfia/pub-3ab1e0c2eb6b7499");
-    expect(text).toContain("prNumber=19");
-    expect(text).toContain("outcome=COMPLETED");
+    expect(text).toContain("branche sfia/pub-3ab1e0c2eb6b7499");
+    expect(text).toContain("demande 19");
+    expect(text).toContain("publication : enregistré");
     expect(text).not.toMatch(/a été publié|Aucune fusion/);
   });
 

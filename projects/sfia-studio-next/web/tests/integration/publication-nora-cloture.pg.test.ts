@@ -455,8 +455,8 @@ describe("E08 clôture — WRITE OFF + SCRIPTED PG chains", () => {
     // Nora restitution only after terminal proof
     const thread = await listMessages(pilotId, preparationId);
     const lastAssistant = [...thread].reverse().find((m) => m.role === "assistant");
-    expect(lastAssistant?.content ?? "").toMatch(/outcome=COMPLETED|a été publié/i);
-    expect(lastAssistant?.content ?? "").toMatch(/revisionNumber=2|révision 2/i);
+    expect(lastAssistant?.content ?? "").toMatch(/publication : enregistré|a été publié/i);
+    expect(lastAssistant?.content ?? "").toMatch(/version 2|révision 2/i);
     expect(lastAssistant?.content ?? "").not.toMatch(/reste à confirmer/i);
     expect(lastAssistant?.content ?? "").not.toMatch(/encore en vérification/i);
     expect(mut.mergePR).toBe(0);
@@ -497,7 +497,7 @@ describe("E08 clôture — WRITE OFF + SCRIPTED PG chains", () => {
       (m) => m.role === "assistant",
     );
     const successMsgs = assistants.filter((m) =>
-      /outcome=COMPLETED|a été publié/i.test(m.content ?? ""),
+      /publication : enregistré|a été publié/i.test(m.content ?? ""),
     );
     expect(successMsgs.length).toBeGreaterThanOrEqual(1);
     for (const m of successMsgs) {

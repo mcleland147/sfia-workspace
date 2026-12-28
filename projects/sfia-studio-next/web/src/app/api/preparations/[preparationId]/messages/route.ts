@@ -45,6 +45,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         observedQualificationId?: string | null;
       } | null;
       importedUploadIds?: string[];
+      referencedImportedSources?: Array<{ sourceId?: string; expectedSha256?: string | null }>;
       documentFocus?: {
         documentId: string;
         sourceRevisionId: string;
@@ -69,7 +70,15 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
     const importedUploadIds = Array.isArray(body.importedUploadIds)
       ? body.importedUploadIds.filter((id) => typeof id === "string" && id.trim())
       : [];
-    if (!body.content?.trim() && importedUploadIds.length === 0) {
+    const referencedImportedSources = Array.isArray(body.referencedImportedSources)
+      ? body.referencedImportedSources
+          .filter((row) => row && typeof row.sourceId === "string" && row.sourceId.trim())
+          .map((row) => ({
+            sourceId: row.sourceId!.trim(),
+            expectedSha256: typeof row.expectedSha256 === "string" ? row.expectedSha256 : null,
+          }))
+      : [];
+    if (!body.content?.trim() && importedUploadIds.length === 0 && referencedImportedSources.length === 0) {
       return NextResponse.json(
         { error: "INVALID_REQUEST", errorCategory: "INVALID_REQUEST" },
         { status: 400 },
@@ -88,6 +97,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         forceNewCognitiveWork: body.forceNewCognitiveWork === true,
         realizationAttachment: body.realizationAttachment ?? null,
         importedUploadIds,
+        referencedImportedSources,
         sessionId: session.sessionId,
         requestId,
       },

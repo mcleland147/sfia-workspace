@@ -196,6 +196,27 @@ export function formatSourceActivitySummary(entry: ObservedSourceActivity): stri
     }
     if (cov === "DENIED") human = title ? `Consultation refusée — ${title}` : "Consultation refusée";
     if (cov === "PARTIAL" && title) human = `${human} — lecture partielle`;
+  } else if (entry.executedOperation === "read_imported_source") {
+    human =
+      cov === "DENIED"
+        ? title
+          ? `Lecture refusée — ${title}`
+          : "Lecture d'une pièce refusée"
+        : cov === "PARTIAL"
+          ? title
+            ? `Lecture partielle — ${title}`
+            : "Lecture partielle d'une pièce"
+          : cov === "CONSULTED" || cov === "VERIFIED"
+            ? title
+              ? `Pièce lue — ${title}`
+              : "Pièce lue"
+            : title
+              ? `Pièce — ${title}`
+              : "Lecture d'une pièce";
+  } else if (entry.executedOperation === "list_imported_sources") {
+    human = title ? `Pièce inventoriée — ${title}` : "Inventaire des pièces";
+  } else if (entry.executedOperation === "search_project_resources" && kind === "OTHER") {
+    human = title ? `Pièce découverte — ${title}` : "Recherche documentaire";
   } else {
     human = title || "Consultation de source";
   }
@@ -962,6 +983,8 @@ export function latestExpressedPurpose(
 
 const TOOL_STEP_LABEL: Record<string, string> = {
   search_project_resources: "Recherche dans les ressources",
+  list_imported_sources: "Inventaire des pièces importées",
+  read_imported_source: "Lecture d'une pièce importée",
   list_project_contracts: "Identification des contrats",
   read_project_contract: "Consultation du contrat",
   list_project_git_sources: "Identification des dépôts",
@@ -1163,6 +1186,8 @@ const ACTION_BY_OPERATION: Record<string, string> = {
   public_web_search: "Recherche",
   search_project_resources: "Recherche",
   search_public_web: "Recherche",
+  list_imported_sources: "Inventaire des pièces",
+  read_imported_source: "Lecture d'une pièce",
 };
 
 type SourceFact = {

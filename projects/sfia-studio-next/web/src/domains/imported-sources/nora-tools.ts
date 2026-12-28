@@ -1,5 +1,6 @@
 import { defineObservedReadTool } from "@/domains/conversation/activity-purpose";
 import type { D4ToolScope } from "@/domains/conversation/d4-read-tools";
+import { recordToolSource } from "@/domains/conversation/tool-source-journal";
 import { listImportedSources, readImportedSourceText } from "./service";
 
 export async function buildNoraImportedSourceTools(scope: D4ToolScope) {
@@ -12,6 +13,17 @@ export async function buildNoraImportedSourceTools(scope: D4ToolScope) {
       parameters: z.object({}),
       execute: async () => {
         const sources = await listImportedSources(scope.pilotId, scope.preparationId);
+        for (const source of sources) {
+          recordToolSource(scope.sourceJournal, {
+            kind: "OTHER",
+            ref: `imported_source:${source.id}`,
+            title: source.originalFilename,
+            versionOrSha: source.contentSha256,
+            coverage: "DISCOVERED",
+            notes: "list_imported_sources — inventory, not a reading",
+            executedOperation: "list_imported_sources",
+          });
+        }
         return {
           sources: sources.map((source) => ({
             sourceId: source.id,
@@ -48,6 +60,30 @@ export async function buildNoraImportedSourceTools(scope: D4ToolScope) {
         scope.budget.remainingCalls = Math.max(0, scope.budget.remainingCalls - 1);
         const charged = JSON.stringify(result).length;
         scope.budget.remainingChars = Math.max(0, scope.budget.remainingChars - charged);
+        const readable = "readable" in result && result.readable === true;
+        const page = "page" in result ? result.page : null;
+        const pageOk = Boolean(page && page.ok);
+        const complete = Boolean(
+          pageOk && page && page.ok && page.coverage === "COMPLETE" && (args.charOffset ?? 0) === 0,
+        );
+        const partial = Boolean(
+          pageOk && page && page.ok && (page.coverage === "PARTIAL" || (args.charOffset ?? 0) > 0),
+        );
+        recordToolSource(scope.sourceJournal, {
+          kind: "OTHER",
+          ref: `imported_source:${args.sourceId}`,
+          title: "filename" in result && typeof result.filename === "string" ? result.filename : undefined,
+          versionOrSha: "contentSha256" in result && typeof result.contentSha256 === "string"
+            ? result.contentSha256
+            : args.expectedSha256 ?? null,
+          coverage: !readable ? "DENIED" : complete ? "CONSULTED" : partial ? "PARTIAL" : "DENIED",
+          notes: readable
+            ? `read_imported_source coverage=${"coverage" in result ? result.coverage : "UNKNOWN"}`
+            : "message" in result && typeof result.message === "string"
+              ? result.message
+              : "read_imported_source unavailable",
+          executedOperation: "read_imported_source",
+        });
         return result;
       },
     }),

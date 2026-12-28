@@ -4,7 +4,15 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { ImportedSourcesLibrary } from "./ImportedSourcesLibrary";
 
-export function LibraryTabs(props: { preparationId: string | null; documents: ReactNode }) {
+export function LibraryTabs(props: {
+  preparationId: string | null;
+  documents: ReactNode;
+  onExchangeWithNora?: (source: {
+    sourceId: string;
+    filename: string;
+    contentSha256: string;
+  }) => void;
+}) {
   const params = useSearchParams();
   const requestedSource = params.get("importedSource");
   const [tab, setTab] = useState<"nora" | "imported">(requestedSource ? "imported" : "nora");
@@ -35,7 +43,11 @@ export function LibraryTabs(props: { preparationId: string | null; documents: Re
       </div>
       {tab === "nora" ? props.documents : null}
       {tab === "imported" && props.preparationId ? (
-        <ImportedSourcesLibrary preparationId={props.preparationId} initialSourceId={initialSourceId} />
+        <ImportedSourcesLibrary
+          preparationId={props.preparationId}
+          initialSourceId={initialSourceId}
+          onExchangeWithNora={props.onExchangeWithNora}
+        />
       ) : null}
     </div>
   );

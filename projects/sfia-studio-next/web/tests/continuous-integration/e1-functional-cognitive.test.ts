@@ -1,0 +1,435 @@
+import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import {
+  humanDecisions,
+  importedSources,
+  knowledgeAcquis,
+  pilots,
+  preparations,
+} from "@/db/schema";
+import { buildCognitivePolicy } from "@/domains/conversation/cognitive-policy";
+import type { NoraGenerateInput, NoraGenerateResult } from "@/domains/conversation/nora-adapter";
+import { postUserMessageAndNora } from "@/domains/conversation/service";
+import {
+  SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+  validateNoraTurnQualification,
+} from "@/domains/conversation/semantic-qualification";
+import {
+  deleteImportedSource,
+  drainImportedSourceJobs,
+  listImportedSources,
+  readImportedSourceText,
+  stageImportedUpload,
+} from "@/domains/imported-sources/service";
+import { getJournalProjection } from "@/domains/knowledge/journal";
+import { createProjectCommand } from "@/domains/preparation/create-project";
+import { openOrCreatePreparation, updatePreview } from "@/domains/preparation/service";
+import { newId } from "@/lib/ids";
+
+async function pilot(name: string) {
+  const id = newId("pilot");
+  await db.insert(pilots).values({ id, displayName: name, githubUserId: `gh-${id}` });
+  return id;
+}
+
+function qualification(partial: {
+  goal: string;
+  replyDraft: string;
+  intents?: NoraGenerateResult["qualification"]["intents"];
+}) {
+  const raw = {
+    schemaVersion: SEMANTIC_QUALIFICATION_SCHEMA_VERSION,
+    status: "QUALIFIED" as const,
+    goal: partial.goal,
+    replyDraft: partial.replyDraft,
+    intents: partial.intents ?? [],
+  };
+  const validated = validateNoraTurnQualification(raw);
+  if (!validated.ok) throw new Error(validated.reason);
+  return validated.value;
+}
+
+function replyFor(
+  input: NoraGenerateInput,
+  draft: ReturnType<typeof qualification>,
+  observedToolSources: NoraGenerateResult["observedToolSources"] = [],
+): NoraGenerateResult {
+  const policy = input.policyOverride ?? buildCognitivePolicy(input.userText);
+  return {
+    content: draft.replyDraft ?? draft.goal,
+    status: "COMPLETE",
+    generationId: newId("gen"),
+    mode: "deterministic-fixture",
+    policy,
+    modelRequested: policy.modelRequested,
+    modelApplied: null,
+    effortRequested: policy.effortRequested,
+    effortApplied: null,
+    attempts: [],
+    toolCallsObserved: observedToolSources.length,
+    d4CharsReturned: 0,
+    observedToolSources,
+    qualification: draft,
+  };
+}
+
+async function seedProject(owner: string, name: string) {
+  const prep = await openOrCreatePreparation(owner);
+  await updatePreview(owner, prep.id, name, "Projet synthétique E1");
+  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, prep.id)))[0];
+  const created = await createProjectCommand({
+    pilotId: owner,
+    preparationId: prep.id,
+    expectedCreationRevision: refreshed.creationRevision,
+    projectName: name,
+    previewSummary: "Projet synthétique E1",
+    idempotencyKey: newId("idem"),
+  });
+  if (created.status !== "CREATED" && created.status !== "ALREADY_CREATED") {
+    throw new Error(`project create failed: ${created.status}`);
+  }
+  return { prep, projectId: created.projectId! };
+}
+
+describe("E1 functional and cognitive correction", () => {
+  it("F01 acknowledges file-only sends and keeps the pieces for the next turn", async () => {
+    const owner = await pilot("Pilote F01");
+    const preparation = await openOrCreatePreparation(owner);
+    const sessionId = newId("sess");
+    const first = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: preparation.id,
+      sessionId,
+      filename: "brief-synthetique.txt",
+      bytes: Buffer.from("Brief synthetique Atlas: jalon interne 12.", "utf8"),
+    });
+    const second = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: preparation.id,
+      sessionId,
+      filename: "annexe-synthetique.txt",
+      bytes: Buffer.from("Annexe synthetique: perimetre limite.", "utf8"),
+    });
+    const key = newId("turn");
+    const seen: { context: string; userText: string } = { context: "", userText: "" };
+    const turn = await postUserMessageAndNora(owner, preparation.id, "", {
+      clientTurnKey: key,
+      sessionId,
+      importedUploadIds: [first.uploadId, second.uploadId],
+      generateReply: async (input) => {
+        seen.context = input.contextSnippets.join("\n");
+        seen.userText = input.userText;
+        return replyFor(
+          input,
+          qualification({
+            goal: "Accuser réception",
+            replyDraft:
+              "J'ai bien reçu brief-synthetique.txt et annexe-synthetique.txt. Que souhaitez-vous en faire ?",
+          }),
+        );
+      },
+    });
+    expect(turn.status).toBe("COMPLETE");
+    expect(seen.userText).toMatch(/pièces sans instruction/i);
+    expect(seen.context).toContain("brief-synthetique.txt");
+    expect(seen.context).toContain("annexe-synthetique.txt");
+    expect(seen.context).toContain("Réception n'est pas une lecture");
+    const inventory = await listImportedSources(owner, preparation.id);
+    expect(inventory).toHaveLength(2);
+
+    const replay = await postUserMessageAndNora(owner, preparation.id, "", {
+      clientTurnKey: key,
+      sessionId,
+      importedUploadIds: [first.uploadId, second.uploadId],
+      generateReply: async () => {
+        throw new Error("replay must not call the provider");
+      },
+    });
+    expect(replay.idempotentReplay).toBe(true);
+    expect(await listImportedSources(owner, preparation.id)).toHaveLength(2);
+  });
+
+  it("F04 F05 F06 capitalize durable knowledge with imported-source provenance", async () => {
+    const owner = await pilot("Pilote F04");
+    const { prep, projectId } = await seedProject(owner, "Projet F04");
+    const sessionId = newId("sess");
+    const staged = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: prep.id,
+      sessionId,
+      filename: "note-strategique.txt",
+      bytes: Buffer.from(
+        "Note synthetique: le canal commercial diverge de la decision actuelle. Hypothese, pas une decision.",
+        "utf8",
+      ),
+    });
+    await drainImportedSourceJobs();
+    const admittedTurn = await postUserMessageAndNora(owner, prep.id, "", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [staged.uploadId],
+      generateReply: async (input) =>
+        replyFor(
+          input,
+          qualification({
+            goal: "Accuser réception",
+            replyDraft: "J'ai bien reçu note-strategique.txt. Que souhaitez-vous en faire ?",
+          }),
+        ),
+    });
+    expect(admittedTurn.status).toBe("COMPLETE");
+    await drainImportedSourceJobs();
+    const source = (await listImportedSources(owner, prep.id))[0]!;
+    const read = await readImportedSourceText({
+      pilotId: owner,
+      preparationId: prep.id,
+      sourceId: source.id,
+    });
+    expect(JSON.stringify(read)).toMatch(/canal commercial/);
+
+    const analysis = await postUserMessageAndNora(
+      owner,
+      prep.id,
+      "Analyse la note stratégique par rapport aux orientations actuelles.",
+      {
+        clientTurnKey: newId("turn"),
+        generateReply: async (input) =>
+          replyFor(
+            input,
+            qualification({
+              goal: "Analyser la note",
+              replyDraft:
+                "La note rapporte un canal commercial distinct. Ce n'est pas une décision du Pilote.",
+              intents: [
+                {
+                  id: "subj",
+                  capabilityId: "d4.record_knowledge",
+                  mode: "REQUEST_EFFECT",
+                  summary: "Orientation commerciale",
+                  parameters: {
+                    knowledgeKind: "SUBJECT",
+                    subjectTitle: "Orientation commerciale",
+                    knowledgeStatement:
+                      "Le projet examine un canal commercial distinct, encore à arbitrer.",
+                    epistemic: "limited",
+                    sourceImportedSourceIds: [source.id],
+                  },
+                  constraints: [],
+                  dependsOn: [],
+                  sourceEvidence: [],
+                },
+                {
+                  id: "acq",
+                  capabilityId: "d4.record_knowledge",
+                  mode: "REQUEST_EFFECT",
+                  summary: "Déclaration de la note",
+                  parameters: {
+                    knowledgeKind: "ACQUIS",
+                    knowledgeStatement:
+                      "La note stratégique déclare un canal commercial distinct des orientations actuelles.",
+                    epistemic: "limited",
+                    subjectTitle: "Orientation commerciale",
+                    sourceImportedSourceIds: [source.id],
+                  },
+                  constraints: [],
+                  dependsOn: [],
+                  sourceEvidence: [],
+                },
+                {
+                  id: "op",
+                  capabilityId: "d4.record_knowledge",
+                  mode: "REQUEST_EFFECT",
+                  summary: "Divergence à arbitrer",
+                  parameters: {
+                    knowledgeKind: "OPEN_POINT",
+                    openPointTitle: "Canal commercial",
+                    knowledgeStatement:
+                      "Faut-il retenir le canal commercial proposé par la note stratégique ?",
+                    epistemic: "limited",
+                    subjectTitle: "Orientation commerciale",
+                    sourceImportedSourceIds: [source.id],
+                  },
+                  constraints: [],
+                  dependsOn: [],
+                  sourceEvidence: [],
+                },
+              ],
+            }),
+            [
+              {
+                kind: "OTHER",
+                ref: `imported_source:${source.id}`,
+                title: source.originalFilename,
+                versionOrSha: source.contentSha256,
+                coverage: "CONSULTED",
+                executedOperation: "read_imported_source",
+              },
+            ],
+          ),
+      },
+    );
+    expect(analysis.status).toBe("COMPLETE");
+    const journal = await getJournalProjection(owner, projectId);
+    expect(journal.knowledge.subjects.some((subject) => subject.title === "Orientation commerciale")).toBe(true);
+    expect(
+      journal.knowledge.acquis.some((row) => row.statement.includes("canal commercial distinct")),
+    ).toBe(true);
+    expect(
+      journal.knowledge.openPoints.some((row) => row.statement.includes("canal commercial")),
+    ).toBe(true);
+    const acquis = (
+      await db.select().from(knowledgeAcquis).where(eq(knowledgeAcquis.preparationId, prep.id))
+    ).find((row) => row.statement.includes("canal commercial distinct"));
+    expect(acquis?.provenanceJson).toContain(source.id);
+    expect(acquis?.provenanceJson).toContain(source.contentSha256);
+    expect(acquis?.provenanceJson).toMatch(/imported_source|importedSources/);
+    const decisions = await db
+      .select()
+      .from(humanDecisions)
+      .where(eq(humanDecisions.projectId, projectId));
+    expect(decisions).toHaveLength(0);
+
+    const replay = await postUserMessageAndNora(
+      owner,
+      prep.id,
+      "Analyse la note stratégique par rapport aux orientations actuelles.",
+      {
+        clientTurnKey: analysis.operationId ? undefined : newId("turn"),
+        generateReply: async (input) =>
+          replyFor(
+            input,
+            qualification({
+              goal: "Analyser la note",
+              replyDraft: "Je réutilise l'analyse déjà capitalisée.",
+              intents: [
+                {
+                  id: "acq2",
+                  capabilityId: "d4.record_knowledge",
+                  mode: "REQUEST_EFFECT",
+                  summary: "Même déclaration",
+                  parameters: {
+                    knowledgeKind: "ACQUIS",
+                    knowledgeStatement:
+                      "La note stratégique déclare un canal commercial distinct des orientations actuelles.",
+                    epistemic: "limited",
+                    subjectTitle: "Orientation commerciale",
+                    sourceImportedSourceIds: [source.id],
+                  },
+                  constraints: [],
+                  dependsOn: [],
+                  sourceEvidence: [],
+                },
+              ],
+            }),
+            [
+              {
+                kind: "OTHER",
+                ref: `imported_source:${source.id}`,
+                title: source.originalFilename,
+                versionOrSha: source.contentSha256,
+                coverage: "CONSULTED",
+                executedOperation: "read_imported_source",
+              },
+            ],
+          ),
+      },
+    );
+    expect(replay.status).toBe("COMPLETE");
+    const acquisAfter = await db
+      .select()
+      .from(knowledgeAcquis)
+      .where(eq(knowledgeAcquis.preparationId, prep.id));
+    expect(
+      acquisAfter.filter((row) =>
+        row.statement.includes("canal commercial distinct des orientations actuelles"),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("F10 F11 F12 reference an existing source without reimport, and refuse a deleted one", async () => {
+    const owner = await pilot("Pilote F10");
+    const other = await pilot("Pilote etranger");
+    const { prep } = await seedProject(owner, "Projet F10");
+    const foreign = await openOrCreatePreparation(other);
+    const sessionId = newId("sess");
+    const staged = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: prep.id,
+      sessionId,
+      filename: "contrat-synthetique.txt",
+      bytes: Buffer.from("Contrat synthetique: duree 12 mois.", "utf8"),
+    });
+    await postUserMessageAndNora(owner, prep.id, "", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [staged.uploadId],
+      generateReply: async (input) =>
+        replyFor(
+          input,
+          qualification({
+            goal: "Accuser réception",
+            replyDraft: "J'ai bien reçu contrat-synthetique.txt.",
+          }),
+        ),
+    });
+    await drainImportedSourceJobs();
+    const source = (await listImportedSources(owner, prep.id))[0]!;
+    const before = await db.select().from(importedSources).where(eq(importedSources.preparationId, prep.id));
+    expect(before).toHaveLength(1);
+
+    let referencedContext = "";
+    const referenced = await postUserMessageAndNora(
+      owner,
+      prep.id,
+      "Que dit cette pièce sur la durée ?",
+      {
+        clientTurnKey: newId("turn"),
+        referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+        generateReply: async (input) => {
+          referencedContext = `${input.userText}\n${input.contextSnippets.join("\n")}`;
+          return replyFor(
+            input,
+            qualification({
+              goal: "Répondre sur la pièce référencée",
+              replyDraft: "La pièce est référencée. Je peux la lire si le détail est nécessaire.",
+            }),
+          );
+        },
+      },
+    );
+    expect(referenced.status).toBe("COMPLETE");
+    expect(referencedContext).toContain("contrat-synthetique.txt");
+    expect(referencedContext).toContain("pièce existante de la bibliothèque");
+    const after = await db.select().from(importedSources).where(eq(importedSources.preparationId, prep.id));
+    expect(after).toHaveLength(1);
+    expect(after[0]?.id).toBe(source.id);
+
+    await expect(
+      postUserMessageAndNora(other, foreign.id, "Lis cette pièce.", {
+        clientTurnKey: newId("turn"),
+        referencedImportedSources: [{ sourceId: source.id }],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/disponible|introuvable|appartient/i);
+
+    await deleteImportedSource(owner, prep.id, source.id);
+    await expect(
+      postUserMessageAndNora(owner, prep.id, "Relis la pièce.", {
+        clientTurnKey: newId("turn"),
+        referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/plus disponible|introuvable/i);
+    await expect(
+      readImportedSourceText({
+        pilotId: owner,
+        preparationId: prep.id,
+        sourceId: source.id,
+      }),
+    ).rejects.toThrow();
+    expect(await listImportedSources(owner, prep.id)).toHaveLength(0);
+  });
+});

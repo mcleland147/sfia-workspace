@@ -11,6 +11,7 @@ type SourceItem = {
   userStatusLabel: string;
   status: string;
   createdAt: string;
+  contentSha256?: string;
 };
 
 function familyGlyph(family: string) {
@@ -23,7 +24,15 @@ function familyGlyph(family: string) {
   return "FIC";
 }
 
-export function ImportedSourcesLibrary(props: { preparationId: string; initialSourceId?: string | null }) {
+export function ImportedSourcesLibrary(props: {
+  preparationId: string;
+  initialSourceId?: string | null;
+  onExchangeWithNora?: (source: {
+    sourceId: string;
+    filename: string;
+    contentSha256: string;
+  }) => void;
+}) {
   const [sources, setSources] = useState<SourceItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<string>("");
@@ -110,6 +119,21 @@ export function ImportedSourcesLibrary(props: { preparationId: string; initialSo
           <div data-testid="imported-source-detail">
             <h2>{selected.originalFilename}</h2>
             <p>{selected.userStatusLabel}</p>
+            {props.onExchangeWithNora ? (
+              <button
+                type="button"
+                data-testid="imported-source-exchange-nora"
+                onClick={() =>
+                  props.onExchangeWithNora?.({
+                    sourceId: selected.id,
+                    filename: selected.originalFilename,
+                    contentSha256: selected.contentSha256 ?? "",
+                  })
+                }
+              >
+                Échanger avec Nora
+              </button>
+            ) : null}
             {(selected.detectedMediaType.startsWith("image/") || selected.detectedMediaType === "application/pdf") && (
               <iframe
                 title={`Aperçu ${selected.originalFilename}`}

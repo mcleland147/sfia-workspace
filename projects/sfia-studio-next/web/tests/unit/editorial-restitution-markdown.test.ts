@@ -44,9 +44,11 @@ describe("decision facts returned to Nora", () => {
         },
       ],
     });
-    expect(text).toContain("operation=RECORD_DECISION");
-    expect(text).toContain("decisionId=dec_1");
-    expect(text).toContain("status=REJECTED");
+    expect(text).toContain("décision : enregistré");
+    expect(text).toContain("pilotage : refusé");
+    expect(text).toContain("Confirmation explicite requise.");
+    expect(text).not.toContain("dec_1");
+    expect(text).not.toContain("RECORD_DECISION");
     expect(text).not.toMatch(/J'ai enregistré|Résultat applicatif/);
   });
 });

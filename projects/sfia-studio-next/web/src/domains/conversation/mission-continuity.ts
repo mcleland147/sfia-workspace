@@ -493,96 +493,125 @@ export function applicativeFactsForNora(input: {
   activityMissed?: number;
 }): string {
   const lines: string[] = [];
+  const métierStatus = (status: string | null | undefined): string => {
+    const value = (status ?? "").toUpperCase();
+    if (
+      value === "AVAILABLE" ||
+      value === "APPLIED" ||
+      value === "CREATED" ||
+      value === "UPDATED" ||
+      value === "OK" ||
+      value === "SUCCESS" ||
+      value === "COMPLETED"
+    ) {
+      return "enregistré";
+    }
+    if (value === "PARTIAL") return "partiel";
+    if (value === "REJECTED" || value === "FORBIDDEN" || value === "REFUSED_WRITE_DISABLED") return "refusé";
+    if (value === "FAILED" || value === "DISPATCH_FAILED") return "échec";
+    if (value === "NOT_EXECUTED" || value === "SKIPPED") return "non exécuté";
+    if (value === "UNKNOWN") return "à confirmer";
+    if (value === "PREPARED_AWAITING_AUTH" || value === "PREPARED") return "préparé, en attente d'autorisation";
+    if (value === "DRAFT") return "brouillon";
+    return value ? "état constaté" : "état non précisé";
+  };
+  const métierReason = (reason: string | null | undefined): string | null => {
+    const text = (reason ?? "").trim();
+    if (!text) return null;
+    if (/^[A-Z][A-Z0-9_]{2,}(:|$)/.test(text)) return null;
+    if (/\b(acq_|subj_|msg_|src_|dec_|doc_|tcmd_|prep_|proj_|efx_|ctr_)[a-z0-9-]+/i.test(text)) return null;
+    return text.slice(0, 220);
+  };
   const doc = input.document;
   if (doc && (doc.status || doc.act)) {
+    const act =
+      doc.act === "REVISE" ? "révision documentaire" : doc.act === "CREATE" ? "création documentaire" : "document";
     lines.push(
       [
-        "document",
-        doc.act ? `act=${doc.act}` : null,
-        doc.status ? `status=${doc.status}` : null,
-        doc.documentId ? `documentId=${doc.documentId}` : null,
-        doc.revisionId ? `revisionId=${doc.revisionId}` : null,
-        doc.revisionNumber != null ? `revisionNumber=${doc.revisionNumber}` : null,
-        doc.reason ? `reason=${doc.reason}` : null,
-        doc.idempotentReplay ? "idempotentReplay=true" : null,
+        `${act} : ${métierStatus(doc.status)}`,
+        doc.revisionNumber != null ? `version ${doc.revisionNumber}` : null,
+        métierReason(doc.reason),
+        doc.idempotentReplay ? "reprise sans nouvel enregistrement" : null,
       ]
         .filter(Boolean)
-        .join(" "),
+        .join(" — "),
     );
   }
   for (const effect of input.pilotage ?? []) {
     if (!effect) continue;
     if (!effect.attempted && (effect.status ?? "").toUpperCase() !== "NOT_EXECUTED") continue;
+    const operation =
+      effect.operation === "RECORD_DECISION" || effect.operation === "REVISE_DECISION"
+        ? "décision"
+        : effect.operation === "OPEN_CYCLE" || effect.operation === "CLOSE_CYCLE" || effect.operation === "TRANSITION_CYCLE"
+          ? "cycle"
+          : effect.operation === "RETAIN_TRAJECTORY" || effect.operation === "PROPOSE_TRAJECTORY"
+            ? "trajectoire"
+            : "pilotage";
     lines.push(
       [
-        "pilotage",
-        effect.operation ? `operation=${effect.operation}` : null,
-        effect.status ? `status=${effect.status}` : null,
-        effect.intentClarity ? `clarity=${effect.intentClarity}` : null,
-        effect.decisionId ? `decisionId=${effect.decisionId}` : null,
-        effect.reasonCode ? `reasonCode=${effect.reasonCode}` : null,
-        effect.reason ? `reason=${effect.reason}` : null,
+        `${operation} : ${métierStatus(effect.status)}`,
+        métierReason(effect.reason),
       ]
         .filter(Boolean)
-        .join(" "),
+        .join(" — "),
     );
   }
   for (const effect of input.knowledge ?? []) {
     if (!effect) continue;
+    const kind = (effect.proposalKind ?? "").toUpperCase();
+    const label =
+      kind === "OPEN_POINT"
+        ? "point ouvert"
+        : kind === "SUBJECT"
+          ? "sujet"
+          : kind === "KNOWLEDGE_RELATION" || kind === "RELATION"
+            ? "contradiction"
+            : "connaissance";
     lines.push(
       [
-        "knowledge",
-        effect.proposalKind ? `kind=${effect.proposalKind}` : null,
-        effect.status ? `status=${effect.status}` : null,
-        effect.ownerRef ? `ownerRef=${effect.ownerRef}` : null,
-        effect.reason ? `reason=${effect.reason}` : null,
-        effect.attempted === false ? "attempted=false" : null,
+        `${label} : ${métierStatus(effect.status)}`,
+        métierReason(effect.reason),
+        effect.attempted === false ? "non tenté" : null,
       ]
         .filter(Boolean)
-        .join(" "),
+        .join(" — "),
     );
   }
   const pub = input.publication;
   if (pub?.attempted) {
     lines.push(
       [
-        "publication",
-        pub.outcome ? `outcome=${pub.outcome}` : null,
-        pub.attemptId ? `attemptId=${pub.attemptId}` : null,
-        pub.decisionId ? `decisionId=${pub.decisionId}` : null,
-        pub.repositoryFullName ? `repository=${pub.repositoryFullName}` : null,
-        pub.publicationBranch ? `branch=${pub.publicationBranch}` : null,
-        pub.targetPath ? `path=${pub.targetPath}` : null,
-        pub.commitSha ? `commitSha=${pub.commitSha}` : null,
-        pub.prNumber != null ? `prNumber=${pub.prNumber}` : null,
-        pub.revisionNumber != null ? `revisionNumber=${pub.revisionNumber}` : null,
-        pub.documentTitle ? `title=${pub.documentTitle}` : null,
-        pub.reason ? `reason=${pub.reason}` : null,
+        `publication : ${métierStatus(pub.outcome)}`,
+        pub.repositoryFullName ? `dépôt ${pub.repositoryFullName}` : null,
+        pub.publicationBranch ? `branche ${pub.publicationBranch}` : null,
+        pub.targetPath ? `chemin ${pub.targetPath}` : null,
+        pub.prNumber != null ? `demande ${pub.prNumber}` : null,
+        pub.revisionNumber != null ? `version ${pub.revisionNumber}` : null,
+        pub.documentTitle ? `titre ${pub.documentTitle}` : null,
+        métierReason(pub.reason),
       ]
         .filter(Boolean)
-        .join(" "),
+        .join(" — "),
     );
   } else if (input.publicationRecognizedWithoutAttempt) {
-    lines.push("publication outcome=NOT_ATTEMPTED");
+    lines.push("publication : non tentée");
   }
   if (input.contract) {
     lines.push(
       [
-        "contract",
-        `recorded=${input.contract.recorded ? "true" : "false"}`,
-        input.contract.contractId ? `contractId=${input.contract.contractId}` : null,
-        input.contract.version != null ? `version=${input.contract.version}` : null,
-        input.contract.status ? `status=${input.contract.status}` : null,
-        input.contract.fingerprint ? `fingerprint=${input.contract.fingerprint}` : null,
-        input.contract.reason ? `reason=${input.contract.reason}` : null,
-        input.contract.mandateNote ? `mandateNote=${input.contract.mandateNote}` : null,
+        input.contract.recorded ? "contrat enregistré" : "contrat non enregistré",
+        input.contract.version != null ? `version ${input.contract.version}` : null,
+        input.contract.status ? métierStatus(input.contract.status) : null,
+        métierReason(input.contract.reason),
+        input.contract.mandateNote?.trim() || null,
       ]
         .filter(Boolean)
-        .join(" "),
+        .join(" — "),
     );
   }
   if ((input.activityMissed ?? 0) > 0) {
-    lines.push(`activityInscription status=MISSED count=${input.activityMissed}`);
+    lines.push(`activité : inscription incomplète (${input.activityMissed})`);
   }
   return lines.join("\n");
 }
@@ -637,7 +666,7 @@ export async function cognitiveContinueFromFacts(input: {
       `${input.userText}\n\n` +
       `${APPLICATIVE_FACTS_MARKER} (non négociables — ne pas les contredire)\n` +
       `${input.factsBlock}\n\n` +
-      `Produis une restitution fidèle à ces faits. N'affirme aucun effet absent de cette liste. ` +
+      `Produis une restitution fidèle à ces faits, en langage métier. N'affirme aucun effet absent de cette liste. N'expose aucun identifiant interne, UUID ou nom de commande technique. ` +
       `Si contract recorded=true, la version citée est enregistrée : les outils de lecture peuvent l'ouvrir. Ne demande pas de la retransmettre et n'enregistre pas une autre version. ` +
       `Si des étapes restent dans l'intention, propose la suite sans réexécuter les effets confirmés.`,
     contextSnippets: input.contextSnippets,

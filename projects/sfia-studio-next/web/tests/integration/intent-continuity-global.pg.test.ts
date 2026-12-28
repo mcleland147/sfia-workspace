@@ -249,8 +249,8 @@ describe("Global Nora/Studio intent continuity (PG)", () => {
     const msgs = await listMessages(pilotId, preparationId);
     const assistant = [...msgs].reverse().find((m) => m.role === "assistant");
     expect(assistant?.content).toMatch(/restitution à partir des faits reçus/);
-    expect(assistant?.content).toMatch(/status=AVAILABLE/);
-    expect(assistant?.content).toContain(`documentId=${cont.documentSave?.documentId}`);
+    expect(assistant?.content).toMatch(/enregistré/);
+    expect(assistant?.content).not.toContain(`documentId=${cont.documentSave?.documentId}`);
     expect(assistant?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible|Résultat applicatif/);
     expect(cont.documentSave?.status).toBe("AVAILABLE");
     expect(cont.documentSave?.documentId).toBeTruthy();
@@ -310,7 +310,7 @@ describe("Global Nora/Studio intent continuity (PG)", () => {
     const msgs = await listMessages(pilotId, preparationId);
     const assistant = [...msgs].reverse().find((m) => m.role === "assistant");
     expect(assistant?.content).toMatch(/restitution à partir des faits reçus/);
-    expect(assistant?.content).toMatch(/status=UNKNOWN/);
+    expect(assistant?.content).toMatch(/à confirmer/);
     expect(assistant?.content).not.toMatch(/Résultat d'enregistrement|Nouvelle version disponible/);
     expect(cont.documentSave?.status).toBe("UNKNOWN");
     expect(assistant?.content).not.toMatch(/Nouvelle version disponible/i);

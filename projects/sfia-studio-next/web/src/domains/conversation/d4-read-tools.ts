@@ -708,11 +708,15 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
           : null;
     if (ref) {
       recordToolSource(scope.sourceJournal, {
-        kind: "D4",
+        kind: item.type === "imported_source" ? "OTHER" : "D4",
         ref,
         title: typeof item.title === "string" ? item.title : undefined,
         coverage: "DISCOVERED",
-        notes: "search_project_resources — metadata only",
+        notes:
+          item.type === "imported_source"
+            ? "search_project_resources — imported source discovered, not a reading"
+            : "search_project_resources — metadata only",
+        executedOperation: "search_project_resources",
       });
     }
   }

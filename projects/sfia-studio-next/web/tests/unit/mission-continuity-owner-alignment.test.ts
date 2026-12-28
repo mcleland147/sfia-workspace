@@ -44,14 +44,15 @@ describe("publication facts and tool settlement", () => {
         reason: "Préparation enregistrée — dispatch non commencé",
       },
     });
-    expect(facts).toContain("outcome=PREPARED_AWAITING_AUTH");
-    expect(facts).toContain("attemptId=efx_new");
+    expect(facts).toContain("publication : préparé, en attente d'autorisation");
+    expect(facts).toContain("docs/atlas-documentation");
+    expect(facts).not.toContain("efx_new");
     expect(facts).not.toContain("NOT_ATTEMPTED");
   });
 
   it("keeps NOT_ATTEMPTED only when no publication view exists", () => {
     const facts = applicativeFactsForNora({ publicationRecognizedWithoutAttempt: true });
-    expect(facts).toContain("publication outcome=NOT_ATTEMPTED");
+    expect(facts).toContain("publication : non tentée");
   });
 
   it("settles a successful prepare without calling it unknown or published", () => {

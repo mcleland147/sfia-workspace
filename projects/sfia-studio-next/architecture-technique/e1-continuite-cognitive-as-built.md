@@ -3,6 +3,13 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Correctif fonctionnel et cognitif E1 (28/12/2026)
+
+- Un tour sans texte expose à Nora les pièces réellement admises. La réception n'est pas une lecture.
+- `sourceImportedSourceIds` relie une capitalisation à une source importée effectivement lue, avec identité, empreinte et couverture. Une affirmation documentaire reste une déclaration rapportée.
+- Les faits applicatifs transmis pour restitution n'exposent plus d'UUID ni de noms de commandes. L'activité conserve la trace propriétaire.
+- Une pièce déjà présente peut être référencée dans le tour suivant sans nouvel upload. Une source supprimée, étrangère ou d'empreinte divergente est refusée.
+
 Complément ciblé E1 (reliquats ChatGPT E1-REL-01…09) — même Ensemble 1, pas E2.
 
 ## Responsabilités
