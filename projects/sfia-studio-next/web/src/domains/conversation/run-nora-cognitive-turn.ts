@@ -2185,6 +2185,7 @@ export async function runNoraCognitiveTurn(
         const recentContext = resolveContinuationContextSnippets(input.contextSnippets, {
           useContinuation,
           hasPriorAcquis,
+          keepRecentThread: segmentIndex === 0,
         });
         if (input.conversationId && input.turnCommandId) {
           try {

@@ -18,6 +18,26 @@ function looksLikePersistedSubjectId(ref: string): boolean {
   return ref.startsWith("subj_");
 }
 
+/**
+ * Resolve an ACQUIS/OPEN_POINT/SUBJECT subjectId that may be a persisted id,
+ * a co-proposed SUBJECT intent id, or an exact co-proposed title.
+ * Unknown refs stay unresolved so the owner can refuse them.
+ */
+export function resolveBatchSubjectRef(
+  ref: string,
+  input: {
+    createdByIntentId: ReadonlyMap<string, string>;
+    batchTitleToId: ReadonlyMap<string, string>;
+  },
+): string | null {
+  const trimmed = ref.trim();
+  if (!trimmed) return null;
+  if (looksLikePersistedSubjectId(trimmed)) return trimmed;
+  const fromIntent = input.createdByIntentId.get(trimmed);
+  if (fromIntent) return fromIntent;
+  return input.batchTitleToId.get(normalizeSubjectTitle(trimmed)) ?? null;
+}
+
 export type ParentResolveInput = {
   self: SubjectCreateProposal;
   batch: SubjectCreateProposal[];

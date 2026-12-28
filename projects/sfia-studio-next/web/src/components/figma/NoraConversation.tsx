@@ -19,6 +19,7 @@ import { drainActivityPages, mergeActivityEvents } from "@/domains/conversation/
 import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
+import { importedSourceThreadHref } from "@/components/figma/imported-source-client";
 
 export type NoraMsg = {
   id: string;
@@ -295,7 +296,8 @@ export function NoraConversation(props: {
                         <ImportedSourceChip
                           filename={source.filename}
                           family={source.family}
-                          href={`?surface=document&importedSource=${encodeURIComponent(source.sourceId)}`}
+                          statusLabel={source.userStatusLabel}
+                          href={importedSourceThreadHref(source.sourceId, "travail")}
                         />
                       </li>
                     ))}

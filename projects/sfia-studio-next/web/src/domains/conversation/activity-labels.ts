@@ -1432,7 +1432,7 @@ export function projectActivityPresentation(input: {
           : "knowledge";
       const stepKey = `owner-effect:${family}`;
       const summary = (event.summary || "").trim();
-      const generic = /capitalisation d4 exécutée/i.test(summary);
+      const generic = /capitalisation(?: d4)? exécutée/i.test(summary);
       const ownerRef = detailString(event.detail, "ownerRef");
       const subjectTitle = detailString(event.detail, "subjectTitle");
       const identity = ownerRef || `${phase}:${event.sequence}`;

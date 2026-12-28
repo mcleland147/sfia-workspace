@@ -16,6 +16,7 @@ import {
   admissionFromHttpResponse,
   restorePendingComposerPayload,
   readComposerUploads,
+  pendingThreadImportedSources,
   type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
 import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
@@ -154,6 +155,13 @@ type Msg = {
   /** ISO timestamp — used to keep chronological order when hydrating a deep-linked message (E06-04). */
   createdAt?: string;
   systemNotice?: string | null;
+  importedSources?: Array<{
+    sourceId: string;
+    filename: string;
+    family: string;
+    status: string;
+    userStatusLabel: string;
+  }>;
 };
 type Doc = {
   document: { id: string; title: string };
@@ -3513,17 +3521,12 @@ export default function ProjectPage() {
     // UAT-02 — pilot message joins the thread immediately (optimistic; server remains authority).
     // L6.1 — identity is the turn key, never message text equality (duplicate texts OK).
     const optimisticId = `local:${clientTurnKey}`;
-    const optimisticUploads = submittedUploadSnapshot.map(
-      (item) => `${item.filename} (${item.family || "fichier"}, envoi en cours)`,
-    );
-    const optimisticRefs = peekReferencedImportedSources(preparationId).map(
-      (item) => `${item.filename} (${item.family || "fichier"}, référence conservée)`,
-    );
-    const optimisticAttachments = [...optimisticUploads, ...optimisticRefs];
+    const optimisticSources = pendingThreadImportedSources({
+      uploads: submittedUploadSnapshot,
+      references: peekReferencedImportedSources(preparationId),
+    });
     const optimisticContent =
-      optimisticAttachments.length > 0
-        ? `${text.trim() || "(aucune instruction textuelle)"}\n[Pièces rattachées à ce message — réception, pas une lecture: ${optimisticAttachments.join(" ; ")}]`
-        : text;
+      text.trim() || (optimisticSources.length > 0 ? "(aucune instruction textuelle)" : text);
     setMessages((prev) => {
       if (prev.some((m) => m.id === optimisticId)) {
         return prev;
@@ -3536,6 +3539,7 @@ export default function ProjectPage() {
           content: optimisticContent,
           status: "PENDING_LOCAL",
           createdAt: new Date().toISOString(),
+          importedSources: optimisticSources,
         },
       ];
     });

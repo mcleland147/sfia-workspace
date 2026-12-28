@@ -14,6 +14,7 @@ import {
   prepPendingStorageKey,
   restorePendingComposerPayload,
   readComposerUploads,
+  pendingThreadImportedSources,
   type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
 import { ImportedSourcesLibrary } from "@/components/imported-sources/ImportedSourcesLibrary";
@@ -56,6 +57,13 @@ type Msg = {
   activityStartedAt?: string | null;
   activityClosedAt?: string | null;
   turnStatus?: string | null;
+  importedSources?: Array<{
+    sourceId: string;
+    filename: string;
+    family: string;
+    status: string;
+    userStatusLabel: string;
+  }>;
 };
 type Doc = {
   document: { id: string; title: string; projectId: string | null };
@@ -694,29 +702,22 @@ export default function PreparationPage() {
     };
     // Message and attachments leave the composer on a valid send; payload stays until ACK.
     const optimisticId = `local:${clientTurnKey}`;
-    const optimisticUploads = submittedUploadSnapshot.map((item) => ({
-      filename: item.filename,
-      family: item.family || "fichier",
-      userStatusLabel: "envoi en cours",
-    }));
-    const optimisticRefs = submittedRefs.map(
-      (item) => `${item.filename} (${item.family || "fichier"}, référence conservée)`,
-    );
-    const optimisticAttachments = [
-      ...optimisticUploads.map(
-        (source) => `${source.filename} (${source.family}, ${source.userStatusLabel})`,
-      ),
-      ...optimisticRefs,
-    ];
-    const optimisticContent =
-      optimisticAttachments.length > 0
-        ? `${text.trim() || "(aucune instruction textuelle)"}\n[Pièces rattachées à ce message — réception, pas une lecture: ${optimisticAttachments.join(" ; ")}]`
-        : text;
+    const optimisticSources = pendingThreadImportedSources({
+      uploads: submittedUploadSnapshot,
+      references: submittedRefs,
+    });
+    const optimisticContent = text.trim() || (optimisticSources.length > 0 ? "(aucune instruction textuelle)" : text);
     setMessages((prev) => {
       if (prev.some((m) => m.id === optimisticId)) return prev;
       return [
         ...prev,
-        { id: optimisticId, role: "user", content: optimisticContent, status: "PENDING_LOCAL" },
+        {
+          id: optimisticId,
+          role: "user",
+          content: optimisticContent,
+          status: "PENDING_LOCAL",
+          importedSources: optimisticSources,
+        },
       ];
     });
     setDraft((current) => (current.trim() === text ? "" : current));

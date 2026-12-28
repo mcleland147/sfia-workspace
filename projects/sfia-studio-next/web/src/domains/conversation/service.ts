@@ -2370,6 +2370,11 @@ export async function postUserMessageAndNora(
     referencedExisting: resolvedReferences.length > 0,
   });
   if (currentTurnBlock) contextSnippets.push(currentTurnBlock);
+  if (reserved.userMessageId) {
+    contextSnippets.push(
+      `Message courant du Pilote : ${reserved.userMessageId}. Le texte de ce message est transmis à part. Cet identifiant est la référence canonique de ce tour. Une recherche historique n'est pas nécessaire pour le retrouver. Une consultation historique reste possible lorsqu'un message antérieur est réellement utile.`,
+    );
+  }
   const noraUserText = content.trim()
     ? content
     : currentTurnSources.length > 0
@@ -3933,8 +3938,8 @@ export async function postUserMessageAndNora(
                 status: written > 0 ? "COMPLETED" : "LIMITED",
                 summary:
                   written > 0
-                    ? "Capitalisation D4 exécutée"
-                    : "Proposition D4 sans écriture durable",
+                    ? "Capitalisation exécutée"
+                    : "Proposition de capitalisation sans écriture durable",
                 detail: {
                   version: 1,
                   operationId: reserved.operationId,

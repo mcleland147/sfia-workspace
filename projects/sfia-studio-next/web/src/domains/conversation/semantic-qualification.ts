@@ -218,6 +218,10 @@ export const QualifiedIntentItemSchema = z.object({
        */
       sourceImportedSourceIds: z.array(z.string().max(120)).max(8).optional(),
       subjectTitle: z.string().max(120).optional(),
+      /**
+       * Existing subj_* id, or the intent id / exact title of a SUBJECT
+       * co-proposed in this same qualification. Studio resolves; never invents.
+       */
       subjectId: z.string().max(120).optional(),
       /**
        * Optional parent for SUBJECT hierarchy (sous-sujet).

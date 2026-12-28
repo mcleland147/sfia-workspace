@@ -204,6 +204,13 @@ export async function runCognitiveConductor(
   let investigation = evaluateContractReadiness(
     neutralizeSyntheticTechnicalQuestions(work.state),
   );
+  // A new Pilot turn reassesses the current message. Sufficiency from the
+  // previous completed turn must not freeze this turn in restitution or stop
+  // a bounded reevaluation after a technical boundary.
+  if (opened.resumed && pilotAct && investigation.sufficiency === "SUFFICIENT") {
+    investigation = { ...investigation, sufficiency: "UNKNOWN" };
+    work = { ...work, state: { ...work.state, sufficiency: "UNKNOWN" } };
+  }
   let replyText = "";
   let qualification: NoraTurnQualification | null = null;
   let suspended = false;

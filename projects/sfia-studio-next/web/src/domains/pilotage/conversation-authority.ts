@@ -179,7 +179,8 @@ export async function reconstituteConversationalAuthority(input: {
 }
 
 const RECORD_DECISION_STATEMENT_MIN = 12;
-const RECORD_DECISION_STATEMENT_MAX = 500;
+/** Aligné sur le plafond de prose durable. Au-delà, refus explicite, jamais de troncature. */
+const RECORD_DECISION_STATEMENT_MAX = 2000;
 
 /**
  * Documentary D6 statement. The full Pilot message and a free objective
@@ -312,7 +313,9 @@ export async function applyConversationalAuthority(input: {
         humanDecisionCreated: false,
         decisionId: null,
         clarification:
-          "L'énoncé de la révision est absent ou trop long. Aucune décision n'a été modifiée.",
+          statement.reason === "RECORD_DECISION_STATEMENT_UNBOUNDED"
+            ? "L'énoncé de la révision dépasse la longueur admise. Aucune décision n'a été modifiée."
+            : "L'énoncé de la révision est absent. Aucune décision n'a été modifiée.",
         source: "clarification_only",
         operation: "REVISE_DECISION",
         clientCommandKey,
@@ -357,7 +360,9 @@ export async function applyConversationalAuthority(input: {
         humanDecisionCreated: false,
         decisionId: null,
         clarification:
-          "L'énoncé de la décision est absent ou trop indéterminé. Aucune décision n'a été enregistrée.",
+          statement.reason === "RECORD_DECISION_STATEMENT_UNBOUNDED"
+            ? "L'énoncé de la décision dépasse la longueur admise. Aucune décision n'a été enregistrée."
+            : "L'énoncé de la décision est absent. Aucune décision n'a été enregistrée.",
         source: "clarification_only",
         operation: "RECORD_DECISION",
         clientCommandKey,

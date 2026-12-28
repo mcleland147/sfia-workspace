@@ -237,6 +237,95 @@ describe("ORION-001 structured qualification reliability", () => {
     expect(result.qualification).toBeNull();
   });
 
+  it("reevaluates a new Pilot turn even when the resumed work was previously sufficient", async () => {
+    const { runCognitiveConductor } = await import(
+      "@/domains/conversation/cognitive-conductor"
+    );
+    const sufficient = {
+      ...createEmptyInvestigation("critères"),
+      intentSummary: "critères",
+      sufficiency: "SUFFICIENT" as const,
+      sources: [{ kind: "D4" as const, ref: "note", coverage: "CONSULTED" as const }],
+    };
+    getCognitiveWork.mockResolvedValue({
+      id: "cgw_orion",
+      ownerPilotId: "pilot",
+      preparationId: "prep",
+      projectId: null,
+      conversationId: null,
+      status: "OPEN",
+      revision: 12,
+      ownerToken: "tok",
+      leaseUntil: new Date(Date.now() + 60_000),
+      objective: "critères",
+      expectedOutcome: "result",
+      state: sufficient,
+      resources: { segmentCalls: 1 },
+      production: { kind: "REPLY", status: "COMPLETE", parts: [] },
+      interruptCause: "CONTINUE",
+    });
+    openOrResumeCognitiveWork.mockImplementation(async () => ({
+      work: {
+        id: "cgw_orion",
+        ownerPilotId: "pilot",
+        preparationId: "prep",
+        projectId: null,
+        conversationId: null,
+        status: "RUNNING",
+        revision: 13,
+        ownerToken: "tok",
+        leaseUntil: new Date(Date.now() + 60_000),
+        objective: "critères",
+        expectedOutcome: "result",
+        state: sufficient,
+        resources: { segmentCalls: 1 },
+        production: { kind: "REPLY", status: "COMPLETE", parts: [] },
+        interruptCause: "CONTINUE",
+      },
+      resumed: true,
+      ownerToken: "tok",
+    }));
+    const seen: string[] = [];
+    const result = await runCognitiveConductor({
+      pilotId: "pilot",
+      preparationId: "prep",
+      workId: "cgw_orion",
+      objective: "Nous retenons le processus de retour arrière suivant.",
+      turnCommandId: "tcmd_new",
+      maxSegmentsThisInvocation: 3,
+      runSegment: async ({ work, segmentIntent }) => {
+        seen.push(`${work.state.sufficiency}:${segmentIntent ?? "continue"}`);
+        if (segmentIntent !== "reevaluate") {
+          return {
+            replyText: "",
+            qualification: null,
+            investigation: { ...work.state, sufficiency: "UNKNOWN" },
+            continueWork: false,
+            technicalBoundary: true,
+            boundaryAction: continueAfterTechnicalBoundary(
+              { ...work.state, sufficiency: "UNKNOWN" },
+              null,
+            ),
+            resourcesDelta: {},
+          };
+        }
+        return {
+          replyText: "Le processus de retour arrière est retenu.",
+          qualification: qualified("Le processus de retour arrière est retenu."),
+          investigation: {
+            ...work.state,
+            sufficiency: "SUFFICIENT",
+          },
+          continueWork: false,
+          resourcesDelta: {},
+        };
+      },
+    });
+    expect(seen[0]).toBe("UNKNOWN:continue");
+    expect(seen).toContain("UNKNOWN:reevaluate");
+    expect(result.replyText).toContain("retour arrière");
+  });
+
   it("stops on a definitive technical boundary without another provider segment", async () => {
     const { runCognitiveConductor } = await import(
       "@/domains/conversation/cognitive-conductor"

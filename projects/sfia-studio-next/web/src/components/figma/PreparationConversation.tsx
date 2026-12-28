@@ -5,6 +5,7 @@ import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
 import { NoraTurnActivityHistory } from "@/components/figma/NoraConversation";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
 import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
+import { importedSourceThreadHref } from "@/components/figma/imported-source-client";
 
 export type PrepMessage = {
   id: string;
@@ -145,7 +146,8 @@ export function PreparationConversation(props: {
                         <ImportedSourceChip
                           filename={source.filename}
                           family={source.family}
-                          href={`?importedSource=${encodeURIComponent(source.sourceId)}`}
+                          statusLabel={source.userStatusLabel}
+                          href={importedSourceThreadHref(source.sourceId, "sas")}
                         />
                       </li>
                     ))}

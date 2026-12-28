@@ -288,6 +288,48 @@ export function referencedImportedSourcesPayload(scope: string): Array<{
     }));
 }
 
+export type ThreadImportedSourceChip = {
+  sourceId: string;
+  filename: string;
+  family: string;
+  status: string;
+  userStatusLabel: string;
+};
+
+/** Compact thread chips for a message that has left the composer and is not yet acknowledged. */
+export function pendingThreadImportedSources(input: {
+  uploads: Array<{ uploadId?: string; filename: string; family?: string }>;
+  references: Array<{ sourceId: string; filename: string; family?: string }>;
+}): ThreadImportedSourceChip[] {
+  return [
+    ...input.uploads.map((item, index) => ({
+      sourceId: item.uploadId ? `pending:${item.uploadId}` : `pending:upload:${index}`,
+      filename: item.filename,
+      family: item.family || "fichier",
+      status: "PENDING",
+      userStatusLabel: "envoi en cours",
+    })),
+    ...input.references.map((item) => ({
+      sourceId: item.sourceId,
+      filename: item.filename,
+      family: item.family || "fichier",
+      status: "REFERENCED",
+      userStatusLabel: "référence conservée",
+    })),
+  ];
+}
+
+export function importedSourceThreadHref(
+  sourceId: string,
+  surface: "sas" | "travail",
+): string | undefined {
+  if (!sourceId.startsWith("src_")) return undefined;
+  const encoded = encodeURIComponent(sourceId);
+  return surface === "travail"
+    ? `?surface=document&importedSource=${encoded}`
+    : `?importedSource=${encoded}`;
+}
+
 export function composerTurnIdentity(input: {
   text: string;
   uploadIds: string[];

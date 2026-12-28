@@ -285,8 +285,16 @@ describe("human decision formalization", () => {
     expect(semanticWantsCursorContractPrepare(parsed.value)).toBe(false);
   });
 
+  it("admits a precise Pilot decision longer than the former 500-character bound", () => {
+    const statement =
+      "Pour le pilote, avant chaque intervention, la configuration des commutateurs existants sera sauvegardée et les anciens équipements resteront disponibles. En cas d’échec des tests de connectivité ou d’anomalie critique, le responsable infrastructure décidera du retour arrière, qui consistera à réinstaller les équipements précédents, restaurer leur configuration et vérifier le rétablissement du service. À Lyon, le déclenchement devra être anticipé afin de respecter la limite maximale de 20 minutes d’interruption.";
+    expect(statement.length).toBeGreaterThan(500);
+    const admitted = admissibleRecordDecisionStatement(statement);
+    expect(admitted.ok).toBe(true);
+  });
+
   it("refuses a decision statement that would be silently truncated", () => {
-    const tooLong = admissibleRecordDecisionStatement(`${"condition ".repeat(80)}finale`);
+    const tooLong = admissibleRecordDecisionStatement(`${"condition ".repeat(220)}finale`);
     expect(tooLong.ok).toBe(false);
     if (!tooLong.ok) expect(tooLong.reason).toBe("RECORD_DECISION_STATEMENT_UNBOUNDED");
   });

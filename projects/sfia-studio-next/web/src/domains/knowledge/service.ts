@@ -71,6 +71,7 @@ import { editorialCompactKnowledgeStatement } from "./journal-editorial";
 import {
   orderSubjectCreatesByDependency,
   resolveBatchParentRef,
+  resolveBatchSubjectRef,
   type SubjectCreateProposal,
 } from "./subject-proposal-batch";
 
@@ -2072,7 +2073,12 @@ export async function maybeCapitalizeFromExchange(
       }
       // Prefer explicit subjectId for synthesis revision / reparent / org on an existing subject.
       if (p.subjectId) {
-        const check = await assertSubjectRef(pilotId, preparationId, p.subjectId);
+        const resolvedSubjectId =
+          resolveBatchSubjectRef(p.subjectId, {
+            createdByIntentId: batchSubjects.createdByIntentId,
+            batchTitleToId,
+          }) ?? p.subjectId;
+        const check = await assertSubjectRef(pilotId, preparationId, resolvedSubjectId);
         if (check && "error" in check) {
           results.push({
             kind: "subject",
@@ -2325,7 +2331,12 @@ export async function maybeCapitalizeFromExchange(
     let subjectRefFailed = false;
     let resolvedSubjectTitle: string | undefined;
     if (p.subjectId) {
-      const check = await assertSubjectRef(pilotId, preparationId, p.subjectId);
+      const resolvedSubjectId =
+        resolveBatchSubjectRef(p.subjectId, {
+          createdByIntentId: batchSubjects.createdByIntentId,
+          batchTitleToId,
+        }) ?? p.subjectId;
+      const check = await assertSubjectRef(pilotId, preparationId, resolvedSubjectId);
       if (check && "error" in check) {
         results.push({
           intentId: p.intentId,
