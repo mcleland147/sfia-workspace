@@ -2608,7 +2608,7 @@ export default function ProjectPage() {
         if (record && record.pilotId === sessionPilotId) {
           setDraft(record.text ?? "");
           draftVersionRef.current = record.version;
-          restoredCurrentDraft = true;
+          restoredCurrentDraft = Boolean(record.text?.trim());
         } else {
           setDraft("");
           draftVersionRef.current = 0;
@@ -3357,7 +3357,12 @@ export default function ProjectPage() {
     },
   ): Promise<ComposerAdmissionResult> {
     // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
-    const raw = (overrideText ?? draft).trim();
+    const pendingAtSend = unresolvedPending ?? readPending();
+    const pendingReplay =
+      !overrideText &&
+      pendingAtSend?.payloadCaptured === true &&
+      (!draft.trim() || draft.trim() === (pendingAtSend.content ?? "").trim());
+    const raw = (overrideText ?? (pendingReplay ? pendingAtSend?.content ?? draft : draft)).trim();
     const text = raw;
     if (
       (!text &&
@@ -3421,6 +3426,14 @@ export default function ProjectPage() {
     const clientCommandKey = conversationalClientCommandKey(clientTurnKey);
     const submittedUploads = [...pendingUploads];
     const submittedRefs = referencedImportedSourcesPayload(preparationId);
+    const submittedUploadSnapshot = readComposerUploads(preparationId)
+      .filter((item) => item.uploadId && submittedUploads.includes(item.uploadId))
+      .map((item) => ({
+        uploadId: item.uploadId!,
+        filename: item.filename,
+        family: item.family,
+        byteSize: item.byteSize,
+      }));
     const submittedFocus = documentFocusRef.current;
     const submittedAttachment = dossierAttachment?.attemptId
       ? {
@@ -3437,14 +3450,7 @@ export default function ProjectPage() {
       payloadCaptured: true,
       turnIdentity,
       importedUploadIds: submittedUploads,
-      importedUploads: readComposerUploads(preparationId)
-        .filter((item) => item.uploadId && submittedUploads.includes(item.uploadId))
-        .map((item) => ({
-          uploadId: item.uploadId!,
-          filename: item.filename,
-          family: item.family,
-          byteSize: item.byteSize,
-        })),
+      importedUploads: submittedUploadSnapshot,
       referencedImportedSources: peekReferencedImportedSources(preparationId).map((row) => ({
         sourceId: row.sourceId,
         expectedSha256: row.contentSha256,
@@ -3507,6 +3513,17 @@ export default function ProjectPage() {
     // UAT-02 — pilot message joins the thread immediately (optimistic; server remains authority).
     // L6.1 — identity is the turn key, never message text equality (duplicate texts OK).
     const optimisticId = `local:${clientTurnKey}`;
+    const optimisticUploads = submittedUploadSnapshot.map(
+      (item) => `${item.filename} (${item.family || "fichier"}, envoi en cours)`,
+    );
+    const optimisticRefs = peekReferencedImportedSources(preparationId).map(
+      (item) => `${item.filename} (${item.family || "fichier"}, référence conservée)`,
+    );
+    const optimisticAttachments = [...optimisticUploads, ...optimisticRefs];
+    const optimisticContent =
+      optimisticAttachments.length > 0
+        ? `${text.trim() || "(aucune instruction textuelle)"}\n[Pièces rattachées à ce message — réception, pas une lecture: ${optimisticAttachments.join(" ; ")}]`
+        : text;
     setMessages((prev) => {
       if (prev.some((m) => m.id === optimisticId)) {
         return prev;
@@ -3516,12 +3533,14 @@ export default function ProjectPage() {
         {
           id: optimisticId,
           role: "user",
-          content: text,
+          content: optimisticContent,
           status: "PENDING_LOCAL",
           createdAt: new Date().toISOString(),
         },
       ];
     });
+    setDraft((current) => (current.trim() === text ? "" : current));
+    if (!fromChoice && draft.trim() === text) persistDraft("");
     let metierConfirmed = false;
     let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
     try {
@@ -3904,20 +3923,12 @@ export default function ProjectPage() {
               : "Intention précédente non résolue — réconcilier avant un nouveau tour.",
           );
         } else if (j.status === "UNKNOWN" || j.status === "FAILED" || j.status === "INTERRUPTED") {
-          setNoraActivity("error");
+          setNoraActivity("idle");
           if (shouldClearDraft) {
-            setStatus(
-              typeof j.activityNotice === "string" && j.activityNotice.trim()
-                ? j.activityNotice
-                : "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
-            );
+            setStatus("");
           }
         }
-        setNoraActivity(
-          j.status === "UNKNOWN" || j.status === "FAILED" || j.status === "INTERRUPTED"
-            ? "error"
-            : "idle",
-        );
+        setNoraActivity("idle");
         // R05: cognitive UNKNOWN/INTERRUPTED without métier clears pending → unfreeze.
         // Métier UNKNOWN keeps freeze via shouldClearDraft === false.
         if (
@@ -3957,6 +3968,7 @@ export default function ProjectPage() {
         } else if (pendingBefore) {
           rememberPending(pendingBefore);
         }
+        setDraft((current) => (current.trim() ? current : text));
         if (res.status === 401 || errCat.toUpperCase() === "SESSION_INVALID") {
           setNoraActivity("idle");
           setStatus(SESSION_RECONNECT_STATUS);
@@ -3996,6 +4008,7 @@ export default function ProjectPage() {
         // Network loss before a confirmed turn: fail closed.
         setChoiceFrozen(true);
         rememberPending(buildPending());
+        setDraft((current) => (current.trim() ? current : text));
         setNoraActivity("error");
         setStatus("échec réseau — intention de tour conservée");
       }

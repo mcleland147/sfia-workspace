@@ -187,13 +187,25 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
 
   async function emitSend() {
     const submittedIds = stagedUploads.map((item) => item.uploadId!).filter(Boolean);
+    const submittedUploads = uploads;
+    const submittedRefs = referencedSources;
     setPendingImportedUploadIds(scopeKey, submittedIds);
     persistComposerUploads(scopeKey, uploads);
+    // Visual composer clears on a valid send. The pending snapshot stays until ACK.
+    setUploads([]);
+    setReferencedSources([]);
     try {
       const admission = await props.onSend();
       if (!admission || admission.status !== "ADMITTED") {
-        setReferencedSources(readReferencedImportedSources(scopeKey));
-        setUploads(readComposerUploads(scopeKey));
+        const currentUploads = readComposerUploads(scopeKey);
+        if (currentUploads.length === 0) {
+          persistComposerUploads(scopeKey, submittedUploads);
+          setUploads(submittedUploads);
+        } else {
+          setUploads(currentUploads);
+        }
+        const currentRefs = readReferencedImportedSources(scopeKey);
+        setReferencedSources(currentRefs.length > 0 ? currentRefs : submittedRefs);
         return;
       }
       setUploads((prev) => {
@@ -204,7 +216,11 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       });
       setReferencedSources(readReferencedImportedSources(scopeKey));
     } catch {
-      /* keep staged files and draft after a recoverable send failure */
+      const currentUploads = readComposerUploads(scopeKey);
+      if (currentUploads.length === 0) {
+        persistComposerUploads(scopeKey, submittedUploads);
+        setUploads(submittedUploads);
+      }
     }
   }
 
@@ -426,7 +442,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       </div>
       <div ref={setDictationErrorSlot} className="fig-dictation-error-slot" />
       {props.status ? (
-        /interrompue|échec|erreur|indisponible|délai|reprise/i.test(props.status) ? (
+        /échec|erreur|indisponible|délai|conservée|réconcil/i.test(props.status) ? (
           <p className="fig-nora-activity" data-testid="thread-system-notice" role="status">
             {props.status}
           </p>

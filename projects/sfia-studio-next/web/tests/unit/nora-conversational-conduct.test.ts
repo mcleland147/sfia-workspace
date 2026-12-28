@@ -194,7 +194,8 @@ describe("applicative validation stays in front of effects", () => {
 describe("interruptions are not phrases", () => {
   it("names a schema failure without speaking as Nora", () => {
     const notice = interruptionActivityNotice("PROVIDER_SCHEMA_OR_OUTPUT", false);
-    expect(notice).toMatch(/sortie structurée/i);
+    expect(notice).toMatch(/n'a pas pu être validée/i);
+    expect(notice).not.toMatch(/qualification structurée/i);
     expect(notice).not.toMatch(/^J'ai /);
   });
 });

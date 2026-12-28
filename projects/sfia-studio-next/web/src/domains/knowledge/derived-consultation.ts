@@ -246,6 +246,7 @@ export async function loadConversationTurnSnapshots(conversationId: string) {
         assistantMessageId: conversationTurnCommands.assistantMessageId,
         status: conversationTurnCommands.status,
         createdAt: conversationTurnCommands.createdAt,
+        updatedAt: conversationTurnCommands.updatedAt,
         ownerPilotId: conversationTurnCommands.ownerPilotId,
         resultJson: conversationTurnCommands.resultJson,
       })

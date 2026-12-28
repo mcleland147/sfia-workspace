@@ -224,6 +224,7 @@ import {
   recoverPendingMissionContinuation,
 } from "./intent-conduction";
 import { draftProjectionFromQualification } from "@/domains/preparation/projection";
+import { readStampedActivityClock } from "./activity-projection";
 import {
   applyPersistedContractProvenance,
   attachProducedContractReferences,
@@ -558,7 +559,6 @@ async function projectConversationMessages(
   let messageCloses = new Map<string, string>();
   if (options.activityClocks && turnByAssistant.size > 0) {
     try {
-      const { readStampedActivityClock } = await import("./activity-projection");
       for (const turn of turnByAssistant.values()) {
         const clock = readStampedActivityClock(turn.resultJson);
         if (clock.closedAt) messageCloses.set(turn.id, clock.closedAt);
@@ -576,8 +576,10 @@ async function projectConversationMessages(
       turnCommandId: turn?.id ?? null,
       activityStartedAt: turn ? turn.createdAt.toISOString() : null,
       activityClosedAt:
-        turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(turn.status)
-          ? messageCloses.get(turn.id) ?? null
+        turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED", "UNKNOWN"].includes(turn.status)
+          ? messageCloses.get(turn.id) ??
+            readStampedActivityClock(turn.resultJson).closedAt ??
+            turn.updatedAt.toISOString()
           : null,
       turnStatus: turn?.status ?? null,
     };
@@ -598,10 +600,21 @@ async function projectConversationMessages(
       return {
         ...m,
         content: "",
-        systemNotice:
-          m.status === "INTERRUPTED"
+        systemNotice: (() => {
+          try {
+            const parsed = turn?.resultJson
+              ? (JSON.parse(turn.resultJson) as { activityNotice?: unknown })
+              : null;
+            if (typeof parsed?.activityNotice === "string" && parsed.activityNotice.trim()) {
+              return parsed.activityNotice;
+            }
+          } catch {
+            /* keep the honest fallback */
+          }
+          return m.status === "INTERRUPTED"
             ? "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange."
-            : "Nora n'a pas pu produire de réponse utilisable. Vous pouvez reprendre votre échange.",
+            : "Nora n'a pas pu produire de réponse utilisable. Vous pouvez reprendre votre échange.";
+        })(),
         ...activity,
       };
     }
@@ -950,8 +963,10 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       status: proj.status || row.status,
       activityStartedAt: proj.activityStartedAt ?? row.createdAt.toISOString(),
       activityClosedAt:
-        ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(row.status)
-          ? proj.activityClosedAt ?? null
+        ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED", "UNKNOWN"].includes(row.status)
+          ? proj.activityClosedAt ??
+            readStampedActivityClock(row.resultJson).closedAt ??
+            row.updatedAt.toISOString()
           : null,
       pilotageEffect,
       ...(bilanEffect ? { bilanEffect } : {}),
@@ -6139,7 +6154,10 @@ export async function postUserMessageAndNora(
       (qualification.proposedProjectName?.trim()
         ? qualification.proposedProjectName.trim()
         : null) ||
-      studioIntent.proposedProjectName;
+      studioIntent.proposedProjectName ||
+      (qualification.proposedProjectNameConfirmed === true
+        ? ctx.projection?.name?.value?.trim() || null
+        : null);
     preparationProjectionDraft = draftProjectionFromQualification({
       preparationId,
       turnKey: clientIntentKey,
@@ -6151,6 +6169,7 @@ export async function postUserMessageAndNora(
       // Pass through undefined when envelope omitted clarifications (≠ explicit []).
       clarifications: qualification.clarifications,
       proposedProjectName: proposedName,
+      proposedProjectNameConfirmed: qualification.proposedProjectNameConfirmed === true,
       openPointStatements: openFromQual,
       preparationAssessment: qualification.preparationAssessment ?? null,
       preparationAssessmentExplanation:
@@ -6255,6 +6274,7 @@ export async function postUserMessageAndNora(
         kind: "KNOWLEDGE_EFFECT",
         ownerRef: fact.ownerRef,
         subjectTitle: fact.subjectTitle,
+        proposalKind: fact.proposalKind,
       })),
       ...pilotageEffectActivityFacts(pilotageEffectRecords).map((fact) => ({
         ...fact,
@@ -6300,6 +6320,9 @@ export async function postUserMessageAndNora(
             ...(ownerRef ? { ownerRef } : {}),
             ...("subjectTitle" in fact && fact.subjectTitle
               ? { subjectTitle: fact.subjectTitle }
+              : {}),
+            ...("proposalKind" in fact && fact.proposalKind
+              ? { proposalKind: fact.proposalKind }
               : {}),
           },
           ownerToken: reserved.ownerToken,

@@ -1344,8 +1344,9 @@ export function knowledgeCapitalisationCollectiveTitle(
   for (const detail of details) {
     if (detail.kind !== "EFFECT") continue;
     const label = detail.title?.trim() ?? "";
-    if (!label.startsWith("Capitalisation — ")) continue;
-    const subject = label.slice("Capitalisation — ".length).trim();
+    const sep = label.lastIndexOf(" — ");
+    if (sep < 0) continue;
+    const subject = label.slice(sep + 3).trim();
     if (subject.length >= 3) titles.add(subject.slice(0, 120));
   }
   if (titles.size === 0) return "Capitalisation";
@@ -1462,9 +1463,26 @@ export function projectActivityPresentation(input: {
       const coverage = effectCoverage(event.status);
       const detailKey = `${stepKey}:${identity}`;
       const existing = step.details.find((detail) => detail.key === detailKey);
+      const proposalKind = (detailString(event.detail, "proposalKind") || "").toUpperCase();
+      const knowledgeKindLabel =
+        proposalKind === "SUBJECT"
+          ? "Sujet"
+          : proposalKind === "OPEN_POINT"
+            ? "Point ouvert"
+            : proposalKind === "ACQUIS"
+              ? "Acquis"
+              : proposalKind === "DECISION"
+                ? "Décision"
+                : /mise à jour du sujet/i.test(summary)
+                  ? "Sujet"
+                  : /question ouverte/i.test(summary)
+                    ? "Point ouvert"
+                    : /connaissance capitalisée|acquis enregistré/i.test(summary)
+                      ? "Acquis"
+                      : "Capitalisation";
       const detailTitle =
         family === "knowledge" && subjectTitle
-          ? `Capitalisation — ${subjectTitle.slice(0, 120)}`
+          ? `${knowledgeKindLabel} — ${subjectTitle.slice(0, 120)}`
           : summary && !generic
             ? summary.slice(0, 180)
             : null;

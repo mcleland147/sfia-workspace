@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense
           fallback={
             <div className="min-h-screen flex">
-              <main className="flex-1 p-4 md:p-8">{children}</main>
+              <main className="flex-1 p-4 md:p-8">Chargement de Studio…</main>
             </div>
           }
         >

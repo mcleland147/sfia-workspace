@@ -963,7 +963,7 @@ export function ProjectJournal(props: {
                                   data-testid={`journal-open-point-${o.id}`}
                                   data-subject-id={o.subjectId ?? ""}
                                 >
-                                  {editorialDisplayBullet(o.statement)}
+                                  {o.statement}
                                 </li>
                               ))}
                             </ul>
@@ -981,7 +981,7 @@ export function ProjectJournal(props: {
                                       className="journal-open-line"
                                       data-testid={`journal-open-point-${o.id}`}
                                     >
-                                      {editorialDisplayBullet(o.statement)}
+                                      {o.statement}
                                     </li>
                                   ))}
                                 </ul>
@@ -1240,7 +1240,7 @@ export function ProjectJournal(props: {
                             )}
                           />
                           <p className="journal-muted">
-                            Synthèse interprétative sourcée · ne modifie pas l’acte D6
+                            Synthèse interprétative sourcée · ne modifie pas la décision
                           </p>
                         </>
                       ) : selectedDecision.sourcedMotivationExcerpt ? (
@@ -1250,7 +1250,7 @@ export function ProjectJournal(props: {
                           </p>
                           <p className="journal-muted">
                             Extrait du message source du Pilote · ne constitue pas une nouvelle motivation
-                            officielle D6
+                            officielle de la décision
                           </p>
                         </>
                       ) : (
@@ -1648,12 +1648,12 @@ function SourceChip(props: {
         ? "Document"
         : s.sourceKind);
   const roleHint =
-    s.contributionKind === "nora_analysis"
+    author === "Nora" || s.contributionKind === "nora_analysis"
       ? "Contribution Nora"
       : s.contributionKind === "pilot_confirmation"
         ? "Confirmation Pilote"
-        : s.contributionKind === "pilot_fact"
-          ? "Information Pilote"
+        : s.sourceKind === "message" && (author === "Pilote" || s.contributionKind === "pilot_fact")
+          ? "Message du Pilote"
           : s.currentness === "HISTORICAL"
             ? "Source d’échange"
             : undefined;
@@ -1684,7 +1684,7 @@ function SourceChip(props: {
       {excerpt ? (
         <span className="journal-source-excerpt">« {readableExcerpt(excerpt)} »</span>
       ) : (
-        <span className="journal-row-desc">{s.detail.slice(0, 140)}</span>
+        <span className="journal-row-desc">{s.detail}</span>
       )}
       <span className="journal-source-cta">
         Ouvrir {s.sourceKind === "message" ? "ce message exact" : "ce document"} ↗

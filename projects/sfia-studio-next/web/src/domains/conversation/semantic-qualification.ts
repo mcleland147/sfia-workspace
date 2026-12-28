@@ -382,6 +382,11 @@ export const NoraTurnQualificationSchema = z.object({
    */
   proposedProjectName: z.string().max(120).default(""),
   /**
+   * True only when Nora qualifies that the Pilot explicitly confirmed the
+   * current proposed name. Studio never infers this from wording.
+   */
+  proposedProjectNameConfirmed: z.boolean().optional(),
+  /**
    * Autonomous preparation title. Empty or absent means no suggestion.
    * It is not the future official project name. An unusable value is ignored
    * by the owner and must not invalidate the rest of the qualification.
@@ -1060,6 +1065,11 @@ export function prepareLiveStructuredOutput(raw: unknown): {
       delete record.resourceReferences;
       detachedCollections = true;
     }
+  }
+  const recoveredReply = recoverReplyDraftField(record.replyDraft);
+  if (recoveredReply.ok && recoveredReply.recovered) {
+    record.replyDraft = recoveredReply.text;
+    trimmedProse.push("replyDraft");
   }
   if (typeof record.replyDraft === "string" && record.replyDraft.length > REPLY_DRAFT_MAX_CHARS) {
     record.replyDraft = record.replyDraft.slice(0, REPLY_DRAFT_MAX_CHARS);

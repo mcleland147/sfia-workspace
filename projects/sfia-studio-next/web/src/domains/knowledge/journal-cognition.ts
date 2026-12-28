@@ -412,8 +412,11 @@ export async function qualifyProvenanceSource(
         })
       : "";
     const contributionKind =
-      provenance.contributionKind ??
-      (row.role === "assistant" ? "nora_analysis" : "pilot_fact");
+      row.role === "assistant"
+        ? "nora_analysis"
+        : provenance.contributionKind === "pilot_confirmation"
+          ? "pilot_confirmation"
+          : "pilot_fact";
     const roleHint =
       contributionKind === "nora_analysis"
         ? "contribution analytique"

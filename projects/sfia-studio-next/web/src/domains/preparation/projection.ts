@@ -243,6 +243,8 @@ export function draftProjectionFromQualification(input: {
    */
   clarifications?: string[];
   proposedProjectName: string | null;
+  /** Nora-qualified Pilot confirmation of the current name. Never inferred from wording. */
+  proposedProjectNameConfirmed?: boolean;
   /**
    * Turn-local OPEN_POINT statements newly proposed in this qualification only.
    * Do not pass the full historical D4 open-point catalogue here.
@@ -287,7 +289,11 @@ export function draftProjectionFromQualification(input: {
     }
   }
 
-  const name = nameRaw ? noraProposedField(nameRaw.slice(0, 120), turnKey) : null;
+  const name = nameRaw
+    ? input.proposedProjectNameConfirmed === true
+      ? pilotExpressedField(nameRaw.slice(0, 120), turnKey)
+      : noraProposedField(nameRaw.slice(0, 120), turnKey)
+    : null;
   const intention = intentionRaw
     ? noraProposedField(intentionRaw.slice(0, 500), turnKey, "NEEDS_CONFIRMATION")
     : null;

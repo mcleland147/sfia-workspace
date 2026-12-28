@@ -1504,8 +1504,7 @@ export async function getJournalProjection(pilotId: string, projectId: string) {
           ...prov,
           sourceKind: "message",
           sourceId: relatedId,
-          contributionKind:
-            q.contributionKind === "nora_analysis" ? "pilot_fact" : "nora_analysis",
+          contributionKind: undefined,
         });
         pushLink({
           ownerKind,

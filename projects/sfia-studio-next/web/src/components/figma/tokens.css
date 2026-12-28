@@ -9272,11 +9272,32 @@ button.fig-travail-composer-plus {
   max-height: 100%;
   object-fit: contain;
 }
+.pdf-viewer-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+  padding-bottom: 4px;
+}
 .pdf-viewer-frame {
   display: flex;
   justify-content: center;
   width: 100%;
   min-height: 0;
+  max-height: min(78vh, 920px);
+}
+.pdf-viewer-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0 16px;
+}
+.pdf-viewer-page {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 .git-preview-head > div:first-child {
   min-width: 0;

@@ -3,6 +3,28 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Stabilisation E1-B (28/12/2026)
+
+- `replyDraft` reste la restitution Pilote. Une forme déjà admise (`markdown` / `text` / `content`) est rétablie avant la validation LIVE. Une valeur réellement invalide reste inadmissible. Le SDK, l'adaptateur et le conducteur conservent leurs rôles : validation, récupération bornée, puis au plus une réévaluation.
+- La réévaluation E1-A posait `continueThis`, mais la boucle exigeait encore `RESOURCE_CHANGE_CONTINUATION`. La continuation canonique ouvre désormais le segment suivant lorsque `continueAfterTechnicalBoundary` demande `reevaluate` ou `continue`. Le checkpoint et l'activité suivent cette décision effective. Il n'y a ni second moteur, ni retry adaptateur, ni hausse de budget.
+- Une interruption a une restitution Pilote unique, sans jargon de qualification structurée. Le bandeau d'erreur reste réservé à un échec d'envoi encore sans notice persistée.
+- Le compositeur SAS et Travail lit le brouillon contrôlé. Les lectures DOM `data-testid` ne sont plus une source de payload. Le snapshot soumis reste dans le pending jusqu'à l'ACK ; il ne réécrit le brouillon que pour une reprise après échec ou rechargement d'un envoi non acquitté.
+- La durée close d'un tour lit l'horodatage terminal persisté `activityClosedAt`. `updatedAt` n'est plus la source nominale.
+- Une confirmation de nom sans répétition du nom réutilise le nom déjà projeté lorsque Nora qualifie `proposedProjectNameConfirmed`.
+- Les libellés d'activité de capitalisation lisent `proposalKind` persisté. Les résumés historiques restent un repli de présentation.
+- `PdfViewer` ne rappelle `getPage` et ne conserve de canvas que pour la page courante et ses voisines. Les pages éloignées gardent une hauteur de réserve.
+
+## Correctif transverse Orion E1 (28/12/2026)
+
+- Les deux interruptions RECETTE Orion sont corrélées à `PROVIDER_SCHEMA_OR_OUTPUT` / `replyDraft` `invalid_type`. La valeur runtime exacte du champ n'est pas récupérable : le SDK a masqué la sortie et aucune empreinte de forme n'était encore persistée. Une forme déjà admise (`markdown` / `text` / `content`) est désormais rétablie avant la validation LIVE. Une qualification réellement invalide reste inadmissible.
+- Après une frontière technique, le conducteur ouvre au plus une réévaluation bornée lorsque `continueAfterTechnicalBoundary` le demande. Il n'y a pas de second appel fournisseur automatique dans l'adaptateur.
+- La durée affichée d'un tour est l'intervalle admission → commit terminal. Elle ne reprend plus l'horodatage antérieur de `nora.objective`.
+- Le compositeur SAS et Travail quitte visuellement le brouillon et les pièces dès l'envoi valide. Le snapshot soumis reste jusqu'à l'ACK. Un échec restaure le payload seulement si aucun nouveau brouillon n'a été saisi. Le fallback Suspense du layout ne recopie plus la page : une copie masquée du sas pouvait envoyer un texte vide alors que le champ visible contenait le message.
+- Un nom de projet n'est marqué exprimé que si Nora qualifie `proposedProjectNameConfirmed`. Studio n'infère pas cette confirmation.
+- Les messages liés sont attribués d'après le rôle persisté. Les effets de capitalisation d'un même sujet restent distincts (acquis, sujet, point ouvert).
+- Le Journal expose le texte complet des points ouverts et n'affiche plus « acte D6 » dans la restitution métier.
+- `PdfViewer` fait défiler les pages verticalement, synchronise l'indicateur de page et conserve les commandes existantes. Le rendu reste borné aux pages proches de la page courante.
+
 ## Correction extraction isolée et finitions E1 (28/12/2026)
 
 - L'extraction DEV/RECETTE passe par le worker isolé de la lane (`docker exec`), y compris si `SFIA_EXTRACTION_CONTAINER` n'est pas exporté. Le repli HTTP vers `:3410` n'est plus le chemin nominal, car les workers n'ont pas de réseau.

@@ -1,4 +1,12 @@
-## ÉTAT COURANT — 28/12/2026 — correction extraction isolée et finitions E1
+## ÉTAT COURANT — 28/12/2026 — stabilisation E1-B du candidat Orion
+
+MACRO-LOT E1 NOT ACCEPTED. Stabilisation E1-B : la réévaluation après frontière technique emprunte désormais la continuation canonique du conducteur ; le compositeur lit le brouillon contrôlé ; la durée close lit l'horodatage terminal persisté. CI `npm run ci:qualify` 66/66, navigateur 13/13, F10 SAS et Travail PASS. Tests Orion comportementaux PASS. Suite unitaire hors CI : 16 échecs identiques à la baseline `f21e863e09944e9bd0390b69f537251c3a8df7ff`, aucun nouvel échec. LIVE cognitif NOT RUN. Schéma 035 inchangé. PATCH, NO RELEASE. Publication Git, livraisons DEV/RECETTE et identités runtime : à constater après le commit de ce cycle. E2 NOT STARTED. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — correctif transverse Orion E1, livraison DEV
+
+MACRO-LOT E1 NOT ACCEPTED. Correctif ORION-001 à ORION-012 livré en DEV uniquement. HEAD Git projet inchangé `f21e863e09944e9bd0390b69f537251c3a8df7ff` : le commit et le push projet n'ont pas été exécutés, faute de GO explicite couvrant `fix/next-ml5-consolidation-e1-a`. Le runtime DEV sert le worktree candidat non commité. DEV `http://127.0.0.1:3100` build `ctm9U_xJ9FVn2pbaSDd8E`, digest `833fd6722d9988a11fb433e4f18e68de09e96463611641094f5dcdaa9c277c73`, PID 49434. RECETTE inchangée `http://127.0.0.1:3200` build `_m0UfaNETzaPcvhxbF09q`, worktree `sfia-wt-recette-258ab7864`, PID 19217, compteurs 37/208/5/1298. Schéma 035 inchangé. CI 66/66, navigateur 13/13. Tests unitaires ciblés Orion 14/14. LIVE cognitif NOT RUN. RECETTE NOT DELIVERED. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — correction extraction isolée et finitions E1
 
 MACRO-LOT E1 NOT ACCEPTED. Cause RECETTE : le worker isolé extrait TXT/MD/PDF, mais la lane retombait sur HTTP `:3410` injoignable ; l'échec était persisté en `UNSUPPORTED`. Candidat code `258ab786407483a7328cc7d91a160e66c882a511`, arbre web `535d0d3563e3e021c5c9d7fc93e957ac2cc820b5`. DEV `http://127.0.0.1:3100` build `BP1X1405_9WbHl0ZE44CW`, digest `7bc4e880567f72084330292aed8f13bd9807bd77f7c8bc7f576584c160a79cfa`. RECETTE `http://127.0.0.1:3200` build `_m0UfaNETzaPcvhxbF09q`, worktree `sfia-wt-recette-258ab7864`, PID 19217. Schéma 035 inchangé. CI 66/66, navigateur 13/13. Smoke DEV synthétique TXT/MD/PDF AVAILABLE. Sauvegarde RECETTE `recette-pre-ml5-e1-extraction-20261228T152752Z.dump` SHA-256 `4686d6a23c9d47b866201ae886395759583bb53934e175c8d66a8c486219e477`, restore isolé vérifié, compteurs 36/208/8/1289 conservés. Pièces Orion non reprises dans ce cycle. LIVE cognitif Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
 
