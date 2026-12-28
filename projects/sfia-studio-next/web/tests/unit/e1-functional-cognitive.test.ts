@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
+import {
+  applicativeFactsForNora,
+  pilotFacingApplicativeFacts,
+} from "@/domains/conversation/mission-continuity";
+import { normalizeReferencedImportedSourceDto } from "@/domains/imported-sources/turn-binding";
 import { extractKnowledgeProposals } from "@/domains/conversation/semantic-qualification";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
 import {
@@ -61,8 +65,33 @@ describe("E1 functional and cognitive correction (DET)", () => {
     expect(proposals[0]?.sourceImportedSourceIds).toEqual(["src_note_synthetique"]);
   });
 
-  it("keeps applicative facts free of internal identifiers", () => {
-    const facts = applicativeFactsForNora({
+  it("accepts an imported-source id cited in sourceEvidence when the parameter is absent", () => {
+    const q = asNoraQualification({
+      status: "QUALIFIED",
+      goal: "Capitaliser l'écart",
+      replyDraft: "L'annexe propose un autre canal.",
+      intents: [
+        {
+          id: "k2",
+          capabilityId: "d4.record_knowledge",
+          mode: "REQUEST_EFFECT",
+          summary: "Écart de canal",
+          parameters: {
+            knowledgeKind: "OPEN_POINT",
+            knowledgeStatement: "L'annexe propose un canal distinct de l'orientation en vigueur.",
+            epistemic: "limited",
+          },
+          constraints: [],
+          dependsOn: [],
+          sourceEvidence: ["src_annexe_synthetique"],
+        },
+      ],
+    });
+    expect(extractKnowledgeProposals(q)[0]?.sourceImportedSourceIds).toEqual(["src_annexe_synthetique"]);
+  });
+
+  it("keeps machine facts for Nora and métier presentation for the Pilot", () => {
+    const input = {
       knowledge: [
         {
           attempted: true,
@@ -81,10 +110,34 @@ describe("E1 functional and cognitive correction (DET)", () => {
           reasonCode: "OK",
         },
       ],
-    });
-    expect(facts).toContain("connaissance : enregistré");
-    expect(facts).toContain("décision : enregistré");
-    expect(facts).not.toMatch(/acq_secret|dec_secret|ownerRef|decisionId|RECORD_DECISION/);
+    };
+    const facts = applicativeFactsForNora(input);
+    expect(facts).toContain("ownerRef=acq_secret");
+    expect(facts).toContain("decisionId=dec_secret");
+    expect(facts).toContain("operation=RECORD_DECISION");
+    const presented = pilotFacingApplicativeFacts(input);
+    expect(presented).toContain("connaissance : enregistré");
+    expect(presented).toContain("décision : enregistré");
+    expect(presented).not.toMatch(/acq_secret|dec_secret|ownerRef|decisionId|RECORD_DECISION/);
+  });
+
+  it("requires a canonical fingerprint and accepts the previous client alias", () => {
+    expect(
+      normalizeReferencedImportedSourceDto({
+        sourceId: "src_1",
+        expectedSha256: "a".repeat(64),
+      }),
+    ).toEqual({ sourceId: "src_1", expectedSha256: "a".repeat(64) });
+    expect(
+      normalizeReferencedImportedSourceDto({
+        sourceId: "src_1",
+        contentSha256: "b".repeat(64),
+      }),
+    ).toEqual({ sourceId: "src_1", expectedSha256: "b".repeat(64) });
+    expect(() => normalizeReferencedImportedSourceDto({ sourceId: "src_1" })).toThrow(/empreinte/i);
+    expect(() =>
+      normalizeReferencedImportedSourceDto({ sourceId: "src_1", expectedSha256: "not-a-hash" }),
+    ).toThrow(/empreinte/i);
   });
 
   it("labels an attested imported-source reading by filename", () => {

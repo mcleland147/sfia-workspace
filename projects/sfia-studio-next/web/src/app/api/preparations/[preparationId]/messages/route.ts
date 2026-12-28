@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireStudioSession } from "@/domains/identity/session";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
+import { normalizeReferencedImportedSourceDto } from "@/domains/imported-sources/turn-binding";
 import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import { studioErrorResponse } from "@/lib/http-errors";
 import { emitObs, newRequestId } from "@/lib/observability";
@@ -45,7 +46,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         observedQualificationId?: string | null;
       } | null;
       importedUploadIds?: string[];
-      referencedImportedSources?: Array<{ sourceId?: string; expectedSha256?: string | null }>;
+      referencedImportedSources?: Array<{
+        sourceId?: string;
+        expectedSha256?: string | null;
+        contentSha256?: string | null;
+      }>;
       documentFocus?: {
         documentId: string;
         sourceRevisionId: string;
@@ -72,11 +77,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
       : [];
     const referencedImportedSources = Array.isArray(body.referencedImportedSources)
       ? body.referencedImportedSources
-          .filter((row) => row && typeof row.sourceId === "string" && row.sourceId.trim())
-          .map((row) => ({
-            sourceId: row.sourceId!.trim(),
-            expectedSha256: typeof row.expectedSha256 === "string" ? row.expectedSha256 : null,
-          }))
+          .map((row) => normalizeReferencedImportedSourceDto(row))
+          .filter((row): row is { sourceId: string; expectedSha256: string } => Boolean(row))
       : [];
     if (!body.content?.trim() && importedUploadIds.length === 0 && referencedImportedSources.length === 0) {
       return NextResponse.json(

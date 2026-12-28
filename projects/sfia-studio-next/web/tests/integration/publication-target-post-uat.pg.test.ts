@@ -220,7 +220,7 @@ describe("POST-UAT publication target + WRITE-off (PG / SCRIPTED)", () => {
         reason: "GitHub FORBIDDEN/UNAUTHORIZED (401)",
       },
     });
-    expect(narrative).toContain("publication : échec");
+    expect(narrative).toContain("outcome=DISPATCH_FAILED");
     expect(narrative).not.toMatch(/Je publie|a été publié/);
 
     // Restore SCRIPTED for other suites in-process

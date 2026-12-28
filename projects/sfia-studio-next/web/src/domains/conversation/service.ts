@@ -1718,7 +1718,11 @@ export async function postUserMessageAndNora(
       observedQualificationId?: string | null;
     } | null;
     importedUploadIds?: string[];
-    referencedImportedSources?: Array<{ sourceId: string; expectedSha256?: string | null }>;
+    referencedImportedSources?: Array<{
+      sourceId: string;
+      expectedSha256?: string | null;
+      contentSha256?: string | null;
+    }>;
     sessionId?: string;
     /**
      * Test seam for the provider boundary. HTTP routes do not pass it.
@@ -1805,7 +1809,14 @@ export async function postUserMessageAndNora(
   );
 
   const importedUploadIds = [...new Set((opts?.importedUploadIds ?? []).map((id) => id.trim()).filter(Boolean))];
-  const referencedImportedSources = (opts?.referencedImportedSources ?? []).filter((ref) => ref.sourceId?.trim());
+  const referencedImportedSources = (opts?.referencedImportedSources ?? [])
+    .map((ref) => {
+      const sourceId = ref.sourceId?.trim();
+      if (!sourceId) return null;
+      const expectedSha256 = ref.expectedSha256?.trim() || ref.contentSha256?.trim() || null;
+      return { sourceId, expectedSha256 };
+    })
+    .filter((ref): ref is { sourceId: string; expectedSha256: string | null } => Boolean(ref));
   let resolvedUploads: Awaited<ReturnType<typeof import("@/domains/imported-sources/service").resolveUploadsForTurn>> | null =
     null;
   let resolvedReferences: Awaited<
@@ -6363,7 +6374,9 @@ export async function postUserMessageAndNora(
     knowledge: knowledgeEffectRecords,
     pilotage: pilotageEffectRecords,
   });
-  if (!ownershipLostBeforeD4 && factsBlock.trim()) {
+  if (!ownershipLostBeforeD4 && factsBlock.trim() && restitutionStance.keepPrimaryWithoutContinuation) {
+    assistantBody = (qualification.replyDraft || reply.content || assistantBody).trim() || assistantBody;
+  } else if (!ownershipLostBeforeD4 && factsBlock.trim()) {
     if (await requireTurnOwnership(reserved.commandId, reserved.ownerToken)) {
       try {
         const workId = cognitiveWorkMeta?.workId ?? null;
@@ -6401,6 +6414,19 @@ export async function postUserMessageAndNora(
           userText: content,
           factsBlock,
           contextSnippets,
+          primaryReply: reply.content || qualification.replyDraft || null,
+          attestedReads: (reply.observedToolSources ?? [])
+            .filter(
+              (source) =>
+                source.executedOperation === "read_imported_source" &&
+                (source.coverage === "CONSULTED" ||
+                  source.coverage === "PARTIAL" ||
+                  source.coverage === "VERIFIED"),
+            )
+            .map((source) => ({
+              filename: source.title ?? source.ref,
+              coverage: source.coverage,
+            })),
           cognitiveWorkId: workId,
           segmentIndex: carriedResources?.segmentCalls ?? null,
           workResources: carriedResources,

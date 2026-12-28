@@ -3,6 +3,7 @@ import { qualifyObservedToolSettlement } from "@/domains/conversation/activity-p
 import {
   alignMissionProjectionWithOwnerStatus,
   applicativeFactsForNora,
+  pilotFacingApplicativeFacts,
   type MissionProjection,
 } from "@/domains/conversation/mission-continuity";
 
@@ -44,15 +45,30 @@ describe("publication facts and tool settlement", () => {
         reason: "Préparation enregistrée — dispatch non commencé",
       },
     });
-    expect(facts).toContain("publication : préparé, en attente d'autorisation");
-    expect(facts).toContain("docs/atlas-documentation");
-    expect(facts).not.toContain("efx_new");
-    expect(facts).not.toContain("NOT_ATTEMPTED");
+    expect(facts).toContain("outcome=PREPARED_AWAITING_AUTH");
+    expect(facts).toContain("branch=docs/atlas-documentation");
+    expect(facts).toContain("attemptId=efx_new");
+    const presented = pilotFacingApplicativeFacts({
+      publication: {
+        attempted: true,
+        outcome: "PREPARED_AWAITING_AUTH",
+        attemptId: "efx_new",
+        publicationBranch: "docs/atlas-documentation",
+        reason: "Préparation enregistrée — dispatch non commencé",
+      },
+    });
+    expect(presented).toContain("publication : préparé, en attente d'autorisation");
+    expect(presented).toContain("docs/atlas-documentation");
+    expect(presented).not.toContain("efx_new");
+    expect(presented).not.toContain("NOT_ATTEMPTED");
   });
 
   it("keeps NOT_ATTEMPTED only when no publication view exists", () => {
     const facts = applicativeFactsForNora({ publicationRecognizedWithoutAttempt: true });
-    expect(facts).toContain("publication : non tentée");
+    expect(facts).toContain("publication outcome=NOT_ATTEMPTED");
+    expect(pilotFacingApplicativeFacts({ publicationRecognizedWithoutAttempt: true })).toContain(
+      "publication : non tentée",
+    );
   });
 
   it("settles a successful prepare without calling it unknown or published", () => {

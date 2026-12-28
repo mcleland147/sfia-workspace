@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 28/12/2026 — correctif intégré fonctionnel et cognitif E1
+## ÉTAT COURANT — 28/12/2026 — consolidation du correctif fonctionnel et cognitif E1
+
+MACRO-LOT E1 NOT ACCEPTED. Consolidation E-ANO-013.a / 014.a / 014.b / 014.c : contrat d'empreinte canonique, cycle de vie de la référence jusqu'à acquittement, rattachement transactionnel, faits machine-readable conservés pour Nora. Schéma 035 inchangé. CI 55/55, build, navigateur 3/3. LIVE DEV projet : lecture attestée de l'annexe synthétique, point ouvert capitalisé avec provenance importée, décision Pilote préservée, réemploi sans relecture. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — correctif intégré fonctionnel et cognitif E1
 
 MACRO-LOT E1 NOT ACCEPTED. Correctif E-ANO-010 à 014 : acquittement des pièces sans texte, autonomie documentaire, capitalisation durable avec provenance des lectures importées, restitution métier, référence d'une pièce existante. Schéma 035 inchangé. CI 53/53, build, navigateur 2/2. LIVE DEV borné : acquittement sans lecture inventée, puis lecture attestée du brief synthétique. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
 

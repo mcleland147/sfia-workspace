@@ -169,7 +169,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     try {
       await props.onSend();
       setUploads((prev) => prev.filter((item) => item.status !== "staged"));
-      setReferencedSources([]);
+      setReferencedSources(readReferencedImportedSources(scopeKey));
     } catch {
       /* keep staged files and draft after a recoverable send failure */
     }

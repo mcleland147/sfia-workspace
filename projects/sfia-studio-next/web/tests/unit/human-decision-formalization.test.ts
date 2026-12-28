@@ -10,7 +10,7 @@ import {
   projectStudioEffects,
   validateNoraTurnQualification,
 } from "@/domains/conversation/semantic-qualification";
-import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
+import { applicativeFactsForNora, pilotFacingApplicativeFacts } from "@/domains/conversation/mission-continuity";
 import {
   createToolSourceJournal,
   partitionTurnSources,
@@ -309,10 +309,30 @@ describe("human decision formalization", () => {
         },
       ],
     });
-    expect(text).toContain("décision : non exécuté");
-    expect(text).toContain("décision : enregistré");
-    expect(text).not.toContain("PILOTAGE_OPERATION_REQUIRED");
-    expect(text).not.toContain("dec_ok");
+    expect(text).toContain("status=NOT_EXECUTED");
+    expect(text).toContain("decisionId=dec_ok");
+    expect(text).toContain("reasonCode=PILOTAGE_OPERATION_REQUIRED");
+    const presented = pilotFacingApplicativeFacts({
+      pilotage: [
+        {
+          attempted: false,
+          operation: "RECORD_DECISION",
+          status: "NOT_EXECUTED",
+          reasonCode: "PILOTAGE_OPERATION_REQUIRED",
+          reason: "PILOTAGE_OPERATION_REQUIRED:decision-validation-dsi",
+        },
+        {
+          attempted: true,
+          operation: "RECORD_DECISION",
+          status: "APPLIED",
+          decisionId: "dec_ok",
+        },
+      ],
+    });
+    expect(presented).toContain("décision : non exécuté");
+    expect(presented).toContain("décision : enregistré");
+    expect(presented).not.toContain("PILOTAGE_OPERATION_REQUIRED");
+    expect(presented).not.toContain("dec_ok");
     expect(text).not.toMatch(/bien été enregistrée|Je prépare/);
   });
 });

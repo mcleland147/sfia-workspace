@@ -7,8 +7,11 @@ import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpe
 import { NoraConversation } from "@/components/figma/NoraConversation";
 import {
   peekPendingImportedUploadIds,
-  takePendingImportedUploadIds,
-  takeReferencedImportedSources,
+  clearPendingImportedUploadIds,
+  clearReferencedImportedSources,
+  composerTurnIdentity,
+  peekReferencedImportedSources,
+  referencedImportedSourcesPayload,
   offerReferencedImportedSource,
 } from "@/components/figma/imported-source-client";
 import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
@@ -3320,7 +3323,14 @@ export default function ProjectPage() {
     // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
     const raw = (overrideText ?? draft).trim();
     const text = raw;
-    if ((!text && peekPendingImportedUploadIds(preparationId ?? "").length === 0) || !preparationId) return;
+    if (
+      (!text &&
+        peekPendingImportedUploadIds(preparationId ?? "").length === 0 &&
+        peekReferencedImportedSources(preparationId ?? "").length === 0) ||
+      !preparationId
+    ) {
+      return;
+    }
     const turnGen = ++documentTurnGenRef.current;
     const focusDocumentAtSend = documentFocusRef.current?.documentId ?? null;
     const viewerOpenAtSend = viewerOpenRef.current;
@@ -3354,7 +3364,14 @@ export default function ProjectPage() {
     const attachmentIdentity = dossierAttachment?.attemptId
       ? `|dossier:${dossierAttachment.attemptId}:${dossierAttachment.snapshotRef ?? "current"}`
       : "";
-    const turnIdentity = `${text}${attachmentIdentity}`;
+    const pendingUploads = peekPendingImportedUploadIds(preparationId);
+    const pendingRefs = peekReferencedImportedSources(preparationId);
+    const turnIdentity = composerTurnIdentity({
+      text,
+      uploadIds: pendingUploads,
+      references: pendingRefs,
+      extra: attachmentIdentity,
+    });
     if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== turnIdentity) {
       messageTurnKeyRef.current = {
         content: turnIdentity,
@@ -3437,9 +3454,6 @@ export default function ProjectPage() {
         },
       ];
     });
-    if (!fromChoice) {
-      setDraft("");
-    }
     let metierConfirmed = false;
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
@@ -3448,8 +3462,8 @@ export default function ProjectPage() {
         body: JSON.stringify({
           content: text,
           clientTurnKey,
-          importedUploadIds: takePendingImportedUploadIds(preparationId),
-          referencedImportedSources: takeReferencedImportedSources(preparationId),
+          importedUploadIds: pendingUploads,
+          referencedImportedSources: referencedImportedSourcesPayload(preparationId),
           unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey,
           ...(opts?.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
           ...(opts?.cognitiveWorkId ? { cognitiveWorkId: opts.cognitiveWorkId } : {}),
@@ -3810,6 +3824,10 @@ export default function ProjectPage() {
           } else if (!pilotId) {
             setDraft("");
           }
+        }
+        if (shouldClearDraft) {
+          clearPendingImportedUploadIds(preparationId);
+          clearReferencedImportedSources(preparationId);
         } else if (effectBlocked || (distinctFromUnresolved && serverKind === "INTENTION_EFFET")) {
           setStatus(
             effectBlocked

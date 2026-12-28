@@ -3,11 +3,18 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Consolidation du correctif fonctionnel et cognitif E1 (28/12/2026)
+
+- Le contrat de référence d'une pièce existante exige `expectedSha256`. `contentSha256` reste un alias de compatibilité. Une empreinte absente, invalide ou divergente est refusée. Aucune autre version n'est substituée.
+- Le compositeur peut envoyer une référence seule. Le brouillon et les références restent jusqu'à un acquittement certain. Le retrait d'une référence ne supprime pas la source durable.
+- Le rattachement des références au message se fait dans une transaction, avec recontrôle de portée, d'empreinte et de suppression. Un rejeu ne recrée pas de lien et ne réactive pas une source supprimée.
+- `applicativeFactsForNora` conserve les faits machine-readable pour Nora et les reprises. La présentation métier destinée au Pilote est distincte. La réponse cognitive déjà complète n'est pas remplacée par une continuation qui perdrait une lecture attestée.
+- Un identifiant `src_*` cité dans `sourceEvidence` est admis comme provenance importée seulement si la source a été lue pendant le tour.
+
 ## Correctif fonctionnel et cognitif E1 (28/12/2026)
 
 - Un tour sans texte expose à Nora les pièces réellement admises. La réception n'est pas une lecture.
 - `sourceImportedSourceIds` relie une capitalisation à une source importée effectivement lue, avec identité, empreinte et couverture. Une affirmation documentaire reste une déclaration rapportée.
-- Les faits applicatifs transmis pour restitution n'exposent plus d'UUID ni de noms de commandes. L'activité conserve la trace propriétaire.
 - Une pièce déjà présente peut être référencée dans le tour suivant sans nouvel upload. Une source supprimée, étrangère ou d'empreinte divergente est refusée.
 
 Complément ciblé E1 (reliquats ChatGPT E1-REL-01…09) — même Ensemble 1, pas E2.

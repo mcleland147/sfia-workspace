@@ -2189,6 +2189,17 @@ export function normalizeKnowledgeRecordKind(
   return null;
 }
 
+function importedSourceIdsFromIntent(intent: NoraTurnQualification["intents"][number]): string[] | undefined {
+  const ids = [
+    ...(intent.parameters.sourceImportedSourceIds ?? []),
+    ...(intent.sourceEvidence ?? []),
+  ]
+    .map((id) => id.trim())
+    .filter((id) => id.startsWith("src_"));
+  const unique = [...new Set(ids)];
+  return unique.length > 0 ? unique : undefined;
+}
+
 export function extractKnowledgeProposals(
   q: NoraTurnQualification,
 ): KnowledgeCapitalisationProposal[] {
@@ -2232,9 +2243,7 @@ export function extractKnowledgeProposals(
         subjectOrganization: intent.parameters.subjectOrganization,
         mergeSourceSubjectId: intent.parameters.mergeSourceSubjectId?.trim() || undefined,
         sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
-        sourceImportedSourceIds: intent.parameters.sourceImportedSourceIds
-          ?.map((id) => id.trim())
-          .filter(Boolean),
+        sourceImportedSourceIds: importedSourceIdsFromIntent(intent),
         materialContradiction,
       });
       continue;
@@ -2248,9 +2257,7 @@ export function extractKnowledgeProposals(
       subjectId: intent.parameters.subjectId?.trim() || undefined,
       continuityReason: intent.parameters.continuityReason?.trim() || undefined,
       sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
-      sourceImportedSourceIds: intent.parameters.sourceImportedSourceIds
-        ?.map((id) => id.trim())
-        .filter(Boolean),
+      sourceImportedSourceIds: importedSourceIdsFromIntent(intent),
       materialContradiction,
     });
   }

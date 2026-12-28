@@ -20,6 +20,10 @@ export function takePendingImportedUploadIds(scope: string): string[] {
   return ids;
 }
 
+export function clearPendingImportedUploadIds(scope: string) {
+  pendingByScope.delete(scope);
+}
+
 export function peekPendingImportedUploadIds(scope: string): string[] {
   return pendingByScope.get(scope) ?? [];
 }
@@ -74,6 +78,40 @@ export function offerReferencedImportedSource(
 ) {
   const current = readReferencedImportedSources(scope).filter((row) => row.sourceId !== source.sourceId);
   writeReferencedImportedSources(scope, [...current, source]);
+}
+
+export function peekReferencedImportedSources(scope: string): ComposerReferencedImportedSource[] {
+  return readReferencedImportedSources(scope);
+}
+
+export function referencedImportedSourcesPayload(scope: string): Array<{
+  sourceId: string;
+  expectedSha256: string;
+}> {
+  return readReferencedImportedSources(scope)
+    .filter((row) => row.sourceId && row.contentSha256)
+    .map((row) => ({
+      sourceId: row.sourceId,
+      expectedSha256: row.contentSha256,
+    }));
+}
+
+export function composerTurnIdentity(input: {
+  text: string;
+  uploadIds: string[];
+  references: Array<{ sourceId: string; contentSha256: string }>;
+  extra?: string;
+}): string {
+  const uploads = [...input.uploadIds].filter(Boolean).sort().join(",");
+  const refs = input.references
+    .map((row) => `${row.sourceId}:${row.contentSha256}`)
+    .sort()
+    .join(",");
+  return `${input.text}|uploads:${uploads}|refs:${refs}${input.extra ?? ""}`;
+}
+
+export function clearReferencedImportedSources(scope: string) {
+  writeReferencedImportedSources(scope, []);
 }
 
 export function takeReferencedImportedSources(scope: string): ComposerReferencedImportedSource[] {

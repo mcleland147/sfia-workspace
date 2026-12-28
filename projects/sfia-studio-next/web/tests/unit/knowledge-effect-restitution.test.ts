@@ -3,7 +3,7 @@ import {
   knowledgeEffectActivityFacts,
   knowledgeEffectFactLines,
 } from "@/domains/conversation/knowledge-effect-restitution";
-import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
+import { applicativeFactsForNora, pilotFacingApplicativeFacts } from "@/domains/conversation/mission-continuity";
 import type { TurnKnowledgeEffect } from "@/domains/conversation/pilotage-effect-aggregate";
 
 function ke(
@@ -46,10 +46,21 @@ describe("knowledge-effect-restitution (E3 D.3)", () => {
         }),
       ],
     });
-    expect(out).toContain("connaissance : enregistré");
-    expect(out).toContain("point ouvert : à confirmer");
-    expect(out).not.toContain("acq_1");
-    expect(out).not.toContain("ownerRef");
+    expect(out).toContain("ownerRef=acq_1");
+    expect(out).toContain("status=UNKNOWN");
+    const presented = pilotFacingApplicativeFacts({
+      knowledge: [
+        ke({ status: "AVAILABLE", ownerRef: "acq_1", proposalKind: "ACQUIS" }),
+        ke({
+          status: "UNKNOWN",
+          proposalKind: "OPEN_POINT",
+        }),
+      ],
+    });
+    expect(presented).toContain("connaissance : enregistré");
+    expect(presented).toContain("point ouvert : à confirmer");
+    expect(presented).not.toContain("acq_1");
+    expect(presented).not.toContain("ownerRef");
     expect(out).not.toContain("Voici ce que je retiens.");
     expect(out).not.toMatch(/Résultat Studio|Je transmets/);
     const activity = knowledgeEffectActivityFacts([

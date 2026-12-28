@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import {
   humanDecisions,
+  importedSourceMessageLinks,
   importedSources,
   knowledgeAcquis,
   pilots,
@@ -408,7 +409,7 @@ describe("E1 functional and cognitive correction", () => {
     await expect(
       postUserMessageAndNora(other, foreign.id, "Lis cette pièce.", {
         clientTurnKey: newId("turn"),
-        referencedImportedSources: [{ sourceId: source.id }],
+        referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
         generateReply: async (input) =>
           replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
       }),
@@ -431,5 +432,176 @@ describe("E1 functional and cognitive correction", () => {
       }),
     ).rejects.toThrow();
     expect(await listImportedSources(owner, prep.id)).toHaveLength(0);
+  });
+
+  it("F10 F11 F12 refuse a missing fingerprint, a divergent fingerprint, another project, and a partial multi-ref turn", async () => {
+    const owner = await pilot("Pilote F10b");
+    const { prep, projectId } = await seedProject(owner, "Projet F10b");
+    const otherPrep = await openOrCreatePreparation(owner);
+    await updatePreview(owner, otherPrep.id, "Autre projet F10b", "Second projet du même pilote");
+    const otherRefreshed = (await db.select().from(preparations).where(eq(preparations.id, otherPrep.id)))[0];
+    const otherCreated = await createProjectCommand({
+      pilotId: owner,
+      preparationId: otherPrep.id,
+      expectedCreationRevision: otherRefreshed?.creationRevision ?? 0,
+      projectName: "Autre projet F10b",
+      previewSummary: "Second projet du même pilote",
+      idempotencyKey: newId("idem"),
+    });
+    expect(otherCreated.status).toBe("CREATED");
+    const sessionId = newId("sess");
+    const first = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: prep.id,
+      sessionId,
+      filename: "piece-a.txt",
+      bytes: Buffer.from("Piece A synthetique.", "utf8"),
+    });
+    const second = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: prep.id,
+      sessionId,
+      filename: "piece-b.txt",
+      bytes: Buffer.from("Piece B synthetique.", "utf8"),
+    });
+    await postUserMessageAndNora(owner, prep.id, "", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [first.uploadId, second.uploadId],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Accuser", replyDraft: "Pièces reçues." })),
+    });
+    await drainImportedSourceJobs();
+    const sources = await listImportedSources(owner, prep.id);
+    expect(sources).toHaveLength(2);
+    const [a, b] = sources;
+
+    await expect(
+      postUserMessageAndNora(owner, prep.id, "Lis.", {
+        clientTurnKey: newId("turn"),
+        referencedImportedSources: [{ sourceId: a!.id }],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/empreinte/i);
+
+    await expect(
+      postUserMessageAndNora(owner, prep.id, "Lis.", {
+        clientTurnKey: newId("turn"),
+        referencedImportedSources: [{ sourceId: a!.id, expectedSha256: "c".repeat(64) }],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/changé|version/i);
+
+    await expect(
+      postUserMessageAndNora(owner, otherPrep.id, "Lis.", {
+        clientTurnKey: newId("turn"),
+        referencedImportedSources: [{ sourceId: a!.id, expectedSha256: a!.contentSha256 }],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/disponible|appartient|introuvable/i);
+
+    const beforePartial = await db
+      .select()
+      .from(importedSourceMessageLinks)
+      .where(eq(importedSourceMessageLinks.sourceId, a!.id));
+    await expect(
+      postUserMessageAndNora(owner, prep.id, "Lis les deux.", {
+        clientTurnKey: newId("turn"),
+        referencedImportedSources: [
+          { sourceId: a!.id, expectedSha256: a!.contentSha256 },
+          { sourceId: b!.id, expectedSha256: "d".repeat(64) },
+        ],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/changé|version/i);
+    const afterPartial = await db
+      .select()
+      .from(importedSourceMessageLinks)
+      .where(eq(importedSourceMessageLinks.sourceId, a!.id));
+    expect(afterPartial).toHaveLength(beforePartial.length);
+
+    const replayKey = newId("turn");
+    const firstReplay = await postUserMessageAndNora(owner, prep.id, "Référence seule", {
+      clientTurnKey: replayKey,
+      referencedImportedSources: [{ sourceId: a!.id, expectedSha256: a!.contentSha256 }],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Réf", replyDraft: "Référence reçue." })),
+    });
+    expect(firstReplay.status).toBe("COMPLETE");
+    const secondReplay = await postUserMessageAndNora(owner, prep.id, "Référence seule", {
+      clientTurnKey: replayKey,
+      referencedImportedSources: [{ sourceId: a!.id, expectedSha256: a!.contentSha256 }],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Réf", replyDraft: "ne doit pas repartir" })),
+    });
+    expect(secondReplay.idempotentReplay).toBe(true);
+    const links = await db
+      .select()
+      .from(importedSourceMessageLinks)
+      .where(eq(importedSourceMessageLinks.sourceId, a!.id));
+    const linkedMessages = new Set(links.map((row) => row.messageId));
+    expect(linkedMessages.size).toBe(links.length);
+
+    await deleteImportedSource(owner, prep.id, a!.id);
+    await expect(
+      postUserMessageAndNora(owner, prep.id, "Référence seule", {
+        clientTurnKey: replayKey,
+        referencedImportedSources: [{ sourceId: a!.id, expectedSha256: a!.contentSha256 }],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/plus disponible|introuvable|conflit|payload/i);
+    expect(projectId).toBeTruthy();
+  });
+
+  it("F12 does not revive a source deleted while a reference turn is in flight", async () => {
+    const owner = await pilot("Pilote F12c");
+    const { prep } = await seedProject(owner, "Projet F12c");
+    const sessionId = newId("sess");
+    const staged = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: prep.id,
+      sessionId,
+      filename: "course-synthetique.txt",
+      bytes: Buffer.from("Course synthetique.", "utf8"),
+    });
+    await postUserMessageAndNora(owner, prep.id, "", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [staged.uploadId],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Accuser", replyDraft: "Pièce reçue." })),
+    });
+    await drainImportedSourceJobs();
+    const source = (await listImportedSources(owner, prep.id))[0]!;
+    const turn = postUserMessageAndNora(owner, prep.id, "Référence concurrente", {
+      clientTurnKey: newId("turn"),
+      referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Réf", replyDraft: "Référence traitée." })),
+    });
+    const deletion = deleteImportedSource(owner, prep.id, source.id);
+    const settled = await Promise.allSettled([turn, deletion]);
+    expect(settled[1]?.status).toBe("fulfilled");
+    expect(await listImportedSources(owner, prep.id)).toHaveLength(0);
+    await expect(
+      readImportedSourceText({
+        pilotId: owner,
+        preparationId: prep.id,
+        sourceId: source.id,
+      }),
+    ).rejects.toThrow();
+    await expect(
+      postUserMessageAndNora(owner, prep.id, "Relis.", {
+        clientTurnKey: newId("turn"),
+        referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/plus disponible|introuvable/i);
   });
 });

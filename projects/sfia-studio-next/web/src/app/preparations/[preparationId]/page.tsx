@@ -6,8 +6,11 @@ import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { PreparationConversation } from "@/components/figma/PreparationConversation";
 import {
   peekPendingImportedUploadIds,
-  takePendingImportedUploadIds,
-  takeReferencedImportedSources,
+  clearPendingImportedUploadIds,
+  clearReferencedImportedSources,
+  composerTurnIdentity,
+  peekReferencedImportedSources,
+  referencedImportedSourcesPayload,
 } from "@/components/figma/imported-source-client";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
@@ -473,15 +476,28 @@ export default function PreparationPage() {
   }, [preparationId, surface]);
 
   async function sendMessage() {
-    if (!draft.trim() && peekPendingImportedUploadIds(preparationId).length === 0) return;
+    if (
+      !draft.trim() &&
+      peekPendingImportedUploadIds(preparationId).length === 0 &&
+      peekReferencedImportedSources(preparationId).length === 0
+    ) {
+      return;
+    }
     setBusy(true);
     setNoraActivity("preparing");
     setLiveActivityEvents([]);
     setLiveActivityHeadline("Nora prépare une réponse…");
     const text = draft.trim();
-    if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== text) {
+    const pendingUploads = peekPendingImportedUploadIds(preparationId);
+    const pendingRefs = peekReferencedImportedSources(preparationId);
+    const turnIdentity = composerTurnIdentity({
+      text,
+      uploadIds: pendingUploads,
+      references: pendingRefs,
+    });
+    if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== turnIdentity) {
       messageTurnKeyRef.current = {
-        content: text,
+        content: turnIdentity,
         key:
           typeof crypto !== "undefined" && "randomUUID" in crypto
             ? `turn-${crypto.randomUUID()}`
@@ -489,7 +505,7 @@ export default function PreparationPage() {
       };
     }
     const clientTurnKey = messageTurnKeyRef.current.key;
-    // UAT-02 — message joins the sas thread immediately; composer freed.
+    // UAT-02 — message joins the sas thread immediately; composer stays until ACK.
     const optimisticId = `local:${clientTurnKey}`;
     setMessages((prev) => {
       if (prev.some((m) => m.id === optimisticId)) return prev;
@@ -498,11 +514,6 @@ export default function PreparationPage() {
         { id: optimisticId, role: "user", content: text, status: "PENDING_LOCAL" },
       ];
     });
-    setDraft("");
-    if (pilotId) {
-      clearPrepComposerDraft({ pilotId, preparationId });
-      draftVersionRef.current = 0;
-    }
     let knownTurnCommandId: string | null = null;
     const pollEpoch = ++activityPollEpochRef.current;
     const follower = followTurnActivity({
@@ -544,8 +555,8 @@ export default function PreparationPage() {
           content: text,
           clientTurnKey,
           correlationKey: clientTurnKey,
-          importedUploadIds: takePendingImportedUploadIds(preparationId),
-          referencedImportedSources: takeReferencedImportedSources(preparationId),
+          importedUploadIds: pendingUploads,
+          referencedImportedSources: referencedImportedSourcesPayload(preparationId),
         }),
       });
       let j: Record<string, unknown> = {};
@@ -556,6 +567,13 @@ export default function PreparationPage() {
       }
       if (res.ok) {
         messageTurnKeyRef.current = null;
+        setDraft("");
+        if (pilotId) {
+          clearPrepComposerDraft({ pilotId, preparationId });
+          draftVersionRef.current = 0;
+        }
+        clearPendingImportedUploadIds(preparationId);
+        clearReferencedImportedSources(preparationId);
         setMessages((j.messages as typeof messages) ?? []);
         setNoraActivity("idle");
         setLiveActivityHeadline("");
