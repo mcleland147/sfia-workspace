@@ -1,6 +1,6 @@
 ## ÉTAT COURANT — 28/12/2026 — consolidation technique finale E1
 
-MACRO-LOT E1 NOT ACCEPTED. Correctifs E-ANO-014.b / 014.c / 013.a : payload documentaire conservé à la reprise, admission fail-closed des pièces attendues, restitution non COMPLETE si un effet n'est pas confirmé et que la continuation échoue. Schéma 035 inchangé. CI 62/62, navigateur 8/8. LIVE OpenAI NOT RUN, reporté en RECETTE. F05 PARTIAL. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+MACRO-LOT E1 NOT ACCEPTED. Correctifs E-ANO-014.b / 014.c / 013.a : payload documentaire conservé à la reprise, admission fail-closed des pièces attendues, restitution non COMPLETE si un effet n'est pas confirmé et que la continuation échoue. Candidat `b6d6576bb843bbd9bf7555f359aba90a2efc9854`, DEV `pNzCvR6PMWPqVTaS5KDrP`, digest `f4b1bfdd3a49725eccdea6eb1cac597f1d95ebcb9dc513a8b7081721a7c4de4d`. Schéma 035 inchangé. CI 62/62, navigateur 8/8. LIVE OpenAI NOT RUN, reporté en RECETTE. F05 PARTIAL. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
 
 ## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation résiduelle finale E1
 
