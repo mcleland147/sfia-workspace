@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant — 27/12/2026 — réception Morris du macro-lot D
+## Checkpoint courant sur branche candidate — 28/12/2026 — recette Morris E1-B
+
+**E1-B NON ACCEPTÉ — ORION-001 REPRODUIT.** [PV Orion et nouveau SAS du 28/12](../validation-qualite/recettes/recette-orion-et-sas-e1-20261228.md). Candidat essayé `ab711211c84835ced0f6e3cd4f7eaa0dafb8f524`, arbre web `c441868718b21378454f5edb0a5926cdd1e82eb5`, RECETTE build rapporté `1janoHxvRInEbxu7KbH16`. Acquis : confirmation du nom sans répétition, lecture/transfert des deux pièces, consolidation initiale SAS→projet, capitalisation des critères et réduction du point ouvert (48 s), notice unique, acquis dépliables. Blocages : nouveau tour explicite de retour arrière Partiel à 32 s sans réponse, refus de capitalisation SAS et Orion, synthèses parent/Budget obsolètes, nouvelle décision non attestée. Défaut PJ optimistes sous forme de texte (SAS et Travail, identifié en code) et réserves de restitution. Cause nouvelle non corrélée aux logs ; ne pas assimiler à la seule erreur historique `replyDraft`. Prochaine étape proposée : macro-lot de stabilisation E1-C, à mandater puis revoir avant réception Morris ; pas de promotion ni ouverture E2. Consolidation documentaire factuelle sur GO Morris, sans modification de la méthode ou du produit. E1 NOT ACCEPTED. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## Checkpoint précédent — 27/12/2026 — réception Morris du macro-lot D
 
 **MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED.** SHA de construction réceptionné `f54069d3219b964d2f01ad076233e7938bd06f7d`, arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. Essais Morris RECETTE 27/12 ~16:47 et ~16:49 CET corrélés en lecture seule : continuité `tcmd_a060dac8` sans nouvelle lecture Git ; lecture dossier 03 `tcmd_ae473048` `read_git_file` AVAILABLE, commit `928d4eed`, blob `adb6b180`, 8665 caractères. FinOps segments 08/09 et cumul travail `cgw_801a718f` concordants. Réserve D3 chronologie de restitution conservée : l’ordre réel du 24/12 est échec `REF_UNRESOLVED` 16:45:55 UTC puis lecture réussie 16:46:01 UTC ; la restitution peut encore présenter l’échec comme postérieur. ATLAS-011 OPEN. Merge non encore exécuté à ce checkpoint. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 
