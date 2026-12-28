@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 28/12/2026 — consolidation technique finale E1
+## ÉTAT COURANT — 28/12/2026 — macro-lot correctif E1 UX/UI
+
+MACRO-LOT E1 NOT ACCEPTED. Seuil résiduel E-ANO-014.b / 013.a puis expérience documentaire E-ANO-014/015/016/017. Candidat code `27287599c144ea0687671778034f62ceb56686b0`, arbre web `bae79e330c9365cafebe9f440771d232fb9845a3`. DEV `http://127.0.0.1:3100` build `cjwqSZYjwCMOQRFKkule8`, digest `431637dd31f5bc33b74f268d3a9ce5c7ab8132ee20357d6405fa2c6a5d1d4e55`. RECETTE `http://127.0.0.1:3200` build `3eXXIAQy4zg-DT1Zi_7RM`, worktree `sfia-wt-recette-27287599c`, PID 10672. Schéma 035 inchangé. CI 62/62, navigateur 11/11. Sauvegarde RECETTE `recette-pre-ml5-e1-ux-20261228T102649Z.dump` SHA-256 `b7e6d056503006532f43f833e7a6b9000cb896675f3d6a37df21cf26cc52ed47`, restore isolé vérifié, compteurs 36/207/4/1281 conservés. LIVE métier NOT RUN. Revue visuelle Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation technique finale E1
 
 MACRO-LOT E1 NOT ACCEPTED. Correctifs E-ANO-014.b / 014.c / 013.a : payload documentaire conservé à la reprise, admission fail-closed des pièces attendues, restitution non COMPLETE si un effet n'est pas confirmé et que la continuation échoue. Candidat `b6d6576bb843bbd9bf7555f359aba90a2efc9854`, DEV `pNzCvR6PMWPqVTaS5KDrP`, digest `f4b1bfdd3a49725eccdea6eb1cac597f1d95ebcb9dc513a8b7081721a7c4de4d`. Schéma 035 inchangé. CI 62/62, navigateur 8/8. LIVE OpenAI NOT RUN, reporté en RECETTE. F05 PARTIAL. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
 
