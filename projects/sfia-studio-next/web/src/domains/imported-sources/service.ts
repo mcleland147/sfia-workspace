@@ -235,9 +235,11 @@ export async function admitImportedSourcesInTurn(input: {
   messageId: string;
   uploads: ResolvedUpload[];
   executor?: AdmissionTx;
+  afterEachAssociation?: () => Promise<void>;
+  failClosed?: boolean;
 }) {
   const created: string[] = [];
-  const uploadIds = input.uploads.map((upload) => upload.id);
+  const failClosed = input.failClosed ?? Boolean(input.executor);
   const admit = async (tx: AdmissionTx) => {
     for (const [index, requested] of input.uploads.entries()) {
       const locked = await tx
@@ -253,23 +255,53 @@ export async function admitImportedSourcesInTurn(input: {
         .for("update")
         .limit(1);
       const upload = locked[0];
-      if (!upload) continue;
+      if (!upload) {
+        if (failClosed) throw new StudioError("NOT_FOUND", "Cette source n'est plus disponible.");
+        continue;
+      }
       const deletedUpload = await tx
         .select({ sourceId: importedSourceDeletions.sourceId })
         .from(importedSourceDeletions)
         .where(eq(importedSourceDeletions.originUploadId, upload.id))
         .limit(1);
-      if (deletedUpload[0]) continue;
+      if (deletedUpload[0]) {
+        if (failClosed) throw new StudioError("NOT_FOUND", "Cette source n'est plus disponible.");
+        continue;
+      }
       const existing = await tx
-        .select({ id: importedSources.id })
+        .select({ id: importedSources.id, originMessageId: importedSources.originMessageId })
         .from(importedSources)
         .where(eq(importedSources.originUploadId, upload.id))
         .limit(1);
       if (existing[0]) {
+        if (existing[0].originMessageId && existing[0].originMessageId !== input.messageId) {
+          throw new StudioError("CONFLICT", "Cette pièce a déjà été admise dans un autre message.");
+        }
+        const alreadyLinked = await tx
+          .select({ sourceId: importedSourceMessageLinks.sourceId })
+          .from(importedSourceMessageLinks)
+          .where(
+            and(
+              eq(importedSourceMessageLinks.messageId, input.messageId),
+              eq(importedSourceMessageLinks.sourceId, existing[0].id),
+            ),
+          )
+          .limit(1);
+        if (!alreadyLinked[0]) {
+          await tx.insert(importedSourceMessageLinks).values({
+            messageId: input.messageId,
+            sourceId: existing[0].id,
+            ordinal: index + 1,
+          });
+        }
         created.push(existing[0].id);
+        if (created.length === 1 && input.afterEachAssociation) await input.afterEachAssociation();
         continue;
       }
       if (upload.status === "CONSUMED") {
+        if (failClosed) {
+          throw new StudioError("CONFLICT", "Cette pièce a déjà été consommée sans source récupérable.");
+        }
         continue;
       }
       if (upload.status !== "STAGED" || !upload.stagingBytes || upload.expiresAt.getTime() < Date.now()) {
@@ -318,6 +350,10 @@ export async function admitImportedSourcesInTurn(input: {
         .set({ status: "CONSUMED", stagingBytes: null })
         .where(and(eq(importedSourceUploads.id, upload.id), eq(importedSourceUploads.status, "STAGED")));
       created.push(sourceId);
+      if (created.length === 1 && input.afterEachAssociation) await input.afterEachAssociation();
+    }
+    if (failClosed && created.length !== input.uploads.length) {
+      throw new StudioError("CONFLICT", "L'admission des pièces n'a pas pu être confirmée.");
     }
   };
   if (input.executor) {

@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 28/12/2026 — consolidation résiduelle finale E1
+## ÉTAT COURANT — 28/12/2026 — consolidation technique finale E1
+
+MACRO-LOT E1 NOT ACCEPTED. Correctifs E-ANO-014.b / 014.c / 013.a : payload documentaire conservé à la reprise, admission fail-closed des pièces attendues, restitution non COMPLETE si un effet n'est pas confirmé et que la continuation échoue. Schéma 035 inchangé. CI 62/62, navigateur 8/8. LIVE OpenAI NOT RUN, reporté en RECETTE. F05 PARTIAL. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation résiduelle finale E1
 
 MACRO-LOT E1 NOT ACCEPTED. Admission confirmée côté compositeur, admission atomique tour/message/sources, restitution des effets refusés ou échoués. Schéma 035 inchangé. CI 56/56, navigateur 5/5. LIVE DEV F05 : lecture de la note sur le tour de précision, synthèse du sujet non enrichie, décision préservée. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
 

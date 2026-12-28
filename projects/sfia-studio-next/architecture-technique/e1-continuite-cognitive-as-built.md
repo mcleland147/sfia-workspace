@@ -3,6 +3,13 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Consolidation technique finale E1 (28/12/2026)
+
+- Le pending de reprise conserve le payload soumis : texte, `clientTurnKey`, uploads, références et empreintes SHA-256, ainsi que les autres paramètres applicatifs du tour. Un pending ancien sans payload capturé n'est jamais rejoué en texte seul.
+- La réconciliation Travail et le renvoi préparation réutilisent ce payload. L'API renvoie le `turnCommandId` canonique. Seules les pièces acquittées sont retirées.
+- Un refus individuel avant admission conserve les autres pièces valides et le texte. Une pièce attendue disparue, déjà consommée par un autre message, ou un échec après la première association fait échouer toute la transaction. Un rejeu compatible après suppression ne ressuscite pas la source.
+- Si la continuation de restitution n'aboutit pas alors qu'un effet n'est pas confirmé, le tour n'est pas présenté comme COMPLETE et `restitutionPending` reste vrai. L'analyse de Nora est conservée.
+
 ## Consolidation résiduelle finale E1 (28/12/2026)
 
 - Le compositeur ne retire texte, pièces staged et références qu'après une admission `ADMITTED` confirmée par le serveur. Un rejet ou un résultat indéterminé conserve le brouillon, la clé de tour et le payload.

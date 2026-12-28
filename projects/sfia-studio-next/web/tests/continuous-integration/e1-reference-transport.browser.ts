@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { db } from "../../src/db/client";
-import { importedSources, preparations } from "../../src/db/schema";
+import { importedSourceMessageLinks, importedSources, preparations } from "../../src/db/schema";
 import { createProjectCommand } from "../../src/domains/preparation/create-project";
 import { openOrCreatePreparation, updatePreview } from "../../src/domains/preparation/service";
 import { newId } from "../../src/lib/ids";
@@ -286,5 +286,235 @@ test("F10 sends a SAS reference alone and confirms admission", async ({ page }) 
     userMessageId?: string | null;
   };
   expect(body.admission?.status ?? (body.userMessageId ? "ADMITTED" : "")).toBe("ADMITTED");
+  expect(
+    (body as { admission?: { turnCommandId?: string | null }; operationId?: string | null }).admission
+      ?.turnCommandId,
+  ).toBeTruthy();
+  expect(
+    (body as { admission?: { turnCommandId?: string | null }; operationId?: string | null }).admission
+      ?.turnCommandId,
+  ).not.toBe((body as { operationId?: string | null }).operationId);
   await expect(composer.getByTestId("composer-referenced-sources")).toHaveCount(0);
+});
+
+async function seedTravailReference(page: import("@playwright/test").Page, filename: string) {
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  const marker = `Projet rec ${newId("mark").slice(-8)}`;
+  await updatePreview(session.pilotId, preparation.id, marker, "Reprise synthétique");
+  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
+  const created = await createProjectCommand({
+    pilotId: session.pilotId,
+    preparationId: preparation.id,
+    expectedCreationRevision: refreshed?.creationRevision ?? 0,
+    projectName: marker,
+    previewSummary: "Reprise synthétique",
+    idempotencyKey: newId("idem"),
+  });
+  expect(created.status).toBe("CREATED");
+  if (created.status !== "CREATED") throw new Error("project not created");
+  await page.context().addCookies([
+    {
+      name: session.cookieName,
+      value: session.cookieValue,
+      url: "http://127.0.0.1:3310",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  const upload = await page.request.post(
+    `/api/preparations/${preparation.id}/imported-sources/uploads`,
+    {
+      multipart: {
+        file: {
+          name: filename,
+          mimeType: "text/plain",
+          buffer: Buffer.from("Note synthetique de reprise.", "utf8"),
+        },
+      },
+    },
+  );
+  const staged = (await upload.json()) as { uploadId?: string };
+  await page.request.post(`/api/preparations/${preparation.id}/messages`, {
+    data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
+  });
+  let source: { id: string; contentSha256: string } | undefined;
+  for (let i = 0; i < 20; i += 1) {
+    const rows = await db
+      .select()
+      .from(importedSources)
+      .where(eq(importedSources.preparationId, preparation.id));
+    if (rows[0]?.contentSha256) {
+      source = { id: rows[0].id, contentSha256: rows[0].contentSha256 };
+      break;
+    }
+    await page.waitForTimeout(250);
+  }
+  expect(source?.id).toBeTruthy();
+  await page.goto(`/projects/${created.projectId}`);
+  await expect(page.getByTestId("nora-composer")).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId("nav-documents").click();
+  await page.getByTestId("library-tab-imported").click();
+  await page.getByTestId(`imported-source-card-${source!.id}`).click();
+  await page.getByTestId("imported-source-exchange-nora").click();
+  await expect(page.getByTestId("composer-referenced-sources")).toContainText(filename);
+  return { preparation, source: source!, projectId: created.projectId };
+}
+
+test("F10 replays the real Travail recovery path with the original documentary payload", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const seeded = await seedTravailReference(page, "note-reprise.txt");
+  await page.getByTestId("thread-draft").fill("Relis cette note");
+  await page.route(`**/api/preparations/${seeded.preparation.id}/messages`, async (route) => {
+    if (route.request().method() === "POST") {
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+  await page.getByTestId("thread-send").click();
+  await expect(page.getByTestId("thread-reconcile-pending")).toBeVisible({ timeout: 20_000 });
+  await page.unroute(`**/api/preparations/${seeded.preparation.id}/messages`);
+  const replayPromise = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" &&
+      request.url().includes(`/api/preparations/${seeded.preparation.id}/messages`),
+  );
+  await page.getByTestId("thread-reconcile-pending").click();
+  const replay = await replayPromise;
+  const payload = replay.postDataJSON() as {
+    content?: string;
+    clientTurnKey?: string;
+    referencedImportedSources?: Array<{ sourceId?: string; expectedSha256?: string }>;
+  };
+  expect(payload.content).toBe("Relis cette note");
+  expect(payload.clientTurnKey).toBeTruthy();
+  expect(payload.referencedImportedSources).toEqual([
+    { sourceId: seeded.source.id, expectedSha256: seeded.source.contentSha256 },
+  ]);
+  await expect
+    .poll(async () => {
+      const links = await db
+        .select()
+        .from(importedSourceMessageLinks)
+        .where(eq(importedSourceMessageLinks.sourceId, seeded.source.id));
+      return links.length;
+    })
+    .toBeGreaterThan(1);
+});
+
+test("F10 reconciles a lost ACK after admission without dropping the source link", async ({ page }) => {
+  test.setTimeout(120_000);
+  const seeded = await seedTravailReference(page, "note-ack-perdu.txt");
+  await page.getByTestId("thread-draft").fill("Relis après acquittement perdu");
+  await page.route(`**/api/preparations/${seeded.preparation.id}/messages`, async (route) => {
+    if (route.request().method() === "POST") {
+      await route.fetch();
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+  await page.getByTestId("thread-send").click();
+  await expect(page.getByTestId("thread-reconcile-pending")).toBeVisible({ timeout: 20_000 });
+  await page.unroute(`**/api/preparations/${seeded.preparation.id}/messages`);
+  await page.getByTestId("thread-reconcile-pending").click();
+  await expect
+    .poll(async () => {
+      const links = await db
+        .select()
+        .from(importedSourceMessageLinks)
+        .where(eq(importedSourceMessageLinks.sourceId, seeded.source.id));
+      return links.length;
+    })
+    .toBeGreaterThan(1);
+  const remaining = await db
+    .select()
+    .from(importedSources)
+    .where(eq(importedSources.preparationId, seeded.preparation.id));
+  expect(remaining).toHaveLength(1);
+});
+
+test("F10 retries a preparation send with the original documentary payload", async ({ page }) => {
+  test.setTimeout(120_000);
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  await page.context().addCookies([
+    {
+      name: session.cookieName,
+      value: session.cookieValue,
+      url: "http://127.0.0.1:3310",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  const upload = await page.request.post(
+    `/api/preparations/${preparation.id}/imported-sources/uploads`,
+    {
+      multipart: {
+        file: {
+          name: "note-sas-reprise.txt",
+          mimeType: "text/plain",
+          buffer: Buffer.from("Note synthetique SAS reprise.", "utf8"),
+        },
+      },
+    },
+  );
+  const staged = (await upload.json()) as { uploadId?: string };
+  await page.request.post(`/api/preparations/${preparation.id}/messages`, {
+    data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
+  });
+  let source: { id: string; contentSha256: string } | undefined;
+  for (let i = 0; i < 20; i += 1) {
+    const rows = await db
+      .select()
+      .from(importedSources)
+      .where(eq(importedSources.preparationId, preparation.id));
+    if (rows[0]?.contentSha256) {
+      source = { id: rows[0].id, contentSha256: rows[0].contentSha256 };
+      break;
+    }
+    await page.waitForTimeout(250);
+  }
+  expect(source?.id).toBeTruthy();
+  await page.goto(`/preparations/${preparation.id}`);
+  const composer = page.getByRole("main").getByTestId("prep-composer");
+  await expect(composer).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(
+    ({ scope, sourceId, sha }) => {
+      sessionStorage.setItem(
+        `sfia.composer.imported-refs:v1:${scope}`,
+        JSON.stringify([{ sourceId, filename: "note-sas-reprise.txt", contentSha256: sha }]),
+      );
+      window.dispatchEvent(new Event("sfia-reference-imported-source"));
+    },
+    { scope: preparation.id, sourceId: source!.id, sha: source!.contentSha256 },
+  );
+  await expect(composer.getByTestId("composer-referenced-sources")).toContainText("note-sas-reprise.txt");
+  await composer.getByTestId("prep-draft").fill("Relis la note du sas");
+  await page.route(`**/api/preparations/${preparation.id}/messages`, async (route) => {
+    if (route.request().method() === "POST") {
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+  await composer.getByTestId("prep-send").click();
+  await expect(composer.getByTestId("composer-referenced-sources")).toContainText("note-sas-reprise.txt");
+  await page.unroute(`**/api/preparations/${preparation.id}/messages`);
+  const retryPromise = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" &&
+      request.url().includes(`/api/preparations/${preparation.id}/messages`),
+  );
+  await composer.getByTestId("prep-send").click();
+  const retry = await retryPromise;
+  const payload = retry.postDataJSON() as {
+    referencedImportedSources?: Array<{ sourceId?: string; expectedSha256?: string }>;
+  };
+  expect(payload.referencedImportedSources).toEqual([
+    { sourceId: source!.id, expectedSha256: source!.contentSha256 },
+  ]);
 });

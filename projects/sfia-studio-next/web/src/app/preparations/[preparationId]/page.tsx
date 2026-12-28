@@ -6,14 +6,15 @@ import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { PreparationConversation } from "@/components/figma/PreparationConversation";
 import {
   peekPendingImportedUploadIds,
-  clearPendingImportedUploadIds,
-  clearReferencedImportedSources,
+  clearAcknowledgedImportedUploads,
+  clearAcknowledgedReferencedSources,
   composerTurnIdentity,
   peekReferencedImportedSources,
-  referencedImportedSourcesPayload,
   admissionFromHttpResponse,
+  prepPendingStorageKey,
   type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
+import { type ThreadPendingTurn } from "@/domains/pilotage/thread-recovery";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { PreparationProposal } from "@/components/figma/PreparationProposal";
@@ -478,10 +479,32 @@ export default function PreparationPage() {
   }, [preparationId, surface]);
 
   async function sendMessage(): Promise<ComposerAdmissionResult> {
+    let pendingUploads = peekPendingImportedUploadIds(preparationId);
+    let pendingRefs = peekReferencedImportedSources(preparationId);
+    try {
+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      if (rawPending) {
+        const stored = JSON.parse(rawPending) as ThreadPendingTurn;
+        if (stored.payloadCaptured === true) {
+          if (pendingUploads.length === 0 && (stored.importedUploadIds?.length ?? 0) > 0) {
+            pendingUploads = stored.importedUploadIds ?? [];
+          }
+          if (pendingRefs.length === 0 && (stored.referencedImportedSources?.length ?? 0) > 0) {
+            pendingRefs = (stored.referencedImportedSources ?? []).map((row) => ({
+              sourceId: row.sourceId,
+              filename: row.sourceId,
+              contentSha256: row.expectedSha256,
+            }));
+          }
+        }
+      }
+    } catch {
+      /* pending restore is best-effort; send still uses the live composer payload */
+    }
     if (
       !draft.trim() &&
-      peekPendingImportedUploadIds(preparationId).length === 0 &&
-      peekReferencedImportedSources(preparationId).length === 0
+      pendingUploads.length === 0 &&
+      pendingRefs.length === 0
     ) {
       return { status: "REJECTED", reason: "empty" };
     }
@@ -490,8 +513,6 @@ export default function PreparationPage() {
     setLiveActivityEvents([]);
     setLiveActivityHeadline("Nora prépare une réponse…");
     const text = draft.trim();
-    const pendingUploads = peekPendingImportedUploadIds(preparationId);
-    const pendingRefs = peekReferencedImportedSources(preparationId);
     const turnIdentity = composerTurnIdentity({
       text,
       uploadIds: pendingUploads,
@@ -507,6 +528,21 @@ export default function PreparationPage() {
       };
     }
     const clientTurnKey = messageTurnKeyRef.current.key;
+    const submittedUploads = [...pendingUploads];
+    const submittedRefs = pendingRefs
+      .filter((row) => row.sourceId && row.contentSha256)
+      .map((row) => ({ sourceId: row.sourceId, expectedSha256: row.contentSha256 }));
+    const rememberPrepPending = () => {
+      const pending: ThreadPendingTurn = {
+        content: text,
+        clientTurnKey,
+        clientCommandKey: clientTurnKey,
+        payloadCaptured: true,
+        importedUploadIds: submittedUploads,
+        referencedImportedSources: submittedRefs,
+      };
+      sessionStorage.setItem(prepPendingStorageKey(preparationId), JSON.stringify(pending));
+    };
     // UAT-02 — message joins the sas thread immediately; composer stays until ACK.
     const optimisticId = `local:${clientTurnKey}`;
     setMessages((prev) => {
@@ -550,6 +586,7 @@ export default function PreparationPage() {
       },
     });
     let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
+    rememberPrepPending();
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
@@ -558,8 +595,8 @@ export default function PreparationPage() {
           content: text,
           clientTurnKey,
           correlationKey: clientTurnKey,
-          importedUploadIds: pendingUploads,
-          referencedImportedSources: referencedImportedSourcesPayload(preparationId),
+          importedUploadIds: submittedUploads,
+          referencedImportedSources: submittedRefs,
         }),
       });
       let j: Record<string, unknown> = {};
@@ -573,7 +610,7 @@ export default function PreparationPage() {
         userMessageId?: string | null;
         error?: string;
         errorCategory?: string;
-      });
+      }, res.status);
       if (admission.status === "ADMITTED") {
         messageTurnKeyRef.current = null;
         setDraft("");
@@ -581,8 +618,12 @@ export default function PreparationPage() {
           clearPrepComposerDraft({ pilotId, preparationId });
           draftVersionRef.current = 0;
         }
-        clearPendingImportedUploadIds(preparationId);
-        clearReferencedImportedSources(preparationId);
+        clearAcknowledgedImportedUploads(preparationId, submittedUploads);
+        clearAcknowledgedReferencedSources(
+          preparationId,
+          submittedRefs.map((row) => row.sourceId),
+        );
+        sessionStorage.removeItem(prepPendingStorageKey(preparationId));
         setMessages((j.messages as typeof messages) ?? []);
         setNoraActivity("idle");
         setLiveActivityHeadline("");
@@ -625,6 +666,7 @@ export default function PreparationPage() {
         await reload();
       } else {
         setNoraActivity("error");
+        rememberPrepPending();
         // Keep turn key on network/conflict so retry reuses the same intention.
         const cat = String(j.errorCategory ?? j.error ?? "échec message");
         setStatus(
@@ -635,6 +677,7 @@ export default function PreparationPage() {
       }
     } catch {
       setNoraActivity("error");
+      rememberPrepPending();
       // Keep clientTurnKey — network failure must not mint a new intention.
       setStatus("échec réseau — intention de tour conservée");
     } finally {

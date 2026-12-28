@@ -10,22 +10,62 @@ export type ComposerImportedUpload = {
 
 const pendingByScope = new Map<string, string[]>();
 
-export function setPendingImportedUploadIds(scope: string, ids: string[]) {
+function pendingUploadStorageKey(scope: string) {
+  return `sfia.composer.imported-uploads:v1:${scope}`;
+}
+
+function persistPendingUploadIds(scope: string, ids: string[]) {
   pendingByScope.set(scope, ids);
+  if (typeof sessionStorage === "undefined") return;
+  if (ids.length === 0) sessionStorage.removeItem(pendingUploadStorageKey(scope));
+  else sessionStorage.setItem(pendingUploadStorageKey(scope), JSON.stringify(ids));
+}
+
+export function setPendingImportedUploadIds(scope: string, ids: string[]) {
+  persistPendingUploadIds(scope, ids);
 }
 
 export function takePendingImportedUploadIds(scope: string): string[] {
-  const ids = pendingByScope.get(scope) ?? [];
-  pendingByScope.delete(scope);
+  const ids = peekPendingImportedUploadIds(scope);
+  persistPendingUploadIds(scope, []);
   return ids;
 }
 
 export function clearPendingImportedUploadIds(scope: string) {
-  pendingByScope.delete(scope);
+  persistPendingUploadIds(scope, []);
 }
 
 export function peekPendingImportedUploadIds(scope: string): string[] {
-  return pendingByScope.get(scope) ?? [];
+  const memory = pendingByScope.get(scope);
+  if (memory) return memory;
+  if (typeof sessionStorage === "undefined") return [];
+  try {
+    const raw = sessionStorage.getItem(pendingUploadStorageKey(scope));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const kept = parsed.filter((id): id is string => typeof id === "string" && Boolean(id.trim()));
+    pendingByScope.set(scope, kept);
+    return kept;
+  } catch {
+    return [];
+  }
+}
+
+export function clearAcknowledgedImportedUploads(scope: string, acknowledgedIds: string[]) {
+  const acked = new Set(acknowledgedIds);
+  persistPendingUploadIds(
+    scope,
+    peekPendingImportedUploadIds(scope).filter((id) => !acked.has(id)),
+  );
+}
+
+export function clearAcknowledgedReferencedSources(scope: string, acknowledgedSourceIds: string[]) {
+  const acked = new Set(acknowledgedSourceIds);
+  writeReferencedImportedSources(
+    scope,
+    readReferencedImportedSources(scope).filter((row) => !acked.has(row.sourceId)),
+  );
 }
 
 export function composerScopeKey(preparationId?: string, projectId?: string) {
@@ -50,8 +90,15 @@ export function admissionFromHttpResponse(
     error?: string;
     errorCategory?: string;
   } | null,
+  httpStatus?: number,
 ): ComposerAdmissionResult {
   if (!ok) {
+    if (typeof httpStatus === "number" && httpStatus >= 500) {
+      return {
+        status: "UNKNOWN",
+        reason: body?.errorCategory ?? body?.error ?? "admission incertaine",
+      };
+    }
     return {
       status: "REJECTED",
       reason: body?.errorCategory ?? body?.error ?? "admission refusée",
@@ -63,6 +110,10 @@ export function admissionFromHttpResponse(
     return { status: "ADMITTED", userMessageId, turnCommandId };
   }
   return { status: "UNKNOWN", reason: "admission non confirmée" };
+}
+
+export function prepPendingStorageKey(preparationId: string) {
+  return `sfia.prep.pending:${preparationId}`;
 }
 
 export type ComposerReferencedImportedSource = {

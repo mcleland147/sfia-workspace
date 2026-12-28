@@ -117,7 +117,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         ? {
             status: "ADMITTED",
             userMessageId: result.userMessageId,
-            turnCommandId: result.operationId ?? null,
+            turnCommandId: result.turnCommandId ?? null,
           }
         : { status: "UNKNOWN", userMessageId: null, turnCommandId: null },
       requestId,

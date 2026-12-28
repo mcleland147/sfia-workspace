@@ -551,14 +551,23 @@ describe("E1 functional and cognitive correction", () => {
     expect(linkedMessages.size).toBe(links.length);
 
     await deleteImportedSource(owner, prep.id, a!.id);
+    const replayAfterDelete = await postUserMessageAndNora(owner, prep.id, "Référence seule", {
+      clientTurnKey: replayKey,
+      referencedImportedSources: [{ sourceId: a!.id, expectedSha256: a!.contentSha256 }],
+      generateReply: async () => {
+        throw new Error("replay must not call the provider");
+      },
+    });
+    expect(replayAfterDelete.idempotentReplay).toBe(true);
+    expect(await listImportedSources(owner, prep.id)).toHaveLength(1);
     await expect(
-      postUserMessageAndNora(owner, prep.id, "Référence seule", {
-        clientTurnKey: replayKey,
+      postUserMessageAndNora(owner, prep.id, "Nouvelle référence", {
+        clientTurnKey: newId("turn"),
         referencedImportedSources: [{ sourceId: a!.id, expectedSha256: a!.contentSha256 }],
         generateReply: async (input) =>
           replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
       }),
-    ).rejects.toThrow(/plus disponible|introuvable|conflit|payload/i);
+    ).rejects.toThrow(/plus disponible|introuvable/i);
     expect(projectId).toBeTruthy();
   });
 
@@ -700,5 +709,259 @@ describe("E1 functional and cognitive correction", () => {
       await db.select().from(importedSourceUploads).where(eq(importedSourceUploads.id, staged.uploadId))
     )[0];
     expect(upload?.status).toBe("CONSUMED");
+  });
+
+  it("F12 keeps valid files and text when one upload was refused before admission", async () => {
+    const owner = await pilot("Pilote F12e");
+    const preparation = await openOrCreatePreparation(owner);
+    const sessionId = newId("sess");
+    const valid = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: preparation.id,
+      sessionId,
+      filename: "valide-synthetique.txt",
+      bytes: Buffer.from("Fichier valide.", "utf8"),
+    });
+    const refused = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: preparation.id,
+      sessionId,
+      filename: "refuse-synthetique.exe",
+      bytes: Buffer.from("MZ unsupported", "utf8"),
+    });
+    expect(refused.status).toBe("REFUSED");
+    const turn = await postUserMessageAndNora(owner, preparation.id, "Voici les pièces.", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [valid.uploadId, refused.uploadId],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Accuser", replyDraft: "Pièce valide reçue." })),
+    });
+    expect(turn.status).toBe("COMPLETE");
+    expect(turn.userMessageId).toBeTruthy();
+    const inventory = await listImportedSources(owner, preparation.id);
+    expect(inventory.map((row) => row.originalFilename)).toEqual(["valide-synthetique.txt"]);
+    const links = await db
+      .select()
+      .from(importedSourceMessageLinks)
+      .where(eq(importedSourceMessageLinks.messageId, turn.userMessageId!));
+    expect(links).toHaveLength(1);
+  });
+
+  it("F12 rolls back when an expected source disappears after prevalidation", async () => {
+    const owner = await pilot("Pilote F12f");
+    const { prep } = await seedProject(owner, "Projet F12f");
+    const sessionId = newId("sess");
+    const staged = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: prep.id,
+      sessionId,
+      filename: "disparue-synthetique.txt",
+      bytes: Buffer.from("Source a disparaitre.", "utf8"),
+    });
+    await postUserMessageAndNora(owner, prep.id, "", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [staged.uploadId],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Accuser", replyDraft: "Pièce reçue." })),
+    });
+    await drainImportedSourceJobs();
+    const source = (await listImportedSources(owner, prep.id))[0]!;
+    const failKey = newId("turn");
+    let providerCalled = false;
+    turnRaceHooks.afterReserveBeforeAdmit = async () => {
+      await deleteImportedSource(owner, prep.id, source.id);
+    };
+    try {
+      await expect(
+        postUserMessageAndNora(owner, prep.id, "Référence disparue", {
+          clientTurnKey: failKey,
+          referencedImportedSources: [{ sourceId: source.id, expectedSha256: source.contentSha256 }],
+          generateReply: async (input) => {
+            providerCalled = true;
+            return replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" }));
+          },
+        }),
+      ).rejects.toThrow(/plus disponible|introuvable|rattachement/i);
+    } finally {
+      delete turnRaceHooks.afterReserveBeforeAdmit;
+    }
+    expect(providerCalled).toBe(false);
+    expect(
+      await db
+        .select()
+        .from(conversationTurnCommands)
+        .where(eq(conversationTurnCommands.clientTurnKey, failKey)),
+    ).toHaveLength(0);
+    expect(await db.select().from(messages).where(eq(messages.content, "Référence disparue"))).toHaveLength(0);
+  });
+
+  it("F12 rolls back a multi-source admission after the first association", async () => {
+    const owner = await pilot("Pilote F12g");
+    const { prep } = await seedProject(owner, "Projet F12g");
+    const sessionId = newId("sess");
+    for (const name of ["piece-a.txt", "piece-b.txt"]) {
+      const staged = await stageImportedUpload({
+        pilotId: owner,
+        preparationId: prep.id,
+        sessionId,
+        filename: name,
+        bytes: Buffer.from(`${name} synthetique.`, "utf8"),
+      });
+      await postUserMessageAndNora(owner, prep.id, "", {
+        clientTurnKey: newId("turn"),
+        sessionId,
+        importedUploadIds: [staged.uploadId],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "Accuser", replyDraft: "Pièce reçue." })),
+      });
+    }
+    await drainImportedSourceJobs();
+    const sources = await listImportedSources(owner, prep.id);
+    expect(sources).toHaveLength(2);
+    const failKey = newId("turn");
+    let providerCalled = false;
+    turnRaceHooks.afterFirstImportedSourceAssociation = async () => {
+      throw new Error("INJECTED_AFTER_FIRST_LINK");
+    };
+    try {
+      await expect(
+        postUserMessageAndNora(owner, prep.id, "Deux références", {
+          clientTurnKey: failKey,
+          referencedImportedSources: sources.map((source) => ({
+            sourceId: source.id,
+            expectedSha256: source.contentSha256,
+          })),
+          generateReply: async (input) => {
+            providerCalled = true;
+            return replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" }));
+          },
+        }),
+      ).rejects.toThrow(/INJECTED_AFTER_FIRST_LINK/);
+    } finally {
+      delete turnRaceHooks.afterFirstImportedSourceAssociation;
+    }
+    expect(providerCalled).toBe(false);
+    expect(
+      await db
+        .select()
+        .from(conversationTurnCommands)
+        .where(eq(conversationTurnCommands.clientTurnKey, failKey)),
+    ).toHaveLength(0);
+    expect(await db.select().from(messages).where(eq(messages.content, "Deux références"))).toHaveLength(0);
+    const links = await db
+      .select()
+      .from(importedSourceMessageLinks)
+      .where(eq(importedSourceMessageLinks.sourceId, sources[0]!.id));
+    expect(links.every((row) => row.messageId !== failKey)).toBe(true);
+  });
+
+  it("F12 refuses a consumed upload on a later distinct message", async () => {
+    const owner = await pilot("Pilote F12h");
+    const preparation = await openOrCreatePreparation(owner);
+    const sessionId = newId("sess");
+    const staged = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: preparation.id,
+      sessionId,
+      filename: "consommee-synthetique.txt",
+      bytes: Buffer.from("Deja consommee.", "utf8"),
+    });
+    const first = await postUserMessageAndNora(owner, preparation.id, "", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [staged.uploadId],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Accuser", replyDraft: "Pièce reçue." })),
+    });
+    expect(first.userMessageId).toBeTruthy();
+    await expect(
+      postUserMessageAndNora(owner, preparation.id, "Autre message", {
+        clientTurnKey: newId("turn"),
+        sessionId,
+        importedUploadIds: [staged.uploadId],
+        generateReply: async (input) =>
+          replyFor(input, qualification({ goal: "x", replyDraft: "ne doit pas partir" })),
+      }),
+    ).rejects.toThrow(/autre message|consommée|admissible/i);
+    const links = await db
+      .select()
+      .from(importedSourceMessageLinks)
+      .where(eq(importedSourceMessageLinks.messageId, first.userMessageId!));
+    expect(links).toHaveLength(1);
+  });
+
+  const anticipatedKnowledgeIntent = {
+    id: "acq-inject",
+    capabilityId: "d4.record_knowledge" as const,
+    mode: "REQUEST_EFFECT" as const,
+    summary: "Consigne synthetique",
+    parameters: {
+      knowledgeKind: "ACQUIS" as const,
+      knowledgeStatement: "Les ateliers du projet se tiennent le mardi matin.",
+      epistemic: "limited" as const,
+      supersedesAcquisId: "acq_missing_target",
+    },
+    constraints: [],
+    dependsOn: [],
+    sourceEvidence: [],
+  };
+
+  it("E-ANO-013.a does not present a refused knowledge effect as achieved", async () => {
+    const owner = await pilot("Pilote 013");
+    const { prep, projectId } = await seedProject(owner, "Projet 013");
+    const turn = await postUserMessageAndNora(owner, prep.id, "Consigne cette orientation.", {
+      clientTurnKey: newId("turn"),
+      generateReply: async (input) =>
+        replyFor(
+          input,
+          qualification({
+            goal: "Capitaliser",
+            replyDraft: "L'acquis est enregistré dans le Journal.",
+            intents: [anticipatedKnowledgeIntent],
+          }),
+        ),
+    });
+    const journal = await getJournalProjection(owner, projectId);
+    expect(journal.knowledge.acquis).toHaveLength(0);
+    const effect = (turn.knowledgeEffects ?? [])[0];
+    expect(effect).toBeTruthy();
+    expect(["AVAILABLE", "APPLIED", "CREATED", "UPDATED", "OK", "SUCCESS", "COMPLETED"]).not.toContain(
+      String(effect?.status ?? "").toUpperCase(),
+    );
+    if (turn.status === "COMPLETE") {
+      expect(turn.turnProjection?.restitutionPending).not.toBe(true);
+    } else {
+      expect(turn.turnProjection?.restitutionPending).toBe(true);
+    }
+    expect(turn.turnCommandId).toBeTruthy();
+    expect(turn.turnCommandId).not.toBe(turn.operationId);
+  });
+
+  it("E-ANO-013.a keeps restitution pending when continuation fails after a refused effect", async () => {
+    process.env.STUDIO_NORA_FACTS_CONTINUE = "fail";
+    try {
+      const owner = await pilot("Pilote 013b");
+      const { prep, projectId } = await seedProject(owner, "Projet 013b");
+      const turn = await postUserMessageAndNora(owner, prep.id, "Consigne cette orientation.", {
+        clientTurnKey: newId("turn"),
+        generateReply: async (input) =>
+          replyFor(
+            input,
+            qualification({
+              goal: "Capitaliser",
+              replyDraft: "L'acquis est enregistré dans le Journal.",
+              intents: [anticipatedKnowledgeIntent],
+            }),
+          ),
+      });
+      const journal = await getJournalProjection(owner, projectId);
+      expect(journal.knowledge.acquis).toHaveLength(0);
+      expect(turn.turnProjection?.restitutionPending).toBe(true);
+      expect(turn.status).not.toBe("COMPLETE");
+    } finally {
+      delete process.env.STUDIO_NORA_FACTS_CONTINUE;
+    }
   });
 });

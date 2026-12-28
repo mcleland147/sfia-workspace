@@ -1822,6 +1822,7 @@ export async function postUserMessageAndNora(
   let resolvedReferences: Awaited<
     ReturnType<typeof import("@/domains/imported-sources/turn-binding").resolveReferencedImportedSources>
   > = [];
+  const existingTurn = await lookupTurnIdentityByClientKey(pilotId, preparationId, clientTurnKey);
   if (importedUploadIds.length > 0) {
     if (!opts?.sessionId) throw new StudioError("INVALID_REQUEST", "Session requise pour les pièces jointes.");
     const imported = await import("@/domains/imported-sources/service");
@@ -1840,19 +1841,28 @@ export async function postUserMessageAndNora(
       throw new StudioError("INVALID_REQUEST", "Aucun fichier admissible.");
     }
   }
+  let submittedReferenceBinding = "";
   if (referencedImportedSources.length > 0) {
     const binding = await import("@/domains/imported-sources/turn-binding");
-    resolvedReferences = await binding.resolveReferencedImportedSources({
-      pilotId,
-      preparationId,
-      projectId: ctx.project?.id ?? null,
-      refs: referencedImportedSources,
-    });
+    submittedReferenceBinding = binding.referencedSourcesBindingFromDto(referencedImportedSources);
+    try {
+      resolvedReferences = await binding.resolveReferencedImportedSources({
+        pilotId,
+        preparationId,
+        projectId: ctx.project?.id ?? null,
+        refs: referencedImportedSources,
+      });
+    } catch (error) {
+      if (!existingTurn.found) throw error;
+      // Compatible replay after a later deletion must not resurrect the source
+      // and must not require the live row to recompute the original fingerprint.
+      resolvedReferences = [];
+    }
   }
   const importBinding = resolvedUploads?.binding ?? "";
   const referenceBinding = resolvedReferences.length
     ? (await import("@/domains/imported-sources/turn-binding")).referencedSourcesBinding(resolvedReferences)
-    : "";
+    : submittedReferenceBinding;
   const turnBinding = [selectionBinding, importBinding, referenceBinding].filter(Boolean).join("|") || undefined;
 
   const reserved = await reserveTurnCommand({
@@ -1862,17 +1872,29 @@ export async function postUserMessageAndNora(
     content,
     binding: turnBinding,
     admitInTx: async (tx, current) => {
-      if (!current.userMessageId) return;
+      if (!current.userMessageId) {
+        throw new StudioError("CONFLICT", "L'admission du message n'a pas pu être confirmée.");
+      }
+      if (current.kind === "replay") {
+        // Reservation and source admission committed together. Replay must not
+        // re-admit, re-import, or resurrect a source deleted after the original turn.
+        return;
+      }
       if (resolvedUploads) {
         const imported = await import("@/domains/imported-sources/service");
-        await imported.admitImportedSourcesInTurn({
-          pilotId,
-          preparationId,
-          projectId: ctx.project?.id ?? null,
-          messageId: current.userMessageId,
-          uploads: [...resolvedUploads.admitted, ...resolvedUploads.replayable],
-          executor: tx,
-        });
+        const expectedUploads = [...resolvedUploads.admitted, ...resolvedUploads.replayable];
+        if (expectedUploads.length > 0) {
+          await imported.admitImportedSourcesInTurn({
+            pilotId,
+            preparationId,
+            projectId: ctx.project?.id ?? null,
+            messageId: current.userMessageId,
+            uploads: expectedUploads,
+            executor: tx,
+            failClosed: true,
+            afterEachAssociation: turnRaceHooks.afterFirstImportedSourceAssociation,
+          });
+        }
       }
       if (resolvedReferences.length > 0) {
         const binding = await import("@/domains/imported-sources/turn-binding");
@@ -1883,6 +1905,7 @@ export async function postUserMessageAndNora(
           messageId: current.userMessageId,
           sources: resolvedReferences,
           executor: tx,
+          afterEachLink: turnRaceHooks.afterFirstImportedSourceAssociation,
         });
       }
     },
@@ -1921,6 +1944,7 @@ export async function postUserMessageAndNora(
         return presentReplay({
           ...parsed,
           operationId: reserved.operationId,
+          turnCommandId: parsed.turnCommandId ?? reserved.commandId,
           requestId,
           idempotentReplay: true,
           // Preserve factual decision flag from the stored terminal payload.
@@ -1994,6 +2018,7 @@ export async function postUserMessageAndNora(
         : null;
       return presentReplay({
         operationId: reserved.operationId,
+        turnCommandId: reserved.commandId,
         requestId,
         status: reserved.status,
         preparedContract: recoveredContract
@@ -2043,6 +2068,7 @@ export async function postUserMessageAndNora(
     return presentReplay(
       {
         operationId: reserved.operationId,
+        turnCommandId: reserved.commandId,
         requestId,
         status: reserved.status,
         idempotentReplay: true,
@@ -6454,6 +6480,11 @@ export async function postUserMessageAndNora(
         } else {
           continueFailedAfterEffect = true;
           restitutionPending = true;
+          if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
+            // Keep Nora's analysis, but do not let an unconfirmed primary claim
+            // stand as the completed restitution of a refused, failed, or incomplete effect.
+            assistantBody = (qualification.replyDraft || reply.content || assistantBody).trim();
+          }
         }
         if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
           const persisted = await markCognitiveUsageReconciliation({
@@ -6529,6 +6560,15 @@ export async function postUserMessageAndNora(
 
   // Lost ownership ⇒ never claim COMPLETE even if reply looked complete.
   if (ownershipLostBeforeD4) {
+    turnStatus = "UNKNOWN";
+  }
+
+  if (
+    !ownershipLostBeforeD4 &&
+    restitutionPending &&
+    restitutionStance.continuationStillRequired &&
+    !restitutionStance.keepPrimaryWithoutContinuation
+  ) {
     turnStatus = "UNKNOWN";
   }
 

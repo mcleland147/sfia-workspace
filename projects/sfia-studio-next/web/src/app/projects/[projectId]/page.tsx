@@ -7,8 +7,8 @@ import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpe
 import { NoraConversation } from "@/components/figma/NoraConversation";
 import {
   peekPendingImportedUploadIds,
-  clearPendingImportedUploadIds,
-  clearReferencedImportedSources,
+  clearAcknowledgedImportedUploads,
+  clearAcknowledgedReferencedSources,
   composerTurnIdentity,
   peekReferencedImportedSources,
   referencedImportedSourcesPayload,
@@ -91,6 +91,7 @@ import {
   classifyTurnLookup,
   recoverOrphanPendingFromMessages,
   SESSION_RECONNECT_STATUS,
+  pendingReplayBody,
   shouldClearThreadPending,
   shouldRememberPendingOnSendHttpError,
   type ThreadPendingTurn,
@@ -2217,6 +2218,13 @@ export default function ProjectPage() {
     setStatus(`Nora ${String(input.noraMode ?? "durable")} · ${status}`);
     setPilotageStatus(formatPilotageEffect(input.effect, false));
     const pendingCleared = applyClearFromResponse(status, input.effect);
+    if (pendingCleared && preparationId) {
+      clearAcknowledgedImportedUploads(preparationId, input.pending.importedUploadIds ?? []);
+      clearAcknowledgedReferencedSources(
+        preparationId,
+        (input.pending.referencedImportedSources ?? []).map((row) => row.sourceId),
+      );
+    }
     if (!pendingCleared) {
       // Métier UNKNOWN or non-terminal — keep pending; honest copy.
       if (input.effect?.attempted === true) {
@@ -2444,16 +2452,22 @@ export default function ProjectPage() {
 
       // 3) Turn not found or lookup failed — idempotent POST replay (same clientTurnKey).
       // Terminal replay never invokes OpenAI; used for ACK/hydration gaps only.
+      const replayBody = pendingReplayBody(pending);
+      if (!replayBody) {
+        setChoiceFrozen(true);
+        setNoraActivity("error");
+        setStatus(
+          "Le payload documentaire de cette tentative n'est plus récupérable. Aucun rejeu texte seul n'a été fait. Conservez ou renvoyez explicitement les pièces.",
+        );
+        return;
+      }
       setPilotageStatus(
         `Tour introuvable ou non terminal — reprise idempotente de la même clé (${pending.clientTurnKey.slice(0, 18)}…)`,
       );
       const retry = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          content: pending.content,
-          clientTurnKey: pending.clientTurnKey,
-        }),
+        body: JSON.stringify(replayBody),
       });
       const j = (await retry.json().catch(() => ({}))) as Record<string, unknown>;
       if (retry.ok) {
@@ -3385,11 +3399,29 @@ export default function ProjectPage() {
     }
     const clientTurnKey = messageTurnKeyRef.current.key;
     const clientCommandKey = conversationalClientCommandKey(clientTurnKey);
+    const submittedUploads = [...pendingUploads];
+    const submittedRefs = referencedImportedSourcesPayload(preparationId);
+    const submittedFocus = documentFocusRef.current;
+    const submittedAttachment = dossierAttachment?.attemptId
+      ? {
+          attemptId: dossierAttachment.attemptId,
+          observedSnapshotRef: dossierAttachment.snapshotRef ?? null,
+          observedQualificationId: dossierAttachment.qualificationId ?? null,
+        }
+      : null;
     const buildPending = (): ThreadPendingTurn => ({
       content: text,
       clientTurnKey,
       clientCommandKey,
       ...pendingMeta,
+      payloadCaptured: true,
+      importedUploadIds: submittedUploads,
+      referencedImportedSources: submittedRefs,
+      unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey ?? null,
+      forceNewCognitiveWork: opts?.forceNewCognitiveWork === true,
+      cognitiveWorkId: opts?.cognitiveWorkId ?? null,
+      realizationAttachment: submittedAttachment,
+      documentFocus: submittedFocus,
     });
     // One follower owns the read. A terminal request is queued, never dropped.
     let knownTurnCommandId: string | null = null;
@@ -3465,23 +3497,13 @@ export default function ProjectPage() {
         body: JSON.stringify({
           content: text,
           clientTurnKey,
-          importedUploadIds: pendingUploads,
-          referencedImportedSources: referencedImportedSourcesPayload(preparationId),
+          importedUploadIds: submittedUploads,
+          referencedImportedSources: submittedRefs,
           unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey,
           ...(opts?.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
           ...(opts?.cognitiveWorkId ? { cognitiveWorkId: opts.cognitiveWorkId } : {}),
-          ...(dossierAttachment?.attemptId
-            ? {
-                realizationAttachment: {
-                  attemptId: dossierAttachment.attemptId,
-                  observedSnapshotRef: dossierAttachment.snapshotRef ?? null,
-                  observedQualificationId: dossierAttachment.qualificationId ?? null,
-                },
-              }
-            : {}),
-          ...(documentFocusRef.current
-            ? { documentFocus: documentFocusRef.current }
-            : {}),
+          ...(submittedAttachment ? { realizationAttachment: submittedAttachment } : {}),
+          ...(submittedFocus ? { documentFocus: submittedFocus } : {}),
         }),
       });
       let j: Record<string, unknown> = {};
@@ -3495,10 +3517,13 @@ export default function ProjectPage() {
         userMessageId?: string | null;
         error?: string;
         errorCategory?: string;
-      });
+      }, res.status);
       if (admission.status === "ADMITTED") {
-        clearPendingImportedUploadIds(preparationId);
-        clearReferencedImportedSources(preparationId);
+        clearAcknowledgedImportedUploads(preparationId, submittedUploads);
+        clearAcknowledgedReferencedSources(
+          preparationId,
+          submittedRefs.map((row) => row.sourceId),
+        );
       }
       if (res.ok && turnGen < lastAppliedTurnGenRef.current) {
         // An older response arrived after a newer turn was painted.

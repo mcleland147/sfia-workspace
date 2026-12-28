@@ -149,6 +149,8 @@ export const turnRaceHooks: {
   afterGenerateBeforeEffects?: () => Promise<void>;
   /** Test-only: runs inside the reservation TX after the user message exists, before source admission. */
   afterReserveBeforeAdmit?: () => Promise<void>;
+  /** Test-only: runs inside the reservation TX after the first expected source association. */
+  afterFirstImportedSourceAssociation?: () => Promise<void>;
   beforeD4Effect?: () => Promise<void>;
   beforeTerminalCommit?: () => Promise<void>;
   /**

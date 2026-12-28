@@ -86,7 +86,13 @@ function uniqueRefs(refs: TurnImportedSourceRef[]): TurnImportedSourceRef[] {
 
 export function referencedSourcesBinding(sources: ReferencedImportedSource[]): string {
   if (sources.length === 0) return "";
-  return `refs:${sources.map((source) => `${source.sourceId}:${source.contentSha256}`).join(",")}`;
+  return `refs:${sources.map((source) => `${source.sourceId}:${source.contentSha256.toLowerCase()}`).join(",")}`;
+}
+
+export function referencedSourcesBindingFromDto(refs: TurnImportedSourceRef[]): string {
+  const unique = uniqueRefs(refs);
+  if (unique.length === 0) return "";
+  return `refs:${unique.map((ref) => `${ref.sourceId}:${ref.expectedSha256}`).join(",")}`;
 }
 
 export function formatImportedSourceReceiptLine(source: {
@@ -209,6 +215,7 @@ export async function linkExistingImportedSourcesToMessage(input: {
   messageId: string;
   sources: ReferencedImportedSource[];
   executor?: QueryExecutor;
+  afterEachLink?: () => Promise<void>;
 }): Promise<void> {
   if (input.sources.length === 0) return;
   const link = async (tx: QueryExecutor) => {
@@ -235,8 +242,12 @@ export async function linkExistingImportedSourcesToMessage(input: {
       .where(eq(importedSourceMessageLinks.messageId, input.messageId));
     const linked = new Set(existing.map((row) => row.sourceId));
     let ordinal = existing.reduce((max, row) => Math.max(max, row.ordinal), -1) + 1;
+    let associated = 0;
     for (const source of fresh) {
-      if (linked.has(source.sourceId)) continue;
+      if (linked.has(source.sourceId)) {
+        associated += 1;
+        continue;
+      }
       await tx.insert(importedSourceMessageLinks).values({
         messageId: input.messageId,
         sourceId: source.sourceId,
@@ -244,6 +255,11 @@ export async function linkExistingImportedSourcesToMessage(input: {
       });
       linked.add(source.sourceId);
       ordinal += 1;
+      associated += 1;
+      if (associated === 1 && input.afterEachLink) await input.afterEachLink();
+    }
+    if (associated !== fresh.length) {
+      throw new StudioError("CONFLICT", "Le rattachement des pièces n'a pas pu être confirmé.");
     }
   };
   if (input.executor) {

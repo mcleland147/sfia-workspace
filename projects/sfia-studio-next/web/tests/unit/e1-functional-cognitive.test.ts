@@ -5,6 +5,7 @@ import {
 } from "@/domains/conversation/mission-continuity";
 import { normalizeReferencedImportedSourceDto } from "@/domains/imported-sources/turn-binding";
 import { admissionFromHttpResponse } from "@/components/figma/imported-source-client";
+import { pendingReplayBody } from "@/domains/pilotage/thread-recovery";
 import { extractKnowledgeProposals } from "@/domains/conversation/semantic-qualification";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
 import {
@@ -145,8 +146,36 @@ describe("E1 functional and cognitive correction (DET)", () => {
     expect(admissionFromHttpResponse(true, { admission: { status: "ADMITTED", userMessageId: "msg_1" } }).status).toBe(
       "ADMITTED",
     );
-    expect(admissionFromHttpResponse(false, { errorCategory: "CONFLICT" }).status).toBe("REJECTED");
+    expect(admissionFromHttpResponse(false, { errorCategory: "CONFLICT" }, 409).status).toBe("REJECTED");
+    expect(admissionFromHttpResponse(false, { errorCategory: "DEPENDENCY_UNAVAILABLE" }, 500).status).toBe(
+      "UNKNOWN",
+    );
     expect(admissionFromHttpResponse(true, { status: "COMPLETE" } as never).status).toBe("UNKNOWN");
+  });
+
+  it("never replays a pending documentary send as text-only when the payload was not captured", () => {
+    expect(
+      pendingReplayBody({
+        content: "Lis la note",
+        clientTurnKey: "turn-legacy",
+        clientCommandKey: "conv-auth:turn-legacy",
+      }),
+    ).toBeNull();
+    expect(
+      pendingReplayBody({
+        content: "Lis la note",
+        clientTurnKey: "turn-1",
+        clientCommandKey: "conv-auth:turn-1",
+        payloadCaptured: true,
+        importedUploadIds: ["upl_1"],
+        referencedImportedSources: [{ sourceId: "src_1", expectedSha256: "a".repeat(64) }],
+      }),
+    ).toEqual({
+      content: "Lis la note",
+      clientTurnKey: "turn-1",
+      importedUploadIds: ["upl_1"],
+      referencedImportedSources: [{ sourceId: "src_1", expectedSha256: "a".repeat(64) }],
+    });
   });
 
   it("labels an attested imported-source reading by filename", () => {
