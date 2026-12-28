@@ -960,6 +960,12 @@ describe("E1 functional and cognitive correction", () => {
       expect(journal.knowledge.acquis).toHaveLength(0);
       expect(turn.turnProjection?.restitutionPending).toBe(true);
       expect(turn.status).not.toBe("COMPLETE");
+      const assistant = (
+        await db.select().from(messages).where(eq(messages.id, turn.assistantMessageId ?? ""))
+      )[0];
+      expect(assistant?.content ?? "").not.toMatch(/enregistré dans le Journal/i);
+      expect(assistant?.content ?? "").toMatch(/échec|refusé|non exécuté|à confirmer|partiel/i);
+      expect(turn.turnProjection?.applicativeFacts ?? "").toMatch(/échec|refusé|non exécuté|à confirmer|partiel/i);
     } finally {
       delete process.env.STUDIO_NORA_FACTS_CONTINUE;
     }

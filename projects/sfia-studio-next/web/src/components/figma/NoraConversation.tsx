@@ -297,6 +297,7 @@ export function NoraConversation(props: {
                         >
                           {source.filename}
                         </a>
+                        <span>{source.family === "IMAGE" ? "Image" : "Document"}</span>
                         <span>{source.userStatusLabel}</span>
                       </li>
                     ))}
@@ -386,9 +387,18 @@ export function NoraConversation(props: {
               ) : null}
               {proj?.restitutionPending ? (
                 <div className="fig-alert" role="status" data-testid="nora-restitution-pending">
-                  {proj.contractPreparation?.recorded
-                    ? `Contrat enregistré${proj.contractPreparation.version != null ? `, version ${proj.contractPreparation.version}` : ""}${proj.contractPreparation.title ? ` — ${proj.contractPreparation.title}` : ""}. La réponse de Nora n'a pas intégré ce résultat.`
-                    : "La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange."}
+                  <p>Restitution incomplète. Les faits applicatifs ci-dessous font autorité.</p>
+                  {proj.applicativeFacts ? (
+                    <pre className="whitespace-pre-wrap" data-testid="nora-applicative-facts">
+                      {proj.applicativeFacts}
+                    </pre>
+                  ) : proj.contractPreparation?.recorded ? (
+                    <p>
+                      {`Contrat enregistré${proj.contractPreparation.version != null ? `, version ${proj.contractPreparation.version}` : ""}${proj.contractPreparation.title ? ` — ${proj.contractPreparation.title}` : ""}.`}
+                    </p>
+                  ) : (
+                    <p>Le résultat réel de l&apos;opération n&apos;a pas pu être reformulé par Nora.</p>
+                  )}
                 </div>
               ) : null}
               </Fragment>

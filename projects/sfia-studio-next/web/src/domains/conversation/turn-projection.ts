@@ -126,6 +126,8 @@ export type TurnProjection = {
    * The conversational body, if any, is her earlier text. Not a second reply.
    */
   restitutionPending?: boolean;
+  /** Owner facts shown when cognitive continuation did not complete. */
+  applicativeFacts?: string | null;
   /**
    * Owner result of a bilan effect, shown with the terminal reply.
    * Absent until that reply exists. Not a rewrite of Nora's prose.
@@ -182,6 +184,7 @@ export function buildTurnProjection(input: {
   /** Set only by the server for a technical attachment recovery. */
   attachmentRecovery?: boolean;
   restitutionPending?: boolean;
+  applicativeFacts?: string | null;
 }): TurnProjection {
   const choices: TurnChoice[] = [];
   const seen = new Set<string>();
@@ -259,6 +262,7 @@ export function buildTurnProjection(input: {
     ...(visualComposition ? { visualComposition } : {}),
     ...(input.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
     ...(input.restitutionPending === true ? { restitutionPending: true } : {}),
+    ...(input.applicativeFacts?.trim() ? { applicativeFacts: input.applicativeFacts.trim() } : {}),
   };
 }
 
@@ -292,6 +296,9 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
     ...(visualComposition ? { visualComposition } : {}),
     ...(o.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
     ...(o.restitutionPending === true ? { restitutionPending: true } : {}),
+    ...(typeof o.applicativeFacts === "string" && o.applicativeFacts.trim()
+      ? { applicativeFacts: o.applicativeFacts.trim() }
+      : {}),
     ...(typeof o.activityStartedAt === "string" ? { activityStartedAt: o.activityStartedAt } : {}),
     ...(typeof o.activityClosedAt === "string" ? { activityClosedAt: o.activityClosedAt } : {}),
     ...parseContractPreparation(o.contractPreparation),

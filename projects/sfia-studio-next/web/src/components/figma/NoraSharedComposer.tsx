@@ -14,6 +14,8 @@ import {
 } from "@/components/figma/ComposerDictationControl";
 import {
   composerScopeKey,
+  persistComposerUploads,
+  readComposerUploads,
   readReferencedImportedSources,
   setPendingImportedUploadIds,
   writeReferencedImportedSources,
@@ -59,7 +61,9 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
   const [imeComposing, setImeComposing] = useState(false);
   const [dictationActive, setDictationActive] = useState(false);
   const [dictationErrorSlot, setDictationErrorSlot] = useState<HTMLDivElement | null>(null);
-  const [uploads, setUploads] = useState<ComposerImportedUpload[]>([]);
+  const [uploads, setUploads] = useState<ComposerImportedUpload[]>(() =>
+    readComposerUploads(composerScopeKey(props.preparationId, props.projectId)),
+  );
   const [referencedSources, setReferencedSources] = useState<ComposerReferencedImportedSource[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const scopeKey = composerScopeKey(props.preparationId, props.projectId);
@@ -86,11 +90,22 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
   }, [props.draft]);
 
   useEffect(() => {
-    const sync = () => setReferencedSources(readReferencedImportedSources(scopeKey));
+    const sync = () => {
+      setReferencedSources(readReferencedImportedSources(scopeKey));
+      setUploads(readComposerUploads(scopeKey));
+    };
     sync();
     window.addEventListener("sfia-reference-imported-source", sync);
-    return () => window.removeEventListener("sfia-reference-imported-source", sync);
+    window.addEventListener("sfia-restore-composer-payload", sync);
+    return () => {
+      window.removeEventListener("sfia-reference-imported-source", sync);
+      window.removeEventListener("sfia-restore-composer-payload", sync);
+    };
   }, [scopeKey]);
+
+  useEffect(() => {
+    persistComposerUploads(scopeKey, uploads);
+  }, [scopeKey, uploads]);
 
   const placeholder =
     props.placeholder ??
@@ -171,9 +186,14 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       const admission = await props.onSend();
       if (!admission || admission.status !== "ADMITTED") {
         setReferencedSources(readReferencedImportedSources(scopeKey));
+        setUploads(readComposerUploads(scopeKey));
         return;
       }
-      setUploads((prev) => prev.filter((item) => item.status !== "staged"));
+      setUploads((prev) => {
+        const next = prev.filter((item) => item.status !== "staged");
+        persistComposerUploads(scopeKey, next);
+        return next;
+      });
       setReferencedSources(readReferencedImportedSources(scopeKey));
     } catch {
       /* keep staged files and draft after a recoverable send failure */
@@ -311,7 +331,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           {referencedSources.map((item) => (
             <li key={item.sourceId} data-status="referenced">
               <span>{item.filename}</span>
-              <span>Pièce existante</span>
+              <span>Document · pièce existante</span>
               <button
                 type="button"
                 onClick={() => {
@@ -321,7 +341,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
                 }}
                 aria-label={`Retirer ${item.filename}`}
               >
-                Retirer
+                ×
               </button>
             </li>
           ))}
@@ -332,13 +352,23 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           {uploads.map((item) => (
             <li key={item.localId} data-status={item.status}>
               <span>{item.filename}</span>
-              <span>{item.status === "uploading" ? "Envoi…" : item.message || item.family || item.status}</span>
+              <span>
+                {item.family === "IMAGE" ? "Image" : "Document"}
+                {" · "}
+                {item.status === "uploading"
+                  ? "Envoi…"
+                  : item.status === "refused"
+                    ? item.message || "Refusé"
+                    : item.status === "error"
+                      ? item.message || "Échec"
+                      : item.message || item.family || "Prêt"}
+              </span>
               <button
                 type="button"
                 onClick={() => void removeUpload(item)}
                 aria-label={`Retirer ${item.filename}`}
               >
-                Retirer
+                ×
               </button>
             </li>
           ))}

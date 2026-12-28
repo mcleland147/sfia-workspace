@@ -3,6 +3,12 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Macro-lot correctif E1 UX/UI (28/12/2026)
+
+- Après rechargement, le SAS et Travail restaurent le payload capturé, la clé de tour, les uploads et les références avec leurs empreintes. Un brouillon différent n'est pas substitué au tour soumis. Le rejeu HTTP n'envoie que `sourceId` et `expectedSha256`.
+- Si la continuation cognitive échoue alors qu'un effet n'est pas confirmé, le corps visible reprend les faits applicatifs du propriétaire. `restitutionPending` reste vrai et le tour n'est pas COMPLETE. Les faits restent consultables après rechargement via la projection du tour.
+- La bibliothèque projet distingue l'état fermé pleine largeur et l'état ouvert liste/visionneuse. PDF, image, Markdown et texte ont un rendu adapté. Word, tableur et présentation affichent « Aperçu non disponible » avec téléchargement de l'original. La suppression durable demande une confirmation. « Échanger avec Nora » revient au Travail, conserve le brouillon et référence la source sans envoi automatique.
+
 ## Consolidation technique finale E1 (28/12/2026)
 
 - Le pending de reprise conserve le payload soumis : texte, `clientTurnKey`, uploads, références et empreintes SHA-256, ainsi que les autres paramètres applicatifs du tour. Un pending ancien sans payload capturé n'est jamais rejoué en texte seul.

@@ -184,6 +184,7 @@ import {
 import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
 import {
   applicativeFactsForNora,
+  pilotFacingApplicativeFacts,
   ownerRestitutionStance,
   cognitiveContinueFromFacts,
   isPublicationPathClarificationResume,
@@ -6481,9 +6482,29 @@ export async function postUserMessageAndNora(
           continueFailedAfterEffect = true;
           restitutionPending = true;
           if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
-            // Keep Nora's analysis, but do not let an unconfirmed primary claim
-            // stand as the completed restitution of a refused, failed, or incomplete effect.
-            assistantBody = (qualification.replyDraft || reply.content || assistantBody).trim();
+            const visibleFacts = pilotFacingApplicativeFacts({
+              document: documentSave
+                ? {
+                    act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                    status: documentSave.status,
+                    documentId: documentSave.documentId ?? null,
+                    revisionId: documentSave.revisionId ?? null,
+                    revisionNumber: documentSave.revisionNumber ?? null,
+                    reason: documentSave.reason ?? null,
+                    idempotentReplay: documentSave.idempotentReplay ?? null,
+                  }
+                : documentEffectForAck,
+              pilotage: pilotageEffectRecords,
+              knowledge: knowledgeEffectRecords,
+              publication: publicationEffectView,
+              publicationRecognizedWithoutAttempt:
+                Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+              contract: contractPreparation,
+              activityMissed: activityMissedCount,
+            }).trim();
+            if (visibleFacts) {
+              assistantBody = visibleFacts;
+            }
           }
         }
         if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
@@ -6511,6 +6532,29 @@ export async function postUserMessageAndNora(
       } catch {
         continueFailedAfterEffect = true;
         restitutionPending = true;
+        if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
+          const visibleFacts = pilotFacingApplicativeFacts({
+            document: documentSave
+              ? {
+                  act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                  status: documentSave.status,
+                  documentId: documentSave.documentId ?? null,
+                  revisionId: documentSave.revisionId ?? null,
+                  revisionNumber: documentSave.revisionNumber ?? null,
+                  reason: documentSave.reason ?? null,
+                  idempotentReplay: documentSave.idempotentReplay ?? null,
+                }
+              : documentEffectForAck,
+            pilotage: pilotageEffectRecords,
+            knowledge: knowledgeEffectRecords,
+            publication: publicationEffectView,
+            publicationRecognizedWithoutAttempt:
+              Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+            contract: contractPreparation,
+            activityMissed: activityMissedCount,
+          }).trim();
+          if (visibleFacts) assistantBody = visibleFacts;
+        }
       }
     } else {
       continueFailedAfterEffect = true;
@@ -6703,6 +6747,28 @@ export async function postUserMessageAndNora(
       documentSave,
       visualComposition: qualification.visualComposition,
       restitutionPending,
+      applicativeFacts: restitutionPending
+        ? pilotFacingApplicativeFacts({
+            document: documentSave
+              ? {
+                  act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                  status: documentSave.status,
+                  documentId: documentSave.documentId ?? null,
+                  revisionId: documentSave.revisionId ?? null,
+                  revisionNumber: documentSave.revisionNumber ?? null,
+                  reason: documentSave.reason ?? null,
+                  idempotentReplay: documentSave.idempotentReplay ?? null,
+                }
+              : documentEffectForAck,
+            pilotage: pilotageEffectRecords,
+            knowledge: knowledgeEffectRecords,
+            publication: publicationEffectView,
+            publicationRecognizedWithoutAttempt:
+              Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+            contract: contractPreparation,
+            activityMissed: activityMissedCount,
+          })
+        : null,
     }),
     },
     realizationSelection: selectionBinding || null,

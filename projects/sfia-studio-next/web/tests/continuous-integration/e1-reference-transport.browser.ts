@@ -405,6 +405,61 @@ test("F10 replays the real Travail recovery path with the original documentary p
     .toBeGreaterThan(1);
 });
 
+test("F10 restores the Travail documentary turn after reload and replays the same key", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const seeded = await seedTravailReference(page, "note-travail-reload.txt");
+  await page.getByTestId("thread-draft").fill("Relis après rechargement Travail");
+  await page.route(`**/api/preparations/${seeded.preparation.id}/messages`, async (route) => {
+    if (route.request().method() === "POST") {
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+  const firstPromise = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" &&
+      request.url().includes(`/api/preparations/${seeded.preparation.id}/messages`),
+  );
+  await page.getByTestId("thread-send").click();
+  const first = await firstPromise;
+  const firstPayload = first.postDataJSON() as { clientTurnKey?: string };
+  await expect(page.getByTestId("thread-reconcile-pending")).toBeVisible({ timeout: 20_000 });
+  await page.unroute(`**/api/preparations/${seeded.preparation.id}/messages`);
+  await page.reload();
+  await expect(page.getByTestId("thread-reconcile-pending")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("thread-draft")).toHaveValue("Relis après rechargement Travail");
+  await expect(page.getByTestId("composer-referenced-sources")).toContainText("note-travail-reload.txt");
+  const replayPromise = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" &&
+      request.url().includes(`/api/preparations/${seeded.preparation.id}/messages`),
+  );
+  await page.getByTestId("thread-reconcile-pending").click();
+  const replay = await replayPromise;
+  const payload = replay.postDataJSON() as {
+    content?: string;
+    clientTurnKey?: string;
+    referencedImportedSources?: Array<{ sourceId?: string; expectedSha256?: string }>;
+  };
+  expect(payload.clientTurnKey).toBe(firstPayload.clientTurnKey);
+  expect(payload.content).toBe("Relis après rechargement Travail");
+  expect(payload.referencedImportedSources).toEqual([
+    { sourceId: seeded.source.id, expectedSha256: seeded.source.contentSha256 },
+  ]);
+  await expect
+    .poll(async () => {
+      const links = await db
+        .select()
+        .from(importedSourceMessageLinks)
+        .where(eq(importedSourceMessageLinks.sourceId, seeded.source.id));
+      return links.length;
+    })
+    .toBeGreaterThan(1);
+});
+
 test("F10 reconciles a lost ACK after admission without dropping the source link", async ({ page }) => {
   test.setTimeout(120_000);
   const seeded = await seedTravailReference(page, "note-ack-perdu.txt");
@@ -517,4 +572,193 @@ test("F10 retries a preparation send with the original documentary payload", asy
   expect(payload.referencedImportedSources).toEqual([
     { sourceId: source!.id, expectedSha256: source!.contentSha256 },
   ]);
+});
+
+test("F10 restores the SAS documentary turn after reload and replays the same key", async ({ page }) => {
+  test.setTimeout(120_000);
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  await page.context().addCookies([
+    {
+      name: session.cookieName,
+      value: session.cookieValue,
+      url: "http://127.0.0.1:3310",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  const upload = await page.request.post(
+    `/api/preparations/${preparation.id}/imported-sources/uploads`,
+    {
+      multipart: {
+        file: {
+          name: "note-sas-reload.txt",
+          mimeType: "text/plain",
+          buffer: Buffer.from("Note synthetique SAS reload.", "utf8"),
+        },
+      },
+    },
+  );
+  const staged = (await upload.json()) as { uploadId?: string };
+  await page.request.post(`/api/preparations/${preparation.id}/messages`, {
+    data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
+  });
+  let source: { id: string; contentSha256: string } | undefined;
+  for (let i = 0; i < 20; i += 1) {
+    const rows = await db
+      .select()
+      .from(importedSources)
+      .where(eq(importedSources.preparationId, preparation.id));
+    if (rows[0]?.contentSha256) {
+      source = { id: rows[0].id, contentSha256: rows[0].contentSha256 };
+      break;
+    }
+    await page.waitForTimeout(250);
+  }
+  expect(source?.id).toBeTruthy();
+  await page.goto(`/preparations/${preparation.id}`);
+  const composer = page.getByRole("main").getByTestId("prep-composer");
+  await expect(composer).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(
+    ({ scope, sourceId, sha }) => {
+      sessionStorage.setItem(
+        `sfia.composer.imported-refs:v1:${scope}`,
+        JSON.stringify([{ sourceId, filename: "note-sas-reload.txt", contentSha256: sha }]),
+      );
+      window.dispatchEvent(new Event("sfia-reference-imported-source"));
+    },
+    { scope: preparation.id, sourceId: source!.id, sha: source!.contentSha256 },
+  );
+  await composer.getByTestId("prep-draft").fill("Relis après rechargement");
+  await page.route(`**/api/preparations/${preparation.id}/messages`, async (route) => {
+    if (route.request().method() === "POST") {
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+  const firstPromise = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" &&
+      request.url().includes(`/api/preparations/${preparation.id}/messages`),
+  );
+  await composer.getByTestId("prep-send").click();
+  const first = await firstPromise;
+  const firstPayload = first.postDataJSON() as { clientTurnKey?: string };
+  await expect
+    .poll(async () =>
+      page.evaluate(
+        (id) => sessionStorage.getItem(`sfia.prep.pending:${id}`),
+        preparation.id,
+      ),
+    )
+    .toBeTruthy();
+  await page.unroute(`**/api/preparations/${preparation.id}/messages`);
+  await page.reload();
+  const restored = page.getByRole("main").getByTestId("prep-composer");
+  await expect(restored.getByTestId("prep-draft")).toHaveValue("Relis après rechargement", {
+    timeout: 15_000,
+  });
+  await expect(restored.getByTestId("composer-referenced-sources")).toContainText("note-sas-reload.txt");
+  const retryPromise = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" &&
+      request.url().includes(`/api/preparations/${preparation.id}/messages`),
+  );
+  await restored.getByTestId("prep-send").click();
+  const retry = await retryPromise;
+  const payload = retry.postDataJSON() as {
+    clientTurnKey?: string;
+    content?: string;
+    referencedImportedSources?: Array<{ sourceId?: string; expectedSha256?: string }>;
+  };
+  expect(payload.clientTurnKey).toBe(firstPayload.clientTurnKey);
+  expect(payload.content).toBe("Relis après rechargement");
+  expect(payload.referencedImportedSources).toEqual([
+    { sourceId: source!.id, expectedSha256: source!.contentSha256 },
+  ]);
+  await expect
+    .poll(async () => {
+      const links = await db
+        .select()
+        .from(importedSourceMessageLinks)
+        .where(eq(importedSourceMessageLinks.sourceId, source!.id));
+      return links.length;
+    })
+    .toBeGreaterThan(1);
+});
+
+test("E1 UX opens, switches, closes imported sources and cancels deletion", async ({ page }) => {
+  test.setTimeout(120_000);
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  const marker = `Projet ux ${newId("mark").slice(-8)}`;
+  await updatePreview(session.pilotId, preparation.id, marker, "UX synthétique");
+  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
+  const created = await createProjectCommand({
+    pilotId: session.pilotId,
+    preparationId: preparation.id,
+    expectedCreationRevision: refreshed?.creationRevision ?? 0,
+    projectName: marker,
+    previewSummary: "UX synthétique",
+    idempotencyKey: newId("idem"),
+  });
+  expect(created.status).toBe("CREATED");
+  if (created.status !== "CREATED") return;
+  await page.context().addCookies([
+    {
+      name: session.cookieName,
+      value: session.cookieValue,
+      url: "http://127.0.0.1:3310",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  for (const name of ["ux-a.txt", "ux-b.md"]) {
+    const upload = await page.request.post(
+      `/api/preparations/${preparation.id}/imported-sources/uploads`,
+      {
+        multipart: {
+          file: {
+            name,
+            mimeType: "text/plain",
+            buffer: Buffer.from(name.endsWith(".md") ? "# Titre UX\n\nParagraphe." : "Texte UX.", "utf8"),
+          },
+        },
+      },
+    );
+    const staged = (await upload.json()) as { uploadId?: string };
+    await page.request.post(`/api/preparations/${preparation.id}/messages`, {
+      data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
+    });
+  }
+  await expect
+    .poll(async () => {
+      const rows = await db
+        .select()
+        .from(importedSources)
+        .where(eq(importedSources.preparationId, preparation.id));
+      return rows.length;
+    })
+    .toBe(2);
+  const rows = await db
+    .select()
+    .from(importedSources)
+    .where(eq(importedSources.preparationId, preparation.id));
+  await page.goto(`/projects/${created.projectId}`);
+  await page.getByTestId("nav-documents").click();
+  await page.getByTestId("library-tab-imported").click();
+  await expect(page.getByTestId("imported-sources-library")).toHaveAttribute("data-open", "0");
+  await page.getByTestId(`imported-source-card-${rows[0]!.id}`).click();
+  await expect(page.getByTestId("imported-source-detail")).toBeVisible();
+  await expect(page.getByTestId("imported-source-detail")).toContainText(rows[0]!.originalFilename);
+  await page.getByTestId(`imported-source-card-${rows[1]!.id}`).click();
+  await expect(page.getByTestId("imported-source-detail")).toContainText(rows[1]!.originalFilename);
+  await page.getByTestId("imported-source-close").click();
+  await expect(page.getByTestId("imported-sources-library")).toHaveAttribute("data-open", "0");
+  await page.getByTestId(`imported-source-menu-${rows[0]!.id}`).click();
+  await page.getByTestId("imported-source-delete").click();
+  await expect(page.getByTestId("imported-source-delete-confirm")).toBeVisible();
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await expect(page.getByTestId(`imported-source-card-${rows[0]!.id}`)).toBeVisible();
 });

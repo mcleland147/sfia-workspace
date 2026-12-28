@@ -16,6 +16,7 @@ export type ThreadPendingOrigin = "choice" | "composer";
 export type ThreadPendingReferencedSource = {
   sourceId: string;
   expectedSha256: string;
+  filename?: string;
 };
 
 export type ThreadPendingTurn = {
@@ -40,7 +41,14 @@ export type ThreadPendingTurn = {
    * if a documentary payload cannot be recovered.
    */
   payloadCaptured?: boolean;
+  turnIdentity?: string;
   importedUploadIds?: string[];
+  importedUploads?: Array<{
+    uploadId: string;
+    filename: string;
+    family?: string;
+    byteSize?: number;
+  }>;
   referencedImportedSources?: ThreadPendingReferencedSource[];
   unresolvedPendingClientTurnKey?: string | null;
   forceNewCognitiveWork?: boolean;
@@ -63,7 +71,10 @@ export function pendingReplayBody(pending: ThreadPendingTurn): Record<string, un
     content: pending.content,
     clientTurnKey: pending.clientTurnKey,
     importedUploadIds: pending.importedUploadIds ?? [],
-    referencedImportedSources: pending.referencedImportedSources ?? [],
+    referencedImportedSources: (pending.referencedImportedSources ?? []).map((row) => ({
+      sourceId: row.sourceId,
+      expectedSha256: row.expectedSha256,
+    })),
     ...(pending.unresolvedPendingClientTurnKey
       ? { unresolvedPendingClientTurnKey: pending.unresolvedPendingClientTurnKey }
       : {}),

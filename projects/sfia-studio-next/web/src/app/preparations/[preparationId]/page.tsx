@@ -12,6 +12,7 @@ import {
   peekReferencedImportedSources,
   admissionFromHttpResponse,
   prepPendingStorageKey,
+  restorePendingComposerPayload,
   type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
 import { type ThreadPendingTurn } from "@/domains/pilotage/thread-recovery";
@@ -403,7 +404,32 @@ export default function PreparationPage() {
         pilotId: sessionPilotId,
         preparationId,
       });
-      if (record?.text && record.pilotId === sessionPilotId) {
+      let restoredPending: ThreadPendingTurn | null = null;
+      try {
+        const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+        restoredPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
+      } catch {
+        restoredPending = null;
+      }
+      if (restoredPending?.payloadCaptured === true) {
+        setDraft(restoredPending.content);
+        restorePendingComposerPayload(preparationId, restoredPending);
+        messageTurnKeyRef.current = {
+          content:
+            restoredPending.turnIdentity ||
+            composerTurnIdentity({
+              text: restoredPending.content,
+              uploadIds: restoredPending.importedUploadIds ?? [],
+              references: (restoredPending.referencedImportedSources ?? []).map((row) => ({
+                sourceId: row.sourceId,
+                contentSha256: row.expectedSha256,
+              })),
+            }),
+          key: restoredPending.clientTurnKey,
+        };
+        window.dispatchEvent(new Event("sfia-restore-composer-payload"));
+        window.dispatchEvent(new Event("sfia-reference-imported-source"));
+      } else if (record?.text && record.pilotId === sessionPilotId) {
         setDraft(record.text);
         draftVersionRef.current = record.version;
       } else {
@@ -411,8 +437,19 @@ export default function PreparationPage() {
         draftVersionRef.current = 0;
       }
     } else {
-      setDraft("");
-      draftVersionRef.current = 0;
+      try {
+        const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+        const restoredPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
+        if (restoredPending?.payloadCaptured === true) {
+          setDraft(restoredPending.content);
+        } else {
+          setDraft("");
+          draftVersionRef.current = 0;
+        }
+      } catch {
+        setDraft("");
+        draftVersionRef.current = 0;
+      }
     }
     setMessages(j.messages ?? []);
     setDocs(j.documents ?? []);
@@ -457,6 +494,34 @@ export default function PreparationPage() {
   }, [preparationId]);
 
   useEffect(() => {
+    try {
+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      if (!rawPending) return;
+      const restoredPending = JSON.parse(rawPending) as ThreadPendingTurn;
+      if (restoredPending.payloadCaptured !== true) return;
+      setDraft(restoredPending.content);
+      restorePendingComposerPayload(preparationId, restoredPending);
+      messageTurnKeyRef.current = {
+        content:
+          restoredPending.turnIdentity ||
+          composerTurnIdentity({
+            text: restoredPending.content,
+            uploadIds: restoredPending.importedUploadIds ?? [],
+            references: (restoredPending.referencedImportedSources ?? []).map((row) => ({
+              sourceId: row.sourceId,
+              contentSha256: row.expectedSha256,
+            })),
+          }),
+        key: restoredPending.clientTurnKey,
+      };
+      window.dispatchEvent(new Event("sfia-restore-composer-payload"));
+      window.dispatchEvent(new Event("sfia-reference-imported-source"));
+    } catch {
+      /* pending restore is local; durable truth stays on the server */
+    }
+  }, [preparationId]);
+
+  useEffect(() => {
     if (surface !== "travail") return;
     let cancelled = false;
     void (async () => {
@@ -492,7 +557,7 @@ export default function PreparationPage() {
           if (pendingRefs.length === 0 && (stored.referencedImportedSources?.length ?? 0) > 0) {
             pendingRefs = (stored.referencedImportedSources ?? []).map((row) => ({
               sourceId: row.sourceId,
-              filename: row.sourceId,
+              filename: row.filename || row.sourceId,
               contentSha256: row.expectedSha256,
             }));
           }
@@ -512,12 +577,43 @@ export default function PreparationPage() {
     setNoraActivity("preparing");
     setLiveActivityEvents([]);
     setLiveActivityHeadline("Nora prépare une réponse…");
-    const text = draft.trim();
-    const turnIdentity = composerTurnIdentity({
+    let text = draft.trim();
+    let turnIdentity = composerTurnIdentity({
       text,
       uploadIds: pendingUploads,
       references: pendingRefs,
     });
+    try {
+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      if (rawPending) {
+        const stored = JSON.parse(rawPending) as ThreadPendingTurn;
+        if (stored.payloadCaptured === true) {
+          const storedIdentity =
+            stored.turnIdentity ||
+            composerTurnIdentity({
+              text: stored.content,
+              uploadIds: stored.importedUploadIds ?? [],
+              references: (stored.referencedImportedSources ?? []).map((row) => ({
+                sourceId: row.sourceId,
+                contentSha256: row.expectedSha256,
+              })),
+            });
+          if (storedIdentity === turnIdentity) {
+            text = stored.content;
+            pendingUploads = stored.importedUploadIds ?? pendingUploads;
+            pendingRefs = (stored.referencedImportedSources ?? []).map((row) => ({
+              sourceId: row.sourceId,
+              filename: row.filename || row.sourceId,
+              contentSha256: row.expectedSha256,
+            }));
+            turnIdentity = storedIdentity;
+            messageTurnKeyRef.current = { content: storedIdentity, key: stored.clientTurnKey };
+          }
+        }
+      }
+    } catch {
+      /* replay uses the live composer payload only when no captured pending exists */
+    }
     if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== turnIdentity) {
       messageTurnKeyRef.current = {
         content: turnIdentity,
@@ -531,17 +627,23 @@ export default function PreparationPage() {
     const submittedUploads = [...pendingUploads];
     const submittedRefs = pendingRefs
       .filter((row) => row.sourceId && row.contentSha256)
-      .map((row) => ({ sourceId: row.sourceId, expectedSha256: row.contentSha256 }));
+      .map((row) => ({
+        sourceId: row.sourceId,
+        expectedSha256: row.contentSha256,
+        filename: row.filename,
+      }));
     const rememberPrepPending = () => {
       const pending: ThreadPendingTurn = {
         content: text,
         clientTurnKey,
         clientCommandKey: clientTurnKey,
         payloadCaptured: true,
+        turnIdentity,
         importedUploadIds: submittedUploads,
         referencedImportedSources: submittedRefs,
       };
       sessionStorage.setItem(prepPendingStorageKey(preparationId), JSON.stringify(pending));
+      persistPrepDraft(text);
     };
     // UAT-02 — message joins the sas thread immediately; composer stays until ACK.
     const optimisticId = `local:${clientTurnKey}`;
@@ -596,7 +698,10 @@ export default function PreparationPage() {
           clientTurnKey,
           correlationKey: clientTurnKey,
           importedUploadIds: submittedUploads,
-          referencedImportedSources: submittedRefs,
+          referencedImportedSources: submittedRefs.map((row) => ({
+            sourceId: row.sourceId,
+            expectedSha256: row.expectedSha256,
+          })),
         }),
       });
       let j: Record<string, unknown> = {};

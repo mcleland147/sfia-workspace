@@ -14,6 +14,7 @@ import {
   referencedImportedSourcesPayload,
   offerReferencedImportedSource,
   admissionFromHttpResponse,
+  restorePendingComposerPayload,
   type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
 import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
@@ -2833,8 +2834,24 @@ export default function ProjectPage() {
       const pending = readPending();
       if (pending) {
         setUnresolvedPending(pending);
+        const pendingPrepId = (j.preparation?.id as string | undefined) ?? null;
+        if (pending.payloadCaptured === true && pendingPrepId) {
+          restorePendingComposerPayload(pendingPrepId, pending);
+          setDraft(pending.content);
+          window.dispatchEvent(new Event("sfia-restore-composer-payload"));
+          window.dispatchEvent(new Event("sfia-reference-imported-source"));
+        }
         messageTurnKeyRef.current = {
-          content: pending.content,
+          content:
+            pending.turnIdentity ||
+            composerTurnIdentity({
+              text: pending.content,
+              uploadIds: pending.importedUploadIds ?? [],
+              references: (pending.referencedImportedSources ?? []).map((row) => ({
+                sourceId: row.sourceId,
+                contentSha256: row.expectedSha256,
+              })),
+            }),
           key: pending.clientTurnKey,
         };
         setPilotageStatus("Reprise en attente · tentative conservée");
@@ -3415,8 +3432,13 @@ export default function ProjectPage() {
       clientCommandKey,
       ...pendingMeta,
       payloadCaptured: true,
+      turnIdentity,
       importedUploadIds: submittedUploads,
-      referencedImportedSources: submittedRefs,
+      referencedImportedSources: peekReferencedImportedSources(preparationId).map((row) => ({
+        sourceId: row.sourceId,
+        expectedSha256: row.contentSha256,
+        filename: row.filename,
+      })),
       unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey ?? null,
       forceNewCognitiveWork: opts?.forceNewCognitiveWork === true,
       cognitiveWorkId: opts?.cognitiveWorkId ?? null,

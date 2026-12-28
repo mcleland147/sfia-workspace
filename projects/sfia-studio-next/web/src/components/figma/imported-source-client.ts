@@ -72,6 +72,73 @@ export function composerScopeKey(preparationId?: string, projectId?: string) {
   return preparationId || projectId || "composer";
 }
 
+function composerUploadStorageKey(scope: string) {
+  return `sfia.composer.imported-upload-items:v1:${scope}`;
+}
+
+export function persistComposerUploads(scope: string, uploads: ComposerImportedUpload[]) {
+  if (typeof sessionStorage === "undefined") return;
+  const kept = uploads.filter((item) => item.status === "staged" || item.status === "refused" || item.status === "error");
+  if (kept.length === 0) sessionStorage.removeItem(composerUploadStorageKey(scope));
+  else sessionStorage.setItem(composerUploadStorageKey(scope), JSON.stringify(kept));
+}
+
+export function readComposerUploads(scope: string): ComposerImportedUpload[] {
+  if (typeof sessionStorage === "undefined") return [];
+  try {
+    const raw = sessionStorage.getItem(composerUploadStorageKey(scope));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as ComposerImportedUpload[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((row) => row && typeof row.localId === "string" && typeof row.filename === "string");
+  } catch {
+    return [];
+  }
+}
+
+export function restorePendingComposerPayload(
+  scope: string,
+  pending: {
+    importedUploadIds?: string[];
+    importedUploads?: Array<{ uploadId: string; filename: string; family?: string; byteSize?: number }>;
+    referencedImportedSources?: Array<{ sourceId: string; expectedSha256: string; filename?: string }>;
+  },
+) {
+  const uploadIds = pending.importedUploadIds ?? [];
+  if (uploadIds.length > 0) setPendingImportedUploadIds(scope, uploadIds);
+  const items =
+    pending.importedUploads && pending.importedUploads.length > 0
+      ? pending.importedUploads.map((row) => ({
+          localId: row.uploadId,
+          uploadId: row.uploadId,
+          filename: row.filename,
+          byteSize: row.byteSize ?? 0,
+          family: row.family,
+          status: "staged" as const,
+        }))
+      : uploadIds.map((uploadId) => ({
+          localId: uploadId,
+          uploadId,
+          filename: uploadId,
+          byteSize: 0,
+          status: "staged" as const,
+        }));
+  if (items.length > 0) persistComposerUploads(scope, items);
+  if ((pending.referencedImportedSources?.length ?? 0) > 0) {
+    writeReferencedImportedSources(
+      scope,
+      (pending.referencedImportedSources ?? []).map((row) => {
+        const existing = readReferencedImportedSources(scope).find((item) => item.sourceId === row.sourceId);
+        return {
+          sourceId: row.sourceId,
+          filename: row.filename || existing?.filename || row.sourceId,
+          contentSha256: row.expectedSha256,
+        };
+      }),
+    );
+  }
+}
+
 export type ComposerAdmissionStatus = "ADMITTED" | "REJECTED" | "UNKNOWN";
 
 export type ComposerAdmissionResult = {

@@ -141,7 +141,13 @@ export function PreparationConversation(props: {
                   <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
                     {m.importedSources.map((source) => (
                       <li key={source.sourceId}>
-                        <span>{source.filename}</span>
+                        <a
+                          href={`?importedSource=${encodeURIComponent(source.sourceId)}`}
+                          data-source-id={source.sourceId}
+                        >
+                          {source.filename}
+                        </a>
+                        <span>{source.family === "IMAGE" ? "Image" : "Document"}</span>
                         <span>{source.userStatusLabel}</span>
                       </li>
                     ))}
