@@ -259,7 +259,11 @@ export function ImportedSourcesLibrary(props: {
           <li key={source.id} className="imported-library-row">
             <button
               type="button"
-              className={`doc-card${selectedId === source.id ? " doc-card-selected" : ""}`}
+              className={
+                open
+                  ? `git-tree-row imported-library-compact${selectedId === source.id ? " is-selected" : ""}`
+                  : `doc-card${selectedId === source.id ? " doc-card-selected" : ""}`
+              }
               data-testid={`imported-source-card-${source.id}`}
               aria-pressed={selectedId === source.id}
               onClick={() => void openSource(source.id)}
@@ -271,9 +275,10 @@ export function ImportedSourcesLibrary(props: {
                 <div className="doc-card-title">{source.originalFilename}</div>
                 <div className="doc-card-sub">
                   {importedSourceFamilyLabel(source.detectedFamily, source.originalFilename)} · {formatSize(source.byteSize)}
+                  {open ? ` · ${source.userStatusLabel}` : ""}
                 </div>
               </div>
-              <span className="git-badge-ok">{source.userStatusLabel}</span>
+              {open ? null : <span className="git-badge-ok">{source.userStatusLabel}</span>}
             </button>
             <button
               type="button"

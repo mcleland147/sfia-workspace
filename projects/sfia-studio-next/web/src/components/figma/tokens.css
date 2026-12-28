@@ -9238,6 +9238,28 @@ button.fig-travail-composer-plus {
   padding: 14px 16px;
   gap: 12px;
 }
+.imported-library-compact {
+  min-height: 56px;
+  padding: 8px 10px;
+  gap: 10px;
+  align-items: center;
+}
+.imported-library-compact .doc-card-title {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imported-library-compact .doc-card-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.imported-library.is-open .imported-library-row .git-btn-icon {
+  min-height: 56px;
+}
 .imported-source-chip {
   display: flex;
   align-items: center;

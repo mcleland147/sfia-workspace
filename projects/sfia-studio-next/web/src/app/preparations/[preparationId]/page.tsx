@@ -1351,14 +1351,15 @@ export default function PreparationPage() {
         </div>
       ) : null}
 
-      {surface === "document" ? (
+      {surface === "document" && searchParams.get("importedSource") ? (
+        <ImportedSourcesLibrary
+          preparationId={preparationId}
+          initialSourceId={searchParams.get("importedSource")}
+        />
+      ) : null}
+
+      {surface === "document" && !searchParams.get("importedSource") ? (
         <div className="fig-workspace-3" data-figma-frame="94:370">
-          {searchParams.get("importedSource") ? (
-            <ImportedSourcesLibrary
-              preparationId={preparationId}
-              initialSourceId={searchParams.get("importedSource")}
-            />
-          ) : null}
           <div className="space-y-2">
             <DocumentLibrary
               documents={docs}
