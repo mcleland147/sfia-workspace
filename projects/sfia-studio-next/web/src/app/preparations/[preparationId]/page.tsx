@@ -13,8 +13,10 @@ import {
   admissionFromHttpResponse,
   prepPendingStorageKey,
   restorePendingComposerPayload,
+  readComposerUploads,
   type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
+import { ImportedSourcesLibrary } from "@/components/imported-sources/ImportedSourcesLibrary";
 import { type ThreadPendingTurn } from "@/domains/pilotage/thread-recovery";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
@@ -124,7 +126,9 @@ export default function PreparationPage() {
   const [liveActivityStartedAt, setLiveActivityStartedAt] = useState<string | null>(null);
   const [liveActivityClosedAt, setLiveActivityClosedAt] = useState<string | null>(null);
   const [liveActivityIncomplete, setLiveActivityIncomplete] = useState(false);
-  const [surface, setSurface] = useState<Surface>("travail");
+  const [surface, setSurface] = useState<Surface>(
+    searchParams.get("importedSource") ? "document" : "travail",
+  );
   const [inspectDocId, setInspectDocId] = useState<string | null>(null);
   const [diffText, setDiffText] = useState("");
   const [splitSubjectId, setSplitSubjectId] = useState<string | null>(null);
@@ -372,6 +376,11 @@ export default function PreparationPage() {
   }, [preparationId]);
 
   function persistPrepDraft(text: string) {
+    try {
+      sessionStorage.setItem(`sfia.prep.draft-fallback:${preparationId}`, text);
+    } catch {
+      /* local draft aid only */
+    }
     if (!pilotId) return;
     draftVersionRef.current += 1;
     const prior = readPrepComposerDraft({ pilotId, preparationId });
@@ -411,7 +420,7 @@ export default function PreparationPage() {
       } catch {
         restoredPending = null;
       }
-      if (restoredPending?.payloadCaptured === true) {
+      if (restoredPending?.payloadCaptured === true && restoredPending.content != null) {
         setDraft(restoredPending.content);
         restorePendingComposerPayload(preparationId, restoredPending);
         messageTurnKeyRef.current = {
@@ -432,7 +441,7 @@ export default function PreparationPage() {
       } else if (record?.text && record.pilotId === sessionPilotId) {
         setDraft(record.text);
         draftVersionRef.current = record.version;
-      } else {
+      } else if (!sessionStorage.getItem(prepPendingStorageKey(preparationId))) {
         setDraft("");
         draftVersionRef.current = 0;
       }
@@ -499,7 +508,7 @@ export default function PreparationPage() {
       if (!rawPending) return;
       const restoredPending = JSON.parse(rawPending) as ThreadPendingTurn;
       if (restoredPending.payloadCaptured !== true) return;
-      setDraft(restoredPending.content);
+      setDraft(restoredPending.content || sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`) || "");
       restorePendingComposerPayload(preparationId, restoredPending);
       messageTurnKeyRef.current = {
         content:
@@ -518,6 +527,17 @@ export default function PreparationPage() {
       window.dispatchEvent(new Event("sfia-reference-imported-source"));
     } catch {
       /* pending restore is local; durable truth stays on the server */
+    }
+  }, [preparationId]);
+
+  useEffect(() => {
+    try {
+      const pendingRaw = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      if (pendingRaw) return;
+      const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+      if (fallback) setDraft(fallback);
+    } catch {
+      /* local draft aid only */
     }
   }, [preparationId]);
 
@@ -640,6 +660,14 @@ export default function PreparationPage() {
         payloadCaptured: true,
         turnIdentity,
         importedUploadIds: submittedUploads,
+        importedUploads: readComposerUploads(preparationId)
+          .filter((item) => item.uploadId && submittedUploads.includes(item.uploadId))
+          .map((item) => ({
+            uploadId: item.uploadId!,
+            filename: item.filename,
+            family: item.family,
+            byteSize: item.byteSize,
+          })),
         referencedImportedSources: submittedRefs,
       };
       sessionStorage.setItem(prepPendingStorageKey(preparationId), JSON.stringify(pending));
@@ -1325,6 +1353,12 @@ export default function PreparationPage() {
 
       {surface === "document" ? (
         <div className="fig-workspace-3" data-figma-frame="94:370">
+          {searchParams.get("importedSource") ? (
+            <ImportedSourcesLibrary
+              preparationId={preparationId}
+              initialSourceId={searchParams.get("importedSource")}
+            />
+          ) : null}
           <div className="space-y-2">
             <DocumentLibrary
               documents={docs}

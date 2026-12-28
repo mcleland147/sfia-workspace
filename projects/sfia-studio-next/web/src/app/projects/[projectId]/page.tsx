@@ -15,6 +15,7 @@ import {
   offerReferencedImportedSource,
   admissionFromHttpResponse,
   restorePendingComposerPayload,
+  readComposerUploads,
   type ComposerAdmissionResult,
 } from "@/components/figma/imported-source-client";
 import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
@@ -3434,6 +3435,14 @@ export default function ProjectPage() {
       payloadCaptured: true,
       turnIdentity,
       importedUploadIds: submittedUploads,
+      importedUploads: readComposerUploads(preparationId)
+        .filter((item) => item.uploadId && submittedUploads.includes(item.uploadId))
+        .map((item) => ({
+          uploadId: item.uploadId!,
+          filename: item.filename,
+          family: item.family,
+          byteSize: item.byteSize,
+        })),
       referencedImportedSources: peekReferencedImportedSources(preparationId).map((row) => ({
         sourceId: row.sourceId,
         expectedSha256: row.contentSha256,

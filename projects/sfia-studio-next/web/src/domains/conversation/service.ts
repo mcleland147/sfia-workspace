@@ -6425,6 +6425,29 @@ export async function postUserMessageAndNora(
         if (workId && !carriedResources) {
           continueFailedAfterEffect = true;
           restitutionPending = true;
+          if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
+            const visibleFacts = pilotFacingApplicativeFacts({
+              document: documentSave
+                ? {
+                    act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                    status: documentSave.status,
+                    documentId: documentSave.documentId ?? null,
+                    revisionId: documentSave.revisionId ?? null,
+                    revisionNumber: documentSave.revisionNumber ?? null,
+                    reason: documentSave.reason ?? null,
+                    idempotentReplay: documentSave.idempotentReplay ?? null,
+                  }
+                : documentEffectForAck,
+              pilotage: pilotageEffectRecords,
+              knowledge: knowledgeEffectRecords,
+              publication: publicationEffectView,
+              publicationRecognizedWithoutAttempt:
+                Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+              contract: contractPreparation,
+              activityMissed: activityMissedCount,
+            }).trim();
+            if (visibleFacts) assistantBody = visibleFacts;
+          }
         } else {
         const continued = await cognitiveContinueFromFacts({
           userText: content,
@@ -6559,6 +6582,29 @@ export async function postUserMessageAndNora(
     } else {
       continueFailedAfterEffect = true;
       restitutionPending = true;
+      if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
+        const visibleFacts = pilotFacingApplicativeFacts({
+          document: documentSave
+            ? {
+                act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                status: documentSave.status,
+                documentId: documentSave.documentId ?? null,
+                revisionId: documentSave.revisionId ?? null,
+                revisionNumber: documentSave.revisionNumber ?? null,
+                reason: documentSave.reason ?? null,
+                idempotentReplay: documentSave.idempotentReplay ?? null,
+              }
+            : documentEffectForAck,
+          pilotage: pilotageEffectRecords,
+          knowledge: knowledgeEffectRecords,
+          publication: publicationEffectView,
+          publicationRecognizedWithoutAttempt:
+            Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+          contract: contractPreparation,
+          activityMissed: activityMissedCount,
+        }).trim();
+        if (visibleFacts) assistantBody = visibleFacts;
+      }
     }
   }
   if (

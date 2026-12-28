@@ -24,6 +24,7 @@ import {
   deleteImportedSource,
   drainImportedSourceJobs,
   listImportedSources,
+  readImportedSourceConsultation,
   readImportedSourceText,
   stageImportedUpload,
 } from "@/domains/imported-sources/service";
@@ -969,5 +970,36 @@ describe("E1 functional and cognitive correction", () => {
     } finally {
       delete process.env.STUDIO_NORA_FACTS_CONTINUE;
     }
+  });
+
+  it("U06 consultation Markdown returns original text without cognitive line markers", async () => {
+    const owner = await pilot("Pilote U06");
+    const prep = await openOrCreatePreparation(owner);
+    const sessionId = newId("sess");
+    const staged = await stageImportedUpload({
+      pilotId: owner,
+      preparationId: prep.id,
+      sessionId,
+      filename: "note-consultation.md",
+      bytes: Buffer.from("# Titre consultation\n\n- item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n", "utf8"),
+    });
+    await postUserMessageAndNora(owner, prep.id, "", {
+      clientTurnKey: newId("turn"),
+      sessionId,
+      importedUploadIds: [staged.uploadId],
+      generateReply: async (input) =>
+        replyFor(input, qualification({ goal: "Recevoir", replyDraft: "Pièce reçue." })),
+    });
+    await drainImportedSourceJobs();
+    const source = (await listImportedSources(owner, prep.id))[0]!;
+    const cognitive = await readImportedSourceText({
+      pilotId: owner,
+      preparationId: prep.id,
+      sourceId: source.id,
+    });
+    const consultation = await readImportedSourceConsultation(owner, prep.id, source.id);
+    expect(JSON.stringify(cognitive)).toMatch(/\[Ligne/);
+    expect(consultation.text ?? "").toContain("# Titre consultation");
+    expect(consultation.text ?? "").not.toMatch(/\[Ligne/);
   });
 });

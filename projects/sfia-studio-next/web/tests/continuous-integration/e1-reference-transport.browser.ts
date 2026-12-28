@@ -762,3 +762,204 @@ test("E1 UX opens, switches, closes imported sources and cancels deletion", asyn
   await page.getByRole("button", { name: "Annuler" }).click();
   await expect(page.getByTestId(`imported-source-card-${rows[0]!.id}`)).toBeVisible();
 });
+
+const PNG_1X1 = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+const PDF_MIN = Buffer.from(
+  `%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 144]/Contents 4 0 R>>endobj
+4 0 obj<</Length 44>>stream
+BT /F1 12 Tf 20 100 Td (Guide synthetique) Tj ET
+endstream
+endobj
+trailer<</Size 5/Root 1 0 R>>
+startxref
+0
+%%EOF
+`,
+  "utf8",
+);
+const DOCX_MIN = Buffer.from(
+  "UEsDBBQAAAAAAF1hnF0S/wjaoQEAAKEBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbDw/eG1sIHZlcnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+CjxUeXBlcyB4bWxucz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3BhY2thZ2UvMjAwNi9jb250ZW50LXR5cGVzIj4KPERlZmF1bHQgRXh0ZW5zaW9uPSJyZWxzIiBDb250ZW50VHlwZT0iYXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLXBhY2thZ2UucmVsYXRpb25zaGlwcyt4bWwiLz4KPERlZmF1bHQgRXh0ZW5zaW9uPSJ4bWwiIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi94bWwiLz4KPE92ZXJyaWRlIFBhcnROYW1lPSIvd29yZC9kb2N1bWVudC54bWwiIENvbnRlbnRUeXBlPSJhcHBsaWNhdGlvbi92bmQub3BlbnhtbGZvcm1hdHMtb2ZmaWNlZG9jdW1lbnQud29yZHByb2Nlc3NpbmdtbC5kb2N1bWVudC5tYWluK3htbCIvPgo8L1R5cGVzPlBLAwQUAAAAAABdYZxdqwqpbdEAAADRAAAAEQAAAHdvcmQvZG9jdW1lbnQueG1sPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHc6ZG9jdW1lbnQgeG1sbnM6dz0iaHR0cDovL3NjaGVtYXMub3BlbnhtbGZvcm1hdHMub3JnL3dvcmRwcm9jZXNzaW5nbWwvMjAwNi9tYWluIj48dzpib2R5Pjx3OnA+PHc6cj48dzp0PkNvbXB0ZSByZW5kdSBzeW50aGV0aXF1ZTwvdzp0PjwvdzpyPjwvdzpib2R5Pjwvdzpkb2N1bWVudD5QSwMEFAAAAAAAXWGcXYVtYKYbAQAAGwEAAAsAAABfcmVscy8ucmVsczw/eG1sIHZlcnNpb249IjEuMCIgZW5jb2Rpbmc9IlVURi04Ij8+CjxSZWxhdGlvbnNoaXBzIHhtbG5zPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvcGFja2FnZS8yMDA2L3JlbGF0aW9uc2hpcHMiPgo8UmVsYXRpb25zaGlwIElkPSJySWQxIiBUeXBlPSJodHRwOi8vc2NoZW1hcy5vcGVueG1sZm9ybWF0cy5vcmcvb2ZmaWNlRG9jdW1lbnQvMjAwNi9yZWxhdGlvbnNoaXBzL29mZmljZURvY3VtZW50IiBUYXJnZXQ9IndvcmQvZG9jdW1lbnQueG1sIi8+CjwvUmVsYXRpb25zaGlwcz5QSwECFAMUAAAAAABdYZxdEv8I2qEBAAChAQAAEwAAAAAAAAAAAAAAgAEAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLAQIUAxQAAAAAAF1hnF2rCqlt0QAAANEAAAARAAAAAAAAAAAAAACAAdIBAAB3b3JkL2RvY3VtZW50LnhtbFBLAQIUAxQAAAAAAF1hnF2FbWCmGwEAABsBAAALAAAAAAAAAAAAAACAAdICAABfcmVscy8ucmVsc1BLBQYAAAAAAwADALkAAAAWBAAAAAA=",
+  "base64",
+);
+const MD_RICH = `# Note de projet
+
+## Objectif
+
+Préparer un dossier.
+
+- Identifier les contraintes
+- Confirmer les interlocuteurs
+
+| Étape | Résultat |
+| --- | --- |
+| Cadrage | Périmètre partagé |
+
+\`\`\`ts
+const ready = true;
+\`\`\`
+`;
+
+async function admitNamedFile(
+  page: import("@playwright/test").Page,
+  preparationId: string,
+  name: string,
+  mimeType: string,
+  buffer: Buffer,
+) {
+  const upload = await page.request.post(`/api/preparations/${preparationId}/imported-sources/uploads`, {
+    multipart: { file: { name, mimeType, buffer } },
+  });
+  const staged = (await upload.json()) as { uploadId?: string };
+  await page.request.post(`/api/preparations/${preparationId}/messages`, {
+    data: { content: "", clientTurnKey: newId("turn"), importedUploadIds: [staged.uploadId] },
+  });
+}
+
+test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ page }) => {
+  test.setTimeout(180_000);
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  const marker = `Projet u ${newId("mark").slice(-8)}`;
+  await updatePreview(session.pilotId, preparation.id, marker, "UX synthétique");
+  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
+  const created = await createProjectCommand({
+    pilotId: session.pilotId,
+    preparationId: preparation.id,
+    expectedCreationRevision: refreshed?.creationRevision ?? 0,
+    projectName: marker,
+    previewSummary: "UX synthétique",
+    idempotencyKey: newId("idem"),
+  });
+  expect(created.status).toBe("CREATED");
+  if (created.status !== "CREATED") return;
+  await page.context().addCookies([
+    {
+      name: session.cookieName,
+      value: session.cookieValue,
+      url: "http://127.0.0.1:3310",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  await admitNamedFile(page, preparation.id, "guide.pdf", "application/pdf", PDF_MIN);
+  await admitNamedFile(page, preparation.id, "schema.png", "image/png", PNG_1X1);
+  await admitNamedFile(
+    page,
+    preparation.id,
+    "compte.docx",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    DOCX_MIN,
+  );
+  await admitNamedFile(page, preparation.id, "note.md", "text/markdown", Buffer.from(MD_RICH, "utf8"));
+  await expect
+    .poll(async () => {
+      const rows = await db
+        .select()
+        .from(importedSources)
+        .where(eq(importedSources.preparationId, preparation.id));
+      return rows.filter((row) => row.status === "AVAILABLE" || row.status === "PARTIAL").length;
+    }, { timeout: 30_000 })
+    .toBe(4);
+  const rows = await db
+    .select()
+    .from(importedSources)
+    .where(eq(importedSources.preparationId, preparation.id));
+  const byName = Object.fromEntries(rows.map((row) => [row.originalFilename, row]));
+
+  await page.goto(`/projects/${created.projectId}`);
+  await page.getByTestId("nav-documents").click();
+  const noraTab = page.getByTestId("library-tab-nora");
+  const importedTab = page.getByTestId("library-tab-imported");
+  await importedTab.click();
+  const importedStyles = await importedTab.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const after = getComputedStyle(el, "::after");
+    return { color: style.color, afterHeight: after.height, afterBg: after.backgroundColor };
+  });
+  const noraStyles = await noraTab.evaluate((el) => getComputedStyle(el).color);
+  expect(importedStyles.afterHeight).toBe("3px");
+  expect(importedStyles.color).not.toBe(noraStyles);
+
+  await expect(page.getByTestId("imported-sources-library")).toHaveAttribute("data-open", "0");
+  for (const name of ["guide.pdf", "schema.png", "compte.docx", "note.md"]) {
+    await expect(page.getByTestId(`imported-source-card-${byName[name]!.id}`)).toContainText(name);
+  }
+  const closedBox = await page.getByTestId("imported-sources-panel").boundingBox();
+  expect(closedBox?.width ?? 0).toBeGreaterThan(500);
+
+  await page.getByTestId(`imported-source-card-${byName["note.md"]!.id}`).click();
+  await expect(page.getByTestId("imported-source-detail")).toBeVisible();
+  const listBox = await page.getByTestId("imported-sources-panel").boundingBox();
+  const viewerBox = await page.getByTestId("imported-source-detail").boundingBox();
+  expect(viewerBox?.width ?? 0).toBeGreaterThan(listBox?.width ?? 0);
+  await expect(page.getByTestId("imported-source-markdown")).toContainText("Note de projet");
+  await expect(page.getByTestId("imported-source-markdown")).toContainText("Identifier les contraintes");
+  await expect(page.getByTestId("imported-source-markdown")).not.toContainText("[Ligne");
+  await expect(page.getByTestId("imported-source-markdown").locator("table")).toHaveCount(1);
+
+  await page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).click();
+  await expect(page.getByTestId("imported-source-pdf")).toBeVisible();
+  await page.getByTestId(`imported-source-card-${byName["schema.png"]!.id}`).click();
+  await expect(page.getByTestId("imported-source-image")).toBeVisible();
+  await page.getByTestId(`imported-source-card-${byName["compte.docx"]!.id}`).click();
+  await expect(page.getByTestId("imported-source-preview-unavailable")).toContainText("Aperçu non disponible");
+
+  await page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).click();
+  await page.getByTestId(`imported-source-card-${byName["note.md"]!.id}`).click();
+  await expect(page.getByTestId("imported-source-detail")).toContainText("note.md");
+  await expect(page.getByTestId("imported-source-markdown")).toBeVisible();
+  await expect(page.getByTestId("imported-source-detail")).not.toContainText("guide.pdf");
+
+  await page.getByTestId("imported-source-close").click();
+  await expect(page.getByTestId("imported-sources-library")).toHaveAttribute("data-open", "0");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+
+  await page.getByTestId(`imported-source-card-${byName["note.md"]!.id}`).click();
+  await page.getByTestId(`imported-source-menu-${byName["schema.png"]!.id}`).click();
+  const menu = page.getByTestId(`imported-source-actions-${byName["schema.png"]!.id}`);
+  await expect(menu).toBeVisible({ timeout: 5_000 });
+  const menuBox = await menu.boundingBox();
+  expect(menuBox?.width ?? 0).toBeGreaterThan(100);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+
+  await page.goto(`/projects/${created.projectId}`);
+  await page.getByTestId("thread-draft").fill("Brouillon conservé");
+  await page.getByTestId("nav-documents").click();
+  await page.getByTestId("library-tab-imported").click();
+  await page.getByTestId(`imported-source-menu-${byName["schema.png"]!.id}`).click();
+  await page.getByTestId(`imported-source-actions-${byName["schema.png"]!.id}`).getByTestId("imported-source-exchange-nora").click();
+  await expect(page.getByTestId("thread-draft")).toHaveValue("Brouillon conservé");
+  await expect(page.getByTestId("composer-referenced-sources")).toContainText("schema.png");
+  await expect(page.getByTestId("composer-referenced-sources")).not.toContainText("Image · IMAGE");
+
+  await page.getByTestId("nav-documents").click();
+  await page.getByTestId("library-tab-imported").click();
+  await page.getByTestId(`imported-source-menu-${byName["compte.docx"]!.id}`).click();
+  await page.getByTestId("imported-source-delete").click();
+  await expect(page.getByTestId("imported-source-delete-confirm")).toContainText("compte.docx");
+  await page.getByRole("button", { name: "Annuler" }).click();
+  await page.getByTestId(`imported-source-menu-${byName["compte.docx"]!.id}`).click();
+  await page.getByTestId("imported-source-delete").click();
+  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await expect(page.getByTestId(`imported-source-card-${byName["compte.docx"]!.id}`)).toHaveCount(0);
+  await page.reload();
+  await page.getByTestId("nav-documents").click();
+  await page.getByTestId("library-tab-imported").click();
+  await expect(page.getByTestId(`imported-source-card-${byName["compte.docx"]!.id}`)).toHaveCount(0);
+
+  await page.goto(`/preparations/${preparation.id}?importedSource=${byName["note.md"]!.id}`);
+  await expect(page.getByTestId("imported-source-detail")).toContainText("note.md");
+
+  await page.goto(`/projects/${created.projectId}?surface=journal`);
+  await expect(page.getByTestId("journal-tabs")).toBeVisible();
+  await page.getByTestId("nav-sources-git").click();
+  await expect(page.getByTestId("git-split").or(page.getByTestId("nav-sources-git"))).toBeVisible();
+});

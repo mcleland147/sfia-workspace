@@ -58,6 +58,10 @@ export function clearAcknowledgedImportedUploads(scope: string, acknowledgedIds:
     scope,
     peekPendingImportedUploadIds(scope).filter((id) => !acked.has(id)),
   );
+  persistComposerUploads(
+    scope,
+    readComposerUploads(scope).filter((item) => !item.uploadId || !acked.has(item.uploadId)),
+  );
 }
 
 export function clearAcknowledgedReferencedSources(scope: string, acknowledgedSourceIds: string[]) {
@@ -116,13 +120,17 @@ export function restorePendingComposerPayload(
           family: row.family,
           status: "staged" as const,
         }))
-      : uploadIds.map((uploadId) => ({
-          localId: uploadId,
-          uploadId,
-          filename: uploadId,
-          byteSize: 0,
-          status: "staged" as const,
-        }));
+      : uploadIds.map((uploadId) => {
+          const existing = readComposerUploads(scope).find((item) => item.uploadId === uploadId);
+          return {
+            localId: existing?.localId ?? uploadId,
+            uploadId,
+            filename: existing?.filename && existing.filename !== uploadId ? existing.filename : existing?.filename || "Pièce jointe",
+            byteSize: existing?.byteSize ?? 0,
+            family: existing?.family,
+            status: "staged" as const,
+          };
+        });
   if (items.length > 0) persistComposerUploads(scope, items);
   if ((pending.referencedImportedSources?.length ?? 0) > 0) {
     writeReferencedImportedSources(

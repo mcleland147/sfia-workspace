@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import {
+  importedSourceFamilyGlyph,
+  importedSourceFamilyLabel,
+} from "./ImportedSourceChip";
 
 type SourceItem = {
   id: string;
@@ -15,24 +19,16 @@ type SourceItem = {
   contentSha256?: string;
 };
 
-function familyLabel(family: string) {
-  if (family === "IMAGE") return "Image";
-  if (family === "PDF") return "PDF";
-  if (family === "TEXT") return "Texte";
-  if (family === "WORD") return "Document";
-  if (family === "SPREADSHEET") return "Tableur";
-  if (family === "PRESENTATION") return "Présentation";
-  return "Document";
-}
+type Consultation = {
+  kind?: string;
+  text?: string | null;
+  truncated?: boolean;
+  contentSha256?: string;
+};
 
-function familyGlyph(family: string) {
-  if (family === "PDF") return "PDF";
-  if (family === "WORD") return "DOC";
-  if (family === "SPREADSHEET") return "XLS";
-  if (family === "PRESENTATION") return "PPT";
-  if (family === "IMAGE") return "IMG";
-  if (family === "TEXT") return "TXT";
-  return "FIC";
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} o`;
+  return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
 }
 
 function isMarkdown(source: SourceItem) {
@@ -42,16 +38,16 @@ function isMarkdown(source: SourceItem) {
   );
 }
 
-function isTextLike(source: SourceItem) {
-  return (
-    source.detectedFamily === "TEXT" ||
-    source.detectedMediaType.startsWith("text/") ||
-    isMarkdown(source)
-  );
-}
-
 function canPreviewOriginal(source: SourceItem) {
-  return source.detectedMediaType.startsWith("image/") || source.detectedMediaType === "application/pdf";
+  const name = source.originalFilename.toLowerCase();
+  return (
+    source.detectedFamily === "PDF" ||
+    source.detectedFamily === "IMAGE" ||
+    source.detectedMediaType.startsWith("image/") ||
+    source.detectedMediaType === "application/pdf" ||
+    name.endsWith(".pdf") ||
+    /\.(png|jpe?g|webp|gif)$/.test(name)
+  );
 }
 
 export function ImportedSourcesLibrary(props: {
@@ -65,23 +61,29 @@ export function ImportedSourcesLibrary(props: {
 }) {
   const [sources, setSources] = useState<SourceItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [detail, setDetail] = useState<string>("");
-  const [detailError, setDetailError] = useState<string>("");
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [menuId, setMenuId] = useState<string | null>(null);
+  const [consultation, setConsultation] = useState<Consultation | null>(null);
+  const [detailError, setDetailError] = useState("");
+  const [confirm, setConfirm] = useState<SourceItem | null>(null);
+  const [menu, setMenu] = useState<{ source: SourceItem; top: number; left: number } | null>(null);
   const [zoom, setZoom] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const requestSeq = useRef(0);
+  const menuTrigger = useRef<HTMLButtonElement | null>(null);
   const selected = sources.find((s) => s.id === selectedId) ?? null;
   const open = Boolean(selected);
 
   async function reload() {
     const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources`);
     if (!res.ok) {
+      setLoadError("Les sources importées n'ont pas pu être chargées.");
       setLoading(false);
       return;
     }
     const body = (await res.json()) as { sources: SourceItem[] };
     setSources(body.sources ?? []);
+    setLoadError("");
     setLoading(false);
   }
 
@@ -95,39 +97,67 @@ export function ImportedSourcesLibrary(props: {
     if (props.initialSourceId) void openSource(props.initialSourceId);
   }, [props.initialSourceId]);
 
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenu(null);
+        menuTrigger.current?.focus();
+      }
+    };
+    const onPointer = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("[data-imported-source-menu]")) return;
+      if (target?.closest("[data-imported-source-menu-trigger]")) return;
+      setMenu(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointer);
+    };
+  }, [menu]);
+
   async function openSource(id: string) {
+    const seq = ++requestSeq.current;
     setSelectedId(id);
-    setMenuId(null);
+    setMenu(null);
     setZoom(1);
-    setDetail("");
+    setConsultation(null);
     setDetailError("");
-    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`);
+    const res = await fetch(
+      `/api/preparations/${props.preparationId}/imported-sources/${id}?view=consultation`,
+    );
+    if (seq !== requestSeq.current) return;
     if (!res.ok) {
       setDetailError("Cette source n'est plus disponible.");
       return;
     }
-    const body = (await res.json()) as {
-      source?: SourceItem;
-      detail?: { page?: { excerpt?: string; text?: string }; message?: string };
-    };
+    const body = (await res.json()) as { source?: SourceItem; consultation?: Consultation };
+    if (seq !== requestSeq.current) return;
     if (body.source?.id && body.source.id !== id) {
       setDetailError("La source affichée ne correspond pas à la sélection.");
       return;
     }
-    setDetail(
-      body.detail?.page?.text ||
-        body.detail?.page?.excerpt ||
-        body.detail?.message ||
-        "",
-    );
+    if (
+      body.source?.contentSha256 &&
+      body.consultation?.contentSha256 &&
+      body.source.contentSha256 !== body.consultation.contentSha256
+    ) {
+      setDetailError("La version consultée ne correspond plus à la source sélectionnée.");
+      return;
+    }
+    setConsultation(body.consultation ?? null);
   }
 
   function closeViewer() {
+    requestSeq.current += 1;
     setSelectedId(null);
-    setDetail("");
+    setConsultation(null);
     setDetailError("");
-    setConfirmId(null);
-    setMenuId(null);
+    setConfirm(null);
+    setMenu(null);
     setZoom(1);
   }
 
@@ -137,24 +167,38 @@ export function ImportedSourcesLibrary(props: {
     await openSource(id);
   }
 
-  async function removeSource(id: string) {
-    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${id}`, {
+  async function removeSource(source: SourceItem) {
+    setActionError("");
+    const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/${source.id}`, {
       method: "DELETE",
     });
-    if (res.ok) {
-      setConfirmId(null);
-      if (selectedId === id) closeViewer();
-      await reload();
+    if (!res.ok) {
+      setActionError(`La suppression de « ${source.originalFilename} » n'a pas abouti.`);
+      return;
     }
+    setConfirm(null);
+    if (selectedId === source.id) closeViewer();
+    await reload();
   }
 
-  const preview = useMemo(() => {
+  function openMenu(source: SourceItem, trigger: HTMLButtonElement) {
+    const box = trigger.getBoundingClientRect();
+    menuTrigger.current = trigger;
+    setMenu({
+      source,
+      top: Math.min(box.bottom + 6, window.innerHeight - 220),
+      left: Math.min(box.right - 240, window.innerWidth - 256),
+    });
+  }
+
+  const preview = (() => {
     if (!selected) return null;
-    if (detailError) {
-      return <p data-testid="imported-source-unavailable">{detailError}</p>;
-    }
     if (canPreviewOriginal(selected)) {
-      if (selected.detectedMediaType.startsWith("image/")) {
+      if (
+        selected.detectedFamily === "IMAGE" ||
+        selected.detectedMediaType.startsWith("image/") ||
+        /\.(png|jpe?g|webp|gif)$/i.test(selected.originalFilename)
+      ) {
         return (
           <img
             data-testid="imported-source-image"
@@ -169,30 +213,88 @@ export function ImportedSourcesLibrary(props: {
           data-testid="imported-source-pdf"
           title={`Aperçu ${selected.originalFilename}`}
           src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
-          style={{ width: "100%", minHeight: 480, border: 0, transform: `scale(${zoom})`, transformOrigin: "top left" }}
+          style={{ width: "100%", minHeight: 480, border: 0 }}
         />
       );
     }
-    if (isMarkdown(selected) && detail) {
+    if (detailError) {
       return (
-        <div data-testid="imported-source-markdown">
-          <SafeMarkdown content={detail} />
+        <p className="git-error" data-testid="imported-source-unavailable" role="alert">
+          {detailError}
+        </p>
+      );
+    }
+    if (consultation?.kind === "text" && consultation.text != null) {
+      return (
+        <div data-testid={isMarkdown(selected) ? "imported-source-markdown" : "imported-source-text"}>
+          {isMarkdown(selected) ? (
+            <SafeMarkdown content={consultation.text} />
+          ) : (
+            <pre className="git-preview-pre">{consultation.text}</pre>
+          )}
+          {consultation.truncated ? (
+            <p className="git-muted">Lecture partielle. Le téléchargement de l&apos;original reste disponible.</p>
+          ) : null}
         </div>
       );
     }
-    if (isTextLike(selected) && detail) {
-      return (
-        <pre data-testid="imported-source-text" style={{ whiteSpace: "pre-wrap", overflowX: "auto" }}>
-          {detail}
-        </pre>
-      );
+    if (!consultation && !detailError) {
+      return <p className="git-muted">Chargement de la source…</p>;
     }
-    return (
-      <p data-testid="imported-source-preview-unavailable">
-        Aperçu non disponible
-      </p>
-    );
-  }, [detail, detailError, props.preparationId, selected, zoom]);
+    return <p data-testid="imported-source-preview-unavailable">Aperçu non disponible</p>;
+  })();
+
+  const list = (
+    <ul className="doc-card-list imported-library-list" data-testid="imported-sources-list">
+      {loading ? <li className="git-muted">Chargement des sources…</li> : null}
+      {loadError ? (
+        <li className="git-error" role="alert">
+          {loadError}
+        </li>
+      ) : null}
+      {!loading && !loadError && sources.length === 0 ? (
+        <li data-testid="imported-sources-empty">Aucune source importée.</li>
+      ) : (
+        sources.map((source) => (
+          <li key={source.id} className="imported-library-row">
+            <button
+              type="button"
+              className={`doc-card${selectedId === source.id ? " doc-card-selected" : ""}`}
+              data-testid={`imported-source-card-${source.id}`}
+              aria-pressed={selectedId === source.id}
+              onClick={() => void openSource(source.id)}
+            >
+              <span className="imported-source-chip-glyph" aria-hidden>
+                {importedSourceFamilyGlyph(source.detectedFamily, source.originalFilename)}
+              </span>
+              <div className="doc-card-body">
+                <div className="doc-card-title">{source.originalFilename}</div>
+                <div className="doc-card-sub">
+                  {importedSourceFamilyLabel(source.detectedFamily, source.originalFilename)} · {formatSize(source.byteSize)}
+                </div>
+              </div>
+              <span className="git-badge-ok">{source.userStatusLabel}</span>
+            </button>
+            <button
+              type="button"
+              className="git-btn-icon"
+              data-testid={`imported-source-menu-${source.id}`}
+              data-imported-source-menu-trigger="1"
+              aria-label={`Actions ${source.originalFilename}`}
+              aria-haspopup="menu"
+              onMouseDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                openMenu(source, event.currentTarget);
+              }}
+            >
+              ⋯
+            </button>
+          </li>
+        ))
+      )}
+    </ul>
+  );
 
   return (
     <div
@@ -200,154 +302,161 @@ export function ImportedSourcesLibrary(props: {
       data-testid="imported-sources-library"
       data-open={open ? "1" : "0"}
     >
-      <div className="imported-library-list" data-testid="imported-sources-list">
-        {loading ? <p>Chargement des sources…</p> : null}
-        {!loading && sources.length === 0 ? (
-          <p data-testid="imported-sources-empty">Aucune source importée.</p>
-        ) : (
-          sources.map((source) => (
-            <div
-              key={source.id}
-              className={`imported-library-card${selectedId === source.id ? " is-selected" : ""}`}
-            >
-              <button
-                type="button"
-                className="doc-card-list"
-                data-testid={`imported-source-card-${source.id}`}
-                aria-pressed={selectedId === source.id}
-                onClick={() => void openSource(source.id)}
-              >
-                <span aria-label={source.detectedFamily}>{familyGlyph(source.detectedFamily)}</span>
-                <span>{source.originalFilename}</span>
-                <span>{familyLabel(source.detectedFamily)}</span>
-                <span>{source.userStatusLabel}</span>
-              </button>
-              <button
-                type="button"
-                data-testid={`imported-source-menu-${source.id}`}
-                aria-label={`Actions ${source.originalFilename}`}
-                onClick={() => setMenuId((cur) => (cur === source.id ? null : source.id))}
-              >
-                ⋯
-              </button>
-              {menuId === source.id ? (
-                <div className="imported-library-menu" data-testid={`imported-source-actions-${source.id}`}>
-                  <button type="button" onClick={() => void openSource(source.id)}>
-                    Ouvrir
-                  </button>
-                  <a href={`/api/preparations/${props.preparationId}/imported-sources/${source.id}/original`}>
-                    Télécharger l&apos;original
-                  </a>
-                  {props.onExchangeWithNora ? (
+      {open ? (
+        <div className="git-split-3070 imported-library-split">
+          <section className="git-tree-panel" data-testid="imported-sources-panel">
+            <h2>Sources importées</h2>
+            <span className="git-badge-soft">{sources.length} fichier{sources.length > 1 ? "s" : ""}</span>
+            {list}
+          </section>
+          <section className="git-preview-panel" data-testid="imported-source-detail">
+            {selected ? (
+              <>
+                <header className="git-preview-head">
+                  <div>
+                    <h2 className="git-preview-title">{selected.originalFilename}</h2>
+                    <p className="git-preview-path">
+                      {importedSourceFamilyLabel(selected.detectedFamily, selected.originalFilename)} · {selected.userStatusLabel}
+                    </p>
+                  </div>
+                  <div className="git-preview-actions">
+                    {canPreviewOriginal(selected) ? (
+                      <>
+                        <button
+                          type="button"
+                          className="git-btn-secondary"
+                          onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
+                        >
+                          Zoom −
+                        </button>
+                        <button
+                          type="button"
+                          className="git-btn-secondary"
+                          onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}
+                        >
+                          Zoom +
+                        </button>
+                      </>
+                    ) : null}
+                    <a
+                      className="git-btn-secondary"
+                      href={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/original`}
+                    >
+                      Télécharger
+                    </a>
+                    {props.onExchangeWithNora ? (
+                      <button
+                        type="button"
+                        className="git-btn-secondary"
+                        data-testid="imported-source-exchange-nora"
+                        onClick={() =>
+                          props.onExchangeWithNora?.({
+                            sourceId: selected.id,
+                            filename: selected.originalFilename,
+                            contentSha256: selected.contentSha256 ?? "",
+                          })
+                        }
+                      >
+                        Échanger avec Nora
+                      </button>
+                    ) : null}
                     <button
                       type="button"
-                      data-testid="imported-source-exchange-nora"
-                      onClick={() =>
-                        props.onExchangeWithNora?.({
-                          sourceId: source.id,
-                          filename: source.originalFilename,
-                          contentSha256: source.contentSha256 ?? "",
-                        })
-                      }
+                      className="git-btn-icon"
+                      data-testid="imported-source-close"
+                      aria-label="Fermer la visionneuse"
+                      onClick={closeViewer}
                     >
-                      Échanger avec Nora
+                      ×
                     </button>
-                  ) : null}
+                  </div>
+                </header>
+                <div className="git-preview-body">{preview}</div>
+                {selected.status === "FAILED" ? (
                   <button
                     type="button"
-                    data-testid="imported-source-delete"
-                    onClick={() => setConfirmId(source.id)}
+                    className="git-btn-secondary"
+                    data-testid="imported-source-retry"
+                    onClick={() => void retrySource(selected.id)}
                   >
-                    Supprimer
+                    Reprendre l&apos;extraction
                   </button>
-                </div>
-              ) : null}
-            </div>
-          ))
-        )}
-      </div>
-      {open && selected ? (
-        <section className="imported-library-viewer" data-testid="imported-source-detail">
-          <header className="imported-library-viewer-bar">
-            <h2>{selected.originalFilename}</h2>
-            <p>
-              {familyLabel(selected.detectedFamily)} · {selected.userStatusLabel}
-            </p>
-            <div className="imported-library-viewer-tools">
-              {canPreviewOriginal(selected) ? (
-                <>
-                  <button type="button" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}>
-                    Zoom −
-                  </button>
-                  <button type="button" onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}>
-                    Zoom +
-                  </button>
-                </>
-              ) : null}
-              <a href={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/original`}>
-                Télécharger l&apos;original
-              </a>
-              {props.onExchangeWithNora ? (
-                <button
-                  type="button"
-                  data-testid="imported-source-exchange-nora"
-                  onClick={() =>
-                    props.onExchangeWithNora?.({
-                      sourceId: selected.id,
-                      filename: selected.originalFilename,
-                      contentSha256: selected.contentSha256 ?? "",
-                    })
-                  }
-                >
-                  Échanger avec Nora
-                </button>
-              ) : null}
-              <button
-                type="button"
-                data-testid="imported-source-close"
-                aria-label="Fermer la visionneuse"
-                onClick={closeViewer}
-              >
-                X
-              </button>
-            </div>
+                ) : null}
+              </>
+            ) : null}
+          </section>
+        </div>
+      ) : (
+        <section className="git-preview-panel imported-library-full" data-testid="imported-sources-panel">
+          <header className="git-preview-head">
+            <h2 className="git-preview-title">Sources importées</h2>
+            <span className="git-muted">{sources.length} fichier{sources.length > 1 ? "s" : ""}</span>
           </header>
-          <div className="imported-library-viewer-body">{preview}</div>
-          {selected.status === "FAILED" ? (
-            <button type="button" data-testid="imported-source-retry" onClick={() => void retrySource(selected.id)}>
-              Reprendre l&apos;extraction
+          {list}
+        </section>
+      )}
+      {menu ? (
+        <div
+          className="imported-source-menu"
+          role="menu"
+          data-imported-source-menu="1"
+          data-testid={`imported-source-actions-${menu.source.id}`}
+          style={{ top: menu.top, left: Math.max(8, menu.left) }}
+        >
+          <button type="button" role="menuitem" onClick={() => void openSource(menu.source.id)}>
+            Ouvrir
+          </button>
+          <a
+            role="menuitem"
+            href={`/api/preparations/${props.preparationId}/imported-sources/${menu.source.id}/original`}
+          >
+            Télécharger l&apos;original
+          </a>
+          {props.onExchangeWithNora ? (
+            <button
+              type="button"
+              role="menuitem"
+              data-testid="imported-source-exchange-nora"
+              onClick={() => {
+                props.onExchangeWithNora?.({
+                  sourceId: menu.source.id,
+                  filename: menu.source.originalFilename,
+                  contentSha256: menu.source.contentSha256 ?? "",
+                });
+                setMenu(null);
+              }}
+            >
+              Échanger avec Nora
             </button>
           ) : null}
-          {confirmId === selected.id ? (
-            <div data-testid="imported-source-delete-confirm">
-              <p>
-                Cette suppression est définitive. Le fichier ne pourra plus être lu, téléchargé ni réutilisé.
-                Les documents Nora, sujets et décisions déjà produits restent inchangés.
-              </p>
-              <button type="button" onClick={() => void removeSource(selected.id)}>
-                Supprimer définitivement
-              </button>
-              <button type="button" onClick={() => setConfirmId(null)}>
-                Annuler
-              </button>
-            </div>
-          ) : (
-            <button type="button" data-testid="imported-source-delete" onClick={() => setConfirmId(selected.id)}>
-              Supprimer
-            </button>
-          )}
-        </section>
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="imported-source-delete"
+            onClick={() => {
+              setConfirm(menu.source);
+              setMenu(null);
+            }}
+          >
+            Supprimer
+          </button>
+        </div>
       ) : null}
-      {confirmId && !open ? (
-        <div data-testid="imported-source-delete-confirm">
+      {confirm ? (
+        <div className="imported-source-confirm" data-testid="imported-source-delete-confirm" role="dialog">
           <p>
-            Cette suppression est définitive. Le fichier ne pourra plus être lu, téléchargé ni réutilisé.
-            Les documents Nora, sujets et décisions déjà produits restent inchangés.
+            Supprimer définitivement « {confirm.originalFilename} » ? Le fichier ne pourra plus être lu,
+            téléchargé ni réutilisé. Les documents Nora, sujets et décisions déjà produits restent inchangés.
           </p>
-          <button type="button" onClick={() => void removeSource(confirmId)}>
+          {actionError ? (
+            <p className="git-error" role="alert">
+              {actionError}
+            </p>
+          ) : null}
+          <button type="button" className="git-btn-secondary" onClick={() => void removeSource(confirm)}>
             Supprimer définitivement
           </button>
-          <button type="button" onClick={() => setConfirmId(null)}>
+          <button type="button" className="git-btn-secondary" onClick={() => setConfirm(null)}>
             Annuler
           </button>
         </div>

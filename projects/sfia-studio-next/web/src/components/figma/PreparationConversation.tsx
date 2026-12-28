@@ -4,6 +4,7 @@ import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
 import { NoraTurnActivityHistory } from "@/components/figma/NoraConversation";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
+import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
 
 export type PrepMessage = {
   id: string;
@@ -141,14 +142,11 @@ export function PreparationConversation(props: {
                   <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
                     {m.importedSources.map((source) => (
                       <li key={source.sourceId}>
-                        <a
+                        <ImportedSourceChip
+                          filename={source.filename}
+                          family={source.family}
                           href={`?importedSource=${encodeURIComponent(source.sourceId)}`}
-                          data-source-id={source.sourceId}
-                        >
-                          {source.filename}
-                        </a>
-                        <span>{source.family === "IMAGE" ? "Image" : "Document"}</span>
-                        <span>{source.userStatusLabel}</span>
+                        />
                       </li>
                     ))}
                   </ul>

@@ -23,6 +23,7 @@ import {
   type ComposerImportedUpload,
   type ComposerReferencedImportedSource,
 } from "@/components/figma/imported-source-client";
+import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
 
 export type NoraSharedComposerProps = {
   draft: string;
@@ -178,10 +179,9 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
   }
 
   async function emitSend() {
-    setPendingImportedUploadIds(
-      scopeKey,
-      stagedUploads.map((item) => item.uploadId!).filter(Boolean),
-    );
+    const submittedIds = stagedUploads.map((item) => item.uploadId!).filter(Boolean);
+    setPendingImportedUploadIds(scopeKey, submittedIds);
+    persistComposerUploads(scopeKey, uploads);
     try {
       const admission = await props.onSend();
       if (!admission || admission.status !== "ADMITTED") {
@@ -190,7 +190,8 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
         return;
       }
       setUploads((prev) => {
-        const next = prev.filter((item) => item.status !== "staged");
+        const submitted = new Set(submittedIds);
+        const next = prev.filter((item) => !item.uploadId || !submitted.has(item.uploadId));
         persistComposerUploads(scopeKey, next);
         return next;
       });
@@ -330,19 +331,15 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
         <ul className="fig-imported-uploads" data-testid="composer-referenced-sources">
           {referencedSources.map((item) => (
             <li key={item.sourceId} data-status="referenced">
-              <span>{item.filename}</span>
-              <span>Document · pièce existante</span>
-              <button
-                type="button"
-                onClick={() => {
+              <ImportedSourceChip
+                filename={item.filename}
+                family={/\.(png|jpe?g|webp|gif)$/i.test(item.filename) ? "IMAGE" : "TEXT"}
+                onRemove={() => {
                   const next = referencedSources.filter((row) => row.sourceId !== item.sourceId);
                   writeReferencedImportedSources(scopeKey, next);
                   setReferencedSources(next);
                 }}
-                aria-label={`Retirer ${item.filename}`}
-              >
-                ×
-              </button>
+              />
             </li>
           ))}
         </ul>
@@ -351,25 +348,20 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
         <ul className="fig-imported-uploads" data-testid="composer-imported-uploads">
           {uploads.map((item) => (
             <li key={item.localId} data-status={item.status}>
-              <span>{item.filename}</span>
-              <span>
-                {item.family === "IMAGE" ? "Image" : "Document"}
-                {" · "}
-                {item.status === "uploading"
-                  ? "Envoi…"
-                  : item.status === "refused"
-                    ? item.message || "Refusé"
-                    : item.status === "error"
-                      ? item.message || "Échec"
-                      : item.message || item.family || "Prêt"}
-              </span>
-              <button
-                type="button"
-                onClick={() => void removeUpload(item)}
-                aria-label={`Retirer ${item.filename}`}
-              >
-                ×
-              </button>
+              <ImportedSourceChip
+                filename={item.filename}
+                family={item.family}
+                statusLabel={
+                  item.status === "uploading"
+                    ? "Envoi…"
+                    : item.status === "refused"
+                      ? item.message || "Refusé"
+                      : item.status === "error"
+                        ? item.message || "Échec"
+                        : null
+                }
+                onRemove={() => void removeUpload(item)}
+              />
             </li>
           ))}
         </ul>

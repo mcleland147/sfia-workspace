@@ -3,6 +3,15 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Reprise corrective UX/UI E1 après revue visuelle FAIL (28/12/2026)
+
+- Les onglets de bibliothèque réemploient `journal-tabs` / `journal-tab` et définissent les tokens `--journal-*` dans `.document-library`, hors du seul contexte Journal.
+- Sans document ouvert, les sources sont une liste verticale de cartes Studio (`doc-card-list` / `doc-card`) avec pictogramme, nom, type, taille, statut et menu ⋯. Avec document ouvert, la disposition reprend les panneaux Sources Git en grille 30/70, avec fermeture X.
+- La visionneuse Markdown/texte lit le contenu original autorisé via `view=consultation`. Les marqueurs cognitifs `[Ligne n]` restent réservés à la lecture Nora. PDF et image conservent l'aperçu de l'original. Office sans capacité locale affiche « Aperçu non disponible ».
+- Le menu ⋯ est un overlay fixe, fermé par Escape et clic extérieur, et cible la source de la ligne, indépendamment du document ouvert. La confirmation de suppression nomme cette cible.
+- Les pièces du compositeur et du fil utilisent une carte compacte commune : pictogramme, nom, type une seule fois, X seulement avant envoi.
+- Une réponse de consultation obsolète est ignorée si la sélection a changé. Les métadonnées de pièces sont persistées pour la reprise. Les branches résiduelles `restitutionPending` reprennent les faits propriétaires lorsqu'une continuation est encore requise.
+
 ## Macro-lot correctif E1 UX/UI (28/12/2026)
 
 - Après rechargement, le SAS et Travail restaurent le payload capturé, la clé de tour, les uploads et les références avec leurs empreintes. Un brouillon différent n'est pas substitué au tour soumis. Le rejeu HTTP n'envoie que `sourceId` et `expectedSha256`.

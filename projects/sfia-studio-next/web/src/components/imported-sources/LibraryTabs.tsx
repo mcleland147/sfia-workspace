@@ -18,8 +18,8 @@ export function LibraryTabs(props: {
   const [tab, setTab] = useState<"nora" | "imported">(requestedSource ? "imported" : "nora");
   const initialSourceId = useMemo(() => requestedSource, [requestedSource]);
   return (
-    <div data-testid="document-library-tabs">
-      <div className="journal-tabs" role="tablist" data-testid="library-tabs">
+    <div className="document-library" data-testid="document-library-tabs">
+      <div className="journal-tabs library-tabs" role="tablist" data-testid="library-tabs">
         <button
           type="button"
           role="tab"

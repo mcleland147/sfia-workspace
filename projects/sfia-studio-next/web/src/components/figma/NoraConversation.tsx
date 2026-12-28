@@ -18,6 +18,7 @@ import { closedHistoryLabel, historyActivityLabel, NoraLiveActivity } from "@/co
 import { drainActivityPages, mergeActivityEvents } from "@/domains/conversation/activity-client";
 import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
+import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
 
 export type NoraMsg = {
   id: string;
@@ -291,14 +292,11 @@ export function NoraConversation(props: {
                   <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
                     {m.importedSources.map((source) => (
                       <li key={source.sourceId}>
-                        <a
+                        <ImportedSourceChip
+                          filename={source.filename}
+                          family={source.family}
                           href={`?surface=document&importedSource=${encodeURIComponent(source.sourceId)}`}
-                          data-source-id={source.sourceId}
-                        >
-                          {source.filename}
-                        </a>
-                        <span>{source.family === "IMAGE" ? "Image" : "Document"}</span>
-                        <span>{source.userStatusLabel}</span>
+                        />
                       </li>
                     ))}
                   </ul>

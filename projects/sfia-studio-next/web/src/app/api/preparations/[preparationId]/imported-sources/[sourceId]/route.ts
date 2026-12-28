@@ -15,6 +15,18 @@ export async function GET(
     const session = await requireStudioSession();
     const { preparationId, sourceId } = await ctx.params;
     const url = new URL(req.url);
+    const { getImportedSourceForScope, readImportedSourceConsultation } = await import(
+      "@/domains/imported-sources/service"
+    );
+    const source = await getImportedSourceForScope(session.pilotId, preparationId, sourceId);
+    if (url.searchParams.get("view") === "consultation") {
+      const consultation = await readImportedSourceConsultation(
+        session.pilotId,
+        preparationId,
+        sourceId,
+      );
+      return NextResponse.json({ source, consultation });
+    }
     const detail = await readImportedSourceText({
       pilotId: session.pilotId,
       preparationId,
@@ -22,8 +34,6 @@ export async function GET(
       charOffset: Number(url.searchParams.get("charOffset") ?? 0),
       maxChars: Number(url.searchParams.get("maxChars") ?? 64_000),
     });
-    const { getImportedSourceForScope } = await import("@/domains/imported-sources/service");
-    const source = await getImportedSourceForScope(session.pilotId, preparationId, sourceId);
     return NextResponse.json({ source, detail });
   } catch (e) {
     const mapped = studioErrorResponse(e);

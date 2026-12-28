@@ -421,6 +421,47 @@ export async function getImportedSourceForPilot(pilotId: string, sourceId: strin
   return rows[0];
 }
 
+const CONSULTATION_TEXT_LIMIT = 200_000;
+
+export async function readImportedSourceConsultation(
+  pilotId: string,
+  preparationId: string,
+  sourceId: string,
+) {
+  const { source, bytes } = await readImportedSourceOriginal(pilotId, preparationId, sourceId);
+  const textLike =
+    source.detectedFamily === "TEXT" ||
+    source.detectedMediaType.startsWith("text/") ||
+    source.detectedMediaType.includes("markdown") ||
+    source.originalFilename.toLowerCase().endsWith(".md");
+  if (!textLike) {
+    return {
+      sourceId: source.id,
+      filename: source.originalFilename,
+      family: source.detectedFamily,
+      mediaType: source.detectedMediaType,
+      contentSha256: source.contentSha256,
+      kind: source.detectedMediaType === "application/pdf" || source.detectedMediaType.startsWith("image/")
+        ? "original"
+        : "unavailable",
+      text: null as string | null,
+      truncated: false,
+    };
+  }
+  const decoded = bytes.toString("utf8");
+  const truncated = decoded.length > CONSULTATION_TEXT_LIMIT;
+  return {
+    sourceId: source.id,
+    filename: source.originalFilename,
+    family: source.detectedFamily,
+    mediaType: source.detectedMediaType,
+    contentSha256: source.contentSha256,
+    kind: "text" as const,
+    text: truncated ? decoded.slice(0, CONSULTATION_TEXT_LIMIT) : decoded,
+    truncated,
+  };
+}
+
 export async function readImportedSourceOriginal(pilotId: string, preparationId: string, sourceId: string) {
   const source = await getImportedSourceForScope(pilotId, preparationId, sourceId);
   const originals = await db
