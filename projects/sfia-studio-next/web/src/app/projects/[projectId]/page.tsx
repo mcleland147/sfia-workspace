@@ -2599,14 +2599,16 @@ export default function ProjectPage() {
       );
       setMessages(j.messages ?? []);
       setDocuments(docs);
+      let restoredCurrentDraft = false;
       if (sessionPilotId) {
         const record = readComposerDraft({
           pilotId: sessionPilotId,
           projectId: params.projectId,
         });
-        if (record?.text && record.pilotId === sessionPilotId) {
-          setDraft(record.text);
+        if (record && record.pilotId === sessionPilotId) {
+          setDraft(record.text ?? "");
           draftVersionRef.current = record.version;
+          restoredCurrentDraft = true;
         } else {
           setDraft("");
           draftVersionRef.current = 0;
@@ -2838,7 +2840,7 @@ export default function ProjectPage() {
         const pendingPrepId = (j.preparation?.id as string | undefined) ?? null;
         if (pending.payloadCaptured === true && pendingPrepId) {
           restorePendingComposerPayload(pendingPrepId, pending);
-          setDraft(pending.content);
+          if (!restoredCurrentDraft) setDraft(pending.content);
           window.dispatchEvent(new Event("sfia-restore-composer-payload"));
           window.dispatchEvent(new Event("sfia-reference-imported-source"));
         }
@@ -3447,6 +3449,7 @@ export default function ProjectPage() {
         sourceId: row.sourceId,
         expectedSha256: row.contentSha256,
         filename: row.filename,
+        family: row.family,
       })),
       unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey ?? null,
       forceNewCognitiveWork: opts?.forceNewCognitiveWork === true,

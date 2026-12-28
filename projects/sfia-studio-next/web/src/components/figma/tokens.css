@@ -9222,6 +9222,8 @@ button.fig-travail-composer-plus {
   max-width: none;
   min-width: 0;
   flex: none;
+  min-height: 0;
+  height: calc(100vh - 240px);
 }
 .imported-library-list {
   display: flex;
@@ -9237,6 +9239,36 @@ button.fig-travail-composer-plus {
   min-height: 72px;
   padding: 14px 16px;
   gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.imported-library-menu-btn {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  align-self: center;
+}
+.imported-library-media {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+.imported-library-media img {
+  display: block;
+  max-width: none;
+}
+.imported-source-detail .git-preview-body,
+[data-testid="imported-source-detail"] .git-preview-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+[data-testid="imported-source-detail"] {
+  min-height: 0;
+  height: 100%;
 }
 .imported-library-compact {
   min-height: 56px;
@@ -9291,8 +9323,6 @@ button.fig-travail-composer-plus {
   justify-content: center;
   background: #1e2544;
   color: #ada5ff;
-  font-size: 10px;
-  font-weight: 700;
 }
 .imported-source-chip-body {
   display: flex;

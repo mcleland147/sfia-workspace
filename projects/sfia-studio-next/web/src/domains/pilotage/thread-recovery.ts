@@ -17,6 +17,7 @@ export type ThreadPendingReferencedSource = {
   sourceId: string;
   expectedSha256: string;
   filename?: string;
+  family?: string;
 };
 
 export type ThreadPendingTurn = {

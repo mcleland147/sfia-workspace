@@ -3,6 +3,14 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Finitions ciblées E1 après deuxième revue visuelle (28/12/2026)
+
+- La liste reste à 100 % sans document ouvert, puis 30/70 à l'ouverture, avec fermeture X. Les boutons ⋯ ont une largeur et une hauteur fixes ; le nom long reste flexible.
+- Le lecteur PDF réemploie `PdfViewer` (pdfjs déjà présent). Les commandes Zoom − / Zoom + de l'en-tête changent réellement l'échelle du canvas. L'image occupe la hauteur utile, conserve ses proportions, et revient à l'ajustement.
+- Les formats sans aperçu réemploient le panneau « Aperçu indisponible » de Sources Git, avec pictogramme, explication et téléchargement de l'original.
+- Les glyphes textuels sont remplacés par des pictogrammes SVG. Une référence PDF n'est plus projetée en TEXT. Le filename n'est qu'un fallback de présentation.
+- La restauration d'un tour capturé ne remplace plus les pièces déjà présentes dans le compositeur. Le brouillon courant distinct du snapshot soumis est conservé. L'ACK n'efface le brouillon que s'il correspond encore au texte soumis.
+
 ## Reprise corrective UX/UI E1 après revue visuelle FAIL (28/12/2026)
 
 - Les onglets de bibliothèque réemploient `journal-tabs` / `journal-tab` et définissent les tokens `--journal-*` dans `.document-library`, hors du seul contexte Journal.

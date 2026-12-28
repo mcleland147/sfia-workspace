@@ -11,6 +11,7 @@ export function LibraryTabs(props: {
     sourceId: string;
     filename: string;
     contentSha256: string;
+    family?: string;
   }) => void;
 }) {
   const params = useSearchParams();

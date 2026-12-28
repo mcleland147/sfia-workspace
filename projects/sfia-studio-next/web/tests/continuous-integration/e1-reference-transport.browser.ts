@@ -215,6 +215,82 @@ test("F10 keeps the Travail draft and reference when admission is rejected", asy
   await expect(page.getByTestId("thread-draft")).toHaveValue("Brouillon à conserver");
 });
 
+test("E-ANO-014.b keeps a piece added during a pending Travail turn", async ({ page }) => {
+  test.setTimeout(120_000);
+  const session = await createSyntheticCiSession();
+  const preparation = await openOrCreatePreparation(session.pilotId);
+  const marker = `Projet rec ${newId("mark").slice(-8)}`;
+  await updatePreview(session.pilotId, preparation.id, marker, "Reprise synthétique");
+  const refreshed = (await db.select().from(preparations).where(eq(preparations.id, preparation.id)))[0];
+  const created = await createProjectCommand({
+    pilotId: session.pilotId,
+    preparationId: preparation.id,
+    expectedCreationRevision: refreshed?.creationRevision ?? 0,
+    projectName: marker,
+    previewSummary: "Reprise synthétique",
+    idempotencyKey: newId("idem"),
+  });
+  expect(created.status).toBe("CREATED");
+  if (created.status !== "CREATED") return;
+  await page.context().addCookies([
+    {
+      name: session.cookieName,
+      value: session.cookieValue,
+      url: "http://127.0.0.1:3310",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  await page.goto(`/projects/${created.projectId}`);
+  await expect(page.getByTestId("nora-composer")).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId("composer-file-input").setInputFiles({
+    name: "piece-a.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Piece A synthetique.", "utf8"),
+  });
+  await expect(page.getByTestId("composer-imported-uploads")).toContainText("piece-a.txt");
+  await page.getByTestId("thread-draft").fill("Tour A");
+  let release: (() => void) | undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(`**/api/preparations/${preparation.id}/messages`, async (route) => {
+    if (route.request().method() === "POST") {
+      await held;
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "ADMISSION_FAILED", errorCategory: "DEPENDENCY_UNAVAILABLE" }),
+      });
+      return;
+    }
+    await route.continue();
+  });
+  await page.getByTestId("thread-send").click();
+  release?.();
+  await expect(page.getByTestId("composer-imported-uploads")).toContainText("piece-a.txt");
+  await expect(page.getByTestId("thread-send")).toBeEnabled({ timeout: 10_000 });
+  await page.getByTestId("composer-file-input").setInputFiles({
+    name: "piece-b.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Piece B synthetique.", "utf8"),
+  });
+  await expect(page.getByTestId("composer-imported-uploads")).toContainText("piece-b.txt", { timeout: 15_000 });
+  await page.getByTestId("thread-draft").fill("Brouillon concurrent");
+  await expect
+    .poll(async () =>
+      page.evaluate(
+        (id) => sessionStorage.getItem(`sfia.composer.imported-upload-items:v1:${id}`) ?? "",
+        preparation.id,
+      ),
+    )
+    .toContain("piece-b.txt");
+  await page.reload();
+  await expect(page.getByTestId("composer-imported-uploads")).toContainText("piece-a.txt", { timeout: 20_000 });
+  await expect(page.getByTestId("composer-imported-uploads")).toContainText("piece-b.txt");
+  await expect(page.getByTestId("thread-draft")).toHaveValue("Brouillon concurrent");
+});
+
 test("F10 sends a SAS reference alone and confirms admission", async ({ page }) => {
   test.setTimeout(120_000);
   const session = await createSyntheticCiSession();
@@ -629,7 +705,9 @@ test("F10 restores the SAS documentary turn after reload and replays the same ke
     },
     { scope: preparation.id, sourceId: source!.id, sha: source!.contentSha256 },
   );
-  await composer.getByTestId("prep-draft").fill("Relis après rechargement");
+  await composer.getByTestId("prep-draft").click();
+  await composer.getByTestId("prep-draft").pressSequentially("Relis après rechargement");
+  await expect(composer.getByTestId("prep-draft")).toHaveValue("Relis après rechargement");
   await page.route(`**/api/preparations/${preparation.id}/messages`, async (route) => {
     if (route.request().method() === "POST") {
       await route.abort("failed");
@@ -822,7 +900,7 @@ async function admitNamedFile(
 }
 
 test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const session = await createSyntheticCiSession();
   const preparation = await openOrCreatePreparation(session.pilotId);
   const marker = `Projet u ${newId("mark").slice(-8)}`;
@@ -857,6 +935,13 @@ test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ p
     DOCX_MIN,
   );
   await admitNamedFile(page, preparation.id, "note.md", "text/markdown", Buffer.from(MD_RICH, "utf8"));
+  await admitNamedFile(
+    page,
+    preparation.id,
+    "nom-de-fichier-synthetique-volontairement-tres-long-pour-le-menu.pdf",
+    "application/pdf",
+    PDF_MIN,
+  );
   await expect
     .poll(async () => {
       const rows = await db
@@ -865,7 +950,7 @@ test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ p
         .where(eq(importedSources.preparationId, preparation.id));
       return rows.filter((row) => row.status === "AVAILABLE" || row.status === "PARTIAL").length;
     }, { timeout: 30_000 })
-    .toBe(4);
+    .toBe(5);
   const rows = await db
     .select()
     .from(importedSources)
@@ -890,6 +975,13 @@ test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ p
   for (const name of ["guide.pdf", "schema.png", "compte.docx", "note.md"]) {
     await expect(page.getByTestId(`imported-source-card-${byName[name]!.id}`)).toContainText(name);
   }
+  const shortMenu = await page.getByTestId(`imported-source-menu-${byName["guide.pdf"]!.id}`).boundingBox();
+  const longMenu = await page
+    .getByTestId(`imported-source-menu-${byName["nom-de-fichier-synthetique-volontairement-tres-long-pour-le-menu.pdf"]!.id}`)
+    .boundingBox();
+  expect(Math.round(shortMenu?.width ?? 0)).toBe(Math.round(longMenu?.width ?? -1));
+  expect(Math.round(shortMenu?.height ?? 0)).toBe(Math.round(longMenu?.height ?? -1));
+  await expect(page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).locator("[data-format='pdf']")).toHaveCount(1);
   const closedBox = await page.getByTestId("imported-sources-panel").boundingBox();
   expect(closedBox?.width ?? 0).toBeGreaterThan(500);
 
@@ -905,17 +997,45 @@ test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ p
 
   await page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).click();
   await expect(page.getByTestId("imported-source-pdf")).toBeVisible();
+  await expect(page.getByTestId("pdf-canvas")).toBeVisible({ timeout: 15_000 });
+  const pdfBefore = await page.getByTestId("pdf-canvas").evaluate((el) => (el as HTMLCanvasElement).width);
+  const viewerBody = await page.getByTestId("imported-source-detail").locator(".git-preview-body").boundingBox();
+  expect(viewerBody?.height ?? 0).toBeGreaterThan(280);
+  await page.getByTestId("imported-source-zoom-in").click();
+  await expect
+    .poll(async () => page.getByTestId("pdf-canvas").evaluate((el) => (el as HTMLCanvasElement).width))
+    .toBeGreaterThan(pdfBefore);
   await page.getByTestId(`imported-source-card-${byName["schema.png"]!.id}`).click();
   await expect(page.getByTestId("imported-source-image")).toBeVisible();
+  const imageBefore = await page.getByTestId("imported-source-image").evaluate((el) => (el as HTMLImageElement).clientWidth);
+  await page.getByTestId("imported-source-zoom-in").click();
+  await expect
+    .poll(async () => page.getByTestId("imported-source-image").evaluate((el) => (el as HTMLImageElement).clientWidth))
+    .toBeGreaterThan(imageBefore);
+  await page.getByTestId("imported-source-zoom-fit").click();
   await page.getByTestId(`imported-source-card-${byName["compte.docx"]!.id}`).click();
-  await expect(page.getByTestId("imported-source-preview-unavailable")).toContainText("Aperçu non disponible");
+  await expect(page.getByTestId("imported-source-preview-unavailable")).toContainText("Aperçu indisponible");
+  await expect(page.getByTestId("imported-source-preview-unavailable").getByRole("link", { name: "Télécharger l'original" })).toBeVisible();
 
+  await page.evaluate((pdfId) => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
+      if (url.includes(pdfId) && url.includes("view=consultation")) {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+      }
+      return original(input, init);
+    };
+  }, byName["guide.pdf"]!.id);
   await page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).click();
   await page.getByTestId(`imported-source-card-${byName["note.md"]!.id}`).click();
   await expect(page.getByTestId("imported-source-detail")).toContainText("note.md");
   await expect(page.getByTestId("imported-source-markdown")).toBeVisible();
+  await page.waitForTimeout(900);
+  await expect(page.getByTestId("imported-source-detail")).toContainText("note.md");
   await expect(page.getByTestId("imported-source-detail")).not.toContainText("guide.pdf");
-
+  await page.getByTestId("imported-source-close").click();
+  await page.getByTestId(`imported-source-card-${byName["guide.pdf"]!.id}`).click();
   await page.getByTestId("imported-source-close").click();
   await expect(page.getByTestId("imported-sources-library")).toHaveAttribute("data-open", "0");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -939,6 +1059,14 @@ test("U01-U16 documentary library, viewer, menu, chips and deletion", async ({ p
   await expect(page.getByTestId("thread-draft")).toHaveValue("Brouillon conservé");
   await expect(page.getByTestId("composer-referenced-sources")).toContainText("schema.png");
   await expect(page.getByTestId("composer-referenced-sources")).not.toContainText("Image · IMAGE");
+  await page.getByTestId("nav-documents").click();
+  await page.getByTestId("library-tab-imported").click();
+  await page.getByTestId(`imported-source-menu-${byName["guide.pdf"]!.id}`).click();
+  await page.getByTestId(`imported-source-actions-${byName["guide.pdf"]!.id}`).getByTestId("imported-source-exchange-nora").click();
+  await expect(page.getByTestId("composer-referenced-sources")).toContainText("guide.pdf");
+  await expect(
+    page.getByTestId("composer-referenced-sources").locator(".imported-source-chip[data-format='pdf']"),
+  ).toHaveCount(1);
 
   await page.getByTestId("nav-documents").click();
   await page.getByTestId("library-tab-imported").click();

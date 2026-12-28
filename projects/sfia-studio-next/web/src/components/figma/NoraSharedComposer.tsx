@@ -105,6 +105,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
   }, [scopeKey]);
 
   useEffect(() => {
+    if (uploads.length === 0 && readComposerUploads(scopeKey).length > 0) return;
     persistComposerUploads(scopeKey, uploads);
   }, [scopeKey, uploads]);
 
@@ -144,19 +145,21 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           detectedFamily?: string;
           refusalMessage?: string;
         };
-        setUploads((prev) =>
-          prev.map((item) =>
+        setUploads((prev) => {
+          const next = prev.map((item) =>
             item.localId === localId
               ? {
                   ...item,
                   uploadId: body.uploadId,
                   family: body.detectedFamily,
-                  status: body.status === "STAGED" ? "staged" : "refused",
+                  status: body.status === "STAGED" ? ("staged" as const) : ("refused" as const),
                   message: body.refusalMessage,
                 }
               : item,
-          ),
-        );
+          );
+          persistComposerUploads(scopeKey, next);
+          return next;
+        });
       } catch {
         setUploads((prev) =>
           prev.map((item) =>
@@ -175,7 +178,11 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
         { method: "DELETE" },
       ).catch(() => undefined);
     }
-    setUploads((prev) => prev.filter((row) => row.localId !== item.localId));
+    setUploads((prev) => {
+      const next = prev.filter((row) => row.localId !== item.localId);
+      persistComposerUploads(scopeKey, next);
+      return next;
+    });
   }
 
   async function emitSend() {
@@ -333,7 +340,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
             <li key={item.sourceId} data-status="referenced">
               <ImportedSourceChip
                 filename={item.filename}
-                family={/\.(png|jpe?g|webp|gif)$/i.test(item.filename) ? "IMAGE" : "TEXT"}
+                family={item.family}
                 onRemove={() => {
                   const next = referencedSources.filter((row) => row.sourceId !== item.sourceId);
                   writeReferencedImportedSources(scopeKey, next);

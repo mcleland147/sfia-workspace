@@ -421,7 +421,14 @@ export default function PreparationPage() {
         restoredPending = null;
       }
       if (restoredPending?.payloadCaptured === true && restoredPending.content != null) {
-        setDraft(restoredPending.content);
+        const currentDraft =
+          sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`) ??
+          (record?.pilotId === sessionPilotId ? record.text : null);
+        setDraft(
+          currentDraft && restoredPending.content && currentDraft !== restoredPending.content
+            ? currentDraft
+            : restoredPending.content || currentDraft || "",
+        );
         restorePendingComposerPayload(preparationId, restoredPending);
         messageTurnKeyRef.current = {
           content:
@@ -442,8 +449,7 @@ export default function PreparationPage() {
         setDraft(record.text);
         draftVersionRef.current = record.version;
       } else if (!sessionStorage.getItem(prepPendingStorageKey(preparationId))) {
-        setDraft("");
-        draftVersionRef.current = 0;
+        setDraft((current) => current);
       }
     } else {
       try {
@@ -508,7 +514,12 @@ export default function PreparationPage() {
       if (!rawPending) return;
       const restoredPending = JSON.parse(rawPending) as ThreadPendingTurn;
       if (restoredPending.payloadCaptured !== true) return;
-      setDraft(restoredPending.content || sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`) || "");
+      const currentDraft = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+      setDraft(
+        currentDraft && restoredPending.content && currentDraft !== restoredPending.content
+          ? currentDraft
+          : restoredPending.content || currentDraft || "",
+      );
       restorePendingComposerPayload(preparationId, restoredPending);
       messageTurnKeyRef.current = {
         content:
@@ -597,7 +608,8 @@ export default function PreparationPage() {
     setNoraActivity("preparing");
     setLiveActivityEvents([]);
     setLiveActivityHeadline("Nora prépare une réponse…");
-    let text = draft.trim();
+    let text = draft.trim() || sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`) || "";
+    text = text.trim();
     let turnIdentity = composerTurnIdentity({
       text,
       uploadIds: pendingUploads,
@@ -651,6 +663,7 @@ export default function PreparationPage() {
         sourceId: row.sourceId,
         expectedSha256: row.contentSha256,
         filename: row.filename,
+        family: row.family,
       }));
     const rememberPrepPending = () => {
       const pending: ThreadPendingTurn = {
@@ -746,10 +759,14 @@ export default function PreparationPage() {
       }, res.status);
       if (admission.status === "ADMITTED") {
         messageTurnKeyRef.current = null;
-        setDraft("");
-        if (pilotId) {
-          clearPrepComposerDraft({ pilotId, preparationId });
-          draftVersionRef.current = 0;
+        setDraft((current) => (current.trim() === text ? "" : current));
+        const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+        if (fallback == null || fallback.trim() === text) {
+          sessionStorage.removeItem(`sfia.prep.draft-fallback:${preparationId}`);
+          if (pilotId) {
+            clearPrepComposerDraft({ pilotId, preparationId });
+            draftVersionRef.current = 0;
+          }
         }
         clearAcknowledgedImportedUploads(preparationId, submittedUploads);
         clearAcknowledgedReferencedSources(

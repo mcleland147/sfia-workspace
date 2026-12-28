@@ -4,7 +4,14 @@ import {
   pilotFacingApplicativeFacts,
 } from "@/domains/conversation/mission-continuity";
 import { normalizeReferencedImportedSourceDto } from "@/domains/imported-sources/turn-binding";
-import { admissionFromHttpResponse } from "@/components/figma/imported-source-client";
+import {
+  admissionFromHttpResponse,
+  persistComposerUploads,
+  readComposerUploads,
+  restorePendingComposerPayload,
+  writeReferencedImportedSources,
+  readReferencedImportedSources,
+} from "@/components/figma/imported-source-client";
 import { pendingReplayBody } from "@/domains/pilotage/thread-recovery";
 import { extractKnowledgeProposals } from "@/domains/conversation/semantic-qualification";
 import { asNoraQualification } from "../helpers/semantic-fixture-envelopes";
@@ -176,6 +183,46 @@ describe("E1 functional and cognitive correction (DET)", () => {
       importedUploadIds: ["upl_1"],
       referencedImportedSources: [{ sourceId: "src_1", expectedSha256: "a".repeat(64) }],
     });
+  });
+
+  it("does not overwrite current composer pieces when restoring a captured pending payload", () => {
+    if (typeof sessionStorage === "undefined") {
+      const store = new Map<string, string>();
+      Object.defineProperty(globalThis, "sessionStorage", {
+        value: {
+          getItem: (key: string) => store.get(key) ?? null,
+          setItem: (key: string, value: string) => {
+            store.set(key, value);
+          },
+          removeItem: (key: string) => {
+            store.delete(key);
+          },
+        },
+      });
+    }
+    const scope = "prep-restore-merge";
+    persistComposerUploads(scope, [
+      {
+        localId: "keep",
+        uploadId: "upl_keep",
+        filename: "apres-soumission.txt",
+        byteSize: 12,
+        family: "TEXT",
+        status: "staged",
+      },
+    ]);
+    writeReferencedImportedSources(scope, [
+      { sourceId: "src_keep", filename: "note.pdf", contentSha256: "b".repeat(64), family: "PDF" },
+    ]);
+    restorePendingComposerPayload(scope, {
+      importedUploadIds: ["upl_old"],
+      importedUploads: [{ uploadId: "upl_old", filename: "soumis.txt", family: "TEXT" }],
+      referencedImportedSources: [
+        { sourceId: "src_old", expectedSha256: "c".repeat(64), filename: "ancien.pdf", family: "PDF" },
+      ],
+    });
+    expect(readComposerUploads(scope).map((row) => row.uploadId)).toEqual(["upl_keep"]);
+    expect(readReferencedImportedSources(scope).map((row) => row.sourceId)).toEqual(["src_keep"]);
   });
 
   it("labels an attested imported-source reading by filename", () => {

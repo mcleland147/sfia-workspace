@@ -972,6 +972,70 @@ describe("E1 functional and cognitive correction", () => {
     }
   });
 
+  it("U16 keeps confirmed owner facts visible when continuation fails after a successful effect", async () => {
+    process.env.STUDIO_NORA_FACTS_CONTINUE = "fail";
+    try {
+      const owner = await pilot("Pilote U16");
+      const { prep, projectId } = await seedProject(owner, "Projet U16");
+      const turn = await postUserMessageAndNora(owner, prep.id, "Consigne cette orientation confirmée.", {
+        clientTurnKey: newId("turn"),
+        generateReply: async (input) =>
+          replyFor(
+            input,
+            qualification({
+              goal: "Capitaliser",
+              replyDraft: "Je consigne les orientations.",
+              intents: [
+                {
+                  id: "acq-ok",
+                  capabilityId: "d4.record_knowledge",
+                  mode: "REQUEST_EFFECT",
+                  summary: "Orientation confirmée",
+                  parameters: {
+                    knowledgeKind: "ACQUIS",
+                    knowledgeStatement: "Les ateliers du projet se tiennent le mardi matin.",
+                    epistemic: "limited",
+                  },
+                  constraints: [],
+                  dependsOn: [],
+                  sourceEvidence: [],
+                },
+                {
+                  id: "acq-refuse",
+                  capabilityId: "d4.record_knowledge",
+                  mode: "REQUEST_EFFECT",
+                  summary: "Remplacement impossible",
+                  parameters: {
+                    knowledgeKind: "ACQUIS",
+                    knowledgeStatement: "Cette orientation ne peut pas remplacer une cible absente.",
+                    epistemic: "limited",
+                    supersedesAcquisId: "acq_missing_target",
+                  },
+                  constraints: [],
+                  dependsOn: [],
+                  sourceEvidence: [],
+                },
+              ],
+            }),
+          ),
+      });
+      const journal = await getJournalProjection(owner, projectId);
+      expect(journal.knowledge.acquis.some((row) => row.statement.includes("mardi matin"))).toBe(true);
+      expect(turn.turnProjection?.restitutionPending).toBe(true);
+      expect(turn.status).not.toBe("COMPLETE");
+      const assistant = (
+        await db.select().from(messages).where(eq(messages.id, turn.assistantMessageId ?? ""))
+      )[0];
+      expect(assistant?.content ?? "").toMatch(/mardi matin|enregistr|acquis|échec|refusé|non exécuté|partiel/i);
+      expect(assistant?.content ?? "").not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+      expect(`${turn.turnProjection?.applicativeFacts ?? ""} ${assistant?.content ?? ""}`).toMatch(
+        /mardi matin|enregistr|acquis|échec|refusé|non exécuté|partiel/i,
+      );
+    } finally {
+      delete process.env.STUDIO_NORA_FACTS_CONTINUE;
+    }
+  });
+
   it("U06 consultation Markdown returns original text without cognitive line markers", async () => {
     const owner = await pilot("Pilote U06");
     const prep = await openOrCreatePreparation(owner);

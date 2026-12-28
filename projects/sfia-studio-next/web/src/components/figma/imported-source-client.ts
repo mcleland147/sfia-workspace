@@ -105,44 +105,62 @@ export function restorePendingComposerPayload(
   pending: {
     importedUploadIds?: string[];
     importedUploads?: Array<{ uploadId: string; filename: string; family?: string; byteSize?: number }>;
-    referencedImportedSources?: Array<{ sourceId: string; expectedSha256: string; filename?: string }>;
+    referencedImportedSources?: Array<{
+      sourceId: string;
+      expectedSha256: string;
+      filename?: string;
+      family?: string;
+    }>;
   },
 ) {
   const uploadIds = pending.importedUploadIds ?? [];
   if (uploadIds.length > 0) setPendingImportedUploadIds(scope, uploadIds);
-  const items =
-    pending.importedUploads && pending.importedUploads.length > 0
-      ? pending.importedUploads.map((row) => ({
-          localId: row.uploadId,
-          uploadId: row.uploadId,
-          filename: row.filename,
-          byteSize: row.byteSize ?? 0,
-          family: row.family,
-          status: "staged" as const,
-        }))
-      : uploadIds.map((uploadId) => {
-          const existing = readComposerUploads(scope).find((item) => item.uploadId === uploadId);
-          return {
-            localId: existing?.localId ?? uploadId,
-            uploadId,
-            filename: existing?.filename && existing.filename !== uploadId ? existing.filename : existing?.filename || "Pièce jointe",
-            byteSize: existing?.byteSize ?? 0,
-            family: existing?.family,
+  const currentUploads = readComposerUploads(scope);
+  if (currentUploads.length === 0) {
+    const items =
+      pending.importedUploads && pending.importedUploads.length > 0
+        ? pending.importedUploads.map((row) => ({
+            localId: row.uploadId,
+            uploadId: row.uploadId,
+            filename: row.filename,
+            byteSize: row.byteSize ?? 0,
+            family: row.family,
             status: "staged" as const,
-          };
-        });
-  if (items.length > 0) persistComposerUploads(scope, items);
-  if ((pending.referencedImportedSources?.length ?? 0) > 0) {
-    writeReferencedImportedSources(
+          }))
+        : uploadIds.map((uploadId) => ({
+            localId: uploadId,
+            uploadId,
+            filename: "Pièce jointe",
+            byteSize: 0,
+            status: "staged" as const,
+          }));
+    if (items.length > 0) persistComposerUploads(scope, items);
+  } else {
+    persistComposerUploads(
       scope,
-      (pending.referencedImportedSources ?? []).map((row) => {
-        const existing = readReferencedImportedSources(scope).find((item) => item.sourceId === row.sourceId);
+      currentUploads.map((item) => {
+        const captured = pending.importedUploads?.find((row) => row.uploadId === item.uploadId);
         return {
-          sourceId: row.sourceId,
-          filename: row.filename || existing?.filename || row.sourceId,
-          contentSha256: row.expectedSha256,
+          ...item,
+          filename:
+            item.filename && item.filename !== item.uploadId
+              ? item.filename
+              : captured?.filename || item.filename,
+          family: item.family || captured?.family,
         };
       }),
+    );
+  }
+  const currentRefs = readReferencedImportedSources(scope);
+  if (currentRefs.length === 0 && (pending.referencedImportedSources?.length ?? 0) > 0) {
+    writeReferencedImportedSources(
+      scope,
+      (pending.referencedImportedSources ?? []).map((row) => ({
+        sourceId: row.sourceId,
+        filename: row.filename || row.sourceId,
+        contentSha256: row.expectedSha256,
+        family: row.family,
+      })),
     );
   }
 }
@@ -195,6 +213,7 @@ export type ComposerReferencedImportedSource = {
   sourceId: string;
   filename: string;
   contentSha256: string;
+  family?: string;
 };
 
 const referencedByScope = new Map<string, ComposerReferencedImportedSource[]>();
@@ -214,7 +233,12 @@ export function readReferencedImportedSources(scope: string): ComposerReferenced
     if (!Array.isArray(parsed)) return [];
     const kept = parsed.filter(
       (row) => row && typeof row.sourceId === "string" && typeof row.filename === "string",
-    );
+    ).map((row) => ({
+      sourceId: row.sourceId,
+      filename: row.filename,
+      contentSha256: row.contentSha256,
+      family: row.family,
+    }));
     referencedByScope.set(scope, kept);
     return kept;
   } catch {

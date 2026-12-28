@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { PdfViewer } from "@/components/documents/PdfViewer";
 import {
-  importedSourceFamilyGlyph,
+  ImportedSourceGlyph,
   importedSourceFamilyLabel,
 } from "./ImportedSourceChip";
 
@@ -57,6 +58,7 @@ export function ImportedSourcesLibrary(props: {
     sourceId: string;
     filename: string;
     contentSha256: string;
+    family?: string;
   }) => void;
 }) {
   const [sources, setSources] = useState<SourceItem[]>([]);
@@ -200,21 +202,25 @@ export function ImportedSourcesLibrary(props: {
         /\.(png|jpe?g|webp|gif)$/i.test(selected.originalFilename)
       ) {
         return (
-          <img
-            data-testid="imported-source-image"
-            alt={selected.originalFilename}
-            src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
-            style={{ maxWidth: "100%", height: "auto", transform: `scale(${zoom})`, transformOrigin: "top left" }}
-          />
+          <div className="imported-library-media" data-testid="imported-source-image-frame">
+            <img
+              data-testid="imported-source-image"
+              alt={selected.originalFilename}
+              src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
+              style={{ width: `${Math.round(zoom * 100)}%`, height: "auto", maxWidth: "none" }}
+            />
+          </div>
         );
       }
       return (
-        <iframe
-          data-testid="imported-source-pdf"
-          title={`Aperçu ${selected.originalFilename}`}
-          src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
-          style={{ width: "100%", minHeight: 480, border: 0 }}
-        />
+        <div className="imported-library-media" data-testid="imported-source-pdf">
+          <PdfViewer
+            src={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/preview`}
+            title={selected.originalFilename}
+            zoom={zoom}
+            onZoomChange={setZoom}
+          />
+        </div>
       );
     }
     if (detailError) {
@@ -241,7 +247,29 @@ export function ImportedSourcesLibrary(props: {
     if (!consultation && !detailError) {
       return <p className="git-muted">Chargement de la source…</p>;
     }
-    return <p data-testid="imported-source-preview-unavailable">Aperçu non disponible</p>;
+    return (
+      <div className="git-preview-unavailable" data-testid="imported-source-preview-unavailable" role="status">
+        <div className="git-preview-unavailable-icon" aria-hidden="true">
+          <ImportedSourceGlyph family={selected.detectedFamily} filename={selected.originalFilename} />
+        </div>
+        <p className="git-preview-unavailable-motif">
+          {importedSourceFamilyLabel(selected.detectedFamily, selected.originalFilename)} · LECTURE SEULE
+        </p>
+        <h3 className="git-preview-unavailable-title">Aperçu indisponible</h3>
+        <p className="git-preview-unavailable-message">
+          Ce format n&apos;a pas d&apos;aperçu fidèle dans Studio.
+        </p>
+        <p className="git-preview-unavailable-hint">
+          Téléchargez l&apos;original pour le consulter hors de cette visionneuse.
+        </p>
+        <a
+          className="git-btn-secondary git-preview-unavailable-cta"
+          href={`/api/preparations/${props.preparationId}/imported-sources/${selected.id}/original`}
+        >
+          Télécharger l&apos;original
+        </a>
+      </div>
+    );
   })();
 
   const list = (
@@ -268,9 +296,7 @@ export function ImportedSourcesLibrary(props: {
               aria-pressed={selectedId === source.id}
               onClick={() => void openSource(source.id)}
             >
-              <span className="imported-source-chip-glyph" aria-hidden>
-                {importedSourceFamilyGlyph(source.detectedFamily, source.originalFilename)}
-              </span>
+              <ImportedSourceGlyph family={source.detectedFamily} filename={source.originalFilename} />
               <div className="doc-card-body">
                 <div className="doc-card-title">{source.originalFilename}</div>
                 <div className="doc-card-sub">
@@ -282,7 +308,7 @@ export function ImportedSourcesLibrary(props: {
             </button>
             <button
               type="button"
-              className="git-btn-icon"
+              className="git-btn-icon imported-library-menu-btn"
               data-testid={`imported-source-menu-${source.id}`}
               data-imported-source-menu-trigger="1"
               aria-label={`Actions ${source.originalFilename}`}
@@ -330,16 +356,26 @@ export function ImportedSourcesLibrary(props: {
                         <button
                           type="button"
                           className="git-btn-secondary"
-                          onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
+                          data-testid="imported-source-zoom-out"
+                          onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
                         >
                           Zoom −
                         </button>
                         <button
                           type="button"
                           className="git-btn-secondary"
-                          onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}
+                          data-testid="imported-source-zoom-in"
+                          onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.25).toFixed(2))))}
                         >
                           Zoom +
+                        </button>
+                        <button
+                          type="button"
+                          className="git-btn-secondary"
+                          data-testid="imported-source-zoom-fit"
+                          onClick={() => setZoom(1)}
+                        >
+                          Ajuster
                         </button>
                       </>
                     ) : null}
@@ -359,6 +395,7 @@ export function ImportedSourcesLibrary(props: {
                             sourceId: selected.id,
                             filename: selected.originalFilename,
                             contentSha256: selected.contentSha256 ?? "",
+                            family: selected.detectedFamily,
                           })
                         }
                       >
@@ -426,8 +463,9 @@ export function ImportedSourcesLibrary(props: {
                 props.onExchangeWithNora?.({
                   sourceId: menu.source.id,
                   filename: menu.source.originalFilename,
-                  contentSha256: menu.source.contentSha256 ?? "",
-                });
+                      contentSha256: menu.source.contentSha256 ?? "",
+                      family: menu.source.detectedFamily,
+                    });
                 setMenu(null);
               }}
             >

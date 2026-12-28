@@ -18,10 +18,17 @@ export type PdfViewerProps = {
    * `/api/web/pdf-viewer/*` re-checks session, project habilitation, lane, and work scope.
    */
   viewerToken?: string;
+  /**
+   * Same-origin authorized preview URL. Session cookies apply.
+   * Never use for ad-hoc third-party URLs.
+   */
+  src?: string;
   title?: string;
   /** 1-based initial page when citing. */
   initialPage?: number;
   className?: string;
+  zoom?: number;
+  onZoomChange?: (zoom: number) => void;
 };
 
 async function resolvePdfBytes(props: PdfViewerProps): Promise<Uint8Array> {
@@ -38,6 +45,13 @@ async function resolvePdfBytes(props: PdfViewerProps): Promise<Uint8Array> {
     }
     return new Uint8Array(await res.arrayBuffer());
   }
+  if (props.src?.trim()) {
+    const res = await fetch(props.src.trim(), { credentials: "same-origin", cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`VIEWER_HTTP_${res.status}`);
+    }
+    return new Uint8Array(await res.arrayBuffer());
+  }
   if (!props.base64?.trim()) {
     throw new Error("PDF_SOURCE_MISSING");
   }
@@ -51,7 +65,7 @@ export function PdfViewer(props: PdfViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [page, setPage] = useState(Math.max(1, props.initialPage ?? 1));
-  const [zoom, setZoom] = useState(1);
+  const [uncontrolledZoom, setUncontrolledZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [hitNote, setHitNote] = useState<string | null>(null);
@@ -63,7 +77,15 @@ export function PdfViewer(props: PdfViewerProps) {
   const renderGen = useRef(0);
   const sourceKey = props.viewerToken
     ? `token:${props.viewerToken}`
-    : `b64:${props.base64?.slice(0, 64) ?? ""}`;
+    : props.src
+      ? `src:${props.src}`
+      : `b64:${props.base64?.slice(0, 64) ?? ""}`;
+  const zoom = props.zoom ?? uncontrolledZoom;
+  const setZoom = (next: number | ((current: number) => number)) => {
+    const value = typeof next === "function" ? next(zoom) : next;
+    if (props.onZoomChange) props.onZoomChange(value);
+    else setUncontrolledZoom(value);
+  };
 
   useEffect(() => {
     let cancelled = false;
