@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 28/12/2026 — recette Morris E1-B
+## Checkpoint courant sur branche candidate — 28/12/2026 — candidat E1-C livré DEV et RECETTE
+
+**E1-C CANDIDAT LIVRÉ — E1 NON ACCEPTÉ.** SHA `e7f4c7308dd2a081b9c0c620c664f327770583ce`, arbre web `57254a767b86eaedd30e7dec1eee7794efd4def3`. DEV build `efx1szJfIWOeVPvI0a6S2`. RECETTE build `aFXF9n_5AGH83Jmim4utp`. Causes RECETTE lues sans mutation : suffisance héritée bloquant la réévaluation, message courant sans identifiant, `subjectId` d'intent co-proposé non résolu, plafond D6 à 500 caractères. LIVE DEV isolé favorable sur le reproducteur retour arrière. Recette Morris pending. Pas de promotion ni ouverture E2. E1 NOT ACCEPTED. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## Checkpoint précédent — 28/12/2026 — recette Morris E1-B
 
 **E1-B NON ACCEPTÉ — ORION-001 REPRODUIT.** [PV Orion et nouveau SAS du 28/12](../validation-qualite/recettes/recette-orion-et-sas-e1-20261228.md). Candidat essayé `ab711211c84835ced0f6e3cd4f7eaa0dafb8f524`, arbre web `c441868718b21378454f5edb0a5926cdd1e82eb5`, RECETTE build rapporté `1janoHxvRInEbxu7KbH16`. Acquis : confirmation du nom sans répétition, lecture/transfert des deux pièces, consolidation initiale SAS→projet, capitalisation des critères et réduction du point ouvert (48 s), notice unique, acquis dépliables. Blocages : nouveau tour explicite de retour arrière Partiel à 32 s sans réponse, refus de capitalisation SAS et Orion, synthèses parent/Budget obsolètes, nouvelle décision non attestée. Défaut PJ optimistes sous forme de texte (SAS et Travail, identifié en code) et réserves de restitution. Cause nouvelle non corrélée aux logs ; ne pas assimiler à la seule erreur historique `replyDraft`. Prochaine étape proposée : macro-lot de stabilisation E1-C, à mandater puis revoir avant réception Morris ; pas de promotion ni ouverture E2. Consolidation documentaire factuelle sur GO Morris, sans modification de la méthode ou du produit. E1 NOT ACCEPTED. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
