@@ -3,6 +3,14 @@
 Statut : DOCUMENTED as-built — NO RELEASE. Ne remplace pas le contrat fonctionnel
 `conception-fonctionnelle/continuite-cognitive-et-fonctionnelle-du-projet.md`.
 
+## Convergence E1-D (29/12/2026)
+
+- Une décision `RECORD_DECISION` ou `REVISE_DECISION` admise jusqu'à 2 000 caractères est persistée intégralement. `insertHumanDecision` ne coupe plus l'énoncé officiel à 500 caractères. Un dépassement est refusé.
+- Un point ouvert est stocké jusqu'au plafond durable de 2 000 caractères. Le compactage d'affichage n'est plus appliqué à l'écriture.
+- Le listing de contexte des sujets joint la synthèse courante. Une révision de synthèse parent doit conserver les éléments encore valides ; Studio ne concatène pas les synthèses.
+- Les lectures de ce tour, y compris les pages web réellement ouvertes, sont transmises à la restitution. Une découverte n'est pas une lecture.
+- L'aperçu SAS affiche les points D4 encore ouverts lorsque la liste de clarifications D2 est vide.
+
 ## Stabilisation E1-C (28/12/2026)
 
 - Un nouveau tour Pilote qui reprend un travail déjà `SUFFICIENT` réévalue l'objectif courant. La suffisance du tour précédent ne place plus ce tour en restitution seule et n'arrête plus la réévaluation bornée après une frontière technique.
