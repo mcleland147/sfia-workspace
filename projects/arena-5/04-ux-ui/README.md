@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V1.0 · VALIDÉ (panneau et entrées) · 29 décembre 2026** · UX-01 V1.2 VALIDÉ · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V1.1-b1 · PROPOSÉ · 29 décembre 2026** · UX-02 V1.0 VALIDÉ (panneau et entrées) · UX-01 V1.2 VALIDÉ · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -170,3 +170,37 @@ Version Figma enregistrée `2438419807377587282`. Quatre frames dans le même fi
 ## UX-02 · Créer une réservation — V1.0 · VALIDÉ (panneau et entrées)
 
 **Décision Aibō, 29 décembre 2026 :** « Ouais, je valide, ouais. » Validation explicite de la disposition du panneau latéral et des deux états d'entrée (créneau libre prérempli ou bouton Nouvelle réservation). Le jet [V0.1 publié](https://github.com/mcleland147/sfia-workspace/commit/f14adb1eaa64a1bd2f2a0a0249ce157c6a6b59f8) est figé dans l'historique Figma `2438436067591057286`. Dimensions 1440 × 900, quatre frames et thèmes inchangés. Cette première validation UX-02 ne porte pas sur le comportement réel du formulaire, l'identification, la confirmation, les paiements, le mobile ni le cycle 04. R2/R5 inchangées. Prochaine évolution V1.1-b1 : recherche de fiche par téléphone, résultat existant, absence de fiche ou ambiguïté, selon conception §6.
+
+
+## UX-02 · Créer une réservation — V1.1-b1 · PROPOSÉ (identification du client)
+
+**Question :** identifier correctement le réservataire par téléphone sans quitter le panneau V1.0 validé. Sources : conception §6 (réservation téléphonique avec ou sans compte), §3–4, CA-01/02 et architecture DAF-03/05. Aucun nouvel arbitrage métier de Karim.
+
+| Option | Avantage | Limite |
+|---|---|---|
+| Recherche et résultat dans le formulaire | Le créneau et son tarif restent visibles ; moins de navigation | Gérer les états du résultat dans l'espace disponible |
+| Page ou fenêtre de recherche séparée | Plus d'espace pour des recherches complexes | Rupture du contexte et clics supplémentaires |
+
+**Recommandation proposée :** garder le panneau existant et afficher les résultats sous le champ Téléphone du client. Contrat visuel proposé : même panneau de 510 px, même planning bureau de 1440 × 900, mêmes styles et thèmes, aucune modification visuelle du planning UX-01 V1.2. Les données illustratives sont fictives et les numéros masqués.
+
+- **Recherche préalable :** le personnel saisit le numéro puis clique sur Rechercher. Le résultat ne signifie pas que l'appelant possède un compte. Le prénom et le numéro sont confirmés avec l'appelant avant sélection.
+- **Une fiche :** afficher le prénom et le numéro ; le personnel sélectionne la fiche confirmée. Réutiliser la fiche, sans doublon ni création automatique de compte.
+- **Aucune fiche :** afficher un champ Prénom obligatoire et E-mail facultatif ; conserver le numéro saisi. La création de la fiche vient avec l'enregistrement de la réservation, après contrôle des données. Dans le jet, les champs sont vides et le bouton est désactivé.
+- **Plusieurs fiches :** présenter les prénoms et le numéro partagé ; sélectionner uniquement la fiche confirmée. En cas de doute, suspendre la sélection et réaliser la vérification nécessaire ; ne pas fusionner de fiches ni divulguer des réservations antérieures. Le rattachement futur d'un compte à une fiche reste soumis aux règles §6, non traité par cet écran.
+- **Fiche sélectionnée :** affichage synthétique et action Modifier ; changer le numéro ou la fiche réinitialise la sélection avant nouvelle recherche. Créer la réservation n'est activable que si le créneau est complet, disponible et le client identifié. La disponibilité réelle doit être contrôlée à l'enregistrement (CA-01/02). Aucune retenue, confirmation, notification ou opération d'encaissement n'est exécutée par cette maquette.
+
+### Maquettes Figma et preuve
+
+Version Figma enregistrée `2438428092387836120`, « UX-02 · V1.1-b1 — identification du client ». [Validation V1.0 conservée](https://github.com/mcleland147/sfia-workspace/commit/c8bfc73c43e240fd5a07851a775a5ba299f88b51) (Figma `2438436067591057286`). Dix nouvelles frames, cinq états × deux thèmes. Contrôle visuel des cas fiche unique, absence, partage en clair et partage/sélection en sombre ; autres cadres issus des mêmes bases. Aucun test runtime ni test d'usage.
+
+| État | Clair | Sombre |
+|---|---|---|
+| Numéro saisi | [38:306](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-306) | [38:1330](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-1330) |
+| Fiche existante | [38:505](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-505) | [38:1529](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-1529) |
+| Aucune fiche | [38:710](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-710) | [38:1734](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-1734) |
+| Numéro partagé | [38:916](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-916) | [38:1940](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-1940) |
+| Fiche sélectionnée | [38:1126](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-1126) | [38:2150](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=38-2150) |
+
+**Prototype limité :** depuis le créneau exemple de chaque thème, clic sur le champ Téléphone simulant une saisie prédéfinie → Rechercher → fiche existante → Sélectionner → fiche sélectionnée ; Modifier ou clic sur le numéro ramène à la recherche. Annuler/× ramènent au planning correspondant. Interactions de navigation relues via Figma ; pas de test du lecteur. Les cas « aucune fiche » et « numéro partagé » sont des états de revue visuelle distincts pour le moment (pas de saisie libre, de base de données, de sélection dynamique, ni d'enregistrement). Le second point d'entrée générique V1.0 garde son état existant ; le scénario cliquable part du créneau exemple prérempli.
+
+**Gate :** dernier jet UX-02 V1.1-b1 PROPOSÉ, dernière version validée UX-02 V1.0 (panneau et entrées). Examiner la clarté de la recherche et des trois situations, puis concevoir la confirmation effective (retour au planning, conflit de disponibilité et message). R2/R5, mobile, expérience d'erreur, sélections dynamiques, autres parcours et contrat visuel final restent ouverts. Aucun READY, aucun code, aucun changement des droits ni du cycle 04.
