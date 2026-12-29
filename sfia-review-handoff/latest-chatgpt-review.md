@@ -1,8 +1,8 @@
-# Review Pack FULL — Intégration E2-A + E2-B
+# Review Pack FULL — E3 identité utilisateur GitHub
 
-- Date : 2026-12-29 21:44 CET
-- Cycle : 07 Intégration / DevOps, avec contrôles 13 PR Readiness et 14 Post-Merge
-- Profil : Standard
+- Date : 2026-12-29 22:06 CET
+- Cycle : 08 Delivery / Implémentation
+- Profil : Critical
 - Typologie : INC
 - Mandat : D3
 - Review pack : FULL, mono-cycle, réinitialisé au début du cycle
@@ -11,351 +11,1149 @@
 
 ## Verdict
 
-E2 INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED — WITH CARRIED RESERVES.
+READY FOR MORRIS E3 RECETTE ACCEPTANCE — CANDIDATE DELIVERED TO DEV AND RECETTE — WITH CARRIED RESERVES.
 
-États : E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED AND INTEGRATED. E2-B ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 NOT STARTED. E4 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+Niveau de preuve OAuth :
+- DETERMINISTIC PROVEN
+- POSTGRESQL PROVEN
+- BROWSER PROVEN sur CI `Compte GitHub` et DEV mode test
+- REAL BOUNDARY PROVEN : non exécuté, réservé à Morris
+- END-TO-END REAL PROVEN : non exécuté
+- TWO-ACCOUNT REAL QUALIFICATION NOT RUN
 
-## Décision Morris
-
-Le 29/12/2026, Morris a accepté E2-A, E2-B et M01 à M06 PASS, puis autorisé l'intégration complète de E2 sur `main`. La capture de dictée naturelle de 38 secondes est une recette humaine déclarée, non une preuve automatisée. Les données persistées n'ont pas été inspectées indépendamment.
-
-## Sources consultées
-
-SEF, roadmap, décisions, nommage, versioning, ENV-01, delivery-history, méthode SFIA v2.6, templates PR readiness / PR summary / post-merge, delivery pipeline, branche documentaire `docs/next-ml5-consolidation-e` commit `a0f5a7a4a261697d302970be2a5880dbfcaed1c4`, dossier architecture 6.10/6.11, `suivi-travaux.md` documentaire, manifestes E2, handoff E2-A `2ee6b35c2caa13a2ceb5644d579b4598193ca901`, handoff E2-B `a54d9f50ee62f6f2019313ab2b43ca1f1e40e24f` blob `c56af74a44438f638ca218736b842c65c36e5e49`.
-
-Contradiction explicitée : le checkpoint roadmap E1 du matin décrivait encore E1 non mergé et E2 non commencé. `origin/main` contenait déjà le merge E1 PR #718. La matrice documentaire `suivi-travaux.md` indiquait encore E2-A/E2-B NOT RUN. Ces sources historiques n'annulent pas les réceptions Morris. La branche documentaire n'a pas été mergée.
+États : E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 IMPLEMENTED. E3 MORRIS RECETTE PENDING. E3 NOT ACCEPTED. E3 NOT MERGED. E4 NOT STARTED. E4-CONFIG NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO PR FOR E3. NO MERGE FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 ## Git Truth Check initial
 
-- Worktree : `/Users/morris/Projects/sfia-wt-next-ml5-e2-b`
-- Branche : `fix/next-ml5-consolidation-e2-b`
-- HEAD local et distant : `87a7c993e084171ef57c5e552400a2755beaef8e`
-- `origin/main` : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
-- Divergence vs main : 0 behind / 18 ahead
-- E2-A `850afe2b327ed955b2b9c10b654b8960fb5da88d` ancêtre
-- Construction E2-B `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd` ancêtre
-- Arbre web : `af0a0e2d032d98444d6bbd0fef8cc7930858770d`
-- Status : propre hors `.tmp-sfia-review/`
-- Aucune PR E2 concurrente
-- Ruleset main : `SFIA Studio Required Gate` ; workflow Next : `SFIA Studio Next Required Gate`
-
-## Candidat initial et final
-
-- Initial publié : `87a7c993e084171ef57c5e552400a2755beaef8e`
-- Final PR : `c8a4e300db8df7e21471c656b0069ce2cb43ab2e`
-- Merge : `626cbc390805e5fafce6b93362d376c6ca82147d`
-- Parents du merge : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc` et `c8a4e300db8df7e21471c656b0069ce2cb43ab2e`
-- Arbre web intégré : `af0a0e2d032d98444d6bbd0fef8cc7930858770d`
-
-## Commits intégrés
-
-```
-c8a4e300d docs(next): record Morris acceptance of E2 and authorize integration
-87a7c993e docs(next): record E2-B dictation quality delivery and ENV-01 evidence
-3388b5789 fix(next): keep the dictation websocket transport outside the Next bundle
-0356c75b7 fix(next): attest dictation audio send and retain the LIVE-qualified transcription config
-7868e00cc docs(next): record E2-B corrective delivery and ENV-01 evidence
-f93ed3b7c fix(next): restore composer height, release dictation on send, and harden audio drain
-d8fa8a816 docs(next): record E2-B composer dictation delivery and ENV-01 evidence
-454fa98d4 fix(next): finalize composer dictation with fluid wave and direct send
-850afe2b3 docs(next): record E2A-ZR01 and ZR02 display delivery and ENV-01 evidence
-70b6c49ae fix(next): restore stacked Journal scrolling and protect the Git breadcrumb
-f6e03b3bb docs(next): record E2-A-05 display delivery and ENV-01 evidence
-0b02ca9b8 fix(next): make Studio surfaces fluid across zoom, width and scroll constraints
-d2e81d4f3 docs(next): record E2-A En bref finalization delivery and ENV-01 evidence
-6ef8461d3 fix(next): finalize Travail En bref cycle summary and shared next-cycle projection
-976271503 docs(next): record E2-A residual correction delivery and ENV-01 evidence
-29ceb7e2b fix(next): correct E2-A residual UX for recents, search, overview and journal states
-a693b65f7 docs(next): record E2-A UX delivery identity and ENV-01 evidence
-9e2be36a8 fix(next): keep distinct Nora, imported and Git document counters on the project overview
-4b4c19b99 fix(next): apply E2-A UX finishes for menus, navigation, journal and shell
-```
-
-## Diff stat intégral main...candidat
-
-```
- .../construction/delivery-history.md               |  40 ++-
- .../ml5-e2a-delivery-manifest-20261229.md          |  25 ++
- .../ml5-e2a-display-delivery-manifest-20261229.md  |  25 ++
- ...l5-e2a-display-zr-delivery-manifest-20261229.md |  25 ++
- .../ml5-e2a-r-delivery-manifest-20261229.md        |  26 ++
- .../ml5-e2a-r04-delivery-manifest-20261229.md      |  25 ++
- ...omposer-dictation-delivery-manifest-20261229.md |  25 ++
- ...dictation-quality-delivery-manifest-20261229.md |  27 ++
- .../ml5-e2b-r-delivery-manifest-20261229.md        |  25 ++
- projects/sfia-studio-next/governance/roadmap.md    |   6 +-
- .../composer-dictation-visual-contract-20261127.md |  42 ++-
- .../recettes/recette-e2-20261229.md                | 104 +++++++
- projects/sfia-studio-next/web/next.config.ts       |   4 +-
- .../src/app/preparations/[preparationId]/page.tsx  |  17 +-
- .../web/src/app/projects/[projectId]/page.tsx      | 186 ++++++++---
- .../components/figma/ComposerDictationControl.tsx  | 340 +++++++++++++++++----
- .../components/figma/CursorRealizationSurface.tsx  |  36 ++-
- .../web/src/components/figma/CycleTypeIcon.tsx     | 142 +++++++++
- .../web/src/components/figma/NoraConversation.tsx  |   2 +-
- .../src/components/figma/NoraSharedComposer.tsx    |  39 ++-
- .../components/figma/PreparationConversation.tsx   |   2 +-
- .../web/src/components/figma/ProjectJournal.tsx    | 123 ++++++--
- .../web/src/components/figma/ProjectOverview.tsx   |  61 ++--
- .../web/src/components/figma/RecentItemIcon.tsx    |  71 +++++
- .../web/src/components/figma/TrajectoryBoard.tsx   |   8 +-
- .../web/src/components/figma/tokens.css            | 284 +++++++++++++++--
- .../src/components/finops/finops-consumption.css   |   4 +-
- .../imported-sources/ImportedSourcesLibrary.tsx    |  10 +
- .../components/imported-sources/LibraryTabs.tsx    |   6 +
- .../src/components/portfolio/PersonalPortfolio.tsx |  50 ++-
- .../components/portfolio/personal-portfolio.css    |  14 +
- .../web/src/components/shell/StudioNavIcon.tsx     |  92 ++++++
- .../web/src/components/shell/StudioShell.tsx       |  59 ++--
- .../web/src/components/shell/studio-rail.ts        |   2 +-
- .../web/src/components/shell/studio-shell.css      |  65 +++-
- .../conversation/composer-dictation-session.ts     |  54 +++-
- .../composer-dictation-transport-fixture.ts        |   1 +
- .../conversation/composer-dictation-types.ts       |   4 +-
- .../web/src/domains/knowledge/journal-editorial.ts |  90 ++++++
- .../web/src/domains/knowledge/journal.ts           |  58 ++--
- .../src/domains/pilotage/next-envisaged-cycle.ts   |  78 +++++
- .../web/src/lib/project-recent-consultation.ts     |  38 ++-
- .../web/src/lib/project-recent-items.ts            |  13 +-
- .../web/tests/unit/e2a-display-contract.test.ts    |  72 +++++
- .../web/tests/unit/e2a-ux-finishes.test.ts         | 106 +++++++
- .../unit/ml3-composer-dictation-finish.test.ts     |  97 ++++++
- .../unit/ml3-composer-dictation-session.test.ts    | 142 ++++++++-
- .../web/tests/unit/next-envisaged-cycle.test.ts    | 191 ++++++++++++
- .../web/tests/unit/nora-shared-composer.test.ts    |  19 +-
- .../unit/project-overview-next-envisaged.test.ts   |  63 ++--
- .../web/tests/unit/project-recent-items.test.ts    |  30 ++
- 51 files changed, 2735 insertions(+), 333 deletions(-)
-```
-
-Périmètre : uniquement `projects/sfia-studio-next/`. Aucune migration. Aucun secret. Aucun artefact temporaire versionné.
-
-## Inventaire E2 intégré
-
-E2-A : Portefeuille, surfaces projet, consultations récentes, recherche des décisions, Documents, En bref, pictogrammes, prochain cycle, zoom, responsive, défilements, Journal empilé, bandeau Sources Git.
-
-E2-B : compositeur SAS/Travail, onde, minuterie, transcription, Annuler, Arrêter, envoi direct, autosize, reset après admission, conservation brouillon/pièces, concurrence, intégrité audio, configuration high / commit finalisation, transport ws.
-
-## Contenu intégral du PV créé
-
-```markdown
-# SFIA Studio Next — PV consolidé d'acceptation et d'intégration E2
-
-Date : 29/12/2026 (CET). Autorité : Morris. Décision explicite d'acceptation E2-A, E2-B et des scénarios microphone M01 à M06, puis autorisation d'intégration complète de E2 sur `main`.
-
-**E2-A ACCEPTED BY MORRIS. E2-B ACCEPTED BY MORRIS. E2 FUNCTIONALLY ACCEPTED BY MORRIS. E2 INTEGRATION AUTHORIZED. E2 NOT YET MERGED AT THIS CHECKPOINT.** E1 ACCEPTED AND INTEGRATED. E3 NOT STARTED. E4 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-
-Ce procès-verbal capitalise la réception. Il n'anticipe ni le numéro de PR, ni le SHA de merge, ni le résultat CI post-merge.
-
-## 1. Objet
-
-Intégrer sur `main` l'ensemble E2 accepté, sans rouvrir les choix UX ou fonctionnels, sans engager E3, et sans modifier l'arbre web du candidat accepté.
-
-Sources de conception consultées, non mergées : branche `docs/next-ml5-consolidation-e`, commit `a0f5a7a4a261697d302970be2a5880dbfcaed1c4`, dossier `projects/sfia-studio-next/construction/chantiers-actifs/finition-produit-et-ouverture-utilisateurs/`, fichiers `dossier-architecture.md` sections 6.10 et 6.11, `suivi-travaux.md`, compléments visuels E2. Le fichier `suivi-travaux.md` n'est pas présent sur la branche candidate. Sa matrice E2 y indiquait encore E2-A / E2-B NOT RUN / NOT ACCEPTED. Cette matrice documentaire n'annule pas les réceptions Morris. Elle n'est pas récupérée par merge de la branche documentaire. La matrice consolidée est reportée ci-dessous.
-
-Contradiction explicitée : le checkpoint roadmap antérieur du 29/12/2026 décrit encore E1 non mergé et E2 non commencé. `origin/main` contient déjà le merge E1 PR #718 `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`. Ce checkpoint historique n'annule ni l'intégration E1 ni les réceptions E2.
-
-## 2. Identités Git
-
-| Élément | Référence |
-| --- | --- |
-| Base `origin/main` | `849d08b26267a615c0f2a285fbb4fd4948cf3dbc` |
-| HEAD E2-A accepté | `850afe2b327ed955b2b9c10b654b8960fb5da88d` |
-| SHA de construction E2-B accepté | `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd` |
-| HEAD candidat avant consolidation documentaire | `87a7c993e084171ef57c5e552400a2755beaef8e` |
-| Arbre web accepté | `af0a0e2d032d98444d6bbd0fef8cc7930858770d` |
-| Branche candidate | `fix/next-ml5-consolidation-e2-b` |
-| Branche E2-A conservée | `fix/next-ml5-consolidation-e2-a` |
-
-E2-A est ancêtre de E2-B. L'arbre web du HEAD candidat est identique à l'arbre de construction E2-B. Aucune migration. Diff `main...candidat` limité à `projects/sfia-studio-next/`.
-
-## 3. Périmètre accepté
-
-E2-A : finitions Portefeuille, surfaces projet, consultations récentes, recherche des décisions, synthèse Documents, panneau En bref, pictogrammes et nomenclature des cycles, projection du prochain cycle envisagé, harmonisations visuelles, zoom, responsive desktop, défilements, Journal empilé (E2A-ZR01), bandeau Sources Git (E2A-ZR02). Corrections E2A-R01 à R06 acceptées.
-
-E2-B : compositeur partagé Travail et SAS, onde et minuterie, transcription, Annuler, Arrêter, envoi direct finalisé, redimensionnement multiligne, réinitialisation après admission, conservation du brouillon et des pièces, verrous de concurrence, intégrité audio, drainage et finalisation, configuration `high` et commit à la finalisation, transport `ws` hors bundle Next.
-
-## 4. Manifestes de livraison
-
-- E2-A : `ml5-e2a-delivery-manifest-20261229.md`, `ml5-e2a-r-delivery-manifest-20261229.md`, `ml5-e2a-r04-delivery-manifest-20261229.md`, `ml5-e2a-display-delivery-manifest-20261229.md`, `ml5-e2a-display-zr-delivery-manifest-20261229.md`
-- E2-B : `ml5-e2b-composer-dictation-delivery-manifest-20261229.md`, `ml5-e2b-r-delivery-manifest-20261229.md`, `ml5-e2b-dictation-quality-delivery-manifest-20261229.md`
-
-Candidat RECETTE accepté : worktree `sfia-wt-recette-3388b5789`, build `XHJAHUWlgYOFaTrjSfkJp`. DEV build `8inVO95or4bKmogw7WiAZ`. Schéma 035.
-
-## 5. Recettes
-
-E2-A : finitions UX, zoom, responsive et défilements acceptés, y compris E2A-ZR01 et E2A-ZR02.
-
-E2-B : Morris déclare M01 à M06 PASS.
-
-| Id | Scénario | Résultat déclaré |
-| --- | --- | --- |
-| M01 | Texte long puis Arrêter | PASS |
-| M02 | Correction puis clavier | PASS |
-| M03 | Envoyer directement depuis la dictée | PASS |
-| M04 | Annuler avec brouillon, pièces et références | PASS |
-| M05 | Vocabulaire, hésitations et négations | PASS |
-| M06 | Gestes équivalents dans le SAS | PASS |
-
-Morris a fourni une capture de dictée naturelle de 38 secondes montrant une transcription multiligne cohérente dans Travail. Cette preuve est une recette humaine déclarée et acceptée par Morris. Elle n'est pas une preuve automatisée. Les données persistées n'ont pas été inspectées indépendamment dans ce cycle.
-
-## 6. Comparaison de transcription
-
-Corpus synthétique, non représentatif à lui seul de la parole naturelle.
-
-| | Configuration | WER moyen première passe | WER moyen confirmation |
-| --- | --- | --- | --- |
-| Initiale | `medium` / commit toutes les deux secondes | 23,27 % | 27,01 % |
-| Retenue | `high` / commit à la finalisation | 11,65 % | 12,13 % |
-
-Aucune garantie universelle de qualité de transcription n'en est déduite.
-
-## 7. Matrice consolidée E2
-
-| Id | Résultat | État capitalisé |
-| --- | --- | --- |
-| E2-A | Finitions UX et fonctionnelles | ACCEPTED BY MORRIS |
-| E2A-ZR01 | Défilement du Journal empilé | ACCEPTED BY MORRIS |
-| E2A-ZR02 | Opacité du bandeau Sources Git | ACCEPTED BY MORRIS |
-| E2-B | Compositeur, dictée, qualité de transcription | ACCEPTED BY MORRIS |
-| E2 | Ensemble A+B | FUNCTIONALLY ACCEPTED BY MORRIS / INTEGRATION AUTHORIZED |
-| E3 | Capacité suivante | NOT STARTED |
-| E4 | Capacité suivante | NOT STARTED |
-
-## 8. Réserves maintenues
-
-- Cookies same-host
-- 14 échecs unitaires historiques hors CI canonique
-- Limites des preuves automatisées de zoom extrême
-- README Git DEV non disponible lors d'une preuve
-- Limites des preuves LIVE sur corpus synthétique
-- Fragilité résiduelle de certains noms propres et identifiants techniques
-- Paramètre `delay` non ré-échoié par le fournisseur
-- Limites du harness visuel historique, si non résolues
-- Réserves E1 et ML5 antérieures applicables
-
-La recette humaine M01 à M06 n'est plus pending.
-
-## 9. Autorisation d'intégration et passage vers E3
-
-Morris autorise l'intégration complète de E2 sur `main` par une seule PR, sous gates Git, CI et handoff. E3 n'est pas ouvert. Le passage vers E3 exigera une preuve d'intégration E2 distincte, puis un mandat Morris séparé.
-
-## 10. État à ce checkpoint
-
-**E2 ACCEPTED BY MORRIS — INTEGRATION AUTHORIZED — NOT YET MERGED.** Le résultat Git d'intégration sera établi après PR, CI pré-merge, merge et CI post-merge.
-```
-
-## Diff documentaire utile
-
-```diff
-diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 68b308287..6cdf031fa 100644
---- a/projects/sfia-studio-next/construction/delivery-history.md
-+++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,4 +1,8 @@
--## ÉTAT COURANT — 29/12/2026 — qualité de dictée E2-B et intégrité audio
-+## ÉTAT COURANT — 29/12/2026 — acceptation Morris E2 et intégration autorisée
-+
-+E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED BY MORRIS. E2-B ACCEPTED BY MORRIS. E2 FUNCTIONALLY ACCEPTED BY MORRIS. E2 INTEGRATION AUTHORIZED. E2 NOT YET MERGED. Candidat de construction E2-B `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`, arbre web `af0a0e2d032d98444d6bbd0fef8cc7930858770d`. HEAD avant consolidation documentaire `87a7c993e084171ef57c5e552400a2755beaef8e`. E2-A `850afe2b327ed955b2b9c10b654b8960fb5da88d` ancêtre. DEV `http://127.0.0.1:3100` build `8inVO95or4bKmogw7WiAZ`. RECETTE `http://127.0.0.1:3200` build `XHJAHUWlgYOFaTrjSfkJp`, worktree `sfia-wt-recette-3388b5789`. Schéma 035. Morris a déclaré M01 à M06 PASS et fourni une capture de dictée naturelle de 38 secondes, recette humaine déclarée. PV `validation-qualite/recettes/recette-e2-20261229.md`. Réserves portées. E3 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-+
-+## ÉTAT PRÉCÉDENT — 29/12/2026 — qualité de dictée E2-B et intégrité audio
-
- E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED BY MORRIS. E2-A NOT MERGED. Candidat E2-B `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`, arbre web `af0a0e2d032d98444d6bbd0fef8cc7930858770d`. DEV `http://127.0.0.1:3100` build `8inVO95or4bKmogw7WiAZ`. RECETTE `http://127.0.0.1:3200` build `XHJAHUWlgYOFaTrjSfkJp`, worktree `sfia-wt-recette-3388b5789`. Schéma 035. Compteurs RECETTE 39/211/10/1346 conservés. Sauvegarde `recette-pre-ml5-e2b-quality-20261229T192647Z.dump` SHA-256 `09991c892a00555667235346614a2adc3721d56bab29e6547b70a233bd1199ae`, restore isolé vérifié. CI 66/66, navigateur CI 13/13. Configuration retenue après comparaison LIVE synthétique : délai `high`, commit à la finalisation. Un envoi fournisseur non attesté n'est plus acquitté comme complet. `ws` reste externe au bundle Next pour que la session LIVE s'ouvre. Branche projet publiée. Recette microphone Morris pending. E2-B QUALITY CANDIDATE DELIVERED. E2 NOT FINALLY ACCEPTED. E3 NOT STARTED. NO MERGE FOR E2. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-
-diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
-index 6e2541a8c..a375cc14b 100644
---- a/projects/sfia-studio-next/governance/roadmap.md
-+++ b/projects/sfia-studio-next/governance/roadmap.md
-@@ -1,6 +1,10 @@
- # SFIA Studio Next — Living Roadmap
-
--## Checkpoint courant sur branche candidate — 29/12/2026 — réception finale Morris de l'Ensemble 1
-+## Checkpoint courant sur branche candidate — 29/12/2026 — acceptation Morris de l'Ensemble 2 et intégration autorisée
-+
-+**E2-A ACCEPTED BY MORRIS. E2-B ACCEPTED BY MORRIS. E2 FUNCTIONALLY ACCEPTED BY MORRIS. E2 INTEGRATION AUTHORIZED. E2 NOT YET MERGED.** [PV consolidé](../validation-qualite/recettes/recette-e2-20261229.md). Morris a accepté les finitions E2-A, y compris E2A-ZR01 et E2A-ZR02, le compositeur et la dictée E2-B, et les scénarios microphone M01 à M06 déclarés PASS. Candidat de construction E2-B `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`, arbre web `af0a0e2d032d98444d6bbd0fef8cc7930858770d`, HEAD avant consolidation documentaire `87a7c993e084171ef57c5e552400a2755beaef8e`. E2-A `850afe2b327ed955b2b9c10b654b8960fb5da88d` est ancêtre. RECETTE build `XHJAHUWlgYOFaTrjSfkJp`. La capture Morris de dictée naturelle de 38 secondes est une recette humaine déclarée, non une preuve automatisée. Réserves portées : cookies same-host, 14 échecs unitaires historiques, limites zoom extrême, corpus synthétique, noms propres et identifiants techniques, `delay` non ré-échoié. Le checkpoint E1 ci-dessous est historique : `origin/main` contient déjà le merge E1 PR #718. **E1 ACCEPTED AND INTEGRATED. E3 NOT STARTED. E4 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
-+
-+## Checkpoint précédent sur branche candidate — 29/12/2026 — réception finale Morris de l'Ensemble 1
-
- **E1 ACCEPTED BY MORRIS — WITH CARRIED RESERVES / INTEGRATION AUTHORIZED — NOT YET MERGED.** [PV final et registre des réserves](../validation-qualite/recettes/recette-e1-d-20261229.md). Morris a validé la réception le 29/12/2026 après les essais ciblés Lille (choix retenu complet et reconfirmation), Windows (nouvel acquis, point ouvert et provenance des lectures), SAS impressions (aperçu renseigné sans autorisation implicite). Candidat réceptionné `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`, RECETTE build `vL9pdzaXZz1lVERHc_YO2`. Réserves E1C-R01–R06 consolidées dans le PV ; historiques non reconstruits, responsabilité cognitive Nora R03/R04, cookies same-host, 14 échecs unitaires historiques et réserves ML5 antérieures portées. Handoff 04:46 publié mais contenu incomplet : régularisation et relecture distante avant gate PR. Intégration conditionnelle autorisée sous mandat Cursor, aucun merge à ce checkpoint. La préparation E2 UX relève d'un mandat distinct après preuve d'intégration. **E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
-
-```
-
-Le PV pré-merge n'anticipe pas le merge. Le résultat Git effectif est établi dans ce pack.
-
-## Validations rejouées ce cycle
-
-- TypeScript CI : PASS
-- Tests ciblés E2-A / E2-B : 123/123
-- CI locale canonique : 66/66
-- Navigateur CI local : 13/13
-- `git diff --check` : PASS
-- Arbre web inchangé après consolidation documentaire
-
-## PR Readiness
-
-PR READINESS PASS.
-
-## PR
-
-- Numéro : 719
-- URL : https://github.com/mcleland147/sfia-workspace/pull/719
-- HEAD : `c8a4e300db8df7e21471c656b0069ce2cb43ab2e`
-- Base : `main`
-
-## CI pré-merge
-
-Run produit : https://github.com/mcleland147/sfia-workspace/actions/runs/52606200313
-HEAD contrôlé : `c8a4e300db8df7e21471c656b0069ce2cb43ab2e`
-Scope produit réel, non docs-only.
-
-- Detect SFIA Studio Next changes : SUCCESS
-- Technical integrity : SUCCESS
-- Functional and data integrity : SUCCESS
-- Browser journey : SUCCESS
-- SFIA Studio Next Required Gate : SUCCESS
-- SFIA Studio Required Gate : SUCCESS
-- Build and validate SFIA Studio : SKIPPED, attendu hors scope Next
-
-## Merge
-
-PR 719 MERGED à 2026-12-29T20:35:59Z.
-Méthode : merge commit.
-SHA : `626cbc390805e5fafce6b93362d376c6ca82147d`.
-Pas de contournement admin. Pas de push direct sur main.
-
-## CI post-merge
-
-Run : https://github.com/mcleland147/sfia-workspace/actions/runs/52608570975
-Event : push
-SHA : `626cbc390805e5fafce6b93362d376c6ca82147d`
-Conclusion : SUCCESS
-Detect, Technical integrity, Functional and data integrity, Browser journey, SFIA Studio Next Required Gate : SUCCESS.
+- Baseline `origin/main` : `626cbc390805e5fafce6b93362d376c6ca82147d`
+- PR E2 #719 MERGED
+- Arbre web E2 : `af0a0e2d032d98444d6bbd0fef8cc7930858770d`
+- Branche E3 absente avant création
+- Worktree créé : `/Users/morris/Projects/sfia-wt-next-ml5-e3`
+- Worktree local `main` sale et divergé : non utilisé, non nettoyé
+- E1 et E2 ancêtres de main
+- Handoff E2 : `c265cf5488bd088769503fd197012521bc430a47` blob `dd5213ed0e08f4a456dcfd561b59f32299cda047`
 
 ## Git Truth Check final
 
-- `origin/main` : `626cbc390805e5fafce6b93362d376c6ca82147d`
-- E1, E2-A, construction E2-B et HEAD PR sont ancêtres
-- Arbre web main : `af0a0e2d032d98444d6bbd0fef8cc7930858770d`
-- PV présent sur main
-- Branche candidate conservée
-- Worktree local `main` non aligné : il est à `4b1a058050ae81d56cb6d96b88e8a57380799a86`, divergé et sale. Aucun fast-forward local n'a été tenté afin de ne pas perturber ce worktree ni les runtimes.
+- HEAD local : `1abe04877aa31f6f7ce581cc4c7624ecf86d0e3d`
+- SHA de construction : `d487ec9c920c498b6b2166173b8548a565ce0b3a`
+- Arbre web E3 : `1880729eb598c7dae4752877329a3c12889cece7`
+- Branche projet non poussée
+- `origin/main` inchangé
 
-## Identités DEV et RECETTE
+## Sources
 
-Observées sans redéploiement :
-- DEV `:3100` build `8inVO95or4bKmogw7WiAZ`, login 200
-- RECETTE `:3200` build `XHJAHUWlgYOFaTrjSfkJp`, worktree `sfia-wt-recette-3388b5789`, login 200
-- Schéma 035
-L'intégration main n'est pas une promotion d'environnement.
+SEF, roadmap, delivery-history, accès et portefeuille, ENV-01, méthode SFIA, contrat E3 `dossier-architecture.md` blob `7eaaf770eab823e664c855628638a97028f8d598` sections 7.1 à 7.5, `suivi-travaux.md` E3-01 à E3-03, PV E2, manifeste E2-B. Branche documentaire non mergée.
+
+## Diagnostic initial confirmé
+
+Better Auth déjà autorité OAuth. Association par ID GitHub numérique. Session sans login/avatar canoniques. `users.image` existant. Shell P / Pilote en dur. D9 distinct de D1.
+
+## Contrats E3-01 à E3-07
+
+| ID | État |
+| --- | --- |
+| E3-01 login visuel principal | IMPLEMENTED |
+| E3-02 avatar ou initiale | IMPLEMENTED |
+| E3-03 Pilote rôle métier | PRESERVED |
+| E3-04 PilotId et patrimoine | PRESERVED |
+| E3-05 actualisation à l'authentification | IMPLEMENTED |
+| E3-06 OAuth distinct de GitHub App | PRESERVED |
+| E3-07 pas de gestion de comptes | PRESERVED |
+
+## Mécanisme de capture
+
+Better Auth 1.7.16. `mapProfileToUser(profile.login)`, `users.image` = `avatar_url`, `additionalFields.githubLogin` `input: false`, `overrideUserInfoOnSignIn: true`. Hooks : `user.create.after` puis `session.create.after` pour le premier login. Aucun scope dépôt ajouté.
+
+## Persistance
+
+Champ nullable `users.github_login`. Pas de seconde table. Pas de backfill.
+
+## Projection
+
+`GET /api/session/profile`, session canonique, `private, no-store`. Pas de chargement portefeuille.
+
+## UI
+
+Rail portefeuille, rail projet, bandeau, paramètres via le même shell. Mode test distinct. Fallback `Compte GitHub`.
+
+## Diff stat
+
+```
+ .../e3-identite-github-as-built.md                 |  60 +++++++++++
+ .../construction/delivery-history.md               |  10 +-
+ .../ml5-e3-identity-delivery-manifest-20261229.md  |  29 +++++
+ projects/sfia-studio-next/governance/roadmap.md    |  10 +-
+ .../recettes/recette-e3-identite-20261229.md       |  20 ++++
+ .../sfia-studio-next/web/scripts/db-migrate.sh     |   3 +-
+ .../web/src/app/api/session/profile/route.ts       |  36 +++++++
+ .../web/src/components/shell/AccountIdentity.tsx   | 119 +++++++++++++++++++++
+ .../web/src/components/shell/StudioShell.tsx       |  38 ++++---
+ .../web/src/components/shell/studio-shell.css      |  11 ++
+ .../src/db/migrations/036_github_login_profile.sql |   5 +
+ projects/sfia-studio-next/web/src/db/schema.ts     |   3 +-
+ .../src/domains/identity/github-profile-visual.ts  |  73 +++++++++++++
+ .../web/src/domains/identity/github-profile.ts     |  62 +++++++++++
+ .../web/src/domains/identity/session.ts            |  17 +++
+ projects/sfia-studio-next/web/src/lib/auth.ts      |  18 ++++
+ .../continuous-integration/e3-identity.browser.ts  |  28 +++++
+ .../continuous-integration/e3-identity.test.ts     | 114 ++++++++++++++++++++
+ .../tests/integration/e3-github-profile.pg.test.ts |  63 +++++++++++
+ .../web/tests/unit/e3-github-profile.test.ts       |  63 +++++++++++
+ 20 files changed, 763 insertions(+), 19 deletions(-)
+```
+
+## Contenu intégral des fichiers créés
+
+### `projects/sfia-studio-next/web/src/db/migrations/036_github_login_profile.sql`
+
+```
+-- E3 — attested GitHub login on the canonical user profile.
+-- Additive and nullable. No backfill from email, display name, or D9 identity.
+
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS github_login text;
+```
+### `projects/sfia-studio-next/web/src/domains/identity/github-profile-visual.ts`
+
+```
+const GITHUB_LOGIN_MAX = 39;
+
+export type AccountVisualKind = "github-login" | "github-unknown" | "dev-test";
+
+export type AccountVisualProjection = {
+  githubLogin: string | null;
+  avatarUrl: string | null;
+  authMode: "github-oauth" | "dev-test-login" | "unknown";
+  visualKind: AccountVisualKind;
+  primaryLabel: string;
+  initial: string;
+};
+
+/** Persist only an attested GitHub login. Never derive it from email or display name. */
+export function sanitizeGithubLogin(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const login = value.trim();
+  if (!login || login.length > GITHUB_LOGIN_MAX) return null;
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(login)) return null;
+  return login;
+}
+
+/** Keep a usable https avatar URL. Drop anything else so the UI can fall back. */
+export function sanitizeAvatarUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return null;
+    if (url.username || url.password) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function projectAccountVisual(input: {
+  githubLogin: string | null;
+  avatarUrl: string | null;
+  authMode: "github-oauth" | "dev-test-login" | "unknown";
+}): AccountVisualProjection {
+  const githubLogin = sanitizeGithubLogin(input.githubLogin);
+  const avatarUrl = sanitizeAvatarUrl(input.avatarUrl);
+  if (input.authMode === "dev-test-login") {
+    return {
+      githubLogin: null,
+      avatarUrl: null,
+      authMode: "dev-test-login",
+      visualKind: "dev-test",
+      primaryLabel: "Accès de test",
+      initial: "T",
+    };
+  }
+  if (githubLogin) {
+    return {
+      githubLogin,
+      avatarUrl,
+      authMode: input.authMode === "github-oauth" ? "github-oauth" : "unknown",
+      visualKind: "github-login",
+      primaryLabel: githubLogin,
+      initial: githubLogin.slice(0, 1).toUpperCase(),
+    };
+  }
+  return {
+    githubLogin: null,
+    avatarUrl,
+    authMode: input.authMode === "github-oauth" ? "github-oauth" : "unknown",
+    visualKind: "github-unknown",
+    primaryLabel: "Compte GitHub",
+    initial: "?",
+  };
+}
+```
+### `projects/sfia-studio-next/web/src/domains/identity/github-profile.ts`
+
+```
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { accounts, users } from "@/db/schema";
+import { ensurePilotForAuthUser } from "@/domains/identity/provision-pilot";
+import {
+  sanitizeAvatarUrl,
+  sanitizeGithubLogin,
+} from "@/domains/identity/github-profile-visual";
+
+export {
+  projectAccountVisual,
+  sanitizeAvatarUrl,
+  sanitizeGithubLogin,
+} from "@/domains/identity/github-profile-visual";
+export type {
+  AccountVisualKind,
+  AccountVisualProjection,
+} from "@/domains/identity/github-profile-visual";
+
+/**
+ * After a successful GitHub authentication, keep the attested login/avatar
+ * on the same numeric GitHub identity. Never recreate the Pilot or rewrite displayName.
+ */
+export async function refreshGithubProfileFromAttestedAuth(userId: string): Promise<void> {
+  const user = (await db.select().from(users).where(eq(users.id, userId)).limit(1))[0];
+  if (!user) {
+    throw new Error("AUTH_USER_MISSING");
+  }
+
+  const githubAccount = (
+    await db
+      .select()
+      .from(accounts)
+      .where(and(eq(accounts.userId, userId), eq(accounts.providerId, "github")))
+      .limit(1)
+  )[0];
+  if (!githubAccount) return;
+
+  const linked = await ensurePilotForAuthUser(userId);
+  if (
+    linked.githubUserId &&
+    githubAccount.accountId &&
+    linked.githubUserId !== githubAccount.accountId
+  ) {
+    throw Object.assign(new Error("PILOT_GITHUB_LINK_CONFLICT"), {
+      code: "PILOT_GITHUB_LINK_CONFLICT",
+    });
+  }
+
+  const githubLogin = sanitizeGithubLogin(user.githubLogin);
+  const avatarUrl = sanitizeAvatarUrl(user.image);
+  if (githubLogin === user.githubLogin && avatarUrl === user.image) return;
+
+  await db
+    .update(users)
+    .set({
+      githubLogin,
+      image: avatarUrl,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, userId));
+}
+```
+### `projects/sfia-studio-next/web/src/app/api/session/profile/route.ts`
+
+```
+import { NextResponse } from "next/server";
+import { requireStudioSession } from "@/domains/identity/session";
+import { projectAccountVisual } from "@/domains/identity/github-profile-visual";
+import { studioErrorResponse } from "@/lib/http-errors";
+
+export const dynamic = "force-dynamic";
+
+function json(body: unknown, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "cache-control": "private, no-store" },
+  });
+}
+
+/** Minimal private projection of the authenticated account. Not an authority check. */
+export async function GET() {
+  try {
+    const session = await requireStudioSession();
+    const visual = projectAccountVisual({
+      githubLogin: session.githubLogin,
+      avatarUrl: session.avatarUrl,
+      authMode: session.authMode,
+    });
+    return json({
+      githubLogin: visual.githubLogin,
+      avatarUrl: visual.avatarUrl,
+      authMode: visual.authMode,
+      visualKind: visual.visualKind,
+      primaryLabel: visual.primaryLabel,
+      initial: visual.initial,
+    });
+  } catch (e) {
+    const mapped = studioErrorResponse(e);
+    return json(mapped.body, mapped.status);
+  }
+}
+```
+### `projects/sfia-studio-next/web/src/components/shell/AccountIdentity.tsx`
+
+```
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+export type AccountIdentityView = {
+  githubLogin: string | null;
+  avatarUrl: string | null;
+  authMode: "github-oauth" | "dev-test-login" | "unknown";
+  visualKind: "github-login" | "github-unknown" | "dev-test";
+  primaryLabel: string;
+  initial: string;
+};
+
+const EMPTY_VIEW: AccountIdentityView = {
+  githubLogin: null,
+  avatarUrl: null,
+  authMode: "unknown",
+  visualKind: "github-unknown",
+  primaryLabel: "Compte GitHub",
+  initial: "?",
+};
+
+export function useAccountIdentity(refreshKey: string) {
+  const [view, setView] = useState<AccountIdentityView>(EMPTY_VIEW);
+  const generation = useRef(0);
+
+  useEffect(() => {
+    const current = ++generation.current;
+    const controller = new AbortController();
+    setView(EMPTY_VIEW);
+    void (async () => {
+      try {
+        const response = await fetch("/api/session/profile", {
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal,
+        });
+        if (current !== generation.current) return;
+        if (!response.ok) {
+          setView(EMPTY_VIEW);
+          return;
+        }
+        const body = (await response.json()) as Partial<AccountIdentityView>;
+        if (current !== generation.current) return;
+        setView({
+          githubLogin: typeof body.githubLogin === "string" ? body.githubLogin : null,
+          avatarUrl: typeof body.avatarUrl === "string" ? body.avatarUrl : null,
+          authMode:
+            body.authMode === "dev-test-login" || body.authMode === "github-oauth"
+              ? body.authMode
+              : "unknown",
+          visualKind:
+            body.visualKind === "github-login" || body.visualKind === "dev-test"
+              ? body.visualKind
+              : "github-unknown",
+          primaryLabel:
+            typeof body.primaryLabel === "string" && body.primaryLabel.trim()
+              ? body.primaryLabel
+              : "Compte GitHub",
+          initial:
+            typeof body.initial === "string" && body.initial.trim()
+              ? body.initial.slice(0, 1)
+              : "?",
+        });
+      } catch {
+        if (current !== generation.current) return;
+        setView(EMPTY_VIEW);
+      }
+    })();
+    return () => {
+      controller.abort();
+    };
+  }, [refreshKey]);
+
+  return view;
+}
+
+export function AccountIdentityMark({
+  view,
+  size,
+}: {
+  view: AccountIdentityView;
+  size: 25 | 32;
+}) {
+  const [broken, setBroken] = useState(false);
+  useEffect(() => {
+    setBroken(false);
+  }, [view.avatarUrl]);
+  const showImage = Boolean(view.avatarUrl) && !broken && view.visualKind === "github-login";
+  return (
+    <span
+      aria-hidden
+      className="studio-account-mark inline-flex items-center justify-center rounded-full text-xs font-bold shrink-0 overflow-hidden"
+      style={{
+        width: size,
+        height: size,
+        background: "rgba(101,111,225,0.25)",
+        color: "var(--fig-accent-soft)",
+        fontSize: size === 25 ? 12 : undefined,
+      }}
+      data-testid="studio-account-mark"
+      data-visual-kind={view.visualKind}
+    >
+      {showImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={view.avatarUrl ?? ""}
+          alt=""
+          width={size}
+          height={size}
+          className="studio-account-avatar"
+          onError={() => setBroken(true)}
+        />
+      ) : (
+        view.initial
+      )}
+    </span>
+  );
+}
+```
+### `projects/sfia-studio-next/web/tests/unit/e3-github-profile.test.ts`
+
+```
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  projectAccountVisual,
+  sanitizeAvatarUrl,
+  sanitizeGithubLogin,
+} from "@/domains/identity/github-profile-visual";
+
+describe("E3 GitHub profile projection", () => {
+  it("keeps an attested login and derives the initial from that login", () => {
+    expect(sanitizeGithubLogin("  octocat  ")).toBe("octocat");
+    const visual = projectAccountVisual({
+      githubLogin: "octocat",
+      avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
+      authMode: "github-oauth",
+    });
+    expect(visual.primaryLabel).toBe("octocat");
+    expect(visual.initial).toBe("O");
+    expect(visual.visualKind).toBe("github-login");
+  });
+
+  it("does not invent a login from an incomplete GitHub session", () => {
+    const visual = projectAccountVisual({
+      githubLogin: null,
+      avatarUrl: null,
+      authMode: "github-oauth",
+    });
+    expect(visual.primaryLabel).toBe("Compte GitHub");
+    expect(visual.initial).toBe("?");
+    expect(visual.githubLogin).toBeNull();
+  });
+
+  it("keeps the DEV test adapter distinct from GitHub OAuth", () => {
+    const visual = projectAccountVisual({
+      githubLogin: "should-not-surface",
+      avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
+      authMode: "dev-test-login",
+    });
+    expect(visual.primaryLabel).toBe("Accès de test");
+    expect(visual.visualKind).toBe("dev-test");
+    expect(visual.githubLogin).toBeNull();
+    expect(visual.avatarUrl).toBeNull();
+  });
+
+  it("rejects email-like, oversized, or unsafe identity values", () => {
+    expect(sanitizeGithubLogin("user@example.com")).toBeNull();
+    expect(sanitizeGithubLogin("a".repeat(40))).toBeNull();
+    expect(sanitizeAvatarUrl("http://avatars.githubusercontent.com/u/1")).toBeNull();
+    expect(sanitizeAvatarUrl("javascript:alert(1)")).toBeNull();
+  });
+
+  it("wires Better Auth 1.7.16 mapping without extra Git scopes", () => {
+    const auth = readFileSync(resolve(process.cwd(), "src/lib/auth.ts"), "utf8");
+    expect(auth).toContain("mapProfileToUser");
+    expect(auth).toContain("overrideUserInfoOnSignIn: true");
+    expect(auth).toContain("githubLogin");
+    expect(auth).toContain("input: false");
+    expect(auth).not.toMatch(/scope:\s*\[/);
+    const migrate = readFileSync(resolve(process.cwd(), "scripts/db-migrate.sh"), "utf8");
+    expect(migrate).toContain("036_github_login_profile.sql");
+  });
+});
+```
+### `projects/sfia-studio-next/web/tests/integration/e3-github-profile.pg.test.ts`
+
+```
+import { beforeAll, describe, expect, it } from "vitest";
+import { config } from "dotenv";
+config({ path: ".env.local" });
+
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { accounts, pilots, users } from "@/db/schema";
+import { newId } from "@/lib/ids";
+import { ensurePilotForAuthUser } from "@/domains/identity/provision-pilot";
+import { refreshGithubProfileFromAttestedAuth } from "@/domains/identity/github-profile";
+import { createDevTestSession, resolveDevAdapterSessionByToken } from "@/domains/identity/session";
+
+describe("E3 GitHub profile persistence", () => {
+  beforeAll(() => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
+    process.env.STUDIO_DEV_TEST_LOGIN = "1";
+    process.env.STUDIO_LANE = "DEV";
+  });
+
+  it("updates login and avatar on the same Pilot after reauthentication shape", async () => {
+    const githubUserId = `gh-e3-pg-${newId("acct")}`;
+    const userId = newId("user");
+    await db.insert(users).values({
+      id: userId,
+      name: "Display Conservé",
+      email: `${userId}@e3.local`,
+      emailVerified: true,
+      githubLogin: "avant-login",
+      image: "https://avatars.githubusercontent.com/u/21?v=4",
+    });
+    await db.insert(accounts).values({
+      id: newId("acct"),
+      accountId: githubUserId,
+      providerId: "github",
+      userId,
+    });
+    const first = await ensurePilotForAuthUser(userId);
+    await db
+      .update(users)
+      .set({
+        githubLogin: "apres-login",
+        image: "https://avatars.githubusercontent.com/u/21?v=5",
+      })
+      .where(eq(users.id, userId));
+    await refreshGithubProfileFromAttestedAuth(userId);
+    const again = await ensurePilotForAuthUser(userId);
+    expect(again.pilotId).toBe(first.pilotId);
+    const user = (await db.select().from(users).where(eq(users.id, userId)))[0];
+    const pilot = (await db.select().from(pilots).where(eq(pilots.id, first.pilotId)))[0];
+    expect(user.githubLogin).toBe("apres-login");
+    expect(user.name).toBe("Display Conservé");
+    expect(pilot.displayName).toBe("Display Conservé");
+    expect(pilot.githubUserId).toBe(githubUserId);
+  });
+
+  it("keeps the DEV adapter session free of a fabricated GitHub login", async () => {
+    const created = await createDevTestSession("a", { host: "127.0.0.1:3100" });
+    const resolved = await resolveDevAdapterSessionByToken(created.token);
+    expect(resolved?.authMode).toBe("dev-test-login");
+    expect(resolved?.githubLogin).toBeNull();
+    expect(resolved?.avatarUrl).toBeNull();
+  });
+});
+```
+### `projects/sfia-studio-next/web/tests/continuous-integration/e3-identity.test.ts`
+
+```
+import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { accounts, pilots, users } from "@/db/schema";
+import { newId } from "@/lib/ids";
+import { ensurePilotForAuthUser } from "@/domains/identity/provision-pilot";
+import { refreshGithubProfileFromAttestedAuth } from "@/domains/identity/github-profile";
+import { projectAccountVisual } from "@/domains/identity/github-profile-visual";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+async function insertGithubUser(input: {
+  login: string | null;
+  image: string | null;
+  githubUserId: string;
+}) {
+  const userId = newId("user");
+  await db.insert(users).values({
+    id: userId,
+    name: "Nom GitHub",
+    email: `${userId}@example.invalid`,
+    emailVerified: true,
+    image: input.image,
+    githubLogin: input.login,
+  });
+  await db.insert(accounts).values({
+    id: newId("acct"),
+    accountId: input.githubUserId,
+    providerId: "github",
+    userId,
+  });
+  return userId;
+}
+
+describe("E3 attested GitHub identity", () => {
+  it("creates one Pilot from the numeric GitHub id and keeps it after a login change", async () => {
+    const githubUserId = `gh-e3-${newId("acct")}`;
+    const userId = await insertGithubUser({
+      login: "first-login",
+      image: "https://avatars.githubusercontent.com/u/11?v=4",
+      githubUserId,
+    });
+    const first = await ensurePilotForAuthUser(userId);
+    await refreshGithubProfileFromAttestedAuth(userId);
+    await db
+      .update(users)
+      .set({ githubLogin: "second-login", image: "https://avatars.githubusercontent.com/u/11?v=5" })
+      .where(eq(users.id, userId));
+    await refreshGithubProfileFromAttestedAuth(userId);
+    const again = await ensurePilotForAuthUser(userId);
+    expect(again.pilotId).toBe(first.pilotId);
+    const user = (await db.select().from(users).where(eq(users.id, userId)))[0];
+    expect(user.githubLogin).toBe("second-login");
+    expect(user.pilotId).toBe(first.pilotId);
+    const found = await db.select().from(pilots).where(eq(pilots.githubUserId, githubUserId));
+    expect(found).toHaveLength(1);
+  });
+
+  it("leaves a historical account without login until the next attested authentication", async () => {
+    const userId = await insertGithubUser({
+      login: null,
+      image: null,
+      githubUserId: `gh-hist-${newId("acct")}`,
+    });
+    await ensurePilotForAuthUser(userId);
+    const user = (await db.select().from(users).where(eq(users.id, userId)))[0];
+    expect(user.githubLogin).toBeNull();
+    const visual = projectAccountVisual({
+      githubLogin: user.githubLogin,
+      avatarUrl: user.image,
+      authMode: "github-oauth",
+    });
+    expect(visual.primaryLabel).toBe("Compte GitHub");
+  });
+
+  it("isolates two GitHub accounts and refuses a conflicting numeric association", async () => {
+    const a = await insertGithubUser({
+      login: "compte-a",
+      image: null,
+      githubUserId: `gh-a-${newId("acct")}`,
+    });
+    const b = await insertGithubUser({
+      login: "compte-b",
+      image: null,
+      githubUserId: `gh-b-${newId("acct")}`,
+    });
+    const pilotA = await ensurePilotForAuthUser(a);
+    const pilotB = await ensurePilotForAuthUser(b);
+    expect(pilotA.pilotId).not.toBe(pilotB.pilotId);
+    const userA = (await db.select().from(users).where(eq(users.id, a)))[0];
+    const userB = (await db.select().from(users).where(eq(users.id, b)))[0];
+    expect(userA.githubLogin).toBe("compte-a");
+    expect(userB.githubLogin).toBe("compte-b");
+
+    await db
+      .update(accounts)
+      .set({ accountId: `gh-conflict-${newId("acct")}` })
+      .where(eq(accounts.userId, a));
+    await expect(refreshGithubProfileFromAttestedAuth(a)).rejects.toMatchObject({
+      code: "PILOT_GITHUB_LINK_CONFLICT",
+    });
+    const stillA = (await db.select().from(users).where(eq(users.id, a)))[0];
+    expect(stillA.pilotId).toBe(pilotA.pilotId);
+  });
+
+  it("migration 036 is additive and reapplicable", () => {
+    const sql = readFileSync(
+      resolve(process.cwd(), "src/db/migrations/036_github_login_profile.sql"),
+      "utf8",
+    );
+    expect(sql).toContain("ADD COLUMN IF NOT EXISTS github_login text");
+    expect(sql).not.toMatch(/DROP TABLE|DELETE FROM|UPDATE users/i);
+  });
+});
+```
+### `projects/sfia-studio-next/web/tests/continuous-integration/e3-identity.browser.ts`
+
+```
+import { expect, test } from "@playwright/test";
+import { createSyntheticCiSession } from "./synthetic-session";
+
+test("shows a neutral GitHub account on the shell without inventing a login", async ({ page }) => {
+  const session = await createSyntheticCiSession();
+  await page.context().addCookies([{
+    name: session.cookieName,
+    value: session.cookieValue,
+    url: "http://127.0.0.1:3310",
+    httpOnly: true,
+    sameSite: "Lax",
+  }]);
+  await page.goto("/portfolio");
+  await expect(page.getByTestId("studio-rail-account-login")).toHaveText("Compte GitHub");
+  await expect(page.getByTestId("studio-topbar-account-login")).toHaveText("Compte GitHub");
+  await expect(page.getByTestId("studio-rail-account")).toContainText("Espace personnel");
+  const profile = await page.request.get("/api/session/profile");
+  expect(profile.ok()).toBe(true);
+  expect(profile.headers()["cache-control"]).toContain("no-store");
+  const body = await profile.json() as { githubLogin: string | null; primaryLabel: string; authMode: string };
+  expect(body.githubLogin).toBeNull();
+  expect(body.primaryLabel).toBe("Compte GitHub");
+  expect(body.authMode).toBe("github-oauth");
+  expect(JSON.stringify(body)).not.toMatch(/@|token|secret|email/i);
+  await page.context().clearCookies();
+  const refused = await page.request.get("/api/session/profile");
+  expect(refused.status()).toBe(401);
+});
+```
+### `projects/sfia-studio-next/architecture-technique/e3-identite-github-as-built.md`
+
+```
+# E3 — Identité utilisateur GitHub as-built
+
+Date : 29/12/2026. Statut : IMPLEMENTED — MORRIS RECETTE PENDING — NOT ACCEPTED — NOT MERGED.
+Candidat de construction `d487ec9c920c498b6b2166173b8548a565ce0b3a`, arbre web `1880729eb598c7dae4752877329a3c12889cece7`.
+Schéma 036. NO RELEASE.
+
+## Capture OAuth
+
+Better Auth 1.7.16 reste l'autorité de session. Le fournisseur GitHub conserve les scopes par défaut `read:user` et `user:email`. Aucun scope dépôt n'est demandé.
+
+À chaque authentification GitHub :
+
+1. `mapProfileToUser` lit `profile.login` attesté par GitHub et le sanitise.
+2. `users.image` continue de recevoir `avatar_url`.
+3. `user.additionalFields.githubLogin` persiste le login, avec `input: false` pour interdire une écriture client.
+4. `overrideUserInfoOnSignIn: true` actualise login et avatar à la réauthentification.
+5. `user.create.after` provisionne le Pilote. L'ordre historique peut précéder la ligne `accounts`.
+6. `session.create.after` rappelle `ensurePilotForAuthUser`, puis `refreshGithubProfileFromAttestedAuth`.
+
+L'identité numérique `accounts.account_id` / `pilots.github_user_id` reste la clé d'association. Un changement de login ou d'avatar ne recrée pas le Pilote et ne réécrit pas `displayName`. Un conflit d'association échoue sans reliaison.
+
+Aucun backfill par e-mail, nom complet, propriétaire de dépôt ou identité D9.
+
+## Persistance
+
+Migration additive `036_github_login_profile.sql` : `users.github_login text` nullable. Les comptes historiques restent sans login jusqu'à la prochaine authentification GitHub.
+
+## Projection
+
+`GET /api/session/profile` réutilise `requireStudioSession`. Réponse privée `cache-control: private, no-store` :
+
+- `githubLogin`
+- `avatarUrl`
+- `authMode`
+- `visualKind`
+- `primaryLabel`
+- `initial`
+
+Aucun token, e-mail, identifiant GitHub numérique ou profil tiers.
+
+Le shell charge cette projection seule. Il ne charge pas le portefeuille pour afficher le compte. Une génération de requête ignore une réponse tardive après changement de surface ou de session.
+
+## Affichage
+
+- Login attesté, sinon `Compte GitHub`.
+- Avatar https, sinon initiale du login, sinon `?`.
+- Mode `dev-test-login` : `Accès de test` et `Mode test — non OAuth`.
+- `Pilote` reste le rôle métier dans le fil, le Journal et les décisions.
+
+## Preuves de ce cycle
+
+DETERMINISTIC PROVEN : sanitisation, fallback, mode test, mapping Better Auth.
+POSTGRESQL PROVEN : même PilotId après changement de login, isolation de deux comptes, conflit d'association, migration 036.
+BROWSER PROVEN : CI shell `Compte GitHub` sans login inventé ; DEV rail, bandeau et paramètres en mode test distinct.
+REAL BOUNDARY PROVEN : non exécuté. Réservé à Morris.
+TWO-ACCOUNT REAL QUALIFICATION NOT RUN.
 
 ## Réserves
 
-Cookies same-host ; 14 échecs unitaires historiques hors CI ; limites zoom extrême ; README Git DEV ; corpus LIVE synthétique ; noms propres et identifiants techniques ; `delay` non ré-échoié ; harness visuel historique ; réserves E1/ML5. M01-M06 ne sont plus pending. Worktree local main non synchronisé.
+Cookies same-host. REAL OAuth Morris pending. Second compte REAL indisponible. Comptes RECETTE encore sans login persisté jusqu'à réauthentification.
+```
+### `projects/sfia-studio-next/exploitation/manifestes/ml5-e3-identity-delivery-manifest-20261229.md`
 
-## Prochaine capacité
+```
+# Manifeste ENV-01 — ML5 E3 identité GitHub — 2026-12-29
 
-E3 NOT STARTED. Préparation E3 seulement après ce constat d'intégration et sous mandat Morris distinct.
+`delivery_id`: ML5-E3-IDENTITY-20261229
+
+| Champ | DEV | RECETTE |
+| --- | --- | --- |
+| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
+| lane | DEV | RECETTE |
+| SHA de construction | `d487ec9c920c498b6b2166173b8548a565ce0b3a` | idem |
+| `web_tree` | `1880729eb598c7dae4752877329a3c12889cece7` | idem |
+| `build_id` | `MslmmPxbX11uEXQPGHNNC` | `g427jhaKpHRNyhEpkgxXz` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-e3` | `/Users/morris/Projects/sfia-wt-recette-d487ec9c9` |
+| Base | DEV :5433 | `sfia_next_recette_ml4` :5434 |
+| Schéma | 036 | 036 |
+| Version package | `0.0.0-dev` | `0.0.0-dev` |
+
+Sauvegarde DEV : `/Users/morris/Projects/sfia-recette-backups/dev-pre-ml5-e3-20261229T210017Z.dump`
+SHA-256 : `682ffb1f2d7376869e57e3cd41d0f9203000dff622750170c19c5206b5e8276d`
+
+Sauvegarde RECETTE : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e3-20261229T210517Z.dump`
+SHA-256 : `b1d27d86936377297b9cdec7a980dfa6268286494c4cd1d250aeb983fd31e7d4`
+Restore isolé : compteurs 39/211/10/1346, 4 users, 170 pilots. Après 036 isolé : mêmes compteurs, 4 logins nuls. Lecture E2 des colonnes historiques OK.
+
+Rollback runtime RECETTE : worktree `sfia-wt-recette-3388b5789`, SHA `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`, build `XHJAHUWlgYOFaTrjSfkJp`.
+Rollback runtime DEV : worktree `sfia-wt-next-ml5-e2-b`, build `8inVO95or4bKmogw7WiAZ`.
+
+Smoke DEV et RECETTE : `/login` 200. `/api/session/profile` sans session : 401.
+Branche projet locale uniquement. Pas de push. Pas de PR. Pas de merge.
+E3 IMPLEMENTED. E3 MORRIS RECETTE PENDING. E3 NOT ACCEPTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+```
+### `projects/sfia-studio-next/validation-qualite/recettes/recette-e3-identite-20261229.md`
+
+```
+# Recette Morris — E3 identité GitHub
+
+Candidat livré DEV et RECETTE. E3 NOT ACCEPTED.
+
+## Parcours REAL à exécuter par Morris
+
+1. Se connecter à RECETTE `http://127.0.0.1:3200` avec le compte GitHub habituel.
+2. Vérifier le login GitHub et l'avatar, ou l'initiale, dans le rail Portefeuille, le rail Projet et le bandeau.
+3. Vérifier que `Pilote` reste le rôle dans le fil et le Journal.
+4. Se déconnecter si un chemin existe, ou expirer la session, puis vérifier l'absence du profil précédent.
+5. Se reconnecter et vérifier la conservation du portefeuille.
+
+Les comptes RECETTE n'ont pas encore de login persisté. Avant la première réauthentification, l'affichage attendu est `Compte GitHub`.
+
+## Second compte
+
+TWO-ACCOUNT REAL QUALIFICATION NOT RUN.
+Préparer un second compte GitHub réellement disponible et autorisé, puis vérifier deux profils et deux portefeuilles distincts sur la même instance RECETTE.
+
+Ne pas utiliser une fixture comme preuve REAL.
+```
+
+
+## Diff utile des fichiers modifiés
+
+```diff
+diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
+index 6cdf031fa..25e173293 100644
+--- a/projects/sfia-studio-next/construction/delivery-history.md
++++ b/projects/sfia-studio-next/construction/delivery-history.md
+@@ -1,4 +1,12 @@
+-## ÉTAT COURANT — 29/12/2026 — acceptation Morris E2 et intégration autorisée
++## ÉTAT COURANT — 29/12/2026 — E3 identité GitHub livré DEV et RECETTE
++
++E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. PR #719, `main@626cbc390805e5fafce6b93362d376c6ca82147d`, CI post-merge `52608570975` SUCCESS. E3 IMPLEMENTED. E3 MORRIS RECETTE PENDING. E3 NOT ACCEPTED. E3 NOT MERGED. Candidat `d487ec9c920c498b6b2166173b8548a565ce0b3a`, arbre web `1880729eb598c7dae4752877329a3c12889cece7`. DEV `http://127.0.0.1:3100` build `MslmmPxbX11uEXQPGHNNC`. RECETTE `http://127.0.0.1:3200` build `g427jhaKpHRNyhEpkgxXz`, worktree `sfia-wt-recette-d487ec9c9`. Schéma 036. Login GitHub et avatar projetés. REAL OAuth Morris pending. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. NO PR FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
++
++## ÉTAT PRÉCÉDENT — 29/12/2026 — E2 intégré sur main
++
++E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. PR #719 MERGED. `main@626cbc390805e5fafce6b93362d376c6ca82147d`. CI post-merge run `52608570975` SUCCESS. Arbre web `af0a0e2d032d98444d6bbd0fef8cc7930858770d`.
++
++## ÉTAT PRÉCÉDENT — 29/12/2026 — acceptation Morris E2 et intégration autorisée
+
+ E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED BY MORRIS. E2-B ACCEPTED BY MORRIS. E2 FUNCTIONALLY ACCEPTED BY MORRIS. E2 INTEGRATION AUTHORIZED. E2 NOT YET MERGED. Candidat de construction E2-B `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`, arbre web `af0a0e2d032d98444d6bbd0fef8cc7930858770d`. HEAD avant consolidation documentaire `87a7c993e084171ef57c5e552400a2755beaef8e`. E2-A `850afe2b327ed955b2b9c10b654b8960fb5da88d` ancêtre. DEV `http://127.0.0.1:3100` build `8inVO95or4bKmogw7WiAZ`. RECETTE `http://127.0.0.1:3200` build `XHJAHUWlgYOFaTrjSfkJp`, worktree `sfia-wt-recette-3388b5789`. Schéma 035. Morris a déclaré M01 à M06 PASS et fourni une capture de dictée naturelle de 38 secondes, recette humaine déclarée. PV `validation-qualite/recettes/recette-e2-20261229.md`. Réserves portées. E3 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+diff --git a/projects/sfia-studio-next/governance/roadmap.md b/projects/sfia-studio-next/governance/roadmap.md
+index a375cc14b..c3cb0e62b 100644
+--- a/projects/sfia-studio-next/governance/roadmap.md
++++ b/projects/sfia-studio-next/governance/roadmap.md
+@@ -1,6 +1,14 @@
+ # SFIA Studio Next — Living Roadmap
+
+-## Checkpoint courant sur branche candidate — 29/12/2026 — acceptation Morris de l'Ensemble 2 et intégration autorisée
++## Checkpoint courant sur branche candidate — 29/12/2026 — E3 identité GitHub livré DEV et RECETTE
++
++**E3 IMPLEMENTED. E3 MORRIS RECETTE PENDING. E3 NOT ACCEPTED. E3 NOT MERGED.** Candidat `d487ec9c920c498b6b2166173b8548a565ce0b3a`, arbre web `1880729eb598c7dae4752877329a3c12889cece7`, schéma 036. DEV build `MslmmPxbX11uEXQPGHNNC`. RECETTE build `g427jhaKpHRNyhEpkgxXz`, worktree `sfia-wt-recette-d487ec9c9`. Login GitHub attesté et avatar projetés dans le shell. PilotId et patrimoine conservés. REAL OAuth Morris pending. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. [As-built](../architecture-technique/e3-identite-github-as-built.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E4 NOT STARTED. E4-CONFIG NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO PR FOR E3. NO MERGE FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
++
++## Checkpoint précédent — 29/12/2026 — E2 intégré sur main
++
++**E2 ACCEPTED AND INTEGRATED.** PR #719 MERGED. `main@626cbc390805e5fafce6b93362d376c6ca82147d`. CI post-merge run `52608570975` SUCCESS. Arbre web E2 `af0a0e2d032d98444d6bbd0fef8cc7930858770d`. [PV consolidé](../validation-qualite/recettes/recette-e2-20261229.md).
++
++## Checkpoint précédent sur branche candidate — 29/12/2026 — acceptation Morris de l'Ensemble 2 et intégration autorisée
+
+ **E2-A ACCEPTED BY MORRIS. E2-B ACCEPTED BY MORRIS. E2 FUNCTIONALLY ACCEPTED BY MORRIS. E2 INTEGRATION AUTHORIZED. E2 NOT YET MERGED.** [PV consolidé](../validation-qualite/recettes/recette-e2-20261229.md). Morris a accepté les finitions E2-A, y compris E2A-ZR01 et E2A-ZR02, le compositeur et la dictée E2-B, et les scénarios microphone M01 à M06 déclarés PASS. Candidat de construction E2-B `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`, arbre web `af0a0e2d032d98444d6bbd0fef8cc7930858770d`, HEAD avant consolidation documentaire `87a7c993e084171ef57c5e552400a2755beaef8e`. E2-A `850afe2b327ed955b2b9c10b654b8960fb5da88d` est ancêtre. RECETTE build `XHJAHUWlgYOFaTrjSfkJp`. La capture Morris de dictée naturelle de 38 secondes est une recette humaine déclarée, non une preuve automatisée. Réserves portées : cookies same-host, 14 échecs unitaires historiques, limites zoom extrême, corpus synthétique, noms propres et identifiants techniques, `delay` non ré-échoié. Le checkpoint E1 ci-dessous est historique : `origin/main` contient déjà le merge E1 PR #718. **E1 ACCEPTED AND INTEGRATED. E3 NOT STARTED. E4 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+
+diff --git a/projects/sfia-studio-next/web/scripts/db-migrate.sh b/projects/sfia-studio-next/web/scripts/db-migrate.sh
+index ac59aa2a6..9963c9583 100755
+--- a/projects/sfia-studio-next/web/scripts/db-migrate.sh
++++ b/projects/sfia-studio-next/web/scripts/db-migrate.sh
+@@ -53,4 +53,5 @@ apply "032_human_expression_anchor.sql"
+ apply "033_provider_usage_accounting_scope.sql"
+ apply "034_imported_sources.sql"
+ apply "035_imported_source_continuity.sql"
+-echo "db:migrate OK (001→035)"
+\ No newline at end of file
++apply "036_github_login_profile.sql"
++echo "db:migrate OK (001→036)"
+\ No newline at end of file
+diff --git a/projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx b/projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx
+index 96fd10842..862100472 100644
+--- a/projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx
++++ b/projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx
+@@ -27,6 +27,7 @@ import {
+ import "./studio-shell.css";
+ import { PersonalRailFavorites, PersonalRailSearch } from "@/components/portfolio/PersonalRailFavorites";
+ import { StudioNavIcon } from "./StudioNavIcon";
++import { AccountIdentityMark, useAccountIdentity } from "./AccountIdentity";
+
+ export function StudioShell({ children }: { children: React.ReactNode }) {
+   return (
+@@ -70,6 +71,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
+   const onSasPreparation = Boolean(preparationId) || onSasVisual;
+   const [openingPrep, setOpeningPrep] = useState(false);
+   const [personalNavOpen, setPersonalNavOpen] = useState(false);
++  const accountIdentity = useAccountIdentity(pathname);
+   const personalDrawerRef = useRef<HTMLDivElement | null>(null);
+   useEffect(() => {
+     if (!personalNavOpen) return;
+@@ -412,16 +414,22 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
+
+           <div className="studio-shell-rail-foot" data-testid="studio-rail-account">
+             <div className="studio-account-row">
+-              <span
+-                aria-hidden
+-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shrink-0"
+-                style={{ background: "rgba(101,111,225,0.25)", color: "var(--fig-accent-soft)" }}
+-              >
+-                P
+-              </span>
++              <AccountIdentityMark view={accountIdentity} size={32} />
+               <div className="text-xs min-w-0 flex-1">
+-                <div className="font-semibold text-[14px]">Pilote</div>
+-                <div className="muted">{inProductSpace ? "Connecté" : "Espace personnel"}</div>
++                <div
++                  className="font-semibold text-[14px] truncate"
++                  title={accountIdentity.primaryLabel}
++                  data-testid="studio-rail-account-login"
++                >
++                  {accountIdentity.primaryLabel}
++                </div>
++                <div className="muted">
++                  {accountIdentity.visualKind === "dev-test"
++                    ? "Mode test — non OAuth"
++                    : inProductSpace
++                      ? "Connecté"
++                      : "Espace personnel"}
++                </div>
+               </div>
+               {/* ML5 MP-17 — settings foot on every authenticated rail variant */}
+               <PersonalRailSettingsMenu pathname={pathname} />
+@@ -465,16 +473,16 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
+               <div
+                 className="studio-account-link shrink-0"
+                 data-testid="nav-account-top"
+-                aria-label="Pilote"
++                aria-label={accountIdentity.primaryLabel}
++                title={accountIdentity.primaryLabel}
+               >
++                <AccountIdentityMark view={accountIdentity} size={25} />
+                 <span
+-                  aria-hidden
+-                  className="inline-flex h-[25px] w-[25px] items-center justify-center rounded-full text-[12px] font-bold"
+-                  style={{ background: "rgba(101,111,225,0.25)", color: "var(--fig-accent-soft)" }}
++                  className="hidden sm:inline text-[13px] text-[var(--muted)] truncate max-w-[12rem]"
++                  data-testid="studio-topbar-account-login"
+                 >
+-                  P
++                  {accountIdentity.primaryLabel}
+                 </span>
+-                <span className="hidden sm:inline text-[13px] text-[var(--muted)]">Pilote</span>
+               </div>
+             )}
+           </header>
+diff --git a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
+index f211b2e36..e7c5d7442 100644
+--- a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
++++ b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
+@@ -80,6 +80,17 @@ html.studio-shell-lock body {
+   gap: 0.65rem;
+ }
+
++.studio-account-avatar {
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  display: block;
++}
++
++.studio-account-mark {
++  flex-shrink: 0;
++}
++
+ .studio-rail-settings-wrap {
+   position: relative;
+   margin-left: auto;
+diff --git a/projects/sfia-studio-next/web/src/db/schema.ts b/projects/sfia-studio-next/web/src/db/schema.ts
+index 19ea9a692..3f6edef78 100644
+--- a/projects/sfia-studio-next/web/src/db/schema.ts
++++ b/projects/sfia-studio-next/web/src/db/schema.ts
+@@ -39,6 +39,7 @@ export const users = pgTable("users", {
+   email: text("email").notNull().unique(),
+   emailVerified: boolean("email_verified").notNull().default(false),
+   image: text("image"),
++  githubLogin: text("github_login"),
+   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+   pilotId: text("pilot_id").references(() => pilots.id),
+@@ -1471,4 +1472,4 @@ export const importedSourceDeletions = pgTable("imported_source_deletions", {
+ });
+
+ /** Declarative expected revision. It does not observe a live database. */
+-export const schemaRevision = "035_imported_source_continuity";
+\ No newline at end of file
++export const schemaRevision = "036_github_login_profile";
+\ No newline at end of file
+diff --git a/projects/sfia-studio-next/web/src/domains/identity/session.ts b/projects/sfia-studio-next/web/src/domains/identity/session.ts
+index dfbfb6df8..401ab13c2 100644
+--- a/projects/sfia-studio-next/web/src/domains/identity/session.ts
++++ b/projects/sfia-studio-next/web/src/domains/identity/session.ts
+@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
+ import { newId } from "@/lib/ids";
+ import { cookies } from "next/headers";
+ import { ensurePilotForAuthUser } from "@/domains/identity/provision-pilot";
++import { sanitizeAvatarUrl, sanitizeGithubLogin } from "@/domains/identity/github-profile-visual";
+ import { isDependencyFailure, StudioError } from "@/lib/http-errors";
+
+ export type AuthMode = "github-oauth" | "dev-test-login" | "unknown";
+@@ -15,6 +16,8 @@ export type StudioSession = {
+   displayName: string;
+   sessionId: string;
+   authMode: AuthMode;
++  githubLogin: string | null;
++  avatarUrl: string | null;
+ };
+
+ /**
+@@ -67,11 +70,23 @@ async function resolveBetterAuthStudioSession(): Promise<StudioSession | null> {
+
+     const linked = await ensurePilotForAuthUser(result.user.id);
+     const authMode = (sessionRow.authMode as AuthMode) || "github-oauth";
++    const profile = (
++      await db
++        .select({
++          githubLogin: users.githubLogin,
++          image: users.image,
++        })
++        .from(users)
++        .where(eq(users.id, result.user.id))
++        .limit(1)
++    )[0];
+     return {
+       pilotId: linked.pilotId,
+       displayName: linked.displayName,
+       sessionId: sessionRow.id,
+       authMode: authMode === "dev-test-login" ? "dev-test-login" : "github-oauth",
++      githubLogin: sanitizeGithubLogin(profile?.githubLogin),
++      avatarUrl: sanitizeAvatarUrl(profile?.image),
+     };
+   } catch (e) {
+     // Dependency/DB failures must not be silently converted into "no session".
+@@ -135,6 +150,8 @@ export async function resolveDevAdapterSessionByToken(
+     displayName: row.displayName,
+     sessionId: row.sessionId,
+     authMode: "dev-test-login",
++    githubLogin: null,
++    avatarUrl: null,
+   };
+ }
+
+diff --git a/projects/sfia-studio-next/web/src/lib/auth.ts b/projects/sfia-studio-next/web/src/lib/auth.ts
+index 85b4de76f..057811838 100644
+--- a/projects/sfia-studio-next/web/src/lib/auth.ts
++++ b/projects/sfia-studio-next/web/src/lib/auth.ts
+@@ -3,6 +3,10 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
+ import { db } from "@/db/client";
+ import * as schema from "@/db/schema";
+ import { ensurePilotForAuthUser } from "@/domains/identity/provision-pilot";
++import {
++  refreshGithubProfileFromAttestedAuth,
++  sanitizeGithubLogin,
++} from "@/domains/identity/github-profile";
+ import { eq } from "drizzle-orm";
+
+ /**
+@@ -33,9 +37,22 @@ export const auth = betterAuth({
+           clientId: process.env.GITHUB_CLIENT_ID!,
+           clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+           // Studio identity only — no repo scopes requested.
++          overrideUserInfoOnSignIn: true,
++          mapProfileToUser: (profile) => ({
++            githubLogin: sanitizeGithubLogin(profile.login),
++          }),
+         },
+       }
+     : {},
++  user: {
++    additionalFields: {
++      githubLogin: {
++        type: "string",
++        required: false,
++        input: false,
++      },
++    },
++  },
+   databaseHooks: {
+     user: {
+       create: {
+@@ -59,6 +76,7 @@ export const auth = betterAuth({
+           // Ensure Pilot exists even if user.create hook already ran before account link.
+           if (session.userId) {
+             await ensurePilotForAuthUser(session.userId);
++            await refreshGithubProfileFromAttestedAuth(session.userId);
+             // Belt: persist authMode if adapter dropped the before hook field.
+             await db
+               .update(schema.sessions)
+```
+
+## Migration
+
+036 additive, réapplicable. Fresh install CI 36 fichiers, latest `036_github_login_profile.sql`. Evolution 029→current PASS. Restore isolé RECETTE puis 036 : compteurs inchangés, logins nuls, lecture E2 OK.
+
+## Qualification
+
+| Id | Résultat |
+| --- | --- |
+| Q01 | DET/PG PASS sur association et capture simulée. REAL pending Morris |
+| Q02 | PG PASS même PilotId après changement login/avatar |
+| Q03 | PG/CI BROWSER PASS login absent → Compte GitHub |
+| Q04 | PG PASS changement de login simulé |
+| Q05 | DET PASS fallback, URL unsafe, login invalide |
+| Q06 | DEV BROWSER PASS rail, bandeau, paramètres en mode test |
+| Q07 | PG PASS deux comptes isolés ; REAL deux comptes NOT RUN |
+| Q08 | CI BROWSER PASS profil 401 après perte de session |
+| Q09 | DEV PASS Accès de test / non OAuth |
+| Q10 | scopes Git inchangés ; D9 settings distinct |
+| Q11 | 036 fresh, evolution, restore, rollback lecture E2 |
+| Q12 | CI 70/70, navigateur 14/14 |
+
+TypeScript PASS. Unitaires E3 5/5. PG identité 8/8. CI identité 4/4. Les 14 échecs unitaires historiques hors CI restent distincts et n'ont pas été rejoués comme baseline verte.
+
+## Captures runtime
+
+- `.tmp-sfia-review/e3-captures/e3-dev-portfolio-identity.png`
+- `.tmp-sfia-review/e3-captures/e3-dev-project-rail-identity.png`
+- `.tmp-sfia-review/e3-captures/e3-dev-settings-identity.png`
+- `.tmp-sfia-review/e3-captures/e3-recette-login.png`
+
+DEV montre `Accès de test`. RECETTE login GitHub disponible. Aucune capture REAL du login Morris.
+
+## Identités runtime
+
+- DEV `:3100` build `MslmmPxbX11uEXQPGHNNC`, worktree E3, login 200
+- RECETTE `:3200` build `g427jhaKpHRNyhEpkgxXz`, worktree `sfia-wt-recette-d487ec9c9`, login 200
+- Schéma 036
+- Compteurs RECETTE observés 39/211/10/1346 après cutover
+
+## Sauvegarde et rollback
+
+DEV dump `dev-pre-ml5-e3-20261229T210017Z.dump` SHA-256 `682ffb1f2d7376869e57e3cd41d0f9203000dff622750170c19c5206b5e8276d`
+RECETTE dump `recette-pre-ml5-e3-20261229T210517Z.dump` SHA-256 `b1d27d86936377297b9cdec7a980dfa6268286494c4cd1d250aeb983fd31e7d4`
+Rollback RECETTE : `sfia-wt-recette-3388b5789` / `XHJAHUWlgYOFaTrjSfkJp`
+
+## Réserves
+
+Cookies same-host. REAL OAuth Morris pending. Second compte REAL NOT RUN. Comptes RECETTE sans login jusqu'à réauthentification. 14 échecs unitaires historiques hors CI.
+
+## Décisions Morris attendues
+
+Recette E3 REAL. Éventuelle qualification deux comptes. Pas d'acceptation anticipée.
 
 ## Handoff
 
-Publication canonique dans ce cycle. Verdict attendu après vérification distante : HANDOFF UPDATED — REMOTE VERIFIED.
+Publication canonique dans ce cycle.
