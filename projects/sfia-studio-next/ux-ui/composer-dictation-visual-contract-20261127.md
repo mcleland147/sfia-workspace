@@ -93,6 +93,12 @@ Le contrat du 27/11 reste applicable, sauf les évolutions arbitrées :
 - Une perte, un refus ou une interruption du dernier segment audio pendant le drainage interdit l'envoi automatique. Le texte récupérable et les corrections du Pilote restent disponibles.
 - La configuration de transcription demandée reste `gpt-live-transcribe`, français, PCM16 24 kHz, délai `medium`, tant qu'une comparaison LIVE mesurée n'a pas établi un meilleur réglage.
 
+## Amendement E2-B qualité — 29/12/2026
+
+- Comparaison LIVE DEV sur corpus synthétique non confidentiel : le délai `high` et le commit unique à la finalisation améliorent la fidélité par rapport au délai `medium` et aux commits périodiques de 2 s.
+- L'affichage intermédiaire peut rester différé. La finalisation observée reste de l'ordre d'une seconde après l'arrêt sur ce corpus.
+- Aucun second LLM. Aucune reformulation. Les limites restantes portent notamment sur les noms propres, acronymes et nombres dictés, et sur l'absence d'essai microphone humain.
+
 ## Hors scope
 
 Pas de panneau flottant, pas de TTS, pas de nouvelle route.

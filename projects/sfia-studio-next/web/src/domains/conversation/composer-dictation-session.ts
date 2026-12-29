@@ -108,6 +108,10 @@ export type DictationSessionRecord = {
   commitsAwaitingAck: number;
   /** Bytes buffered since last provider commit while listening. */
   pcmBytesSinceLastCommit: number;
+  /** True when a Studio-accepted chunk was not attested as handed to the transport. */
+  audioTransmitFailed: boolean;
+  /** Partial outcome of the last completed finalization. A second read must keep this value. */
+  lastFinalizePartial: boolean;
   finopsPersistFailed: boolean;
   emissionMode: "live" | "substituted";
   effectClass: "provider_live" | "substituted";
@@ -121,8 +125,12 @@ const sessions = new Map<string, DictationSessionRecord>();
 const TERMINAL_GC_MS = 2 * 60 * 1000;
 const SESSION_GC_INTERVAL_MS = 5_000;
 const SESSION_OPEN_TIMEOUT_MS = 10_000;
-/** ~2s mono PCM16 @ 24 kHz — periodic commit while listening. */
-const DEFAULT_AUTO_COMMIT_PCM_BYTES = 96_000;
+/**
+ * Live dictation commits at finalize only. Periodic 2 s commits cut words and
+ * degraded fidelity in the 2026-12-29 LIVE comparison. An env override remains
+ * available for bounded experiments. Fixture auto-transcript still commits early.
+ */
+const DEFAULT_AUTO_COMMIT_PCM_BYTES = Number.MAX_SAFE_INTEGER;
 
 function autoCommitPcmBytes(env: NodeJS.ProcessEnv = process.env): number {
   const raw = (env.SFIA_DICTATION_AUTO_COMMIT_PCM_BYTES || "").trim();
@@ -431,6 +439,8 @@ export async function createDictationSession(input: {
     awaitingFinalItemIds: new Set(),
     commitsAwaitingAck: 0,
     pcmBytesSinceLastCommit: 0,
+    audioTransmitFailed: false,
+    lastFinalizePartial: false,
     finopsPersistFailed: false,
     emissionMode: admission.mode,
     effectClass: admission.effectClass,
@@ -756,6 +766,10 @@ function maybeCompleteFinalization(session: DictationSessionRecord): void {
   if (session.pcmBytesSinceLastCommit > 0) {
     return;
   }
+  if (session.audioTransmitFailed || session.pcmBytesSent < session.pcmBytes) {
+    completeFinalization(session, { partial: true });
+    return;
+  }
   completeFinalization(session, { partial: false });
 }
 
@@ -783,7 +797,7 @@ function sendAudioCommit(
   }
   try {
     const sent = session.transport.send({ type: "input_audio_buffer.commit" });
-    if (sent === false) return false;
+    if (sent !== true) return false;
     session.commitsAwaitingAck += 1;
     session.pcmBytesSinceLastCommit = 0;
     return true;
@@ -805,9 +819,12 @@ function completeFinalization(
     input.partial ||
     !hasFinal ||
     session.commitsAwaitingAck > 0 ||
-    session.pcmBytesSinceLastCommit > 0;
+    session.pcmBytesSinceLastCommit > 0 ||
+    session.audioTransmitFailed ||
+    session.pcmBytesSent < session.pcmBytes;
   const mergeMode = partial ? "partial" : "finalize";
   session.status = "completed";
+  session.lastFinalizePartial = partial;
   const merged = mergeDictationIntoDraft(session.draft, mergeMode);
   emit(session, {
     type: "session.finalized",
@@ -863,7 +880,14 @@ export function appendDictationAudio(input: {
     type: "input_audio_buffer.append",
     audio: input.pcmBase64,
   });
-  if (sent === true) session.pcmBytesSent += raw.length;
+  if (sent !== true) {
+    session.audioTransmitFailed = true;
+    return {
+      ok: false,
+      code: sent === false ? "TRANSPORT_SEND_FAILED" : "TRANSPORT_SEND_UNCERTAIN",
+    };
+  }
+  session.pcmBytesSent += raw.length;
   session.pcmBytesSinceLastCommit += raw.length;
   if (session.pcmBytesSinceLastCommit >= autoCommitPcmBytes()) {
     sendAudioCommit(session);
@@ -898,19 +922,20 @@ export async function finalizeDictationSession(input: {
     return { ok: false, code: "FORBIDDEN" };
   }
   if (isTerminalStatus(session.status)) {
+    const partial =
+      session.status !== "completed" ||
+      session.lastFinalizePartial ||
+      session.audioTransmitFailed ||
+      session.pcmBytesSent < session.pcmBytes;
     const mergeMode =
-      session.status === "cancelled"
-        ? "cancel"
-        : session.status === "completed"
-          ? "finalize"
-          : "partial";
+      session.status === "cancelled" ? "cancel" : partial ? "partial" : "finalize";
     const merged = mergeDictationIntoDraft(session.draft, mergeMode);
     return {
       ok: session.status === "completed",
       code: session.status.toUpperCase(),
       draft: merged.draft,
       transcript: merged.transcript,
-      partial: mergeMode === "partial",
+      partial,
     } as
       | { ok: true; draft: string; transcript: string; partial: boolean }
       | { ok: false; code: string; draft: string };
