@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 29/12/2026 — finitions générales UX/UI E2-A
+## ÉTAT COURANT — 29/12/2026 — corrections résiduelles E2-A R01 à R06
+
+E1 ACCEPTED AND INTEGRATED. Candidat correctif E2-A `29ceb7e2b87f9b1459583112ba5500de76a2adbd`, arbre web `3f0b65ce7a528628b826895ef7600a29fe38eb70`. DEV `http://127.0.0.1:3100` build `l8rDhFDLpwV6fxiKXDHiB`. RECETTE `http://127.0.0.1:3200` build `aKR3RRYetOoYw7nafHfE5`, worktree `sfia-wt-recette-29ceb7e2b`. Schéma 035. Compteurs RECETTE 39/211/10/1344 conservés. Sauvegarde `recette-pre-ml5-e2a-r-20261229T113615Z.dump` SHA-256 `d2538526dc15e3f1f9ed58eb595cf32d0ccdac2d8bf2d496e1dc97e693a5f51d`, restore isolé vérifié. CI 66/66, navigateur 13/13. Arbitrage Morris R03 appliqué : la carte Documents de la vue Projet redevient une synthèse des documents Nora. Recette ciblée Morris pending. Zoom / responsive / défilements non traités. E2-A NOT ACCEPTED. E2 NOT ACCEPTED. E2-B NOT STARTED. NO MERGE FOR E2-A. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 29/12/2026 — finitions générales UX/UI E2-A
 
 E1 ACCEPTED AND INTEGRATED. Candidat E2-A `9e2be36a86d96af14731899dde3b5f3555cb91d0`, arbre web `c0bbdb4f82de7224def6b7c4859bae16bc6618ab`. DEV `http://127.0.0.1:3100` build `xA8-qyNAyAKZhate3A7I_`. RECETTE `http://127.0.0.1:3200` build `v6borD-EgaAavpEGIPNz9`, worktree `sfia-wt-recette-4b4c19b99`. Schéma 035. Compteurs RECETTE 39/211/10/1344 conservés. Sauvegarde `recette-pre-ml5-e2a-20261229T104020Z.dump` SHA-256 `1d8823b95bede40fb45e287c2034d8525d0975e7fef03db890920ca1ce5450e7`, restore isolé vérifié. CI 66/66, navigateur 13/13. Recette visuelle Morris pending. E2-A IMPLEMENTED — MORRIS RECETTE PENDING. E2 NOT ACCEPTED. E2-B NOT STARTED. NO MERGE FOR E2-A. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
