@@ -3,6 +3,10 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
 import { ensurePilotForAuthUser } from "@/domains/identity/provision-pilot";
+import {
+  refreshGithubProfileFromAttestedAuth,
+  sanitizeGithubLogin,
+} from "@/domains/identity/github-profile";
 import { eq } from "drizzle-orm";
 
 /**
@@ -33,9 +37,22 @@ export const auth = betterAuth({
           clientId: process.env.GITHUB_CLIENT_ID!,
           clientSecret: process.env.GITHUB_CLIENT_SECRET!,
           // Studio identity only — no repo scopes requested.
+          overrideUserInfoOnSignIn: true,
+          mapProfileToUser: (profile) => ({
+            githubLogin: sanitizeGithubLogin(profile.login),
+          }),
         },
       }
     : {},
+  user: {
+    additionalFields: {
+      githubLogin: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+    },
+  },
   databaseHooks: {
     user: {
       create: {
@@ -59,6 +76,7 @@ export const auth = betterAuth({
           // Ensure Pilot exists even if user.create hook already ran before account link.
           if (session.userId) {
             await ensurePilotForAuthUser(session.userId);
+            await refreshGithubProfileFromAttestedAuth(session.userId);
             // Belt: persist authMode if adapter dropped the before hook field.
             await db
               .update(schema.sessions)

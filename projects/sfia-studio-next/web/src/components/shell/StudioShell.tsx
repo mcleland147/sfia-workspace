@@ -27,6 +27,7 @@ import {
 import "./studio-shell.css";
 import { PersonalRailFavorites, PersonalRailSearch } from "@/components/portfolio/PersonalRailFavorites";
 import { StudioNavIcon } from "./StudioNavIcon";
+import { AccountIdentityMark, useAccountIdentity } from "./AccountIdentity";
 
 export function StudioShell({ children }: { children: React.ReactNode }) {
   return (
@@ -70,6 +71,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
   const onSasPreparation = Boolean(preparationId) || onSasVisual;
   const [openingPrep, setOpeningPrep] = useState(false);
   const [personalNavOpen, setPersonalNavOpen] = useState(false);
+  const accountIdentity = useAccountIdentity(pathname);
   const personalDrawerRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!personalNavOpen) return;
@@ -412,16 +414,22 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
 
           <div className="studio-shell-rail-foot" data-testid="studio-rail-account">
             <div className="studio-account-row">
-              <span
-                aria-hidden
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shrink-0"
-                style={{ background: "rgba(101,111,225,0.25)", color: "var(--fig-accent-soft)" }}
-              >
-                P
-              </span>
+              <AccountIdentityMark view={accountIdentity} size={32} />
               <div className="text-xs min-w-0 flex-1">
-                <div className="font-semibold text-[14px]">Pilote</div>
-                <div className="muted">{inProductSpace ? "Connecté" : "Espace personnel"}</div>
+                <div
+                  className="font-semibold text-[14px] truncate"
+                  title={accountIdentity.primaryLabel}
+                  data-testid="studio-rail-account-login"
+                >
+                  {accountIdentity.primaryLabel}
+                </div>
+                <div className="muted">
+                  {accountIdentity.visualKind === "dev-test"
+                    ? "Mode test — non OAuth"
+                    : inProductSpace
+                      ? "Connecté"
+                      : "Espace personnel"}
+                </div>
               </div>
               {/* ML5 MP-17 — settings foot on every authenticated rail variant */}
               <PersonalRailSettingsMenu pathname={pathname} />
@@ -465,16 +473,16 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
               <div
                 className="studio-account-link shrink-0"
                 data-testid="nav-account-top"
-                aria-label="Pilote"
+                aria-label={accountIdentity.primaryLabel}
+                title={accountIdentity.primaryLabel}
               >
+                <AccountIdentityMark view={accountIdentity} size={25} />
                 <span
-                  aria-hidden
-                  className="inline-flex h-[25px] w-[25px] items-center justify-center rounded-full text-[12px] font-bold"
-                  style={{ background: "rgba(101,111,225,0.25)", color: "var(--fig-accent-soft)" }}
+                  className="hidden sm:inline text-[13px] text-[var(--muted)] truncate max-w-[12rem]"
+                  data-testid="studio-topbar-account-login"
                 >
-                  P
+                  {accountIdentity.primaryLabel}
                 </span>
-                <span className="hidden sm:inline text-[13px] text-[var(--muted)]">Pilote</span>
               </div>
             )}
           </header>
