@@ -20,19 +20,19 @@ export function displayableRecentRef(refLabel?: string | null): string | null {
 export function recentItemGlyph(kind: ProjectRecentItemKind): string {
   switch (kind) {
     case "document_nora":
-      return "Doc";
+      return "document";
     case "document_git":
-      return "PDF";
+      return "git-document";
     case "file_git":
-      return "Git";
+      return "git-file";
     case "execution":
-      return "Exé";
+      return "execution";
     case "result":
-      return "Rés";
+      return "result";
     case "bilan":
-      return "Bil";
+      return "bilan";
     case "proof":
-      return "Prv";
+      return "proof";
     default:
       return "•";
   }

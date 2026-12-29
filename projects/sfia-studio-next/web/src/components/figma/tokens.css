@@ -1596,6 +1596,10 @@
   color: #94a2bb;
   font-weight: 400;
 }
+.fig-inspector-orientation {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .fig-inspector-links {
   display: flex;
@@ -1657,9 +1661,7 @@
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .fig-recent-item-meta {
   color: #94a2bb;
@@ -3059,7 +3061,7 @@
   min-height: 70px;
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: 6;
   background: #0a0e17;
   padding-bottom: 8px;
 }
@@ -3078,7 +3080,7 @@
   border-bottom: 1px solid #2b3850;
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: 6;
 }
 
 /* Figma 09.* surface heroes — fixed native sizes (no clamp drift). */
@@ -5342,6 +5344,16 @@
 .journal-filter-open.is-active {
   border-color: var(--journal-accent);
   background: #1e2544;
+}
+.journal-filter-select select {
+  appearance: none;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid #35415c;
+  background: #131c2d;
+  color: #d7def0;
+  font-size: 12px;
 }
 .journal-hierarchy {
   border: 1px solid var(--journal-line);
@@ -8281,7 +8293,7 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   min-width: 0;
   max-width: 100%;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: auto;
 }
 
 .fig-cursor-realization header,

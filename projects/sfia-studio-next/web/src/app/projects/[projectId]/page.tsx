@@ -135,9 +135,9 @@ import {
   recentItemFromAttemptConsultation,
   recentItemFromDocumentConsultation,
   recentItemFromTurnReference,
-  recentItemGlyph,
   recentItemMetaLabel,
 } from "@/lib/project-recent-consultation";
+import { RecentItemIcon } from "@/components/figma/RecentItemIcon";
 import {
   openPointShortTitle,
   travailAsideOpenPoints,
@@ -733,6 +733,7 @@ export default function ProjectPage() {
           createdAt: string;
           applicable?: boolean;
           supersededByDecisionId?: string | null;
+          supersedesDecisionId?: string | null;
           sourceKind?: string;
           sourceRef?: string;
           contractId?: string | null;
@@ -770,6 +771,7 @@ export default function ProjectPage() {
               : new Date(d.createdAt as unknown as string).toISOString(),
           applicable: d.applicable,
           supersededByDecisionId: d.supersededByDecisionId ?? null,
+          supersedesDecisionId: d.supersedesDecisionId ?? null,
           sourceKind: d.sourceKind,
           sourceRef: d.sourceRef,
           contractId: d.contractId ?? null,
@@ -1173,6 +1175,15 @@ export default function ProjectPage() {
     if (!raw) return "";
     if (isCycleTypeLabelKey(raw)) return CYCLE_TYPE_LABELS[raw];
     return raw.replace(/_/g, " ").toLowerCase();
+  }
+
+  function cycleStatusDisplay(raw: string | null | undefined): string {
+    const status = (raw ?? "").trim().toUpperCase();
+    if (status === "ACTIVE") return "Actif";
+    if (status === "CLOSED" || status === "COMPLETED") return "Clos";
+    if (status === "PAUSED") return "En pause";
+    if (status === "DRAFT") return "Brouillon";
+    return raw?.trim() || "État non précisé";
   }
 
   /** MP-08 — Pilote consultation only (not Nora self-read). */
@@ -4229,6 +4240,7 @@ export default function ProjectPage() {
           initialQualification={initialQualification}
           activity={projectActivity}
           activityFreshness={activityFreshness}
+          noraDocumentCount={documents.length}
           onOpenTravail={() => selectSurface("travail")}
           onOpenTrajectoire={() => selectSurface("pilotage")}
         />
@@ -4427,18 +4439,26 @@ export default function ProjectPage() {
                 <p className="fig-inspector-card-title">Cycle et trajectoire</p>
                 <p className="fig-inspector-card-body">
                   {pilotageProjection?.cycle
-                    ? `Cycle actif : ${cycleTypeDisplay(String(pilotageProjection.cycle.cycleType))} · ${pilotageProjection.cycle.status}`
+                    ? `Cycle en cours : ${cycleTypeDisplay(String(pilotageProjection.cycle.cycleType))}`
                     : "Aucun cycle ouvert pour le moment."}
                 </p>
-                {pilotageProjection?.trajectory?.retained?.orientation?.trim() ? (
+                {pilotageProjection?.cycle ? (
                   <p className="fig-inspector-card-body mt-1">
-                    Parcours retenu :{" "}
-                    {pilotageProjection.trajectory.retained.orientation.slice(0, 180)}
+                    État : {cycleStatusDisplay(pilotageProjection.cycle.status)}
                   </p>
-                ) : pilotageProjection?.trajectory?.proposed?.orientation?.trim() ? (
-                  <p className="fig-inspector-card-body mt-1">
-                    Parcours envisagé :{" "}
-                    {pilotageProjection.trajectory.proposed.orientation.slice(0, 180)}
+                ) : null}
+                {pilotageProjection?.trajectory?.retained?.orientation?.trim() ? (
+                  <p className="fig-inspector-card-body mt-1 fig-inspector-orientation">
+                    Trajectoire retenue :{" "}
+                    {pilotageProjection.trajectory.retained.orientation}
+                  </p>
+                ) : null}
+                {pilotageProjection?.trajectory?.proposed?.orientation?.trim() &&
+                pilotageProjection.trajectory.proposed.orientation.trim() !==
+                  pilotageProjection.trajectory.retained?.orientation?.trim() ? (
+                  <p className="fig-inspector-card-body mt-1 fig-inspector-orientation">
+                    Trajectoire envisagée :{" "}
+                    {pilotageProjection.trajectory.proposed.orientation}
                   </p>
                 ) : null}
               </div>
@@ -4469,7 +4489,6 @@ export default function ProjectPage() {
                                     : item.kind === "proof"
                                       ? "Preuve"
                                       : item.kind;
-                      const kindGlyph = recentItemGlyph(item.kind);
                       const meta = recentItemMetaLabel(item);
                       return (
                       <li key={item.id}>
@@ -4544,10 +4563,10 @@ export default function ProjectPage() {
                           }}
                         >
                           <span className="fig-recent-item-glyph" aria-hidden data-recent-glyph={item.kind}>
-                            {kindGlyph}
+                            <RecentItemIcon kind={item.kind} />
                           </span>
                           <span className="fig-recent-item-text">
-                            <span className="fig-recent-item-title">{item.title}</span>
+                            <span className="fig-recent-item-title" title={item.title}>{item.title}</span>
                             <span className="fig-recent-item-meta">
                               {kindLabel}
                               {meta ? ` · ${meta}` : ""}

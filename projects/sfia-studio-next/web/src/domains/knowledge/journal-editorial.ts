@@ -166,6 +166,62 @@ function wordCount(s: string): number {
 
 export const HISTORICAL_DECISION_TITLE = "Arbitrage sans titre éditorial";
 
+/** Accent- and case-insensitive fold for Journal search. */
+export function foldJournalSearchText(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/** Displayed title used by Journal cards — shared with search. */
+export function decisionDisplayedTitle(input: {
+  kind: string;
+  statement: string;
+  objectRef?: string | null;
+  contractTitle?: string | null;
+  publicationDocumentTitle?: string | null;
+  explanationMarkdown?: string | null;
+}): string {
+  const fromContract = executionDecisionDisplayTitle({
+    kind: input.kind,
+    contractTitle: input.contractTitle,
+  });
+  if (fromContract) return fromContract;
+  const fromPublication = publicationDecisionDisplayTitle({
+    kind: input.kind,
+    documentTitle: input.publicationDocumentTitle,
+  });
+  if (fromPublication) return fromPublication;
+  const editorial = parseDecisionEditorial(input.explanationMarkdown);
+  return composeDecisionDisplayTitle({
+    statement: input.statement,
+    objectRef: input.objectRef,
+    editorialTitle: editorial?.title,
+  });
+}
+
+export function decisionMatchesJournalSearch(
+  input: {
+    kind: string;
+    statement: string;
+    objectRef?: string | null;
+    contractTitle?: string | null;
+    publicationDocumentTitle?: string | null;
+    explanationMarkdown?: string | null;
+  },
+  query: string,
+): boolean {
+  const q = foldJournalSearchText(query.trim());
+  if (!q) return true;
+  const title = decisionDisplayedTitle(input);
+  const summary = composeDecisionDisplaySummary({
+    statement: input.statement,
+    explanationMarkdown: input.explanationMarkdown,
+  });
+  const haystack = [title, summary, input.statement, input.explanationMarkdown ?? ""]
+    .map(foldJournalSearchText)
+    .join("\n");
+  return haystack.includes(q);
+}
+
 function readableLegacyLabel(value: string | null | undefined): string | null {
   const ref = (value ?? "").trim();
   if (!ref || ref.length > 80 || wordCount(ref) > 12) return null;

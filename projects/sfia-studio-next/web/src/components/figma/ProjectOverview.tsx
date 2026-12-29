@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { PilotageProjection } from "@/domains/pilotage/types";
 import type { InitialQualificationProjection } from "@/domains/pilotage/initial-qualification-types";
@@ -57,9 +58,38 @@ export function ProjectOverview(props: {
   initialQualification: InitialQualificationProjection | null;
   activity: ActivityBundle | null;
   activityFreshness?: ActivityFreshness;
+  noraDocumentCount?: number;
   onOpenTravail: () => void;
   onOpenTrajectoire: () => void;
 }) {
+  const [importedCount, setImportedCount] = useState<number | null>(null);
+  const [gitCount, setGitCount] = useState<number | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (props.preparationId) {
+      void fetch(`/api/preparations/${props.preparationId}/imported-sources`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((body: { sources?: unknown[] } | null) => {
+          if (!cancelled) setImportedCount(body?.sources?.length ?? 0);
+        })
+        .catch(() => {
+          if (!cancelled) setImportedCount(null);
+        });
+    } else {
+      setImportedCount(0);
+    }
+    void fetch(`/api/projects/${props.projectId}/git/sources`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { sources?: unknown[] } | null) => {
+        if (!cancelled) setGitCount(body?.sources?.length ?? 0);
+      })
+      .catch(() => {
+        if (!cancelled) setGitCount(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [props.preparationId, props.projectId]);
   const cycle = props.pilotage?.cycle;
   const activity = props.activity;
   const freshness = props.activityFreshness ?? "loading";
@@ -232,13 +262,18 @@ export function ProjectOverview(props: {
           />
           <ActivityCard
             testId="project-activity-documents"
-            title="Documents du projet"
+            title="Documents"
             source="Bibliothèque"
-            count={activity?.documentsInProgress.count ?? 0}
-            loaded={showCounts}
+            count={props.noraDocumentCount ?? activity?.documentsInProgress.count ?? 0}
+            loaded={props.noraDocumentCount != null || showCounts}
             pendingLabel={freshness === "loading" ? "Compteur non chargé." : "Lecture indisponible."}
-            empty="Aucun document en cours de rédaction."
-            examples={activity?.documentsInProgress.examples.map((e) => e.title) ?? []}
+            empty="Aucun document Nora."
+            examples={[
+              `Documents Nora · ${props.noraDocumentCount ?? activity?.documentsInProgress.count ?? 0}`,
+              importedCount == null ? "Sources importées · lecture en cours" : `Sources importées · ${importedCount}`,
+              gitCount == null ? "Sources Git · lecture en cours" : `Sources Git · ${gitCount}`,
+              ...(activity?.documentsInProgress.examples.map((e) => e.title) ?? []),
+            ]}
             href={`/projects/${props.projectId}?surface=document`}
           />
         </div>

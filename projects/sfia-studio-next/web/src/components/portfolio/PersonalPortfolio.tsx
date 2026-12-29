@@ -404,6 +404,54 @@ export function PersonalPortfolio() {
     menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])')?.focus();
   }, [menu]);
 
+  useEffect(() => {
+    if (!menu) return;
+    function place() {
+      const button = menuTrigger.current;
+      if (!button) return;
+      const rect = button.getBoundingClientRect();
+      const visible =
+        rect.bottom > 0 &&
+        rect.top < window.innerHeight &&
+        rect.right > 0 &&
+        rect.left < window.innerWidth;
+      if (!visible) {
+        setMenu(null);
+        setMenuBox(null);
+        return;
+      }
+      const width = 298;
+      const height = Math.min(359, window.innerHeight - 16);
+      const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+      const openUp = rect.bottom + 8 + height > window.innerHeight && rect.top > height + 8;
+      const top = openUp ? Math.max(8, rect.top - height - 8) : Math.min(rect.bottom + 8, window.innerHeight - height - 8);
+      setMenuBox({ top, left });
+    }
+    function onPointer(event: PointerEvent) {
+      const target = event.target as Node | null;
+      if (menuRef.current?.contains(target) || menuTrigger.current?.contains(target)) return;
+      setMenu(null);
+      setMenuBox(null);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenu(null);
+      setMenuBox(null);
+      menuTrigger.current?.focus();
+    }
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
+
   const load = useCallback(async (cursor?: string | null, issuedId?: number) => {
     const requestId = issuedId ?? ++requestSeq.current;
     const params = new URLSearchParams();
@@ -737,7 +785,7 @@ export function PersonalPortfolio() {
     return (
       <article
         key={`${space.spaceType}-${space.id}`}
-        className={board!.preferences.view === "grid" ? "personal-portfolio-card" : "personal-portfolio-row"}
+        className={`${board!.preferences.view === "grid" ? "personal-portfolio-card" : "personal-portfolio-row"}${menu === space.id ? " is-menu-open" : ""}`}
         draggable={canReorder && !locked}
         onDragStart={(event) => {
           const token = `${space.spaceType}:${space.id}`;

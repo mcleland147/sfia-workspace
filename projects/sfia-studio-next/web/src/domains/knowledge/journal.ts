@@ -31,7 +31,11 @@ import {
   qualifyProvenanceSource,
   type ExtendedProvenance,
 } from "@/domains/knowledge/journal-cognition";
-import { linkExecutionContract } from "@/domains/knowledge/journal-editorial";
+import {
+  decisionDisplayedTitle,
+  decisionMatchesJournalSearch,
+  linkExecutionContract,
+} from "@/domains/knowledge/journal-editorial";
 import { buildSupersededDecisionIds } from "@/domains/preparation/project-activity-projection";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
@@ -1084,7 +1088,7 @@ export async function searchJournalDecisions(
   query: string,
   opts?: { limit?: number },
 ) {
-  const q = query.trim().toLowerCase();
+  const q = query.trim();
   const limit = opts?.limit ?? 24;
   if (!q) {
     return { status: "AVAILABLE" as const, results: [], coverage: "EMPTY_QUERY" as const };
@@ -1096,6 +1100,9 @@ export async function searchJournalDecisions(
     .from(humanDecisions)
     .where(eq(humanDecisions.projectId, projectId))
     .orderBy(desc(humanDecisions.createdAt));
+
+  const executionContext = await executionDecisionContext(pilotId, projectId, decisions);
+  const publicationTitles = await publicationDocumentTitles(pilotId, projectId, decisions);
 
   type Row = {
     decisionId: string;
@@ -1109,31 +1116,33 @@ export async function searchJournalDecisions(
   const results: Row[] = [];
 
   for (const d of decisions) {
-    if (d.statement.toLowerCase().includes(q)) {
-      results.push({
-        decisionId: d.id,
-        kind: d.kind,
-        state: d.state,
-        statement: d.statement,
-        matchKind: "statement",
-        snippet: d.statement.slice(0, 280),
-      });
-    }
     const expl = await getCurrentDecisionExplanation(pilotId, projectId, d.id);
-    if (
-      expl.status === "AVAILABLE" &&
-      expl.explanation?.explanationMarkdown.toLowerCase().includes(q)
-    ) {
-      results.push({
-        decisionId: d.id,
-        kind: d.kind,
-        state: d.state,
-        statement: d.statement,
-        matchKind: "explanation",
-        snippet: expl.explanation.explanationMarkdown.slice(0, 280),
-        explanationStale: expl.explanation.potentiallyStale,
-      });
-    }
+    const explanationMarkdown =
+      expl.status === "AVAILABLE" ? expl.explanation?.explanationMarkdown ?? null : null;
+    const attemptId = (d.sourceRef || d.objectRef || "").trim();
+    const matchInput = {
+      kind: d.kind,
+      statement: d.statement,
+      objectRef: d.objectRef,
+      contractTitle: executionContext.get(attemptId)?.contractTitle ?? null,
+      publicationDocumentTitle: publicationTitles.get(attemptId) ?? null,
+      explanationMarkdown,
+    };
+    if (!decisionMatchesJournalSearch(matchInput, q)) continue;
+    const title = decisionDisplayedTitle(matchInput);
+    const statementHit = decisionMatchesJournalSearch(
+      { ...matchInput, explanationMarkdown: null, contractTitle: null, publicationDocumentTitle: null },
+      q,
+    );
+    results.push({
+      decisionId: d.id,
+      kind: d.kind,
+      state: d.state,
+      statement: d.statement,
+      matchKind: statementHit ? "statement" : "explanation",
+      snippet: (title || d.statement).slice(0, 280),
+      explanationStale: expl.status === "AVAILABLE" ? expl.explanation?.potentiallyStale : undefined,
+    });
     if (results.length >= limit) break;
   }
 

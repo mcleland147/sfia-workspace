@@ -5,12 +5,11 @@ import { SafeMarkdown } from "@/components/SafeMarkdown";
 import {
   composeDecisionChoiceText,
   composeDecisionDisplaySummary,
-  composeDecisionDisplayTitle,
   decisionExplanationBody,
-  executionDecisionDisplayTitle,
-  publicationDecisionDisplayTitle,
-  parseDecisionEditorial,
   decisionKindDisplayLabel,
+  decisionDisplayedTitle,
+  decisionMatchesJournalSearch,
+  parseDecisionEditorial,
   decisionListMetaLabel,
   decisionPresentation,
   decisionScopeDisplayLabel,
@@ -57,6 +56,7 @@ export type JournalDecision = {
   createdAt: string;
   applicable?: boolean;
   supersededByDecisionId?: string | null;
+  supersedesDecisionId?: string | null;
   sourceKind?: string;
   sourceRef?: string;
   contractId?: string | null;
@@ -155,7 +155,7 @@ const COPY = {
   emptySubjects: "Aucun thème capitalisé pour l’instant. Les sujets apparaîtront ici lorsqu’ils seront durablement retenus.",
   emptyDecisions: "Aucune décision durable enregistrée pour ce projet.",
   searchEmptySubjects: "Aucun sujet ne correspond à cette recherche.",
-  searchEmptyDecisions: "Aucune décision ne correspond à cette recherche.",
+  searchEmptyDecisions: "Aucune décision ne correspond à cette recherche ou à ces filtres.",
   memoryKicker: "MÉMOIRE DU PROJET   /   SUJET",
   decisionKicker: "DÉCISION",
   synthesis: "LA SYNTHÈSE",
@@ -290,21 +290,13 @@ function subjectBlurb(
 }
 
 function decisionTitle(d: JournalDecision): string {
-  const fromContract = executionDecisionDisplayTitle({
+  return decisionDisplayedTitle({
     kind: d.kind,
-    contractTitle: d.contractTitle,
-  });
-  if (fromContract) return fromContract;
-  const fromPublication = publicationDecisionDisplayTitle({
-    kind: d.kind,
-    documentTitle: d.publicationDocumentTitle,
-  });
-  if (fromPublication) return fromPublication;
-  const editorial = parseDecisionEditorial(d.explanation?.explanationMarkdown);
-  return composeDecisionDisplayTitle({
     statement: d.statement,
     objectRef: d.objectRef,
-    editorialTitle: editorial?.title,
+    contractTitle: d.contractTitle,
+    publicationDocumentTitle: d.publicationDocumentTitle,
+    explanationMarkdown: d.explanation?.explanationMarkdown,
   });
 }
 
@@ -372,6 +364,8 @@ export function ProjectJournal(props: {
 }) {
   const [tab, setTab] = useState<Tab>(props.initialNav?.tab ?? "subjects");
   const [search, setSearch] = useState(props.initialNav?.search ?? "");
+  const [decisionTypeFilter, setDecisionTypeFilter] = useState("all");
+  const [decisionStateFilter, setDecisionStateFilter] = useState("all");
   const [openPointsOnly, setOpenPointsOnly] = useState(props.initialNav?.openPointsOnly ?? false);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(
     props.initialNav?.selectedSubjectId ?? null,
@@ -535,16 +529,39 @@ export function ProjectJournal(props: {
     Boolean(selectedDecision?.sourcedMotivationExcerpt) ||
     Boolean(selectedDecision?.sourceRef);
 
-  /** J-C11 — match statement or explanation; never treat kind/label alone as a hit. */
-  const filteredDecisions = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (tab !== "decisions" || !q) return decisions;
-    return decisions.filter(
-      (d) =>
-        d.statement.toLowerCase().includes(q) ||
-        (d.explanation?.explanationMarkdown.toLowerCase().includes(q) ?? false),
+  const decisionTypeOptions = useMemo(() => {
+    const kinds = [...new Set(decisions.map((d) => d.kind))];
+    return kinds.sort((a, b) =>
+      decisionKindDisplayLabel(a).localeCompare(decisionKindDisplayLabel(b), "fr"),
     );
-  }, [decisions, search, tab]);
+  }, [decisions]);
+
+  const decisionStateOptions = useMemo(() => {
+    const badges = [...new Set(decisions.map((d) => presentedDecision(d).badge))];
+    return badges.sort((a, b) => a.localeCompare(b, "fr"));
+  }, [decisions]);
+
+  /** J-C11 — displayed title, summary, statement, explanation; accent/case insensitive. */
+  const filteredDecisions = useMemo(() => {
+    if (tab !== "decisions") return decisions;
+    return decisions.filter((d) => {
+      if (decisionTypeFilter !== "all" && d.kind !== decisionTypeFilter) return false;
+      if (decisionStateFilter !== "all" && presentedDecision(d).badge !== decisionStateFilter) {
+        return false;
+      }
+      return decisionMatchesJournalSearch(
+        {
+          kind: d.kind,
+          statement: d.statement,
+          objectRef: d.objectRef,
+          contractTitle: d.contractTitle,
+          publicationDocumentTitle: d.publicationDocumentTitle,
+          explanationMarkdown: d.explanation?.explanationMarkdown,
+        },
+        search,
+      );
+    });
+  }, [decisions, search, tab, decisionTypeFilter, decisionStateFilter]);
 
   const layoutMode: LayoutMode =
     layout === "enlarged"
@@ -595,8 +612,11 @@ export function ProjectJournal(props: {
   const showSearchEmpty =
     tab === "subjects" && search.trim().length > 0 && matchBySubject.size === 0;
 
+  const decisionFiltersActive =
+    search.trim().length > 0 || decisionTypeFilter !== "all" || decisionStateFilter !== "all";
+
   const showDecisionSearchEmpty =
-    tab === "decisions" && search.trim().length > 0 && filteredDecisions.length === 0;
+    tab === "decisions" && decisionFiltersActive && filteredDecisions.length === 0;
 
   const subtitle =
     tab === "decisions"
@@ -701,6 +721,50 @@ export function ProjectJournal(props: {
         ) : (
           <div className="journal-section-bar">
             <p className="journal-section-label">{COPY.decisionsLabel}</p>
+            <label className="journal-filter-select">
+              <span className="sr-only">Type de décision</span>
+              <select
+                data-testid="journal-filter-decision-type"
+                value={decisionTypeFilter}
+                onChange={(e) => setDecisionTypeFilter(e.target.value)}
+              >
+                <option value="all">Tous les types</option>
+                {decisionTypeOptions.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {decisionKindDisplayLabel(kind)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="journal-filter-select">
+              <span className="sr-only">État de décision</span>
+              <select
+                data-testid="journal-filter-decision-state"
+                value={decisionStateFilter}
+                onChange={(e) => setDecisionStateFilter(e.target.value)}
+              >
+                <option value="all">Tous les états</option>
+                {decisionStateOptions.map((badge) => (
+                  <option key={badge} value={badge}>
+                    {badge}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {decisionFiltersActive ? (
+              <button
+                type="button"
+                className="journal-filter-open"
+                data-testid="journal-filter-decision-reset"
+                onClick={() => {
+                  setSearch("");
+                  setDecisionTypeFilter("all");
+                  setDecisionStateFilter("all");
+                }}
+              >
+                Réinitialiser
+              </button>
+            ) : null}
           </div>
         )}
 
@@ -1294,7 +1358,9 @@ export function ProjectJournal(props: {
                             <p className="journal-aside-meta-value">
                               {selectedDecision.supersededByDecisionId
                                 ? "Décision remplacée · historique lié"
-                                : "Décision initiale"}
+                                : selectedDecision.supersedesDecisionId
+                                  ? "Révision d’une décision antérieure"
+                                  : "Décision initiale"}
                             </p>
                             <p className="journal-muted">
                               {new Date(selectedDecision.effectiveAt || selectedDecision.createdAt).toLocaleString(
