@@ -36,4 +36,37 @@ describe("E2-A-05 display contract", () => {
     expect(shell).toMatch(/\.studio-shell-rail-nav \{[\s\S]*overflow-y: auto;/);
     expect(shell).toContain("min-height: 0");
   });
+
+  it("unlocks stacked journal vertical scrolling without changing the nominal split", () => {
+    const tokens = read("src/components/figma/tokens.css");
+    const shell = read("src/components/shell/studio-shell.css");
+    expect(shell).toMatch(
+      /\.studio-shell-main\[data-journal-layout="1"\] \{[\s\S]*overflow: hidden;/,
+    );
+    expect(shell).toContain("E2A-ZR01");
+    expect(shell).toMatch(
+      /@media \(max-width: 1280px\) \{[\s\S]*\.studio-shell-main\[data-journal-layout="1"\] \{[\s\S]*overflow-y: auto;/,
+    );
+    expect(tokens).toContain("E2A-ZR01");
+    expect(tokens).toMatch(
+      /@media \(max-width: 1280px\) \{[\s\S]*\.journal-layout-split\.journal-shell,[\s\S]*overflow-y: visible;/,
+    );
+    expect(tokens).toMatch(
+      /@media \(max-width: 1280px\) \{[\s\S]*\.journal-layout-split \.journal-viewer-body,[\s\S]*overflow: visible;/,
+    );
+    expect(tokens).not.toMatch(/zoom\s*:/);
+  });
+
+  it("protects the Git breadcrumb band while Sources Git content scrolls", () => {
+    const shellTsx = read("src/components/shell/StudioShell.tsx");
+    const shell = read("src/components/shell/studio-shell.css");
+    expect(shellTsx).toContain('data-git-layout={');
+    expect(shell).toMatch(
+      /\.studio-shell-main\[data-git-layout="1"\] \{[\s\S]*padding: 0 2\.4rem 1\.75rem;/,
+    );
+    expect(shell).toMatch(
+      /\.studio-shell-main\[data-git-layout="1"\] \.project-space-header--breadcrumb-only \{[\s\S]*position: sticky;[\s\S]*top: 0;[\s\S]*background: #0b101b;/,
+    );
+    expect(shell).toContain("z-index: 6");
+  });
 });

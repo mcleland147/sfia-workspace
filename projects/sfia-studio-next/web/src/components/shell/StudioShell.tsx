@@ -557,6 +557,13 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
               ? "1"
               : undefined
           }
+          data-git-layout={
+            projectId &&
+            (parseStudioSurface(surface) ?? "travail") === "git" &&
+            !projectSpaceBlocked
+              ? "1"
+              : undefined
+          }
           data-project-figma-layout={
             projectId &&
             !projectSpaceBlocked &&

@@ -242,6 +242,38 @@ html.studio-shell-lock body {
   max-height: none;
 }
 
+/* E2A-ZR01 — stacked Journal uses the shell as the vertical scroller. */
+@media (max-width: 1280px) {
+  .studio-shell-main[data-journal-layout="1"] {
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+
+  .studio-shell-main[data-journal-layout="1"] > .project-space-page--journal {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+}
+
+/* Sources Git — bandeau flush, contenu défilant sous le fil d’Ariane. */
+.studio-shell-main[data-git-layout="1"] {
+  padding: 0 2.4rem 1.75rem;
+}
+
+.studio-shell-main[data-git-layout="1"] .project-space-header--breadcrumb-only {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #0b101b;
+  margin-left: -2.4rem;
+  margin-right: -2.4rem;
+  padding-left: 2.4rem;
+  padding-right: 2.4rem;
+  width: auto;
+  box-sizing: border-box;
+}
+
 /* Ensemble 07 — Projet / Trajectoire: Figma frame 1680×970, header 70, content x=284. */
 .studio-shell-main[data-project-figma-layout="1"] {
   padding: 0 38px 24px;
@@ -435,6 +467,17 @@ html.studio-shell-lock body {
 
   .studio-shell-main {
     padding: 1rem 1rem 1.25rem;
+  }
+
+  .studio-shell-main[data-git-layout="1"] {
+    padding: 0 1rem 1.25rem;
+  }
+
+  .studio-shell-main[data-git-layout="1"] .project-space-header--breadcrumb-only {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 
   .studio-shell-main-mobile-pad {
