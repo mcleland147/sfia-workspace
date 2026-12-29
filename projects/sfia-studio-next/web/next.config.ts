@@ -20,8 +20,10 @@ const nextConfig: NextConfig = {
    * Keep @cursor/sdk external — Turbopack otherwise tries to load
    * `*.js.LICENSE.txt` as modules ("Unknown module type") and breaks
    * realization/attempts routes on surface=execution.
+   * Keep ws external so Next does not replace optional bufferutil with an
+   * empty chunk that makes dictation frames throw `mask is not a function`.
    */
-  serverExternalPackages: ["@cursor/sdk", "pdfjs-dist"],
+  serverExternalPackages: ["@cursor/sdk", "pdfjs-dist", "ws"],
 };
 
 export default nextConfig;
