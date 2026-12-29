@@ -1,6 +1,6 @@
-# Review Pack FULL — E2-B corrections R01 à R04 compositeur et dictée
+# Review Pack FULL — E2-B qualité de transcription, intégrité audio et livraison finale
 
-- Date : 2026-12-29 16:35 CET
+- Date : 2026-12-29 20:28 CET
 - Cycle : 08 Delivery / Implémentation
 - Profil : Standard
 - Typologie : INC
@@ -11,648 +11,634 @@
 
 ## Verdict
 
-E2-B CORRECTIVE CANDIDATE DELIVERED TO DEV AND RECETTE — R01 R02 R03 IMPLEMENTED WITH CARRIED RESERVES — R04 LIVE COMPARISON PENDING — NOT READY TO DECLARE R04 RESOLVED.
+READY FOR MORRIS FINAL E2-B RECETTE — DICTATION QUALITY COMPARATIVELY QUALIFIED — CANDIDATE PUBLISHED AND DEPLOYED — WITH CARRIED RESERVES.
 
-Le verdict READY FOR MORRIS FINAL E2-B RECETTE n'est pas déclaré, parce que R04 n'a pas de preuve comparative LIVE. Les corrections R01 à R03 sont livrées pour recette Morris, avec réserves de preuve microphone réelle.
+La qualification comparative porte sur un corpus synthétique français, pas sur la parole naturelle de Morris. L'essai microphone humain et la représentativité de la parole naturelle restent à établir par Morris. Ce verdict ne vaut pas E2-B ACCEPTED.
 
 États préservés : E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED BY MORRIS. E2-A NOT MERGED. E2-B MORRIS FINAL RECETTE PENDING. E2 NOT FINALLY ACCEPTED. E3 NOT STARTED. E4 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO PR FOR E2. NO MERGE FOR E2. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
 ## Git Truth Check initial
 
-- Dépôt : `mcleland147/sfia-workspace`
 - Worktree : `/Users/morris/Projects/sfia-wt-next-ml5-e2-b`
 - Branche : `fix/next-ml5-consolidation-e2-b`
-- HEAD initial : `d8fa8a8163174ff8584f4b9f9648a2236889d9dc`
-- SHA de construction précédent : `454fa98d4e6bbb0de67e567c40b4c6a45996081e`
-- Arbre web précédent : `9ddb0bcf72fa36266dfb344510e5753431a4039d`
-- Base `origin/main` : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
-- Divergence locale/distante E2-B : `0 0`
-- Divergence vs main : `0 13`
-- E2-A préservé : worktree `/Users/morris/Projects/sfia-wt-next-ml5-e2-a` HEAD `850afe2b327ed955b2b9c10b654b8960fb5da88d`
-- Handoff initial : `b7924c53e4987a4431dc2ddc78583b0efb282db3`, blob `a6083619831a9ccbd5eec4b384bd2dbfcc4cc75f`
-- Status initial : worktree propre hors `.tmp-sfia-review/`
-- Identité servie initiale : DEV `:3100` build `sxQQ5T60owvoBkf2b6S_h`, cwd worktree E2-B ; RECETTE `:3200` build `tCVZ_dCS9jYv8wz9XeRpE`, cwd `sfia-wt-recette-454fa98d4`
-- Compteurs RECETTE observés avant intervention : 39/211/10/1346. Les 1344 historiques n'ont pas été imposés.
+- HEAD local initial : `7868e00cc93e4ac27ffc9ec9b0ac858ea4a01b37`
+- HEAD distant initial : `d8fa8a8163174ff8584f4b9f9648a2236889d9dc`
+- Deux commits locaux non publiés confirmés
+- SHA de construction précédent : `f93ed3b7cca32c4311e272874f472b9589aac231`
+- Arbre web précédent : `2aa590ee6a6bb8ca3750814dac6947c6e6cda0ac`
+- `origin/main` : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
+- E2-A ancêtre : `850afe2b327ed955b2b9c10b654b8960fb5da88d`
+- Handoff initial : `5c31937b81aeccabda75eb60be7a07bd474a7cd2`, blob `ca50e0f324914c070babc39e787ec4f7344b9638`
+- Runtime initial : DEV `MMEC-3sGuzT8Y9OrwEKys`, RECETTE `Uqa-MXZIU0DCRd3_2C96r`
+- Compteurs RECETTE initiaux : 39/211/10/1346
+- Status initial : propre hors `.tmp-sfia-review/`
 
 ## Git final
 
-- HEAD final : `7868e00cc93e4ac27ffc9ec9b0ac858ea4a01b37`
-- SHA de construction : `f93ed3b7cca32c4311e272874f472b9589aac231`
-- Arbre web : `2aa590ee6a6bb8ca3750814dac6947c6e6cda0ac`
-- Branche projet non poussée : la publication distante projet n'avait pas de GO Morris spécifique
-- Worktree E2-A inchangé
+- HEAD final publié : `87a7c993e084171ef57c5e552400a2755beaef8e`
+- SHA de construction : `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`
+- Arbre web : `af0a0e2d032d98444d6bbd0fef8cc7930858770d`
+- Push fast-forward vérifié, distant = local
+- E2-A toujours ancêtre
+- `main` inchangé
 
 ## Sources consultées
 
-- `method/sfia-fast-track/core/sfia-cycle-routing-guide.md`
-- `prompts/templates/sfia-cycle-execution-template.md`
-- `method/sfia-fast-track/core/sfia-chatgpt-cursor-operating-model.md`
-- `method/sfia-fast-track/core/sfia-rules-and-guardrails.md`
-- `projects/sfia-studio-next/governance/SEF.md`
-- `projects/sfia-studio-next/governance/roadmap.md` — checkpoint E1 antérieur, non interprété comme annulation des réceptions E2
-- `projects/sfia-studio-next/governance/product-naming-conventions.md`
-- `projects/sfia-studio-next/governance/product-versioning.md` blob `8bc93e0fafac0f981c446e978a37f5f93d183875`
-- `projects/sfia-studio-next/governance/environnements-recette-et-promotions.md` blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`
-- `projects/sfia-studio-next/governance/decisions/2026-12-05-exclusivite-cognitive-nora.md`
-- `projects/sfia-studio-next/governance/decisions/2026-12-06-recette-usage-reel-et-frontiere-autorite.md`
-- `projects/sfia-studio-next/construction/delivery-history.md`
-- `projects/sfia-studio-next/ux-ui/composer-dictation-visual-contract-20261127.md`
-- manifeste `ml5-e2b-composer-dictation-delivery-manifest-20261229.md`
-- handoff E2-B précédent
-- dossier d'architecture E, ref `a0f5a7a4a261697d302970be2a5880dbfcaed1c4`, section 6.11, branche documentaire non mergée
-- documentation officielle OpenAI Realtime transcription `gpt-live-transcribe`
+Méthode SFIA v2.6, template blob `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1`, routing blob `3315bbae4757ad42255d16cba47d9e32be2a7842`, checklist validation, SEF, roadmap, nommage, versioning blob `8bc93e0fafac0f981c446e978a37f5f93d183875`, ENV-01 blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`, décisions Nora et RECETTE, doctrines 30/34/37, architecture E ref `a0f5a7a4a261697d302970be2a5880dbfcaed1c4` blob `7eaaf770eab823e664c855628638a97028f8d598` section 6.11, contrat visuel, delivery-history, manifestes E2-B, handoff précédent, documentation OpenAI Realtime transcription et pricing `gpt-live-transcribe` 0.017 USD/min.
 
-## Diagnostic causal
+Contradiction documentaire : le guide Realtime transcription documente `delay` pour `gpt-live-transcribe` ; une page de référence API indique encore que `delay` n'est supporté qu'avec `gpt-realtime-whisper`. L'attestation LIVE a accepté les sessions demandant `medium`, `high` et `xhigh`. Le fournisseur n'a pas ré-échoié `delay` : délai attesté = UNVERIFIED. Modèle attesté = `gpt-live-transcribe`. Langue attestée = `fr`. Format attesté = PCM 24 kHz. `turn_detection` attesté = null. Prompt et keywords présents.
 
-### E2B-R01
+## Diagnostic R03 complémentaire
 
-Cause confirmée en runtime sur DEV avant correctif : le textarea classique masqué pendant la dictée rapporte `scrollHeight = 0` et une hauteur nulle. Après réaffichage, le `scrollHeight` redevient 92 alors que la hauteur affichée reste 24. `NoraSharedComposer` ne recalculait la hauteur que lorsque `draft` changeait.
+Confirmé dans le code local : `appendDictationAudio` acceptait les octets, avançait la séquence, et retournait `ok: true` même si `transport.send` ne retournait pas `true`. `pcmBytesSent` n'augmentait que si `sent === true`, mais l'ACK HTTP Studio masquait l'échec.
 
-Correctif : réutiliser `applyComposerFieldBox`, ignorer un champ `hidden`, recalculer quand `dictationActive` redevient faux, rejouer après `requestAnimationFrame` et au `resize`.
+Confirmé aussi : une session `completed` partielle était relue comme `finalize` / `partial: false`.
 
-### E2B-R02
+Correctif : refus `TRANSPORT_SEND_FAILED` ou `TRANSPORT_SEND_UNCERTAIN` ; pas d'incrément de `pcmBytesSent` ; finalisation partielle si `pcmBytesSent < pcmBytes` ; relecture terminale conserve `lastFinalizePartial`. Pas de rejeu audio.
 
-Cause confirmée dans le code : `sendFromDictation` attendait `onSendFinalized`, qui attendait `emitSend`, qui attendait `onSend`. Sur SAS et Travail, `sendMessage` attend `followTurnActivity.requestTerminal()` dans `finally`. L'interface de dictée restait donc en phase `sending` pendant tout le tour Nora.
+V08 à V12 : DETERMINISTIC PROVEN.
 
-Correctif : transférer le texte final au chemin canonique `emitSend`, puis libérer immédiatement le shell de dictée. `busy` / `composerLocked` restent le verrou. La récupération d'admission reste dans `emitSend` et `sendMessage`.
+## Campagne LIVE
 
-### E2B-R03
+GO Morris accordé. DEV uniquement. Corpus synthétique `say` voix Thomas `fr_FR`, converti PCM16 24 kHz. Pas de voix Morris. Audio temporaire, non versé au produit.
 
-Risque reproduit par test déterministe : un succès serveur de finalisation ne prouvait pas que le dernier segment avait été acquitté. `drainUploads` attendait seulement la chaîne d'upload. Un refus ou une interruption pendant le drainage pouvait laisser `finalize` se présenter comme complet.
+Plafonds : 20 min et 2 USD. Audio soumis estimé : 688.973 s. Coût estimé : 0.195209 USD au tarif public 0.017 USD/min. Ce n'est pas une facture attestée.
 
-Correctif : suivre les séquences acquittées et les échecs d'upload ; exiger un drainage complet avant admission d'envoi ; conserver le texte récupérable ; afficher un état honnête ; ne plus annuler la session pendant le drainage de finalisation afin de pouvoir récupérer le texte.
+Configurations :
+- A baseline : delay medium, commit 2 s
+- B : delay high, commit 2 s
+- D : delay medium, commit 4 s
+- E : delay medium, commit à la fin
+- G : delay high, commit à la fin
+- H : delay xhigh, commit à la fin
 
-### E2B-R04
+C non exécuté comme commit 2 s + xhigh, car B n'améliorait pas assez et la segmentation s'est révélée causale.
 
-Configuration déclarée vérifiée dans le code : modèle `gpt-live-transcribe`, français, PCM16 24 kHz, délai `medium`, prompt générique, mots-clés SFIA, `turn_detection: null`, commit périodique 96 000 octets (~2 s). Documentation officielle : `delay` (`minimal` à `xhigh`) est un compromis latence/fidélité à mesurer sur audio réel. Une page de référence API indique encore que `delay` n'est supporté qu'avec `gpt-realtime-whisper` ; le guide Realtime transcription l'applique à `gpt-live-transcribe`. Aucun paramètre n'a été inventé ni modifié.
+### Première passe C1–C10, mean WER
 
-Les essais OpenAI LIVE n'étaient pas autorisés : le mandat exige un GO spécifique, absent de ce cycle. Comparaison LIVE : PENDING. Configuration retenue : inchangée.
+| Config | mean WER | flags | incomplete |
+| --- | --- | --- | --- |
+| A medium / 2 s | 0.2327 | 5 | 0 |
+| B high / 2 s | 0.2264 | 5 | 0 |
+| D medium / 4 s | 0.1826 | 5 | 0 |
+| E medium / fin | 0.1467 | 5 | 0 |
+| G high / fin | 0.1165 | 5 | 0 |
+| H xhigh / fin | 0.1424 | 5 | 0 |
 
-## Choix techniques
+Passe de confirmation après écrasement accidentel des fichiers A et G :
+- A confirmation mean WER 0.2701
+- G confirmation mean WER 0.1213
+G reste meilleur que A. La variance LIVE est réelle ; aucune conclusion statistique forte.
 
-- Pas de second système d'autosizing
-- Pas de second mécanisme d'envoi
-- Pas de second LLM
-- Pas de changement de fournisseur ni de modèle
-- Attestation : si `session.updated` échoie un `delay` différent de `medium`, la session est refusée ; un `delay` omis reste UNVERIFIED
+C11 35.4 s, pas plusieurs minutes :
+- A WER 0.1546
+- G WER 0.0515
 
-## Fichiers créés complets
+Finalisation observée : généralement sous 1,2 s après l'arrêt sur ce corpus. firstDelta G environ 1,4 à 1,7 s. Le commit à la finalisation n'a pas empêché les deltas intermédiaires dans le harness direct.
 
-### `projects/sfia-studio-next/exploitation/manifestes/ml5-e2b-r-delivery-manifest-20261229.md`
+## Tableaux C1–C10, passe de confirmation A et G, et passes B/D/E/H
+
+### A confirmation
+| Id | WER | Finalize ms | Flags | Transcript |
+| --- | --- | --- | --- | --- |
+| C1 | 0 | 915 | — | Nora, ouvre le cadrage. |
+| C2 | 0.3529 | 661 | — | Peux-tu relire le journal du projet et me dire Dire quel point reste ouvert avant le prochain. Chaque cycle |
+| C3 | 0.4615 | 971 | reference_missing:035 | Le schéma PostgreSQL est en version Version zéro trois cinq, le Chaque realtime reste codé Studio. |
+| C4 | 0.2857 | 867 | — | Bonne alors, on va d'abord vérifier Vérifiez le brouillon, puis ensuite on en Envoie d'accord. |
+| C5 | 0.2857 | 608 | — | Studio Next, Nora. Cursor, fin OPS. Macro-lot, Pilote. |
+| C6 | 0.1667 | 818 | — | Je veux d'abord clarifier l'objectif Fin du cycle, ensuite listez les Contraint déjà connu, puis selon Après proposez une suite. Il ne faut pas ouvrir de nouveau chantier. Étant que le brouillon n'est pas relu. Le journal montre un point ouvert bloquant. On le traite avant toute exécution. Enfin, tu me rends une synthèse. Courte, sans décider à m'appeler. Las |
+| C7 | 0.0952 | 916 | — | Attends, non, reprends, on ne lance pas. Spa Cursor maintenant, on vérifie d'abord le Contrat, E, le contrat technique Puis on voit. |
+| C8 | 0.1154 | 919 | — | Le dépôt Git reste sur la branche candidate. Date, la pull request n'est pas. Ouverte et le pipeline CI doit Restez vers avant la livraison en recette. |
+| C9 | 0.8125 | 817 | reference_missing:035, reference_missing:3200, reference_missing:e2-b | Maurice valide 2B, le BIM. Recette écoute le port trois mille deux Le 100 est le schéma PostgreSQL L reste zéro trois cinq. |
+| C10 | 0.125 | 815 | reference_missing:e2-a | Ne fusionne pas E2, n'envoie pas le message. Message: si la transcription est partielle. Si le dernier segment manque, Conserve le brouillon et n'invente rien. Rien. |
+
+### G confirmation
+| Id | WER | Finalize ms | Flags | Transcript |
+| --- | --- | --- | --- | --- |
+| C1 | 0 | 1125 | — | Nora, ouvre le cadrage. |
+| C2 | 0 | 763 | — | Peux-tu relire le journal du projet et me dire quels points restent ouverts avant le prochain cycle ? |
+| C3 | 0.2308 | 920 | reference_missing:035 | Le schéma PostgreSQL est en version zéro trois cinq, le handshake Realtime reste côté Studio. |
+| C4 | 0.0714 | 768 | — | Bon alors, on va d'abord vérifier le brouillon, puis ensuite on envoie, d'accord ? |
+| C5 | 0 | 816 | — | Studio Next, Nora, Cursor, FinOps, macro-lot, Pilote. |
+| C6 | 0 | 866 | — | Je veux d'abord clarifier l'objectif du cycle, ensuite lister les contraintes déjà connues, puis seulement après proposer une suite. Il ne faut pas ouvrir de nouveau chantier tant que le brouillon n'est pas relu. Si le journal montre un point ouvert bloquant, on le traite avant toute exécution. Enfin, tu me rends une synthèse courte, sans décider à ma place. |
+| C7 | 0.1429 | 970 | — | Attends, non, reprends, on ne lance pas Cursor maintenant, on vérifie d'abord le Git contract, e, le contrat technique, puis on voit. |
+| C8 | 0.0385 | 716 | — | Le dépôt J reste sur la branche candidate, la pull request n'est pas ouverte, et le pipeline CI doit rester vert avant la livraison en recette. |
+| C9 | 0.6875 | 970 | reference_missing:035, reference_missing:3200, reference_missing:e2-b | Maurice valide 2B, le builds reset écoute le port trois mille deux cents et le schéma PostgreSQL reste zéro trois cinq. |
+| C10 | 0.0417 | 713 | reference_missing:e2-a | Ne fusionne pas E2, n'envoie pas le message si la transcription est partielle, si le dernier segment manque, conserve le brouillon et n'invente rien. |
+
+### B
+| Id | WER | Finalize ms | Flags | Transcript |
+| --- | --- | --- | --- | --- |
+| C1 | 0 | 712 | — | Nora, ouvre le cadrage. |
+| C2 | 0.3529 | 710 | — | Peux-tu relire le journal du projet et me dire Dire quel point reste ouvert avant le prochain. Change cycle |
+| C3 | 0.3846 | 918 | reference_missing:035 | Le schéma PostgreSQL est en verse Version zéro trois cinq, le Chaque realtime reste côté Studio. |
+| C4 | 0.2143 | 766 | — | Bon alors on va d'abord vérifier Vérifiez le brouillon, puis ensuite on en Envoie, d'accord. |
+| C5 | 0 | 613 | — | Studio Next, Nora. Cursor, FinOps. Macro-lot, Pilote. |
+| C6 | 0.1167 | 867 | — | Je veux d'abord clarifier l'objectif Fin du cycle, ensuite listez les Contraintes déjà connues, puis Après proposer une suite. Il ne faut pas ouvrir de nouveau chantier. Étant que le brouillon n'est pas relu, si Le journal montre un point ouvert bloquant On le traite avant toute exécution. Enfin, tu me rends une synthèse. Course sans décider à m'appeler. LAS |
+| C7 | 0.1429 | 915 | — | Attends, non, reprends, on ne lance pas. Spa Cursor maintenant, on vérifie d'abord le Le contrat, E, le contrat technique Puis on voit. |
+| C8 | 0.1154 | 1022 | — | Le dépôt Git reste sur la branche candidate. Date, la pull request n'est pas Ouverte, et le pipeline CI doit Restez vers avant la livraison en recette. |
+| C9 | 0.8125 | 663 | reference_missing:035, reference_missing:3200, reference_missing:e2-b | Maurice valide 2B, le B. Pilote Recette écoute le port trois mille deux Le 100 et le schéma PostgreSQL SQL reste zéro trois cinq. |
+| C10 | 0.125 | 868 | reference_missing:e2-a | Ne fusionne pas E2, n'envoie pas le message. Message : si la transcription est partielle. Si le dernier segment manque, Conserve le brouillon et n'invente rien. Rien. |
+
+### D
+| Id | WER | Finalize ms | Flags | Transcript |
+| --- | --- | --- | --- | --- |
+| C1 | 0 | 824 | — | Nora, ouvre le cadrage. |
+| C2 | 0.2941 | 562 | — | Peux-tu relire le journal du projet et me dire quel point reste ouvert avant le prochain Chaque cycle |
+| C3 | 0.3077 | 1074 | reference_missing:035 | Le schéma PostgreSQL est en version zéro trois cinq, le Chaque realtime reste côté studio. |
+| C4 | 0.2143 | 816 | — | Bonne alors, on va d'abord vérifier le brouillon, puis ensuite on envoie. Envoie d'accord. |
+| C5 | 0 | 867 | — | Studio Next, Nora, Cursor, FinOps. Macro-lot, Pilote. |
+| C6 | 0.0667 | 715 | — | Je veux d'abord clarifier l'objectif du cycle, ensuite lister les Contraint déjà connu, puis seulement après proposer une suite. Il ne faut pas ouvrir de nouveau chantier tant que le brouillon n'est pas relu. Le journal montre un point ouvert bloquant, on le traite avant toute exécution. Enfin, tu me rends une synthèse courte, sans décider à ma place Las. |
+| C7 | 0.0476 | 819 | — | Attends, non, reprends, on ne lance pas Cursor maintenant, on vérifie d'abord le Contrat, E, le contrat technique, puis on voit. |
+| C8 | 0 | 919 | — | Le dépôt Git reste sur la branche candidate, la pull request n'est pas Ouverte, et le pipeline CI doit rester vert avant la livraison en recette. |
+| C9 | 0.8125 | 561 | reference_missing:035, reference_missing:3200, reference_missing:e2-b | Maurice valide 2B, le builds reset écoute le port trois mille deux. Le 100 est le schéma PostgreSQL reste zéro trois cinq. |
+| C10 | 0.0833 | 715 | reference_missing:e2-a | Ne fusionne pas E2, n'envoie pas le message si la transcription est partielle. Si le dernier segment manque, conserve le brouillon et n'invente pas. Rien. |
+
+### E
+| Id | WER | Finalize ms | Flags | Transcript |
+| --- | --- | --- | --- | --- |
+| C1 | 0 | 763 | — | Nora, ouvre le cadrage. |
+| C2 | 0.2353 | 716 | — | Peux-tu relire le journal du projet et me dire quel point reste ouvert avant le prochain cycle ? |
+| C3 | 0.2308 | 868 | reference_missing:035 | Le schéma PostgreSQL est en version zéro trois cinq, le handshake Realtime reste côté Studio. |
+| C4 | 0.1429 | 868 | — | Bonne alors, on va d'abord vérifier le brouillon, puis ensuite on envoie, d'accord ? |
+| C5 | 0 | 611 | — | Studio Next, Nora, Cursor, FinOps, macro-lot, Pilote. |
+| C6 | 0.0333 | 663 | — | Je veux d'abord clarifier l'objectif du cycle, ensuite lister les contraintes déjà connues, puis seulement après proposer une suite. Il ne faut pas ouvrir de nouveaux chantiers tant que le brouillon n'est pas relu. Si le journal montre un point ouvert bloquant, on le traite avant toute exécution. Enfin, tu me rends une synthèse courte, sans décider à ma place. |
+| C7 | 0.0952 | 916 | — | Attends, non, reprends, on ne lance pas Cursor maintenant, on vérifie d'abord le Git contrat, e, le contrat technique, puis on voit. |
+| C8 | 0 | 714 | — | Le dépôt Git reste sur la branche candidate, la pull request n'est pas ouverte et le pipeline CI doit rester vert avant la livraison en recette. |
+| C9 | 0.6875 | 612 | reference_missing:035, reference_missing:3200, reference_missing:e2-b | Maurice valide 2B, le builds reset écoute le port trois mille deux cent et le schéma PostgreSQL reste zéro trois cinq. |
+| C10 | 0.0417 | 867 | reference_missing:e2-a | Ne fusionne pas E2, n'envoie pas le message si la transcription est partielle. Si le dernier segment manque, conserve le brouillon et n'invente rien. |
+
+### H
+| Id | WER | Finalize ms | Flags | Transcript |
+| --- | --- | --- | --- | --- |
+| C1 | 0 | 1018 | — | Nora, ouvre le cadrage. |
+| C2 | 0.2353 | 1071 | — | Peux-tu relire le journal du projet et me dire quel point reste ouvert avant le prochain cycle ? |
+| C3 | 0.2308 | 816 | reference_missing:035 | Le schéma PostgreSQL est en version zéro trois cinq, le handshake Realtime reste côté Studio. |
+| C4 | 0.1429 | 968 | — | Bonne alors on va d'abord vérifier le brouillon, puis ensuite on envoie, d'accord ? |
+| C5 | 0 | 815 | — | Studio Next, Nora, Cursor, FinOps, macro-lot, Pilote. |
+| C6 | 0 | 766 | — | Je veux d'abord clarifier l'objectif du cycle, ensuite lister les contraintes déjà connues, puis seulement après proposer une suite. Il ne faut pas ouvrir de nouveau chantier tant que le brouillon n'est pas relu. Si le journal montre un point ouvert bloquant, on le traite avant toute exécution. Enfin, tu me rends une synthèse courte, sans décider à ma place. |
+| C7 | 0.0476 | 964 | — | Attends, non, reprends, on ne lance pas Cursor maintenant, on vérifie d'abord le Git contrat, euh, le contrat technique, puis on voit. |
+| C8 | 0.0385 | 1175 | — | Le dépôt J reste sur la branche candidate, la pull request n'est pas ouverte, et le pipeline CI doit rester vert avant la livraison en recette. |
+| C9 | 0.6875 | 866 | reference_missing:035, reference_missing:3200, reference_missing:e2-b | Maurice valide 2B, le builds reset écoute le port trois mille deux cents et le schéma PostgreSQL reste zéro trois cinq. |
+| C10 | 0.0417 | 763 | reference_missing:e2-a | Ne fusionne pas E2, n'envoie pas le message si la transcription est partielle. Si le dernier segment manque, conserve le brouillon et n'invente rien. |
+
+### C11 A
+REF: Je commence par le contexte. Le compositeur doit rester fidèle à ce que je dis, même si je parle longtemps. Ensuite je précise la contrainte: ne pas reformuler, ne pas résumer, et ne pas ajouter une décision que je n'ai pas prise. Puis je donne un exemple technique: le schéma reste en version 035, la branche candidate n'est pas fusionnée, et la recette Morris n'est pas encore faite. Si un point ouvert bloque le cycle, on le traite avant toute exécution. Enfin je demande une restitution courte, avec les réserves visibles, sans envoi automatique d'un texte partiel.
+HYP: Je commence par le contexte. Le compositeur doit rester fidèle à Ce que je dis, même si je parle Le longtemps, ensuite je précise la Contrainte, ne pas reformuler. Ne pas résumer et ne pas ajouter. Ajoutez une décision que je n'ai pas prise. Puis-je donner un exemple technique ? Git, le schéma reste en version. Zéro trois cinq, la branche Candidate n'est pas fusionné et la Possède Maurice n'est pas encore faite. Si un point ouvert bloque le cycle, On le traite avant toute exécution. Enfin je demande une restitution. Version courte, avec les réserves v Lisible, sans envoi automatique. D'un texte partiel.
+WER 0.1546
+
+### C11 G
+REF: Je commence par le contexte. Le compositeur doit rester fidèle à ce que je dis, même si je parle longtemps. Ensuite je précise la contrainte: ne pas reformuler, ne pas résumer, et ne pas ajouter une décision que je n'ai pas prise. Puis je donne un exemple technique: le schéma reste en version 035, la branche candidate n'est pas fusionnée, et la recette Morris n'est pas encore faite. Si un point ouvert bloque le cycle, on le traite avant toute exécution. Enfin je demande une restitution courte, avec les réserves visibles, sans envoi automatique d'un texte partiel.
+HYP: Je commence par le contexte : le compositeur doit rester fidèle à ce que je dis, même si je parle longtemps. Ensuite je précise la contrainte : ne pas reformuler, ne pas résumer, et ne pas ajouter une décision que je n'ai pas prise. Puis je donne un exemple technique : le schéma reste en version zéro trois cinq, la branche candidate n'est pas fusionnée, et la recette Maurice n'est pas encore faite. Si un point ouvre bloque le cycle, on le traite avant toute exécution. Enfin je demande une restitution courte, avec les réserves visibles, sans envoi automatique d'un texte partiel.
+WER 0.0515
+
+## Exemples avant/après
+
+C2 baseline : « Dire quel point reste ouvert avant le prochain. Chaque cycle »
+C2 G : phrase de référence restituée.
+
+C6 baseline : coupures « Contraint déjà connu », « Étant que », « m'appeler. Classe »
+C6 G : référence restituée sur la première passe ; confirmation G WER 0.
+
+C8 baseline : « candidate. Date » et « Restez vers »
+C8 G confirmation : « Le dépôt J reste... » — Git encore fragile.
+
+C10 : négations conservées sur G, mais « E2-A » devient « E2 ».
+
+C9 reste mauvais sur toutes les configs : Morris→Maurice, E2-B→2B, 3200 et 035 verbalisés ou coupés.
+
+C3 : 035 verbalisé « zéro trois cinq » ; le sens du nombre est conservé, la forme non.
+
+## Configuration retenue
+
+`gpt-live-transcribe`, `languages=["fr"]`, PCM16 24 kHz, `delay=high`, prompt et keywords inchangés, `turn_detection=null`, commit à la finalisation uniquement.
+
+Justification : G est la meilleure moyenne observée, y compris sur C11. xhigh n'améliore pas. high seul avec commit 2 s n'améliore presque pas. La segmentation périodique coupait les mots.
+
+Limites : C9, E2-A/E2-B, Git, nombres. Corpus synthétique. delay non ré-échoié.
+
+## Studio path LIVE
+
+Avant correctif bundle : `SESSION_OPEN_TIMEOUT` et `TypeError: b.mask is not a function`.
+Après `serverExternalPackages: ["ws"]` : session ouverte, modèle demandé `gpt-live-transcribe`.
+C1 via API Studio DEV : transcript exact « Nora, ouvre le cadrage. », `partial: false`.
+Ce n'est pas un essai microphone.
+
+## Fichier créé complet
+
+### `projects/sfia-studio-next/exploitation/manifestes/ml5-e2b-dictation-quality-delivery-manifest-20261229.md`
 
 ```markdown
-# Manifeste ENV-01 — ML5 E2-B corrections compositeur et dictée — 2026-12-29
+# Manifeste ENV-01 — ML5 E2-B qualité de dictée et intégrité audio — 2026-12-29
 
-`delivery_id`: ML5-E2B-R-20261229
+`delivery_id`: ML5-E2B-QUALITY-20261229
 
 | Champ | DEV | RECETTE |
 | --- | --- | --- |
 | URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
 | lane | DEV | RECETTE |
-| SHA de construction | `f93ed3b7cca32c4311e272874f472b9589aac231` | idem |
-| `web_tree` | `2aa590ee6a6bb8ca3750814dac6947c6e6cda0ac` | idem |
-| `build_id` | `MMEC-3sGuzT8Y9OrwEKys` | `Uqa-MXZIU0DCRd3_2C96r` |
-| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-e2-b` | `/Users/morris/Projects/sfia-wt-recette-f93ed3b7c` |
+| SHA de construction | `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd` | idem |
+| `web_tree` | `af0a0e2d032d98444d6bbd0fef8cc7930858770d` | idem |
+| `build_id` | `8inVO95or4bKmogw7WiAZ` | `XHJAHUWlgYOFaTrjSfkJp` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-e2-b` | `/Users/morris/Projects/sfia-wt-recette-3388b5789` |
 | Base | DEV :5433 | `sfia_next_recette_ml4` :5434 |
 | Schéma | 035 | 035 |
 | Modes | Nora LIVE | Nora LIVE / Git REAL / Cursor LIVE selon lane RECETTE |
 | Version package | `0.0.0-dev` | `0.0.0-dev` |
 
-Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e2b-r-20261229T153419Z.dump`
-SHA-256 : `84191307c83727d3ba66ebb2b9551268f59e57f225c67be9f27de56ac92b0f46`
+Configuration retenue : `gpt-live-transcribe`, français, PCM16 24 kHz, délai `high`, commit à la finalisation. Prompt et mots-clés inchangés.
+Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e2b-quality-20261229T192647Z.dump`
+SHA-256 : `09991c892a00555667235346614a2adc3721d56bab29e6547b70a233bd1199ae`
 Restore isolé `postgres:16` : compteurs 39/211/10/1346. Trois GRANT vers des rôles absents de l'instance isolée, données restaurées.
-Rollback runtime : worktree `sfia-wt-recette-454fa98d4`, SHA servi `454fa98d4e6bbb0de67e567c40b4c6a45996081e`, HEAD E2-B précédent `d8fa8a8163174ff8584f4b9f9648a2236889d9dc`, build `tCVZ_dCS9jYv8wz9XeRpE`.
-Compteurs avant/après cutover : 39 projets / 211 préparations / 10 sources / 1346 messages. L'écart de deux messages par rapport à 1344 est l'état réel observé avant bascule, après usage RECETTE depuis la livraison précédente.
+Rollback runtime : worktree `sfia-wt-recette-f93ed3b7c`, SHA servi `f93ed3b7cca32c4311e272874f472b9589aac231`, build `Uqa-MXZIU0DCRd3_2C96r`.
+Compteurs avant/après cutover : 39 projets / 211 préparations / 10 sources / 1346 messages.
 Smoke RECETTE : `/login` 200. Aucun tour métier sur les projets Morris.
+Branche projet publiée en fast-forward : `fix/next-ml5-consolidation-e2-b`.
 Réserve cookies same-host portée, non aggravée.
-E2B-R01 / R02 / R03 IMPLEMENTED. E2B-R04 LIVE COMPARISON PENDING. E2-B MORRIS FINAL RECETTE PENDING. E2 NOT FINALLY ACCEPTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+E2B-R04 COMPARATIVELY QUALIFIED ON SYNTHETIC LIVE CORPUS. HUMAN MICROPHONE RECETTE PENDING. E2-B MORRIS FINAL RECETTE PENDING. E2 NOT FINALLY ACCEPTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 ```
 
-
-## Modifications et diff utile
+## Diff utile
 
 ```diff
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 10adf5ba8..d736d7257 100644
+index d736d7257..68b308287 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
-@@ -1,9 +1,14 @@
--## ÉTAT COURANT — 29/12/2026 — E2-B compositeur et dictée
-+## ÉTAT COURANT — 29/12/2026 — corrections E2-B R01 à R04 compositeur et dictée
+@@ -1,4 +1,9 @@
+-## ÉTAT COURANT — 29/12/2026 — corrections E2-B R01 à R04 compositeur et dictée
++## ÉTAT COURANT — 29/12/2026 — qualité de dictée E2-B et intégrité audio
 +
-+E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED BY MORRIS. E2-A NOT MERGED. Candidat correctif E2-B `f93ed3b7cca32c4311e272874f472b9589aac231`, arbre web `2aa590ee6a6bb8ca3750814dac6947c6e6cda0ac`. DEV `http://127.0.0.1:3100` build `MMEC-3sGuzT8Y9OrwEKys`. RECETTE `http://127.0.0.1:3200` build `Uqa-MXZIU0DCRd3_2C96r`, worktree `sfia-wt-recette-f93ed3b7c`. Schéma 035. Compteurs RECETTE 39/211/10/1346 conservés, état réel avant bascule. Sauvegarde `recette-pre-ml5-e2b-r-20261229T153419Z.dump` SHA-256 `84191307c83727d3ba66ebb2b9551268f59e57f225c67be9f27de56ac92b0f46`, restore isolé vérifié. CI 66/66, navigateur CI 13/13, smoke DEV 2/2. R01 : le compositeur classique reprend sa hauteur après retour depuis la dictée. R02 : l'envoi direct rend le compositeur textuel sans attendre Nora. R03 : un drainage audio incomplet interdit l'envoi automatique. R04 : configuration `gpt-live-transcribe` / délai `medium` conservée ; comparaison LIVE pending, faute de GO spécifique. Recette Morris pending. Essai microphone réel restant pour Morris. E2-B CORRECTIVE CANDIDATE DELIVERED. E2 NOT FINALLY ACCEPTED. E3 NOT STARTED. NO MERGE FOR E2. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
++E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED BY MORRIS. E2-A NOT MERGED. Candidat E2-B `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`, arbre web `af0a0e2d032d98444d6bbd0fef8cc7930858770d`. DEV `http://127.0.0.1:3100` build `8inVO95or4bKmogw7WiAZ`. RECETTE `http://127.0.0.1:3200` build `XHJAHUWlgYOFaTrjSfkJp`, worktree `sfia-wt-recette-3388b5789`. Schéma 035. Compteurs RECETTE 39/211/10/1346 conservés. Sauvegarde `recette-pre-ml5-e2b-quality-20261229T192647Z.dump` SHA-256 `09991c892a00555667235346614a2adc3721d56bab29e6547b70a233bd1199ae`, restore isolé vérifié. CI 66/66, navigateur CI 13/13. Configuration retenue après comparaison LIVE synthétique : délai `high`, commit à la finalisation. Un envoi fournisseur non attesté n'est plus acquitté comme complet. `ws` reste externe au bundle Next pour que la session LIVE s'ouvre. Branche projet publiée. Recette microphone Morris pending. E2-B QUALITY CANDIDATE DELIVERED. E2 NOT FINALLY ACCEPTED. E3 NOT STARTED. NO MERGE FOR E2. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 +
-+## ÉTAT PRÉCÉDENT — 29/12/2026 — E2-B compositeur et dictée
-
- E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED BY MORRIS. E2-A NOT MERGED. Candidat E2-B `454fa98d4e6bbb0de67e567c40b4c6a45996081e`, arbre web `9ddb0bcf72fa36266dfb344510e5753431a4039d`. DEV `http://127.0.0.1:3100` build `sxQQ5T60owvoBkf2b6S_h`. RECETTE `http://127.0.0.1:3200` build `tCVZ_dCS9jYv8wz9XeRpE`, worktree `sfia-wt-recette-454fa98d4`. Schéma 035. Compteurs RECETTE 39/211/10/1344 conservés. Sauvegarde `recette-pre-ml5-e2b-20261229T145608Z.dump` SHA-256 `cbf40e42e11e379210dfe101972aafcd7877976e7e00f48f310577faa5fe7403`, restore isolé vérifié. CI 66/66, navigateur 13/13. Dictée : onde fluide, chevron conforme, Annuler / Arrêter / Envoyer, envoi direct finalisé. Recette Morris pending. Essai microphone réel restant pour Morris. E2-B IMPLEMENTED. E2 NOT FINALLY ACCEPTED. E3 NOT STARTED. NO MERGE FOR E2. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-
- ## ÉTAT PRÉCÉDENT — 29/12/2026 — corrections résiduelles de défilement E2A-ZR01 et E2A-ZR02
-
++## ÉTAT PRÉCÉDENT — 29/12/2026 — corrections E2-B R01 à R04 compositeur et dictée
 +
- E1 ACCEPTED AND INTEGRATED. E2-A INITIAL FINISHES ACCEPTED BY MORRIS. E2-A DISPLAY REVIEW PERFORMED BY MORRIS. Candidat E2A-ZR `70b6c49aed85639ec5e5c28944381efbca7af7ee`, arbre web `93f08bea15d22ac7fdb9fe11e19e9677cb3ba6a3`. DEV `http://127.0.0.1:3100` build `MqJvL0_MYT58GVNivam1Z`. RECETTE `http://127.0.0.1:3200` build `5fmWmG7ptcnCUP3NQx5Yd`, worktree `sfia-wt-recette-70b6c49ae`. Schéma 035. Compteurs RECETTE 39/211/10/1344 conservés. Sauvegarde `recette-pre-ml5-e2a-zr-20261229T142224Z.dump` SHA-256 `4b02a5ddd011afffe71b9d6ab33d8b07a16ef41b8adc92f2b6b987ebd2cfb32b`, restore isolé vérifié. CI 66/66, navigateur 13/13. Journal empilé défilable jusqu’au bas du détail sans Agrandir. Bandeau Sources Git opaque et stable pendant le défilement. Recette ciblée Morris pending. E2A-ZR01 / ZR02 DELIVERED. E2-A NOT FINALLY ACCEPTED. E2 NOT ACCEPTED. E2-B NOT STARTED. NO MERGE FOR E2-A. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
- ## ÉTAT PRÉCÉDENT — 29/12/2026 — finalisation E2-A-05 zoom, responsive et défilements
+ E1 ACCEPTED AND INTEGRATED. E2-A ACCEPTED BY MORRIS. E2-A NOT MERGED. Candidat correctif E2-B `f93ed3b7cca32c4311e272874f472b9589aac231`, arbre web `2aa590ee6a6bb8ca3750814dac6947c6e6cda0ac`. DEV `http://127.0.0.1:3100` build `MMEC-3sGuzT8Y9OrwEKys`. RECETTE `http://127.0.0.1:3200` build `Uqa-MXZIU0DCRd3_2C96r`, worktree `sfia-wt-recette-f93ed3b7c`. Schéma 035. Compteurs RECETTE 39/211/10/1346 conservés, état réel avant bascule. Sauvegarde `recette-pre-ml5-e2b-r-20261229T153419Z.dump` SHA-256 `84191307c83727d3ba66ebb2b9551268f59e57f225c67be9f27de56ac92b0f46`, restore isolé vérifié. CI 66/66, navigateur CI 13/13, smoke DEV 2/2. R01 : le compositeur classique reprend sa hauteur après retour depuis la dictée. R02 : l'envoi direct rend le compositeur textuel sans attendre Nora. R03 : un drainage audio incomplet interdit l'envoi automatique. R04 : configuration `gpt-live-transcribe` / délai `medium` conservée ; comparaison LIVE pending, faute de GO spécifique. Recette Morris pending. Essai microphone réel restant pour Morris. E2-B CORRECTIVE CANDIDATE DELIVERED. E2 NOT FINALLY ACCEPTED. E3 NOT STARTED. NO MERGE FOR E2. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 diff --git a/projects/sfia-studio-next/ux-ui/composer-dictation-visual-contract-20261127.md b/projects/sfia-studio-next/ux-ui/composer-dictation-visual-contract-20261127.md
-index fc34559f1..d020db86a 100644
+index d020db86a..eeb2071ee 100644
 --- a/projects/sfia-studio-next/ux-ui/composer-dictation-visual-contract-20261127.md
 +++ b/projects/sfia-studio-next/ux-ui/composer-dictation-visual-contract-20261127.md
-@@ -86,6 +86,13 @@ Le contrat du 27/11 reste applicable, sauf les évolutions arbitrées :
- - garde d'intention unique contre double clic et courses Arrêter / Envoyer / Annuler ;
- - états dégradés honnêtes, sans envoi automatique d'un texte provisoire.
+@@ -93,6 +93,12 @@ Le contrat du 27/11 reste applicable, sauf les évolutions arbitrées :
+ - Une perte, un refus ou une interruption du dernier segment audio pendant le drainage interdit l'envoi automatique. Le texte récupérable et les corrections du Pilote restent disponibles.
+ - La configuration de transcription demandée reste `gpt-live-transcribe`, français, PCM16 24 kHz, délai `medium`, tant qu'une comparaison LIVE mesurée n'a pas établi un meilleur réglage.
 
-+## Amendement E2-B corrections — 29/12/2026
++## Amendement E2-B qualité — 29/12/2026
 +
-+- Après Arrêter, le compositeur classique redevient visible puis reprend la hauteur réelle du texte final, avec le même plafond et le même défilement interne que la saisie clavier.
-+- Après Envoyer direct admissible, le compositeur revient à l'état textuel sans attendre la fin du tour Nora. Le verrou `busy` reste effectif. Un refus d'admission restaure le brouillon et les pièces par le chemin canonique.
-+- Une perte, un refus ou une interruption du dernier segment audio pendant le drainage interdit l'envoi automatique. Le texte récupérable et les corrections du Pilote restent disponibles.
-+- La configuration de transcription demandée reste `gpt-live-transcribe`, français, PCM16 24 kHz, délai `medium`, tant qu'une comparaison LIVE mesurée n'a pas établi un meilleur réglage.
++- Comparaison LIVE DEV sur corpus synthétique non confidentiel : le délai `high` et le commit unique à la finalisation améliorent la fidélité par rapport au délai `medium` et aux commits périodiques de 2 s.
++- L'affichage intermédiaire peut rester différé. La finalisation observée reste de l'ordre d'une seconde après l'arrêt sur ce corpus.
++- Aucun second LLM. Aucune reformulation. Les limites restantes portent notamment sur les noms propres, acronymes et nombres dictés, et sur l'absence d'essai microphone humain.
 +
  ## Hors scope
 
--Pas de panneau flottant, pas de TTS, pas de nouvelle route.
-\ No newline at end of file
-+Pas de panneau flottant, pas de TTS, pas de nouvelle route.
-diff --git a/projects/sfia-studio-next/web/src/components/figma/ComposerDictationControl.tsx b/projects/sfia-studio-next/web/src/components/figma/ComposerDictationControl.tsx
-index 60676cbf1..14f5a8328 100644
---- a/projects/sfia-studio-next/web/src/components/figma/ComposerDictationControl.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/ComposerDictationControl.tsx
-@@ -40,6 +40,9 @@ export function applyComposerFieldBox(
-   preserveSelection = true,
- ): void {
-   if (!el || typeof window === "undefined") return;
-+  // A hidden field reports a zero scroll height. Measuring it would lock the
-+  // classic composer at one line after dictation returns the final text.
-+  if (el.hidden) return;
-   const start = el.selectionStart;
-   const end = el.selectionEnd;
-   const scroll = el.scrollTop;
-@@ -115,6 +118,30 @@ export function canAutoSendFinalizedDictation(input: {
-   return Boolean(input.draft.trim()) || input.hasAdmissibleAttachments;
- }
+ Pas de panneau flottant, pas de TTS, pas de nouvelle route.
+diff --git a/projects/sfia-studio-next/web/next.config.ts b/projects/sfia-studio-next/web/next.config.ts
+index 29db28bfe..006bb9445 100644
+--- a/projects/sfia-studio-next/web/next.config.ts
++++ b/projects/sfia-studio-next/web/next.config.ts
+@@ -20,8 +20,10 @@ const nextConfig: NextConfig = {
+    * Keep @cursor/sdk external — Turbopack otherwise tries to load
+    * `*.js.LICENSE.txt` as modules ("Unknown module type") and breaks
+    * realization/attempts routes on surface=execution.
++   * Keep ws external so Next does not replace optional bufferutil with an
++   * empty chunk that makes dictation frames throw `mask is not a function`.
+    */
+-  serverExternalPackages: ["@cursor/sdk", "pdfjs-dist"],
++  serverExternalPackages: ["@cursor/sdk", "pdfjs-dist", "ws"],
+ };
 
-+/** Drain is complete only when every expected audio segment was acknowledged. */
-+export function dictationDrainAdmitsFinalize(input: {
-+  uploadFailed: boolean;
-+  expectedSeq: number;
-+  lastAckedSeq: number;
-+}): boolean {
-+  if (input.uploadFailed) return false;
-+  if (input.expectedSeq <= 0) return input.lastAckedSeq < 0;
-+  return input.lastAckedSeq === input.expectedSeq - 1;
-+}
-+
-+/** A server finalize success cannot hide a lost, refused or interrupted last segment. */
-+export function dictationFinalizeAdmission(input: {
-+  drainOk: boolean;
-+  finalizeOk: boolean;
-+  partial: boolean;
-+  aborted: boolean;
-+}): { ok: boolean; partial: boolean } {
-+  if (input.aborted || !input.drainOk || !input.finalizeOk || input.partial) {
-+    return { ok: false, partial: true };
-+  }
-+  return { ok: true, partial: false };
-+}
-+
- export type ComposerDictationControlProps = {
-   projectId?: string;
-   preparationId?: string;
-@@ -340,6 +367,8 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-   const captureStoppedRef = useRef(false);
-
-   const seqRef = useRef(0);
-+  const lastAckedSeqRef = useRef(-1);
-+  const uploadFailedRef = useRef(false);
-   const uploadChainRef = useRef(Promise.resolve());
-   const pendingUploadsRef = useRef(0);
-   /** Bumps on cancel/unmount so late async starts cannot re-enter listening. */
-@@ -432,7 +461,6 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-   );
-
-   const stopMedia = useCallback(() => {
--    captureStoppedRef.current = true;
-     if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-     rafRef.current = null;
-     try {
-@@ -441,6 +469,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-       /* */
-     }
-     processorRef.current = null;
-+    captureStoppedRef.current = true;
-     try {
-       analyserRef.current?.disconnect();
-     } catch {
-@@ -494,6 +523,11 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-
-   const drainUploads = useCallback(async () => {
-     await uploadChainRef.current;
-+    return dictationDrainAdmitsFinalize({
-+      uploadFailed: uploadFailedRef.current,
-+      expectedSeq: seqRef.current,
-+      lastAckedSeq: lastAckedSeqRef.current,
-+    });
-   }, []);
-
-   const enqueueAudio = useCallback(
-@@ -503,6 +537,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-
-       if (pendingUploadsRef.current >= AUDIO_QUEUE_MAX) {
-         pendingUploadsRef.current = 0;
-+        uploadFailedRef.current = true;
-         uploadChainRef.current = Promise.resolve();
-         failCapture("File audio saturé — dictée interrompue");
-         stopMedia();
-@@ -535,19 +570,27 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-               },
-             );
-             if (!res.ok) {
--              failCapture("Envoi audio refusé");
--              stopMedia();
--              const badSid = sessionIdRef.current;
--              if (badSid) {
--                await fetch(`${apiBase}/sessions/${encodeURIComponent(badSid)}/cancel`, {
--                  method: "POST",
--                }).catch(() => undefined);
--                sessionIdRef.current = null;
-+              uploadFailedRef.current = true;
-+              if (!captureStoppedRef.current) {
-+                failCapture("Envoi audio refusé");
-+                stopMedia();
-+                const badSid = sessionIdRef.current;
-+                if (badSid) {
-+                  await fetch(`${apiBase}/sessions/${encodeURIComponent(badSid)}/cancel`, {
-+                    method: "POST",
-+                  }).catch(() => undefined);
-+                  sessionIdRef.current = null;
-+                }
-               }
-+            } else {
-+              lastAckedSeqRef.current = Math.max(lastAckedSeqRef.current, seq);
-             }
-           } catch {
--            failCapture("Envoi audio interrompu");
--            stopMedia();
-+            uploadFailedRef.current = true;
-+            if (!captureStoppedRef.current) {
-+              failCapture("Envoi audio interrompu");
-+              stopMedia();
-+            }
-           } finally {
-             pendingUploadsRef.current = Math.max(0, pendingUploadsRef.current - 1);
-           }
-@@ -584,6 +627,8 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-     setBaselineSnapshot(props.draft);
-     captureStoppedRef.current = false;
-     seqRef.current = 0;
-+    lastAckedSeqRef.current = -1;
-+    uploadFailedRef.current = false;
-     uploadChainRef.current = Promise.resolve();
-     pendingUploadsRef.current = 0;
-     sessionStartRef.current = null;
-@@ -841,10 +886,9 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-     const sid = sessionIdRef.current;
-     if (!sid || !apiBase) return null;
-     const gen = generationRef.current;
--    captureStoppedRef.current = true;
-     stopMedia();
-     try {
--      await drainUploads();
-+      const drainOk = await drainUploads();
-       if (generationRef.current !== gen) {
-         return { draft: baselineRef.current, partial: true, ok: false, aborted: true };
-       }
-@@ -868,12 +912,19 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-         previousProvider: providerTextRef.current,
-         serverTranscript: typeof body.transcript === "string" ? body.transcript : null,
-         edited: editorRef.current?.value ?? editedTextRef.current,
--        serverPartial: Boolean(body.partial) || !body.ok,
-+        serverPartial: Boolean(body.partial) || !body.ok || !drainOk,
-         unrecovered: unrecoveredRef.current,
-       });
-       props.onDraft(outcome.draft);
--      const complete = Boolean(res.ok && body.ok && !outcome.partial);
--      if (!res.ok || !body.ok) {
-+      const admitted = dictationFinalizeAdmission({
-+        drainOk,
-+        finalizeOk: Boolean(res.ok && body.ok),
-+        partial: outcome.partial,
-+        aborted: false,
-+      });
-+      if (!drainOk) {
-+        setError("Dernier segment audio non transmis — le texte récupérable est conservé, sans envoi automatique");
-+      } else if (!res.ok || !body.ok) {
-         setError(
-           dictationClientErrorMessage({
-             code: body.code,
-@@ -894,7 +945,12 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-       } else {
-         setError(null);
-       }
--      return { draft: outcome.draft, partial: outcome.partial, ok: complete, aborted: false };
-+      return {
-+        draft: outcome.draft,
-+        partial: admitted.partial,
-+        ok: admitted.ok,
-+        aborted: false,
-+      };
-     } catch {
-       if (generationRef.current !== gen) {
-         return { draft: baselineRef.current, partial: true, ok: false, aborted: true };
-@@ -961,8 +1017,12 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
-       return;
-     }
-     try {
--      await props.onSendFinalized(outcome.draft);
--    } finally {
-+      // Release the dictation shell as soon as the canonical send path has been
-+      // handed the final draft. Nora's cognitive turn continues under busy lock.
-+      const handoff = Promise.resolve(props.onSendFinalized(outcome.draft));
-+      if (generationRef.current === gen) releaseSessionUi();
-+      await handoff;
-+    } catch {
-       if (generationRef.current === gen) releaseSessionUi();
-       else intentLockRef.current = false;
-     }
-diff --git a/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx b/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
-index 0fd3a3994..9929c7ea7 100644
---- a/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
-@@ -87,8 +87,18 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
-     window.matchMedia("(max-width: 700px)").matches;
-
-   useEffect(() => {
--    applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
--  }, [props.draft]);
-+    if (dictationActive) return;
-+    const apply = () => {
-+      applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
-+    };
-+    apply();
-+    const frame = window.requestAnimationFrame(apply);
-+    window.addEventListener("resize", apply);
-+    return () => {
-+      window.cancelAnimationFrame(frame);
-+      window.removeEventListener("resize", apply);
-+    };
-+  }, [props.draft, dictationActive]);
-
-   useEffect(() => {
-     const sync = () => {
-@@ -254,9 +264,11 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
-       hasAdmissibleAttachments={
-         hasDossier || stagedUploads.length > 0 || referencedSources.length > 0
-       }
--      onSendFinalized={async (finalDraft) => {
-+      onSendFinalized={(finalDraft) => {
-         props.onDraft(finalDraft);
--        await emitSend(finalDraft);
-+        // Hand the canonical send path the final text immediately. Dictation UI
-+        // must not wait for Nora's cognitive turn; admission recovery stays in emitSend.
-+        void emitSend(finalDraft);
-       }}
-     />
-   ) : null;
+ export default nextConfig;
 diff --git a/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-session.ts b/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-session.ts
-index d27c02571..172991b62 100644
+index 172991b62..a65e48e3b 100644
 --- a/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-session.ts
 +++ b/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-session.ts
-@@ -619,6 +619,13 @@ function acknowledgedTranscriptionConfig(
-   ) {
-     return { ok: false };
-   }
-+  if (
-+    transcription &&
-+    transcription.delay != null &&
-+    String(transcription.delay) !== DICTATION_TRANSCRIPTION_DELAY
-+  ) {
-+    return { ok: false };
-+  }
-   if (
-     input &&
-     Object.prototype.hasOwnProperty.call(input, "turn_detection") &&
-diff --git a/projects/sfia-studio-next/web/tests/unit/ml3-composer-dictation-finish.test.ts b/projects/sfia-studio-next/web/tests/unit/ml3-composer-dictation-finish.test.ts
-index 2ec2c4a7c..3512d8313 100644
---- a/projects/sfia-studio-next/web/tests/unit/ml3-composer-dictation-finish.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/ml3-composer-dictation-finish.test.ts
-@@ -3,6 +3,8 @@ import { reconcileProviderUpdate } from "@/domains/conversation/composer-dictati
- import {
-   canAutoSendFinalizedDictation,
-   composerFieldBox,
-+  dictationDrainAdmitsFinalize,
-+  dictationFinalizeAdmission,
-   dictationToggleIcon,
-   holdWaveLevel,
-   pushWaveSample,
-@@ -115,6 +117,45 @@ describe("dictation transcription toggle and direct send gate", () => {
-       }),
-     ).toBe(false);
-   });
-+
-+  it("refuses automatic send when the last audio segment was lost during drain", () => {
-+    expect(
-+      dictationDrainAdmitsFinalize({
-+        uploadFailed: true,
-+        expectedSeq: 4,
-+        lastAckedSeq: 2,
-+      }),
-+    ).toBe(false);
-+    expect(
-+      dictationDrainAdmitsFinalize({
-+        uploadFailed: false,
-+        expectedSeq: 4,
-+        lastAckedSeq: 2,
-+      }),
-+    ).toBe(false);
-+    expect(
-+      dictationDrainAdmitsFinalize({
-+        uploadFailed: false,
-+        expectedSeq: 4,
-+        lastAckedSeq: 3,
-+      }),
-+    ).toBe(true);
-+    const admitted = dictationFinalizeAdmission({
-+      drainOk: false,
-+      finalizeOk: true,
-+      partial: false,
-+      aborted: false,
-+    });
-+    expect(admitted).toEqual({ ok: false, partial: true });
-+    expect(
-+      canAutoSendFinalizedDictation({
-+        ok: admitted.ok,
-+        partial: admitted.partial,
-+        draft: "Texte récupérable après perte du dernier segment",
-+        hasAdmissibleAttachments: false,
-+      }),
-+    ).toBe(false);
-+  });
- });
+@@ -108,6 +108,10 @@ export type DictationSessionRecord = {
+   commitsAwaitingAck: number;
+   /** Bytes buffered since last provider commit while listening. */
+   pcmBytesSinceLastCommit: number;
++  /** True when a Studio-accepted chunk was not attested as handed to the transport. */
++  audioTransmitFailed: boolean;
++  /** Partial outcome of the last completed finalization. A second read must keep this value. */
++  lastFinalizePartial: boolean;
+   finopsPersistFailed: boolean;
+   emissionMode: "live" | "substituted";
+   effectClass: "provider_live" | "substituted";
+@@ -121,8 +125,12 @@ const sessions = new Map<string, DictationSessionRecord>();
+ const TERMINAL_GC_MS = 2 * 60 * 1000;
+ const SESSION_GC_INTERVAL_MS = 5_000;
+ const SESSION_OPEN_TIMEOUT_MS = 10_000;
+-/** ~2s mono PCM16 @ 24 kHz — periodic commit while listening. */
+-const DEFAULT_AUTO_COMMIT_PCM_BYTES = 96_000;
++/**
++ * Live dictation commits at finalize only. Periodic 2 s commits cut words and
++ * degraded fidelity in the 2026-12-29 LIVE comparison. An env override remains
++ * available for bounded experiments. Fixture auto-transcript still commits early.
++ */
++const DEFAULT_AUTO_COMMIT_PCM_BYTES = Number.MAX_SAFE_INTEGER;
 
- describe("dictation correction still wins", () => {
+ function autoCommitPcmBytes(env: NodeJS.ProcessEnv = process.env): number {
+   const raw = (env.SFIA_DICTATION_AUTO_COMMIT_PCM_BYTES || "").trim();
+@@ -431,6 +439,8 @@ export async function createDictationSession(input: {
+     awaitingFinalItemIds: new Set(),
+     commitsAwaitingAck: 0,
+     pcmBytesSinceLastCommit: 0,
++    audioTransmitFailed: false,
++    lastFinalizePartial: false,
+     finopsPersistFailed: false,
+     emissionMode: admission.mode,
+     effectClass: admission.effectClass,
+@@ -756,6 +766,10 @@ function maybeCompleteFinalization(session: DictationSessionRecord): void {
+   if (session.pcmBytesSinceLastCommit > 0) {
+     return;
+   }
++  if (session.audioTransmitFailed || session.pcmBytesSent < session.pcmBytes) {
++    completeFinalization(session, { partial: true });
++    return;
++  }
+   completeFinalization(session, { partial: false });
+ }
+
+@@ -783,7 +797,7 @@ function sendAudioCommit(
+   }
+   try {
+     const sent = session.transport.send({ type: "input_audio_buffer.commit" });
+-    if (sent === false) return false;
++    if (sent !== true) return false;
+     session.commitsAwaitingAck += 1;
+     session.pcmBytesSinceLastCommit = 0;
+     return true;
+@@ -805,9 +819,12 @@ function completeFinalization(
+     input.partial ||
+     !hasFinal ||
+     session.commitsAwaitingAck > 0 ||
+-    session.pcmBytesSinceLastCommit > 0;
++    session.pcmBytesSinceLastCommit > 0 ||
++    session.audioTransmitFailed ||
++    session.pcmBytesSent < session.pcmBytes;
+   const mergeMode = partial ? "partial" : "finalize";
+   session.status = "completed";
++  session.lastFinalizePartial = partial;
+   const merged = mergeDictationIntoDraft(session.draft, mergeMode);
+   emit(session, {
+     type: "session.finalized",
+@@ -863,7 +880,14 @@ export function appendDictationAudio(input: {
+     type: "input_audio_buffer.append",
+     audio: input.pcmBase64,
+   });
+-  if (sent === true) session.pcmBytesSent += raw.length;
++  if (sent !== true) {
++    session.audioTransmitFailed = true;
++    return {
++      ok: false,
++      code: sent === false ? "TRANSPORT_SEND_FAILED" : "TRANSPORT_SEND_UNCERTAIN",
++    };
++  }
++  session.pcmBytesSent += raw.length;
+   session.pcmBytesSinceLastCommit += raw.length;
+   if (session.pcmBytesSinceLastCommit >= autoCommitPcmBytes()) {
+     sendAudioCommit(session);
+@@ -898,19 +922,20 @@ export async function finalizeDictationSession(input: {
+     return { ok: false, code: "FORBIDDEN" };
+   }
+   if (isTerminalStatus(session.status)) {
++    const partial =
++      session.status !== "completed" ||
++      session.lastFinalizePartial ||
++      session.audioTransmitFailed ||
++      session.pcmBytesSent < session.pcmBytes;
+     const mergeMode =
+-      session.status === "cancelled"
+-        ? "cancel"
+-        : session.status === "completed"
+-          ? "finalize"
+-          : "partial";
++      session.status === "cancelled" ? "cancel" : partial ? "partial" : "finalize";
+     const merged = mergeDictationIntoDraft(session.draft, mergeMode);
+     return {
+       ok: session.status === "completed",
+       code: session.status.toUpperCase(),
+       draft: merged.draft,
+       transcript: merged.transcript,
+-      partial: mergeMode === "partial",
++      partial,
+     } as
+       | { ok: true; draft: string; transcript: string; partial: boolean }
+       | { ok: false; code: string; draft: string };
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-transport-fixture.ts b/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-transport-fixture.ts
+index 98d58de50..67bdbd00f 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-transport-fixture.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-transport-fixture.ts
+@@ -116,6 +116,7 @@ export function createFixtureRealtimeTransport(sessionId: string): RealtimeTrans
+           queueMicrotask(emitCommitted);
+         }
+       }
++      return true;
+     },
+     close: () => {
+       // Keep handle for DEV fixture-push (late events after cancel — C03).
+diff --git a/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-types.ts b/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-types.ts
+index 6bf2fab65..927b85f53 100644
+--- a/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-types.ts
++++ b/projects/sfia-studio-next/web/src/domains/conversation/composer-dictation-types.ts
+@@ -112,5 +112,5 @@ export const DICTATION_TRANSCRIPTION_KEYWORDS = [
+   "Pilote",
+ ] as const;
+
+-/** Balanced latency. Not raised to high without a measured comparison. */
+-export const DICTATION_TRANSCRIPTION_DELAY = "medium";
++/** Quality-first delay retained after the 2026-12-29 LIVE comparison. */
++export const DICTATION_TRANSCRIPTION_DELAY = "high";
 diff --git a/projects/sfia-studio-next/web/tests/unit/ml3-composer-dictation-session.test.ts b/projects/sfia-studio-next/web/tests/unit/ml3-composer-dictation-session.test.ts
-index 60bfaf984..241cec35a 100644
+index 241cec35a..c14d08d50 100644
 --- a/projects/sfia-studio-next/web/tests/unit/ml3-composer-dictation-session.test.ts
 +++ b/projects/sfia-studio-next/web/tests/unit/ml3-composer-dictation-session.test.ts
-@@ -1592,6 +1592,50 @@ describe("dictation provider contact", () => {
-     expect(created.code).toBe("SESSION_CONFIGURATION_MISMATCH");
-   });
-
-+  it("rejects a session.updated whose attested delay differs from the requested delay", async () => {
-+    let handler: ((event: Record<string, unknown>) => void) | null = null;
-+    const created = await createDictationSession({
-+      pilotId: "pilot-delay-mismatch",
-+      projectId: "proj-delay-mismatch",
-+      conversationKey: "proj-delay-mismatch",
-+      baselineDraft: "",
-+      env: liveDictationEnv(),
-+      transportFactory: async () => ({
-+        send: (payload) => {
-+          if (payload.type === "session.update") {
-+            queueMicrotask(() =>
-+              handler?.({
-+                type: "session.updated",
-+                session: {
-+                  type: "transcription",
-+                  audio: {
-+                    input: {
-+                      format: { type: "audio/pcm", rate: 24000 },
-+                      transcription: {
-+                        model: "gpt-live-transcribe",
-+                        languages: ["fr"],
-+                        delay: "low",
-+                      },
-+                      turn_detection: null,
-+                    },
-+                  },
-+                },
-+              }),
-+            );
-+          }
-+          return true;
-+        },
-+        close: () => undefined,
-+        onEvent: (next) => {
-+          handler = next;
-+        },
-+      }),
-+    });
-+    expect(created.ok).toBe(false);
-+    if (created.ok) return;
-+    expect(created.code).toBe("SESSION_CONFIGURATION_MISMATCH");
-+  });
-+
-   it("accepts session.updated only when it matches the requested transcription", async () => {
-     let handler: ((event: Record<string, unknown>) => void) | null = null;
+@@ -67,6 +67,7 @@ function delayedCommitTransport(delayMs = 75): {
+             });
+           }, delayMs);
+         }
++        return true;
+       },
+       close: () => undefined,
+       onEvent: (h) => {
+@@ -105,6 +106,7 @@ function mockTransport(): {
+             });
+           });
+         }
++        return true;
+       },
+       close: () => undefined,
+       onEvent: (h) => {
+@@ -770,8 +772,8 @@ describe("ml3 composer dictation session (substituted transport)", () => {
+     // Override commit ack: deliberate silence so finalize times out as partial.
+     const baseSend = mock.transport.send;
+     mock.transport.send = (p) => {
+-      if (p.type === "input_audio_buffer.commit") return;
+-      baseSend(p);
++      if (p.type === "input_audio_buffer.commit") return false;
++      return baseSend(p);
+     };
      const created = await createDictationSession({
-diff --git a/projects/sfia-studio-next/web/tests/unit/nora-shared-composer.test.ts b/projects/sfia-studio-next/web/tests/unit/nora-shared-composer.test.ts
-index b15853506..dfe6eaccf 100644
---- a/projects/sfia-studio-next/web/tests/unit/nora-shared-composer.test.ts
-+++ b/projects/sfia-studio-next/web/tests/unit/nora-shared-composer.test.ts
-@@ -206,4 +206,21 @@ describe("NoraSharedComposer C.1 consolidation", () => {
-       /onChange: \(e: ChangeEvent<HTMLTextAreaElement>\) => \{\s*if \(composerLocked \|\| dictationActive\) return;/,
-     );
+       pilotId: "pilot-1",
+@@ -816,7 +818,7 @@ describe("ml3 composer dictation session (substituted transport)", () => {
+       if (p.type === "input_audio_buffer.commit" && finalizePhase) {
+         throw new Error("commit refused");
+       }
+-      baseSend(p);
++      return baseSend(p);
+     };
+     const created = await createDictationSession({
+       pilotId: "pilot-1",
+@@ -1034,6 +1036,7 @@ describe("ml3 composer dictation session (substituted transport)", () => {
+             });
+           }, 40);
+         }
++        return true;
+       },
+       close: () => undefined,
+       onEvent: (h) => {
+@@ -1143,7 +1146,7 @@ describe("GA transcription transport", () => {
+     expect(update.session.audio.input.transcription.model).toBe("gpt-live-transcribe");
+     expect(update.session.audio.input.transcription.languages).toEqual(["fr"]);
+     expect(update.session.audio.input.transcription.language).toBeUndefined();
+-    expect(update.session.audio.input.transcription.delay).toBe("medium");
++    expect(update.session.audio.input.transcription.delay).toBe("high");
+     expect(update.session.audio.input.transcription.prompt).toMatch(/français/);
+     expect(update.session.audio.input.transcription.prompt).not.toMatch(/reformul/i);
+     expect(update.session.audio.input.transcription.keywords).toEqual(
+@@ -1894,4 +1897,91 @@ describe("dictation provider contact", () => {
+     expect(input?.estimatedCostUsd).toBeNull();
+     expect(input?.limits).toContain("HTTP_ATTEMPT_CORRELATION_ONLY");
    });
--});
-\ No newline at end of file
 +
-+  it("remeasures the classic field after dictation returns it to view", () => {
-+    const src = readFileSync(join(root, "NoraSharedComposer.tsx"), "utf8");
-+    expect(src).toMatch(/if \(dictationActive\) return;/);
-+    expect(src).toMatch(/\[props\.draft, dictationActive\]/);
-+    expect(src).toMatch(/requestAnimationFrame\(apply\)/);
++  it("refuses Studio audio ACK when provider send is not attested", async () => {
++    process.env.SFIA_COMPOSER_DICTATION = "1";
++    process.env.STUDIO_LANE = "DEV";
++    const mock = mockTransport();
++    const created = await createDictationSession({
++      pilotId: "pilot-send-fail",
++      projectId: "proj-send-fail",
++      conversationKey: "proj-send-fail",
++      baselineDraft: "Base",
++      transportFactory: async () => mock.transport,
++      limits: { finalizeTimeoutMs: 80 },
++    });
++    expect(created.ok).toBe(true);
++    if (!created.ok) return;
++    const sid = created.session.sessionId;
++    const pcm = Buffer.alloc(320, 1).toString("base64");
++    expect(
++      appendDictationAudio({
++        sessionId: sid,
++        pilotId: "pilot-send-fail",
++        projectId: "proj-send-fail",
++        pcmBase64: pcm,
++        seq: 0,
++      }).ok,
++    ).toBe(true);
++    mock.transport.send = () => false;
++    const refused = appendDictationAudio({
++      sessionId: sid,
++      pilotId: "pilot-send-fail",
++      projectId: "proj-send-fail",
++      pcmBase64: pcm,
++      seq: 1,
++    });
++    expect(refused).toEqual({ ok: false, code: "TRANSPORT_SEND_FAILED" });
++    expect(created.session.pcmBytes).toBe(640);
++    expect(created.session.pcmBytesSent).toBe(320);
++    expect(created.session.audioTransmitFailed).toBe(true);
++    mock.push({
++      type: "conversation.item.input_audio_transcription.completed",
++      item_id: "item_partial",
++      transcript: "texte récupérable",
++    });
++    const fin = await finalizeDictationSession({
++      sessionId: sid,
++      pilotId: "pilot-send-fail",
++      projectId: "proj-send-fail",
++    });
++    expect(fin.ok).toBe(true);
++    if (!fin.ok) return;
++    expect(fin.partial).toBe(true);
++    expect(fin.transcript).toContain("texte récupérable");
++    const again = await finalizeDictationSession({
++      sessionId: sid,
++      pilotId: "pilot-send-fail",
++      projectId: "proj-send-fail",
++    });
++    expect(again.ok).toBe(true);
++    if (!again.ok) return;
++    expect(again.partial).toBe(true);
 +  });
 +
-+  it("hands direct dictation send to the canonical path without waiting for Nora", () => {
-+    const src = readFileSync(join(root, "NoraSharedComposer.tsx"), "utf8");
-+    expect(src).toMatch(/void emitSend\(finalDraft\)/);
-+    expect(src).not.toMatch(/await emitSend\(finalDraft\)/);
-+    const control = readFileSync(join(root, "ComposerDictationControl.tsx"), "utf8");
-+    expect(control).toMatch(/releaseSessionUi\(\);\s*await handoff;/);
-+    expect(control).toMatch(/dictationDrainAdmitsFinalize/);
-+    expect(control).toMatch(/Dernier segment audio non transmis/);
++  it("treats an unattested provider send as uncertain, not as success", async () => {
++    process.env.SFIA_COMPOSER_DICTATION = "1";
++    process.env.STUDIO_LANE = "DEV";
++    const mock = mockTransport();
++    const created = await createDictationSession({
++      pilotId: "pilot-send-void",
++      projectId: "proj-send-void",
++      conversationKey: "proj-send-void",
++      baselineDraft: "",
++      transportFactory: async () => mock.transport,
++    });
++    expect(created.ok).toBe(true);
++    if (!created.ok) return;
++    mock.transport.send = () => undefined;
++    const refused = appendDictationAudio({
++      sessionId: created.session.sessionId,
++      pilotId: "pilot-send-void",
++      projectId: "proj-send-void",
++      pcmBase64: Buffer.alloc(320, 1).toString("base64"),
++      seq: 0,
++    });
++    expect(refused).toEqual({ ok: false, code: "TRANSPORT_SEND_UNCERTAIN" });
++    expect(created.session.pcmBytesSent).toBe(0);
++    expect(created.session.audioTransmitFailed).toBe(true);
 +  });
-+});
+ });
 ```
-
-## Résultats comparatifs de transcription
-
-Corpus préparé, non confidentiel, sans audio persisté dans le produit. Transcriptions de référence établies avant tout essai. Aucun essai LIVE exécuté.
-
-| Id | Référence | Type |
-| --- | --- | --- |
-| C1 | Nora, ouvre le cadrage. | phrase courte |
-| C2 | Peux-tu relire le journal du projet et me dire quels points restent ouverts avant le prochain cycle ? | phrase longue |
-| C3 | Le schéma PostgreSQL est en version 035, le handshake Realtime reste côté Studio. | vocabulaire technique |
-| C4 | Bon alors euh, on va d'abord vérifier le brouillon, puis ensuite on envoie, d'accord ? | oral naturel, hésitation |
-| C5 | Studio Next, Nora, Cursor, FinOps, macro-lot, Pilote. | termes SFIA |
-
-Configuration précédente = configuration retenue :
-
-- modèle demandé : `gpt-live-transcribe`
-- modèle appliqué : UNVERIFIED hors session LIVE
-- paramètres demandés : `languages=["fr"]`, PCM16 24 kHz, `delay=medium`, prompt générique, keywords SFIA, `turn_detection=null`, commit ~2 s
-- paramètres attestés en LIVE : PENDING
-- WER, omissions, substitutions, insertions : NOT PROVEN
-- latence d'apparition et de finalisation : NOT PROVEN
-- coût : NOT PROVEN
-
-Limite : sans GO LIVE, aucune conclusion de fidélité n'est tirée. R04 n'est pas déclaré résolu.
-
-## Preuves de concurrence et d'admission
-
-- DETERMINISTIC PROVEN : drainage incomplet refuse l'envoi automatique même si le serveur de finalisation répondrait ok
-- DETERMINISTIC PROVEN : `canAutoSendFinalizedDictation` refuse partiel, échec, texte vide
-- DETERMINISTIC PROVEN : `delay` attesté divergent refusé
-- Code : intention unique `intentLockRef` conservée ; Envoyer / Envoyer, Arrêter / Envoyer, Envoyer / Annuler restent gardés par phase et verrou
-- BROWSER PROVEN : compositeur SAS et Travail visibles, hauteur multiligne
-- REAL BOUNDARY PROVEN : non, microphone refusé par le navigateur automatisé
-- END-TO-END REAL PROVEN : non
 
 ## Validations
 
-- TypeScript CI : `tsc -p tsconfig.continuous-integration.json` OK
-- Tests ciblés dictée : 89/89
-- CI canonique : 66/66, navigateur CI 13/13, `LOCAL_CI_QUALIFICATION_COMPLETE`
-- Smoke navigateur DEV : 2/2
-- R01 runtime après correctif : champ Travail 6 lignes, hauteur 108 ; après masquage `scrollHeight=0` ; après réaffichage et resize, hauteur 108
-- SAS : 4 lignes, hauteur 76
-- Microphone DEV : refusé par le navigateur, clavier disponible
-- Captures : `.tmp-sfia-review/captures/e2b-r01-travail-composer-multiline.png`, `e2b-travail-mic-refused.png`, `e2b-sas-composer-multiline.png`
+- Tests ciblés dictée/compositeur : 91/91
+- CI canonique après dernier correctif : 66/66, navigateur 13/13
+- Smoke DEV : 2/2
+- SAS et Travail : compositeurs présents ; SAS multiligne 76 px ; micro automatisé refusé
+- R01/R02/R03 non régressés au niveau déterministe et navigateur borné
+- 14 échecs unitaires historiques hors CI : non rejoués, réserve portée
 
-## Identités DEV et RECETTE
+## Identités
 
-| Champ | DEV | RECETTE |
+| | DEV | RECETTE |
 | --- | --- | --- |
-| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
-| SHA construction | `f93ed3b7cca32c4311e272874f472b9589aac231` | idem |
-| web_tree | `2aa590ee6a6bb8ca3750814dac6947c6e6cda0ac` | idem |
-| build | `MMEC-3sGuzT8Y9OrwEKys` | `Uqa-MXZIU0DCRd3_2C96r` |
-| worktree | `sfia-wt-next-ml5-e2-b` | `sfia-wt-recette-f93ed3b7c` |
+| build | `8inVO95or4bKmogw7WiAZ` | `XHJAHUWlgYOFaTrjSfkJp` |
+| worktree | `sfia-wt-next-ml5-e2-b` | `sfia-wt-recette-3388b5789` |
 | login | 200 | 200 |
 
-## Sauvegarde et rollback
-
-- Dump : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e2b-r-20261229T153419Z.dump`
-- SHA-256 : `84191307c83727d3ba66ebb2b9551268f59e57f225c67be9f27de56ac92b0f46`
-- Restore isolé : 39/211/10/1346, 3 GRANT de rôles absents
-- Compteurs après cutover : 39/211/10/1346
-- Rollback : `sfia-wt-recette-454fa98d4`, build `tCVZ_dCS9jYv8wz9XeRpE`
-- Schéma 035, aucune migration
-- Aucun tour métier automatique sur les projets Morris RECETTE
+Sauvegarde `recette-pre-ml5-e2b-quality-20261229T192647Z.dump` SHA-256 `09991c892a00555667235346614a2adc3721d56bab29e6547b70a233bd1199ae`. Restore isolé 39/211/10/1346. Rollback `sfia-wt-recette-f93ed3b7c` build `Uqa-MXZIU0DCRd3_2C96r`.
 
 ## Réserves
 
-- R04 LIVE comparison pending, GO spécifique absent
-- Essai microphone réel restant pour Morris
-- R02 et R03 non prouvés de bout en bout avec micro réel dans ce cycle
-- Cookies same-host portés, non aggravés
-- 14 échecs unitaires historiques hors CI canonique, non rouverts
-- Branche projet non publiée, faute de GO push
-- Recette visuelle Morris décisive
+- Microphone humain et parole naturelle Morris non exercés
+- C9 et références E2-A/E2-B encore fragiles
+- delay attesté UNVERIFIED
+- cookies same-host
+- 14 échecs unitaires historiques
+- C11 = 35 s, pas une dictée de plusieurs minutes
+
+## Recette Morris préparée
+
+M01 dicter un texte long puis Arrêter, vérifier qualité et hauteur.
+M02 corriger une phrase puis reprendre au clavier.
+M03 Envoyer directement, un seul message, compositeur textuel immédiat.
+M04 Annuler avec texte initial, pièce ou référence.
+M05 vocabulaire technique, hésitations, négations.
+M06 mêmes gestes dans le SAS.
 
 ## Décisions Morris attendues
 
-- Recette finale E2-B des corrections compositeur et dictée
-- GO spécifique pour essais OpenAI LIVE R04 en DEV, si la comparaison qualitative doit être exécutée
-- GO spécifique pour publication distante de la branche projet, si souhaitée
-- Décision distincte ultérieure pour intégration E2-A + E2-B
+- Recette finale E2-B
+- Acceptation ou non de la qualité sur sa propre voix
+- Décision distincte ultérieure d'intégration E2
