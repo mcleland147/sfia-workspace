@@ -7,6 +7,7 @@ import {
 import { currentTurnAttestedReads } from "@/domains/conversation/investigation-state";
 import { composeDecisionChoiceText } from "@/domains/knowledge/journal-editorial";
 import { sasPreviewOpenStatements } from "@/domains/preparation/projection";
+import { RECORD_DECISION_PERSIST_MAX } from "@/domains/decisions/service";
 
 const LONG_DECISION =
   "Pour le pilote de Lille, les anciens postes seront conservés et leurs configurations sauvegardées avant le déploiement. En cas d’incident bloquant empêchant un utilisateur de travailler, le responsable support décidera du retour arrière. Celui-ci consistera à remettre en service l’ancien poste, restaurer les applications et les données professionnelles, puis vérifier la reprise effective de l’activité. Le responsable support validera également les résultats du pilote après cinq jours ouvrés d’observation.";
@@ -27,6 +28,13 @@ describe("E1-D integrity of decisions, open points and current-turn reads", () =
     expect(() => durableHumanDecisionStatement("RECORD_DECISION", tooLong)).toThrow(
       /sans le tronquer/,
     );
+  });
+
+  it("keeps an official statement of exactly 2000 characters intact", () => {
+    const exact = `D${"x".repeat(RECORD_DECISION_PERSIST_MAX - 1)}`;
+    expect(exact.length).toBe(RECORD_DECISION_PERSIST_MAX);
+    expect(durableHumanDecisionStatement("RECORD_DECISION", exact)).toBe(exact);
+    expect(durableHumanDecisionStatement("REVISE_DECISION", exact)).toBe(exact);
   });
 
   it("stores a complete open point longer than the former 280-character write compact", () => {
