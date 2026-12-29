@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V0.1 · PROPOSÉ · 29 décembre 2026** · UX-01 V1.2 VALIDÉ · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V1.0 · VALIDÉ (panneau et entrées) · 29 décembre 2026** · UX-01 V1.2 VALIDÉ · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -165,3 +165,8 @@ Version Figma enregistrée `2438419807377587282`. Quatre frames dans le même fi
 | Nouvelle réservation | sombre | [31:595](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=31-595) | `7:279` | `31:746` / `31:712` |
 
 **Gate :** UX-02 V0.1 PROPOSÉ (aucune version UX-02 validée) ; UX-01 V1.2 demeure validée. Examiner la disposition et les deux entrées, puis détailler l'identification du client (fiche existante, nouvelle fiche et ambiguïté). Mobile, thème dynamique, confirmation, acompte conditionnel, autres parcours et contrat visuel restent ouverts. Aucun READY, aucune validation cycle 04. Sources : cadrage, conception §3–6, CA-01/02, architecture DAF-03/05 et validation UX-01 V1.2. Aucun code ni choix technique structurant.
+
+
+## UX-02 · Créer une réservation — V1.0 · VALIDÉ (panneau et entrées)
+
+**Décision Aibō, 29 décembre 2026 :** « Ouais, je valide, ouais. » Validation explicite de la disposition du panneau latéral et des deux états d'entrée (créneau libre prérempli ou bouton Nouvelle réservation). Le jet [V0.1 publié](https://github.com/mcleland147/sfia-workspace/commit/f14adb1eaa64a1bd2f2a0a0249ce157c6a6b59f8) est figé dans l'historique Figma `2438436067591057286`. Dimensions 1440 × 900, quatre frames et thèmes inchangés. Cette première validation UX-02 ne porte pas sur le comportement réel du formulaire, l'identification, la confirmation, les paiements, le mobile ni le cycle 04. R2/R5 inchangées. Prochaine évolution V1.1-b1 : recherche de fiche par téléphone, résultat existant, absence de fiche ou ambiguïté, selon conception §6.

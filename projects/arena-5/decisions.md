@@ -432,3 +432,11 @@ Les identifiants locaux sont conservés comme références historiques. Les date
 - **Preuves / impact :** version Figma `2438419807377587282`, quatre maquettes bureau et captures contrôlées, 12 interactions de navigation relues : entrées et retour Annuler/×, aucun autre contrôle fonctionnel. Pas de test lecteur prototype ni runtime. UI locale réutilisant les thèmes, champs éditables, pas de nouveau choix structurant. [Détails UX-02](04-ux-ui/README.md#ux-02--créer-une-réservation-espace-de-gestion--v01--proposé). Validation de UX-01 non étendue aux interactions. R2/R5 inchangées.
 - **Gate / suite :** V0.1 PROPOSÉ, aucune version validée de UX-02 ; faire valider la disposition et les deux entrées, puis concevoir la recherche/identification client. Aucun READY ni validation du cycle/accord Karim. Mobile, selections, confirmation, concurrence, acompte et autres parcours ouverts.
 - **Périmètre :** seulement README projet, README UX/UI et journal sur `docs/arena-5`, fichier Figma dédié. Contrôle diff/contenus et publication, stop sur divergence ; aucun changement main, PR, merge, code ou Cursor.
+
+
+## UX-02 · V1.0 VALIDÉ — panneau et points d'entrée
+
+- **Date / rôle :** 29 décembre 2026 (Europe/Paris) · Cycle 04 UX/UI · Standard · Aibō pilote, ChatGPT mentor/documente. HEAD `f14adb1eaa64a1bd2f2a0a0249ce157c6a6b59f8`, main `849d08b26267a615c0f2a285fbb4fd4948cf3dbc` contrôlés, routage/template consultés.
+- **Décision :** validation du panneau et des deux points d'entrée explicitement par Aibō. Figma `2438436067591057286`, quatre maquettes, pas de changement visuel ; première validation UX-02 V1.0. Dernière validation UX-01 V1.2 inchangée.
+- **Portée :** pas de validation de l'identification client, de la création réelle, des paiements, du mobile, du lecteur de prototype ou du cycle 04 ; R2/R5 et droits inchangés. Suite V1.1-b1 : recherche par numéro, confirmation identité, fiche existante/nouvelle/ambiguë.
+- **Périmètre :** documentation Arena Five uniquement, branche dédiée et fichier Figma dédié ; contrôle des contenus/diff et publication vérifiée ; stop divergence. Aucun main/PR/merge/Cursor/code.
