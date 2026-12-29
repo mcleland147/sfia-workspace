@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 28/12/2026 — candidat E1-C livré DEV et RECETTE
+## Checkpoint courant sur branche candidate — 29/12/2026 — recette Morris E1-C et préparation de la sortie E1
+
+**RECETTE E1-C FAVORABLE AVEC RÉSERVES OBSERVÉES — E1 NON ACCEPTÉ.** [PV de recette du 29/12](../validation-qualite/recettes/recette-e1-c-20261229.md). Identité de construction livrée inchangée : `e7f4c7308dd2a081b9c0c620c664f327770583ce`, arbre web `57254a767b86eaedd30e7dec1eee7794efd4def3`, RECETTE build rapporté `aFXF9n_5AGH83Jmim4utp`. Acquis : reprise du reproducteur Lille, décision créée et reconfirmation sans doublon visible, révision Orion, continuité SAS, transfert 3/3 pièces, autonomie de recherche et capitalisation d'un nouvel axe Windows 10. Réserves : texte de décision et points ouverts interrompus à l'écran, appauvrissement de la synthèse parent après ajout du sujet ESU, acquis de recherche et provenance/restitution à vérifier, cohérence des points ouverts SAS et tentatives échouées à corréler. Une lecture partielle utile n'est pas un défaut par principe (arbitrage Morris). Morris souhaite une convergence corrective unique de sortie E1 puis passage E2 UX ; périmètre et critères proposés dans le PV, mandat technique et réception à venir. Consolidation D1 documentaire autorisée sur la branche candidate, sans code ni changement de statut. E1 NOT ACCEPTED. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## Checkpoint précédent sur branche candidate — 28/12/2026 — candidat E1-C livré DEV et RECETTE
 
 **E1-C CANDIDAT LIVRÉ — E1 NON ACCEPTÉ.** SHA `e7f4c7308dd2a081b9c0c620c664f327770583ce`, arbre web `57254a767b86eaedd30e7dec1eee7794efd4def3`. DEV build `efx1szJfIWOeVPvI0a6S2`. RECETTE build `aFXF9n_5AGH83Jmim4utp`. Causes RECETTE lues sans mutation : suffisance héritée bloquant la réévaluation, message courant sans identifiant, `subjectId` d'intent co-proposé non résolu, plafond D6 à 500 caractères. LIVE DEV isolé favorable sur le reproducteur retour arrière. Recette Morris pending. Pas de promotion ni ouverture E2. E1 NOT ACCEPTED. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
