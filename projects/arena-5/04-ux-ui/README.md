@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V0.1 · PROPOSÉ · 29 décembre 2026** · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.0 · VALIDÉ (versement partiel) · 29 décembre 2026** · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -385,3 +385,12 @@ Le libellé est déterminé par le canal d'origine de la réservation, pas par s
 Version Figma `2438464054160512083`, quatorze frames desktop 1440 × 900, Inter, variables de thème existantes, aucun écran aplati. Quatre captures contrôlées (saisie initiale claire, carte sélectionnée sombre, succès deux thèmes), 34 interactions relues. Prototype : depuis détails clonés, clic sur Enregistrer un encaissement, clic champ montant simule 30 €, sélection carte ou espèces/interversion, Annuler ou × retourne sans versement, Enregistrer (seulement état prêt) ouvre le détail actualisé puis transition 5 s vers le détail sans message. Mode avant montant, saisie libre, montant intégral, répétition après partiel, autres actions du détail, erreurs et données réelles non fonctionnels ; les frames sont des états de démonstration. La version UX-03 validée reste intacte ; aucun lecteur Figma/runtime testé, aucun paiement réel, notification, remboursement ni transaction. R2/R5 inchangées.
 
 **Gate :** UX-04 V0.1 PROPOSÉ, première version, aucune validation ; UX-03 V1.0 et UX-01 V1.3 validées, UX-02 V1.1 dernière validée avec V1.2-b5 proposée. Revoir ergonomie et comportement du premier encaissement puis qualifier le règlement complet/erreurs avant autre action si nécessaire. Confirmation/conflit de création, harmonisation canal, R2/R5, paiement conditionnel et mobile restent ouverts. Aucun READY, aucun code. Périmètre Figma/projet dédié uniquement.
+
+
+## UX-04 · Enregistrer un encaissement à l'accueil — V1.0 · VALIDÉ (versement partiel)
+
+**Décision Aibō — 29 décembre 2026 :** après clarification du pied de panneau présent dans Figma mais omis dans l'aperçu du chat, le pilote reformule le parcours : reste à payer, Annuler et Enregistrer ; lorsqu'il enregistre, retour avec bandeau « Encaissement enregistré — 30 € » et solde diminué, puis conclut « Très bien. Ouais c'est bon ». Validation explicite de la conception du formulaire et du retour de succès du premier versement partiel. La réservation reste Confirmée ; statut de paiement Partiel, encaissé 30 €, reste 30 € pour le cas fictif AF-0007 à 60 €. Aucun nouveau clic de confirmation intermédiaire. Pas de modification des maquettes.
+
+**Preuves :** jet [UX-04 V0.1](https://github.com/mcleland147/sfia-workspace/commit/056dbc682b3695fee66f47b400435dc00a0f6faa) conservé, snapshot Figma validé `2438472008447313458`, mêmes quatorze frames et interactions simulées que V0.1. Formulaire prêt [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-2778) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4321) ; retour avec bandeau [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-3102) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4645). Accord sur le principe du bandeau temporaire ; cinq secondes restent valeur proposée, sans décision explicite de durée. Le choix de mode, enregistrement et retour restent simulations, pas une preuve d'exécution ou de validation technique. Les limites V0.1 demeurent.
+
+**Gate :** UX-04 V1.0 VALIDÉE limitée à ce parcours nominal partiel ; prochain jet pour règlement intégral/répété, erreurs et garde-fous (aucune validation anticipée de leur ergonomie). UX-03 V1.0, UX-01 V1.3 et UX-02 V1.1 validées ; UX-02 V1.2-b5 toujours proposée. Confirmation/conflit de création, harmonisation canal, R2/R5, paiement conditionnel et mobile restent ouverts. Aucun READY, aucun code, aucun changement de périmètre ni arbitrage Karim.
