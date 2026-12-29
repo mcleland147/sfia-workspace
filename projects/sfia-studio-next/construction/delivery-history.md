@@ -1,4 +1,76 @@
-## ÉTAT COURANT — 27/12/2026 — réception Morris du macro-lot D
+## ÉTAT COURANT — 29/12/2026 — finalisation E1-D R01 intégrité de l'énoncé D6
+
+MACRO-LOT E1 NOT ACCEPTED. Candidat E1-D R01 `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`. DEV `http://127.0.0.1:3100` build `_N5nSLjJ_T9MSB80WHBDR`. RECETTE `http://127.0.0.1:3200` build `vL9pdzaXZz1lVERHc_YO2`, worktree `sfia-wt-recette-9e6a5106a`. Schéma 035. Compteurs RECETTE 39/210/10/1336 conservés. Sauvegarde `recette-pre-ml5-e1d-r01-20261229T034434Z.dump` SHA-256 `714e07497ffca35186cb496badd04db384d09d9d1a7e04183d1b89252d2a2614`, restore isolé vérifié. CI 66/66, navigateur 13/13. LIVE DEV : refus explicite au-delà de 2 000 caractères, décision 535 et révision 592 conservées intégralement. Recette métier Morris pending. Les décisions historiques Morris coupées n'ont pas été reconstruites. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 29/12/2026 — convergence E1-D intégrité, continuité et restitutions
+
+MACRO-LOT E1 NOT ACCEPTED. Candidat E1-D `bae2badf41c86cb8731d3a874b501e0442c497b0`, arbre web `f56a0118221482c98668122a1e693ee48ab7da3f`. DEV `http://127.0.0.1:3100` build `VJGDkaAfvCTFIzZyIVFlT`. RECETTE `http://127.0.0.1:3200` build `lac5Z0X-2Eu1z4WvOhgtm`, worktree `sfia-wt-recette-bae2badf4`. Schéma 035. Compteurs RECETTE 39/210/10/1336 conservés. Sauvegarde `recette-pre-ml5-e1d-20261229T032226Z.dump` SHA-256 `8bceebe4260c3cef7ab8b403565f1c553e8ecbaaff62df50be75956f256f0f22`, restore isolé vérifié. CI 66/66, navigateur 13/13. LIVE DEV isolé : décision révisée 533 caractères, reconfirmation sans doublon, point ouvert complet, synthèse parent consolidée, recherche Microsoft honnête. Recette métier Morris pending. Les décisions et points ouverts historiques Morris coupés n'ont pas été reconstruits. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — stabilisation E1-C continuité cognitive et mémoire projet
+
+MACRO-LOT E1 NOT ACCEPTED. Candidat E1-C `e7f4c7308dd2a081b9c0c620c664f327770583ce`, arbre web `57254a767b86eaedd30e7dec1eee7794efd4def3`. DEV `http://127.0.0.1:3100` build `efx1szJfIWOeVPvI0a6S2`. RECETTE `http://127.0.0.1:3200` build `aFXF9n_5AGH83Jmim4utp`, worktree `sfia-wt-recette-e7f4c7308`. Schéma 035. Compteurs RECETTE 38/209/7/1313 conservés. Sauvegarde `recette-pre-ml5-e1c-20261228T223511Z.dump` SHA-256 `a00533ab9a883efc751f1bf2a81b1595919d8c76ed7dc4330d4f3b8e76657a76`, restore isolé vérifié. CI 66/66, navigateur 13/13. LIVE DEV isolé : tour retour arrière COMPLETE, capitalisation SAS APPLIED, décisions enregistrées sur deux projets de test. Recette métier Morris pending. Réconciliation E1-B : le runtime réellement servi après essais était DEV `CRXucuEgz6bfdgffZvgLt` et RECETTE `1janoHxvRInEbxu7KbH16` ; l'entrée E1-B ci-dessous conserve les builds du premier cutover. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — stabilisation E1-B du candidat Orion
+
+MACRO-LOT E1 NOT ACCEPTED. Stabilisation E1-B publiée sur `fix/next-ml5-consolidation-e1-a`. Premier commit candidat `092e9e87d65c0825a6ea56c25706af9ed677fc63`, arbre `6158ddc5683b86c25ab6b0e3ed6ba6f80a342de8`, arbre web `c441868718b21378454f5edb0a5926cdd1e82eb5`. DEV `http://127.0.0.1:3100` build `tiRe3U655hNbhAyK48eII`, digest `aa57d8ed3d160c9c97ef6ea9ea07ffae940fea8f46c007fc14be59e596697397`. RECETTE `http://127.0.0.1:3200` build `n3w62RGoRdDRfqAgYSmlS`, worktree `sfia-wt-recette-092e9e87d`. Schéma 035. Compteurs RECETTE 37/208/5/1298 conservés. Sauvegarde `recette-pre-ml5-e1b-20261228T205108Z.dump` SHA-256 `1c1fe58cc9feb9e0cb777dffeeae02b29512a610602e217a528197066fa7d28f`, restore isolé vérifié. CI 66/66, navigateur 13/13. Suite unitaire hors CI : 16 échecs identiques à la baseline `f21e863e`. LIVE cognitif NOT RUN. Recette métier Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — correctif transverse Orion E1, livraison DEV
+
+MACRO-LOT E1 NOT ACCEPTED. Correctif ORION-001 à ORION-012 livré en DEV uniquement. HEAD Git projet inchangé `f21e863e09944e9bd0390b69f537251c3a8df7ff` : le commit et le push projet n'ont pas été exécutés, faute de GO explicite couvrant `fix/next-ml5-consolidation-e1-a`. Le runtime DEV sert le worktree candidat non commité. DEV `http://127.0.0.1:3100` build `ctm9U_xJ9FVn2pbaSDd8E`, digest `833fd6722d9988a11fb433e4f18e68de09e96463611641094f5dcdaa9c277c73`, PID 49434. RECETTE inchangée `http://127.0.0.1:3200` build `_m0UfaNETzaPcvhxbF09q`, worktree `sfia-wt-recette-258ab7864`, PID 19217, compteurs 37/208/5/1298. Schéma 035 inchangé. CI 66/66, navigateur 13/13. Tests unitaires ciblés Orion 14/14. LIVE cognitif NOT RUN. RECETTE NOT DELIVERED. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — correction extraction isolée et finitions E1
+
+MACRO-LOT E1 NOT ACCEPTED. Cause RECETTE : le worker isolé extrait TXT/MD/PDF, mais la lane retombait sur HTTP `:3410` injoignable ; l'échec était persisté en `UNSUPPORTED`. Candidat code `258ab786407483a7328cc7d91a160e66c882a511`, arbre web `535d0d3563e3e021c5c9d7fc93e957ac2cc820b5`. DEV `http://127.0.0.1:3100` build `BP1X1405_9WbHl0ZE44CW`, digest `7bc4e880567f72084330292aed8f13bd9807bd77f7c8bc7f576584c160a79cfa`. RECETTE `http://127.0.0.1:3200` build `_m0UfaNETzaPcvhxbF09q`, worktree `sfia-wt-recette-258ab7864`, PID 19217. Schéma 035 inchangé. CI 66/66, navigateur 13/13. Smoke DEV synthétique TXT/MD/PDF AVAILABLE. Sauvegarde RECETTE `recette-pre-ml5-e1-extraction-20261228T152752Z.dump` SHA-256 `4686d6a23c9d47b866201ae886395759583bb53934e175c8d66a8c486219e477`, restore isolé vérifié, compteurs 36/208/8/1289 conservés. Pièces Orion non reprises dans ce cycle. LIVE cognitif Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — finitions ciblées E1 et reprise sûre des pièces
+
+MACRO-LOT E1 NOT ACCEPTED. Finitions menu, lecteur PDF/image, fallback Office, pictogrammes et reprise compositeur. Candidat code `fd53645cc232645358bac8e1ad9d3955e80022e2`, arbre web `2e9a961b9fb5ee442090dc1970d39349208993f1`. DEV `http://127.0.0.1:3100` build `xmOzjVxzw5dl1qtOYaOmn`, digest `7bb1a9629e68fb6dda863fce85555074ffcb19892e7b3ad5c69bad3484da8c53`. RECETTE `http://127.0.0.1:3200` build `wCT7irnJvjmJ8orGDcYv-`, worktree `sfia-wt-recette-fd53645cc`, PID 74455. Schéma 035 inchangé. CI 64/64, navigateur 13/13. Sauvegarde RECETTE `recette-pre-ml5-e1-finishing-20261228T141609Z.dump` SHA-256 `f3c636969b0ed51b2532d490f86902e6dc63e9f729d4b7d2209e9a4c60d45542`, restore isolé vérifié, compteurs 36/207/3/1281 conservés. LIVE métier NOT RUN. Revue visuelle ciblée Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — reprise corrective UX/UI E1 après revue visuelle FAIL
+
+MACRO-LOT E1 NOT ACCEPTED. Réemploi Journal / Sources Git / cartes Documents / chips compactes. Candidat code `04d5562244d28786e5c50b02aa9c8c2e3720b8ff`, arbre web `1d81f4fa4a3147a9ad6f8cb7a98a844b19fea178`. DEV `http://127.0.0.1:3100` build `rjL5uLjrDQoP5aSPnwm6o`, digest `9ce010434b222ae42acac0fe8b6bc5da326d2201b57ed0a55f8bcd71ede69bed`. RECETTE `http://127.0.0.1:3200` build `Z_ZwYIfWwciiLCfDxJDoA`, worktree `sfia-wt-recette-04d556224`, PID 80701. Schéma 035 inchangé. CI 63/63, navigateur 12/12. Sauvegarde RECETTE `recette-pre-ml5-e1-visual-20261228T120342Z.dump` SHA-256 `ebbc2aeedee4e4b993d7f4b4781994c821fb60838d199743b371ac2ec644d50f`, restore isolé vérifié, compteurs 36/207/4/1281 conservés. LIVE métier NOT RUN. Revue visuelle Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — macro-lot correctif E1 UX/UI
+
+MACRO-LOT E1 NOT ACCEPTED. Seuil résiduel E-ANO-014.b / 013.a puis expérience documentaire E-ANO-014/015/016/017. Candidat code `27287599c144ea0687671778034f62ceb56686b0`, arbre web `bae79e330c9365cafebe9f440771d232fb9845a3`. DEV `http://127.0.0.1:3100` build `cjwqSZYjwCMOQRFKkule8`, digest `431637dd31f5bc33b74f268d3a9ce5c7ab8132ee20357d6405fa2c6a5d1d4e55`. RECETTE `http://127.0.0.1:3200` build `3eXXIAQy4zg-DT1Zi_7RM`, worktree `sfia-wt-recette-27287599c`, PID 10672. Schéma 035 inchangé. CI 62/62, navigateur 11/11. Sauvegarde RECETTE `recette-pre-ml5-e1-ux-20261228T102649Z.dump` SHA-256 `b7e6d056503006532f43f833e7a6b9000cb896675f3d6a37df21cf26cc52ed47`, restore isolé vérifié, compteurs 36/207/4/1281 conservés. LIVE métier NOT RUN. Revue visuelle Morris pending. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation technique finale E1
+
+MACRO-LOT E1 NOT ACCEPTED. Correctifs E-ANO-014.b / 014.c / 013.a : payload documentaire conservé à la reprise, admission fail-closed des pièces attendues, restitution non COMPLETE si un effet n'est pas confirmé et que la continuation échoue. Candidat `b6d6576bb843bbd9bf7555f359aba90a2efc9854`, DEV `pNzCvR6PMWPqVTaS5KDrP`, digest `f4b1bfdd3a49725eccdea6eb1cac597f1d95ebcb9dc513a8b7081721a7c4de4d`. Schéma 035 inchangé. CI 62/62, navigateur 8/8. LIVE OpenAI NOT RUN, reporté en RECETTE. F05 PARTIAL. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation résiduelle finale E1
+
+MACRO-LOT E1 NOT ACCEPTED. Admission confirmée côté compositeur, admission atomique tour/message/sources, restitution des effets refusés ou échoués. Schéma 035 inchangé. CI 56/56, navigateur 5/5. LIVE DEV F05 : lecture de la note sur le tour de précision, synthèse du sujet non enrichie, décision préservée. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation du correctif fonctionnel et cognitif E1
+
+MACRO-LOT E1 NOT ACCEPTED. Consolidation E-ANO-013.a / 014.a / 014.b / 014.c : contrat d'empreinte canonique, cycle de vie de la référence jusqu'à acquittement, rattachement transactionnel, faits machine-readable conservés pour Nora. Schéma 035 inchangé. CI 55/55, build, navigateur 3/3. LIVE DEV projet : lecture attestée de l'annexe synthétique, point ouvert capitalisé avec provenance importée, décision Pilote préservée, réemploi sans relecture. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — correctif intégré fonctionnel et cognitif E1
+
+MACRO-LOT E1 NOT ACCEPTED. Correctif E-ANO-010 à 014 : acquittement des pièces sans texte, autonomie documentaire, capitalisation durable avec provenance des lectures importées, restitution métier, référence d'une pièce existante. Schéma 035 inchangé. CI 53/53, build, navigateur 2/2. LIVE DEV borné : acquittement sans lecture inventée, puis lecture attestée du brief synthétique. RECETTE inchangée `lBxfx0HHggDQQXJCL34h-`. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation résiduelle E1 et livraison RECETTE
+
+MACRO-LOT E1 NOT ACCEPTED. Découpage des fragments d'indexation, fencing transfert/suppression/version. CI 50/50. Livraison RECETTE du même candidat après gates. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — consolidation technique finale E1
+
+MACRO-LOT E1 NOT ACCEPTED. Correction E-ANO-008 recherche sémantique et E-ANO-009 purge des projections. CI 46/46. Restore opérationnel avec projections. RECETTE inchangée `N89uatYhPfyfysTE5FbWT`. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 28/12/2026 — candidat DEV E1 complet A+B
+
+MACRO-LOT E1 NOT ACCEPTED. Continuité cognitive des sources importées et sécurisation résiduelle E1-A. Schéma 035. CI 44/44, build, navigateur 2/2. Restore opérationnel isolé. Worker `--network none`. RECETTE inchangée `N89uatYhPfyfysTE5FbWT`. E1-REC NOT RUN. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — consolidation technique E1-A
+
+MACRO-LOT E1-A NOT ACCEPTED. Consolidation des anomalies E-ANO-001 à E-ANO-007. CI 42/42, build, navigateur 2/2. Restore isolé sans réexposition. DEV build `ldIoOhlRoE9JBsauQXelp`. RECETTE inchangée `N89uatYhPfyfysTE5FbWT`. E1-B non commencé. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — candidat DEV du macro-lot E1-A
+
+MACRO-LOT E1-A NOT ACCEPTED. Branche `fix/next-ml5-consolidation-e1-a`. Base `main@dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de`. Migration additive `034_imported_sources`. CI 39/39, build, navigateur 2/2. DEV servi après sauvegarde `dev-pre-ml5-e1a-034-20261227T215837Z.dump`. RECETTE inchangée : build `N89uatYhPfyfysTE5FbWT`, schéma 033. E1-B non commencé. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — réception Morris du macro-lot D
 
 MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED. SHA de construction `f54069d3219b964d2f01ad076233e7938bd06f7d`. Arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. Essais RECETTE Morris corrélés : `tcmd_a060dac8` continuité sans nouvelle lecture ; `tcmd_ae473048` lecture Git dossier 03 AVAILABLE. FinOps 08/09 et cumul 0,0771 USD partiel concordants. Réserve D3 chronologie conservée. ATLAS-011 OPEN. Merge non encore exécuté. NO RELEASE. NOT ADOPTED.
 

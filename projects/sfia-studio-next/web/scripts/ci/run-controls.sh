@@ -55,6 +55,15 @@ echo "secrets"
 node scripts/ci/secret-scan.mjs | tee "$report_dir/secrets.txt"
 echo "schema"
 npx tsx scripts/ci/apply-schema.ts --prove-evolution | tee "$report_dir/schema.txt"
+echo "extraction-worker"
+cleanup_extraction_worker() {
+  bash scripts/ci/extraction-worker.sh down || true
+}
+trap cleanup_extraction_worker EXIT
+bash scripts/ci/extraction-worker.sh up
+export SFIA_EXTRACTION_CONTAINER=sfia-next-extraction-ci
+unset SFIA_EXTRACTION_INLINE || true
+unset SFIA_EXTRACTION_SOCKET || true
 echo "vitest"
 npx vitest run --config vitest.continuous-integration.config.ts --reporter=json --outputFile "$report_dir/vitest.json"
 echo "build"

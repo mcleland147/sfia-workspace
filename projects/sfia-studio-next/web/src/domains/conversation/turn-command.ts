@@ -147,6 +147,10 @@ export const turnRaceHooks: {
    */
   afterAuthorityBeforeNora?: () => Promise<void>;
   afterGenerateBeforeEffects?: () => Promise<void>;
+  /** Test-only: runs inside the reservation TX after the user message exists, before source admission. */
+  afterReserveBeforeAdmit?: () => Promise<void>;
+  /** Test-only: runs inside the reservation TX after the first expected source association. */
+  afterFirstImportedSourceAssociation?: () => Promise<void>;
   beforeD4Effect?: () => Promise<void>;
   beforeTerminalCommit?: () => Promise<void>;
   /**
@@ -379,6 +383,8 @@ export async function reconcileRunningCommand(commandId: string): Promise<{
   });
 }
 
+export type TurnAdmissionTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 export async function reserveTurnCommand(args: {
   conversationId: string;
   ownerPilotId: string;
@@ -386,6 +392,8 @@ export async function reserveTurnCommand(args: {
   content: string;
   /** Structured selection. It participates in the fingerprint and is stored for replay. */
   binding?: string;
+  /** Source admission bound to the same reservation transaction. */
+  admitInTx?: (tx: TurnAdmissionTx, reserved: ReservedTurn | ReplayedTurn) => Promise<void>;
 }): Promise<ReservedTurn | ReplayedTurn> {
   const fp = turnFingerprint(args.content, args.binding);
   const clientTurnKey = args.clientTurnKey.trim();
@@ -466,11 +474,11 @@ export async function reserveTurnCommand(args: {
                 eq(conversationTurnCommands.status, existing.status),
               ),
             );
-          return {
+          const reconciled = {
             kind: "replay" as const,
             commandId: existing.id,
             operationId: existing.operationId,
-            status: "UNKNOWN",
+            status: "UNKNOWN" as const,
             resultJson: existing.resultJson,
             generationId,
             userMessageId: existing.userMessageId,
@@ -478,6 +486,8 @@ export async function reserveTurnCommand(args: {
             clientTurnKey: existing.clientTurnKey,
             reconciled: true,
           };
+          if (args.admitInTx) await args.admitInTx(tx, reconciled);
+          return reconciled;
         }
 
         throw new StudioError("TURN_IN_PROGRESS", "Tour déjà en cours pour cette conversation", {
@@ -485,7 +495,7 @@ export async function reserveTurnCommand(args: {
         });
       }
 
-      return {
+      const replayed = {
         kind: "replay" as const,
         commandId: existing.id,
         operationId: existing.operationId,
@@ -496,6 +506,8 @@ export async function reserveTurnCommand(args: {
         assistantMessageId: existing.assistantMessageId,
         clientTurnKey: existing.clientTurnKey,
       };
+      if (args.admitInTx) await args.admitInTx(tx, replayed);
+      return replayed;
     }
 
     const running = (
@@ -575,7 +587,7 @@ export async function reserveTurnCommand(args: {
       updatedAt: new Date(turnClock.nowMs()),
     });
 
-    return {
+    const reserved = {
       kind: "fresh" as const,
       commandId,
       operationId,
@@ -587,6 +599,11 @@ export async function reserveTurnCommand(args: {
       ordinalAssistant,
       userMessageId,
     };
+    if (turnRaceHooks.afterReserveBeforeAdmit) {
+      await turnRaceHooks.afterReserveBeforeAdmit();
+    }
+    if (args.admitInTx) await args.admitInTx(tx, reserved);
+    return reserved;
   });
 }
 

@@ -300,6 +300,8 @@ export type CognitivePolicy = {
     | "read_subject_knowledge"
     | "read_project_document_revision"
     | "compare_document_proposal"
+    | "list_imported_sources"
+    | "read_imported_source"
     | "search_conversation_history"
     | "read_conversation_messages"
     | "list_project_git_sources"
@@ -522,6 +524,8 @@ export function buildCognitivePolicy(
     "read_subject_knowledge",
     "read_project_document_revision",
     "compare_document_proposal",
+    "list_imported_sources",
+    "read_imported_source",
     "search_conversation_history",
     "read_conversation_messages",
     "list_project_git_sources",

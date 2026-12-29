@@ -5,6 +5,7 @@ import {
   isNoraMissionPublicationKey,
   missionCorrelationKeys,
   ownerRestitutionStance,
+  pilotFacingApplicativeFacts,
 } from "@/domains/conversation/mission-continuity";
 
 describe("mission-continuity helpers", () => {
@@ -33,8 +34,26 @@ describe("mission-continuity helpers", () => {
     expect(facts).toContain("documentId=doc_1");
     expect(facts).toContain("revisionNumber=1");
     expect(facts).toContain("outcome=REFUSED_WRITE_DISABLED");
+    expect(facts).toContain("attemptId=efx_1");
+    expect(facts).toContain("contractId=ctr_1");
     expect(facts).toContain("version=2");
     expect(facts).not.toMatch(/Résultat applicatif|J'ai |### Restitution/);
+    const presented = pilotFacingApplicativeFacts({
+      document: {
+        act: "CREATE",
+        status: "AVAILABLE",
+        documentId: "doc_1",
+        revisionId: "rev_1",
+        revisionNumber: 1,
+      },
+      publication: { attempted: true, outcome: "REFUSED_WRITE_DISABLED", attemptId: "efx_1" },
+      contract: { recorded: true, contractId: "ctr_1", version: 2, status: "DRAFT" },
+    });
+    expect(presented).toContain("création documentaire : enregistré");
+    expect(presented).toContain("publication : refusé");
+    expect(presented).not.toContain("doc_1");
+    expect(presented).not.toContain("efx_1");
+    expect(presented).not.toContain("ctr_1");
   });
 
   it("keeps a usable primary reply when knowledge effects are terminal and inscribed", () => {
@@ -48,6 +67,20 @@ describe("mission-continuity helpers", () => {
     expect(stance.keepPrimaryWithoutContinuation).toBe(true);
     expect(stance.technicalGap).toBe(false);
     expect(stance.continuationStillRequired).toBe(false);
+  });
+
+  it("requires continuation when a terminal effect was refused, failed, or not executed", () => {
+    for (const status of ["REJECTED", "FAILED", "NOT_EXECUTED", "PARTIAL", "UNKNOWN"]) {
+      const stance = ownerRestitutionStance({
+        primaryContent: "La décision est enregistrée.",
+        primaryStatus: "COMPLETE",
+        activityMissed: 0,
+        ownershipHeld: true,
+        knowledge: [{ attempted: true, status }],
+      });
+      expect(stance.keepPrimaryWithoutContinuation).toBe(false);
+      expect(stance.continuationStillRequired).toBe(true);
+    }
   });
 
   it("does not hide a technical gap or an unknown owner result behind the primary reply", () => {

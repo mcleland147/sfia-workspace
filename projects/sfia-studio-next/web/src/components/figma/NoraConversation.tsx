@@ -18,6 +18,8 @@ import { closedHistoryLabel, historyActivityLabel, NoraLiveActivity } from "@/co
 import { drainActivityPages, mergeActivityEvents } from "@/domains/conversation/activity-client";
 import { interpretActivityHistoryPayload } from "@/domains/conversation/activity-labels";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
+import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
+import { importedSourceThreadHref } from "@/components/figma/imported-source-client";
 
 export type NoraMsg = {
   id: string;
@@ -26,6 +28,13 @@ export type NoraMsg = {
   status: string;
   /** System information. Not a Nora reply. */
   systemNotice?: string | null;
+  importedSources?: Array<{
+    sourceId: string;
+    filename: string;
+    family: string;
+    status: string;
+    userStatusLabel: string;
+  }>;
 };
 
 export function NoraConversation(props: {
@@ -36,7 +45,7 @@ export function NoraConversation(props: {
   activity?: "idle" | "preparing" | "error";
   status?: string;
   onDraft: (v: string) => void;
-  onSend: () => void;
+  onSend: () => void | Promise<void | import("@/components/figma/imported-source-client").ComposerAdmissionResult>;
   onReconcile?: () => void;
   aside?: React.ReactNode;
   /** When set, participates in project-travail-stage CSS grid via display:contents. */
@@ -82,6 +91,7 @@ export function NoraConversation(props: {
   onRemoveDossierAttachment?: () => void;
   /** ML3 — project id for dictation session admission. */
   projectId?: string;
+  preparationId?: string;
   /** Base for on-demand history, e.g. `/api/projects/{id}/turns`. */
   activityHistoryBase?: string;
   /** ML3 — SFIA_COMPOSER_DICTATION mirrored from server (optional). */
@@ -279,6 +289,20 @@ export function NoraConversation(props: {
                 ) : (
                   <div className="fig-msg-body whitespace-pre-wrap">{m.content}</div>
                 )}
+                {m.importedSources && m.importedSources.length > 0 ? (
+                  <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
+                    {m.importedSources.map((source) => (
+                      <li key={source.sourceId}>
+                        <ImportedSourceChip
+                          filename={source.filename}
+                          family={source.family}
+                          statusLabel={source.userStatusLabel}
+                          href={importedSourceThreadHref(source.sourceId, "travail")}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {proj &&
                 proj.choices.length > 0 &&
                 !compositionAnchorsChoices(proj.visualComposition) ? (
@@ -363,9 +387,18 @@ export function NoraConversation(props: {
               ) : null}
               {proj?.restitutionPending ? (
                 <div className="fig-alert" role="status" data-testid="nora-restitution-pending">
-                  {proj.contractPreparation?.recorded
-                    ? `Contrat enregistré${proj.contractPreparation.version != null ? `, version ${proj.contractPreparation.version}` : ""}${proj.contractPreparation.title ? ` — ${proj.contractPreparation.title}` : ""}. La réponse de Nora n'a pas intégré ce résultat.`
-                    : "La restitution de Nora n'a pas intégré le résultat de l'opération. Vous pouvez reprendre votre échange."}
+                  <p>Restitution incomplète. Les faits applicatifs ci-dessous font autorité.</p>
+                  {proj.applicativeFacts ? (
+                    <pre className="whitespace-pre-wrap" data-testid="nora-applicative-facts">
+                      {proj.applicativeFacts}
+                    </pre>
+                  ) : proj.contractPreparation?.recorded ? (
+                    <p>
+                      {`Contrat enregistré${proj.contractPreparation.version != null ? `, version ${proj.contractPreparation.version}` : ""}${proj.contractPreparation.title ? ` — ${proj.contractPreparation.title}` : ""}.`}
+                    </p>
+                  ) : (
+                    <p>Le résultat réel de l&apos;opération n&apos;a pas pu être reformulé par Nora.</p>
+                  )}
                 </div>
               ) : null}
               </Fragment>
@@ -455,6 +488,7 @@ export function NoraConversation(props: {
           busy={props.busy}
           onSend={props.onSend}
           projectId={props.projectId}
+          preparationId={props.preparationId}
           dictationEnabled={props.dictationEnabled}
           composerLocked={composerLocked}
           composerLockReason={props.composerLockReason}

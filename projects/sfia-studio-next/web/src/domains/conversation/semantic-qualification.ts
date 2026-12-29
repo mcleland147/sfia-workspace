@@ -212,7 +212,16 @@ export const QualifiedIntentItemSchema = z.object({
        * with a generic anchor.
        */
       sourceMessageIds: z.array(z.string().max(120)).max(12).optional(),
+      /**
+       * Imported sources actually consulted for this proposal.
+       * Studio keeps only authorized identities that were read. Absence is not filled.
+       */
+      sourceImportedSourceIds: z.array(z.string().max(120)).max(8).optional(),
       subjectTitle: z.string().max(120).optional(),
+      /**
+       * Existing subj_* id, or the intent id / exact title of a SUBJECT
+       * co-proposed in this same qualification. Studio resolves; never invents.
+       */
       subjectId: z.string().max(120).optional(),
       /**
        * Optional parent for SUBJECT hierarchy (sous-sujet).
@@ -376,6 +385,11 @@ export const NoraTurnQualificationSchema = z.object({
    * Permet une correction de nom sans second acte d'effet concurrent (S05).
    */
   proposedProjectName: z.string().max(120).default(""),
+  /**
+   * True only when Nora qualifies that the Pilot explicitly confirmed the
+   * current proposed name. Studio never infers this from wording.
+   */
+  proposedProjectNameConfirmed: z.boolean().optional(),
   /**
    * Autonomous preparation title. Empty or absent means no suggestion.
    * It is not the future official project name. An unusable value is ignored
@@ -1055,6 +1069,11 @@ export function prepareLiveStructuredOutput(raw: unknown): {
       delete record.resourceReferences;
       detachedCollections = true;
     }
+  }
+  const recoveredReply = recoverReplyDraftField(record.replyDraft);
+  if (recoveredReply.ok && recoveredReply.recovered) {
+    record.replyDraft = recoveredReply.text;
+    trimmedProse.push("replyDraft");
   }
   if (typeof record.replyDraft === "string" && record.replyDraft.length > REPLY_DRAFT_MAX_CHARS) {
     record.replyDraft = record.replyDraft.slice(0, REPLY_DRAFT_MAX_CHARS);
@@ -2138,6 +2157,7 @@ export type KnowledgeCapitalisationProposal = {
   subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
   mergeSourceSubjectId?: string;
   sourceMessageIds?: string[];
+  sourceImportedSourceIds?: string[];
   materialContradiction?: {
     leftRef: string;
     rightRef: string;
@@ -2183,6 +2203,17 @@ export function normalizeKnowledgeRecordKind(
   return null;
 }
 
+function importedSourceIdsFromIntent(intent: NoraTurnQualification["intents"][number]): string[] | undefined {
+  const ids = [
+    ...(intent.parameters.sourceImportedSourceIds ?? []),
+    ...(intent.sourceEvidence ?? []),
+  ]
+    .map((id) => id.trim())
+    .filter((id) => id.startsWith("src_"));
+  const unique = [...new Set(ids)];
+  return unique.length > 0 ? unique : undefined;
+}
+
 export function extractKnowledgeProposals(
   q: NoraTurnQualification,
 ): KnowledgeCapitalisationProposal[] {
@@ -2226,6 +2257,7 @@ export function extractKnowledgeProposals(
         subjectOrganization: intent.parameters.subjectOrganization,
         mergeSourceSubjectId: intent.parameters.mergeSourceSubjectId?.trim() || undefined,
         sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
+        sourceImportedSourceIds: importedSourceIdsFromIntent(intent),
         materialContradiction,
       });
       continue;
@@ -2239,6 +2271,7 @@ export function extractKnowledgeProposals(
       subjectId: intent.parameters.subjectId?.trim() || undefined,
       continuityReason: intent.parameters.continuityReason?.trim() || undefined,
       sourceMessageIds: intent.parameters.sourceMessageIds?.map((id) => id.trim()).filter(Boolean),
+      sourceImportedSourceIds: importedSourceIdsFromIntent(intent),
       materialContradiction,
     });
   }

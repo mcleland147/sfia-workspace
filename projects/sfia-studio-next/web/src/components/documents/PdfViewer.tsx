@@ -18,10 +18,18 @@ export type PdfViewerProps = {
    * `/api/web/pdf-viewer/*` re-checks session, project habilitation, lane, and work scope.
    */
   viewerToken?: string;
+  /**
+   * Same-origin authorized preview URL. Session cookies apply.
+   * Never use for ad-hoc third-party URLs.
+   */
+  src?: string;
   title?: string;
   /** 1-based initial page when citing. */
   initialPage?: number;
   className?: string;
+  zoom?: number;
+  onZoomChange?: (zoom: number) => void;
+  fitToken?: number;
 };
 
 async function resolvePdfBytes(props: PdfViewerProps): Promise<Uint8Array> {
@@ -38,6 +46,13 @@ async function resolvePdfBytes(props: PdfViewerProps): Promise<Uint8Array> {
     }
     return new Uint8Array(await res.arrayBuffer());
   }
+  if (props.src?.trim()) {
+    const res = await fetch(props.src.trim(), { credentials: "same-origin", cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`VIEWER_HTTP_${res.status}`);
+    }
+    return new Uint8Array(await res.arrayBuffer());
+  }
   if (!props.base64?.trim()) {
     throw new Error("PDF_SOURCE_MISSING");
   }
@@ -47,23 +62,55 @@ async function resolvePdfBytes(props: PdfViewerProps): Promise<Uint8Array> {
   return bytes;
 }
 
+type PdfDocHandle = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  doc: any;
+  destroy: () => Promise<void>;
+};
+
 export function PdfViewer(props: PdfViewerProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const pageRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
+  const renderTasks = useRef<Array<{ cancel: () => void } | null>>([]);
   const [pageCount, setPageCount] = useState(0);
+  const [fitScale, setFitScale] = useState(1);
+  const [frameTick, setFrameTick] = useState(0);
+  const [manualZoom, setManualZoom] = useState(false);
   const [page, setPage] = useState(Math.max(1, props.initialPage ?? 1));
-  const [zoom, setZoom] = useState(1);
+  const [uncontrolledZoom, setUncontrolledZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [hitNote, setHitNote] = useState<string | null>(null);
-  const pdfRef = useRef<{
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    doc: any;
-    destroy: () => Promise<void>;
-  } | null>(null);
+  const [pageHeights, setPageHeights] = useState<number[]>([]);
+  const pdfRef = useRef<PdfDocHandle | null>(null);
+  const pageSizeRef = useRef<Array<{ width: number; height: number } | null>>([]);
   const renderGen = useRef(0);
   const sourceKey = props.viewerToken
     ? `token:${props.viewerToken}`
-    : `b64:${props.base64?.slice(0, 64) ?? ""}`;
+    : props.src
+      ? `src:${props.src}`
+      : `b64:${props.base64?.slice(0, 64) ?? ""}`;
+  const zoom = props.zoom ?? uncontrolledZoom;
+  const fitMode = props.fitToken != null && !manualZoom;
+  const effectiveZoom = fitMode ? fitScale : zoom;
+  const setZoom = (next: number | ((current: number) => number)) => {
+    const current = fitMode ? fitScale : zoom;
+    const value = typeof next === "function" ? next(current) : next;
+    setManualZoom(true);
+    if (props.onZoomChange) props.onZoomChange(value);
+    else setUncontrolledZoom(value);
+  };
+
+  const scrollToPage = (next: number) => {
+    const target = Math.max(1, Math.min(pageCount || next, next));
+    setPage(target);
+    const frame = frameRef.current;
+    const node = pageRefs.current[target - 1];
+    if (frame && node) {
+      frame.scrollTop = Math.max(0, node.offsetTop - frame.offsetTop);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -73,13 +120,11 @@ export function PdfViewer(props: PdfViewerProps) {
         setError(null);
         setPageCount(0);
         const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-        // Local same-origin worker only — never a CDN. Served from /public.
         if (!pdfjs.GlobalWorkerOptions.workerSrc) {
           pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
         }
         const bytes = await resolvePdfBytes(props);
         if (cancelled || gen !== renderGen.current) return;
-        // In-process parse — useWorkerFetch false avoids CDN/font network from document.
         const loadingTask = pdfjs.getDocument({
           data: bytes,
           isEvalSupported: false,
@@ -95,6 +140,7 @@ export function PdfViewer(props: PdfViewerProps) {
         const prev = pdfRef.current;
         pdfRef.current = { doc, destroy: () => doc.destroy() };
         void prev?.destroy();
+        pageSizeRef.current = [];
         setPageCount(doc.numPages);
         const initial = Math.max(1, props.initialPage ?? 1);
         setPage(Math.min(initial, doc.numPages));
@@ -116,53 +162,135 @@ export function PdfViewer(props: PdfViewerProps) {
 
   useEffect(() => {
     if (props.initialPage && pageCount > 0) {
-      setPage(Math.min(Math.max(1, props.initialPage), pageCount));
+      const target = Math.min(Math.max(1, props.initialPage), pageCount);
+      const timer = window.setTimeout(() => scrollToPage(target), 0);
+      return () => window.clearTimeout(timer);
     }
-  }, [props.initialPage, pageCount]);
+    return undefined;
+    // scroll after pages exist; citation must land on the requested page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.initialPage, pageCount, pageHeights.length]);
+
+  useEffect(() => {
+    setManualZoom(false);
+  }, [props.fitToken, sourceKey]);
 
   useEffect(() => {
     const cur = pdfRef.current;
-    const canvas = canvasRef.current;
-    if (!cur || !canvas || pageCount < 1) return;
+    if (!cur || pageCount < 1) return;
     let cancelled = false;
+    for (const task of renderTasks.current) {
+      try {
+        task?.cancel();
+      } catch {
+        /* previous render already finished */
+      }
+    }
+    renderTasks.current = [];
     (async () => {
       try {
-        const pdfPage = await cur.doc.getPage(page);
+        const frame = frameRef.current;
+        const available = Math.max(160, (frame?.clientWidth ?? 640) - 24);
+        const first = await cur.doc.getPage(1);
         if (cancelled) return;
-        // Client render dim cap — mirrors SFIA_PDF_MAX_RENDER_PIXELS default (8MP).
-        // Path cannot be secured unbounded under mandate → refuse explicitly.
+        const base = first.getViewport({ scale: 1 });
+        const nextFit = Math.max(0.5, Math.min(2.5, available / base.width));
+        const scale = fitMode ? nextFit : zoom;
+        const dpr = Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
+        const heights: number[] = [];
         const maxRenderPixels = 8_000_000;
-        let viewport = pdfPage.getViewport({ scale: zoom });
-        const product = viewport.width * viewport.height;
-        if (product > maxRenderPixels) {
-          const factor = Math.sqrt(maxRenderPixels / product);
-          viewport = pdfPage.getViewport({ scale: zoom * factor });
-          if (viewport.width * viewport.height > maxRenderPixels) {
-            setError("RENDER_DIMS_EXCEEDED");
-            return;
+        const fallbackSize = { width: base.width, height: base.height };
+        for (let index = 1; index <= pageCount; index++) {
+          const nearCurrent = Math.abs(index - page) <= 2;
+          const canvas = canvasRefs.current[index - 1];
+          if (!nearCurrent) {
+            const known = pageSizeRef.current[index - 1] ?? fallbackSize;
+            heights.push(Math.floor(known.height * scale));
+            if (canvas && (canvas.width > 0 || canvas.height > 0)) {
+              canvas.width = 0;
+              canvas.height = 0;
+            }
+            continue;
           }
+          const pdfPage = index === 1 ? first : await cur.doc.getPage(index);
+          if (cancelled) return;
+          const unscaled = pdfPage.getViewport({ scale: 1 });
+          pageSizeRef.current[index - 1] = { width: unscaled.width, height: unscaled.height };
+          let viewport = pdfPage.getViewport({ scale });
+          const product = viewport.width * viewport.height * dpr * dpr;
+          if (product > maxRenderPixels) {
+            const factor = Math.sqrt(maxRenderPixels / product);
+            viewport = pdfPage.getViewport({ scale: scale * factor });
+            if (viewport.width * viewport.height * dpr * dpr > maxRenderPixels) {
+              setError("RENDER_DIMS_EXCEEDED");
+              return;
+            }
+          }
+          heights.push(Math.floor(viewport.height));
+          if (!canvas) continue;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) continue;
+          canvas.width = Math.floor(viewport.width * dpr);
+          canvas.height = Math.floor(viewport.height * dpr);
+          canvas.style.width = `${Math.floor(viewport.width)}px`;
+          canvas.style.height = `${Math.floor(viewport.height)}px`;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const task = pdfPage.render({ canvasContext: ctx, viewport });
+          renderTasks.current[index - 1] = task;
+          await task.promise;
         }
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const task = pdfPage.render({ canvasContext: ctx, viewport });
-        await task.promise;
-        if (cancelled) {
-          try {
-            task.cancel();
-          } catch {
-            /* best effort */
-          }
+        if (!cancelled) {
+          setPageHeights(heights);
+          if (fitMode) setFitScale(nextFit);
         }
       } catch (e) {
-        if (!cancelled) setError(String((e as Error)?.message ?? e).slice(0, 200));
+        const message = String((e as Error)?.message ?? e);
+        if (!cancelled && !/cancel/i.test(message)) setError(message.slice(0, 200));
       }
     })();
     return () => {
       cancelled = true;
+      for (const task of renderTasks.current) {
+        try {
+          task?.cancel();
+        } catch {
+          /* best effort */
+        }
+      }
     };
-  }, [page, zoom, pageCount]);
+  }, [zoom, page, pageCount, fitMode, frameTick, props.fitToken]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || typeof ResizeObserver === "undefined") return;
+    let timer = 0;
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setFrameTick((n) => n + 1), 50);
+    });
+    observer.observe(frame);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [pageCount]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || pageCount < 1) return;
+    const onScroll = () => {
+      let current = 1;
+      for (let index = 0; index < pageCount; index++) {
+        const node = pageRefs.current[index];
+        if (!node) continue;
+        if (node.offsetTop - frame.offsetTop <= frame.scrollTop + 24) current = index + 1;
+      }
+      setPage(current);
+    };
+    frame.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => frame.removeEventListener("scroll", onScroll);
+  }, [pageCount, pageHeights]);
 
   async function runSearch() {
     const cur = pdfRef.current;
@@ -179,7 +307,7 @@ export function PdfViewer(props: PdfViewerProps) {
         .join(" ")
         .toLowerCase();
       if (text.includes(q)) {
-        setPage(p);
+        scrollToPage(p);
         setHitNote(`Trouvé page ${p}`);
         return;
       }
@@ -197,12 +325,12 @@ export function PdfViewer(props: PdfViewerProps) {
 
   return (
     <div className={props.className} data-testid="pdf-viewer">
-      <div className="flex flex-wrap items-center gap-2 mb-2 text-sm">
+      <div className="pdf-viewer-toolbar flex flex-wrap items-center gap-2 mb-2 text-sm">
         <button
           type="button"
           className="git-btn-secondary"
           disabled={page <= 1}
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          onClick={() => scrollToPage(page - 1)}
           aria-label="Page précédente"
         >
           Précédente
@@ -214,7 +342,7 @@ export function PdfViewer(props: PdfViewerProps) {
           type="button"
           className="git-btn-secondary"
           disabled={pageCount > 0 && page >= pageCount}
-          onClick={() => setPage((p) => Math.min(pageCount || p + 1, p + 1))}
+          onClick={() => scrollToPage(page + 1)}
           aria-label="Page suivante"
         >
           Suivante
@@ -227,8 +355,8 @@ export function PdfViewer(props: PdfViewerProps) {
         >
           −
         </button>
-        <span aria-label={`Zoom ${Math.round(zoom * 100)} pour cent`}>
-          {Math.round(zoom * 100)}%
+        <span aria-label={`Zoom ${Math.round(effectiveZoom * 100)} pour cent`}>
+          {Math.round(effectiveZoom * 100)}%
         </span>
         <button
           type="button"
@@ -260,17 +388,41 @@ export function PdfViewer(props: PdfViewerProps) {
           </span>
         ) : null}
       </div>
-      <div className="overflow-auto border border-neutral-200 bg-neutral-50">
-        <canvas
-          ref={canvasRef}
-          data-testid="pdf-canvas"
-          role="img"
-          aria-label={
-            props.title
-              ? `Page ${page} du document ${props.title}`
-              : `Page ${page} du PDF`
-          }
-        />
+      <div
+        ref={frameRef}
+        className="pdf-viewer-frame overflow-auto border border-neutral-200 bg-neutral-50"
+      >
+        <div className="pdf-viewer-pages">
+          {Array.from({ length: pageCount }, (_, index) => (
+            <div
+              key={`pdf-page-${index + 1}`}
+              ref={(node) => {
+                pageRefs.current[index] = node;
+              }}
+              className="pdf-viewer-page"
+              data-testid={`pdf-page-${index + 1}`}
+              style={{ minHeight: pageHeights[index] ? `${pageHeights[index]}px` : 240 }}
+            >
+              <canvas
+                ref={(node) => {
+                  canvasRefs.current[index] = node;
+                }}
+                data-testid={index + 1 === page ? "pdf-canvas" : `pdf-canvas-${index + 1}`}
+                data-dpr={
+                  typeof window !== "undefined"
+                    ? String(Math.min(2, window.devicePixelRatio || 1))
+                    : "1"
+                }
+                role="img"
+                aria-label={
+                  props.title
+                    ? `Page ${index + 1} du document ${props.title}`
+                    : `Page ${index + 1} du PDF`
+                }
+              />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

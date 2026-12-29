@@ -157,7 +157,7 @@ export type D4ToolScope = {
 export type ToolCoverage = "COMPLETE" | "PARTIAL" | "EMPTY" | "DENIED" | "NOT_FOUND" | "STALE";
 
 /** Deterministic type order for cross-category pagination. */
-const TYPE_ORDER = ["acquis", "document", "open_point", "subject"] as const;
+const TYPE_ORDER = ["acquis", "document", "imported_source", "open_point", "subject"] as const;
 
 function trimChars(text: string, max: number): { text: string; coverage: ToolCoverage } {
   if (max <= 0) return { text: "", coverage: "DENIED" };
@@ -272,7 +272,7 @@ async function assertScope(scope: D4ToolScope) {
 
 export type SearchProjectResourcesInput = {
   query?: string;
-  types?: Array<"acquis" | "open_point" | "subject" | "document">;
+  types?: Array<"acquis" | "open_point" | "subject" | "document" | "imported_source">;
   limit?: number;
   offset?: number;
 };
@@ -300,7 +300,7 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
   const requested = new Set(
     input.types?.length
       ? input.types
-      : (["acquis", "open_point", "subject", "document"] as const),
+      : (["acquis", "open_point", "subject", "document", "imported_source"] as const),
   );
   const types = TYPE_ORDER.filter((t) => requested.has(t));
   const limit = Math.min(Math.max(input.limit ?? 8, 1), 20);
@@ -349,6 +349,15 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
         .from(knowledgeSubjects)
         .where(where);
       counts.push({ type: t, total: Number(total) });
+    } else if (t === "imported_source") {
+      const { searchImportedSources } = await import("@/domains/imported-sources/cognitive-index");
+      const hits = await searchImportedSources({
+        pilotId: scope.pilotId,
+        preparationId: scope.preparationId,
+        query: q,
+        limit: 20,
+      });
+      counts.push({ type: t, total: hits.length });
     } else {
       const where = and(
         eq(documents.preparationId, scope.preparationId),
@@ -469,6 +478,20 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
           title: r.title,
           status: r.status,
           resource_ref: `subject:${r.id}`,
+        });
+      }
+    } else if (cat.type === "imported_source") {
+      const { searchImportedSources } = await import("@/domains/imported-sources/cognitive-index");
+      const hits = await searchImportedSources({
+        pilotId: scope.pilotId,
+        preparationId: scope.preparationId,
+        query: q,
+        limit: 20,
+      });
+      for (const hit of hits.slice(localOffset, localOffset + take)) {
+        page.push({
+          ...hit,
+          note: "Imported source hit — inventory/search is not a reading. Use read_imported_source for content.",
         });
       }
     } else {
@@ -635,8 +658,10 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
           }
         } else {
           derivedMeta = {
-            derivedUsed: false,
-            derivedSkippedReason: "PROJECT_UNRESOLVED",
+            derivedUsed: derivedEmbeddingSearchEnabled(),
+            derivedSkippedReason: derivedEmbeddingSearchEnabled()
+              ? "SAS_IMPORTED_SOURCE_SCOPE"
+              : "PROJECT_UNRESOLVED",
           };
         }
       } else {
@@ -683,11 +708,15 @@ export async function searchProjectResources(scope: D4ToolScope, input: SearchPr
           : null;
     if (ref) {
       recordToolSource(scope.sourceJournal, {
-        kind: "D4",
+        kind: item.type === "imported_source" ? "OTHER" : "D4",
         ref,
         title: typeof item.title === "string" ? item.title : undefined,
         coverage: "DISCOVERED",
-        notes: "search_project_resources — metadata only",
+        notes:
+          item.type === "imported_source"
+            ? "search_project_resources — imported source discovered, not a reading"
+            : "search_project_resources — metadata only",
+        executedOperation: "search_project_resources",
       });
     }
   }
@@ -1464,11 +1493,11 @@ export async function buildNoraD4Tools(scope: D4ToolScope) {
     defineObservedReadTool({
       name: "search_project_resources",
       description:
-        "Index of acquis, open points, subjects and document titles in the CURRENT preparation. Document hits include conserved AVAILABLE revision identities, including older ones. Results orient the search. They are not the full Journal: use read_subject_knowledge for a subject and read_project_document_revision for a document body. Paginate with offset while hasMore is true.",
+        "Index of acquis, open points, subjects, document titles and imported sources in the CURRENT preparation. Imported sources can match filename or extracted content. Document hits include conserved AVAILABLE revision identities, including older ones. Results orient the search. They are not the full Journal: use read_subject_knowledge for a subject, read_project_document_revision for a document body, and read_imported_source for an imported source. Paginate with offset while hasMore is true.",
       parameters: z.object({
         query: z.string().nullable().optional(),
         types: z
-          .array(z.enum(["acquis", "open_point", "subject", "document"]))
+          .array(z.enum(["acquis", "open_point", "subject", "document", "imported_source"]))
           .nullable()
           .optional(),
         limit: z.number().int().min(1).max(20).nullable().optional(),

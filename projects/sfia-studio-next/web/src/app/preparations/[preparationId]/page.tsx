@@ -1,9 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { PreparationConversation } from "@/components/figma/PreparationConversation";
+import {
+  peekPendingImportedUploadIds,
+  clearAcknowledgedImportedUploads,
+  clearAcknowledgedReferencedSources,
+  composerTurnIdentity,
+  peekReferencedImportedSources,
+  admissionFromHttpResponse,
+  prepPendingStorageKey,
+  restorePendingComposerPayload,
+  readComposerUploads,
+  pendingThreadImportedSources,
+  type ComposerAdmissionResult,
+} from "@/components/figma/imported-source-client";
+import { ImportedSourcesLibrary } from "@/components/imported-sources/ImportedSourcesLibrary";
+import { type ThreadPendingTurn } from "@/domains/pilotage/thread-recovery";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { PreparationProposal } from "@/components/figma/PreparationProposal";
@@ -42,6 +57,13 @@ type Msg = {
   activityStartedAt?: string | null;
   activityClosedAt?: string | null;
   turnStatus?: string | null;
+  importedSources?: Array<{
+    sourceId: string;
+    filename: string;
+    family: string;
+    status: string;
+    userStatusLabel: string;
+  }>;
 };
 type Doc = {
   document: { id: string; title: string; projectId: string | null };
@@ -112,7 +134,9 @@ export default function PreparationPage() {
   const [liveActivityStartedAt, setLiveActivityStartedAt] = useState<string | null>(null);
   const [liveActivityClosedAt, setLiveActivityClosedAt] = useState<string | null>(null);
   const [liveActivityIncomplete, setLiveActivityIncomplete] = useState(false);
-  const [surface, setSurface] = useState<Surface>("travail");
+  const [surface, setSurface] = useState<Surface>(
+    searchParams.get("importedSource") ? "document" : "travail",
+  );
   const [inspectDocId, setInspectDocId] = useState<string | null>(null);
   const [diffText, setDiffText] = useState("");
   const [splitSubjectId, setSplitSubjectId] = useState<string | null>(null);
@@ -360,6 +384,11 @@ export default function PreparationPage() {
   }, [preparationId]);
 
   function persistPrepDraft(text: string) {
+    try {
+      sessionStorage.setItem(`sfia.prep.draft-fallback:${preparationId}`, text);
+    } catch {
+      /* local draft aid only */
+    }
     if (!pilotId) return;
     draftVersionRef.current += 1;
     const prior = readPrepComposerDraft({ pilotId, preparationId });
@@ -392,16 +421,57 @@ export default function PreparationPage() {
         pilotId: sessionPilotId,
         preparationId,
       });
-      if (record?.text && record.pilotId === sessionPilotId) {
-        setDraft(record.text);
+      let restoredPending: ThreadPendingTurn | null = null;
+      try {
+        const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+        restoredPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
+      } catch {
+        restoredPending = null;
+      }
+      if (restoredPending?.payloadCaptured === true && restoredPending.content != null) {
+        const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+        const recorded = record?.pilotId === sessionPilotId ? record.text : null;
+        const newerDraft = [fallback, recorded].find((value) => Boolean(value && value.trim()));
+        const restoredDraft = newerDraft ?? restoredPending.content;
+        setDraft((current) => (current.trim() ? current : restoredDraft));
+        restorePendingComposerPayload(preparationId, restoredPending);
+        messageTurnKeyRef.current = {
+          content:
+            restoredPending.turnIdentity ||
+            composerTurnIdentity({
+              text: restoredPending.content,
+              uploadIds: restoredPending.importedUploadIds ?? [],
+              references: (restoredPending.referencedImportedSources ?? []).map((row) => ({
+                sourceId: row.sourceId,
+                contentSha256: row.expectedSha256,
+              })),
+            }),
+          key: restoredPending.clientTurnKey,
+        };
+        window.dispatchEvent(new Event("sfia-restore-composer-payload"));
+        window.dispatchEvent(new Event("sfia-reference-imported-source"));
+      } else if (record && record.pilotId === sessionPilotId) {
+        setDraft(record.text ?? "");
         draftVersionRef.current = record.version;
-      } else {
+      } else if (!sessionStorage.getItem(prepPendingStorageKey(preparationId))) {
+        setDraft((current) => current);
+      }
+    } else {
+      try {
+        const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+        const restoredPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
+        if (restoredPending?.payloadCaptured === true) {
+          const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+          const restoredDraft = fallback?.trim() ? fallback : restoredPending.content;
+          setDraft((current) => (current.trim() ? current : restoredDraft));
+        } else if (!restoredPending) {
+          setDraft("");
+          draftVersionRef.current = 0;
+        }
+      } catch {
         setDraft("");
         draftVersionRef.current = 0;
       }
-    } else {
-      setDraft("");
-      draftVersionRef.current = 0;
     }
     setMessages(j.messages ?? []);
     setDocs(j.documents ?? []);
@@ -445,6 +515,47 @@ export default function PreparationPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preparationId]);
 
+  useLayoutEffect(() => {
+    try {
+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      if (!rawPending) return;
+      const restoredPending = JSON.parse(rawPending) as ThreadPendingTurn;
+      if (restoredPending.payloadCaptured !== true) return;
+      const currentDraft = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+      const restoredDraft = currentDraft?.trim() ? currentDraft : restoredPending.content;
+      setDraft((current) => (current.trim() ? current : restoredDraft));
+      restorePendingComposerPayload(preparationId, restoredPending);
+      messageTurnKeyRef.current = {
+        content:
+          restoredPending.turnIdentity ||
+          composerTurnIdentity({
+            text: restoredPending.content,
+            uploadIds: restoredPending.importedUploadIds ?? [],
+            references: (restoredPending.referencedImportedSources ?? []).map((row) => ({
+              sourceId: row.sourceId,
+              contentSha256: row.expectedSha256,
+            })),
+          }),
+        key: restoredPending.clientTurnKey,
+      };
+      window.dispatchEvent(new Event("sfia-restore-composer-payload"));
+      window.dispatchEvent(new Event("sfia-reference-imported-source"));
+    } catch {
+      /* pending restore is local; durable truth stays on the server */
+    }
+  }, [preparationId]);
+
+  useEffect(() => {
+    try {
+      const pendingRaw = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      if (pendingRaw) return;
+      const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+      if (fallback != null) setDraft(fallback);
+    } catch {
+      /* local draft aid only */
+    }
+  }, [preparationId]);
+
   useEffect(() => {
     if (surface !== "travail") return;
     let cancelled = false;
@@ -467,16 +578,91 @@ export default function PreparationPage() {
     };
   }, [preparationId, surface]);
 
-  async function sendMessage() {
-    if (!draft.trim()) return;
+  async function sendMessage(): Promise<ComposerAdmissionResult> {
+    let pendingUploads = peekPendingImportedUploadIds(preparationId);
+    let pendingRefs = peekReferencedImportedSources(preparationId);
+    try {
+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      if (rawPending) {
+        const stored = JSON.parse(rawPending) as ThreadPendingTurn;
+        if (stored.payloadCaptured === true) {
+          if (pendingUploads.length === 0 && (stored.importedUploadIds?.length ?? 0) > 0) {
+            pendingUploads = stored.importedUploadIds ?? [];
+          }
+          if (pendingRefs.length === 0 && (stored.referencedImportedSources?.length ?? 0) > 0) {
+            pendingRefs = (stored.referencedImportedSources ?? []).map((row) => ({
+              sourceId: row.sourceId,
+              filename: row.filename || row.sourceId,
+              contentSha256: row.expectedSha256,
+            }));
+          }
+        }
+      }
+    } catch {
+      /* pending restore is best-effort; send still uses the live composer payload */
+    }
+    let capturedPending: ThreadPendingTurn | null = null;
+    try {
+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      capturedPending = rawPending ? (JSON.parse(rawPending) as ThreadPendingTurn) : null;
+    } catch {
+      capturedPending = null;
+    }
+    const pendingReplay =
+      capturedPending?.payloadCaptured === true &&
+      (!draft.trim() || draft.trim() === capturedPending.content.trim());
+    if (
+      !draft.trim() &&
+      !pendingReplay &&
+      pendingUploads.length === 0 &&
+      pendingRefs.length === 0
+    ) {
+      return { status: "REJECTED", reason: "empty" };
+    }
     setBusy(true);
     setNoraActivity("preparing");
     setLiveActivityEvents([]);
     setLiveActivityHeadline("Nora prépare une réponse…");
-    const text = draft.trim();
-    if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== text) {
+    let text = (pendingReplay ? capturedPending?.content ?? draft : draft).trim();
+    let turnIdentity = composerTurnIdentity({
+      text,
+      uploadIds: pendingUploads,
+      references: pendingRefs,
+    });
+    try {
+      const rawPending = sessionStorage.getItem(prepPendingStorageKey(preparationId));
+      if (rawPending) {
+        const stored = JSON.parse(rawPending) as ThreadPendingTurn;
+        if (stored.payloadCaptured === true) {
+          const storedIdentity =
+            stored.turnIdentity ||
+            composerTurnIdentity({
+              text: stored.content,
+              uploadIds: stored.importedUploadIds ?? [],
+              references: (stored.referencedImportedSources ?? []).map((row) => ({
+                sourceId: row.sourceId,
+                contentSha256: row.expectedSha256,
+              })),
+            });
+          if (storedIdentity === turnIdentity) {
+            text = stored.content;
+            pendingUploads = stored.importedUploadIds ?? pendingUploads;
+            pendingRefs = (stored.referencedImportedSources ?? []).map((row) => ({
+              sourceId: row.sourceId,
+              filename: row.filename || row.sourceId,
+              contentSha256: row.expectedSha256,
+            }));
+            turnIdentity = storedIdentity;
+            messageTurnKeyRef.current = { content: storedIdentity, key: stored.clientTurnKey };
+          }
+        }
+      }
+    } catch {
+      /* replay uses the live composer payload only when no captured pending exists */
+    }
+    if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== turnIdentity) {
       messageTurnKeyRef.current = {
-        content: text,
+        content: turnIdentity,
         key:
           typeof crypto !== "undefined" && "randomUUID" in crypto
             ? `turn-${crypto.randomUUID()}`
@@ -484,20 +670,58 @@ export default function PreparationPage() {
       };
     }
     const clientTurnKey = messageTurnKeyRef.current.key;
-    // UAT-02 — message joins the sas thread immediately; composer freed.
+    const submittedUploads = [...pendingUploads];
+    const submittedRefs = pendingRefs
+      .filter((row) => row.sourceId && row.contentSha256)
+      .map((row) => ({
+        sourceId: row.sourceId,
+        expectedSha256: row.contentSha256,
+        filename: row.filename,
+        family: row.family,
+      }));
+    const submittedUploadSnapshot = readComposerUploads(preparationId)
+      .filter((item) => item.uploadId && submittedUploads.includes(item.uploadId))
+      .map((item) => ({
+        uploadId: item.uploadId!,
+        filename: item.filename,
+        family: item.family,
+        byteSize: item.byteSize,
+      }));
+    const rememberPrepPending = () => {
+      const pending: ThreadPendingTurn = {
+        content: text,
+        clientTurnKey,
+        clientCommandKey: clientTurnKey,
+        payloadCaptured: true,
+        turnIdentity,
+        importedUploadIds: submittedUploads,
+        importedUploads: submittedUploadSnapshot,
+        referencedImportedSources: submittedRefs,
+      };
+      sessionStorage.setItem(prepPendingStorageKey(preparationId), JSON.stringify(pending));
+    };
+    // Message and attachments leave the composer on a valid send; payload stays until ACK.
     const optimisticId = `local:${clientTurnKey}`;
+    const optimisticSources = pendingThreadImportedSources({
+      uploads: submittedUploadSnapshot,
+      references: submittedRefs,
+    });
+    const optimisticContent = text.trim() || (optimisticSources.length > 0 ? "(aucune instruction textuelle)" : text);
     setMessages((prev) => {
       if (prev.some((m) => m.id === optimisticId)) return prev;
       return [
         ...prev,
-        { id: optimisticId, role: "user", content: text, status: "PENDING_LOCAL" },
+        {
+          id: optimisticId,
+          role: "user",
+          content: optimisticContent,
+          status: "PENDING_LOCAL",
+          importedSources: optimisticSources,
+        },
       ];
     });
-    setDraft("");
-    if (pilotId) {
-      clearPrepComposerDraft({ pilotId, preparationId });
-      draftVersionRef.current = 0;
-    }
+    setDraft((current) => (current.trim() === text ? "" : current));
+    persistPrepDraft("");
     let knownTurnCommandId: string | null = null;
     const pollEpoch = ++activityPollEpochRef.current;
     const follower = followTurnActivity({
@@ -531,6 +755,8 @@ export default function PreparationPage() {
         setLiveActivityIncomplete(!update.complete || update.freshness === "incomplete");
       },
     });
+    let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
+    rememberPrepPending();
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
@@ -539,6 +765,11 @@ export default function PreparationPage() {
           content: text,
           clientTurnKey,
           correlationKey: clientTurnKey,
+          importedUploadIds: submittedUploads,
+          referencedImportedSources: submittedRefs.map((row) => ({
+            sourceId: row.sourceId,
+            expectedSha256: row.expectedSha256,
+          })),
         }),
       });
       let j: Record<string, unknown> = {};
@@ -547,8 +778,29 @@ export default function PreparationPage() {
       } catch {
         j = { errorCategory: "RESPONSE_PARSE_FAILED" };
       }
-      if (res.ok) {
+      admission = admissionFromHttpResponse(res.ok, j as {
+        admission?: { status?: string; userMessageId?: string | null; turnCommandId?: string | null } | null;
+        userMessageId?: string | null;
+        error?: string;
+        errorCategory?: string;
+      }, res.status);
+      if (admission.status === "ADMITTED") {
         messageTurnKeyRef.current = null;
+        setDraft((current) => (current.trim() === text || current.trim() === "" ? "" : current));
+        const fallback = sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`);
+        if (fallback == null || fallback.trim() === text) {
+          sessionStorage.removeItem(`sfia.prep.draft-fallback:${preparationId}`);
+          if (pilotId) {
+            clearPrepComposerDraft({ pilotId, preparationId });
+            draftVersionRef.current = 0;
+          }
+        }
+        clearAcknowledgedImportedUploads(preparationId, submittedUploads);
+        clearAcknowledgedReferencedSources(
+          preparationId,
+          submittedRefs.map((row) => row.sourceId),
+        );
+        sessionStorage.removeItem(prepPendingStorageKey(preparationId));
         setMessages((j.messages as typeof messages) ?? []);
         setNoraActivity("idle");
         setLiveActivityHeadline("");
@@ -581,16 +833,15 @@ export default function PreparationPage() {
               : "";
         // IT-01 — the assistant message itself marks completion; no redundant
         // « Réponse disponible » when nothing else is useful to say.
-        const métier =
-          turnStatus === "INTERRUPTED"
-            ? "Réponse partielle — reprise possible"
-            : turnStatus === "FAILED" || turnStatus === "UNKNOWN"
-              ? "Réponse non aboutie"
-              : "";
-        setStatus([métier, docPart].filter(Boolean).join(" · "));
+        setStatus(docPart);
         await reload();
       } else {
-        setNoraActivity("error");
+        setNoraActivity("idle");
+        rememberPrepPending();
+        setDraft((current) => (current.trim() ? current : text));
+        if (!sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`)?.trim()) {
+          persistPrepDraft(text);
+        }
         // Keep turn key on network/conflict so retry reuses the same intention.
         const cat = String(j.errorCategory ?? j.error ?? "échec message");
         setStatus(
@@ -600,7 +851,12 @@ export default function PreparationPage() {
         );
       }
     } catch {
-      setNoraActivity("error");
+      setNoraActivity("idle");
+      rememberPrepPending();
+      setDraft((current) => (current.trim() ? current : text));
+      if (!sessionStorage.getItem(`sfia.prep.draft-fallback:${preparationId}`)?.trim()) {
+        persistPrepDraft(text);
+      }
       // Keep clientTurnKey — network failure must not mint a new intention.
       setStatus("échec réseau — intention de tour conservée");
     } finally {
@@ -611,6 +867,7 @@ export default function PreparationPage() {
       }
       setBusy(false);
     }
+    return admission;
   }
 
   async function saveDoc() {
@@ -1112,7 +1369,7 @@ export default function PreparationPage() {
               setDraft(v);
               persistPrepDraft(v);
             }}
-            onSend={() => void sendMessage()}
+            onSend={() => sendMessage()}
             showResumeBanner={isResumedPrep}
             liveActivityEvents={liveActivityEvents}
             liveActivityHeadline={liveActivityHeadline}
@@ -1136,11 +1393,19 @@ export default function PreparationPage() {
             busy={busy}
             onCreateProject={() => void createProject()}
             status={status}
+            knowledgeOpenPoints={knowledge?.openPoints ?? []}
           />
         </div>
       ) : null}
 
-      {surface === "document" ? (
+      {surface === "document" && searchParams.get("importedSource") ? (
+        <ImportedSourcesLibrary
+          preparationId={preparationId}
+          initialSourceId={searchParams.get("importedSource")}
+        />
+      ) : null}
+
+      {surface === "document" && !searchParams.get("importedSource") ? (
         <div className="fig-workspace-3" data-figma-frame="94:370">
           <div className="space-y-2">
             <DocumentLibrary

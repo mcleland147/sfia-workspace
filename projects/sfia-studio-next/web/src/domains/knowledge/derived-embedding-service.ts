@@ -386,6 +386,14 @@ export async function hybridSearchProjectKnowledge(input: {
   const admissible = new Set(
     collectAdmissibleKnowledgeSources(bundle).map((s) => s.sourceId),
   );
+  const { listImportedSources } = await import("@/domains/imported-sources/service");
+  const importedPrep = bundle.preparationIds[0] ?? "";
+  const imported = importedPrep
+    ? await listImportedSources(input.pilotId, importedPrep).catch(() => [])
+    : [];
+  for (const source of imported) {
+    if (source.status === "AVAILABLE" || source.status === "PARTIAL") admissible.add(source.id);
+  }
   if (input.openPointsOnly) {
     for (const id of [...admissible]) {
       const op = bundle.openPoints.find((o) => o.id === id);
@@ -439,6 +447,15 @@ export async function hybridSearchProjectKnowledge(input: {
   const freshFp = new Map(
     freshSources.map((s) => [s.sourceId, contentFingerprint(s.text)]),
   );
+  const freshImportedPrep = freshBundle.preparationIds[0] ?? "";
+  const freshImported = freshImportedPrep
+    ? await listImportedSources(input.pilotId, freshImportedPrep).catch(() => [])
+    : [];
+  const importedSha = new Map(
+    freshImported
+      .filter((source) => source.status === "AVAILABLE" || source.status === "PARTIAL")
+      .map((source) => [source.id, source.contentSha256]),
+  );
   const subjectBySource = new Map<string, string | null>();
   const openPointBySource = new Map<string, string | null>();
   for (const a of freshBundle.acquis) {
@@ -456,13 +473,16 @@ export async function hybridSearchProjectKnowledge(input: {
 
   // Semantic: only CURRENT/OPEN with matching FP. Missing indexRef ⇒ exclude.
   semanticHits = semanticHits.filter((h) => {
+    if (h.sourceKind === "imported_source") {
+      return importedSha.get(h.sourceId) === (h.versionLabel ?? "");
+    }
     if (!freshFp.has(h.sourceId)) return false;
     const m = /@([a-f0-9]+)$/i.exec(h.indexRef || "");
     if (!m) return false;
     return m[1] === freshFp.get(h.sourceId);
   });
   const semanticAllowed = new Set(
-    [...semanticHits.map((h) => h.sourceId)].filter((id) => freshFp.has(id)),
+    [...semanticHits.map((h) => h.sourceId)].filter((id) => freshFp.has(id) || importedSha.has(id)),
   );
 
   const merged = mergeLexicalAndDerived({

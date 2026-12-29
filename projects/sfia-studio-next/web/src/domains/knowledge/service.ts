@@ -11,6 +11,7 @@ import {
   knowledgeOpenPoints,
   knowledgeSubjectEvents,
   knowledgeSubjects,
+  knowledgeSubjectSummaryRevisions,
 } from "@/db/schema";
 import { newId } from "@/lib/ids";
 import { getPreparationContext } from "@/domains/preparation/service";
@@ -23,7 +24,7 @@ import {
   filterAcquisForConsultation,
 } from "@/domains/knowledge/derived-consultation";
 export type Provenance = {
-  sourceKind: "message" | "document" | "revision" | "pilot" | "nora";
+  sourceKind: "message" | "document" | "revision" | "pilot" | "nora" | "imported_source";
   sourceId?: string;
   generationId?: string;
   notedAt?: string;
@@ -32,6 +33,16 @@ export type Provenance = {
   epistemic?: "observed" | "hypothesized" | "recommended" | "limited" | "established";
   /** Extra constitutive message ids (Pilot/Nora) — never invent ids. */
   relatedMessageIds?: string[];
+  /**
+   * Imported sources actually consulted. Identity, integrity and coverage only.
+   * A documentary assertion is not an established external fact.
+   */
+  importedSources?: Array<{
+    sourceId: string;
+    contentSha256: string;
+    filename: string;
+    coverage?: string;
+  }>;
   contributionKind?: "pilot_fact" | "nora_analysis" | "pilot_confirmation" | "mixed";
   /**
    * E1-REL-04 — short canonical open-point title from Nora qualification.
@@ -52,15 +63,20 @@ export {
   JOURNAL_OPEN_POINT_DISPLAY_LIMIT,
   editorialStripPreamble,
   editorialCompactKnowledgeStatement,
+  durableOpenPointStatement,
   editorialDisplayBullet,
   prioritizeAcquisForJournalDisplay,
   prioritizeOpenPointsForJournalDisplay,
 } from "./journal-editorial";
-import { editorialCompactKnowledgeStatement } from "./journal-editorial";
+import {
+  editorialCompactKnowledgeStatement,
+  durableOpenPointStatement,
+} from "./journal-editorial";
 
 import {
   orderSubjectCreatesByDependency,
   resolveBatchParentRef,
+  resolveBatchSubjectRef,
   type SubjectCreateProposal,
 } from "./subject-proposal-batch";
 
@@ -598,10 +614,11 @@ export async function openPoint(
   },
 ) {
   const ctx = await assertPrep(pilotId, preparationId);
-  const statement = editorialCompactKnowledgeStatement(input.statement, 280);
-  if (!statement || statement.length < 12) {
-    return { status: "FAILED" as const, reason: "empty" };
+  const stored = durableOpenPointStatement(input.statement);
+  if (!stored.ok) {
+    return { status: "FAILED" as const, reason: stored.reason };
   }
+  const statement = stored.statement;
   if (input.subjectId) {
     const check = await assertSubjectRef(pilotId, preparationId, input.subjectId);
     if (check && "error" in check) return { status: "FAILED" as const, reason: check.error };
@@ -1274,6 +1291,28 @@ export async function selectRelevantKnowledgeContext(
   const pickedAcquis = preferThenRest(currentAcquis, prefA, Math.min(limit, 5));
   const pickedOpen = preferThenRest(openOps, prefO, Math.min(4, limit));
   const pickedSubjects = preferThenRest(activeSubjects, prefS, 5);
+  const summaryBySubjectId = new Map<string, string>();
+  if (pickedSubjects.length > 0) {
+    const summaryRows = await db
+      .select({
+        subjectId: knowledgeSubjectSummaryRevisions.subjectId,
+        summaryMarkdown: knowledgeSubjectSummaryRevisions.summaryMarkdown,
+        revisionNumber: knowledgeSubjectSummaryRevisions.revisionNumber,
+      })
+      .from(knowledgeSubjectSummaryRevisions)
+      .where(
+        inArray(
+          knowledgeSubjectSummaryRevisions.subjectId,
+          pickedSubjects.map((subject) => subject.id),
+        ),
+      )
+      .orderBy(desc(knowledgeSubjectSummaryRevisions.revisionNumber));
+    for (const row of summaryRows) {
+      if (!summaryBySubjectId.has(row.subjectId)) {
+        summaryBySubjectId.set(row.subjectId, row.summaryMarkdown);
+      }
+    }
+  }
 
   const snippets: string[] = [];
   const reactivatedOpenPointIds: string[] = [];
@@ -1309,7 +1348,12 @@ export async function selectRelevantKnowledgeContext(
   }
   for (const s of pickedSubjects) {
     const mark = prefS.has(s.id) ? "PREFERRED" : "AVAILABLE";
-    snippets.push(`SUJET[${s.id}/${s.status}/${mark}]: ${s.title}`);
+    const summary = (summaryBySubjectId.get(s.id) ?? "").replace(/\s+/g, " ").trim();
+    snippets.push(
+      summary
+        ? `SUJET[${s.id}/${s.status}/${mark}]: ${s.title} | SYNTHESE: ${summary.slice(0, 650)}`
+        : `SUJET[${s.id}/${s.status}/${mark}]: ${s.title}`,
+    );
   }
   if (opts?.projectId) {
     const { loadKnowledgeRelationStates } = await import(
@@ -1757,6 +1801,16 @@ export async function maybeCapitalizeFromExchange(
     priorConfirmedAcquisByIntent?: ReadonlyMap<string, string>;
     /** Summary revision observed before the provider call. A newer revision is kept. */
     summaryRevisionBySubjectId?: Record<string, number>;
+    /**
+     * Imported sources actually read this turn. Cited ids outside this list
+     * are dropped. Never invented, never revived after deletion.
+     */
+    consultedImportedSources?: Array<{
+      sourceId: string;
+      contentSha256: string;
+      filename: string;
+      coverage?: string;
+    }>;
     /** Typed proposals from durable qualification — required for any write. */
     proposals?: Array<{
       intentId: string;
@@ -1779,6 +1833,7 @@ export async function maybeCapitalizeFromExchange(
       subjectOrganization?: "MERGE" | "SPLIT" | "DETACH";
       mergeSourceSubjectId?: string;
       sourceMessageIds?: string[];
+      sourceImportedSourceIds?: string[];
       materialContradiction?: {
         leftRef: string;
         rightRef: string;
@@ -1813,6 +1868,9 @@ export async function maybeCapitalizeFromExchange(
   const explicitAllow = input.allowedMessageIds ? new Set(input.allowedMessageIds) : null;
   const citedIds = proposals.flatMap((proposal) => proposal.sourceMessageIds ?? []);
   const knownIds = await authorizedMessageIds(pilotId, preparationId, citedIds);
+  const consultedImported = new Map(
+    (input.consultedImportedSources ?? []).map((source) => [source.sourceId, source] as const),
+  );
   function citedFor(proposal: { sourceMessageIds?: string[] }): string[] {
     const kept: string[] = [];
     for (const raw of proposal.sourceMessageIds ?? []) {
@@ -1823,16 +1881,41 @@ export async function maybeCapitalizeFromExchange(
     }
     return kept;
   }
+  function citedImportedFor(proposal: { sourceImportedSourceIds?: string[] }) {
+    const kept: NonNullable<Provenance["importedSources"]> = [];
+    for (const raw of proposal.sourceImportedSourceIds ?? []) {
+      const id = raw.trim();
+      const source = consultedImported.get(id);
+      if (!source) continue;
+      if (kept.some((row) => row.sourceId === source.sourceId)) continue;
+      kept.push({
+        sourceId: source.sourceId,
+        contentSha256: source.contentSha256,
+        filename: source.filename,
+        coverage: source.coverage,
+      });
+    }
+    return kept;
+  }
   function provenanceFor(
-    proposal: { sourceMessageIds?: string[]; continuityReason?: string },
+    proposal: {
+      sourceMessageIds?: string[];
+      sourceImportedSourceIds?: string[];
+      continuityReason?: string;
+    },
     epistemic: Provenance["epistemic"],
     contributionKind: NonNullable<Provenance["contributionKind"]>,
     primary: "user" | "assistant",
   ): Provenance {
     const cited = citedFor(proposal);
+    const imported = citedImportedFor(proposal);
     const note = proposal.continuityReason ?? "semantic qualification d4.record_knowledge";
+    const importedNote =
+      imported.length > 0
+        ? `${note} — déclaration rapportée d'une source importée, pas un fait extérieur établi`
+        : note;
     if (input.citedSourcesOnly) {
-      if (cited.length === 0) {
+      if (cited.length === 0 && imported.length === 0) {
         return {
           sourceKind: "nora",
           generationId: input.generationId,
@@ -1841,26 +1924,48 @@ export async function maybeCapitalizeFromExchange(
           contributionKind,
         };
       }
+      if (cited.length === 0 && imported.length > 0) {
+        return {
+          sourceKind: "imported_source",
+          sourceId: imported[0]!.sourceId,
+          importedSources: imported,
+          generationId: input.generationId,
+          epistemic,
+          note: importedNote,
+          contributionKind,
+        };
+      }
       return {
         sourceKind: "message",
         sourceId: cited[0],
         relatedMessageIds: cited.length > 1 ? cited.slice(1) : undefined,
+        importedSources: imported.length > 0 ? imported : undefined,
         generationId: input.generationId,
         epistemic,
-        note,
+        note: importedNote,
         contributionKind,
       };
     }
-    return buildExchangeProvenance({
+    const base = buildExchangeProvenance({
       userMessageId: input.userMessageId,
       assistantMessageId: input.assistantMessageId,
       extraRelatedIds: cited,
       generationId: input.generationId,
       epistemic: epistemic ?? "hypothesized",
-      note,
+      note: importedNote,
       contributionKind,
       primary,
     });
+    if (imported.length === 0) return base;
+    if (cited.length === 0 && !input.userMessageId) {
+      return {
+        ...base,
+        sourceKind: "imported_source",
+        sourceId: imported[0]!.sourceId,
+        importedSources: imported,
+      };
+    }
+    return { ...base, importedSources: imported };
   }
   const batchSubjects = await precreateBatchSubjects(
     pilotId,
@@ -1882,6 +1987,7 @@ export async function maybeCapitalizeFromExchange(
     continuityReason?: string;
     epistemic: "hypothesized" | "recommended" | "established" | "limited";
     sourceMessageIds?: string[];
+    sourceImportedSourceIds?: string[];
   };
   const pendingSummaries: Array<{
     targetSubjectId: string;
@@ -1907,6 +2013,7 @@ export async function maybeCapitalizeFromExchange(
       continuityReason?: string;
       epistemic: "hypothesized" | "recommended" | "established" | "limited";
       sourceMessageIds?: string[];
+      sourceImportedSourceIds?: string[];
     },
   ): Promise<boolean> {
     if (!projectId) return false;
@@ -1999,7 +2106,12 @@ export async function maybeCapitalizeFromExchange(
       }
       // Prefer explicit subjectId for synthesis revision / reparent / org on an existing subject.
       if (p.subjectId) {
-        const check = await assertSubjectRef(pilotId, preparationId, p.subjectId);
+        const resolvedSubjectId =
+          resolveBatchSubjectRef(p.subjectId, {
+            createdByIntentId: batchSubjects.createdByIntentId,
+            batchTitleToId,
+          }) ?? p.subjectId;
+        const check = await assertSubjectRef(pilotId, preparationId, resolvedSubjectId);
         if (check && "error" in check) {
           results.push({
             kind: "subject",
@@ -2252,7 +2364,12 @@ export async function maybeCapitalizeFromExchange(
     let subjectRefFailed = false;
     let resolvedSubjectTitle: string | undefined;
     if (p.subjectId) {
-      const check = await assertSubjectRef(pilotId, preparationId, p.subjectId);
+      const resolvedSubjectId =
+        resolveBatchSubjectRef(p.subjectId, {
+          createdByIntentId: batchSubjects.createdByIntentId,
+          batchTitleToId,
+        }) ?? p.subjectId;
+      const check = await assertSubjectRef(pilotId, preparationId, resolvedSubjectId);
       if (check && "error" in check) {
         results.push({
           intentId: p.intentId,

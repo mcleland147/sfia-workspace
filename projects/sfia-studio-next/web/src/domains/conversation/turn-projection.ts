@@ -26,19 +26,19 @@ export function interruptionActivityNotice(
     return "Plusieurs travaux restent ouverts. Le choix se fait parmi les propositions affichées. Nora n'a pas rédigé cette indication.";
   }
   if (/TECHNICAL_SEGMENT_BOUNDARY/.test(n)) {
-    return "La qualification structurée n'a pas pu être achevée pour ce segment. La suite de la conduite s'est interrompue côté Studio ; reprenez ou choisissez une autre poursuite si proposée.";
+    return "La réponse de Nora n'a pas pu être achevée. Aucune réponse n'a été écrite à sa place. Vous pouvez reprendre votre échange.";
   }
   if (/QUALIFICATION_REPLY_EMPTY|REPLY_EMPTY/.test(n)) {
     return "Nora n'a produit aucune restitution exploitable pour ce tour. Aucune réponse n'a été écrite à sa place.";
   }
   if (/QUALIFICATION_REPLY_WHITESPACE_ONLY|REPLY_WHITESPACE_ONLY/.test(n)) {
-    return "La restitution structurée était vide. Aucune réponse n'a été écrite à la place de Nora.";
+    return "La restitution de Nora était vide. Aucune réponse n'a été écrite à sa place.";
   }
   if (/zod_path:|validation_hint:/.test(n) || /PROVIDER_SCHEMA_OR_OUTPUT/.test(n)) {
-    return "La sortie structurée n'a pas pu être validée pour ce tour. Aucune réponse n'a été écrite à la place de Nora.";
+    return "La réponse de Nora n'a pas pu être validée pour ce tour. Aucune réponse n'a été écrite à sa place. Vous pouvez reprendre votre échange.";
   }
   if (/QUALIFICATION_/.test(n)) {
-    return "La sortie structurée n'a pas pu être utilisée. Aucune réponse n'a été écrite à la place de Nora.";
+    return "La réponse de Nora n'a pas pu être utilisée. Aucune réponse n'a été écrite à sa place. Vous pouvez reprendre votre échange.";
   }
   if (/restitution_reserve|ProviderEmissionRefused|RESTITUTION_RESERVE/.test(n)) {
     return "La limite de restitution de ce travail est atteinte. Aucune nouvelle génération n'a été lancée sur la même enveloppe ; vous pouvez reprendre avec une poursuite explicite.";
@@ -126,6 +126,8 @@ export type TurnProjection = {
    * The conversational body, if any, is her earlier text. Not a second reply.
    */
   restitutionPending?: boolean;
+  /** Owner facts shown when cognitive continuation did not complete. */
+  applicativeFacts?: string | null;
   /**
    * Owner result of a bilan effect, shown with the terminal reply.
    * Absent until that reply exists. Not a rewrite of Nora's prose.
@@ -182,6 +184,7 @@ export function buildTurnProjection(input: {
   /** Set only by the server for a technical attachment recovery. */
   attachmentRecovery?: boolean;
   restitutionPending?: boolean;
+  applicativeFacts?: string | null;
 }): TurnProjection {
   const choices: TurnChoice[] = [];
   const seen = new Set<string>();
@@ -259,6 +262,7 @@ export function buildTurnProjection(input: {
     ...(visualComposition ? { visualComposition } : {}),
     ...(input.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
     ...(input.restitutionPending === true ? { restitutionPending: true } : {}),
+    ...(input.applicativeFacts?.trim() ? { applicativeFacts: input.applicativeFacts.trim() } : {}),
   };
 }
 
@@ -292,6 +296,9 @@ export function parseTurnProjection(raw: unknown): TurnProjection | null {
     ...(visualComposition ? { visualComposition } : {}),
     ...(o.attachmentRecovery === true ? { attachmentRecovery: true } : {}),
     ...(o.restitutionPending === true ? { restitutionPending: true } : {}),
+    ...(typeof o.applicativeFacts === "string" && o.applicativeFacts.trim()
+      ? { applicativeFacts: o.applicativeFacts.trim() }
+      : {}),
     ...(typeof o.activityStartedAt === "string" ? { activityStartedAt: o.activityStartedAt } : {}),
     ...(typeof o.activityClosedAt === "string" ? { activityClosedAt: o.activityClosedAt } : {}),
     ...parseContractPreparation(o.contractPreparation),

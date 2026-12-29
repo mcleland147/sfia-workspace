@@ -199,6 +199,7 @@ export type KnowledgeActivityFact = {
   /** Present only when the owner returned a reference. */
   ownerRef: string | null;
   subjectTitle: string | null;
+  proposalKind: string | null;
 };
 
 export function knowledgeEffectActivityFacts(
@@ -220,6 +221,7 @@ export function knowledgeEffectActivityFacts(
       status,
       ownerRef: effect.ownerRef?.trim() || null,
       subjectTitle: effect.subjectTitle?.trim() ? effect.subjectTitle.trim().slice(0, 120) : null,
+      proposalKind: effect.proposalKind?.trim() || null,
     }));
   });
 }

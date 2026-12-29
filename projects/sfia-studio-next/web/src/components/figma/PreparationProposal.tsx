@@ -6,7 +6,10 @@
  */
 
 import type { PreparationProjection } from "@/domains/preparation/projection";
-import { canCreateFromProjection } from "@/domains/preparation/projection";
+import {
+  canCreateFromProjection,
+  sasPreviewOpenStatements,
+} from "@/domains/preparation/projection";
 import type { SasPresentationCopy } from "./sas-presentation";
 import { shouldShowCreateProjectCta } from "./sas-presentation";
 
@@ -47,6 +50,7 @@ export function PreparationProposal(props: {
   busy: boolean;
   onCreateProject: () => void;
   status?: string;
+  knowledgeOpenPoints?: Array<{ statement: string; status: string }>;
 }) {
   const created = Boolean(props.projectId);
   const projection = props.projection;
@@ -57,10 +61,10 @@ export function PreparationProposal(props: {
   const scope = projection?.initialScope?.value?.trim() || "";
   const assessment = projection?.suggestion?.assessment;
   const explanation = projection?.suggestion?.explanation?.trim() || "";
-  // Current open set = D2 projection only (not the historical D4 OPEN catalogue).
-  const openCombined = (projection?.openQuestions ?? [])
-    .map((q) => q.value.trim())
-    .filter(Boolean);
+  const openCombined = sasPreviewOpenStatements(
+    projection?.openQuestions,
+    props.knowledgeOpenPoints,
+  );
   const hasLiving =
     Boolean(name) ||
     Boolean(intention) ||

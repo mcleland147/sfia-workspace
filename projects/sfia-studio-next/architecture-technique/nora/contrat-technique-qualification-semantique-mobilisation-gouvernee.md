@@ -1,5 +1,9 @@
 # SFIA Studio Next — Contrat technique : qualification sémantique et mobilisation gouvernée
 
+> **Suivi as-built — 29/12/2026, E1-D.** L'énoncé officiel d'une `RECORD_DECISION` ou d'une `REVISE_DECISION` est persisté tel qu'admis, jusqu'à 2 000 caractères. Un point ouvert n'est plus compacté à l'écriture. Les lectures web de ce tour sont attestées à la restitution. La synthèse courante d'un sujet est disponible dans le listing de contexte. Finalisation R01 : le chemin structuré `EXPLICIT_INTERACTION` refuse aussi un énoncé officiel au-delà de 2 000 caractères, sans troncature préalable.
+
+> **Suivi as-built — 28/12/2026, E1-C.** `parameters.subjectId` d'un ACQUIS, d'un OPEN_POINT ou d'une révision SUBJECT peut être un `subj_*` existant, l'intent id d'un SUBJECT co-proposé dans la même qualification, ou le titre exact de ce sujet. Studio résout ces références. Un identifiant inconnu reste refusé. Le message courant du Pilote est exposé avec son identifiant canonique. Une décision `RECORD_DECISION` précise n'est pas refusée au seul motif qu'elle dépasse 500 caractères ; le plafond est 2 000, sans troncature.
+
 > **Suivi as-built — 06/12/2026, admission durable D7.** L'opération typée est conservée sur la commande, à part de la qualification conversationnelle. Une qualification UNAVAILABLE n'est pas réécrite. La version n'est écrite que si cette admission et la propriété du tour tiennent dans la même transaction.
 
 > **Suivi as-built — 06/12/2026, préparation D7.** Pour cette seule responsabilité, l'admission est l'appel `submit_cursor_contract_production`, pas une seconde intention dans l'enveloppe finale. Une enveloppe incomplète peut coexister avec un contrat enregistré. Une intention seule n'enregistre rien. L'identifiant de capacité reste au catalogue et dans les lectures historiques. Les autres capacités de ce contrat ne sont pas réécrites. L'oracle de conception est `contrat-technique-production-contractuelle-native.md`, inchangé.

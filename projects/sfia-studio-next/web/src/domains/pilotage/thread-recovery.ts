@@ -13,6 +13,13 @@
  */
 export type ThreadPendingOrigin = "choice" | "composer";
 
+export type ThreadPendingReferencedSource = {
+  sourceId: string;
+  expectedSha256: string;
+  filename?: string;
+  family?: string;
+};
+
 export type ThreadPendingTurn = {
   content: string;
   clientTurnKey: string;
@@ -29,7 +36,57 @@ export type ThreadPendingTurn = {
   sentDraftVersion?: number | null;
   projectId?: string;
   pilotId?: string | null;
+  /**
+   * True when the submitted payload was captured with this pending.
+   * Legacy pendings without this flag must never be replayed as text-only
+   * if a documentary payload cannot be recovered.
+   */
+  payloadCaptured?: boolean;
+  turnIdentity?: string;
+  importedUploadIds?: string[];
+  importedUploads?: Array<{
+    uploadId: string;
+    filename: string;
+    family?: string;
+    byteSize?: number;
+  }>;
+  referencedImportedSources?: ThreadPendingReferencedSource[];
+  unresolvedPendingClientTurnKey?: string | null;
+  forceNewCognitiveWork?: boolean;
+  cognitiveWorkId?: string | null;
+  realizationAttachment?: {
+    attemptId?: string | null;
+    observedSnapshotRef?: string | null;
+    observedQualificationId?: string | null;
+  } | null;
+  documentFocus?: unknown;
 };
+
+export function pendingReplayBody(pending: ThreadPendingTurn): Record<string, unknown> | null {
+  if (pending.payloadCaptured !== true) {
+    // Without a captured payload we cannot prove the original send was text-only.
+    // Never replay a documentary attempt as bare content + clientTurnKey.
+    return null;
+  }
+  return {
+    content: pending.content,
+    clientTurnKey: pending.clientTurnKey,
+    importedUploadIds: pending.importedUploadIds ?? [],
+    referencedImportedSources: (pending.referencedImportedSources ?? []).map((row) => ({
+      sourceId: row.sourceId,
+      expectedSha256: row.expectedSha256,
+    })),
+    ...(pending.unresolvedPendingClientTurnKey
+      ? { unresolvedPendingClientTurnKey: pending.unresolvedPendingClientTurnKey }
+      : {}),
+    ...(pending.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
+    ...(pending.cognitiveWorkId ? { cognitiveWorkId: pending.cognitiveWorkId } : {}),
+    ...(pending.realizationAttachment?.attemptId
+      ? { realizationAttachment: pending.realizationAttachment }
+      : {}),
+    ...(pending.documentFocus ? { documentFocus: pending.documentFocus } : {}),
+  };
+}
 
 /**
  * Whether reconcile/send ACK may clear the free composer draft.

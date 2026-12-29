@@ -18,6 +18,7 @@ import {
 // db still used by getConversationId / listMessages
 import { newId } from "@/lib/ids";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
+import { currentTurnAttestedReads } from "./investigation-state";
 import {
   getCognitiveWork,
   markCognitiveUsageReconciliation,
@@ -184,6 +185,7 @@ import {
 import type { ThreadTurnKind } from "@/domains/pilotage/thread-recovery";
 import {
   applicativeFactsForNora,
+  pilotFacingApplicativeFacts,
   ownerRestitutionStance,
   cognitiveContinueFromFacts,
   isPublicationPathClarificationResume,
@@ -223,6 +225,7 @@ import {
   recoverPendingMissionContinuation,
 } from "./intent-conduction";
 import { draftProjectionFromQualification } from "@/domains/preparation/projection";
+import { readStampedActivityClock } from "./activity-projection";
 import {
   applyPersistedContractProvenance,
   attachProducedContractReferences,
@@ -557,7 +560,6 @@ async function projectConversationMessages(
   let messageCloses = new Map<string, string>();
   if (options.activityClocks && turnByAssistant.size > 0) {
     try {
-      const { readStampedActivityClock } = await import("./activity-projection");
       for (const turn of turnByAssistant.values()) {
         const clock = readStampedActivityClock(turn.resultJson);
         if (clock.closedAt) messageCloses.set(turn.id, clock.closedAt);
@@ -575,8 +577,10 @@ async function projectConversationMessages(
       turnCommandId: turn?.id ?? null,
       activityStartedAt: turn ? turn.createdAt.toISOString() : null,
       activityClosedAt:
-        turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(turn.status)
-          ? messageCloses.get(turn.id) ?? null
+        turn && ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED", "UNKNOWN"].includes(turn.status)
+          ? messageCloses.get(turn.id) ??
+            readStampedActivityClock(turn.resultJson).closedAt ??
+            turn.updatedAt.toISOString()
           : null,
       turnStatus: turn?.status ?? null,
     };
@@ -597,10 +601,21 @@ async function projectConversationMessages(
       return {
         ...m,
         content: "",
-        systemNotice:
-          m.status === "INTERRUPTED"
+        systemNotice: (() => {
+          try {
+            const parsed = turn?.resultJson
+              ? (JSON.parse(turn.resultJson) as { activityNotice?: unknown })
+              : null;
+            if (typeof parsed?.activityNotice === "string" && parsed.activityNotice.trim()) {
+              return parsed.activityNotice;
+            }
+          } catch {
+            /* keep the honest fallback */
+          }
+          return m.status === "INTERRUPTED"
             ? "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange."
-            : "Nora n'a pas pu produire de réponse utilisable. Vous pouvez reprendre votre échange.",
+            : "Nora n'a pas pu produire de réponse utilisable. Vous pouvez reprendre votre échange.";
+        })(),
         ...activity,
       };
     }
@@ -623,7 +638,25 @@ async function projectConversationMessages(
 
 /** Display projection: messages, restriction masking and activity clocks. */
 export async function listMessages(pilotId: string, preparationId: string) {
-  return projectConversationMessages(pilotId, preparationId, { activityClocks: true });
+  const projected = await projectConversationMessages(pilotId, preparationId, { activityClocks: true });
+  const { listSourcesForMessages } = await import("@/domains/imported-sources/service");
+  const links = await listSourcesForMessages(projected.map((message) => message.id));
+  const byMessage = new Map<string, typeof links>();
+  for (const link of links) {
+    const list = byMessage.get(link.messageId) ?? [];
+    list.push(link);
+    byMessage.set(link.messageId, list);
+  }
+  return projected.map((message) => ({
+    ...message,
+    importedSources: (byMessage.get(message.id) ?? []).map((link) => ({
+      sourceId: link.sourceId,
+      filename: link.filename,
+      family: link.family,
+      status: link.status,
+      userStatusLabel: link.userStatusLabel,
+    })),
+  }));
 }
 
 /**
@@ -649,6 +682,15 @@ export async function listMessagesForCognitiveContext(pilotId: string, preparati
     .orderBy(asc(messages.ordinal));
   const hidden = await withheldDerivedStatements(pilotId, preparationId);
   const masked = await withheldAssistantMessageIds(pilotId, ctx.conversation.id);
+  const { listSourcesForMessages } = await import("@/domains/imported-sources/service");
+  const { cognitiveMessageWithImportedSources } = await import("@/domains/imported-sources/turn-binding");
+  const links = await listSourcesForMessages(rows.map((message) => message.id));
+  const sourcesByMessage = new Map<string, typeof links>();
+  for (const link of links) {
+    const list = sourcesByMessage.get(link.messageId) ?? [];
+    list.push(link);
+    sourcesByMessage.set(link.messageId, list);
+  }
   return rows.map((message) => {
     if (masked.has(message.id)) {
       return {
@@ -672,9 +714,17 @@ export async function listMessagesForCognitiveContext(pilotId: string, preparati
     ) {
       return { ...message, content: "", activityClosedAt: null };
     }
+    const attached = (sourcesByMessage.get(message.id) ?? []).map((link) => ({
+      filename: link.filename,
+      family: link.family,
+      userStatusLabel: link.userStatusLabel,
+    }));
     return {
       ...message,
-      content: redactRestrictedText(message.content, hidden),
+      content: cognitiveMessageWithImportedSources(
+        redactRestrictedText(message.content, hidden),
+        attached,
+      ),
       activityClosedAt: null,
     };
   });
@@ -914,8 +964,10 @@ export async function listTurnProjections(pilotId: string, preparationId: string
       status: proj.status || row.status,
       activityStartedAt: proj.activityStartedAt ?? row.createdAt.toISOString(),
       activityClosedAt:
-        ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED"].includes(row.status)
-          ? proj.activityClosedAt ?? null
+        ["COMPLETE", "FAILED", "INTERRUPTED", "CANCELLED", "UNKNOWN"].includes(row.status)
+          ? proj.activityClosedAt ??
+            readStampedActivityClock(row.resultJson).closedAt ??
+            row.updatedAt.toISOString()
           : null,
       pilotageEffect,
       ...(bilanEffect ? { bilanEffect } : {}),
@@ -1682,6 +1734,13 @@ export async function postUserMessageAndNora(
       observedSnapshotRef?: string | null;
       observedQualificationId?: string | null;
     } | null;
+    importedUploadIds?: string[];
+    referencedImportedSources?: Array<{
+      sourceId: string;
+      expectedSha256?: string | null;
+      contentSha256?: string | null;
+    }>;
+    sessionId?: string;
     /**
      * Test seam for the provider boundary. HTTP routes do not pass it.
      * The cognitive conductor, persistence and governed effects stay in place.
@@ -1766,13 +1825,112 @@ export async function postUserMessageAndNora(
       : null,
   );
 
+  const importedUploadIds = [...new Set((opts?.importedUploadIds ?? []).map((id) => id.trim()).filter(Boolean))];
+  const referencedImportedSources = (opts?.referencedImportedSources ?? [])
+    .map((ref) => {
+      const sourceId = ref.sourceId?.trim();
+      if (!sourceId) return null;
+      const expectedSha256 = ref.expectedSha256?.trim() || ref.contentSha256?.trim() || null;
+      return { sourceId, expectedSha256 };
+    })
+    .filter((ref): ref is { sourceId: string; expectedSha256: string | null } => Boolean(ref));
+  let resolvedUploads: Awaited<ReturnType<typeof import("@/domains/imported-sources/service").resolveUploadsForTurn>> | null =
+    null;
+  let resolvedReferences: Awaited<
+    ReturnType<typeof import("@/domains/imported-sources/turn-binding").resolveReferencedImportedSources>
+  > = [];
+  const existingTurn = await lookupTurnIdentityByClientKey(pilotId, preparationId, clientTurnKey);
+  if (importedUploadIds.length > 0) {
+    if (!opts?.sessionId) throw new StudioError("INVALID_REQUEST", "Session requise pour les pièces jointes.");
+    const imported = await import("@/domains/imported-sources/service");
+    resolvedUploads = await imported.resolveUploadsForTurn({
+      pilotId,
+      preparationId,
+      sessionId: opts.sessionId,
+      uploadIds: importedUploadIds,
+    });
+    if (
+      resolvedUploads.admitted.length === 0 &&
+      resolvedUploads.replayable.length === 0 &&
+      referencedImportedSources.length === 0 &&
+      !content.trim()
+    ) {
+      throw new StudioError("INVALID_REQUEST", "Aucun fichier admissible.");
+    }
+  }
+  let submittedReferenceBinding = "";
+  if (referencedImportedSources.length > 0) {
+    const binding = await import("@/domains/imported-sources/turn-binding");
+    submittedReferenceBinding = binding.referencedSourcesBindingFromDto(referencedImportedSources);
+    try {
+      resolvedReferences = await binding.resolveReferencedImportedSources({
+        pilotId,
+        preparationId,
+        projectId: ctx.project?.id ?? null,
+        refs: referencedImportedSources,
+      });
+    } catch (error) {
+      if (!existingTurn.found) throw error;
+      // Compatible replay after a later deletion must not resurrect the source
+      // and must not require the live row to recompute the original fingerprint.
+      resolvedReferences = [];
+    }
+  }
+  const importBinding = resolvedUploads?.binding ?? "";
+  const referenceBinding = resolvedReferences.length
+    ? (await import("@/domains/imported-sources/turn-binding")).referencedSourcesBinding(resolvedReferences)
+    : submittedReferenceBinding;
+  const turnBinding = [selectionBinding, importBinding, referenceBinding].filter(Boolean).join("|") || undefined;
+
   const reserved = await reserveTurnCommand({
     conversationId: ctx.conversation.id,
     ownerPilotId: pilotId,
     clientTurnKey,
     content,
-    binding: selectionBinding || undefined,
+    binding: turnBinding,
+    admitInTx: async (tx, current) => {
+      if (!current.userMessageId) {
+        throw new StudioError("CONFLICT", "L'admission du message n'a pas pu être confirmée.");
+      }
+      if (current.kind === "replay") {
+        // Reservation and source admission committed together. Replay must not
+        // re-admit, re-import, or resurrect a source deleted after the original turn.
+        return;
+      }
+      if (resolvedUploads) {
+        const imported = await import("@/domains/imported-sources/service");
+        const expectedUploads = [...resolvedUploads.admitted, ...resolvedUploads.replayable];
+        if (expectedUploads.length > 0) {
+          await imported.admitImportedSourcesInTurn({
+            pilotId,
+            preparationId,
+            projectId: ctx.project?.id ?? null,
+            messageId: current.userMessageId,
+            uploads: expectedUploads,
+            executor: tx,
+            failClosed: true,
+            afterEachAssociation: turnRaceHooks.afterFirstImportedSourceAssociation,
+          });
+        }
+      }
+      if (resolvedReferences.length > 0) {
+        const binding = await import("@/domains/imported-sources/turn-binding");
+        await binding.linkExistingImportedSourcesToMessage({
+          pilotId,
+          preparationId,
+          projectId: ctx.project?.id ?? null,
+          messageId: current.userMessageId,
+          sources: resolvedReferences,
+          executor: tx,
+          afterEachLink: turnRaceHooks.afterFirstImportedSourceAssociation,
+        });
+      }
+    },
   });
+  if (resolvedUploads) {
+    const imported = await import("@/domains/imported-sources/service");
+    void imported.drainImportedSourceJobs().catch(() => undefined);
+  }
 
   if (reserved.kind === "replay") {
     const hiddenDerived = await withheldDerivedStatements(pilotId, preparationId);
@@ -1803,6 +1961,7 @@ export async function postUserMessageAndNora(
         return presentReplay({
           ...parsed,
           operationId: reserved.operationId,
+          turnCommandId: parsed.turnCommandId ?? reserved.commandId,
           requestId,
           idempotentReplay: true,
           // Preserve factual decision flag from the stored terminal payload.
@@ -1876,6 +2035,7 @@ export async function postUserMessageAndNora(
         : null;
       return presentReplay({
         operationId: reserved.operationId,
+        turnCommandId: reserved.commandId,
         requestId,
         status: reserved.status,
         preparedContract: recoveredContract
@@ -1925,6 +2085,7 @@ export async function postUserMessageAndNora(
     return presentReplay(
       {
         operationId: reserved.operationId,
+        turnCommandId: reserved.commandId,
         requestId,
         status: reserved.status,
         idempotentReplay: true,
@@ -1989,6 +2150,9 @@ export async function postUserMessageAndNora(
   // Preparation boundary covers every pre-conductor read, including knowledge
   // access checks. It closes before the conductor so a long cognitive turn
   // does not keep a stale authorization map.
+  // Source admission is bound to the reservation transaction above.
+  // Provider work starts only after that admission has committed.
+
   const prepStarted = Date.now();
   const prepCorr = {
     requestId,
@@ -2191,6 +2355,32 @@ export async function postUserMessageAndNora(
       : []),
     ...(continuity ? continuityContextSnippets(continuity) : []),
   ];
+  const { listSourcesForMessage } = await import("@/domains/imported-sources/service");
+  const { currentTurnImportedSourcesBlock } = await import("@/domains/imported-sources/turn-binding");
+  const currentTurnSources = reserved.userMessageId
+    ? await listSourcesForMessage(reserved.userMessageId)
+    : [];
+  const currentTurnBlock = currentTurnImportedSourcesBlock({
+    sources: currentTurnSources.map((source) => ({
+      filename: source.filename,
+      family: source.family,
+      userStatusLabel: source.userStatusLabel,
+      status: source.status,
+    })),
+    textualInstruction: Boolean(content.trim()),
+    referencedExisting: resolvedReferences.length > 0,
+  });
+  if (currentTurnBlock) contextSnippets.push(currentTurnBlock);
+  if (reserved.userMessageId) {
+    contextSnippets.push(
+      `Message courant du Pilote : ${reserved.userMessageId}. Le texte de ce message est transmis à part. Cet identifiant est la référence canonique de ce tour. Une recherche historique n'est pas nécessaire pour le retrouver. Une consultation historique reste possible lorsqu'un message antérieur est réellement utile.`,
+    );
+  }
+  const noraUserText = content.trim()
+    ? content
+    : currentTurnSources.length > 0
+      ? "(Le Pilote a transmis des pièces sans instruction textuelle. Voir les pièces attestées de ce tour.)"
+      : content;
   continuityConductorObservation.lines = contextSnippets;
 
   // F4: pre-Nora context ONLY feeds generation. Post-qual preferred ids are resume hints,
@@ -2339,8 +2529,8 @@ export async function postUserMessageAndNora(
           turnCommandId: reserved.commandId,
           forceNewWork: opts?.forceNewCognitiveWork === true,
           workId: opts?.cognitiveWorkId ?? null,
-          objective: content.slice(0, 2000),
-          userText: content,
+          objective: noraUserText.slice(0, 2000),
+          userText: noraUserText,
           contextSnippets,
           knowledgeSnippets: [
             ...knowledgeForNora.snippets,
@@ -3494,6 +3684,22 @@ export async function postUserMessageAndNora(
               userMessageId: reserved.userMessageId,
               assistantMessageId: assistantMessageIdForEffects,
               proposals: proposalsForWave,
+              consultedImportedSources: (reply.observedToolSources ?? [])
+                .filter(
+                  (source) =>
+                    source.executedOperation === "read_imported_source" &&
+                    (source.coverage === "CONSULTED" ||
+                      source.coverage === "PARTIAL" ||
+                      source.coverage === "VERIFIED") &&
+                    source.ref.startsWith("imported_source:"),
+                )
+                .map((source) => ({
+                  sourceId: source.ref.slice("imported_source:".length),
+                  contentSha256: source.versionOrSha ?? "",
+                  filename: source.title ?? source.ref,
+                  coverage: source.coverage,
+                }))
+                .filter((source) => source.sourceId && source.contentSha256),
               priorConfirmedAcquisByIntent: createdAcquisByIntentId,
               turnFence: {
                 commandId: reserved.commandId,
@@ -3733,8 +3939,8 @@ export async function postUserMessageAndNora(
                 status: written > 0 ? "COMPLETED" : "LIMITED",
                 summary:
                   written > 0
-                    ? "Capitalisation D4 exécutée"
-                    : "Proposition D4 sans écriture durable",
+                    ? "Capitalisation exécutée"
+                    : "Proposition de capitalisation sans écriture durable",
                 detail: {
                   version: 1,
                   operationId: reserved.operationId,
@@ -5954,7 +6160,10 @@ export async function postUserMessageAndNora(
       (qualification.proposedProjectName?.trim()
         ? qualification.proposedProjectName.trim()
         : null) ||
-      studioIntent.proposedProjectName;
+      studioIntent.proposedProjectName ||
+      (qualification.proposedProjectNameConfirmed === true
+        ? ctx.projection?.name?.value?.trim() || null
+        : null);
     preparationProjectionDraft = draftProjectionFromQualification({
       preparationId,
       turnKey: clientIntentKey,
@@ -5966,6 +6175,7 @@ export async function postUserMessageAndNora(
       // Pass through undefined when envelope omitted clarifications (≠ explicit []).
       clarifications: qualification.clarifications,
       proposedProjectName: proposedName,
+      proposedProjectNameConfirmed: qualification.proposedProjectNameConfirmed === true,
       openPointStatements: openFromQual,
       preparationAssessment: qualification.preparationAssessment ?? null,
       preparationAssessmentExplanation:
@@ -6070,6 +6280,7 @@ export async function postUserMessageAndNora(
         kind: "KNOWLEDGE_EFFECT",
         ownerRef: fact.ownerRef,
         subjectTitle: fact.subjectTitle,
+        proposalKind: fact.proposalKind,
       })),
       ...pilotageEffectActivityFacts(pilotageEffectRecords).map((fact) => ({
         ...fact,
@@ -6115,6 +6326,9 @@ export async function postUserMessageAndNora(
             ...(ownerRef ? { ownerRef } : {}),
             ...("subjectTitle" in fact && fact.subjectTitle
               ? { subjectTitle: fact.subjectTitle }
+              : {}),
+            ...("proposalKind" in fact && fact.proposalKind
+              ? { proposalKind: fact.proposalKind }
               : {}),
           },
           ownerToken: reserved.ownerToken,
@@ -6240,11 +6454,36 @@ export async function postUserMessageAndNora(
         if (workId && !carriedResources) {
           continueFailedAfterEffect = true;
           restitutionPending = true;
+          if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
+            const visibleFacts = pilotFacingApplicativeFacts({
+              document: documentSave
+                ? {
+                    act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                    status: documentSave.status,
+                    documentId: documentSave.documentId ?? null,
+                    revisionId: documentSave.revisionId ?? null,
+                    revisionNumber: documentSave.revisionNumber ?? null,
+                    reason: documentSave.reason ?? null,
+                    idempotentReplay: documentSave.idempotentReplay ?? null,
+                  }
+                : documentEffectForAck,
+              pilotage: pilotageEffectRecords,
+              knowledge: knowledgeEffectRecords,
+              publication: publicationEffectView,
+              publicationRecognizedWithoutAttempt:
+                Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+              contract: contractPreparation,
+              activityMissed: activityMissedCount,
+            }).trim();
+            if (visibleFacts) assistantBody = visibleFacts;
+          }
         } else {
         const continued = await cognitiveContinueFromFacts({
           userText: content,
           factsBlock,
           contextSnippets,
+          primaryReply: reply.content || qualification.replyDraft || null,
+          attestedReads: currentTurnAttestedReads(reply.observedToolSources),
           cognitiveWorkId: workId,
           segmentIndex: carriedResources?.segmentCalls ?? null,
           workResources: carriedResources,
@@ -6283,6 +6522,31 @@ export async function postUserMessageAndNora(
         } else {
           continueFailedAfterEffect = true;
           restitutionPending = true;
+          if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
+            const visibleFacts = pilotFacingApplicativeFacts({
+              document: documentSave
+                ? {
+                    act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                    status: documentSave.status,
+                    documentId: documentSave.documentId ?? null,
+                    revisionId: documentSave.revisionId ?? null,
+                    revisionNumber: documentSave.revisionNumber ?? null,
+                    reason: documentSave.reason ?? null,
+                    idempotentReplay: documentSave.idempotentReplay ?? null,
+                  }
+                : documentEffectForAck,
+              pilotage: pilotageEffectRecords,
+              knowledge: knowledgeEffectRecords,
+              publication: publicationEffectView,
+              publicationRecognizedWithoutAttempt:
+                Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+              contract: contractPreparation,
+              activityMissed: activityMissedCount,
+            }).trim();
+            if (visibleFacts) {
+              assistantBody = visibleFacts;
+            }
+          }
         }
         if (workId && continued.streamingNotes?.includes("COGNITIVE_USAGE_UNKNOWN")) {
           const persisted = await markCognitiveUsageReconciliation({
@@ -6309,10 +6573,56 @@ export async function postUserMessageAndNora(
       } catch {
         continueFailedAfterEffect = true;
         restitutionPending = true;
+        if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
+          const visibleFacts = pilotFacingApplicativeFacts({
+            document: documentSave
+              ? {
+                  act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                  status: documentSave.status,
+                  documentId: documentSave.documentId ?? null,
+                  revisionId: documentSave.revisionId ?? null,
+                  revisionNumber: documentSave.revisionNumber ?? null,
+                  reason: documentSave.reason ?? null,
+                  idempotentReplay: documentSave.idempotentReplay ?? null,
+                }
+              : documentEffectForAck,
+            pilotage: pilotageEffectRecords,
+            knowledge: knowledgeEffectRecords,
+            publication: publicationEffectView,
+            publicationRecognizedWithoutAttempt:
+              Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+            contract: contractPreparation,
+            activityMissed: activityMissedCount,
+          }).trim();
+          if (visibleFacts) assistantBody = visibleFacts;
+        }
       }
     } else {
       continueFailedAfterEffect = true;
       restitutionPending = true;
+      if (restitutionStance.continuationStillRequired && !restitutionStance.keepPrimaryWithoutContinuation) {
+        const visibleFacts = pilotFacingApplicativeFacts({
+          document: documentSave
+            ? {
+                act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                status: documentSave.status,
+                documentId: documentSave.documentId ?? null,
+                revisionId: documentSave.revisionId ?? null,
+                revisionNumber: documentSave.revisionNumber ?? null,
+                reason: documentSave.reason ?? null,
+                idempotentReplay: documentSave.idempotentReplay ?? null,
+              }
+            : documentEffectForAck,
+          pilotage: pilotageEffectRecords,
+          knowledge: knowledgeEffectRecords,
+          publication: publicationEffectView,
+          publicationRecognizedWithoutAttempt:
+            Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+          contract: contractPreparation,
+          activityMissed: activityMissedCount,
+        }).trim();
+        if (visibleFacts) assistantBody = visibleFacts;
+      }
     }
   }
   if (
@@ -6358,6 +6668,15 @@ export async function postUserMessageAndNora(
 
   // Lost ownership ⇒ never claim COMPLETE even if reply looked complete.
   if (ownershipLostBeforeD4) {
+    turnStatus = "UNKNOWN";
+  }
+
+  if (
+    !ownershipLostBeforeD4 &&
+    restitutionPending &&
+    restitutionStance.continuationStillRequired &&
+    !restitutionStance.keepPrimaryWithoutContinuation
+  ) {
     turnStatus = "UNKNOWN";
   }
 
@@ -6492,6 +6811,28 @@ export async function postUserMessageAndNora(
       documentSave,
       visualComposition: qualification.visualComposition,
       restitutionPending,
+      applicativeFacts: restitutionPending
+        ? pilotFacingApplicativeFacts({
+            document: documentSave
+              ? {
+                  act: documentSave.act ?? documentEffectForAck?.act ?? null,
+                  status: documentSave.status,
+                  documentId: documentSave.documentId ?? null,
+                  revisionId: documentSave.revisionId ?? null,
+                  revisionNumber: documentSave.revisionNumber ?? null,
+                  reason: documentSave.reason ?? null,
+                  idempotentReplay: documentSave.idempotentReplay ?? null,
+                }
+              : documentEffectForAck,
+            pilotage: pilotageEffectRecords,
+            knowledge: knowledgeEffectRecords,
+            publication: publicationEffectView,
+            publicationRecognizedWithoutAttempt:
+              Boolean(missionIntent.wantsPublish) && !publicationEffectView?.attempted,
+            contract: contractPreparation,
+            activityMissed: activityMissedCount,
+          })
+        : null,
     }),
     },
     realizationSelection: selectionBinding || null,

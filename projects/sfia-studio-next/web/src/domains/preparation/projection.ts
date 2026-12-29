@@ -243,6 +243,8 @@ export function draftProjectionFromQualification(input: {
    */
   clarifications?: string[];
   proposedProjectName: string | null;
+  /** Nora-qualified Pilot confirmation of the current name. Never inferred from wording. */
+  proposedProjectNameConfirmed?: boolean;
   /**
    * Turn-local OPEN_POINT statements newly proposed in this qualification only.
    * Do not pass the full historical D4 open-point catalogue here.
@@ -267,9 +269,7 @@ export function draftProjectionFromQualification(input: {
    * Bootstrap: goal may seed intention only when allowGoalIntentionBootstrap is true.
    */
   const durableIntention = (input.projectIntention ?? "").trim();
-  const intentionRaw =
-    durableIntention ||
-    (input.allowGoalIntentionBootstrap === true ? input.goal.trim() : "");
+  const intentionRaw = durableIntention;
   const outcomeRaw = (input.desiredOutcome ?? "").trim();
   const scopeRaw = (input.initialScope ?? "").trim();
   const clarificationsProvided = input.clarifications !== undefined;
@@ -289,7 +289,11 @@ export function draftProjectionFromQualification(input: {
     }
   }
 
-  const name = nameRaw ? noraProposedField(nameRaw.slice(0, 120), turnKey) : null;
+  const name = nameRaw
+    ? input.proposedProjectNameConfirmed === true
+      ? pilotExpressedField(nameRaw.slice(0, 120), turnKey)
+      : noraProposedField(nameRaw.slice(0, 120), turnKey)
+    : null;
   const intention = intentionRaw
     ? noraProposedField(intentionRaw.slice(0, 500), turnKey, "NEEDS_CONFIRMATION")
     : null;
@@ -428,4 +432,19 @@ export function classifyPilotPatchWrite(input: {
   if (input.observedRevision === input.appliedRevision) return "APPLIED_CURRENT";
   if (input.observedRevision > input.appliedRevision) return "APPLIED_SUPERSEDED";
   return "UNKNOWN";
+}
+
+/** SAS aperçu: living D2 questions first; durable OPEN points if that list is empty. */
+export function sasPreviewOpenStatements(
+  projectionQuestions: Array<{ value: string }> | null | undefined,
+  knowledgeOpenPoints: Array<{ statement: string; status: string }> | null | undefined,
+): string[] {
+  const projectionOpen = (projectionQuestions ?? [])
+    .map((q) => q.value.trim())
+    .filter(Boolean);
+  if (projectionOpen.length > 0) return projectionOpen;
+  return (knowledgeOpenPoints ?? [])
+    .filter((point) => point.status === "OPEN")
+    .map((point) => point.statement.trim())
+    .filter(Boolean);
 }

@@ -9161,3 +9161,299 @@ details[open] > summary.fig-tree-row .fig-tree-chevron::before,
   .fig-canonical-stats { grid-template-columns: 1fr; }
   .fig-consultation-window { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
 }
+
+.fig-imported-uploads {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fig-imported-uploads li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #7477ed55;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #f3f5ff;
+}
+button.fig-travail-composer-plus {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.document-library {
+  --journal-ink: #f4f6fd;
+  --journal-muted: #96a2ba;
+  --journal-line: #273049;
+  --journal-accent: #7172ea;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.library-tabs .journal-tab.is-active::after {
+  width: 100%;
+}
+.imported-library {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  gap: 16px;
+}
+.imported-library-full,
+.imported-library-split {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.imported-library-split {
+  display: grid;
+  grid-template-columns: minmax(220px, 30%) minmax(0, 70%);
+  gap: 18px;
+}
+.imported-library-split .git-tree-panel,
+.imported-library-split .git-preview-panel {
+  max-width: none;
+  min-width: 0;
+  flex: none;
+  min-height: 0;
+  height: calc(100vh - 240px);
+}
+.imported-library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.imported-library-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  align-items: stretch;
+  gap: 8px;
+}
+.imported-library-row .doc-card,
+.imported-library-row .git-tree-row {
+  min-width: 0;
+  width: 100%;
+}
+.imported-library-row .doc-card-body,
+.imported-library-row .doc-card-title {
+  min-width: 0;
+}
+.imported-library-row .doc-card {
+  min-height: 72px;
+  padding: 14px 16px;
+  gap: 12px;
+}
+.imported-library-menu-btn {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  align-self: center;
+}
+.imported-library-media {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.imported-library-media img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.pdf-viewer-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+  padding-bottom: 4px;
+}
+.pdf-viewer-frame {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  max-height: min(78vh, 920px);
+}
+.pdf-viewer-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0 16px;
+}
+.pdf-viewer-page {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.git-preview-head > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.git-preview-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.git-preview-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .git-preview-actions {
+    flex-wrap: wrap;
+  }
+}
+.imported-source-detail .git-preview-body,
+[data-testid="imported-source-detail"] .git-preview-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+[data-testid="imported-source-detail"] {
+  min-height: 0;
+  height: 100%;
+}
+.imported-library-compact {
+  min-height: 56px;
+  padding: 8px 10px;
+  gap: 10px;
+  align-items: center;
+}
+.imported-library-compact .doc-card-title {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imported-library-compact .doc-card-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.imported-library.is-open .imported-library-row .git-btn-icon {
+  min-height: 42px;
+}
+.imported-source-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+  max-width: 280px;
+  padding: 8px 10px;
+  border: 1px solid #29334b;
+  border-radius: 10px;
+  background: #101624;
+  color: #f5f6fe;
+}
+.imported-source-chip-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: inherit;
+  text-decoration: none;
+}
+.imported-source-chip-glyph {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e2544;
+  color: #ada5ff;
+}
+.imported-source-chip-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.imported-source-chip-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imported-source-chip-meta {
+  font-size: 12px;
+  color: #a3b0c7;
+}
+.imported-source-chip-remove,
+.imported-source-chip-open {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 0;
+  color: #a3b0c7;
+  cursor: pointer;
+}
+.imported-source-menu {
+  position: fixed;
+  z-index: 40;
+  width: 240px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #151c2a;
+  border: 1px solid #273049;
+  border-radius: 10px;
+}
+.imported-source-menu button,
+.imported-source-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 35px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: #f4f6fd;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.imported-source-confirm {
+  position: fixed;
+  z-index: 41;
+  left: 50%;
+  top: 20%;
+  transform: translateX(-50%);
+  width: min(480px, calc(100vw - 32px));
+  padding: 18px;
+  background: #151c2a;
+  border: 1px solid #273049;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fig-imported-uploads li {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+@media (max-width: 700px) {
+  .imported-library-split {
+    flex-direction: column;
+  }
+}

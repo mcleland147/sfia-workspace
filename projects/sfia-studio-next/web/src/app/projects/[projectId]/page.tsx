@@ -5,6 +5,21 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ProjectChrome } from "@/components/figma/ProjectChrome";
 import { PersonalSpaceOpenSignal } from "@/components/portfolio/PersonalSpaceOpenSignal";
 import { NoraConversation } from "@/components/figma/NoraConversation";
+import {
+  peekPendingImportedUploadIds,
+  clearAcknowledgedImportedUploads,
+  clearAcknowledgedReferencedSources,
+  composerTurnIdentity,
+  peekReferencedImportedSources,
+  referencedImportedSourcesPayload,
+  offerReferencedImportedSource,
+  admissionFromHttpResponse,
+  restorePendingComposerPayload,
+  readComposerUploads,
+  pendingThreadImportedSources,
+  type ComposerAdmissionResult,
+} from "@/components/figma/imported-source-client";
+import { LibraryTabs } from "@/components/imported-sources/LibraryTabs";
 import { activityPageQuery, followTurnActivity } from "@/domains/conversation/activity-client";
 import { CursorRealizationSurface } from "@/components/figma/CursorRealizationSurface";
 import { offerComposerDraft, realizationBilanDraft } from "@/components/figma/bilan-draft";
@@ -79,6 +94,7 @@ import {
   classifyTurnLookup,
   recoverOrphanPendingFromMessages,
   SESSION_RECONNECT_STATUS,
+  pendingReplayBody,
   shouldClearThreadPending,
   shouldRememberPendingOnSendHttpError,
   type ThreadPendingTurn,
@@ -139,6 +155,13 @@ type Msg = {
   /** ISO timestamp — used to keep chronological order when hydrating a deep-linked message (E06-04). */
   createdAt?: string;
   systemNotice?: string | null;
+  importedSources?: Array<{
+    sourceId: string;
+    filename: string;
+    family: string;
+    status: string;
+    userStatusLabel: string;
+  }>;
 };
 type Doc = {
   document: { id: string; title: string };
@@ -2205,6 +2228,13 @@ export default function ProjectPage() {
     setStatus(`Nora ${String(input.noraMode ?? "durable")} · ${status}`);
     setPilotageStatus(formatPilotageEffect(input.effect, false));
     const pendingCleared = applyClearFromResponse(status, input.effect);
+    if (pendingCleared && preparationId) {
+      clearAcknowledgedImportedUploads(preparationId, input.pending.importedUploadIds ?? []);
+      clearAcknowledgedReferencedSources(
+        preparationId,
+        (input.pending.referencedImportedSources ?? []).map((row) => row.sourceId),
+      );
+    }
     if (!pendingCleared) {
       // Métier UNKNOWN or non-terminal — keep pending; honest copy.
       if (input.effect?.attempted === true) {
@@ -2432,16 +2462,22 @@ export default function ProjectPage() {
 
       // 3) Turn not found or lookup failed — idempotent POST replay (same clientTurnKey).
       // Terminal replay never invokes OpenAI; used for ACK/hydration gaps only.
+      const replayBody = pendingReplayBody(pending);
+      if (!replayBody) {
+        setChoiceFrozen(true);
+        setNoraActivity("error");
+        setStatus(
+          "Le payload documentaire de cette tentative n'est plus récupérable. Aucun rejeu texte seul n'a été fait. Conservez ou renvoyez explicitement les pièces.",
+        );
+        return;
+      }
       setPilotageStatus(
         `Tour introuvable ou non terminal — reprise idempotente de la même clé (${pending.clientTurnKey.slice(0, 18)}…)`,
       );
       const retry = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          content: pending.content,
-          clientTurnKey: pending.clientTurnKey,
-        }),
+        body: JSON.stringify(replayBody),
       });
       const j = (await retry.json().catch(() => ({}))) as Record<string, unknown>;
       if (retry.ok) {
@@ -2571,14 +2607,16 @@ export default function ProjectPage() {
       );
       setMessages(j.messages ?? []);
       setDocuments(docs);
+      let restoredCurrentDraft = false;
       if (sessionPilotId) {
         const record = readComposerDraft({
           pilotId: sessionPilotId,
           projectId: params.projectId,
         });
-        if (record?.text && record.pilotId === sessionPilotId) {
-          setDraft(record.text);
+        if (record && record.pilotId === sessionPilotId) {
+          setDraft(record.text ?? "");
           draftVersionRef.current = record.version;
+          restoredCurrentDraft = Boolean(record.text?.trim());
         } else {
           setDraft("");
           draftVersionRef.current = 0;
@@ -2807,8 +2845,24 @@ export default function ProjectPage() {
       const pending = readPending();
       if (pending) {
         setUnresolvedPending(pending);
+        const pendingPrepId = (j.preparation?.id as string | undefined) ?? null;
+        if (pending.payloadCaptured === true && pendingPrepId) {
+          restorePendingComposerPayload(pendingPrepId, pending);
+          if (!restoredCurrentDraft) setDraft(pending.content);
+          window.dispatchEvent(new Event("sfia-restore-composer-payload"));
+          window.dispatchEvent(new Event("sfia-reference-imported-source"));
+        }
         messageTurnKeyRef.current = {
-          content: pending.content,
+          content:
+            pending.turnIdentity ||
+            composerTurnIdentity({
+              text: pending.content,
+              uploadIds: pending.importedUploadIds ?? [],
+              references: (pending.referencedImportedSources ?? []).map((row) => ({
+                sourceId: row.sourceId,
+                contentSha256: row.expectedSha256,
+              })),
+            }),
           key: pending.clientTurnKey,
         };
         setPilotageStatus("Reprise en attente · tentative conservée");
@@ -3309,11 +3363,23 @@ export default function ProjectPage() {
       forceNewCognitiveWork?: boolean;
       cognitiveWorkId?: string | null;
     },
-  ) {
+  ): Promise<ComposerAdmissionResult> {
     // C24 / 12.09 — dossier chip travels with the turn even if draft was replaced.
-    const raw = (overrideText ?? draft).trim();
+    const pendingAtSend = unresolvedPending ?? readPending();
+    const pendingReplay =
+      !overrideText &&
+      pendingAtSend?.payloadCaptured === true &&
+      (!draft.trim() || draft.trim() === (pendingAtSend.content ?? "").trim());
+    const raw = (overrideText ?? (pendingReplay ? pendingAtSend?.content ?? draft : draft)).trim();
     const text = raw;
-    if (!text || !preparationId) return;
+    if (
+      (!text &&
+        peekPendingImportedUploadIds(preparationId ?? "").length === 0 &&
+        peekReferencedImportedSources(preparationId ?? "").length === 0) ||
+      !preparationId
+    ) {
+      return { status: "REJECTED", reason: "empty" };
+    }
     const turnGen = ++documentTurnGenRef.current;
     const focusDocumentAtSend = documentFocusRef.current?.documentId ?? null;
     const viewerOpenAtSend = viewerOpenRef.current;
@@ -3347,7 +3413,14 @@ export default function ProjectPage() {
     const attachmentIdentity = dossierAttachment?.attemptId
       ? `|dossier:${dossierAttachment.attemptId}:${dossierAttachment.snapshotRef ?? "current"}`
       : "";
-    const turnIdentity = `${text}${attachmentIdentity}`;
+    const pendingUploads = peekPendingImportedUploadIds(preparationId);
+    const pendingRefs = peekReferencedImportedSources(preparationId);
+    const turnIdentity = composerTurnIdentity({
+      text,
+      uploadIds: pendingUploads,
+      references: pendingRefs,
+      extra: attachmentIdentity,
+    });
     if (!messageTurnKeyRef.current || messageTurnKeyRef.current.content !== turnIdentity) {
       messageTurnKeyRef.current = {
         content: turnIdentity,
@@ -3359,11 +3432,44 @@ export default function ProjectPage() {
     }
     const clientTurnKey = messageTurnKeyRef.current.key;
     const clientCommandKey = conversationalClientCommandKey(clientTurnKey);
+    const submittedUploads = [...pendingUploads];
+    const submittedRefs = referencedImportedSourcesPayload(preparationId);
+    const submittedUploadSnapshot = readComposerUploads(preparationId)
+      .filter((item) => item.uploadId && submittedUploads.includes(item.uploadId))
+      .map((item) => ({
+        uploadId: item.uploadId!,
+        filename: item.filename,
+        family: item.family,
+        byteSize: item.byteSize,
+      }));
+    const submittedFocus = documentFocusRef.current;
+    const submittedAttachment = dossierAttachment?.attemptId
+      ? {
+          attemptId: dossierAttachment.attemptId,
+          observedSnapshotRef: dossierAttachment.snapshotRef ?? null,
+          observedQualificationId: dossierAttachment.qualificationId ?? null,
+        }
+      : null;
     const buildPending = (): ThreadPendingTurn => ({
       content: text,
       clientTurnKey,
       clientCommandKey,
       ...pendingMeta,
+      payloadCaptured: true,
+      turnIdentity,
+      importedUploadIds: submittedUploads,
+      importedUploads: submittedUploadSnapshot,
+      referencedImportedSources: peekReferencedImportedSources(preparationId).map((row) => ({
+        sourceId: row.sourceId,
+        expectedSha256: row.contentSha256,
+        filename: row.filename,
+        family: row.family,
+      })),
+      unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey ?? null,
+      forceNewCognitiveWork: opts?.forceNewCognitiveWork === true,
+      cognitiveWorkId: opts?.cognitiveWorkId ?? null,
+      realizationAttachment: submittedAttachment,
+      documentFocus: submittedFocus,
     });
     // One follower owns the read. A terminal request is queued, never dropped.
     let knownTurnCommandId: string | null = null;
@@ -3415,6 +3521,12 @@ export default function ProjectPage() {
     // UAT-02 — pilot message joins the thread immediately (optimistic; server remains authority).
     // L6.1 — identity is the turn key, never message text equality (duplicate texts OK).
     const optimisticId = `local:${clientTurnKey}`;
+    const optimisticSources = pendingThreadImportedSources({
+      uploads: submittedUploadSnapshot,
+      references: peekReferencedImportedSources(preparationId),
+    });
+    const optimisticContent =
+      text.trim() || (optimisticSources.length > 0 ? "(aucune instruction textuelle)" : text);
     setMessages((prev) => {
       if (prev.some((m) => m.id === optimisticId)) {
         return prev;
@@ -3424,16 +3536,17 @@ export default function ProjectPage() {
         {
           id: optimisticId,
           role: "user",
-          content: text,
+          content: optimisticContent,
           status: "PENDING_LOCAL",
           createdAt: new Date().toISOString(),
+          importedSources: optimisticSources,
         },
       ];
     });
-    if (!fromChoice) {
-      setDraft("");
-    }
+    setDraft((current) => (current.trim() === text ? "" : current));
+    if (!fromChoice && draft.trim() === text) persistDraft("");
     let metierConfirmed = false;
+    let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
     try {
       const res = await fetch(`/api/preparations/${preparationId}/messages`, {
         method: "POST",
@@ -3441,21 +3554,13 @@ export default function ProjectPage() {
         body: JSON.stringify({
           content: text,
           clientTurnKey,
+          importedUploadIds: submittedUploads,
+          referencedImportedSources: submittedRefs,
           unresolvedPendingClientTurnKey: pendingBefore?.clientTurnKey,
           ...(opts?.forceNewCognitiveWork === true ? { forceNewCognitiveWork: true } : {}),
           ...(opts?.cognitiveWorkId ? { cognitiveWorkId: opts.cognitiveWorkId } : {}),
-          ...(dossierAttachment?.attemptId
-            ? {
-                realizationAttachment: {
-                  attemptId: dossierAttachment.attemptId,
-                  observedSnapshotRef: dossierAttachment.snapshotRef ?? null,
-                  observedQualificationId: dossierAttachment.qualificationId ?? null,
-                },
-              }
-            : {}),
-          ...(documentFocusRef.current
-            ? { documentFocus: documentFocusRef.current }
-            : {}),
+          ...(submittedAttachment ? { realizationAttachment: submittedAttachment } : {}),
+          ...(submittedFocus ? { documentFocus: submittedFocus } : {}),
         }),
       });
       let j: Record<string, unknown> = {};
@@ -3463,6 +3568,19 @@ export default function ProjectPage() {
         j = (await res.json()) as Record<string, unknown>;
       } catch {
         j = { errorCategory: "RESPONSE_PARSE_FAILED" };
+      }
+      admission = admissionFromHttpResponse(res.ok, j as {
+        admission?: { status?: string; userMessageId?: string | null; turnCommandId?: string | null } | null;
+        userMessageId?: string | null;
+        error?: string;
+        errorCategory?: string;
+      }, res.status);
+      if (admission.status === "ADMITTED") {
+        clearAcknowledgedImportedUploads(preparationId, submittedUploads);
+        clearAcknowledgedReferencedSources(
+          preparationId,
+          submittedRefs.map((row) => row.sourceId),
+        );
       }
       if (res.ok && turnGen < lastAppliedTurnGenRef.current) {
         // An older response arrived after a newer turn was painted.
@@ -3801,27 +3919,20 @@ export default function ProjectPage() {
           } else if (!pilotId) {
             setDraft("");
           }
-        } else if (effectBlocked || (distinctFromUnresolved && serverKind === "INTENTION_EFFET")) {
+        }
+        if (effectBlocked || (distinctFromUnresolved && serverKind === "INTENTION_EFFET")) {
           setStatus(
             effectBlocked
               ? `Effet retenu — pending non résolu (${String(j.unresolvedPendingClientTurnKey ?? pendingBefore?.clientTurnKey ?? "A")})`
               : "Intention précédente non résolue — réconcilier avant un nouveau tour.",
           );
         } else if (j.status === "UNKNOWN" || j.status === "FAILED" || j.status === "INTERRUPTED") {
-          setNoraActivity("error");
+          setNoraActivity("idle");
           if (shouldClearDraft) {
-            setStatus(
-              typeof j.activityNotice === "string" && j.activityNotice.trim()
-                ? j.activityNotice
-                : "La réponse de Nora a été interrompue. Vous pouvez reprendre votre échange.",
-            );
+            setStatus("");
           }
         }
-        setNoraActivity(
-          j.status === "UNKNOWN" || j.status === "FAILED" || j.status === "INTERRUPTED"
-            ? "error"
-            : "idle",
-        );
+        setNoraActivity("idle");
         // R05: cognitive UNKNOWN/INTERRUPTED without métier clears pending → unfreeze.
         // Métier UNKNOWN keeps freeze via shouldClearDraft === false.
         if (
@@ -3861,15 +3972,16 @@ export default function ProjectPage() {
         } else if (pendingBefore) {
           rememberPending(pendingBefore);
         }
+        setDraft((current) => (current.trim() ? current : text));
         if (res.status === 401 || errCat.toUpperCase() === "SESSION_INVALID") {
           setNoraActivity("idle");
           setStatus(SESSION_RECONNECT_STATUS);
-          return;
+          return admission;
         }
         if (res.status === 403 || errCat.toUpperCase() === "ACCESS_DENIED") {
           setNoraActivity("idle");
           setStatus("Accès refusé. La tentative est conservée et n'est pas renvoyée.");
-          return;
+          return admission;
         }
         setNoraActivity("error");
         if (res.status === 409 && errCat.toUpperCase() === "TURN_IN_PROGRESS") {
@@ -3900,6 +4012,7 @@ export default function ProjectPage() {
         // Network loss before a confirmed turn: fail closed.
         setChoiceFrozen(true);
         rememberPending(buildPending());
+        setDraft((current) => (current.trim() ? current : text));
         setNoraActivity("error");
         setStatus("échec réseau — intention de tour conservée");
       }
@@ -3911,6 +4024,7 @@ export default function ProjectPage() {
       }
       setBusy(false);
     }
+    return admission;
   }
 
   if (unavailableKind) {
@@ -4127,6 +4241,7 @@ export default function ProjectPage() {
           messages={messages}
           draft={draft}
           busy={busy || !preparationId}
+          preparationId={preparationId ?? undefined}
           composerLocked={Boolean(initialQualification?.composerLocked)}
           composerLockReason={initialQualification?.composerLockReason}
           qualificationBanner={qualificationLockActive}
@@ -4166,7 +4281,7 @@ export default function ProjectPage() {
           dictationEnabled={dictationEnabled}
           dossierAttachment={dossierAttachment}
           onRemoveDossierAttachment={() => setDossierAttachment(null)}
-          onSend={() => void sendMessage()}
+          onSend={() => sendMessage()}
           onReconcile={
             unresolvedPending
               ? () => void reconcilePending(unresolvedPending)
@@ -4578,6 +4693,15 @@ export default function ProjectPage() {
       ) : null}
 
       {surface === "document" && docView === "library" ? (
+        <LibraryTabs
+          preparationId={preparationId}
+          onExchangeWithNora={(source) => {
+            if (!preparationId) return;
+            offerReferencedImportedSource(preparationId, source);
+            window.dispatchEvent(new Event("sfia-reference-imported-source"));
+            selectSurface("travail");
+          }}
+          documents={
         <DocumentBibliothequeSurface
           documents={docListItems}
           selectedId={selectedLibraryId}
@@ -4614,6 +4738,8 @@ export default function ProjectPage() {
               setHistorySelectedRevisionId(head?.id ?? rows[0]?.id ?? null);
             })();
           }}
+        />
+          }
         />
       ) : null}
 

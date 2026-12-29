@@ -98,13 +98,28 @@ export function ownerRestitutionStance(input: {
       publicationOutcome === "UNKNOWN" ||
       publicationOutcome === "PARTIAL" ||
       !PUBLICATION_CLOSED.has(publicationOutcome));
+  const SUCCESS = new Set(["AVAILABLE", "APPLIED", "CREATED", "UPDATED", "OK", "SUCCESS", "COMPLETED"]);
+  const effectNeedsVoice = (status: string | null | undefined, attempted: boolean | undefined) => {
+    if (attempted === false && !status) return false;
+    const st = (status ?? "").toUpperCase();
+    if (!st) return Boolean(attempted);
+    return !SUCCESS.has(st);
+  };
+  const knowledgeNeedsVoice = (input.knowledge ?? []).some(
+    (row) => row && effectNeedsVoice(row.status, row.attempted),
+  );
+  const pilotageNeedsVoice = (input.pilotage ?? []).some(
+    (row) => row && effectNeedsVoice(row.status, row.attempted),
+  );
   const continuationStillRequired =
     documentUnsettled ||
     documentIdentityMissing ||
     publicationNeedsVoice ||
     Boolean(input.contractRecorded) ||
     knowledgeOpen ||
-    pilotageOpen;
+    pilotageOpen ||
+    knowledgeNeedsVoice ||
+    pilotageNeedsVoice;
   const hasTerminalOwnerEffect = [...(input.knowledge ?? []), ...(input.pilotage ?? [])].some(
     (row) => row && row.attempted !== false && OWNER_TERMINAL.has((row.status ?? "").toUpperCase()),
   );
@@ -112,7 +127,12 @@ export function ownerRestitutionStance(input: {
     technicalGap,
     continuationStillRequired,
     keepPrimaryWithoutContinuation:
-      primaryComplete && !technicalGap && !continuationStillRequired && hasTerminalOwnerEffect,
+      primaryComplete &&
+      !technicalGap &&
+      !continuationStillRequired &&
+      hasTerminalOwnerEffect &&
+      !knowledgeNeedsVoice &&
+      !pilotageNeedsVoice,
   };
 }
 
@@ -440,6 +460,12 @@ export function publicationPreparedFromExistingAttempt(row: {
  * Structured operation results for one cognitive continuation.
  * Key/value lines only — Nora formulates the conversational reply.
  */
+export type { ApplicativeFactsInput } from "./applicative-facts-presentation";
+export {
+  pilotFacingApplicativeFacts,
+  pilotFacingApplicativeFactLine,
+} from "./applicative-facts-presentation";
+
 export function applicativeFactsForNora(input: {
   document?: {
     act?: string | null;
@@ -587,6 +613,7 @@ export function applicativeFactsForNora(input: {
   return lines.join("\n");
 }
 
+
 /**
  * One continuation after the turn's operations. Reuses generateNoraReply.
  * Contract reading is available. Recording another version is not.
@@ -598,6 +625,8 @@ export async function cognitiveContinueFromFacts(input: {
   userText: string;
   factsBlock: string;
   contextSnippets: string[];
+  primaryReply?: string | null;
+  attestedReads?: Array<{ filename: string; coverage?: string | null }>;
   cognitiveWorkId?: string | null;
   segmentIndex?: number | null;
   workResources?: Parameters<typeof generateNoraReply>[0]["workResources"];
@@ -632,12 +661,22 @@ export async function cognitiveContinueFromFacts(input: {
       qualification: unavailableQualification("COGNITIVE_RESOURCES_UNREADABLE"),
     };
   }
+  const primary = (input.primaryReply ?? "").trim();
+  const attested = (input.attestedReads ?? [])
+    .map((row) => `${row.filename}${row.coverage ? ` (${row.coverage})` : ""}`)
+    .filter(Boolean);
   const result = await generateNoraReply({
     userText:
       `${input.userText}\n\n` +
+      (primary
+        ? `Réponse d'analyse déjà produite pendant ce tour — conserve-la, ne la contredis pas et ne prétends pas qu'une lecture attestée n'a pas eu lieu :\n${primary}\n\n`
+        : "") +
+      (attested.length
+        ? `Lectures attestées pendant ce tour : ${attested.join(" ; ")}.\n\n`
+        : "") +
       `${APPLICATIVE_FACTS_MARKER} (non négociables — ne pas les contredire)\n` +
       `${input.factsBlock}\n\n` +
-      `Produis une restitution fidèle à ces faits. N'affirme aucun effet absent de cette liste. ` +
+      `Produis une restitution fidèle à ces faits, en langage métier. N'affirme aucun effet absent de cette liste. Si un effet est APPLIED, ne le présente plus comme une simple proposition. Si des lectures de ce tour sont attestées, ne dis pas qu'elles n'ont pas été rouvertes. N'expose aucun identifiant interne, UUID ou nom de commande technique. ` +
       `Si contract recorded=true, la version citée est enregistrée : les outils de lecture peuvent l'ouvrir. Ne demande pas de la retransmettre et n'enregistre pas une autre version. ` +
       `Si des étapes restent dans l'intention, propose la suite sans réexécuter les effets confirmés.`,
     contextSnippets: input.contextSnippets,

@@ -2002,7 +2002,7 @@ export async function runNoraCognitiveTurn(
                 ? `Prochaines sources à examiner (chemins complets): ${uniqueNext.join("; ")}`
                 : null,
               segmentIntent === "reevaluate"
-                ? "Consigne: la génération précédente a été interrompue avant une qualification structurée. Juge l'objectif à partir des acquis déjà obtenus. N'invente ni objectif ni question déterminante. workDisposition=COMPLETE si le résultat demandé est établi, CONTINUE seulement si un travail accessible reste, AWAIT_PILOT seulement si le Pilote doit arbitrer, SUSPEND si le travail est bloqué."
+                ? "Consigne: la génération précédente n'a pas produit de qualification structurée admissible. replyDraft doit être une chaîne non vide. Juge l'objectif à partir des acquis déjà obtenus. N'invente ni objectif ni question déterminante. workDisposition=COMPLETE si le résultat demandé est établi, CONTINUE seulement si un travail accessible reste, AWAIT_PILOT seulement si le Pilote doit arbitrer, SUSPEND si le travail est bloqué."
                 : sufficiencyHit
                 ? "Consigne: investigation suffisante — produire la synthèse finale avec références et limites; workDisposition=COMPLETE."
                 : reevalActive
@@ -2185,6 +2185,7 @@ export async function runNoraCognitiveTurn(
         const recentContext = resolveContinuationContextSnippets(input.contextSnippets, {
           useContinuation,
           hasPriorAcquis,
+          keepRecentThread: segmentIndex === 0,
         });
         if (input.conversationId && input.turnCommandId) {
           try {

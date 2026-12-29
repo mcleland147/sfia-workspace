@@ -1948,6 +1948,7 @@ function webReadObservation(input: {
             coverage: observed.coverage,
             versionOrSha: observed.versionOrSha,
             ranges: observed.ranges,
+            executedOperation: "public_web_open_page",
             notes: boundedWebNote(
               result.contentKind === "pdf"
                 ? "public_web_open_page_pdf"
@@ -2041,6 +2042,7 @@ function webReadObservation(input: {
           coverage: observed.coverage,
           versionOrSha: observed.versionOrSha,
           ranges: observed.ranges,
+          executedOperation: "public_web_read_more",
           notes: boundedWebNote(
             `public_web_read_more:${read.from}-${read.to}`,
             read.excerpt,
@@ -2147,6 +2149,7 @@ function webReadObservation(input: {
           coverage: observed.coverage,
           versionOrSha: observed.versionOrSha,
           ranges: returnedPages.map((page) => `p:${page}-${page}`),
+          executedOperation: "public_web_read_pdf_pages",
           notes: `public_web_read_pdf_pages:${pageFrom}-${pageTo}`,
         });
         return {
@@ -2239,6 +2242,7 @@ function webReadObservation(input: {
           title: preview,
           coverage: "PARTIAL",
           versionOrSha: found.contentFingerprint ?? null,
+          executedOperation: "public_web_search_in_page",
           notes: `public_web_search_in_page:${found.hits.length}`,
         });
         return {

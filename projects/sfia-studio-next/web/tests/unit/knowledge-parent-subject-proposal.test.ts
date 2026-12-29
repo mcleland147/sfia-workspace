@@ -4,6 +4,7 @@ import type { NoraTurnQualification } from "@/domains/conversation/semantic-qual
 import {
   orderSubjectCreatesByDependency,
   resolveBatchParentRef,
+  resolveBatchSubjectRef,
   type SubjectCreateProposal,
 } from "@/domains/knowledge/subject-proposal-batch";
 
@@ -104,5 +105,27 @@ describe("B.2 — parentSubjectId on knowledge proposals", () => {
       createdByIntentId: new Map(),
     });
     expect(r).toEqual({ kind: "lookup_title", title: "Parent existant" });
+  });
+
+  it("resolves an ACQUIS subjectId that cites a co-proposed SUBJECT intent id", () => {
+    const created = new Map([["memo-renouvellement-postes", "subj_created_1"]]);
+    expect(
+      resolveBatchSubjectRef("memo-renouvellement-postes", {
+        createdByIntentId: created,
+        batchTitleToId: new Map(),
+      }),
+    ).toBe("subj_created_1");
+    expect(
+      resolveBatchSubjectRef("subj_existing", {
+        createdByIntentId: created,
+        batchTitleToId: new Map(),
+      }),
+    ).toBe("subj_existing");
+    expect(
+      resolveBatchSubjectRef("inconnu", {
+        createdByIntentId: created,
+        batchTitleToId: new Map(),
+      }),
+    ).toBeNull();
   });
 });

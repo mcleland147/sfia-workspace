@@ -4,6 +4,8 @@ import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { NoraLiveActivity } from "@/components/figma/NoraLiveActivity";
 import { NoraTurnActivityHistory } from "@/components/figma/NoraConversation";
 import { NoraSharedComposer } from "@/components/figma/NoraSharedComposer";
+import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
+import { importedSourceThreadHref } from "@/components/figma/imported-source-client";
 
 export type PrepMessage = {
   id: string;
@@ -15,6 +17,13 @@ export type PrepMessage = {
   activityStartedAt?: string | null;
   activityClosedAt?: string | null;
   turnStatus?: string | null;
+  importedSources?: Array<{
+    sourceId: string;
+    filename: string;
+    family: string;
+    status: string;
+    userStatusLabel: string;
+  }>;
 };
 
 export type PrepLiveActivityEvent = {
@@ -33,7 +42,7 @@ export function PreparationConversation(props: {
   busy: boolean;
   noraActivity: "idle" | "preparing" | "error";
   onDraftChange: (v: string) => void;
-  onSend: () => void;
+  onSend: () => void | Promise<void | import("@/components/figma/imported-source-client").ComposerAdmissionResult>;
   /** Resume banner when preparation is reopened (state 05). */
   showResumeBanner?: boolean;
   footer?: React.ReactNode;
@@ -130,6 +139,20 @@ export function PreparationConversation(props: {
                 ) : (
                   <div className="whitespace-pre-wrap">{m.content}</div>
                 )}
+                {m.importedSources && m.importedSources.length > 0 ? (
+                  <ul className="fig-imported-uploads" data-testid="thread-imported-sources">
+                    {m.importedSources.map((source) => (
+                      <li key={source.sourceId}>
+                        <ImportedSourceChip
+                          filename={source.filename}
+                          family={source.family}
+                          statusLabel={source.userStatusLabel}
+                          href={importedSourceThreadHref(source.sourceId, "sas")}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             </article>
             {isNora && m.turnCommandId && props.activityHistoryBase ? (

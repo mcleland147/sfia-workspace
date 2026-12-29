@@ -204,6 +204,13 @@ export async function runCognitiveConductor(
   let investigation = evaluateContractReadiness(
     neutralizeSyntheticTechnicalQuestions(work.state),
   );
+  // A new Pilot turn reassesses the current message. Sufficiency from the
+  // previous completed turn must not freeze this turn in restitution or stop
+  // a bounded reevaluation after a technical boundary.
+  if (opened.resumed && pilotAct && investigation.sufficiency === "SUFFICIENT") {
+    investigation = { ...investigation, sufficiency: "UNKNOWN" };
+    work = { ...work, state: { ...work.state, sufficiency: "UNKNOWN" } };
+  }
   let replyText = "";
   let qualification: NoraTurnQualification | null = null;
   let suspended = false;
@@ -468,10 +475,21 @@ export async function runCognitiveConductor(
     let continueThis = segment.continueWork;
     if (segment.technicalBoundary && segment.boundaryAction === "reevaluate") {
       if (reevaluationUsed) continueThis = false;
-      else segmentIntent = "reevaluate";
+      else {
+        // A schema/output boundary is not a completed segment. One bounded
+        // reevaluation may restate a valid qualification from acquis already held.
+        continueThis = true;
+        segmentIntent = "reevaluate";
+      }
       reevaluationUsed = true;
     }
-    if (segment.technicalBoundary && segment.boundaryAction === "hold") {
+    if (segment.technicalBoundary && segment.boundaryAction === "continue") {
+      continueThis = true;
+    }
+    if (
+      segment.technicalBoundary &&
+      (segment.boundaryAction === "hold" || segment.boundaryAction === "stop")
+    ) {
       continueThis = false;
     }
     if (segment.production) {
@@ -498,7 +516,7 @@ export async function runCognitiveConductor(
       expectedRevision: revision,
       cause: resourceSuspend
         ? "BUDGET"
-        : segment.continueWork
+        : continueThis
           ? "SEGMENT_CONTINUE"
           : "SEGMENT_COMPLETE",
       state: investigation,
@@ -534,7 +552,7 @@ export async function runCognitiveConductor(
           typeof investigation.inventoryTotal === "number"
             ? investigation.inventoryTotal
             : null;
-        const progressSummary = segment.continueWork
+        const progressSummary = continueThis
           ? consulted > 0
             ? inventoryTotal != null && inventoryTotal > 0
               ? `Approfondissement — ${consulted}/${inventoryTotal} sources examinées`
@@ -550,8 +568,8 @@ export async function runCognitiveConductor(
           turnCommandId: input.turnCommandId,
           ownerPilotId: input.pilotId,
           phase: "nora.investigation",
-          nature: segment.continueWork ? "OBSERVED" : "COMPLETED",
-          status: segment.continueWork ? "RUNNING" : "COMPLETED",
+          nature: continueThis ? "OBSERVED" : "COMPLETED",
+          status: continueThis ? "RUNNING" : "COMPLETED",
           summary: progressSummary,
           detail: {
             workId: work.id,
@@ -588,9 +606,13 @@ export async function runCognitiveConductor(
       break;
     }
 
-    // continueThis can be set by a boundary or a resource change. Only the
-    // resource-change limit below opens another segment. A discovered URL or a
-    // progress fingerprint does not.
+    // continueThis is the effective continuation: resource change, or one
+    // bounded technical-boundary continue/reevaluate. A discovered URL or a
+    // progress fingerprint does not open another segment.
+    const boundaryOpensNextSegment =
+      segment.technicalBoundary === true &&
+      continueThis &&
+      (segment.boundaryAction === "reevaluate" || segment.boundaryAction === "continue");
     const againNow = evaluateGlobalResourceEnvelope(resources, process.env, {
       reserveForRestitution: restitutionPhase ? 0 : 24_000,
       projectedNextSegmentTokens: restitutionPhase
@@ -635,8 +657,10 @@ export async function runCognitiveConductor(
     }
     // RESOURCE_CHANGE_CONTINUATION only asks for the next admission. It is not
     // itself an admission: the next segment admits, refuses, or holds. A bare
-    // CONTINUE stops here.
+    // CONTINUE stops here. A technical boundary already decided by
+    // continueAfterTechnicalBoundary uses the same loop, without a second engine.
     if (
+      !boundaryOpensNextSegment &&
       !(segment.resourcesDelta?.limits ?? []).includes(
         "RESOURCE_CHANGE_CONTINUATION",
       )

@@ -204,6 +204,84 @@ export async function deleteOwnedSpace(
       )
     `;
     await tx`DELETE FROM documents WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}`;
+    const imported = await tx<{ name: string | null }[]>`SELECT to_regclass('public.imported_sources') AS name`;
+    if (imported[0]?.name) {
+      const doomed = await tx<{
+        id: string;
+        owner_pilot_id: string;
+        preparation_id: string;
+        content_sha256: string;
+        origin_upload_id: string | null;
+      }[]>`
+        SELECT id, owner_pilot_id, preparation_id, content_sha256, origin_upload_id
+        FROM imported_sources
+        WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        FOR UPDATE
+      `;
+      const { appendDeletionLedger } = await import("@/domains/imported-sources/deletion-ledger");
+      for (const row of doomed) {
+        await appendDeletionLedger({
+          sourceId: row.id,
+          ownerPilotId: row.owner_pilot_id,
+          preparationId: row.preparation_id,
+          contentSha256: row.content_sha256,
+          originUploadId: row.origin_upload_id,
+          deletedAt: new Date().toISOString(),
+        });
+        await tx`
+          INSERT INTO imported_source_deletions (
+            source_id, owner_pilot_id, preparation_id, content_sha256, origin_upload_id
+          ) VALUES (
+            ${row.id}, ${row.owner_pilot_id}, ${row.preparation_id}, ${row.content_sha256}, ${row.origin_upload_id}
+          )
+          ON CONFLICT DO NOTHING
+        `;
+      }
+      const derived = await tx<{ name: string | null }[]>`SELECT to_regclass('public.derived_embedding_chunks') AS name`;
+      if (derived[0]?.name) {
+        await tx`
+          DELETE FROM derived_embedding_chunks
+          WHERE source_kind = 'imported_source'
+            AND source_id IN (
+              SELECT id FROM imported_sources
+              WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+            )
+        `;
+      }
+      await tx`
+        DELETE FROM imported_source_message_links
+        WHERE source_id IN (
+          SELECT id FROM imported_sources
+          WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        )
+      `;
+      await tx`
+        DELETE FROM imported_source_jobs
+        WHERE source_id IN (
+          SELECT id FROM imported_sources
+          WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        )
+      `;
+      await tx`
+        DELETE FROM imported_source_fragments
+        WHERE source_id IN (
+          SELECT id FROM imported_sources
+          WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        )
+      `;
+      await tx`
+        DELETE FROM imported_source_originals
+        WHERE source_id IN (
+          SELECT id FROM imported_sources
+          WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+        )
+      `;
+      await tx`
+        DELETE FROM imported_sources
+        WHERE preparation_id = ANY(${scope}) OR project_id = ${projectId}
+      `;
+      await tx`DELETE FROM imported_source_uploads WHERE preparation_id = ANY(${scope})`;
+    }
     await tx`
       DELETE FROM messages
       WHERE conversation_id IN (

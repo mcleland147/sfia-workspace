@@ -9,6 +9,7 @@ import {
   type NoraTurnQualification,
   type QualifiedIntentItem,
 } from "./semantic-qualification";
+import { pilotFacingApplicativeFactLine } from "./applicative-facts-presentation";
 
 function fixtureLaneActive(): boolean {
   return (
@@ -2323,7 +2324,9 @@ export function fixtureSemanticQualify(userText: string): NoraTurnQualification 
           !line.startsWith("Produis ") &&
           !line.startsWith("N'affirme") &&
           !line.startsWith("Si des étapes"),
-      );
+      )
+      .map((line) => pilotFacingApplicativeFactLine(line))
+      .filter(Boolean);
     return dialogue(
       "Restitution des faits applicatifs",
       ["Nora (fixture FAKE, not LIVE): restitution à partir des faits reçus.", ...factLines].join(

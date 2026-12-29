@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireStudioSession } from "@/domains/identity/session";
 import { listMessages, postUserMessageAndNora } from "@/domains/conversation/service";
+import { normalizeReferencedImportedSourceDto } from "@/domains/imported-sources/turn-binding";
 import { runWithRequestResolutionCache } from "@/domains/integrations/request-resolution-cache";
 import { studioErrorResponse } from "@/lib/http-errors";
 import { emitObs, newRequestId } from "@/lib/observability";
@@ -44,6 +45,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         observedSnapshotRef?: string | null;
         observedQualificationId?: string | null;
       } | null;
+      importedUploadIds?: string[];
+      referencedImportedSources?: Array<{
+        sourceId?: string;
+        expectedSha256?: string | null;
+        contentSha256?: string | null;
+      }>;
       documentFocus?: {
         documentId: string;
         sourceRevisionId: string;
@@ -65,7 +72,15 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         pendingCandidateContentSha256?: string;
       } | null;
     };
-    if (!body.content?.trim()) {
+    const importedUploadIds = Array.isArray(body.importedUploadIds)
+      ? body.importedUploadIds.filter((id) => typeof id === "string" && id.trim())
+      : [];
+    const referencedImportedSources = Array.isArray(body.referencedImportedSources)
+      ? body.referencedImportedSources
+          .map((row) => normalizeReferencedImportedSourceDto(row))
+          .filter((row): row is { sourceId: string; expectedSha256: string } => Boolean(row))
+      : [];
+    if (!body.content?.trim() && importedUploadIds.length === 0 && referencedImportedSources.length === 0) {
       return NextResponse.json(
         { error: "INVALID_REQUEST", errorCategory: "INVALID_REQUEST" },
         { status: 400 },
@@ -74,7 +89,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
     const result = await postUserMessageAndNora(
       session.pilotId,
       preparationId,
-      body.content.trim(),
+      (body.content ?? "").trim(),
       {
         correlationKey: body.correlationKey,
         clientTurnKey: body.clientTurnKey ?? body.correlationKey,
@@ -83,6 +98,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
         cognitiveWorkId: body.cognitiveWorkId ?? null,
         forceNewCognitiveWork: body.forceNewCognitiveWork === true,
         realizationAttachment: body.realizationAttachment ?? null,
+        importedUploadIds,
+        referencedImportedSources,
+        sessionId: session.sessionId,
         requestId,
       },
     );
@@ -95,6 +113,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ preparationId:
       messages,
       humanDecisionCreated: Boolean(result.humanDecisionCreated),
       pilotageEffect: result.pilotageEffect ?? null,
+      admission: result.userMessageId
+        ? {
+            status: "ADMITTED",
+            userMessageId: result.userMessageId,
+            turnCommandId: result.turnCommandId ?? null,
+          }
+        : { status: "UNKNOWN", userMessageId: null, turnCommandId: null },
       requestId,
     });
   } catch (e) {

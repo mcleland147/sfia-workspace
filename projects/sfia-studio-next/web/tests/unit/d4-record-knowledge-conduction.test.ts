@@ -32,6 +32,8 @@ describe("d4.record_knowledge conduction (selective capitalisation)", () => {
     expect(src).toContain("d4.record_knowledge");
     expect(src).toMatch(/sans attendre « mémorise/);
     expect(src).toContain("Conditions POSITIVES");
+    expect(src).toContain("sourceImportedSourceIds");
+    expect(src).toContain("Une pièce reçue n'est pas une pièce lue");
     expect(src).toContain("Conditions NÉGATIVES");
     expect(src).toContain("mode EXPLAIN/EXPLORE/PREPARE sur d4.record_knowledge");
     expect(src).toContain("GEL E05");

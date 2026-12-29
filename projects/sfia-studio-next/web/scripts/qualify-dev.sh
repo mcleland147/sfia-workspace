@@ -35,6 +35,9 @@ load_env() {
   export STUDIO_E2E=
   export NEXT_PUBLIC_STUDIO_E2E=
   export SFIA_QUALIFY_MODE=1
+  export SFIA_EXTRACTION_CONTAINER="${SFIA_EXTRACTION_CONTAINER:-sfia-next-extraction}"
+  unset SFIA_EXTRACTION_INLINE || true
+  unset SFIA_EXTRACTION_SOCKET || true
   export SFIA_QUALIFY_PORT="${PORT}"
   # Stamp the construction SHA of this worktree. Do not inherit a stale shell value.
   export SFIA_SOURCE_SHA

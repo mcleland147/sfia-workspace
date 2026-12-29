@@ -58,4 +58,15 @@ describe("A.4 — segment context efficiency", () => {
       }),
     ).toEqual(["USER: c", "ASSISTANT: d"]);
   });
+
+  it("keeps the recent thread on the first segment of a continued turn", () => {
+    const recent = ["USER msg_1: a", "ASSISTANT msg_2: b", "Message courant du Pilote : msg_3"];
+    expect(
+      resolveContinuationContextSnippets(recent, {
+        useContinuation: true,
+        hasPriorAcquis: true,
+        keepRecentThread: true,
+      }),
+    ).toEqual(recent);
+  });
 });

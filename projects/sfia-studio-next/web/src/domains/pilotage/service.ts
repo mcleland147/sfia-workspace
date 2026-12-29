@@ -20,6 +20,7 @@ import {
   insertRestriction,
   liftRestrictionRow,
   markDecisionState,
+  RECORD_DECISION_PERSIST_MAX,
 } from "@/domains/decisions/service";
 import { isCycleType, resolveForOpen, resolvePinnedCki, type CycleType } from "@/domains/pilotage/cki-resolve";
 import { loadCkiEditorialForPin } from "@/domains/pilotage/cki-editorial";
@@ -430,6 +431,24 @@ function userMessageAuthorizes(message: {
   );
 }
 
+const D6_STATEMENT_UNBOUNDED =
+  "Énoncé de décision trop long pour être enregistré sans le tronquer.";
+
+function isOfficialDecisionOperation(operation: string | null | undefined): boolean {
+  return operation === "RECORD_DECISION" || operation === "REVISE_DECISION";
+}
+
+/** Official D6 statements are kept intact. Other operations keep the historical 500 bound. */
+function classifiedCommandStatement(operation: string, raw: string): string {
+  const trimmed = raw.trim();
+  if (isOfficialDecisionOperation(operation)) return trimmed;
+  return trimmed.slice(0, 500);
+}
+
+function officialDecisionStatementTooLong(operation: string, raw: string | null | undefined): boolean {
+  return isOfficialDecisionOperation(operation) && (raw ?? "").trim().length > RECORD_DECISION_PERSIST_MAX;
+}
+
 function fromClearIntent(
   sourceKind: SourceKind,
   sourceRef: string,
@@ -452,6 +471,18 @@ function fromClearIntent(
       reasonCode: "AMBIGUOUS",
       reason: "Révision sans cible D6 déterminée",
       sourceActionKey: "REJECT|AMBIGUOUS|revise-target",
+    };
+  }
+  const officialRaw =
+    qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
+      ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
+      : "";
+  if (officialDecisionStatementTooLong(qualified.operation, officialRaw)) {
+    return {
+      ok: false,
+      reasonCode: "INVALID",
+      reason: D6_STATEMENT_UNBOUNDED,
+      sourceActionKey: "REJECT|INVALID|statement-unbounded",
     };
   }
   // USER_MESSAGE: restrictionId may be server-resolved by applyConversationalAuthority
@@ -485,15 +516,14 @@ function fromClearIntent(
     targetRef: fromDurable
       ? (qualified.restrictionTargetRefHint ?? "").trim()
       : ((body.targetRef ?? "*").trim() || "*"),
-    statement: (
+    statement: classifiedCommandStatement(
+      qualified.operation,
       qualified.operation === "OPEN_CYCLE" || qualified.operation === "TRANSITION_CYCLE"
         ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
         : qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
           ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
-          : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
-    )
-      .trim()
-      .slice(0, 500),
+          : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? ""),
+    ),
     expressionAnchor: body.expressionAnchor ?? null,
     balanceNote: fromDurable ? "" : (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim() || sourceRef,
@@ -773,7 +803,7 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     if (humanActRequired(matched.operation)) {
       if (
         (matched.operation === "RECORD_DECISION" || matched.operation === "REVISE_DECISION") &&
-        (matched.statement ?? "").trim().length > 500
+        (matched.statement ?? "").trim().length > 2000
       ) {
         return {
           ok: false,
@@ -963,6 +993,14 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
   if (operation === "REVISE_DECISION" && (!body.decisionId || !body.statement?.trim())) {
     return { ok: false, reasonCode: "INVALID", reason: "Décision et énoncé de révision requis", sourceActionKey: "REJECT|INVALID|revise" };
   }
+  if (officialDecisionStatementTooLong(operation, body.statement)) {
+    return {
+      ok: false,
+      reasonCode: "INVALID",
+      reason: D6_STATEMENT_UNBOUNDED,
+      sourceActionKey: "REJECT|INVALID|statement-unbounded",
+    };
+  }
 
   const command: ClassifiedCommand = {
     operation,
@@ -980,11 +1018,12 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
     restrictionId: body.restrictionId ?? null,
     targetKind: (body.targetKind ?? "") as RestrictionTargetKind | "",
     targetRef: (body.targetRef ?? "*").trim() || "*",
-    statement: (
+    statement: classifiedCommandStatement(
+      operation,
       operation === "OPEN_CYCLE" || operation === "TRANSITION_CYCLE"
         ? (body.statement ?? "")
-        : (body.statement ?? body.objective ?? body.orientation ?? "")
-    ).trim().slice(0, 500),
+        : (body.statement ?? body.objective ?? body.orientation ?? ""),
+    ),
     expressionAnchor: null,
     balanceNote: (body.balanceNote ?? "").trim(),
     actInstanceId: (body.actInstanceId ?? "").trim(),

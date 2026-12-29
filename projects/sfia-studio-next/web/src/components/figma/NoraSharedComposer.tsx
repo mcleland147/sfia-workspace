@@ -12,12 +12,24 @@ import {
   ComposerDictationControl,
   applyComposerFieldBox,
 } from "@/components/figma/ComposerDictationControl";
+import {
+  composerScopeKey,
+  persistComposerUploads,
+  readComposerUploads,
+  readReferencedImportedSources,
+  setPendingImportedUploadIds,
+  writeReferencedImportedSources,
+  type ComposerAdmissionResult,
+  type ComposerImportedUpload,
+  type ComposerReferencedImportedSource,
+} from "@/components/figma/imported-source-client";
+import { ImportedSourceChip } from "@/components/imported-sources/ImportedSourceChip";
 
 export type NoraSharedComposerProps = {
   draft: string;
   onDraft: (value: string) => void;
   busy: boolean;
-  onSend: () => void;
+  onSend: () => void | Promise<void | ComposerAdmissionResult>;
   variant: "prep" | "travail";
   projectId?: string;
   preparationId?: string;
@@ -50,13 +62,24 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
   const [imeComposing, setImeComposing] = useState(false);
   const [dictationActive, setDictationActive] = useState(false);
   const [dictationErrorSlot, setDictationErrorSlot] = useState<HTMLDivElement | null>(null);
+  const [uploads, setUploads] = useState<ComposerImportedUpload[]>(() =>
+    readComposerUploads(composerScopeKey(props.preparationId, props.projectId)),
+  );
+  const [referencedSources, setReferencedSources] = useState<ComposerReferencedImportedSource[]>([]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const scopeKey = composerScopeKey(props.preparationId, props.projectId);
 
   const dictationProjectId = props.projectId;
   const dictationPreparationId = props.projectId ? undefined : props.preparationId;
   const dictationMount = Boolean(dictationProjectId || dictationPreparationId);
 
+  const stagedUploads = uploads.filter((item) => item.status === "staged" && item.uploadId);
   const sendDisabled =
-    props.busy || dictationActive || (!props.draft.trim() && !hasDossier) || composerLocked;
+    props.busy ||
+    dictationActive ||
+    (!props.draft.trim() && !hasDossier && stagedUploads.length === 0 && referencedSources.length === 0) ||
+    composerLocked ||
+    uploads.some((item) => item.status === "uploading");
 
   const isMobile =
     typeof window !== "undefined" &&
@@ -67,6 +90,25 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
   }, [props.draft]);
 
+  useEffect(() => {
+    const sync = () => {
+      setReferencedSources(readReferencedImportedSources(scopeKey));
+      setUploads(readComposerUploads(scopeKey));
+    };
+    sync();
+    window.addEventListener("sfia-reference-imported-source", sync);
+    window.addEventListener("sfia-restore-composer-payload", sync);
+    return () => {
+      window.removeEventListener("sfia-reference-imported-source", sync);
+      window.removeEventListener("sfia-restore-composer-payload", sync);
+    };
+  }, [scopeKey]);
+
+  useEffect(() => {
+    if (uploads.length === 0 && readComposerUploads(scopeKey).length > 0) return;
+    persistComposerUploads(scopeKey, uploads);
+  }, [scopeKey, uploads]);
+
   const placeholder =
     props.placeholder ??
     (props.variant === "prep"
@@ -75,7 +117,111 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
 
   function canAdmitSend(): boolean {
     if (props.busy || composerLocked || dictationActive) return false;
-    return Boolean(props.draft.trim() || hasDossier);
+    if (uploads.some((item) => item.status === "uploading")) return false;
+    return Boolean(
+      props.draft.trim() || hasDossier || stagedUploads.length > 0 || referencedSources.length > 0,
+    );
+  }
+
+  async function uploadFiles(fileList: FileList | null) {
+    if (!fileList || !props.preparationId || composerLocked || props.busy) return;
+    const files = Array.from(fileList);
+    for (const file of files) {
+      const localId = `${file.name}-${file.size}-${Date.now()}-${Math.random()}`;
+      setUploads((prev) => [
+        ...prev,
+        { localId, filename: file.name, byteSize: file.size, status: "uploading" },
+      ]);
+      try {
+        const form = new FormData();
+        form.set("file", file);
+        const res = await fetch(`/api/preparations/${props.preparationId}/imported-sources/uploads`, {
+          method: "POST",
+          body: form,
+        });
+        const body = (await res.json()) as {
+          uploadId?: string;
+          status?: string;
+          detectedFamily?: string;
+          refusalMessage?: string;
+        };
+        setUploads((prev) => {
+          const next = prev.map((item) =>
+            item.localId === localId
+              ? {
+                  ...item,
+                  uploadId: body.uploadId,
+                  family: body.detectedFamily,
+                  status: body.status === "STAGED" ? ("staged" as const) : ("refused" as const),
+                  message: body.refusalMessage,
+                }
+              : item,
+          );
+          persistComposerUploads(scopeKey, next);
+          return next;
+        });
+      } catch {
+        setUploads((prev) =>
+          prev.map((item) =>
+            item.localId === localId ? { ...item, status: "error", message: "Envoi impossible." } : item,
+          ),
+        );
+      }
+    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  async function removeUpload(item: ComposerImportedUpload) {
+    if (item.uploadId && props.preparationId) {
+      await fetch(
+        `/api/preparations/${props.preparationId}/imported-sources/uploads/${item.uploadId}`,
+        { method: "DELETE" },
+      ).catch(() => undefined);
+    }
+    setUploads((prev) => {
+      const next = prev.filter((row) => row.localId !== item.localId);
+      persistComposerUploads(scopeKey, next);
+      return next;
+    });
+  }
+
+  async function emitSend() {
+    const submittedIds = stagedUploads.map((item) => item.uploadId!).filter(Boolean);
+    const submittedUploads = uploads;
+    const submittedRefs = referencedSources;
+    setPendingImportedUploadIds(scopeKey, submittedIds);
+    persistComposerUploads(scopeKey, uploads);
+    // Visual composer clears on a valid send. The pending snapshot stays until ACK.
+    setUploads([]);
+    setReferencedSources([]);
+    try {
+      const admission = await props.onSend();
+      if (!admission || admission.status !== "ADMITTED") {
+        const currentUploads = readComposerUploads(scopeKey);
+        if (currentUploads.length === 0) {
+          persistComposerUploads(scopeKey, submittedUploads);
+          setUploads(submittedUploads);
+        } else {
+          setUploads(currentUploads);
+        }
+        const currentRefs = readReferencedImportedSources(scopeKey);
+        setReferencedSources(currentRefs.length > 0 ? currentRefs : submittedRefs);
+        return;
+      }
+      setUploads((prev) => {
+        const submitted = new Set(submittedIds);
+        const next = prev.filter((item) => !item.uploadId || !submitted.has(item.uploadId));
+        persistComposerUploads(scopeKey, next);
+        return next;
+      });
+      setReferencedSources(readReferencedImportedSources(scopeKey));
+    } catch {
+      const currentUploads = readComposerUploads(scopeKey);
+      if (currentUploads.length === 0) {
+        persistComposerUploads(scopeKey, submittedUploads);
+        setUploads(submittedUploads);
+      }
+    }
   }
 
   function onTextareaKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -87,7 +233,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     if (isMobile) return;
     if (e.key === "Enter" && !e.shiftKey && canAdmitSend()) {
       e.preventDefault();
-      props.onSend();
+      emitSend();
     }
   }
 
@@ -204,14 +350,65 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           </button>
         </div>
       ) : null}
+      {referencedSources.length > 0 ? (
+        <ul className="fig-imported-uploads" data-testid="composer-referenced-sources">
+          {referencedSources.map((item) => (
+            <li key={item.sourceId} data-status="referenced">
+              <ImportedSourceChip
+                filename={item.filename}
+                family={item.family}
+                onRemove={() => {
+                  const next = referencedSources.filter((row) => row.sourceId !== item.sourceId);
+                  writeReferencedImportedSources(scopeKey, next);
+                  setReferencedSources(next);
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {uploads.length > 0 ? (
+        <ul className="fig-imported-uploads" data-testid="composer-imported-uploads">
+          {uploads.map((item) => (
+            <li key={item.localId} data-status={item.status}>
+              <ImportedSourceChip
+                filename={item.filename}
+                family={item.family}
+                statusLabel={
+                  item.status === "uploading"
+                    ? "Envoi…"
+                    : item.status === "refused"
+                      ? item.message || "Refusé"
+                      : item.status === "error"
+                        ? item.message || "Échec"
+                        : null
+                }
+                onRemove={() => void removeUpload(item)}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="fig-travail-composer-row">
-        <span
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          hidden
+          data-testid="composer-file-input"
+          onChange={(e) => void uploadFiles(e.target.files)}
+        />
+        <button
+          type="button"
           className="fig-travail-composer-plus"
-          aria-hidden
+          data-testid="composer-add-files"
+          aria-label="Ajouter des fichiers"
+          disabled={composerLocked || props.busy || dictationActive || !props.preparationId}
           data-dictation-hide={dictationActive ? "1" : undefined}
+          onClick={() => fileInputRef.current?.click()}
         >
           +
-        </span>
+        </button>
         <textarea
           {...sharedTextareaProps}
           className="fig-travail-composer-input"
@@ -225,7 +422,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
           className="fig-travail-composer-send"
           disabled={sendDisabled}
           onClick={() => {
-            if (canAdmitSend()) props.onSend();
+            if (canAdmitSend()) emitSend();
           }}
           data-testid={prep ? "prep-send" : "thread-send"}
           aria-label="Envoyer"
@@ -245,7 +442,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       </div>
       <div ref={setDictationErrorSlot} className="fig-dictation-error-slot" />
       {props.status ? (
-        /interrompue|échec|erreur|indisponible|délai|reprise/i.test(props.status) ? (
+        /échec|erreur|indisponible|délai|conservée|réconcil/i.test(props.status) ? (
           <p className="fig-nora-activity" data-testid="thread-system-notice" role="status">
             {props.status}
           </p>

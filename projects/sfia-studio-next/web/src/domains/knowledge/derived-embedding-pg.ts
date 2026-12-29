@@ -45,6 +45,7 @@ export async function replaceDerivedChunksPg(input: {
     await tx`
       DELETE FROM derived_embedding_chunks
       WHERE project_id = ${input.projectId}
+        AND source_kind <> 'imported_source'
     `;
     for (const e of input.entries) {
       const vector = input.vectors.get(e.sourceId);
@@ -59,7 +60,7 @@ export async function replaceDerivedChunksPg(input: {
         ) VALUES (
           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15,now()
         )
-        ON CONFLICT (project_id, source_id, content_fingerprint, model)
+        ON CONFLICT ((COALESCE(project_id, '')), preparation_id, source_id, content_fingerprint, model)
         DO UPDATE SET
           vector_json = EXCLUDED.vector_json,
           text_excerpt = EXCLUDED.text_excerpt,
@@ -131,7 +132,7 @@ export async function upsertDerivedChunkPg(input: {
       ) VALUES (
         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15,now()
       )
-      ON CONFLICT (project_id, source_id, content_fingerprint, model)
+      ON CONFLICT ((COALESCE(project_id, '')), preparation_id, source_id, content_fingerprint, model)
       DO UPDATE SET
         vector_json = EXCLUDED.vector_json,
         text_excerpt = EXCLUDED.text_excerpt,
@@ -198,24 +199,35 @@ export async function markDerivedChunkLifecyclePg(input: {
 }
 
 export async function searchDerivedChunksPg(input: {
-  projectId: string;
+  projectId?: string | null;
+  preparationId?: string | null;
   queryVector: number[];
   limit?: number;
   model?: string;
+  sourceKind?: string;
 }): Promise<MobilizableHit[]> {
   if (!pgDerivedStoreActive()) {
     throw new Error("PG_DERIVED_STORE_INACTIVE");
   }
   const model = input.model ?? DERIVED_EMBEDDING_MODEL;
   const limit = Math.min(Math.max(input.limit ?? 8, 1), 20);
+  const projectId = input.projectId ?? null;
+  const preparationId = input.preparationId ?? null;
+  const sourceKind = input.sourceKind ?? null;
   const rows = await pg`
     SELECT source_id, source_kind, preparation_id, version_label, index_ref,
            vector_json, text_excerpt
     FROM derived_embedding_chunks
-    WHERE project_id = ${input.projectId}
-      AND model = ${model}
+    WHERE model = ${model}
       AND revoked = false
       AND deleted = false
+      AND (${projectId}::text IS NULL OR project_id = ${projectId})
+      AND (${preparationId}::text IS NULL OR preparation_id = ${preparationId})
+      AND (${sourceKind}::text IS NULL OR source_kind = ${sourceKind})
+      AND (
+        ${projectId}::text IS NOT NULL
+        OR ${preparationId}::text IS NOT NULL
+      )
   `;
   const hits: MobilizableHit[] = [];
   for (const row of rows) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderSafeMarkdownHtml } from "@/components/SafeMarkdown";
-import { applicativeFactsForNora } from "@/domains/conversation/mission-continuity";
+import { applicativeFactsForNora, pilotFacingApplicativeFacts } from "@/domains/conversation/mission-continuity";
 import { projectActivityLabel } from "@/domains/conversation/activity-labels";
 
 describe("ordered lists stay one list across blank lines", () => {
@@ -44,9 +44,29 @@ describe("decision facts returned to Nora", () => {
         },
       ],
     });
-    expect(text).toContain("operation=RECORD_DECISION");
     expect(text).toContain("decisionId=dec_1");
-    expect(text).toContain("status=REJECTED");
+    expect(text).toContain("operation=RECORD_DECISION");
+    const presented = pilotFacingApplicativeFacts({
+      pilotage: [
+        {
+          attempted: true,
+          operation: "RECORD_DECISION",
+          status: "APPLIED",
+          decisionId: "dec_1",
+        },
+        {
+          attempted: true,
+          operation: "LIFT_RESTRICTION",
+          status: "REJECTED",
+          reason: "Confirmation explicite requise.",
+        },
+      ],
+    });
+    expect(presented).toContain("décision : enregistré");
+    expect(presented).toContain("pilotage : refusé");
+    expect(presented).toContain("Confirmation explicite requise.");
+    expect(presented).not.toContain("dec_1");
+    expect(presented).not.toContain("RECORD_DECISION");
     expect(text).not.toMatch(/J'ai enregistré|Résultat applicatif/);
   });
 });

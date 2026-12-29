@@ -58,9 +58,16 @@ export function resolveContinuationKnowledgeSnippets(
  */
 export function resolveContinuationContextSnippets(
   baseSnippets: string[],
-  opts: { useContinuation: boolean; hasPriorAcquis: boolean; maxRecent?: number },
+  opts: {
+    useContinuation: boolean;
+    hasPriorAcquis: boolean;
+    maxRecent?: number;
+    /** First segment of a new Pilot turn keeps the recent thread, including message ids. */
+    keepRecentThread?: boolean;
+  },
 ): string[] {
   if (!opts.useContinuation || !opts.hasPriorAcquis) return baseSnippets;
+  if (opts.keepRecentThread) return baseSnippets;
   const max = opts.maxRecent ?? 2;
   return baseSnippets.slice(-Math.max(0, max));
 }

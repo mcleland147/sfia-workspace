@@ -196,6 +196,27 @@ export function formatSourceActivitySummary(entry: ObservedSourceActivity): stri
     }
     if (cov === "DENIED") human = title ? `Consultation refusée — ${title}` : "Consultation refusée";
     if (cov === "PARTIAL" && title) human = `${human} — lecture partielle`;
+  } else if (entry.executedOperation === "read_imported_source") {
+    human =
+      cov === "DENIED"
+        ? title
+          ? `Lecture refusée — ${title}`
+          : "Lecture d'une pièce refusée"
+        : cov === "PARTIAL"
+          ? title
+            ? `Lecture partielle — ${title}`
+            : "Lecture partielle d'une pièce"
+          : cov === "CONSULTED" || cov === "VERIFIED"
+            ? title
+              ? `Pièce lue — ${title}`
+              : "Pièce lue"
+            : title
+              ? `Pièce — ${title}`
+              : "Lecture d'une pièce";
+  } else if (entry.executedOperation === "list_imported_sources") {
+    human = title ? `Pièce inventoriée — ${title}` : "Inventaire des pièces";
+  } else if (entry.executedOperation === "search_project_resources" && kind === "OTHER") {
+    human = title ? `Pièce découverte — ${title}` : "Recherche documentaire";
   } else {
     human = title || "Consultation de source";
   }
@@ -962,6 +983,8 @@ export function latestExpressedPurpose(
 
 const TOOL_STEP_LABEL: Record<string, string> = {
   search_project_resources: "Recherche dans les ressources",
+  list_imported_sources: "Inventaire des pièces importées",
+  read_imported_source: "Lecture d'une pièce importée",
   list_project_contracts: "Identification des contrats",
   read_project_contract: "Consultation du contrat",
   list_project_git_sources: "Identification des dépôts",
@@ -1163,6 +1186,8 @@ const ACTION_BY_OPERATION: Record<string, string> = {
   public_web_search: "Recherche",
   search_project_resources: "Recherche",
   search_public_web: "Recherche",
+  list_imported_sources: "Inventaire des pièces",
+  read_imported_source: "Lecture d'une pièce",
 };
 
 type SourceFact = {
@@ -1319,8 +1344,9 @@ export function knowledgeCapitalisationCollectiveTitle(
   for (const detail of details) {
     if (detail.kind !== "EFFECT") continue;
     const label = detail.title?.trim() ?? "";
-    if (!label.startsWith("Capitalisation — ")) continue;
-    const subject = label.slice("Capitalisation — ".length).trim();
+    const sep = label.lastIndexOf(" — ");
+    if (sep < 0) continue;
+    const subject = label.slice(sep + 3).trim();
     if (subject.length >= 3) titles.add(subject.slice(0, 120));
   }
   if (titles.size === 0) return "Capitalisation";
@@ -1406,7 +1432,7 @@ export function projectActivityPresentation(input: {
           : "knowledge";
       const stepKey = `owner-effect:${family}`;
       const summary = (event.summary || "").trim();
-      const generic = /capitalisation d4 exécutée/i.test(summary);
+      const generic = /capitalisation(?: d4)? exécutée/i.test(summary);
       const ownerRef = detailString(event.detail, "ownerRef");
       const subjectTitle = detailString(event.detail, "subjectTitle");
       const identity = ownerRef || `${phase}:${event.sequence}`;
@@ -1437,9 +1463,26 @@ export function projectActivityPresentation(input: {
       const coverage = effectCoverage(event.status);
       const detailKey = `${stepKey}:${identity}`;
       const existing = step.details.find((detail) => detail.key === detailKey);
+      const proposalKind = (detailString(event.detail, "proposalKind") || "").toUpperCase();
+      const knowledgeKindLabel =
+        proposalKind === "SUBJECT"
+          ? "Sujet"
+          : proposalKind === "OPEN_POINT"
+            ? "Point ouvert"
+            : proposalKind === "ACQUIS"
+              ? "Acquis"
+              : proposalKind === "DECISION"
+                ? "Décision"
+                : /mise à jour du sujet/i.test(summary)
+                  ? "Sujet"
+                  : /question ouverte/i.test(summary)
+                    ? "Point ouvert"
+                    : /connaissance capitalisée|acquis enregistré/i.test(summary)
+                      ? "Acquis"
+                      : "Capitalisation";
       const detailTitle =
         family === "knowledge" && subjectTitle
-          ? `Capitalisation — ${subjectTitle.slice(0, 120)}`
+          ? `${knowledgeKindLabel} — ${subjectTitle.slice(0, 120)}`
           : summary && !generic
             ? summary.slice(0, 180)
             : null;

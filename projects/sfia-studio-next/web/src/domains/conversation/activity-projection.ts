@@ -219,6 +219,7 @@ const PUBLIC_DETAIL_KEYS = [
   "allocationRole",
   "ownerRef",
   "subjectTitle",
+  "proposalKind",
 ] as const;
 
 const OWNER_REF_PUBLIC = /^(acq|subj|ksr|dec|doc|rev|opn)_[A-Za-z0-9-]{8,80}$/;
@@ -232,6 +233,7 @@ const TERMINAL_TURN = new Set([
   "SUSPENDED",
   "DONE",
   "SUCCEEDED",
+  "UNKNOWN",
 ]);
 
 function redactPublicText(value: string): string {
@@ -400,21 +402,10 @@ export async function listActivityEvents(input: {
   });
   let closedAt: string | null = null;
   if (TERMINAL_TURN.has(turn.status)) {
-    const objective = (
-      await db
-        .select({ createdAt: noraActivityEvents.createdAt })
-        .from(noraActivityEvents)
-        .where(
-          and(
-            eq(noraActivityEvents.turnCommandId, input.turnCommandId),
-            eq(noraActivityEvents.phase, "nora.objective"),
-            inArray(noraActivityEvents.status, ["COMPLETED", "FAILED", "LIMITED", "UNKNOWN"]),
-          ),
-        )
-        .orderBy(desc(noraActivityEvents.sequence))
-        .limit(1)
-    )[0];
-    closedAt = objective?.createdAt.toISOString() ?? null;
+    // Canonical duration is admission → stamped terminal commit. updatedAt is
+    // only a fallback for turns closed before the stamp existed.
+    const stamped = readStampedActivityClock(turn.resultJson);
+    closedAt = stamped.closedAt ?? turn.updatedAt.toISOString();
   }
 
   return {

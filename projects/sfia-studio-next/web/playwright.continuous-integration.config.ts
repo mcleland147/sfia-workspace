@@ -38,6 +38,7 @@ export default defineConfig({
       "GITHUB_CLIENT_SECRET=",
       "BETTER_AUTH_SECRET=synthetic-ci-better-auth-not-a-secret",
       "BETTER_AUTH_URL=http://127.0.0.1:3310",
+      "SFIA_EXTRACTION_CONTAINER=sfia-next-extraction-ci",
       "npx", "next", "start", "-H", "127.0.0.1", "-p", String(port),
     ].join(" "),
     url: `http://127.0.0.1:${port}/login`,
