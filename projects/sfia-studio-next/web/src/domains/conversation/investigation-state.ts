@@ -740,6 +740,36 @@ export function qualifySearchMiss(kind: "LEXICAL_MISS" | "DEMONSTRATED_ABSENCE")
   return kind === "DEMONSTRATED_ABSENCE" ? "VERIFIED" : "UNKNOWN";
 }
 
+const CURRENT_TURN_READ_OPS = new Set([
+  "read_imported_source",
+  "public_web_open_page",
+  "public_web_read_more",
+  "public_web_read_pdf_pages",
+  "public_web_search_in_page",
+  "read_git_file",
+  "read_git_pdf",
+]);
+
+/** Current-turn readings that restitution must not describe as merely historical. */
+export function currentTurnAttestedReads(
+  sources: InvestigationSourceRef[] | undefined,
+): Array<{ filename: string; coverage: string }> {
+  return (sources ?? [])
+    .filter((source) => {
+      const read =
+        source.coverage === "CONSULTED" ||
+        source.coverage === "PARTIAL" ||
+        source.coverage === "VERIFIED";
+      if (!read) return false;
+      if (CURRENT_TURN_READ_OPS.has(source.executedOperation ?? "")) return true;
+      return source.kind === "WEB";
+    })
+    .map((source) => ({
+      filename: source.title ?? source.ref,
+      coverage: source.coverage,
+    }));
+}
+
 export function resumeInvestigation(
   durable: Partial<InvestigationState> | null | undefined,
   intent: string,

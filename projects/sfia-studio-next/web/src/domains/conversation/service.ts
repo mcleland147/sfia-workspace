@@ -18,6 +18,7 @@ import {
 // db still used by getConversationId / listMessages
 import { newId } from "@/lib/ids";
 import { runNoraCognitiveTurn } from "./run-nora-cognitive-turn";
+import { currentTurnAttestedReads } from "./investigation-state";
 import {
   getCognitiveWork,
   markCognitiveUsageReconciliation,
@@ -6482,18 +6483,7 @@ export async function postUserMessageAndNora(
           factsBlock,
           contextSnippets,
           primaryReply: reply.content || qualification.replyDraft || null,
-          attestedReads: (reply.observedToolSources ?? [])
-            .filter(
-              (source) =>
-                source.executedOperation === "read_imported_source" &&
-                (source.coverage === "CONSULTED" ||
-                  source.coverage === "PARTIAL" ||
-                  source.coverage === "VERIFIED"),
-            )
-            .map((source) => ({
-              filename: source.title ?? source.ref,
-              coverage: source.coverage,
-            })),
+          attestedReads: currentTurnAttestedReads(reply.observedToolSources),
           cognitiveWorkId: workId,
           segmentIndex: carriedResources?.segmentCalls ?? null,
           workResources: carriedResources,

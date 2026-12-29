@@ -1393,6 +1393,7 @@ export default function PreparationPage() {
             busy={busy}
             onCreateProject={() => void createProject()}
             status={status}
+            knowledgeOpenPoints={knowledge?.openPoints ?? []}
           />
         </div>
       ) : null}

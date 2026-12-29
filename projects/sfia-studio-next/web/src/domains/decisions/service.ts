@@ -5,6 +5,25 @@ import type { DbTx } from "@/domains/pilotage/command-runner";
 import { StudioError } from "@/lib/http-errors";
 import { newId } from "@/lib/ids";
 
+/** Official D6 choice. Other decision kinds keep the historical 500-character bound. */
+export const RECORD_DECISION_PERSIST_MAX = 2000;
+export const OTHER_DECISION_PERSIST_MAX = 500;
+
+export function durableHumanDecisionStatement(kind: string, statement: string): string {
+  const trimmed = statement.trim();
+  const max =
+    kind === "RECORD_DECISION" || kind === "REVISE_DECISION"
+      ? RECORD_DECISION_PERSIST_MAX
+      : OTHER_DECISION_PERSIST_MAX;
+  if (trimmed.length > max) {
+    throw new StudioError(
+      "INVALID_REQUEST",
+      "Énoncé de décision trop long pour être enregistré sans le tronquer.",
+    );
+  }
+  return trimmed;
+}
+
 export type InsertDecisionInput = {
   projectId: string;
   pilotId: string;
@@ -35,7 +54,7 @@ export async function insertHumanDecision(tx: DbTx, input: InsertDecisionInput):
     kind: input.kind,
     objectRef: input.objectRef.slice(0, 300),
     scope: input.scope ?? "PROJECT",
-    statement: input.statement.slice(0, 500),
+    statement: durableHumanDecisionStatement(input.kind, input.statement),
     humanExpressionAnchor: input.expressionAnchor ?? null,
     state: "APPLICABLE",
     effectConditions: input.effectConditions ?? null,

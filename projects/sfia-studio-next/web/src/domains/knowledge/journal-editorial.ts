@@ -37,6 +37,21 @@ export function editorialCompactKnowledgeStatement(
   return `${cut.replace(/\s+\S*$/, "").trim()}…`;
 }
 
+/**
+ * Durable open-point text. Display compaction stays in the Journal UI.
+ * Over-length statements are refused rather than silently cut.
+ */
+export function durableOpenPointStatement(
+  raw: string,
+): { ok: true; statement: string } | { ok: false; reason: "empty" | "OPEN_POINT_STATEMENT_UNBOUNDED" } {
+  const statement = editorialStripPreamble(raw);
+  if (!statement || statement.length < 12) return { ok: false, reason: "empty" };
+  if (statement.length > KNOWLEDGE_STATEMENT_STORAGE_MAX) {
+    return { ok: false, reason: "OPEN_POINT_STATEMENT_UNBOUNDED" };
+  }
+  return { ok: true, statement };
+}
+
 /** Display-only compaction for Journal bullets — never write this back as authority. */
 export function editorialDisplayBullet(
   raw: string,

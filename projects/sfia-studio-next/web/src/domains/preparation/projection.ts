@@ -433,3 +433,18 @@ export function classifyPilotPatchWrite(input: {
   if (input.observedRevision > input.appliedRevision) return "APPLIED_SUPERSEDED";
   return "UNKNOWN";
 }
+
+/** SAS aperçu: living D2 questions first; durable OPEN points if that list is empty. */
+export function sasPreviewOpenStatements(
+  projectionQuestions: Array<{ value: string }> | null | undefined,
+  knowledgeOpenPoints: Array<{ statement: string; status: string }> | null | undefined,
+): string[] {
+  const projectionOpen = (projectionQuestions ?? [])
+    .map((q) => q.value.trim())
+    .filter(Boolean);
+  if (projectionOpen.length > 0) return projectionOpen;
+  return (knowledgeOpenPoints ?? [])
+    .filter((point) => point.status === "OPEN")
+    .map((point) => point.statement.trim())
+    .filter(Boolean);
+}

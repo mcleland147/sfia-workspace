@@ -11,6 +11,7 @@ import {
   knowledgeOpenPoints,
   knowledgeSubjectEvents,
   knowledgeSubjects,
+  knowledgeSubjectSummaryRevisions,
 } from "@/db/schema";
 import { newId } from "@/lib/ids";
 import { getPreparationContext } from "@/domains/preparation/service";
@@ -62,11 +63,15 @@ export {
   JOURNAL_OPEN_POINT_DISPLAY_LIMIT,
   editorialStripPreamble,
   editorialCompactKnowledgeStatement,
+  durableOpenPointStatement,
   editorialDisplayBullet,
   prioritizeAcquisForJournalDisplay,
   prioritizeOpenPointsForJournalDisplay,
 } from "./journal-editorial";
-import { editorialCompactKnowledgeStatement } from "./journal-editorial";
+import {
+  editorialCompactKnowledgeStatement,
+  durableOpenPointStatement,
+} from "./journal-editorial";
 
 import {
   orderSubjectCreatesByDependency,
@@ -609,10 +614,11 @@ export async function openPoint(
   },
 ) {
   const ctx = await assertPrep(pilotId, preparationId);
-  const statement = editorialCompactKnowledgeStatement(input.statement, 280);
-  if (!statement || statement.length < 12) {
-    return { status: "FAILED" as const, reason: "empty" };
+  const stored = durableOpenPointStatement(input.statement);
+  if (!stored.ok) {
+    return { status: "FAILED" as const, reason: stored.reason };
   }
+  const statement = stored.statement;
   if (input.subjectId) {
     const check = await assertSubjectRef(pilotId, preparationId, input.subjectId);
     if (check && "error" in check) return { status: "FAILED" as const, reason: check.error };
@@ -1285,6 +1291,28 @@ export async function selectRelevantKnowledgeContext(
   const pickedAcquis = preferThenRest(currentAcquis, prefA, Math.min(limit, 5));
   const pickedOpen = preferThenRest(openOps, prefO, Math.min(4, limit));
   const pickedSubjects = preferThenRest(activeSubjects, prefS, 5);
+  const summaryBySubjectId = new Map<string, string>();
+  if (pickedSubjects.length > 0) {
+    const summaryRows = await db
+      .select({
+        subjectId: knowledgeSubjectSummaryRevisions.subjectId,
+        summaryMarkdown: knowledgeSubjectSummaryRevisions.summaryMarkdown,
+        revisionNumber: knowledgeSubjectSummaryRevisions.revisionNumber,
+      })
+      .from(knowledgeSubjectSummaryRevisions)
+      .where(
+        inArray(
+          knowledgeSubjectSummaryRevisions.subjectId,
+          pickedSubjects.map((subject) => subject.id),
+        ),
+      )
+      .orderBy(desc(knowledgeSubjectSummaryRevisions.revisionNumber));
+    for (const row of summaryRows) {
+      if (!summaryBySubjectId.has(row.subjectId)) {
+        summaryBySubjectId.set(row.subjectId, row.summaryMarkdown);
+      }
+    }
+  }
 
   const snippets: string[] = [];
   const reactivatedOpenPointIds: string[] = [];
@@ -1320,7 +1348,12 @@ export async function selectRelevantKnowledgeContext(
   }
   for (const s of pickedSubjects) {
     const mark = prefS.has(s.id) ? "PREFERRED" : "AVAILABLE";
-    snippets.push(`SUJET[${s.id}/${s.status}/${mark}]: ${s.title}`);
+    const summary = (summaryBySubjectId.get(s.id) ?? "").replace(/\s+/g, " ").trim();
+    snippets.push(
+      summary
+        ? `SUJET[${s.id}/${s.status}/${mark}]: ${s.title} | SYNTHESE: ${summary.slice(0, 650)}`
+        : `SUJET[${s.id}/${s.status}/${mark}]: ${s.title}`,
+    );
   }
   if (opts?.projectId) {
     const { loadKnowledgeRelationStates } = await import(

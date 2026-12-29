@@ -676,7 +676,7 @@ export async function cognitiveContinueFromFacts(input: {
         : "") +
       `${APPLICATIVE_FACTS_MARKER} (non négociables — ne pas les contredire)\n` +
       `${input.factsBlock}\n\n` +
-      `Produis une restitution fidèle à ces faits, en langage métier. N'affirme aucun effet absent de cette liste. N'expose aucun identifiant interne, UUID ou nom de commande technique. ` +
+      `Produis une restitution fidèle à ces faits, en langage métier. N'affirme aucun effet absent de cette liste. Si un effet est APPLIED, ne le présente plus comme une simple proposition. Si des lectures de ce tour sont attestées, ne dis pas qu'elles n'ont pas été rouvertes. N'expose aucun identifiant interne, UUID ou nom de commande technique. ` +
       `Si contract recorded=true, la version citée est enregistrée : les outils de lecture peuvent l'ouvrir. Ne demande pas de la retransmettre et n'enregistre pas une autre version. ` +
       `Si des étapes restent dans l'intention, propose la suite sans réexécuter les effets confirmés.`,
     contextSnippets: input.contextSnippets,
