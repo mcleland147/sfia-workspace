@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-01 V1.3-b1 · PROPOSÉ · 29 décembre 2026** · UX-02 V1.2-b4 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · UX-01 V1.2 VALIDÉ · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-01 V1.3 · VALIDÉ (navigation) · 29 décembre 2026** · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -284,3 +284,24 @@ Version enregistrée `2438439417204801264`, « UX-02 · V1.2-b1 — confirmation
 **Preuves et limites :** version Figma `2438447363385103745` ; six captures inspectées (calendriers ouverts, autre date, confirmations, deux thèmes). Prototype partiel : clic sur la date ouvre/ferme le calendrier ; choix des 8/15 janvier, et deux transitions AFTER_DELAY 5 s vers planning actualisé sans message. Les chevrons jour/mois, sélecteurs mois/année, Aujourd’hui et autres dates illustrent les commandes futures, non câblées ; la frame du 15 est un état terminal de démonstration. La création déjà prototypée reste raccordée à V1.2-b3 jusqu'à validation, sans écrasement des maquettes antérieures. Aucun test du lecteur Figma ou runtime, aucune donnée réelle. [Jet précédent conservé](https://github.com/mcleland147/sfia-workspace/commit/cba0b9cfee10e1bb0b9bcfc191d8795056d65604).
 
 **Gate :** derniers jets UX-01 V1.3-b1 et UX-02 V1.2-b4 PROPOSÉS ; dernières versions validées UX-01 V1.2 et UX-02 V1.1. Après validation de la navigation et du retour de succès, harmoniser les écrans dépendants, puis reprendre le détail de réservation existante. Conflit à valider ; R2/R5, paiement conditionnel et mobile restent ouverts. Cycle 04 ouvert, aucun READY ni code.
+
+
+## UX-01 · Planning — V1.3 · VALIDÉ (navigation et raccourci calendrier)
+
+**Décision Aibō — 29 décembre 2026 :** retour favorable sur la navigation V1.3-b1 puis validation explicite du raccourci « Revenir à aujourd’hui » dans la prévisualisation du calendrier (« ça c'est très très bien… on va conserver ça »). Le bouton permanent est retiré ; accéder au retour en deux clics via la date. La décision porte sur le principe et l'agencement de navigation, pas sur un test de réalisation ni la validation du cycle. V1.3-b1 est remplacée sur ce point ; V1.2 historique préservée. Aucun arbitrage Karim nécessaire : ergonomie seulement.
+
+- Conserver les chevrons jour, date cliquable, sélection mois/année/jour et grille journalière. Calendrier 344 × 375 px (ajout d'un séparateur et raccourci centré, tonalité verte existante, texte « Revenir à aujourd’hui »). Distinguer visuellement aujourd'hui (contour vert) de la sélection (fond vert) lorsqu'ils diffèrent. Si la date courante est sélectionnée, même marque combinée. Retour : fermer le calendrier et actualiser la grille et horaires correspondant à la date courante. Dans le prototype uniquement, vendredi 8 janvier 2027 sert de date actuelle fictive, vendredi 15 janvier de date consultée.
+- UX-02 V1.2-b5 PROPOSÉ : après suppression du bouton fixe, bandeau de confirmation conservé à 516 × 44 px, x894 y100, aligné à droite de la grille, sans déplacement de celle-ci. Temporisation cinq secondes proposée inchangée. Aucun nouvel effet de paiement. Conflit de disponibilité inchangé ; ni la confirmation complète ni sa durée ne sont déclarées validées.
+
+| État | Clair | Sombre |
+|---|---|---|
+| Planning | [61:1600](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-1600) | [61:2770](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-2770) |
+| Calendrier ouvert | [61:1718](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-1718) | [61:2888](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-2888) |
+| Autre date | [61:1938](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-1938) | [61:3108](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-3108) |
+| Calendrier depuis le 15 (retour au 8) | [61:2505](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-2505) | [61:3675](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-3675) |
+| Confirmation | [61:2056](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-2056) | [61:3226](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-3226) |
+| Planning actualisé sans message | [61:2177](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-2177) | [61:3347](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=61-3347) |
+
+**Preuves :** version Figma `2438460107060645058`, douze nouvelles frames 1440 × 900 en Inter, contrôles structurels (aucun bouton Aujourd’hui permanent), quatre captures vérifiées (calendriers depuis le 15 et confirmations, deux thèmes). V1.3-b1 préservée dans Git et Figma, anciens liens contrôlés inchangés. Prototype : ouvrir le calendrier depuis les deux dates, sélectionner 8/15, revenir à la date actuelle fictive via le raccourci ; deux transitions AFTER_DELAY cinq secondes vers les plannings actualisés. 22 interactions relues. Flèches jour/mois, sélecteurs mois/année, autres dates restent illustratifs ; lecteur Figma non testé, pas de runtime. Ancien flux de création non redirigé jusqu'à validation de la confirmation ; maquettes de confirmation compatibles, pas un flux applicatif complet. Aucun paiement, réservation ou notification réelle.
+
+**Gate :** UX-01 V1.3 VALIDÉ (navigation) ; UX-02 V1.1 dernière validée, V1.2-b5 dernier jet PROPOSÉ (compatibilité). Revue de la confirmation et du conflit puis harmonisation des écrans dépendants et détail de réservation existante. R2/R5, paiement conditionnel, mobile et cycle 04 restent ouverts ; aucun READY ni code.
