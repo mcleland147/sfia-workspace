@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-03 V1.0 · VALIDÉ (consultation) · 29 décembre 2026** · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V0.1 · PROPOSÉ · 29 décembre 2026** · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -353,3 +353,35 @@ Le libellé est déterminé par le canal d'origine de la réservation, pas par s
 **Preuves Figma :** V1.0 enregistrée `2438458651068720987`. Panneau téléphone validé [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=66-2180) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=66-2574), frames V0.1 préservées. Deux nouveaux états de revue visuelle « Réservation via l’application » : [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=69-2216) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=69-2416) ; captures contrôlées, seuls libellés de canal différents. Variante contre-factuelle fictive du même cas, pas deux réservations réelles ni un flux autonome implémenté. Le canal accueil est spécifié, sans frame supplémentaire. Le prototype téléphone et ses limites V0.1 sont conservés ; l'authentification, les données et le changement réel de canal ne sont pas prototypés. Aucun lecteur/runtime testé. [Premier jet publié](https://github.com/mcleland147/sfia-workspace/commit/cec56776068eb70e3357969d6907b2f1acda6d96).
 
 **Gate :** UX-03 V1.0 VALIDÉE limitée à la consultation et à l'affichage du canal ; UX-01 V1.3 et UX-02 V1.1 validées, UX-02 V1.2-b5 proposée. Suite : Enregistrer un encaissement, versement effectivement reçu à l'accueil (voir journal), puis autres actions une par une. Harmonisation de la saisie interne du canal, confirmation/conflit de création, R2/R5, paiement conditionnel et mobile restent ouverts. Aucun READY ni code.
+
+
+## UX-04 · Enregistrer un encaissement à l'accueil — V0.1 · PROPOSÉ
+
+**Question :** comment le gérant ou collaborateur saisit-il un versement effectivement reçu pour une réservation, sans quitter le contexte ni confondre l'enregistrement avec le déclenchement d'un paiement ? Aibō autorise le chantier ciblé après validation UX-03 V1.0 et des trois canaux. Sources : conception §4 (versements à l'accueil, soldes nets, états), §5 (droits, journal), CA-07, architecture DAF-03/05 (responsabilité Gestion des paiements), clarification du bouton UX-03. Socle A/B, hors acompte à distance ; aucune décision commerciale ou technique (TPE, fournisseur, infrastructure).
+
+| Option | Avantage | Limite |
+|---|---|---|
+| Remplacer temporairement le contenu du panneau latéral | Même contexte, place suffisante pour deux champs, retour au détail | Limite du format bureau à adapter sur mobile |
+| Modal additionnelle / page dédiée | Place pour un flux complexe | Superposition ou rupture de contexte inutile pour un versement simple |
+
+**Recommandation proposée :** réutiliser le panneau 510 px, planning en arrière-plan non actionnable. Depuis le détail AF-0007 (Yanis, Pastore, vendredi 8 janvier 2027, 15 h–16 h), afficher contexte et 60 € restant sur 60 €. Saisie de **Montant encaissé** et **Mode de paiement (Carte bancaire ou Espèces)**. Champ initial vide (placeholder 0,00), aucun mode présélectionné ; bouton Enregistrer désactivé tant que montant positif admissible et mode choisi ne sont pas réunis. « Reste à payer après versement » est un aperçu, sans effet avant enregistrement. Annuler/× revient au détail sans enregistrer. L'action désigne un paiement déjà reçu, pas un débit de carte ni une intégration de TPE, ni un acompte à distance. Aucun motif obligatoire supplémentaire pour un encaissement normal.
+
+- Exemple : 30 € reçus par carte ou espèces ; total 60 €, net encaissé 30 €, reste 30 €, état Partiel ; état de réservation Confirmée et créneau Réservé inchangés. Pour un versement de tout le solde, statut Réglé et reste 0 € ; l'action de nouveau versement n'a plus de pertinence. Le cas répété/solde intégral est à représenter après revue, pas une validation anticipée de son ergonomie.
+- Proposition de garde-fous : vérifier montant strictement positif, précision de centimes, n'excédant pas le solde actualisé, mode et habilitation ; double clic/rejeu sans doublon. En cas de conflit concurrent ou d'échec, ne pas annoncer un succès ; distinguer un paiement physique reçu mais non enregistré d'un paiement non reçu et inviter à régularisation par personnel, sans recommencer un débit. Qualifier les variantes d'erreur lors de la suite. Chaque versement enregistré conserve référence réservation, montant, mode, auteur, date/heure, et reste traçable, sans réécriture du journal. Les deux rôles de gestion sont habilités ; pas de changement de tarifs, ni de remboursement, ni de traitement automatisé du statut de réservation.
+- Succès : retour au **détail** (non au planning seul), nouveau solde et statut visibles ; bandeau vert temporaire « Encaissement enregistré — 30 € » sous l'action, sans croix, disparition après cinq secondes proposée, aucun déplacement des éléments. Le principe reprend le retour visuel UX-02 mais durée et position restent à arbitrer. Après disparition, le détail reste actualisé.
+
+### Maquettes Figma et preuve
+
+| État | Clair | Sombre |
+|---|---|---|
+| Détail initial, point d'entrée | [73:2292](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-2292) | [73:3835](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-3835) |
+| Saisie initiale | [73:2454](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-2454) | [73:3997](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-3997) |
+| Montant saisi, mode non sélectionné | [73:2616](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-2616) | [73:4159](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4159) |
+| 30 € · carte bancaire | [73:2778](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-2778) | [73:4321](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4321) |
+| 30 € · espèces | [73:2940](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-2940) | [73:4483](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4483) |
+| Retour détail, confirmation | [73:3102](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-3102) | [73:4645](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4645) |
+| Détail partiellement réglé | [73:3264](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-3264) | [73:4807](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4807) |
+
+Version Figma `2438464054160512083`, quatorze frames desktop 1440 × 900, Inter, variables de thème existantes, aucun écran aplati. Quatre captures contrôlées (saisie initiale claire, carte sélectionnée sombre, succès deux thèmes), 34 interactions relues. Prototype : depuis détails clonés, clic sur Enregistrer un encaissement, clic champ montant simule 30 €, sélection carte ou espèces/interversion, Annuler ou × retourne sans versement, Enregistrer (seulement état prêt) ouvre le détail actualisé puis transition 5 s vers le détail sans message. Mode avant montant, saisie libre, montant intégral, répétition après partiel, autres actions du détail, erreurs et données réelles non fonctionnels ; les frames sont des états de démonstration. La version UX-03 validée reste intacte ; aucun lecteur Figma/runtime testé, aucun paiement réel, notification, remboursement ni transaction. R2/R5 inchangées.
+
+**Gate :** UX-04 V0.1 PROPOSÉ, première version, aucune validation ; UX-03 V1.0 et UX-01 V1.3 validées, UX-02 V1.1 dernière validée avec V1.2-b5 proposée. Revoir ergonomie et comportement du premier encaissement puis qualifier le règlement complet/erreurs avant autre action si nécessaire. Confirmation/conflit de création, harmonisation canal, R2/R5, paiement conditionnel et mobile restent ouverts. Aucun READY, aucun code. Périmètre Figma/projet dédié uniquement.
