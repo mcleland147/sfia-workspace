@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V1.1-b1 · PROPOSÉ · 29 décembre 2026** · UX-02 V1.0 VALIDÉ (panneau et entrées) · UX-01 V1.2 VALIDÉ · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V1.1 · VALIDÉ (panneau, entrées et identification) · 29 décembre 2026** · UX-01 V1.2 VALIDÉ · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -209,3 +209,8 @@ Version Figma enregistrée `2438428092387836120`, « UX-02 · V1.1-b1 — identi
 ### Arbitrage UX-02 — mode de création du compte personnel · VALIDÉ (29 décembre 2026)
 
 **Aibō :** « Option A pour moi. » Le personnel crée ou réutilise la fiche client (prénom et téléphone obligatoires, e-mail facultatif) mais ne crée pas de compte personnel et ne déclenche pas d'invitation dans le périmètre retenu. Le client s'inscrit en autonomie avec vérification de l'e-mail et du téléphone, et retrouve sa fiche/réservations seulement après le rapprochement sécurisé prévu en conception §6. L'option B de rattachement vérifié de la fiche existante, déjà validée en conception, reste inchangée : la lettre A désigne ici exclusivement le **mode de création du compte**, indépendant des options de rattachement et des offres commerciales A/B. Une invitation assistée pourra être réexaminée si un besoin est confirmé. Les options de création assistée sont écartées du périmètre actuel, non interdites pour toute évolution future. Aucun changement de maquette ni de droits nécessaires ; décision ponctuelle du pilote, pas arbitrage commercial de Karim. UX-02 V1.1-b1 reste PROPOSÉ (maquette d'identification à valider), V1.0 dernière version validée pour le panneau et les entrées. R2/R5 inchangées.
+
+
+## UX-02 · Créer une réservation — V1.1 · VALIDÉ (identification du client)
+
+**Décision Aibō, 29 décembre 2026 :** « oui je valide », répondant explicitement à la demande de validation de la maquette d'identification V1.1-b1. Le [jet publié](https://github.com/mcleland147/sfia-workspace/commit/cc298fb8bc980c3fe8646cb9ef349b240ae62a3a) et [l'arbitrage sur l'inscription autonome](https://github.com/mcleland147/sfia-workspace/commit/56d8733a26837beb852daa2584fb9d09c133a811) sont conservés. Version Figma validée `2438445379114128992`, même contenu, dix frames 1440 × 900 en clair/sombre et navigation simulée de la fiche existante. Validation limitée à l'ergonomie et aux états de recherche définis : pas de création réelle, de validation de la confirmation, du mobile, des paiements, du lecteur de prototype ni du cycle 04. R2/R5 inchangées. Prochaine évolution V1.2-b1 : confirmation réussie sans acompte, retour au planning et traitement du conflit de disponibilité.

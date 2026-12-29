@@ -467,3 +467,11 @@ Les identifiants locaux sont conservés comme références historiques. Les date
 - **Portée :** option A de création du compte uniquement, indépendante du rattachement sécurisé **option B** déjà validé en conception §6 (vérification SMS, référence de réservation, contrôle d'ambiguïté), et des offres A/B à soumettre à Karim (R5). Les champs de la fiche restent prénom + téléphone requis, e-mail facultatif, les confirmations sans compte via SMS. Aucune nouvelle exigence d'écran, modification de règle métier ou changement de Figma. Décision pilote d'exercice, non engagement de Karim.
 - **Gate / suite :** mode de création VALIDÉ, UX-02 V1.1-b1 demeure PROPOSÉ tant que la maquette d'identification n'est pas explicitement validée. V1.0 dernière validation du panneau ; confirmation de réservation ensuite. R2/R5, mobile, runtime et cycle 04 non clôturés, aucun READY.
 - **Périmètre :** journal, README UX et index du projet uniquement sur `docs/arena-5`, contrôle contenu/diff, publication vérifiée ; aucun autre projet, main, Figma, PR, merge, code ou Cursor.
+
+
+## UX-02 · V1.1 VALIDÉ — identification du réservataire
+
+- **Date / rôle :** 29 décembre 2026 (Europe/Paris) · Cycle 04 UX/UI · Standard · Aibō pilote, ChatGPT mentor/documente. HEAD `56d8733a26837beb852daa2584fb9d09c133a811`, main `849d08b26267a615c0f2a285fbb4fd4948cf3dbc` contrôlés, routage/template relus.
+- **Décision :** validation explicite par Aibō du jet UX-02 V1.1-b1, incluant la recherche par numéro, trois résultats, fiche sélectionnée et les deux thèmes. Version Figma `2438445379114128992`, contenu inchangé ; dernier jet et dernière version validée UX-02 V1.1. Inscription autonome pour le compte personnel, accord précédent maintenu.
+- **Portée :** maquettes et ergonomie uniquement ; aucune preuve runtime ou du lecteur, pas de validation de la confirmation, du mobile, du paiement, des réserves R2/R5 ni du cycle 04. UX-01 V1.2 inchangée. Suite V1.2-b1 : traiter la confirmation sans acompte, retour au planning, conflit de disponibilité ; un sujet à la fois.
+- **Périmètre :** documents et fichier Figma dédiés à Arena Five ; contrôle des contenus/diff et de la publication, stop divergence ; aucun autre projet, main, PR, merge, code ou Cursor.
