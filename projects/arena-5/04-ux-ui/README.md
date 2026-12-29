@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.1-b2 · PROPOSÉ (règlement intégral et réouverture) · 29 décembre 2026** · UX-04 V1.0 VALIDÉ (versement partiel) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.1 · VALIDÉ (versements partiel et intégral, réouverture) · 29 décembre 2026** · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -453,3 +453,12 @@ Version Figma `2438469946834962770` : 14 frames desktop 1440 × 900, Inter, vari
 Version Figma `2438470367765547577`, six frames desktop 1440 × 900, Inter, variables existantes. Huit interactions relues : par thème, départ sur confirmation, délai vers détail permanent, × depuis confirmation ou détail permanent vers planning, clic sur la cellule Pastore 15–16 vers détail permanent ; boucle de consultation sans bandeau. Trois captures contrôlées (détail clair/sombre et planning clair). Les frames V1.1-b1 et V1.0 restent intactes. Le prototype V1.1-b2 commence après le paiement et ne recâble pas les formulaires historiques : simulation statique du cas fictif, pas de persistance réelle ni de test lecteur/runtime, ni autres clics du planning. La recette future doit vérifier données persistées, réouverture par un autre utilisateur habilité, changement de journée/rechargement, cohérence du solde et absence de doublon ; pas de décision technique.
 
 **Gate :** V1.1-b2 PROPOSÉE, V1.0 dernière validée (partiel) ; V1.1-b1 jet antérieur préservé. Revue du parcours de retour et réouverture ; garde-fous d'encaissement puis modification de réservation. R2/R5, UX-02 V1.2-b5 et cycle 04 inchangés ; aucun READY ni arbitrage Karim.
+
+
+## UX-04 · V1.1 · VALIDÉ — règlement intégral et réouverture
+
+**Décision Aibō — 29 décembre 2026 :** « Ouais, voilà, là c'est très bien, c'est bon. Là je valide. » Validation explicite du parcours nominal présenté dans V1.1-b1 et précisé dans V1.1-b2 : règlement du solde, détail Réglé (60 € encaissés sur 60 €, reste 0 €), bandeau temporaire, fermeture immédiate possible, retour au planning du même jour sans changement d'occupation, réouverture sans bandeau ni bouton d'encaissement, maintien des actions de réservation. Si un événement métier autorisé produit un nouveau reste à payer, l'action d'encaissement réapparaît selon le solde et les droits. Le partiel V1.0 reste acquis ; l'évolution est mineure, sans changement de règle commerciale. La durée précise du bandeau (cinq secondes proposées) reste ouverte.
+
+**Preuves :** [V1.1-b1](https://github.com/mcleland147/sfia-workspace/commit/f5adfc92253f714ec8240a7aa80a0e7e2602ec56), [V1.1-b2](https://github.com/mcleland147/sfia-workspace/commit/4c62f341407087fb415495819b024070414196c0) ; snapshot Figma validé `2438486081949163189`, sans modification de maquettes. Les huit liens du retour relus (mêmes six frames desktop 1440 × 900). [Retour/réouverture clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=77-3356) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=77-3908). C'est une validation UX fonctionnelle nominale, pas une preuve de persistance ni de recette applicative. Les prototypes V1.1-b1 et V1.1-b2 demeurent des segments séparés, non recâblés ; aucune opération réelle.
+
+**Gate :** UX-04 V1.1 dernière version VALIDÉE limitée aux cas nominaux ; V1.1-b1 et V1.1-b2 jets antérieurs préservés. Suite : qualifier les garde-fous (montant invalide, double enregistrement, conflit et persistance) avant la modification de réservation. UX-01 V1.3, UX-02 V1.1, UX-03 V1.0 restent validées ; UX-02 V1.2-b5 proposée ; R2/R5 et autres réserves inchangées. Cycle 04 ouvert, aucun READY ni arbitrage Karim.
