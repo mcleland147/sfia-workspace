@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V1.2-b1 · PROPOSÉ · 29 décembre 2026** · V1.1 VALIDÉ (premier jet)
+[Projet](../README.md) · Cycle 04 · Standard · **V1.2-b2 · PROPOSÉ · 29 décembre 2026** · V1.1 VALIDÉ (premier jet)
 
 ## Objectif du cycle
 
@@ -122,3 +122,12 @@ Ratios calculés pour ces paires de couleurs uniquement, pas un audit d'accessib
 
 - **Preuves :** [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) / [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253), version Figma `2438414296951135301`, cadres 1440 × 900 et IDs inchangés. Deux captures inspectées : horaire visible, aligné, sans recouvrement, icône adaptée aux deux modes. Composant Clock réutilisé ; pas de nouvelle collection de couleurs. Dernière validation V1.1 conservée en historique (Figma `2438422761242314834`, [commit](https://github.com/mcleland147/sfia-workspace/commit/1e2e0f8dbd1a435c8f46c4d54bd9d1394a39213d)).
 - **Statut / suite :** jet V1.2-b1 proposé, V1.1 reste la dernière version validée pour le premier écran. Passer à la conception des clics et parcours de l'espace de gestion après revue de cette retouche ; première question : accès à la création d'une réservation depuis un créneau libre et depuis Nouvelle réservation. Aucun parcours, prototype, test runtime ou READY déclaré ; réserves R2/R5 inchangées.
+
+
+## UX-01 · Planning de gestion — V1.2-b2 · PROPOSÉ
+
+**Retour Aibō :** accord sur le principe de présentation V1.2-b1 ; demande d'un fond de couleur et d'un petit encadré autour de l'horaire, harmonisés dans les thèmes clair et sombre. Le pilote demande expressément de voir puis valider le jet avant l'ouverture des parcours et différentes pages. Le libellé de la plage existante « 14 h – minuit » est conservé : aucune modification des horaires métier déduite.
+
+- **Variante :** bleu-gris neutre (différent des états du planning), fond clair `#E2E9EE`, contour `#B5C3CC` ; fond sombre `#283840`, contour `#506673`. Bordure fine 1 px, pastille 146 × 35 px, texte et horloge inchangés. Deux variables sémantiques d'information ajoutées à la collection de thèmes existante, sans modifier les couleurs des créneaux ni les autres contrôles. Pastille informative, non interactive.
+- **Preuves :** [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) / [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253), version Figma `2438418882911078678` ; deux captures contrôlées, reste du planning inchangé. V1.2-b1 préservée dans l'historique Figma `2438414296951135301` et [GitHub](https://github.com/mcleland147/sfia-workspace/commit/0664107383bddf9fda7f28af6da54aca43a49365).
+- **Gate :** V1.2-b2 PROPOSÉ, dernière version validée V1.1 ; attendre validation explicite avant UX-02 (création de réservation). Aucune validation du cycle, aucun prototype, runtime ou changement des réserves R2/R5.
