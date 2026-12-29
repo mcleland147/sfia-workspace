@@ -25,7 +25,7 @@
   --fig-radius: 13px;
   --fig-radius-sm: 12px;
   --fig-gap: 18px;
-  --fig-content-max: 1434px;
+  --fig-content-max: 100%;
   --sas-rail: 246px;
   --sas-header: 72px;
   --sas-conversation-w: 800px;
@@ -39,8 +39,8 @@
   flex-direction: column;
   gap: 28px;
   width: 100%;
-  max-width: var(--fig-content-max);
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
 }
 
 .fig-breadcrumb {
@@ -1795,7 +1795,7 @@
 
 .sas-workspace {
   display: grid;
-  grid-template-columns: minmax(0, var(--sas-conversation-w)) minmax(280px, var(--sas-preview-w));
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.9fr);
   gap: 28px;
   align-items: stretch;
   flex: 1 1 auto;
@@ -3200,7 +3200,7 @@
   margin-bottom: 19px; /* Page 10 Projet: sep 269 → panel 289 (Δ0) */
   height: 1px;
   width: 100%;
-  max-width: 1358px;
+  max-width: none;
   background: #2b3850;
 }
 
@@ -3209,7 +3209,8 @@
 .trajectory-cki {
   display: flex;
   flex-direction: column;
-  max-width: 1358px;
+  max-width: none;
+  width: 100%;
 }
 
 /* Trajectoire / CKI Page 10: first panel at y≈287 after sep 269. */
@@ -3312,7 +3313,7 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 968fr) minmax(260px, 369fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.7fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   column-gap: 25px;
   /* Figma conversation→composer gap ≈ 25px; intro→rule stays compact via rule margin. */
@@ -5235,15 +5236,15 @@
 .journal-layout-full .journal-main-column {
   flex: 1 1 auto;
   width: 100%;
-  max-width: 1330px;
+  max-width: none;
 }
 .journal-layout-split .journal-main-column {
-  flex: 0 0 var(--journal-compact-w);
-  width: var(--journal-compact-w);
-  max-width: var(--journal-compact-w);
-  min-width: 280px;
+  flex: 1 1 280px;
+  width: auto;
+  max-width: none;
+  min-width: min(280px, 100%);
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
 }
 .journal-layout-enlarged .journal-main-column {
   display: none;
@@ -5674,11 +5675,11 @@
   background: #efce96;
 }
 .journal-viewer {
-  /* Figma 853:42 — 784×832 at x=830 y=95 */
-  flex: 0 0 var(--journal-viewer-w);
-  width: var(--journal-viewer-w);
-  max-width: var(--journal-viewer-w);
-  min-width: var(--journal-viewer-w);
+  /* Nominal split keeps a readable detail pane; constrained widths may shrink. */
+  flex: 1 1 320px;
+  width: auto;
+  max-width: none;
+  min-width: min(320px, 100%);
   margin-left: auto;
   align-self: stretch;
   border: 1px solid #35415c;
@@ -5693,8 +5694,8 @@
 .journal-layout-enlarged .journal-viewer {
   flex: 1 1 auto;
   width: 100%;
-  max-width: 1330px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   height: 100%;
   min-height: 0;
 }
@@ -5728,7 +5729,7 @@
 .journal-layout-enlarged .journal-viewer-banner {
   margin: 0 0 20px;
   width: 100%;
-  max-width: 1330px;
+  max-width: none;
   min-height: 198px;
   border-radius: 16px;
 }
@@ -6294,7 +6295,7 @@
   flex-direction: column;
   gap: 24px;
   width: 100%;
-  max-width: 1358px;
+  max-width: none;
   color: var(--fig-ink);
 }
 .git-error {
@@ -6865,7 +6866,7 @@
 .integrations-1106-page {
   /* Shell already provides ~38px inset (Figma content x=284 after rail 246). */
   width: 100%;
-  max-width: 1358px;
+  max-width: none;
   margin: 0;
   padding: 16px 0 32px;
   box-sizing: border-box;
@@ -9543,5 +9544,60 @@ button.fig-travail-composer-plus {
 @media (max-width: 700px) {
   .imported-library-split {
     flex-direction: column;
+  }
+}
+
+/* E2-A-05 — fluid surfaces, constrained redistribution, reachable commands. */
+.project-activity-grid,
+[data-testid="project-activity-grid"] {
+  width: 100%;
+  min-width: 0;
+}
+.journal-shell {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.journal-viewer,
+.journal-main-column,
+.fig-travail-aside,
+.fig-conversation-panel,
+.fig-travail-composer-stack {
+  min-width: 0;
+}
+@media (max-width: 1280px) {
+  .journal-layout-split.journal-shell,
+  .journal-shell.journal-layout-split {
+    flex-wrap: wrap;
+  }
+  .journal-layout-split .journal-main-column,
+  .journal-layout-split .journal-viewer {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 1100px) {
+  .studio-shell-main[data-travail-layout="1"],
+  .studio-shell-main[data-sas-layout="1"],
+  .studio-shell-main[data-journal-layout="1"],
+  .studio-shell-main[data-project-figma-layout="1"] {
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+  .fig-travail-composer-stack {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    background: #0b101b;
+  }
+}
+@media (max-height: 720px) {
+  .studio-shell-rail-nav {
+    overflow-y: auto;
+  }
+  .studio-shell-main[data-travail-layout="1"] {
+    overflow-y: auto;
   }
 }

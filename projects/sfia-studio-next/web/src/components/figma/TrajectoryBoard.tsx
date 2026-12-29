@@ -214,7 +214,7 @@ export function TrajectoryBoard(props: {
         <section
           className="fig-panel space-y-3 text-center py-10 mx-auto"
           data-testid="trajectory-clarification"
-          style={{ width: "100%", maxWidth: 1358, minHeight: 502, background: "#151D2C" }}
+          style={{ width: "100%", maxWidth: "100%", minHeight: 502, background: "#151D2C" }}
         >
           <div
             className="mx-auto flex items-center justify-center rounded-full"
@@ -335,7 +335,7 @@ function AnalyzingCard(props: { uiStep: number; onOpenTravail: () => void }) {
       data-step={step}
       style={{
         width: "100%",
-        maxWidth: 1358,
+        maxWidth: "100%",
         minHeight: 502,
         background: "#151D2C",
         borderColor: "#2B3850",
@@ -404,7 +404,7 @@ function PropositionInitialeCard(props: {
       style={{
         borderColor: "#2b3850",
         width: "100%",
-        maxWidth: 1358,
+        maxWidth: "100%",
         minHeight: 545,
         padding: "32px 36px",
       }}
@@ -599,7 +599,7 @@ function ParcoursPrincipal(props: {
         data-testid="trajectory-parcours-panel"
         style={{
           width: "100%",
-          maxWidth: 1358,
+          maxWidth: "100%",
           minHeight: 198,
           padding: "15px 24px 16px",
           background: "#151D2C",

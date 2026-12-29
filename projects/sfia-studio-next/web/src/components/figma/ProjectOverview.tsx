@@ -109,7 +109,7 @@ export function ProjectOverview(props: {
           minHeight: 222,
           padding: "22px 28px",
           width: "100%",
-          maxWidth: 1358,
+          maxWidth: "100%",
         }}
       >
         {cycle ? (
@@ -205,7 +205,7 @@ export function ProjectOverview(props: {
         <div
           className="grid"
           style={{
-            gridTemplateColumns: "repeat(3, minmax(0, 438px))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
             gap: 22,
             marginTop: 17 /* 532+32+17=581 */,
           }}
@@ -281,7 +281,8 @@ function ActivityCard(props: {
       className="fig-panel flex flex-col"
       data-testid={props.testId}
       style={{
-        width: 438,
+        width: "100%",
+        minWidth: 0,
         minHeight: 278,
         background: "#151D2C",
         borderColor: "#2B3850",

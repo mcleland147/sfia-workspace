@@ -684,3 +684,20 @@ button.studio-rail-nav-item:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* E2-A-05 — keep rail navigation reachable when height is constrained. */
+.studio-shell-rail,
+.studio-shell-rail-inner,
+.studio-shell-rail-nav {
+  min-height: 0;
+}
+.studio-shell-topbar {
+  background: #0b1019;
+  z-index: 8;
+}
+@media (max-height: 720px) {
+  .studio-shell-rail-nav {
+    overflow-y: auto;
+    padding-bottom: 1rem;
+  }
+}
