@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-03 V0.1 · PROPOSÉ · 29 décembre 2026** · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-03 V1.0 · VALIDÉ (consultation) · 29 décembre 2026** · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -334,3 +334,22 @@ Version enregistrée `2438439417204801264`, « UX-02 · V1.2-b1 — confirmation
 Version Figma enregistrée `2438456472463117176`, quatre nouvelles frames desktop 1440 × 900. Deux captures du détail contrôlées : lecture terrain, identité, montants, états et actions distinctes, navigation et légende conservées derrière ; composants, variables sémantiques et Inter existants réutilisés ; aucun écran aplati. Prototype : clic sur seul créneau Pastore 15 h–16 h des nouvelles frames d'entrée puis × → même planning ; quatre interactions relues. La création antérieure, les autres créneaux, boutons métier et changement de date des nouvelles frames d'entrée ne sont pas raccordés dans ce jet ; aucune modification d'un ancien frame ni effet sur données. Lecteur Figma non testé, aucun runtime, aucun paiement/notification réel. Le scénario peut être ouvert depuis les liens du tableau.
 
 **Gate :** UX-03 V0.1 PROPOSÉ, première version, aucune validation ; UX-01 V1.3 et UX-02 V1.1 dernières validées, UX-02 V1.2-b5 proposée. Examiner le contenu et l'ergonomie avec le pilote, choisir ensuite une action à détailler. Conflit de création, confirmation complète, R2/R5, paiement conditionnel, mobile et cycle 04 non clôturés. Aucun READY, aucun code. Périmètre de publication limité au projet et fichier Figma dédiés, pas de Cursor.
+
+
+## UX-03 · Consulter une réservation existante — V1.0 · VALIDÉ (consultation et canal)
+
+**Décision Aibō — 29 décembre 2026 :** « l'agencement quand on clique sur un terrain réservé […] ça me va […] toutes les infos nécessaires ». Validation explicite du panneau V0.1, des informations et des points d'entrée d'action. Le pilote précise que le libellé de réservation par téléphone doit refléter l'origine effective et afficher aussi la réservation réalisée via l'application. L'encaissement, la modification et l'annulation seront détaillés ultérieurement : validation du panneau ≠ validation des actions ou du cycle.
+
+**Canal de réservation (pas le motif d'une action) :**
+
+| Origine effective | Libellé de consultation |
+|---|---|
+| Saisie interne suite à un appel | Réservation par téléphone |
+| Saisie interne à l'accueil | Réservation à l’accueil |
+| Réservation autonome dans l'espace client (offre B si retenue) | Réservation via l’application |
+
+Le libellé est déterminé par le canal d'origine de la réservation, pas par son mode de paiement ni la dernière personne l'ayant modifiée. Pour la création autonome, le canal est connu automatiquement ; pour une création interne, le formulaire doit permettre de distinguer téléphone/accueil, ce choix UI précis est à harmoniser avec UX-02 avant réalisation (pas de déduction automatique à partir de la seule identité de l'opérateur). Aucun champ texte motif ajouté au panneau ni nouveau périmètre commercial. Le cas en ligne sans acompte et paiement à l'accueil demeure cohérent avec les règles §3–4. R2/R5 inchangées.
+
+**Preuves Figma :** V1.0 enregistrée `2438458651068720987`. Panneau téléphone validé [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=66-2180) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=66-2574), frames V0.1 préservées. Deux nouveaux états de revue visuelle « Réservation via l’application » : [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=69-2216) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=69-2416) ; captures contrôlées, seuls libellés de canal différents. Variante contre-factuelle fictive du même cas, pas deux réservations réelles ni un flux autonome implémenté. Le canal accueil est spécifié, sans frame supplémentaire. Le prototype téléphone et ses limites V0.1 sont conservés ; l'authentification, les données et le changement réel de canal ne sont pas prototypés. Aucun lecteur/runtime testé. [Premier jet publié](https://github.com/mcleland147/sfia-workspace/commit/cec56776068eb70e3357969d6907b2f1acda6d96).
+
+**Gate :** UX-03 V1.0 VALIDÉE limitée à la consultation et à l'affichage du canal ; UX-01 V1.3 et UX-02 V1.1 validées, UX-02 V1.2-b5 proposée. Suite : Enregistrer un encaissement, versement effectivement reçu à l'accueil (voir journal), puis autres actions une par une. Harmonisation de la saisie interne du canal, confirmation/conflit de création, R2/R5, paiement conditionnel et mobile restent ouverts. Aucun READY ni code.
