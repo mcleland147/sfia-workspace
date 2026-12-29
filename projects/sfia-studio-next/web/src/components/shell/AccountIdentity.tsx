@@ -25,50 +25,66 @@ export function useAccountIdentity(refreshKey: string) {
   const generation = useRef(0);
 
   useEffect(() => {
-    const current = ++generation.current;
-    const controller = new AbortController();
-    setView(EMPTY_VIEW);
-    void (async () => {
-      try {
-        const response = await fetch("/api/session/profile", {
-          cache: "no-store",
-          credentials: "same-origin",
-          signal: controller.signal,
-        });
-        if (current !== generation.current) return;
-        if (!response.ok) {
+    const load = () => {
+      const current = ++generation.current;
+      const controller = new AbortController();
+      void (async () => {
+        try {
+          const response = await fetch("/api/session/profile", {
+            cache: "no-store",
+            credentials: "same-origin",
+            signal: controller.signal,
+          });
+          if (current !== generation.current) return;
+          if (!response.ok) {
+            setView(EMPTY_VIEW);
+            return;
+          }
+          const body = (await response.json()) as Partial<AccountIdentityView>;
+          if (current !== generation.current) return;
+          setView({
+            githubLogin: typeof body.githubLogin === "string" ? body.githubLogin : null,
+            avatarUrl: typeof body.avatarUrl === "string" ? body.avatarUrl : null,
+            authMode:
+              body.authMode === "dev-test-login" || body.authMode === "github-oauth"
+                ? body.authMode
+                : "unknown",
+            visualKind:
+              body.visualKind === "github-login" || body.visualKind === "dev-test"
+                ? body.visualKind
+                : "github-unknown",
+            primaryLabel:
+              typeof body.primaryLabel === "string" && body.primaryLabel.trim()
+                ? body.primaryLabel
+                : "Compte GitHub",
+            initial:
+              typeof body.initial === "string" && body.initial.trim()
+                ? body.initial.slice(0, 1)
+                : "?",
+          });
+        } catch {
+          if (current !== generation.current) return;
           setView(EMPTY_VIEW);
-          return;
         }
-        const body = (await response.json()) as Partial<AccountIdentityView>;
-        if (current !== generation.current) return;
-        setView({
-          githubLogin: typeof body.githubLogin === "string" ? body.githubLogin : null,
-          avatarUrl: typeof body.avatarUrl === "string" ? body.avatarUrl : null,
-          authMode:
-            body.authMode === "dev-test-login" || body.authMode === "github-oauth"
-              ? body.authMode
-              : "unknown",
-          visualKind:
-            body.visualKind === "github-login" || body.visualKind === "dev-test"
-              ? body.visualKind
-              : "github-unknown",
-          primaryLabel:
-            typeof body.primaryLabel === "string" && body.primaryLabel.trim()
-              ? body.primaryLabel
-              : "Compte GitHub",
-          initial:
-            typeof body.initial === "string" && body.initial.trim()
-              ? body.initial.slice(0, 1)
-              : "?",
-        });
-      } catch {
-        if (current !== generation.current) return;
-        setView(EMPTY_VIEW);
-      }
-    })();
+      })();
+      return controller;
+    };
+
+    setView(EMPTY_VIEW);
+    let controller = load();
+    const reload = () => {
+      controller.abort();
+      controller = load();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+    window.addEventListener("focus", reload);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       controller.abort();
+      window.removeEventListener("focus", reload);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [refreshKey]);
 
@@ -86,7 +102,8 @@ export function AccountIdentityMark({
   useEffect(() => {
     setBroken(false);
   }, [view.avatarUrl]);
-  const showImage = Boolean(view.avatarUrl) && !broken && view.visualKind === "github-login";
+  const showImage =
+    Boolean(view.avatarUrl) && !broken && view.visualKind !== "dev-test";
   return (
     <span
       aria-hidden

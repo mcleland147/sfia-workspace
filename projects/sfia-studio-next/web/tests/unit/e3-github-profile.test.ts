@@ -56,8 +56,25 @@ describe("E3 GitHub profile projection", () => {
     expect(auth).toContain("overrideUserInfoOnSignIn: true");
     expect(auth).toContain("githubLogin");
     expect(auth).toContain("input: false");
+    expect(auth).toContain("refreshGithubProfileFromAttestedAuth");
     expect(auth).not.toMatch(/scope:\s*\[/);
     const migrate = readFileSync(resolve(process.cwd(), "scripts/db-migrate.sh"), "utf8");
     expect(migrate).toContain("036_github_login_profile.sql");
+    const capture = readFileSync(
+      resolve(process.cwd(), "src/domains/identity/github-profile.ts"),
+      "utf8",
+    );
+    expect(capture).toContain("https://api.github.com/user");
+    expect(capture).toContain("session creation only");
+  });
+
+  it("shows a valid avatar even when the historical login is still incomplete", () => {
+    const visual = projectAccountVisual({
+      githubLogin: null,
+      avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
+      authMode: "github-oauth",
+    });
+    expect(visual.primaryLabel).toBe("Compte GitHub");
+    expect(visual.avatarUrl).toBe("https://avatars.githubusercontent.com/u/1?v=4");
   });
 });

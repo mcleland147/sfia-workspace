@@ -17,7 +17,7 @@ describe("E3 GitHub profile persistence", () => {
     process.env.STUDIO_LANE = "DEV";
   });
 
-  it("updates login and avatar on the same Pilot after reauthentication shape", async () => {
+  it("captures the attested login and avatar on the same Pilot", async () => {
     const githubUserId = `gh-e3-pg-${newId("acct")}`;
     const userId = newId("user");
     await db.insert(users).values({
@@ -25,29 +25,26 @@ describe("E3 GitHub profile persistence", () => {
       name: "Display Conservé",
       email: `${userId}@e3.local`,
       emailVerified: true,
-      githubLogin: "avant-login",
-      image: "https://avatars.githubusercontent.com/u/21?v=4",
     });
     await db.insert(accounts).values({
       id: newId("acct"),
       accountId: githubUserId,
       providerId: "github",
       userId,
+      accessToken: "synthetic-oauth-token",
     });
     const first = await ensurePilotForAuthUser(userId);
-    await db
-      .update(users)
-      .set({
-        githubLogin: "apres-login",
-        image: "https://avatars.githubusercontent.com/u/21?v=5",
-      })
-      .where(eq(users.id, userId));
-    await refreshGithubProfileFromAttestedAuth(userId);
+    await refreshGithubProfileFromAttestedAuth(userId, async () => ({
+      id: githubUserId,
+      login: "apres-login",
+      avatarUrl: "https://avatars.githubusercontent.com/u/21?v=5",
+    }));
     const again = await ensurePilotForAuthUser(userId);
     expect(again.pilotId).toBe(first.pilotId);
     const user = (await db.select().from(users).where(eq(users.id, userId)))[0];
     const pilot = (await db.select().from(pilots).where(eq(pilots.id, first.pilotId)))[0];
     expect(user.githubLogin).toBe("apres-login");
+    expect(user.image).toBe("https://avatars.githubusercontent.com/u/21?v=5");
     expect(user.name).toBe("Display Conservé");
     expect(pilot.displayName).toBe("Display Conservé");
     expect(pilot.githubUserId).toBe(githubUserId);
