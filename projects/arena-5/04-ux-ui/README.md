@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V1.2-b2 · PROPOSÉ · 29 décembre 2026** · V1.1 VALIDÉ (premier jet)
+[Projet](../README.md) · Cycle 04 · Standard · **UX-01 V1.2 · VALIDÉ · 29 décembre 2026** · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -131,3 +131,8 @@ Ratios calculés pour ces paires de couleurs uniquement, pas un audit d'accessib
 - **Variante :** bleu-gris neutre (différent des états du planning), fond clair `#E2E9EE`, contour `#B5C3CC` ; fond sombre `#283840`, contour `#506673`. Bordure fine 1 px, pastille 146 × 35 px, texte et horloge inchangés. Deux variables sémantiques d'information ajoutées à la collection de thèmes existante, sans modifier les couleurs des créneaux ni les autres contrôles. Pastille informative, non interactive.
 - **Preuves :** [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) / [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253), version Figma `2438418882911078678` ; deux captures contrôlées, reste du planning inchangé. V1.2-b1 préservée dans l'historique Figma `2438414296951135301` et [GitHub](https://github.com/mcleland147/sfia-workspace/commit/0664107383bddf9fda7f28af6da54aca43a49365).
 - **Gate :** V1.2-b2 PROPOSÉ, dernière version validée V1.1 ; attendre validation explicite avant UX-02 (création de réservation). Aucune validation du cycle, aucun prototype, runtime ou changement des réserves R2/R5.
+
+
+## UX-01 · Planning de gestion — V1.2 · VALIDÉ
+
+**Décision Aibō du 29 décembre 2026 :** « Ouais, c'est bien, allez, on valide. Maintenant on passe au suivant ». Validation du jet V1.2-b2, encadré de l'horaire et planning bureau en deux thèmes, sans réserve visuelle nouvelle. [Jet publié](https://github.com/mcleland147/sfia-workspace/commit/b158eec5053a955b347b81d3dda54cd484e72d4c) ; version Figma validée `2438423719030503136`, [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) et [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253), 1440 × 900. Aucun changement de contenu visuel ; historique conservé. Dernière version validée UX-01 V1.2. Validation limitée à la maquette de planning : mobile, interactions, cycle 04, runtime et R2/R5 restent ouverts. Autorisation d'ouvrir UX-02, création de réservation, par les deux points d'entrée.

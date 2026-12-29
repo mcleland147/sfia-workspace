@@ -415,3 +415,11 @@ Les identifiants locaux sont conservés comme références historiques. Les date
 - **Option / recommandation :** fond neutre initial vs bleu-gris légèrement teinté et bordure fine, retenir la seconde proposition pour visibilité sans emprunter les couleurs des états Libre/Réservé/Bloqué. La plage existante reste 14 h – minuit ; pas de décision sur des horaires métier.
 - **Preuve / impact :** captures clair et sombre vérifiées, version Figma `2438418882911078678`, deux variables information/horaire dans collection existante, aucun changement de structure, de droits ou de règle. V1.2-b1 conservée. Dernier jet V1.2-b2 PROPOSÉ, dernière validation V1.1 ; accord sur le principe du précédent jet, sans validation anticipée de V1.2.
 - **Gate et suite :** ne pas ouvrir UX-02 avant validation explicite d'Aibō ; puis création d'une réservation, pages et interactions une à une. R2/R5 inchangées. Aucun prototype, runtime, READY ou engagement commercial. Périmètre Figma dédié et trois documents Arena Five uniquement sur `docs/arena-5`, revue des contenus/diff, publication vérifiée, stop sur divergence ; aucun main/PR/merge/Cursor.
+
+
+## UX-01 · V1.2 VALIDÉ — planning de gestion
+
+- **Date / rôle :** 29 décembre 2026 (Europe/Paris) · Cycle 04 UX/UI · Standard · Aibō pilote, ChatGPT mentor/documente. HEAD `b158eec5053a955b347b81d3dda54cd484e72d4c`, main `849d08b26267a615c0f2a285fbb4fd4948cf3dbc` contrôlés, routage/template relus.
+- **Décision :** validation explicite du dernier jet V1.2-b2 par Aibō, et passage au parcours suivant. Version Figma `2438423719030503136`, même contenu visuel, dernier jet et dernière version validée UX-01 V1.2. Historique antérieur intact.
+- **Portée :** planning de gestion bureau, clair/sombre et horaire. Aucun arbitrage Karim, aucune validation du cycle/interaction/mobile/runtime ni READY ; R2/R5 inchangées. Prochaine étape UX-02, créer une réservation (créneau libre ou bouton Nouvelle réservation).
+- **Périmètre :** documentation uniquement dans Arena Five, branche dédiée, fichier Figma dédié ; contrôle contenu/diff, publication vérifiée, stop sur divergence ; aucune action technique, main, PR, merge ou Cursor.
