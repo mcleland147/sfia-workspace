@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V1.1-b1 · PROPOSÉ · 26 décembre 2026** · Socle V1.0 VALIDÉ avec ajustements
+[Projet](../README.md) · Cycle 04 · Standard · **V1.1 · VALIDÉ (premier jet, ajustement horaire ouvert) · 29 décembre 2026**
 
 ## Objectif du cycle
 
@@ -107,3 +107,10 @@ Ratios calculés pour ces paires de couleurs uniquement, pas un audit d'accessib
 
 - **Frames :** [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) / [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253), 1440 × 900. IDs inchangés, liens directs vers le dernier jet ; version Figma `2437333815246281673`. Socle V1.0 conservé par version enregistrée `2437357128320937721` et [commit de validation](https://github.com/mcleland147/sfia-workspace/commit/6391e1f33e843bb8fa012efeabe2a3e1fcd98356). Captures des deux modes contrôlées ; défaut initial de contraste du texte de légende corrigé et vérifié par nouvelles captures, icônes et déconnexion lisibles.
 - **Statut et portée :** V1.1-b1 PROPOSÉ, dernière validation V1.0 (socle uniquement). Aucun prototype interactif, test runtime ou décision d'architecture technique. La position des contrôles et la palette ambre sont propositions ChatGPT ; les exigences d'affichage Arena Five et Déconnexion émanent du pilote. Thème initial/persistance, adaptation mobile, comportement logout et parcours détaillés à spécifier avant réalisation. Aucun changement de R2/R5, de droit ni d'offre commerciale. Le cycle 04 reste ouvert.
+
+
+## UX-01 · Planning de gestion — V1.1 · VALIDÉ (périmètre du premier jet)
+
+**Retour Aibō du 29 décembre :** le planning est jugé cohérent pour un premier jet, la légende explicitement appréciée ; « Améliore juste le visuel de l'horaire et après on passe aux différents clics, aux différents chemins [...] ». Accord de progression sur le socle V1.1-b1 et sa direction visuelle, avec réserve ciblée de présentation de la plage d'ouverture. La version V1.1 correspond au jet existant (Figma `2438422761242314834`, [GitHub V1.1-b1](https://github.com/mcleland147/sfia-workspace/commit/1c6656564f202cdc0f8389d3368dea15898f48eb)), pas à une validation de la future retouche, ni à une validation du cycle complet ou d'un comportement réel. Les thèmes, la légende, le nom affiché, les terrains et la déconnexion restent inchangés.
+
+**Suite :** jet ciblé sur le libellé à côté de Vendredi, puis conception ergonomique des actions et parcours de gestion une à une. Commencer par le clic sur un créneau libre et/ou Nouvelle réservation, sans anticiper de choix fonctionnels ou techniques. R2/R5, mobile, interactions et recette restent ouverts.
