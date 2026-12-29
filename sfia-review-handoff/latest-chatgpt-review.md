@@ -1,624 +1,495 @@
-# Review Pack FULL — E2-A-05 finalisation zoom, responsive et défilements
+# Review Pack FULL — E2-A-05 corrections résiduelles de défilement E2A-ZR01 et E2A-ZR02
 
-- Date : 2026-12-29 15:00 CET
+- Date : 2026-12-29 15:30 CET
 - Cycle : 08 Delivery / Implémentation
 - Profil : Standard
 - Typologie : INC
 - Mandat : D3
 - Review pack : FULL, mono-cycle, réinitialisé au début du cycle
+- Review Handoff Git : REQUIRED / PUBLISH-IN-CYCLE
+- Versioning : NO RELEASE
 
 ## Git Truth Check initial
 
 - Dépôt : `mcleland147/sfia-workspace`
 - Worktree : `/Users/morris/Projects/sfia-wt-next-ml5-e2-a`
 - Branche : `fix/next-ml5-consolidation-e2-a`
-- HEAD initial : `d2e81d4f3ce843e378ac83f0eaa18b31c46e4343`
-- Base `origin/main` : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
-- Avance / retard : 7 / 0
-- Arbre web d'entrée : `4eb1458ba480a1b5374addd202360cc282306434`
-- Working tree : propre hors `.tmp-sfia-review/`
-- Handoff d'entrée : `3492a987cc0fbaba0e6af30af089ca9b912818fa` blob `3da561f978d84e2408f93b9b54a03813a4e79b7e`
-- Runtime d'entrée relu : DEV build `kEL-yJGfLKHu1q_73iZH0`, RECETTE build `ygfg0gaBEIm0VVPf1_qnm`
-- SHA documentaire consulté : `a0f5a7a4a261697d302970be2a5880dbfcaed1c4`
+- HEAD initial : `f6e03b3bb716a401f8fc1a368ddaa8c01acbf5b0`
+- Upstream aligné
+- `origin/main` : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
+- Divergence initiale vs main : 9 / 0
+- Arbre web initial : `f910572f17c5ba99b250792207689777667d5153`
+- Dernier handoff distant initial : `be1a2902819c92644c46dfb8e409e0f52f073576`
+- Blob handoff initial : `bf1c6b0cd585fdcf64cb550372ce2be2a88b7fcc`
+- État local initial : worktree propre hors `.tmp-sfia-review/`
+- Branche documentaire consultée, non intégrée : `docs/next-ml5-consolidation-e` @ `a0f5a7a4a261697d302970be2a5880dbfcaed1c4`
 
 ## Git Truth Check final
 
-- SHA de construction : `0b02ca9b885194e992b6ba4d2b219f8e4a17a9d4`
-- HEAD final : `f6e03b3bb716a401f8fc1a368ddaa8c01acbf5b0`
-- Arbre web : `f910572f17c5ba99b250792207689777667d5153` identique au SHA de construction
-- Branche distante : `origin/fix/next-ml5-consolidation-e2-a@f6e03b3bb716a401f8fc1a368ddaa8c01acbf5b0`
-- `origin/main` inchangé
-- Branche documentaire non mergée
+- HEAD final publié : `850afe2b327ed955b2b9c10b654b8960fb5da88d`
+- SHA de construction : `70b6c49aed85639ec5e5c28944381efbca7af7ee`
+- Arbre web construction et HEAD final : `93f08bea15d22ac7fdb9fe11e19e9677cb3ba6a3`
+- `origin/fix/next-ml5-consolidation-e2-a` = HEAD final
+- `origin/main` inchangé : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
+- Divergence finale vs main : 11 / 0
+- Aucune PR, aucun merge, aucune écriture sur main
+- Worktree propre hors `.tmp-sfia-review/`
 
 ## Sources consultées
 
-- method/sfia-fast-track/core/sfia-cycle-routing-guide.md blob `3315bbae4757ad42255d16cba47d9e32be2a7842`
-- prompts/templates/sfia-cycle-execution-template.md blob `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1`
-- operating model, guardrails, CKC fallback 02-fifteen-cycles-synthetic-map.md
-- gouvernance Next SEF, roadmap, naming, ENV-01 blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`, versioning blob `8bc93e0fafac0f981c446e978a37f5f93d183875`
-- décisions UX 2026-11-07 et 2026-12-06
-- dossier-architecture.md §§6.7 à 6.10 à `a0f5a7a4`
-- handoff précédent, delivery-history, manifestes E2-A / R / R04
-- Captures Morris d'entrée : NON OBSERVÉES dans le worktree ; constats repris du mandat uniquement
+- `method/sfia-fast-track/core/sfia-cycle-routing-guide.md`
+- `prompts/templates/sfia-cycle-execution-template.md`
+- Operating model et guardrails SFIA v2.6
+- `projects/sfia-studio-next/governance/SEF.md`
+- `projects/sfia-studio-next/governance/roadmap.md`
+- Décision UX 2026-11-07
+- Politique ENV-01 `projects/sfia-studio-next/governance/environnements-recette-et-promotions.md`
+- Politique de versioning produit Next
+- Dossier d'architecture §6.7 shell / scroll / bandeau, branche documentaire `a0f5a7a4`
+- Manifeste `ML5-E2A-05-20261229`
+- `delivery-history.md`
+- Dernier Review Handoff Git
+- Code Journal, Sources Git, shell et CSS applicables
 
-## Diagnostic
+## Décisions Morris déjà validées
 
-Causes confirmées en runtime DEV d'entrée, viewport 1920×1080, zoom 100 % :
-- `.project-overview` plafonné à 1358 px alors que la zone utile faisait déjà plus de 1600 px
-- grille Activité `repeat(3, minmax(0, 438px))` et cartes `width: 438`
-- `--fig-content-max: 1434px` et `.fig-page` centré
-- Journal split : colonnes fixes 526 / 784
-- SAS : colonnes plafonnées 800 / 518
-- Travail : colonnes 968 / 369, overflow hidden du shell Travail
+- Finitions initiales E2-A acceptées
+- E2A-R01 à R06, dont En bref, acceptées
+- Recette visuelle : 50/75/100/125 validés ; 150 satisfaisant hors défilement Journal ; 200 accessibilité fonctionnelle sans refonte
+- Largeur disponible après dézoom satisfaisante
+- Direction artistique, dispositions nominales et responsive déjà réalisés à conserver
+- Aucune acceptation finale E2-A par Cursor
 
-Hypothèses non intégralement rejouées surface par surface : tous les `overflow: hidden` locaux de cartes/ellipsis restent légitimes s'ils ne masquent pas une commande.
+## Diagnostic causal E2A-ZR01 — Journal
 
-## Stratégie
+Reproduction DEV réelle, zoom navigateur natif, projet `Intégrité des décisions R01`, sujet `Qualification du projet R01`.
 
-Corriger d'abord les plafonds et grilles transversales, puis les adaptations locales Journal / Travail / rail / paramètres. Aucune détection de zoom, aucun `transform: scale`, aucune compensation CSS zoom.
+À `innerWidth=1217` (~158 % natif, viewport CSS réduit par le zoom) :
 
-## Corrections Z01 à Z07
+- `.journal-shell` passait en `flex-wrap: wrap` ; le détail s'empilait sous la liste
+- `.studio-shell-main[data-journal-layout="1"]`, `.project-space-page--journal` et `.journal-shell` restaient `overflow: hidden` / `overflow-y: hidden`
+- `journal-shell.scrollHeight=998` > `clientHeight=571`
+- le bas du viewer était à `1095` px, hors viewport `684`
+- Agrandir contournait le blocage sans le corriger
 
-- Z01 : surfaces fluides, plus de bloc central 1358/1434
-- Z02 : rail nav déjà `overflow-y: auto`, `min-height: 0` renforcé ; bandeau opaque conservé
-- Z03 : cartes Projet `auto-fit` / `minmax(min(100%, 280px), 1fr)`
-- Z04 : Journal liste/détail fluides, wrap sous 1280 px
-- Z05 : Travail/SAS fluides ; sous 1100 px le shell peut défiler et le compositeur reste sticky
-- Z06 : Trajectoire, Git, FinOps sans plafond 1358
-- Z07 : 100 % conserve rail, cartes, En bref, badges, navigation
+Cause : contraintes de hauteur/overflow du layout Journal nominal conservées alors que la disposition empilée exige un défilement vertical jusqu'au bas du détail. Le média `max-width: 1100px` ne couvrait pas la zone empilée déjà active dès `1280px`.
+
+## Diagnostic causal E2A-ZR02 — Sources Git
+
+Reproduction DEV réelle, projet Equipéo, surface Sources Git, zoom natif puis largeur réduite.
+
+Avant correction, après `scrollTop=420` :
+
+- `.studio-shell-main` avait `padding-top: 21.6px`
+- le bandeau sticky restait à `top=21.6` au lieu d'être flush
+- `elementsFromPoint` dans la bande `y=2..19` touchait `git-repo-card` / `git-repos-surface`
+- le bandeau ne couvrait pas toute la largeur du main (`headerLeft=284` vs `mainLeft=246`)
+
+Cause : le scroller Git conservait le padding haut du shell ; le sticky `top: 0` laissait une bande non protégée au-dessus du fil d'Ariane, où le contenu défilant apparaissait.
+
+Limite de données DEV : les dépôts Git DEV liés sont `REMOVED` / `Retiré`, donc `README.md` n'a pas pu être ouvert sur DEV. La preuve ZR02 porte sur le contenu Git long réellement défilé (hero, carte dépôt, arborescence). Aucun projet Morris RECETTE n'a été modifié. Smoke RECETTE limité à `/login` 200.
+
+## Corrections réalisées
+
+### E2A-ZR01
+
+- À `max-width: 1280px`, le shell Journal devient le scroller vertical (`overflow-y: auto`)
+- La page Journal n'est plus clipée (`overflow: visible`, hauteur auto)
+- En disposition empilée, liste et viewer se déplient ; le corps du détail n'est plus un piège de overflow
+- Disposition nominale 100 % inchangée : split côte à côte, `overflow: hidden` du layout Journal, scroll interne du viewer
+- Aucune détection de zoom, aucun `transform: scale`
+
+### E2A-ZR02
+
+- `data-git-layout="1"` sur le main Sources Git
+- padding haut du main Git à 0, bandeau sticky `top: 0`, fond opaque `#0b101b`, `z-index: 6` déjà utilisé
+- bandeau étendu sur toute la largeur du main, y compris les gouttières
+- contenu Git continue de défiler sous le bandeau
+- pas de surenchère de z-index ; menus/popovers Git conservés
 
 ## Fichiers créés
 
-- `projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts`
-- `projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-delivery-manifest-20261229.md`
+- `projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-zr-delivery-manifest-20261229.md`
 
 ## Fichiers modifiés
 
-- `projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx`
-- `projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx`
 - `projects/sfia-studio-next/web/src/components/figma/tokens.css`
-- `projects/sfia-studio-next/web/src/components/finops/finops-consumption.css` — surface Paramètres / consommation, plafond 1358
+- `projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx`
 - `projects/sfia-studio-next/web/src/components/shell/studio-shell.css`
+- `projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts`
 - `projects/sfia-studio-next/construction/delivery-history.md`
 
-## Contenu complet des fichiers créés
+## Contenu intégral du manifeste créé
 
-### `projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts`
+```markdown
+# Manifeste ENV-01 — ML5 E2-A-05 corrections résiduelles de défilement — 2026-12-29
 
-```
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
-
-const root = resolve(__dirname, "../..");
-
-function read(rel: string): string {
-  return readFileSync(resolve(root, rel), "utf8");
-}
-
-describe("E2-A-05 display contract", () => {
-  it("lets shared surfaces use available width instead of a rigid content cap", () => {
-    const tokens = read("src/components/figma/tokens.css");
-    expect(tokens).toContain("--fig-content-max: 100%");
-    expect(tokens).toMatch(/\.fig-page \{[\s\S]*max-width: none;/);
-    expect(tokens).toMatch(/\.project-overview,[\s\S]*max-width: none;/);
-    expect(tokens).not.toMatch(/grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*438px\)\)/);
-  });
-
-  it("keeps project activity cards fluid and wrap-capable", () => {
-    const overview = read("src/components/figma/ProjectOverview.tsx");
-    expect(overview).toContain('repeat(auto-fit, minmax(min(100%, 280px), 1fr))');
-    expect(overview).toContain('width: "100%"');
-    expect(overview).not.toContain("width: 438");
-  });
-
-  it("lets journal split panes shrink or wrap instead of forcing 784px", () => {
-    const tokens = read("src/components/figma/tokens.css");
-    expect(tokens).toContain("min-width: min(320px, 100%)");
-    expect(tokens).toContain(".journal-layout-split .journal-viewer");
-    expect(tokens).not.toMatch(/\.journal-viewer \{[\s\S]*min-width: var\(--journal-viewer-w\);/);
-  });
-
-  it("keeps the rail navigation vertically scrollable", () => {
-    const shell = read("src/components/shell/studio-shell.css");
-    expect(shell).toMatch(/\.studio-shell-rail-nav \{[\s\S]*overflow-y: auto;/);
-    expect(shell).toContain("min-height: 0");
-  });
-});
-```
-### `projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-delivery-manifest-20261229.md`
-
-```
-# Manifeste ENV-01 — ML5 E2-A-05 zoom, responsive et défilements — 2026-12-29
-
-`delivery_id`: ML5-E2A-05-20261229
+`delivery_id`: ML5-E2A-ZR-20261229
 
 | Champ | DEV | RECETTE |
 | --- | --- | --- |
 | URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
 | lane | DEV | RECETTE |
-| SHA de construction | `0b02ca9b885194e992b6ba4d2b219f8e4a17a9d4` | idem |
-| `web_tree` | `f910572f17c5ba99b250792207689777667d5153` | idem |
-| `build_id` | `ysnizvthznHYnKUYRvRgz` | `9Oh06010p2TDClDB62qZC` |
-| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-e2-a` | `/Users/morris/Projects/sfia-wt-recette-0b02ca9b8` |
+| SHA de construction | `70b6c49aed85639ec5e5c28944381efbca7af7ee` | idem |
+| `web_tree` | `93f08bea15d22ac7fdb9fe11e19e9677cb3ba6a3` | idem |
+| `build_id` | `MqJvL0_MYT58GVNivam1Z` | `5fmWmG7ptcnCUP3NQx5Yd` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-e2-a` | `/Users/morris/Projects/sfia-wt-recette-70b6c49ae` |
 | Base | DEV :5433 | `sfia_next_recette_ml4` :5434 |
 | Schéma | 035 | 035 |
 | Modes | Nora LIVE | Nora LIVE / Git REAL / Cursor LIVE selon lane RECETTE |
 | Version package | `0.0.0-dev` | `0.0.0-dev` |
 
-Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e2a05-20261229T135512Z.dump`
-SHA-256 : `bc7d98589b704fbfca78cd265e65a01b95f142eb83261f5d0cfe4af1d8505e34`
+Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e2a-zr-20261229T142224Z.dump`
+SHA-256 : `4b02a5ddd011afffe71b9d6ab33d8b07a16ef41b8adc92f2b6b987ebd2cfb32b`
 Restore isolé `postgres:16` : compteurs 39/211/10/1344. Trois GRANT vers des rôles absents de l'instance isolée, données restaurées.
-Rollback runtime : worktree `sfia-wt-recette-6ef8461d3`, SHA `d2e81d4f3ce843e378ac83f0eaa18b31c46e4343`, build `ygfg0gaBEIm0VVPf1_qnm`.
+Rollback runtime : worktree `sfia-wt-recette-0b02ca9b8`, SHA servi `f6e03b3bb716a401f8fc1a368ddaa8c01acbf5b0`, construction précédente `0b02ca9b885194e992b6ba4d2b219f8e4a17a9d4`, build `9Oh06010p2TDClDB62qZC`.
 Compteurs avant/après cutover : 39 projets / 211 préparations / 10 sources / 1344 messages.
 Smoke RECETTE : `/login` 200. Aucun tour métier sur les projets Morris.
 Réserve cookies same-host portée, non aggravée.
-E2-A-05 CORRECTIVE CANDIDATE DELIVERED. MORRIS FINAL DISPLAY RECETTE PENDING. E2-A NOT FINALLY ACCEPTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+E2A-ZR01 / ZR02 DELIVERED. MORRIS FINAL TARGETED RECETTE PENDING. E2-A NOT FINALLY ACCEPTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
 ```
 
+## Contenu intégral du test modifié
 
-## Validations
+Le fichier `e2a-display-contract.test.ts` ajoute deux contrats : défilement Journal empilé, protection du bandeau Git. Les quatre contrats E2-A-05 précédents sont conservés.
 
-- TypeScript CI : PASS
-- Tests ciblés display : 4/4
-- CI canonique : 66/66
-- Navigateur CI : 13/13
-- Première CI : FAIL uniquement parce que le build DEV opérateur a changé pendant la qualification ; relance PASS, build préservé `ysnizvthznHYnKUYRvRgz`
-- Zoom natif DEV : exercé via raccourcis navigateur Meta+- / Meta+= / Meta+0
-- Viewport 390 : CONTRÔLE VIEWPORT, pas une preuve de zoom
-- deviceScaleFactor : NON UTILISÉ comme preuve de zoom
+## Diff utile des fichiers produit modifiés
 
-## Matrice navigateur
+```diff
+diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
+index 2b5d15e25..5b065e382 100644
+--- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
++++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
+@@ -9577,6 +9577,51 @@ button.fig-travail-composer-plus {
+     width: 100%;
+     max-width: none;
+   }
++
++  /* E2A-ZR01 — stacked Journal: one outer vertical scroller, detail fully reachable. */
++  .studio-shell-main[data-journal-layout="1"] {
++    overflow-x: auto;
++    overflow-y: auto;
++  }
++  .studio-shell-main[data-journal-layout="1"] > .project-space-page--journal,
++  .project-space-page--journal {
++    height: auto;
++    min-height: 100%;
++    max-height: none;
++    overflow: visible;
++  }
++  .journal-layout-split.journal-shell,
++  .journal-shell.journal-layout-split {
++    height: auto;
++    min-height: 0;
++    overflow-x: auto;
++    overflow-y: visible;
++    align-items: stretch;
++  }
++  .journal-layout-split .journal-main-column {
++    overflow: visible;
++    max-height: none;
++    height: auto;
++  }
++  .journal-layout-split .journal-main-column .journal-hierarchy,
++  .journal-layout-split .journal-main-column .journal-decision-list,
++  .journal-layout-split .journal-main-column .journal-results-list,
++  .journal-layout-split .journal-main-column .journal-open-points-list,
++  .journal-layout-split .journal-main-column [data-testid="journal-search-results"],
++  .journal-layout-split .journal-main-column [data-testid="journal-open-points-list-wrap"] {
++    max-height: none;
++    overflow: visible;
++  }
++  .journal-layout-split .journal-viewer {
++    height: auto;
++    min-height: min(70vh, 36rem);
++    overflow: hidden;
++  }
++  .journal-layout-split .journal-viewer-body,
++  .journal-layout-split .journal-viewer-layout {
++    overflow: visible;
++    max-height: none;
++  }
+ }
+ @media (max-width: 1100px) {
+   .studio-shell-main[data-travail-layout="1"],
+diff --git a/projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx b/projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx
+index 8b3758bc1..96fd10842 100644
+--- a/projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx
++++ b/projects/sfia-studio-next/web/src/components/shell/StudioShell.tsx
+@@ -557,6 +557,13 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
+               ? "1"
+               : undefined
+           }
++          data-git-layout={
++            projectId &&
++            (parseStudioSurface(surface) ?? "travail") === "git" &&
++            !projectSpaceBlocked
++              ? "1"
++              : undefined
++          }
+           data-project-figma-layout={
+             projectId &&
+             !projectSpaceBlocked &&
+diff --git a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
+index 4816a617b..f211b2e36 100644
+--- a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
++++ b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
+@@ -242,6 +242,38 @@ html.studio-shell-lock body {
+   max-height: none;
+ }
 
-Référence 100 % : innerWidth 1920, dpr 2.
++/* E2A-ZR01 — stacked Journal uses the shell as the vertical scroller. */
++@media (max-width: 1280px) {
++  .studio-shell-main[data-journal-layout="1"] {
++    overflow-x: auto;
++    overflow-y: auto;
++  }
++
++  .studio-shell-main[data-journal-layout="1"] > .project-space-page--journal {
++    height: auto;
++    min-height: 100%;
++    overflow: visible;
++  }
++}
++
++/* Sources Git — bandeau flush, contenu défilant sous le fil d’Ariane. */
++.studio-shell-main[data-git-layout="1"] {
++  padding: 0 2.4rem 1.75rem;
++}
++
++.studio-shell-main[data-git-layout="1"] .project-space-header--breadcrumb-only {
++  position: sticky;
++  top: 0;
++  z-index: 6;
++  background: #0b101b;
++  margin-left: -2.4rem;
++  margin-right: -2.4rem;
++  padding-left: 2.4rem;
++  padding-right: 2.4rem;
++  width: auto;
++  box-sizing: border-box;
++}
++
+ /* Ensemble 07 — Projet / Trajectoire: Figma frame 1680×970, header 70, content x=284. */
+ .studio-shell-main[data-project-figma-layout="1"] {
+   padding: 0 38px 24px;
+@@ -437,6 +469,17 @@ html.studio-shell-lock body {
+     padding: 1rem 1rem 1.25rem;
+   }
 
-| Niveau visé | Observation | Preuve |
-| --- | --- | --- |
-| 100 % | Projet fluide, 3 cartes sans chevauchement, En bref conservé | REAL BROWSER ZOOM + capture |
-| ~75 % | innerWidth 2524, overview 2202, cartes 719 sans overlap | REAL BROWSER ZOOM |
-| ~53 % | innerWidth 3634, Travail + compositeur + En bref | REAL BROWSER ZOOM |
-| ~120-125 % | innerWidth 1600, compositeur et aside visibles | REAL BROWSER ZOOM |
-| ~158 % | innerWidth 1217, compositeur visible, 4 accès directs dans le rail | REAL BROWSER ZOOM |
-| ~189 % | innerWidth 1014, outils Portefeuille scrollables horizontalement | REAL BROWSER ZOOM |
-| 390 px | bande mobile avec 8 surfaces, Journal overflow-x auto | VIEWPORT ONLY |
++  .studio-shell-main[data-git-layout="1"] {
++    padding: 0 1rem 1.25rem;
++  }
++
++  .studio-shell-main[data-git-layout="1"] .project-space-header--breadcrumb-only {
++    margin-left: -1rem;
++    margin-right: -1rem;
++    padding-left: 1rem;
++    padding-right: 1rem;
++  }
++
+   .studio-shell-main-mobile-pad {
+     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+   }
+diff --git a/projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts b/projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts
+index 9e77cee1f..7291e2809 100644
+--- a/projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts
+@@ -36,4 +36,37 @@ describe("E2-A-05 display contract", () => {
+     expect(shell).toMatch(/\.studio-shell-rail-nav \{[\s\S]*overflow-y: auto;/);
+     expect(shell).toContain("min-height: 0");
+   });
++
++  it("unlocks stacked journal vertical scrolling without changing the nominal split", () => {
++    const tokens = read("src/components/figma/tokens.css");
++    const shell = read("src/components/shell/studio-shell.css");
++    expect(shell).toMatch(
++      /\.studio-shell-main\[data-journal-layout="1"\] \{[\s\S]*overflow: hidden;/,
++    );
++    expect(shell).toContain("E2A-ZR01");
++    expect(shell).toMatch(
++      /@media \(max-width: 1280px\) \{[\s\S]*\.studio-shell-main\[data-journal-layout="1"\] \{[\s\S]*overflow-y: auto;/,
++    );
++    expect(tokens).toContain("E2A-ZR01");
++    expect(tokens).toMatch(
++      /@media \(max-width: 1280px\) \{[\s\S]*\.journal-layout-split\.journal-shell,[\s\S]*overflow-y: visible;/,
++    );
++    expect(tokens).toMatch(
++      /@media \(max-width: 1280px\) \{[\s\S]*\.journal-layout-split \.journal-viewer-body,[\s\S]*overflow: visible;/,
++    );
++    expect(tokens).not.toMatch(/zoom\s*:/);
++  });
++
++  it("protects the Git breadcrumb band while Sources Git content scrolls", () => {
++    const shellTsx = read("src/components/shell/StudioShell.tsx");
++    const shell = read("src/components/shell/studio-shell.css");
++    expect(shellTsx).toContain('data-git-layout={');
++    expect(shell).toMatch(
++      /\.studio-shell-main\[data-git-layout="1"\] \{[\s\S]*padding: 0 2\.4rem 1\.75rem;/,
++    );
++    expect(shell).toMatch(
++      /\.studio-shell-main\[data-git-layout="1"\] \.project-space-header--breadcrumb-only \{[\s\S]*position: sticky;[\s\S]*top: 0;[\s\S]*background: #0b101b;/,
++    );
++    expect(shell).toContain("z-index: 6");
++  });
+ });
 
-Niveaux exacts 50 / 75 / 125 / 150 / 200 : le navigateur a produit des paliers proches (≈53, 76, 120, 158, 189) selon innerWidth/1920. Les pourcentages nominaux exacts restent à confirmer par Morris.
+```
 
-## Non-régression
-
-En bref, Documents Nora / Sources importées, rail, Portefeuille, compositeur, CI E1 : observés ou CI PASS. R01-R06 non rouverts.
-
-## Captures
-
-- `.tmp-sfia-review/e2a05-captures/e2a05-projet-100-reference.png`
-- `.tmp-sfia-review/e2a05-captures/e2a05-projet-75-fluid.png`
-- `.tmp-sfia-review/e2a05-captures/e2a05-travail-50-structure.png`
-- `.tmp-sfia-review/e2a05-captures/e2a05-travail-zoom-in-composer.png`
-- `.tmp-sfia-review/e2a05-captures/e2a05-portfolio-200-tools.png`
-
-## Identités runtime
-
-| Lane | URL | SHA | Build | Worktree |
-| --- | --- | --- | --- | --- |
-| DEV | http://127.0.0.1:3100 | `f6e03b3bb716a401f8fc1a368ddaa8c01acbf5b0` | `ysnizvthznHYnKUYRvRgz` | `sfia-wt-next-ml5-e2-a` |
-| RECETTE | http://127.0.0.1:3200 | `f6e03b3bb716a401f8fc1a368ddaa8c01acbf5b0` | `9Oh06010p2TDClDB62qZC` | `sfia-wt-recette-0b02ca9b8` |
-
-## ENV-01
-
-Sauvegarde `recette-pre-ml5-e2a05-20261229T135512Z.dump` SHA-256 `bc7d98589b704fbfca78cd265e65a01b95f142eb83261f5d0cfe4af1d8505e34`. Restore isolé 39/211/10/1344. Compteurs avant/après inchangés. Rollback : `sfia-wt-recette-6ef8461d3` / `d2e81d4f3ce843e378ac83f0eaa18b31c46e4343` / `ygfg0gaBEIm0VVPf1_qnm`.
-
-## Réserves
-
-- Recette visuelle finale Morris pending
-- Paliers de zoom navigateur approximatifs, pas une campagne exhaustive
-- Cookies same-host
-- 14 échecs unitaires historiques
-- Réserves E1 et ML5
-- Imperfections esthétiques possibles aux zooms extrêmes
-
-## Verdict
-
-READY FOR MORRIS FINAL E2-A DISPLAY RECETTE — CANDIDATE PUBLISHED AND DEPLOYED — WITH CARRIED RESERVES.
-
-## Diff utile complet d2e81d4f...HEAD
+## Diff documentaire de livraison
 
 ```diff
 diff --git a/projects/sfia-studio-next/construction/delivery-history.md b/projects/sfia-studio-next/construction/delivery-history.md
-index 2f34f65bf..a139a612b 100644
+index a139a612b..e8fb77990 100644
 --- a/projects/sfia-studio-next/construction/delivery-history.md
 +++ b/projects/sfia-studio-next/construction/delivery-history.md
 @@ -1,4 +1,8 @@
--## ÉTAT COURANT — 29/12/2026 — finalisation E2A-R04 panneau En bref
-+## ÉTAT COURANT — 29/12/2026 — finalisation E2-A-05 zoom, responsive et défilements
+-## ÉTAT COURANT — 29/12/2026 — finalisation E2-A-05 zoom, responsive et défilements
++## ÉTAT COURANT — 29/12/2026 — corrections résiduelles de défilement E2A-ZR01 et E2A-ZR02
 +
-+E1 ACCEPTED AND INTEGRATED. E2-A INITIAL FINISHES ACCEPTED BY MORRIS. Candidat E2-A-05 `0b02ca9b885194e992b6ba4d2b219f8e4a17a9d4`, arbre web `f910572f17c5ba99b250792207689777667d5153`. DEV `http://127.0.0.1:3100` build `ysnizvthznHYnKUYRvRgz`. RECETTE `http://127.0.0.1:3200` build `9Oh06010p2TDClDB62qZC`, worktree `sfia-wt-recette-0b02ca9b8`. Schéma 035. Compteurs RECETTE 39/211/10/1344 conservés. Sauvegarde `recette-pre-ml5-e2a05-20261229T135512Z.dump` SHA-256 `bc7d98589b704fbfca78cd265e65a01b95f142eb83261f5d0cfe4af1d8505e34`, restore isolé vérifié. CI 66/66, navigateur 13/13. Zoom navigateur natif exercé sur DEV. Recette visuelle finale Morris pending. E2-A NOT FINALLY ACCEPTED. E2 NOT ACCEPTED. E2-B NOT STARTED. NO MERGE FOR E2-A. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
++E1 ACCEPTED AND INTEGRATED. E2-A INITIAL FINISHES ACCEPTED BY MORRIS. E2-A DISPLAY REVIEW PERFORMED BY MORRIS. Candidat E2A-ZR `70b6c49aed85639ec5e5c28944381efbca7af7ee`, arbre web `93f08bea15d22ac7fdb9fe11e19e9677cb3ba6a3`. DEV `http://127.0.0.1:3100` build `MqJvL0_MYT58GVNivam1Z`. RECETTE `http://127.0.0.1:3200` build `5fmWmG7ptcnCUP3NQx5Yd`, worktree `sfia-wt-recette-70b6c49ae`. Schéma 035. Compteurs RECETTE 39/211/10/1344 conservés. Sauvegarde `recette-pre-ml5-e2a-zr-20261229T142224Z.dump` SHA-256 `4b02a5ddd011afffe71b9d6ab33d8b07a16ef41b8adc92f2b6b987ebd2cfb32b`, restore isolé vérifié. CI 66/66, navigateur 13/13. Journal empilé défilable jusqu’au bas du détail sans Agrandir. Bandeau Sources Git opaque et stable pendant le défilement. Recette ciblée Morris pending. E2A-ZR01 / ZR02 DELIVERED. E2-A NOT FINALLY ACCEPTED. E2 NOT ACCEPTED. E2-B NOT STARTED. NO MERGE FOR E2-A. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 +
-+## ÉTAT PRÉCÉDENT — 29/12/2026 — finalisation E2A-R04 panneau En bref
++## ÉTAT PRÉCÉDENT — 29/12/2026 — finalisation E2-A-05 zoom, responsive et défilements
 
- E1 ACCEPTED AND INTEGRATED. E2A-R01/R02/R03/R05/R06 ACCEPTED BY MORRIS ON TARGETED RECETTE. Candidat E2A-R04 `6ef8461d3c9bb0bc0acac5e654f7dc03e8598b30`, arbre web `4eb1458ba480a1b5374addd202360cc282306434`. DEV `http://127.0.0.1:3100` build `kEL-yJGfLKHu1q_73iZH0`. RECETTE `http://127.0.0.1:3200` build `ygfg0gaBEIm0VVPf1_qnm`, worktree `sfia-wt-recette-6ef8461d3`. Schéma 035. Compteurs RECETTE 39/211/10/1344 conservés. Sauvegarde `recette-pre-ml5-e2a-r04-20261229T122454Z.dump` SHA-256 `6b48686eb60ccd950c3193a8b86fa9972c239e7302605d6a2f1d08247ea277c4`, restore isolé vérifié. CI 66/66, navigateur 13/13. Recette ciblée Morris du panneau En bref pending. Zoom / responsive / défilements non traités. E2-A NOT ACCEPTED. E2 NOT ACCEPTED. E2-B NOT STARTED. NO MERGE FOR E2-A. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+ E1 ACCEPTED AND INTEGRATED. E2-A INITIAL FINISHES ACCEPTED BY MORRIS. Candidat E2-A-05 `0b02ca9b885194e992b6ba4d2b219f8e4a17a9d4`, arbre web `f910572f17c5ba99b250792207689777667d5153`. DEV `http://127.0.0.1:3100` build `ysnizvthznHYnKUYRvRgz`. RECETTE `http://127.0.0.1:3200` build `9Oh06010p2TDClDB62qZC`, worktree `sfia-wt-recette-0b02ca9b8`. Schéma 035. Compteurs RECETTE 39/211/10/1344 conservés. Sauvegarde `recette-pre-ml5-e2a05-20261229T135512Z.dump` SHA-256 `bc7d98589b704fbfca78cd265e65a01b95f142eb83261f5d0cfe4af1d8505e34`, restore isolé vérifié. CI 66/66, navigateur 13/13. Zoom navigateur natif exercé sur DEV. Recette visuelle finale Morris pending. E2-A NOT FINALLY ACCEPTED. E2 NOT ACCEPTED. E2-B NOT STARTED. NO MERGE FOR E2-A. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
-diff --git a/projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-delivery-manifest-20261229.md b/projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-delivery-manifest-20261229.md
+diff --git a/projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-zr-delivery-manifest-20261229.md b/projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-zr-delivery-manifest-20261229.md
 new file mode 100644
-index 000000000..ec628a006
+index 000000000..5ebfd8558
 --- /dev/null
-+++ b/projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-delivery-manifest-20261229.md
++++ b/projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-zr-delivery-manifest-20261229.md
 @@ -0,0 +1,25 @@
-+# Manifeste ENV-01 — ML5 E2-A-05 zoom, responsive et défilements — 2026-12-29
++# Manifeste ENV-01 — ML5 E2-A-05 corrections résiduelles de défilement — 2026-12-29
 +
-+`delivery_id`: ML5-E2A-05-20261229
++`delivery_id`: ML5-E2A-ZR-20261229
 +
 +| Champ | DEV | RECETTE |
 +| --- | --- | --- |
 +| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
 +| lane | DEV | RECETTE |
-+| SHA de construction | `0b02ca9b885194e992b6ba4d2b219f8e4a17a9d4` | idem |
-+| `web_tree` | `f910572f17c5ba99b250792207689777667d5153` | idem |
-+| `build_id` | `ysnizvthznHYnKUYRvRgz` | `9Oh06010p2TDClDB62qZC` |
-+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-e2-a` | `/Users/morris/Projects/sfia-wt-recette-0b02ca9b8` |
++| SHA de construction | `70b6c49aed85639ec5e5c28944381efbca7af7ee` | idem |
++| `web_tree` | `93f08bea15d22ac7fdb9fe11e19e9677cb3ba6a3` | idem |
++| `build_id` | `MqJvL0_MYT58GVNivam1Z` | `5fmWmG7ptcnCUP3NQx5Yd` |
++| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-e2-a` | `/Users/morris/Projects/sfia-wt-recette-70b6c49ae` |
 +| Base | DEV :5433 | `sfia_next_recette_ml4` :5434 |
 +| Schéma | 035 | 035 |
 +| Modes | Nora LIVE | Nora LIVE / Git REAL / Cursor LIVE selon lane RECETTE |
 +| Version package | `0.0.0-dev` | `0.0.0-dev` |
 +
-+Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e2a05-20261229T135512Z.dump`
-+SHA-256 : `bc7d98589b704fbfca78cd265e65a01b95f142eb83261f5d0cfe4af1d8505e34`
++Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e2a-zr-20261229T142224Z.dump`
++SHA-256 : `4b02a5ddd011afffe71b9d6ab33d8b07a16ef41b8adc92f2b6b987ebd2cfb32b`
 +Restore isolé `postgres:16` : compteurs 39/211/10/1344. Trois GRANT vers des rôles absents de l'instance isolée, données restaurées.
-+Rollback runtime : worktree `sfia-wt-recette-6ef8461d3`, SHA `d2e81d4f3ce843e378ac83f0eaa18b31c46e4343`, build `ygfg0gaBEIm0VVPf1_qnm`.
++Rollback runtime : worktree `sfia-wt-recette-0b02ca9b8`, SHA servi `f6e03b3bb716a401f8fc1a368ddaa8c01acbf5b0`, construction précédente `0b02ca9b885194e992b6ba4d2b219f8e4a17a9d4`, build `9Oh06010p2TDClDB62qZC`.
 +Compteurs avant/après cutover : 39 projets / 211 préparations / 10 sources / 1344 messages.
 +Smoke RECETTE : `/login` 200. Aucun tour métier sur les projets Morris.
 +Réserve cookies same-host portée, non aggravée.
-+E2-A-05 CORRECTIVE CANDIDATE DELIVERED. MORRIS FINAL DISPLAY RECETTE PENDING. E2-A NOT FINALLY ACCEPTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-diff --git a/projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx b/projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx
-index 7ed473464..d75c224c2 100644
---- a/projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/ProjectOverview.tsx
-@@ -109,7 +109,7 @@ export function ProjectOverview(props: {
-           minHeight: 222,
-           padding: "22px 28px",
-           width: "100%",
--          maxWidth: 1358,
-+          maxWidth: "100%",
-         }}
-       >
-         {cycle ? (
-@@ -205,7 +205,7 @@ export function ProjectOverview(props: {
-         <div
-           className="grid"
-           style={{
--            gridTemplateColumns: "repeat(3, minmax(0, 438px))",
-+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
-             gap: 22,
-             marginTop: 17 /* 532+32+17=581 */,
-           }}
-@@ -281,7 +281,8 @@ function ActivityCard(props: {
-       className="fig-panel flex flex-col"
-       data-testid={props.testId}
-       style={{
--        width: 438,
-+        width: "100%",
-+        minWidth: 0,
-         minHeight: 278,
-         background: "#151D2C",
-         borderColor: "#2B3850",
-diff --git a/projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx b/projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx
-index 24c7cef24..8212a7832 100644
---- a/projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx
-+++ b/projects/sfia-studio-next/web/src/components/figma/TrajectoryBoard.tsx
-@@ -214,7 +214,7 @@ export function TrajectoryBoard(props: {
-         <section
-           className="fig-panel space-y-3 text-center py-10 mx-auto"
-           data-testid="trajectory-clarification"
--          style={{ width: "100%", maxWidth: 1358, minHeight: 502, background: "#151D2C" }}
-+          style={{ width: "100%", maxWidth: "100%", minHeight: 502, background: "#151D2C" }}
-         >
-           <div
-             className="mx-auto flex items-center justify-center rounded-full"
-@@ -335,7 +335,7 @@ function AnalyzingCard(props: { uiStep: number; onOpenTravail: () => void }) {
-       data-step={step}
-       style={{
-         width: "100%",
--        maxWidth: 1358,
-+        maxWidth: "100%",
-         minHeight: 502,
-         background: "#151D2C",
-         borderColor: "#2B3850",
-@@ -404,7 +404,7 @@ function PropositionInitialeCard(props: {
-       style={{
-         borderColor: "#2b3850",
-         width: "100%",
--        maxWidth: 1358,
-+        maxWidth: "100%",
-         minHeight: 545,
-         padding: "32px 36px",
-       }}
-@@ -599,7 +599,7 @@ function ParcoursPrincipal(props: {
-         data-testid="trajectory-parcours-panel"
-         style={{
-           width: "100%",
--          maxWidth: 1358,
-+          maxWidth: "100%",
-           minHeight: 198,
-           padding: "15px 24px 16px",
-           background: "#151D2C",
-diff --git a/projects/sfia-studio-next/web/src/components/figma/tokens.css b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-index 1d6a7fd02..2b5d15e25 100644
---- a/projects/sfia-studio-next/web/src/components/figma/tokens.css
-+++ b/projects/sfia-studio-next/web/src/components/figma/tokens.css
-@@ -25,7 +25,7 @@
-   --fig-radius: 13px;
-   --fig-radius-sm: 12px;
-   --fig-gap: 18px;
--  --fig-content-max: 1434px;
-+  --fig-content-max: 100%;
-   --sas-rail: 246px;
-   --sas-header: 72px;
-   --sas-conversation-w: 800px;
-@@ -39,8 +39,8 @@
-   flex-direction: column;
-   gap: 28px;
-   width: 100%;
--  max-width: var(--fig-content-max);
--  margin: 0 auto;
-+  max-width: none;
-+  margin: 0;
- }
++E2A-ZR01 / ZR02 DELIVERED. MORRIS FINAL TARGETED RECETTE PENDING. E2-A NOT FINALLY ACCEPTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
- .fig-breadcrumb {
-@@ -1795,7 +1795,7 @@
-
- .sas-workspace {
-   display: grid;
--  grid-template-columns: minmax(0, var(--sas-conversation-w)) minmax(280px, var(--sas-preview-w));
-+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.9fr);
-   gap: 28px;
-   align-items: stretch;
-   flex: 1 1 auto;
-@@ -3200,7 +3200,7 @@
-   margin-bottom: 19px; /* Page 10 Projet: sep 269 → panel 289 (Δ0) */
-   height: 1px;
-   width: 100%;
--  max-width: 1358px;
-+  max-width: none;
-   background: #2b3850;
- }
-
-@@ -3209,7 +3209,8 @@
- .trajectory-cki {
-   display: flex;
-   flex-direction: column;
--  max-width: 1358px;
-+  max-width: none;
-+  width: 100%;
- }
-
- /* Trajectoire / CKI Page 10: first panel at y≈287 after sep 269. */
-@@ -3312,7 +3313,7 @@
-   flex: 1 1 auto;
-   min-height: 0;
-   display: grid;
--  grid-template-columns: minmax(0, 968fr) minmax(260px, 369fr);
-+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.7fr);
-   grid-template-rows: auto auto minmax(0, 1fr) auto;
-   column-gap: 25px;
-   /* Figma conversation→composer gap ≈ 25px; intro→rule stays compact via rule margin. */
-@@ -5235,15 +5236,15 @@
- .journal-layout-full .journal-main-column {
-   flex: 1 1 auto;
-   width: 100%;
--  max-width: 1330px;
-+  max-width: none;
- }
- .journal-layout-split .journal-main-column {
--  flex: 0 0 var(--journal-compact-w);
--  width: var(--journal-compact-w);
--  max-width: var(--journal-compact-w);
--  min-width: 280px;
-+  flex: 1 1 280px;
-+  width: auto;
-+  max-width: none;
-+  min-width: min(280px, 100%);
-   min-height: 0;
--  overflow: hidden;
-+  overflow: auto;
- }
- .journal-layout-enlarged .journal-main-column {
-   display: none;
-@@ -5674,11 +5675,11 @@
-   background: #efce96;
- }
- .journal-viewer {
--  /* Figma 853:42 — 784×832 at x=830 y=95 */
--  flex: 0 0 var(--journal-viewer-w);
--  width: var(--journal-viewer-w);
--  max-width: var(--journal-viewer-w);
--  min-width: var(--journal-viewer-w);
-+  /* Nominal split keeps a readable detail pane; constrained widths may shrink. */
-+  flex: 1 1 320px;
-+  width: auto;
-+  max-width: none;
-+  min-width: min(320px, 100%);
-   margin-left: auto;
-   align-self: stretch;
-   border: 1px solid #35415c;
-@@ -5693,8 +5694,8 @@
- .journal-layout-enlarged .journal-viewer {
-   flex: 1 1 auto;
-   width: 100%;
--  max-width: 1330px;
--  margin: 0 auto;
-+  max-width: none;
-+  margin: 0;
-   height: 100%;
-   min-height: 0;
- }
-@@ -5728,7 +5729,7 @@
- .journal-layout-enlarged .journal-viewer-banner {
-   margin: 0 0 20px;
-   width: 100%;
--  max-width: 1330px;
-+  max-width: none;
-   min-height: 198px;
-   border-radius: 16px;
- }
-@@ -6294,7 +6295,7 @@
-   flex-direction: column;
-   gap: 24px;
-   width: 100%;
--  max-width: 1358px;
-+  max-width: none;
-   color: var(--fig-ink);
- }
- .git-error {
-@@ -6865,7 +6866,7 @@
- .integrations-1106-page {
-   /* Shell already provides ~38px inset (Figma content x=284 after rail 246). */
-   width: 100%;
--  max-width: 1358px;
-+  max-width: none;
-   margin: 0;
-   padding: 16px 0 32px;
-   box-sizing: border-box;
-@@ -9545,3 +9546,58 @@ button.fig-travail-composer-plus {
-     flex-direction: column;
-   }
- }
-+
-+/* E2-A-05 — fluid surfaces, constrained redistribution, reachable commands. */
-+.project-activity-grid,
-+[data-testid="project-activity-grid"] {
-+  width: 100%;
-+  min-width: 0;
-+}
-+.journal-shell {
-+  min-width: 0;
-+  overflow-x: auto;
-+  overflow-y: hidden;
-+}
-+.journal-viewer,
-+.journal-main-column,
-+.fig-travail-aside,
-+.fig-conversation-panel,
-+.fig-travail-composer-stack {
-+  min-width: 0;
-+}
-+@media (max-width: 1280px) {
-+  .journal-layout-split.journal-shell,
-+  .journal-shell.journal-layout-split {
-+    flex-wrap: wrap;
-+  }
-+  .journal-layout-split .journal-main-column,
-+  .journal-layout-split .journal-viewer {
-+    flex: 1 1 100%;
-+    min-width: 0;
-+    width: 100%;
-+    max-width: none;
-+  }
-+}
-+@media (max-width: 1100px) {
-+  .studio-shell-main[data-travail-layout="1"],
-+  .studio-shell-main[data-sas-layout="1"],
-+  .studio-shell-main[data-journal-layout="1"],
-+  .studio-shell-main[data-project-figma-layout="1"] {
-+    overflow-x: auto;
-+    overflow-y: auto;
-+  }
-+  .fig-travail-composer-stack {
-+    position: sticky;
-+    bottom: 0;
-+    z-index: 4;
-+    background: #0b101b;
-+  }
-+}
-+@media (max-height: 720px) {
-+  .studio-shell-rail-nav {
-+    overflow-y: auto;
-+  }
-+  .studio-shell-main[data-travail-layout="1"] {
-+    overflow-y: auto;
-+  }
-+}
-diff --git a/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css b/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
-index d145f5508..006674486 100644
---- a/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
-+++ b/projects/sfia-studio-next/web/src/components/finops/finops-consumption.css
-@@ -1,7 +1,7 @@
- .finops-1306-page {
-   width: 100%;
--  max-width: 1358px;
--  margin-inline: auto;
-+  max-width: none;
-+  margin-inline: 0;
- }
-
- .finops-1306 {
-diff --git a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
-index cc8131b87..4816a617b 100644
---- a/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
-+++ b/projects/sfia-studio-next/web/src/components/shell/studio-shell.css
-@@ -684,3 +684,20 @@ button.studio-rail-nav-item:disabled {
-   opacity: 0.55;
-   cursor: not-allowed;
- }
-+
-+/* E2-A-05 — keep rail navigation reachable when height is constrained. */
-+.studio-shell-rail,
-+.studio-shell-rail-inner,
-+.studio-shell-rail-nav {
-+  min-height: 0;
-+}
-+.studio-shell-topbar {
-+  background: #0b1019;
-+  z-index: 8;
-+}
-+@media (max-height: 720px) {
-+  .studio-shell-rail-nav {
-+    overflow-y: auto;
-+    padding-bottom: 1rem;
-+  }
-+}
-diff --git a/projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts b/projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts
-new file mode 100644
-index 000000000..9e77cee1f
---- /dev/null
-+++ b/projects/sfia-studio-next/web/tests/unit/e2a-display-contract.test.ts
-@@ -0,0 +1,39 @@
-+import { readFileSync } from "node:fs";
-+import { resolve } from "node:path";
-+import { describe, expect, it } from "vitest";
-+
-+const root = resolve(__dirname, "../..");
-+
-+function read(rel: string): string {
-+  return readFileSync(resolve(root, rel), "utf8");
-+}
-+
-+describe("E2-A-05 display contract", () => {
-+  it("lets shared surfaces use available width instead of a rigid content cap", () => {
-+    const tokens = read("src/components/figma/tokens.css");
-+    expect(tokens).toContain("--fig-content-max: 100%");
-+    expect(tokens).toMatch(/\.fig-page \{[\s\S]*max-width: none;/);
-+    expect(tokens).toMatch(/\.project-overview,[\s\S]*max-width: none;/);
-+    expect(tokens).not.toMatch(/grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*438px\)\)/);
-+  });
-+
-+  it("keeps project activity cards fluid and wrap-capable", () => {
-+    const overview = read("src/components/figma/ProjectOverview.tsx");
-+    expect(overview).toContain('repeat(auto-fit, minmax(min(100%, 280px), 1fr))');
-+    expect(overview).toContain('width: "100%"');
-+    expect(overview).not.toContain("width: 438");
-+  });
-+
-+  it("lets journal split panes shrink or wrap instead of forcing 784px", () => {
-+    const tokens = read("src/components/figma/tokens.css");
-+    expect(tokens).toContain("min-width: min(320px, 100%)");
-+    expect(tokens).toContain(".journal-layout-split .journal-viewer");
-+    expect(tokens).not.toMatch(/\.journal-viewer \{[\s\S]*min-width: var\(--journal-viewer-w\);/);
-+  });
-+
-+  it("keeps the rail navigation vertically scrollable", () => {
-+    const shell = read("src/components/shell/studio-shell.css");
-+    expect(shell).toMatch(/\.studio-shell-rail-nav \{[\s\S]*overflow-y: auto;/);
-+    expect(shell).toContain("min-height: 0");
-+  });
-+});
 ```
+
+## Tests ciblés et non-régression
+
+- TypeScript CI : `npx tsc -p tsconfig.continuous-integration.json --pretty false --incremental false` PASS
+- Tests unitaires ciblés `tests/unit/e2a-display-contract.test.ts` : 6/6 PASS
+- CI canonique `npm run ci:qualify` : 66/66, navigateur 13/13, `operator_build_preserved=ysnizvthznHYnKUYRvRgz`, exit 0
+- Qualification navigateur DEV smoke : 2/2
+- Les 14 échecs unitaires historiques hors CI ne sont ni masqués ni présentés comme corrigés
+
+## Preuves navigateur réel
+
+Zoom natif, distinct de la simulation de viewport.
+
+### E2A-ZR01
+
+- Journal 100 % : split côte à côte conservé, viewer interne `overflow: auto`, Agrandir présent
+- Journal zoom natif `innerWidth=1217` : wrap empilé, scroll conteneur 799 px, bas du détail `Poursuivre ce sujet avec Nora` visible sans Agrandir
+- Recherche `Qualification` conservée
+- Agrandir puis Fermer : retour layout `full`
+- Largeur simulée 800×700 : détail empilé accessible après scroll, bouton Continuer visible
+- Clavier PageDown exercé sur la largeur réduite
+
+### E2A-ZR02
+
+- Sources Git 100 % : bandeau flush `gap=0`, sélecteur de branche ouvrable
+- Après défilement au zoom natif : `headerTop=0`, hits haut = bandeau, contenu Git derrière le bandeau opaque
+- Largeur 800 px après défilement : bandeau flush, fichiers/onglets présents
+- README.md non ouvert sur DEV faute de dépôt Git actif
+
+## Captures
+
+- `.tmp-sfia-review/e2a-zr-captures/zr01-journal-150-before.png`
+- `.tmp-sfia-review/e2a-zr-captures/zr01-journal-100-nominal.png`
+- `.tmp-sfia-review/e2a-zr-captures/zr01-journal-stacked-scrolled.png`
+- `.tmp-sfia-review/e2a-zr-captures/zr02-git-scrolled-before.png`
+- `.tmp-sfia-review/e2a-zr-captures/zr02-git-scrolled-after.png`
+- `.tmp-sfia-review/e2a-zr-captures/zr02-git-narrow-scrolled.png`
+
+## CI canonique
+
+- Snapshot CI : `synthetic_commit=5eb6f8be6bf1ee678cc94b1946a1df211f74a095`
+- Contrôles : 66/66
+- Navigateur CI : 13/13
+- Build opérateur préservé pendant CI : `ysnizvthznHYnKUYRvRgz`
+
+## Identités DEV et RECETTE
+
+| | DEV | RECETTE |
+| --- | --- | --- |
+| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
+| Build | `MqJvL0_MYT58GVNivam1Z` | `5fmWmG7ptcnCUP3NQx5Yd` |
+| Worktree | `sfia-wt-next-ml5-e2-a` | `sfia-wt-recette-70b6c49ae` |
+| SHA servi / construction | `70b6c49aed85639ec5e5c28944381efbca7af7ee` | idem |
+| `/login` | 200 | 200 |
+
+Identités précédentes avant livraison : DEV `ysnizvthznHYnKUYRvRgz`, RECETTE `9Oh06010p2TDClDB62qZC`, SHA servi `f6e03b3bb716a401f8fc1a368ddaa8c01acbf5b0`.
+
+## SHA, manifeste, sauvegarde, rollback
+
+- SHA de construction : `70b6c49aed85639ec5e5c28944381efbca7af7ee`
+- HEAD final : `850afe2b327ed955b2b9c10b654b8960fb5da88d`
+- Arbre web : `93f08bea15d22ac7fdb9fe11e19e9677cb3ba6a3`
+- Manifeste : `projects/sfia-studio-next/exploitation/manifestes/ml5-e2a-display-zr-delivery-manifest-20261229.md`
+- Sauvegarde : `recette-pre-ml5-e2a-zr-20261229T142224Z.dump`
+- SHA-256 : `4b02a5ddd011afffe71b9d6ab33d8b07a16ef41b8adc92f2b6b987ebd2cfb32b`
+- Restore isolé : 39/211/10/1344
+- Rollback : `sfia-wt-recette-0b02ca9b8` / build `9Oh06010p2TDClDB62qZC`
+- Compteurs avant/après : 39/211/10/1344
+- Schéma 035 confirmé par `imported_source_deletions.origin_upload_id`
+
+## Réserves portées
+
+- E1 et ML5
+- cookies same-host
+- 14 échecs unitaires historiques hors CI
+- limites de qualification non levées par ce mandat
+- README.md Git non consulté sur DEV, dépôts DEV retirés
+- smoke RECETTE sans parcours métier Morris
+- E2-A non accepté finalement
+
+## Verdict et décision attendue
+
+READY FOR MORRIS FINAL E2-A TARGETED RECETTE — LAST DISPLAY CORRECTIONS PUBLISHED AND DEPLOYED — WITH CARRIED RESERVES.
+
+États conservés :
+
+E1 ACCEPTED AND INTEGRATED.
+E2-A INITIAL FINISHES ACCEPTED BY MORRIS.
+E2-A DISPLAY REVIEW PERFORMED BY MORRIS.
+E2A-ZR01 / ZR02 DELIVERED.
+MORRIS FINAL TARGETED RECETTE PENDING.
+E2-A NOT FINALLY ACCEPTED.
+E2 NOT ACCEPTED.
+E2-B NOT STARTED.
+E3 NOT STARTED.
+E4 NOT STARTED.
+ML5 OPEN.
+R5 IN PROGRESS.
+R6 NOT STARTED.
+NO PR FOR E2-A.
+NO MERGE FOR E2-A.
+NO RELEASE.
+STABLE NOT AVAILABLE.
+NOT ADOPTED.
+
+Décision suivante : recette ciblée Morris des deux corrections, puis arbitrage final E2-A.
