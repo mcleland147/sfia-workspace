@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V1.2-b3 · PROPOSÉ · 29 décembre 2026** · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · UX-01 V1.2 VALIDÉ · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-01 V1.3-b1 · PROPOSÉ · 29 décembre 2026** · UX-02 V1.2-b4 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · UX-01 V1.2 VALIDÉ · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -261,3 +261,26 @@ Version enregistrée `2438439417204801264`, « UX-02 · V1.2-b1 — confirmation
 - **Variante :** bandeau horizontal arrondi 530 × 44 px (bureau 1440 × 900), à droite de Vendredi et de la pastille des horaires, à gauche des commandes Précédent/Aujourd'hui/Suivant. Position x556, y100 ; aucun recouvrement par les commandes, la grille ou la légende. Texte de confirmation Inter Semi Bold 16 px, détail du créneau 15 px, mêmes couleurs et variables que V1.2-b2. Sans croix, disparition après cinq secondes toujours proposée. Le créneau reste Réservé, aucune action requise ; pas de décalage de la grille. Durée, aspect et emplacement restent à valider.
 - **Preuve :** Figma `2438443901644266459`, deux nouvelles frames [52:1098](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=52-1098) (clair) et [52:1259](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=52-1259) (sombre) ; deux captures contrôlées dans le contexte du planning. Clic de création redirigé vers le nouveau bandeau, transition AFTER_DELAY 5 secondes vers le même planning actualisé [45:746](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=45-746) / [45:1282](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=45-1282) ; configuration relue, lecteur non testé, aucun runtime. [Jet V1.2-b2 conservé](https://github.com/mcleland147/sfia-workspace/commit/f1011c9fc5adc1ae3df165de40e0e76948396a17) (Figma `2438441341293506043`, [48:1010](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=48-1010) / [48:1177](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=48-1177)).
 - **Portée :** exclusivement implantation visuelle du feedback, aucun changement de règles, droits, planning de référence, conflit de disponibilité, R2/R5 ou cycle. V1.2-b3 PROPOSÉ, dernière version validée UX-02 V1.1 ; UX-01 V1.2 inchangée. Demander la validation avant ouverture du détail de réservation.
+
+
+## UX-01 · Planning — V1.3-b1 · PROPOSÉ (navigation par date)
+
+**Retour Aibō :** agencement du bandeau V1.2-b3 jugé « beaucoup mieux ». Demande de supprimer les boutons textuels Précédent/Suivant, de pouvoir avancer/reculer par flèches et d'accéder au calendrier global pour choisir la date. Retour favorable sur l'aspect du bandeau, pas de validation globale de la confirmation, durée ni conflit.
+
+**Recommandation du mentor :** remplacer les libellés par deux chevrons de proximité autour d'un bouton date (icône calendrier + date complète) ; leur conserver le sens jour précédent/suivant. Clic sur date : calendrier mensuel, accès au mois et à l'année, flèches de mois, puis sélection directe du jour. Fermer le calendrier et actualiser la grille et les horaires du jour choisi ; garder Aujourd’hui en raccourci. Dans la réalisation, commandes nommées pour lecteurs d'écran, clavier et focus à qualifier. Une grille d'occupation de tout le mois serait une vue supplémentaire, non requise ici ; préserver la grille journalière des trois terrains, plus simple, et les couleurs/légende validées. Aucun changement métier, aucune nouvelle règle de disponibilité. Les dates du 8 et 15 janvier 2027 sont des exemples fictifs (vendredis), le 15 illustre un autre état d'occupation.
+
+### Maquettes 1440 × 900
+
+| État | Clair | Sombre |
+|---|---|---|
+| Planning, date et flèches | [56:1225](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-1225) | [56:2153](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-2153) |
+| Calendrier ouvert | [56:1358](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-1358) | [56:2286](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-2286) |
+| Autre date sélectionnée | [56:1580](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-1580) | [56:2508](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-2508) |
+| Confirmation compatible | [56:1743](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-1743) | [56:2671](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-2671) |
+| Planning après disparition du message | [56:1879](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-1879) | [56:2807](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=56-2807) |
+
+**UX-02 V1.2-b4 PROPOSÉ — compatibilité :** conserver le bandeau vert temporaire sans croix, sur la ligne de date, à droite des horaires et à gauche d'Aujourd’hui (516 × 44 px, x772 y100). Le créneau reste Réservé après disparition automatique de cinq secondes (durée proposée, en attente d'arbitrage). Aucune validation métier ni nouvel effet de paiement. Conflit V1.2-b1 inchangé.
+
+**Preuves et limites :** version Figma `2438447363385103745` ; six captures inspectées (calendriers ouverts, autre date, confirmations, deux thèmes). Prototype partiel : clic sur la date ouvre/ferme le calendrier ; choix des 8/15 janvier, et deux transitions AFTER_DELAY 5 s vers planning actualisé sans message. Les chevrons jour/mois, sélecteurs mois/année, Aujourd’hui et autres dates illustrent les commandes futures, non câblées ; la frame du 15 est un état terminal de démonstration. La création déjà prototypée reste raccordée à V1.2-b3 jusqu'à validation, sans écrasement des maquettes antérieures. Aucun test du lecteur Figma ou runtime, aucune donnée réelle. [Jet précédent conservé](https://github.com/mcleland147/sfia-workspace/commit/cba0b9cfee10e1bb0b9bcfc191d8795056d65604).
+
+**Gate :** derniers jets UX-01 V1.3-b1 et UX-02 V1.2-b4 PROPOSÉS ; dernières versions validées UX-01 V1.2 et UX-02 V1.1. Après validation de la navigation et du retour de succès, harmoniser les écrans dépendants, puis reprendre le détail de réservation existante. Conflit à valider ; R2/R5, paiement conditionnel et mobile restent ouverts. Cycle 04 ouvert, aucun READY ni code.
