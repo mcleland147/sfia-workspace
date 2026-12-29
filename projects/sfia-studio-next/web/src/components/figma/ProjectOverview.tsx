@@ -14,6 +14,7 @@ import {
 } from "@/domains/pilotage/cycle-objective-display";
 import type { ActivityFreshness } from "@/lib/project-projection-sync";
 import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
+import { nextEnvisagedCycleFromPilotage } from "@/domains/pilotage/next-envisaged-cycle";
 
 type ActivityBundle = {
   openSubjects: { count: number; examples: Array<{ id: string; title: string }> };
@@ -26,25 +27,18 @@ function cycleLabel(type: string): string {
   return cycleTypeSentenceLabel(type);
 }
 
-/** Next envisaged cycle label from retained/proposed forecast — never illustrative Figma copy. */
+/** Next envisaged cycle label from the shared trajectory projection. */
 function nextEnvisagedFromTrajectory(
   pilotage: PilotageProjection | null,
   iq: InitialQualificationProjection | null,
 ): string | null {
-  const cycle = pilotage?.cycle;
-  if (!cycle) return null;
-  const forecast =
-    pilotage?.trajectory.retained?.forecastSteps ??
-    pilotage?.trajectory.proposed?.forecastSteps ??
-    iq?.forecastSteps ??
-    null;
-  if (!forecast?.length) return null;
-  const matchIdx = forecast.findIndex((s) => s.cycleType === cycle.cycleType);
-  const next =
-    matchIdx >= 0
-      ? forecast.slice(matchIdx + 1).find((s) => s.cycleType !== cycle.cycleType) ??
-        forecast[matchIdx + 1]
-      : forecast.find((s) => s.cycleType !== cycle.cycleType);
+  const next = nextEnvisagedCycleFromPilotage({
+    cycleType: pilotage?.cycle?.cycleType ?? null,
+    retained: pilotage?.trajectory.retained,
+    proposed: pilotage?.trajectory.proposed,
+    initialForecast: iq?.forecastSteps ?? null,
+    closedCycles: pilotage?.closedCycles ?? null,
+  });
   if (!next) return null;
   return cycleLabel(next.cycleType);
 }
@@ -182,7 +176,9 @@ export function ProjectOverview(props: {
             </p>
             <div className="my-5 h-px shrink-0 bg-[#2b3850]" data-testid="project-overview-state-sep" />
             <p className="text-sm leading-relaxed text-[#a3b0c7]">
-              La trajectoire pourra être précisée avec Nora, sans ouverture automatique.
+              {nextEnvisaged
+                ? `Suite envisagée : ${nextEnvisaged}`
+                : "La trajectoire pourra être précisée avec Nora, sans ouverture automatique."}
             </p>
             <div className="mt-auto flex justify-end pt-4">
               <button

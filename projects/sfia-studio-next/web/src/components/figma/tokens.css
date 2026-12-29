@@ -1554,9 +1554,77 @@
 
 .fig-inspector-name {
   margin: 0;
+  min-width: 0;
   font-size: 15px;
   font-weight: 600;
   color: #f4f6fc;
+  overflow-wrap: anywhere;
+}
+.fig-inspector-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fig-inspector-cycle-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.fig-inspector-cycle-icon {
+  display: inline-flex;
+  color: #ada7ed;
+}
+.fig-inspector-cycle-icon-empty {
+  color: #9da9bb;
+}
+.fig-inspector-cycle-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f1f3fa;
+}
+.fig-inspector-cycle-empty {
+  font-size: 13px;
+  font-weight: 500;
+  color: #9da9bb;
+}
+.fig-inspector-suite-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9da9bb;
+}
+.fig-inspector-suite-label {
+  font-size: 14px;
+  font-weight: 550;
+  color: #b5aff6;
+}
+.fig-inspector-rule-compact {
+  margin: 12px 0 10px;
+}
+.fig-inspector-trajectory-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a39aef;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  text-decoration: none;
+}
+.fig-inspector-trajectory-link:hover,
+.fig-inspector-trajectory-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .fig-inspector-section {

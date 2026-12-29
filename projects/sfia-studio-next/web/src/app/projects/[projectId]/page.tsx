@@ -139,14 +139,13 @@ import {
   recentItemMetaLabel,
 } from "@/lib/project-recent-consultation";
 import { RecentItemIcon } from "@/components/figma/RecentItemIcon";
+import { CycleTypeIcon } from "@/components/figma/CycleTypeIcon";
 import {
   openPointShortTitle,
   travailAsideOpenPoints,
 } from "@/domains/preparation/project-activity-projection";
-import {
-  CYCLE_TYPE_LABELS,
-  isCycleTypeLabelKey,
-} from "@/domains/pilotage/cycle-type-labels";
+import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
+import { nextEnvisagedCycleFromPilotage } from "@/domains/pilotage/next-envisaged-cycle";
 
 type Msg = {
   id: string;
@@ -495,7 +494,6 @@ export default function ProjectPage() {
   const [journalContinuity, setJournalContinuity] = useState<"loading" | "ready" | "unavailable">(
     "loading",
   );
-  const [orientationExpanded, setOrientationExpanded] = useState(false);
   const journalReqRef = useRef(0);
   const [inspect, setInspect] = useState<Doc | null>(null);
   const [docUi, setDocUi] = useState<DocUiState>("READING");
@@ -1185,12 +1183,6 @@ export default function ProjectPage() {
       seq,
       projectIdAtStart,
     });
-  }
-
-  function cycleTypeDisplay(raw: string | null | undefined): string {
-    if (!raw) return "";
-    if (isCycleTypeLabelKey(raw)) return CYCLE_TYPE_LABELS[raw];
-    return raw.replace(/_/g, " ").toLowerCase();
   }
 
   function cycleStatusDisplay(raw: string | null | undefined): string {
@@ -4440,104 +4432,88 @@ export default function ProjectPage() {
               <p className="fig-kicker">Contexte projet</p>
               <h2 className="fig-inspector-title">En bref</h2>
               <div className="fig-inspector-rule" aria-hidden />
-              <p className="fig-inspector-name" data-testid="travail-aside-bref">
-                {projectName ?? "Projet"}
-              </p>
-              <span className="fig-tag fig-tag-ok mt-2 inline-flex">
-                {statusHint && /reprise|conservé|durable/i.test(statusHint)
-                  ? "Contexte conservé"
-                  : "Projet actif"}
-              </span>
+              <div className="fig-inspector-identity">
+                <p className="fig-inspector-name" data-testid="travail-aside-bref">
+                  {projectName ?? "Projet"}
+                </p>
+                <span className="fig-tag fig-tag-ok">
+                  {statusHint && /reprise|conservé|durable/i.test(statusHint)
+                    ? "Contexte conservé"
+                    : "Projet actif"}
+                </span>
+              </div>
               {/* MP-08 / continuity §9 — identity, cycle, trajectory only. */}
               <div
                 className="fig-inspector-card mt-3"
                 data-testid="travail-aside-cycle"
               >
-                {pilotageProjection?.cycle ? (
-                  <>
-                    <p className="fig-inspector-kicker">Cycle en cours</p>
-                    <p className="fig-inspector-card-title">
-                      {cycleTypeDisplay(String(pilotageProjection.cycle.cycleType))}
-                    </p>
-                    <span className="fig-tag fig-tag-ok mt-2 inline-flex" data-testid="travail-aside-cycle-badge">
-                      {cycleStatusDisplay(pilotageProjection.cycle.status)}
-                    </span>
-                    <div className="fig-inspector-rule mt-3" aria-hidden />
-                    {(() => {
-                      const retained = pilotageProjection.trajectory?.retained?.orientation?.trim() || "";
-                      const proposed = pilotageProjection.trajectory?.proposed?.orientation?.trim() || "";
-                      const orientation = retained || proposed;
-                      const kind = retained ? "Trajectoire retenue" : proposed ? "Trajectoire envisagée" : null;
-                      const previewLimit = 180;
-                      const long = orientation.length > previewLimit;
-                      const shown =
-                        !orientation
-                          ? null
-                          : orientationExpanded || !long
-                            ? orientation
-                            : `${orientation.slice(0, previewLimit).trim()}…`;
-                      const forecast =
-                        pilotageProjection.trajectory?.retained?.forecastSteps ??
-                        pilotageProjection.trajectory?.proposed?.forecastSteps ??
-                        null;
-                      const nextStep = forecast?.find(
-                        (step) => step.cycleType !== pilotageProjection.cycle?.cycleType,
-                      );
-                      return (
+                {(() => {
+                  const cycle = pilotageProjection?.cycle ?? null;
+                  const nextStep = nextEnvisagedCycleFromPilotage({
+                    cycleType: cycle?.cycleType ?? null,
+                    retained: pilotageProjection?.trajectory.retained,
+                    proposed: pilotageProjection?.trajectory.proposed,
+                    initialForecast: initialQualification?.forecastSteps ?? null,
+                    closedCycles: pilotageProjection?.closedCycles ?? null,
+                  });
+                  const cycleStatus = (cycle?.status ?? "").trim().toUpperCase();
+                  const cycleBadgeClass =
+                    cycleStatus === "ACTIVE"
+                      ? "fig-tag fig-tag-ok"
+                      : cycleStatus === "PAUSED" || cycleStatus === "DRAFT"
+                        ? "fig-tag fig-tag-warn"
+                        : "fig-tag fig-tag-muted";
+                  return (
+                    <>
+                      <p className="fig-inspector-kicker">Cycle en cours</p>
+                      {cycle ? (
+                        <div className="fig-inspector-cycle-row">
+                          <span className="fig-inspector-cycle-icon">
+                            <CycleTypeIcon type={cycle.cycleType} />
+                          </span>
+                          <span className="fig-inspector-cycle-name">
+                            {cycleTypeSentenceLabel(String(cycle.cycleType))}
+                          </span>
+                          <span className={cycleBadgeClass} data-testid="travail-aside-cycle-badge">
+                            {cycleStatusDisplay(cycle.status)}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="fig-inspector-cycle-row">
+                          <span className="fig-inspector-cycle-icon fig-inspector-cycle-icon-empty" aria-hidden>
+                            <CycleTypeIcon type={null} />
+                          </span>
+                          <span className="fig-inspector-cycle-empty">Aucun cycle ouvert</span>
+                        </div>
+                      )}
+                      {nextStep ? (
                         <>
-                          {kind && shown ? (
-                            <p className="fig-inspector-card-body fig-inspector-orientation">
-                              {kind} : {shown}
-                            </p>
-                          ) : (
-                            <p className="fig-inspector-card-body">
-                              Aucune orientation de trajectoire n’est encore retenue.
-                            </p>
-                          )}
-                          {retained && proposed && proposed !== retained ? (
-                            <p className="fig-inspector-card-body mt-1 fig-inspector-orientation">
-                              Trajectoire envisagée :{" "}
-                              {orientationExpanded || proposed.length <= previewLimit
-                                ? proposed
-                                : `${proposed.slice(0, previewLimit).trim()}…`}
-                            </p>
-                          ) : null}
-                          {long || (proposed.length > previewLimit && proposed !== retained) ? (
-                            <button
-                              type="button"
-                              className="fig-inspector-link mt-1"
-                              data-testid="travail-aside-orientation-toggle"
-                              onClick={() => setOrientationExpanded((v) => !v)}
-                            >
-                              {orientationExpanded ? "Réduire l’orientation" : "Lire l’orientation complète"}
-                            </button>
-                          ) : null}
-                          {nextStep ? (
-                            <p className="fig-inspector-card-body mt-1">
-                              Suite envisagée : {cycleTypeDisplay(String(nextStep.cycleType))}
-                            </p>
-                          ) : null}
+                          <div className="fig-inspector-rule fig-inspector-rule-compact" aria-hidden />
+                          <p className="fig-inspector-suite-kicker">Suite envisagée</p>
+                          <div className="fig-inspector-cycle-row">
+                            <span className="fig-inspector-cycle-icon">
+                              <CycleTypeIcon type={nextStep.cycleType} />
+                            </span>
+                            <span className="fig-inspector-suite-label">
+                              {cycleTypeSentenceLabel(String(nextStep.cycleType))}
+                            </span>
+                          </div>
                         </>
-                      );
-                    })()}
-                    <button
-                      type="button"
-                      className="fig-inspector-link mt-2"
-                      data-testid="travail-aside-open-trajectory"
-                      onClick={() => selectSurface("pilotage")}
-                    >
-                      Voir la trajectoire
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <p className="fig-inspector-kicker">Cycle en cours</p>
-                    <p className="fig-inspector-card-title">Aucun cycle ouvert</p>
-                    <p className="fig-inspector-card-body mt-1">
-                      Aucun cycle n’est ouvert pour le moment.
-                    </p>
-                  </>
-                )}
+                      ) : null}
+                      <button
+                        type="button"
+                        className="fig-inspector-trajectory-link"
+                        data-testid="travail-aside-open-trajectory"
+                        onClick={() => selectSurface("pilotage")}
+                      >
+                        Voir la trajectoire
+                        <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M2 10 10 2M4 2h6v6" />
+                        </svg>
+                      </button>
+                    </>
+                  );
+                })()}
               </div>
               <div className="fig-inspector-rule" aria-hidden />
               <p className="fig-inspector-section">Repères</p>
