@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-01 V1.3 · VALIDÉ (navigation) · 29 décembre 2026** · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-03 V0.1 · PROPOSÉ · 29 décembre 2026** · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -305,3 +305,32 @@ Version enregistrée `2438439417204801264`, « UX-02 · V1.2-b1 — confirmation
 **Preuves :** version Figma `2438460107060645058`, douze nouvelles frames 1440 × 900 en Inter, contrôles structurels (aucun bouton Aujourd’hui permanent), quatre captures vérifiées (calendriers depuis le 15 et confirmations, deux thèmes). V1.3-b1 préservée dans Git et Figma, anciens liens contrôlés inchangés. Prototype : ouvrir le calendrier depuis les deux dates, sélectionner 8/15, revenir à la date actuelle fictive via le raccourci ; deux transitions AFTER_DELAY cinq secondes vers les plannings actualisés. 22 interactions relues. Flèches jour/mois, sélecteurs mois/année, autres dates restent illustratifs ; lecteur Figma non testé, pas de runtime. Ancien flux de création non redirigé jusqu'à validation de la confirmation ; maquettes de confirmation compatibles, pas un flux applicatif complet. Aucun paiement, réservation ou notification réelle.
 
 **Gate :** UX-01 V1.3 VALIDÉ (navigation) ; UX-02 V1.1 dernière validée, V1.2-b5 dernier jet PROPOSÉ (compatibilité). Revue de la confirmation et du conflit puis harmonisation des écrans dépendants et détail de réservation existante. R2/R5, paiement conditionnel, mobile et cycle 04 restent ouverts ; aucun READY ni code.
+
+
+## UX-03 · Consulter une réservation existante — V0.1 · PROPOSÉ
+
+**Question :** quelles informations et actions doivent être accessibles au gérant ou collaborateur lorsqu'il clique sur un créneau réservé, sans quitter le planning ? Aibō a validé le choix de navigation UX-01 V1.3 et autorisé la prochaine étape (« Ok nickel, on peut passer à l'étape suivante »). Autorisation de progression uniquement : confirmation complète UX-02 V1.2-b5, durée et conflit ne sont pas déclarés validés. Ils restent ouverts à la revue.
+
+**Sources :** conception §3–5 (prix, états séparés, encaissements fractionnés, modification/annulation et droits), §6 (identification par téléphone) ; architecture DAF-03/05/06 ; UX-01 V1.3 et UX-02 V1.1 validées (panneau et identification). Socle partagé A/B, aucune nouvelle exigence commerciale. Périmètre : consultation d'un cas confirmé sans acompte, sans dérouler les actions ni élargir le cycle.
+
+| Option | Avantage | Limite |
+|---|---|---|
+| Panneau latéral sur le planning | Même contexte et convention que la création ; lecture et retour rapides | Une partie du planning est masquée ; prévoir l'adaptation mobile |
+| Page dédiée | Plus d'espace pour un historique détaillé | Navigation supplémentaire, perte du contexte pour un contrôle simple |
+
+**Recommandation proposée :** réutiliser le panneau latéral 510 px, planning visible derrière mais non actionnable, fermeture par × vers la même journée, aucun changement provoqué par la consultation. Exemple fictif en continuité du scénario de création : AF-0007, Yanis, numéro masqué, vendredi 8 janvier 2027, Terrain Pastore, 15 h–16 h, 1 h, canal téléphone, total 60 €, encaissé 0 €, reste à payer 60 €. Confirmation et règlement sont deux états indépendants ; aucun acompte requis pour cet horaire. Ne pas imposer nom de famille/e-mail absent pour la fiche téléphonique. Aucune donnée réelle.
+
+- Haut : référence, terrain, date et plage précise, statut Confirmée. Client : prénom, téléphone et canal de création ; éviter de dupliquer la fiche client et l'historique global.
+- Paiement : statut Non réglé, total, encaissé et reste à payer, action « Enregistrer un encaissement » qui ouvrira un parcours dédié. Paiements partiels et remboursements à traiter selon les états et sommes effectifs ; ne pas assimiler confirmation à paiement.
+- Pied : « Modifier la réservation » et « Annuler la réservation », accès aux parcours distincts, pas d'effet immédiat. Dans la réalisation les actions dépendent de l'état/droits/règles et de la disponibilité ; contrôles à la modification, dérogation motivée si nécessaire, motif et remboursement applicables à l'annulation, traces obligatoires selon §5. Aucun accès aux réglages commerciaux ni création de compte depuis cette consultation. Les droits du gérant et du collaborateur restent identiques pour ces opérations. Les états terminé, annulé, non honoré et paiement partiel/réglé sont à qualifier progressivement ; pas d'action d'absence immédiate pour l'exemple avant match. R2/R5 inchangées.
+
+### Maquettes Figma et preuve
+
+| État | Clair | Sombre |
+|---|---|---|
+| Planning actualisé, entrée consultation | [66:2064](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=66-2064) | [66:2458](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=66-2458) |
+| Panneau de détail | [66:2180](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=66-2180) | [66:2574](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=66-2574) |
+
+Version Figma enregistrée `2438456472463117176`, quatre nouvelles frames desktop 1440 × 900. Deux captures du détail contrôlées : lecture terrain, identité, montants, états et actions distinctes, navigation et légende conservées derrière ; composants, variables sémantiques et Inter existants réutilisés ; aucun écran aplati. Prototype : clic sur seul créneau Pastore 15 h–16 h des nouvelles frames d'entrée puis × → même planning ; quatre interactions relues. La création antérieure, les autres créneaux, boutons métier et changement de date des nouvelles frames d'entrée ne sont pas raccordés dans ce jet ; aucune modification d'un ancien frame ni effet sur données. Lecteur Figma non testé, aucun runtime, aucun paiement/notification réel. Le scénario peut être ouvert depuis les liens du tableau.
+
+**Gate :** UX-03 V0.1 PROPOSÉ, première version, aucune validation ; UX-01 V1.3 et UX-02 V1.1 dernières validées, UX-02 V1.2-b5 proposée. Examiner le contenu et l'ergonomie avec le pilote, choisir ensuite une action à détailler. Conflit de création, confirmation complète, R2/R5, paiement conditionnel, mobile et cycle 04 non clôturés. Aucun READY, aucun code. Périmètre de publication limité au projet et fichier Figma dédiés, pas de Cursor.
