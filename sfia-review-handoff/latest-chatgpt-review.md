@@ -1,5 +1,12 @@
 # Review Pack FULL — ML5 E1-D finalisation de la réserve R01
 
+Régularisation documentaire du handoff historique du 29/12/2026 04:46 CET.
+Cette régularisation joint le contenu manquant. Elle ne réécrit pas les faits connus au moment de la livraison.
+Le constat de recette pending de 04:46 est conservé. La réception Morris ultérieure est tracée dans le PV `e05a1dc888cd9a0c575e54f48a9d37b14ff23252`, hors de ce pack historique.
+Handoff incomplet d'origine : commit `1f420f0e7fedd85b2b112ca901db9babf61bc61a`, blob `54bf14c928c19e69eb1b98751bd8c680e44c144a`.
+Sources de régularisation : commit technique `9e6a5106aa95b07b13f30e6e4b5c6977ea455837` ; commit documentaire `c8561f1deb51f989d0dc569f7771d3b67fcf43f1`.
+
+
 Date : 2026-12-29 04:46 CET
 Cycle : 08 Delivery / Critical / RUN
 Macro-lot : ML5 / E1-D
@@ -466,13 +473,155 @@ describe("E1-D R01 decision statement integrity", () => {
 });
 ```
 
-## 7. Diff utile — service.ts
+## 7. Diff utile intégral — service.ts
 
-Voir commit `9e6a5106a`. Points clés :
-- import `RECORD_DECISION_PERSIST_MAX`
-- helpers `classifiedCommandStatement` / `officialDecisionStatementTooLong`
-- refus avant construction de commande
-- suppression des `slice(0, 2000)` sur RECORD/REVISE
+Source Git : commit `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`.
+
+```diff
+diff --git a/projects/sfia-studio-next/web/src/domains/pilotage/service.ts b/projects/sfia-studio-next/web/src/domains/pilotage/service.ts
+index 0b6f37056..9a95a7cf5 100644
+--- a/projects/sfia-studio-next/web/src/domains/pilotage/service.ts
++++ b/projects/sfia-studio-next/web/src/domains/pilotage/service.ts
+@@ -20,6 +20,7 @@ import {
+   insertRestriction,
+   liftRestrictionRow,
+   markDecisionState,
++  RECORD_DECISION_PERSIST_MAX,
+ } from "@/domains/decisions/service";
+ import { isCycleType, resolveForOpen, resolvePinnedCki, type CycleType } from "@/domains/pilotage/cki-resolve";
+ import { loadCkiEditorialForPin } from "@/domains/pilotage/cki-editorial";
+@@ -430,6 +431,24 @@ function userMessageAuthorizes(message: {
+   );
+ }
+
++const D6_STATEMENT_UNBOUNDED =
++  "Énoncé de décision trop long pour être enregistré sans le tronquer.";
++
++function isOfficialDecisionOperation(operation: string | null | undefined): boolean {
++  return operation === "RECORD_DECISION" || operation === "REVISE_DECISION";
++}
++
++/** Official D6 statements are kept intact. Other operations keep the historical 500 bound. */
++function classifiedCommandStatement(operation: string, raw: string): string {
++  const trimmed = raw.trim();
++  if (isOfficialDecisionOperation(operation)) return trimmed;
++  return trimmed.slice(0, 500);
++}
++
++function officialDecisionStatementTooLong(operation: string, raw: string | null | undefined): boolean {
++  return isOfficialDecisionOperation(operation) && (raw ?? "").trim().length > RECORD_DECISION_PERSIST_MAX;
++}
++
+ function fromClearIntent(
+   sourceKind: SourceKind,
+   sourceRef: string,
+@@ -454,6 +473,18 @@ function fromClearIntent(
+       sourceActionKey: "REJECT|AMBIGUOUS|revise-target",
+     };
+   }
++  const officialRaw =
++    qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
++      ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
++      : "";
++  if (officialDecisionStatementTooLong(qualified.operation, officialRaw)) {
++    return {
++      ok: false,
++      reasonCode: "INVALID",
++      reason: D6_STATEMENT_UNBOUNDED,
++      sourceActionKey: "REJECT|INVALID|statement-unbounded",
++    };
++  }
+   // USER_MESSAGE: restrictionId may be server-resolved by applyConversationalAuthority
+   // from durable restrictionKindHint / restrictionTargetRefHint (never from raw client HTTP).
+   const durableLiftRestrictionId =
+@@ -485,20 +516,14 @@ function fromClearIntent(
+     targetRef: fromDurable
+       ? (qualified.restrictionTargetRefHint ?? "").trim()
+       : ((body.targetRef ?? "*").trim() || "*"),
+-    statement: (
++    statement: classifiedCommandStatement(
++      qualified.operation,
+       qualified.operation === "OPEN_CYCLE" || qualified.operation === "TRANSITION_CYCLE"
+         ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
+         : qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
+           ? (qualified.statement ?? (!fromDurable ? body.statement : undefined) ?? "")
+-          : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? "")
+-    )
+-      .trim()
+-      .slice(
+-        0,
+-        qualified.operation === "RECORD_DECISION" || qualified.operation === "REVISE_DECISION"
+-          ? 2000
+-          : 500,
+-      ),
++          : (qualified.statement ?? qualified.objective ?? (!fromDurable ? body.statement : undefined) ?? ""),
++    ),
+     expressionAnchor: body.expressionAnchor ?? null,
+     balanceNote: fromDurable ? "" : (body.balanceNote ?? "").trim(),
+     actInstanceId: (body.actInstanceId ?? "").trim() || sourceRef,
+@@ -968,6 +993,14 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
+   if (operation === "REVISE_DECISION" && (!body.decisionId || !body.statement?.trim())) {
+     return { ok: false, reasonCode: "INVALID", reason: "Décision et énoncé de révision requis", sourceActionKey: "REJECT|INVALID|revise" };
+   }
++  if (officialDecisionStatementTooLong(operation, body.statement)) {
++    return {
++      ok: false,
++      reasonCode: "INVALID",
++      reason: D6_STATEMENT_UNBOUNDED,
++      sourceActionKey: "REJECT|INVALID|statement-unbounded",
++    };
++  }
+
+   const command: ClassifiedCommand = {
+     operation,
+@@ -985,11 +1018,12 @@ async function classifyCommand(tx: DbTx, input: ClientEnvelope): Promise<Classif
+     restrictionId: body.restrictionId ?? null,
+     targetKind: (body.targetKind ?? "") as RestrictionTargetKind | "",
+     targetRef: (body.targetRef ?? "*").trim() || "*",
+-    statement: (
++    statement: classifiedCommandStatement(
++      operation,
+       operation === "OPEN_CYCLE" || operation === "TRANSITION_CYCLE"
+         ? (body.statement ?? "")
+-        : (body.statement ?? body.objective ?? body.orientation ?? "")
+-    ).trim().slice(0, operation === "RECORD_DECISION" || operation === "REVISE_DECISION" ? 2000 : 500),
++        : (body.statement ?? body.objective ?? body.orientation ?? ""),
++    ),
+     expressionAnchor: null,
+     balanceNote: (body.balanceNote ?? "").trim(),
+     actInstanceId: (body.actInstanceId ?? "").trim(),
+```
+
+## 7b. Diff complet utile — test unitaire
+
+```diff
+diff --git a/projects/sfia-studio-next/web/tests/unit/e1-d-integrity.test.ts b/projects/sfia-studio-next/web/tests/unit/e1-d-integrity.test.ts
+index 674b5169e..e88774988 100644
+--- a/projects/sfia-studio-next/web/tests/unit/e1-d-integrity.test.ts
++++ b/projects/sfia-studio-next/web/tests/unit/e1-d-integrity.test.ts
+@@ -7,6 +7,7 @@ import {
+ import { currentTurnAttestedReads } from "@/domains/conversation/investigation-state";
+ import { composeDecisionChoiceText } from "@/domains/knowledge/journal-editorial";
+ import { sasPreviewOpenStatements } from "@/domains/preparation/projection";
++import { RECORD_DECISION_PERSIST_MAX } from "@/domains/decisions/service";
+
+ const LONG_DECISION =
+   "Pour le pilote de Lille, les anciens postes seront conservés et leurs configurations sauvegardées avant le déploiement. En cas d’incident bloquant empêchant un utilisateur de travailler, le responsable support décidera du retour arrière. Celui-ci consistera à remettre en service l’ancien poste, restaurer les applications et les données professionnelles, puis vérifier la reprise effective de l’activité. Le responsable support validera également les résultats du pilote après cinq jours ouvrés d’observation.";
+@@ -29,6 +30,13 @@ describe("E1-D integrity of decisions, open points and current-turn reads", () =
+     );
+   });
+
++  it("keeps an official statement of exactly 2000 characters intact", () => {
++    const exact = `D${"x".repeat(RECORD_DECISION_PERSIST_MAX - 1)}`;
++    expect(exact.length).toBe(RECORD_DECISION_PERSIST_MAX);
++    expect(durableHumanDecisionStatement("RECORD_DECISION", exact)).toBe(exact);
++    expect(durableHumanDecisionStatement("REVISE_DECISION", exact)).toBe(exact);
++  });
++
+   it("stores a complete open point longer than the former 280-character write compact", () => {
+     expect(LONG_OPEN_POINT.length).toBeGreaterThan(280);
+     const stored = durableOpenPointStatement(LONG_OPEN_POINT);
+```
 
 ## 8. Matrice des validations
 
@@ -553,3 +702,60 @@ branche : `sfia/review-handoff`
 fichier : `sfia-review-handoff/latest-chatgpt-review.md`
 
 ChatGPT doit vérifier sa cohérence avec le rapport Cursor, notamment le cycle, la branche projet, le HEAD, la base main, les sources, les validations, les identités runtime et le verdict.
+
+## 15. Contenu complet du manifeste de livraison créé
+
+`projects/sfia-studio-next/exploitation/manifestes/ml5-e1d-r01-delivery-manifest-20261229.md`
+
+```md
+# Manifeste ENV-01 — ML5 E1-D R01 — 2026-12-29
+
+`delivery_id`: ML5-E1D-R01-20261229
+
+| Champ | DEV | RECETTE |
+| --- | --- | --- |
+| URL | http://127.0.0.1:3100 | http://127.0.0.1:3200 |
+| lane | DEV | RECETTE |
+| SHA de construction | `9e6a5106aa95b07b13f30e6e4b5c6977ea455837` | idem |
+| `web_tree` | `f5c9649a0f5e0d42e756be0870db3e3f6e927b96` | idem |
+| `build_id` | `_N5nSLjJ_T9MSB80WHBDR` | `vL9pdzaXZz1lVERHc_YO2` |
+| Worktree | `/Users/morris/Projects/sfia-wt-next-ml5-e1-a` | `/Users/morris/Projects/sfia-wt-recette-9e6a5106a` |
+| Base | DEV :5433 | `sfia_next_recette_ml4` :5434 |
+| Schéma | 035 | 035 |
+| Modes | Nora LIVE | Nora LIVE / Git REAL / Cursor LIVE selon lane RECETTE |
+| Version package | `0.0.0-dev` | `0.0.0-dev` |
+
+Sauvegarde : `/Users/morris/Projects/sfia-recette-backups/recette-pre-ml5-e1d-r01-20261229T034434Z.dump`
+SHA-256 : `714e07497ffca35186cb496badd04db384d09d9d1a7e04183d1b89252d2a2614`
+Restore isolé `postgres:16` : compteurs 39/210/10/1336. Trois GRANT vers des rôles absents de l'instance isolée, données restaurées.
+Rollback runtime : worktree `sfia-wt-recette-bae2badf4`, SHA `bae2badf41c86cb8731d3a874b501e0442c497b0`, build `lac5Z0X-2Eu1z4WvOhgtm`.
+Compteurs avant/après cutover : 39 projets / 210 préparations / 10 sources / 1336 messages.
+Smoke RECETTE : `/login` 200. Aucun tour métier sur les projets Morris.
+Réserve cookies same-host portée, non aggravée.
+E1 NOT ACCEPTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+```
+
+## 16. Sections documentaires modifiées au commit `c8561f1d`
+
+### as-built
+- Finalisation R01 : les chemins conversationnel et `EXPLICIT_INTERACTION` ne coupent plus l'énoncé officiel à 2 000 caractères. Un dépassement est refusé avant toute écriture.
+
+### contrat Nora
+- Finalisation R01 : le chemin structuré `EXPLICIT_INTERACTION` refuse aussi un énoncé officiel au-delà de 2 000 caractères, sans troncature préalable.
+
+### delivery-history — état courant au moment de la livraison
+MACRO-LOT E1 NOT ACCEPTED. Candidat E1-D R01 `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`. DEV build `_N5nSLjJ_T9MSB80WHBDR`. RECETTE build `vL9pdzaXZz1lVERHc_YO2`. Recette métier Morris pending.
+
+### roadmap — checkpoint R01 au moment de la livraison
+**E1-D R01 CANDIDAT LIVRÉ — E1 NON ACCEPTÉ.** Recette métier Morris pending. E1 NOT ACCEPTED.
+
+### preuves E1-D — section R01
+Voir `validation-qualite/e1-d-preuves-20261229.md` section « Finalisation R01 — 29/12/2026 ». LIVE DEV : refus 2003, décision 535, révision 592. Intégration PG 7/7.
+
+## 17. Sources Git de régularisation
+
+- `9e6a5106aa95b07b13f30e6e4b5c6977ea455837` — `fix(next): enforce decision statement integrity across command paths`
+- `c8561f1deb51f989d0dc569f7771d3b67fcf43f1` — `docs(next): record final E1-D corrective delivery and evidence`
+- Test d'intégration blob candidat : `6cd085b1cf84ed2e3fe078a769540b893ec80d3d`
+
+Le verdict historique de 04:46 reste : READY FOR MORRIS FINAL RECETTE ACCEPTANCE — E1-D FINAL CORRECTIVE CANDIDATE PUBLISHED AND DEPLOYED. MORRIS ACCEPTANCE PENDING à cette heure.
