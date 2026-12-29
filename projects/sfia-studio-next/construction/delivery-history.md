@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 29/12/2026 — convergence E1-D intégrité, continuité et restitutions
+## ÉTAT COURANT — 29/12/2026 — finalisation E1-D R01 intégrité de l'énoncé D6
+
+MACRO-LOT E1 NOT ACCEPTED. Candidat E1-D R01 `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`. DEV `http://127.0.0.1:3100` build `_N5nSLjJ_T9MSB80WHBDR`. RECETTE `http://127.0.0.1:3200` build `vL9pdzaXZz1lVERHc_YO2`, worktree `sfia-wt-recette-9e6a5106a`. Schéma 035. Compteurs RECETTE 39/210/10/1336 conservés. Sauvegarde `recette-pre-ml5-e1d-r01-20261229T034434Z.dump` SHA-256 `714e07497ffca35186cb496badd04db384d09d9d1a7e04183d1b89252d2a2614`, restore isolé vérifié. CI 66/66, navigateur 13/13. LIVE DEV : refus explicite au-delà de 2 000 caractères, décision 535 et révision 592 conservées intégralement. Recette métier Morris pending. Les décisions historiques Morris coupées n'ont pas été reconstruites. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 29/12/2026 — convergence E1-D intégrité, continuité et restitutions
 
 MACRO-LOT E1 NOT ACCEPTED. Candidat E1-D `bae2badf41c86cb8731d3a874b501e0442c497b0`, arbre web `f56a0118221482c98668122a1e693ee48ab7da3f`. DEV `http://127.0.0.1:3100` build `VJGDkaAfvCTFIzZyIVFlT`. RECETTE `http://127.0.0.1:3200` build `lac5Z0X-2Eu1z4WvOhgtm`, worktree `sfia-wt-recette-bae2badf4`. Schéma 035. Compteurs RECETTE 39/210/10/1336 conservés. Sauvegarde `recette-pre-ml5-e1d-20261229T032226Z.dump` SHA-256 `8bceebe4260c3cef7ab8b403565f1c553e8ecbaaff62df50be75956f256f0f22`, restore isolé vérifié. CI 66/66, navigateur 13/13. LIVE DEV isolé : décision révisée 533 caractères, reconfirmation sans doublon, point ouvert complet, synthèse parent consolidée, recherche Microsoft honnête. Recette métier Morris pending. Les décisions et points ouverts historiques Morris coupés n'ont pas été reconstruits. E2 NOT STARTED. NO RELEASE. NOT ADOPTED.
 

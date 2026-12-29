@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 29/12/2026 — candidat E1-D livré DEV et RECETTE
+## Checkpoint courant sur branche candidate — 29/12/2026 — finalisation E1-D R01 livrée DEV et RECETTE
+
+**E1-D R01 CANDIDAT LIVRÉ — E1 NON ACCEPTÉ.** SHA de construction `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`. DEV build `_N5nSLjJ_T9MSB80WHBDR`. RECETTE build `vL9pdzaXZz1lVERHc_YO2`, worktree `sfia-wt-recette-9e6a5106a`. Le chemin structuré ne coupe plus un énoncé D6 à 2 000 caractères ; un dépassement est refusé sans écriture. LIVE DEV : refus 2 003 caractères, décision 535 caractères intégrale, révision conversationnelle 592 caractères affichée dans le Journal. Recette métier Morris pending. Pas de promotion ni ouverture E2. E1 NOT ACCEPTED. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## Checkpoint précédent sur branche candidate — 29/12/2026 — candidat E1-D livré DEV et RECETTE
 
 **E1-D CANDIDAT LIVRÉ — E1 NON ACCEPTÉ.** SHA de construction `bae2badf41c86cb8731d3a874b501e0442c497b0`, arbre web `f56a0118221482c98668122a1e693ee48ab7da3f`. DEV build `VJGDkaAfvCTFIzZyIVFlT`. RECETTE build `lac5Z0X-2Eu1z4WvOhgtm`, worktree `sfia-wt-recette-bae2badf4`. Causes RECETTE lues sans mutation : persistance D6 encore coupée à 500 caractères ; compactage d'écriture des points ouverts à 280 ; synthèse parent absente du listing de contexte ; lectures web de ce tour non attestées à la restitution ; aperçu SAS limité aux clarifications D2. LIVE DEV isolé : décision révisée de 533 caractères affichée intégralement, point ouvert de 321 caractères, synthèse parent conservant les faits encore valides, recherche Microsoft avec distinction lecture/découverte. Recette métier Morris pending. Pas de promotion ni ouverture E2. E1 NOT ACCEPTED. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
