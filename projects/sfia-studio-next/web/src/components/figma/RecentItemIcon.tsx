@@ -24,6 +24,7 @@ export function RecentItemIcon({ kind }: { kind: ProjectRecentItemKind }) {
         </svg>
       );
     case "document_nora":
+    case "imported_source":
       return (
         <svg {...COMMON}>
           <path d="M7 3h7l5 5v13H7z" />

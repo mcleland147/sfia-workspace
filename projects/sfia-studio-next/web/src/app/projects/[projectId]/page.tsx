@@ -134,6 +134,7 @@ import {
 import {
   recentItemFromAttemptConsultation,
   recentItemFromDocumentConsultation,
+  recentItemFromImportedSourceConsultation,
   recentItemFromTurnReference,
   recentItemMetaLabel,
 } from "@/lib/project-recent-consultation";
@@ -365,7 +366,8 @@ export default function ProjectPage() {
     ready: boolean;
     repositoryIds: string[];
     attemptIds: string[];
-  }>({ ready: false, repositoryIds: [], attemptIds: [] });
+    importedSourceIds: string[];
+  }>({ ready: false, repositoryIds: [], attemptIds: [], importedSourceIds: [] });
   const [surface, setSurface] = useState<Surface>(() => parseSurface(searchParams.get("surface")) ?? "travail");
   const [executionInspecting, setExecutionInspecting] = useState(false);
   const [executionInstruction, setExecutionInstruction] = useState(false);
@@ -493,6 +495,7 @@ export default function ProjectPage() {
   const [journalContinuity, setJournalContinuity] = useState<"loading" | "ready" | "unavailable">(
     "loading",
   );
+  const [orientationExpanded, setOrientationExpanded] = useState(false);
   const journalReqRef = useRef(0);
   const [inspect, setInspect] = useState<Doc | null>(null);
   const [docUi, setDocUi] = useState<DocUiState>("READING");
@@ -617,6 +620,7 @@ export default function ProjectPage() {
         documentIds: docIds,
         repositoryIds: new Set(recentAccessLists.repositoryIds),
         attemptIds: new Set(recentAccessLists.attemptIds),
+        importedSourceIds: new Set(recentAccessLists.importedSourceIds),
         accessListsReady: recentAccessLists.ready,
       }),
     );
@@ -630,18 +634,22 @@ export default function ProjectPage() {
 
   useEffect(() => {
     if (projectLoadState !== "ready" || !params.projectId) {
-      setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [] });
+      setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [], importedSourceIds: [] });
       return;
     }
     let cancelled = false;
     void (async () => {
       try {
-        const [linksRes, attemptsRes] = await Promise.all([
+        const [linksRes, attemptsRes, sourcesRes] = await Promise.all([
           fetch(`/api/projects/${params.projectId}/git/links`),
           fetch(`/api/projects/${params.projectId}/realization/attempts`),
+          preparationId
+            ? fetch(`/api/preparations/${preparationId}/imported-sources`)
+            : Promise.resolve(null),
         ]);
         const repoIds: string[] = [];
         const attemptIds: string[] = [];
+        const importedSourceIds: string[] = [];
         if (linksRes.ok) {
           const lj = (await linksRes.json()) as {
             links?: Array<{ repositoryId?: string }>;
@@ -660,24 +668,32 @@ export default function ProjectPage() {
             if (id) attemptIds.push(id);
           }
         }
+        if (sourcesRes && sourcesRes.ok) {
+          const sj = (await sourcesRes.json()) as { sources?: Array<{ id?: string }> };
+          for (const source of sj.sources ?? []) {
+            const id = source.id?.trim();
+            if (id) importedSourceIds.push(id);
+          }
+        }
         if (!cancelled) {
           // Lists ready even if empty — empty means no authorized exposure, not "allow all".
           setRecentAccessLists({
             ready: true,
             repositoryIds: repoIds,
             attemptIds,
+            importedSourceIds,
           });
         }
       } catch {
         if (!cancelled) {
-          setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [] });
+          setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [], importedSourceIds: [] });
         }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [projectLoadState, params.projectId]);
+  }, [projectLoadState, params.projectId, preparationId]);
 
   useEffect(() => {
     if (surface !== "travail") return;
@@ -4240,7 +4256,8 @@ export default function ProjectPage() {
           initialQualification={initialQualification}
           activity={projectActivity}
           activityFreshness={activityFreshness}
-          noraDocumentCount={documents.length}
+          journalDecisions={journalDecisions}
+          journalReady={journalContinuity === "ready"}
           onOpenTravail={() => selectSurface("travail")}
           onOpenTrajectoire={() => selectSurface("pilotage")}
         />
@@ -4436,31 +4453,91 @@ export default function ProjectPage() {
                 className="fig-inspector-card mt-3"
                 data-testid="travail-aside-cycle"
               >
-                <p className="fig-inspector-card-title">Cycle et trajectoire</p>
-                <p className="fig-inspector-card-body">
-                  {pilotageProjection?.cycle
-                    ? `Cycle en cours : ${cycleTypeDisplay(String(pilotageProjection.cycle.cycleType))}`
-                    : "Aucun cycle ouvert pour le moment."}
-                </p>
                 {pilotageProjection?.cycle ? (
-                  <p className="fig-inspector-card-body mt-1">
-                    État : {cycleStatusDisplay(pilotageProjection.cycle.status)}
-                  </p>
-                ) : null}
-                {pilotageProjection?.trajectory?.retained?.orientation?.trim() ? (
-                  <p className="fig-inspector-card-body mt-1 fig-inspector-orientation">
-                    Trajectoire retenue :{" "}
-                    {pilotageProjection.trajectory.retained.orientation}
-                  </p>
-                ) : null}
-                {pilotageProjection?.trajectory?.proposed?.orientation?.trim() &&
-                pilotageProjection.trajectory.proposed.orientation.trim() !==
-                  pilotageProjection.trajectory.retained?.orientation?.trim() ? (
-                  <p className="fig-inspector-card-body mt-1 fig-inspector-orientation">
-                    Trajectoire envisagée :{" "}
-                    {pilotageProjection.trajectory.proposed.orientation}
-                  </p>
-                ) : null}
+                  <>
+                    <p className="fig-inspector-kicker">Cycle en cours</p>
+                    <p className="fig-inspector-card-title">
+                      {cycleTypeDisplay(String(pilotageProjection.cycle.cycleType))}
+                    </p>
+                    <span className="fig-tag fig-tag-ok mt-2 inline-flex" data-testid="travail-aside-cycle-badge">
+                      {cycleStatusDisplay(pilotageProjection.cycle.status)}
+                    </span>
+                    <div className="fig-inspector-rule mt-3" aria-hidden />
+                    {(() => {
+                      const retained = pilotageProjection.trajectory?.retained?.orientation?.trim() || "";
+                      const proposed = pilotageProjection.trajectory?.proposed?.orientation?.trim() || "";
+                      const orientation = retained || proposed;
+                      const kind = retained ? "Trajectoire retenue" : proposed ? "Trajectoire envisagée" : null;
+                      const previewLimit = 180;
+                      const long = orientation.length > previewLimit;
+                      const shown =
+                        !orientation
+                          ? null
+                          : orientationExpanded || !long
+                            ? orientation
+                            : `${orientation.slice(0, previewLimit).trim()}…`;
+                      const forecast =
+                        pilotageProjection.trajectory?.retained?.forecastSteps ??
+                        pilotageProjection.trajectory?.proposed?.forecastSteps ??
+                        null;
+                      const nextStep = forecast?.find(
+                        (step) => step.cycleType !== pilotageProjection.cycle?.cycleType,
+                      );
+                      return (
+                        <>
+                          {kind && shown ? (
+                            <p className="fig-inspector-card-body fig-inspector-orientation">
+                              {kind} : {shown}
+                            </p>
+                          ) : (
+                            <p className="fig-inspector-card-body">
+                              Aucune orientation de trajectoire n’est encore retenue.
+                            </p>
+                          )}
+                          {retained && proposed && proposed !== retained ? (
+                            <p className="fig-inspector-card-body mt-1 fig-inspector-orientation">
+                              Trajectoire envisagée :{" "}
+                              {orientationExpanded || proposed.length <= previewLimit
+                                ? proposed
+                                : `${proposed.slice(0, previewLimit).trim()}…`}
+                            </p>
+                          ) : null}
+                          {long || (proposed.length > previewLimit && proposed !== retained) ? (
+                            <button
+                              type="button"
+                              className="fig-inspector-link mt-1"
+                              data-testid="travail-aside-orientation-toggle"
+                              onClick={() => setOrientationExpanded((v) => !v)}
+                            >
+                              {orientationExpanded ? "Réduire l’orientation" : "Lire l’orientation complète"}
+                            </button>
+                          ) : null}
+                          {nextStep ? (
+                            <p className="fig-inspector-card-body mt-1">
+                              Suite envisagée : {cycleTypeDisplay(String(nextStep.cycleType))}
+                            </p>
+                          ) : null}
+                        </>
+                      );
+                    })()}
+                    <button
+                      type="button"
+                      className="fig-inspector-link mt-2"
+                      data-testid="travail-aside-open-trajectory"
+                      onClick={() => selectSurface("pilotage")}
+                    >
+                      Voir la trajectoire
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="fig-inspector-kicker">Cycle en cours</p>
+                    <p className="fig-inspector-card-title">Aucun cycle ouvert</p>
+                    <p className="fig-inspector-card-body mt-1">
+                      Aucun cycle n’est ouvert pour le moment.
+                    </p>
+                  </>
+                )}
               </div>
               <div className="fig-inspector-rule" aria-hidden />
               <p className="fig-inspector-section">Repères</p>
@@ -4476,6 +4553,8 @@ export default function ProjectPage() {
                       const kindLabel =
                         item.kind === "document_nora"
                           ? "Document Nora"
+                          : item.kind === "imported_source"
+                            ? "Source importée"
                           : item.kind === "file_git"
                             ? "Fichier Git"
                             : item.kind === "document_git"
@@ -4527,6 +4606,16 @@ export default function ProjectPage() {
                                 seq,
                                 projectIdAtStart,
                               });
+                              return;
+                            }
+                            if (item.kind === "imported_source") {
+                              const sourceId = item.sourceId ?? item.id.replace(/^src:/, "").replace(/:sha:.*$/, "");
+                              if (!sourceId) return;
+                              selectSurface("document");
+                              router.replace(
+                                `/projects/${params.projectId}?surface=document&importedSource=${encodeURIComponent(sourceId)}`,
+                                { scroll: false },
+                              );
                               return;
                             }
                             if (item.kind === "file_git" || item.kind === "document_git") {
@@ -4714,6 +4803,15 @@ export default function ProjectPage() {
       {surface === "document" && docView === "library" ? (
         <LibraryTabs
           preparationId={preparationId}
+          onPilotConsulted={(source) => {
+            notePilotConsultation(
+              recentItemFromImportedSourceConsultation({
+                sourceId: source.sourceId,
+                title: source.filename,
+                contentSha256: source.contentSha256 ?? null,
+              }),
+            );
+          }}
           onExchangeWithNora={(source) => {
             if (!preparationId) return;
             offerReferencedImportedSource(preparationId, source);

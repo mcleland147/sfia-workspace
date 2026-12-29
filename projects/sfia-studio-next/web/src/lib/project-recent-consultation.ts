@@ -21,6 +21,8 @@ export function recentItemGlyph(kind: ProjectRecentItemKind): string {
   switch (kind) {
     case "document_nora":
       return "document";
+    case "imported_source":
+      return "imported";
     case "document_git":
       return "git-document";
     case "file_git":
@@ -68,7 +70,7 @@ export function recentItemFromDocumentConsultation(
   return {
     id: rev ? `doc:${documentId}:rev:${rev}` : `doc:${documentId}`,
     kind: "document_nora",
-    title: title.slice(0, 160),
+    title: title.trim(),
     refLabel: displayableRecentRef(refLabel),
     documentId,
     revisionId: rev,
@@ -96,7 +98,7 @@ export function recentItemFromGitConsultation(input: {
   return {
     id: `git:${input.repositoryId}:${input.path}@${input.ref}`,
     kind: (isPdf ? "document_git" : "file_git") as ProjectRecentItemKind,
-    title: input.title.slice(0, 160),
+    title: input.title.trim(),
     refLabel: input.commit?.trim()
       ? `commit ${input.commit.trim().slice(0, 12)}`
       : `réf. ${input.ref}`.slice(0, 40),
@@ -126,10 +128,26 @@ export function recentItemFromAttemptConsultation(input: {
       ? `${input.kind}:${input.attemptId}:${resource}`
       : `${input.kind}:${input.attemptId}`,
     kind: input.kind,
-    title: input.title.slice(0, 160),
+    title: input.title.trim(),
     refLabel: input.refLabel ?? null,
     attemptId: input.attemptId,
     resultId: input.resultId ?? null,
+  };
+}
+
+export function recentItemFromImportedSourceConsultation(input: {
+  sourceId: string;
+  title: string;
+  contentSha256?: string | null;
+}): Pick<ProjectRecentItem, "id" | "kind" | "title" | "refLabel" | "sourceId" | "contentSha256"> {
+  const sha = input.contentSha256?.trim() || null;
+  return {
+    id: sha ? `src:${input.sourceId}:sha:${sha}` : `src:${input.sourceId}`,
+    kind: "imported_source",
+    title: input.title.trim(),
+    refLabel: sha ? `empreinte ${sha.slice(0, 12)}` : null,
+    sourceId: input.sourceId,
+    contentSha256: sha,
   };
 }
 

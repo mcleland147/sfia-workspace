@@ -9,6 +9,7 @@ import {
   decisionKindDisplayLabel,
   decisionDisplayedTitle,
   decisionMatchesJournalSearch,
+  decisionStateFilterLabel,
   parseDecisionEditorial,
   decisionListMetaLabel,
   decisionPresentation,
@@ -746,7 +747,7 @@ export function ProjectJournal(props: {
                 <option value="all">Tous les états</option>
                 {decisionStateOptions.map((badge) => (
                   <option key={badge} value={badge}>
-                    {badge}
+                    {decisionStateFilterLabel(badge)}
                   </option>
                 ))}
               </select>

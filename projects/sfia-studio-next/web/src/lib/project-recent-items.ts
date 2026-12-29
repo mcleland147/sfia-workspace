@@ -9,6 +9,7 @@
 
 export type ProjectRecentItemKind =
   | "document_nora"
+  | "imported_source"
   | "file_git"
   | "document_git"
   | "execution"
@@ -33,6 +34,8 @@ export type ProjectRecentItem = {
   commit?: string | null;
   attemptId?: string | null;
   resultId?: string | null;
+  sourceId?: string | null;
+  contentSha256?: string | null;
 };
 
 const STORAGE_PREFIX = "sfia.projectRecent.v1:";
@@ -94,7 +97,7 @@ export function recordProjectRecentItem(input: {
   const nextItem: ProjectRecentItem = {
     id: input.item.id,
     kind: input.item.kind,
-    title: input.item.title.slice(0, 160),
+    title: input.item.title.trim(),
     href: input.item.href ?? null,
     refLabel: input.item.refLabel ?? null,
     consultedAtMs: input.item.consultedAtMs ?? Date.now(),
@@ -106,6 +109,8 @@ export function recordProjectRecentItem(input: {
     commit: input.item.commit ?? null,
     attemptId: input.item.attemptId ?? null,
     resultId: input.item.resultId ?? null,
+    sourceId: input.item.sourceId ?? null,
+    contentSha256: input.item.contentSha256 ?? null,
   };
   const existing = readProjectRecentItems(input.pilotId, input.projectId);
   const merged = mergeProjectRecentItems(existing, nextItem);
@@ -140,6 +145,8 @@ export type ProjectRecentExposureAllowlist = {
   repositoryIds: ReadonlySet<string>;
   /** Realization attempt ids owned by this pilot/project. */
   attemptIds: ReadonlySet<string>;
+  /** Imported source ids visible to the pilot for this project/preparation. */
+  importedSourceIds?: ReadonlySet<string>;
   /**
    * When false, allowlists for git/attempts are not yet known → hide those kinds.
    * Documents still use documentIds once loadReady.
@@ -162,6 +169,10 @@ export function filterProjectRecentItemsForExposure(
         item.documentId ??
         item.id.replace(/^doc:/, "").replace(/:rev:.*$/, "");
       return Boolean(id) && allow.documentIds.has(id);
+    }
+    if (item.kind === "imported_source") {
+      const id = item.sourceId?.trim() || item.id.replace(/^src:/, "").replace(/:sha:.*$/, "");
+      return Boolean(id) && Boolean(allow.importedSourceIds?.has(id));
     }
     if (!allow.accessListsReady) return false;
     if (item.kind === "file_git" || item.kind === "document_git") {

@@ -13,6 +13,11 @@ export function LibraryTabs(props: {
     contentSha256: string;
     family?: string;
   }) => void;
+  onPilotConsulted?: (source: {
+    sourceId: string;
+    filename: string;
+    contentSha256?: string | null;
+  }) => void;
 }) {
   const params = useSearchParams();
   const requestedSource = params.get("importedSource");
@@ -48,6 +53,7 @@ export function LibraryTabs(props: {
           preparationId={props.preparationId}
           initialSourceId={initialSourceId}
           onExchangeWithNora={props.onExchangeWithNora}
+          onPilotConsulted={props.onPilotConsulted}
         />
       ) : null}
     </div>

@@ -1600,6 +1600,14 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.fig-inspector-kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7477ed;
+}
 
 .fig-inspector-links {
   display: flex;

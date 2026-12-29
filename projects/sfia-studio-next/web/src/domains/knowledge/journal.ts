@@ -32,8 +32,7 @@ import {
   type ExtendedProvenance,
 } from "@/domains/knowledge/journal-cognition";
 import {
-  decisionDisplayedTitle,
-  decisionMatchesJournalSearch,
+  decisionJournalSearchHit,
   linkExecutionContract,
 } from "@/domains/knowledge/journal-editorial";
 import { buildSupersededDecisionIds } from "@/domains/preparation/project-activity-projection";
@@ -1109,7 +1108,7 @@ export async function searchJournalDecisions(
     kind: string;
     state: string;
     statement: string;
-    matchKind: "statement" | "explanation";
+    matchKind: "title" | "summary" | "statement" | "explanation";
     snippet: string;
     explanationStale?: boolean;
   };
@@ -1128,19 +1127,15 @@ export async function searchJournalDecisions(
       publicationDocumentTitle: publicationTitles.get(attemptId) ?? null,
       explanationMarkdown,
     };
-    if (!decisionMatchesJournalSearch(matchInput, q)) continue;
-    const title = decisionDisplayedTitle(matchInput);
-    const statementHit = decisionMatchesJournalSearch(
-      { ...matchInput, explanationMarkdown: null, contractTitle: null, publicationDocumentTitle: null },
-      q,
-    );
+    const hit = decisionJournalSearchHit(matchInput, q);
+    if (!hit) continue;
     results.push({
       decisionId: d.id,
       kind: d.kind,
       state: d.state,
       statement: d.statement,
-      matchKind: statementHit ? "statement" : "explanation",
-      snippet: (title || d.statement).slice(0, 280),
+      matchKind: hit.matchKind,
+      snippet: hit.snippet,
       explanationStale: expl.status === "AVAILABLE" ? expl.explanation?.potentiallyStale : undefined,
     });
     if (results.length >= limit) break;

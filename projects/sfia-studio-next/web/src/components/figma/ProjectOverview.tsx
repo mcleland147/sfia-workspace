@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  HISTORICAL_DECISION_TITLE,
+  decisionDisplayedTitle,
+} from "@/domains/knowledge/journal-editorial";
+import type { JournalDecision } from "@/components/figma/ProjectJournal";
 import type { PilotageProjection } from "@/domains/pilotage/types";
 import type { InitialQualificationProjection } from "@/domains/pilotage/initial-qualification-types";
 import {
@@ -58,38 +62,11 @@ export function ProjectOverview(props: {
   initialQualification: InitialQualificationProjection | null;
   activity: ActivityBundle | null;
   activityFreshness?: ActivityFreshness;
-  noraDocumentCount?: number;
+  journalDecisions?: JournalDecision[];
+  journalReady?: boolean;
   onOpenTravail: () => void;
   onOpenTrajectoire: () => void;
 }) {
-  const [importedCount, setImportedCount] = useState<number | null>(null);
-  const [gitCount, setGitCount] = useState<number | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    if (props.preparationId) {
-      void fetch(`/api/preparations/${props.preparationId}/imported-sources`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((body: { sources?: unknown[] } | null) => {
-          if (!cancelled) setImportedCount(body?.sources?.length ?? 0);
-        })
-        .catch(() => {
-          if (!cancelled) setImportedCount(null);
-        });
-    } else {
-      setImportedCount(0);
-    }
-    void fetch(`/api/projects/${props.projectId}/git/sources`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body: { sources?: unknown[] } | null) => {
-        if (!cancelled) setGitCount(body?.sources?.length ?? 0);
-      })
-      .catch(() => {
-        if (!cancelled) setGitCount(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [props.preparationId, props.projectId]);
   const cycle = props.pilotage?.cycle;
   const activity = props.activity;
   const freshness = props.activityFreshness ?? "loading";
@@ -257,47 +234,33 @@ export function ProjectOverview(props: {
             loaded={showCounts}
             pendingLabel={freshness === "loading" ? "Compteur non chargé." : "Lecture indisponible."}
             empty="Aucune décision applicable."
-            examples={activity?.applicableDecisions.examples.map((e) => e.statement) ?? []}
+            examples={(activity?.applicableDecisions.examples ?? []).map((example) => {
+              const decision = (props.journalDecisions ?? []).find((d) => d.id === example.id);
+              if (!decision) {
+                return props.journalReady ? HISTORICAL_DECISION_TITLE : "Titre en cours de lecture";
+              }
+              return decisionDisplayedTitle({
+                kind: decision.kind,
+                statement: decision.statement,
+                objectRef: decision.objectRef,
+                contractTitle: decision.contractTitle,
+                publicationDocumentTitle: decision.publicationDocumentTitle,
+                explanationMarkdown: decision.explanation?.explanationMarkdown,
+              });
+            })}
             href={`/projects/${props.projectId}?surface=journal`}
           />
-          <section
-            className="fig-panel flex flex-col"
-            data-testid="project-activity-documents"
-            style={{
-              width: 438,
-              minHeight: 278,
-              background: "#151D2C",
-              borderColor: "#2B3850",
-              padding: "24px 28px",
-            }}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-[32px] font-semibold leading-none text-[#f3f5ff]">
-                  {props.noraDocumentCount ?? "—"}
-                </p>
-                <h4 className="mt-2 text-lg font-semibold text-[#f3f5ff]">Documents</h4>
-              </div>
-              <span className="text-xs font-medium uppercase tracking-wide text-[#a3b0c7]">
-                Bibliothèque
-              </span>
-            </div>
-            <div className="my-4 h-px shrink-0 bg-[#2b3850]" />
-            <ul className="min-h-[72px] flex-1 space-y-1.5 text-sm text-[#f3f5ff]">
-              <li>Documents Nora · {props.noraDocumentCount ?? "—"}</li>
-              <li>
-                Sources importées · {importedCount == null ? "lecture en cours" : importedCount}
-              </li>
-              <li>Sources Git · {gitCount == null ? "lecture en cours" : gitCount}</li>
-            </ul>
-            <div className="my-4 h-px shrink-0 bg-[#2b3850]" />
-            <Link
-              href={`/projects/${props.projectId}?surface=document`}
-              className="inline-block text-sm font-semibold text-[#7477ed] hover:underline"
-            >
-              Consulter ↗
-            </Link>
-          </section>
+          <ActivityCard
+            testId="project-activity-documents"
+            title="Documents"
+            source="Bibliothèque"
+            count={activity?.documentsInProgress.count ?? 0}
+            loaded={showCounts}
+            pendingLabel={freshness === "loading" ? "Compteur non chargé." : "Lecture indisponible."}
+            empty="Aucun document Nora."
+            examples={activity?.documentsInProgress.examples.map((e) => e.title) ?? []}
+            href={`/projects/${props.projectId}?surface=document`}
+          />
         </div>
       </section>
     </div>

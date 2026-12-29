@@ -198,6 +198,40 @@ export function decisionDisplayedTitle(input: {
   });
 }
 
+export type DecisionJournalSearchMatchKind = "title" | "summary" | "statement" | "explanation";
+
+export function decisionJournalSearchHit(
+  input: {
+    kind: string;
+    statement: string;
+    objectRef?: string | null;
+    contractTitle?: string | null;
+    publicationDocumentTitle?: string | null;
+    explanationMarkdown?: string | null;
+  },
+  query: string,
+): { matchKind: DecisionJournalSearchMatchKind; snippet: string } | null {
+  const q = foldJournalSearchText(query.trim());
+  if (!q) return null;
+  const title = decisionDisplayedTitle(input);
+  const summary = composeDecisionDisplaySummary({
+    statement: input.statement,
+    explanationMarkdown: input.explanationMarkdown,
+  });
+  const fields: Array<{ matchKind: DecisionJournalSearchMatchKind; value: string }> = [
+    { matchKind: "title", value: title },
+    { matchKind: "summary", value: summary },
+    { matchKind: "statement", value: input.statement },
+    { matchKind: "explanation", value: input.explanationMarkdown ?? "" },
+  ];
+  for (const field of fields) {
+    if (field.value && foldJournalSearchText(field.value).includes(q)) {
+      return { matchKind: field.matchKind, snippet: field.value.slice(0, 280) };
+    }
+  }
+  return null;
+}
+
 export function decisionMatchesJournalSearch(
   input: {
     kind: string;
@@ -209,17 +243,9 @@ export function decisionMatchesJournalSearch(
   },
   query: string,
 ): boolean {
-  const q = foldJournalSearchText(query.trim());
+  const q = query.trim();
   if (!q) return true;
-  const title = decisionDisplayedTitle(input);
-  const summary = composeDecisionDisplaySummary({
-    statement: input.statement,
-    explanationMarkdown: input.explanationMarkdown,
-  });
-  const haystack = [title, summary, input.statement, input.explanationMarkdown ?? ""]
-    .map(foldJournalSearchText)
-    .join("\n");
-  return haystack.includes(q);
+  return decisionJournalSearchHit(input, q) != null;
 }
 
 function readableLegacyLabel(value: string | null | undefined): string | null {
@@ -495,6 +521,14 @@ export function decisionScopeDisplayLabel(scope: string): string {
   if (s === "METHOD") return "Méthode";
   if (s === "TRAJECTORY") return "Trajectoire";
   return scope.trim() || "Portée D6";
+}
+
+/** Filter presentation only — card badges keep their existing uppercase identity. */
+export function decisionStateFilterLabel(badge: string): string {
+  const raw = badge.trim();
+  if (!raw) return raw;
+  const lower = raw.toLocaleLowerCase("fr-FR");
+  return lower.charAt(0).toLocaleUpperCase("fr-FR") + lower.slice(1);
 }
 
 export function decisionKindDisplayLabel(kind: string): string {
