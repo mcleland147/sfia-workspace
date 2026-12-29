@@ -1592,6 +1592,50 @@ describe("dictation provider contact", () => {
     expect(created.code).toBe("SESSION_CONFIGURATION_MISMATCH");
   });
 
+  it("rejects a session.updated whose attested delay differs from the requested delay", async () => {
+    let handler: ((event: Record<string, unknown>) => void) | null = null;
+    const created = await createDictationSession({
+      pilotId: "pilot-delay-mismatch",
+      projectId: "proj-delay-mismatch",
+      conversationKey: "proj-delay-mismatch",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async () => ({
+        send: (payload) => {
+          if (payload.type === "session.update") {
+            queueMicrotask(() =>
+              handler?.({
+                type: "session.updated",
+                session: {
+                  type: "transcription",
+                  audio: {
+                    input: {
+                      format: { type: "audio/pcm", rate: 24000 },
+                      transcription: {
+                        model: "gpt-live-transcribe",
+                        languages: ["fr"],
+                        delay: "low",
+                      },
+                      turn_detection: null,
+                    },
+                  },
+                },
+              }),
+            );
+          }
+          return true;
+        },
+        close: () => undefined,
+        onEvent: (next) => {
+          handler = next;
+        },
+      }),
+    });
+    expect(created.ok).toBe(false);
+    if (created.ok) return;
+    expect(created.code).toBe("SESSION_CONFIGURATION_MISMATCH");
+  });
+
   it("accepts session.updated only when it matches the requested transcription", async () => {
     let handler: ((event: Record<string, unknown>) => void) | null = null;
     const created = await createDictationSession({

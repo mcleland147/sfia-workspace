@@ -620,6 +620,13 @@ function acknowledgedTranscriptionConfig(
     return { ok: false };
   }
   if (
+    transcription &&
+    transcription.delay != null &&
+    String(transcription.delay) !== DICTATION_TRANSCRIPTION_DELAY
+  ) {
+    return { ok: false };
+  }
+  if (
     input &&
     Object.prototype.hasOwnProperty.call(input, "turn_detection") &&
     input.turn_detection != null

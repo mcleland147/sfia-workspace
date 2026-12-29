@@ -40,6 +40,9 @@ export function applyComposerFieldBox(
   preserveSelection = true,
 ): void {
   if (!el || typeof window === "undefined") return;
+  // A hidden field reports a zero scroll height. Measuring it would lock the
+  // classic composer at one line after dictation returns the final text.
+  if (el.hidden) return;
   const start = el.selectionStart;
   const end = el.selectionEnd;
   const scroll = el.scrollTop;
@@ -113,6 +116,30 @@ export function canAutoSendFinalizedDictation(input: {
 }): boolean {
   if (!input.ok || input.partial) return false;
   return Boolean(input.draft.trim()) || input.hasAdmissibleAttachments;
+}
+
+/** Drain is complete only when every expected audio segment was acknowledged. */
+export function dictationDrainAdmitsFinalize(input: {
+  uploadFailed: boolean;
+  expectedSeq: number;
+  lastAckedSeq: number;
+}): boolean {
+  if (input.uploadFailed) return false;
+  if (input.expectedSeq <= 0) return input.lastAckedSeq < 0;
+  return input.lastAckedSeq === input.expectedSeq - 1;
+}
+
+/** A server finalize success cannot hide a lost, refused or interrupted last segment. */
+export function dictationFinalizeAdmission(input: {
+  drainOk: boolean;
+  finalizeOk: boolean;
+  partial: boolean;
+  aborted: boolean;
+}): { ok: boolean; partial: boolean } {
+  if (input.aborted || !input.drainOk || !input.finalizeOk || input.partial) {
+    return { ok: false, partial: true };
+  }
+  return { ok: true, partial: false };
 }
 
 export type ComposerDictationControlProps = {
@@ -340,6 +367,8 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
   const captureStoppedRef = useRef(false);
 
   const seqRef = useRef(0);
+  const lastAckedSeqRef = useRef(-1);
+  const uploadFailedRef = useRef(false);
   const uploadChainRef = useRef(Promise.resolve());
   const pendingUploadsRef = useRef(0);
   /** Bumps on cancel/unmount so late async starts cannot re-enter listening. */
@@ -432,7 +461,6 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
   );
 
   const stopMedia = useCallback(() => {
-    captureStoppedRef.current = true;
     if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
     try {
@@ -441,6 +469,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       /* */
     }
     processorRef.current = null;
+    captureStoppedRef.current = true;
     try {
       analyserRef.current?.disconnect();
     } catch {
@@ -494,6 +523,11 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
 
   const drainUploads = useCallback(async () => {
     await uploadChainRef.current;
+    return dictationDrainAdmitsFinalize({
+      uploadFailed: uploadFailedRef.current,
+      expectedSeq: seqRef.current,
+      lastAckedSeq: lastAckedSeqRef.current,
+    });
   }, []);
 
   const enqueueAudio = useCallback(
@@ -503,6 +537,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
 
       if (pendingUploadsRef.current >= AUDIO_QUEUE_MAX) {
         pendingUploadsRef.current = 0;
+        uploadFailedRef.current = true;
         uploadChainRef.current = Promise.resolve();
         failCapture("File audio saturé — dictée interrompue");
         stopMedia();
@@ -535,19 +570,27 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
               },
             );
             if (!res.ok) {
-              failCapture("Envoi audio refusé");
-              stopMedia();
-              const badSid = sessionIdRef.current;
-              if (badSid) {
-                await fetch(`${apiBase}/sessions/${encodeURIComponent(badSid)}/cancel`, {
-                  method: "POST",
-                }).catch(() => undefined);
-                sessionIdRef.current = null;
+              uploadFailedRef.current = true;
+              if (!captureStoppedRef.current) {
+                failCapture("Envoi audio refusé");
+                stopMedia();
+                const badSid = sessionIdRef.current;
+                if (badSid) {
+                  await fetch(`${apiBase}/sessions/${encodeURIComponent(badSid)}/cancel`, {
+                    method: "POST",
+                  }).catch(() => undefined);
+                  sessionIdRef.current = null;
+                }
               }
+            } else {
+              lastAckedSeqRef.current = Math.max(lastAckedSeqRef.current, seq);
             }
           } catch {
-            failCapture("Envoi audio interrompu");
-            stopMedia();
+            uploadFailedRef.current = true;
+            if (!captureStoppedRef.current) {
+              failCapture("Envoi audio interrompu");
+              stopMedia();
+            }
           } finally {
             pendingUploadsRef.current = Math.max(0, pendingUploadsRef.current - 1);
           }
@@ -584,6 +627,8 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
     setBaselineSnapshot(props.draft);
     captureStoppedRef.current = false;
     seqRef.current = 0;
+    lastAckedSeqRef.current = -1;
+    uploadFailedRef.current = false;
     uploadChainRef.current = Promise.resolve();
     pendingUploadsRef.current = 0;
     sessionStartRef.current = null;
@@ -841,10 +886,9 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
     const sid = sessionIdRef.current;
     if (!sid || !apiBase) return null;
     const gen = generationRef.current;
-    captureStoppedRef.current = true;
     stopMedia();
     try {
-      await drainUploads();
+      const drainOk = await drainUploads();
       if (generationRef.current !== gen) {
         return { draft: baselineRef.current, partial: true, ok: false, aborted: true };
       }
@@ -868,12 +912,19 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
         previousProvider: providerTextRef.current,
         serverTranscript: typeof body.transcript === "string" ? body.transcript : null,
         edited: editorRef.current?.value ?? editedTextRef.current,
-        serverPartial: Boolean(body.partial) || !body.ok,
+        serverPartial: Boolean(body.partial) || !body.ok || !drainOk,
         unrecovered: unrecoveredRef.current,
       });
       props.onDraft(outcome.draft);
-      const complete = Boolean(res.ok && body.ok && !outcome.partial);
-      if (!res.ok || !body.ok) {
+      const admitted = dictationFinalizeAdmission({
+        drainOk,
+        finalizeOk: Boolean(res.ok && body.ok),
+        partial: outcome.partial,
+        aborted: false,
+      });
+      if (!drainOk) {
+        setError("Dernier segment audio non transmis — le texte récupérable est conservé, sans envoi automatique");
+      } else if (!res.ok || !body.ok) {
         setError(
           dictationClientErrorMessage({
             code: body.code,
@@ -894,7 +945,12 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       } else {
         setError(null);
       }
-      return { draft: outcome.draft, partial: outcome.partial, ok: complete, aborted: false };
+      return {
+        draft: outcome.draft,
+        partial: admitted.partial,
+        ok: admitted.ok,
+        aborted: false,
+      };
     } catch {
       if (generationRef.current !== gen) {
         return { draft: baselineRef.current, partial: true, ok: false, aborted: true };
@@ -961,8 +1017,12 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       return;
     }
     try {
-      await props.onSendFinalized(outcome.draft);
-    } finally {
+      // Release the dictation shell as soon as the canonical send path has been
+      // handed the final draft. Nora's cognitive turn continues under busy lock.
+      const handoff = Promise.resolve(props.onSendFinalized(outcome.draft));
+      if (generationRef.current === gen) releaseSessionUi();
+      await handoff;
+    } catch {
       if (generationRef.current === gen) releaseSessionUi();
       else intentLockRef.current = false;
     }

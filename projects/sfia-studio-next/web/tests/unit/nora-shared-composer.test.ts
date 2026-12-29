@@ -206,4 +206,21 @@ describe("NoraSharedComposer C.1 consolidation", () => {
       /onChange: \(e: ChangeEvent<HTMLTextAreaElement>\) => \{\s*if \(composerLocked \|\| dictationActive\) return;/,
     );
   });
+
+  it("remeasures the classic field after dictation returns it to view", () => {
+    const src = readFileSync(join(root, "NoraSharedComposer.tsx"), "utf8");
+    expect(src).toMatch(/if \(dictationActive\) return;/);
+    expect(src).toMatch(/\[props\.draft, dictationActive\]/);
+    expect(src).toMatch(/requestAnimationFrame\(apply\)/);
+  });
+
+  it("hands direct dictation send to the canonical path without waiting for Nora", () => {
+    const src = readFileSync(join(root, "NoraSharedComposer.tsx"), "utf8");
+    expect(src).toMatch(/void emitSend\(finalDraft\)/);
+    expect(src).not.toMatch(/await emitSend\(finalDraft\)/);
+    const control = readFileSync(join(root, "ComposerDictationControl.tsx"), "utf8");
+    expect(control).toMatch(/releaseSessionUi\(\);\s*await handoff;/);
+    expect(control).toMatch(/dictationDrainAdmitsFinalize/);
+    expect(control).toMatch(/Dernier segment audio non transmis/);
+  });
 });

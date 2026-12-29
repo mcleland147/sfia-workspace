@@ -3,6 +3,8 @@ import { reconcileProviderUpdate } from "@/domains/conversation/composer-dictati
 import {
   canAutoSendFinalizedDictation,
   composerFieldBox,
+  dictationDrainAdmitsFinalize,
+  dictationFinalizeAdmission,
   dictationToggleIcon,
   holdWaveLevel,
   pushWaveSample,
@@ -111,6 +113,45 @@ describe("dictation transcription toggle and direct send gate", () => {
         ok: true,
         partial: false,
         draft: "   ",
+        hasAdmissibleAttachments: false,
+      }),
+    ).toBe(false);
+  });
+
+  it("refuses automatic send when the last audio segment was lost during drain", () => {
+    expect(
+      dictationDrainAdmitsFinalize({
+        uploadFailed: true,
+        expectedSeq: 4,
+        lastAckedSeq: 2,
+      }),
+    ).toBe(false);
+    expect(
+      dictationDrainAdmitsFinalize({
+        uploadFailed: false,
+        expectedSeq: 4,
+        lastAckedSeq: 2,
+      }),
+    ).toBe(false);
+    expect(
+      dictationDrainAdmitsFinalize({
+        uploadFailed: false,
+        expectedSeq: 4,
+        lastAckedSeq: 3,
+      }),
+    ).toBe(true);
+    const admitted = dictationFinalizeAdmission({
+      drainOk: false,
+      finalizeOk: true,
+      partial: false,
+      aborted: false,
+    });
+    expect(admitted).toEqual({ ok: false, partial: true });
+    expect(
+      canAutoSendFinalizedDictation({
+        ok: admitted.ok,
+        partial: admitted.partial,
+        draft: "Texte récupérable après perte du dernier segment",
         hasAdmissibleAttachments: false,
       }),
     ).toBe(false);

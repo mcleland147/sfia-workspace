@@ -87,8 +87,18 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     window.matchMedia("(max-width: 700px)").matches;
 
   useEffect(() => {
-    applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
-  }, [props.draft]);
+    if (dictationActive) return;
+    const apply = () => {
+      applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
+    };
+    apply();
+    const frame = window.requestAnimationFrame(apply);
+    window.addEventListener("resize", apply);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", apply);
+    };
+  }, [props.draft, dictationActive]);
 
   useEffect(() => {
     const sync = () => {
@@ -254,9 +264,11 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       hasAdmissibleAttachments={
         hasDossier || stagedUploads.length > 0 || referencedSources.length > 0
       }
-      onSendFinalized={async (finalDraft) => {
+      onSendFinalized={(finalDraft) => {
         props.onDraft(finalDraft);
-        await emitSend(finalDraft);
+        // Hand the canonical send path the final text immediately. Dictation UI
+        // must not wait for Nora's cognitive turn; admission recovery stays in emitSend.
+        void emitSend(finalDraft);
       }}
     />
   ) : null;

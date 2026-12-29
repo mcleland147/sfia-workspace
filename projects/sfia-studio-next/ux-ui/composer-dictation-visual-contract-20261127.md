@@ -86,6 +86,13 @@ Le contrat du 27/11 reste applicable, sauf les évolutions arbitrées :
 - garde d'intention unique contre double clic et courses Arrêter / Envoyer / Annuler ;
 - états dégradés honnêtes, sans envoi automatique d'un texte provisoire.
 
+## Amendement E2-B corrections — 29/12/2026
+
+- Après Arrêter, le compositeur classique redevient visible puis reprend la hauteur réelle du texte final, avec le même plafond et le même défilement interne que la saisie clavier.
+- Après Envoyer direct admissible, le compositeur revient à l'état textuel sans attendre la fin du tour Nora. Le verrou `busy` reste effectif. Un refus d'admission restaure le brouillon et les pièces par le chemin canonique.
+- Une perte, un refus ou une interruption du dernier segment audio pendant le drainage interdit l'envoi automatique. Le texte récupérable et les corrections du Pilote restent disponibles.
+- La configuration de transcription demandée reste `gpt-live-transcribe`, français, PCM16 24 kHz, délai `medium`, tant qu'une comparaison LIVE mesurée n'a pas établi un meilleur réglage.
+
 ## Hors scope
 
 Pas de panneau flottant, pas de TTS, pas de nouvelle route.
