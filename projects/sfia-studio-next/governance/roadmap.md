@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 29/12/2026 — finalisation E1-D R01 livrée DEV et RECETTE
+## Checkpoint courant sur branche candidate — 29/12/2026 — réception finale Morris de l'Ensemble 1
+
+**E1 ACCEPTED BY MORRIS — WITH CARRIED RESERVES / INTEGRATION AUTHORIZED — NOT YET MERGED.** [PV final et registre des réserves](../validation-qualite/recettes/recette-e1-d-20261229.md). Morris a validé la réception le 29/12/2026 après les essais ciblés Lille (choix retenu complet et reconfirmation), Windows (nouvel acquis, point ouvert et provenance des lectures), SAS impressions (aperçu renseigné sans autorisation implicite). Candidat réceptionné `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`, RECETTE build `vL9pdzaXZz1lVERHc_YO2`. Réserves E1C-R01–R06 consolidées dans le PV ; historiques non reconstruits, responsabilité cognitive Nora R03/R04, cookies same-host, 14 échecs unitaires historiques et réserves ML5 antérieures portées. Handoff 04:46 publié mais contenu incomplet : régularisation et relecture distante avant gate PR. Intégration conditionnelle autorisée sous mandat Cursor, aucun merge à ce checkpoint. La préparation E2 UX relève d'un mandat distinct après preuve d'intégration. **E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+
+## Checkpoint précédent sur branche candidate — 29/12/2026 — finalisation E1-D R01 livrée DEV et RECETTE
 
 **E1-D R01 CANDIDAT LIVRÉ — E1 NON ACCEPTÉ.** SHA de construction `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`. DEV build `_N5nSLjJ_T9MSB80WHBDR`. RECETTE build `vL9pdzaXZz1lVERHc_YO2`, worktree `sfia-wt-recette-9e6a5106a`. Le chemin structuré ne coupe plus un énoncé D6 à 2 000 caractères ; un dépassement est refusé sans écriture. LIVE DEV : refus 2 003 caractères, décision 535 caractères intégrale, révision conversationnelle 592 caractères affichée dans le Journal. Recette métier Morris pending. Pas de promotion ni ouverture E2. E1 NOT ACCEPTED. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 
