@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.0 · VALIDÉ (versement partiel) · 29 décembre 2026** · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.1-b1 · PROPOSÉ (règlement intégral) · 29 décembre 2026** · UX-04 V1.0 VALIDÉ (versement partiel) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -394,3 +394,39 @@ Version Figma `2438464054160512083`, quatorze frames desktop 1440 × 900, Inter,
 **Preuves :** jet [UX-04 V0.1](https://github.com/mcleland147/sfia-workspace/commit/056dbc682b3695fee66f47b400435dc00a0f6faa) conservé, snapshot Figma validé `2438472008447313458`, mêmes quatorze frames et interactions simulées que V0.1. Formulaire prêt [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-2778) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4321) ; retour avec bandeau [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-3102) / [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=73-4645). Accord sur le principe du bandeau temporaire ; cinq secondes restent valeur proposée, sans décision explicite de durée. Le choix de mode, enregistrement et retour restent simulations, pas une preuve d'exécution ou de validation technique. Les limites V0.1 demeurent.
 
 **Gate :** UX-04 V1.0 VALIDÉE limitée à ce parcours nominal partiel ; prochain jet pour règlement intégral/répété, erreurs et garde-fous (aucune validation anticipée de leur ergonomie). UX-03 V1.0, UX-01 V1.3 et UX-02 V1.1 validées ; UX-02 V1.2-b5 toujours proposée. Confirmation/conflit de création, harmonisation canal, R2/R5, paiement conditionnel et mobile restent ouverts. Aucun READY, aucun code, aucun changement de périmètre ni arbitrage Karim.
+
+
+## UX-04 · Enregistrer un encaissement à l'accueil — V1.1-b1 · PROPOSÉ (règlement intégral)
+
+**Question :** que devient le détail de la réservation lorsque le dernier encaissement ramène le solde à zéro ? GO Aibō pour poursuivre l'étude, pas validation préalable de cette proposition. Dernière version validée : V1.0 (versement partiel) [commit](https://github.com/mcleland147/sfia-workspace/commit/cec7836750fbeb45256a3bc53d5cbb7d8a08eaf8).
+
+**Sources :** conception fonctionnelle §4 et CA-07 (versements fractionnés, solde à zéro), cartographie fonctionnelle, UX-03 V1.0 et UX-04 V1.0. Aucun nouveau tarif, moyen de paiement ni règle commerciale.
+
+| Cas fictif AF-0007 · Terrain Pastore | Avant le versement | Après confirmation |
+| --- | ---: | ---: |
+| Montant total | 60 € | 60 € |
+| Montant encaissé | 30 € | 60 € |
+| Reste à payer | 30 € | 0 € |
+| État du paiement | Partiel | Réglé |
+| État de réservation | Confirmée | Confirmée |
+
+- Même formulaire, mêmes interactions ; saisir le versement de 30 €, choisir carte bancaire ou espèces (paiement déjà reçu à l'accueil), visualiser le reste prévu à 0 €, puis Enregistrer. Annuler/× revient au détail partiel sans créer de paiement.
+- Le retour après enregistrement réussi affiche Réglé dans un badge vert issu des variables existantes. Masquer l'action Enregistrer un encaissement lorsque le solde est nul plutôt que la laisser grisée : aucune action utile à ce stade. Le montant encaissé correspond aux paiements effectifs nets des remboursements ; ne pas créer un versement au-delà du solde, ni masquer une dette réelle. Les actions Annuler/Modifier la réservation sont conservées et ne sont pas câblées dans ce jet.
+- Bandeau temporaire « Encaissement enregistré — 30 € » directement sous le récapitulatif financier, à l'emplacement libéré par l'action. Même style, aucune croix ni nouveau clic ; 5 secondes proposées, puis détail inchangé sans bandeau. Ne pas confondre l'état financier Réglé et l'état métier Confirmée : la réservation et le planning ne changent pas.
+- La règle métier du règlement intégral est identique si le premier versement règle tout. Ce jet démontre spécifiquement le deuxième versement de 30 € après le partiel validé. Journaliser chaque encaissement distinct (auteur, date/heure, référence, montant et mode) selon la conception existante ; aucune transaction, notification ni remboursement réel.
+
+### Maquettes
+
+| État | Clair | Sombre |
+| --- | --- | --- |
+| Détail partiel — départ du second versement | [75:2824](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-2824) | [75:4203](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-4203) |
+| Saisie initiale — solde 30 € | [75:2986](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-2986) | [75:4365](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-4365) |
+| Montant 30 € saisi — solde prévu 0 € | [75:3142](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-3142) | [75:4521](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-4521) |
+| Carte bancaire sélectionnée | [75:3298](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-3298) | [75:4677](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-4677) |
+| Espèces sélectionnées | [75:3454](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-3454) | [75:4833](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-4833) |
+| Retour — règlement intégral et bandeau | [75:3610](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-3610) | [75:4989](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-4989) |
+| Détail réglé — sans bandeau | [75:3774](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-3774) | [75:5153](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=75-5153) |
+
+Version Figma `2438469946834962770` : 14 frames desktop 1440 × 900, Inter, variables existantes ; quatre captures relues (formulaire carte prêt et succès dans chaque thème), 34 interactions relues. V1.0 préservée : entrée du second versement clonée, prototype dédié non relié aux anciennes frames validées ; fermeture du détail conserve la navigation historique vers le planning, dont les données ne sont pas dynamiques. Saisie simulée à 30 €, choix du mode après montant, retour sans versement, confirmation puis délai. Saisie libre, paiement intégral en un premier versement, enchaînement depuis le prototype historique, erreur de saisie/persistance, double soumission et concurrence restent à qualifier/recetter ; aucun lecteur interactif ni runtime testé. Aucun READY.
+
+**Gate :** V1.1-b1 PROPOSÉE, V1.0 dernière version VALIDÉE limitée au versement partiel. Soumettre l'état réglé, la disparition du bouton et la confirmation à Aibō ; traiter ensuite les garde-fous du parcours d'encaissement avant de poursuivre les actions de réservation. R2/R5, UX-02 V1.2-b5, autres réserves et cycle 04 inchangés. Aucun arbitrage Karim ni modification technique.
