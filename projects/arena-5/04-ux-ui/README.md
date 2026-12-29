@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V1.1 · VALIDÉ (panneau, entrées et identification) · 29 décembre 2026** · UX-01 V1.2 VALIDÉ · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V1.2-b1 · PROPOSÉ · 29 décembre 2026** · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · UX-01 V1.2 VALIDÉ · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -214,3 +214,32 @@ Version Figma enregistrée `2438428092387836120`, « UX-02 · V1.1-b1 — identi
 ## UX-02 · Créer une réservation — V1.1 · VALIDÉ (identification du client)
 
 **Décision Aibō, 29 décembre 2026 :** « oui je valide », répondant explicitement à la demande de validation de la maquette d'identification V1.1-b1. Le [jet publié](https://github.com/mcleland147/sfia-workspace/commit/cc298fb8bc980c3fe8646cb9ef349b240ae62a3a) et [l'arbitrage sur l'inscription autonome](https://github.com/mcleland147/sfia-workspace/commit/56d8733a26837beb852daa2584fb9d09c133a811) sont conservés. Version Figma validée `2438445379114128992`, même contenu, dix frames 1440 × 900 en clair/sombre et navigation simulée de la fiche existante. Validation limitée à l'ergonomie et aux états de recherche définis : pas de création réelle, de validation de la confirmation, du mobile, des paiements, du lecteur de prototype ni du cycle 04. R2/R5 inchangées. Prochaine évolution V1.2-b1 : confirmation réussie sans acompte, retour au planning et traitement du conflit de disponibilité.
+
+
+## UX-02 · Créer une réservation — V1.2-b1 · PROPOSÉ (confirmation et retour au planning)
+
+**Question :** comment montrer au personnel qu'une réservation sans acompte est réellement confirmée, sans créer une page ni ajouter de clic inutile ? Sources : conception §3–4 (créneaux, règles de confirmation), §5 (journal), §6 (notifications), CA-01/02 et DAF-03/05. Précédent [UX-02 V1.1 validé](https://github.com/mcleland147/sfia-workspace/commit/70b2456aad5cdd29a943f513f75b9e8a3e053e26) ; aucun nouvel arbitrage Karim.
+
+| Option | Avantage | Limite |
+|---|---|---|
+| Page ou fenêtre de récapitulation après création | Espace dédié au détail | Rupture du contexte et action de fermeture supplémentaire |
+| Retour immédiat au planning avec message et créneau actualisé | Action confirmée et planning prêt pour la demande suivante ; pas de page supplémentaire | Le message doit être lisible sans recouvrir les actions |
+
+**Recommandation proposée : retour direct.** Le clic « Créer la réservation » déclenche la vérification atomique de l'ensemble des heures. Un clic seul ne constitue jamais une confirmation. Exemple fictif : terrain Pastore, vendredi 15 h – 16 h, total dû 60 €, sans acompte ; compte client non obligatoire.
+
+- **Succès :** après création effective, fermer le panneau, rester sur le même jour, afficher la cellule « Réservé » en bleu selon la légende validée, présenter « Réservation confirmée » et le terrain/la plage dans un encadré vert non bloquant à côté du titre (354 × 52 px), fermable par ×. Fermer le message ne modifie pas la réservation ou le planning. La notification client est déclenchée après confirmation réelle selon conception §6 (SMS pour une fiche sans compte) ; le message dans l'interface ne présume pas le succès d'un envoi. Réservation confirmée ne signifie pas paiement reçu : le total reste à encaisser lorsqu'aucun versement n'a été enregistré. Historiser la création avec auteur et référence, conformément à §5.
+- **Conflit de disponibilité :** si entre la consultation et l'enregistrement le créneau est pris, aucune réservation de cette demande n'est créée ni confirmée ; pas de notification de confirmation, ni encaissement. Conserver panneau, créneau demandé et fiche client sélectionnée, rafraîchir le planning derrière le panneau ; « Ce créneau n’est plus disponible » et « Choisissez un autre créneau disponible. », dans la zone de récapitulatif à la place du prix devenu non applicable, avec fond informatif bleu-gris et libellé explicite. Le bouton de création est grisé jusqu'à une nouvelle sélection disponible et un tarif recalculé. Aucun changement de terrain ou d'heure automatique. Si abandon, retour au planning actualisé sans message de réussite. En cas de conflit sur une réservation de deux heures, ne retenir aucune heure partiellement.
+
+### Maquettes / preuve Figma
+
+Version enregistrée `2438439417204801264`, « UX-02 · V1.2-b1 — confirmation et conflit de disponibilité ». Six nouvelles frames bureau 1440 × 900 (trois états × deux thèmes), mêmes composants de cellule et variables de thème, police Inter. Quatre captures principales contrôlées après ajustement ciblé de l'emplacement de l'encadré ; aucune modification visuelle du planning de référence ni des panneaux V1.1. La cellule de l'exemple est passée de Libre à Réservé dans les nouvelles frames, les autres cellules restent identiques. Les couches sont éditables ; aucun runtime ni test utilisateur.
+
+| État | Clair | Sombre |
+|---|---|---|
+| Réservation confirmée | [45:905](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=45-905) | [45:1441](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=45-1441) |
+| Planning actualisé sans message | [45:746](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=45-746) | [45:1282](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=45-1282) |
+| Conflit, panneau conservé | [45:1071](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=45-1071) | [45:1607](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=45-1607) |
+
+**Prototype limité :** depuis la fiche sélectionnée précédemment validée, clic « Créer la réservation » → succès simulé ; × du message → planning actualisé (le créneau reste Réservé). Le conflit est une variante de revue visuelle distincte, non déclenchée dynamiquement : Annuler/× ramènent au planning actualisé. La nouvelle sélection d'un créneau et le recalcul ne sont pas interactifs dans cette variante. Les interactions de ces clics ont été relues via Figma ; aucun lecteur de prototype ni runtime testé. Les autres contrôles/navigation et effets automatiques ne sont pas qualifiés pour ce jet (maquettes de scénarios, pas une application multi-réservations ni une recherche réelle). Aucun lien de paiement, encaissement ou envoi réel.
+
+**Gate :** dernier jet UX-02 V1.2-b1 PROPOSÉ, dernière version validée UX-02 V1.1 ; UX-01 V1.2 inchangée. Demander à Aibō la validation du retour planning, du message et de la gestion du conflit ; poursuivre ensuite l'ouverture du détail d'une réservation existante. Les R2/R5, paiements conditionnels, mobile, autres parcours et contrat visuel final restent ouverts. Aucun READY, aucun code ni élargissement de cycle.
