@@ -67,6 +67,7 @@ function delayedCommitTransport(delayMs = 75): {
             });
           }, delayMs);
         }
+        return true;
       },
       close: () => undefined,
       onEvent: (h) => {
@@ -105,6 +106,7 @@ function mockTransport(): {
             });
           });
         }
+        return true;
       },
       close: () => undefined,
       onEvent: (h) => {
@@ -770,8 +772,8 @@ describe("ml3 composer dictation session (substituted transport)", () => {
     // Override commit ack: deliberate silence so finalize times out as partial.
     const baseSend = mock.transport.send;
     mock.transport.send = (p) => {
-      if (p.type === "input_audio_buffer.commit") return;
-      baseSend(p);
+      if (p.type === "input_audio_buffer.commit") return false;
+      return baseSend(p);
     };
     const created = await createDictationSession({
       pilotId: "pilot-1",
@@ -816,7 +818,7 @@ describe("ml3 composer dictation session (substituted transport)", () => {
       if (p.type === "input_audio_buffer.commit" && finalizePhase) {
         throw new Error("commit refused");
       }
-      baseSend(p);
+      return baseSend(p);
     };
     const created = await createDictationSession({
       pilotId: "pilot-1",
@@ -1034,6 +1036,7 @@ describe("ml3 composer dictation session (substituted transport)", () => {
             });
           }, 40);
         }
+        return true;
       },
       close: () => undefined,
       onEvent: (h) => {
@@ -1143,7 +1146,7 @@ describe("GA transcription transport", () => {
     expect(update.session.audio.input.transcription.model).toBe("gpt-live-transcribe");
     expect(update.session.audio.input.transcription.languages).toEqual(["fr"]);
     expect(update.session.audio.input.transcription.language).toBeUndefined();
-    expect(update.session.audio.input.transcription.delay).toBe("medium");
+    expect(update.session.audio.input.transcription.delay).toBe("high");
     expect(update.session.audio.input.transcription.prompt).toMatch(/français/);
     expect(update.session.audio.input.transcription.prompt).not.toMatch(/reformul/i);
     expect(update.session.audio.input.transcription.keywords).toEqual(
@@ -1592,6 +1595,50 @@ describe("dictation provider contact", () => {
     expect(created.code).toBe("SESSION_CONFIGURATION_MISMATCH");
   });
 
+  it("rejects a session.updated whose attested delay differs from the requested delay", async () => {
+    let handler: ((event: Record<string, unknown>) => void) | null = null;
+    const created = await createDictationSession({
+      pilotId: "pilot-delay-mismatch",
+      projectId: "proj-delay-mismatch",
+      conversationKey: "proj-delay-mismatch",
+      baselineDraft: "",
+      env: liveDictationEnv(),
+      transportFactory: async () => ({
+        send: (payload) => {
+          if (payload.type === "session.update") {
+            queueMicrotask(() =>
+              handler?.({
+                type: "session.updated",
+                session: {
+                  type: "transcription",
+                  audio: {
+                    input: {
+                      format: { type: "audio/pcm", rate: 24000 },
+                      transcription: {
+                        model: "gpt-live-transcribe",
+                        languages: ["fr"],
+                        delay: "low",
+                      },
+                      turn_detection: null,
+                    },
+                  },
+                },
+              }),
+            );
+          }
+          return true;
+        },
+        close: () => undefined,
+        onEvent: (next) => {
+          handler = next;
+        },
+      }),
+    });
+    expect(created.ok).toBe(false);
+    if (created.ok) return;
+    expect(created.code).toBe("SESSION_CONFIGURATION_MISMATCH");
+  });
+
   it("accepts session.updated only when it matches the requested transcription", async () => {
     let handler: ((event: Record<string, unknown>) => void) | null = null;
     const created = await createDictationSession({
@@ -1849,5 +1896,92 @@ describe("dictation provider contact", () => {
     expect(input?.accountingRole).toBe("DETAIL");
     expect(input?.estimatedCostUsd).toBeNull();
     expect(input?.limits).toContain("HTTP_ATTEMPT_CORRELATION_ONLY");
+  });
+
+  it("refuses Studio audio ACK when provider send is not attested", async () => {
+    process.env.SFIA_COMPOSER_DICTATION = "1";
+    process.env.STUDIO_LANE = "DEV";
+    const mock = mockTransport();
+    const created = await createDictationSession({
+      pilotId: "pilot-send-fail",
+      projectId: "proj-send-fail",
+      conversationKey: "proj-send-fail",
+      baselineDraft: "Base",
+      transportFactory: async () => mock.transport,
+      limits: { finalizeTimeoutMs: 80 },
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const sid = created.session.sessionId;
+    const pcm = Buffer.alloc(320, 1).toString("base64");
+    expect(
+      appendDictationAudio({
+        sessionId: sid,
+        pilotId: "pilot-send-fail",
+        projectId: "proj-send-fail",
+        pcmBase64: pcm,
+        seq: 0,
+      }).ok,
+    ).toBe(true);
+    mock.transport.send = () => false;
+    const refused = appendDictationAudio({
+      sessionId: sid,
+      pilotId: "pilot-send-fail",
+      projectId: "proj-send-fail",
+      pcmBase64: pcm,
+      seq: 1,
+    });
+    expect(refused).toEqual({ ok: false, code: "TRANSPORT_SEND_FAILED" });
+    expect(created.session.pcmBytes).toBe(640);
+    expect(created.session.pcmBytesSent).toBe(320);
+    expect(created.session.audioTransmitFailed).toBe(true);
+    mock.push({
+      type: "conversation.item.input_audio_transcription.completed",
+      item_id: "item_partial",
+      transcript: "texte récupérable",
+    });
+    const fin = await finalizeDictationSession({
+      sessionId: sid,
+      pilotId: "pilot-send-fail",
+      projectId: "proj-send-fail",
+    });
+    expect(fin.ok).toBe(true);
+    if (!fin.ok) return;
+    expect(fin.partial).toBe(true);
+    expect(fin.transcript).toContain("texte récupérable");
+    const again = await finalizeDictationSession({
+      sessionId: sid,
+      pilotId: "pilot-send-fail",
+      projectId: "proj-send-fail",
+    });
+    expect(again.ok).toBe(true);
+    if (!again.ok) return;
+    expect(again.partial).toBe(true);
+  });
+
+  it("treats an unattested provider send as uncertain, not as success", async () => {
+    process.env.SFIA_COMPOSER_DICTATION = "1";
+    process.env.STUDIO_LANE = "DEV";
+    const mock = mockTransport();
+    const created = await createDictationSession({
+      pilotId: "pilot-send-void",
+      projectId: "proj-send-void",
+      conversationKey: "proj-send-void",
+      baselineDraft: "",
+      transportFactory: async () => mock.transport,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    mock.transport.send = () => undefined;
+    const refused = appendDictationAudio({
+      sessionId: created.session.sessionId,
+      pilotId: "pilot-send-void",
+      projectId: "proj-send-void",
+      pcmBase64: Buffer.alloc(320, 1).toString("base64"),
+      seq: 0,
+    });
+    expect(refused).toEqual({ ok: false, code: "TRANSPORT_SEND_UNCERTAIN" });
+    expect(created.session.pcmBytesSent).toBe(0);
+    expect(created.session.audioTransmitFailed).toBe(true);
   });
 });

@@ -26,24 +26,7 @@ import {
 } from "./PersonalRailSettingsMenu";
 import "./studio-shell.css";
 import { PersonalRailFavorites, PersonalRailSearch } from "@/components/portfolio/PersonalRailFavorites";
-
-/** Figma 652:* rail glyphs — decorative, paired with visible labels. */
-function railNavGlyph(key: string): string {
-  switch (key) {
-    case "travail":
-      return "◉";
-    case "projet":
-      return "▦";
-    case "journal":
-      return "▤";
-    case "pilotage":
-      return "◇";
-    case "sas":
-      return "◇";
-    default:
-      return "·";
-  }
-}
+import { StudioNavIcon } from "./StudioNavIcon";
 
 export function StudioShell({ children }: { children: React.ReactNode }) {
   return (
@@ -350,7 +333,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                       </span>
                     ) : (
                       <span aria-hidden className="studio-rail-nav-glyph">
-                        {railNavGlyph(item.key)}
+                        <StudioNavIcon name={item.key} />
                       </span>
                     )}
                     <span>{item.label}</span>
@@ -378,9 +361,9 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                   onClick={() => noteProjectSurfaceNavIntent(projectId, "document")}
                 >
                   <span aria-hidden className="studio-rail-nav-glyph">
-                    ▤
+                    <StudioNavIcon name="document" />
                   </span>
-                  <span>Documents Nora</span>
+                  <span>Documents</span>
                 </Link>
                 <Link
                   href={`/projects/${projectId}?surface=git`}
@@ -391,7 +374,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                   onClick={() => noteProjectSurfaceNavIntent(projectId, "git")}
                 >
                   <span aria-hidden className="studio-rail-nav-glyph">
-                    ◇
+                    <StudioNavIcon name="git" />
                   </span>
                   <span>Sources Git</span>
                 </Link>
@@ -405,7 +388,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                   title="Exécution Cursor gouvernée — interventions, LIVE, instruction"
                 >
                   <span aria-hidden className="studio-rail-nav-glyph">
-                    ▷
+                    <StudioNavIcon name="execution" />
                   </span>
                   <span>Exécution</span>
                 </Link>
@@ -419,7 +402,7 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                   title="Résultats & preuves D8 — SYNTHÈSE / LIVRABLES ET TESTS / GIT & PIÈCES / ÉCARTS"
                 >
                   <span aria-hidden className="studio-rail-nav-glyph">
-                    ▦
+                    <StudioNavIcon name="publication" />
                   </span>
                   <span>Résultats & preuves</span>
                 </Link>
@@ -532,6 +515,27 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            {projectId && projectSpaceReady
+              ? (
+                  [
+                    ["document", "Documents", "nav-documents"],
+                    ["git", "Sources Git", "nav-sources-git"],
+                    ["execution", "Exécution", "nav-execution"],
+                    ["publication", "Résultats & preuves", "nav-resultats"],
+                  ] as const
+                ).map(([key, label, testId]) => (
+                  <Link
+                    key={key}
+                    href={`/projects/${projectId}?surface=${key}`}
+                    className={`whitespace-nowrap ${surface === key ? "font-semibold" : ""}`}
+                    aria-current={surface === key ? "page" : undefined}
+                    data-testid={`${testId}-compact`}
+                    onClick={() => noteProjectSurfaceNavIntent(projectId, key)}
+                  >
+                    {label}
+                  </Link>
+                ))
+              : null}
           </nav>
         )}
 
@@ -549,6 +553,13 @@ function StudioShellInner({ children }: { children: React.ReactNode }) {
           data-journal-layout={
             projectId &&
             (parseStudioSurface(surface) ?? "travail") === "journal" &&
+            !projectSpaceBlocked
+              ? "1"
+              : undefined
+          }
+          data-git-layout={
+            projectId &&
+            (parseStudioSurface(surface) ?? "travail") === "git" &&
             !projectSpaceBlocked
               ? "1"
               : undefined

@@ -96,4 +96,34 @@ describe("project-recent-items (MP-08)", () => {
     );
     expect(pathless).toEqual([]);
   });
+
+  it("exposes imported sources only when the allowlist contains the source id", () => {
+    const imported = {
+      id: "src:src_1",
+      kind: "imported_source" as const,
+      title: "Note atelier",
+      consultedAtMs: 4,
+      sourceId: "src_1",
+    };
+    expect(
+      filterProjectRecentItemsForExposure([imported], {
+        loadReady: true,
+        documentIds: new Set(),
+        repositoryIds: new Set(),
+        attemptIds: new Set(),
+        importedSourceIds: new Set(["src_1"]),
+        accessListsReady: true,
+      }).map((x) => x.id),
+    ).toEqual(["src:src_1"]);
+    expect(
+      filterProjectRecentItemsForExposure([imported], {
+        loadReady: true,
+        documentIds: new Set(),
+        repositoryIds: new Set(),
+        attemptIds: new Set(),
+        importedSourceIds: new Set(),
+        accessListsReady: true,
+      }),
+    ).toEqual([]);
+  });
 });

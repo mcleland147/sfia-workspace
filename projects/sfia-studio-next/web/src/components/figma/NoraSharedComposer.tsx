@@ -29,7 +29,7 @@ export type NoraSharedComposerProps = {
   draft: string;
   onDraft: (value: string) => void;
   busy: boolean;
-  onSend: () => void | Promise<void | ComposerAdmissionResult>;
+  onSend: (overrideText?: string) => void | Promise<void | ComposerAdmissionResult>;
   variant: "prep" | "travail";
   projectId?: string;
   preparationId?: string;
@@ -87,8 +87,18 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     window.matchMedia("(max-width: 700px)").matches;
 
   useEffect(() => {
-    applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
-  }, [props.draft]);
+    if (dictationActive) return;
+    const apply = () => {
+      applyComposerFieldBox(textareaRef.current, COMPOSER_FIELD_MIN_PX, true);
+    };
+    apply();
+    const frame = window.requestAnimationFrame(apply);
+    window.addEventListener("resize", apply);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", apply);
+    };
+  }, [props.draft, dictationActive]);
 
   useEffect(() => {
     const sync = () => {
@@ -115,11 +125,13 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       ? "Décrivez votre idée, une question ou une hésitation…"
       : "Écrire à Nora dans ce projet…");
 
-  function canAdmitSend(): boolean {
-    if (props.busy || composerLocked || dictationActive) return false;
+  function canAdmitSend(overrideText?: string): boolean {
+    if (props.busy || composerLocked) return false;
+    if (dictationActive && overrideText == null) return false;
     if (uploads.some((item) => item.status === "uploading")) return false;
+    const text = (overrideText ?? props.draft).trim();
     return Boolean(
-      props.draft.trim() || hasDossier || stagedUploads.length > 0 || referencedSources.length > 0,
+      text || hasDossier || stagedUploads.length > 0 || referencedSources.length > 0,
     );
   }
 
@@ -185,7 +197,8 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     });
   }
 
-  async function emitSend() {
+  async function emitSend(overrideText?: string) {
+    if (!canAdmitSend(overrideText)) return;
     const submittedIds = stagedUploads.map((item) => item.uploadId!).filter(Boolean);
     const submittedUploads = uploads;
     const submittedRefs = referencedSources;
@@ -195,7 +208,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     setUploads([]);
     setReferencedSources([]);
     try {
-      const admission = await props.onSend();
+      const admission = await props.onSend(overrideText);
       if (!admission || admission.status !== "ADMITTED") {
         const currentUploads = readComposerUploads(scopeKey);
         if (currentUploads.length === 0) {
@@ -247,6 +260,16 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       enabled={props.dictationEnabled === true}
       onActiveChange={setDictationActive}
       errorSlot={dictationErrorSlot}
+      sendLocked={composerLocked || props.busy || uploads.some((item) => item.status === "uploading")}
+      hasAdmissibleAttachments={
+        hasDossier || stagedUploads.length > 0 || referencedSources.length > 0
+      }
+      onSendFinalized={(finalDraft) => {
+        props.onDraft(finalDraft);
+        // Hand the canonical send path the final text immediately. Dictation UI
+        // must not wait for Nora's cognitive turn; admission recovery stays in emitSend.
+        void emitSend(finalDraft);
+      }}
     />
   ) : null;
 

@@ -116,6 +116,7 @@ export function createFixtureRealtimeTransport(sessionId: string): RealtimeTrans
           queueMicrotask(emitCommitted);
         }
       }
+      return true;
     },
     close: () => {
       // Keep handle for DEV fixture-push (late events after cancel — C03).

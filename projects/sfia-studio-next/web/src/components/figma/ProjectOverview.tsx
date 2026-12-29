@@ -1,6 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import {
+  HISTORICAL_DECISION_TITLE,
+  decisionDisplayedTitle,
+} from "@/domains/knowledge/journal-editorial";
+import type { JournalDecision } from "@/components/figma/ProjectJournal";
 import type { PilotageProjection } from "@/domains/pilotage/types";
 import type { InitialQualificationProjection } from "@/domains/pilotage/initial-qualification-types";
 import {
@@ -9,6 +14,7 @@ import {
 } from "@/domains/pilotage/cycle-objective-display";
 import type { ActivityFreshness } from "@/lib/project-projection-sync";
 import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
+import { nextEnvisagedCycleFromPilotage } from "@/domains/pilotage/next-envisaged-cycle";
 
 type ActivityBundle = {
   openSubjects: { count: number; examples: Array<{ id: string; title: string }> };
@@ -21,25 +27,18 @@ function cycleLabel(type: string): string {
   return cycleTypeSentenceLabel(type);
 }
 
-/** Next envisaged cycle label from retained/proposed forecast — never illustrative Figma copy. */
+/** Next envisaged cycle label from the shared trajectory projection. */
 function nextEnvisagedFromTrajectory(
   pilotage: PilotageProjection | null,
   iq: InitialQualificationProjection | null,
 ): string | null {
-  const cycle = pilotage?.cycle;
-  if (!cycle) return null;
-  const forecast =
-    pilotage?.trajectory.retained?.forecastSteps ??
-    pilotage?.trajectory.proposed?.forecastSteps ??
-    iq?.forecastSteps ??
-    null;
-  if (!forecast?.length) return null;
-  const matchIdx = forecast.findIndex((s) => s.cycleType === cycle.cycleType);
-  const next =
-    matchIdx >= 0
-      ? forecast.slice(matchIdx + 1).find((s) => s.cycleType !== cycle.cycleType) ??
-        forecast[matchIdx + 1]
-      : forecast.find((s) => s.cycleType !== cycle.cycleType);
+  const next = nextEnvisagedCycleFromPilotage({
+    cycleType: pilotage?.cycle?.cycleType ?? null,
+    retained: pilotage?.trajectory.retained,
+    proposed: pilotage?.trajectory.proposed,
+    initialForecast: iq?.forecastSteps ?? null,
+    closedCycles: pilotage?.closedCycles ?? null,
+  });
   if (!next) return null;
   return cycleLabel(next.cycleType);
 }
@@ -57,6 +56,8 @@ export function ProjectOverview(props: {
   initialQualification: InitialQualificationProjection | null;
   activity: ActivityBundle | null;
   activityFreshness?: ActivityFreshness;
+  journalDecisions?: JournalDecision[];
+  journalReady?: boolean;
   onOpenTravail: () => void;
   onOpenTrajectoire: () => void;
 }) {
@@ -108,7 +109,7 @@ export function ProjectOverview(props: {
           minHeight: 222,
           padding: "22px 28px",
           width: "100%",
-          maxWidth: 1358,
+          maxWidth: "100%",
         }}
       >
         {cycle ? (
@@ -175,7 +176,9 @@ export function ProjectOverview(props: {
             </p>
             <div className="my-5 h-px shrink-0 bg-[#2b3850]" data-testid="project-overview-state-sep" />
             <p className="text-sm leading-relaxed text-[#a3b0c7]">
-              La trajectoire pourra être précisée avec Nora, sans ouverture automatique.
+              {nextEnvisaged
+                ? `Suite envisagée : ${nextEnvisaged}`
+                : "La trajectoire pourra être précisée avec Nora, sans ouverture automatique."}
             </p>
             <div className="mt-auto flex justify-end pt-4">
               <button
@@ -202,7 +205,7 @@ export function ProjectOverview(props: {
         <div
           className="grid"
           style={{
-            gridTemplateColumns: "repeat(3, minmax(0, 438px))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
             gap: 22,
             marginTop: 17 /* 532+32+17=581 */,
           }}
@@ -227,17 +230,30 @@ export function ProjectOverview(props: {
             loaded={showCounts}
             pendingLabel={freshness === "loading" ? "Compteur non chargé." : "Lecture indisponible."}
             empty="Aucune décision applicable."
-            examples={activity?.applicableDecisions.examples.map((e) => e.statement) ?? []}
+            examples={(activity?.applicableDecisions.examples ?? []).map((example) => {
+              const decision = (props.journalDecisions ?? []).find((d) => d.id === example.id);
+              if (!decision) {
+                return props.journalReady ? HISTORICAL_DECISION_TITLE : "Titre en cours de lecture";
+              }
+              return decisionDisplayedTitle({
+                kind: decision.kind,
+                statement: decision.statement,
+                objectRef: decision.objectRef,
+                contractTitle: decision.contractTitle,
+                publicationDocumentTitle: decision.publicationDocumentTitle,
+                explanationMarkdown: decision.explanation?.explanationMarkdown,
+              });
+            })}
             href={`/projects/${props.projectId}?surface=journal`}
           />
           <ActivityCard
             testId="project-activity-documents"
-            title="Documents du projet"
+            title="Documents"
             source="Bibliothèque"
             count={activity?.documentsInProgress.count ?? 0}
             loaded={showCounts}
             pendingLabel={freshness === "loading" ? "Compteur non chargé." : "Lecture indisponible."}
-            empty="Aucun document en cours de rédaction."
+            empty="Aucun document Nora."
             examples={activity?.documentsInProgress.examples.map((e) => e.title) ?? []}
             href={`/projects/${props.projectId}?surface=document`}
           />
@@ -265,7 +281,8 @@ function ActivityCard(props: {
       className="fig-panel flex flex-col"
       data-testid={props.testId}
       style={{
-        width: 438,
+        width: "100%",
+        minWidth: 0,
         minHeight: 278,
         background: "#151D2C",
         borderColor: "#2B3850",

@@ -112,5 +112,5 @@ export const DICTATION_TRANSCRIPTION_KEYWORDS = [
   "Pilote",
 ] as const;
 
-/** Balanced latency. Not raised to high without a measured comparison. */
-export const DICTATION_TRANSCRIPTION_DELAY = "medium";
+/** Quality-first delay retained after the 2026-12-29 LIVE comparison. */
+export const DICTATION_TRANSCRIPTION_DELAY = "high";

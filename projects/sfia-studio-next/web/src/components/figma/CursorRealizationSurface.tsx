@@ -631,6 +631,7 @@ export function CursorRealizationSurface(props: {
     } else {
       setSelectedAttempt(hit);
       setSelectedContract(null);
+      notePilotAttemptConsultation(hit, "execution");
       if (params.get("suivi") === "1" && dismissedFollowupRef.current !== id) setFollowedAttemptId(id);
     }
   }, [mode, attempts]);
@@ -937,6 +938,21 @@ export function CursorRealizationSurface(props: {
     );
   }
 
+  function notePilotAttemptConsultation(
+    attempt: AttemptRow,
+    kind: "execution" | "result" | "bilan" | "proof",
+  ) {
+    const contract = contracts.find((item) => item.id === attempt.plan.contractId);
+    props.onPilotConsulted?.({
+      kind,
+      attemptId: attempt.attemptId,
+      title: contract?.body.title || "Réalisation",
+      refLabel: contract?.version != null ? `v${contract.version}` : null,
+      resourceKey: kind,
+      resultId: attempt.attemptId,
+    });
+  }
+
   async function openBilan(attempt: AttemptRow) {
     if (props.referencePreview) {
       setSelectedAttempt(attempt);
@@ -985,14 +1001,27 @@ export function CursorRealizationSurface(props: {
       setCanonicalReading(body.reading);
       setBilan(null);
       setStatus(body.reading.found ? "" : "Aucun bilan enregistré pour cette réalisation.");
+      if (!body.reading.found) return;
+      const focus =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("focus")
+          : null;
+      const kind =
+        mode === "results"
+          ? focus === "proof" || bilanTab === "git"
+            ? "proof"
+            : focus === "result" || bilanTab === "livrables"
+              ? "result"
+              : "bilan"
+          : "bilan";
       props.onPilotConsulted?.({
-        kind: mode === "results" ? "bilan" : "result",
+        kind,
         attemptId: attempt.attemptId,
         title: body.reading.identity.contractTitle || "Bilan de la réalisation",
         refLabel: body.reading.identity.contractVersion != null
           ? `v${body.reading.identity.contractVersion}`
           : null,
-        resourceKey: "bilan",
+        resourceKey: kind,
         resultId: body.reading.identity.attemptId,
       });
       return;
@@ -1823,6 +1852,7 @@ export function CursorRealizationSurface(props: {
                                                     setSelectedAttempt(attempt);
                                                     setSelectedContract(c);
                                                     setInspection(false);
+                                                    notePilotAttemptConsultation(attempt, "execution");
                                                   }}
                                                 >
                                                   <span className="fig-tree-title">
@@ -1847,6 +1877,7 @@ export function CursorRealizationSurface(props: {
                                                       setFollowedAttemptId(attempt.attemptId);
                                                       setFollowPanel("activity");
                                                       onFollowupNavigation?.(attempt.attemptId, true);
+                                                      notePilotAttemptConsultation(attempt, "execution");
                                                     }}
                                                   >
                                                     Suivi
@@ -2035,6 +2066,7 @@ export function CursorRealizationSurface(props: {
                                 setFollowedAttemptId(attempt.attemptId);
                                 setFollowPanel("activity");
                                 onFollowupNavigation?.(attempt.attemptId, true);
+                                notePilotAttemptConsultation(attempt, "execution");
                               }}
                             >
                               {attempt.plan.effectProviderMode === "SCRIPTED" ? "Qualification" : "Réalisation"}

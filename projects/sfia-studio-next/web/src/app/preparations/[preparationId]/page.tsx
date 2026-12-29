@@ -578,7 +578,7 @@ export default function PreparationPage() {
     };
   }, [preparationId, surface]);
 
-  async function sendMessage(): Promise<ComposerAdmissionResult> {
+  async function sendMessage(overrideText?: string): Promise<ComposerAdmissionResult> {
     let pendingUploads = peekPendingImportedUploadIds(preparationId);
     let pendingRefs = peekReferencedImportedSources(preparationId);
     try {
@@ -608,11 +608,13 @@ export default function PreparationPage() {
     } catch {
       capturedPending = null;
     }
+    const liveDraft = (overrideText ?? draft).trim();
     const pendingReplay =
+      !overrideText &&
       capturedPending?.payloadCaptured === true &&
       (!draft.trim() || draft.trim() === capturedPending.content.trim());
     if (
-      !draft.trim() &&
+      !liveDraft &&
       !pendingReplay &&
       pendingUploads.length === 0 &&
       pendingRefs.length === 0
@@ -623,7 +625,7 @@ export default function PreparationPage() {
     setNoraActivity("preparing");
     setLiveActivityEvents([]);
     setLiveActivityHeadline("Nora prépare une réponse…");
-    let text = (pendingReplay ? capturedPending?.content ?? draft : draft).trim();
+    let text = (pendingReplay ? capturedPending?.content ?? liveDraft : liveDraft).trim();
     let turnIdentity = composerTurnIdentity({
       text,
       uploadIds: pendingUploads,
@@ -720,8 +722,11 @@ export default function PreparationPage() {
         },
       ];
     });
-    setDraft((current) => (current.trim() === text ? "" : current));
-    persistPrepDraft("");
+    setDraft((current) => {
+      if (current.trim() !== text) return current;
+      persistPrepDraft("");
+      return "";
+    });
     let knownTurnCommandId: string | null = null;
     const pollEpoch = ++activityPollEpochRef.current;
     const follower = followTurnActivity({
@@ -1369,7 +1374,7 @@ export default function PreparationPage() {
               setDraft(v);
               persistPrepDraft(v);
             }}
-            onSend={() => sendMessage()}
+            onSend={(overrideText) => sendMessage(overrideText)}
             showResumeBanner={isResumedPrep}
             liveActivityEvents={liveActivityEvents}
             liveActivityHeadline={liveActivityHeadline}

@@ -166,6 +166,88 @@ function wordCount(s: string): number {
 
 export const HISTORICAL_DECISION_TITLE = "Arbitrage sans titre éditorial";
 
+/** Accent- and case-insensitive fold for Journal search. */
+export function foldJournalSearchText(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/** Displayed title used by Journal cards — shared with search. */
+export function decisionDisplayedTitle(input: {
+  kind: string;
+  statement: string;
+  objectRef?: string | null;
+  contractTitle?: string | null;
+  publicationDocumentTitle?: string | null;
+  explanationMarkdown?: string | null;
+}): string {
+  const fromContract = executionDecisionDisplayTitle({
+    kind: input.kind,
+    contractTitle: input.contractTitle,
+  });
+  if (fromContract) return fromContract;
+  const fromPublication = publicationDecisionDisplayTitle({
+    kind: input.kind,
+    documentTitle: input.publicationDocumentTitle,
+  });
+  if (fromPublication) return fromPublication;
+  const editorial = parseDecisionEditorial(input.explanationMarkdown);
+  return composeDecisionDisplayTitle({
+    statement: input.statement,
+    objectRef: input.objectRef,
+    editorialTitle: editorial?.title,
+  });
+}
+
+export type DecisionJournalSearchMatchKind = "title" | "summary" | "statement" | "explanation";
+
+export function decisionJournalSearchHit(
+  input: {
+    kind: string;
+    statement: string;
+    objectRef?: string | null;
+    contractTitle?: string | null;
+    publicationDocumentTitle?: string | null;
+    explanationMarkdown?: string | null;
+  },
+  query: string,
+): { matchKind: DecisionJournalSearchMatchKind; snippet: string } | null {
+  const q = foldJournalSearchText(query.trim());
+  if (!q) return null;
+  const title = decisionDisplayedTitle(input);
+  const summary = composeDecisionDisplaySummary({
+    statement: input.statement,
+    explanationMarkdown: input.explanationMarkdown,
+  });
+  const fields: Array<{ matchKind: DecisionJournalSearchMatchKind; value: string }> = [
+    { matchKind: "title", value: title },
+    { matchKind: "summary", value: summary },
+    { matchKind: "statement", value: input.statement },
+    { matchKind: "explanation", value: input.explanationMarkdown ?? "" },
+  ];
+  for (const field of fields) {
+    if (field.value && foldJournalSearchText(field.value).includes(q)) {
+      return { matchKind: field.matchKind, snippet: field.value.slice(0, 280) };
+    }
+  }
+  return null;
+}
+
+export function decisionMatchesJournalSearch(
+  input: {
+    kind: string;
+    statement: string;
+    objectRef?: string | null;
+    contractTitle?: string | null;
+    publicationDocumentTitle?: string | null;
+    explanationMarkdown?: string | null;
+  },
+  query: string,
+): boolean {
+  const q = query.trim();
+  if (!q) return true;
+  return decisionJournalSearchHit(input, q) != null;
+}
+
 function readableLegacyLabel(value: string | null | undefined): string | null {
   const ref = (value ?? "").trim();
   if (!ref || ref.length > 80 || wordCount(ref) > 12) return null;
@@ -439,6 +521,14 @@ export function decisionScopeDisplayLabel(scope: string): string {
   if (s === "METHOD") return "Méthode";
   if (s === "TRAJECTORY") return "Trajectoire";
   return scope.trim() || "Portée D6";
+}
+
+/** Filter presentation only — card badges keep their existing uppercase identity. */
+export function decisionStateFilterLabel(badge: string): string {
+  const raw = badge.trim();
+  if (!raw) return raw;
+  const lower = raw.toLocaleLowerCase("fr-FR");
+  return lower.charAt(0).toLocaleUpperCase("fr-FR") + lower.slice(1);
 }
 
 export function decisionKindDisplayLabel(kind: string): string {

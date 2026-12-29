@@ -134,18 +134,18 @@ import {
 import {
   recentItemFromAttemptConsultation,
   recentItemFromDocumentConsultation,
+  recentItemFromImportedSourceConsultation,
   recentItemFromTurnReference,
-  recentItemGlyph,
   recentItemMetaLabel,
 } from "@/lib/project-recent-consultation";
+import { RecentItemIcon } from "@/components/figma/RecentItemIcon";
+import { CycleTypeIcon } from "@/components/figma/CycleTypeIcon";
 import {
   openPointShortTitle,
   travailAsideOpenPoints,
 } from "@/domains/preparation/project-activity-projection";
-import {
-  CYCLE_TYPE_LABELS,
-  isCycleTypeLabelKey,
-} from "@/domains/pilotage/cycle-type-labels";
+import { cycleTypeSentenceLabel } from "@/domains/pilotage/cycle-type-labels";
+import { nextEnvisagedCycleFromPilotage } from "@/domains/pilotage/next-envisaged-cycle";
 
 type Msg = {
   id: string;
@@ -365,7 +365,8 @@ export default function ProjectPage() {
     ready: boolean;
     repositoryIds: string[];
     attemptIds: string[];
-  }>({ ready: false, repositoryIds: [], attemptIds: [] });
+    importedSourceIds: string[];
+  }>({ ready: false, repositoryIds: [], attemptIds: [], importedSourceIds: [] });
   const [surface, setSurface] = useState<Surface>(() => parseSurface(searchParams.get("surface")) ?? "travail");
   const [executionInspecting, setExecutionInspecting] = useState(false);
   const [executionInstruction, setExecutionInstruction] = useState(false);
@@ -617,6 +618,7 @@ export default function ProjectPage() {
         documentIds: docIds,
         repositoryIds: new Set(recentAccessLists.repositoryIds),
         attemptIds: new Set(recentAccessLists.attemptIds),
+        importedSourceIds: new Set(recentAccessLists.importedSourceIds),
         accessListsReady: recentAccessLists.ready,
       }),
     );
@@ -630,18 +632,22 @@ export default function ProjectPage() {
 
   useEffect(() => {
     if (projectLoadState !== "ready" || !params.projectId) {
-      setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [] });
+      setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [], importedSourceIds: [] });
       return;
     }
     let cancelled = false;
     void (async () => {
       try {
-        const [linksRes, attemptsRes] = await Promise.all([
+        const [linksRes, attemptsRes, sourcesRes] = await Promise.all([
           fetch(`/api/projects/${params.projectId}/git/links`),
           fetch(`/api/projects/${params.projectId}/realization/attempts`),
+          preparationId
+            ? fetch(`/api/preparations/${preparationId}/imported-sources`)
+            : Promise.resolve(null),
         ]);
         const repoIds: string[] = [];
         const attemptIds: string[] = [];
+        const importedSourceIds: string[] = [];
         if (linksRes.ok) {
           const lj = (await linksRes.json()) as {
             links?: Array<{ repositoryId?: string }>;
@@ -660,24 +666,32 @@ export default function ProjectPage() {
             if (id) attemptIds.push(id);
           }
         }
+        if (sourcesRes && sourcesRes.ok) {
+          const sj = (await sourcesRes.json()) as { sources?: Array<{ id?: string }> };
+          for (const source of sj.sources ?? []) {
+            const id = source.id?.trim();
+            if (id) importedSourceIds.push(id);
+          }
+        }
         if (!cancelled) {
           // Lists ready even if empty — empty means no authorized exposure, not "allow all".
           setRecentAccessLists({
             ready: true,
             repositoryIds: repoIds,
             attemptIds,
+            importedSourceIds,
           });
         }
       } catch {
         if (!cancelled) {
-          setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [] });
+          setRecentAccessLists({ ready: false, repositoryIds: [], attemptIds: [], importedSourceIds: [] });
         }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [projectLoadState, params.projectId]);
+  }, [projectLoadState, params.projectId, preparationId]);
 
   useEffect(() => {
     if (surface !== "travail") return;
@@ -733,6 +747,7 @@ export default function ProjectPage() {
           createdAt: string;
           applicable?: boolean;
           supersededByDecisionId?: string | null;
+          supersedesDecisionId?: string | null;
           sourceKind?: string;
           sourceRef?: string;
           contractId?: string | null;
@@ -770,6 +785,7 @@ export default function ProjectPage() {
               : new Date(d.createdAt as unknown as string).toISOString(),
           applicable: d.applicable,
           supersededByDecisionId: d.supersededByDecisionId ?? null,
+          supersedesDecisionId: d.supersedesDecisionId ?? null,
           sourceKind: d.sourceKind,
           sourceRef: d.sourceRef,
           contractId: d.contractId ?? null,
@@ -1169,10 +1185,13 @@ export default function ProjectPage() {
     });
   }
 
-  function cycleTypeDisplay(raw: string | null | undefined): string {
-    if (!raw) return "";
-    if (isCycleTypeLabelKey(raw)) return CYCLE_TYPE_LABELS[raw];
-    return raw.replace(/_/g, " ").toLowerCase();
+  function cycleStatusDisplay(raw: string | null | undefined): string {
+    const status = (raw ?? "").trim().toUpperCase();
+    if (status === "ACTIVE") return "Actif";
+    if (status === "CLOSED" || status === "COMPLETED") return "Clos";
+    if (status === "PAUSED") return "En pause";
+    if (status === "DRAFT") return "Brouillon";
+    return raw?.trim() || "État non précisé";
   }
 
   /** MP-08 — Pilote consultation only (not Nora self-read). */
@@ -3543,8 +3562,11 @@ export default function ProjectPage() {
         },
       ];
     });
-    setDraft((current) => (current.trim() === text ? "" : current));
-    if (!fromChoice && draft.trim() === text) persistDraft("");
+    setDraft((current) => {
+      if (current.trim() !== text) return current;
+      if (!fromChoice) persistDraft("");
+      return "";
+    });
     let metierConfirmed = false;
     let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
     try {
@@ -4229,6 +4251,8 @@ export default function ProjectPage() {
           initialQualification={initialQualification}
           activity={projectActivity}
           activityFreshness={activityFreshness}
+          journalDecisions={journalDecisions}
+          journalReady={journalContinuity === "ready"}
           onOpenTravail={() => selectSurface("travail")}
           onOpenTrajectoire={() => selectSurface("pilotage")}
         />
@@ -4281,7 +4305,7 @@ export default function ProjectPage() {
           dictationEnabled={dictationEnabled}
           dossierAttachment={dossierAttachment}
           onRemoveDossierAttachment={() => setDossierAttachment(null)}
-          onSend={() => sendMessage()}
+          onSend={(overrideText) => sendMessage(overrideText)}
           onReconcile={
             unresolvedPending
               ? () => void reconcilePending(unresolvedPending)
@@ -4411,36 +4435,88 @@ export default function ProjectPage() {
               <p className="fig-kicker">Contexte projet</p>
               <h2 className="fig-inspector-title">En bref</h2>
               <div className="fig-inspector-rule" aria-hidden />
-              <p className="fig-inspector-name" data-testid="travail-aside-bref">
-                {projectName ?? "Projet"}
-              </p>
-              <span className="fig-tag fig-tag-ok mt-2 inline-flex">
-                {statusHint && /reprise|conservé|durable/i.test(statusHint)
-                  ? "Contexte conservé"
-                  : "Projet actif"}
-              </span>
+              <div className="fig-inspector-identity">
+                <p className="fig-inspector-name" data-testid="travail-aside-bref">
+                  {projectName ?? "Projet"}
+                </p>
+                <span className="fig-tag fig-tag-ok">
+                  {statusHint && /reprise|conservé|durable/i.test(statusHint)
+                    ? "Contexte conservé"
+                    : "Projet actif"}
+                </span>
+              </div>
               {/* MP-08 / continuity §9 — identity, cycle, trajectory only. */}
               <div
                 className="fig-inspector-card mt-3"
                 data-testid="travail-aside-cycle"
               >
-                <p className="fig-inspector-card-title">Cycle et trajectoire</p>
-                <p className="fig-inspector-card-body">
-                  {pilotageProjection?.cycle
-                    ? `Cycle actif : ${cycleTypeDisplay(String(pilotageProjection.cycle.cycleType))} · ${pilotageProjection.cycle.status}`
-                    : "Aucun cycle ouvert pour le moment."}
-                </p>
-                {pilotageProjection?.trajectory?.retained?.orientation?.trim() ? (
-                  <p className="fig-inspector-card-body mt-1">
-                    Parcours retenu :{" "}
-                    {pilotageProjection.trajectory.retained.orientation.slice(0, 180)}
-                  </p>
-                ) : pilotageProjection?.trajectory?.proposed?.orientation?.trim() ? (
-                  <p className="fig-inspector-card-body mt-1">
-                    Parcours envisagé :{" "}
-                    {pilotageProjection.trajectory.proposed.orientation.slice(0, 180)}
-                  </p>
-                ) : null}
+                {(() => {
+                  const cycle = pilotageProjection?.cycle ?? null;
+                  const nextStep = nextEnvisagedCycleFromPilotage({
+                    cycleType: cycle?.cycleType ?? null,
+                    retained: pilotageProjection?.trajectory.retained,
+                    proposed: pilotageProjection?.trajectory.proposed,
+                    initialForecast: initialQualification?.forecastSteps ?? null,
+                    closedCycles: pilotageProjection?.closedCycles ?? null,
+                  });
+                  const cycleStatus = (cycle?.status ?? "").trim().toUpperCase();
+                  const cycleBadgeClass =
+                    cycleStatus === "ACTIVE"
+                      ? "fig-tag fig-tag-ok"
+                      : cycleStatus === "PAUSED" || cycleStatus === "DRAFT"
+                        ? "fig-tag fig-tag-warn"
+                        : "fig-tag fig-tag-muted";
+                  return (
+                    <>
+                      <p className="fig-inspector-kicker">Cycle en cours</p>
+                      {cycle ? (
+                        <div className="fig-inspector-cycle-row">
+                          <span className="fig-inspector-cycle-icon">
+                            <CycleTypeIcon type={cycle.cycleType} />
+                          </span>
+                          <span className="fig-inspector-cycle-name">
+                            {cycleTypeSentenceLabel(String(cycle.cycleType))}
+                          </span>
+                          <span className={cycleBadgeClass} data-testid="travail-aside-cycle-badge">
+                            {cycleStatusDisplay(cycle.status)}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="fig-inspector-cycle-row">
+                          <span className="fig-inspector-cycle-icon fig-inspector-cycle-icon-empty" aria-hidden>
+                            <CycleTypeIcon type={null} />
+                          </span>
+                          <span className="fig-inspector-cycle-empty">Aucun cycle ouvert</span>
+                        </div>
+                      )}
+                      {nextStep ? (
+                        <>
+                          <div className="fig-inspector-rule fig-inspector-rule-compact" aria-hidden />
+                          <p className="fig-inspector-suite-kicker">Suite envisagée</p>
+                          <div className="fig-inspector-cycle-row">
+                            <span className="fig-inspector-cycle-icon">
+                              <CycleTypeIcon type={nextStep.cycleType} />
+                            </span>
+                            <span className="fig-inspector-suite-label">
+                              {cycleTypeSentenceLabel(String(nextStep.cycleType))}
+                            </span>
+                          </div>
+                        </>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="fig-inspector-trajectory-link"
+                        data-testid="travail-aside-open-trajectory"
+                        onClick={() => selectSurface("pilotage")}
+                      >
+                        Voir la trajectoire
+                        <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M2 10 10 2M4 2h6v6" />
+                        </svg>
+                      </button>
+                    </>
+                  );
+                })()}
               </div>
               <div className="fig-inspector-rule" aria-hidden />
               <p className="fig-inspector-section">Repères</p>
@@ -4456,6 +4532,8 @@ export default function ProjectPage() {
                       const kindLabel =
                         item.kind === "document_nora"
                           ? "Document Nora"
+                          : item.kind === "imported_source"
+                            ? "Source importée"
                           : item.kind === "file_git"
                             ? "Fichier Git"
                             : item.kind === "document_git"
@@ -4469,7 +4547,6 @@ export default function ProjectPage() {
                                     : item.kind === "proof"
                                       ? "Preuve"
                                       : item.kind;
-                      const kindGlyph = recentItemGlyph(item.kind);
                       const meta = recentItemMetaLabel(item);
                       return (
                       <li key={item.id}>
@@ -4510,6 +4587,16 @@ export default function ProjectPage() {
                               });
                               return;
                             }
+                            if (item.kind === "imported_source") {
+                              const sourceId = item.sourceId ?? item.id.replace(/^src:/, "").replace(/:sha:.*$/, "");
+                              if (!sourceId) return;
+                              selectSurface("document");
+                              router.replace(
+                                `/projects/${params.projectId}?surface=document&importedSource=${encodeURIComponent(sourceId)}`,
+                                { scroll: false },
+                              );
+                              return;
+                            }
                             if (item.kind === "file_git" || item.kind === "document_git") {
                               if (
                                 item.repositoryId &&
@@ -4544,10 +4631,10 @@ export default function ProjectPage() {
                           }}
                         >
                           <span className="fig-recent-item-glyph" aria-hidden data-recent-glyph={item.kind}>
-                            {kindGlyph}
+                            <RecentItemIcon kind={item.kind} />
                           </span>
                           <span className="fig-recent-item-text">
-                            <span className="fig-recent-item-title">{item.title}</span>
+                            <span className="fig-recent-item-title" title={item.title}>{item.title}</span>
                             <span className="fig-recent-item-meta">
                               {kindLabel}
                               {meta ? ` · ${meta}` : ""}
@@ -4695,6 +4782,15 @@ export default function ProjectPage() {
       {surface === "document" && docView === "library" ? (
         <LibraryTabs
           preparationId={preparationId}
+          onPilotConsulted={(source) => {
+            notePilotConsultation(
+              recentItemFromImportedSourceConsultation({
+                sourceId: source.sourceId,
+                title: source.filename,
+                contentSha256: source.contentSha256 ?? null,
+              }),
+            );
+          }}
           onExchangeWithNora={(source) => {
             if (!preparationId) return;
             offerReferencedImportedSource(preparationId, source);

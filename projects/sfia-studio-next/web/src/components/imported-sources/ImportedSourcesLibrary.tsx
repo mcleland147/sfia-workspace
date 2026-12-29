@@ -60,6 +60,11 @@ export function ImportedSourcesLibrary(props: {
     contentSha256: string;
     family?: string;
   }) => void;
+  onPilotConsulted?: (source: {
+    sourceId: string;
+    filename: string;
+    contentSha256?: string | null;
+  }) => void;
 }) {
   const [sources, setSources] = useState<SourceItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -152,6 +157,11 @@ export function ImportedSourcesLibrary(props: {
       return;
     }
     setConsultation(body.consultation ?? null);
+    props.onPilotConsulted?.({
+      sourceId: id,
+      filename: body.source?.originalFilename || selected?.originalFilename || "Source importée",
+      contentSha256: body.source?.contentSha256 ?? body.consultation?.contentSha256 ?? null,
+    });
   }
 
   function closeViewer() {

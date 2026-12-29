@@ -16,7 +16,11 @@ export const DICTATION_FIELD_MIN_PX = 44;
 const COMPOSER_FIELD_MAX_VH = 0.36;
 const COMPOSER_FIELD_MAX_PX = 280;
 export const WAVE_FLOOR = 0.12;
+/** Historical presentation length; live rendering now follows available width. */
 export const WAVE_BARS = 36;
+export const WAVE_BAR_WIDTH_PX = 3;
+export const WAVE_BAR_GAP_PX = 3;
+export const WAVE_BARS_MIN = 12;
 
 export function composerFieldBox(input: {
   scrollHeight: number;
@@ -36,6 +40,9 @@ export function applyComposerFieldBox(
   preserveSelection = true,
 ): void {
   if (!el || typeof window === "undefined") return;
+  // A hidden field reports a zero scroll height. Measuring it would lock the
+  // classic composer at one line after dictation returns the final text.
+  if (el.hidden) return;
   const start = el.selectionStart;
   const end = el.selectionEnd;
   const scroll = el.scrollTop;
@@ -79,6 +86,62 @@ export function holdWaveLevel(length: number, level: number): number[] {
   return Array.from({ length }, () => level);
 }
 
+export function waveBarCountForWidth(widthPx: number): number {
+  if (!Number.isFinite(widthPx) || widthPx <= 0) return WAVE_BARS;
+  const stride = WAVE_BAR_WIDTH_PX + WAVE_BAR_GAP_PX;
+  return Math.max(WAVE_BARS_MIN, Math.floor((widthPx + WAVE_BAR_GAP_PX) / stride));
+}
+
+export function resizeWaveHistory(
+  history: readonly number[],
+  length: number,
+  floor: number = WAVE_FLOOR,
+): number[] {
+  if (length <= 0) return [];
+  if (history.length === length) return [...history];
+  if (history.length > length) return history.slice(history.length - length);
+  return [...holdWaveLevel(length - history.length, floor), ...history];
+}
+
+/** Visible transcription uses a downward chevron; hidden uses an upward chevron. */
+export function dictationToggleIcon(transcriptionHidden: boolean): "collapse" | "expand" {
+  return transcriptionHidden ? "collapse" : "expand";
+}
+
+export function canAutoSendFinalizedDictation(input: {
+  ok: boolean;
+  partial: boolean;
+  draft: string;
+  hasAdmissibleAttachments: boolean;
+}): boolean {
+  if (!input.ok || input.partial) return false;
+  return Boolean(input.draft.trim()) || input.hasAdmissibleAttachments;
+}
+
+/** Drain is complete only when every expected audio segment was acknowledged. */
+export function dictationDrainAdmitsFinalize(input: {
+  uploadFailed: boolean;
+  expectedSeq: number;
+  lastAckedSeq: number;
+}): boolean {
+  if (input.uploadFailed) return false;
+  if (input.expectedSeq <= 0) return input.lastAckedSeq < 0;
+  return input.lastAckedSeq === input.expectedSeq - 1;
+}
+
+/** A server finalize success cannot hide a lost, refused or interrupted last segment. */
+export function dictationFinalizeAdmission(input: {
+  drainOk: boolean;
+  finalizeOk: boolean;
+  partial: boolean;
+  aborted: boolean;
+}): { ok: boolean; partial: boolean } {
+  if (input.aborted || !input.drainOk || !input.finalizeOk || input.partial) {
+    return { ok: false, partial: true };
+  }
+  return { ok: true, partial: false };
+}
+
 export type ComposerDictationControlProps = {
   projectId?: string;
   preparationId?: string;
@@ -88,6 +151,9 @@ export type ComposerDictationControlProps = {
   enabled?: boolean;
   onActiveChange?: (active: boolean) => void;
   errorSlot?: HTMLElement | null;
+  sendLocked?: boolean;
+  hasAdmissibleAttachments?: boolean;
+  onSendFinalized?: (finalDraft: string) => void | Promise<void>;
 };
 
 /** Project dictation wins over preparation when both ids are present (shared composer). */
@@ -108,7 +174,7 @@ function dictationConversationKey(props: ComposerDictationControlProps): string 
   return (props.projectId || props.preparationId || "dictation").slice(0, 120);
 }
 
-type UiPhase = "idle" | "requesting" | "listening" | "finalizing" | "error";
+type UiPhase = "idle" | "requesting" | "listening" | "finalizing" | "sending" | "error";
 
 const AUDIO_QUEUE_MAX = 8;
 const FIGMA_DICTATION = "/figma-dictation";
@@ -176,7 +242,7 @@ function figmaState(
   if (phase === "listening") {
     return provisionalHidden ? "masquée" : "écoute-visible";
   }
-  if (phase === "finalizing") return "finalisation";
+  if (phase === "finalizing" || phase === "sending") return "finalisation";
   if (phase === "error") return "interruption";
   return undefined;
 }
@@ -275,6 +341,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
   const [barHeights, setBarHeights] = useState<number[]>(() =>
     holdWaveLevel(WAVE_BARS, WAVE_FLOOR),
   );
+  const [waveBarCount, setWaveBarCount] = useState(WAVE_BARS);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [baselineSnapshot, setBaselineSnapshot] = useState("");
 
@@ -300,13 +367,22 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
   const captureStoppedRef = useRef(false);
 
   const seqRef = useRef(0);
+  const lastAckedSeqRef = useRef(-1);
+  const uploadFailedRef = useRef(false);
   const uploadChainRef = useRef(Promise.resolve());
   const pendingUploadsRef = useRef(0);
   /** Bumps on cancel/unmount so late async starts cannot re-enter listening. */
   const generationRef = useRef(0);
+  const intentLockRef = useRef(false);
+  const waveBarCountRef = useRef(WAVE_BARS);
+  const waveRef = useRef<HTMLDivElement | null>(null);
+  const historyRef = useRef<number[]>(holdWaveLevel(WAVE_BARS, WAVE_FLOOR));
 
   const shellActive =
-    phase === "requesting" || phase === "listening" || phase === "finalizing";
+    phase === "requesting" ||
+    phase === "listening" ||
+    phase === "finalizing" ||
+    phase === "sending";
 
   useEffect(() => {
     props.onActiveChange?.(shellActive);
@@ -385,7 +461,6 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
   );
 
   const stopMedia = useCallback(() => {
-    captureStoppedRef.current = true;
     if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
     try {
@@ -394,6 +469,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       /* */
     }
     processorRef.current = null;
+    captureStoppedRef.current = true;
     try {
       analyserRef.current?.disconnect();
     } catch {
@@ -406,8 +482,28 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
     audioCtxRef.current = null;
     esRef.current?.close();
     esRef.current = null;
-    setBarHeights(holdWaveLevel(WAVE_BARS, WAVE_FLOOR));
+    const floor = holdWaveLevel(waveBarCountRef.current, WAVE_FLOOR);
+    historyRef.current = floor;
+    setBarHeights(floor);
   }, []);
+
+  useEffect(() => {
+    const el = waveRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const apply = () => {
+      const next = waveBarCountForWidth(el.clientWidth);
+      if (next === waveBarCountRef.current) return;
+      waveBarCountRef.current = next;
+      setWaveBarCount(next);
+      const resized = resizeWaveHistory(historyRef.current, next);
+      historyRef.current = resized;
+      setBarHeights(resized);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [phase]);
 
   // C.5 — unmount isolates session: bump generation, cancel remote, free mic/AudioContext/SSE.
   useEffect(() => {
@@ -427,6 +523,11 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
 
   const drainUploads = useCallback(async () => {
     await uploadChainRef.current;
+    return dictationDrainAdmitsFinalize({
+      uploadFailed: uploadFailedRef.current,
+      expectedSeq: seqRef.current,
+      lastAckedSeq: lastAckedSeqRef.current,
+    });
   }, []);
 
   const enqueueAudio = useCallback(
@@ -436,6 +537,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
 
       if (pendingUploadsRef.current >= AUDIO_QUEUE_MAX) {
         pendingUploadsRef.current = 0;
+        uploadFailedRef.current = true;
         uploadChainRef.current = Promise.resolve();
         failCapture("File audio saturé — dictée interrompue");
         stopMedia();
@@ -468,19 +570,27 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
               },
             );
             if (!res.ok) {
-              failCapture("Envoi audio refusé");
-              stopMedia();
-              const badSid = sessionIdRef.current;
-              if (badSid) {
-                await fetch(`${apiBase}/sessions/${encodeURIComponent(badSid)}/cancel`, {
-                  method: "POST",
-                }).catch(() => undefined);
-                sessionIdRef.current = null;
+              uploadFailedRef.current = true;
+              if (!captureStoppedRef.current) {
+                failCapture("Envoi audio refusé");
+                stopMedia();
+                const badSid = sessionIdRef.current;
+                if (badSid) {
+                  await fetch(`${apiBase}/sessions/${encodeURIComponent(badSid)}/cancel`, {
+                    method: "POST",
+                  }).catch(() => undefined);
+                  sessionIdRef.current = null;
+                }
               }
+            } else {
+              lastAckedSeqRef.current = Math.max(lastAckedSeqRef.current, seq);
             }
           } catch {
-            failCapture("Envoi audio interrompu");
-            stopMedia();
+            uploadFailedRef.current = true;
+            if (!captureStoppedRef.current) {
+              failCapture("Envoi audio interrompu");
+              stopMedia();
+            }
           } finally {
             pendingUploadsRef.current = Math.max(0, pendingUploadsRef.current - 1);
           }
@@ -503,6 +613,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
   const startListening = useCallback(async () => {
     if (props.disabled || props.enabled === false || !apiBase) return;
     const gen = ++generationRef.current;
+    intentLockRef.current = false;
     setError(null);
     setPhase("requesting");
     resetEditing();
@@ -516,6 +627,8 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
     setBaselineSnapshot(props.draft);
     captureStoppedRef.current = false;
     seqRef.current = 0;
+    lastAckedSeqRef.current = -1;
+    uploadFailedRef.current = false;
     uploadChainRef.current = Promise.resolve();
     pendingUploadsRef.current = 0;
     sessionStartRef.current = null;
@@ -701,7 +814,8 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       setPhase("listening");
       const timeData = new Uint8Array(analyser.fftSize);
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let history = holdWaveLevel(WAVE_BARS, WAVE_FLOOR);
+      let history = holdWaveLevel(waveBarCountRef.current, WAVE_FLOOR);
+      historyRef.current = history;
       let lastSample = 0;
       const tick = (now: number) => {
         if (aborted() || captureStoppedRef.current) return;
@@ -712,7 +826,10 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
           }
           analyser.getByteTimeDomainData(timeData);
           const level = waveLevelFromRms(timeDomainRms(timeData));
-          history = reduceMotion ? holdWaveLevel(WAVE_BARS, level) : pushWaveSample(history, level);
+          const count = waveBarCountRef.current;
+          history = resizeWaveHistory(history, count);
+          history = reduceMotion ? holdWaveLevel(count, level) : pushWaveSample(history, level);
+          historyRef.current = history;
           setBarHeights(history);
         }
         rafRef.current = requestAnimationFrame(tick);
@@ -744,6 +861,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
 
   const cancel = useCallback(async () => {
     generationRef.current += 1;
+    intentLockRef.current = false;
     const sid = sessionIdRef.current;
     stopMedia();
     await cancelSessionRemote(sid);
@@ -759,20 +877,27 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
     setElapsedMs(0);
   }, [cancelSessionRemote, props, resetEditing, stopMedia]);
 
-  const finalize = useCallback(async () => {
+  const finalizeCapture = useCallback(async (): Promise<{
+    draft: string;
+    partial: boolean;
+    ok: boolean;
+    aborted: boolean;
+  } | null> => {
     const sid = sessionIdRef.current;
-    if (!sid || phase === "finalizing" || !apiBase) return;
+    if (!sid || !apiBase) return null;
     const gen = generationRef.current;
-    setPhase("finalizing");
-    captureStoppedRef.current = true;
     stopMedia();
     try {
-      await drainUploads();
-      if (generationRef.current !== gen) return;
+      const drainOk = await drainUploads();
+      if (generationRef.current !== gen) {
+        return { draft: baselineRef.current, partial: true, ok: false, aborted: true };
+      }
       const res = await fetch(`${apiBase}/sessions/${encodeURIComponent(sid)}/finalize`, {
         method: "POST",
       });
-      if (generationRef.current !== gen) return;
+      if (generationRef.current !== gen) {
+        return { draft: baselineRef.current, partial: true, ok: false, aborted: true };
+      }
       const body = (await res.json()) as {
         ok?: boolean;
         draft?: string;
@@ -787,11 +912,19 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
         previousProvider: providerTextRef.current,
         serverTranscript: typeof body.transcript === "string" ? body.transcript : null,
         edited: editorRef.current?.value ?? editedTextRef.current,
-        serverPartial: Boolean(body.partial) || !body.ok,
+        serverPartial: Boolean(body.partial) || !body.ok || !drainOk,
         unrecovered: unrecoveredRef.current,
       });
       props.onDraft(outcome.draft);
-      if (!res.ok || !body.ok) {
+      const admitted = dictationFinalizeAdmission({
+        drainOk,
+        finalizeOk: Boolean(res.ok && body.ok),
+        partial: outcome.partial,
+        aborted: false,
+      });
+      if (!drainOk) {
+        setError("Dernier segment audio non transmis — le texte récupérable est conservé, sans envoi automatique");
+      } else if (!res.ok || !body.ok) {
         setError(
           dictationClientErrorMessage({
             code: body.code,
@@ -812,8 +945,16 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       } else {
         setError(null);
       }
+      return {
+        draft: outcome.draft,
+        partial: admitted.partial,
+        ok: admitted.ok,
+        aborted: false,
+      };
     } catch {
-      if (generationRef.current !== gen) return;
+      if (generationRef.current !== gen) {
+        return { draft: baselineRef.current, partial: true, ok: false, aborted: true };
+      }
       const outcome = finalizeEditedDictation({
         baseline: baselineRef.current,
         insertOffset: insertOffsetRef.current,
@@ -825,8 +966,11 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
       });
       props.onDraft(outcome.draft);
       setError("Finalisation interrompue — le texte corrigé est conservé");
+      return { draft: outcome.draft, partial: true, ok: false, aborted: false };
     }
-    if (generationRef.current !== gen) return;
+  }, [apiBase, drainUploads, props, stopMedia]);
+
+  const releaseSessionUi = useCallback(() => {
     sessionIdRef.current = null;
     resetEditing();
     provisionalByItemRef.current = {};
@@ -835,7 +979,61 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
     setPhase("idle");
     sessionStartRef.current = null;
     setElapsedMs(0);
-  }, [apiBase, drainUploads, phase, props, resetEditing, stopMedia]);
+    intentLockRef.current = false;
+  }, [resetEditing]);
+
+  const finalize = useCallback(async () => {
+    if (intentLockRef.current || phase === "finalizing" || phase === "sending") return;
+    intentLockRef.current = true;
+    setPhase("finalizing");
+    const outcome = await finalizeCapture();
+    if (!outcome || outcome.aborted) {
+      intentLockRef.current = false;
+      return;
+    }
+    releaseSessionUi();
+  }, [finalizeCapture, phase, releaseSessionUi]);
+
+  const sendFromDictation = useCallback(async () => {
+    if (intentLockRef.current || phase !== "listening" || props.sendLocked) return;
+    if (!props.onSendFinalized) return;
+    intentLockRef.current = true;
+    setPhase("sending");
+    const gen = generationRef.current;
+    const outcome = await finalizeCapture();
+    if (!outcome || outcome.aborted || generationRef.current !== gen) {
+      intentLockRef.current = false;
+      return;
+    }
+    if (
+      !canAutoSendFinalizedDictation({
+        ok: outcome.ok,
+        partial: outcome.partial,
+        draft: outcome.draft,
+        hasAdmissibleAttachments: Boolean(props.hasAdmissibleAttachments),
+      })
+    ) {
+      releaseSessionUi();
+      return;
+    }
+    try {
+      // Release the dictation shell as soon as the canonical send path has been
+      // handed the final draft. Nora's cognitive turn continues under busy lock.
+      const handoff = Promise.resolve(props.onSendFinalized(outcome.draft));
+      if (generationRef.current === gen) releaseSessionUi();
+      await handoff;
+    } catch {
+      if (generationRef.current === gen) releaseSessionUi();
+      else intentLockRef.current = false;
+    }
+  }, [
+    finalizeCapture,
+    phase,
+    props.hasAdmissibleAttachments,
+    props.onSendFinalized,
+    props.sendLocked,
+    releaseSessionUi,
+  ]);
 
   const hasBaseline = shellActive && baselineSnapshot.trim().length > 0;
   const showConnexion = phase === "requesting";
@@ -880,8 +1078,33 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
             </>
           ) : null}
 
-          <div hidden={provisionalHidden || showConnexion}>
+          <div className="fig-dictation-transcript-head">
             <p className="fig-dictation-label">Transcription — vous pouvez corriger</p>
+            <button
+              type="button"
+              className="fig-dictation-cmd-toggle"
+              data-testid="dictation-toggle-text"
+              aria-label={
+                provisionalHidden
+                  ? "Afficher la transcription"
+                  : "Masquer la transcription"
+              }
+              aria-expanded={!provisionalHidden}
+              aria-pressed={provisionalHidden}
+              onClick={() => setProvisionalHidden((v) => !v)}
+              disabled={phase === "requesting" || phase === "finalizing" || phase === "sending"}
+            >
+              <img
+                src={`${FIGMA_DICTATION}/${dictationToggleIcon(provisionalHidden)}.svg`}
+                alt=""
+                width={20}
+                height={20}
+                aria-hidden
+              />
+            </button>
+          </div>
+
+          <div hidden={provisionalHidden || showConnexion}>
             <textarea
               key={sessionKey}
               ref={editorRef}
@@ -890,7 +1113,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
               aria-label="Transcription en cours"
               rows={2}
               defaultValue=""
-              readOnly={phase === "finalizing" || Boolean(props.disabled)}
+              readOnly={phase === "finalizing" || phase === "sending" || Boolean(props.disabled)}
               onCompositionStart={() => {
                 composingRef.current = true;
               }}
@@ -926,7 +1149,7 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
             data-testid="dictation-cancel"
             aria-label="Annuler la dictée"
             onClick={() => void cancel()}
-            disabled={phase === "finalizing"}
+            disabled={phase === "finalizing" || phase === "sending"}
           >
             <img src={`${FIGMA_DICTATION}/cancel.svg`} alt="" width={20} height={20} aria-hidden />
           </button>
@@ -943,7 +1166,12 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
               {formatElapsed(elapsedMs)}
             </span>
             {showWave ? (
-              <div className="fig-dictation-wave" data-testid="dictation-wave">
+              <div
+                ref={waveRef}
+                className="fig-dictation-wave"
+                data-testid="dictation-wave"
+                data-wave-bars={waveBarCount}
+              >
                 {barHeights.map((h, i) => (
                   <span
                     key={i}
@@ -952,41 +1180,37 @@ export function ComposerDictationControl(props: ComposerDictationControlProps) {
                   />
                 ))}
               </div>
-            ) : null}
+            ) : (
+              <div ref={waveRef} className="fig-dictation-wave" data-testid="dictation-wave" />
+            )}
           </div>
-
-          <button
-            type="button"
-            className="fig-dictation-cmd-toggle"
-            data-testid="dictation-toggle-text"
-            aria-label={
-              provisionalHidden
-                ? "Afficher la transcription provisoire"
-                : "Masquer la transcription provisoire"
-            }
-            aria-pressed={provisionalHidden}
-            onClick={() => setProvisionalHidden((v) => !v)}
-            disabled={phase === "requesting" || phase === "finalizing"}
-          >
-            <img
-              src={`${FIGMA_DICTATION}/${provisionalHidden ? "expand" : "collapse"}.svg`}
-              alt=""
-              width={20}
-              height={20}
-              aria-hidden
-            />
-          </button>
 
           <button
             type="button"
             className="fig-dictation-cmd-stop"
             data-testid="dictation-stop"
             aria-label="Arrêter et finaliser la dictée"
-            aria-busy={phase === "finalizing"}
-            disabled={phase === "requesting" || phase === "finalizing"}
+            aria-busy={phase === "finalizing" || phase === "sending"}
+            disabled={phase === "requesting" || phase === "finalizing" || phase === "sending"}
             onClick={() => void finalize()}
           >
             <img src={`${FIGMA_DICTATION}/stop.svg`} alt="" width={18} height={18} aria-hidden />
+          </button>
+
+          <button
+            type="button"
+            className="fig-dictation-cmd-send"
+            data-testid="dictation-send"
+            aria-label="Envoyer le message dicté"
+            disabled={
+              phase !== "listening" ||
+              Boolean(props.sendLocked) ||
+              Boolean(props.disabled) ||
+              !props.onSendFinalized
+            }
+            onClick={() => void sendFromDictation()}
+          >
+            <img src={`${FIGMA_DICTATION}/send.svg`} alt="" width={18} height={18} aria-hidden />
           </button>
         </div>
       </div>

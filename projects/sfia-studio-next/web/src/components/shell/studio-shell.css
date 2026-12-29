@@ -177,6 +177,9 @@ html.studio-shell-lock body {
   padding: 0 1.6rem 0 2.4rem;
   border-bottom: 1px solid var(--line);
   background: #0b1019;
+  position: sticky;
+  top: 0;
+  z-index: 8;
 }
 
 .studio-shell-topbar-mobile {
@@ -187,7 +190,7 @@ html.studio-shell-lock body {
 .studio-shell-main {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1.35rem 2.4rem 1.75rem;
@@ -237,6 +240,38 @@ html.studio-shell-lock body {
   min-height: 0;
   height: 100%;
   max-height: none;
+}
+
+/* E2A-ZR01 — stacked Journal uses the shell as the vertical scroller. */
+@media (max-width: 1280px) {
+  .studio-shell-main[data-journal-layout="1"] {
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+
+  .studio-shell-main[data-journal-layout="1"] > .project-space-page--journal {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+}
+
+/* Sources Git — bandeau flush, contenu défilant sous le fil d’Ariane. */
+.studio-shell-main[data-git-layout="1"] {
+  padding: 0 2.4rem 1.75rem;
+}
+
+.studio-shell-main[data-git-layout="1"] .project-space-header--breadcrumb-only {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #0b101b;
+  margin-left: -2.4rem;
+  margin-right: -2.4rem;
+  padding-left: 2.4rem;
+  padding-right: 2.4rem;
+  width: auto;
+  box-sizing: border-box;
 }
 
 /* Ensemble 07 — Projet / Trajectoire: Figma frame 1680×970, header 70, content x=284. */
@@ -432,6 +467,17 @@ html.studio-shell-lock body {
 
   .studio-shell-main {
     padding: 1rem 1rem 1.25rem;
+  }
+
+  .studio-shell-main[data-git-layout="1"] {
+    padding: 0 1rem 1.25rem;
+  }
+
+  .studio-shell-main[data-git-layout="1"] .project-space-header--breadcrumb-only {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 
   .studio-shell-main-mobile-pad {
@@ -680,4 +726,21 @@ button.studio-rail-nav-item {
 button.studio-rail-nav-item:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* E2-A-05 — keep rail navigation reachable when height is constrained. */
+.studio-shell-rail,
+.studio-shell-rail-inner,
+.studio-shell-rail-nav {
+  min-height: 0;
+}
+.studio-shell-topbar {
+  background: #0b1019;
+  z-index: 8;
+}
+@media (max-height: 720px) {
+  .studio-shell-rail-nav {
+    overflow-y: auto;
+    padding-bottom: 1rem;
+  }
 }

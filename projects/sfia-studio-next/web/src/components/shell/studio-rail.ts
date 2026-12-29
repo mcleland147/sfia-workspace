@@ -106,7 +106,7 @@ export const PROJECT_SURFACE_LABELS: Record<StudioSurface, string> = {
   projet: "Projet",
   pilotage: "Trajectoire",
   journal: "Journal",
-  document: "Documents Nora",
+  document: "Documents",
   git: "Sources Git",
   execution: "Exécution",
   publication: "Résultats & preuves",

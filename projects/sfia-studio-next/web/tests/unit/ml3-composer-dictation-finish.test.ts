@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { reconcileProviderUpdate } from "@/domains/conversation/composer-dictation-reconcile";
 import {
+  canAutoSendFinalizedDictation,
   composerFieldBox,
+  dictationDrainAdmitsFinalize,
+  dictationFinalizeAdmission,
+  dictationToggleIcon,
   holdWaveLevel,
   pushWaveSample,
+  resizeWaveHistory,
   timeDomainRms,
+  waveBarCountForWidth,
   waveLevelFromRms,
 } from "@/components/figma/ComposerDictationControl";
 
@@ -58,6 +64,97 @@ describe("dictation temporal wave", () => {
 
   it("holds one level when motion is reduced", () => {
     expect(holdWaveLevel(36, 0.4)).toEqual(Array.from({ length: 36 }, () => 0.4));
+  });
+
+  it("adapts the live wave to the available width without inventing samples", () => {
+    expect(waveBarCountForWidth(240)).toBeGreaterThan(36);
+    expect(waveBarCountForWidth(80)).toBeGreaterThanOrEqual(12);
+    const history = pushWaveSample(holdWaveLevel(12, 0.12), 0.7);
+    const widened = resizeWaveHistory(history, 18);
+    expect(widened).toHaveLength(18);
+    expect(widened[17]).toBe(0.7);
+    expect(widened[0]).toBe(0.12);
+  });
+});
+
+describe("dictation transcription toggle and direct send gate", () => {
+  it("points the chevron down when the transcription is visible", () => {
+    expect(dictationToggleIcon(false)).toBe("expand");
+    expect(dictationToggleIcon(true)).toBe("collapse");
+  });
+
+  it("refuses automatic send on partial, failed or empty unqualified results", () => {
+    expect(
+      canAutoSendFinalizedDictation({
+        ok: true,
+        partial: false,
+        draft: "Texte final",
+        hasAdmissibleAttachments: false,
+      }),
+    ).toBe(true);
+    expect(
+      canAutoSendFinalizedDictation({
+        ok: true,
+        partial: true,
+        draft: "Texte partiel",
+        hasAdmissibleAttachments: false,
+      }),
+    ).toBe(false);
+    expect(
+      canAutoSendFinalizedDictation({
+        ok: false,
+        partial: false,
+        draft: "Texte ambigu",
+        hasAdmissibleAttachments: true,
+      }),
+    ).toBe(false);
+    expect(
+      canAutoSendFinalizedDictation({
+        ok: true,
+        partial: false,
+        draft: "   ",
+        hasAdmissibleAttachments: false,
+      }),
+    ).toBe(false);
+  });
+
+  it("refuses automatic send when the last audio segment was lost during drain", () => {
+    expect(
+      dictationDrainAdmitsFinalize({
+        uploadFailed: true,
+        expectedSeq: 4,
+        lastAckedSeq: 2,
+      }),
+    ).toBe(false);
+    expect(
+      dictationDrainAdmitsFinalize({
+        uploadFailed: false,
+        expectedSeq: 4,
+        lastAckedSeq: 2,
+      }),
+    ).toBe(false);
+    expect(
+      dictationDrainAdmitsFinalize({
+        uploadFailed: false,
+        expectedSeq: 4,
+        lastAckedSeq: 3,
+      }),
+    ).toBe(true);
+    const admitted = dictationFinalizeAdmission({
+      drainOk: false,
+      finalizeOk: true,
+      partial: false,
+      aborted: false,
+    });
+    expect(admitted).toEqual({ ok: false, partial: true });
+    expect(
+      canAutoSendFinalizedDictation({
+        ok: admitted.ok,
+        partial: admitted.partial,
+        draft: "Texte récupérable après perte du dernier segment",
+        hasAdmissibleAttachments: false,
+      }),
+    ).toBe(false);
   });
 });
 
