@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **V1.1 · VALIDÉ (premier jet, ajustement horaire ouvert) · 29 décembre 2026**
+[Projet](../README.md) · Cycle 04 · Standard · **V1.2-b1 · PROPOSÉ · 29 décembre 2026** · V1.1 VALIDÉ (premier jet)
 
 ## Objectif du cycle
 
@@ -114,3 +114,11 @@ Ratios calculés pour ces paires de couleurs uniquement, pas un audit d'accessib
 **Retour Aibō du 29 décembre :** le planning est jugé cohérent pour un premier jet, la légende explicitement appréciée ; « Améliore juste le visuel de l'horaire et après on passe aux différents clics, aux différents chemins [...] ». Accord de progression sur le socle V1.1-b1 et sa direction visuelle, avec réserve ciblée de présentation de la plage d'ouverture. La version V1.1 correspond au jet existant (Figma `2438422761242314834`, [GitHub V1.1-b1](https://github.com/mcleland147/sfia-workspace/commit/1c6656564f202cdc0f8389d3368dea15898f48eb)), pas à une validation de la future retouche, ni à une validation du cycle complet ou d'un comportement réel. Les thèmes, la légende, le nom affiché, les terrains et la déconnexion restent inchangés.
 
 **Suite :** jet ciblé sur le libellé à côté de Vendredi, puis conception ergonomique des actions et parcours de gestion une à une. Commencer par le clic sur un créneau libre et/ou Nouvelle réservation, sans anticiper de choix fonctionnels ou techniques. R2/R5, mobile, interactions et recette restent ouverts.
+
+
+## UX-01 · Planning de gestion — V1.2-b1 · PROPOSÉ
+
+**Retouche ciblée :** à côté de Vendredi, « 14 h – minuit » est désormais une pastille d'information neutre avec icône d'horloge SDS 16 px, libellé Inter Medium 16 px (au lieu de 13), texte principal contrasté et fond surface adapté au thème. Dimensions 144 × 33 px. L'icône renforce le repérage sans se substituer au texte ; la pastille ne constitue ni un bouton, ni un état, ni un filtre. Horaires métier, jour, navigation, légende, noms, droits et règles existantes inchangés.
+
+- **Preuves :** [Clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) / [Sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253), version Figma `2438414296951135301`, cadres 1440 × 900 et IDs inchangés. Deux captures inspectées : horaire visible, aligné, sans recouvrement, icône adaptée aux deux modes. Composant Clock réutilisé ; pas de nouvelle collection de couleurs. Dernière validation V1.1 conservée en historique (Figma `2438422761242314834`, [commit](https://github.com/mcleland147/sfia-workspace/commit/1e2e0f8dbd1a435c8f46c4d54bd9d1394a39213d)).
+- **Statut / suite :** jet V1.2-b1 proposé, V1.1 reste la dernière version validée pour le premier écran. Passer à la conception des clics et parcours de l'espace de gestion après revue de cette retouche ; première question : accès à la création d'une réservation depuis un créneau libre et depuis Nouvelle réservation. Aucun parcours, prototype, test runtime ou READY déclaré ; réserves R2/R5 inchangées.
