@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.1-b1 · PROPOSÉ (règlement intégral) · 29 décembre 2026** · UX-04 V1.0 VALIDÉ (versement partiel) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.1-b2 · PROPOSÉ (règlement intégral et réouverture) · 29 décembre 2026** · UX-04 V1.0 VALIDÉ (versement partiel) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -430,3 +430,26 @@ Version Figma `2438464054160512083`, quatorze frames desktop 1440 × 900, Inter,
 Version Figma `2438469946834962770` : 14 frames desktop 1440 × 900, Inter, variables existantes ; quatre captures relues (formulaire carte prêt et succès dans chaque thème), 34 interactions relues. V1.0 préservée : entrée du second versement clonée, prototype dédié non relié aux anciennes frames validées ; fermeture du détail conserve la navigation historique vers le planning, dont les données ne sont pas dynamiques. Saisie simulée à 30 €, choix du mode après montant, retour sans versement, confirmation puis délai. Saisie libre, paiement intégral en un premier versement, enchaînement depuis le prototype historique, erreur de saisie/persistance, double soumission et concurrence restent à qualifier/recetter ; aucun lecteur interactif ni runtime testé. Aucun READY.
 
 **Gate :** V1.1-b1 PROPOSÉE, V1.0 dernière version VALIDÉE limitée au versement partiel. Soumettre l'état réglé, la disparition du bouton et la confirmation à Aibō ; traiter ensuite les garde-fous du parcours d'encaissement avant de poursuivre les actions de réservation. R2/R5, UX-02 V1.2-b5, autres réserves et cycle 04 inchangés. Aucun arbitrage Karim ni modification technique.
+
+
+## UX-04 · V1.1-b2 · PROPOSÉ — retour planning et réouverture après règlement
+
+**Question Aibō :** comment s'articule la suite après le bandeau, lorsqu'on revient dans le planning puis sur le même créneau ? Le bouton d'encaissement doit rester absent à zéro. Validation finale non encore obtenue. Jet précédent [V1.1-b1](https://github.com/mcleland147/sfia-workspace/commit/f5adfc92253f714ec8240a7aa80a0e7e2602ec56) ; dernière validée V1.0 (partiel).
+
+**Parcours proposé :**
+1. Après confirmation effective du dernier paiement, actualiser la réservation AF-0007 : total 60 €, encaissé 60 €, reste 0 €, Réglé. Le bandeau confirme uniquement ce nouvel encaissement de 30 € ; il disparaît automatiquement (5 secondes proposées), sans modifier l'état durable.
+2. Le collaborateur peut fermer le panneau (×) immédiatement, même avant disparition du bandeau, ou le consulter sans limite. Il revient au planning de la même journée, vendredi 8 janvier 2027 ; le créneau Pastore 15 h–16 h reste Réservé (bleu), puisque le paiement ne modifie pas l'occupation.
+3. Un clic sur ce même créneau ouvre le détail actualisé de la même réservation, sans rejouer le bandeau ni ressusciter le bouton Enregistrer un encaissement. Le gérant et le collaborateur doivent retrouver les données persistées les plus récentes, y compris après changement de vue ou rechargement. Ce n'est pas le bandeau qui maintient l'état.
+4. Si un événement métier ultérieur autorisé (ex. déplacement vers un tarif supérieur) crée de nouveau un reste dû, l'action d'encaissement redevient disponible pour une somme effectivement reçue. Le bouton dépend du solde courant et des droits/conditions métier, pas du fait d'avoir déjà encaissé. Les droits et règles existants restent inchangés.
+
+**Maquettes du retour** (pas de changement visuel du planning, ni nouvelle couleur/statut dans la grille) :
+
+| État | Clair | Sombre |
+| --- | --- | --- |
+| Confirmation temporaire — départ du prototype | [77:3356](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=77-3356) | [77:3908](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=77-3908) |
+| Détail permanent — réglé | [77:3518](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=77-3518) | [77:4070](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=77-4070) |
+| Planning — même date | [77:3678](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=77-3678) | [77:4230](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=77-4230) |
+
+Version Figma `2438470367765547577`, six frames desktop 1440 × 900, Inter, variables existantes. Huit interactions relues : par thème, départ sur confirmation, délai vers détail permanent, × depuis confirmation ou détail permanent vers planning, clic sur la cellule Pastore 15–16 vers détail permanent ; boucle de consultation sans bandeau. Trois captures contrôlées (détail clair/sombre et planning clair). Les frames V1.1-b1 et V1.0 restent intactes. Le prototype V1.1-b2 commence après le paiement et ne recâble pas les formulaires historiques : simulation statique du cas fictif, pas de persistance réelle ni de test lecteur/runtime, ni autres clics du planning. La recette future doit vérifier données persistées, réouverture par un autre utilisateur habilité, changement de journée/rechargement, cohérence du solde et absence de doublon ; pas de décision technique.
+
+**Gate :** V1.1-b2 PROPOSÉE, V1.0 dernière validée (partiel) ; V1.1-b1 jet antérieur préservé. Revue du parcours de retour et réouverture ; garde-fous d'encaissement puis modification de réservation. R2/R5, UX-02 V1.2-b5 et cycle 04 inchangés ; aucun READY ni arbitrage Karim.
