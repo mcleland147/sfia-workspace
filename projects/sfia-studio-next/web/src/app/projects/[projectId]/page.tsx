@@ -3562,8 +3562,11 @@ export default function ProjectPage() {
         },
       ];
     });
-    setDraft((current) => (current.trim() === text ? "" : current));
-    if (!fromChoice && draft.trim() === text) persistDraft("");
+    setDraft((current) => {
+      if (current.trim() !== text) return current;
+      if (!fromChoice) persistDraft("");
+      return "";
+    });
     let metierConfirmed = false;
     let admission: ComposerAdmissionResult = { status: "UNKNOWN" };
     try {
@@ -4302,7 +4305,7 @@ export default function ProjectPage() {
           dictationEnabled={dictationEnabled}
           dossierAttachment={dossierAttachment}
           onRemoveDossierAttachment={() => setDossierAttachment(null)}
-          onSend={() => sendMessage()}
+          onSend={(overrideText) => sendMessage(overrideText)}
           onReconcile={
             unresolvedPending
               ? () => void reconcilePending(unresolvedPending)

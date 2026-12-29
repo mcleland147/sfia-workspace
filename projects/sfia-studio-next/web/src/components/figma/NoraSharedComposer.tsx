@@ -29,7 +29,7 @@ export type NoraSharedComposerProps = {
   draft: string;
   onDraft: (value: string) => void;
   busy: boolean;
-  onSend: () => void | Promise<void | ComposerAdmissionResult>;
+  onSend: (overrideText?: string) => void | Promise<void | ComposerAdmissionResult>;
   variant: "prep" | "travail";
   projectId?: string;
   preparationId?: string;
@@ -115,11 +115,13 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       ? "Décrivez votre idée, une question ou une hésitation…"
       : "Écrire à Nora dans ce projet…");
 
-  function canAdmitSend(): boolean {
-    if (props.busy || composerLocked || dictationActive) return false;
+  function canAdmitSend(overrideText?: string): boolean {
+    if (props.busy || composerLocked) return false;
+    if (dictationActive && overrideText == null) return false;
     if (uploads.some((item) => item.status === "uploading")) return false;
+    const text = (overrideText ?? props.draft).trim();
     return Boolean(
-      props.draft.trim() || hasDossier || stagedUploads.length > 0 || referencedSources.length > 0,
+      text || hasDossier || stagedUploads.length > 0 || referencedSources.length > 0,
     );
   }
 
@@ -185,7 +187,8 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     });
   }
 
-  async function emitSend() {
+  async function emitSend(overrideText?: string) {
+    if (!canAdmitSend(overrideText)) return;
     const submittedIds = stagedUploads.map((item) => item.uploadId!).filter(Boolean);
     const submittedUploads = uploads;
     const submittedRefs = referencedSources;
@@ -195,7 +198,7 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
     setUploads([]);
     setReferencedSources([]);
     try {
-      const admission = await props.onSend();
+      const admission = await props.onSend(overrideText);
       if (!admission || admission.status !== "ADMITTED") {
         const currentUploads = readComposerUploads(scopeKey);
         if (currentUploads.length === 0) {
@@ -247,6 +250,14 @@ export function NoraSharedComposer(props: NoraSharedComposerProps) {
       enabled={props.dictationEnabled === true}
       onActiveChange={setDictationActive}
       errorSlot={dictationErrorSlot}
+      sendLocked={composerLocked || props.busy || uploads.some((item) => item.status === "uploading")}
+      hasAdmissibleAttachments={
+        hasDossier || stagedUploads.length > 0 || referencedSources.length > 0
+      }
+      onSendFinalized={async (finalDraft) => {
+        props.onDraft(finalDraft);
+        await emitSend(finalDraft);
+      }}
     />
   ) : null;
 

@@ -690,6 +690,14 @@
   line-height: 1.35;
 }
 
+.fig-dictation-transcript-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
 .fig-dictation-baseline,
 .fig-dictation-provisional {
   margin: 0;
@@ -841,6 +849,35 @@
 .fig-dictation-cmd-stop:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.fig-dictation-cmd-send {
+  width: 40px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid #8179c9;
+  border-radius: 11px;
+  background: #514c96;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fig-dictation-cmd-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fig-dictation-cmd-send:focus-visible {
+  outline: 2px solid var(--fig-accent);
+  outline-offset: 2px;
+}
+
+.fig-dictation-cmd-toggle {
+  width: 36px;
+  height: 32px;
 }
 
 .fig-dictation-error-slot {
