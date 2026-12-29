@@ -56,31 +56,14 @@ node scripts/ci/secret-scan.mjs | tee "$report_dir/secrets.txt"
 echo "schema"
 npx tsx scripts/ci/apply-schema.ts --prove-evolution | tee "$report_dir/schema.txt"
 echo "extraction-worker"
-if docker image inspect sfia-studio-next-extraction:e1a >/dev/null 2>&1; then
-  docker rm -f sfia-next-extraction-ci >/dev/null 2>&1 || true
-  docker run -d --name sfia-next-extraction-ci --network none --memory 1g --cpus 1 --pids-limit 256 \
-    --read-only --tmpfs /tmp:rw,noexec,nosuid,size=256m --security-opt no-new-privileges \
-    --cap-drop ALL --user node \
-    sfia-studio-next-extraction:e1a >/dev/null
-  export SFIA_EXTRACTION_CONTAINER=sfia-next-extraction-ci
-  unset SFIA_EXTRACTION_INLINE || true
-  unset SFIA_EXTRACTION_SOCKET || true
-  ready=0
-  for i in $(seq 1 30); do
-    if printf 'ok' | docker exec -i -e SFIA_EXTRACT_FILENAME_B64=$(printf 'ready.txt' | base64) sfia-next-extraction-ci npx tsx scripts/extract-stdin.ts | grep -q AVAILABLE; then
-      ready=1
-      break
-    fi
-    sleep 1
-  done
-  if [[ "$ready" != "1" ]]; then
-    echo "extraction worker CI not ready" >&2
-    exit 1
-  fi
-else
-  echo "extraction worker image missing — CI cannot qualify isolated extraction" >&2
-  exit 1
-fi
+cleanup_extraction_worker() {
+  bash scripts/ci/extraction-worker.sh down || true
+}
+trap cleanup_extraction_worker EXIT
+bash scripts/ci/extraction-worker.sh up
+export SFIA_EXTRACTION_CONTAINER=sfia-next-extraction-ci
+unset SFIA_EXTRACTION_INLINE || true
+unset SFIA_EXTRACTION_SOCKET || true
 echo "vitest"
 npx vitest run --config vitest.continuous-integration.config.ts --reporter=json --outputFile "$report_dir/vitest.json"
 echo "build"
