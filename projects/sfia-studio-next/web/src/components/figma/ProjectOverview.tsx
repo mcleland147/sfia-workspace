@@ -260,22 +260,44 @@ export function ProjectOverview(props: {
             examples={activity?.applicableDecisions.examples.map((e) => e.statement) ?? []}
             href={`/projects/${props.projectId}?surface=journal`}
           />
-          <ActivityCard
-            testId="project-activity-documents"
-            title="Documents"
-            source="Bibliothèque"
-            count={props.noraDocumentCount ?? activity?.documentsInProgress.count ?? 0}
-            loaded={props.noraDocumentCount != null || showCounts}
-            pendingLabel={freshness === "loading" ? "Compteur non chargé." : "Lecture indisponible."}
-            empty="Aucun document Nora."
-            examples={[
-              `Documents Nora · ${props.noraDocumentCount ?? activity?.documentsInProgress.count ?? 0}`,
-              importedCount == null ? "Sources importées · lecture en cours" : `Sources importées · ${importedCount}`,
-              gitCount == null ? "Sources Git · lecture en cours" : `Sources Git · ${gitCount}`,
-              ...(activity?.documentsInProgress.examples.map((e) => e.title) ?? []),
-            ]}
-            href={`/projects/${props.projectId}?surface=document`}
-          />
+          <section
+            className="fig-panel flex flex-col"
+            data-testid="project-activity-documents"
+            style={{
+              width: 438,
+              minHeight: 278,
+              background: "#151D2C",
+              borderColor: "#2B3850",
+              padding: "24px 28px",
+            }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[32px] font-semibold leading-none text-[#f3f5ff]">
+                  {props.noraDocumentCount ?? "—"}
+                </p>
+                <h4 className="mt-2 text-lg font-semibold text-[#f3f5ff]">Documents</h4>
+              </div>
+              <span className="text-xs font-medium uppercase tracking-wide text-[#a3b0c7]">
+                Bibliothèque
+              </span>
+            </div>
+            <div className="my-4 h-px shrink-0 bg-[#2b3850]" />
+            <ul className="min-h-[72px] flex-1 space-y-1.5 text-sm text-[#f3f5ff]">
+              <li>Documents Nora · {props.noraDocumentCount ?? "—"}</li>
+              <li>
+                Sources importées · {importedCount == null ? "lecture en cours" : importedCount}
+              </li>
+              <li>Sources Git · {gitCount == null ? "lecture en cours" : gitCount}</li>
+            </ul>
+            <div className="my-4 h-px shrink-0 bg-[#2b3850]" />
+            <Link
+              href={`/projects/${props.projectId}?surface=document`}
+              className="inline-block text-sm font-semibold text-[#7477ed] hover:underline"
+            >
+              Consulter ↗
+            </Link>
+          </section>
         </div>
       </section>
     </div>
