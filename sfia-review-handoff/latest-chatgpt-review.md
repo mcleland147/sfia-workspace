@@ -1,397 +1,396 @@
-# Review Pack FULL — intégration E1 sur main
+# Review Pack FULL — parité CI worker d'extraction et intégration E1
 
-Date : 2026-12-29 08:27 CET
-Typologie : RUN
-Cycle principal : 13 — PR readiness
-Séquence conditionnelle : 14 — Post-merge, non atteinte
+Date : 2026-12-29 10:41 CET
+Cycle principal : 07 — Intégration / DevOps
+Séquences : 13 — PR readiness ; 14 — Post-merge
 Profil : Critical
-Justification : intégration d'un candidat transverse de 122 fichiers par rapport à main, avec incidences sur continuité cognitive, capitalisation, pilotage, persistance et restitution.
+Typologie : INC
+Justification : modification d'un workflow de qualification obligatoire, préservation de l'isolation du worker documentaire et intégration finale d'un candidat transverse déjà réceptionné par Morris.
 
 ## 1. Mandat Morris
 
-Intégrer définitivement sur main le candidat SFIA Studio Next de sortie de l'Ensemble 1, réceptionné par Morris le 29/12/2026 avec réserves portées.
+Rétablir la parité entre la CI locale et la CI GitHub Actions concernant le worker d'extraction documentaire isolé. Lever le blocage de la PR #718 puis achever l'intégration de l'Ensemble 1 sur main.
 
-Chaîne conditionnelle autorisée : régularisation handoff E1-D → PR readiness → ouverture PR → CI pré-merge → merge conditionnel → CI post-merge → vérification distante → review pack et handoff final.
+Chaîne : diagnostic causal → correctif CI borné → validation locale → commit et push → CI GitHub pré-merge → merge conditionnel → CI post-merge → vérification distante → review pack et handoff final.
 
-Ne pas rouvrir le développement E1. Ne pas démarrer l'Ensemble 2. Ne pas clôturer ML5 ni R5. Ne pas promouvoir STABLE. Aucun nouvel arbitrage produit délégué. Aucune modification projet autorisée dans ce cycle.
+Ne pas rouvrir la construction fonctionnelle E1. Ne pas démarrer E2.
 
 ## 2. Git Truth Check
 
-Initial, avant synchronisation :
+Initial :
 - Workspace : `/Users/morris/Projects/sfia-wt-next-ml5-e1-a`
 - Branche : `fix/next-ml5-consolidation-e1-a`
-- HEAD local : `c8561f1deb51f989d0dc569f7771d3b67fcf43f1`
-- origin/candidate après fetch : `e05a1dc888cd9a0c575e54f48a9d37b14ff23252`
-- origin/main : `dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de`
-- Worktree propre hors `.tmp-sfia-review/`
-- Fast-forward autorisé et exécuté vers `e05a1dc8`
-
-Après synchronisation :
 - HEAD : `e05a1dc888cd9a0c575e54f48a9d37b14ff23252`
-- Avance / retard vs main : 32 / 0
-- Arbre web : `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`
-- Commit ChatGPT `e05a1dc8` : exactement `governance/roadmap.md` et `validation-qualite/recettes/recette-e1-d-20261229.md`
-- 122 fichiers, tous sous `projects/sfia-studio-next/`
-- SHA de construction réceptionné : `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`
-- Blobs : ENV-01 `5d5fa3e50b10060bf9161bac5d22e6650819c477` ; versioning `8bc93e0fafac0f981c446e978a37f5f93d183875`
-- Guide de routage : `3315bbae4757ad42255d16cba47d9e32be2a7842`
-- Template : `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1`
+- origin/main : `dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de`
+- 32 ahead / 0 behind
+- PR #718 OPEN, non mergée
+- Worktree propre hors `.tmp-sfia-review/`
+- Arbre web réceptionné : `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`
+- Handoff STOP d'entrée : `faa2d11ee5d72773b06bb4881fbe92e22e915e4a`, blob `f9285a1ac985112da4cdc4a215b1193727afe188`
 
-Final de ce cycle, après STOP CI :
-- HEAD projet inchangé : `e05a1dc888cd9a0c575e54f48a9d37b14ff23252`
-- origin/main inchangé : `dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de`
-- PR #718 ouverte, non mergée
-- Aucun fichier projet créé ou modifié par ce cycle
+Final :
+- HEAD candidat : `a70ce4e23a34463e8467115fcb437b5a25807901`
+- origin/main : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
+- Parents du merge : `dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de` `a70ce4e23a34463e8467115fcb437b5a25807901`
+- Arbre web final : `efaf8488b04c0779615a641f6108ad6f69b8ffbe`
+- Branche candidate conservée
 
-## 3. Sources lues
+## 3. Sources Git
 
-- `projects/sfia-studio-next/governance/SEF.md`
-- `projects/sfia-studio-next/governance/roadmap.md`
-- `projects/sfia-studio-next/governance/product-naming-conventions.md`
-- `projects/sfia-studio-next/governance/environnements-recette-et-promotions.md`
-- `projects/sfia-studio-next/governance/product-versioning.md`
-- décisions applicables listées au mandat, dont autorité Pilote, qualification sémantique, exclusivité Nora, usage réel RECETTE, restitutions
-- `validation-qualite/recettes/recette-e1-c-20261229.md`
-- `validation-qualite/recettes/recette-e1-d-20261229.md`
-- `validation-qualite/e1-d-preuves-20261229.md`
-- `construction/delivery-history.md`
-- `architecture-technique/e1-continuite-cognitive-as-built.md`
-- `architecture-technique/nora/contrat-technique-qualification-semantique-mobilisation-gouvernee.md`
-- `exploitation/manifestes/ml5-e1d-r01-delivery-manifest-20261229.md`
-- `method/sfia-fast-track/core/sfia-cycle-routing-guide.md`
-- `prompts/templates/sfia-cycle-execution-template.md`
-- CKC `13-pr-readiness.md` et `14-post-merge.md` — aides cognitives, sans autorité concurrente
-- workflow `.github/workflows/sfia-studio-next-ci.yml`
-- `web/scripts/ci/run-controls.sh`
+- Guide `3315bbae4757ad42255d16cba47d9e32be2a7842`
+- Template `f4fdb488fdf81fa9bf874c1c24c1a22d0cb296c1`
+- ENV-01 `5d5fa3e50b10060bf9161bac5d22e6650819c477`
+- Versioning `8bc93e0fafac0f981c446e978a37f5f93d183875`
+- CKC 07 Integration/DevOps, 13 PR readiness, 14 Post-merge : applicables comme aides cognitives, sans autorité concurrente
+- Workflow, `run-controls.sh`, worker, Dockerfile, service d'extraction, configs Vitest/Playwright, tests CI concernés
+- PV E1-D, preuves E1-D, as-built, delivery-history, manifeste R01, roadmap, SEF, décisions applicables
 
-## 4. Handoff historique régularisé
+## 4. Diagnostic causal
 
-Handoff E1-D incomplet d'origine : `1f420f0e7fedd85b2b112ca901db9babf61bc61a`, blob `54bf14c928c19e69eb1b98751bd8c680e44c144a`.
+Run d'entrée `52470750736` :
+- Technical integrity PASS
+- Functional and data integrity 54/66
+- Browser journey 12/13
+- Next Required Gate FAIL
 
-Régularisation publiée et relue :
-- commit : `a98d041ac8e392623bef78de869317cd83f44319`
-- blob : `6fd3f993438efe9796e60b62d153f5c90e74017f`
-- commit mono-fichier, fast-forward
-- contenu distant relu : diff intégral `service.ts`, diff test unitaire, test d'intégration complet, manifeste complet, sections documentaires, verdict historique 04:46 conservé avec MORRIS ACCEPTANCE PENDING
+Les sources restaient `FAILED` / `WORKER_UNAVAILABLE`. `STUDIO_LANE=CI` sélectionne `sfia-next-extraction-ci`. Le workflow GitHub ne construisait ni ne démarrait ce worker. Les deux jobs ont des runners indépendants. La CI locale démarrait le worker, mais exigeait une image préexistante.
 
-Ce SHA est la référence historique de l'intégration. Le présent pack ne mélange pas ce cycle de livraison avec le cycle d'intégration.
+## 5. Correctif retenu
 
-## 5. Diff et périmètre du candidat
+Création de `scripts/ci/extraction-worker.sh` justifiée : responsabilité partagée entre CI locale et GitHub, pour éviter de dupliquer construction, isolation, readiness et nettoyage.
 
-32 commits depuis `main@dddf3fcb`. 122 fichiers, tous Next.
+Le script :
+- refuse tout nom autre que `sfia-next-extraction-ci`
+- construit l'image depuis le Dockerfile du candidat
+- démarre le worker avec network none, read-only, tmpfs, no-new-privileges, cap-drop ALL, user node, limites mémoire/CPU/pids
+- vérifie l'isolation
+- prouve une extraction synthétique `AVAILABLE`
+- échoue explicitement si le worker n'est pas prêt
+- ne supprime que le conteneur CI
 
-Index Git des preuves intégrées :
-- PV réception : `projects/sfia-studio-next/validation-qualite/recettes/recette-e1-d-20261229.md`
-- PV E1-C : `projects/sfia-studio-next/validation-qualite/recettes/recette-e1-c-20261229.md`
-- preuves E1-D : `projects/sfia-studio-next/validation-qualite/e1-d-preuves-20261229.md`
-- manifeste R01 : `projects/sfia-studio-next/exploitation/manifestes/ml5-e1d-r01-delivery-manifest-20261229.md`
-- as-built : `projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md`
-- roadmap : `projects/sfia-studio-next/governance/roadmap.md`
+Le workflow GitHub prépare et nettoie le worker dans chacun des deux jobs. `SFIA_EXTRACTION_CONTAINER` est défini au niveau du job, car une variable d'étape n'est pas transmise automatiquement.
 
-```
-M	projects/sfia-studio-next/architecture-technique/e1-continuite-cognitive-as-built.md
-M	projects/sfia-studio-next/architecture-technique/nora/contrat-technique-qualification-semantique-mobilisation-gouvernee.md
-M	projects/sfia-studio-next/construction/delivery-history.md
-A	projects/sfia-studio-next/exploitation/manifestes/ml5-e1c-delivery-manifest-20261228.md
-A	projects/sfia-studio-next/exploitation/manifestes/ml5-e1d-delivery-manifest-20261229.md
-A	projects/sfia-studio-next/exploitation/manifestes/ml5-e1d-r01-delivery-manifest-20261229.md
-M	projects/sfia-studio-next/governance/roadmap.md
-A	projects/sfia-studio-next/validation-qualite/e1-c-preuves-20261228.md
-A	projects/sfia-studio-next/validation-qualite/e1-d-preuves-20261229.md
-A	projects/sfia-studio-next/validation-qualite/recettes/recette-e1-c-20261229.md
-A	projects/sfia-studio-next/validation-qualite/recettes/recette-e1-d-20261229.md
-A	projects/sfia-studio-next/validation-qualite/recettes/recette-orion-et-sas-e1-20261228.md
-A	projects/sfia-studio-next/web/.dockerignore
-A	projects/sfia-studio-next/web/extraction/Dockerfile
-M	projects/sfia-studio-next/web/package-lock.json
-M	projects/sfia-studio-next/web/package.json
-M	projects/sfia-studio-next/web/playwright.continuous-integration.config.ts
-M	projects/sfia-studio-next/web/scripts/ci/run-controls.sh
-M	projects/sfia-studio-next/web/scripts/db-migrate.sh
-A	projects/sfia-studio-next/web/scripts/extract-stdin.ts
-A	projects/sfia-studio-next/web/scripts/extraction-worker-up.sh
-A	projects/sfia-studio-next/web/scripts/extraction-worker.ts
-A	projects/sfia-studio-next/web/scripts/imported-source-restore-operational.sh
-A	projects/sfia-studio-next/web/scripts/imported-source-restore-operational.ts
-A	projects/sfia-studio-next/web/scripts/imported-source-restore-proof.sh
-M	projects/sfia-studio-next/web/scripts/qualify-dev.sh
-A	projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/[sourceId]/original/route.ts
-A	projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/[sourceId]/preview/route.ts
-A	projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/[sourceId]/route.ts
-A	projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/route.ts
-A	projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/uploads/[uploadId]/route.ts
-A	projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/imported-sources/uploads/route.ts
-M	projects/sfia-studio-next/web/src/app/api/preparations/[preparationId]/messages/route.ts
-M	projects/sfia-studio-next/web/src/app/layout.tsx
-M	projects/sfia-studio-next/web/src/app/preparations/[preparationId]/page.tsx
-M	projects/sfia-studio-next/web/src/app/projects/[projectId]/page.tsx
-M	projects/sfia-studio-next/web/src/components/documents/PdfViewer.tsx
-M	projects/sfia-studio-next/web/src/components/figma/NoraConversation.tsx
-M	projects/sfia-studio-next/web/src/components/figma/NoraSharedComposer.tsx
-M	projects/sfia-studio-next/web/src/components/figma/PreparationConversation.tsx
-M	projects/sfia-studio-next/web/src/components/figma/PreparationProposal.tsx
-M	projects/sfia-studio-next/web/src/components/figma/ProjectJournal.tsx
-A	projects/sfia-studio-next/web/src/components/figma/imported-source-client.ts
-M	projects/sfia-studio-next/web/src/components/figma/tokens.css
-A	projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourceChip.tsx
-A	projects/sfia-studio-next/web/src/components/imported-sources/ImportedSourcesLibrary.tsx
-A	projects/sfia-studio-next/web/src/components/imported-sources/LibraryTabs.tsx
-A	projects/sfia-studio-next/web/src/db/migrations/034_imported_sources.sql
-A	projects/sfia-studio-next/web/src/db/migrations/035_imported_source_continuity.sql
-M	projects/sfia-studio-next/web/src/db/schema.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/activity-labels.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/activity-projection.ts
-A	projects/sfia-studio-next/web/src/domains/conversation/applicative-facts-presentation.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/cognitive-conductor.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/cognitive-policy.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/d4-read-tools.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/fixture-semantic-qualify.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/investigation-state.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/knowledge-effect-restitution.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/mission-continuity.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/nora-adapter.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/public-web-search-frontier.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/run-nora-cognitive-turn.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/segment-context-efficiency.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/semantic-qualification.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/service.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/turn-command.ts
-M	projects/sfia-studio-next/web/src/domains/conversation/turn-projection.ts
-M	projects/sfia-studio-next/web/src/domains/decisions/service.ts
-M	projects/sfia-studio-next/web/src/domains/documents/pdf-extract-server.ts
-A	projects/sfia-studio-next/web/src/domains/imported-sources/cognitive-index.ts
-A	projects/sfia-studio-next/web/src/domains/imported-sources/deletion-ledger.ts
-A	projects/sfia-studio-next/web/src/domains/imported-sources/detect-format.ts
-A	projects/sfia-studio-next/web/src/domains/imported-sources/extract-pipeline.ts
-A	projects/sfia-studio-next/web/src/domains/imported-sources/limits.ts
-A	projects/sfia-studio-next/web/src/domains/imported-sources/nora-tools.ts
-A	projects/sfia-studio-next/web/src/domains/imported-sources/service.ts
-A	projects/sfia-studio-next/web/src/domains/imported-sources/turn-binding.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/derived-consultation.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/derived-embedding-index.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/derived-embedding-pg.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/derived-embedding-service.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/journal-cognition.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/journal-editorial.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/journal.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/service.ts
-M	projects/sfia-studio-next/web/src/domains/knowledge/subject-proposal-batch.ts
-M	projects/sfia-studio-next/web/src/domains/pilotage/conversation-authority.ts
-M	projects/sfia-studio-next/web/src/domains/pilotage/service.ts
-M	projects/sfia-studio-next/web/src/domains/pilotage/thread-recovery.ts
-M	projects/sfia-studio-next/web/src/domains/preparation/create-project.ts
-M	projects/sfia-studio-next/web/src/domains/preparation/delete-owned-space.ts
-M	projects/sfia-studio-next/web/src/domains/preparation/initial-context-consolidation.ts
-M	projects/sfia-studio-next/web/src/domains/preparation/projection.ts
-A	projects/sfia-studio-next/web/tests/continuous-integration/e1-functional-cognitive.test.ts
-A	projects/sfia-studio-next/web/tests/continuous-integration/e1-reference-transport.browser.ts
-A	projects/sfia-studio-next/web/tests/continuous-integration/imported-sources.test.ts
-M	projects/sfia-studio-next/web/tests/e2e/ensemble07-browser-continuity.spec.ts
-A	projects/sfia-studio-next/web/tests/fixtures/imported-sources/minimal-text.pdf
-A	projects/sfia-studio-next/web/tests/integration/decision-statement-integrity.test.ts
-M	projects/sfia-studio-next/web/tests/integration/intent-continuity-global.pg.test.ts
-M	projects/sfia-studio-next/web/tests/integration/ml4-chat-first-d4-provenance.pg.test.ts
-M	projects/sfia-studio-next/web/tests/integration/nora-conversational-ownership.pg.test.ts
-M	projects/sfia-studio-next/web/tests/integration/publication-nora-cloture.pg.test.ts
-M	projects/sfia-studio-next/web/tests/unit/d4-record-knowledge-conduction.test.ts
-A	projects/sfia-studio-next/web/tests/unit/e1-c-continuity.test.ts
-A	projects/sfia-studio-next/web/tests/unit/e1-d-integrity.test.ts
-A	projects/sfia-studio-next/web/tests/unit/e1-functional-cognitive.test.ts
-M	projects/sfia-studio-next/web/tests/unit/editorial-restitution-markdown.test.ts
-M	projects/sfia-studio-next/web/tests/unit/human-decision-formalization.test.ts
-A	projects/sfia-studio-next/web/tests/unit/imported-sources-detect.test.ts
-A	projects/sfia-studio-next/web/tests/unit/imported-sources-formats.test.ts
-M	projects/sfia-studio-next/web/tests/unit/knowledge-effect-restitution.test.ts
-M	projects/sfia-studio-next/web/tests/unit/knowledge-parent-subject-proposal.test.ts
-M	projects/sfia-studio-next/web/tests/unit/mission-continuity-owner-alignment.test.ts
-M	projects/sfia-studio-next/web/tests/unit/mission-continuity.test.ts
-M	projects/sfia-studio-next/web/tests/unit/ml5-a4-context-efficiency.test.ts
-M	projects/sfia-studio-next/web/tests/unit/nora-conversational-conduct.test.ts
-A	projects/sfia-studio-next/web/tests/unit/orion-e1-corrective.test.ts
-M	projects/sfia-studio-next/web/tests/unit/publication-effect-view.test.ts
-M	projects/sfia-studio-next/web/tests/unit/r1-r2-projection-consolidation.test.ts
-M	projects/sfia-studio-next/web/vitest.continuous-integration.config.ts
+## 6. Blast radius
+
+CI uniquement. Aucun code métier, test, migration, Dockerfile runtime, package ou runtime DEV/RECETTE modifié.
+
+## 7. Fichier créé — contenu complet
+
+`projects/sfia-studio-next/web/scripts/ci/extraction-worker.sh`
+
+```bash
+#!/usr/bin/env bash
+# CI-only lifecycle of the isolated extraction worker.
+# Builds from the candidate sources, starts one CI container, proves extraction,
+# and removes only that CI container. Never touches DEV or RECETTE workers.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+IMAGE="${SFIA_EXTRACTION_IMAGE:-sfia-studio-next-extraction:e1a}"
+NAME="sfia-next-extraction-ci"
+REQUESTED="${SFIA_EXTRACTION_CONTAINER:-$NAME}"
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+assert_ci_identity() {
+  [[ "$REQUESTED" == "$NAME" ]] || fail "CI extraction worker name must be ${NAME}"
+}
+
+inspect_field() {
+  docker inspect -f "$1" "$NAME"
+}
+
+assert_isolation() {
+  local network readonly user privileged caps security memory pids mounts env
+  network=$(inspect_field '{{.HostConfig.NetworkMode}}')
+  readonly=$(inspect_field '{{.HostConfig.ReadonlyRootfs}}')
+  user=$(inspect_field '{{.Config.User}}')
+  privileged=$(inspect_field '{{.HostConfig.Privileged}}')
+  caps=$(inspect_field '{{json .HostConfig.CapDrop}}')
+  security=$(inspect_field '{{json .HostConfig.SecurityOpt}}')
+  memory=$(inspect_field '{{.HostConfig.Memory}}')
+  pids=$(inspect_field '{{.HostConfig.PidsLimit}}')
+  mounts=$(inspect_field '{{json .Mounts}}')
+  env=$(inspect_field '{{range .Config.Env}}{{println .}}{{end}}')
+
+  [[ "$network" == "none" ]] || fail "extraction worker network is not none"
+  [[ "$readonly" == "true" ]] || fail "extraction worker filesystem is not read-only"
+  [[ "$user" == "node" ]] || fail "extraction worker user is not node"
+  [[ "$privileged" == "false" ]] || fail "extraction worker is privileged"
+  [[ "$caps" == *'"ALL"'* ]] || fail "extraction worker capabilities are not dropped"
+  [[ "$security" == *'no-new-privileges'* ]] || fail "extraction worker allows privilege elevation"
+  [[ "$memory" == "1073741824" ]] || fail "extraction worker memory limit is missing"
+  [[ "$pids" == "256" ]] || fail "extraction worker process limit is missing"
+  [[ "$mounts" != *"/Users/"* && "$mounts" != *"sfia_next"* ]] || fail "extraction worker mounts host product data"
+  [[ "$env" != *"DATABASE_URL="* ]] || fail "extraction worker received DATABASE_URL"
+}
+
+prove_ready() {
+  local ready=0
+  local out=""
+  for _ in $(seq 1 30); do
+    if out=$(printf 'ci-ready' | docker exec -i -e SFIA_EXTRACT_FILENAME_B64="$(printf 'ready.txt' | base64)" "$NAME" npx tsx scripts/extract-stdin.ts); then
+      if printf '%s' "$out" | grep -q '"status":"AVAILABLE"'; then
+        ready=1
+        break
+      fi
+    fi
+    sleep 1
+  done
+  [[ "$ready" == "1" ]] || fail "extraction worker CI not ready"
+  echo "extraction worker CI ready in ${NAME}"
+}
+
+up() {
+  assert_ci_identity
+  command -v docker >/dev/null 2>&1 || fail "docker is required to prepare the CI extraction worker"
+  docker build -t "$IMAGE" -f "$ROOT/extraction/Dockerfile" "$ROOT"
+  docker rm -f "$NAME" >/dev/null 2>&1 || true
+  docker run -d \
+    --name "$NAME" \
+    --network none \
+    --memory 1g \
+    --cpus 1 \
+    --pids-limit 256 \
+    --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,size=256m \
+    --security-opt no-new-privileges \
+    --cap-drop ALL \
+    --user node \
+    "$IMAGE" >/dev/null
+  assert_isolation
+  prove_ready
+}
+
+down() {
+  assert_ci_identity
+  if docker inspect "$NAME" >/dev/null 2>&1; then
+    docker rm -f "$NAME" >/dev/null
+  fi
+}
+
+case "${1:-}" in
+  up) up ;;
+  down) down ;;
+  *) fail "usage: extraction-worker.sh up|down" ;;
+esac
 ```
 
-Blast radius : API sources importées, persistance PostgreSQL 034/035, autorité D6, extraction isolée, capitalisation, restitution Journal/SAS, tests CI, frontières Nora/GitHub/Cursor. UX documentaire E1 incluse. Pas de changement de version `0.0.0-dev`.
+## 8. Diff workflow
 
-## 6. PV de réception — contenu complet
+```diff
+diff --git a/.github/workflows/sfia-studio-next-ci.yml b/.github/workflows/sfia-studio-next-ci.yml
+index 59172f9a0..0cb5171f9 100644
+--- a/.github/workflows/sfia-studio-next-ci.yml
++++ b/.github/workflows/sfia-studio-next-ci.yml
+@@ -108,6 +108,7 @@ jobs:
+       SFIA_WEB_SEARCH_LIVE: "0"
+       SFIA_BOOT_DEFER_NORA: "0"
+       SFIA_ADMIN_USAGE_COLLECTOR: "0"
++      SFIA_EXTRACTION_CONTAINER: sfia-next-extraction-ci
+       CURSOR_API_KEY: synthetic-ci-not-a-credential
+       BETTER_AUTH_SECRET: synthetic-ci-better-auth-not-a-secret
+       BETTER_AUTH_URL: http://127.0.0.1:3310
+@@ -119,6 +120,8 @@ jobs:
+           cache: npm
+           cache-dependency-path: projects/sfia-studio-next/web/package-lock.json
+       - run: npm ci
++      - name: Prepare isolated extraction worker
++        run: bash scripts/ci/extraction-worker.sh up
+       - name: Fresh install and representative evolution
+         env:
+           OPENAI_API_KEY: ""
+@@ -131,6 +134,9 @@ jobs:
+           GITHUB_TOKEN: ""
+           GH_TOKEN: ""
+         run: npx vitest run --config vitest.continuous-integration.config.ts
++      - name: Stop isolated extraction worker
++        if: always()
++        run: bash scripts/ci/extraction-worker.sh down
 
-```md
-# SFIA Studio Next — PV de réception finale E1-D et sortie de l'Ensemble 1
+   browser:
+     name: Browser journey
+@@ -167,6 +173,7 @@ jobs:
+       SFIA_ADMIN_USAGE_COLLECTOR: "0"
+       SFIA_WEB_SEARCH_ENABLED: "0"
+       SFIA_WEB_SEARCH_LIVE: "0"
++      SFIA_EXTRACTION_CONTAINER: sfia-next-extraction-ci
+       CURSOR_API_KEY: synthetic-ci-not-a-credential
+       BETTER_AUTH_SECRET: synthetic-ci-better-auth-not-a-secret
+       BETTER_AUTH_URL: http://127.0.0.1:3310
+@@ -178,6 +185,8 @@ jobs:
+           cache: npm
+           cache-dependency-path: projects/sfia-studio-next/web/package-lock.json
+       - run: npm ci
++      - name: Prepare isolated extraction worker
++        run: bash scripts/ci/extraction-worker.sh up
+       - name: Apply schema
+         env:
+           OPENAI_API_KEY: ""
+@@ -198,6 +207,9 @@ jobs:
+           GITHUB_TOKEN: ""
+           GH_TOKEN: ""
+         run: npx playwright test --config playwright.continuous-integration.config.ts
++      - name: Stop isolated extraction worker
++        if: always()
++        run: bash scripts/ci/extraction-worker.sh down
 
-Date : 29/12/2026 (CET). Autorité : Morris, décision explicite de réception avec réserves portées, confirmée dans la conversation de pilotage du 29/12. Consolidation documentaire des deux chemins autorisée par Morris ; intégration Git conditionnelle confiée à Cursor par mandat distinct du présent enregistrement.
-
-**ENSEMBLE 1 ACCEPTED BY MORRIS — WITH CARRIED RESERVES — INTEGRATION AUTHORIZED / NOT YET MERGED.** E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
-
-## 1. Objet et références
-
-Clore la réception fonctionnelle de l'ensemble de convergence E1, sans rouvrir systématiquement les essais E1-A à E1-C ni engager le polish E2. L'acceptation est celle du candidat livré, non une qualification exhaustive R6 ni une adoption. Sources : [PV E1-C](recette-e1-c-20261229.md), [preuves techniques E1-D](../e1-d-preuves-20261229.md), [manifeste final ENV-01](../../exploitation/manifestes/ml5-e1d-r01-delivery-manifest-20261229.md), [as-built](../../architecture-technique/e1-continuite-cognitive-as-built.md), [roadmap](../../governance/roadmap.md), [SEF](../../governance/SEF.md), rapport Cursor du 29/12 04:46 CET et captures Morris des essais finaux (conversation de recette). Les anciennes mentions NOT ACCEPTED dans les preuves datées décrivent l'état avant cet arbitrage ; elles ne sont pas réécrites rétroactivement.
-
-## 2. Identité réceptionnée et preuves de livraison
-
-- Branche `fix/next-ml5-consolidation-e1-a` ; base Git `main@dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de` ; HEAD documentaire avant le présent PV `c8561f1deb51f989d0dc569f7771d3b67fcf43f1`, 31 commits ahead / 0 behind. État worktree local : NON OBSERVÉ par ChatGPT.
-- SHA de construction `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`. DEV :3100 build `_N5nSLjJ_T9MSB80WHBDR`, RECETTE :3200 build `vL9pdzaXZz1lVERHc_YO2`, worktree `sfia-wt-recette-9e6a5106a`. Schéma 035, version 0.0.0-dev. Identités issues de la livraison Cursor, non réinterrogées depuis le poste local par ChatGPT.
-- Cutover : 39 projets / 210 préparations / 10 sources / 1336 messages inchangés avant/après livraison, **avant** les nouveaux tours Morris. Ces compteurs ne sont pas une cible de retour après recette. Sauvegarde `recette-pre-ml5-e1d-r01-20261229T034434Z.dump`, SHA-256 `714e07497ffca35186cb496badd04db384d09d9d1a7e04183d1b89252d2a2614`, restore isolé démontré (trois GRANT vers des rôles absents de l'instance isolée ; données restaurées). Rollback précédent `bae2badf41c86cb8731d3a874b501e0442c497b0` / build `lac5Z0X-2Eu1z4WvOhgtm`. Aucun tour Nora sur les projets Morris par Cursor lors de la livraison. Aucun rollback sollicité.
-- CI canonique 66/66, navigateur 13/13, activité 48/48, TypeScript PASS ; unitaires ciblés R01 7/7, intégration PG 7/7 ; run unitaire propre 2263 succès / 14 échecs historiques (précédent 2260/16). Aucun nouvel échec imputé au correctif selon rapport. Deux tests longs historiquement en échec ont réussi sur ce run sans déclaration de correction. Trois échecs d'un premier run contaminé par l'environnement RECETTE ne se reproduisent pas en environnement propre. Ne pas assimiler cette baseline à une CI intégralement verte.
-- LIVE DEV isolé : le chemin structuré tronquait un énoncé de 2003 à 2000 avant la correction ; après, commande `bcmd_5a390fcc-a155-4c84-9d23-0144b66889e3` REJECTED sans création ; décision 535 caractères et révision conversationnelle 592 caractères intégralement conservées et projetées. La persistance refuse le dépassement ; le chemin conversationnel et le chemin structuré sont couverts. Aucun moteur d'autorité concurrent.
-
-## 3. Recette métier Morris — preuves visuelles
-
-T1 — Lille : révision explicite du retour arrière puis reconfirmation sans modification. Réponse 36 s : consultation sujet et décision applicable, capitalisation acquis/sujet, pilotage révisé. Journal : choix retenu intégral, incluant la clause finale « Aucun déploiement généralisé ne sera engagé avant cette validation. » Une décision en vigueur et une remplacée visibles ; reconfirmation 11 s sans nouvel effet de pilotage visible ni troisième décision. La décision remplacée reste tronquée à « d'ob » ; aucun remplissage rétrospectif. La synthèse contient critères du pilote, retour arrière, validation support ; acquis dépliables. Verdict : favorable. La mention « Décision initiale » sur la nouvelle décision reste à qualifier (projection vs liaison réelle).
-
-T2 — Windows 11 : nouvelle analyse des anneaux/vagues (1 min 22 s). Activité : recherche Microsoft, ouvertures de pages partielles, tentatives distinctes, consultations parent et sous-sujet, capitalisation acquis/sujet/point ouvert. Restitution explicite des pages partiellement lues dans ce tour et liens visibles ; aucune lecture totale présumée. Le sous-sujet « Version cible et pilote » est enrichi, acquis conditionnel complet, nouvelle question « Outil de gestion des vagues » complète ; toujours trois axes, cinq questions sur cet axe. Les anciennes questions tronquées demeurent et l'ancien sous-sujet ESU ne montre toujours pas d'acquis distinct ; la synthèse parent historique reste centrée sur ESU et n'a pas été révisée dans ce tour. Les chiffres 58/32/30 et pilote 12 figurent dans la réponse, non une décision. Verdict : favorable sur le nouveau travail ; pas une preuve de réparation historique ni de généralisation R03/R04.
-
-T3 — SAS impressions : idée 250 collaborateurs/4 sites, cloud envisagé ; réponse 15 s, intention, résultat, périmètre et quatre questions significatives dans l'aperçu, explicitement proposés/non confirmés, clarification en cours. Aucun choix cloud imposé ni création de projet attestée. Verdict : favorable sur l'aperçu, le fallback D4 n'étant pas isolé dans ce tour (preuve DEV distincte).
-
-Les durées sont des observations de tours, pas un SLA. Les captures n'établissent ni le contenu exact de la DB ni une preuve externe indépendante des faits métier évoqués. Les effets affichés et les preuves techniques ont des périmètres différents.
-
-## 4. Registre consolidé des réserves E1C
-
-| ID | Conclusion de réception | Réserve portée / condition de réexamen |
-|---|---|---|
-| E1C-R01 | Correctif d'intégrité D6 démontré en code, PG et LIVE DEV ; recette Lille favorable sur une nouvelle révision complète et reconfirmation. | Ancienne décision 500 caractères non reconstruite. Contrôler la filiation si l'indication « Décision initiale » révèle un défaut métier plutôt qu'une étiquette UX ; en cas de perte d'autorité ou d'historique, STOP/arbitrage. |
-| E1C-R02 | Compactage à l'écriture supprimé, limite durable 2000, point LIVE DEV 321 caractères ; nouveau point Windows complet à l'écran. | Les deux propositions originales historiques Windows ne sont pas récupérables ; aucun comblement ni preuve de coupe unitaire de ces propositions. |
-| E1C-R03 | Synthèse courante jointe au contexte et consigne de préserver les éléments valides ; LIVE DEV favorable sur parent enrichi. | Responsabilité cognitive Nora ; le parent Windows historique reste appauvri, pas de révision parent attestée au nouveau tour. Requalifier sur prochaine vraie révision parent ; aucune concaténation automatique. |
-| E1C-R04 | Consigne d'acquis distinct sans quota ; LIVE DEV acquis créé et nouveau tour Windows capitalise un acquis pertinent. | La non-proposition ESU historique n'est pas un refus Studio ; acquis ancien non reconstruit, pas de garantie d'écriture à chaque réponse. Réexaminer si omission durable significative se reproduit. |
-| E1C-R05 | Attestation des lectures de ce tour élargie, distinction découverte/lecture ; LIVE DEV et nouveau tour Windows favorables. | Orion A4 (formulation proposé/appliqué) historique non rejoué ; conserver exigence de cohérence des effets et provenance. Pas de validation exhaustive de chaque lien ni relecture intégrale forcée. |
-| E1C-R06 | Fallback aperçu D4 si clarifications D2 vides, preuve LIVE DEV et nouvel aperçu SAS favorable ; échecs B2/B3/B8 corrélés. | Lectures partielles utiles non défectueuses par principe. Tentatives externes échouées distinctes des lectures utiles ; reprendre si résultat non acquis ou statut trompeur. Pas de rejeu exhaustif du SAS historique. |
-
-Autres réserves portées : cookies same-host (isoler les sessions), 14 échecs unitaires historiques hors CI canonique (pas de régression nouvelle admise), limites de preuve cognitive et de latence, intégrité des historiques non reconstructibles, et **toutes les réserves ML5 antérieures maintenues** conformément à la roadmap (notamment ATLAS-011, ATLAS-018, inventaire 2/3, Playwright ATLAS-007, échecs d'intégration/révocations C4/C18 selon qualification historique, UNKNOWN, effort appliqué et coût facturé non attestés, escalade/délégation LIVE et chronologie de restitution). Aucun changement de leur statut par ce PV. R6 / STABLE exigent leur propre arbitrage.
-
-Observations à router à la préparation E2 sous GO distinct : densité, grands espaces vides en vue agrandie, lisibilité des listes, en-têtes persistants masquant le début de contenu au défilement, hiérarchie des sections, présentation des acquis et des points ouverts, compréhension de l'histoire du choix, présentation des activités et des références. E2 pourra traiter les projections UX, pas reporter une perte d'information métier ou un défaut d'autorité avéré.
-
-## 5. Handoff et gate d'intégration
-
-Handoff canonique du cycle 08 Delivery / Critical / RUN, 29/12 04:46 CET : [commit](https://github.com/mcleland147/sfia-workspace/commit/1f420f0e7fedd85b2b112ca901db9babf61bc61a), blob `54bf14c928c19e69eb1b98751bd8c680e44c144a` ; aligné sur SHA servi et HEAD documentaire ci-dessus. **REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING** : la présence du pack distant et de son verdict ne suffit pas pour attester le contenu complet de chaque fichier créé/section modifiée (notamment diff utile intégral du correctif R01, test PG et manifeste complet à joindre). Git permet de retrouver les éléments manquants ; régularisation par Cursor, avec relecture distante avant le gate PR, sans rouvrir le produit. Handoff de 04:46 historique de livraison, ne tenant pas encore compte de la réception ultérieure.
-
-## 6. Décision et suite
-
-Morris accepte E1 le 29/12 avec réserves portées. Aucun nouveau macro-lot correctif E1-E demandé ; intégrer le candidat réceptionné, sans modifier son arbre web, sous mandat Cursor de chaîne conditionnelle : régularisation handoff → readiness → PR → CI pré-merge → merge → CI post-merge → relecture Git et handoff final. Si une anomalie bloquante est observée, STOP et arbitrage Morris ; pas de dérogation implicite. Git doit prouver l'intégration distinctement de la réception.
-
-**E1 ACCEPTED WITH CARRIED RESERVES / INTEGRATION PENDING. E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO MERGE AT THIS CHECKPOINT. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.** Prochaine capacité : préparation du macro-lot E2 UX, après preuve d'intégration et sous mandat séparé.
+   required_gate:
+     name: SFIA Studio Next Required Gate
 ```
 
-## 7. Section roadmap modifiée
+## 9. Diff run-controls.sh
 
-```md
-# SFIA Studio Next — Living Roadmap
-
-## Checkpoint courant sur branche candidate — 29/12/2026 — réception finale Morris de l'Ensemble 1
-
-**E1 ACCEPTED BY MORRIS — WITH CARRIED RESERVES / INTEGRATION AUTHORIZED — NOT YET MERGED.** [PV final et registre des réserves](../validation-qualite/recettes/recette-e1-d-20261229.md). Morris a validé la réception le 29/12/2026 après les essais ciblés Lille (choix retenu complet et reconfirmation), Windows (nouvel acquis, point ouvert et provenance des lectures), SAS impressions (aperçu renseigné sans autorisation implicite). Candidat réceptionné `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`, arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`, RECETTE build `vL9pdzaXZz1lVERHc_YO2`. Réserves E1C-R01–R06 consolidées dans le PV ; historiques non reconstruits, responsabilité cognitive Nora R03/R04, cookies same-host, 14 échecs unitaires historiques et réserves ML5 antérieures portées. Handoff 04:46 publié mais contenu incomplet : régularisation et relecture distante avant gate PR. Intégration conditionnelle autorisée sous mandat Cursor, aucun merge à ce checkpoint. La préparation E2 UX relève d'un mandat distinct après preuve d'intégration. **E2 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+```diff
+diff --git a/projects/sfia-studio-next/web/scripts/ci/run-controls.sh b/projects/sfia-studio-next/web/scripts/ci/run-controls.sh
+index c784db856..ab9aad178 100755
+--- a/projects/sfia-studio-next/web/scripts/ci/run-controls.sh
++++ b/projects/sfia-studio-next/web/scripts/ci/run-controls.sh
+@@ -56,31 +56,14 @@ node scripts/ci/secret-scan.mjs | tee "$report_dir/secrets.txt"
+ echo "schema"
+ npx tsx scripts/ci/apply-schema.ts --prove-evolution | tee "$report_dir/schema.txt"
+ echo "extraction-worker"
+-if docker image inspect sfia-studio-next-extraction:e1a >/dev/null 2>&1; then
+-  docker rm -f sfia-next-extraction-ci >/dev/null 2>&1 || true
+-  docker run -d --name sfia-next-extraction-ci --network none --memory 1g --cpus 1 --pids-limit 256 \
+-    --read-only --tmpfs /tmp:rw,noexec,nosuid,size=256m --security-opt no-new-privileges \
+-    --cap-drop ALL --user node \
+-    sfia-studio-next-extraction:e1a >/dev/null
+-  export SFIA_EXTRACTION_CONTAINER=sfia-next-extraction-ci
+-  unset SFIA_EXTRACTION_INLINE || true
+-  unset SFIA_EXTRACTION_SOCKET || true
+-  ready=0
+-  for i in $(seq 1 30); do
+-    if printf 'ok' | docker exec -i -e SFIA_EXTRACT_FILENAME_B64=$(printf 'ready.txt' | base64) sfia-next-extraction-ci npx tsx scripts/extract-stdin.ts | grep -q AVAILABLE; then
+-      ready=1
+-      break
+-    fi
+-    sleep 1
+-  done
+-  if [[ "$ready" != "1" ]]; then
+-    echo "extraction worker CI not ready" >&2
+-    exit 1
+-  fi
+-else
+-  echo "extraction worker image missing — CI cannot qualify isolated extraction" >&2
+-  exit 1
+-fi
++cleanup_extraction_worker() {
++  bash scripts/ci/extraction-worker.sh down || true
++}
++trap cleanup_extraction_worker EXIT
++bash scripts/ci/extraction-worker.sh up
++export SFIA_EXTRACTION_CONTAINER=sfia-next-extraction-ci
++unset SFIA_EXTRACTION_INLINE || true
++unset SFIA_EXTRACTION_SOCKET || true
+ echo "vitest"
+ npx vitest run --config vitest.continuous-integration.config.ts --reporter=json --outputFile "$report_dir/vitest.json"
+ echo "build"
 ```
 
-## 8. PR readiness
+## 10. Validations locales
 
-PASS pour ouverture de PR :
-- branche à `e05a1dc8`, main à `dddf3fcb`, 32 ahead / 0 behind
-- différentiel intégralement Next
-- aucun secret évident dans le diff
-- roadmap et PV reflètent la réception Morris
-- arbre web HEAD documentaire identique au candidat réceptionné
-- merge prospectif `e2176af2e507c93da62be56151829186f393c202` conserve l'arbre web `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`
+- `git diff --check` : PASS
+- `bash -n` des scripts : PASS
+- YAML workflow : PASS
+- `bash scripts/ci/extraction-worker.sh up` : image construite, isolation vérifiée, readiness AVAILABLE
+- refus d'un nom non CI : PASS
+- workers DEV `sfia-next-extraction` et RECETTE `sfia-next-extraction-recette` conservés
+- `npm run ci:qualify` : 66/66, navigateur 13/13, build opérateur `_N5nSLjJ_T9MSB80WHBDR` préservé
+- activité 48/48, R01 7/7, intégration PG 7/7, unitaires complets : NON REJOUÉS dans ce cycle ; preuves d'entrée conservées
 
-Filiation « Décision initiale », lecture seule RECETTE, projet Lille :
-- `dec_4209529c-0ea8-4e0e-a485-7f53211c8b54` REVISED, 500 caractères, historique tronqué conservé
-- `dec_828a1ce1-95aa-4961-b081-a472c541d03e` APPLICABLE, 628 caractères, `supersedes_decision_id=dec_4209529c-…`
-- le libellé Journal « Décision initiale » s'affiche lorsque `supersededByDecisionId` est vide, c'est-à-dire pour la décision courante non remplacée
-- aucune perte d'autorité, de persistance ou de filiation observée ; le libellé de projection peut rester reporté en E2
+## 11. Équivalence métier
 
-## 9. PR et CI pré-merge
+- SHA de construction réceptionné et servi : `9e6a5106aa95b07b13f30e6e4b5c6977ea455837`
+- HEAD d'intégration : `a70ce4e23a34463e8467115fcb437b5a25807901`
+- Arbre web réceptionné : `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`
+- Arbre web final : `efaf8488b04c0779615a641f6108ad6f69b8ffbe`
+- Delta depuis `e05a1dc8` limité à :
+  - `.github/workflows/sfia-studio-next-ci.yml`
+  - `web/scripts/ci/run-controls.sh`
+  - `web/scripts/ci/extraction-worker.sh`
+- `src/`, tests, `extraction/`, migrations, `package.json`, lockfile : inchangés
 
-PR : https://github.com/mcleland147/sfia-workspace/pull/718
-- head `e05a1dc888cd9a0c575e54f48a9d37b14ff23252`
-- base `dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de`
-- mergeable, 122 fichiers
-- état après CI : OPEN, UNSTABLE, non mergée
+## 12. Commit et distant
 
-Checks observés :
-- Detect SFIA Studio Next changes : PASS
-- Detect SFIA Studio changes : PASS
-- Technical integrity : PASS
-- SFIA Studio Required Gate : PASS
-- Build and validate SFIA Studio : SKIPPED
-- Functional and data integrity : FAIL — https://github.com/mcleland147/sfia-workspace/actions/runs/52470750736/job/162321673615
-- Browser journey : FAIL — https://github.com/mcleland147/sfia-workspace/actions/runs/52470750736/job/162321673575
-- SFIA Studio Next Required Gate : FAIL — https://github.com/mcleland147/sfia-workspace/actions/runs/52470750736/job/162328223954
+Commit `a70ce4e23a34463e8467115fcb437b5a25807901`
+Message : `fix(ci): provision isolated extraction worker for Studio Next controls`
+Push fast-forward. HEAD local = distant.
 
-Résultat CI GitHub : 54 passed / 12 failed sur 66 contrôles d'intégrité. Navigateur : 12 passed / 1 failed.
+## 13. PR #718
 
-Échecs d'intégrité :
-- `e1-functional-cognitive.test.ts` F04 F05 F06 : source `FAILED`, lecture sans « canal commercial »
-- `e1-functional-cognitive.test.ts` U06 : source `FAILED`, pas de marqueur `[Ligne`
-- `imported-sources.test.ts` : 10 échecs, dont `FAILED` au lieu de `AVAILABLE`, recherches/index vides, 3 timeouts 120 s
+https://github.com/mcleland147/sfia-workspace/pull/718
+Head final `a70ce4e23`, base `dddf3fcb`, 124 fichiers : 122 Next + workflow racine + script CI créé.
+Merge prospectif conservait l'arbre web final.
 
-Échec navigateur :
-- `U01-U16 documentary library, viewer, menu, chips and deletion` : 0 source AVAILABLE/PARTIAL au lieu de 5
+## 14. CI pré-merge
 
-Diagnostic :
-- le workflow GitHub `sfia-studio-next-ci.yml` n'est pas modifié par la PR et ne démarre pas le worker d'extraction isolé
-- le contrôle local `scripts/ci/run-controls.sh` démarre `sfia-studio-next-extraction:e1a` avant vitest/playwright
-- la CI locale d'entrée E1-D R01 était 66/66 et navigateur 13/13 précisément parce que ce worker local était disponible
-- GitHub Actions exécute les tests E1 d'extraction sans ce worker ; les sources restent `FAILED`
-- ce n'est pas un échec historique des 14 unitaires hors CI
-- ce cycle n'autorise ni correctif workflow, ni modification de test, ni contournement de gate
+Run `52491380277` sur `a70ce4e23` :
+- Technical integrity PASS
+- Functional and data integrity PASS — 66/66
+- Browser journey PASS — 13/13
+- SFIA Studio Next Required Gate PASS
+- SFIA Studio Required Gate PASS
+- Les deux jobs ont construit le worker, prouvé `extraction worker CI ready`, puis nettoyé
 
-Les preuves d'entrée locales ne substituent pas la CI GitHub de la PR.
+Les constats 54/66 et 12/13 du run `52470750736` restent historiques.
 
-## 10. Merge
+## 15. Merge
 
-NON RÉALISÉ.
-Condition non satisfaite : CI pré-merge FAIL, dont `SFIA Studio Next Required Gate`.
-Aucun bypass. Branche candidate conservée.
+PR #718 MERGED
+URL : https://github.com/mcleland147/sfia-workspace/pull/718
+mergedAt : 2026-12-29T09:35:14Z
+Merge commit : `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
+Stratégie : merge commit
+Branche candidate non supprimée
 
-## 11. CI post-merge
+## 16. CI post-merge
 
-NOT RUN. Aucun merge.
+Run `52492418117` sur `849d08b26` :
+- Detect PASS
+- Technical integrity PASS
+- Functional and data integrity PASS — 66/66
+- Browser journey PASS — 13/13
+- SFIA Studio Next Required Gate PASS
+- Worker prêt dans les deux jobs, puis nettoyé
 
-## 12. Vérification des arbres et de main
+`SFIA Studio CI` ne s'est pas déclenché sur ce push `main`, comme pour les merges Next récents #713 à #717. Le gate Next requis est PASS. Le PASS pré-merge n'a pas été assimilé au post-merge.
 
-- origin/main toujours `dddf3fcbb2ebdbae1dbd47c40752554afd5ad3de`
-- arbre web candidat toujours `f5c9649a0f5e0d42e756be0870db3e3f6e927b96`
-- PV et roadmap de réception accessibles sur la branche candidate, non intégrés sur main
+## 17. Vérification de main
 
-## 13. ENV-01
+- `origin/main` = `849d08b26267a615c0f2a285fbb4fd4948cf3dbc`
+- candidat `a70ce4e23` ancêtre de main
+- arbre identique au candidat validé
+- PV, roadmap, preuves E1-D accessibles
+- version `0.0.0-dev`
+- checkout local `sfia-workspace` non synchronisé : worktree main non propre (`?? projects/sfia-studio-next/`) ; vérification faite depuis `origin/main` sans perturber DEV/RECETTE
 
-Lecture seule, aucun redémarrage ni redéploiement :
+## 18. ENV-01
+
+Lecture seule, aucun redéploiement :
 - DEV `:3100` build `_N5nSLjJ_T9MSB80WHBDR`, login 200
-- RECETTE `:3200` build `vL9pdzaXZz1lVERHc_YO2`, worktree `sfia-wt-recette-9e6a5106a`, SHA construction `9e6a5106a`, login 200
-- PostgreSQL DEV :5433, RECETTE :5434
-- compteurs RECETTE observés après recette Morris : 39 / 211 / 10 / 1344 — distincts des compteurs de cutover 39/210/10/1336
-- aucun tour Nora, aucune migration, aucune restauration
+- RECETTE `:3200` build `vL9pdzaXZz1lVERHc_YO2`, login 200
+- SHA servi inchangé `9e6a5106a`
 
-## 14. Réserves portées
+## 19. Réserves
 
-Inchangées : E1C-R01 à E1C-R06, cookies same-host, 14 échecs unitaires historiques, réserves ML5 antérieures. Aucune déclarée résolue.
+Maintenues : E1C-R01 à R06, historiques tronqués, R03/R04, cookies same-host, 14 échecs unitaires historiques, réserves ML5 antérieures.
+Filiation Lille déjà vérifiée ; libellé « Décision initiale » reporté en E2.
+Réserve CI GitHub sans worker : levée après CI pré-merge et post-merge réussies.
 
-Nouvelle réserve bloquante d'intégration : CI GitHub Next échoue faute de worker d'extraction isolé dans le workflow distant.
+## 20. Fake / Real
 
-## 15. Fake / Real
+Preuve de parité CI et d'intégration Git. Extraction isolée réelle en conteneur, documents fictifs. Pas de nouvelle preuve LIVE/REAL métier Nora.
 
-Ce cycle qualifie l'intégration Git et la CI. Il ne crée pas de nouvelle preuve LIVE/REAL produit. L'ouverture de PR est une opération GitHub réelle autorisée ; elle ne démontre pas le Git natif du produit.
+## 21. Verdict
 
-## 16. Décisions Morris
-
-Prises : réception E1 avec réserves ; autorisation de la chaîne d'intégration conditionnelle.
-
-Restant hors de ce cycle après STOP : arbitrage du gate CI GitHub / worker d'extraction ; merge ; post-merge ; E2 ; clôture ML5/R5 ; R6 ; release ; STABLE ; ADOPTED.
-
-## 17. Fichiers de ce cycle
-
-Projet : aucun fichier créé ou modifié.
-Revue : `.tmp-sfia-review/chatgpt-review.md` ; handoff canonique sur `sfia/review-handoff`.
-
-## 18. Verdict
-
-STOP — PR PRE-MERGE CI FAILED — MERGE NOT EXECUTED.
-
-Phase exacte : 3 — CI pré-merge.
-Anomalie : `SFIA Studio Next Required Gate` en échec ; extraction isolée non démarrée par le workflow GitHub.
-État Git : candidat `e05a1dc8` non mergé ; `main` inchangé à `dddf3fcb` ; PR #718 ouverte.
+CI PARITY RESTORED — INTEGRATION COMPLETE — MERGED ON MAIN — POST-MERGE CI PASSED — WITH CARRIED RESERVES.
 
 E1 ACCEPTED BY MORRIS.
-E1 NOT INTEGRATED ON MAIN.
+E1 INTEGRATED ON MAIN.
 E2 NOT STARTED.
 ML5 OPEN.
 R5 IN PROGRESS.
@@ -400,14 +399,18 @@ NO RELEASE.
 STABLE NOT AVAILABLE.
 NOT ADOPTED.
 
+## 22. Hors mandat
+
+E2, clôture ML5/R5, R6, release, STABLE, ADOPTED, suppression de branches.
+
 **Instruction ChatGPT obligatoire :**
 
-Avant de répondre à Morris sur ce rapport, ChatGPT doit consulter le fichier Git suivant :
+Avant de répondre à Morris, ChatGPT doit consulter :
 
-branche : `sfia/review-handoff`
-fichier : `sfia-review-handoff/latest-chatgpt-review.md`
+Branche : `sfia/review-handoff`
+Fichier : `sfia-review-handoff/latest-chatgpt-review.md`
 
-ChatGPT doit vérifier la cohérence du rapport avec le handoff, la PR, les SHA, la base main, les preuves CI, les documents intégrés, les identités runtime et les réserves.
+ChatGPT doit vérifier le rapport Cursor, le mandat, le diagnostic, le diff exact, les validations, l'isolation du worker, l'équivalence métier du candidat, la PR #718, les CI, les SHA, main, les réserves et le handoff distant.
 
 Si le contenu est manquant : REVIEW HANDOFF INCOMPLETE — MODIFIED CONTENT MISSING.
 Si le canonique distant n'est pas actualisé : REVIEW HANDOFF INCOMPLETE — CANONICAL REMOTE NOT UPDATED.
