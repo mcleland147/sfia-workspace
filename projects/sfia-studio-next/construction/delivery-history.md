@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 29/12/2026 — E3 identité GitHub livré DEV et RECETTE
+## ÉTAT COURANT — 29/12/2026 — E3-R01 correctif identité GitHub livré DEV et RECETTE
+
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 NOT ACCEPTED. E3 NOT MERGED. Première recette Morris KO. Cause : Better Auth 1.7.16 n'écrit pas `githubLogin` lorsque le champ est `input: false`. Correctif livré : capture attestée à la création de session. Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`. DEV build `8GMNVZ0uiZHB0luZeTsDL`. RECETTE build `5cmuWvh7hVo1RDR5yBkbS`, worktree `sfia-wt-recette-aa609affb`. Schéma 036. Recette REAL ciblée pending. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. NO PR FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 29/12/2026 — E3 identité GitHub livré DEV et RECETTE
 
 E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. PR #719, `main@626cbc390805e5fafce6b93362d376c6ca82147d`, CI post-merge `52608570975` SUCCESS. E3 IMPLEMENTED. E3 MORRIS RECETTE PENDING. E3 NOT ACCEPTED. E3 NOT MERGED. Candidat `d487ec9c920c498b6b2166173b8548a565ce0b3a`, arbre web `1880729eb598c7dae4752877329a3c12889cece7`. DEV `http://127.0.0.1:3100` build `MslmmPxbX11uEXQPGHNNC`. RECETTE `http://127.0.0.1:3200` build `g427jhaKpHRNyhEpkgxXz`, worktree `sfia-wt-recette-d487ec9c9`. Schéma 036. Login GitHub et avatar projetés. REAL OAuth Morris pending. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. NO PR FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

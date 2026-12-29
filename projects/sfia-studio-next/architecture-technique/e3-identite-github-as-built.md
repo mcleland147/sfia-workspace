@@ -1,60 +1,52 @@
 # E3 — Identité utilisateur GitHub as-built
 
-Date : 29/12/2026. Statut : IMPLEMENTED — MORRIS RECETTE PENDING — NOT ACCEPTED — NOT MERGED.
-Candidat de construction `d487ec9c920c498b6b2166173b8548a565ce0b3a`, arbre web `1880729eb598c7dae4752877329a3c12889cece7`.
+Date : 29/12/2026. Statut : E3-R01 CORRECTIVE CANDIDATE DELIVERED — MORRIS TARGETED REAL RECETTE PENDING — NOT ACCEPTED — NOT MERGED.
+Candidat de construction `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`.
 Schéma 036. NO RELEASE.
 
-## Capture OAuth
+## Première recette Morris — KO
 
-Better Auth 1.7.16 reste l'autorité de session. Le fournisseur GitHub conserve les scopes par défaut `read:user` et `user:email`. Aucun scope dépôt n'est demandé.
+Après déconnexion, reconnexion, réauthentification GitHub et navigation privée, le rail et le bandeau affichaient `Compte GitHub` et `?`. La page Intégrations D9 montrait GitHub connecté. Cette connexion D9 n'est pas une preuve du profil OAuth D1.
 
-À chaque authentification GitHub :
+Constat RECETTE après cette recette, sans donnée personnelle : 4 users, 0 `github_login`, 2 images présentes, 2 comptes GitHub OAuth, sessions `github-oauth` actives.
 
-1. `mapProfileToUser` lit `profile.login` attesté par GitHub et le sanitise.
-2. `users.image` continue de recevoir `avatar_url`.
-3. `user.additionalFields.githubLogin` persiste le login, avec `input: false` pour interdire une écriture client.
-4. `overrideUserInfoOnSignIn: true` actualise login et avatar à la réauthentification.
-5. `user.create.after` provisionne le Pilote. L'ordre historique peut précéder la ligne `accounts`.
-6. `session.create.after` rappelle `ensurePilotForAuthUser`, puis `refreshGithubProfileFromAttestedAuth`.
+## Cause démontrée
 
-L'identité numérique `accounts.account_id` / `pilots.github_user_id` reste la clé d'association. Un changement de login ou d'avatar ne recrée pas le Pilote et ne réécrit pas `displayName`. Un conflit d'association échoue sans reliaison.
+Better Auth 1.7.16 `parseAdditionalUserInputFromProviderProfile` ignore tout champ additionnel `input: false`.
 
-Aucun backfill par e-mail, nom complet, propriétaire de dépôt ou identité D9.
+`mapProfileToUser` produisait bien `githubLogin`, mais le parseur OAuth renvoyait `{}` à la création et à la réauthentification. `users.github_login` restait nul. `refreshGithubProfileFromAttestedAuth` relisait seulement la base, donc ne récupérait pas le profil fournisseur.
 
-## Persistance
+Effet secondaire : l'avatar n'était affiché que si `visualKind === github-login`. Une image déjà persistée restait masquée tant que le login manquait.
 
-Migration additive `036_github_login_profile.sql` : `users.github_login text` nullable. Les comptes historiques restent sans login jusqu'à la prochaine authentification GitHub.
+Preuve exécutée sur la version verrouillée :
 
-## Projection
+- `input: false` → `{}`
+- `input: true` → `{ githubLogin: "octocat" }`
 
-`GET /api/session/profile` réutilise `requireStudioSession`. Réponse privée `cache-control: private, no-store` :
+## Correctif
 
-- `githubLogin`
-- `avatarUrl`
-- `authMode`
-- `visualKind`
-- `primaryLabel`
-- `initial`
+`githubLogin` reste `input: false` pour interdire une écriture client.
 
-Aucun token, e-mail, identifiant GitHub numérique ou profil tiers.
+À la création de session GitHub uniquement, `refreshGithubProfileFromAttestedAuth` :
 
-Le shell charge cette projection seule. Il ne charge pas le portefeuille pour afficher le compte. Une génération de requête ignore une réponse tardive après changement de surface ou de session.
+1. vérifie le compte GitHub numérique et le PilotId ;
+2. lit le jeton OAuth serveur déjà stocké ;
+3. appelle `GET https://api.github.com/user` ;
+4. refuse un identifiant numérique divergent ;
+5. persiste le login et l'avatar attestés.
 
-## Affichage
+Aucun appel fournisseur à chaque navigation. Aucun login déduit d'un e-mail, d'un dépôt ou de D9. Aucune nouvelle migration.
 
-- Login attesté, sinon `Compte GitHub`.
-- Avatar https, sinon initiale du login, sinon `?`.
-- Mode `dev-test-login` : `Accès de test` et `Mode test — non OAuth`.
-- `Pilote` reste le rôle métier dans le fil, le Journal et les décisions.
+L'avatar s'affiche dès qu'une URL https valide est disponible, hors mode test. Le profil se recharge au focus et au retour de visibilité, et disparaît si `/api/session/profile` refuse la session.
 
 ## Preuves de ce cycle
 
-DETERMINISTIC PROVEN : sanitisation, fallback, mode test, mapping Better Auth.
-POSTGRESQL PROVEN : même PilotId après changement de login, isolation de deux comptes, conflit d'association, migration 036.
-BROWSER PROVEN : CI shell `Compte GitHub` sans login inventé ; DEV rail, bandeau et paramètres en mode test distinct.
-REAL BOUNDARY PROVEN : non exécuté. Réservé à Morris.
+DETERMINISTIC PROVEN : parseur Better Auth, sanitisation, fallback, mode test.
+POSTGRESQL PROVEN : capture attestée mockée, même PilotId, conflit refusé.
+BROWSER PROVEN : CI login serveur projeté puis session perdue ; DEV mode test distinct.
+REAL BOUNDARY PROVEN : non exécuté après correctif. Réservé à Morris.
 TWO-ACCOUNT REAL QUALIFICATION NOT RUN.
 
 ## Réserves
 
-Cookies same-host. REAL OAuth Morris pending. Second compte REAL indisponible. Comptes RECETTE encore sans login persisté jusqu'à réauthentification.
+Cookies same-host. Recette REAL Morris pending. Second compte REAL ouvert. Les sessions RECETTE déjà ouvertes ne recapturent le profil qu'à la prochaine authentification GitHub.
