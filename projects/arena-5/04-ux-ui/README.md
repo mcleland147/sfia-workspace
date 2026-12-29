@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-01 V1.2 · VALIDÉ · 29 décembre 2026** · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-02 V0.1 · PROPOSÉ · 29 décembre 2026** · UX-01 V1.2 VALIDÉ · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -136,3 +136,32 @@ Ratios calculés pour ces paires de couleurs uniquement, pas un audit d'accessib
 ## UX-01 · Planning de gestion — V1.2 · VALIDÉ
 
 **Décision Aibō du 29 décembre 2026 :** « Ouais, c'est bien, allez, on valide. Maintenant on passe au suivant ». Validation du jet V1.2-b2, encadré de l'horaire et planning bureau en deux thèmes, sans réserve visuelle nouvelle. [Jet publié](https://github.com/mcleland147/sfia-workspace/commit/b158eec5053a955b347b81d3dda54cd484e72d4c) ; version Figma validée `2438423719030503136`, [clair](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-62) et [sombre](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=7-253), 1440 × 900. Aucun changement de contenu visuel ; historique conservé. Dernière version validée UX-01 V1.2. Validation limitée à la maquette de planning : mobile, interactions, cycle 04, runtime et R2/R5 restent ouverts. Autorisation d'ouvrir UX-02, création de réservation, par les deux points d'entrée.
+
+
+## UX-02 · Créer une réservation (espace de gestion) — V0.1 · PROPOSÉ
+
+**Question :** comment ouvrir une création de réservation au téléphone ou à l'accueil, sans faire perdre au personnel le contexte du planning ? Point d'entrée DAF-03 « Planning et réservations », voir UX-01 V1.2 validée ([commit](https://github.com/mcleland147/sfia-workspace/commit/93a23658ab55789f123e287d3ab0358ffae03248)). Pas de nouvelle règle métier ni arbitrage de Karim.
+
+| Option | Avantage | Limite |
+|---|---|---|
+| Panneau latéral sur le planning | Le contexte reste visible ; même formulaire depuis les deux entrées | Masque une partie du planning, adaptation mobile à préciser |
+| Page dédiée | Plus d'espace pour des cas complexes | Rupture de contexte, navigation plus longue |
+
+**Recommandation proposée : panneau latéral** de 510 px sur le planning bureau 1440 × 900. Le planning reste en arrière-plan mais non actionnable pendant l'ouverture. Une seule logique de formulaire en réalisation ; les quatre frames illustrent deux états d'entrée et deux thèmes, pas quatre applications. Les composants et variables de thème existants sont conservés ; champs éditables Figma locaux (recherche bibliothèque Input/Select/Button sans résultat), pas de système parallèle.
+
+- Depuis le créneau libre illustratif Pastore vendredi 15 h – 16 h : date affichée, terrain et heure préremplis, durée proposée 1 h modifiable à 2 h. Total initial 60 €. Vendredi est le libellé de la journée fictive de la maquette ; la date calendaire complète devra être explicite en réalisation. Pas d'acompte pour ce scénario, y compris si option active. Deux heures disponibles sur le même terrain de 15 h à 17 h = 120 € ; choix dynamique non maquetté en V0.1.
+- Depuis Nouvelle réservation : date affichée préremplie, terrain et heure non renseignés, 1 h proposée. Total non calculé avant sélection d'un créneau complet. Les disponibilités et prix viennent des règles validées (§3–4), pas d'une saisie commerciale de l'opérateur. Aucun départ hors heure pleine ni choix de 2 h quand les deux heures ne sont pas disponibles.
+- Recherche du réservataire sur son numéro : pas de création automatique de compte, prénom/téléphone requis pour la fiche, email facultatif ; recherche préalable, distinction des numéros partagés (§6). Les cas de recherche trouvée/non trouvée/ambiguë seront traités ensuite. Bouton final grisé sans identification, puis revérification atomique de toutes les heures avant confirmation (CA-01/02). Pas de retenue pendant la consultation/saisie, notification seulement après confirmation effective. Le cas sans acompte n'impose pas de paiement au moment de créer ; encaissement à l'accueil selon §4. R2/R5 inchangées.
+
+### Maquettes et prototype Figma
+
+Version Figma enregistrée `2438419807377587282`. Quatre frames dans le même fichier, captures contrôlées dans les deux thèmes ; aucune modification visuelle du planning validé. 12 interactions de prototype lues après création : clic de chaque entrée vers sa frame, Annuler et × vers le planning correspondant. Navigation entre frames représentant le panneau (pas d'overlay natif, ni formulaire fonctionnel), interactions de survol des boutons conservées. Pas de test du lecteur de prototype ni runtime ; clics limités au créneau exemple et au bouton Nouvelle réservation. Champs, sélection de durée, recherche, création effective, conflits, paiements et notification non interactifs à ce stade.
+
+| Entrée | Thème | Frame | Source clic | Annuler / fermer |
+|---|---|---|---|---|
+| Créneau libre Pastore 15 h – 16 h | clair | [31:130](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=31-130) | `7:127` | `31:281` / `31:247` |
+| Nouvelle réservation | clair | [31:285](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=31-285) | `7:83` | `31:436` / `31:402` |
+| Créneau libre Pastore 15 h – 16 h | sombre | [31:440](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=31-440) | `7:323` | `31:591` / `31:557` |
+| Nouvelle réservation | sombre | [31:595](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=31-595) | `7:279` | `31:746` / `31:712` |
+
+**Gate :** UX-02 V0.1 PROPOSÉ (aucune version UX-02 validée) ; UX-01 V1.2 demeure validée. Examiner la disposition et les deux entrées, puis détailler l'identification du client (fiche existante, nouvelle fiche et ambiguïté). Mobile, thème dynamique, confirmation, acompte conditionnel, autres parcours et contrat visuel restent ouverts. Aucun READY, aucune validation cycle 04. Sources : cadrage, conception §3–6, CA-01/02, architecture DAF-03/05 et validation UX-01 V1.2. Aucun code ni choix technique structurant.
