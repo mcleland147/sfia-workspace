@@ -667,3 +667,12 @@ Les identifiants locaux sont conservés comme références historiques. Les date
 - **Preuves / impacts :** snapshot Figma `2438807878638098406` ; 12 frames, 24 liens relus, quatre captures ; [maquettes et critères](04-ux-ui/README.md#ux-05--v11-b1--proposé--prolongation-et-augmentation-du-prix). La fiche affiche Confirmée et Partiel ; l'action d'encaissement redevient visible (non interactive dans ce segment). Pas de paiement ou notification, ni preuve runtime. V1.0 préservée.
 - **Gate / suite :** V1.1-b1 PROPOSÉE ; V1.0 dernière VALIDÉE. Revue Aibō puis baisse tarifaire (excédent à qualifier), variantes et protections ; aucun nouveau périmètre ni arbitrage Karim ; R2/R5 et autres réserves inchangées, cycle 04 ouvert, aucun READY. Contrôler diff et publication, stop sur divergence.
 - **Périmètre :** Figma Arena Five et index, UX/UI, journal sous `projects/arena-5/` sur `docs/arena-5`. Aucun autre projet/main/PR/merge/code/Cursor.
+
+
+## UX-05 · V1.1 VALIDÉ — prolongation et augmentation du prix
+
+- **Date / rôle :** 30 décembre 2026 (Europe/Paris) · Cycle 04 UX/UI · Standard, validation ciblée · Aibō pilote, ChatGPT mentor. HEAD `4274dc5a4c83d7f9d57c668a9e9c978c22d9c9f6`, main `c3f8895804ab0df784f16fe27775430e6e675355` contrôlés, routage/template et sources projet consultés.
+- **Décision Aibō :** « ok go » à la demande de validation du cas de hausse avant le trop-perçu. Valide V1.1-b1 : prolongation compatible, total 120 €, encaissé 60 €, solde 60 €, même réservation confirmée, statut Partiel, action d'encaissement visible, retour au planning. Pas de paiement automatique ni changement de politique commerciale ; durée du bandeau ouverte.
+- **Preuves / réserves :** snapshot Figma `2438819221621580675` (12 frames préservées), [jet V1.1-b1](https://github.com/mcleland147/sfia-workspace/commit/4274dc5a4c83d7f9d57c668a9e9c978c22d9c9f6), [validation UX](04-ux-ui/README.md#ux-05--v11--validé--prolongation-et-augmentation-du-prix). Pas de recette runtime, bouton d'encaissement non raccordé dans ce segment.
+- **Gate / suite :** UX-05 V1.1 VALIDÉE (nominal et hausse) ; V1.0/V1.1-b1 préservées. Baisse tarifaire et traitement d'excédent à qualifier, aucune décision anticipée. R2/R5 et autres réserves inchangées, cycle 04 ouvert, aucun READY.
+- **Périmètre :** Figma Arena Five et index, UX/UI, journal sous `projects/arena-5/` sur `docs/arena-5`. Aucun autre projet/main/PR/merge/code/Cursor.

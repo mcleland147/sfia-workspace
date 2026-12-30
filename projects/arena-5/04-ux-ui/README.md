@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.1-b1 · PROPOSÉ (hausse tarifaire) · 30 décembre 2026** · UX-05 V1.0 VALIDÉ (modification nominale) · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.1 · VALIDÉ (modification nominale et hausse tarifaire) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -578,3 +578,12 @@ Snapshot Figma `2438807878638098406` : 12 frames éditables, 6 par thème, 24 li
 **Critères complémentaires à éprouver :** 15–17 h disponible avec sa propre réservation 15–16 h ; prix 120 €, net encaissé inchangé 60 €, solde 60 €, aucune écriture de paiement ; second créneau indisponible ou devenu indisponible : aucune prolongation, 60/60/0 inchangés ; retour 1 h avant confirmation sans effet ; statut Confirmée distinct de Partiel ; bouton d'encaissement réapparaît puis s'efface au solde nul selon UX-04. Baisse tarifaire avec somme nette supérieure au nouveau total : traitement non spécifié par décision métier, à qualifier séparément (remboursement/régularisation sans solde négatif trompeur). Modification avec acompte R2/R5, autres changements de date/terrain et garde-fous de concurrence ou d'issue incertaine réservés aux étapes suivantes. Aucune fixation de doctrine ni nouvelle règle commerciale.
 
 **Gate :** dernier jet UX-05 V1.1-b1 PROPOSÉ ; V1.0 dernière version VALIDÉE limitée au nominal. Revue Aibō de la prolongation et de l'affichage du montant restant. Cycle 04 ouvert, UX-02 V1.2-b5 et R2/R5 inchangées, aucun READY.
+
+
+## UX-05 · V1.1 · VALIDÉ — prolongation et augmentation du prix
+
+**Décision Aibō — 30 décembre 2026 (Europe/Paris) :** « ok go » à la demande explicite de valider la prolongation avant d'aborder le trop-perçu. Portée : même panneau, ajout d'une heure compatible, recalcul de 60 à 120 €, maintien des 60 € encaissés, solde 60 €, confirmation de la même réservation et retour au planning ; état de règlement Partiel et action d'encaissement à nouveau visible. Réutilisation du parcours UX-04, aucun paiement automatique. La durée exacte du bandeau reste proposée. Le cas de baisse de prix n'est pas validé par cet accord.
+
+**Preuves :** [jet V1.1-b1](https://github.com/mcleland147/sfia-workspace/commit/4274dc5a4c83d7f9d57c668a9e9c978c22d9c9f6), snapshot Figma `2438819221621580675` (12 frames inchangées). Validation UX, pas de recette runtime ; l'action d'encaissement reste non raccordée dans ce segment.
+
+**Gate :** UX-05 V1.1 VALIDÉE pour le nominal et la hausse de prix, V1.0 et V1.1-b1 préservées. Suite : qualifier la baisse de prix et le traitement d'un éventuel trop-perçu avec arbitrage métier ; autres variantes et R2/R5 ouvertes, cycle 04 ouvert, aucun READY.
