@@ -1,6 +1,6 @@
 # Arena Five · Architecture technique
 
-[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.12 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (arbitrages G01–G11 validés, consolidation de sortie à préparer)
+[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.13 PROPOSÉE — consolidation de sortie** · 30 décembre 2026 (Europe/Paris) · Profil Critical (arbitrages G01–G11 validés, revue de sortie proposée)
 
 ## 1. Intention et limites
 
@@ -12,7 +12,7 @@ Le centre fictif a trois terrains, un gérant et un collaborateur. Cadrage : env
 
 Sources projet : [cadrage](../01-cadrage/cadrage.md), [conception V0.2](../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md), [architecture fonctionnelle AF-01/DAF-05/DAF-07](../03-architecture-fonctionnelle/README.md), [UX/UI et pause](../04-ux-ui/README.md#dux-01--validé--suspendre-uxui-et-progresser-par-domaine). Reprise GitHub : HEAD `f76ae763e9d6b9fa66b5c0dc5816482d029a8df4`, méthode en lecture seule sur main `c3f8895804ab0df784f16fe27775430e6e675355`.
 
-## 2. Vue applicative logique — proposition, pas une stack ni une décision d'hébergement
+## 2. Vue applicative logique et cible locale validée (G01/G03/G09)
 
 ```mermaid
 flowchart TD
@@ -28,11 +28,11 @@ flowchart TD
       E["Gestion des paiements"]
     end
     S --> D
-    D --> R["Persistance commune : une source de vérité métier (technologie à arbitrer)"]
+    D --> R["PostgreSQL local (Supabase) : persistance commune"]
     S --- T["Transverses : connexion/droits · notifications · historique"]
 ```
 
-**Lecture :** une interface adaptée aux deux espaces ; services qui appliquent les règles indépendamment des écrans ; responsabilités métier distinctes et données de référence cohérentes. Le découpage est logique et transversal, il ne crée ni trois applications, ni trois bases, ni trois microservices. Les flèches ne sont pas un contrat d'API définitif. Les actions de connexion/droits protègent UI et services ; la traçabilité et les notifications découlent d'événements constatés, pas de clics ou d'états fictifs. L'espace client et les paiements distants ne sont pas engagés.
+**Lecture :** une application Next.js/TypeScript locale, React/Tailwind, interface adaptée aux deux espaces (B conditionnel), services serveur et accès PostgreSQL via pg, Auth Supabase locale ; services qui appliquent les règles indépendamment des écrans ; responsabilités métier distinctes et données de référence cohérentes. Le découpage est logique et transversal, il ne crée ni trois applications, ni trois bases, ni trois microservices. Les flèches ne sont pas un contrat d'API définitif. Les actions de connexion/droits protègent UI et services ; la traçabilité et les notifications découlent d'événements constatés, pas de clics ou d'états fictifs. L'espace client et les paiements distants ne sont pas engagés.
 
 | Domaine | Responsabilité | Données métier principales (conceptuelles) | Rubriques / écrans |
 |---|---|---|---|
@@ -43,18 +43,18 @@ flowchart TD
 
 Correspondance depuis DAF-05 : les fiches par écran pointent vers le domaine responsable. Le paramétrage du centre n'est pas un quatrième domaine ; seul le gérant peut changer les horaires, tarifs et conditions. La navigation `Historique des opérations` est une fonction transverse visible, pas une base séparée obligatoire.
 
-## 3. Socle technique commun à qualifier avant développement
+## 3. Socle technique commun : choix de conception validés et preuves attendues
 
 | Sujet | Exigence issue du besoin | À arbitrer ou prouver |
 |---|---|---|
-| Frontend | Mode clair/sombre et navigation cohérents, ordinateur d'accueil + téléphone ; réutiliser Figma UX-01 V1.3 | Technologie, composants, responsive mobile et contrat visuel ; pas d'interface secondaire créée sans source de design |
-| Backend / services | Contrôles de droits et disponibilité côté autorité applicative, attribution multi-heures atomique, recalcul des tarifs, écritures financières exactes | Stratégie applicative, contrats des opérations, concurrence/transaction, erreurs et reprise ; CA-01/02/37 |
-| Données | Une seule occupation active d'une heure par terrain, identité stable, réservation et versements rattachés, historique non modifiable par personnel | Modèle relationnel candidat, contraintes, identifiants, migrations, données de test distinctes ; choix de persistance non décidé |
-| Auth / sécurité | Gérant/collaborateur partagent planning et droits opérationnels ; paramétrage réservé au gérant ; client B cloisonné | Auth projet, autorisation côté service, comptes fictifs en recette et preuve d'accès/refus ; pas de données réelles tant que l'environnement et les contrôles ne sont pas validés |
+| Frontend | Mode clair/sombre et navigation cohérents, ordinateur d'accueil + téléphone ; réutiliser Figma UX-01 V1.3 | G06 React/Next.js + Tailwind CSS et tokens Figma ; responsive mobile et contrats visuels ciblés à valider avant code |
+| Backend / services | Contrôles de droits et disponibilité côté autorité applicative, attribution multi-heures atomique, recalcul des tarifs, écritures financières exactes | G03/G07 : service serveur, PostgreSQL via pg ; transactions pour futures écritures, CA-01/02/37 avant écriture ; INC-01 lecture seule, PL-01 contrat consolidé |
+| Données | Une seule occupation active d'une heure par terrain, identité stable, réservation et versements rattachés, historique non modifiable par personnel | D2/AT-07/G04 : structure, contraintes et migrations versionnées/seed fictif ; schéma DDL précis à valider avant exécution ; [ADR-003](adr/adr-003-persistance-locale.md) |
+| Auth / sécurité | Gérant/collaborateur partagent planning et droits opérationnels ; paramétrage réservé au gérant ; client B cloisonné | C1/G05 : Supabase Auth local et Mailpit, profil actif/rôle vérifié par serveur, comptes fictifs ; contrôle de sécurité à prouver, aucune donnée réelle |
 | Notifications | Après confirmation métier uniquement, rappels mis à jour ; erreur de notification ne doit pas annuler une attribution | Adaptateur/contrat, simulation contrôlée, preuve d'envoi distincte et coût avant intégration réelle ; R2/R5 |
 | Environnement et reprise proportionnés | Développement/recette locale, reproductible, données fictives | Vérifier démarrage, arrêt, réinitialisation contrôlée, migrations et seed ; DAT de production, SLA, hébergement distant et dépenses hors périmètre AP-01 |
 
-Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de doublon), confidentialité et habilitations, lisibilité/réactivité, résilience des opérations financières, sauvegarde/restauration, coût et facilité d'intervention. Ne pas inventer d'objectifs de latence ou SLO non exprimés. Le modèle métier à sept objets est conservé ; modèle physique et API restent à proposer avec décisions explicites.
+Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de doublon), confidentialité et habilitations, lisibilité/réactivité, résilience des opérations financières, sauvegarde/restauration, coût et facilité d'intervention. Ne pas inventer d'objectifs de latence ou SLO non exprimés. Le modèle métier à sept objets est conservé ; dictionnaire validé en structure de travail, DDL à relire, interface technique PL-01 consolidée en proposition, pas d'API métier publique supplémentaire pour la lecture.
 
 ## 4. Options d'organisation technique (à challenger)
 
@@ -89,12 +89,14 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 
 ```text
 05-technical-architecture/
-  README.md                 # vue globale + registre des décisions candidates
+  README.md                 # vue globale + registre des décisions
+  revue-sortie-cycle-06.md  # proposition de clôture avec réserves
   arbitrages-cycle-06.md    # grille groupée G01–G11 révisée
   modele-donnees.md         # principe D2 validé, modèle logique et invariants
   adr/
     adr-001-socle-technique.md # socle de travail validé
-    adr-002-authentification-habilitations.md # C1 validée, contrôles proposés
+    adr-002-authentification-habilitations.md # C1 validée, G05 dans la grille V1.0
+    adr-003-persistance-locale.md # formalisation des choix G03/G04
   domaines/
     planning-reservations/
       README.md             # flux et frontières du domaine
@@ -110,8 +112,8 @@ Les fonctions transverses sont documentées ici ou dans une fiche dédiée lorsq
 | Incrément candidat | Résultat utilisateur | Condition de passage à la réalisation |
 |---|---|---|
 | Socle minimum (pré-requis, non livraison isolée définitive) | Exécution locale/recette isolée et données fictives ; accès approprié et socle de persistance | AT-02/04, modèle minimal, environnement et preuves, gates auth/DevOps pertinents |
-| INC-01 · Planning en lecture | Personnel consulte une date et les trois terrains, horaires et états ; navigation clair/sombre | [Fiche planning](domaines/planning-reservations/ecrans/planning.md), contrats de lecture/données/droits, backlog et critères ; pas de manipulation réservation avant lot suivant |
-| INC-02 · Consultation + réservation manuelle (ordre à affiner) | Retrouver un dossier puis enregistrer une réservation réelle autorisée sans doublon | UX-03, UX-02 V1.1 ; avant création, résoudre confirmation, conflits, origine téléphone/accueil, rattachement identité, disponibilité et notifications applicables. Séparer si nécessaire en deux lots utiles |
+| INC-01 · Connexion + planning en lecture (G02 validé) | Personnel fictif se connecte, consulte une date et les trois terrains, horaires et états ; navigation clair/sombre | [Fiche planning](domaines/planning-reservations/ecrans/planning.md), contrats de lecture/données/droits, backlog et critères ; pas de manipulation réservation avant lot suivant |
+| INC-02 · Consultation + réservation manuelle (ordre à affiner) | Retrouver un dossier puis enregistrer une réservation fictive autorisée sans doublon | UX-03, UX-02 V1.1 ; avant création, résoudre confirmation, conflits, origine téléphone/accueil, rattachement identité, disponibilité et notifications applicables. Séparer si nécessaire en deux lots utiles |
 | INC-03 · Modification et encaissement | Modifier un créneau compatible au tarif applicable et suivre le paiement effectif | UX-05 nominal/hausse, UX-04 ; garanties d'atomicité et de traçabilité ; trop-perçu uniquement après arbitrage Karim ; choisir lots distincts si dépendances le nécessitent |
 | Incréments suivants à qualifier | Annulation, blocage, fiches, historique, paramétrage, espace client si retenu | Design structurant et règles à reprendre au juste moment ; R2/R5, remboursement et accès client selon décisions, aucun engagement de l'ordre ou du périmètre commercial |
 
@@ -121,7 +123,7 @@ Pour chaque incrément : **cadrage du parcours → contrat UX ciblé → archite
 
 Cycle 06, V0.1 profil Standard (premier jet logique) ; V0.2 profil Critical motivé par la qualification de l'arbitrage structurant AT-02 (stack, persistance, auth), sans acte irréversible. L'ADR explicite les gates applicables. Blocs : architecture applicative et données logiques, dépendances/risques, design coverage et sécurité de principe ; DevOps/QA réels, code, tests, migration, décision détaillée de persistance/auth et intégrations externes non engagées. Aucun prompt Cursor dans ce cycle. Projet d'exercice, pas de chantier Studio : pre-check convergence Studio N/A.
 
-**Gate actuel : V0.12 PROPOSÉE / architecture non clôturée ; G01–G11 V1.0 VALIDÉS en orientations de conception, AP-01 local confirmé. Consolidation, revue de sortie et réserves à préparer.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
+**Gate actuel : V0.13 PROPOSÉE / architecture non clôturée ; G01–G11 V1.0 VALIDÉS en orientations de conception, AP-01 local confirmé. [Revue de sortie V0.1](revue-sortie-cycle-06.md) PROPOSÉE : COMPLETE WITH RESERVES au niveau architecture de travail, sous décision explicite Aibō.** Aucun DELIVERY READY ni DESIGN READY global. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
 
 Review pack exercice : journal + contenus complets/diff GitHub, validation de la branche `docs/arena-5` uniquement. Fichiers autorisés : index, journal, dossier `05-technical-architecture/` ; autres projets, main, méthode, chemins protégés, PR/merge et code exclus. Technique Cursor : mandat séparé, repo/ref/base et état local à vérifier avant prompt canonique ; pas de code sur branche de documentation. Le référentiel officiel reste lecture seule.
 
