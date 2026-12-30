@@ -20,4 +20,4 @@ STUDIO_GITHUB_USER_OAUTH=real
 Setup URL DEV : `http://127.0.0.1:3100/api/integrations/github/setup`.
 Redirect on update : déclaré activé par Morris.
 
-RECETTE n'est pas basculée : conserver App ID `5677465` et callback `:3200`.
+RECETTE utilise l'App `sfia-studio-recette`, App ID `6462862`, Client ID `Iv23liMjI5irMXcYXuot`, callback `:3200`.

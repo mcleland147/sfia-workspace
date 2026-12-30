@@ -194,19 +194,20 @@ describe("github-app-user-oauth helpers", () => {
   it("accepts RECETTE callback and App identity under STUDIO_LANE=RECETTE", () => {
     const recette = GITHUB_APP_LANE_PROFILES.RECETTE;
     process.env.STUDIO_LANE = "RECETTE";
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.recette-client";
+    process.env.GITHUB_APP_CLIENT_ID = recette.clientId!;
     process.env.GITHUB_APP_CLIENT_SECRET = "secret";
     process.env.GITHUB_APP_CALLBACK_URL = recette.callbackUrl;
     process.env.GITHUB_APP_ID = recette.appId;
     const config = readGitHubAppUserOauthConfig();
     expect(config.appId).toBe(recette.appId);
+    expect(config.clientId).toBe("Iv23liMjI5irMXcYXuot");
     expect(config.callbackUrl).toBe(recette.callbackUrl);
   });
 
   it("rejects DEV callback under STUDIO_LANE=RECETTE", () => {
     const recette = GITHUB_APP_LANE_PROFILES.RECETTE;
     process.env.STUDIO_LANE = "RECETTE";
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.recette-client";
+    process.env.GITHUB_APP_CLIENT_ID = recette.clientId!;
     process.env.GITHUB_APP_CLIENT_SECRET = "secret";
     process.env.GITHUB_APP_CALLBACK_URL = GITHUB_APP_LANE_PROFILES.DEV.callbackUrl;
     process.env.GITHUB_APP_ID = recette.appId;

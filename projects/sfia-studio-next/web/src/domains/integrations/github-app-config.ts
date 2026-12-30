@@ -18,8 +18,8 @@ export type GitHubAppLaneProfile = {
 
 /**
  * Explicit lane → App registration map. No silent DEV↔RECETTE fallback.
- * DEV binds the public App `sfia-studio-dev`. RECETTE keeps the historical
- * registration until a distinct RECETTE transition mandate.
+ * DEV binds the public App `sfia-studio-dev`. RECETTE binds the public App
+ * `sfia-studio-recette` after the E4 transition mandate.
  */
 export const GITHUB_APP_LANE_PROFILES: Record<StudioGithubAppLane, GitHubAppLaneProfile> = {
   DEV: {
@@ -29,9 +29,9 @@ export const GITHUB_APP_LANE_PROFILES: Record<StudioGithubAppLane, GitHubAppLane
     callbackUrl: "http://127.0.0.1:3100/api/integrations/github/callback",
   },
   RECETTE: {
-    appId: "5677465",
-    slug: "sfia-studio-next-recette",
-    clientId: null,
+    appId: "6462862",
+    slug: "sfia-studio-recette",
+    clientId: "Iv23liMjI5irMXcYXuot",
     callbackUrl: "http://127.0.0.1:3200/api/integrations/github/callback",
   },
 };
@@ -45,6 +45,16 @@ export const GITHUB_APP_HISTORICAL_DEV = {
   installationId: "179935689",
   owner: "mcleland147",
   allowedFullName: "mcleland147/chantiers360",
+} as const;
+
+/**
+ * Historical RECETTE registration preserved for rollback documentation only.
+ * Nominal RECETTE checks must not accept this App ID.
+ */
+export const GITHUB_APP_HISTORICAL_RECETTE = {
+  appId: "5677465",
+  slug: "sfia-studio-next-recette",
+  installationId: "180092114",
 } as const;
 
 /**
@@ -393,7 +403,7 @@ export function parseFullName(fullName: string): { owner: string; name: string }
 
 /**
  * A stored D9 grant belongs to one App registration.
- * Missing app id on DEV is treated as the historical registration and cannot be reused.
+ * Missing app id is treated as a historical registration and cannot be reused.
  */
 export function authorizationMatchesCurrentApp(input: {
   storedAppId: string | null | undefined;
@@ -403,5 +413,6 @@ export function authorizationMatchesCurrentApp(input: {
   const current = resolveExpectedGitHubAppProfile(lane).appId;
   const stored = (input.storedAppId ?? "").trim();
   if (stored) return stored === current;
-  return lane !== "DEV";
+  // Missing app id is a historical grant and cannot be reused on either lane.
+  return false;
 }

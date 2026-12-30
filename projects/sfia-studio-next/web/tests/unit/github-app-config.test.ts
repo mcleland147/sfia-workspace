@@ -203,7 +203,9 @@ describe("github-app-config", () => {
     expect(authorizationMatchesCurrentApp({ storedAppId: "5670639" })).toBe(false);
     expect(authorizationMatchesCurrentApp({ storedAppId: "6460584" })).toBe(true);
     process.env.STUDIO_LANE = "RECETTE";
-    expect(authorizationMatchesCurrentApp({ storedAppId: null, lane: "RECETTE" })).toBe(true);
+    expect(authorizationMatchesCurrentApp({ storedAppId: null, lane: "RECETTE" })).toBe(false);
+    expect(authorizationMatchesCurrentApp({ storedAppId: "5677465", lane: "RECETTE" })).toBe(false);
+    expect(authorizationMatchesCurrentApp({ storedAppId: "6462862", lane: "RECETTE" })).toBe(true);
   });
 
   it("WRITE allowlist helper stays fixture-only and never infers WRITE from READ", () => {

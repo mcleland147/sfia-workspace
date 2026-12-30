@@ -15,7 +15,9 @@ describe("E4 open GitHub integration contracts", () => {
     expect(GITHUB_APP_LANE_PROFILES.DEV.appId).toBe("6460584");
     expect(GITHUB_APP_LANE_PROFILES.DEV.slug).toBe("sfia-studio-dev");
     expect(GITHUB_APP_LANE_PROFILES.DEV.clientId).toBe("Iv23liXYkvr68U7B2mo9");
-    expect(GITHUB_APP_LANE_PROFILES.RECETTE.appId).toBe("5677465");
+    expect(GITHUB_APP_LANE_PROFILES.RECETTE.appId).toBe("6462862");
+    expect(GITHUB_APP_LANE_PROFILES.RECETTE.slug).toBe("sfia-studio-recette");
+    expect(GITHUB_APP_LANE_PROFILES.RECETTE.clientId).toBe("Iv23liMjI5irMXcYXuot");
     expect(GITHUB_APP_LANE_PROFILES.DEV.appId).not.toBe(GITHUB_APP_LANE_PROFILES.RECETTE.appId);
     expect(GITHUB_APP_HISTORICAL_DEV.appId).toBe("5670639");
     expect(githubAppInstallUrl(GITHUB_APP_LANE_PROFILES.DEV)).toBe(

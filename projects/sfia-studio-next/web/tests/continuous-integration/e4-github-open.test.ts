@@ -21,12 +21,13 @@ describe("E4 GitHub open integration CI", () => {
     expect(GITHUB_APP_LANE_PROFILES.DEV.appId).not.toBe(GITHUB_APP_LANE_PROFILES.RECETTE.appId);
   });
 
-  it("refuses reuse of a historical DEV grant and keeps RECETTE historical rows readable", () => {
+  it("refuses reuse of historical DEV and RECETTE grants after the App switch", () => {
     expect(authorizationMatchesCurrentApp({ storedAppId: null, lane: "DEV" })).toBe(false);
     expect(authorizationMatchesCurrentApp({ storedAppId: "5670639", lane: "DEV" })).toBe(false);
     expect(authorizationMatchesCurrentApp({ storedAppId: "6460584", lane: "DEV" })).toBe(true);
-    expect(authorizationMatchesCurrentApp({ storedAppId: null, lane: "RECETTE" })).toBe(true);
-    expect(authorizationMatchesCurrentApp({ storedAppId: "5677465", lane: "RECETTE" })).toBe(true);
+    expect(authorizationMatchesCurrentApp({ storedAppId: null, lane: "RECETTE" })).toBe(false);
+    expect(authorizationMatchesCurrentApp({ storedAppId: "5677465", lane: "RECETTE" })).toBe(false);
+    expect(authorizationMatchesCurrentApp({ storedAppId: "6462862", lane: "RECETTE" })).toBe(true);
   });
 
   it("classifies missing, suspended and multi-account installations without a pinned id", () => {
