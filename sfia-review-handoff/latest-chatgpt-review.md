@@ -1,6 +1,6 @@
-# Review Pack LIGHT — E4 DEV configuration cleanup
+# Review Pack LIGHT — E4 DEV real authentication enablement
 
-Date : 2026-12-30 07:05 CET
+Date : 2026-12-30 07:20 CET
 Cycle : 08 Delivery / implémentation — continuation E4
 Profil : Critical
 Typologie : INC
@@ -11,7 +11,7 @@ Product versioning : NO RELEASE
 
 ## Verdict
 
-E4 DEV CONFIGURATION CLEANUP COMPLETE — HISTORICAL ENVIRONMENT DEPENDENCIES REMOVED — PRIVATE KEY SECURED — READY FOR MORRIS CONTROLLED REAL QUALIFICATION.
+DEV REAL AUTHENTICATION ENABLED — TEST ACCESS DISABLED — READY FOR MORRIS CONTROLLED E4 REAL QUALIFICATION.
 
 E1 ACCEPTED AND INTEGRATED.
 E2 ACCEPTED AND INTEGRATED.
@@ -19,6 +19,7 @@ E3 ACCEPTED AND INTEGRATED.
 E4 REAL QUALIFICATION PENDING.
 E4 MORRIS ACCEPTANCE PENDING.
 E4 RECETTE TRANSITION NOT AUTHORIZED.
+E4 NOT ACCEPTED.
 E4 NOT INTEGRATED.
 ML5 OPEN.
 R5 IN PROGRESS.
@@ -37,171 +38,119 @@ END-TO-END REAL PROVEN : non.
 - HEAD `bdd1fede228103b3a105509a6a8d3db7001bfc04`
 - Base `origin/main@88989a8570a6aa8ad09ce8395a64b1e45645be26`
 - Arbre web commité `f9a203cd075c2af562db391ef98b01a0da58e091`
-- Handoff d'entrée `ed1b5eb59d06dabb2d8c3e2b764347c3680890cc` blob `3e58ba5d7fb9e412ea5275134232030ea4a5e67f`
-- Modifications locales E4 précédentes préservées : Setup URL, tests, docs
-- `.env.local` hors Git, non commité
-- Aucun commit projet, aucun push projet
+- Handoff d'entrée `db8067737efdc3ab009480151bf34473aca8eac6` blob `e194f607d9b8f8ab8b67db42ffa2cba817b44521`
+- Candidat E4 conservé. Aucun commit projet, aucun push projet.
+- Modifications locales E4 précédentes préservées : Setup URL, tests, docs.
+- `.env.local` et `.sfia-evidence/` hors Git.
 
 ## 2. Sources consultées
 
-Routing et template SFIA v2.6, SEF, Roadmap, ENV-01 blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`, versioning blob `8bc93e0fafac0f981c446e978a37f5f93d183875`, décision Git natif 16/12 et complément 17/12, dossier E §§8–9, as-built E4, manifeste E4-CONFIG, handoff précédent.
+Routing et template SFIA v2.6, SEF, Roadmap, ENV-01 blob `5d5fa3e50b10060bf9161bac5d22e6650819c477`, versioning blob `8bc93e0fafac0f981c446e978a37f5f93d183875`, as-built E4, manifeste E4-CONFIG, handoff précédent, `scripts/qualify-dev.sh`, `src/lib/auth.ts`, `src/domains/identity/session.ts`, page `/login`.
 
-## 3. PEM
+## 3. Bascule runtime DEV
 
-- Chemin inchangé, fichier présent
-- Mode `0600`
-- Propriétaire `morris`
-- Lisible
-- openssl valide
-- Header PRIVATE KEY
-- Contenu non affiché
-- chmod non réappliqué : déjà `0600`
+Objectif : authentification D1 GitHub OAuth réelle, accès de test désactivé.
 
-## 4. Variables historiques retirées
+Mécanisme, sans modification de code ni de script versionné :
+- `scripts/qualify-dev.sh` exporte toujours `STUDIO_DEV_TEST_LOGIN=1` après `.env.local`.
+- Surcharge locale `.sfia-evidence/qualify-session.env` chargée ensuite :
+  - `STUDIO_DEV_TEST_LOGIN=0`
+  - `STUDIO_DEV_AUTO_SESSION=0`
+- `.env.local` aligné sur les mêmes deux drapeaux à `0`.
+- Simulation `load_env` : lane DEV, test login `0`, auto-session `0`.
 
-Retirées de `.env.local` DEV actif :
-- `GITHUB_APP_INSTALLATION_ID`
-- `GITHUB_APP_EXPECTED_OWNER`
-- `GITHUB_APP_ALLOWED_REPO`
+D1 et D9 restent distincts :
+- D1 présent, préfixe client `Ov23`, distinct du client D9.
+- D9 App ID `6460584`, client `Iv23liXYkvr68U7B2mo9`, secret présent, PEM présent mode `0600`.
+- Provider GitHub `real`, user OAuth `real`.
+- Variables historiques `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_EXPECTED_OWNER`, `GITHUB_APP_ALLOWED_REPO` toujours absentes.
 
-Non réinjectées par `scripts/qualify-dev.sh` ni `scripts/export-dev-env-for-live.mjs`.
-`qualify-session.env` absent.
+Aucun secret n'est reproduit ici.
 
-Conservées : STUDIO_LANE=DEV, App ID 6460584, Client ID Iv23liXYkvr68U7B2mo9, Client Secret présent, chemin PEM présent, callback `:3100`, provider real, user OAuth real.
-Setup URL conservée : `http://127.0.0.1:3100/api/integrations/github/setup`.
-Sauvegarde historique `.env.local.historical-github-app` conservée hors Git.
+## 4. Runtime avant / après
 
-Autre dépendance signalée, hors modification : `web/.env.example` local ignoré par Git mentionne encore ces trois clés en commentaires. Non chargée par le runtime DEV.
+Avant :
+- DEV listen pid `47430`, `/login` 200, build `WUbqcK3m3HSi3zj6w5nXp`
+- `/api/auth/status` : `testLoginAvailable=true`, `autoSessionAvailable=true`
+- RECETTE pid `34287`, build `5cmuWvh7hVo1RDR5yBkbS`, HEAD `aa609affbbec136d94abf130d4f4e9b784259483`, `/login` 200
 
-## 5. Configuration effective non secrète
+Après redémarrage `qualify:stop` puis `qualify:start` :
+- DEV qualify pid `56633`, listen pid `56672`, bind `127.0.0.1:3100`
+- Build réutilisé `WUbqcK3m3HSi3zj6w5nXp`
+- Log `github=REAL lane=DEV`
+- `/login` 200
+- `/api/auth/status` : `configured=true`, `testLoginAvailable=false`, `autoSessionAvailable=false`, `listenBind=127.0.0.1`
+- RECETTE pid `34287` inchangé, build et HEAD inchangés, `/login` 200
 
-- oauthConfigured=true
-- readConfigured=true
-- installationPinned=false
-- expectedOwner vide
-- allowedFullName vide
-- JWT `/app` HTTP 200 : id 6460584, slug sfia-studio-dev, owner Sfia-Studio
-- DEV log `github=REAL lane=DEV`
+Schéma DEV : colonne `integration_authorizations.app_id` présente, révision code `037_github_open_integration`.
+Patrimoine inchangé : 3 users, 620 sessions, 1 account, 268 projets, 327 préparations, 20 pilotes, 4 autorisations d'intégration.
+Aucune suppression de données.
 
-## 6. Runtime avant / après
+## 5. Vérifications d'authentification
 
-Avant : DEV pid 39659, build `WUbqcK3m3HSi3zj6w5nXp`, login 200. RECETTE pid 34287, build `5cmuWvh7hVo1RDR5yBkbS`, HEAD `aa609affbbec136d94abf130d4f4e9b784259483`, login 200.
+Page `/login` navigateur :
+- reste sur `/login`, pas de session automatique
+- bouton `Continuer avec GitHub` visible
+- `data-test-login=hidden`
+- accès Pilote A/B absent
 
-Après : DEV pid qualify 47391, build `WUbqcK3m3HSi3zj6w5nXp`, login 200, schéma 037. RECETTE pid 34287 inchangé, build et HEAD inchangés, schéma sans `app_id`.
+Clic `Continuer avec GitHub` :
+- redirection `https://github.com/login`
+- `client_id` D1 préfixe `Ov23`
+- callback `http://127.0.0.1:3100/api/auth/callback/github`
+- PKCE `S256`, state présent, scopes `read:user user:email`
+- authentification GitHub non terminée
 
-Patrimoine : 250 projets, 59 préparations.
-Intégrations : `REQUIRES_REAUTH`, pas de faux CONNECTED.
-Connecter GitHub : OAuth Client ID `Iv23liXYkvr68U7B2mo9`, PKCE S256, state présent. Autorisation non terminée.
+Contre-preuves d'accès de test :
+- `POST /api/dev/login` → 403 `DEV_TEST_LOGIN_DISABLED`
+- `POST` et `GET /api/dev/auto-session` → 403 `DEV_AUTO_SESSION_UNAVAILABLE`
+- `/api/session/profile` sans session valide → 401 `SESSION_INVALID`
+- cookie adaptateur DEV non consommable tant que `STUDIO_DEV_TEST_LOGIN!=1`
+- `/portfolio` non authentifié revient à `/login`
+
+D9 conservé, non exécuté à la place de Morris :
+- JWT `/app` HTTP 200 : id `6460584`, slug `sfia-studio-dev`, owner `Sfia-Studio`
+- Setup URL sans session → redirection `/login`
+- `POST /api/integrations/github/authorize` et `GET /api/integrations/status` sans session → 401
+- aucune installation GitHub App, aucun OAuth D9 terminé
+
+## 6. Procédure inverse — ne pas exécuter avant GO Morris
+
+État initial à restaurer :
+- `.env.local` : `STUDIO_DEV_TEST_LOGIN=1`, `STUDIO_DEV_AUTO_SESSION=1`
+- `qualify-session.env` absent
+- `qualify-dev.sh` inchangé, donc `STUDIO_DEV_TEST_LOGIN=1` redevient l'export nominal
+
+Commande locale préparée, hors Git :
+`projects/sfia-studio-next/web/.sfia-evidence/e4-restore-dev-test-mode.sh`
+
+Équivalent manuel, depuis `projects/sfia-studio-next/web` :
+1. Remettre dans `.env.local` `STUDIO_DEV_TEST_LOGIN=1` et `STUDIO_DEV_AUTO_SESSION=1`
+2. Supprimer `.sfia-evidence/qualify-session.env`
+3. `npm run qualify:stop && npm run qualify:start`
+4. Vérifier `/api/auth/status` : `testLoginAvailable=true` et `autoSessionAvailable=true`
+
+Cette restauration n'a pas été exécutée.
 
 ## 7. Fichiers créés
 
-Aucun.
+Aucun fichier versionné.
+Fichiers locaux hors Git uniquement :
+- `.sfia-evidence/qualify-session.env`
+- `.sfia-evidence/e4-restore-dev-test-mode.sh`
+- drapeaux `.env.local` `STUDIO_DEV_TEST_LOGIN` / `STUDIO_DEV_AUTO_SESSION`
 
-## 8. Modifications documentaires — diffs utiles
+## 8. Réserves
 
-### `projects/sfia-studio-next/construction/chantiers-actifs/e4-config-dev-manifest.md`
-
-```diff
-diff --git a/projects/sfia-studio-next/construction/chantiers-actifs/e4-config-dev-manifest.md b/projects/sfia-studio-next/construction/chantiers-actifs/e4-config-dev-manifest.md
-index cc0808d43..61c4d85c1 100644
---- a/projects/sfia-studio-next/construction/chantiers-actifs/e4-config-dev-manifest.md
-+++ b/projects/sfia-studio-next/construction/chantiers-actifs/e4-config-dev-manifest.md
-@@ -4,25 +4,24 @@ Date : 30/12/2026.
- Lane : DEV.
- Aucune valeur secrète.
-
--| Champ | Valeur |
--| --- | --- |
--| Organisation propriétaire | Sfia-Studio |
--| Nom / slug | sfia-studio-dev |
--| App ID | 6460584 |
--| Client ID | Iv23liXYkvr68U7B2mo9 |
--| Visibilité | publique |
--| Homepage | https://github.com/Sfia-Studio |
--| Callback OAuth | http://127.0.0.1:3100/api/integrations/github/callback |
--| Setup URL | non renseignée — besoin éventuel : `http://127.0.0.1:3100/api/integrations/github/setup` |
--| Webhook | désactivé |
--| OAuth during installation | désactivé |
--| Installation réalisée | non |
-+| Champ | Valeur | Qualification |
-+| --- | --- | --- |
-+| Organisation propriétaire | Sfia-Studio | JWT `/app` observé |
-+| Nom / slug | sfia-studio-dev | JWT `/app` observé |
-+| App ID | 6460584 | local + JWT `/app` |
-+| Client ID | Iv23liXYkvr68U7B2mo9 | local + démarrage OAuth DEV |
-+| Visibilité | publique | déclarée Morris ; champ `public` JWT NON OBSERVÉ |
-+| Homepage | https://github.com/Sfia-Studio | déclarée |
-+| Callback OAuth | http://127.0.0.1:3100/api/integrations/github/callback | local + redirect OAuth |
-+| Setup URL | http://127.0.0.1:3100/api/integrations/github/setup | déclarée Morris ; route Studio vérifiée |
-+| Webhook | désactivé | déclaré, NON OBSERVÉ sur GitHub.com |
-+| OAuth during installation | désactivé | déclaré, NON OBSERVÉ sur GitHub.com |
-+| Installation réalisée | non | REAL NOT RUN |
-+| Client Secret | présent en local | valeur non lue dans ce manifeste |
-+| Clé privée | présente, lisible, PEM valide, mode `0600`, propriétaire `morris` | contenu non lu dans ce manifeste |
-
--Permissions Repository déclarées : Actions, Contents, Issues, Pull requests, Workflows en lecture/écriture ; Administration, Checks, Commit statuses, Deployments, Metadata en lecture seule.
-+Permissions Repository déclarées : Actions, Contents, Issues, Pull requests, Workflows en lecture/écriture ; Administration, Checks, Commit statuses, Deployments, Metadata en lecture seule. Extension : aucune.
-
--Prérequis opérateur restants :
--- renseigner `GITHUB_APP_CLIENT_SECRET` de la nouvelle App ;
--- fournir le chemin local de la clé privée de `sfia-studio-dev` dans `GITHUB_APP_PRIVATE_KEY_PATH` ;
--- ne pas réutiliser la clé de l'App historique `5670639`.
-+Variables historiques retirées de `.env.local` DEV le 30/12/2026 : `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_EXPECTED_OWNER`, `GITHUB_APP_ALLOWED_REPO`. `installationPinned=false`.
-
--Repli : conserver l'ancienne configuration DEV hors Git jusqu'à qualification REAL. RECETTE inchangée.
-+Repli : `.env.local.historical-github-app` et dump `.tmp-sfia-review/sfia_next_dev-before-037.dump`, hors Git. RECETTE inchangée.
-```
-
-### `projects/sfia-studio-next/architecture-technique/e4-github-open-as-built.md`
-
-```diff
-diff --git a/projects/sfia-studio-next/architecture-technique/e4-github-open-as-built.md b/projects/sfia-studio-next/architecture-technique/e4-github-open-as-built.md
-index 6a29a176b..256111582 100644
---- a/projects/sfia-studio-next/architecture-technique/e4-github-open-as-built.md
-+++ b/projects/sfia-studio-next/architecture-technique/e4-github-open-as-built.md
-@@ -1,6 +1,6 @@
- # E4 — Intégration GitHub ouverte as-built
-
--Date : 30/12/2026. Statut : E4 CONSTRUCTION IN PROGRESS — NOT ACCEPTED — NOT INTEGRATED.
-+Date : 30/12/2026. Statut : E4 IMPLEMENTED — DEV CONFIGURATION VERIFIED — REAL QUALIFICATION PENDING — NOT ACCEPTED — NOT INTEGRATED.
- Schéma 037. NO RELEASE.
-
- ## Architecture
-@@ -19,7 +19,11 @@ Les lectures et mutations produit utilisent le jeton utilisateur du Pilote. Un r
- `Connecter GitHub` démarre l'OAuth D9 avec state à usage unique, liaison session/Pilote et PKCE.
- Le callback ignore tout `installation_id` navigateur.
- S'il n'existe aucune installation accessible, le statut est `INSTALLATION_REQUIRED`, jamais `CONNECTED`.
--La Setup URL GitHub, si Morris la renseigne plus tard, aboutit à `/api/integrations/github/setup`, distincte du callback OAuth, et ne constitue pas une preuve d'autorité.
-+La Setup URL DEV est `http://127.0.0.1:3100/api/integrations/github/setup`. Elle est distincte du callback OAuth. Elle ignore `installation_id` et ne constitue pas une preuve d'autorité. Sans session, elle renvoie vers `/login`.
-+
-+## Activation DEV — 30/12/2026
-+
-+Morris a déclaré le Client Secret et le chemin PEM renseignés. Contrôles locaux : secret présent, PEM lisible et valide, JWT `/app` = `6460584` / `sfia-studio-dev` / `Sfia-Studio`. DEV redémarré. `Connecter GitHub` ouvre l'OAuth GitHub du Client ID `Iv23liXYkvr68U7B2mo9`. L'ancien grant DEV est `REQUIRES_REAUTH`. Aucune installation REAL exécutée.
-
- ## Transition
-
-@@ -30,7 +34,9 @@ Les fixtures SCRIPTED restent séparées.
-
- ## Réserves
-
--REAL DEV non basculé tant que le Client Secret et le chemin de clé privée de `sfia-studio-dev` ne sont pas renseignés par Morris.
- Installation de la nouvelle App non réalisée.
- Qualification REAL à deux comptes non exécutée.
-+Réglages GitHub.com hors identité `/app` : déclarés, NON OBSERVÉS directement.
-+Variables historiques `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_EXPECTED_OWNER` et `GITHUB_APP_ALLOWED_REPO` retirées de la configuration DEV active. `installationPinned=false`.
-+Fichier PEM local en mode `0600`, propriétaire `morris`.
- RECETTE non redéployée.
-```
-
-## 9. Réserves
-
-- REAL utilisateur et deux comptes : NOT RUN
-- Installation / autorisation App : NOT RUN
-- `.env.example` local commenté encore présent, non actif
-- Session smoke = adaptateur DEV
+- Qualification REAL Morris non exécutée
+- Callback OAuth D1 non observé
+- Installation / autorisation App `sfia-studio-dev` non exécutée
+- Deux comptes REAL non exécutés
+- `/settings/integrations` peut afficher le shell sans session ; les API D9 restent 401
+- Session smoke précédente = adaptateur DEV, désormais refusée à la consommation
+- Modifications locales E4 antérieures toujours non commitées
 - CI complète à rejouer sur l'arbre final avant intégration
-- Modifications locales non commitées
 
-## 10. Instruction ChatGPT
+## 9. Instruction ChatGPT
 
 Consulter `sfia/review-handoff` et `sfia-review-handoff/latest-chatgpt-review.md` avant toute réponse à Morris.
