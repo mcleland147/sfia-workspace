@@ -1,6 +1,6 @@
 # PL-01 · Planning journalier
 
-[Domaine Planning et réservations](../README.md) · [Architecture technique](../../../README.md) · **V0.3 PROPOSÉE** · Cycle 06 · 30 décembre 2026
+[Domaine Planning et réservations](../README.md) · [Architecture technique](../../../README.md) · **V0.4 PROPOSÉE** · Cycle 06 · 30 décembre 2026
 
 ## Périmètre du premier écran
 
@@ -49,7 +49,7 @@ sequenceDiagram
 
 **Contrat logique (socle ADR-001 V1.0 validé ; pas de route HTTP ni de schéma physique décidé) :**
 
-[Modèle de données V1.0](../../../modele-donnees.md) : principe D2 validé, heures affichables calculées depuis les horaires et registre d'occupations attribuées. Cette fiche reste en lecture seule et proposée ; ni le schéma physique ni les contrats détaillés ne sont validés.
+[Modèle de données V1.0](../../../modele-donnees.md) : principe D2 validé, heures affichables calculées depuis les horaires et registre d'occupations attribuées. Cette fiche reste en lecture seule et proposée ; ni le schéma physique ni les contrats détaillés ne sont validés. Voir la proposition [dictionnaire Planning V0.1](../donnees-planning.md) : lecture des cinq tables cœur, références vers les deux supports, aucun détail client/financier retourné.
 
 - Entrée : date métier du centre, contexte de session ; le serveur/service est l'autorité d'accès. Fuseau du centre Europe/Paris proposé à confirmer dans le paramétrage, cohérent avec le contexte français simulé.
 - Lecture : terrains/configuration d'ouverture et données d'occupation/blocage de la journée ; dériver l'état des heures côté service, ne pas stocker une disponibilité concurrente dans le frontend. Fin à minuit associée correctement à la journée d'ouverture ; ouvertures et heures alignées selon conception §3.
