@@ -6,6 +6,8 @@ type IntegrationView = {
   provider: string;
   providerMode: string;
   status: string;
+  installUrl?: string | null;
+  manageInstallationsUrl?: string | null;
   repositories: Array<{
     id: string;
     fullName: string;
@@ -25,6 +27,16 @@ function statusBanner(status: string): { tone: "ok" | "warn"; text: string } {
       return {
         tone: "warn",
         text: "Approbation d'organisation en attente — aucun accès anticipé aux dépôts.",
+      };
+    case "INSTALLATION_REQUIRED":
+      return {
+        tone: "warn",
+        text: "L'application GitHub n'est pas encore installée sur un compte accessible. Installez-la, puis actualisez. Aucun accès anticipé.",
+      };
+    case "REQUIRES_REAUTH":
+      return {
+        tone: "warn",
+        text: "La connexion GitHub doit être renouvelée pour cette application. Les documents et faits historiques restent conservés.",
       };
     case "ACCESS_REMOVED":
     case "REVOKED":
@@ -52,6 +64,10 @@ export function integrationCallbackMessage(code: string | null): string | null {
   switch (code) {
     case "access_denied":
       return "GitHub n'a pas confirmé cette autorisation.";
+    case "installation_required":
+      return "Autorisation reçue. Installez l'application GitHub sur votre compte ou une organisation, puis actualisez.";
+    case "identity_conflict":
+      return "L'identité GitHub ne correspond pas à votre session Studio.";
     case "session_mismatch":
       return "La session Studio ne correspond plus à cette demande. Recommencez depuis cette page.";
     case "invalid_state":
@@ -97,9 +113,13 @@ export function IntegrationsPanel() {
 
   useEffect(() => {
     void refresh();
-    const error = new URLSearchParams(window.location.search).get("error");
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get("error");
     const text = integrationCallbackMessage(error);
     if (text) setMessage(text);
+    else if (params.get("setup") === "1") {
+      setMessage("Retour d'installation GitHub. Actualisez les accès pour vérifier les dépôts réellement accordés.");
+    }
   }, [refresh]);
 
   async function connect() {
@@ -310,6 +330,15 @@ export function IntegrationsPanel() {
                 >
                   Actualiser les accès
                 </button>
+                {view?.manageInstallationsUrl ? (
+                  <a
+                    className="git-btn-secondary"
+                    href={view.manageInstallationsUrl}
+                    data-testid="manage-github-installations"
+                  >
+                    Gérer les installations GitHub
+                  </a>
+                ) : null}
                 <button
                   type="button"
                   className="git-btn-secondary"
@@ -344,8 +373,37 @@ export function IntegrationsPanel() {
                   onClick={() => void connect()}
                   data-testid="connect-github"
                 >
-                  Configurer GitHub
+                  Connecter GitHub
                 </button>
+                {status === "INSTALLATION_REQUIRED" && view?.installUrl ? (
+                  <a
+                    className="git-btn-secondary"
+                    href={view.installUrl}
+                    data-testid="install-github-app"
+                  >
+                    Installer l&apos;application GitHub
+                  </a>
+                ) : null}
+                {status === "INSTALLATION_REQUIRED" || status === "PENDING_APPROVAL" ? (
+                  <button
+                    type="button"
+                    className="git-btn-secondary"
+                    disabled={busy}
+                    onClick={() => void refreshRepos()}
+                    data-testid="refresh-repos"
+                  >
+                    Actualiser les accès
+                  </button>
+                ) : null}
+                {view?.manageInstallationsUrl ? (
+                  <a
+                    className="git-btn-secondary"
+                    href={view.manageInstallationsUrl}
+                    data-testid="manage-github-installations"
+                  >
+                    Gérer les installations GitHub
+                  </a>
+                ) : null}
                 <button
                   type="button"
                   className="git-btn-secondary"

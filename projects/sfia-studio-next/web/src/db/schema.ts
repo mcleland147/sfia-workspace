@@ -717,6 +717,8 @@ export const integrationAuthorizations = pgTable(
     provider: text("provider").notNull().default("github"),
     status: text("status").notNull(), // CONNECTED | PENDING_APPROVAL | ACCESS_REMOVED | REVOKED | DISCONNECTED | EXPIRED | REQUIRES_REAUTH
     installationId: text("installation_id"),
+    /** GitHub App registration that issued this grant. Null on historical rows. */
+    appId: text("app_id"),
     accountLogin: text("account_login"),
     /** Stable GitHub user id (not mutable login). */
     githubUserId: text("github_user_id"),
@@ -1472,4 +1474,4 @@ export const importedSourceDeletions = pgTable("imported_source_deletions", {
 });
 
 /** Declarative expected revision. It does not observe a live database. */
-export const schemaRevision = "036_github_login_profile";
+export const schemaRevision = "037_github_open_integration";

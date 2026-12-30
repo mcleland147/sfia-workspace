@@ -11,6 +11,7 @@ import { newId } from "@/lib/ids";
 import { isTokenEncryptionConfigured, openSecret, sealSecret } from "@/lib/token-crypto";
 import { resolveGitHubProvider } from "./github-provider";
 import {
+  classifyUserInstallations,
   listAuthorizedInstallations,
   listReposAcrossInstallations,
   buildGitHubAppUserAuthorizeUrl,
@@ -22,6 +23,12 @@ import {
   readGitHubAppUserOauthConfig,
   refreshUserAccessToken,
 } from "./github-app-user-oauth";
+import {
+  authorizationMatchesCurrentApp,
+  githubAppInstallUrl,
+  githubAppManageInstallationsUrl,
+  resolveExpectedGitHubAppProfile,
+} from "./github-app-config";
 import { safeReturnPath } from "./oauth-return-path";
 import {
   assertScriptedGithubAuthAllowed,
@@ -114,7 +121,41 @@ export async function getIntegrationStatus(pilotId: string) {
           .limit(1)
       )[0];
 
-  const status = (latest?.status ?? "DISCONNECTED") as IntegrationStatus;
+  let status = (latest?.status ?? "DISCONNECTED") as IntegrationStatus;
+  if (latest && (status === "CONNECTED" || status === "INSTALLATION_REQUIRED")) {
+    let meta: { appId?: string; mode?: string; flow?: string } = {};
+    try {
+      meta = JSON.parse(latest.metadataJson || "{}") as {
+        appId?: string;
+        mode?: string;
+        flow?: string;
+      };
+    } catch {
+      meta = {};
+    }
+    const realGrant = meta.mode === "REAL_USER_OAUTH" || meta.flow === "github_app_user_oauth";
+    const storedAppId = latest.appId ?? meta.appId ?? null;
+    try {
+      if (realGrant && !authorizationMatchesCurrentApp({ storedAppId })) {
+        status = "REQUIRES_REAUTH";
+        await db
+          .update(integrationAuthorizations)
+          .set({
+            status: "REQUIRES_REAUTH",
+            updatedAt: new Date(),
+            tokenCiphertext: null,
+            tokenNonce: null,
+            tokenKeyVersion: null,
+            refreshCiphertext: null,
+            refreshNonce: null,
+            tokenExpiresAt: null,
+          })
+          .where(eq(integrationAuthorizations.id, latest.id));
+      }
+    } catch {
+      // Lane unresolved (CI/scripted): keep stored status.
+    }
+  }
   const repos =
     status === "CONNECTED"
       ? await db
@@ -145,7 +186,22 @@ export async function getIntegrationStatus(pilotId: string) {
     tokenExpiresAt: latest?.tokenExpiresAt?.toISOString() ?? null,
     lastValidatedAt: latest?.lastValidatedAt?.toISOString() ?? null,
     userOauthConfigured: isGitHubAppUserOauthConfigured(),
-    repositories: repos.map((r) => ({
+    installUrl: (() => {
+      try {
+        return githubAppInstallUrl();
+      } catch {
+        return null;
+      }
+    })(),
+    manageInstallationsUrl: githubAppManageInstallationsUrl(),
+    appSlug: (() => {
+      try {
+        return resolveExpectedGitHubAppProfile().slug;
+      } catch {
+        return null;
+      }
+    })(),
+    repositories: status === "CONNECTED" ? repos.map((r) => ({
       id: r.id,
       fullName: r.fullName,
       defaultBranch: r.defaultBranch,
@@ -158,7 +214,7 @@ export async function getIntegrationStatus(pilotId: string) {
           return unknownPermissions();
         }
       })(),
-    })),
+    })) : [],
   };
 }
 
@@ -451,6 +507,7 @@ export async function completeGitHubAuthorization(input: {
     scopesJson: "[]",
   };
   let repoSeed: SeedRepo[] = [];
+  let completionStatus: IntegrationStatus = "CONNECTED";
 
   if (storedFlow === "real") {
     if (!isGitHubAppUserOauthConfigured() || !isTokenEncryptionConfigured()) {
@@ -493,20 +550,26 @@ export async function completeGitHubAuthorization(input: {
       config.appId,
       input.fetchImpl,
     );
-    const installs = listAuthorizedInstallations(installations, config);
-    const repos = await listReposAcrossInstallations(
-      tokens.accessToken,
-      installs,
-      input.fetchImpl,
-    );
-    const install = installs[0]!;
+    const classified = classifyUserInstallations(installations, config);
+    const installs = classified.active;
+    const repos =
+      classified.kind === "active"
+        ? await listReposAcrossInstallations(tokens.accessToken, installs, input.fetchImpl)
+        : [];
+    const install = installs[0];
 
     const sealedAccess = sealSecret(tokens.accessToken);
     const sealedRefresh = tokens.refreshToken ? sealSecret(tokens.refreshToken) : null;
     githubUserId = identity.id;
     accountLogin = identity.login;
-    installId = install.id;
+    installId = install?.id ?? "";
     installationIds = installs.map((item) => item.id);
+    completionStatus =
+      classified.kind === "active"
+        ? "CONNECTED"
+        : classified.kind === "suspended"
+          ? "ACCESS_REMOVED"
+          : "INSTALLATION_REQUIRED";
     tokenFields = {
       tokenCiphertext: sealedAccess.ciphertext,
       tokenNonce: sealedAccess.nonce,
@@ -540,6 +603,7 @@ export async function completeGitHubAuthorization(input: {
     // Never trust client installation_id for REAL; SCRIPTED uses fixed fixture id.
     installId = "scripted-install-1";
     installationIds = [installId];
+    completionStatus = "CONNECTED";
     if (input.installationId && input.installationId !== installId) {
       // Foreign installation_id cannot authorize a different install in SCRIPTED.
       throw new StudioError("ACCESS_DENIED", "installation_id SCRIPTED non autorisé", {
@@ -596,7 +660,7 @@ export async function completeGitHubAuthorization(input: {
           and(
             eq(integrationAuthorizations.pilotId, input.pilotId),
             eq(integrationAuthorizations.provider, "github"),
-            eq(integrationAuthorizations.status, "CONNECTED"),
+            sql`${integrationAuthorizations.status} IN ('CONNECTED', 'INSTALLATION_REQUIRED', 'PENDING_APPROVAL')`,
           ),
         );
 
@@ -604,8 +668,9 @@ export async function completeGitHubAuthorization(input: {
         id: authId,
         pilotId: input.pilotId,
         provider: "github",
-        status: "CONNECTED",
-        installationId: installId,
+        status: completionStatus,
+        installationId: installId || null,
+        appId: storedFlow === "real" ? readGitHubAppUserOauthConfig().appId : null,
         accountLogin,
         githubUserId,
         ...tokenFields,
@@ -616,6 +681,7 @@ export async function completeGitHubAuthorization(input: {
           // SCRIPTED fixtures are not GitHub consent proof.
           consentProven: storedFlow === "real",
           installationIds,
+          appId: storedFlow === "real" ? readGitHubAppUserOauthConfig().appId : null,
         }),
         connectedAt: now,
         createdAt: now,
@@ -676,13 +742,20 @@ async function loadCurrentInstallationFullNames(pilotId: string): Promise<Set<st
       .limit(1)
   )[0];
   if (!auth) return new Set();
-  let meta: { mode?: string; flow?: string } = {};
+  let meta: { mode?: string; flow?: string; appId?: string } = {};
   try {
-    meta = JSON.parse(auth.metadataJson || "{}") as { mode?: string; flow?: string };
+    meta = JSON.parse(auth.metadataJson || "{}") as { mode?: string; flow?: string; appId?: string };
   } catch {
     meta = {};
   }
   if (meta.mode !== "REAL_USER_OAUTH" && meta.flow !== "github_app_user_oauth") return null;
+  try {
+    if (!authorizationMatchesCurrentApp({ storedAppId: auth.appId ?? meta.appId })) {
+      return new Set();
+    }
+  } catch {
+    return new Set();
+  }
   const accessToken = await loadOrRefreshUserAccessToken(auth);
   const config = readGitHubAppUserOauthConfig();
   const visible = await listUserInstallationsForApp(accessToken, config.appId);
@@ -725,23 +798,34 @@ export async function refreshRepositories(
       .where(
         and(
           eq(integrationAuthorizations.pilotId, pilotId),
-          eq(integrationAuthorizations.status, "CONNECTED"),
+          sql`${integrationAuthorizations.status} IN ('CONNECTED', 'INSTALLATION_REQUIRED')`,
         ),
       )
       .orderBy(desc(integrationAuthorizations.createdAt))
       .limit(1)
   )[0];
-  if (!auth?.installationId) throw new StudioError("NOT_FOUND", "Intégration non connectée");
+  if (!auth) throw new StudioError("NOT_FOUND", "Intégration non connectée");
 
-  let meta: { mode?: string; flow?: string } = {};
+  let meta: { mode?: string; flow?: string; appId?: string } = {};
   try {
-    meta = JSON.parse(auth.metadataJson || "{}") as { mode?: string; flow?: string };
+    meta = JSON.parse(auth.metadataJson || "{}") as { mode?: string; flow?: string; appId?: string };
   } catch {
     meta = {};
+  }
+  if (
+    (meta.mode === "REAL_USER_OAUTH" || meta.flow === "github_app_user_oauth") &&
+    !authorizationMatchesCurrentApp({ storedAppId: auth.appId ?? meta.appId })
+  ) {
+    throw new StudioError("ACCESS_DENIED", "Autorisation liée à une autre registration GitHub App", {
+      httpStatus: 403,
+    });
   }
 
   let repoSeed: SeedRepo[] = [];
   const observedAt = new Date();
+  let nextStatus = auth.status;
+  let nextInstallationId = auth.installationId;
+  let nextInstallationIds: string[] | undefined;
 
   if (meta.mode === "REAL_USER_OAUTH" || meta.flow === "github_app_user_oauth") {
     const accessToken = await loadOrRefreshUserAccessToken(auth, opts?.fetchImpl);
@@ -751,13 +835,21 @@ export async function refreshRepositories(
       config.appId,
       opts?.fetchImpl,
     );
-    let installs: ReturnType<typeof listAuthorizedInstallations> = [];
-    try {
-      installs = listAuthorizedInstallations(visible, config);
-    } catch (error) {
-      if (!(error instanceof StudioError) || error.code !== "ACCESS_DENIED") throw error;
+    const classified = classifyUserInstallations(visible, config);
+    const installs = classified.active;
+    if (classified.kind === "active") {
+      nextStatus = "CONNECTED";
+      nextInstallationId = installs[0]?.id ?? auth.installationId;
+      nextInstallationIds = installs.map((item) => item.id);
+    } else if (classified.kind === "suspended") {
+      nextStatus = "ACCESS_REMOVED";
+    } else {
+      nextStatus = "INSTALLATION_REQUIRED";
     }
-    const repos = await listReposAcrossInstallations(accessToken, installs, opts?.fetchImpl);
+    const repos =
+      classified.kind === "active"
+        ? await listReposAcrossInstallations(accessToken, installs, opts?.fetchImpl)
+        : [];
     repoSeed = repos.map((r) => {
       const [owner, name] = r.fullName.split("/");
       const perms = (r as { permissions?: { contents?: string; pull_requests?: string } })
@@ -771,6 +863,7 @@ export async function refreshRepositories(
       };
     });
   } else {
+    if (!auth.installationId) throw new StudioError("NOT_FOUND", "Intégration non connectée");
     assertScriptedGithubAuthAllowed({ requestHost: opts?.requestHost });
     const provider = resolveGitHubProvider();
     const listed = await provider.listInstallationRepos(pilotId, auth.installationId);
@@ -788,7 +881,15 @@ export async function refreshRepositories(
     await seedAuthorizedReposInTx(tx, pilotId, auth.id, repoSeed, observedAt);
     await tx
       .update(integrationAuthorizations)
-      .set({ lastValidatedAt: new Date(), updatedAt: new Date() })
+      .set({
+        status: nextStatus,
+        installationId: nextInstallationId,
+        lastValidatedAt: new Date(),
+        updatedAt: new Date(),
+        metadataJson: nextInstallationIds
+          ? JSON.stringify({ ...meta, installationIds: nextInstallationIds, appId: auth.appId ?? meta.appId ?? null })
+          : auth.metadataJson,
+      })
       .where(eq(integrationAuthorizations.id, auth.id));
   });
   return getIntegrationStatus(pilotId);
@@ -835,7 +936,7 @@ async function claimRefreshLease(
       and(
         eq(integrationAuthorizations.id, auth.id),
         eq(integrationAuthorizations.pilotId, auth.pilotId),
-        eq(integrationAuthorizations.status, "CONNECTED"),
+        sql`${integrationAuthorizations.status} IN ('CONNECTED', 'INSTALLATION_REQUIRED')`,
         sql`${integrationAuthorizations.refreshCiphertext} = ${expectedRefreshCiphertext}`,
         sql`${integrationAuthorizations.refreshLeaseToken} IS NULL`,
         sql`${integrationAuthorizations.refreshLeaseExpiresAt} IS NULL`,
@@ -856,7 +957,7 @@ async function claimRefreshLease(
       and(
         eq(integrationAuthorizations.id, auth.id),
         eq(integrationAuthorizations.pilotId, auth.pilotId),
-        eq(integrationAuthorizations.status, "CONNECTED"),
+        sql`${integrationAuthorizations.status} IN ('CONNECTED', 'INSTALLATION_REQUIRED')`,
         sql`${integrationAuthorizations.refreshCiphertext} = ${expectedRefreshCiphertext}`,
         sql`${integrationAuthorizations.refreshLeaseExpiresAt} <= now()`,
       ),
@@ -906,6 +1007,29 @@ export async function loadOrRefreshUserAccessToken(
   auth: typeof integrationAuthorizations.$inferSelect,
   fetchImpl?: typeof fetch,
 ): Promise<string> {
+  let meta: { appId?: string; mode?: string; flow?: string } = {};
+  try {
+    meta = JSON.parse(auth.metadataJson || "{}") as {
+      appId?: string;
+      mode?: string;
+      flow?: string;
+    };
+  } catch {
+    meta = {};
+  }
+  const realGrant = meta.mode === "REAL_USER_OAUTH" || meta.flow === "github_app_user_oauth";
+  const storedAppId = auth.appId ?? meta.appId ?? null;
+  try {
+    if (realGrant && !authorizationMatchesCurrentApp({ storedAppId })) {
+      throw new StudioError(
+        "ACCESS_DENIED",
+        "Jeton d'une autre registration GitHub App — REQUIRES_REAUTH",
+        { httpStatus: 403 },
+      );
+    }
+  } catch (error) {
+    if (error instanceof StudioError && error.code === "ACCESS_DENIED") throw error;
+  }
   if (!auth.tokenCiphertext || !auth.tokenNonce || !auth.tokenKeyVersion) {
     await markRequiresReauth(auth.pilotId, auth.id, auth.refreshCiphertext, null);
     throw new StudioError("ACCESS_DENIED", "User token absent — REQUIRES_REAUTH", {
@@ -937,7 +1061,7 @@ export async function loadOrRefreshUserAccessToken(
     // Another worker holds an active lease — reload; do not steal.
     await OAuthConcurrencyBarrier.before("before:REFRESH_WAIT_ACTIVE");
     const fresh = await reloadAuthorization(auth.id);
-    if (!fresh || fresh.status !== "CONNECTED") {
+    if (!fresh || (fresh.status !== "CONNECTED" && fresh.status !== "INSTALLATION_REQUIRED")) {
       throw new StudioError("ACCESS_DENIED", "Autorisation plus CONNECTED pendant refresh", {
         httpStatus: 403,
       });
@@ -1022,7 +1146,7 @@ export async function loadOrRefreshUserAccessToken(
       and(
         eq(integrationAuthorizations.id, auth.id),
         eq(integrationAuthorizations.pilotId, auth.pilotId),
-        eq(integrationAuthorizations.status, "CONNECTED"),
+        sql`${integrationAuthorizations.status} IN ('CONNECTED', 'INSTALLATION_REQUIRED')`,
         sql`${integrationAuthorizations.refreshCiphertext} = ${expectedRefreshCiphertext}`,
         eq(integrationAuthorizations.refreshLeaseToken, leaseToken),
         sql`${integrationAuthorizations.refreshLeaseExpiresAt} > now()`,
@@ -1035,7 +1159,7 @@ export async function loadOrRefreshUserAccessToken(
     // clearRefreshLease is no-op if expired (R1-A/B): leave durable ambiguous/expired trace.
     await clearRefreshLease(auth.id, leaseToken);
     const fresh = await reloadAuthorization(auth.id);
-    if (!fresh || fresh.status !== "CONNECTED") {
+    if (!fresh || (fresh.status !== "CONNECTED" && fresh.status !== "INSTALLATION_REQUIRED")) {
       throw new StudioError("CONFLICT", "Autorisation remplacée pendant refresh");
     }
     // Only accept another owner's successful rotation (generation advanced).
@@ -1093,7 +1217,7 @@ export async function markRequiresReauth(
       and(
         eq(integrationAuthorizations.id, authId),
         eq(integrationAuthorizations.pilotId, pilotId),
-        eq(integrationAuthorizations.status, "CONNECTED"),
+        sql`${integrationAuthorizations.status} IN ('CONNECTED', 'INSTALLATION_REQUIRED')`,
         genPred,
         leasePred,
       ),
@@ -1124,7 +1248,7 @@ export async function disconnectIntegration(pilotId: string) {
       .where(
         and(
           eq(integrationAuthorizations.pilotId, pilotId),
-          eq(integrationAuthorizations.status, "CONNECTED"),
+          sql`${integrationAuthorizations.status} IN ('CONNECTED', 'INSTALLATION_REQUIRED', 'PENDING_APPROVAL', 'REQUIRES_REAUTH', 'ACCESS_REMOVED')`,
         ),
       );
     await tx

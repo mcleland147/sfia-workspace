@@ -53,7 +53,8 @@ describe.skipIf(!hasDb)("ML5-C preparation resolution cache (PostgreSQL)", () =>
       pilotId,
       provider: "github",
       status: "CONNECTED",
-      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH" }),
+      appId: "6460584",
+      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH", appId: "6460584" }),
     });
     await db.insert(authorizedRepositories).values({
       id: repositoryId,

@@ -251,7 +251,7 @@ export interface GitHubProvider {
 
 /**
  * REAL App credentials for installation-to-server reads.
- * Uses GITHUB_APP_ID + GITHUB_APP_INSTALLATION_ID + GITHUB_APP_PRIVATE_KEY_PATH.
+ * Uses GITHUB_APP_ID + GITHUB_APP_PRIVATE_KEY_PATH. Installation identity is discovered.
  * Never treats Better Auth GITHUB_CLIENT_ID/SECRET as App proof.
  */
 function realAppReadConfigured(): boolean {
@@ -289,7 +289,7 @@ export function resolveGitHubProvider(): GitHubProvider {
     if (!realAppReadConfigured()) {
       throw new StudioError(
         "NOT_CONFIGURED",
-        "Fournisseur GitHub REAL non configuré (App ID / installation / PRIVATE_KEY_PATH)",
+        "Fournisseur GitHub REAL non configuré (App ID / PRIVATE_KEY_PATH)",
         { httpStatus: 503 },
       );
     }
