@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.0 · VALIDÉ (modification nominale) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.1-b1 · PROPOSÉ (hausse tarifaire) · 30 décembre 2026** · UX-05 V1.0 VALIDÉ (modification nominale) · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -544,3 +544,37 @@ Version Figma `2438809042560646932` : 16 frames (8 par thème), Inter et composa
 **Preuves :** [V0.1 publiée](https://github.com/mcleland147/sfia-workspace/commit/c6438e5ab615575c4ccf59c5f10ce22560f2ee31), snapshot Figma validé `2438817830618062000` (16 frames inchangées). Validation de conception et non de réalisation ; seuls les liens nominaux avec l'horaire 16–17 h sont démontrés.
 
 **Gate :** UX-05 V1.0 VALIDÉE (nominal uniquement), V0.1 conservée. Suite : variation de tarif à la modification, en conservant les sommes encaissées et le nouveau solde ; cas d'acompte, dérogations, conflits et actualisation technique à qualifier. R2/R5 ouvertes, cycle 04 ouvert, aucun READY ni arbitrage Karim.
+
+
+## UX-05 · V1.1-b1 · PROPOSÉ — prolongation et augmentation du prix
+
+**Question :** comment modifier une réservation déjà réglée lorsque le nouveau total augmente ? Sources : conception §3 (vendredi avant 18 h : 60 €/h, addition des heures), §4 Modifier et Réserver et payer (recalcul, report des sommes versées), CA-07/37 ; architecture AF-01 V1.0 ; UX-05 V1.0 [validée](https://github.com/mcleland147/sfia-workspace/commit/72424d4b1707a3c3f95c8816395077e5d86653db), UX-04 V1.2. Aucun nouveau tarif, moyen de paiement ni règle de blocage. GO Aibō sur le nominal et la progression, pas sur cette variante.
+
+**Cas fictif choisi pour illustrer le prix et le chevauchement avec soi-même :** AF-0007, Yanis, Terrain Pastore, vendredi 8 janvier 2027, 15–16 h → 15–17 h. À 60 €/h, total initial 60 €, nouveau total 120 €, 60 € déjà encaissés et conservés, solde 60 €. Aucune heure après 18 h, aucun acompte nouveau, délai normal respecté. L'heure 16–17 h doit être libre ; 15–16 h est déjà occupée par cette réservation. L'autre réservation 17–19 h n'est pas touchée.
+
+**Option A (recommandée) :** recalculer dans le panneau existant et afficher Nouveau total / Déjà encaissé / Reste à payer, conserver le créneau tant que la modification n'est pas confirmée ; enregistrer la modification sans nouveau débit, puis permettre l'encaissement du nouveau solde selon le parcours UX-04. **Option B :** demander une étape de paiement avant toute prolongation. Cette dernière impose une contrainte métier non prévue pour le socle sans acompte et ajoute une friction ; non retenue comme recommandation dans ce cas. Aucun nouveau paiement automatique ni condition commerciale inventée.
+
+### Parcours proposé
+
+1. Ouvrir le détail réglé (60/60/0 €), Modifier la réservation ; même formulaire prérempli.
+2. Sélectionner 2 h. Si l'heure de départ demeure compatible avec les disponibilités et la durée, la conserver ; sinon inviter à choisir un horaire disponible, sans valider le formulaire. Dans ce cas 15–17 h est disponible au sens métier. Afficher immédiatement 120 € / 60 € / 60 €. Revenir à 1 h avant confirmation rétablit le récapitulatif 60/60/0 et désactive Enregistrer si aucun changement. Annuler/fermer ne modifie rien.
+3. Enregistrer la modification ; recontrôler l'ensemble des heures, les droits et le tarif, conserver les paiements effectifs. Un succès déplace/étend la même réservation et actualise l'occupation ; en cas de conflit, garder l'intégralité du créneau initial. Pas de nouveau débit ni de faux succès. Confirmation au client sur la modification réussie avec montants et nouveau créneau ; rappels et journal selon sources existantes.
+4. Planning même date, bloc de deux heures 15–17 h qui représente une seule réservation, distinct de 17–19 h ; bandeau temporaire « Réservation modifiée — Terrain Pastore · 15 h – 17 h », durée de cinq secondes proposée.
+5. Réouvrir le créneau. Réservation **Confirmée** ; paiement **Partiel** ; montant total 120 €, encaissé 60 €, reste à payer 60 €. L'action **Enregistrer un encaissement** réapparaît, en réutilisant UX-04, sans créer de versement fictif. Elle sera disponible selon droits et solde réel positif.
+
+### Maquettes Figma (desktop 1440 × 900)
+
+| État | Clair | Sombre |
+| --- | --- | --- |
+| Détail initial | [89:4496](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-4496) | [89:5629](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-5629) |
+| Formulaire 1 h | [89:4694](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-4694) | [89:5827](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-5827) |
+| Formulaire 2 h : nouveau solde | [89:4897](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-4897) | [89:6030](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-6030) |
+| Bandeau et planning | [89:5100](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-5100) | [89:6233](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-6233) |
+| Planning après bandeau | [89:5257](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-5257) | [89:6390](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-6390) |
+| Détail partiellement réglé | [89:5411](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-5411) | [89:6544](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=89-6544) |
+
+Snapshot Figma `2438807878638098406` : 12 frames éditables, 6 par thème, 24 liens contrôlés par relecture (dont retour 2 h → 1 h, annulation et fermeture, succès, disparition du bandeau et réouverture). Quatre captures représentatives contrôlées : formulaire, planning, détail dans les deux thèmes. Réutilisation des composants existants ; les maquettes V1.0 sont préservées. Démonstrateur limité à ce cas de prolongation ; date, terrain, sélecteur d'horaires et autres actions, dont Enregistrer un encaissement, non interactifs dans ce segment (bouton affiché au solde positif ; parcours UX-04 déjà validé séparément, non raccordé à cet exemple). Aucune preuve runtime, transaction ni notification réelle.
+
+**Critères complémentaires à éprouver :** 15–17 h disponible avec sa propre réservation 15–16 h ; prix 120 €, net encaissé inchangé 60 €, solde 60 €, aucune écriture de paiement ; second créneau indisponible ou devenu indisponible : aucune prolongation, 60/60/0 inchangés ; retour 1 h avant confirmation sans effet ; statut Confirmée distinct de Partiel ; bouton d'encaissement réapparaît puis s'efface au solde nul selon UX-04. Baisse tarifaire avec somme nette supérieure au nouveau total : traitement non spécifié par décision métier, à qualifier séparément (remboursement/régularisation sans solde négatif trompeur). Modification avec acompte R2/R5, autres changements de date/terrain et garde-fous de concurrence ou d'issue incertaine réservés aux étapes suivantes. Aucune fixation de doctrine ni nouvelle règle commerciale.
+
+**Gate :** dernier jet UX-05 V1.1-b1 PROPOSÉ ; V1.0 dernière version VALIDÉE limitée au nominal. Revue Aibō de la prolongation et de l'affichage du montant restant. Cycle 04 ouvert, UX-02 V1.2-b5 et R2/R5 inchangées, aucun READY.

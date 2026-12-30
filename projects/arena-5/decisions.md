@@ -657,3 +657,13 @@ Les identifiants locaux sont conservés comme références historiques. Les date
 - **Preuves / réserves :** snapshot Figma `2438817830618062000` (16 frames inchangées), [V0.1](https://github.com/mcleland147/sfia-workspace/commit/c6438e5ab615575c4ccf59c5f10ce22560f2ee31), [validation UX](04-ux-ui/README.md#ux-05--v10--validé--modification-nominale). Prototype sans recette runtime, aucun paiement ni notification réelle.
 - **Gate / suite :** V1.0 VALIDÉE pour le nominal. V0.1 préservée. Cas de changement tarifaire à proposer, R2/R5 et autres réserves inchangées, cycle 04 ouvert, aucun READY.
 - **Périmètre :** Figma Arena Five et index, UX/UI, journal sous `projects/arena-5/` sur `docs/arena-5`. Aucun autre projet/main/PR/merge/code/Cursor.
+
+
+## UX-05 · V1.1-b1 PROPOSÉ — prolongation et augmentation du prix
+
+- **Date / rôle :** 30 décembre 2026 (Europe/Paris) · Cycle 04 UX/UI · Standard, évolution bornée du panneau validé · Aibō pilote, ChatGPT mentor. HEAD `72424d4b1707a3c3f95c8816395077e5d86653db`, main `c3f8895804ab0df784f16fe27775430e6e675355` contrôlés, routage/template et sources projet consultés ; GO précédent limité au nominal/progression.
+- **Question / sources :** conception §3/4, CA-07/37, AF-01 V1.0, UX-05 V1.0 et UX-04 V1.2 validées. Comment traiter une hausse de prix après encaissement intégral de l'ancien montant ?
+- **Options / recommandation :** garder le même formulaire, recalculer et conserver les versements (A), plutôt que forcer un paiement préalable (B, règle métier supplémentaire non prévue hors acompte). Cas choisi par ChatGPT : 15–16 h → 15–17 h Pastore, une heure supplémentaire libre, 60 €/h, total 120 €, 60 € encaissés, solde 60 €. Créneau initial couvert par la même réservation ; ne pas créer un deuxième dossier. Encaissement non automatique, actions existantes réutilisées, notification et journal après succès.
+- **Preuves / impacts :** snapshot Figma `2438807878638098406` ; 12 frames, 24 liens relus, quatre captures ; [maquettes et critères](04-ux-ui/README.md#ux-05--v11-b1--proposé--prolongation-et-augmentation-du-prix). La fiche affiche Confirmée et Partiel ; l'action d'encaissement redevient visible (non interactive dans ce segment). Pas de paiement ou notification, ni preuve runtime. V1.0 préservée.
+- **Gate / suite :** V1.1-b1 PROPOSÉE ; V1.0 dernière VALIDÉE. Revue Aibō puis baisse tarifaire (excédent à qualifier), variantes et protections ; aucun nouveau périmètre ni arbitrage Karim ; R2/R5 et autres réserves inchangées, cycle 04 ouvert, aucun READY. Contrôler diff et publication, stop sur divergence.
+- **Périmètre :** Figma Arena Five et index, UX/UI, journal sous `projects/arena-5/` sur `docs/arena-5`. Aucun autre projet/main/PR/merge/code/Cursor.
