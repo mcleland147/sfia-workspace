@@ -1,12 +1,14 @@
 # Arena Five · Architecture technique
 
-[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.10 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (balayage groupé G01–G11 proposé, architecture entière non validée)
+[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.11 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (grille révisée pour réalisation pédagogique locale, architecture entière non validée)
 
 ## 1. Intention et limites
 
 DUX-01 : le pilote suspend le cycle 04 UX/UI sans le clôturer, valide la dernière maquette sous réserve et autorise l'ouverture de l'architecture technique. Construire la solution par domaines et parcours utiles, en réutilisant les maquettes validées ; reprendre l'UX à l'instant où une variante est nécessaire. Ne pas implémenter chaque écran isolément ni maquettiser exhaustivement les variantes à l'avance. Un écran est une unité de **documentation et de revue**, un incrément est un résultat utilisateur complet (il peut nécessiter un écran, des services et des fonctions transverses). Le cycle 05 Backlog / user stories est à engager et borner avant chaque delivery, même si sa préparation est progressive.
 
 Le centre fictif a trois terrains, un gérant et un collaborateur. Cadrage : enveloppe envisagée 4 000 €, jusqu'à 5 000 € si l'accès autonome justifie le supplément, souhait d'environ un mois, aucun engagement ferme. Maintenance ponctuelle privilégiée. Offre A interne commune, B ajoute l'espace client, acompte à distance optionnel (R2/R5). Aucune sur-architecture, duplication métier ou choix technique par habitude.
+
+**AP-01 — Cadre de réalisation pédagogique validé par Aibō (30 décembre 2026) :** Arena Five demeure fictif. L'application, Auth et base de données seront exécutées/testées localement, sans mise en production, hébergement distant, abonnement ou coût technique engagé. Le scénario nominal (coûts, maintenance, prestations envisagées) reste un contexte simulé, non un objectif de delivery. Cible Next.js + Supabase en local (CLI et moteur de conteneurs compatible à vérifier), pas de services réels ; GitHub reste l'unique source de vérité des documents. Le code/runtime local futur relève d'un mandat Cursor distinct. **Cette décision de périmètre prévaut sur les évocations de production/hébergement des ADR historiques sans les réécrire.**
 
 Sources projet : [cadrage](../01-cadrage/cadrage.md), [conception V0.2](../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md), [architecture fonctionnelle AF-01/DAF-05/DAF-07](../03-architecture-fonctionnelle/README.md), [UX/UI et pause](../04-ux-ui/README.md#dux-01--validé--suspendre-uxui-et-progresser-par-domaine). Reprise GitHub : HEAD `f76ae763e9d6b9fa66b5c0dc5816482d029a8df4`, méthode en lecture seule sur main `c3f8895804ab0df784f16fe27775430e6e675355`.
 
@@ -50,7 +52,7 @@ Correspondance depuis DAF-05 : les fiches par écran pointent vers le domaine re
 | Données | Une seule occupation active d'une heure par terrain, identité stable, réservation et versements rattachés, historique non modifiable par personnel | Modèle relationnel candidat, contraintes, identifiants, migrations, données de test distinctes ; choix de persistance non décidé |
 | Auth / sécurité | Gérant/collaborateur partagent planning et droits opérationnels ; paramétrage réservé au gérant ; client B cloisonné | Auth projet, autorisation côté service, comptes fictifs en recette et preuve d'accès/refus ; pas de données réelles tant que l'environnement et les contrôles ne sont pas validés |
 | Notifications | Après confirmation métier uniquement, rappels mis à jour ; erreur de notification ne doit pas annuler une attribution | Adaptateur/contrat, simulation contrôlée, preuve d'envoi distincte et coût avant intégration réelle ; R2/R5 |
-| Exploitation proportionnée | Simplicité, maintenance ponctuelle, revue des coûts, récupération de données, journal utile | Budget de service récurrent, sauvegarde/restauration, logs, déploiement, reprise, secrets et responsabilité ; DAT léger seulement lorsque cible d'exploitation définie |
+| Environnement et reprise proportionnés | Développement/recette locale, reproductible, données fictives | Vérifier démarrage, arrêt, réinitialisation contrôlée, migrations et seed ; DAT de production, SLA, hébergement distant et dépenses hors périmètre AP-01 |
 
 Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de doublon), confidentialité et habilitations, lisibilité/réactivité, résilience des opérations financières, sauvegarde/restauration, coût et facilité d'intervention. Ne pas inventer d'objectifs de latence ou SLO non exprimés. Le modèle métier à sept objets est conservé ; modèle physique et API restent à proposer avec décisions explicites.
 
@@ -68,7 +70,7 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 
 ### Revue groupée du cycle
 
-À la demande d'Aibō, [grille consolidée G01–G11 V0.1](arbitrages-cycle-06.md) : orientations à arbitrer ensemble, réserves Karim et lots différés, contrat PL-01 candidat, gates. Aucun choix nouveau acté. Identifiants AT conservés.
+À la demande d'Aibō, [grille consolidée G01–G11 V0.2](arbitrages-cycle-06.md) : direction locale AP-01 validée, orientations restantes à arbitrer ensemble, réserves Karim fictif et lots différés, contrat PL-01 candidat, gates. Aucun autre choix nouveau acté. Identifiants AT conservés.
 
 ### Registre léger des décisions candidates
 
@@ -77,7 +79,7 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 | AT-01 | PROPOSÉ | Découpage logique par les trois domaines existants et fonctions transverses ; fiches écran | Revue Aibō, invariants et correspondance AF-01, pas de décision de déploiement |
 | AT-02 | VALIDÉ — socle de travail uniquement | [ADR-001 V1.0 — socle technique](adr/adr-001-socle-technique.md) : T2 Next.js/TypeScript + Supabase (PostgreSQL/Auth) | Décision Aibō ; détail persistance/auth/droits, coûts, contrôle concurrence, hébergement, et gates d'exécution restent ouverts |
 | AT-03 | PROPOSÉ | Première capacité planning en lecture, puis détail et création | Revue du périmètre, backlog/critères et contrat visuel ; gate delivery distinct |
-| AT-04 | À ARBITRER | Cible de déploiement/support et services externes | Coûts, responsabilité et sécurité ; aucune activation réelle avant GO |
+| AT-04 | VALIDÉ — direction locale / détails PROPOSÉS | [Grille G09/G10 V0.2](arbitrages-cycle-06.md) : exécution et recette locale fictive, reproductibilité minimale. AP-01 exclut toute production/hébergement distant, coût engagé ou contrat d'exploitation réel. | Prérequis et configuration locale à vérifier ; GO technique distinct ; aucune activation/installation réelle à ce stade |
 | AT-05 | RÉSERVE | R2/R5 et traitement trop-perçu | Arbitrage Karim ; ne bloquent pas le cadrage planning lecture, bloquent les règles dépendantes |
 | AT-06 | VALIDÉ — principe D2 uniquement | [Architecture des données V1.0](modele-donnees.md) : calcul des heures ouvertes, seules occupations attribuées stockées ; D1 écartée | Modèle minimal, transactions, droits et preuves restent à qualifier avant réalisation |
 | AT-07 | VALIDÉ — structure de travail | [Dictionnaire Planning V1.0](domaines/planning-reservations/donnees-planning.md), 5 tables cœur + 2 supports et relations | Détails physiques, contrat d'accès/Auth/droits, stratégie persistance, environnement et preuves à qualifier ; pas de DDL ni d'engagement delivery |
@@ -88,7 +90,7 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 ```text
 05-technical-architecture/
   README.md                 # vue globale + registre des décisions candidates
-  arbitrages-cycle-06.md    # grille groupée G01–G11 proposée
+  arbitrages-cycle-06.md    # grille groupée G01–G11 révisée
   modele-donnees.md         # principe D2 validé, modèle logique et invariants
   adr/
     adr-001-socle-technique.md # socle de travail validé
@@ -119,7 +121,7 @@ Pour chaque incrément : **cadrage du parcours → contrat UX ciblé → archite
 
 Cycle 06, V0.1 profil Standard (premier jet logique) ; V0.2 profil Critical motivé par la qualification de l'arbitrage structurant AT-02 (stack, persistance, auth), sans acte irréversible. L'ADR explicite les gates applicables. Blocs : architecture applicative et données logiques, dépendances/risques, design coverage et sécurité de principe ; DevOps/QA réels, code, tests, migration, décision détaillée de persistance/auth et intégrations externes non engagées. Aucun prompt Cursor dans ce cycle. Projet d'exercice, pas de chantier Studio : pre-check convergence Studio N/A.
 
-**Gate actuel : V0.10 PROPOSÉE / architecture non clôturée ; AT-02, AT-06, AT-07 et AT-08 (C1 seulement) VALIDÉS dans leur portée ; grille G01–G11 V0.1 PROPOSÉE pour le balayage des choix restants.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
+**Gate actuel : V0.11 PROPOSÉE / architecture non clôturée ; AT-02, AT-06, AT-07, AT-08 (C1 seulement) et AP-01/AT-04 (direction locale) VALIDÉS dans leur portée ; grille G01–G11 V0.2 PROPOSÉE pour le balayage des choix restants.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
 
 Review pack exercice : journal + contenus complets/diff GitHub, validation de la branche `docs/arena-5` uniquement. Fichiers autorisés : index, journal, dossier `05-technical-architecture/` ; autres projets, main, méthode, chemins protégés, PR/merge et code exclus. Technique Cursor : mandat séparé, repo/ref/base et état local à vérifier avant prompt canonique ; pas de code sur branche de documentation. Le référentiel officiel reste lecture seule.
 
