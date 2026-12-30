@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V0.1 · PROPOSÉ (modification nominale) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.0 · VALIDÉ (modification nominale) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -535,3 +535,12 @@ Version Figma `2438809042560646932` : 16 frames (8 par thème), Inter et composa
 **Critères à éprouver en réalisation :** aucun changement avant succès ; refus du créneau devenu indisponible ; une seule réservation déplacée ; ancien créneau libre, nouveau réservé, paiements et référence conservés ; client informé après succès, trace exacte, cohérence à la réouverture. Ce jet ne démontre pas ces propriétés techniques. Les transitions multi-date/terrain/durée, changement de tarif ou de solde (écart/avoir/remboursement à qualifier selon règles), acompte R2/R5 si applicable, délai et dérogations, conflit, double soumission et résultat incertain seront revus séparément. R2/R5 restent à présenter à Karim. Aucune nouvelle règle métier, décision technique ou extension de périmètre.
 
 **Gate :** dernier jet UX-05 V0.1 PROPOSÉ, aucune version validée de ce parcours ; UX-04 V1.2 dernière brique précédente validée. Revue Aibō du déplacement nominal avant les autres cas. Cycle 04 ouvert, UX-02 V1.2-b5 et autres réserves inchangées. Aucun READY.
+
+
+## UX-05 · V1.0 · VALIDÉ — modification nominale
+
+**Décision Aibō — 30 décembre 2026 (Europe/Paris) :** « ok go » à la demande de challenger/valider le formulaire et le parcours de modification nominale. Portée : panneau prérempli, choix disponible, déplacement confirmé au même tarif, retour automatique au planning, bandeau temporaire, conservation du paiement et de la référence à la réouverture. Aucun autre cas ou règle commerciale validé ; durée exacte du bandeau reste proposée.
+
+**Preuves :** [V0.1 publiée](https://github.com/mcleland147/sfia-workspace/commit/c6438e5ab615575c4ccf59c5f10ce22560f2ee31), snapshot Figma validé `2438817830618062000` (16 frames inchangées). Validation de conception et non de réalisation ; seuls les liens nominaux avec l'horaire 16–17 h sont démontrés.
+
+**Gate :** UX-05 V1.0 VALIDÉE (nominal uniquement), V0.1 conservée. Suite : variation de tarif à la modification, en conservant les sommes encaissées et le nouveau solde ; cas d'acompte, dérogations, conflits et actualisation technique à qualifier. R2/R5 ouvertes, cycle 04 ouvert, aucun READY ni arbitrage Karim.

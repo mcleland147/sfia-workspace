@@ -648,3 +648,12 @@ Les identifiants locaux sont conservés comme références historiques. Les date
 - **Preuves / impacts :** snapshot Figma `2438809042560646932`, 16 frames, 8 par thème ; interactions nominales relues et captures contrôlées. [Parcours, liens maquettes et critères](04-ux-ui/README.md#ux-05--v01--proposé--modifier-une-réservation-cas-nominal). Prototype uniquement 16–17 h, autres commandes statiques ; pas de recette fonctionnelle réelle ni choix technique. Aucun autre écran historique modifié. Pas de nouvelle règle commerciale.
 - **Gate / suite :** UX-05 V0.1 PROPOSÉE, aucune UX-05 validée ; Aibō arbitre le parcours avant approfondissement. Cas tarif/dates/terrains/durées, acompte conditionnel, délai/dérogation, concurrence et résultat incertain encore à traiter ; durée du bandeau non validée. R2/R5 et autres réserves inchangées. Cycle 04 ouvert, aucun READY ni arbitrage Karim.
 - **Périmètre :** Figma Arena Five et index, UX/UI, journal sous `projects/arena-5/` sur `docs/arena-5`. Aucun autre projet/main/PR/merge/code/Cursor. Vérifier diff/HEAD, stop sur divergence.
+
+
+## UX-05 · V1.0 VALIDÉ — modification nominale
+
+- **Date / rôle :** 30 décembre 2026 (Europe/Paris) · Cycle 04 UX/UI · Standard, validation ciblée · Aibō pilote, ChatGPT mentor. HEAD `c6438e5ab615575c4ccf59c5f10ce22560f2ee31`, main `c3f8895804ab0df784f16fe27775430e6e675355` contrôlés, routage/template et sources projet consultés.
+- **Décision Aibō :** « ok go » à la demande de validation du formulaire et de la fluidité du parcours nominal. Valide la V0.1 pour un déplacement vers un créneau disponible à prix inchangé, retour au planning et réouverture avec solde et référence conservés ; la durée exacte du bandeau reste ouverte. Aucune validation des autres cas.
+- **Preuves / réserves :** snapshot Figma `2438817830618062000` (16 frames inchangées), [V0.1](https://github.com/mcleland147/sfia-workspace/commit/c6438e5ab615575c4ccf59c5f10ce22560f2ee31), [validation UX](04-ux-ui/README.md#ux-05--v10--validé--modification-nominale). Prototype sans recette runtime, aucun paiement ni notification réelle.
+- **Gate / suite :** V1.0 VALIDÉE pour le nominal. V0.1 préservée. Cas de changement tarifaire à proposer, R2/R5 et autres réserves inchangées, cycle 04 ouvert, aucun READY.
+- **Périmètre :** Figma Arena Five et index, UX/UI, journal sous `projects/arena-5/` sur `docs/arena-5`. Aucun autre projet/main/PR/merge/code/Cursor.
