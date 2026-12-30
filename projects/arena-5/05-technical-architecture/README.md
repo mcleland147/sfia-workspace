@@ -1,6 +1,6 @@
 # Arena Five · Architecture technique
 
-[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.11 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (grille révisée pour réalisation pédagogique locale, architecture entière non validée)
+[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.12 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (arbitrages G01–G11 validés, consolidation de sortie à préparer)
 
 ## 1. Intention et limites
 
@@ -70,20 +70,20 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 
 ### Revue groupée du cycle
 
-À la demande d'Aibō, [grille consolidée G01–G11 V0.2](arbitrages-cycle-06.md) : direction locale AP-01 validée, orientations restantes à arbitrer ensemble, réserves Karim fictif et lots différés, contrat PL-01 candidat, gates. Aucun autre choix nouveau acté. Identifiants AT conservés.
+À la demande d'Aibō, [grille consolidée G01–G11 V1.0](arbitrages-cycle-06.md) : décision groupée Aibō « oui » le 30 décembre 2026, G01–G11 VALIDÉS en orientations de conception pour AP-01 local ; contrats détaillés, preuves et GO exécution distincts. Réserves Karim fictif et lots différés conservés. Identifiants AT conservés.
 
 ### Registre léger des décisions candidates
 
 | ID | État | Objet | Gate / preuve attendue |
 |---|---|---|---|
-| AT-01 | PROPOSÉ | Découpage logique par les trois domaines existants et fonctions transverses ; fiches écran | Revue Aibō, invariants et correspondance AF-01, pas de décision de déploiement |
-| AT-02 | VALIDÉ — socle de travail uniquement | [ADR-001 V1.0 — socle technique](adr/adr-001-socle-technique.md) : T2 Next.js/TypeScript + Supabase (PostgreSQL/Auth) | Décision Aibō ; détail persistance/auth/droits, coûts, contrôle concurrence, hébergement, et gates d'exécution restent ouverts |
-| AT-03 | PROPOSÉ | Première capacité planning en lecture, puis détail et création | Revue du périmètre, backlog/critères et contrat visuel ; gate delivery distinct |
-| AT-04 | VALIDÉ — direction locale / détails PROPOSÉS | [Grille G09/G10 V0.2](arbitrages-cycle-06.md) : exécution et recette locale fictive, reproductibilité minimale. AP-01 exclut toute production/hébergement distant, coût engagé ou contrat d'exploitation réel. | Prérequis et configuration locale à vérifier ; GO technique distinct ; aucune activation/installation réelle à ce stade |
+| AT-01 | VALIDÉ — organisation | Une application modulaire (G01), trois domaines existants et fonctions transverses ; fiches écran ; G06 principes UI | Aibō ; invariants AF-01 et contrat visuel à respecter, aucune réalisation |
+| AT-02 | VALIDÉ — socle et orientation d'accès | [ADR-001 V1.0 — socle technique](adr/adr-001-socle-technique.md) : T2 Next.js/TypeScript + Supabase (PostgreSQL/Auth) ; G03 SQL serveur via pg, sans ORM | Aibō ; consolider décision persistance et vérifier intégrité, sécurité, connexion locale, GO technique distinct |
+| AT-03 | VALIDÉ — trajet INC-01 et orientations | G02 premier lot connexion + lecture planning ; G07 lecture serveur, G08 rafraîchissement, G11 recette locale | Revue du contrat PL-01 et UX complémentaire, backlog/critères, preuve runtime en delivery ; GO distinct |
+| AT-04 | VALIDÉ — orientations G09/G10 | [Grille V1.0](arbitrages-cycle-06.md) : Next.js localhost + Supabase CLI/conteneurs locaux ; reproductibilité minimale, AP-01 exclut production/coûts externes | Prérequis et configuration locale à vérifier ; GO technique distinct ; aucune activation/installation à ce stade |
 | AT-05 | RÉSERVE | R2/R5 et traitement trop-perçu | Arbitrage Karim ; ne bloquent pas le cadrage planning lecture, bloquent les règles dépendantes |
 | AT-06 | VALIDÉ — principe D2 uniquement | [Architecture des données V1.0](modele-donnees.md) : calcul des heures ouvertes, seules occupations attribuées stockées ; D1 écartée | Modèle minimal, transactions, droits et preuves restent à qualifier avant réalisation |
-| AT-07 | VALIDÉ — structure de travail | [Dictionnaire Planning V1.0](domaines/planning-reservations/donnees-planning.md), 5 tables cœur + 2 supports et relations | Détails physiques, contrat d'accès/Auth/droits, stratégie persistance, environnement et preuves à qualifier ; pas de DDL ni d'engagement delivery |
-| AT-08 | VALIDÉ — C1 uniquement | [ADR-002 V1.0 — Auth et habilitations](adr/adr-002-authentification-habilitations.md) : C1 e-mail/mot de passe retenue ; profils/contrôles proposés, droits métier existants | Autres dispositions Auth, détail persistance et exploitation, preuves de sécurité à arbitrer ; aucun rôle métier ni compte réel ajouté |
+| AT-07 | VALIDÉ — structure de travail et principes G04 | [Dictionnaire Planning V1.0](domaines/planning-reservations/donnees-planning.md), 5 tables cœur + 2 supports, migrations SQL/seed, contraintes et identifiants | Schéma DDL précis, contrôle des droits/concurrence et preuves à réaliser ; pas de DDL ni d'engagement delivery |
+| AT-08 | VALIDÉ — C1 et principes G05 locaux | [ADR-002 V1.0 — Auth et habilitations](adr/adr-002-authentification-habilitations.md) : C1 ; [grille V1.0](arbitrages-cycle-06.md) : profils nominatifs fictifs, rôle/actif côté serveur, récupération Mailpit, droits métier inchangés | Préciser configuration locale, accès BD et prouver sécurité ; aucun rôle métier ni compte réel ajouté |
 
 ## 5. Organisation documentaire et trajectoire incrémentale proposées
 
@@ -121,7 +121,7 @@ Pour chaque incrément : **cadrage du parcours → contrat UX ciblé → archite
 
 Cycle 06, V0.1 profil Standard (premier jet logique) ; V0.2 profil Critical motivé par la qualification de l'arbitrage structurant AT-02 (stack, persistance, auth), sans acte irréversible. L'ADR explicite les gates applicables. Blocs : architecture applicative et données logiques, dépendances/risques, design coverage et sécurité de principe ; DevOps/QA réels, code, tests, migration, décision détaillée de persistance/auth et intégrations externes non engagées. Aucun prompt Cursor dans ce cycle. Projet d'exercice, pas de chantier Studio : pre-check convergence Studio N/A.
 
-**Gate actuel : V0.11 PROPOSÉE / architecture non clôturée ; AT-02, AT-06, AT-07, AT-08 (C1 seulement) et AP-01/AT-04 (direction locale) VALIDÉS dans leur portée ; grille G01–G11 V0.2 PROPOSÉE pour le balayage des choix restants.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
+**Gate actuel : V0.12 PROPOSÉE / architecture non clôturée ; G01–G11 V1.0 VALIDÉS en orientations de conception, AP-01 local confirmé. Consolidation, revue de sortie et réserves à préparer.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
 
 Review pack exercice : journal + contenus complets/diff GitHub, validation de la branche `docs/arena-5` uniquement. Fichiers autorisés : index, journal, dossier `05-technical-architecture/` ; autres projets, main, méthode, chemins protégés, PR/merge et code exclus. Technique Cursor : mandat séparé, repo/ref/base et état local à vérifier avant prompt canonique ; pas de code sur branche de documentation. Le référentiel officiel reste lecture seule.
 
