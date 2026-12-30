@@ -1,6 +1,11 @@
 # SFIA Studio Next — R5 · Index de construction
 
-## Chantier actif — 08/12/2026
+## Checkpoint courant — 30/12/2026
+
+E4 ACCEPTED BY MORRIS WITH CARRIED RESERVES. R08 DEFERRED NOT RUN. Intégration E4 et clôture ML5/R5 conditionnées au merge et à la CI post-merge. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+Dossier E : [finition-produit-et-ouverture-utilisateurs](chantiers-actifs/finition-produit-et-ouverture-utilisateurs/dossier-architecture.md).
+
+## Checkpoint historique — 08/12/2026
 
 R5 IN PROGRESS ; ML5 OPEN ; N05 ACCEPTED WITH RESERVES ; N06–N08 NOT RUN / N06 NOT AUTHORIZED ; R6 NOT STARTED ; NO RELEASE ; STABLE NOT AVAILABLE ; NOT ADOPTED.
 

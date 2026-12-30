@@ -1,6 +1,10 @@
 # Atlas — Campagne de qualification intégrée finale
 
-## Checkpoint courant — 27/12/2026 — essais Morris RECETTE, D accepté avec réserves
+## Checkpoint courant — 30/12/2026 — clôture de construction ML5, réserves Atlas portées
+
+Aucun nouveau tour Atlas dans ce cycle. ATLAS-011 reste OPEN. ATLAS-007 conserve son dernier état attesté FAIL / réserve portée. ATLAS-005 CLOSED WITH CARRIED HISTORICAL RESERVE. Ces réserves ne sont pas fermées par l'acceptation E4. R6 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
+## Checkpoint précédent — 27/12/2026 — essais Morris RECETTE, D accepté avec réserves
 
 **MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED.** Cursor n’a lancé aucun nouveau tour. Essai 1 `tcmd_a060dac8` 15:47:18–15:47:36 UTC : restitution des consultations historiques, `tool_calls=0`, modèle `gpt-6-luna`. Essai 2 `tcmd_ae473048` 15:48:53–15:49:10 UTC : `read_git_file` AVAILABLE au commit `928d4eedac33b9bfcb309b48834de6e43af7479a`, blob `adb6b180be44114605624585eeb0af56285841ff`, 8665 caractères. Aucune mutation métier. ATLAS-011 OPEN. Réserve D3 : restitution du 27/12 présente encore `REF_UNRESOLVED` comme tentative ultérieure alors que le 24/12 l’échec précède la lecture réussie. ATLAS-018 non rejouée.
 

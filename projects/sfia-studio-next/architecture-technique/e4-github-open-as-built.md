@@ -1,6 +1,6 @@
 # E4 — Intégration GitHub ouverte as-built
 
-Date : 30/12/2026. Statut : E4 RECETTE CANDIDATE DEPLOYED — HUMAN RECETTE R01-R08 PENDING — NOT FINALLY ACCEPTED — NOT INTEGRATED.
+Date : 30/12/2026. Statut : E4 ACCEPTED BY MORRIS WITH CARRIED RESERVES — R01-R07 ACCEPTED — R08 DEFERRED NOT RUN — INTEGRATION AUTHORIZED — CLOSURE PENDING MERGE.
 Schéma 037. NO RELEASE.
 
 ## Architecture
@@ -54,5 +54,5 @@ Morris a déclaré le Client Secret et le chemin PEM renseignés. Contrôles loc
 RECETTE redéployée sur `http://127.0.0.1:3200`, worktree `sfia-wt-recette-34245c95a`, build `07DjrE49_JJ7dGhEulDjb`.
 Le grant REAL historique de `mcleland147` est passé en `REQUIRES_REAUTH`. Aucun faux `CONNECTED`.
 DEV `:3100` reste opérationnel, build `mBzLbR4SlQD7vR6dlCub-`, mode test opérateur restauré.
-La recette humaine RECETTE R01–R08 reste à exécuter par Morris.
+Morris a déclaré R01–R07 satisfaisants le 30/12/2026. R08 second compte RECETTE est reporté et n'est pas exécuté.
 Variables historiques absentes de la configuration RECETTE active. Ancienne App `5677465` conservée pour rollback, non supprimée.

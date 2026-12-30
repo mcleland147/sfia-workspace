@@ -1,8 +1,25 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 30/12/2026 — transition RECETTE E4
+## Checkpoint courant sur branche candidate — 30/12/2026 — acceptation E4 et clôture de construction conditionnée
 
-**E4 RECETTE CANDIDATE DEPLOYED. HUMAN RECETTE R01-R08 PENDING. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED.** RECETTE `:3200` sert le candidat `34245c95ab17191d905aad7fa16697aef9cca7d7` avec l'App `sfia-studio-recette` (`6462862`). Le grant REAL historique de `mcleland147` est `REQUIRES_REAUTH`. DEV `:3100` reste inchangé. La recette humaine RECETTE est à exécuter par Morris. [Procédure](../validation-qualite/recettes/recette-e4-recette-morris-20261230.md). [As-built](../architecture-technique/e4-github-open-as-built.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+**E4 ACCEPTED BY MORRIS WITH CARRIED RESERVES. RECETTE R01-R07 ACCEPTED BY MORRIS. R08 SECOND-ACCOUNT RECETTE DEFERRED. TWO-ACCOUNT REAL QUALIFICATION NOT FULLY PROVEN. E4 INTEGRATION AUTHORIZED. CLOSURE PENDING MERGE AND POST-MERGE CI.**
+Morris confirme la réception fonctionnelle E4 en RECETTE. R01 à R07 sont déclarés satisfaisants. R08 avec Ludovic est reporté à plus tard et n'est ni PASS ni exécuté. Morris accepte de ne pas conditionner l'intégration E4 et la clôture de construction à cette dernière preuve humaine. R08 reste une exigence de qualification préalable à une éventuelle promotion STABLE ou adoption.
+Candidat de construction `34245c95ab17191d905aad7fa16697aef9cca7d7`, arbre web `89ab86b4bb8148d92920ced530abf705157002fa`. RECETTE `:3200` build `07DjrE49_JJ7dGhEulDjb`. DEV `:3100` build `mBzLbR4SlQD7vR6dlCub-`.
+[PV E4](../validation-qualite/recettes/recette-e4-reception-20261230.md). [Décision de clôture](decisions/2026-12-30-ml5-r5-cloture-construction-avec-reserves.md). [As-built](../architecture-technique/e4-github-open-as-built.md).
+**MACRO-LOT A/B/C/D ACCEPTED AND INTEGRATED. E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED. ML5 OPEN UNTIL POST-MERGE ATTESTATION. R5 IN PROGRESS UNTIL POST-MERGE ATTESTATION. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+
+### Conditions d'entrée restantes pour R6 — non ouvertes
+
+R6 n'est pas ouvert. Conditions encore applicables avant qualification finale / promotion :
+- R08 second compte RECETTE avec Ludovic, preuve d'isolation multi-utilisateur ;
+- TWO-ACCOUNT REAL QUALIFICATION NOT FULLY PROVEN, y compris persistance locale du second compte ;
+- cookies same-host DEV/RECETTE ;
+- ATLAS-011 OPEN et ATLAS-007 selon dernier état attesté ;
+- 14 échecs unitaires historiques hors CI canonique ;
+- limites LIVE/REAL, transcription, qualification visuelle historique ;
+- exploitation, migration et promotion STABLE sous GO Morris distinct.
+
+
 
 ## Checkpoint précédent sur branche candidate — 30/12/2026 — acceptation Morris E3 et intégration autorisée
 

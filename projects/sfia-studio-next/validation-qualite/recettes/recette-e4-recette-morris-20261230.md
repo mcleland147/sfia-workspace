@@ -3,7 +3,7 @@
 Date : 30/12/2026.
 Lane : RECETTE `http://127.0.0.1:3200`.
 Candidat : `34245c95ab17191d905aad7fa16697aef9cca7d7`.
-NO RELEASE. E4 NOT FINALLY ACCEPTED.
+NO RELEASE. R01–R07 déclarés satisfaisants par Morris. R08 reporté, non exécuté.
 
 Utiliser un profil navigateur distinct de DEV. Réserve cookies same-host.
 

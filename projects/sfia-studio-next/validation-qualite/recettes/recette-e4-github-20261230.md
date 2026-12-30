@@ -3,11 +3,11 @@
 Date : 30/12/2026. Autorité : Morris. Consolidation : cycle 08 D3.
 Lane : DEV `http://127.0.0.1:3100`. NO RELEASE.
 
-**E4 HUMAN REAL RECETTE DECLARED. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED.**
+**E4 HUMAN REAL RECETTE DECLARED ON DEV. E4 RECETTE R01-R07 ACCEPTED BY MORRIS. R08 DEFERRED NOT RUN.**
 E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED.
-TWO-ACCOUNT HUMAN REAL RECETTE DECLARED BY MORRIS.
+TWO-ACCOUNT HUMAN REAL RECETTE DECLARED BY MORRIS ON DEV.
 LOCAL SECOND-ACCOUNT PERSISTENCE NOT OBSERVED.
-E4 RECETTE TRANSITION EXECUTED — HUMAN RECETTE R01-R08 PENDING.
+TWO-ACCOUNT REAL QUALIFICATION NOT FULLY PROVEN.
 
 Ce procès-verbal enregistre une recette humaine déclarée. Il ne transforme pas ces essais en preuves automatisées.
 
@@ -75,9 +75,10 @@ Ces finitions sont postérieures à la déclaration Morris. Leur vérification n
 - Preuve locale de persistance du second compte : NOT OBSERVED.
 - Preuves visuelles Morris : non jointes à ce PV.
 - Lecture Git REAL complémentaire hors déclaration : NOT PROVEN dans ce cycle si non rejouée.
-- Recette humaine RECETTE R01–R08 encore à exécuter.
-- E4 non accepté définitivement.
+- Recette RECETTE R01–R07 déclarée satisfaisante par Morris le 30/12/2026.
+- R08 second compte RECETTE reporté, non exécuté, non PASS.
+- Persistance locale du second compte toujours NON OBSERVÉE.
 
-## 5. Décision attendue
+## 5. Décision ultérieure
 
-Morris peut arbitrer plus tard l'acceptation finale E4 et une éventuelle transition RECETTE. Ce PV ne vaut ni l'une ni l'autre.
+Le 30/12/2026, Morris a accepté E4 avec réserves portées et autorisé l'intégration. Voir `recette-e4-reception-20261230.md`. Ce PV DEV reste l'historique de la recette REAL déclarée.
