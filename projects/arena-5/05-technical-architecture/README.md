@@ -1,6 +1,6 @@
 # Arena Five · Architecture technique
 
-[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.1 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Standard (cadrage logique sans arbitrage structurant)
+[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.2 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (qualification de l'arbitrage structurant AT-02, aucun choix acté)
 
 ## 1. Intention et limites
 
@@ -64,12 +64,14 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 
 **Recommandation provisoire : A ou B seulement après vérification des contraintes concrètes ; préférence de principe pour un découpage modulaire dans une seule solution, sans microservices.** Aucun choix structurant pris. Comparer les coûts initiaux/récurrents, atomicité, sécurité, réversibilité, compétences, délai et maintenance ; soumettre au pilote et au gate Morris compétent selon mandat. Choix de pile/persistance/auth/intégration structurante → ADR (profil Critical justifié lors de l'arbitrage effectivement structurant), pas de sélection implicite à cette étape.
 
+**V0.2 — Affinement AT-02 :** [ADR-001 V0.1](adr/adr-001-socle-technique.md) compare deux variantes de l'application modulaire : T1 Next.js + PostgreSQL indépendant + Better Auth, T2 Next.js + Supabase (PostgreSQL/Auth managés). T2 recommandée pour la charge d'exploitation, sous réserve de coût, intégrité, sécurité et réversibilité. Les deux utilisent une persistance transactionnelle commune ; l'option T2 n'implique pas un deuxième backend métier. Aucun arbitrage pris. Les options T1/T2 ne désignent pas les offres commerciales A/B.
+
 ### Registre léger des décisions candidates
 
 | ID | État | Objet | Gate / preuve attendue |
 |---|---|---|---|
 | AT-01 | PROPOSÉ | Découpage logique par les trois domaines existants et fonctions transverses ; fiches écran | Revue Aibō, invariants et correspondance AF-01, pas de décision de déploiement |
-| AT-02 | À ARBITRER | Architecture physique / stack, persistance et auth | Options comparées, ADR explicites, contrôles concurrence/droits et réversibilité ; GO autorité compétente |
+| AT-02 | PROPOSÉ — À ARBITRER | [ADR-001 V0.1 — socle technique](adr/adr-001-socle-technique.md) : options T1/T2, recommandation T2 (Next.js + Supabase) | Choix explicite du pilote pour l’exercice, gates compétents, contrôles concurrence/droits et réversibilité ; ni stack ni hébergement validés |
 | AT-03 | PROPOSÉ | Première capacité planning en lecture, puis détail et création | Revue du périmètre, backlog/critères et contrat visuel ; gate delivery distinct |
 | AT-04 | À ARBITRER | Cible de déploiement/support et services externes | Coûts, responsabilité et sécurité ; aucune activation réelle avant GO |
 | AT-05 | RÉSERVE | R2/R5 et traitement trop-perçu | Arbitrage Karim ; ne bloquent pas le cadrage planning lecture, bloquent les règles dépendantes |
@@ -79,6 +81,8 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 ```text
 05-technical-architecture/
   README.md                 # vue globale + registre des décisions candidates
+  adr/
+    adr-001-socle-technique.md # options et recommandation à arbitrer
   domaines/
     planning-reservations/
       README.md             # flux et frontières du domaine
@@ -102,9 +106,9 @@ Pour chaque incrément : **cadrage du parcours → contrat UX ciblé → archite
 
 ## 6. Qualification et garde-fous
 
-Cycle 06, profil Standard car premier jet documentaire sans choix irréversible ; les arbitrages structurants seront soumis explicitement au profil et aux gates applicables. Blocs : architecture applicative et données logiques, dépendances/risques, design coverage et sécurité de principe ; DevOps/QA réels, code, tests, migration, choix stack/persistence/auth et intégrations externes non engagés. Aucun prompt Cursor dans ce cycle. Projet d'exercice, pas de chantier Studio : pre-check convergence Studio N/A.
+Cycle 06, V0.1 profil Standard (premier jet logique) ; V0.2 profil Critical motivé par la qualification de l'arbitrage structurant AT-02 (stack, persistance, auth), sans acte irréversible. L'ADR explicite les gates applicables. Blocs : architecture applicative et données logiques, dépendances/risques, design coverage et sécurité de principe ; DevOps/QA réels, code, tests, migration, choix stack/persistence/auth et intégrations externes non engagés. Aucun prompt Cursor dans ce cycle. Projet d'exercice, pas de chantier Studio : pre-check convergence Studio N/A.
 
-**Gate actuel : V0.1 PROPOSÉE / architecture non clôturée, NEEDS ARBITRATION sur AT-02/04 avant delivery.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
+**Gate actuel : V0.2 PROPOSÉE / architecture non clôturée, NEEDS ARBITRATION sur AT-02/04 avant delivery.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
 
 Review pack exercice : journal + contenus complets/diff GitHub, validation de la branche `docs/arena-5` uniquement. Fichiers autorisés : index, journal, dossier `05-technical-architecture/` ; autres projets, main, méthode, chemins protégés, PR/merge et code exclus. Technique Cursor : mandat séparé, repo/ref/base et état local à vérifier avant prompt canonique ; pas de code sur branche de documentation. Le référentiel officiel reste lecture seule.
 
