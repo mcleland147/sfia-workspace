@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.2-b1 · PROPOSÉ SOUS RÉSERVE (trop-perçu) · 30 décembre 2026** · UX-05 V1.1 VALIDÉ (modification nominale et hausse tarifaire) · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.2 · VALIDÉ SOUS RÉSERVE (trop-perçu) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle suspendu, non clôturé
 
 ## Objectif du cycle
 
@@ -631,3 +631,25 @@ Snapshot Figma `2438812160192571401` : 12 frames éditables (6 par thème), 24 t
 **Critères à éprouver, conditionnels à A :** à la modification effective, prix 60 €, net 120 €, excédent 60 €, solde à réclamer 0 ; aucune écriture de remboursement avant opération constatée ; libération seulement à la confirmation ; si conflit/échec, réservation initiale et montants inchangés ; après remboursement confirmé net 60 €, aucune nouvelle somme à réclamer ou rembourser ; motif et trace intègres, pas de double remboursement ni de faux succès. Décliner ensuite les remboursements partiels, les paiements fractionnés et le suivi d'issue, sans sur-architecture. R2/R5 restent ouvertes.
 
 **Gate :** UX-05 V1.2-b1 PROPOSÉE SOUS RÉSERVE, V1.1 dernière validée (nominal et hausse). Revue Aibō de la présentation et recommandation, puis restitution de la question métier à Karim avant de figer le traitement du trop-perçu. Le GO de progression reçu pendant la production autorise la poursuite et publication, ne vaut pas validation d'un résultat pas encore présenté. Cycle 04 ouvert, aucun READY.
+
+
+## UX-05 · V1.2 · VALIDÉ SOUS RÉSERVE — présentation du trop-perçu
+
+**Décision Aibō — 30 décembre 2026 (Europe/Paris) :** « Là je valide la dernière. » Validation de la maquette de réduction du créneau, affichage distinct du trop-perçu, retour au planning et action de remboursement visible ; validation de l'orientation pour l'exercice sous réserve expresse de l'arbitrage de Karim sur le remboursement du différentiel, le mode et les destinataires. Aucune règle commerciale imposée, aucun traitement de remboursement maquetté ou exécuté. [V1.2-b1](https://github.com/mcleland147/sfia-workspace/commit/44f10f155e86e2e864df3498630b4cb7e7a0160f) préservée ; snapshot Figma `2438818662753835401` (12 frames inchangées). UX-05 V1.2 est la dernière version validée, conditionnelle pour la baisse avec excédent ; le nominal et la hausse de V1.1 demeurent validés sans cette réserve spécifique.
+
+## DUX-01 · VALIDÉ — suspendre UX/UI et progresser par domaine
+
+**Décision Aibō — 30 décembre 2026 :** interrompre la production exhaustive des maquettes, conserver les parcours déjà validés, engager l'architecture technique et découper la conception puis la réalisation par domaine fonctionnel avec une fiche par écran/parcours. Reprendre et ajuster l'UX au fil des incréments concernés pour éviter la reprise prématurée de maquettes. Ce passage est une autorisation de cadrage architectural, pas un GO code ou une validation de cycle.
+
+**État du cycle 04 : SUSPENDU — NON CLÔTURÉ.** Aucun verdict DESIGN READY global ni preuve runtime. Les références validées restent applicables à leur portée.
+
+| Brique | Couverture acquise | Réserve / condition de reprise |
+| --- | --- | --- |
+| UX-01 V1.3 | Planning desktop clair/sombre et navigation par date | Responsive/mobile et contrat visuel runtime avant mise en service ; maquette de référence disponible pour premier incrément |
+| UX-02 V1.1 | Panneau de création et identification client | V1.2-b5 confirmation/conflit proposée ; harmoniser canal téléphone/accueil, exigences de droits et disponibilité avant création réelle |
+| UX-03 V1.0 | Consultation et affichage du canal | Actions secondaires et autorisations à traiter par parcours ; pas de réalisation |
+| UX-04 V1.2 | Encaissements et garde-fous | Contrôles de persistance et reprise à prouver ; parcours de remboursement non réalisé |
+| UX-05 V1.2 | Déplacement nominal et hausse, réduction avec excédent conditionnelle | Politique de trop-perçu à arbitrer par Karim ; autres variantes, délais/dérogations, conflit et acompte à qualifier |
+| Non couverts / transverses | — | Annulation, blocage/déblocage, fiches clients, historique, paramétrage, connexion et accès client autonome ; R2/R5, mobile, harmonisation, bandeau durée et notifications |
+
+**Gate :** pas de blocage identifié pour **engager le cadrage d'architecture** du socle commun et du planning en lecture. Les réserves propres à un parcours bloquent sa réalisation si elles affectent le contrat, le design ou la règle métier ; ne pas prétendre qu'elles sont toutes levées. Le cycle 06 Architecture technique peut s'ouvrir avant une couverture UX exhaustive. Préparer le backlog cycle 05, les contrôles d'architecture/DevOps/sécurité pertinents et le contrat visuel avant chaque delivery ; les cycles d'exécution gardent leurs propres gates. Aucun nouveau choix de stack, persistance, hébergement, code, PR, merge ou modification de méthode autorisé.
