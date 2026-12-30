@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.1 · VALIDÉ (modification nominale et hausse tarifaire) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.2-b1 · PROPOSÉ SOUS RÉSERVE (trop-perçu) · 30 décembre 2026** · UX-05 V1.1 VALIDÉ (modification nominale et hausse tarifaire) · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -587,3 +587,47 @@ Snapshot Figma `2438807878638098406` : 12 frames éditables, 6 par thème, 24 li
 **Preuves :** [jet V1.1-b1](https://github.com/mcleland147/sfia-workspace/commit/4274dc5a4c83d7f9d57c668a9e9c978c22d9c9f6), snapshot Figma `2438819221621580675` (12 frames inchangées). Validation UX, pas de recette runtime ; l'action d'encaissement reste non raccordée dans ce segment.
 
 **Gate :** UX-05 V1.1 VALIDÉE pour le nominal et la hausse de prix, V1.0 et V1.1-b1 préservées. Suite : qualifier la baisse de prix et le traitement d'un éventuel trop-perçu avec arbitrage métier ; autres variantes et R2/R5 ouvertes, cycle 04 ouvert, aucun READY.
+
+
+## UX-05 · V1.2-b1 · PROPOSÉ SOUS RÉSERVE — réduction et trop-perçu
+
+**Question :** que montrer au personnel lorsqu'une modification autorisée conduit à un nouveau tarif inférieur au net encaissé ? Sources : [conception](../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md) §3, §4 Modifier et Réserver et payer (report et recalcul), §5 droits et motif obligatoire pour remboursement ; [architecture](../03-architecture-fonctionnelle/README.md) AF-01 V1.0, domaine Gestion des paiements ; UX-04 V1.2, [UX-05 V1.1 validée](https://github.com/mcleland147/sfia-workspace/commit/6e042e71d0e03d471cd6326dd8e95cc0aea5c970). Les sources autorisent les remboursements par les deux membres du personnel et distinguent réussite/échec, mais **ne fixent pas la politique de régularisation en cas de réduction de prix d'une réservation active**. La politique de Karim est à clarifier, sans assimiler ce cas aux règles d'annulation d'acompte.
+
+**Cas fictif indépendant :** AF-0007, Yanis, Pastore, vendredi 8 janvier 2027, 15–17 h initialement réglées 120 € (deux heures avant 18 h), réduction demandée à plus de 24 h vers 15–16 h au prix de 60 €. Sommes nettes réellement encaissées 120 €, excédent 60 €, rien à encaisser. Aucun acompte concerné. Dans l'autre cas où le net encaissé reste inférieur ou égal au nouveau total, recalcul du solde ordinaire, sans remboursement indu.
+
+### Options et recommandation
+
+| Option | Avantage | Limite |
+| --- | --- | --- |
+| A · Rembourser la différence, puis enregistrer le remboursement effectif par le personnel habilité | Simple, réutilise la rubrique Encaissements et remboursements et le journal ; pas de compte crédit client | Action humaine, destinataire/mode d'origine et traitement des paiements fractionnés à préciser ; contrôle de l'issue nécessaire |
+| B · Rembourser automatiquement dès la modification | Moins d'intervention pour certains paiements en ligne | Inadapté aux espèces ou paiements enregistrés sur un terminal externe sans intégration ; gestion des erreurs, coûts et doublons ; politique et prestataire non décidés |
+| C · Avoir réutilisable sur une autre réservation | Peut fidéliser un client si accepté | Nouvel objet, suivi de crédits, durée et conditions, risque de complexité ; hors périmètre actuel |
+
+**Recommandation : A pour le socle commun**, sous réserve de confirmer avec Karim que la différence doit être remboursée pour une modification autorisée et selon quelles modalités. Pas de remboursement automatique ni d'avoir dans ce jet. Le libellé « À rembourser » dans les maquettes est une illustration de cette hypothèse, non une règle commerciale validée. Le trop-perçu est une situation financière indépendante du statut de la réservation ; ne pas présenter un solde à payer négatif, ni effacer les sommes reçues.
+
+### Parcours proposé (si A retenue par Karim)
+
+1. Ouvrir le détail réglé : 120/120/0 €, 2 h. Modifier la réservation ; même panneau prérempli.
+2. Sélectionner 1 h, conserver le début à 15 h. Nouveau total 60 €, déjà encaissé 120 €, À rembourser 60 €. Aucun remboursement déclenché. Revenir à 2 h ou annuler/fermer : état initial inchangé, aucun remboursement.
+3. Enregistrer la modification, revérifier conditions et droits, valeur du tarif et sommes nettes. À la confirmation effective, garder la réservation AF-0007 confirmée pour 15–16 h, libérer 16–17 h, garder 17–19 h intact. Retour au planning même date, bandeau temporaire « Réservation modifiée — Terrain Pastore · 15 h – 16 h ». Les 120 € encaissés sont conservés dans le journal financier ; aucune écriture de remboursement fictive. Prévenir le client de la modification avec ses nouveaux montants suivant §6. La régularisation reste une action distincte ; une erreur de remboursement ne doit pas annuler ou rétablir les heures libérées.
+4. À la réouverture : statut réservation Confirmée, paiement Trop-perçu, total 60 €, encaissé 120 €, À rembourser 60 €. Pas de bouton d'encaissement. Bouton proposé « Enregistrer un remboursement » (enregistrement d'un remboursement réellement effectué, pas d'ordre de paiement). Personnel habilité seulement ; montant, destinataire/versements concernés, motif obligatoire, auteur, date/heure et issue tracés. L'action et le suivi doivent rester identifiables depuis Encaissements et remboursements, à qualifier lors de la conception de cette rubrique.
+5. Après remboursement effectif de 60 € (non maquetté dans ce jet), conserver l'encaissement brut 120 € et l'opération de remboursement 60 € ; net 60 €, rien à payer/rembourser, paiement Réglé. Confirmation spécifique au client uniquement après succès constaté. Si non réalisé ou résultat incertain, conserver l'excédent à traiter, ne pas annoncer un remboursement accompli et éviter le doublon. Une neutralisation de l'excédent sans versement effectif est exclue de cette recommandation.
+
+### Maquettes Figma (desktop 1440 × 900)
+
+| État | Clair | Sombre |
+| --- | --- | --- |
+| Détail initial | [91:4946](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-4946) | [91:6158](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-6158) |
+| Formulaire 2 h | [91:5144](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-5144) | [91:6356](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-6356) |
+| Formulaire 1 h · excédent | [91:5347](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-5347) | [91:6559](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-6559) |
+| Bandeau et planning | [91:5550](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-5550) | [91:6762](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-6762) |
+| Planning après bandeau | [91:5705](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-5705) | [91:6917](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-6917) |
+| Détail · trop-perçu | [91:5857](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-5857) | [91:7069](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=91-7069) |
+
+Snapshot Figma `2438812160192571401` : 12 frames éditables (6 par thème), 24 transitions relues ; quatre captures (formulaire, planning, détails clair et sombre) inspectées. V1.1 intacte. Cas limité à la sélection 2 h → 1 h et au retour au planning/détail ; autres commandes, notamment Enregistrer un remboursement, non interactives. Aucun remboursement, notification, donnée réelle ni test runtime. Le parcours de remboursement (saisie, preuve, confirmation, suivi si échec) reste à concevoir après qualification, en réutilisant les principes UX-04, sans présumer du prestataire.
+
+**Question métier à regrouper pour la restitution à Karim :** « Lorsqu'un client réduit ou déplace sa réservation autorisée vers un tarif inférieur à ce qu'il a effectivement payé, souhaitez-vous lui rembourser la différence ? Si oui, comment restituez-vous le montant (mode et destinataire, notamment plusieurs joueurs ayant versé) ? » Pas d'arbitrage implicite au nom du commanditaire. Ce point conditionne uniquement les écrans et règles de réduction avec excédent ; les autres parcours continuent. Si la réponse ne confirme pas A, revoir cette variante et les règles financières concernées avant implémentation.
+
+**Critères à éprouver, conditionnels à A :** à la modification effective, prix 60 €, net 120 €, excédent 60 €, solde à réclamer 0 ; aucune écriture de remboursement avant opération constatée ; libération seulement à la confirmation ; si conflit/échec, réservation initiale et montants inchangés ; après remboursement confirmé net 60 €, aucune nouvelle somme à réclamer ou rembourser ; motif et trace intègres, pas de double remboursement ni de faux succès. Décliner ensuite les remboursements partiels, les paiements fractionnés et le suivi d'issue, sans sur-architecture. R2/R5 restent ouvertes.
+
+**Gate :** UX-05 V1.2-b1 PROPOSÉE SOUS RÉSERVE, V1.1 dernière validée (nominal et hausse). Revue Aibō de la présentation et recommandation, puis restitution de la question métier à Karim avant de figer le traitement du trop-perçu. Le GO de progression reçu pendant la production autorise la poursuite et publication, ne vaut pas validation d'un résultat pas encore présenté. Cycle 04 ouvert, aucun READY.
