@@ -133,7 +133,11 @@ export function IntegrationsPanel() {
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok || (!j.authorizeUrl && !j.state)) {
-        setMessage(safeIntegrationNotice(j.message) ?? "Impossible de démarrer l'autorisation. Restez sur l'adresse affichée dans la barre du navigateur, puis reconnectez-vous si la session a changé.");
+        setMessage(
+          j.error === "NOT_CONFIGURED"
+            ? "La connexion GitHub App n'est pas configurée sur cet environnement."
+            : (safeIntegrationNotice(j.message) ?? "Impossible de démarrer l'autorisation. Restez sur l'adresse affichée dans la barre du navigateur, puis reconnectez-vous si la session a changé."),
+        );
         return;
       }
       // SCRIPTED complete only when server chose flow=scripted.

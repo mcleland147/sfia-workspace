@@ -96,7 +96,15 @@ function permissionsFromObserved(input?: {
 }
 
 export async function getIntegrationStatus(pilotId: string) {
-  const provider = resolveGitHubProvider();
+  let providerMode: "REAL" | "SCRIPTED" = "SCRIPTED";
+  try {
+    providerMode = resolveGitHubProvider().mode;
+  } catch {
+    providerMode =
+      (process.env.STUDIO_GITHUB_PROVIDER ?? "").trim().toLowerCase() === "real"
+        ? "REAL"
+        : "SCRIPTED";
+  }
   const connected = (
     await db
       .select()
@@ -177,7 +185,7 @@ export async function getIntegrationStatus(pilotId: string) {
 
   return {
     provider: "github" as const,
-    providerMode: provider.mode,
+    providerMode,
     status,
     authorizationId: latest?.id ?? null,
     installationId: latest?.installationId ?? null,
