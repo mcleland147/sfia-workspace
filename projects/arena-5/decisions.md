@@ -630,3 +630,11 @@ Les identifiants locaux sont conservés comme références historiques. Les date
 - **Preuves / impacts :** Figma `2438784806600108839`, 8 frames statiques, quatre captures contrôlées, [maquettes et critères](04-ux-ui/README.md#ux-04--v12-b1--proposé--garde-fous-dencaissement). Interactions historiques retirées des clones uniquement ; aucune preuve de fonctionnement réel. Vue nominale V1.1 préservée. La réalisation devra garantir contrôles, unicité, persistance, concurrence et récupération ; aucun choix de stack.
 - **Gate / suite :** V1.2-b1 PROPOSÉE, V1.1 dernière VALIDÉE (nominal). Revue Aibō puis UX-05 ; R2/R5 et autres réserves demeurent ouvertes, cycle 04 ouvert, aucun READY ni arbitrage Karim.
 - **Périmètre :** Figma dédié ; index, UX/UI et journal sous `projects/arena-5/` sur `docs/arena-5`. Aucun autre projet/main/PR/merge/code/Cursor. Contrôler diff et publication ; stop divergence.
+
+
+## UX-04 · V1.2 VALIDÉ — garde-fous d'encaissement
+
+- **Date / rôle :** 30 décembre 2026 (Europe/Paris) · Cycle 04 UX/UI · Standard, validation ciblée · Aibō pilote, ChatGPT mentor. HEAD `158f7273ce547d13ae0d17937b335874ceafc4b0`, main `c3f8895804ab0df784f16fe27775430e6e675355` contrôlés, routage/template et sources projet consultés.
+- **Décision Aibō :** « ok go » après demande explicite de validation des quatre protections avant UX-05. Validation du jet V1.2-b1 : montant invalide, double clic/rejeu, concurrence et résultat incertain ; distinction paiement reçu/enregistrement, vérification et absence de nouveau débit. V1.1 nominale conservée. Aucun élargissement.
+- **Preuves / réserves :** snapshot Figma `2438814372083598284`, huit maquettes statiques préservées, [validation UX](04-ux-ui/README.md#ux-04--v12--validé--garde-fous-dencaissement). Pas de recette technique ni persistance, reprise/régularisation à prouver ; durée exacte du bandeau ouverte. Aucun changement de règle commerciale.
+- **Gate / suite :** UX-04 V1.2 VALIDÉE en conception ; V1.2-b1 préservée. UX-05 ouvert sous AF-01/CA-37, R2/R5 inchangées, cycle 04 ouvert, aucun READY. Périmètre Figma et documentation exclusivement `projects/arena-5/` sur `docs/arena-5`, aucun autre projet/main/PR/merge/code/Cursor.

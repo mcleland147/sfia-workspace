@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.2-b1 · PROPOSÉ (garde-fous) · 30 décembre 2026** · UX-04 V1.1 VALIDÉ (versements partiel et intégral, réouverture) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.2 · VALIDÉ (encaissements et garde-fous) · 30 décembre 2026** · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -489,3 +489,12 @@ Version Figma `2438470367765547577`, six frames desktop 1440 × 900, Inter, vari
 Version Figma `2438784806600108839`, huit frames desktop éditables 1440 × 900, Inter, variables existantes. Quatre captures représentatives contrôlées (montant et conflit en clair, attente et résultat incertain en sombre). Variantes de revue statiques, sans interactions ni connexion au parcours nominal ; interactions héritées retirées uniquement des clones pour éviter des transitions trompeuses. V1.1 et ses maquettes intactes. Les anciens critères métier restent inchangés ; critères de recette ci-dessus proposés, non exécutés. Aucun paiement, remboursement, notification, test de persistance ni choix technique réel. Les actions de vérification, reprise et régularisation auront besoin d'une preuve end-to-end en réalisation.
 
 **Gate :** V1.2-b1 PROPOSÉE, V1.1 dernière validée (nominal). Revue Aibō des quatre protections et des libellés, puis UX-05 — Modifier une réservation. UX-02 V1.2-b5, R2/R5, autres réserves et cycle 04 inchangés. Aucun READY ni arbitrage Karim.
+
+
+## UX-04 · V1.2 · VALIDÉ — garde-fous d'encaissement
+
+**Décision Aibō — 30 décembre 2026 (Europe/Paris) :** « ok go » en réponse à la demande explicite de validation des quatre garde-fous avant UX-05. Portée : montant invalide, double soumission, conflit de solde et enregistrement non confirmé, contrôles et libellés proposés V1.2-b1. Le parcours nominal V1.1 reste acquis. Même formulaire, pas de nouveau débit ni de faux succès ; la vérification d'une opération reçue et la régularisation des écarts restent à éprouver. Aucun arbitrage commercial ni décision technique.
+
+**Preuves :** [jet V1.2-b1](https://github.com/mcleland147/sfia-workspace/commit/158f7273ce547d13ae0d17937b335874ceafc4b0), snapshot Figma validé `2438814372083598284` (huit maquettes statiques inchangées). Critères proposés approuvés en conception uniquement ; aucune preuve d'exécution ou de persistance réelle, aucun lecteur/runtime testé. Durée de bandeau encore proposée ; mise en œuvre et preuve de reprise/régularisation à traiter en réalisation.
+
+**Gate :** UX-04 V1.2 VALIDÉE en conception UX nominale et protections ciblées ; V1.2-b1 préservée. UX-05 — Modifier une réservation peut être engagé sur le socle commun conformément à AF-01/CA-37. UX-02 V1.2-b5, R2/R5 et autres réserves inchangées ; cycle 04 ouvert, aucun READY ni arbitrage Karim.
