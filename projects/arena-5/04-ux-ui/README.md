@@ -1,6 +1,8 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.2 · VALIDÉ SOUS RÉSERVE (trop-perçu) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle suspendu, non clôturé
+[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V1.2 · VALIDÉ SOUS RÉSERVE (trop-perçu) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle global suspendu, non clôturé · INC-01 ciblé validé avec réserves
+
+**Reprise ciblée INC-01 :** [lot UX/UI V1.0](INC-01.md) — décision Aibō « ok go » après couverture 5/5 US, 17 états et 68 frames Figma. Lot de conception ciblé clôturé avec réserves, sans clôture globale du cycle 04 ni preuve runtime.
 
 ## Objectif du cycle
 
@@ -653,3 +655,8 @@ Snapshot Figma `2438812160192571401` : 12 frames éditables (6 par thème), 24 t
 | Non couverts / transverses | — | Annulation, blocage/déblocage, fiches clients, historique, paramétrage, connexion et accès client autonome ; R2/R5, mobile, harmonisation, bandeau durée et notifications |
 
 **Gate :** pas de blocage identifié pour **engager le cadrage d'architecture** du socle commun et du planning en lecture. Les réserves propres à un parcours bloquent sa réalisation si elles affectent le contrat, le design ou la règle métier ; ne pas prétendre qu'elles sont toutes levées. Le cycle 06 Architecture technique peut s'ouvrir avant une couverture UX exhaustive. Préparer le backlog cycle 05, les contrôles d'architecture/DevOps/sécurité pertinents et le contrat visuel avant chaque delivery ; les cycles d'exécution gardent leurs propres gates. Aucun nouveau choix de stack, persistance, hébergement, code, PR, merge ou modification de méthode autorisé.
+
+
+## DUX-02 · INC-01 UX/UI V1.0 VALIDÉE AVEC RÉSERVES — couverture ciblée
+
+30 décembre 2026 (Europe/Paris) : Aibō valide en bloc les deux EPICs du backlog INC-01 sur présentation des 68 frames et réserves (« ok go »). Voir [contrat de référence et inventaire par US/frame](INC-01.md). Les réserves de DUX-01 restent applicables aux autres lots ; pour INC-01, les maquettes connexion/récupération/déconnexion, mobile et états de lecture/navigation sont couvertes. Contrat visuel détaillé et comparaison runtime restent des gates avant code et validation ; aucune preuve de fonctionnalité ni DESIGN READY global. Prochain cycle : 07 local AP-01, qualification seule avant mandat distinct.
