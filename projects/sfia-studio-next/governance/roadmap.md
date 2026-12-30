@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 29/12/2026 — E3-R01 correctif identité GitHub livré
+## Checkpoint courant sur branche candidate — 30/12/2026 — acceptation Morris E3 et intégration autorisée
+
+**E3 ACCEPTED BY MORRIS. E3 INTEGRATION AUTHORIZED. E3 NOT YET MERGED.** Première recette KO, correctif E3-R01 livré, recette corrective PASS. Morris : « c'est carré on valide ». Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`. Recette REAL utilisateur sur un compte, non automatisée. TWO-ACCOUNT REAL QUALIFICATION NOT RUN, portée vers E4. [PV](../validation-qualite/recettes/recette-e3-identite-20261229.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E4 NOT STARTED. E4-CONFIG NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+
+## Checkpoint précédent sur branche candidate — 29/12/2026 — E3-R01 correctif identité GitHub livré
 
 **E3-R01 CORRECTIVE CANDIDATE DELIVERED. E3 MORRIS TARGETED REAL RECETTE PENDING. E3 NOT ACCEPTED. E3 NOT MERGED.** Première recette Morris KO : rail et bandeau `Compte GitHub` / `?` après réauthentification. Cause : Better Auth 1.7.16 ignore `githubLogin` marqué `input: false` lors du mapping OAuth. Correctif : capture attestée à la création de session. Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`, schéma 036. DEV build `8GMNVZ0uiZHB0luZeTsDL`. RECETTE build `5cmuWvh7hVo1RDR5yBkbS`, worktree `sfia-wt-recette-aa609affb`. REAL OAuth post-correctif pending. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. [As-built](../architecture-technique/e3-identite-github-as-built.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E4 NOT STARTED. E4-CONFIG NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO PR FOR E3. NO MERGE FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
 

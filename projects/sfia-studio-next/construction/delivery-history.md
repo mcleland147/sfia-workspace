@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 29/12/2026 — E3-R01 correctif identité GitHub livré DEV et RECETTE
+## ÉTAT COURANT — 30/12/2026 — acceptation Morris E3 et intégration autorisée
+
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED BY MORRIS. E3 INTEGRATION AUTHORIZED. E3 NOT YET MERGED. Première recette KO, correctif E3-R01, recette corrective PASS. Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`. Recette REAL utilisateur sur un compte. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. PV `validation-qualite/recettes/recette-e3-identite-20261229.md`. E4 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 29/12/2026 — E3-R01 correctif identité GitHub livré DEV et RECETTE
 
 E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 NOT ACCEPTED. E3 NOT MERGED. Première recette Morris KO. Cause : Better Auth 1.7.16 n'écrit pas `githubLogin` lorsque le champ est `input: false`. Correctif livré : capture attestée à la création de session. Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`. DEV build `8GMNVZ0uiZHB0luZeTsDL`. RECETTE build `5cmuWvh7hVo1RDR5yBkbS`, worktree `sfia-wt-recette-aa609affb`. Schéma 036. Recette REAL ciblée pending. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. NO PR FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

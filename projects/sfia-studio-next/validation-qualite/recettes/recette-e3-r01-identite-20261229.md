@@ -1,17 +1,15 @@
 # Recette ciblée Morris — E3-R01
 
-Première recette E3 : KO. Candidat correctif livré DEV et RECETTE. E3 NOT ACCEPTED.
+Première recette E3 : KO.
+Correctif livré DEV et RECETTE.
+Recette corrective Morris du 29/12/2026 : PASS.
+Décision : « c'est carré on valide ».
+GO d'intégration accordé.
 
-## Contrôle REAL à exécuter
+Les captures Morris montrent le login `mcleland147`, l'avatar GitHub, le Portefeuille, Intégrations, le rail Projet, le patrimoine, le rôle PILOTE et l'intégration GitHub existante.
 
-1. Ouvrir RECETTE `http://127.0.0.1:3200`.
-2. Se réauthentifier avec GitHub. Une session déjà ouverte ne suffit pas : la capture a lieu à la création de session.
-3. Vérifier le login GitHub réel et l'avatar, ou l'initiale, dans le rail Portefeuille, le rail Projet et le bandeau.
-4. Vérifier que `Pilote` reste le rôle métier dans le fil et le Journal.
-5. Vérifier que Intégrations D9 reste distinct de l'identité Studio.
-
-Preuve non sensible après réauthentification : le rail ne doit plus afficher `Compte GitHub` / `?` si GitHub a fourni un login.
-
-## Second compte
-
+Cette preuve est une recette REAL utilisateur sur un compte. Elle n'est pas automatisée.
 TWO-ACCOUNT REAL QUALIFICATION NOT RUN.
+
+Le PV consolidé est [recette-e3-identite-20261229.md](recette-e3-identite-20261229.md).
+E3 ACCEPTED BY MORRIS. E3 INTEGRATION AUTHORIZED. E3 NOT YET MERGED AT THIS CHECKPOINT.

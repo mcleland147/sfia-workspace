@@ -1,52 +1,27 @@
 # E3 — Identité utilisateur GitHub as-built
 
-Date : 29/12/2026. Statut : E3-R01 CORRECTIVE CANDIDATE DELIVERED — MORRIS TARGETED REAL RECETTE PENDING — NOT ACCEPTED — NOT MERGED.
-Candidat de construction `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`.
+Date : 30/12/2026. Statut : E3 ACCEPTED BY MORRIS — INTEGRATION AUTHORIZED — NOT YET MERGED AT THIS CHECKPOINT.
+Candidat de construction accepté `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`.
 Schéma 036. NO RELEASE.
 
 ## Première recette Morris — KO
 
-Après déconnexion, reconnexion, réauthentification GitHub et navigation privée, le rail et le bandeau affichaient `Compte GitHub` et `?`. La page Intégrations D9 montrait GitHub connecté. Cette connexion D9 n'est pas une preuve du profil OAuth D1.
-
-Constat RECETTE après cette recette, sans donnée personnelle : 4 users, 0 `github_login`, 2 images présentes, 2 comptes GitHub OAuth, sessions `github-oauth` actives.
+Le 29/12/2026, après déconnexion, reconnexion, réauthentification GitHub et navigation privée, le rail et le bandeau affichaient `Compte GitHub` et `?`. La page Intégrations D9 montrait GitHub connecté. Cette connexion D9 n'est pas une preuve du profil OAuth D1.
 
 ## Cause démontrée
 
-Better Auth 1.7.16 `parseAdditionalUserInputFromProviderProfile` ignore tout champ additionnel `input: false`.
+Better Auth 1.7.16 `parseAdditionalUserInputFromProviderProfile` ignore tout champ additionnel `input: false`. `mapProfileToUser` produisait `githubLogin`, mais le parseur OAuth renvoyait `{}`. `users.github_login` restait nul.
 
-`mapProfileToUser` produisait bien `githubLogin`, mais le parseur OAuth renvoyait `{}` à la création et à la réauthentification. `users.github_login` restait nul. `refreshGithubProfileFromAttestedAuth` relisait seulement la base, donc ne récupérait pas le profil fournisseur.
+## Correctif E3-R01 livré
 
-Effet secondaire : l'avatar n'était affiché que si `visualKind === github-login`. Une image déjà persistée restait masquée tant que le login manquait.
+À la création de session GitHub uniquement, le profil attesté est lu via le jeton OAuth serveur, l'identifiant numérique est vérifié, puis login et avatar sont persistés. Aucune permission Git supplémentaire. Aucun appel fournisseur à chaque navigation. PilotId conservé.
 
-Preuve exécutée sur la version verrouillée :
+## Recette corrective Morris — PASS
 
-- `input: false` → `{}`
-- `input: true` → `{ githubLogin: "octocat" }`
+Le 29/12/2026, Morris a déclaré « c'est carré on valide » et a autorisé l'intégration. Les captures Morris montrent le login `mcleland147`, l'avatar GitHub, une identité cohérente dans le Portefeuille, les paramètres Intégrations et le rail Projet, le patrimoine existant, le rôle métier PILOTE dans la conversation, et l'intégration GitHub existante toujours accessible.
 
-## Correctif
-
-`githubLogin` reste `input: false` pour interdire une écriture client.
-
-À la création de session GitHub uniquement, `refreshGithubProfileFromAttestedAuth` :
-
-1. vérifie le compte GitHub numérique et le PilotId ;
-2. lit le jeton OAuth serveur déjà stocké ;
-3. appelle `GET https://api.github.com/user` ;
-4. refuse un identifiant numérique divergent ;
-5. persiste le login et l'avatar attestés.
-
-Aucun appel fournisseur à chaque navigation. Aucun login déduit d'un e-mail, d'un dépôt ou de D9. Aucune nouvelle migration.
-
-L'avatar s'affiche dès qu'une URL https valide est disponible, hors mode test. Le profil se recharge au focus et au retour de visibilité, et disparaît si `/api/session/profile` refuse la session.
-
-## Preuves de ce cycle
-
-DETERMINISTIC PROVEN : parseur Better Auth, sanitisation, fallback, mode test.
-POSTGRESQL PROVEN : capture attestée mockée, même PilotId, conflit refusé.
-BROWSER PROVEN : CI login serveur projeté puis session perdue ; DEV mode test distinct.
-REAL BOUNDARY PROVEN : non exécuté après correctif. Réservé à Morris.
-TWO-ACCOUNT REAL QUALIFICATION NOT RUN.
+Cette recette est une preuve REAL utilisateur sur un compte, acceptée par Morris. Elle n'est pas une campagne automatisée. TWO-ACCOUNT REAL QUALIFICATION NOT RUN.
 
 ## Réserves
 
-Cookies same-host. Recette REAL Morris pending. Second compte REAL ouvert. Les sessions RECETTE déjà ouvertes ne recapturent le profil qu'à la prochaine authentification GitHub.
+TWO-ACCOUNT REAL QUALIFICATION NOT RUN. Isolation multi-compte portée vers E4. Cookies same-host. Timeout du nouvel appel fournisseur de profil à examiner plus tard, sans modification dans ce cycle. 14 échecs unitaires historiques hors CI. Réserves E1, E2 et ML5.
