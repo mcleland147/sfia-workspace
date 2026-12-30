@@ -1,6 +1,6 @@
 # Arena Five · Architecture technique
 
-[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.2 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (qualification de l'arbitrage structurant AT-02, aucun choix acté)
+[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.3 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (validation ciblée AT-02, architecture globale non validée)
 
 ## 1. Intention et limites
 
@@ -62,16 +62,16 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 | B · Interface et backend géré distincts (approche low-code / services managés candidate) | Réduction du travail d'exploitation et facilité de démarrage si les capacités couvrent le besoin | Coûts récurrents, limites transactionnelles d'occupation, contrôle d'accès, dépendance fournisseur et réversibilité à vérifier |
 | C · Services autonomes distribués par domaine | Déploiement indépendant si besoin avéré à terme | Trop de contrats réseau, infrastructure et coordination pour trois terrains et une petite structure ; aucun besoin justifiant cette complexité |
 
-**Recommandation provisoire : A ou B seulement après vérification des contraintes concrètes ; préférence de principe pour un découpage modulaire dans une seule solution, sans microservices.** Aucun choix structurant pris. Comparer les coûts initiaux/récurrents, atomicité, sécurité, réversibilité, compétences, délai et maintenance ; soumettre au pilote et au gate Morris compétent selon mandat. Choix de pile/persistance/auth/intégration structurante → ADR (profil Critical justifié lors de l'arbitrage effectivement structurant), pas de sélection implicite à cette étape.
+**Historique du cadrage V0.1 :** recommandation initiale A ou B après vérification, sans microservices. L'affinement V0.2 a comparé deux variantes T1/T2 avec les mêmes critères ; décision ciblée du pilote dans ADR-001 V1.0 ci-dessous.
 
-**V0.2 — Affinement AT-02 :** [ADR-001 V0.1](adr/adr-001-socle-technique.md) compare deux variantes de l'application modulaire : T1 Next.js + PostgreSQL indépendant + Better Auth, T2 Next.js + Supabase (PostgreSQL/Auth managés). T2 recommandée pour la charge d'exploitation, sous réserve de coût, intégrité, sécurité et réversibilité. Les deux utilisent une persistance transactionnelle commune ; l'option T2 n'implique pas un deuxième backend métier. Aucun arbitrage pris. Les options T1/T2 ne désignent pas les offres commerciales A/B.
+**V0.2 puis V0.3 — Affinement et arbitrage AT-02 :** [ADR-001 V1.0](adr/adr-001-socle-technique.md) compare deux variantes de l'application modulaire : T1 Next.js + PostgreSQL indépendant + Better Auth, T2 Next.js + Supabase (PostgreSQL/Auth managés). T2 validée par Aibō comme socle de travail le 30 décembre 2026, sous réserve de qualification des coûts, garanties d'intégrité, sécurité et réversibilité avant exécution. Les deux utilisent une persistance transactionnelle commune ; l'option T2 n'implique pas un deuxième backend métier. Aucune autre décision technique prise. Les options T1/T2 ne désignent pas les offres commerciales A/B.
 
 ### Registre léger des décisions candidates
 
 | ID | État | Objet | Gate / preuve attendue |
 |---|---|---|---|
 | AT-01 | PROPOSÉ | Découpage logique par les trois domaines existants et fonctions transverses ; fiches écran | Revue Aibō, invariants et correspondance AF-01, pas de décision de déploiement |
-| AT-02 | PROPOSÉ — À ARBITRER | [ADR-001 V0.1 — socle technique](adr/adr-001-socle-technique.md) : options T1/T2, recommandation T2 (Next.js + Supabase) | Choix explicite du pilote pour l’exercice, gates compétents, contrôles concurrence/droits et réversibilité ; ni stack ni hébergement validés |
+| AT-02 | VALIDÉ — socle de travail uniquement | [ADR-001 V1.0 — socle technique](adr/adr-001-socle-technique.md) : T2 Next.js/TypeScript + Supabase (PostgreSQL/Auth) | Décision Aibō ; détail persistance/auth/droits, coûts, contrôle concurrence, hébergement, et gates d'exécution restent ouverts |
 | AT-03 | PROPOSÉ | Première capacité planning en lecture, puis détail et création | Revue du périmètre, backlog/critères et contrat visuel ; gate delivery distinct |
 | AT-04 | À ARBITRER | Cible de déploiement/support et services externes | Coûts, responsabilité et sécurité ; aucune activation réelle avant GO |
 | AT-05 | RÉSERVE | R2/R5 et traitement trop-perçu | Arbitrage Karim ; ne bloquent pas le cadrage planning lecture, bloquent les règles dépendantes |
@@ -106,9 +106,9 @@ Pour chaque incrément : **cadrage du parcours → contrat UX ciblé → archite
 
 ## 6. Qualification et garde-fous
 
-Cycle 06, V0.1 profil Standard (premier jet logique) ; V0.2 profil Critical motivé par la qualification de l'arbitrage structurant AT-02 (stack, persistance, auth), sans acte irréversible. L'ADR explicite les gates applicables. Blocs : architecture applicative et données logiques, dépendances/risques, design coverage et sécurité de principe ; DevOps/QA réels, code, tests, migration, choix stack/persistence/auth et intégrations externes non engagés. Aucun prompt Cursor dans ce cycle. Projet d'exercice, pas de chantier Studio : pre-check convergence Studio N/A.
+Cycle 06, V0.1 profil Standard (premier jet logique) ; V0.2 profil Critical motivé par la qualification de l'arbitrage structurant AT-02 (stack, persistance, auth), sans acte irréversible. L'ADR explicite les gates applicables. Blocs : architecture applicative et données logiques, dépendances/risques, design coverage et sécurité de principe ; DevOps/QA réels, code, tests, migration, décision détaillée de persistance/auth et intégrations externes non engagées. Aucun prompt Cursor dans ce cycle. Projet d'exercice, pas de chantier Studio : pre-check convergence Studio N/A.
 
-**Gate actuel : V0.2 PROPOSÉE / architecture non clôturée, NEEDS ARBITRATION sur AT-02/04 avant delivery.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
+**Gate actuel : V0.3 PROPOSÉE / architecture non clôturée, AT-02 socle de travail VALIDÉ, modèle de données et AT-04 à qualifier.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
 
 Review pack exercice : journal + contenus complets/diff GitHub, validation de la branche `docs/arena-5` uniquement. Fichiers autorisés : index, journal, dossier `05-technical-architecture/` ; autres projets, main, méthode, chemins protégés, PR/merge et code exclus. Technique Cursor : mandat séparé, repo/ref/base et état local à vérifier avant prompt canonique ; pas de code sur branche de documentation. Le référentiel officiel reste lecture seule.
 

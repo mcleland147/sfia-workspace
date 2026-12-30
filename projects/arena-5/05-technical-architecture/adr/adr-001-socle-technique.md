@@ -1,8 +1,8 @@
 # ADR-001 — Socle technique commun
 
-[Architecture technique](../README.md) · Cycle 06 · **V0.1 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · AT-02 · Profil Critical motivé : stack, persistance et sécurité structurantes.
+[Architecture technique](../README.md) · Cycle 06 · **V1.0 VALIDÉE (socle de travail de l'exercice)** · 30 décembre 2026 (Europe/Paris) · AT-02 · Profil Critical motivé : stack, persistance et sécurité structurantes.
 
-**Décision : non prise.** Le GO d'Aibō autorise l'étude et la publication du jet, pas la sélection des technologies ni une exécution. Gate humain explicite pour l'architecture d'exercice (Aibō), Morris pour tout choix/acte structurant nécessitant son mandat sur dépôt partagé ; aucun choix pour la méthode ou Studio.
+**Décision Aibō — 30 décembre 2026 : « je valide go ». T2 VALIDÉE comme socle de travail d'Arena Five : Next.js + TypeScript, PostgreSQL/Auth via Supabase, services métier serveur dans une seule application.** Portée : choix de la base de travail et autorisation d'étudier le modèle de données ; pas de validation globale de l'architecture, d'hébergement, de schéma physique, de configuration Auth/droits, de souscription, de code ni de déploiement. Morris conserve les gates pour les actes structurants sur dépôt partagé et la méthode officielle ; aucun choix pour Studio. [Jet V0.1](https://github.com/mcleland147/sfia-workspace/commit/1edb9d8fbd2f5a4d7c85cb076c1fdfdf861f27dc) préservé.
 
 ## Contexte
 
@@ -25,7 +25,7 @@ Les variantes T1/T2 affinent A/B techniques de la vue V0.1 (et ne sont pas des o
 
 La séparation en microservices n'apporte pas de valeur démontrée. Le low-code reste un outil possible pour fonctions périphériques, mais pour l'occupation concurrente, privilégier la garantie transactionnelle explicite au cœur métier. Aucun jugement général sur les capacités d'autres outils. Pas de n8n ajouté pour les opérations synchrones de réservation.
 
-## Recommandation — T2, soumise à arbitrage
+## Décision de socle — T2, validée par Aibō
 
 Next.js + TypeScript : **interface et serveur applicatif dans un même projet de code**, organisée en modules Planning/Réservations, Identité des réservataires, Paiements ; transverses Auth/Droits, Historique, Notifications. Supabase : **base PostgreSQL commune et service d'identification**, pas un deuxième moteur métier. L'hôte de l'application, les versions exactes, la bibliothèque UI, la stratégie d'accès SQL/migrations, l'auth détaillée et les services externes restent à qualifier.
 
@@ -68,14 +68,14 @@ Schéma de responsabilités, pas de flux d'API définitif. Auth atteste l'identi
 
 INC-01 reste une proposition de consultation du planning journalier avec données fictives et comptes internes. Prouver accès staff, refus non autorisé, rendu des disponibilités/états, changement de date/clair-sombre, erreur de lecture et conformité UX. Avant première création/déplacement/blocage : 2 requêtes concurrentes sur même créneau → une seule réussit ; réservation multi-heures → aucune allocation partielle ; déplacement concurrent → réservation initiale conservée si échec ; permissions et traçabilité vérifiées. Avant encaissement : idempotence, solde exact, aucune écriture dupliquée. Les preuves sont attendues, pas obtenues.
 
-Restent : arbitrage T1/T2, modèle de données et contrat d'accès minimal, détails Auth et autorisations, stratégie environnement/recette, coût et hébergement (AT-04), backlog/critères du premier incrément et GO delivery séparé. R2/R5, politique de trop-perçu et UX non finalisées sont conservées. Aucune activation externe, code, migration ou application réelle.
+Restent : modèle de données et contrat d'accès minimal, détails Auth et autorisations, stratégie environnement/recette, coût et hébergement (AT-04), backlog/critères du premier incrément et GO delivery séparé. R2/R5, politique de trop-perçu et UX non finalisées sont conservées. Aucune activation externe, code, migration ou application réelle.
 
 ## Qualification SFIA et références
 
-Cycle 06, profil Critical sur l'arbitrage structurant, phase documentaire de qualification uniquement. Blocs : options applicatives, persistance, Auth/droits, NFR, conséquences QA, coût et risques ; aucun contrat d'exécution ou prompt Cursor. Gate : Aibō choisit la base de travail de l'exercice ; autorité compétente tranche avant figement/exécution. Stop si divergence HEAD, changement de règle source, extension de périmètre ou risque non qualifié. Verdict : **PROPOSÉ / NEEDS ARBITRATION**. Revue : ADR complet, registre/index/journal et diff GitHub ; seul `projects/arena-5/` sur `docs/arena-5` autorisé. Main/méthode/autres projets protégés. Studio N/A.
+Cycle 06, profil Critical sur l'arbitrage structurant, phase documentaire de qualification uniquement. Blocs : options applicatives, persistance, Auth/droits, NFR, conséquences QA, coût et risques ; aucun contrat d'exécution ou prompt Cursor. Gate : Aibō a choisi T2 comme base de travail de l'exercice ; l'autorité compétente tranche les décisions techniques complémentaires et autorise séparément les actes d'exécution structurants. Stop si divergence HEAD, changement de règle source, extension de périmètre ou risque non qualifié. Verdict : **VALIDÉ (socle de travail uniquement) / architecture et delivery NON READY**. Revue : ADR complet, registre/index/journal et diff GitHub ; seul `projects/arena-5/` sur `docs/arena-5` autorisé. Main/méthode/autres projets protégés. Studio N/A.
 
 Sources projet : [architecture V0.1](../README.md), [AF](../../03-architecture-fonctionnelle/README.md), [conception](../../02-conception-fonctionnelle/Arena-Five-Conception-fonctionnelle-v0.2.md), [UX](../../04-ux-ui/README.md), [cadrage](../../01-cadrage/cadrage.md), [journal](../../decisions.md). Reprise HEAD `5aa7fea9f5688ef634e67519f0efcc8b871cfdd0`, méthode main `c3f8895804ab0df784f16fe27775430e6e675355`. Template canonique et routage cycle 06, Engineering Principles, Architecture Standards, Rules and Guardrails, standard ADR light candidat (non promu) consultés.
 
 Sources techniques officielles consultées le 30/12/2026 : [Next.js — App Router](https://nextjs.org/docs/app), [Next.js — serveur applicatif](https://nextjs.org/docs/app/guides/backend-for-frontend), [Better Auth — e-mail/mot de passe](https://better-auth.com/docs/authentication/email-password), [Supabase — SSR et Auth](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [Auth par mot de passe](https://supabase.com/docs/guides/auth/passwords), [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security), [sauvegarde/restauration](https://supabase.com/docs/guides/platform/backups), [tarifs](https://supabase.com/pricing). Sources de capacités, non preuves d'implémentation ni de prix contractuel.
 
-V0.1 : premier jet de comparaison, aucune version validée de l'ADR.
+V0.1 : premier jet comparatif préservé par le commit 1edb9d8fbd2f5a4d7c85cb076c1fdfdf861f27dc. V1.0 : première validation explicite du socle T2, portée et réserves indiquées ci-dessus. T1 non retenue pour Arena Five, sans jugement général.
