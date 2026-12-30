@@ -1,6 +1,6 @@
 # Arena Five · Architecture technique
 
-[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.9 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (validation ciblée C1 (AT-08), architecture entière non validée)
+[Projet](../README.md) · Cycle 06 (template §4.1) · **V0.10 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Profil Critical (balayage groupé G01–G11 proposé, architecture entière non validée)
 
 ## 1. Intention et limites
 
@@ -66,6 +66,10 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 
 **V0.2 puis V0.3 — Affinement et arbitrage AT-02 :** [ADR-001 V1.0](adr/adr-001-socle-technique.md) compare deux variantes de l'application modulaire : T1 Next.js + PostgreSQL indépendant + Better Auth, T2 Next.js + Supabase (PostgreSQL/Auth managés). T2 validée par Aibō comme socle de travail le 30 décembre 2026, sous réserve de qualification des coûts, garanties d'intégrité, sécurité et réversibilité avant exécution. Les deux utilisent une persistance transactionnelle commune ; l'option T2 n'implique pas un deuxième backend métier. Aucune autre décision technique prise. Les options T1/T2 ne désignent pas les offres commerciales A/B.
 
+### Revue groupée du cycle
+
+À la demande d'Aibō, [grille consolidée G01–G11 V0.1](arbitrages-cycle-06.md) : orientations à arbitrer ensemble, réserves Karim et lots différés, contrat PL-01 candidat, gates. Aucun choix nouveau acté. Identifiants AT conservés.
+
 ### Registre léger des décisions candidates
 
 | ID | État | Objet | Gate / preuve attendue |
@@ -84,7 +88,8 @@ Exigences non fonctionnelles à préciser : cohérence multi-utilisateur (pas de
 ```text
 05-technical-architecture/
   README.md                 # vue globale + registre des décisions candidates
-  modele-donnees.md         # premier jet logique du modèle planning et invariants
+  arbitrages-cycle-06.md    # grille groupée G01–G11 proposée
+  modele-donnees.md         # principe D2 validé, modèle logique et invariants
   adr/
     adr-001-socle-technique.md # socle de travail validé
     adr-002-authentification-habilitations.md # C1 validée, contrôles proposés
@@ -114,7 +119,7 @@ Pour chaque incrément : **cadrage du parcours → contrat UX ciblé → archite
 
 Cycle 06, V0.1 profil Standard (premier jet logique) ; V0.2 profil Critical motivé par la qualification de l'arbitrage structurant AT-02 (stack, persistance, auth), sans acte irréversible. L'ADR explicite les gates applicables. Blocs : architecture applicative et données logiques, dépendances/risques, design coverage et sécurité de principe ; DevOps/QA réels, code, tests, migration, décision détaillée de persistance/auth et intégrations externes non engagées. Aucun prompt Cursor dans ce cycle. Projet d'exercice, pas de chantier Studio : pre-check convergence Studio N/A.
 
-**Gate actuel : V0.9 PROPOSÉE / architecture non clôturée, AT-02, AT-06, AT-07 et AT-08 (C1 seulement) VALIDÉS dans leur portée ; autres dispositions Auth/droits, AT-01/03/04 et persistance/contrat de parcours à qualifier.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
+**Gate actuel : V0.10 PROPOSÉE / architecture non clôturée ; AT-02, AT-06, AT-07 et AT-08 (C1 seulement) VALIDÉS dans leur portée ; grille G01–G11 V0.1 PROPOSÉE pour le balayage des choix restants.** Aucun TECHNICAL ARCHITECTURE COMPLETE ni DELIVERY READY. Conditions : revue Aibō du découpage ; décisions techniques argumentées et approuvées par l'autorité compétente, périmètre du premier lot, données/droits/contrats et backlog, contrat visuel Figma, preuves de sortie et garde-fous de réalisation. Stop si divergence Git, changement de règle source, extension de périmètre ou risque structurant non qualifié.
 
 Review pack exercice : journal + contenus complets/diff GitHub, validation de la branche `docs/arena-5` uniquement. Fichiers autorisés : index, journal, dossier `05-technical-architecture/` ; autres projets, main, méthode, chemins protégés, PR/merge et code exclus. Technique Cursor : mandat séparé, repo/ref/base et état local à vérifier avant prompt canonique ; pas de code sur branche de documentation. Le référentiel officiel reste lecture seule.
 
