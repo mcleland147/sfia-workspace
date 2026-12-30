@@ -1,6 +1,6 @@
 # PL-01 · Planning journalier
 
-[Domaine Planning et réservations](../README.md) · [Architecture technique](../../../README.md) · **V0.6 PROPOSÉE** · Cycle 06 · 30 décembre 2026
+[Domaine Planning et réservations](../README.md) · [Architecture technique](../../../README.md) · **V0.7 PROPOSÉE** · Cycle 06 · 30 décembre 2026
 
 ## Périmètre du premier écran
 
@@ -49,7 +49,7 @@ sequenceDiagram
 
 **Contrat logique (socle ADR-001 V1.0 validé ; pas de route HTTP ni de schéma physique décidé) :**
 
-[Modèle de données V1.0](../../../modele-donnees.md) : principe D2 validé, heures affichables calculées depuis les horaires et registre d'occupations attribuées. Cette fiche reste en lecture seule et proposée ; ni le schéma physique ni les contrats détaillés ne sont validés. [ADR-002 V0.1](../../../adr/adr-002-authentification-habilitations.md) proposé : connexion nominative, session vérifiée et rôle/état actif contrôlés côté serveur avant lecture PL-01 ; aucune autorisation technique encore validée. Voir [dictionnaire Planning V1.0](../donnees-planning.md) (structure de travail validée, détails physiques ouverts) : lecture des cinq tables cœur, références vers les deux supports, aucun détail client/financier retourné.
+[Modèle de données V1.0](../../../modele-donnees.md) : principe D2 validé, heures affichables calculées depuis les horaires et registre d'occupations attribuées. Cette fiche reste en lecture seule et proposée ; ni le schéma physique ni les contrats détaillés ne sont validés. [ADR-002 V1.0](../../../adr/adr-002-authentification-habilitations.md) : C1 validée (e-mail et mot de passe individuels), session vérifiée et rôle/état actif contrôlés côté serveur proposés ; aucune autorisation technique encore validée. Voir [dictionnaire Planning V1.0](../donnees-planning.md) (structure de travail validée, détails physiques ouverts) : lecture des cinq tables cœur, références vers les deux supports, aucun détail client/financier retourné.
 
 - Entrée : date métier du centre, contexte de session ; le serveur/service est l'autorité d'accès. Fuseau du centre Europe/Paris proposé à confirmer dans le paramétrage, cohérent avec le contexte français simulé.
 - Lecture : terrains/configuration d'ouverture et données d'occupation/blocage de la journée ; dériver l'état des heures côté service, ne pas stocker une disponibilité concurrente dans le frontend. Fin à minuit associée correctement à la journée d'ouverture ; ouvertures et heures alignées selon conception §3.
