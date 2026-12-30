@@ -7,6 +7,11 @@ import {
 } from "@/domains/integrations/github-app-config";
 import { classifyUserInstallations } from "@/domains/integrations/github-app-user-oauth";
 import { schemaRevision } from "@/db/schema";
+import {
+  SETUP_REFRESH_FAILED,
+  noticeAfterIntegrationState,
+  shouldStartSetupRefresh,
+} from "@/components/integrations/integration-return";
 
 describe("E4 GitHub open integration CI", () => {
   it("binds schema 037 and isolated lane registrations", () => {
@@ -54,8 +59,35 @@ describe("E4 GitHub open integration CI", () => {
     );
     expect(panel).toContain("Connecter GitHub");
     expect(panel).toContain("Installer l&apos;application GitHub");
+    expect(panel).toContain("Actualiser les accès");
+    expect(panel).not.toContain("Plus tard");
+    expect(panel).toContain("/api/integrations/github/refresh");
     expect(panel).not.toContain("chantiers360");
     expect(panel).not.toMatch(/client_secret|BEGIN PRIVATE KEY|GITHUB_APP_CLIENT_SECRET/);
     expect(setup).not.toMatch(/client_secret|PRIVATE KEY/);
+  });
+
+  it("auto-refreshes setup returns once and drops obsolete installation notices", () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value);
+      },
+    };
+    expect(shouldStartSetupRefresh(true, storage)).toBe(true);
+    expect(shouldStartSetupRefresh(true, storage)).toBe(false);
+    expect(
+      noticeAfterIntegrationState({
+        message: "Autorisation reçue. Installez l'application GitHub sur votre compte ou une organisation, puis actualisez.",
+        status: "CONNECTED",
+      }),
+    ).toBeNull();
+    expect(
+      noticeAfterIntegrationState({
+        message: SETUP_REFRESH_FAILED,
+        status: "CONNECTED",
+      }),
+    ).toBe(SETUP_REFRESH_FAILED);
   });
 });

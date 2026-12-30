@@ -1,6 +1,10 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 30/12/2026 — acceptation Morris E3 et intégration autorisée
+## Checkpoint courant sur branche candidate — 30/12/2026 — candidat final DEV E4 et recette humaine REAL
+
+**E4 DEV FINAL CANDIDATE. TWO-ACCOUNT HUMAN REAL RECETTE DECLARED BY MORRIS. LOCAL SECOND-ACCOUNT PERSISTENCE NOT OBSERVED. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED.** Morris a déclaré PASS les essais REAL des deux comptes sur DEV. Les traces locales confirment le compte `mcleland147`, l'App `6460584` et l'installation `199302770`. Aucun utilisateur, session ou grant du second compte n'était persisté dans `sfia_next_dev` au contrôle. Finitions : retrait de `Plus tard`, messages de retour caducs, actualisation automatique après Setup URL. Transition RECETTE non autorisée. [PV](../validation-qualite/recettes/recette-e4-github-20261230.md). [As-built](../architecture-technique/e4-github-open-as-built.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+
+## Checkpoint précédent sur branche candidate — 30/12/2026 — acceptation Morris E3 et intégration autorisée
 
 **E3 ACCEPTED BY MORRIS. E3 INTEGRATION AUTHORIZED. E3 NOT YET MERGED.** Première recette KO, correctif E3-R01 livré, recette corrective PASS. Morris : « c'est carré on valide ». Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`. Recette REAL utilisateur sur un compte, non automatisée. TWO-ACCOUNT REAL QUALIFICATION NOT RUN, portée vers E4. [PV](../validation-qualite/recettes/recette-e3-identite-20261229.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E4 NOT STARTED. E4-CONFIG NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
 

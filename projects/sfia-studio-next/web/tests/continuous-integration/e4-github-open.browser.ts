@@ -16,4 +16,11 @@ test("shows the disconnected Integrations surface without a sandbox repository",
   await expect(page.getByTestId("repo-list-empty")).toBeVisible();
   await expect(page.getByTestId("integrations-panel")).not.toContainText("chantiers360");
   await expect(page.getByTestId("integrations-status-banner")).toContainText("GitHub n'est pas connecté");
+  await expect(page.getByTestId("integrations-panel")).not.toContainText("Plus tard");
+});
+
+test("redirects unauthenticated Integrations status to login without projecting repositories", async ({ page }) => {
+  await page.goto("/settings/integrations");
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByTestId("repo-list")).toHaveCount(0);
 });

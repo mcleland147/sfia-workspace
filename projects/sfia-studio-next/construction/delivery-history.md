@@ -1,4 +1,12 @@
-## ÉTAT COURANT — 30/12/2026 — construction E4 intégration GitHub ouverte
+## ÉTAT COURANT — 30/12/2026 — candidat final DEV E4 et recette humaine REAL
+
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. E4 DEV final candidate on `fix/next-ml5-consolidation-e4`. Recette humaine REAL deux comptes déclarée par Morris. Traces locales observées pour `mcleland147` / App `6460584` / installation `199302770`. Persistance locale du second compte NON OBSERVÉE. Finitions E4-R01/R02/R03. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED. RECETTE not switched. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. PV `validation-qualite/recettes/recette-e4-github-20261230.md`.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — activation configuration GitHub App DEV E4
+
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. E4 IMPLEMENTED on `fix/next-ml5-consolidation-e4` candidat `bdd1fede228103b3a105509a6a8d3db7001bfc04`. DEV App `sfia-studio-dev` App ID `6460584` configuration locale vérifiée. DEV redémarré. REAL QUALIFICATION PENDING. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. RECETTE not switched. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — construction E4 intégration GitHub ouverte
 
 E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. E4 CONSTRUCTION IN PROGRESS on `fix/next-ml5-consolidation-e4`. DEV App `sfia-studio-dev` App ID `6460584`. Schéma 037. RECETTE not switched. REAL DEV credentials pending Morris. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

@@ -74,6 +74,8 @@ describe("E4 open GitHub integration contracts", () => {
       "utf8",
     );
     expect(setup).toContain("installation_id is ignored");
+    expect(setup).toContain("/settings/integrations?setup=1");
+    expect(setup).toContain("/login");
     expect(setup).not.toContain("completeGitHubAuthorization");
     expect(callback).toContain("ignore scripted=1 and installation_id");
     expect(callback).toContain("installation_required");
