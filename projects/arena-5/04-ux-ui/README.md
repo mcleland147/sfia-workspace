@@ -1,6 +1,6 @@
 # Arena Five · UX/UI
 
-[Projet](../README.md) · Cycle 04 · Standard · **UX-04 V1.2 · VALIDÉ (encaissements et garde-fous) · 30 décembre 2026** · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
+[Projet](../README.md) · Cycle 04 · Standard · **UX-05 V0.1 · PROPOSÉ (modification nominale) · 30 décembre 2026** · UX-04 V1.2 VALIDÉ (encaissements et garde-fous) · UX-03 V1.0 VALIDÉ (consultation) · UX-01 V1.3 VALIDÉ (navigation) · UX-02 V1.2-b5 PROPOSÉ (compatibilité bandeau) · UX-02 V1.1 VALIDÉ (panneau, entrées et identification) · Cycle ouvert
 
 ## Objectif du cycle
 
@@ -498,3 +498,40 @@ Version Figma `2438784806600108839`, huit frames desktop éditables 1440 × 900,
 **Preuves :** [jet V1.2-b1](https://github.com/mcleland147/sfia-workspace/commit/158f7273ce547d13ae0d17937b335874ceafc4b0), snapshot Figma validé `2438814372083598284` (huit maquettes statiques inchangées). Critères proposés approuvés en conception uniquement ; aucune preuve d'exécution ou de persistance réelle, aucun lecteur/runtime testé. Durée de bandeau encore proposée ; mise en œuvre et preuve de reprise/régularisation à traiter en réalisation.
 
 **Gate :** UX-04 V1.2 VALIDÉE en conception UX nominale et protections ciblées ; V1.2-b1 préservée. UX-05 — Modifier une réservation peut être engagé sur le socle commun conformément à AF-01/CA-37. UX-02 V1.2-b5, R2/R5 et autres réserves inchangées ; cycle 04 ouvert, aucun READY ni arbitrage Karim.
+
+
+## UX-05 · V0.1 · PROPOSÉ — modifier une réservation (cas nominal)
+
+**Question :** comment déplacer une réservation depuis son détail sans perdre son contexte ni créer une nouvelle réservation ? Sources : conception §4, CA-06/12/22/23/37 ; architecture AF-01 V1.0 ; UX-03 V1.0 et UX-04 V1.2 validées. Le GO du pilote porte sur les garde-fous UX-04 et la progression, pas sur la validation d'UX-05.
+
+**Options :** A — même panneau latéral, prérempli, planning derrière ; B — page séparée. Recommandation A pour continuité, moindre navigation, réutilisation des composants et simplicité du centre. Pas de nouveau module.
+
+**Scénario fictif choisi par ChatGPT pour la revue :** AF-0007, Yanis, Terrain Pastore, vendredi 8 janvier 2027, 15 h–16 h → 16 h–17 h disponible, même date et durée 1 h, total 60 €, déjà encaissé 60 €, reste 0 €. Aucun acompte ou paiement supplémentaire dans ce cas ; modification à plus de 24 h. Ces données illustrent l'ergonomie, sans décision commerciale nouvelle.
+
+### Parcours proposé
+
+1. Depuis Planning et réservations, ouvrir le détail du créneau réservé puis Modifier la réservation. Conserver référence, réservataire, canal d'origine ; présenter le créneau actuel distinct du nouveau.
+2. Préremplir date, terrain, durée et heure. Ne proposer que les horaires compatibles avec le terrain et la durée, réservations/blocages exclus (l'occupation propre de la réservation ne crée pas de conflit avec elle-même si un décalage se chevauche). L'horaire initial reste affiché mais n'est pas proposé comme modification à l'identique. Enregistrer désactivé tant qu'aucun changement effectif valide. Le choix reste affiché à la réouverture du sélecteur.
+3. Choisir 16 h–17 h. Réafficher le nouveau total, déjà encaissé et reste à payer (60/60/0 €). Le bouton Enregistrer la modification devient disponible. Annuler ou fermer avant enregistrement ramène au détail initial ; aucune modification d'occupation ni paiement.
+4. À la confirmation effective (disponibilité et droits recontrôlés, aucun succès anticipé), déplacer la même réservation, libérer 15 h–16 h et réserver 16 h–17 h sans rupture ni double réservation. En cas d'échec ou d'incertitude, conserver/relire la réservation initiale selon l'état effectif ; pas de bandeau de succès sans preuve. Trace auteur/horodatage, ancienne et nouvelle plage et référence ; confirmation au client et rappels actualisés conformément aux règles existantes, après succès uniquement.
+5. Fermer automatiquement le panneau ; le planning reste sur la même journée, seuls les créneaux concernés changent. Bandeau temporaire « Réservation modifiée — Terrain Pastore · 16 h – 17 h », cinq secondes proposées comme UX-02 V1.2-b5 (durée non encore validée globalement).
+6. Réouvrir le nouveau créneau : même référence AF-0007, même client/canal, confirmé, nouveau créneau, 60 € réglés, reste à payer 0 €, sans action d'encaissement. Fermer revient au planning actualisé.
+
+### Maquettes Figma (desktop 1440 × 900)
+
+| État | Clair | Sombre |
+| --- | --- | --- |
+| Détail avant modification | [86:3888](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-3888) | [86:5329](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-5329) |
+| Formulaire prérempli | [86:4048](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-4048) | [86:5489](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-5489) |
+| Choix d'un horaire disponible | [86:4204](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-4204) | [86:5645](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-5645) |
+| Nouveau créneau sélectionné | [86:4360](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-4360) | [86:5801](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-5801) |
+| Réouverture du sélecteur (choix conservé) | [87:4420](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=87-4420) | [87:4645](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=87-4645) |
+| Planning et bandeau de succès | [86:4516](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-4516) | [86:5957](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-5957) |
+| Planning après bandeau | [86:4635](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-4635) | [86:6076](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-6076) |
+| Détail après déplacement | [86:4751](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-4751) | [86:6192](https://www.figma.com/design/fFLvo7qwCmagHQDD0EHojV?node-id=86-6192) |
+
+Version Figma `2438809042560646932` : 16 frames (8 par thème), Inter et composants/variables existants. Interactions nominales relues dans Figma : sélection, retour sans changement, confirmation, disparition du bandeau, réouverture du détail ; contrôle visuel des formulaires, liste, planning et détail, et vérification de conservation du choix au second affichage du sélecteur. Les frames antérieures sont préservées. Démonstrateur limité à 16 h–17 h ; autres horaires, date, terrain, durée et actions secondaires non interactifs dans ce segment. Pas de données ou de notifications réelles, pas de test runtime. Le segment commence au détail et n'est pas raccordé à l'ensemble des prototypes antérieurs.
+
+**Critères à éprouver en réalisation :** aucun changement avant succès ; refus du créneau devenu indisponible ; une seule réservation déplacée ; ancien créneau libre, nouveau réservé, paiements et référence conservés ; client informé après succès, trace exacte, cohérence à la réouverture. Ce jet ne démontre pas ces propriétés techniques. Les transitions multi-date/terrain/durée, changement de tarif ou de solde (écart/avoir/remboursement à qualifier selon règles), acompte R2/R5 si applicable, délai et dérogations, conflit, double soumission et résultat incertain seront revus séparément. R2/R5 restent à présenter à Karim. Aucune nouvelle règle métier, décision technique ou extension de périmètre.
+
+**Gate :** dernier jet UX-05 V0.1 PROPOSÉ, aucune version validée de ce parcours ; UX-04 V1.2 dernière brique précédente validée. Revue Aibō du déplacement nominal avant les autres cas. Cycle 04 ouvert, UX-02 V1.2-b5 et autres réserves inchangées. Aucun READY.
