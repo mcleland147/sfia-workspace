@@ -1,6 +1,6 @@
 # PL-01 · Planning journalier
 
-[Domaine Planning et réservations](../README.md) · [Architecture technique](../../../README.md) · **V0.1 PROPOSÉE** · Cycle 06 · 30 décembre 2026
+[Domaine Planning et réservations](../README.md) · [Architecture technique](../../../README.md) · **V0.2 PROPOSÉE** · Cycle 06 · 30 décembre 2026
 
 ## Périmètre du premier écran
 
@@ -47,7 +47,9 @@ sequenceDiagram
     end
 ```
 
-**Contrat logique (pas de route HTTP, framework ou schéma physique décidé) :**
+**Contrat logique (socle ADR-001 V1.0 validé ; pas de route HTTP ni de schéma physique décidé) :**
+
+[Modèle de données V0.1](../../../modele-donnees.md) proposé : D2 calcule les heures affichables à partir des horaires et utilise un registre d'occupations (à arbitrer). Cette fiche reste en lecture seule ; aucune validation implicite de l'ADR données.
 
 - Entrée : date métier du centre, contexte de session ; le serveur/service est l'autorité d'accès. Fuseau du centre Europe/Paris proposé à confirmer dans le paramétrage, cohérent avec le contexte français simulé.
 - Lecture : terrains/configuration d'ouverture et données d'occupation/blocage de la journée ; dériver l'état des heures côté service, ne pas stocker une disponibilité concurrente dans le frontend. Fin à minuit associée correctement à la journée d'ouverture ; ouvertures et heures alignées selon conception §3.
@@ -65,4 +67,4 @@ sequenceDiagram
 | PL-01-CA4 | Lecture sans écriture ; échec de lecture ne transforme pas un créneau inconnu en libre ; navigation rapide n'affiche pas une autre date comme actuelle |
 | PL-01-CA5 | Revue runtime des deux thèmes et de l'écran desktop contre les frames ; adaptation téléphone qualifiée, capture avant verdict visuel fort |
 
-**Dépendances et gates :** cadrage global AT-01/02/03, choix techniques/ADR et modèle minimal (terrain, horaires, occupation/blocage, rôles ; schéma définitif à arbitrer), accès sécurisé ou contrat de test explicitement isolé sans données réelles, backlog cycle 05, preuve d'environnement, contrat visuel et GO delivery cycle 08. Aucun code, preuve runtime, décision stack ni API finale ; QA cycle 09 future. Réserves UX-02, R2/R5 et remboursement n'empêchent pas ce cadrage de lecture. Les maquettes disponibles sont le contrat visuel de référence, non une preuve d'exécution. 
+**Dépendances et gates :** cadrage global AT-01/02/03, choix techniques/ADR et modèle minimal (terrain, horaires, occupation/blocage, rôles ; schéma définitif à arbitrer), accès sécurisé ou contrat de test explicitement isolé sans données réelles, backlog cycle 05, preuve d'environnement, contrat visuel et GO delivery cycle 08. Aucun code, preuve runtime, API finale ni validation du modèle ; QA cycle 09 future. Réserves UX-02, R2/R5 et remboursement n'empêchent pas ce cadrage de lecture. Les maquettes disponibles sont le contrat visuel de référence, non une preuve d'exécution. 
