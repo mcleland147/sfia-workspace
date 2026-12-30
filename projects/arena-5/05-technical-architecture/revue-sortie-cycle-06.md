@@ -1,6 +1,6 @@
-# Cycle 06 — Revue de sortie proposée
+# Cycle 06 — Revue de sortie validée avec réserves
 
-[Architecture technique](README.md) · **V0.1 PROPOSÉE** · 30 décembre 2026 (Europe/Paris) · Cycle 06 architecture technique · Profil Critical (décisions de persistance, Auth et droits structurantes), revue documentaire de l'exercice local AP-01.
+[Architecture technique](README.md) · **V1.0 VALIDÉE AVEC RÉSERVES** · 30 décembre 2026 (Europe/Paris) · Cycle 06 architecture technique · Profil Critical (décisions de persistance, Auth et droits structurantes), revue documentaire de l'exercice local AP-01.
 
 ## 1. Décision d'entrée et périmètre
 
@@ -56,8 +56,10 @@ L'ordre recommandé après accord de sortie : **cycle 05 backlog INC-01** à par
 
 ## 6. Verdict et décision attendue
 
-**Proposition de verdict cycle 06 : TECHNICAL ARCHITECTURE — COMPLETE WITH RESERVES (architecture de travail INC-01 et trajectoire globale, documentaire uniquement).** Les attendus composants, flux, dépendances, prérequis, contraintes, risques, scénarios et décisions sont couverts au niveau de conception proportionné. Les réserves sont localisées et ne nécessitent pas d'inventer une architecture de production. Aibō doit valider la revue de sortie et le passage au cycle suivant ; **cycle 06 reste ouvert jusqu'à cet accord**, pas de DELIVERY READY, DESIGN READY global, production, test passé ni autorisation de code. Une modification structurant les besoins ou le modèle impose une nouvelle qualification du cycle/ADR selon impact. 
+**Verdict cycle 06 validé : TECHNICAL ARCHITECTURE — COMPLETE WITH RESERVES (architecture de travail INC-01 et trajectoire globale, documentaire uniquement).** Les attendus composants, flux, dépendances, prérequis, contraintes, risques, scénarios et décisions sont couverts au niveau de conception proportionné. Les réserves sont localisées et ne nécessitent pas d'inventer une architecture de production. Après reprise du dossier courant sur GitHub, aucun arbitrage supplémentaire bloquant n'a été identifié au niveau de conception. L'accord conditionnel antérieur d'Aibō (« S'il n'y a pas de points supplémentaires à voir sur l'archi technique, je valide ») est applicable, avec sa demande de reprise et de passage à la prochaine étape. **Cycle 06 clôturé avec les réserves de la section 4 ; cycle 05 INC-01 est le cycle suivant.** Pas de DELIVERY READY, DESIGN READY global, production, test passé ni autorisation de code. Une modification structurant les besoins ou le modèle impose une nouvelle qualification du cycle/ADR selon impact. 
 
 Qualification SFIA : cycle 06 Critical, revue documentaire ; blocs architecture, données, Auth/sécurité, QA/NFR, UX, environnement et gates ; pas d'exécution. Périmètre index/journal/dossier architecture dans `projects/arena-5/` sur `docs/arena-5`, main, méthode et autres projets protégés. Stop divergence HEAD, élargissement non arbitré, nouvelles données réelles ou risque structurant non qualifié. Revue exercice via contenus/diff GitHub. Gates Morris restent applicables aux actes structurants sur dépôt partagé ; pas de modification Studio/méthode. Aucun mandat Cursor. Sources : HEAD `646b5f6761196d1be0d340058d9673df95b64c9e`, main `c3f8895804ab0df784f16fe27775430e6e675355`, template canonique §4.1/4.2, guide de routage §6.4, Architecture Standards, Engineering Principles, Repository Blueprint, Decision Engine, Rules and Guardrails, Delivery Pipeline, standard ADR candidat ; conception, AF, UX et décisions GitHub de l'exercice.
 
-V0.1 : premier jet de revue de sortie, soumis à Aibō.
+V0.1 : premier jet de revue de sortie, soumis à Aibō, préservé dans [le commit de référence](https://github.com/mcleland147/sfia-workspace/commit/b01d4a5d91cfc4d607202b910ecc9aa7920f2e1e).
+
+V1.0 : clôture documentaire avec réserves le 30 décembre 2026 (Europe/Paris), fondée sur le dossier GitHub relu à `b01d4a5d91cfc4d607202b910ecc9aa7920f2e1e` et la décision conditionnelle rappelée ci-dessus ; architecture de travail validée, ADR-003 et PL-01 conservés comme contrats proposés à confirmer avant réalisation. Aucun nouvel arbitrage G01–G11, aucun code. Voir journal et index projet.
