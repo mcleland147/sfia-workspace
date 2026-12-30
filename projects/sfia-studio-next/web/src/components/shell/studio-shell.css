@@ -80,6 +80,17 @@ html.studio-shell-lock body {
   gap: 0.65rem;
 }
 
+.studio-account-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.studio-account-mark {
+  flex-shrink: 0;
+}
+
 .studio-rail-settings-wrap {
   position: relative;
   margin-left: auto;

@@ -1,6 +1,22 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 29/12/2026 — acceptation Morris de l'Ensemble 2 et intégration autorisée
+## Checkpoint courant sur branche candidate — 30/12/2026 — acceptation Morris E3 et intégration autorisée
+
+**E3 ACCEPTED BY MORRIS. E3 INTEGRATION AUTHORIZED. E3 NOT YET MERGED.** Première recette KO, correctif E3-R01 livré, recette corrective PASS. Morris : « c'est carré on valide ». Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`. Recette REAL utilisateur sur un compte, non automatisée. TWO-ACCOUNT REAL QUALIFICATION NOT RUN, portée vers E4. [PV](../validation-qualite/recettes/recette-e3-identite-20261229.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E4 NOT STARTED. E4-CONFIG NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+
+## Checkpoint précédent sur branche candidate — 29/12/2026 — E3-R01 correctif identité GitHub livré
+
+**E3-R01 CORRECTIVE CANDIDATE DELIVERED. E3 MORRIS TARGETED REAL RECETTE PENDING. E3 NOT ACCEPTED. E3 NOT MERGED.** Première recette Morris KO : rail et bandeau `Compte GitHub` / `?` après réauthentification. Cause : Better Auth 1.7.16 ignore `githubLogin` marqué `input: false` lors du mapping OAuth. Correctif : capture attestée à la création de session. Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`, schéma 036. DEV build `8GMNVZ0uiZHB0luZeTsDL`. RECETTE build `5cmuWvh7hVo1RDR5yBkbS`, worktree `sfia-wt-recette-aa609affb`. REAL OAuth post-correctif pending. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. [As-built](../architecture-technique/e3-identite-github-as-built.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E4 NOT STARTED. E4-CONFIG NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO PR FOR E3. NO MERGE FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+
+## Checkpoint précédent sur branche candidate — 29/12/2026 — E3 identité GitHub livré DEV et RECETTE
+
+**E3 IMPLEMENTED. E3 MORRIS RECETTE PENDING. E3 NOT ACCEPTED. E3 NOT MERGED.** Candidat `d487ec9c920c498b6b2166173b8548a565ce0b3a`, arbre web `1880729eb598c7dae4752877329a3c12889cece7`, schéma 036. DEV build `MslmmPxbX11uEXQPGHNNC`. RECETTE build `g427jhaKpHRNyhEpkgxXz`, worktree `sfia-wt-recette-d487ec9c9`. Login GitHub attesté et avatar projetés dans le shell. PilotId et patrimoine conservés. REAL OAuth Morris pending. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. [As-built](../architecture-technique/e3-identite-github-as-built.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E4 NOT STARTED. E4-CONFIG NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO PR FOR E3. NO MERGE FOR E3. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+
+## Checkpoint précédent — 29/12/2026 — E2 intégré sur main
+
+**E2 ACCEPTED AND INTEGRATED.** PR #719 MERGED. `main@626cbc390805e5fafce6b93362d376c6ca82147d`. CI post-merge run `52608570975` SUCCESS. Arbre web E2 `af0a0e2d032d98444d6bbd0fef8cc7930858770d`. [PV consolidé](../validation-qualite/recettes/recette-e2-20261229.md).
+
+## Checkpoint précédent sur branche candidate — 29/12/2026 — acceptation Morris de l'Ensemble 2 et intégration autorisée
 
 **E2-A ACCEPTED BY MORRIS. E2-B ACCEPTED BY MORRIS. E2 FUNCTIONALLY ACCEPTED BY MORRIS. E2 INTEGRATION AUTHORIZED. E2 NOT YET MERGED.** [PV consolidé](../validation-qualite/recettes/recette-e2-20261229.md). Morris a accepté les finitions E2-A, y compris E2A-ZR01 et E2A-ZR02, le compositeur et la dictée E2-B, et les scénarios microphone M01 à M06 déclarés PASS. Candidat de construction E2-B `3388b578973f82f3a2182ca0e8ed0f87aa2c03fd`, arbre web `af0a0e2d032d98444d6bbd0fef8cc7930858770d`, HEAD avant consolidation documentaire `87a7c993e084171ef57c5e552400a2755beaef8e`. E2-A `850afe2b327ed955b2b9c10b654b8960fb5da88d` est ancêtre. RECETTE build `XHJAHUWlgYOFaTrjSfkJp`. La capture Morris de dictée naturelle de 38 secondes est une recette humaine déclarée, non une preuve automatisée. Réserves portées : cookies same-host, 14 échecs unitaires historiques, limites zoom extrême, corpus synthétique, noms propres et identifiants techniques, `delay` non ré-échoié. Le checkpoint E1 ci-dessous est historique : `origin/main` contient déjà le merge E1 PR #718. **E1 ACCEPTED AND INTEGRATED. E3 NOT STARTED. E4 NOT STARTED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
 

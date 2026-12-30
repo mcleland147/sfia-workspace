@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { newId } from "@/lib/ids";
 import { cookies } from "next/headers";
 import { ensurePilotForAuthUser } from "@/domains/identity/provision-pilot";
+import { sanitizeAvatarUrl, sanitizeGithubLogin } from "@/domains/identity/github-profile-visual";
 import { isDependencyFailure, StudioError } from "@/lib/http-errors";
 
 export type AuthMode = "github-oauth" | "dev-test-login" | "unknown";
@@ -15,6 +16,8 @@ export type StudioSession = {
   displayName: string;
   sessionId: string;
   authMode: AuthMode;
+  githubLogin: string | null;
+  avatarUrl: string | null;
 };
 
 /**
@@ -67,11 +70,23 @@ async function resolveBetterAuthStudioSession(): Promise<StudioSession | null> {
 
     const linked = await ensurePilotForAuthUser(result.user.id);
     const authMode = (sessionRow.authMode as AuthMode) || "github-oauth";
+    const profile = (
+      await db
+        .select({
+          githubLogin: users.githubLogin,
+          image: users.image,
+        })
+        .from(users)
+        .where(eq(users.id, result.user.id))
+        .limit(1)
+    )[0];
     return {
       pilotId: linked.pilotId,
       displayName: linked.displayName,
       sessionId: sessionRow.id,
       authMode: authMode === "dev-test-login" ? "dev-test-login" : "github-oauth",
+      githubLogin: sanitizeGithubLogin(profile?.githubLogin),
+      avatarUrl: sanitizeAvatarUrl(profile?.image),
     };
   } catch (e) {
     // Dependency/DB failures must not be silently converted into "no session".
@@ -135,6 +150,8 @@ export async function resolveDevAdapterSessionByToken(
     displayName: row.displayName,
     sessionId: row.sessionId,
     authMode: "dev-test-login",
+    githubLogin: null,
+    avatarUrl: null,
   };
 }
 

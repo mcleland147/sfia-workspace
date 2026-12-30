@@ -39,6 +39,7 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  githubLogin: text("github_login"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   pilotId: text("pilot_id").references(() => pilots.id),
@@ -1471,4 +1472,4 @@ export const importedSourceDeletions = pgTable("imported_source_deletions", {
 });
 
 /** Declarative expected revision. It does not observe a live database. */
-export const schemaRevision = "035_imported_source_continuity";
+export const schemaRevision = "036_github_login_profile";
