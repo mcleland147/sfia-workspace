@@ -61,13 +61,23 @@ export async function GET(req: Request) {
       );
     }
 
-    await completeGitHubAuthorization({
+    const completed = await completeGitHubAuthorization({
       pilotId: session.pilotId,
       state,
       studioSessionId: session.sessionId,
       code,
       requestHost: host,
     });
+    if (completed.status === "INSTALLATION_REQUIRED") {
+      return NextResponse.redirect(
+        new URL(`${returnPath}?connected=0&error=installation_required`, url.origin),
+      );
+    }
+    if (completed.status !== "CONNECTED") {
+      return NextResponse.redirect(
+        new URL(`${returnPath}?connected=0&error=access_denied`, url.origin),
+      );
+    }
     return NextResponse.redirect(new URL(`${returnPath}?connected=1`, url.origin));
   } catch (e) {
     if (isStudioError(e) && e.code === "NOT_CONFIGURED") {

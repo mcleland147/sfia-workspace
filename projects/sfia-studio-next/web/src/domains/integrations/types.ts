@@ -5,7 +5,8 @@ export type IntegrationStatus =
   | "ACCESS_REMOVED"
   | "REVOKED"
   | "EXPIRED"
-  | "REQUIRES_REAUTH";
+  | "REQUIRES_REAUTH"
+  | "INSTALLATION_REQUIRED";
 
 export type RepositoryStatus = "ACTIVE" | "REMOVED";
 

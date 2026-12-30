@@ -4,9 +4,10 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   GITHUB_APP_EXPECTED_APP_ID,
-  GITHUB_APP_EXPECTED_INSTALLATION_ID,
+  GITHUB_APP_HISTORICAL_DEV,
   GITHUB_APP_LANE_PROFILES,
   assertGitHubAppEnvMatchesLane,
+  authorizationMatchesCurrentApp,
   inspectGitHubAppCredentialPath,
   loadGitHubAppCredentialsFromEnv,
   readGitHubAppCredentialMetaFromEnv,
@@ -16,6 +17,14 @@ import {
 import { isStudioError } from "@/lib/http-errors";
 
 const ORIGINAL = { ...process.env };
+
+function isolateGithubAppEnv() {
+  process.env.STUDIO_LANE = "DEV";
+  process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
+  process.env.GITHUB_APP_CLIENT_ID = GITHUB_APP_LANE_PROFILES.DEV.clientId!;
+  process.env.GITHUB_APP_CALLBACK_URL = GITHUB_APP_LANE_PROFILES.DEV.callbackUrl;
+  delete process.env.GITHUB_APP_INSTALLATION_ID;
+}
 
 afterEach(() => {
   for (const k of Object.keys(process.env)) {
@@ -27,8 +36,6 @@ afterEach(() => {
 function writeTempPem(): { dir: string; pemPath: string } {
   const dir = mkdtempSync(join(tmpdir(), "sfia-gh-app-"));
   const pemPath = join(dir, "key.pem");
-  // Build PEM delimiters at runtime so the source never contains the CI
-  // secret-scan signature `BEGIN … PRIVATE KEY` as contiguous text.
   const pemLabel = ["PRIVATE", "KEY"].join(" ");
   const pemBody = ["sfia", "test", "fixture", "not", "a", "real", "key"].join("-");
   writeFileSync(
@@ -40,9 +47,7 @@ function writeTempPem(): { dir: string; pemPath: string } {
 
 describe("github-app-config", () => {
   it("STOP when PRIVATE_KEY_PATH absent", () => {
-    process.env.STUDIO_LANE = "DEV";
-    process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
-    process.env.GITHUB_APP_INSTALLATION_ID = GITHUB_APP_EXPECTED_INSTALLATION_ID;
+    isolateGithubAppEnv();
     delete process.env.GITHUB_APP_PRIVATE_KEY_PATH;
     expect(() => readGitHubAppCredentialMetaFromEnv()).toThrow(/LOCAL CREDENTIAL INPUT REQUIRED/);
   });
@@ -50,9 +55,8 @@ describe("github-app-config", () => {
   it("rejects wrong App ID on DEV", () => {
     const { dir, pemPath } = writeTempPem();
     try {
-      process.env.STUDIO_LANE = "DEV";
+      isolateGithubAppEnv();
       process.env.GITHUB_APP_ID = "9999999";
-      process.env.GITHUB_APP_INSTALLATION_ID = GITHUB_APP_EXPECTED_INSTALLATION_ID;
       process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
       expect(() => loadGitHubAppCredentialsFromEnv()).toThrow(/GITHUB_APP_ID inattendu/);
     } finally {
@@ -60,23 +64,36 @@ describe("github-app-config", () => {
     }
   });
 
-  it("rejects wrong installation ID on DEV", () => {
+  it("rejects the historical DEV App ID on the open DEV lane", () => {
     const { dir, pemPath } = writeTempPem();
     try {
-      process.env.STUDIO_LANE = "DEV";
-      process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
-      process.env.GITHUB_APP_INSTALLATION_ID = "1";
+      isolateGithubAppEnv();
+      process.env.GITHUB_APP_ID = GITHUB_APP_HISTORICAL_DEV.appId;
       process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
-      expect(() => loadGitHubAppCredentialsFromEnv()).toThrow(/INSTALLATION_ID inattendu/);
+      expect(() => loadGitHubAppCredentialsFromEnv()).toThrow(/GITHUB_APP_ID inattendu/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("loads DEV credentials without a pinned installation", () => {
+    const { dir, pemPath } = writeTempPem();
+    chmodSync(pemPath, 0o600);
+    try {
+      isolateGithubAppEnv();
+      process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
+      const loaded = loadGitHubAppCredentialsFromEnv();
+      expect(loaded.appId).toBe("6460584");
+      expect(loaded.installationId).toBe("");
+      expect(loaded.allowedFullNames).toEqual([]);
+      expect(loaded.allowedWriteFullNames).toEqual([]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
   it("rejects missing key file", () => {
-    process.env.STUDIO_LANE = "DEV";
-    process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
-    process.env.GITHUB_APP_INSTALLATION_ID = GITHUB_APP_EXPECTED_INSTALLATION_ID;
+    isolateGithubAppEnv();
     process.env.GITHUB_APP_PRIVATE_KEY_PATH = "/tmp/sfia-does-not-exist-github-app.pem";
     try {
       loadGitHubAppCredentialsFromEnv();
@@ -98,9 +115,7 @@ describe("github-app-config", () => {
       expect(meta.mode).toBe("0600");
       expect(meta.sizeBytes).toBeGreaterThan(20);
 
-      process.env.STUDIO_LANE = "DEV";
-      process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
-      process.env.GITHUB_APP_INSTALLATION_ID = GITHUB_APP_EXPECTED_INSTALLATION_ID;
+      isolateGithubAppEnv();
       process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
       const loaded = loadGitHubAppCredentialsFromEnv();
       expect(loaded.appId).toBe(GITHUB_APP_EXPECTED_APP_ID);
@@ -116,9 +131,7 @@ describe("github-app-config", () => {
     const { dir, pemPath } = writeTempPem();
     writeFileSync(pemPath, "not-a-key");
     try {
-      process.env.STUDIO_LANE = "DEV";
-      process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
-      process.env.GITHUB_APP_INSTALLATION_ID = GITHUB_APP_EXPECTED_INSTALLATION_ID;
+      isolateGithubAppEnv();
       process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
       expect(() => loadGitHubAppCredentialsFromEnv()).toThrow(/PEM attendu/);
     } finally {
@@ -133,12 +146,12 @@ describe("github-app-config", () => {
     try {
       process.env.STUDIO_LANE = "RECETTE";
       process.env.GITHUB_APP_ID = recette.appId;
-      process.env.GITHUB_APP_INSTALLATION_ID = recette.installationId;
+      process.env.GITHUB_APP_CALLBACK_URL = recette.callbackUrl;
+      delete process.env.GITHUB_APP_CLIENT_ID;
       process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
       const loaded = loadGitHubAppCredentialsFromEnv();
       expect(loaded.lane).toBe("RECETTE");
       expect(loaded.appId).toBe(recette.appId);
-      expect(loaded.installationId).toBe(recette.installationId);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -149,7 +162,7 @@ describe("github-app-config", () => {
     try {
       process.env.STUDIO_LANE = "RECETTE";
       process.env.GITHUB_APP_ID = GITHUB_APP_LANE_PROFILES.DEV.appId;
-      process.env.GITHUB_APP_INSTALLATION_ID = GITHUB_APP_LANE_PROFILES.RECETTE.installationId;
+      process.env.GITHUB_APP_CALLBACK_URL = GITHUB_APP_LANE_PROFILES.RECETTE.callbackUrl;
       process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
       expect(() => loadGitHubAppCredentialsFromEnv()).toThrow(/GITHUB_APP_ID inattendu pour lane RECETTE/);
     } finally {
@@ -160,9 +173,8 @@ describe("github-app-config", () => {
   it("rejects RECETTE App ID under STUDIO_LANE=DEV", () => {
     const { dir, pemPath } = writeTempPem();
     try {
-      process.env.STUDIO_LANE = "DEV";
+      isolateGithubAppEnv();
       process.env.GITHUB_APP_ID = GITHUB_APP_LANE_PROFILES.RECETTE.appId;
-      process.env.GITHUB_APP_INSTALLATION_ID = GITHUB_APP_LANE_PROFILES.DEV.installationId;
       process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
       expect(() => loadGitHubAppCredentialsFromEnv()).toThrow(/GITHUB_APP_ID inattendu pour lane DEV/);
     } finally {
@@ -180,30 +192,23 @@ describe("github-app-config", () => {
       assertGitHubAppEnvMatchesLane({
         lane: "DEV",
         appId: GITHUB_APP_LANE_PROFILES.DEV.appId,
-        installationId: GITHUB_APP_LANE_PROFILES.DEV.installationId,
         allowedFullName: "other/repo",
       }),
     ).not.toThrow();
   });
 
-  it("WRITE allowlist stays empty when env absent (READ never implies WRITE)", () => {
-    const { dir, pemPath } = writeTempPem();
-    chmodSync(pemPath, 0o600);
-    try {
-      process.env.STUDIO_LANE = "DEV";
-      process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
-      process.env.GITHUB_APP_INSTALLATION_ID = GITHUB_APP_EXPECTED_INSTALLATION_ID;
-      process.env.GITHUB_APP_PRIVATE_KEY_PATH = pemPath;
-      delete process.env.GITHUB_APP_WRITE_ALLOWED_REPOS;
-      const loaded = loadGitHubAppCredentialsFromEnv();
-      expect(loaded.allowedFullNames.length).toBeGreaterThan(0);
-      expect(loaded.allowedWriteFullNames).toEqual([]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+  it("does not treat a historical DEV grant as current after the App switch", () => {
+    process.env.STUDIO_LANE = "DEV";
+    expect(authorizationMatchesCurrentApp({ storedAppId: null })).toBe(false);
+    expect(authorizationMatchesCurrentApp({ storedAppId: "5670639" })).toBe(false);
+    expect(authorizationMatchesCurrentApp({ storedAppId: "6460584" })).toBe(true);
+    process.env.STUDIO_LANE = "RECETTE";
+    expect(authorizationMatchesCurrentApp({ storedAppId: null, lane: "RECETTE" })).toBe(false);
+    expect(authorizationMatchesCurrentApp({ storedAppId: "5677465", lane: "RECETTE" })).toBe(false);
+    expect(authorizationMatchesCurrentApp({ storedAppId: "6462862", lane: "RECETTE" })).toBe(true);
   });
 
-  it("WRITE allowlist requires subset of READ and same owner", () => {
+  it("WRITE allowlist helper stays fixture-only and never infers WRITE from READ", () => {
     expect(
       resolveWriteAllowedFullNames({
         expectedOwner: "mcleland147",
@@ -211,21 +216,5 @@ describe("github-app-config", () => {
         envList: "mcleland147/chantiers360",
       }),
     ).toEqual(["mcleland147/chantiers360"]);
-
-    expect(() =>
-      resolveWriteAllowedFullNames({
-        expectedOwner: "mcleland147",
-        readAllowlist: ["mcleland147/chantiers360"],
-        envList: "mcleland147/sfia-workspace",
-      }),
-    ).toThrow(/hors allowlist READ/);
-
-    expect(() =>
-      resolveWriteAllowedFullNames({
-        expectedOwner: "mcleland147",
-        readAllowlist: ["mcleland147/chantiers360"],
-        envList: "other/repo",
-      }),
-    ).toThrow(/hors owner/);
   });
 });

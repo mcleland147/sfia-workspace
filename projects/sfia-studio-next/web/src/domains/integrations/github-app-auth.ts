@@ -1851,6 +1851,13 @@ export async function authenticateInstallationReadOnly(
       { httpStatus: 403 },
     );
   }
+  if (!creds.installationId) {
+    throw new StudioError(
+      "NOT_CONFIGURED",
+      "Jeton d'installation technique indisponible — aucune installation n'est épinglée",
+      { httpStatus: 503 },
+    );
+  }
 
   const installation = await fetchGitHubInstallationIdentity(
     jwt,
@@ -1868,6 +1875,7 @@ export async function authenticateInstallationReadOnly(
     throw new StudioError("ACCESS_DENIED", "Installation GitHub App suspendue", { httpStatus: 403 });
   }
   if (
+    creds.expectedOwner &&
     installation.accountLogin &&
     installation.accountLogin.toLowerCase() !== creds.expectedOwner.toLowerCase()
   ) {

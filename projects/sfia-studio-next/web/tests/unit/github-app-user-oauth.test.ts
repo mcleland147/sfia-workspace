@@ -3,19 +3,22 @@ import {
   assertInstallationAuthorized,
   assertSandboxRepoInList,
   buildGitHubAppUserAuthorizeUrl,
+  classifyUserInstallations,
   exchangeAuthorizationCode,
   fetchGitHubUserIdentity,
+  ignoreBrowserInstallationId,
   isGitHubAppUserOauthConfigured,
+  listUserInstallationsForApp,
   mintPkcePair,
   readGitHubAppUserOauthConfig,
 } from "@/domains/integrations/github-app-user-oauth";
 import {
   GITHUB_APP_EXPECTED_APP_ID,
-  GITHUB_APP_EXPECTED_INSTALLATION_ID,
   GITHUB_APP_LANE_PROFILES,
 } from "@/domains/integrations/github-app-config";
 
 const ORIGINAL = { ...process.env };
+const DEV_CLIENT = GITHUB_APP_LANE_PROFILES.DEV.clientId!;
 
 afterEach(() => {
   for (const k of Object.keys(process.env)) {
@@ -39,7 +42,7 @@ describe("github-app-user-oauth helpers", () => {
 
   it("builds authorize URL with PKCE and dedicated App client id", () => {
     process.env.STUDIO_LANE = "DEV";
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.app-client";
+    process.env.GITHUB_APP_CLIENT_ID = DEV_CLIENT;
     process.env.GITHUB_APP_CLIENT_SECRET = "secret";
     process.env.GITHUB_APP_CALLBACK_URL = "http://127.0.0.1:3100/api/integrations/github/callback";
     process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
@@ -51,15 +54,26 @@ describe("github-app-user-oauth helpers", () => {
       codeChallenge: pkce.codeChallenge,
       codeChallengeMethod: pkce.method,
     });
-    expect(url).toContain("client_id=Iv1.app-client");
+    expect(url).toContain(`client_id=${DEV_CLIENT}`);
     expect(url).toContain("code_challenge=");
     expect(url).toContain("code_challenge_method=S256");
     expect(url).not.toContain(process.env.GITHUB_CLIENT_ID ?? "Ov23");
+    expect(config.expectedInstallationId).toBe("");
+  });
+
+  it("rejects a historical DEV client id", () => {
+    process.env.STUDIO_LANE = "DEV";
+    process.env.GITHUB_APP_CLIENT_ID = "Iv23liYylkxJUzU2VXux";
+    process.env.GITHUB_APP_CLIENT_SECRET = "secret";
+    process.env.GITHUB_APP_CALLBACK_URL = "http://127.0.0.1:3100/api/integrations/github/callback";
+    process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
+    expect(() => readGitHubAppUserOauthConfig()).toThrow(/GITHUB_APP_CLIENT_ID inattendu/);
   });
 
   it("exchanges code and fetches identity via mocked GitHub", async () => {
     process.env.STUDIO_LANE = "DEV";
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.app-client";
+    process.env.GITHUB_APP_ID = GITHUB_APP_EXPECTED_APP_ID;
+    process.env.GITHUB_APP_CLIENT_ID = DEV_CLIENT;
     process.env.GITHUB_APP_CLIENT_SECRET = "secret";
     process.env.GITHUB_APP_CALLBACK_URL = "http://127.0.0.1:3100/api/integrations/github/callback";
     const config = readGitHubAppUserOauthConfig();
@@ -98,15 +112,16 @@ describe("github-app-user-oauth helpers", () => {
     expect(identity).toEqual({ id: "42", login: "mcleland147" });
   });
 
-  it("accepts every installation of the lane app and an empty inventory", () => {
+  it("accepts every installation of the lane app and classifies an empty inventory", () => {
     const config = {
       clientId: "x",
       clientSecret: "y",
       callbackUrl: "http://localhost/cb",
       appId: GITHUB_APP_EXPECTED_APP_ID,
-      expectedInstallationId: GITHUB_APP_EXPECTED_INSTALLATION_ID,
-      expectedOwner: "mcleland147",
-      allowedFullName: "mcleland147/chantiers360",
+      slug: "sfia-studio-dev",
+      expectedInstallationId: "",
+      expectedOwner: "",
+      allowedFullName: "",
     };
     const accepted = assertInstallationAuthorized(
       [
@@ -122,6 +137,9 @@ describe("github-app-user-oauth helpers", () => {
       config,
     );
     expect(accepted.id).toBe("1");
+    expect(
+      classifyUserInstallations([], config).kind,
+    ).toBe("installation_required");
     expect(() =>
       assertInstallationAuthorized(
         [
@@ -138,30 +156,61 @@ describe("github-app-user-oauth helpers", () => {
       ),
     ).toThrow(/Aucune installation/);
     expect(() => assertSandboxRepoInList([], config.allowedFullName)).not.toThrow();
+    expect(() => ignoreBrowserInstallationId("999")).not.toThrow();
+  });
+
+  it("paginates user installations until a short page", async () => {
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      const page = url.searchParams.get("page");
+      const installations =
+        page === "1"
+          ? Array.from({ length: 100 }, (_, i) => ({
+              id: i + 1,
+              app_id: Number(GITHUB_APP_EXPECTED_APP_ID),
+              account: { login: `org-${i}`, type: "Organization" },
+            }))
+          : [
+              {
+                id: 101,
+                app_id: Number(GITHUB_APP_EXPECTED_APP_ID),
+                account: { login: "last-org", type: "Organization" },
+              },
+            ];
+      return new Response(JSON.stringify({ installations }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    const rows = await listUserInstallationsForApp(
+      "token",
+      GITHUB_APP_EXPECTED_APP_ID,
+      fetchImpl as unknown as typeof fetch,
+    );
+    expect(rows).toHaveLength(101);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   it("accepts RECETTE callback and App identity under STUDIO_LANE=RECETTE", () => {
     const recette = GITHUB_APP_LANE_PROFILES.RECETTE;
     process.env.STUDIO_LANE = "RECETTE";
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.recette-client";
+    process.env.GITHUB_APP_CLIENT_ID = recette.clientId!;
     process.env.GITHUB_APP_CLIENT_SECRET = "secret";
     process.env.GITHUB_APP_CALLBACK_URL = recette.callbackUrl;
     process.env.GITHUB_APP_ID = recette.appId;
-    process.env.GITHUB_APP_INSTALLATION_ID = recette.installationId;
     const config = readGitHubAppUserOauthConfig();
     expect(config.appId).toBe(recette.appId);
-    expect(config.expectedInstallationId).toBe(recette.installationId);
+    expect(config.clientId).toBe("Iv23liMjI5irMXcYXuot");
     expect(config.callbackUrl).toBe(recette.callbackUrl);
   });
 
   it("rejects DEV callback under STUDIO_LANE=RECETTE", () => {
     const recette = GITHUB_APP_LANE_PROFILES.RECETTE;
     process.env.STUDIO_LANE = "RECETTE";
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.recette-client";
+    process.env.GITHUB_APP_CLIENT_ID = recette.clientId!;
     process.env.GITHUB_APP_CLIENT_SECRET = "secret";
     process.env.GITHUB_APP_CALLBACK_URL = GITHUB_APP_LANE_PROFILES.DEV.callbackUrl;
     process.env.GITHUB_APP_ID = recette.appId;
-    process.env.GITHUB_APP_INSTALLATION_ID = recette.installationId;
     expect(() => readGitHubAppUserOauthConfig()).toThrow(/GITHUB_APP_CALLBACK_URL inattendu/);
   });
 });

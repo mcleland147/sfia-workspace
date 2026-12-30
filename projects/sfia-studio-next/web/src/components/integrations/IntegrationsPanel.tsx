@@ -1,11 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  SETUP_REAUTH_REQUIRED,
+  SETUP_REFRESH_IN_PROGRESS,
+  cleanedIntegrationsPath,
+  clearSetupRefreshFlag,
+  integrationCallbackMessage,
+  noticeAfterIntegrationState,
+  readIntegrationsReturn,
+  refreshFailureNotice,
+  shouldStartSetupRefresh,
+} from "./integration-return";
+
+export { integrationCallbackMessage };
 
 type IntegrationView = {
   provider: string;
   providerMode: string;
   status: string;
+  installUrl?: string | null;
+  manageInstallationsUrl?: string | null;
   repositories: Array<{
     id: string;
     fullName: string;
@@ -25,6 +41,16 @@ function statusBanner(status: string): { tone: "ok" | "warn"; text: string } {
       return {
         tone: "warn",
         text: "Approbation d'organisation en attente — aucun accès anticipé aux dépôts.",
+      };
+    case "INSTALLATION_REQUIRED":
+      return {
+        tone: "warn",
+        text: "L'application GitHub n'est pas encore installée sur un compte accessible. Installez-la, puis actualisez. Aucun accès anticipé.",
+      };
+    case "REQUIRES_REAUTH":
+      return {
+        tone: "warn",
+        text: "La connexion GitHub doit être renouvelée pour cette application. Les documents et faits historiques restent conservés.",
       };
     case "ACCESS_REMOVED":
     case "REVOKED":
@@ -48,27 +74,6 @@ function safeIntegrationNotice(value: unknown): string | null {
   return text;
 }
 
-export function integrationCallbackMessage(code: string | null): string | null {
-  switch (code) {
-    case "access_denied":
-      return "GitHub n'a pas confirmé cette autorisation.";
-    case "session_mismatch":
-      return "La session Studio ne correspond plus à cette demande. Recommencez depuis cette page.";
-    case "invalid_state":
-      return "Cette demande d'autorisation a expiré. Recommencez.";
-    case "missing_code":
-      return "GitHub n'a pas renvoyé de confirmation. Recommencez.";
-    case "not_configured":
-      return "La connexion GitHub App n'est pas configurée sur cet environnement.";
-    case "conflict":
-      return "Cette demande a déjà été utilisée. Recommencez.";
-    case "failed":
-      return "La connexion GitHub n'a pas abouti. Recommencez depuis la même adresse.";
-    default:
-      return null;
-  }
-}
-
 const SCOPE_CARDS: Array<{ title: string; body: string }> = [
   {
     title: "Votre compte GitHub",
@@ -85,22 +90,26 @@ const SCOPE_CARDS: Array<{ title: string; body: string }> = [
 ];
 
 export function IntegrationsPanel() {
+  const router = useRouter();
   const [view, setView] = useState<IntegrationView | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const statusRef = useRef("DISCONNECTED");
 
   const refresh = useCallback(async () => {
     const res = await fetch("/api/integrations/status");
-    if (res.ok) setView(await res.json());
-  }, []);
-
-  useEffect(() => {
-    void refresh();
-    const error = new URLSearchParams(window.location.search).get("error");
-    const text = integrationCallbackMessage(error);
-    if (text) setMessage(text);
-  }, [refresh]);
+    if (res.status === 401) {
+      router.replace("/login");
+      return null;
+    }
+    if (!res.ok) return null;
+    const body = (await res.json()) as IntegrationView;
+    setView(body);
+    statusRef.current = body.status;
+    setMessage((current) => noticeAfterIntegrationState({ message: current, status: body.status }));
+    return body;
+  }, [router]);
 
   async function connect() {
     setBusy(true);
@@ -112,8 +121,16 @@ export function IntegrationsPanel() {
         body: JSON.stringify({ returnPath: "/settings/integrations" }),
       });
       const j = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        router.replace("/login");
+        return;
+      }
       if (!res.ok || (!j.authorizeUrl && !j.state)) {
-        setMessage(safeIntegrationNotice(j.message) ?? "Impossible de démarrer l'autorisation. Restez sur l'adresse affichée dans la barre du navigateur, puis reconnectez-vous si la session a changé.");
+        setMessage(
+          j.error === "NOT_CONFIGURED"
+            ? "La connexion GitHub App n'est pas configurée sur cet environnement."
+            : (safeIntegrationNotice(j.message) ?? "Impossible de démarrer l'autorisation. Restez sur l'adresse affichée dans la barre du navigateur, puis reconnectez-vous si la session a changé."),
+        );
         return;
       }
       // SCRIPTED complete only when server chose flow=scripted.
@@ -130,6 +147,7 @@ export function IntegrationsPanel() {
           return;
         }
         setView(statusBody);
+        if (typeof statusBody?.status === "string") statusRef.current = statusBody.status;
         return;
       }
       if (!j.authorizeUrl || typeof j.authorizeUrl !== "string") {
@@ -144,8 +162,13 @@ export function IntegrationsPanel() {
 
   async function disconnectConfirmed() {
     setBusy(true);
+    setMessage(null);
     try {
-      await fetch("/api/integrations/github/disconnect", { method: "POST" });
+      const res = await fetch("/api/integrations/github/disconnect", { method: "POST" });
+      if (res.status === 401) {
+        router.replace("/login");
+        return;
+      }
       await refresh();
       setConfirmDisconnect(false);
     } finally {
@@ -153,17 +176,63 @@ export function IntegrationsPanel() {
     }
   }
 
-  async function refreshRepos() {
+  const refreshRepos = useCallback(async () => {
     setBusy(true);
-    setMessage(null);
-    const res = await fetch("/api/integrations/github/refresh", { method: "POST" });
-    if (!res.ok) {
+    setMessage(SETUP_REFRESH_IN_PROGRESS);
+    try {
+      const res = await fetch("/api/integrations/github/refresh", { method: "POST" });
       const body = await res.json().catch(() => ({}));
-      setMessage(safeIntegrationNotice(body.message) ?? "L'actualisation des accès GitHub n'a pas abouti. Les droits précédents ne sont pas confirmés.");
+      if (res.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!res.ok) {
+        setMessage(
+          statusRef.current === "REQUIRES_REAUTH"
+            ? SETUP_REAUTH_REQUIRED
+            : refreshFailureNotice({
+                status: res.status,
+                error: body.error,
+                message: body.message,
+              }),
+        );
+      } else if (body && typeof body.status === "string") {
+        setView(body as IntegrationView);
+        statusRef.current = body.status;
+        setMessage(null);
+      } else {
+        setMessage(null);
+      }
+      await refresh();
+    } finally {
+      setBusy(false);
     }
-    await refresh();
-    setBusy(false);
-  }
+  }, [refresh, router]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const returned = readIntegrationsReturn(window.location.search);
+      const text = integrationCallbackMessage(returned.error);
+      if (text) setMessage(text);
+      await refresh();
+      if (cancelled) return;
+      if (shouldStartSetupRefresh(returned.setup, window.sessionStorage)) {
+        await refreshRepos();
+      }
+      if (returned.setup || returned.error) {
+        window.history.replaceState(
+          {},
+          "",
+          cleanedIntegrationsPath(window.location.pathname, window.location.search),
+        );
+        clearSetupRefreshFlag(window.sessionStorage);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [refresh, refreshRepos]);
 
   const status = view?.status ?? "DISCONNECTED";
   const banner = statusBanner(status);
@@ -310,6 +379,15 @@ export function IntegrationsPanel() {
                 >
                   Actualiser les accès
                 </button>
+                {view?.manageInstallationsUrl ? (
+                  <a
+                    className="git-btn-secondary"
+                    href={view.manageInstallationsUrl}
+                    data-testid="manage-github-installations"
+                  >
+                    Gérer les installations GitHub
+                  </a>
+                ) : null}
                 <button
                   type="button"
                   className="git-btn-secondary"
@@ -344,16 +422,37 @@ export function IntegrationsPanel() {
                   onClick={() => void connect()}
                   data-testid="connect-github"
                 >
-                  Configurer GitHub
+                  Connecter GitHub
                 </button>
-                <button
-                  type="button"
-                  className="git-btn-secondary"
-                  disabled={busy}
-                  onClick={() => void refresh()}
-                >
-                  Plus tard
-                </button>
+                {status === "INSTALLATION_REQUIRED" && view?.installUrl ? (
+                  <a
+                    className="git-btn-secondary"
+                    href={view.installUrl}
+                    data-testid="install-github-app"
+                  >
+                    Installer l&apos;application GitHub
+                  </a>
+                ) : null}
+                {status === "INSTALLATION_REQUIRED" || status === "PENDING_APPROVAL" ? (
+                  <button
+                    type="button"
+                    className="git-btn-secondary"
+                    disabled={busy}
+                    onClick={() => void refreshRepos()}
+                    data-testid="refresh-repos"
+                  >
+                    Actualiser les accès
+                  </button>
+                ) : null}
+                {view?.manageInstallationsUrl ? (
+                  <a
+                    className="git-btn-secondary"
+                    href={view.manageInstallationsUrl}
+                    data-testid="manage-github-installations"
+                  >
+                    Gérer les installations GitHub
+                  </a>
+                ) : null}
               </div>
             </>
           )}
@@ -371,7 +470,7 @@ export function IntegrationsPanel() {
       </div>
 
       {message ? (
-        <p className="integrations-1106-message" role="alert">
+        <p className="integrations-1106-message" role="alert" data-testid="integrations-message">
           {message}
         </p>
       ) : null}

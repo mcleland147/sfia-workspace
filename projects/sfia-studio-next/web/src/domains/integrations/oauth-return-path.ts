@@ -77,13 +77,19 @@ export type OauthCallbackErrorCode =
   | "session_mismatch"
   | "not_configured"
   | "conflict"
-  | "failed";
+  | "failed"
+  | "installation_required"
+  | "identity_conflict";
 
 export function mapOauthCallbackError(e: unknown): OauthCallbackErrorCode {
   if (e && typeof e === "object" && "code" in e) {
     const code = String((e as { code: string }).code);
     if (code === "NOT_CONFIGURED") return "not_configured";
-    if (code === "ACCESS_DENIED" || code === "SESSION_INVALID") return "access_denied";
+    if (code === "ACCESS_DENIED" || code === "SESSION_INVALID") {
+      const message = "message" in e ? String((e as { message?: unknown }).message ?? "") : "";
+      if (/divergent|identité/i.test(message)) return "identity_conflict";
+      return "access_denied";
+    }
     if (code === "CONFLICT") return "conflict";
     if (code === "INVALID_REQUEST") return "invalid_state";
   }

@@ -1,4 +1,23 @@
-## ÉTAT COURANT — 30/12/2026 — acceptation Morris E3 et intégration autorisée
+## ÉTAT COURANT — 30/12/2026 — acceptation E4 avec réserves et intégration autorisée
+
+E4 ACCEPTED BY MORRIS WITH CARRIED RESERVES. RECETTE R01-R07 ACCEPTED BY MORRIS. R08 SECOND-ACCOUNT RECETTE DEFERRED. TWO-ACCOUNT REAL QUALIFICATION NOT FULLY PROVEN. E4 INTEGRATION AUTHORIZED. CLOSURE PENDING MERGE AND POST-MERGE CI.
+Candidat de construction `34245c95ab17191d905aad7fa16697aef9cca7d7`, arbre web `89ab86b4bb8148d92920ced530abf705157002fa`. RECETTE build `07DjrE49_JJ7dGhEulDjb`. DEV build `mBzLbR4SlQD7vR6dlCub-`.
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720. R08 n'est pas exécuté. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. R6 NOT STARTED.
+PV `validation-qualite/recettes/recette-e4-reception-20261230.md`. Décision `governance/decisions/2026-12-30-ml5-r5-cloture-construction-avec-reserves.md`.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — candidat final DEV E4 et recette humaine REAL
+
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. E4 DEV final candidate on `fix/next-ml5-consolidation-e4`. Recette humaine REAL deux comptes déclarée par Morris. Traces locales observées pour `mcleland147` / App `6460584` / installation `199302770`. Persistance locale du second compte NON OBSERVÉE. Finitions E4-R01/R02/R03. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED. RECETTE not switched. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. PV `validation-qualite/recettes/recette-e4-github-20261230.md`.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — activation configuration GitHub App DEV E4
+
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. E4 IMPLEMENTED on `fix/next-ml5-consolidation-e4` candidat `bdd1fede228103b3a105509a6a8d3db7001bfc04`. DEV App `sfia-studio-dev` App ID `6460584` configuration locale vérifiée. DEV redémarré. REAL QUALIFICATION PENDING. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. RECETTE not switched. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — construction E4 intégration GitHub ouverte
+
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. E4 CONSTRUCTION IN PROGRESS on `fix/next-ml5-consolidation-e4`. DEV App `sfia-studio-dev` App ID `6460584`. Schéma 037. RECETTE not switched. REAL DEV credentials pending Morris. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — acceptation Morris E3 et intégration autorisée
 
 E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED BY MORRIS. E3 INTEGRATION AUTHORIZED. E3 NOT YET MERGED. Première recette KO, correctif E3-R01, recette corrective PASS. Candidat `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`. Recette REAL utilisateur sur un compte. TWO-ACCOUNT REAL QUALIFICATION NOT RUN. PV `validation-qualite/recettes/recette-e3-identite-20261229.md`. E4 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
 

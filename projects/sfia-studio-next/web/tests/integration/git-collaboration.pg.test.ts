@@ -157,7 +157,7 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
   });
 
   it("declares the current schema revision without changing Git behavior", () => {
-    expect(schemaRevision).toBe("032_human_expression_anchor");
+    expect(schemaRevision).toBe("037_github_open_integration");
   });
 
   it("AT-01: project works without Git connection", async () => {
@@ -2236,7 +2236,8 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
 
   it("C1: concurrent refresh — loser ACCESS_DENIED must not wipe winner tokens", async () => {
     process.env.INTEGRATION_TOKEN_ENCRYPTION_KEY = Buffer.alloc(32, 3).toString("base64");
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.test-client";
+    process.env.GITHUB_APP_CLIENT_ID = "Iv23liXYkvr68U7B2mo9";
+    process.env.GITHUB_APP_ID = "6460584";
     process.env.GITHUB_APP_CLIENT_SECRET = "test-secret";
     process.env.GITHUB_APP_CALLBACK_URL = "http://127.0.0.1:3100/api/integrations/github/callback";
 
@@ -2258,7 +2259,8 @@ describe("PostgreSQL ML4 git collaboration corrective B1–B8 (SCRIPTED)", () =>
       refreshCiphertext: oldRefresh.ciphertext,
       refreshNonce: oldRefresh.nonce,
       tokenExpiresAt: new Date(Date.now() - 60_000),
-      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH", flow: "github_app_user_oauth" }),
+      appId: "6460584",
+      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH", flow: "github_app_user_oauth", appId: "6460584" }),
       connectedAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -2380,7 +2382,8 @@ describe("ML4 R1/R2 final concurrency safety closure (SCRIPTED/DET)", () => {
 
   function armOauthEnv() {
     process.env.INTEGRATION_TOKEN_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.test-client";
+    process.env.GITHUB_APP_CLIENT_ID = "Iv23liXYkvr68U7B2mo9";
+    process.env.GITHUB_APP_ID = "6460584";
     process.env.GITHUB_APP_CLIENT_SECRET = "test-secret";
     process.env.GITHUB_APP_CALLBACK_URL = "http://127.0.0.1:3100/api/integrations/github/callback";
   }
@@ -2410,7 +2413,8 @@ describe("ML4 R1/R2 final concurrency safety closure (SCRIPTED/DET)", () => {
       refreshCiphertext: refresh.ciphertext,
       refreshNonce: refresh.nonce,
       tokenExpiresAt: new Date(Date.now() - 60_000),
-      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH", flow: "github_app_user_oauth" }),
+      appId: "6460584",
+      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH", flow: "github_app_user_oauth", appId: "6460584" }),
       connectedAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -2875,7 +2879,8 @@ describe("ML4 refresh lifecycle R1-A/R1-B (SCRIPTED/DET)", () => {
 
   function armOauthEnv() {
     process.env.INTEGRATION_TOKEN_ENCRYPTION_KEY = Buffer.alloc(32, 11).toString("base64");
-    process.env.GITHUB_APP_CLIENT_ID = "Iv1.test-client";
+    process.env.GITHUB_APP_CLIENT_ID = "Iv23liXYkvr68U7B2mo9";
+    process.env.GITHUB_APP_ID = "6460584";
     process.env.GITHUB_APP_CLIENT_SECRET = "test-secret";
     process.env.GITHUB_APP_CALLBACK_URL = "http://127.0.0.1:3100/api/integrations/github/callback";
   }
@@ -2905,7 +2910,8 @@ describe("ML4 refresh lifecycle R1-A/R1-B (SCRIPTED/DET)", () => {
       refreshCiphertext: refresh.ciphertext,
       refreshNonce: refresh.nonce,
       tokenExpiresAt: new Date(Date.now() - 60_000),
-      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH", flow: "github_app_user_oauth" }),
+      appId: "6460584",
+      metadataJson: JSON.stringify({ mode: "REAL_USER_OAUTH", flow: "github_app_user_oauth", appId: "6460584" }),
       connectedAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),

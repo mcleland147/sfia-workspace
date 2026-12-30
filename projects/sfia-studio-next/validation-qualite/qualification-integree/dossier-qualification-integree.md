@@ -1,6 +1,14 @@
 # SFIA Studio Next — Dossier de qualification intégrée ML1–ML5
 
-## ÉTAT COURANT — 27/12/2026 — réception Morris du macro-lot D
+## ÉTAT COURANT — 30/12/2026 — acceptation E4 et consolidation ML5
+
+**E4 ACCEPTED BY MORRIS WITH CARRIED RESERVES. R01-R07 ACCEPTED. R08 DEFERRED NOT RUN. TWO-ACCOUNT REAL QUALIFICATION NOT FULLY PROVEN.**
+A/B/C/D et E1/E2/E3 sont intégrés sur `main`. E4 intégration autorisée, clôture conditionnée au merge et à la CI post-merge.
+Candidat `34245c95ab17191d905aad7fa16697aef9cca7d7`, arbre web `89ab86b4bb8148d92920ced530abf705157002fa`.
+Les preuves DETERMINISTIC, POSTGRESQL, BROWSER, LIVE, REAL et réception humaine restent distinctes. R08 n'est pas une preuve PASS.
+R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 27/12/2026 — réception Morris du macro-lot D
 
 **MACRO-LOT D ACCEPTED WITH CARRIED RESERVES — INTEGRATION AUTHORIZED.** SHA `f54069d3219b964d2f01ad076233e7938bd06f7d`, arbre web `6e747679a8d13a580749dde7219417c583fdbf22`. LIVE RECETTE Morris corrélé : continuité sans `read_git_file` ; lecture dossier 03 AVAILABLE / 8665 caractères. FinOps concordant. Réserve D3 : chronologie de restitution encore insuffisamment discriminante. ATLAS-011 OPEN. ATLAS-007 FAIL. 14 unitaires hors CI. Cookie inverse NOT PROVEN. Merge non encore exécuté. ML5 OPEN. NO RELEASE. NOT ADOPTED.
 

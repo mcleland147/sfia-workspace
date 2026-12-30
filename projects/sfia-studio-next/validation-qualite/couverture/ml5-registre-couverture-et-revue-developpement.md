@@ -11,7 +11,31 @@
 | 2026-12-01 | Calque visuel 12.17 / 12.04e / 12.21 | Overlay et Pixel Diff locaux | Revue Morris ouverte |
 # SFIA Studio Next — ML5 · Registre de couverture et de revue du développement
 
-## Checkpoint courant — 05/12/2026 : réception corrective et réinitialisation logique des preuves
+## Checkpoint courant — 30/12/2026 : consolidation des réserves à la clôture de construction
+
+**E4 ACCEPTED BY MORRIS WITH CARRIED RESERVES. R08 DEFERRED NOT RUN. TWO-ACCOUNT REAL QUALIFICATION NOT FULLY PROVEN.**
+Aucune exigence n'est promue globalement en BEHAVIOR PROVEN par cette consolidation.
+Les checkpoints suivants restent historiques.
+
+| ID | Source | État | Nature | Impact | Décision | Responsable / sortie | Gate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R08-E4 | Mandat 30/12 | DEFERRED, NOT RUN | Preuve manquante | Isolation second compte RECETTE non rejouée | Report accepté pour clôture de construction seulement | Morris / Ludovic ; exécuter R08 | Avant STABLE / adoption |
+| E4-2ACC-PERSIST | PV E4 DEV | NOT OBSERVED | Preuve manquante | Persistance locale du second compte non corrélée | Maintenue | Contrôle lecture seule après essai réel | Avant STABLE / adoption |
+| E3-2ACC | PV E3 | Portée vers E4, non pleinement prouvée | Preuve manquante | REAL multi-utilisateur incomplet | Maintenue | Qualification REAL deux comptes | Avant STABLE / adoption |
+| COOKIE-SAME-HOST | ENV-01 réserve A | OPEN | Risque | Sessions DEV/RECETTE sur `127.0.0.1` | Maintenue | Isolation technique | Avant STABLE |
+| ATLAS-011 | Campagne Atlas / D | OPEN | Dette / preuve | Référence V2/#710 non réconciliée en RECETTE | Maintenue | Réconciliation sous GO d'écriture | Qualification Atlas / R6 |
+| ATLAS-007 | Campagne Atlas / D | Dernier état attesté FAIL / réserve | Anomalie historique | Playwright nommé non vert | Maintenue | Rejeu ou requalification | R6 |
+| UNIT-14 | CI historique | OPEN hors CI canonique | Dette | 14 échecs unitaires historiques | Maintenue | Aucune régression nouvelle admise | CI / R6 |
+| E1C-R01–R06 | PV E1-D | Portées | Dette / preuve | Historiques non reconstruits, responsabilité cognitive | Maintenues | Réexamen si défaut d'autorité | R6 |
+| E2-TRANSCRIPT | PV E2 | Portées | Limite | Corpus synthétique, noms propres, `delay` | Maintenues | Qualification complémentaire | R6 |
+| LIVE-REAL-LIMITS | ML5 | PARTIAL | Preuve | LIVE/REAL non exhaustifs | Maintenue | Campagne R6 | R6 |
+| VISUAL-HIST | E2 / ML5 | Portée | Limite | Qualification visuelle historique | Maintenue | Rejeu ciblé si promotion | R6 |
+| D3-CHRONO | PV D | Portée | Dette | Chronologie de restitution | Maintenue | Correction si impact réception | R6 |
+| ATLAS-018 / 2/3 | A/B | Portées | Preuve | Inventaire et sélection historiques | Maintenues | Rejeu Atlas | R6 |
+
+Une anomalie effective d'isolation, de confidentialité, de droits ou d'autorité demeure bloquante.
+
+## Checkpoint précédent — 05/12/2026 : réception corrective et réinitialisation logique des preuves
 
 Candidat code `a981d4bf6e309ba46ddde9bfd8d9847baa31c736` (base `main@28b4c93c`), DEV `NNu9ZYGtysgWqqdjQd2XP` et RECETTE `IDaNdVguUqQuRuQIiLmOF`, schéma 031. DEV reçu avec réserves après l'essai « Prototype situations fictives ». RECETTE mise à disposition le 04/12/2026 à 23:55 selon Cursor ; Morris prononce la réception du correctif avec les réserves existantes **sans nouvel essai authentifié ou LIVE en RECETTE**, sur la réception DEV et les preuves de livraison. [Handoff livraison](https://github.com/mcleland147/sfia-workspace/blob/6ce864762bbdcc195f8d4723f582d1b1b2657bf6/sfia-review-handoff/latest-chatgpt-review.md). Aucun nouveau test fournisseur lors du déploiement ; AUTHENTICATED SMOKE NOT RUN.
 

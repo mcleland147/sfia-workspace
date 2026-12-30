@@ -4,45 +4,67 @@ import { StudioError } from "@/lib/http-errors";
 /** Lanes that may bind a GitHub App identity (fail-closed otherwise). */
 export type StudioGithubAppLane = "DEV" | "RECETTE";
 
+/**
+ * Lane registration identity. Installations, owners and repositories are
+ * discovered per Pilot — they are not part of this profile.
+ */
 export type GitHubAppLaneProfile = {
   appId: string;
-  installationId: string;
-  owner: string;
-  allowedFullName: string;
+  slug: string;
+  /** Public OAuth client id when the lane registration is known. */
+  clientId: string | null;
   callbackUrl: string;
 };
 
 /**
- * Explicit lane → App identity map. No silent DEV↔RECETTE fallback.
- * Shared sandbox allowlist remains mono-repo `chantiers360`.
+ * Explicit lane → App registration map. No silent DEV↔RECETTE fallback.
+ * DEV binds the public App `sfia-studio-dev`. RECETTE binds the public App
+ * `sfia-studio-recette` after the E4 transition mandate.
  */
 export const GITHUB_APP_LANE_PROFILES: Record<StudioGithubAppLane, GitHubAppLaneProfile> = {
   DEV: {
-    appId: "5670639",
-    installationId: "179935689",
-    owner: "mcleland147",
-    allowedFullName: "mcleland147/chantiers360",
+    appId: "6460584",
+    slug: "sfia-studio-dev",
+    clientId: "Iv23liXYkvr68U7B2mo9",
     callbackUrl: "http://127.0.0.1:3100/api/integrations/github/callback",
   },
   RECETTE: {
-    appId: "5677465",
-    installationId: "180092114",
-    owner: "mcleland147",
-    allowedFullName: "mcleland147/chantiers360",
+    appId: "6462862",
+    slug: "sfia-studio-recette",
+    clientId: "Iv23liMjI5irMXcYXuot",
     callbackUrl: "http://127.0.0.1:3200/api/integrations/github/callback",
   },
 };
 
-/** Canonical sandbox repository (shared across lanes; still mono-repo). */
-export const GITHUB_APP_ALLOWED_FULL_NAME = GITHUB_APP_LANE_PROFILES.DEV.allowedFullName;
-export const GITHUB_APP_EXPECTED_OWNER = GITHUB_APP_LANE_PROFILES.DEV.owner;
+/**
+ * Historical DEV registration preserved for rollback documentation only.
+ * Nominal DEV checks must not accept this App ID.
+ */
+export const GITHUB_APP_HISTORICAL_DEV = {
+  appId: "5670639",
+  installationId: "179935689",
+  owner: "mcleland147",
+  allowedFullName: "mcleland147/chantiers360",
+} as const;
 
 /**
- * DEV aliases preserved for existing unit fixtures.
- * Runtime checks must use {@link resolveExpectedGitHubAppProfile}.
+ * Historical RECETTE registration preserved for rollback documentation only.
+ * Nominal RECETTE checks must not accept this App ID.
  */
+export const GITHUB_APP_HISTORICAL_RECETTE = {
+  appId: "5677465",
+  slug: "sfia-studio-next-recette",
+  installationId: "180092114",
+} as const;
+
+/**
+ * Fixture aliases retained for unit tests of the installation-to-server helper.
+ * Runtime product authority never uses these as a sandbox gate.
+ */
+export const GITHUB_APP_ALLOWED_FULL_NAME = GITHUB_APP_HISTORICAL_DEV.allowedFullName;
+export const GITHUB_APP_EXPECTED_OWNER = GITHUB_APP_HISTORICAL_DEV.owner;
 export const GITHUB_APP_EXPECTED_APP_ID = GITHUB_APP_LANE_PROFILES.DEV.appId;
-export const GITHUB_APP_EXPECTED_INSTALLATION_ID = GITHUB_APP_LANE_PROFILES.DEV.installationId;
+export const GITHUB_APP_EXPECTED_INSTALLATION_ID = GITHUB_APP_HISTORICAL_DEV.installationId;
 
 export type GitHubAppCredentialMeta = {
   appId: string;
@@ -59,30 +81,25 @@ export type GitHubAppCredentialMeta = {
 
 export type GitHubAppLoadedCredentials = {
   appId: string;
+  /**
+   * Optional technical installation id for bounded installation-to-server helpers.
+   * Empty when the lane no longer pins a personal installation.
+   */
   installationId: string;
   /** PKCS#8 / PEM private key material — never log. */
   privateKeyPem: string;
-  /** Primary sandbox repo (backward compatible). */
   allowedFullName: string;
-  /**
-   * Explicit multi-repo allowlist for the lane/sandbox.
-   * Always includes allowedFullName. Never "allow all".
-   * Extra names from GITHUB_APP_ALLOWED_REPOS (comma-separated), same owner only.
-   */
   allowedFullNames: string[];
-  /**
-   * WRITE allowlist — never inferred from READ.
-   * From GITHUB_APP_WRITE_ALLOWED_REPOS (comma-separated), same owner only.
-   * Empty = no REAL mutations even when STUDIO_GITHUB_ALLOW_MUTATIONS=documentary.
-   * Every write name must also appear in allowedFullNames (READ).
-   */
   allowedWriteFullNames: string[];
   expectedOwner: string;
   lane: StudioGithubAppLane;
   meta: GitHubAppCredentialMeta;
 };
 
-/** Resolve explicit allowlist — primary + optional env extras under expectedOwner. */
+/**
+ * Historical allowlist helper kept for fixture tests.
+ * Nominal REAL access is decided by GitHub installation inventory, not this list.
+ */
 export function resolveAllowedFullNames(input: {
   allowedFullName: string;
   expectedOwner: string;
@@ -118,11 +135,6 @@ export function resolveAllowedFullNames(input: {
   return out;
 }
 
-/**
- * Resolve WRITE allowlist from env only — never copies READ.
- * Empty list is valid (mutations remain blocked).
- * Each entry must be under expectedOwner and ⊂ readAllowlist.
- */
 export function resolveWriteAllowedFullNames(input: {
   expectedOwner: string;
   readAllowlist: string[];
@@ -172,7 +184,6 @@ export function isFullNameAllowed(allowedFullNames: string[], fullName: string):
   return allowedFullNames.some((n) => n.toLowerCase() === target);
 }
 
-/** True when REAL documentary mutations may target this repo (WRITE allowlist). */
 export function isWriteFullNameAllowed(
   allowedWriteFullNames: string[],
   fullName: string,
@@ -211,17 +222,26 @@ export function resolveExpectedGitHubAppProfile(
   return GITHUB_APP_LANE_PROFILES[lane];
 }
 
+export function githubAppInstallUrl(profile: GitHubAppLaneProfile = resolveExpectedGitHubAppProfile()): string {
+  return `https://github.com/apps/${profile.slug}/installations/new`;
+}
+
+export function githubAppManageInstallationsUrl(): string {
+  return "https://github.com/settings/installations";
+}
+
 /**
- * Assert env App identity matches the active lane profile.
- * Rejects cross-lane App IDs and arbitrary overrides.
+ * Assert env App registration matches the active lane.
+ * Installation, owner and repository names are not lane identity.
  */
 export function assertGitHubAppEnvMatchesLane(input: {
   lane?: StudioGithubAppLane;
   appId: string;
-  installationId: string;
+  installationId?: string;
   owner?: string;
   allowedFullName?: string;
   callbackUrl?: string;
+  clientId?: string;
 }): GitHubAppLaneProfile {
   const lane = input.lane ?? resolveStudioGithubAppLane();
   const profile = resolveExpectedGitHubAppProfile(lane);
@@ -233,24 +253,17 @@ export function assertGitHubAppEnvMatchesLane(input: {
       { httpStatus: 400 },
     );
   }
-  if (input.installationId !== profile.installationId) {
-    throw new StudioError(
-      "INVALID_REQUEST",
-      `GITHUB_APP_INSTALLATION_ID inattendu pour lane ${lane} (attendu ${profile.installationId})`,
-      { httpStatus: 400 },
-    );
-  }
-  if (input.owner != null && input.owner.toLowerCase() !== profile.owner.toLowerCase()) {
-    throw new StudioError(
-      "INVALID_REQUEST",
-      `GITHUB_APP_EXPECTED_OWNER inattendu pour lane ${lane} (attendu ${profile.owner})`,
-      { httpStatus: 400 },
-    );
-  }
   if (input.callbackUrl != null && input.callbackUrl !== profile.callbackUrl) {
     throw new StudioError(
       "INVALID_REQUEST",
       `GITHUB_APP_CALLBACK_URL inattendu pour lane ${lane}`,
+      { httpStatus: 400 },
+    );
+  }
+  if (profile.clientId && input.clientId != null && input.clientId !== profile.clientId) {
+    throw new StudioError(
+      "INVALID_REQUEST",
+      `GITHUB_APP_CLIENT_ID inattendu pour lane ${lane}`,
       { httpStatus: 400 },
     );
   }
@@ -289,19 +302,14 @@ export function inspectGitHubAppCredentialPath(path: string): {
 export function readGitHubAppCredentialMetaFromEnv(): GitHubAppCredentialMeta {
   const lane = resolveStudioGithubAppLane();
   const profile = resolveExpectedGitHubAppProfile(lane);
-  const appId = requireEnv("GITHUB_APP_ID");
-  const installationId = requireEnv("GITHUB_APP_INSTALLATION_ID");
+  const appId = process.env.GITHUB_APP_ID?.trim() || profile.appId;
+  const installationId = process.env.GITHUB_APP_INSTALLATION_ID?.trim() || "";
   const privateKeyPath = requireEnv("GITHUB_APP_PRIVATE_KEY_PATH");
-  const allowedFullName =
-    process.env.GITHUB_APP_ALLOWED_REPO?.trim() || profile.allowedFullName;
-  const expectedOwner =
-    process.env.GITHUB_APP_EXPECTED_OWNER?.trim() || profile.owner;
   assertGitHubAppEnvMatchesLane({
     lane,
     appId,
-    installationId,
-    owner: expectedOwner,
-    allowedFullName,
+    callbackUrl: process.env.GITHUB_APP_CALLBACK_URL?.trim() || undefined,
+    clientId: process.env.GITHUB_APP_CLIENT_ID?.trim() || undefined,
   });
   const insp = inspectGitHubAppCredentialPath(privateKeyPath);
   return {
@@ -312,16 +320,16 @@ export function readGitHubAppCredentialMetaFromEnv(): GitHubAppCredentialMeta {
     pathIsFile: insp.isFile,
     pathMode: insp.mode,
     pathSizeBytes: insp.sizeBytes,
-    allowedFullName,
-    expectedOwner,
+    allowedFullName: "",
+    expectedOwner: "",
     lane,
   };
 }
 
 /**
- * Load App credentials for D9 REAL installation-to-server reads.
+ * Load App credentials for D9 REAL server identity checks.
  * Never uses Better Auth GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET.
- * Never returns or logs path content in thrown messages beyond existence.
+ * Installation id is optional: product reads use the Pilot user token.
  */
 export function loadGitHubAppCredentialsFromEnv(): GitHubAppLoadedCredentials {
   const meta = readGitHubAppCredentialMetaFromEnv();
@@ -362,35 +370,24 @@ export function loadGitHubAppCredentialsFromEnv(): GitHubAppLoadedCredentials {
     );
   }
 
-  const allowedFullNames = resolveAllowedFullNames({
-    allowedFullName: meta.allowedFullName,
-    expectedOwner: meta.expectedOwner,
-    envList: process.env.GITHUB_APP_ALLOWED_REPOS,
-  });
-  const allowedWriteFullNames = resolveWriteAllowedFullNames({
-    expectedOwner: meta.expectedOwner,
-    readAllowlist: allowedFullNames,
-    envList: process.env.GITHUB_APP_WRITE_ALLOWED_REPOS,
-  });
-
   return {
     appId: meta.appId,
     installationId: meta.installationId,
     privateKeyPem,
-    allowedFullName: meta.allowedFullName,
-    allowedFullNames,
-    allowedWriteFullNames,
-    expectedOwner: meta.expectedOwner,
+    allowedFullName: "",
+    allowedFullNames: [],
+    allowedWriteFullNames: [],
+    expectedOwner: "",
     lane: meta.lane,
     meta,
   };
 }
 
-/** True when REAL App read credentials are present (path exists). Does not validate PEM crypto. */
+/** True when REAL App registration credentials are present. Does not require a pinned installation. */
 export function isGitHubAppReadConfigured(): boolean {
   try {
     const meta = readGitHubAppCredentialMetaFromEnv();
-    return meta.pathExists && meta.pathIsFile && Boolean(meta.appId) && Boolean(meta.installationId);
+    return meta.pathExists && meta.pathIsFile && Boolean(meta.appId);
   } catch {
     return false;
   }
@@ -402,4 +399,20 @@ export function parseFullName(fullName: string): { owner: string; name: string }
     throw new StudioError("INVALID_REQUEST", `fullName invalide: ${fullName}`, { httpStatus: 400 });
   }
   return { owner: parts[0], name: parts[1] };
+}
+
+/**
+ * A stored D9 grant belongs to one App registration.
+ * Missing app id is treated as a historical registration and cannot be reused.
+ */
+export function authorizationMatchesCurrentApp(input: {
+  storedAppId: string | null | undefined;
+  lane?: StudioGithubAppLane;
+}): boolean {
+  const lane = input.lane ?? resolveStudioGithubAppLane();
+  const current = resolveExpectedGitHubAppProfile(lane).appId;
+  const stored = (input.storedAppId ?? "").trim();
+  if (stored) return stored === current;
+  // Missing app id is a historical grant and cannot be reused on either lane.
+  return false;
 }

@@ -1,6 +1,6 @@
 # E3 — Identité utilisateur GitHub as-built
 
-Date : 30/12/2026. Statut : E3 ACCEPTED BY MORRIS — INTEGRATION AUTHORIZED — NOT YET MERGED AT THIS CHECKPOINT.
+Date : 30/12/2026. Statut : E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. Le checkpoint d'acceptation ci-dessous reste historique.
 Candidat de construction accepté `aa609affbbec136d94abf130d4f4e9b784259483`, arbre web `44af58b9773ee95a36dae9ab3434f3ee25ddbdef`.
 Schéma 036. NO RELEASE.
 

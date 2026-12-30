@@ -11,8 +11,12 @@ export type UserOauthConfig = {
   clientSecret: string;
   callbackUrl: string;
   appId: string;
+  slug: string;
+  /** @deprecated Installation identity is discovered, never a lane constant. */
   expectedInstallationId: string;
+  /** @deprecated Owner is the repository owner, not the App owner. */
   expectedOwner: string;
+  /** @deprecated Sandbox repository is not a nominal access rule. */
   allowedFullName: string;
 };
 
@@ -64,27 +68,23 @@ export function readGitHubAppUserOauthConfig(): UserOauthConfig {
   const lane = resolveStudioGithubAppLane();
   const profile = resolveExpectedGitHubAppProfile(lane);
   const appId = process.env.GITHUB_APP_ID?.trim() || profile.appId;
-  const expectedInstallationId =
-    process.env.GITHUB_APP_INSTALLATION_ID?.trim() || profile.installationId;
-  const expectedOwner = process.env.GITHUB_APP_EXPECTED_OWNER?.trim() || profile.owner;
-  const allowedFullName = process.env.GITHUB_APP_ALLOWED_REPO?.trim() || profile.allowedFullName;
+  const clientId = requireEnv("GITHUB_APP_CLIENT_ID");
   const callbackUrl = requireEnv("GITHUB_APP_CALLBACK_URL");
   assertGitHubAppEnvMatchesLane({
     lane,
     appId,
-    installationId: expectedInstallationId,
-    owner: expectedOwner,
-    allowedFullName,
     callbackUrl,
+    clientId,
   });
   return {
-    clientId: requireEnv("GITHUB_APP_CLIENT_ID"),
+    clientId,
     clientSecret: requireEnv("GITHUB_APP_CLIENT_SECRET"),
     callbackUrl,
     appId,
-    expectedInstallationId,
-    expectedOwner,
-    allowedFullName,
+    slug: profile.slug,
+    expectedInstallationId: "",
+    expectedOwner: "",
+    allowedFullName: "",
   };
 }
 
@@ -429,23 +429,38 @@ export async function listReposAcrossInstallations(
   return [...seen.values()];
 }
 
+export type InstallationInventoryKind =
+  | "active"
+  | "installation_required"
+  | "suspended";
+
+export function classifyUserInstallations(
+  installations: UserInstallation[],
+  config: Pick<UserOauthConfig, "appId">,
+): { kind: InstallationInventoryKind; active: UserInstallation[]; visible: UserInstallation[] } {
+  const visible = installations.filter((item) => item.appId === config.appId);
+  const active = visible.filter((item) => !item.suspendedAt);
+  if (active.length > 0) return { kind: "active", active, visible };
+  if (visible.length > 0) return { kind: "suspended", active, visible };
+  return { kind: "installation_required", active, visible };
+}
+
 /** Installations of this lane's App that the user token can actually see. */
 export function listAuthorizedInstallations(
   installations: UserInstallation[],
   config: Pick<UserOauthConfig, "appId">,
 ): UserInstallation[] {
-  const own = installations.filter((item) => item.appId === config.appId);
-  const active = own.filter((item) => !item.suspendedAt);
-  if (active.length === 0) {
+  const classified = classifyUserInstallations(installations, config);
+  if (classified.kind !== "active") {
     throw new StudioError(
       "ACCESS_DENIED",
-      own.length > 0
+      classified.kind === "suspended"
         ? "Installation GitHub App suspendue"
         : "Aucune installation de cette application n'est accessible",
       { httpStatus: 403 },
     );
   }
-  return active;
+  return classified.active;
 }
 
 export function assertInstallationAuthorized(
@@ -453,6 +468,11 @@ export function assertInstallationAuthorized(
   config: UserOauthConfig,
 ): UserInstallation {
   return listAuthorizedInstallations(installations, config)[0]!;
+}
+
+/** A browser-supplied installation_id is never an authority claim. */
+export function ignoreBrowserInstallationId(_installationId: string | null | undefined): void {
+  return;
 }
 
 /** @deprecated Sandbox membership is not an access rule. Kept so older imports compile. */
