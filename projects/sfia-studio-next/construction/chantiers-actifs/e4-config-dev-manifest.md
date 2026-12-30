@@ -26,4 +26,4 @@ Permissions Repository déclarées : Actions, Contents, Issues, Pull requests, W
 
 Aucune dépendance nominale à `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_EXPECTED_OWNER` ou `GITHUB_APP_ALLOWED_REPO`. Ces variables restent absentes de `.env.local` DEV. `installationPinned=false`.
 
-Repli : `.env.local.historical-github-app` et dump `.tmp-sfia-review/sfia_next_dev-before-037.dump`, hors Git. RECETTE inchangée.
+Repli : `.env.local.historical-github-app` et dump `.tmp-sfia-review/sfia_next_dev-before-037.dump`, hors Git. RECETTE basculée ensuite vers `sfia-studio-recette` ; voir `e4-config-recette-manifest.md`.

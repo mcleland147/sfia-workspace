@@ -1,8 +1,8 @@
 # SFIA Studio Next — Living Roadmap
 
-## Checkpoint courant sur branche candidate — 30/12/2026 — candidat final DEV E4 et recette humaine REAL
+## Checkpoint courant sur branche candidate — 30/12/2026 — transition RECETTE E4
 
-**E4 DEV FINAL CANDIDATE. TWO-ACCOUNT HUMAN REAL RECETTE DECLARED BY MORRIS. LOCAL SECOND-ACCOUNT PERSISTENCE NOT OBSERVED. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED.** Morris a déclaré PASS les essais REAL des deux comptes sur DEV. Les traces locales confirment le compte `mcleland147`, l'App `6460584` et l'installation `199302770`. Aucun utilisateur, session ou grant du second compte n'était persisté dans `sfia_next_dev` au contrôle. Finitions : retrait de `Plus tard`, messages de retour caducs, actualisation automatique après Setup URL. Transition RECETTE non autorisée. [PV](../validation-qualite/recettes/recette-e4-github-20261230.md). [As-built](../architecture-technique/e4-github-open-as-built.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
+**E4 RECETTE CANDIDATE DEPLOYED. HUMAN RECETTE R01-R08 PENDING. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED.** RECETTE `:3200` sert le candidat `34245c95ab17191d905aad7fa16697aef9cca7d7` avec l'App `sfia-studio-recette` (`6462862`). Le grant REAL historique de `mcleland147` est `REQUIRES_REAUTH`. DEV `:3100` reste inchangé. La recette humaine RECETTE est à exécuter par Morris. [Procédure](../validation-qualite/recettes/recette-e4-recette-morris-20261230.md). [As-built](../architecture-technique/e4-github-open-as-built.md). **E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED. ML5 OPEN. R5 IN PROGRESS. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.**
 
 ## Checkpoint précédent sur branche candidate — 30/12/2026 — acceptation Morris E3 et intégration autorisée
 

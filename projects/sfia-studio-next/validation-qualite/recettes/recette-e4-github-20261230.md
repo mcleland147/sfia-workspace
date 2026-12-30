@@ -7,7 +7,7 @@ Lane : DEV `http://127.0.0.1:3100`. NO RELEASE.
 E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED.
 TWO-ACCOUNT HUMAN REAL RECETTE DECLARED BY MORRIS.
 LOCAL SECOND-ACCOUNT PERSISTENCE NOT OBSERVED.
-E4 RECETTE TRANSITION NOT AUTHORIZED.
+E4 RECETTE TRANSITION EXECUTED — HUMAN RECETTE R01-R08 PENDING.
 
 Ce procès-verbal enregistre une recette humaine déclarée. Il ne transforme pas ces essais en preuves automatisées.
 
@@ -75,7 +75,7 @@ Ces finitions sont postérieures à la déclaration Morris. Leur vérification n
 - Preuve locale de persistance du second compte : NOT OBSERVED.
 - Preuves visuelles Morris : non jointes à ce PV.
 - Lecture Git REAL complémentaire hors déclaration : NOT PROVEN dans ce cycle si non rejouée.
-- Transition RECETTE non autorisée.
+- Recette humaine RECETTE R01–R08 encore à exécuter.
 - E4 non accepté définitivement.
 
 ## 5. Décision attendue

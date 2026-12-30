@@ -1,4 +1,8 @@
-## ÉTAT COURANT — 30/12/2026 — candidat final DEV E4 et recette humaine REAL
+## ÉTAT COURANT — 30/12/2026 — transition RECETTE E4 vers sfia-studio-recette
+
+E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. E4 candidate `34245c95ab17191d905aad7fa16697aef9cca7d7` on `fix/next-ml5-consolidation-e4`. RECETTE switched to App `6462862` / `sfia-studio-recette`, schema 037, build `07DjrE49_JJ7dGhEulDjb`. Historical REAL grant of `mcleland147` is `REQUIRES_REAUTH`. Human RECETTE R01–R08 pending Morris. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. Manifeste `exploitation/manifestes/ml5-e4-recette-delivery-manifest-20261230.md`. Procédure `validation-qualite/recettes/recette-e4-recette-morris-20261230.md`.
+
+## ÉTAT PRÉCÉDENT — 30/12/2026 — candidat final DEV E4 et recette humaine REAL
 
 E1 ACCEPTED AND INTEGRATED. E2 ACCEPTED AND INTEGRATED. E3 ACCEPTED AND INTEGRATED via PR #720, `main@88989a8570a6aa8ad09ce8395a64b1e45645be26`. E4 DEV final candidate on `fix/next-ml5-consolidation-e4`. Recette humaine REAL deux comptes déclarée par Morris. Traces locales observées pour `mcleland147` / App `6460584` / installation `199302770`. Persistance locale du second compte NON OBSERVÉE. Finitions E4-R01/R02/R03. E4 NOT FINALLY ACCEPTED. E4 NOT INTEGRATED. RECETTE not switched. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED. PV `validation-qualite/recettes/recette-e4-github-20261230.md`.
 
