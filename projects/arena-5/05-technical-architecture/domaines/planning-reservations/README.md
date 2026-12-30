@@ -1,6 +1,6 @@
 # Domaine — Planning et réservations
 
-[Architecture technique](../../README.md) · **V0.2 PROPOSÉE** · Cycle 06 · 30 décembre 2026
+[Architecture technique](../../README.md) · **V0.3 PROPOSÉE** · Cycle 06 · 30 décembre 2026
 
 **Objectif :** permettre au personnel de consulter et gérer les disponibilités partagées sans doublons. Responsabilité métier AF-01/DAF-05 : déterminer disponibilités, tarifs et conditions appliquées, confirmer/déplacer/annuler et gérer les blocages. Le domaine Planning est le seul à attribuer un créneau ; les services de paiements ne le réattribuent pas. Paramétrage du centre réservé au gérant, aucune duplication des horaires/tarifs dans le domaine Paiements ou dans l'interface.
 
@@ -19,7 +19,7 @@
 
 Un détail ou panneau est une fiche de revue, pas nécessairement une route frontend. Encaissements/ remboursements depuis le détail sont sous responsabilité du domaine Paiements ; la fiche PL-02 y référencera les actions sans dupliquer les calculs. L’identification lors de la création appartient au domaine Identité ; le parcours PL-03 le sollicite pour une fiche vérifiée. Le journal et les notifications sont transverses.
 
-**Données :** [modèle de données V0.1](../../modele-donnees.md) proposé : calcul des heures depuis l'ouverture et registre partagé des créneaux attribués (à arbitrer AT-06). Le terrain et son intervalle d'occupation relèvent du Planning ; les fiches client et paiements restent dans leurs domaines.
+**Données :** [modèle de données V1.0](../../modele-donnees.md) : principe D2 validé (AT-06), calcul des heures depuis l'ouverture et registre partagé des créneaux attribués. Modèle détaillé à qualifier. Le terrain et son intervalle d'occupation relèvent du Planning ; les fiches client et paiements restent dans leurs domaines.
 
 ## Échanges conceptuels
 
