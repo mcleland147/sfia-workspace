@@ -50,3 +50,6 @@ Périmètre d'écriture : uniquement `projects/arena-5/` sur `docs/arena-5`. Lir
 
 
 **Transition delivery INC-02 → QA — 1er janvier 2027 :** [revue cycle 08 V0.1 PROPOSÉE — DELIVERY READY WITH RESERVES](08-delivery/INC-02.md). Dix US données implémentées, corrections et preuves locales rapportées ; GO Aibō d'ouverture cycle 09 pour recette groupée et traitement des écarts résiduels. QA-G3 non acquise ; candidat local non commité, aucune PR/merge, INC-02 non clôturé.
+
+
+**Préparation recette manuelle INC-02 — 1er janvier 2027 :** [scénarios de test V0.1 PROPOSÉE](08-qa-test/inc-02/test-scenarios.md), 40 cas groupés avec jeux de données fictifs, résultats attendus, preuves et couverture US-06 à US-15 + non-régression INC-01. Handoff QA plus récent `81bb336d6e1972e0b48a98f5b36b26e47c51474b` : 46 Vitest, 65 Playwright réussis / 15 ignorés / 0 échec rapportés, corrections résiduelles et préservation de données rapportées. Aucune recette manuelle Aibō encore déclarée, QA-G3 non acquise ; état local non observé directement. Suite : dérouler les cas, consigner résultats, qualifier les réserves et revoir les preuves avant décision Aibō.
