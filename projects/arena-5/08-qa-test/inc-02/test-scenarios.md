@@ -1,11 +1,11 @@
 # Arena Five — Recette manuelle INC-02 (cycle 09)
 
-**V0.1 PROPOSÉE — à exécuter par Aibō** · 1er janvier 2027, Europe/Paris · QA/Test · Standard / INC · AP-01 local fictif.  
+**V1.0 — CAMPAGNE CLÔTURÉE (validation fonctionnelle globale Aibō ; résultats individuels partiels)** · 1er janvier 2027, Europe/Paris · QA/Test · Standard / INC · AP-01 local fictif.  
 [Projet](../../README.md) · [Backlog V1.0](../../06-backlog/INC-02.md) · [UX/UI V1.0](../../04-ux-ui/INC-02.md) · [Delivery V0.1](../../08-delivery/INC-02.md)
 
 ## 1. Objet et préconditions
 
-Recette utilisateur groupée des dix US-06 à US-15, avec données concrètes, résultats attendus, cas négatifs/limites, rôles, mobile et non-régression INC-01. Tous les cas ci-dessous commencent **NON EXÉCUTÉ** ; les résultats Cursor ne sont pas des résultats Aibō. Le pilote déroule les cas, transmet les constats ; ChatGPT qualifie les anomalies, suit les retests et prépare le verdict. Aucun QA-G3 ni QA-G4 à ce stade.
+Recette utilisateur groupée des dix US-06 à US-15, avec données concrètes, résultats attendus, cas négatifs/limites, rôles, mobile et non-régression INC-01. Les scénarios et oracles du jet V0.1 sont conservés sans changement. La campagne utilisateur est clôturée sur déclaration globale du pilote ; voir registre §5 et [verdict QA-G3](qa-readiness.md). Les résultats Cursor ne sont pas des résultats Aibō. Aucun QA-G4 à ce stade.
 
 - Référentiel documentaire avant ce jet : `docs/arena-5` @ `264228c5efec0ba67adb5f7f17413ad702619e4c`; méthode `main` @ `c3f8895804ab0df784f16fe27775430e6e675355` en lecture seule.
 - Dépôt technique privé : main `3e3669eae235b3ae6800fffccb6a86c289942546` vérifié. Dernier handoff distant `81bb336d6e1972e0b48a98f5b36b26e47c51474b`, daté du 01/01/2027 17:02 CET, plus récent que le journal ; Cursor rapporte branche locale `delivery/inc-02`, HEAD main inchangé, code non commité, aucun staged ni push projet. État local non observé directement par ChatGPT ; si divergence, faire confirmer par Cursor avant test.
@@ -119,14 +119,14 @@ Les étapes d'une même ligne sont à faire dans cet ordre. Après chaque cas, c
 - Selon le handoff QA : 15 Playwright ignorés (mobile : cas desktop déjà éprouvés et autres contrôles), détail mobile plein écran au lieu d'une page, tiroirs simplifiés, historique mobile tronqué, Vitest séquentiel ; à classer après contrôle et acceptation réelles. Production, R2/R5, paiement et SMS réels, acompte distant et client autonome hors périmètre. Aucun claim de sécurité production, fidélité exhaustive Figma ou délivrabilité.
 - Données fictives choisies pour reproduire des variantes tarifaires/transactions (pas règles nouvelles) ; horaires fixes et état libre à vérifier au démarrage. Aucun accès local prétendu.
 
-## 5. Registre des résultats (à renseigner, aucune exécution déclarée)
+## 5. Registre des résultats — clôture sur validation globale
 
 Pour chaque cas : ID, date/heure, environnement/viewport/acteur, référence réelle, donnée réellement utilisée, résultat constaté, verdict, preuve (capture/rapport), anomalie et retest. Format de retour Aibō : `T01 OK — référence AF-… — 140/0/140 €, planning 17–19 ; capture si anomalie` ou `T01 KO — attendu … ; obtenu … ; référence … ; capture`. En cas de retour groupé, indiquer explicitement les cas testés. Ne pas marquer OK les cas non renseignés.
 
-Bilan : scénarios à exécuter **40**, OK 0, KO 0, BLOQUÉ 0, NON EXÉCUTÉ 40. Une anomalie double réservation, montant faux, rollback incomplet, accès non autorisé, mutation sans confirmation = bloquante jusqu'à correction/retest. Réserves visuelles mineures à arbitrer selon impact utilisateur. Gate QA-G3 réservée à Aibō : critères et recueil de preuves achevés, réserves classées et arbitrées ; PR readiness et actions Git technique sur GO distinct.
+Bilan : **40 cas préparés**, T01 : OK déclaré par Aibō (référence/capture non communiquées) ; T02–T40 : résultats individuels non communiqués. Aucun KO ou blocage individuel signalé. Aibō a déclaré : « J'ai globalement testé l'ensemble de l'appli, donc on considère que la recette est terminée et validée. » Validation fonctionnelle globale enregistrée ; pas de claim 40/40 ni de taux de réussite manuel calculable. Les preuves techniques de Cursor sont distinctes. Une anomalie double réservation, montant faux, rollback incomplet, accès non autorisé, mutation sans confirmation = bloquante jusqu'à correction/retest. Réserves visuelles mineures à arbitrer selon impact utilisateur. Gate QA-G3 réservée à Aibō : critères et recueil de preuves achevés, réserves classées et arbitrées ; PR readiness et actions Git technique sur GO distinct.
 
 ## Sources et limites
 
 - Backlog INC-02 V1.0, UX/UI INC-02 V1.0, rapport Delivery V0.1, journal projet et backlog INC-01 V1.0 ; handoff privé `81bb336d6e1972e0b48a98f5b36b26e47c51474b` (rapport Cursor, contenu de la passe annoncé présent, aucune validation QA déduite).
 - SFIA v2.6 : template et routage cycle 09, QA/Test Standard et validation checklist en lecture seule ; CKC QA/validation pilote, statut candidate, guidance cognitive uniquement, aucune autorité d'exécution. Studio N/A.
-- Périmètre écriture : ce document, index et journal Arena Five (branche docs/arena-5). Aucun code, données runtime, méthode, main, autre projet, PR ou merge. Pas de prompt Cursor généré. Dernier jet V0.1 ; aucune version validée de ce plan. Prochaine étape : recette Aibō, collecte de preuves puis revue QA-G3.
+- Périmètre écriture : ce document, index et journal Arena Five (branche docs/arena-5). Aucun code, données runtime, méthode, main, autre projet, PR ou merge. Pas de prompt Cursor généré. Jet initial V0.1 historique conservé au commit `f6ddd56d29fe752717411177bb33a709c56c2fb4` ; V1.0 consolide la décision de clôture de la recette globale sans prétendre avoir obtenu 40 résultats individuels. [Revue QA-G3 V1.0](qa-readiness.md) : GO QA avec réserves, candidat local. Prochaine étape : figer et qualifier le candidat technique sous mandat distinct avant PR readiness.
