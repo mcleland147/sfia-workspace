@@ -1,4 +1,10 @@
-## ÉTAT COURANT — 01/01/2027 — candidat correctif transverse de restitution livré DEV et RECETTE
+## ÉTAT COURANT — 01/01/2027 — intégration des deux correctifs de restitution autorisée avec réserve D4
+
+INTEGRATION AUTHORIZED WITH MORRIS ACCEPTED RESERVES.
+Morris a réceptionné la restitution du bilan Portail et celle du bilan Intune après complément D4. Il autorise l'intégration sur `main` des correctifs `bc8f46d637032ee7a7b24ec9d21fc895dffa5683` et `ec1f2775a2a24877aafe2dafb59afe4fdd7ddff8`, arbre web `858ff031bcce26708f58e61353b30d5ac14b71f0`.
+Le gate D4 du cycle précédent reste FAIL : 16 observations, 11 fuites, invariants 2/3/4/5 en échec. Statut D4 : OPEN — DEFERRED BY MORRIS — NON-BLOCKING FOR INTERNAL USE. Réexamen si droits différenciés ou avant STABLE. Les autres réserves restent ouvertes. Aucun code applicatif modifié dans cette consolidation. DEV `:3100` build `ix0h8BlizIbcRJyYo16hG`. RECETTE `:3200` build `EscYVOIOKyq4YW5TKxVOg`. R6 NOT STARTED. NO RELEASE. STABLE NOT AVAILABLE. NOT ADOPTED.
+
+## ÉTAT PRÉCÉDENT — 01/01/2027 — candidat correctif transverse de restitution livré DEV et RECETTE
 
 CORRECTIVE CANDIDATE DELIVERED — READY FOR MORRIS TARGETED RECETTE ACCEPTANCE.
 `delivery_id`: NEXT-BILAN-RESTITUTION-TRANSVERSE-20270101
