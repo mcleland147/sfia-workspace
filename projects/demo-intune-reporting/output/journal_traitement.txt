@@ -1,0 +1,10 @@
+=== Journal de traitement — Reporting Intune ===
+Répertoire entrée : /Users/morris/.config/sfia-studio-next/recette/workspaces/cursor/b20e361bd6cb9ca6/77bd6045e2d54903/default/projects/demo-intune-reporting/data
+Répertoire sortie : /Users/morris/.config/sfia-studio-next/recette/workspaces/cursor/b20e361bd6cb9ca6/77bd6045e2d54903/default/projects/demo-intune-reporting/output
+Date de référence : 2027-01-01
+Postes inventoriés traités : 150
+Anomalies détectées : 8
+Retards (postes non GERE après date cible) : 13
+Indicateurs globaux : inventorié=150, GERE=114, NON_GERE=4, ABSENT=32, restant=36, taux=0.76
+Anomalies par catégorie : DOUBLON_INTUNE=3, OS_NON_RENSEIGNE=1, SERIE_INCONNUE=2, SERIE_VIDE=1, SYNC_ANCIENNE=1
+Résultat : SUCCÈS
