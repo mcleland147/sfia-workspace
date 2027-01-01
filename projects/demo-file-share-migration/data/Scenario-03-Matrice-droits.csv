@@ -1,0 +1,11 @@
+partage;groupe_fictif;identite_test_fictive;droit_partage_attendu;droit_ntfs_attendu;lecture_attendue;ecriture_attendue;suppression_attendue;note
+Commun;DEMO_UTILISATEURS;demo_par_standard;Change;Modify;Oui;Oui;Oui;"Membre du groupe commun; 120 utilisateurs fictifs"
+Commun;DEMO_UTILISATEURS;demo_lyo_standard;Change;Modify;Oui;Oui;Oui;Membre du groupe commun depuis Lyon
+Finance;DEMO_FINANCE_RW;demo_fin_rw;Change;Modify;Oui;Oui;Oui;"Membre Finance; 12 personnes fictives"
+Finance;DEMO_FINANCE_RO;demo_fin_ro;Read;Read;Oui;Non;Non;"Membre Lecture Finance; 3 personnes fictives"
+Finance;Aucun groupe autorisé;demo_par_standard;Aucun;Aucun;Non;Non;Non;"Absence d'autorisation; pas d'ACE Deny explicite"
+RH;DEMO_RH_RW;demo_rh_rw;Change;Modify;Oui;Oui;Oui;"Membre RH; 6 personnes fictives"
+RH;Aucun groupe autorisé;demo_fin_rw;Aucun;Aucun;Non;Non;Non;Membre Finance uniquement pour les partages spécialisés
+Technique;DEMO_TECH_RW;demo_tech_rw;Change;Modify;Oui;Oui;Oui;"Membre Technique; 20 personnes fictives"
+Technique;DEMO_TECH_RO;demo_app_service;Read;Read;Oui;Non;Non;"Identité applicative fictive; lecture du référentiel"
+Technique;Aucun groupe autorisé;demo_rh_rw;Aucun;Aucun;Non;Non;Non;Membre RH uniquement pour les partages spécialisés
