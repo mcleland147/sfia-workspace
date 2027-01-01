@@ -1,7 +1,7 @@
 serveur;site;role;os_prevu_ou_fictif;role_stockage;capacite_utile_go;partage;chemin_unc_fictif;volume_logique_go;dfs;etat
 FS-PAR-DEMO;Paris;Source;Windows Server 2016;Fichiers SMB;2000;Commun;\\FS-PAR-DEMO\Commun;600;Non;Existant fictif
 FS-PAR-DEMO;Paris;Source;Windows Server 2016;Fichiers SMB;2000;Finance;\\FS-PAR-DEMO\Finance;400;Non;Existant fictif
-FS-LYO-DEMO;Lyon;Source;Windows Server 2016;Fichiers SMB;2000;Fichiers SMB;250;RH;\\FS-LYO-DEMO\RH;250;Non;Existant fictif
+FS-LYO-DEMO;Lyon;Source;Windows Server 2016;Fichiers SMB;2000;RH;\\FS-LYO-DEMO\RH;250;Non;Existant fictif
 FS-LYO-DEMO;Lyon;Source;Windows Server 2016;Fichiers SMB;2000;Technique;\\FS-LYO-DEMO\Technique;750;Non;Existant fictif
 FS-CIBLE-DEMO;Paris;Cible;Windows Server 2022;Fichiers SMB;4000;Commun;\\FS-CIBLE-DEMO\Commun;600;Non;Cible envisagée
 FS-CIBLE-DEMO;Paris;Cible;Windows Server 2022;Fichiers SMB;4000;Finance;\\FS-CIBLE-DEMO\Finance;400;Non;Cible envisagée
