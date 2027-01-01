@@ -2,6 +2,8 @@
 
 **État courant — 14/12/2026 :** N05–N06 intégrés avec réserves ; N07 reçu globalement avec réserves par Morris (§31), intégré sur main ; CI post-merge PASS (§32). N08 NOT RUN. Les checkpoints précédents sont historiques.
 
+**Note 01/01/2027 — restitution transverse, anomalie non clôturée.** Deux incidents RECETTE du 01/01/2027 restent ouverts jusqu'à réception Morris. Le premier, réalisation locale sans Git, a reçu le correctif source-aware `bc8f46d63`. Le second, reporting Intune, restreint un bilan complémenté parce que `subject:` consulté n'était pas résolu. Le candidat `ec1f2775a` résout les références D4 et d'import effectivement consultées, sans réécrire les données historiques. Réception Morris pending. R6 NOT STARTED. NO RELEASE. NOT ADOPTED.
+
 **Note 17/12/2026 — correction d'implémentation, pas une réécriture de ce registre.** L'outil `read_held_production` est retiré. La lecture d'un fichier Git relève des capacités natives. Les lignes E4 et E8 ci-dessous restent le constat d'entrée de décembre ; elles ne décrivent plus un outil exposé à Nora. Les bilans historiques qui portent la référence `d8:read_held_production:` restent consultables.
 
 Date : 2026-12-12 · V0.1 · R5 / ML5 / finalisation N05–N06.

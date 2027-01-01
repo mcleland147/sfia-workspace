@@ -356,3 +356,9 @@ Candidat local sur base `dea88e489`, non promu RECETTE dans ce cycle. `read_git_
 L'arbitrage du 12/12/2026 est inchangé : rapport SDK obligatoire, Review Handoff produit obligatoire, productions Git selon le contrat. L'absence du Review Handoff reste un manque explicite. Elle n'interdit plus la restitution d'un bilan ou d'une réponse fondés sur le contrat et le rapport SDK encore autorisés.
 
 `ORIGIN_UNDETERMINED` et `SDK_ONLY` ne sont pas des révocations. `ACCESS_NOT_CURRENT` reste une révocation. Une copie runtime du rapport SDK n'est pas un Review Handoff Git reçu. Aucun droit Git, workspace ou production n'est ouvert par l'autorisation du SDK. Aucune migration ni réécriture des preuves persistées.
+
+## 24. As-built — provenance D4 consultée et restitution (01/01/2027)
+
+Le premier correctif source-aware est conservé. Une référence `CONSULTED` ou `PARTIAL` produite par un lecteur existant doit être résolue par ce lecteur propriétaire. `subject:`, `acquis:`, `open_point:` et `imported_source:` ne sont plus traités comme des références inconnues.
+
+La consultation d'un sujet D4 reste bornée au Pilote et à la préparation du projet. Les contenus dérivés d'une réalisation non consultable restent retenus. Une incomplétude de Review Handoff n'est pas, à elle seule, une restriction de bilan. Aucun nouveau moteur, store de droits ou cache persistant.
